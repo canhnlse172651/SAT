@@ -1,7 +1,7 @@
 ---
 feature: 006
 generated: 2026-10-29
-last_run: 2026-10-29 09:00
+last_run: 2026-10-31 02:50
 ---
 
 # Test cases — 006 Bài thi
@@ -18,7 +18,7 @@ Không viết code test trong module; code test duy nhất là script agent QA s
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 116 | 112 | 0 | 0 | 1 | 3 | 2026-10-29 09:00 |
+| 116 | 112 | 1 | 0 | 0 | 3 | 2026-10-31 02:50 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -182,12 +182,18 @@ Không viết code test trong module; code test duy nhất là script agent QA s
 | TC-113 | NFR-8 | E2E | HV | Đang làm ở 360 × 740 | 1. Cuộn câu Đọc hiểu dài. 2. Đo vùng chạm nút, ô bảng số câu, mục Nối cặp, mảnh Sắp xếp; cỡ chữ Hán. | Không cuộn ngang; đồng hồ luôn nhìn thấy; vùng chạm ≥ 44×44 px; chữ Hán ≥ 18 px | [S08](../screen-flow-design.html#S08) | [TC-113.spec.ts](testing/e2e/TC-113.spec.ts) | Pass |
 | TC-114 | NFR-8 | Thủ công | HV | Chrome Android và Safari iOS bản mới nhất | 1. Làm một bài thi E3 đầy đủ. | Pinyin có dấu thanh hiển thị đúng, bố cục như trên | [S08](../screen-flow-design.html#S08) | | Thủ công |
 | TC-115 | NFR-10 | Thủ công | — | Sau một lượt chạy TC-020, TC-025, TC-040, TC-042, TC-044, TC-045, TC-057, TC-078, TC-082, TC-090 | 1. Đọc log API (`exam.*`). | Mỗi thao tác có một dòng có cấu trúc (mã bài thi, lớp, lượt, người thực hiện, kết quả / lý do); không có nội dung câu hỏi, câu trả lời, đáp án, email, họ tên | — | | Thủ công |
-| TC-116 | AC-9.2, AC-14.3 | E2E | GV, HV | Bài thi 2 câu được giao cho lớp có HV: câu 1 Trắc nghiệm có hình ở đề và hình ở phương án A; câu 2 Nối cặp có hình ở một mục Cột B (ảnh PNG do GV tải lên trên T22); đang mở | 1. HV (390 px) vào thi, "Bắt đầu làm bài", xem câu 1 và câu 2. 2. Bấm "Phóng to" một hình. 3. Trả lời, nộp bài. 4. Khi bài thi đã đóng, HV mở "Xem kết quả". 5. HV khác (không làm bài) và người ngoài mở đường dẫn của một hình. | Bước 1–2: mọi hình của câu hỏi hiện ra (ảnh tải được, không ô trống, không lỗi tải tệp), "Phóng to" hiện ảnh lớn; bước 4: "Từng câu · đáp án và giải thích" hiện đủ các hình đó; bước 5: không nhận được ảnh (không tìm thấy) | [S08](../screen-flow-design.html#S08) | | Chưa chạy |
+| TC-116 | AC-9.2, AC-14.3 | E2E | GV, HV | Bài thi 2 câu được giao cho lớp có HV: câu 1 Trắc nghiệm có hình ở đề và hình ở phương án A; câu 2 Nối cặp có hình ở một mục Cột B (ảnh PNG do GV tải lên trên T22); đang mở | 1. HV (390 px) vào thi, "Bắt đầu làm bài", xem câu 1 và câu 2. 2. Bấm "Phóng to" một hình. 3. Trả lời, nộp bài. 4. Khi bài thi đã đóng, HV mở "Xem kết quả". 5. HV khác (không làm bài) và người ngoài mở đường dẫn của một hình. | Bước 1–2: mọi hình của câu hỏi hiện ra (ảnh tải được, không ô trống, không lỗi tải tệp), "Phóng to" hiện ảnh lớn; bước 4: "Từng câu · đáp án và giải thích" hiện đủ các hình đó; bước 5: không nhận được ảnh (không tìm thấy) | [S08](../screen-flow-design.html#S08) | [TC-116.spec.ts](testing/e2e/TC-116.spec.ts) | Fail |
 
 ## Ghi chú lần chạy
 
 <!-- Mới nhất ở trên: thời điểm, người chạy (/test-module), báo cáo testing/runs/<thời điểm>/report.md, tóm tắt x/y Pass, lỗi tìm thấy. -->
 
+- **2026-10-31 02:28–02:50** — `/test-module 006` (phiên QA độc lập, commit f56ed20), báo cáo
+  [testing/runs/2026-10-31-0228/report.md](testing/runs/2026-10-31-0228/report.md): **112/113 Pass**, 1 Fail (TC-116), 3 Thủ công.
+  TC-116 (mới, Playwright MCP): ảnh câu hỏi tải được trên S08 (đề, phương án, Cột B), "Phóng to" đúng, HV khác / người ngoài nhận 404 (chưa đăng nhập 401);
+  **Fail ở bước 4**: phần "Từng câu · đáp án và giải thích" chỉ có hình mục Cột B, không có hình đề / hình phương án của Câu 1 — đúng 005 AC-16.2 (tên dạng
+  câu thay cho đề), nên là **câu chữ test case vượt spec** (chủ: `/module 006`). Hồi quy `run test:modules -- 006` (3 worker): 97/113; 15 ca Fail chỉ khi
+  song song (đồng hồ chung / kích hoạt HV) → chạy lại riêng 15/15 Pass. Quan sát O1: link ảnh của HV vẫn trả ảnh sau khi nộp, trước Giờ đóng (AC-16.3 / NFR-7).
 - **2026-10-29 08:35–09:00** — `/test-module 006` (phiên QA độc lập, commit ea4d012), báo cáo
   [testing/runs/2026-10-29-0835/report.md](testing/runs/2026-10-29-0835/report.md): **112/112 Pass**, 0 Fail, 3 Thủ công.
   6 ca Fail lần trước (TC-019, TC-021, TC-035, TC-036, TC-044, TC-059) chạy lại qua Playwright MCP như người dùng: Pass (F1–F5 đã sửa).

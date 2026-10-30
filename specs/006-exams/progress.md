@@ -1,5 +1,23 @@
 # Progress — 006-exams
 
+## Handoff 2026-10-31 02:50 — /test-module 006 (QA, phiên độc lập)
+- Status: 006-exams **implementing** · 18/18 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: QA run 2026-10-31-0228 on commit f56ed20 — **112/113 E2E+API Pass**, 1 Fail (TC-116), 3 Thủ công; report
+  `testing/runs/2026-10-31-0228/report.md`. TC-116 chạy qua Playwright MCP + script mới `testing/e2e/TC-116.spec.ts` (replay cùng kết quả).
+  Hồi quy `run test:modules -- 006` (3 worker): 97/113 — 15 ca Fail chỉ khi song song (đồng hồ chung / kích hoạt HV) → chạy lại riêng 15/15 Pass.
+  `sdd trace 006` → Gaps: None. verification.md Verdict FAIL.
+- In progress: —
+- Next: `/module 006` — sửa TC-116: kỳ vọng bước 4 vượt spec (**test case**, không phải lỗi ứng dụng): phần "Từng câu · đáp án và giải thích" theo
+  AC-14.3 → 005 AC-16.2 hiện tên dạng câu thay cho đề và phương án dạng chữ, chỉ hình mục Cột B (005 AC-8.9) — ứng dụng đúng như vậy. Đổi câu chữ bước 4
+  thành "hình mục Cột B trong 'Bạn trả lời:' / 'Đáp án đúng:' hiện, tải được, 'Phóng to' mở ảnh lớn" (hoặc `/sdd-clarify` nếu muốn hiện hình đề /
+  phương án), rồi `/test-module 006 TC-116`.
+- Blockers / questions:
+  - O1 (có thể là lỗi ứng dụng, AC-16.3 / NFR-7): link ảnh ký của HV vẫn trả ảnh câu hỏi sau khi nộp, trước Giờ đóng (`LearnExamsService.image` chỉ
+    đòi có lượt làm, kể cả đã nộp). Quyết định: chặn khi lượt đã nộp và chưa tới mốc AC-14.3, hoặc ghi nhận là chấp nhận được; thêm test case nếu chặn.
+  - O2 (thấp): ảnh `Cache-Control: private, max-age=300` — cùng trình duyệt, người đăng nhập sau thấy ảnh từ bộ đệm trong 5 phút.
+  - Hạ tầng replay: `playwright.modules.config.ts` cần `workers: 1` (chủ: release-engineer / foundation).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 006 TC-116
+
 ## Handoff 2026-10-31 02:30 — /module 006 (fix: ảnh câu hỏi bài thi cho HV)
 - Status: 006-exams **implementing** (từ verified — code đổi) · 18/18 tasks   Branch: feat/004-005-real-lesson-authoring
 - Done: ảnh câu hỏi bài thi (đề, phương án, Cột B, mục nhiễu, câu con Đọc hiểu) không tải được cho HV trên S08 — câu hỏi trả về không có `url`
