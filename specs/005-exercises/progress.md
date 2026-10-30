@@ -1,5 +1,21 @@
 # Progress — 005 Exercises and Auto Grading
 
+## Handoff 2026-10-30 20:45 — bài dạy thực tế HSK4 Bài 1 (implementer)
+- Status: 005-exercises implementing, 28/28 tasks   Branch: feat/004-005-real-lesson-authoring (từ fix/it-round1 @ d10c867)
+- Done this session: spec mở lại → sửa → GV duyệt lại (2026-10-30); plan Addendum; T040 "Xáo thứ tự phương án" (cờ của bộ, mặc định tắt;
+  thứ tự riêng mỗi lượt cho Trắc nghiệm / từ vựng / câu con Đọc hiểu; S06 / T14 theo thứ tự đã thấy; bật / tắt không chấm lại), T041 hình ở
+  Cột B và mục nhiễu của Nối cặp ("Phóng to" riêng), T042 dạng "Dịch câu" (chấm bỏ khoảng trắng + dấu câu). Helper chung `mapSetImages` /
+  `setImageAt` thay mã ánh xạ ảnh bị chép ở 4 nơi. test-cases.md: TC-131 … TC-147 (Chưa chạy).
+- Checks (Node 24.22.1): typecheck ✔, build ✔, `run test` 1391 passed / 1 failed (`packages/shared/src/api/session.test.ts`, sửa cục bộ
+  chưa commit có từ trước), lint chỉ lỗi trong `combine-module-test/` (chưa commit).
+- Thử thật: HSK4 · Bài 1 (workspace canhminh) — 2 câu Nối cặp có hình, bộ "越汉翻译 · Dịch câu" 33 câu, xáo phương án bật ở 9/11 bộ; xem trên
+  T09 / T21 Web + Mobile.
+- Decisions (spec im lặng): 006 AC-2.4 dùng định nghĩa dạng câu của 005 nên hình ở Cột B cũng có trên T22; API lưu bài thi ép
+  `shuffleOptions: false` và từ chối câu `translate` (422 "Nội dung câu hỏi không hợp lệ") theo §9; "Đáp án <n> phải có chữ Hán" là lỗi chưa
+  hoàn chỉnh (chặn xuất bản, không chặn lưu nháp); tên truy cập mục chỉ có hình: "<tiêu đề Cột B> · hình <k>".
+- Next: `/test-module 005` — chạy TC-131 … TC-147; 006 nên chạy lại các TC của T22 có Nối cặp (thêm ô ảnh Cột B).
+- Verify with: `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/exercises.test.ts`
+
 ## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
 - Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
 - Done this session: BUG-01 (957f454, 440ffea) S05: từ chối `CLASS_NOT_MEMBER` khi bắt đầu / lưu / nộp → toast + về S01 (AC-21.9); `WORK_UNAVAILABLE` → toast lỗi (role="alert") + về `details.back` (S11 hoặc S02, 003 AC-18.2); chặn "Rời trang?" không bật khi chuyển hướng. IT TC014, TC039, TC062, TC079 Pass.

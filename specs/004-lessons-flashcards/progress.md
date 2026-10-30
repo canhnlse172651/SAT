@@ -1,5 +1,20 @@
 # Progress — 004 Lessons and Flashcards
 
+## Handoff 2026-10-30 20:45 — bài dạy thực tế HSK4 Bài 1 (implementer)
+- Status: 004-lessons-flashcards implementing, 26/26 tasks   Branch: feat/004-005-real-lesson-authoring (từ fix/it-round1 @ d10c867)
+- Done this session: spec mở lại → sửa → GV duyệt lại (2026-10-30); plan Addendum; T050 khối "Bộ ảnh" (soạn), T051 "Bộ ảnh" trên S03 / T21
+  (lưới 2 / 3 cột, toàn màn hình "Ảnh trước" / "Ảnh sau"), T052 bảng trong văn bản (sanitizer 20 × 6, "Chèn bảng" + công cụ hàng / cột),
+  T053 "Chi tiết" của từ (bộ thủ, cụm từ, nghĩa ví dụ, hình minh họa; bộ thẻ chép hình). test-cases.md: TC-106 … TC-120 (Chưa chạy), TC-020
+  sửa theo AC-3.1 mới (10 loại khối — script đã lưu của QA còn kiểm 9 loại, cần cập nhật khi chạy lại).
+- Checks (Node 24.22.1): typecheck ✔, build ✔, `run test` 1391 passed / 1 failed (`packages/shared/src/api/session.test.ts`, sửa cục bộ
+  chưa commit có từ trước), lint chỉ lỗi trong `combine-module-test/` (chưa commit, không thuộc thay đổi này).
+- Thử thật: bài HSK4 · Bài 1 (workspace canhminh) dùng Bộ ảnh, 2 bảng, Chi tiết cho 33 từ — xem trên T07 / T21 Web + Mobile, đúng như AC.
+- Decisions (spec im lặng): ảnh chưa có tệp không tính và không hiển thị; ô bảng chỉ giữ chữ có định dạng (đoạn / tiêu đề / mục danh sách
+  thành xuống dòng); hàng thiếu ô được thêm ô trống; "Ảnh trước" / "Ảnh sau" không vòng lại; hình của từ gắn theo vị trí từ (đổi thứ tự khi
+  đang tải có thể gắn nhầm); hình từ chép sang thẻ giữ nguyên kích thước (≤ 10 MB, thẻ tự tải lên chỉ 5 MB).
+- Next: `/test-module 004` — chạy TC-020, TC-106 … TC-120; `sdd trace 004` còn thiếu script cho các AC mới cho tới khi QA lưu script.
+- Verify with: `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/steps.test.ts`
+
 ## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
 - Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
 - Done this session: BUG-05 (2dc8e8b) A05 của S03 / S04 có nút "Về trang lớp" trỏ về S02 của lớp (003 AC-17.5). IT TC037 Pass.
