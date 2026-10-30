@@ -1,5 +1,14 @@
 # Progress — 002 Curriculum & Lessons
 
+## Handoff 2026-10-31 05:30 — /module 002 (V23 UI ôn tập, implementer)
+- Status: 002-curriculum implementing · 22/22 tasks   Branch: feat/004-005-real-lesson-authoring @ 2c32e91
+- Done this session: T040 (a1954e9) — T21 dùng đúng thành phần của HV: tab "Bài học" = trang bài học S03 (`LessonPreview` → `LessonPage`, "Web" thanh bên "Mục lục", "Mobile" nút "Mục lục" + bảng trượt trong khung 375 px cao cố định); tab "Bài tập" = danh sách bộ như S11 (`SetList`, 10 bộ/trang), chọn bộ → như S05 (5 câu/trang, "Bảng câu hỏi", điều khiển phân trang, không "Nộp bài") với "Về danh sách bộ bài tập" về đúng trang; chuyển Web/Mobile giữ tab, bước đang xem, trang danh sách, bộ đang mở, trang của bộ, đáp án thử, công tắc Nháp. test-cases: TC-064, TC-065, TC-067 viết lại, TC-079, TC-080 mới (Chưa chạy).
+- Checks: `run lint` ✔ cho mã đã sửa (lỗi còn lại chỉ ở `.playwright-mcp/`, `combine-module-test/` chưa commit và `specs/006-exams/testing/e2e/TC-116.spec.ts` do QA commit ở 049de3e — không thuộc lần này); `run typecheck` ✔; `run test` 1403 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit, có từ trước); `run build` ✔; `run test:e2e` 10 passed.
+- In progress: —
+- Next: `/test-module 002` trong phiên mới (agent QA, Playwright MCP) — chạy TC-064, TC-065, TC-067, TC-079, TC-080 (cập nhật script TC-064/065/067).
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-064 TC-065 TC-067
+
 ## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
 - Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
 - Done this session: BUG-06 (326f2cc) T07 gọi lại `loadInfo` sau khi lưu / xuất bản bộ bài tập, nên mục "Bài tập luyện tập" của bước cập nhật ngay (004 AC-10.1). IT TC064 Pass.

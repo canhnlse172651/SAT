@@ -1,5 +1,14 @@
 # Progress — 005 Exercises and Auto Grading
 
+## Handoff 2026-10-31 05:30 — /module 005 (V23 UI ôn tập, implementer)
+- Status: 005-exercises implementing · 32/32 tasks   Branch: feat/004-005-real-lesson-authoring @ 2c32e91
+- Done this session: tasks T060 … T063 thêm (planned → tasked → implementing). T060 (3667219, 2c32e91) S05 5 câu/trang (`QuestionPages`, `paging.ts`): "Câu n/tổng", "Bảng câu hỏi" đánh dấu câu của trang (`aria-current="true"`) và nhảy tới trang của câu, `Pagination` dưới các câu (không có khi ≤ 5 câu), tiêu điểm vào câu đầu trang khi đổi trang; phần đầu dính có "Nộp bài" + trạng thái lưu, thêm "Nộp bài" dưới câu cuối của trang cuối; câu xem gần nhất (đổi câu trả lời / bảng số câu / câu đầu trang) lưu bằng `lastQuestion` (id) — lượt cũ dùng `lastIndex`; câu không còn → trang 1. T061 (4009288) "Làm tiếp" giữ trang. T062 (ccebfda) S06 5 câu/trang, mở trang 1, "Về trang bài" → S11 `?tab=bai-tap&bo=<bộ>`. T063 (915d45a) T21 mở bộ như S05 (5 câu/trang, mở trang 1). test-cases: TC-044, 069, 073, 076, 082, 093, 116, 120, 133, 140 viết lại; TC-148 … TC-153 mới (Chưa chạy).
+- Checks: `run lint` ✔ cho mã đã sửa (lỗi còn lại chỉ ở `.playwright-mcp/`, `combine-module-test/` chưa commit và `specs/006-exams/testing/e2e/TC-116.spec.ts` do QA commit ở 049de3e — không thuộc lần này); `run typecheck` ✔; `run test` 1403 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit, có từ trước); `run build` ✔; `run test:e2e` 10 passed.
+- In progress: —
+- Next: `/test-module 005` trong phiên mới (agent QA, Playwright MCP) — các ca Chưa chạy; cập nhật script các ca viết lại (S05 không còn "Câu trước"/"Câu sau").
+- Blockers / questions: hai nút "Nộp bài" cùng tên ở trang cuối (phần đầu + dưới câu cuối) — script nên chọn theo vị trí.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 005
+
 ## Handoff 2026-10-31 02:25 — /test-module 005 (QA)
 - Status: 005-exercises **verified** · QA 143/143 E2E + API Pass, 0 Fail, 4 Thủ công   Commit under test: 2199ad7
 - Done this session: TC-139, TC-026, TC-016, TC-146, TC-102 qua Playwright MCP — đều Pass (ảnh câu hỏi tải được cho HV qua link ký, mọi

@@ -1,5 +1,14 @@
 # Progress — 003 Class Management
 
+## Handoff 2026-10-31 05:30 — /module 003 (V23 UI ôn tập, implementer)
+- Status: 003-classes implementing · 30/30 tasks   Branch: feat/004-005-real-lesson-authoring @ 2c32e91
+- Done this session: tasks T060, T061 thêm (planned → tasked → implementing). T060 (f3d72dd) — S11 tab Bài tập 10 bộ/trang khi > 10 (`SetList`, `set-paging.ts`, số thứ tự liên tục), mở S11 = trang 1; `?tab=bai-tap&bo=<bộ>` mở trang chứa bộ (bộ không còn → trang 1); chạm một bộ ghi `bo` vào mục lịch sử hiện tại nên nút quay lại của trình duyệt về đúng trang; "Về trang bài" của S05/S06 dùng `setListPath`; giữ trang khi đổi tab. Chạm bước mở S03 tại bước (004). T061 (172c956) — AC-18.1 do 004 T061–T063 đảm nhận (mở bộ thẻ từ S03 là thao tác "continue", "Thử lại" của khối tải lại với `continue=1`; cuộn/mục lục không gọi API). test-cases: TC-060 (câu chữ), TC-090 (Thủ công) sửa; TC-093 … TC-096 mới (Chưa chạy).
+- Checks: `run lint` ✔ cho mã đã sửa (lỗi còn lại chỉ ở `.playwright-mcp/`, `combine-module-test/` chưa commit và `specs/006-exams/testing/e2e/TC-116.spec.ts` do QA commit ở 049de3e — không thuộc lần này); `run typecheck` ✔; `run test` 1403 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit, có từ trước); `run build` ✔; `run test:e2e` 10 passed.
+- In progress: —
+- Next: `/test-module 003` trong phiên mới (agent QA, Playwright MCP) — chạy TC-060, TC-093 … TC-096.
+- Blockers / questions: thông điệp từ chối trên S03/S04 khi phần bị ẩn là của 004 ("Bước học này hiện không còn khả dụng."), AC-18.1 ghi "Nội dung này hiện không khả dụng." — lệch có từ trước (TC-060 kiểm API của 003), không đổi lần này.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 003 TC-060
+
 ## Handoff 2026-10-23 19:40 — /module 003 (implementer)
 - Status: 003-classes implementing · 28/28 tasks   Branch: feat/003-classes @ b9c8b3b (branched from feat/002-curriculum: 003 builds on 002's code, 001/002 not merged/verified yet)
 - Done this session: lean plan, tasks, test-cases (92 TC, every AC covered), analysis PASS; T001 T002 (290744c), T010–T052 (b9c8b3b).

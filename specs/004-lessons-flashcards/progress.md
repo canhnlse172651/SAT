@@ -1,5 +1,14 @@
 # Progress — 004 Lessons and Flashcards
 
+## Handoff 2026-10-31 05:30 — /module 004 (V23 UI ôn tập, implementer)
+- Status: 004-lessons-flashcards implementing · 31/31 tasks   Branch: feat/004-005-real-lesson-authoring @ 2c32e91
+- Done this session: tasks T060 … T064 thêm (planned → tasked → implementing). T060 (71c46ad) nền: `TableOfContents` (UI kit + /dev/ui + test), `useMediaQuery`/`prefersReducedMotion` (lib + test), `Overlay container` (bảng trượt trong khung, test), StudentShell rộng 1200 px cho S03 ở ≥ 1024 px (test). T061 (10e7e41) API `GET /api/learn/classes/:classId/steps/:stepId/page` — mọi bước HV được mở của Bài chứa bước đó, cùng quy tắc truy cập/từ chối của REQ-13, liên kết tệp ký theo từng bước, nút luyện tập và đánh dấu thẻ theo bước. T062 (cf5cd1a, e306118) S03 = `LessonPage`: tên Bài, mỗi bước (tên → "Bước x/y" → mục tiêu → khối → "Luyện tập"), mục lục thanh bên/nút + bảng trượt (nút quay lại của trình duyệt đóng bảng), cuộn mượt / tức thì khi giảm chuyển động, scroll-spy, mở tại bước không hiệu ứng và giữ ở đầu khi nội dung phía trên tải xong, tiêu điểm vào tên bước, "Về trang bài" cuối trang, thanh địa chỉ theo bước đang xem (replaceState), tài liệu/ảnh/iframe tải lười. T063 (31c4983) S04 mở từ S03 là thao tác "continue" (AC-13.5); quay lại từ S04/S05/S06 mở lại tại bước. T064 (7ac892f) T21 tab Bài học = `LessonPreview` (cùng `LessonPage`), `StepPreview` bỏ. test-cases: TC-008, TC-053, TC-066, TC-080, TC-083, TC-084, TC-098 viết lại; TC-121 … TC-130 mới (Chưa chạy).
+- Checks: `run lint` ✔ cho mã đã sửa (lỗi còn lại chỉ ở `.playwright-mcp/`, `combine-module-test/` chưa commit và `specs/006-exams/testing/e2e/TC-116.spec.ts` do QA commit ở 049de3e — không thuộc lần này); `run typecheck` ✔; `run test` 1403 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit, có từ trước); `run build` ✔; `run test:e2e` 10 passed.
+- In progress: —
+- Next: `/test-module 004` trong phiên mới (agent QA, Playwright MCP) — các ca Chưa chạy (TC-008, 053, 066, 080, 083, 084, 098, 121–130); cập nhật script các ca viết lại.
+- Blockers / questions: S03 luôn mở kèm một bước (mọi lối vào của HV chỉ tới bước) — vế "mở không kèm bước" của AC-14.14 kiểm trên T21 (TC-127). Bước Nháp trên T21: dải "Nháp" đứng trên tên bước.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004
+
 ## Handoff 2026-10-30 23:50 — /test-module 004 (QA)
 - Status: 004-lessons-flashcards **verified** · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring @ 3b078a8
 - Done: spec 004 duyệt lại (canh) → planned → tasked → implementing; run 2026-10-30-2336 — TC-026, TC-077 (câu chữ mới) chạy qua Playwright MCP,
