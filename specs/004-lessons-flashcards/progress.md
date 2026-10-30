@@ -1,5 +1,16 @@
 # Progress — 004 Lessons and Flashcards
 
+## Handoff 2026-10-30 23:25 — /test-module 004 (QA)
+- Status: 004-lessons-flashcards implementing · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring @ 9a48af5 (code under test)
+- Done: run 2026-10-30-2305 — phát lại toàn bộ 116 script (2306-replay 111/116; TC-098, TC-099, TC-113 hỏng vì tải máy / ECONNRESET, chạy
+  riêng Pass) + TC-113 chạy lại như người dùng qua Playwright MCP. **114/116 E2E/API Pass**, 4 Thủ công; B7 (TC-113) đã đạt.
+  Report `testing/runs/2026-10-30-2305/report.md`; `verification.md` Verdict FAIL; `sdd trace 004`: 123/123, no gaps. Script không đổi.
+- In progress: —
+- Next: `/module 004` — sửa TC-026 trong test-cases.md (B8: kết quả mong đợi theo AC-3.5 mới, cần người duyệt đồng ý câu chữ); TC-077 (B4) chờ
+  quyết định spec 004 AC-13.4 / 003 AC-14.5. Sau đó `/test-module 004` — chạy lại TC-026 (QA cập nhật script theo test case mới), TC-077.
+- Blockers / questions: B4 là xung đột spec; B8 cần đổi kết quả mong đợi. Không còn lỗi ứng dụng so với spec 004. Phát lại nên dùng 1 worker.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-026 TC-077
+
 ## Handoff 2026-10-30 21:40 — /module 004 (fix mode)
 - Status: 004-lessons-flashcards implementing   Branch: feat/004-005-real-lesson-authoring
 - Done this session: TC-113 (B7, AC-3.5) — "Chèn bảng" chèn bảng 2 hàng × 1 cột vì `insertTable` dựng bảng từ hai hàng rỗng; nay

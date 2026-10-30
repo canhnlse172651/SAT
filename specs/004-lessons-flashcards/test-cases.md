@@ -1,7 +1,7 @@
 ---
 feature: 004
 generated: 2026-10-26
-last_run: 2026-10-30 20:55
+last_run: 2026-10-30 23:05
 ---
 
 # Test cases — 004 Phần Bài học & Flashcard
@@ -16,7 +16,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 120 | 113 | 3 | 0 | 0 | 4 | 2026-10-30 20:55 |
+| 120 | 114 | 2 | 0 | 0 | 4 | 2026-10-30 23:05 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -206,7 +206,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 | TC-110 | AC-3.8, NFR-6 | API | GV | Bài có 1 bước Nháp; 13 ảnh đã tải lên (`kind=image`); 1 ảnh của workspace GV thứ hai | 1. `PUT` bước với khối Bộ ảnh 13 ảnh. 2. `PUT` với 12 ảnh, mỗi "label" ≤ 100 ký tự. 3. `PUT` với 1 ảnh có "label" 101 ký tự. 4. `PUT` với ảnh của workspace khác. | 1 và 3 bị từ chối, nội dung cũ giữ nguyên; 2 được lưu đúng thứ tự và nhãn; 4 bị từ chối với "Chưa lưu được: Tệp không hợp lệ" | — | [TC-110](testing/e2e/TC-110.spec.ts) | Pass |
 | TC-111 | AC-3.4, AC-14.4, AC-14.9 | E2E | HV | Bước Đã xuất bản có khối Bộ ảnh 5 ảnh, nhãn "A", "B", (ảnh 3 không nhãn), "D", "E", chú thích "Áp phích phim"; HV ở 390 × 844 | 1. Mở S03. 2. Chạm ảnh 2. 3. Bấm "Ảnh sau" hai lần, rồi "Ảnh trước". 4. Bấm "+" tới tối đa, "Ảnh sau". 5. "Đóng". | Lưới 2 cột theo thứ tự GV sắp xếp, nhãn ngay dưới mỗi ảnh (ảnh 3 không có nhãn), "Áp phích phim" dưới lưới; ảnh 2 mở toàn màn hình với "B" và "2/5"; lần lượt "4/5" ("D"), "3/5" (không nhãn) mà không đóng chế độ toàn màn hình; phóng tới 4× (không quá), có chú thích và "Đóng"; "Đóng" trở về S03 | [S03](../screen-flow-design.html#S03) | [TC-111](testing/e2e/TC-111.spec.ts) | Pass |
 | TC-112 | AC-14.9, AC-7.6 | E2E | GV | Bài có bước ở TC-111 | 1. Mở T21 ở chế độ "Web". 2. Chuyển "Mobile". 3. Chạm ảnh 1, bấm "Ảnh sau". | Web: lưới 3 cột; Mobile: lưới 2 cột; nhãn dưới ảnh, chú thích dưới lưới; toàn màn hình "1/5" rồi "2/5" với nhãn tương ứng | [T21](../screen-flow-design.html#T21) | [TC-112](testing/e2e/TC-112.spec.ts) | Pass |
-| TC-113 | AC-3.5 | E2E | GV | Bước Nháp có khối Văn bản và khối Ngữ pháp / mẫu câu | 1. Khối Văn bản: đặt con trỏ, bấm "Chèn bảng". 2. Gõ "刚", "刚才" vào hàng đầu, "Phó từ" (đậm) vào hàng 2. 3. Quan sát thanh công cụ khi con trỏ trong / ngoài bảng. 4. "Thêm hàng" tới khi bảng có 20 hàng, "Thêm cột" tới 6 cột. 5. "Xóa cột", "Xóa hàng". 6. "Lưu nháp", tải lại. 7. Ô "Giải thích" khối Ngữ pháp: "Chèn bảng" rồi "Xóa bảng". | Bảng 2 hàng × 2 cột, hàng đầu là hàng tiêu đề; "Thêm hàng", "Thêm cột", "Xóa hàng", "Xóa cột", "Xóa bảng" chỉ có khi con trỏ nằm trong bảng; không thêm quá 20 hàng × 6 cột; xóa hàng / cột đúng vị trí con trỏ; sau tải lại bảng và định dạng chữ trong ô còn nguyên; "Giải thích" cũng chèn / xóa được bảng | [T07](../screen-flow-design.html#T07) | [TC-113](testing/e2e/TC-113.spec.ts) | Fail |
+| TC-113 | AC-3.5 | E2E | GV | Bước Nháp có khối Văn bản và khối Ngữ pháp / mẫu câu | 1. Khối Văn bản: đặt con trỏ, bấm "Chèn bảng". 2. Gõ "刚", "刚才" vào hàng đầu, "Phó từ" (đậm) vào hàng 2. 3. Quan sát thanh công cụ khi con trỏ trong / ngoài bảng. 4. "Thêm hàng" tới khi bảng có 20 hàng, "Thêm cột" tới 6 cột. 5. "Xóa cột", "Xóa hàng". 6. "Lưu nháp", tải lại. 7. Ô "Giải thích" khối Ngữ pháp: "Chèn bảng" rồi "Xóa bảng". | Bảng 2 hàng × 2 cột, hàng đầu là hàng tiêu đề; "Thêm hàng", "Thêm cột", "Xóa hàng", "Xóa cột", "Xóa bảng" chỉ có khi con trỏ nằm trong bảng; không thêm quá 20 hàng × 6 cột; xóa hàng / cột đúng vị trí con trỏ; sau tải lại bảng và định dạng chữ trong ô còn nguyên; "Giải thích" cũng chèn / xóa được bảng | [T07](../screen-flow-design.html#T07) | [TC-113](testing/e2e/TC-113.spec.ts) | Pass |
 | TC-114 | AC-3.5, AC-3.7 | E2E | GV | Khối Văn bản; nội dung dán (HTML) có bảng 25 hàng × 8 cột với ô gộp, màu nền, ảnh trong ô, một bảng lồng trong ô và chữ đậm | 1. Dán vào khối Văn bản. 2. "Lưu nháp", tải lại. | Còn bảng tối đa 20 hàng × 6 cột, hàng đầu là hàng tiêu đề; ô chỉ chứa chữ và định dạng chữ được phép (chữ đậm còn); không còn màu nền, ảnh, gộp ô; bảng lồng chỉ còn chữ của nó trong ô chứa nó | [T07](../screen-flow-design.html#T07) | [TC-114](testing/e2e/TC-114.spec.ts) | Pass |
 | TC-115 | AC-3.9 | E2E | HV, GV | Bước Đã xuất bản: Văn bản có bảng 6 cột chữ dài, Ngữ pháp có bảng 2 cột trong "Giải thích" | 1. HV mở S03 ở 360 px. 2. Cuộn ngang bảng rộng. 3. GV xem T21 (Mobile) và T07. | Trên S03, T21 và T07 bảng có kẻ ô, hàng đầu in đậm làm hàng tiêu đề; bảng rộng chỉ cuộn ngang trong khung của nó, trang không cuộn ngang (độ rộng cuộn của trang = độ rộng màn hình) | [S03](../screen-flow-design.html#S03) | [TC-115](testing/e2e/TC-115.spec.ts) | Pass |
 | TC-116 | AC-4.8 | E2E | GV | Khối Từ vựng có 2 từ hợp lệ | 1. Quan sát 2 từ. 2. Bấm "Chi tiết" của từ 1; nhập "Bộ thủ" 101 ký tự rồi "爫", "Cụm từ cố định" 2 dòng "简单的爱情" / "爱上", "Nghĩa ví dụ", chọn "Hình minh họa" PNG. 3. Chọn ảnh 11 MB cho từ 2. 4. Thu gọn, "Lưu nháp", tải lại. | Phần "Chi tiết" mặc định thu gọn, nút "Chi tiết"; "Bộ thủ" nhận tối đa 100 ký tự, "Cụm từ cố định" tối đa 500, "Nghĩa ví dụ" tối đa 300 (đều nhiều dòng trừ Bộ thủ); ảnh 11 MB bị từ chối như khối Hình ảnh; sau tải lại nút từ 1 là "Chi tiết (4)" và các trường còn nguyên; dung lượng tính thêm ảnh | [T07](../screen-flow-design.html#T07) | [TC-116](testing/e2e/TC-116.spec.ts) | Pass |
@@ -218,6 +218,11 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 ## Ghi chú lần chạy
 
 <!-- Mới nhất ở trên. -->
+
+- **2026-10-30 23:05** — /test-module 004, chạy lại sau fix mode (commit 9a48af5): phát lại toàn bộ 116 script + TC-113 qua Playwright MCP.
+  Báo cáo: [testing/runs/2026-10-30-2305/report.md](testing/runs/2026-10-30-2305/report.md). **114/116 Pass** (E2E + API), 2 Fail, 4 Thủ công.
+  **B7 TC-113 đã đạt** (bảng 2 × 2 có hàng tiêu đề). Còn **B8 TC-026** (kết quả mong đợi "bảng … bị loại" lỗi thời — cần sửa test case) và
+  **B4 TC-077** (chờ quyết định spec). TC-098, TC-099, TC-113 hỏng một lần khi phát lại song song (tải máy / ECONNRESET), chạy riêng Pass.
 
 - **2026-10-30 20:55** — /test-module 004 (phiên QA độc lập), commit 487b50e: hồi quy TC-001 … TC-105 bằng script đã lưu + ca mới / đổi TC-020,
   TC-106 … TC-120 qua Playwright MCP. Báo cáo: [testing/runs/2026-10-30-2055/report.md](testing/runs/2026-10-30-2055/report.md).
