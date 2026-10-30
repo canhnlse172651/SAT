@@ -2,12 +2,12 @@
 id: 003
 slug: classes
 title: Class Management
-status: clarified
+status: planned
 branch: feat/003-classes
 created: 2026-10-18
 updated: 2026-10-30
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-10-30
 reopened_reason: UI ôn tập 2026-10-31 (user canh): S03 một trang có mục lục, T21 giống hệt màn hình HV, phân trang bài tập S05/S06/T21/S11
 ---
 

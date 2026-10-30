@@ -2,12 +2,12 @@
 id: 002
 slug: curriculum
 title: Curriculum & Lessons
-status: clarified
+status: implementing
 branch: feat/002-curriculum
 created: 2026-10-18
 updated: 2026-10-30
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-10-30
 reopened_reason: UI ôn tập 2026-10-31 (user canh): S03 một trang có mục lục, T21 giống hệt màn hình HV, phân trang bài tập S05/S06/T21/S11
 ---
 
