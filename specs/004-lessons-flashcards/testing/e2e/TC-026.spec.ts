@@ -16,7 +16,8 @@ import {
 } from './helpers';
 
 const DIRTY =
-  '<table><tr><td>ô bảng</td></tr></table><img src=x onerror="alert(1)"><script>alert(2)</script>' +
+  '<table border="1" bgcolor="yellow" width="500" style="background:#ff0;border:3px solid red"><tr><td style="background:#f00;width:300px">ô bảng</td><td>ô 2</td></tr></table>' +
+  '<img src=x onerror="alert(1)"><script>alert(2)</script>' +
   '<p style="font-family:Comic Sans" onclick="alert(3)"><b>đậm</b> chữ thường</p><iframe src="https://evil.example"></iframe>';
 
 test('[004:AC-3.7] [004:NFR-6] TC-026 pasted content keeps only allowed formats; no script runs', async ({ browser }) => {
@@ -45,7 +46,11 @@ test('[004:AC-3.7] [004:NFR-6] TC-026 pasted content keeps only allowed formats;
       el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
     }, DIRTY);
     await expect(box.locator('b')).toHaveText('đậm');
-    await expect(box.locator('table, img, script, iframe')).toHaveCount(0);
+    // AC-3.5 (2026-10-30): the table stays as a simple table — its cells, without border / background / width attributes.
+    await expect(box.locator('table')).toHaveCount(1);
+    await expect(box.locator('table th, table td')).toHaveText(['ô bảng', 'ô 2']);
+    expect(await box.locator('table, table *').evaluateAll((els) => els.flatMap((e) => e.getAttributeNames()))).toEqual([]);
+    await expect(box.locator('img, script, iframe')).toHaveCount(0);
   };
   await paste('Nội dung khối 1');
   await paste('Giải thích');
@@ -54,7 +59,9 @@ test('[004:AC-3.7] [004:NFR-6] TC-026 pasted content keeps only allowed formats;
   const blocks = (await getLesson(page, les.id)).items[0].content.blocks;
   for (const html of [blocks[0].html, blocks[1].explanation]) {
     expect(html).toContain('<b>đậm</b>');
-    expect(html).not.toMatch(/<(table|img|script|iframe)|onerror|onclick|font-family/);
+    expect(html).toContain('ô bảng');
+    expect(html).toMatch(/<table>/);
+    expect(html).not.toMatch(/<(img|script|iframe)|onerror|onclick|font-family|border=|bgcolor|width=|style=/);
   }
   await evidence(page, 'TC-026', 1);
 
@@ -68,6 +75,7 @@ test('[004:AC-3.7] [004:NFR-6] TC-026 pasted content keeps only allowed formats;
   await hv.page.goto(S03(cls.id, id));
   await expect(hv.page.getByText('chữ thường').first()).toBeVisible();
   await expect(hv.page.locator('main img[src="x"], main script, main iframe[src*="evil"]')).toHaveCount(0);
+  await expect(hv.page.locator('main table').first()).toContainText('ô bảng');
   expect(alerts).toEqual([]);
   await evidence(hv.page, 'TC-026', 2);
 });

@@ -1,5 +1,15 @@
 # Progress — 004 Lessons and Flashcards
 
+## Handoff 2026-10-30 23:50 — /test-module 004 (QA)
+- Status: 004-lessons-flashcards **verified** · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring @ 3b078a8
+- Done: spec 004 duyệt lại (canh) → planned → tasked → implementing; run 2026-10-30-2336 — TC-026, TC-077 (câu chữ mới) chạy qua Playwright MCP,
+  script cập nhật (TC-077 cite `004:AC-13.9`), phát lại Pass. **116/116 E2E/API Pass**, 4 Thủ công; `sdd trace 004` 124/124, no gaps;
+  `verification.md` Verdict PASS → `set-status 004 verified`. B4, B7, B8 đóng.
+- In progress: —
+- Next: `/sdd-ship` cho 004 (PR); `/test-module 005` cho các ca mới TC-131 … TC-147 (chưa chạy).
+- Blockers / questions: — . Phát lại 004 nên dùng 1 worker (TC-098, TC-099 nhạy với tải máy).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004
+
 ## Handoff 2026-10-30 23:45 — /module 004 (fix mode, quyết định của người dùng)
 - Status: 004-lessons-flashcards **clarified** (chờ duyệt lại) · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring
 - Done: không có lỗi ứng dụng cần sửa. Người dùng chọn: (1) TC-026 (B8) — đổi kết quả mong đợi theo AC-3.5 mới (bảng đơn giản được giữ,

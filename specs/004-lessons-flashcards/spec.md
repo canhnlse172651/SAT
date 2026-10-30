@@ -2,12 +2,12 @@
 id: 004
 slug: lessons-flashcards
 title: Lessons and Flashcards
-status: clarified
+status: verified
 branch: feat/004-lessons-flashcards
 created: 2026-10-18
 updated: 2026-10-30
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-10-30
 reopened_reason: QA 004 B4 (TC-077): AC-13.4 xung đột 003 AC-14.5 — HV không thuộc lớp theo 003 như 005 V19-2 (quyết định của người dùng 2026-10-30)
 ---
 

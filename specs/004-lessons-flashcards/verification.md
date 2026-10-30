@@ -2,22 +2,17 @@
 
 ## QA — Playwright MCP
 
-- **Lần chạy:** 2026-10-30 23:05 (giờ Việt Nam), commit 9a48af5 (feat/004-005-real-lesson-authoring), chạy lại sau fix mode; server e2e hermetic
-  (`tests/e2e/server.mjs`), Chromium; GV 1280 × 800, HV 390 × 844 / 360 px. Báo cáo:
-  [testing/runs/2026-10-30-2305/report.md](testing/runs/2026-10-30-2305/report.md), kết quả máy đọc:
-  [results.json](testing/runs/2026-10-30-2305/results.json), ảnh: `testing/runs/2026-10-30-2305/screenshots/`.
-- **Phạm vi:** phát lại toàn bộ 116 script (`node .sdd/scripts/sdd.mjs run test:modules -- 004`,
-  [2026-10-30-2306-replay](testing/runs/2026-10-30-2306-replay/report.md): 111/116; TC-098, TC-099, TC-113 hỏng vì tải máy / ECONNRESET, chạy riêng
-  Pass) và TC-113 chạy lại như người dùng qua Playwright MCP.
-- **Kết quả:** 114/116 ca E2E + API Pass, 2 Fail (TC-026, TC-077), 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn
-  trong test-cases.md). B7 (TC-113) đã đạt.
-- **Script:** 116 script trong `testing/e2e/`, không đổi ở lần chạy này. Nên phát lại với 1 worker (ca hiệu năng nhạy với tải máy).
-- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` → 123/123 AC có task và script; mục "Gaps": **None.**
+- **Lần chạy:** 2026-10-30 23:36 (giờ Việt Nam), commit 3b078a8 (feat/004-005-real-lesson-authoring), sau khi spec 004 được duyệt lại
+  (AC-13.4 sửa, AC-13.9 mới — V22-7); server e2e hermetic (`tests/e2e/server.mjs`), Chromium; GV 1280 × 800, HV 390 × 844. Báo cáo:
+  [testing/runs/2026-10-30-2336/report.md](testing/runs/2026-10-30-2336/report.md), kết quả máy đọc:
+  [results.json](testing/runs/2026-10-30-2336/results.json), ảnh: `testing/runs/2026-10-30-2336/screenshots/`.
+- **Phạm vi:** TC-026, TC-077 (test case đổi) chạy như người dùng qua Playwright MCP, script cập nhật, phát lại Pass
+  ([2339-replay](testing/runs/2026-10-30-2339-replay/report.md), [2340-replay](testing/runs/2026-10-30-2340-replay/report.md)). 114 ca còn lại:
+  phát lại toàn bộ trên 9a48af5 ([2026-10-30-2305](testing/runs/2026-10-30-2305/report.md)); code ứng dụng không đổi từ đó.
+- **Kết quả:** 116/116 ca E2E + API Pass, 0 Fail, 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn trong test-cases.md).
+  B4 (TC-077) và B8 (TC-026) đóng; B7 (TC-113) đóng ở lần 23:05.
+- **Script:** 116 script trong `testing/e2e/` (TC-026, TC-077 cập nhật theo test case mới; TC-077 cite `004:AC-13.9`). Nên phát lại với 1 worker
+  (ca hiệu năng TC-098, TC-099 nhạy với tải máy).
+- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` → 124/124 AC có task và script; mục "Gaps": **None.**
 
-| Lỗi | TC | AC / NFR | Tóm tắt |
-|-----|----|----------|---------|
-| B8 | TC-026 | AC-3.7, NFR-6 | Kết quả mong đợi "bảng … bị loại" lỗi thời sau khi AC-3.5 cho phép bảng (2026-10-30); ứng dụng đúng spec — cần sửa test case |
-| B4 | TC-077 | AC-13.4 | HV nhận "Bạn không thuộc lớp này hoặc lớp không còn tồn tại" (003 AC-14.5) thay vì A05 — xung đột spec 003/004, chờ quyết định spec |
-
-**Verdict:** FAIL — 2 ca chưa Pass (TC-026 test case lỗi thời B8; TC-077 xung đột spec B4); không còn lỗi ứng dụng so với spec 004. Trace đầy đủ;
-các ca thủ công có hướng dẫn.
+**Verdict:** PASS — mọi ca E2E / API Pass trên code hiện tại, mọi AC được truy vết, các ca thủ công có hướng dẫn.
