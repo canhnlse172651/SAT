@@ -631,3 +631,11 @@
 .hv-row__main > .chip {
   justify-self: start;
 }
+
+/* S11 Bài tập tab pager (003 AC-19.10) */
+.hv-pager {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: var(--sp-2) 16px var(--sp-3);
+}

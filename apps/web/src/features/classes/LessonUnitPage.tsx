@@ -6,14 +6,23 @@ import {
   endedBanner,
   formatPoints,
 } from '@sat/shared';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ErrorState, Icon, Skeleton, Tabs } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { ProgressLine } from './ClassBits';
 import { useMyClassesStore } from './my-classes-store';
-import { myClassPath, setPath, setResultPath, stepPath } from './paths';
+import {
+  myClassPath,
+  replaceAddress,
+  setListPath,
+  setPath,
+  setResultPath,
+  stepPath,
+} from './paths';
+import { SetList } from './SetList';
+import { setPageOf } from './set-paging';
 import { isNotFound, isNotStarted, useHvRefusal } from './use-hv-refusal';
 import './classes.css';
 
@@ -25,7 +34,17 @@ const STATUS_TONE: Record<LearnerSet['status'], string> = {
   todo: 'chip--todo',
 };
 
-function SetRow({ classId, set, n }: { classId: string; set: LearnerSet; n: number }) {
+function SetRow({
+  classId,
+  lessonId,
+  set,
+  n,
+}: {
+  classId: string;
+  lessonId: string;
+  set: LearnerSet;
+  n: number;
+}) {
   const questions = <span className="small">{set.questionCount} câu</span>;
   // AC-19.9: a set without a deadline is shown disabled and opens nothing.
   if (set.status === 'closed')
@@ -53,7 +72,12 @@ function SetRow({ classId, set, n }: { classId: string; set: LearnerSet; n: numb
     );
   const done = set.status === 'done';
   return (
-    <Link to={done ? setResultPath(classId, set.id) : setPath(classId, set.id)} className="hv-row">
+    <Link
+      to={done ? setResultPath(classId, set.id) : setPath(classId, set.id)}
+      className="hv-row"
+      // AC-19.11: going back to S11 reopens the page holding this set.
+      onClick={() => replaceAddress(setListPath(classId, lessonId, set.id))}
+    >
       <span className={`hv-row__no ${done ? 'is-ok' : ''}`}>
         {done ? <Icon name="check" size={14} /> : n}
       </span>
@@ -89,6 +113,8 @@ export function LessonUnitPage() {
   const unit = useMyClassesStore((s) => s.unit);
   const error = useMyClassesStore((s) => s.error);
   const load = useMyClassesStore((s) => s.loadUnit);
+  /** Page of the Bài tập tab chosen in this visit; until then the page of `?bo=` (back from S05 / S06) or 1 (AC-19.11). */
+  const [chosenPage, setChosenPage] = useState<number | null>(null);
   useDocumentTitle(unit?.lesson.name ?? 'Trang bài');
   useHvRefusal(error);
 
@@ -110,6 +136,9 @@ export function LessonUnitPage() {
   if (status === 'error' && !unit) return <ErrorState title="Không tải được bài." />;
   if (!unit || unit.lesson.id !== lessonId) return <Skeleton height={240} />;
 
+  const backSet = params.get('bo');
+  const backAt = backSet ? unit.sets.findIndex((s) => s.id === backSet) : -1;
+  const setsPage = chosenPage ?? (backAt >= 0 ? setPageOf(backAt) : 1);
   const tabs = [
     ...(unit.steps.length
       ? [
@@ -142,13 +171,13 @@ export function LessonUnitPage() {
             label: 'Bài tập',
             count: unit.sets.length,
             content: (
-              <ul className="hv-list">
-                {unit.sets.map((s, i) => (
-                  <li key={s.id}>
-                    <SetRow classId={classId} set={s} n={i + 1} />
-                  </li>
-                ))}
-              </ul>
+              <SetList
+                items={unit.sets}
+                page={setsPage}
+                onPage={setChosenPage}
+                keyOf={(s) => s.id}
+                renderRow={(s, n) => <SetRow classId={classId} lessonId={lessonId} set={s} n={n} />}
+              />
             ),
           },
         ]
@@ -187,7 +216,11 @@ export function LessonUnitPage() {
           <Tabs
             aria-label="Phần của bài"
             value={tab}
-            onChange={(id) => setParams({ tab: id }, { replace: true })}
+            onChange={(id) => {
+              // AC-19.11: the Bài tập page is kept while switching tabs.
+              setChosenPage(setsPage);
+              setParams({ tab: id }, { replace: true });
+            }}
             items={tabs}
           />
           <p className="small muted hv-pad">
