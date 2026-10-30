@@ -19,6 +19,7 @@ import { ExercisesController } from './exercises.controller.js';
 import { LearnExercisesController } from './learn-exercises.controller.js';
 import { LearnExercisesService } from './learn-exercises.service.js';
 import { SetHooksService } from './set-hooks.service.js';
+import { SetImageLinks } from './set-image-links.js';
 import { SubmissionsService } from './submissions.service.js';
 
 export interface ExercisesModuleOptions {
@@ -50,6 +51,7 @@ export class ExercisesModule {
       controllers: [ExercisesController, LearnExercisesController],
       providers: [
         LearnExercisesService,
+        SetImageLinks,
         SubmissionsService,
         ExerciseLinks,
         DevCurriculumLinks,

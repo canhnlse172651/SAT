@@ -17,6 +17,7 @@ import {
   reviewRows,
   scorePercent,
   setContentSchema,
+  setFileIds,
   setPoints,
   vnDayEnd,
 } from '@sat/shared';
@@ -32,9 +33,12 @@ import { LearnClassesService } from '../classes/learn-classes.service.js';
 import type { ItemDoc } from '../curriculum/curriculum.model.js';
 import { ATTEMPT_MODEL, type AttemptDoc } from './exercises.model.js';
 import { logExercise } from './exercises.log.js';
+import { SetImageLinks } from './set-image-links.js';
 
 const reviewPath = (classId: string, setId: string) =>
   `/hv/lop/${classId}/bai-tap/${setId}/ket-qua`;
+/** The learner path of a set; its images are served under `<base>/files/<fileId>`. */
+const learnBase = (classId: string, setId: string) => `/api/learn/classes/${classId}/sets/${setId}`;
 
 const contentOf = (item: ItemDoc): ExerciseSetContent => {
   const parsed = setContentSchema.safeParse(item.content);
@@ -56,7 +60,13 @@ export class LearnExercisesService {
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly access: ClassAccess,
     private readonly classes: LearnClassesService,
+    private readonly links: SetImageLinks,
   ) {}
+
+  /** The content as the HV may see it: every image carries a signed link (AC-8.9). */
+  private shown(p: AuthPrincipal, classId: string, setId: string, content: ExerciseSetContent) {
+    return this.links.sign(p, learnBase(classId, setId), content);
+  }
 
   /** The set in the caller's class (member and started, else 003's refusals); A05 for anything else. */
   private async found(p: AuthPrincipal, classId: string, setId: string): Promise<ItemInClass> {
@@ -134,7 +144,9 @@ export class LearnExercisesService {
       hasAttempt: !!attempt,
       attempt: doing
         ? {
-            questions: content.questions.map((q) => learnQuestion(q, attempt.shuffles)),
+            questions: this.shown(p, classId, setId, content).questions.map((q) =>
+              learnQuestion(q, attempt.shuffles),
+            ),
             answers: known(content, attempt.answers ?? {}),
             lastIndex: Math.min(attempt.lastIndex ?? 0, Math.max(0, content.questions.length - 1)),
             updated: attempt.notice,
@@ -295,7 +307,31 @@ export class LearnExercisesService {
       maxScore: max,
       percent: scorePercent(score, max),
       regrade: last ? { at: last.at.toISOString(), from: last.from, to: last.to } : null,
-      rows: reviewRows(content, attempt.answers ?? {}, attempt.results ?? [], attempt.shuffles),
+      rows: reviewRows(
+        this.shown(p, classId, setId, content),
+        attempt.answers ?? {},
+        attempt.results ?? [],
+        attempt.shuffles,
+      ),
     };
+  }
+
+  /**
+   * An image of the set through its signed link (AC-8.9): only for the HV it was signed for, while the set is still
+   * visible in the class, and only for a file the set uses. Anything else is the uniform 404.
+   */
+  async image(
+    p: AuthPrincipal,
+    classId: string,
+    setId: string,
+    fileId: string,
+    signed: { exp: number; sig: string },
+  ): Promise<void> {
+    if (!this.links.verify(p, learnBase(classId, setId), fileId, signed.exp, signed.sig))
+      throw notFound();
+    const found = await this.found(p, classId, setId).catch(() => {
+      throw notFound();
+    });
+    if (!found.visible || !setFileIds(contentOf(found.item)).includes(fileId)) throw notFound();
   }
 }
