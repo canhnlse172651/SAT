@@ -10,7 +10,7 @@ import {
   type Section,
   setContentSchema,
 } from '@sat/shared';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
   Button,
@@ -25,7 +25,7 @@ import {
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { Notice } from '../auth/Notice';
-import { QuestionView } from '../exercises/QuestionView';
+import { QuestionPages } from '../exercises/QuestionPages';
 import { useStepEditorStore } from '../steps/step-editor-store';
 import { LessonPreview } from '../steps/LessonPreview';
 import { Crumbs } from './Crumbs';
@@ -40,24 +40,35 @@ export type Viewport = 'web' | 'mobile';
 export const VIEWPORT_PREF = 'preview.viewport';
 
 /**
- * 005 AC-18.6: a set as S05 shows it — instructions, counts and every question one after the other. Answers can be tried
- * (kept on this screen only); there is no "Nộp bài", no grading and no result.
+ * 005 AC-18.6: a set as S05 shows it while doing it — instructions, counts, pages of 5 questions with the palette and the
+ * page control (opened on page 1). Answers can be tried (kept on this screen only); there is no "Nộp bài", no grading and
+ * no result.
  */
 function SetView({
   item,
   stepTitle,
   answers,
   onAnswer,
+  index,
+  onMove,
 }: {
   item: Item;
   /** Title of the linked step, when it is a step of this Bài. */
   stepTitle: (stepId: string | null) => string | null;
   answers: Answers;
   onAnswer: (questionId: string, a: Answer) => void;
+  /** The question last viewed in this set (its page is shown). */
+  index: number;
+  onMove: (index: number) => void;
 }) {
   const content = setContentSchema.safeParse(item.content);
+  const questions = useMemo(
+    () => (content.success ? content.data.questions.map((q) => learnQuestion(q)) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the parsed content changes only with the item
+    [item.content],
+  );
   if (!content.success) return null;
-  const { instructions, questions, stepId } = content.data;
+  const { instructions, stepId } = content.data;
   const practice = stepTitle(stepId);
   return (
     <>
@@ -67,18 +78,13 @@ function SetView({
         {questions.length} câu · Tổng điểm{' '}
         {formatNumber(setPoints(content.data), 1).replace(/,0$/, '')}
       </p>
-      <ol className="pv-questions">
-        {questions.map((q, k) => (
-          <li key={q.id} className="pv-question">
-            <QuestionView
-              q={learnQuestion(q)}
-              n={String(k + 1)}
-              answer={answers[q.id]}
-              onAnswer={(a) => onAnswer(q.id, a)}
-            />
-          </li>
-        ))}
-      </ol>
+      <QuestionPages
+        questions={questions}
+        answers={answers}
+        onAnswer={onAnswer}
+        index={index}
+        onMove={onMove}
+      />
     </>
   );
 }
@@ -99,6 +105,8 @@ export function PreviewPage() {
   );
   /** The phone frame: the "Mục lục" sheet opens inside it (004 AC-7.6). */
   const [device, setDevice] = useState<HTMLDivElement | null>(null);
+  /** Question last viewed per set (005 AC-18.6): kept across "Web" / "Mobile" (AC-16.9). */
+  const [setIndex, setSetIndex] = useState<Record<string, number>>({});
   // Tried answers live only on this screen (AC-16.5), by question id.
   const [answers, setAnswers] = useState<Answers>({});
   useDocumentTitle('Xem như học viên');
@@ -184,6 +192,8 @@ export function PreviewPage() {
                           }
                           answers={answers}
                           onAnswer={(id, a) => setAnswers((all) => ({ ...all, [id]: a }))}
+                          index={setIndex[item.id] ?? 0}
+                          onMove={(k) => setSetIndex((all) => ({ ...all, [item.id]: k }))}
                         />
                       </>
                     }
