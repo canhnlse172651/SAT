@@ -410,6 +410,11 @@ export class ExamsService {
           searchKey: foldSearch(draft.name),
           content: draft.content,
           classIds: draft.classIds.map(oid),
+          // 008 AC-4.9: a class taken off keeps its submissions; adding it back makes it a plain class again.
+          removedClassIds: [...(doc.removedClassIds ?? []), ...removed]
+            .map(String)
+            .filter((c, i, all) => all.indexOf(c) === i && !draft.classIds.includes(c))
+            .map(oid),
           opensAt: draft.opensAt,
           durationMin: draft.durationMin,
           closesAt: draft.closesAt,

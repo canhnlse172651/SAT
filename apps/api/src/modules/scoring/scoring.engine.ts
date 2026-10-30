@@ -255,8 +255,8 @@ function examRows(
       name: exam.name,
       opensAt: exam.opensAt?.toISOString() ?? null,
       closesAt: exam.closesAt?.toISOString() ?? null,
-      // AC-4.9: an archived exam is "gỡ khỏi lớp" for scoring.
-      flag: exam.archived ? ('removed' as const) : null,
+      // AC-4.9: an exam archived or taken off the class is "gỡ khỏi lớp" for scoring.
+      flag: exam.archived || exam.removed ? ('removed' as const) : null,
     };
     const sub = s.exams.get(exam.id);
     if (sub) {
@@ -277,7 +277,7 @@ function examRows(
     }
     const closed = !!exam.closesAt && exam.closesAt <= c.now;
     const noShow = s.noShows.has(exam.id);
-    const zero = noShow && !exam.archived;
+    const zero = noShow && !exam.archived && !exam.removed;
     if (zero) {
       const at = exam.closesAt ?? new Date(0);
       const start: ScoreEvent = { at, itemId: exam.id, reason: 'Quá hạn' };

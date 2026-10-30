@@ -43,6 +43,8 @@ export interface ExamScoringData {
     opensAt: Date | null;
     closesAt: Date | null;
     archived: boolean;
+    /** Taken off the class after HV submitted (008 AC-4.9): counts only for those who submitted. */
+    removed: boolean;
     maxScore: number;
   }[];
   submissions: {
@@ -207,8 +209,12 @@ export class ExamResultsService {
   async scoringData(workspaceId: string, classId: string): Promise<ExamScoringData> {
     if (!Types.ObjectId.isValid(classId)) return { exams: [], submissions: [], noShows: [] };
     await this.settle.settle(workspaceId);
+    const cls = oid(classId);
     const exams = await scoped(this.exams, workspaceId)
-      .find({ classIds: oid(classId), phase: { $in: ['scheduled', 'archived'] } })
+      .find({
+        $or: [{ classIds: cls }, { removedClassIds: cls }],
+        phase: { $in: ['scheduled', 'archived'] },
+      })
       .lean<ExamDoc[]>();
     if (!exams.length) return { exams: [], submissions: [], noShows: [] };
     const examIds = exams.map((e) => e._id);
@@ -218,7 +224,7 @@ export class ExamResultsService {
         .select({ examId: 1, studentId: 1, score: 1, maxScore: 1, submittedAt: 1 })
         .lean<ExamAttemptDoc[]>(),
       scoped(this.noShows, workspaceId)
-        .find({ examId: { $in: examIds }, classId: oid(classId) })
+        .find({ examId: { $in: examIds }, classId: cls })
         .select({ examId: 1, studentId: 1 })
         .lean<ExamNoShowDoc[]>(),
     ]);
@@ -229,6 +235,7 @@ export class ExamResultsService {
         opensAt: e.opensAt,
         closesAt: e.closesAt,
         archived: e.phase === 'archived',
+        removed: !e.classIds.some((c) => c.equals(cls)),
         maxScore: setPoints(examContent(e)),
       })),
       submissions: attempts.map((a) => ({

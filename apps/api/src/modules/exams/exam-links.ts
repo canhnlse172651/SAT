@@ -33,16 +33,22 @@ export class ExamLinks implements ClassExams {
     private readonly settle: ExamSettleService,
   ) {}
 
-  /** A class "has submissions" when a member (removed ones included) submitted an exam assigned to it. */
+  /**
+   * A class "has submissions" when a member (removed ones included) submitted an exam assigned to it, or taken off it
+   * after that (008 AC-4.9).
+   */
   async classesWithSubmissions(workspaceId: string, classIds: readonly string[]) {
     const out = new Set<string>();
     const ids = oids(classIds);
     if (!ids.length) return out;
     await this.settle.settle(workspaceId);
     const exams = await scoped(this.exams, workspaceId)
-      .find({ classIds: { $in: ids }, phase: { $ne: 'deleted' } })
-      .select({ classIds: 1 })
-      .lean<Pick<ExamDoc, '_id' | 'classIds'>[]>();
+      .find({
+        $or: [{ classIds: { $in: ids } }, { removedClassIds: { $in: ids } }],
+        phase: { $ne: 'deleted' },
+      })
+      .select({ classIds: 1, removedClassIds: 1 })
+      .lean<Pick<ExamDoc, '_id' | 'classIds' | 'removedClassIds'>[]>();
     if (!exams.length) return out;
     const done = await scoped(this.attempts, workspaceId)
       .find({ examId: { $in: exams.map((e) => e._id) }, status: 'submitted' })
@@ -62,7 +68,7 @@ export class ExamLinks implements ClassExams {
     for (const m of rows)
       for (const e of exams)
         if (
-          e.classIds.some((c) => c.equals(m.classId)) &&
+          [...e.classIds, ...(e.removedClassIds ?? [])].some((c) => c.equals(m.classId)) &&
           submitters.get(String(e._id))?.has(String(m.studentId))
         )
           out.add(String(m.classId));
@@ -93,8 +99,8 @@ export class ExamLinks implements ClassExams {
     await this.settle.settle(workspaceId);
     const id = new Types.ObjectId(classId);
     const r = await scoped(this.exams, workspaceId).updateMany(
-      { classIds: id },
-      { $pull: { classIds: id }, $inc: { version: 1 } },
+      { $or: [{ classIds: id }, { removedClassIds: id }] },
+      { $pull: { classIds: id, removedClassIds: id }, $inc: { version: 1 } },
     );
     await scoped(this.noShows, workspaceId).deleteMany({ classId: id });
     if (r.modifiedCount) logExam({ action: 'exam.class.removed', classId, count: r.modifiedCount });

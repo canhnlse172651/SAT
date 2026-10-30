@@ -24,6 +24,8 @@ export interface ExamDoc {
   /** 005 set content: `{ instructions, stepId: null, questions }` ("Hướng dẫn" = instructions). */
   content: unknown;
   classIds: Types.ObjectId[];
+  /** Classes taken off the exam by the GV: their submissions still count there (008 AC-4.9). */
+  removedClassIds: Types.ObjectId[];
   opensAt: Date | null;
   durationMin: number | null;
   closesAt: Date | null;
@@ -44,6 +46,7 @@ export const examSchema = new Schema<ExamDoc>(
     searchKey: { type: String, default: '' },
     content: { type: Schema.Types.Mixed, required: true },
     classIds: { type: [Schema.Types.ObjectId], default: [] },
+    removedClassIds: { type: [Schema.Types.ObjectId], default: [] },
     opensAt: { type: Date, default: null },
     durationMin: { type: Number, default: null },
     closesAt: { type: Date, default: null },
@@ -60,6 +63,7 @@ export const examSchema = new Schema<ExamDoc>(
 );
 workspaceIndex(examSchema, { phase: 1, closesAt: 1 });
 workspaceIndex(examSchema, { classIds: 1 });
+workspaceIndex(examSchema, { removedClassIds: 1 });
 
 export type ExamAttemptStatus = 'doing' | 'submitted';
 
