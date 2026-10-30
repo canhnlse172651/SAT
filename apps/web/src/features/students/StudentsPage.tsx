@@ -169,7 +169,12 @@ export function StudentsPage() {
         push(`Mật khẩu mới đang được gửi tới ${s.email}.`, 'info');
       });
     }
-    if (confirm.type === 'lock' || confirm.type === 'blocked') {
+    // AC-12.5: "Khóa tài khoản" of the "cannot delete" notice (AC-13.3) still asks first.
+    if (confirm.type === 'blocked') {
+      setConfirm({ type: 'lock', student: s });
+      return;
+    }
+    if (confirm.type === 'lock') {
       return void run(async () => {
         await lock(s.id);
         push(`Đã khóa tài khoản ${s.displayName}.`, 'success');
