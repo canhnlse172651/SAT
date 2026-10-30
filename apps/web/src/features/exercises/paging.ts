@@ -21,6 +21,9 @@ export function revealQuestion(root: HTMLElement | null, index: number, focus: b
     (q) => q.dataset['q'] === String(index),
   );
   if (!el) return;
+  // Below the sticky S05 header ("Nộp bài", save state), not under it.
+  const head = el.closest('.ex-learn')?.querySelector<HTMLElement>('.ex-learn__head');
+  el.style.scrollMarginTop = head ? `${head.offsetHeight + 8}px` : '';
   el.scrollIntoView({ block: 'start' });
   if (focus) el.focus({ preventScroll: true });
 }
