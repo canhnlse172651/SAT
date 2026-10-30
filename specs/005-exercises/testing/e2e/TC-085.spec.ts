@@ -20,6 +20,11 @@ test('[005:AC-16.6] TC-085 no setting to hide keys or explanations', async ({ br
   for (const el of names) labels.push(((await el.getAttribute('aria-label')) ?? (await el.textContent()) ?? '').trim());
   const options = await block.locator('option').allTextContents();
   for (const l of [...labels, ...options]) expect(l).not.toMatch(/(ẩn|hiện|hiển thị).*(đáp án|giải thích)|(đáp án|giải thích).*(sau khi|trước khi) nộp/i);
-  await expect(block.getByRole('switch')).toHaveCount(0);
+  // Switches are labelled through aria-labelledby: check their accessible names too. (2026-10-31: the only switch is
+  // AC-24.1 "Xáo thứ tự phương án", which is not about keys or explanations — the earlier "no switch at all" proxy is gone.)
+  for (const s of await block.getByRole('switch').all())
+    await expect(s).not.toHaveAccessibleName(/(ẩn|hiện|hiển thị).*(đáp án|giải thích)|(đáp án|giải thích).*(sau khi|trước khi) nộp/i);
+  await expect(block.getByRole('switch', { name: 'Xáo thứ tự phương án' })).toHaveCount(1);
+  await expect(block.getByRole('switch')).toHaveCount(1);
   await evidence(page, 'TC-085');
 });

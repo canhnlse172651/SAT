@@ -1,5 +1,17 @@
 # Progress — 005 Exercises and Auto Grading
 
+## Handoff 2026-10-31 01:20 — /test-module 005 (QA)
+- Status: 005-exercises implementing (không đổi) · QA 138/143 E2E + API Pass, 5 Fail, 4 Thủ công   Commit under test: 9c847ba
+- Done this session: hồi quy 125 script + 8 ca chạy riêng; TC-102, TC-131 … TC-147 qua Playwright MCP + script mới; TC-130, TC-122 nay Pass;
+  `sdd trace 005` không còn khoảng trống. Báo cáo: `testing/runs/2026-10-31-0033/report.md`.
+- Fail: **B1** (lỗi ứng dụng) TC-139 + TC-026 — ảnh câu hỏi không tải cho HV trên S05 / S06: `/api/files/<id>` → 404 vì `FilesService.open`
+  chặn HV với tệp trong `lesson_files`, còn view learn / review của 005 trả `FileRef` không có `url` ký. **T1** TC-016 — test case còn
+  "9 dạng", AC-2.1 nay 10 (thêm "Dịch câu"). **T2** TC-146 — đáp án "Tôi thích, phim!" trái AC-25.2 (không xuất bản được). **S1** TC-102 —
+  "75/100" (006 AC-15.5) vs "<điểm> / 100" (005 AC-20.7) = SPEC-01.
+- Next: `/module 005` — sửa TC-139, TC-026 (B1); sửa kết quả mong đợi TC-016 (10 dạng) và tiền điều kiện TC-146; `/sdd-clarify 005` cho S1
+  (AC-20.7) rồi sửa TC-102; sau đó `/test-module 005 TC-016 TC-026 TC-102 TC-139 TC-146`.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 005 TC-139` (một TC mỗi lần trên Windows; ca đồng hồ / hiệu năng chạy riêng)
+
 ## Handoff 2026-10-30 20:45 — bài dạy thực tế HSK4 Bài 1 (implementer)
 - Status: 005-exercises implementing, 28/28 tasks   Branch: feat/004-005-real-lesson-authoring (từ fix/it-round1 @ d10c867)
 - Done this session: spec mở lại → sửa → GV duyệt lại (2026-10-30); plan Addendum; T040 "Xáo thứ tự phương án" (cờ của bộ, mặc định tắt;

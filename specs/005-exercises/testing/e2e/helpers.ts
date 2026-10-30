@@ -4,7 +4,8 @@
 // Not a test file.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { type APIRequestContext, type Browser, type Page, expect, request } from '@playwright/test';
+import { deflateSync } from 'node:zlib';
+import { type APIRequestContext, type Browser, type Locator, type Page, expect, request } from '@playwright/test';
 import { loginAs } from '../../../../tests/e2e/fixtures';
 
 export const ORIGIN = 'http://127.0.0.1:4173';
@@ -375,6 +376,105 @@ export const reading = (prompt: string, passage: string, subs: any[], passagePin
   ...extra,
 });
 export const set = (questions: any[], instructions = '', stepId: string | null = null) => ({ instructions, stepId, questions });
+/** REQ-25 "Dịch câu". */
+export const translate = (prompt: string, answers: string[], hint = '', extra: Record<string, unknown> = {}) => ({
+  id: pid('q'),
+  type: 'translate',
+  prompt,
+  image: null,
+  explanation: '',
+  hint,
+  answers,
+  points: 1,
+  ...extra,
+});
+
+/* ---------- REQ-24 "Xáo thứ tự phương án" ---------- */
+
+/**
+ * Set X of TC-132 / TC-133 with "Xáo thứ tự phương án" on: 1 MCQ "法律 nghĩa là gì?" (4 options, A correct), 1 Chọn nghĩa
+ * (3 options), 1 reading with an MCQ sub-question (2 options) and a cloze sub-question. `authored` = option texts in order.
+ */
+export function shuffleSetX() {
+  const Q1 = ['pháp luật', 'kinh tế', 'văn hóa', 'lịch sử'];
+  const Q2 = ['tình yêu', 'tình bạn', 'gia đình'];
+  const Q31 = ['bạn bè', 'vợ chồng'];
+  const content = {
+    ...set([
+      mcq('法律 nghĩa là gì?', Q1.map((text, k) => ({ text, correct: k === 0 }))),
+      vocab('meaning', { word: '爱情', wordPinyin: 'àiqíng' }, Q2.map((text, k) => ({ text, correct: k === 0 }))),
+      reading('Đọc và trả lời', '他们是好朋友，不是夫妻。', [
+        { ...mcq('他们是什么关系?', Q31.map((text, k) => ({ text, correct: k === 0 }))) },
+        { ...cloze('Điền', '我[[爱]]你') },
+      ]),
+    ]),
+    shuffleOptions: true,
+  };
+  return { content, authored: { q1: Q1, q2: Q2, q31: Q31 } };
+}
+
+/** Options of the question region `name` ("Câu 1", "Câu 3.1") in the order shown: `{ label, text }`. */
+export async function shownOptions(scope: Page | Locator, name: string) {
+  const labels = scope.getByRole('region', { name, exact: true }).locator('fieldset.qv-choices').first().locator('label.qv-choice');
+  await labels.first().waitFor();
+  return labels.evaluateAll((ls) =>
+      ls.map((l) => ({
+        label: l.querySelector('.qv-choice__label')?.textContent?.trim() ?? '',
+        text: l.querySelector('.qv-choice__text')?.textContent?.trim() ?? '',
+      })),
+    );
+}
+
+/* ---------- AC-8.8 / AC-8.9: pictures in Cột B ---------- */
+
+/** A real `w` × `h` RGB PNG of one colour (to see the 96 px height cap). */
+export function solidPng(w: number, h: number, rgb: [number, number, number] = [200, 60, 60]): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (b: Buffer) => {
+    let c = 0xffffffff;
+    for (const x of b) c = crcTable[(c ^ x) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const c = Buffer.alloc(4);
+    c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(w * 3).map((_, i) => rgb[i % 3]!)]);
+  const raw = Buffer.concat(Array.from({ length: h }, () => row));
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+/**
+ * Set of TC-139 / TC-140: one matching question of 4 pairs — Cột B of pairs 1–3 image only, pair 4 image + "电视剧" —
+ * and 1 distractor with an image (images 300 × 200 px, uploaded by the GV).
+ */
+export async function pictureMatchSet(gv: Page) {
+  const colours: [number, number, number][] = [[200, 60, 60], [60, 160, 60], [60, 60, 200], [200, 160, 40], [120, 120, 120]];
+  const imgs = [];
+  for (const [k, c] of colours.entries()) imgs.push((await upload(gv, `hinh-${k + 1}.png`, solidPng(300, 200, c))).body);
+  const m = match('Nối tên với hình', [['phim', ''], ['âm nhạc', ''], ['tin tức', ''], ['phim truyền hình', '电视剧']], ['']);
+  m.pairs.forEach((p: any, k) => (p.bImage = imgs[k]));
+  (m.distractors[0] as any).image = imgs[4];
+  return set([m]);
+}
 
 /**
  * "B6": 1 MCQ, 1 Chọn nghĩa, 1 cloze of 2 blanks, 1 matching of 4 pairs + 1 distractor, 1 ordering 我/是/越南/人,
@@ -528,4 +628,13 @@ export async function aiPreview(gv: Page, lessonId: string, items: { title: stri
 export async function aiApprove(gv: Page, lessonId: string, items: { title: string; content: unknown }[], token?: string) {
   const t = token ?? (await aiPreview(gv, lessonId, items)).body.token;
   return call(gv, 'POST', '/api/dev/curriculum/ai-approve', { lessonId, section: 'exercise', items, token: t });
+}
+
+/** naturalWidth of every image of `imgs` once it finished loading (0 = the image did not load). */
+export async function loaded(imgs: Locator): Promise<number[]> {
+  await imgs.first().waitFor({ state: 'attached' });
+  await expect
+    .poll(() => imgs.evaluateAll((xs) => (xs as HTMLImageElement[]).every((x) => x.complete)), { timeout: 10_000 })
+    .toBe(true);
+  return imgs.evaluateAll((xs) => (xs as HTMLImageElement[]).map((x) => x.naturalWidth));
 }
