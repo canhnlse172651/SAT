@@ -184,3 +184,8 @@
     transform: translateY(24px);
   }
 }
+
+/* Inside a positioned element (e.g. the T21 phone frame): covers that element only. */
+.overlay--contained {
+  position: absolute;
+}

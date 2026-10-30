@@ -1,0 +1,72 @@
+.toc__title {
+  margin: 0 0 var(--sp-2);
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.toc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.toc__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 36px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-base);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1),
+    color var(--dur-1);
+}
+.toc__item:hover {
+  background: var(--bg-sunk);
+  color: var(--text);
+}
+.toc__item.is-current {
+  border-left-color: var(--brand);
+  background: var(--bg-sunk);
+  color: var(--text);
+  font-weight: 600;
+}
+/* Long names: at most two lines, then "…" (004 §8). */
+.toc__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.toc__badge {
+  flex: none;
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--st-pending-bg);
+  color: var(--st-pending);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+@media (pointer: coarse) {
+  .toc__item {
+    min-height: var(--touch);
+    align-items: center;
+  }
+}

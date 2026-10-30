@@ -209,6 +209,12 @@
   background: var(--bg);
   font-size: 15px;
 }
+/* S03 (004 AC-14.10): wide enough for the "Mục lục" sidebar beside the lesson from 1024 px. */
+@media (min-width: 1024px) {
+  .hv-shell--wide {
+    max-width: 1200px;
+  }
+}
 .hv-head {
   position: relative;
   z-index: 6;

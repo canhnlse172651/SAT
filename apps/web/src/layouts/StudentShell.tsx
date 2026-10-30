@@ -14,8 +14,10 @@ const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[]
 /** HV mobile shell (prototype `.hv-shell`): dark app bar with the screen name, content, tab bar. */
 export function StudentShell() {
   const screen = useCurrentScreen();
+  // 004 AC-14.10: the S03 lesson page puts its table of contents beside the content on wide screens.
+  const wide = screen?.id === 'S03';
   return (
-    <div className="hv-shell">
+    <div className={wide ? 'hv-shell hv-shell--wide' : 'hv-shell'}>
       <header className="hv-head">
         <span className="pad" />
         <h1 className="hv-head__title">

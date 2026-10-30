@@ -25,6 +25,11 @@ export interface OverlayProps {
   /** The header's "Đóng" (X) button (default true); leave it out when the footer has the only way out. Esc still closes. */
   closeButton?: boolean;
   className?: string;
+  /**
+   * Render inside this element instead of the page (e.g. a sheet inside a phone-sized preview frame, 004 AC-7.6): the layer
+   * covers only that element (which must be positioned) and the page keeps its scroll.
+   */
+  container?: HTMLElement | null;
 }
 
 type PanelProps = Omit<InternalProps, 'open'>;
@@ -49,8 +54,10 @@ function OverlayPanel({
   layout = 'standard',
   closeButton = true,
   className,
+  container,
 }: PanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const contained = !!container;
   const titleId = useId();
   const descId = useId();
 
@@ -62,12 +69,12 @@ function OverlayPanel({
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
     (preferred ?? first ?? panel)?.focus();
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!contained) document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = overflow;
+      if (!contained) document.body.style.overflow = overflow;
       previous?.focus();
     };
-  }, []);
+  }, [contained]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
@@ -95,7 +102,7 @@ function OverlayPanel({
   };
 
   return createPortal(
-    <div className={cx('overlay', `overlay--${variant}`)}>
+    <div className={cx('overlay', `overlay--${variant}`, contained && 'overlay--contained')}>
       <div className="overlay__scrim" onClick={closeOnScrim ? onClose : undefined} />
       <div
         ref={panelRef}
@@ -136,7 +143,7 @@ function OverlayPanel({
         {footer && <footer className="overlay__foot">{footer}</footer>}
       </div>
     </div>,
-    document.body,
+    container ?? document.body,
   );
 }
 

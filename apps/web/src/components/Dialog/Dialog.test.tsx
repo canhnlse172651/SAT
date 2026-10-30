@@ -137,4 +137,19 @@ describe('Drawer and BottomSheet', () => {
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it('[004:AC-7.6] a sheet given a container renders inside it and leaves the page scroll alone', () => {
+    const frame = document.createElement('div');
+    document.body.appendChild(frame);
+    render(
+      <BottomSheet open onClose={() => {}} title="Mục lục" container={frame}>
+        nội dung
+      </BottomSheet>,
+    );
+    const sheet = screen.getByRole('dialog', { name: 'Mục lục' });
+    expect(frame).toContainElement(sheet);
+    expect(frame.querySelector('.overlay')).toHaveClass('overlay--contained');
+    expect(document.body.style.overflow).not.toBe('hidden');
+    frame.remove();
+  });
 });

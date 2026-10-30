@@ -134,6 +134,13 @@ describe('shells', () => {
     ).toEqual(['Lớp của tôi', 'Bài thi', 'Tự học', 'Xếp hạng', 'Tài khoản']);
     expect(screen.getByRole('heading', { level: 1, name: 'Lớp của tôi' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.getByRole('main').parentElement).not.toHaveClass('hv-shell--wide');
+  });
+
+  it('[004:AC-14.10] StudentShell widens for the S03 lesson page only', async () => {
+    stubFetch({});
+    open('/hv/lop/6ae48f299628dbb1ab749655/buoc/6ae48f309628dbb1ab749656', hv);
+    expect((await screen.findByRole('main')).parentElement).toHaveClass('hv-shell--wide');
   });
 });
 

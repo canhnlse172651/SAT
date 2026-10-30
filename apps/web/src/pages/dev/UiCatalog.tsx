@@ -21,6 +21,7 @@ import {
   type IconName,
   IconButton,
   Pagination,
+  TableOfContents,
   PinyinText,
   SegmentedControl,
   Select,
@@ -81,6 +82,12 @@ const COLUMNS: Array<Column<Student>> = [
   { key: 'status', header: 'Trạng thái', render: (s) => <StatusChip status={s.status} /> },
 ];
 
+const TOC_ITEMS = [
+  { id: 't1', label: 'Chào hỏi' },
+  { id: 't2', label: 'Số đếm từ 1 đến 10', badge: 'Nháp' },
+  { id: 't3', label: 'Gia đình' },
+];
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="cat__section">
@@ -105,6 +112,7 @@ function Showcase({ mobile }: { mobile: boolean }) {
   const [date, setDate] = useState<Date | null>(null);
   const [sort, setSort] = useState<SortState>({ key: 'name', direction: 'asc' });
   const [page, setPage] = useState(3);
+  const [toc, setToc] = useState<string | null>('t1');
   const [dialog, setDialog] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [side, setSide] = useState(false);
@@ -239,7 +247,7 @@ function Showcase({ mobile }: { mobile: boolean }) {
         </Row>
       </Section>
 
-      <Section title="DataTable · Pagination · Avatar">
+      <Section title="DataTable · Pagination · TableOfContents · Avatar">
         <DataTable
           caption="Học viên của lớp"
           columns={COLUMNS}
@@ -251,6 +259,7 @@ function Showcase({ mobile }: { mobile: boolean }) {
         />
         <DataTable caption="Bảng trống" columns={COLUMNS} rows={[]} getRowKey={(s) => s.id} />
         <Pagination page={page} pageCount={12} onChange={setPage} />
+        <TableOfContents items={TOC_ITEMS} current={toc} onSelect={setToc} className="cat__toc" />
         <Row>
           <Avatar name="Nguyễn Văn An" size="sm" />
           <Avatar name="Trần Thị Bình" />

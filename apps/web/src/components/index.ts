@@ -35,6 +35,11 @@ export { Select, type SelectOption, type SelectProps } from './Select/Select';
 export { Skeleton, type SkeletonProps } from './Skeleton/Skeleton';
 export { StatusChip, type StatusChipProps, type StatusKind } from './StatusChip/StatusChip';
 export { Switch, type SwitchProps } from './Switch/Switch';
+export {
+  TableOfContents,
+  type TableOfContentsProps,
+  type TocItem,
+} from './TableOfContents/TableOfContents';
 export { Tabs, type TabItem, type TabsProps } from './Tabs/Tabs';
 export { TextField, type TextFieldProps } from './TextField/TextField';
 export { Textarea, type TextareaProps } from './Textarea/Textarea';

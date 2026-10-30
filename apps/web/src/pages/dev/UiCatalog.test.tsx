@@ -9,5 +9,6 @@ describe('UiCatalog', () => {
     expect(screen.getAllByRole('tablist')).toHaveLength(2);
     expect(screen.getAllByRole('switch')).toHaveLength(2);
     expect(screen.getAllByRole('table').length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByRole('navigation', { name: 'Mục lục' })).toHaveLength(2);
   });
 });
