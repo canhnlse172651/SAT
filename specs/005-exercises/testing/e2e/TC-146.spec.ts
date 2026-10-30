@@ -4,7 +4,7 @@ import { classWithSets, doSet, hvPage, review, set, setContent, translate, works
 test('[005:AC-25.4] TC-146 API: "Dịch câu" ignores spaces and Chinese / Vietnamese / Latin punctuation, nothing else', async ({ browser }) => {
   test.setTimeout(150_000);
   const ws = await workspaceWithStudents(browser, 7);
-  const d = await classWithSets(ws.page, [{ title: 'Bộ dịch API', content: set([translate('Tôi thích xem phim.', ['我喜欢看电影。', 'Tôi thích, phim!'])]) }], {
+  const d = await classWithSets(ws.page, [{ title: 'Bộ dịch API', content: set([translate('Tôi thích xem phim.', ['我喜欢看电影。', '我喜欢看 Phim Việt!'])]) }], {
     students: ws.students,
   });
   const setId = d.sets[0]!;
@@ -14,9 +14,9 @@ test('[005:AC-25.4] TC-146 API: "Dịch câu" ignores spaces and Chinese / Vietn
     ['我 喜欢 看 电影 ...', true],
     ['我喜欢看电影。。。', true],
     ['我喜欢看电视', false],
-    ['tôi thích phim', true],
-    ['TÔI THÍCH PHIM', true],
-    ['Tôi thích phim?', true],
+    ['我喜欢看phim việt', true],
+    ['我喜欢看 PHIM VIỆT', true],
+    ['我喜欢看Phim, Việt?', true],
   ];
   // 1–2. One HV per answer: submit, then GET …/review.
   const got: [string, string, number][] = [];

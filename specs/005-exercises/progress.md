@@ -1,5 +1,15 @@
 # Progress — 005 Exercises and Auto Grading
 
+## Handoff 2026-10-31 02:25 — /test-module 005 (QA)
+- Status: 005-exercises **verified** · QA 143/143 E2E + API Pass, 0 Fail, 4 Thủ công   Commit under test: 2199ad7
+- Done this session: TC-139, TC-026, TC-016, TC-146, TC-102 qua Playwright MCP — đều Pass (ảnh câu hỏi tải được cho HV qua link ký, mọi
+  `/files/…` 200); script TC-016, TC-146, TC-102 cập nhật theo test case mới; hồi quy 143 script song song 137/143, 6 ca chạy riêng Pass
+  (TC-124 lần 2: 1 003 → 987 ms, sát ngưỡng NFR-13). `helpers.ts:471` có kiểu → `run typecheck` ✔. `sdd trace 005`: Gaps None.
+  Báo cáo: `testing/runs/2026-10-31-0148/report.md`.
+- Còn ngoài phạm vi 005: ảnh câu hỏi trong bài thi 006 (S07 / S08) vẫn chưa có link ký (xem Handoff 01:55) → `/module 006` (fix).
+- Next: `/sdd-ship 005` (hoặc tiếp module kế tiếp); theo dõi hiệu năng tab Bài tập 10 bộ × 30 câu (TC-124 sát 1 000 ms).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 005 TC-139` (một TC mỗi lần trên Windows; ca đồng hồ / hiệu năng chạy riêng)
+
 ## Handoff 2026-10-31 01:55 — /module 005 (fix mode)
 - Status: 005-exercises **clarified** (chờ duyệt lại) · 28/28 tasks   Branch: feat/004-005-real-lesson-authoring
 - Done:

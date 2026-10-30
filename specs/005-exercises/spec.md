@@ -2,12 +2,12 @@
 id: 005
 slug: exercises
 title: Exercises and Auto Grading
-status: clarified
+status: verified
 branch: feat/005-exercises
 created: 2026-10-18
 updated: 2026-10-30
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-10-30
 reopened_reason: QA 005 TC-102: AC-20.7 '<điểm> / 100' lệch 006 AC-15.5 '<điểm>/100' — người dùng chọn theo 006 (2026-10-31)
 ---
 

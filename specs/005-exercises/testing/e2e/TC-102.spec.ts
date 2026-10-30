@@ -10,14 +10,15 @@ const vn = (iso: string) => {
   return `${v.slice(8, 10)}/${v.slice(5, 7)}/${v.slice(0, 4)} ${v.slice(11, 16)}`;
 };
 
-test('[005:AC-20.7] TC-102 T14 of an exam submission opened from T16 (006)', async ({ browser }) => {
-  test.setTimeout(90_000);
+test('[005:AC-20.7] TC-102 T14 of a closed exam submission opened from T16 (006)', async ({ browser }) => {
+  test.setTimeout(300_000);
   const { page: gv } = await gvPage(browser);
   const students = await api<any>(gv, 'GET', '/api/students');
   const hv1 = students.items[0];
   const cur = await newCurriculum(gv);
   const cls = await newClass(gv, cur.id, await studentIds(gv));
-  // An exam of 3 questions (4 points) open now for 45 minutes, assigned to the class; HV1 takes it and submits (3 / 4).
+  // A real 006 exam of 3 questions (4 points), assigned to the class: opens now (whole minute), 1 minute long, closes 2 minutes
+  // after opening; HV1 takes it and submits (3 / 4); then the exam closes (real time, no clock move).
   const name = `Bài thi T14 ${uid()}`;
   const content = {
     instructions: '',
@@ -37,8 +38,8 @@ test('[005:AC-20.7] TC-102 T14 of an exam submission opened from T16 (006)', asy
     content,
     classIds: [cls.id],
     opensAt: opensAt.toISOString(),
-    durationMin: 45,
-    closesAt: new Date(opensAt.getTime() + 60 * 60_000).toISOString(),
+    durationMin: 1,
+    closesAt: new Date(opensAt.getTime() + 2 * 60_000).toISOString(),
   });
   const c = (await api<any>(gv, 'GET', `/api/exams/${draft.id}`)).content;
   const { page: hv } = await hvPage(browser, hv1.id);
@@ -54,6 +55,11 @@ test('[005:AC-20.7] TC-102 T14 of an exam submission opened from T16 (006)', asy
       [q3.id]: { text: '你好' },
     },
   });
+  // Precondition "Bài thi 006 đã đóng": wait until the server time is past the close time.
+  const closesAt = new Date(opensAt.getTime() + 2 * 60_000).getTime();
+  await expect
+    .poll(async () => new Date((await api<any>(gv, 'GET', '/api/exams')).serverNow).getTime() > closesAt, { timeout: 200_000, intervals: [5_000] })
+    .toBe(true);
   const sub = await api<any>(gv, 'GET', `/api/exams/${draft.id}/submissions/${hv1.id}?classId=${cls.id}`);
 
   // 1. T16 of the class → "Xem bài nộp" of HV1 → T14, read-only, with the exam header.
@@ -81,8 +87,8 @@ test('[005:AC-20.7] TC-102 T14 of an exam submission opened from T16 (006)', asy
   await expect.soft(gv.getByRole('main').getByRole('textbox')).toHaveCount(0);
   await expect.soft(gv.getByRole('main').getByRole('button', { name: /Lưu|Chấm|Sửa/ })).toHaveCount(0);
   await evidence(gv, 'TC-102', 1);
-  // The score as AC-20.7 words it: "<điểm> / 100".
-  await expect.soft(facts, 'AC-20.7 score "<điểm> / 100"').toContainText(`${sub.percent} / 100`);
+  // The score as AC-20.7 words it: "<điểm>/100" (e.g. "75/100", like 006 AC-15.5).
+  await expect.soft(facts, 'AC-20.7 score "<điểm>/100"').toContainText(`${sub.percent}/100`);
 
   // Not the owner GV: A05; an HV: S01 "Lớp của tôi" (AC-20.5).
   const other = await otherGvPage(browser);

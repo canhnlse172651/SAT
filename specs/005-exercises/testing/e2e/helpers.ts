@@ -468,7 +468,7 @@ export function solidPng(w: number, h: number, rgb: [number, number, number] = [
  */
 export async function pictureMatchSet(gv: Page) {
   const colours: [number, number, number][] = [[200, 60, 60], [60, 160, 60], [60, 60, 200], [200, 160, 40], [120, 120, 120]];
-  const imgs = [];
+  const imgs: any[] = [];
   for (const [k, c] of colours.entries()) imgs.push((await upload(gv, `hinh-${k + 1}.png`, solidPng(300, 200, c))).body);
   const m = match('Nối tên với hình', [['phim', ''], ['âm nhạc', ''], ['tin tức', ''], ['phim truyền hình', '电视剧']], ['']);
   m.pairs.forEach((p: any, k) => (p.bImage = imgs[k]));

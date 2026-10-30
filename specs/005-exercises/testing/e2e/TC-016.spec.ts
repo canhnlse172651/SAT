@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { T09, draftSet, evidence, gvPage, mcq, newCurriculum, newLesson, set, setBlock } from './helpers';
 
-test('[005:AC-2.1] [005:AC-2.3] TC-016 nine question kinds, default points', async ({ browser }) => {
+test('[005:AC-2.1] [005:AC-2.3] TC-016 ten question kinds, default points', async ({ browser }) => {
   const { page } = await gvPage(browser);
   const cur = await newCurriculum(page);
   const les = await newLesson(page, cur.id);
@@ -12,17 +12,23 @@ test('[005:AC-2.1] [005:AC-2.3] TC-016 nine question kinds, default points', asy
 
   // 1. "Thêm câu hỏi": the list of kinds.
   await block.getByRole('button', { name: 'Thêm câu hỏi' }).click();
-  await expect(page.getByRole('menu', { name: 'Dạng câu hỏi' }).getByRole('menuitem')).toHaveText([
-    'Trắc nghiệm',
-    'Trắc nghiệm từ vựng – Chọn nghĩa',
-    'Trắc nghiệm từ vựng – Chọn chữ Hán',
-    'Trắc nghiệm từ vựng – Chọn pinyin',
-    'Điền chỗ trống',
-    'Nối cặp',
-    'Sắp xếp từ thành câu',
-    'Viết chữ Hán theo pinyin',
-    'Đọc hiểu',
-  ]);
+  // Exactly the 10 kinds of the test case (AC-2.1); the test case lists them without prescribing an order.
+  const kinds = page.getByRole('menu', { name: 'Dạng câu hỏi' }).getByRole('menuitem');
+  await expect(kinds).toHaveCount(10);
+  expect((await kinds.allTextContents()).map((t) => t.trim()).sort()).toEqual(
+    [
+      'Trắc nghiệm',
+      'Trắc nghiệm từ vựng – Chọn nghĩa',
+      'Trắc nghiệm từ vựng – Chọn chữ Hán',
+      'Trắc nghiệm từ vựng – Chọn pinyin',
+      'Điền chỗ trống',
+      'Nối cặp',
+      'Sắp xếp từ thành câu',
+      'Viết chữ Hán theo pinyin',
+      'Đọc hiểu',
+      'Dịch câu',
+    ].sort(),
+  );
   await evidence(page, 'TC-016', 1);
   // 2. Add Nối cặp, then Điền chỗ trống.
   await page.getByRole('menuitem', { name: 'Nối cặp' }).click();
