@@ -39,10 +39,10 @@ export function FlashcardsPage() {
 
   useEffect(() => {
     if (useLearnStore.getState().step?.step.id === stepId) return;
-    load(classId, stepId, { lesson: nav.lesson }).catch((err: unknown) =>
-      leave(unavailableOf(err)),
+    load(classId, stepId, { continuing: !!nav.continuing, lesson: nav.lesson }).catch(
+      (err: unknown) => leave(unavailableOf(err)),
     );
-  }, [classId, stepId, load, nav.lesson, leave]);
+  }, [classId, stepId, load, nav.continuing, nav.lesson, leave]);
 
   // AC-16.6: queued marks go out again when the connection is back, while S04 is open.
   useEffect(() => {
