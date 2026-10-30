@@ -27,7 +27,7 @@ import { NotFoundPage } from '../../pages/NotFoundPage';
 import { Notice } from '../auth/Notice';
 import { QuestionView } from '../exercises/QuestionView';
 import { useStepEditorStore } from '../steps/step-editor-store';
-import { StepPreview } from '../steps/StepPreview';
+import { LessonPreview } from '../steps/LessonPreview';
 import { Crumbs } from './Crumbs';
 import { useCurriculumStore } from './curriculum-store';
 import { isNotFound } from './errors';
@@ -97,6 +97,8 @@ export function PreviewPage() {
   const [viewport, setViewport] = useState<Viewport>(() =>
     readPref<Viewport>(VIEWPORT_PREF, ['web', 'mobile'], 'web'),
   );
+  /** The phone frame: the "Mục lục" sheet opens inside it (004 AC-7.6). */
+  const [device, setDevice] = useState<HTMLDivElement | null>(null);
   // Tried answers live only on this screen (AC-16.5), by question id.
   const [answers, setAnswers] = useState<Answers>({});
   useDocumentTitle('Xem như học viên');
@@ -147,40 +149,48 @@ export function PreviewPage() {
           />
         </div>
         <div className={`pv-frame pv-frame--${viewport}`}>
-          <div className="pv-frame__screen" data-viewport={viewport}>
-            {list.length === 0 ? (
-              <p className="muted pv-empty">
-                {section === 'lesson' ? M.noPublishedSteps : M.noPublishedSets}
-              </p>
-            ) : (
-              list.map((item, k) => (
-                <article
-                  key={item.id}
-                  className="pv-item"
-                  aria-label={item.title || `Mục ${k + 1}`}
-                >
-                  {section === 'lesson' ? (
-                    <StepPreview item={item} position={k + 1} total={list.length} />
-                  ) : (
-                    <>
-                      <header className="pv-item__head">
-                        <h2>{item.title}</h2>
-                        {item.status === 'draft' && <StatusChip status="draft" />}
-                      </header>
-                      <SetView
-                        item={item}
-                        stepTitle={(id) =>
-                          lesson.items.find((i) => i.id === id && i.section === 'lesson')?.title ??
-                          null
-                        }
-                        answers={answers}
-                        onAnswer={(id, a) => setAnswers((all) => ({ ...all, [id]: a }))}
-                      />
-                    </>
-                  )}
-                </article>
-              ))
-            )}
+          <div className="pv-frame__device" ref={section === 'lesson' ? setDevice : undefined}>
+            <div className="pv-frame__screen" data-viewport={viewport}>
+              {list.length === 0 ? (
+                <p className="muted pv-empty">
+                  {section === 'lesson' ? M.noPublishedSteps : M.noPublishedSets}
+                </p>
+              ) : section === 'lesson' ? (
+                // 004 AC-7.6, AC-16.3: the S03 lesson page itself.
+                <LessonPreview
+                  title={lesson.name}
+                  items={list}
+                  layout={viewport === 'web' ? 'wide' : 'narrow'}
+                  sheetContainer={viewport === 'mobile' ? device : null}
+                />
+              ) : (
+                list.map((item, k) => (
+                  <article
+                    key={item.id}
+                    className="pv-item"
+                    aria-label={item.title || `Mục ${k + 1}`}
+                  >
+                    {
+                      <>
+                        <header className="pv-item__head">
+                          <h2>{item.title}</h2>
+                          {item.status === 'draft' && <StatusChip status="draft" />}
+                        </header>
+                        <SetView
+                          item={item}
+                          stepTitle={(id) =>
+                            lesson.items.find((i) => i.id === id && i.section === 'lesson')
+                              ?.title ?? null
+                          }
+                          answers={answers}
+                          onAnswer={(id, a) => setAnswers((all) => ({ ...all, [id]: a }))}
+                        />
+                      </>
+                    }
+                  </article>
+                ))
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -229,25 +229,6 @@
 .sv-practice__link {
   justify-content: flex-start;
 }
-.sv-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--border);
-}
-.sv-nav__btn {
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  min-height: 56px;
-}
-.sv-nav__name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* documents */
 .st-doc {
@@ -435,14 +416,6 @@
   max-width: 360px;
 }
 
-/* GV previews (T21): a step as the HV sees it */
-.sv-preview-step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  padding-bottom: var(--sp-5);
-  border-bottom: 1px solid var(--border);
-}
 .sv-draft-band {
   padding: var(--sp-1) var(--sp-3);
   border-radius: var(--r-sm);
