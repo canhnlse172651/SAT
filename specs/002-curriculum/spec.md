@@ -2,12 +2,13 @@
 id: 002
 slug: curriculum
 title: Curriculum & Lessons
-status: implementing
+status: clarified
 branch: feat/002-curriculum
 created: 2026-10-18
-updated: 2026-10-23
-approved_by: canh
-approved_at: 2026-10-23
+updated: 2026-10-30
+approved_by:
+approved_at:
+reopened_reason: UI ôn tập 2026-10-31 (user canh): S03 một trang có mục lục, T21 giống hệt màn hình HV, phân trang bài tập S05/S06/T21/S11
 ---
 
 # Curriculum & Lessons
@@ -37,6 +38,9 @@ Machine-checked format (sdd check):
   Bài học | Bài tập (002 owns the shell, 004 the Bài học tab, 005 the Bài tập tab = T09); no "Xem trước", "Xong",
   "Web / Mobile" or "Xem như học viên" in T07; T21 opens only from T06 (one action per Bài) and previews the
   whole Bài with "Web / Mobile"; the remembered choice is shared by T20 and T21 only (AC-16.8).
+- 2026-10-31 (user canh, V23-2): T21 must look exactly like the HV screens — the Bài học tab is the S03 lesson
+  page with its table of contents (004 AC-7.6), the Bài tập tab shows each set like S05 with 5-question pages
+  (005 AC-18.6); AC-16.3, AC-16.7, AC-16.9 and US-8 updated.
 -->
 
 ## 1. Summary
@@ -87,7 +91,7 @@ Bối cảnh sử dụng: GV tạo giáo trình (ví dụ "HSK1") → "Thêm bà
   - Independent test: nhân bản một Bài đã xuất bản có bài nộp → bản sao nằm ngay sau Bài gốc, Bài và mọi mục ở Nháp, không có nhãn "Có dữ liệu học viên", mục AI giữ dấu "AI tạo"; nhân bản giáo trình → bản sao "Dùng bởi 0 lớp" với cùng Bài và mục theo cùng thứ tự; sửa bản sao không làm đổi bản gốc.
 - US-8 (P2): Là GV, tôi muốn từ danh sách Bài xem trước cả một Bài hoàn chỉnh — bài học và bài tập — đúng như HV thấy, để kiểm tra trước khi HV dùng.
   - Why this priority: giảm lỗi hiển thị trên điện thoại của HV; không bắt buộc để vận hành; stakeholder chỉ muốn xem như HV ở danh sách Bài và cho cả Bài (V10-2).
-  - Independent test: trên T06, thao tác "Xem như học viên" của một Bài có 2 bước học (1 Nháp) và 1 bộ bài tập Đã xuất bản → T21 mở ở tab "Bài học" với 1 bước, tab "Bài tập" có 1 bộ; bật "Gồm cả mục Nháp" → bước Nháp hiện thêm với nhãn "Nháp"; ở tab "Bài tập" chọn thử đáp án được nhưng không nộp được và không có lượt làm nào được ghi nhận; công tắc "Web / Mobile" mặc định ở "Web", chọn "Mobile" → cùng nội dung trong khung rộng 375 px, thoát về T06 rồi mở lại T21 trong cùng phiên đăng nhập vẫn ở "Mobile"; T18 và T07 không có nút "Xem như học viên".
+  - Independent test: trên T06, thao tác "Xem như học viên" của một Bài có 2 bước học (1 Nháp) và 1 bộ bài tập Đã xuất bản → T21 mở ở tab "Bài học" với 1 bước, tab "Bài tập" có 1 bộ; bật "Gồm cả mục Nháp" → bước Nháp hiện thêm với nhãn "Nháp"; tab "Bài học" là đúng trang bài học S03 của HV: thanh bên "Mục lục", bấm mục thì cuộn mượt tới bước (2026-10-31); ở tab "Bài tập" bộ 8 câu hiển thị trang 1 gồm câu 1–5 và "Trang sau" như S05, chọn thử đáp án được nhưng không nộp được và không có lượt làm nào được ghi nhận; công tắc "Web / Mobile" mặc định ở "Web", chọn "Mobile" → cùng nội dung trong khung rộng 375 px, thoát về T06 rồi mở lại T21 trong cùng phiên đăng nhập vẫn ở "Mobile"; T18 và T07 không có nút "Xem như học viên".
 - US-9 (P2): Là GV, tôi muốn lưu trữ giáo trình không còn dùng cho lớp mới, để danh sách gọn mà các lớp đang dùng vẫn hoạt động bình thường.
   - Why this priority: là lối thoát an toàn khi giáo trình không được phép xóa (US-6).
   - Independent test: lưu trữ giáo trình đang được 1 lớp dùng → biến khỏi T05 mặc định và khỏi danh sách chọn ở T03, HV lớp đó vẫn học bình thường; khôi phục → xuất hiện lại.
@@ -266,13 +270,13 @@ Bối cảnh sử dụng: GV tạo giáo trình (ví dụ "HSK1") → "Thêm bà
 
 - AC-16.1: WHEN GV chọn thao tác "Xem như học viên" của một Bài trên T06 THE SYSTEM SHALL mở T21 "Xem như học viên" gồm tên Bài, trạng thái Bài, tên giáo trình, nút "Thoát xem trước", hai tab "Bài học" | "Bài tập" (mỗi tab kèm số mục đang hiển thị, tab "Bài học" được chọn khi mở) và thanh công cụ có ghi chú "Không ghi nhận lượt làm, bài nộp hay điểm", trong đó tab đang chọn hiển thị các bước học hoặc bộ bài tập Đã xuất bản của phần theo thứ tự của phần ở chế độ hiển thị của AC-16.8, hoặc "Bài chưa có bước học nào đã xuất bản." / "Bài chưa có bộ bài tập nào đã xuất bản." khi phần không có mục nào được hiển thị, kèm thông báo "Bài đang ở trạng thái Nháp — học viên chưa thấy bài này cho tới khi bài được xuất bản." khi Bài còn Nháp.
 - AC-16.2: WHEN GV bật công tắc "Gồm cả mục Nháp" trên T21 THE SYSTEM SHALL hiển thị thêm mọi bước học và bộ bài tập Nháp của Bài ở đúng vị trí trong phần, mỗi mục kèm nhãn "Nháp", và khi GV tắt công tắc thì chỉ còn các mục Đã xuất bản; công tắc tắt mỗi lần T21 được mở.
-- AC-16.3: WHILE GV xem một tab của T21 THE SYSTEM SHALL hiển thị đầy đủ ngay trong tab nội dung của từng mục được hiển thị như HV sẽ thấy khi mở mục — bước học như S03 theo quy tắc hiển thị của 004 (004 AC-7.6), bộ bài tập như S05 với mọi câu hỏi, GV chọn thử đáp án được theo 005 — mà không cần mở từng mục.
+- AC-16.3: WHILE GV xem một tab của T21 THE SYSTEM SHALL hiển thị đầy đủ ngay trong tab nội dung của từng mục được hiển thị đúng như HV thấy, bằng cùng cách trình bày của màn hình HV — tab "Bài học" là trang bài học S03 với mọi bước được hiển thị, mục lục, cuộn mượt và làm nổi bật bước đang xem (004 AC-7.6, 004 REQ-14), tab "Bài tập" liệt kê liền nhau mọi bộ được hiển thị, mỗi bộ như S05 khi đang làm, câu hỏi chia trang 5 câu với bảng số câu và điều khiển phân trang riêng của bộ, GV chọn thử đáp án được (005 AC-18.6) — mà không cần mở từng mục.
 - AC-16.4: WHILE GV ở chế độ xem trước THE SYSTEM SHALL không ghi nhận bất kỳ lượt làm, bài nộp hay điểm xếp hạng nào và không hiển thị đáp án mà HV không được thấy.
 - AC-16.5: WHILE GV ở chế độ xem trước THE SYSTEM SHALL cho GV chọn thử đáp án của các câu hỏi nhưng không hiển thị nút nộp bài, không chấm câu trả lời thử và bỏ chúng khi GV rời màn hình.
 - AC-16.6: WHEN GV bấm "Thoát xem trước" THE SYSTEM SHALL đưa GV về T06 tại đúng vị trí của Bài vừa xem trước.
-- AC-16.7: WHILE GV ở T21 THE SYSTEM SHALL hiển thị công tắc "Web / Mobile", trong đó "Web" trình bày nội dung theo bố cục của HV ở độ rộng màn hình máy tính và "Mobile" trình bày cùng nội dung trong khung mô phỏng điện thoại rộng 375 px đúng như HV thấy trên điện thoại.
+- AC-16.7: WHILE GV ở T21 THE SYSTEM SHALL hiển thị công tắc "Web / Mobile", trong đó "Web" trình bày nội dung theo bố cục của HV ở độ rộng màn hình máy tính (tab Bài học có thanh bên "Mục lục" như S03 ở màn hình ≥ 1024 px) và "Mobile" trình bày cùng nội dung trong khung mô phỏng điện thoại rộng 375 px đúng như HV thấy trên điện thoại (tab Bài học có nút "Mục lục" mở bảng trượt bên trong khung).
 - AC-16.8: WHEN GV mở T21 THE SYSTEM SHALL dùng lựa chọn "Web" hoặc "Mobile" gần nhất của GV trong phiên đăng nhập hiện tại — một lựa chọn dùng chung với chế độ "Xem trước" của T20 — hoặc "Web" khi GV chưa chọn lần nào trong phiên đó.
-- AC-16.9: WHEN GV chuyển giữa "Web" và "Mobile" trên T21 THE SYSTEM SHALL giữ nguyên tab đang chọn, các lựa chọn đáp án đang thử và trạng thái công tắc "Gồm cả mục Nháp", và không ghi nhận lượt làm, bài nộp hay điểm nào.
+- AC-16.9: WHEN GV chuyển giữa "Web" và "Mobile" trên T21 THE SYSTEM SHALL giữ nguyên tab đang chọn, bước đang xem của tab "Bài học", trang đang xem của từng bộ ở tab "Bài tập", các lựa chọn đáp án đang thử và trạng thái công tắc "Gồm cả mục Nháp", và không ghi nhận lượt làm, bài nộp hay điểm nào.
 - AC-16.10: THE SYSTEM SHALL chỉ cung cấp lối vào T21 qua thao tác "Xem như học viên" của từng Bài trên T06, và không hiển thị nút "Xem như học viên" trên T18 hay T07 (kể cả tab Bài học và tab Bài tập).
 
 ### REQ-17: Quyền truy cập, cô lập workspace và thao tác đồng thời
@@ -386,6 +390,9 @@ Bối cảnh sử dụng: GV tạo giáo trình (ví dụ "HSK1") → "Thêm bà
 - Nhân bản một giáo trình Đã lưu trữ: được phép; bản sao ở tình trạng Hoạt động (AC-15.2).
 - Nhân bản bị gián đoạn: không còn bản sao dở dang nào; thông báo thử lại (AC-14.5, AC-15.5).
 - Xem trước một Bài chưa có mục Đã xuất bản nào: T21 hiển thị trạng thái trống đúng như HV thấy (AC-16.1).
+- (2026-10-31) Bật "Gồm cả mục Nháp" trên T21: bước Nháp xuất hiện cả trên trang bài học và trong mục lục, kèm nhãn "Nháp" (004 AC-7.6); tắt thì mục lục và trang chỉ còn bước Đã xuất bản (AC-16.2, AC-16.3).
+- (2026-10-31) GV chuyển "Web" ⇄ "Mobile" khi đang ở bước 4 của tab Bài học và trang 2 của một bộ ở tab Bài tập: vẫn ở bước 4 (thanh bên ⇄ nút "Mục lục") và trang 2 của bộ đó (AC-16.9).
+- (2026-10-31) Nút "Luyện tập" và "Về trang bài" trên tab Bài học của T21 bị vô hiệu như mọi lối ra khỏi xem trước (004 AC-7.6); "Nộp bài" không có ở tab Bài tập (AC-16.5).
 - GV mở đường dẫn giáo trình hoặc Bài của GV khác, hoặc đã bị xóa: A05 "Không tìm thấy nội dung bạn yêu cầu.", không lộ thông tin (AC-17.2).
 - HV học ở hai lớp cùng dùng một giáo trình (A3): mỗi lớp hiển thị cùng tập nội dung Đã xuất bản, sau đó áp dụng phần bị ẩn riêng của từng lớp (003).
 - Thời điểm cập nhật luôn hiển thị theo giờ Việt Nam UTC+7 (AC-3.1, AC-4.1).
@@ -428,6 +435,7 @@ Ngoài phạm vi (v10, 2026-10-21):
 - Chế độ "Xem trước", nút "Chỉnh sửa" / "Xong", công tắc "Web / Mobile" và nút "Xem như học viên" trong T07 (cả hai tab) — T07 chỉ để chỉnh sửa (AC-7.14; đề xuất v9 bỏ "Web / Mobile" trên T07 nằm trong thay đổi này).
 - Xem như HV cho từng mục riêng lẻ và nút "Xem như học viên" trên T18 — xem như HV chỉ có trên T21, mở từ thao tác của từng Bài trên T06 (AC-16.10).
 - Xem trước cả giáo trình (danh sách Bài như HV thấy) trên T21 — T21 nay xem trước một Bài hoàn chỉnh (AC-16.1).
+- (2026-10-31) Cách trình bày riêng của T21 khác màn hình HV (danh sách dài mọi bước hay mọi câu liền nhau) — T21 dùng đúng trang bài học S03 có mục lục và trang câu hỏi của S05 (AC-16.3, V23-2); xem tab Bài tập của T21 dạng danh sách bộ như S11 rồi mở từng bộ.
 
 Ngoài phạm vi (2026-10-22, theo prototype):
 
@@ -463,7 +471,7 @@ Giả định (chi tiết nguồn ở §12):
 - M-18 (v3): T18 "Soạn bài" luôn có 2 panel; panel "Tạo bằng AI" dùng được cho mọi Bài (trống hoặc đã có mục, Nháp hoặc Đã xuất bản); "Thêm bài" luôn tạo Bài trước khi GV dùng một trong hai cách soạn.
 - M-19 (v4): Đổi cấp độ HSK của giáo trình đang được lớp dùng luôn được phép, chỉ cần một hộp xác nhận; mọi thay đổi thông tin giáo trình hiện ngay ở mọi lớp dùng nó (V4-4, A8).
 - M-20 (v6, cập nhật v10): Panel Thủ công của T18 chỉ còn tóm tắt 2 phần theo trạng thái và một nút "Soạn thủ công" mở T07 "Soạn bài thủ công" ở tab Bài học; 002 sở hữu khung T07 (phần đầu, tab Bài học | Bài tập, xuất bản Bài, cảnh báo rời T07 có số mục chưa lưu của cả hai tab), 004 sở hữu tab Bài học, 005 sở hữu tab Bài tập (ID T09; đường dẫn T09 mở T07 ở tab này); mục mới được tạo và lưu ngay ở Nháp (bước học: một khối Văn bản trống; bộ bài tập: một câu trắc nghiệm mẫu) ở cuối phần hoặc ngay sau mục GV chọn ("Thêm sau") khi GV bấm thêm (cập nhật 2026-10-22, theo prototype). Mô hình lưu của 002 trong T07: mọi thao tác 002 sở hữu (thêm, sắp xếp, xuất bản, lưu trữ, khôi phục, xóa) có hiệu lực ngay khi thực hiện hoặc xác nhận — chỉ xóa có hộp xác nhận; chuyển tab không lưu và không bỏ mục chưa lưu; lưu nội dung từng mục, kiểm tra xung đột và kiểm tra trường do 004 / 005 quy định; xung đột về thứ tự hoặc trạng thái theo AC-17.4 (AC-6.5, AC-7.10 … AC-7.14).
-- M-21 (v6, cập nhật v10, 2026-10-22): T21 chỉ mở từ thao tác "Xem như học viên" của từng Bài trên T06 và xem trước cả Bài theo hai tab Bài học | Bài tập, mỗi tab hiển thị đầy đủ nội dung mọi mục (bước học như S03, bộ bài tập như S05, chọn thử đáp án được, không ghi nhận); công tắc "Web / Mobile": mặc định "Web", "Mobile" = khung 375 px; lựa chọn được nhớ theo GV trong phiên đăng nhập và dùng chung giữa T20 và T21 (AC-16.1, AC-16.7 … AC-16.10). T07 không có công tắc này và không có nút "Xem như học viên".
+- M-21 (v6, cập nhật v10, 2026-10-22): T21 chỉ mở từ thao tác "Xem như học viên" của từng Bài trên T06 và xem trước cả Bài theo hai tab Bài học | Bài tập, mỗi tab hiển thị đầy đủ nội dung mọi mục (bước học như S03, bộ bài tập như S05, chọn thử đáp án được, không ghi nhận); công tắc "Web / Mobile": mặc định "Web", "Mobile" = khung 375 px; lựa chọn được nhớ theo GV trong phiên đăng nhập và dùng chung giữa T20 và T21 (AC-16.1, AC-16.7 … AC-16.10). T07 không có công tắc này và không có nút "Xem như học viên". (2026-10-31, V23-2) T21 dùng đúng cách trình bày của màn hình HV: tab Bài học = trang bài học S03 có mục lục (004 AC-7.6), tab Bài tập = mỗi bộ như S05 có trang 5 câu (005 AC-18.6); không có cách trình bày "danh sách dài" riêng cho T21.
 
 Phụ thuộc:
 
@@ -610,3 +618,11 @@ Ghi chú: quyết định của stakeholder ngày 2026-10-22 — prototype `spec
 - Q: Xóa một mục trong T07 trông thế nào? → A: Hộp xác nhận Xóa “{tên mục}”? kèm "Thao tác có hiệu lực ngay và không hoàn tác được." và nút "Xóa", báo "Đã xóa · Đã lưu"; bộ bài tập có dữ liệu học tập không mở hộp xác nhận mà báo "Bộ bài tập đã có dữ liệu học tập nên không xóa được — hãy Lưu trữ." (không có nút "Lưu trữ" trong thông báo); không còn cảnh báo số lớp đang thấy mục — AC-12.1 … AC-12.3. (source: stakeholder "cứ sửa spec theo prototype")
 - Q: "Lên trên" / "Xuống dưới" đổi chỗ với mục nào khi mục Lưu trữ đang ẩn? → A: Với mục liền kề trong thứ tự của phần, kể cả mục Lưu trữ đang ẩn; nút bị vô hiệu ở mục đầu / cuối của phần; thông báo "Đã chuyển tới vị trí {k}/{n} · Đã lưu" — AC-6.5, AC-6.6. (source: stakeholder "cứ sửa spec theo prototype")
 - Q: Duyệt một phần AI có hơn 30 mục thì báo gì? → A: "Mỗi bài có tối đa 30 bước học. Hãy xóa bớt mục trong review rồi duyệt lại." (phần Bài học) hoặc "Mỗi bài có tối đa 30 bộ bài tập. Hãy xóa bớt mục trong review rồi duyệt lại." (phần Bài tập); không thay đổi gì trong phần — AC-11.6. (source: stakeholder "cứ sửa spec theo prototype")
+
+### Session 2026-10-31 (UI ôn tập: mục lục, phân trang)
+
+Người dùng (stakeholder canh): T21 "Xem như học viên" hiện trông khác màn hình HV (một danh sách dài) — phải giống hệt. Cùng đợt: S03 thành trang bài học có mục lục (004) và bài tập phân trang (005, 003). Không đánh số lại; không AC nào bị bỏ. Sửa AC-16.3, AC-16.7, AC-16.9, US-8, M-21; §8, §9 cập nhật. Quyết định V23-2 trong `docs/steering/decisions.md`.
+
+- Q: Tab "Bài học" của T21 trình bày thế nào? → A: Đúng trang bài học S03 của HV (cùng một cách trình bày, không phải danh sách dài riêng): mọi bước được hiển thị trên một trang, mục lục, bấm mục thì cuộn mượt, bước đang xem được làm nổi bật; "Web" dùng thanh bên "Mục lục", "Mobile" dùng nút "Mục lục" + bảng trượt trong khung 375 px; bước Nháp (khi bật "Gồm cả mục Nháp") có nhãn "Nháp" trong mục lục (AC-16.3, AC-16.7; 004 AC-7.6). (source: user (stakeholder canh), 2026-10-31)
+- Q: Tab "Bài tập" của T21 trình bày thế nào? → A: Như HV thấy trên S05 khi đang làm: mọi bộ vẫn liệt kê liền nhau trong tab (không phải mở từng bộ), mỗi bộ có trang 5 câu, bảng số câu và "Trang trước" / số trang / "Trang sau" riêng, mở ở trang 1; không "Nộp bài" (AC-16.3, AC-16.5; 005 AC-18.6). (source: user (stakeholder canh), 2026-10-31 — "phân trang như S05"; giữ việc liệt kê mọi bộ trong tab là lựa chọn ít thay đổi nhất của agent)
+- Q: Chuyển "Web" / "Mobile" giữ gì? → A: Thêm bước đang xem của tab Bài học và trang đang xem của từng bộ ở tab Bài tập (AC-16.9). (source: assumption — cùng tinh thần "giữ nguyên trạng thái" của AC-16.9)
