@@ -75,7 +75,14 @@ export class ExercisesModule {
         SetHooksService,
         { provide: SET_HOOKS, useExisting: SetHooksService },
       ],
-      exports: [LEARNING_DATA, CLASS_LEARNING, STEP_PRACTICE, SET_HOOKS, ExerciseLinks],
+      exports: [
+        LEARNING_DATA,
+        CLASS_LEARNING,
+        STEP_PRACTICE,
+        SET_HOOKS,
+        ExerciseLinks,
+        SetImageLinks,
+      ],
     };
   }
 }

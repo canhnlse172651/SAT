@@ -18,6 +18,7 @@ import {
   learnQuestion,
   makeShuffles,
   reviewRows,
+  setFileIds,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
@@ -32,6 +33,7 @@ import {
   MEMBER_MODEL,
   type MemberDoc,
 } from '../classes/classes.model.js';
+import { SetImageLinks } from '../exercises/set-image-links.js';
 import { ExamSettleService, examContent, gradeAttempt } from './exam-settle.service.js';
 import {
   EXAM_ATTEMPT_MODEL,
@@ -45,6 +47,8 @@ import { logExam } from './exams.log.js';
 
 const GRACE = EXAM_LIMITS.graceMs;
 const oid = (id: string | Types.ObjectId) => new Types.ObjectId(String(id));
+/** The learner path of an exam; its question images are served under `<base>/files/<fileId>`. */
+const learnBase = (examId: string) => `/api/learn/exams/${examId}`;
 
 /** The caller's current classes among an exam's assigned classes, with their status today. */
 interface Mine {
@@ -65,7 +69,13 @@ export class LearnExamsService {
     @InjectModel(MEMBER_MODEL) private readonly members: Model<MemberDoc>,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly settle: ExamSettleService,
+    private readonly links: SetImageLinks,
   ) {}
+
+  /** The content as the HV may see it: every question / option image carries a signed link (005 AC-8.9). */
+  private shown(p: AuthPrincipal, exam: ExamDoc) {
+    return this.links.sign(p, learnBase(String(exam._id)), examContent(exam));
+  }
 
   /* ---------- who sees what (AC-7.1, AC-16.2) ---------- */
 
@@ -266,7 +276,7 @@ export class LearnExamsService {
         revealed,
         // AC-16.4: no key, no explanation reaches the device before then.
         rows: revealed
-          ? reviewRows(examContent(exam), attempt.answers ?? {}, attempt.results ?? [])
+          ? reviewRows(this.shown(p, exam), attempt.answers ?? {}, attempt.results ?? [])
           : [],
       };
     }
@@ -278,8 +288,8 @@ export class LearnExamsService {
 
   /* ---------- the attempt (REQ-8 … REQ-12) ---------- */
 
-  private payload(exam: ExamDoc, a: ExamAttemptDoc): ExamAttempt {
-    const content = examContent(exam);
+  private payload(p: AuthPrincipal, exam: ExamDoc, a: ExamAttemptDoc): ExamAttempt {
+    const content = this.shown(p, exam);
     const ids = new Set(content.questions.map((q) => q.id));
     return {
       examId: String(exam._id),
@@ -302,7 +312,7 @@ export class LearnExamsService {
       { returnDocument: 'after' },
     );
     if (!held) throw new AppError(409, E.EXAM_SUBMITTED, 'Bài thi đã được nộp.');
-    return this.payload(exam, held.toObject({ transform: false }) as ExamAttemptDoc);
+    return this.payload(p, exam, held.toObject({ transform: false }) as ExamAttemptDoc);
   }
 
   /** AC-8.3 … AC-8.6: the one attempt, also under concurrent starts; the exam locks in the same write (AC-4.3). */
@@ -342,7 +352,7 @@ export class LearnExamsService {
       const a = created.toObject({ transform: false }) as ExamAttemptDoc;
       await this.settle.scheduleAt(p.workspaceId, a.endsAt);
       logExam({ action: 'exam.attempt.start', examId: id, attemptId: String(a._id) });
-      return this.payload(doc, a);
+      return this.payload(p, doc, a);
     } catch (err) {
       // The other device / tab created it first: continue that attempt (AC-8.5).
       if ((err as { code?: number }).code !== 11000) throw err;
@@ -360,6 +370,21 @@ export class LearnExamsService {
     if (attempt.status !== 'doing')
       throw new AppError(409, E.EXAM_SUBMITTED, 'Bài thi đã được nộp.');
     return this.take(p, exam, attempt, holder);
+  }
+
+  /**
+   * A question image through its signed link: only for the HV it was signed for, who can still see the exam and has an
+   * attempt (the links are handed out with the attempt and with the revealed answers), and only for a file the exam uses.
+   */
+  async image(
+    p: AuthPrincipal,
+    id: string,
+    fileId: string,
+    signed: { exp: number; sig: string },
+  ): Promise<void> {
+    if (!this.links.verify(p, learnBase(id), fileId, signed.exp, signed.sig)) throw notFound();
+    const { exam, attempt } = await this.context(p, id);
+    if (!attempt || !setFileIds(examContent(exam)).includes(fileId)) throw notFound();
   }
 
   /** Still a current member of an assigned class (AC-12.4: an ended class counts; AC-12.5: removal does not). */

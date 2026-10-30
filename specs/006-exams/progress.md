@@ -1,5 +1,17 @@
 # Progress — 006-exams
 
+## Handoff 2026-10-31 02:30 — /module 006 (fix: ảnh câu hỏi bài thi cho HV)
+- Status: 006-exams **implementing** (từ verified — code đổi) · 18/18 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done: ảnh câu hỏi bài thi (đề, phương án, Cột B, mục nhiễu, câu con Đọc hiểu) không tải được cho HV trên S08 — câu hỏi trả về không có `url`
+  nên trình duyệt gọi `/api/files/<id>`, vốn không phục vụ ảnh bài học cho HV (004 NFR-6). Nay `LearnExamsService` ký mọi ảnh bằng
+  `SetImageLinks` (005, export từ ExercisesModule) trong lượt làm và trong phần đáp án sau khi đóng; route mới
+  `GET /api/learn/exams/:id/files/:fileId` (kiểm chữ ký, HV còn thấy bài thi và có lượt làm, tệp thuộc bài thi; sai → 404). Cùng lỗi đã sửa ở
+  005 (TC-139, b94b8dd). test-cases.md thêm **TC-116** (AC-9.2, AC-14.3).
+- Checks (Node 24): typecheck ✔, build ✔, lint chỉ lỗi cũ ngoài `apps/` (combine-module-test, .playwright-mcp).
+- In progress: —
+- Next: `/test-module 006` — chạy TC-116 (mới) và phát lại toàn bộ.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 006
+
 ## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
 - Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
 - Done this session: BUG-02 (c3dbace) `ExamLinks` settle trước khi trả lời "có bài nộp" / gỡ lớp / xóa HV → lượt quá giờ tính là nộp tự động, chặn xóa HV / lớp; BUG-03 (dba4cc1) bỏ được lớp khỏi bài thi đã khóa khi lớp không còn HV đã làm (AC-4.2, AC-5.5); BUG-08 (aa4f437) settle xét "thành viên tại Giờ đóng" theo `addedAt` / `history` (Clock) thay `createdAt`; BUG-09 (3ea6f7c, phát hiện khi chạy lại TC109) bài thi nhớ `removedClassIds`, `scoringData` trả bài thi đã gỡ với cờ `removed` → 008 giữ điểm đã nộp dưới "Bài thi đã gỡ" (008 AC-4.9); lớp còn bài nộp như vậy không xóa được (003 AC-11.3).
