@@ -1,0 +1,93 @@
+/* 004 REQ-14 (2026-10-31) — the lesson page of S03 / T21: steps one after another and a table of contents. */
+
+.lp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  overflow-wrap: anywhere;
+}
+.lp__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.lp__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.lp__body {
+  display: block;
+}
+.lp__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  min-width: 0;
+}
+.lp__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-2);
+}
+.lp__step + .lp__step {
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+.lp__step-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.4;
+  outline-offset: 4px;
+}
+.lp__foot {
+  display: flex;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+.lp__foot > * {
+  flex: 1 1 auto;
+}
+
+/* ≥ 1024 px / T21 "Web" (AC-14.10): sticky sidebar that scrolls on its own. */
+.lp--wide .lp__body {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: start;
+}
+.lp--wide .lp__content {
+  max-width: 760px;
+}
+.lp__side {
+  position: sticky;
+  top: var(--sp-2);
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-2) 0;
+  border-right: 1px solid var(--border);
+}
+
+/* < 1024 px / T21 "Mobile" (AC-14.11): a button that stays on screen. */
+.lp__fab {
+  position: sticky;
+  bottom: var(--sp-3);
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.lp__toc-btn {
+  pointer-events: auto;
+  min-height: var(--touch);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.lp__sheet .overlay__body {
+  padding-top: var(--sp-2);
+}

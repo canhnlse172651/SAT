@@ -25,3 +25,11 @@ export const rankingPath = '/hv/xep-hang';
 export const classRankingPath = (classId: string) => `${rankingPath}?lop=${classId}`;
 export const myProfilePath = '/hv/ho-so';
 export const studentProfilePath = (studentId: string) => `/hv/hoc-vien/${studentId}`;
+
+/**
+ * Rewrites the address of the current history entry without a navigation (the router is not told and nothing re-renders).
+ * Going back to this entry later opens that address: S03 at the step in view (004 AC-14.14), S11 at the page of the set
+ * just opened (003 AC-19.11).
+ */
+export const replaceAddress = (path: string) =>
+  window.history.replaceState(window.history.state, '', path);

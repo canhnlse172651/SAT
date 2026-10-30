@@ -1,8 +1,10 @@
 import {
   type CardMark,
+  type LearnPage,
   type LearnStep,
   type MarkBody,
   STEP_ERROR_CODES,
+  learnPageSchema,
   learnStepSchema,
 } from '@sat/shared';
 import { create } from 'zustand';
@@ -29,9 +31,15 @@ interface LearnState {
   /** Marks not saved yet (offline — AC-16.6). */
   pending: MarkBody[];
   offline: boolean;
+  /** S03 lesson page (REQ-14): every step the HV may open of one Bài. */
+  page: LearnPage | null;
+  pageStatus: LoadStatus;
+  pageError: unknown;
 
   /** `continuing` = an action of an open screen (AC-13.5); `lesson` = the Bài it showed. */
   load: (classId: string, stepId: string, opts?: LoadOptions) => Promise<void>;
+  /** The lesson page holding `stepId` (kept on screen while it reloads, e.g. "Thử lại" of a block). */
+  loadPage: (classId: string, stepId: string, opts?: LoadOptions) => Promise<void>;
   /** Saves a mark; offline it is queued and retried. Resolves with an unavailability to act on, if any. */
   mark: (body: MarkBody) => Promise<Unavailable | null>;
   /** Sends the queued marks again (connection back). */
@@ -72,6 +80,27 @@ export const useLearnStore = create<LearnState>()((set, get) => {
     error: null,
     pending: [],
     offline: false,
+    page: null,
+    pageStatus: 'idle',
+    pageError: null,
+
+    loadPage: async (classId, stepId, opts) => {
+      // A retry from the open page keeps it on screen; a new opening starts from nothing (AC-13.2, AC-13.4).
+      const keep =
+        !!opts?.continuing &&
+        get().page?.classId === classId &&
+        !!get().page?.steps.some((s) => s.id === stepId);
+      set({ pageStatus: 'loading', pageError: null, ...(keep ? {} : { page: null }) });
+      try {
+        const page = learnPageSchema.parse(
+          await apiRequest<unknown>(`/learn/classes/${classId}/steps/${stepId}/page${query(opts)}`),
+        );
+        set({ page, pageStatus: 'ok' });
+      } catch (error) {
+        set({ pageStatus: 'error', pageError: error });
+        throw error;
+      }
+    },
 
     load: async (classId, stepId, opts) => {
       const keep = get().step?.step.id === stepId;

@@ -452,7 +452,12 @@ function ImageBlock({
   }
   return (
     <button type="button" className="sv-image" aria-label="Xem ảnh toàn màn hình" onClick={onZoom}>
-      <img src={fileUrl(block.file)} alt={block.caption} onError={() => setFailed(true)} />
+      <img
+        src={fileUrl(block.file)}
+        alt={block.caption}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
     </button>
   );
 }

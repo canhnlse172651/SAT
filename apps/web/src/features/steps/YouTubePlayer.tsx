@@ -48,6 +48,7 @@ export function YouTubePlayer({ id, title }: { id: string; title: string }) {
       src={`${YOUTUBE_ORIGIN}/embed/${id}?enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`}
       allow="encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen
+      loading="lazy"
       onLoad={() =>
         frame.current?.contentWindow?.postMessage(
           JSON.stringify({ event: 'listening', id, channel: 'widget' }),

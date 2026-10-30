@@ -9,6 +9,27 @@ type PdfDoc = PDFDocumentProxy;
 
 const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3] as const;
 
+/**
+ * NFR-1 (2026-10-31): the lesson page holds every step, so a document is fetched only when it comes near the screen —
+ * not when the page opens. Without IntersectionObserver (tests) it loads at once.
+ */
+function useNearScreen<T extends Element>(): [(el: T | null) => void, boolean] {
+  const [el, setEl] = useState<T | null>(null);
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (near || !el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [el, near]);
+  return [setEl, near];
+}
+
 /** pdf.js is large: loaded only when a PDF is shown (S03, T21). */
 async function loadPdf(url: string): Promise<PdfDoc> {
   const [pdfjs, worker] = await Promise.all([
@@ -68,8 +89,10 @@ export function DocumentViewer({ file, title }: { file: FileRef; title: string }
   const [zoom, setZoom] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [boxRef, near] = useNearScreen<HTMLDivElement>();
 
   useEffect(() => {
+    if (!near) return;
     let alive = true;
     void (async () => {
       try {
@@ -89,7 +112,7 @@ export function DocumentViewer({ file, title }: { file: FileRef; title: string }
     return () => {
       alive = false;
     };
-  }, [isPdf, url, file.id, attempt]);
+  }, [near, isPdf, url, file.id, attempt]);
 
   if (failed) {
     return (
@@ -111,7 +134,7 @@ export function DocumentViewer({ file, title }: { file: FileRef; title: string }
   const total = pdf ? pdf.numPages : (pages?.length ?? 0);
   const scale = ZOOMS[zoom] ?? 1;
   return (
-    <div className="st-doc" aria-label={`Tài liệu ${title || file.name}`} role="group">
+    <div ref={boxRef} className="st-doc" aria-label={`Tài liệu ${title || file.name}`} role="group">
       <div className="st-doc__view" style={{ fontSize: `${scale}em` }}>
         {pdf ? (
           <PdfPage doc={pdf} page={page} zoom={scale} />
