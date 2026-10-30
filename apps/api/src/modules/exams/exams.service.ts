@@ -394,7 +394,9 @@ export class ExamsService {
       if (issues.length) throw this.notReady(issues);
     }
 
-    const guardLock = questionsChanged || openChanged || durChanged || removed.length > 0;
+    // Removing a class races a first start only while unlocked; once locked, assertRemovable above decided (AC-4.2, AC-5.5).
+    const guardLock =
+      questionsChanged || openChanged || durChanged || (removed.length > 0 && !locked);
     const updated = await scoped(this.exams, p.workspaceId).findOneAndUpdate(
       {
         _id: doc._id,
