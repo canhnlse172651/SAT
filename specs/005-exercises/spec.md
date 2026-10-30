@@ -2,13 +2,13 @@
 id: 005
 slug: exercises
 title: Exercises and Auto Grading
-status: implementing
+status: clarified
 branch: feat/005-exercises
 created: 2026-10-18
 updated: 2026-10-30
-approved_by: canh
-approved_at: 2026-10-30
-reopened_reason: 2026-10-30 bài dạy thực tế HSK4 Bài 1: xáo thứ tự phương án theo bộ, ảnh ở Cột B của Nối cặp, dạng câu Dịch câu — yêu cầu của stakeholder canh
+approved_by:
+approved_at:
+reopened_reason: QA 005 TC-102: AC-20.7 '<điểm> / 100' lệch 006 AC-15.5 '<điểm>/100' — người dùng chọn theo 006 (2026-10-31)
 ---
 
 # Exercises and Auto Grading
@@ -370,7 +370,7 @@ Giáo viên (GV) dạy tiếng Trung cần cho Học viên (HV) luyện tập ng
 - AC-20.3: THE SYSTEM SHALL không cho sửa câu trả lời, điểm hay đáp án trên T14 và không hiển thị điều khiển chấm bài nào.
 - AC-20.5: IF người mở T14 (kể cả bằng đường dẫn trực tiếp) không phải GV chủ workspace của bài nộp, hoặc bài nộp không tồn tại THEN THE SYSTEM SHALL từ chối mà không tiết lộ nội dung hay sự tồn tại của bài nộp: HV được đưa về S01 "Lớp của tôi" (như với mọi màn hình T* của GV), GV không phải chủ workspace hoặc bài nộp không tồn tại thấy A05 "Không tìm thấy nội dung", người chưa đăng nhập được đưa tới A01.
 - AC-20.6: WHILE section Bài tập chứa bộ bài tập đang bị ẩn trong lớp của bài nộp, hoặc bộ bài tập đang ở trạng thái "Lưu trữ" THE SYSTEM SHALL vẫn cho GV mở bài nộp trên T14 kèm nhãn "Section Bài tập đang ẩn với lớp này" hoặc "Bộ bài tập đang lưu trữ" tương ứng.
-- AC-20.7: WHEN GV chọn một bài nộp bài thi của HV từ T16 (006) THE SYSTEM SHALL mở T14 ở chế độ chỉ đọc với phần đầu bài thi gồm họ tên HV, lớp, tên bài thi, giờ bắt đầu, giờ nộp (giờ Việt Nam, dd/MM/yyyy HH:mm), thời gian làm, nhãn "Nộp tự động" khi bài nộp được nộp tự động theo 006 và điểm dạng "<điểm> / 100", rồi từng câu theo AC-20.2 và AC-20.3, không hiển thị Bài, bộ bài tập, Hạn nộp hay nhãn "Nộp muộn", và từ chối người không phải GV chủ workspace theo AC-20.5.
+- AC-20.7: WHEN GV chọn một bài nộp bài thi của HV từ T16 (006) THE SYSTEM SHALL mở T14 ở chế độ chỉ đọc với phần đầu bài thi gồm họ tên HV, lớp, tên bài thi, giờ bắt đầu, giờ nộp (giờ Việt Nam, dd/MM/yyyy HH:mm), thời gian làm, nhãn "Nộp tự động" khi bài nộp được nộp tự động theo 006 và điểm dạng "<điểm>/100" (ví dụ "75/100", như 006 AC-15.5), rồi từng câu theo AC-20.2 và AC-20.3, không hiển thị Bài, bộ bài tập, Hạn nộp hay nhãn "Nộp muộn", và từ chối người không phải GV chủ workspace theo AC-20.5.
 
 ### REQ-21: Visibility, access, class state and hidden section — Hiển thị, quyền truy cập, trạng thái lớp, section bị ẩn
 
@@ -857,7 +857,7 @@ Không đánh số lại REQ/AC; không AC nào bị bỏ. Các mục bị thay 
 - Q: Đặt hạn cho bộ "Chưa mở" thì sao? → A: Bộ mở ngay cho HV của lớp; lượt dở đã giữ tiếp tục được; đặt hạn vào ngày đã qua thì HV chưa nộp thấy "Quá hạn" nhưng vẫn làm và nộp được ("Nộp muộn") (AC-23.10, AC-23.2). (source: assumption — giữ quy tắc "sau hạn vẫn nộp được" của V8-1)
 - Q: Màn hình xem như HV (T21 của 002, "Xem trước" của T20 — 010) có bị ảnh hưởng không? → A: Không; không thuộc lớp nào nên không hiển thị "Chưa mở" và mọi bộ hiển thị như nhau (AC-18.6). (source: stakeholder brief — "previews T21/T20 are unaffected")
 - Q: Bộ mới (soạn tay, nhân bản, AI duyệt) mở khi nào? → A: Khi GV đặt hạn ở từng lớp; trước đó "Chưa mở" ở mọi lớp (§8). (source: assumption — hệ quả trực tiếp; 003 coi bộ mới xuất hiện là chưa đặt hạn với lớp — 003 AC-22.4)
-- Q: Bài thi (006, khôi phục 2026-10-22) dùng gì của 005? → A: T14 mở cả bài nộp bài thi từ T16 (006) với phần đầu bài thi — giờ bắt đầu, giờ nộp, thời gian làm, nhãn "Nộp tự động" khi bị nộp tự động, điểm "<điểm> / 100" — và từng câu chỉ đọc như bài nộp bài tập (AC-20.7); S08 của 006 dùng lại cách trả lời của S05 và bố cục xem lại của S06; dạng câu và quy tắc chấm là nguồn chung (§10). Mục "Removed / Deferred (v3) — Bài thi" của §9 được gắn "[thay thế 2026-10-22]". (source: stakeholder — điều phối liên module 2026-10-22 theo spec 006)
+- Q: Bài thi (006, khôi phục 2026-10-22) dùng gì của 005? → A: T14 mở cả bài nộp bài thi từ T16 (006) với phần đầu bài thi — giờ bắt đầu, giờ nộp, thời gian làm, nhãn "Nộp tự động" khi bị nộp tự động, điểm "<điểm>/100" ([thay thế một phần 2026-10-31] trước đây "<điểm> / 100"; thống nhất với 006 AC-15.5, V22-8) — và từng câu chỉ đọc như bài nộp bài tập (AC-20.7); S08 của 006 dùng lại cách trả lời của S05 và bố cục xem lại của S06; dạng câu và quy tắc chấm là nguồn chung (§10). Mục "Removed / Deferred (v3) — Bài thi" của §9 được gắn "[thay thế 2026-10-22]". (source: stakeholder — điều phối liên module 2026-10-22 theo spec 006)
 
 ### Session 2026-10-27
 
@@ -884,3 +884,9 @@ Soạn thử trọn HSK4 · Bài 1 简单的爱情 (10 bộ, ~150 câu) từ gi�
 - Q: Trắc nghiệm luôn hiện theo thứ tự soạn và GV thường để đáp án ở A — có xáo phương án không? → A: Có, theo lựa chọn của GV: công tắc "Xáo thứ tự phương án" của từng bộ, mặc định tắt (bộ cũ không đổi hành vi); thứ tự riêng mỗi lượt làm, giữ nguyên khi tiếp tục và trên S06 / T14; bật / tắt sau khi đã có bài nộp không chấm lại, chỉ áp dụng cho lượt mới (REQ-24). Bài thi (006) chưa có công tắc này (§9). (source: user (stakeholder canh), 2026-10-30; mặc định tắt và phạm vi do agent đề xuất — không đổi kết quả QA đã có của 005 / 006)
 - Q: Bài "nối tên với hình" của giáo án không soạn được — cho hình ở Nối cặp không? → A: Có, tối đa 1 hình cho mỗi mục Cột B và mỗi mục nhiễu, mục có hình được để trống chữ; Cột A vẫn chỉ là chữ; HV phóng to bằng nút "Phóng to" riêng để không nối nhầm (AC-8.8, AC-8.9). (source: user (stakeholder canh), 2026-10-30)
 - Q: 32 câu "越汉翻译" (dịch Việt → Trung) phải đổi thành trắc nghiệm — có dạng dịch câu chấm tự động không? → A: Có, dạng **Dịch câu**: 1–5 đáp án chấp nhận ≤ 200 ký tự, chấm đúng khi trùng một đáp án sau khi bỏ khoảng trắng và mọi dấu câu (Trung, Việt, Latin), không có điểm từng phần; chấm theo nghĩa / bằng AI và dịch Trung → Việt ngoài phạm vi; T22 (006) chưa có dạng này (REQ-25, §9). (source: user (stakeholder canh), 2026-10-30; quy tắc chấm do agent đề xuất theo AC-10.5)
+
+### Session 2026-10-31 (QA 005)
+
+QA 005 TC-102 (lần đầu chạy được vì 006 đã có): T14 hiển thị điểm bài thi "75/100" theo 006 AC-15.5, còn AC-20.7 ghi "<điểm> / 100" — hai spec lệch (như SPEC-01 của IT Round 1). Sửa AC-20.7; không đánh số lại, không AC nào bị bỏ. Quyết định V22-8.
+
+- Q: Điểm bài thi trên T14 viết "<điểm> / 100" (005 AC-20.7) hay "<điểm>/100" (006 AC-15.5)? → A: "<điểm>/100", ví dụ "75/100", như 006 (AC-20.7). (source: user, 2026-10-31 — 006 đã verified và là nơi sở hữu điểm bài thi)

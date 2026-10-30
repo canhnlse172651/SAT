@@ -1,5 +1,26 @@
 # Progress — 005 Exercises and Auto Grading
 
+## Handoff 2026-10-31 01:55 — /module 005 (fix mode)
+- Status: 005-exercises **clarified** (chờ duyệt lại) · 28/28 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done:
+  - **B1 TC-139, TC-026 (app bug, AC-8.9 / AC-3.4)** — ảnh câu hỏi không tải được cho HV trên S05 / S06. Nay mọi ảnh (đề, phương án, Cột B,
+    mục nhiễu, câu con của Đọc hiểu) mang `url` ký HMAC theo HV + lớp + bộ + tệp, hết hạn 1 giờ (`set-image-links.ts`), phục vụ bởi
+    `GET /api/learn/classes/:classId/sets/:setId/files/:fileId` (kiểm chữ ký, thành viên lớp, bộ đang hiện, tệp thuộc bộ; mọi sai → 404).
+    Replay TC-139 ✔, TC-026 ✔. Commit b94b8dd.
+  - Theo quyết định của người dùng: test-cases.md **TC-016** "đúng 10 dạng (…, Dịch câu)"; **TC-146** đáp án thứ hai "我喜欢看 Phim Việt!" (có chữ Hán
+    theo AC-25.2) với các câu trả lời tương ứng; **TC-102** điều kiện trước = bài thi 006 có thật, điểm "<điểm>/100".
+  - Spec 005 mở lại → AC-20.7 "<điểm>/100" (như 006 AC-15.5), Clarifications "Session 2026-10-31 (QA 005)", spec.html đồng bộ (179 AC ✔),
+    decisions.md **V22-8**. Code T14 không đổi.
+- Checks (Node 24): typecheck các workspace ✔ (root `tsc` hỏng ở `specs/005-exercises/testing/e2e/helpers.ts:471` — `const imgs = []` thiếu kiểu, tệp
+  của QA; QA sửa thành `const imgs: any[] = []`), build ✔, `run test` 1391 / 1392 (chỉ `packages/shared/src/api/session.test.ts` sửa dở có từ trước),
+  lint chỉ lỗi trong `combine-module-test/` và `.playwright-mcp/setup-139.js` (chưa commit, không thuộc 005).
+- **Cùng lỗi ở 006 (chưa sửa — ngoài phạm vi):** `apps/api/src/modules/exams/learn-exams.service.ts` trả câu hỏi bài thi cho HV không có `url` ký → ảnh trong
+  bài thi (S07/S08) cũng 404. Cần `/module 006` (fix) dùng cơ chế tương tự `SetImageLinks`.
+- In progress: —
+- Next: người duyệt `node .sdd/scripts/sdd.mjs approve 005 --by "<Tên>"`; rồi `set-status 005 planned` → `tasked` → `implementing`; rồi
+  `/test-module 005` — chạy lại TC-139, TC-026, TC-016, TC-146, TC-102 (QA cập nhật script TC-016, TC-146, TC-102 theo test case mới; sửa helpers.ts:471).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 005 TC-139
+
 ## Handoff 2026-10-31 01:20 — /test-module 005 (QA)
 - Status: 005-exercises implementing (không đổi) · QA 138/143 E2E + API Pass, 5 Fail, 4 Thủ công   Commit under test: 9c847ba
 - Done this session: hồi quy 125 script + 8 ca chạy riêng; TC-102, TC-131 … TC-147 qua Playwright MCP + script mới; TC-130, TC-122 nay Pass;
