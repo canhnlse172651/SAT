@@ -350,6 +350,8 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
         setSavedAt(at);
         setSavedAtOf((m) => ({ ...m, [item.id]: at }));
         push(mode === 'publish' ? `Đã xuất bản · Đã lưu lúc ${at}` : `Đã lưu lúc ${at}`, 'success');
+        // 004 AC-10.1: the "Bài tập luyện tập" list of each step follows the set's linked step.
+        void loadInfo(lessonId);
       })
       .catch((err: unknown) => {
         if (isConflict(err) || isNotFound(err)) {
