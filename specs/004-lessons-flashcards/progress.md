@@ -1,5 +1,19 @@
 # Progress — 004 Lessons and Flashcards
 
+## Handoff 2026-10-30 21:40 — /module 004 (fix mode)
+- Status: 004-lessons-flashcards implementing   Branch: feat/004-005-real-lesson-authoring
+- Done this session: TC-113 (B7, AC-3.5) — "Chèn bảng" chèn bảng 2 hàng × 1 cột vì `insertTable` dựng bảng từ hai hàng rỗng; nay
+  2 × 2 với hàng tiêu đề (`RichTextEditor.tsx`). Replay `test:modules -- 004 TC-113` Pass.
+- Checks (Node 24.22.1): typecheck ✔, build ✔, `run test` 1391 passed / 1 failed (`packages/shared/src/api/session.test.ts`, sửa cục bộ
+  chưa commit có từ trước), lint chỉ lỗi trong `combine-module-test/` (chưa commit).
+- Không sửa (theo quy tắc fix mode — không đổi kết quả mong đợi / script đã lưu):
+  - TC-026 (B8): kết quả mong đợi "bảng, ảnh, mã bị loại" mâu thuẫn AC-3.5 đã duyệt lại 2026-10-30 (bảng đơn giản được giữ; AC-3.7 chỉ
+    loại định dạng ngoài AC-3.5). App đúng spec — cần sửa câu chữ TC-026 thành "ảnh, mã bị loại; bảng giữ ở dạng đơn giản của AC-3.5"
+    và cập nhật script; người sở hữu test-cases.md quyết định.
+  - TC-077 (B4): xung đột spec 003 AC-14.5 ↔ 004 AC-13.4 (như 005 V19-2) — chờ quyết định spec.
+- Next: `/test-module 004` — chạy lại TC-113, TC-026 (sau khi sửa câu chữ), TC-077 (sau quyết định spec).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-113`
+
 ## Handoff 2026-10-30 20:45 — bài dạy thực tế HSK4 Bài 1 (implementer)
 - Status: 004-lessons-flashcards implementing, 26/26 tasks   Branch: feat/004-005-real-lesson-authoring (từ fix/it-round1 @ d10c867)
 - Done this session: spec mở lại → sửa → GV duyệt lại (2026-10-30); plan Addendum; T050 khối "Bộ ảnh" (soạn), T051 "Bộ ảnh" trên S03 / T21
