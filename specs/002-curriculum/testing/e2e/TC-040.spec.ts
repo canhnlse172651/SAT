@@ -39,6 +39,7 @@ test('[002:AC-10.6] TC-040 thay đổi của GV hiện cho HV ở lần tải k�
   const seen = await hv.request.get(`/api/learn/curricula/${c.id}`).then((r) => r.json());
   expect(Date.now() - savedAt).toBeLessThanOrEqual(5000);
   expect(seen.lessons.map((l: { name: string }) => l.name)).toEqual(['Bài 2', 'Bài 1 mới']);
-  expect(seen.lessons[1].sections.lesson[0].content.blocks[0].text).toBe('Nội dung mới 学习');
+  // 004 stores a text block as HTML (`html`); the HV sees the new text.
+  expect(JSON.stringify(seen.lessons[1].sections.lesson[0].content.blocks[0])).toContain('Nội dung mới 学习');
   await hv.context().close();
 });

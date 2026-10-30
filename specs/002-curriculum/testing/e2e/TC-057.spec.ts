@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
+  AI_SET,
   READY_SET,
   READY_STEP,
   addItem,
@@ -31,7 +32,7 @@ test('[002:AC-14.1] [002:AC-14.2] [002:AC-14.3] TC-057 nhân bản bài: ngay sa
   await publishLesson(page, b2.id, [s1, s2]);
   await addItem(page, b2.id, 'lesson', { title: 'S3 lưu trữ', content: READY_STEP, archive: true });
   // Two sets from an approved AI section (published, "AI tạo"); one of them gets learning data.
-  const items = [{ title: 'AI 1', content: READY_SET }, { title: 'AI 2', content: READY_SET }];
+  const items = [{ title: 'AI 1', content: AI_SET }, { title: 'AI 2', content: AI_SET }];
   const p = await ok(page, 'POST', '/dev/curriculum/ai-approve/preview', { lessonId: b2.id, section: 'exercise', items });
   const approved = await ok(page, 'POST', '/dev/curriculum/ai-approve', { lessonId: b2.id, section: 'exercise', items, token: p.token });
   await learningData(page, approved.items.find((i: { title: string }) => i.title === 'AI 1').id);
@@ -64,8 +65,8 @@ test('[002:AC-14.1] [002:AC-14.2] [002:AC-14.3] TC-057 nhân bản bài: ngay sa
 
   await page.getByRole('button', { name: 'Soạn thủ công' }).click();
   await page.getByRole('tab', { name: /Bài tập/ }).click();
-  await expect(page.getByRole('region', { name: 'Bộ bài tập 1' }).getByText('AI tạo', { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Bộ bài tập 2' }).getByText('AI tạo', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Bộ bài tập 1' }).getByText('AI tạo', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Bộ bài tập 2' }).getByText('AI tạo', { exact: true }).first()).toBeVisible();
 
   await page.goto(`/gv/giao-trinh/${c.id}`);
   await expect(page.locator('.cur-row__name')).toHaveText(['Bài 1', 'Bài 2 – 你好', 'Bài 2 – 你好 (bản sao)', 'Bài 3']);

@@ -68,8 +68,8 @@ test('[002:AC-17.4] TC-069 thao tác dựa trên dữ liệu đã đổi ở tab
   const editor = `/gv/giao-trinh/${c.id}/bai/${l1.id}/bai-hoc`;
   await x.goto(editor);
   await y.goto(editor);
-  await y.getByRole('region', { name: 'Bước học 2' }).getByRole('button', { name: 'Xóa' }).click();
-  await y.getByRole('alertdialog').getByRole('button', { name: 'Xóa' }).click();
+  await y.getByRole('region', { name: 'Bước học 2' }).getByRole('button', { name: 'Xóa', exact: true }).click();
+  await y.getByRole('alertdialog').getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(y.getByText('Đã xóa · Đã lưu', { exact: true })).toBeVisible();
   await x.getByRole('region', { name: 'Bước học 2' }).getByLabel('Tên').fill('S2 của X');
   await x.getByRole('region', { name: 'Bước học 2' }).getByRole('button', { name: 'Lưu nháp' }).click();

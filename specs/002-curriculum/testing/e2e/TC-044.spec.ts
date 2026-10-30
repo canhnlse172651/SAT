@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
+  AI_SET,
   READY_SET,
   READY_STEP,
   addItem,
@@ -33,7 +34,7 @@ test('[002:AC-11.5] [002:AC-11.7] [002:AC-19.2] [002:AC-19.3] [002:AC-19.6] TC-0
   await learningData(page, e1);
   await devClass(page, c.id, 'Lớp TC-044', { studentEmails: ['hv1@sat.dev'] });
 
-  const items = ['AI 1', 'AI 2', 'AI 3', 'AI 4'].map((title) => ({ title, content: READY_SET }));
+  const items = ['AI 1', 'AI 2', 'AI 3', 'AI 4'].map((title) => ({ title, content: AI_SET }));
   const preview = await ok(page, 'POST', '/dev/curriculum/ai-approve/preview', { lessonId: l.id, section: 'exercise', items });
   await ok(page, 'POST', '/dev/curriculum/ai-approve', { lessonId: l.id, section: 'exercise', items, token: preview.token });
 
@@ -51,8 +52,8 @@ test('[002:AC-11.5] [002:AC-11.7] [002:AC-19.2] [002:AC-19.3] [002:AC-19.6] TC-0
 
   await page.goto(`/gv/giao-trinh/${c.id}/bai/${l.id}/thu-cong`);
   const set = (k: number) => page.getByRole('region', { name: `Bộ bài tập ${k}` });
-  await expect(set(1).getByText('AI tạo', { exact: true })).toBeVisible();
-  await expect(set(1).getByLabel('Tên')).toHaveValue('AI 1');
+  await expect(set(1).getByText('AI tạo', { exact: true }).first()).toBeVisible();
+  await expect(set(1).getByLabel('Tiêu đề', { exact: true })).toHaveValue('AI 1');
   await shot(page, 'TC-044', 1);
 
   const hv = await otherPage(browser, 'HV');
@@ -63,15 +64,15 @@ test('[002:AC-11.5] [002:AC-11.7] [002:AC-19.2] [002:AC-19.3] [002:AC-19.6] TC-0
   await hv.context().close();
 
   // AI items follow the rules of manual items: edit + save, move, archive, delete.
-  await set(1).getByLabel('Tên').fill('AI 1 sửa');
+  await set(1).getByLabel('Tiêu đề', { exact: true }).fill('AI 1 sửa');
   await set(1).getByRole('button', { name: 'Lưu thay đổi' }).click();
   await expect(page.getByText(/^Đã lưu lúc \d{2}:\d{2}$/).first()).toBeVisible();
-  await set(1).getByRole('button', { name: 'Xuống dưới' }).click();
+  await set(1).getByRole('button', { name: 'Xuống', exact: true }).click();
   await expect(page.getByText('Đã chuyển tới vị trí 2/5 · Đã lưu', { exact: true }).first()).toBeVisible();
   await set(1).getByRole('button', { name: 'Lưu trữ' }).click();
   await expect(page.getByText('Đã lưu trữ · Đã lưu', { exact: true })).toBeVisible();
-  await set(3).getByRole('button', { name: 'Xóa' }).click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa' }).click();
+  await set(3).getByRole('button', { name: 'Xóa', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.getByText('Đã xóa · Đã lưu', { exact: true })).toBeVisible();
   const final = (await getLesson(page, l.id)).items.filter((i: { section: string }) => i.section === 'exercise');
   expect(final.map((i: { title: string; status: string }) => [i.title, i.status])).toEqual([

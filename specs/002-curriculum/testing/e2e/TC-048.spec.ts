@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { READY_SET, addItem, addLesson, asGv, call, createCurriculum, getLesson, learningData, ok, uid } from './helpers';
+import { AI_SET, READY_SET, addItem, addLesson, asGv, call, createCurriculum, getLesson, learningData, ok, uid } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -9,7 +9,7 @@ test('[002:AC-19.5] TC-048 phần đổi sau khi mở hộp duyệt thì không 
   const l = await addLesson(page, c.id, 'Bài 1');
   const e1 = await addItem(page, l.id, 'exercise', { title: 'E1', content: READY_SET });
   await addItem(page, l.id, 'exercise', { title: 'E2', content: READY_SET });
-  const items = [{ title: 'AI 1', content: READY_SET }];
+  const items = [{ title: 'AI 1', content: AI_SET }];
 
   const p1 = await ok(page, 'POST', '/dev/curriculum/ai-approve/preview', { lessonId: l.id, section: 'exercise', items });
   await page.goto(`/gv/giao-trinh/${c.id}/bai/${l.id}/thu-cong`);

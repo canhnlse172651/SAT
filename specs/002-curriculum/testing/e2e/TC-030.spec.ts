@@ -17,7 +17,7 @@ test('[002:AC-7.12] [002:AC-7.13] TC-030 thay đổi chưa lưu giữ qua tab, h
   await step(1).getByLabel('Tên').fill('S1 sửa');
   await step(2).getByLabel('Tên').fill('S2 sửa');
   await page.getByRole('tab', { name: /^Bài tập/ }).click();
-  await set1.getByLabel('Tên').fill('E1 sửa');
+  await set1.getByLabel('Tiêu đề', { exact: true }).fill('E1 sửa');
   await expect(set1.getByText('Chưa lưu', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: /^Bài học/ }).click();
   await expect(step(1).getByLabel('Tên')).toHaveValue('S1 sửa');
@@ -45,7 +45,7 @@ test('[002:AC-7.12] [002:AC-7.13] TC-030 thay đổi chưa lưu giữ qua tab, h
 
   await page.goto(`/gv/giao-trinh/${c.id}/bai/${l.id}/thu-cong`);
   await expect(page.getByRole('tab', { name: /^Bài tập/ })).toHaveAttribute('aria-selected', 'true');
-  await expect(set1.getByLabel('Tên')).toHaveValue('E1');
+  await expect(set1.getByLabel('Tiêu đề', { exact: true })).toHaveValue('E1');
   await page.getByRole('tab', { name: /^Bài học/ }).click();
   await expect(step(1).getByLabel('Tên')).toHaveValue('S1');
   await shot(page, 'TC-030', 2);

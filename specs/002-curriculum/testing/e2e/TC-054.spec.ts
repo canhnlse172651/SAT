@@ -52,11 +52,11 @@ test('[002:AC-18.1] [002:AC-18.2] [002:AC-18.4] TC-054 lưu trữ và khôi ph�
   await e1Region.getByRole('button', { name: 'Khôi phục' }).click();
   await expect(page.getByText('Đã khôi phục · Đã lưu', { exact: true })).toBeVisible();
   await expect(e1Region.getByText('Đã xuất bản', { exact: true })).toBeVisible();
-  await expect(e1Region.getByLabel('Tên')).toHaveValue('E1');
+  await expect(e1Region.getByLabel('Tiêu đề', { exact: true })).toHaveValue('E1');
   await shot(page, 'TC-054', 1);
   expect(await hvSets()).toEqual(['E1', 'E2']);
   // Its learning data is still there: it still cannot be deleted.
-  await e1Region.getByRole('button', { name: 'Xóa' }).click();
+  await e1Region.getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.getByText('Bộ bài tập đã có dữ liệu học tập nên không xóa được — hãy Lưu trữ.', { exact: true })).toBeVisible();
   await hv.context().close();
 });

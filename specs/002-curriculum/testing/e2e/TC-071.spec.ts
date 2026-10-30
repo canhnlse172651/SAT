@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { READY_SET, READY_STEP, addItem, addLesson, asGv, createCurriculum, getLesson, ok, uid } from './helpers';
+import { AI_SET, READY_SET, READY_STEP, addItem, addLesson, asGv, createCurriculum, getLesson, ok, uid } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 test.setTimeout(240_000);
@@ -60,7 +60,7 @@ test('[002:NFR-2] TC-071 hiệu năng T06, T18, thao tác lưu, Web/Mobile và d
   expect(vp).toBeLessThanOrEqual(1000);
 
   // AI approval replacing a section: 30 new sets, 30 old ones.
-  const items = Array.from({ length: 30 }, (_, i) => ({ title: `AI ${i + 1}`, content: READY_SET }));
+  const items = Array.from({ length: 30 }, (_, i) => ({ title: `AI ${i + 1}`, content: AI_SET }));
   const p = await ok(page, 'POST', '/dev/curriculum/ai-approve/preview', { lessonId: big.id, section: 'exercise', items });
   const approve = await timed(() =>
     ok(page, 'POST', '/dev/curriculum/ai-approve', { lessonId: big.id, section: 'exercise', items, token: p.token }),

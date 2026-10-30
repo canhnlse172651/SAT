@@ -39,7 +39,7 @@ test('[002:AC-10.4] [002:AC-11.2] [002:AC-11.3] TC-039 nhãn AI, mọi thao tác
   await page.getByRole('button', { name: 'Thêm bước học' }).click();
   const s2 = page.getByRole('region', { name: 'Bước học 2' });
   await s2.getByLabel('Tên').fill('S2');
-  await s2.getByLabel('Nội dung khối 1').fill('谢谢 xièxie');
+  await s2.getByRole('textbox', { name: 'Nội dung khối 1' }).fill('谢谢 xièxie');
   await s2.getByRole('button', { name: 'Lưu nháp' }).click();
   await expect(page.getByText(/^Đã lưu lúc \d{2}:\d{2}$/).first()).toBeVisible();
   await s2.getByRole('button', { name: 'Lên trên' }).click();

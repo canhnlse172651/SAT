@@ -82,3 +82,22 @@
 - Blockers / questions: TC-038 still needs S11 (003). The `feat/003-classes` and `feat/004-lessons-flashcards` branches were cut from
   002 before these fixes and the QA commit — merge `feat/002-curriculum` into them (or rebase) to carry the fixes.
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-018` and `… -- 002 TC-059` (one id per call on Windows).
+
+## Handoff 2026-10-31 07:00 — /test-module 002 (QA agent)
+- Status: 002-curriculum implementing (QA verdict FAIL)   Branch: feat/004-005-real-lesson-authoring @ 838326a + QA commit
+- Done this session: Playwright MCP run of every case not yet Pass (TC-018, TC-038, TC-059, TC-064, TC-065, TC-067, TC-079, TC-080: 8/8 Pass),
+  then a regression replay of all 78 saved scripts: **75/78 E2E/API Pass**, 3 Fail, 2 Thủ công. Run `testing/runs/2026-10-31-0634/`
+  (report, results.json, trace, screenshots), replays `2026-10-31-0643-replay` (56/78, stale scripts) and `2026-10-31-0653-replay` (75/78).
+  19 old scripts updated (locators / precondition data only) because 004/005 replaced 002's interim T07 editor and content shapes and T21
+  follows V23; `helpers.ts` gained `AI_SET` (005 question format for the AI-approve path) and `realClass` (a real 003 class).
+- In progress: none.
+- Next: `/module 002` — sửa TC-033, TC-047, TC-048 (hoặc cập nhật test case / spec nơi lỗi là do TC lỗi thời):
+  - TC-033 (AC-9.2): B1 lý do nay do 004 cung cấp ("chưa có tên bước học") — cập nhật TC; B3 bộ chưa có tiêu đề hiện "Chưa lưu được: Tiêu đề
+    bắt buộc, tối đa 150 ký tự" thay vì "Không thể xuất bản — Chưa hoàn chỉnh: {lý do}".
+  - TC-047 (AC-19.4): `AiReplaceService.check` (lesson) trả "Không thể duyệt: Bước 2 · Khối 1 · Văn bản: chưa có chữ" — không có tên mục.
+  - TC-048 (AC-19.5): phần Bài tập trả thông báo 005 "Nội dung của Bài đã thay đổi. Hãy xem lại danh sách trước khi duyệt." thay vì
+    "Nội dung của phần đã thay đổi. Vui lòng kiểm tra lại.".
+  - test-cases.md: TC-038 đường dẫn `/hv/lop/x/…` → `/hv/lop/<lớp>/…`; phần "Dữ liệu và tài khoản dùng chung" / "Chi tiết đã xây dựng" còn
+    mô tả trình soạn tạm thời và định dạng nội dung cũ.
+- Blockers / questions: TC-047/TC-048 là xung đột giữa 002 (AC-19.4, AC-19.5) và 004/005 — cần quyết định câu chữ nào thắng.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-033` (và TC-047, TC-048; một id mỗi lần trên Windows).

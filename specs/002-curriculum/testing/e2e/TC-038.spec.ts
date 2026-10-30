@@ -6,10 +6,10 @@ import {
   addLesson,
   asGv,
   createCurriculum,
-  devClass,
   ok,
   otherPage,
   publishLesson,
+  realClass,
   shot,
   uid,
 } from './helpers';
@@ -31,7 +31,7 @@ test('[002:AC-10.5] [002:AC-17.3] TC-038 HV mở nội dung không được th�
   await ok(page, 'DELETE', `/lessons/${b1.id}/items/${gone}`);
   const b2 = await addLesson(page, c.id, 'Bài 2 nháp');
   await addItem(page, b2.id, 'lesson', { title: 'X', content: READY_STEP, publish: true });
-  await devClass(page, c.id, 'Lớp TC-038', { studentEmails: ['hv1@sat.dev'] });
+  const cls = await realClass(page, c.id, `Lớp TC-038 ${uid()}`, ['hv1@sat.dev']);
   const other = await createCurriculum(page, `TC-038 Khác ${uid()}`, 1);
   const ob = await addLesson(page, other.id, 'Bài khác');
   const os = await addItem(page, ob.id, 'lesson', { title: 'Y', content: READY_STEP });
@@ -68,13 +68,21 @@ test('[002:AC-10.5] [002:AC-17.3] TC-038 HV mở nội dung không được th�
   ]) {
     await hv.goto(path);
     await expect(hv, path).toHaveURL(/\/hv$/);
-    await expect(hv.getByText(c.name)).toHaveCount(0);
+    await expect(hv.getByRole('heading', { name: 'Lớp của tôi' })).toBeVisible();
+    // No admin content (S01 may show the HV's own class card with the curriculum name).
+    await expect(
+      hv.getByRole('button', { name: /Tạo giáo trình|Thêm bài|Xem như học viên|Nhân bản|Xuất bản|Thoát xem trước/ }),
+    ).toHaveCount(0);
+    await expect(hv.getByText('Bài 2 nháp')).toHaveCount(0);
   }
   await shot(hv, 'TC-038', 1);
 
-  // The HV lesson page (S11, module 003) for a Bài the HV may not see shows A05.
-  await hv.goto(`/hv/lop/x/bai/${b2.id}`);
-  await shot(hv, 'TC-038', 2);
+  // Sanity: hv1 studies this curriculum through the class (Bài 1 is visible).
+  expect((await hv.request.get(`/api/learn/lessons/${b1.id}`)).status()).toBe(200);
+  // S11 (module 003) of the HV's class for a Bài the HV may not see shows A05 without revealing it.
+  await hv.goto(`/hv/lop/${cls.id}/bai/${b2.id}`);
   await expect(hv.getByRole('heading', { name: 'Không tìm thấy nội dung bạn yêu cầu.' })).toBeVisible();
+  await expect(hv.getByText('Bài 2 nháp')).toHaveCount(0);
+  await shot(hv, 'TC-038', 2);
   await hv.context().close();
 });

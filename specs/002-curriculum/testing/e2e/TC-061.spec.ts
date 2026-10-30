@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
+  AI_SET,
   READY_SET,
   READY_STEP,
   addItem,
@@ -38,7 +39,7 @@ test('[002:AC-15.2] [002:AC-15.3] [002:AC-15.4] TC-061 nhân bản giáo trình:
   const s = await addItem(page, b1.id, 'lesson', { title: 'Bước xuất bản', content: READY_STEP });
   await publishLesson(page, b1.id, [s]);
   // An approved AI set (published, "AI tạo") and an archived set with learning data.
-  const items = [{ title: 'Bộ AI', content: READY_SET }];
+  const items = [{ title: 'Bộ AI', content: AI_SET }];
   const p = await ok(page, 'POST', '/dev/curriculum/ai-approve/preview', { lessonId: b1.id, section: 'exercise', items });
   await ok(page, 'POST', '/dev/curriculum/ai-approve', { lessonId: b1.id, section: 'exercise', items, token: p.token });
   const old = await addItem(page, b1.id, 'exercise', { title: 'Bộ lưu trữ', content: READY_SET, archive: true });

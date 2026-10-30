@@ -49,8 +49,10 @@ test('[002:AC-8.3] [002:AC-10.2] TC-032 cùng một thứ tự cho T07, T21 và 
   await page.goto(`/gv/giao-trinh/${c.id}/bai/${lessons[1]}/bai-hoc`);
   await expect(page.getByRole('region', { name: 'Bước học 1' }).getByLabel('Tên')).toHaveValue('Bài 2 bước b');
   await page.goto(`/gv/giao-trinh/${c.id}/bai/${lessons[1]}/xem-truoc`);
-  await expect(page.getByRole('article')).toHaveText([/Bài 2 bước b/, /Bài 2 bước a/]);
+  // T21 Bài học = the S03 lesson page: steps one after another (h2 per step).
+  await expect(page.getByRole('article').getByRole('heading', { level: 2 })).toHaveText(['Bài 2 bước b', 'Bài 2 bước a']);
   await page.getByRole('tab', { name: /Bài tập/ }).click();
-  await expect(page.getByRole('article')).toHaveText([/Bài 2 bộ a/, /Bài 2 bộ b/]);
+  // T21 Bài tập = the S11 list of sets.
+  await expect(page.getByRole('tabpanel').getByRole('list').first().getByRole('button')).toHaveText([/Bài 2 bộ a/, /Bài 2 bộ b/]);
   await shot(page, 'TC-032', 1);
 });

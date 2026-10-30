@@ -13,7 +13,7 @@ test('[002:AC-18.5] TC-056 không lưu trữ được khi còn thay đổi chưa
   const archive = set.getByRole('button', { name: 'Lưu trữ' });
   await expect(archive).not.toHaveAttribute('aria-disabled', 'true');
 
-  await set.getByLabel('Tên').fill('E1 sửa');
+  await set.getByLabel('Tiêu đề', { exact: true }).fill('E1 sửa');
   await expect(archive).toHaveAttribute('aria-disabled', 'true');
   await expect(set.getByText('Hãy lưu hoặc bỏ thay đổi trước khi lưu trữ', { exact: true })).toBeVisible();
   // aria-disabled: a click (forced, as a user clicking it would) changes nothing.

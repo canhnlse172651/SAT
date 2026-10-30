@@ -23,7 +23,7 @@ test('[002:AC-9.1] [002:AC-9.2] TC-033 xuất bản một mục: chưa hoàn ch�
   expect(still.status).toBe('draft');
 
   await step.getByLabel('Tên').fill('Chào hỏi');
-  await step.getByLabel('Nội dung khối 1').fill('你好 nǐ hǎo — Xin chào');
+  await step.getByRole('textbox', { name: 'Nội dung khối 1' }).fill('你好 nǐ hǎo — Xin chào');
   await step.getByRole('button', { name: 'Xuất bản' }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.getByText(/^Đã xuất bản · Đã lưu lúc \d{2}:\d{2}$/)).toBeVisible();
@@ -31,7 +31,7 @@ test('[002:AC-9.1] [002:AC-9.2] TC-033 xuất bản một mục: chưa hoàn ch�
   const published = (await getLesson(page, l.id)).items.find((i: { id: string }) => i.id === b1);
   expect(published.status).toBe('published');
   expect(published.title).toBe('Chào hỏi');
-  expect(published.content.blocks[0].text).toBe('你好 nǐ hǎo — Xin chào');
+  expect(JSON.stringify(published.content.blocks[0])).toContain('你好 nǐ hǎo — Xin chào');
   await shot(page, 'TC-033', 1);
 
   await page.getByRole('tab', { name: /Bài tập/ }).click();

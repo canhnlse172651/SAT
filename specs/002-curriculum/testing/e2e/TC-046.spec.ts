@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
+  AI_SET,
   READY_SET,
   READY_STEP,
   addItem,
@@ -26,7 +27,7 @@ test('[002:AC-19.1] TC-046 nội dung hộp xác nhận duyệt AI', async ({ pa
   await devClass(page, c.id, 'Lớp 1');
   await devClass(page, c.id, 'Lớp 2');
 
-  const items = ['AI 1', 'AI 2', 'AI 3', 'AI 4'].map((title) => ({ title, content: READY_SET }));
+  const items = ['AI 1', 'AI 2', 'AI 3', 'AI 4'].map((title) => ({ title, content: AI_SET }));
   const p = await ok(page, 'POST', '/dev/curriculum/ai-approve/preview', { lessonId: l.id, section: 'exercise', items });
   expect(p.newCount).toBe(4);
   expect(p.deleted).toEqual(['E2', 'E3']);

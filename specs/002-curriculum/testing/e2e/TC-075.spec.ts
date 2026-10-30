@@ -30,7 +30,9 @@ test('[002:AC-3.3] [002:NFR-8] TC-075 chữ Hán, pinyin có dấu, tiếng Vi�
   await page.goto(page.url() + '/xem-truoc');
   await expect(page.locator('.page-sub').getByText(lessonName, { exact: true })).toBeVisible();
   await expect(page.locator('.page-sub').getByText(name, { exact: true })).toBeVisible();
-  await expect(page.getByRole('article', { name: '你好 nǐ hǎo' })).toContainText('你好 nǐ hǎo — Xin chào');
+  const article = page.getByRole('article');
+  await expect(article.getByRole('heading', { name: '你好 nǐ hǎo', exact: true })).toBeVisible();
+  await expect(article.getByText('你好 nǐ hǎo — Xin chào', { exact: true })).toBeVisible();
   await shot(page, 'TC-075', 1);
 
   await page.goto('/gv/giao-trinh');

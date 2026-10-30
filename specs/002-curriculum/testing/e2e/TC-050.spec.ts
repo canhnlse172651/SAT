@@ -13,17 +13,17 @@ test('[002:AC-12.3] [002:AC-12.6] TC-050 bộ bài tập có dữ liệu học t
   await learningData(page, e1);
 
   await page.goto(`/gv/giao-trinh/${c.id}/bai/${l.id}/thu-cong`);
-  await page.getByRole('region', { name: 'Bộ bài tập 1' }).getByRole('button', { name: 'Xóa' }).click();
+  await page.getByRole('region', { name: 'Bộ bài tập 1' }).getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.getByText(msg, { exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Bộ bài tập 1' }).getByLabel('Tên')).toHaveValue('E1');
+  await expect(page.getByRole('region', { name: 'Bộ bài tập 1' }).getByLabel('Tiêu đề', { exact: true })).toHaveValue('E1');
   await shot(page, 'TC-050', 1);
 
-  await page.getByRole('region', { name: 'Bộ bài tập 2' }).getByRole('button', { name: 'Xóa' }).click();
+  await page.getByRole('region', { name: 'Bộ bài tập 2' }).getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.getByRole('alertdialog')).toContainText('Xóa “E2”?');
   await learningData(page, e2);
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Xóa', exact: true }).click();
   await expect(page.getByText(msg, { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Bộ bài tập 2' }).getByLabel('Tên')).toHaveValue('E2');
+  await expect(page.getByRole('region', { name: 'Bộ bài tập 2' }).getByLabel('Tiêu đề', { exact: true })).toHaveValue('E2');
   expect((await getLesson(page, l.id)).items.map((i: { id: string }) => i.id)).toEqual([e1, e2]);
 });

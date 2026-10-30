@@ -16,8 +16,8 @@ test('[002:AC-7.6] [002:AC-7.10] TC-027 thêm mục lưu ngay ở Nháp, Thêm s
   await expect(page.getByText('Đã thêm bước học mới (Nháp) · Đã lưu', { exact: true })).toBeVisible();
   await expect(step(3).getByLabel('Tên')).toBeFocused();
   await expect(step(3).getByLabel('Tên')).toHaveValue('');
-  await expect(step(3).getByLabel('Nội dung khối 1')).toHaveValue('');
-  await expect(step(3).getByLabel('Nội dung khối 2')).toHaveCount(0);
+  await expect(step(3).getByRole('textbox', { name: 'Nội dung khối 1' })).toHaveText('');
+  await expect(step(3).getByRole('textbox', { name: 'Nội dung khối 2' })).toHaveCount(0);
   await expect(step(3).getByText('Nháp', { exact: true })).toBeVisible();
   await expect(step(3).getByText('Chưa lưu', { exact: true })).toHaveCount(0);
 
@@ -31,8 +31,11 @@ test('[002:AC-7.6] [002:AC-7.10] TC-027 thêm mục lưu ngay ở Nháp, Thêm s
   await page.getByRole('button', { name: 'Thêm bộ bài tập' }).click();
   await expect(page.getByText('Đã thêm bộ bài tập mới (Nháp) · Đã lưu', { exact: true })).toBeVisible();
   const set = page.getByRole('region', { name: 'Bộ bài tập 1' });
-  await expect(set.getByLabel('Nội dung câu 1')).toHaveValue('');
-  await expect(set.getByLabel('Câu 1 · Phương án A')).toBeVisible();
+  // 005 editor: one sample multiple-choice question, empty.
+  await expect(set.getByRole('region', { name: /^Câu \d+$/ })).toHaveCount(1);
+  await expect(set.getByText('Câu 1 · Trắc nghiệm', { exact: true })).toBeVisible();
+  await expect(set.getByRole('region', { name: 'Câu 1' }).getByLabel('Đề bài')).toHaveValue('');
+  await expect(set.getByRole('region', { name: 'Câu 1' }).getByRole('textbox', { name: 'Phương án A' })).toBeVisible();
   await expect(set.getByText('Nháp', { exact: true })).toBeVisible();
   await shot(page, 'TC-027', 1);
 

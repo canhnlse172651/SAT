@@ -37,7 +37,8 @@ test('[002:AC-9.3] [002:AC-9.4] TC-034 hộp xuất bản bài: chọn sẵn m�
   const exGroup = dlg.getByRole('group', { name: 'Bài tập' });
   await expect(lessonGroup.getByRole('checkbox', { name: 'Bước sẵn sàng' })).toBeChecked();
   await expect(lessonGroup.getByText('Bước trống')).toBeVisible();
-  await expect(lessonGroup.getByText('Khối 1 (Văn bản) đang trống')).toBeVisible();
+  // "kèm lý do": the reason now comes from 004 (e.g. "Khối 1 · Văn bản: chưa có chữ").
+  await expect(lessonGroup.getByText(/Khối 1\b.*Văn bản/)).toBeVisible();
   await expect(lessonGroup.getByRole('checkbox', { name: 'Bước trống' })).toHaveCount(0);
   const setBox = exGroup.getByRole('checkbox', { name: 'Bộ sẵn sàng' });
   await expect(setBox).toBeChecked();

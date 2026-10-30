@@ -40,6 +40,6 @@ test('[002:AC-6.5] [002:AC-6.6] [002:AC-8.1] TC-024 Lên/Xuống trong T07, kể
   await expect(step(2).getByLabel('Tên')).toHaveValue('B3');
   await expect(step(3).getByLabel('Tên')).toHaveValue('B2');
   await page.getByRole('tab', { name: /Bài tập/ }).click();
-  await expect(page.getByRole('region', { name: 'Bộ bài tập 1' }).getByLabel('Tên')).toHaveValue('E1');
-  await expect(page.getByRole('region', { name: 'Bộ bài tập 2' }).getByLabel('Tên')).toHaveValue('E2');
+  await expect(page.getByRole('region', { name: 'Bộ bài tập 1' }).getByLabel('Tiêu đề', { exact: true })).toHaveValue('E1');
+  await expect(page.getByRole('region', { name: 'Bộ bài tập 2' }).getByLabel('Tiêu đề', { exact: true })).toHaveValue('E2');
 });

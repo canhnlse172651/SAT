@@ -16,6 +16,29 @@ export const READY_SET = {
   ],
 };
 
+/**
+ * A ready set in the full 005 question format. Content approved through the AI path (`/dev/curriculum/ai-approve`) is
+ * screened as generated questions (005 AC-13.4) and must already be in this format; the manual save path still upgrades
+ * the short `READY_SET` shape.
+ */
+export const AI_SET = {
+  questions: [
+    {
+      id: 'q1',
+      type: 'mcq',
+      prompt: '你好 nghĩa là gì?',
+      image: null,
+      explanation: '',
+      multi: false,
+      options: [
+        { id: 'o1', text: 'Xin chào', image: null, correct: true },
+        { id: 'o2', text: 'Tạm biệt', image: null, correct: false },
+      ],
+      points: 1,
+    },
+  ],
+};
+
 export interface ApiResult {
   status: number;
   body: any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -107,6 +130,35 @@ export const devClass = (
     startDate: opts.startDate ?? '2026-10-01',
     studentEmails: opts.studentEmails ?? [],
   });
+
+/**
+ * A real class (module 003, `POST /api/classes`) using the curriculum, with seed HV by e-mail. Since 003 re-binds
+ * `CURRICULUM_CLASSES`, only real classes decide what an HV may see (the `/dev/curriculum/classes` stand-in no longer does).
+ */
+export async function realClass(
+  page: Page,
+  curriculumId: string,
+  name: string,
+  studentEmails: string[] = [],
+): Promise<{ id: string }> {
+  const studentIds: string[] = [];
+  for (const email of studentEmails) {
+    const res = await ok(page, 'GET', `/students?q=${encodeURIComponent(email)}`);
+    const s = res.items.find((x: { email: string }) => x.email === email);
+    if (!s) throw new Error(`no student ${email}`);
+    studentIds.push(s.id);
+  }
+  const vnToday = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  return ok(page, 'POST', '/classes', {
+    name,
+    curriculumId,
+    studentIds,
+    startDate: vnToday,
+    schedule: '',
+    description: '',
+    createKey: `qa-${Date.now()}-${uid()}`,
+  });
+}
 
 /** 005 stand-in: the set has attempts / submissions. */
 export const learningData = (page: Page, itemId: string) =>
