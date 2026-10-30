@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { numberedToToneMarks, stripTones, toneVowelIndex } from './pinyin.js';
 import { type FieldProblem, type FileRef, fileRefSchema, newBlockId } from './steps.js';
 
-/* Module 005 contracts: exercise-set content (9 question kinds), field / completeness rules, answer matching, grading. */
+/* Module 005 contracts: exercise-set content (10 question kinds), field / completeness rules, answer matching, grading. */
 
 export const EXERCISE_LIMITS = {
   titleMax: 150,
@@ -33,6 +33,10 @@ export const EXERCISE_LIMITS = {
   hintMax: 200,
   writeAnswersMax: 5,
   writeAnswerMax: 30,
+  translateAnswersMax: 5,
+  translateAnswerMax: 200,
+  /** What the HV may type for a "Dịch câu" (AC-25.3). */
+  translateResponseMax: 300,
   passageMax: 5000,
   passagePinyinMax: 10_000,
   subsMax: 10,
@@ -64,6 +68,11 @@ export const EXERCISE_MESSAGES = {
   uploadFailed: 'Tải tệp lên thất bại',
   chooseAll: 'Chọn tất cả đáp án đúng',
   writeHelp: 'Gõ chữ Hán bằng bàn phím tiếng Trung (pinyin hoặc viết tay) của thiết bị',
+  needTranslatePrompt: 'Hãy nhập câu cần dịch',
+  needTranslateAnswer: 'Hãy nhập ít nhất 1 đáp án',
+  translateHelp: 'Gõ câu tiếng Trung bằng bàn phím tiếng Trung của thiết bị',
+  shuffleOptions: 'Xáo thứ tự phương án',
+  shuffleOptionsHint: 'Mỗi học viên thấy phương án trắc nghiệm theo thứ tự riêng',
 } as const;
 
 export const EXERCISE_ERROR_CODES = {
@@ -120,6 +129,7 @@ export const alternativeDuplicate = (n: number): string =>
   `Thứ tự chấp nhận ${n} trùng với câu đúng hoặc một thứ tự khác`;
 export const writeAnswerEmpty = (n: number): string => `Đáp án ${n} đang trống`;
 export const writeAnswerHanzi = (n: number): string => `Đáp án ${n} chỉ được chứa chữ Hán`;
+export const translateAnswerHanzi = (n: number): string => `Đáp án ${n} phải có chữ Hán`;
 
 /* ---------- pinyin syllables (AC-7.4) ---------- */
 
@@ -263,6 +273,13 @@ const dropPunctuation = (s: string) => s.replace(/\p{P}/gu, '');
 export const matchesHanzi = (answer: string, accepted: readonly string[]): boolean =>
   matchesAccepted(dropPunctuation(answer), accepted.map(dropPunctuation));
 
+/** AC-25.4: whitespace and every punctuation mark (Chinese, Vietnamese, Latin) do not count. */
+const bareSentence = (s: string) => s.replace(/[\s\p{P}]+/gu, '');
+
+/** AC-25.4: a translation counts when, without spaces and punctuation, it equals one accepted answer (AC-7.1). */
+export const matchesTranslation = (answer: string, accepted: readonly string[]): boolean =>
+  matchesAccepted(bareSentence(answer), accepted.map(bareSentence));
+
 const HAN = /\p{Script=Han}/u;
 const CN_PUNCT =
   /[\u3000-\u303F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65\u2018\u2019\u201C\u201D\u2026\u2014\u00B7]/;
@@ -284,6 +301,7 @@ export const QUESTION_KINDS = [
   'match',
   'order',
   'write',
+  'translate',
   'reading',
 ] as const;
 export type QuestionKind = (typeof QUESTION_KINDS)[number];
@@ -298,6 +316,7 @@ export const QUESTION_KIND_LABELS: Record<QuestionKind, string> = {
   match: 'Nối cặp',
   order: 'Sắp xếp từ thành câu',
   write: 'Viết chữ Hán theo pinyin',
+  translate: 'Dịch câu',
   reading: 'Đọc hiểu',
 };
 
@@ -311,6 +330,7 @@ export const QUESTION_KIND_SHORT: Record<QuestionKind, string> = {
   match: 'Nối cặp',
   order: 'Sắp xếp câu',
   write: 'Viết chữ Hán',
+  translate: 'Dịch câu',
   reading: 'Đọc hiểu',
 };
 
@@ -386,15 +406,23 @@ export const clozeQuestionSchema = z.object({
 });
 export type ClozeQuestion = z.infer<typeof clozeQuestionSchema>;
 
-/** `bId` identifies the Cột B item, which moves with its text on "Hoán đổi" (AC-8.3, AC-18.3). */
+/**
+ * `bId` identifies the Cột B item, which moves with its text and image on "Hoán đổi" (AC-8.3, AC-8.8, AC-18.3); an item
+ * with an image may have no text.
+ */
 export const pairSchema = z.object({
   id: partId,
   a: str(L.matchItemMax),
   b: str(L.matchItemMax),
+  bImage: image,
   bId: partId,
   points,
 });
 export type Pair = z.infer<typeof pairSchema>;
+
+/** A Cột B item of no pair (AC-8.1, AC-8.8). */
+export const distractorSchema = z.object({ id: partId, text: str(L.matchItemMax), image });
+export type Distractor = z.infer<typeof distractorSchema>;
 
 export const matchQuestionSchema = z.object({
   ...stem,
@@ -402,7 +430,7 @@ export const matchQuestionSchema = z.object({
   headA: z.string().max(L.headMax).default('Cột A'),
   headB: z.string().max(L.headMax).default('Cột B'),
   pairs: z.array(pairSchema).max(L.pairsMax),
-  distractors: z.array(z.object({ id: partId, text: str(L.matchItemMax) })).max(L.distractorsMax),
+  distractors: z.array(distractorSchema).max(L.distractorsMax),
 });
 export type MatchQuestion = z.infer<typeof matchQuestionSchema>;
 
@@ -426,6 +454,16 @@ export const writeQuestionSchema = z.object({
 });
 export type WriteQuestion = z.infer<typeof writeQuestionSchema>;
 
+/** REQ-25 "Dịch câu": the prompt is the sentence to translate; 1–5 accepted one-line answers. */
+export const translateQuestionSchema = z.object({
+  ...stem,
+  type: z.literal('translate'),
+  hint: str(L.hintMax),
+  answers: z.array(z.string().max(L.translateAnswerMax)).max(L.translateAnswersMax),
+  points,
+});
+export type TranslateQuestion = z.infer<typeof translateQuestionSchema>;
+
 export const subQuestionSchema = z.discriminatedUnion('type', [
   mcqQuestionSchema,
   clozeQuestionSchema,
@@ -448,6 +486,7 @@ export const questionSchema = z.discriminatedUnion('type', [
   matchQuestionSchema,
   orderQuestionSchema,
   writeQuestionSchema,
+  translateQuestionSchema,
   readingQuestionSchema,
 ]);
 export type Question = z.infer<typeof questionSchema>;
@@ -491,6 +530,8 @@ export const exerciseSetContentSchema = z.preprocess(
       instructions: str(L.instructionsMax),
       /** "Bước học liên kết" (AC-1.3), null = "Không liên kết". */
       stepId: z.string().regex(PUBLIC_ID).nullable().default(null),
+      /** "Xáo thứ tự phương án" (AC-24.1): each attempt gets its own option order (AC-24.2). */
+      shuffleOptions: z.boolean().default(false),
       questions: z.array(questionSchema).max(L.questionsPerSet),
     })
     .superRefine((c, ctx) => {
@@ -571,6 +612,7 @@ function partIds(questions: readonly (Question | SubQuestion)[]): string[] {
       case 'order':
         return [q.id, ...q.tiles.map((t) => t.id)];
       case 'write':
+      case 'translate':
         return [q.id];
       case 'reading':
         return [q.id, ...partIds(q.subs)];
@@ -578,16 +620,70 @@ function partIds(questions: readonly (Question | SubQuestion)[]): string[] {
   });
 }
 
+type ImageRef = FileRef | null;
+
+/** Every image slot of a set — stems, options, Cột B items and distractors (AC-3.1, AC-8.8) — mapped by `f`. */
+export function mapSetImages(
+  content: ExerciseSetContent,
+  f: (ref: ImageRef) => ImageRef,
+): ExerciseSetContent {
+  const question = <Q extends Question | SubQuestion>(q: Q): Q => {
+    const out = { ...q, image: f(q.image) };
+    if (out.type === 'mcq' || out.type === 'vocab')
+      out.options = out.options.map((o) => ({ ...o, image: f(o.image) }));
+    if (out.type === 'match') {
+      out.pairs = out.pairs.map((p) => ({ ...p, bImage: f(p.bImage) }));
+      out.distractors = out.distractors.map((d) => ({ ...d, image: f(d.image) }));
+    }
+    if (out.type === 'reading') out.subs = out.subs.map(question);
+    return out;
+  };
+  return { ...content, questions: content.questions.map(question) };
+}
+
 /** Images used by a set (storage, AC-3.5). */
 export function setFileIds(content: ExerciseSetContent): string[] {
-  const of = (q: Question | SubQuestion): FileRef[] => {
-    const own = q.image ? [q.image] : [];
+  const ids: string[] = [];
+  mapSetImages(content, (r) => {
+    if (r) ids.push(r.id);
+    return r;
+  });
+  return [...new Set(ids)];
+}
+
+/** Where an image goes: a question / sub-question stem (`ownerId`), or its option, Cột B item or distractor. */
+export interface ImageTarget {
+  ownerId: string;
+  /** Option id, Cột B item id (`bId`) or distractor id. */
+  optionId?: string;
+}
+
+/** The set with `image` at `target`; unchanged when the target is gone (an upload finishing late, AC-3.3). */
+export function setImageAt(
+  content: ExerciseSetContent,
+  target: ImageTarget,
+  image: ImageRef,
+): ExerciseSetContent {
+  const at = (id: string, ref: ImageRef) => (id === target.optionId ? image : ref);
+  const put = <Q extends Question | SubQuestion>(q: Q): Q => {
+    if (q.id !== target.ownerId) return q;
+    if (!target.optionId) return { ...q, image };
     if (q.type === 'mcq' || q.type === 'vocab')
-      return [...own, ...q.options.flatMap((o) => (o.image ? [o.image] : []))];
-    if (q.type === 'reading') return [...own, ...q.subs.flatMap(of)];
-    return own;
+      return { ...q, options: q.options.map((o) => ({ ...o, image: at(o.id, o.image) })) };
+    if (q.type === 'match')
+      return {
+        ...q,
+        pairs: q.pairs.map((p) => ({ ...p, bImage: at(p.bId, p.bImage) })),
+        distractors: q.distractors.map((d) => ({ ...d, image: at(d.id, d.image) })),
+      };
+    return q;
   };
-  return [...new Set(content.questions.flatMap(of).map((f) => f.id))];
+  return {
+    ...content,
+    questions: content.questions.map((q) =>
+      q.type === 'reading' ? put({ ...q, subs: q.subs.map(put) }) : put(q),
+    ),
+  };
 }
 
 export const questionKind = (q: Question | SubQuestion): QuestionKind =>
@@ -626,9 +722,11 @@ export const newPair = (): Pair => ({
   id: newBlockId(),
   a: '',
   b: '',
+  bImage: null,
   bId: newBlockId(),
   points: 1,
 });
+export const newDistractor = (): Distractor => ({ id: newBlockId(), text: '', image: null });
 export const newTile = (text: string) => ({ id: newBlockId(), text });
 
 /** A new question of `kind`, with 1 point for the question, each blank, pair or sub-question (AC-2.1). */
@@ -672,6 +770,8 @@ export function newQuestion(kind: QuestionKind): Question {
       };
     case 'write':
       return { ...stemOf(), type: 'write', pinyin: '', hint: '', answers: [''], points: 1 };
+    case 'translate':
+      return { ...stemOf(), type: 'translate', hint: '', answers: [''], points: 1 };
     case 'reading':
       return {
         ...stemOf('Đọc đoạn văn rồi trả lời.'),
@@ -687,6 +787,7 @@ export function newQuestion(kind: QuestionKind): Question {
 export const newSetContent = (): ExerciseSetContent => ({
   instructions: '',
   stepId: null,
+  shuffleOptions: false,
   questions: [newMcq()],
 });
 
@@ -866,17 +967,23 @@ function questionProblems(q: Question | SubQuestion, path: string, n: string): E
     case 'match': {
       if (q.pairs.length < L.pairsMin || q.pairs.length > L.pairsMax)
         add(`${path}.pairs`, EXERCISE_MESSAGES.pairCount, 'incomplete');
+      // AC-8.8: a Cột B item or distractor is empty only without text and without image.
       q.pairs.forEach((p, k) => {
         if (blank(p.a)) add(`${path}.pairs.${k}.a`, pairEmpty(k + 1, 'A'), 'incomplete');
-        if (blank(p.b)) add(`${path}.pairs.${k}.b`, pairEmpty(k + 1, 'B'), 'incomplete');
+        if (blank(p.b) && !p.bImage)
+          add(`${path}.pairs.${k}.b`, pairEmpty(k + 1, 'B'), 'incomplete');
         pointsRule(`${path}.pairs.${k}.points`, p.points);
       });
       q.distractors.forEach((d, k) => {
-        if (blank(d.text))
+        if (blank(d.text) && !d.image)
           add(`${path}.distractors.${k}.text`, distractorEmpty(k + 1), 'incomplete');
       });
       const columnA = q.pairs.map((p) => p.a);
-      const columnB = [...q.pairs.map((p) => p.b), ...q.distractors.map((d) => d.text)];
+      // AC-8.8: items with an image are never duplicates (blank texts never match).
+      const columnB = [
+        ...q.pairs.map((p) => (p.bImage ? '' : p.b)),
+        ...q.distractors.map((d) => (d.image ? '' : d.text)),
+      ];
       for (const [column, texts] of [
         ['A', columnA],
         ['B', columnB],
@@ -917,6 +1024,19 @@ function questionProblems(q: Question | SubQuestion, path: string, n: string): E
         else if (!onlyHanzi(a)) add(`${path}.answers.${k}`, writeAnswerHanzi(k + 1), 'invalid');
       });
       if (!q.answers.length) add(`${path}.answers`, writeAnswerEmpty(1), 'incomplete');
+      pointsRule(`${path}.points`, q.points);
+      break;
+    }
+    case 'translate': {
+      if (blank(q.prompt))
+        add(`${path}.prompt`, EXERCISE_MESSAGES.needTranslatePrompt, 'incomplete');
+      if (!q.answers.length)
+        add(`${path}.answers`, EXERCISE_MESSAGES.needTranslateAnswer, 'incomplete');
+      q.answers.forEach((a, k) => {
+        if (blank(a)) add(`${path}.answers.${k}`, writeAnswerEmpty(k + 1), 'incomplete');
+        else if (!HAN.test(a))
+          add(`${path}.answers.${k}`, translateAnswerHanzi(k + 1), 'incomplete');
+      });
       pointsRule(`${path}.points`, q.points);
       break;
     }
@@ -1014,8 +1134,8 @@ export const answerSchema = z.object({
   pairs: z.record(z.string(), partId).optional(),
   /** Tile ids on the answer line, in order (ordering). */
   tiles: z.array(partId).max(30).optional(),
-  /** Typed Hanzi (write). */
-  text: z.string().max(L.writeAnswerMax).optional(),
+  /** Typed Hanzi (write) or sentence (translate, AC-25.3). */
+  text: z.string().max(L.translateResponseMax).optional(),
   /** Answers of the sub-questions by id (reading). */
   subs: z.record(z.string(), subAnswerSchema).optional(),
 });
@@ -1051,6 +1171,7 @@ export function answerState(q: Question | SubQuestion, a: Answer | undefined): A
       return stateOf(new Set((a.tiles ?? []).filter((id) => ids.has(id))).size, q.tiles.length);
     }
     case 'write':
+    case 'translate':
       return filled(a.text) ? 'complete' : 'none';
     case 'reading': {
       const states = q.subs.map((s) => answerState(s, a.subs?.[s.id]));
@@ -1176,6 +1297,15 @@ export function gradeQuestion(q: Question | SubQuestion, a: Answer | undefined):
         );
       return result(q.id, ok ? q.points : 0, q.points, answered);
     }
+    case 'translate': {
+      const ok =
+        !!a?.text &&
+        matchesTranslation(
+          a.text,
+          q.answers.filter((x) => !blank(x)),
+        );
+      return result(q.id, ok ? q.points : 0, q.points, answered);
+    }
     case 'reading': {
       const parts = q.subs.map((s) => gradeQuestion(s, a?.subs?.[s.id]));
       return result(
@@ -1209,9 +1339,12 @@ export function gradeSet(content: ExerciseSetContent, answers: Answers): SetGrad
 export const scorePercent = (score: number, max: number): number =>
   max > 0 ? Math.floor((score / max) * 100 + 0.5 + 1e-9) : 0;
 
-/* ---------- shuffles (AC-8.4, AC-9.4) ---------- */
+/* ---------- shuffles (AC-8.4, AC-9.4, AC-24.2) ---------- */
 
-/** Column B (matching) or tile bank (ordering) order of one attempt, by question id. */
+/**
+ * Orders of one attempt: Column B (matching) or tile bank (ordering) by question id, and — when the set shuffles options
+ * (AC-24.2) — the options of each multiple-choice question or reading sub-question by its id (ids are unique per set).
+ */
 export type Shuffles = Record<string, string[]>;
 export const shufflesSchema = z.record(z.string(), z.array(partId).max(30));
 
@@ -1237,13 +1370,25 @@ function pickOrder(ids: readonly string[], ok: (order: string[]) => boolean, rnd
   return [...ids];
 }
 
-/** New shuffles for an attempt: Cột B differs from the pairs' order; the bank never reads as an accepted sentence. */
+/**
+ * New shuffles for an attempt: Cột B differs from the pairs' order; the bank never reads as an accepted sentence; with
+ * "Xáo thứ tự phương án" every option list of 2+ options differs from the authored order (AC-24.2).
+ */
 export function makeShuffles(
   content: ExerciseSetContent,
   rnd: () => number = Math.random,
 ): Shuffles {
   const out: Shuffles = {};
+  const options = (q: Question | SubQuestion) => {
+    if ((q.type !== 'mcq' && q.type !== 'vocab') || q.options.length < 2) return;
+    const ids = q.options.map((o) => o.id);
+    out[q.id] = pickOrder(ids, (o) => o.some((id, k) => id !== ids[k]), rnd);
+  };
   for (const q of content.questions) {
+    if (content.shuffleOptions) {
+      options(q);
+      if (q.type === 'reading') q.subs.forEach(options);
+    }
     if (q.type === 'match') {
       const ids = [...q.pairs.map((p) => p.bId), ...q.distractors.map((d) => d.id)];
       out[q.id] = pickOrder(ids, (o) => o.some((id, k) => id !== ids[k]), rnd);
@@ -1299,6 +1444,7 @@ export function setStructure(content: ExerciseSetContent): string {
       case 'order':
         return [...head, q.points, ids(q.tiles).sort()];
       case 'write':
+      case 'translate':
         return [...head, q.points];
       case 'reading':
         return [...head, q.subs.map(shape)];
@@ -1338,6 +1484,7 @@ export function keptAnswers(content: ExerciseSetContent, answers: Answers): Answ
         return tiles.length ? { tiles } : null;
       }
       case 'write':
+      case 'translate':
         return a.text ? { text: a.text } : null;
       case 'reading': {
         const subs = Object.fromEntries(
@@ -1402,7 +1549,8 @@ export const learnQuestionSchema = z.discriminatedUnion('type', [
     headA: z.string(),
     headB: z.string(),
     a: z.array(z.object({ id: z.string(), text: z.string() })),
-    b: z.array(z.object({ id: z.string(), text: z.string() })),
+    /** AC-8.9: a Cột B item may carry an image. */
+    b: z.array(z.object({ id: z.string(), text: z.string(), image: fileRefSchema.nullable() })),
   }),
   z.object({
     ...viewStem,
@@ -1410,6 +1558,7 @@ export const learnQuestionSchema = z.discriminatedUnion('type', [
     tiles: z.array(z.object({ id: z.string(), text: z.string() })),
   }),
   z.object({ ...viewStem, type: z.literal('write'), pinyin: z.string(), hint: z.string() }),
+  z.object({ ...viewStem, type: z.literal('translate'), hint: z.string() }),
   z.object({
     ...viewStem,
     type: z.literal('reading'),
@@ -1420,8 +1569,25 @@ export const learnQuestionSchema = z.discriminatedUnion('type', [
 ]);
 export type LearnQuestion = z.infer<typeof learnQuestionSchema>;
 
-const viewOptions = (q: McqQuestion | VocabQuestion, pinyin: boolean) =>
-  q.options.map((o) => ({
+/**
+ * Options in display order: the attempt's order when it has one (AC-24.2; options added later come last), else the
+ * authored order (AC-24.3). Labels A–F follow this order.
+ */
+function shownOptions(q: McqQuestion | VocabQuestion, shuffles: Shuffles): Option[] {
+  const stored = shuffles[q.id];
+  if (!stored) return q.options;
+  const byId = new Map(q.options.map((o) => [o.id, o]));
+  return reconcileOrder(
+    stored,
+    q.options.map((o) => o.id),
+  ).flatMap((id) => {
+    const o = byId.get(id);
+    return o ? [o] : [];
+  });
+}
+
+const viewOptions = (q: McqQuestion | VocabQuestion, pinyin: boolean, shuffles: Shuffles) =>
+  shownOptions(q, shuffles).map((o) => ({
     id: o.id,
     text: pinyin ? pinyinNumbersToMarks(o.text) : o.text,
     image: o.image,
@@ -1432,7 +1598,7 @@ export function learnQuestion(q: Question | SubQuestion, shuffles: Shuffles = {}
   const base = { id: q.id, prompt: q.prompt, image: q.image, points: questionPoints(q) };
   switch (q.type) {
     case 'mcq':
-      return { ...base, type: 'mcq', multi: q.multi, options: viewOptions(q, false) };
+      return { ...base, type: 'mcq', multi: q.multi, options: viewOptions(q, false, shuffles) };
     case 'vocab':
       return {
         ...base,
@@ -1441,15 +1607,12 @@ export function learnQuestion(q: Question | SubQuestion, shuffles: Shuffles = {}
         word: q.word,
         wordPinyin: pinyinNumbersToMarks(q.wordPinyin),
         meaning: q.meaning,
-        options: viewOptions(q, q.variant === 'pinyin'),
+        options: viewOptions(q, q.variant === 'pinyin', shuffles),
       };
     case 'cloze':
       return { ...base, type: 'cloze', segments: clozeSegments(q.text) };
     case 'match': {
-      const items = new Map<string, string>([
-        ...q.pairs.map((p) => [p.bId, p.b] as const),
-        ...q.distractors.map((d) => [d.id, d.text] as const),
-      ]);
+      const items = columnB(q);
       const order = reconcileOrder(shuffles[q.id], [...items.keys()]);
       return {
         ...base,
@@ -1457,7 +1620,7 @@ export function learnQuestion(q: Question | SubQuestion, shuffles: Shuffles = {}
         headA: q.headA,
         headB: q.headB,
         a: q.pairs.map((p) => ({ id: p.id, text: p.a })),
-        b: order.map((id) => ({ id, text: items.get(id) ?? '' })),
+        b: order.map((id) => ({ id, ...(items.get(id) ?? { text: '', image: null }) })),
       };
     }
     case 'order': {
@@ -1473,6 +1636,8 @@ export function learnQuestion(q: Question | SubQuestion, shuffles: Shuffles = {}
     }
     case 'write':
       return { ...base, type: 'write', pinyin: pinyinNumbersToMarks(q.pinyin), hint: q.hint };
+    case 'translate':
+      return { ...base, type: 'translate', hint: q.hint };
     case 'reading':
       return {
         ...base,
@@ -1480,10 +1645,19 @@ export function learnQuestion(q: Question | SubQuestion, shuffles: Shuffles = {}
         passage: q.passage,
         passagePinyin: pinyinNumbersToMarks(q.passagePinyin),
         subs: q.subs.map(
-          (s) => learnQuestion(s) as z.infer<typeof learnMcq> | z.infer<typeof learnCloze>,
+          (s) =>
+            learnQuestion(s, shuffles) as z.infer<typeof learnMcq> | z.infer<typeof learnCloze>,
         ),
       };
   }
+}
+
+/** Cột B items (pairs' items, then distractors) by id, with their text and image (AC-8.8). */
+function columnB(q: MatchQuestion): Map<string, { text: string; image: FileRef | null }> {
+  return new Map([
+    ...q.pairs.map((p) => [p.bId, { text: p.b, image: p.bImage }] as const),
+    ...q.distractors.map((d) => [d.id, { text: d.text, image: d.image }] as const),
+  ]);
 }
 
 /** AC-14.3 on the learner view (S05 board, submit confirmation): the same rule as `answerState`, without the key. */
@@ -1506,6 +1680,7 @@ export function learnAnswerState(q: LearnQuestion, a: Answer | undefined): Answe
       return stateOf(new Set((a.tiles ?? []).filter((id) => ids.has(id))).size, q.tiles.length);
     }
     case 'write':
+    case 'translate':
       return filled(a.text) ? 'complete' : 'none';
     case 'reading': {
       const states = q.subs.map((s) => learnAnswerState(s, a.subs?.[s.id]));
@@ -1533,7 +1708,16 @@ export interface ReviewRow {
   explanation: string;
   /** AC-16.3: result of each blank (Điền chỗ trống) or pair (Nối cặp); empty for other kinds. */
   parts: ReviewPart[];
+  /** Nối cặp: the chosen and the correct pairs with the Cột B item's image (AC-8.9); null for other kinds. */
+  matchLines: { answer: ReviewMatchLine[]; key: ReviewMatchLine[] } | null;
   subs: ReviewRow[];
+}
+export interface ReviewMatchLine {
+  /** Cột A text. */
+  a: string;
+  /** Cột B text (may be empty when the item has an image). */
+  b: string;
+  image: FileRef | null;
 }
 export interface ReviewPart {
   /** "Chỗ trống 2" or "Cặp 1 · 你好". */
@@ -1548,6 +1732,11 @@ const reviewPartSchema = z.object({
   max: z.number(),
   verdict: z.enum(VERDICTS),
 });
+const reviewMatchLineSchema = z.object({
+  a: z.string(),
+  b: z.string(),
+  image: fileRefSchema.nullable(),
+});
 export const reviewRowSchema: z.ZodType<ReviewRow> = z.lazy(() =>
   z.object({
     n: z.string(),
@@ -1561,31 +1750,53 @@ export const reviewRowSchema: z.ZodType<ReviewRow> = z.lazy(() =>
     key: z.string(),
     explanation: z.string(),
     parts: z.array(reviewPartSchema),
+    matchLines: z
+      .object({ answer: z.array(reviewMatchLineSchema), key: z.array(reviewMatchLineSchema) })
+      .nullable(),
     subs: z.array(reviewRowSchema),
   }),
 );
 
 const NONE = '—';
+/** Text of a Cột B item that has only an image. */
+const PICTURE = '[Hình]';
 const orNone = (parts: readonly string[]) => (parts.length ? parts.join('; ') : NONE);
-const optionText = (q: McqQuestion | VocabQuestion, o: Option) => {
-  const label = optionLabel(q.options.indexOf(o));
+/** "B. 你好": the label follows the order the HV saw (AC-24.3). */
+const optionText = (q: McqQuestion | VocabQuestion, shown: readonly Option[], o: Option) => {
+  const label = optionLabel(shown.indexOf(o));
   const text = q.type === 'vocab' && q.variant === 'pinyin' ? pinyinNumbersToMarks(o.text) : o.text;
   return text.trim() ? `${label}. ${text.trim()}` : label;
 };
 
+/** AC-8.9: the chosen pairs (answer) and the correct pairs (key) with the Cột B items' images. */
+function matchLines(q: MatchQuestion, a: Answer | undefined) {
+  const items = columnB(q);
+  const line = (p: Pair, id: string): ReviewMatchLine[] => {
+    const item = items.get(id);
+    return item ? [{ a: p.a.trim(), b: item.text.trim(), image: item.image }] : [];
+  };
+  return {
+    answer: q.pairs.flatMap((p) => line(p, a?.pairs?.[p.id] ?? '')),
+    key: q.pairs.flatMap((p) => line(p, p.bId)),
+  };
+}
+
 function answerAndKey(
   q: Question | SubQuestion,
   a: Answer | undefined,
+  shuffles: Shuffles,
 ): { answer: string; key: string } {
   switch (q.type) {
     case 'mcq':
-    case 'vocab':
+    case 'vocab': {
+      const shown = shownOptions(q, shuffles);
+      const texts = (pick: (o: Option) => boolean) =>
+        orNone(shown.filter(pick).map((o) => optionText(q, shown, o)));
       return {
-        answer: orNone(
-          q.options.filter((o) => a?.optionIds?.includes(o.id)).map((o) => optionText(q, o)),
-        ),
-        key: orNone(q.options.filter((o) => o.correct).map((o) => optionText(q, o))),
+        answer: texts((o) => !!a?.optionIds?.includes(o.id)),
+        key: texts((o) => o.correct),
       };
+    }
     case 'cloze': {
       const blanks = clozeBlanks(q);
       const typed = blanks.map((b, k) => `(${k + 1}) ${a?.blanks?.[b.id]?.trim() || NONE}`);
@@ -1598,15 +1809,9 @@ function answerAndKey(
       };
     }
     case 'match': {
-      const bText = new Map<string, string>([
-        ...q.pairs.map((p) => [p.bId, p.b] as const),
-        ...q.distractors.map((d) => [d.id, d.text] as const),
-      ]);
-      const chosen = q.pairs.flatMap((p) => {
-        const id = a?.pairs?.[p.id];
-        return id && bText.has(id) ? [`${p.a} → ${bText.get(id)}`] : [];
-      });
-      return { answer: orNone(chosen), key: orNone(q.pairs.map((p) => `${p.a} → ${p.b}`)) };
+      const lines = matchLines(q, a);
+      const text = (l: ReviewMatchLine) => `${l.a} → ${l.b || (l.image ? PICTURE : '')}`;
+      return { answer: orNone(lines.answer.map(text)), key: orNone(lines.key.map(text)) };
     }
     case 'order': {
       const placed = tilesByIds(q, a?.tiles ?? []);
@@ -1614,6 +1819,8 @@ function answerAndKey(
       return { answer: placed.length ? joinTiles(placed) : NONE, key: accepted.join(' / ') };
     }
     case 'write':
+    case 'translate':
+      // AC-16.4: every accepted answer.
       return {
         answer: filled(a?.text) ? (a?.text ?? '').trim() : NONE,
         key: orNone([q.answers.filter((x) => !blank(x)).join(' / ')].filter(Boolean)),
@@ -1646,12 +1853,13 @@ function reviewRow(
   a: Answer | undefined,
   r: GradeResult,
   n: string,
+  shuffles: Shuffles,
 ): ReviewRow {
   const subs =
     q.type === 'reading'
       ? q.subs.map((s, m) => {
           const sr = r.parts?.find((p) => p.id === s.id) ?? gradeQuestion(s, a?.subs?.[s.id]);
-          return reviewRow(s, a?.subs?.[s.id], sr, `${n}.${m + 1}`);
+          return reviewRow(s, a?.subs?.[s.id], sr, `${n}.${m + 1}`, shuffles);
         })
       : [];
   return {
@@ -1662,21 +1870,26 @@ function reviewRow(
     earned: r.earned,
     max: r.max,
     verdict: r.verdict,
-    ...answerAndKey(q, a),
+    ...answerAndKey(q, a, shuffles),
     explanation: q.explanation.trim(),
     parts: reviewParts(q, a, r),
+    matchLines: q.type === 'match' ? matchLines(q, a) : null,
     subs,
   };
 }
 
-/** One row per question with the current text of options, items and tiles (AC-18.3). */
+/**
+ * One row per question with the current text of options, items and tiles (AC-18.3); option labels follow the attempt's
+ * `shuffles` (AC-24.3), the authored order without them.
+ */
 export function reviewRows(
   content: ExerciseSetContent,
   answers: Answers,
   results: readonly GradeResult[],
+  shuffles: Shuffles = {},
 ): ReviewRow[] {
   return content.questions.map((q, i) => {
     const r = results.find((x) => x.id === q.id) ?? gradeQuestion(q, answers[q.id]);
-    return reviewRow(q, answers[q.id], r, String(i + 1));
+    return reviewRow(q, answers[q.id], r, String(i + 1), shuffles);
   });
 }

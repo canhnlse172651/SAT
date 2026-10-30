@@ -222,14 +222,14 @@ const matchQ: MatchQuestion = {
   headA: 'Cột A',
   headB: 'Cột B',
   pairs: [
-    { id: 'p1', a: '你好', b: 'Xin chào', bId: 'b1', points: 1 },
-    { id: 'p2', a: '谢谢', b: 'Cảm ơn', bId: 'b2', points: 2 },
-    { id: 'p3', a: '再见', b: 'Tạm biệt', bId: 'b3', points: 3 },
-    { id: 'p4', a: '对不起', b: 'Xin lỗi', bId: 'b4', points: 4 },
+    { id: 'p1', a: '你好', b: 'Xin chào', bImage: null, bId: 'b1', points: 1 },
+    { id: 'p2', a: '谢谢', b: 'Cảm ơn', bImage: null, bId: 'b2', points: 2 },
+    { id: 'p3', a: '再见', b: 'Tạm biệt', bImage: null, bId: 'b3', points: 3 },
+    { id: 'p4', a: '对不起', b: 'Xin lỗi', bImage: null, bId: 'b4', points: 4 },
   ],
   distractors: [
-    { id: 'd1', text: 'Chúc mừng' },
-    { id: 'd2', text: 'Không sao' },
+    { id: 'd1', text: 'Chúc mừng', image: null },
+    { id: 'd2', text: 'Không sao', image: null },
   ],
 };
 const perms = (xs: string[]): string[][] =>

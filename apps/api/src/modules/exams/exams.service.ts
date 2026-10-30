@@ -12,14 +12,12 @@ import {
   type ExamListItem,
   type ExerciseSetContent,
   type FileRef,
-  type Option,
-  type Question,
-  type SubQuestion,
   durationProblem,
   examIssues,
   examStateAt,
   firstInvalidSetProblem,
   foldSearch,
+  mapSetImages,
   nameProblem,
   saveRefusedMessage,
   setContentSchema,
@@ -250,13 +248,14 @@ export class ExamsService {
     if (Array.isArray(raw?.questions) && raw.questions.length > L.questionsMax)
       throw invalid('questions', M.questionLimit);
     const parsed = setContentSchema.safeParse({ ...(raw ?? {}), stepId: null });
-    if (!parsed.success)
+    // 005 §9 (2026-10-30): exams have neither "Xáo thứ tự phương án" nor "Dịch câu" yet.
+    if (!parsed.success || parsed.data.questions.some((q) => q.type === 'translate'))
       throw new AppError(
         422,
         EXERCISE_ERROR_CODES.INVALID_CONTENT,
         'Nội dung câu hỏi không hợp lệ',
       );
-    const content = { ...parsed.data, stepId: null };
+    const content = { ...parsed.data, stepId: null, shuffleOptions: false };
     const bad = firstInvalidSetProblem('-', content);
     if (bad)
       throw new AppError(
@@ -299,15 +298,7 @@ export class ExamsService {
         pages: null,
       });
     }
-    const ref = (r: FileRef | null) => (r ? (refs.get(r.id) ?? null) : null);
-    const options = (os: Option[]) => os.map((o) => ({ ...o, image: ref(o.image) }));
-    const question = <Q extends Question | SubQuestion>(q: Q): Q => {
-      const out = { ...q, image: ref(q.image) };
-      if (out.type === 'mcq' || out.type === 'vocab') out.options = options(out.options);
-      if (out.type === 'reading') out.subs = out.subs.map(question);
-      return out;
-    };
-    return { ...content, questions: content.questions.map(question) };
+    return mapSetImages(content, (r) => (r ? (refs.get(r.id) ?? null) : null));
   }
 
   /** Assigned classes must be classes of the workspace (a foreign id is a missing one, AC-16.1). */

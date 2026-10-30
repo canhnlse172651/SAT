@@ -14,7 +14,7 @@ import {
   setProblems,
 } from '@sat/shared';
 import { useMemo, useState } from 'react';
-import { Button, Icon, IconButton, Textarea } from '../../components';
+import { Button, Icon, IconButton, Switch, Textarea } from '../../components';
 import { move, replaceAt } from '../steps/step-content';
 import { useToastStore } from '../toast/toast-store';
 import { QuestionEditor } from './QuestionEditors';
@@ -47,7 +47,12 @@ export interface SetBodyProps {
   allowEmpty?: boolean;
   /** Where finished uploads go (see `SetEditing.patchImage`). */
   patchImage?: SetEditing['patchImage'];
+  /** 006 T22: no "Xáo thứ tự phương án" and no "Dịch câu" in exams yet (005 §9). */
+  exam?: boolean;
 }
+
+/** "Thêm câu hỏi" kinds (AC-2.1); exams keep the nine kinds of 006 AC-2.4. */
+const EXAM_KINDS = QUESTION_KINDS.filter((k) => k !== 'translate');
 
 /** T09: the body of one set — instructions, linked step, questions (REQ-1 … REQ-11). Edits stay unsaved (AC-12.9). */
 export function SetBody({
@@ -62,6 +67,7 @@ export function SetBody({
   limitMessage = XM.questionLimit,
   allowEmpty = false,
   patchImage,
+  exam = false,
 }: SetBodyProps) {
   const push = useToastStore((s) => s.push);
   const [menu, setMenu] = useState(false);
@@ -136,6 +142,17 @@ export function SetBody({
               </select>
               <p className="field__hint">Học viên thấy nút “Luyện tập: …” ở cuối bước học này.</p>
             </div>
+          </div>
+        )}
+
+        {!exam && (
+          <div className="ex-shuffle">
+            <Switch
+              checked={content.shuffleOptions}
+              onChange={(shuffleOptions) => onChange({ ...content, shuffleOptions })}
+              label={XM.shuffleOptions}
+            />
+            <p className="field__hint">{XM.shuffleOptionsHint}</p>
           </div>
         )}
 
@@ -216,7 +233,7 @@ export function SetBody({
           </Button>
           {menu && (
             <div className="ex-menu" role="menu" aria-label="Dạng câu hỏi">
-              {QUESTION_KINDS.map((k) => (
+              {(exam ? EXAM_KINDS : QUESTION_KINDS).map((k) => (
                 <button
                   key={k}
                   type="button"

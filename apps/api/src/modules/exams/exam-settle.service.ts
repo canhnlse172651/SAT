@@ -35,7 +35,9 @@ const memberAt = (m: MemberDoc, at: Date): boolean =>
 
 export const examContent = (exam: Pick<ExamDoc, 'content'>): ExerciseSetContent => {
   const parsed = setContentSchema.safeParse(exam.content);
-  return parsed.success ? parsed.data : { instructions: '', stepId: null, questions: [] };
+  return parsed.success
+    ? parsed.data
+    : { instructions: '', stepId: null, shuffleOptions: false, questions: [] };
 };
 
 /** Grade an attempt's answers with the exam's (locked) content (AC-13.1, AC-13.2). */

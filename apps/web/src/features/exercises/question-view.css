@@ -167,6 +167,37 @@
   font-size: 12px;
 }
 
+/* AC-8.9: a Cột B image inside its item (max 96 px high, text under it) and its own "Phóng to" button */
+.qv-item-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-1);
+}
+
+.qv-item__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.qv-item__img {
+  display: block;
+  max-width: 100%;
+  max-height: 96px;
+  object-fit: contain;
+}
+
+/* AC-25.3: the translation field */
+.qv-translate__input {
+  width: 100%;
+  min-height: 88px;
+  font-size: 20px;
+  resize: vertical;
+}
+
 .qv-order {
   display: flex;
   flex-direction: column;
@@ -332,4 +363,29 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
+}
+
+/* AC-8.9: Nối cặp lines with Cột B images on S06 / T14 */
+.ex-review__pairs {
+  list-style: none;
+  margin: var(--sp-1) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ex-review__pairs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.ex-review__item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  min-width: 0;
 }

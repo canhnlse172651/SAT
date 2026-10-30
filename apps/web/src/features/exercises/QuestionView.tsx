@@ -21,6 +21,29 @@ export interface QuestionViewProps {
   readOnly?: boolean;
 }
 
+/** AC-3.4, AC-8.9: a separate "Phóng to" button that opens the image zoom without touching any answer. */
+export function ZoomButton({ image, alt }: { image: FileRef; alt: string }) {
+  const [open, setOpen] = useState(false);
+  const src = fileUrl(image);
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        aria-label={`Phóng to ${alt}`}
+        onClick={() => setOpen(true)}
+      >
+        Phóng to
+      </Button>
+      {open && (
+        <Dialog open title={alt} onClose={() => setOpen(false)}>
+          <img className="qv-img__zoom" src={src} alt={alt} />
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 /** AC-3.4: tap an image to zoom it, close it again; answers are kept. */
 function Picture({ image, alt }: { image: FileRef | null; alt: string }) {
   const [open, setOpen] = useState(false);
@@ -185,15 +208,21 @@ function Match({
       set(without(pairs, owner));
     }
   };
-  const item = (side: 'a' | 'b', id: string, text: string) => {
+  const item = (
+    side: 'a' | 'b',
+    id: string,
+    text: string,
+    image: FileRef | null = null,
+    name = text,
+  ) => {
     const no = number.get(id);
-    return (
+    const button = (
       <button
         key={id}
         type="button"
         className={`qv-item${no ? ' qv-item--on' : ''}${picked === id ? ' qv-item--picked' : ''}`}
         aria-pressed={side === 'a' ? picked === id : undefined}
-        aria-label={`${text}${no ? ` · cặp ${no}` : ''}`}
+        aria-label={`${name}${no ? ` · cặp ${no}` : ''}`}
         disabled={readOnly}
         draggable={side === 'a' && !readOnly}
         onDragStart={(e: DragEvent) => e.dataTransfer.setData('text/plain', id)}
@@ -206,8 +235,23 @@ function Match({
         onClick={() => (side === 'a' ? tapA(id) : tapB(id))}
       >
         {no && <span className="qv-item__no">{no}</span>}
-        <span lang="zh-Hans">{text}</span>
+        {image ? (
+          <span className="qv-item__body">
+            <img className="qv-item__img" src={fileUrl(image)} alt="" />
+            {text && <span lang="zh-Hans">{text}</span>}
+          </span>
+        ) : (
+          <span lang="zh-Hans">{text}</span>
+        )}
       </button>
+    );
+    if (!image) return button;
+    // AC-8.9: the image sits in the item; zooming is a separate button, so it never pairs or unpairs.
+    return (
+      <div key={id} className="qv-item-wrap">
+        {button}
+        <ZoomButton image={image} alt={name} />
+      </div>
     );
   };
   return (
@@ -218,7 +262,9 @@ function Match({
       </div>
       <div className="qv-col" role="group" aria-label={q.headB}>
         <span className="qv-col__head">{q.headB}</span>
-        {q.b.map((b) => item('b', b.id, b.text))}
+        {q.b.map((b, k) =>
+          item('b', b.id, b.text, b.image, b.text.trim() || `${q.headB} · hình ${k + 1}`),
+        )}
       </div>
     </div>
   );
@@ -323,6 +369,37 @@ function Write({
   );
 }
 
+/* ---------- REQ-25: one multi-line field, no auto-capitalisation or spell check (AC-25.3) ---------- */
+
+function Translate({
+  q,
+  n,
+  answer,
+  onAnswer,
+  readOnly,
+}: QuestionViewProps & { q: Extract<LearnQuestion, { type: 'translate' }> }) {
+  return (
+    <div className="qv-write">
+      {q.hint && <p className="qv-hint">Gợi ý: {q.hint}</p>}
+      <textarea
+        className="input qv-translate__input"
+        lang="zh-Hans"
+        rows={3}
+        aria-label={`Câu ${n} · câu dịch`}
+        maxLength={L.translateResponseMax}
+        autoCapitalize="off"
+        autoCorrect="off"
+        autoComplete="off"
+        spellCheck={false}
+        readOnly={readOnly}
+        value={answer?.text ?? ''}
+        onChange={(e) => onAnswer({ ...answer, text: e.target.value })}
+      />
+      <p className="qv-hint">{XM.translateHelp}</p>
+    </div>
+  );
+}
+
 /* ---------- REQ-11: the passage stays open while answering; pinyin hidden by default ---------- */
 
 function Reading({
@@ -389,6 +466,7 @@ export function QuestionView(props: QuestionViewProps) {
       {q.type === 'match' && <Match {...props} q={q} />}
       {q.type === 'order' && <Order {...props} q={q} />}
       {q.type === 'write' && <Write {...props} q={q} />}
+      {q.type === 'translate' && <Translate {...props} q={q} />}
       {q.type === 'reading' && <Reading {...props} q={q} />}
     </section>
   );

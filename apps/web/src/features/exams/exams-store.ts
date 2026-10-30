@@ -10,8 +10,6 @@ import {
   type ExamSubmission,
   type ExerciseSetContent,
   type FileRef,
-  type Question,
-  type SubQuestion,
   durationProblem,
   examClassOptionsSchema,
   examClassResultsSchema,
@@ -22,6 +20,7 @@ import {
   formatVnDateTimeInput,
   nameProblem,
   parseVnDateTime,
+  setImageAt,
 } from '@sat/shared';
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
@@ -45,7 +44,7 @@ export type FieldKey = 'name' | 'instructions' | 'classes' | 'open' | 'dur' | 'c
 
 const blank = (): ExamWork => ({
   name: '',
-  content: { instructions: '', stepId: null, questions: [] },
+  content: { instructions: '', stepId: null, shuffleOptions: false, questions: [] },
   classIds: [],
   open: '',
   dur: '',
@@ -301,19 +300,7 @@ export const useExamsStore = create<ExamsState>()((set, get) => {
 
     patchImage(target, image) {
       const { work } = get();
-      const put = <Q extends Question | SubQuestion>(q: Q): Q => {
-        if (q.id !== target.ownerId) return q;
-        if (!target.optionId) return { ...q, image };
-        if (q.type !== 'mcq' && q.type !== 'vocab') return q;
-        return {
-          ...q,
-          options: q.options.map((o) => (o.id === target.optionId ? { ...o, image } : o)),
-        };
-      };
-      const questions = work.content.questions.map((q) =>
-        q.type === 'reading' ? put({ ...q, subs: q.subs.map(put) }) : put(q),
-      );
-      set({ work: { ...work, content: { ...work.content, questions } } });
+      set({ work: { ...work, content: setImageAt(work.content, target, image) } });
     },
 
     /** "Lưu nháp" (AC-2.2) / "Lưu thay đổi" (AC-4.1 … AC-5.5). */

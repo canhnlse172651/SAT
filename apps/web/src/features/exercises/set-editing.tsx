@@ -2,9 +2,10 @@ import {
   type ExerciseProblem,
   type ExerciseSetContent,
   type FileRef,
+  type ImageTarget,
   type Question,
-  type SubQuestion,
   setContentSchema,
+  setImageAt,
 } from '@sat/shared';
 import { createContext, useContext } from 'react';
 import { useLessonEditorStore, workingItem } from '../curriculum/lesson-editor-store';
@@ -37,8 +38,13 @@ export function setOf(content: unknown): ExerciseSetContent {
   if (parsed.success) return parsed.data;
   const raw = content as Partial<ExerciseSetContent> | null;
   return Array.isArray(raw?.questions)
-    ? { instructions: raw.instructions ?? '', stepId: raw.stepId ?? null, questions: raw.questions }
-    : { instructions: '', stepId: null, questions: [] };
+    ? {
+        instructions: raw.instructions ?? '',
+        stepId: raw.stepId ?? null,
+        shuffleOptions: raw.shuffleOptions ?? false,
+        questions: raw.questions,
+      }
+    : { instructions: '', stepId: null, shuffleOptions: false, questions: [] };
 }
 
 /** Field rules shown at the field (incomplete content is listed on the question instead, AC-2.7). */
@@ -67,11 +73,8 @@ export function scrollToQuestion(itemId: string, n: string): void {
 
 export type QuestionPatch = (q: Question) => Question;
 
-/** Where an image goes: the stem of a question or sub-question (`ownerId`), or one of its options (AC-3.1). */
-export interface ImageTarget {
-  ownerId: string;
-  optionId?: string;
-}
+/** Where an image goes (AC-3.1, AC-8.8): a stem, an option, a Cột B item or a distractor. */
+export type { ImageTarget };
 
 /**
  * Puts `image` at `target` in the set's *current* working copy — an upload finishing later must not overwrite edits made
@@ -82,18 +85,5 @@ export function patchSetImage(itemId: string, target: ImageTarget, image: FileRe
   const item = lesson?.items.find((i) => i.id === itemId);
   if (!item) return;
   const w = workingItem(item, drafts);
-  const content = setOf(w.content);
-  const put = <Q extends Question | SubQuestion>(q: Q): Q => {
-    if (q.id !== target.ownerId) return q;
-    if (!target.optionId) return { ...q, image };
-    if (q.type !== 'mcq' && q.type !== 'vocab') return q;
-    return {
-      ...q,
-      options: q.options.map((o) => (o.id === target.optionId ? { ...o, image } : o)),
-    };
-  };
-  const questions = content.questions.map((q) =>
-    q.type === 'reading' ? put({ ...q, subs: q.subs.map(put) }) : put(q),
-  );
-  edit(itemId, { title: w.title, content: { ...content, questions } });
+  edit(itemId, { title: w.title, content: setImageAt(setOf(w.content), target, image) });
 }

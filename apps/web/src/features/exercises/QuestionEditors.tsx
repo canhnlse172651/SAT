@@ -4,6 +4,7 @@ import {
   type McqQuestion,
   type Question,
   type SubQuestion,
+  type TranslateQuestion,
   type VocabQuestion,
   type WriteQuestion,
   newOption,
@@ -288,6 +289,59 @@ export function WriteEditor(props: EditorProps<WriteQuestion>) {
   );
 }
 
+/** REQ-25 "Dịch câu": the sentence to translate, an optional hint, 1–5 accepted one-line answers (AC-25.1). */
+export function TranslateEditor(props: EditorProps<TranslateQuestion>) {
+  const { q, path, onChange } = props;
+  return (
+    <>
+      <StemText
+        {...props}
+        label="Câu cần dịch"
+        onChange={(x) => onChange(x as TranslateQuestion)}
+      />
+      <QField
+        path={`${path}.hint`}
+        label="Gợi ý (tùy chọn)"
+        value={q.hint}
+        max={L.hintMax}
+        onChange={(hint) => onChange({ ...q, hint })}
+      />
+      <Rows label="Đáp án được chấp nhận">
+        {q.answers.map((a, k) => (
+          <div key={k} className="ex-option">
+            <QField
+              path={`${path}.answers.${k}`}
+              label={`Đáp án ${k + 1}`}
+              visibleLabel={false}
+              value={a}
+              max={L.translateAnswerMax}
+              zh
+              onChange={(v) => onChange({ ...q, answers: replaceAt(q.answers, k, v) })}
+            />
+            <RowButtons
+              noun={`đáp án ${k + 1}`}
+              index={k}
+              count={q.answers.length}
+              min={1}
+              onDelete={() => onChange({ ...q, answers: q.answers.filter((_, i) => i !== k) })}
+            />
+          </div>
+        ))}
+        <AddButton
+          label="Thêm đáp án"
+          disabled={q.answers.length >= L.translateAnswersMax}
+          onClick={() => onChange({ ...q, answers: [...q.answers, ''] })}
+        />
+      </Rows>
+      <PointsField
+        path={`${path}.points`}
+        value={q.points}
+        onChange={(points) => onChange({ ...q, points })}
+      />
+    </>
+  );
+}
+
 /** The editor of one question (or sub-question) by kind, stem and explanation included. */
 export function QuestionEditor(props: EditorProps<Question | SubQuestion>) {
   const { q, onChange } = props;
@@ -305,6 +359,8 @@ export function QuestionEditor(props: EditorProps<Question | SubQuestion>) {
         return <OrderEditor {...props} q={q} onChange={onChange} />;
       case 'write':
         return <WriteEditor {...props} q={q} onChange={onChange} />;
+      case 'translate':
+        return <TranslateEditor {...props} q={q} onChange={onChange} />;
       case 'reading':
         return <ReadingEditor {...props} q={q} onChange={onChange} />;
     }

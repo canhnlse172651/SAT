@@ -11,6 +11,7 @@ import {
   joinTiles,
   newBlockId,
   newCloze,
+  newDistractor,
   newMcq,
   newPair,
   newTile,
@@ -22,6 +23,7 @@ import { useState } from 'react';
 import { Button, Icon, Textarea } from '../../components';
 import { move, replaceAt } from '../steps/step-content';
 import { AddButton, PointsField, QField, RowButtons, Rows } from './editor-fields';
+import { ImageField } from './ImageField';
 import { type EditorProps, QuestionEditor, StemText } from './QuestionEditors';
 import { useSetEditing } from './set-editing';
 
@@ -157,11 +159,14 @@ export function ClozeEditor(props: EditorProps<ClozeQuestion>) {
 /* ---------- REQ-8 matching ---------- */
 
 export function MatchEditor(props: EditorProps<MatchQuestion>) {
-  const { q, path, onChange } = props;
+  const { q, path, n: no, onChange } = props;
   const { locked } = useSetEditing();
   const n = q.pairs.length;
 
-  /** AC-8.3: the Cột B item of pair k changes place with the next Cột B item (next pair, then the distractors). */
+  /**
+   * AC-8.3, AC-8.8: the Cột B item of pair k (text and image) changes place with the next Cột B item (next pair, then
+   * the distractors).
+   */
   const swap = (k: number) => {
     const pairs = [...q.pairs];
     const distractors = [...q.distractors];
@@ -169,13 +174,13 @@ export function MatchEditor(props: EditorProps<MatchQuestion>) {
     if (!a) return;
     const next = pairs[k + 1];
     if (next) {
-      pairs[k] = { ...a, b: next.b, bId: next.bId };
-      pairs[k + 1] = { ...next, b: a.b, bId: a.bId };
+      pairs[k] = { ...a, b: next.b, bImage: next.bImage, bId: next.bId };
+      pairs[k + 1] = { ...next, b: a.b, bImage: a.bImage, bId: a.bId };
     } else {
       const d = distractors[0];
       if (!d) return;
-      pairs[k] = { ...a, b: d.text, bId: d.id };
-      distractors[0] = { id: a.bId, text: a.b };
+      pairs[k] = { ...a, b: d.text, bImage: d.image, bId: d.id };
+      distractors[0] = { id: a.bId, text: a.b, image: a.bImage };
     }
     onChange({ ...q, pairs, distractors });
   };
@@ -218,6 +223,11 @@ export function MatchEditor(props: EditorProps<MatchQuestion>) {
               value={p.b}
               max={L.matchItemMax}
               onChange={(b) => onChange({ ...q, pairs: replaceAt(q.pairs, k, { ...p, b }) })}
+            />
+            <ImageField
+              target={{ ownerId: q.id, optionId: p.bId }}
+              label={`Cột B cặp ${k + 1} của câu ${no}`}
+              image={p.bImage}
             />
             <PointsField
               path={`${path}.pairs.${k}.points`}
@@ -268,6 +278,11 @@ export function MatchEditor(props: EditorProps<MatchQuestion>) {
                 onChange({ ...q, distractors: replaceAt(q.distractors, k, { ...d, text }) })
               }
             />
+            <ImageField
+              target={{ ownerId: q.id, optionId: d.id }}
+              label={`mục nhiễu ${k + 1} của câu ${no}`}
+              image={d.image}
+            />
             <RowButtons
               noun={`mục nhiễu ${k + 1}`}
               index={k}
@@ -282,9 +297,7 @@ export function MatchEditor(props: EditorProps<MatchQuestion>) {
         <AddButton
           label="Thêm mục nhiễu"
           disabled={locked || q.distractors.length >= L.distractorsMax}
-          onClick={() =>
-            onChange({ ...q, distractors: [...q.distractors, { id: newBlockId(), text: '' }] })
-          }
+          onClick={() => onChange({ ...q, distractors: [...q.distractors, newDistractor()] })}
         />
       </Rows>
     </>

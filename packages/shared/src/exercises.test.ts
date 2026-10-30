@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Answers,
+  answersSchema,
   type ClozeQuestion,
   type ExerciseSetContent,
   type MatchQuestion,
@@ -8,9 +9,15 @@ import {
   type OrderQuestion,
   type Question,
   type ReadingQuestion,
+  type TranslateQuestion,
   type VocabQuestion,
   type WriteQuestion,
   answerState,
+  EXERCISE_MESSAGES,
+  mapSetImages,
+  matchesTranslation,
+  QUESTION_KIND_LABELS,
+  setImageAt,
   clozeBlanks,
   clozeSegments,
   exerciseSetContentSchema,
@@ -77,11 +84,11 @@ const match = (): MatchQuestion => ({
   headA: 'Cột A',
   headB: 'Cột B',
   pairs: [
-    { id: 'p1', a: '你好', b: 'Xin chào', bId: 'b1', points: 1 },
-    { id: 'p2', a: '谢谢', b: 'Cảm ơn', bId: 'b2', points: 1 },
-    { id: 'p3', a: '再见', b: 'Tạm biệt', bId: 'b3', points: 2 },
+    { id: 'p1', a: '你好', b: 'Xin chào', bImage: null, bId: 'b1', points: 1 },
+    { id: 'p2', a: '谢谢', b: 'Cảm ơn', bImage: null, bId: 'b2', points: 1 },
+    { id: 'p3', a: '再见', b: 'Tạm biệt', bImage: null, bId: 'b3', points: 2 },
   ],
-  distractors: [{ id: 'd1', text: 'Xin lỗi' }],
+  distractors: [{ id: 'd1', text: 'Xin lỗi', image: null }],
 });
 const order = (): OrderQuestion => ({
   ...stem('q4'),
@@ -124,6 +131,7 @@ const vocab = (over: Partial<VocabQuestion> = {}): VocabQuestion => ({
 const setOf = (...questions: Question[]): ExerciseSetContent => ({
   instructions: '',
   stepId: null,
+  shuffleOptions: false,
   questions,
 });
 
@@ -321,7 +329,7 @@ describe('field and completeness rules (AC-2.4, AC-2.6, AC-2.7, AC-12.3, AC-12.5
     ]);
     const m = match();
     m.pairs[1] = { ...m.pairs[1]!, a: '你好', b: '' };
-    m.distractors = [{ id: 'd1', text: ' ' }];
+    m.distractors = [{ id: 'd1', text: ' ', image: null }];
     expect(setIssues('Bộ', setOf(m))).toEqual([
       'Câu 1: Cặp 2: mục Cột B đang trống',
       'Câu 1: Mục nhiễu 1 đang trống',
@@ -624,5 +632,311 @@ describe('AI sets (AC-13.1, AC-13.4)', () => {
     expect(screenGeneratedQuestions(many).rejected).toEqual([
       { index: 100, reason: 'Bộ bài tập vượt 100 câu hỏi' },
     ]);
+  });
+});
+
+/* ---------- 2026-10-30: real-lesson authoring (REQ-24, REQ-25, AC-8.8, AC-8.9) ---------- */
+
+const answersOk = (a: unknown) => answersSchema.safeParse(a).success;
+const translate = (over: Partial<TranslateQuestion> = {}): TranslateQuestion => ({
+  ...stem('q8', 'Hai chúng tôi đều thích xem phim truyền hình.'),
+  type: 'translate',
+  hint: '俩 = hai',
+  answers: ['我们俩都喜欢看电视剧。', '我们两个人都喜欢看电视剧。'],
+  points: 2,
+  ...over,
+});
+const img = (c: string) => ({
+  id: c.repeat(24),
+  name: `${c}.png`,
+  size: 1,
+  contentType: 'image/png',
+  pages: null,
+});
+const cycle = (...xs: number[]) => {
+  let i = 0;
+  return () => xs[i++ % xs.length] ?? 0;
+};
+const withShuffle = (...questions: Question[]): ExerciseSetContent => ({
+  ...setOf(...questions),
+  shuffleOptions: true,
+});
+const four = () =>
+  mcq({
+    prompt: '法律 nghĩa là gì?',
+    options: [
+      opt('a', 'pháp luật', true),
+      opt('b', 'kinh tế'),
+      opt('c', 'tình yêu'),
+      opt('d', 'phim'),
+    ],
+  });
+const twoOptions = () => mcq({ id: 's1', options: [opt('x', 'X', true), opt('y', 'Y')] });
+
+describe('option shuffling (AC-24.1 … AC-24.4, AC-4.5)', () => {
+  it('defaults to off for stored and new sets and keeps the flag (AC-24.1)', () => {
+    const legacy = exerciseSetContentSchema.parse({
+      instructions: '',
+      stepId: null,
+      questions: [],
+    });
+    expect(legacy.shuffleOptions).toBe(false);
+    expect(newSetContent().shuffleOptions).toBe(false);
+    expect(exerciseSetContentSchema.parse(withShuffle(mcq())).shuffleOptions).toBe(true);
+    expect(EXERCISE_MESSAGES.shuffleOptions).toBe('Xáo thứ tự phương án');
+    expect(EXERCISE_MESSAGES.shuffleOptionsHint).toBe(
+      'Mỗi học viên thấy phương án trắc nghiệm theo thứ tự riêng',
+    );
+  });
+
+  it('adds option orders only when the set shuffles them, never the authored order (AC-24.2)', () => {
+    const r = { ...reading(), subs: [twoOptions(), { ...cloze(), id: 's2' }] };
+    expect(Object.keys(makeShuffles(setOf(four(), vocab(), r, match()), cycle(0.3)))).toEqual([
+      'q3',
+    ]);
+    for (const rnd of [cycle(0.99), cycle(0), cycle(0.5), Math.random]) {
+      const s = makeShuffles(withShuffle(four(), vocab(), r, match()), rnd);
+      expect(s.q1).not.toEqual(['a', 'b', 'c', 'd']);
+      expect(s.q1?.slice().sort()).toEqual(['a', 'b', 'c', 'd']);
+      expect(s.q7).toEqual(['v2', 'v1']);
+      expect(s.s1).toEqual(['y', 'x']);
+      expect(s.s2).toBeUndefined();
+      expect(s.q3?.slice().sort()).toEqual(['b1', 'b2', 'b3', 'd1']);
+    }
+  });
+
+  it('shows options in the attempt order, the authored order otherwise (AC-24.2, AC-24.3)', () => {
+    const r = { ...reading(), subs: [twoOptions()] };
+    const shuffles = { q1: ['c', 'a', 'd', 'b'], s1: ['y', 'x'] };
+    const v = learnQuestion(four(), shuffles);
+    expect(v.type === 'mcq' && v.options.map((o) => o.id)).toEqual(['c', 'a', 'd', 'b']);
+    const plain = learnQuestion(four());
+    expect(plain.type === 'mcq' && plain.options.map((o) => o.id)).toEqual(['a', 'b', 'c', 'd']);
+    const rv = learnQuestion(r, shuffles);
+    const sub = rv.type === 'reading' ? rv.subs[0] : undefined;
+    expect(sub?.type === 'mcq' && sub.options.map((o) => o.id)).toEqual(['y', 'x']);
+    // An option added after the attempt started comes last.
+    const more = four();
+    more.options.push(opt('e', 'mới'));
+    const m = learnQuestion(more, shuffles);
+    expect(m.type === 'mcq' && m.options.map((o) => o.id)).toEqual(['c', 'a', 'd', 'b', 'e']);
+  });
+
+  it('labels review answers and keys in the order the HV saw; grading ignores it (AC-24.3)', () => {
+    const content = withShuffle(four(), vocab());
+    const answers: Answers = { q1: { optionIds: ['a'] }, q7: { optionIds: ['v2'] } };
+    const shuffles = { q1: ['c', 'a', 'd', 'b'], q7: ['v2', 'v1'] };
+    const grade = gradeSet(content, answers);
+    expect(grade.score).toBe(2);
+    const rows = reviewRows(content, answers, grade.results, shuffles);
+    expect(rows.map((r) => [r.verdict, r.answer, r.key])).toEqual([
+      ['correct', 'B. pháp luật', 'B. pháp luật'],
+      ['wrong', 'A. Tạm biệt', 'B. Xin chào'],
+    ]);
+    expect(reviewRows(content, answers, grade.results)[0]?.key).toBe('A. pháp luật');
+  });
+
+  it('is not a structure change, so it never locks nor re-grades (AC-24.4)', () => {
+    const off = setOf(four(), reading());
+    expect(setStructure({ ...off, shuffleOptions: true })).toBe(setStructure(off));
+  });
+});
+
+describe('images in matching column B (AC-8.8, AC-8.9)', () => {
+  const pictured = (): MatchQuestion => {
+    const m = match();
+    m.pairs[0] = { ...m.pairs[0]!, b: '', bImage: img('a') };
+    m.pairs[1] = { ...m.pairs[1]!, bImage: img('b') };
+    m.distractors = [{ id: 'd1', text: '', image: img('c') }];
+    return m;
+  };
+
+  it('defaults to no image on stored items', () => {
+    const c = exerciseSetContentSchema.parse({
+      questions: [
+        {
+          ...match(),
+          pairs: match().pairs.map(({ id, a, b, bId, points }) => ({ id, a, b, bId, points })),
+          distractors: [{ id: 'd1', text: 'Xin lỗi' }],
+        },
+      ],
+    });
+    const m = c.questions[0] as MatchQuestion;
+    expect(m.pairs[0]?.bImage).toBeNull();
+    expect(m.distractors[0]?.image).toBeNull();
+  });
+
+  it('lets an item with an image have no text; empty means no text and no image', () => {
+    expect(setIssues('Bộ', setOf(pictured()))).toEqual([]);
+    const m = match();
+    m.pairs[1] = { ...m.pairs[1]!, b: ' ' };
+    m.distractors = [{ id: 'd1', text: '', image: null }];
+    expect(setIssues('Bộ', setOf(m))).toEqual([
+      'Câu 1: Cặp 2: mục Cột B đang trống',
+      'Câu 1: Mục nhiễu 1 đang trống',
+    ]);
+  });
+
+  it('compares Cột B items for duplicates only when neither has an image', () => {
+    const m = match();
+    m.pairs[2] = { ...m.pairs[2]!, b: 'xin chào ', bImage: img('a') };
+    expect(setIssues('Bộ', setOf(m))).toEqual([]);
+    m.pairs[2] = { ...m.pairs[2]!, bImage: null };
+    expect(setIssues('Bộ', setOf(m))).toEqual(['Câu 1: Cột B có mục trùng nhau: xin chào']);
+  });
+
+  it('lists, maps and places the images of items', () => {
+    expect(setFileIds(setOf(pictured()))).toEqual(['a'.repeat(24), 'b'.repeat(24), 'c'.repeat(24)]);
+    const named = mapSetImages(setOf(pictured()), (r) => (r ? { ...r, name: 'x' } : r));
+    const m = named.questions[0] as MatchQuestion;
+    expect([m.pairs[0]?.bImage?.name, m.pairs[2]?.bImage, m.distractors[0]?.image?.name]).toEqual([
+      'x',
+      null,
+      'x',
+    ]);
+    const at = (c: ExerciseSetContent, ownerId: string, optionId?: string) =>
+      setImageAt(c, { ownerId, ...(optionId ? { optionId } : {}) }, img('d'));
+    const d = 'd'.repeat(24);
+    expect(
+      (at(setOf(match()), 'q3', 'b3').questions[0] as MatchQuestion).pairs[2]?.bImage?.id,
+    ).toBe(d);
+    expect(
+      (at(setOf(match()), 'q3', 'd1').questions[0] as MatchQuestion).distractors[0]?.image?.id,
+    ).toBe(d);
+    expect((at(setOf(mcq()), 'q1', 'b').questions[0] as McqQuestion).options[1]?.image?.id).toBe(d);
+    expect((at(setOf(reading()), 's1').questions[0] as ReadingQuestion).subs[0]?.image?.id).toBe(d);
+  });
+
+  it('carries the images to the learner view and the review', () => {
+    const v = learnQuestion(pictured(), { q3: ['d1', 'b2', 'b1', 'b3'] });
+    expect(v.type === 'match' && v.b.map((b) => [b.id, b.text, b.image?.id ?? null])).toEqual([
+      ['d1', '', 'c'.repeat(24)],
+      ['b2', 'Cảm ơn', 'b'.repeat(24)],
+      ['b1', '', 'a'.repeat(24)],
+      ['b3', 'Tạm biệt', null],
+    ]);
+    const content = setOf(pictured());
+    const answers: Answers = { q3: { pairs: { p1: 'b1', p2: 'd1' } } };
+    const row = reviewRows(content, answers, gradeSet(content, answers).results)[0];
+    expect(row?.matchLines?.answer.map((l) => [l.a, l.b, l.image?.id ?? null])).toEqual([
+      ['你好', '', 'a'.repeat(24)],
+      ['谢谢', '', 'c'.repeat(24)],
+    ]);
+    expect(row?.matchLines?.key.map((l) => [l.a, l.b, l.image?.id ?? null])).toEqual([
+      ['你好', '', 'a'.repeat(24)],
+      ['谢谢', 'Cảm ơn', 'b'.repeat(24)],
+      ['再见', 'Tạm biệt', null],
+    ]);
+    expect(row?.answer).toBe('你好 → [Hình]; 谢谢 → [Hình]');
+    expect(reviewRows(setOf(mcq()), {}, [])[0]?.matchLines).toBeNull();
+  });
+});
+
+describe('sentence translation "Dịch câu" (AC-25.1 … AC-25.4, AC-2.1, AC-14.3, AC-16.4)', () => {
+  it('is a kind of the add menu between write and reading, new with one empty answer', () => {
+    expect(QUESTION_KINDS.indexOf('translate')).toBe(QUESTION_KINDS.indexOf('write') + 1);
+    expect(QUESTION_KINDS.indexOf('reading')).toBe(QUESTION_KINDS.indexOf('translate') + 1);
+    expect(QUESTION_KIND_LABELS.translate).toBe('Dịch câu');
+    expect(newQuestion('translate')).toMatchObject({
+      type: 'translate',
+      prompt: '',
+      hint: '',
+      answers: [''],
+      points: 1,
+    });
+  });
+
+  it('limits the hint to 200 and the answers to 5 × 200 characters (AC-25.1)', () => {
+    const ok = (q: TranslateQuestion) => exerciseSetContentSchema.safeParse(setOf(q)).success;
+    expect(ok(translate())).toBe(true);
+    expect(ok(translate({ hint: 'x'.repeat(201) }))).toBe(false);
+    expect(ok(translate({ answers: ['我'.repeat(201)] }))).toBe(false);
+    expect(ok(translate({ answers: Array.from({ length: 6 }, () => '我') }))).toBe(false);
+  });
+
+  it('lists its completeness issues (AC-25.2)', () => {
+    expect(setIssues('Bộ', setOf(translate()))).toEqual([]);
+    expect(setIssues('Bộ', setOf(translate({ prompt: ' ', image: img('a') })))).toEqual([
+      'Câu 1: Hãy nhập câu cần dịch',
+    ]);
+    expect(setIssues('Bộ', setOf(translate({ answers: [] })))).toEqual([
+      'Câu 1: Hãy nhập ít nhất 1 đáp án',
+    ]);
+    expect(
+      setIssues('Bộ', setOf(translate({ answers: ['我们', ' ', 'women, 我们', 'women'] }))),
+    ).toEqual(['Câu 1: Đáp án 2 đang trống', 'Câu 1: Đáp án 4 phải có chữ Hán']);
+    // Incomplete only: a draft with such answers still saves.
+    expect(firstInvalidSetProblem('Bộ', setOf(translate({ answers: ['women'] })))).toBeNull();
+  });
+
+  it('is answered with at least one non-space character (AC-14.3)', () => {
+    const q = translate();
+    expect(answerState(q, { text: '  \n ' })).toBe('none');
+    expect(answerState(q, { text: '我' })).toBe('complete');
+    const v = learnQuestion(q);
+    expect(learnAnswerState(v, { text: ' ' })).toBe('none');
+    expect(learnAnswerState(v, { text: '我们' })).toBe('complete');
+  });
+
+  it('grades without spaces and punctuation, all or nothing (AC-25.4)', () => {
+    const accepted = ['我们俩都喜欢看电视剧。', 'Tôi thích, phim!'];
+    for (const ok of [
+      '我们俩都喜欢看电视剧',
+      ' 我们 俩，都喜欢看电视剧！ ',
+      '我们俩都喜欢看电视剧。。。',
+      '“我们俩”都喜欢看电视剧……',
+      '我们俩都喜欢看电视剧.',
+      '我们俩都喜欢看\n电视剧',
+      '（我们俩）都喜欢看电视剧',
+      'tôi thích phim',
+      'TÔI THÍCH PHIM?',
+    ])
+      expect(matchesTranslation(ok, accepted), ok).toBe(true);
+    for (const bad of ['我们两都喜欢看电视剧', '我们俩都喜欢看电视', 'toi thich phim', '。', ''])
+      expect(matchesTranslation(bad, accepted), bad).toBe(false);
+    const q = translate();
+    expect(gradeQuestion(q, { text: '我们俩都喜欢看电视剧' })).toMatchObject({
+      earned: 2,
+      verdict: 'correct',
+    });
+    expect(gradeQuestion(q, { text: '我们两都喜欢看电视剧' })).toMatchObject({
+      earned: 0,
+      verdict: 'wrong',
+    });
+    expect(gradeQuestion(q, undefined)).toMatchObject({ earned: 0, max: 2, verdict: 'unanswered' });
+  });
+
+  it('accepts answers of up to 300 characters', () => {
+    expect(answersOk({ q8: { text: '我'.repeat(300) } })).toBe(true);
+    expect(answersOk({ q8: { text: '我'.repeat(301) } })).toBe(false);
+  });
+
+  it('shows prompt and hint, never the answers; the review lists every accepted answer', () => {
+    expect(learnQuestion({ ...translate(), explanation: 'BÍ MẬT' })).toEqual({
+      id: 'q8',
+      prompt: 'Hai chúng tôi đều thích xem phim truyền hình.',
+      image: null,
+      points: 2,
+      type: 'translate',
+      hint: '俩 = hai',
+    });
+    const content = setOf(translate());
+    const answers: Answers = { q8: { text: ' 我们两都喜欢看电视剧 ' } };
+    const [row] = reviewRows(content, answers, gradeSet(content, answers).results);
+    expect([row?.kind, row?.verdict, row?.answer, row?.key]).toEqual([
+      'translate',
+      'wrong',
+      '我们两都喜欢看电视剧',
+      '我们俩都喜欢看电视剧。 / 我们两个人都喜欢看电视剧。',
+    ]);
+    expect(reviewRows(content, {}, [])[0]?.answer).toBe('—');
+  });
+
+  it('keeps its answer and structure, and is taken from AI content', () => {
+    const content = setOf(translate());
+    expect(keptAnswers(content, { q8: { text: '我' } })).toEqual({ q8: { text: '我' } });
+    expect(setStructure(setOf(translate({ answers: ['你'] })))).toBe(setStructure(content));
+    expect(setStructure(setOf(translate({ points: 3 })))).not.toBe(setStructure(content));
+    expect(screenGeneratedQuestions([translate()]).accepted).toHaveLength(1);
   });
 });

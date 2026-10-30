@@ -6,13 +6,11 @@ import {
   EXERCISE_MESSAGES as XM,
   type ExerciseSetContent,
   type FileRef,
-  type Option,
-  type Question,
-  type SubQuestion,
   firstInvalidSetProblem,
   gradeSet,
   keptAnswers,
   lockedRule,
+  mapSetImages,
   regradeQuestion,
   saveRefusedMessage,
   setContentSchema,
@@ -138,15 +136,7 @@ export class SetHooksService implements SetHooks {
         pages: null,
       });
     }
-    const ref = (r: FileRef | null) => (r ? (refs.get(r.id) ?? null) : null);
-    const options = (os: Option[]) => os.map((o) => ({ ...o, image: ref(o.image) }));
-    const question = <Q extends Question | SubQuestion>(q: Q): Q => {
-      const out = { ...q, image: ref(q.image) };
-      if (out.type === 'mcq' || out.type === 'vocab') out.options = options(out.options);
-      if (out.type === 'reading') out.subs = out.subs.map(question);
-      return out;
-    };
-    return { ...content, questions: content.questions.map(question) };
+    return mapSetImages(content, (r) => (r ? (refs.get(r.id) ?? null) : null));
   }
 
   /**

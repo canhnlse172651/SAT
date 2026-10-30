@@ -260,6 +260,7 @@ export function ExamEditorPage() {
                 limitMessage={M.questionLimit}
                 allowEmpty
                 patchImage={patchImage}
+                exam
               />
             </fieldset>
           </section>

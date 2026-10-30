@@ -295,7 +295,7 @@ export class LearnExercisesService {
       maxScore: max,
       percent: scorePercent(score, max),
       regrade: last ? { at: last.at.toISOString(), from: last.from, to: last.to } : null,
-      rows: reviewRows(content, attempt.answers ?? {}, attempt.results ?? []),
+      rows: reviewRows(content, attempt.answers ?? {}, attempt.results ?? [], attempt.shuffles),
     };
   }
 }

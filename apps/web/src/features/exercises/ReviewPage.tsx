@@ -1,6 +1,7 @@
 import {
   EXERCISE_LEARN_MESSAGES as LM,
   QUESTION_KIND_SHORT,
+  type ReviewMatchLine,
   type ReviewRow,
   VERDICT_LABELS,
   formatPoints,
@@ -17,6 +18,8 @@ import { NotFoundPage } from '../../pages/NotFoundPage';
 import { myClassPath, myLessonPath } from '../classes/paths';
 import { isNotFound, isNotStarted, useHvRefusal } from '../classes/use-hv-refusal';
 import { useExerciseStore } from './exercise-store';
+import { ZoomButton } from './QuestionView';
+import { fileUrl } from '../steps/step-dom';
 import '../classes/classes.css';
 import './question-view.css';
 
@@ -27,6 +30,25 @@ const VERDICT_TONE = {
   unanswered: 'chip--todo',
 } as const;
 
+/** AC-8.9: Nối cặp lines whose Cột B item shows its image (max 96 px, text under it) and a "Phóng to" button. */
+function MatchLines({ lines, label }: { lines: readonly ReviewMatchLine[]; label: string }) {
+  if (!lines.length) return <span>—</span>;
+  return (
+    <ul className="ex-review__pairs" aria-label={label}>
+      {lines.map((l, k) => (
+        <li key={k}>
+          <span lang="zh-Hans">{l.a}</span> →{' '}
+          <span className="ex-review__item">
+            {l.image && <img className="qv-item__img" src={fileUrl(l.image)} alt="" />}
+            {l.b && <span lang="zh-Hans">{l.b}</span>}
+          </span>
+          {l.image && <ZoomButton image={l.image} alt={l.b || `Hình của ${l.a}`} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** One question of S06 / T14: kind (S06) or question text (T14), result, answer, key, explanation (AC-16.2, AC-16.4). */
 export function ReviewRowView({
   row,
@@ -35,6 +57,8 @@ export function ReviewRowView({
   row: ReviewRow;
   withPrompt?: boolean;
 }) {
+  const lines = row.matchLines;
+  const pictured = !!lines && [...lines.answer, ...lines.key].some((l) => l.image);
   return (
     <li className="ex-review__row">
       <p className="ex-review__head">
@@ -55,8 +79,11 @@ export function ReviewRowView({
         <>
           <p>
             <span className="muted">{withPrompt ? 'Câu trả lời: ' : 'Bạn trả lời: '}</span>
-            <span lang="zh-Hans">{row.answer}</span>
+            {!pictured && <span lang="zh-Hans">{row.answer}</span>}
           </p>
+          {pictured && lines && (
+            <MatchLines lines={lines.answer} label={`Câu trả lời câu ${row.n}`} />
+          )}
           {row.parts.length > 0 && (
             <ul className="ex-review__parts" aria-label={`Kết quả từng phần câu ${row.n}`}>
               {row.parts.map((p) => (
@@ -74,8 +101,9 @@ export function ReviewRowView({
           )}
           <p>
             <span className="muted">Đáp án đúng: </span>
-            <span lang="zh-Hans">{row.key}</span>
+            {!pictured && <span lang="zh-Hans">{row.key}</span>}
           </p>
+          {pictured && lines && <MatchLines lines={lines.key} label={`Đáp án đúng câu ${row.n}`} />}
         </>
       )}
       {row.explanation && (

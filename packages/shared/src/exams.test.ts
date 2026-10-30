@@ -88,7 +88,12 @@ describe('006 scheduling conditions (AC-3.3, AC-3.4, AC-3.5)', () => {
   const now = at('2026-11-20T10:00:30Z');
   const ready = {
     name: 'Kiểm tra',
-    content: { instructions: '', stepId: null, questions: [] as ReturnType<typeof newQuestion>[] },
+    content: {
+      instructions: '',
+      stepId: null,
+      shuffleOptions: false,
+      questions: [] as ReturnType<typeof newQuestion>[],
+    },
     classIds: ['64b7f0c2a1b2c3d4e5f60718'],
     opensAt: at('2026-11-20T11:00:00Z'),
     durationMin: 45,

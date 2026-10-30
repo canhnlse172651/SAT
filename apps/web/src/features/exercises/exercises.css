@@ -18,6 +18,16 @@
   color: var(--text-2);
 }
 
+/* AC-24.1: "Xáo thứ tự phương án" with its description */
+.ex-shuffle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.ex-shuffle .field__hint {
+  margin: 0;
+}
+
 .ex-questions {
   list-style: none;
   margin: 0;
@@ -148,7 +158,8 @@
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
 }
-.ex-option .ex-image__img {
+.ex-option .ex-image__img,
+.ex-pair .ex-image__img {
   max-width: 64px;
   max-height: 48px;
 }
