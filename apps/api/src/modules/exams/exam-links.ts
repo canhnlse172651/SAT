@@ -12,6 +12,7 @@ import {
   type ExamDoc,
   type ExamNoShowDoc,
 } from './exams.model.js';
+import { ExamSettleService } from './exam-settle.service.js';
 import { logExam } from './exams.log.js';
 
 const oids = (ids: readonly string[]) =>
@@ -20,7 +21,7 @@ const oids = (ids: readonly string[]) =>
 /**
  * What 003 reads from 006 (`CLASS_EXAMS`, also behind 001's `STUDENT_LINKS`): exam submissions of a class (003 AC-11.3),
  * exams an HV of the class sees (003 AC-13.8), removing a deleted class from its exams (003 AC-11.5) and a deleted
- * student's attempts in progress.
+ * student's attempts in progress. Each settles first, so an attempt past its end counts as submitted (AC-12.1).
  */
 @Injectable()
 export class ExamLinks implements ClassExams {
@@ -29,6 +30,7 @@ export class ExamLinks implements ClassExams {
     @InjectModel(EXAM_ATTEMPT_MODEL) private readonly attempts: Model<ExamAttemptDoc>,
     @InjectModel(EXAM_NOSHOW_MODEL) private readonly noShows: Model<ExamNoShowDoc>,
     @InjectModel(MEMBER_MODEL) private readonly members: Model<MemberDoc>,
+    private readonly settle: ExamSettleService,
   ) {}
 
   /** A class "has submissions" when a member (removed ones included) submitted an exam assigned to it. */
@@ -36,6 +38,7 @@ export class ExamLinks implements ClassExams {
     const out = new Set<string>();
     const ids = oids(classIds);
     if (!ids.length) return out;
+    await this.settle.settle(workspaceId);
     const exams = await scoped(this.exams, workspaceId)
       .find({ classIds: { $in: ids }, phase: { $ne: 'deleted' } })
       .select({ classIds: 1 })
@@ -77,6 +80,7 @@ export class ExamLinks implements ClassExams {
 
   async studentHasSubmissions(workspaceId: string, studentId: string) {
     if (!Types.ObjectId.isValid(studentId)) return false;
+    await this.settle.settle(workspaceId);
     return !!(await scoped(this.attempts, workspaceId).exists({
       studentId: new Types.ObjectId(studentId),
       status: 'submitted',
@@ -86,6 +90,7 @@ export class ExamLinks implements ClassExams {
   /** 006 §10 (003 confirmation 2): a deleted class (never with submissions) leaves the exams it was assigned to. */
   async removeClass(workspaceId: string, classId: string) {
     if (!Types.ObjectId.isValid(classId)) return;
+    await this.settle.settle(workspaceId);
     const id = new Types.ObjectId(classId);
     const r = await scoped(this.exams, workspaceId).updateMany(
       { classIds: id },
@@ -98,6 +103,7 @@ export class ExamLinks implements ClassExams {
   /** 001 AC-13.2: a student is deleted only without submissions; attempts in progress and results go with them. */
   async purgeStudent(workspaceId: string, studentId: string) {
     if (!Types.ObjectId.isValid(studentId)) return;
+    await this.settle.settle(workspaceId);
     const sid = new Types.ObjectId(studentId);
     const r = await scoped(this.attempts, workspaceId).deleteMany({ studentId: sid });
     await scoped(this.noShows, workspaceId).deleteMany({ studentId: sid });
