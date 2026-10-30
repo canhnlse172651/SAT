@@ -71,6 +71,10 @@ export class StepHooksService implements StepHooks {
             ...b,
             cards: b.cards.map((c) => ({ ...c, image: ref(c.image), audio: ref(c.audio) })),
           };
+        case 'vocab':
+          return { ...b, words: b.words.map((w) => ({ ...w, image: ref(w.image) })) };
+        case 'gallery':
+          return { ...b, images: b.images.map((i) => ({ ...i, file: ref(i.file) })) };
         case 'video':
           return { ...b, file: b.youtube ? null : ref(b.file) };
         case 'document':

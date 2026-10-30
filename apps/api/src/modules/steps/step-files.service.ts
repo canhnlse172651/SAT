@@ -33,8 +33,12 @@ const FILE_PATHS = [
   'items.content.blocks.file.id',
   'items.content.blocks.cards.image.id',
   'items.content.blocks.cards.audio.id',
+  'items.content.blocks.images.file.id',
+  'items.content.blocks.words.image.id',
   'items.content.questions.image.id',
   'items.content.questions.options.image.id',
+  'items.content.questions.pairs.bImage.id',
+  'items.content.questions.distractors.image.id',
   'items.content.questions.subs.image.id',
   'items.content.questions.subs.options.image.id',
 ];

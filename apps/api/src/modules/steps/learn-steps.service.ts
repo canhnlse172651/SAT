@@ -164,6 +164,10 @@ export class LearnStepsService {
             ...b,
             cards: b.cards.map((c) => ({ ...c, image: sign(c.image), audio: sign(c.audio) })),
           };
+        case 'vocab':
+          return { ...b, words: b.words.map((w) => ({ ...w, image: sign(w.image) })) };
+        case 'gallery':
+          return { ...b, images: b.images.map((i) => ({ ...i, file: sign(i.file) })) };
         case 'document':
         case 'video':
         case 'image':

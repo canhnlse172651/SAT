@@ -454,3 +454,105 @@
 .sv-block-text {
   display: block;
 }
+
+/* "Bộ ảnh" (AC-14.9): 2 columns on phones, 3 in the web layout */
+.sv-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  container-type: inline-size;
+}
+.sv-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container (min-width: 520px) {
+  .sv-gallery__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sv-gallery__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sv-gallery__img {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--bg-sunk);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.sv-gallery__img img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.sv-gallery__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: center;
+}
+.sv-gallery__err {
+  aspect-ratio: 4 / 3;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* vocabulary "Chi tiết" (AC-15.5) */
+.sv-vocab__body {
+  flex: 1;
+}
+.sv-vocab__multi {
+  white-space: pre-line;
+}
+.sv-vocab__colloc {
+  display: flex;
+  flex-direction: column;
+}
+.sv-vocab__thumb {
+  flex: none;
+  align-self: flex-start;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-sunk);
+  cursor: zoom-in;
+}
+.sv-vocab__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* full screen gallery navigation (AC-14.9) */
+.st-lightbox__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  color: var(--text);
+}
+.st-lightbox__label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

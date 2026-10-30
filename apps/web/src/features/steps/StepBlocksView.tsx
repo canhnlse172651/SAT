@@ -8,17 +8,36 @@ import {
 import { useState } from 'react';
 import { Button, HanziText, Icon, PinyinText, Switch } from '../../components';
 import { DocumentViewer } from './DocumentViewer';
-import { ImageLightbox } from './ImageLightbox';
+import { ImageLightbox, type LightboxImage } from './ImageLightbox';
 import { MediaPlayer } from './MediaPlayer';
 import { fileUrl } from './step-dom';
 import { type DialoguePrefs, readDialoguePrefs, writeDialoguePrefs } from './viewer-prefs';
 import { YouTubePlayer } from './YouTubePlayer';
+import './rich-text.css';
 import './viewer.css';
+
+/** What is open full screen: one image (caption) or the images of a gallery from `start` (AC-14.4, AC-14.9). */
+interface Zoom {
+  images: LightboxImage[];
+  start: number;
+  caption: string;
+  /** A "Bộ ảnh": label, "{x}/{n}", "Ảnh trước" / "Ảnh sau". */
+  gallery?: boolean;
+}
+
+/** AC-3.9: each table in its own frame, the only part that scrolls sideways when the table is wider than the block. */
+const withTableFrames = (html: string) =>
+  html
+    .replace(/<table>/g, '<div class="rt-table-wrap"><table>')
+    .replace(/<\/table>/g, '</table></div>');
 
 function RichText({ html }: { html: string }) {
   // Sanitised again before rendering (NFR-6), whatever the API returned.
   return (
-    <div className="st-richtext" dangerouslySetInnerHTML={{ __html: sanitizeRichText(html) }} />
+    <div
+      className="st-richtext"
+      dangerouslySetInnerHTML={{ __html: withTableFrames(sanitizeRichText(html)) }}
+    />
   );
 }
 
@@ -26,8 +45,15 @@ function Caption({ text }: { text: string }) {
   return text.trim() ? <p className="sv-caption">{text}</p> : null;
 }
 
-/** AC-15.1: one entry per word, empty fields not shown. */
-function VocabView({ block }: { block: BlockOf<'vocab'> }) {
+/** The non-empty lines of a multi-line field. */
+const lines = (text: string) =>
+  text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+/** AC-15.1, AC-15.5: one entry per word with its "Chi tiết", empty fields not shown. */
+function VocabView({ block, onZoom }: { block: BlockOf<'vocab'>; onZoom: (zoom: Zoom) => void }) {
   return (
     <section className="sv-card">
       <h3 className="sv-card__title">
@@ -35,27 +61,136 @@ function VocabView({ block }: { block: BlockOf<'vocab'> }) {
         Từ vựng · {block.words.length} từ
       </h3>
       <ul className="sv-vocab">
-        {block.words.map((w, i) => (
-          <li key={i} className="sv-vocab__row">
-            <HanziText className="sv-vocab__han">{w.hanzi}</HanziText>
-            <span className="sv-vocab__body">
-              {(w.pinyin || w.pos) && (
-                <span className="sv-vocab__meta">
-                  {w.pinyin && <PinyinText>{w.pinyin}</PinyinText>}
-                  {w.pos && <span className="chip">{w.pos}</span>}
-                </span>
+        {block.words.map((w, i) => {
+          const collocations = lines(w.collocations);
+          return (
+            <li key={i} className="sv-vocab__row">
+              <HanziText className="sv-vocab__han">{w.hanzi}</HanziText>
+              <span className="sv-vocab__body">
+                {(w.pinyin || w.pos) && (
+                  <span className="sv-vocab__meta">
+                    {w.pinyin && <PinyinText>{w.pinyin}</PinyinText>}
+                    {w.pos && <span className="chip">{w.pos}</span>}
+                  </span>
+                )}
+                {w.meaning && <span className="sv-vocab__meaning">{w.meaning}</span>}
+                {w.radicals.trim() && <span className="small">Bộ thủ: {w.radicals.trim()}</span>}
+                {w.example && (
+                  <span className="small muted" lang="zh-Hans">
+                    {w.example}
+                  </span>
+                )}
+                {w.exampleMeaning.trim() && (
+                  <span className="small muted sv-vocab__multi">{w.exampleMeaning.trim()}</span>
+                )}
+                {collocations.length > 0 && (
+                  <span className="sv-vocab__colloc">
+                    <span className="small strong">Cụm từ cố định</span>
+                    {collocations.map((c, k) => (
+                      <span key={k} className="small" lang="zh-Hans">
+                        {c}
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </span>
+              {w.image && (
+                <button
+                  type="button"
+                  className="sv-vocab__thumb"
+                  aria-label={`Xem ảnh của từ ${w.hanzi} toàn màn hình`}
+                  onClick={() =>
+                    w.image &&
+                    onZoom({
+                      images: [{ src: fileUrl(w.image), alt: w.hanzi, label: '' }],
+                      start: 0,
+                      caption: w.meaning,
+                    })
+                  }
+                >
+                  <img src={fileUrl(w.image)} alt={w.hanzi} loading="lazy" />
+                </button>
               )}
-              {w.meaning && <span className="sv-vocab__meaning">{w.meaning}</span>}
-              {w.example && (
-                <span className="small muted" lang="zh-Hans">
-                  {w.example}
-                </span>
-              )}
-            </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** One image of a gallery grid: opens full screen when touched, or shows its load error (AC-14.6). */
+function GalleryThumb({
+  src,
+  alt,
+  name,
+  onOpen,
+  onRetry,
+}: {
+  src: string;
+  alt: string;
+  name: string;
+  onOpen: () => void;
+  onRetry: (() => void) | undefined;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className="st-blockerr sv-gallery__err" role="alert">
+        <span className="small">{SM.blockFailed}</span>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setFailed(false);
+            onRetry?.();
+          }}
+        >
+          Thử lại
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <button type="button" className="sv-gallery__img" aria-label={name} onClick={onOpen}>
+      <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />
+    </button>
+  );
+}
+
+/** AC-14.9: the gallery as a grid in the GV's order (2 / 3 columns by width), labels under images, caption below. */
+function GalleryView({
+  block,
+  onZoom,
+  onRetry,
+}: {
+  block: BlockOf<'gallery'>;
+  onZoom: (zoom: Zoom) => void;
+  onRetry: (() => void) | undefined;
+}) {
+  const images = block.images.flatMap((img) =>
+    img.file ? [{ src: fileUrl(img.file), alt: img.label, label: img.label }] : [],
+  );
+  if (!images.length) return null;
+  const n = images.length;
+  return (
+    <figure className="sv-gallery">
+      <ul className="sv-gallery__grid">
+        {images.map((img, i) => (
+          <li key={i} className="sv-gallery__cell">
+            <GalleryThumb
+              src={img.src}
+              alt={img.alt}
+              name={`Xem ảnh ${i + 1}/${n} toàn màn hình`}
+              onOpen={() => onZoom({ images, start: i, caption: block.caption, gallery: true })}
+              onRetry={onRetry}
+            />
+            {img.label.trim() && <span className="sv-gallery__label">{img.label}</span>}
           </li>
         ))}
       </ul>
-    </section>
+      <Caption text={block.caption} />
+    </figure>
   );
 }
 
@@ -171,7 +306,7 @@ export interface StepBlocksViewProps {
 /** The blocks of a step exactly as the HV sees them on S03 (also T21 / T20 previews — AC-7.6). */
 export function StepBlocksView({ blocks, marks, onOpenDeck, onRetry }: StepBlocksViewProps) {
   const [prefs, setPrefs] = useState<DialoguePrefs>(readDialoguePrefs);
-  const [zoomed, setZoomed] = useState<BlockOf<'image'> | null>(null);
+  const [zoomed, setZoomed] = useState<Zoom | null>(null);
   const updatePrefs = (p: DialoguePrefs) => {
     setPrefs(p);
     writeDialoguePrefs(p);
@@ -186,7 +321,7 @@ export function StepBlocksView({ blocks, marks, onOpenDeck, onRetry }: StepBlock
           </section>
         );
       case 'vocab':
-        return <VocabView block={b} />;
+        return <VocabView block={b} onZoom={setZoomed} />;
       case 'grammar':
         return <GrammarView block={b} />;
       case 'dialogue':
@@ -232,10 +367,23 @@ export function StepBlocksView({ blocks, marks, onOpenDeck, onRetry }: StepBlock
       case 'image':
         return b.file ? (
           <figure className="sv-figure">
-            <ImageBlock block={b} onZoom={() => setZoomed(b)} onRetry={onRetry} />
+            <ImageBlock
+              block={b}
+              onZoom={() =>
+                b.file &&
+                setZoomed({
+                  images: [{ src: fileUrl(b.file), alt: b.caption, label: '' }],
+                  start: 0,
+                  caption: b.caption,
+                })
+              }
+              onRetry={onRetry}
+            />
             <Caption text={b.caption} />
           </figure>
         ) : null;
+      case 'gallery':
+        return <GalleryView block={b} onZoom={setZoomed} onRetry={onRetry} />;
       case 'document':
         return b.file ? (
           <section className="sv-media">
@@ -253,14 +401,22 @@ export function StepBlocksView({ blocks, marks, onOpenDeck, onRetry }: StepBlock
           {one(b)}
         </div>
       ))}
-      {zoomed?.file && (
-        <ImageLightbox
-          src={fileUrl(zoomed.file)}
-          alt={zoomed.caption}
-          caption={zoomed.caption}
-          onClose={() => setZoomed(null)}
-        />
-      )}
+      {zoomed &&
+        (zoomed.gallery ? (
+          <ImageLightbox
+            items={zoomed.images}
+            start={zoomed.start}
+            caption={zoomed.caption}
+            onClose={() => setZoomed(null)}
+          />
+        ) : (
+          <ImageLightbox
+            src={zoomed.images[0]?.src ?? ''}
+            alt={zoomed.images[0]?.alt ?? ''}
+            caption={zoomed.caption}
+            onClose={() => setZoomed(null)}
+          />
+        ))}
     </div>
   );
 }

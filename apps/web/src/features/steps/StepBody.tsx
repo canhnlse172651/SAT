@@ -11,6 +11,7 @@ import {
   STEP_MESSAGES as SM,
   type StepContent,
   emptyCard,
+  emptyWord,
   fixWordsMessage,
   isFileBlock,
   newBlock,
@@ -26,6 +27,7 @@ import { useDragList } from './use-drag-list';
 import { ExcelImport, TemplateLink } from './ExcelImport';
 import { blockElementId, entryKey } from './step-dom';
 import { FileBlockEditor } from './FileBlockEditor';
+import { GalleryBlockEditor } from './GalleryBlockEditor';
 import { RichTextEditor } from './RichTextEditor';
 import { move, problemText, replaceAt } from './step-content';
 import { useStepEditorStore } from './step-editor-store';
@@ -41,10 +43,11 @@ const BLOCK_ICONS: Record<BlockType, IconName> = {
   document: 'file',
   video: 'video',
   image: 'image',
+  gallery: 'layers',
   audio: 'audio',
 };
 
-/** AC-4.6: one card per word (Chữ Hán + Pinyin duplicates once), Loại từ not copied. */
+/** AC-4.6, AC-4.8: one card per word (Chữ Hán + Pinyin duplicates once), Loại từ not copied, the word's image is. */
 function deckFromWords(words: BlockOf<'vocab'>['words'], stepTitle: string): BlockOf<'deck'> {
   const seen = new Set<string>();
   const cards: Card[] = [];
@@ -58,6 +61,7 @@ function deckFromWords(words: BlockOf<'vocab'>['words'], stepTitle: string): Blo
       pinyin: w.pinyin,
       meaning: w.meaning,
       example: w.example,
+      image: w.image,
     });
   }
   return {
@@ -173,6 +177,7 @@ export function StepBody({ item, title, content, problems, onChange, onOpenSet }
       case 'vocab':
         return (
           <VocabEditor
+            itemId={item.id}
             block={b}
             path={path}
             problems={map}
@@ -193,6 +198,7 @@ export function StepBody({ item, title, content, problems, onChange, onOpenSet }
                       words: [
                         ...b.words,
                         ...rows.map((r) => ({
+                          ...emptyWord(),
                           hanzi: r.hanzi,
                           pinyin: r.pinyin,
                           pos: r.pos as (typeof b.words)[number]['pos'],
@@ -211,6 +217,15 @@ export function StepBody({ item, title, content, problems, onChange, onOpenSet }
         return <GrammarEditor block={b} path={path} problems={map} onChange={put} />;
       case 'dialogue':
         return <DialogueEditor block={b} path={path} problems={map} onChange={put} />;
+      case 'gallery':
+        return (
+          <GalleryBlockEditor
+            itemId={item.id}
+            block={b}
+            error={problemText(map.get(`${path}.images`))}
+            onChange={put}
+          />
+        );
       case 'deck': {
         const bad = problemsUnder(problems, path).length;
         const uploading = Object.values(uploads).some(

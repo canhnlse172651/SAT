@@ -1,6 +1,8 @@
 import {
   type BlockOf,
   type FieldProblem,
+  type FileRef,
+  type VocabWord,
   STEP_LIMITS,
   STEP_MESSAGES as SM,
   WORD_CLASSES,
@@ -8,12 +10,16 @@ import {
   emptyLine,
   emptyWord,
 } from '@sat/shared';
-import type { ReactNode } from 'react';
-import { SegmentedControl } from '../../components';
+import { type ReactNode, useState } from 'react';
+import { Button, Icon, IconButton, SegmentedControl } from '../../components';
 import { AddRow, Cell, PinyinCell, RowTools } from './editor-parts';
+import { UploadStatus } from './FileBlockEditor';
 import { useDragList } from './use-drag-list';
 import { RichTextEditor } from './RichTextEditor';
-import { move, problemText, replaceAt } from './step-content';
+import { fileUrl } from './step-dom';
+import { move, patchBlock, problemText, replaceAt } from './step-content';
+import { chooseFile, useStepEditorStore } from './step-editor-store';
+import { useFileInput } from './use-file-input';
 
 interface EditorProps<T extends 'vocab' | 'grammar' | 'dialogue'> {
   block: BlockOf<T>;
@@ -25,17 +31,84 @@ interface EditorProps<T extends 'vocab' | 'grammar' | 'dialogue'> {
 
 const err = (problems: Map<string, FieldProblem>, path: string) => problemText(problems.get(path));
 
-/** AC-4.1: up to 100 words of Chữ Hán, Pinyin, Loại từ, Nghĩa, Ví dụ. */
+/** How many "Chi tiết" fields of a word are filled (AC-4.8: shown on the "Chi tiết" button). */
+const detailCount = (w: VocabWord): number =>
+  [w.radicals, w.collocations, w.exampleMeaning].filter((v) => v.trim()).length + (w.image ? 1 : 0);
+
+/** Upload key of a word's image (words have no id: the key follows the word's place in the block). */
+const wordImageKey = (itemId: string, blockId: string, index: number) =>
+  `${itemId}/${blockId}/words/${index}/image`;
+
+/** "Hình minh họa" of a word (AC-4.8): one image with the format, limits and storage of the image block. */
+function WordImage({
+  itemId,
+  blockId,
+  index,
+  image,
+}: {
+  itemId: string;
+  blockId: string;
+  index: number;
+  image: FileRef | null;
+}) {
+  const key = wordImageKey(itemId, blockId, index);
+  const upload = useStepEditorStore((s) => s.uploads[key]);
+  const put = (ref: FileRef | null) =>
+    patchBlock(itemId, blockId, (b) =>
+      b.type === 'vocab'
+        ? { ...b, words: b.words.map((w, k) => (k === index ? { ...w, image: ref } : w)) }
+        : b,
+    );
+  const picker = useFileInput('image', (file) => chooseFile(key, itemId, 'image', file, put));
+  return (
+    <div className="st-cell">
+      <span className="field__label">Hình minh họa</span>
+      <div className="st-cardfile">
+        {picker.element}
+        {image && <img src={fileUrl(image)} alt="" className="st-cardfile__img" />}
+        {upload ? (
+          <UploadStatus upload={upload} onPickAnother={picker.open} />
+        ) : (
+          <span className="st-inline">
+            <Button size="sm" variant="ghost" onClick={picker.open}>
+              <Icon name="image" size={15} />
+              {image ? 'Thay ảnh' : 'Chọn ảnh'}
+            </Button>
+            {image && (
+              <IconButton
+                size="sm"
+                aria-label={`Gỡ hình minh họa của từ ${index + 1}`}
+                icon={<Icon name="close" size={14} />}
+                onClick={() => put(null)}
+              />
+            )}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** AC-4.1, AC-4.8: up to 100 words of Chữ Hán, Pinyin, Loại từ, Nghĩa, Ví dụ, each with a collapsed "Chi tiết". */
 export function VocabEditor({
+  itemId,
   block,
   path,
   problems,
   onChange,
   actions,
-}: EditorProps<'vocab'> & { actions: ReactNode }) {
+}: EditorProps<'vocab'> & { itemId: string; actions: ReactNode }) {
   const words = block.words;
   const set = (next: typeof words) => onChange({ ...block, words: next });
   const drag = useDragList((from, to) => set(move(words, from, to)));
+  const cancel = useStepEditorStore((s) => s.cancel);
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set());
+  const toggle = (i: number) =>
+    setOpen((o) => {
+      const next = new Set(o);
+      if (!next.delete(i)) next.add(i);
+      return next;
+    });
   return (
     <div className="st-rows">
       <div className="st-row st-row--head st-vocab" aria-hidden="true">
@@ -50,6 +123,9 @@ export function VocabEditor({
       {words.map((w, i) => {
         const p = `${path}.words.${i}`;
         const put = (patch: Partial<typeof w>) => set(replaceAt(words, i, { ...w, ...patch }));
+        const filled = detailCount(w);
+        const details = filled ? `Chi tiết (${filled})` : 'Chi tiết';
+        const expanded = open.has(i);
         return (
           <div key={i} className="st-row st-vocab" {...drag.target(i)}>
             <span className="num muted small">{i + 1}</span>
@@ -95,14 +171,65 @@ export function VocabEditor({
               maxLength={STEP_LIMITS.exampleMax}
               onChange={(example) => put({ example })}
             />
-            <RowTools
-              noun="từ"
-              index={i}
-              count={words.length}
-              grip={drag.grip(i)}
-              onMove={(to) => set(move(words, i, to))}
-              onDelete={() => set(words.filter((_, k) => k !== i))}
-            />
+            <span className="st-vocab__end">
+              <RowTools
+                noun="từ"
+                index={i}
+                count={words.length}
+                grip={drag.grip(i)}
+                onMove={(to) => set(move(words, i, to))}
+                onDelete={() => {
+                  cancel(wordImageKey(itemId, block.id, i));
+                  setOpen(new Set());
+                  set(words.filter((_, k) => k !== i));
+                }}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-expanded={expanded}
+                aria-label={`${details} · từ ${i + 1}`}
+                onClick={() => toggle(i)}
+              >
+                <Icon name={expanded ? 'up' : 'down'} size={14} />
+                {details}
+              </Button>
+            </span>
+            {expanded && (
+              <div
+                className="st-vocab__details"
+                role="group"
+                aria-label={`Chi tiết của từ ${i + 1}`}
+              >
+                <Cell
+                  visibleLabel
+                  label="Bộ thủ"
+                  placeholder="Không bắt buộc · tối đa 100 ký tự"
+                  value={w.radicals}
+                  maxLength={STEP_LIMITS.radicalsMax}
+                  onChange={(radicals) => put({ radicals })}
+                />
+                <Cell
+                  visibleLabel
+                  label="Cụm từ cố định"
+                  placeholder="Mỗi dòng một cụm từ · tối đa 500 ký tự"
+                  value={w.collocations}
+                  multiline
+                  maxLength={STEP_LIMITS.collocationsMax}
+                  onChange={(collocations) => put({ collocations })}
+                />
+                <Cell
+                  visibleLabel
+                  label="Nghĩa ví dụ"
+                  placeholder="Bản dịch tiếng Việt của Ví dụ · tối đa 300 ký tự"
+                  value={w.exampleMeaning}
+                  multiline
+                  maxLength={STEP_LIMITS.wordExampleMeaningMax}
+                  onChange={(exampleMeaning) => put({ exampleMeaning })}
+                />
+                <WordImage itemId={itemId} blockId={block.id} index={i} image={w.image} />
+              </div>
+            )}
           </div>
         );
       })}

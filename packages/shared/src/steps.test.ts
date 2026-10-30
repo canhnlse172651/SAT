@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BLOCK_LABELS,
+  BLOCK_TYPES,
   type StepContent,
   badPinyin,
   checkFileChoice,
   convertPinyin,
+  emptyWord,
+  newBlock,
+  stepFileIds,
   firstInvalidMessage,
   formatSize,
   hasHanzi,
@@ -24,6 +29,15 @@ import {
 
 const GB = 1024 ** 3;
 const MB = 1024 ** 2;
+
+/** A 24-hex file id ending in `tag`, and a stored image with that id. */
+const fileId = (tag: string) => tag.padStart(24, '0');
+const FILE = (tag: string) => ({
+  id: fileId(tag),
+  name: `${tag}.png`,
+  size: 10,
+  contentType: 'image/png',
+});
 
 const ready = (): StepContent =>
   stepContentSchema.parse({
@@ -76,6 +90,71 @@ describe('stepContentSchema (004 · REQ-3, REQ-4, REQ-11)', () => {
     const c = newStepContent();
     expect(c.blocks).toHaveLength(1);
     expect(c.blocks[0]?.type).toBe('text');
+  });
+
+  it('offers ten block types, "Bộ ảnh" between Hình ảnh and Âm thanh (AC-3.1)', () => {
+    expect(BLOCK_TYPES.map((t) => BLOCK_LABELS[t])).toEqual([
+      'Văn bản',
+      'Từ vựng',
+      'Ngữ pháp / mẫu câu',
+      'Hội thoại / Bài khóa',
+      'Bộ thẻ từ vựng',
+      'Tài liệu',
+      'Video',
+      'Hình ảnh',
+      'Bộ ảnh',
+      'Âm thanh',
+    ]);
+    expect(newBlock('gallery')).toMatchObject({ type: 'gallery', caption: '', images: [] });
+  });
+
+  it('a gallery holds 1–12 labelled images (AC-3.8)', () => {
+    const image = (i: number) => ({ id: `i${i}`, file: null, label: 'A' });
+    const c = stepContentSchema.parse({
+      blocks: [{ id: 'g', type: 'gallery', images: [{ id: 'i1', label: '法律' }] }],
+    });
+    expect(c.blocks[0]).toEqual({
+      id: 'g',
+      type: 'gallery',
+      caption: '',
+      images: [{ id: 'i1', file: null, label: '法律' }],
+    });
+    const gallery = (images: unknown[], extra = {}) =>
+      stepContentSchema.safeParse({ blocks: [{ id: 'g', type: 'gallery', images, ...extra }] })
+        .success;
+    expect(gallery(Array.from({ length: 12 }, (_, i) => image(i)))).toBe(true);
+    expect(gallery(Array.from({ length: 13 }, (_, i) => image(i)))).toBe(false);
+    expect(gallery([{ id: 'i', label: 'x'.repeat(101) }])).toBe(false);
+    expect(gallery([], { caption: 'x'.repeat(201) })).toBe(false);
+  });
+
+  it('old vocabulary words parse with empty "Chi tiết" fields; the fields have limits (AC-4.8)', () => {
+    const c = stepContentSchema.parse({
+      blocks: [{ id: 'v', type: 'vocab', words: [{ hanzi: '爱情', meaning: 'tình yêu' }] }],
+    });
+    expect(c.blocks[0]).toMatchObject({
+      words: [
+        {
+          hanzi: '爱情',
+          radicals: '',
+          collocations: '',
+          exampleMeaning: '',
+          image: null,
+        },
+      ],
+    });
+    expect(emptyWord()).toMatchObject({
+      radicals: '',
+      collocations: '',
+      exampleMeaning: '',
+      image: null,
+    });
+    const word = (w: object) =>
+      stepContentSchema.safeParse({ blocks: [{ id: 'v', type: 'vocab', words: [w] }] }).success;
+    expect(word({ radicals: 'x'.repeat(100), collocations: 'x'.repeat(500) })).toBe(true);
+    expect(word({ radicals: 'x'.repeat(101) })).toBe(false);
+    expect(word({ collocations: 'x'.repeat(501) })).toBe(false);
+    expect(word({ exampleMeaning: 'x'.repeat(301) })).toBe(false);
   });
 });
 
@@ -164,6 +243,30 @@ describe('publish issues (AC-7.1, AC-7.2)', () => {
     expect(stepNotReadyReason('', c)).toBe('chưa có tên bước học');
   });
 
+  it('a gallery without an image is incomplete: blocks publishing, not "Lưu nháp" (AC-3.8)', () => {
+    const c = stepContentSchema.parse({
+      blocks: [
+        { id: 't', type: 'text', html: '<p>ok</p>' },
+        { id: 'g', type: 'gallery', images: [] },
+        { id: 'h', type: 'gallery', images: [{ id: 'i', file: null }] },
+      ],
+    });
+    const problems = stepProblems('Bước', c);
+    expect(problems).toEqual([
+      { path: 'blocks.1.images', message: 'Bộ ảnh chưa có ảnh', kind: 'incomplete' },
+      { path: 'blocks.2.images', message: 'Bộ ảnh chưa có ảnh', kind: 'incomplete' },
+    ]);
+    expect(firstInvalidMessage('Bước', c)).toBeNull();
+    expect(stepIssues('Bước', c).map((i) => issueLine(1, i))).toEqual([
+      'Bước 1 · Khối 2 · Bộ ảnh: chưa có ảnh',
+      'Bước 1 · Khối 3 · Bộ ảnh: chưa có ảnh',
+    ]);
+    const done = stepContentSchema.parse({
+      blocks: [{ id: 'g', type: 'gallery', images: [{ id: 'i', file: FILE('a1') }] }],
+    });
+    expect(stepIssues('Bước', done)).toEqual([]);
+  });
+
   it('a YouTube video counts as content; an empty step has no block', () => {
     const c = stepContentSchema.parse({
       blocks: [{ id: 'x', type: 'video', file: null, youtube: 'dQw4w9WgXcQ' }],
@@ -177,9 +280,9 @@ describe('sanitizeRichText (AC-3.5, AC-3.7, NFR-6)', () => {
   it('keeps allowed formats and drops everything else', () => {
     expect(
       sanitizeRichText(
-        '<div><b>Đậm</b> <strong>x</strong><table><tr><td>ô</td></tr></table><img src=x onerror=alert(1)></div>',
+        '<div><b>Đậm</b> <strong>x</strong><img src=x onerror=alert(1)><video src=x></video></div>',
       ),
-    ).toBe('<p><b>Đậm</b> <b>x</b>ô</p>');
+    ).toBe('<p><b>Đậm</b> <b>x</b></p>');
     expect(sanitizeRichText('<script>alert(1)</script><p onclick="x()">a</p>')).toBe('<p>a</p>');
     expect(sanitizeRichText('<h1>T</h1><h2>U</h2><ul><li>1</li></ul><ol><li>2</li></ol>')).toBe(
       '<h3>T</h3><h4>U</h4><ul><li>1</li></ul><ol><li>2</li></ol>',
@@ -232,6 +335,65 @@ describe('sanitizeRichText (AC-3.5, AC-3.7, NFR-6)', () => {
   it('measures the text', () => {
     expect(richTextLength('<p><b>你好</b>&amp;</p>')).toBe(3);
     expect(richTextIsEmpty('<p>&nbsp; <br></p>')).toBe(true);
+    expect(richTextLength('<table><thead><tr><th>刚</th><th>刚才</th></tr></thead></table>')).toBe(
+      3,
+    );
+  });
+});
+
+describe('sanitizeRichText tables (AC-3.5, AC-3.7, AC-3.9)', () => {
+  const table = (head: string[], ...body: string[][]) =>
+    `<table><thead><tr>${head.map((c) => `<th>${c}</th>`).join('')}</tr></thead>${
+      body.length
+        ? `<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`
+        : ''
+    }</table>`;
+
+  it('keeps a table without attributes, its first row as the header row', () => {
+    expect(
+      sanitizeRichText(
+        '<table border="1" style="width:100%" onclick="x()"><tbody><tr><td class="a">刚</td><td>刚才</td></tr><tr><th>Phó từ</th><td><b>Danh</b> từ</td></tr></tbody></table>',
+      ),
+    ).toBe(table(['刚', '刚才'], ['Phó từ', '<b>Danh</b> từ']));
+    const clean = table(['A', 'B'], ['1', '<i>2</i>']);
+    expect(sanitizeRichText(clean)).toBe(clean);
+  });
+
+  it('cells hold text with text formats only; ragged rows are padded', () => {
+    expect(
+      sanitizeRichText(
+        '<table><tr><td><p>a</p><p>b</p></td></tr><tr><td><ul><li>x</li></ul></td><td><h1>y</h1></td></tr></table>',
+      ),
+    ).toBe(table(['a<br>b', ''], ['x', 'y']));
+  });
+
+  it('cuts rows beyond 20 and columns beyond 6', () => {
+    const row = (n: number) =>
+      `<tr>${Array.from({ length: n }, (_, i) => `<td>${i}</td>`).join('')}</tr>`;
+    const out = sanitizeRichText(
+      `<table>${Array.from({ length: 25 }, () => row(8)).join('')}</table>`,
+    );
+    expect(out.match(/<tr>/g)).toHaveLength(20);
+    expect(out.match(/<th>/g)).toHaveLength(6);
+    expect(out.match(/<td>/g)).toHaveLength(19 * 6);
+    expect(out).not.toContain('<td>6</td>');
+  });
+
+  it('unwraps a nested table to its text and closes a paragraph around a table', () => {
+    expect(
+      sanitizeRichText(
+        '<table><tr><td>a<table><tr><td>b</td><td>c</td></tr></table></td><td>d</td></tr></table>',
+      ),
+    ).toBe(table(['a b c', 'd']));
+    expect(sanitizeRichText('<p>x<table><tr><td>1</td></tr></table>y</p>')).toBe(
+      `<p>x</p>${table(['1'])}y`,
+    );
+  });
+
+  it('keeps stray text of a table before it and drops an empty table', () => {
+    expect(sanitizeRichText('<table>chữ<tr><td>1</td></tr></table>')).toBe(`chữ${table(['1'])}`);
+    expect(sanitizeRichText('<table><tr></tr></table>')).toBe('');
+    expect(sanitizeRichText('<tr><td>a</td></tr>')).toBe('a');
   });
 });
 
@@ -274,6 +436,26 @@ describe('files and storage (AC-5.1 – AC-5.7)', () => {
     expect(checkFileChoice('questionImage', 'a.bmp', MB)).toBe(msg);
     expect(checkFileChoice('questionImage', 'a.webp', 5 * MB + 1)).toBe(msg);
     expect(checkFileChoice('questionImage', 'a.GIF', 5 * MB)).toBeNull();
+  });
+
+  it('lists every file of a step: blocks, cards, gallery images and word images (AC-3.8, AC-4.8)', () => {
+    const c = stepContentSchema.parse({
+      blocks: [
+        { id: 'a', type: 'image', file: FILE('a1') },
+        { id: 'k', type: 'deck', cards: [{ id: 'c', image: FILE('a2'), audio: FILE('a3') }] },
+        {
+          id: 'g',
+          type: 'gallery',
+          images: [
+            { id: 'i1', file: FILE('a4') },
+            { id: 'i2', file: null },
+            { id: 'i3', file: FILE('a5') },
+          ],
+        },
+        { id: 'v', type: 'vocab', words: [{ hanzi: '爱', image: FILE('a6') }, { hanzi: '情' }] },
+      ],
+    });
+    expect(stepFileIds(c)).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map(fileId));
   });
 
   it('formats sizes and the storage meter', () => {

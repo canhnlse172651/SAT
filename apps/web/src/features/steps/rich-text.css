@@ -1,0 +1,38 @@
+/* 004 — tables of rich text (AC-3.5, AC-3.9): the editor on T07 and the viewer on S03 / T21 */
+
+.st-richtext table {
+  border-collapse: collapse;
+  margin: 0 0 var(--sp-2);
+}
+.st-richtext th,
+.st-richtext td {
+  min-width: 4em;
+  padding: 4px var(--sp-2);
+  border: 1px solid var(--border-strong);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+.st-richtext th {
+  font-weight: 700;
+  background: var(--surface-2);
+}
+/* Viewer: each table in its own frame — only the table scrolls sideways, never the page. */
+.rt-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0 0 var(--sp-2);
+}
+.rt-table-wrap table {
+  margin: 0;
+}
+/* Editor: the table is its own scrolling box (no frame element inside the editable area). */
+.st-rte__area table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.st-rte__area th,
+.st-rte__area td {
+  height: 1.8em;
+}

@@ -17,6 +17,13 @@ export const STEP_LIMITS = {
   pinyinMax: 100,
   meaningMax: 200,
   exampleMax: 300,
+  radicalsMax: 100,
+  collocationsMax: 500,
+  wordExampleMeaningMax: 300,
+  imagesPerGallery: 12,
+  imageLabelMax: 100,
+  tableRowsMax: 20,
+  tableColsMax: 6,
   grammarNameMax: 150,
   structureMax: 200,
   explanationMax: 5000,
@@ -49,6 +56,7 @@ export const BLOCK_TYPES = [
   'document',
   'video',
   'image',
+  'gallery',
   'audio',
 ] as const;
 export type BlockType = (typeof BLOCK_TYPES)[number];
@@ -62,6 +70,7 @@ export const BLOCK_LABELS: Record<BlockType, string> = {
   document: 'Tài liệu',
   video: 'Video',
   image: 'Hình ảnh',
+  gallery: 'Bộ ảnh',
   audio: 'Âm thanh',
 };
 
@@ -269,7 +278,18 @@ const RENAME: Record<string, string> = {
   a: 'a',
   span: 'span',
   font: 'span',
+  table: 'table',
+  thead: 'thead',
+  tbody: 'tbody',
+  tfoot: 'tbody',
+  tr: 'tr',
+  th: 'th',
+  td: 'td',
 };
+const TABLE_PARTS = new Set(['table', 'thead', 'tbody', 'tr', 'th', 'td']);
+/** Block formats: inside a table cell they become line breaks (a cell holds text and text formats only). */
+const CELL_BREAKS = new Set(['p', 'h3', 'h4', 'li']);
+const CELL_DROPS = new Set(['ul', 'ol']);
 /** Dropped together with everything inside them. */
 const DROP_WITH_CONTENT = new Set([
   'script',
@@ -365,14 +385,59 @@ function formatsOf(tag: string, attrs: Record<string, string>): string[] {
 }
 
 /**
- * Whitelist HTML of the text block and the grammar explanation: b, i, u, h3/h4, ul/ol/li, p, br, http(s) links and
- * palette colours. Everything else is removed (its text kept, except scripts, styles and embeds). Used on save (API) and
- * again before rendering (web).
+ * AC-3.5, AC-3.9: the tables of sanitised markup (never nested, tags balanced) in their one shape — header row of `th`
+ * in `thead`, other rows of `td` in `tbody`, at most 20 rows × 6 columns, short rows padded. Content between rows or
+ * cells is put before the table (as a browser shows it); a table without a cell is dropped.
+ */
+function normalizeTables(html: string): string {
+  return html.replace(/<table>([\s\S]*?)<\/table>/g, (_m, inner: string) => {
+    const body = inner.replace(/<\/?(?:thead|tbody)>/g, '');
+    let stray = '';
+    const rows: string[][] = [];
+    let last = 0;
+    for (const r of body.matchAll(/<tr>([\s\S]*?)<\/tr>/g)) {
+      stray += body.slice(last, r.index);
+      last = r.index + r[0].length;
+      const row = r[1] ?? '';
+      const cells: string[] = [];
+      let at = 0;
+      for (const c of row.matchAll(/<t([hd])>([\s\S]*?)<\/t\1>/g)) {
+        stray += row.slice(at, c.index);
+        at = c.index + c[0].length;
+        cells.push((c[2] ?? '').replace(/^(?:<br>)+|(?:<br>)+$/g, ''));
+      }
+      stray += row.slice(at);
+      if (cells.length) rows.push(cells.slice(0, STEP_LIMITS.tableColsMax));
+    }
+    stray += body.slice(last);
+    if (!stray.trim()) stray = '';
+    const kept = rows.slice(0, STEP_LIMITS.tableRowsMax);
+    const [head, ...rest] = kept;
+    if (!head) return stray;
+    const cols = Math.max(...kept.map((r) => r.length));
+    const line = (cells: string[], t: 'th' | 'td') =>
+      `<tr>${Array.from({ length: cols }, (_, i) => `<${t}>${cells[i] ?? ''}</${t}>`).join('')}</tr>`;
+    const tbody = rest.length ? `<tbody>${rest.map((r) => line(r, 'td')).join('')}</tbody>` : '';
+    return `${stray}<table><thead>${line(head, 'th')}</thead>${tbody}</table>`;
+  });
+}
+
+/**
+ * Whitelist HTML of the text block and the grammar explanation: b, i, u, h3/h4, ul/ol/li, p, br, http(s) links,
+ * palette colours and simple tables (no attributes, cells of text, no nested table — its text is kept). Everything
+ * else is removed (its text kept, except scripts, styles and embeds). Used on save (API) and again before rendering
+ * (web).
  */
 export function sanitizeRichText(html: string): string {
   let out = '';
   /** Each open source tag and the markup that closes what it emitted. */
   const stack: { tag: string; close: string }[] = [];
+  const top = () => stack[stack.length - 1]?.tag;
+  const popWhile = (keep: (tag: string | undefined) => boolean) => {
+    while (stack.length && !keep(top())) out += stack.pop()?.close ?? '';
+  };
+  /** Depth of tables opened inside the emitted table (unwrapped to their text). */
+  let nested = 0;
   let skip: string | null = null;
   const token =
     /<!--[\s\S]*?-->|<\/?([a-zA-Z][a-zA-Z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<[^>]*>?/g;
@@ -397,6 +462,41 @@ export function sanitizeRichText(html: string): string {
     if (tag === 'br') {
       if (!closing) out += '<br>';
       continue;
+    }
+    if (nested && TABLE_PARTS.has(tag)) {
+      if (tag === 'table') nested += closing ? -1 : 1;
+      else if (!closing && (tag === 'td' || tag === 'th')) out += ' ';
+      continue;
+    }
+    const inTable = stack.some((s) => s.tag === 'table');
+    if (TABLE_PARTS.has(tag) && !closing) {
+      if (tag === 'table') {
+        if (inTable) {
+          nested = 1;
+          continue;
+        }
+        // A table is not inside a paragraph, heading or format; a list item may hold one.
+        popWhile((t) => t === 'li');
+      } else if (!inTable) {
+        continue;
+      } else if (tag === 'td' || tag === 'th') {
+        popWhile((t) => t === 'tr' || t === 'thead' || t === 'tbody' || t === 'table');
+        if (top() !== 'tr') {
+          out += '<tr>';
+          stack.push({ tag: 'tr', close: '</tr>' });
+        }
+      } else if (tag === 'tr') {
+        popWhile((t) => t === 'thead' || t === 'tbody' || t === 'table');
+      } else {
+        popWhile((t) => t === 'table');
+      }
+    }
+    if (stack.some((s) => s.tag === 'td' || s.tag === 'th')) {
+      if (CELL_BREAKS.has(tag)) {
+        if (!closing) out += '<br>';
+        continue;
+      }
+      if (CELL_DROPS.has(tag)) continue;
     }
     if (closing) {
       const at = stack.map((s) => s.tag).lastIndexOf(tag);
@@ -425,7 +525,7 @@ export function sanitizeRichText(html: string): string {
   }
   if (!skip) out += escapeText(decodeEntities(html.slice(last)));
   while (stack.length) out += stack.pop()?.close ?? '';
-  return out;
+  return normalizeTables(out);
 }
 
 /** The plain text of rich text (tags removed, entities decoded). */
@@ -463,6 +563,11 @@ export const vocabWordSchema = z.object({
   pos: z.enum(['', ...WORD_CLASSES]).default(''),
   meaning: str(STEP_LIMITS.meaningMax),
   example: str(STEP_LIMITS.exampleMax),
+  /** "Chi tiết" (AC-4.8): optional, empty in older content and in Excel imports. */
+  radicals: str(STEP_LIMITS.radicalsMax),
+  collocations: str(STEP_LIMITS.collocationsMax),
+  exampleMeaning: str(STEP_LIMITS.wordExampleMeaningMax),
+  image: fileRefSchema.nullable().default(null),
 });
 export type VocabWord = z.infer<typeof vocabWordSchema>;
 
@@ -531,6 +636,19 @@ const videoBlock = z.object({
 });
 const documentBlock = z.object({ ...fileFields, type: z.literal('document') });
 const imageBlock = z.object({ ...fileFields, type: z.literal('image') });
+export const galleryImageSchema = z.object({
+  id: blockId,
+  file: fileRefSchema.nullable().default(null),
+  label: str(STEP_LIMITS.imageLabelMax),
+});
+export type GalleryImage = z.infer<typeof galleryImageSchema>;
+/** "Bộ ảnh" (AC-3.8): 1–12 ordered images with a label each, one caption under the grid. */
+const galleryBlock = z.object({
+  id: blockId,
+  type: z.literal('gallery'),
+  caption: str(STEP_LIMITS.captionMax),
+  images: z.array(galleryImageSchema).max(STEP_LIMITS.imagesPerGallery).default([]),
+});
 const audioBlock = z.object({ ...fileFields, type: z.literal('audio') });
 
 export const blockSchema = z.discriminatedUnion('type', [
@@ -542,6 +660,7 @@ export const blockSchema = z.discriminatedUnion('type', [
   documentBlock,
   videoBlock,
   imageBlock,
+  galleryBlock,
   audioBlock,
 ]);
 export type Block = z.infer<typeof blockSchema>;
@@ -610,6 +729,8 @@ export function newBlock(type: BlockType): Block {
       return { id, type, name: 'Bộ thẻ mới', cards: [emptyCard()] };
     case 'video':
       return { id, type, file: null, caption: '', youtube: null };
+    case 'gallery':
+      return { id, type, caption: '', images: [] };
     default:
       return { id, type, file: null, caption: '' };
   }
@@ -620,6 +741,10 @@ export const emptyWord = (): VocabWord => ({
   pos: '',
   meaning: '',
   example: '',
+  radicals: '',
+  collocations: '',
+  exampleMeaning: '',
+  image: null,
 });
 export const emptyExample = (): GrammarExample => ({ sentence: '', pinyin: '', meaning: '' });
 export const emptyLine = (): DialogueLine => ({
@@ -641,7 +766,7 @@ export const emptyCard = (): Card => ({
 /** AC-1.2: a new step has an empty goal and exactly one empty text block. */
 export const newStepContent = (): StepContent => ({ goal: '', blocks: [newBlock('text')] });
 
-/** Files referenced by a step (blocks and cards), for storage and access checks. */
+/** Files referenced by a step (blocks, cards, gallery images, word images), for storage and access checks. */
 export function stepFileIds(content: StepContent): string[] {
   const ids: string[] = [];
   for (const b of content.blocks) {
@@ -651,6 +776,8 @@ export function stepFileIds(content: StepContent): string[] {
         if (c.image) ids.push(c.image.id);
         if (c.audio) ids.push(c.audio.id);
       }
+    if (b.type === 'gallery') for (const i of b.images) if (i.file) ids.push(i.file.id);
+    if (b.type === 'vocab') for (const w of b.words) if (w.image) ids.push(w.image.id);
   }
   return ids;
 }
@@ -753,6 +880,10 @@ export function stepProblems(title: string, content: StepContent): FieldProblem[
           requiredField(out, `${p}.cards.${i}.meaning`, c.meaning, 'Vui lòng nhập nghĩa');
         });
         break;
+      case 'gallery':
+        if (!b.images.some((i) => i.file))
+          out.push({ path: `${p}.images`, message: 'Bộ ảnh chưa có ảnh', kind: 'incomplete' });
+        break;
       default:
         break;
     }
@@ -827,6 +958,9 @@ export function stepIssues(title: string, content: StepContent): StepIssue[] {
       case 'video':
         if (!b.file && !b.youtube) add('chưa có tệp');
         break;
+      case 'gallery':
+        if (problemsUnder(problems, p).length) add('chưa có ảnh');
+        break;
       default:
         if (!b.file) add('chưa có tệp');
         break;
@@ -860,6 +994,7 @@ export const STEP_MESSAGES = {
   maxExamples: 'Mỗi điểm ngữ pháp có tối đa 20 ví dụ',
   maxLines: 'Mỗi khối Hội thoại / Bài khóa có tối đa 100 dòng',
   maxCards: 'Mỗi bộ thẻ có tối đa 200 thẻ',
+  maxImages: 'Mỗi khối Bộ ảnh có tối đa 12 ảnh',
   deckNeedsWord: 'Danh sách cần ít nhất 1 từ.',
   saveFailed: 'Chưa lưu được. Kiểm tra kết nối và thử lại.',
   uploading: 'Đang tải tệp lên — vui lòng đợi hoặc hủy',
