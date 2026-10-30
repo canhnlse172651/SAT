@@ -145,9 +145,6 @@ export function LessonPage({
               aria-labelledby={`lp-step-${step.id}`}
             >
               {step.draft && <p className="sv-draft-band">{SM.draftBanner}</p>}
-              <p className="small muted">
-                Bước {k + 1}/{total}
-              </p>
               <h2
                 id={`lp-step-${step.id}`}
                 className="lp__step-title"
@@ -156,6 +153,9 @@ export function LessonPage({
               >
                 {step.title}
               </h2>
+              <p className="small muted">
+                Bước {k + 1}/{total}
+              </p>
               {step.goal.trim() && <p className="small muted">Mục tiêu: {step.goal}</p>}
               <StepBlocksView
                 blocks={step.blocks}

@@ -81,9 +81,13 @@ export function useLessonScroll(
   );
   const targetOf = useCallback(
     (root: HTMLElement, id: string) => {
-      const el = sectionOf(id);
+      // The step's name at the top of the content area (AC-14.12, AC-14.14); its band, if any, just above.
+      const section = sectionOf(id);
+      const el = section?.querySelector<HTMLElement>('[data-step-title]') ?? section;
       if (!el) return null;
-      const top = el.getBoundingClientRect().top - rootTop(root) + root.scrollTop - OFFSET;
+      const band = section?.querySelector<HTMLElement>('.sv-draft-band');
+      const lift = band ? band.offsetHeight + 8 : 0;
+      const top = el.getBoundingClientRect().top - rootTop(root) + root.scrollTop - OFFSET - lift;
       return Math.max(0, Math.min(top, root.scrollHeight - viewHeight(root)));
     },
     [sectionOf],
