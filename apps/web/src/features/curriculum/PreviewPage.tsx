@@ -33,9 +33,17 @@ import { useCurriculumStore } from './curriculum-store';
 import { isNotFound } from './errors';
 import { curriculaPath, curriculumPath } from './paths';
 import { readPref, writePref } from './session-prefs';
+import { SetList } from '../classes/SetList';
+import '../classes/classes.css';
 import './curriculum.css';
 
 export type Viewport = 'web' | 'mobile';
+
+/** "{n} câu" of a set row (as on S11). */
+const questionCount = (item: Item) => {
+  const content = setContentSchema.safeParse(item.content);
+  return content.success ? content.data.questions.length : 0;
+};
 /** Shared with the "Xem trước" mode of T20 (010) — AC-16.8. */
 export const VIEWPORT_PREF = 'preview.viewport';
 
@@ -105,6 +113,9 @@ export function PreviewPage() {
   );
   /** The phone frame: the "Mục lục" sheet opens inside it (004 AC-7.6). */
   const [device, setDevice] = useState<HTMLDivElement | null>(null);
+  /** Bài tập tab (AC-16.3, AC-16.9): page of the list of sets and the set opened from it. */
+  const [listPage, setListPage] = useState(1);
+  const [openSet, setOpenSet] = useState<string | null>(null);
   /** Question last viewed per set (005 AC-18.6): kept across "Web" / "Mobile" (AC-16.9). */
   const [setIndex, setSetIndex] = useState<Record<string, number>>({});
   // Tried answers live only on this screen (AC-16.5), by question id.
@@ -131,6 +142,10 @@ export function PreviewPage() {
 
   const shown = (i: Item) => i.status === 'published' || (withDrafts && i.status === 'draft');
   const itemsOf = (s: Section) => lesson.items.filter((i) => i.section === s && shown(i));
+
+  const sets = itemsOf('exercise');
+  /** The set opened from the list; back to the list when it is no longer shown (drafts switched off). */
+  const openItem = openSet ? (sets.find((i) => i.id === openSet) ?? null) : null;
 
   const exit = () => navigate(curriculumPath(curriculumId), { state: { focusLesson: lesson.id } });
 
@@ -171,34 +186,56 @@ export function PreviewPage() {
                   layout={viewport === 'web' ? 'wide' : 'narrow'}
                   sheetContainer={viewport === 'mobile' ? device : null}
                 />
-              ) : (
-                list.map((item, k) => (
-                  <article
-                    key={item.id}
-                    className="pv-item"
-                    aria-label={item.title || `Mục ${k + 1}`}
-                  >
-                    {
-                      <>
-                        <header className="pv-item__head">
-                          <h2>{item.title}</h2>
-                          {item.status === 'draft' && <StatusChip status="draft" />}
-                        </header>
-                        <SetView
-                          item={item}
-                          stepTitle={(id) =>
-                            lesson.items.find((i) => i.id === id && i.section === 'lesson')
-                              ?.title ?? null
-                          }
-                          answers={answers}
-                          onAnswer={(id, a) => setAnswers((all) => ({ ...all, [id]: a }))}
-                          index={setIndex[item.id] ?? 0}
-                          onMove={(k) => setSetIndex((all) => ({ ...all, [item.id]: k }))}
-                        />
-                      </>
+              ) : openItem ? (
+                // 005 AC-18.6: one set as on S05 while doing it, opened on page 1.
+                <article className="pv-item" aria-label={openItem.title || 'Bộ bài tập'}>
+                  <Button variant="outline" size="sm" onClick={() => setOpenSet(null)}>
+                    <Icon name="back" size={16} />
+                    Về danh sách bộ bài tập
+                  </Button>
+                  <header className="pv-item__head">
+                    <h2>{openItem.title}</h2>
+                    {openItem.status === 'draft' && <StatusChip status="draft" />}
+                  </header>
+                  <SetView
+                    item={openItem}
+                    stepTitle={(id) =>
+                      lesson.items.find((i) => i.id === id && i.section === 'lesson')?.title ?? null
                     }
-                  </article>
-                ))
+                    answers={answers}
+                    onAnswer={(id, a) => setAnswers((all) => ({ ...all, [id]: a }))}
+                    index={setIndex[openItem.id] ?? 0}
+                    onMove={(k) => setSetIndex((all) => ({ ...all, [openItem.id]: k }))}
+                  />
+                </article>
+              ) : (
+                // AC-16.3: the list of sets as on S11 (10 per page when more than 10).
+                <SetList
+                  items={list}
+                  page={listPage}
+                  onPage={setListPage}
+                  keyOf={(i) => i.id}
+                  renderRow={(item, n) => (
+                    <button
+                      type="button"
+                      className="hv-row"
+                      onClick={() => {
+                        setSetIndex((all) => ({ ...all, [item.id]: 0 }));
+                        setOpenSet(item.id);
+                      }}
+                    >
+                      <span className="hv-row__no">{n}</span>
+                      <span className="hv-row__main">
+                        <span className="hv-row__title">{item.title}</span>
+                        <span className="hv-row__chips">
+                          <span className="small">{questionCount(item)} câu</span>
+                          {item.status === 'draft' && <StatusChip status="draft" />}
+                        </span>
+                      </span>
+                      <Icon name="fwd" size={18} />
+                    </button>
+                  )}
+                />
               )}
             </div>
           </div>
