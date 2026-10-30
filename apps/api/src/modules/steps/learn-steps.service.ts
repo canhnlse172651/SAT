@@ -6,6 +6,7 @@ import {
   type Block,
   type CardMark,
   type FileRef,
+  type LearnPage,
   type LearnStep,
   type MarkBody,
   STEP_ERROR_CODES as E,
@@ -137,27 +138,15 @@ export class LearnStepsService {
     };
   }
 
-  /** AC-13.2 … AC-13.8, AC-14.1, AC-14.7, AC-10.3, AC-16.1. */
-  async view(
+  /** The blocks of a step with every file link signed for this HV and step (NFR-6). */
+  private signedBlocks(
     p: AuthPrincipal,
     classId: string,
     stepId: string,
-    continuing: boolean,
-    lessonHint?: string,
-    from?: string,
-  ): Promise<LearnStep> {
-    // "Trước" / "Tiếp" is an action on the step being viewed: it is refused once that step is no longer open (AC-13.5).
-    if (from && from !== stepId) await this.open(p, classId, from, true, lessonHint);
-    const found = await this.open(p, classId, stepId, continuing, lessonHint);
-    const steps = found.unit?.steps ?? [];
-    const at = steps.findIndex((s) => s._id.equals(found.item._id));
-    const neighbour = (i: number) => {
-      const s = steps[i];
-      return s ? { id: String(s._id), title: s.title } : null;
-    };
-    const content = contentOf(found.item.content);
+    content: StepContent,
+  ): Block[] {
     const sign = (ref: FileRef | null) => this.sign(p, classId, stepId, ref);
-    const blocks: Block[] = content.blocks.map((b) => {
+    return content.blocks.map((b) => {
       switch (b.type) {
         case 'deck':
           return {
@@ -177,7 +166,88 @@ export class LearnStepsService {
           return b;
       }
     });
+  }
 
+  /**
+   * S03 lesson page (REQ-14, 2026-10-31): opened at `stepId` with the same access rules and refusals as one step
+   * (AC-13.2 – AC-13.9, AC-14.16), it returns every step of that Bài the HV may open, in section order, each with its signed
+   * files and practice buttons (AC-10.3), plus the HV's own marks per step (AC-16.7). Nothing is recorded (AC-14.8).
+   */
+  async page(
+    p: AuthPrincipal,
+    classId: string,
+    stepId: string,
+    continuing: boolean,
+    lessonHint?: string,
+  ): Promise<LearnPage> {
+    const found = await this.open(p, classId, stepId, continuing, lessonHint);
+    const steps = found.unit?.steps ?? [];
+    const ids = steps.map((s) => String(s._id));
+    const lessonId = String(found.lesson._id);
+    const [links, unit, marks] = await Promise.all([
+      this.practice.setsOf(p.workspaceId, ids),
+      this.learn.lesson(p, classId, lessonId),
+      scoped(this.marks, p.workspaceId)
+        .find({
+          studentId: new Types.ObjectId(p.userId),
+          stepId: { $in: steps.map((s) => s._id) },
+        })
+        .lean<CardMarkDoc[]>(),
+    ]);
+    const byStep: Record<string, Record<string, CardMark>> = {};
+    const pageSteps = steps.map((s) => {
+      const id = String(s._id);
+      const content = contentOf(s.content);
+      const cardIds = new Set(
+        content.blocks.flatMap((b) => (b.type === 'deck' ? b.cards.map((c) => c.id) : [])),
+      );
+      const own = marks.filter((m) => String(m.stepId) === id && cardIds.has(m.cardId));
+      if (own.length) byStep[id] = Object.fromEntries(own.map((m) => [m.cardId, m.mark]));
+      const linked = new Set(links.get(id) ?? []);
+      return {
+        id,
+        title: s.title,
+        goal: content.goal,
+        blocks: this.signedBlocks(p, classId, id, content),
+        // Visible sets only, in the order of the Bài tập section (AC-10.3).
+        practice: unit.sets
+          .filter((x) => linked.has(x.id))
+          .map((x) => ({
+            id: x.id,
+            title: x.title,
+            state: (x.status === 'done' ? 'done' : x.status === 'closed' ? 'closed' : 'open') as
+              'done' | 'closed' | 'open',
+          })),
+      };
+    });
+    return {
+      classId,
+      lesson: { id: lessonId, name: found.lesson.name },
+      steps: pageSteps,
+      marks: byStep,
+    };
+  }
+
+  /** AC-13.2 … AC-13.8, AC-14.1, AC-14.7, AC-10.3, AC-16.1. */
+  async view(
+    p: AuthPrincipal,
+    classId: string,
+    stepId: string,
+    continuing: boolean,
+    lessonHint?: string,
+    from?: string,
+  ): Promise<LearnStep> {
+    // "Trước" / "Tiếp" is an action on the step being viewed: it is refused once that step is no longer open (AC-13.5).
+    if (from && from !== stepId) await this.open(p, classId, from, true, lessonHint);
+    const found = await this.open(p, classId, stepId, continuing, lessonHint);
+    const steps = found.unit?.steps ?? [];
+    const at = steps.findIndex((s) => s._id.equals(found.item._id));
+    const neighbour = (i: number) => {
+      const s = steps[i];
+      return s ? { id: String(s._id), title: s.title } : null;
+    };
+    const content = contentOf(found.item.content);
+    const blocks = this.signedBlocks(p, classId, stepId, content);
     const lessonId = String(found.lesson._id);
     const [links, unit, marks] = await Promise.all([
       this.practice.setsOf(p.workspaceId, [stepId]),

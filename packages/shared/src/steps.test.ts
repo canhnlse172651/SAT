@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  learnPageSchema,
   BLOCK_LABELS,
   BLOCK_TYPES,
   type StepContent,
@@ -482,5 +483,28 @@ describe('parseYouTubeUrl (AC-18.2)', () => {
     expect(parseYouTubeUrl('https://vimeo.com/1')).toBeNull();
     expect(parseYouTubeUrl('https://youtube.com/watch?v=short')).toBeNull();
     expect(parseYouTubeUrl('https://evil.com/youtu.be/dQw4w9WgXcQ')).toBeNull();
+  });
+});
+
+describe('learnPageSchema (AC-14.1, AC-16.7)', () => {
+  it('[004:AC-14.1] carries every step of the page in order with its practice buttons and marks per step', () => {
+    const page = learnPageSchema.parse({
+      classId: 'c',
+      lesson: { id: 'l', name: 'Bài 1' },
+      steps: [
+        { id: 's1', title: 'Chào hỏi', goal: '', blocks: [], practice: [] },
+        {
+          id: 's2',
+          title: 'Số đếm',
+          goal: 'Đếm 1–10',
+          blocks: [{ id: 'b1', type: 'text', html: '<p>一</p>' }],
+          practice: [{ id: 'x', title: 'Ôn', state: 'closed' }],
+        },
+      ],
+      marks: { s2: { c1: 'known' } },
+    });
+    expect(page.steps.map((s) => s.id)).toEqual(['s1', 's2']);
+    expect(page.marks['s2']?.['c1']).toBe('known');
+    expect(() => learnPageSchema.parse({ ...page, marks: { s2: { c1: 'maybe' } } })).toThrow();
   });
 });

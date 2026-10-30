@@ -1162,3 +1162,25 @@ export const learnStepSchema = z.object({
   marks: z.record(z.string(), cardMarkSchema),
 });
 export type LearnStep = z.infer<typeof learnStepSchema>;
+
+/** One section of the S03 lesson page (004 AC-14.1): a step with its blocks (signed file links) and practice buttons. */
+export const learnPageStepSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  goal: z.string(),
+  blocks: z.array(blockSchema),
+  practice: z.array(learnPracticeSchema),
+});
+export type LearnPageStep = z.infer<typeof learnPageStepSchema>;
+
+/**
+ * S03 lesson page (004 REQ-14, 2026-10-31): every step of the Bài the HV may open, in section order (AC-13.2), and the
+ * caller's own card marks per step id then card id (AC-16.7).
+ */
+export const learnPageSchema = z.object({
+  classId: z.string(),
+  lesson: z.object({ id: z.string(), name: z.string() }),
+  steps: z.array(learnPageStepSchema),
+  marks: z.record(z.string(), z.record(z.string(), cardMarkSchema)),
+});
+export type LearnPage = z.infer<typeof learnPageSchema>;

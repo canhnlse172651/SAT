@@ -11,7 +11,7 @@ import {
   Res,
   StreamableFile,
 } from '@nestjs/common';
-import { type LearnStep, markBodySchema } from '@sat/shared';
+import { type LearnPage, type LearnStep, markBodySchema } from '@sat/shared';
 import type { Response } from 'express';
 import { z } from 'zod';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
@@ -68,6 +68,21 @@ export class LearnStepsController {
   ): Promise<LearnStep> {
     const q = parse(stepQuery, query);
     return this.learn.view(p, classId, stepId, q.continue === '1', q.lesson, q.from);
+  }
+
+  /**
+   * S03 lesson page (REQ-14): every step of the Bài of `stepId` the HV may open, refused like the step itself (AC-13.2 –
+   * AC-13.9, AC-14.16). `?continue=1` / `lesson` as above (AC-13.5).
+   */
+  @Get('classes/:classId/steps/:stepId/page')
+  page(
+    @CurrentUser() p: AuthPrincipal,
+    @Param('classId') classId: string,
+    @Param('stepId') stepId: string,
+    @Query() query: unknown,
+  ): Promise<LearnPage> {
+    const q = parse(hintQuery, query);
+    return this.learn.page(p, classId, stepId, q.continue === '1', q.lesson);
   }
 
   @Put('marks')
