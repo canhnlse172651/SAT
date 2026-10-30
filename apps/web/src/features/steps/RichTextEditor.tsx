@@ -214,7 +214,13 @@ export function RichTextEditor({
   /** "Chèn bảng" (AC-3.5): 2 rows × 2 columns, the first being the header row, and a line to go on below it. */
   const insertTable = () => {
     const before = new Set(ref.current?.querySelectorAll('table'));
-    run('insertHTML', `${tableMarkup([[], []])}<p><br></p>`);
+    run(
+      'insertHTML',
+      `${tableMarkup([
+        ['', ''],
+        ['', ''],
+      ])}<p><br></p>`,
+    );
     const made = [...(ref.current?.querySelectorAll('table') ?? [])].find((t) => !before.has(t));
     caretAt(made?.querySelector('th'));
     track();
