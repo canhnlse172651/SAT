@@ -5,9 +5,10 @@ title: Lessons and Flashcards
 status: implementing
 branch: feat/004-lessons-flashcards
 created: 2026-10-18
-updated: 2026-10-26
+updated: 2026-10-30
 approved_by: canh
-approved_at: 2026-10-26
+approved_at: 2026-10-30
+reopened_reason: 2026-10-30 bài dạy thực tế HSK4 Bài 1: thêm khối Bộ ảnh, bảng trong khối Văn bản, Chi tiết từ vựng (bộ thủ, cụm từ, nghĩa ví dụ, hình minh họa) — yêu cầu của stakeholder canh
 ---
 
 # Lessons and Flashcards
@@ -123,13 +124,15 @@ Mô hình lưu (v6, phát biểu tường minh; giữ nguyên ở v10): giữ ng
 
 <!-- Story: US-1 · Priority: P1 -->
 
-- AC-3.1: WHEN GV bấm "Thêm khối" trong một bước THE SYSTEM SHALL cho chọn một trong chín loại khối — Văn bản, Từ vựng, Ngữ pháp / mẫu câu, Hội thoại / Bài khóa, Bộ thẻ từ vựng, Tài liệu, Video, Hình ảnh, Âm thanh — và thêm khối mới ở cuối bước, đánh số "Khối {n} · {loại khối}"; khi bước đã có 50 khối, nút "Thêm khối" vẫn bấm được nhưng không thêm khối nào và hiển thị "Mỗi bước học tối đa 50 khối."
+- AC-3.1: WHEN GV bấm "Thêm khối" trong một bước THE SYSTEM SHALL cho chọn một trong mười loại khối — Văn bản, Từ vựng, Ngữ pháp / mẫu câu, Hội thoại / Bài khóa, Bộ thẻ từ vựng, Tài liệu, Video, Hình ảnh, Bộ ảnh, Âm thanh — và thêm khối mới ở cuối bước, đánh số "Khối {n} · {loại khối}"; khi bước đã có 50 khối, nút "Thêm khối" vẫn bấm được nhưng không thêm khối nào và hiển thị "Mỗi bước học tối đa 50 khối."
 - AC-3.2: WHEN GV kéo-thả một khối hoặc bấm "Lên"/"Xuống" trên khối THE SYSTEM SHALL chuyển khối tới vị trí mới trong bước và cập nhật ngay số thứ tự hiển thị của mọi khối.
 - AC-3.3: WHEN GV bấm nút xóa ("Xóa khối {n}") trên một khối của một bước có từ 2 khối trở lên THE SYSTEM SHALL gỡ ngay khối đó khỏi bước đang soạn mà không hỏi xác nhận, đánh số lại các khối còn lại và gắn nhãn "Chưa lưu" cho bước; việc xóa — kể cả xóa khối Bộ thẻ từ vựng cùng đánh dấu Đã thuộc/Chưa thuộc của HV với bộ thẻ đó — chỉ có hiệu lực khi bước được lưu, và nút xóa khối bị vô hiệu hóa khi bước chỉ còn 1 khối.
-- AC-3.4: THE SYSTEM SHALL cho mỗi khối Video, Tài liệu, Hình ảnh và Âm thanh một ô "Chú thích" không bắt buộc, tối đa 200 ký tự, hiển thị cho HV ngay dưới nội dung khối.
-- AC-3.5: THE SYSTEM SHALL cho khối Văn bản tối đa 20.000 ký tự với các định dạng: đậm, nghiêng, gạch chân, tiêu đề 2 cấp, danh sách gạch đầu dòng, danh sách đánh số, màu chữ (8 màu cố định) và liên kết bắt đầu bằng http:// hoặc https://.
+- AC-3.4: THE SYSTEM SHALL cho mỗi khối Video, Tài liệu, Hình ảnh, Bộ ảnh và Âm thanh một ô "Chú thích" không bắt buộc, tối đa 200 ký tự, hiển thị cho HV ngay dưới nội dung khối.
+- AC-3.5: THE SYSTEM SHALL cho khối Văn bản tối đa 20.000 ký tự với các định dạng: đậm, nghiêng, gạch chân, tiêu đề 2 cấp, danh sách gạch đầu dòng, danh sách đánh số, màu chữ (8 màu cố định), liên kết bắt đầu bằng http:// hoặc https:// và bảng (nút "Chèn bảng" chèn bảng 2 hàng × 2 cột có hàng đầu là hàng tiêu đề; khi con trỏ nằm trong bảng có "Thêm hàng", "Thêm cột", "Xóa hàng", "Xóa cột" và "Xóa bảng"; tối đa 20 hàng × 6 cột, mỗi ô chỉ chứa chữ cùng các định dạng chữ ở trên, không chứa bảng khác).
 - AC-3.6: THE SYSTEM SHALL lưu và hiển thị nguyên vẹn chữ Hán giản thể, pinyin có dấu thanh (ā á ǎ à, ē é ě è, ī í ǐ ì, ō ó ǒ ò, ū ú ǔ ù, ü ǖ ǘ ǚ ǜ) và tiếng Việt có dấu trong mọi trường chữ của bước, của mọi loại khối và của thẻ, kể cả khi trộn trên cùng một dòng (ví dụ: 你好 nǐ hǎo – xin chào).
 - AC-3.7: IF GV dán vào khối Văn bản hoặc ô "Giải thích" của khối Ngữ pháp / mẫu câu nội dung có định dạng ngoài danh sách ở AC-3.5, hình ảnh hoặc mã thực thi THEN THE SYSTEM SHALL giữ lại chữ cùng các định dạng được phép và loại bỏ phần còn lại.
+- AC-3.8: THE SYSTEM SHALL cho khối Bộ ảnh từ 1 đến 12 ảnh theo thứ tự, mỗi ảnh theo đúng định dạng, giới hạn kích thước và cách tính dung lượng của khối Hình ảnh (REQ-5) và có ô "Nhãn" không bắt buộc tối đa 100 ký tự (ví dụ "A" hoặc "法律"), cho "Thêm ảnh" chọn nhiều tệp ảnh cùng lúc, "Lên"/"Xuống" và xóa từng ảnh, chỉ thêm các ảnh đầu tiên cho đủ 12 ảnh kèm thông báo "Mỗi khối Bộ ảnh có tối đa 12 ảnh" khi GV chọn nhiều ảnh hơn số chỗ còn lại, và coi khối Bộ ảnh chưa có ảnh nào là chưa hoàn chỉnh với lỗi "Bộ ảnh chưa có ảnh" (chặn xuất bản, không chặn "Lưu nháp").
+- AC-3.9: THE SYSTEM SHALL hiển thị bảng của khối Văn bản và của ô "Giải thích" khối Ngữ pháp / mẫu câu (trên T07, T21 và S03) có kẻ ô và hàng đầu in đậm làm hàng tiêu đề, và khi bảng rộng hơn khung nội dung thì chỉ bảng cuộn ngang trong khung của nó, trang không cuộn ngang.
 
 ### REQ-4: Vocabulary, grammar and dialogue blocks (Khối Từ vựng, Ngữ pháp / mẫu câu, Hội thoại / Bài khóa)
 
@@ -142,6 +145,7 @@ Mô hình lưu (v6, phát biểu tường minh; giữ nguyên ở v10): giữ ng
 - AC-4.5: WHEN GV rời một ô "Pinyin" (của từ, ví dụ ngữ pháp, dòng hội thoại hoặc thẻ) có âm tiết viết bằng số thanh điệu (ví dụ "ni3 hao3", "lv4", "ma5") THE SYSTEM SHALL chuyển thành pinyin có dấu ("nǐ hǎo", "lǜ", "ma") theo quy tắc đặt dấu chuẩn và giữ nguyên phần đã có dấu.
 - AC-4.6: WHEN GV bấm "Tạo bộ thẻ từ danh sách này" trên một khối Từ vựng có ít nhất 1 từ và không có từ lỗi THE SYSTEM SHALL chèn ngay dưới khối đó một khối Bộ thẻ từ vựng mới tên "Từ vựng – {tên bước}" (cắt còn 150 ký tự) gồm một thẻ cho mỗi từ theo đúng thứ tự (chép Chữ Hán, Pinyin, Nghĩa, Ví dụ; không chép Loại từ; các từ trùng cả Chữ Hán và Pinyin chỉ tạo một thẻ), và từ đó khối Từ vựng và bộ thẻ được sửa độc lập với nhau.
 - AC-4.7: IF GV bấm "Tạo bộ thẻ từ danh sách này" khi khối Từ vựng chưa có từ nào, còn từ lỗi hoặc bước đã có 50 khối THEN THE SYSTEM SHALL không tạo bộ thẻ và hiển thị tương ứng "Danh sách cần ít nhất 1 từ.", "Hãy sửa {n} từ chưa hợp lệ trước khi tạo bộ thẻ." hoặc "Mỗi bước học có tối đa 50 khối".
+- AC-4.8: THE SYSTEM SHALL cho mỗi từ của khối Từ vựng một phần "Chi tiết" thu gọn được (mặc định thu gọn, nút "Chi tiết" hiện số trường đã điền) gồm các trường không bắt buộc "Bộ thủ" (tối đa 100 ký tự), "Cụm từ cố định" (tối đa 500 ký tự, nhiều dòng), "Nghĩa ví dụ" (bản dịch tiếng Việt của Ví dụ, tối đa 300 ký tự, nhiều dòng) và "Hình minh họa" (một ảnh theo định dạng, giới hạn và cách tính dung lượng của khối Hình ảnh), và khi GV bấm "Tạo bộ thẻ từ danh sách này" (AC-4.6) thì chép thêm Hình minh họa của từ làm ảnh của thẻ.
 
 ### REQ-5: File formats, size limits and workspace storage (Định dạng, kích thước tệp và dung lượng lưu trữ)
 
@@ -256,6 +260,7 @@ Mô hình lưu (v6, phát biểu tường minh; giữ nguyên ở v10): giữ ng
 - AC-14.6: IF một khối không tải được (mạng yếu hoặc tệp không còn) THEN THE SYSTEM SHALL hiển thị tại khối đó "Không tải được nội dung." và nút "Thử lại", trong khi các khối khác vẫn hiển thị bình thường.
 - AC-14.7: THE SYSTEM SHALL hiển thị ở cuối S03 nút "Trước" và "Tiếp", mỗi nút kèm tên của bước liền trước hoặc liền sau trong phần Bài học của Bài theo thứ tự GV sắp xếp, chỉ tính các bước HV được phép mở trong Lớp và mở bước đó trên S03, ẩn "Trước" ở bước đầu tiên và thay "Tiếp" bằng "Về trang bài" (mở S11) ở bước cuối cùng.
 - AC-14.8: THE SYSTEM SHALL không ghi nhận việc HV mở, xem, thời lượng xem hay học xong một bước học cho bất kỳ tiến độ, điểm hay báo cáo nào, và không hiển thị trên S03 nút "Đánh dấu đã học" hay tiến độ của phần Bài học.
+- AC-14.9: THE SYSTEM SHALL hiển thị khối Bộ ảnh trên S03 và T21 thành lưới ảnh theo thứ tự GV sắp xếp — 2 cột ở màn hình rộng 360–430 px, 3 cột ở bố cục web — mỗi ảnh kèm Nhãn (nếu có) ngay dưới ảnh, Chú thích của khối dưới lưới, và khi HV chạm một ảnh thì mở ảnh toàn màn hình như AC-14.4 kèm Nhãn, "{x}/{n}" và nút "Ảnh trước" / "Ảnh sau" để xem các ảnh khác của khối mà không đóng chế độ toàn màn hình.
 
 ### REQ-15: Display of vocabulary, grammar and dialogue blocks (Hiển thị khối Từ vựng, Ngữ pháp, Hội thoại)
 
@@ -265,6 +270,7 @@ Mô hình lưu (v6, phát biểu tường minh; giữ nguyên ở v10): giữ ng
 - AC-15.2: THE SYSTEM SHALL hiển thị khối Ngữ pháp / mẫu câu trong S03 với Tên điểm ngữ pháp làm tiêu đề, Cấu trúc (nếu có) trong một khung nổi bật, phần Giải thích với định dạng đã soạn và các ví dụ theo thứ tự, mỗi ví dụ gồm câu chữ Hán, Pinyin và Nghĩa tiếng Việt.
 - AC-15.3: THE SYSTEM SHALL hiển thị khối Hội thoại / Bài khóa trong S03 với nhãn "Hội thoại" hoặc "Bài khóa", Tiêu đề (nếu có) và các dòng theo thứ tự, mỗi dòng gồm Người nói (nếu có, in đậm ở đầu dòng), Chữ Hán (cỡ tối thiểu 20 px), Pinyin ngay dưới chữ Hán và Bản dịch dưới Pinyin.
 - AC-15.4: WHEN HV bật hoặc tắt công tắc "Pinyin" hoặc "Bản dịch" trên một khối Hội thoại / Bài khóa THE SYSTEM SHALL hiện hoặc ẩn ngay phần tương ứng ở mọi dòng của mọi khối Hội thoại / Bài khóa trong S03, với mặc định cả hai công tắc đều bật, và giữ lựa chọn cho các lần xem sau của HV trên cùng thiết bị.
+- AC-15.5: WHERE một từ của khối Từ vựng có trường Chi tiết (AC-4.8) THE SYSTEM SHALL hiển thị trong mục của từ đó trên S03 và T21 Hình minh họa thu nhỏ (chạm để mở toàn màn hình như AC-14.4), "Bộ thủ: {bộ thủ}", "Cụm từ cố định" với mỗi dòng một cụm từ và Nghĩa ví dụ ngay dưới Ví dụ, và không hiển thị trường trống.
 
 ### REQ-16: Flashcard study (Học flashcard – S04)
 
@@ -445,7 +451,8 @@ Mô hình lưu (v6, phát biểu tường minh; giữ nguyên ở v10): giữ ng
 - Lặp lại ngắt quãng (spaced repetition) và lịch ôn tập tự động — MVP chỉ có Đã thuộc / Chưa thuộc; lịch ôn cần nhắc nhở mà MVP không có thông báo (A6).
 - Tự sinh pinyin từ chữ Hán khi GV gõ, đọc tự động (text-to-speech), ghi âm trực tiếp trong trình soạn — GV tải tệp âm thanh có sẵn.
 - Tạo nội dung bằng AI (tải tài liệu, "Mô tả ngắn", "Tạo bằng AI", kiểm tra chất lượng, review, duyệt hoặc bỏ — panel "Tạo bằng AI" của T18 và T20) thuộc module 010; module này chỉ nhận các bước đã duyệt (REQ-9, REQ-19).
-- Pinyin hiển thị phía trên chữ Hán (ruby), bảng và ảnh nhúng bên trong khối Văn bản.
+- Pinyin hiển thị phía trên chữ Hán (ruby) và ảnh nhúng bên trong khối Văn bản; gộp / tách ô, tô màu ô và bảng lồng nhau (bảng đơn giản có trong phạm vi từ 2026-10-30 — AC-3.5, AC-3.9).
+- Nhóm bước học (tiêu đề nhóm như "热身", "课文一" phía trên một dãy bước) — đề xuất từ bài dạy thực tế 2026-10-30, hoãn: GV đặt tiền tố nhóm trong tên bước (ví dụ "课文一 · 生词"); xem lại khi S11 (003) được thiết kế lại.
 - Âm thanh gắn với từng từ của khối Từ vựng hoặc từng dòng của khối Hội thoại / Bài khóa — dùng khối Âm thanh hoặc âm thanh của thẻ; tự tách một đoạn văn dán vào thành các dòng hội thoại.
 - Video từ nguồn khác YouTube (Vimeo, Google Drive, Facebook…), phát trực tiếp, phụ đề video.
 - Thư viện tệp dùng chung giữa các bước, sao chép một bước sang Bài khác (nhân bản Bài hoặc giáo trình thuộc module 002).
@@ -621,4 +628,13 @@ Không đánh số lại; không AC nào bị bỏ. Thêm AC-13.8; sửa AC-10.3
 - Q-2 (AC-14.5): Tài liệu Word/PowerPoint có xem trực tiếp trong bước học như PDF không? → A: Có — khối Tài liệu xem trực tiếp trong bước học cho cả ba loại PDF, DOCX và PPTX (lật trang, "Trang {x}/{y}", phóng to) kèm nút "Tải về" — AC-14.5. (source: user (project lead), 2026-10-23 — accepted the spec's suggested answer verbatim)
 - Q-3 (AC-18.1): MVP có cho khối Video dùng liên kết YouTube bên cạnh tải tệp không? → A: Có — khối Video có thể dùng liên kết YouTube thay cho tải tệp; chỉ nhận liên kết YouTube (AC-18.2); ưu tiên P2; video YouTube không tính vào dung lượng lưu trữ. AC-18.1 bỏ điều kiện "WHERE tính năng … được bật" (chỉ tồn tại vì câu hỏi còn mở) và thành tiêu chí WHEN; REQ-18 và US-10 giữ P2 — AC-18.1, US-10, §7. (source: user (project lead), 2026-10-23 — accepted the spec's suggested answer verbatim)
 - Q: Hiển thị con số dung lượng và phần trăm thế nào để kiểm thử được? → A: 1 GB = 1024 MB; "Đã dùng {x} GB / 10 GB" với {x} làm tròn xuống tới một chữ số thập phân, dấu phẩy thập phân (khớp prototype "Đã dùng 3,2 GB / 10 GB"); phần trăm của cảnh báo làm tròn xuống tới số nguyên, cảnh báo từ 8 GB; "vượt" nghĩa là đã dùng + tệp mới > 10 GB (đúng bằng 10 GB vẫn nhận); tệp bị từ chối ngay khi chọn, hoặc khi tải xong nếu hạn mức chỉ bị vượt do một tệp khác được nhận trong lúc tệp này đang tải (§8) — AC-5.5, AC-5.6, AC-5.7. (source: assumption — làm tròn xuống không bao giờ báo đầy hay chạm ngưỡng 80% sớm hơn thực tế; cách đọc chặt nhất của "làm vượt hạn mức")
+
+### Session 2026-10-30 (bài dạy thực tế HSK4 Bài 1)
+
+Soạn thử trọn một bài dạy thực tế (HSK4 · Bài 1 简单的爱情, 81 trang PPT của GV, ~100 ảnh minh họa) trên T07 cho thấy ba chỗ thiếu; stakeholder (canh) yêu cầu "plan và làm cho tốt nhất". Không đánh số lại, không AC nào bị bỏ. Sửa AC-3.1 (mười loại khối, thêm Bộ ảnh), AC-3.4 (Chú thích cho Bộ ảnh), AC-3.5 (bảng); thêm AC-3.8, AC-3.9, AC-4.8, AC-14.9, AC-15.5; §9 bỏ "bảng" khỏi phần ngoài phạm vi và ghi hoãn "Nhóm bước học". Quyết định V22-1 … V22-3 trong `docs/steering/decisions.md`.
+
+- Q: Một trang PPT thường có nhiều ảnh (áp phích phim A–F, 4 ảnh phim khởi động) — làm sao đưa lên bước học? → A: Thêm loại khối **Bộ ảnh** 1–12 ảnh, mỗi ảnh có Nhãn (≤ 100 ký tự), lưới 2 cột trên điện thoại / 3 cột trên web, chạm mở toàn màn hình với "Ảnh trước" / "Ảnh sau" (AC-3.8, AC-14.9). Khối Hình ảnh giữ nguyên. (source: user (stakeholder canh), 2026-10-30 — yêu cầu từ bài dạy thực tế; chi tiết do agent đề xuất)
+- Q: Bảng khung từ của bài tập và bảng so sánh "刚 / 刚才" không soạn được — có cho bảng trong khối Văn bản không? → A: Có, bảng đơn giản tối đa 20 × 6, hàng đầu là tiêu đề, ô chỉ chứa chữ có định dạng; không gộp ô, không tô màu, không bảng lồng; dùng được cả trong "Giải thích" của Ngữ pháp vì dùng chung bộ định dạng (AC-3.5, AC-3.9). (source: user (stakeholder canh), 2026-10-30)
+- Q: Mỗi từ mới trong bài dạy có bộ thủ, cụm từ cố định, ví dụ kèm dịch và ảnh minh họa — đưa vào đâu? → A: Phần **"Chi tiết"** thu gọn của từ gồm Bộ thủ (≤ 100), Cụm từ cố định (≤ 500, nhiều dòng), Nghĩa ví dụ (≤ 300) và Hình minh họa (1 ảnh, như khối Hình ảnh); "Tạo bộ thẻ từ danh sách này" chép Hình minh họa thành ảnh thẻ; mẫu Excel (REQ-12) giữ nguyên các cột cũ (AC-4.8, AC-15.5). (source: user (stakeholder canh), 2026-10-30)
+- Q: Bài dạy chia 热身 / 课文 / 注释 / 练习 / 作业 / 文化 — có cần nhóm bước học? → A: Chưa — hoãn (§9); GV đặt tiền tố nhóm trong tên bước; giữ quyết định 2 phần Bài học · Bài tập (V3). (source: agent recommendation, 2026-10-30 — ít giá trị so với việc phải đổi S11 của 003 đã verified)
 

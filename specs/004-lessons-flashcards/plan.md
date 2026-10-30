@@ -52,6 +52,17 @@ frame (AC-14.5); alternatives (iframe / Google viewer) fail on Android or leak t
 Changed foundation (tests updated): `packages/shared` (steps, curriculum), `apps/web/src/lib/api-client.ts` (`uploadRequest`);
 config `UPLOAD_MAX_BYTES` default 500 MiB; helmet CSP `frame-src` for YouTube.
 
+## Addendum 2026-10-30 — real-lesson authoring (AC-3.1, AC-3.4, AC-3.5, AC-3.8, AC-3.9, AC-4.8, AC-14.9, AC-15.5; V22-1 … V22-3)
+
+| Change | Shared (`packages/shared/src/steps.ts`) | API | Web (`apps/web/src/features/steps/`) |
+|--------|------------------------------------------|-----|---------------------------------------|
+| Block "Bộ ảnh" | `BLOCK_TYPES` + `gallery`; `galleryBlock = { id, type, caption, images: [{ id, file: FileRef \| null, label ≤ 100 }] ≤ 12 }`; `newBlock('gallery')` = no image; `stepProblems` "Bộ ảnh chưa có ảnh" (incomplete); `stepFileIds` includes every image | `step-files.service.ts` `FILE_PATHS` + `items.content.blocks.images.file.id` (quota, counted once, release, learner file access unchanged) | `GalleryBlockEditor` (multi-select `use-file-input`, one upload per file through the existing upload store / kind `image`, Lên / Xuống / Xóa, Nhãn, 12 cap + message); `GalleryView` grid (2 / 3 columns by container width); `ImageLightbox` gains optional `items` + index → "Ảnh trước" / "Ảnh sau", "{x}/{n}", label |
+| Tables in rich text | sanitizer whitelist + `table`, `thead`, `tbody`, `tr`, `th`, `td` (no attributes); first row normalised to `th`; > 20 rows / > 6 cells cut; nested tables unwrapped to text; `richTextLength` counts cell text | — (sanitised on save as today) | `RichTextEditor` "Chèn bảng" (2 × 2) and, with the caret in a table, "Thêm hàng", "Thêm cột", "Xóa hàng", "Xóa cột", "Xóa bảng"; viewer CSS: borders, bold header, `.rt-table-wrap { overflow-x: auto }` around each table at render time |
+| Word "Chi tiết" | `vocabWordSchema` + `radicals` ≤ 100, `collocations` ≤ 500, `exampleMeaning` ≤ 300, `image: FileRef \| null` (all default empty → old content parses unchanged); `STEP_LIMITS` entries; `stepFileIds` includes word images; deck-from-list copies `image` to the card | `FILE_PATHS` + `items.content.blocks.words.image.id` | vocab editor row: "Chi tiết ({n})" disclosure with the four fields; viewer shows image thumb (lightbox), "Bộ thủ: …", "Cụm từ cố định" lines, example meaning under the example |
+
+Excel import (REQ-12) and AI step content (010) keep their shapes — the new fields default to empty. No new dependency, no migration.
+Tests: shared `steps.test.ts` (schemas defaults, gallery readiness, sanitizer tables, file ids); API storage test for the new paths.
+
 ## Constitution Check
 
 - I Spec: every behaviour maps to an AC of the approved spec; gaps (YouTube speed controls, DOCX page count) follow the plan notes above.

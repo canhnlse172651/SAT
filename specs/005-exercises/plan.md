@@ -49,6 +49,18 @@ Logs (NFR-10): publish / archive / restore / delete (002), duplicate, start, sub
 ids, counts and codes only. **No new dependency.** Changed foundation (tests updated): `packages/shared` (exercises, curriculum, steps).
 Spec gaps decided here: re-grading runs inside the save request, so "Đang chấm lại <x>/<N>" shows while it runs (≤ 60 s for 5 000).
 
+## Addendum 2026-10-30 — real-lesson authoring (REQ-24, REQ-25, AC-8.8, AC-8.9, AC-2.1, AC-4.5, AC-14.3, AC-16.4; V22-4 … V22-6)
+
+| Change | Shared (`packages/shared/src/exercises.ts`) | API | Web (`apps/web/src/features/exercises/`) |
+|--------|----------------------------------------------|-----|-------------------------------------------|
+| "Xáo thứ tự phương án" (REQ-24) | set content + `shuffleOptions: boolean` (default `false`, copied by duplicate as part of content); `makeShuffles` adds, when on, an option order (≠ authored when ≥ 2 options) for every `mcq` / `vocab` question and every `mcq` sub of `reading`, keyed by the question / sub id; `learnQuestion(q, shuffles)` orders options (labels follow display order); `reviewRows(…, shuffles?)` orders options the same; grading unchanged (by option id) | attempts already store `shuffles`; S06 / T14 pass the attempt's shuffles to `reviewRows`; the toggle is not a structure change (`setStructure` ignores it → no lock, no `REGRADE_REQUIRED`) | `SetEditor`: `Switch` "Xáo thứ tự phương án" + description, hidden when `SetBody` is used by the exam editor (prop) |
+| Images in matching column B (AC-8.8, AC-8.9) | `pairSchema` + `bImage: FileRef \| null`, distractor + `image`; completeness: B empty = no text and no image; duplicates only among items without image; `setFileIds` includes them; learn / review views carry the image | `step-files.service.ts` `FILE_PATHS` + `items.content.questions.pairs.bImage.id`, `items.content.questions.distractors.image.id` (exam paths follow) | match editor: `ImageField` per B item / distractor ("Hoán đổi" moves it); `QuestionView` match: image (max-height 96 px) above the text + "Phóng to" button that opens the existing zoom without selecting |
+| "Dịch câu" (REQ-25) | kind `translate` in `QUESTION_KINDS`, labels "Dịch câu"; schema `{ ...stem, type: 'translate', hint ≤ 200, answers ≤ 5 × ≤ 200, points }`; completeness messages of AC-25.2; `answerState` (≥ 1 non-space char); grading: strip whitespace + CJK / Vietnamese / Latin punctuation, `normalizeAnswer`, exact match; learn view `{ hint }`; review rows list accepted answers; answer text ≤ 300 | nothing new (generic per-question answers, grading at submit / regrade) | `TranslateEditor` (answers list like Viết chữ Hán, no Hanzi-only rule beyond "phải có chữ Hán"); `QuestionView` textarea (maxLength 300, `autoCapitalize="off"`, `spellCheck={false}`) + hint + help line; `SetEditor` menu hides `translate` for the exam editor |
+
+006 keeps its spec: the exam editor T22 passes `exam` to `SetBody`, which hides the toggle and the new kind; exam content still parses
+(`shuffleOptions` defaults to false). No new dependency, no migration (all new fields default).
+Tests: shared `exercises.test.ts` (shuffles, learn / review order, translate grading / completeness, match images rules, legacy parse).
+
 ## Constitution Check
 
 - I Spec: every behaviour maps to an AC of the approved spec; the regrade progress note above is flagged, not a new rule.
