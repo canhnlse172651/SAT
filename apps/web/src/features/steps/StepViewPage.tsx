@@ -4,7 +4,7 @@ import { Button, EmptyState, ErrorState, Icon, Skeleton } from '../../components
 import type { ApiError } from '../../lib/api-client';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
-import { myLessonPath, setPath, setResultPath, stepPath } from '../classes/paths';
+import { myClassPath, myLessonPath, setPath, setResultPath, stepPath } from '../classes/paths';
 import { isNotFound, isNotStarted, useHvRefusal } from '../classes/use-hv-refusal';
 import { useToastStore } from '../toast/toast-store';
 import { unavailableOf, useLearnStore } from './learn-store';
@@ -54,7 +54,9 @@ export function StepViewPage() {
 
   const current = data?.step.id === stepId ? data : null;
   if (!current) {
-    if (status === 'error' && isNotFound(error)) return <NotFoundPage />;
+    // 003 AC-17.5: back to S02 of the class.
+    if (status === 'error' && isNotFound(error))
+      return <NotFoundPage back={{ to: myClassPath(classId), label: 'Về trang lớp' }} />;
     if (status === 'error' && isNotStarted(error)) {
       return <EmptyState title="Lớp chưa bắt đầu" description={(error as ApiError).message} />;
     }

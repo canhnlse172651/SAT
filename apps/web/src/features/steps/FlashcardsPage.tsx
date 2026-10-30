@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { ErrorState, Skeleton } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
-import { stepPath } from '../classes/paths';
+import { myClassPath, stepPath } from '../classes/paths';
 import { isNotFound, useHvRefusal } from '../classes/use-hv-refusal';
 import { useToastStore } from '../toast/toast-store';
 import { Flashcards } from './Flashcards';
@@ -61,13 +61,16 @@ export function FlashcardsPage() {
   useDocumentTitle(deck?.type === 'deck' ? deck.name || 'Bộ thẻ' : 'Học flashcard');
 
   if (!current) {
-    if (status === 'error' && isNotFound(error)) return <NotFoundPage />;
+    // 003 AC-17.5: back to S02 of the class.
+    if (status === 'error' && isNotFound(error))
+      return <NotFoundPage back={{ to: myClassPath(classId), label: 'Về trang lớp' }} />;
     if (status === 'error' && !unavailableOf(error)) {
       return <ErrorState title="Không tải được bộ thẻ." />;
     }
     return <Skeleton height={320} />;
   }
-  if (deck?.type !== 'deck') return <NotFoundPage />;
+  if (deck?.type !== 'deck')
+    return <NotFoundPage back={{ to: myClassPath(classId), label: 'Về trang lớp' }} />;
   const back = () =>
     navigate(stepPath(classId, stepId), {
       state: { lesson: current.lesson.id } satisfies StepNavState,
