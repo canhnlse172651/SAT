@@ -10,9 +10,12 @@ import { useEffect, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Skeleton } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
+import type { ApiError } from '../../lib/api-client';
 import { NotFoundPage } from '../../pages/NotFoundPage';
+import { backOf, hasCode } from '../classes/errors';
 import { myClassPath, myLessonPath, setResultPath, stepPath } from '../classes/paths';
 import { isNotFound, isNotStarted, useHvRefusal } from '../classes/use-hv-refusal';
+import { useToastStore } from '../toast/toast-store';
 import { useExerciseStore } from './exercise-store';
 import { QuestionView } from './QuestionView';
 import '../classes/classes.css';
@@ -31,6 +34,10 @@ const BOARD_LABEL = {
   partial: 'trả lời một phần',
   none: 'chưa trả lời',
 } as const;
+
+/** Where a refused start / save / submit sends the HV: S11 of the Bài, or S02 when the Bài is gone (003 AC-18.2). */
+const unavailableBack = (refusal: ApiError | null): string | null =>
+  hasCode(refusal, 'WORK_UNAVAILABLE') ? backOf(refusal) : null;
 
 /** S05 "Làm bài tập" (REQ-14, REQ-15, REQ-17, REQ-21, REQ-23). */
 export function ExercisePage() {
@@ -54,15 +61,17 @@ export function ExercisePage() {
   const submit = useExerciseStore((s) => s.submit);
   const [confirming, setConfirming] = useState(false);
   const [nothing, setNothing] = useState(false);
+  const push = useToastStore((s) => s.push);
   useDocumentTitle(view?.set.title ?? 'Làm bài tập');
-  useHvRefusal(error);
 
   useEffect(() => {
     void load(classId, setId);
   }, [classId, setId, load]);
 
-  // AC-14.6: unsaved answers warn before leaving.
-  const unsaved = pending.length > 0 || saveState === 'offline';
+  // AC-14.6: unsaved answers warn before leaving — not when a refusal sends the HV away (AC-21.9, 003 AC-18.2).
+  const back = unavailableBack(refusal);
+  const leaving = !!back || hasCode(refusal, 'CLASS_NOT_MEMBER');
+  const unsaved = !leaving && (pending.length > 0 || saveState === 'offline');
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       unsaved && currentLocation.pathname !== nextLocation.pathname,
@@ -74,15 +83,24 @@ export function ExercisePage() {
     return () => window.removeEventListener('beforeunload', onUnload);
   }, [unsaved]);
 
-  const back = { to: myClassPath(classId), label: 'Về trang lớp' };
-  if (status === 'error' && isNotFound(error)) return <NotFoundPage back={back} />;
+  // After the blocker so it is already disarmed: not a member → S01 (AC-21.9); unavailable → S11 / S02 (003 AC-18.2).
+  useHvRefusal(error);
+  useHvRefusal(refusal);
+  useEffect(() => {
+    if (!back || !refusal) return;
+    push(refusal.message, 'warn');
+    navigate(back, { replace: true });
+  }, [back, refusal, navigate, push]);
+
+  const toClass = { to: myClassPath(classId), label: 'Về trang lớp' };
+  if (status === 'error' && isNotFound(error)) return <NotFoundPage back={toClass} />;
   if (status === 'error' && isNotStarted(error))
     return (
       <div className="hv-pad" data-screen="S05">
         <div className="cls-callout" role="status">
           {error.message}
         </div>
-        <Link to={back.to}>{back.label}</Link>
+        <Link to={toClass.to}>{toClass.label}</Link>
       </div>
     );
   if (status === 'error' && !view) return <ErrorState title="Không tải được bài tập." />;
@@ -94,7 +112,8 @@ export function ExercisePage() {
       Xem lại bài làm
     </Link>
   );
-  const refusalBox = refusal && (
+  // A refusal that sends the HV away is told by its toast only.
+  const refusalBox = refusal && !leaving && (
     <div className="cls-callout" role="alert">
       <p>{refusal.message}</p>
       {refusal.code === 'ALREADY_SUBMITTED' && reviewLink}
