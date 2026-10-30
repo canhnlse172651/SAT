@@ -9,6 +9,9 @@ export const myClassesPath = '/hv';
 export const myClassPath = (id: string) => `/hv/lop/${id}`;
 export const myLessonPath = (classId: string, lessonId: string) =>
   `${myClassPath(classId)}/bai/${lessonId}`;
+/** S11 on its Bài tập tab at the page holding `setId` (003 AC-19.11): "Về trang bài" of S05 / S06. */
+export const setListPath = (classId: string, lessonId: string, setId: string) =>
+  `${myLessonPath(classId, lessonId)}?${new URLSearchParams({ tab: 'bai-tap', bo: setId }).toString()}`;
 /** S03 (004), S05 / S06 (005), S07 (006), S09 (008), S10 / S12 (011). */
 export const stepPath = (classId: string, stepId: string) =>
   `${myClassPath(classId)}/buoc/${stepId}`;

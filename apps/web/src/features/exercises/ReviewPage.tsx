@@ -10,12 +10,13 @@ import {
   regradeNote,
   vnDayStart,
 } from '@sat/shared';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ErrorState, Skeleton } from '../../components';
+import { ErrorState, Pagination, Skeleton } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
-import { myClassPath, myLessonPath } from '../classes/paths';
+import { myClassPath, setListPath } from '../classes/paths';
+import { firstOfPage, pageCountOf, pageSlice, revealQuestion } from './paging';
 import { isNotFound, isNotStarted, useHvRefusal } from '../classes/use-hv-refusal';
 import { useExerciseStore } from './exercise-store';
 import { ZoomButton } from './QuestionView';
@@ -53,14 +54,20 @@ function MatchLines({ lines, label }: { lines: readonly ReviewMatchLine[]; label
 export function ReviewRowView({
   row,
   withPrompt = false,
+  qIndex,
 }: {
   row: ReviewRow;
   withPrompt?: boolean;
+  /** 0-based position on a paged S06 (AC-16.7): the page control brings it to the top and focuses it. */
+  qIndex?: number;
 }) {
   const lines = row.matchLines;
   const pictured = !!lines && [...lines.answer, ...lines.key].some((l) => l.image);
   return (
-    <li className="ex-review__row">
+    <li
+      className="ex-review__row"
+      {...(qIndex !== undefined ? { 'data-q': qIndex, tabIndex: -1 } : {})}
+    >
       <p className="ex-review__head">
         <strong>
           Câu {row.n} · {QUESTION_KIND_SHORT[row.kind]}
@@ -132,6 +139,13 @@ export function ReviewPage() {
   const load = useExerciseStore((s) => s.loadReview);
   useDocumentTitle('Xem lại bài làm');
   useHvRefusal(error);
+  // AC-16.7: pages of 5 like S05, opened on page 1.
+  const [page, setPage] = useState(1);
+  const [moved, setMoved] = useState(0);
+  const rowsRef = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    if (moved) revealQuestion(rowsRef.current, firstOfPage(page), true);
+  }, [moved, page]);
 
   useEffect(() => {
     void load(classId, setId);
@@ -152,10 +166,8 @@ export function ReviewPage() {
   if (!review || review.setId !== setId) return <Skeleton height={240} />;
 
   const lessonLink = (
-    <Link
-      className="btn btn--outline"
-      to={`${myLessonPath(classId, review.lesson.id)}?tab=bai-tap`}
-    >
+    // AC-16.2: S11 on the Bài tập page holding this set (003 AC-19.11).
+    <Link className="btn btn--outline" to={setListPath(classId, review.lesson.id, setId)}>
       Về trang bài
     </Link>
   );
@@ -194,11 +206,20 @@ export function ReviewPage() {
         </p>
       )}
       <h2 className="ex-review__title">Từng câu · đáp án và giải thích</h2>
-      <ol className="ex-review__rows">
-        {review.rows.map((row) => (
-          <ReviewRowView key={row.n} row={row} />
+      <ol ref={rowsRef} className="ex-review__rows" start={firstOfPage(page) + 1}>
+        {pageSlice(review.rows, page).map((row, i) => (
+          <ReviewRowView key={row.n} row={row} qIndex={firstOfPage(page) + i} />
         ))}
       </ol>
+      <Pagination
+        page={page}
+        pageCount={pageCountOf(review.rows.length)}
+        onChange={(p) => {
+          setPage(p);
+          setMoved((m) => m + 1);
+        }}
+        className="ex-pages__pager"
+      />
       {lessonLink}
     </div>
   );

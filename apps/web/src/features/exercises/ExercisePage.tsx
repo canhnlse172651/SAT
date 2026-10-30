@@ -13,7 +13,7 @@ import { useDocumentTitle } from '../../lib/use-document-title';
 import type { ApiError } from '../../lib/api-client';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { backOf, hasCode } from '../classes/errors';
-import { myClassPath, myLessonPath, setResultPath, stepPath } from '../classes/paths';
+import { myClassPath, setListPath, setResultPath, stepPath } from '../classes/paths';
 import { isNotFound, isNotStarted, useHvRefusal } from '../classes/use-hv-refusal';
 import { useToastStore } from '../toast/toast-store';
 import { useExerciseStore } from './exercise-store';
@@ -165,7 +165,7 @@ export function ExercisePage() {
           set.status !== 'closed' &&
           set.blockedReason && <p className="muted">{set.blockedReason}</p>
         )}
-        <Link to={myLessonPath(classId, view.lesson.id)}>Về trang bài</Link>
+        <Link to={setListPath(classId, view.lesson.id, setId)}>Về trang bài</Link>
       </div>
     );
   }
