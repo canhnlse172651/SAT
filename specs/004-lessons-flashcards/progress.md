@@ -1,5 +1,18 @@
 # Progress — 004 Lessons and Flashcards
 
+## Handoff 2026-10-30 23:45 — /module 004 (fix mode, quyết định của người dùng)
+- Status: 004-lessons-flashcards **clarified** (chờ duyệt lại) · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done: không có lỗi ứng dụng cần sửa. Người dùng chọn: (1) TC-026 (B8) — đổi kết quả mong đợi theo AC-3.5 mới (bảng đơn giản được giữ,
+  ảnh / mã / phông lạ bị loại); (2) TC-077 (B4) — HV không thuộc lớp theo 003 AC-14.5 như 005 V19-2. Spec 004 mở lại → sửa AC-13.4 (chỉ HV là
+  thành viên lớp còn tồn tại), thêm **AC-13.9**, §10 Module 003, Clarifications "Session 2026-10-30 (QA 004)"; spec.html đồng bộ
+  (`check-spec-html` ✔ 124 AC); decisions.md **V22-7**; tasks.md T040 thêm AC-13.9; test-cases.md TC-026, TC-077 (thêm AC-13.9 và bước S03).
+  Code không đổi: API trả 404 "Bạn không thuộc lớp này hoặc lớp không còn tồn tại" và S03/S04 dùng `useHvRefusal` (thông báo + S01).
+- In progress: —
+- Next: người duyệt chạy `node .sdd/scripts/sdd.mjs approve 004 --by "<Tên>"`; rồi `sdd set-status 004 planned` → `tasked` → `implementing`;
+  rồi `/test-module 004` — chạy lại TC-026, TC-077 (QA cập nhật hai script theo test case mới; script TC-077 cần cite `004:AC-13.9` để trace đủ).
+- Blockers / questions: chờ duyệt spec. `sdd trace 004` sẽ báo AC-13.9 thiếu script cho tới khi QA cập nhật TC-077.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-026 TC-077
+
 ## Handoff 2026-10-30 23:25 — /test-module 004 (QA)
 - Status: 004-lessons-flashcards implementing · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring @ 9a48af5 (code under test)
 - Done: run 2026-10-30-2305 — phát lại toàn bộ 116 script (2306-replay 111/116; TC-098, TC-099, TC-113 hỏng vì tải máy / ECONNRESET, chạy
