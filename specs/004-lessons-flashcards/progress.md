@@ -1,5 +1,14 @@
 # Progress — 004 Lessons and Flashcards
 
+## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
+- Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
+- Done this session: BUG-05 (2dc8e8b) A05 của S03 / S04 có nút "Về trang lớp" trỏ về S02 của lớp (003 AC-17.5). IT TC037 Pass.
+- Replay 004 (`--workers=1` cho các ca lỗi khi chạy song song): 100/101; TC-077 Fail, cũng Fail ở d1979fa (lỗi có từ trước, thông điệp HV không thuộc lớp theo V19-2).
+- Checks: `run lint` ✔ cho apps/packages (11 lỗi chỉ nằm trong script IT chưa commit `combine-module-test/`); `run typecheck` ✔; `run build` ✔; `run test` 1363 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit có từ trước, không thuộc lần sửa này).
+- IT (`combine-module-test/IT-001-to-006/run-it.sh`, kết quả trong `.tmp/fix-run/`): A 9/10, B 7/8, C 9/9 (TC019 timeout khi chạy song song, chạy riêng Pass), D 19/20, E 16/16, F 7/7, G 11/11, H 13/14, I 4/4, J 25/25. Còn NG: TC001 / TC047 (màn chưa xây), TC094 (SPEC-01, chờ quyết định), TC016 (script mong đợi khóa ngay, trái 001 AC-12.5 — cần cập nhật script IT).
+- Blockers / questions: SPEC-01 (định dạng điểm T14 bài thi "50/100" vs "50 / 100") cần `/sdd-clarify`.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004` (nên `--workers=1`), IT `run-it.sh <nhóm> <port>`
+
 ## Handoff 2026-10-26 17:35 — /module 004 (implementer)
 - Status: 004-lessons-flashcards implementing · 22/22 tasks   Branch: feat/004-lessons-flashcards @ 3d50a06 (branched from
   feat/003-classes: 004 builds on 002/003 code, which is not merged or verified yet)

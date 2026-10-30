@@ -1,5 +1,15 @@
 # Progress — 006-exams
 
+## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
+- Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
+- Done this session: BUG-02 (c3dbace) `ExamLinks` settle trước khi trả lời "có bài nộp" / gỡ lớp / xóa HV → lượt quá giờ tính là nộp tự động, chặn xóa HV / lớp; BUG-03 (dba4cc1) bỏ được lớp khỏi bài thi đã khóa khi lớp không còn HV đã làm (AC-4.2, AC-5.5); BUG-08 (aa4f437) settle xét "thành viên tại Giờ đóng" theo `addedAt` / `history` (Clock) thay `createdAt`; BUG-09 (3ea6f7c, phát hiện khi chạy lại TC109) bài thi nhớ `removedClassIds`, `scoringData` trả bài thi đã gỡ với cờ `removed` → 008 giữ điểm đã nộp dưới "Bài thi đã gỡ" (008 AC-4.9); lớp còn bài nộp như vậy không xóa được (003 AC-11.3).
+- Replay 006 (`--workers=1` cho các ca lỗi khi chạy song song): 112/112.
+- Ghi chú: settle (`isActivated`) chỉ coi "Đã kích hoạt" / "Đã khóa" là đã kích hoạt, 008 §7 gồm cả "Đang gửi email" — chưa đổi, cần quyết định spec nếu muốn thống nhất.
+- Checks: `run lint` ✔ cho apps/packages (11 lỗi chỉ nằm trong script IT chưa commit `combine-module-test/`); `run typecheck` ✔; `run build` ✔; `run test` 1363 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit có từ trước, không thuộc lần sửa này).
+- IT (`combine-module-test/IT-001-to-006/run-it.sh`, kết quả trong `.tmp/fix-run/`): A 9/10, B 7/8, C 9/9 (TC019 timeout khi chạy song song, chạy riêng Pass), D 19/20, E 16/16, F 7/7, G 11/11, H 13/14, I 4/4, J 25/25. Còn NG: TC001 / TC047 (màn chưa xây), TC094 (SPEC-01, chờ quyết định), TC016 (script mong đợi khóa ngay, trái 001 AC-12.5 — cần cập nhật script IT).
+- Blockers / questions: SPEC-01 (định dạng điểm T14 bài thi "50/100" vs "50 / 100") cần `/sdd-clarify`.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 006` (nên `--workers=1`), IT `run-it.sh <nhóm> <port>`
+
 ## Handoff 2026-10-29 09:00 — /test-module 006 (QA, phiên độc lập)
 - Status: 006-exams **verified** · 18/18 done   Branch: feat/006-exams
 - Done this session: QA run 2026-10-29-0835 on commit ea4d012 — Playwright MCP chạy được; 6 ca Fail lần trước (TC-019, TC-021, TC-035,

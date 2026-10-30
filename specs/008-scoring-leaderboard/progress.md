@@ -1,5 +1,14 @@
 # Progress — 008 Scoring and Leaderboard
 
+## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
+- Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
+- Done this session: BUG-09 (3ea6f7c) engine coi bài thi `removed` (006 gỡ lớp) như bài thi đã lưu trữ: tính cho HV đã nộp, thôi tính 0 cho HV chưa nộp, nhãn "Đã gỡ khỏi lớp" (AC-4.9, AC-10.2, AC-11.10); BUG-04 (001) làm 0 của hạn qua lúc "Đang gửi email" được tính. IT TC109, TC112 Pass.
+- Replay 008 (`--workers=1` cho các ca lỗi khi chạy song song): 64/64.
+- Checks: `run lint` ✔ cho apps/packages (11 lỗi chỉ nằm trong script IT chưa commit `combine-module-test/`); `run typecheck` ✔; `run build` ✔; `run test` 1363 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit có từ trước, không thuộc lần sửa này).
+- IT (`combine-module-test/IT-001-to-006/run-it.sh`, kết quả trong `.tmp/fix-run/`): A 9/10, B 7/8, C 9/9 (TC019 timeout khi chạy song song, chạy riêng Pass), D 19/20, E 16/16, F 7/7, G 11/11, H 13/14, I 4/4, J 25/25. Còn NG: TC001 / TC047 (màn chưa xây), TC094 (SPEC-01, chờ quyết định), TC016 (script mong đợi khóa ngay, trái 001 AC-12.5 — cần cập nhật script IT).
+- Blockers / questions: SPEC-01 (định dạng điểm T14 bài thi "50/100" vs "50 / 100") cần `/sdd-clarify`.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 008` (nên `--workers=1`), IT `run-it.sh <nhóm> <port>`
+
 ## Handoff 2026-10-29 17:30 — /module 008 (implementer)
 - Status: 008-scoring-leaderboard [implementing], 8/8 tasks done   Branch: feat/008-scoring-leaderboard @ 7140edd
 - Done this session: lean plan / tasks / 66 test cases (9cd7230); T001 shared `scoring.ts` + Vitest (f5809e6); T002 inputs (e6dd15c);

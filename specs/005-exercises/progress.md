@@ -1,5 +1,14 @@
 # Progress — 005 Exercises and Auto Grading
 
+## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
+- Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
+- Done this session: BUG-01 (957f454, 440ffea) S05: từ chối `CLASS_NOT_MEMBER` khi bắt đầu / lưu / nộp → toast + về S01 (AC-21.9); `WORK_UNAVAILABLE` → toast lỗi (role="alert") + về `details.back` (S11 hoặc S02, 003 AC-18.2); chặn "Rời trang?" không bật khi chuyển hướng. IT TC014, TC039, TC062, TC079 Pass.
+- Replay 005 (`--workers=1` cho các ca lỗi khi chạy song song): 125/125, gồm **TC-130 nay Pass**. Cột Status của test-cases.md là việc của QA (`/test-module 005`).
+- Checks: `run lint` ✔ cho apps/packages (11 lỗi chỉ nằm trong script IT chưa commit `combine-module-test/`); `run typecheck` ✔; `run build` ✔; `run test` 1363 passed, 1 failed = `packages/shared/src/api/session.test.ts` (sửa cục bộ chưa commit có từ trước, không thuộc lần sửa này).
+- IT (`combine-module-test/IT-001-to-006/run-it.sh`, kết quả trong `.tmp/fix-run/`): A 9/10, B 7/8, C 9/9 (TC019 timeout khi chạy song song, chạy riêng Pass), D 19/20, E 16/16, F 7/7, G 11/11, H 13/14, I 4/4, J 25/25. Còn NG: TC001 / TC047 (màn chưa xây), TC094 (SPEC-01, chờ quyết định), TC016 (script mong đợi khóa ngay, trái 001 AC-12.5 — cần cập nhật script IT).
+- Blockers / questions: SPEC-01 (định dạng điểm T14 bài thi "50/100" vs "50 / 100") cần `/sdd-clarify`.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 005` (nên `--workers=1`), IT `run-it.sh <nhóm> <port>`
+
 ## Handoff 2026-10-27 15:20 — /module 005 (implementer)
 - Status: 005-exercises implementing · 1/25 tasks   Branch: feat/005-exercises @ de4a4b3
 - Done this session: T001 (de4a4b3) — `packages/shared/src/exercises.ts`: 9 question kinds with stable ids (`mcq`, `vocab`
