@@ -88,7 +88,8 @@ export function ExercisePage() {
   useHvRefusal(refusal);
   useEffect(() => {
     if (!back || !refusal) return;
-    push(refusal.message, 'warn');
+    // The answer just given was not saved: announced assertively (role="alert").
+    push(refusal.message, 'error');
     navigate(back, { replace: true });
   }, [back, refusal, navigate, push]);
 
