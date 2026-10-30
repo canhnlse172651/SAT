@@ -129,6 +129,11 @@ export class StudentMailService implements OnModuleInit, OnModuleDestroy {
         .lean();
       if (!user) continue;
       const now = this.clock.now();
+      // 008 §7: "Đang gửi email" already counts as activated, so the first claim is the activation time.
+      await users.updateOne(
+        { _id: user._id, activatedAt: { $exists: false } },
+        { activatedAt: now },
+      );
       await this.emails.create({
         _id: recordId,
         workspaceId: user.workspaceId,
