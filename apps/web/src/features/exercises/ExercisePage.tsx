@@ -17,7 +17,7 @@ import { myClassPath, myLessonPath, setResultPath, stepPath } from '../classes/p
 import { isNotFound, isNotStarted, useHvRefusal } from '../classes/use-hv-refusal';
 import { useToastStore } from '../toast/toast-store';
 import { useExerciseStore } from './exercise-store';
-import { QuestionView } from './QuestionView';
+import { QuestionPages } from './QuestionPages';
 import '../classes/classes.css';
 import './question-view.css';
 
@@ -28,12 +28,6 @@ const TONE: Record<ExerciseView['set']['status'], string> = {
   doing: 'chip--info',
   todo: 'chip--todo',
 };
-
-const BOARD_LABEL = {
-  complete: 'đã hoàn thành',
-  partial: 'trả lời một phần',
-  none: 'chưa trả lời',
-} as const;
 
 /** Where a refused start / save / submit sends the HV: S11 of the Bài, or S02 when the Bài is gone (003 AC-18.2). */
 const unavailableBack = (refusal: ApiError | null): string | null =>
@@ -178,7 +172,6 @@ export function ExercisePage() {
 
   /* ---------- the attempt (AC-14.2 … AC-14.9, REQ-15) ---------- */
   const qs = attempt.questions;
-  const q = qs[Math.min(index, qs.length - 1)];
   const states = qs.map((x) => learnAnswerState(x, answers[x.id]));
   const unfinished = states.flatMap((s, k) => (s === 'complete' ? [] : [k + 1]));
   const askSubmit = () => {
@@ -196,71 +189,57 @@ export function ExercisePage() {
 
   return (
     <div className="hv-pad ex-learn" data-screen="S05">
-      <p className="small muted">{set.title}</p>
+      {/* AC-14.13: "Nộp bài" in the header of every page. */}
+      <div className="ex-learn__head">
+        <div className="ex-learn__top">
+          <p className="small muted">{set.title}</p>
+          <Button onClick={askSubmit} disabled={submitting || saveState === 'refused'}>
+            Nộp bài
+          </Button>
+        </div>
+        <p className="small muted" role="status" aria-live="polite">
+          {saveState === 'saving'
+            ? LM.saving
+            : saveState === 'saved'
+              ? LM.saved
+              : saveState === 'offline'
+                ? LM.offline
+                : ''}
+        </p>
+        {refusalBox}
+        {nothing && (
+          <p className="field__error" role="alert">
+            {LM.nothingAnswered}
+          </p>
+        )}
+        {submitOffline && (
+          <div className="cls-callout" role="alert">
+            <p>{LM.submitOffline}</p>
+            <Button variant="outline" onClick={() => void doSubmit()}>
+              Thử lại
+            </Button>
+          </div>
+        )}
+      </div>
       {attempt.updated && (
         <p className="cls-callout" role="status">
           {LM.updatedByTeacher}
         </p>
       )}
-      <nav className="ex-board" aria-label="Bảng câu hỏi">
-        {qs.map((x, k) => (
-          <button
-            key={x.id}
-            type="button"
-            className={`ex-board__no ex-board__no--${states[k]}${k === index ? ' ex-board__no--now' : ''}`}
-            aria-label={`Câu ${k + 1} · ${BOARD_LABEL[states[k] ?? 'none']}`}
-            aria-current={k === index ? 'step' : undefined}
-            onClick={() => go(k)}
-          >
-            {k + 1}
-          </button>
-        ))}
-      </nav>
-      <p className="ex-learn__count">
-        Câu {index + 1}/{qs.length}
-      </p>
-      {q && (
-        <QuestionView
-          q={q}
-          n={String(index + 1)}
-          answer={answers[q.id]}
-          onAnswer={(a) => answer(q.id, a)}
-        />
-      )}
-      <div className="ex-learn__nav">
-        <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
-          Câu trước
-        </Button>
-        <Button variant="outline" disabled={index >= qs.length - 1} onClick={() => go(index + 1)}>
-          Câu sau
-        </Button>
-      </div>
-      <p className="small muted" role="status" aria-live="polite">
-        {saveState === 'saving'
-          ? LM.saving
-          : saveState === 'saved'
-            ? LM.saved
-            : saveState === 'offline'
-              ? LM.offline
-              : ''}
-      </p>
-      {refusalBox}
-      {nothing && (
-        <p className="field__error" role="alert">
-          {LM.nothingAnswered}
-        </p>
-      )}
-      {submitOffline && (
-        <div className="cls-callout" role="alert">
-          <p>{LM.submitOffline}</p>
-          <Button variant="outline" onClick={() => void doSubmit()}>
-            Thử lại
-          </Button>
-        </div>
-      )}
-      <Button onClick={askSubmit} disabled={submitting || saveState === 'refused'}>
-        Nộp bài
-      </Button>
+      <QuestionPages
+        questions={qs}
+        answers={answers}
+        onAnswer={answer}
+        index={index}
+        onMove={(k) => go(k)}
+        afterLast={
+          <div className="ex-learn__last">
+            <Button onClick={askSubmit} disabled={submitting || saveState === 'refused'}>
+              Nộp bài
+            </Button>
+          </div>
+        }
+      />
       <ConfirmDialog
         open={confirming}
         title="Nộp bài?"

@@ -35,8 +35,10 @@ export interface AttemptDoc {
   submittedAt: Date | null;
   /** Client key of the accepted submission: the same key again is the same submission (AC-15.5). */
   submitKey: string | null;
-  /** Index of the question last viewed (AC-14.7). */
+  /** Index of the question last viewed (AC-14.7) — before 2026-10-31; `lastQuestionId` wins when set. */
   lastIndex: number;
+  /** Id of the question last viewed (AC-14.7, 2026-10-31). */
+  lastQuestionId: string | null;
   shuffles: Shuffles;
   answers: Answers;
   score: number | null;
@@ -64,6 +66,7 @@ export const attemptSchema = new Schema<AttemptDoc>(
     submittedAt: { type: Date, default: null },
     submitKey: { type: String, default: null },
     lastIndex: { type: Number, default: 0 },
+    lastQuestionId: { type: String, default: null },
     shuffles: { type: Schema.Types.Mixed, default: {} },
     answers: { type: Schema.Types.Mixed, default: {} },
     score: { type: Number, default: null },

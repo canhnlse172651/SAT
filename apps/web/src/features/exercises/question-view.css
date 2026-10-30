@@ -389,3 +389,67 @@
   gap: var(--sp-1);
   min-width: 0;
 }
+
+/* 005 AC-14.2 (2026-10-31): 5 questions per page, palette marks the page's questions, pager under them. */
+.ex-board__no--page {
+  border-color: var(--brand);
+  font-weight: 700;
+}
+.ex-pages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.ex-pages__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex-pages__q {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  scroll-margin-top: var(--sp-2);
+}
+.ex-pages__q + .ex-pages__q {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+.ex-pages__q:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 4px;
+}
+.ex-pages__pager {
+  align-self: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ex-learn__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+/* S05 header stays on screen: "Nộp bài" on every page and the save state (AC-14.4, AC-14.13). */
+.ex-learn__head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: -14px -16px 0;
+  padding: 10px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.ex-learn__head > p:empty {
+  display: none;
+}
+.ex-learn__last {
+  display: flex;
+  justify-content: flex-end;
+}

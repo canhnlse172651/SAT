@@ -46,6 +46,22 @@ const contentOf = (item: ItemDoc): ExerciseSetContent => {
   return parsed.data;
 };
 
+/**
+ * AC-14.7: index of the question last viewed — by id since 2026-10-31 (page 1 when it is no longer in the set), by the
+ * stored index for attempts saved before.
+ */
+const lastViewed = (
+  questions: readonly { id: string }[],
+  attempt: { lastIndex?: number; lastQuestionId?: string | null },
+): number => {
+  if (attempt.lastQuestionId)
+    return Math.max(
+      0,
+      questions.findIndex((q) => q.id === attempt.lastQuestionId),
+    );
+  return Math.min(attempt.lastIndex ?? 0, Math.max(0, questions.length - 1));
+};
+
 /** Answers of known questions only (unknown ids are dropped, never stored). */
 const known = (content: ExerciseSetContent, answers: Answers): Answers => {
   const ids = new Set(content.questions.map((q) => q.id));
@@ -148,7 +164,7 @@ export class LearnExercisesService {
               learnQuestion(q, attempt.shuffles),
             ),
             answers: known(content, attempt.answers ?? {}),
-            lastIndex: Math.min(attempt.lastIndex ?? 0, Math.max(0, content.questions.length - 1)),
+            lastIndex: lastViewed(content.questions, attempt),
             updated: attempt.notice,
           }
         : null,
@@ -201,6 +217,7 @@ export class LearnExercisesService {
     for (const [id, a] of Object.entries(known(content, body.answers ?? {})))
       $set[`answers.${id}`] = a;
     if (body.lastIndex !== undefined) $set['lastIndex'] = body.lastIndex;
+    if (body.lastQuestion !== undefined) $set['lastQuestionId'] = body.lastQuestion;
     const r = await scoped(this.attempts, p.workspaceId).updateOne(
       { _id: attempt._id, status: 'doing' },
       { $set, $inc: { version: 1 } },

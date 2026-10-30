@@ -77,6 +77,11 @@ const partIdKey = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 export const saveAttemptBodySchema = z.object({
   answers: z.record(partIdKey, answersSchema.valueType).default({}),
   lastIndex: z.number().int().min(0).max(99).optional(),
+  /**
+   * The question last viewed (AC-14.7, 2026-10-31): last answer changed, palette choice or first question of a page opened.
+   * Resuming opens its page; page 1 when it is no longer in the set.
+   */
+  lastQuestion: partIdKey.optional(),
 });
 export type SaveAttemptBody = z.input<typeof saveAttemptBodySchema>;
 

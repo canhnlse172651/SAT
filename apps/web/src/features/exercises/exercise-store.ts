@@ -34,6 +34,7 @@ interface ExerciseState {
   answers: Answers;
   /** Question ids changed since the last successful save. */
   pending: string[];
+  /** The question last viewed (AC-14.7): last answer changed, palette choice or first question of a page opened. */
   index: number;
   saveState: SaveState;
   /** Refusal of a save / submit to show (AC-14.9, AC-21.6, AC-23.9, AC-15.2). */
@@ -149,10 +150,12 @@ export const useExerciseStore = create<ExerciseState>()((set, get) => {
     },
 
     answer(questionId, a) {
-      const { answers, pending, saveState } = get();
+      const { answers, pending, saveState, view, index } = get();
       if (saveState === 'refused') return;
+      const at = view?.attempt?.questions.findIndex((q) => q.id === questionId) ?? -1;
       set({
         answers: { ...answers, [questionId]: a },
+        index: at >= 0 ? at : index,
         pending: pending.includes(questionId) ? pending : [...pending, questionId],
         saveState: saveState === 'offline' ? 'offline' : 'saving',
       });
@@ -176,6 +179,9 @@ export const useExerciseStore = create<ExerciseState>()((set, get) => {
           body: JSON.stringify({
             answers: Object.fromEntries(sent.map((id) => [id, answers[id] ?? {}])),
             lastIndex: index,
+            ...(view.attempt.questions[index]
+              ? { lastQuestion: view.attempt.questions[index].id }
+              : {}),
           }),
         });
         const left = get().pending.filter((id) => !sent.includes(id));
