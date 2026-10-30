@@ -418,3 +418,35 @@ export async function aiApprove(gv: Page, lessonId: string, items: { title: stri
   const preview = await api(gv, 'POST', '/api/dev/curriculum/ai-approve/preview', body);
   return api(gv, 'POST', '/api/dev/curriculum/ai-approve', { ...body, token: preview.token });
 }
+
+/* ---------- 2026-10-30: Bộ ảnh, tables, vocabulary "Chi tiết" (TC-106 … TC-120) ---------- */
+
+/** A valid 2 × 2 PNG with a tag after IEND, so each image is a different file. */
+export const taggedPng = (tag: string): Buffer => Buffer.concat([png(), Buffer.from(tag)]);
+/** Files for a file chooser: PNG images named `<tag>.png`. */
+export const pngFiles = (...tags: string[]) =>
+  tags.map((t) => ({ name: `${t}.png`, mimeType: 'image/png', buffer: taggedPng(t) }));
+
+/** Selects several files at once on the chooser opened by `button` ("Thêm ảnh" accepts many). */
+export async function chooseFiles(
+  page: Page,
+  button: ReturnType<Page['getByRole']>,
+  files: { name: string; mimeType: string; buffer: Buffer }[],
+) {
+  const chooser = page.waitForEvent('filechooser');
+  await button.click();
+  await (await chooser).setFiles(files);
+}
+
+/** Used bytes of the caller's workspace (GET /api/steps/storage). */
+export async function storageBytes(page: Page): Promise<number> {
+  return (await api<{ usedBytes: number }>(page, 'GET', '/api/steps/storage')).usedBytes;
+}
+
+/** A "Bộ ảnh" block (`images` = uploaded file refs with their labels). */
+export const gallery = (images: { file: unknown; label?: string }[], caption = '', id = 'g1') => ({
+  id,
+  type: 'gallery',
+  caption,
+  images: images.map((im, i) => ({ id: `i${i + 1}`, file: im.file, label: im.label ?? '' })),
+});

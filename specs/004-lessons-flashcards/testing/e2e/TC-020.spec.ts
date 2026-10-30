@@ -10,10 +10,11 @@ const TYPES = [
   'Tài liệu',
   'Video',
   'Hình ảnh',
+  'Bộ ảnh',
   'Âm thanh',
 ];
 
-test('[004:AC-3.1] TC-020 add a block: nine types, at the end, 50 at most', async ({ browser }) => {
+test('[004:AC-3.1] TC-020 add a block: ten types, at the end, 50 at most', async ({ browser }) => {
   const { page } = await gvPage(browser);
   const cur = await newCurriculum(page);
   const les = await newLesson(page, cur.id);
@@ -28,7 +29,8 @@ test('[004:AC-3.1] TC-020 add a block: nine types, at the end, 50 at most', asyn
   await step.getByRole('button', { name: 'Thêm khối' }).click();
   const menu = step.getByRole('group', { name: 'Chọn loại khối' });
   for (const t of TYPES) await expect(menu.getByRole('button', { name: t, exact: true })).toBeVisible();
-  await expect(menu.getByRole('button')).toHaveCount(9);
+  await expect(menu.getByRole('button')).toHaveCount(10);
+  expect(await menu.getByRole('button').allInnerTexts()).toEqual(TYPES);
   await menu.getByRole('button', { name: 'Hình ảnh', exact: true }).click();
   await expect(step.getByText('Khối 2 · Hình ảnh')).toBeVisible();
   await evidence(page, 'TC-020', 1);

@@ -110,3 +110,16 @@
 - Blockers / questions: B4 là xung đột spec, không sửa được bằng code khi chưa có quyết định. Font web nay tải sau khi trang tải xong (chủ thiết kế
   xác nhận).
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-077
+
+## Handoff 2026-10-30 21:20 — /test-module 004 (QA)
+- Status: 004-lessons-flashcards implementing · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring @ 487b50e (code under test)
+- Done this session (independent QA session): run 2026-10-30-2055 — regression of the 101 saved scripts + new / changed cases TC-020,
+  TC-106 … TC-120 walked with Playwright MCP and saved as scripts (`testing/e2e/`, helpers extended). 113/116 E2E/API Pass, 4 manual;
+  new / changed 15/16. Report `testing/runs/2026-10-30-2055/report.md`; `verification.md` Verdict FAIL; `sdd trace 004`: 123/123, no gaps.
+- In progress: —
+- Next: `/module 004` — sửa TC-113 (B7: "Chèn bảng" phải chèn 2 hàng × 2 cột — `RichTextEditor.tsx` `insertTable` gọi `tableMarkup([[], []])`
+  nên chỉ có 1 cột); sửa kết quả mong đợi TC-026 trong test-cases.md (B8: AC-3.5 nay cho phép bảng — bỏ "bảng" khỏi danh sách bị loại); TC-077 (B4)
+  vẫn chờ agent spec thống nhất 004 AC-13.4 / 003 AC-14.5. Sau đó `/test-module 004` — chạy lại TC-113, TC-026 (QA cập nhật script theo test case mới), TC-077.
+- Blockers / questions: B4 là xung đột spec. Phát lại 004 với nhiều worker làm TC-023, TC-079, TC-098 hỏng do tải máy (chạy riêng Pass) —
+  `scripts/replay-module-tests.mjs` chưa có tùy chọn `--workers=1`. Quan sát (chủ sản phẩm): ảnh bị từ chối trong Bộ ảnh để lại dòng ảnh trống.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-113
