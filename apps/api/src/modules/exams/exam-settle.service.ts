@@ -6,7 +6,7 @@ import {
   gradeSet,
   scorePercent,
   setContentSchema,
-  vnDay,
+  vnDayStart,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
 import { CLOCK, type Clock } from '../../common/ports/index.js';
@@ -27,6 +27,11 @@ import { logExam } from './exams.log.js';
 
 export const SETTLE_JOB = 'exams.settle';
 const GRACE = EXAM_LIMITS.graceMs;
+
+/** Whether the row was a member at `at`, by the Clock times of its periods — not Mongo's `createdAt` (AC-13.3). */
+const memberAt = (m: MemberDoc, at: Date): boolean =>
+  ((m.addedAt ?? vnDayStart(m.joinedAt)) <= at && (!m.removedAt || m.removedAt > at)) ||
+  (m.history ?? []).some((h) => h.from <= at && h.to > at);
 
 export const examContent = (exam: Pick<ExamDoc, 'content'>): ExerciseSetContent => {
   const parsed = setContentSchema.safeParse(exam.content);
@@ -140,15 +145,11 @@ export class ExamSettleService implements OnModuleInit {
       .find({ examId: exam._id, status: 'doing' })
       .lean<ExamAttemptDoc[]>();
     for (const a of doing) await this.autoSubmit(workspaceId, exam, a);
-    const closeDay = vnDay(closesAt);
-    const rows = await scoped(this.members, workspaceId)
-      .find({
-        classId: { $in: exam.classIds },
-        createdAt: { $lte: closesAt },
-        joinedAt: { $lte: closeDay },
-        $or: [{ removedAt: null }, { removedAt: { $gt: closesAt } }],
-      })
-      .lean<MemberDoc[]>();
+    const rows = (
+      await scoped(this.members, workspaceId)
+        .find({ classId: { $in: exam.classIds } })
+        .lean<MemberDoc[]>()
+    ).filter((m) => memberAt(m, closesAt));
     const submitted = new Set(
       (
         await scoped(this.attempts, workspaceId)
