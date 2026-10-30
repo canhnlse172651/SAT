@@ -373,8 +373,9 @@ export class LearnExamsService {
   }
 
   /**
-   * A question image through its signed link: only for the HV it was signed for, who can still see the exam and has an
-   * attempt (the links are handed out with the attempt and with the revealed answers), and only for a file the exam uses.
+   * A question image through its signed link: only for the HV it was signed for, only for a file the exam uses, and
+   * only while that HV's attempt is in progress or once the answers are revealed (AC-16.3, NFR-7) — a link kept after
+   * submitting does not show the questions before then.
    */
   async image(
     p: AuthPrincipal,
@@ -383,8 +384,13 @@ export class LearnExamsService {
     signed: { exp: number; sig: string },
   ): Promise<void> {
     if (!this.links.verify(p, learnBase(id), fileId, signed.exp, signed.sig)) throw notFound();
-    const { exam, attempt } = await this.context(p, id);
+    const { exam, attempt, now } = await this.context(p, id);
     if (!attempt || !setFileIds(examContent(exam)).includes(fileId)) throw notFound();
+    if (attempt.status === 'doing') return;
+    const revealed =
+      stateOf(exam, now) === 'closed' &&
+      !(await scoped(this.attempts, p.workspaceId).exists({ examId: exam._id, status: 'doing' }));
+    if (!revealed) throw notFound();
   }
 
   /** Still a current member of an assigned class (AC-12.4: an ended class counts; AC-12.5: removal does not). */

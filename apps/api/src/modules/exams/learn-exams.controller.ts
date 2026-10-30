@@ -52,7 +52,8 @@ export class LearnExamsController {
     const row = await this.files.find(p.workspaceId, fileId);
     const found = row ? await this.storage.get(fileId) : null;
     if (!row || !found) throw notFound();
-    res.setHeader('Cache-Control', 'private, max-age=300');
+    // Never kept by the browser: access ends with the attempt (AC-16.3), and another account may use the same device.
+    res.setHeader('Cache-Control', 'private, no-store');
     return new StreamableFile(found.stream, {
       type: row.contentType,
       length: row.size,
