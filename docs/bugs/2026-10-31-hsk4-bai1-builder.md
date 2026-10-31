@@ -28,7 +28,7 @@ Mức: Chặn / Cao / Trung bình / Thấp / Góp ý UX. Trạng thái: Mở / C
 |----|----------|-----|-------|------------|
 | UI-01 | T21 (Web) | Trung bình | "Xem như học viên" không full page: nội dung nằm trong một khung viền giới hạn 1100 px. Quyết định: giữ khung GV, bỏ viền và giới hạn (V25-3). | Đã sửa (0d501eb) |
 | UI-02 | T21 (Mobile), S03 | Cao | Cuộn ngang được trong khung điện thoại: nút "Luyện tập: {tên bộ}" cuối bước không xuống dòng (443 px trong khung 360 px). Ảnh hưởng cả S03 thật của HV. | Đã sửa (dd1b14a) |
-| UI-03 | T07 | Góp ý UX | "Thêm bước học" / "Thêm bộ bài tập" / "Thêm sau" phải mở modal giữa màn hình. Hiện mục mới nằm cuối danh sách dài, phải cuộn xuống tìm. Quyết định: mục được tạo Nháp ngay, soạn trong modal (V25-1). | Chờ duyệt spec 002/004/005 |
-| UI-04 | T07 | Góp ý UX | Thêm tab "Nháp" để quản lý các mục Nháp của Bài: Sửa trong modal, Xuất bản, Xóa, xuất bản nhiều mục (V25-2). | Chờ duyệt spec 002/004/005 |
+| UI-03 | T07 | Góp ý UX | "Thêm bước học" / "Thêm bộ bài tập" / "Thêm sau" phải mở modal giữa màn hình. Hiện mục mới nằm cuối danh sách dài, phải cuộn xuống tìm. Quyết định: mục được tạo Nháp ngay, soạn trong modal (V25-1). | Đã làm (c3d4258), chờ QA |
+| UI-04 | T07 | Góp ý UX | Thêm tab "Nháp" để quản lý các mục Nháp của Bài: Sửa trong modal, Xuất bản, Xóa, xuất bản nhiều mục (V25-2). | Đã làm (c3d4258), chờ QA |
 
 Thứ tự làm theo chủ dự án: UI-03, UI-04 (modal, tab Nháp) trước, sau đó BUG-01 … BUG-04.

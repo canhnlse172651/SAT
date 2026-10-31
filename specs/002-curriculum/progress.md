@@ -148,3 +148,21 @@
   Verdict PASS, `sdd set-status 002 verified`.
 - Next: manual TC-073 (NFR-5), TC-074 (NFR-7) by a human; `/sdd-ship`.
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002`.
+
+## Handoff 2026-10-31 — V25 (T043, T044)
+- Status: 002-curriculum implementing · 26/26 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: c3d4258 — T07 item dialog (REQ-20): "Thêm bước học" / "Thêm bộ bài tập" / "Thêm sau" create the Nháp
+  item then open its editor in a centred `Dialog` "Bước học mới · Bước {n}" / "Bộ bài tập mới · Bộ {n}" (focus in the name
+  field; save / "Xuất bản" / "Xóa" only; stays open after saving; Esc / "Đóng" keep edits; focus back to the opener or the
+  selected tab; delete closes it). Meanwhile the list shows a collapsed group "Bước học {n} (đang soạn trong hộp thoại)".
+  Tab "Nháp" (REQ-21, `DraftsTab.tsx`): groups "Bài học" / "Bài tập", list items "Bước {n} · {tên}" with saved time,
+  "Chưa lưu", "Sẵn sàng xuất bản" / "Chưa sẵn sàng: {lý do}", "Sửa" (dialog "Sửa … · …"), "Xuất bản", "Xóa", the row's
+  last notice; toolbar Bài publish; empty state. Walked in `npm run dev` (add, Thêm sau, Esc, Đóng, Sửa, publish ready /
+  blocked, delete from row and from dialog incl. "Hủy"): as specified, 0 console errors. lint, typecheck, test apps/web
+  150/150, build green. Earlier today: 0d501eb T21 Web without frame (V25-3), dd1b14a practice buttons wrap (no sideways scroll).
+- In progress: —
+- Next: `/test-module 002` trong phiên mới — chạy TC-027, TC-082 … TC-093 và hồi quy toàn bộ (mọi script thêm mục rồi sửa tại
+  chỗ giờ gặp hộp thoại: sửa locator / bấm "Đóng", không đổi kết quả mong đợi). 004 / 005 chờ duyệt V25 (AC-1.10, AC-1.16)
+  rồi cập nhật test-cases của chúng.
+- Blockers / questions: inside a Nháp row the set notice's issue list adds nested `listitem`s — scope row locators by name.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002`.
