@@ -130,3 +130,13 @@
 - Blockers / questions: 005 AC-12.5 chỉ yêu cầu liệt kê lỗi "Câu <số>: <lỗi>"; prototype T09 dùng "<b>Chưa thể xuất bản:</b>" — nếu chọn câu
   chữ của 005/prototype thì phải sửa 002 AC-9.2 và TC-033/TC-081 (spec change), không sửa script.
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-033` và `… TC-081` (một id mỗi lần trên Windows).
+
+## Handoff 2026-10-31 — /module 002 (fix mode, T042)
+- Status: 002-curriculum implementing · 24/24 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: T042 (AC-9.2). Publishing an incomplete set now shows the headline "Không thể xuất bản — Chưa hoàn chỉnh: {vấn đề đầu tiên}"
+  (`SetNotices.tsx`, kind `issues` with `publishing`), the per-question list "Câu <số>: <lỗi>" (005 AC-12.5) stays below it. Replays TC-033, TC-081: Pass.
+  lint (only excluded paths), typecheck, test apps/web 145/145, build green.
+- In progress: —
+- Next: `/test-module 002` — chạy lại TC-033, TC-081.
+- Blockers / questions: 005 scripts TC-057 and TC-142 locate the alert by `hasText: 'Chưa thể xuất bản:'` — QA of 005 must re-locate (locator only).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-033` và `… TC-081` (một id mỗi lần).

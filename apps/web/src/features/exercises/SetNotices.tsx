@@ -55,7 +55,11 @@ export function SetNoticeView({
       return (
         <div className="st-notice st-notice--danger" role="alert">
           <div>
-            <strong>{notice.publishing ? 'Chưa thể xuất bản:' : 'Chưa lưu được:'}</strong>
+            <strong>
+              {notice.publishing
+                ? `Không thể xuất bản — Chưa hoàn chỉnh: ${notice.issues[0] ?? ''}`
+                : 'Chưa lưu được:'}
+            </strong>
             <ul className="ex-issues">
               {notice.issues.map((line) => (
                 <li key={line}>{line}</li>
