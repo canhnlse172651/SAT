@@ -262,8 +262,7 @@
   grid-template-columns: 1fr 2fr;
   gap: var(--sp-2);
 }
-.xm-lobby__acts .btn,
-.xm-take__nav .btn {
+.xm-lobby__acts .btn {
   min-height: 44px;
 }
 
@@ -272,60 +271,134 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  padding: 0 var(--sp-4) var(--sp-6, 32px);
+  min-height: 100%;
+  padding: var(--sp-3) var(--sp-4) 0;
 }
-.xm-take__bar {
-  /* NFR-8: the countdown stays visible while scrolling a long question. */
-  position: sticky;
-  top: 0;
-  z-index: 10;
+/* The page fills the content area and the footer pins to its bottom edge, so no vertical padding around it (V26-3). */
+.hv-body:has(> .xm-take) {
+  padding-block: 0;
+}
+
+/* Name and countdown in the shell header (V26-3; NFR-8: always visible while scrolling). */
+.xm-head {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-2) 0;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  gap: var(--sp-3);
+  min-width: 0;
 }
-.xm-take__name {
-  flex: 1;
-  margin: 0;
+.xm-head__name {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .xm-timer {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-2);
-  border-radius: var(--r-pill, 999px);
+  padding: var(--sp-1) var(--sp-3);
   border: 1px solid var(--border);
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md, 16px);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 700;
 }
 .xm-timer--warn {
-  color: var(--st-pending, var(--text));
-  border-color: currentColor;
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn-text);
 }
 .xm-timer--danger {
-  color: var(--st-danger, var(--text));
-  border-color: currentColor;
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
-.xm-take__status {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-2);
+/* On the phone header (dark) the neutral pill turns light-on-dark; warn / danger keep their fills. */
+.hv-head .xm-timer:not(.xm-timer--warn, .xm-timer--danger) {
+  border-color: var(--on-dark-line);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--on-dark);
+}
+@media (min-width: 1024px) {
+  .hv-head .xm-timer:not(.xm-timer--warn, .xm-timer--danger) {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
 }
 .xm-take__notice {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
 }
-.xm-take__nav {
+
+/* Footer: position + save state, then Câu trước / Câu sau / Nộp bài, pinned to the bottom (V26-3). */
+.xm-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--sp-2);
+  margin: auto calc(-1 * var(--sp-4)) 0;
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -6px 16px -12px rgba(27, 35, 51, 0.35);
+}
+.xm-foot__status {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.xm-foot__nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--sp-2);
+}
+.xm-foot__nav .btn {
+  min-height: 44px;
+  padding-inline: var(--sp-2);
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .hv-shell .xm-take {
+    padding-inline: 0;
+  }
+  .hv-shell .xm-foot {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-inline: -28px;
+    padding: var(--sp-3) 28px;
+  }
+  .hv-shell .xm-foot__status {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    font-size: var(--fs-base);
+  }
+  .hv-shell .xm-foot__nav {
+    grid-template-columns: repeat(2, auto) minmax(160px, auto);
+    gap: var(--sp-2);
+  }
+  .hv-shell .xm-foot__submit {
+    margin-left: var(--sp-4);
+  }
+  .hv-shell .xm-foot__nav .btn {
+    padding-inline: var(--sp-4);
+  }
 }
 .xm-take .ex-board__no {
   min-width: 44px;

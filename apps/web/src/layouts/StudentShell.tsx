@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, type IconName } from '../components';
 import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
+import { ShellHeaderSlot } from './shell-header-slot';
 import './layouts.css';
 
 const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[] = [
@@ -16,11 +18,13 @@ const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[]
  * HV shell. Phones (prototype `.hv-shell`): dark app bar with the screen name, content, tab bar.
  * From 1024 px (V26-1): the same parts laid out like the GV shell — sidebar with brand, the tab bar as its menu and
  * the HV's name; top bar with the screen name; wide content. The brand and name are hidden on phones.
+ * Pages may add to the header after the screen name through `ShellHeaderExtra` (V26-3).
  */
 export function StudentShell() {
   const workspace = useSessionStore((s) => s.workspace);
   const name = useSessionStore((s) => s.user?.displayName ?? '');
   const screen = useCurrentScreen();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   return (
     <div className="hv-shell">
       <div className="hv-brand gv-logo">
@@ -37,6 +41,7 @@ export function StudentShell() {
         <h1 className="hv-head__title">
           {screen?.id === 'A05' ? 'Không tìm thấy' : (screen?.name ?? '')}
         </h1>
+        <div className="hv-head__extra" ref={setSlot} />
       </header>
       <nav aria-label="Thanh tab" className="hv-tabbar">
         {STUDENT_NAV.map((item) => (
@@ -53,7 +58,9 @@ export function StudentShell() {
         </div>
       </div>
       <main className="hv-body">
-        <Outlet />
+        <ShellHeaderSlot.Provider value={slot}>
+          <Outlet />
+        </ShellHeaderSlot.Provider>
       </main>
     </div>
   );

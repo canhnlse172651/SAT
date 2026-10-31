@@ -240,6 +240,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* What a page adds to the header (V26-3, ShellHeaderExtra): on phones it replaces the screen name visually. */
+.hv-head__extra {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  padding-right: 12px;
+}
+.hv-head__extra:empty {
+  display: none;
+}
+.hv-head:has(.hv-head__extra:not(:empty)) .hv-head__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
 .hv-body {
   grid-area: body;
   position: relative;
@@ -332,6 +350,19 @@
   .hv-head__title {
     padding-left: 0;
     font-size: 20px;
+  }
+  /* With page content in the header the screen name stays, followed by that content. */
+  .hv-head:has(.hv-head__extra:not(:empty)) .hv-head__title {
+    position: static;
+    flex: none;
+    width: auto;
+    height: auto;
+    clip: auto;
+  }
+  .hv-head__extra {
+    margin-left: 16px;
+    padding: 0 0 0 16px;
+    border-left: 1px solid var(--border);
   }
   .hv-tabbar {
     flex-direction: column;

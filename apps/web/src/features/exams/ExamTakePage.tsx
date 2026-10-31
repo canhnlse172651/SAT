@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Icon, Skeleton } from '../../components';
+import { ShellHeaderExtra } from '../../layouts/shell-header';
 import { NOT_FOUND_PATH } from '../../lib/home-path';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
@@ -95,13 +96,15 @@ export function ExamTakePage() {
   if (r?.kind === 'submitted' && r.auto && !seenAuto)
     return (
       <div className="xm-take" data-screen="S08">
-        <div className="xm-take__bar">
-          <p className="xm-take__name strong">{view.exam.name}</p>
-          <span className="xm-timer xm-timer--danger" role="timer" aria-label="Thời gian còn lại">
-            <Icon name="clock" size={16} />
-            00:00
+        <ShellHeaderExtra>
+          <span className="xm-head">
+            <span className="xm-head__name">{view.exam.name}</span>
+            <span className="xm-timer xm-timer--danger" role="timer" aria-label="Thời gian còn lại">
+              <Icon name="clock" size={16} />
+              00:00
+            </span>
           </span>
-        </div>
+        </ShellHeaderExtra>
         <div className="cls-callout cls-callout--warn xm-take__notice" role="alert">
           <p className="strong">{M.autoSubmitted(new Date(r.submittedAt))}</p>
           <p>Mọi ô trả lời đã khóa.</p>
@@ -315,10 +318,13 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
 
   return (
     <div className="xm-take" data-screen="S08">
-      <div className="xm-take__bar">
-        <p className="xm-take__name strong">{name}</p>
-        {timer}
-      </div>
+      {/* V26-3: name and countdown live in the shell header, always visible (NFR-8). */}
+      <ShellHeaderExtra>
+        <span className="xm-head">
+          <span className="xm-head__name">{name}</span>
+          {timer}
+        </span>
+      </ShellHeaderExtra>
       {autoAt && (
         <div className="cls-callout cls-callout--warn xm-take__notice" role="alert">
           <p className="strong">{M.autoSubmitted(autoAt)}</p>
@@ -367,20 +373,6 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
           </button>
         ))}
       </nav>
-      <div className="xm-take__status">
-        <span className="small strong">
-          Câu {index + 1}/{qs.length}
-        </span>
-        <span className="small muted" role="status" aria-live="polite">
-          {offline
-            ? M.unsaved(pending.length)
-            : saveState === 'saving'
-              ? M.saving
-              : savedAt
-                ? M.savedAtHms(formatVnHms(savedAt))
-                : ''}
-        </span>
-      </div>
       {q && (
         <div className="xm-question">
           <QuestionView
@@ -392,19 +384,38 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
           />
         </div>
       )}
-      <div className="ex-learn__nav xm-take__nav">
-        <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
-          ‹ Câu trước
-        </Button>
-        {index < qs.length - 1 ? (
-          <Button variant="outline" onClick={() => go(index + 1)}>
+      {/* V26-3: one footer pinned to the bottom of the screen — position, save state, moving and submitting. */}
+      <div className="xm-foot">
+        <p className="xm-foot__status">
+          <span className="strong">
+            Câu {index + 1}/{qs.length}
+          </span>
+          <span className="muted" role="status" aria-live="polite">
+            {offline
+              ? M.unsaved(pending.length)
+              : saveState === 'saving'
+                ? M.saving
+                : savedAt
+                  ? M.savedAtHms(formatVnHms(savedAt))
+                  : ''}
+          </span>
+        </p>
+        <div className="xm-foot__nav">
+          <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
+            ‹ Câu trước
+          </Button>
+          <Button variant="outline" disabled={index >= qs.length - 1} onClick={() => go(index + 1)}>
             Câu sau ›
           </Button>
-        ) : null}
-        <Button disabled={frozen || submitting} onClick={() => setConfirming(true)}>
-          <Icon name="send" size={16} />
-          Nộp bài
-        </Button>
+          <Button
+            className="xm-foot__submit"
+            disabled={frozen || submitting}
+            onClick={() => setConfirming(true)}
+          >
+            <Icon name="send" size={16} />
+            Nộp bài
+          </Button>
+        </div>
       </div>
 
       <ConfirmDialog
