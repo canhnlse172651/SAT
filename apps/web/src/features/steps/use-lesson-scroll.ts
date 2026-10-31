@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { smoothScrollTo } from '../../lib/smooth-scroll';
 import { prefersReducedMotion } from '../../lib/use-media-query';
 
 /** Gap kept above a step's title when it is brought to the top of the content area (AC-14.12). */
@@ -61,9 +62,8 @@ export function useLessonScroll(
   const pinned = useRef<string | null>(initial);
   /** Step kept at the top while content above changes size, until the HV scrolls. */
   const anchor = useRef<string | null>(initial);
-  /** A smooth scroll to this step is running: corrected once it settles. */
-  const settling = useRef<string | null>(null);
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Cancels the running capped smooth scroll to a chosen step, if any. */
+  const cancelSmooth = useRef<(() => void) | null>(null);
   const opened = useRef(false);
   /** Last scroll position of the page's scrolling element: a layout change may swap that element (T21 phone frame). */
   const lastTop = useRef(0);
@@ -100,8 +100,15 @@ export function useLessonScroll(
       const root = scrollRootOf(page);
       const top = targetOf(root, id);
       if (top === null) return;
-      if (smooth && !prefersReducedMotion()) root.scrollTo({ top, behavior: 'smooth' });
-      else root.scrollTop = top;
+      cancelSmooth.current?.();
+      cancelSmooth.current = null;
+      if (smooth && !prefersReducedMotion()) {
+        // Capped animation; the target is re-measured each frame so it lands exactly (lazy media above may resize).
+        const cancel = smoothScrollTo(root, () => targetOf(root, id), () => {
+          if (cancelSmooth.current === cancel) cancelSmooth.current = null;
+        });
+        cancelSmooth.current = cancel;
+      } else root.scrollTop = top;
     },
     [page, targetOf],
   );
@@ -143,20 +150,11 @@ export function useLessonScroll(
     const onScroll = () => {
       lastTop.current = root.scrollTop;
       if (!frame) frame = requestAnimationFrame(spy);
-      if (settling.current) {
-        if (settleTimer.current) clearTimeout(settleTimer.current);
-        settleTimer.current = setTimeout(() => {
-          // Images above may have loaded during the animation: put the chosen step exactly at the top.
-          const id = settling.current;
-          settling.current = null;
-          if (id && pinned.current === id) jump(id, false);
-        }, 160);
-      }
     };
     const byHand = () => {
       pinned.current = null;
       anchor.current = null;
-      settling.current = null;
+      cancelSmooth.current?.();
       if (!frame) frame = requestAnimationFrame(spy);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -176,7 +174,7 @@ export function useLessonScroll(
     spy();
     return () => {
       if (frame) cancelAnimationFrame(frame);
-      if (settleTimer.current) clearTimeout(settleTimer.current);
+      cancelSmooth.current?.();
       target.removeEventListener('scroll', onScroll);
       root.removeEventListener('wheel', byHand);
       root.removeEventListener('touchmove', byHand);
@@ -232,7 +230,6 @@ export function useLessonScroll(
     (id: string) => {
       pinned.current = id;
       anchor.current = null;
-      settling.current = id;
       setCurrent(id);
       jump(id, true);
       // NFR-7: keyboard focus on the step title, without a second scroll.

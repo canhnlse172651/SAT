@@ -218,3 +218,13 @@
 - Blockers / questions: TC-098 is measured with smooth scrolling on and Playwright trace off (`test.use({ ...SMOOTH, trace: 'off' })` in the
   script): the replay config's trace, even without DOM snapshots, still halves the measured frame rate (30 vs 60 fps p95).
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-098`
+
+- 2026-10-31 T066 ✅ TOC jumps use a capped (400 ms) ease-in-out rAF scroll (`lib/smooth-scroll.ts`, target re-measured every frame, cancelled by wheel/touch/keys/new choice, instant with reduced motion) instead of the browser smooth scroll — tests: web 149/149; TC-098 replay x3 jump 825–868 ms p95, fps 60.
+
+## Handoff 2026-10-31 16:30 — /module 004 (fix TC-098)
+- Status: 004-lessons-flashcards implementing · 33/33 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: T066 — fixes TC-098 step 2 (NFR-1 jump). Replays: TC-098 x3 Pass (open 2289/2024/2000, jump 858/825/868, fps p95 60), TC-053/123/124/125/127/128 Pass.
+- In progress: —
+- Next: `/test-module 004` — chạy lại TC-098.
+- Blockers / questions: —
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-098`
