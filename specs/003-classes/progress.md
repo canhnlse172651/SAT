@@ -89,3 +89,18 @@
 - Blockers / questions: tooling only — Playwright configs hard-code port 4173 (an uncommitted `SAT_E2E_PORT` override stays in the
   worktree, not committed); `replay-module-tests.mjs` breaks on Windows with ≥ 2 TC ids; 003 replays need `--workers=1`.
 - Verify with: PORT=4183 SAT_E2E_PORT=4183 npx playwright test -c playwright.modules.config.ts --workers=1 (with SAT_MODULE_TEST_DIR / SAT_MODULE_RUN_DIR, server: PORT=4183 node tests/e2e/server.mjs)
+
+## Handoff 2026-10-31 — /module 003 (fix mode, V24)
+- Status: 003-classes implementing · 31/31 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: T062 (V24-3). S11 rows keep their number for "Đã hoàn thành" sets (no ✓ icon; the `is-ok` tint stays) in
+  `LessonUnitPage.tsx`. The score text was already "Đã hoàn thành · 8 / 10" (005 AC-17.5) — TC-030 (3 / 4), TC-053 (4 / 5), TC-063 (8 / 10)
+  and TC-079 (… / …) now say so. NFR-6: the shared `Pagination` (used by S11 via `SetList`, S05/S06 `QuestionPages`, S06 review, T05, T04 pickers,
+  Học viên) keeps keyboard focus inside the pager after a change made from it and moves it to the current page number when the used button
+  is disabled or gone; tests added first in `Pagination.test.tsx`. New test cases TC-097 (numbers of submitted sets) and TC-098 (focus after
+  the last / first page); TC-030, TC-053, TC-063, TC-079, TC-097, TC-098 are "Chưa chạy".
+- In progress: —
+- Next: `/test-module 003` — chạy lại TC-030, TC-053, TC-063, TC-079, TC-097, TC-098 (script mới cho TC-097, TC-098); TC-090 (thủ công) nay kiểm cả tiêu điểm.
+- Blockers / questions: saved scripts of TC-030, TC-053, TC-063, TC-079 expect "x/y" or "3/4" texts — QA must align them to "x / y". Build /
+  e2e / test:modules were not run (QA of 004 was using apps/*/dist) — pending. `run test` here: the mongod-based API files fail to start
+  mongod (fassert) in this environment, and 2 tests fail from the user's uncommitted `packages/shared/src/api/session.test.ts` (not related).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 003 TC-063` (one id at a time on Windows)

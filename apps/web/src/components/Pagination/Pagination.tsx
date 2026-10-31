@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { cx } from '../cx';
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons';
 import './Pagination.css';
@@ -24,16 +25,33 @@ function pageItems(page: number, count: number): Array<number | null> {
 }
 
 export function Pagination({ page, pageCount, onChange, className }: PaginationProps) {
+  const nav = useRef<HTMLElement>(null);
+  const used = useRef(false);
+  // NFR-6 (003): after a page change made from the pager, keyboard focus stays in it; when the button just used is now
+  // disabled or gone (e.g. "Trang sau" on the last page), it moves to the current page number.
+  useEffect(() => {
+    if (!used.current) return;
+    used.current = false;
+    const active = document.activeElement;
+    const inside = active instanceof HTMLButtonElement && nav.current?.contains(active);
+    if (!inside || active.disabled) {
+      nav.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+    }
+  }, [page]);
   if (pageCount <= 1) return null;
   const items = pageItems(page, pageCount);
+  const go = (p: number) => {
+    used.current = true;
+    onChange(p);
+  };
   return (
-    <nav aria-label="Phân trang" className={cx('pager', className)}>
+    <nav ref={nav} aria-label="Phân trang" className={cx('pager', className)}>
       <button
         type="button"
         className="pager__btn"
         aria-label="Trang trước"
         disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
+        onClick={() => go(page - 1)}
       >
         <ChevronLeftIcon />
       </button>
@@ -49,7 +67,7 @@ export function Pagination({ page, pageCount, onChange, className }: PaginationP
             className="pager__btn"
             aria-label={`Trang ${item}`}
             aria-current={item === page ? 'page' : undefined}
-            onClick={() => onChange(item)}
+            onClick={() => go(item)}
           >
             {item}
           </button>
@@ -60,7 +78,7 @@ export function Pagination({ page, pageCount, onChange, className }: PaginationP
         className="pager__btn"
         aria-label="Trang sau"
         disabled={page >= pageCount}
-        onClick={() => onChange(page + 1)}
+        onClick={() => go(page + 1)}
       >
         <ChevronRightIcon />
       </button>

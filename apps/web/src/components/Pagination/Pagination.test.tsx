@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Pagination } from './Pagination';
 
@@ -40,5 +41,42 @@ describe('Pagination', () => {
   it('renders nothing for a single page', () => {
     const { container } = render(<Pagination page={1} pageCount={1} onChange={() => {}} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  describe('keyboard focus (003 NFR-6)', () => {
+    function Harness({ count }: { count: number }) {
+      const [page, setPage] = useState(1);
+      return <Pagination page={page} pageCount={count} onChange={setPage} />;
+    }
+
+    it('stays on "Trang sau" while it is still usable', async () => {
+      render(<Harness count={3} />);
+      screen.getByRole('button', { name: 'Trang sau' }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('button', { name: 'Trang 2' })).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('button', { name: 'Trang sau' })).toHaveFocus();
+    });
+
+    it('moves to the current page number when the used button becomes disabled', async () => {
+      render(<Harness count={2} />);
+      screen.getByRole('button', { name: 'Trang sau' }).focus();
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('button', { name: 'Trang sau' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Trang 2' })).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      await userEvent.click(screen.getByRole('button', { name: 'Trang trước' }));
+      expect(screen.getByRole('button', { name: 'Trang trước' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Trang 1' })).toHaveFocus();
+    });
+
+    it('keeps focus inside the pager when the used page number disappears', async () => {
+      render(<Harness count={20} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Trang 2' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Trang 3' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Trang 20' }));
+      expect(screen.getByRole('button', { name: 'Trang 20' })).toHaveFocus();
+      await userEvent.click(screen.getByRole('button', { name: 'Trang 1' }));
+      expect(screen.getByRole('navigation', { name: 'Phân trang' }).contains(document.activeElement)).toBe(true);
+    });
   });
 });

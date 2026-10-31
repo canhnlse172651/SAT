@@ -78,9 +78,8 @@ function SetRow({
       // AC-19.11: going back to S11 reopens the page holding this set.
       onClick={() => replaceAddress(setListPath(classId, lessonId, set.id))}
     >
-      <span className={`hv-row__no ${done ? 'is-ok' : ''}`}>
-        {done ? <Icon name="check" size={14} /> : n}
-      </span>
+      {/* AC-19.3: every set keeps its number over the whole list; the status never replaces it. */}
+      <span className={`hv-row__no ${done ? 'is-ok' : ''}`}>{n}</span>
       <span className="hv-row__main">
         <span className="hv-row__title">{set.title}</span>
         <span className="hv-row__chips">
