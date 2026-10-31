@@ -2,12 +2,12 @@
 id: 002
 slug: curriculum
 title: Curriculum & Lessons
-status: clarified
+status: implementing
 branch: feat/002-curriculum
 created: 2026-10-18
 updated: 2026-10-31
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-10-31
 reopened_reason: V24: AI Duyệt changed-content message unified with 005/010; AC-19.4/AC-9.2 reason clarified
 ---
 

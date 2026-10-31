@@ -93,17 +93,23 @@ export class AiReplaceService {
     if (section === 'lesson') {
       // 004 AC-9.3: every issue of every step and block, nothing stored when there is one.
       const lines: string[] = [];
+      // AC-19.4: "Không thể duyệt: <tên bước> — <lý do của 004>" for the first problem.
+      let first: string | null = null;
       const contents = items.map((it, i) => {
         const parsed = stepContentSchema.safeParse(it.content);
         if (!parsed.success) {
           lines.push(`Bước ${i + 1} · nội dung không hợp lệ`);
+          first ??= `${it.title.trim() || '(chưa có tên)'} — nội dung không hợp lệ`;
           return null;
         }
-        for (const issue of stepIssues(it.title, parsed.data)) lines.push(issueLine(i + 1, issue));
+        for (const issue of stepIssues(it.title, parsed.data)) {
+          lines.push(issueLine(i + 1, issue));
+          first ??= `${it.title.trim() || '(chưa có tên)'} — ${issueLine(i + 1, issue).replace(/^Bước \d+ · /, '')}`;
+        }
         return parsed.data;
       });
-      if (lines.length) {
-        throw new AppError(422, E.NOT_READY, `Không thể duyệt: ${lines[0]}`, { issues: lines });
+      if (first) {
+        throw new AppError(422, E.NOT_READY, `Không thể duyệt: ${first}`, { issues: lines });
       }
       return contents;
     }
@@ -288,9 +294,8 @@ export class AiReplaceService {
         questions,
       );
       if (preview.token !== token) {
-        // 005 AC-13.12 words the Bài tập refusal its own way.
-        const message = section === 'exercise' ? AI_SET_MESSAGES.changed : M.sectionChanged;
-        throw new AppError(409, E.SECTION_CHANGED, message, preview);
+        // V24-1: one wording for both sections (002 AC-19.5, 005 AC-13.12, 010).
+        throw new AppError(409, E.SECTION_CHANGED, M.sectionChanged, preview);
       }
       // 005 AC-13.1: the step link 010 set is kept only while that step is in the Bài học section.
       const steps = new Set(sectionItems(lesson, 'lesson').map((i) => String(i._id)));
@@ -350,11 +355,7 @@ export class AiReplaceService {
       });
       return this.lessonsService.dto(p, updated);
     }
-    throw new AppError(
-      409,
-      E.SECTION_CHANGED,
-      section === 'exercise' ? AI_SET_MESSAGES.changed : M.sectionChanged,
-    );
+    throw new AppError(409, E.SECTION_CHANGED, M.sectionChanged);
   }
 }
 

@@ -101,3 +101,19 @@
     mô tả trình soạn tạm thời và định dạng nội dung cũ.
 - Blockers / questions: TC-047/TC-048 là xung đột giữa 002 (AC-19.4, AC-19.5) và 004/005 — cần quyết định câu chữ nào thắng.
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-033` (và TC-047, TC-048; một id mỗi lần trên Windows).
+
+## Handoff 2026-10-31 — /module 002 (fix mode, V24)
+- Status: 002-curriculum implementing · 23/23 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: T041 (V24-1, V24-2). AI "Duyệt" blocked by an incomplete item now answers "Không thể duyệt: <tên mục> — <lý do của 004/005>"
+  (Bài học: step title + 004's issue without the "Bước n ·" prefix, e.g. "Bước AI 2 — Khối 1 · Văn bản: chưa có chữ"; Bài tập already named the set);
+  `CURRICULUM_MESSAGES.sectionChanged` is now "Nội dung của Bài đã thay đổi. Hãy xem lại danh sách trước khi duyệt." and both sections use it
+  (AC-19.5). AC-9.2 needed no code (reason verbatim from 004/005; an empty set title is stopped first by 005's "Chưa lưu được: …").
+  test-cases.md: TC-033 (B1 reason verbatim from 004, B3 titled set without questions → 005's reason), TC-038 (real class of hv1), TC-047
+  (name + 004/005 reason, both sections), TC-048 (new wording, both sections) re-worded; new TC-081 (AC-9.2 precedence: empty title → "Chưa lưu được:",
+  no "Không thể xuất bản"). All five are "Chưa chạy".
+- In progress: —
+- Next: `/test-module 002` — chạy lại TC-033, TC-038, TC-047, TC-048, TC-081 (TC-081 cần script mới).
+- Blockers / questions: scripts under testing/e2e still assert the old texts of TC-033 (B1, B3), TC-047 and TC-048 — QA must update them to the
+  re-worded test cases. The "Dữ liệu và tài khoản dùng chung" / "Chi tiết đã xây dựng" sections of test-cases.md still describe the old temporary
+  editor (not touched this session). Build / e2e / test:modules were not run (QA of 004 was using apps/*/dist) — pending.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-047` (one id at a time on Windows)

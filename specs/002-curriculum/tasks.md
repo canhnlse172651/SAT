@@ -50,3 +50,5 @@ foundation files touched by [infra] tasks keep their Vitest tests.
 ## Phase 6: V23 UI ôn tập (2026-10-31, V23-2)
 
 - [x] T040 REQ-16 T21 renders the HV components: "Bài học" tab = the S03 lesson page with its TOC, "Bài tập" tab = the S11 list of sets (10 per page when > 10) where a set opens like S05 (5-question pages, no "Nộp bài") with "Về danh sách bộ bài tập" back to the same list page; "Web" / "Mobile" (375 px frame) keeps tab, step in view, list page, open set, its page, tried answers and the drafts switch (AC-16.3, AC-16.7, AC-16.9) — files: `apps/web/src/features/curriculum/PreviewPage.tsx`, `apps/web/src/features/curriculum/curriculum.css`, `apps/web/src/features/classes/SetList.tsx`
+
+- [x] T041 REQ-9, REQ-19 V24 (V24-1, V24-2): AI "Duyệt" blocked by an incomplete item says "Không thể duyệt: <tên mục> — <lý do của 004/005>"; one "Nội dung của Bài đã thay đổi…" message for both sections; AC-9.2 reason verbatim from 004/005 with the editor's save-blocking first (AC-9.2, AC-19.4, AC-19.5) — files: `apps/api/src/modules/curriculum/ai-replace.service.ts`, `packages/shared/src/curriculum.ts`

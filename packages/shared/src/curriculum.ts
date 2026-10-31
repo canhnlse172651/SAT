@@ -75,7 +75,7 @@ export const CURRICULUM_MESSAGES = {
   restoredItem: 'Đã khôi phục · Đã lưu',
   saveBeforeArchive: 'Hãy lưu hoặc bỏ thay đổi trước khi lưu trữ',
   changedElsewhere: 'Dữ liệu đã thay đổi ở nơi khác. Vui lòng kiểm tra lại.',
-  sectionChanged: 'Nội dung của phần đã thay đổi. Vui lòng kiểm tra lại.',
+  sectionChanged: 'Nội dung của Bài đã thay đổi. Hãy xem lại danh sách trước khi duyệt.',
   wrongSection: 'Không thể chuyển mục sang phần khác của bài.',
   keptScores: 'Bài làm và điểm của học viên được giữ lại.',
   leaveBody: 'Các thay đổi chưa lưu sẽ bị bỏ; nội dung đã lưu không đổi.',
