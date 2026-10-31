@@ -1,7 +1,7 @@
----Pass |Pass |
+---
 feature: 004
 generated: 2026-10-26
-last_run: 2026-10-31 15:46
+last_run: 2026-10-31 16:29
 ---
 
 # Test cases — 004 Phần Bài học & Flashcard
@@ -16,7 +16,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 130 | 125 | 1 | 0 | 0 | 4 | 2026-10-31 15:46 |
+| 130 | 126 | 0 | 0 | 0 | 4 | 2026-10-31 16:29 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -198,7 +198,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 | TC-095 | AC-19.4, NFR-4 | API | GV | Bài có 3 bước | 1. Gọi preview rồi không duyệt. 2. Duyệt với token cũ sau khi thêm một bước (phần đã đổi). 3. Duyệt bản có bước chưa hợp lệ. | Mọi trường hợp phần Bài học giữ nguyên đủ 3 (hoặc 4) bước cũ, không có bước mới nào; không bao giờ có phần lẫn bước cũ / mới | — | [TC-095](testing/e2e/TC-095.spec.ts) | Pass |
 | TC-096 | AC-19.5 | E2E | GV | T07 mở ở tab 1, bước 1 có thay đổi chưa lưu | 1. Duyệt AI (dev) ở nơi khác. 2. Tab 1: "Lưu nháp" bước 1 (hoặc "Lên", "Xóa"). | Thao tác không được ghi nhận; hiện "Phần Bài học đã được thay bằng nội dung AI được duyệt lúc HH:mm. Thay đổi chưa lưu của bạn không được giữ." và tab Bài học tải lại với các bước mới | [T07](../screen-flow-design.html#T07) | [TC-096](testing/e2e/TC-096.spec.ts) | Pass |
 | TC-097 | AC-19.6 | API | GV | Bài có bước đã lưu | 1. Kiểm tra mọi điểm vào của AI (dev): chỉ `ai-approve` với `section:"lesson"`. | Không có cách nào sửa riêng một bước đã có bằng nội dung AI; duyệt luôn thay cả phần | — | [TC-097](testing/e2e/TC-097.spec.ts) | Pass |
-| TC-098 | NFR-1, NFR-2 | E2E | HV | Bài 30 bước, 300 khối (10 Video, 10 Tài liệu, 60 ảnh, 1 Hội thoại 100 dòng); bộ 200 thẻ; mạng 4G mô phỏng (10 Mbps, RTT 100 ms), 390 × 844 | 1. Từ S11 chạm bước 12; đo tới khi mục lục ("Mục lục"), tên bước 12 và khối đầu của bước 12 hiển thị; đếm byte tải xuống tới trước khi cuộn / phát. 2. "Mục lục" → chọn bước 25: đo tới khi tên bước ở đầu vùng nội dung, và từ khi trang ngừng cuộn tới khi mục 25 nổi bật. 3. Cuộn cả trang, đo khung hình. 4. Phát video. 5. Bật/tắt "Pinyin" khối 100 dòng. 6. S04: lật/chuyển thẻ; đánh dấu. | ≤ 3 s (p95); ≤ 5 MB trước khi cuộn / phát; ≤ 1 s và ≤ 300 ms (p95); ≥ 50 khung hình/giây (p95); video phát ≤ 4 s; bật/tắt ≤ 100 ms; lật/chuyển ≤ 100 ms; đánh dấu lưu ≤ 2 s | [S03](../screen-flow-design.html#S03) | [TC-098](testing/e2e/TC-098.spec.ts) | Fail |
+| TC-098 | NFR-1, NFR-2 | E2E | HV | Bài 30 bước, 300 khối (10 Video, 10 Tài liệu, 60 ảnh, 1 Hội thoại 100 dòng); bộ 200 thẻ; mạng 4G mô phỏng (10 Mbps, RTT 100 ms), 390 × 844 | 1. Từ S11 chạm bước 12; đo tới khi mục lục ("Mục lục"), tên bước 12 và khối đầu của bước 12 hiển thị; đếm byte tải xuống tới trước khi cuộn / phát. 2. "Mục lục" → chọn bước 25: đo tới khi tên bước ở đầu vùng nội dung, và từ khi trang ngừng cuộn tới khi mục 25 nổi bật. 3. Cuộn cả trang, đo khung hình. 4. Phát video. 5. Bật/tắt "Pinyin" khối 100 dòng. 6. S04: lật/chuyển thẻ; đánh dấu. | ≤ 3 s (p95); ≤ 5 MB trước khi cuộn / phát; ≤ 1 s và ≤ 300 ms (p95); ≥ 50 khung hình/giây (p95); video phát ≤ 4 s; bật/tắt ≤ 100 ms; lật/chuyển ≤ 100 ms; đánh dấu lưu ≤ 2 s | [S03](../screen-flow-design.html#S03) | [TC-098](testing/e2e/TC-098.spec.ts) | Pass |
 | TC-099 | NFR-3 | E2E | GV | Bài 30 bước, 300 khối (1 bước 50 khối gồm Từ vựng 100 từ, Hội thoại 100 dòng); Excel 200 dòng | 1. Mở T07 đo thời gian tới khi mọi bước sửa được. 2. Chuyển tab Bài tập → Bài học. 3. Nhập Excel 200 dòng. 4. Duyệt AI 15 bước thay 30 bước (30 bộ thẻ). | ≤ 2 s; ≤ 1 s; xem trước ≤ 5 s; duyệt ≤ 5 s | [T07](../screen-flow-design.html#T07) | [TC-099](testing/e2e/TC-099.spec.ts) | Pass |
 | TC-100 | NFR-7 | E2E | HV, GV | S03, S04 trên máy tính | 1. S04 chỉ dùng bàn phím: Space, ←/→, 1, 2. 2. T07: Tab tới "Thêm bước học", "Thêm sau", "Lưu nháp", "Xuất bản", "Lưu trữ", "Khôi phục", "Hiện mục lưu trữ", "Soạn bộ thẻ", "Xong"; sắp xếp bước / khối / từ / dòng / thẻ bằng nút "Lên"/"Xuống". 3. Kiểm tra nhãn công tắc "Pinyin"/"Bản dịch". | Space lật, ←/→ chuyển, 1 = Chưa thuộc, 2 = Đã thuộc; mọi điều khiển dùng được bằng bàn phím, có nhãn; công tắc đọc được trạng thái bật/tắt | [S04](../screen-flow-design.html#S04) | [TC-100](testing/e2e/TC-100.spec.ts) | Pass |
 | TC-101 | NFR-7 | Thủ công | HV | Điện thoại thật | 1. Kiểm tra tương phản WCAG AA, vùng chạm ≥ 44×44 px, phóng 200% trên S03/S04 với trình đọc màn hình. | Đạt WCAG 2.1 AA, không mất nội dung | [S03](../screen-flow-design.html#S03) | | Thủ công |
@@ -235,6 +235,13 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 ## Ghi chú lần chạy
 
 <!-- Mới nhất ở trên. -->
+
+- **2026-10-31 16:29** — /test-module 004 (agent QA) sau T066 (code 004bbb9: cuộn mục lục tự điều khiển, tối đa 400 ms), HEAD 004bbb9: TC-098
+  qua Playwright MCP (bước 1–2 trên 4G + CPU 4×) và script đo chạy lại 3 lần ([2026-10-31-1640-replay-TC-098](testing/runs/2026-10-31-1640-replay-TC-098/report.md));
+  các script cuộn / mục lục TC-053, TC-080, TC-092, TC-121 … TC-130 chạy lại một lần, 1 worker ([2026-10-31-1635-replay](testing/runs/2026-10-31-1635-replay/report.md) 13/13).
+  Báo cáo: [testing/runs/2026-10-31-1629/report.md](testing/runs/2026-10-31-1629/report.md). **126/126 Pass** (E2E + API), 4 Thủ công.
+  **TC-098** NFR-1 bước 2: MCP 477–671 ms (đo trong trang), script 793–858 ms ở p95 (cần ≤ 1 s); mọi chỉ số khác đạt. Các ca còn lại giữ kết quả
+  hồi quy toàn bộ 1600 (T066 chỉ đổi cuộn mục lục). Không đổi script; dòng đầu frontmatter của tệp này bị hỏng ở lần trước ("---Pass |Pass |") — sửa lại "---".
 
 - **2026-10-31 15:46** — /test-module 004 (agent QA) sau T065 (code 0633d24), HEAD 22aece0: TC-080 (test case đổi), TC-127 qua Playwright MCP;
   TC-098 bằng script đo (cuộn mượt bật, không trace); hồi quy toàn bộ 126 script (1 worker, [2026-10-31-1600-replay](testing/runs/2026-10-31-1600-replay/report.md)

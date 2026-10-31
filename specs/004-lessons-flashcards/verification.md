@@ -2,19 +2,19 @@
 
 ## QA — Playwright MCP
 
-- **Lần chạy:** 2026-10-31 15:46 (giờ Việt Nam), HEAD 22aece0 (code 004 = 0633d24 / T065), server e2e hermetic (`tests/e2e/server.mjs`), Chromium;
-  GV 1280 × 800, HV 390 × 844. Báo cáo: [testing/runs/2026-10-31-1546/report.md](testing/runs/2026-10-31-1546/report.md), kết quả máy đọc:
-  [results.json](testing/runs/2026-10-31-1546/results.json), ảnh: `testing/runs/2026-10-31-1546/screenshots/`.
-- **Phạm vi:** TC-080 (test case đổi: ẩn cả hai phần), TC-127 qua Playwright MCP; TC-098 (đo hiệu năng) bằng script đã lưu, cuộn mượt bật, không trace;
-  hồi quy toàn bộ 126 script với 1 worker ([2026-10-31-1600-replay](testing/runs/2026-10-31-1600-replay/report.md) 124/126), ca đỏ chạy riêng lại
-  ([1607](testing/runs/2026-10-31-1607-replay-TC-055/report.md) TC-055 Pass sau sửa locator; [1608](testing/runs/2026-10-31-1608-replay-TC-098/report.md) TC-098 Fail).
-- **Kết quả:** 125/126 ca E2E + API Pass, **1 Fail**, 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn trong test-cases.md).
-  - **TC-098** (NFR-1, bước 2): chọn một mục lục đưa tên bước lên đầu sau 2 240–2 575 ms ở p95 khi trình duyệt cuộn mượt (cần ≤ 1 s); khi trình
-    duyệt nhảy thẳng 362–447 ms. Cuộn 60 khung hình/s ở p95 và mọi chỉ số NFR-1 / NFR-2 khác đạt. Nguyên nhân khả dĩ: ứng dụng dùng
-    `scrollTo({ behavior: smooth })` của trình duyệt (`use-lesson-scroll.ts:103`), hiệu ứng dài theo quãng đường.
-- **Script:** TC-080 cập nhật theo test case; TC-098 `test.use({ ...SMOOTH, trace: off })` (như các ca cuộn mượt khác; trace của Playwright làm số đo
-  khung hình rơi còn 30/s); TC-055 locator `exact: true`; lint `no-explicit-any` sửa bằng kiểu `QaWindow` — không đổi kỳ vọng.
-- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` ([trace.md](testing/runs/2026-10-31-1546/trace.md)) → mọi AC / NFR có task và script;
+- **Lần chạy:** 2026-10-31 16:29 (giờ Việt Nam), HEAD 004bbb9 (T066: cuộn mục lục tự điều khiển, tối đa 400 ms), server e2e hermetic
+  (`tests/e2e/server.mjs`), Chromium; HV 390 × 844 (TC-098), các script giữ khung nhìn của mình. Báo cáo:
+  [testing/runs/2026-10-31-1629/report.md](testing/runs/2026-10-31-1629/report.md), kết quả máy đọc: [results.json](testing/runs/2026-10-31-1629/results.json),
+  ảnh: `testing/runs/2026-10-31-1629/screenshots/`.
+- **Phạm vi:** TC-098 qua Playwright MCP (bước 1–2, 4G + CPU 4×); script đo TC-098 chạy lại 3 lần
+  ([1640-replay-TC-098](testing/runs/2026-10-31-1640-replay-TC-098/report.md) 3/3); script cuộn / mục lục TC-053, TC-080, TC-092, TC-121 … TC-130 chạy lại một
+  lần, 1 worker ([1635-replay](testing/runs/2026-10-31-1635-replay/report.md) 13/13). Các ca còn lại giữ kết quả hồi quy toàn bộ 126 script của lần
+  [1546](testing/runs/2026-10-31-1546/report.md) ([1600-replay](testing/runs/2026-10-31-1600-replay/report.md)) — T066 chỉ đổi `smooth-scroll.ts` và `use-lesson-scroll.ts`.
+- **Kết quả:** **126/126 ca E2E + API Pass**, 0 Fail, 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn trong test-cases.md).
+  - **TC-098** (NFR-1, bước 2): mục lục → tên bước ở đầu 477–671 ms (MCP, đo trong trang, 6 lần), 793–858 ms ở p95 (script, 3 lần), cần ≤ 1 s
+    (trước T066: 2 240–2 575 ms). Mọi chỉ số NFR-1 / NFR-2 khác đạt (60 khung hình/s, 1,15 MB trước khi cuộn, mở bước 2,06–2,24 s).
+- **Script:** không đổi.
+- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` ([trace.md](testing/runs/2026-10-31-1629/trace.md)) → mọi AC / NFR có task và script;
   mục "Gaps": **None.**
 
-**Verdict:** FAIL — TC-098 (NFR-1 bước 2, chi tiết trong báo cáo); truy vết đủ, ca thủ công có hướng dẫn.
+**Verdict:** PASS — mọi ca E2E / API Pass, truy vết đủ, ca thủ công có hướng dẫn.

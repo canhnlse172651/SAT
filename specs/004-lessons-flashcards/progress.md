@@ -228,3 +228,13 @@
 - Next: `/test-module 004` — chạy lại TC-098.
 - Blockers / questions: —
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-098`
+
+## Handoff 2026-10-31 16:50 — /test-module 004 (QA)
+- Status: 004-lessons-flashcards verified · 33/33 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: QA run [2026-10-31-1629](testing/runs/2026-10-31-1629/report.md) — 126/126 E2E/API Pass, 4 Thủ công. TC-098 Pass: MCP TOC jump
+  477–671 ms (in page, 4G + CPU 4×), script ×3 793–858 ms p95 ([1640-replay-TC-098](testing/runs/2026-10-31-1640-replay-TC-098/report.md)); scroll/TOC
+  scripts 13/13 ([1635-replay](testing/runs/2026-10-31-1635-replay/report.md)); other cases keep the 1546 full replay. Verdict PASS.
+- In progress: —
+- Next: — (manual TC-101, TC-102, TC-103, TC-105 still need a human)
+- Blockers / questions: —
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004`
