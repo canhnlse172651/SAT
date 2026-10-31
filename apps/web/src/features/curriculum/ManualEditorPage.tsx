@@ -33,11 +33,12 @@ import { StorageMeter } from '../steps/StorageMeter';
 import { focusField, scrollToQuestion, setOf } from '../exercises/set-editing';
 import { SECTION_CHANGED_ELSEWHERE, type SetNotice, SetNoticeView } from '../exercises/SetNotices';
 import { useExerciseStore } from '../exercises/exercise-store';
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { useBlocker, useNavigate, useParams } from 'react-router';
 import {
   Button,
   ConfirmDialog,
+  Dialog,
   ErrorState,
   Icon,
   Skeleton,
@@ -50,6 +51,7 @@ import { NotFoundPage } from '../../pages/NotFoundPage';
 import { useToastStore } from '../toast/toast-store';
 import { Crumbs } from './Crumbs';
 import { useCurriculumStore } from './curriculum-store';
+import { DraftsTab } from './DraftsTab';
 import { hasCode, isConflict, isNotFound, messageOf } from './errors';
 import { ItemEditor } from './ItemEditor';
 import { unsavedIds, useLessonEditorStore, workingItem } from './lesson-editor-store';
@@ -59,9 +61,32 @@ import './curriculum.css';
 
 const nowHm = () => formatVnTime(new Date());
 
+type Tab = Section | 'draft';
+
+/** REQ-20: the item open in the item dialog — just added, or "Sửa" from the Nháp tab — and what gets the focus back. */
+interface ItemDialogState {
+  id: string;
+  mode: 'new' | 'edit';
+  opener: HTMLElement | null;
+}
+
+const DIALOG_NOUNS = {
+  lesson: { noun: 'bước học', position: 'Bước' },
+  exercise: { noun: 'bộ bài tập', position: 'Bộ' },
+} as const;
+
+/** AC-20.1, AC-20.2: "Bước học mới · Bước {n}" / "Sửa bộ bài tập · Bộ {n}". */
+const dialogTitle = (section: Section, mode: ItemDialogState['mode'], n: number) => {
+  const { noun, position } = DIALOG_NOUNS[section];
+  const head =
+    mode === 'new' ? `${noun.charAt(0).toUpperCase()}${noun.slice(1)} mới` : `Sửa ${noun}`;
+  return `${head} · ${position} ${n}`;
+};
+
 /**
- * T07 "Soạn bài thủ công" (T09 = its Bài tập tab): header, tabs Bài học | Bài tập, immediate 002 actions, unsaved
- * edits kept across tabs and guarded when leaving (REQ-6, REQ-7, REQ-9, REQ-12, REQ-18). Edit-only, web layout.
+ * T07 "Soạn bài thủ công" (T09 = its Bài tập tab): header, tabs Bài học | Bài tập | Nháp, the item dialog, immediate
+ * 002 actions, unsaved edits kept across tabs and guarded when leaving (REQ-6, REQ-7, REQ-9, REQ-12, REQ-18, REQ-20,
+ * REQ-21). Edit-only, web layout.
  */
 export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
   const { curriculumId = '', lessonId = '' } = useParams();
@@ -104,7 +129,8 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
     return phase === 'uploading' ? SM.uploading : phase === 'processing' ? SM.processing : null;
   };
 
-  const [tab, setTab] = useState<Section>(initialTab);
+  const [tab, setTab] = useState<Tab>(initialTab);
+  const [dialog, setDialog] = useState<ItemDialogState | null>(null);
   const [missingId, setMissingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -212,13 +238,29 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
   const publishLabel =
     lesson.status === 'draft' ? 'Xuất bản bài…' : drafts_ ? `Xuất bản… (${drafts_} Nháp)` : null;
 
-  const onAdd = (afterItemId?: string) =>
-    run(async () => {
-      const id = await addItem(tab, afterItemId);
+  /** AC-7.6, AC-20.1: the new item opens in the item dialog; a refused add (AC-7.9) opens nothing. */
+  const onAdd = (section: Section, afterItemId?: string) => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return run(async () => {
+      const id = await addItem(section, afterItemId);
       setSavedAt(nowHm());
-      push(itemAddedMessage(tab), 'success');
-      setFocusId(id);
+      push(itemAddedMessage(section), 'success');
+      setDialog({ id, mode: 'new', opener });
     });
+  };
+
+  /** AC-20.5: back to the control that opened the dialog, or to the selected tab when it is gone. */
+  const closeDialog = () => {
+    const opener = dialog?.opener ?? null;
+    setDialog(null);
+    window.setTimeout(() => {
+      const target =
+        opener?.isConnected && !opener.hasAttribute('disabled')
+          ? opener
+          : document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      target?.focus();
+    }, 0);
+  };
 
   /** 005 AC-18.5: the draft copy lands right after the original and takes the focus. */
   const onDuplicate = (item: Item) =>
@@ -417,6 +459,8 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
       setSavedAt(nowHm());
       push(M.deleted, 'success');
       setNotice(item.id, null);
+      // AC-20.6: deleting the item of the dialog closes it.
+      if (dialog?.id === item.id) closeDialog();
       void loadInfo(lessonId);
     });
   };
@@ -447,6 +491,94 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
   };
 
   const back = () => navigate(lessonPath(curriculumId, lessonId), { state: { fromEditor: true } });
+
+  /** The item's last save outcome (004 / 005 notices), shown on its editor and on its Nháp row (AC-21.3). */
+  const noticeFor = (item: Item) => {
+    const all = sectionItems(item.section);
+    return item.section === 'exercise' ? (
+      regrading?.id === item.id ? (
+        <p className="st-notice" role="status">
+          {regradeProgress(0, regrading.count)}
+        </p>
+      ) : setNotices_[item.id] ? (
+        <SetNoticeView
+          notice={setNotices_[item.id] as SetNotice}
+          onReload={() => void reloadItem(item.id).then(() => setSetNotice(item.id, null))}
+          onRetry={() => {
+            const n = setNotices_[item.id];
+            saveSet(item, n?.kind === 'failed' ? n.retry : 'save');
+          }}
+        />
+      ) : savedAtOf[item.id] && !drafts[item.id] ? (
+        <p className="small muted" role="status">
+          Đã lưu lúc {savedAtOf[item.id]}
+        </p>
+      ) : null
+    ) : notices[item.id] ? (
+      <StepNoticeView
+        itemId={item.id}
+        stepNo={all.indexOf(item) + 1}
+        notice={notices[item.id] as StepNotice}
+        onReload={() => void reloadItem(item.id).then(() => setNotice(item.id, null))}
+        onOverwrite={() => {
+          const n = notices[item.id];
+          if (n?.kind === 'conflict') saveStep(item, 'save', n.currentVersion);
+        }}
+        onRetry={() => {
+          const n = notices[item.id];
+          saveStep(item, n?.kind === 'failed' ? n.retry : 'save');
+        }}
+      />
+    ) : null;
+  };
+
+  /** One item's editor — in its tab's list, or in the item dialog (REQ-20). */
+  const editorFor = (item: Item, inDialog: boolean) => {
+    const all = sectionItems(item.section);
+    const w = workingItem(item, drafts);
+    return (
+      <ItemEditor
+        item={item}
+        working={{ title: w.title, content: w.content }}
+        dirty={!!drafts[item.id]}
+        inDialog={inDialog}
+        position={all.indexOf(item) + 1}
+        total={all.length}
+        focusTitle={!inDialog && focusId === item.id}
+        busy={busy}
+        onEdit={(copy) => edit(item.id, copy)}
+        onSave={() => void onSave(item)}
+        onPublish={() => onPublish(item)}
+        onArchive={() =>
+          void run(async () => {
+            await setArchived(item.id, true);
+            setSavedAt(nowHm());
+            push(M.archivedItem, 'success');
+          })
+        }
+        onRestore={() =>
+          void run(async () => {
+            await setArchived(item.id, false);
+            setSavedAt(nowHm());
+            push(M.restoredItem, 'success');
+          })
+        }
+        onMove={(d) => void onMove(item, d)}
+        onAddAfter={() => void onAdd(item.section, item.id)}
+        onDuplicate={item.section === 'exercise' ? () => void onDuplicate(item) : undefined}
+        submissions={lockCounts[item.id] ?? 0}
+        onDelete={() => onDelete(item)}
+        blockedReason={blockedReason(item)}
+        draftSaveAllowed={
+          item.section === 'lesson' && uploadPhase(uploads, item.id) === 'processing'
+        }
+        onOpenSet={openSet}
+        steps={steps}
+        revealPath={reveal?.id === item.id ? reveal.path : null}
+        notice={noticeFor(item)}
+      />
+    );
+  };
 
   /** One tab's panel; both stay mounted once visited (005 NFR-13), so everything here depends on `section` only. */
   const panel = (section: Section) => {
@@ -485,7 +617,7 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
                 ? `Đã lưu lúc ${savedAt}`
                 : ''}
           </span>
-          <Button variant="outline" onClick={() => void onAdd()} disabled={busy}>
+          <Button variant="outline" onClick={() => void onAdd(section)} disabled={busy}>
             <Icon name="plus" size={18} />
             {section === 'lesson' ? 'Thêm bước học' : 'Thêm bộ bài tập'}
           </Button>
@@ -520,93 +652,33 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
               : 'Chưa có bộ bài tập nào — bấm “Thêm bộ bài tập”.'}
           </p>
         ) : (
-          visible.map((item) => {
-            const w = workingItem(item, drafts);
-            return (
-              <ItemEditor
+          visible.map((item) =>
+            dialog?.id === item.id ? (
+              // AC-20.1: the item keeps its place in the list while its editor is in the dialog.
+              <div
                 key={item.id}
-                item={item}
-                working={{ title: w.title, content: w.content }}
-                dirty={!!drafts[item.id]}
-                position={all.indexOf(item) + 1}
-                total={all.length}
-                focusTitle={focusId === item.id}
-                busy={busy}
-                onEdit={(copy) => edit(item.id, copy)}
-                onSave={() => void onSave(item)}
-                onPublish={() => onPublish(item)}
-                onArchive={() =>
-                  void run(async () => {
-                    await setArchived(item.id, true);
-                    setSavedAt(nowHm());
-                    push(M.archivedItem, 'success');
-                  })
-                }
-                onRestore={() =>
-                  void run(async () => {
-                    await setArchived(item.id, false);
-                    setSavedAt(nowHm());
-                    push(M.restoredItem, 'success');
-                  })
-                }
-                onMove={(d) => void onMove(item, d)}
-                onAddAfter={() => void onAdd(item.id)}
-                onDuplicate={item.section === 'exercise' ? () => void onDuplicate(item) : undefined}
-                submissions={lockCounts[item.id] ?? 0}
-                onDelete={() => onDelete(item)}
-                blockedReason={blockedReason(item)}
-                draftSaveAllowed={
-                  item.section === 'lesson' && uploadPhase(uploads, item.id) === 'processing'
-                }
-                onOpenSet={openSet}
-                steps={steps}
-                revealPath={reveal?.id === item.id ? reveal.path : null}
-                notice={
-                  item.section === 'exercise' ? (
-                    regrading?.id === item.id ? (
-                      <p className="st-notice" role="status">
-                        {regradeProgress(0, regrading.count)}
-                      </p>
-                    ) : setNotices_[item.id] ? (
-                      <SetNoticeView
-                        notice={setNotices_[item.id] as SetNotice}
-                        onReload={() =>
-                          void reloadItem(item.id).then(() => setSetNotice(item.id, null))
-                        }
-                        onRetry={() => {
-                          const n = setNotices_[item.id];
-                          saveSet(item, n?.kind === 'failed' ? n.retry : 'save');
-                        }}
-                      />
-                    ) : savedAtOf[item.id] && !drafts[item.id] ? (
-                      <p className="small muted" role="status">
-                        Đã lưu lúc {savedAtOf[item.id]}
-                      </p>
-                    ) : null
-                  ) : notices[item.id] ? (
-                    <StepNoticeView
-                      itemId={item.id}
-                      stepNo={all.indexOf(item) + 1}
-                      notice={notices[item.id] as StepNotice}
-                      onReload={() => void reloadItem(item.id).then(() => setNotice(item.id, null))}
-                      onOverwrite={() => {
-                        const n = notices[item.id];
-                        if (n?.kind === 'conflict') saveStep(item, 'save', n.currentVersion);
-                      }}
-                      onRetry={() => {
-                        const n = notices[item.id];
-                        saveStep(item, n?.kind === 'failed' ? n.retry : 'save');
-                      }}
-                    />
-                  ) : null
-                }
-              />
-            );
-          })
+                className="cur-item cur-item--collapsed"
+                role="group"
+                aria-label={`${section === 'lesson' ? 'Bước học' : 'Bộ bài tập'} ${all.indexOf(item) + 1} (đang soạn trong hộp thoại)`}
+              >
+                <div className="cur-item__bar">
+                  <span className="cur-item__ord">{all.indexOf(item) + 1}</span>
+                  <StatusChip status={item.status} />
+                  <strong>{workingItem(item, drafts).title.trim() || 'Chưa có tên'}</strong>
+                  <span className="small muted">Đang soạn trong hộp thoại</span>
+                </div>
+              </div>
+            ) : (
+              <Fragment key={item.id}>{editorFor(item, false)}</Fragment>
+            ),
+          )
         )}
       </div>
     );
   };
+
+  /** The dialog's item; it closes by itself once the item is gone (deleted, replaced by AI content). */
+  const dialogItem = dialog ? (lesson.items.find((i) => i.id === dialog.id) ?? null) : null;
 
   const tabLabel = (s: Section) => {
     const n = unsavedIds({ drafts, lesson }, s).length;
@@ -614,7 +686,7 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
   };
 
   return (
-    <section aria-labelledby="t07-title" data-screen={tab === 'lesson' ? 'T07' : 'T09'}>
+    <section aria-labelledby="t07-title" data-screen={tab === 'exercise' ? 'T09' : 'T07'}>
       <Crumbs
         items={[
           { label: 'Giáo trình', to: curriculaPath },
@@ -645,14 +717,52 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
         aria-label="Phần của bài"
         keepMounted
         value={tab}
-        onChange={(id) => setTab(id as Section)}
-        items={(['lesson', 'exercise'] as const).map((s) => ({
-          id: s,
-          label: tabLabel(s),
-          count: sectionItems(s).length,
-          content: panel(s),
-        }))}
+        onChange={(id) => setTab(id as Tab)}
+        items={[
+          ...(['lesson', 'exercise'] as const).map((s) => ({
+            id: s,
+            label: tabLabel(s),
+            count: sectionItems(s).length,
+            content: panel(s),
+          })),
+          {
+            // REQ-21 (AC-7.11): the Nháp items of both sections.
+            id: 'draft',
+            label: 'Nháp',
+            count: lesson.items.filter((i) => i.status === 'draft').length,
+            content: (
+              <DraftsTab
+                lesson={lesson}
+                drafts={drafts}
+                busy={busy}
+                publishLabel={publishLabel}
+                onPublishLesson={() => setPublishing(true)}
+                onEdit={(item, opener) => setDialog({ id: item.id, mode: 'edit', opener })}
+                onPublish={onPublish}
+                onDelete={onDelete}
+                noticeOf={noticeFor}
+              />
+            ),
+          },
+        ]}
       />
+      {dialogItem && (
+        // REQ-20: the item's editor centred on screen; closing keeps every edit (AC-20.5).
+        <Dialog
+          open
+          onClose={closeDialog}
+          title={dialogTitle(
+            dialogItem.section,
+            dialog?.mode ?? 'new',
+            sectionItems(dialogItem.section).indexOf(dialogItem) + 1,
+          )}
+          size="xl"
+          closeOnScrim={false}
+          className="cur-item-dialog"
+        >
+          {editorFor(dialogItem, true)}
+        </Dialog>
+      )}
       <div className="sr-only" role="status" aria-live="polite">
         {announcement}
       </div>

@@ -520,6 +520,74 @@
   border: 1px solid var(--border);
   border-radius: var(--r-md);
 }
+/* REQ-20: the item whose editor is in the item dialog keeps one short row at its place. */
+.cur-item--collapsed {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+  border-style: dashed;
+}
+/* The item dialog: wide enough for the editor, the editor itself without its card frame. */
+.overlay__panel.cur-item-dialog {
+  max-width: min(1040px, 100%);
+}
+.cur-item-dialog .cur-item {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* REQ-21: tab "Nháp". */
+.cur-drafts {
+  margin-top: var(--sp-4);
+}
+.cur-drafts__head {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-md);
+}
+.cur-drafts__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cur-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.cur-draft__main {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.cur-draft__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.cur-draft__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.cur-draft__actions {
+  display: flex;
+  gap: 4px;
+}
+.cur-draft__notice {
+  flex-basis: 100%;
+}
 .cur-item--archived {
   background: var(--surface-2);
 }

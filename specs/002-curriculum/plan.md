@@ -44,6 +44,8 @@ shape (step: text blocks; set: multiple-choice questions) and the publish-readin
 | REQ-17 | `@Roles('GV')`, `scoped()`, uniform 404, versions/expected orders → 409 `CONFLICT` | `RequireRole` (HV → S01), conflict toast + reload, busy buttons |
 | REQ-18 | `archiveItem`, `restoreItem`: `POST lessons/:id/items/:itemId/archive|restore` | T07 "Lưu trữ"/"Khôi phục", "Hiện mục lưu trữ (n)" |
 | REQ-19 | `replacementPreview`, `replaceSection` (one update; archive sets with learning data after the new items) | dev endpoint until 010's T20 |
+| REQ-20 | none (existing `POST /lessons/:id/items`, save / publish / delete) | V25-1: `ItemDialog` (UI kit `Dialog`, size xl) hosts the new / edited item's `ItemEditor` (ordering actions hidden); the list shows a collapsed row meanwhile |
+| REQ-21 | none (item `updatedAt`, readiness via `itemNotReadyReason` of `@sat/shared`) | V25-2: third T07 tab "Nháp" (`DraftsTab`): groups, rows, Sửa / Xuất bản / Xóa reuse the page handlers |
 
 Schema changes: new `curricula`, `lessons`, `dev_curriculum_links`. `@sat/shared`: `HSK_LEVELS` 1–9 (`HskBadge` accepts a level),
 `foldSearch`. Route table: T05, T06, T07, T09, T18, T21 replace their placeholders in `app/screen-pages.ts`.

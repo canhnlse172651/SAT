@@ -49,6 +49,11 @@ export interface ItemEditorProps {
   submissions?: number;
   /** Sets (005): "Nhân bản" (AC-18.5). */
   onDuplicate?: () => void;
+  /**
+   * 002 REQ-20: shown in the item dialog — save, "Xuất bản" and "Xóa" only (ordering, archive, restore, duplicate stay on
+   * the list), and the name field takes the focus when the dialog opens.
+   */
+  inDialog?: boolean;
 }
 
 const SAVE_BEFORE_DUPLICATE = 'Hãy lưu hoặc bỏ thay đổi trước khi nhân bản';
@@ -56,6 +61,7 @@ const SAVE_BEFORE_DUPLICATE = 'Hãy lưu hoặc bỏ thay đổi trước khi nh
 /** One step / set in a T07 tab: the 002 action bar (save, publish, order, archive, add after, delete) + interim fields. */
 export function ItemEditor(props: ItemEditorProps) {
   const { item, working, dirty, position, total, focusTitle, busy } = props;
+  const inDialog = props.inDialog ?? false;
   const title = useRef<HTMLInputElement>(null);
   const isStep = item.section === 'lesson';
   const noun = isStep ? 'Bước học' : 'Bộ bài tập';
@@ -141,58 +147,62 @@ export function ItemEditor(props: ItemEditorProps) {
         )}
       </div>
       <div className="cur-item__bar">
-        <IconButton
-          size="sm"
-          aria-label={isStep ? 'Lên trên' : 'Lên'}
-          icon={<Icon name="up" size={16} />}
-          disabled={position === 1 || busy}
-          onClick={() => props.onMove('up')}
-        />
-        <IconButton
-          size="sm"
-          aria-label={isStep ? 'Xuống dưới' : 'Xuống'}
-          icon={<Icon name="down" size={16} />}
-          disabled={position === total || busy}
-          onClick={() => props.onMove('down')}
-        />
-        {item.status === 'published' && (
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-disabled={dirty || undefined}
-            title={dirty ? M.saveBeforeArchive : undefined}
-            aria-describedby={dirty ? `${item.id}-arch-hint` : undefined}
-            onClick={() => !dirty && props.onArchive()}
-            disabled={busy}
-          >
-            <Icon name="archive" size={15} />
-            Lưu trữ
-          </Button>
+        {!inDialog && (
+          <>
+            <IconButton
+              size="sm"
+              aria-label={isStep ? 'Lên trên' : 'Lên'}
+              icon={<Icon name="up" size={16} />}
+              disabled={position === 1 || busy}
+              onClick={() => props.onMove('up')}
+            />
+            <IconButton
+              size="sm"
+              aria-label={isStep ? 'Xuống dưới' : 'Xuống'}
+              icon={<Icon name="down" size={16} />}
+              disabled={position === total || busy}
+              onClick={() => props.onMove('down')}
+            />
+            {item.status === 'published' && (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-disabled={dirty || undefined}
+                title={dirty ? M.saveBeforeArchive : undefined}
+                aria-describedby={dirty ? `${item.id}-arch-hint` : undefined}
+                onClick={() => !dirty && props.onArchive()}
+                disabled={busy}
+              >
+                <Icon name="archive" size={15} />
+                Lưu trữ
+              </Button>
+            )}
+            {item.status === 'archived' && (
+              <Button size="sm" variant="ghost" onClick={props.onRestore} disabled={busy}>
+                <Icon name="refresh" size={15} />
+                Khôi phục
+              </Button>
+            )}
+            {!isStep && props.onDuplicate && (
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-disabled={dirty || undefined}
+                title={dirty ? SAVE_BEFORE_DUPLICATE : undefined}
+                aria-describedby={dirty ? `${item.id}-dup-hint` : undefined}
+                onClick={() => !dirty && props.onDuplicate?.()}
+                disabled={busy}
+              >
+                <Icon name="copy" size={15} />
+                Nhân bản
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={props.onAddAfter} disabled={busy}>
+              <Icon name="plus" size={15} />
+              Thêm sau
+            </Button>
+          </>
         )}
-        {item.status === 'archived' && (
-          <Button size="sm" variant="ghost" onClick={props.onRestore} disabled={busy}>
-            <Icon name="refresh" size={15} />
-            Khôi phục
-          </Button>
-        )}
-        {!isStep && props.onDuplicate && (
-          <Button
-            size="sm"
-            variant="ghost"
-            aria-disabled={dirty || undefined}
-            title={dirty ? SAVE_BEFORE_DUPLICATE : undefined}
-            aria-describedby={dirty ? `${item.id}-dup-hint` : undefined}
-            onClick={() => !dirty && props.onDuplicate?.()}
-            disabled={busy}
-          >
-            <Icon name="copy" size={15} />
-            Nhân bản
-          </Button>
-        )}
-        <Button size="sm" variant="ghost" onClick={props.onAddAfter} disabled={busy}>
-          <Icon name="plus" size={15} />
-          Thêm sau
-        </Button>
         <Button
           size="sm"
           variant="ghost"
@@ -203,12 +213,12 @@ export function ItemEditor(props: ItemEditorProps) {
           <Icon name="trash" size={15} />
           Xóa
         </Button>
-        {dirty && item.status === 'published' && (
+        {!inDialog && dirty && item.status === 'published' && (
           <span id={`${item.id}-arch-hint`} className="field__hint">
             {M.saveBeforeArchive}
           </span>
         )}
-        {dirty && !isStep && props.onDuplicate && (
+        {!inDialog && dirty && !isStep && props.onDuplicate && (
           <span id={`${item.id}-dup-hint`} className="field__hint">
             {SAVE_BEFORE_DUPLICATE}
           </span>
@@ -236,6 +246,7 @@ export function ItemEditor(props: ItemEditorProps) {
               : `Tiêu đề bộ bài tập (bắt buộc, tối đa ${EXERCISE_LIMITS.titleMax} ký tự)`
           }
           data-path="title"
+          data-autofocus={inDialog || undefined}
           onBlur={() => !isStep && touch('title')}
           aria-invalid={titleError ? true : undefined}
           aria-describedby={titleError ? `${item.id}-title-err` : undefined}
