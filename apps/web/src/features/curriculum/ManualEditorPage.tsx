@@ -55,7 +55,7 @@ import { DraftsTab } from './DraftsTab';
 import { hasCode, isConflict, isNotFound, messageOf } from './errors';
 import { ItemEditor } from './ItemEditor';
 import { unsavedIds, useLessonEditorStore, workingItem } from './lesson-editor-store';
-import { curriculaPath, curriculumPath, lessonPath } from './paths';
+import { curriculaPath, curriculumPath, editorPath, lessonPath } from './paths';
 import { PublishLessonDialog } from './PublishLessonDialog';
 import './curriculum.css';
 
@@ -172,6 +172,14 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
   }, [unsaved.length, uploading]);
   // Uploads belong to this screen: leaving it (or opening another Bài) cancels them (AC-2.2).
   useEffect(() => () => cancelAll(), [cancelAll, lessonId]);
+  // AC-7.12: the address follows the Bài học / Bài tập tab (T07 / T09), so a reload reopens the same tab. Replaced in
+  // place — switching tabs is not leaving T07 (no navigation, no remount, nothing saved or dropped).
+  useEffect(() => {
+    if (tab === 'draft') return;
+    const path = editorPath(curriculumId, lessonId, tab);
+    if (window.location.pathname !== path)
+      window.history.replaceState(window.history.state, '', `${path}${window.location.search}`);
+  }, [tab, curriculumId, lessonId]);
 
   if (missing || (lesson && lesson.id === lessonId && lesson.curriculumId !== curriculumId)) {
     return <NotFoundPage />;

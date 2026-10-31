@@ -16,8 +16,8 @@ Mức: Chặn / Cao / Trung bình / Thấp / Góp ý UX. Trạng thái: Mở / C
 |----|----------|-----|-------|------------|
 | BUG-01 | T07/T09 | Cao | Nút "Đánh dấu chỗ trống" không làm gì khi một bộ phía trên có câu điền chỗ trống ở cùng số thứ tự câu (đường dẫn dữ liệu của câu bị trùng giữa các bộ). Cách tránh tạm: tạo bộ ở vị trí khác rồi chuyển về. | Mở |
 | BUG-02 | T07 | Cao | Trình soạn chậm hẳn khi bộ lớn: khoảng 250 câu thì mỗi phím gõ mất khoảng 0,75 s, thêm một câu mất 1,6 s; trang có khoảng 26.500 nút DOM. | Mở |
-| BUG-03 | T07 | Trung bình | Chuyển sang tab Bài tập không đổi URL, nên tải lại trang luôn về tab Bài học. | Mở |
-| BUG-04 | T07 | Trung bình | File Excel mẫu nhập từ vựng thiếu các cột chi tiết (phải điền tay 132 ô sau khi nhập). | Mở |
+| BUG-03 | T07 | Trung bình | Chuyển sang tab Bài tập không đổi URL, nên tải lại trang luôn về tab Bài học. | Đã sửa (chờ QA, TC-094 của 002) |
+| BUG-04 | T07 | Trung bình | File Excel mẫu nhập từ vựng thiếu các cột chi tiết (phải điền tay 132 ô sau khi nhập). Spec 004 hiện cố ý chỉ có 5 cột (AC-12.1) và để trống "Chi tiết" (Bộ thủ, Cụm từ, Nghĩa ví dụ — AC-4.8) khi nhập, nên cần đổi spec 004. | Chờ spec |
 | BUG-05 … BUG-13 | — | Thấp / Góp ý UX | Mất chi tiết khi dọn ổ C. | Mở |
 | BUG-14 | T09 | Thấp | Điểm các câu trong một bộ không đều. Cần chủ dự án nói rõ cách tính điểm mong muốn. | Chờ làm rõ |
 | BUG-15 | T09 | Góp ý UX | Chưa có cách nhập câu hỏi hàng loạt. Đổi thứ tự bộ phải bấm "Lên" / "Xuống" từng bước, khoảng 6 s mỗi lần. Đây là tính năng mới, cần đưa vào spec. | Chờ spec |

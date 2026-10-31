@@ -16,7 +16,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 93 | 78 | 0 | 0 | 13 | 2 | 2026-10-31 15:38 |
+| 94 | 78 | 0 | 0 | 14 | 2 | 2026-10-31 15:38 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -182,6 +182,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 | TC-091 | AC-21.4, AC-12.1 | E2E | GV | Bài có bước 1 Đã xuất bản, bước 2 Nháp "A", bước 3 Nháp "B" | 1. Tab "Nháp": bấm "Xóa" trên dòng "Bước 2 · A", xác nhận "Xóa". | Hộp xác nhận "Xóa “A”?"; sau khi xóa: dòng "A" biến mất, dòng còn lại là "Bước 2 · B", tab "Nháp" (1), tab "Bài học" (2). | [T07](../screen-flow-design.html#T07) | — | Chưa chạy |
 | TC-092 | AC-21.5, AC-9.3, AC-9.4 | E2E | GV | Như TC-088 | 1. Tab "Nháp": bấm "Xuất bản… (3 Nháp)" trên thanh công cụ. 2. Xác nhận hộp thoại (giữ mục được chọn sẵn). | B1: hộp "Xuất bản “<tên Bài>”": "Từ vựng" chọn sẵn, bước 3 và "Luyện nghe" không chọn được kèm lý do. B2: "Đã xuất bản bài"; tab "Nháp" còn 2 dòng (bước 3, bộ 2), không còn "Từ vựng". | [T07](../screen-flow-design.html#T07) | — | Chưa chạy |
 | TC-093 | NFR-5, AC-20.5 | E2E | GV | Như TC-088 | Chỉ dùng bàn phím: 1. Tab tới thanh tab, mũi tên tới "Nháp", Enter/Space. 2. Tab tới "Sửa" của dòng bước 2, Enter. 3. Nhấn Tab nhiều lần. 4. Esc. 5. Tab tới tab "Bài học", Enter; Tab tới "Thêm bước học", Enter; Esc. | B1: tab "Nháp" được chọn. B2: hộp thoại có tên truy cập "Sửa bước học · Bước 2", tiêu điểm ở ô Tên. B3: tiêu điểm chỉ đi vòng trong hộp thoại. B4: hộp thoại đóng, tiêu điểm ở nút "Sửa" của dòng bước 2. B5: hộp thoại "Bước học mới · Bước 4" mở rồi đóng; tiêu điểm ở "Thêm bước học". | [T07](../screen-flow-design.html#T07) | — | Chưa chạy |
+| TC-094 | AC-7.12 | E2E | GV | Bài có 1 bước học, 1 bộ bài tập | 1. Mở T07 (đường dẫn …/bai-hoc), chọn tab "Bài tập". 2. Tải lại trang. 3. Chọn tab "Bài học", tải lại trang. | B1: đường dẫn thành …/thu-cong (T09), không có hộp xác nhận. B2: T07 mở ở tab "Bài tập". B3: đường dẫn …/bai-hoc, sau khi tải lại mở ở tab "Bài học" (BUG-03). | [T07](../screen-flow-design.html#T07), [T09](../screen-flow-design.html#T09) | — | Chưa chạy |
 
 ## Ghi chú lần chạy
 
