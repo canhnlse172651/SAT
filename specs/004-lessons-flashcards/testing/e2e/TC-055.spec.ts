@@ -46,6 +46,6 @@ test('[004:AC-7.8] TC-055 archived steps are hidden by default, shown in place w
   await evidence(page, 'TC-055');
 
   await hv.page.goto(S11(cls.id, les.id));
-  await expect(hv.page.getByText('Ba')).toBeVisible();
+  await expect(hv.page.getByText('Ba', { exact: true })).toBeVisible();
   await expect(hv.page.getByText(/Hai/)).toHaveCount(0);
 });

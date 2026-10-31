@@ -525,6 +525,13 @@ export async function lpProbe(page: Page): Promise<void> {
     };
   });
 }
+/** Globals the probes above add to `window`, for typing the scripts' `evaluate` callbacks (`window as unknown as QaWindow`). */
+export type QaWindow = Window & {
+  __lp: { root(): HTMLElement; scrollTop(): number; top(name: string): number | null; record(): void; stop(): number[] };
+  __frames: number[];
+  __fr: boolean;
+  __tops: Record<string, number[]>;
+};
 export const stepTop = (page: Page, name: string) => page.evaluate((n) => (window as any).__lp.top(n) as number | null, name);
 export const pageScroll = (page: Page) => page.evaluate(() => (window as any).__lp.scrollTop() as number);
 export const startRecording = (page: Page) => page.evaluate(() => (window as any).__lp.record());

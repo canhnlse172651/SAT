@@ -65,16 +65,19 @@ test('[004:AC-13.5] TC-080 the next system action after the step became unavaila
   const marks = await api(p, 'GET', `/api/learn/classes/${cls.id}/steps/${two}/page`);
   expect(marks.marks).toEqual({});
 
-  // 2. The Bài học section of the Bài hidden while S04 of step 2 is open → "Đã thuộc" → S02.
+  // 2. Both sections of the Bài (Bài học and Bài tập) hidden in the class while S04 of step 2 is open, so the HV can no
+  //    longer open the Bài (003 AC-17.2) → "Đã thuộc" → S02.
   await p.goto(S04(cls.id, two, 'k'));
   await expect(p.getByText('Thẻ 1/1')).toBeVisible();
   await hideSection(page, cls.id, les.id, 'lesson');
+  await hideSection(page, cls.id, les.id, 'exercise');
   await p.getByRole('button', { name: 'Đã thuộc' }).click();
   await expect(toast).toBeVisible();
-  // Only section of this Bài hidden: the HV can no longer open the Bài → S02 of the class.
+  // The HV can no longer open the Bài → S02 of the class.
   await expect.soft(p).toHaveURL(new RegExp(`/hv/lop/${cls.id}$`));
   await evidence(p, 'TC-080', 3);
   await hideSection(page, cls.id, les.id, 'lesson', false);
+  await hideSection(page, cls.id, les.id, 'exercise', false);
   // Not recorded.
   expect((await api(p, 'GET', `/api/learn/classes/${cls.id}/steps/${two}/page`)).marks).toEqual({});
 

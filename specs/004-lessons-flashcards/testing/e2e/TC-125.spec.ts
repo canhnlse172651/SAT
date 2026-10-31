@@ -14,6 +14,7 @@ import {
   tocCurrent,
   upload,
 } from './helpers';
+import type { QaWindow } from './helpers';
 
 test.use(SMOOTH);
 
@@ -47,20 +48,20 @@ test('[004:AC-14.14] TC-125 opened at a step: its name at the top at once, kept 
   });
   // Position of the names of steps 8 and 10 on every frame, from the first frame they exist.
   await p.addInitScript(() => {
-    const w = window as any;
+    const w = window as unknown as QaWindow;
     w.__tops = { 'Chủ đề 8': [], 'Chủ đề 10': [] };
     const tick = () => {
       if (w.__lp) {
         for (const name of Object.keys(w.__tops)) {
           const t = w.__lp.top(name);
-          if (t !== null) w.__tops[name].push(t);
+          if (t !== null) w.__tops[name]?.push(t);
         }
       }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
-  const tops = (name: string) => p.evaluate((n) => (window as any).__tops[n] as number[], name);
+  const tops = (name: string) => p.evaluate((n) => (window as unknown as QaWindow).__tops[n] as number[], name);
   const tocButton = p.getByRole('button', { name: 'Mục lục' });
   const sheet = p.getByRole('dialog', { name: 'Mục lục' });
 

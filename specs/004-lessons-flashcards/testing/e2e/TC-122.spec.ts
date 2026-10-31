@@ -12,6 +12,7 @@ import {
   studentIds,
   tocCurrent,
 } from './helpers';
+import type { QaWindow } from './helpers';
 
 test('[004:AC-14.10] [004:AC-14.13] TC-122 wide S03: sticky "Mục lục" sidebar, scroll-spy highlight', async ({ browser }) => {
   const { page: gv } = await gvPage(browser);
@@ -69,7 +70,7 @@ test('[004:AC-14.10] [004:AC-14.13] TC-122 wide S03: sticky "Mục lục" sideba
   // 3. Scroll to the very end.
   for (let i = 0; i < 400; i++) {
     const end = await p.evaluate(() => {
-      const r = (window as any).__lp.root() as HTMLElement;
+      const r = (window as unknown as QaWindow).__lp.root() as HTMLElement;
       return r.scrollTop + r.clientHeight >= r.scrollHeight - 2;
     });
     if (end) break;

@@ -2,21 +2,19 @@
 
 ## QA — Playwright MCP
 
-- **Lần chạy:** 2026-10-31 14:10 (giờ Việt Nam), commit 67b3566 (feat/004-005-real-lesson-authoring), sau V23 (S03 / T21 là một trang bài
-  học có mục lục); server e2e hermetic (`tests/e2e/server.mjs`), Chromium; GV 1280 × 800, HV 390 × 844. Báo cáo:
-  [testing/runs/2026-10-31-1410/report.md](testing/runs/2026-10-31-1410/report.md), kết quả máy đọc:
-  [results.json](testing/runs/2026-10-31-1410/results.json), ảnh: `testing/runs/2026-10-31-1410/screenshots/`.
-- **Phạm vi:** ca mới / đổi TC-008, TC-053, TC-066, TC-080, TC-083, TC-084, TC-098, TC-121 … TC-130 dò bằng Playwright MCP, ghi script, chạy lại;
-  hồi quy toàn bộ 126 script với 1 worker ([2026-10-31-1355-replay](testing/runs/2026-10-31-1355-replay/report.md) 121/126), 5 ca hỏng chạy
-  riêng lại ([2026-10-31-1405-replay](testing/runs/2026-10-31-1405-replay/report.md): TC-092, TC-130 Pass sau sửa locator; 3 ca vẫn Fail).
-- **Kết quả:** 123/126 ca E2E + API Pass, **3 Fail**, 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn trong test-cases.md).
-  - **TC-080** (AC-13.5, bước 2): ẩn phần Bài học của Bài chỉ có phần đó → HV về S11 ("Bài này chưa có nội dung…") thay vì S02. Xung đột test
-    case ↔ 003 AC-17.2 (Bài còn phần Bài tập không ẩn vẫn mở được); cần sửa tiền đề / kết quả mong đợi của test case.
-  - **TC-098** (NFR-1): cuộn trang 15–20 khung hình/s ở p95 trên 4G + CPU 4× (cần ≥ 50); các chỉ số NFR-1 / NFR-2 khác đạt.
-  - **TC-127** (AC-7.6 / AC-14.14, bước 2): chọn "Mobile" từ "Web" ở đầu trang làm khung cuộn 66 px, tên Bài khuất; quy tắc đổi bố cục giữ bước
-    đang xem (002 AC-16.9) cần ngoại lệ cho đầu trang, hoặc test case đổi.
-- **Script:** 126 script trong `testing/e2e/` (TC-121 … TC-130 mới; 7 ca đổi viết lại; TC-092 sửa locator). Ca "cuộn mượt" chạy Chromium với
-  `--enable-smooth-scrolling` (Chromium headless mặc định không cuộn mượt). Nên phát lại với 1 worker.
-- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` → 131/131 AC / NFR có task và script; mục "Gaps": **None.**
+- **Lần chạy:** 2026-10-31 15:46 (giờ Việt Nam), HEAD 22aece0 (code 004 = 0633d24 / T065), server e2e hermetic (`tests/e2e/server.mjs`), Chromium;
+  GV 1280 × 800, HV 390 × 844. Báo cáo: [testing/runs/2026-10-31-1546/report.md](testing/runs/2026-10-31-1546/report.md), kết quả máy đọc:
+  [results.json](testing/runs/2026-10-31-1546/results.json), ảnh: `testing/runs/2026-10-31-1546/screenshots/`.
+- **Phạm vi:** TC-080 (test case đổi: ẩn cả hai phần), TC-127 qua Playwright MCP; TC-098 (đo hiệu năng) bằng script đã lưu, cuộn mượt bật, không trace;
+  hồi quy toàn bộ 126 script với 1 worker ([2026-10-31-1600-replay](testing/runs/2026-10-31-1600-replay/report.md) 124/126), ca đỏ chạy riêng lại
+  ([1607](testing/runs/2026-10-31-1607-replay-TC-055/report.md) TC-055 Pass sau sửa locator; [1608](testing/runs/2026-10-31-1608-replay-TC-098/report.md) TC-098 Fail).
+- **Kết quả:** 125/126 ca E2E + API Pass, **1 Fail**, 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn trong test-cases.md).
+  - **TC-098** (NFR-1, bước 2): chọn một mục lục đưa tên bước lên đầu sau 2 240–2 575 ms ở p95 khi trình duyệt cuộn mượt (cần ≤ 1 s); khi trình
+    duyệt nhảy thẳng 362–447 ms. Cuộn 60 khung hình/s ở p95 và mọi chỉ số NFR-1 / NFR-2 khác đạt. Nguyên nhân khả dĩ: ứng dụng dùng
+    `scrollTo({ behavior: smooth })` của trình duyệt (`use-lesson-scroll.ts:103`), hiệu ứng dài theo quãng đường.
+- **Script:** TC-080 cập nhật theo test case; TC-098 `test.use({ ...SMOOTH, trace: off })` (như các ca cuộn mượt khác; trace của Playwright làm số đo
+  khung hình rơi còn 30/s); TC-055 locator `exact: true`; lint `no-explicit-any` sửa bằng kiểu `QaWindow` — không đổi kỳ vọng.
+- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` ([trace.md](testing/runs/2026-10-31-1546/trace.md)) → mọi AC / NFR có task và script;
+  mục "Gaps": **None.**
 
-**Verdict:** FAIL — TC-080, TC-098, TC-127 (chi tiết trong báo cáo); truy vết đủ, ca thủ công có hướng dẫn.
+**Verdict:** FAIL — TC-098 (NFR-1 bước 2, chi tiết trong báo cáo); truy vết đủ, ca thủ công có hướng dẫn.

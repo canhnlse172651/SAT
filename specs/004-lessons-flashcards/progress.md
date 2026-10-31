@@ -204,3 +204,17 @@
 - Next: `/test-module 004` — chạy lại TC-080 (script cũ còn khẳng định tiền đề cũ: cập nhật theo test case mới), TC-098, TC-127.
 - Blockers / questions: TC-098 `jump` (≤ 1 s) depends on whether headless Chromium smooth-scrolls (0.4 s when it jumps, ~2 s when it animates a 13-step distance); the saved script has no SMOOTH flag — QA may want to decide. QA scripts have lint / tsc errors (TC-057 unused READY_SET breaks `typecheck` at the root project).
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-127
+
+## Handoff 2026-10-31 16:10 — /test-module 004 (QA)
+- Status: 004-lessons-flashcards implementing · 32/32 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: QA run [2026-10-31-1546](testing/runs/2026-10-31-1546/report.md) — 125/126 E2E/API Pass, 4 Thủ công. TC-080 (new precondition)
+  and TC-127 Pass (MCP + replay); full replay 1 worker 124/126 ([1600-replay](testing/runs/2026-10-31-1600-replay/report.md)), TC-055 red on a
+  locator only (fixed, solo Pass). Verdict FAIL.
+- In progress: —
+- Next: `/module 004` — sửa TC-098 (NFR-1 bước 2): chọn mục lục → tên bước ở đầu 2,2–2,6 s ở p95 khi trình duyệt cuộn mượt (cần ≤ 1 s).
+  `use-lesson-scroll.ts:103` dùng `root.scrollTo({ top, behavior: 'smooth' })`, hiệu ứng của trình duyệt dài ~2 s cho 13 bước (kể cả không giới
+  hạn CPU). Gợi ý: hiệu ứng cuộn tự điều khiển có giới hạn thời gian (vẫn tôn trọng AC-14.15), hoặc chủ sản phẩm đổi NFR-1. 60 khung hình/s và
+  mọi chỉ số khác đạt.
+- Blockers / questions: TC-098 is measured with smooth scrolling on and Playwright trace off (`test.use({ ...SMOOTH, trace: 'off' })` in the
+  script): the replay config's trace, even without DOM snapshots, still halves the measured frame rate (30 vs 60 fps p95).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-098`

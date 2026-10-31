@@ -17,6 +17,7 @@ import {
   stepTop,
   tocCurrent,
 } from './helpers';
+import type { QaWindow } from './helpers';
 
 test.use(SMOOTH);
 
@@ -49,11 +50,11 @@ test('[004:AC-7.6] [004:AC-14.11] [004:AC-14.14] TC-127 T21 "Mobile": TOC button
   await gv.waitForTimeout(500);
   // From the top: the name of the Bài is inside the frame (not scrolled out above it), step 1 below it.
   const bàiTop = await gv.evaluate(() => {
-    const r = (window as any).__lp.root() as HTMLElement;
+    const r = (window as unknown as QaWindow).__lp.root() as HTMLElement;
     return Math.round(document.querySelector('article.lp .lp__title')!.getBoundingClientRect().top - r.getBoundingClientRect().top);
   });
   expect.soft(bàiTop, 'name of the Bài visible at the top of the frame').toBeGreaterThanOrEqual(0);
-  expect.soft(await gv.evaluate(() => (window as any).__lp.scrollTop()), 'frame scrolled from the top').toBe(0);
+  expect.soft(await gv.evaluate(() => (window as unknown as QaWindow).__lp.scrollTop()), 'frame scrolled from the top').toBe(0);
   expect(await stepTop(gv, 'Chủ đề 1')).toBeGreaterThanOrEqual(0);
   await expect(frame.getByRole('complementary')).toHaveCount(0);
   const tocButton = gv.getByRole('button', { name: 'Mục lục' });

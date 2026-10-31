@@ -2,6 +2,7 @@ import { type Page, expect, test } from '@playwright/test';
 import {
   S04,
   S11,
+  SMOOTH,
   deck,
   evidence,
   fileBlock,
@@ -20,6 +21,7 @@ import {
   upload,
   webm,
 } from './helpers';
+import type { QaWindow } from './helpers';
 
 /** Simulated 4G (10 Mbps down, RTT 100 ms) and a mid-range phone CPU (4× slower). Returns the CDP session. */
 async function phone(page: Page) {
@@ -36,6 +38,11 @@ async function phone(page: Page) {
 }
 
 const p95 = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.ceil(xs.length * 0.95) - 1]!;
+
+// A measurement: no Playwright trace (even without DOM snapshots, recording each of the 120 wheel actions halves the
+// measured frame rate — 30 vs 60 fps p95 on the same build), and smooth scrolling on like a phone browser, so a TOC choice
+// is measured with the scroll animation AC-14.12 asks for (as TC-053, TC-124, TC-125, TC-127, TC-128).
+test.use({ ...SMOOTH, trace: 'off' });
 
 test('[004:NFR-1] [004:NFR-2] TC-098 lesson page of 30 steps / 300 blocks and S04 on a simulated 4G phone', async ({ browser }) => {
   test.setTimeout(420_000);
@@ -158,7 +165,7 @@ test('[004:NFR-1] [004:NFR-2] TC-098 lesson page of 30 steps / 300 blocks and S0
       }),
   );
   await p.evaluate(() => {
-    const w = window as any;
+    const w = window as unknown as QaWindow;
     w.__frames = [];
     let last = performance.now();
     w.__fr = true;
@@ -175,7 +182,7 @@ test('[004:NFR-1] [004:NFR-2] TC-098 lesson page of 30 steps / 300 blocks and S0
     await p.waitForTimeout(16);
   }
   const frames: number[] = await p.evaluate(() => {
-    const w = window as any;
+    const w = window as unknown as QaWindow;
     w.__fr = false;
     return (w.__frames as number[]).slice(2);
   });

@@ -29,7 +29,7 @@ test('[004:AC-14.15] TC-128 reduced motion: TOC choice jumps, sheet opens and cl
   const running = () =>
     p.evaluate(() =>
       // Motion = an animation or transition that lasts (reduce-motion styles shorten them to ~1 ms).
-      document.getAnimations().filter((a) => a.playState === 'running' && Number(a.effect?.getComputedTiming().duration) > 20).map((a) => `${(a as any).animationName ?? (a as any).transitionProperty} on ${((a.effect as KeyframeEffect).target as Element)?.className} ${a.effect?.getComputedTiming().duration}ms`),
+      document.getAnimations().filter((a) => a.playState === 'running' && Number(a.effect?.getComputedTiming().duration) > 20).map((a) => `${(a as Partial<CSSAnimation & CSSTransition>).animationName ?? (a as Partial<CSSAnimation & CSSTransition>).transitionProperty} on ${((a.effect as KeyframeEffect).target as Element)?.className} ${a.effect?.getComputedTiming().duration}ms`),
     );
 
   // 1. S03 at step 1.

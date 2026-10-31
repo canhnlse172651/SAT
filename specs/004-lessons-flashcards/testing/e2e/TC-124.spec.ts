@@ -21,6 +21,7 @@ import {
   upload,
   webm,
 } from './helpers';
+import type { QaWindow } from './helpers';
 
 test.use(SMOOTH);
 
@@ -95,7 +96,7 @@ test('[004:AC-14.12] [004:AC-14.13] TC-124 choosing a TOC item scrolls smoothly 
   await scrollSettled(p);
   expect(
     await p.evaluate(() => {
-      const r = (window as any).__lp.root() as HTMLElement;
+      const r = (window as unknown as QaWindow).__lp.root() as HTMLElement;
       return r.scrollTop + r.clientHeight >= r.scrollHeight - 2;
     }),
   ).toBe(true);
