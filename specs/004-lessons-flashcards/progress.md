@@ -180,3 +180,18 @@
 - Blockers / questions: B4 là xung đột spec. Phát lại 004 với nhiều worker làm TC-023, TC-079, TC-098 hỏng do tải máy (chạy riêng Pass) —
   `scripts/replay-module-tests.mjs` chưa có tùy chọn `--workers=1`. Quan sát (chủ sản phẩm): ảnh bị từ chối trong Bộ ảnh để lại dòng ảnh trống.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-113
+
+## Handoff 2026-10-31 14:15 — /test-module 004 (QA)
+- Status: 004-lessons-flashcards implementing · 31/31 tasks   Branch: feat/004-005-real-lesson-authoring @ 67b3566 (code under test)
+- Done this session (independent QA session): run 2026-10-31-1410 — V23 cases TC-008, TC-053, TC-066, TC-080, TC-083, TC-084, TC-098,
+  TC-121 … TC-130 explored with Playwright MCP and saved as scripts (helpers extended: SMOOTH, lpProbe, scrollSettled, expectAtTop…); full serial
+  replay of the 126 scripts. 123/126 E2E/API Pass, 4 manual. TC-092 locator scoped to its step (S03 is one page now). `sdd trace 004`: 131/131,
+  no gaps. Report `testing/runs/2026-10-31-1410/report.md`; `verification.md` Verdict FAIL.
+- In progress: —
+- Next: `/module 004` — sửa TC-127 (T21: chọn "Mobile"/"Web" khi trang đang ở đầu phải giữ trang ở đầu, tên Bài thấy được — `use-lesson-scroll.ts`
+  đổi bố cục; cần thống nhất với 002 AC-16.9) và TC-098 (cuộn trang 30 bước / 300 khối ≥ 50 khung hình/s ở p95 trên CPU 4× — hiện 15–20; xem việc
+  gắn khối ảnh / tài liệu khi cuộn và scroll-spy); sửa test case TC-080 bước 2 (xung đột với 003 AC-17.2: ẩn phần Bài học khi phần Bài tập còn
+  hiện thì Bài vẫn mở được → S11 là đúng; muốn kiểm vế S02 thì ẩn cả Bài). Sau đó `/test-module 004` — chạy lại TC-080, TC-098, TC-127.
+- Blockers / questions: TC-080 cần chủ test case quyết định (ứng dụng khớp 003 AC-17.2 + 004 AC-13.5). Quan sát (chủ sản phẩm): mục lục ở 390 px
+  chỉ cao 44 px trên màn hình cảm ứng (36 px với chuột); chọn "Web" ở đầu trang T21 cuộn cả vùng nội dung GV ~347 px.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-127

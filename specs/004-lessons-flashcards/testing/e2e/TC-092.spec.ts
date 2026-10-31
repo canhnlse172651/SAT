@@ -66,7 +66,9 @@ test('[004:AC-18.1] [004:AC-18.2] [004:AC-18.3] TC-092 a YouTube video instead o
   await expect(player.locator('video, .ytp-large-play-button').first()).toBeAttached({ timeout: 30_000 });
   await evidence(hv.page, 'TC-092', 2);
   await hv.page.goto(S03(cls.id, gone));
-  await expect(hv.page.getByText('Video không còn khả dụng. Hãy báo giáo viên.')).toBeVisible({ timeout: 30_000 });
-  await expect(hv.page.getByText('Khối khác vẫn hiện')).toBeVisible();
+  // S03 is now one page of every step (V23): look inside the step of the removed video.
+  const goneStep = hv.page.getByRole('region', { name: 'Video đã gỡ', exact: true });
+  await expect(goneStep.getByText('Video không còn khả dụng. Hãy báo giáo viên.')).toBeVisible({ timeout: 30_000 });
+  await expect(goneStep.getByText('Khối khác vẫn hiện')).toBeVisible();
   await evidence(hv.page, 'TC-092', 3);
 });

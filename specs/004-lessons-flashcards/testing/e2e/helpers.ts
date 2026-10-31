@@ -450,3 +450,110 @@ export const gallery = (images: { file: unknown; label?: string }[], caption = '
   caption,
   images: images.map((im, i) => ({ id: `i${i + 1}`, file: im.file, label: im.label ?? '' })),
 });
+
+/* ---------- 2026-10-31: V23 lesson page with a table of contents (TC-121 … TC-130) ---------- */
+
+/**
+ * Headless Chromium jumps on `scrollTo({ behavior: 'smooth' })` unless smooth scrolling is enabled; the cases that check
+ * "cuộn mượt" (AC-14.12) run the browser like a desktop one: `test.use(SMOOTH)`.
+ */
+export const SMOOTH = { launchOptions: { args: ['--enable-smooth-scrolling'] } };
+
+/** A published Bài of `n` published steps "Chủ đề k" (blocks per step from `blocksOf`), in a class with the given HV. */
+export async function lessonPage(
+  gv: Page,
+  n: number,
+  hvId: string,
+  blocksOf: (k: number) => unknown[] = (k) => [longText(k)],
+  name = 'Bài mục lục',
+) {
+  const cur = await newCurriculum(gv);
+  const les = await newLesson(gv, cur.id, name);
+  const steps: string[] = [];
+  for (let k = 1; k <= n; k++) steps.push(await publishedStep(gv, les.id, `Chủ đề ${k}`, blocksOf(k)));
+  await publishLesson(gv, les.id);
+  const cls = await newClass(gv, cur.id, [hvId]);
+  return { cur, les, cls, steps };
+}
+
+/** A text block about `screens` screens high on a phone (≈ 2 at 390 × 844). */
+export const longText = (k: number, paragraphs = 14) =>
+  text(
+    Array.from({ length: paragraphs }, (_, i) => `<p>Chủ đề ${k} · đoạn ${i + 1}: 你好 nǐ hǎo – xin chào, 谢谢 xièxie – cảm ơn.</p>`).join(''),
+  );
+
+/**
+ * Measuring the lesson page from inside the browser (installed before the page loads): its scrolling element (HV shell
+ * body, T21 phone frame or the document), the distance from the top of the content area to a step's name, and the scroll
+ * positions taken on every frame (to tell a smooth scroll from a jump).
+ */
+export async function lpProbe(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as any;
+    const root = (): HTMLElement => {
+      const a = document.querySelector('article.lp');
+      for (let n = a?.parentElement ?? null; n; n = n.parentElement) {
+        const o = getComputedStyle(n).overflowY;
+        if (o === 'auto' || o === 'scroll') return n;
+      }
+      return document.scrollingElement as HTMLElement;
+    };
+    w.__lp = {
+      root,
+      scrollTop: () => Math.round(root().scrollTop),
+      top: (name: string) => {
+        const r = root();
+        const t = Array.from(document.querySelectorAll('[data-step-title]')).find((x) => x.textContent === name);
+        if (!t) return null;
+        const rt = r === document.scrollingElement ? 0 : r.getBoundingClientRect().top;
+        return Math.round(t.getBoundingClientRect().top - rt);
+      },
+      record: () => {
+        const r = root();
+        w.__samples = [Math.round(r.scrollTop)];
+        w.__rec = true;
+        const tick = () => {
+          w.__samples.push(Math.round(r.scrollTop));
+          if (w.__rec && w.__samples.length < 2000) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      stop: () => {
+        w.__rec = false;
+        return Array.from(new Set(w.__samples as number[]));
+      },
+    };
+  });
+}
+export const stepTop = (page: Page, name: string) => page.evaluate((n) => (window as any).__lp.top(n) as number | null, name);
+export const pageScroll = (page: Page) => page.evaluate(() => (window as any).__lp.scrollTop() as number);
+export const startRecording = (page: Page) => page.evaluate(() => (window as any).__lp.record());
+/** Distinct scroll positions since `startRecording`. */
+export const stopRecording = (page: Page) => page.evaluate(() => (window as any).__lp.stop() as number[]);
+
+/** Waits until the page stopped scrolling (two equal readings 300 ms apart) and the post-scroll correction ran. */
+export async function scrollSettled(page: Page): Promise<void> {
+  let last = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const now = await pageScroll(page);
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { intervals: [300], timeout: 10_000 },
+    )
+    .toBe(true);
+}
+
+/** The step's name is at the top of the content area (the page keeps an 8 px gap above it). */
+export async function expectAtTop(page: Page, name: string): Promise<void> {
+  await expect.poll(() => stepTop(page, name), { message: `"${name}" at the top` }).toBeGreaterThanOrEqual(0);
+  const top = await stepTop(page, name);
+  expect(top, `"${name}" at the top of the content area`).toBeLessThanOrEqual(16);
+}
+
+/** TOC buttons of a container: the highlighted ones (aria-current="location"). */
+export const tocCurrent = (scope: ReturnType<Page['getByRole']> | Page) =>
+  scope.locator('button[aria-current="location"]');

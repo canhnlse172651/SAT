@@ -2,17 +2,21 @@
 
 ## QA — Playwright MCP
 
-- **Lần chạy:** 2026-10-30 23:36 (giờ Việt Nam), commit 3b078a8 (feat/004-005-real-lesson-authoring), sau khi spec 004 được duyệt lại
-  (AC-13.4 sửa, AC-13.9 mới — V22-7); server e2e hermetic (`tests/e2e/server.mjs`), Chromium; GV 1280 × 800, HV 390 × 844. Báo cáo:
-  [testing/runs/2026-10-30-2336/report.md](testing/runs/2026-10-30-2336/report.md), kết quả máy đọc:
-  [results.json](testing/runs/2026-10-30-2336/results.json), ảnh: `testing/runs/2026-10-30-2336/screenshots/`.
-- **Phạm vi:** TC-026, TC-077 (test case đổi) chạy như người dùng qua Playwright MCP, script cập nhật, phát lại Pass
-  ([2339-replay](testing/runs/2026-10-30-2339-replay/report.md), [2340-replay](testing/runs/2026-10-30-2340-replay/report.md)). 114 ca còn lại:
-  phát lại toàn bộ trên 9a48af5 ([2026-10-30-2305](testing/runs/2026-10-30-2305/report.md)); code ứng dụng không đổi từ đó.
-- **Kết quả:** 116/116 ca E2E + API Pass, 0 Fail, 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn trong test-cases.md).
-  B4 (TC-077) và B8 (TC-026) đóng; B7 (TC-113) đóng ở lần 23:05.
-- **Script:** 116 script trong `testing/e2e/` (TC-026, TC-077 cập nhật theo test case mới; TC-077 cite `004:AC-13.9`). Nên phát lại với 1 worker
-  (ca hiệu năng TC-098, TC-099 nhạy với tải máy).
-- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` → 124/124 AC có task và script; mục "Gaps": **None.**
+- **Lần chạy:** 2026-10-31 14:10 (giờ Việt Nam), commit 67b3566 (feat/004-005-real-lesson-authoring), sau V23 (S03 / T21 là một trang bài
+  học có mục lục); server e2e hermetic (`tests/e2e/server.mjs`), Chromium; GV 1280 × 800, HV 390 × 844. Báo cáo:
+  [testing/runs/2026-10-31-1410/report.md](testing/runs/2026-10-31-1410/report.md), kết quả máy đọc:
+  [results.json](testing/runs/2026-10-31-1410/results.json), ảnh: `testing/runs/2026-10-31-1410/screenshots/`.
+- **Phạm vi:** ca mới / đổi TC-008, TC-053, TC-066, TC-080, TC-083, TC-084, TC-098, TC-121 … TC-130 dò bằng Playwright MCP, ghi script, chạy lại;
+  hồi quy toàn bộ 126 script với 1 worker ([2026-10-31-1355-replay](testing/runs/2026-10-31-1355-replay/report.md) 121/126), 5 ca hỏng chạy
+  riêng lại ([2026-10-31-1405-replay](testing/runs/2026-10-31-1405-replay/report.md): TC-092, TC-130 Pass sau sửa locator; 3 ca vẫn Fail).
+- **Kết quả:** 123/126 ca E2E + API Pass, **3 Fail**, 0 Bị chặn, 4 Thủ công (TC-101, TC-102, TC-103, TC-105 — hướng dẫn trong test-cases.md).
+  - **TC-080** (AC-13.5, bước 2): ẩn phần Bài học của Bài chỉ có phần đó → HV về S11 ("Bài này chưa có nội dung…") thay vì S02. Xung đột test
+    case ↔ 003 AC-17.2 (Bài còn phần Bài tập không ẩn vẫn mở được); cần sửa tiền đề / kết quả mong đợi của test case.
+  - **TC-098** (NFR-1): cuộn trang 15–20 khung hình/s ở p95 trên 4G + CPU 4× (cần ≥ 50); các chỉ số NFR-1 / NFR-2 khác đạt.
+  - **TC-127** (AC-7.6 / AC-14.14, bước 2): chọn "Mobile" từ "Web" ở đầu trang làm khung cuộn 66 px, tên Bài khuất; quy tắc đổi bố cục giữ bước
+    đang xem (002 AC-16.9) cần ngoại lệ cho đầu trang, hoặc test case đổi.
+- **Script:** 126 script trong `testing/e2e/` (TC-121 … TC-130 mới; 7 ca đổi viết lại; TC-092 sửa locator). Ca "cuộn mượt" chạy Chromium với
+  `--enable-smooth-scrolling` (Chromium headless mặc định không cuộn mượt). Nên phát lại với 1 worker.
+- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` → 131/131 AC / NFR có task và script; mục "Gaps": **None.**
 
-**Verdict:** PASS — mọi ca E2E / API Pass trên code hiện tại, mọi AC được truy vết, các ca thủ công có hướng dẫn.
+**Verdict:** FAIL — TC-080, TC-098, TC-127 (chi tiết trong báo cáo); truy vết đủ, ca thủ công có hướng dẫn.
