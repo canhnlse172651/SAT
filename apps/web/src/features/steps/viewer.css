@@ -226,8 +226,17 @@
   align-items: center;
   gap: var(--sp-2);
 }
-.sv-practice__link {
+/* Long set titles wrap inside the button instead of widening the page (no sideways scroll on phones). */
+.sv-practice .btn {
+  min-width: 0;
+  padding-block: var(--sp-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
   justify-content: flex-start;
+}
+.sv-practice__row .btn {
+  flex: 1;
 }
 
 /* documents */
