@@ -8,7 +8,6 @@ import {
   setDeadline,
   shot,
   signIn,
-  signInLike,
   vnDay,
 } from './helpers';
 
@@ -45,12 +44,9 @@ async function pagerByKeyboard(page: Page, start: Locator, where: string) {
   expect(await focusInPager(page), `${where}: focus stays in the pager`).toBe(true);
 }
 
-test('[003:NFR-6] TC-098 phân trang bằng bàn phím: tiêu điểm ở lại trong điều khiển phân trang (S11, S05, S06, T21)', async ({
-  page,
-  browser,
-}) => {
+test('[003:NFR-6] TC-098 phân trang bằng bàn phím: tiêu điểm ở lại trong điều khiển phân trang (S11)', async ({ page }) => {
   test.setTimeout(120_000);
-  // Preconditions: Bài A as in TC-094 (12 sets → 2 pages on S11, set 4 without deadline); 10 questions per set (2 pages on S05 / S06).
+  // Preconditions: Bài A as in TC-094 (12 sets → 2 pages on S11, set 4 without deadline).
   const gv = await newWorkspaceGv();
   const cur = await seedCurriculum(gv, 'TC-098 GT', [{ name: 'Bài A', steps: 1, sets: 12, questions: 10 }]);
   const a = cur.lessons[0]!;
@@ -69,30 +65,4 @@ test('[003:NFR-6] TC-098 phân trang bằng bàn phím: tiêu điểm ở lại 
   // Steps 1–4 on S11 tab Bài tập.
   await pagerByKeyboard(page, tab, 'S11');
   await shot(page, 'TC-098', 1);
-
-  // Same component on S05: set 1 (10 questions, 5 per page).
-  await page.getByRole('link', { name: /Bài A · Bộ 1 / }).click();
-  await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
-  await expect(page.getByRole('navigation', { name: 'Phân trang' })).toBeVisible();
-  await pagerByKeyboard(page, page.getByRole('button', { name: 'Câu 10 · chưa trả lời' }), 'S05');
-  await shot(page, 'TC-098', 2);
-
-  // S06: submit set 1 (one answer), then the review pages.
-  await page.getByRole('region', { name: 'Câu 1' }).getByText('Xin chào').click();
-  await page.getByRole('button', { name: 'Nộp bài' }).first().click();
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
-  await expect(page).toHaveURL(/\/ket-qua$/);
-  await expect(page.getByRole('navigation', { name: 'Phân trang' })).toBeVisible();
-  await pagerByKeyboard(page, page.getByRole('button', { name: 'Trang 1', exact: true }), 'S06');
-  await shot(page, 'TC-098', 3);
-
-  // T21 (GV, 1280 × 800): tab Bài tập of Bài A.
-  const gvPage = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
-  await signInLike(gvPage, gv);
-  await gvPage.goto(`/gv/giao-trinh/${cur.id}/bai/${a.id}/xem-truoc`);
-  const gvTab = gvPage.getByRole('tab', { name: /Bài tập/ });
-  await gvTab.click();
-  await expect(gvPage.getByRole('navigation', { name: 'Phân trang' })).toBeVisible();
-  await pagerByKeyboard(gvPage, gvTab, 'T21');
-  await shot(gvPage, 'TC-098', 4);
 });

@@ -2,6 +2,17 @@
 
 ## QA — Playwright MCP
 
+- **Rerun:** 2026-10-31 18:08 (VN), HEAD `71ad6eb` (app code of `d12a0d6` / 005 T064: `Pagination` keeps focus only with `keepFocus`, used by
+  S11), report [testing/runs/2026-10-31-1808/report.md](testing/runs/2026-10-31-1808/report.md), results
+  [results.json](testing/runs/2026-10-31-1808/results.json). TC-098 was narrowed to S11 (its S05 / S06 / T21 sentence contradicted 005 NFR-7);
+  script updated in place to the changed test case. **TC-098 Pass** in the Playwright MCP browser (focus on "Trang 2", then "Trang 1", inside the
+  pager); replay TC-093 … TC-098, one worker: **6/6 Pass** ([replay](testing/runs/2026-10-31-1808/replay/out.txt)). `sdd trace 003` → Gaps: None.
+  Module: **94 / 94 E2E/API Pass**, 4 Thủ công; other cases keep the 16:40 result below.
+
+**Verdict:** PASS — every E2E/API case passes on the current code, every AC is traced, manual cases have instructions.
+
+### Previous full run
+
 - **Run:** 2026-10-31 16:40 (VN), commit `272fdb7` (003 V24 fix `67b3566` / T062), report
   [testing/runs/2026-10-31-1640/report.md](testing/runs/2026-10-31-1640/report.md), results
   [results.json](testing/runs/2026-10-31-1640/results.json), scripts [testing/e2e/](testing/e2e/).
@@ -21,4 +32,4 @@
   None.
   ```
 
-**Verdict:** PASS — every E2E/API case passes on the current code, every AC is traced, manual cases have instructions.
+Verdict of the 16:40 run: PASS — every E2E/API case passes on the current code, every AC is traced, manual cases have instructions.

@@ -1,7 +1,7 @@
 ---
 feature: 003
 generated: 2026-10-23
-last_run: 2026-10-31 16:40
+last_run: 2026-10-31 18:08
 ---
 
 # Test cases — 003 Lớp học
@@ -16,7 +16,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 98 | 94 | 0 | 0 | 0 | 4 | 2026-10-31 16:40 |
+| 98 | 94 | 0 | 0 | 0 | 4 | 2026-10-31 18:08 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -186,13 +186,17 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 | TC-095 | AC-19.11 | E2E | HV, GV | Bài A như TC-094; HV đã nộp bộ 12; bộ 11 có hạn, chưa làm | 1. Từ S02 mở S11 Bài A, chuyển sang tab Bài tập. 2. "Trang 2", mở bộ 11 (S05), bấm nút quay lại của trình duyệt. 3. Mở bộ 12 (S06), bấm "Về trang bài". 4. Chuyển tab "Bài học" rồi "Bài tập". 5. Mở bộ 11; GV lưu trữ bộ 11; HV bấm nút quay lại của trình duyệt. 6. Từ S02 mở lại S11 Bài A, tab Bài tập. | (1): trang 1; (2), (3): S11 ở tab Bài tập, trang 2; (4): vẫn trang 2; (5): trang 1 (bộ không còn hiển thị); (6): trang 1 | [S11](../screen-flow-design.html#S11) | [TC-095.spec.ts](testing/e2e/TC-095.spec.ts) | Pass |
 | TC-096 | NFR-6 | E2E | HV | Bài A như TC-094; chỉ dùng bàn phím | 1. Tab tới điều khiển phân trang của tab Bài tập, Enter trên "Trang sau", rồi "Trang 1". 2. Kiểm tra cây trợ năng. | Đổi trang được bằng bàn phím; các nút có tên "Trang trước", "Trang sau", "Trang <k>"; trang đang xem có `aria-current="page"` | [S11](../screen-flow-design.html#S11) | [TC-096.spec.ts](testing/e2e/TC-096.spec.ts) | Pass |
 | TC-097 | AC-19.3, AC-19.10 | E2E | HV | Bài A như TC-094; hv1 đã nộp bộ 3 và bộ 12 (Đã hoàn thành) | 1. hv1 mở S11 tab Bài tập, trang 1. 2. Bấm "Trang 2". | B1: hàng bộ 3 hiển thị số "3" cùng nhãn "Đã hoàn thành · {điểm} / {điểm tối đa}" — không có dấu ✓ thay cho số. B2: hàng bộ 12 hiển thị số "12". Mọi bộ, kể cả "Đã hoàn thành" và "Chưa mở", mang số liên tục trên cả danh sách. | [S11](../screen-flow-design.html#S11) | [TC-097.spec.ts](testing/e2e/TC-097.spec.ts) | Pass |
-| TC-098 | NFR-6 | E2E | HV | Bài A như TC-094 (12 bộ, 2 trang) | 1. Chỉ bàn phím: Tab tới "Trang sau", Enter. 2. Kiểm tra phần tử đang giữ tiêu điểm. 3. Shift+Tab tới "Trang trước"... bấm Enter trên "Trang trước" (về trang 1). 4. Kiểm tra lại. | B1–B2: ở trang 2 (trang cuối) "Trang sau" bị vô hiệu và tiêu điểm nằm ở nút "Trang 2" (`aria-current="page"`), vẫn trong điều khiển phân trang, không rơi ra tài liệu. B3–B4: ở trang 1 "Trang trước" bị vô hiệu và tiêu điểm ở nút "Trang 1". | [S11](../screen-flow-design.html#S11) | [TC-098.spec.ts](testing/e2e/TC-098.spec.ts) | Chưa chạy |
+| TC-098 | NFR-6 | E2E | HV | Bài A như TC-094 (12 bộ, 2 trang) | 1. Chỉ bàn phím: Tab tới "Trang sau", Enter. 2. Kiểm tra phần tử đang giữ tiêu điểm. 3. Shift+Tab tới "Trang trước"... bấm Enter trên "Trang trước" (về trang 1). 4. Kiểm tra lại. | B1–B2: ở trang 2 (trang cuối) "Trang sau" bị vô hiệu và tiêu điểm nằm ở nút "Trang 2" (`aria-current="page"`), vẫn trong điều khiển phân trang, không rơi ra tài liệu. B3–B4: ở trang 1 "Trang trước" bị vô hiệu và tiêu điểm ở nút "Trang 1". | [S11](../screen-flow-design.html#S11) | [TC-098.spec.ts](testing/e2e/TC-098.spec.ts) | Pass |
 
 ## Ghi chú lần chạy
 
 <!-- Mới nhất ở trên: thời điểm, người chạy (/test-module), báo cáo testing/runs/<thời điểm>/report.md, tóm tắt
      x/y Pass, các lỗi tìm thấy (TC, hiện tượng, mong đợi, ảnh chụp). -->
 
+- **2026-10-31 18:08** — `/test-module 003` (QA, chạy lại TC-098 sau khi test case được thu hẹp về S11 trong `d12a0d6` / T064), HEAD `71ad6eb`,
+  báo cáo [testing/runs/2026-10-31-1808/report.md](testing/runs/2026-10-31-1808/report.md). Script TC-098 cập nhật tại chỗ (bỏ phần S05 / S06 / T21, kỳ vọng
+  S11 giữ nguyên). **TC-098 Pass** bằng Playwright MCP (tiêu điểm ở "Trang 2" rồi "Trang 1", trong điều khiển phân trang); hồi quy TC-093 … TC-098, một
+  worker: 6/6 Pass. Toàn module **94/94 E2E/API Pass**, 4 Thủ công.
 - **2026-10-31 16:40** — `/test-module 003` (QA, sau V24 / T062 `67b3566`), HEAD `272fdb7`, báo cáo
   [testing/runs/2026-10-31-1640/report.md](testing/runs/2026-10-31-1640/report.md). **94/94 E2E/API Pass**, 4 Thủ công. TC-030, TC-053,
   TC-063, TC-079 (câu chữ mới "Đã hoàn thành · 8 / 10"), TC-097, TC-098 (mới) chạy bằng Playwright MCP (Pass), script cập nhật / viết mới;
