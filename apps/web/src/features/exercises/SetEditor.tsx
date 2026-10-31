@@ -13,7 +13,7 @@ import {
   setPoints,
   setProblems,
 } from '@sat/shared';
-import { useMemo, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button, Icon, IconButton, Switch, Textarea } from '../../components';
 import { move, replaceAt } from '../steps/step-content';
 import { useToastStore } from '../toast/toast-store';
@@ -74,18 +74,46 @@ export function SetBody({
   const [limitNote, setLimitNote] = useState(false);
   const problems = useMemo(() => setProblems(title, content), [title, content]);
   const invalid = useMemo(() => invalidAt(problems), [problems]);
-  const editing = useMemo(
-    () => ({
-      error: (path: string) =>
-        touched.has(path) || touched.has('*') ? invalid.get(path) : undefined,
+  // BUG-02: the context (read by every question editor) changes only when the messages on screen change, not per key.
+  const shownKey = JSON.stringify(
+    [...invalid].filter(([path]) => touched.has(path) || touched.has('*')),
+  );
+  const editing = useMemo(() => {
+    const shown = new Map(JSON.parse(shownKey) as [string, string][]);
+    return {
+      error: (path: string) => shown.get(path),
       locked,
       itemId,
       ...(patchImage ? { patchImage } : {}),
-    }),
-    [touched, invalid, locked, itemId, patchImage],
-  );
+    };
+  }, [shownKey, locked, itemId, patchImage]);
   const questions = content.questions;
   const setQuestions = (qs: Question[]) => onChange({ ...content, questions: qs });
+
+  // BUG-02: question rows skip renders while another question is edited, so their actions read the latest content here.
+  const latest = useRef({ content, onChange, allowEmpty });
+  useLayoutEffect(() => {
+    latest.current = { content, onChange, allowEmpty };
+  });
+  const rowAction = useCallback<RowAction>(
+    (i, action) => {
+      const { content: c, onChange: change, allowEmpty: emptyOk } = latest.current;
+      const qs = c.questions;
+      if (action.kind === 'remove') {
+        // AC-2.2: the last question stays; no confirmation (nothing is saved until the set is).
+        if (qs.length <= 1 && !emptyOk) {
+          push(XM.lastQuestion, 'warn');
+          return;
+        }
+        change({ ...c, questions: qs.filter((_, k) => k !== i) });
+      } else if (action.kind === 'move') {
+        change({ ...c, questions: move(qs, i, action.to) });
+      } else {
+        change({ ...c, questions: replaceAt(qs, i, action.next) });
+      }
+    },
+    [push],
+  );
 
   const add = (kind: (typeof QUESTION_KINDS)[number]) => {
     setMenu(false);
@@ -94,15 +122,6 @@ export function SetBody({
       return;
     }
     setQuestions([...questions, newQuestion(kind)]);
-  };
-
-  const remove = (i: number) => {
-    // AC-2.2: the last question stays; no confirmation (nothing is saved until the set is).
-    if (questions.length <= 1 && !allowEmpty) {
-      push(XM.lastQuestion, 'warn');
-      return;
-    }
-    setQuestions(questions.filter((_, k) => k !== i));
   };
 
   return (
@@ -162,62 +181,23 @@ export function SetBody({
         </p>
 
         <ol className="ex-questions">
-          {questions.map((q, i) => {
-            const n = String(i + 1);
-            const missing = problemsAt(problems, `questions.${i}`).filter(
-              (p) => p.kind === 'incomplete',
-            );
-            return (
-              <li key={q.id} className="ex-question" data-question={n}>
-                <section aria-label={`Câu ${n}`}>
-                  <div className="ex-question__bar">
-                    <strong>
-                      Câu {n} · {QUESTION_KIND_LABELS[questionKind(q)]}
-                    </strong>
-                    <span className="small muted">
-                      {formatNumber(questionPoints(q), 1).replace(/,0$/, '')} điểm
-                    </span>
-                    {missing.length > 0 && (
-                      <span className="chip chip--pending">Chưa hoàn chỉnh</span>
-                    )}
-                    {q.ai && <span className="chip cur-ai-tag">AI tạo</span>}
-                    <span className="grow" />
-                    <IconButton
-                      size="sm"
-                      aria-label="Lên trên"
-                      icon={<Icon name="up" size={16} />}
-                      disabled={locked || i === 0}
-                      onClick={() => setQuestions(move(questions, i, i - 1))}
-                    />
-                    <IconButton
-                      size="sm"
-                      aria-label="Xuống dưới"
-                      icon={<Icon name="down" size={16} />}
-                      disabled={locked || i === questions.length - 1}
-                      onClick={() => setQuestions(move(questions, i, i + 1))}
-                    />
-                    <Button size="sm" variant="ghost" disabled={locked} onClick={() => remove(i)}>
-                      <Icon name="trash" size={15} />
-                      Xóa câu
-                    </Button>
-                  </div>
-                  {missing.length > 0 && (
-                    <ul className="ex-missing" aria-label={`Câu ${n} chưa hoàn chỉnh`}>
-                      {[...new Set(missing.map((p) => p.message))].map((m) => (
-                        <li key={m}>{m}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <QuestionEditor
-                    q={q}
-                    path={`questions.${i}`}
-                    n={n}
-                    onChange={(next) => setQuestions(replaceAt(questions, i, next as Question))}
-                  />
-                </section>
-              </li>
-            );
-          })}
+          {questions.map((q, i) => (
+            <QuestionRow
+              key={q.id}
+              q={q}
+              i={i}
+              count={questions.length}
+              locked={locked}
+              missing={[
+                ...new Set(
+                  problemsAt(problems, `questions.${i}`)
+                    .filter((p) => p.kind === 'incomplete')
+                    .map((p) => p.message),
+                ),
+              ].join('\n')}
+              onAction={rowAction}
+            />
+          ))}
         </ol>
 
         <div className="ex-add">
@@ -256,3 +236,82 @@ export function SetBody({
     </SetEditingContext.Provider>
   );
 }
+
+type RowAction = (
+  i: number,
+  action: { kind: 'remove' } | { kind: 'move'; to: number } | { kind: 'change'; next: Question },
+) => void;
+
+/** One question of T09 (bar, missing list, editor); re-rendered only when its own data changes (BUG-02). */
+const QuestionRow = memo(function QuestionRow({
+  q,
+  i,
+  count,
+  locked,
+  missing,
+  onAction,
+}: {
+  q: Question;
+  i: number;
+  count: number;
+  locked: boolean;
+  /** Messages of the question's incomplete content, one per line (AC-2.7). */
+  missing: string;
+  onAction: RowAction;
+}) {
+  const n = String(i + 1);
+  const messages = missing ? missing.split('\n') : [];
+  return (
+    <li className="ex-question" data-question={n}>
+      <section aria-label={`Câu ${n}`}>
+        <div className="ex-question__bar">
+          <strong>
+            Câu {n} · {QUESTION_KIND_LABELS[questionKind(q)]}
+          </strong>
+          <span className="small muted">
+            {formatNumber(questionPoints(q), 1).replace(/,0$/, '')} điểm
+          </span>
+          {messages.length > 0 && <span className="chip chip--pending">Chưa hoàn chỉnh</span>}
+          {q.ai && <span className="chip cur-ai-tag">AI tạo</span>}
+          <span className="grow" />
+          <IconButton
+            size="sm"
+            aria-label="Lên trên"
+            icon={<Icon name="up" size={16} />}
+            disabled={locked || i === 0}
+            onClick={() => onAction(i, { kind: 'move', to: i - 1 })}
+          />
+          <IconButton
+            size="sm"
+            aria-label="Xuống dưới"
+            icon={<Icon name="down" size={16} />}
+            disabled={locked || i === count - 1}
+            onClick={() => onAction(i, { kind: 'move', to: i + 1 })}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={locked}
+            onClick={() => onAction(i, { kind: 'remove' })}
+          >
+            <Icon name="trash" size={15} />
+            Xóa câu
+          </Button>
+        </div>
+        {messages.length > 0 && (
+          <ul className="ex-missing" aria-label={`Câu ${n} chưa hoàn chỉnh`}>
+            {messages.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        )}
+        <QuestionEditor
+          q={q}
+          path={`questions.${i}`}
+          n={n}
+          onChange={(next) => onAction(i, { kind: 'change', next: next as Question })}
+        />
+      </section>
+    </li>
+  );
+});

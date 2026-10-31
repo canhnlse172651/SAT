@@ -1,13 +1,23 @@
 import {
   CURRICULUM_MESSAGES as M,
   EXERCISE_LIMITS,
+  type ExerciseSetContent,
   type Item,
   itemNotReadyReason,
   lockedBanner,
   setProblems,
   stepProblems,
 } from '@sat/shared';
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  isValidElement,
+  memo,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Button, Icon, IconButton, StatusChip } from '../../components';
 import { SetBody, type StepOption } from '../exercises/SetEditor';
 import { setOf } from '../exercises/set-editing';
@@ -59,7 +69,7 @@ export interface ItemEditorProps {
 const SAVE_BEFORE_DUPLICATE = 'Hãy lưu hoặc bỏ thay đổi trước khi nhân bản';
 
 /** One step / set in a T07 tab: the 002 action bar (save, publish, order, archive, add after, delete) + interim fields. */
-export function ItemEditor(props: ItemEditorProps) {
+function ItemEditorView(props: ItemEditorProps) {
   const { item, working, dirty, position, total, focusTitle, busy } = props;
   const inDialog = props.inDialog ?? false;
   const title = useRef<HTMLInputElement>(null);
@@ -67,8 +77,18 @@ export function ItemEditor(props: ItemEditorProps) {
   const noun = isStep ? 'Bước học' : 'Bộ bài tập';
   const incomplete = itemNotReadyReason(item.section, working.title, working.content);
   const hintId = useId();
-  const content = isStep ? stepOf(working.content) : null;
-  const exercise = isStep ? null : setOf(working.content);
+  // Parsed once per content change, so the set / step body below can skip renders while other items are edited.
+  const content = useMemo(
+    () => (isStep ? stepOf(working.content) : null),
+    [isStep, working.content],
+  );
+  // An edited copy was built by the set editor from parsed content, so it is used as it is: parsing it again would give
+  // every question a new object and re-render all of them on each key (BUG-02).
+  const exercise = useMemo(
+    () =>
+      isStep ? null : dirty ? (working.content as ExerciseSetContent) : setOf(working.content),
+    [isStep, dirty, working.content],
+  );
   const problems = content ? stepProblems(working.title, content) : [];
   // Sets (005 AC-2.6): rule messages show once the GV left the field.
   const [left, setLeft] = useState<ReadonlySet<string>>(() => new Set());
@@ -284,3 +304,58 @@ export function ItemEditor(props: ItemEditorProps) {
     </section>
   );
 }
+
+/** Same value, or the same element type with the same non-function props (children compared one level deep). */
+function sameNode(a: ReactNode, b: ReactNode): boolean {
+  if (a === b || (a == null && b == null)) return true;
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((x, i) => sameNode(x as ReactNode, b[i] as ReactNode));
+  if (!isValidElement(a) || !isValidElement(b) || a.type !== b.type || a.key !== b.key)
+    return false;
+  const pa = a.props as Record<string, unknown>;
+  const pb = b.props as Record<string, unknown>;
+  const keys = Object.keys(pa);
+  if (keys.length !== Object.keys(pb).length) return false;
+  return keys.every((k) =>
+    typeof pa[k] === 'function' && typeof pb[k] === 'function'
+      ? true
+      : k === 'children'
+        ? sameNode(pa[k] as ReactNode, pb[k] as ReactNode)
+        : pa[k] === pb[k],
+  );
+}
+
+const sameSteps = (a?: readonly StepOption[], b?: readonly StepOption[]) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.length === b.length &&
+    a.every((s, i) => s.id === b[i]?.id && s.title === b[i]?.title && s.status === b[i]?.status));
+
+/**
+ * BUG-02 (NFR-12 of 005): typing in one item re-renders only that item, not every step and set of the Bài. Handlers are
+ * not compared: the page rebuilds them each render from the same data compared here (item, working copy, busy, notice),
+ * so an item whose data did not change keeps handlers that act on unchanged data.
+ */
+function sameEditorProps(a: ItemEditorProps, b: ItemEditorProps): boolean {
+  return (
+    a.item === b.item &&
+    a.working.title === b.working.title &&
+    a.working.content === b.working.content &&
+    a.dirty === b.dirty &&
+    a.position === b.position &&
+    a.total === b.total &&
+    a.focusTitle === b.focusTitle &&
+    a.busy === b.busy &&
+    a.inDialog === b.inDialog &&
+    a.blockedReason === b.blockedReason &&
+    a.draftSaveAllowed === b.draftSaveAllowed &&
+    a.revealPath === b.revealPath &&
+    a.submissions === b.submissions &&
+    !!a.onDuplicate === !!b.onDuplicate &&
+    sameSteps(a.steps, b.steps) &&
+    sameNode(a.notice, b.notice)
+  );
+}
+
+export const ItemEditor = memo(ItemEditorView, sameEditorProps);

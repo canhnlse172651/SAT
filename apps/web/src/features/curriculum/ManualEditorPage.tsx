@@ -488,8 +488,10 @@ export function ManualEditorPage({ initialTab }: { initialTab: Section }) {
   /** "Mở bộ bài tập" (AC-10.1): the Bài tập tab at that set, nothing saved or dropped. */
   const openSet = (setId: string) => {
     setTab('exercise');
-    // 005 AC-1.8: an archived set is shown with "Hiện mục lưu trữ".
-    if (lesson.items.find((i) => i.id === setId)?.status === 'archived')
+    // 005 AC-1.8: an archived set is shown with "Hiện mục lưu trữ". Read from the store: a step editor that skipped
+    // renders (BUG-02) may hold this handler from an earlier render.
+    const latest = useLessonEditorStore.getState().lesson;
+    if (latest?.items.find((i) => i.id === setId)?.status === 'archived')
       setShowArchived('exercise', true);
     window.setTimeout(() => {
       document
