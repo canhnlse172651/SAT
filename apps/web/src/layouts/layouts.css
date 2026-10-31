@@ -205,8 +205,6 @@
   grid-template-areas: 'head' 'body' 'tabs';
   height: 100vh;
   height: 100dvh;
-  max-width: 480px;
-  margin: 0 auto;
   background: var(--bg);
   font-size: 15px;
 }
@@ -308,8 +306,6 @@
       'tabs body'
       '. body'
       'me body';
-    max-width: none;
-    margin: 0;
   }
   .hv-shell::before {
     content: '';
@@ -377,15 +373,9 @@
     height: auto;
     border-radius: 0 2px 2px 0;
   }
-  /* Content column: at most 1120 px, centred in the main area. */
+  /* Content uses the whole main area, as in the GV shell (V26-2). */
   .hv-body {
-    padding: 16px max(24px, calc((100% - 1120px) / 2)) 40px;
-  }
-  /* Doing and reviewing (flashcards, exercises, exams) keep a reading width. */
-  .hv-body
-    > :is([data-screen='S04'], [data-screen='S05'], [data-screen='S06'], [data-screen='S08']) {
-    max-width: 880px;
-    margin-inline: auto;
+    padding: 16px 28px 40px;
   }
   .hv-me {
     grid-area: me;

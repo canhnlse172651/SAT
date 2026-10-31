@@ -194,8 +194,6 @@
   z-index: 90;
   display: flex;
   flex-direction: column;
-  max-width: 480px;
-  margin: 0 auto;
   background: var(--bg);
 }
 .fsd-head {

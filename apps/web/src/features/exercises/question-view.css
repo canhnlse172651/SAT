@@ -5,6 +5,8 @@
   flex-direction: column;
   gap: var(--sp-3);
   min-width: 0;
+  /* The option layout follows the question's own width, so the T21 "Mobile" frame matches a phone. */
+  container-type: inline-size;
 }
 
 .qv-title {
@@ -72,6 +74,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
+}
+
+/* From 600 px of question width the options sit two per row (A B / C D), each at most 440 px — half their former length (V26-2). */
+@container (min-width: 600px) {
+  .qv-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 440px));
+  }
+  .qv-choices > .qv-hint {
+    grid-column: 1 / -1;
+  }
 }
 
 .qv-choice {
