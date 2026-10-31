@@ -1,7 +1,7 @@
 ---
 feature: 005
 generated: 2026-10-27
-last_run: 2026-10-31-1706
+last_run: 2026-10-31-1800
 ---
 
 # Test cases — 005 Phần Bài tập
@@ -16,7 +16,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 153 | 146 | 3 | 0 | 0 | 4 | 2026-10-31-1706 |
+| 153 | 149 | 0 | 0 | 0 | 4 | 2026-10-31-1800 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -189,7 +189,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 | TC-117 | NFR-4 | API | HV | Bộ ca chuẩn (≥ 400 ca chấm, ≥ 150 ca pinyin) — chạy `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/exercises` | 1. Chạy bộ kiểm thử của quy tắc chấm. 2. Lấy mẫu 20 ca qua API nộp bài. | 100% đúng | [S06](../screen-flow-design.html#S06) | [TC-117.spec.ts](testing/e2e/TC-117.spec.ts) | Pass |
 | TC-118 | NFR-5 | API | GV | Bộ có 5 000 bài nộp (tạo qua API) | 1. Đổi đáp án, "Chấm lại và lưu", đo. 2. Trong lúc chấm, 20 HV nộp. | Hoàn tất ≤ 60 giây; không bài nộp nào thiếu hoặc chấm hai lần | [T09](../screen-flow-design.html#T09) | [TC-118.spec.ts](testing/e2e/TC-118.spec.ts) | Pass |
 | TC-119 | NFR-6 | E2E | HV | Nối cặp 8 cặp + 4 nhiễu (30 ký tự), Sắp xếp 12 mảnh × 4 chữ | 1. Làm và xem S06 ở 360 và 430 px. | Không cuộn ngang; vùng chạm ≥ 44×44; chữ Hán ≥ 18 px; pinyin dấu thanh đúng | [S05](../screen-flow-design.html#S05) | [TC-119.spec.ts](testing/e2e/TC-119.spec.ts) | Pass |
-| TC-120 | NFR-7 | E2E | GV + HV | Bộ B6 (7 câu) | 1. Làm toàn bộ bằng bàn phím trên S05 (kể cả "Trang sau", số trang, bảng số câu) và trên T21. 2. Thao tác T09 bằng bàn phím. 3. Chạy kiểm tra axe trên S05 (cả 2 trang), S06, T09, T14. | Mọi thao tác hoàn thành bằng bàn phím; điều khiển phân trang có tên "Trang trước", "Trang sau", "Trang <k>", trang đang xem có `aria-current="page"`; sau khi đổi trang tiêu điểm bàn phím ở câu đầu tiên của trang; 0 lỗi WCAG A/AA | [S05](../screen-flow-design.html#S05) | [TC-120.spec.ts](testing/e2e/TC-120.spec.ts) | Fail |
+| TC-120 | NFR-7 | E2E | GV + HV | Bộ B6 (7 câu) | 1. Làm toàn bộ bằng bàn phím trên S05 (kể cả "Trang sau", số trang, bảng số câu) và trên T21. 2. Thao tác T09 bằng bàn phím. 3. Chạy kiểm tra axe trên S05 (cả 2 trang), S06, T09, T14. | Mọi thao tác hoàn thành bằng bàn phím; điều khiển phân trang có tên "Trang trước", "Trang sau", "Trang <k>", trang đang xem có `aria-current="page"`; sau khi đổi trang tiêu điểm bàn phím ở câu đầu tiên của trang; 0 lỗi WCAG A/AA | [S05](../screen-flow-design.html#S05) | [TC-120.spec.ts](testing/e2e/TC-120.spec.ts) | Pass |
 | TC-121 | NFR-9 | API | HV / GV | HV ngoài lớp, HV khác, HV lớp ẩn section, GV khác, chưa đăng nhập | 1. Gọi mọi endpoint bộ / lượt làm / bài nộp / review / T14. | Tất cả bị từ chối bằng 404 (A05) hoặc 401; không lộ nội dung; bộ "Chưa mở" không tạo lượt làm | [S05](../screen-flow-design.html#S05) | [TC-121.spec.ts](testing/e2e/TC-121.spec.ts) | Pass |
 | TC-122 | NFR-10 | API | GV + HV | — | 1. Xuất bản, lưu trữ, khôi phục, xóa, nhân bản, nộp, chấm lại; xem log máy chủ. | Mỗi thao tác một dòng log có cấu trúc (thời điểm, người thực hiện, mã bộ/bài nộp, kết quả, số bài chấm lại); không có nội dung câu hỏi, câu trả lời, tên, e-mail | [T09](../screen-flow-design.html#T09) | [TC-122.spec.ts](testing/e2e/TC-122.spec.ts) | Pass |
 | TC-123 | NFR-11 | API | GV + HV | 30 bộ cũ (có dữ liệu) | 1. Duyệt thay 30 bộ mới × 100 câu, đo; song song HV lưu/nộp bộ cũ. | ≤ 5 giây; không mất lượt dở/bài nộp/điểm; không bộ có dữ liệu bị xóa | [T09](../screen-flow-design.html#T09) | [TC-123.spec.ts](testing/e2e/TC-123.spec.ts) | Pass |
@@ -218,16 +218,21 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 | TC-146 | AC-25.4 | API | HV | Câu Dịch câu 1 điểm, đáp án "我喜欢看电影。" và "我喜欢看 Phim Việt!" (mỗi đáp án có chữ Hán — AC-25.2) | 1. Mỗi HV nộp một câu trả lời: "我喜欢看电影", "我 喜欢 看 电影 ...", "我喜欢看电影。。。", "我喜欢看电视", "我喜欢看phim việt", "我喜欢看 PHIM VIỆT", "我喜欢看Phim, Việt?". 2. `GET …/review` của từng HV. | Đúng, 1 điểm: "我喜欢看电影", "我 喜欢 看 电影 ...", "我喜欢看电影。。。", "我喜欢看phim việt", "我喜欢看 PHIM VIỆT", "我喜欢看Phim, Việt?"; Sai, 0 điểm: "我喜欢看电视" | [S06](../screen-flow-design.html#S06) | [TC-146.spec.ts](testing/e2e/TC-146.spec.ts) | Pass |
 | TC-147 | AC-2.1, AC-24.1 (§9) | E2E | GV | Bài thi Nháp trên T22 | 1. Mở T22, bấm "Thêm câu hỏi". 2. Xem phần câu hỏi. | Menu dạng câu không có "Dịch câu" (9 dạng của 006 AC-2.4); không có công tắc "Xáo thứ tự phương án"; bài thi cũ vẫn mở, lưu và lên lịch được như trước | [T22](../screen-flow-design.html#T22) | [TC-147.spec.ts](testing/e2e/TC-147.spec.ts) | Pass |
 | TC-148 | AC-14.10 | E2E | HV | 3 bộ có hạn: S5 (5 câu), S6 (6 câu), S30 (30 câu); 390 × 844 | 1. "Bắt đầu làm" S5. 2. S6. 3. S30: quan sát; chọn "Trang 2"; chọn câu 16 trên bảng số câu; chọn "Trang 6". | S5: một trang, không có điều khiển phân trang; S6: ngay dưới câu 5 có "Trang trước" (vô hiệu), "Trang 1" (đang xem), "Trang 2", "Trang sau"; S30 trang 1: "Trang trước" vô hiệu, 1, 2, "…", 6; trang 2: 1, 2, 3, "…", 6; trang 4 (câu 16): 1, "…", 3, 4, 5, 6; trang 6: 1, "…", 5, 6 và "Trang sau" vô hiệu; trang đang xem luôn được đánh dấu | [S05](../screen-flow-design.html#S05) | [TC-148.spec.ts](testing/e2e/TC-148.spec.ts) | Pass |
-| TC-149 | AC-14.11, AC-14.4 | E2E | HV | Bộ 12 câu có hạn (câu 5 Điền chỗ trống), đang làm ở trang 1 | 1. Chọn đáp án câu 2, gõ vào câu 5, bấm "Trang sau" trong vòng 1 giây. 2. Quan sát. 3. "Trang trước". 4. Tải lại trang, "Tiếp tục làm". | (1–2): không hỏi xác nhận, không có cảnh báo rời trang; trang 2 hiện câu 6–10 với câu 6 ở đầu vùng nội dung; trạng thái lưu "Đang lưu…" rồi "Đã lưu"; (3): câu 2 và câu 5 vẫn giữ câu trả lời; (4): câu trả lời của câu 2 và 5 đã được lưu | [S05](../screen-flow-design.html#S05) | [TC-149.spec.ts](testing/e2e/TC-149.spec.ts) | Fail |
+| TC-149 | AC-14.11, AC-14.4 | E2E | HV | Bộ 12 câu có hạn (câu 5 Điền chỗ trống), đang làm ở trang 1 | 1. Chọn đáp án câu 2, gõ vào câu 5, bấm "Trang sau" trong vòng 1 giây. 2. Quan sát. 3. "Trang trước". 4. Tải lại trang, "Tiếp tục làm". | (1–2): không hỏi xác nhận, không có cảnh báo rời trang; trang 2 hiện câu 6–10 với câu 6 ở đầu vùng nội dung; trạng thái lưu "Đang lưu…" rồi "Đã lưu"; (3): câu 2 và câu 5 vẫn giữ câu trả lời; (4): câu trả lời của câu 2 và 5 đã được lưu | [S05](../screen-flow-design.html#S05) | [TC-149.spec.ts](testing/e2e/TC-149.spec.ts) | Pass |
 | TC-150 | AC-14.12 | E2E | HV | Bộ 12 câu có hạn, đang làm ở trang 1 | 1. Trên bảng số câu chọn câu 9. 2. Chọn câu 7. 3. Chọn câu 2. | (1): trang 2 mở, câu 9 ở đầu vùng nội dung; (2): vẫn trang 2, câu 7 ở đầu; (3): trang 1, câu 2 ở đầu | [S05](../screen-flow-design.html#S05) | [TC-150.spec.ts](testing/e2e/TC-150.spec.ts) | Pass |
 | TC-151 | AC-14.13 | E2E | HV | Bộ 12 câu có hạn, đang làm | 1. Ở trang 1, 2, 3 tìm nút "Nộp bài". 2. Ở trang 3 bấm "Nộp bài" dưới câu 12, "Làm tiếp"; bấm "Nộp bài" ở phần đầu. | Mỗi trang có "Nộp bài" ở phần đầu S05; chỉ trang 3 (cuối) có thêm "Nộp bài" ngay dưới câu 12; cả hai mở hộp xác nhận nộp bài | [S05](../screen-flow-design.html#S05) | [TC-151.spec.ts](testing/e2e/TC-151.spec.ts) | Pass |
-| TC-152 | AC-16.7, AC-16.2 | E2E | HV | HV đã nộp muộn bộ 12 câu (có giải thích) ở lớp | 1. Mở S06 "Xem lại bài làm". 2. "Trang sau". 3. "Trang 3". | Mở ở trang 1 với câu 1–5; phần đầu (tiêu đề, "nộp lúc …", "Nộp muộn", điểm) và "Về trang bài" có trên mọi trang; điều khiển phân trang ngay dưới các câu của trang; (2): câu 6–10 (cùng số trang như trên S05), câu 6 ở đầu vùng nội dung; (3): câu 11–12 | [S06](../screen-flow-design.html#S06) | [TC-152.spec.ts](testing/e2e/TC-152.spec.ts) | Fail |
+| TC-152 | AC-16.7, AC-16.2 | E2E | HV | HV đã nộp muộn bộ 12 câu (có giải thích) ở lớp | 1. Mở S06 "Xem lại bài làm". 2. "Trang sau". 3. "Trang 3". | Mở ở trang 1 với câu 1–5; phần đầu (tiêu đề, "nộp lúc …", "Nộp muộn", điểm) và "Về trang bài" có trên mọi trang; điều khiển phân trang ngay dưới các câu của trang; (2): câu 6–10 (cùng số trang như trên S05), câu 6 ở đầu vùng nội dung; (3): câu 11–12 | [S06](../screen-flow-design.html#S06) | [TC-152.spec.ts](testing/e2e/TC-152.spec.ts) | Pass |
 | TC-153 | AC-16.2 | E2E | HV | Bài có 12 bộ có hạn ở lớp; HV đã nộp bộ 12 | 1. S11 tab "Bài tập" → "Trang 2" → mở bộ 12 (S06). 2. Bấm "Về trang bài". 3. Mở S06 của bộ 12 trực tiếp bằng đường dẫn, bấm "Về trang bài". | (2), (3): S11 mở ở tab "Bài tập", trang 2 (bộ 11–12), "Trang 2" được đánh dấu | [S06](../screen-flow-design.html#S06) | [TC-153.spec.ts](testing/e2e/TC-153.spec.ts) | Pass |
 
 ## Ghi chú lần chạy
 
 <!-- Mới nhất ở trên. -->
 
+- **2026-10-31 18:00** (commit d12a0d6, /test-module 005, sau T064): chạy lại bằng Playwright MCP 3 ca Fail của lần trước — **TC-149, TC-152, TC-120
+  Pass** (lỗi B1 đã hết: sau "Trang sau" / "Trang trước" / số trang câu đầu trang ở đầu vùng nội dung và nhận tiêu điểm trên S05, S06, T21). Hồi quy
+  30 script có đổi trang / bảng số câu / tiếp tục lượt làm (S05, S06, T21), 1 worker: **30/30 Pass**; không sửa script. Các ca khác giữ kết quả hồi quy
+  2026-10-31-1706 (d12a0d6 chỉ chạm `Pagination` + `SetList`). Toàn module **149/149 ca tự động Pass**, 4 Thủ công. Báo cáo
+  [testing/runs/2026-10-31-1800/report.md](testing/runs/2026-10-31-1800/report.md).
 - **2026-10-31 17:06** (commit 1a85154, /test-module 005, V23 phân trang): **146/149 ca tự động Pass**, **3 Fail**, 0 Bị chặn, 4 Thủ công. 16 ca Chưa chạy
   (TC-044, 069, 073, 076, 082, 093, 116, 120, 133, 140, 148 … 153) chạy bằng Playwright MCP / script mới: 13 Pass. **Fail (B1, lỗi ứng dụng — `Pagination`
   dùng chung, 67b3566):** sau "Trang trước" / "Trang sau" / số trang, tiêu điểm bị chuyển sang số trang đang xem và vùng nội dung cuộn xuống điều khiển
