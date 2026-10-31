@@ -43,17 +43,32 @@ describe('Pagination', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  describe('keyboard focus (003 NFR-6)', () => {
+  it('does not move focus after a page change by default', async () => {
+    function Plain() {
+      const [page, setPage] = useState(1);
+      return <Pagination page={page} pageCount={2} onChange={setPage} />;
+    }
+    render(<Plain />);
+    screen.getByRole('button', { name: 'Trang sau' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Trang sau' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Trang 2' })).not.toHaveFocus();
+  });
+
+  describe('keyboard focus with keepFocus (003 NFR-6)', () => {
     function Harness({ count }: { count: number }) {
       const [page, setPage] = useState(1);
-      return <Pagination page={page} pageCount={count} onChange={setPage} />;
+      return <Pagination page={page} pageCount={count} onChange={setPage} keepFocus />;
     }
 
     it('stays on "Trang sau" while it is still usable', async () => {
       render(<Harness count={3} />);
       screen.getByRole('button', { name: 'Trang sau' }).focus();
       await userEvent.keyboard('{Enter}');
-      expect(screen.getByRole('button', { name: 'Trang 2' })).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('button', { name: 'Trang 2' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
       expect(screen.getByRole('button', { name: 'Trang sau' })).toHaveFocus();
     });
 
@@ -76,7 +91,9 @@ describe('Pagination', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Trang 20' }));
       expect(screen.getByRole('button', { name: 'Trang 20' })).toHaveFocus();
       await userEvent.click(screen.getByRole('button', { name: 'Trang 1' }));
-      expect(screen.getByRole('navigation', { name: 'Phân trang' }).contains(document.activeElement)).toBe(true);
+      expect(
+        screen.getByRole('navigation', { name: 'Phân trang' }).contains(document.activeElement),
+      ).toBe(true);
     });
   });
 });

@@ -39,6 +39,7 @@ export function SetList<T>({
           list.current?.scrollIntoView({ block: 'nearest' });
         }}
         className="hv-pager"
+        keepFocus
       />
     </>
   );

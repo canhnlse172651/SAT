@@ -116,3 +116,6 @@
   ("Lớp chưa có học viên." + a second "Thêm học viên") before the member list loads.
 - Blockers / questions: —
 - Verify with: `npx playwright test -c playwright.modules.config.ts --workers=1 -g "\[003:"` (SAT_MODULE_* set as by `run test:modules`)
+
+- 2026-10-31 docs: TC-098 expected result scoped to S11 (NFR-6); removed the S05/S06/T21 sentence (exceeds 003, contradicts 005 NFR-7); status "Chưa chạy". Saved script still checks S05/S06/T21 — QA to update.
+  - Handoff — Next: `/test-module 003` — chạy lại TC-098

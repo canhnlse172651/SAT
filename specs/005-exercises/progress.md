@@ -286,3 +286,6 @@
   - Replay tool (owner: release-engineer / foundation): on Windows several TC ids break the `-g` filter (`|` goes through cmd); the
     replay runs 3 workers, so the clock-moving and timing cases (TC-109/110/125, TC-116/123/124) disturb other cases — set `workers: 1`.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 005 TC-130
+
+- 2026-10-31 T064 ✅ Fix defect B1 (run 2026-10-31-1706): `Pagination` focus behaviour is now opt-in (`keepFocus`, default off, `preventScroll`); only S11's SetList enables it (003 NFR-6). S05/S06/T21 leave focus/scroll to QuestionPages/ReviewPage again (NFR-7, AC-14.11, AC-16.7) — tests: web 150 passed; replay 005 TC-149, TC-152, TC-120 pass
+  - Handoff — Next: `/test-module 005` — chạy lại TC-149, TC-152, TC-120

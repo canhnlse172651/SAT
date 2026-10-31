@@ -9,6 +9,8 @@ export interface PaginationProps {
   pageCount: number;
   onChange: (page: number) => void;
   className?: string;
+  /** Opt-in (003 NFR-6): keep keyboard focus inside the pager after a change. Default: never touch focus. */
+  keepFocus?: boolean;
 }
 
 /** Page numbers to show: first, last, and a window around the current page; `null` = ellipsis. */
@@ -24,7 +26,13 @@ function pageItems(page: number, count: number): Array<number | null> {
   return items;
 }
 
-export function Pagination({ page, pageCount, onChange, className }: PaginationProps) {
+export function Pagination({
+  page,
+  pageCount,
+  onChange,
+  className,
+  keepFocus = false,
+}: PaginationProps) {
   const nav = useRef<HTMLElement>(null);
   const used = useRef(false);
   // NFR-6 (003): after a page change made from the pager, keyboard focus stays in it; when the button just used is now
@@ -32,11 +40,15 @@ export function Pagination({ page, pageCount, onChange, className }: PaginationP
   useEffect(() => {
     if (!used.current) return;
     used.current = false;
+    if (!keepFocus) return;
     const active = document.activeElement;
     const inside = active instanceof HTMLButtonElement && nav.current?.contains(active);
     if (!inside || active.disabled) {
-      nav.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.focus();
+      nav.current
+        ?.querySelector<HTMLButtonElement>('[aria-current="page"]')
+        ?.focus({ preventScroll: true });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on page change only
   }, [page]);
   if (pageCount <= 1) return null;
   const items = pageItems(page, pageCount);
