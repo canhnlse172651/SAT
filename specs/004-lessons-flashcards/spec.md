@@ -2,12 +2,12 @@
 id: 004
 slug: lessons-flashcards
 title: Lessons and Flashcards
-status: clarified
+status: implementing
 branch: feat/004-lessons-flashcards
 created: 2026-10-18
 updated: 2026-10-31
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-10-31
 reopened_reason: V25: T07 modal thêm mục + tab Nháp
 ---
 

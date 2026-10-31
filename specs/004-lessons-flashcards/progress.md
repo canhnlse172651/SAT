@@ -238,3 +238,14 @@
 - Next: — (manual TC-101, TC-102, TC-103, TC-105 still need a human)
 - Blockers / questions: —
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004`
+
+## Handoff 2026-10-31 — V25 (T067)
+- Status: 004-lessons-flashcards implementing · 34/34 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: V25 approved by canh. T067 is covered by 002 T043 (c3d4258): a new step and a Nháp step opened with
+  "Sửa" are edited in the item dialog with the full step editor (blocks, block actions, "Thêm khối") and only "Lưu nháp" /
+  "Lưu thay đổi", "Xuất bản", "Xóa"; the list keeps a collapsed row at its place. Also dd1b14a: "Luyện tập: …" buttons wrap
+  (no sideways scroll on S03 / T21 Mobile). test-cases: TC-003, TC-004, TC-005 reworded for the dialog; TC-131, TC-132 added.
+- In progress: —
+- Next: `/test-module 004` trong phiên mới — TC-003, TC-004, TC-005, TC-131, TC-132 và hồi quy (script nào bấm "Thêm bước học" /
+  "Thêm sau" rồi sửa trong khung phải sửa trong hộp thoại hoặc bấm "Đóng" trước — chỉ đổi locator).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004`.
