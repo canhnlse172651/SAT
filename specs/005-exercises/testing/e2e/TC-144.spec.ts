@@ -29,11 +29,10 @@ test('[005:AC-25.3] [005:AC-14.3] TC-144 HV answers a "Dịch câu" question (39
   await expect(box).toHaveAttribute('autocorrect', 'off');
   await expect(q1.getByText('Gõ câu tiếng Trung bằng bàn phím tiếng Trung của thiết bị')).toBeVisible();
   await evidence(page, 'TC-144', 1);
-  await page.getByRole('button', { name: 'Câu sau' }).click();
+  // (V23: both questions on one page.)
   const q2 = page.getByRole('region', { name: 'Câu 2', exact: true });
   await expect(q2.getByText('Tôi là người Việt Nam.')).toBeVisible();
   await expect(q2.getByText(/Gợi ý/)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Câu trước' }).click();
 
   // 2. Three spaces: question 1 still "chưa trả lời" on the board.
   await box.fill('   ');
@@ -46,7 +45,7 @@ test('[005:AC-25.3] [005:AC-14.3] TC-144 HV answers a "Dịch câu" question (39
   // 4. "我们俩都喜欢看电视剧" over two lines: "đã hoàn thành"; the submit question names question 2.
   await box.fill('我们俩都喜欢\n看电视剧');
   await expect(page.getByRole('navigation', { name: 'Bảng câu hỏi' }).getByRole('button', { name: 'Câu 1 · đã hoàn thành' })).toBeVisible();
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await expect(page.getByRole('alertdialog')).toContainText('1 câu chưa hoàn thành: 2');
   await evidence(page, 'TC-144', 2);
   await page.getByRole('alertdialog').getByRole('button', { name: 'Làm tiếp' }).click();

@@ -12,7 +12,7 @@ test('[005:AC-15.3] TC-078 after submitting the answers are locked', async ({ br
   await page.getByRole('radio', { name: /^A\s*Đúng/ }).click();
 
   // 1. Submit and confirm → S06 with the time.
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   await expect(page.getByText(/^nộp lúc \d\d\/\d\d\/\d{4} \d\d:\d\d$/)).toBeVisible();

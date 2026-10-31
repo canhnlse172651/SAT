@@ -1,6 +1,8 @@
 import { type Page, expect, test } from '@playwright/test';
 import { loginAs } from '../../../../tests/e2e/fixtures';
-import { ORIGIN, S05, S06, T09, T14, T21, b6, classWithSets, evidence, setContent } from './helpers';
+import {
+  ORIGIN, S05, S06, T09, T14, T21, b6, boardNo, classWithSets, evidence, pagerItems, pagerOf, setContent, shownCounts,
+} from './helpers';
 
 const AXE = 'https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js';
 
@@ -21,6 +23,20 @@ async function tabTo(page: Page, locator: ReturnType<Page['getByRole']>, max = 6
   }
   throw new Error('not reachable with Tab');
 }
+/** Tab forward, else back with Shift+Tab. */
+async function reach(page: Page, locator: ReturnType<Page['getByRole']>) {
+  try {
+    await tabTo(page, locator, 40);
+  } catch {
+    await tabTo(page, locator, 80, 'Shift+Tab');
+  }
+}
+/** The `data-q` index of the focused question, else the name of what has the focus. */
+const focused = (page: Page) =>
+  page.evaluate(() => {
+    const a = document.activeElement as HTMLElement | null;
+    return a?.dataset['q'] !== undefined ? `question ${Number(a.dataset['q']) + 1}` : `${a?.tagName} "${a?.getAttribute('aria-label') ?? a?.textContent?.trim()}"`;
+  });
 
 test('[005:NFR-7] TC-120 keyboard only, and no WCAG A / AA violation', async ({ browser }) => {
   test.setTimeout(180_000);
@@ -39,44 +55,53 @@ test('[005:NFR-7] TC-120 keyboard only, and no WCAG A / AA violation', async ({ 
   await tabTo(page, page.getByRole('button', { name: 'Bắt đầu làm' }));
   await page.keyboard.press('Enter');
   await expect(page.getByText('Câu 1/7')).toBeVisible();
-  const next = async () => {
-    await tabTo(page, page.getByRole('button', { name: 'Câu sau' }));
-    await page.keyboard.press('Enter');
-  };
-  // Q1 radio: Tab to the first option, arrow to B.
+  const soft = expect.configure({ soft: true });
+  // Page 1 = questions 1–5. Q1 radio: Tab to the first option, arrow to B.
   await tabTo(page, page.getByRole('radio').first());
   await page.keyboard.press('ArrowDown');
-  await next();
-  await tabTo(page, page.getByRole('radio').first());
+  await reach(page, page.getByRole('region', { name: 'Câu 2', exact: true }).getByRole('radio').first());
   await page.keyboard.press('Space');
-  await next();
-  await tabTo(page, page.getByRole('textbox', { name: 'Câu 3 · chỗ trống 1' }));
+  await reach(page, page.getByRole('textbox', { name: 'Câu 3 · chỗ trống 1' }));
   await page.keyboard.type('是');
   await page.keyboard.press('Tab');
   await page.keyboard.type('人');
-  await next();
   for (const [a, b] of [['你好', 'xin chào'], ['谢谢', 'cảm ơn']]) {
-    await tabTo(page, page.getByRole('group', { name: 'Cột A' }).getByRole('button', { name: a }));
+    await reach(page, page.getByRole('group', { name: 'Cột A' }).getByRole('button', { name: a }));
     await page.keyboard.press('Enter');
-    await tabTo(page, page.getByRole('group', { name: 'Cột B' }).getByRole('button', { name: b }));
+    await reach(page, page.getByRole('group', { name: 'Cột B' }).getByRole('button', { name: b }));
     await page.keyboard.press('Enter');
   }
-  await next();
   for (const t of ['我', '是', '越南', '人']) {
-    await tabTo(page, page.getByRole('group', { name: 'Câu 5 · ngân hàng mảnh' }).getByRole('button', { name: t, exact: true }));
+    await reach(page, page.getByRole('group', { name: 'Câu 5 · ngân hàng mảnh' }).getByRole('button', { name: t, exact: true }));
     await page.keyboard.press('Enter');
   }
-  await next();
-  await tabTo(page, page.getByRole('textbox', { name: 'Câu 6 · chữ Hán' }));
-  await page.keyboard.type('你好');
-  await next();
-  await tabTo(page, page.getByRole('region', { name: 'Câu 7.1', exact: true }).getByRole('radio').first());
-  await page.keyboard.press('Space');
-  await tabTo(page, page.getByRole('textbox', { name: 'Câu 7.2 · chỗ trống 1' }));
-  await page.keyboard.type('明');
+  // The pager: named buttons, the current page announced (aria-current="page").
+  expect(await pagerItems(page)).toEqual(['Trang trước!', 'Trang 1*', 'Trang 2', 'Trang sau']);
   const violations: Record<string, string[]> = {};
   violations['S05'] = await axe(page);
-  await tabTo(page, page.getByRole('button', { name: 'Nộp bài', exact: true }));
+  // "Trang sau" with the keyboard: page 2, the focus on its first question (question 6).
+  await reach(page, pagerOf(page).getByRole('button', { name: 'Trang sau' }));
+  await page.keyboard.press('Enter');
+  await expect(shownCounts(page)).toHaveText(['Câu 6/7', 'Câu 7/7']);
+  await soft.poll(() => focused(page), { timeout: 2_000 }).toBe('question 6');
+  await reach(page, page.getByRole('textbox', { name: 'Câu 6 · chữ Hán' }));
+  await page.keyboard.type('你好');
+  await reach(page, page.getByRole('region', { name: 'Câu 7.1', exact: true }).getByRole('radio').first());
+  await page.keyboard.press('Space');
+  await reach(page, page.getByRole('textbox', { name: 'Câu 7.2 · chỗ trống 1' }));
+  await page.keyboard.type('明');
+  violations['S05 trang 2'] = await axe(page);
+  // A page number with the keyboard: page 1, the focus on question 1.
+  await reach(page, pagerOf(page).getByRole('button', { name: 'Trang 1', exact: true }));
+  await page.keyboard.press('Enter');
+  await expect(shownCounts(page)).toHaveText(['Câu 1/7', 'Câu 2/7', 'Câu 3/7', 'Câu 4/7', 'Câu 5/7']);
+  await expect(pagerOf(page).getByRole('button', { name: 'Trang 1', exact: true })).toHaveAttribute('aria-current', 'page');
+  await soft.poll(() => focused(page), { timeout: 2_000 }).toBe('question 1');
+  // The question board with the keyboard: question 7 → page 2.
+  await reach(page, boardNo(page, 7));
+  await page.keyboard.press('Enter');
+  await expect(shownCounts(page)).toHaveText(['Câu 6/7', 'Câu 7/7']);
+  await reach(page, page.locator('[data-screen="S05"] .ex-learn__head').getByRole('button', { name: 'Nộp bài', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alertdialog')).toBeVisible();
   await tabTo(page, page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }), 10);
@@ -86,14 +111,20 @@ test('[005:NFR-7] TC-120 keyboard only, and no WCAG A / AA violation', async ({ 
   await evidence(page, 'TC-120', 1);
   violations['S06'] = await axe(page);
 
-  // T21 with the keyboard: answer question 1.
+  // T21 with the keyboard: open the set from the list, answer question 1, "Trang sau".
   await gv.goto(T21(d.cur, d.les));
   await tabTo(gv, gv.getByRole('tab', { name: /^Bài học/ }));
   await gv.keyboard.press('ArrowRight');
   await expect(gv.getByRole('tab', { name: /^Bài tập/ })).toHaveAttribute('aria-selected', 'true');
+  await tabTo(gv, gv.getByRole('tabpanel').getByRole('button', { name: /Bộ B6/ }), 40);
+  await gv.keyboard.press('Enter');
   await tabTo(gv, gv.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio').first(), 80);
   await gv.keyboard.press('ArrowDown');
   await expect(gv.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio').nth(1)).toBeChecked();
+  await reach(gv, pagerOf(gv).getByRole('button', { name: 'Trang sau' }));
+  await gv.keyboard.press('Enter');
+  await expect(shownCounts(gv)).toHaveText(['Câu 6/7', 'Câu 7/7']);
+  await soft.poll(() => focused(gv), { timeout: 2_000 }).toBe('question 6');
   // 2. T09 with the keyboard: edit the title, save.
   await gv.goto(T09(d.cur, d.les));
   const title = gv.getByRole('region', { name: 'Bộ bài tập 1', exact: true }).getByLabel('Tiêu đề', { exact: true });
@@ -112,5 +143,5 @@ test('[005:NFR-7] TC-120 keyboard only, and no WCAG A / AA violation', async ({ 
   void setContent;
   // 3. axe on S05, S06, T09, T14.
   console.log(`TC-120 axe: ${JSON.stringify(violations)}`);
-  expect(violations).toEqual({ S05: [], S06: [], T09: [], T14: [] });
+  expect(violations).toEqual({ S05: [], 'S05 trang 2': [], S06: [], T09: [], T14: [] });
 });

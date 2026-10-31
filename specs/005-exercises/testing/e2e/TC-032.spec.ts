@@ -40,7 +40,7 @@ test('[005:AC-4.6] [005:AC-4.8] TC-032 multi-answer question: all correct, nothi
   await expect(box('C')).toBeChecked();
   await evidence(page, 'TC-032', 1);
   // 3. Submit {A, C}: full points.
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   const r = (await review(page, d.cls, setId)).body.rows[0];

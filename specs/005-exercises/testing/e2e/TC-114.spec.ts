@@ -20,8 +20,8 @@ test('[005:AC-23.10] TC-114 setting the deadline again reopens the attempt', asy
   await page.reload();
   await expect(chip).toHaveText('Đang làm');
   await page.getByRole('button', { name: 'Tiếp tục làm' }).click();
-  await expect(page.getByRole('radio', { name: /^A\s*Đúng/ })).toBeChecked();
-  await page.getByRole('button', { name: 'Câu sau' }).click();
-  await expect(page.getByRole('radio', { name: /^B\s*Sai/ })).toBeChecked();
+  // (V23: both questions on one page.)
+  await expect(page.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ })).toBeChecked();
+  await expect(page.getByRole('region', { name: 'Câu 2', exact: true }).getByRole('radio', { name: /^B\s*Sai/ })).toBeChecked();
   await evidence(page, 'TC-114');
 });

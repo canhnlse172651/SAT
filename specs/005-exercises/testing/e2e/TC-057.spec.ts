@@ -19,7 +19,7 @@ test('[005:AC-12.5] [005:AC-12.6] TC-057 a set that is not ready stays a draft',
 
   // 1. "Xuất bản" on the block.
   await block.getByRole('button', { name: 'Xuất bản', exact: true }).click();
-  const list = block.getByRole('alert').filter({ hasText: 'Chưa thể xuất bản:' });
+  const list = block.getByRole('alert').filter({ hasText: 'Không thể xuất bản — Chưa hoàn chỉnh:' });
   await expect(list).toBeVisible();
   await expect(list.getByRole('listitem')).toHaveText([
     'Câu 2: Hãy chọn đúng 1 đáp án đúng',

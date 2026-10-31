@@ -1,5 +1,19 @@
 # Progress — 005 Exercises and Auto Grading
 
+## Handoff 2026-10-31 17:50 — /test-module 005 (QA, V23 phân trang)
+- Status: 005-exercises implementing · 32/32 tasks · QA 146/149 E2E + API Pass, 3 Fail, 4 Thủ công   Commit under test: 1a85154
+- Done this session: 16 ca Chưa chạy (V23) qua Playwright MCP / script — 13 Pass; script mới TC-148 … TC-153, viết lại TC-044, 069, 073, 076, 082,
+  093, 116, 120, 133, 140; 23 script cũ chỉ sửa locator / dữ liệu tiền điều kiện cho UI V23 (và TC-057 / TC-142 theo tiêu đề chặn xuất bản mới của
+  f6898c1). Hồi quy 149 script 1 worker: 146/149; 3 Fail chạy riêng vẫn Fail. `run typecheck` ✔, lint 005 sạch, `sdd trace 005` Gaps None.
+  Báo cáo: `testing/runs/2026-10-31-1706/report.md`; verification.md Verdict FAIL.
+- In progress: —
+- Next: `/module 005` — sửa TC-149, TC-152, TC-120 (B1): sau "Trang trước" / "Trang sau" / số trang trên S05, S06, T21, câu đầu trang phải ở đầu vùng
+  nội dung và nhận tiêu điểm; hiện `Pagination` (`components/Pagination/Pagination.tsx`, effect thêm ở 67b3566 cho 003 NFR-6 / S11) kéo tiêu điểm về
+  số trang đang xem và cuộn tới điều khiển phân trang. Cần một tùy chọn của `Pagination` (giữ tiêu điểm chỉ cho S11) rồi chạy lại 003 S11.
+- Blockers / questions: (spec agent) 005 AC-14.12 chưa nói khi câu quá gần cuối trang không thể lên đầu vùng nội dung — 004 AC-14.12 có vế "hoặc tới
+  cuối trang"; TC-150 / TC-073 đang chấp nhận vế đó.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 005 TC-149 (rồi TC-152, TC-120)
+
 ## Handoff 2026-10-31 05:30 — /module 005 (V23 UI ôn tập, implementer)
 - Status: 005-exercises implementing · 32/32 tasks   Branch: feat/004-005-real-lesson-authoring @ 2c32e91
 - Done this session: tasks T060 … T063 thêm (planned → tasked → implementing). T060 (3667219, 2c32e91) S05 5 câu/trang (`QuestionPages`, `paging.ts`): "Câu n/tổng", "Bảng câu hỏi" đánh dấu câu của trang (`aria-current="true"`) và nhảy tới trang của câu, `Pagination` dưới các câu (không có khi ≤ 5 câu), tiêu điểm vào câu đầu trang khi đổi trang; phần đầu dính có "Nộp bài" + trạng thái lưu, thêm "Nộp bài" dưới câu cuối của trang cuối; câu xem gần nhất (đổi câu trả lời / bảng số câu / câu đầu trang) lưu bằng `lastQuestion` (id) — lượt cũ dùng `lastIndex`; câu không còn → trang 1. T061 (4009288) "Làm tiếp" giữ trang. T062 (ccebfda) S06 5 câu/trang, mở trang 1, "Về trang bài" → S11 `?tab=bai-tap&bo=<bộ>`. T063 (915d45a) T21 mở bộ như S05 (5 câu/trang, mở trang 1). test-cases: TC-044, 069, 073, 076, 082, 093, 116, 120, 133, 140 viết lại; TC-148 … TC-153 mới (Chưa chạy).

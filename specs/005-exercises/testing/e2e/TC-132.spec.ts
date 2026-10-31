@@ -14,9 +14,7 @@ test('[005:AC-24.2] [005:AC-4.5] TC-132 each attempt gets its own option order, 
   await page.goto(S05(d.cls, setId));
   await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
   const q1 = await shownOptions(page, 'Câu 1');
-  await page.getByRole('button', { name: 'Câu sau' }).click();
   const q2 = await shownOptions(page, 'Câu 2');
-  await page.getByRole('button', { name: 'Câu sau' }).click();
   const q31 = await shownOptions(page, 'Câu 3.1');
   await evidence(page, 'TC-132', 1);
   // Every list differs from the authored order; labels A, B, C… follow the order shown.

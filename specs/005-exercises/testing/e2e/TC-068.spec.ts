@@ -40,7 +40,8 @@ test('[005:AC-14.1] TC-068 the start screen of S05', async ({ browser }) => {
   await expect(page).toHaveURL(new RegExp(`${S05(cls.id, x)}$`));
   // 3. Start, answer one question, back to S05.
   await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
-  await page.getByRole('radio', { name: /^A\s/ }).click();
+  // (V23: the 3 questions on one page.)
+  await page.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio', { name: /^A\s/ }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu' })).toBeVisible();
   await page.goto(S05(cls.id, x));
   await expect(main.getByText('Đang làm', { exact: true })).toBeVisible();

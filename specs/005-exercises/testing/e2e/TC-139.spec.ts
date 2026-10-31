@@ -66,7 +66,7 @@ test('[005:AC-8.9] TC-139 HV: Cột B images in the item, own "Phóng to", no ac
   await expect(page.getByRole('button', { name: 'Câu 1 · đã hoàn thành' })).toBeVisible();
 
   // 5. Submit, S06: images in the Cột B items of "Bạn trả lời" and "Đáp án đúng"; "Phóng to" opens the image.
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   const answer = page.getByRole('list', { name: 'Câu trả lời câu 1' });

@@ -32,8 +32,9 @@ test('[005:AC-11.3] [005:AC-11.4] TC-054 reading: numbering, passage, pinyin', a
   await expect(page.getByText('Wǒ jiào Xiǎo Míng. Wǒ shì xuésheng.')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Câu 2.1', exact: true }).getByRole('radio', { name: /^B\s*Học sinh/ })).toBeChecked();
   // 2. Question 3 has no pinyin button.
-  await page.getByRole('button', { name: 'Câu sau' }).click();
-  await expect(page.getByText('他是老师。')).toBeVisible();
-  await expect(page.getByRole('button', { name: /pinyin/ })).toHaveCount(0);
+  // (V23: question 3 is on the same page.)
+  const q3 = page.getByRole('region', { name: 'Câu 3', exact: true });
+  await expect(q3.getByText('他是老师。')).toBeVisible();
+  await expect(q3.getByRole('button', { name: /pinyin/ })).toHaveCount(0);
   await evidence(page, 'TC-054', 2);
 });

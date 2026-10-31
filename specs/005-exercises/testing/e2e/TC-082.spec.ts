@@ -20,27 +20,37 @@ test('[005:AC-16.2] [005:AC-16.3] [005:AC-16.4] TC-082 S06: score, results, keys
   await expect(page.getByText('Bài đã nộp — mỗi bộ bài tập chỉ làm một lần')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Từng câu · đáp án và giải thích' })).toBeVisible();
   const rows = page.locator('[data-screen="S06"] > ol.ex-review__rows > li.ex-review__row');
-  await expect(rows).toHaveCount(7);
   const heads = ['Câu 1 · Trắc nghiệm', 'Câu 2 · Chọn nghĩa', 'Câu 3 · Điền chỗ trống', 'Câu 4 · Nối cặp', 'Câu 5 · Sắp xếp câu', 'Câu 6 · Viết chữ Hán', 'Câu 7 · Đọc hiểu'];
   const verdicts = ['Đúng', 'Sai', 'Đúng', 'Đúng', 'Sai', 'Chưa trả lời', 'Sai'];
-  for (const [k, h] of heads.entries()) {
-    await expect(rows.nth(k).locator('.ex-review__head').first()).toContainText(h);
-    await expect(rows.nth(k).locator('.ex-review__head .chip').first()).toHaveText(verdicts[k]!);
-  }
-  await expect(rows.nth(5)).toContainText('Bạn trả lời: —');
+  const checkRows = async (from: number, to: number) => {
+    await expect(rows).toHaveCount(to - from + 1);
+    for (let k = from; k <= to; k++) {
+      const row = rows.nth(k - from);
+      await expect(row.locator('.ex-review__head').first()).toContainText(heads[k]!);
+      await expect(row.locator('.ex-review__head .chip').first()).toHaveText(verdicts[k]!);
+    }
+  };
+  // V23: questions 1–5 on page 1, 6–7 on page 2.
+  await checkRows(0, 4);
   await expect(rows.nth(0)).toContainText('Đáp án đúng: B. Xin chào');
   await expect(rows.nth(2)).toContainText('Đáp án đúng: (1) 是; (2) 人');
   await expect(rows.nth(3)).toContainText('Đáp án đúng: 你好 → xin chào; 谢谢 → cảm ơn; 再见 → tạm biệt; 老师 → giáo viên');
   await expect(rows.nth(4)).toContainText('Đáp án đúng: 我是越南人');
-  await expect(rows.nth(5)).toContainText('Đáp án đúng: 你好');
-  await expect(page.getByText(/^Giải thích:/)).toHaveCount(5);
   await expect(rows.nth(3).getByText(/^Giải thích:/)).toHaveCount(0);
+  const explained = await page.getByText(/^Giải thích:/).count();
   await evidence(page, 'TC-082', 1);
+  await page.getByRole('navigation', { name: 'Phân trang' }).getByRole('button', { name: 'Trang sau' }).click();
+  await checkRows(5, 6);
+  await expect(rows.nth(0)).toContainText('Bạn trả lời: —');
+  await expect(rows.nth(0)).toContainText('Đáp án đúng: 你好');
+  // "Giải thích:" only on the 5 questions that have one (4 on page 1, the reading question's on page 2).
+  expect(explained + (await page.getByText(/^Giải thích:/).count())).toBe(5);
+  await evidence(page, 'TC-082', 3);
   // The score as "<đạt> / <tổng> điểm (<%>%)".
   await expect.soft(page.getByText('7 / 12 điểm (58%)', { exact: true })).toBeVisible();
   // "Về trang bài" opens S11 on the Bài tập tab.
   await page.getByRole('link', { name: 'Về trang bài' }).click();
-  await expect(page).toHaveURL(new RegExp(`${S11(d.cls, d.les)}\\?tab=bai-tap$`));
+  await expect(page).toHaveURL(new RegExp(`${S11(d.cls, d.les)}\\?tab=bai-tap(&bo=${setId})?$`));
   await expect(page.getByRole('tab', { name: /^Bài tập/ })).toHaveAttribute('aria-selected', 'true');
   // 2. Again from "Xem lại bài làm" on S05.
   await page.goto(S05(d.cls, setId));

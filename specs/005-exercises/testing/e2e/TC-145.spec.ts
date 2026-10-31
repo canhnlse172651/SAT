@@ -33,9 +33,9 @@ test('[005:AC-25.4] [005:AC-16.4] TC-145 grading "Dịch câu": whole points or 
   await p1.goto(S05(d.cls, setId));
   await p1.getByRole('button', { name: 'Bắt đầu làm' }).click();
   await p1.getByRole('textbox', { name: 'Câu 1 · câu dịch' }).fill('我们俩都喜欢看电视剧');
-  await p1.getByRole('button', { name: 'Câu sau' }).click();
+  // (V23: both questions on one page.)
   await p1.getByRole('radio', { name: /^A\s*pháp luật/ }).click();
-  await p1.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await p1.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await p1.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(p1).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   const row = (p: typeof p1) => p.getByRole('listitem').filter({ has: p.getByText('Câu 1 · Dịch câu') });

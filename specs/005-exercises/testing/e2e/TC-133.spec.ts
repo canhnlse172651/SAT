@@ -23,12 +23,10 @@ test('[005:AC-24.3] TC-133 S06 and T14 keep the order the HV saw; T09 and T21 th
     return shown;
   };
   const q1 = await pick('Câu 1', 'pháp luật');
-  await page.getByRole('button', { name: 'Câu sau' }).click();
   const q2 = await pick('Câu 2', 'tình bạn');
-  await page.getByRole('button', { name: 'Câu sau' }).click();
   const q31 = await pick('Câu 3.1', 'bạn bè');
   await page.getByRole('region', { name: 'Câu 3.2', exact: true }).getByRole('textbox').first().fill('爱');
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   const L = (shown: typeof q1, text: string) => `${shown.find((s) => s.text === text)!.label}. ${text}`;
@@ -59,7 +57,9 @@ test('[005:AC-24.3] TC-133 S06 and T14 keep the order the HV saw; T09 and T21 th
     await expect(q.getByRole('textbox', { name: `Phương án ${'ABCDEF'[k]}` })).toHaveValue(text);
   await gv.goto(T21(d.cur, d.les));
   await gv.getByRole('tab', { name: /^Bài tập/ }).click();
-  const art = gv.getByRole('article', { name: 'Bộ xáo X' });
+  // V23: T21 lists the sets as on S11; the set opens like S05 (all 3 questions on page 1).
+  await gv.getByRole('tabpanel').getByRole('button', { name: /Bộ xáo X/ }).click();
+  const art = gv.getByRole('tabpanel');
   const authored = (xs: readonly string[]) => xs.map((text, k) => ({ label: 'ABCDEF'[k], text }));
   expect(await shownOptions(art, 'Câu 1')).toEqual(authored(x.authored.q1));
   expect(await shownOptions(art, 'Câu 2')).toEqual(authored(x.authored.q2));

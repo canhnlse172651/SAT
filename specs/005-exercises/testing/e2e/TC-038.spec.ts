@@ -26,7 +26,7 @@ test('[005:AC-6.4] [005:AC-6.5] TC-038 answering and grading blanks', async ({ b
   await expect(box(3)).toBeFocused();
   await evidence(page, 'TC-038', 1);
   // 2. Submit: blank 1 right, blank 2 wrong, blank 3 empty.
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   const row = (await review(page, d.cls, setId)).body.rows[0];

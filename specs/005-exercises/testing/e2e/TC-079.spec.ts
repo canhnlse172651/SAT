@@ -13,7 +13,7 @@ test('[005:AC-15.4] TC-079 submitting without a connection', async ({ browser })
 
   // 1. Offline, submit and confirm.
   await ctx.setOffline(true);
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page.getByText('Chưa nộp được bài do mất kết nối. Bài làm của bạn vẫn được giữ lại.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();

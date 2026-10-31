@@ -638,3 +638,73 @@ export async function loaded(imgs: Locator): Promise<number[]> {
     .toBe(true);
   return imgs.evaluateAll((xs) => (xs as HTMLImageElement[]).map((x) => x.naturalWidth));
 }
+
+/* ---------- V23 (2026-10-31): pages of 5 questions on S05, S06 and T21 ---------- */
+
+export const pagerOf = (scope: Page | Locator) => scope.getByRole('navigation', { name: 'Phân trang' });
+export const boardOf = (scope: Page | Locator) => scope.getByRole('navigation', { name: 'Bảng câu hỏi' });
+/** The palette button of question n ("Câu n · <trạng thái>"). */
+export const boardNo = (scope: Page | Locator, n: number) => boardOf(scope).getByRole('button', { name: new RegExp(`^Câu ${n} · `) });
+/** The pager as shown: "Trang trước", "Trang 1", "…" … ("*" = current page, "!" = disabled). */
+export async function pagerItems(scope: Page | Locator): Promise<string[]> {
+  return pagerOf(scope)
+    .locator('button, span')
+    .evaluateAll((xs) =>
+      xs.map(
+        (x) =>
+          (x.getAttribute('aria-label') ?? x.textContent ?? '').trim() +
+          (x.getAttribute('aria-current') === 'page' ? '*' : '') +
+          ((x as HTMLButtonElement).disabled ? '!' : ''),
+      ),
+    );
+}
+/** The "Câu n/tổng" lines of the page shown. */
+export const shownCounts = (scope: Page | Locator) => scope.getByText(/^Câu \d+\/\d+$/);
+
+/**
+ * Where question n (1-based) sits against the top of the content area — the bottom of the sticky S05 header when there is
+ * one, else the top of the scrolling area: `offset` in px, `atEnd` = the area cannot scroll further down.
+ */
+export async function questionTop(page: Page, n: number) {
+  return page.evaluate((k) => {
+    const q = document.querySelector<HTMLElement>(`[data-q="${k}"]`);
+    if (!q) return null;
+    let scroller: HTMLElement | null = q.parentElement;
+    while (scroller) {
+      const s = getComputedStyle(scroller);
+      if (/(auto|scroll)/.test(s.overflowY) && scroller.scrollHeight > scroller.clientHeight) break;
+      scroller = scroller.parentElement;
+    }
+    const area = scroller ?? (document.scrollingElement as HTMLElement);
+    const head = q.closest('.ex-learn')?.querySelector('.ex-learn__head');
+    const areaTop = head ? head.getBoundingClientRect().bottom : scroller ? scroller.getBoundingClientRect().top : 0;
+    return {
+      offset: Math.round(q.getBoundingClientRect().top - areaTop),
+      atEnd: area.scrollTop >= area.scrollHeight - area.clientHeight - 2,
+    };
+  }, n - 1);
+}
+/**
+ * Question n is at the top of the content area (0–16 px below it). `orEnd`: or, when the question is too close to the end
+ * of the page to get there, the area is scrolled to its end with the question below the top (see the report).
+ * Soft: the case goes on and is still red when the question is not at the top.
+ */
+export async function expectAtTop(page: Page, n: number, opts: { orEnd?: boolean } = {}) {
+  await expect
+    .configure({ soft: true })
+    .poll(
+      async () => {
+        const t = await questionTop(page, n);
+        if (!t) return `Câu ${n} not shown`;
+        const ok = (t.offset >= 0 && t.offset <= 16) || (!!opts.orEnd && t.atEnd && t.offset > 16 && t.offset < 400);
+        return ok ? 'at top' : `Câu ${n} is ${t.offset}px from the top of the content area${t.atEnd ? ' (scrolled to the end)' : ''}`;
+      },
+      { timeout: 3_000 },
+    )
+    .toBe('at top');
+}
+/** n multiple-choice questions "Câu hỏi số k" (A "Đúng" correct, B "Sai"), with an explanation when `explain`. */
+export const mcqs = (n: number, explain = false) =>
+  Array.from({ length: n }, (_, k) =>
+    mcq(`Câu hỏi số ${k + 1}`, [{ text: 'Đúng', correct: true }, { text: 'Sai' }], explain ? { explanation: `Giải thích ${k + 1}` } : {}),
+  );

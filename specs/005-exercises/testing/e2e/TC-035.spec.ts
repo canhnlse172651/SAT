@@ -26,7 +26,7 @@ test('[005:AC-5.5] TC-035 a Chọn nghĩa question on the phone', async ({ brows
   await q.getByRole('radio', { name: /^A\s/ }).click();
   await q.getByRole('radio', { name: /^B\s*xin chào/ }).click();
   await expect(q.getByRole('radio', { name: /^A\s/ })).not.toBeChecked();
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   await expect(page.getByText(/điểm \(100%\)$/)).toBeVisible();

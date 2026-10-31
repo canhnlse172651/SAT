@@ -48,10 +48,10 @@ test('[005:NFR-6] TC-119 the largest matching and ordering questions at 360 and 
     await page.goto(S05(d.cls, setId));
     await page.getByRole('button', { name: /^(Bắt đầu làm|Tiếp tục làm)$/ }).click();
     await expect(page.getByText('Câu 1/2')).toBeVisible();
-    await checkLayout(page, `S05 câu 1 · ${width}`);
+    // (V23: both questions on one page.)
+    await checkLayout(page, `S05 câu 1–2 · ${width}`);
     await evidence(page, 'TC-119', ++n);
-    await page.getByRole('button', { name: 'Câu sau' }).click();
-    await checkLayout(page, `S05 câu 2 · ${width}`);
+    await page.getByRole('region', { name: 'Câu 2', exact: true }).scrollIntoViewIfNeeded();
     await evidence(page, 'TC-119', ++n);
   }
   // S06 (pinyin of the review with tone marks is from the question text; here: Hanzi only).

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { S05, classWithSets, evidence, gvPage, hvPage, match, mcq, set } from './helpers';
+import { S05, classWithSets, evidence, expectAtTop, gvPage, hvPage, match, mcq, set, shownCounts } from './helpers';
 
 test('[005:AC-8.4] [005:AC-14.7] TC-044 Cột B order and links survive another device', async ({ browser }) => {
   const { page: gv } = await gvPage(browser);
@@ -9,6 +9,8 @@ test('[005:AC-8.4] [005:AC-14.7] TC-044 Cột B order and links survive another 
       content: set([
         mcq('Câu đầu', [{ text: 'Đúng', correct: true }, { text: 'Sai' }]),
         match('Nối từ với nghĩa', [['你好', 'xin chào'], ['谢谢', 'cảm ơn'], ['再见', 'tạm biệt'], ['老师', 'giáo viên']], ['học sinh']),
+        // (V23: more questions after it, so that the page can bring it to the top.)
+        ...[3, 4, 5, 6].map((k) => mcq(`Câu thêm ${k}`, [{ text: 'Đúng', correct: true }, { text: 'Sai' }])),
       ]),
     },
   ]);
@@ -21,7 +23,6 @@ test('[005:AC-8.4] [005:AC-14.7] TC-044 Cột B order and links survive another 
   // 1. Start; note Cột B.
   await page.goto(S05(d.cls, setId));
   await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
-  await page.getByRole('button', { name: 'Câu sau' }).click();
   await expect(colA()).toHaveText(['你好', '谢谢', '再见', '老师']);
   await expect(colB()).toHaveCount(5);
   const order = (await colB().allTextContents()).map((t) => t.trim());
@@ -40,7 +41,9 @@ test('[005:AC-8.4] [005:AC-14.7] TC-044 Cột B order and links survive another 
   const two = await hvPage(browser, d.students[0]!);
   await two.page.goto(S05(d.cls, setId));
   await two.page.getByRole('button', { name: 'Tiếp tục làm' }).click();
-  await expect(two.page.getByText('Câu 2/2')).toBeVisible();
+  // Opens on the page holding the last question viewed (the matching question), that question at the top.
+  await expect(shownCounts(two.page)).toHaveText(['Câu 1/6', 'Câu 2/6', 'Câu 3/6', 'Câu 4/6', 'Câu 5/6']);
+  await expectAtTop(two.page, 2);
   const b2 = two.page.getByRole('group', { name: 'Cột B' }).getByRole('button');
   expect((await b2.allTextContents()).map((t) => t.replace(/^\d+/, '').trim())).toEqual(order);
   await expect(two.page.getByRole('button', { name: '你好 · cặp 1' })).toBeVisible();

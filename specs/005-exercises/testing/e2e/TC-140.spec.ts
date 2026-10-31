@@ -36,7 +36,9 @@ test('[005:AC-8.9] TC-140 GV: Cột B images on T14 and T21 with "Phóng to"', a
   // 2. T21, tab "Bài tập": the Cột B items show their images; "Phóng to" opens one and links nothing.
   await gv.goto(T21(d.cur, d.les));
   await gv.getByRole('tab', { name: /^Bài tập/ }).click();
-  const colB = gv.getByRole('article', { name: 'Bộ nối hình' }).getByRole('group', { name: 'Cột B' });
+  // V23: T21 lists the sets as on S11; the set opens like S05.
+  await gv.getByRole('tabpanel').getByRole('button', { name: /Bộ nối hình/ }).click();
+  const colB = gv.getByRole('tabpanel').getByRole('group', { name: 'Cột B' });
   await expect(colB.locator('button.qv-item img')).toHaveCount(5);
   expect(await loaded(colB.locator('button.qv-item img')), 'T21 images load').toEqual([300, 300, 300, 300, 300]);
   for (const h of await colB.locator('button.qv-item img').evaluateAll((xs) => xs.map((x) => x.getBoundingClientRect().height)))

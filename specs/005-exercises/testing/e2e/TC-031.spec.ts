@@ -39,9 +39,9 @@ test('[005:AC-4.5] [005:AC-4.7] TC-031 one-answer question: tap, keyboard, gradi
   await evidence(page, 'TC-031', 1);
   // 3. Choose B, submit: full points.
   await B.click();
-  await page.getByRole('button', { name: 'Câu sau' }).click();
-  await page.getByRole('radio', { name: /^A\s*Đúng/ }).click();
-  await page.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  // (V23: both questions on one page, "Nộp bài" in the header and under the last question.)
+  await page.getByRole('region', { name: 'Câu 2', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ }).click();
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await expect(page).toHaveURL(new RegExp(`${S06(d.cls, setId)}$`));
   const r1 = (await review(page, d.cls, setId)).body.rows[0];

@@ -23,13 +23,13 @@ test('[005:AC-21.6] TC-105 the set becomes unavailable during an attempt', async
     const { page } = await hvPage(browser, d.students[0]!);
     await page.goto(S05(d.cls, d.sets[0]!));
     await page.getByRole('button', { name: 'Bắt đầu làm' }).click();
-    await page.getByRole('radio', { name: /^A\s*Đúng/ }).click();
+    await page.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ }).click();
     await expect(page.getByRole('status').filter({ hasText: /^Đã lưu$/ })).toBeVisible();
     // 1. The GV's action.
     await act(d);
     // 2. The HV answers question 2.
-    await page.getByRole('button', { name: 'Câu sau' }).click();
-    await page.getByRole('radio', { name: /^A\s*Đúng/ }).click();
+    // (V23: both questions on one page.)
+    await page.getByRole('region', { name: 'Câu 2', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ }).click();
     await expect(page.getByRole('alert')).toBeVisible();
     await evidence(page, 'TC-105', ++n);
     await expect(page.getByRole('alert').filter({ hasText: UNAVAILABLE }), name).toBeVisible();

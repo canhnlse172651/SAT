@@ -57,6 +57,7 @@ test('[005:AC-21.4] [005:AC-21.5] [005:AC-21.7] TC-104 hiding the Bài tập sec
   await expect(p1.getByText(/^Điểm đã được cập nhật ngày \d\d\/\d\d\/\d{4} do giáo viên sửa đáp án: 1(,0)? → 0(,0)?$/)).toBeVisible();
   await p1.goto(S05(A.id, x));
   await p1.getByRole('button', { name: 'Tiếp tục làm' }).click();
-  await expect(p1.getByRole('radio', { name: /^A\s*Đúng/ })).toBeChecked();
+  // (V23: both questions on one page.)
+  await expect(p1.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ })).toBeChecked();
   await evidence(p1, 'TC-104', 2);
 });

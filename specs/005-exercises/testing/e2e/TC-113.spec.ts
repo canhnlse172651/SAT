@@ -23,7 +23,8 @@ test('[005:AC-23.9] [005:AC-23.11] TC-113 clearing the deadline of a set in prog
   // 1. The GV clears Y's deadline.
   await setDeadline(gv, d.cls, y, null);
   // 2. The HV answers question 3.
-  await page.getByRole('radio', { name: /^A\s*Đúng/ }).click();
+  // (V23: the 3 questions on one page.)
+  await page.getByRole('region', { name: 'Câu 3', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ }).click();
   const refused = page.getByRole('alert').filter({ hasText: 'Bài tập chưa mở — giáo viên chưa đặt hạn nộp.' });
   await expect(refused).toBeVisible();
   await expect(refused).toContainText('Câu trả lời đã lưu của bạn được giữ lại.');

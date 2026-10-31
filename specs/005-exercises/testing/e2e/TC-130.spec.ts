@@ -17,7 +17,7 @@ test('[005:AC-21.9] [005:NFR-9] TC-130 HV outside the class or removed from it',
   const { page: tabA, ctx } = await hvPage(browser, hvA!);
   await tabA.goto(S05(d.cls, setId));
   await tabA.getByRole('button', { name: 'Bắt đầu làm' }).click();
-  await tabA.getByRole('radio', { name: /^A\s*Đúng/ }).click();
+  await tabA.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ }).click();
   await expect(tabA.getByRole('status').filter({ hasText: /^Đã lưu$/ })).toBeVisible();
   const tabA2 = await ctx.newPage();
   await tabA2.goto(S05(d.cls, setId));
@@ -45,11 +45,11 @@ test('[005:AC-21.9] [005:NFR-9] TC-130 HV outside the class or removed from it',
 
   // 2. The GV removes HV A from L; HV A answers question 2, then presses "Nộp bài" (second tab).
   expect((await removeStudent(gv, d.cls, hvA!)).status).toBeLessThan(300);
-  await tabA.getByRole('button', { name: 'Câu sau' }).click();
-  await tabA.getByRole('radio', { name: /^A\s*Đúng/ }).click();
+  // (V23: both questions on one page.)
+  await tabA.getByRole('region', { name: 'Câu 2', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ }).click();
   await refused(tabA, '2 answer');
   await evidence(tabA, 'TC-130', 3);
-  await tabA2.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+  await tabA2.getByRole('button', { name: 'Nộp bài', exact: true }).first().click();
   await tabA2.getByRole('alertdialog').getByRole('button', { name: 'Nộp bài' }).click();
   await refused(tabA2, '2 submit');
   await evidence(tabA2, 'TC-130', 4);
@@ -67,8 +67,7 @@ test('[005:AC-21.9] [005:NFR-9] TC-130 HV outside the class or removed from it',
   await tabA.goto(S05(d.cls, setId));
   await expect(tabA.getByRole('button', { name: 'Xem lại bài làm' })).toHaveCount(0);
   await tabA.getByRole('button', { name: 'Tiếp tục làm' }).click();
-  if (await tabA.getByText('Câu hai?').isVisible()) await tabA.getByRole('button', { name: 'Câu trước' }).click();
   await expect(tabA.getByText('Câu một?')).toBeVisible();
-  await expect(tabA.getByRole('radio', { name: /^A\s*Đúng/ })).toBeChecked();
+  await expect(tabA.getByRole('region', { name: 'Câu 1', exact: true }).getByRole('radio', { name: /^A\s*Đúng/ })).toBeChecked();
   await evidence(tabA, 'TC-130', 6);
 });
