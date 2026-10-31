@@ -2,13 +2,13 @@
 id: 002
 slug: curriculum
 title: Curriculum & Lessons
-status: implementing
+status: clarified
 branch: feat/002-curriculum
 created: 2026-10-18
-updated: 2026-10-30
-approved_by: canh
-approved_at: 2026-10-30
-reopened_reason: UI ôn tập 2026-10-31 (user canh): S03 một trang có mục lục, T21 giống hệt màn hình HV, phân trang bài tập S05/S06/T21/S11
+updated: 2026-10-31
+approved_by:
+approved_at:
+reopened_reason: V24: AI Duyệt changed-content message unified with 005/010; AC-19.4/AC-9.2 reason clarified
 ---
 
 # Curriculum & Lessons
@@ -190,7 +190,7 @@ Bối cảnh sử dụng: GV tạo giáo trình (ví dụ "HSK1") → "Thêm bà
 <!-- Story: US-4 · Priority: P1 · Screen: T06, T18 -->
 
 - AC-9.1: WHEN GV bấm "Xuất bản" trên một mục Nháp trong tab Bài học hoặc tab Bài tập của T07 THE SYSTEM SHALL lưu cùng lúc các thay đổi chưa lưu của mục, chuyển mục sang Đã xuất bản ngay mà không hỏi xác nhận và hiển thị "Đã xuất bản · Đã lưu lúc {HH:mm}".
-- AC-9.2: IF mục cần xuất bản chưa đạt điều kiện xuất bản của module soạn thảo — bước học theo 004, bộ bài tập theo 005; mục trống luôn không đạt — THEN THE SYSTEM SHALL giữ mục ở Nháp, không lưu gì và hiển thị "Không thể xuất bản — Chưa hoàn chỉnh: {lý do}" với lý do do module soạn thảo cung cấp.
+- AC-9.2: IF mục cần xuất bản chưa đạt điều kiện xuất bản của module soạn thảo — bước học theo 004, bộ bài tập theo 005; mục trống luôn không đạt — THEN THE SYSTEM SHALL giữ mục ở Nháp, không lưu gì và hiển thị "Không thể xuất bản — Chưa hoàn chỉnh: {lý do}" với lý do do module soạn thảo cung cấp nguyên văn; khi GV bấm "Xuất bản" trên một mục còn trường chưa hợp lệ (ví dụ bộ bài tập có Tiêu đề trống), việc chặn lưu của module soạn thảo áp dụng trước (005 AC-12.14: "Chưa lưu được: …") và thông báo này không hiển thị.
 - AC-9.3: WHEN GV chọn "Xuất bản bài" cho một Bài Nháp trên T06 hoặc T18, hoặc chọn thao tác xuất bản cho một Bài Đã xuất bản còn mục Nháp trên T18 hay T07 (AC-7.11), THE SYSTEM SHALL hiển thị hộp thoại "Xuất bản “{tên Bài}”" liệt kê theo từng phần Bài học, Bài tập các mục Nháp sẵn sàng theo AC-9.2 (được chọn sẵn, GV bỏ chọn được), các mục Nháp chưa sẵn sàng kèm lý do (không chọn được), và cảnh báo "Bài sẽ hiển thị với học viên của N lớp (trừ các phần đang ẩn ở từng lớp)." khi giáo trình đang được sử dụng.
 - AC-9.4: WHEN GV xác nhận hộp thoại xuất bản bài THE SYSTEM SHALL chuyển Bài và mọi mục được chọn sang Đã xuất bản trong cùng một thao tác (không thay đổi gì nếu thao tác không thành công), giữ các mục còn lại ở Nháp và hiển thị "Đã xuất bản bài".
 - AC-9.5: IF sau khi xác nhận Bài sẽ không có mục Đã xuất bản nào (Bài chưa có mục Đã xuất bản và không mục nào được chọn) THEN THE SYSTEM SHALL vô hiệu nút xác nhận của hộp thoại kèm chú thích "Cần ít nhất một mục sẵn sàng để xuất bản bài".
@@ -307,7 +307,7 @@ Bối cảnh sử dụng: GV tạo giáo trình (ví dụ "HSK1") → "Thêm bà
 - AC-19.2: WHEN GV xác nhận duyệt một phần THE SYSTEM SHALL xóa vĩnh viễn, cùng toàn bộ nội dung, mọi mục cũ của phần chưa có dữ liệu học tập — mọi bước học và mọi bộ bài tập chưa có lượt làm hay bài nộp, ở bất kỳ trạng thái nào (Nháp, Đã xuất bản, Lưu trữ).
 - AC-19.3: WHEN GV xác nhận duyệt phần Bài tập mà phần đang có bộ bài tập đã có dữ liệu học tập THE SYSTEM SHALL chuyển các bộ đó sang Lưu trữ (bộ đã ở Lưu trữ giữ nguyên), giữ nguyên mọi lượt làm, bài nộp và điểm xếp hạng của HV với chúng, và đặt chúng sau các mục mới theo thứ tự tương đối trước đó.
 - AC-19.4: IF một mục trong phần được duyệt chưa đạt điều kiện xuất bản của module soạn thảo (bước học theo 004, bộ bài tập theo 005) THEN THE SYSTEM SHALL không thay đổi gì trong phần, giữ nguyên nội dung đang review và hiển thị "Không thể duyệt:" kèm tên mục và lý do do module soạn thảo cung cấp.
-- AC-19.5: IF sau khi hộp xác nhận duyệt đã mở, nội dung của phần trong Bài thay đổi (mục được thêm, xóa, xuất bản, lưu trữ hay khôi phục) hoặc một bộ bài tập cũ phát sinh dữ liệu học tập đầu tiên THEN THE SYSTEM SHALL không thay thế khi GV xác nhận, giữ nguyên nội dung đang review và hiển thị lại hộp xác nhận với danh sách mới kèm thông báo "Nội dung của phần đã thay đổi. Vui lòng kiểm tra lại."
+- AC-19.5: IF sau khi hộp xác nhận duyệt đã mở, nội dung của phần trong Bài thay đổi (mục được thêm, xóa, xuất bản, lưu trữ hay khôi phục) hoặc một bộ bài tập cũ phát sinh dữ liệu học tập đầu tiên THEN THE SYSTEM SHALL không thay thế khi GV xác nhận, giữ nguyên nội dung đang review và hiển thị lại hộp xác nhận với danh sách mới kèm thông báo "Nội dung của Bài đã thay đổi. Hãy xem lại danh sách trước khi duyệt." (cùng câu chữ cho cả hai phần, như 005 AC-13.12 và 010).
 - AC-19.6: WHEN việc thay thế nội dung của một phần hoàn tất THE SYSTEM SHALL giữ nguyên trạng thái của Bài và thiết lập ẩn phần theo lớp (003), sao cho HV chỉ thấy các mục mới khi Bài Đã xuất bản và phần không bị ẩn ở lớp của HV, ở lần mở hoặc tải lại trang kế tiếp.
 
 ## 6. Non-Functional Requirements
@@ -626,3 +626,11 @@ Người dùng (stakeholder canh): T21 "Xem như học viên" hiện trông khá
 - Q: Tab "Bài học" của T21 trình bày thế nào? → A: Đúng trang bài học S03 của HV (cùng một cách trình bày, không phải danh sách dài riêng): mọi bước được hiển thị trên một trang, mục lục, bấm mục thì cuộn mượt, bước đang xem được làm nổi bật; "Web" dùng thanh bên "Mục lục", "Mobile" dùng nút "Mục lục" + bảng trượt trong khung 375 px; bước Nháp (khi bật "Gồm cả mục Nháp") có nhãn "Nháp" trong mục lục (AC-16.3, AC-16.7; 004 AC-7.6). (source: user (stakeholder canh), 2026-10-31)
 - [thay thế 2026-10-31] Q: Tab "Bài tập" của T21 trình bày thế nào? → A: ~~mọi bộ liệt kê liền nhau, mỗi bộ phân trang riêng~~ → Đúng như HV: danh sách bộ như phần Bài tập của S11 (10 bộ mỗi trang khi có hơn 10 bộ, 003 AC-19.10); chọn một bộ thì xem bộ đó như S05 khi đang làm — trang 5 câu, bảng số câu, "Trang trước" / số trang / "Trang sau", mở ở trang 1, không "Nộp bài" — và "Về danh sách bộ bài tập" trở lại đúng trang danh sách (AC-16.3, AC-16.5; 005 AC-18.6). (source: user (stakeholder canh), 2026-10-31 — chọn "Danh sách bộ như S11" thay cho đề xuất liệt kê liền nhau)
 - Q: Chuyển "Web" / "Mobile" giữ gì? → A: Thêm bước đang xem của tab Bài học, và ở tab Bài tập trang danh sách bộ, bộ đang mở và trang đang xem của bộ đó (AC-16.9). (source: assumption — cùng tinh thần "giữ nguyên trạng thái" của AC-16.9)
+
+### Session 2026-10-31 (QA 002)
+
+Người dùng (stakeholder canh) quyết định sau lượt QA 002 (TC-048 mâu thuẫn với 005). Không đánh số lại; không AC nào bị bỏ. Sửa AC-19.5 (câu chữ), AC-9.2 (nêu thứ tự ưu tiên, giữ nguyên ý nghĩa); AC-19.4 không đổi câu chữ. Quyết định V24-1, V24-2 trong `docs/steering/decisions.md`.
+
+- Q: Khi nội dung thay đổi trong lúc hộp xác nhận "Duyệt" (AI) đang mở, thông báo là gì? → A: Thống nhất với 005 AC-13.12 và 010 cho cả hai phần Bài học và Bài tập: "Nội dung của Bài đã thay đổi. Hãy xem lại danh sách trước khi duyệt." — thay "Nội dung của phần đã thay đổi. Vui lòng kiểm tra lại." (AC-19.5, V24-1). (source: user (stakeholder canh), 2026-10-31 — QA 002 TC-048)
+- Q: "Không thể duyệt:" + tên mục + lý do trình bày thế nào? → A: Lý do là thông báo nguyên văn của module soạn thảo (004 liệt kê vấn đề theo vị trí "Bước n · Khối m · …", 005 theo bộ); tên mục luôn đứng trước lý do, ví dụ "Không thể duyệt: Bước AI 2 — Khối 1 · Văn bản: chưa có chữ". Câu chữ AC-19.4 không đổi (V24-2). (source: user (stakeholder canh), 2026-10-31)
+- Q: {lý do} của AC-9.2 lấy từ đâu, và mục có trường chưa hợp lệ thì sao? → A: {lý do} lấy nguyên văn từ 004 / 005. Một mục còn trường chưa hợp lệ (ví dụ bộ bài tập có Tiêu đề trống) bị 005 AC-12.14 chặn lưu với "Chưa lưu được: …" trước khi xét điều kiện hoàn chỉnh, nên AC-9.2 áp dụng cho mục lưu được nhưng chưa hoàn chỉnh (ví dụ bộ có tiêu đề nhưng chưa có câu hỏi) (AC-9.2, V24-2). (source: user (stakeholder canh), 2026-10-31)
