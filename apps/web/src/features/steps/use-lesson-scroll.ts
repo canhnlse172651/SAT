@@ -45,7 +45,7 @@ export interface LessonScroll {
 /**
  * Scrolling of the S03 lesson page (004 AC-14.12 – AC-14.15): opened at `initial` without animation and held there while
  * content above loads until the HV scrolls; scroll-spy for the highlighted step; a chosen step stays highlighted until the
- * HV scrolls by hand; on a layout change (≥ / < 1024 px, Web / Mobile) the step in view is brought back to the top.
+ * HV scrolls by hand; on a layout change (≥ / < 1024 px, Web / Mobile) the step in view is brought back to the top, unless the page is at its very top.
  */
 export function useLessonScroll(
   ids: readonly string[],
@@ -65,6 +65,8 @@ export function useLessonScroll(
   const settling = useRef<string | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const opened = useRef(false);
+  /** Last scroll position of the page's scrolling element: a layout change may swap that element (T21 phone frame). */
+  const lastTop = useRef(0);
   const idsRef = useRef(ids);
   const currentRef = useRef(current);
   useLayoutEffect(() => {
@@ -124,13 +126,22 @@ export function useLessonScroll(
       }
       const line = rootTop(root) + OFFSET + SPY_SLACK;
       let found = list[0] ?? null;
+      // One query per frame (not one per step) and no reading past the first section below the line (NFR-1).
+      const byId = new Map<string, HTMLElement>();
+      page.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => {
+        const key = el.dataset['step'];
+        if (key) byId.set(key, el);
+      });
       for (const id of list) {
-        const el = sectionOf(id);
-        if (el && el.getBoundingClientRect().top <= line) found = id;
+        const el = byId.get(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top > line) break;
+        found = id;
       }
       setCurrent(found);
     };
     const onScroll = () => {
+      lastTop.current = root.scrollTop;
       if (!frame) frame = requestAnimationFrame(spy);
       if (settling.current) {
         if (settleTimer.current) clearTimeout(settleTimer.current);
@@ -194,6 +205,8 @@ export function useLessonScroll(
     lastLayout.current = layoutKey;
     const id = currentRef.current;
     if (!id) return;
+    // At the very top of the page nothing is "in view" yet: stay there (name of the Bài and step 1 visible).
+    if (lastTop.current <= 0 && pinned.current === null) return;
     anchor.current = id;
     pinned.current = id;
     jump(id, false);

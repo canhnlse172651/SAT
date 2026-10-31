@@ -17,7 +17,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
+    // No DOM snapshots: capturing one per action (every wheel tick) of a 300-block page takes ~200 ms on the page's main
+    // thread and distorts the frame-rate figures of TC-098 (15–20 fps with snapshots, 60 fps without).
+    trace: { mode: 'retain-on-failure', snapshots: false, screenshots: false },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

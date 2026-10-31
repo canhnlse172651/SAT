@@ -1,5 +1,14 @@
 import { type Block, type CardMark, STEP_MESSAGES as SM } from '@sat/shared';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { BottomSheet, Button, Icon, TableOfContents } from '../../components';
 import { StepBlocksView } from './StepBlocksView';
 import { useLessonScroll } from './use-lesson-scroll';
@@ -47,6 +56,32 @@ export interface LessonPageProps {
 /** History entry pushed while the "Mục lục" sheet is open, so that "back" closes it (AC-14.11). */
 const SHEET_STATE = 'lpToc';
 
+interface StepBlocksProps {
+  stepId: string;
+  blocks: Block[];
+  marks: Record<string, CardMark>;
+  onOpenDeck: (stepId: string, deckId: string) => void;
+  onRetry: ((stepId: string) => void) | undefined;
+}
+
+/** The blocks of one step. Memoised: the highlighted step changing while scrolling must not re-render 300 blocks (NFR-1). */
+const StepBlocks = memo(function StepBlocks({
+  stepId,
+  blocks,
+  marks,
+  onOpenDeck,
+  onRetry,
+}: StepBlocksProps) {
+  return (
+    <StepBlocksView
+      blocks={blocks}
+      marks={marks}
+      {...(onRetry ? { onRetry: () => onRetry(stepId) } : {})}
+      onOpenDeck={(deckId) => onOpenDeck(stepId, deckId)}
+    />
+  );
+});
+
 /**
  * The lesson page (004 REQ-14, 2026-10-31): the Bài's steps one after another, each with "Bước {x}/{y}", its name, goal and
  * blocks, and a table of contents — sidebar on wide layouts, "Mục lục" button + bottom sheet otherwise. Used by S03 and by
@@ -74,6 +109,16 @@ export function LessonPage({
   const [sheet, setSheet] = useState(false);
   const pendingChoice = useRef<string | null>(null);
   const Title = titleTag;
+  // Stable callbacks (the latest props through a ref) so that memoised step blocks are not re-rendered by the parent.
+  const latest = useRef({ onOpenDeck, onRetry });
+  useLayoutEffect(() => {
+    latest.current = { onOpenDeck, onRetry };
+  });
+  const openDeck = useCallback(
+    (stepId: string, deckId: string) => latest.current.onOpenDeck(stepId, deckId),
+    [],
+  );
+  const retry = useCallback((stepId: string) => latest.current.onRetry?.(stepId), []);
 
   // AC-14.11: back closes the sheet and keeps the page where it was.
   useEffect(() => {
@@ -157,11 +202,12 @@ export function LessonPage({
                 Bước {k + 1}/{total}
               </p>
               {step.goal.trim() && <p className="small muted">Mục tiêu: {step.goal}</p>}
-              <StepBlocksView
+              <StepBlocks
+                stepId={step.id}
                 blocks={step.blocks}
                 marks={marksOf(step.id)}
-                {...(onRetry ? { onRetry: () => onRetry(step.id) } : {})}
-                onOpenDeck={(deckId) => onOpenDeck(step.id, deckId)}
+                onOpenDeck={openDeck}
+                onRetry={onRetry ? retry : undefined}
               />
               {renderStepEnd?.(step)}
             </section>

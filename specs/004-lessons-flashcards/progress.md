@@ -195,3 +195,12 @@
 - Blockers / questions: TC-080 cần chủ test case quyết định (ứng dụng khớp 003 AC-17.2 + 004 AC-13.5). Quan sát (chủ sản phẩm): mục lục ở 390 px
   chỉ cao 44 px trên màn hình cảm ứng (36 px với chuột); chọn "Web" ở đầu trang T21 cuộn cả vùng nội dung GV ~347 px.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-127
+- 2026-10-31 T065 ✅ QA fixes of run 2026-10-31-1410 — TC-127: T21 "Web"/"Mobile" at the very top keeps the page at the top (`use-lesson-scroll.ts`, current step held only once scrolled in); TC-098/NFR-1: root cause was the replay config (Playwright trace DOM snapshots on every wheel tick of a 300-block page: 15–20 fps; without: 60 fps, also on the old code), so `playwright.modules.config.ts` traces without snapshots; plus spy does one query per frame and step blocks are memoised. Tried `content-visibility: auto` on steps — dropped: it broke TC-123 / TC-128 and gained nothing. TC-080 precondition changed in test-cases.md (GV hides both sections). — tests: TC-098 3/3 runs 60 fps (open 2.0–2.5 s), TC-127 / 053 / 066 / 122–126 / 128 / 129 replay Pass; lint/typecheck failures only in saved QA scripts, 1 vitest failure only in the user's session.test.ts
+
+## Handoff 2026-10-31 15:15 — /module 004 (fix mode)
+- Status: 004-lessons-flashcards implementing · 32/32 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: T065 (TC-127, TC-098 fixed in the app / replay config; TC-080 test case precondition changed).
+- In progress: —
+- Next: `/test-module 004` — chạy lại TC-080 (script cũ còn khẳng định tiền đề cũ: cập nhật theo test case mới), TC-098, TC-127.
+- Blockers / questions: TC-098 `jump` (≤ 1 s) depends on whether headless Chromium smooth-scrolls (0.4 s when it jumps, ~2 s when it animates a 13-step distance); the saved script has no SMOOTH flag — QA may want to decide. QA scripts have lint / tsc errors (TC-057 unused READY_SET breaks `typecheck` at the root project).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-127
