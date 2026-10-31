@@ -639,3 +639,21 @@
   flex-wrap: wrap;
   margin: var(--sp-2) 16px var(--sp-3);
 }
+
+/* HV on a computer (V26-1): classes side by side, list rows as cards. */
+@media (min-width: 1024px) {
+  .hv-shell .hv-cards {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+  .hv-shell .hv-row,
+  .hv-shell .hv-unit-head {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+  .hv-shell .hv-row {
+    margin-bottom: var(--sp-2);
+  }
+  .hv-shell .hv-row:not(.is-closed):hover {
+    background: var(--surface-2);
+  }
+}

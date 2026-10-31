@@ -134,13 +134,25 @@ describe('shells', () => {
     ).toEqual(['Lớp của tôi', 'Bài thi', 'Tự học', 'Xếp hạng', 'Tài khoản']);
     expect(screen.getByRole('heading', { level: 1, name: 'Lớp của tôi' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
-    expect(screen.getByRole('main').parentElement).not.toHaveClass('hv-shell--wide');
   });
 
-  it('[004:AC-14.10] StudentShell widens for the S03 lesson page only', async () => {
+  it('StudentShell carries the desktop sidebar parts on every HV screen (V26-1): brand, workspace, HV name', async () => {
     stubFetch({});
-    open('/hv/lop/6ae48f299628dbb1ab749655/buoc/6ae48f309628dbb1ab749656', hv);
-    expect((await screen.findByRole('main')).parentElement).toHaveClass('hv-shell--wide');
+    for (const route of ['/hv', '/hv/lop/6ae48f299628dbb1ab749655/buoc/6ae48f309628dbb1ab749656']) {
+      const { unmount } = open(route, {
+        role: 'HV',
+        displayName: 'Minh',
+        workspaceName: 'Workspace của Cô Lan',
+      });
+      const shell = (await screen.findByRole('main')).parentElement as HTMLElement;
+      expect(shell).toHaveClass('hv-shell');
+      expect(within(shell).getByText('SAT')).toBeInTheDocument();
+      expect(within(shell).getByText('Workspace của Cô Lan')).toBeInTheDocument();
+      expect(within(shell).getByText('Minh')).toBeInTheDocument();
+      // One navigation for both layouts: the bottom tab bar on phones is the sidebar menu from 1024 px.
+      expect(screen.getAllByRole('navigation', { name: 'Thanh tab' })).toHaveLength(1);
+      unmount();
+    }
   });
 });
 

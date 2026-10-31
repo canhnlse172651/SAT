@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
-import { Icon, type IconName } from '../components';
+import { Avatar, Icon, type IconName } from '../components';
+import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import './layouts.css';
 
@@ -11,22 +12,32 @@ const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[]
   { label: 'Tài khoản', to: '/hv/ho-so', end: false, icon: 'acct' },
 ];
 
-/** HV mobile shell (prototype `.hv-shell`): dark app bar with the screen name, content, tab bar. */
+/**
+ * HV shell. Phones (prototype `.hv-shell`): dark app bar with the screen name, content, tab bar.
+ * From 1024 px (V26-1): the same parts laid out like the GV shell — sidebar with brand, the tab bar as its menu and
+ * the HV's name; top bar with the screen name; wide content. The brand and name are hidden on phones.
+ */
 export function StudentShell() {
+  const workspace = useSessionStore((s) => s.workspace);
+  const name = useSessionStore((s) => s.user?.displayName ?? '');
   const screen = useCurrentScreen();
-  // 004 AC-14.10: the S03 lesson page puts its table of contents beside the content on wide screens.
-  const wide = screen?.id === 'S03';
   return (
-    <div className={wide ? 'hv-shell hv-shell--wide' : 'hv-shell'}>
+    <div className="hv-shell">
+      <div className="hv-brand gv-logo">
+        <span className="logo-mark" lang="zh-Hans" aria-hidden="true">
+          汉
+        </span>
+        <div>
+          <span>SAT</span>
+          <small>{workspace?.name ?? ''}</small>
+        </div>
+      </div>
       <header className="hv-head">
         <span className="pad" />
         <h1 className="hv-head__title">
           {screen?.id === 'A05' ? 'Không tìm thấy' : (screen?.name ?? '')}
         </h1>
       </header>
-      <main className="hv-body">
-        <Outlet />
-      </main>
       <nav aria-label="Thanh tab" className="hv-tabbar">
         {STUDENT_NAV.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end}>
@@ -35,6 +46,15 @@ export function StudentShell() {
           </NavLink>
         ))}
       </nav>
+      <div className="hv-me side-foot">
+        {name && <Avatar name={name} size="sm" />}
+        <div className="side-foot__who">
+          <div className="side-foot__name">{name}</div>
+        </div>
+      </div>
+      <main className="hv-body">
+        <Outlet />
+      </main>
     </div>
   );
 }

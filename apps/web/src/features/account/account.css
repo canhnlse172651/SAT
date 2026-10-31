@@ -233,3 +233,36 @@
   flex: 1 1 0;
   min-height: 48px;
 }
+
+/* HV on a computer (V26-1): a lower cover, blocks as cards. */
+@media (min-width: 1024px) {
+  .hv-shell .pcover {
+    aspect-ratio: 6 / 1;
+  }
+  /* "Đổi mật khẩu": a centred dialog over a scrim instead of a full-height phone sheet. */
+  .fsd {
+    width: 480px;
+    height: min(620px, calc(100dvh - 48px));
+    margin: auto;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-pop);
+  }
+  .fsd::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--scrim);
+  }
+  /* The scrim paints over the dialog's own background, so the body carries one. */
+  .fsd-body {
+    background: var(--bg);
+  }
+  .hv-shell .prof-head,
+  .hv-shell .lrow {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+}

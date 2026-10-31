@@ -356,3 +356,20 @@
   cursor: pointer;
   font: inherit;
 }
+
+/* HV on a computer (V26-1): exams side by side, the action button sized to its label. */
+@media (min-width: 1024px) {
+  .hv-shell .xm-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+  }
+  .hv-shell .xm-list > :not(.xm-row) {
+    grid-column: 1 / -1;
+  }
+  .hv-shell .xm-row .btn--block {
+    align-self: flex-start;
+    width: auto;
+    min-width: 180px;
+  }
+}

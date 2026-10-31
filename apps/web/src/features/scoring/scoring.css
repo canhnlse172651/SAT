@@ -419,3 +419,11 @@
   color: var(--text-2);
   font-size: var(--fs-xs);
 }
+
+/* HV on a computer (V26-1): the S09 header as a card. */
+@media (min-width: 1024px) {
+  .hv-shell .rk-head {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+}
