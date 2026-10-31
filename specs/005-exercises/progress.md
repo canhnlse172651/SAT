@@ -289,3 +289,20 @@
 
 - 2026-10-31 T064 ✅ Fix defect B1 (run 2026-10-31-1706): `Pagination` focus behaviour is now opt-in (`keepFocus`, default off, `preventScroll`); only S11's SetList enables it (003 NFR-6). S05/S06/T21 leave focus/scroll to QuestionPages/ReviewPage again (NFR-7, AC-14.11, AC-16.7) — tests: web 150 passed; replay 005 TC-149, TC-152, TC-120 pass
   - Handoff — Next: `/test-module 005` — chạy lại TC-149, TC-152, TC-120
+
+## Handoff 2026-10-31 — V25 + builder bugs (T065, T066, T067)
+- Status: 005-exercises implementing · 36/36 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: V25 approved by canh. T065 covered by 002 T043 (c3d4258): a new set and a Nháp set opened with "Sửa"
+  are edited in the item dialog (full set editor; "Lưu nháp" / "Lưu thay đổi", "Xuất bản", "Xóa" only).
+  T066 c068bcf BUG-01: "Đánh dấu chỗ trống" looks the passage up inside its own set (`[data-item]`) — checked with two sets
+  whose question 1 are both cloze: only the clicked set changes.
+  T067 028255d BUG-02: `ItemEditor` memoised on its own data, question rows (`QuestionRow`) memoised with stable actions
+  that read the latest content, the `SetEditingContext` value changes only when the shown messages change, an edited set is
+  not re-parsed per key. Dev build, 10 sets / 300 questions: per key ~1.5 s → ~0.12 s (100-question set), ~0.9 s → ~0.03 s
+  (5-question set); values of every field checked after typing in three places, field errors on blur and "Chưa hoàn chỉnh"
+  unchanged; T22 (006 exam editor, same `SetBody`) add / type / remove checked. lint, typecheck, test apps/web 150/150,
+  build green.
+- In progress: —
+- Next: `/test-module 005` trong phiên mới — TC-001, TC-002, TC-003, TC-154 … TC-157 và hồi quy toàn bộ (script thêm bộ rồi sửa
+  tại chỗ giờ gặp hộp thoại: sửa locator hoặc bấm "Đóng"). 006 nên chạy lại hồi quy T22 vì `SetBody` đổi cách vẽ.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 005`.

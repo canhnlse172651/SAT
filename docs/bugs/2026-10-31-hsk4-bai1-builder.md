@@ -15,7 +15,7 @@ Mức: Chặn / Cao / Trung bình / Thấp / Góp ý UX. Trạng thái: Mở / C
 | ID | Màn hình | Mức | Mô tả | Trạng thái |
 |----|----------|-----|-------|------------|
 | BUG-01 | T07/T09 | Cao | Nút "Đánh dấu chỗ trống" không làm gì khi một bộ phía trên có câu điền chỗ trống ở cùng số thứ tự câu (đường dẫn dữ liệu của câu bị trùng giữa các bộ). Cách tránh tạm: tạo bộ ở vị trí khác rồi chuyển về. | Đã sửa (chờ QA, TC-156 của 005) |
-| BUG-02 | T07 | Cao | Trình soạn chậm hẳn khi bộ lớn: khoảng 250 câu thì mỗi phím gõ mất khoảng 0,75 s, thêm một câu mất 1,6 s; trang có khoảng 26.500 nút DOM. | Mở |
+| BUG-02 | T07 | Cao | Trình soạn chậm hẳn khi bộ lớn: khoảng 250 câu thì mỗi phím gõ mất khoảng 0,75 s, thêm một câu mất 1,6 s; trang có khoảng 26.500 nút DOM. | Đã sửa (028255d; dev build 1,5 s → 0,12 s mỗi phím; chờ QA, TC-157 của 005) |
 | BUG-03 | T07 | Trung bình | Chuyển sang tab Bài tập không đổi URL, nên tải lại trang luôn về tab Bài học. | Đã sửa (chờ QA, TC-094 của 002) |
 | BUG-04 | T07 | Trung bình | File Excel mẫu nhập từ vựng thiếu các cột chi tiết (phải điền tay 132 ô sau khi nhập). Spec 004 hiện cố ý chỉ có 5 cột (AC-12.1) và để trống "Chi tiết" (Bộ thủ, Cụm từ, Nghĩa ví dụ — AC-4.8) khi nhập, nên cần đổi spec 004. | Chờ spec |
 | BUG-05 … BUG-13 | — | Thấp / Góp ý UX | Mất chi tiết khi dọn ổ C. | Mở |
