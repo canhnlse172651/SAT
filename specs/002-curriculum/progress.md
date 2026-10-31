@@ -140,3 +140,11 @@
 - Next: `/test-module 002` — chạy lại TC-033, TC-081.
 - Blockers / questions: 005 scripts TC-057 and TC-142 locate the alert by `hasText: 'Chưa thể xuất bản:'` — QA of 005 must re-locate (locator only).
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-033` và `… TC-081` (một id mỗi lần).
+
+## Handoff 2026-10-31 — /test-module 002 (QA)
+- Status: 002-curriculum verified · 24/24 tasks   Branch: feat/004-005-real-lesson-authoring
+- Done this session: QA run [2026-10-31-1538](testing/runs/2026-10-31-1538/report.md) @ f6898c1 — TC-033, TC-081 Pass with Playwright MCP;
+  regression replay TC-030…TC-049 + TC-081 21/21 ([1539-replay](testing/runs/2026-10-31-1539-replay/report.md)). 79/79 E2E/API Pass, 2 Thủ công.
+  Verdict PASS, `sdd set-status 002 verified`.
+- Next: manual TC-073 (NFR-5), TC-074 (NFR-7) by a human; `/sdd-ship`.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002`.

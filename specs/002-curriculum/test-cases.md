@@ -1,7 +1,7 @@
----
+---Pass |Pass |
 feature: 002
 generated: 2026-10-23
-last_run: 2026-10-31 15:18
+last_run: 2026-10-31 15:38
 ---
 
 # Test cases — 002 Giáo trình & Bài
@@ -16,7 +16,7 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 81 | 77 | 2 | 0 | 0 | 2 | 2026-10-31 15:18 |
+| 81 | 79 | 0 | 0 | 0 | 2 | 2026-10-31 15:38 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -172,6 +172,15 @@ Một test case có thể kiểm nhiều AC liên quan; mỗi AC có ít nhất 
 
 <!-- Mới nhất ở trên: thời điểm, người chạy (/test-module), báo cáo testing/runs/<thời điểm>/report.md, tóm tắt
      x/y Pass, các lỗi tìm thấy (TC, hiện tượng, mong đợi, ảnh chụp). -->
+
+### 2026-10-31 15:38 — /test-module 002 (agent QA)
+
+- Báo cáo: [testing/runs/2026-10-31-1538/report.md](testing/runs/2026-10-31-1538/report.md) · kết quả: `results.json` · truy vết: `trace.md`.
+- Mã nguồn `feat/004-005-real-lesson-authoring` @ f6898c1 (T042), máy chủ hermetic, Playwright MCP cho TC-033, TC-081 (cả hai Pass); chạy lại
+  hồi quy xuất bản T07 / duyệt AI (TC-030…TC-049, TC-081, một worker): [2026-10-31-1539-replay](testing/runs/2026-10-31-1539-replay/report.md) 21/21.
+- **79/79 E2E/API Pass**, Fail 0, Bị chặn 0, Thủ công 2 (TC-073, TC-074). Các script khác: kết quả của lần chạy lại toàn bộ 2026-10-31-1523
+  (mã không đổi ngoài `SetNotices.tsx`).
+- Script không đổi.
 
 ### 2026-10-31 15:18 — /test-module 002 (agent QA)
 
