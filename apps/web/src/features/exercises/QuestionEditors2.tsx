@@ -19,7 +19,7 @@ import {
   tilesFromSentence,
   unmarkBlank,
 } from '@sat/shared';
-import { useState } from 'react';
+import { type MouseEvent, useState } from 'react';
 import { Button, Icon, Textarea } from '../../components';
 import { move, replaceAt } from '../steps/step-content';
 import { AddButton, PointsField, QField, RowButtons, Rows } from './editor-fields';
@@ -62,9 +62,13 @@ export function ClozeEditor(props: EditorProps<ClozeQuestion>) {
   const display = toDisplay(q);
   const blanks = clozeBlanks(q);
 
-  /** AC-6.1: the selected part becomes a numbered blank whose first accepted answer is that part. */
-  const mark = () => {
-    const el = document.querySelector<HTMLTextAreaElement>(
+  /**
+   * AC-6.1: the selected part becomes a numbered blank whose first accepted answer is that part. The passage is looked up
+   * inside this set (BUG-01): `path` is the question's place in its set, so a set above can hold the same path.
+   */
+  const mark = (ev: MouseEvent<HTMLButtonElement>) => {
+    const root = ev.currentTarget.closest('[data-item]') ?? document;
+    const el = root.querySelector<HTMLTextAreaElement>(
       `textarea[data-path="${CSS.escape(`${path}.text`)}"]`,
     );
     if (!el) return;
