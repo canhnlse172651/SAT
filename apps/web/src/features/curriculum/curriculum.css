@@ -570,13 +570,9 @@
 .pv-frame {
   margin-top: 14px;
 }
-.pv-frame--web .pv-frame__screen {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: var(--sp-4);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+/* "Web" (V25-3): the HV page itself across the whole main area — no extra frame or width cap. */
+.pv-frame--web .pv-frame__screen > .lp {
+  margin-inline: calc(-1 * var(--sp-4));
 }
 /* A phone: fixed height, its own scrolling screen; sheets open inside it (004 AC-7.6, AC-16.7). */
 .pv-frame--mobile .pv-frame__device {
