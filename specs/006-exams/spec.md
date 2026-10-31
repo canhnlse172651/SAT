@@ -2,14 +2,14 @@
 id: 006
 slug: exams
 title: Exams
-status: verified
+status: clarified
 branch: feat/006-exams
 created: 2026-10-18
 updated: 2026-10-31
-approved_by: “canh
+approved_by:
 node .sdd/scripts/sdd.mjs approve 006 --by “canh
-approved_at: 2026-10-28
-reopened_reason: Ảnh câu hỏi bài thi không tải được cho HV (S08) — sửa bằng đường dẫn ký; cần QA lại (TC-116 mới)
+approved_at:
+reopened_reason: V26-4 exam focus mode
 ---
 
 # Exams — Bài thi độc lập theo lịch, giao cho lớp
@@ -35,6 +35,8 @@ Machine-checked format (sdd check):
 Bản trình bày chi tiết (luồng, quy tắc, màn hình, trạng thái): [spec.html](spec.html).
 
 > **Cập nhật 2026-10-22 (stakeholder — bài thi độc lập):** module 006 trở lại MVP với mô hình mới. **Bài thi không còn là section thứ ba của mỗi Bài** và không gắn với Giáo trình: đây là một mục riêng trong workspace của GV (mục "Bài thi" trên thanh điều hướng). GV soạn tay bài thi bằng các dạng câu hỏi tự chấm của 005, **giao cho một hoặc nhiều lớp** và đặt **một lịch duy nhất** cho bài thi: giờ mở, thời lượng làm bài (phút), giờ đóng. Mọi HV của lớp được giao vào thi được trong khoảng mở; mỗi HV làm **một lần**, có đủ thời lượng tính từ lúc bấm bắt đầu nhưng không quá giờ đóng (nộp tự động lúc sớm hơn giữa bắt đầu + thời lượng và giờ đóng). Điểm 0–100 hiện ngay sau khi nộp; đáp án và giải thích chỉ hiện sau giờ đóng. Điểm bài thi là đầu vào của điểm xếp hạng (008: trung bình bài tập 30 % + trung bình bài thi 70 %). Toàn bộ REQ/AC được viết lại và đánh số lại; mô hình cũ (bài thi theo Bài, lịch theo lớp, nhiều lượt, chính sách công bố, phiên bản mới, ẩn theo lớp, ngoại lệ cho từng HV) bị bỏ — xem §9 và §12.
+
+> **Cập nhật 2026-11-01 (chế độ thi, theo người dùng — V26-4):** khi HV đang có lượt làm, S08 chạy ở **chế độ thi**: màn hình làm bài chiếm toàn bộ cửa sổ trên mọi thiết bị (không thanh bên, không thanh tab dưới), không có lối sang chức năng khác ngoài "Nộp bài" và nút **"Thoát"** có xác nhận "Thoát bài thi?" (đồng hồ vẫn chạy, về S07, làm tiếp được trước khi hết giờ). Đầu màn hình: tên bài thi, đồng hồ đếm ngược, "Nộp bài", "Thoát"; thân: mỗi câu một trang, câu Đọc hiểu chia hai cột (đoạn văn | câu hỏi con) từ 1024 px; cuối màn hình: trạng thái lưu, nút "Câu <n>/<tổng>" mở bảng số câu, "Câu trước" / "Câu sau". Sau khi nộp (thủ công hoặc tự động) kết quả hiển thị lại cùng thanh điều hướng của HV; sảnh S07 giữ thanh điều hướng. Sửa AC-9.2, NFR-8; thêm AC-9.6 – AC-9.12, AC-10.6 – AC-10.9, NFR-11. Không đánh số lại; không AC nào bị bỏ. Công cụ trong giao diện tham khảo (máy tính, đánh dấu xem lại, gạch phương án, hiện đáp án) ngoài phạm vi (§9). §12 Session 2026-11-01.
 
 ## 1. Summary
 
@@ -184,10 +186,17 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 <!-- Story: US-3 · Priority: P1 · Screen: S08 · Trình bày và cách trả lời từng dạng câu như S05 của 005 -->
 
 - AC-9.1: WHILE HV đang làm bài THE SYSTEM SHALL hiển thị thường trực đồng hồ đếm ngược thời gian còn lại tới thời điểm kết thúc của lượt, dạng mm:ss khi còn dưới 60 phút và h:mm:ss khi còn từ 60 phút trở lên, tính theo đồng hồ hệ thống chứ không theo đồng hồ của thiết bị.
-- AC-9.2: WHILE HV đang làm bài THE SYSTEM SHALL hiển thị từng câu một kèm "Câu <n>/<tổng>", nút "Câu trước" / "Câu sau" và bảng số câu chuyển được tới câu bất kỳ (phân biệt câu đã hoàn thành, trả lời một phần và chưa trả lời theo 005 AC-14.3), cho trả lời mọi dạng câu như trên S05 của 005, và không hiển thị đáp án đúng, giải thích hay kết quả của câu nào.
+- AC-9.2: WHILE HV đang làm bài THE SYSTEM SHALL hiển thị từng câu một, mỗi câu một trang, kèm "Câu <n>/<tổng>", nút "Câu trước" / "Câu sau" và bảng số câu chuyển được tới câu bất kỳ (mở từ "Câu <n>/<tổng>" theo AC-9.9; phân biệt câu đã hoàn thành, trả lời một phần và chưa trả lời theo 005 AC-14.3), cho trả lời mọi dạng câu như trên S05 của 005, và không hiển thị đáp án đúng, giải thích hay kết quả của câu nào.
 - AC-9.3: WHEN HV thay đổi một câu trả lời THE SYSTEM SHALL tự động lưu câu trả lời trong vòng 3 giây sau thay đổi cuối cùng, hiển thị "Đang lưu…" trong khi lưu và "Đã lưu lúc HH:mm:ss" khi hệ thống đã ghi nhận.
 - AC-9.4: WHEN thời gian còn lại của lượt làm chạm mốc 5 phút hoặc mốc 1 phút THE SYSTEM SHALL hiển thị cảnh báo không chặn thao tác "Còn 5 phút" hoặc "Còn 1 phút", mỗi mốc một lần, và bỏ qua mốc đã qua tại lúc lượt làm bắt đầu.
 - AC-9.5: THE SYSTEM SHALL trình bày các câu hỏi cho mọi HV theo cùng thứ tự GV đã soạn, và tạo thứ tự hiển thị các mục của câu Nối cặp và các mảnh của câu Sắp xếp từ thành câu theo quy tắc của 005 một lần cho mỗi lượt làm, giữ nguyên thứ tự đó khi HV tiếp tục lượt.
+- AC-9.6: WHILE HV có lượt làm đang làm của bài thi và đang mở S08 (sau "Bắt đầu làm bài", sau "Tiếp tục làm bài" hoặc khi mở lại lượt theo AC-10.3) THE SYSTEM SHALL hiển thị S08 ở chế độ thi: màn hình làm bài chiếm toàn bộ cửa sổ ở mọi chiều rộng, không có thanh điều hướng của HV (thanh bên từ 1024 px, thanh tab dưới khi hẹp hơn) và không có lối sang màn hình khác ngoài "Nộp bài" (AC-11.1) và "Thoát" (AC-10.6).
+- AC-9.7: WHILE S08 ở chế độ thi THE SYSTEM SHALL hiển thị thường trực ở đầu màn hình tên bài thi, đồng hồ đếm ngược của AC-9.1, nút "Nộp bài" và nút "Thoát", không bị cuộn khuất khi HV cuộn nội dung câu hỏi.
+- AC-9.8: WHILE S08 ở chế độ thi THE SYSTEM SHALL hiển thị thường trực ở cuối màn hình trạng thái lưu của AC-9.3, nút "Câu <n>/<tổng>" của câu đang xem và hai nút "Câu trước" / "Câu sau", không bị cuộn khuất khi HV cuộn nội dung câu hỏi.
+- AC-9.9: WHEN HV chọn "Câu <n>/<tổng>" THE SYSTEM SHALL mở bảng số câu gồm số của mọi câu, mỗi số phân biệt đã hoàn thành / trả lời một phần / chưa trả lời theo 005 AC-14.3 và câu đang xem được đánh dấu; chọn một số thì chuyển tới câu đó và đóng bảng, còn Esc hoặc chạm ra ngoài bảng thì đóng bảng mà không đổi câu.
+- AC-9.10: WHILE câu đang xem trên S08 là câu Đọc hiểu THE SYSTEM SHALL hiển thị đoạn văn ở cột trái và các câu hỏi con ở cột phải, mỗi cột cuộn riêng, khi màn hình rộng từ 1024 px, và đoạn văn ở trên các câu hỏi con trong một cột khi màn hình hẹp hơn 1024 px.
+- AC-9.11: WHEN lượt làm được nộp thủ công (AC-11.2) hoặc nộp tự động (AC-12.3) trong khi HV đang mở S08 THE SYSTEM SHALL kết thúc chế độ thi và hiển thị kết quả hoặc thông báo nộp tự động cùng thanh điều hướng của HV.
+- AC-9.12: THE SYSTEM SHALL hiển thị thanh điều hướng của HV trên S07, kể cả sảnh (AC-8.1), và trên S08 khi HV không có lượt làm đang làm của bài thi (AC-12.3, AC-14.1, AC-14.4, AC-14.5).
 
 ### REQ-10: Connection loss, reload and device switch — Mất kết nối, tải lại và đổi thiết bị (S08)
 
@@ -198,6 +207,10 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - AC-10.3: WHEN HV mở lại bài thi (tải lại trang, mở lại trình duyệt, đăng nhập trên thiết bị khác hoặc đăng nhập lại sau khi hết phiên) trước thời điểm kết thúc của lượt đang làm THE SYSTEM SHALL tiếp tục chính lượt đó với mọi câu trả lời đã lưu và thứ tự đã tạo cho lượt, mở tại câu HV xem gần nhất, với thời gian còn lại bằng thời điểm kết thúc trừ thời điểm hiện tại.
 - AC-10.4: WHEN cùng một lượt làm được mở ở thiết bị hoặc thẻ trình duyệt thứ hai THE SYSTEM SHALL chuyển quyền làm bài sang nơi mở sau cùng, còn nơi mở trước hiển thị "Bài thi đang được làm ở thiết bị hoặc cửa sổ khác" và không ghi nhận thêm câu trả lời từ đó.
 - AC-10.5: IF HV rời hoặc đóng trang khi còn câu trả lời chưa được lưu THEN THE SYSTEM SHALL cảnh báo "Một số câu trả lời chưa được lưu. Rời trang có thể làm mất chúng." trước khi rời trang.
+- AC-10.6: WHEN HV chọn "Thoát" ở chế độ thi THE SYSTEM SHALL hiển thị hộp xác nhận tiêu đề "Thoát bài thi?" với dòng "Đồng hồ vẫn chạy khi bạn thoát. Bạn có thể quay lại làm tiếp trước khi hết giờ; khi hết giờ, bài được nộp tự động.", thêm dòng "Một số câu trả lời chưa được lưu. Rời trang có thể làm mất chúng." khi còn câu trả lời chưa được lưu, và hai nút "Ở lại" và "Thoát".
+- AC-10.7: WHEN HV chọn "Thoát" trong hộp xác nhận "Thoát bài thi?" THE SYSTEM SHALL kết thúc chế độ thi, mở S07 với thanh điều hướng của HV và dòng của bài thi ở trạng thái "Đang làm · còn <thời gian còn lại>" kèm nút "Tiếp tục làm bài" (AC-7.3), không hiển thị thêm cảnh báo rời trang của AC-10.5, và giữ nguyên lượt làm, các câu trả lời đã lưu và thời điểm kết thúc của lượt.
+- AC-10.8: WHEN HV chọn "Ở lại" hoặc nhấn Esc trong hộp xác nhận "Thoát bài thi?" THE SYSTEM SHALL đóng hộp và giữ HV ở đúng câu đang xem với mọi câu trả lời trên màn hình.
+- AC-10.9: IF HV dùng thao tác quay lại của trình duyệt hoặc của điện thoại ở chế độ thi THEN THE SYSTEM SHALL không rời S08 và hiển thị hộp xác nhận "Thoát bài thi?" của AC-10.6.
 
 ### REQ-11: Submitting — Nộp bài
 
@@ -270,9 +283,10 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - NFR-5: Performance: p95 thời gian từ khi HV chọn "Bắt đầu làm bài" hoặc "Tiếp tục làm bài" tới khi hiển thị câu hỏi đầu tiên ≤ 3 giây với bài thi 100 câu (không tính tải hình ảnh) khi 200 HV cùng bắt đầu một bài thi trong cùng 60 giây; chuyển giữa các câu ≤ 300 ms (p95).
 - NFR-6: Performance: p95 thời gian từ khi HV xác nhận nộp tới khi S08 hiển thị điểm ≤ 2 giây với bài thi 100 câu khi 200 HV nộp trong cùng 60 giây; T16 hiển thị đầy đủ danh sách và số liệu của một lớp 100 HV trong ≤ 2 giây (p95) trên máy tính.
 - NFR-7: Security: 0 trường hợp nội dung câu hỏi tới thiết bị HV ngoài lượt đang làm của chính HV hoặc trước mốc AC-14.3, và 0 trường hợp đáp án đúng hay giải thích tới thiết bị HV trước mốc AC-14.3, kiểm chứng bằng kiểm thử bảo mật trên cả 9 dạng câu của 005; 100 % ca truy cập chéo (GV workspace khác, HV ngoài lớp được giao, HV của lớp Sắp bắt đầu, HV khác, người chưa đăng nhập) bị từ chối bằng A05 mà không lộ nội dung.
-- NFR-8: Usability: S07 và S08 dùng được ở chiều rộng 360–430 px không cuộn ngang; đồng hồ đếm ngược luôn nhìn thấy khi cuộn câu hỏi; vùng chạm của nút, số câu trên bảng điều hướng, mục Nối cặp và mảnh Sắp xếp ≥ 44×44 px; chữ Hán ≥ 18 px và pinyin có dấu thanh hiển thị đúng trên 2 phiên bản mới nhất của Chrome Android và Safari iOS.
+- NFR-8: Usability: S07 và S08 dùng được ở chiều rộng 360–430 px không cuộn ngang; ở chế độ thi (AC-9.6) tên bài thi, đồng hồ đếm ngược, "Nộp bài", "Thoát", "Câu <n>/<tổng>", "Câu trước" và "Câu sau" luôn nhìn thấy khi cuộn câu hỏi ở mọi chiều rộng từ 360 px; vùng chạm của nút, số câu trên bảng số câu, mục Nối cặp và mảnh Sắp xếp ≥ 44×44 px; chữ Hán ≥ 18 px và pinyin có dấu thanh hiển thị đúng trên 2 phiên bản mới nhất của Chrome Android và Safari iOS.
 - NFR-9: Correctness: trạng thái bài thi (T10, S07), thời điểm kết thúc của lượt, trạng thái HV trên T16 và kết quả "Không làm bài" đúng 100 % trên bộ ≥ 50 ca kiểm thử biên (bắt đầu sát Giờ đóng, Giờ mở bằng phút hiện tại, lùi Giờ đóng khi có lượt bị giới hạn bởi Giờ đóng cũ, thiết bị ở múi giờ khác UTC+7, HV vào lớp trước và sau Giờ đóng, HV thuộc 2 lớp được giao, lớp kết thúc khi HV đang làm, HV bị gỡ khỏi lớp khi đang làm, tài khoản bị khóa khi đang làm).
 - NFR-10: Observability: 100 % thao tác tạo, lưu, lên lịch, hủy lịch, đổi lịch hoặc lớp được giao, xóa, lưu trữ, khôi phục, nhân bản bài thi, bắt đầu lượt, nộp bài, nộp tự động và ghi nhận "Không làm bài" được ghi nhật ký có cấu trúc (mã bài thi, mã lớp, mã lượt, mã người thực hiện, thời điểm, kết quả hoặc lý do bị chặn); 0 dòng nhật ký chứa nội dung câu hỏi, câu trả lời, đáp án, mật khẩu, email hoặc họ tên.
+- NFR-11: Accessibility: 100 % điều khiển của S08 ở chế độ thi ("Nộp bài", "Thoát", "Câu <n>/<tổng>", "Câu trước", "Câu sau", mọi số câu trong bảng số câu, các nút của hộp "Thoát bài thi?" và hộp xác nhận nộp) dùng được chỉ bằng bàn phím với tiêu điểm nhìn thấy; khi bảng số câu hoặc hộp "Thoát bài thi?" mở, tiêu điểm vào trong (số câu đang xem, nút "Ở lại") và không rời ra bằng Tab khi còn mở, Esc đóng và tiêu điểm trở về nút đã mở nó; sau khi chọn một số câu, tiêu điểm tới đầu câu được chọn; sau "Câu trước" / "Câu sau" tiêu điểm ở lại nút vừa dùng, hoặc chuyển tới "Câu <n>/<tổng>" khi nút đó không còn dùng được; 0 lỗi WCAG 2.2 mức A/AA về bàn phím và tiêu điểm (2.1.1, 2.1.2, 2.4.3, 2.4.7) khi kiểm thử S08 ở 390 px và 1280 px.
 
 ## 7. Key Entities
 
@@ -311,6 +325,13 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - Đáp án sai được phát hiện sau khi đề đã khóa → không sửa được và không chấm lại (AC-4.2, Q-5 đã đóng); GV nhân bản đề để dùng cho lần thi sau.
 - Điện thoại HV chưa có bàn phím tiếng Trung khi gặp câu Viết chữ Hán theo pinyin → HV vẫn làm các câu khác, đồng hồ không dừng (AC-9.1, 005).
 - Bài thi đã lưu trữ → HV không thấy trên S07 và đường dẫn trực tiếp tới S08 hiển thị A05; điểm vẫn được cung cấp cho 008 kèm cờ "Lưu trữ" (AC-6.3, AC-13.5, AC-16.2).
+- HV mở lại S08 của lượt đang làm (tải lại trang, đường dẫn trực tiếp, "Tiếp tục làm bài", đăng nhập lại sau khi hết phiên) → vào thẳng chế độ thi tại câu xem gần nhất (AC-9.6, AC-10.3).
+- HV đang mở hộp "Thoát bài thi?" hoặc bảng số câu khi hết giờ → bài được nộp tự động, hộp/bảng đóng, thông báo hết giờ hiển thị cùng thanh điều hướng của HV (AC-9.11, AC-12.3).
+- HV thoát rồi không quay lại → đồng hồ vẫn chạy, lượt được nộp tự động khi hết giờ; S07 hiển thị "Đang làm · còn …" tới lúc đó (AC-10.7, AC-12.1).
+- HV chọn "Thoát" khi mất kết nối và còn câu chưa lưu → hộp xác nhận nhắc câu chưa lưu; nếu HV vẫn thoát, các câu đó có thể không được tính (AC-10.1, AC-10.6).
+- Thẻ cũ sau khi quyền làm bài đã chuyển sang nơi khác (AC-10.4) hoặc HV bị gỡ khỏi mọi lớp được giao khi đang làm (AC-12.5) → lượt chưa nộp nên vẫn ở chế độ thi; HV rời bằng "Thoát" (AC-9.6, AC-10.6).
+- Phiên đăng nhập hết hạn khi đang ở chế độ thi → chuyển tới A01 như mọi màn hình HV (001); đăng nhập lại trước khi hết giờ thì tiếp tục lượt ở chế độ thi (AC-10.3).
+- Nộp không thành do mất kết nối (AC-11.4) → lượt vẫn chưa nộp, HV vẫn ở chế độ thi với nút "Thử lại".
 
 ## 9. Out of Scope
 
@@ -325,6 +346,8 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - GV xem trước bài thi như HV / làm thử; xuất kết quả ra tệp (Excel/PDF); điểm đạt/trượt, quy đổi thang HSK, chứng chỉ.
 - Công thức điểm xếp hạng và cách hiển thị bài thi trên bảng xếp hạng (→ 008); khu theo dõi bài thi trên dashboard (→ 009, nếu cần).
 - Làm bài thi ngoại tuyến hoàn toàn hoặc trên ứng dụng native.
+- **Công cụ trong giao diện tham khảo của chế độ thi (V26-4, 2026-11-01):** máy tính, "Mark for review" (đánh dấu xem lại), "Enable cross-out" (gạch bỏ phương án) và "Show correct answer" (hiện đáp án đúng — trái AC-14.2, AC-16.4). Chế độ thi chỉ lấy bố cục.
+- Chế độ toàn màn hình của trình duyệt hoặc hệ điều hành, khóa ứng dụng, chặn chuyển tab hay chuyển ứng dụng trong chế độ thi — chế độ thi chỉ bỏ điều hướng của ứng dụng (AC-9.6); chống gian lận vẫn ngoài phạm vi.
 
 ## 10. Assumptions & Dependencies
 
@@ -338,6 +361,7 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - **002, 004, 010** — không phụ thuộc: bài thi không thuộc Giáo trình / Bài, không có trong T07, T18, T20, T21.
 - **Prototype** `specs/screen-flow-design.html` chưa có T10, T16, T22, S07, S08 cho mô hình mới; khi được bổ sung, câu chữ prototype là chuẩn theo V12-1 và spec được đồng bộ lại.
 - **007** — vẫn hoãn; 006 không phụ thuộc.
+- **Chế độ thi (V26-4)** — 001 AC-20.1 ("mục 'Tự học' trên thanh tab dưới ở mọi màn hình HV có thanh tab") vẫn đúng: S08 ở chế độ thi là màn hình HV không có thanh tab. 003, 008, 011 không bị ảnh hưởng. Kiểm thử: các ca kiểm thử trong `test-cases.md` và các kịch bản đã lưu của 006 bấm bảng số câu luôn hiển thị hoặc thanh tab / thanh bên trong lúc làm bài cần được cập nhật (bảng số câu nay mở từ "Câu <n>/<tổng>"; "Nộp bài" ở đầu màn hình) — `/module 006` cập nhật `test-cases.md`, QA (`/test-module 006`) cập nhật kịch bản.
 
 ## 11. Open Questions
 
@@ -345,6 +369,20 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - Đã đóng ngày 2026-10-22 (không còn áp dụng với mô hình mới): Q-2 (xem đáp án sau khi công bố — stakeholder: đáp án và giải thích luôn hiển thị sau giờ đóng) và Q-4 (điểm của phiên bản bị thay thế — không còn khái niệm phiên bản). Q-1, Q-3 đã đóng ngày 2026-10-19.
 
 ## 12. Clarifications Log
+
+### Session 2026-11-01 (V26-4 chế độ thi)
+
+Yêu cầu người dùng (stakeholder canh, nguyên văn): "Phần bài thi, tôi muốn thiết kế only screen như thế này. Tức là mỗi câu hỏi là 1 trang. Và khi vào làm bài thi rồi thì không thể thao tác các chức năng khác. Không xuất hiện Side bar chỉ full screen là màn hình thi. Khi nào thi xong thoát bài thi thì mới quay lại giao diện index." Kèm giao diện tham khảo: thẻ đầu trang (tên bài thi, đồng hồ dạng viên thuốc, biểu tượng thoát bên phải); thân hai cột (đoạn văn bên trái, câu hỏi và các thẻ phương án lớn bên phải, có đường phân cách); chân trang với bộ chọn "Question 1 of 27 ▾" ở giữa và "Back" / "Next" bên phải. Sửa AC-9.2, NFR-8; thêm AC-9.6 – AC-9.12, AC-10.6 – AC-10.9, NFR-11; §8, §9, §10 cập nhật. Không đánh số lại; không AC nào bị bỏ. Quyết định V26-4 trong `docs/steering/decisions.md` (tinh chỉnh tiếp V26-3).
+
+- Q: Các công cụ trong giao diện tham khảo (máy tính, "Mark for review", "Enable cross-out", "Show correct answer") có thuộc phạm vi? → A: Không — chỉ lấy bố cục; "Show correct answer" còn trái quy tắc đáp án chỉ hiện sau giờ đóng (AC-14.2, AC-16.4) (§9). (source: user canh 2026-11-01)
+- Q: Rời bài thi khi đang làm thế nào? → A: Nút "Thoát" có hộp xác nhận; xác nhận → về S07 "Bài thi"; đồng hồ vẫn chạy (quy tắc sẵn có); HV làm tiếp đúng lượt đó khi còn giờ (AC-10.3). Ngoài "Thoát", "Nộp bài" và nộp tự động không có lối nào trong ứng dụng sang màn hình khác khi đang làm (AC-9.6, AC-10.6, AC-10.7). (source: user canh 2026-11-01)
+- Q: Áp dụng cho thiết bị nào? → A: Mọi thiết bị, kể cả điện thoại — thanh tab dưới ẩn trong lúc làm bài, thanh bên ẩn từ 1024 px (AC-9.6). (source: user canh 2026-11-01)
+- Q: Chế độ thi bắt đầu và kết thúc khi nào? → A: Khi HV có lượt đang làm và mở S08 (sau "Bắt đầu làm bài", "Tiếp tục làm bài", hoặc mở lại lượt); kết thúc khi lượt được nộp (thủ công hoặc tự động) hoặc HV "Thoát". Kết quả sau khi nộp hiển thị cùng thanh điều hướng của HV ("thi xong thì quay lại giao diện index"); sảnh S07 trước khi bắt đầu giữ thanh điều hướng (AC-9.6, AC-9.11, AC-9.12). (source: user canh 2026-11-01; sảnh giữ thanh điều hướng là assumption — chưa có lượt làm nên chưa có gì cần khóa, HV có thể đổi ý "Quay lại")
+- Q: Câu chữ của hộp xác nhận thoát? → A: Tiêu đề "Thoát bài thi?"; dòng "Đồng hồ vẫn chạy khi bạn thoát. Bạn có thể quay lại làm tiếp trước khi hết giờ; khi hết giờ, bài được nộp tự động."; khi còn câu chưa lưu thêm nguyên văn câu của AC-10.5; nút "Ở lại" / "Thoát"; sau khi thoát S07 hiển thị "Đang làm · còn <thời gian còn lại>" kèm "Tiếp tục làm bài" (AC-7.3, AC-10.6 – AC-10.8). (source: assumption — ngắn gọn, chỉ nhắc lại quy tắc đã có của AC-8.1, AC-10.5, AC-12.1; nút an toàn "Ở lại" nhận tiêu điểm mặc định)
+- Q: Nút / cử chỉ quay lại của trình duyệt hay điện thoại khi đang làm? → A: Không rời S08; mở cùng hộp "Thoát bài thi?" (AC-10.9). Đóng hoặc tải lại thẻ vẫn theo AC-10.5. (source: assumption — "không thể thao tác các chức năng khác"; tránh thoát nhầm bằng cử chỉ vuốt quay lại trên điện thoại)
+- Q: "Full screen" có phải chế độ toàn màn hình của trình duyệt? → A: Không. Màn hình làm bài chiếm toàn cửa sổ và không có điều hướng của ứng dụng; không yêu cầu toàn màn hình của trình duyệt / hệ điều hành, không chặn chuyển tab hay ứng dụng (§9). (source: assumption — Safari iOS không cho trang web vào toàn màn hình; chống gian lận vẫn ngoài phạm vi)
+- Q: Bố cục đầu, thân, chân màn hình? → A: Đầu: tên bài thi, đồng hồ (AC-9.1), "Nộp bài" (mở hộp xác nhận của AC-11.1), "Thoát". Thân: mỗi câu một trang; câu Đọc hiểu từ 1024 px chia hai cột đoạn văn | câu hỏi con, mỗi cột cuộn riêng, hẹp hơn thì đoạn văn ở trên; các dạng câu khác một cột (phương án hai mỗi hàng khi đủ rộng theo V26-2). Chân: trạng thái lưu (AC-9.3), nút "Câu <n>/<tổng>" mở bảng số câu (bảng nổi trên màn hình rộng, bảng trượt từ dưới lên trên điện thoại — trình bày), chọn số thì tới câu đó và đóng bảng, "Câu trước" / "Câu sau" (AC-9.2, AC-9.7 – AC-9.10). (source: user — giao diện tham khảo; mốc 1024 px theo V26-1 và vị trí "Nộp bài" ở đầu màn hình là assumption — chân trang giữ đúng ba điều khiển như giao diện tham khảo)
+- Q: Bàn phím và tiêu điểm? → A: Mọi điều khiển dùng được bằng bàn phím; bảng số câu và hộp "Thoát bài thi?" giữ tiêu điểm bên trong, Esc đóng, tiêu điểm trở về nút đã mở; chọn số câu → tiêu điểm tới đầu câu; nút "Câu trước" / "Câu sau" không còn dùng được → tiêu điểm tới "Câu <n>/<tổng>" (NFR-11). (source: assumption — WCAG 2.2; cùng cách xử lý tiêu điểm của bộ phân trang 003, V24-3)
 
 ### Session 2026-10-22 (bài thi độc lập)
 
