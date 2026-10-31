@@ -208,6 +208,18 @@
   background: var(--bg);
   font-size: 15px;
 }
+/* Focus mode (V26-4, useShellFocus): the page alone fills the window, at every width. */
+.hv-shell.hv-shell--focus {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'body';
+}
+.hv-shell--focus::before {
+  display: none;
+}
+.hv-shell.hv-shell--focus .hv-body {
+  padding: 0;
+}
 /* Desktop-only parts of the HV shell (V26-1). */
 .hv-brand,
 .hv-me {

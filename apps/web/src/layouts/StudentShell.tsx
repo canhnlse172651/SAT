@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, type IconName } from '../components';
 import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
+import { ShellFocus } from './shell-focus';
 import { ShellHeaderSlot } from './shell-header-slot';
 import './layouts.css';
 
@@ -18,49 +19,61 @@ const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[]
  * HV shell. Phones (prototype `.hv-shell`): dark app bar with the screen name, content, tab bar.
  * From 1024 px (V26-1): the same parts laid out like the GV shell — sidebar with brand, the tab bar as its menu and
  * the HV's name; top bar with the screen name; wide content. The brand and name are hidden on phones.
- * Pages may add to the header after the screen name through `ShellHeaderExtra` (V26-3).
+ * Pages may add to the header after the screen name through `ShellHeaderExtra` (V26-3), or ask for focus mode through
+ * `useShellFocus` (V26-4): then only the page is shown. The parts keep their positions, so the page is never remounted.
  */
 export function StudentShell() {
   const workspace = useSessionStore((s) => s.workspace);
   const name = useSessionStore((s) => s.user?.displayName ?? '');
   const screen = useCurrentScreen();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [focus, setFocus] = useState(false);
   return (
-    <div className="hv-shell">
-      <div className="hv-brand gv-logo">
-        <span className="logo-mark" lang="zh-Hans" aria-hidden="true">
-          汉
-        </span>
-        <div>
-          <span>SAT</span>
-          <small>{workspace?.name ?? ''}</small>
+    <div className={focus ? 'hv-shell hv-shell--focus' : 'hv-shell'}>
+      {!focus && (
+        <div className="hv-brand gv-logo">
+          <span className="logo-mark" lang="zh-Hans" aria-hidden="true">
+            汉
+          </span>
+          <div>
+            <span>SAT</span>
+            <small>{workspace?.name ?? ''}</small>
+          </div>
         </div>
-      </div>
-      <header className="hv-head">
-        <span className="pad" />
-        <h1 className="hv-head__title">
-          {screen?.id === 'A05' ? 'Không tìm thấy' : (screen?.name ?? '')}
-        </h1>
-        <div className="hv-head__extra" ref={setSlot} />
-      </header>
-      <nav aria-label="Thanh tab" className="hv-tabbar">
-        {STUDENT_NAV.map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end}>
-            <Icon name={item.icon} size={22} />
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
-      <div className="hv-me side-foot">
-        {name && <Avatar name={name} size="sm" />}
-        <div className="side-foot__who">
-          <div className="side-foot__name">{name}</div>
+      )}
+      {!focus && (
+        <header className="hv-head">
+          <span className="pad" />
+          <h1 className="hv-head__title">
+            {screen?.id === 'A05' ? 'Không tìm thấy' : (screen?.name ?? '')}
+          </h1>
+          <div className="hv-head__extra" ref={setSlot} />
+        </header>
+      )}
+      {!focus && (
+        <nav aria-label="Thanh tab" className="hv-tabbar">
+          {STUDENT_NAV.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end}>
+              <Icon name={item.icon} size={22} />
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      )}
+      {!focus && (
+        <div className="hv-me side-foot">
+          {name && <Avatar name={name} size="sm" />}
+          <div className="side-foot__who">
+            <div className="side-foot__name">{name}</div>
+          </div>
         </div>
-      </div>
+      )}
       <main className="hv-body">
-        <ShellHeaderSlot.Provider value={slot}>
-          <Outlet />
-        </ShellHeaderSlot.Provider>
+        <ShellFocus.Provider value={setFocus}>
+          <ShellHeaderSlot.Provider value={slot}>
+            <Outlet />
+          </ShellHeaderSlot.Provider>
+        </ShellFocus.Provider>
       </main>
     </div>
   );

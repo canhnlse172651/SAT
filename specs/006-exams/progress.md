@@ -139,3 +139,28 @@
   - Spec gaps decided in the plan (V20-1, V20-2) — flag to the spec owner, not blocking.
   - One commit for T003–T018 (shared files between tasks), not one per task.
 - Verify with: node .sdd/scripts/sdd.mjs run test
+
+## Handoff 2026-11-01 00:50 — /module 006 (implementer, V26-4 exam focus mode)
+- Status: 006-exams implementing · 20/20 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: spec change V26-4 (analyst, approved by canh) → plan note, T019–T020, test cases (TC-065, TC-076, TC-113 reworded;
+  TC-117 … TC-126 new; 126 TC: 110 Pass, 13 Chưa chạy, 3 Thủ công). Code:
+  - Foundation `apps/web/src/layouts`: `useShellFocus(active)` (`shell-focus.ts`) — `StudentShell` shows only `<main>` while a page asks
+    for it, parts keep their positions so the page is not remounted; tests in `StudentShell.test.tsx` (written first, seen red).
+  - `ExamTakePage` `Attempt`: exam mode while the attempt is in progress — own top bar (name, timer, "Nộp bài", "Thoát"), scroll area,
+    footer (save state, "Câu <n>/<tổng>" opening the "Bảng số câu" in a `Dialog`, "‹ Câu trước" / "Câu sau ›"); one `useBlocker` for
+    "Thoát" and browser back → "Thoát bài thi?" (+ AC-10.5 line when unsaved), confirm proceeds without a second warning; NFR-11 focus
+    (board: current number → Esc back to trigger → chosen question; first / last question → "Câu <n>/<tổng>"). Đọc hiểu two columns
+    from 1024 px (`.xm-scroll--reading`). Auto-submitted / result views keep the shell navigation (AC-9.11, AC-9.12).
+- Checks run this session: `run lint` (changed files) ✔, `run typecheck` ✔, `run test -- apps/web` ✔ (154 passed), `run build` ✔,
+  `run test:e2e` ✔ (10 passed). Walked in `npm run dev` (temporary exams "Thi thử giao diện S08", "Thi thử Đọc hiểu" in workspace
+  "Cô Test", HV hv.desktop@sat.dev) at 1280 / 390 / 360 px: no tab bar or sidebar during the attempt, no sideways scroll, controls
+  44 px high; board focus, Esc, choice; "Thoát" dialog (focus "Ở lại", Esc stays), browser back opens it, confirm → S07 "Đang làm ·
+  còn …" + "Tiếp tục làm bài"; Đọc hiểu columns scroll independently; submit → result with navigation.
+  Replays: TC-056, TC-064, TC-067 Pass; **TC-065, TC-116 Fail as expected** — saved scripts click the always-visible "Bảng số câu"
+  (now behind "Câu <n>/<tổng>", AC-9.9).
+- In progress: —
+- Next: `/test-module 006` trong phiên mới (agent QA, Playwright MCP) — run TC-065, TC-076, TC-113, TC-117 … TC-126 and update the
+  saved scripts that use the board directly: `helpers.ts` (`goTo`, `answerE3`) and TC-065, 066, 069, 070, 071, 073, 074, 075, 076, 077,
+  080, 081, 086, 087, 094, 113, 116; then a full 006 regression.
+- Blockers / questions: none. T019 and T020 share one commit (same component).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts

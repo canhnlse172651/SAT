@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderRoutes } from '../test/render';
 import { ShellHeaderExtra } from './shell-header';
+import { useShellFocus } from './shell-focus';
 import { StudentShell } from './StudentShell';
 
 const page = (
@@ -29,5 +30,35 @@ describe('ShellHeaderExtra (V26-3)', () => {
     renderRoutes([{ path: '*', element: page }], { route: '/x', session: { role: 'HV' } });
     expect(screen.getByText('Kiểm tra Bài 1')).toBeInTheDocument();
     expect(screen.queryByRole('banner')).toBeNull();
+  });
+});
+
+function FocusPage({ on }: { on: boolean }) {
+  useShellFocus(on);
+  return <p>Màn thi</p>;
+}
+
+describe('useShellFocus (V26-4, 006 AC-9.6, AC-9.12)', () => {
+  const open = (on: boolean) =>
+    renderRoutes(
+      [{ element: <StudentShell />, children: [{ path: '*', element: <FocusPage on={on} /> }] }],
+      { route: '/hv/bai-thi/x', session: { role: 'HV', displayName: 'Minh' } },
+    );
+
+  it('leaves only the page: no header, sidebar parts or tab bar while a page asks for focus', async () => {
+    open(true);
+    expect(await screen.findByText('Màn thi')).toBeInTheDocument();
+    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Thanh tab' })).toBeNull();
+    expect(screen.queryByRole('banner')).toBeNull();
+    expect(screen.queryByText('SAT')).toBeNull();
+    expect(screen.queryByText('Minh')).toBeNull();
+  });
+
+  it('keeps the navigation when the page does not ask for focus', async () => {
+    open(false);
+    expect(await screen.findByText('Màn thi')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Thanh tab' })).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 });

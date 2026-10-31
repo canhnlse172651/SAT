@@ -12,7 +12,8 @@ import {
 } from '@sat/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Button, ConfirmDialog, ErrorState, Icon, Skeleton } from '../../components';
+import { Button, ConfirmDialog, Dialog, ErrorState, Icon, Skeleton } from '../../components';
+import { useShellFocus } from '../../layouts/shell-focus';
 import { ShellHeaderExtra } from '../../layouts/shell-header';
 import { NOT_FOUND_PATH } from '../../lib/home-path';
 import { useDocumentTitle } from '../../lib/use-document-title';
@@ -34,6 +35,12 @@ const BOARD = {
   none: 'chưa trả lời',
 } as const;
 const MIN = 60_000;
+/** AC-10.6 */
+const EXIT = {
+  title: 'Thoát bài thi?',
+  message:
+    'Đồng hồ vẫn chạy khi bạn thoát. Bạn có thể quay lại làm tiếp trước khi hết giờ; khi hết giờ, bài được nộp tự động.',
+} as const;
 
 /** S08 Làm bài thi (REQ-9 … REQ-12) and its result (REQ-14). */
 export function ExamTakePage() {
@@ -253,6 +260,7 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
   const submitOffline = st((s) => s.submitOffline);
   const { answer, go, submit, timeUp, poll, open } = st.getState();
   const push = useToastStore((s) => s.push);
+  const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
   const warned = useRef<{ w5: boolean; w1: boolean } | null>(null);
 
@@ -285,11 +293,17 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
     if (done) onResult();
   }, [done, onResult]);
 
-  // AC-10.5: unsaved answers warn before leaving.
-  const unsaved = pending.length > 0 && !autoAt && !done;
+  // V26-4 (AC-9.6, AC-9.11): the exam mode lasts while the attempt is in progress here.
+  const inProgress = !autoAt && !done;
+  useShellFocus(inProgress);
+
+  // AC-10.6 … AC-10.9: every way out of S08 (the "Thoát" button, the browser / phone back action) asks first; confirming
+  // leaves without a second warning (AC-10.7). Unsaved answers are named in the same dialog (AC-10.5).
+  const unsaved = pending.length > 0 && inProgress;
+  const leaving = useRef(false);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      unsaved && currentLocation.pathname !== nextLocation.pathname,
+      inProgress && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
   );
   useEffect(() => {
     if (!unsaved) return;
@@ -297,6 +311,20 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
     window.addEventListener('beforeunload', onUnload);
     return () => window.removeEventListener('beforeunload', onUnload);
   }, [unsaved]);
+
+  // NFR-11: where keyboard focus goes after moving between questions.
+  const [board, setBoard] = useState(false);
+  const footRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
+  const moved = useRef<'prev' | 'next' | 'board' | null>(null);
+  const count = attempt?.questions.length ?? 0;
+  useEffect(() => {
+    const how = moved.current;
+    moved.current = null;
+    if (how === 'board') questionRef.current?.focus();
+    else if ((how === 'prev' && index === 0) || (how === 'next' && index >= count - 1))
+      footRef.current?.querySelector<HTMLElement>('.xm-foot__pos')?.focus();
+  }, [index, count]);
 
   if (!attempt) return <Skeleton height={320} />;
   const qs = attempt.questions;
@@ -315,109 +343,144 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
       {autoAt ? '00:00' : formatCountdown(left)}
     </span>
   );
+  const move = (to: number, how: 'prev' | 'next' | 'board') => {
+    moved.current = how;
+    go(to);
+  };
 
   return (
-    <div className="xm-take" data-screen="S08">
-      {/* V26-3: name and countdown live in the shell header, always visible (NFR-8). */}
-      <ShellHeaderExtra>
-        <span className="xm-head">
-          <span className="xm-head__name">{name}</span>
+    <div className={inProgress ? 'xm-take xm-take--focus' : 'xm-take'} data-screen="S08">
+      {inProgress ? (
+        <header className="xm-bar">
+          <h1 className="xm-bar__name" title={name}>
+            {name}
+          </h1>
           {timer}
-        </span>
-      </ShellHeaderExtra>
-      {autoAt && (
-        <div className="cls-callout cls-callout--warn xm-take__notice" role="alert">
-          <p className="strong">{M.autoSubmitted(autoAt)}</p>
-          <p>Mọi ô trả lời đã khóa.</p>
-          <Button onClick={onResult}>Xem kết quả</Button>
-        </div>
-      )}
-      {!autoAt && offline && (
-        <div className="cls-callout cls-callout--warn" role="alert">
-          {M.offline} <strong>{M.unsaved(pending.length)}.</strong>
-        </div>
-      )}
-      {!autoAt && held && (
-        <div className="cls-callout cls-callout--warn" role="alert">
-          {M.heldElsewhere}.{' '}
-          <button type="button" className="link" onClick={() => void open(attempt.examId)}>
-            Làm bài ở đây
-          </button>
-        </div>
-      )}
-      {!autoAt && removed && (
-        <div className="cls-callout cls-callout--warn" role="alert">
-          {M.removed}
-        </div>
-      )}
-      {submitOffline && !autoAt && (
-        <div className="cls-callout cls-callout--warn" role="alert">
-          <p>{M.submitOffline}</p>
-          <Button variant="outline" onClick={() => void submit()}>
-            Thử lại
-          </Button>
-        </div>
+          <div className="xm-bar__acts">
+            <Button disabled={frozen || submitting} onClick={() => setConfirming(true)}>
+              <Icon name="send" size={16} />
+              Nộp bài
+            </Button>
+            <Button
+              variant="outline"
+              className="xm-bar__exit"
+              onClick={() => navigate(myExamsPath)}
+            >
+              <Icon name="logout" size={16} />
+              <span className="xm-bar__exit-label">Thoát</span>
+            </Button>
+          </div>
+        </header>
+      ) : (
+        <ShellHeaderExtra>
+          <span className="xm-head">
+            <span className="xm-head__name">{name}</span>
+            {timer}
+          </span>
+        </ShellHeaderExtra>
       )}
 
-      <nav className="ex-board" aria-label="Bảng số câu">
-        {qs.map((x, k) => (
-          <button
-            key={x.id}
-            type="button"
-            className={`ex-board__no ex-board__no--${states[k]}${k === index ? ' ex-board__no--now' : ''}`}
-            aria-label={`Câu ${k + 1} · ${BOARD[states[k] ?? 'none']}`}
-            aria-current={k === index ? 'step' : undefined}
-            onClick={() => go(k)}
-          >
-            {k + 1}
-          </button>
-        ))}
-      </nav>
-      {q && (
-        <div className="xm-question">
-          <QuestionView
-            q={q}
-            n={String(index + 1)}
-            answer={answers[q.id]}
-            onAnswer={(a) => answer(q.id, a)}
-            readOnly={frozen}
-          />
-        </div>
-      )}
-      {/* V26-3: one footer pinned to the bottom of the screen — position, save state, moving and submitting. */}
-      <div className="xm-foot">
-        <p className="xm-foot__status">
-          <span className="strong">
-            Câu {index + 1}/{qs.length}
-          </span>
-          <span className="muted" role="status" aria-live="polite">
-            {offline
-              ? M.unsaved(pending.length)
-              : saveState === 'saving'
-                ? M.saving
-                : savedAt
-                  ? M.savedAtHms(formatVnHms(savedAt))
-                  : ''}
-          </span>
+      <div className={q?.type === 'reading' ? 'xm-scroll xm-scroll--reading' : 'xm-scroll'}>
+        {autoAt && (
+          <div className="cls-callout cls-callout--warn xm-take__notice" role="alert">
+            <p className="strong">{M.autoSubmitted(autoAt)}</p>
+            <p>Mọi ô trả lời đã khóa.</p>
+            <Button onClick={onResult}>Xem kết quả</Button>
+          </div>
+        )}
+        {!autoAt && offline && (
+          <div className="cls-callout cls-callout--warn" role="alert">
+            {M.offline} <strong>{M.unsaved(pending.length)}.</strong>
+          </div>
+        )}
+        {!autoAt && held && (
+          <div className="cls-callout cls-callout--warn" role="alert">
+            {M.heldElsewhere}.{' '}
+            <button type="button" className="link" onClick={() => void open(attempt.examId)}>
+              Làm bài ở đây
+            </button>
+          </div>
+        )}
+        {!autoAt && removed && (
+          <div className="cls-callout cls-callout--warn" role="alert">
+            {M.removed}
+          </div>
+        )}
+        {submitOffline && !autoAt && (
+          <div className="cls-callout cls-callout--warn" role="alert">
+            <p>{M.submitOffline}</p>
+            <Button variant="outline" onClick={() => void submit()}>
+              Thử lại
+            </Button>
+          </div>
+        )}
+        {q && (
+          <div className="xm-question" ref={questionRef} tabIndex={-1}>
+            <QuestionView
+              q={q}
+              n={String(index + 1)}
+              answer={answers[q.id]}
+              onAnswer={(a) => answer(q.id, a)}
+              readOnly={frozen}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* AC-9.8: save state, "Câu <n>/<tổng>" (opens the board, AC-9.9), "Câu trước" / "Câu sau". */}
+      <div className="xm-foot" ref={footRef}>
+        <p className="xm-foot__status muted" role="status" aria-live="polite">
+          {offline
+            ? M.unsaved(pending.length)
+            : saveState === 'saving'
+              ? M.saving
+              : savedAt
+                ? M.savedAtHms(formatVnHms(savedAt))
+                : ''}
         </p>
+        <Button
+          variant="ghost"
+          className="xm-foot__pos"
+          aria-haspopup="dialog"
+          onClick={() => setBoard(true)}
+        >
+          Câu {index + 1}/{qs.length}
+          <Icon name="down" size={16} />
+        </Button>
         <div className="xm-foot__nav">
-          <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
+          <Button variant="outline" disabled={index === 0} onClick={() => move(index - 1, 'prev')}>
             ‹ Câu trước
           </Button>
-          <Button variant="outline" disabled={index >= qs.length - 1} onClick={() => go(index + 1)}>
-            Câu sau ›
-          </Button>
           <Button
-            className="xm-foot__submit"
-            disabled={frozen || submitting}
-            onClick={() => setConfirming(true)}
+            variant="outline"
+            disabled={index >= qs.length - 1}
+            onClick={() => move(index + 1, 'next')}
           >
-            <Icon name="send" size={16} />
-            Nộp bài
+            Câu sau ›
           </Button>
         </div>
       </div>
 
+      <Dialog open={board} onClose={() => setBoard(false)} title="Bảng số câu" size="sm">
+        <nav className="ex-board xm-board" aria-label="Bảng số câu">
+          {qs.map((x, k) => (
+            <button
+              key={x.id}
+              type="button"
+              className={`ex-board__no ex-board__no--${states[k]}${k === index ? ' ex-board__no--now' : ''}`}
+              aria-label={`Câu ${k + 1} · ${BOARD[states[k] ?? 'none']}`}
+              aria-current={k === index ? 'step' : undefined}
+              data-autofocus={k === index || undefined}
+              onClick={() => {
+                setBoard(false);
+                move(k, 'board');
+              }}
+            >
+              {k + 1}
+            </button>
+          ))}
+        </nav>
+      </Dialog>
       <ConfirmDialog
         open={confirming && !autoAt && left > 0}
         title="Nộp bài thi?"
@@ -438,11 +501,24 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
       />
       <ConfirmDialog
         open={blocker.state === 'blocked'}
-        title="Rời trang?"
-        message={M.leaveWarning}
-        confirmLabel="Rời trang"
+        title={EXIT.title}
+        message={
+          <>
+            <span>{EXIT.message}</span>
+            {unsaved && (
+              <>
+                <br />
+                <span>{M.leaveWarning}</span>
+              </>
+            )}
+          </>
+        }
+        confirmLabel="Thoát"
         cancelLabel="Ở lại"
-        onConfirm={() => blocker.proceed?.()}
+        onConfirm={() => {
+          leaving.current = true;
+          blocker.proceed?.();
+        }}
         onCancel={() => blocker.reset?.()}
       />
     </div>

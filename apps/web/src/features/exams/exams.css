@@ -400,10 +400,214 @@
     padding-inline: var(--sp-4);
   }
 }
-.xm-take .ex-board__no {
+/* ---------- Exam mode (V26-4, AC-9.6 … AC-9.10): the page alone fills the window ---------- */
+.xm-take.xm-take--focus {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  height: 100%;
+  padding: 0;
+  background: var(--bg);
+}
+/* AC-9.7: name, countdown, "Nộp bài", "Thoát" — always on screen. */
+.xm-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.xm-bar__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xm-bar__acts {
+  display: flex;
+  flex: none;
+  gap: var(--sp-2);
+}
+.xm-bar__acts .btn {
+  min-height: 44px;
+}
+.xm-bar__exit {
+  color: var(--danger);
+}
+/* The body: the question scrolls between the two bars. */
+/* Positioned, so screen-reader-only text inside stays clipped by the scroll areas. */
+.xm-scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--sp-4);
+}
+.xm-take--focus .xm-question:focus:not(:focus-visible) {
+  outline: none;
+}
+/* AC-9.8: save state + "Câu <n>/<tổng>" on top, "Câu trước" / "Câu sau" below (phones). */
+.xm-take--focus .xm-foot {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'status pos' 'nav nav';
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+.xm-take--focus .xm-foot__status {
+  grid-area: status;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xm-foot__pos {
+  grid-area: pos;
+  min-height: 44px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface-2);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.xm-take--focus .xm-foot__nav {
+  grid-area: nav;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+.xm-take--focus .xm-foot__nav .btn {
+  min-height: 44px;
+}
+/* AC-9.9: the board in its popup. */
+.xm-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: var(--sp-2);
+}
+.xm-board .ex-board__no {
   min-width: 44px;
   min-height: 44px;
 }
+@media (max-width: 599px) {
+  /* "Thoát" keeps its name for screen readers, shows only its icon. */
+  .xm-bar__exit-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .xm-bar__exit {
+    min-width: 44px;
+    padding-inline: var(--sp-2);
+  }
+  .xm-bar__acts .btn {
+    padding-inline: var(--sp-3);
+  }
+  .xm-bar__acts .btn svg:not(.xm-bar__exit svg) {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .xm-take.xm-take--focus {
+    gap: var(--sp-4);
+    padding: var(--sp-5, 20px) var(--sp-6) var(--sp-4);
+  }
+  .xm-bar {
+    gap: var(--sp-4);
+    padding: var(--sp-4) var(--sp-6);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .xm-bar__name {
+    font-size: 24px;
+  }
+  .xm-scroll {
+    padding: var(--sp-6) 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .xm-take--focus .xm-foot {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'status pos nav';
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .xm-foot__pos {
+    padding-inline: var(--sp-5, 20px);
+  }
+  .xm-take--focus .xm-foot__nav {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .xm-take--focus .xm-foot__nav .btn {
+    min-width: 132px;
+  }
+  /* AC-9.10: Đọc hiểu — passage left, sub-questions right, each column scrolls on its own. */
+  .xm-scroll--reading {
+    overflow: hidden;
+  }
+  .xm-scroll--reading .xm-question,
+  .xm-scroll--reading .xm-question > .qv {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .xm-scroll--reading .qv-reading {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 32px;
+    min-height: 0;
+  }
+  .xm-scroll--reading .qv-passage {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-right: var(--sp-4);
+  }
+  .xm-scroll--reading .qv-reading > .btn {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .xm-scroll--reading .qv-subs {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    min-height: 0;
+    overflow: auto;
+    padding-left: 32px;
+    border-left: 1px solid var(--border);
+  }
+}
+
 .xm-result {
   display: flex;
   flex-direction: column;
