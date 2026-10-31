@@ -19,7 +19,7 @@ function watchImages(page: Page) {
   return seen;
 }
 
-test('[006:AC-9.2] [006:AC-14.3] TC-116 HV: exam question images load on S08 (stem, option, Cột B), "Phóng to", in the review after the close; no image for others', async ({
+test('[006:AC-9.2] [006:AC-14.3] TC-116 HV: exam question images load on S08 (stem, option, Cột B), "Phóng to", Cột B image in the review after the close; no image for others', async ({
   browser,
 }) => {
   test.setTimeout(150_000);
@@ -43,7 +43,7 @@ test('[006:AC-9.2] [006:AC-14.3] TC-116 HV: exam question images load on S08 (st
     ['你好', 'xin chào'],
     ['蓝色', ''],
   ]);
-  (q2.pairs[1] as any).bImage = colB;
+  Object.assign(q2.pairs[1]!, { bImage: colB });
   const name = `TC-116 Bài thi có hình ${uid()}`;
   const ex = await scheduledExam(gv, { name, classIds: [A.id], content: { instructions: '', stepId: null, questions: [q1, q2] }, dur: 20, closeAfter: 30 });
 
@@ -107,8 +107,9 @@ test('[006:AC-9.2] [006:AC-14.3] TC-116 HV: exam question images load on S08 (st
   expect(await loaded(dialog.getByRole('img')), 'review: zoomed image loads').toEqual([300]);
   await dialog.getByRole('button', { name: 'Đóng' }).click();
   await evidence(page, 'TC-116', 4);
-  // Expected: the review shows every image of the questions — Câu 1 has the stem image and the option A image.
-  expect.soft(await rows.nth(0).locator('img').count(), 'review Câu 1: stem image + option A image shown').toBe(2);
+  // Expected (TC-116 step 4): the review shows the Cột B image; the stem and the stem / option images are not shown in this part
+  // (as S06 of 005, 005 AC-16.2, AC-8.9) — Câu 1 has no image here.
+  await expect(rows.nth(0).locator('img'), 'review Câu 1: no stem / option image').toHaveCount(0);
   expect(responses.filter((r) => r.status !== 200 || r.url.startsWith('/api/files/')), 'image responses in the review').toEqual([]);
 
   // 5. Another HV of the class (no attempt) and outsiders open the link of an image: not found, no image.
@@ -125,7 +126,7 @@ test('[006:AC-9.2] [006:AC-14.3] TC-116 HV: exam question images load on S08 (st
   await expectNoImage(other.page, 'GV of another workspace');
   const s = await api<{ id: string }>(other.page, 'POST', '/api/students', { displayName: 'HV ngoài', email: `qa006.out.${uid()}@sat.dev` });
   await api(other.page, 'POST', `/api/students/${s.id}/activate`);
-  await expect.poll(async () => (await api<any>(other.page, 'GET', `/api/students/${s.id}`)).status, { timeout: 15_000 }).toBe('active');
+  await expect.poll(async () => (await api<{ status: string }>(other.page, 'GET', `/api/students/${s.id}`)).status, { timeout: 15_000 }).toBe('active');
   await expectNoImage((await hvPage(browser, s.id)).page, 'HV of another workspace');
   const anon = await (await browser.newContext({ baseURL: ORIGIN })).newPage();
   await expectNoImage(anon, 'not signed in', 401);

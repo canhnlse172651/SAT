@@ -7,6 +7,9 @@ test('[006:AC-2.7] TC-014 a save over a newer one from another tab is refused, t
   const tab2 = await ctx.newPage();
   await page.goto(T22(d.id));
   await tab2.goto(T22(d.id));
+  // Precondition "mở ở 2 thẻ": both tabs have loaded the draft (T22 fetches it after the page load) before tab 1 saves.
+  await expect(page.getByLabel('Tên bài thi')).toHaveValue(d.name);
+  await expect(tab2.getByLabel('Tên bài thi')).toHaveValue(d.name);
   const t = uid();
   await page.getByLabel('Tên bài thi').fill(`Tên thẻ 1 ${t}`);
   await page.getByRole('button', { name: 'Lưu nháp' }).click();
