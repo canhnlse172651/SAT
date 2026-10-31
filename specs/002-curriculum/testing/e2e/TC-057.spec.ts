@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
   AI_SET,
-  READY_SET,
   READY_STEP,
   addItem,
   addLesson,

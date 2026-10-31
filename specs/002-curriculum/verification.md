@@ -2,29 +2,29 @@
 
 Verdict: FAIL
 Date: 2026-10-31
-Commit: 838326a
+Commit: 0633d24
 
 ## QA — Playwright MCP
 
 **Verdict:** FAIL
 
-- Run: [testing/runs/2026-10-31-0634/report.md](testing/runs/2026-10-31-0634/report.md) — 2026-10-31 06:34 (giờ Việt Nam),
-  `feat/004-005-real-lesson-authoring` @ 838326a (002 together with 003–006 and 008, UI V23), hermetic server (`tests/e2e/server.mjs`,
-  in-memory MongoDB, port 4173), GV 1280 × 800 / HV 390 × 844.
-- Executed with the Playwright MCP browser: every case not yet Pass — TC-018, TC-059 (fixed since 2026-10-23), TC-038 (S11 of 003 now
-  exists), TC-064, TC-065, TC-067 (rewritten for V23), TC-079, TC-080 (new): **8/8 Pass**; their scripts were saved / updated in place.
-- Regression replay of all 78 saved scripts (`sdd run test:modules -- 002`): first replay 56/78 because 19 old scripts targeted 002's
-  interim T07 editor and content shapes that 004/005 replaced (scripts fixed — locators and precondition data only, no expectation
-  changed); final replay [2026-10-31-0653-replay](testing/runs/2026-10-31-0653-replay/report.md) **75/78**.
-- Result: **75/78 E2E/API Pass**, 3 Fail, 0 Bị chặn, 2 Thủ công (80 TC).
-- Traceability (`node .sdd/scripts/sdd.mjs trace 002`, [trace.md](testing/runs/2026-10-31-0634/trace.md)): 117/117 AC linked to a saved
+- Run: [testing/runs/2026-10-31-1518/report.md](testing/runs/2026-10-31-1518/report.md) — 2026-10-31 15:18 (giờ Việt Nam),
+  `feat/004-005-real-lesson-authoring` @ 0633d24 (after V24: 4e9c7d8 T041), hermetic server (`tests/e2e/server.mjs`, in-memory MongoDB,
+  port 4173), GV 1280 × 800 / HV 390 × 844.
+- Executed with the Playwright MCP browser: every case not yet Pass — TC-033, TC-038, TC-047, TC-048 (re-worded for V24), TC-081 (new):
+  **3/5 Pass** (TC-038, TC-047, TC-048); TC-033 and TC-081 Fail. Scripts updated in place (TC-033, TC-047, TC-048), TC-081 written;
+  TC-057 lost an unused import (lint/typecheck), no expectation changed.
+- Regression replay of all 79 saved scripts (one worker): [2026-10-31-1523-replay](testing/runs/2026-10-31-1523-replay/report.md)
+  **77/79**; the two red scripts re-run alone ([1526](testing/runs/2026-10-31-1526-replay/report.md), [1527](testing/runs/2026-10-31-1527-replay/report.md))
+  fail at the same expectation.
+- Result: **77/79 E2E/API Pass**, 2 Fail, 0 Bị chặn, 2 Thủ công (81 TC).
+- Traceability (`node .sdd/scripts/sdd.mjs trace 002`, [trace.md](testing/runs/2026-10-31-1518/trace.md)): every AC linked to a saved
   script citing `002:AC-n.m`; **Gaps: none**.
 
 | Blocking item | AC | Kind | Summary | Likely cause |
 |---------------|----|------|---------|--------------|
-| TC-033 | AC-9.2 | Fail | B1 reason "chưa có tên bước học" instead of the TC's "Khối 1 (Văn bản) đang trống"; B3 an untitled set shows "Chưa lưu được: Tiêu đề bắt buộc, tối đa 150 ký tự" instead of "Không thể xuất bản — Chưa hoàn chỉnh: …" | B1 test case outdated (reason comes from 004); B3 app / 002↔005 conflict |
-| TC-047 | AC-19.4 | Fail | "Không thể duyệt: Bước 2 · Khối 1 · Văn bản: chưa có chữ" — position instead of the item name "Bước AI 2" | reason: test case outdated; name: app / 002 AC-19.4 ↔ 004 AC-9.3 format |
-| TC-048 | AC-19.5 | Fail | Exercise section answers "Nội dung của Bài đã thay đổi. Hãy xem lại danh sách trước khi duyệt." instead of "Nội dung của phần đã thay đổi. Vui lòng kiểm tra lại." | app / 002 AC-19.5 ↔ 005 message |
+| TC-033 | AC-9.2 | Fail | B3: "Xuất bản" on a titled set without questions shows the 005 block "Chưa thể xuất bản:" + "Bộ bài tập cần ít nhất 1 câu hỏi để xuất bản" instead of "Không thể xuất bản — Chưa hoàn chỉnh: {lý do}" (set stays Nháp — ok) | app: T07 `saveSet` checks in the browser and renders `SetNotices` "Chưa thể xuất bản:"; server answers the AC-9.2 text. Possible 002 AC-9.2 ↔ 005 AC-12.5 / prototype T09 wording conflict |
+| TC-081 | AC-9.2 | Fail | B2: same block "Chưa thể xuất bản:" + "Câu 1: …" lines instead of "Không thể xuất bản — Chưa hoàn chỉnh: {lý do}"; B1 (empty title → "Chưa lưu được: …", no "Không thể xuất bản") passes | same as TC-033 |
 
 Manual cases with instructions in test-cases.md: TC-073 (NFR-5 accessibility), TC-074 (NFR-7 structured logs).
 
@@ -41,5 +41,5 @@ Manual cases with instructions in test-cases.md: TC-073 (NFR-5 accessibility), T
 | NFR-7 | structured log per mutation | — | TC-074 | Thủ công |
 | NFR-8 | Hanzi, pinyin, Vietnamese verbatim | verbatim on T05/T06/T18/T21 | TC-075, TC-019 | Pass |
 
-NFR-1 … NFR-4 and NFR-8 measured in run 2026-10-23-2227; their scripts (TC-008, TC-071, TC-072, TC-040, TC-075, TC-019) pass again in replay 2026-10-31-0653.
+NFR-1 … NFR-4 and NFR-8 measured in run 2026-10-23-2227; their scripts (TC-008, TC-071, TC-072, TC-040, TC-075, TC-019) pass again in replay 2026-10-31-1523.
 Measured on a developer machine against an in-memory MongoDB — indicative, not a production benchmark.

@@ -117,3 +117,16 @@
   re-worded test cases. The "Dữ liệu và tài khoản dùng chung" / "Chi tiết đã xây dựng" sections of test-cases.md still describe the old temporary
   editor (not touched this session). Build / e2e / test:modules were not run (QA of 004 was using apps/*/dist) — pending.
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-047` (one id at a time on Windows)
+
+## Handoff 2026-10-31 — /test-module 002 (QA, V24)
+- Status: 002-curriculum implementing · 23/23 tasks   Branch: feat/004-005-real-lesson-authoring @ 0633d24
+- Done this session: QA run [2026-10-31-1518](testing/runs/2026-10-31-1518/report.md) — Playwright MCP for TC-033, TC-038, TC-047, TC-048,
+  TC-081; full replay of 79 scripts (one worker) [2026-10-31-1523-replay](testing/runs/2026-10-31-1523-replay/report.md): **77/79 Pass**,
+  trace Gaps: none. Scripts updated: TC-033, TC-047, TC-048 (re-worded TCs), TC-081 (new), TC-057 (unused import; lint/typecheck clean for 002).
+- In progress: —
+- Next: `/module 002` — sửa TC-033 (B3), TC-081 (B2), AC-9.2: bấm "Xuất bản" trên bộ bài tập lưu được nhưng chưa hoàn chỉnh hiện khối 005
+  "Chưa thể xuất bản:" + danh sách lỗi (kiểm ở trình duyệt, `ManualEditorPage.tsx` `saveSet` → `SetNotices` kind `issues`) thay vì
+  "Không thể xuất bản — Chưa hoàn chỉnh: {lý do}". Máy chủ đã trả đúng câu này (422 `NOT_READY`).
+- Blockers / questions: 005 AC-12.5 chỉ yêu cầu liệt kê lỗi "Câu <số>: <lỗi>"; prototype T09 dùng "<b>Chưa thể xuất bản:</b>" — nếu chọn câu
+  chữ của 005/prototype thì phải sửa 002 AC-9.2 và TC-033/TC-081 (spec change), không sửa script.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-033` và `… TC-081` (một id mỗi lần trên Windows).
