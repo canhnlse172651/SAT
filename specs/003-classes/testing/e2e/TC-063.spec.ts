@@ -46,11 +46,11 @@ test('[003:AC-19.3] [003:AC-19.5] [003:AC-19.7] TC-063 S11 tab Bài tập: số 
   await expect(row(0)).toContainText('Chưa làm');
   await expect(row(0)).toContainText(/Hạn nộp \d\d\/\d\d/);
   await expect(row(1)).toContainText('Đang làm');
-  await expect(row(2)).toContainText('Đã hoàn thành · 8/10');
+  await expect(row(2)).toContainText('Đã hoàn thành · 8 / 10');
   await expect(row(2)).toContainText('Nộp muộn');
   await expect(row(3)).toContainText('Chưa mở');
   await expect(row(4)).toContainText('Quá hạn');
-  for (let i = 0; i < 5; i++) await expect(row(i).locator('.hv-row__no, .hv-row__no.is-ok')).toBeVisible();
+  for (let i = 0; i < 5; i++) await expect(row(i).locator('.hv-row__no')).toHaveText(String(i + 1));
   await expect(page.getByText('Làm lại')).toHaveCount(0);
   await shot(page, 'TC-063', 1);
 

@@ -104,3 +104,15 @@
   e2e / test:modules were not run (QA of 004 was using apps/*/dist) — pending. `run test` here: the mongod-based API files fail to start
   mongod (fassert) in this environment, and 2 tests fail from the user's uncommitted `packages/shared/src/api/session.test.ts` (not related).
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 003 TC-063` (one id at a time on Windows)
+
+## Handoff 2026-10-31 17:30 — /test-module 003 (QA)
+- Status: 003-classes verified   Branch: feat/004-005-real-lesson-authoring
+- Done this session: QA run [2026-10-31-1640](testing/runs/2026-10-31-1640/report.md) — 94/94 E2E/API Pass, 4 Thủ công. TC-030, TC-053, TC-063,
+  TC-079 (new "x / y" wording), TC-097, TC-098 (new) Pass in Playwright MCP; scripts updated / written. Full replay 1 worker 94/95 tests
+  ([1705-replay](testing/runs/2026-10-31-1705-replay/output.txt)); TC-036 red on a locator while the member list loads, solo Pass, 3/3 after the
+  script waits for the list. Verdict PASS.
+- In progress: —
+- Next: — (manual TC-089 … TC-092 still need a human). Observation for `/module 003`: T04 tab Học viên briefly shows the empty state
+  ("Lớp chưa có học viên." + a second "Thêm học viên") before the member list loads.
+- Blockers / questions: —
+- Verify with: `npx playwright test -c playwright.modules.config.ts --workers=1 -g "\[003:"` (SAT_MODULE_* set as by `run test:modules`)

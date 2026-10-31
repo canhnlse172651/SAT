@@ -79,7 +79,7 @@ test('[003:AC-16.1] [003:AC-16.2] [003:AC-17.4] [003:AC-17.6] TC-053 ẩn / hi�
   await page.getByRole('alertdialog').getByRole('button', { name: 'Hiện với lớp' }).click();
   await expect(page.getByText('Đã hiện «Bài tập» của «Bài 2» với lớp', { exact: true })).toBeVisible();
   await hvPage.goto(`/hv/lop/${a.id}/bai/${cur.lessons[1]!.id}?tab=bai-tap`);
-  await expect(hvPage.getByText('Đã hoàn thành · 4/5', { exact: true })).toBeVisible();
+  await expect(hvPage.getByText('Đã hoàn thành · 4 / 5', { exact: true })).toBeVisible();
   await expect(hvPage.locator('.hv-unit-head')).toContainText('1/1 bộ bài tập');
   expect((await call(apiA, 'GET', `/my-classes/${a.id}/items/${x}`)).status).toBe(200);
   await hvPage.getByRole('link', { name: /Bài 2 · Bộ 1/ }).click();

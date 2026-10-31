@@ -35,7 +35,7 @@ test('[003:AC-23.7] [003:NFR-4] TC-079 đặt / xóa hạn có hiệu lực vớ
   await signIn(page2, 'HV', hv2.id);
   await page2.goto(url);
   const done = page2.getByRole('link', { name: /Bài 1 · Bộ 1/ });
-  await expect(done).toContainText('Đã hoàn thành · 2/2');
+  await expect(done).toContainText('Đã hoàn thành · 2 / 2');
   await done.click();
   await expect(page2).toHaveURL(new RegExp(`/bai-tap/${p}/ket-qua$`));
   await shot(page2, 'TC-079', 2);

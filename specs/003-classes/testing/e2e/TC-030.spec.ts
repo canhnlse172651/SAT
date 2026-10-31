@@ -52,6 +52,6 @@ test('[003:AC-8.5] [003:AC-8.6] TC-030 gỡ HV khỏi lớp, dữ liệu giữ l
 
   await ok(gv, 'POST', `/classes/${a.id}/students`, { studentIds: [hv.id] });
   await hvPage.goto(`/hv/lop/${a.id}/bai/${cur.lessons[0]!.id}?tab=bai-tap`);
-  await expect(hvPage.getByText('Đã hoàn thành · 3/4', { exact: true })).toBeVisible();
+  await expect(hvPage.getByText('Đã hoàn thành · 3 / 4', { exact: true })).toBeVisible();
   await shot(hvPage, 'TC-030', 3);
 });

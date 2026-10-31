@@ -48,6 +48,8 @@ test('[003:AC-10.2] [003:AC-10.3] TC-036 lớp Sắp bắt đầu không có K�
   await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Đổi giáo trình' })).toBeDisabled();
   await page.getByRole('tab', { name: /Học viên/ }).click();
   await expect(page.getByRole('tabpanel').getByText('Mở lại lớp để thay đổi', { exact: true })).toBeVisible();
+  // Wait for the member list: while it loads, the empty state (with a second "Thêm học viên") can show for a moment.
+  await expect(page.getByRole('button', { name: 'Gỡ khỏi lớp: Ngọc Lớp' })).toBeVisible();
   await expect(page.getByRole('tabpanel').getByRole('button', { name: 'Thêm học viên' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Gỡ khỏi lớp: Ngọc Lớp' })).toBeDisabled();
   await page.getByRole('tab', { name: 'Nội dung' }).click();
