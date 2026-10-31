@@ -47,7 +47,10 @@ test('[003:AC-13.1] [003:AC-13.2] [003:AC-13.3] TC-043 S02: thông tin lớp, B�
   await expect(info).toContainText('Thứ 2, 4 — 18:00');
   await expect(page.getByText('Tiến độ bài tập của tôi')).toBeVisible();
   await expect(page.locator('.hv-card')).toContainText('1/3 bộ bài tập');
-  await expect(page.getByRole('link', { name: /Bảng xếp hạng/ })).toHaveAttribute('href', '/hv/xep-hang');
+  await expect(page.getByRole('link', { name: /Bảng xếp hạng/ })).toHaveAttribute(
+    'href',
+    new RegExp(`^/hv/xep-hang(\\?lop=${cls.id})?$`), // S09 (008 now adds ?lop=<class>)
+  );
 
   const lessons = page.locator('.hv-list a.hv-row');
   await expect(lessons).toHaveCount(2);

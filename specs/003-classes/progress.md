@@ -1,5 +1,19 @@
 # Progress — 003 Class Management
 
+## Handoff 2026-10-31 07:40 — /test-module 003 (QA, V23 UI)
+- Status: 003-classes implementing · 30/30 tasks · QA 88/92 E2E/API Pass, Verdict FAIL   Branch: feat/004-005-real-lesson-authoring @ a70a142
+- Done this session: TC-060, TC-093 … TC-096 walked in the Playwright MCP browser — all Pass (S03 lesson page + TOC, S11 sets 10 per page,
+  return to the set's page, keyboard pager); scripts TC-093 … TC-096 saved. Full replay of the 93 scripts (one worker), failures rerun
+  alone. Locator-only script fixes: TC-043 (S09 link `?lop=`), TC-046 (real S07 of 006), TC-086 (real S05 of 005). Report
+  `testing/runs/2026-10-31-0700/report.md`.
+- In progress: —
+- Next: `/module 003` — sửa TC-030, TC-053, TC-063, TC-079 sau khi chốt định dạng điểm (xem Blockers); rồi `/test-module 003`.
+- Blockers / questions: **spec conflict 003 ↔ 005** — S11 shows "Đã hoàn thành · 8 / 10" (005 AC-17.5 "<đạt> / <tổng>", commit `e179679`),
+  003 AC-19.3 says "Đã hoàn thành · {điểm}/{điểm tối đa}" (TC-063 "8/10", TC-079 "{điểm}/{điểm tối đa}"). Either re-word 003 AC-19.3 + the TCs
+  (spec change) or render "8/10" on S11. Observations (no TC fails): a submitted set shows ✓ instead of its number on S11 (AC-19.3 / AC-19.10
+  "số thứ tự liên tục"); focus drops to the document after Enter on "Trang sau" reaches the last page.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 003 TC-063
+
 ## Handoff 2026-10-31 05:30 — /module 003 (V23 UI ôn tập, implementer)
 - Status: 003-classes implementing · 30/30 tasks   Branch: feat/004-005-real-lesson-authoring @ 2c32e91
 - Done this session: tasks T060, T061 thêm (planned → tasked → implementing). T060 (f3d72dd) — S11 tab Bài tập 10 bộ/trang khi > 10 (`SetList`, `set-paging.ts`, số thứ tự liên tục), mở S11 = trang 1; `?tab=bai-tap&bo=<bộ>` mở trang chứa bộ (bộ không còn → trang 1); chạm một bộ ghi `bo` vào mục lịch sử hiện tại nên nút quay lại của trình duyệt về đúng trang; "Về trang bài" của S05/S06 dùng `setListPath`; giữ trang khi đổi tab. Chạm bước mở S03 tại bước (004). T061 (172c956) — AC-18.1 do 004 T061–T063 đảm nhận (mở bộ thẻ từ S03 là thao tác "continue", "Thử lại" của khối tải lại với `continue=1`; cuộn/mục lục không gọi API). test-cases: TC-060 (câu chữ), TC-090 (Thủ công) sửa; TC-093 … TC-096 mới (Chưa chạy).

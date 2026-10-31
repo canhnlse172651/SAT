@@ -32,7 +32,9 @@ test('[003:AC-25.4] TC-086 nút "Làm bài ngay": S05 (1 bộ) / S02 (≥ 2 bộ
   await signIn(page, 'HV', hv.id);
   await page.goto(oneUrl);
   await expect(page).toHaveURL(new RegExp(`/hv/lop/${a.id}/bai-tap/${x}$`));
-  await expect(page.getByRole('heading', { name: /S05/ })).toBeVisible();
+  // S05 is the real 005 screen now (was a placeholder): its header 'Làm bài tập' and the set's title.
+  await expect(page.getByRole('banner').getByRole('heading', { name: 'Làm bài tập' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Bài 1 · Bộ 1' })).toBeVisible();
   await page.goto(twoUrl);
   await expect(page.getByRole('heading', { name: 'TC-086 B' })).toBeVisible();
   await shot(page, 'TC-086', 1);

@@ -20,7 +20,8 @@ test('[003:AC-13.8] [003:AC-17.8] TC-046 lối vào "Bài thi của lớp (N)" v
   await shot(page, 'TC-046', 1);
   await entry.click();
   await expect(page).toHaveURL(/\/hv\/bai-thi$/);
-  await expect(page.getByRole('heading', { name: /S07 Bài thi/ })).toBeVisible();
+  // S07 is the real 006 screen now (was the placeholder 'Đang xây dựng · S07 Bài thi').
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Bài thi', exact: true })).toBeVisible();
 
   await setVisibility(gv, cls.id, true, { kind: 'column', section: 'lesson' });
   await setVisibility(gv, cls.id, true, { kind: 'column', section: 'exercise' });
