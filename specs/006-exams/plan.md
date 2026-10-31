@@ -58,6 +58,14 @@ class picker, schedule fields `dd/MM/yyyy HH:mm`, side card, `useBlocker` + `bef
 | REQ-12, REQ-13 | `exam-settle.service.ts`, `exam-results.service.ts`, `exam-links.ts` | — (T16/S08 show the results) |
 | REQ-14, REQ-15, REQ-16 | `learn-exams.service.ts`, `exam-results.service.ts`, `@Roles` + `scoped()` + `notFound()` | `ExamTakePage`, `ExamResultsPage`, `SubmissionPage` |
 
+**V26-4 exam focus mode (2026-11-01, frontend only).** The HV shell gets a focus switch next to the V26-3 header slot:
+`useShellFocus(active)` (`apps/web/src/layouts/`, test-first) makes `StudentShell` render only `<main>` — no brand, header, sidebar
+or tab bar — while a page asks for it. `ExamTakePage` asks for it while an attempt is in progress and draws its own top bar
+(name, timer, "Nộp bài", "Thoát") and footer (save state, "Câu <n>/<tổng>" opening the "Bảng số câu" popover, "Câu trước" / "Câu sau")
+around a scrolling question area; Đọc hiểu gets a two-column grid from 1024 px (CSS on the S08 container). "Thoát" and the browser
+back action go through one `useBlocker` (it already guards AC-10.5) that opens "Thoát bài thi?"; confirming lets the navigation through
+to S07 without a second warning. No API change, no new dependency.
+
 **Decisions (spec gaps, recorded in decisions.md).** AC-4.3: a refused save is refused as a whole (name/instructions included), the
 editor keeps the GV's text. AC-2.3: name message "Tên bài thi bắt buộc, tối đa 150 ký tự". Deleting an exam = `phase: deleted` (soft).
 No new dependency.
