@@ -864,10 +864,11 @@
     align-self: flex-start;
     font-size: var(--fs-lg);
   }
+  /* Room for the current number's outline (2 px + 1 px offset), which the scrolling board would clip. */
   .xm-panel .xm-board {
     min-height: 0;
     overflow: auto;
-    padding: 2px;
+    padding: 5px 4px;
     grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   }
   .xm-panel__count {
