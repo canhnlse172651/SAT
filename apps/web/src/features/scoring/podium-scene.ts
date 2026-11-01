@@ -2,7 +2,7 @@
  * The 3D podium of S09 "Xếp hạng" (V26-12, V26-14, V26-16): three chibi figures on podium blocks 2–1–3, drawn on a
  * transparent canvas so the page's paper tone shows through. Depth comes from layered shadows only: a wide soft shadow
  * under the whole podium, a contact shadow under each block, soft cast shadows on an invisible floor, and the shadows of
- * the floating Chinese words "祝贺 · 恭喜" (chúc mừng) and "光荣 · 荣誉" (vinh danh). The rank-1 figure holds a gold cup up and
+ * the Chinese words "祝贺 · 恭喜 · 光荣 · 荣誉" (chúc mừng, vinh danh) floating in a rainbow arch over the podium. The rank-1 figure holds a gold cup up and
  * jumps under confetti; ranks 2 and 3 wear a silver / bronze medal and clap. Each figure is a male, female or neutral
  * model. Decorative only: the name, avatar, score and medal label are HTML labels that `Podium` places over each head
  * from the anchors this module reports (AC-7.1, AC-7.4, AC-7.6, NFR-6). Loaded lazily (NFR-2). Colours come from tokens.
@@ -64,7 +64,14 @@ const UP = new Vector3(0, 1, 0);
 const BLOCK_H = [0.8, 1.15, 0.55] as const;
 const DEFAULT_RANK = [2, 1, 3] as const;
 /** Visible height at the podium plane (world units); the width follows the canvas. */
-const VIEW_H = 6.4;
+const VIEW_H = 7.4;
+/** The rainbow arch of words: its depth (radius and height follow the screen and the labels). */
+const ARCH_Z = -1.2;
+/** Largest angle the four words of the arch may span (degrees): a shallow rainbow. */
+const ARCH_SPAN = 72;
+const ARCH_BOB = 0.08;
+/** Height of a label over a head incl. its tip, plus a small gap (px). */
+const LABEL_PX = 92;
 const FOV = 30;
 const MAX_SPACING = 3.4;
 const JUMP = 0.55;
@@ -475,7 +482,8 @@ function shadowBlob(c: Color, alpha: number) {
 
 /**
  * The space around the podium: an invisible floor that only shows shadows, a wide soft shadow under the podium, and the
- * floating words 祝贺 / 恭喜 (chúc mừng), 光荣 / 荣誉 (vinh danh), each with its own shadow on the floor.
+ * floating words 祝贺 · 恭喜 (chúc mừng) · 光荣 · 荣誉 (vinh danh) joined in a rainbow arch over the podium, each with its
+ * shadow on the floor.
  */
 function makeSpace(p: Palette) {
   const group = new Group();
@@ -491,13 +499,17 @@ function makeSpace(p: Palette) {
   honour.position.y = 0.002;
   group.add(honour);
 
+  // the four words, left to right along a rainbow arch over the podium
   const specs = [
-    ['祝贺', p.brand, p.brandStrong, -1, true, -2.6],
-    ['光荣', p.medal[0], p.medalInk, 1, true, -2.6],
-    ['恭喜', p.medal[0], p.medalInk, -1, false, -1.6],
-    ['荣誉', p.brand, p.brandStrong, 1, false, -1.6],
+    ['祝贺', p.brand, p.brandStrong],
+    ['恭喜', p.medal[0], p.medalInk],
+    ['光荣', p.brand, p.brandStrong],
+    ['荣誉', p.medal[0], p.medalInk],
   ] as const;
-  const words = specs.map(([text, face, depth, side, top, z], i) => {
+  const arch = new Group();
+  arch.position.z = ARCH_Z;
+  group.add(arch);
+  const words = specs.map(([text, face, depth], i) => {
     const word = new Mesh(
       new PlaneGeometry(1.7, 0.85),
       new MeshBasicMaterial({
@@ -528,45 +540,83 @@ function makeSpace(p: Palette) {
         }),
       }),
     );
-    const shadow = shadowBlob(p.ink, 0.28);
-    group.add(word, shadow);
-    return { word, shadow, side, top, z, y: 0, ph: i * 1.7 };
+    arch.add(word);
+    const shadow = shadowBlob(p.ink, 0.24);
+    group.add(shadow);
+    return { word, shadow, i, ph: i * 0.9 };
   });
 
+  // two thin rainbow bands just under the words: vermilion outside, gold inside
+  const band = (c: Color, opacity: number) =>
+    new Mesh(
+      new TorusGeometry(1, 0.06, 8, 96, 1),
+      new MeshBasicMaterial({ color: c, transparent: true, opacity, depthWrite: false }),
+    );
+  const bands = [band(p.brand, 0.55), band(p.medal[0], 0.7)];
+  for (const m of bands) arch.add(m);
+
+  let radius = 6;
+  let wordScale = 1;
+  let centreY = 0;
   /**
-   * Place the podium shadow and the words. Wide view: the four words float in the free space left and right of the
-   * podium. Narrow view (phones): only 祝贺 and 光荣, smaller, in the top corners. `halfAt(z)` = visible half-width at z.
+   * Place the podium shadow and the arch. The arch is centred over the podium, as wide as the screen allows; all four
+   * words stay between `bottom` (just above the highest label) and `top` (the top edge), in world y at the arch's
+   * depth. `halfAt(z)` = visible half-width at z.
    */
-  const layout = (spacing: number, halfAt: (z: number) => number) => {
+  const layout = (
+    spacing: number,
+    halfAt: (z: number) => number,
+    room: { bottom: number; top: number },
+  ) => {
     honour.scale.set(spacing * 3.7, 4.2, 1);
     honour.position.z = 0.2;
-    const edge = 1.46 * spacing; // outer edge of the side blocks
-    const wide = halfAt(-2.6) - edge > 2.6;
+    const half = halfAt(ARCH_Z);
+    wordScale = half < 5 ? 0.7 : 1;
+    const wordHalfH = 0.43 * wordScale + ARCH_BOB;
+    const wordHalfW = 0.85 * wordScale;
+    const deg = Math.PI / 180;
+    const endMax = (90 - ARCH_SPAN / 2) * deg;
+    const low = room.bottom + wordHalfH;
+    const high = room.top - wordHalfH;
+    const rise = Math.sin((90 - ARCH_SPAN / 6) * deg) - Math.sin(endMax);
+    radius = Math.min(
+      7,
+      (half - wordHalfW - 0.2) / Math.cos(endMax),
+      Math.max(high - low, 0.6) / rise,
+    );
+    // the words follow each other along the arch: one word width + a small gap apart, evenly
+    const step = Math.min((1.7 * wordScale + 0.15) / radius, (ARCH_SPAN / 3) * deg);
+    const end = Math.PI / 2 - 1.5 * step;
+    centreY = low - radius * Math.sin(end);
+    arch.position.y = centreY;
+    // rainbow bands under the words, a little longer than the row of words
+    const arc = 3 * step + 2 * (wordHalfW / radius);
+    bands.forEach((m, i) => {
+      const r = radius - 0.52 * wordScale - i * 0.12 * wordScale;
+      m.geometry.dispose();
+      m.geometry = new TorusGeometry(r, 0.055 * wordScale, 8, 96, arc);
+      m.rotation.z = Math.PI / 2 - arc / 2;
+    });
     for (const w of words) {
-      const half = halfAt(w.z);
-      const show = wide || w.top;
-      w.word.visible = show;
-      w.shadow.visible = show;
-      const x = wide
-        ? w.side * (edge + (half - edge) * (w.top ? 0.5 : 0.42))
-        : w.side * (half - 0.95);
-      w.y = wide ? (w.top ? 4.3 : 2.1) : 5.25;
-      w.word.scale.setScalar(wide ? 1.15 : 0.7);
-      w.word.position.set(x, w.y, w.z);
-      w.shadow.position.set(x, 0.003, w.z + 0.3);
+      const angle = Math.PI / 2 + (1.5 - w.i) * step;
+      const x = radius * Math.cos(angle);
+      w.word.position.set(x, radius * Math.sin(angle), 0);
+      w.word.rotation.z = angle - Math.PI / 2;
+      w.word.scale.setScalar(wordScale);
+      w.shadow.position.set(x, 0.003, ARCH_Z + 0.3);
     }
   };
 
   const tick = (t: number) => {
+    // the arch floats as one piece; each word pulses a little
+    const lift = ARCH_BOB * Math.sin(t * 0.8);
+    arch.position.y = centreY + lift;
+    arch.rotation.z = 0.012 * Math.sin(t * 0.5);
     for (const w of words) {
-      const lift = 0.22 * Math.sin(t * 0.8 + w.ph);
-      w.word.position.y = w.y + lift;
-      w.word.rotation.y = 0.28 * Math.sin(t * 0.5 + w.ph);
-      w.word.rotation.z = 0.05 * Math.sin(t * 0.7 + w.ph);
-      // a higher word casts a smaller, fainter shadow
-      const k = 1 - lift * 0.6;
-      w.shadow.scale.set(1.9 * k, 0.75 * k, 1);
-      (w.shadow.material as MeshBasicMaterial).opacity = 0.75 * k;
+      w.word.scale.setScalar(wordScale * (1 + 0.04 * Math.sin(t * 2 + w.ph)));
+      const k = 1 - lift * 1.5;
+      w.shadow.scale.set(1.6 * k * wordScale, 0.6 * k, 1);
+      (w.shadow.material as MeshBasicMaterial).opacity = 0.55 * k;
     }
   };
   tick(0);
@@ -600,8 +650,8 @@ export function mountPodium(
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
   const dist = VIEW_H / (2 * Math.tan(((FOV / 2) * Math.PI) / 180));
-  const LOOK_Y = 2.55;
-  camera.position.set(0, 3.5, dist);
+  const LOOK_Y = 3.05;
+  camera.position.set(0, 4, dist);
   camera.lookAt(0, LOOK_Y, 0);
 
   scene.add(new HemisphereLight(p.paper, p.paperSide, 1.6));
@@ -694,7 +744,6 @@ export function mountPodium(
     const blockW = Math.min(spacing * 0.92, 3.1);
     const figScale = Math.min(Math.max(spacing / 2.8, 0.78), 1);
     spread = spacing * 1.5;
-    space.layout(spacing, (z) => ((viewW / 2) * (dist - z)) / dist);
     cols.forEach((c, i) => {
       c.col.position.x = (i - 1) * spacing;
       c.block.scale.set(blockW, c.h, 1.5);
@@ -710,14 +759,31 @@ export function mountPodium(
     });
     for (const c of confetti) c.m.position.x = Math.max(-spread, Math.min(spread, c.m.position.x));
     camera.updateMatrixWorld();
-    options.onAnchors(
-      cols.map((c) => {
-        if (!c.figure) return null;
-        const top = c.h + (FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05)) * c.scale;
-        point.set(c.col.position.x, top, 0).project(camera);
-        return { x: ((point.x + 1) / 2) * w, y: ((1 - point.y) / 2) * h };
-      }),
-    );
+    const anchors = cols.map((c) => {
+      if (!c.figure) return null;
+      const top = c.h + (FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05)) * c.scale;
+      point.set(c.col.position.x, top, 0).project(camera);
+      return { x: ((point.x + 1) / 2) * w, y: ((1 - point.y) / 2) * h };
+    });
+    /** World y at the arch's depth (x = 0) that lands on screen row `sy` (px). */
+    const worldYAt = (sy: number) => {
+      let lo = -10;
+      let hi = 30;
+      for (let i = 0; i < 40; i += 1) {
+        const mid = (lo + hi) / 2;
+        point.set(0, mid, ARCH_Z).project(camera);
+        if (((1 - point.y) / 2) * h > sy) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) / 2;
+    };
+    const ys = anchors.flatMap((a) => (a ? [a.y] : []));
+    const labelTop = (ys.length ? Math.min(...ys) : h * 0.45) - LABEL_PX;
+    space.layout(spacing, (z) => ((viewW / 2) * (dist - z)) / dist, {
+      bottom: worldYAt(labelTop),
+      top: worldYAt(6),
+    });
+    options.onAnchors(anchors);
   };
 
   const render = () => renderer.render(scene, camera);

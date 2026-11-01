@@ -184,7 +184,7 @@
   overflow: hidden;
 }
 .rk-scene {
-  height: 340px;
+  height: 380px;
 }
 .rk-scene canvas {
   display: block;
@@ -593,6 +593,6 @@
     padding: 0;
   }
   .hv-shell .rk-scene {
-    height: 460px;
+    height: 520px;
   }
 }

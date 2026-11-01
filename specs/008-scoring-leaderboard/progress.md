@@ -185,3 +185,16 @@
 - Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-01 22:30 — V26-17 rainbow arch of words (presentation only)
+- Status: 008-scoring-leaderboard clarified (V26-13 awaits human approval, also 001) · 10/10 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: the four words now form one arch over the podium (祝贺 · 恭喜 · 光荣 · 荣誉), evenly spaced one word width
+  apart, turned along the arch, two bands under them. `mountPodium` computes the label anchors first, converts "just above the
+  highest label" and "top edge" to world heights at the arch depth, and `makeSpace().layout` fits radius / height into that room
+  (narrow screens: smaller words). Stage 380 / 520 px; camera framing VIEW_H 7.4.
+- Checks run this session: `tsc --noEmit` (web) ✔, eslint (scoring) ✔, prettier ✔, vitest web 155/155 ✔. Walked at 1280 / 390 / 360 px
+  (ranking response patched in the browser): words above the labels, no console errors, no sideways scroll.
+- In progress: —
+- Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
