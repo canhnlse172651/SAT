@@ -86,3 +86,23 @@
 - Next: `/sdd-ship 008` (PR) — or `/sdd-verify 008` for code + security review first.
 - Blockers / questions: free disk C: (`%TEMP%\mongo-mem-*`, ~18 GB of orphan test DBs) before the next run.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 008 TC-030
+
+## Handoff 2026-11-01 16:05 — /module 008 (implementer, V26-8 "Điểm của tôi" two columns)
+- Status: 008-scoring-leaderboard implementing · 9/9 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: spec change V26-8 (analyst f069887, approved by canh) → plan note, T009, test cases (TC-055, TC-064 reworded;
+  TC-001, 006, 012, 016, 019, 055, 063, 064 back to Chưa chạy; TC-067 … TC-072 new; 72 TC: 56 Pass, 14 Chưa chạy, 2 Thủ công).
+  Code (T009, frontend only — `mine.sets` already carries `lessonId` / `lessonName` in Giáo trình order): `MyScore` groups the rows by
+  Bài, a `select#rk-lesson` labelled "Bài" lists the Bài, only the chosen Bài's rows show; default = first Bài with a "Chưa làm" set,
+  else the last; the choice is kept in `RankingPage` state per class (segment switch, "Làm mới"), reset on a new visit / another class;
+  "Nội dung đã ẩn" stays under the "Bài tập" list; "Bài thi" unchanged in the right column. `.rk-mine__cols` grid: two columns from
+  1024 px, stacked below. S09 full width (V26-9, f9da13f).
+- Checks run this session: prettier ✔, eslint (scoring) ✔, `tsc --noEmit` (web) ✔, `run test -- apps/web` ✔ (155 passed). Not run:
+  `run build` / `run test:e2e` / replays — C: has < 500 MB free (mongodb-memory-server refuses to start) and a full build kills the
+  running dev API. Walked in `npm run dev` (workspace "Cô Test", HV hv.desktop@sat.dev) at 1280 / 390 px: default "Bài BUG-02 300 câu"
+  (first Bài with a "Chưa làm" set); choosing "Bài thử V25" shows only "Bộ 1" (71 ms, no request); kept after "Xếp hạng" → "Điểm của
+  tôi" and after "Làm mới"; columns 475 + 475 px; no sideways scroll; stacked on the phone.
+- In progress: —
+- Next: `/test-module 008` trong phiên mới (agent QA, Playwright MCP) after freeing disk space — run TC-067 … TC-072 and the 8 rows
+  set back to Chưa chạy; update saved scripts that read sets of several Bài in one "Điểm của tôi" list (pick the Bài first).
+- Blockers / questions: disk space on C: (see above).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web

@@ -367,6 +367,37 @@
   font-size: var(--fs-sm);
 }
 
+/* V26-8: "Bài tập" (with the "Bài" dropdown) and "Bài thi" — stacked on phones (AC-11.18), side by side from 1024 px (AC-11.17). */
+.rk-mine__cols {
+  display: grid;
+  gap: var(--sp-2);
+}
+.rk-mine__col {
+  min-width: 0;
+}
+.rk-mine__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.rk-mine__head .rk-sec {
+  margin: 0;
+}
+.rk-lesson {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+@media (min-width: 1024px) {
+  .rk-mine__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sp-6);
+  }
+}
+
 /* "Cách tính điểm" */
 .rk-info__formula {
   margin: 0;

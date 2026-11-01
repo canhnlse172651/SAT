@@ -47,24 +47,37 @@ function Row({
   );
 }
 
-/** S09 "Điểm của tôi" (REQ-11, AC-13.5). */
+/**
+ * S09 "Điểm của tôi" (REQ-11, AC-13.5): the summary, then "Bài tập" of the Bài chosen in the "Bài" dropdown (left from
+ * 1024 px) and "Bài thi" of the whole course (right) — V26-8. The parent keeps the choice for the visit (AC-11.16).
+ */
 export function MyScore({
   classId,
+  lessonId,
+  onLesson,
   mine,
   rank,
   total,
 }: {
   classId: string;
+  lessonId: string | null;
+  onLesson: (lessonId: string) => void;
   mine: ScoreBreakdown;
   rank: number | null;
   total: number;
 }) {
+  // Rows come in Giáo trình / section order, so consecutive rows of one Bài form its group (AC-11.1, AC-11.13).
   const groups: { lessonId: string; lessonName: string; rows: SetScoreRow[] }[] = [];
   for (const r of mine.sets) {
     const g = groups.at(-1);
     if (g?.lessonId === r.lessonId) g.rows.push(r);
     else groups.push({ lessonId: r.lessonId, lessonName: r.lessonName, rows: [r] });
   }
+  // AC-11.14: the first Bài with a set "Chưa làm", else the last one; AC-11.16: a kept choice still listed wins.
+  const chosen =
+    groups.find((g) => g.lessonId === lessonId) ??
+    groups.find((g) => g.rows.some((r) => r.status === 'todo')) ??
+    groups.at(-1);
   return (
     <div className="rk-mine">
       <section className="rk-hero" aria-label="Tóm tắt Điểm của tôi">
@@ -99,12 +112,33 @@ export function MyScore({
         </div>
       </section>
 
-      <h2 className="rk-sec">Bài tập</h2>
-      {groups.length ? (
-        groups.map((g) => (
-          <section key={g.lessonId} aria-label={g.lessonName}>
-            <h3 className="rk-bai">{g.lessonName}</h3>
-            {g.rows.map((r) => {
+      <div className="rk-mine__cols">
+        <section className="rk-mine__col" aria-labelledby="rk-sets">
+          <div className="rk-mine__head">
+            <h2 id="rk-sets" className="rk-sec">
+              Bài tập
+            </h2>
+            {chosen && (
+              <div className="rk-picker rk-lesson">
+                <label htmlFor="rk-lesson" className="small muted">
+                  Bài
+                </label>
+                <select
+                  id="rk-lesson"
+                  value={chosen.lessonId}
+                  onChange={(e) => onLesson(e.target.value)}
+                >
+                  {groups.map((g) => (
+                    <option key={g.lessonId} value={g.lessonId}>
+                      {g.lessonName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+          {chosen ? (
+            chosen.rows.map((r) => {
               const st = SET_STATUS[r.status];
               const done = r.status === 'done';
               return (
@@ -127,52 +161,58 @@ export function MyScore({
                   }
                 />
               );
-            })}
-          </section>
-        ))
-      ) : (
-        <p className="rk-empty">{M.noSets}</p>
-      )}
-      {mine.hidden && (
-        <p className="rk-line" role="note">
-          <Icon name="eyeoff" size={16} />
-          <span>{M.hiddenLine(mine.hidden.k, mine.hidden.sum)}</span>
-        </p>
-      )}
+            })
+          ) : (
+            <p className="rk-empty">{M.noSets}</p>
+          )}
+          {mine.hidden && (
+            <p className="rk-line" role="note">
+              <Icon name="eyeoff" size={16} />
+              <span>{M.hiddenLine(mine.hidden.k, mine.hidden.sum)}</span>
+            </p>
+          )}
+        </section>
 
-      <h2 className="rk-sec">Bài thi</h2>
-      {mine.exams.length ? (
-        mine.exams.map((x) => {
-          const done = x.status === 'done';
-          return (
-            <Row
-              key={x.id}
-              to={done ? myExamResultPath(x.id) : null}
-              title={x.name}
-              right={x.points === null ? '—' : `${x.points}/100`}
-              sub={
-                <>
-                  <Chip {...EXAM_STATUS[x.status]} />
-                  {x.closesAt && (
-                    <span className="small">Đóng {formatVnDateTime(new Date(x.closesAt))}</span>
-                  )}
-                  {done && x.got !== null && x.max !== null && (
-                    <span className="num">{gotText(x.got, x.max, x.points ?? 0)}</span>
-                  )}
-                </>
-              }
-            />
-          );
-        })
-      ) : (
-        <p className="rk-empty">{M.noExams}</p>
-      )}
-      {mine.gone && (
-        <p className="rk-line" role="note">
-          <Icon name="archive" size={16} />
-          <span>{M.goneLine(mine.gone.k, mine.gone.sum)}</span>
-        </p>
-      )}
+        <section className="rk-mine__col" aria-labelledby="rk-exams">
+          <div className="rk-mine__head">
+            <h2 id="rk-exams" className="rk-sec">
+              Bài thi
+            </h2>
+          </div>
+          {mine.exams.length ? (
+            mine.exams.map((x) => {
+              const done = x.status === 'done';
+              return (
+                <Row
+                  key={x.id}
+                  to={done ? myExamResultPath(x.id) : null}
+                  title={x.name}
+                  right={x.points === null ? '—' : `${x.points}/100`}
+                  sub={
+                    <>
+                      <Chip {...EXAM_STATUS[x.status]} />
+                      {x.closesAt && (
+                        <span className="small">Đóng {formatVnDateTime(new Date(x.closesAt))}</span>
+                      )}
+                      {done && x.got !== null && x.max !== null && (
+                        <span className="num">{gotText(x.got, x.max, x.points ?? 0)}</span>
+                      )}
+                    </>
+                  }
+                />
+              );
+            })
+          ) : (
+            <p className="rk-empty">{M.noExams}</p>
+          )}
+          {mine.gone && (
+            <p className="rk-line" role="note">
+              <Icon name="archive" size={16} />
+              <span>{M.goneLine(mine.gone.k, mine.gone.sum)}</span>
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -112,6 +112,8 @@ export function RankingPage() {
   const loadClasses = useRankingStore((s) => s.loadClasses);
   const loadBoard = useRankingStore((s) => s.loadBoard);
   const [segment, setSegment] = useState<Segment>('rank');
+  // AC-11.16: the Bài chosen in "Điểm của tôi" lives for this visit of S09 and this class only.
+  const [pick, setPick] = useState<{ classId: string; lessonId: string } | null>(null);
   const [info, setInfo] = useState(false);
 
   // AC-8.3: `?lop=` (from S02) wins; else the class viewed last if still mine (AC-8.2); else the first one (AC-8.1).
@@ -221,6 +223,8 @@ export function RankingPage() {
       ) : (
         <MyScore
           classId={board.class.id}
+          lessonId={pick?.classId === board.class.id ? pick.lessonId : null}
+          onLesson={(lessonId) => setPick({ classId: board.class.id, lessonId })}
           mine={board.mine}
           rank={board.me.rank}
           total={board.total}

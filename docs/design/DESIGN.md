@@ -119,30 +119,13 @@ fallback (e.g. a Noto Sans subset with Latin Extended-B) to the `.py` stack so t
 | Surfaces | White cards on paper; editor panes 2-column | Full-width rows (`.lrow` 64px) and cards with 16px gutter |
 | Hanzi | Sans in editors, serif in previews (T20/T21) | Serif everywhere content is learned |
 
-### HV theme "Cam trẻ trung" (V26-6, 2026-11-01)
+### HV screens wear the GV look (V26-9, 2026-11-01)
 
-Every HV screen overrides the tokens above on `<html data-area="hv">` (set by `StudentShell`, `styles/tokens.css`), and
-`styles/hv.css` restyles the shared kit under the same selector, so the HV app reads modern and youthful like the
-reference app screens; GV screens keep "Mực & giấy".
-
-| Token group | HV value |
-|---|---|
-| Page / surfaces | `--bg` #f6f6f8 (light grey), `--surface` / `--side-bg` #ffffff, `--border` #ebebf0 |
-| Action = accent | `--primary` = `--brand` #e86f22 (orange; 3.1:1 under white text), `--primary-text` #bf5410 on white; soft / wash #fdebdd / #fff6ef |
-| Dark tiles | `--ink` #2b3350 (navy) |
-| Hero | `--hv-hero` orange gradient (#f8a94f → #ee7a2e), `--hv-hero-ink` white, `--hv-hero-soft` translucent white |
-| Text | #17181c / #5c606b / #868a96 |
-| Type | `--font-display` = `--font-ui` (Be Vietnam Pro, no serif headings) |
-| Shape / elevation | `--r-md` 12px, `--r-lg` 16px, `--r-xl` 20px; soft card shadows (`--shadow-card`, `--shadow-raise`) |
-| Status colours | unchanged (done green, late amber, overdue red …) |
-
-Shell: white app bar (screen name centred on phones); pill tab bar — the current tab is an orange icon on a soft orange
-pill; from 1024 px a white sidebar with group names ("Học tập", "Cá nhân"), the current item on a soft orange tile, the HV's
-name card at the bottom. Patterns: hero card (S02 class, S09 "Điểm của tôi"), cover tiles (S01 class in its HSK colour, S07
-exam by state) with a decorative Hanzi glyph, rows as white cards with a 44px tile (number or orange icon) and a chevron,
-section titles 15px bold, facts as tiles. Option rows (QuestionView): letter in a 32px ring (square for "chọn nhiều"),
-filled orange when chosen, row ≥ 52px. S08 exam mode: one white card — "Câu n" strip, question, divider, answer; from
-1024px question left │ answer right.
+HV screens use exactly the tokens and kit above — no HV colour set (the orange V26-6 theme and `styles/hv.css` were removed).
+Phones keep the prototype shell (ink app bar, tab bar with the vermilion marker); from 1024 px the HV shell is the GV shell
+(paper sidebar with the GV menu items and current-item marker, GV top bar, 24/28 px content padding). The HV page layouts
+of V26-1 … V26-7 stay: hero and cover tiles are ink (`--hv-hero` gradient `--ink-3` → `--ink`), rows are white cards,
+the exam mode has its bars / left panel. `<html data-area="hv">` (StudentShell) only scopes HV-only page rules.
 
 ## Accessibility
 
