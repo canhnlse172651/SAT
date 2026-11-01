@@ -173,7 +173,7 @@
   color: var(--text-2);
 }
 
-/* 3D podium in a light grey studio (V26-12, V26-14, V26-15): the canvas fills the stage; each top-3 card becomes a label over its figure's head
+/* 3D podium on the page background (V26-12, V26-14, V26-16): the canvas fills the stage; each top-3 card becomes a label over its figure's head
    (avatar, name, score, medal badge — still the link to the profile). While three.js loads the cards wait in a row at
    the bottom of the stage; without WebGL the stage is not used and the stepped cards above stay. */
 .rk-stage {
@@ -182,9 +182,6 @@
 .rk-stage--3d .rk-hall {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--r-xl);
-  background: var(--studio);
 }
 .rk-scene {
   height: 340px;

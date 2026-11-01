@@ -127,12 +127,15 @@ Phones keep the prototype shell (ink app bar, tab bar with the vermilion marker)
 of V26-1 … V26-7 stay: hero and cover tiles are ink (`--hv-hero` gradient `--ink-3` → `--ink`), rows are white cards,
 the exam mode has its bars / left panel. `<html data-area="hv">` (StudentShell) only scopes HV-only page rules.
 
-### S09 3D podium (V26-12, V26-14, V26-15, 2026-11-01)
+### S09 3D podium (V26-12, V26-14, V26-16, 2026-11-01)
 
-The top 3 of S09 "Xếp hạng" is a three.js stage (340 px high on phones, 460 px from 1024 px, full content width, 12 px
-radius, 1 px border): a light grey seamless studio (`--studio`; the floor curves up into the wall, no horizon) with soft
-light grey shadows (blurred shadow map + a soft `--studio-shade` contact shadow under each block) and six pale shapes
-(`--surface` / `--studio-shade`: sphere, torus, cube, cone) drifting slowly behind for depth; confetti in token colours.
+The top 3 of S09 "Xếp hạng" is a three.js stage (340 px high on phones, 460 px from 1024 px, full content width) with no
+border and no background: the canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
+a wide soft shadow under the podium, a contact shadow under each block (darkest under rank 1), soft cast shadows on an
+invisible floor. Floating Chinese words in `--font-han-serif` with a few darker layers for thickness and a soft drop
+shadow — 祝贺 / 恭喜 ("chúc mừng") and 光荣 / 荣誉 ("vinh danh"), vermilion (`--brand` on `--brand-strong`) and gold
+(`--medal-1` on `--medal-1-ink`) — bob slowly left and right of the podium, each with a shadow on the floor that shrinks
+as it rises; on narrow screens only 祝贺 and 光荣, smaller, in the top corners. Confetti in token colours.
 Paper podium blocks 2 – 1 – 3 carry a serif rank number and a medal-coloured top. Chibi figures (toon shading): rank 1 in
 a vermilion shirt holds a gold cup up and jumps; ranks 2 (navy) and 3 (jade) wear a silver / bronze medal on a vermilion
 ribbon and clap. Models: male (short spiky hair, shorts), female (long hair, side locks, vermilion bow, skirt, lashes),

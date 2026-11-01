@@ -171,3 +171,17 @@
 - Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-01 22:10 — V26-16 podium on the page tone, layered shadows, floating Chinese words (presentation only)
+- Status: 008-scoring-leaderboard clarified (V26-13 awaits human approval, also 001) · 10/10 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: stage without border / background (transparent canvas, `.rk-hall` keeps only position + overflow);
+  `makeStudio` → `makeSpace`: invisible ShadowMaterial floor, wide podium shadow, per-block contact shadows (`shadowBlob`),
+  floating words 祝贺 / 恭喜 / 光荣 / 荣誉 (canvas texture with thickness + drop shadow) with floor shadows; wide view: both sides
+  of the podium, narrow view: 祝贺 + 光荣 in the top corners. Tokens `--studio`, `--studio-shade` removed.
+- Checks run this session: `tsc --noEmit` (web) ✔, eslint (scoring) ✔, prettier ✔, vitest web 155/155 ✔. Walked at 1280 / 390 px
+  (ranking response patched in the browser): no console errors, no sideways scroll. The dev API restarted once on its own (502 for a
+  moment, then /api/health 200).
+- In progress: —
+- Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web

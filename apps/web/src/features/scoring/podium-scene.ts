@@ -1,10 +1,11 @@
 /**
- * The 3D podium of S09 "Xếp hạng" (V26-12, V26-14, V26-15): three chibi figures on podium blocks 2–1–3 in a light grey
- * seamless studio (the floor curves up into the wall, no horizon) with soft light grey shadows and a few slowly drifting
- * shapes for depth. The rank-1 figure holds a gold cup up and jumps under confetti; ranks 2 and 3 wear a silver / bronze
- * medal and clap. Each figure is a male, female or neutral model. Decorative only: the name, avatar, score and medal label
- * are HTML labels that `Podium` places over each head from the anchors this module reports (AC-7.1, AC-7.4, AC-7.6,
- * NFR-6). Loaded lazily, so three.js never delays the list (NFR-2). Colours come from the design tokens.
+ * The 3D podium of S09 "Xếp hạng" (V26-12, V26-14, V26-16): three chibi figures on podium blocks 2–1–3, drawn on a
+ * transparent canvas so the page's paper tone shows through. Depth comes from layered shadows only: a wide soft shadow
+ * under the whole podium, a contact shadow under each block, soft cast shadows on an invisible floor, and the shadows of
+ * the floating Chinese words "祝贺 · 恭喜" (chúc mừng) and "光荣 · 荣誉" (vinh danh). The rank-1 figure holds a gold cup up and
+ * jumps under confetti; ranks 2 and 3 wear a silver / bronze medal and clap. Each figure is a male, female or neutral
+ * model. Decorative only: the name, avatar, score and medal label are HTML labels that `Podium` places over each head
+ * from the anchors this module reports (AC-7.1, AC-7.4, AC-7.6, NFR-6). Loaded lazily (NFR-2). Colours come from tokens.
  */
 import {
   BoxGeometry,
@@ -23,7 +24,6 @@ import {
   type Material,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   MeshStandardMaterial,
   MeshToonMaterial,
   NearestFilter,
@@ -32,6 +32,7 @@ import {
   PlaneGeometry,
   RedFormat,
   SRGBColorSpace,
+  ShadowMaterial,
   Scene,
   SphereGeometry,
   type Texture,
@@ -91,8 +92,8 @@ function readPalette(el: HTMLElement) {
       tok,
     ),
     font: raw('--font-display') || 'serif',
-    studio: tok('--studio'),
-    studioShade: tok('--studio-shade'),
+    medalInk: tok('--medal-1-ink'),
+    fontHan: raw('--font-han-serif') || 'serif',
   };
 }
 
@@ -447,70 +448,129 @@ function makeFigure(
   return { root, tick };
 }
 
-/** The seamless studio: floor curving up into the wall (cyclorama) + a few slowly drifting pale shapes. */
-function makeStudio(p: Palette) {
+/** sRGB "r, g, b" of a token colour, for canvas paint. */
+const rgbOf = (c: Color) => {
+  const hex = c.getHex();
+  return [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].join(', ');
+};
+
+/** A soft round shadow (radial gradient) lying on the floor; scale it to the footprint. */
+function shadowBlob(c: Color, alpha: number) {
+  const mat = new MeshBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+    map: canvasTexture(256, 256, (g) => {
+      const grad = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+      grad.addColorStop(0, `rgba(${rgbOf(c)}, ${alpha})`);
+      grad.addColorStop(0.55, `rgba(${rgbOf(c)}, ${alpha * 0.45})`);
+      grad.addColorStop(1, `rgba(${rgbOf(c)}, 0)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+    }),
+  });
+  const blob = new Mesh(new PlaneGeometry(1, 1), mat);
+  blob.rotation.x = -Math.PI / 2;
+  return blob;
+}
+
+/**
+ * The space around the podium: an invisible floor that only shows shadows, a wide soft shadow under the podium, and the
+ * floating words 祝贺 / 恭喜 (chúc mừng), 光荣 / 荣誉 (vinh danh), each with its own shadow on the floor.
+ */
+function makeSpace(p: Palette) {
   const group = new Group();
-  const studio = new MeshLambertMaterial({ color: p.studio });
+  const floor = new Mesh(
+    new PlaneGeometry(80, 60),
+    new ShadowMaterial({ color: p.ink, opacity: 0.16, transparent: true }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  group.add(floor);
 
-  // cyclorama: flat floor until z = EDGE, a quarter circle of radius R, then a vertical wall
-  const EDGE = -2.5;
-  const R = 4;
-  const geo = new PlaneGeometry(90, 34, 1, 96);
-  const pos = geo.attributes.position;
-  if (pos) {
-    for (let i = 0; i < pos.count; i += 1) {
-      const d = pos.getY(i); // plane y = depth before bending: +17 (front) … -17 (back)
-      const z0 = d + 1; // floor from z = 18 to z = -16
-      let y = 0;
-      let z = z0;
-      if (z0 < EDGE) {
-        const run = EDGE - z0;
-        const arc = (R * Math.PI) / 2;
-        if (run <= arc) {
-          const ang = run / R;
-          y = R * (1 - Math.cos(ang));
-          z = EDGE - R * Math.sin(ang);
-        } else {
-          y = R + (run - arc);
-          z = EDGE - R;
-        }
-      }
-      pos.setXYZ(i, pos.getX(i), y, z);
-    }
-    geo.computeVertexNormals();
-  }
-  const cove = new Mesh(geo, studio);
-  cove.receiveShadow = true;
-  group.add(cove);
+  const honour = shadowBlob(p.ink, 0.2);
+  honour.position.y = 0.002;
+  group.add(honour);
 
-  // floating shapes behind the podium
-  const pale = new MeshLambertMaterial({ color: p.paper });
-  const shade = new MeshLambertMaterial({ color: p.studioShade });
-  const shapes = [
-    { g: new SphereGeometry(0.55, 32, 20), m: pale, at: [-5.2, 4.4, -5.2] },
-    { g: new TorusGeometry(0.62, 0.16, 16, 40), m: shade, at: [5.4, 4.9, -5.4] },
-    { g: new BoxGeometry(0.75, 0.75, 0.75), m: pale, at: [3.2, 5.9, -6] },
-    { g: new SphereGeometry(0.3, 24, 16), m: shade, at: [-2.6, 6.1, -6.2] },
-    { g: new ConeGeometry(0.45, 0.8, 24), m: pale, at: [-7.4, 2.4, -4.6] },
-    { g: new TorusGeometry(0.35, 0.1, 12, 32), m: pale, at: [7.6, 2.6, -4.4] },
-  ].map(({ g, m, at }, i) => {
-    const mesh = new Mesh(g, m);
-    const [x, y, z] = at as [number, number, number];
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    group.add(mesh);
-    return { mesh, y, ph: i * 1.3 };
+  const specs = [
+    ['祝贺', p.brand, p.brandStrong, -1, true, -2.6],
+    ['光荣', p.medal[0], p.medalInk, 1, true, -2.6],
+    ['恭喜', p.medal[0], p.medalInk, -1, false, -1.6],
+    ['荣誉', p.brand, p.brandStrong, 1, false, -1.6],
+  ] as const;
+  const words = specs.map(([text, face, depth, side, top, z], i) => {
+    const word = new Mesh(
+      new PlaneGeometry(1.7, 0.85),
+      new MeshBasicMaterial({
+        transparent: true,
+        alphaTest: 0.05,
+        side: DoubleSide,
+        map: canvasTexture(512, 256, (g) => {
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.font = `700 168px ${p.fontHan}`;
+          // soft drop shadow, then offset layers for thickness, then the face and a light sheen
+          g.shadowColor = `rgba(${rgbOf(p.ink)}, 0.22)`;
+          g.shadowBlur = 18;
+          g.shadowOffsetY = 10;
+          g.fillStyle = css(depth);
+          for (let d = 7; d >= 1; d -= 1) {
+            g.fillText(text, 256 + d * 0.6, 136 + d);
+            g.shadowColor = 'transparent';
+          }
+          g.fillStyle = css(face);
+          g.fillText(text, 256, 136);
+          g.globalAlpha = 0.35;
+          g.fillStyle = css(p.paper);
+          g.fillText(text, 254, 133);
+          g.globalAlpha = 1;
+          g.fillStyle = css(face);
+          g.fillText(text, 256, 137);
+        }),
+      }),
+    );
+    const shadow = shadowBlob(p.ink, 0.28);
+    group.add(word, shadow);
+    return { word, shadow, side, top, z, y: 0, ph: i * 1.7 };
   });
 
+  /**
+   * Place the podium shadow and the words. Wide view: the four words float in the free space left and right of the
+   * podium. Narrow view (phones): only 祝贺 and 光荣, smaller, in the top corners. `halfAt(z)` = visible half-width at z.
+   */
+  const layout = (spacing: number, halfAt: (z: number) => number) => {
+    honour.scale.set(spacing * 3.7, 4.2, 1);
+    honour.position.z = 0.2;
+    const edge = 1.46 * spacing; // outer edge of the side blocks
+    const wide = halfAt(-2.6) - edge > 2.6;
+    for (const w of words) {
+      const half = halfAt(w.z);
+      const show = wide || w.top;
+      w.word.visible = show;
+      w.shadow.visible = show;
+      const x = wide
+        ? w.side * (edge + (half - edge) * (w.top ? 0.5 : 0.42))
+        : w.side * (half - 0.95);
+      w.y = wide ? (w.top ? 4.3 : 2.1) : 5.25;
+      w.word.scale.setScalar(wide ? 1.15 : 0.7);
+      w.word.position.set(x, w.y, w.z);
+      w.shadow.position.set(x, 0.003, w.z + 0.3);
+    }
+  };
+
   const tick = (t: number) => {
-    for (const { mesh, y, ph } of shapes) {
-      mesh.position.y = y + 0.18 * Math.sin(t * 0.6 + ph);
-      mesh.rotation.x = t * 0.15 + ph;
-      mesh.rotation.y = t * 0.22 + ph;
+    for (const w of words) {
+      const lift = 0.22 * Math.sin(t * 0.8 + w.ph);
+      w.word.position.y = w.y + lift;
+      w.word.rotation.y = 0.28 * Math.sin(t * 0.5 + w.ph);
+      w.word.rotation.z = 0.05 * Math.sin(t * 0.7 + w.ph);
+      // a higher word casts a smaller, fainter shadow
+      const k = 1 - lift * 0.6;
+      w.shadow.scale.set(1.9 * k, 0.75 * k, 1);
+      (w.shadow.material as MeshBasicMaterial).opacity = 0.75 * k;
     }
   };
   tick(0);
-  return { group, tick };
+  return { group, layout, tick };
 }
 
 interface Confetto {
@@ -533,7 +593,7 @@ export function mountPodium(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = VSMShadowMap;
-  renderer.setClearColor(p.studio, 1);
+  renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
 
@@ -544,7 +604,7 @@ export function mountPodium(
   camera.position.set(0, 3.5, dist);
   camera.lookAt(0, LOOK_Y, 0);
 
-  scene.add(new HemisphereLight(p.paper, p.studio, 1.55));
+  scene.add(new HemisphereLight(p.paper, p.paperSide, 1.6));
   const sun = new DirectionalLight(p.paper, 1.7);
   sun.position.set(-4, 9, 6);
   sun.castShadow = true;
@@ -559,27 +619,12 @@ export function mountPodium(
   scene.add(sun);
 
   const ramp = toonRamp();
-  const studio = makeStudio(p);
-  scene.add(studio.group);
+  const space = makeSpace(p);
+  scene.add(space.group);
 
   const toon = (color: Color) => new MeshToonMaterial({ color, gradientMap: ramp });
   const side = toon(p.paperSide);
   const front = toon(p.paper);
-
-  // soft light grey contact shadow under each block
-  const contactMat = new MeshBasicMaterial({
-    transparent: true,
-    depthWrite: false,
-    map: canvasTexture(256, 256, (g) => {
-      const grad = g.createRadialGradient(128, 128, 20, 128, 128, 128);
-      const hex = p.studioShade.clone().multiplyScalar(0.7).getHex(); // sRGB
-      const rgb = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].join(', ');
-      grad.addColorStop(0, `rgba(${rgb}, 0.75)`);
-      grad.addColorStop(1, `rgba(${rgb}, 0)`);
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 256, 256);
-    }),
-  });
 
   // one column = block + number + figure
   const cols = BLOCK_H.map((h, i) => {
@@ -608,8 +653,8 @@ export function mountPodium(
         }),
       }),
     );
-    const contact = new Mesh(new PlaneGeometry(1, 1), contactMat);
-    contact.rotation.x = -Math.PI / 2;
+    // contact shadow, darker under the honour block
+    const contact = shadowBlob(p.ink, c?.rank === 1 ? 0.42 : 0.34);
     contact.position.y = 0.005;
     col.add(contact, block, number);
     let figure: Figure | null = null;
@@ -649,11 +694,12 @@ export function mountPodium(
     const blockW = Math.min(spacing * 0.92, 3.1);
     const figScale = Math.min(Math.max(spacing / 2.8, 0.78), 1);
     spread = spacing * 1.5;
+    space.layout(spacing, (z) => ((viewW / 2) * (dist - z)) / dist);
     cols.forEach((c, i) => {
       c.col.position.x = (i - 1) * spacing;
       c.block.scale.set(blockW, c.h, 1.5);
-      c.contact.scale.set(blockW * 1.45, 2.6, 1);
-      c.contact.position.x = 0.25;
+      c.contact.scale.set(blockW * 1.35, 2.5, 1);
+      c.contact.position.set(0.18, 0.005, 0.1);
       c.block.position.y = c.h / 2;
       c.number.position.set(0, Math.max(c.h - 0.38, c.h / 2), 0.751);
       c.scale = figScale;
@@ -685,7 +731,7 @@ export function mountPodium(
     const dt = last ? Math.min(t - last, 0.05) : 0;
     last = t;
     for (const c of cols) c.figure?.tick(t);
-    studio.tick(t);
+    space.tick(t);
     for (const c of confetti) {
       c.m.position.y -= c.v * dt;
       c.m.rotation.x += c.spin * dt;
@@ -700,7 +746,7 @@ export function mountPodium(
   /** A still frame: champion in the air, hands apart. */
   const still = () => {
     for (const c of cols) c.figure?.tick(0.62);
-    studio.tick(0);
+    space.tick(0);
     render();
   };
   const sync = () => {
