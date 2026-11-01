@@ -255,8 +255,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 84px;
-  margin: 0 calc(-1 * var(--sp-4)) var(--sp-2);
+  /* same size as the S01 class-card cover; with the row gap the body starts 14 px below it, as on S01 */
+  height: 112px;
+  margin: 0 calc(-1 * var(--sp-4)) 6px;
   padding: var(--sp-3) var(--sp-4);
   background: var(--hv-hero, var(--ink));
   color: var(--hv-hero-ink, var(--on-dark));
@@ -995,7 +996,8 @@
 @media (min-width: 1024px) {
   .hv-shell .xm-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    /* the S01 class-card grid (.hv-cards): same column width, same number of columns */
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     align-items: stretch;
   }
   .hv-shell .xm-list > :not(.xm-row) {
