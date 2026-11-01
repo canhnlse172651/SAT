@@ -137,3 +137,23 @@
   QA updates them), TC-067 … TC-072 and the other Chưa chạy rows; podium helpers unaffected by V26-12.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-01 21:30 — V26-14 award hall, labels over heads, play / pause (presentation only)
+- Status: 008-scoring-leaderboard clarified (V26-13 gender spec change f5f3bf8 awaits human approval; 001 too) · 10/10 done
+  Branch: feat/004-005-real-lesson-authoring
+- Done this session: cause of "nhân vật không chuyển động": Windows animation effects are off on this machine
+  (SystemParameters.ClientAreaAnimation = False) → prefers-reduced-motion: reduce → still frame. Now `Podium.tsx` (replaces
+  `PodiumScene.tsx`) has "Dừng hoạt ảnh" / "Phát hoạt ảnh" under the stage (default from the device, choice in localStorage
+  `sat.podium.motion`). The top-3 cards became labels over the heads (same `.rk-pod*` classes, `.avatar`, `.rk-no__medal`, links),
+  positioned from anchors reported by `podium-scene.ts` and clamped inside the stage. `podium-scene.ts`: award hall (curtains,
+  valance + "光荣榜 · VINH DANH", fairy lights, backdrop stars, riser, red carpet, spot + beams) and male / female / neutral models;
+  `PodiumColumn.gender` is passed as null until V26-13 is approved and the API sends it.
+- Checks run this session: `tsc --noEmit` (web) ✔, eslint (web) ✔, prettier ✔, vitest web 155/155 ✔. Walked in `npm run dev` at
+  1280 / 360 px with the ranking response patched in the browser (4 HV): labels inside the stage, badges not cut, no sideways scroll,
+  label link opens S12; reduced motion → still + "Phát hoạt ảnh", pressing it animates, choice kept after reload; male / female models
+  checked by mounting the scene by hand.
+- In progress: —
+- Next: human approves 001 and 008 (V26-13) → plan + tasks: gender field on users (001: T12 / T11 Sửa / Excel / S10 read-only),
+  `top[].gender` for the first three rows in `GET /api/learn/ranking/<lớp>` (NFR-7), pass it to `PodiumColumn.gender`.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web

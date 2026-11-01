@@ -173,47 +173,118 @@
   color: var(--text-2);
 }
 
-/* 3D podium stage (V26-12): the canvas sits over the three cards, each figure above its card. With the stage the cards
-   are equal white cards with a medal-coloured top edge; without WebGL the stepped cards above stay. */
+/* 3D award hall (V26-12, V26-13): the canvas fills the stage; each top-3 card becomes a label over its figure's head
+   (avatar, name, score, medal badge — still the link to the profile). While three.js loads the cards wait in a row at
+   the bottom of the stage; without WebGL the stage is not used and the stepped cards above stay. */
 .rk-stage {
   margin: var(--sp-3) 0 var(--sp-4);
-  padding: 0 var(--sp-3) var(--sp-3);
+}
+.rk-stage--3d .rk-hall {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--r-xl);
-  background: linear-gradient(180deg, var(--brand-wash) 0%, var(--surface) 78%);
-}
-.rk-stage > * {
-  max-width: 812px;
-  margin-inline: auto;
+  background: var(--ink);
 }
 .rk-scene {
-  height: 236px;
+  height: 340px;
 }
 .rk-scene canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
-.rk-stage:has(.rk-scene) .rk-podium {
-  align-items: stretch;
-  padding-top: 0;
+.rk-stage--3d .rk-podium {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--sp-3);
 }
-.rk-stage:has(.rk-scene) .rk-pod {
-  padding: var(--sp-3) var(--sp-2);
+.rk-stage--3d.is-ready .rk-podium {
+  inset: 0;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+.rk-stage--3d.is-ready .rk-pod {
+  position: absolute;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas:
+    'av name name'
+    'av pts no';
+  align-items: center;
+  gap: 2px 6px;
+  width: max-content;
+  max-width: min(220px, 31vw);
+  min-height: 44px;
+  padding: 6px 10px 6px 6px;
   border: 1px solid var(--border);
   border-top: 3px solid var(--medal-3);
+  border-radius: var(--r-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-pop);
   color: var(--text);
+  text-align: left;
+  transform: translate(-50%, calc(-100% - 8px));
+  pointer-events: auto;
 }
-.rk-stage:has(.rk-scene) .rk-pod--1 {
+.rk-stage--3d.is-ready .rk-pod::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  transform: translateX(calc(-50% + var(--tip, 0px))) rotate(45deg);
+}
+.rk-stage--3d.is-ready .rk-pod--1 {
   border-top-color: var(--medal-1);
 }
-.rk-stage:has(.rk-scene) .rk-pod--2 {
+.rk-stage--3d.is-ready .rk-pod--2 {
   border-top-color: var(--medal-2);
 }
-.rk-stage:has(.rk-scene) .rk-pod .rk-pod__pts {
+.rk-stage--3d.is-ready .rk-pod .avatar {
+  grid-area: av;
+}
+.rk-stage--3d.is-ready .rk-pod__name {
+  grid-area: name;
+  font-size: var(--fs-xs);
+}
+.rk-stage--3d.is-ready .rk-pod__pts {
+  grid-area: pts;
   color: var(--text-2);
   opacity: 1;
+  white-space: nowrap;
+}
+.rk-stage--3d.is-ready .rk-pod .rk-no {
+  grid-area: no;
+  flex-direction: row;
+  gap: 3px;
+  justify-self: start;
+  min-width: 0;
+  height: 18px;
+  padding: 0 6px;
+  font-size: var(--fs-2xs);
+}
+.rk-stage--3d.is-ready .rk-pod .rk-no__medal {
+  font-size: var(--fs-2xs);
+}
+.rk-stage__bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-1);
+}
+/* narrow stage: the medal badge gets its own line so nothing is cut */
+@media (max-width: 599px) {
+  .rk-stage--3d.is-ready .rk-pod {
+    grid-template-areas:
+      'av name name'
+      'av pts pts'
+      'av no no';
+  }
 }
 
 .rk-lrow,
@@ -518,10 +589,13 @@
     gap: var(--sp-4);
     padding-top: var(--sp-6);
   }
-  .hv-shell .rk-stage .rk-podium {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .hv-shell .rk-stage--3d .rk-podium {
+    padding: var(--sp-3);
+  }
+  .hv-shell .rk-stage--3d.is-ready .rk-podium {
+    padding: 0;
   }
   .hv-shell .rk-scene {
-    height: 330px;
+    height: 460px;
   }
 }

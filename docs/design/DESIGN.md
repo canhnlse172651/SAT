@@ -127,15 +127,21 @@ Phones keep the prototype shell (ink app bar, tab bar with the vermilion marker)
 of V26-1 … V26-7 stay: hero and cover tiles are ink (`--hv-hero` gradient `--ink-3` → `--ink`), rows are white cards,
 the exam mode has its bars / left panel. `<html data-area="hv">` (StudentShell) only scopes HV-only page rules.
 
-### S09 3D podium (V26-12, 2026-11-01)
+### S09 3D award hall (V26-12, V26-14, 2026-11-01)
 
-Above the three podium cards of S09 "Xếp hạng" a three.js stage (canvas 236 px high on phones, 330 px from 1024 px, the
-cards' width, max 812 px) shows paper podium blocks 2 – 1 – 3 with a serif rank number and a medal-coloured top, and a chibi
-figure per ranked column (toon shading, shadows): rank 1 in a vermilion shirt holds a gold cup up and jumps under confetti;
-rank 2 (navy) and rank 3 (jade) wear a silver / bronze medal on a vermilion ribbon and clap. Colours come from tokens
-(`--medal-*`, `--brand`, `--primary`, `--st-done`, `--ink*`, `--figure-skin`, `--figure-blush`, `--figure-hair-1…3`).
-With the stage the cards are equal white cards with a 3 px medal-coloured top edge. The canvas is `aria-hidden`; all
-information stays in the cards. Reduced motion → one still frame; no WebGL → no stage.
+The top 3 of S09 "Xếp hạng" is a three.js award hall (340 px high on phones, 460 px from 1024 px, full content width,
+`--ink` box with a 12 px radius): red curtains (`--brand` / `--brand-strong`) with gold ties, a valance with
+"光荣榜 · VINH DANH" in gold (`--font-han-serif` / `--font-display`) and twinkling fairy lights, a dark backdrop with a gold
+frame and stars, a stage riser, a red carpet with a gold edge, a gold spotlight + beam on rank 1 and two sweeping beams.
+Paper podium blocks 2 – 1 – 3 carry a serif rank number and a medal-coloured top. Chibi figures (toon shading): rank 1 in
+a vermilion shirt holds a gold cup up and jumps under confetti; ranks 2 (navy) and 3 (jade) wear a silver / bronze medal
+on a vermilion ribbon and clap. Models: male (short spiky hair, shorts), female (long hair, side locks, vermilion bow,
+skirt, lashes), neutral (bob, shorts) — chosen by gender once V26-13 is live, neutral until then.
+Over each head an HTML label (white, 3 px medal-coloured top edge, `--shadow-pop`, a tip pointing at the head): avatar,
+name, "<điểm> điểm", the "1 Vàng" badge; on phones the badge takes its own line and labels are shifted to stay inside.
+Under the hall, right-aligned: "Dừng hoạt ảnh" / "Phát hoạt ảnh" (default from the device's reduce-motion setting, then
+the viewer's choice). Colours come from tokens (`--medal-*`, `--brand*`, `--primary`, `--st-done`, `--ink*`,
+`--figure-*`). The canvas is `aria-hidden`; without WebGL the plain stepped cards are shown.
 
 ## Accessibility
 
