@@ -1,0 +1,146 @@
+/*
+ * HV look (V26-6 "Cam trẻ trung") for the shared kit under <html data-area="hv"> (set by StudentShell): rounder,
+ * softer controls, pill tabs and segments, orange selection. Feature stylesheets carry their own HV rules; GV screens
+ * are untouched.
+ */
+
+:root[data-area='hv'] .btn {
+  border-radius: var(--r-md);
+  font-weight: 600;
+}
+:root[data-area='hv'] .btn--primary {
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+:root[data-area='hv'] .btn--outline {
+  border-color: var(--border-strong);
+}
+:root[data-area='hv'] .btn--outline:hover:not(:disabled) {
+  border-color: var(--primary-line);
+  background: var(--primary-wash);
+  color: var(--primary-text);
+}
+:root[data-area='hv'] .btn--ghost {
+  color: var(--primary-text);
+}
+
+:root[data-area='hv'] .chip {
+  height: 24px;
+  padding: 0 10px;
+}
+:root[data-area='hv'] .hsk {
+  border-radius: var(--r-sm);
+}
+:root[data-area='hv'] .input {
+  border-radius: var(--r-md);
+}
+:root[data-area='hv'] .icon-btn {
+  border-radius: var(--r-pill);
+}
+:root[data-area='hv'] .card {
+  border-radius: var(--r-lg);
+}
+
+/* Segmented control and tabs as pills; the chosen one is orange. */
+:root[data-area='hv'] .seg {
+  padding: 4px;
+  border-radius: var(--r-pill);
+}
+:root[data-area='hv'] .seg__item {
+  border-radius: var(--r-pill);
+}
+:root[data-area='hv'] .seg__item[aria-checked='true'] {
+  background: var(--primary);
+  color: var(--on-dark);
+  box-shadow: none;
+}
+:root[data-area='hv'] .tabs__list {
+  gap: 8px;
+  padding: 0 16px;
+  border-bottom: 0;
+}
+:root[data-area='hv'] .tabs__tab {
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-2);
+}
+:root[data-area='hv'] .tabs__tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+:root[data-area='hv'] .tabs__tab[aria-selected='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-dark);
+}
+:root[data-area='hv'] .tabs__tab[aria-selected='true'] .tabs__count {
+  color: var(--on-dark);
+  opacity: 0.85;
+}
+:root[data-area='hv'] .tabs__panel {
+  padding-top: var(--sp-3);
+}
+
+/* Dialogs, sheets, toasts, callouts, empty states. */
+:root[data-area='hv'] .overlay--dialog .overlay__panel {
+  border-radius: var(--r-xl);
+}
+:root[data-area='hv'] .overlay--sheet .overlay__panel {
+  border-radius: 24px 24px 0 0;
+}
+:root[data-area='hv'] .overlay__title {
+  font-size: 19px;
+  font-weight: 700;
+}
+:root[data-area='hv'] .toast {
+  border-radius: var(--r-pill);
+}
+:root[data-area='hv'] .cls-callout,
+:root[data-area='hv'] .callout {
+  border-radius: var(--r-md);
+}
+:root[data-area='hv'] .empty h3 {
+  font-size: 17px;
+}
+:root[data-area='hv'] .empty__ill {
+  border-style: solid;
+  border-color: var(--primary-line);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Section headings of HV pages ("Các bài", "Bài tập" …): title-sized, like the reference "Popular Course". */
+:root[data-area='hv'] .hv-sec-title,
+:root[data-area='hv'] .rk-sec,
+:root[data-area='hv'] .sec-title {
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (min-width: 1024px) {
+  :root[data-area='hv'] .tabs__list {
+    padding: 0;
+  }
+}
+
+/* S03 / S04: the way back as a round button; lesson cards rounder. */
+:root[data-area='hv'] .sv-back {
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+:root[data-area='hv'] .sv-card,
+:root[data-area='hv'] .st-doc {
+  box-shadow: var(--shadow-card);
+}
+:root[data-area='hv'] .fc-card {
+  border-color: var(--border);
+  box-shadow: var(--shadow-raise);
+}

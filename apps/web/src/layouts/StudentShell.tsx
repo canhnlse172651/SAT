@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, type IconName } from '../components';
 import { useSessionStore } from '../features/session/session-store';
@@ -7,12 +7,24 @@ import { ShellFocus } from './shell-focus';
 import { ShellHeaderSlot } from './shell-header-slot';
 import './layouts.css';
 
-const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[] = [
-  { label: 'Lớp của tôi', to: '/hv', end: true, icon: 'home' },
-  { label: 'Bài thi', to: '/hv/bai-thi', end: false, icon: 'grade' },
-  { label: 'Tự học', to: '/tu-hoc', end: false, icon: 'thOpen' },
-  { label: 'Xếp hạng', to: '/hv/xep-hang', end: false, icon: 'trophy' },
-  { label: 'Tài khoản', to: '/hv/ho-so', end: false, icon: 'acct' },
+interface NavItem {
+  label: string;
+  to: string;
+  end: boolean;
+  icon: IconName;
+}
+/** The five tab-bar items, in order; the groups only name sections of the sidebar menu (V26-6). */
+const STUDENT_NAV: { group: string; items: NavItem[] }[] = [
+  {
+    group: 'Học tập',
+    items: [
+      { label: 'Lớp của tôi', to: '/hv', end: true, icon: 'home' },
+      { label: 'Bài thi', to: '/hv/bai-thi', end: false, icon: 'grade' },
+      { label: 'Tự học', to: '/tu-hoc', end: false, icon: 'thOpen' },
+      { label: 'Xếp hạng', to: '/hv/xep-hang', end: false, icon: 'trophy' },
+    ],
+  },
+  { group: 'Cá nhân', items: [{ label: 'Tài khoản', to: '/hv/ho-so', end: false, icon: 'acct' }] },
 ];
 
 /**
@@ -61,11 +73,16 @@ export function StudentShell() {
       )}
       {!focus && (
         <nav aria-label="Thanh tab" className="hv-tabbar">
-          {STUDENT_NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}>
-              <Icon name={item.icon} size={22} />
-              <span>{item.label}</span>
-            </NavLink>
+          {STUDENT_NAV.map((g) => (
+            <Fragment key={g.group}>
+              <span className="hv-tabbar__group">{g.group}</span>
+              {g.items.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end}>
+                  <Icon name={item.icon} size={22} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </Fragment>
           ))}
         </nav>
       )}
@@ -74,6 +91,7 @@ export function StudentShell() {
           {name && <Avatar name={name} size="sm" />}
           <div className="side-foot__who">
             <div className="side-foot__name">{name}</div>
+            <div className="side-foot__mail">Học viên</div>
           </div>
         </div>
       )}

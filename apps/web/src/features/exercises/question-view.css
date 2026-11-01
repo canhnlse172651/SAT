@@ -141,7 +141,7 @@
 
 .qv-choice--on,
 .qv-choice--on:hover {
-  border-color: var(--ink);
+  border-color: var(--primary);
   background: var(--primary-wash);
 }
 
@@ -160,9 +160,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--primary);
   border-radius: 50%;
-  color: var(--ink);
+  color: var(--primary-text);
   font-family: var(--font-ui);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -174,7 +174,7 @@
 }
 
 .qv-choice--on .qv-choice__label {
-  background: var(--ink);
+  background: var(--primary);
   color: var(--on-dark);
 }
 
@@ -558,4 +558,64 @@
 .ex-learn__last {
   display: flex;
   justify-content: flex-end;
+}
+
+/* HV look (V26-6): facts as tiles, review rows and the S05 head as cards. T21 (GV) keeps the plain layout. */
+:root[data-area='hv'] .ex-learn__facts {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 2px var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+:root[data-area='hv'] .ex-learn__facts dt {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+:root[data-area='hv'] .ex-learn__facts dd {
+  font-size: var(--fs-lg);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+:root[data-area='hv'] .ex-learn__title {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root[data-area='hv'] .ex-review__row {
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+:root[data-area='hv'] .ex-review__score {
+  font-size: var(--fs-3xl);
+}
+:root[data-area='hv'] .ex-learn__head {
+  margin-inline: -16px;
+}
+:root[data-area='hv'] .ex-board__no {
+  border-radius: var(--r-md);
+}
+:root[data-area='hv'] .ex-pages__q {
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+:root[data-area='hv'] .ex-pages__q + .ex-pages__q {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 1024px) {
+  :root[data-area='hv'] .hv-shell .ex-learn {
+    max-width: 880px;
+  }
+  :root[data-area='hv'] .ex-learn__head {
+    margin-inline: 0;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
 }

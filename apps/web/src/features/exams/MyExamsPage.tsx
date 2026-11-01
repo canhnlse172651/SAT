@@ -150,13 +150,30 @@ export function MyExamsPage() {
             data-exam={x.id}
             aria-labelledby={`xm-${x.id}`}
           >
+            <div className="xm-row__cover" data-kind={k} aria-hidden="true">
+              <span className="xm-row__cover-ic">
+                <Icon name="grade" size={22} />
+              </span>
+              <span className="xm-row__glyph" lang="zh-Hans">
+                考
+              </span>
+            </div>
             <h2 id={`xm-${x.id}`} className="xm-row__name">
               <Link to={myExamPath(x.id)}>{x.name}</Link>
             </h2>
             <p className="xm-row__meta small muted">
-              <span>{x.classNames.join(', ')}</span>
-              <span>{x.questionCount} câu hỏi</span>
-              <span>{x.durationMin} phút</span>
+              <span>
+                <Icon name="users" size={14} />
+                {x.classNames.join(', ')}
+              </span>
+              <span>
+                <Icon name="list" size={14} />
+                {x.questionCount} câu hỏi
+              </span>
+              <span>
+                <Icon name="clock" size={14} />
+                {x.durationMin} phút
+              </span>
             </p>
             <p className={`chip chip--${TONE[k]} xm-row__state`}>{learnerRowLine(x.row, x, now)}</p>
             {k === 'notOpen' && opensIn > 0 && opensIn < DAY && (

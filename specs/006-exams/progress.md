@@ -184,3 +184,24 @@
 - Next: unchanged — `/test-module 006` trong phiên mới (see the 00:50 Handoff); QA screenshots will show the new look.
 - Blockers / questions: none.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts
+
+## Handoff 2026-11-01 14:10 — UI refactor V26-6 (implementer, presentation only, all HV screens)
+- Status: 006-exams implementing · 20/20 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: user request "Refactor lại hết UI của học viên … hiện đại và trẻ trung" (two reference app screens, user choice
+  "Cam chủ đạo") → decision V26-6 (`docs/steering/decisions.md`, `docs/design/DESIGN.md`; V26-5 theme superseded), no AC change:
+  - Foundation: HV theme "Cam trẻ trung" — token overrides on `:root[data-area='hv']` (`styles/tokens.css`: orange action colour,
+    navy tiles, 12/16/20 px radii, soft shadows, `--hv-hero`), new `styles/hv.css` (shared kit under the HV area: buttons, chips,
+    pill tabs / segments, dialogs, callouts); `StudentShell`: white app bar, pill tab bar, sidebar menu grouped "Học tập" / "Cá nhân",
+    the HV's name card (same five links in order — `routes.test` and `StudentShell.test` unchanged except the describe name).
+  - 003 S01 (greeting + class cover cards), S02 (class hero with two counters, rows as cards), S11 (head card, pill tabs);
+    006 S07 (exam cover cards, meta icons); 008 S09 (head card, podium tiles, rows / pin as cards, "Điểm của tôi" hero);
+    001 S10 (avatar ring on a halo, cards); 005 S05 / S06 (facts as tiles, review rows as cards); 004 S03 / S04 (round back,
+    shadowed cards); S08 unchanged in layout, new colours. Markup changed only by wrappers / decorative elements; every text,
+    role and label is the same.
+- Checks run this session: lint of changed files ✔, prettier ✔, `run typecheck` ✔, `run test -- apps/web` ✔ (155 passed),
+  `run build` ✔, `run test:e2e` ✔ (10 passed). Replays: 003 TC-025, TC-028; 004 TC-083; 008 TC-001; 006 TC-056; 005 TC-004 — Pass.
+  Walked at 1280 / 390 px (workspace "Cô Test", HV hv.desktop@sat.dev): S01, S02, S11, S03, S06, S07, S08, S09, S10.
+- In progress: —
+- Next: unchanged — `/test-module 006` trong phiên mới (see the 00:50 Handoff); QA regressions of 003 / 005 / 008 will show the new look.
+- Blockers / questions: none. The reference illustrations are not reproduced (no assets) — covers are gradients with a glyph.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts

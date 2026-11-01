@@ -48,61 +48,61 @@
   font-size: var(--fs-sm);
 }
 
-/* S10 */
+/* S10 — V26-6: a big avatar on a soft orange halo, the name under it, blocks as rounded cards. */
 .s10 {
-  padding-bottom: 8px;
+  padding: 0 16px 8px;
 }
 .s10-hint {
-  margin: 12px 16px 0;
+  margin: 16px 0 0;
 }
 .prof-head {
   position: relative;
-  margin-top: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
+  margin-top: 16px;
+  padding: 24px 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   text-align: center;
 }
 .pcover {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 1;
-  overflow: hidden;
-  background: linear-gradient(135deg, var(--ink) 0%, var(--ink-3) 60%, var(--brand) 145%);
-}
-.pcover::after {
-  content: '';
   position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-  background-size: 14px 14px;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 96px;
+  overflow: hidden;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--hv-hero, var(--ink));
+  opacity: 0.16;
 }
 .prof-av {
   position: relative;
   display: inline-block;
-  margin-top: -48px;
-  border: 4px solid var(--surface);
+  padding: 4px;
+  border: 2px solid var(--primary);
   border-radius: 50%;
+  background: var(--surface);
   line-height: 0;
 }
 .prof-name {
-  margin-top: 6px;
-  padding: 0 16px;
+  position: relative;
+  margin-top: 10px;
+  padding: 0;
   font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 700;
 }
 .sec-title {
-  padding: 18px 16px 8px;
-  color: var(--text-3);
+  padding: 20px 0 8px;
+  color: var(--text);
   font-family: var(--font-ui);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 .m-card {
-  margin: 0 16px;
+  margin: 0;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -112,7 +112,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 11px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   font-size: 14px;
 }
@@ -129,7 +129,7 @@
   word-break: break-all;
 }
 .s10-help {
-  padding: 8px 16px 0;
+  padding: 8px 0 0;
   color: var(--text-3);
   font-size: 12px;
 }
@@ -139,29 +139,31 @@
   gap: 12px;
   width: 100%;
   min-height: 64px;
-  padding: 10px 16px;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease);
+  transition:
+    box-shadow var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
 }
 .lrow:hover {
-  background: var(--surface-2);
+  border-color: var(--primary-line);
+  box-shadow: var(--shadow-raise);
 }
 .l-ic {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--surface-2);
-  color: var(--text-2);
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 .l-main {
   flex: 1 1 auto;
@@ -184,7 +186,7 @@
   color: var(--text-3);
 }
 .s10-logout {
-  padding: 20px 16px 24px;
+  padding: 20px 0 24px;
 }
 
 /* full-screen dialog (phone) */
@@ -197,22 +199,20 @@
   background: var(--bg);
 }
 .fsd-head {
-  height: 52px;
+  height: 56px;
   flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 0 4px;
-  background: var(--ink);
-  color: var(--on-dark);
+  padding: 0 8px;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
 }
 .fsd-head h2 {
   font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-}
-.fsd-head .icon-btn {
-  color: var(--on-dark);
+  font-size: 18px;
+  font-weight: 700;
 }
 .fsd-body {
   flex: 1 1 auto;
@@ -232,10 +232,14 @@
   min-height: 48px;
 }
 
-/* HV on a computer (V26-1): a lower cover, blocks as cards. */
+/* HV on a computer (V26-1): the content area carries the gutter; the profile stays a readable column. */
 @media (min-width: 1024px) {
-  .hv-shell .pcover {
-    aspect-ratio: 6 / 1;
+  .hv-shell .s10 {
+    max-width: 720px;
+    padding-inline: 0;
+  }
+  .hv-shell .prof-head {
+    margin-top: 0;
   }
   /* "Đổi mật khẩu": a centred dialog over a scrim instead of a full-height phone sheet. */
   .fsd {
@@ -256,11 +260,5 @@
   /* The scrim paints over the dialog's own background, so the body carries one. */
   .fsd-body {
     background: var(--bg);
-  }
-  .hv-shell .prof-head,
-  .hv-shell .lrow {
-    overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
   }
 }

@@ -46,9 +46,10 @@ export function ClassHomePage() {
           {endedBanner(page.endDate)}
         </div>
       )}
-      <div className="hv-pad">
+      {/* V26-6: the class as a hero card with its two counters. */}
+      <div className="hv-hero">
         <h2 className="hv-title">{page.name}</h2>
-        <div className="hv-info small muted">
+        <div className="hv-info small">
           <ClassStatusChip status={page.status} />
           <span>Bắt đầu {formatDay(page.startDate)}</span>
           <span className="cls-cur">
@@ -56,6 +57,30 @@ export function ClassHomePage() {
           </span>
           {page.schedule && <span>{page.schedule}</span>}
         </div>
+        {page.status !== 'upcoming' && page.lessons && (
+          <div className="hv-hero__stats">
+            <div className="hv-stat">
+              <span className="hv-stat__ic">
+                <Icon name="check" size={18} />
+              </span>
+              <span>
+                <span className="hv-stat__l">Bộ bài tập đã làm</span>
+                <span className="hv-stat__v num">
+                  {page.progress ? `${page.progress.done}/${page.progress.total}` : '—'}
+                </span>
+              </span>
+            </div>
+            <div className="hv-stat">
+              <span className="hv-stat__ic">
+                <Icon name="grade" size={18} />
+              </span>
+              <span>
+                <span className="hv-stat__l">Số bài thi</span>
+                <span className="hv-stat__v num">{page.examCount}</span>
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       {page.status === 'upcoming' || !page.lessons ? (

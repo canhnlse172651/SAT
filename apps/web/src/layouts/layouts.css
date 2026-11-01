@@ -198,10 +198,13 @@
 }
 
 /* ---------- HV ---------- */
+/* V26-6 "Cam trẻ trung": white app bar and a pill tab bar on phones; from 1024 px a white sidebar with the same five
+   items as a grouped menu, a top bar and wide content. The parts keep their positions in both layouts (one navigation
+   "Thanh tab"); focus mode (V26-4) hides them all. */
 .hv-shell {
   position: relative;
   display: grid;
-  grid-template-rows: 52px minmax(0, 1fr) 62px;
+  grid-template-rows: 56px minmax(0, 1fr) auto;
   grid-template-areas: 'head' 'body' 'tabs';
   height: 100vh;
   height: 100dvh;
@@ -232,25 +235,24 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 0 4px;
-  /* V26-5: white app bar with a hairline, like the rest of the black-and-white HV theme. */
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4);
   background: var(--surface);
   color: var(--text);
   border-bottom: 1px solid var(--border);
 }
 .hv-head .pad {
-  width: 12px;
-  flex: none;
+  display: none;
 }
 .hv-head__title {
   flex: 1 1 auto;
   min-width: 0;
-  padding-left: 4px;
   overflow: hidden;
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -260,7 +262,6 @@
   flex: 1 1 auto;
   align-items: center;
   min-width: 0;
-  padding-right: 12px;
 }
 .hv-head__extra:empty {
   display: none;
@@ -283,9 +284,13 @@
   grid-area: tabs;
   display: flex;
   gap: 4px;
-  padding: 6px 8px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
   border-top: 1px solid var(--border);
+}
+/* Group names of the sidebar menu; the phone tab bar has no room for them. */
+.hv-tabbar__group {
+  display: none;
 }
 .hv-tabbar a {
   position: relative;
@@ -295,16 +300,22 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 48px;
+  min-height: 52px;
   padding: 0 2px;
   border-radius: var(--r-md);
   color: var(--text-3);
   font-size: 11px;
   font-weight: 600;
   text-decoration: none;
+  transition: color var(--dur-1) var(--ease);
+}
+.hv-tabbar a > svg {
+  box-sizing: content-box;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
   transition:
-    color var(--dur-1) var(--ease),
-    background var(--dur-1) var(--ease);
+    background-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
 }
 .hv-tabbar a > span {
   white-space: nowrap;
@@ -312,10 +323,13 @@
 .hv-tabbar a:hover {
   color: var(--text);
 }
-/* V26-5: the current tab is a filled ink tile with white icon and label. */
+/* The current tab: orange icon on a soft orange pill, orange label. */
 .hv-tabbar a[aria-current='page'] {
-  background: var(--ink);
-  color: var(--on-dark);
+  color: var(--primary-text);
+}
+.hv-tabbar a[aria-current='page'] > svg {
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 .hv-shell .btn {
   min-height: 44px;
@@ -325,11 +339,11 @@
   font-size: 16px;
 }
 
-/* HV on a computer (V26-1): GV-like shell — sidebar (brand, the tab bar as a menu, the HV's name), top bar, wide content. */
+/* HV on a computer (V26-1): GV-like shell — sidebar (brand, the tab bar as a grouped menu, the HV's name), top bar, wide content. */
 @media (min-width: 1024px) {
   .hv-shell {
-    grid-template-columns: 236px minmax(0, 1fr);
-    grid-template-rows: 60px auto minmax(0, 1fr) auto;
+    grid-template-columns: 256px minmax(0, 1fr);
+    grid-template-rows: 72px auto minmax(0, 1fr) auto;
     grid-template-areas:
       'brand head'
       'tabs body'
@@ -347,17 +361,14 @@
     grid-area: brand;
     display: flex;
     align-self: center;
-    padding: 0 20px;
+    padding: 0 24px;
   }
   .hv-head {
-    padding: 0 28px;
-  }
-  .hv-head .pad {
-    display: none;
+    padding: 0 32px;
   }
   .hv-head__title {
-    padding-left: 0;
-    font-size: 20px;
+    font-size: 22px;
+    text-align: left;
   }
   /* With page content in the header the screen name stays, followed by that content. */
   .hv-head:has(.hv-head__extra:not(:empty)) .hv-head__title {
@@ -375,38 +386,57 @@
   .hv-tabbar {
     flex-direction: column;
     gap: 2px;
-    padding: 12px;
+    padding: 4px 16px;
     background: none;
     border-top: 0;
+  }
+  .hv-tabbar__group {
+    display: block;
+    margin: 14px 12px 6px;
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .hv-tabbar a {
     flex: none;
     flex-direction: row;
     justify-content: flex-start;
     gap: 12px;
-    min-height: 42px;
-    padding: 0 12px;
+    min-height: 44px;
+    padding: 0 14px;
     border-radius: var(--r-md);
     color: var(--text-2);
     font-size: var(--fs-base);
     font-weight: 500;
   }
+  .hv-tabbar a > svg,
+  .hv-tabbar a[aria-current='page'] > svg {
+    padding: 0;
+    background: none;
+  }
   .hv-tabbar a:hover {
     background: var(--bg);
+    color: var(--text);
   }
   .hv-tabbar a[aria-current='page'] {
-    background: var(--ink);
-    color: var(--on-dark);
+    background: var(--primary-soft);
+    color: var(--primary-text);
     font-weight: 600;
   }
   /* Content uses the whole main area, as in the GV shell (V26-2). */
   .hv-body {
-    padding: 16px 28px 40px;
+    padding: 24px 32px 48px;
   }
   .hv-me {
     grid-area: me;
     display: flex;
-    margin: 0 12px 16px;
+    margin: 8px 16px 20px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface-2);
   }
 }
 

@@ -7,13 +7,17 @@
   flex-direction: column;
   min-height: 100%;
 }
+/* V26-6: the head is a card; the top three are tiles (orange, navy, white); rows are cards. */
 .rk-head {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+  margin: 16px 16px 0;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
 }
 .rk-head__title {
   display: flex;
@@ -22,7 +26,8 @@
 }
 .rk-head__title h1 {
   margin: 0;
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
+  font-weight: 700;
 }
 .rk-picker {
   display: flex;
@@ -59,10 +64,10 @@
 }
 .rk-body {
   flex: 1;
-  padding-bottom: 88px;
+  padding: 0 16px 96px;
 }
 .rk-banner {
-  margin: var(--sp-3) var(--sp-4) 0;
+  margin: var(--sp-3) 0 0;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
   background: var(--surface-2);
@@ -116,7 +121,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-3) var(--sp-2);
+  padding: var(--sp-4) 0 var(--sp-3);
 }
 .rk-pod {
   display: flex;
@@ -125,17 +130,35 @@
   gap: var(--sp-1);
   min-width: 0;
   min-height: 44px;
-  padding: var(--sp-2) var(--sp-1);
-  border-radius: var(--r-lg);
+  padding: var(--sp-4) var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--text);
   text-decoration: none;
   text-align: center;
+  transition: box-shadow var(--dur-2) var(--ease);
 }
 .rk-pod:hover {
-  background: var(--surface-2);
+  box-shadow: var(--shadow-raise);
 }
 .rk-pod--1 {
+  padding-top: var(--sp-5);
   padding-bottom: var(--sp-5);
+  border-color: transparent;
+  background: var(--hv-hero, var(--ink));
+  color: var(--hv-hero-ink, var(--on-dark));
+}
+.rk-pod--2 {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--on-dark);
+}
+.rk-pod--1 .rk-pod__pts,
+.rk-pod--2 .rk-pod__pts {
+  color: inherit;
+  opacity: 0.9;
 }
 .rk-pod__name {
   max-width: 100%;
@@ -157,17 +180,25 @@
   align-items: center;
   gap: var(--sp-3);
   min-height: 56px;
+  margin-bottom: 10px;
   padding: var(--sp-2) var(--sp-4);
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--text);
   text-decoration: none;
+  transition:
+    box-shadow var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
 }
 .rk-lrow:hover,
 .rk-row--link:hover {
-  background: var(--surface-2);
+  border-color: var(--primary-line);
+  box-shadow: var(--shadow-raise);
 }
 .rk-lrow--me {
+  border-color: var(--me-line);
   background: var(--me-wash);
 }
 .rk-lrow__name,
@@ -202,15 +233,16 @@
 }
 .rk-help {
   margin: 0;
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--sp-2) 0 var(--sp-3);
   color: var(--text-3);
   font-size: var(--fs-xs);
 }
 .rk-pin {
   position: sticky;
-  bottom: 0;
-  border-top: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-raise);
+  bottom: 12px;
+  margin-bottom: 0;
+  border-color: var(--me-line);
+  box-shadow: var(--shadow-pop);
   background: var(--me-wash);
 }
 .rk-pin__rank {
@@ -222,11 +254,12 @@
 
 /* "Điểm của tôi" */
 .rk-hero {
-  margin: var(--sp-3) var(--sp-4);
+  margin: var(--sp-3) 0;
   padding: var(--sp-4);
-  border: 1px solid var(--border);
   border-radius: var(--r-xl);
-  background: var(--surface);
+  background: var(--hv-hero, var(--ink));
+  color: var(--hv-hero-ink, var(--on-dark));
+  box-shadow: var(--shadow-raise);
 }
 .rk-hero__top {
   display: flex;
@@ -235,8 +268,8 @@
   gap: var(--sp-2);
 }
 .rk-hero__label {
-  color: var(--text-2);
   font-size: var(--fs-sm);
+  opacity: 0.92;
 }
 .rk-hero__big {
   font-size: var(--fs-3xl);
@@ -244,21 +277,22 @@
 }
 .rk-hero__rank {
   padding: var(--sp-1) var(--sp-3);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--hv-hero-soft, var(--on-dark-line));
   border-radius: var(--r-pill);
-  color: var(--text-2);
+  background: var(--hv-hero-soft, rgba(255, 255, 255, 0.22));
+  color: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
 }
 .rk-hero__rank--on {
-  border-color: var(--brand-line);
-  background: var(--brand-soft);
-  color: var(--brand-strong);
+  border-color: var(--hv-hero-ink, var(--on-dark));
+  background: var(--hv-hero-ink, var(--on-dark));
+  color: var(--primary-text);
 }
 .rk-hero__formula {
   margin: var(--sp-2) 0 var(--sp-3);
-  color: var(--text-2);
   font-size: var(--fs-sm);
+  opacity: 0.92;
 }
 .rk-hero__grid {
   display: grid;
@@ -268,9 +302,10 @@
 .rk-cell {
   display: flex;
   flex-direction: column;
-  padding: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--surface);
+  color: var(--text);
 }
 .rk-cell__l {
   color: var(--text-3);
@@ -281,14 +316,13 @@
   font-weight: 700;
 }
 .rk-sec {
-  margin: var(--sp-4) var(--sp-4) var(--sp-2);
+  margin: var(--sp-4) 0 var(--sp-2);
   font-size: var(--fs-md);
 }
 .rk-bai {
-  margin: 0;
-  padding: var(--sp-2) var(--sp-4);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
+  margin: 0 0 var(--sp-2);
+  padding: var(--sp-1) 0;
+  color: var(--text-2);
   font-size: var(--fs-sm);
   font-weight: 600;
 }
@@ -319,7 +353,7 @@
 }
 .rk-empty {
   margin: 0;
-  padding: var(--sp-1) var(--sp-4) var(--sp-3);
+  padding: var(--sp-1) 0 var(--sp-3);
   color: var(--text-3);
   font-size: var(--fs-sm);
 }
@@ -328,7 +362,7 @@
   align-items: center;
   gap: var(--sp-2);
   margin: 0;
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--sp-2) 0 var(--sp-3);
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
@@ -420,10 +454,16 @@
   font-size: var(--fs-xs);
 }
 
-/* HV on a computer (V26-1): the S09 header as a card. */
+/* HV on a computer (V26-1): the content area carries the gutter; the board stays a readable column. */
 @media (min-width: 1024px) {
   .hv-shell .rk-head {
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+    margin: 0;
+  }
+  .hv-shell .rk-body {
+    padding-inline: 0;
+  }
+  .hv-shell .rk-head,
+  .hv-shell .rk-body {
+    max-width: 760px;
   }
 }

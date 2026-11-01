@@ -63,7 +63,7 @@ describe('useShellFocus (V26-4, 006 AC-9.6, AC-9.12)', () => {
   });
 });
 
-describe('HV theme (V26-5)', () => {
+describe('HV theme (V26-6)', () => {
   it('marks the document with data-area="hv" while the HV shell is shown, so dialogs and toasts take the HV tokens too', async () => {
     renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: page }] }], {
       route: '/hv',

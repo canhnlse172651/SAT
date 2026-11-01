@@ -119,23 +119,30 @@ fallback (e.g. a Noto Sans subset with Latin Extended-B) to the `.py` stack so t
 | Surfaces | White cards on paper; editor panes 2-column | Full-width rows (`.lrow` 64px) and cards with 16px gutter |
 | Hanzi | Sans in editors, serif in previews (T20/T21) | Serif everywhere content is learned |
 
-### HV theme "Đen trắng" (V26-5, 2026-11-01)
+### HV theme "Cam trẻ trung" (V26-6, 2026-11-01)
 
-Every HV screen overrides the tokens above on `<html data-area="hv">` (set by `StudentShell`, `styles/tokens.css`), so the
-HV app reads black-and-white, classic and modern; GV screens keep "Mực & giấy".
+Every HV screen overrides the tokens above on `<html data-area="hv">` (set by `StudentShell`, `styles/tokens.css`), and
+`styles/hv.css` restyles the shared kit under the same selector, so the HV app reads modern and youthful like the
+reference app screens; GV screens keep "Mực & giấy".
 
 | Token group | HV value |
 |---|---|
-| Page / surfaces | `--bg` #f5f6f8 (cool light grey), `--surface` / `--side-bg` #ffffff, `--border` #e3e6eb |
-| Ink = action = accent | `--ink` = `--primary` = `--brand` #0b1a33 (navy-black); soft / wash #e8ebf1 / #f3f5f8 |
-| Text | #0f1729 / #434b5a / #5d6574 |
+| Page / surfaces | `--bg` #f6f6f8 (light grey), `--surface` / `--side-bg` #ffffff, `--border` #ebebf0 |
+| Action = accent | `--primary` = `--brand` #e86f22 (orange; 3.1:1 under white text), `--primary-text` #bf5410 on white; soft / wash #fdebdd / #fff6ef |
+| Dark tiles | `--ink` #2b3350 (navy) |
+| Hero | `--hv-hero` orange gradient (#f8a94f → #ee7a2e), `--hv-hero-ink` white, `--hv-hero-soft` translucent white |
+| Text | #17181c / #5c606b / #868a96 |
 | Type | `--font-display` = `--font-ui` (Be Vietnam Pro, no serif headings) |
-| Shape | `--r-md` 8px, `--r-lg` 10px, `--r-xl` 14px; hairline shadows |
+| Shape / elevation | `--r-md` 12px, `--r-lg` 16px, `--r-xl` 20px; soft card shadows (`--shadow-card`, `--shadow-raise`) |
 | Status colours | unchanged (done green, late amber, overdue red …) |
 
-Shell: white app bar with a hairline (no ink bar); the current tab (phone tab bar and desktop sidebar) is a filled ink tile with
-white icon and label. Option rows (QuestionView): letter in a 32px ring (square for "chọn nhiều"), filled ink when chosen, row ≥ 52px.
-S08 exam mode: the question is one white card — "Câu n" strip, question, divider, answer; from 1024px question left │ answer right.
+Shell: white app bar (screen name centred on phones); pill tab bar — the current tab is an orange icon on a soft orange
+pill; from 1024 px a white sidebar with group names ("Học tập", "Cá nhân"), the current item on a soft orange tile, the HV's
+name card at the bottom. Patterns: hero card (S02 class, S09 "Điểm của tôi"), cover tiles (S01 class in its HSK colour, S07
+exam by state) with a decorative Hanzi glyph, rows as white cards with a 44px tile (number or orange icon) and a chevron,
+section titles 15px bold, facts as tiles. Option rows (QuestionView): letter in a 32px ring (square for "chọn nhiều"),
+filled orange when chosen, row ≥ 52px. S08 exam mode: one white card — "Câu n" strip, question, divider, answer; from
+1024px question left │ answer right.
 
 ## Accessibility
 

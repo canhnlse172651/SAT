@@ -458,21 +458,34 @@
   margin-top: var(--sp-3);
 }
 
-/* ---------- HV (S01, S02, S11) ---------- */
+/* ---------- HV (S01, S02, S11) — V26-6 "Cam trẻ trung": rounded white cards on a grey page ---------- */
 
 .hv-pad {
-  padding: 14px 16px;
+  padding: 16px;
 }
 .hv-pad-x {
   margin: 0 16px 12px;
 }
+/* S01: greeting beside the HV's avatar. */
+.hv-hello-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.hv-hello-card p {
+  margin: 0;
+}
 .hv-hello {
   margin: 0;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .hv-title {
   margin: 0;
   font-size: var(--fs-lg);
+  font-weight: 700;
   line-height: 1.35;
 }
 .hv-info {
@@ -482,51 +495,167 @@
   gap: var(--sp-2);
   margin-top: 6px;
 }
+
+/* S01: a class is a card with a cover tile in its HSK colour and a decorative glyph (no illustrations yet). */
 .hv-cards {
   display: grid;
-  gap: var(--sp-3);
-  margin: var(--sp-3) 0 0;
+  gap: var(--sp-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .hv-class-card {
-  display: grid;
-  gap: 6px;
-  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   color: var(--text);
   text-decoration: none;
+  transition:
+    transform var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
 }
-.hv-class-card.is-ended {
-  background: var(--surface-2);
+.hv-class-card:hover {
+  box-shadow: var(--shadow-raise);
+  transform: translateY(-2px);
+}
+.hv-class-card.is-ended .hv-class-card__cover {
+  filter: grayscale(0.7);
+  opacity: 0.75;
+}
+.hv-class-card__cover {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 112px;
+  padding: var(--sp-3) var(--sp-4);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--hc, var(--hsk1)) 55%, white) 0%,
+    var(--hc, var(--hsk1)) 100%
+  );
+  color: var(--on-dark);
+}
+.hv-class-card__cover .hsk {
+  background: var(--hv-hero-soft, rgba(255, 255, 255, 0.22));
+  color: inherit;
+}
+.hv-class-card__glyph {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%) rotate(-8deg);
+  font-family: var(--font-han-serif);
+  font-size: 84px;
+  line-height: 1;
+  opacity: 0.28;
+  pointer-events: none;
+}
+.hv-class-card__body {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+.hv-class-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
 }
 .hv-class-card__name {
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: 700;
+  line-height: 1.3;
 }
 .hv-class-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-3);
+  gap: var(--sp-1) var(--sp-3);
 }
+.hv-class-card__meta .cls-cur {
+  gap: 4px;
+}
+.hv-class-card .cls-callout {
+  margin: 0;
+}
+
+/* S02: the class as a hero card (name, facts, two counters) above white cards. */
 .hv-banner {
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
+  margin: 16px 16px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
   color: var(--text-2);
   font-size: var(--fs-sm);
+}
+.hv-hero {
+  margin: 16px 16px 12px;
+  padding: 18px;
+  border-radius: var(--r-xl);
+  background: var(--hv-hero, var(--ink));
+  color: var(--hv-hero-ink, var(--on-dark));
+  box-shadow: var(--shadow-raise);
+}
+.hv-hero .hv-title {
+  font-size: var(--fs-xl);
+}
+.hv-hero .hv-info {
+  color: inherit;
+}
+.hv-hero .chip,
+.hv-hero .hsk {
+  background: var(--hv-hero-soft, rgba(255, 255, 255, 0.22));
+  color: inherit;
+}
+.hv-hero__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+  margin-top: 14px;
+}
+.hv-stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--hv-hero-soft, rgba(255, 255, 255, 0.22));
+}
+.hv-stat__ic {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--hv-hero-ink, var(--on-dark));
+  color: var(--primary);
+}
+.hv-stat__l {
+  display: block;
+  font-size: var(--fs-xs);
+  opacity: 0.92;
+}
+.hv-stat__v {
+  display: block;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.2;
 }
 .hv-card {
   display: grid;
   gap: var(--sp-2);
   margin: 0 16px 12px;
-  padding: 14px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .hv-card__head {
   display: flex;
@@ -538,49 +667,88 @@
   margin: 0;
   font-size: var(--fs-base);
 }
-.hv-sec-title {
-  margin: 12px 16px 6px;
-  color: var(--text-3);
+.hv-card__head a {
+  color: var(--primary-text);
   font-size: var(--fs-sm);
   font-weight: 600;
+  text-decoration: none;
+}
+.hv-sec-title {
+  margin: 16px 16px 8px;
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 700;
 }
 .hv-list {
-  margin: 0;
+  display: grid;
+  gap: 10px;
+  margin: 0 16px;
   padding: 0;
   list-style: none;
 }
+.hv-list .hv-row {
+  margin: 0;
+}
+/* A row is a white card: a tile (number or icon), the text, a chevron. */
 .hv-row {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
+  gap: 12px;
+  width: calc(100% - 32px);
   min-height: var(--touch);
-  padding: 12px 16px;
-  border: 0;
-  border-bottom: 1px solid var(--border);
+  margin: 0 16px 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--text);
   font: inherit;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    box-shadow var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+.hv-row:not(.is-closed):hover {
+  border-color: var(--primary-line);
+  box-shadow: var(--shadow-raise);
+}
+.hv-list .hv-row {
+  width: 100%;
 }
 .hv-row.is-closed {
+  background: var(--surface-2);
   color: var(--text-3);
+  box-shadow: none;
   cursor: not-allowed;
+}
+.hv-row > svg:last-child {
+  flex: none;
+  color: var(--text-3);
 }
 .hv-row__ic,
 .hv-row__no {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--r-md);
-  background: var(--surface-2);
   font-weight: 700;
 }
+.hv-row__ic {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.hv-row__no {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: var(--fs-md);
+}
 .hv-row__no.is-ok {
+  border-color: var(--success-line);
   background: var(--success-soft);
   color: var(--success-text);
 }
@@ -600,20 +768,31 @@
   align-items: center;
   gap: 6px;
 }
+.hv-row__main > .chip {
+  justify-self: start;
+}
+/* S11: the lesson head as a card with the way back. */
 .hv-unit-head {
   display: grid;
-  gap: 6px;
-  padding: 14px 16px 10px;
-  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  margin: 16px 16px 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .hv-back {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-sm);
+  font-weight: 600;
   text-decoration: none;
+}
+.hv-back:hover {
+  color: var(--primary-text);
 }
 .hv-members-head {
   display: grid;
@@ -628,9 +807,6 @@
   border: 0;
   background: none;
 }
-.hv-row__main > .chip {
-  justify-self: start;
-}
 
 /* S11 Bài tập tab pager (003 AC-19.10) */
 .hv-pager {
@@ -640,20 +816,45 @@
   margin: var(--sp-2) 16px var(--sp-3);
 }
 
-/* HV on a computer (V26-1): classes side by side, list rows as cards. */
+/* HV on a computer (V26-1): the content area carries the gutter, cards sit side by side. */
 @media (min-width: 1024px) {
-  .hv-shell .hv-cards {
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  .hv-shell .hv-pad,
+  .hv-shell .hv-pad-x {
+    padding-inline: 0;
+    margin-inline: 0;
   }
-  .hv-shell .hv-row,
-  .hv-shell .hv-unit-head {
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+  .hv-shell .hv-hero,
+  .hv-shell .hv-card,
+  .hv-shell .hv-unit-head,
+  .hv-shell .hv-banner {
+    margin-inline: 0;
+  }
+  .hv-shell .hv-banner {
+    margin-top: 0;
+  }
+  .hv-shell .hv-hero {
+    margin-top: 0;
+    padding: 24px;
+  }
+  .hv-shell .hv-hero__stats {
+    grid-template-columns: repeat(2, minmax(0, 240px));
+  }
+  .hv-shell .hv-sec-title {
+    margin-inline: 0;
+  }
+  .hv-shell .hv-cards {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .hv-shell .hv-list {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 12px;
+    margin-inline: 0;
   }
   .hv-shell .hv-row {
-    margin-bottom: var(--sp-2);
+    width: 100%;
+    margin-inline: 0;
   }
-  .hv-shell .hv-row:not(.is-closed):hover {
-    background: var(--surface-2);
+  .hv-shell .hv-pager {
+    margin-inline: 0;
   }
 }
