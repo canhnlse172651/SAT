@@ -2,15 +2,15 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: implementing
+status: clarified
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
 updated: 2026-11-01
-approved_by: canh
+approved_by:
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
-approved_at: 2026-11-01
-reopened_reason: V26-8 (user canh): S09 'Điểm của tôi' as two columns — left: exercise sets of ONE Bài chosen in a dropdown, right: exams of the whole course; AC-11.1 lists all sets grouped by Bài
+approved_at:
+reopened_reason: V26-10 (user canh): the 'Điểm của tôi' summary must not show the score formula — AC-13.5 requires it
 ---
 
 # Scoring and Leaderboard (Điểm & Xếp hạng)
@@ -33,7 +33,9 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
-> **Cập nhật 2026-11-01 ("Điểm của tôi" hai cột, theo người dùng — V26-8):** phân đoạn "Điểm của tôi" của S09 giữ nguyên phần tóm tắt ở trên cùng (AC-11.2, AC-13.5); bên dưới, khi màn hình rộng từ 1024 px là **hai cột cạnh nhau: trái nhóm "Bài tập", phải nhóm "Bài thi"**; hẹp hơn 1024 px hai nhóm xếp chồng, "Bài tập" trước. Nhóm "Bài tập" **không còn liệt kê mọi Bài cùng lúc**: ô chọn **"Bài"** liệt kê theo thứ tự Giáo trình các Bài có bộ bài tập được liệt kê, và nhóm chỉ hiển thị các bộ bài tập của Bài đang chọn (mỗi dòng như trước). Bài chọn sẵn là Bài đầu tiên còn bộ "Chưa làm", nếu không có thì Bài cuối cùng của ô chọn; đổi Bài thì danh sách hiển thị lại ngay, không tải lại trang, tóm tắt và nhóm "Bài thi" giữ nguyên; Bài đã chọn được giữ khi HV chuyển qua lại "Xếp hạng" / "Điểm của tôi" hoặc bấm "Làm mới". Nhóm "Bài thi" vẫn gồm mọi bài thi của khóa học, không theo Bài. Dòng "Nội dung đã ẩn" vẫn tính cho cả Lớp, ở cuối nhóm "Bài tập" dưới danh sách, không đổi theo Bài được chọn. Từ 1024 px S09 dùng toàn bộ chiều rộng vùng nội dung (NFR-5). Sửa AC-10.2, AC-11.1, AC-11.3, AC-11.6, NFR-2, NFR-5; thêm AC-11.13 – AC-11.18 và US-10. Không đánh số lại; không AC nào bị bỏ; AC-7.7, AC-11.2, AC-11.4, AC-11.7 – AC-11.12, AC-13.5 giữ nguyên câu chữ. §12 Session 2026-11-01 (V26-8 Điểm của tôi hai cột).
+> **Cập nhật 2026-11-01 (V26-10 — tóm tắt "Điểm của tôi" không có phép tính, theo người dùng):** phần tóm tắt "Điểm của tôi" trên S09 **không còn hiển thị phép tính hay công thức nào** (bỏ dòng "30% × {TB bài tập} + 70% × {TB bài thi} = {Điểm xếp hạng}", không có trọng số "30%" / "70%"); tóm tắt chỉ gồm đúng các giá trị của AC-11.2 (Điểm xếp hạng, hạng, TB bài tập + số bộ, TB bài thi + số bài, "Bộ bài tập đã nộp x/y"). Công thức và ví dụ tính chỉ còn trong mục "Cách tính điểm" (AC-13.1, không đổi). Thay AC-13.5 tại chỗ (giữ mã); sửa US-1, §8, §9, §10. Cách tính, xếp hạng và tab Xếp hạng của GV không đổi. Phần nhìn (ô số liệu nền trắng có viền, không nền xanh đen) là trình bày, không phải AC. §12 Session 2026-11-01 (V26-10 tóm tắt không phép tính).
+
+> **Cập nhật 2026-11-01 ("Điểm của tôi" hai cột, theo người dùng — V26-8):** phân đoạn "Điểm của tôi" của S09 giữ nguyên phần tóm tắt ở trên cùng (AC-11.2, AC-13.5 — nội dung tóm tắt được sửa sau đó ở V26-10); bên dưới, khi màn hình rộng từ 1024 px là **hai cột cạnh nhau: trái nhóm "Bài tập", phải nhóm "Bài thi"**; hẹp hơn 1024 px hai nhóm xếp chồng, "Bài tập" trước. Nhóm "Bài tập" **không còn liệt kê mọi Bài cùng lúc**: ô chọn **"Bài"** liệt kê theo thứ tự Giáo trình các Bài có bộ bài tập được liệt kê, và nhóm chỉ hiển thị các bộ bài tập của Bài đang chọn (mỗi dòng như trước). Bài chọn sẵn là Bài đầu tiên còn bộ "Chưa làm", nếu không có thì Bài cuối cùng của ô chọn; đổi Bài thì danh sách hiển thị lại ngay, không tải lại trang, tóm tắt và nhóm "Bài thi" giữ nguyên; Bài đã chọn được giữ khi HV chuyển qua lại "Xếp hạng" / "Điểm của tôi" hoặc bấm "Làm mới". Nhóm "Bài thi" vẫn gồm mọi bài thi của khóa học, không theo Bài. Dòng "Nội dung đã ẩn" vẫn tính cho cả Lớp, ở cuối nhóm "Bài tập" dưới danh sách, không đổi theo Bài được chọn. Từ 1024 px S09 dùng toàn bộ chiều rộng vùng nội dung (NFR-5). Sửa AC-10.2, AC-11.1, AC-11.3, AC-11.6, NFR-2, NFR-5; thêm AC-11.13 – AC-11.18 và US-10. Không đánh số lại; không AC nào bị bỏ; AC-7.7, AC-11.2, AC-11.4, AC-11.7 – AC-11.12, AC-13.5 giữ nguyên câu chữ. §12 Session 2026-11-01 (V26-8 Điểm của tôi hai cột).
 
 ## 1. Summary
 
@@ -94,13 +96,13 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 
 - US-1 (P1): Là HV, tôi muốn điểm mỗi bộ bài tập và mỗi bài thi tôi nộp được tự động quy về thang 0–100 và
   tổng hợp thành Điểm xếp hạng theo công thức 30% × TB bài tập + 70% × TB bài thi, đồng thời xem được chi tiết
-  điểm và phép tính, để công sức của tôi được ghi nhận công bằng.
+  điểm, TB bài tập, TB bài thi và mục "Cách tính điểm", để công sức của tôi được ghi nhận công bằng.
   - Why this priority: là lõi của yêu cầu "tracking điểm để leo rank"; stakeholder chốt quy tắc 30/70 ngày
     2026-10-22 và "chỉ được làm bài tập 1 lần và tính điểm 1 lần" (V11-1).
   - Independent test: lớp chưa có mục nào được tính; HV nộp bộ bài tập "Luyện từ mới" của Bài 1 (có Hạn nộp,
     tối đa 20 điểm) đạt 18/20 → "Điểm của tôi" trên S09 hiển thị "18/20 · 90%" và "90/100" trong nhóm "Bài tập"
-    khi "Bài 1 – 你好" được chọn ở ô chọn "Bài", tóm tắt "TB bài tập 90,0 (1 bộ bài tập) · TB bài thi 0,0 (0 bài thi)" và "30% × 90,0 + 70% × 0,0 =
-    27,0", Điểm xếp hạng 27,0; dòng đó không có "Làm lại" hay gợi ý cải thiện điểm.
+    khi "Bài 1 – 你好" được chọn ở ô chọn "Bài", tóm tắt "TB bài tập 90,0 (1 bộ bài tập) · TB bài thi 0,0 (0 bài thi)" và Điểm xếp hạng 27,0, không có
+    phép tính nào (V26-10); dòng đó không có "Làm lại" hay gợi ý cải thiện điểm.
 - US-2 (P1): Là HV, tôi muốn xem Bảng xếp hạng của lớp với 10 hạng đầu và vị trí của tôi, để biết mình
   đứng đâu và cần cố gắng bao nhiêu.
   - Why this priority: là bề mặt "leo rank" mà HV nhìn thấy; tạo động lực luyện tập.
@@ -320,7 +322,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - AC-13.2: THE SYSTEM SHALL hiển thị trên S09 và tab Xếp hạng thời điểm dữ liệu được tải dạng "Cập nhật lúc HH:mm · dd/mm/yyyy" theo giờ Việt Nam cùng nút "Làm mới".
 - AC-13.3: WHEN người dùng bấm "Làm mới", đổi Lớp, hoặc mở lại S09 hay tab Xếp hạng THE SYSTEM SHALL tải dữ liệu xếp hạng mới nhất của Lớp.
 - AC-13.4: IF không tải được dữ liệu xếp hạng THEN THE SYSTEM SHALL hiển thị "Không tải được bảng xếp hạng. Vui lòng thử lại." kèm nút "Thử lại" và không hiển thị danh sách cũ hoặc thiếu như thể là dữ liệu hiện tại.
-- AC-13.5: THE SYSTEM SHALL hiển thị trong phần tóm tắt "Điểm của tôi" phép tính Điểm xếp hạng bằng số liệu của chính HV dạng "30% × {TB bài tập} + 70% × {TB bài thi} = {Điểm xếp hạng}" (ví dụ "30% × 71,1 + 70% × 78,0 = 75,9").
+- AC-13.5: THE SYSTEM SHALL không hiển thị trong phần tóm tắt "Điểm của tôi" bất kỳ phép tính hay công thức nào — không có phép tính Điểm xếp hạng bằng số liệu của HV (ví dụ "30% × 71,1 + 70% × 78,0 = 75,9"), không có công thức "30% × TB bài tập + 70% × TB bài thi" và không có trọng số "30%" / "70%" — mà chỉ hiển thị các giá trị của AC-11.2; công thức Điểm xếp hạng chỉ có trong mục "Cách tính điểm" (AC-13.1).
 
 ## 6. Non-Functional Requirements
 
@@ -381,7 +383,8 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - Đầu kỳ, trước Hạn nộp đầu tiên: HV nộp sớm 1 bộ đạt 100 có TB bài tập 100,0 còn HV chưa nộp có 0,0; khi Hạn
   nộp qua, bộ đó được tính cho mọi HV (0 với người chưa nộp) và mẫu số trở nên như nhau (AC-1.6, AC-2.5).
 - Lớp chưa có bài thi nào được tính: TB bài thi = 0 nên Điểm xếp hạng tối đa 30,0 cho tới khi có bài thi được
-  tính; "Cách tính điểm" và phép tính trong tóm tắt giải thích điều này (AC-1.7, AC-13.1, AC-13.5).
+  tính; "Cách tính điểm" giải thích điều này, còn tóm tắt "Điểm của tôi" chỉ hiển thị "TB bài thi 0,0 (0 bài thi)"
+  và Điểm xếp hạng, không có phép tính (AC-1.7, AC-11.2, AC-13.1, AC-13.5).
 - Chưa có mục nào được tính: TB bài tập 0,0, TB bài thi 0,0, Điểm xếp hạng 0,0 → chưa có hạng (AC-6.3).
 - Điểm nhỏ bị làm tròn về 0,0 (ví dụ TB bài tập 0,1 và TB bài thi 0,0 → 0,03 → 0,0): HV chưa có hạng vì xếp hạng
   dùng giá trị đã làm tròn (AC-1.10, AC-6.1, AC-6.3).
@@ -497,6 +500,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - **"Điểm của tôi" hai cột (V26-8, 2026-11-01):** lựa chọn "Tất cả các Bài" hoặc chọn nhiều Bài cùng lúc trong ô
   chọn "Bài"; lọc nhóm "Bài thi" theo Bài; tổng điểm hay TB theo Bài; ghi nhớ Bài đã chọn sau khi rời S09, giữa các
   lần đăng nhập hay giữa các thiết bị; ô chọn "Bài" trong dòng mở rộng của tab Xếp hạng (GV vẫn thấy mọi Bài, AC-10.2).
+- **Tóm tắt không phép tính (V26-10, 2026-11-01):** phép tính bằng số liệu của HV, công thức hay trọng số "30%" /
+  "70%" trong phần tóm tắt "Điểm của tôi" (AC-13.5); biểu đồ hay chỉ số thống kê mới ngoài các giá trị của AC-11.2
+  (yêu cầu "kiểu Dashboard thống kê" chỉ là cách trình bày các giá trị đó).
 - **Hoãn (D3 v2, 007 hoãn):** điểm cho câu Nói, Nghe, Viết đoạn tự do; trạng thái "Chờ chấm"; chấm tay và chấm lại
   tay; số bài chờ chấm và liên kết hàng chờ chấm trên tab Xếp hạng.
 
@@ -556,12 +562,21 @@ Phụ thuộc module:
   Bài trong một danh sách (tiêu đề nhóm theo Bài, ví dụ "Bài 1 – 你好" rồi "Bài 2 – 谢谢") hoặc tìm một bộ bài tập
   không thuộc Bài được chọn sẵn cần được cập nhật (chọn Bài ở ô chọn "Bài" trước khi đọc) — `/module 008` cập nhật
   `test-cases.md`, QA (`/test-module 008`) cập nhật kịch bản.
+- **Tóm tắt không phép tính (V26-10, 2026-11-01)** — chỉ ảnh hưởng phần tóm tắt "Điểm của tôi" của S09; cách tính,
+  xếp hạng, "Cách tính điểm" (AC-13.1, kể cả ví dụ tính), tab Xếp hạng của GV và dữ liệu cho 009, 011 không đổi.
+  Prototype `specs/screen-flow-design.html` S09 cần bỏ dòng phép tính trong tóm tắt; khi lệch, spec này là chuẩn.
+  Kiểm thử: các ca kiểm thử trong `test-cases.md` và kịch bản đã lưu của 008 khẳng định dòng phép tính trong tóm tắt
+  (TC-001 trích AC-13.5 và chờ "30% × 90,0 + 70% × 0,0 = 27,0"; TC-005 chờ phép tính "30% × 75,7 + 70% × 75,0 =
+  75,2") cần được cập nhật để khẳng định tóm tắt **không** có phép tính hay trọng số nào và vẫn có các giá trị của
+  AC-11.2; TC-059 (AC-13.1, công thức trong "Cách tính điểm") giữ nguyên — `/module 008` cập nhật `test-cases.md`,
+  QA (`/test-module 008`) cập nhật kịch bản.
 
 ## 11. Open Questions
 
 Không còn câu hỏi mở (2026-11-01). Q-1, Q-2 và Q-3 đã đóng — xem §12 (Session 2026-10-22 (điểm 30/70), Session
 2026-10-19 và Session 2026-10-29). V26-8 không mở câu hỏi mới; các giả định của phiên đó ghi ở §12 Session
-2026-11-01 (V26-8 Điểm của tôi hai cột).
+2026-11-01 (V26-8 Điểm của tôi hai cột). V26-10 không mở câu hỏi mới; xem §12 Session 2026-11-01 (V26-10 tóm tắt
+không phép tính).
 
 ## 12. Clarifications Log
 
@@ -725,3 +740,13 @@ Yêu cầu người dùng (stakeholder canh, nguyên văn): "Phần xếp hạng
 - Q: Lớp chưa có bộ bài tập nào để liệt kê? → A: Hiển thị "Lớp chưa có bài tập nào để tính điểm." thay cho ô chọn "Bài" và danh sách; dòng "Nội dung đã ẩn" vẫn hiển thị khi k > 0 (AC-11.6, AC-11.3). (source: user canh 2026-11-01)
 - Q: "Trang xếp hạng đang không full page" — cần đổi gì trong spec? → A: Không NFR nào trước đây giới hạn chiều rộng S09; bổ sung vào NFR-5 điều kiện đo được: từ 1024 px S09 dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không cuộn ngang ở 360–1920 px. Phần còn lại là trình bày, không cần AC. (source: user canh 2026-11-01)
 - Q: Tab Xếp hạng của GV có ô chọn "Bài" không? → A: Không; dòng mở rộng vẫn chia theo mọi Bài; AC-10.2 chỉ viết lại để không còn dẫn chiếu cách nhóm cũ của AC-11.1 (§9). (source: assumption — yêu cầu chỉ nói về "tab điểm của tôi" của HV)
+
+### Session 2026-11-01 (V26-10 tóm tắt không phép tính)
+
+Yêu cầu người dùng (stakeholder canh, nguyên văn): "section sumury điểm của xếp hạng. Thiết kế theo kiểu hiện đại và Dashboard thống kê hơn. Và không show công thức tính điểm. Về màu sắc thì bỏ background xanh đen. Chỉ dùng border theo section là dc." Thay AC-13.5 tại chỗ (giữ mã, không đánh số lại, không AC nào bị bỏ); sửa US-1, §8, §9, §10, §11. AC-11.2 và AC-13.1 giữ nguyên câu chữ. Các câu trả lời trước đó nhắc "phép tính trong tóm tắt" (Session 2026-10-22, Session 2026-11-01 V26-8) là lịch sử, được thay bởi phiên này. Quyết định V26-10 trong `docs/steering/decisions.md`.
+
+- Q: Phần tóm tắt "Điểm của tôi" còn hiển thị phép tính bằng số liệu của HV ("30% × 71,1 + 70% × 78,0 = 75,9") không? → A: Không; AC-13.5 thay bằng: tóm tắt không hiển thị phép tính hay công thức nào, chỉ các giá trị của AC-11.2 (Điểm xếp hạng, hạng, TB bài tập + số bộ, TB bài thi + số bài, "Bộ bài tập đã nộp x/y") (AC-13.5, AC-11.2). (source: user canh 2026-11-01 "không show công thức tính điểm")
+- Q: HV còn xem được công thức ở đâu? → A: Chỉ trong mục "Cách tính điểm" (nút ⓘ trên S09 và trên tab Xếp hạng), không đổi, kể cả ví dụ tính chung (AC-13.1). Mục tiêu "Điểm minh bạch, tự kiểm tra được" (§2, AC-1.5) vẫn đạt: HV tính lại được Điểm xếp hạng từ TB bài tập, TB bài thi hiển thị trong tóm tắt và quy tắc trong "Cách tính điểm". (source: user canh 2026-11-01; giữ "Cách tính điểm": assumption — yêu cầu chỉ nói về phần tóm tắt, bỏ luôn công thức chung sẽ làm mất minh bạch của REQ-13)
+- Q: Nhãn trọng số như "TB bài tập (30%)" / "TB bài thi (70%)" trong tóm tắt có được không? → A: Không; trọng số là một phần của công thức, nên tóm tắt không có "30%" / "70%" (AC-13.5). (source: assumption — cách hiểu thận trọng của "không show công thức"; tóm tắt giữ đúng nội dung AC-11.2)
+- Q: "Thiết kế kiểu hiện đại, Dashboard thống kê, bỏ nền xanh đen, chỉ dùng viền theo section" có đổi AC nào không? → A: Không; đó là cách trình bày (các giá trị của AC-11.2 dạng ô số liệu nền trắng có viền, không nền xanh đen) — áp cho tóm tắt S09 và thẻ lớp S02 (003), ghi ở quyết định V26-10; không thêm biểu đồ hay chỉ số mới (§9). (source: user canh 2026-11-01)
+- Q: Tab Xếp hạng của GV có đổi không? → A: Không; GV vẫn có cột TB bài tập, TB bài thi, Điểm xếp hạng và "Cách tính điểm" (AC-10.1, AC-13.1). (source: assumption — yêu cầu chỉ nói về phần tóm tắt điểm của HV)
