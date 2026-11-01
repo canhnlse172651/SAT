@@ -16,3 +16,5 @@ export * from './classes.js';
 export * from './exercise-api.js';
 export * from './exams.js';
 export * from './scoring.js';
+export * from './chibi.js';
+export * from './profile.js';

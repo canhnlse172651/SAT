@@ -11,7 +11,7 @@ AC-12.3 wait for 009 to build T15 (plan.md); T006 covers them on T11.
 
 ## Phase 1: Foundation
 
-- [ ] T001 [foundation] Shared contracts: chibi catalogue (8-colour palette, slots and options in display order, default figure, starter sets for Nam / Nữ), `figureSchema` (every slot required, colour only for Tóc / Áo / Quần · Váy), compact `encodeFigure` / `decodeFigure`, `describeFigure` alt text; profile DTO schemas, messages, `initialsOf`, `avatarColorIndex`, photo limits — Vitest first (AC-16.5, AC-17.4, AC-7.2, NFR-10) — files: `packages/shared/src/chibi.ts`, `packages/shared/src/chibi.test.ts`, `packages/shared/src/profile.ts`, `packages/shared/src/profile.test.ts`, `packages/shared/src/index.ts`
+- [x] T001 [foundation] Shared contracts: chibi catalogue (8-colour palette, slots and options in display order, default figure, starter sets for Nam / Nữ), `figureSchema` (every slot required, colour only for Tóc / Áo / Quần · Váy), compact `encodeFigure` / `decodeFigure`, `describeFigure` alt text; profile DTO schemas, messages, `initialsOf`, `avatarColorIndex`, photo limits — Vitest first (AC-16.5, AC-17.4, AC-7.2, NFR-10) — files: `packages/shared/src/chibi.ts`, `packages/shared/src/chibi.test.ts`, `packages/shared/src/profile.ts`, `packages/shared/src/profile.test.ts`, `packages/shared/src/index.ts`
 
 ## Phase 2: S10 wall (US-1, US-2, US-9)
 
