@@ -204,7 +204,7 @@ export function Podium({
                 >
                   <span className="rk-bubble__who">
                     <span className="rk-bubble__name">{c.name}</span>
-                    {c.me && <span> (bạn)</span>}
+                    {c.me && <span>{' (bạn)'}</span>}
                   </span>
                   <span className="rk-bubble__pts num">{formatScore(c.score)} điểm</span>
                 </span>

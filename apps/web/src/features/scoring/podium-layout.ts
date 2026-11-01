@@ -36,7 +36,7 @@ const LABEL_W_PX = 220;
 /** The name-and-score bubble over each crowd figure (V26-24, AC-7.12): height incl. its tip, in px. */
 export const BUBBLE_H_PX = 44;
 /** Its widest (px): a bit narrower on a phone-wide stage so more fit side by side (the name is cut with "…", AC-7.25). */
-export const bubbleWidth = (stageW: number) => (stageW < 560 ? 92 : 112);
+export const bubbleWidth = (stageW: number) => (stageW < 560 ? 84 : 88);
 /** Frame margin (px); a small class is not zoomed in beyond a frame this tall (world units). */
 const EDGE_PX = 12;
 const MIN_FRAME_H = 7.2;

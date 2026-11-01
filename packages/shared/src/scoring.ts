@@ -183,7 +183,7 @@ export const learnRankingSchema = z.object({
   /**
    * V26-19 3D stage: figure codes (`encodeFigure`, null = default figure) of every HV counted in N — the first three
    * `top` rows on the podium, everyone else in class-join order with whether it is the viewer and, for the bubble over
-   * the head (V26-24, AC-7.12), the display name and Điểm xếp hạng (0 when unranked) — no id, email, avatar or rank (NFR-7).
+   * the head (V26-24, AC-7.12), the short name (`shortName`, V26-25) and Điểm xếp hạng (0 when unranked) — no id, email, avatar or rank (NFR-7).
    */
   figures: z.object({
     podium: z.array(z.string().nullable()),
