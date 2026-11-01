@@ -69,9 +69,23 @@
   gap: var(--sp-4);
   min-width: 0;
 }
+/* The right column fits the window and never runs below it — from the first paint, where it starts under the GV top
+   bar (60 px), the content padding (24 px) and the page head (~84 px) — scrolling inside; the actions card stays at
+   its bottom. */
 .xm-side {
   position: sticky;
-  top: var(--sp-4);
+  top: 0;
+  max-height: calc(100dvh - 60px - 24px - 84px - var(--sp-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: var(--sp-3);
+  scrollbar-gutter: stable;
+}
+.xm-side > .xm-acts {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-shadow: 0 -6px 14px -10px rgba(27, 35, 51, 0.35);
 }
 .xm-h {
   display: flex;
