@@ -876,7 +876,7 @@
   /* AC-9.16: the question card — head row, the question, foot row. */
   .xm-take--wide > .xm-scroll {
     grid-area: main;
-    gap: var(--sp-3);
+    gap: 0;
     padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--r-lg);
@@ -925,8 +925,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* No gap between the card's parts; a notice keeps its own space above. */
   .xm-take--wide .cls-callout {
-    margin: 0 var(--sp-4);
+    margin: var(--sp-3) var(--sp-4) 0;
   }
   /* The card carries the frame; the question inside loses its own, and its "Câu n" strip (the head row names it). */
   .xm-take--wide .xm-question {
