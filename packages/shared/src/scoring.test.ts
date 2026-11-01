@@ -138,27 +138,51 @@ describe('008 V26-19 stage data on S09 (AC-7.8 … AC-7.12, NFR-7)', () => {
     loadedAt: '2026-11-01T00:00:00.000Z',
   };
 
-  it('carries podium figure codes and a crowd of { figure, me } without ids', () => {
+  it('carries podium figure codes and a crowd of { figure, me, name, score } without ids (V26-24, AC-7.12)', () => {
     const r = learnRankingSchema.parse({
       ...base,
       figures: {
         podium: ['1513043014'],
         crowd: [
-          { figure: null, me: true },
-          { figure: '0002000000', me: false },
+          { figure: null, me: true, name: 'An', score: 0 },
+          { figure: '0002000000', me: false, name: 'Bình', score: 41.5 },
         ],
       },
     });
     expect(r.figures.crowd).toHaveLength(2);
-    expect(Object.keys(r.figures.crowd[0] ?? {})).toEqual(['figure', 'me']);
+    expect(Object.keys(r.figures.crowd[1] ?? {}).sort()).toEqual(['figure', 'me', 'name', 'score']);
+    expect(r.figures.crowd[1]).toMatchObject({ name: 'Bình', score: 41.5 });
   });
 
-  it('drops anything else a crowd entry might carry (NFR-7)', () => {
+  it('drops anything else a crowd entry might carry: no id, email, avatar or rank (NFR-7)', () => {
     const r = learnRankingSchema.parse({
       ...base,
-      figures: { podium: [], crowd: [{ figure: null, me: false, id: 'x', name: 'Bình' }] },
+      figures: {
+        podium: [],
+        crowd: [
+          {
+            figure: null,
+            me: false,
+            name: 'Bình',
+            score: 3,
+            id: 'x',
+            email: 'b@x.vn',
+            avatarUrl: '/a',
+            rank: 12,
+          },
+        ],
+      },
     });
-    expect(r.figures.crowd[0]).toEqual({ figure: null, me: false });
+    expect(r.figures.crowd[0]).toEqual({ figure: null, me: false, name: 'Bình', score: 3 });
+  });
+
+  it('refuses a crowd entry without a name or score', () => {
+    expect(() =>
+      learnRankingSchema.parse({
+        ...base,
+        figures: { podium: [], crowd: [{ figure: null, me: false }] },
+      }),
+    ).toThrow();
   });
 
   it('gives each top row an avatar address or null (011 AC-12.1)', () => {

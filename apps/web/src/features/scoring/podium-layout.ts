@@ -18,26 +18,35 @@ export const BLOCK_D = 1.5;
 export const CROWD_SCALE = 0.8;
 export const JUMP = 0.55;
 export const FIGURE_TOP = 2.3;
-/** Below this stage width (px) the stage height follows its content. */
-export const NARROW_PX = 600;
+/** Below this stage width (px) the stage height follows its content: a fixed height would leave figures and bubbles tiny. */
+export const NARROW_PX = 900;
 /** Half the width a podium figure needs (the champion's cup sticks out). */
 const POD_FIG_HALF = 1.05;
 /** The free box each crowd figure keeps around itself (figure units). */
 const CROWD_BOX_W = 1.5;
 const CROWD_BOX_H = 2.6;
+/** World height of a crowd figure's box: its bubble stands on top of it. */
+export const CROWD_BOX_TOP = CROWD_BOX_H * CROWD_SCALE;
 /** Clear space between neighbouring crowd boxes (world units, across / up the screen). */
 const CROWD_GAP_U = 0.08;
 const CROWD_GAP_V = 0.12;
-/** Labels over the podium heads (height incl. tip, widest) and the "Bạn" tag, in px. */
+/** Labels over the podium heads (height incl. tip, widest), in px. */
 const LABEL_PX = 92;
 const LABEL_W_PX = 220;
-const ME_TAG_PX = 30;
+/** The name-and-score bubble over each crowd figure (V26-24, AC-7.12): height incl. its tip, in px. */
+export const BUBBLE_H_PX = 44;
+/** Its widest (px): a bit narrower on a phone-wide stage so more fit side by side (the name is cut with "…", AC-7.25). */
+export const bubbleWidth = (stageW: number) => (stageW < 560 ? 92 : 112);
 /** Frame margin (px); a small class is not zoomed in beyond a frame this tall (world units). */
 const EDGE_PX = 12;
 const MIN_FRAME_H = 7.2;
 /** A narrow stage stays within these heights (px). */
 const NARROW_MIN_PX = 380;
-const NARROW_MAX_PX = 900;
+const NARROW_MAX_PX = 4000;
+/** Never zoom out further than this (px per world unit): a big class makes the stage taller instead of tiny. */
+const MIN_SCALE = 26;
+/** A narrow stage never zooms in further than this, so a tablet-wide stage does not blow the figures up. */
+const MAX_NARROW_SCALE = 40;
 /** At most this many crowd rows stand in front of the podium. */
 const FRONT_ROWS = 3;
 
@@ -69,23 +78,28 @@ const placeCache = new Map<string, Place[]>();
  * little in front of it — like a real crowd, within a band of half-width `half`. Each small cell of the floor offers one
  * place at a fixed random point; places are taken nearest the podium (`core`) first, with a little random slack so the
  * ring is uneven, in class-join order. A place is skipped when its figure (plus a small gap) would hide behind, or hide,
- * the podium, a podium figure, a label or another figure (`blocked`), so every outfit shows whole. `meTag` is the extra
- * height the viewer's "Bạn" tag needs. Returns the feet points on the screen plane and the boxes taken.
+ * the podium, a podium figure, a label, another figure or a bubble (`blocked`), so every outfit shows whole; each figure
+ * also keeps room for its name-and-score bubble over the head (`bubble`, world units — V26-24, AC-7.26). Returns the feet
+ * points on the screen plane and the boxes taken.
  */
 function arrangeCrowd(
   count: number,
-  meIndex: number,
   half: number,
   core: Box,
   blocked: readonly Box[],
-  meTag: number,
+  bubble: { w: number; h: number },
+  frontFirst = false,
 ): { spots: { u: number; v: number }[]; boxes: Box[] } {
   const w = CROWD_BOX_W * CROWD_SCALE;
   const hgt = CROWD_BOX_H * CROWD_SCALE * COS;
   const cu = w * 0.4;
   const cv = hgt * 0.22;
-  const reach = half - w / 2;
-  const front = -FRONT_ROWS * ((hgt + CROWD_GAP_V) / 2);
+  const reach = Math.max(0, half - Math.max(w, bubble.w) / 2);
+  // A narrow stage has no room beside the podium: there the crowd stands in front of it (below it on screen) first, so the
+  // top 3 show at the top of the stage, and only then behind it.
+  const front = frontFirst
+    ? -(count + FRONT_ROWS) * (hgt + bubble.h + CROWD_GAP_V)
+    : -FRONT_ROWS * ((hgt + CROWD_GAP_V) / 2);
   const pu = CROWD_GAP_U / 2;
   const pv = CROWD_GAP_V / 2;
   /** How far a place is from the podium. */
@@ -93,10 +107,10 @@ function arrangeCrowd(
     const mid = v + hgt / 2;
     const dx = Math.max(0, Math.abs(u) - core.u1);
     const dy = Math.max(0, core.v0 - mid, mid - core.v1);
-    return Math.hypot(dx, dy);
+    return Math.hypot(dx, frontFirst && mid > core.v1 ? dy * 4 + 1e3 : dy);
   };
   for (let depth = 8 * hgt; ; depth += 6 * hgt) {
-    const key = `${reach.toFixed(3)}|${depth.toFixed(3)}|${core.v1.toFixed(3)}`;
+    const key = `${reach.toFixed(3)}|${depth.toFixed(3)}|${core.v1.toFixed(3)}|${front.toFixed(3)}|${frontFirst}`;
     let places = placeCache.get(key);
     if (!places) {
       places = [];
@@ -117,24 +131,34 @@ function arrangeCrowd(
     const taken: Box[] = [...blocked];
     for (const { u, v } of places) {
       if (spots.length >= count) break;
-      const tag = spots.length === meIndex ? meTag : 0;
-      const box = { u0: u - w / 2, u1: u + w / 2, v0: v, v1: v + hgt + tag };
-      const room = { u0: box.u0 - pu, u1: box.u1 + pu, v0: box.v0 - pv, v1: box.v1 + pv };
-      if (taken.some((t) => overlaps(t, room))) continue;
+      const body = { u0: u - w / 2, u1: u + w / 2, v0: v, v1: v + hgt };
+      const tip = {
+        u0: u - bubble.w / 2,
+        u1: u + bubble.w / 2,
+        v0: v + hgt,
+        v1: v + hgt + bubble.h,
+      };
+      const rooms = [body, tip].map((b) => ({
+        u0: b.u0 - pu,
+        u1: b.u1 + pu,
+        v0: b.v0 - pv,
+        v1: b.v1 + pv,
+      }));
+      if (rooms.some((r) => taken.some((t) => overlaps(t, r)))) continue;
       spots.push({ u, v });
-      boxes.push(box);
-      taken.push(room);
+      boxes.push(body, tip);
+      taken.push(...rooms);
     }
-    if (spots.length >= count || depth > 400) return { spots, boxes };
+    // enough floor for everyone even one per row (fixed-px bubbles take more world room as the zoom drops)
+    if (spots.length >= count || depth > (count + 8) * (hgt + bubble.h + CROWD_GAP_V))
+      return { spots, boxes };
   }
 }
 
-/** Who is on the stage: which podium columns (2nd, 1st, 3rd) have a figure and its rank, the crowd size, the viewer in it. */
+/** Who is on the stage: which podium columns (2nd, 1st, 3rd) have a figure and its rank and the crowd size. */
 export interface StageCast {
   columns: readonly ({ rank: number } | null)[];
   crowd: number;
-  /** The viewer's index in the crowd, or -1. */
-  meIndex: number;
 }
 export interface StagePlan {
   /** Zoom: CSS px per world unit. */
@@ -206,7 +230,14 @@ function arrange(cast: StageCast, half: number, scale: number, w: number) {
     v0: (-BLOCK_D / 2) * SIN,
     v1: Math.max(...cols.map((c, i) => (c.figure ? headY(i, c.rank) : c.h) * COS)),
   };
-  const crowd = arrangeCrowd(cast.crowd, cast.meIndex, half, core, blocked, ME_TAG_PX / scale);
+  const crowd = arrangeCrowd(
+    cast.crowd,
+    half,
+    core,
+    blocked,
+    { w: bubbleWidth(w) / scale, h: BUBBLE_H_PX / scale },
+    w < NARROW_PX,
+  );
   let bottom = (-BLOCK_D / 2) * SIN - 0.25;
   let side = SPACING + BLOCK_W / 2;
   for (const b of crowd.boxes) {
@@ -219,47 +250,65 @@ function arrange(cast: StageCast, half: number, scale: number, w: number) {
 
 const MIN_HALF = SPACING + BLOCK_W / 2 + 0.6;
 
-/** The plan of a narrow stage `w` px wide at its full width, and the height (px) it needs for that. */
+/**
+ * A narrow stage (phones) uses its full width: the zoom makes the podium fill it (never below MIN_SCALE), the crowd band is
+ * the whole width, and the height follows. One pass, so it always ends quickly.
+ */
 function narrowPlan(cast: StageCast, w: number) {
-  let scale = (w - 2 * EDGE_PX) / (2 * (SPACING + BLOCK_W / 2));
-  let plan = arrange(cast, MIN_HALF, scale, w);
-  for (let pass = 0; pass < 3; pass += 1) {
-    scale = (w - 2 * EDGE_PX) / (2 * plan.side);
-    plan = arrange(cast, MIN_HALF, scale, w);
-  }
+  const scale = Math.min(
+    MAX_NARROW_SCALE,
+    Math.max(MIN_SCALE, (w - 2 * EDGE_PX) / (2 * (SPACING + BLOCK_W / 2))),
+  );
+  const half = (w - 2 * EDGE_PX) / (2 * scale); // the whole width, bubbles included
+  const plan = arrange(cast, half, scale, w);
   const height = Math.round(
     Math.min(
       Math.max(scale * (plan.top - plan.bottom) + 2 * EDGE_PX, NARROW_MIN_PX),
       NARROW_MAX_PX,
     ),
   );
-  return height;
+  return { plan, scale, height };
 }
 
 /**
- * The height (px) a stage `w` px wide must have: on a narrow stage (phones) it follows the content so the figures keep the
- * full width rather than shrinking; null on a wide stage, whose height is fixed by CSS.
+ * The height (px) a stage `w` px wide must have: on a narrow stage it follows the content so the figures keep the full
+ * width rather than shrinking; null on a wide stage, whose height is fixed by CSS.
  */
 export function stageHeight(cast: StageCast, w: number): number | null {
-  return w > 0 && w < NARROW_PX ? narrowPlan(cast, w) : null;
+  return w > 0 && w < NARROW_PX ? narrowPlan(cast, w).height : null;
 }
 
-/** The arrangement that shows everything largest in a `w` × `h` px stage: the crowd band is widened step by step. */
+/**
+ * The arrangement that shows everything largest in a `w` × `h` px stage. Narrow: the full-width plan of `stageHeight`.
+ * Wide: the crowd band is widened step by step (a bounded number of tries), zooming out to fit but never below MIN_SCALE.
+ */
 export function planStage(cast: StageCast, w: number, h: number): StagePlan {
+  const pack = (plan: ReturnType<typeof arrange>, scale: number): StagePlan => ({
+    scale,
+    spots: plan.spots,
+    lifts: plan.lifts,
+    mid: (plan.top + plan.bottom) / 2,
+  });
+  if (w < NARROW_PX) {
+    const { plan, scale } = narrowPlan(cast, w);
+    return pack(plan, scale);
+  }
   const step = CROWD_BOX_W * CROWD_SCALE + CROWD_GAP_U;
   let best: { plan: ReturnType<typeof arrange>; scale: number } | null = null;
   let worse = 0;
-  for (let half = MIN_HALF, i = 0; i < 80 && worse < 6; half += step, i += 1) {
-    let scale = h / MIN_FRAME_H;
+  for (let half = MIN_HALF, i = 0; i < 24 && worse < 4; half += step, i += 1) {
+    let scale = Math.max(MIN_SCALE, h / MIN_FRAME_H);
     let plan = arrange(cast, half, scale, w);
-    for (let pass = 0; pass < 3; pass += 1) {
+    // Labels and bubbles keep their px size, so their room in the world grows as the zoom drops: zoom out until the plan
+    // made at this zoom fits at this zoom (or MIN_SCALE is reached).
+    for (let pass = 0; pass < 5; pass += 1) {
       const next = Math.min(
         (w - 2 * EDGE_PX) / (2 * plan.side),
         (h - 2 * EDGE_PX) / (plan.top - plan.bottom),
         h / MIN_FRAME_H,
       );
-      if (Math.abs(next - scale) < 0.25) break;
-      scale = next;
+      if (next >= scale - 1e-3 || scale <= MIN_SCALE) break;
+      scale = Math.max(MIN_SCALE, next * 0.97);
       plan = arrange(cast, half, scale, w);
     }
     if (!best || scale > best.scale + 0.01) {
@@ -267,11 +316,9 @@ export function planStage(cast: StageCast, w: number, h: number): StagePlan {
       worse = 0;
     } else worse += 1;
   }
-  const { plan, scale } = best ?? {
-    plan: arrange(cast, MIN_HALF, h / MIN_FRAME_H, w),
-    scale: h / MIN_FRAME_H,
-  };
-  return { scale, spots: plan.spots, lifts: plan.lifts, mid: (plan.top + plan.bottom) / 2 };
+  return best
+    ? pack(best.plan, best.scale)
+    : pack(arrange(cast, MIN_HALF, MIN_SCALE, w), MIN_SCALE);
 }
 
 const HEIGHT_KEY = 'sat.podium.height';

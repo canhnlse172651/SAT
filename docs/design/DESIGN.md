@@ -135,7 +135,11 @@ looks down at 28°, so back rows keep their size; classmates stand loosely scatt
 and a little in front), like a real crowd: each floor cell offers one place at a fixed random point (same on every load
 and resize), places nearest the podium go first with some random slack, each figure faces a slightly different way, and a place is skipped whenever a figure would be hidden by the podium, a top-3 figure,
 a label or another figure, so every outfit shows whole; the camera zooms to fit. On a narrow stage the rank-1 label rises
-above the other two. "Vị trí của tôi" sits after the list in the page flow (not pinned). Loading never jumps: the placement math lives in
+above the other two. V26-24: every crowd figure carries a small surface bubble
+(`--fs-2xs`, max 112 px, 92 px on a stage under 560 px; the viewer's in `--me-wash` / `--me-line`) with the name (cut with
+"…", "(bạn)" always whole) and "x,x điểm"; the layout keeps each bubble's room free, so nothing overlaps. Below 900 px of
+stage width the zoom fills the width (26–40 px per unit), the crowd stands in front of the podium first (top 3 at the
+top) and the stage grows to its content; a wide stage never zooms out below 26 px per unit. "Vị trí của tôi" sits after the list in the page flow (not pinned). Loading never jumps: the placement math lives in
 `podium-layout.ts` (no three.js), so the stage takes its final height before the 3D code arrives; until the figures
 stand, canvas, labels and the motion button keep their room but stay invisible, then fade in together; the loading
 placeholder takes the last stage height seen at this window width. The canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:

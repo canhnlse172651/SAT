@@ -30,9 +30,10 @@ function writeMotion(v: 'on' | 'off') {
 }
 
 /**
- * The S09 stage (008 REQ-7, V26-12 … V26-19). With WebGL: every HV counted in N as their own chibi figure — the first three
+ * The S09 stage (008 REQ-7, V26-12 … V26-24). With WebGL: every HV counted in N as their own chibi figure — the first three
  * rows on the podium with a label over each head (avatar, name, score, medal badge, link to the profile — AC-7.1, AC-7.4,
- * AC-7.6), everyone else around the podium without labels except "Bạn" over the viewer (AC-7.10 … AC-7.12). The canvas is
+ * AC-7.6), everyone else around the podium with a small bubble over the head: name (+ "(bạn)" for the viewer) and Điểm
+ * xếp hạng, not tappable, never covering anything (AC-7.10, AC-7.12, AC-7.22 – AC-7.27). Canvas and bubbles are
  * decorative (`aria-hidden`); `data-figures` lists the drawn figure codes for QA (podium, then crowd; "-" = default).
  * Animation follows the device's "reduce motion" setting until the viewer presses "Phát hoạt ảnh" / "Dừng hoạt ảnh"
  * (WCAG 2.2.2), and stops itself on a device too slow for it (AC-7.14). Without WebGL: the plain cards (AC-7.13).
@@ -63,7 +64,7 @@ export function Podium({
     const r = rows[i];
     return r ? `${r.rank}:${figures.podium[k] ?? '-'}` : '0';
   }).join(',');
-  const crowdKey = figures.crowd.map((c) => `${c.figure ?? '-'}${c.me ? '*' : ''}`).join(',');
+  const crowdKey = figures.crowd.map((c) => c.figure ?? '-').join(',');
   const stage = canWebGL() && !failed;
 
   // Size the stage before the 3D code arrives (a phone stage follows its content), so nothing jumps when it does.
@@ -76,7 +77,6 @@ export function Podium({
         return rank ? { rank } : null;
       }),
       crowd: crowdKey ? crowdKey.split(',').length : 0,
-      meIndex: crowdKey ? crowdKey.split(',').findIndex((c) => c.endsWith('*')) : -1,
     };
     const want = stageHeight(cast, el.clientWidth);
     el.style.height = want === null ? '' : `${want}px`;
@@ -94,11 +94,7 @@ export function Podium({
         : null;
     });
     const crowd = crowdKey
-      ? crowdKey.split(',').map((c) => {
-          const me = c.endsWith('*');
-          const code = me ? c.slice(0, -1) : c;
-          return { figure: drawableOf(code === '-' ? null : code), me };
-        })
+      ? crowdKey.split(',').map((c) => ({ figure: drawableOf(c === '-' ? null : c) }))
       : [];
     import('./podium-scene')
       .then((m) => {
@@ -194,16 +190,28 @@ export function Podium({
               </Link>
             );
           })}
-          {floating && anchors.me && (
-            <span
-              className="rk-me-tag"
-              data-x={anchors.me.x}
-              style={{ left: `${anchors.me.x}px`, top: `${anchors.me.y}px` }}
-            >
-              Bạn
-            </span>
-          )}
         </div>
+        {floating && (
+          <div className="rk-bubbles" aria-hidden="true">
+            {figures.crowd.map((c, i) => {
+              const at = anchors.crowd[i];
+              if (!at) return null;
+              return (
+                <span
+                  key={i}
+                  className={`rk-bubble${c.me ? ' rk-bubble--me' : ''}`}
+                  style={{ left: `${at.x}px`, top: `${at.y}px`, maxWidth: `${anchors.bubbleW}px` }}
+                >
+                  <span className="rk-bubble__who">
+                    <span className="rk-bubble__name">{c.name}</span>
+                    {c.me && <span> (bạn)</span>}
+                  </span>
+                  <span className="rk-bubble__pts num">{formatScore(c.score)} điểm</span>
+                </span>
+              );
+            })}
+          </div>
+        )}
       </div>
       {stage && (
         <div className="rk-stage__bar">

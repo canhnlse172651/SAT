@@ -46,11 +46,12 @@ import {
   BLOCK_H,
   BLOCK_W,
   COS,
+  CROWD_BOX_TOP,
   CROWD_SCALE,
-  FIGURE_TOP,
   SIN,
   SPACING,
   type StageCast,
+  bubbleWidth,
   hash,
   headY,
   planStage,
@@ -62,10 +63,9 @@ export interface PodiumColumn {
   rank: number;
   figure: DrawableFigure;
 }
-/** A classmate around the podium: only the figure and whether it is the viewer (NFR-7). */
+/** A classmate around the podium: only the figure (names and scores are HTML bubbles that `Podium` draws). */
 export interface CrowdMember {
   figure: DrawableFigure;
-  me: boolean;
 }
 /** Where a label goes: the point just above a figure's head (at the top of its jump), in canvas CSS pixels. */
 export interface Anchor {
@@ -74,8 +74,10 @@ export interface Anchor {
 }
 export interface StageAnchors {
   podium: (Anchor | null)[];
-  /** The viewer's own figure in the crowd ("Bạn", AC-7.12), when not on the podium. */
-  me: Anchor | null;
+  /** Over each crowd figure, in crowd order: the bottom middle of its name-and-score bubble (V26-24, AC-7.12). */
+  crowd: Anchor[];
+  /** The widest a bubble may be (px), as the layout reserved it. */
+  bubbleW: number;
 }
 export interface PodiumHandle {
   setPlaying(on: boolean): void;
@@ -329,7 +331,7 @@ export function mountPodium(
     const blob = shadowBlob(p.ink, 0.3);
     blob.position.y = 0.004;
     scene.add(body, blob);
-    return { body, blob, me: m.me, ph: (i * 0.73) % TAU, x: 0, z: 0, scale: 1 };
+    return { body, blob, ph: (i * 0.73) % TAU, x: 0, z: 0, scale: 1 };
   });
 
   // the podium has a fixed size in the world; the camera zooms to fit it and the crowd
@@ -346,7 +348,6 @@ export function mountPodium(
   const cast: StageCast = {
     columns: cols.map((c) => (c.figure && c.rank !== null ? { rank: c.rank } : null)),
     crowd: people.length,
-    meIndex: people.findIndex((m) => m.me),
   };
 
   const point = new Vector3();
@@ -394,9 +395,12 @@ export function mountPodium(
     const podium = cols.map((c, i) =>
       c.figure ? project(c.col.position.x, headY(i, c.rank) + (plan.lifts[i] ?? 0) / COS, 0) : null,
     );
-    const mine = cast.meIndex >= 0 ? people[cast.meIndex] : undefined;
-    const me = mine ? project(mine.x, (FIGURE_TOP + 0.08) * mine.scale, mine.z) : null;
-    options.onAnchors({ podium, me });
+    // the bubble sits on top of the figure's own box (podium-layout keeps that room free)
+    const crowdAnchors = people.map((m) => {
+      const feet = project(m.x, 0, m.z);
+      return { x: feet.x, y: feet.y - CROWD_BOX_TOP * COS * scale };
+    });
+    options.onAnchors({ podium, crowd: crowdAnchors, bubbleW: bubbleWidth(w) });
   };
 
   const render = () => renderer.render(scene, camera);

@@ -615,19 +615,60 @@
   }
 }
 
-/* V26-19: "Bạn" over the viewer's own figure in the crowd (AC-7.12) */
-.rk-stage--3d.is-ready .rk-me-tag {
+/* V26-24: a small bubble over each crowd figure — name (+ "(bạn)") and Điểm xếp hạng (AC-7.12, AC-7.22 – AC-7.27). Its
+   size matches BUBBLE_W_PX / BUBBLE_H_PX in podium-layout.ts, which keeps that room free; it sits on its anchor. */
+.rk-bubbles {
   position: absolute;
-  padding: 2px 10px;
-  border-radius: var(--r-pill);
-  background: var(--primary);
-  color: var(--on-dark);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  box-shadow: var(--shadow-raise);
-  transform: translate(-50%, calc(-100% - 6px));
+  inset: 0;
   pointer-events: none;
 }
-.rk-stage--3d:not(.is-ready) .rk-me-tag {
-  display: none;
+.rk-bubble {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 112px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font-size: var(--fs-2xs);
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 6px));
+}
+.rk-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.rk-bubble--me,
+.rk-bubble--me::after {
+  border-color: var(--me-line);
+  background: var(--me-wash);
+}
+.rk-bubble__who {
+  display: flex;
+  max-width: 100%;
+  font-weight: 600;
+}
+.rk-bubble__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rk-bubble__who > span:last-child:not(.rk-bubble__name) {
+  flex: none;
+}
+.rk-bubble__pts {
+  color: var(--text-2);
 }
