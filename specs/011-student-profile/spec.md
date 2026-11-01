@@ -2,12 +2,12 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: clarified
+status: approved
 branch: feat/011-student-profile
 created: 2026-10-20
 updated: 2026-11-01
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-01
 reopened_reason: V26-25: S10 figure area display-only, 'Nhân vật của tôi' modal, outfits bought with xu in new module 017; open Q-3 (gift existing items), Q-4 (basic outfit), Q-5 (colours per item)
 ---
 
@@ -31,7 +31,7 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
-> **Làm rõ 2026-11-02 (V26-26, theo người dùng):** Q-3 – Q-5 đóng theo đề xuất — món đang mặc trên nhân vật đã lưu được tặng ("Quà chuyển đổi", AC-19.1), trang phục cơ bản miễn phí như §7, mua áo / quần / váy / bộ trang phục mở khóa cả 8 màu (AC-16.5). Danh mục (§7) có thêm **nhóm "Bộ trang phục"** (Áo dài Việt Nam, Đầm búp bê xòe — thay cả áo và quần / váy, AC-16.20, AC-16.21) và **hạng "Cao cấp"** (Vương miện, Nón lá, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9", Áo dài Việt Nam, Đầm búp bê xòe — món đắt nhất của Cửa hàng 017; giá do 017 và GV quản lý). Sửa AC-16.5, AC-16.12, AC-16.14, AC-17.4, AC-19.1, NFR-10; thêm AC-16.20, AC-16.21; §7, §8, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02.
+> **Làm rõ 2026-11-02 (V26-28, theo người dùng):** Q-3 – Q-5 đóng theo đề xuất — món đang mặc trên nhân vật đã lưu được tặng ("Quà chuyển đổi", AC-19.1), trang phục cơ bản miễn phí như §7, mua áo / quần / váy / bộ trang phục mở khóa cả 8 màu (AC-16.5). Danh mục (§7) có thêm **nhóm "Bộ trang phục"** (Áo dài Việt Nam, Đầm búp bê xòe — thay cả áo và quần / váy, AC-16.20, AC-16.21) và **hạng "Cao cấp"** (Vương miện, Nón lá, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9", Áo dài Việt Nam, Đầm búp bê xòe — món đắt nhất của Cửa hàng 017; giá do 017 và GV quản lý). Sửa AC-16.5, AC-16.12, AC-16.14, AC-17.4, AC-19.1, NFR-10; thêm AC-16.20, AC-16.21; §7, §8, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02.
 
 > **Cập nhật 2026-11-02 (V26-25 — trang bị phải mua bằng xu của trò chơi 017, khu nhân vật trên S10 chỉ hiển thị, hộp "Nhân vật của tôi", theo người dùng):** module mới **017** (trò chơi chạy 3D trong Tự học, ví xu, Cửa hàng, trang bị sở hữu) làm thay đổi cách tùy chỉnh nhân vật: (1) **khu "Nhân vật của tôi" của S10 chỉ hiển thị** — hình 3D của nhân vật đã lưu (hoặc nhân vật mặc định) **lặp một chuyển động chờ**, dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." và **nút "Nhân vật của tôi"**; không còn nhóm lựa chọn, bảng màu, nút xoay hay nút lưu trên trang. (2) Nút mở **hộp "Nhân vật của tôi"** (toàn màn hình dưới 1024 px, hộp thoại giữa màn hình từ 1024 px): trên cùng là hình xem trước 3D có chuyển động; bên dưới phần **"Cơ bản"** (miễn phí: nhân vật gốc Nam / Nữ, **màu da — mới, 6 màu**, tóc + màu tóc) và phần **"Trang bị của tôi"** — lưới ô các trang bị HV đã mua ở Cửa hàng (017), chạm một ô để mặc, chạm ô đang mặc để bỏ ra (nhóm trở về **trang phục cơ bản**); "Lưu", "Hủy thay đổi", "Đặt lại mặc định", "Đóng", "Đến Cửa hàng". (3) **Danh mục nhân vật (§7) tách làm hai**: miễn phí (nhân vật gốc, màu da, tóc, màu tóc, trang phục cơ bản Áo phông · Quần short · Giày thể thao, Nón "Không", Phụ kiện "Không") và **22 món phải mua** (mọi nón, áo, quần / váy, phụ kiện, giày dép khác — giá ở 017 §7); bộ khởi đầu Nữ không còn Nơ cài tóc và Váy ngắn. (4) Lưu một nhân vật mặc món HV không sở hữu bị từ chối. Nhân vật đã lưu trước V26-25 được giữ nguyên nhờ **"Quà chuyển đổi"** (Q-3) và màu da "Sáng" (REQ-19). **Viết lại (giữ mã):** AC-16.1 – AC-16.8, AC-17.1, AC-17.2, AC-17.4, AC-17.6, AC-17.8, AC-17.9, AC-18.1, NFR-9 – NFR-11, US-10, §1 – §3, §7 – §11. **Thêm:** AC-16.11 – AC-16.19 (AC-16.9, AC-16.10 vẫn không dùng lại), AC-17.10, AC-18.5, REQ-19 (AC-19.1, AC-19.2). Không đánh số lại; không AC nào bị bỏ. Ba câu hỏi mở mới (Q-3 – Q-5) nên spec trở lại `draft`. S09 của 008 cần vẽ thêm màu da (008 AC-7.8 — báo cho chủ module 008). §12 Session 2026-11-02 (V26-25 trang bị phải mua, hộp "Nhân vật của tôi").
 
@@ -342,7 +342,7 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
 - AC-16.7: WHILE nhân vật đang chọn trong hộp "Nhân vật của tôi" khác nhân vật đã lưu của HV (hoặc khác nhân vật mặc định khi HV chưa lưu nhân vật nào) THE SYSTEM SHALL bật nút "Lưu" và "Hủy thay đổi" và hiển thị dòng "Có thay đổi chưa lưu", còn khi không có khác biệt thì tắt hai nút này và không hiển thị dòng đó.
 - AC-16.8: WHEN HV chọn "Hủy thay đổi" trong hộp "Nhân vật của tôi" THE SYSTEM SHALL đưa mọi lựa chọn và hình xem trước về nhân vật đã lưu của HV, hoặc về nhân vật mặc định khi HV chưa lưu nhân vật nào, mà không lưu gì.
 
-> AC-16.9 (hình xem trước lặp lại động tác đang chọn) và AC-16.10 (giảm chuyển động: hình xem trước đứng tĩnh, nhóm "Động tác" vẫn đánh dấu lựa chọn) được thêm 2026-11-02 (V26-21) và bị bỏ cùng ngày (V26-23) cùng nhóm "Động tác". Mã AC-16.9, AC-16.10 không dùng lại — xem §9. AC-16.11 – AC-16.19 được thêm 2026-11-02 (V26-25); AC-16.20, AC-16.21 được thêm 2026-11-02 (V26-26, nhóm "Bộ trang phục").
+> AC-16.9 (hình xem trước lặp lại động tác đang chọn) và AC-16.10 (giảm chuyển động: hình xem trước đứng tĩnh, nhóm "Động tác" vẫn đánh dấu lựa chọn) được thêm 2026-11-02 (V26-21) và bị bỏ cùng ngày (V26-23) cùng nhóm "Động tác". Mã AC-16.9, AC-16.10 không dùng lại — xem §9. AC-16.11 – AC-16.19 được thêm 2026-11-02 (V26-25); AC-16.20, AC-16.21 được thêm 2026-11-02 (V26-28, nhóm "Bộ trang phục").
 
 - AC-16.11: WHEN HV chọn nút "Nhân vật của tôi" trên S10 THE SYSTEM SHALL mở hộp "Nhân vật của tôi" gồm ở trên cùng hình xem trước 3D của nhân vật đang chọn đang lặp chuyển động chờ, bên dưới phần "Cơ bản" (nhóm "Nhân vật gốc" Nam · Nữ, bảng "Màu da", nhóm "Tóc" với 6 kiểu tóc của §7 và bảng "Màu tóc") và phần "Trang bị của tôi", cùng các nút "Lưu", "Hủy thay đổi", "Đặt lại mặc định", "Đến Cửa hàng" và "Đóng".
 - AC-16.12: THE SYSTEM SHALL hiển thị trong phần "Trang bị của tôi" mỗi trang bị HV sở hữu theo module 017 đúng một lần dưới dạng một ô gồm hình món và tên món, xếp theo nhóm "Nón", "Áo", "Quần / Váy", "Bộ trang phục", "Phụ kiện", "Giày dép" và theo thứ tự danh mục (§7), với nhãn "Cao cấp" trên ô của món hạng Cao cấp, nhãn "Đang mặc" trên ô của mỗi món nhân vật đang chọn đang mặc, và không hiển thị món HV không sở hữu.
@@ -433,18 +433,18 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
   | Nón | Không (trang phục cơ bản) | Mũ lưỡi trai · Mũ len · Nơ cài tóc · Mũ phù thủy · **Cao cấp:** Vương miện · Nón lá | — |
   | Áo | Áo phông (trang phục cơ bản) | Áo sơ mi · Áo hoodie · Áo len · Áo khoác | Có |
   | Quần / Váy | Quần short (trang phục cơ bản) | Quần dài · Quần yếm · Váy ngắn · Váy xòe | Có |
-  | Bộ trang phục (mới, V26-26; thay cả Áo và Quần / Váy) | Không (trang phục cơ bản) | **Cao cấp:** Đầm búp bê xòe · Áo dài Việt Nam | Có |
+  | Bộ trang phục (mới, V26-28; thay cả Áo và Quần / Váy) | Không (trang phục cơ bản) | **Cao cấp:** Đầm búp bê xòe · Áo dài Việt Nam | Có |
   | Phụ kiện (một món) | Không (trang phục cơ bản) | Kính tròn · Ba lô · Áo choàng · Gậy phép thuật · Đôi cánh · **Cao cấp (cầm tay):** Cờ Việt Nam · Thanh kiếm · Tấm bằng "HSK9" | — |
   | Giày dép | Giày thể thao (trang phục cơ bản) | Dép xăng-đan · Dép lê · Giày da · Bốt | — |
 
   28 món phải mua: 21 món thường và 7 món **hạng "Cao cấp"** (đắt nhất Cửa hàng; giá mặc định và giá do GV đặt thuộc
-  017 §7, REQ-14). **Trang phục cơ bản** (V26-26: được xác nhận) là món nhân vật mặc ở một nhóm khi không mặc món mua nào
+  017 §7, REQ-14). **Trang phục cơ bản** (V26-28: được xác nhận) là món nhân vật mặc ở một nhóm khi không mặc món mua nào
   của nhóm đó. **Quy tắc "Bộ trang phục":** mặc một bộ thì không mặc áo hay quần / váy riêng (AC-16.20, AC-16.21); "Không"
   ở nhóm này nghĩa là mặc áo và quần / váy như thường.
 
   Bảng màu (dùng chung cho Tóc, Áo, Quần / Váy, Bộ trang phục; 8 màu theo thứ tự): Đen · Nâu · Vàng · Đỏ · Hồng · Xanh
   dương · Xanh lá · Trắng; màu áo, quần / váy, bộ trang phục áp dụng cho cả trang phục cơ bản và món đã mua, đổi miễn phí
-  (V26-26). Nón, phụ kiện và giày dép có màu cố định của từng món (Cờ Việt Nam: nền đỏ sao vàng; Tấm bằng "HSK9": tấm bằng
+  (V26-28). Nón, phụ kiện và giày dép có màu cố định của từng món (Cờ Việt Nam: nền đỏ sao vàng; Tấm bằng "HSK9": tấm bằng
   có chữ "HSK9"). Màu da "Sáng" là màu da của nhân vật đang được vẽ trước V26-25.
 
   | Bộ | Nhân vật gốc | Màu da | Tóc | Nón | Áo | Quần / Váy | Phụ kiện | Giày dép |
@@ -557,7 +557,7 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
 - Nhân vật đã lưu trước V26-25 có món nay phải mua (bộ khởi đầu Nữ có Nơ cài tóc + Váy ngắn, hay Vương miện…): được ghi
   là "Quà chuyển đổi" để nhân vật không đổi (AC-19.1, chờ Q-3); chưa có màu da → "Sáng" (AC-19.2).
 - Không tải được danh sách trang bị: phần "Cơ bản" vẫn chọn được, "Lưu" tắt cho tới khi tải được (AC-17.10).
-- (V26-26) HV mặc "Áo dài Việt Nam" khi đang mặc "Áo hoodie" và "Váy xòe": cả hai bị bỏ, bộ trang phục được mặc (AC-16.20).
+- (V26-28) HV mặc "Áo dài Việt Nam" khi đang mặc "Áo hoodie" và "Váy xòe": cả hai bị bỏ, bộ trang phục được mặc (AC-16.20).
   Sau đó chạm ô "Quần dài": áo dài bị bỏ, mặc Quần dài, nhóm "Áo" về Áo phông (AC-16.21). Chạm lại ô áo dài đang mặc: cả
   "Áo" và "Quần / Váy" về trang phục cơ bản (AC-16.14).
 - Yêu cầu lưu sửa tay mặc cùng lúc "Đầm búp bê xòe" và "Áo khoác": từ chối toàn bộ (AC-17.4).
@@ -649,7 +649,7 @@ Phụ thuộc module:
   **màu da** của nhân vật (008 AC-7.8 liệt kê các thuộc tính được vẽ — thêm "màu da"; màu da "Sáng" cho nhân vật cũ theo
   AC-19.2); mọi hành vi khác của S09 không đổi (nhân vật vẫn là nhân vật đã lưu hoặc mặc định, có thể mặc món đã mua).
   Prototype chưa có hộp "Nhân vật của tôi", bảng "Màu da" hay Cửa hàng; khi lệch, spec này là chuẩn.
-- **Bộ trang phục và hạng Cao cấp (V26-26, 2026-11-02)** — **Cần 008 sửa thêm:** sân khấu S09 phải vẽ nhóm "Bộ trang
+- **Bộ trang phục và hạng Cao cấp (V26-28, 2026-11-02)** — **Cần 008 sửa thêm:** sân khấu S09 phải vẽ nhóm "Bộ trang
   phục" (Áo dài Việt Nam, Đầm búp bê xòe — thay áo và quần / váy, có màu) và các món mới Nón lá, Cờ Việt Nam, Thanh kiếm,
   Tấm bằng "HSK9" (cờ, kiếm, bằng là đồ cầm tay — cách vẽ khi tư thế cần cả hai tay do 008 quyết định, như "Gậy phép
   thuật"). Giá, hạng "Cao cấp" trên Cửa hàng và việc GV đặt giá (T28) thuộc 017; 011 chỉ hiển thị nhãn "Cao cấp" trên ô
@@ -808,7 +808,7 @@ Trả lời của người dùng (canh, 2026-11-02, qua orchestrator): "Về spe
 xuất cho Q-3, Q-4, Q-5; thêm các món đắt nhất Cửa hàng "Áo dài Việt Nam, Nón lá, phụ kiện cầm cây cờ Việt Nam, tấm bằng có
 chữ "HSK9", Thanh kiếm, Đầm búp bê xòe, Vương miện"; GV đặt giá xu các món (thuộc 017, T28). Sửa AC-16.5, AC-16.12,
 AC-16.14, AC-17.4, AC-19.1, NFR-10; thêm AC-16.20, AC-16.21; §7, §8, §10, §11 cập nhật. Không đánh số lại; không AC nào bị
-bỏ. Quyết định V26-26 trong `docs/steering/decisions.md`.
+bỏ. Quyết định V26-28 trong `docs/steering/decisions.md`.
 
 - Q: Q-3 — món nay phải mua đang có trên nhân vật đã lưu? → A: Tặng làm "Quà chuyển đổi", nhân vật không đổi (AC-19.1) (source: user: chấp nhận đề xuất)
 - Q: Q-4 — nhân vật mặc gì khi không mặc món mua? → A: Trang phục cơ bản miễn phí: Áo phông, Quần short, Giày thể thao, Nón / Bộ trang phục / Phụ kiện "Không" (§7) (source: user: chấp nhận đề xuất)
