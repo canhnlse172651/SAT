@@ -1,4 +1,4 @@
-import { PROFILE_MESSAGES as M, type PhotoKind, classLine } from '@sat/shared';
+import { PROFILE_MESSAGES as M, type PhotoKind, classLine, removalNoticeText } from '@sat/shared';
 import { useEffect, useState } from 'react';
 import { Button, ErrorState, Icon, Skeleton } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
@@ -9,6 +9,7 @@ import { ClassRow } from './ClassRow';
 import { FigureSection } from './FigureSection';
 import { PhotoSheet } from './PhotoSheet';
 import { ProfileHeader } from './ProfileHeader';
+import { useNoticeStore } from './notice-store';
 import { useProfileStore } from './profile-store';
 import './profile.css';
 
@@ -24,6 +25,8 @@ export function ProfilePage() {
   const load = useProfileStore((s) => s.load);
   const [changing, setChanging] = useState(false);
   const [picker, setPicker] = useState<PhotoKind | null>(null);
+  const acknowledge = useNoticeStore((s) => s.acknowledge);
+  const [acking, setAcking] = useState(false);
 
   useEffect(() => {
     void load();
@@ -47,6 +50,30 @@ export function ProfilePage() {
   const active = profile.classes.filter((c) => c.status === 'active').map((c) => c.name);
   return (
     <div className="pf" data-screen="S10">
+      {profile.removedNotice && (
+        <Notice
+          tone="warn"
+          icon="alert"
+          className="pf-notice"
+          action={
+            <Button
+              size="sm"
+              variant="outline"
+              loading={acking}
+              onClick={() => {
+                setAcking(true);
+                void acknowledge()
+                  .then(load)
+                  .finally(() => setAcking(false));
+              }}
+            >
+              Đã hiểu
+            </Button>
+          }
+        >
+          {removalNoticeText(profile.removedNotice)}
+        </Notice>
+      )}
       {profile.passwordFromEmail && (
         <Notice
           tone="neutral"

@@ -114,7 +114,7 @@ export function StudentsTab({ detail }: { detail: ClassDetail }) {
                   <tr key={m.id}>
                     <td>
                       <span className="cls-who">
-                        <Avatar name={m.displayName} size="sm" />
+                        <Avatar name={m.displayName} src={m.avatarUrl ?? undefined} size="sm" />
                         <span className="strong">{m.displayName}</span>
                       </span>
                     </td>

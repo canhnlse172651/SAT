@@ -131,7 +131,11 @@ export function RankingTab({ classId }: { classId: string }) {
                     </td>
                     <td>
                       <span className="rk-tbl__who">
-                        <Avatar name={r.student.name} size="sm" />
+                        <Avatar
+                          name={r.student.name}
+                          src={r.student.avatarUrl ?? undefined}
+                          size="sm"
+                        />
                         <span className="strong">{r.student.name}</span>
                         {r.student.locked && (
                           <span className="chip chip--danger">

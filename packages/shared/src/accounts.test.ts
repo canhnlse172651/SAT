@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  studentSchema,
   ACCOUNT_MESSAGES as M,
   bulkSelectionSchema,
   changePasswordBodySchema,
@@ -101,5 +102,28 @@ describe('bulk selection and messages', () => {
 
   it('[001:AC-18.6] workspace limit message formats the remaining count', () => {
     expect(workspaceMailLimitMessage(12)).toContain('Bạn còn gửi được 12 email.');
+  });
+});
+
+describe('011 AC-12.2 avatar on T11', () => {
+  it('a student row carries the avatar address or null', () => {
+    const row = {
+      id: 's1',
+      displayName: 'An',
+      email: 'an@x.vn',
+      phone: null,
+      note: null,
+      status: 'active',
+      failReason: null,
+      mailKind: null,
+      classCount: 0,
+      lastLoginAt: null,
+      createdAt: '2026-11-01T00:00:00.000Z',
+    };
+    expect(studentSchema.parse({ ...row, avatarUrl: null }).avatarUrl).toBeNull();
+    expect(studentSchema.parse({ ...row, avatarUrl: '/api/profile-photos/f1?v=1' }).avatarUrl).toBe(
+      '/api/profile-photos/f1?v=1',
+    );
+    expect(studentSchema.safeParse(row).success).toBe(false);
   });
 });

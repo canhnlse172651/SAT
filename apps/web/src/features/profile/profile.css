@@ -571,3 +571,28 @@
 .pf-back {
   justify-self: start;
 }
+
+/* GV photo viewer (AC-12.3) */
+.gv-photo__body {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+}
+.gv-photo__body p {
+  margin: 0;
+}
+.gv-photo__img {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--r-md);
+}
+.gv-photo__img--avatar {
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+}
+.gv-photo__cover {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  border-radius: var(--r-md);
+}

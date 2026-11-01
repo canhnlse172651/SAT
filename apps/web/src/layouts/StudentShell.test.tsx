@@ -1,6 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderRoutes } from '../test/render';
+import { stubFetch } from '../test/stub-fetch';
 import { ShellHeaderExtra } from './shell-header';
 import { useShellFocus } from './shell-focus';
 import { StudentShell } from './StudentShell';
@@ -73,5 +74,33 @@ describe('HV area marker (V26-9)', () => {
     expect(document.documentElement.dataset['area']).toBe('hv');
     cleanup();
     expect(document.documentElement.dataset['area']).toBeUndefined();
+  });
+});
+
+describe('011 AC-13.2: a dot on "Tài khoản" while a photo removal is unread', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the dot when the GV removed a photo the HV has not acknowledged', async () => {
+    stubFetch({
+      'GET /api/me/profile/notice': { body: { removedNotice: { avatar: true, cover: false } } },
+    });
+    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: page }] }], {
+      route: '/hv',
+      session: { role: 'HV' },
+    });
+    const nav = await screen.findByRole('navigation', { name: 'Thanh tab' });
+    expect(
+      await within(nav).findByRole('link', { name: 'Tài khoản (có thông báo mới)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows no dot without a notice', async () => {
+    stubFetch({ 'GET /api/me/profile/notice': { body: { removedNotice: null } } });
+    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: page }] }], {
+      route: '/hv',
+      session: { role: 'HV' },
+    });
+    const nav = await screen.findByRole('navigation', { name: 'Thanh tab' });
+    expect(await within(nav).findByRole('link', { name: 'Tài khoản' })).toBeInTheDocument();
   });
 });

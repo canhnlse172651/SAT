@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, type IconName } from '../components';
+import { useNoticeStore } from '../features/profile/notice-store';
 import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import { ShellFocus } from './shell-focus';
@@ -30,6 +31,12 @@ export function StudentShell() {
   const screen = useCurrentScreen();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [focus, setFocus] = useState(false);
+  // 011 AC-13.2: a dot on "Tài khoản" while a photo removal by the GV is unread.
+  const notice = useNoticeStore((s) => s.removed);
+  const loadNotice = useNoticeStore((s) => s.load);
+  useEffect(() => {
+    void loadNotice();
+  }, [loadNotice]);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset['area'] = 'hv';
@@ -62,9 +69,17 @@ export function StudentShell() {
       {!focus && (
         <nav aria-label="Thanh tab" className="hv-tabbar">
           {STUDENT_NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              aria-label={
+                item.to === '/hv/ho-so' && notice ? `${item.label} (có thông báo mới)` : undefined
+              }
+            >
               <Icon name={item.icon} size={22} />
               <span>{item.label}</span>
+              {item.to === '/hv/ho-so' && notice && <span className="hv-dot" aria-hidden="true" />}
             </NavLink>
           ))}
         </nav>

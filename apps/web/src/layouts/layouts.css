@@ -620,3 +620,26 @@
   margin-top: 4px;
   text-decoration: none;
 }
+
+/* 011 AC-13.2: unread photo-removal notice on "Tài khoản" */
+.hv-tabbar a {
+  position: relative;
+}
+.hv-dot {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--brand);
+}
+@media (min-width: 1024px) {
+  .hv-dot {
+    top: 50%;
+    left: auto;
+    right: 12px;
+    transform: translateY(-50%);
+  }
+}

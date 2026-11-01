@@ -25,6 +25,7 @@ import { USER_MODEL, type UserDoc, foldText, searchKeyFor } from './accounts.mod
 import { AuditService } from './audit.service.js';
 import { emailTakenError } from './auth.service.js';
 import { STUDENT_LINKS, type StudentLinks } from './student-links.js';
+import { FiguresReader } from '../profile/figures.module.js';
 import { STUDENT_MAILS_PER_HOUR, StudentMailService } from './student-mail.service.js';
 
 export interface StudentInput {
@@ -54,6 +55,7 @@ export class StudentsService {
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
     @Inject(STUDENT_LINKS) private readonly links: StudentLinks,
+    private readonly profiles: FiguresReader,
   ) {}
 
   /* ---------- reading (REQ-11) ---------- */
@@ -457,10 +459,11 @@ export class StudentsService {
   }
 
   private async toDtos(workspaceId: string, docs: Lean[]): Promise<Student[]> {
-    const counts = await this.links.classCounts(
-      workspaceId,
-      docs.map((d) => d._id.toString()),
-    );
+    const ids = docs.map((d) => d._id.toString());
+    const [counts, avatars] = await Promise.all([
+      this.links.classCounts(workspaceId, ids),
+      this.profiles.avatars(workspaceId, ids),
+    ]);
     return docs.map((d) => ({
       id: d._id.toString(),
       displayName: d.displayName,
@@ -473,6 +476,7 @@ export class StudentsService {
       classCount: counts.get(d._id.toString()) ?? 0,
       lastLoginAt: d.lastLoginAt ? d.lastLoginAt.toISOString() : null,
       createdAt: d.createdAt.toISOString(),
+      avatarUrl: avatars.get(d._id.toString()) ?? null,
     }));
   }
 }

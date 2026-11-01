@@ -8,6 +8,7 @@ import {
   rankRows,
   rankingScore,
   roundOne,
+  classRankingRowSchema,
   learnRankingSchema,
   rankingTopRowSchema,
 } from './scoring.js';
@@ -162,5 +163,21 @@ describe('008 V26-19 stage data on S09 (AC-7.8 … AC-7.12, NFR-7)', () => {
 
   it('gives each top row an avatar address or null (011 AC-12.1)', () => {
     expect(rankingTopRowSchema.parse(base.top[0]).avatarUrl).toBeNull();
+  });
+});
+
+describe('011 AC-12.2 avatar on the T04 ranking tab', () => {
+  it('a ranking row names the student with an avatar address or null', () => {
+    const row = {
+      student: { id: 's', name: 'An', email: 'a@x.vn', locked: false, avatarUrl: null },
+      rank: 1,
+      score: 50,
+      avgEx: 50,
+      nEx: 1,
+      avgExam: 50,
+      nExam: 1,
+      achievedAt: null,
+    };
+    expect(classRankingRowSchema.parse(row).student.avatarUrl).toBeNull();
   });
 });

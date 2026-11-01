@@ -218,6 +218,10 @@ export class ScoringService {
 
   async classRanking(p: AuthPrincipal, classId: string): Promise<ClassRanking> {
     const board = await this.board(p.workspaceId, await this.ownClass(p, classId));
+    const avatars = await this.profiles.avatars(
+      p.workspaceId,
+      board.rows.map((r) => r.student.id),
+    );
     return {
       class: { id: classId, name: board.cls.name, status: board.status },
       members: board.members,
@@ -227,6 +231,7 @@ export class ScoringService {
           name: r.student.displayName,
           email: r.student.email,
           locked: r.student.status === 'locked',
+          avatarUrl: avatars.get(r.student.id) ?? null,
         },
         rank: r.rank,
         score: r.result.breakdown.score,

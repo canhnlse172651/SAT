@@ -31,6 +31,7 @@ import { EditStudentDialog } from './EditStudentDialog';
 import { EmailPreviewDrawer } from './EmailPreviewDrawer';
 import { StudentStatusChip } from './StudentFields';
 import { useStudentsStore } from './students-store';
+import { GvPhotoViewer } from '../profile/GvPhotoViewer';
 import './students.css';
 
 const FILTERS: { value: StudentFilter; label: string }[] = [
@@ -62,6 +63,8 @@ export function StudentsPage() {
   const tracking = useStudentsStore((s) => s.tracking);
   const summary = useStudentsStore((s) => s.summary);
   const load = useStudentsStore((s) => s.load);
+  // 011 AC-12.3: the avatar opens the photo viewer.
+  const [photoOf, setPhotoOf] = useState<string | null>(null);
   const setQuery = useStudentsStore((s) => s.setQuery);
   const setFilter = useStudentsStore((s) => s.setFilter);
   const setPage = useStudentsStore((s) => s.setPage);
@@ -397,7 +400,18 @@ export function StudentsPage() {
                         </td>
                         <td>
                           <div className="t11-who">
-                            <Avatar name={s.displayName} size="sm" />
+                            <button
+                              type="button"
+                              className="t11-av"
+                              aria-label={`Ảnh đại diện · ${s.displayName}`}
+                              onClick={() => setPhotoOf(s.id)}
+                            >
+                              <Avatar
+                                name={s.displayName}
+                                src={s.avatarUrl ?? undefined}
+                                size="sm"
+                              />
+                            </button>
                             <span>
                               <span className="t11-who__name">{s.displayName}</span>
                               <span className="t11-who__mail">{s.email}</span>
@@ -479,6 +493,14 @@ export function StudentsPage() {
           busy={busy}
           onCancel={() => setConfirm(null)}
           onConfirm={confirmed}
+        />
+      )}
+      {photoOf && (
+        <GvPhotoViewer
+          studentId={photoOf}
+          kind="avatar"
+          onClose={() => setPhotoOf(null)}
+          onRemoved={() => void load()}
         />
       )}
     </section>

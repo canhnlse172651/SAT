@@ -5,8 +5,10 @@ import {
   ERROR_CODES,
   PHOTO_LIMITS,
   PROFILE_MESSAGES as M,
+  type GvPhoto,
   type PhotoKind,
   type ProfilePhoto,
+  photoUrl,
   sniffImageType,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
@@ -15,6 +17,7 @@ import { CLOCK, type Clock, FILE_STORAGE, type FileStorage } from '../../common/
 import { notFound } from '../../common/tenancy/not-found.js';
 import { scoped } from '../../common/tenancy/scoped.js';
 import { AppError } from '../../errors.js';
+import { StudentDirectory } from '../accounts/student-directory.js';
 import { Classmates } from './classmates.js';
 import { imageSize, stripJpegMetadata } from './photo-bytes.js';
 import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
@@ -36,6 +39,7 @@ export class PhotoService {
     @Inject(FILE_STORAGE) private readonly files: FileStorage,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly classmates: Classmates,
+    private readonly students: StudentDirectory,
   ) {}
 
   private filter(workspaceId: string, userId: string) {
@@ -139,6 +143,91 @@ export class PhotoService {
       stream: found.stream,
       contentType: found.metadata.contentType,
       size: found.metadata.size,
+    };
+  }
+
+  /* ---------- GV (REQ-12, REQ-13) ---------- */
+
+  private async studentOf(p: AuthPrincipal, id: string) {
+    const info = (await this.students.byIds(p.workspaceId, [id]))[0];
+    // AC-13.4: another workspace's or a missing student is the same 404.
+    if (!info) throw notFound();
+    return info;
+  }
+
+  /** AC-12.3: what the GV's photo viewer shows. */
+  async gvView(p: AuthPrincipal, id: string, kind: PhotoKind): Promise<GvPhoto> {
+    const info = await this.studentOf(p, id);
+    const row = await scoped(this.profiles, p.workspaceId)
+      .findOne({ userId: new Types.ObjectId(id) })
+      .lean<ProfileDoc>();
+    const ref = row?.[kind];
+    return {
+      kind,
+      displayName: info.displayName,
+      photo: ref
+        ? {
+            fileId: ref.fileId,
+            url: photoUrl(ref.fileId, ref.updatedAt.toISOString()),
+            updatedAt: ref.updatedAt.toISOString(),
+          }
+        : null,
+    };
+  }
+
+  /**
+   * AC-13.1 … AC-13.3: removes the photo the GV was looking at (`expected` file id) and leaves a notice for the HV; a
+   * photo the HV replaced or removed meanwhile is not touched (409 with the current photo).
+   */
+  async gvRemove(p: AuthPrincipal, id: string, kind: PhotoKind, expected: string): Promise<void> {
+    await this.studentOf(p, id);
+    const scope = scoped(this.profiles, p.workspaceId);
+    const row = await scope.findOne({ userId: new Types.ObjectId(id) }).lean<ProfileDoc>();
+    const current = row?.[kind]?.fileId ?? null;
+    if (!current || current !== expected) {
+      this.log.warn({ action: 'profile.photo.remove', kind, by: 'GV', result: 'changed' });
+      throw new AppError(409, ERROR_CODES.CONFLICT, M.photoChanged, {
+        photo: (await this.gvView(p, id, kind)).photo,
+      });
+    }
+    const notice = row?.removedNotice;
+    await scope.updateOne(
+      { userId: new Types.ObjectId(id), [`${kind}.fileId`]: current },
+      {
+        $set: {
+          [kind]: null,
+          removedNotice: {
+            avatar: kind === 'avatar' || !!notice?.avatar,
+            cover: kind === 'cover' || !!notice?.cover,
+            at: this.clock.now(),
+          },
+        },
+        $inc: { version: 1 },
+      },
+    );
+    await this.drop(current);
+    this.log.log({ action: 'profile.photo.remove', kind, by: 'GV', result: 'ok' });
+  }
+
+  /** AC-13.2: "Đã hiểu" clears the HV's notice. */
+  async ackNotice(p: AuthPrincipal): Promise<void> {
+    await scoped(this.profiles, p.workspaceId).updateOne(
+      { userId: new Types.ObjectId(p.userId) },
+      { $set: { removedNotice: null } },
+    );
+  }
+
+  /** The tab dot of AC-13.2, without loading the whole profile. */
+  async notice(
+    p: AuthPrincipal,
+  ): Promise<{ removedNotice: { avatar: boolean; cover: boolean } | null }> {
+    const row = await scoped(this.profiles, p.workspaceId)
+      .findOne({ userId: new Types.ObjectId(p.userId) })
+      .select({ removedNotice: 1 })
+      .lean<Pick<ProfileDoc, 'removedNotice'>>();
+    const n = row?.removedNotice;
+    return {
+      removedNotice: n && (n.avatar || n.cover) ? { avatar: !!n.avatar, cover: !!n.cover } : null,
     };
   }
 }

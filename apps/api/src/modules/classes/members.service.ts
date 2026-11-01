@@ -18,6 +18,7 @@ import { StudentDirectory, type StudentInfo } from '../accounts/student-director
 import { assertNotEnded, isDuplicateKey, loadClass } from './class-common.js';
 import { todayOf } from './class-status.js';
 import { CLASS_MODEL, type ClassDoc, MEMBER_MODEL, type MemberDoc } from './classes.model.js';
+import { FiguresReader } from '../profile/figures.module.js';
 import { logClass } from './classes.log.js';
 
 const oid = (id: string | Types.ObjectId) => new Types.ObjectId(String(id));
@@ -41,6 +42,7 @@ export class MembersService {
     @InjectModel(MEMBER_MODEL) private readonly members: Model<MemberDoc>,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly students: StudentDirectory,
+    private readonly profiles: FiguresReader,
   ) {}
 
   /** Active memberships of a class with the students' account data, A→Z. */
@@ -69,6 +71,10 @@ export class MembersService {
   ): Promise<{ items: ClassMember[]; memberCount: number }> {
     const c = await loadClass(this.classes, p.workspaceId, classId);
     const roster = await this.roster(p.workspaceId, c._id);
+    const avatars = await this.profiles.avatars(
+      p.workspaceId,
+      roster.map((r) => r.student.id),
+    );
     return {
       items: roster.map(({ member, student }) => ({
         id: student.id,
@@ -76,7 +82,7 @@ export class MembersService {
         email: student.email,
         status: student.status,
         joinedAt: member.joinedAt,
-        avatarUrl: null,
+        avatarUrl: avatars.get(student.id) ?? null,
       })),
       memberCount: c.memberCount,
     };

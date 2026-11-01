@@ -193,7 +193,14 @@ export const learnRankingSchema = z.object({
 export type LearnRanking = z.infer<typeof learnRankingSchema>;
 
 export const classRankingRowSchema = z.object({
-  student: z.object({ id: z.string(), name: z.string(), email: z.string(), locked: z.boolean() }),
+  student: z.object({
+    id: z.string(),
+    name: z.string(),
+    email: z.string(),
+    locked: z.boolean(),
+    /** 011 AC-12.2 */
+    avatarUrl: z.string().nullable(),
+  }),
   rank: z.number().int().nullable(),
   score: z.number(),
   avgEx: z.number(),

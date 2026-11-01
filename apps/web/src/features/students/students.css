@@ -269,3 +269,18 @@
   color: var(--text-3);
   font-size: 12px;
 }
+
+/* 011 AC-12.3: the avatar opens the photo viewer */
+.t11-av {
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: zoom-in;
+}
+.t11-av:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}

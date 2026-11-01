@@ -12,6 +12,8 @@ import { FigureService } from './figure.service.js';
 import { PhotoService } from './photo.service.js';
 import {
   FigureController,
+  GvPhotoController,
+  NoticeController,
   PhotoController,
   ProfileController,
   ProfileDevController,
@@ -40,6 +42,8 @@ export class ProfileModule implements NestModule {
       controllers: [
         ProfileController,
         FigureController,
+        GvPhotoController,
+        NoticeController,
         PhotoController,
         ProfilePhotoController,
         StudentProfileController,

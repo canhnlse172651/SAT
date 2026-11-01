@@ -252,6 +252,8 @@ export const studentSchema = z.object({
   classCount: z.number().int(),
   lastLoginAt: z.string().nullable(),
   createdAt: z.string(),
+  /** 011 AC-12.2: the access-checked profile photo address, or null for the initials avatar. */
+  avatarUrl: z.string().nullable(),
 });
 export type Student = z.infer<typeof studentSchema>;
 

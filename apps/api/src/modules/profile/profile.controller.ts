@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   Req,
   Res,
   StreamableFile,
@@ -124,6 +125,48 @@ export class PhotoController {
   @HttpCode(204)
   async remove(@CurrentUser() p: AuthPrincipal, @Param('kind') kind: string): Promise<void> {
     await this.photos.remove(p, kindOf(kind));
+  }
+}
+
+/** 011 AC-13.2: the removal notice of the HV's photos ("Đã hiểu", the dot on "Tài khoản"). */
+@Roles('HV')
+@Controller('me/profile/notice')
+export class NoticeController {
+  constructor(private readonly photos: PhotoService) {}
+
+  @Get()
+  get(@CurrentUser() p: AuthPrincipal) {
+    return this.photos.notice(p);
+  }
+
+  @Post('ack')
+  @HttpCode(204)
+  async ack(@CurrentUser() p: AuthPrincipal): Promise<void> {
+    await this.photos.ackNotice(p);
+  }
+}
+
+/** 011 REQ-12, REQ-13: the GV's photo viewer and "Gỡ ảnh" (own workspace only, AC-13.4). */
+@Roles('GV')
+@Controller('students')
+export class GvPhotoController {
+  constructor(private readonly photos: PhotoService) {}
+
+  @Get(':id/photos/:kind')
+  view(@CurrentUser() p: AuthPrincipal, @Param('id') id: string, @Param('kind') kind: string) {
+    return this.photos.gvView(p, id, kindOf(kind));
+  }
+
+  @Delete(':id/photos/:kind')
+  @HttpCode(204)
+  async remove(
+    @CurrentUser() p: AuthPrincipal,
+    @Param('id') id: string,
+    @Param('kind') kind: string,
+    @Query() query: unknown,
+  ): Promise<void> {
+    const { expected } = parse(z.object({ expected: z.string().min(1).max(64) }), query);
+    await this.photos.gvRemove(p, id, kindOf(kind), expected);
   }
 }
 
