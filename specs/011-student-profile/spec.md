@@ -2,12 +2,13 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: implementing
+status: clarified
 branch: feat/011-student-profile
 created: 2026-10-20
 updated: 2026-11-01
-approved_by: canh
-approved_at: 2026-11-01
+approved_by:
+approved_at:
+reopened_reason: V26-20 (008): AC-2.5 adds S21 Điểm của tôi; §9/§10 references to S09 Điểm của tôi and 10 hạng đầu updated; awaiting re-approval
 ---
 
 # Student Profile (Hồ sơ học viên)
@@ -29,6 +30,8 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Cập nhật 2026-11-02 (V26-20 của 008 — "Điểm của tôi" thành màn hình S21):** module 008 tách "Điểm của tôi" khỏi S09 thành màn hình HV riêng **S21** (mục riêng trên thanh tab) và S09 chỉ còn 3 dòng đầu, nhân vật của cả lớp và "Vị trí của tôi" (không còn danh sách hạng 4–10). Sửa AC-2.5 (thêm S21, giữ mã) và hai câu dẫn chiếu ở §9, §10; AC-3.2, AC-9.1, AC-9.3, AC-12.1 giữ nguyên vì vẫn đúng qua 3 dòng đầu và "Vị trí của tôi" của S09. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02 (V26-20 của 008).
 
 > **Cập nhật 2026-11-01 (V26-19 — trang cá nhân dạng tường và nhân vật chibi tùy chỉnh, theo người dùng):** S10 "Hồ sơ của tôi" thành **trang cá nhân toàn chiều rộng kiểu mạng xã hội** (ảnh bìa, ảnh đại diện, Họ tên và dòng lớp ở phần đầu trang) với **khu "Nhân vật của tôi"** ở cột phải từ 1024 px (xếp ngay dưới phần đầu trang khi hẹp hơn): HV chọn nhân vật gốc **Nam / Nữ** rồi tùy chỉnh **tóc + màu tóc, nón, áo + màu, quần / váy + màu, phụ kiện, giày dép** từ một danh mục cố định (§7), xem trước 3D ngay, "Lưu", "Hủy thay đổi", "Đặt lại mặc định". Nhân vật đã lưu (hoặc nhân vật mặc định) xuất hiện trên S09 "Xếp hạng" của mọi lớp có HV (module 008); không hiển thị ở S12 hay màn hình GV nào. Sửa AC-1.1; thêm US-9, US-10, REQ-15 – REQ-18, NFR-9 – NFR-11; AC-5.3 và AC-8.2 bỏ dấu cần làm rõ (Q-1, Q-2 đóng bằng giả định); §1, §2, §3, §7 – §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. Thay quyết định V26-13 (Giới tính do GV đặt ở 001). §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh).
 
@@ -175,7 +178,7 @@ bục trao giải. Nhân vật không chứa dữ liệu cá nhân nào ngoài l
 - AC-2.2: THE SYSTEM SHALL hiển thị cho mỗi lớp Đang học hoặc Đã kết thúc trong khối "Lớp đang học" Tiến độ tổng (%) và "Bộ bài tập x/y" của chính HV theo định nghĩa của 009 (y là số bộ bài tập đang hiển thị với HV có Hạn nộp trong lớp, x là số bộ trong đó HV đã nộp), cùng Điểm xếp hạng dạng "{n} điểm" trên thang 0–100 với một chữ số thập phân (ví dụ "74,2 điểm") và hạng dạng "Hạng r/N" hoặc "Chưa có hạng" theo 008.
 - AC-2.3: WHILE một lớp của HV ở trạng thái Sắp bắt đầu THE SYSTEM SHALL hiển thị cho lớp đó trên S10 dòng "Bắt đầu ngày {dd/mm/yyyy}" thay cho tiến độ, Điểm xếp hạng và hạng.
 - AC-2.4: IF một lớp Đang học hoặc Đã kết thúc không có bộ bài tập nào đang hiển thị với HV có Hạn nộp trong lớp (bộ được tính tiến độ theo 009) THEN THE SYSTEM SHALL hiển thị tiến độ của lớp đó là "—" kèm chú thích "Chưa có bài tập" và vẫn hiển thị Điểm xếp hạng và hạng.
-- AC-2.5: THE SYSTEM SHALL bảo đảm Tiến độ tổng, "Bộ bài tập x/y", Điểm xếp hạng và hạng của cùng một cặp HV–Lớp hiển thị trên S10, S12, S01, S02 và S09 là cùng một giá trị tại cùng một thời điểm.
+- AC-2.5: THE SYSTEM SHALL bảo đảm Tiến độ tổng, "Bộ bài tập x/y", Điểm xếp hạng và hạng của cùng một cặp HV–Lớp hiển thị trên S10, S12, S01, S02, S09 và S21 (module 008) là cùng một giá trị tại cùng một thời điểm.
 
 ### REQ-3: Điều hướng, trạng thái trống và lỗi của khối Lớp đang học
 
@@ -505,7 +508,7 @@ bục trao giải. Nhân vật không chứa dữ liệu cá nhân nào ngoài l
 - Thông báo email hoặc đẩy khi ảnh bị gỡ (chỉ thông báo trong ứng dụng).
 - Bắt buộc đổi mật khẩu ở lần đăng nhập đầu (A04 đã bỏ, V4-6); HV tự khôi phục mật khẩu qua email (HV liên hệ GV, 001).
 - TB bài tập, TB bài thi, điểm từng bài thi hay danh sách bài thi trên hồ sơ (hồ sơ chỉ có Điểm xếp hạng tổng hợp và
-  hạng theo 008; chi tiết nằm ở "Điểm của tôi" trên S09 của chính HV).
+  hạng theo 008; chi tiết nằm ở S21 "Điểm của tôi" của chính HV — 008 V26-20).
 - **Hoãn:** hồ sơ hiển thị điểm bài nộp chấm tay (007 hoãn).
 
 ## 10. Assumptions & Dependencies
@@ -534,8 +537,8 @@ Phụ thuộc module:
 - **008** — Điểm xếp hạng (0–100, một chữ số thập phân, 30% × TB bài tập + 70% × TB bài thi), hạng "Hạng r/N" /
   "Chưa có hạng"; quy tắc mục được tính (bộ có Hạn nộp, bài thi được giao cho lớp; đã nộp hoặc quá hạn = 0). **Cần
   008 bổ sung (đã có từ v4):** ảnh đại diện trên S09 và T04 tab
-  Xếp hạng, chạm một dòng trên S09 mở S12 (AC-9.1). **Mâu thuẫn cần 008 sửa:** AC-9.1 và NFR-7 của 008 chỉ cho HV thấy
-  họ tên, hạng, điểm của 10 hạng đầu; V4-7 (ràng buộc) cho HV thấy Điểm xếp hạng và hạng của mọi bạn có lớp học chung
+  Xếp hạng, chạm một dòng trên S09 mở S12 (AC-9.1). **Mâu thuẫn cần 008 sửa (đã sửa ở 008 v4):** AC-9.1 và NFR-7 của 008 chỉ cho HV thấy
+  họ tên, hạng, điểm của 10 hạng đầu (từ 008 V26-20: 3 dòng đầu); V4-7 (ràng buộc) cho HV thấy Điểm xếp hạng và hạng của mọi bạn có lớp học chung
   trên S12. 008 Q-2 (họ tên đầy đủ hay rút gọn) áp dụng cả cho S12.
 - **009** — định nghĩa tiến độ (Tiến độ tổng, "Bộ bài tập x/y", bộ bài tập được tính, "—"/"Chưa có bài tập"); T15.
   **Cần 009 xác nhận (2026-10-22):** mẫu số của tiến độ = bộ bài tập đang hiển thị với HV có Hạn nộp trong lớp, tử số
@@ -643,3 +646,9 @@ Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "Tab 
 - Q: Thiết bị yếu hoặc không hiển thị được 3D trên S10? → A: Phần còn lại của S10 không chờ phần 3D (NFR-9); không có 3D thì vẫn chọn, lưu, đặt lại được, kèm tên các lựa chọn đang chọn (AC-17.9); giảm chuyển động: hình đứng yên (NFR-10). (source: assumption — giống cách S09 xử lý thiếu WebGL và giảm chuyển động (V26-12, V26-14))
 - Q: Q-1 (AC-5.3) — ảnh vừa lưu hiển thị ngay hay chờ GV duyệt? → A: Hiển thị ngay, GV gỡ khi cần (REQ-13); Q-1 đóng. (source: assumption — phiên headless chọn đề xuất đã áp dụng tạm từ 2026-10-20: lớp khép kín do GV quản lý, GV không phải duyệt hàng trăm ảnh, đã có thao tác gỡ ảnh kèm thông báo; trang tường cá nhân theo yêu cầu V26-19 cũng giả định ảnh hiển thị ngay)
 - Q: Q-2 (AC-8.2) — HV có tự ẩn tiến độ, điểm, hạng khỏi S12? → A: Không trong MVP; mọi bạn có lớp học chung đều thấy; Q-2 đóng (§9). (source: assumption — đúng đề xuất và yêu cầu "các học viên có thể xem profile qua lại của nhau" (stakeholder 2026-10-20); thêm công tắc ẩn là mở rộng phạm vi)
+
+### Session 2026-11-02 (V26-20 của 008)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-02) cho module 008: "Tách xếp hạng và điểm của tôi thành 2 tab chức năng khác trên nav bar. Và tab xếp hạng bỏ đi section list card user xếp hạng bên dưới. …" (nguyên văn đầy đủ ở 008 §12 Session 2026-11-02). Phiên chạy không tương tác (headless): điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định. Sửa AC-2.5 (giữ mã), §9, §10. Quyết định V26-20 trong `docs/steering/decisions.md`.
+
+- Q: 011 cần đổi gì khi "Điểm của tôi" rời S09 thành S21 và S09 bỏ danh sách hạng 4–10? → A: Chỉ AC-2.5 (thêm S21 vào các màn hình phải hiển thị cùng giá trị — "Bộ bài tập đã nộp x/y", Điểm xếp hạng và hạng của chính HV nay ở S21) và hai câu dẫn chiếu ở §9, §10. AC-9.1 và AC-12.1 (ảnh đại diện, Họ tên của bạn cùng lớp trên S09 mở S12) vẫn đúng qua 3 dòng đầu của S09; AC-9.3 (dòng của chính mình mở S10) vẫn đúng qua tên của mình trong 3 dòng đầu và dòng "Vị trí của tôi" (008 AC-7.6); AC-3.2 ("Xem xếp hạng" mở S09) giữ nguyên; bạn cùng lớp ngoài 3 dòng đầu chỉ xem được hạng, điểm trên S12 (008 AC-9.1, AC-9.6). (source: assumption — sửa tối thiểu để 011 không trỏ "Điểm của tôi" vào S09; hành vi của 011 không đổi)

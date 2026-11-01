@@ -2,15 +2,15 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: implementing
+status: clarified
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
 updated: 2026-11-01
-approved_by: canh
+approved_by:
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
-approved_at: 2026-11-01
-reopened_reason: V26-19 custom chibi figures (replaces V26-13 gender), awaiting re-approval
+approved_at:
+reopened_reason: V26-20 Xếp hạng and Điểm của tôi as two HV tabs (new S21), S09 without segments and without ranks 4–10, full-page stage; awaiting re-approval
 ---
 
 # Scoring and Leaderboard (Điểm & Xếp hạng)
@@ -32,6 +32,8 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Cập nhật 2026-11-02 (V26-20 — "Xếp hạng" và "Điểm của tôi" thành hai mục riêng trên thanh tab, theo người dùng):** "Điểm của tôi" rời S09 thành **màn hình HV riêng S21 "Điểm của tôi"** (đường dẫn `/hv/diem-cua-toi`) với **mục riêng trên thanh tab của HV ngay sau "Xếp hạng"** (thứ tự: Lớp của tôi · Bài thi · Tự học · Xếp hạng · Điểm của tôi · Tài khoản). Nội dung và hành vi của "Điểm của tôi" giữ nguyên (tóm tắt, nhóm "Bài tập" với ô chọn "Bài", nhóm "Bài thi", lối vào S06 / S08); S21 có bộ chọn lớp theo REQ-8 với **một Lớp ghi nhớ chung cho S09 và S21**, cùng "Cách tính điểm", "Cập nhật lúc …" và "Làm mới". S09 "Bảng xếp hạng lớp" **không còn phân đoạn** và **bỏ danh sách hạng 4–10**: về bạn cùng lớp, S09 chỉ còn **3 dòng đầu** (nhãn trên sân khấu, hoặc thẻ khi không có sân khấu) và nhân vật của mọi HV trong N; "Vị trí của tôi" vẫn ghim. Sân khấu dùng **toàn bộ vùng nội dung** (NFR-5); cách dựng không gian "4 chiều, đa góc" (máy quay quanh bục, cộng đồng nhân vật đứng quanh hướng về bục và chung vui) là trình bày, không có AC. Viết lại AC-7.1, AC-7.2, AC-7.5, AC-7.6, AC-7.7, AC-7.10, AC-7.13, AC-8.1, AC-8.2, AC-8.4 – AC-8.6, AC-9.1, AC-9.2, AC-9.5, AC-9.6, AC-11.1, AC-11.5, AC-11.8, AC-11.14, AC-11.16, AC-13.1 – AC-13.4, NFR-1, NFR-2, NFR-5, NFR-6, NFR-7, NFR-9; thêm AC-7.16, AC-8.7, AC-11.19, AC-11.20 và US-12; sửa US-1, US-2, US-4, US-11; §1 – §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02 (V26-20 tách Xếp hạng / Điểm của tôi).
 
 > **Cập nhật 2026-11-01 (V26-19 — mọi HV của lớp là nhân vật chibi tùy chỉnh quanh bục, theo người dùng; thay V26-13):** trên sân khấu 3D trang trí của S09 (V26-12, V26-14 … V26-18) **mọi HV được đếm vào N của "Hạng r/N"** (HV đã kích hoạt hiện là thành viên, kể cả HV chưa có hạng và HV bị khóa) xuất hiện như **nhân vật chibi của chính họ** — nhân vật HV đã lưu ở S10 (module 011: nhân vật gốc Nam / Nữ, tóc + màu, nón, áo + màu, quần / váy + màu, phụ kiện, giày dép) hoặc nhân vật mặc định của 011. HV thuộc 3 dòng đầu đứng trên bục với tư thế, cúp, huy chương và nhãn như hiện có; mọi HV khác **đứng quanh và phía sau bục**, theo thứ tự được thêm vào Lớp, **không có nhãn** (trừ nhãn "Bạn" trên nhân vật của chính HV đang xem), không chạm được. NFR-7 cho phép gửi nhân vật của mọi HV đó (với HV ngoài 3 dòng đầu: chỉ nhân vật, không mã, tên, ảnh, hạng hay điểm). Thêm NFR-9 (100 nhân vật trên điện thoại tầm trung) và cách xử lý thiết bị yếu / không có 3D. Tab Xếp hạng của GV (T04) không đổi. Viết lại AC-7.8; thêm AC-7.9 – AC-7.15 cuối REQ-7 và US-11; sửa AC-9.1, NFR-7; §7 – §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh).
 
@@ -57,12 +59,14 @@ trong Lớp được so trên cùng một tập mục.
 Việc xem bài học không được theo dõi và không tạo điểm. Module này định nghĩa công thức, quy tắc mục được tính,
 làm tròn (một chữ số thập phân), các sự kiện làm điểm thay đổi (nộp bài, đến Hạn nộp / giờ đóng, chấm lại khi GV
 sửa đáp án, ẩn section, lưu trữ, đổi/gỡ Hạn nộp, gỡ bài thi, thay đổi thành viên), quy tắc xếp hạng và phá hòa,
-**Bảng xếp hạng** cho HV (S09, gồm đúng hai phân đoạn "Xếp hạng" và "Điểm của tôi"; từ "Điểm của tôi" HV mở S06
-"Xem lại bài làm" của 005) và cho GV (T04 tab Xếp hạng, có cột TB bài tập, TB bài thi), mục "Cách tính điểm" và
-quy tắc riêng tư. Điểm của từng Bài nộp do 005 sở hữu, điểm từng bài nộp bài thi do 006 sở hữu, Hạn nộp theo lớp
-do 003 sở hữu; 008 chỉ quy đổi, lấy trung bình, xếp hạng và hiển thị. Mỗi dòng trên S09 và tab Xếp hạng có ảnh
-đại diện; trên S09, chạm vào một bạn cùng lớp mở hồ sơ S12 (module 011) và chạm dòng của mình mở S10, nơi hạng
-và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
+**Bảng xếp hạng** cho HV (S09: sân khấu toàn trang vinh danh 3 dòng đầu giữa nhân vật của cả lớp, kèm "Vị trí của
+tôi"; từ V26-20 không có phân đoạn và không có danh sách hạng 4–10), màn hình **"Điểm của tôi"** của HV (S21, mục
+riêng trên thanh tab; từ đó HV mở S06 "Xem lại bài làm" của 005) và xếp hạng cho GV (T04 tab Xếp hạng, có cột TB
+bài tập, TB bài thi), mục "Cách tính điểm" và quy tắc riêng tư. Điểm của từng Bài nộp do 005 sở hữu, điểm từng bài
+nộp bài thi do 006 sở hữu, Hạn nộp theo lớp do 003 sở hữu; 008 chỉ quy đổi, lấy trung bình, xếp hạng và hiển thị.
+Mỗi HV trong 3 dòng đầu của S09 và mỗi dòng của tab Xếp hạng có ảnh đại diện; trên S09, chạm vào một bạn cùng lớp
+mở hồ sơ S12 (module 011) và chạm tên của mình hoặc "Vị trí của tôi" mở S10, nơi hạng và Điểm xếp hạng hiển thị
+đúng giá trị do 008 tính.
 
 ## 2. Goals & Success Metrics
 
@@ -72,17 +76,17 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 | Khuyến khích nộp bài đúng hạn | Tỷ lệ cặp HV–bộ bài tập có Hạn nộp đã qua mà HV nộp trước Hạn nộp, trung bình các Lớp Đang học | ≥ 70% sau 4 tuần sử dụng |
 | Khuyến khích hoàn thành bộ bài tập | Tỷ lệ trung bình "Bộ bài tập đã nộp x/y" của HV trong các Lớp Đang học | ≥ 60% sau 4 tuần sử dụng |
 | Điểm minh bạch, tự kiểm tra được | Sai lệch giữa Điểm xếp hạng hiển thị và kết quả tính tay từ TB bài tập, TB bài thi và các dòng chi tiết đang hiển thị (AC-1.5) | 0 sai lệch (NFR-3) |
-| Điểm cập nhật kịp thời | Thời gian từ khi bài nộp có điểm / Hạn nộp hoặc giờ đóng qua đến khi điểm mới hiển thị trên S09/T04 | p95 ≤ 10 giây / ≤ 60 giây (NFR-1) |
+| Điểm cập nhật kịp thời | Thời gian từ khi bài nộp có điểm / Hạn nộp hoặc giờ đóng qua đến khi điểm mới hiển thị trên S09, S21/T04 | p95 ≤ 10 giây / ≤ 60 giây (NFR-1) |
 | Không mất kết quả đã nộp | Số bài nộp (bộ bài tập hoặc bài thi) thôi được tính chỉ vì GV ẩn section, lưu trữ, đổi/gỡ Hạn nộp hoặc gỡ bài thi | 0 (AC-4.1, AC-4.6, AC-4.7, AC-4.9) |
 | GV nắm thứ hạng nhanh | Thời gian GV tìm được hạng, TB bài tập, TB bài thi và chi tiết điểm của một HV trong tab Xếp hạng | ≤ 30 giây với 5/5 GV trong kiểm thử khả dụng |
 
 ## 3. Actors & Context
 
-- **Học viên (HV)** — dùng điện thoại là chính (360–430 px). Mở tab "Xếp hạng" ở thanh tab dưới để xem
-  mình đứng thứ mấy trong lớp, Điểm xếp hạng và hai thành phần TB bài tập, TB bài thi, bộ bài tập nào đã nộp,
-  chưa làm hay đã quá hạn, bài thi nào đã thi hay vắng; mở lại bài làm đã nộp (S06 "Xem lại bài làm", 005) để
-  xem đáp án và giải thích; chạm vào một bạn cùng lớp để xem hồ sơ của bạn đó (S12, module 011). Có thể thuộc
-  nhiều Lớp của cùng một GV (A3).
+- **Học viên (HV)** — dùng điện thoại là chính (360–430 px). Mở mục "Xếp hạng" của thanh tab (S09) để xem
+  mình đứng thứ mấy trong lớp và ba bạn đứng đầu được vinh danh; mở mục "Điểm của tôi" (S21, từ V26-20) để xem
+  Điểm xếp hạng và hai thành phần TB bài tập, TB bài thi, bộ bài tập nào đã nộp, chưa làm hay đã quá hạn, bài thi
+  nào đã thi hay vắng; mở lại bài làm đã nộp (S06 "Xem lại bài làm", 005) để xem đáp án và giải thích; chạm vào
+  một bạn trong 3 dòng đầu để xem hồ sơ của bạn đó (S12, module 011). Có thể thuộc nhiều Lớp của cùng một GV (A3).
 - **Giáo viên (GV)** — dùng máy tính. Mở T04 › tab Xếp hạng để xem toàn bộ thứ hạng của lớp, TB bài tập,
   TB bài thi và chi tiết điểm từng HV (kể cả mục đã ẩn, đã lưu trữ, đã gỡ khỏi lớp) và động viên HV. GV
   không dùng S09. GV quyết định bộ bài tập nào được tính bằng cách đặt Hạn nộp (003) và bài thi nào được tính
@@ -104,15 +108,17 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   - Why this priority: là lõi của yêu cầu "tracking điểm để leo rank"; stakeholder chốt quy tắc 30/70 ngày
     2026-10-22 và "chỉ được làm bài tập 1 lần và tính điểm 1 lần" (V11-1).
   - Independent test: lớp chưa có mục nào được tính; HV nộp bộ bài tập "Luyện từ mới" của Bài 1 (có Hạn nộp,
-    tối đa 20 điểm) đạt 18/20 → "Điểm của tôi" trên S09 hiển thị "18/20 · 90%" và "90/100" trong nhóm "Bài tập"
+    tối đa 20 điểm) đạt 18/20 → S21 "Điểm của tôi" hiển thị "18/20 · 90%" và "90/100" trong nhóm "Bài tập"
     khi "Bài 1 – 你好" được chọn ở ô chọn "Bài", tóm tắt "TB bài tập 90,0 (1 bộ bài tập) · TB bài thi 0,0 (0 bài thi)" và Điểm xếp hạng 27,0, không có
     phép tính nào (V26-10); dòng đó không có "Làm lại" hay gợi ý cải thiện điểm.
-- US-2 (P1): Là HV, tôi muốn xem Bảng xếp hạng của lớp với 10 hạng đầu và vị trí của tôi, để biết mình
+- US-2 (P1): Là HV, tôi muốn xem Bảng xếp hạng của lớp với 3 bạn đứng đầu và vị trí của tôi, để biết mình
   đứng đâu và cần cố gắng bao nhiêu.
-  - Why this priority: là bề mặt "leo rank" mà HV nhìn thấy; tạo động lực luyện tập.
-  - Independent test: lớp có 12 HV với điểm khác nhau → HV hạng 11 mở S09 thấy 10 dòng đầu đúng thứ tự,
-    mỗi dòng có ảnh đại diện và Điểm xếp hạng một chữ số thập phân, dòng "Vị trí của tôi" ghi "Hạng 11/12" và
-    đúng số điểm; chạm dòng hạng 1 → mở S12 hồ sơ của HV hạng 1.
+  - Why this priority: là bề mặt "leo rank" mà HV nhìn thấy; tạo động lực luyện tập. (Từ V26-20, 2026-11-02:
+    3 dòng đầu thay cho 10 hạng đầu.)
+  - Independent test: lớp có 12 HV với điểm khác nhau → HV hạng 11 mở S09 thấy đúng 3 HV hạng 1, 2, 3 theo thứ
+    tự, mỗi HV có ảnh đại diện, tên, Điểm xếp hạng một chữ số thập phân và huy hiệu Vàng / Bạc / Đồng; không thấy
+    tên, ảnh, hạng hay điểm của HV hạng 4–12; dòng "Vị trí của tôi" ghi "Hạng 11/12" và đúng số điểm; chạm tên HV
+    hạng 1 → mở S12 hồ sơ của HV hạng 1.
 - US-3 (P1): Là GV, tôi muốn xem xếp hạng đầy đủ của lớp kèm TB bài tập, TB bài thi và chi tiết điểm từng HV,
   để theo dõi và động viên học viên.
   - Why this priority: stakeholder yêu cầu dashboard có "rank điểm của các học viên".
@@ -124,9 +130,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   - Why this priority: stakeholder muốn "làm xong thì xem lại được phần kết quả làm + đáp án và giải
     thích" (V11-1); HV vẫn mở được S06 từ S11 (003) nên bảng xếp hạng và chi tiết điểm (P1) dùng được khi
     chưa có lối vào này.
-  - Independent test: HV đã nộp bộ "Luyện từ mới" của Bài 2 được 16/20 → S09 chỉ có hai phân đoạn "Xếp
-    hạng" và "Điểm của tôi"; chạm dòng "Luyện từ mới · 16/20 · 80%" → mở S06 "Xem lại bài làm" của đúng Bài
-    nộp đó.
+  - Independent test: HV đã nộp bộ "Luyện từ mới" của Bài 2 được 16/20 → chạm mục "Điểm của tôi" trên thanh
+    tab → mở S21; chọn "Bài 2" ở ô chọn "Bài", chạm dòng "Luyện từ mới · 16/20 · 80%" → mở S06 "Xem lại bài làm"
+    của đúng Bài nộp đó; quay lại → S21 của cùng Lớp (V26-20).
 - US-5 (P1): Là HV, tôi muốn thông tin của mình chỉ được chia sẻ ở mức tối thiểu với bạn cùng lớp và
   không ai ngoài lớp/GV của tôi xem được, để bảo vệ quyền riêng tư.
   - Why this priority: bảng xếp hạng công khai trong lớp là dữ liệu cá nhân; sai phân quyền là rủi ro bảo mật.
@@ -173,12 +179,20 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - US-11 (P2): Là HV, tôi muốn thấy mọi bạn trong lớp — kể cả tôi — là nhân vật chibi do chính mỗi người tùy chỉnh,
   đứng quanh bục trao giải trên S09, để bảng xếp hạng sinh động và tôi thấy mình là một phần của lớp.
   - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-19); sân khấu là trang trí, mọi thông tin xếp
-    hạng (P1) vẫn có trong danh sách.
+    hạng (P1) vẫn có trong 3 dòng đầu, "Vị trí của tôi" (S09), S21 và S12.
   - Independent test: lớp 12 HV đã kích hoạt (9 có hạng, 3 chưa có điểm, 1 bị khóa), An (hạng 5) đã lưu nhân vật Nữ
     "Tóc búi · Nâu, Vương miện, Đôi cánh", các HV khác chưa lưu → An mở S09 ở 390 px: đúng 12 nhân vật; 3 nhân vật
     trên bục với nhãn tên và điểm; 9 nhân vật quanh bục không có nhãn, trong đó nhân vật của An đúng như đã lưu với
     nhãn "Bạn", 8 nhân vật kia là nhân vật mặc định; chạm một nhân vật quanh bục không mở màn hình nào; tab Xếp hạng
     của GV không có nhân vật nào.
+- US-12 (P2): Là HV, tôi muốn "Xếp hạng" và "Điểm của tôi" là hai mục riêng trên thanh tab, và trang Xếp hạng là một
+  sân khấu toàn trang vinh danh 3 bạn đứng đầu giữa cả lớp, để mỗi trang làm đúng một việc và việc vinh danh nổi bật.
+  - Why this priority: yêu cầu của stakeholder ngày 2026-11-02 (V26-20); mọi số liệu (P1) đã có trước khi tách, đây là
+    cách tổ chức lại màn hình.
+  - Independent test: HV thuộc 2 Lớp HSK1-K12 (hạng 7/12) và HSK2-K03; chạm "Xếp hạng" trên thanh tab, chọn HSK2-K03 →
+    S09 không có phân đoạn, không có danh sách hạng 4–10, sân khấu phủ toàn vùng nội dung ở 390 × 844 px và 1440 ×
+    900 px, không cuộn trang; chạm "Điểm của tôi" (ngay sau "Xếp hạng") → S21 của HSK2-K03 với tóm tắt, nhóm "Bài tập"
+    và nhóm "Bài thi"; chạm lại "Xếp hạng" → S09 của HSK2-K03.
 
 ## 5. Functional Requirements
 
@@ -260,45 +274,47 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 
 ### REQ-7: Bảng xếp hạng lớp cho học viên (S09)
 
-<!-- Story: US-2, US-4, US-11 · Priority: P1 (AC-7.8 – AC-7.15: P2, V26-19) -->
+<!-- Story: US-2, US-4, US-11, US-12 · Priority: P1 (AC-7.8 – AC-7.15: P2, V26-19; AC-7.16: P2, V26-20) -->
 
-- AC-7.1: WHEN HV mở S09 cho một Lớp Đang học hoặc Đã kết thúc THE SYSTEM SHALL hiển thị tối đa 10 HV có hạng đầu tiên theo thứ tự REQ-6, mỗi dòng gồm hạng, ảnh đại diện (hoặc ảnh đại diện mặc định theo module 011 khi HV chưa có ảnh), tên và Điểm xếp hạng với một chữ số thập phân.
-- AC-7.2: THE SYSTEM SHALL ghim dòng "Vị trí của tôi" trên S09 gồm hạng dạng "Hạng r/N" (N là số HV hiện có trong Lớp, không tính HV có tài khoản chưa được kích hoạt — trạng thái "Chưa kích hoạt" hoặc "Gửi email thất bại" theo module 001) và Điểm xếp hạng của HV, kể cả khi HV nằm ngoài 10 hạng đầu, và làm nổi bật dòng của HV nếu HV có trong danh sách.
+- AC-7.1: WHEN HV mở S09 cho một Lớp Đang học hoặc Đã kết thúc THE SYSTEM SHALL hiển thị tối đa 3 HV có hạng đầu tiên theo thứ tự REQ-6 (gọi là 3 dòng đầu của Bảng xếp hạng lớp), mỗi HV gồm hạng, ảnh đại diện (hoặc ảnh đại diện mặc định theo module 011 khi HV chưa có ảnh), tên và Điểm xếp hạng với một chữ số thập phân — dạng nhãn trên nhân vật ở bục khi có sân khấu 3D, dạng thẻ khi không có (AC-7.13).
+- AC-7.2: THE SYSTEM SHALL ghim dòng "Vị trí của tôi" trên S09 gồm hạng dạng "Hạng r/N" (N là số HV hiện có trong Lớp, không tính HV có tài khoản chưa được kích hoạt — trạng thái "Chưa kích hoạt" hoặc "Gửi email thất bại" theo module 001) và Điểm xếp hạng của HV, kể cả khi HV nằm ngoài 3 dòng đầu, và thêm "(bạn)" sau tên của HV trong 3 dòng đầu khi HV thuộc 3 dòng đầu.
 - AC-7.3: WHILE HV đang xem có 0 Điểm xếp hạng THE SYSTEM SHALL hiển thị ở dòng "Vị trí của tôi" thông báo "Bạn chưa có hạng. Hoàn thành bài tập để nhận điểm xếp hạng."
 - AC-7.4: THE SYSTEM SHALL hiển thị huy hiệu Vàng, Bạc, Đồng kèm số hạng cho các HV hạng 1, 2 và 3; các HV đồng hạng nhận cùng huy hiệu.
-- AC-7.5: IF chưa HV nào trong Lớp có Điểm xếp hạng lớn hơn 0 THEN THE SYSTEM SHALL hiển thị "Chưa có học viên nào có điểm. Hãy làm bài tập để ghi điểm đầu tiên!" thay cho danh sách.
-- AC-7.6: WHEN HV chạm ảnh đại diện hoặc tên trên dòng của một bạn cùng lớp trong danh sách xếp hạng trên S09 THE SYSTEM SHALL mở S12 "Hồ sơ học viên" (module 011) của bạn đó, còn khi HV chạm dòng của chính mình hoặc dòng "Vị trí của tôi" thì mở S10 "Hồ sơ của tôi".
-- AC-7.7: THE SYSTEM SHALL hiển thị trên S09 đúng hai phân đoạn "Xếp hạng" và "Điểm của tôi", không có phân đoạn, danh sách hay chỉ số nào về lịch sử thay đổi điểm (kể cả "Lịch sử điểm" và "7 ngày qua").
+- AC-7.5: IF chưa HV nào trong Lớp có Điểm xếp hạng lớn hơn 0 THEN THE SYSTEM SHALL hiển thị "Chưa có học viên nào có điểm. Hãy làm bài tập để ghi điểm đầu tiên!" trên S09 thay cho 3 dòng đầu.
+- AC-7.6: WHEN HV chạm ảnh đại diện hoặc tên của một bạn cùng lớp trong 3 dòng đầu trên S09 THE SYSTEM SHALL mở S12 "Hồ sơ học viên" (module 011) của bạn đó, còn khi HV chạm ảnh đại diện hoặc tên của chính mình trong 3 dòng đầu hoặc dòng "Vị trí của tôi" thì mở S10 "Hồ sơ của tôi".
+- AC-7.7: THE SYSTEM SHALL hiển thị S09 không có phân đoạn nào ("Điểm của tôi" là màn hình riêng S21, REQ-11) và không có phân đoạn, danh sách hay chỉ số nào về lịch sử thay đổi điểm (kể cả "Lịch sử điểm" và "7 ngày qua").
 - AC-7.8: WHERE S09 hiển thị sân khấu 3D trang trí của bục xếp hạng (quyết định V26-12) THE SYSTEM SHALL vẽ nhân vật của mỗi HV trên sân khấu đúng theo nhân vật HV đó đã lưu ở S10 (module 011 REQ-16, REQ-17) — nhân vật gốc Nam hoặc Nữ cùng kiểu tóc, màu tóc, nón, áo, màu áo, quần / váy, màu quần / váy, phụ kiện và giày dép — hoặc theo nhân vật mặc định của module 011 khi HV chưa lưu nhân vật nào.
 - AC-7.9: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL hiển thị trên sân khấu đúng một nhân vật cho mỗi HV được đếm vào N của "Hạng r/N" (AC-7.2) — gồm HV đang xem, HV chưa có hạng và HV có tài khoản bị khóa, kể cả khi chưa HV nào có Điểm xếp hạng lớn hơn 0 (AC-7.5) — và không hiển thị nhân vật nào cho HV khác.
-- AC-7.10: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL đặt nhân vật của các HV thuộc 3 dòng đầu danh sách xếp hạng (AC-7.1) lên các cột hạng tương ứng của bục với tư thế, cúp, huy chương và nhãn trên đầu theo hạng như hiện có (V26-12, V26-14), để trống cột không có HV, và đặt nhân vật của mọi HV còn lại đứng quanh và phía sau bục, không cầm cúp và không đeo huy chương.
+- AC-7.10: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL đặt nhân vật của các HV thuộc 3 dòng đầu của Bảng xếp hạng lớp (AC-7.1) lên các cột hạng tương ứng của bục với tư thế, cúp, huy chương và nhãn trên đầu theo hạng như hiện có (V26-12, V26-14), để trống cột không có HV, và đặt nhân vật của mọi HV còn lại đứng quanh và phía sau bục, không cầm cúp và không đeo huy chương.
 - AC-7.11: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL sắp nhân vật của các HV đứng quanh bục theo thứ tự HV được thêm vào Lớp (sớm trước) và không dùng hạng, Điểm xếp hạng hay họ tên để chọn vị trí của các nhân vật đó.
 - AC-7.12: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL không hiển thị họ tên, ảnh đại diện, hạng, Điểm xếp hạng hay nhãn nào trên các nhân vật đứng quanh bục và không mở màn hình nào khi HV chạm vào chúng, ngoại trừ nhãn "Bạn" trên nhân vật của chính HV đang xem khi HV đó không thuộc 3 dòng đầu.
-- AC-7.13: IF thiết bị không hiển thị được sân khấu 3D THEN THE SYSTEM SHALL hiển thị S09 không có sân khấu và không có nhân vật nào, với danh sách xếp hạng đủ thông tin và lối vào hồ sơ của AC-7.1 – AC-7.6.
+- AC-7.13: IF thiết bị không hiển thị được sân khấu 3D THEN THE SYSTEM SHALL hiển thị S09 không có sân khấu và không có nhân vật nào, với 3 dòng đầu dạng thẻ (đủ thông tin và lối vào hồ sơ của AC-7.1, AC-7.4, AC-7.6) và dòng "Vị trí của tôi" (AC-7.2, AC-7.3).
 - AC-7.14: IF sân khấu 3D chạy dưới 20 khung hình/giây trong 3 giây liên tiếp THEN THE SYSTEM SHALL dừng hoạt ảnh, giữ hình tĩnh của mọi nhân vật và hiển thị nút "Phát hoạt ảnh" để HV phát lại.
 - AC-7.15: WHEN một HV lưu hoặc đặt lại nhân vật ở S10 (module 011) THE SYSTEM SHALL hiển thị nhân vật mới của HV đó trên S09 của mọi Lớp có HV đó ở lần mở S09, đổi Lớp hoặc bấm "Làm mới" kế tiếp (AC-13.3), và không thay đổi nhân vật trên một S09 đang mở.
+- AC-7.16: THE SYSTEM SHALL không hiển thị trên S09 danh sách xếp hạng nào ngoài 3 dòng đầu, và không hiển thị hạng, Điểm xếp hạng, họ tên hay ảnh đại diện của HV nào từ dòng thứ 4 trở đi của Bảng xếp hạng lớp, ngoài hạng và Điểm xếp hạng của chính HV đang xem trong dòng "Vị trí của tôi".
 
-### REQ-8: Chọn lớp và trạng thái lớp trên S09
+### REQ-8: Chọn lớp và trạng thái lớp trên S09 và S21
 
-<!-- Story: US-2 · Priority: P1 -->
+<!-- Story: US-2, US-12 · Priority: P1 (AC-8.7: P2, V26-20) -->
 
-- AC-8.1: WHILE HV là thành viên của từ 2 Lớp trở lên THE SYSTEM SHALL hiển thị bộ chọn lớp trên S09 gồm các Lớp HV thấy trong S01, theo thứ tự Đang học (ngày bắt đầu mới nhất trước), Sắp bắt đầu, Đã kết thúc.
-- AC-8.2: WHEN HV mở S09 từ thanh tab "Xếp hạng" THE SYSTEM SHALL chọn sẵn Lớp HV đã xem gần nhất trên S09 nếu HV vẫn là thành viên, nếu không thì Lớp đầu tiên trong bộ chọn.
+- AC-8.1: WHILE HV là thành viên của từ 2 Lớp trở lên THE SYSTEM SHALL hiển thị bộ chọn lớp trên S09 và trên S21 gồm các Lớp HV thấy trong S01, theo thứ tự Đang học (ngày bắt đầu mới nhất trước), Sắp bắt đầu, Đã kết thúc.
+- AC-8.2: WHEN HV mở S09 từ mục "Xếp hạng" hoặc mở S21 từ mục "Điểm của tôi" của thanh tab THE SYSTEM SHALL chọn sẵn Lớp HV đã xem gần nhất trên S09 hoặc S21 (một Lớp ghi nhớ chung cho hai màn hình) nếu HV vẫn là thành viên, nếu không thì Lớp đầu tiên trong bộ chọn.
 - AC-8.3: WHEN HV mở S09 từ Trang lớp (S02) của một Lớp THE SYSTEM SHALL chọn sẵn Lớp đó.
-- AC-8.4: IF HV không thuộc Lớp nào THEN THE SYSTEM SHALL hiển thị "Bạn chưa thuộc lớp nào. Khi giáo viên thêm bạn vào lớp, bảng xếp hạng sẽ hiển thị tại đây."
-- AC-8.5: WHILE Lớp được chọn ở trạng thái Sắp bắt đầu THE SYSTEM SHALL hiển thị "Lớp bắt đầu ngày {dd/mm/yyyy}. Bảng xếp hạng sẽ có khi lớp bắt đầu." thay cho danh sách xếp hạng.
-- AC-8.6: WHILE Lớp được chọn ở trạng thái Đã kết thúc THE SYSTEM SHALL hiển thị nhãn "Lớp đã kết thúc · Xếp hạng cuối cùng" phía trên danh sách xếp hạng.
+- AC-8.4: IF HV không thuộc Lớp nào THEN THE SYSTEM SHALL hiển thị trên S09 và trên S21 "Bạn chưa thuộc lớp nào. Khi giáo viên thêm bạn vào lớp, bảng xếp hạng sẽ hiển thị tại đây."
+- AC-8.5: WHILE Lớp được chọn ở trạng thái Sắp bắt đầu THE SYSTEM SHALL hiển thị "Lớp bắt đầu ngày {dd/mm/yyyy}. Bảng xếp hạng sẽ có khi lớp bắt đầu." thay cho sân khấu, 3 dòng đầu và "Vị trí của tôi" trên S09, và thay cho phần tóm tắt cùng hai nhóm "Bài tập", "Bài thi" trên S21.
+- AC-8.6: WHILE Lớp được chọn ở trạng thái Đã kết thúc THE SYSTEM SHALL hiển thị trên S09 nhãn "Lớp đã kết thúc · Xếp hạng cuối cùng" cùng với 3 dòng đầu.
+- AC-8.7: WHEN HV quay lại S21 từ S06 hoặc S08 đã mở từ S21 THE SYSTEM SHALL chọn sẵn trên S21 Lớp đang được chọn lúc HV rời S21.
 
 ### REQ-9: Quyền riêng tư và phân quyền
 
 <!-- Story: US-5 · Priority: P1 -->
 
-- AC-9.1: THE SYSTEM SHALL chỉ cho HV thấy trên S09 về bạn cùng lớp ảnh đại diện, họ tên đầy đủ như GV đã nhập (001, giống S10 và S12 của 011), hạng và Điểm xếp hạng của những người nằm trong 10 hạng đầu (hạng và Điểm xếp hạng của mọi bạn có lớp học chung, kể cả ngoài 10 hạng đầu, chỉ xem được trên S12 theo AC-9.6), cùng nhân vật (module 011) của mọi bạn được đếm vào N theo AC-7.8 – AC-7.12 (nhân vật của bạn ngoài 3 dòng đầu không kèm họ tên, ảnh đại diện, hạng hay Điểm xếp hạng), không hiển thị email, TB bài tập, TB bài thi, chi tiết điểm, điểm từng bài hay trạng thái tài khoản của họ.
-- AC-9.2: IF HV mở Bảng xếp hạng của một Lớp mà HV không phải thành viên THEN THE SYSTEM SHALL từ chối, hiển thị "Không tìm thấy lớp." và không tiết lộ Lớp đó có tồn tại hay không.
+- AC-9.1: THE SYSTEM SHALL chỉ cho HV thấy trên S09 về bạn cùng lớp ảnh đại diện, họ tên đầy đủ như GV đã nhập (001, giống S10 và S12 của 011), hạng và Điểm xếp hạng của những người thuộc 3 dòng đầu (hạng và Điểm xếp hạng của mọi bạn có lớp học chung, kể cả ngoài 3 dòng đầu, chỉ xem được trên S12 theo AC-9.6), cùng nhân vật (module 011) của mọi bạn được đếm vào N theo AC-7.8 – AC-7.12 (nhân vật của bạn ngoài 3 dòng đầu không kèm họ tên, ảnh đại diện, hạng hay Điểm xếp hạng), không hiển thị email, TB bài tập, TB bài thi, chi tiết điểm, điểm từng bài hay trạng thái tài khoản của họ, và không hiển thị trên S21 dữ liệu nào của HV khác ngoài số N của "Hạng r/N".
+- AC-9.2: IF HV mở Bảng xếp hạng (S09) hoặc "Điểm của tôi" (S21) của một Lớp mà HV không phải thành viên THEN THE SYSTEM SHALL từ chối, hiển thị "Không tìm thấy lớp." và không tiết lộ Lớp đó có tồn tại hay không.
 - AC-9.3: IF HV yêu cầu xem chi tiết điểm của một HV khác THEN THE SYSTEM SHALL từ chối và không cung cấp bất kỳ dữ liệu nào của HV đó.
 - AC-9.4: IF GV mở xếp hạng của một Lớp không thuộc workspace của mình THEN THE SYSTEM SHALL từ chối và hiển thị "Không tìm thấy lớp."
-- AC-9.5: IF người chưa đăng nhập mở S09 hoặc tab Xếp hạng của T04 THEN THE SYSTEM SHALL chuyển đến A01 và sau khi đăng nhập đúng vai trò thì đưa người dùng trở lại màn hình đã yêu cầu.
-- AC-9.6: THE SYSTEM SHALL bảo đảm hạng ("Hạng r/N" hoặc "Chưa có hạng") và Điểm xếp hạng của một HV trong một Lớp hiển thị trên S10 và S12 (module 011) trùng với giá trị 008 tính theo REQ-1 và REQ-6 và với tab Xếp hạng của T04, kể cả khi HV nằm ngoài 10 hạng đầu, trong khi chi tiết điểm của HV đó vẫn không được cung cấp cho HV khác (AC-9.3).
+- AC-9.5: IF người chưa đăng nhập mở S09, S21 hoặc tab Xếp hạng của T04 THEN THE SYSTEM SHALL chuyển đến A01 và sau khi đăng nhập đúng vai trò thì đưa người dùng trở lại màn hình đã yêu cầu.
+- AC-9.6: THE SYSTEM SHALL bảo đảm hạng ("Hạng r/N" hoặc "Chưa có hạng") và Điểm xếp hạng của một HV trong một Lớp hiển thị trên S10 và S12 (module 011) trùng với giá trị 008 tính theo REQ-1 và REQ-6 và với tab Xếp hạng của T04, kể cả khi HV nằm ngoài 3 dòng đầu, trong khi chi tiết điểm của HV đó vẫn không được cung cấp cho HV khác (AC-9.3).
 
 ### REQ-10: Xếp hạng lớp cho giáo viên (T04 tab Xếp hạng)
 
@@ -310,28 +326,30 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - AC-10.4: IF không HV nào khớp từ khóa tìm kiếm THEN THE SYSTEM SHALL hiển thị "Không có học viên nào khớp với “{từ khóa}”."
 - AC-10.5: IF Lớp chưa có HV nào THEN THE SYSTEM SHALL hiển thị "Lớp chưa có học viên. Thêm học viên ở tab Học viên."
 
-### REQ-11: Điểm của tôi (S09)
+### REQ-11: Điểm của tôi (S21)
 
-<!-- Story: US-1, US-4, US-6, US-9, US-10 · Priority: P1 -->
+<!-- Story: US-1, US-4, US-6, US-9, US-10, US-12 · Priority: P1 (AC-11.19, AC-11.20: P2, V26-20) -->
 
-- AC-11.1: WHEN HV mở mục "Điểm của tôi" trên S09 THE SYSTEM SHALL liệt kê trong nhóm "Bài tập" các bộ bài tập của Bài đang chọn ở ô chọn "Bài" (AC-11.13, AC-11.14) mà đang hiển thị với HV trong Lớp và có Hạn nộp trong Lớp hoặc HV đã nộp, theo thứ tự bộ bài tập trong section Bài tập của Bài đó, mỗi bộ bài tập gồm tên, trạng thái (Chưa làm kèm Hạn nộp, Đã có điểm kèm nhãn "Nộp muộn" khi nộp sau Hạn nộp, hoặc Quá hạn), điểm của Bài nộp (ví dụ "18/20 · 90%") và điểm bộ bài tập trên thang 100 (ví dụ "90/100", hoặc "0/100" khi Quá hạn).
+- AC-11.1: WHEN HV mở S21 "Điểm của tôi" cho một Lớp THE SYSTEM SHALL liệt kê trong nhóm "Bài tập" các bộ bài tập của Bài đang chọn ở ô chọn "Bài" (AC-11.13, AC-11.14) mà đang hiển thị với HV trong Lớp và có Hạn nộp trong Lớp hoặc HV đã nộp, theo thứ tự bộ bài tập trong section Bài tập của Bài đó, mỗi bộ bài tập gồm tên, trạng thái (Chưa làm kèm Hạn nộp, Đã có điểm kèm nhãn "Nộp muộn" khi nộp sau Hạn nộp, hoặc Quá hạn), điểm của Bài nộp (ví dụ "18/20 · 90%") và điểm bộ bài tập trên thang 100 (ví dụ "90/100", hoặc "0/100" khi Quá hạn).
 - AC-11.2: THE SYSTEM SHALL hiển thị phần tóm tắt "Điểm của tôi" gồm Điểm xếp hạng, hạng ("Hạng r/N" hoặc "Chưa có hạng"), TB bài tập kèm số bộ bài tập được tính, TB bài thi kèm số bài thi được tính, và "Bộ bài tập đã nộp x/y", trong đó y là số bộ bài tập đang hiển thị với HV có Hạn nộp trong Lớp và x là số bộ trong đó HV đã nộp.
 - AC-11.3: WHILE HV có ít nhất một bộ bài tập được tính thuộc section Bài tập đang bị ẩn trong Lớp hoặc đã lưu trữ THE SYSTEM SHALL hiển thị ở cuối nhóm "Bài tập", dưới danh sách của Bài đang chọn, đúng một dòng "Nội dung đã ẩn: k bộ bài tập · S điểm" (k là số bộ đó trong cả Lớp, S là tổng điểm của chúng — cùng giá trị với mọi Bài được chọn ở ô chọn "Bài"), không kèm tên Bài, tên bộ bài tập, trạng thái hay điểm từng bộ, và dòng này không mở được màn hình nào.
 - AC-11.4: WHEN HV chọn một bộ bài tập ở trạng thái Đã có điểm trong "Điểm của tôi" THE SYSTEM SHALL mở S06 "Xem lại bài làm" (005) của Bài nộp duy nhất của HV cho bộ bài tập đó trong Lớp.
-- AC-11.5: THE SYSTEM SHALL hiển thị đúng chữ Hán giản thể, pinyin có dấu thanh và tiếng Việt có dấu trong tên Bài, tên bộ bài tập, tên bài thi và họ tên HV trên S09 và tab Xếp hạng.
+- AC-11.5: THE SYSTEM SHALL hiển thị đúng chữ Hán giản thể, pinyin có dấu thanh và tiếng Việt có dấu trong tên Bài, tên bộ bài tập, tên bài thi và họ tên HV trên S09, S21 và tab Xếp hạng.
 - AC-11.6: IF Lớp chưa có bộ bài tập nào đang hiển thị với HV mà có Hạn nộp trong Lớp hoặc HV đã nộp THEN THE SYSTEM SHALL hiển thị "Lớp chưa có bài tập nào để tính điểm." thay cho ô chọn "Bài" và danh sách của nhóm "Bài tập".
 - AC-11.7: THE SYSTEM SHALL không hiển thị trong "Điểm của tôi" bất kỳ nút, liên kết hay gợi ý làm lại hoặc cải thiện điểm nào (ví dụ "Làm lại", "Cải thiện điểm"), kể cả với bộ bài tập hoặc bài thi có điểm dưới 100.
-- AC-11.8: WHEN HV mở mục "Điểm của tôi" trên S09 THE SYSTEM SHALL liệt kê trong nhóm "Bài thi" mọi bài thi được giao cho Lớp đang hiển thị với HV theo 006, trừ bài thi đã qua giờ đóng mà không được tính cho HV theo AC-1.9 (ví dụ giờ đóng qua trước khi HV vào Lớp và HV không có bài nộp), theo thứ tự giờ mở (sớm trước), mỗi bài thi gồm tên, giờ đóng, trạng thái (Chưa thi, Đã có điểm hoặc Không làm bài), điểm của bài nộp (ví dụ "42/50 · 84%") và điểm bài thi trên thang 100 (ví dụ "84/100", hoặc "0/100" khi Không làm bài).
+- AC-11.8: WHEN HV mở S21 "Điểm của tôi" cho một Lớp THE SYSTEM SHALL liệt kê trong nhóm "Bài thi" mọi bài thi được giao cho Lớp đang hiển thị với HV theo 006, trừ bài thi đã qua giờ đóng mà không được tính cho HV theo AC-1.9 (ví dụ giờ đóng qua trước khi HV vào Lớp và HV không có bài nộp), theo thứ tự giờ mở (sớm trước), mỗi bài thi gồm tên, giờ đóng, trạng thái (Chưa thi, Đã có điểm hoặc Không làm bài), điểm của bài nộp (ví dụ "42/50 · 84%") và điểm bài thi trên thang 100 (ví dụ "84/100", hoặc "0/100" khi Không làm bài).
 - AC-11.9: IF nhóm "Bài thi" không có bài thi nào để liệt kê theo AC-11.8 THEN THE SYSTEM SHALL hiển thị "Lớp chưa có bài thi nào." thay cho danh sách của nhóm "Bài thi".
 - AC-11.10: WHILE HV có ít nhất một bài thi được tính đã bị gỡ khỏi Lớp hoặc đã lưu trữ THE SYSTEM SHALL hiển thị ở cuối nhóm "Bài thi" đúng một dòng "Bài thi đã gỡ: k bài thi · S điểm" (k là số bài thi đó, S là tổng điểm của chúng), không kèm tên hay điểm từng bài thi, và dòng này không mở được màn hình nào.
 - AC-11.11: WHEN HV chọn một bài thi ở trạng thái Đã có điểm trong "Điểm của tôi" THE SYSTEM SHALL mở kết quả bài nộp của HV cho bài thi đó trên S08 (006).
 - AC-11.12: THE SYSTEM SHALL hiển thị các dòng bài thi ở trạng thái Chưa thi hoặc Không làm bài trong "Điểm của tôi" ở dạng không chọn được và không mở màn hình nào từ các dòng đó.
 - AC-11.13: WHILE Lớp có ít nhất một bộ bài tập đang hiển thị với HV mà có Hạn nộp trong Lớp hoặc HV đã nộp THE SYSTEM SHALL hiển thị ở đầu nhóm "Bài tập" một ô chọn có nhãn "Bài" liệt kê, theo thứ tự Bài trong Giáo trình của Lớp, đúng các Bài có ít nhất một bộ bài tập như vậy, mỗi lựa chọn là tên Bài (ví dụ "Bài 1 – 你好").
-- AC-11.14: WHEN HV mở "Điểm của tôi" lần đầu sau khi mở S09 hoặc sau khi đổi Lớp THE SYSTEM SHALL chọn sẵn trong ô chọn "Bài" Bài đầu tiên của ô chọn có ít nhất một bộ bài tập ở trạng thái Chưa làm, hoặc Bài cuối cùng của ô chọn khi không Bài nào có bộ bài tập Chưa làm.
+- AC-11.14: WHEN HV mở S21 hoặc đổi Lớp trên S21 THE SYSTEM SHALL chọn sẵn trong ô chọn "Bài" Bài đầu tiên của ô chọn có ít nhất một bộ bài tập ở trạng thái Chưa làm, hoặc Bài cuối cùng của ô chọn khi không Bài nào có bộ bài tập Chưa làm.
 - AC-11.15: WHEN HV chọn một Bài khác trong ô chọn "Bài" THE SYSTEM SHALL thay danh sách của nhóm "Bài tập" bằng các bộ bài tập của Bài vừa chọn theo AC-11.1 mà không tải lại trang, và giữ nguyên phần tóm tắt "Điểm của tôi" cùng nhóm "Bài thi".
-- AC-11.16: WHEN HV quay lại "Điểm của tôi" từ "Xếp hạng" của cùng Lớp, hoặc bấm "Làm mới", mà chưa rời S09 THE SYSTEM SHALL giữ Bài HV đã chọn trong ô chọn "Bài" nếu Bài đó vẫn có trong ô chọn, và nếu không thì chọn Bài theo quy tắc của AC-11.14.
+- AC-11.16: WHEN HV bấm "Làm mới" trên S21 THE SYSTEM SHALL giữ Bài HV đã chọn trong ô chọn "Bài" nếu Bài đó vẫn có trong ô chọn, và nếu không thì chọn Bài theo quy tắc của AC-11.14.
 - AC-11.17: WHILE màn hình rộng từ 1024 px THE SYSTEM SHALL hiển thị dưới phần tóm tắt "Điểm của tôi" hai cột cạnh nhau: nhóm "Bài tập" ở cột trái và nhóm "Bài thi" ở cột phải.
 - AC-11.18: WHILE màn hình hẹp hơn 1024 px THE SYSTEM SHALL hiển thị dưới phần tóm tắt "Điểm của tôi" nhóm "Bài tập" rồi đến nhóm "Bài thi", xếp chồng theo chiều dọc.
+- AC-11.19: THE SYSTEM SHALL hiển thị trên thanh tab của HV mục "Điểm của tôi" ngay sau mục "Xếp hạng", theo thứ tự "Lớp của tôi", "Bài thi", "Tự học", "Xếp hạng", "Điểm của tôi", "Tài khoản".
+- AC-11.20: WHEN HV chạm mục "Điểm của tôi" trên thanh tab THE SYSTEM SHALL mở S21 "Điểm của tôi" với Lớp được chọn sẵn theo AC-8.2.
 
 > REQ-12 "Lịch sử điểm của tôi" (AC-12.1 … AC-12.6) bị bỏ ở v11 (2026-10-22) cùng phân đoạn "Lịch sử điểm" của S09; số REQ-12 không được dùng lại.
 
@@ -339,23 +357,23 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 
 <!-- Story: US-1, US-2, US-3 · Priority: P1 -->
 
-- AC-13.1: THE SYSTEM SHALL cung cấp mục "Cách tính điểm" trên S09 và tab Xếp hạng, nêu công thức Điểm xếp hạng = 30% × TB bài tập + 70% × TB bài thi, thang 0–100 của mỗi bộ bài tập và bài thi, quy tắc mục được tính (chỉ bộ bài tập có Hạn nộp; mục đã nộp, hoặc đã qua Hạn nộp hay giờ đóng mà chưa nộp thì tính 0; TB bằng 0 khi chưa có mục nào được tính), quy tắc làm tròn, quy tắc điều chỉnh điểm khi chấm lại, quy tắc nội dung đã ẩn hoặc đã gỡ, quy tắc đồng hạng và một ví dụ tính.
-- AC-13.2: THE SYSTEM SHALL hiển thị trên S09 và tab Xếp hạng thời điểm dữ liệu được tải dạng "Cập nhật lúc HH:mm · dd/mm/yyyy" theo giờ Việt Nam cùng nút "Làm mới".
-- AC-13.3: WHEN người dùng bấm "Làm mới", đổi Lớp, hoặc mở lại S09 hay tab Xếp hạng THE SYSTEM SHALL tải dữ liệu xếp hạng mới nhất của Lớp.
-- AC-13.4: IF không tải được dữ liệu xếp hạng THEN THE SYSTEM SHALL hiển thị "Không tải được bảng xếp hạng. Vui lòng thử lại." kèm nút "Thử lại" và không hiển thị danh sách cũ hoặc thiếu như thể là dữ liệu hiện tại.
+- AC-13.1: THE SYSTEM SHALL cung cấp mục "Cách tính điểm" trên S09, S21 và tab Xếp hạng, nêu công thức Điểm xếp hạng = 30% × TB bài tập + 70% × TB bài thi, thang 0–100 của mỗi bộ bài tập và bài thi, quy tắc mục được tính (chỉ bộ bài tập có Hạn nộp; mục đã nộp, hoặc đã qua Hạn nộp hay giờ đóng mà chưa nộp thì tính 0; TB bằng 0 khi chưa có mục nào được tính), quy tắc làm tròn, quy tắc điều chỉnh điểm khi chấm lại, quy tắc nội dung đã ẩn hoặc đã gỡ, quy tắc đồng hạng và một ví dụ tính.
+- AC-13.2: THE SYSTEM SHALL hiển thị trên S09, S21 và tab Xếp hạng thời điểm dữ liệu được tải dạng "Cập nhật lúc HH:mm · dd/mm/yyyy" theo giờ Việt Nam cùng nút "Làm mới".
+- AC-13.3: WHEN người dùng bấm "Làm mới", đổi Lớp, hoặc mở lại S09, S21 hay tab Xếp hạng THE SYSTEM SHALL tải dữ liệu xếp hạng mới nhất của Lớp.
+- AC-13.4: IF không tải được dữ liệu xếp hạng trên S09, S21 hoặc tab Xếp hạng THEN THE SYSTEM SHALL hiển thị "Không tải được bảng xếp hạng. Vui lòng thử lại." kèm nút "Thử lại" và không hiển thị danh sách cũ hoặc thiếu như thể là dữ liệu hiện tại.
 - AC-13.5: THE SYSTEM SHALL không hiển thị trong phần tóm tắt "Điểm của tôi" bất kỳ phép tính hay công thức nào — không có phép tính Điểm xếp hạng bằng số liệu của HV (ví dụ "30% × 71,1 + 70% × 78,0 = 75,9"), không có công thức "30% × TB bài tập + 70% × TB bài thi" và không có trọng số "30%" / "70%" — mà chỉ hiển thị các giá trị của AC-11.2; công thức Điểm xếp hạng chỉ có trong mục "Cách tính điểm" (AC-13.1).
 
 ## 6. Non-Functional Requirements
 
-- NFR-1: Freshness: điểm của một bài nộp bộ bài tập hoặc bài thi được phản ánh vào TB bài tập, TB bài thi, Điểm xếp hạng và hạng hiển thị khi tải lại S09/tab Xếp hạng trong ≤ 10 giây ở p95 và ≤ 60 giây trong 100% trường hợp; 0 điểm do Hạn nộp hoặc giờ đóng qua được phản ánh trong ≤ 60 giây sau thời điểm đó ở p95 và ≤ 5 phút trong 100% trường hợp; một lần chấm lại làm thay đổi điểm của tới 2.000 bài nộp, hoặc một thao tác của GV theo REQ-4, được phản ánh vào mọi Lớp liên quan trong ≤ 60 giây ở p95 kể từ khi thay đổi hoàn tất.
-- NFR-2: Performance: S09 (10 hạng đầu + "Vị trí của tôi" + tóm tắt) hiển thị đầy đủ p95 ≤ 2 giây trên mạng di động 4G (≥ 10 Mbps) ở màn hình 360 px; tab Xếp hạng hiển thị đầy đủ p95 ≤ 2 giây với Lớp 100 HV, 300 bộ bài tập có Hạn nộp và 50 bài thi; trong "Điểm của tôi", đổi Bài ở ô chọn "Bài" hiển thị đủ danh sách của Bài mới p95 ≤ 300 ms ở màn hình 360 px, không tải lại trang.
+- NFR-1: Freshness: điểm của một bài nộp bộ bài tập hoặc bài thi được phản ánh vào TB bài tập, TB bài thi, Điểm xếp hạng và hạng hiển thị khi tải lại S09, S21 hoặc tab Xếp hạng trong ≤ 10 giây ở p95 và ≤ 60 giây trong 100% trường hợp; 0 điểm do Hạn nộp hoặc giờ đóng qua được phản ánh trong ≤ 60 giây sau thời điểm đó ở p95 và ≤ 5 phút trong 100% trường hợp; một lần chấm lại làm thay đổi điểm của tới 2.000 bài nộp, hoặc một thao tác của GV theo REQ-4, được phản ánh vào mọi Lớp liên quan trong ≤ 60 giây ở p95 kể từ khi thay đổi hoàn tất.
+- NFR-2: Performance: S09 (3 dòng đầu + "Vị trí của tôi") và S21 (tóm tắt + nhóm "Bài tập" của Bài chọn sẵn + nhóm "Bài thi") mỗi màn hình hiển thị đầy đủ p95 ≤ 2 giây trên mạng di động 4G (≥ 10 Mbps) ở màn hình 360 px; tab Xếp hạng hiển thị đầy đủ p95 ≤ 2 giây với Lớp 100 HV, 300 bộ bài tập có Hạn nộp và 50 bài thi; trên S21, đổi Bài ở ô chọn "Bài" hiển thị đủ danh sách của Bài mới p95 ≤ 300 ms ở màn hình 360 px, không tải lại trang.
 - NFR-3: Accuracy: tính lại toàn bộ TB bài tập, TB bài thi và Điểm xếp hạng từ điểm hiện hành của các bài nộp, các Hạn nộp và giờ đóng cho kết quả trùng 100% với giá trị và hạng đang hiển thị (0 sai lệch) trong kiểm thử đối soát với ≥ 1.000 bài nộp ngẫu nhiên, bao gồm các thay đổi ghi nhận đồng thời, chấm lại, Hạn nộp và giờ đóng qua, nộp muộn, ẩn/hiện section, lưu trữ/khôi phục bộ bài tập, đặt/đổi/gỡ Hạn nộp, gỡ bài thi và HV vào lớp muộn.
 - NFR-4: Capacity: hỗ trợ ≥ 100 HV mỗi Lớp, ≥ 300 bộ bài tập có Hạn nộp và ≥ 50 bài thi tính điểm mỗi Lớp mà vẫn đạt NFR-1 và NFR-2.
-- NFR-5: Usability: S09 dùng được ở chiều rộng 360–430 px, không có cuộn ngang ở mọi chiều rộng 360–1920 px, vùng chạm ≥ 44×44 px (kể cả ô chọn "Bài"), và khi màn hình rộng từ 1024 px dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không có giới hạn chiều rộng cố định hẹp hơn vùng đó; tab Xếp hạng dùng được ở chiều rộng ≥ 1024 px và tối ưu ở ≥ 1280 px.
-- NFR-6: Accessibility: S09 và tab Xếp hạng đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường); huy hiệu hạng 1–3 và nhãn trạng thái luôn có chữ đi kèm, không chỉ dựa vào màu.
-- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục), cùng nhân vật (module 011: nhân vật gốc và lựa chọn, màu của từng nhóm, hoặc dấu hiệu dùng nhân vật mặc định) của mọi HV được đếm vào N của "Hạng r/N" — với HV ngoài 3 dòng đầu chỉ nhân vật, theo thứ tự HV được thêm vào Lớp, không kèm mã, họ tên, ảnh, hạng hay điểm, ngoài dấu hiệu nhân vật nào là của chính HV đang xem — được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
+- NFR-5: Usability: S09 và S21 dùng được ở chiều rộng 360–430 px, không có cuộn ngang ở mọi chiều rộng 360–1920 px và có vùng chạm ≥ 44×44 px (kể cả ô chọn "Bài" của S21); khi sân khấu 3D hiển thị, sân khấu của S09 phủ 100% chiều rộng và 100% chiều cao vùng nội dung (giữa thanh trên và thanh tab dưới khi hẹp hơn 1024 px, cạnh thanh bên của HV từ 1024 px) với 0 px khoảng trống giữa sân khấu và mép vùng nội dung, trang không cuộn dọc khi cửa sổ cao ≥ 560 px, và bộ chọn lớp, "Cách tính điểm", "Cập nhật lúc …" cùng "Làm mới", "Vị trí của tôi" và "Dừng hoạt ảnh" / "Phát hoạt ảnh" nằm đè trên sân khấu mà 0 phần nào che nhãn của 3 dòng đầu; từ 1024 px S21 dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không có giới hạn chiều rộng cố định hẹp hơn vùng đó; tab Xếp hạng dùng được ở chiều rộng ≥ 1024 px và tối ưu ở ≥ 1280 px.
+- NFR-6: Accessibility: S09, S21 và tab Xếp hạng đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường, kể cả nhãn của 3 dòng đầu và các phần nằm đè trên sân khấu so với nền ngay phía sau); huy hiệu hạng 1–3 và nhãn trạng thái luôn có chữ đi kèm, không chỉ dựa vào màu.
+- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 3 dòng đầu (không có TB bài tập, TB bài thi hay điểm từng mục), cùng nhân vật (module 011: nhân vật gốc và lựa chọn, màu của từng nhóm, hoặc dấu hiệu dùng nhân vật mặc định) của mọi HV được đếm vào N của "Hạng r/N" — với HV ngoài 3 dòng đầu chỉ nhân vật, theo thứ tự HV được thêm vào Lớp, không kèm mã, họ tên, ảnh, hạng hay điểm, ngoài dấu hiệu nhân vật nào là của chính HV đang xem — được gửi đến thiết bị của HV khi mở S09; 0 trường dữ liệu của HV khác ngoài số N của "Hạng r/N" được gửi khi mở S21; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09, S21 và phần hạng, điểm của S12.
 - NFR-8: Observability: 100% thay đổi Điểm xếp hạng được ghi nhật ký có cấu trúc (mã lớp, mã HV, mã bộ bài tập hoặc bài thi, TB bài tập, TB bài thi và Điểm xếp hạng trước/sau, lý do "Điểm mới", "Quá hạn", "Điều chỉnh điểm" hoặc "Thay đổi nội dung", thời điểm) không chứa họ tên hay email, và truy vết được trong ≥ 90 ngày.
-- NFR-9: Performance: với Lớp 100 HV (100 nhân vật), trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), danh sách xếp hạng của S09 vẫn đạt NFR-2 mà không chờ sân khấu 3D, sân khấu hiển thị đủ 100 nhân vật p95 ≤ 3 giây sau khi danh sách hiển thị, hoạt ảnh đạt trung vị ≥ 30 khung hình/giây, và dữ liệu nhân vật làm phản hồi xếp hạng tăng thêm ≤ 15 KB.
+- NFR-9: Performance: với Lớp 100 HV (100 nhân vật), trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), 3 dòng đầu và "Vị trí của tôi" của S09 vẫn đạt NFR-2 mà không chờ sân khấu 3D, sân khấu hiển thị đủ 100 nhân vật p95 ≤ 3 giây sau khi 3 dòng đầu hiển thị, hoạt ảnh đạt trung vị ≥ 30 khung hình/giây, và dữ liệu nhân vật làm phản hồi xếp hạng tăng thêm ≤ 15 KB.
 
 ## 7. Key Entities
 
@@ -378,8 +396,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - **Dòng "Nội dung đã ẩn" / "Bài thi đã gỡ"** — dòng suy ra (không lưu riêng) trong chi tiết điểm của HV: số
   mục được tính đang bị ẩn, đã lưu trữ hoặc đã gỡ (k) và tổng điểm của chúng (S); chỉ hiện khi k > 0.
 - **Bảng xếp hạng lớp** — danh sách suy ra (không nhập tay) các HV hiện có trong một Lớp, có thứ tự và hạng
-  theo REQ-6. Hai cách nhìn: HV (10 hạng đầu + vị trí của mình; N không tính HV "Chưa kích hoạt") và GV
-  (toàn bộ, kèm TB và chi tiết). Hạng và Điểm xếp hạng của từng HV còn được 011 hiển thị trên S10, S12 (AC-9.6).
+  theo REQ-6. Hai cách nhìn: HV (S09: 3 dòng đầu + vị trí của mình; N không tính HV "Chưa kích hoạt"; chi tiết
+  điểm của chính mình trên S21) và GV (toàn bộ, kèm TB và chi tiết). **3 dòng đầu** (V26-20) = tối đa 3 HV có hạng
+  đứng đầu theo thứ tự hiển thị của REQ-6 (AC-6.1, AC-6.2), không phải mọi HV có hạng ≤ 3 (AC-7.1). Hạng và Điểm xếp hạng của từng HV còn được 011 hiển thị trên S10, S12 (AC-9.6).
 - **Nhân vật trên sân khấu S09** (V26-19) — cách nhìn suy ra (không lưu riêng) của Bảng xếp hạng lớp cho sân khấu 3D:
   với mỗi HV được đếm vào N, nhân vật của HV theo 011 (đã lưu hoặc mặc định) và vị trí: cột 1 / 2 / 3 của bục cho 3
   dòng đầu, hoặc một chỗ quanh bục theo thứ tự HV được thêm vào Lớp (AC-7.8 – AC-7.12). Nhân vật do 011 sở hữu.
@@ -449,8 +468,13 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   chọn (AC-11.14).
 - Bài đang chọn biến khỏi ô chọn sau "Làm mới" (ví dụ GV vừa ẩn section Bài tập hoặc gỡ Hạn nộp của Bài đó): chọn
   lại theo quy tắc chọn sẵn (AC-11.16, AC-11.14).
-- HV mở S06 hoặc S08 từ "Điểm của tôi" rồi quay lại S09, hoặc đổi Lớp ở bộ chọn lớp: S09 được mở lại / Lớp mới được
-  tải (AC-13.3) và Bài được chọn sẵn lại theo AC-11.14; Bài đã chọn trước đó không được ghi nhớ (§12, V26-8).
+- HV mở S06 hoặc S08 từ "Điểm của tôi" rồi quay lại S21, hoặc đổi Lớp ở bộ chọn lớp: S21 được mở lại với cùng Lớp
+  (AC-8.7) / Lớp mới được tải (AC-13.3) và Bài được chọn sẵn lại theo AC-11.14; Bài đã chọn trước đó không được ghi
+  nhớ (§12, V26-8, V26-20).
+- (V26-20) HV chuyển giữa "Xếp hạng" và "Điểm của tôi" trên thanh tab: Lớp được giữ (một Lớp ghi nhớ chung, AC-8.2);
+  mỗi lần mở S21 là một lần xem mới nên Bài được chọn sẵn lại theo AC-11.14, chỉ "Làm mới" giữ Bài đã chọn (AC-11.16).
+  Lối vào S09 từ S02 (003) và từ "Xem xếp hạng" của S10 (011) không đổi và ghi nhận Lớp đó là Lớp đã xem gần nhất;
+  không có liên kết riêng giữa S09 và S21 ngoài thanh tab.
 - Giáo trình nhiều Bài (tới 60): ô chọn "Bài" liệt kê đủ các Bài có bộ được liệt kê; tên Bài dài được rút gọn bằng
   dấu "…" ở 360 px, không vỡ bố cục (AC-11.13, NFR-5).
 - Nhóm "Bài thi" không đổi khi đổi Bài, kể cả khi Bài đang chọn không có bộ nào có điểm (AC-11.15, AC-11.8).
@@ -469,8 +493,17 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   các bộ bài tập đó và khi đó chúng được tính; bộ đó hiển thị "Chưa làm" (AC-5.6, AC-2.6, AC-11.1).
 - HV bị gỡ khỏi lớp rồi được thêm lại: Điểm xếp hạng tính lại từ các bài nộp còn lưu giữ và các Hạn nộp, giờ đóng
   đã qua trong lúc HV là thành viên; Hạn nộp qua trong lúc HV không ở trong lớp không bị tính 0 (AC-5.1, AC-5.2).
-- HV giảm điểm vì Hạn nộp qua mà không thấy lịch sử trên S09: lý do hiện ngay trong "Điểm của tôi" (mục "Quá
+- HV giảm điểm vì Hạn nộp qua mà không thấy lịch sử trên S09: lý do hiện ngay trên S21 "Điểm của tôi" (mục "Quá
   hạn · 0/100", số mục được tính tăng) (AC-11.1, AC-11.2, AC-7.7).
+- (V26-20) Đồng hạng ở vị trí thứ 3 (ví dụ 2 HV cùng hạng 3): chỉ HV đứng trước theo AC-6.2 thuộc 3 dòng đầu và có
+  nhãn; HV kia không có tên, ảnh, hạng hay điểm nào trên S09 của bạn cùng lớp (chỉ là nhân vật quanh bục, AC-7.12,
+  AC-7.16) nhưng "Vị trí của tôi" của chính HV đó ghi "Hạng 3/N" (AC-7.2).
+- (V26-20) Lớp có 1 hoặc 2 HV có hạng: 3 dòng đầu chỉ có 1 hoặc 2 HV, cột còn lại của bục trống (AC-7.1, AC-7.10).
+- (V26-20) Chưa HV nào có điểm: "Chưa có học viên nào có điểm…" thay cho 3 dòng đầu; sân khấu vẫn hiển thị bục trống
+  với mọi nhân vật quanh bục và "Vị trí của tôi" ghi "Bạn chưa có hạng…" (AC-7.5, AC-7.9, AC-7.3).
+- (V26-20) Cửa sổ thấp hơn 560 px (ví dụ điện thoại xoay ngang): sân khấu vẫn hiển thị nhưng trang S09 được phép
+  cuộn dọc; vẫn không cuộn ngang (NFR-5). Không có sân khấu (AC-7.13): 3 dòng đầu dạng thẻ và "Vị trí của tôi", không
+  có cam kết phủ toàn vùng nội dung (NFR-5 chỉ áp khi sân khấu hiển thị).
 - Mọi HV bằng điểm (> 0): tất cả cùng hạng 1, cùng huy hiệu Vàng (AC-6.1, AC-7.4).
 - Lớp chỉ có 1 HV: "Hạng 1/1" khi có điểm, "Chưa có hạng" khi 0,0 (AC-7.2, AC-7.3).
 - HV đang mở S09 thì bị gỡ khỏi lớp: lần tải tiếp theo hiển thị "Không tìm thấy lớp." (AC-9.2, AC-13.3).
@@ -487,32 +520,32 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   nhân vật của HV đó. HV bị khóa: vẫn có nhân vật (AC-5.4, AC-7.9). HV chưa kích hoạt: không trong N, không có nhân
   vật. HV bị gỡ khỏi lớp hoặc bị xóa: không còn nhân vật ở lần tải kế tiếp (AC-5.1, AC-5.3). HV đang xem thuộc 3 dòng
   đầu: nhãn trên đầu đã có "(bạn)" (V26-14), không có thêm nhãn "Bạn" (AC-7.12). Hai bạn có nhân vật giống hệt nhau:
-  được phép; HV phân biệt bạn bè bằng danh sách, không bằng nhân vật. Lớp Sắp bắt đầu: không có sân khấu (AC-8.5);
+  được phép; HV phân biệt bạn bè bằng nhãn của 3 dòng đầu (V26-20: không còn danh sách), không bằng nhân vật. Lớp Sắp bắt đầu: không có sân khấu (AC-8.5);
   lớp Đã kết thúc: sân khấu như thường.
 - Phụ kiện và tư thế (V26-19): khi tư thế cần cả hai tay (hạng 1 giơ cúp, hạng 2 – 3 vỗ tay) phụ kiện cầm tay "Gậy phép
   thuật" không được vẽ trong tư thế đó; mọi lựa chọn khác (đôi cánh, áo choàng, ba lô, kính, nón…) luôn được vẽ, huy
   chương đeo phía trước áo và áo choàng (AC-7.8, AC-7.10).
-- Thiết bị yếu hoặc không có 3D (V26-19): không hiển thị được sân khấu (không có WebGL) → không có nhân vật, danh sách
-  đủ thông tin (AC-7.13); hoạt ảnh dưới 20 khung hình/giây trong 3 giây → hình tĩnh + "Phát hoạt ảnh" (AC-7.14); thiết
+- Thiết bị yếu hoặc không có 3D (V26-19): không hiển thị được sân khấu (không có WebGL) → không có nhân vật; 3 dòng đầu
+  dạng thẻ và "Vị trí của tôi" đủ thông tin (AC-7.13, V26-20); hoạt ảnh dưới 20 khung hình/giây trong 3 giây → hình tĩnh + "Phát hoạt ảnh" (AC-7.14); thiết
   bị yêu cầu giảm chuyển động → hình tĩnh từ đầu (V26-14). Lớp hơn 100 HV: vẫn hiển thị mọi nhân vật; NFR-9 chỉ cam
   kết tới 100 (NFR-4).
-- Bạn cùng lớp bị gỡ khỏi lớp sau khi S09 được tải rồi HV chạm dòng của bạn đó: S12 áp dụng quy tắc truy cập của
-  011 (chỉ mở khi hai HV còn ít nhất một lớp chung); lần tải S09 kế tiếp không còn dòng đó (AC-7.6, AC-5.1).
+- Bạn cùng lớp bị gỡ khỏi lớp sau khi S09 được tải rồi HV chạm tên của bạn đó trong 3 dòng đầu: S12 áp dụng quy tắc
+  truy cập của 011 (chỉ mở khi hai HV còn ít nhất một lớp chung); lần tải S09 kế tiếp không còn bạn đó (AC-7.6, AC-5.1).
 - HV chưa được kích hoạt trong lớp ("Chưa kích hoạt" hoặc "Gửi email thất bại", V4-6): không làm được bài và
   không bị tính 0 cho Hạn nộp hay giờ đóng qua trong thời gian đó, nên có 0,0 điểm, chưa có hạng, không xuất hiện
   với HV khác; không tính vào N của "Hạng r/N"; không có trong tab Xếp hạng của GV (GV xem họ ở tab Học viên, 003).
   Sau khi kích hoạt thì được tính vào N và xuất hiện ở tab Xếp hạng; các mục đã qua Hạn nộp / giờ đóng trước khi
   kích hoạt được xử lý như HV vào lớp muộn: không tính 0, nộp muộn bộ bài tập thì được tính (AC-1.8, AC-1.9, AC-5.7,
   AC-7.2, AC-10.1).
-- Hạng của một HV ngoài 10 hạng đầu: không hiện trên S09 của bạn cùng lớp nhưng hiện trên S12 của HV đó (011) với
-  đúng giá trị như tab Xếp hạng của GV (AC-9.1, AC-9.6).
+- Hạng của một HV ngoài 3 dòng đầu (V26-20; trước đó: ngoài 10 hạng đầu): không hiện trên S09 của bạn cùng lớp nhưng
+  hiện trên S12 của HV đó (011) với đúng giá trị như tab Xếp hạng của GV (AC-9.1, AC-9.6, AC-7.16).
 - Kết quả tạo bằng AI (010) chưa được GV "Duyệt": chưa thuộc Bài nên HV không thấy và không có điểm (AC-1.8).
 - Họ tên hoặc tên bài thi rất dài: rút gọn bằng dấu "…" trên màn hình 360 px, không vỡ bố cục (NFR-5).
 - Dữ liệu đang hiển thị cũ hơn thực tế (kể cả khi một Hạn nộp vừa qua): luôn có "Cập nhật lúc …" và nút "Làm mới";
   không tự cập nhật trực tiếp khi đang mở (AC-13.2, AC-13.3).
 - Mất kết nối khi tải: thông báo lỗi và "Thử lại", không hiển thị danh sách cũ như dữ liệu hiện tại (AC-13.4).
 - Tìm kiếm không dấu: "nguyen van an" khớp "Nguyễn Văn An" (AC-10.3).
-- Tên Bài có chữ Hán và pinyin (Bài 1 – 你好 Nǐ hǎo): hiển thị đúng trên S09 và T04 (AC-11.5).
+- Tên Bài có chữ Hán và pinyin (Bài 1 – 你好 Nǐ hǎo): hiển thị đúng trên S21 và T04 (AC-11.5).
 
 ## 9. Out of Scope
 
@@ -553,6 +586,12 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   nhãn hay lối vào hồ sơ trên nhân vật đứng quanh bục; chạm nhân vật quanh bục để mở S12; xếp vị trí quanh bục theo
   hạng hay điểm; tư thế, động tác hay biểu cảm riêng do HV chọn; nhân vật trên tab Xếp hạng của GV (T04 không đổi),
   T01, S02 hay S12; cập nhật nhân vật trực tiếp khi S09 đang mở; cam kết hiệu năng cho lớp hơn 100 HV.
+- **Tách "Xếp hạng" / "Điểm của tôi" (V26-20, 2026-11-02):** danh sách hạng 4–10 (hay bất kỳ danh sách hạng nào ngoài
+  3 dòng đầu) ở bất kỳ màn hình nào của HV — HV chỉ thấy hạng của chính mình ("Vị trí của tôi", S21) và hạng của bạn có
+  lớp học chung trên S12 (011); phân đoạn hay tab con trong S09 hoặc S21; liên kết riêng giữa S09 và S21 ngoài thanh
+  tab; lối vào S21 từ S02, S10 hay bất kỳ màn hình nào khác; ghi nhớ Bài đã chọn khi rời S21 (kể cả khi chuyển sang
+  "Xếp hạng" rồi quay lại); thay đổi tab Xếp hạng của GV (T04). AC về cách dựng không gian 3D "4 chiều, đa góc" (máy
+  quay, góc nhìn, chuyển động, hướng và động tác ăn mừng của nhân vật) — đó là trình bày theo quyết định V26-20.
 - **Hoãn (D3 v2, 007 hoãn):** điểm cho câu Nói, Nghe, Viết đoạn tự do; trạng thái "Chờ chấm"; chấm tay và chấm lại
   tay; số bài chờ chấm và liên kết hàng chờ chấm trên tab Xếp hạng.
 
@@ -607,7 +646,7 @@ Phụ thuộc module:
   bài tập được tính khi có Hạn nộp như mọi bộ khác.
 - **004** — không phụ thuộc: section Bài học không tạo Điểm xếp hạng (AC-1.3).
 - **007** — hoãn; 008 không phụ thuộc trong MVP.
-- **"Điểm của tôi" hai cột (V26-8, 2026-11-01)** — chỉ ảnh hưởng phân đoạn "Điểm của tôi" của S09; cách tính, xếp
+- **"Điểm của tôi" hai cột (V26-8, 2026-11-01)** — chỉ ảnh hưởng phân đoạn "Điểm của tôi" của S09 (từ V26-20: màn hình S21); cách tính, xếp
   hạng, tab Xếp hạng của GV (AC-10.2 chỉ viết lại câu chữ, hành vi không đổi) và dữ liệu cung cấp cho 009, 011 không
   đổi. Thứ tự Bài (002) và thứ tự bộ bài tập trong section (005) đã là đầu vào sẵn có. Prototype
   `specs/screen-flow-design.html` S09 cần cập nhật theo V26-8 (ô chọn "Bài", hai cột từ 1024 px); khi lệch, spec này
@@ -625,7 +664,7 @@ Phụ thuộc module:
   QA (`/test-module 008`) cập nhật kịch bản.
 - **[Thay thế bởi V26-19] Hình nhân vật theo Giới tính (V26-13, 2026-11-01)** — không còn phụ thuộc 001 REQ-21.
 - **Nhân vật chibi quanh bục (V26-19, 2026-11-01)** — chỉ ảnh hưởng sân khấu 3D trang trí của S09 (V26-12 … V26-18) và
-  dữ liệu gửi đến thiết bị HV khi mở S09 (NFR-7, NFR-9); cách tính, xếp hạng, danh sách 10 hạng đầu, "Vị trí của tôi",
+  dữ liệu gửi đến thiết bị HV khi mở S09 (NFR-7, NFR-9); cách tính, xếp hạng, danh sách 10 hạng đầu (từ V26-20: 3 dòng đầu), "Vị trí của tôi",
   "Điểm của tôi", tab Xếp hạng của GV (T04) và dữ liệu cho 009 không đổi. Phụ thuộc 011 (nhân vật đã lưu, nhân vật mặc
   định, danh mục — 011 REQ-16 – REQ-18): khi 011 chưa được xây dựng, mọi HV dùng nhân vật mặc định và AC-7.8 chỉ kiểm
   chứng được phần nhân vật mặc định. 008 và 011 cùng chờ duyệt lại. Sân khấu không được trình đọc màn hình đọc
@@ -634,6 +673,19 @@ Phụ thuộc module:
   trung tính đã dựng (V26-14) phải được tổng quát hóa theo danh mục của 011. Khi prototype
   `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
 
+- **Tách "Xếp hạng" / "Điểm của tôi" (V26-20, 2026-11-02)** — S21 "Điểm của tôi" là mã màn hình mới, toàn cục (đường
+  dẫn `/hv/diem-cua-toi`, khu vực HV); danh sách màn hình của 008 trong `specs/modules.json` có thêm S21. Thanh tab
+  của HV có 6 mục (AC-11.19); 001 AC-20.1 ("Tự học" trên thanh tab) vẫn đúng. Lối vào S09 từ S02 (003 AC-13.1) và từ
+  "Xem xếp hạng" của S10 (011 AC-3.2) không đổi; 011 AC-9.1, AC-9.3, AC-12.1 vẫn đúng qua 3 dòng đầu và "Vị trí của
+  tôi"; 011 AC-2.5 thêm S21 (nơi "Bộ bài tập đã nộp x/y" hiển thị từ V26-20). Cách tính, xếp hạng, tab Xếp hạng của GV
+  và dữ liệu cho 009 không đổi; dữ liệu gửi đến thiết bị HV khi mở S09 giảm (3 dòng đầu thay cho 10, NFR-7). Sân khấu
+  3D "4 chiều, đa góc" (máy quay quanh bục, cộng đồng nhân vật đứng quanh hướng về bục và chung vui) là trình bày theo
+  quyết định V26-20, ràng buộc bởi AC-7.8 – AC-7.14, NFR-5, NFR-6, NFR-9. Prototype `specs/screen-flow-design.html`
+  chưa có S21 và S09 còn hai phân đoạn cùng danh sách hạng 4–10; khi lệch, spec này là chuẩn. Kiểm thử: các ca kiểm
+  thử và kịch bản đã lưu của 008 mở "Điểm của tôi" như phân đoạn của S09 (ví dụ TC-001, TC-002) cần mở S21 qua mục
+  "Điểm của tôi" của thanh tab; các ca đọc dòng hạng 4–10 trên S09 (ví dụ TC-010, TC-034) cần được viết lại theo
+  AC-7.1, AC-7.16 — `/module 008` cập nhật `test-cases.md`, QA (`/test-module 008`) cập nhật kịch bản.
+
 ## 11. Open Questions
 
 Không còn câu hỏi mở (2026-11-01). Q-1, Q-2 và Q-3 đã đóng — xem §12 (Session 2026-10-22 (điểm 30/70), Session
@@ -641,7 +693,10 @@ Không còn câu hỏi mở (2026-11-01). Q-1, Q-2 và Q-3 đã đóng — xem �
 2026-11-01 (V26-8 Điểm của tôi hai cột). V26-10 không mở câu hỏi mới; xem §12 Session 2026-11-01 (V26-10 tóm tắt
 không phép tính). V26-13 (hình nhân vật theo Giới tính) đã bị thay bởi V26-19 cùng ngày. V26-19 không mở câu hỏi mới;
 các giả định (tập HV có nhân vật, vị trí quanh bục, không nhãn, dữ liệu gửi đi, thiết bị yếu, tab Xếp hạng của GV) ghi
-ở §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh) để stakeholder sửa khi duyệt.
+ở §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh) để stakeholder sửa khi duyệt. V26-20 (2026-11-02) không mở
+câu hỏi mới; các giả định (mã và đường dẫn S21, vị trí mục trên thanh tab, Lớp ghi nhớ chung, các thông báo dùng lại
+trên S21, Bài không được giữ khi chuyển tab, định nghĩa 3 dòng đầu, cách đo "toàn trang", 011 AC-2.5) ghi ở §12
+Session 2026-11-02 (V26-20 tách Xếp hạng / Điểm của tôi) để stakeholder sửa khi duyệt.
 
 ## 12. Clarifications Log
 
@@ -845,3 +900,23 @@ Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "Tab 
 - Q: Khi nào bạn cùng lớp thấy nhân vật mới? → A: Ở lần mở S09, đổi Lớp hoặc "Làm mới" kế tiếp; không cập nhật trực tiếp (AC-7.15). (source: assumption — nhất quán với AC-13.2, AC-13.3 và §9 "không cập nhật trực tiếp")
 - Q: Phụ kiện cầm tay khi nhân vật đang cầm cúp hay vỗ tay? → A: "Gậy phép thuật" không được vẽ trong tư thế cần cả hai tay; mọi lựa chọn khác luôn được vẽ, huy chương đeo phía trước (§8). (source: assumption — giữ tư thế theo hạng của V26-12, không tạo hình vẽ chồng chéo)
 - Q: Tab Xếp hạng của GV (T04) có đổi không? → A: Không; GV không thấy nhân vật ở đâu (§9, 011 AC-18.1). (source: assumption — đề xuất của orchestrator; yêu cầu chỉ nói về trang xếp hạng của HV, GV dùng bảng số liệu)
+
+### Session 2026-11-02 (V26-20 tách Xếp hạng / Điểm của tôi)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-02, nguyên văn): "Tách xếp hạng và điểm của tôi thành 2 tab chức năng khác trên nav bar. Và tab xếp hạng bỏ đi section list card user xếp hạng bên dưới. Và dùng tất cả space của màn hình tab xếp hạng này full page. Và tạo mô hình 3D cho trang này như một không gian 4 chiều, một cộng đồng các nhân vật chibi và đang chung vui vinh danh cùng các bạn top 1,2,3. Nên nhớ là tạo không gian 4 chiều, đa góc. Còn hiện tại thì các nhân vật chỉ có 1 góc là hướng ra 1 phía trước màn hình." Phiên chạy không tương tác (headless): không hỏi stakeholder; mọi điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt. Viết lại AC-7.1, AC-7.2, AC-7.5, AC-7.6, AC-7.7, AC-7.10, AC-7.13, AC-8.1, AC-8.2, AC-8.4 – AC-8.6, AC-9.1, AC-9.2, AC-9.5, AC-9.6, AC-11.1, AC-11.5, AC-11.8, AC-11.14, AC-11.16, AC-13.1 – AC-13.4, NFR-1, NFR-2, NFR-5, NFR-6, NFR-7, NFR-9 (giữ mã); thêm AC-7.16, AC-8.7, AC-11.19, AC-11.20, US-12; sửa US-1, US-2, US-4, US-11, §1, §2, §3, §7 – §11. Không đánh số lại; không AC nào bị bỏ. Quyết định V26-20 trong `docs/steering/decisions.md`.
+
+- Q: "Điểm của tôi" thành màn hình nào? → A: Màn hình HV mới **S21 "Điểm của tôi"**, đường dẫn `/hv/diem-cua-toi`, nội dung và hành vi giữ nguyên REQ-11 (tóm tắt, nhóm "Bài tập" với ô chọn "Bài", nhóm "Bài thi", lối vào S06 / S08, không phép tính); S09 không còn phân đoạn (AC-7.7, AC-11.1, AC-11.8). (source: user canh "Tách xếp hạng và điểm của tôi thành 2 tab chức năng khác trên nav bar"; mã S21 và đường dẫn: assumption — mã S toàn cục còn trống kế tiếp (S01 – S20 đã dùng), đường dẫn tiếng Việt theo mẫu `/hv/xep-hang`)
+- Q: Mục "Điểm của tôi" đứng đâu trên thanh tab? → A: Ngay sau "Xếp hạng": "Lớp của tôi", "Bài thi", "Tự học", "Xếp hạng", "Điểm của tôi", "Tài khoản" — trên thanh tab dưới (hẹp hơn 1024 px, 6 mục, không có menu "Thêm") và trên thanh bên từ 1024 px (AC-11.19, AC-11.20). (source: assumption — hai mục cùng chủ đề điểm đứng cạnh nhau, giữ vị trí các mục cũ để HV không phải học lại)
+- Q: Lớp được chọn trên S21 theo quy tắc nào; S09 và S21 có nhớ chung một Lớp không? → A: Cùng REQ-8: bộ chọn lớp khi HV thuộc ≥ 2 Lớp (AC-8.1); mở từ thanh tab thì chọn sẵn Lớp đã xem gần nhất trên S09 **hoặc** S21 — một Lớp ghi nhớ chung cho hai màn hình — nếu không thì Lớp đầu tiên (AC-8.2); quay lại S21 từ S06 / S08 giữ Lớp đang chọn (AC-8.7); đường dẫn đến Lớp HV không thuộc → "Không tìm thấy lớp." (AC-9.2). (source: assumption — HV chuyển qua lại hai mục để xem cùng một lớp như trước khi tách (hai phân đoạn của một màn hình dùng chung Lớp); lối S02 → S09 → "Điểm của tôi" vẫn chỉ 2 lần chạm)
+- Q: Bài đã chọn ở ô chọn "Bài" có được giữ khi HV sang "Xếp hạng" rồi quay lại không? → A: Không; mỗi lần mở S21 (kể cả từ thanh tab, quay lại từ S06 / S08) chọn sẵn lại theo AC-11.14; chỉ "Làm mới" trên S21 giữ Bài đã chọn (AC-11.14, AC-11.16, §9). (source: assumption — trước đây chuyển phân đoạn giữ Bài vì vẫn ở trong S09; nay chuyển tab là rời màn hình, áp quy tắc "không ghi nhớ sau khi rời" của V26-8 — đơn giản (Hiến chương IV))
+- Q: S21 có "Cách tính điểm", "Cập nhật lúc …", "Làm mới" và các thông báo trạng thái không? → A: Có, giống S09 (AC-13.1 – AC-13.4); các thông báo giữ nguyên câu chữ — "Bạn chưa thuộc lớp nào. Khi giáo viên thêm bạn vào lớp, bảng xếp hạng sẽ hiển thị tại đây.", "Lớp bắt đầu ngày {dd/mm/yyyy}. Bảng xếp hạng sẽ có khi lớp bắt đầu." (thay cho tóm tắt và hai nhóm), "Không tải được bảng xếp hạng. Vui lòng thử lại." (AC-8.4, AC-8.5, AC-13.4); nhãn "Lớp đã kết thúc · Xếp hạng cuối cùng" chỉ trên S09 (AC-8.6). (source: assumption — "Điểm của tôi" trước đây là phần của S09 nên đã có các mục này; giữ nguyên câu chữ để hành vi không đổi, stakeholder có thể đổi chữ khi duyệt)
+- Q: Liên kết nào trước đây mở "Điểm của tôi" cần đổi? → A: Không màn hình nào ngoài S09 mở thẳng "Điểm của tôi"; S02 (003 AC-13.1) và "Xem xếp hạng" của S10 (011 AC-3.2) tiếp tục mở S09; "Quay lại" từ S06 / S08 đã mở từ "Điểm của tôi" nay về S21 cùng Lớp (AC-8.7); không có liên kết riêng S09 ↔ S21 ngoài thanh tab (§8, §9). (source: assumption — rà spec 001, 003, 005, 006, 009, 011: không có lối vào nào khác; thêm lối vào là mở rộng phạm vi)
+- Q: S09 còn hiển thị gì về bạn cùng lớp sau khi bỏ "list card" bên dưới? → A: Chỉ **3 dòng đầu** — tối đa 3 HV có hạng đứng đầu theo thứ tự hiển thị của REQ-6 — với hạng, ảnh đại diện, tên, Điểm xếp hạng, huy hiệu Vàng / Bạc / Đồng và lối vào S12 (nhãn trên nhân vật ở bục; thẻ khi không có sân khấu), cùng nhân vật không nhãn của mọi HV trong N; "Vị trí của tôi" vẫn ghim; không có danh sách hạng 4–10 hay hạng nào khác (AC-7.1, AC-7.2, AC-7.4, AC-7.6, AC-7.9 – AC-7.12, AC-7.16). (source: user canh "bỏ đi section list card user xếp hạng bên dưới … vinh danh cùng các bạn top 1,2,3"; định nghĩa 3 dòng đầu khi đồng hạng: assumption — giữ bục 3 cột của V26-12, không thêm người lên bục khi đồng hạng)
+- Q: Hạng 4–10 còn xuất hiện ở đâu cho HV không? → A: Không ở màn hình nào của 008; HV thấy hạng của chính mình ("Vị trí của tôi" trên S09, tóm tắt S21) và hạng, Điểm xếp hạng của bạn có lớp học chung trên S12 (011, AC-9.6) (AC-7.16, §9). (source: assumption — đề xuất của orchestrator; ít dữ liệu chia sẻ hơn (Hiến chương V), NFR-7 thu lại còn 3 dòng đầu)
+- Q: "Chưa có học viên nào có điểm…" đặt ở đâu? → A: Thay cho 3 dòng đầu trên S09; sân khấu vẫn hiển thị bục trống với mọi nhân vật quanh bục, "Vị trí của tôi" vẫn ghim (AC-7.5, AC-7.9, AC-7.3). (source: assumption — giữ cộng đồng nhân vật theo V26-19 kể cả khi chưa ai có điểm)
+- Q: Không có 3D thì S09 hiển thị gì? → A: 3 dòng đầu dạng thẻ (đủ hạng, ảnh, tên, điểm, huy hiệu, lối vào hồ sơ) và "Vị trí của tôi"; không có nhân vật, không có danh sách (AC-7.13). (source: orchestrator 2026-11-02 "Without WebGL: the top 3 as plain cards + Vị trí của tôi")
+- Q: "Dùng tất cả space … full page" đo thế nào? → A: NFR-5: khi sân khấu hiển thị, sân khấu phủ 100% chiều rộng và 100% chiều cao vùng nội dung (giữa thanh trên và thanh tab dưới khi hẹp hơn 1024 px, cạnh thanh bên từ 1024 px), 0 px khoảng trống, không cuộn dọc khi cửa sổ cao ≥ 560 px, không cuộn ngang ở 360–1920 px; bộ chọn lớp, "Cách tính điểm", "Cập nhật lúc …" + "Làm mới", "Vị trí của tôi", "Dừng / Phát hoạt ảnh" nằm đè trên sân khấu và không che nhãn của 3 dòng đầu; tương phản ≥ 4,5:1 cho chữ nằm đè (NFR-6). (source: user canh "dùng tất cả space của màn hình … full page"; mốc 560 px và quy tắc không che nhãn: assumption — điện thoại dọc thấp nhất phổ biến (360 × 640) còn đủ chỗ cho bục và nhãn; điện thoại xoay ngang được cuộn)
+- Q: Thông tin xếp hạng có phải chờ sân khấu 3D tải xong không? → A: Không; 3 dòng đầu và "Vị trí của tôi" đạt NFR-2 không chờ sân khấu, sân khấu đủ nhân vật p95 ≤ 3 giây sau đó (NFR-9 sửa). (source: assumption — giữ ý của V26-19 "danh sách không bị chậm vì sân khấu", nay áp cho 3 dòng đầu)
+- Q: "Không gian 4 chiều, đa góc" (nhân vật hiện chỉ hướng ra trước màn hình) có thành AC không? → A: Không; máy quay quay quanh bục, nhiều góc nhìn, cộng đồng nhân vật đứng quanh hướng về bục và ăn mừng là trình bày theo quyết định V26-20 (đang được dựng), ràng buộc bởi AC-7.8 – AC-7.14, NFR-5, NFR-6, NFR-9 (§9, §10). (source: orchestrator 2026-11-02 "do not write ACs for camera details")
+- Q: 011 có cần sửa không? → A: Có, tối thiểu: 011 AC-2.5 thêm S21 (nơi "Bộ bài tập đã nộp x/y", Điểm xếp hạng và hạng của chính HV hiển thị từ V26-20) và hai câu dẫn chiếu ở §9, §10 của 011; 011 AC-9.1, AC-9.3, AC-12.1 giữ nguyên vì vẫn đúng qua 3 dòng đầu và "Vị trí của tôi" (§10). (source: assumption — sửa ít nhất để 011 không còn trỏ "Điểm của tôi" vào S09)
+- Q: Tab Xếp hạng của GV (T04) có đổi không? → A: Không (§9). (source: assumption — yêu cầu chỉ nói về thanh tab và trang xếp hạng của HV)
