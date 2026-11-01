@@ -23,7 +23,7 @@ AC-12.3 wait for 009 to build T15 (plan.md); T006 covers them on T11.
 
 ## Phase 4: Profile photos (US-3, US-4)
 
-- [ ] T004 REQ-5 REQ-6 REQ-7 REQ-14 Avatar and cover: picker sheet (device / camera / remove), file checks by content, cropper (1:1 round preview, 3:1 header preview, drag, zoom 1–3×, keyboard, "Đặt lại"), upload with % and "Hủy tải lên", errors, remove with confirmation, default avatar initials and default cover, access-checked photo route, no originals / EXIF kept, 20 saves per 24 h (AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6, AC-6.1, AC-6.2, AC-6.3, AC-6.4, AC-6.5, AC-6.6, AC-7.1, AC-7.2, AC-7.3, AC-7.4, AC-14.1, AC-14.2, AC-14.3, AC-14.4, AC-14.5, AC-14.6, NFR-2, NFR-3, NFR-4, NFR-5, NFR-7) — files: `apps/api/src/modules/profile/*`, `apps/api/src/modules/files/files.service.ts`, `apps/web/src/features/profile/*`
+- [x] T004 REQ-5 REQ-6 REQ-7 REQ-14 Avatar and cover: picker sheet (device / camera / remove), file checks by content, cropper (1:1 round preview, 3:1 header preview, drag, zoom 1–3×, keyboard, "Đặt lại"), upload with % and "Hủy tải lên", errors, remove with confirmation, default avatar initials and default cover, access-checked photo route, no originals / EXIF kept, 20 saves per 24 h (AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6, AC-6.1, AC-6.2, AC-6.3, AC-6.4, AC-6.5, AC-6.6, AC-7.1, AC-7.2, AC-7.3, AC-7.4, AC-14.1, AC-14.2, AC-14.3, AC-14.4, AC-14.5, AC-14.6, NFR-2, NFR-3, NFR-4, NFR-5, NFR-7) — files: `apps/api/src/modules/profile/*`, `apps/api/src/modules/files/files.service.ts`, `apps/web/src/features/profile/*`
 
 ## Phase 5: Classmates' profiles (US-5, US-6, US-8)
 

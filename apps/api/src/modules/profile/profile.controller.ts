@@ -1,12 +1,28 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Req,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
+import { type PhotoKind, photoKindSchema } from '@sat/shared';
+import type { Request, Response } from 'express';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { z } from 'zod';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Public, Roles } from '../../common/auth/decorators.js';
+import { notFound } from '../../common/tenancy/not-found.js';
 import { parse } from '../../common/validation/parse.js';
 import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
 import { FigureService } from './figure.service.js';
+import { PhotoService } from './photo.service.js';
 import { ProfileFaults, ProfileService } from './profile.service.js';
 
 /** 011 S10 "Hồ sơ của tôi" (REQ-1 … REQ-4, REQ-15). */
@@ -72,5 +88,48 @@ export class ProfileDevController {
       cover: row?.cover?.fileId ?? null,
       figure: row?.figure ?? null,
     };
+  }
+}
+
+const kindOf = (kind: string): PhotoKind => {
+  const r = photoKindSchema.safeParse(kind);
+  if (!r.success) throw notFound();
+  return r.data;
+};
+
+/** 011 REQ-5, REQ-7: the HV's own avatar / cover. The body is the cropped image itself (≤ 1 MB). */
+@Roles('HV')
+@Controller('me/profile/photos')
+export class PhotoController {
+  constructor(private readonly photos: PhotoService) {}
+
+  @Post(':kind')
+  save(@CurrentUser() p: AuthPrincipal, @Param('kind') kind: string, @Req() req: Request) {
+    return this.photos.save(p, kindOf(kind), req.body as unknown);
+  }
+
+  @Delete(':kind')
+  @HttpCode(204)
+  async remove(@CurrentUser() p: AuthPrincipal, @Param('kind') kind: string): Promise<void> {
+    await this.photos.remove(p, kindOf(kind));
+  }
+}
+
+/** 011 AC-14.2, AC-14.3: a profile photo, only for the owner, an HV with a common class and the GV of the workspace. */
+@Roles('HV', 'GV')
+@Controller('profile-photos')
+export class ProfilePhotoController {
+  constructor(private readonly photos: PhotoService) {}
+
+  @Get(':fileId')
+  async get(
+    @CurrentUser() p: AuthPrincipal,
+    @Param('fileId') fileId: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const photo = await this.photos.open(p, fileId);
+    // The address carries a version; a short cache keeps a replaced photo from lingering (AC-14.4).
+    res.setHeader('Cache-Control', 'private, max-age=60');
+    return new StreamableFile(photo.stream, { type: photo.contentType, length: photo.size });
   }
 }

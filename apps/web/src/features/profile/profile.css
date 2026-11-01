@@ -468,21 +468,101 @@
   color: var(--primary-text);
 }
 .fg-actions {
-  position: sticky;
-  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
-  margin: 0 calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4));
-  padding: var(--sp-3) var(--sp-4);
-  border-top: 1px solid var(--border);
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
-  background: var(--surface);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
 }
 .fg-dirty {
   flex: 1 0 100%;
   margin: 0;
   color: var(--warn-text);
   font-weight: 600;
+}
+
+/* photo picker sheet and cropper (REQ-5) */
+.photo-sheet {
+  display: grid;
+  gap: var(--sp-2);
+}
+.photo-sheet p {
+  margin: 0;
+}
+.pf-row--danger {
+  color: var(--danger-text);
+}
+.pf-row--danger .pf-row__ic {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+.crop {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+}
+.crop-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  touch-action: none;
+  cursor: grab;
+}
+.crop-frame:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.crop-frame canvas {
+  display: block;
+}
+/* the round preview of the avatar: everything outside the circle is dimmed */
+.crop-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px var(--scrim);
+  pointer-events: none;
+}
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: 360px;
+}
+.crop-zoom input {
+  flex: 1 1 auto;
+  min-height: 44px;
+  accent-color: var(--primary);
+}
+.crop-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  width: 100%;
+}
+.crop-progress__bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--bg-sunk);
+}
+.crop-progress__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width var(--dur-1) linear;
+}
+.crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  width: 100%;
+}
+.crop-actions > :first-child {
+  margin-right: auto;
 }

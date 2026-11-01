@@ -163,6 +163,23 @@ export function FigureSection() {
       ) : (
         <>
           <FigurePreview figure={draft} />
+          {error && (
+            <p className="err-msg" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="fg-actions">
+            {dirty && <p className="fg-dirty small">{M.unsaved}</p>}
+            <Button onClick={() => void onSave()} disabled={!dirty} loading={busy}>
+              Lưu
+            </Button>
+            <Button variant="outline" onClick={discard} disabled={!dirty || busy}>
+              Hủy thay đổi
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirmReset(true)} disabled={!saved || busy}>
+              Đặt lại mặc định
+            </Button>
+          </div>
 
           <Choices
             name="fg-base"
@@ -199,24 +216,6 @@ export function FigureSection() {
               </div>
             );
           })}
-
-          {error && (
-            <p className="err-msg" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="fg-actions">
-            {dirty && <p className="fg-dirty small">{M.unsaved}</p>}
-            <Button onClick={() => void onSave()} disabled={!dirty} loading={busy}>
-              Lưu
-            </Button>
-            <Button variant="outline" onClick={discard} disabled={!dirty || busy}>
-              Hủy thay đổi
-            </Button>
-            <Button variant="ghost" onClick={() => setConfirmReset(true)} disabled={!saved || busy}>
-              Đặt lại mặc định
-            </Button>
-          </div>
         </>
       )}
 

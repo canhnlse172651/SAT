@@ -31,6 +31,14 @@ export class FilesService {
         );
       if (lessonMedia) throw notFound();
     }
+    // 011 AC-14.2 / AC-14.3: profile photos are served only by the access-checked /api/profile-photos/:id.
+    const profilePhoto = await this.connection
+      .collection('profiles')
+      .findOne(
+        { $or: [{ 'avatar.fileId': id }, { 'cover.fileId': id }] },
+        { projection: { _id: 1 } },
+      );
+    if (profilePhoto) throw notFound();
     const found = await this.storage.get(id);
     if (!found) throw notFound();
     if (found.metadata.workspaceId !== workspaceId) {

@@ -32,7 +32,7 @@ lên" (AC-5.5). The API re-checks by content (JPEG / PNG / WebP magic, header di
 | Need | Route |
 |------|-------|
 | S10 data (info, password hint, classes + progress + rank, photos, notice, figure) | `GET /api/me/profile` |
-| Save / remove avatar or cover (raw body ≤ 1 MB, rate 20 / 24 h) | `PUT /api/me/profile/photos/:kind`, `DELETE …/:kind` |
+| Save / remove avatar or cover (raw body ≤ 1 MB, rate 20 / 24 h) | `POST /api/me/profile/photos/:kind`, `DELETE …/:kind` |
 | Notice "Đã hiểu" | `POST /api/me/profile/notice/ack` |
 | Save / reset figure (validated against the catalogue, last write wins) | `PUT /api/me/figure`, `DELETE /api/me/figure` |
 | S12 (common classes only; one 404 for every refusal) | `GET /api/students/:id/profile` (HV) |
