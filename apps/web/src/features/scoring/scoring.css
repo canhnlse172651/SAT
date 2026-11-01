@@ -454,16 +454,35 @@
   font-size: var(--fs-xs);
 }
 
-/* HV on a computer (V26-1): the content area carries the gutter; the board stays a readable column. */
+/* HV on a computer (V26-1, V26-9 "full page"): the page uses the whole content area — the head card is one row (title,
+   class, segments, refresh), the podium and rows span the width. */
 @media (min-width: 1024px) {
+  .hv-shell .rk-page {
+    min-height: auto;
+  }
   .hv-shell .rk-head {
+    display: grid;
+    grid-template-columns: auto minmax(200px, 320px) minmax(260px, 360px) 1fr;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-5);
     margin: 0;
   }
-  .hv-shell .rk-body {
-    padding-inline: 0;
+  .hv-shell .rk-head__title {
+    gap: var(--sp-1);
   }
-  .hv-shell .rk-head,
+  .hv-shell .rk-head:not(:has(.rk-picker)) {
+    grid-template-columns: auto minmax(260px, 360px) 1fr;
+  }
+  .hv-shell .rk-updated {
+    justify-content: flex-end;
+  }
   .hv-shell .rk-body {
-    max-width: 760px;
+    padding: 0 0 var(--sp-6);
+  }
+  .hv-shell .rk-podium {
+    grid-template-columns: repeat(3, minmax(0, 260px));
+    justify-content: center;
+    gap: var(--sp-4);
+    padding-top: var(--sp-6);
   }
 }
