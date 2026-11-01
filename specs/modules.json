@@ -161,7 +161,7 @@
         "006"
       ],
       "mvp": true,
-      "summary": "Điểm xếp hạng theo lớp = trung bình điểm bộ bài tập (0–100) × 30 % + trung bình điểm bài thi (0–100, 006) × 70 %; đồng hạng; S09 top 3 + vị trí của tôi; S21 Điểm của tôi (V26-20).",
+      "summary": "Điểm xếp hạng theo lớp = trung bình điểm bộ bài tập (0–100) × 30 % + trung bình điểm bài thi (0–100, 006) × 70 %; đồng hạng; S09 top 10 (top 3 chibi trên bục, hạng 4–10 dạng thẻ có chibi nhỏ làm động tác) + vị trí của tôi (V26-21); S21 Điểm của tôi (V26-20).",
       "screens": [
         "S09",
         "S21",
