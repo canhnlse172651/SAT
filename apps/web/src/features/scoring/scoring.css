@@ -179,9 +179,12 @@
 .rk-stage {
   margin: var(--sp-3) 0 var(--sp-4);
 }
+/* V26-22: the podium stands in a palace gateway (photo behind the transparent canvas); no banner */
 .rk-stage--3d .rk-hall {
   position: relative;
   overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--surface-2) url('./assets/stage-gate.jpg') center 42% / cover no-repeat;
 }
 .rk-scene {
   height: 380px;

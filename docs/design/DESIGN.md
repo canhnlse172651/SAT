@@ -127,16 +127,13 @@ Phones keep the prototype shell (ink app bar, tab bar with the vermilion marker)
 of V26-1 … V26-7 stay: hero and cover tiles are ink (`--hv-hero` gradient `--ink-3` → `--ink`), rows are white cards,
 the exam mode has its bars / left panel. `<html data-area="hv">` (StudentShell) only scopes HV-only page rules.
 
-### S09 3D podium (V26-12, V26-14, V26-16 … V26-18, 2026-11-01)
+### S09 3D podium (V26-12, V26-14, V26-16 … V26-22, 2026-11-02)
 
-The top 3 of S09 "Xếp hạng" is a three.js stage (380 px high on phones, 520 px from 1024 px, full content width) with no
-border and no background: the canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
-a wide soft shadow under the podium, a contact shadow under each block (darkest under rank 1), soft cast shadows on an
-invisible floor. Over the podium floats an arch of Chinese words in `--font-han-serif` with a few darker layers for thickness, read left to
-right 祝贺 · 恭喜 · 光荣 · 荣誉 ("chúc mừng", "vinh danh"), alternating vermilion (`--brand` on `--brand-strong`) and gold
-(`--medal-1` on `--medal-1-ink`), evenly spaced along a gentle curve whose ends line up with the outer edges of blocks 2
-and 3, each turned along the curve. Each word has its own drop shadow (a blurred ink copy just behind it, offset down-right)
-and a shadow on the floor. The arch sits above the highest name label and bobs as one piece. Confetti in token colours.
+The top 3 of S09 "Xếp hạng" is a three.js stage (380 px high on phones, 520 px from 1024 px, full content width). Its
+backdrop is a photo of a palace gateway (`features/scoring/assets/stage-gate.jpg`, `cover`, centred at 42 % so the roof
+shows, `--r-lg` corners, `--surface-2` while it loads); the canvas is transparent over it. Depth comes from ink-tinted
+shadows: a wide soft shadow under the podium, a contact shadow under each block (darkest under rank 1), soft cast shadows
+on an invisible floor. No words, banner or confetti (V26-22 removed the V26-21 banner).
 Paper podium blocks 2 – 1 – 3 carry a serif rank number and a medal-coloured top. Chibi figures (toon shading): rank 1 in
 a vermilion shirt holds a gold cup up and jumps; ranks 2 (navy) and 3 (jade) wear a silver / bronze medal on a vermilion
 ribbon and clap. Models: male (short spiky hair, shorts), female (long hair, side locks, vermilion bow, skirt, lashes),

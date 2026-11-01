@@ -2,8 +2,7 @@
  * The 3D stage of S09 "Xếp hạng" (V26-12, V26-14, V26-16 … V26-19): every HV counted in N as their own chibi figure (011
  * "Nhân vật của tôi", else the default) — the first three rows on podium blocks 2–1–3 (rank 1 holds a gold cup and jumps,
  * ranks 2 and 3 wear a medal and clap), everyone else standing around and behind the podium in class-join order (AC-7.8 …
- * AC-7.12). Drawn on a transparent canvas over the page tone; depth from layered shadows; the words 祝贺 · 恭喜 · 光荣 ·
- * 荣誉 float in an arch over the podium. Decorative only: names, avatars, scores and medals are HTML labels that `Podium`
+ * AC-7.12). Drawn on a transparent canvas over the stage photo (V26-22); depth from layered shadows. Decorative only: names, avatars, scores and medals are HTML labels that `Podium`
  * places from the anchors this module reports. Crowd figures are each baked into one mesh (one draw call, 008 NFR-9); a
  * watchdog stops the animation after 3 s under 20 fps (AC-7.14). Loaded lazily (NFR-2). Colours come from tokens.
  */
@@ -13,9 +12,7 @@ import {
   type BufferGeometry,
   CanvasTexture,
   Color,
-  CylinderGeometry,
   DirectionalLight,
-  DoubleSide,
   Float32BufferAttribute,
   Group,
   HemisphereLight,
@@ -29,7 +26,6 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
   ShadowMaterial,
-  SphereGeometry,
   Scene,
   type Texture,
   VSMShadowMap,
@@ -76,10 +72,6 @@ const BLOCK_H = [0.8, 1.15, 0.55] as const;
 const DEFAULT_RANK = [2, 1, 3] as const;
 /** Visible height at the podium plane (world units); the width follows the canvas. */
 const VIEW_H = 7.4;
-/** The banner of V26-21 stands this far behind the podium. */
-const BANNER_Z = -1.2;
-/** Height of a label over a head incl. its tip, plus a small gap (px). */
-const LABEL_PX = 92;
 const FOV = 30;
 const MAX_SPACING = 3.4;
 const JUMP = 0.55;
@@ -219,9 +211,8 @@ function shadowBlob(c: Color, alpha: number) {
 }
 
 /**
- * The space around the podium: an invisible floor that only shows shadows, a wide soft shadow under the podium, and the
- * floating words 祝贺 · 恭喜 (chúc mừng) · 光荣 · 荣誉 (vinh danh) in an arch spanning the three podium blocks, each with its own drop shadow and its
- * shadow on the floor.
+ * The space around the podium: an invisible floor that only shows shadows and a wide soft shadow under the podium. The
+ * backdrop is the photo behind the transparent canvas (V26-22, scoring.css).
  */
 function makeSpace(p: Palette) {
   const group = new Group();
@@ -237,107 +228,17 @@ function makeSpace(p: Palette) {
   honour.position.y = 0.002;
   group.add(honour);
 
-  // V26-21: a banner on two thin poles behind the podium, wider than the three blocks, with 祝贺 · 恭喜 · 光荣 · 荣誉
-  // in the web's ink-and-paper tone
-  const banner = new Group();
-  banner.position.z = BANNER_Z;
-  group.add(banner);
-  // the web's "Mực & giấy" tone: ink poles, a paper cloth with ink trims and ink words, one vermilion accent
-  const poleMat = new MeshToonMaterial({ color: p.ink2 });
-  const capMat = new MeshToonMaterial({ color: p.ink });
-  const poles = [-1, 1].map((side) => {
-    const pole = mesh(new CylinderGeometry(0.045, 0.055, 1, 12), poleMat);
-    const cap = mesh(new SphereGeometry(0.11, 14, 10), capMat, false);
-    const foot = mesh(new CylinderGeometry(0.16, 0.2, 0.06, 16), poleMat);
-    banner.add(pole, cap, foot);
-    return { side, pole, cap, foot };
-  });
-  const TEX_W = 2048;
-  const TEX_H = 300;
-  const cloth = mesh(
-    new PlaneGeometry(1, 1, 32, 4),
-    new MeshBasicMaterial({
-      side: DoubleSide,
-      map: canvasTexture(TEX_W, TEX_H, (g) => {
-        // paper cloth, two thin ink rules, the four words in ink, vermilion dots between them
-        g.fillStyle = css(p.paper);
-        g.fillRect(0, 0, TEX_W, TEX_H);
-        g.fillStyle = css(p.ink);
-        g.fillRect(0, 0, TEX_W, 10);
-        g.fillRect(0, TEX_H - 10, TEX_W, 10);
-        g.fillRect(0, 22, TEX_W, 3);
-        g.fillRect(0, TEX_H - 25, TEX_W, 3);
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.font = `600 150px ${p.fontHan}`;
-        const words = ['祝贺', '恭喜', '光荣', '荣誉'];
-        const slot = TEX_W / words.length;
-        words.forEach((w, i) => {
-          g.fillStyle = css(p.ink);
-          g.fillText(w, slot * (i + 0.5), TEX_H / 2 + 4);
-          if (i > 0) {
-            g.fillStyle = css(p.brand);
-            g.beginPath();
-            g.arc(slot * i, TEX_H / 2 + 4, 11, 0, Math.PI * 2);
-            g.fill();
-          }
-        });
-      }),
-    }),
-  );
-  cloth.castShadow = true;
-  banner.add(cloth);
-  const flat = (cloth.geometry as BufferGeometry).getAttribute('position');
-  const rest = Float32Array.from(flat.array as Float32Array);
-
-  let clothH = 1;
-  /**
-   * Place the podium shadow and the banner. The poles stand just outside the three blocks (`podiumHalf` = half the
-   * podium width at z = 0, widened for the banner's depth) and the cloth sits above the highest name label
-   * (`room.bottom`), below the top edge (`room.top`). `halfAt(z)` = visible half-width at z.
-   */
-  const layout = (
-    spacing: number,
-    podiumHalf: number,
-    halfAt: (z: number) => number,
-    room: { bottom: number; top: number },
-  ) => {
+  /** Size the podium shadow to the column spacing. */
+  const layout = (spacing: number) => {
     honour.scale.set(spacing * 3.7, 4.2, 1);
     honour.position.z = 0.2;
-    const depth = halfAt(BANNER_Z) / halfAt(0);
-    const half = Math.min(podiumHalf * depth + 0.55, halfAt(BANNER_Z) - 0.15);
-    const width = half * 2;
-    clothH = Math.min(width * (TEX_H / TEX_W), 1.15);
-    const top = Math.min(room.top - 0.3, room.bottom + clothH + 0.35);
-    const clothY = Math.max(top - clothH / 2 - 0.12, room.bottom + clothH / 2);
-    cloth.scale.set(width - 0.1, clothH, 1);
-    cloth.position.set(0, clothY, 0);
-    const poleTop = clothY + clothH / 2 + 0.15;
-    for (const pl of poles) {
-      pl.pole.scale.set(1, poleTop, 1);
-      pl.pole.position.set(pl.side * half, poleTop / 2, 0);
-      pl.cap.position.set(pl.side * half, poleTop + 0.06, 0);
-      pl.foot.position.set(pl.side * half, 0.03, 0);
-    }
   };
-
-  const tick = (t: number) => {
-    // the cloth ripples a little, as in a light wind; the poles stay still
-    const pos = flat;
-    for (let i = 0; i < pos.count; i += 1) {
-      const x = rest[i * 3] ?? 0;
-      const y = rest[i * 3 + 1] ?? 0;
-      pos.setZ(i, 0.03 * Math.sin(x * 9 + t * 2.2) * (0.6 + 0.4 * Math.cos(y * 3)));
-    }
-    pos.needsUpdate = true;
-  };
-  tick(0);
-  return { group, layout, tick };
+  return { group, layout };
 }
 
 /**
  * Draws the stage into `host`: podium columns 2nd–1st–3rd (`columns[i]`, null for an empty column), the crowd in class-join
- * order around them, the arch of words and confetti. `onAnchors` receives the label points after every layout; `onStall`
+ * order around them. `onAnchors` receives the label points after every layout; `onStall`
  * is called when the animation stopped itself for running too slowly (AC-7.14).
  */
 export function mountPodium(
@@ -497,24 +398,7 @@ export function mountPodium(
     );
     const mine = people.find((m) => m.me);
     const me = mine ? project(mine.x, (FIGURE_TOP + 0.08) * mine.scale, mine.z) : null;
-    /** World y at the banner's depth (x = 0) that lands on screen row `sy` (px). */
-    const worldYAt = (sy: number) => {
-      let lo = -10;
-      let hi = 30;
-      for (let i = 0; i < 40; i += 1) {
-        const mid = (lo + hi) / 2;
-        point.set(0, mid, BANNER_Z).project(camera);
-        if (((1 - point.y) / 2) * h > sy) lo = mid;
-        else hi = mid;
-      }
-      return (lo + hi) / 2;
-    };
-    const ys = podium.flatMap((a) => (a ? [a.y] : []));
-    const labelTop = (ys.length ? Math.min(...ys) : h * 0.45) - LABEL_PX;
-    space.layout(spacing, spacing + blockW / 2, (z) => ((viewW / 2) * (dist - z)) / dist, {
-      bottom: worldYAt(labelTop),
-      top: worldYAt(6),
-    });
+    space.layout(spacing);
     options.onAnchors({ podium, me });
   };
 
@@ -549,14 +433,12 @@ export function mountPodium(
       m.body.position.y = 0.04 * Math.max(0, b);
       m.body.rotation.z = 0.04 * Math.sin(t * 1.3 + m.ph);
     }
-    space.tick(t);
     render();
   };
   /** A still frame: champion in the air, hands apart. */
   const still = () => {
     for (const c of cols) c.figure?.tick(0.62);
     for (const m of people) m.body.position.y = 0;
-    space.tick(0);
     render();
   };
   const sync = () => {
