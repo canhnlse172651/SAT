@@ -89,8 +89,8 @@ const CROWD_SCALE = 0.8;
 const CROWD_BOX_W = 1.5;
 const CROWD_BOX_H = 2.6;
 /** Clear space between neighbouring crowd boxes (world units, across / up the screen). */
-const CROWD_GAP_U = 0.18;
-const CROWD_GAP_V = 0.25;
+const CROWD_GAP_U = 0.08;
+const CROWD_GAP_V = 0.12;
 /** Labels over the podium heads (height incl. tip, widest) and the "Bạn" tag, in px. */
 const LABEL_PX = 92;
 const LABEL_W_PX = 220;
@@ -230,8 +230,8 @@ function arrangeCrowd(
 ): { spots: { u: number; v: number }[]; boxes: Box[] } {
   const w = CROWD_BOX_W * CROWD_SCALE;
   const hgt = CROWD_BOX_H * CROWD_SCALE * COS;
-  const cu = w * 0.5;
-  const cv = hgt * 0.3;
+  const cu = w * 0.4;
+  const cv = hgt * 0.22;
   const reach = half - w / 2;
   const front = -FRONT_ROWS * ((hgt + CROWD_GAP_V) / 2);
   const pu = CROWD_GAP_U / 2;
@@ -253,7 +253,7 @@ function arrangeCrowd(
         for (let iu = -nu; iu <= nu; iu += 1) {
           const u = Math.max(-reach, Math.min(reach, (iu + hash(iu, iv) - 0.5) * cu));
           const v = (iv + hash(iv + 17, iu - 3) - 0.5) * cv;
-          places.push({ u, v, d: away(u, v) + hash(iu * 3 + 1, iv * 7 + 2) * w * 0.35 });
+          places.push({ u, v, d: away(u, v) + hash(iu * 3 + 1, iv * 7 + 2) * w * 0.15 });
         }
       }
       places.sort((p, q) => p.d - q.d || p.v - q.v || p.u - q.u);
