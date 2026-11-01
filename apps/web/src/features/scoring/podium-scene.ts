@@ -13,6 +13,7 @@ import {
   type BufferGeometry,
   CanvasTexture,
   Color,
+  CylinderGeometry,
   DirectionalLight,
   DoubleSide,
   Float32BufferAttribute,
@@ -28,6 +29,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
   ShadowMaterial,
+  SphereGeometry,
   Scene,
   type Texture,
   VSMShadowMap,
@@ -74,11 +76,8 @@ const BLOCK_H = [0.8, 1.15, 0.55] as const;
 const DEFAULT_RANK = [2, 1, 3] as const;
 /** Visible height at the podium plane (world units); the width follows the canvas. */
 const VIEW_H = 7.4;
-/** The arch of words: its depth (radius and height follow the podium width and the labels). */
-const ARCH_Z = -1.2;
-/** How much the arch curves: height from the end words to the middle words (world units, before fitting). */
-const ARCH_RISE = 1.05;
-const ARCH_BOB = 0.08;
+/** The banner of V26-21 stands this far behind the podium. */
+const BANNER_Z = -1.2;
 /** Height of a label over a head incl. its tip, plus a small gap (px). */
 const LABEL_PX = 92;
 const FOV = 30;
@@ -238,80 +237,55 @@ function makeSpace(p: Palette) {
   honour.position.y = 0.002;
   group.add(honour);
 
-  // the four words, left to right along an arch spanning the podium
-  const specs = [
-    ['祝贺', p.brand, p.brandStrong],
-    ['恭喜', p.medal[0], p.medalInk],
-    ['光荣', p.brand, p.brandStrong],
-    ['荣誉', p.medal[0], p.medalInk],
-  ] as const;
-  const arch = new Group();
-  arch.position.z = ARCH_Z;
-  group.add(arch);
-  const words = specs.map(([text, face, depth], i) => {
-    const word = new Mesh(
-      new PlaneGeometry(1.7, 0.85),
-      new MeshBasicMaterial({
-        transparent: true,
-        alphaTest: 0.05,
-        side: DoubleSide,
-        map: canvasTexture(512, 256, (g) => {
-          g.textAlign = 'center';
-          g.textBaseline = 'middle';
-          g.font = `700 168px ${p.fontHan}`;
-          // soft drop shadow, then offset layers for thickness, then the face and a light sheen
-          g.shadowColor = `rgba(${rgbOf(p.ink)}, 0.22)`;
-          g.shadowBlur = 18;
-          g.shadowOffsetY = 10;
-          g.fillStyle = css(depth);
-          for (let d = 7; d >= 1; d -= 1) {
-            g.fillText(text, 256 + d * 0.6, 136 + d);
-            g.shadowColor = 'transparent';
-          }
-          g.fillStyle = css(face);
-          g.fillText(text, 256, 136);
-          g.globalAlpha = 0.35;
-          g.fillStyle = css(p.paper);
-          g.fillText(text, 254, 133);
-          g.globalAlpha = 1;
-          g.fillStyle = css(face);
-          g.fillText(text, 256, 137);
-        }),
-      }),
-    );
-    // the word's own drop shadow: a blurred ink copy just behind it, offset down and right
-    const cast = new Mesh(
-      new PlaneGeometry(1.7, 0.85),
-      new MeshBasicMaterial({
-        transparent: true,
-        depthWrite: false,
-        map: canvasTexture(512, 256, (g) => {
-          g.textAlign = 'center';
-          g.textBaseline = 'middle';
-          g.font = `700 168px ${p.fontHan}`;
-          g.filter = 'blur(9px)';
-          g.fillStyle = `rgba(${rgbOf(p.ink)}, 0.34)`;
-          g.fillText(text, 256, 140);
-        }),
-      }),
-    );
-    cast.position.set(0.09, -0.14, -0.35);
-    cast.scale.setScalar(1.04);
-    word.add(cast);
-    arch.add(word);
-    const shadow = shadowBlob(p.ink, 0.24);
-    group.add(shadow);
-    return { word, shadow, i, ph: i * 0.9 };
+  // V26-21: a banner on two thin poles behind the podium, wider than the three blocks, with 祝贺 · 恭喜 · 光荣 · 荣誉
+  const banner = new Group();
+  banner.position.z = BANNER_Z;
+  group.add(banner);
+  const poleMat = new MeshToonMaterial({ color: p.ink2 });
+  const capMat = new MeshBasicMaterial({ color: p.medal[0] });
+  const poles = [-1, 1].map((side) => {
+    const pole = mesh(new CylinderGeometry(0.045, 0.055, 1, 12), poleMat);
+    const cap = mesh(new SphereGeometry(0.11, 14, 10), capMat, false);
+    const foot = mesh(new CylinderGeometry(0.16, 0.2, 0.06, 16), poleMat);
+    banner.add(pole, cap, foot);
+    return { side, pole, cap, foot };
   });
+  const TEX_W = 2048;
+  const TEX_H = 300;
+  const cloth = mesh(
+    new PlaneGeometry(1, 1, 32, 4),
+    new MeshBasicMaterial({
+      side: DoubleSide,
+      map: canvasTexture(TEX_W, TEX_H, (g) => {
+        // vermilion cloth, gold trims, four gold words with a soft shadow
+        g.fillStyle = css(p.brand);
+        g.fillRect(0, 0, TEX_W, TEX_H);
+        g.fillStyle = css(p.brandStrong);
+        g.fillRect(0, TEX_H - 46, TEX_W, 46);
+        g.fillStyle = css(p.medal[0]);
+        g.fillRect(0, 14, TEX_W, 8);
+        g.fillRect(0, TEX_H - 22, TEX_W, 8);
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.font = `700 168px ${p.fontHan}`;
+        g.shadowColor = `rgba(${rgbOf(p.ink)}, 0.35)`;
+        g.shadowBlur = 10;
+        g.shadowOffsetY = 6;
+        g.fillStyle = css(p.medal[0]);
+        g.fillText('祝贺 · 恭喜 · 光荣 · 荣誉', TEX_W / 2, TEX_H / 2 - 4);
+      }),
+    }),
+  );
+  cloth.castShadow = true;
+  banner.add(cloth);
+  const flat = (cloth.geometry as BufferGeometry).getAttribute('position');
+  const rest = Float32Array.from(flat.array as Float32Array);
 
-  let radius = 6;
-  let wordScale = 1;
-  let centreY = 0;
+  let clothH = 1;
   /**
-   * Place the podium shadow and the arch. The arch spans the three podium blocks: the first and last words line up with
-   * the outer edges of blocks 2 and 3 (`podiumHalf` = half the podium width at z = 0), the four words evenly spaced in
-   * angle. All words stay between `room.bottom` (just above the highest label) and `room.top` (the top edge), in world
-   * y at the arch's depth. `halfAt(z)` = visible half-width at z.
+   * Place the podium shadow and the banner. The poles stand just outside the three blocks (`podiumHalf` = half the
+   * podium width at z = 0, widened for the banner's depth) and the cloth sits above the highest name label
+   * (`room.bottom`), below the top edge (`room.top`). `halfAt(z)` = visible half-width at z.
    */
   const layout = (
     spacing: number,
@@ -321,62 +295,35 @@ function makeSpace(p: Palette) {
   ) => {
     honour.scale.set(spacing * 3.7, 4.2, 1);
     honour.position.z = 0.2;
-    const depth = halfAt(ARCH_Z) / halfAt(0); // things further back look smaller: widen to match on screen
-    const half = halfAt(ARCH_Z);
-    wordScale = half < 5 ? 0.72 : 1;
-    const wordHalfH = 0.43 * wordScale + ARCH_BOB;
-    const wordHalfW = 0.85 * wordScale;
-    const endX = Math.min(podiumHalf * depth - wordHalfW, half - wordHalfW - 0.15);
-    const low = room.bottom + wordHalfH;
-    const high = room.top - wordHalfH;
-    const rise = Math.max(Math.min(ARCH_RISE * wordScale, high - low), 0.25);
-    // radius and angle step so that the end words sit at ±endX and the middle words `rise` higher
-    const riseFor = (r: number) => {
-      const st = Math.asin(Math.min(endX / r, 1)) / 1.5;
-      return { st, h: r * (Math.cos(0.5 * st) - Math.cos(1.5 * st)) };
-    };
-    let lo = endX;
-    let hi = 200;
-    for (let k = 0; k < 50; k += 1) {
-      const mid = (lo + hi) / 2;
-      if (riseFor(mid).h > rise) lo = mid;
-      else hi = mid;
-    }
-    radius = (lo + hi) / 2;
-    const step = riseFor(radius).st;
-    const end = Math.PI / 2 - 1.5 * step;
-    centreY = low - radius * Math.sin(end);
-    arch.position.y = centreY;
-    for (const w of words) {
-      const angle = Math.PI / 2 + (1.5 - w.i) * step;
-      const x = radius * Math.cos(angle);
-      w.word.position.set(x, radius * Math.sin(angle), 0);
-      w.word.rotation.z = angle - Math.PI / 2;
-      w.word.scale.setScalar(wordScale);
-      w.shadow.position.set(x, 0.003, ARCH_Z + 0.3);
+    const depth = halfAt(BANNER_Z) / halfAt(0);
+    const half = Math.min(podiumHalf * depth + 0.55, halfAt(BANNER_Z) - 0.15);
+    const width = half * 2;
+    clothH = Math.min(width * (TEX_H / TEX_W), 1.15);
+    const top = Math.min(room.top - 0.3, room.bottom + clothH + 0.35);
+    const clothY = Math.max(top - clothH / 2 - 0.12, room.bottom + clothH / 2);
+    cloth.scale.set(width - 0.1, clothH, 1);
+    cloth.position.set(0, clothY, 0);
+    const poleTop = clothY + clothH / 2 + 0.15;
+    for (const pl of poles) {
+      pl.pole.scale.set(1, poleTop, 1);
+      pl.pole.position.set(pl.side * half, poleTop / 2, 0);
+      pl.cap.position.set(pl.side * half, poleTop + 0.06, 0);
+      pl.foot.position.set(pl.side * half, 0.03, 0);
     }
   };
 
   const tick = (t: number) => {
-    // the arch floats as one piece; each word pulses a little
-    const lift = ARCH_BOB * Math.sin(t * 0.8);
-    arch.position.y = centreY + lift;
-    arch.rotation.z = 0.012 * Math.sin(t * 0.5);
-    for (const w of words) {
-      w.word.scale.setScalar(wordScale * (1 + 0.04 * Math.sin(t * 2 + w.ph)));
-      const k = 1 - lift * 1.5;
-      w.shadow.scale.set(1.6 * k * wordScale, 0.6 * k, 1);
-      (w.shadow.material as MeshBasicMaterial).opacity = 0.55 * k;
+    // the cloth ripples a little, as in a light wind; the poles stay still
+    const pos = flat;
+    for (let i = 0; i < pos.count; i += 1) {
+      const x = rest[i * 3] ?? 0;
+      const y = rest[i * 3 + 1] ?? 0;
+      pos.setZ(i, 0.03 * Math.sin(x * 9 + t * 2.2) * (0.6 + 0.4 * Math.cos(y * 3)));
     }
+    pos.needsUpdate = true;
   };
   tick(0);
   return { group, layout, tick };
-}
-
-interface Confetto {
-  m: Mesh;
-  v: number;
-  spin: number;
 }
 
 /**
@@ -494,23 +441,6 @@ export function mountPodium(
     return { body, blob, me: m.me, ph: (i * 0.73) % TAU, x: 0, z: 0, scale: 1 };
   });
 
-  // confetti over the podium
-  const confetti: Confetto[] = [];
-  const bit = new PlaneGeometry(0.07, 0.13);
-  const bitMats = p.confetti.map((c) => new MeshBasicMaterial({ color: c, side: DoubleSide }));
-  let spread = 4;
-  for (let i = 0; i < 80; i += 1) {
-    const m = new Mesh(bit, bitMats[i % bitMats.length]);
-    m.position.set(
-      (Math.random() - 0.5) * 2 * spread,
-      Math.random() * 6,
-      Math.random() * 2.2 - 0.8,
-    );
-    m.rotation.set(Math.random() * TAU, Math.random() * TAU, 0);
-    scene.add(m);
-    confetti.push({ m, v: 0.55 + Math.random() * 0.6, spin: 1 + Math.random() * 3 });
-  }
-
   const point = new Vector3();
   const layout = (w: number, h: number) => {
     renderer.setSize(w, h, false);
@@ -520,7 +450,6 @@ export function mountPodium(
     const spacing = Math.min(viewW / 3, MAX_SPACING);
     const blockW = Math.min(spacing * 0.92, 3.1);
     const figScale = Math.min(Math.max(spacing / 2.8, 0.78), 1);
-    spread = spacing * 1.5;
     cols.forEach((c, i) => {
       c.col.position.x = (i - 1) * spacing;
       c.block.scale.set(blockW, c.h, 1.5);
@@ -547,7 +476,6 @@ export function mountPodium(
       m.blob.position.set(s.x + 0.1, 0.004, s.z + 0.05);
       m.blob.scale.set(1.3 * m.scale, 0.7 * m.scale, 1);
     });
-    for (const c of confetti) c.m.position.x = Math.max(-spread, Math.min(spread, c.m.position.x));
     camera.updateMatrixWorld();
     const project = (x: number, y: number, z: number): Anchor => {
       point.set(x, y, z).project(camera);
@@ -560,13 +488,13 @@ export function mountPodium(
     );
     const mine = people.find((m) => m.me);
     const me = mine ? project(mine.x, (FIGURE_TOP + 0.08) * mine.scale, mine.z) : null;
-    /** World y at the arch's depth (x = 0) that lands on screen row `sy` (px). */
+    /** World y at the banner's depth (x = 0) that lands on screen row `sy` (px). */
     const worldYAt = (sy: number) => {
       let lo = -10;
       let hi = 30;
       for (let i = 0; i < 40; i += 1) {
         const mid = (lo + hi) / 2;
-        point.set(0, mid, ARCH_Z).project(camera);
+        point.set(0, mid, BANNER_Z).project(camera);
         if (((1 - point.y) / 2) * h > sy) lo = mid;
         else hi = mid;
       }
@@ -592,7 +520,6 @@ export function mountPodium(
     raf = requestAnimationFrame(frame);
     const t = now / 1000;
     const rawDt = last ? t - last : 0;
-    const dt = Math.min(rawDt, 0.05);
     last = t;
     // AC-7.14: 3 s in a row under 20 fps → stop, keep a still frame, let the HV start it again.
     if (!startedAt) startedAt = now;
@@ -614,15 +541,6 @@ export function mountPodium(
       m.body.rotation.z = 0.04 * Math.sin(t * 1.3 + m.ph);
     }
     space.tick(t);
-    for (const c of confetti) {
-      c.m.position.y -= c.v * dt;
-      c.m.rotation.x += c.spin * dt;
-      c.m.rotation.y += c.spin * 0.7 * dt;
-      if (c.m.position.y < 0.2) {
-        c.m.position.y = 6;
-        c.m.position.x = (Math.random() - 0.5) * 2 * spread;
-      }
-    }
     render();
   };
   /** A still frame: champion in the air, hands apart. */
