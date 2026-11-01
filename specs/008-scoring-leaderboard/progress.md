@@ -211,3 +211,23 @@
 - Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-02 00:40 — /module 008 (implementer, T011 V26-19 every classmate as a chibi figure)
+- Status: 008-scoring-leaderboard implementing · 11/11 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: spec V26-19 approved by canh → plan note, T011, TC-073 … TC-080 (TC-043 back to Chưa chạy: `top` rows now
+  carry `avatarUrl` and the response has `figures`). Shared (test-first): `rankingTopRowSchema.avatarUrl`, `learnRankingSchema.figures`
+  `{ podium: code|null[], crowd: { figure, me }[] }`. API: `learnRanking` reads figure codes and avatars through 011's global
+  `FiguresReader`; crowd = every HV of N not on the podium, sorted by join time (`addedAt`, else `createdAt`). Web: `Podium` decodes
+  codes (`drawableOf`), mounts the stage also when nobody has a score (AC-7.9), shows "Bạn" over the viewer's crowd figure, sets
+  `data-figures` / `data-figure-count`; `podium-scene.ts` uses `features/chibi` for podium figures, bakes one vertex-coloured mesh per
+  distinct crowd figure (no shadow-map pass, blob shadows), places the crowd in half-ellipse rows behind / beside the podium, and stops
+  after 3 s under 20 fps (2 s warm-up) → "Phát hoạt ảnh" (AC-7.14).
+- Checks run this session: shared vitest (scoring 13/13; the only failing test is the user's uncommitted `api/session.test.ts`),
+  `tsc --noEmit` web + api ✔, eslint ✔, prettier ✔, vitest web 155/155 ✔, API boot tests (dev, files) 15/15 ✔. Walked in
+  `npm run dev` at 1280 / 390 px with the ranking response patched in the browser (27 HV, random figures): 27 figures drawn, labels on
+  the podium three, "Bạn" over the viewer, no console errors, no sideways scroll. In this headless browser (software WebGL) the
+  watchdog stops the animation — expected on a slow device.
+- In progress: —
+- Next: `/test-module 008` in a new session (TC-043, TC-073 … TC-080 and the earlier Chưa chạy rows); QA needs a class with ≥ 4 HV.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web

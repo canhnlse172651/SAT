@@ -160,10 +160,12 @@ export type ScoreBreakdown = z.infer<typeof scoreBreakdownSchema>;
 /** GET /api/learn/ranking/classes — S09 class picker (AC-8.1). */
 export const learnRankingClassesSchema = z.object({ items: z.array(rankingClassSchema) });
 
-/** One classmate on S09: nothing but name, rank and score (AC-9.1, NFR-7). */
+/** One classmate on S09: nothing but avatar, name, rank and score (AC-9.1, NFR-7; avatar 011 AC-12.1). */
 export const rankingTopRowSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /** Access-checked profile photo address (011), or null for the initials avatar. */
+  avatarUrl: z.string().nullable(),
   rank: z.number().int(),
   score: z.number(),
   me: z.boolean(),
@@ -178,6 +180,14 @@ export const learnRankingSchema = z.object({
   top: z.array(rankingTopRowSchema),
   me: z.object({ rank: z.number().int().nullable(), score: z.number() }),
   mine: scoreBreakdownSchema,
+  /**
+   * V26-19 3D stage: figure codes (`encodeFigure`, null = default figure) of every HV counted in N — the first three
+   * `top` rows on the podium, everyone else in class-join order with nothing but whether it is the viewer (NFR-7).
+   */
+  figures: z.object({
+    podium: z.array(z.string().nullable()),
+    crowd: z.array(z.object({ figure: z.string().nullable(), me: z.boolean() })),
+  }),
   loadedAt: iso,
 });
 export type LearnRanking = z.infer<typeof learnRankingSchema>;

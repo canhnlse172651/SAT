@@ -40,6 +40,7 @@ import {
 } from './scoring.engine.js';
 import { logScoreChange } from './scoring.log.js';
 import { RANK_SCORE_MODEL, type RankScoreDoc } from './scoring.model.js';
+import { FiguresReader } from '../profile/figures.module.js';
 
 const oid = (id: string | Types.ObjectId) => new Types.ObjectId(String(id));
 
@@ -55,6 +56,8 @@ interface Board {
   cls: ClassDoc;
   status: ClassStatus;
   members: number;
+  /** When each member (last) joined the class, ms (V26-19 crowd order, AC-7.11). */
+  joinedAt: Map<string, number>;
   rows: {
     student: StudentInfo;
     result: StudentScore;
@@ -78,6 +81,7 @@ export class ScoringService {
     private readonly curricula: CurriculumReader,
     private readonly examResults: ExamResultsService,
     private readonly students: StudentDirectory,
+    private readonly profiles: FiguresReader,
   ) {}
 
   /* ---------- HV: S09 ---------- */
@@ -130,25 +134,49 @@ export class ScoringService {
         top: [],
         me: { rank: null, score: 0 },
         mine: emptyBreakdown(),
+        figures: { podium: [], crowd: [] },
         loadedAt: this.clock.now().toISOString(),
       };
     const board = await this.board(p.workspaceId, cls);
     const mine = board.rows.find((r) => r.student.id === p.userId);
+    const top = board.rows.filter((r) => r.rank !== null && r.rank <= 10).slice(0, 10);
+    const ids = board.rows.map((r) => r.student.id);
+    const [codes, avatars] = await Promise.all([
+      this.profiles.codes(p.workspaceId, ids),
+      this.profiles.avatars(
+        p.workspaceId,
+        top.map((r) => r.student.id),
+      ),
+    ]);
+    // V26-19 (AC-7.9 … AC-7.11, NFR-7): the first three rows on the podium; every other HV of N in class-join order, with
+    // nothing but the figure and whether it is the viewer.
+    const podium = top.slice(0, 3);
+    const onPodium = new Set(podium.map((r) => r.student.id));
+    const crowd = board.rows
+      .filter((r) => !onPodium.has(r.student.id))
+      .sort(
+        (a, b) =>
+          (board.joinedAt.get(a.student.id) ?? 0) - (board.joinedAt.get(b.student.id) ?? 0) ||
+          a.student.id.localeCompare(b.student.id),
+      )
+      .map((r) => ({ figure: codes.get(r.student.id) ?? null, me: r.student.id === p.userId }));
     return {
       class: ref,
       total: board.rows.length,
-      top: board.rows
-        .filter((r) => r.rank !== null && r.rank <= 10)
-        .slice(0, 10)
-        .map((r) => ({
-          id: r.student.id,
-          name: r.student.displayName,
-          rank: r.rank ?? 0,
-          score: r.result.breakdown.score,
-          me: r.student.id === p.userId,
-        })),
+      top: top.map((r) => ({
+        id: r.student.id,
+        name: r.student.displayName,
+        avatarUrl: avatars.get(r.student.id) ?? null,
+        rank: r.rank ?? 0,
+        score: r.result.breakdown.score,
+        me: r.student.id === p.userId,
+      })),
       me: { rank: mine?.rank ?? null, score: mine?.result.breakdown.score ?? 0 },
       mine: mine ? studentView(mine.result.breakdown) : emptyBreakdown(),
+      figures: {
+        podium: podium.map((r) => codes.get(r.student.id) ?? null),
+        crowd,
+      },
       loadedAt: board.now.toISOString(),
     };
   }
@@ -320,6 +348,12 @@ export class ScoringService {
       cls,
       status: statusOf(cls, todayOf(this.clock)),
       members: memberDocs.length,
+      joinedAt: new Map(
+        memberDocs.map((m) => [
+          String(m.studentId),
+          (m.addedAt ?? m.createdAt ?? new Date(0)).getTime(),
+        ]),
+      ),
       rows,
     };
   }

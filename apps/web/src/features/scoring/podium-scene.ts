@@ -1,57 +1,67 @@
 /**
- * The 3D podium of S09 "Xếp hạng" (V26-12, V26-14, V26-16): three chibi figures on podium blocks 2–1–3, drawn on a
- * transparent canvas so the page's paper tone shows through. Depth comes from layered shadows only: a wide soft shadow
- * under the whole podium, a contact shadow under each block, soft cast shadows on an invisible floor, and the shadows of
- * the Chinese words "祝贺 · 恭喜 · 光荣 · 荣誉" (chúc mừng, vinh danh) floating in an arch over the podium, each with its own drop shadow. The rank-1 figure holds a gold cup up and
- * jumps under confetti; ranks 2 and 3 wear a silver / bronze medal and clap. Each figure is a male, female or neutral
- * model. Decorative only: the name, avatar, score and medal label are HTML labels that `Podium` places over each head
- * from the anchors this module reports (AC-7.1, AC-7.4, AC-7.6, NFR-6). Loaded lazily (NFR-2). Colours come from tokens.
+ * The 3D stage of S09 "Xếp hạng" (V26-12, V26-14, V26-16 … V26-19): every HV counted in N as their own chibi figure (011
+ * "Nhân vật của tôi", else the default) — the first three rows on podium blocks 2–1–3 (rank 1 holds a gold cup and jumps,
+ * ranks 2 and 3 wear a medal and clap), everyone else standing around and behind the podium in class-join order (AC-7.8 …
+ * AC-7.12). Drawn on a transparent canvas over the page tone; depth from layered shadows; the words 祝贺 · 恭喜 · 光荣 ·
+ * 荣誉 float in an arch over the podium. Decorative only: names, avatars, scores and medals are HTML labels that `Podium`
+ * places from the anchors this module reports. Crowd figures are each baked into one mesh (one draw call, 008 NFR-9); a
+ * watchdog stops the animation after 3 s under 20 fps (AC-7.14). Loaded lazily (NFR-2). Colours come from tokens.
  */
+import type { DrawableFigure } from '@sat/shared';
 import {
   BoxGeometry,
+  type BufferGeometry,
   CanvasTexture,
-  CapsuleGeometry,
-  CircleGeometry,
   Color,
-  ConeGeometry,
-  CylinderGeometry,
-  DataTexture,
   DirectionalLight,
   DoubleSide,
+  Float32BufferAttribute,
   Group,
   HemisphereLight,
-  LatheGeometry,
   type Material,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   MeshToonMaterial,
-  NearestFilter,
   type Object3D,
   PerspectiveCamera,
   PlaneGeometry,
-  RedFormat,
   SRGBColorSpace,
   ShadowMaterial,
   Scene,
-  SphereGeometry,
   type Texture,
-  TorusGeometry,
   VSMShadowMap,
-  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {
+  type ChibiFigureObject,
+  type ChibiPalette,
+  buildFigure,
+  readChibiPalette,
+  toonRamp,
+} from '../chibi/figure';
 
-export type FigureGender = 'male' | 'female' | null;
+/** A podium column: the rank shown (ties keep the same rank, AC-7.4) and the HV's figure. */
 export interface PodiumColumn {
   rank: number;
-  gender: FigureGender;
+  figure: DrawableFigure;
+}
+/** A classmate around the podium: only the figure and whether it is the viewer (NFR-7). */
+export interface CrowdMember {
+  figure: DrawableFigure;
+  me: boolean;
 }
 /** Where a label goes: the point just above a figure's head (at the top of its jump), in canvas CSS pixels. */
 export interface Anchor {
   x: number;
   y: number;
+}
+export interface StageAnchors {
+  podium: (Anchor | null)[];
+  /** The viewer's own figure in the crowd ("Bạn", AC-7.12), when not on the podium. */
+  me: Anchor | null;
 }
 export interface PodiumHandle {
   setPlaying(on: boolean): void;
@@ -59,7 +69,6 @@ export interface PodiumHandle {
 }
 
 const TAU = Math.PI * 2;
-const UP = new Vector3(0, 1, 0);
 /** Podium columns left → right: 2nd, 1st, 3rd. */
 const BLOCK_H = [0.8, 1.15, 0.55] as const;
 const DEFAULT_RANK = [2, 1, 3] as const;
@@ -76,47 +85,17 @@ const FOV = 30;
 const MAX_SPACING = 3.4;
 const JUMP = 0.55;
 const FIGURE_TOP = 2.3;
+/** AC-7.14: below this frame rate for this long the animation stops. */
+const MIN_FPS = 20;
+const STALL_MS = 3000;
+/** The first frames after (re)starting are slow anyway (shaders, baking): the watchdog starts after this. */
+const WARMUP_MS = 2000;
 
-type Palette = ReturnType<typeof readPalette>;
-
-function readPalette(el: HTMLElement) {
-  const css = getComputedStyle(el);
-  const raw = (name: string) => css.getPropertyValue(name).trim();
-  const tok = (name: string) => new Color(raw(name) || 'gray');
-  return {
-    ink: tok('--ink'),
-    ink2: tok('--ink-2'),
-    paper: tok('--surface'),
-    paperSide: tok('--bg'),
-    brand: tok('--brand'),
-    brandStrong: tok('--brand-strong'),
-    shirts: [tok('--brand'), tok('--primary'), tok('--st-done')] as const,
-    hair: [tok('--figure-hair-1'), tok('--figure-hair-2'), tok('--figure-hair-3')] as const,
-    medal: [tok('--medal-1'), tok('--medal-2'), tok('--medal-3')] as const,
-    skin: tok('--figure-skin'),
-    blush: tok('--figure-blush'),
-    confetti: ['--brand', '--primary', '--medal-1', '--st-done', '--hsk4', '--brand-on-dark'].map(
-      tok,
-    ),
-    font: raw('--font-display') || 'serif',
-    medalInk: tok('--medal-1-ink'),
-    fontHan: raw('--font-han-serif') || 'serif',
-  };
-}
+type Palette = ChibiPalette;
 
 /** Gold, silver, bronze for ranks 1, 2, 3 (bronze below, never shown). */
 const medalColor = (p: Palette, rank: number): Color =>
   rank <= 1 ? p.medal[0] : rank === 2 ? p.medal[1] : p.medal[2];
-
-/** Three-step toon shading. */
-function toonRamp(): DataTexture {
-  const t = new DataTexture(new Uint8Array([110, 190, 255]), 3, 1, RedFormat);
-  t.minFilter = NearestFilter;
-  t.magFilter = NearestFilter;
-  t.generateMipmaps = false;
-  t.needsUpdate = true;
-  return t;
-}
 
 function mesh(geometry: Mesh['geometry'], material: Material | Material[], shadow = true): Mesh {
   const m = new Mesh(geometry, material);
@@ -145,314 +124,74 @@ function canvasTexture(w: number, h: number, paint: (g: CanvasRenderingContext2D
 
 const css = (c: Color) => `#${c.getHexString()}`;
 
-interface Figure {
-  root: Group;
-  tick(t: number): void;
+/**
+ * One crowd figure as a single mesh: every part's geometry, moved to the figure's space and coloured by its material,
+ * merged into one vertex-coloured geometry (one draw call). Built once per distinct figure and shared.
+ */
+function bakeFigure(p: Palette, ramp: Texture, f: DrawableFigure): BufferGeometry | null {
+  const fig = buildFigure(p, ramp, f, { pose: 'idle', lowDetail: true });
+  fig.root.updateMatrixWorld(true);
+  const parts: BufferGeometry[] = [];
+  const inv = new Matrix4().copy(fig.root.matrixWorld).invert();
+  fig.root.traverse((o) => {
+    if (!(o instanceof Mesh) || Array.isArray(o.material)) return;
+    const mat = o.material as Material & { color?: Color };
+    const color = mat.color ?? new Color(1, 1, 1);
+    let g = (o.geometry as BufferGeometry).clone();
+    g.applyMatrix4(new Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    if (g.index) g = g.toNonIndexed();
+    for (const name of Object.keys(g.attributes))
+      if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+    const n = g.getAttribute('position').count;
+    const colors = new Float32Array(n * 3);
+    for (let i = 0; i < n; i += 1) {
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
+    }
+    g.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    parts.push(g);
+  });
+  disposeObject(fig.root, ramp);
+  const merged = parts.length ? mergeGeometries(parts) : null;
+  for (const g of parts) g.dispose();
+  return merged;
+}
+
+function disposeObject(root: Object3D, keep?: Texture): void {
+  root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    o.geometry.dispose();
+    const mats: Material[] = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if ('map' in m && m.map && m.map !== keep) (m.map as Texture).dispose();
+      m.dispose();
+    }
+  });
 }
 
 /**
- * One chibi figure, feet at the origin, facing +z. `rank` 1 holds the cup and jumps; 2 and 3 clap with a medal.
- * `look` picks the shirt and hair colours of the column; `gender` the model (null = neutral bob).
+ * Crowd places around and behind the podium (AC-7.10): half-ellipse rows behind it, nearest first, the first slots of each
+ * row at the sides. `spacing` is the podium column distance.
  */
-function makeFigure(
-  p: Palette,
-  ramp: Texture,
-  rank: number,
-  gender: FigureGender,
-  look: 0 | 1 | 2,
-  phase: number,
-): Figure {
-  const toon = (color: Color) => new MeshToonMaterial({ color, gradientMap: ramp });
-  const flat = (color: Color) => new MeshBasicMaterial({ color });
-  const skin = toon(p.skin);
-  const shirt = toon(p.shirts[look]);
-  const hairMat = toon(p.hair[look]);
-  const pants = toon(p.ink2);
-  const shoe = toon(p.ink);
-  const eye = flat(p.ink);
-  const shine = flat(p.paper);
-  const bowMat = toon(p.brand);
-  const champion = rank === 1;
-  const female = gender === 'female';
-
-  const root = new Group();
-  const body = new Group();
-  root.add(body);
-
-  // legs (hip pivots, so the champion can tuck them in the air); girls: bare legs under a skirt
-  const hips: Group[] = [];
-  for (const s of [-1, 1]) {
-    const hip = new Group();
-    hip.position.set(0.13 * s, 0.42, 0);
-    const leg = mesh(new CapsuleGeometry(female ? 0.085 : 0.1, 0.18, 4, 12), female ? skin : pants);
-    leg.position.y = -0.18;
-    const foot = mesh(new SphereGeometry(0.12, 16, 12), shoe);
-    foot.scale.set(1, 0.6, 1.3);
-    foot.position.set(0, -0.35, 0.04);
-    hip.add(leg, foot);
-    body.add(hip);
-    hips.push(hip);
-  }
-
-  // torso: shorts or skirt + shirt
-  if (female) {
-    const skirt = mesh(new CylinderGeometry(0.26, 0.44, 0.32, 24), pants);
-    skirt.position.y = 0.44;
-    body.add(skirt);
-  } else {
-    const shorts = mesh(new CylinderGeometry(0.27, 0.31, 0.2, 20), pants);
-    shorts.position.y = 0.47;
-    body.add(shorts);
-  }
-  const torso = mesh(new CapsuleGeometry(0.27, 0.2, 6, 20), shirt);
-  torso.scale.set(1.04, 1, 0.9);
-  torso.position.y = 0.74;
-  body.add(torso);
-
-  // medal on a ribbon (ranks 2 and 3)
-  if (!champion) {
-    const metal = new MeshStandardMaterial({
-      color: medalColor(p, rank),
-      emissive: medalColor(p, rank).clone().multiplyScalar(0.15),
-      metalness: 0.45,
-      roughness: 0.32,
-    });
-    for (const s of [-1, 1]) {
-      const band = mesh(new BoxGeometry(0.07, 0.32, 0.02), bowMat, false);
-      band.position.set(0.075 * s, 0.9, 0.255);
-      band.rotation.z = 0.42 * s;
-      body.add(band);
+function crowdSlots(count: number, spacing: number): { x: number; z: number }[] {
+  const out: { x: number; z: number }[] = [];
+  const gap = 1.05;
+  for (let row = 0; out.length < count; row += 1) {
+    const rx = spacing * 1.85 + row * 1.15;
+    const rz = 2.4 + row * 1.1;
+    // arc length of the half-ellipse ≈ π · √((rx² + rz²) / 2)
+    const n = Math.max(3, Math.floor((Math.PI * Math.sqrt((rx * rx + rz * rz) / 2)) / gap));
+    const row0: { x: number; z: number; d: number }[] = [];
+    for (let i = 0; i < n; i += 1) {
+      const a = Math.PI * (0.04 + (0.92 * i) / (n - 1));
+      row0.push({ x: rx * Math.cos(a), z: -0.6 - rz * Math.sin(a), d: Math.abs(Math.cos(a)) });
     }
-    const disc = mesh(new CylinderGeometry(0.12, 0.12, 0.04, 28), metal);
-    disc.rotation.x = Math.PI / 2;
-    disc.position.set(0, 0.73, 0.29);
-    const rim = mesh(new TorusGeometry(0.085, 0.013, 8, 28), metal, false);
-    rim.position.set(0, 0.73, 0.312);
-    body.add(disc, rim);
+    // sides first, then towards the middle (the middle of a row hides behind the podium)
+    row0.sort((a, b) => b.d - a.d || a.x - b.x);
+    for (const s of row0) if (out.length < count) out.push({ x: s.x, z: s.z });
   }
-
-  // head
-  const head = new Group();
-  head.position.y = 1.6;
-  body.add(head);
-  const skull = mesh(new SphereGeometry(0.6, 32, 24), skin);
-  skull.scale.set(1.06, 0.96, 1);
-  const cap = mesh(
-    new SphereGeometry(0.635, 32, 16, 0, TAU, 0, Math.PI * (gender === 'male' ? 0.5 : 0.53)),
-    hairMat,
-  );
-  cap.scale.set(1.06, 0.96, 1);
-  cap.rotation.x = -0.42;
-  head.add(skull, cap);
-  for (const [x, y, z, rz] of [
-    [-0.26, 0.3, 0.46, 0.5],
-    [0, 0.34, 0.5, 0],
-    [0.26, 0.3, 0.46, -0.5],
-  ] as const) {
-    const bang = mesh(new SphereGeometry(0.2, 16, 12), hairMat, false);
-    bang.scale.set(1.05, 0.62, 0.5);
-    bang.position.set(x, y, z);
-    bang.rotation.z = rz;
-    head.add(bang);
-  }
-  if (gender === 'male') {
-    // short spiky hair
-    for (const [x, y, z] of [
-      [-0.34, 0.42, -0.2],
-      [0, 0.52, -0.18],
-      [0.34, 0.42, -0.2],
-      [-0.2, 0.55, 0.05],
-      [0.2, 0.55, 0.05],
-      [0, 0.38, -0.42],
-    ] as const) {
-      const spike = mesh(new ConeGeometry(0.13, 0.28, 10), hairMat, false);
-      const n = new Vector3(x, y, z).normalize();
-      spike.position.copy(n.clone().multiplyScalar(0.6));
-      spike.quaternion.setFromUnitVectors(UP, n);
-      head.add(spike);
-    }
-  } else if (female) {
-    // long hair down the back, side locks, a bow
-    const back = mesh(new SphereGeometry(0.62, 28, 20), hairMat);
-    back.scale.set(1.02, 1.25, 0.6);
-    back.position.set(0, -0.3, -0.32);
-    head.add(back);
-    for (const s of [-1, 1]) {
-      const lock = mesh(new CapsuleGeometry(0.11, 0.42, 4, 10), hairMat, false);
-      lock.position.set(0.57 * s, -0.32, 0.1);
-      lock.rotation.z = 0.08 * s;
-      head.add(lock);
-      const wing = mesh(new ConeGeometry(0.11, 0.2, 12), bowMat, false);
-      wing.rotation.z = (Math.PI / 2) * s;
-      wing.position.set(0.42 + 0.1 * s, 0.45, 0.22);
-      head.add(wing);
-    }
-    const knot = mesh(new SphereGeometry(0.05, 10, 8), bowMat, false);
-    knot.position.set(0.42, 0.45, 0.25);
-    head.add(knot);
-  } else {
-    // neutral bob
-    const bob = mesh(new SphereGeometry(0.63, 28, 20), hairMat);
-    bob.scale.set(1.04, 0.86, 0.9);
-    bob.position.set(0, 0.02, -0.16);
-    head.add(bob);
-  }
-  if (champion) {
-    const tuft = mesh(new TorusGeometry(0.1, 0.045, 10, 18, Math.PI * 1.25), hairMat, false);
-    tuft.position.set(0.06, 0.6, 0.05);
-    tuft.rotation.set(0, 0, -0.2);
-    head.add(tuft);
-  }
-
-  // face: champion has happy closed eyes and an open mouth; the others smile with open eyes
-  for (const s of [-1, 1]) {
-    if (champion) {
-      const lid = mesh(new TorusGeometry(0.065, 0.018, 8, 16, Math.PI), eye, false);
-      lid.position.set(0.2 * s, -0.04, 0.56);
-      head.add(lid);
-    } else {
-      const ball = mesh(new SphereGeometry(0.075, 16, 12), eye, false);
-      ball.scale.set(0.75, 1.15, 0.45);
-      ball.position.set(0.2 * s, -0.04, 0.555);
-      const glint = mesh(new SphereGeometry(0.024, 8, 6), shine, false);
-      glint.position.set(0.2 * s + 0.02, 0, 0.59);
-      head.add(ball, glint);
-    }
-    if (female) {
-      const lash = mesh(new BoxGeometry(0.07, 0.018, 0.02), eye, false);
-      lash.position.set(0.27 * s, 0.05, 0.52);
-      lash.rotation.z = 0.5 * s;
-      head.add(lash);
-    }
-    const blush = mesh(
-      new CircleGeometry(0.075, 20),
-      new MeshBasicMaterial({ color: p.blush, transparent: true, opacity: 0.6 }),
-      false,
-    );
-    blush.scale.set(1.3, 0.8, 1);
-    blush.position.set(0.36 * s, -0.16, 0.46);
-    blush.rotation.y = Math.atan2(0.36 * s, 0.46);
-    head.add(blush);
-  }
-  if (champion) {
-    const mouth = mesh(
-      new SphereGeometry(0.08, 16, 12, 0, TAU, Math.PI / 2, Math.PI / 2),
-      flat(p.brandStrong),
-      false,
-    );
-    mouth.scale.set(1.2, 1, 0.5);
-    mouth.position.set(0, -0.19, 0.56);
-    head.add(mouth);
-  } else {
-    const smile = mesh(new TorusGeometry(0.06, 0.016, 8, 16, Math.PI), eye, false);
-    smile.rotation.z = Math.PI;
-    smile.position.set(0, -0.17, 0.565);
-    head.add(smile);
-  }
-
-  // arms: yaw (outer) → pitch / roll (inner); hanging down along -y at rest
-  const arms = [-1, 1].map((s) => {
-    const yaw = new Group();
-    yaw.position.set(0.31 * s, 1.0, 0);
-    const swing = new Group();
-    yaw.add(swing);
-    const sleeve = mesh(new SphereGeometry(0.11, 12, 10), shirt);
-    const arm = mesh(new CapsuleGeometry(0.075, 0.22, 4, 10), skin);
-    arm.position.y = -0.18;
-    const hand = mesh(new SphereGeometry(0.095, 14, 10), skin);
-    hand.position.y = -0.38;
-    swing.add(sleeve, arm, hand);
-    body.add(yaw);
-    return { s, yaw, swing };
-  });
-
-  // the cup, held up in the right hand of the champion
-  let cup: Group | null = null;
-  if (champion) {
-    const gold = new MeshStandardMaterial({
-      color: p.medal[0],
-      emissive: p.medal[0].clone().multiplyScalar(0.22),
-      metalness: 0.5,
-      roughness: 0.3,
-      side: DoubleSide,
-    });
-    cup = new Group();
-    const shape = [
-      [0, 0],
-      [0.19, 0],
-      [0.19, 0.05],
-      [0.08, 0.07],
-      [0.05, 0.12],
-      [0.05, 0.21],
-      [0.09, 0.25],
-      [0.2, 0.29],
-      [0.26, 0.39],
-      [0.27, 0.5],
-      [0.245, 0.5],
-      [0.225, 0.41],
-      [0, 0.35],
-    ].map(([x, y]) => new Vector2(x, y));
-    cup.add(mesh(new LatheGeometry(shape, 32), gold));
-    for (const s of [-1, 1]) {
-      const handle = mesh(new TorusGeometry(0.1, 0.024, 8, 20, Math.PI), gold, false);
-      handle.position.set(0.23 * s, 0.38, 0);
-      handle.rotation.z = (-Math.PI / 2) * s;
-      cup.add(handle);
-    }
-    cup.scale.setScalar(1.3);
-    cup.position.set(0, -0.6, 0.08);
-    arms[1]?.swing.add(cup);
-  }
-
-  for (const a of arms) a.swing.rotation.z = 0.2 * a.s;
-
-  const clapRate = 2.4 * TAU;
-  const tick = (t: number) => {
-    const tt = t + phase;
-    if (champion) {
-      // jump: 0.2 crouch, then 0.8 in the air (period ≈ 1 s)
-      const T = 1.05;
-      const q = (tt % T) / T;
-      let y = 0;
-      let sy: number;
-      let tuck = 0;
-      if (q < 0.2) {
-        sy = 1 - 0.12 * Math.sin((q / 0.2) * Math.PI);
-      } else {
-        const a = (q - 0.2) / 0.8;
-        y = JUMP * 4 * a * (1 - a);
-        sy = 1 + 0.05 * Math.sin(a * Math.PI);
-        tuck = Math.sin(a * Math.PI);
-      }
-      body.position.y = y;
-      body.scale.set(1 + (1 - sy) * 0.6, sy, 1 + (1 - sy) * 0.6);
-      for (const h of hips) h.rotation.x = -0.55 * tuck;
-      root.rotation.y = 0.18 * Math.sin(tt * 1.4);
-      head.rotation.z = 0.07 * Math.sin(tt * 2.8);
-      for (const a of arms) {
-        // both arms up; the free (left) one pumps, the cup arm waves the cup
-        const lift = a.s > 0 ? 2.15 + 0.18 * tuck : 2.35 + 0.35 * Math.sin(tt * 6);
-        a.swing.rotation.z = lift * a.s;
-        a.swing.rotation.x = -0.25;
-      }
-      if (cup) {
-        cup.rotation.z = -(arms[1]?.swing.rotation.z ?? 0);
-        cup.rotation.x = 0.25;
-      }
-    } else {
-      // clap: arms forward, hands meet in front of the chest
-      const beat = Math.pow(0.5 + 0.5 * Math.sin(tt * clapRate), 0.7);
-      for (const a of arms) {
-        a.swing.rotation.set(-1.2, 0, 0.05 * a.s);
-        a.yaw.rotation.y = -a.s * (0.22 + 0.4 * beat);
-      }
-      body.position.y = 0.035 * Math.abs(Math.sin(tt * clapRate * 0.5));
-      head.rotation.z = 0.09 * Math.sin(tt * 1.6);
-      head.rotation.x = -0.05 + 0.04 * Math.sin(tt * clapRate);
-    }
-  };
-  tick(0);
-  return { root, tick };
+  return out;
 }
 
 /** sRGB "r, g, b" of a token colour, for canvas paint. */
@@ -641,15 +380,21 @@ interface Confetto {
 }
 
 /**
- * Draws the hall and the podium into `host` for the columns 2nd–1st–3rd (`columns[i]` = rank + gender, null for an
- * empty column; ties keep the same rank, AC-7.4). `onAnchors` receives the label points after every layout.
+ * Draws the stage into `host`: podium columns 2nd–1st–3rd (`columns[i]`, null for an empty column), the crowd in class-join
+ * order around them, the arch of words and confetti. `onAnchors` receives the label points after every layout; `onStall`
+ * is called when the animation stopped itself for running too slowly (AC-7.14).
  */
 export function mountPodium(
   host: HTMLElement,
   columns: readonly (PodiumColumn | null)[],
-  options: { playing: boolean; onAnchors: (anchors: (Anchor | null)[]) => void },
+  crowd: readonly CrowdMember[],
+  options: {
+    playing: boolean;
+    onAnchors: (anchors: StageAnchors) => void;
+    onStall?: () => void;
+  },
 ): PodiumHandle {
-  const p = readPalette(host);
+  const p = readChibiPalette(host);
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -670,10 +415,11 @@ export function mountPodium(
   sun.position.set(-4, 9, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -10;
-  sun.shadow.camera.right = 10;
-  sun.shadow.camera.top = 9;
-  sun.shadow.camera.bottom = -4;
+  sun.shadow.camera.left = -14;
+  sun.shadow.camera.right = 14;
+  sun.shadow.camera.top = 10;
+  sun.shadow.camera.bottom = -12;
+  sun.shadow.camera.far = 40;
   sun.shadow.bias = -0.0006;
   sun.shadow.radius = 14;
   sun.shadow.blurSamples = 20;
@@ -718,14 +464,34 @@ export function mountPodium(
     const contact = shadowBlob(p.ink, c?.rank === 1 ? 0.42 : 0.34);
     contact.position.y = 0.005;
     col.add(contact, block, number);
-    let figure: Figure | null = null;
+    let figure: ChibiFigureObject | null = null;
     if (c) {
-      figure = makeFigure(p, ramp, c.rank, c.gender, i === 1 ? 0 : i === 0 ? 1 : 2, i * 0.37);
+      figure = buildFigure(p, ramp, c.figure, {
+        pose: c.rank === 1 ? 'champion' : 'clap',
+        medal: c.rank === 1 ? null : c.rank === 2 ? 2 : 3,
+        phase: i * 0.37,
+      });
       figure.root.rotation.y = i === 0 ? 0.28 : i === 2 ? -0.28 : 0;
       col.add(figure.root);
     }
     scene.add(col);
     return { h, col, block, contact, number, figure, rank: c?.rank ?? null, scale: 1 };
+  });
+
+  // the crowd: one baked mesh per distinct figure, shared by everyone wearing it
+  const crowdMat = new MeshToonMaterial({ vertexColors: true, gradientMap: ramp });
+  const baked = new Map<string, BufferGeometry | null>();
+  const keyOf = (f: DrawableFigure) => Object.values(f).join('|');
+  const people = crowd.map((m, i) => {
+    const key = keyOf(m.figure);
+    if (!baked.has(key)) baked.set(key, bakeFigure(p, ramp, m.figure));
+    const geo = baked.get(key);
+    // No shadow-map pass for the crowd (cheaper on phones, NFR-9): a soft blob under each figure instead.
+    const body = geo ? new Mesh(geo, crowdMat) : new Group();
+    const blob = shadowBlob(p.ink, 0.3);
+    blob.position.y = 0.004;
+    scene.add(body, blob);
+    return { body, blob, me: m.me, ph: (i * 0.73) % TAU, x: 0, z: 0, scale: 1 };
   });
 
   // confetti over the podium
@@ -768,14 +534,32 @@ export function mountPodium(
         c.figure.root.scale.setScalar(figScale);
       }
     });
+    const slots = crowdSlots(people.length, spacing);
+    people.forEach((m, i) => {
+      const s = slots[i] ?? { x: 0, z: -4 };
+      m.x = s.x;
+      m.z = s.z;
+      m.scale = figScale * 0.78;
+      m.body.position.set(s.x, 0, s.z);
+      m.body.scale.setScalar(m.scale);
+      // face the camera, turned a little towards the podium
+      m.body.rotation.y = Math.atan2(-s.x, dist - s.z) * 0.8;
+      m.blob.position.set(s.x + 0.1, 0.004, s.z + 0.05);
+      m.blob.scale.set(1.3 * m.scale, 0.7 * m.scale, 1);
+    });
     for (const c of confetti) c.m.position.x = Math.max(-spread, Math.min(spread, c.m.position.x));
     camera.updateMatrixWorld();
-    const anchors = cols.map((c) => {
-      if (!c.figure) return null;
-      const top = c.h + (FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05)) * c.scale;
-      point.set(c.col.position.x, top, 0).project(camera);
+    const project = (x: number, y: number, z: number): Anchor => {
+      point.set(x, y, z).project(camera);
       return { x: ((point.x + 1) / 2) * w, y: ((1 - point.y) / 2) * h };
-    });
+    };
+    const podium = cols.map((c) =>
+      c.figure
+        ? project(c.col.position.x, c.h + (FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05)) * c.scale, 0)
+        : null,
+    );
+    const mine = people.find((m) => m.me);
+    const me = mine ? project(mine.x, (FIGURE_TOP + 0.08) * mine.scale, mine.z) : null;
     /** World y at the arch's depth (x = 0) that lands on screen row `sy` (px). */
     const worldYAt = (sy: number) => {
       let lo = -10;
@@ -788,13 +572,13 @@ export function mountPodium(
       }
       return (lo + hi) / 2;
     };
-    const ys = anchors.flatMap((a) => (a ? [a.y] : []));
+    const ys = podium.flatMap((a) => (a ? [a.y] : []));
     const labelTop = (ys.length ? Math.min(...ys) : h * 0.45) - LABEL_PX;
     space.layout(spacing, spacing + blockW / 2, (z) => ((viewW / 2) * (dist - z)) / dist, {
       bottom: worldYAt(labelTop),
       top: worldYAt(6),
     });
-    options.onAnchors(anchors);
+    options.onAnchors({ podium, me });
   };
 
   const render = () => renderer.render(scene, camera);
@@ -802,12 +586,33 @@ export function mountPodium(
   let visible = true;
   let raf = 0;
   let last = 0;
+  let slowSince = 0;
+  let startedAt = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const t = now / 1000;
-    const dt = last ? Math.min(t - last, 0.05) : 0;
+    const rawDt = last ? t - last : 0;
+    const dt = Math.min(rawDt, 0.05);
     last = t;
+    // AC-7.14: 3 s in a row under 20 fps → stop, keep a still frame, let the HV start it again.
+    if (!startedAt) startedAt = now;
+    if (now - startedAt < WARMUP_MS) slowSince = 0;
+    else if (rawDt > 1 / MIN_FPS) {
+      if (!slowSince) slowSince = now;
+      else if (now - slowSince >= STALL_MS) {
+        slowSince = 0;
+        playing = false;
+        sync();
+        options.onStall?.();
+        return;
+      }
+    } else slowSince = 0;
     for (const c of cols) c.figure?.tick(t);
+    for (const m of people) {
+      const b = Math.sin(t * 2 + m.ph);
+      m.body.position.y = 0.04 * Math.max(0, b);
+      m.body.rotation.z = 0.04 * Math.sin(t * 1.3 + m.ph);
+    }
     space.tick(t);
     for (const c of confetti) {
       c.m.position.y -= c.v * dt;
@@ -823,6 +628,7 @@ export function mountPodium(
   /** A still frame: champion in the air, hands apart. */
   const still = () => {
     for (const c of cols) c.figure?.tick(0.62);
+    for (const m of people) m.body.position.y = 0;
     space.tick(0);
     render();
   };
@@ -830,6 +636,8 @@ export function mountPodium(
     if (playing && visible) {
       if (!raf) {
         last = 0;
+        slowSince = 0;
+        startedAt = 0;
         raf = requestAnimationFrame(frame);
       }
     } else {

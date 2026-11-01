@@ -8,6 +8,8 @@ import {
   rankRows,
   rankingScore,
   roundOne,
+  learnRankingSchema,
+  rankingTopRowSchema,
 } from './scoring.js';
 
 describe('008 rounding (AC-1.2, AC-1.10)', () => {
@@ -110,5 +112,55 @@ describe('008 messages', () => {
     expect(M.goneLine(1, 75)).toBe('Bài thi đã gỡ: 1 bài thi · 75 điểm');
     expect(M.noMatch('zzz')).toBe('Không có học viên nào khớp với “zzz”.');
     expect(M.position(11, 12)).toBe('Hạng 11/12');
+  });
+});
+
+describe('008 V26-19 stage data on S09 (AC-7.8 … AC-7.12, NFR-7)', () => {
+  const base = {
+    class: { id: 'c1', name: 'Lớp A', status: 'active', startDate: '2026-10-01' },
+    total: 4,
+    top: [{ id: 'a', name: 'An', avatarUrl: null, rank: 1, score: 90, me: false }],
+    me: { rank: null, score: 0 },
+    mine: {
+      score: 0,
+      avgEx: 0,
+      nEx: 0,
+      avgExam: 0,
+      nExam: 0,
+      submitted: 0,
+      withDeadline: 0,
+      sets: [],
+      exams: [],
+      hidden: null,
+      gone: null,
+    },
+    loadedAt: '2026-11-01T00:00:00.000Z',
+  };
+
+  it('carries podium figure codes and a crowd of { figure, me } without ids', () => {
+    const r = learnRankingSchema.parse({
+      ...base,
+      figures: {
+        podium: ['1513043014'],
+        crowd: [
+          { figure: null, me: true },
+          { figure: '0002000000', me: false },
+        ],
+      },
+    });
+    expect(r.figures.crowd).toHaveLength(2);
+    expect(Object.keys(r.figures.crowd[0] ?? {})).toEqual(['figure', 'me']);
+  });
+
+  it('drops anything else a crowd entry might carry (NFR-7)', () => {
+    const r = learnRankingSchema.parse({
+      ...base,
+      figures: { podium: [], crowd: [{ figure: null, me: false, id: 'x', name: 'Bình' }] },
+    });
+    expect(r.figures.crowd[0]).toEqual({ figure: null, me: false });
+  });
+
+  it('gives each top row an avatar address or null (011 AC-12.1)', () => {
+    expect(rankingTopRowSchema.parse(base.top[0]).avatarUrl).toBeNull();
   });
 });

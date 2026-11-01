@@ -37,13 +37,14 @@ function Board({ board }: { board: LearnRanking }) {
   return (
     <>
       {board.class.status === 'ended' && <p className="rk-banner">{M.ended}</p>}
+      {/* AC-7.9: the stage shows every HV of N, also before anyone has a score. */}
+      {board.total > 0 && <Podium top={top} figures={board.figures} profileOf={profileOf} />}
       {top.length ? (
         <>
-          <Podium top={top} profileOf={profileOf} />
           {top.slice(3).map((r) => (
             <Link key={r.id} className={`rk-lrow${r.me ? ' rk-lrow--me' : ''}`} to={profileOf(r)}>
               <RankBadge rank={r.rank} />
-              <Avatar name={r.name} size="sm" />
+              <Avatar name={r.name} src={r.avatarUrl ?? undefined} size="sm" />
               <span className="rk-lrow__name">
                 {r.name}
                 {r.me && <span className="rk-me">Bạn</span>}

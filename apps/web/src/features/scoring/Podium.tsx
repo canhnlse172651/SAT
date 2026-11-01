@@ -1,32 +1,15 @@
-import { type RankingTopRow, formatScore } from '@sat/shared';
+import { type LearnRanking, type RankingTopRow, drawableOf, formatScore } from '@sat/shared';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Avatar, Button } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
-import type { Anchor, PodiumColumn, PodiumHandle } from './podium-scene';
+import { canWebGL } from '../chibi/webgl';
+import type { PodiumColumn, PodiumHandle, StageAnchors } from './podium-scene';
 import { RankBadge } from './rank-bits';
 
 /** Podium columns left → right: 2nd, 1st, 3rd. */
 const PODIUM_ORDER = [1, 0, 2] as const;
 const MOTION_KEY = 'sat.podium.motion';
-
-let webgl: boolean | null = null;
-
-/** WebGL available? Checked once; without it (old devices, tests) the top 3 stay plain cards. */
-function canWebGL(): boolean {
-  if (webgl !== null) return webgl;
-  webgl = false;
-  if (typeof window === 'undefined' || !('WebGLRenderingContext' in window)) return webgl;
-  try {
-    const probe = document.createElement('canvas');
-    const ctx = probe.getContext('webgl2') ?? probe.getContext('webgl');
-    webgl = ctx !== null;
-    ctx?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    webgl = false;
-  }
-  return webgl;
-}
 
 /** The viewer's own play / pause choice on this device (a convenience; may be unavailable). */
 function readMotion(): 'on' | 'off' | null {
@@ -46,16 +29,20 @@ function writeMotion(v: 'on' | 'off') {
 }
 
 /**
- * Top 3 of S09 (AC-7.1, AC-7.4, AC-7.6). With WebGL: the 3D award hall (V26-12, V26-13) with a label over each figure's
- * head — avatar, name, score and the medal badge, a link to the profile. The canvas is decorative (`aria-hidden`); the
- * labels carry all information. Animation follows the device's "reduce motion" setting until the viewer presses
- * "Phát hoạt ảnh" / "Dừng hoạt ảnh" (WCAG 2.2.2). Without WebGL: the plain cards.
+ * The S09 stage (008 REQ-7, V26-12 … V26-19). With WebGL: every HV counted in N as their own chibi figure — the first three
+ * rows on the podium with a label over each head (avatar, name, score, medal badge, link to the profile — AC-7.1, AC-7.4,
+ * AC-7.6), everyone else around the podium without labels except "Bạn" over the viewer (AC-7.10 … AC-7.12). The canvas is
+ * decorative (`aria-hidden`); `data-figures` lists the drawn figure codes for QA (podium, then crowd; "-" = default).
+ * Animation follows the device's "reduce motion" setting until the viewer presses "Phát hoạt ảnh" / "Dừng hoạt ảnh"
+ * (WCAG 2.2.2), and stops itself on a device too slow for it (AC-7.14). Without WebGL: the plain cards (AC-7.13).
  */
 export function Podium({
   top,
+  figures,
   profileOf,
 }: {
   top: readonly RankingTopRow[];
+  figures: LearnRanking['figures'];
   profileOf: (r: RankingTopRow) => string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -63,31 +50,48 @@ export function Podium({
   const handle = useRef<PodiumHandle | null>(null);
   const reduce = usePrefersReducedMotion();
   const [choice, setChoice] = useState(readMotion);
+  const [stalled, setStalled] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [anchors, setAnchors] = useState<(Anchor | null)[] | null>(null);
-  const playing = choice ? choice === 'on' : !reduce;
+  const [anchors, setAnchors] = useState<StageAnchors | null>(null);
+  const playing = !stalled && (choice ? choice === 'on' : !reduce);
   const playingRef = useRef(playing);
 
   const rows = PODIUM_ORDER.map((k) => top[k]);
-  // Gender of the figures comes with V26-13 (spec change pending approval); until then every figure is neutral.
-  const key = rows.map((r) => (r ? `${r.rank}:-` : '0')).join(',');
+  // AC-7.8: the saved figure (011) or the default; the podium codes are in `top` order (1st, 2nd, 3rd).
+  const columnsKey = PODIUM_ORDER.map((k, i) => {
+    const r = rows[i];
+    return r ? `${r.rank}:${figures.podium[k] ?? '-'}` : '0';
+  }).join(',');
+  const crowdKey = figures.crowd.map((c) => `${c.figure ?? '-'}${c.me ? '*' : ''}`).join(',');
   const stage = canWebGL() && !failed;
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     let gone = false;
-    const columns: (PodiumColumn | null)[] = key.split(',').map((c) => {
-      const rank = Number(c.split(':')[0]);
-      return rank ? { rank, gender: null } : null;
+    const columns: (PodiumColumn | null)[] = columnsKey.split(',').map((c) => {
+      const [rank, code] = c.split(':');
+      return Number(rank)
+        ? { rank: Number(rank), figure: drawableOf(code === '-' ? null : code) }
+        : null;
     });
+    const crowd = crowdKey
+      ? crowdKey.split(',').map((c) => {
+          const me = c.endsWith('*');
+          const code = me ? c.slice(0, -1) : c;
+          return { figure: drawableOf(code === '-' ? null : code), me };
+        })
+      : [];
     import('./podium-scene')
       .then((m) => {
         if (gone) return;
-        handle.current = m.mountPodium(el, columns, {
+        handle.current = m.mountPodium(el, columns, crowd, {
           playing: playingRef.current,
           onAnchors: (a) => {
             if (!gone) setAnchors(a);
+          },
+          onStall: () => {
+            if (!gone) setStalled(true);
           },
         });
       })
@@ -100,7 +104,7 @@ export function Podium({
       handle.current = null;
       setAnchors(null);
     };
-  }, [key, stage]);
+  }, [columnsKey, crowdKey, stage]);
 
   useEffect(() => {
     playingRef.current = playing;
@@ -114,7 +118,7 @@ export function Podium({
     const box = podium.current;
     if (!box || !floating) return;
     const width = box.clientWidth;
-    for (const el of box.querySelectorAll<HTMLElement>('.rk-pod[data-x]')) {
+    for (const el of box.querySelectorAll<HTMLElement>('[data-x]')) {
       const x = Number(el.dataset['x']);
       const half = el.offsetWidth / 2;
       const left = Math.min(Math.max(x, half + 6), width - half - 6);
@@ -126,17 +130,30 @@ export function Podium({
     const next = playing ? 'off' : 'on';
     writeMotion(next);
     setChoice(next);
+    setStalled(false);
   };
+  const drawn = [
+    ...figures.podium.map((c) => c ?? '-'),
+    ...figures.crowd.map((c) => c.figure ?? '-'),
+  ].join(' ');
 
   return (
     <section className={`rk-stage${stage ? ' rk-stage--3d' : ''}${floating ? ' is-ready' : ''}`}>
       <div className="rk-hall">
-        {stage && <div ref={host} className="rk-scene" aria-hidden="true" />}
+        {stage && (
+          <div
+            ref={host}
+            className="rk-scene"
+            aria-hidden="true"
+            data-figures={drawn}
+            data-figure-count={figures.podium.length + figures.crowd.length}
+          />
+        )}
         <div ref={podium} className="rk-podium" aria-label="Top 3">
           {rows.map((r, i) => {
             const k = PODIUM_ORDER[i] ?? i;
             if (!r) return <div key={k} />;
-            const at = floating ? anchors[i] : null;
+            const at = floating ? anchors.podium[i] : null;
             return (
               <Link
                 key={r.id}
@@ -145,7 +162,11 @@ export function Podium({
                 data-x={at ? at.x : undefined}
                 style={at ? { left: `${at.x}px`, top: `${at.y}px` } : undefined}
               >
-                <Avatar name={r.name} size={floating ? 'sm' : k === 0 ? 'lg' : 'md'} />
+                <Avatar
+                  name={r.name}
+                  src={r.avatarUrl ?? undefined}
+                  size={floating ? 'sm' : k === 0 ? 'lg' : 'md'}
+                />
                 <span className="rk-pod__name">
                   {r.name}
                   {r.me && ' (bạn)'}
@@ -155,6 +176,15 @@ export function Podium({
               </Link>
             );
           })}
+          {floating && anchors.me && (
+            <span
+              className="rk-me-tag"
+              data-x={anchors.me.x}
+              style={{ left: `${anchors.me.x}px`, top: `${anchors.me.y}px` }}
+            >
+              Bạn
+            </span>
+          )}
         </div>
       </div>
       {floating && (
