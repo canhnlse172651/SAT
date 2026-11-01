@@ -456,19 +456,19 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
 
       {wideMode && (
         /* AC-9.14: the left panel — name, countdown, the board with "Đã trả lời". */
-        <aside className="xm-side" aria-label="Thông tin bài thi">
-          <section className="xm-side__card">
-            <h2 className="xm-side__title">Bài thi</h2>
-            <p className="xm-side__name">{name}</p>
+        <aside className="xm-panel" aria-label="Thông tin bài thi">
+          <section className="xm-panel__card">
+            <h2 className="xm-panel__title">Bài thi</h2>
+            <p className="xm-panel__name">{name}</p>
           </section>
-          <section className="xm-side__card">
-            <h2 className="xm-side__title">Thời gian còn lại</h2>
+          <section className="xm-panel__card">
+            <h2 className="xm-panel__title">Thời gian còn lại</h2>
             {timer}
           </section>
-          <section className="xm-side__card xm-side__card--board">
-            <h2 className="xm-side__title">Câu hỏi</h2>
+          <section className="xm-panel__card xm-panel__card--board">
+            <h2 className="xm-panel__title">Câu hỏi</h2>
             {boardNav}
-            <p className="xm-side__count small muted">
+            <p className="xm-panel__count small muted">
               Đã trả lời {answered}/{qs.length} câu
             </p>
           </section>

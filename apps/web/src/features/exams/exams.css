@@ -768,14 +768,14 @@
     color: var(--text);
   }
   /* AC-9.14: three cards; the whole panel stays on screen, the board scrolls inside its card. */
-  .xm-side {
+  .xm-panel {
     grid-area: side;
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
     min-height: 0;
   }
-  .xm-side__card {
+  .xm-panel__card {
     display: flex;
     flex: none;
     flex-direction: column;
@@ -786,32 +786,32 @@
     background: var(--surface);
     box-shadow: var(--shadow-card);
   }
-  .xm-side__card--board {
+  .xm-panel__card--board {
     flex: 0 1 auto;
     min-height: 0;
   }
-  .xm-side__title {
+  .xm-panel__title {
     margin: 0;
     color: var(--primary-text);
     font-size: var(--fs-md);
     font-weight: 700;
   }
-  .xm-side__name {
+  .xm-panel__name {
     margin: 0;
     font-weight: 600;
     overflow-wrap: anywhere;
   }
-  .xm-side .xm-timer {
+  .xm-panel .xm-timer {
     align-self: flex-start;
     font-size: var(--fs-lg);
   }
-  .xm-side .xm-board {
+  .xm-panel .xm-board {
     min-height: 0;
     overflow: auto;
     padding: 2px;
     grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   }
-  .xm-side__count {
+  .xm-panel__count {
     margin: 0;
   }
   /* AC-9.16: the question card — head row, the question, foot row. */
