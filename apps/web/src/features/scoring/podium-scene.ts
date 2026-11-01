@@ -238,11 +238,13 @@ function makeSpace(p: Palette) {
   group.add(honour);
 
   // V26-21: a banner on two thin poles behind the podium, wider than the three blocks, with 祝贺 · 恭喜 · 光荣 · 荣誉
+  // in the web's ink-and-paper tone
   const banner = new Group();
   banner.position.z = BANNER_Z;
   group.add(banner);
+  // the web's "Mực & giấy" tone: ink poles, a paper cloth with ink trims and ink words, one vermilion accent
   const poleMat = new MeshToonMaterial({ color: p.ink2 });
-  const capMat = new MeshBasicMaterial({ color: p.medal[0] });
+  const capMat = new MeshToonMaterial({ color: p.ink });
   const poles = [-1, 1].map((side) => {
     const pole = mesh(new CylinderGeometry(0.045, 0.055, 1, 12), poleMat);
     const cap = mesh(new SphereGeometry(0.11, 14, 10), capMat, false);
@@ -257,22 +259,29 @@ function makeSpace(p: Palette) {
     new MeshBasicMaterial({
       side: DoubleSide,
       map: canvasTexture(TEX_W, TEX_H, (g) => {
-        // vermilion cloth, gold trims, four gold words with a soft shadow
-        g.fillStyle = css(p.brand);
+        // paper cloth, two thin ink rules, the four words in ink, vermilion dots between them
+        g.fillStyle = css(p.paper);
         g.fillRect(0, 0, TEX_W, TEX_H);
-        g.fillStyle = css(p.brandStrong);
-        g.fillRect(0, TEX_H - 46, TEX_W, 46);
-        g.fillStyle = css(p.medal[0]);
-        g.fillRect(0, 14, TEX_W, 8);
-        g.fillRect(0, TEX_H - 22, TEX_W, 8);
+        g.fillStyle = css(p.ink);
+        g.fillRect(0, 0, TEX_W, 10);
+        g.fillRect(0, TEX_H - 10, TEX_W, 10);
+        g.fillRect(0, 22, TEX_W, 3);
+        g.fillRect(0, TEX_H - 25, TEX_W, 3);
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.font = `700 168px ${p.fontHan}`;
-        g.shadowColor = `rgba(${rgbOf(p.ink)}, 0.35)`;
-        g.shadowBlur = 10;
-        g.shadowOffsetY = 6;
-        g.fillStyle = css(p.medal[0]);
-        g.fillText('祝贺 · 恭喜 · 光荣 · 荣誉', TEX_W / 2, TEX_H / 2 - 4);
+        g.font = `600 150px ${p.fontHan}`;
+        const words = ['祝贺', '恭喜', '光荣', '荣誉'];
+        const slot = TEX_W / words.length;
+        words.forEach((w, i) => {
+          g.fillStyle = css(p.ink);
+          g.fillText(w, slot * (i + 0.5), TEX_H / 2 + 4);
+          if (i > 0) {
+            g.fillStyle = css(p.brand);
+            g.beginPath();
+            g.arc(slot * i, TEX_H / 2 + 4, 11, 0, Math.PI * 2);
+            g.fill();
+          }
+        });
       }),
     }),
   );
