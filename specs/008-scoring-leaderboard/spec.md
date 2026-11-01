@@ -2,14 +2,15 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: verified
+status: clarified
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
-updated: 2026-10-29
-approved_by: “canh
+updated: 2026-11-01
+approved_by:
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
-approved_at: 2026-10-29
+approved_at:
+reopened_reason: V26-8 (user canh): S09 'Điểm của tôi' as two columns — left: exercise sets of ONE Bài chosen in a dropdown, right: exams of the whole course; AC-11.1 lists all sets grouped by Bài
 ---
 
 # Scoring and Leaderboard (Điểm & Xếp hạng)
@@ -31,6 +32,8 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Cập nhật 2026-11-01 ("Điểm của tôi" hai cột, theo người dùng — V26-8):** phân đoạn "Điểm của tôi" của S09 giữ nguyên phần tóm tắt ở trên cùng (AC-11.2, AC-13.5); bên dưới, khi màn hình rộng từ 1024 px là **hai cột cạnh nhau: trái nhóm "Bài tập", phải nhóm "Bài thi"**; hẹp hơn 1024 px hai nhóm xếp chồng, "Bài tập" trước. Nhóm "Bài tập" **không còn liệt kê mọi Bài cùng lúc**: ô chọn **"Bài"** liệt kê theo thứ tự Giáo trình các Bài có bộ bài tập được liệt kê, và nhóm chỉ hiển thị các bộ bài tập của Bài đang chọn (mỗi dòng như trước). Bài chọn sẵn là Bài đầu tiên còn bộ "Chưa làm", nếu không có thì Bài cuối cùng của ô chọn; đổi Bài thì danh sách hiển thị lại ngay, không tải lại trang, tóm tắt và nhóm "Bài thi" giữ nguyên; Bài đã chọn được giữ khi HV chuyển qua lại "Xếp hạng" / "Điểm của tôi" hoặc bấm "Làm mới". Nhóm "Bài thi" vẫn gồm mọi bài thi của khóa học, không theo Bài. Dòng "Nội dung đã ẩn" vẫn tính cho cả Lớp, ở cuối nhóm "Bài tập" dưới danh sách, không đổi theo Bài được chọn. Từ 1024 px S09 dùng toàn bộ chiều rộng vùng nội dung (NFR-5). Sửa AC-10.2, AC-11.1, AC-11.3, AC-11.6, NFR-2, NFR-5; thêm AC-11.13 – AC-11.18 và US-10. Không đánh số lại; không AC nào bị bỏ; AC-7.7, AC-11.2, AC-11.4, AC-11.7 – AC-11.12, AC-13.5 giữ nguyên câu chữ. §12 Session 2026-11-01 (V26-8 Điểm của tôi hai cột).
 
 ## 1. Summary
 
@@ -95,8 +98,8 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   - Why this priority: là lõi của yêu cầu "tracking điểm để leo rank"; stakeholder chốt quy tắc 30/70 ngày
     2026-10-22 và "chỉ được làm bài tập 1 lần và tính điểm 1 lần" (V11-1).
   - Independent test: lớp chưa có mục nào được tính; HV nộp bộ bài tập "Luyện từ mới" của Bài 1 (có Hạn nộp,
-    tối đa 20 điểm) đạt 18/20 → "Điểm của tôi" trên S09 hiển thị "18/20 · 90%" và "90/100" dưới nhóm "Bài 1 –
-    你好", tóm tắt "TB bài tập 90,0 (1 bộ bài tập) · TB bài thi 0,0 (0 bài thi)" và "30% × 90,0 + 70% × 0,0 =
+    tối đa 20 điểm) đạt 18/20 → "Điểm của tôi" trên S09 hiển thị "18/20 · 90%" và "90/100" trong nhóm "Bài tập"
+    khi "Bài 1 – 你好" được chọn ở ô chọn "Bài", tóm tắt "TB bài tập 90,0 (1 bộ bài tập) · TB bài thi 0,0 (0 bài thi)" và "30% × 90,0 + 70% × 0,0 =
     27,0", Điểm xếp hạng 27,0; dòng đó không có "Làm lại" hay gợi ý cải thiện điểm.
 - US-2 (P1): Là HV, tôi muốn xem Bảng xếp hạng của lớp với 10 hạng đầu và vị trí của tôi, để biết mình
   đứng đâu và cần cố gắng bao nhiêu.
@@ -130,7 +133,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
     thì lộ nội dung đã ẩn hoặc HV bị phạt 0 điểm cho nội dung GV đã rút.
   - Independent test: lớp HSK1-K12; An đã nộp cả hai bộ của Bài 3 (100 và 75), Dũng đã nộp "Luyện từ mới" (80)
     nhưng "Luyện mẫu câu" đã Quá hạn (0); GV ẩn section Bài tập của Bài 3 → Điểm xếp hạng của An giữ 75,9,
-    "Điểm của tôi" của An không còn bộ nào của Bài 3 và có dòng "Nội dung đã ẩn: 2 bộ bài tập · 175 điểm"; TB
+    "Điểm của tôi" của An không còn bộ nào của Bài 3 (Bài 3 không còn trong ô chọn "Bài") và có dòng "Nội dung đã ẩn: 2 bộ bài tập · 175 điểm"; TB
     bài tập của Dũng 61,4 → 71,7, Điểm xếp hạng 67,4 → 70,5; lớp HSK1-K13 dùng cùng giáo trình không thay đổi;
     hiện lại section → mọi giá trị trở lại như trước khi ẩn.
 - US-7 (P1): Là HV và GV, tôi muốn khi GV sửa đáp án của một bộ bài tập, điểm bộ đó, TB bài tập và Điểm xếp
@@ -153,6 +156,14 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
     của tôi" hiển thị "Quá hạn" và "0/100", TB bài tập của An 83,0 → 71,1, Điểm xếp hạng 79,5 → 75,9; bộ "Luyện
     ngữ pháp" của Bài 4 chưa có Hạn nộp không xuất hiện trong "Điểm của tôi" và không được tính; bài thi
     "Kiểm tra cuối kỳ" chưa đến giờ đóng không được tính.
+- US-10 (P2): Là HV, tôi muốn "Điểm của tôi" hiển thị các bộ bài tập của một Bài tôi chọn bên cạnh danh sách bài
+  thi của cả khóa học, để xem nhanh kết quả của Bài đang học mà không phải cuộn qua mọi Bài.
+  - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-8); điểm và chi tiết điểm (P1) vẫn dùng được
+    khi mọi Bài nằm trong một danh sách, nhưng với giáo trình nhiều Bài danh sách đó quá dài.
+  - Independent test: Lớp có Bài 1 (2 bộ đã nộp), Bài 2 (1 bộ đã nộp, 1 bộ Chưa làm), Bài 3 (1 bộ Chưa làm) và 2
+    bài thi; HV mở "Điểm của tôi" ở 1280 px → tóm tắt ở trên cùng, cột trái "Bài tập" có ô chọn "Bài" chọn sẵn
+    "Bài 2 – 谢谢" và chỉ hiển thị 2 bộ của Bài 2, cột phải "Bài thi" hiển thị 2 bài thi; chọn "Bài 1 – 你好" →
+    cột trái chỉ còn 2 bộ của Bài 1, tóm tắt và cột phải không đổi; ở 390 px hai nhóm xếp chồng, "Bài tập" trước.
 
 ## 5. Functional Requirements
 
@@ -271,27 +282,33 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 <!-- Story: US-3 · Priority: P1 -->
 
 - AC-10.1: WHEN GV mở tab Xếp hạng của T04 THE SYSTEM SHALL liệt kê mọi HV đã được kích hoạt hiện có trong Lớp (kể cả tài khoản bị khóa, không gồm HV "Chưa kích hoạt" hoặc "Gửi email thất bại" theo module 001) theo thứ tự REQ-6, mỗi dòng gồm Hạng, ảnh đại diện (hoặc ảnh đại diện mặc định theo module 011), Họ tên (kèm nhãn "Đã khóa" khi tài khoản bị khóa), Email, TB bài tập, TB bài thi, Điểm xếp hạng và Cập nhật lần cuối (thời điểm đạt Điểm xếp hạng hiện tại).
-- AC-10.2: WHEN GV mở rộng dòng của một HV THE SYSTEM SHALL hiển thị chi tiết điểm của HV đó gồm nhóm "Bài tập" theo Bài và nhóm "Bài thi" như AC-11.1 và AC-11.8, kể cả các bộ bài tập thuộc section Bài tập đang bị ẩn trong Lớp với nhãn "Đã ẩn trong lớp", các bộ bài tập đã lưu trữ với nhãn "Đã lưu trữ" và các bài thi đã gỡ khỏi Lớp hoặc đã lưu trữ với nhãn "Đã gỡ khỏi lớp", ghi "Không tính" cạnh mọi mục không được tính, kèm liên kết "Xem hồ sơ học tập" đến T15.
+- AC-10.2: WHEN GV mở rộng dòng của một HV THE SYSTEM SHALL hiển thị chi tiết điểm của HV đó gồm nhóm "Bài tập" chia theo mọi Bài theo thứ tự Bài trong Giáo trình (tiêu đề là tên Bài, ví dụ "Bài 1 – 你好"; không có ô chọn "Bài"), mỗi bộ bài tập có các thông tin như AC-11.1, và nhóm "Bài thi" như AC-11.8, kể cả các bộ bài tập thuộc section Bài tập đang bị ẩn trong Lớp với nhãn "Đã ẩn trong lớp", các bộ bài tập đã lưu trữ với nhãn "Đã lưu trữ" và các bài thi đã gỡ khỏi Lớp hoặc đã lưu trữ với nhãn "Đã gỡ khỏi lớp", ghi "Không tính" cạnh mọi mục không được tính, kèm liên kết "Xem hồ sơ học tập" đến T15.
 - AC-10.3: WHEN GV nhập từ khóa (tối đa 100 ký tự, bỏ khoảng trắng đầu cuối) vào ô tìm kiếm THE SYSTEM SHALL chỉ hiển thị các HV có họ tên hoặc email chứa từ khóa, không phân biệt hoa thường và dấu tiếng Việt, giữ nguyên số hạng gốc của từng HV; từ khóa rỗng hiển thị toàn bộ danh sách.
 - AC-10.4: IF không HV nào khớp từ khóa tìm kiếm THEN THE SYSTEM SHALL hiển thị "Không có học viên nào khớp với “{từ khóa}”."
 - AC-10.5: IF Lớp chưa có HV nào THEN THE SYSTEM SHALL hiển thị "Lớp chưa có học viên. Thêm học viên ở tab Học viên."
 
 ### REQ-11: Điểm của tôi (S09)
 
-<!-- Story: US-1, US-4, US-6, US-9 · Priority: P1 -->
+<!-- Story: US-1, US-4, US-6, US-9, US-10 · Priority: P1 -->
 
-- AC-11.1: WHEN HV mở mục "Điểm của tôi" trên S09 THE SYSTEM SHALL liệt kê trong nhóm "Bài tập" mọi bộ bài tập đang hiển thị với HV trong Lớp mà có Hạn nộp trong Lớp hoặc HV đã nộp, nhóm theo Bài theo thứ tự Bài trong Giáo trình (tiêu đề nhóm là tên Bài, ví dụ "Bài 1 – 你好"), mỗi bộ bài tập gồm tên, trạng thái (Chưa làm kèm Hạn nộp, Đã có điểm kèm nhãn "Nộp muộn" khi nộp sau Hạn nộp, hoặc Quá hạn), điểm của Bài nộp (ví dụ "18/20 · 90%") và điểm bộ bài tập trên thang 100 (ví dụ "90/100", hoặc "0/100" khi Quá hạn).
+- AC-11.1: WHEN HV mở mục "Điểm của tôi" trên S09 THE SYSTEM SHALL liệt kê trong nhóm "Bài tập" các bộ bài tập của Bài đang chọn ở ô chọn "Bài" (AC-11.13, AC-11.14) mà đang hiển thị với HV trong Lớp và có Hạn nộp trong Lớp hoặc HV đã nộp, theo thứ tự bộ bài tập trong section Bài tập của Bài đó, mỗi bộ bài tập gồm tên, trạng thái (Chưa làm kèm Hạn nộp, Đã có điểm kèm nhãn "Nộp muộn" khi nộp sau Hạn nộp, hoặc Quá hạn), điểm của Bài nộp (ví dụ "18/20 · 90%") và điểm bộ bài tập trên thang 100 (ví dụ "90/100", hoặc "0/100" khi Quá hạn).
 - AC-11.2: THE SYSTEM SHALL hiển thị phần tóm tắt "Điểm của tôi" gồm Điểm xếp hạng, hạng ("Hạng r/N" hoặc "Chưa có hạng"), TB bài tập kèm số bộ bài tập được tính, TB bài thi kèm số bài thi được tính, và "Bộ bài tập đã nộp x/y", trong đó y là số bộ bài tập đang hiển thị với HV có Hạn nộp trong Lớp và x là số bộ trong đó HV đã nộp.
-- AC-11.3: WHILE HV có ít nhất một bộ bài tập được tính thuộc section Bài tập đang bị ẩn trong Lớp hoặc đã lưu trữ THE SYSTEM SHALL hiển thị ở cuối nhóm "Bài tập" đúng một dòng "Nội dung đã ẩn: k bộ bài tập · S điểm" (k là số bộ đó, S là tổng điểm của chúng), không kèm tên Bài, tên bộ bài tập, trạng thái hay điểm từng bộ, và dòng này không mở được màn hình nào.
+- AC-11.3: WHILE HV có ít nhất một bộ bài tập được tính thuộc section Bài tập đang bị ẩn trong Lớp hoặc đã lưu trữ THE SYSTEM SHALL hiển thị ở cuối nhóm "Bài tập", dưới danh sách của Bài đang chọn, đúng một dòng "Nội dung đã ẩn: k bộ bài tập · S điểm" (k là số bộ đó trong cả Lớp, S là tổng điểm của chúng — cùng giá trị với mọi Bài được chọn ở ô chọn "Bài"), không kèm tên Bài, tên bộ bài tập, trạng thái hay điểm từng bộ, và dòng này không mở được màn hình nào.
 - AC-11.4: WHEN HV chọn một bộ bài tập ở trạng thái Đã có điểm trong "Điểm của tôi" THE SYSTEM SHALL mở S06 "Xem lại bài làm" (005) của Bài nộp duy nhất của HV cho bộ bài tập đó trong Lớp.
 - AC-11.5: THE SYSTEM SHALL hiển thị đúng chữ Hán giản thể, pinyin có dấu thanh và tiếng Việt có dấu trong tên Bài, tên bộ bài tập, tên bài thi và họ tên HV trên S09 và tab Xếp hạng.
-- AC-11.6: IF Lớp chưa có bộ bài tập nào đang hiển thị với HV mà có Hạn nộp trong Lớp hoặc HV đã nộp THEN THE SYSTEM SHALL hiển thị "Lớp chưa có bài tập nào để tính điểm." thay cho danh sách của nhóm "Bài tập".
+- AC-11.6: IF Lớp chưa có bộ bài tập nào đang hiển thị với HV mà có Hạn nộp trong Lớp hoặc HV đã nộp THEN THE SYSTEM SHALL hiển thị "Lớp chưa có bài tập nào để tính điểm." thay cho ô chọn "Bài" và danh sách của nhóm "Bài tập".
 - AC-11.7: THE SYSTEM SHALL không hiển thị trong "Điểm của tôi" bất kỳ nút, liên kết hay gợi ý làm lại hoặc cải thiện điểm nào (ví dụ "Làm lại", "Cải thiện điểm"), kể cả với bộ bài tập hoặc bài thi có điểm dưới 100.
 - AC-11.8: WHEN HV mở mục "Điểm của tôi" trên S09 THE SYSTEM SHALL liệt kê trong nhóm "Bài thi" mọi bài thi được giao cho Lớp đang hiển thị với HV theo 006, trừ bài thi đã qua giờ đóng mà không được tính cho HV theo AC-1.9 (ví dụ giờ đóng qua trước khi HV vào Lớp và HV không có bài nộp), theo thứ tự giờ mở (sớm trước), mỗi bài thi gồm tên, giờ đóng, trạng thái (Chưa thi, Đã có điểm hoặc Không làm bài), điểm của bài nộp (ví dụ "42/50 · 84%") và điểm bài thi trên thang 100 (ví dụ "84/100", hoặc "0/100" khi Không làm bài).
 - AC-11.9: IF nhóm "Bài thi" không có bài thi nào để liệt kê theo AC-11.8 THEN THE SYSTEM SHALL hiển thị "Lớp chưa có bài thi nào." thay cho danh sách của nhóm "Bài thi".
 - AC-11.10: WHILE HV có ít nhất một bài thi được tính đã bị gỡ khỏi Lớp hoặc đã lưu trữ THE SYSTEM SHALL hiển thị ở cuối nhóm "Bài thi" đúng một dòng "Bài thi đã gỡ: k bài thi · S điểm" (k là số bài thi đó, S là tổng điểm của chúng), không kèm tên hay điểm từng bài thi, và dòng này không mở được màn hình nào.
 - AC-11.11: WHEN HV chọn một bài thi ở trạng thái Đã có điểm trong "Điểm của tôi" THE SYSTEM SHALL mở kết quả bài nộp của HV cho bài thi đó trên S08 (006).
 - AC-11.12: THE SYSTEM SHALL hiển thị các dòng bài thi ở trạng thái Chưa thi hoặc Không làm bài trong "Điểm của tôi" ở dạng không chọn được và không mở màn hình nào từ các dòng đó.
+- AC-11.13: WHILE Lớp có ít nhất một bộ bài tập đang hiển thị với HV mà có Hạn nộp trong Lớp hoặc HV đã nộp THE SYSTEM SHALL hiển thị ở đầu nhóm "Bài tập" một ô chọn có nhãn "Bài" liệt kê, theo thứ tự Bài trong Giáo trình của Lớp, đúng các Bài có ít nhất một bộ bài tập như vậy, mỗi lựa chọn là tên Bài (ví dụ "Bài 1 – 你好").
+- AC-11.14: WHEN HV mở "Điểm của tôi" lần đầu sau khi mở S09 hoặc sau khi đổi Lớp THE SYSTEM SHALL chọn sẵn trong ô chọn "Bài" Bài đầu tiên của ô chọn có ít nhất một bộ bài tập ở trạng thái Chưa làm, hoặc Bài cuối cùng của ô chọn khi không Bài nào có bộ bài tập Chưa làm.
+- AC-11.15: WHEN HV chọn một Bài khác trong ô chọn "Bài" THE SYSTEM SHALL thay danh sách của nhóm "Bài tập" bằng các bộ bài tập của Bài vừa chọn theo AC-11.1 mà không tải lại trang, và giữ nguyên phần tóm tắt "Điểm của tôi" cùng nhóm "Bài thi".
+- AC-11.16: WHEN HV quay lại "Điểm của tôi" từ "Xếp hạng" của cùng Lớp, hoặc bấm "Làm mới", mà chưa rời S09 THE SYSTEM SHALL giữ Bài HV đã chọn trong ô chọn "Bài" nếu Bài đó vẫn có trong ô chọn, và nếu không thì chọn Bài theo quy tắc của AC-11.14.
+- AC-11.17: WHILE màn hình rộng từ 1024 px THE SYSTEM SHALL hiển thị dưới phần tóm tắt "Điểm của tôi" hai cột cạnh nhau: nhóm "Bài tập" ở cột trái và nhóm "Bài thi" ở cột phải.
+- AC-11.18: WHILE màn hình hẹp hơn 1024 px THE SYSTEM SHALL hiển thị dưới phần tóm tắt "Điểm của tôi" nhóm "Bài tập" rồi đến nhóm "Bài thi", xếp chồng theo chiều dọc.
 
 > REQ-12 "Lịch sử điểm của tôi" (AC-12.1 … AC-12.6) bị bỏ ở v11 (2026-10-22) cùng phân đoạn "Lịch sử điểm" của S09; số REQ-12 không được dùng lại.
 
@@ -308,10 +325,10 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 ## 6. Non-Functional Requirements
 
 - NFR-1: Freshness: điểm của một bài nộp bộ bài tập hoặc bài thi được phản ánh vào TB bài tập, TB bài thi, Điểm xếp hạng và hạng hiển thị khi tải lại S09/tab Xếp hạng trong ≤ 10 giây ở p95 và ≤ 60 giây trong 100% trường hợp; 0 điểm do Hạn nộp hoặc giờ đóng qua được phản ánh trong ≤ 60 giây sau thời điểm đó ở p95 và ≤ 5 phút trong 100% trường hợp; một lần chấm lại làm thay đổi điểm của tới 2.000 bài nộp, hoặc một thao tác của GV theo REQ-4, được phản ánh vào mọi Lớp liên quan trong ≤ 60 giây ở p95 kể từ khi thay đổi hoàn tất.
-- NFR-2: Performance: S09 (10 hạng đầu + "Vị trí của tôi" + tóm tắt) hiển thị đầy đủ p95 ≤ 2 giây trên mạng di động 4G (≥ 10 Mbps) ở màn hình 360 px; tab Xếp hạng hiển thị đầy đủ p95 ≤ 2 giây với Lớp 100 HV, 300 bộ bài tập có Hạn nộp và 50 bài thi.
+- NFR-2: Performance: S09 (10 hạng đầu + "Vị trí của tôi" + tóm tắt) hiển thị đầy đủ p95 ≤ 2 giây trên mạng di động 4G (≥ 10 Mbps) ở màn hình 360 px; tab Xếp hạng hiển thị đầy đủ p95 ≤ 2 giây với Lớp 100 HV, 300 bộ bài tập có Hạn nộp và 50 bài thi; trong "Điểm của tôi", đổi Bài ở ô chọn "Bài" hiển thị đủ danh sách của Bài mới p95 ≤ 300 ms ở màn hình 360 px, không tải lại trang.
 - NFR-3: Accuracy: tính lại toàn bộ TB bài tập, TB bài thi và Điểm xếp hạng từ điểm hiện hành của các bài nộp, các Hạn nộp và giờ đóng cho kết quả trùng 100% với giá trị và hạng đang hiển thị (0 sai lệch) trong kiểm thử đối soát với ≥ 1.000 bài nộp ngẫu nhiên, bao gồm các thay đổi ghi nhận đồng thời, chấm lại, Hạn nộp và giờ đóng qua, nộp muộn, ẩn/hiện section, lưu trữ/khôi phục bộ bài tập, đặt/đổi/gỡ Hạn nộp, gỡ bài thi và HV vào lớp muộn.
 - NFR-4: Capacity: hỗ trợ ≥ 100 HV mỗi Lớp, ≥ 300 bộ bài tập có Hạn nộp và ≥ 50 bài thi tính điểm mỗi Lớp mà vẫn đạt NFR-1 và NFR-2.
-- NFR-5: Usability: S09 dùng được ở chiều rộng 360–430 px không có cuộn ngang, vùng chạm ≥ 44×44 px; tab Xếp hạng dùng được ở chiều rộng ≥ 1024 px và tối ưu ở ≥ 1280 px.
+- NFR-5: Usability: S09 dùng được ở chiều rộng 360–430 px, không có cuộn ngang ở mọi chiều rộng 360–1920 px, vùng chạm ≥ 44×44 px (kể cả ô chọn "Bài"), và khi màn hình rộng từ 1024 px dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không có giới hạn chiều rộng cố định hẹp hơn vùng đó; tab Xếp hạng dùng được ở chiều rộng ≥ 1024 px và tối ưu ở ≥ 1280 px.
 - NFR-6: Accessibility: S09 và tab Xếp hạng đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường); huy hiệu hạng 1–3 và nhãn trạng thái luôn có chữ đi kèm, không chỉ dựa vào màu.
 - NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục) được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
 - NFR-8: Observability: 100% thay đổi Điểm xếp hạng được ghi nhật ký có cấu trúc (mã lớp, mã HV, mã bộ bài tập hoặc bài thi, TB bài tập, TB bài thi và Điểm xếp hạng trước/sau, lý do "Điểm mới", "Quá hạn", "Điều chỉnh điểm" hoặc "Thay đổi nội dung", thời điểm) không chứa họ tên hay email, và truy vết được trong ≥ 90 ngày.
@@ -395,8 +412,20 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - Bài thi bị gỡ khỏi lớp hoặc lưu trữ: bài đã nộp vẫn được tính và gộp vào dòng "Bài thi đã gỡ: k bài thi · S
   điểm"; HV chưa nộp thôi bị tính 0 (AC-4.9, AC-11.10).
 - HV không có bộ được tính nào trong section bị ẩn (chưa nộp bộ nào): không có dòng "Nội dung đã ẩn" (AC-11.3).
-- Mọi bộ đã nộp của HV đều thuộc section bị ẩn: nhóm "Bài tập" hiển thị thông báo rỗng (nếu không còn bộ nào có
-  Hạn nộp đang hiển thị) và dòng "Nội dung đã ẩn"; TB bài tập vẫn tính từ các bộ đó (AC-4.1, AC-11.3, AC-11.6).
+- Mọi bộ đã nộp của HV đều thuộc section bị ẩn: nhóm "Bài tập" hiển thị thông báo rỗng, không có ô chọn "Bài" (nếu
+  không còn bộ nào có Hạn nộp đang hiển thị), và dòng "Nội dung đã ẩn"; TB bài tập vẫn tính từ các bộ đó (AC-4.1,
+  AC-11.3, AC-11.6).
+- Mọi bộ được liệt kê của một Bài thuộc section bị ẩn hoặc đã lưu trữ, hoặc Bài chỉ có bộ chưa có Hạn nộp: Bài đó
+  không có trong ô chọn "Bài"; các bộ đã nộp của nó vẫn nằm trong dòng "Nội dung đã ẩn" (AC-11.13, AC-11.3, AC-1.11).
+- Không Bài nào còn bộ "Chưa làm" (mọi bộ đã có điểm hoặc Quá hạn): ô chọn "Bài" chọn sẵn Bài cuối cùng của ô
+  chọn (AC-11.14).
+- Bài đang chọn biến khỏi ô chọn sau "Làm mới" (ví dụ GV vừa ẩn section Bài tập hoặc gỡ Hạn nộp của Bài đó): chọn
+  lại theo quy tắc chọn sẵn (AC-11.16, AC-11.14).
+- HV mở S06 hoặc S08 từ "Điểm của tôi" rồi quay lại S09, hoặc đổi Lớp ở bộ chọn lớp: S09 được mở lại / Lớp mới được
+  tải (AC-13.3) và Bài được chọn sẵn lại theo AC-11.14; Bài đã chọn trước đó không được ghi nhớ (§12, V26-8).
+- Giáo trình nhiều Bài (tới 60): ô chọn "Bài" liệt kê đủ các Bài có bộ được liệt kê; tên Bài dài được rút gọn bằng
+  dấu "…" ở 360 px, không vỡ bố cục (AC-11.13, NFR-5).
+- Nhóm "Bài thi" không đổi khi đổi Bài, kể cả khi Bài đang chọn không có bộ nào có điểm (AC-11.15, AC-11.8).
 - HV đang làm dở một bộ bài tập thì section bị ẩn: nhận hay từ chối bài nộp do 005/003 quyết định; nếu được ghi
   nhận và có điểm, bộ đó được tính và gộp vào dòng "Nội dung đã ẩn" (AC-4.3, AC-11.3).
 - Chấm lại làm tăng hoặc giảm điểm: TB và Điểm xếp hạng tính lại, có thể giảm; S06 và T14 có ghi chú chấm lại
@@ -465,6 +494,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   thời lượng, giờ đóng), làm, chấm và xem kết quả bài thi (006); chấm điểm Bài nộp (005); tính Tiến độ (009); tạo và
   duyệt nội dung bằng AI (010); hồ sơ HV (S10, S12), ảnh đại diện và ảnh bìa (011); lối vào S12 từ tab Xếp hạng của
   GV (011 không cho GV mở S12 — GV xem HV ở T15 qua "Xem hồ sơ học tập").
+- **"Điểm của tôi" hai cột (V26-8, 2026-11-01):** lựa chọn "Tất cả các Bài" hoặc chọn nhiều Bài cùng lúc trong ô
+  chọn "Bài"; lọc nhóm "Bài thi" theo Bài; tổng điểm hay TB theo Bài; ghi nhớ Bài đã chọn sau khi rời S09, giữa các
+  lần đăng nhập hay giữa các thiết bị; ô chọn "Bài" trong dòng mở rộng của tab Xếp hạng (GV vẫn thấy mọi Bài, AC-10.2).
 - **Hoãn (D3 v2, 007 hoãn):** điểm cho câu Nói, Nghe, Viết đoạn tự do; trạng thái "Chờ chấm"; chấm tay và chấm lại
   tay; số bài chờ chấm và liên kết hàng chờ chấm trên tab Xếp hạng.
 
@@ -482,7 +514,8 @@ TB bài tập + 70% × TB bài thi; chỉ bộ bài tập có Hạn nộp trong 
 trở lại thành module độc lập, giao cho lớp, lịch = giờ mở + thời lượng + giờ đóng, một lượt, có điểm ngay khi nộp.
 
 Giả định chung được dùng: A2, A3, A4, A5, A6, A7, A9, A11. Giả định riêng của phiên 2026-10-22 (làm tròn, quy tắc
-ẩn/lưu trữ/đổi hạn/gỡ bài thi, HV vào lớp muộn, dòng "Nội dung đã ẩn" có số bộ) ghi ở §12. Kết quả đã nộp không bao
+ẩn/lưu trữ/đổi hạn/gỡ bài thi, HV vào lớp muộn, dòng "Nội dung đã ẩn" có số bộ) và của phiên 2026-11-01 (V26-8: mốc 1024 px và cách xếp chồng,
+Bài chọn sẵn, giữ Bài đã chọn trong một lần xem S09, vị trí dòng "Nội dung đã ẩn", 300 ms) ghi ở §12. Kết quả đã nộp không bao
 giờ thôi được tính âm thầm; chỉ chấm lại (REQ-3) làm giảm điểm của một bài nộp, còn 0 điểm của mục chưa nộp chỉ xuất
 hiện khi Hạn nộp hoặc giờ đóng qua và luôn hiển thị là "Quá hạn" / "Không làm bài" trong "Điểm của tôi".
 
@@ -515,11 +548,20 @@ Phụ thuộc module:
   bài tập được tính khi có Hạn nộp như mọi bộ khác.
 - **004** — không phụ thuộc: section Bài học không tạo Điểm xếp hạng (AC-1.3).
 - **007** — hoãn; 008 không phụ thuộc trong MVP.
+- **"Điểm của tôi" hai cột (V26-8, 2026-11-01)** — chỉ ảnh hưởng phân đoạn "Điểm của tôi" của S09; cách tính, xếp
+  hạng, tab Xếp hạng của GV (AC-10.2 chỉ viết lại câu chữ, hành vi không đổi) và dữ liệu cung cấp cho 009, 011 không
+  đổi. Thứ tự Bài (002) và thứ tự bộ bài tập trong section (005) đã là đầu vào sẵn có. Prototype
+  `specs/screen-flow-design.html` S09 cần cập nhật theo V26-8 (ô chọn "Bài", hai cột từ 1024 px); khi lệch, spec này
+  là chuẩn. Kiểm thử: các ca kiểm thử trong `test-cases.md` và các kịch bản đã lưu của 008 đọc bộ bài tập của nhiều
+  Bài trong một danh sách (tiêu đề nhóm theo Bài, ví dụ "Bài 1 – 你好" rồi "Bài 2 – 谢谢") hoặc tìm một bộ bài tập
+  không thuộc Bài được chọn sẵn cần được cập nhật (chọn Bài ở ô chọn "Bài" trước khi đọc) — `/module 008` cập nhật
+  `test-cases.md`, QA (`/test-module 008`) cập nhật kịch bản.
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-10-29). Q-1, Q-2 và Q-3 đã đóng — xem §12 (Session 2026-10-22 (điểm 30/70), Session
-2026-10-19 và Session 2026-10-29).
+Không còn câu hỏi mở (2026-11-01). Q-1, Q-2 và Q-3 đã đóng — xem §12 (Session 2026-10-22 (điểm 30/70), Session
+2026-10-19 và Session 2026-10-29). V26-8 không mở câu hỏi mới; các giả định của phiên đó ghi ở §12 Session
+2026-11-01 (V26-8 Điểm của tôi hai cột).
 
 ## 12. Clarifications Log
 
@@ -667,3 +709,19 @@ Không còn câu hỏi mở (2026-10-29). Q-1, Q-2 và Q-3 đã đóng — xem �
 - Q: Q-2 — Trên S09, bạn cùng lớp thấy họ tên đầy đủ hay tên rút gọn "An N."? → A: Họ tên đầy đủ như GV đã nhập, giống S10/S12 của 011 và prototype S09; Q-2 đóng (AC-9.1) (source: user — /sdd-clarify 2026-10-29, phương án A "Họ tên đầy đủ")
 - Q: HV "Chưa kích hoạt" / "Gửi email thất bại" có bị tính 0 cho Hạn nộp, giờ đóng qua trước khi được kích hoạt không? → A: Không; như HV vào lớp muộn: 0 điểm chỉ áp cho Hạn nộp / giờ đóng qua khi HV là thành viên đã kích hoạt (kể cả "Đã khóa"); mục qua trước khi kích hoạt không tính 0, nộp muộn bộ bài tập thì được tính. "Đã kích hoạt" định nghĩa một lần ở §7, cùng tập với AC-7.2 và AC-10.1 (không gồm "Chưa kích hoạt" và "Gửi email thất bại"); nhất quán với 006 AC-13.3 (AC-1.8, AC-1.9, AC-2.5, AC-2.8, AC-5.2, AC-5.7, §8) (source: user — /sdd-clarify 2026-10-29, phương án A "Như HV vào muộn")
 - Q: Dòng bài thi trong "Điểm của tôi" mở gì, và bài thi đã đóng trước khi HV vào lớp có được liệt kê không? → A: Theo prototype: dòng "Đã có điểm" mở kết quả trên S08 (006); dòng "Chưa thi" và "Không làm bài" không chọn được; bài thi đã qua giờ đóng mà không được tính cho HV (vào lớp sau giờ đóng, không có bài nộp) không được liệt kê (AC-11.8, AC-11.9, AC-11.11, AC-11.12) (source: user — /sdd-clarify 2026-10-29, phương án A "Theo prototype")
+
+### Session 2026-11-01 (V26-8 Điểm của tôi hai cột)
+
+Yêu cầu người dùng (stakeholder canh, nguyên văn): "Phần xếp hạng thiết kế lại layout của tab điểm của tôi. Trái và phải. Trái là danh sách các mục bài tập, phải là danh sách mục bài thi. Bên trái thì sẽ show tất cả mục bài tập của 1 bài học. Và sẽ có dropdown show list các bài học và chọn => UI render show lại các mục của bài mới. Bài thi thì cố định theo suốt khóa học, không theo bất kỳ bài học nào." và "Về layout của trang xếp hạng, đang không full page => thiết kế lại cho tối ưu và full page". Sửa AC-10.2, AC-11.1, AC-11.3, AC-11.6, NFR-2, NFR-5; thêm AC-11.13 – AC-11.18 và US-10; §8, §9, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ; AC-7.7, AC-11.2, AC-11.4, AC-11.7 – AC-11.12, AC-13.5 giữ nguyên câu chữ. Quyết định V26-8 trong `docs/steering/decisions.md`.
+
+- Q: Phần tóm tắt "Điểm của tôi" có đổi không? → A: Không; giữ ở trên cùng với nguyên câu chữ AC-11.2, AC-13.5; hai nhóm "Bài tập" và "Bài thi" nằm dưới tóm tắt (AC-11.17, AC-11.18). (source: user canh 2026-11-01)
+- Q: Hai cột áp dụng từ chiều rộng nào và hẹp hơn thì sao? → A: Từ 1024 px: cột trái "Bài tập", cột phải "Bài thi", cạnh nhau (AC-11.17). Hẹp hơn 1024 px: hai nhóm xếp chồng, "Bài tập" trước (AC-11.18). (source: user canh 2026-11-01 "Trái và phải"; mốc 1024 px và cách xếp dưới 1024 px: assumption — cùng mốc bố cục máy tính của V26-1, V26-7; điện thoại 360–430 px không đủ chỗ cho hai cột; "Bài tập" trước vì là cột trái theo thứ tự đọc)
+- Q: Nhóm "Bài tập" hiển thị gì? → A: Ô chọn có nhãn "Bài" liệt kê theo thứ tự Giáo trình các Bài có ít nhất một bộ bài tập thỏa điều kiện liệt kê của AC-11.1 (đang hiển thị với HV, có Hạn nộp trong Lớp hoặc HV đã nộp), mỗi lựa chọn là tên Bài (ví dụ "Bài 1 – 你好"); nhóm chỉ hiển thị các bộ của Bài đang chọn, theo thứ tự trong section Bài tập, mỗi dòng như trước (tên, trạng thái, "18/20 · 90%", "90/100", "Nộp muộn"); không có dòng tổng theo Bài (đã bỏ từ 2026-10-22) (AC-11.1, AC-11.13). (source: user canh 2026-11-01)
+- Q: Bài nào được chọn sẵn khi mở "Điểm của tôi"? → A: Bài đầu tiên theo thứ tự Giáo trình có bộ bài tập "Chưa làm"; nếu không có, Bài cuối cùng của ô chọn (AC-11.14). (source: assumption — Bài còn bài phải làm là thứ HV thường cần xem; khi đã làm hết, Bài cuối là Bài mới nhất)
+- Q: Đổi Bài thì sao? → A: Danh sách của nhóm "Bài tập" hiển thị lại ngay theo Bài mới, không tải lại trang (p95 ≤ 300 ms, NFR-2); tóm tắt và nhóm "Bài thi" không đổi (AC-11.15). (source: user canh 2026-11-01 "UI render show lại các mục của bài mới"; con số 300 ms: assumption — "ngay" phải đo được)
+- Q: Bài đã chọn được giữ trong trường hợp nào? → A: Khi HV chuyển qua lại "Xếp hạng" / "Điểm của tôi" của cùng Lớp hoặc bấm "Làm mới" mà chưa rời S09, nếu Bài đó vẫn có trong ô chọn (AC-11.16). Mở S09 lần mới (kể cả quay lại từ S06 / S08), đổi Lớp, hoặc Bài không còn trong ô chọn → chọn sẵn lại theo AC-11.14; không ghi nhớ lâu dài (§8, §9). (source: assumption — giữ trong một lần xem đủ cho việc xem lần lượt từng phân đoạn; không ghi nhớ sau khi rời S09 để đơn giản (Hiến chương IV) và nhất quán với AC-13.3 "mở lại S09 thì tải mới")
+- Q: Nhóm "Bài thi" có lọc theo Bài không? → A: Không; vẫn gồm mọi bài thi của Lớp theo AC-11.8, cố định suốt khóa học, không đổi khi đổi Bài; AC-11.8 – AC-11.12 giữ nguyên câu chữ (AC-11.15). (source: user canh 2026-11-01 "Bài thi thì cố định theo suốt khóa học, không theo bất kỳ bài học nào")
+- Q: Dòng "Nội dung đã ẩn" đặt ở đâu? → A: Vẫn ở cuối nhóm "Bài tập" (cột trái), dưới danh sách của Bài đang chọn, với k và S tính cho cả Lớp, không đổi theo Bài được chọn; dòng "Bài thi đã gỡ" vẫn ở cuối nhóm "Bài thi" (AC-11.3, AC-11.10). (source: assumption — dòng nói về bộ bài tập nên ở cùng cột bài tập; không gắn với Bài nào để không lộ Bài bị ẩn (X2) và để AC-1.5 vẫn kiểm được từ các số đang hiển thị)
+- Q: Lớp chưa có bộ bài tập nào để liệt kê? → A: Hiển thị "Lớp chưa có bài tập nào để tính điểm." thay cho ô chọn "Bài" và danh sách; dòng "Nội dung đã ẩn" vẫn hiển thị khi k > 0 (AC-11.6, AC-11.3). (source: user canh 2026-11-01)
+- Q: "Trang xếp hạng đang không full page" — cần đổi gì trong spec? → A: Không NFR nào trước đây giới hạn chiều rộng S09; bổ sung vào NFR-5 điều kiện đo được: từ 1024 px S09 dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không cuộn ngang ở 360–1920 px. Phần còn lại là trình bày, không cần AC. (source: user canh 2026-11-01)
+- Q: Tab Xếp hạng của GV có ô chọn "Bài" không? → A: Không; dòng mở rộng vẫn chia theo mọi Bài; AC-10.2 chỉ viết lại để không còn dẫn chiếu cách nhóm cũ của AC-11.1 (§9). (source: assumption — yêu cầu chỉ nói về "tab điểm của tôi" của HV)
