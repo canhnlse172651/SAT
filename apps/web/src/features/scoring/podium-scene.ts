@@ -2,8 +2,8 @@
  * The 3D stage of S09 "Xếp hạng" (V26-12 … V26-20): a community of chibi figures — every HV counted in N as their own
  * figure (011 "Nhân vật của tôi", else the default) — celebrating the top 3. The first three rows stand on podium blocks
  * 2–1–3 (rank 1 holds a gold cup and jumps, ranks 2 and 3 wear a medal and clap); everyone else stands in rings all around
- * the podium, facing it and cheering (AC-7.8 … AC-7.12). The camera turns around the podium ("đa góc"): slowly by itself
- * while playing, by dragging, and zooms with the wheel / a pinch. Drawn on a transparent canvas over the page tone; depth
+ * the podium, facing it and cheering (AC-7.8 … AC-7.12). The camera turns around the podium ("đa góc") only when the HV drags,
+ * and zooms with the wheel / a pinch (no automatic turning). Drawn on a transparent canvas over the page tone; depth
  * from layered shadows; the words 祝贺 · 恭喜 · 光荣 · 荣誉 float in an arch over the podium, turned to the camera.
  * Decorative only: names, avatars, scores and medals are HTML labels this module keeps over the heads. Crowd figures are
  * baked into one mesh per frame of animation (one draw call, 008 NFR-9); a watchdog stops the animation after 3 s under
@@ -383,8 +383,8 @@ function crowdSlots(count: number): { x: number; z: number; ry: number }[] {
 
 /**
  * Draws the stage into `host`: podium columns 2nd–1st–3rd (`columns[i]`, null for an empty column), the community of
- * every other HV in rings around it, the arch of words and confetti. The camera turns around the podium (slowly by itself
- * while playing; drag to turn, wheel / pinch to zoom). Each frame the scene places the label elements `labels()` returns
+ * every other HV in rings around it, the arch of words and confetti. The camera turns around the podium when the HV drags; wheel / pinch
+ * zoom. Each frame the scene places the label elements `labels()` returns
  * (podium labels by column, the viewer's "Bạn") over the heads. `onReady` fires after the first layout; `onStall` when the
  * animation stopped itself for running too slowly (AC-7.14).
  */
@@ -542,7 +542,6 @@ export function mountPodium(
   let fitRadius = 16;
   let viewW = 0;
   let viewH = 0;
-  let lastTouch = -1e9; // the HV's last drag / zoom (auto-turn waits a bit after it)
   const placeCamera = () => {
     camera.position.set(
       target.x + radius * Math.sin(polar) * Math.sin(az),
@@ -620,13 +619,11 @@ export function mountPodium(
       const [a, b] = [...pointers.values()];
       if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y);
     }
-    lastTouch = performance.now();
   };
   const onMove = (e: PointerEvent) => {
     const prev = pointers.get(e.pointerId);
     if (!prev) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    lastTouch = performance.now();
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       if (a && b && pinch) {
@@ -647,7 +644,6 @@ export function mountPodium(
   };
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
-    lastTouch = performance.now();
     radius = Math.min(
       Math.max(radius * (1 + e.deltaY * 0.0012), fitRadius * 0.55),
       fitRadius * 1.7,
@@ -690,11 +686,6 @@ export function mountPodium(
         return;
       }
     } else slowSince = 0;
-    // the camera turns slowly around the podium, except right after the HV moved it
-    if (now - lastTouch > 4000) {
-      az += dt * 0.12;
-      placeCamera();
-    }
     for (const c of cols) c.figure?.tick(t);
     for (const m of people) {
       const beat = Math.sin(t * m.rate + m.ph);
