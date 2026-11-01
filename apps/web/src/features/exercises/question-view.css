@@ -412,8 +412,9 @@
   border-color: var(--st-pending);
 }
 
+/* The question on screen: an ink (navy) ring (V26-11). */
 .ex-board__no--now {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 
