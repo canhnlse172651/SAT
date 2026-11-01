@@ -162,8 +162,7 @@ On S09 (V26-20) the stage is a full-page arena: the canvas fills the content are
 tab bar), "Vị trí của tôi" floats at its bottom, "Kéo để xem từ mọi phía" + "Dừng / Phát hoạt ảnh" sit in its top corner.
 Every classmate of N stands in rings all around the podium facing it (an aisle is kept in front), as their own figure
 (baked meshes, 0.78 of the podium figure size, soft blob shadows) and cheers (arms up / down frames, a small hop). The
-camera looks at the podium from the front (≈ 25° above the floor) and turns around it only when dragged (no automatic
-turning; wheel / pinch to zoom); the labels
+camera orbits the podium (≈ 25° above the floor, slowly while playing; drag to turn, wheel / pinch to zoom); the labels
 follow the heads and the arch of words turns to the camera. The viewer's crowd figure has a small `--primary` "Bạn" pill.
 
 ## Accessibility
