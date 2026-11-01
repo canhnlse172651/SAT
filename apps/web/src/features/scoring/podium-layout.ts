@@ -79,8 +79,9 @@ const placeCache = new Map<string, Place[]>();
  * place at a fixed random point; places are taken nearest the podium (`core`) first, with a little random slack so the
  * ring is uneven, in class-join order. A place is skipped when its figure (plus a small gap) would hide behind, or hide,
  * the podium, a podium figure, a label, another figure or a bubble (`blocked`), so every outfit shows whole; each figure
- * also keeps room for its name-and-score bubble over the head (`bubble`, world units — V26-24, AC-7.26). Returns the feet
- * points on the screen plane and the boxes taken.
+ * also keeps room for its name-and-score bubble over the head (`bubble`, world units — V26-24, AC-7.26). With `split`
+ * (a narrow stage, no room beside the podium) the crowd takes turns in front of the podium and behind its labels, so the
+ * podium stands in the middle of the stage. Returns the feet points on the screen plane and the boxes taken.
  */
 function arrangeCrowd(
   count: number,
@@ -88,29 +89,34 @@ function arrangeCrowd(
   core: Box,
   blocked: readonly Box[],
   bubble: { w: number; h: number },
-  frontFirst = false,
+  split = false,
 ): { spots: { u: number; v: number }[]; boxes: Box[] } {
   const w = CROWD_BOX_W * CROWD_SCALE;
   const hgt = CROWD_BOX_H * CROWD_SCALE * COS;
   const cu = w * 0.4;
   const cv = hgt * 0.22;
   const reach = Math.max(0, half - Math.max(w, bubble.w) / 2);
-  // A narrow stage has no room beside the podium: there the crowd stands in front of it (below it on screen) first, so the
-  // top 3 show at the top of the stage, and only then behind it.
-  const front = frontFirst
-    ? -(count + FRONT_ROWS) * (hgt + bubble.h + CROWD_GAP_V)
+  const row = hgt + bubble.h + CROWD_GAP_V;
+  const front = split
+    ? -(Math.ceil(count / 2) + FRONT_ROWS) * row
     : -FRONT_ROWS * ((hgt + CROWD_GAP_V) / 2);
+  // behind the podium the crowd starts above the highest label
+  const labelsTop = Math.max(core.v1, ...blocked.map((x) => x.v1));
   const pu = CROWD_GAP_U / 2;
   const pv = CROWD_GAP_V / 2;
-  /** How far a place is from the podium. */
+  const inFront = (v: number) => v + hgt / 2 < core.v0;
+  /** How far a place is from the podium (split: from the podium's front, or from the top of the labels behind it). */
   const away = (u: number, v: number) => {
     const mid = v + hgt / 2;
     const dx = Math.max(0, Math.abs(u) - core.u1);
+    if (split) return Math.hypot(dx, inFront(v) ? core.v0 - mid : Math.max(0, v - labelsTop));
     const dy = Math.max(0, core.v0 - mid, mid - core.v1);
-    return Math.hypot(dx, frontFirst && mid > core.v1 ? dy * 4 + 1e3 : dy);
+    return Math.hypot(dx, dy);
   };
-  for (let depth = 8 * hgt; ; depth += 6 * hgt) {
-    const key = `${reach.toFixed(3)}|${depth.toFixed(3)}|${core.v1.toFixed(3)}|${front.toFixed(3)}|${frontFirst}`;
+  // split: as deep behind the labels as the crowd reaches in front
+  const firstDepth = split ? labelsTop - front : 8 * hgt;
+  for (let depth = firstDepth; ; depth += 6 * hgt) {
+    const key = `${reach.toFixed(3)}|${depth.toFixed(3)}|${core.v1.toFixed(3)}|${front.toFixed(3)}|${labelsTop.toFixed(3)}|${split}`;
     let places = placeCache.get(key);
     if (!places) {
       places = [];
@@ -129,8 +135,8 @@ function arrangeCrowd(
     const spots: { u: number; v: number }[] = [];
     const boxes: Box[] = [];
     const taken: Box[] = [...blocked];
-    for (const { u, v } of places) {
-      if (spots.length >= count) break;
+    /** Takes the place if its figure and bubble are free. */
+    const tryPlace = ({ u, v }: Place) => {
       const body = { u0: u - w / 2, u1: u + w / 2, v0: v, v1: v + hgt };
       const tip = {
         u0: u - bubble.w / 2,
@@ -138,20 +144,43 @@ function arrangeCrowd(
         v0: v + hgt,
         v1: v + hgt + bubble.h,
       };
-      const rooms = [body, tip].map((b) => ({
-        u0: b.u0 - pu,
-        u1: b.u1 + pu,
-        v0: b.v0 - pv,
-        v1: b.v1 + pv,
+      const rooms = [body, tip].map((x) => ({
+        u0: x.u0 - pu,
+        u1: x.u1 + pu,
+        v0: x.v0 - pv,
+        v1: x.v1 + pv,
       }));
-      if (rooms.some((r) => taken.some((t) => overlaps(t, r)))) continue;
+      if (rooms.some((r) => taken.some((t) => overlaps(t, r)))) return false;
       spots.push({ u, v });
       boxes.push(body, tip);
       taken.push(...rooms);
+      return true;
+    };
+    if (split) {
+      // in front, behind, in front, … — each side nearest first; a side that is full lets the other take the turn
+      const sides = [places.filter((p) => inFront(p.v)), places.filter((p) => !inFront(p.v))];
+      const next = [0, 0];
+      const take = (k: number) => {
+        const list = sides[k] ?? [];
+        while ((next[k] ?? 0) < list.length) {
+          const p = list[next[k] ?? 0];
+          next[k] = (next[k] ?? 0) + 1;
+          if (p && tryPlace(p)) return true;
+        }
+        return false;
+      };
+      while (spots.length < count) {
+        const k = spots.length % 2;
+        if (!take(k) && !take(1 - k)) break;
+      }
+    } else {
+      for (const p of places) {
+        if (spots.length >= count) break;
+        tryPlace(p);
+      }
     }
     // enough floor for everyone even one per row (fixed-px bubbles take more world room as the zoom drops)
-    if (spots.length >= count || depth > (count + 8) * (hgt + bubble.h + CROWD_GAP_V))
-      return { spots, boxes };
+    if (spots.length >= count || depth > (count + 8) * row) return { spots, boxes };
   }
 }
 

@@ -139,8 +139,8 @@ above the other two. V26-24: every crowd figure carries a small surface bubble
 (`--fs-2xs`, max 88 px, 84 px on a stage under 560 px; V26-26 short name "CanhLN" = given name without diacritics +
 initials of the other words, `shortName` in @sat/shared; the viewer's in `--me-wash` / `--me-line`) with the name (cut with
 "…", "(bạn)" always whole) and "x,x điểm"; the layout keeps each bubble's room free, so nothing overlaps. Below 900 px of
-stage width the zoom fills the width (26–40 px per unit), the crowd stands in front of the podium first (top 3 at the
-top) and the stage grows to its content; a wide stage never zooms out below 26 px per unit. "Vị trí của tôi" sits after the list in the page flow (not pinned). Loading never jumps: the placement math lives in
+stage width the zoom fills the width (26–40 px per unit), the crowd takes turns in front of the podium and behind its
+labels (podium in the middle of the stage) and the stage grows to its content; a wide stage never zooms out below 26 px per unit. "Vị trí của tôi" sits after the list in the page flow (not pinned). Loading never jumps: the placement math lives in
 `podium-layout.ts` (no three.js), so the stage takes its final height before the 3D code arrives; until the figures
 stand, canvas, labels and the motion button keep their room but stay invisible, then fade in together; the loading
 placeholder takes the last stage height seen at this window width. The canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
