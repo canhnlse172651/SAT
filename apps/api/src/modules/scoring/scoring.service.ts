@@ -153,6 +153,39 @@ export class ScoringService {
     };
   }
 
+  /**
+   * 011 S10 / S12: Điểm xếp hạng and "Hạng r/N" of one HV in each of `classIds`, from the same board as S09 (011 AC-2.5).
+   * Classes that are missing, upcoming or where the HV is not on the board are absent.
+   */
+  async standings(
+    workspaceId: string,
+    studentId: string,
+    classIds: readonly string[],
+  ): Promise<Map<string, { score: number; rank: number | null; total: number }>> {
+    const ids = classIds.filter((id) => Types.ObjectId.isValid(id)).map(oid);
+    if (!ids.length) return new Map();
+    const today = todayOf(this.clock);
+    const docs = await scoped(this.classes, workspaceId)
+      .find({ _id: { $in: ids } })
+      .lean<ClassDoc[]>();
+    const out = new Map<string, { score: number; rank: number | null; total: number }>();
+    await Promise.all(
+      docs
+        .filter((c) => statusOf(c, today) !== 'upcoming')
+        .map(async (c) => {
+          const board = await this.board(workspaceId, c);
+          const row = board.rows.find((r) => r.student.id === studentId);
+          if (row)
+            out.set(String(c._id), {
+              score: row.result.breakdown.score,
+              rank: row.rank,
+              total: board.rows.length,
+            });
+        }),
+    );
+    return out;
+  }
+
   /* ---------- GV: T04 tab Xếp hạng ---------- */
 
   async classRanking(p: AuthPrincipal, classId: string): Promise<ClassRanking> {

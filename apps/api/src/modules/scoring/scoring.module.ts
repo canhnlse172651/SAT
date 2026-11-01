@@ -26,6 +26,8 @@ export class ScoringModule {
       ],
       controllers: [LearnScoringController, ScoringController],
       providers: [ScoringService],
+      // 011 reads the HV's Điểm xếp hạng and rank per class (S10, S12) from the same board.
+      exports: [ScoringService],
     };
   }
 }

@@ -63,6 +63,31 @@ export class StudentDirectory {
     return docs.map(info);
   }
 
+  /**
+   * 011 S10: the HV's own sign-in data (read-only there, AC-1.2) and whether the password is still the one e-mailed by
+   * the system (AC-4.5). Null when the HV no longer exists in the workspace.
+   */
+  async profileOf(
+    workspaceId: string,
+    id: string,
+  ): Promise<
+    | (StudentInfo & { phone: string | null; passwordFromEmail: boolean; activatedAt: Date | null })
+    | null
+  > {
+    if (!Types.ObjectId.isValid(id)) return null;
+    const u = await scoped(this.users, workspaceId)
+      .findOne({ role: 'HV', _id: new Types.ObjectId(id) })
+      .select({ displayName: 1, email: 1, status: 1, phone: 1, passwordSource: 1, activatedAt: 1 })
+      .lean<UserDoc>();
+    if (!u) return null;
+    return {
+      ...info(u),
+      phone: u.phone ?? null,
+      passwordFromEmail: (u.passwordSource ?? 'system') === 'system',
+      activatedAt: u.activatedAt ?? null,
+    };
+  }
+
   /** When each of `ids` was first activated (008 AC-5.7); absent = never, or before this was recorded. */
   async activatedAt(workspaceId: string, ids: readonly string[]): Promise<Map<string, Date>> {
     const valid = ids

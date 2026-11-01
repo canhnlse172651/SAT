@@ -1,0 +1,56 @@
+import { Global, Injectable, Module } from '@nestjs/common';
+import { InjectModel, MongooseModule } from '@nestjs/mongoose';
+import { photoUrl } from '@sat/shared';
+import { type Model, Types } from 'mongoose';
+import { scoped } from '../../common/tenancy/scoped.js';
+import { PROFILE_MODEL, type PhotoRef, type ProfileDoc, profileSchema } from './profile.model.js';
+
+const oids = (ids: readonly string[]) =>
+  ids.filter((id) => Types.ObjectId.isValid(id)).map((id) => new Types.ObjectId(id));
+
+const urlOf = (p: PhotoRef | null | undefined): string | null =>
+  p ? photoUrl(p.fileId, p.updatedAt.toISOString()) : null;
+
+/**
+ * What other modules read from 011 without importing it: saved figure codes (008 S09 stage, AC-7.8) and avatar
+ * addresses (S09, S02 members, T11, T04 — AC-12.1, AC-12.2). Avoids a module cycle (011 reads 008's ranks).
+ */
+@Injectable()
+export class FiguresReader {
+  constructor(@InjectModel(PROFILE_MODEL) private readonly profiles: Model<ProfileDoc>) {}
+
+  private async rows(workspaceId: string, userIds: readonly string[]) {
+    const ids = oids(userIds);
+    if (!ids.length) return [];
+    return scoped(this.profiles, workspaceId)
+      .find({ userId: { $in: ids } })
+      .select({ userId: 1, figure: 1, avatar: 1 })
+      .lean<Pick<ProfileDoc, 'userId' | 'figure' | 'avatar'>[]>();
+  }
+
+  /** Saved figure code per HV; an HV without one is absent (= the default figure). */
+  async codes(workspaceId: string, userIds: readonly string[]): Promise<Map<string, string>> {
+    const rows = await this.rows(workspaceId, userIds);
+    return new Map(rows.flatMap((r) => (r.figure ? [[String(r.userId), r.figure]] : [])));
+  }
+
+  /** Avatar address per HV; an HV on the default avatar is absent. */
+  async avatars(workspaceId: string, userIds: readonly string[]): Promise<Map<string, string>> {
+    const rows = await this.rows(workspaceId, userIds);
+    return new Map(
+      rows.flatMap((r) => {
+        const url = urlOf(r.avatar);
+        return url ? [[String(r.userId), url]] : [];
+      }),
+    );
+  }
+}
+
+/** 011's data shared with 008 and 003 (global, like 003's ports). */
+@Global()
+@Module({
+  imports: [MongooseModule.forFeature([{ name: PROFILE_MODEL, schema: profileSchema }])],
+  providers: [FiguresReader],
+  exports: [FiguresReader, MongooseModule],
+})
+export class ProfileFiguresModule {}

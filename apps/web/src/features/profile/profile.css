@@ -1,0 +1,311 @@
+/* 011 S10 "Hồ sơ của tôi" / S12 "Hồ sơ học viên": a personal wall (V26-19). Phone: one column with the figure right under
+   the header; from 1024 px the header spans the content width and two columns follow (blocks left, figure right). */
+.pf {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  min-width: 0;
+}
+.pf-notice {
+  margin: 0;
+}
+
+/* header: cover (3:1), avatar on its lower edge, name + class line */
+.pf-head {
+  overflow: hidden;
+  padding: 0 0 var(--sp-4);
+}
+.pf-cover {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  max-height: 260px;
+  width: 100%;
+  background: var(--surface-2);
+}
+.pf-cover__img,
+.pf-cover__default {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the default cover shared by every HV (AC-7.3): ink paper with a soft vermilion and gold wash */
+.pf-cover__default {
+  background:
+    radial-gradient(120% 140% at 85% 0%, var(--brand-soft) 0%, transparent 55%),
+    radial-gradient(90% 120% at 10% 100%, var(--me-wash) 0%, transparent 60%),
+    linear-gradient(135deg, var(--surface-2) 0%, var(--bg) 100%);
+}
+.pf-cam {
+  position: absolute;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raise);
+}
+.pf-cam--cover {
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+}
+.pf-id {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  min-width: 0;
+  margin-top: -48px;
+  padding: 0 var(--sp-4);
+}
+.pf-av {
+  position: relative;
+  flex: none;
+}
+.pf-av__ring {
+  display: inline-block;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-raise);
+  line-height: 0;
+}
+.pf-cam--avatar {
+  right: -4px;
+  bottom: 2px;
+}
+.pf-who {
+  min-width: 0;
+  padding-top: calc(48px + var(--sp-2));
+}
+.pf-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pf-line {
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+/* columns */
+.pf-cols {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.pf-main {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  min-width: 0;
+}
+.pf-side {
+  min-width: 0;
+}
+.pf-block {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+.pf-block__title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.pf-block p {
+  margin: 0;
+}
+
+/* "Thông tin cá nhân" */
+.pf-info {
+  display: grid;
+  margin: 0;
+}
+.pf-info > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-base);
+}
+.pf-info > div:last-child {
+  border-bottom: 0;
+}
+.pf-info dt {
+  color: var(--text-2);
+}
+.pf-info dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  word-break: break-all;
+}
+
+/* "Lớp đang học" */
+.pf-classes {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-class {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.pf-class__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.pf-class__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.pf-class__name:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.pf-class__cur {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.pf-class__line {
+  margin: 0;
+}
+.pf-class__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+.pf-stat {
+  display: grid;
+  gap: 2px;
+}
+.pf-stat b {
+  font-size: var(--fs-lg);
+}
+.pf-stat--error {
+  align-items: center;
+  justify-items: start;
+  color: var(--text-2);
+}
+.pf-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--bg-sunk);
+}
+.pf-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.pf-class__rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pf-empty {
+  margin: 0;
+}
+
+/* "Bảo mật" */
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.pf-row:hover {
+  border-color: var(--primary-line);
+}
+.pf-row__ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--r-md);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.pf-row__main {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+}
+.pf-row__title {
+  font-weight: 600;
+}
+.pf-row__chev {
+  flex: none;
+  color: var(--text-3);
+}
+
+@media (min-width: 1024px) {
+  .hv-shell .pf {
+    padding: 0;
+  }
+  .pf-id {
+    margin-top: -56px;
+    padding: 0 var(--sp-6);
+  }
+  .pf-who {
+    padding-top: calc(56px + var(--sp-3));
+  }
+  .pf-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+    grid-template-areas: 'main side';
+    align-items: start;
+  }
+  .pf-main {
+    grid-area: main;
+  }
+  .pf-side {
+    grid-area: side;
+    position: sticky;
+    top: var(--sp-4);
+  }
+  .pf-classes {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}

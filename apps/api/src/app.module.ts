@@ -18,6 +18,8 @@ import { StepsModule } from './modules/steps/steps.module.js';
 import { ExercisesModule } from './modules/exercises/exercises.module.js';
 import { ExamsModule } from './modules/exams/exams.module.js';
 import { ScoringModule } from './modules/scoring/scoring.module.js';
+import { ProfileFiguresModule } from './modules/profile/figures.module.js';
+import { ProfileModule } from './modules/profile/profile.module.js';
 
 export type AppConfig = Pick<
   Config,
@@ -37,6 +39,7 @@ export class AppModule {
     assertNoDevAdaptersInProduction(config.NODE_ENV);
     const devHelpers = config.NODE_ENV === 'development' || config.NODE_ENV === 'test';
     const curriculum = CurriculumModule.forRoot({ devHelpers });
+    const scoring = ScoringModule.forRoot({ curriculum });
     return {
       module: AppModule,
       imports: [
@@ -58,7 +61,9 @@ export class AppModule {
         StepsModule.forRoot({ curriculum, devHelpers }),
         ExercisesModule.forRoot({ curriculum, devHelpers }),
         ExamsModule.forRoot({ devHelpers }),
-        ScoringModule.forRoot({ curriculum }),
+        ProfileFiguresModule,
+        scoring,
+        ProfileModule.forRoot({ scoring, devHelpers }),
         HealthModule,
         SessionModule,
         FilesModule,

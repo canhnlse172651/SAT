@@ -15,7 +15,7 @@ AC-12.3 wait for 009 to build T15 (plan.md); T006 covers them on T11.
 
 ## Phase 2: S10 wall (US-1, US-2, US-9)
 
-- [ ] T002 REQ-1 REQ-2 REQ-3 REQ-4 REQ-15 S10 "Hồ sơ của tôi" as a full-width wall: header (cover, round avatar, name, class line), "Thông tin cá nhân" read-only, "Lớp đang học" with progress / Điểm xếp hạng / hạng and links, "Bảo mật" with the 001 password form and "Đăng xuất", password hint, load errors, two columns from 1024 px and one column below (AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-15.1, AC-15.2, AC-15.3, AC-15.4, NFR-1, NFR-6) — files: `apps/api/src/modules/profile/*`, `apps/api/src/modules/scoring/scoring.service.ts`, `apps/api/src/app.module.ts`, `apps/web/src/features/profile/*`, `apps/web/src/app/screen-pages.ts`
+- [x] T002 REQ-1 REQ-2 REQ-3 REQ-4 REQ-15 S10 "Hồ sơ của tôi" as a full-width wall: header (cover, round avatar, name, class line), "Thông tin cá nhân" read-only, "Lớp đang học" with progress / Điểm xếp hạng / hạng and links, "Bảo mật" with the 001 password form and "Đăng xuất", password hint, load errors, two columns from 1024 px and one column below (AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-15.1, AC-15.2, AC-15.3, AC-15.4, NFR-1, NFR-6) — files: `apps/api/src/modules/profile/*`, `apps/api/src/modules/scoring/scoring.service.ts`, `apps/api/src/app.module.ts`, `apps/web/src/features/profile/*`, `apps/web/src/app/screen-pages.ts`
 
 ## Phase 3: Chibi figure (US-10)
 

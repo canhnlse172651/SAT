@@ -1,0 +1,53 @@
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { type Model, Types } from 'mongoose';
+import { z } from 'zod';
+import type { AuthPrincipal } from '../../common/auth/auth.types.js';
+import { CurrentUser, Public, Roles } from '../../common/auth/decorators.js';
+import { parse } from '../../common/validation/parse.js';
+import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
+import { ProfileFaults, ProfileService } from './profile.service.js';
+
+/** 011 S10 "Hồ sơ của tôi" (REQ-1 … REQ-4, REQ-15). */
+@Roles('HV')
+@Controller('me/profile')
+export class ProfileController {
+  constructor(private readonly profile: ProfileService) {}
+
+  @Get()
+  me(@CurrentUser() p: AuthPrincipal) {
+    return this.profile.me(p);
+  }
+}
+
+/** Dev / test only (registered with `devHelpers`): QA switches and a look at the stored profile (011 TC-006, TC-035). */
+@Public()
+@Controller('dev/profile')
+export class ProfileDevController {
+  constructor(
+    private readonly faults: ProfileFaults,
+    @InjectModel(PROFILE_MODEL) private readonly profiles: Model<ProfileDoc>,
+  ) {}
+
+  @Post('faults')
+  @HttpCode(204)
+  setFaults(@Body() body: unknown): void {
+    const f = parse(z.object({ standings: z.boolean().optional() }), body);
+    if (f.standings !== undefined) this.faults.standings = f.standings;
+  }
+
+  /** Whether an HV still has a stored profile, photos or figure (AC-11.4, AC-18.3). */
+  @Get(':userId')
+  async stored(@Param('userId') userId: string) {
+    if (!Types.ObjectId.isValid(userId)) return { exists: false };
+    const row = await this.profiles
+      .findOne({ userId: new Types.ObjectId(userId) })
+      .lean<ProfileDoc>();
+    return {
+      exists: !!row,
+      avatar: row?.avatar?.fileId ?? null,
+      cover: row?.cover?.fileId ?? null,
+      figure: row?.figure ?? null,
+    };
+  }
+}
