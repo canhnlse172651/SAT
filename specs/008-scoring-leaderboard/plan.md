@@ -67,6 +67,8 @@ cause has no timestamp (section shown again, deadline removed, set archived). Me
 
 **V26-8 "Điểm của tôi" two columns (2026-11-01, frontend only).** `GET /api/learn/ranking/<lớp>` already returns `mine.sets` in Giáo trình / section order with `lessonId` and `lessonName`, so no API change. `MyScore` groups the rows by Bài, renders a native `<select>` labelled "Bài" (AC-11.13) and only the chosen Bài's rows (AC-11.1); the default is the first Bài with a `todo` row, else the last (AC-11.14). The choice lives in `RankingPage` state keyed by class id, so switching segments or "Làm mới" keeps it (AC-11.16) and a new visit or another class resets it. "Nội dung đã ẩn" stays at the end of the "Bài tập" column (AC-11.3). Layout: `.rk-mine__cols` grid with two columns from 1024 px, stacked below (AC-11.17, AC-11.18); S09 uses the full content width (NFR-5, done in V26-9).
 
+**V26-10 summary without a formula (2026-11-01, frontend only).** AC-13.5 now forbids any calculation or weight in the "Điểm của tôi" summary. `MyScore` drops the `rk-hero__formula` line (and its CSS); the four stat tiles keep exactly the AC-11.2 values. The formula stays only in "Cách tính điểm" (`RankInfo`, AC-13.1). The GV breakdown on T04 (`ScoreBreakdown`, REQ-10) is not covered by AC-13.5 and is unchanged; `formulaText` in `@sat/shared` stays for it.
+
 ## Constitution Check
 
 - I Spec: every behaviour maps to an AC of the approved spec.md; no requirement changed.

@@ -123,3 +123,17 @@
 - Next: human approves 008 (V26-10); then remove the formula line (AC-13.5) and `/test-module 008` in a new session.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-01 21:00 — /module 008 (implementer, V26-10 summary without a formula)
+- Status: 008-scoring-leaderboard implementing · 10/10 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: spec V26-10 (analyst 269b377) approved by canh → plan note, T010, test cases TC-001 (formula line replaced by
+  "không có phép tính") and TC-005 (cites AC-13.5; formula line removed, hand check kept; back to Chưa chạy). Code: `MyScore` no longer
+  renders `rk-hero__formula` (CSS removed, `formulaText` import dropped); the four tiles = AC-11.2 values; "Cách tính điểm" (AC-13.1)
+  unchanged; GV T04 breakdown unchanged (not in AC-13.5).
+- Checks run this session: `tsc --noEmit` (web) ✔, eslint (scoring) ✔, prettier ✔, vitest web 155/155 ✔. Walked in `npm run dev`
+  (HV hv.desktop@sat.dev, 1280 px): summary text has no "30%", "70%" or "×"; "Cách tính điểm" button present.
+- In progress: —
+- Next: `/test-module 008` trong phiên mới (agent QA, Playwright MCP): TC-001, TC-005 (saved scripts still assert the formula line —
+  QA updates them), TC-067 … TC-072 and the other Chưa chạy rows; podium helpers unaffected by V26-12.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web

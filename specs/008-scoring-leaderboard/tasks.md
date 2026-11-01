@@ -37,3 +37,7 @@ Lean mode (constitution 2.0.0): module behaviour is verified by test-cases.md (Q
 ## Phase 5: "Điểm của tôi" two columns (V26-8, 2026-11-01)
 
 - [x] T009 REQ-11 S09 "Điểm của tôi": "Bài tập" (left) with the "Bài" dropdown, default Bài, choice kept on segment switch / "Làm mới", only the chosen Bài's sets, "Nội dung đã ẩn" under them, empty text instead of dropdown + list; "Bài thi" (right) for the whole course; two columns from 1024 px, stacked below; full width (AC-11.1, AC-11.3, AC-11.6, AC-11.13, AC-11.14, AC-11.15, AC-11.16, AC-11.17, AC-11.18, NFR-2, NFR-5) — files: `apps/web/src/features/scoring/MyScore.tsx`, `apps/web/src/features/scoring/RankingPage.tsx`, `apps/web/src/features/scoring/scoring.css`
+
+## Phase 6: Summary without a formula (V26-10, 2026-11-01)
+
+- [x] T010 REQ-13 S09 "Điểm của tôi" summary shows only the AC-11.2 values — no calculation, no "30% × … + 70% × …", no weights; the formula stays only in "Cách tính điểm" (AC-13.5, AC-11.2) — files: `apps/web/src/features/scoring/MyScore.tsx`, `apps/web/src/features/scoring/scoring.css`

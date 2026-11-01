@@ -5,7 +5,6 @@ import {
   formatDay,
   formatScore,
   formatVnDateTime,
-  formulaText,
 } from '@sat/shared';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -135,7 +134,6 @@ export function MyScore({
             )}
           </div>
         </div>
-        <p className="rk-hero__formula num">{formulaText(mine.avgEx, mine.avgExam, mine.score)}</p>
       </section>
 
       <div className="rk-mine__cols">
