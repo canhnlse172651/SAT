@@ -81,35 +81,61 @@ export function MyScore({
   return (
     <div className="rk-mine">
       <section className="rk-hero" aria-label="Tóm tắt Điểm của tôi">
-        <div className="rk-hero__top">
-          <div>
-            <div className="rk-hero__label">Điểm xếp hạng</div>
-            <div className="rk-hero__big num">{formatScore(mine.score)}</div>
+        <div className="stat-grid">
+          <div className="stat-tile rk-tile--score">
+            <span className="stat-tile__top">
+              Điểm xếp hạng
+              <span className={`rk-hero__rank${rank ? ' rk-hero__rank--on' : ''}`}>
+                {rank ? M.position(rank, total) : M.noRank}
+              </span>
+            </span>
+            <span className="stat-tile__v num">
+              {formatScore(mine.score)}
+              <small>/ 100</small>
+            </span>
           </div>
-          <span className={`rk-hero__rank${rank ? ' rk-hero__rank--on' : ''}`}>
-            {rank ? M.position(rank, total) : M.noRank}
-          </span>
+          <div className="stat-tile">
+            <span className="stat-tile__top">
+              TB bài tập
+              <span className="stat-tile__ic">
+                <Icon name="list" size={16} />
+              </span>
+            </span>
+            <span className="stat-tile__v num">{formatScore(mine.avgEx)}</span>
+            <span className="stat-tile__note">{mine.nEx} bộ được tính</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-tile__top">
+              TB bài thi
+              <span className="stat-tile__ic">
+                <Icon name="grade" size={16} />
+              </span>
+            </span>
+            <span className="stat-tile__v num">{formatScore(mine.avgExam)}</span>
+            <span className="stat-tile__note">{mine.nExam} bài thi được tính</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-tile__top">
+              Bộ bài tập đã nộp
+              <span className="stat-tile__ic">
+                <Icon name="check" size={16} />
+              </span>
+            </span>
+            <span className="stat-tile__v num">
+              {mine.submitted}
+              <small>/ {mine.withDeadline}</small>
+            </span>
+            <span className="stat-tile__note">bộ có hạn nộp</span>
+            {mine.withDeadline > 0 && (
+              <span className="stat-tile__bar" aria-hidden="true">
+                <span
+                  style={{ width: `${Math.round((mine.submitted / mine.withDeadline) * 100)}%` }}
+                />
+              </span>
+            )}
+          </div>
         </div>
         <p className="rk-hero__formula num">{formulaText(mine.avgEx, mine.avgExam, mine.score)}</p>
-        <div className="rk-hero__grid">
-          <div className="rk-cell">
-            <span className="rk-cell__l">TB bài tập</span>
-            <span className="rk-cell__v num">{formatScore(mine.avgEx)}</span>
-            <span className="rk-cell__l">{mine.nEx} bộ được tính</span>
-          </div>
-          <div className="rk-cell">
-            <span className="rk-cell__l">TB bài thi</span>
-            <span className="rk-cell__v num">{formatScore(mine.avgExam)}</span>
-            <span className="rk-cell__l">{mine.nExam} bài thi được tính</span>
-          </div>
-          <div className="rk-cell">
-            <span className="rk-cell__l">Bộ bài tập đã nộp</span>
-            <span className="rk-cell__v num">
-              {mine.submitted}/{mine.withDeadline}
-            </span>
-            <span className="rk-cell__l">bộ có hạn nộp</span>
-          </div>
-        </div>
       </section>
 
       <div className="rk-mine__cols">

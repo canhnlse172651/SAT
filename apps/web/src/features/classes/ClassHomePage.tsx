@@ -47,41 +47,86 @@ export function ClassHomePage() {
         </div>
       )}
       {/* V26-6: the class as a hero card with its two counters. */}
-      <div className="hv-hero">
-        <h2 className="hv-title">{page.name}</h2>
-        <div className="hv-info small">
+      <section className="hv-hero" aria-labelledby="s02-title">
+        <div className="hv-hero__head">
+          <h2 id="s02-title" className="hv-title">
+            {page.name}
+          </h2>
           <ClassStatusChip status={page.status} />
-          <span>Bắt đầu {formatDay(page.startDate)}</span>
-          <span className="cls-cur">
-            <HskBadge level={page.curriculum.hsk} /> {page.curriculum.name}
-          </span>
-          {page.schedule && <span>{page.schedule}</span>}
         </div>
+        <ul className="hv-meta small">
+          <li>
+            <Icon name="clock" size={15} />
+            Bắt đầu {formatDay(page.startDate)}
+          </li>
+          <li className="cls-cur">
+            <HskBadge level={page.curriculum.hsk} /> {page.curriculum.name}
+          </li>
+          {page.schedule && (
+            <li>
+              <Icon name="list" size={15} />
+              {page.schedule}
+            </li>
+          )}
+        </ul>
         {page.status !== 'upcoming' && page.lessons && (
-          <div className="hv-hero__stats">
-            <div className="hv-stat">
-              <span className="hv-stat__ic">
-                <Icon name="check" size={18} />
-              </span>
-              <span>
-                <span className="hv-stat__l">Bộ bài tập đã làm</span>
-                <span className="hv-stat__v num">
-                  {page.progress ? `${page.progress.done}/${page.progress.total}` : '—'}
+          <div className="stat-grid hv-hero__stats">
+            <div className="stat-tile">
+              <span className="stat-tile__top">
+                Bộ bài tập đã làm
+                <span className="stat-tile__ic">
+                  <Icon name="check" size={16} />
                 </span>
               </span>
-            </div>
-            <div className="hv-stat">
-              <span className="hv-stat__ic">
-                <Icon name="grade" size={18} />
+              <span className="stat-tile__v">
+                {page.progress ? page.progress.done : 0}
+                <small>/ {page.progress ? page.progress.total : 0}</small>
               </span>
-              <span>
-                <span className="hv-stat__l">Số bài thi</span>
-                <span className="hv-stat__v num">{page.examCount}</span>
-              </span>
+              {page.progress && page.progress.total > 0 && (
+                <span className="stat-tile__bar" aria-hidden="true">
+                  <span
+                    style={{
+                      width: `${Math.round((page.progress.done / page.progress.total) * 100)}%`,
+                    }}
+                  />
+                </span>
+              )}
             </div>
+            <div className="stat-tile">
+              <span className="stat-tile__top">
+                Số bài thi
+                <span className="stat-tile__ic">
+                  <Icon name="grade" size={16} />
+                </span>
+              </span>
+              <span className="stat-tile__v">{page.examCount}</span>
+              <span className="stat-tile__note">của lớp</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-tile__top">
+                Số bài
+                <span className="stat-tile__ic">
+                  <Icon name="book" size={16} />
+                </span>
+              </span>
+              <span className="stat-tile__v">{page.lessons.length}</span>
+              <span className="stat-tile__note">trong giáo trình</span>
+            </div>
+            {page.memberCount !== null && (
+              <div className="stat-tile">
+                <span className="stat-tile__top">
+                  Thành viên
+                  <span className="stat-tile__ic">
+                    <Icon name="users" size={16} />
+                  </span>
+                </span>
+                <span className="stat-tile__v">{page.memberCount}</span>
+                <span className="stat-tile__note">học viên trong lớp</span>
+              </div>
+            )}
           </div>
         )}
-      </div>
+      </section>
 
       {page.status === 'upcoming' || !page.lessons ? (
         <div className="cls-callout hv-pad-x" role="status">

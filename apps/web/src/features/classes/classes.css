@@ -592,60 +592,43 @@
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
+/* S02 class card (V26-10): white, bordered — name and status, facts with icons, statistic tiles. */
 .hv-hero {
   margin: 16px 16px 12px;
-  padding: 18px;
-  border-radius: var(--r-xl);
-  background: var(--hv-hero, var(--ink));
-  color: var(--hv-hero-ink, var(--on-dark));
-  box-shadow: var(--shadow-raise);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.hv-hero__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
 }
 .hv-hero .hv-title {
   font-size: var(--fs-xl);
 }
-.hv-hero .hv-info {
-  color: inherit;
+.hv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--text-2);
+  list-style: none;
 }
-.hv-hero .chip,
-.hv-hero .hsk {
-  background: var(--hv-hero-soft, rgba(255, 255, 255, 0.22));
-  color: inherit;
+.hv-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hv-meta svg {
+  color: var(--text-3);
 }
 .hv-hero__stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2);
   margin-top: 14px;
-}
-.hv-stat {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: var(--r-md);
-  background: var(--hv-hero-soft, rgba(255, 255, 255, 0.22));
-}
-.hv-stat__ic {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--hv-hero-ink, var(--on-dark));
-  color: var(--primary);
-}
-.hv-stat__l {
-  display: block;
-  font-size: var(--fs-xs);
-  opacity: 0.92;
-}
-.hv-stat__v {
-  display: block;
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .hv-card {
   display: grid;
@@ -834,10 +817,7 @@
   }
   .hv-shell .hv-hero {
     margin-top: 0;
-    padding: 24px;
-  }
-  .hv-shell .hv-hero__stats {
-    grid-template-columns: repeat(2, minmax(0, 240px));
+    padding: 20px 24px;
   }
   .hv-shell .hv-sec-title {
     margin-inline: 0;
