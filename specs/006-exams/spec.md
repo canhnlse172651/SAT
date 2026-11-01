@@ -2,13 +2,13 @@
 id: 006
 slug: exams
 title: Exams
-status: clarified
+status: tasked
 branch: feat/006-exams
 created: 2026-10-18
 updated: 2026-11-01
-approved_by:
+approved_by: canh
 node .sdd/scripts/sdd.mjs approve 006 --by “canh
-approved_at:
+approved_at: 2026-11-01
 reopened_reason: V26-7 (user canh): S08 exam mode from 1024 px gets a left panel (exam name, countdown, full question board) and a question card with prev / next and Nộp bài — AC-9.7, AC-9.8, AC-9.9, NFR-8, NFR-11 need a desktop variant
 ---
 

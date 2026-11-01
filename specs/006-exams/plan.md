@@ -66,6 +66,8 @@ around a scrolling question area; Đọc hiểu gets a two-column grid from 1024
 back action go through one `useBlocker` (it already guards AC-10.5) that opens "Thoát bài thi?"; confirming lets the navigation through
 to S07 without a second warning. No API change, no new dependency.
 
+**V26-7 exam mode desktop layout (2026-11-01, frontend only).** From 1024 px (`useMediaQuery(WIDE_QUERY)` in `ExamTakePage`, the shell's breakpoint) the exam mode renders a top bar ("Thoát" arrow button + "Làm bài thi"), an aside of three cards — "Bài thi" (name), "Thời gian còn lại" (the same timer element), "Câu hỏi" (the existing `ex-board` markup rendered inline and scrolling inside its card, plus "Đã trả lời <x>/<tổng> câu" from the same `learnAnswerState` list the popup uses, so it follows unsaved answers) — and the question card: header row "Câu trước" / a focusable `h2` "Câu <n>/<tổng>" / "Câu sau", the question, a foot with the save state and "Nộp bài". Below 1024 px the V26-4 markup is unchanged; the board `Dialog` and the "Câu <n>/<tổng>" button exist only there. NFR-11: one ref to the "position" element (button or heading) replaces the `.xm-foot__pos` lookup. No new dependency; CSS in `exams.css` (grid `bar / aside question` from 1024 px).
+
 **Decisions (spec gaps, recorded in decisions.md).** AC-4.3: a refused save is refused as a whole (name/instructions included), the
 editor keeps the GV's text. AC-2.3: name message "Tên bài thi bắt buộc, tối đa 150 ký tự". Deleting an exam = `phase: deleted` (soft).
 No new dependency.
