@@ -173,6 +173,49 @@
   color: var(--text-2);
 }
 
+/* 3D podium stage (V26-12): the canvas sits over the three cards, each figure above its card. With the stage the cards
+   are equal white cards with a medal-coloured top edge; without WebGL the stepped cards above stay. */
+.rk-stage {
+  margin: var(--sp-3) 0 var(--sp-4);
+  padding: 0 var(--sp-3) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: linear-gradient(180deg, var(--brand-wash) 0%, var(--surface) 78%);
+}
+.rk-stage > * {
+  max-width: 812px;
+  margin-inline: auto;
+}
+.rk-scene {
+  height: 236px;
+}
+.rk-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rk-stage:has(.rk-scene) .rk-podium {
+  align-items: stretch;
+  padding-top: 0;
+}
+.rk-stage:has(.rk-scene) .rk-pod {
+  padding: var(--sp-3) var(--sp-2);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--medal-3);
+  background: var(--surface);
+  color: var(--text);
+}
+.rk-stage:has(.rk-scene) .rk-pod--1 {
+  border-top-color: var(--medal-1);
+}
+.rk-stage:has(.rk-scene) .rk-pod--2 {
+  border-top-color: var(--medal-2);
+}
+.rk-stage:has(.rk-scene) .rk-pod .rk-pod__pts {
+  color: var(--text-2);
+  opacity: 1;
+}
+
 .rk-lrow,
 .rk-row,
 .rk-pin {
@@ -479,5 +522,11 @@
     justify-content: center;
     gap: var(--sp-4);
     padding-top: var(--sp-6);
+  }
+  .hv-shell .rk-stage .rk-podium {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hv-shell .rk-scene {
+    height: 330px;
   }
 }

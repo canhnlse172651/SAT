@@ -53,7 +53,7 @@ RankingPage; `ClassPage.tsx` tab "Xếp hạng" → RankingTab, A05 titled "Khô
 **REQ map.** REQ-1, REQ-2, REQ-3, REQ-4, REQ-5 → engine + data inputs (T002, T003); REQ-6 → engine ranking (T003); REQ-7, REQ-8,
 REQ-9, REQ-11, REQ-13 → HV endpoints + S09 (T004–T006); REQ-10 → GV endpoints + T04 tab (T007). (REQ-12 was dropped in the spec.)
 
-**New dependencies.** None.
+**New dependencies.** `three` 0.186.1 (runtime, web) and `@types/three` 0.186.0 (dev), both MIT, pinned exactly — V26-12 3D podium on S09 (user request). Why: a 3D scene with animated figures needs a WebGL scene graph, camera, lights and shadows. Alternatives rejected: hand-written WebGL (hundreds of lines of matrix / shader code to maintain), CSS 3D transforms (no lighting, shading or rounded bodies, cannot model the figures), a pre-rendered video / GIF (no tie handling, heavy on mobile, not themable by tokens), `@react-three/fiber` (a second dependency on top of three for one scene). Cost: loaded only on S09 through a dynamic import after the list renders (`PodiumScene.tsx` → `podium-scene.ts`), so NFR-2 is unaffected; nothing loads without WebGL.
 
 ## Complexity Tracking
 
@@ -72,7 +72,7 @@ cause has no timestamp (section shown again, deadline removed, set archived). Me
 - I Spec: every behaviour maps to an AC of the approved spec.md; no requirement changed.
 - II Verified: module → test-cases.md + QA (/test-module 008); foundation `scoring.ts` gets Vitest tests first.
 - III Traceability: tasks cite every AC; TCs cite AC ids.
-- IV Simplicity: read-side derivation, one small collection, no dependency.
+- IV Simplicity: read-side derivation, one small collection; one presentation dependency (`three`, V26-12) justified above and lazy-loaded.
 - V Security: `@Roles`, `scoped()`, path ids → 404, HV payload limited to top-10 names/scores + own data (NFR-7).
 - VI Observability: `score.change` structured log without names/e-mails (NFR-8).
 - VII Small changes: one task per REQ group; 003/005/006/001 changes are additive.

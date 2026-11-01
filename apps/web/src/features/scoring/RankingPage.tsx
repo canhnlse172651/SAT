@@ -20,6 +20,7 @@ import { useDocumentTitle } from '../../lib/use-document-title';
 import { myProfilePath, studentProfilePath } from '../classes/paths';
 import { useSessionStore } from '../session/session-store';
 import { MyScore } from './MyScore';
+import { PodiumScene } from './PodiumScene';
 import { RankBadge } from './rank-bits';
 import { updatedText } from './rank-format';
 import { RankInfo } from './RankInfo';
@@ -28,6 +29,8 @@ import './scoring.css';
 
 type Segment = 'rank' | 'mine';
 const profileOf = (r: RankingTopRow) => (r.me ? myProfilePath : studentProfilePath(r.id));
+/** Podium columns left → right: 2nd, 1st, 3rd. */
+const PODIUM_ORDER = [1, 0, 2] as const;
 
 /** "Xếp hạng": podium, ranks 4–10 and the pinned own position (REQ-7). */
 function Board({ board }: { board: LearnRanking }) {
@@ -38,23 +41,26 @@ function Board({ board }: { board: LearnRanking }) {
       {board.class.status === 'ended' && <p className="rk-banner">{M.ended}</p>}
       {top.length ? (
         <>
-          <div className="rk-podium" aria-label="Top 3">
-            {[1, 0, 2].map((k) => {
-              const r = top[k];
-              if (!r) return <div key={k} />;
-              return (
-                <Link key={r.id} className={`rk-pod rk-pod--${k + 1}`} to={profileOf(r)}>
-                  <Avatar name={r.name} size={k === 0 ? 'lg' : 'md'} />
-                  <span className="rk-pod__name">
-                    {r.name}
-                    {r.me && ' (bạn)'}
-                  </span>
-                  <span className="rk-pod__pts num">{formatScore(r.score)} điểm</span>
-                  <RankBadge rank={r.rank} />
-                </Link>
-              );
-            })}
-          </div>
+          <section className="rk-stage">
+            <PodiumScene ranks={PODIUM_ORDER.map((k) => top[k]?.rank ?? null)} />
+            <div className="rk-podium" aria-label="Top 3">
+              {PODIUM_ORDER.map((k) => {
+                const r = top[k];
+                if (!r) return <div key={k} />;
+                return (
+                  <Link key={r.id} className={`rk-pod rk-pod--${k + 1}`} to={profileOf(r)}>
+                    <Avatar name={r.name} size={k === 0 ? 'lg' : 'md'} />
+                    <span className="rk-pod__name">
+                      {r.name}
+                      {r.me && ' (bạn)'}
+                    </span>
+                    <span className="rk-pod__pts num">{formatScore(r.score)} điểm</span>
+                    <RankBadge rank={r.rank} />
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
           {top.slice(3).map((r) => (
             <Link key={r.id} className={`rk-lrow${r.me ? ' rk-lrow--me' : ''}`} to={profileOf(r)}>
               <RankBadge rank={r.rank} />

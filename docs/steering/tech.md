@@ -153,7 +153,7 @@ Rules that apply to every module:
 
 Runtime — api: `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/mongoose`,
 `reflect-metadata`, `rxjs`, `express`, `mongoose`, `zod`, `pino`, `pino-http`, `nestjs-pino`, `helmet`;
-web: `react`, `react-dom`, `zustand`, `react-router` (ADR-0007); workspace: `@sat/shared` (api + web; its only
+web: `react`, `react-dom`, `zustand`, `react-router` (ADR-0007), `three` (S09 3D podium only, lazy-loaded — 008 plan, V26-12); workspace: `@sat/shared` (api + web; its only
 dependency is `zod`).
 Anything new requires a line (why, alternatives, licence) in the feature's `plan.md`.
 

@@ -106,3 +106,20 @@
   set back to Chưa chạy; update saved scripts that read sets of several Bài in one "Điểm của tôi" list (pick the Bài first).
 - Blockers / questions: disk space on C: (see above).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-01 20:40 — V26-12 3D podium on S09 (presentation only)
+- Status: 008-scoring-leaderboard clarified (V26-10 AC-13.5 awaits human approval) · 9/9 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: user request "3D threejs … 3 nhân vật chibi đứng trên bục 1, 2, 3; hạng nhất cầm cúp nhảy ăn mừng, thứ 2 và
+  thứ 3 đeo huy chương vỗ tay". `PodiumScene.tsx` (WebGL check, lazy `import('./podium-scene')`, reduced motion → still frame) +
+  `podium-scene.ts` (three.js scene: blocks 2-1-3, chibi figures, cup, medals, confetti; pauses off-screen; disposes on unmount)
+  above the unchanged `.rk-podium` cards (all classes / labels kept for TC-023, 029, 034 and helpers.ts). Tokens `--figure-*`.
+  New dependency three 0.186.1 / @types/three 0.186.0 (MIT) recorded in plan.md, tech.md; decision V26-12; DESIGN.md section.
+  No AC change; the 008 gate is closed only for V26-10 (AC-13.5), which this change does not touch.
+- Checks run this session: prettier ✔, eslint (web) ✔, `tsc --noEmit` (web) ✔, vitest web 155/155 ✔, scratch `vite build` ✔
+  (podium-scene chunk 136 kB gzip, separate from RankingPage 3.5 kB). Walked in `npm run dev` at 1280 / 390 px with the ranking
+  response patched in the browser to 4 HV (dev DB has no class with 3 ranked HV): figures over their cards, no sideways scroll,
+  reduced motion = identical frames, animated frames differ, 4× segment switch leaves 1 canvas and 0 console errors.
+- In progress: —
+- Next: human approves 008 (V26-10); then remove the formula line (AC-13.5) and `/test-module 008` in a new session.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web

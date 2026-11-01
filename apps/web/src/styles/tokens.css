@@ -86,6 +86,12 @@
   --medal-2-ink: #2f3440;
   --medal-3: #dfa577;
   --medal-3-ink: #4a2508;
+  /* chibi figures of the S09 3D podium (V26-12); clothes use --brand / --primary / --st-done */
+  --figure-skin: #ffe2cb;
+  --figure-blush: #f4a19a;
+  --figure-hair-1: #3b2a21;
+  --figure-hair-2: #1e1c24;
+  --figure-hair-3: #6e4428;
   --file-pdf: #b42318;
   --file-doc: #2b579a;
   --file-xls: #1d6f42;

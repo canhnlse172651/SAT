@@ -127,6 +127,16 @@ Phones keep the prototype shell (ink app bar, tab bar with the vermilion marker)
 of V26-1 … V26-7 stay: hero and cover tiles are ink (`--hv-hero` gradient `--ink-3` → `--ink`), rows are white cards,
 the exam mode has its bars / left panel. `<html data-area="hv">` (StudentShell) only scopes HV-only page rules.
 
+### S09 3D podium (V26-12, 2026-11-01)
+
+Above the three podium cards of S09 "Xếp hạng" a three.js stage (canvas 236 px high on phones, 330 px from 1024 px, the
+cards' width, max 812 px) shows paper podium blocks 2 – 1 – 3 with a serif rank number and a medal-coloured top, and a chibi
+figure per ranked column (toon shading, shadows): rank 1 in a vermilion shirt holds a gold cup up and jumps under confetti;
+rank 2 (navy) and rank 3 (jade) wear a silver / bronze medal on a vermilion ribbon and clap. Colours come from tokens
+(`--medal-*`, `--brand`, `--primary`, `--st-done`, `--ink*`, `--figure-skin`, `--figure-blush`, `--figure-hair-1…3`).
+With the stage the cards are equal white cards with a 3 px medal-coloured top edge. The canvas is `aria-hidden`; all
+information stays in the cards. Reduced motion → one still frame; no WebGL → no stage.
+
 ## Accessibility
 
 - Contrast AA: body text ≥ 4.5 : 1 (lightest is `--text-3`, 4.8 on sidebar); control edges/tracks ≥ 3 : 1 against white (`--border-input`).
