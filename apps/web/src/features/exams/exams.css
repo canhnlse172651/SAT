@@ -58,7 +58,7 @@
 /* T22 */
 .xm-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: var(--sp-4);
   align-items: start;
 }
@@ -79,7 +79,16 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   gap: var(--sp-3);
-  scrollbar-gutter: stable;
+}
+/* Tighter cards in the column so status, classes + schedule and actions fit one screen. */
+.xm-side > .card-pad {
+  padding: var(--sp-3) var(--sp-4);
+}
+.xm-side .xm-h {
+  margin-bottom: var(--sp-2);
+}
+.xm-side .xm-sum {
+  margin-top: var(--sp-1);
 }
 .xm-side > .xm-acts {
   position: sticky;
@@ -169,10 +178,19 @@
   border-radius: var(--r-md);
   box-shadow: var(--shadow-md);
 }
+/* Giờ mở | Thời lượng on one row, Giờ đóng under them — the column fits one screen without scrolling. */
 .xm-sched {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: end;
   gap: var(--sp-3);
-  margin: var(--sp-3) 0;
+  margin: var(--sp-3) 0 0;
+}
+.xm-sched > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+.xm-sched .field__label {
+  white-space: nowrap;
 }
 .xm-acts {
   display: flex;

@@ -355,7 +355,6 @@ export function ExamEditorPage() {
                 data-field="open"
                 label="Giờ mở"
                 placeholder="dd/mm/yyyy hh:mm"
-                hint="Giờ Việt Nam (UTC+7)"
                 value={work.open}
                 readOnly={closed || locked}
                 error={err('open')}
@@ -375,7 +374,7 @@ export function ExamEditorPage() {
                 data-field="close"
                 label="Giờ đóng"
                 placeholder="dd/mm/yyyy hh:mm"
-                hint={locked ? 'Chỉ lùi được muộn hơn' : 'Giờ Việt Nam (UTC+7)'}
+                hint={locked ? 'Chỉ lùi được muộn hơn' : undefined}
                 value={work.close}
                 readOnly={closed}
                 error={err('close')}
@@ -387,10 +386,6 @@ export function ExamEditorPage() {
                 {w}
               </p>
             ))}
-            <p className="small muted">
-              Một lịch cho mọi lớp được giao. Mỗi học viên làm một lần, có đủ thời lượng nhưng không
-              quá giờ đóng.
-            </p>
           </div>
 
           <div className="card card-pad xm-acts">
