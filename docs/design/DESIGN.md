@@ -134,7 +134,7 @@ content, 380–900 px; full content width) with no border and no background. V26
 looks down at 28°, so back rows keep their size; classmates stand on the floor beside and behind the podium in staggered
 rows (nearest and middle first), and a place is skipped whenever a figure would be hidden by the podium, a top-3 figure,
 a label or another figure, so every outfit shows whole; the camera zooms to fit. On a narrow stage the rank-1 label rises
-above the other two. "Vị trí của tôi" sits after the list in the page flow (not pinned). The stage has the canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
+above the other two. "Vị trí của tôi" sits after the list in the page flow (not pinned). The canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
 a wide soft shadow under the podium, a contact shadow under each block (darkest under rank 1), soft cast shadows on an
 invisible floor. No words, banner, backdrop photo or confetti (V26-22 removed the V26-21 banner; a photo backdrop was tried
 and dropped).
