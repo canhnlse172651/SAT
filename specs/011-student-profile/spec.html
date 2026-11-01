@@ -739,7 +739,7 @@ flowchart TD
         </header>
         <table>
           <tbody>
-            <tr id="AC-18.1"><td class="id">AC-18.1</td><td class="ears">THE SYSTEM SHALL chỉ cung cấp nhân vật của một HV (nhân vật đã lưu, hoặc việc HV dùng nhân vật mặc định) cho chính HV đó trên S10 và trong trò chơi, Cửa hàng của module 017 (S22 – S24), và cho HV có lớp học chung (AC-10.1) trên S09 của một lớp học chung theo module 008, và không hiển thị nhân vật của HV trên S12, danh sách "Thành viên" của S02 hay bất kỳ màn hình nào của GV.</td></tr>
+            <tr id="AC-18.1"><td class="id">AC-18.1</td><td class="ears">THE SYSTEM SHALL chỉ cung cấp nhân vật của một HV (nhân vật đã lưu, hoặc việc HV dùng nhân vật mặc định) cho chính HV đó trên S10, trên S08 khi chính HV đó đang làm bài thi (nhân vật cổ vũ cạnh đồng hồ của module 006, V26-27) và trong trò chơi, Cửa hàng của module 017 (S22 – S24), và cho HV có lớp học chung (AC-10.1) trên S09 của một lớp học chung theo module 008, và không hiển thị nhân vật của HV trên S12, danh sách "Thành viên" của S02 hay bất kỳ màn hình nào của GV.</td></tr>
             <tr id="AC-18.2"><td class="id">AC-18.2</td><td class="ears">THE SYSTEM SHALL không cung cấp cho GV bất kỳ thao tác nào để xem, sửa hay đặt lại nhân vật của HV.</td></tr>
             <tr id="AC-18.3"><td class="id">AC-18.3</td><td class="ears">WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL thôi hiển thị nhân vật của HV ở mọi nơi ngay lập tức và xóa vĩnh viễn nhân vật đã lưu của HV trong vòng 24 giờ.</td></tr>
             <tr id="AC-18.4"><td class="id">AC-18.4</td><td class="ears">WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên nhân vật đã lưu của HV và tiếp tục dùng nó ở nơi HV vẫn được hiển thị (S09 theo 008 AC-5.4).</td></tr>
@@ -1019,6 +1019,7 @@ stateDiagram-v2
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../009-teacher-dashboard/spec.html">009</a></td><td>Định nghĩa tiến độ (Tiến độ tổng, "Bộ bài tập x/y", bộ bài tập được tính, "—"/"Chưa có bài tập"); T15. <b>Cần 009 xác nhận (2026-10-22):</b> mẫu số = bộ bài tập đang hiển thị có Hạn nộp trong lớp, tử số = số bộ HV đã nộp (khớp 008 AC-11.2).</td></tr>
           <tr><td>Cần bổ sung</td><td><a class="chip mod" href="../009-teacher-dashboard/spec.html">009</a></td><td>Ảnh đại diện và ảnh bìa ở phần đầu T15 cùng khung xem ảnh và "Gỡ ảnh" (AC-12.2, AC-12.3, REQ-13); thêm S10, S12 vào quy tắc nhất quán chỉ số (009 AC-4.6).</td></tr>
           <tr><td>Gián tiếp</td><td><a class="chip mod" href="../002-curriculum/spec.html">002</a> <a class="chip mod" href="../003-classes/spec.html">003</a> <a class="chip mod" href="../005-exercises/spec.html">005</a> <a class="chip mod" href="../006-exams/spec.html">006</a></td><td>Qua 008/009: bộ bài tập Lưu trữ, section ẩn, Hạn nộp theo lớp, bài nộp, bài thi được giao cho lớp và điểm bài thi.</td></tr>
+          <tr><td>Cung cấp cho</td><td><a class="chip mod" href="../006-exams/spec.html">006</a></td><td>V26-27: nhân vật đã lưu (hoặc mặc định) của chính HV đang làm bài cho nhân vật cổ vũ cạnh đồng hồ trên S08 — chỉ chính HV thấy (AC-18.1).</td></tr>
           <tr><td>Không phụ thuộc</td><td><a class="chip mod" href="../007-manual-grading/spec.html">007</a> <a class="chip mod" href="../010-ai-lesson-generation/spec.html">010</a></td><td>Không phụ thuộc trong MVP.</td></tr>
           <tr><td>Nhận từ / cung cấp cho</td><td><a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a></td><td>(V26-25) Danh sách trang bị HV sở hữu (hiển thị "Trang bị của tôi", kiểm tra khi lưu); "Quà chuyển đổi" (AC-19.1) ghi vào trang bị sở hữu; 017 vẽ nhân vật đã lưu trong trò chơi và mặc thử ở Cửa hàng; "Mặc ngay" mở S10 với hộp đang mở (AC-16.19).</td></tr>
           <tr><td>Cần sửa ở</td><td><a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a></td><td>(V26-25) Sân khấu S09 vẽ thêm màu da (008 AC-7.8); nhân vật cũ dùng màu da "Sáng" (AC-19.2).</td></tr>
@@ -1191,6 +1192,11 @@ stateDiagram-v2
         <li>Q: Màu của món Cao cấp? → A: Bộ trang phục có bảng 8 màu (như áo, quần / váy); Nón lá, Vương miện, Cờ Việt Nam (nền đỏ sao vàng), Thanh kiếm, Tấm bằng "HSK9" màu cố định (§7) (source: assumption — quy tắc màu hiện có: chỉ đồ may mặc có bảng màu; cờ phải đúng màu)</li>
         <li>Q: Nhãn "Cao cấp" hiện ở đâu trong 011? → A: Trên ô của món trong "Trang bị của tôi" (AC-16.12); không hiện cho bạn cùng lớp (source: assumption — HV nhận ra món quý mình đã mua; giữ riêng tư dữ liệu mua sắm (AC-18.5))</li>
         <li>Q: Bộ khởi đầu và nhân vật mặc định có bộ trang phục không? → A: Không ("Bộ trang phục: Không") (§7) (source: assumption — bộ khởi đầu chỉ gồm phần miễn phí)</li>
+      </ul>
+      <h4>Session 2026-11-02 (V26-27 của 006 — nhân vật cổ vũ trên S08)</h4>
+      <p><em>Yêu cầu người dùng (canh, 2026-11-02, nguyên văn ở 006 §15): “Trong phần bài thi thì cũng có 1 nhân vật chibi đứng kế bên thời gian đếm giờ nhảy cỗ vũ”. Sửa AC-18.1 (thêm S08 cho chính HV) và phụ thuộc 006. Quyết định V26-27.</em></p>
+      <ul>
+        <li>Q: Nhân vật của HV có hiện trên S08 (Làm bài thi) của 006? → A: Có, chỉ cho chính HV đó khi đang làm bài thi — nhân vật đã lưu hoặc mặc định, giống trên S09; bạn cùng lớp và GV không thấy qua S08 (AC-18.1). <em>(source: assumption — orchestrator đề xuất cho V26-27)</em></li>
       </ul>
     </section>
 

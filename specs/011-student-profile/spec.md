@@ -375,7 +375,7 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
 
 <!-- Story: US-6, US-10 · Priority: P2 · Screens: S10, S09 (008), S12, T04, T11, T15 · Thêm 2026-11-01 (V26-19) -->
 
-- AC-18.1: THE SYSTEM SHALL chỉ cung cấp nhân vật của một HV (nhân vật đã lưu, hoặc việc HV dùng nhân vật mặc định) cho chính HV đó trên S10 và trong trò chơi, Cửa hàng của module 017 (S22 – S24), và cho HV có lớp học chung (AC-10.1) trên S09 của một lớp học chung theo module 008, và không hiển thị nhân vật của HV trên S12, danh sách "Thành viên" của S02 hay bất kỳ màn hình nào của GV.
+- AC-18.1: THE SYSTEM SHALL chỉ cung cấp nhân vật của một HV (nhân vật đã lưu, hoặc việc HV dùng nhân vật mặc định) cho chính HV đó trên S10, trên S08 khi chính HV đó đang làm bài thi (nhân vật cổ vũ cạnh đồng hồ của module 006, V26-27) và trong trò chơi, Cửa hàng của module 017 (S22 – S24), và cho HV có lớp học chung (AC-10.1) trên S09 của một lớp học chung theo module 008, và không hiển thị nhân vật của HV trên S12, danh sách "Thành viên" của S02 hay bất kỳ màn hình nào của GV.
 - AC-18.2: THE SYSTEM SHALL không cung cấp cho GV bất kỳ thao tác nào để xem, sửa hay đặt lại nhân vật của HV.
 - AC-18.3: WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL thôi hiển thị nhân vật của HV ở mọi nơi ngay lập tức và xóa vĩnh viễn nhân vật đã lưu của HV trong vòng 24 giờ.
 - AC-18.4: WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên nhân vật đã lưu của HV và tiếp tục dùng nó ở nơi HV vẫn được hiển thị (S09 theo 008 AC-5.4).
@@ -630,6 +630,9 @@ Phụ thuộc module:
   REQ-13); thêm S10, S12 vào quy tắc nhất quán chỉ số (009 AC-4.6).
 - **002, 003, 005, 006** — gián tiếp qua 008/009: bộ bài tập Lưu trữ, section ẩn, Hạn nộp theo lớp, bài nộp, bài thi
   được giao cho lớp và điểm bài thi.
+- **006 (V26-27, 2026-11-02)** — S08 (Làm bài thi) đọc nhân vật đã lưu của chính HV đang làm bài (hoặc nhân vật mặc định)
+  để hiển thị nhân vật cổ vũ cạnh đồng hồ (006 REQ-17, REQ-18); chỉ chính HV thấy, không lộ gì cho bạn cùng lớp hay GV
+  (AC-18.1). 011 không thêm dữ liệu hay màn hình nào.
 - **007, 010** — không phụ thuộc trong MVP.
 - **Nhân vật chibi (V26-19, 2026-11-01)** — 011 sở hữu nhân vật của HV, danh mục nhân vật, nhân vật mặc định và khu
   "Nhân vật của tôi" trên S10 (REQ-15 – REQ-18). **008** vẽ trên sân khấu 3D của S09 nhân vật của mọi HV được đếm vào N
@@ -815,3 +818,13 @@ bỏ. Quyết định V26-26 trong `docs/steering/decisions.md`.
 - Q: Màu của món Cao cấp? → A: Bộ trang phục có bảng 8 màu (như áo, quần / váy); Nón lá, Vương miện, Cờ Việt Nam (nền đỏ sao vàng), Thanh kiếm, Tấm bằng "HSK9" màu cố định (§7) (source: assumption — quy tắc màu hiện có: chỉ đồ may mặc có bảng màu; cờ phải đúng màu)
 - Q: Nhãn "Cao cấp" hiện ở đâu trong 011? → A: Trên ô của món trong "Trang bị của tôi" (AC-16.12); không hiện cho bạn cùng lớp (source: assumption — HV nhận ra món quý mình đã mua; giữ riêng tư dữ liệu mua sắm (AC-18.5))
 - Q: Bộ khởi đầu và nhân vật mặc định có bộ trang phục không? → A: Không ("Bộ trang phục: Không") (§7) (source: assumption — bộ khởi đầu chỉ gồm phần miễn phí)
+
+### Session 2026-11-02 (V26-27 của 006 — nhân vật cổ vũ trên S08)
+
+Yêu cầu người dùng (canh, 2026-11-02, nguyên văn ở 006 §12 Session 2026-11-02 (V26-27)): "Trong phần bài thi thì cũng có 1
+nhân vật chibi đứng kế bên thời gian đếm giờ nhảy cỗ vũ". Sửa AC-18.1 (thêm S08 cho chính HV) và §10. Không đánh số lại; không
+AC nào bị bỏ. Quyết định V26-27 trong `docs/steering/decisions.md`.
+
+- Q: Nhân vật của HV có được hiện trên S08 (Làm bài thi) của 006? → A: Có, chỉ cho chính HV đó khi đang làm bài thi — nhân vật
+  đã lưu hoặc nhân vật mặc định, giống trên S09; bạn cùng lớp và GV không thấy qua S08 (AC-18.1) (source: assumption —
+  orchestrator đề xuất cho V26-27; chỉ chính HV thấy nên quy tắc riêng tư của AC-18.1 không nới cho ai khác)

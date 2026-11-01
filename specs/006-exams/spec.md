@@ -2,14 +2,14 @@
 id: 006
 slug: exams
 title: Exams
-status: implementing
+status: clarified
 branch: feat/006-exams
 created: 2026-10-18
 updated: 2026-11-01
-approved_by: canh
+approved_by:
 node .sdd/scripts/sdd.mjs approve 006 --by “canh
-approved_at: 2026-11-01
-reopened_reason: V26-7 (user canh): S08 exam mode from 1024 px gets a left panel (exam name, countdown, full question board) and a question card with prev / next and Nộp bài — AC-9.7, AC-9.8, AC-9.9, NFR-8, NFR-11 need a desktop variant
+approved_at:
+reopened_reason: V26-27 cheering chibi on S08
 ---
 
 # Exams — Bài thi độc lập theo lịch, giao cho lớp
@@ -40,6 +40,8 @@ Bản trình bày chi tiết (luồng, quy tắc, màn hình, trạng thái): [s
 
 > **Cập nhật 2026-11-01 (bố cục máy tính của chế độ thi, theo người dùng — V26-7):** khi màn hình rộng từ 1024 px, S08 ở chế độ thi có bố cục riêng: **thanh trên cùng** trải hết chiều ngang với nút "Thoát" (mũi tên quay lại kèm chữ "Thoát", cùng hộp "Thoát bài thi?" của AC-10.6 – AC-10.9) ở bên trái và tên màn hình "Làm bài thi"; **khung trái** gồm ba thẻ "Bài thi" (tên bài thi), "Thời gian còn lại" (đồng hồ đếm ngược) và "Câu hỏi" (bảng số câu đầy đủ luôn hiển thị — không còn bảng nổi — kèm dòng "Đã trả lời <x>/<tổng> câu"); bên phải là **thẻ câu hỏi**: hàng đầu "Câu trước" · tiêu đề "Câu <n>/<tổng>" · "Câu sau", câu hỏi của trang, hàng cuối trạng thái lưu và "Nộp bài". Thanh trên cùng và khung trái luôn nhìn thấy khi cuộn câu hỏi. Khi màn hình hẹp hơn 1024 px bố cục V26-4 giữ nguyên (thanh đầu, thanh cuối, bảng số câu nổi). Sửa AC-9.2, AC-9.7, AC-9.8, AC-9.9 (thêm điều kiện chiều rộng), NFR-8, NFR-11; thêm AC-9.13 – AC-9.16; AC-10.6 – AC-10.9 giữ nguyên câu chữ. Không đánh số lại; không AC nào bị bỏ. Thẻ "bài thi tiếp theo" của giao diện tham khảo ngoài phạm vi (§9). §12 Session 2026-11-01 (V26-7).
 
+> **Cập nhật 2026-11-02 (nhân vật chibi cổ vũ cạnh đồng hồ, theo người dùng — V26-27):** khi S08 ở chế độ thi, **ngay cạnh đồng hồ đếm ngược** (thanh đầu màn hình khi hẹp hơn 1024 px, thẻ "Thời gian còn lại" của khung trái từ 1024 px) có **nhân vật chibi 3D của chính HV** — nhân vật HV đã lưu ở S10 (module 011) hoặc nhân vật mặc định của 011, giống nhân vật của HV trên S09 — **nhảy cổ vũ nhẹ** liên tục. Nhân vật nhỏ (cao ≤ 64 px), không che và không xê dịch đồng hồ, câu hỏi hay nút nào; không âm thanh, không lời nhắn; chạm vào nhân vật để dừng / phát hoạt ảnh (lựa chọn được nhớ trên thiết bị; thiết bị yêu cầu giảm chuyển động thì đứng yên từ đầu). Bài thi không bao giờ chờ nhân vật: nhân vật chỉ tải sau khi câu hỏi hiển thị; không có 3D hoặc tải lỗi thì không hiện gì; thiết bị chậm (dưới 20 khung hình/giây trong 3 giây) thì dừng hoạt ảnh. Không có trên sảnh, kết quả hay màn hình GV. Thêm US-9, REQ-17 (AC-17.1 – AC-17.4), REQ-18 (AC-18.1 – AC-18.6), NFR-12 – NFR-14; §3, §7 – §10 cập nhật. Không AC cũ nào đổi câu chữ. Mọi lựa chọn chi tiết là assumption ghi ở §12 Session 2026-11-02 (V26-27) để người dùng sửa khi duyệt lại.
+
 ## 1. Summary
 
 Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ cho các lớp của mình — "tạo bài thi, chọn lớp, đến giờ thì học viên vào thi" — và dùng kết quả để xếp hạng lớp; hiện GV phải thi trên giấy hoặc biểu mẫu rời, tự canh giờ, tự chấm và tự tổng hợp điểm. Module này cho GV soạn tay một **Bài thi** độc lập trong workspace (tên, hướng dẫn, câu hỏi tự chấm theo 005), giao bài thi cho một hoặc nhiều lớp và đặt một lịch chung gồm **giờ mở, thời lượng, giờ đóng**. Học viên (HV) của các lớp được giao thấy bài thi trong danh sách "Bài thi" với giờ mở, vào thi trong khoảng mở, làm bài trên điện thoại với đồng hồ đếm ngược, tự lưu, không mất bài khi mất mạng và được nộp tự động khi hết giờ; mỗi HV làm đúng **một lần**. Bài nộp được chấm ngay, HV thấy điểm 0–100 ngay sau khi nộp, còn đáp án và giải thích chỉ hiện sau giờ đóng để đề không bị lộ. GV theo dõi từng lớp: Đã nộp / Đang làm / Chưa làm, mở bài nộp chỉ đọc; điểm bài thi (hoặc 0 khi đã qua giờ đóng mà không nộp) được cung cấp cho 008 để tính 70 % điểm xếp hạng.
@@ -61,7 +63,7 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - **Giáo viên (GV)** — chủ duy nhất của workspace (D1), làm việc trên máy tính ≥ 1280 px. Mở mục "Bài thi" (T10) để xem mọi bài thi; soạn bài thi, chọn lớp được giao và đặt lịch trên T22 "Soạn bài thi"; theo dõi kết quả theo từng lớp trên T16 và mở bài nộp chỉ đọc trên T14 (005). Hiện nay: đề giấy / biểu mẫu rời, canh giờ thủ công, tổng hợp điểm bằng bảng tính.
 - **Học viên (HV)** — tài khoản do GV tạo và kích hoạt qua email (001), dùng điện thoại 360–430 px là chính. Mở mục "Bài thi" (S07) để xem các bài thi của lớp mình kèm giờ mở, vào sảnh, bắt đầu, làm bài và xem kết quả trên S08. Có thể thuộc nhiều lớp của cùng GV; một bài thi giao cho nhiều lớp mà HV cùng thuộc vẫn chỉ được làm một lần.
 - **Đồng hồ hệ thống** — tác nhân thời gian: mở và đóng bài thi theo lịch, nộp tự động khi hết giờ, ghi nhận "Không làm bài" khi đóng, công bố đáp án sau khi đóng. Mọi mốc thời gian theo đồng hồ hệ thống (không theo đồng hồ thiết bị), hiển thị theo giờ Việt Nam (UTC+7).
-- **Module liên quan** — 001 (tài khoản, đăng nhập, khóa tài khoản, A05), 003 (lớp, thành viên, trạng thái lớp Sắp bắt đầu / Đang học / Đã kết thúc), 005 (dạng câu hỏi, trình soạn câu hỏi, quy tắc chấm, cách trình bày S05 / S06, T14), 008 (điểm xếp hạng: trung bình bài tập 30 % + trung bình bài thi 70 %), 009 (dashboard — có thể dùng kết quả bài thi). 007 (chấm tay) vẫn hoãn; 002, 004, 010 không liên quan tới bài thi.
+- **Module liên quan** — 001 (tài khoản, đăng nhập, khóa tài khoản, A05), 003 (lớp, thành viên, trạng thái lớp Sắp bắt đầu / Đang học / Đã kết thúc), 005 (dạng câu hỏi, trình soạn câu hỏi, quy tắc chấm, cách trình bày S05 / S06, T14), 008 (điểm xếp hạng: trung bình bài tập 30 % + trung bình bài thi 70 %), 009 (dashboard — có thể dùng kết quả bài thi), 011 (nhân vật chibi của HV — S08 chỉ đọc nhân vật của chính HV đang làm bài để hiển thị nhân vật cổ vũ, V26-27). 007 (chấm tay) vẫn hoãn; 002, 004, 010 không liên quan tới bài thi.
 
 ## 4. User Stories
 
@@ -89,6 +91,9 @@ Giáo viên (GV) dạy tiếng Trung cần tổ chức bài kiểm tra có giờ
 - US-8 (P1): Là GV, tôi muốn điểm bài thi của mỗi HV — điểm của bài nộp, hoặc 0 khi đã qua giờ đóng mà HV không nộp — được ghi nhận cho từng lớp được giao, để bảng xếp hạng lớp (008) tính phần bài thi (70 %) đúng và kịp thời.
   - Why this priority: stakeholder đặt bài thi chiếm 70 % điểm xếp hạng.
   - Independent test: HV X thuộc lớp A và B (cả hai được giao) nộp được 85 → 008 nhận kết quả "Đã nộp · 85" của X ở cả lớp A và lớp B; HV Y lớp A không làm → trong ≤ 60 giây sau giờ đóng 008 nhận "Không làm bài · 0" của Y ở lớp A; HV Z vào lớp A sau giờ đóng → không có kết quả của bài thi này.
+- US-9 (P2): Là HV, tôi muốn thấy nhân vật chibi của chính mình nhảy cổ vũ ngay cạnh đồng hồ đếm ngược khi làm bài thi, để có thêm động lực mà bài thi không bị che, chậm hay gián đoạn.
+  - Why this priority: trang trí và tạo động lực (V26-27); bài thi vẫn đầy đủ khi không có nhân vật, nên không chặn các câu chuyện P1.
+  - Independent test: HV đã lưu nhân vật Nữ ở S10 bắt đầu bài thi ở 390 px → trên thanh đầu màn hình, ngay cạnh đồng hồ, nhân vật đó nhảy cổ vũ, không che tên bài thi, đồng hồ, "Nộp bài" hay "Thoát"; ở 1280 px nhân vật nằm trong thẻ "Thời gian còn lại"; chạm nhân vật → đứng yên, tên truy cập "Phát hoạt ảnh nhân vật"; tải lại trang → vẫn đứng yên; trên thiết bị không có 3D → không có nhân vật, không có lỗi, làm bài và nộp bình thường; màn hình kết quả sau khi nộp không có nhân vật.
 
 ## 5. Functional Requirements
 
@@ -282,6 +287,26 @@ Nút "Thoát" của AC-10.6 – AC-10.9 là nút "Thoát" trên thanh đầu mà
 - AC-16.4: THE SYSTEM SHALL không gửi đáp án đúng hay giải thích của bất kỳ câu nào của bài thi tới thiết bị của HV trước mốc của AC-14.3, kể cả trong lúc HV làm bài và ngay sau khi nộp.
 - AC-16.5: THE SYSTEM SHALL không áp dụng thiết lập ẩn/hiện section theo lớp (003) cho bài thi: việc HV thấy bài thi chỉ phụ thuộc AC-7.1.
 
+### REQ-17: Cheering figure next to the countdown — Nhân vật cổ vũ cạnh đồng hồ đếm ngược (S08)
+
+<!-- Story: US-9 · Priority: P2 · Screen: S08 · V26-27 · Nhân vật thuộc 011 (REQ-16 – REQ-18); S08 chỉ đọc nhân vật của chính HV đang làm bài -->
+
+- AC-17.1: WHILE S08 ở chế độ thi (AC-9.6) THE SYSTEM SHALL hiển thị liền cạnh đồng hồ đếm ngược của AC-9.1 (cách mép đồng hồ không quá 16 px) một nhân vật chibi 3D cổ vũ — trên thanh đầu màn hình (AC-9.7) khi màn hình hẹp hơn 1024 px, trong thẻ "Thời gian còn lại" của khung trái (AC-9.14) khi màn hình rộng từ 1024 px — vẽ theo nhân vật chính HV đang làm bài đã lưu ở S10 (module 011), hoặc theo nhân vật mặc định của module 011 khi HV chưa lưu nhân vật nào, giống nhân vật của HV đó trên S09 (008 AC-7.8).
+- AC-17.2: WHILE nhân vật cổ vũ đang chuyển động THE SYSTEM SHALL cho nhân vật lặp liên tục một động tác nhảy cổ vũ nhẹ tại chỗ, giữ nguyên động tác đó khi thời gian còn lại xuống dưới 5 phút hoặc dưới 1 phút, và không phát âm thanh, không hiển thị lời nhắn, bóng thoại hay thông báo nào kèm nhân vật.
+- AC-17.3: THE SYSTEM SHALL hiển thị nhân vật cổ vũ cao không quá 64 px và không vượt ra ngoài thanh đầu màn hình (hẹp hơn 1024 px) hay thẻ "Thời gian còn lại" (từ 1024 px), không che phần nào của đồng hồ đếm ngược, tên bài thi, câu hỏi, ô và điều khiển trả lời, "Nộp bài", "Thoát", "Câu <n>/<tổng>", "Câu trước", "Câu sau", trạng thái lưu hay bảng số câu kể cả khi đang nhảy, và không làm thay đổi kích thước hay vị trí của các phần đó so với khi nhân vật không hiển thị (AC-18.5), ở mọi chiều rộng từ 360 px.
+- AC-17.4: THE SYSTEM SHALL không hiển thị nhân vật cổ vũ trên S07 (kể cả sảnh, AC-8.1), trên S08 khi HV không có lượt làm đang làm của bài thi (kết quả, thông báo nộp tự động, "Bạn đã không làm bài thi này.", "Bài thi đã đóng." — AC-12.3, AC-14.1 – AC-14.5) hay trên bất kỳ màn hình nào của GV, và chỉ hiển thị trên S08 nhân vật của chính HV đang làm bài, không nhân vật hay dữ liệu nào của HV khác.
+
+### REQ-18: Figure animation control and exam safety — Dừng / phát hoạt ảnh nhân vật và an toàn bài thi (S08)
+
+<!-- Story: US-9 · Priority: P2 · Screen: S08 · V26-27 · WCAG 2.2.2; ngưỡng thiết bị yếu như 008 AC-7.14 -->
+
+- AC-18.1: WHEN HV chọn nhân vật cổ vũ (chạm, nhấp, hoặc Enter / Space khi nhân vật có tiêu điểm) THE SYSTEM SHALL dừng hoạt ảnh và giữ hình tĩnh của nhân vật nếu nhân vật đang chuyển động, hoặc phát lại hoạt ảnh nếu nhân vật đang đứng yên, đổi tên truy cập của nhân vật giữa "Dừng hoạt ảnh nhân vật" (khi đang chuyển động) và "Phát hoạt ảnh nhân vật" (khi đứng yên), giữ tiêu điểm trên nhân vật và không đổi câu đang xem hay câu trả lời nào.
+- AC-18.2: WHEN HV chọn dừng hoặc phát hoạt ảnh nhân vật cổ vũ (AC-18.1) THE SYSTEM SHALL ghi nhớ lựa chọn đó trên thiết bị đang dùng và áp dụng nó mỗi khi nhân vật cổ vũ xuất hiện lần sau trên thiết bị đó, ở mọi bài thi, độc lập với lựa chọn "Dừng hoạt ảnh" / "Phát hoạt ảnh" của sân khấu S09 (008).
+- AC-18.3: WHILE thiết bị yêu cầu giảm chuyển động và HV chưa chọn "Phát hoạt ảnh nhân vật" trên thiết bị đó THE SYSTEM SHALL hiển thị nhân vật cổ vũ đứng yên ngay từ khi xuất hiện, với tên truy cập "Phát hoạt ảnh nhân vật".
+- AC-18.4: THE SYSTEM SHALL hiển thị câu hỏi, đồng hồ đếm ngược và mọi điều khiển của S08, cho trả lời, tự lưu, chuyển câu, thoát, nộp bài và nộp tự động mà không chờ nhân vật cổ vũ, chỉ bắt đầu tải nhân vật sau khi câu hỏi của trang đang mở đã hiển thị, và giữ nguyên cách hiển thị đồng hồ (AC-9.1), cảnh báo "Còn 5 phút" / "Còn 1 phút" (AC-9.4) và thời điểm nộp tự động (AC-12.1) như khi không có nhân vật.
+- AC-18.5: IF thiết bị không hiển thị được hình 3D, hoặc nhân vật cổ vũ không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL không hiển thị nhân vật (không hình thay thế, không nút dừng / phát), không hiển thị thông báo lỗi nào cho HV và giữ S08 hoạt động như AC-9.1 – AC-12.5.
+- AC-18.6: IF hoạt ảnh nhân vật cổ vũ chạy dưới 20 khung hình/giây trong 3 giây liên tiếp THEN THE SYSTEM SHALL dừng hoạt ảnh, giữ hình tĩnh, đổi tên truy cập thành "Phát hoạt ảnh nhân vật" để HV phát lại, và không ghi nhớ lần dừng tự động này như lựa chọn của HV (AC-18.2).
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Timing: đồng hồ đếm ngược trên thiết bị HV (S08) và đếm ngược "Mở sau" (S07) lệch ≤ 2 giây so với thời gian theo đồng hồ hệ thống, kể cả khi đồng hồ thiết bị sai tới 24 giờ hoặc đặt múi giờ khác UTC+7, và trở lại độ lệch ≤ 2 giây trong ≤ 5 giây sau khi thiết bị thoát chế độ ngủ.
@@ -295,6 +320,9 @@ Nút "Thoát" của AC-10.6 – AC-10.9 là nút "Thoát" trên thanh đầu mà
 - NFR-9: Correctness: trạng thái bài thi (T10, S07), thời điểm kết thúc của lượt, trạng thái HV trên T16 và kết quả "Không làm bài" đúng 100 % trên bộ ≥ 50 ca kiểm thử biên (bắt đầu sát Giờ đóng, Giờ mở bằng phút hiện tại, lùi Giờ đóng khi có lượt bị giới hạn bởi Giờ đóng cũ, thiết bị ở múi giờ khác UTC+7, HV vào lớp trước và sau Giờ đóng, HV thuộc 2 lớp được giao, lớp kết thúc khi HV đang làm, HV bị gỡ khỏi lớp khi đang làm, tài khoản bị khóa khi đang làm).
 - NFR-10: Observability: 100 % thao tác tạo, lưu, lên lịch, hủy lịch, đổi lịch hoặc lớp được giao, xóa, lưu trữ, khôi phục, nhân bản bài thi, bắt đầu lượt, nộp bài, nộp tự động và ghi nhận "Không làm bài" được ghi nhật ký có cấu trúc (mã bài thi, mã lớp, mã lượt, mã người thực hiện, thời điểm, kết quả hoặc lý do bị chặn); 0 dòng nhật ký chứa nội dung câu hỏi, câu trả lời, đáp án, mật khẩu, email hoặc họ tên.
 - NFR-11: Accessibility: 100 % điều khiển của S08 ở chế độ thi ("Nộp bài", "Thoát", nút "Câu <n>/<tổng>" khi hẹp hơn 1024 px, "Câu trước", "Câu sau", mọi số câu trong bảng số câu — bảng nổi khi hẹp hơn 1024 px, thẻ "Câu hỏi" của khung trái từ 1024 px —, các nút của hộp "Thoát bài thi?" và hộp xác nhận nộp) dùng được chỉ bằng bàn phím với tiêu điểm nhìn thấy; từ 1024 px mọi số câu trong thẻ "Câu hỏi" tới được bằng Tab; khi bảng số câu nổi (hẹp hơn 1024 px) hoặc hộp "Thoát bài thi?" mở, tiêu điểm vào trong (số câu đang xem, nút "Ở lại") và không rời ra bằng Tab khi còn mở, Esc đóng và tiêu điểm trở về nút đã mở nó; sau khi chọn một số câu (trong bảng nổi hoặc trong khung trái), tiêu điểm tới đầu câu được chọn; sau "Câu trước" / "Câu sau" tiêu điểm ở lại nút vừa dùng, hoặc — khi nút đó không còn dùng được (câu đầu / câu cuối) — chuyển tới nút "Câu <n>/<tổng>" ở cuối màn hình khi hẹp hơn 1024 px và tới tiêu đề "Câu <n>/<tổng>" của thẻ câu hỏi khi rộng từ 1024 px; 0 lỗi WCAG 2.2 mức A/AA về bàn phím và tiêu điểm (2.1.1, 2.1.2, 2.4.3, 2.4.7) khi kiểm thử S08 ở 390 px và 1280 px.
+- NFR-12: Performance: trên thiết bị tham chiếu của 008 NFR-9 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), 0 byte dành riêng cho nhân vật cổ vũ (hình 3D, dữ liệu nhân vật) được tải trước khi câu hỏi của trang đang mở hiển thị; NFR-4 và NFR-5 (kể cả chuyển câu ≤ 300 ms p95) vẫn đạt khi nhân vật đang chuyển động, và p95 thời gian tới "Đã lưu" cũng như p95 thời gian chuyển câu tăng không quá 10 % so với khi nhân vật không hiển thị; nhân vật xuất hiện p95 ≤ 3 giây sau câu hỏi; hoạt ảnh đạt trung vị ≥ 30 khung hình/giây; tổng dung lượng tải thêm cho nhân vật không vượt dung lượng tải thêm của sân khấu 3D S09 (008) trên cùng thiết bị.
+- NFR-13: Accessibility: nhân vật cổ vũ tới được bằng Tab ngay sau đồng hồ đếm ngược với tiêu điểm nhìn thấy, dùng được bằng Enter / Space, có vai trò nút với tên truy cập đúng trạng thái (AC-18.1) và vùng chạm ≥ 44×44 px; nhân vật không mang thông tin nào không có ở chỗ khác trên S08 (thời gian còn lại chỉ đọc từ đồng hồ); thứ tự Tab của các điều khiển ở NFR-11 không đổi ngoài việc thêm nhân vật; 0 lỗi WCAG 2.2 mức A/AA liên quan tới nhân vật (2.1.1, 2.2.2, 2.3.1, 2.4.7, 4.1.2) khi kiểm thử S08 ở 390 px và 1280 px.
+- NFR-14: Security: 0 trường hợp nhân vật, tên hay dữ liệu nào của HV khác tới thiết bị HV qua S08, và dữ liệu nhân vật tới thiết bị chỉ gồm lựa chọn nhân vật đã lưu của chính HV (011 AC-18.1), kiểm chứng bằng kiểm thử với lớp 100 HV đã lưu nhân vật khác nhau.
 
 ## 7. Key Entities
 
@@ -304,6 +332,7 @@ Nút "Thoát" của AC-10.6 – AC-10.9 là nút "Thoát" trên thanh đầu mà
 - **Lượt làm (Attempt)** — lần làm bài duy nhất của một HV cho một bài thi. Thuộc tính: thời điểm bắt đầu, thời điểm kết thúc = min(bắt đầu + Thời lượng, Giờ đóng) (tính lại khi Giờ đóng được lùi, AC-5.2), thứ tự mục Nối cặp / mảnh Sắp xếp của lượt, câu trả lời đã lưu (kèm thời điểm hệ thống ghi nhận), câu xem gần nhất, thiết bị đang giữ quyền làm bài, trạng thái (Đang làm / Đã nộp).
 - **Bài nộp (Submission)** — lượt làm đã kết thúc. Thuộc tính: thời điểm nộp, thời gian làm bài, cách nộp (thủ công / "Nộp tự động"), kết quả và điểm từng câu, điểm đạt / tổng điểm, điểm bài thi 0–100.
 - **Kết quả bài thi của HV theo lớp (Exam result)** — HV × bài thi × lớp được giao: "Đã nộp" (điểm của bài nộp duy nhất, dùng chung cho mọi lớp được giao HV thuộc) hoặc "Không làm bài" (0, ghi nhận khi đóng, AC-13.3). Là dữ liệu 006 cung cấp cho 008 và 009.
+- **Nhân vật của HV (thuộc 011, V26-27)** — 006 chỉ đọc nhân vật đã lưu của chính HV đang làm bài (hoặc việc HV dùng nhân vật mặc định) để vẽ nhân vật cổ vũ (AC-17.1); 006 không lưu dữ liệu nhân vật nào. **Lựa chọn dừng / phát hoạt ảnh nhân vật cổ vũ** chỉ được nhớ trên thiết bị của HV (AC-18.2), không phải dữ liệu của bài thi hay lượt làm.
 
 ## 8. Edge Cases & Error Handling
 
@@ -345,6 +374,16 @@ Nút "Thoát" của AC-10.6 – AC-10.9 là nút "Thoát" trên thanh đầu mà
 - Bài thi nhiều câu (tới 100) ở màn hình từ 1024 px → bảng số câu cuộn riêng trong thẻ "Câu hỏi", số câu đang xem luôn nằm trong vùng nhìn thấy; tên bài thi và đồng hồ không bị đẩy khuất (AC-9.14, NFR-8).
 - Câu hỏi dài ở màn hình từ 1024 px → khung trái và thanh trên cùng vẫn nhìn thấy; hàng đầu và hàng cuối của thẻ câu hỏi ("Câu trước" / "Câu sau", trạng thái lưu, "Nộp bài") có thể phải cuộn tới, HV vẫn chuyển câu được bằng bảng số câu ở khung trái (AC-9.14 – AC-9.16, NFR-8).
 - HV trả lời một câu trong khi mất kết nối ở màn hình từ 1024 px → số câu và dòng "Đã trả lời <x>/<tổng> câu" vẫn cập nhật theo câu trả lời trên màn hình; trạng thái lưu và cảnh báo mất kết nối cho biết câu nào chưa được lưu (AC-9.14, AC-10.1).
+- HV chưa lưu nhân vật ở S10 → nhân vật cổ vũ là nhân vật mặc định của 011 (AC-17.1).
+- HV lưu hoặc đặt lại nhân vật ở S10 (thiết bị khác) trong lúc đang làm bài → S08 đang mở giữ nhân vật cũ; nhân vật mới xuất hiện ở lần mở S08 kế tiếp (tải lại, "Tiếp tục làm bài") (AC-17.1; như 008 AC-7.15).
+- Nhân vật chưa tải xong khi HV nộp bài, hết giờ hoặc chọn "Thoát" → nộp / thoát không chờ, nhân vật không xuất hiện trên kết quả hay S07 (AC-17.4, AC-18.4).
+- Mất kết nối khi đang làm → nhân vật đã hiện vẫn hiện và chuyển động; nhân vật chưa tải được thì không hiện, không có thông báo lỗi riêng ngoài cảnh báo mất kết nối của AC-10.1 (AC-18.5).
+- Đổi kích thước cửa sổ / xoay máy qua mốc 1024 px → nhân vật chuyển cùng đồng hồ sang thanh đầu màn hình hoặc thẻ "Thời gian còn lại", giữ trạng thái dừng / phát (AC-17.1, AC-18.2).
+- Hộp "Thoát bài thi?", hộp xác nhận nộp hoặc bảng số câu nổi đang mở → nhân vật nằm dưới hộp như mọi phần khác của màn hình; tiêu điểm không tới nhân vật khi hộp còn mở (NFR-11, NFR-13).
+- Thẻ cũ mất quyền làm bài (AC-10.4) hoặc HV bị gỡ khỏi mọi lớp được giao khi đang làm (AC-12.5) → vẫn ở chế độ thi nên nhân vật vẫn hiện (AC-17.1).
+- Thiết bị yếu bị dừng hoạt ảnh tự động (AC-18.6) → lần mở S08 sau nhân vật lại chuyển động (nếu HV không chọn dừng và thiết bị không yêu cầu giảm chuyển động) và lại tự dừng nếu vẫn dưới 20 khung hình/giây.
+- HV đã chọn "Phát hoạt ảnh nhân vật" trên thiết bị yêu cầu giảm chuyển động → lựa chọn của HV được tôn trọng ở các lần sau (AC-18.2, AC-18.3).
+- Thanh đầu màn hình ở 360 px chật → nhân vật không được làm co, đẩy hay che tên bài thi, đồng hồ, "Nộp bài", "Thoát" so với khi không có nhân vật (AC-17.3); cách sắp xếp để vừa thuộc thiết kế (plan).
 
 ## 9. Out of Scope
 
@@ -362,6 +401,7 @@ Nút "Thoát" của AC-10.6 – AC-10.9 là nút "Thoát" trên thanh đầu mà
 - **Công cụ trong giao diện tham khảo của chế độ thi (V26-4, 2026-11-01):** máy tính, "Mark for review" (đánh dấu xem lại), "Enable cross-out" (gạch bỏ phương án) và "Show correct answer" (hiện đáp án đúng — trái AC-14.2, AC-16.4). Chế độ thi chỉ lấy bố cục.
 - Chế độ toàn màn hình của trình duyệt hoặc hệ điều hành, khóa ứng dụng, chặn chuyển tab hay chuyển ứng dụng trong chế độ thi — chế độ thi chỉ bỏ điều hướng của ứng dụng (AC-9.6); chống gian lận vẫn ngoài phạm vi.
 - **Phần còn lại của giao diện tham khảo bố cục máy tính (V26-7, 2026-11-01):** thẻ "Test Selanjutnya" (bài thi / phần thi tiếp theo) — bài thi của 006 không chia phần và không nối tiếp bài thi khác; mọi thay đổi bố cục khi màn hình hẹp hơn 1024 px (điện thoại, máy tính bảng giữ bố cục V26-4); chống gian lận (như trên).
+- **Nhân vật cổ vũ (V26-27, 2026-11-02):** âm thanh, lời cổ vũ, bóng thoại hay thông báo của nhân vật; nhân vật phản ứng theo câu trả lời đúng / sai (đáp án không được lộ khi đang làm — AC-16.4) hay theo tiến độ; động tác khác theo thời gian còn lại; tùy chỉnh nhân vật trên S08 (chỉ ở S10 của 011); nhân vật trên S07, sảnh, kết quả hay màn hình GV; nhân vật của bạn cùng lớp trên S08; tắt hẳn nhân vật (chỉ dừng / phát hoạt ảnh); hình 2D thay thế khi thiết bị không có 3D.
 
 ## 10. Assumptions & Dependencies
 
@@ -371,7 +411,11 @@ Nút "Thoát" của AC-10.6 – AC-10.9 là nút "Thoát" trên thanh đầu mà
 - **005** — dạng câu hỏi, trình soạn câu hỏi và kiểm tra tại chỗ (REQ-2 … REQ-11, AC-2.6, AC-2.7), điều kiện hoàn chỉnh (AC-12.3), quy tắc chấm và kết quả từng câu (AC-16.1, AC-16.3), cách trình bày và trả lời trên S05 (AC-14.2, AC-14.3), cách trình bày "Xem lại bài làm" trên S06 (AC-16.2, AC-16.4) được S08 dùng lại; **T14 "Xem bài nộp (chỉ đọc)" phải mở được bài nộp bài thi** với phần đầu riêng của bài thi (AC-15.5).
 - **008** — sở hữu công thức điểm xếp hạng (trung bình điểm bộ bài tập × 30 % + trung bình điểm bài thi × 70 %); nhận kết quả bài thi theo HV × lớp (AC-13.5): bài thi được tính cho HV khi đã nộp hoặc đã có "Không làm bài" (0); chưa nộp và chưa đóng thì không được tính (AC-13.6). Cần 008 quyết định cách xử lý: bài thi "Lưu trữ" (006 giữ điểm và gắn cờ), HV thuộc lớp chưa có bài thi nào được tính, lớp đã kết thúc.
 - **009** — có thể dùng kết quả bài thi (AC-13.5); MVP không bắt buộc hiển thị bài thi trên dashboard.
-- **011** — hạng của HV trên hồ sơ lấy từ 008; không cần thay đổi riêng cho 006.
+- **011** — hạng của HV trên hồ sơ lấy từ 008. **Từ V26-27, 011 sở hữu nhân vật cổ vũ của S08**: nhân vật gốc, trang phục, nhân vật mặc định và quy tắc ai được thấy nhân vật (011 REQ-16 – REQ-18); S08 chỉ đọc nhân vật đã lưu của chính HV đang làm bài (AC-17.1), không có dữ liệu mới nào về bạn cùng lớp (AC-17.4, NFR-14). 011 AC-18.1 được bổ sung S08 (chính HV, khi đang làm bài thi) — 011 vẫn `clarified`.
+- **008** — nhân vật cổ vũ vẽ giống nhân vật của HV trên sân khấu S09 (008 AC-7.8) và dùng cùng ngưỡng thiết bị yếu (008 AC-7.14); lựa chọn dừng / phát của S08 độc lập với S09 (AC-18.2). 008 không đổi.
+- **017** — trang bị HV mua chỉ thể hiện qua nhân vật đã lưu ở 011; S08 không đọc xu, Cửa hàng hay danh sách trang bị sở hữu.
+- **Phụ thuộc kỹ thuật (V26-27)** — danh sách phụ thuộc đã duyệt (`docs/steering/tech.md`) hiện chỉ cho phép thư viện 3D của S09 trên S09; kiến trúc sư ghi lý do dùng cho S08 trong plan 006 (cách làm thuộc plan, không thuộc spec).
+- **Nhân vật cổ vũ — kiểm thử (V26-27)** — cần ca kiểm thử mới cho AC-17.1 – AC-18.6 ở 390 px và 1280 px (có / không có 3D, giảm chuyển động); các ca và kịch bản đã lưu của 006 không đổi kỳ vọng, nhưng ca đo vị trí / kích thước phần tử của thanh đầu màn hình hoặc thẻ "Thời gian còn lại" cần chạy lại — `/module 006` cập nhật `test-cases.md`, QA (`/test-module 006`) cập nhật kịch bản. Prototype `specs/screen-flow-design.html` chưa có nhân vật cổ vũ trên S08 (spec thắng).
 - **002, 004, 010** — không phụ thuộc: bài thi không thuộc Giáo trình / Bài, không có trong T07, T18, T20, T21.
 - **Prototype** `specs/screen-flow-design.html` chưa có T10, T16, T22, S07, S08 cho mô hình mới; khi được bổ sung, câu chữ prototype là chuẩn theo V12-1 và spec được đồng bộ lại.
 - **007** — vẫn hoãn; 006 không phụ thuộc.
@@ -384,6 +428,21 @@ Nút "Thoát" của AC-10.6 – AC-10.9 là nút "Thoát" trên thanh đầu mà
 - Đã đóng ngày 2026-10-22 (không còn áp dụng với mô hình mới): Q-2 (xem đáp án sau khi công bố — stakeholder: đáp án và giải thích luôn hiển thị sau giờ đóng) và Q-4 (điểm của phiên bản bị thay thế — không còn khái niệm phiên bản). Q-1, Q-3 đã đóng ngày 2026-10-19.
 
 ## 12. Clarifications Log
+
+### Session 2026-11-02 (V26-27 nhân vật chibi cổ vũ cạnh đồng hồ)
+
+Yêu cầu người dùng (stakeholder canh, nguyên văn): "Trong phần bài thi thì cũng có 1 nhân vật chibi đứng kế bên thời gian đếm giờ nhảy cỗ vũ". Chi tiết dưới đây là đề xuất của orchestrator, ghi thành assumption để người dùng sửa khi duyệt lại. Thêm US-9, REQ-17 (AC-17.1 – AC-17.4), REQ-18 (AC-18.1 – AC-18.6), NFR-12 – NFR-14; §3, §7, §8, §9, §10 cập nhật; không AC / NFR cũ nào đổi câu chữ. 011 AC-18.1 bổ sung S08. Quyết định V26-27 trong `docs/steering/decisions.md`. 006 trở lại `clarified`, chờ duyệt lại.
+
+- Q: Màn hình nào, lúc nào? → A: Chỉ S08 ở chế độ thi (khi HV có lượt đang làm, AC-9.6); không ở S07 / sảnh, kết quả, thông báo nộp tự động hay màn hình GV (AC-17.1, AC-17.4). (source: user canh 2026-11-02 "trong phần bài thi … kế bên thời gian đếm giờ"; giới hạn ở chế độ thi là assumption — đồng hồ chỉ có khi đang làm bài)
+- Q: Nhân vật nào? → A: Nhân vật của chính HV đang làm bài — nhân vật đã lưu ở S10 (011), hoặc nhân vật mặc định của 011 khi chưa lưu; giống nhân vật của HV trên S09 (008 AC-7.8); không bao giờ là nhân vật của HV khác (AC-17.1, AC-17.4, NFR-14). (source: assumption — dùng lại nhân vật đã có của 011, không tạo dữ liệu mới; chỉ chính HV thấy nên không lộ gì cho bạn cùng lớp)
+- Q: Đặt ở đâu, lớn cỡ nào? → A: Liền cạnh đồng hồ (≤ 16 px) ở mọi nơi S08 hiển thị đồng hồ: thanh đầu màn hình khi hẹp hơn 1024 px, thẻ "Thời gian còn lại" của khung trái từ 1024 px; cao ≤ 64 px, nằm trong thanh / thẻ; không che và không làm đổi kích thước hay vị trí của đồng hồ, tên bài thi, câu hỏi, điều khiển trả lời, "Nộp bài", "Thoát", điều hướng câu, trạng thái lưu, bảng số câu (AC-17.1, AC-17.3). (source: assumption — bài thi là ưu tiên; khoảng cách 16 px và chiều cao 64 px để QA đo được)
+- Q: Chuyển động thế nào? Có đổi khi sắp hết giờ? → A: Lặp một động tác nhảy cổ vũ nhẹ tại chỗ; dưới 5 phút / 1 phút vẫn cùng động tác; không âm thanh, không lời nhắn, không bóng thoại, không thông báo (AC-17.2, §9). (source: assumption — giữ đơn giản, không làm HV phân tâm; cảnh báo thời gian vẫn chỉ do AC-9.4 đảm nhận)
+- Q: Dừng hoạt ảnh được không (WCAG 2.2.2)? → A: Chính nhân vật là một nút, tên truy cập "Dừng hoạt ảnh nhân vật" / "Phát hoạt ảnh nhân vật"; chạm / Enter / Space để dừng hoặc phát; tiêu điểm ở lại nhân vật; không đổi câu hay câu trả lời (AC-18.1, NFR-13). (source: assumption — không thêm nút riêng vào thanh đầu màn hình vốn đã chật ở 360 px)
+- Q: Lựa chọn dừng / phát có được nhớ? Chung với S09? → A: Nhớ trên thiết bị, cho mọi bài thi; **độc lập** với nút "Dừng / Phát hoạt ảnh" của S09 (AC-18.2). Thiết bị yêu cầu giảm chuyển động → đứng yên từ đầu, trừ khi HV đã chọn "Phát hoạt ảnh nhân vật" trên thiết bị đó (AC-18.3). (source: assumption — dùng chung với S09 cũng chấp nhận được nhưng buộc 008 đổi theo; độc lập giữ 008 nguyên vẹn; mặc định theo thiết bị như V26-14)
+- Q: Bài thi có chờ nhân vật không? → A: Không bao giờ: câu hỏi, đồng hồ, trả lời, tự lưu, chuyển câu, thoát, nộp và nộp tự động không chờ nhân vật; nhân vật chỉ bắt đầu tải sau khi câu hỏi hiển thị; đồng hồ, "Còn 5 phút" / "Còn 1 phút" và nộp tự động giữ nguyên (AC-18.4, NFR-12). (source: assumption — tính công bằng và an toàn của bài thi (NFR-1 – NFR-5) đứng trên trang trí)
+- Q: Không có 3D, tải lỗi, thiết bị yếu? → A: Không có 3D hoặc tải / chạy lỗi → không hiện gì, không hình thay thế, không thông báo lỗi (AC-18.5); dưới 20 khung hình/giây trong 3 giây liên tiếp → dừng, hình tĩnh, "Phát hoạt ảnh nhân vật", không ghi nhớ như lựa chọn của HV (AC-18.6). (source: assumption — cùng ngưỡng với S09 (008 AC-7.14); nhân vật là trang trí nên lỗi của nó không được làm HV lo lắng giữa giờ thi)
+- Q: Hiệu năng? → A: 0 byte của nhân vật trước khi câu hỏi hiển thị; NFR-4, NFR-5 vẫn đạt và p95 lưu / chuyển câu tăng ≤ 10 % khi nhân vật chuyển động; nhân vật p95 ≤ 3 giây sau câu hỏi; trung vị ≥ 30 khung hình/giây; tải thêm ≤ phần tải thêm của sân khấu S09 trên cùng thiết bị tham chiếu (NFR-12). (source: assumption — thiết bị và ngưỡng khung hình theo 008 NFR-9; 10 % là ngưỡng đo được cho "không ảnh hưởng")
+- Q: Thay đổi nhân vật trong lúc đang làm bài? → A: S08 đang mở giữ nhân vật cũ; nhân vật mới ở lần mở S08 kế tiếp (§8). (source: assumption — như 008 AC-7.15)
 
 ### Session 2026-11-01 (V26-7 bố cục máy tính của chế độ thi)
 
