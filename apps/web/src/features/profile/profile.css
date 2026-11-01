@@ -566,3 +566,8 @@
 .crop-actions > :first-child {
   margin-right: auto;
 }
+
+/* S12 "Quay lại" */
+.pf-back {
+  justify-self: start;
+}

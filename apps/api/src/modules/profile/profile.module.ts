@@ -16,6 +16,7 @@ import {
   ProfileController,
   ProfileDevController,
   ProfilePhotoController,
+  StudentProfileController,
 } from './profile.controller.js';
 import { ProfileFaults, ProfileService } from './profile.service.js';
 
@@ -41,6 +42,7 @@ export class ProfileModule implements NestModule {
         FigureController,
         PhotoController,
         ProfilePhotoController,
+        StudentProfileController,
         ...(options.devHelpers ? [ProfileDevController] : []),
       ],
       providers: [ProfileFaults, ProfileService, FigureService, Classmates, PhotoService],

@@ -37,6 +37,18 @@ export class ProfileController {
   }
 }
 
+/** 011 S12 "Hồ sơ học viên" for an HV viewer (REQ-8, REQ-10); a GV gets 404 here (A05, AC-10.5). */
+@Roles('HV')
+@Controller('students')
+export class StudentProfileController {
+  constructor(private readonly profile: ProfileService) {}
+
+  @Get(':id/profile')
+  get(@CurrentUser() p: AuthPrincipal, @Param('id') id: string) {
+    return this.profile.student(p, id);
+  }
+}
+
 /** 011 "Nhân vật của tôi" (REQ-16 … REQ-18): the HV's own figure only; GV → 404 (AC-18.2). */
 @Roles('HV')
 @Controller('me/figure')

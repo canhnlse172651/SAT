@@ -1,7 +1,8 @@
-import { Global, Injectable, Module } from '@nestjs/common';
+import { Global, Inject, Injectable, Logger, Module } from '@nestjs/common';
 import { InjectModel, MongooseModule } from '@nestjs/mongoose';
 import { photoUrl } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
+import { FILE_STORAGE, type FileStorage } from '../../common/ports/index.js';
 import { scoped } from '../../common/tenancy/scoped.js';
 import { PROFILE_MODEL, type PhotoRef, type ProfileDoc, profileSchema } from './profile.model.js';
 
@@ -46,11 +47,35 @@ export class FiguresReader {
   }
 }
 
+/**
+ * 011 AC-11.4, AC-18.3: a deleted HV's profile — photos and figure — goes at once (called by 003's `onStudentDeleted`).
+ */
+@Injectable()
+export class ProfilePurge {
+  private readonly log = new Logger('profile');
+
+  constructor(
+    @InjectModel(PROFILE_MODEL) private readonly profiles: Model<ProfileDoc>,
+    @Inject(FILE_STORAGE) private readonly files: FileStorage,
+  ) {}
+
+  async purge(workspaceId: string, userId: string): Promise<void> {
+    if (!Types.ObjectId.isValid(userId)) return;
+    const scope = scoped(this.profiles, workspaceId);
+    const row = await scope.findOne({ userId: new Types.ObjectId(userId) }).lean<ProfileDoc>();
+    if (!row) return;
+    await scope.deleteMany({ userId: new Types.ObjectId(userId) });
+    for (const fileId of [row.avatar?.fileId, row.cover?.fileId])
+      if (fileId) await this.files.delete(fileId).catch(() => undefined);
+    this.log.log({ action: 'profile.purge', result: 'ok' });
+  }
+}
+
 /** 011's data shared with 008 and 003 (global, like 003's ports). */
 @Global()
 @Module({
   imports: [MongooseModule.forFeature([{ name: PROFILE_MODEL, schema: profileSchema }])],
-  providers: [FiguresReader],
-  exports: [FiguresReader, MongooseModule],
+  providers: [FiguresReader, ProfilePurge],
+  exports: [FiguresReader, ProfilePurge, MongooseModule],
 })
 export class ProfileFiguresModule {}

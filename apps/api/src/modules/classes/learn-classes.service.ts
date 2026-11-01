@@ -44,6 +44,7 @@ import {
   type LearningRecord,
 } from './classes.ports.js';
 import { MembersService, isActivated } from './members.service.js';
+import { FiguresReader } from '../profile/figures.module.js';
 
 /** A missing or invisible Bài / item of a class the HV is in: A05 with a way back to S02 (AC-17.5). */
 const notVisible = (classId: string) =>
@@ -51,7 +52,10 @@ const notVisible = (classId: string) =>
 
 /** S01 order: Đang học (latest start first), Sắp bắt đầu (nearest first), Đã kết thúc (latest end first). */
 const RANK: Record<ClassStatus, number> = { active: 0, upcoming: 1, ended: 2 };
-const byS01Order = (a: MyClassCard, b: MyClassCard) =>
+export const byS01Order = (
+  a: Pick<MyClassCard, 'status' | 'startDate' | 'endDate'>,
+  b: Pick<MyClassCard, 'status' | 'startDate' | 'endDate'>,
+) =>
   RANK[a.status] - RANK[b.status] ||
   (a.status === 'active'
     ? b.startDate.localeCompare(a.startDate)
@@ -71,6 +75,7 @@ export class LearnClassesService {
     private readonly access: ClassAccess,
     private readonly curricula: CurriculumReader,
     private readonly roster: MembersService,
+    private readonly profiles: FiguresReader,
   ) {}
 
   private async myRecords(p: AuthPrincipal, classId: string): Promise<LearningRecord[]> {
@@ -126,6 +131,47 @@ export class LearnClassesService {
     return { items: items.sort(byS01Order) };
   }
 
+  /**
+   * 011 S12 (AC-8.2, AC-8.4, AC-11.6): `studentId`'s progress "Bộ bài tập x/y" in each of `docs` (classes the viewer shares
+   * with them), computed exactly like their own S01 / S02 (AC-2.5), in S01 order.
+   */
+  async classesOf(
+    workspaceId: string,
+    studentId: string,
+    docs: readonly ClassDoc[],
+  ): Promise<MyClassCard[]> {
+    if (!docs.length) return [];
+    const today = todayOf(this.clock);
+    const curricula = await this.curricula.summaries(
+      workspaceId,
+      docs.map((d) => d.curriculumId),
+    );
+    const items = await Promise.all(
+      docs.map(async (c): Promise<MyClassCard> => {
+        const status = statusOf(c, today);
+        const cur = curricula.get(String(c.curriculumId));
+        let progress = null;
+        if (status !== 'upcoming') {
+          const units = visibleUnits(c, await this.curricula.lessons(workspaceId, c.curriculumId));
+          const records = await this.learning.records(workspaceId, String(c._id), {
+            studentIds: [studentId],
+          });
+          progress = classProgress(c, units, this.submittedOf(records));
+        }
+        return {
+          id: String(c._id),
+          name: c.name,
+          status,
+          startDate: c.startDate,
+          endDate: c.endDate ?? null,
+          curriculum: { name: cur?.name ?? '', hsk: cur?.hsk ?? 1 },
+          progress,
+        };
+      }),
+    );
+    return items.sort(byS01Order);
+  }
+
   /** AC-13.1 … AC-13.8, AC-14.3, AC-20.1 */
   async myClass(p: AuthPrincipal, classId: string): Promise<MyClassPage> {
     const v = await this.access.view(p, classId);
@@ -176,10 +222,14 @@ export class LearnClassesService {
     );
     const me = roster.filter((r) => r.student.id === p.userId);
     const others = roster.filter((r) => r.student.id !== p.userId);
+    const avatars = await this.profiles.avatars(
+      p.workspaceId,
+      roster.map((r) => r.student.id),
+    );
     return [...me, ...others].map((r) => ({
       id: r.student.id,
       displayName: r.student.displayName,
-      avatarUrl: null,
+      avatarUrl: avatars.get(r.student.id) ?? null,
       me: r.student.id === p.userId,
     }));
   }

@@ -1,95 +1,16 @@
-import {
-  PROFILE_MESSAGES as M,
-  type PhotoKind,
-  type ProfileClass,
-  RANKING_MESSAGES,
-  classLine,
-  formatScore,
-  formatDay,
-} from '@sat/shared';
+import { PROFILE_MESSAGES as M, type PhotoKind, classLine } from '@sat/shared';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
-import { Button, ErrorState, HskBadge, Icon, Skeleton } from '../../components';
+import { Button, ErrorState, Icon, Skeleton } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { LogoutButton } from '../account/LogoutButton';
 import { PasswordScreen } from '../account/PasswordScreen';
 import { Notice } from '../auth/Notice';
-import { ClassStatusChip } from '../classes/ClassBits';
-import { classRankingPath, myClassPath } from '../classes/paths';
+import { ClassRow } from './ClassRow';
 import { FigureSection } from './FigureSection';
 import { PhotoSheet } from './PhotoSheet';
 import { ProfileHeader } from './ProfileHeader';
 import { useProfileStore } from './profile-store';
 import './profile.css';
-
-/** One class of "Lớp đang học" (AC-2.1 … AC-2.4, AC-3.1, AC-3.2, AC-3.4). */
-function ClassRow({ c, onRetry }: { c: ProfileClass; onRetry?: () => void }) {
-  const p = c.progress;
-  const pct = p && p.total > 0 ? Math.round((p.done / p.total) * 100) : null;
-  return (
-    <li className="pf-class">
-      <div className="pf-class__top">
-        <Link className="pf-class__name" to={myClassPath(c.id)}>
-          {c.name}
-        </Link>
-        <ClassStatusChip status={c.status} />
-      </div>
-      <p className="pf-class__cur small muted">
-        <span>{c.curriculum.name}</span>
-        <HskBadge level={c.curriculum.hsk} />
-      </p>
-      {c.status === 'upcoming' ? (
-        <p className="pf-class__line small">Bắt đầu ngày {formatDay(c.startDate)}</p>
-      ) : (
-        <>
-          <div className="pf-class__stats">
-            {pct === null ? (
-              <span className="pf-stat">
-                <b className="num">—</b>
-                <span className="small muted">{M.noExercise}</span>
-              </span>
-            ) : (
-              <span className="pf-stat">
-                <b className="num">{pct}%</b>
-                <span className="small muted num">
-                  Bộ bài tập {p?.done}/{p?.total}
-                </span>
-              </span>
-            )}
-            {c.standing ? (
-              <span className="pf-stat">
-                <b className="num">{formatScore(c.standing.score)} điểm</b>
-                <span className="small muted num">
-                  {c.standing.rank
-                    ? RANKING_MESSAGES.position(c.standing.rank, c.standing.total)
-                    : 'Chưa có hạng'}
-                </span>
-              </span>
-            ) : (
-              <span className="pf-stat pf-stat--error">
-                <span className="small">{M.standingsError}</span>
-                {onRetry && (
-                  <Button variant="ghost" size="sm" onClick={onRetry}>
-                    Thử lại
-                  </Button>
-                )}
-              </span>
-            )}
-          </div>
-          {pct !== null && (
-            <span className="pf-bar" aria-hidden="true">
-              <span style={{ width: `${pct}%` }} />
-            </span>
-          )}
-          <Link className="pf-class__rank small" to={classRankingPath(c.id)}>
-            Xem xếp hạng
-            <Icon name="fwd" size={14} />
-          </Link>
-        </>
-      )}
-    </li>
-  );
-}
 
 /**
  * S10 "Hồ sơ của tôi" (011): a full-width personal wall — header with cover, avatar, name and class line (REQ-15), the

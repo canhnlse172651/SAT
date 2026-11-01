@@ -9,6 +9,7 @@ import type { CurriculumClasses } from '../curriculum/curriculum.ports.js';
 import { statusOf, todayOf } from './class-status.js';
 import { CLASS_MODEL, type ClassDoc, MEMBER_MODEL, type MemberDoc } from './classes.model.js';
 import { logClass } from './classes.log.js';
+import { ProfilePurge } from '../profile/figures.module.js';
 import {
   CLASS_EXAMS,
   CLASS_LEARNING,
@@ -92,6 +93,7 @@ export class ClassStudentLinks implements StudentLinks {
     @InjectModel(MEMBER_MODEL) private readonly members: Model<MemberDoc>,
     @Inject(CLASS_LEARNING) private readonly learning: ClassLearning,
     @Inject(CLASS_EXAMS) private readonly exams: ClassExams,
+    private readonly profiles: ProfilePurge,
   ) {}
 
   async classCounts(workspaceId: string, studentIds: readonly string[]) {
@@ -119,6 +121,8 @@ export class ClassStudentLinks implements StudentLinks {
     await scope.deleteMany({ studentId: sid });
     await this.learning.purgeStudent(workspaceId, studentId);
     await this.exams.purgeStudent(workspaceId, studentId);
+    // 011 AC-11.4, AC-18.3: photos and figure go with the account.
+    await this.profiles.purge(workspaceId, studentId);
     if (active.length)
       await scoped(this.classes, workspaceId).updateMany(
         { _id: { $in: active.map((m) => m.classId) }, memberCount: { $gt: 0 } },

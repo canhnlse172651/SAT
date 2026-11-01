@@ -27,7 +27,7 @@ AC-12.3 wait for 009 to build T15 (plan.md); T006 covers them on T11.
 
 ## Phase 5: Classmates' profiles (US-5, US-6, US-8)
 
-- [ ] T005 REQ-8 REQ-9 REQ-10 REQ-11 S12 "Hồ sơ học viên": header and "Lớp học chung (n)" with the classmate's progress / score / rank, "Quay lại" to the opener, entries from S09 and S02 "Thành viên" (self → S10), common-class rule and one A05 for every refusal, sign-in return, membership / lock / delete / ended-class / hidden-content effects, purge on delete (AC-8.1, AC-8.2, AC-8.3, AC-8.4, AC-8.5, AC-8.6, AC-9.1, AC-9.2, AC-9.3, AC-9.4, AC-9.5, AC-10.1, AC-10.2, AC-10.3, AC-10.4, AC-10.5, AC-10.6, AC-11.1, AC-11.2, AC-11.3, AC-11.4, AC-11.5, AC-11.6, AC-18.3) — files: `apps/api/src/modules/profile/*`, `apps/api/src/modules/classes/learn-classes.service.ts`, `apps/web/src/features/profile/*`, `apps/web/src/features/classes/MembersSheet.tsx`
+- [x] T005 REQ-8 REQ-9 REQ-10 REQ-11 S12 "Hồ sơ học viên": header and "Lớp học chung (n)" with the classmate's progress / score / rank, "Quay lại" to the opener, entries from S09 and S02 "Thành viên" (self → S10), common-class rule and one A05 for every refusal, sign-in return, membership / lock / delete / ended-class / hidden-content effects, purge on delete (AC-8.1, AC-8.2, AC-8.3, AC-8.4, AC-8.5, AC-8.6, AC-9.1, AC-9.2, AC-9.3, AC-9.4, AC-9.5, AC-10.1, AC-10.2, AC-10.3, AC-10.4, AC-10.5, AC-10.6, AC-11.1, AC-11.2, AC-11.3, AC-11.4, AC-11.5, AC-11.6, AC-18.3) — files: `apps/api/src/modules/profile/*`, `apps/api/src/modules/classes/learn-classes.service.ts`, `apps/web/src/features/profile/*`, `apps/web/src/features/classes/MembersSheet.tsx`
 
 ## Phase 6: Photos for the GV (US-7)
 
