@@ -476,6 +476,10 @@
   align-items: center;
   gap: var(--sp-3);
 }
+/* a little higher, beside the title (no layout change: the title sits on the left, the card keeps its size) */
+.xm-panel__time .xm-cheer {
+  transform: translateY(-16px);
+}
 .xm-timer--warn {
   border-color: var(--warn-line);
   background: var(--warn-soft);
