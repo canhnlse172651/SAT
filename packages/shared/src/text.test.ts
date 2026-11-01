@@ -15,7 +15,7 @@ describe('text', () => {
   });
 });
 
-describe('shortName (008 V26-25: the name in a stage bubble)', () => {
+describe('shortName (008 V26-26: the name in a stage bubble)', () => {
   it('is the given name without diacritics, then the initials of the other words from the nearest back', () => {
     expect(shortName('Nguyễn Linh Cảnh')).toBe('CanhLN');
     expect(shortName('Nguyễn Văn An')).toBe('AnVN');
@@ -24,8 +24,8 @@ describe('shortName (008 V26-25: the name in a stage bubble)', () => {
   it('takes every other word of a longer name', () => {
     expect(shortName('Nguyễn Thị Minh Khai')).toBe('KhaiMTN');
   });
-  it('folds đ / Đ and upper-cases the initials', () => {
-    expect(shortName('đỗ đức đạt')).toBe('datDD');
+  it('folds đ / Đ and upper-cases the first letter of the given name and the initials (AC-7.28)', () => {
+    expect(shortName('đỗ đức đạt')).toBe('DatDD');
     expect(shortName('Đặng Ngọc Lan')).toBe('LanND');
   });
   it('keeps a one-word name and ignores extra spaces', () => {

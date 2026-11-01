@@ -150,7 +150,7 @@ export class ScoringService {
       ),
     ]);
     // V26-19 (AC-7.9 … AC-7.11, NFR-7): the first three rows on the podium; every other HV of N in class-join order, with
-    // the figure, whether it is the viewer and — for the bubble over the head (V26-24, AC-7.12) — the short name (V26-25) and
+    // the figure, whether it is the viewer and — for the bubble over the head (V26-24, AC-7.12) — the short name (V26-26) and
     // Điểm xếp hạng (0 when unranked); never an id, email, avatar or rank.
     const podium = top.slice(0, 3);
     const onPodium = new Set(podium.map((r) => r.student.id));

@@ -136,7 +136,7 @@ and a little in front), like a real crowd: each floor cell offers one place at a
 and resize), places nearest the podium go first with some random slack, each figure faces a slightly different way, and a place is skipped whenever a figure would be hidden by the podium, a top-3 figure,
 a label or another figure, so every outfit shows whole; the camera zooms to fit. On a narrow stage the rank-1 label rises
 above the other two. V26-24: every crowd figure carries a small surface bubble
-(`--fs-2xs`, max 88 px, 84 px on a stage under 560 px; V26-25 short name "CanhLN" = given name without diacritics +
+(`--fs-2xs`, max 88 px, 84 px on a stage under 560 px; V26-26 short name "CanhLN" = given name without diacritics +
 initials of the other words, `shortName` in @sat/shared; the viewer's in `--me-wash` / `--me-line`) with the name (cut with
 "…", "(bạn)" always whole) and "x,x điểm"; the layout keeps each bubble's room free, so nothing overlaps. Below 900 px of
 stage width the zoom fills the width (26–40 px per unit), the crowd stands in front of the podium first (top 3 at the

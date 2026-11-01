@@ -25,7 +25,7 @@ const foldDiacritics = (value: string): string =>
     .normalize('NFC');
 
 /**
- * The short name in a bubble on the S09 stage (008 V26-25): the given name (last word) without diacritics, then the
+ * The short name in a bubble on the S09 stage (008 V26-26): the given name (last word) without diacritics, then the
  * upper-case initials of the other words from the nearest back — "Nguyễn Linh Cảnh" → "CanhLN", "Nguyễn Văn An" → "AnVN".
  */
 export function shortName(fullName: string): string {
@@ -35,5 +35,5 @@ export function shortName(fullName: string): string {
     .reverse()
     .map((w) => w.charAt(0).toUpperCase())
     .join('');
-  return given + initials;
+  return given.charAt(0).toUpperCase() + given.slice(1) + initials;
 }
