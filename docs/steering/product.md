@@ -46,6 +46,7 @@ Exactly two roles: GV and HV. No super-admin, no centre, no public self-registra
 | 014 | Luyện nghe & nói — native audio, listening questions, record & replay, scripted role-play | ✅ (pronunciation/tone scoring, AI role-play: phase 2) |
 | 015 | Thi thử HSK — practice by skill, chapter tests, full mock tests, auto-graded, error statistics | ✅ (writing/speaking sections: phase 2) |
 | 016 | Kho nội dung tự học — the GV's own self-study library per workspace (starter HSK set pre-loaded), screens T23–T27 | ✅ |
+| 017 | Trò chơi, xu & Cửa hàng — 3D endless runner with the HV's own chibi answering Chinese questions from Kho tự học, xu wallet with a daily cap, Store selling chibi outfits, owned items worn via 011 "Nhân vật của tôi"; "Chế độ đơn giản" without 3D; screens S22–S24 | ✅ (Tự học, HV only — added 2026-11-02, V26-25; spec draft) |
 
 ## Content model and rules that shape every module
 
@@ -60,7 +61,8 @@ Exactly two roles: GV and HV. No super-admin, no centre, no public self-registra
 - **Manual editing**: one edit-only screen T07 with tabs Bài học | Bài tập; per-item save. **Student view** (T21) only from the Bài list.
 - **AI generation**: T18 right panel (upload PDF/Word + "Mô tả ngắn") → T20 review (Xem trước / Chỉnh sửa per section) → **"Duyệt" = publish and replace** that section (sets with submissions are archived, points kept). Covers ≥ 80 % of the document's knowledge, never above its HSK level. Nothing reaches HV before approval.
 - **Accounts**: GV enters HV email (single or Excel) → "Kích hoạt" → system emails a random password. No forced change at first login.
-- **Tự học (012–015) is for HV only** and class-independent: every activated HV of the workspace can use it. Content comes from the GV's **Kho tự học** (016, T23–T27): a starter HSK set copied into each workspace, then edited/extended/hidden by the GV. The GV manages but does not use Tự học. HV progress is private, never shown to the GV individually, never part of class ranking or dashboards.
+- **Tự học (012–015, 017) is for HV only** and class-independent: every activated HV of the workspace can use it. Content comes from the GV's **Kho tự học** (016, T23–T27): a starter HSK set copied into each workspace, then edited/extended/hidden by the GV. The GV manages but does not use Tự học. HV progress is private, never shown to the GV individually, never part of class ranking or dashboards.
+- **Game, xu & chibi outfits (017, V26-25)**: playing the 3D runner (or its "Chế độ đơn giản") practises Kho tự học vocabulary and earns **xu** (daily cap); xu buy outfit items in the Store; owned items are permanent and worn through the 011 "Nhân vật của tôi" modal. Only base Nam / Nữ, skin colour, hair and a basic outfit are free. Xu, purchases and runs are private to the HV — never shown to the GV, never in ranking (008) or dashboards (009); classmates only see the figure on S09.
 - **Workspace isolation**: another GV's data or a missing item always shows the same "Không tìm thấy nội dung" (A05).
 
 ## Domain Glossary
@@ -72,7 +74,9 @@ Exactly two roles: GV and HV. No super-admin, no centre, no public self-registra
 | Bài | Lesson unit with the 2 sections |
 | Bước học / Khối | Learning step / content block in the Bài học section |
 | Bộ bài tập | Exercise set in the Bài tập section; one attempt per HV per class |
-| Kho nội dung tự học ("Kho tự học" in the GV sidebar) | The GV's per-workspace self-study library (016, T23–T27), seeded from the starter HSK set; feeds the HV Tự học screens S13–S20 |
+| Kho nội dung tự học ("Kho tự học" in the GV sidebar) | The GV's per-workspace self-study library (016, T23–T27), seeded from the starter HSK set; feeds the HV Tự học screens S13–S20 and the game (017, S22–S24) |
+| Xu | In-game coins of one HV (017): earned by playing (daily cap), spent in the Store (Cửa hàng) on chibi outfit items; private, never part of any score |
+| Trang bị | A purchasable chibi outfit item (nón, áo, quần / váy, phụ kiện, giày dép) owned by an HV once bought with xu; worn via 011 "Nhân vật của tôi" |
 | Bài thi | Standalone timed exam in the GV workspace, assigned to classes, one schedule; one attempt per HV; score 0–100 |
 | Hạn nộp | Per-class deadline of an exercise set (23:59 Vietnam time) |
 | Đã làm / Chưa làm / Nộp muộn / Quá hạn | Tracking states of an HV for a set |
