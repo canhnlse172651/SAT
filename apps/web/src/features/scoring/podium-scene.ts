@@ -198,12 +198,27 @@ interface Box {
 }
 const overlaps = (a: Box, b: Box) => a.u0 < b.u1 && b.u0 < a.u1 && a.v0 < b.v1 && b.v0 < a.v1;
 
+/** A stable pseudo-random number in [0, 1) for two integers: the same place jitters the same on every load and resize. */
+function hash(i: number, j: number): number {
+  const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+interface Place {
+  u: number;
+  v: number;
+  d: number;
+}
+/** Candidate places by band (key: reach | depth); they do not depend on the zoom, so the fit search reuses them. */
+const placeCache = new Map<string, Place[]>();
+
 /**
- * Where the crowd stands (AC-7.10, V26-23): on the floor all around the podium — beside it, behind it and in front of it —
- * in staggered rows across a band of half-width `half`, the places nearest the podium (`core`) first, in class-join
- * order. A place is skipped when the figure would hide behind, or hide, the podium, a podium figure, a label or another
- * figure (`blocked`), so every outfit shows whole. `meTag` is the extra height the viewer's "Bạn" tag needs. Returns the
- * feet points on the screen plane and the boxes taken.
+ * Where the crowd stands (AC-7.10, V26-23): loosely scattered on the floor all around the podium — beside it, behind it and a
+ * little in front of it — like a real crowd, within a band of half-width `half`. Each small cell of the floor offers one
+ * place at a fixed random point; places are taken nearest the podium (`core`) first, with a little random slack so the
+ * ring is uneven, in class-join order. A place is skipped when its figure (plus a small gap) would hide behind, or hide,
+ * the podium, a podium figure, a label or another figure (`blocked`), so every outfit shows whole. `meTag` is the extra
+ * height the viewer's "Bạn" tag needs. Returns the feet points on the screen plane and the boxes taken.
  */
 function arrangeCrowd(
   count: number,
@@ -215,10 +230,12 @@ function arrangeCrowd(
 ): { spots: { u: number; v: number }[]; boxes: Box[] } {
   const w = CROWD_BOX_W * CROWD_SCALE;
   const hgt = CROWD_BOX_H * CROWD_SCALE * COS;
-  // staggered: same-row neighbours two boxes apart, the next row half a step over, so diagonal neighbours never overlap
-  const gap = 2 * (w + CROWD_GAP_U);
-  const dv = (hgt + CROWD_GAP_V) / 2;
+  const cu = w * 0.7;
+  const cv = hgt * 0.45;
   const reach = half - w / 2;
+  const front = -FRONT_ROWS * ((hgt + CROWD_GAP_V) / 2);
+  const pu = CROWD_GAP_U / 2;
+  const pv = CROWD_GAP_V / 2;
   /** How far a place is from the podium (sideways counts a little less, so the ring is wider than tall). */
   const away = (u: number, v: number) => {
     const mid = v + hgt / 2;
@@ -226,30 +243,37 @@ function arrangeCrowd(
     const dy = Math.max(0, core.v0 - mid, mid - core.v1);
     return Math.hypot(dx, dy * 1.25);
   };
-  for (let back = 8; ; back += 6) {
-    const places: { u: number; v: number; d: number }[] = [];
-    for (let row = -FRONT_ROWS; row <= back; row += 1) {
-      const v = row * dv;
-      const off = Math.abs(row) % 2 ? gap / 2 : 0;
-      for (let u = off; u <= reach + 1e-6; u += gap) {
-        places.push({ u, v, d: away(u, v) });
-        if (u > 1e-6) places.push({ u: -u, v, d: away(u, v) });
+  for (let depth = 8 * hgt; ; depth += 6 * hgt) {
+    const key = `${reach.toFixed(3)}|${depth.toFixed(3)}|${core.v1.toFixed(3)}`;
+    let places = placeCache.get(key);
+    if (!places) {
+      places = [];
+      const nu = Math.floor(reach / cu);
+      for (let iv = Math.ceil(front / cv); iv * cv <= depth; iv += 1) {
+        for (let iu = -nu; iu <= nu; iu += 1) {
+          const u = Math.max(-reach, Math.min(reach, (iu + hash(iu, iv) - 0.5) * cu));
+          const v = (iv + hash(iv + 17, iu - 3) - 0.5) * cv;
+          places.push({ u, v, d: away(u, v) + hash(iu * 3 + 1, iv * 7 + 2) * w * 0.9 });
+        }
       }
+      places.sort((p, q) => p.d - q.d || p.v - q.v || p.u - q.u);
+      if (placeCache.size > 64) placeCache.clear();
+      placeCache.set(key, places);
     }
-    places.sort((p, q) => p.d - q.d || Math.abs(p.u) - Math.abs(q.u) || p.v - q.v || p.u - q.u);
     const spots: { u: number; v: number }[] = [];
     const boxes: Box[] = [];
-    const taken = [...blocked];
+    const taken: Box[] = [...blocked];
     for (const { u, v } of places) {
       if (spots.length >= count) break;
       const tag = spots.length === meIndex ? meTag : 0;
       const box = { u0: u - w / 2, u1: u + w / 2, v0: v, v1: v + hgt + tag };
-      if (taken.some((t) => overlaps(t, box))) continue;
+      const room = { u0: box.u0 - pu, u1: box.u1 + pu, v0: box.v0 - pv, v1: box.v1 + pv };
+      if (taken.some((t) => overlaps(t, room))) continue;
       spots.push({ u, v });
       boxes.push(box);
-      taken.push(box);
+      taken.push(room);
     }
-    if (spots.length >= count || back > 400) return { spots, boxes };
+    if (spots.length >= count || depth > 400) return { spots, boxes };
   }
 }
 
@@ -543,8 +567,8 @@ export function mountPodium(
       m.scale = CROWD_SCALE;
       m.body.position.set(m.x, 0, m.z);
       m.body.scale.setScalar(m.scale);
-      // face the viewer, turned a little towards the podium
-      m.body.rotation.y = Math.atan2(-m.x, 16) * 0.6;
+      // face the viewer, turned a little towards the podium, each a bit differently
+      m.body.rotation.y = Math.atan2(-m.x, 16) * 0.6 + (hash(i, 91) - 0.5) * 0.8;
       m.blob.position.set(m.x + 0.1, 0.004, m.z + 0.05);
       m.blob.scale.set(1.3 * m.scale, 0.7 * m.scale, 1);
     });
