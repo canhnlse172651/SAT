@@ -15,6 +15,7 @@ import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react
 import { Button, ConfirmDialog, Dialog, ErrorState, Icon, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { ShellHeaderExtra } from '../../layouts/shell-header';
+import { WIDE_QUERY, useMediaQuery } from '../../lib/use-media-query';
 import { NOT_FOUND_PATH } from '../../lib/home-path';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
@@ -296,6 +297,8 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
   // V26-4 (AC-9.6, AC-9.11): the exam mode lasts while the attempt is in progress here.
   const inProgress = !autoAt && !done;
   useShellFocus(inProgress);
+  // V26-7 (AC-9.13 … AC-9.16): from 1024 px the top bar, the left panel and the question card; below it the V26-4 bars.
+  const wide = useMediaQuery(WIDE_QUERY);
 
   // AC-10.6 … AC-10.9: every way out of S08 (the "Thoát" button, the browser / phone back action) asks first; confirming
   // leaves without a second warning (AC-10.7). Unsaved answers are named in the same dialog (AC-10.5).
@@ -313,8 +316,9 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
   }, [unsaved]);
 
   // NFR-11: where keyboard focus goes after moving between questions.
-  const [board, setBoard] = useState(false);
+  const [boardOpen, setBoardOpen] = useState(false);
   const footRef = useRef<HTMLDivElement>(null);
+  const posHeading = useRef<HTMLHeadingElement>(null);
   const questionRef = useRef<HTMLDivElement>(null);
   const moved = useRef<'prev' | 'next' | 'board' | null>(null);
   const count = attempt?.questions.length ?? 0;
@@ -323,7 +327,8 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
     moved.current = null;
     if (how === 'board') questionRef.current?.focus();
     else if ((how === 'prev' && index === 0) || (how === 'next' && index >= count - 1))
-      footRef.current?.querySelector<HTMLElement>('.xm-foot__pos')?.focus();
+      // The card heading from 1024 px (V26-7), the "Câu <n>/<tổng>" button below it.
+      (posHeading.current ?? footRef.current?.querySelector<HTMLElement>('.xm-foot__pos'))?.focus();
   }, [index, count]);
 
   if (!attempt) return <Skeleton height={320} />;
@@ -348,19 +353,88 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
     go(to);
   };
 
+  const wideMode = inProgress && wide;
+  const answered = states.filter((x) => x === 'complete').length;
+  /* AC-9.9 / AC-9.14: the same board in the phone popup and in the "Câu hỏi" card of the left panel. */
+  const boardNav = (
+    <nav className="ex-board xm-board" aria-label="Bảng số câu">
+      {qs.map((x, k) => (
+        <button
+          key={x.id}
+          type="button"
+          className={
+            'ex-board__no ex-board__no--' + states[k] + (k === index ? ' ex-board__no--now' : '')
+          }
+          aria-label={'Câu ' + (k + 1) + ' · ' + BOARD[states[k] ?? 'none']}
+          aria-current={k === index ? 'step' : undefined}
+          data-autofocus={(!wideMode && k === index) || undefined}
+          onClick={() => {
+            setBoardOpen(false);
+            move(k, 'board');
+          }}
+        >
+          {k + 1}
+        </button>
+      ))}
+    </nav>
+  );
+  const saveStatus = (
+    <p className="xm-foot__status muted" role="status" aria-live="polite">
+      {offline
+        ? M.unsaved(pending.length)
+        : saveState === 'saving'
+          ? M.saving
+          : savedAt
+            ? M.savedAtHms(formatVnHms(savedAt))
+            : ''}
+    </p>
+  );
+  const prevButton = (
+    <Button variant="outline" disabled={index === 0} onClick={() => move(index - 1, 'prev')}>
+      ‹ Câu trước
+    </Button>
+  );
+  const nextButton = (
+    <Button
+      variant="outline"
+      disabled={index >= qs.length - 1}
+      onClick={() => move(index + 1, 'next')}
+    >
+      Câu sau ›
+    </Button>
+  );
+  const submitButton = (
+    <Button disabled={frozen || submitting} onClick={() => setConfirming(true)}>
+      <Icon name="send" size={16} />
+      Nộp bài
+    </Button>
+  );
+
   return (
-    <div className={inProgress ? 'xm-take xm-take--focus' : 'xm-take'} data-screen="S08">
-      {inProgress ? (
+    <div
+      className={
+        'xm-take' + (inProgress ? ' xm-take--focus' : '') + (wideMode ? ' xm-take--wide' : '')
+      }
+      data-screen="S08"
+    >
+      {wideMode ? (
+        /* AC-9.13: "Thoát" and the screen name across the window. */
+        <header className="xm-bar xm-bar--wide">
+          <Button variant="ghost" className="xm-bar__exit" onClick={() => navigate(myExamsPath)}>
+            <Icon name="back" size={18} />
+            Thoát
+          </Button>
+          <h1 className="xm-bar__name">Làm bài thi</h1>
+        </header>
+      ) : inProgress ? (
+        /* AC-9.7 (below 1024 px): name, countdown, "Nộp bài", "Thoát". */
         <header className="xm-bar">
           <h1 className="xm-bar__name" title={name}>
             {name}
           </h1>
           {timer}
           <div className="xm-bar__acts">
-            <Button disabled={frozen || submitting} onClick={() => setConfirming(true)}>
-              <Icon name="send" size={16} />
-              Nộp bài
-            </Button>
+            {submitButton}
             <Button
               variant="outline"
               className="xm-bar__exit"
@@ -380,7 +454,38 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
         </ShellHeaderExtra>
       )}
 
+      {wideMode && (
+        /* AC-9.14: the left panel — name, countdown, the board with "Đã trả lời". */
+        <aside className="xm-side" aria-label="Thông tin bài thi">
+          <section className="xm-side__card">
+            <h2 className="xm-side__title">Bài thi</h2>
+            <p className="xm-side__name">{name}</p>
+          </section>
+          <section className="xm-side__card">
+            <h2 className="xm-side__title">Thời gian còn lại</h2>
+            {timer}
+          </section>
+          <section className="xm-side__card xm-side__card--board">
+            <h2 className="xm-side__title">Câu hỏi</h2>
+            {boardNav}
+            <p className="xm-side__count small muted">
+              Đã trả lời {answered}/{qs.length} câu
+            </p>
+          </section>
+        </aside>
+      )}
+
       <div className={q?.type === 'reading' ? 'xm-scroll xm-scroll--reading' : 'xm-scroll'}>
+        {wideMode && (
+          /* AC-9.16: "Câu trước" · the heading "Câu <n>/<tổng>" · "Câu sau". */
+          <div className="xm-card__head">
+            {prevButton}
+            <h2 className="xm-card__pos" ref={posHeading} tabIndex={-1}>
+              Câu {index + 1}/{qs.length}
+            </h2>
+            {nextButton}
+          </div>
+        )}
         {autoAt && (
           <div className="cls-callout cls-callout--warn xm-take__notice" role="alert">
             <p className="strong">{M.autoSubmitted(autoAt)}</p>
@@ -425,62 +530,40 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
             />
           </div>
         )}
+        {wideMode && (
+          /* AC-9.16: the save state and "Nộp bài" at the foot of the card. */
+          <div className="xm-card__foot">
+            {saveStatus}
+            {submitButton}
+          </div>
+        )}
       </div>
 
-      {/* AC-9.8: save state, "Câu <n>/<tổng>" (opens the board, AC-9.9), "Câu trước" / "Câu sau". */}
-      <div className="xm-foot" ref={footRef}>
-        <p className="xm-foot__status muted" role="status" aria-live="polite">
-          {offline
-            ? M.unsaved(pending.length)
-            : saveState === 'saving'
-              ? M.saving
-              : savedAt
-                ? M.savedAtHms(formatVnHms(savedAt))
-                : ''}
-        </p>
-        <Button
-          variant="ghost"
-          className="xm-foot__pos"
-          aria-haspopup="dialog"
-          onClick={() => setBoard(true)}
-        >
-          Câu {index + 1}/{qs.length}
-          <Icon name="down" size={16} />
-        </Button>
-        <div className="xm-foot__nav">
-          <Button variant="outline" disabled={index === 0} onClick={() => move(index - 1, 'prev')}>
-            ‹ Câu trước
-          </Button>
+      {!wideMode && (
+        /* AC-9.8 (below 1024 px): save state, "Câu <n>/<tổng>" (opens the board, AC-9.9), "Câu trước" / "Câu sau". */
+        <div className="xm-foot" ref={footRef}>
+          {saveStatus}
           <Button
-            variant="outline"
-            disabled={index >= qs.length - 1}
-            onClick={() => move(index + 1, 'next')}
+            variant="ghost"
+            className="xm-foot__pos"
+            aria-haspopup="dialog"
+            onClick={() => setBoardOpen(true)}
           >
-            Câu sau ›
+            Câu {index + 1}/{qs.length}
+            <Icon name="down" size={16} />
           </Button>
+          <div className="xm-foot__nav">
+            {prevButton}
+            {nextButton}
+          </div>
         </div>
-      </div>
+      )}
 
-      <Dialog open={board} onClose={() => setBoard(false)} title="Bảng số câu" size="sm">
-        <nav className="ex-board xm-board" aria-label="Bảng số câu">
-          {qs.map((x, k) => (
-            <button
-              key={x.id}
-              type="button"
-              className={`ex-board__no ex-board__no--${states[k]}${k === index ? ' ex-board__no--now' : ''}`}
-              aria-label={`Câu ${k + 1} · ${BOARD[states[k] ?? 'none']}`}
-              aria-current={k === index ? 'step' : undefined}
-              data-autofocus={k === index || undefined}
-              onClick={() => {
-                setBoard(false);
-                move(k, 'board');
-              }}
-            >
-              {k + 1}
-            </button>
-          ))}
-        </nav>
-      </Dialog>
+      {!wideMode && (
+        <Dialog open={boardOpen} onClose={() => setBoardOpen(false)} title="Bảng số câu" size="sm">
+          {boardNav}
+        </Dialog>
+      )}
       <ConfirmDialog
         open={confirming && !autoAt && left > 0}
         title="Nộp bài thi?"

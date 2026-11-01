@@ -205,3 +205,25 @@
 - Next: unchanged — `/test-module 006` trong phiên mới (see the 00:50 Handoff); QA regressions of 003 / 005 / 008 will show the new look.
 - Blockers / questions: none. The reference illustrations are not reproduced (no assets) — covers are gradients with a glyph.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts
+
+## Handoff 2026-11-01 15:10 — /module 006 (implementer, V26-7 exam mode desktop layout)
+- Status: 006-exams implementing · 21/21 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: spec change V26-7 (analyst 177ca90, approved by canh) → plan note, T021, test cases (TC-065, TC-117, TC-119, TC-126
+  reworded by width; TC-127 … TC-131 new; 131 TC: 110 Pass, 18 Chưa chạy, 3 Thủ công). Code (T021): `ExamTakePage` renders, from
+  1024 px (`useMediaQuery(WIDE_QUERY)`), the top bar ("Thoát" arrow + "Làm bài thi"), the left panel (`aside` "Thông tin bài thi": cards
+  "Bài thi", "Thời gian còn lại", "Câu hỏi" with the inline board + "Đã trả lời <x>/<tổng> câu") and the question card (head: "‹ Câu trước" ·
+  `h2` "Câu <n>/<tổng>" (tabIndex −1, focus target when prev / next becomes unusable) · "Câu sau ›"; foot: save state + "Nộp bài"); below
+  1024 px the V26-4 markup is untouched (footer, "Câu <n>/<tổng>" button, board Dialog). CSS in `exams.css` (grid bar / side main).
+- Checks run this session: lint of changed files ✔, prettier ✔, `run typecheck` ✔, `run test -- apps/web` ✔ (155 passed), `run build` ✔.
+  **`run test:e2e` and the 006 replays (TC-056, TC-064) could not start after T021: the in-memory MongoDB refuses to start with
+  < 500 MB free on C: ("available disk space … less than required minimum") — the last green e2e run (10 passed) was before T021.**
+  Walked in `npm run dev` at 1280 px (temporary exam "Thi thử bố cục V26-7", workspace "Cô Test"): choosing 3 in the panel → "Câu 3/7",
+  focus on the question, no dialog; answering q5 → "Đã trả lời 1/7 câu" and the number marked complete at once; "Câu sau" to the last
+  question → focus on the heading "Câu 7/7"; no footer / popup trigger; no sideways scroll; board numbers 46 px. At 390 px the V26-4
+  layout is unchanged.
+- In progress: —
+- Next: `/test-module 006` trong phiên mới (agent QA, Playwright MCP) — after freeing disk space: run TC-065, TC-076, TC-113,
+  TC-117 … TC-131 and update `helpers.ts` (`goTo`, `answerE3`) and the scripts listed in the 00:50 Handoff for both widths
+  (the board is a popup below 1024 px and the "Câu hỏi" card from 1024 px); then a full 006 regression.
+- Blockers / questions: C: has ~220–410 MB free — e2e / replays need ≥ 500 MB (mongodb-memory-server). Nothing else.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts

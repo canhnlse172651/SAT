@@ -739,6 +739,167 @@
   }
 }
 
+/* ---------- Exam mode from 1024 px (V26-7, AC-9.13 … AC-9.16): top bar, left panel, question card ---------- */
+@media (min-width: 1024px) {
+  .xm-take.xm-take--wide {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'bar bar'
+      'side main';
+    gap: var(--sp-4) var(--sp-5);
+    padding: 0 var(--sp-6) var(--sp-5);
+  }
+  /* AC-9.13: "Thoát" (arrow + label) and the screen name, across the window. */
+  .xm-bar--wide {
+    grid-area: bar;
+    gap: var(--sp-3);
+    min-height: 64px;
+    margin: 0 calc(-1 * var(--sp-6));
+    padding: var(--sp-2) var(--sp-5);
+  }
+  .xm-bar--wide .xm-bar__name {
+    flex: 1 1 auto;
+    font-size: 20px;
+  }
+  .xm-bar--wide .xm-bar__exit {
+    min-height: 44px;
+    padding-inline: var(--sp-3);
+    color: var(--text);
+  }
+  /* AC-9.14: three cards; the whole panel stays on screen, the board scrolls inside its card. */
+  .xm-side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-height: 0;
+  }
+  .xm-side__card {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-4);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .xm-side__card--board {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .xm-side__title {
+    margin: 0;
+    color: var(--primary-text);
+    font-size: var(--fs-md);
+    font-weight: 700;
+  }
+  .xm-side__name {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .xm-side .xm-timer {
+    align-self: flex-start;
+    font-size: var(--fs-lg);
+  }
+  .xm-side .xm-board {
+    min-height: 0;
+    overflow: auto;
+    padding: 2px;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  }
+  .xm-side__count {
+    margin: 0;
+  }
+  /* AC-9.16: the question card — head row, the question, foot row. */
+  .xm-take--wide > .xm-scroll {
+    grid-area: main;
+    gap: var(--sp-3);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .xm-card__head,
+  .xm-card__foot {
+    position: sticky;
+    z-index: 2;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--surface);
+  }
+  .xm-card__head {
+    top: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .xm-card__foot {
+    bottom: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  .xm-card__head .btn {
+    min-width: 132px;
+  }
+  .xm-card__pos {
+    margin: 0;
+    color: var(--primary-text);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .xm-card__pos:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .xm-card__foot .xm-foot__status {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .xm-take--wide .cls-callout {
+    margin: 0 var(--sp-4);
+  }
+  /* The card carries the frame; the question inside loses its own, and its "Câu n" strip (the head row names it). */
+  .xm-take--wide .xm-question {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .xm-take--wide .xm-question > .qv > .qv-ask > .qv-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    border: 0;
+  }
+  .xm-take--wide .xm-question > .qv--split > .qv-reply::before {
+    display: none;
+  }
+  .xm-take--wide .xm-question > .qv > .qv-ask {
+    padding-top: var(--sp-5);
+  }
+  .xm-take--wide .xm-question > .qv--split > .qv-reply {
+    border-radius: 0;
+  }
+  .xm-take--wide .xm-scroll--reading .qv-passage,
+  .xm-take--wide .xm-scroll--reading .qv-subs {
+    padding-top: var(--sp-5);
+  }
+}
+
 .xm-result {
   display: flex;
   flex-direction: column;
