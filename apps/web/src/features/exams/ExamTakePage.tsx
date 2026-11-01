@@ -23,6 +23,7 @@ import { QuestionView } from '../exercises/QuestionView';
 import { ReviewRowView } from '../exercises/ReviewPage';
 import { useToastStore } from '../toast/toast-store';
 import { useLearnExamsStore } from './learn-exams-store';
+import { CheerChibi } from './CheerChibi';
 import { Lobby } from './Lobby';
 import { RESULT_PARAM, myExamsPath } from './paths';
 import { serverNow, useServerNow } from './server-clock';
@@ -433,6 +434,8 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
             {name}
           </h1>
           {timer}
+          {/* 006 V26-27 (AC-17.1): the cheering figure right after the countdown */}
+          <CheerChibi size={44} />
           <div className="xm-bar__acts">
             {submitButton}
             <Button
@@ -463,7 +466,10 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
           </section>
           <section className="xm-panel__card">
             <h2 className="xm-panel__title">Thời gian còn lại</h2>
-            {timer}
+            <div className="xm-panel__time">
+              {timer}
+              <CheerChibi size={64} />
+            </div>
           </section>
           <section className="xm-panel__card xm-panel__card--board">
             <h2 className="xm-panel__title">Câu hỏi</h2>

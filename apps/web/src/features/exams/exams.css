@@ -441,6 +441,37 @@
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
+/* 006 V26-27: the cheering figure next to the countdown — a fixed square slot (no layout shift when it loads, AC-17.3),
+   the whole slot is the pause / play button once the figure is drawn (AC-18.1, NFR-13: ≥ 44 × 44 px, visible focus). */
+.xm-cheer {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+.xm-cheer__stage,
+.xm-cheer__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xm-cheer__btn {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  cursor: pointer;
+}
+.xm-cheer__btn:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.xm-panel__time {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
 .xm-timer--warn {
   border-color: var(--warn-line);
   background: var(--warn-soft);

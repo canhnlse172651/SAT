@@ -90,9 +90,10 @@ function mesh(geometry: BufferGeometry, material: Material, shadow = true): Mesh
 
 /**
  * What the figure does: `champion` holds a gold cup up and jumps (rank 1), `clap` claps with a medal (ranks 2, 3),
- * `idle` stands and sways (the crowd around the podium), `showcase` waves gently (S10 preview).
+ * `idle` stands and sways (the crowd around the podium), `showcase` waves gently (S10 preview), `cheer` jumps with both
+ * arms up, waving, happy face, no cup (next to the S08 countdown, 006 V26-27).
  */
-export type ChibiPose = 'champion' | 'clap' | 'idle' | 'showcase';
+export type ChibiPose = 'champion' | 'clap' | 'idle' | 'showcase' | 'cheer';
 
 export interface ChibiFigureObject {
   root: Group;
@@ -139,6 +140,8 @@ export function buildFigure(
   const female = f.base === 'female';
   const pose = o.pose;
   const champion = pose === 'champion';
+  /** Closed happy eyes and an open smile: the champion and the cheering figure. */
+  const happy = champion || pose === 'cheer';
   const sphere = (r: number, s = seg) => new SphereGeometry(r, s, Math.max(8, Math.round(s * 0.7)));
 
   const root = new Group();
@@ -536,7 +539,7 @@ export function buildFigure(
 
   /* ---------- face ---------- */
   for (const s of [-1, 1]) {
-    if (champion) {
+    if (happy) {
       const lid = mesh(new TorusGeometry(0.065, 0.018, 8, 16, Math.PI), eye, false);
       lid.position.set(0.2 * s, -0.04, 0.56);
       head.add(lid);
@@ -564,7 +567,7 @@ export function buildFigure(
     blush.rotation.y = Math.atan2(0.36 * s, 0.46);
     head.add(blush);
   }
-  if (champion) {
+  if (happy) {
     const mouth = mesh(
       new SphereGeometry(0.08, 14, 10, 0, TAU, Math.PI / 2, Math.PI / 2),
       flat(p.brandStrong),
@@ -672,7 +675,7 @@ export function buildFigure(
     const tt = t + phase;
     for (const [i, w] of wings.entries())
       w.rotation.y = (i < 2 ? 0.5 : -0.5) + 0.25 * Math.sin(tt * 5);
-    if (pose === 'champion') {
+    if (pose === 'champion' || pose === 'cheer') {
       // jump: 0.2 crouch, then 0.8 in the air (period ≈ 1 s)
       const T = 1.05;
       const q = (tt % T) / T;
@@ -693,7 +696,11 @@ export function buildFigure(
       root.rotation.y = 0.18 * Math.sin(tt * 1.4);
       head.rotation.z = 0.07 * Math.sin(tt * 2.8);
       for (const a of arms) {
-        const lift = a.s > 0 ? 2.15 + 0.18 * tuck : 2.35 + 0.35 * Math.sin(tt * 6);
+        // the champion holds the cup up; a cheering figure waves both arms, out of step
+        const lift =
+          a.s > 0 && pose === 'champion'
+            ? 2.15 + 0.18 * tuck
+            : 2.35 + 0.35 * Math.sin(tt * 6 + (a.s > 0 ? Math.PI : 0));
         a.swing.rotation.z = lift * a.s;
         a.swing.rotation.x = -0.25;
       }
