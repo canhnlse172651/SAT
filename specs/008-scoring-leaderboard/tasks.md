@@ -41,3 +41,7 @@ Lean mode (constitution 2.0.0): module behaviour is verified by test-cases.md (Q
 ## Phase 6: Summary without a formula (V26-10, 2026-11-01)
 
 - [x] T010 REQ-13 S09 "Điểm của tôi" summary shows only the AC-11.2 values — no calculation, no "30% × … + 70% × …", no weights; the formula stays only in "Cách tính điểm" (AC-13.5, AC-11.2) — files: `apps/web/src/features/scoring/MyScore.tsx`, `apps/web/src/features/scoring/scoring.css`
+
+## Phase 7: Every classmate as a chibi figure (V26-19, 2026-11-01)
+
+- [ ] T011 REQ-7 REQ-9 S09 stage: every HV counted in N drawn with their saved figure (011) or the default — top 3 on the podium with the existing poses and labels, the rest around / behind the podium in class-join order without labels except "Bạn", no figures without WebGL, 20 fps watchdog, new figures on the next load; API sends only figure codes for the crowd (AC-7.8, AC-7.9, AC-7.10, AC-7.11, AC-7.12, AC-7.13, AC-7.14, AC-7.15, AC-9.1, NFR-7, NFR-9) — files: `apps/api/src/modules/scoring/*`, `apps/api/src/modules/profile/figures.*`, `packages/shared/src/api/ranking.ts`, `apps/web/src/features/chibi/*`, `apps/web/src/features/scoring/*`

@@ -69,6 +69,18 @@ cause has no timestamp (section shown again, deadline removed, set archived). Me
 
 **V26-10 summary without a formula (2026-11-01, frontend only).** AC-13.5 now forbids any calculation or weight in the "Điểm của tôi" summary. `MyScore` drops the `rk-hero__formula` line (and its CSS); the four stat tiles keep exactly the AC-11.2 values. The formula stays only in "Cách tính điểm" (`RankInfo`, AC-13.1). The GV breakdown on T04 (`ScoreBreakdown`, REQ-10) is not covered by AC-13.5 and is unchanged; `formulaText` in `@sat/shared` stays for it.
 
+**V26-19 every classmate as a chibi figure (2026-11-01).** `GET /api/learn/ranking/<lớp>` adds `figures`: the 3D stage data for
+every HV counted in N — `podium`: the first three `top` rows' figure codes (same order as `top`), `crowd`: `{ figure, me }` for
+every other HV in class-join order (`addedAt`, else `createdAt`), no id / name / avatar / rank / score (AC-7.9 … AC-7.12, NFR-7).
+A figure is the compact code of `@sat/shared` `encodeFigure` (≈ 20 chars) or `null` for the default (≤ 15 KB for 100, NFR-9). Codes
+come from 011's `FiguresReader` (`ProfileFiguresModule`, imported by `ScoringModule`); deleted accounts are already off the board
+(AC-18.3 of 011). Web: the figure builder moves to `features/chibi` (shared with 011's preview) and draws every catalogue option;
+`podium-scene.ts` places the crowd in arcs around / behind the podium, each crowd figure baked into one vertex-coloured mesh (one
+draw call each) with a light idle bob; the viewer's own crowd figure gets an HTML "Bạn" label from a reported anchor (AC-7.12).
+The wand is not drawn in two-hand poses (cup, clap). A frame-time watchdog stops the animation after 3 s under 20 fps and shows
+"Phát hoạt ảnh" (AC-7.14). QA reads what is drawn from `data-figures` on the stage host (podium codes, then crowd codes).
+New figures appear on the next load / class change / "Làm mới" (AC-7.15) — nothing is pushed live.
+
 ## Constitution Check
 
 - I Spec: every behaviour maps to an AC of the approved spec.md; no requirement changed.
