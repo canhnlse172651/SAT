@@ -247,6 +247,8 @@
   gap: var(--sp-2);
   padding: 0 var(--sp-4) var(--sp-4);
   overflow: hidden;
+  /* same corners as the class cards of S01 (.hv-class-card) */
+  border-radius: var(--r-xl);
 }
 /* The cover bleeds over the card padding; everything else (the full-width button included) stays inside it. */
 .xm-row__cover {
