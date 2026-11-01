@@ -2,7 +2,7 @@
  * The cheering figure next to the S08 countdown (006 REQ-17, REQ-18, V26-27): the viewer's own figure (011) jumping with
  * both arms up, on a transparent canvas the size of its slot. Plays or holds a still frame on request; stops itself on a
  * device too slow for it (under 20 fps for 3 s after a 2 s warm-up, AC-18.6) and while off-screen. The figure fills
- * its slot (V26-28). Decorative: the canvas
+ * its slot (V26-30). Decorative: the canvas
  * is `aria-hidden`, the button around it belongs to `CheerChibi`. Loaded lazily (006 NFR-12).
  */
 import type { DrawableFigure } from '@sat/shared';
@@ -45,8 +45,8 @@ export function mountCheer(
   const scene = new Scene();
   // the whole jump (arms up, top of the jump) stays inside the square slot
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 1.55, 5.1);
-  camera.lookAt(0, 1.5, 0);
+  camera.position.set(0, 1.5, 4.95);
+  camera.lookAt(0, 1.42, 0);
   scene.add(new HemisphereLight(p.paper, p.paperSide, 1.7));
   const sun = new DirectionalLight(p.paper, 1.5);
   sun.position.set(-3, 7, 5);

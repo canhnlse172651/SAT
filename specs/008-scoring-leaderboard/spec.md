@@ -33,6 +33,8 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
+> **Cập nhật 2026-11-02 (V26-29 — nhân vật trên S09 vẽ thêm màu da, nhóm "Bộ trang phục" và các món Cao cấp, theo V26-25 / V26-28 của 011 và 017):** nhân vật của 011 nay có **màu da** (6 màu; nhân vật đã lưu trước V26-25 chưa có màu da được vẽ với màu da **"Sáng"** — 011 AC-19.2), nhóm mới **"Bộ trang phục"** (Áo dài Việt Nam, Đầm búp bê xòe — mặc thay cả áo và quần / váy, có màu) và **các món Cao cấp** mua ở Cửa hàng của 017 (Vương miện, Nón lá, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9", Áo dài Việt Nam, Đầm búp bê xòe). Sân khấu 3D của S09 vẽ đúng các lựa chọn đó như mọi lựa chọn khác (AC-7.8). Cờ Việt Nam, Thanh kiếm và Tấm bằng "HSK9" là đồ cầm tay: theo cùng quy tắc với "Gậy phép thuật", không được vẽ trong tư thế cần cả hai tay trên bục (§8, giả định). **Chỉ là trình bày**: không có nhãn "Cao cấp", giá, xu hay trang bị sở hữu nào trên S09 (011 AC-18.5, 017 AC-13.2); cách tính, xếp hạng, vị trí nhân vật, bóng, danh sách, "Vị trí của tôi", "Điểm của tôi", tab Xếp hạng của GV và dữ liệu gửi đến thiết bị (NFR-7 — màu da và bộ trang phục là lựa chọn của nhân vật đã có trong "nhân vật gốc và lựa chọn, màu của từng nhóm") không đổi. **Viết lại (giữ mã):** AC-7.8; §8, §10, §11 cập nhật. Không thêm, không bỏ, không đánh số lại AC nào. Spec giữ `clarified`, chờ duyệt. §12 Session 2026-11-02 (V26-29 màu da, Bộ trang phục, món Cao cấp).
+
 > **Cập nhật 2026-11-02 (V26-26 — bóng trên nhân vật quanh bục ghi tên viết gọn thay cho họ tên, theo người dùng; thay một phần V26-24):** bóng trên đầu mỗi nhân vật đứng quanh và phía sau bục (AC-7.12) **không còn ghi họ tên đầy đủ** mà ghi **tên viết gọn**: tên (từ cuối của họ tên) bỏ dấu tiếng Việt (đ / Đ thành d / D), chữ cái đầu viết hoa, nối liền với chữ cái đầu đã bỏ dấu, viết hoa của mọi từ còn lại, lấy từ từ đứng ngay trước tên ngược về từ đầu tiên — ví dụ "Nguyễn Linh Cảnh" → "CanhLN", "Nguyễn Văn An" → "AnVN", "Trần Thị Bình" → "BinhTT", "Nguyễn Thị Minh Khai" → "KhaiMTN", "An" → "An" (AC-7.28). Bóng của chính HV ghi tên viết gọn kèm " (bạn)" và điểm (ví dụ "CanhLN (bạn)"); "0,0 điểm", không chạm được, không chồng lấn và rút gọn bằng "…" (nay là quy tắc an toàn cho tên rất dài) giữ nguyên. **Nhãn của 3 dòng đầu trên bục, danh sách 10 hạng đầu và "Vị trí của tôi" vẫn dùng họ tên đầy đủ** (AC-7.29); S10, S12 (011) và tab Xếp hạng của GV không đổi. Hai bạn có thể có cùng tên viết gọn — chấp nhận, không thêm ký tự phân biệt (bóng là trang trí; họ tên đầy đủ vẫn ở danh sách và S12). NFR-7 chặt hơn V26-24: với HV ngoài 10 hạng đầu, thiết bị HV chỉ nhận tên viết gọn (không còn họ tên đầy đủ) cùng nhân vật và Điểm xếp hạng. Mã quyết định: V26-25 đã được dùng cùng ngày cho trò chơi của module 017, nên thay đổi này mang mã **V26-26**. **Viết lại:** AC-7.12, AC-7.22, AC-7.23, AC-7.25, AC-9.1, NFR-7, NFR-9, US-11. **Thêm:** AC-7.28, AC-7.29 cuối REQ-7. Không đánh số lại; không AC nào bị bỏ. §7 – §11 cập nhật. §12 Session 2026-11-02 (V26-26 tên viết gọn trong bóng).
 
 > **[Phần "họ tên" trong bóng: thay bởi V26-26 — bóng ghi tên viết gọn; phần còn lại vẫn có hiệu lực] Cập nhật 2026-11-02 (V26-24 — bóng tên và điểm trên đầu mỗi nhân vật quanh bục, theo người dùng; thay quy tắc "không nhãn" của V26-19 / V26-23):** trên sân khấu 3D của S09, **mỗi nhân vật đứng quanh và phía sau bục** (mọi HV được đếm vào N, trừ 3 dòng đầu trên bục — giữ nhãn như hiện có) có **một bóng nhỏ trên đầu ghi họ tên và Điểm xếp hạng** của HV đó dạng "x,x điểm" (một chữ số thập phân như mọi nơi khác), **kể cả HV ngoài 10 hạng đầu** và HV chưa có hạng ("0,0 điểm"). Bóng của chính HV đang xem ghi họ tên kèm "(bạn)" và điểm, **thay cho nhãn "Bạn" riêng**. Bóng không chạm được (như nhân vật), tên dài rút gọn bằng "…", bóng không che bóng khác, nhân vật, bục hay nhãn của 3 dòng đầu; hoạt ảnh dừng / giảm chuyển động: bóng vẫn hiện, đứng yên. Không có 3D: không sân khấu, không bóng, danh sách vẫn tối đa 10 dòng. Danh sách xếp hạng bên dưới sân khấu **vẫn tối đa 10 dòng**; trên sân khấu mọi bạn cùng lớp thấy tên và Điểm xếp hạng của mọi người. NFR-7: họ tên và Điểm xếp hạng của mọi HV trong N được gửi đến thiết bị HV cùng nhân vật (với HV ngoài 10 hạng đầu vẫn không kèm mã, ảnh đại diện hay hạng). Sân khấu vẫn bị trình đọc màn hình bỏ qua — đánh đổi về trợ năng ghi ở §12 (không chặn). **Viết lại:** AC-7.12, AC-7.13, AC-9.1, NFR-6, NFR-7, NFR-9, US-11. **Thêm:** AC-7.22 – AC-7.27 cuối REQ-7 (AC-7.16 – AC-7.21 đã bỏ, không dùng lại). Không đánh số lại; không AC nào bị bỏ; AC-7.11 (thứ tự quanh bục) không đổi. §7 – §11 cập nhật. §12 Session 2026-11-02 (V26-24 bóng tên và điểm trên mỗi nhân vật).
@@ -283,7 +285,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - AC-7.5: IF chưa HV nào trong Lớp có Điểm xếp hạng lớn hơn 0 THEN THE SYSTEM SHALL hiển thị "Chưa có học viên nào có điểm. Hãy làm bài tập để ghi điểm đầu tiên!" thay cho danh sách.
 - AC-7.6: WHEN HV chạm ảnh đại diện hoặc tên trên dòng của một bạn cùng lớp trong danh sách xếp hạng trên S09 THE SYSTEM SHALL mở S12 "Hồ sơ học viên" (module 011) của bạn đó, còn khi HV chạm dòng của chính mình hoặc dòng "Vị trí của tôi" thì mở S10 "Hồ sơ của tôi".
 - AC-7.7: THE SYSTEM SHALL hiển thị trên S09 đúng hai phân đoạn "Xếp hạng" và "Điểm của tôi", không có phân đoạn, danh sách hay chỉ số nào về lịch sử thay đổi điểm (kể cả "Lịch sử điểm" và "7 ngày qua").
-- AC-7.8: WHERE S09 hiển thị sân khấu 3D trang trí của bục xếp hạng (quyết định V26-12) THE SYSTEM SHALL vẽ nhân vật của mỗi HV trên sân khấu đúng theo nhân vật HV đó đã lưu ở S10 (module 011 REQ-16, REQ-17) — nhân vật gốc Nam hoặc Nữ cùng kiểu tóc, màu tóc, nón, áo, màu áo, quần / váy, màu quần / váy, phụ kiện và giày dép — hoặc theo nhân vật mặc định của module 011 khi HV chưa lưu nhân vật nào.
+- AC-7.8: WHERE S09 hiển thị sân khấu 3D trang trí của bục xếp hạng (quyết định V26-12) THE SYSTEM SHALL vẽ nhân vật của mỗi HV trên sân khấu đúng theo nhân vật HV đó đã lưu ở S10 (module 011 REQ-16, REQ-17) — nhân vật gốc Nam hoặc Nữ cùng màu da (màu da "Sáng" cho nhân vật đã lưu trước V26-25 chưa có màu da, theo 011 AC-19.2), kiểu tóc, màu tóc, nón, áo, màu áo, quần / váy, màu quần / váy hoặc bộ trang phục và màu bộ trang phục thay cho áo và quần / váy, phụ kiện và giày dép, kể cả các món Cao cấp — hoặc theo nhân vật mặc định của module 011 khi HV chưa lưu nhân vật nào.
 - AC-7.9: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL hiển thị trên sân khấu đúng một nhân vật cho mỗi HV được đếm vào N của "Hạng r/N" (AC-7.2) — gồm HV đang xem, HV chưa có hạng và HV có tài khoản bị khóa, kể cả khi chưa HV nào có Điểm xếp hạng lớn hơn 0 (AC-7.5) — và không hiển thị nhân vật nào cho HV khác.
 - AC-7.10: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL đặt nhân vật của các HV thuộc 3 dòng đầu danh sách xếp hạng (AC-7.1) lên các cột hạng tương ứng của bục với tư thế, cúp, huy chương và nhãn trên đầu theo hạng như hiện có (V26-12, V26-14), để trống cột không có HV, và đặt nhân vật của mọi HV còn lại đứng quanh và phía sau bục, không cầm cúp và không đeo huy chương.
 - AC-7.11: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL sắp nhân vật của các HV đứng quanh bục theo thứ tự HV được thêm vào Lớp (sớm trước) và không dùng hạng, Điểm xếp hạng hay họ tên để chọn vị trí của các nhân vật đó.
@@ -549,7 +551,14 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   tiếp (AC-13.3). Nhãn của 3 dòng đầu, danh sách xếp hạng và "Vị trí của tôi" vẫn ghi họ tên đầy đủ (AC-7.29).
 - Phụ kiện và tư thế (V26-19): khi tư thế cần cả hai tay (hạng 1 giơ cúp, hạng 2 – 3 vỗ tay) phụ kiện cầm tay "Gậy phép
   thuật" không được vẽ trong tư thế đó; mọi lựa chọn khác (đôi cánh, áo choàng, ba lô, kính, nón…) luôn được vẽ, huy
-  chương đeo phía trước áo và áo choàng (AC-7.8, AC-7.10).
+  chương đeo phía trước áo và áo choàng (AC-7.8, AC-7.10). (V26-29) Các đồ cầm tay mới Cờ Việt Nam, Thanh kiếm và Tấm bằng
+  "HSK9" theo cùng quy tắc: không được vẽ trong tư thế cần cả hai tay, luôn được vẽ ở mọi tư thế khác (giả định); huy
+  chương đeo phía trước bộ trang phục như phía trước áo.
+- Màu da, Bộ trang phục và món Cao cấp (V26-29): nhân vật đã lưu trước V26-25 (chưa có màu da) → màu da "Sáng" cho tới
+  khi HV lưu lại (011 AC-19.2); nhân vật mặc "Áo dài Việt Nam" hay "Đầm búp bê xòe" → vẽ bộ trang phục với màu đã chọn,
+  không vẽ áo hay quần / váy riêng (011 AC-16.20); món Cao cấp (ví dụ "Vương miện", "Nón lá") được vẽ như mọi món, không
+  kèm nhãn "Cao cấp" hay dấu hiệu nào cho biết món đã mua (011 AC-18.5). HV lưu nhân vật mới (đổi màu da, mặc món vừa mua)
+  khi bạn cùng lớp đang mở S09 → bạn thấy ở lần mở, đổi Lớp hoặc "Làm mới" kế tiếp (AC-7.15).
 - Thiết bị yếu hoặc không có 3D (V26-19): không hiển thị được sân khấu (không có WebGL) → không có nhân vật, danh sách
   đủ thông tin (AC-7.13); hoạt ảnh dưới 20 khung hình/giây trong 3 giây → hình tĩnh + "Phát hoạt ảnh" (AC-7.14); thiết
   bị yêu cầu giảm chuyển động → hình tĩnh từ đầu (V26-14). Lớp hơn 100 HV: vẫn hiển thị mọi nhân vật; NFR-9 chỉ cam
@@ -756,6 +765,17 @@ Phụ thuộc module:
   đã lưu của 008 khẳng định họ tên đầy đủ trong bóng (AC-7.12, AC-7.22, AC-7.23, AC-7.25) cần khẳng định tên viết gọn
   (ví dụ "AnTT (bạn)") và thêm ca cho AC-7.28, AC-7.29 — `/module 008` cập nhật `test-cases.md`, QA (`/test-module 008`)
   cập nhật kịch bản. Khi prototype `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
+- **Màu da, Bộ trang phục và món Cao cấp (V26-29, 2026-11-02; theo V26-25 / V26-28 của 011 và 017)** — chỉ ảnh hưởng
+  cách vẽ nhân vật trên sân khấu 3D của S09 (AC-7.8, §8). Phụ thuộc 011: danh mục nhân vật mới (6 màu da, nhóm "Bộ trang
+  phục" có bảng 8 màu, 7 món Cao cấp — 011 §7, AC-16.20, AC-16.21, AC-19.2); 008 và 011 (cũng như 017 trên S22 – S24)
+  phải vẽ cùng một nhân vật từ cùng một lựa chọn. Không phụ thuộc 017 về dữ liệu: S09 không đọc xu, giá, trang bị sở hữu
+  hay lượt chơi (017 AC-13.2, 011 AC-18.5); trang bị chỉ thể hiện qua nhân vật đang mặc. Cách tính, xếp hạng, vị trí, bóng,
+  danh sách, "Vị trí của tôi", "Điểm của tôi", tab Xếp hạng của GV, NFR-7 và NFR-9 không đổi (màu da và bộ trang phục là
+  lựa chọn của nhân vật, nằm trong phần dữ liệu nhân vật NFR-7 đã cho phép và trong ngân sách ≤ 15 KB của NFR-9). Kế hoạch
+  (plan) mở rộng cách QA đọc được lựa chọn của từng nhân vật (V26-19) cho màu da và bộ trang phục; các mô hình 3D phải có
+  6 màu da, 2 bộ trang phục và các món mới. Kiểm thử: `/module 008` thêm ca cho AC-7.8 với màu da (gồm "Sáng" cho nhân vật
+  cũ), một bộ trang phục và một món Cao cấp; QA (`/test-module 008`) cập nhật kịch bản. Khi prototype
+  `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
 
 ## 11. Open Questions
 
@@ -773,7 +793,9 @@ lấn) và một đánh đổi trợ năng không chặn (người dùng trình 
 đầu) ghi ở §12 Session 2026-11-02 (V26-24 bóng tên và điểm trên mỗi nhân vật) để stakeholder xem khi duyệt. V26-26
 (2026-11-02) không mở câu hỏi chặn; cách hiểu yêu cầu "Chỉ cần show tên và 2 chữ cái của họ" (chỉ áp cho bóng, quy tắc tên
 viết gọn với họ tên bốn từ trở lên, chấp nhận tên viết gọn trùng, NFR-7 chặt hơn) là giả định ghi ở §12 Session
-2026-11-02 (V26-26 tên viết gọn trong bóng) để stakeholder sửa khi duyệt.
+2026-11-02 (V26-26 tên viết gọn trong bóng) để stakeholder sửa khi duyệt. V26-29 (2026-11-02) không mở câu hỏi mới; quy
+tắc đồ cầm tay mới trong tư thế hai tay và việc không có nhãn "Cao cấp" trên S09 là giả định ghi ở §12 Session 2026-11-02
+(V26-29 màu da, Bộ trang phục, món Cao cấp).
 
 ## 12. Clarifications Log
 
@@ -1076,3 +1098,12 @@ Yêu cầu thay đổi của stakeholder (canh, 2026-11-02, nguyên văn; dấu 
 - Q: Họ tên chữ thường, chữ không có dấu tiếng Việt, chữ Hán, chữ số hay gạch nối? → A: Chữ cái đầu luôn viết hoa ("nguyễn linh cảnh" → "CanhLN"); chữ không có dấu tiếng Việt (Latin khác, chữ Hán) giữ nguyên; ký tự đầu của từ không phải chữ cái giữ nguyên; từ có gạch nối là một từ (§8). (source: assumption — quy tắc xác định, kiểm thử được, không cần dữ liệu mới)
 - Q: Người dùng trình đọc màn hình? → A: Không đổi so với V26-24: sân khấu và bóng vẫn bị trình đọc màn hình bỏ qua; đánh đổi trợ năng của V26-24 vẫn mở, không chặn duyệt. (source: assumption — V26-26 chỉ đổi chữ trong bóng)
 - Q: Trạng thái spec và mã quyết định? → A: Giữ `clarified`, chờ duyệt lại; quyết định V26-26 trong `docs/steering/decisions.md`, dòng V26-24 ghi "Partly superseded by V26-26 (bubble shows the short name)". (source: orchestrator 2026-11-02 — yêu cầu mã V26-25; đổi thành V26-26: product-analyst, vì V26-25 đã là quyết định trò chơi 017 cùng ngày, trùng mã sẽ làm hỏng tham chiếu)
+
+### Session 2026-11-02 (V26-29 màu da, Bộ trang phục, món Cao cấp)
+
+Đồng bộ theo V26-25 / V26-28 (module mới 017 đã duyệt, 011 sửa: màu da, nhóm "Bộ trang phục", hạng "Cao cấp") do phiên chính (orchestrator) yêu cầu; không có câu hỏi mới cho stakeholder. Viết lại AC-7.8 (giữ mã); §8, §10, §11 cập nhật. Không thêm, không bỏ, không đánh số lại AC nào; mọi hành vi khác của S09 không đổi. Spec giữ `clarified`, chờ duyệt. Quyết định V26-29 trong `docs/steering/decisions.md`.
+
+- Q: S09 phải vẽ thêm gì? → A: Màu da của nhân vật (6 màu của 011; nhân vật đã lưu trước V26-25 chưa có màu da → "Sáng"), nhóm "Bộ trang phục" với màu của nó thay cho áo và quần / váy, và các món Cao cấp (Vương miện, Nón lá, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9", Áo dài Việt Nam, Đầm búp bê xòe) (AC-7.8, §8). (source: stakeholder — V26-25 / V26-28, "Cần 008 sửa" ở 011 §10 và 017 §10, qua orchestrator)
+- Q: Đồ cầm tay mới (Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9") khi tư thế trên bục cần cả hai tay? → A: Không được vẽ trong tư thế đó, như "Gậy phép thuật"; luôn được vẽ ở mọi tư thế khác (§8). (source: assumption — 011 §10 giao cho 008 quyết định; dùng lại quy tắc V26-19 đã có, không tạo hình vẽ chồng chéo)
+- Q: S09 có hiển thị nhãn "Cao cấp" hay dấu hiệu món đã mua không? → A: Không; món Cao cấp được vẽ như mọi món, không nhãn, giá hay xu; trang bị chỉ thể hiện qua nhân vật đang mặc (§8, §10). (source: stakeholder — 011 AC-18.5 và 017 AC-13.2, AC-13.3 đã duyệt)
+- Q: NFR-7 / NFR-9 có phải sửa không? → A: Không; màu da và bộ trang phục là lựa chọn của nhân vật, đã thuộc "nhân vật gốc và lựa chọn, màu của từng nhóm" mà NFR-7 cho phép và nằm trong ngân sách ≤ 15 KB của NFR-9 (§10). (source: assumption — thêm hai lựa chọn mỗi nhân vật không đổi bậc dữ liệu gửi đi; không gửi thêm trường nào khác)

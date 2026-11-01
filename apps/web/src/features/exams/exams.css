@@ -440,6 +440,10 @@
   font-size: var(--fs-md, 16px);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+  /* the UI font has no tabular digits: a fixed minimum width keeps the countdown — and the cheering figure next to it —
+     from shifting as the digits change (006 V26-30) */
+  justify-content: center;
+  min-width: 6.2em;
 }
 /* 006 V26-27: the cheering figure next to the countdown — a fixed square slot (no layout shift when it loads, AC-17.3),
    the whole slot is the pause / play button once the figure is drawn (AC-18.1, NFR-13: ≥ 44 × 44 px, visible focus). */

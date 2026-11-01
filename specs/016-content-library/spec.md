@@ -30,6 +30,16 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
+> **Cập nhật 2026-11-02 (V26-29 — mục "Giá Cửa hàng" (T28) trong khu Kho tự học và 017 là module đọc kho, theo V26-25 /
+> V26-28):** module mới **017** (trò chơi chạy chibi, xu và Cửa hàng — thuộc khu Tự học, chỉ HV) (1) đặt màn hình GV mới
+> **T28 "Giá Cửa hàng"** (do 017 sở hữu: GV đặt giá xu của từng món Cửa hàng cho workspace mình) vào khu Kho tự học — thanh
+> điều hướng của kho có **mục thứ sáu "Giá Cửa hàng"** sau "Chữ Hán & bộ thủ"; (2) **đọc nội dung kho** như 012–015: chỉ
+> Mục từ vựng "Đã xuất bản" của cấp HSK HV chọn (Chữ Hán, Pinyin, nghĩa tiếng Việt đầu tiên, âm thanh phát âm) làm câu hỏi
+> trò chơi; sửa, lưu trữ hay ngừng xuất bản một mục áp dụng từ lượt chơi bắt đầu sau đó (017 AC-3.1, AC-3.6). **Viết
+> lại (giữ mã):** AC-1.1; §3, §10 cập nhật. Không thêm, không bỏ, không đánh số lại AC nào; mọi hành vi khác của 016 (T23 –
+> T27, vòng đời mục, quyền riêng tư) không đổi — nội dung, giới hạn và quyền của T28 thuộc 017 (REQ-14 – REQ-16). Spec
+> giữ `draft`. §12 Session 2026-11-02 (V26-29 Giá Cửa hàng, 017 đọc kho).
+
 ## 1. Summary
 
 Quyết định V14 của stakeholder (2026-10-22) thêm khu **Tự học** không cần lớp: học từ vựng thông minh (012), luyện
@@ -78,6 +88,10 @@ lộ dữ liệu tự học riêng của HV cho GV.
   013 (dữ liệu chữ Hán, nét, bộ thủ, cấu tạo), 014 (bài nghe, hội thoại, kịch bản đóng vai, âm thanh từ và câu), 015 (đề
   thi thử, đề kiểm tra cuối chương, phiên bản, đáp án, giải thích, thẻ kiến thức). Chúng ghi dữ liệu học riêng của từng
   HV và cung cấp cho 016 chỉ số đếm tổng hợp ẩn danh của workspace (AC-13.4, AC-11.6).
+- **Module 017 (từ 2026-11-02, V26-25 / V26-29)** — trò chơi chạy chibi của khu Tự học (S22–S24, chỉ HV) đọc Mục từ vựng
+  "Đã xuất bản" của kho thuộc workspace của HV (Chữ Hán, Pinyin, nghĩa tiếng Việt đầu tiên, âm thanh phát âm, cấp) làm
+  câu hỏi; đặt màn hình GV T28 "Giá Cửa hàng" vào khu Kho tự học (mục thứ sáu của thanh điều hướng, AC-1.1). Dữ liệu
+  trò chơi (xu, lượt chơi, trang bị) là của 017, riêng tư, không hiển thị trên T23–T28 (017 AC-13.2).
 
 ## 4. User Stories
 
@@ -132,9 +146,9 @@ lộ dữ liệu tự học riêng của HV cho GV.
 
 ### REQ-1: Self-study library area, workspace isolation and privacy — Khu Kho tự học, cô lập workspace và quyền riêng tư
 
-<!-- Story: US-6 · Priority: P1 · Screens: T23–T27, A05, S13–S20 (012–015) · Lối vào, định tuyến theo vai trò: 001 REQ-20 -->
+<!-- Story: US-6 · Priority: P1 · Screens: T23–T27, T28 (017), A05, S13–S20 (012–015), S22–S24 (017) · Lối vào, định tuyến theo vai trò: 001 REQ-20 · Sửa 2026-11-02 (V26-29: mục "Giá Cửa hàng") -->
 
-- AC-1.1: WHEN GV mở bất kỳ màn hình nào của Kho tự học THE SYSTEM SHALL hiển thị màn hình trong khung giao diện GV với mục "Kho tự học" trên thanh bên được đánh dấu đang chọn, kèm thanh điều hướng của kho gồm "Tổng quan" (T23), "Từ vựng tự học" (T24), "Nghe & hội thoại" (T25), "Đề thi thử HSK" (T26) và "Chữ Hán & bộ thủ" (T27).
+- AC-1.1: WHEN GV mở bất kỳ màn hình nào của Kho tự học THE SYSTEM SHALL hiển thị màn hình trong khung giao diện GV với mục "Kho tự học" trên thanh bên được đánh dấu đang chọn, kèm thanh điều hướng của kho gồm "Tổng quan" (T23), "Từ vựng tự học" (T24), "Nghe & hội thoại" (T25), "Đề thi thử HSK" (T26), "Chữ Hán & bộ thủ" (T27) và "Giá Cửa hàng" (T28, module 017).
 - AC-1.2: THE SYSTEM SHALL chỉ cho mỗi GV xem và thao tác trên Kho tự học của workspace của chính GV đó, và mọi danh sách, kết quả tìm kiếm, bộ đếm, lô nhập, lịch sử thay đổi và tổng quan trên T23–T27 chỉ chứa dữ liệu của workspace đó.
 - AC-1.3: IF GV mở một mục kho không tồn tại, đã bị xóa vĩnh viễn hoặc thuộc workspace khác, kể cả bằng đường dẫn trực tiếp THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu." giống hệt nhau cho mọi trường hợp đó.
 - AC-1.5: IF GV lưu một mục mà chính GV đó đã lưu thay đổi khác cho mục này từ một tab hoặc thiết bị khác sau khi mở mục ở màn hình hiện tại THEN THE SYSTEM SHALL không ghi đè, giữ nguyên các giá trị đang nhập trên màn hình và hiển thị "Nội dung này vừa được cập nhật lúc {HH:mm} ở một cửa sổ khác. Tải lại để xem bản mới nhất trước khi lưu." kèm nút "Tải lại".
@@ -429,6 +443,7 @@ Mã bị bỏ không dùng lại:
 - **013 Luyện viết chữ Hán:** đọc Mục chữ Hán của kho thuộc workspace của HV (mã ổn định, Chữ, Pinyin, Âm Hán Việt, Nghĩa, Cấp, Số nét, Bộ thủ, Cấu tạo + thành phần, Mẹo nhớ, Dữ liệu nét gồm thứ tự, hình dạng, hướng từng nét) và danh mục 214 Bộ thủ (AC-7.7); chỉ chữ "Đã xuất bản" (luôn "Đủ dữ liệu nét") được luyện; tìm kiếm theo pinyin không dấu và nghĩa không dấu như AC-7.8.
 - **014 Luyện nghe & nói:** đọc Bài nghe (âm thanh ≤ 5 phút, lời thoại, ≤ 10 câu hỏi một đáp án, giải thích), Kịch bản đóng vai (tình huống "Gọi món" / "Mua sắm" / "Phỏng vấn" / "Giao tiếp công sở", 2–4 vai, ≤ 40 lời thoại có âm thanh, gợi ý), âm thanh phát âm từ và câu ví dụ làm mẫu thu âm — của kho thuộc workspace của HV.
 - **015 Thi thử HSK:** đọc Đề và Phiên bản đề của kho thuộc workspace của HV (loại, cấp, chương, thời gian, phần, dạng câu, đáp án, điểm, giải thích, thẻ kiến thức, số lần được nghe, điểm đạt); mỗi kết quả trỏ đúng một phiên bản và không được chấm lại (AC-11.5) — 015 hiển thị trên kết quả của phiên bản cũ dòng "Đề này đã được cập nhật sau lượt làm của bạn. Kết quả được giữ theo phiên bản bạn đã làm." (015 AC-13.4); báo cho 016 số lượt làm và số HV khác nhau đã làm mỗi đề (tổng hợp, AC-11.6) và trạng thái "đã có lượt làm" (AC-11.2).
+- **017 Trò chơi, xu & Cửa hàng (từ 2026-11-02, V26-25 / V26-28 / V26-29):** đọc Mục từ vựng của kho thuộc workspace của HV theo cùng quy tắc với 012 — chỉ mục "Đã xuất bản" của cấp HSK HV chọn (mã ổn định, Chữ Hán, Pinyin, nghĩa tiếng Việt đầu tiên theo thứ tự, Âm thanh phát âm, Cấp); cần ít nhất 10 mục "Đã xuất bản" ở một cấp để cấp đó chơi được (017 AC-2.2); GV sửa, lưu trữ hay ngừng xuất bản một mục thì lượt đang chơi giữ nội dung lúc bắt đầu, thay đổi áp dụng từ lượt sau (017 AC-3.1, AC-3.6); mục "Nháp" không bao giờ thành câu hỏi (AC-3.2). Sở hữu T28 "Giá Cửa hàng" — mục thứ sáu "Giá Cửa hàng" của thanh điều hướng Kho tự học sau "Chữ Hán & bộ thủ" (AC-1.1; 017 AC-14.1); nội dung, giới hạn, quyền của T28 (HV mở T28 → S01, workspace khác → A05) thuộc 017 (REQ-14 – REQ-16). 017 không ghi vào kho và không hiển thị dữ liệu trò chơi của HV trên T23–T28 (017 AC-13.2); vì vậy khối "Sử dụng 30 ngày qua" của T23 (AC-13.4) không đếm lượt chơi, xu hay giao dịch, và HV chỉ chơi trò chơi không được tính là "đã dùng khu Tự học" (giả định, §12). Prototype `specs/screen-flow-design.html` chưa có mục "Giá Cửa hàng" hay T28; khi lệch, spec này và spec 017 là chuẩn.
 - **002–008, 010, 011:** không phụ thuộc; kho không chạm Giáo trình, Lớp, bài tập; không ảnh hưởng xếp hạng (008), dashboard (009) hay hồ sơ (011).
 
 ## 11. Open Questions
@@ -490,3 +505,11 @@ Module mới theo quyết định V14 của stakeholder ngày 2026-10-22.
 - Q: Hai người cùng sửa một mục? → A: Mỗi kho chỉ có một GV; xung đột lưu chỉ còn giữa hai tab/thiết bị của cùng GV, vẫn không ghi đè (AC-1.5). (source: assumption — giữ bảo vệ dữ liệu khi GV mở nhiều cửa sổ)
 - Q: Lịch sử thay đổi còn ghi Họ tên người thực hiện? → A: Ghi "người thực hiện" là GV hoặc "Bộ nội dung mẫu HSK"; bỏ lọc theo người (AC-13.3, AC-14.2, AC-11.6). (source: assumption — một kho chỉ có một người quản lý)
 - Q: Thời hạn xuất bản tới HV? → A: Giữ ≤ 5 phút (p99) tới HV của workspace (NFR-3). (source: assumption — không đổi so với V14)
+
+### Session 2026-11-02 (V26-29 Giá Cửa hàng, 017 đọc kho)
+
+Đồng bộ theo module mới 017 (V26-25, V26-28 — đã duyệt) do phiên chính (orchestrator) yêu cầu; không có câu hỏi mới cho stakeholder. Viết lại AC-1.1 (giữ mã); §3, §10 cập nhật. Không thêm, không bỏ, không đánh số lại AC nào. Spec giữ `draft`. Quyết định V26-29 trong `docs/steering/decisions.md`.
+
+- Q: Thanh điều hướng Kho tự học thay đổi gì? → A: Thêm mục thứ sáu "Giá Cửa hàng" (T28) sau "Chữ Hán & bộ thủ" (AC-1.1); T28 do 017 sở hữu (017 REQ-14 – REQ-16: giá từng món, "Khôi phục giá mặc định", HV mở T28 → S01, workspace khác → A05). (source: stakeholder — V26-28 "GV có thể setting giá xu", vị trí trong khu Kho tự học theo 017 §10 và orchestrator)
+- Q: 017 dùng nội dung kho thế nào? → A: Như 012: chỉ Mục từ vựng "Đã xuất bản" của cấp HSK HV chọn (Chữ Hán, Pinyin, nghĩa tiếng Việt đầu tiên, âm thanh phát âm); cấp cần ≥ 10 mục để chơi; sửa / lưu trữ / ngừng xuất bản áp dụng từ lượt chơi bắt đầu sau đó; "Nháp" không bao giờ thành câu hỏi (§3, §10; 017 AC-2.2, AC-3.1, AC-3.6). (source: stakeholder — V26-25 D2, 017 đã duyệt)
+- Q: Khối "Sử dụng 30 ngày qua" trên T23 có đếm trò chơi không? → A: Không; không đếm lượt chơi, xu hay giao dịch, và HV chỉ chơi trò chơi không được tính là "đã dùng khu Tự học" trong AC-13.4 (§10). (source: assumption — phương án thận trọng nhất: 017 AC-13.2 cấm mọi dữ liệu trò chơi trên màn hình GV; giữ nguyên AC-13.4 đã viết cho 012–015)

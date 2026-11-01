@@ -30,6 +30,14 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
+> **Cập nhật 2026-11-02 (V26-29 — thẻ thứ năm "Trò chơi" trên S13 cho module 017, theo V26-25 / V26-28):** module mới
+> **017** (trò chơi chạy chibi 3D, xu và Cửa hàng — thuộc khu Tự học, chỉ HV) có lối vào từ S13: S13 có **năm thẻ**, thẻ
+> thứ năm **"Trò chơi"** đứng sau "Thi thử HSK" và mở **S22 "Trò chơi"** (017). Tên và dòng mô tả của thẻ do 017 quy định
+> (017 AC-1.5: "Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu."); thẻ không có số xu, kỷ lục hay xếp hạng.
+> **Viết lại (giữ mã):** AC-2.1 (năm thẻ), AC-2.4 (thêm "Trò chơi" → S22), AC-2.8 ("cả năm thẻ"), AC-2.9 (S13 không hiển
+> thị xu hay kỷ lục trò chơi); §1, §10 cập nhật. Không thêm, không bỏ, không đánh số lại AC nào; mọi hành vi khác của
+> 012 không đổi. Spec giữ `draft`. §12 Session 2026-11-02 (V26-29 thẻ "Trò chơi").
+
 ## 1. Summary
 
 Đến nay mọi tính năng của SAT gắn với một lớp: HV chỉ học từ vựng qua các bộ flashcard GV đặt trong bài (004),
@@ -39,7 +47,7 @@ hai vai trò GV và HV, **Tự học chỉ dành cho HV** (mọi HV đã kích h
 quản lý nội dung** tự học trong "Kho nội dung tự học" của workspace mình (016, T23–T27: nạp sẵn bộ nội dung HSK mẫu,
 GV sửa / thêm / ẩn tùy ý) và không dùng Tự học. Module này
 định nghĩa **S13 "Tự học"** (trang chung dẫn tới Từ vựng 012, Luyện viết 013, Luyện nghe & nói 014, Thi thử HSK
-015), **S14 "Từ vựng"** (duyệt kho từ HSK 1–9 trong Kho nội dung tự học của workspace của HV (016) theo cấp và chủ đề, tìm theo chữ
+015 và — từ 2026-11-02, V26-29 — Trò chơi 017), **S14 "Từ vựng"** (duyệt kho từ HSK 1–9 trong Kho nội dung tự học của workspace của HV (016) theo cấp và chủ đề, tìm theo chữ
 Hán / pinyin có hoặc không dấu thanh / nghĩa tiếng Việt, chi tiết từ với phát âm bản xứ, ví dụ và cách dùng, đánh
 dấu từ khó, bộ từ cá nhân và từ tự thêm) và **S15 "Ôn tập"** (flashcard hai mặt, bốn mức đánh giá "Quên" / "Khó" /
 "Nhớ" / "Dễ" với quy tắc lặp lại ngắt quãng (SRS) kiểu SM-2 kiểm chứng được, hạn mức từ mới và lượt ôn mỗi ngày theo
@@ -140,17 +148,17 @@ nhớ lâu từ vựng HSK mỗi ngày với vài phút ôn tập, độc lập 
 
 ### REQ-2: Self-study hub — Trang Tự học (S13)
 
-<!-- Story: US-1 · Priority: P1 · Screens: S13, S14, S15, S16, S17, S19 -->
+<!-- Story: US-1 · Priority: P1 · Screens: S13, S14, S15, S16, S17, S19, S22 (017) · Sửa 2026-11-02 (V26-29: thẻ "Trò chơi") -->
 
-- AC-2.1: WHEN người dùng mở S13 THE SYSTEM SHALL hiển thị tiêu đề "Tự học", dòng "Học theo nhịp của bạn — không tính vào điểm lớp." và bốn thẻ theo thứ tự "Từ vựng", "Luyện viết", "Luyện nghe & nói", "Thi thử HSK", mỗi thẻ có tên và một dòng mô tả ngắn.
+- AC-2.1: WHEN người dùng mở S13 THE SYSTEM SHALL hiển thị tiêu đề "Tự học", dòng "Học theo nhịp của bạn — không tính vào điểm lớp." và năm thẻ theo thứ tự "Từ vựng", "Luyện viết", "Luyện nghe & nói", "Thi thử HSK", "Trò chơi", mỗi thẻ có tên và một dòng mô tả ngắn (dòng mô tả của thẻ "Trò chơi" theo module 017 AC-1.5).
 - AC-2.2: THE SYSTEM SHALL hiển thị trên thẻ "Từ vựng" dòng "Ôn hôm nay: {n} từ" (n theo AC-14.4), dòng "Từ mới hôm nay: {x}/{y}" (x = số từ mới đã học hôm nay, y = hạn mức từ mới của hôm nay theo AC-14.5), dòng "Từ mới từ: {tên nguồn}" khi người dùng đã có "Nguồn từ mới" (AC-11.3) và nút "Ôn tập ngay".
 - AC-2.3: WHEN người dùng chọn thẻ "Từ vựng" ở vị trí khác nút "Ôn tập ngay" THE SYSTEM SHALL mở S14.
-- AC-2.4: WHEN người dùng chọn thẻ "Luyện viết", "Luyện nghe & nói" hoặc "Thi thử HSK" THE SYSTEM SHALL mở lần lượt S16, S17 hoặc S19.
+- AC-2.4: WHEN người dùng chọn thẻ "Luyện viết", "Luyện nghe & nói", "Thi thử HSK" hoặc "Trò chơi" THE SYSTEM SHALL mở lần lượt S16, S17, S19 hoặc S22.
 - AC-2.5: WHEN người dùng chọn "Ôn tập ngay" THE SYSTEM SHALL bắt đầu phiên "Ôn hôm nay" trên S15 theo AC-11.1.
 - AC-2.6: IF phiên "Ôn hôm nay" không có từ nào để phục vụ (n = 0 và không có từ mới nào theo AC-11.1) trong khi người dùng đã có "Nguồn từ mới" THEN THE SYSTEM SHALL thay nút "Ôn tập ngay" bằng dòng "Bạn đã ôn xong hôm nay." kèm "Ngày mai: {k} từ đến hạn" (k = số từ có ngày đến hạn là ngày mai hoặc sớm hơn mà chưa được ôn).
 - AC-2.7: IF người dùng chưa có "Nguồn từ mới" và n = 0 THEN THE SYSTEM SHALL thay nút "Ôn tập ngay" bằng dòng "Chọn cấp HSK, chủ đề hoặc bộ từ để bắt đầu học từ mới." kèm nút "Chọn từ để học" mở S14.
-- AC-2.8: IF không tải được số liệu của thẻ "Từ vựng" THEN THE SYSTEM SHALL hiển thị trên thẻ đó "Không tải được số liệu ôn tập." kèm nút "Thử lại", không hiển thị số 0 thay thế, và vẫn cho mở cả bốn thẻ.
-- AC-2.9: THE SYSTEM SHALL không hiển thị trên S13 chuỗi ngày học, mục tiêu ngày, điểm, huy hiệu hay xếp hạng.
+- AC-2.8: IF không tải được số liệu của thẻ "Từ vựng" THEN THE SYSTEM SHALL hiển thị trên thẻ đó "Không tải được số liệu ôn tập." kèm nút "Thử lại", không hiển thị số 0 thay thế, và vẫn cho mở cả năm thẻ.
+- AC-2.9: THE SYSTEM SHALL không hiển thị trên S13 chuỗi ngày học, mục tiêu ngày, điểm, huy hiệu, xếp hạng, số xu hay kỷ lục trò chơi.
 
 ### REQ-3: Browse the library by HSK level and topic — Duyệt kho từ theo cấp HSK và chủ đề (S14)
 
@@ -532,6 +540,11 @@ Phụ thuộc module:
   xóa tài khoản HV thì xóa dữ liệu Tự học (AC-20.6, Q-1). Tài khoản bị khóa giữ nguyên dữ liệu Tự học.
 - **013, 014, 015** — S13 dẫn tới S16 (013), S17 (014, từ đó tới S18) và S19 (015, từ đó tới S20). Các module này có thể
   bổ sung một dòng số liệu riêng trên thẻ của mình ở S13 (thuộc spec của họ); 012 chỉ sở hữu bố cục S13 và thẻ "Từ vựng".
+- **017 Trò chơi, xu & Cửa hàng (từ 2026-11-02, V26-25 / V26-29)** — thẻ thứ năm "Trò chơi" của S13 mở S22 (AC-2.1,
+  AC-2.4; 017 AC-1.1); tên và dòng mô tả của thẻ do 017 quy định (017 AC-1.5) và thẻ không có số xu, kỷ lục hay xếp hạng
+  (AC-2.9). 017 đọc từ vựng "Đã xuất bản" của Kho tự học (016), không đọc hay ghi dữ liệu Tự học của 012 (lịch ôn SRS,
+  từ khó, bộ từ — 017 §9). Prototype `specs/screen-flow-design.html` S13 chưa có thẻ "Trò chơi"; khi lệch, spec này là
+  chuẩn.
 - **004 — flashcard trong bài.** Tách biệt hoàn toàn (AC-20.4). **Nhu cầu tùy chọn cho 004 (giai đoạn sau):** nút "Thêm vào
   bộ từ của tôi" trên S04, thêm từ của kho cùng chữ Hán và pinyin, hoặc tạo từ tự thêm khi kho không có (dùng REQ-9, REQ-10).
 - **008, 009, 011** — không thay đổi; xác nhận không đọc dữ liệu Tự học (AC-20.3).
@@ -552,7 +565,7 @@ Phụ thuộc module:
 - Q: Có cần AI? → A: Không cho module này; MVP một phần, AI ở giai đoạn 2 (§9) (source: stakeholder)
 - Q: Dữ liệu tự học có hiển thị cho GV hay ảnh hưởng lớp? → A: Không — riêng tư từng người dùng, không hiển thị cho GV, không ảnh hưởng xếp hạng (008) hay dashboard (009) (REQ-20) (source: stakeholder)
 - [thay thế 2026-10-22 V15] Q: Lối vào? → A: Mục "Tự học" trên thanh điều hướng (tab dưới của HV, thanh bên của GV — 001) → S13 (AC-1.1) (source: stakeholder)
-- Q: S13 có chuỗi ngày học / mục tiêu ngày? → A: Không trong MVP; S13 chỉ có "Ôn hôm nay", "Từ mới hôm nay" và bốn thẻ (AC-2.9) (source: assumption — không được yêu cầu; chuỗi ngày thêm quy tắc múi giờ và áp lực không cần thiết; để giai đoạn sau)
+- [một phần thay thế 2026-11-02 V26-29 — S13 có năm thẻ (thêm "Trò chơi" của 017); không chuỗi ngày, mục tiêu ngày vẫn áp dụng] Q: S13 có chuỗi ngày học / mục tiêu ngày? → A: Không trong MVP; S13 chỉ có "Ôn hôm nay", "Từ mới hôm nay" và bốn thẻ (AC-2.9) (source: assumption — không được yêu cầu; chuỗi ngày thêm quy tắc múi giờ và áp lực không cần thiết; để giai đoạn sau)
 - [thay thế 2026-10-22 V15] Q: Vai trò "Quản trị nội dung" có dùng Tự học? → A: Không (AC-1.4) (source: assumption — V14 nêu "mọi HV và GV"; vai trò này xem trước nội dung ở màn hình Q của 016)
 - Q: Có cho tự thêm từ không có trong kho? → A: Có, mức P2: từ tự thêm riêng tư, không âm thanh, tối đa 2.000 mỗi người dùng, cảnh báo khi trùng chữ Hán với kho (REQ-10) (source: assumption — "tự tạo bộ từ vựng cá nhân" gợi ý người dùng cần cả từ ngoài HSK; giữ P2 để không chặn MVP)
 - Q: Bao nhiêu mức đánh giá và quy tắc lập lịch? → A: Bốn mức "Quên" / "Khó" / "Nhớ" / "Dễ" theo bảng kiểu SM-2 của REQ-13: E đầu 2,50, tối thiểu 1,30; khoảng 1/3 ngày cho hai lần nhớ đầu, sau đó I × E; "Khó" × 1,2 và E − 0,15; "Dễ" × E × 1,3 và E + 0,15; "Quên" về 0, lặp lại trong phiên, E − 0,20; khoảng tối đa 365 ngày; ôn trễ không thưởng không phạt (source: assumption — SM-2/Anki là chuẩn phổ biến; bản rút gọn theo ngày dễ kiểm thử, không cần bước học tính theo phút)
@@ -581,3 +594,11 @@ Phụ thuộc module:
 - Q: Riêng tư thay đổi gì? → A: Không đổi: dữ liệu tự học của HV riêng tư, không hiển thị cho GV từng HV (kể cả trên T23–T27), không vào xếp hạng / dashboard; xóa trong 24 giờ khi xóa tài khoản HV (AC-20.3, AC-20.6, NFR-8) (source: stakeholder — V15 không đổi điều kiện riêng tư của V14)
 - Q: Đường dẫn tới từ của kho workspace khác? → A: A05 giống hệt từ không tồn tại (AC-5.6) (source: assumption — quy tắc cách ly workspace A05 của sản phẩm)
 - Q: Khối lượng dữ liệu? → A: Tính theo workspace: kho ≥ 11.000 từ mỗi workspace; 1.000 HV ôn đồng thời trên toàn hệ thống, tới 300 HV cùng một workspace (NFR-2, NFR-5) (source: assumption — GV cá nhân hiếm khi có hơn vài trăm HV hoạt động cùng lúc; giữ tổng tải như trước)
+
+### Session 2026-11-02 (V26-29 thẻ "Trò chơi")
+
+Đồng bộ theo module mới 017 (V26-25, V26-28 — đã duyệt) do phiên chính (orchestrator) yêu cầu; không có câu hỏi mới cho stakeholder. Viết lại AC-2.1, AC-2.4, AC-2.8, AC-2.9 (giữ mã); §1, §10 cập nhật. Không thêm, không bỏ, không đánh số lại AC nào. Spec giữ `draft`. Quyết định V26-29 trong `docs/steering/decisions.md`.
+
+- Q: S13 thay đổi gì khi có trò chơi 017? → A: Thêm thẻ thứ năm "Trò chơi" sau "Thi thử HSK", mở S22 (AC-2.1, AC-2.4); nội dung thẻ (tên, dòng mô tả "Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu.") theo 017 AC-1.5; khi không tải được số liệu thẻ "Từ vựng" vẫn mở được cả năm thẻ (AC-2.8). (source: stakeholder — V26-25 "Cần 012 sửa", qua 017 §10 và orchestrator)
+- Q: Thẻ "Trò chơi" có hiển thị số xu hay kỷ lục không? → A: Không; AC-2.9 nêu rõ S13 không hiển thị số xu hay kỷ lục trò chơi, cùng với chuỗi ngày, mục tiêu, điểm, huy hiệu, xếp hạng (khớp 017 AC-1.5). (source: stakeholder — 017 AC-1.5 đã duyệt; đưa vào AC-2.9: assumption — giữ S13 không có yếu tố thi đua như phiên V14)
+- Q: Trò chơi có dùng dữ liệu Tự học của 012 không? → A: Không; 017 chỉ đọc từ vựng "Đã xuất bản" của Kho tự học (016) và không đọc hay ghi lịch ôn SRS, từ khó, bộ từ của 012 (§10; 017 §9). (source: stakeholder — 017 đã duyệt)

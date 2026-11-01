@@ -705,11 +705,11 @@ export function buildFigure(
         cup.rotation.x = 0.25;
       }
     } else if (pose === 'cheer') {
-      // 006 V26-28: one smooth, continuous bounce — height, squash and arms follow the same sine wave, so nothing snaps at
+      // 006 V26-30: one smooth, continuous bounce — height, squash and arms follow the same sine wave, so nothing snaps at
       // the landing; the scene keeps the figure's turn (no root rotation here)
       const wave = (tt * TAU) / 0.9;
       const up = 0.5 - 0.5 * Math.cos(wave);
-      body.position.y = 0.32 * up;
+      body.position.y = 0.24 * up;
       const sy = 0.95 + 0.08 * up;
       body.scale.set(1 + (1 - sy) * 0.6, sy, 1 + (1 - sy) * 0.6);
       for (const h of hips) h.rotation.x = -0.35 * up;

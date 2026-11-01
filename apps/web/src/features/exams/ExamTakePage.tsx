@@ -435,7 +435,7 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
           </h1>
           {timer}
           {/* 006 V26-27 (AC-17.1): the cheering figure right after the countdown */}
-          <CheerChibi size={44} />
+          <CheerChibi width={44} height={56} bleed={6} />
           <div className="xm-bar__acts">
             {submitButton}
             <Button
@@ -468,7 +468,7 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
             <h2 className="xm-panel__title">Thời gian còn lại</h2>
             <div className="xm-panel__time">
               {timer}
-              <CheerChibi size={104} />
+              <CheerChibi width={104} height={128} />
             </div>
           </section>
           <section className="xm-panel__card xm-panel__card--board">
