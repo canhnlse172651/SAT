@@ -2,7 +2,7 @@
  * The 3D stage of S09 "Xếp hạng" (V26-12, V26-14, V26-16 … V26-19): every HV counted in N as their own chibi figure (011
  * "Nhân vật của tôi", else the default) — the first three rows on podium blocks 2–1–3 (rank 1 holds a gold cup and jumps,
  * ranks 2 and 3 wear a medal and clap), everyone else standing around and behind the podium in class-join order (AC-7.8 …
- * AC-7.12). Drawn on a transparent canvas over the stage photo (V26-22); depth from layered shadows. Decorative only: names, avatars, scores and medals are HTML labels that `Podium`
+ * AC-7.12). Drawn on a transparent canvas over the page tone (no banner, no backdrop — V26-22); depth from layered shadows. Decorative only: names, avatars, scores and medals are HTML labels that `Podium`
  * places from the anchors this module reports. Crowd figures are each baked into one mesh (one draw call, 008 NFR-9); a
  * watchdog stops the animation after 3 s under 20 fps (AC-7.14). Loaded lazily (NFR-2). Colours come from tokens.
  */
@@ -211,8 +211,8 @@ function shadowBlob(c: Color, alpha: number) {
 }
 
 /**
- * The space around the podium: an invisible floor that only shows shadows and a wide soft shadow under the podium. The
- * backdrop is the photo behind the transparent canvas (V26-22, scoring.css).
+ * The space around the podium: an invisible floor that only shows shadows and a wide soft shadow under the podium; the page
+ * tone shows through the transparent canvas (V26-22).
  */
 function makeSpace(p: Palette) {
   const group = new Group();

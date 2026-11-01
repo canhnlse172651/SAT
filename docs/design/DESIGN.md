@@ -129,11 +129,11 @@ the exam mode has its bars / left panel. `<html data-area="hv">` (StudentShell) 
 
 ### S09 3D podium (V26-12, V26-14, V26-16 … V26-22, 2026-11-02)
 
-The top 3 of S09 "Xếp hạng" is a three.js stage (380 px high on phones, 520 px from 1024 px, full content width). Its
-backdrop is a photo of a palace gateway (`features/scoring/assets/stage-gate.jpg`, `cover`, centred at 42 % so the roof
-shows, `--r-lg` corners, `--surface-2` while it loads); the canvas is transparent over it. Depth comes from ink-tinted
-shadows: a wide soft shadow under the podium, a contact shadow under each block (darkest under rank 1), soft cast shadows
-on an invisible floor. No words, banner or confetti (V26-22 removed the V26-21 banner).
+The top 3 of S09 "Xếp hạng" is a three.js stage (380 px high on phones, 520 px from 1024 px, full content width) with no
+border and no background: the canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
+a wide soft shadow under the podium, a contact shadow under each block (darkest under rank 1), soft cast shadows on an
+invisible floor. No words, banner, backdrop photo or confetti (V26-22 removed the V26-21 banner; a photo backdrop was tried
+and dropped).
 Paper podium blocks 2 – 1 – 3 carry a serif rank number and a medal-coloured top. Chibi figures (toon shading): rank 1 in
 a vermilion shirt holds a gold cup up and jumps; ranks 2 (navy) and 3 (jade) wear a silver / bronze medal on a vermilion
 ribbon and clap. Models: male (short spiky hair, shorts), female (long hair, side locks, vermilion bow, skirt, lashes),
