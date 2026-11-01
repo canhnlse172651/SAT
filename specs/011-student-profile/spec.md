@@ -2,10 +2,10 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: draft
+status: clarified
 branch: feat/011-student-profile
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-11-01
 approved_by:
 approved_at:
 ---
@@ -30,6 +30,8 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
+> **Cập nhật 2026-11-01 (V26-19 — trang cá nhân dạng tường và nhân vật chibi tùy chỉnh, theo người dùng):** S10 "Hồ sơ của tôi" thành **trang cá nhân toàn chiều rộng kiểu mạng xã hội** (ảnh bìa, ảnh đại diện, Họ tên và dòng lớp ở phần đầu trang) với **khu "Nhân vật của tôi"** ở cột phải từ 1024 px (xếp ngay dưới phần đầu trang khi hẹp hơn): HV chọn nhân vật gốc **Nam / Nữ** rồi tùy chỉnh **tóc + màu tóc, nón, áo + màu, quần / váy + màu, phụ kiện, giày dép** từ một danh mục cố định (§7), xem trước 3D ngay, "Lưu", "Hủy thay đổi", "Đặt lại mặc định". Nhân vật đã lưu (hoặc nhân vật mặc định) xuất hiện trên S09 "Xếp hạng" của mọi lớp có HV (module 008); không hiển thị ở S12 hay màn hình GV nào. Sửa AC-1.1; thêm US-9, US-10, REQ-15 – REQ-18, NFR-9 – NFR-11; AC-5.3 và AC-8.2 bỏ dấu cần làm rõ (Q-1, Q-2 đóng bằng giả định); §1, §2, §3, §7 – §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. Thay quyết định V26-13 (Giới tính do GV đặt ở 001). §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh).
+
 ## 1. Summary
 
 Học viên (HV) hiện chỉ có màn hình tài khoản chỉ xem, không có cách thể hiện bản thân và không biết
@@ -47,6 +49,13 @@ khóa/xóa tài khoản, lớp kết thúc và nội dung bị ẩn, cùng thao 
 ảnh không phù hợp. Kết quả mong muốn: HV có hồ sơ cá nhân hóa và có động lực học khi thấy tiến độ của
 bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệu lớp không chung nào bị lộ.
 
+Từ 2026-11-01 (V26-19) stakeholder yêu cầu thêm: "phần setting cá nhân của học viên cũng sẽ là thiết kế full trang và
+theo dạng tường cá nhân như các ứng dụng mạng xã hội … đặc biệt có section chibi 3D bên phải cho các học viên setting
+và chọn nhân vật chibi của mình". S10 vì vậy là một **trang cá nhân dạng tường** (REQ-15) có khu **"Nhân vật của
+tôi"** (REQ-16 – REQ-18): HV tự chọn nhân vật gốc Nam hoặc Nữ và tùy chỉnh trang phục từ một danh mục nhỏ, cố định
+(§7); nhân vật đã lưu là hình của HV trên sân khấu 3D của S09 "Xếp hạng" (module 008), nơi mọi HV của lớp đứng quanh
+bục trao giải. Nhân vật không chứa dữ liệu cá nhân nào ngoài lựa chọn của chính HV và chỉ bạn cùng lớp thấy, trên S09.
+
 ## 2. Goals & Success Metrics
 
 | Goal | Metric | Target |
@@ -57,6 +66,8 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 | Không lộ dữ liệu cá nhân | Số trường Email, Số điện thoại hoặc dữ liệu lớp không chung của HV khác gửi tới thiết bị của HV | 0 (NFR-4) |
 | GV xử lý ảnh không phù hợp nhanh | Thời gian từ khi GV xác nhận "Gỡ ảnh" đến khi ảnh không còn hiển thị với bất kỳ ai | ≤ 60 giây (AC-14.4) |
 | Đổi ảnh dễ dàng trên điện thoại | Tỷ lệ HV hoàn tất đổi ảnh đại diện (chọn ảnh → cắt → lưu) không cần trợ giúp | ≥ 9/10 HV trong kiểm thử khả dụng |
+| HV tạo nhân vật của riêng mình (V26-19) | Tỷ lệ HV đã đăng nhập có nhân vật đã lưu sau 30 ngày | ≥ 50% |
+| Tùy chỉnh nhân vật dễ dàng | Tỷ lệ HV tự chọn nhân vật gốc, đổi ít nhất 3 nhóm và "Lưu" thành công không cần trợ giúp, ở 390 px | ≥ 9/10 HV trong kiểm thử khả dụng |
 
 ## 3. Actors & Context
 
@@ -64,10 +75,12 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
   có thể thuộc nhiều lớp của cùng GV (A3). Mở S10 từ tab "Tài khoản" của thanh tab dưới để xem thông tin
   của mình, đổi mật khẩu được gửi qua email, đặt ảnh đại diện/ảnh bìa và xem nhanh tiến độ, điểm, hạng ở
   từng lớp. Mở S12 khi chạm một bạn trên Bảng xếp hạng (S09) hoặc trong danh sách "Thành viên" của Trang
-  lớp (S02) để xem bạn đó học thế nào ở các lớp học chung.
+  lớp (S02) để xem bạn đó học thế nào ở các lớp học chung. Từ V26-19 tạo và tùy chỉnh nhân vật chibi 3D của mình
+  trong khu "Nhân vật của tôi" của S10; bạn cùng lớp thấy nhân vật này trên S09.
 - **Giáo viên (GV)** — chủ và quản trị viên duy nhất của workspace (D1), dùng máy tính. Thấy ảnh đại diện của
   HV trên T11, T04 (tab Học viên, tab Xếp hạng) và T15; T15 vẫn là màn hình chi tiết của GV về một HV (009).
-  GV gỡ ảnh đại diện hoặc ảnh bìa không phù hợp; GV không dùng S10/S12 và không tải ảnh hộ HV.
+  GV gỡ ảnh đại diện hoặc ảnh bìa không phù hợp; GV không dùng S10/S12 và không tải ảnh hộ HV. GV không xem, không
+  sửa và không đặt lại nhân vật chibi của HV (nhân vật chỉ gồm lựa chọn từ danh mục cố định nên không cần kiểm duyệt).
 - **Hệ thống** — nhận các sự kiện nghiệp vụ "HV được thêm vào / gỡ khỏi lớp", "Lớp kết thúc / mở lại / bị
   xóa" (003), "Tài khoản HV được kích hoạt / bị khóa / bị xóa", "Thông tin HV được GV sửa" (001), và dùng
   tiến độ (009) cùng Điểm xếp hạng, hạng (008) để hiển thị trên hồ sơ.
@@ -124,6 +137,22 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
   - Why this priority: không xử lý các thay đổi này thì hồ sơ lộ dữ liệu sau khi HV đã rời lớp.
   - Independent test: GV gỡ Thu Hà khỏi HSK1-K12 (lớp chung duy nhất) → Minh Anh tải lại S12 của Thu Hà → A05;
     S10 của Thu Hà không còn HSK1-K12.
+- US-9 (P2): Là HV, tôi muốn trang "Hồ sơ của tôi" là một trang cá nhân toàn chiều rộng như trên mạng xã hội (ảnh bìa
+  rộng, ảnh đại diện, tên và các lớp tôi đang học ở phần đầu trang), để hồ sơ mang dấu ấn riêng.
+  - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-19); mọi chức năng P1 của hồ sơ (thông tin, lớp,
+    mật khẩu, ảnh) vẫn dùng được với bố cục một cột hiện có.
+  - Independent test: HV Trần Minh Anh (lớp Đang học HSK1-K12 và HSK2-K01) mở S10 ở 1280 px → ảnh bìa trải hết chiều
+    rộng vùng nội dung, ảnh đại diện tròn trên mép dưới ảnh bìa, "Trần Minh Anh" và dòng "HSK1-K12 · HSK2-K01"; bên
+    dưới cột trái có "Thông tin cá nhân", "Lớp đang học", "Bảo mật", cột phải có "Nhân vật của tôi"; ở 390 px mọi
+    phần xếp một cột, "Nhân vật của tôi" ngay dưới phần đầu trang.
+- US-10 (P2): Là HV, tôi muốn chọn nhân vật chibi Nam hoặc Nữ và tùy chỉnh tóc, nón, áo, quần / váy, phụ kiện, giày dép
+  với hình 3D xem trước, để bạn cùng lớp thấy "tôi" đứng quanh bục trao giải trên bảng xếp hạng.
+  - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-19); bảng xếp hạng và hồ sơ (P1) vẫn dùng được
+    khi mọi HV có nhân vật mặc định.
+  - Independent test: Minh Anh chưa có nhân vật → khu "Nhân vật của tôi" hiển thị nhân vật mặc định; chọn "Nữ" →
+    nhân vật đổi sang bộ khởi đầu của Nữ; chọn "Tóc búi", màu tóc "Nâu", nón "Vương miện", phụ kiện "Đôi cánh" →
+    hình xem trước đổi ngay; "Lưu" → "Đã lưu nhân vật."; Thu Hà (cùng lớp HSK1-K12) mở S09 → nhân vật của Minh Anh
+    đúng như đã lưu; Minh Anh "Đặt lại mặc định" + xác nhận → Thu Hà chọn "Làm mới" trên S09 → nhân vật mặc định.
 
 ## 5. Functional Requirements
 
@@ -131,7 +160,7 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 
 <!-- Story: US-1 · Priority: P1 · Screens: S10 -->
 
-- AC-1.1: WHEN HV chọn tab "Tài khoản" ở thanh tab dưới THE SYSTEM SHALL mở S10 "Hồ sơ của tôi" gồm, từ trên xuống, ảnh bìa, ảnh đại diện, Họ tên, khối "Thông tin cá nhân", khối "Lớp đang học" và khối "Bảo mật" chứa nút "Đổi mật khẩu" và nút "Đăng xuất" (có hộp thoại xác nhận theo 001 AC-5.1).
+- AC-1.1: WHEN HV chọn mục "Tài khoản" (ở thanh tab dưới, hoặc ở thanh bên khi màn hình rộng từ 1024 px) THE SYSTEM SHALL mở S10 "Hồ sơ của tôi" gồm phần đầu trang (ảnh bìa, ảnh đại diện, Họ tên và dòng lớp theo AC-15.3), khu "Nhân vật của tôi" (REQ-16), khối "Thông tin cá nhân", khối "Lớp đang học" và khối "Bảo mật" chứa nút "Đổi mật khẩu" và nút "Đăng xuất" (có hộp thoại xác nhận theo 001 AC-5.1), bố trí theo AC-15.1 và AC-15.2.
 - AC-1.2: THE SYSTEM SHALL hiển thị trong khối "Thông tin cá nhân" của S10 Họ tên, Email đăng nhập và Số điện thoại của chính HV ở dạng chỉ xem (hiển thị "Chưa có" khi không có Số điện thoại), kèm dòng "Liên hệ giáo viên nếu cần thay đổi thông tin."
 - AC-1.3: THE SYSTEM SHALL không cung cấp cho HV bất kỳ cách nào để tự sửa Họ tên, Email hoặc Số điện thoại của mình.
 - AC-1.4: THE SYSTEM SHALL không hiển thị trên S10 Ghi chú mà GV ghi về HV, trạng thái kích hoạt hay trạng thái tài khoản của HV.
@@ -173,7 +202,7 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 
 - AC-5.1: WHEN HV chọn "Đổi ảnh đại diện" hoặc "Đổi ảnh bìa" (nút máy ảnh trên ảnh) trên S10 THE SYSTEM SHALL mở bảng chọn cùng tên với dòng "Chọn ảnh từ thiết bị (JPG, PNG, WebP · tối đa 10 MB) hoặc chụp ảnh mới.", cho HV chọn một tệp ảnh từ thiết bị hoặc chọn "Chụp ảnh" để chụp bằng máy ảnh của điện thoại (bảng chọn có thêm "Gỡ ảnh đại diện" / "Gỡ ảnh bìa" khi HV đang có ảnh riêng — AC-7.1), và kiểm tra tệp theo REQ-6, hiển thị lỗi ngay trong bảng chọn, trước khi mở khung cắt ảnh.
 - AC-5.2: WHEN tệp ảnh hợp lệ THE SYSTEM SHALL mở khung cắt ảnh có tỷ lệ cố định 1:1 với xem trước hình tròn cho ảnh đại diện, hoặc 3:1 với xem trước như phần đầu của S10 và S12 cho ảnh bìa, cho HV kéo để chọn vùng, phóng to từ 1 đến 3 lần, chọn "Đặt lại", "Lưu" hoặc "Hủy", với ảnh hiển thị đúng chiều theo hướng chụp ghi trong tệp.
-- AC-5.3: WHEN HV chọn "Lưu" trong khung cắt ảnh THE SYSTEM SHALL lưu đúng vùng đã chọn làm ảnh mới, thay thế ảnh cũ cùng loại, hiển thị ảnh mới trên S10 cùng thông báo "Đã cập nhật ảnh đại diện." hoặc "Đã cập nhật ảnh bìa.", và hiển thị ảnh mới cho mọi người có quyền xem ở lần mở hoặc tải lại kế tiếp [NEEDS CLARIFICATION: Ảnh HV vừa lưu được hiển thị ngay cho bạn cùng lớp (GV chỉ gỡ khi thấy không phù hợp — đề xuất), hay phải chờ GV duyệt trước khi người khác thấy?]
+- AC-5.3: WHEN HV chọn "Lưu" trong khung cắt ảnh THE SYSTEM SHALL lưu đúng vùng đã chọn làm ảnh mới, thay thế ảnh cũ cùng loại, hiển thị ảnh mới trên S10 cùng thông báo "Đã cập nhật ảnh đại diện." hoặc "Đã cập nhật ảnh bìa.", và hiển thị ảnh mới cho mọi người có quyền xem ở lần mở hoặc tải lại kế tiếp, không chờ GV duyệt.
 - AC-5.4: WHEN HV chọn "Hủy" trong khung cắt ảnh hoặc rời S10 trước khi lưu THE SYSTEM SHALL không lưu gì và giữ nguyên ảnh hiện tại.
 - AC-5.5: WHILE ảnh đang được tải lên và xử lý THE SYSTEM SHALL hiển thị tiến trình theo phần trăm cùng nút "Hủy tải lên", và tiếp tục hiển thị ảnh cũ cho tới khi ảnh mới được lưu xong.
 - AC-5.6: IF việc tải lên hoặc xử lý ảnh bị gián đoạn hay thất bại THEN THE SYSTEM SHALL giữ nguyên ảnh cũ, hiển thị "Không tải được ảnh lên. Vui lòng thử lại." và giữ khung cắt cùng vùng đã chọn để HV thử lại mà không phải chọn lại tệp.
@@ -203,7 +232,7 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 <!-- Story: US-5 · Priority: P1 · Screens: S12 -->
 
 - AC-8.1: WHEN HV mở S12 của một bạn có lớp học chung THE SYSTEM SHALL hiển thị màn hình "Hồ sơ học viên" gồm ảnh bìa, ảnh đại diện và Họ tên của bạn đó, khối "Lớp học chung (n)" với n là số lớp học chung, và nút "Quay lại".
-- AC-8.2: THE SYSTEM SHALL liệt kê trong khối "Lớp học chung" của S12 chỉ các lớp học chung giữa người xem và người được xem, theo thứ tự như S01, mỗi lớp gồm tên lớp, nhãn trạng thái, tên Giáo trình kèm cấp HSK, Tiến độ tổng (%) và "Bộ bài tập x/y" của người được xem theo 009 (cùng định nghĩa x/y như AC-2.2), Điểm xếp hạng "{n} điểm" (0–100, một chữ số thập phân) và "Hạng r/N" hoặc "Chưa có hạng" của người được xem theo 008 [NEEDS CLARIFICATION: HV có được tự chọn ẩn tiến độ, điểm và hạng của mình khỏi S12 với bạn cùng lớp không (đề xuất: không trong MVP — mọi bạn cùng lớp đều thấy)?]
+- AC-8.2: THE SYSTEM SHALL liệt kê trong khối "Lớp học chung" của S12 chỉ các lớp học chung giữa người xem và người được xem, theo thứ tự như S01, mỗi lớp gồm tên lớp, nhãn trạng thái, tên Giáo trình kèm cấp HSK, Tiến độ tổng (%) và "Bộ bài tập x/y" của người được xem theo 009 (cùng định nghĩa x/y như AC-2.2), Điểm xếp hạng "{n} điểm" (0–100, một chữ số thập phân) và "Hạng r/N" hoặc "Chưa có hạng" của người được xem theo 008, cho mọi người xem có lớp học chung (HV không có cách ẩn các giá trị này).
 - AC-8.3: THE SYSTEM SHALL không hiển thị trên S12 và không gửi tới thiết bị của người xem Email, Số điện thoại, Ghi chú của GV, trạng thái tài khoản của người được xem, tên hay số lượng các lớp không chung, TB bài tập, TB bài thi, chi tiết điểm theo Bài, theo bộ bài tập hay theo bài thi, lịch sử điểm, hoặc bất kỳ thông tin nào về nội dung đang ẩn, đã lưu trữ hay bài thi đã gỡ khỏi lớp.
 - AC-8.4: IF một lớp học chung không có bộ bài tập nào đang hiển thị có Hạn nộp trong lớp (bộ được tính tiến độ theo 009) THEN THE SYSTEM SHALL hiển thị tiến độ của người được xem ở lớp đó là "—" kèm chú thích "Chưa có bài tập".
 - AC-8.5: WHEN HV chọn "Quay lại" trên S12 THE SYSTEM SHALL đưa HV về màn hình đã mở S12 (S09 hoặc danh sách "Thành viên" của S02) với lớp đang chọn được giữ nguyên.
@@ -269,6 +298,51 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 - AC-14.5: THE SYSTEM SHALL chỉ lưu phần ảnh đã cắt và không giữ lại tệp gốc mà HV tải lên.
 - AC-14.6: THE SYSTEM SHALL loại bỏ khỏi mọi ảnh hồ sơ được lưu thông tin vị trí và thông tin thiết bị chụp có trong tệp gốc.
 
+### REQ-15: Trang cá nhân dạng tường (S10)
+
+<!-- Story: US-9 · Priority: P2 · Screens: S10 · Thêm 2026-11-01 (V26-19) -->
+
+- AC-15.1: WHILE màn hình rộng từ 1024 px THE SYSTEM SHALL hiển thị S10 trên 100% chiều rộng vùng nội dung cạnh thanh bên của HV, gồm phần đầu trang trải hết chiều rộng (ảnh bìa, ảnh đại diện tròn đặt trên mép dưới của ảnh bìa, Họ tên và dòng lớp cạnh ảnh đại diện) và bên dưới là hai cột: cột trái gồm khối "Thông tin cá nhân", "Lớp đang học", "Bảo mật" theo thứ tự đó, cột phải là khu "Nhân vật của tôi".
+- AC-15.2: WHILE màn hình hẹp hơn 1024 px THE SYSTEM SHALL hiển thị S10 thành một cột theo thứ tự phần đầu trang, khu "Nhân vật của tôi", khối "Thông tin cá nhân", khối "Lớp đang học", khối "Bảo mật".
+- AC-15.3: THE SYSTEM SHALL hiển thị dưới Họ tên ở phần đầu trang S10 một dòng lớp gồm tên các lớp Đang học của HV theo thứ tự của khối "Lớp đang học", ngăn cách bằng " · ", tối đa 3 tên rồi "+{k} lớp" khi HV có hơn 3 lớp Đang học, hoặc "Chưa có lớp đang học" khi HV không có lớp Đang học nào.
+- AC-15.4: THE SYSTEM SHALL hiển thị nút máy ảnh "Đổi ảnh bìa" trên ảnh bìa và nút máy ảnh "Đổi ảnh đại diện" trên ảnh đại diện ở phần đầu trang S10, mỗi nút mở bảng chọn tương ứng của AC-5.1, ở mọi chiều rộng màn hình.
+
+### REQ-16: Tùy chỉnh nhân vật chibi (S10)
+
+<!-- Story: US-10 · Priority: P2 · Screens: S10 · Thêm 2026-11-01 (V26-19) -->
+
+- AC-16.1: THE SYSTEM SHALL hiển thị trong khu "Nhân vật của tôi" của S10 hình xem trước 3D của nhân vật, dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng.", các nhóm lựa chọn "Nhân vật gốc", "Tóc", "Nón", "Áo", "Quần / Váy", "Phụ kiện", "Giày dép" với đúng các lựa chọn của danh mục nhân vật (§7), và các nút "Lưu", "Hủy thay đổi", "Đặt lại mặc định".
+- AC-16.2: WHILE nhân vật đang chọn là nhân vật mặc định (§7) THE SYSTEM SHALL hiển thị nhân vật mặc định ở hình xem trước, không đánh dấu "Nam" hay "Nữ" ở nhóm "Nhân vật gốc", hiển thị dòng "Chọn Nam hoặc Nữ để bắt đầu tùy chỉnh." và không cho chọn lựa chọn nào của các nhóm còn lại.
+- AC-16.3: WHEN HV chọn "Nam" hoặc "Nữ" trong khi nhân vật đang chọn là nhân vật mặc định THE SYSTEM SHALL áp dụng bộ khởi đầu của nhân vật gốc đó (§7) cho mọi nhóm còn lại, hiển thị ngay trên hình xem trước và cho chọn mọi nhóm.
+- AC-16.4: WHEN HV chọn một lựa chọn hoặc một màu ở một nhóm, kể cả đổi giữa "Nam" và "Nữ" khi đã có nhân vật gốc THE SYSTEM SHALL cập nhật ngay hình xem trước theo lựa chọn đó, đánh dấu lựa chọn đang chọn, giữ nguyên lựa chọn của mọi nhóm khác và chưa lưu gì.
+- AC-16.5: THE SYSTEM SHALL hiển thị bảng màu chỉ cho các nhóm "Tóc", "Áo" và "Quần / Váy", mỗi bảng gồm đúng 8 màu của danh mục (§7) và mỗi màu có tên đọc được kèm tên nhóm (ví dụ "Màu tóc: Nâu").
+- AC-16.6: WHEN HV kéo ngang trên hình xem trước hoặc chọn nút "Xoay trái" / "Xoay phải" THE SYSTEM SHALL xoay nhân vật quanh trục đứng theo hướng tương ứng để HV xem được mọi phía của nhân vật.
+- AC-16.7: WHILE nhân vật đang chọn khác nhân vật đã lưu của HV (hoặc khác nhân vật mặc định khi HV chưa lưu nhân vật nào) THE SYSTEM SHALL bật nút "Lưu" và "Hủy thay đổi" và hiển thị dòng "Có thay đổi chưa lưu", còn khi không có khác biệt thì tắt hai nút này và không hiển thị dòng đó.
+- AC-16.8: WHEN HV chọn "Hủy thay đổi" THE SYSTEM SHALL đưa mọi lựa chọn và hình xem trước về nhân vật đã lưu của HV, hoặc về nhân vật mặc định khi HV chưa lưu nhân vật nào, mà không lưu gì.
+
+### REQ-17: Lưu, đặt lại và lỗi của nhân vật chibi
+
+<!-- Story: US-10 · Priority: P2 · Screens: S10, S09 (008) · Thêm 2026-11-01 (V26-19) -->
+
+- AC-17.1: WHEN HV chọn "Lưu" THE SYSTEM SHALL lưu toàn bộ nhân vật đang chọn (nhân vật gốc cùng lựa chọn và màu của mọi nhóm) làm nhân vật của HV, hiển thị "Đã lưu nhân vật.", và hiển thị nhân vật đó trên S10 ở mọi thiết bị của HV và trên S09 (module 008) ở lần mở hoặc tải lại kế tiếp.
+- AC-17.2: WHEN HV chọn "Đặt lại mặc định" và xác nhận "Đặt lại nhân vật về mặc định? Bạn cùng lớp sẽ thấy nhân vật mặc định trên bảng xếp hạng." THE SYSTEM SHALL xóa nhân vật đã lưu của HV, bỏ mọi thay đổi chưa lưu, hiển thị nhân vật mặc định trên S10 cùng thông báo "Đã đặt lại nhân vật mặc định." và dùng nhân vật mặc định trên S09 ở lần mở hoặc tải lại kế tiếp.
+- AC-17.3: WHILE HV không có nhân vật đã lưu THE SYSTEM SHALL tắt nút "Đặt lại mặc định".
+- AC-17.4: IF một yêu cầu lưu nhân vật thiếu nhân vật gốc hay lựa chọn của bất kỳ nhóm nào, hoặc chứa một nhân vật gốc, lựa chọn hay màu không có trong danh mục nhân vật (§7) cho nhóm đó, kể cả màu cho nhóm không có bảng màu THEN THE SYSTEM SHALL từ chối toàn bộ yêu cầu, giữ nguyên nhân vật đã lưu và hiển thị "Không lưu được nhân vật: lựa chọn không hợp lệ. Vui lòng tải lại trang."
+- AC-17.5: IF việc lưu hoặc đặt lại nhân vật thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ nguyên nhân vật đã lưu, giữ các lựa chọn chưa lưu trên hình xem trước và hiển thị "Không lưu được nhân vật. Vui lòng thử lại."
+- AC-17.6: IF HV chuyển sang màn hình khác trong ứng dụng khi có thay đổi nhân vật chưa lưu THEN THE SYSTEM SHALL hỏi "Bạn có thay đổi nhân vật chưa lưu. Rời trang mà không lưu?" với nút "Ở lại" (mặc định, giữ thay đổi) và "Rời trang" (bỏ thay đổi và chuyển màn hình).
+- AC-17.7: WHEN HV lưu nhân vật từ hai thiết bị hoặc hai thẻ trình duyệt gần như cùng lúc THE SYSTEM SHALL giữ nhân vật của lần lưu được ghi nhận sau cùng làm nhân vật của HV và hiển thị đúng nhân vật đó trên mọi màn hình ở lần mở hoặc tải lại kế tiếp.
+- AC-17.8: IF không tải được nhân vật đã lưu của HV THEN THE SYSTEM SHALL hiển thị trong khu "Nhân vật của tôi" "Không tải được nhân vật. Vui lòng thử lại." kèm nút "Thử lại", không hiển thị nhân vật mặc định như thể là nhân vật của HV, không cho lưu hay đặt lại, và vẫn cho dùng mọi phần khác của S10.
+- AC-17.9: IF thiết bị không hiển thị được hình 3D THEN THE SYSTEM SHALL hiển thị trong khu "Nhân vật của tôi" dòng "Thiết bị của bạn không hiển thị được hình 3D. Bạn vẫn có thể chọn và lưu nhân vật." thay cho hình xem trước, kèm tên nhân vật gốc và lựa chọn đang chọn của từng nhóm, và vẫn cho chọn, lưu, hủy thay đổi và đặt lại như AC-16.2 – AC-17.3.
+
+### REQ-18: Ai thấy nhân vật chibi
+
+<!-- Story: US-6, US-10 · Priority: P2 · Screens: S10, S09 (008), S12, T04, T11, T15 · Thêm 2026-11-01 (V26-19) -->
+
+- AC-18.1: THE SYSTEM SHALL chỉ cung cấp nhân vật của một HV (nhân vật đã lưu, hoặc việc HV dùng nhân vật mặc định) cho chính HV đó trên S10 và cho HV có lớp học chung (AC-10.1) trên S09 của một lớp học chung theo module 008, và không hiển thị nhân vật của HV trên S12, danh sách "Thành viên" của S02 hay bất kỳ màn hình nào của GV.
+- AC-18.2: THE SYSTEM SHALL không cung cấp cho GV bất kỳ thao tác nào để xem, sửa hay đặt lại nhân vật của HV.
+- AC-18.3: WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL thôi hiển thị nhân vật của HV ở mọi nơi ngay lập tức và xóa vĩnh viễn nhân vật đã lưu của HV trong vòng 24 giờ.
+- AC-18.4: WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên nhân vật đã lưu của HV và tiếp tục dùng nó ở nơi HV vẫn được hiển thị (S09 theo 008 AC-5.4).
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: S10 và S12 hiển thị đầy đủ (ảnh, thông tin, mọi lớp kèm tiến độ, điểm, hạng) p95 ≤ 2 giây trên mạng di động 4G (≥ 10 Mbps) ở màn hình 360 px với HV thuộc 10 lớp; danh sách "Thành viên" 100 HV hiển thị đủ ảnh đại diện p95 ≤ 2 giây trong cùng điều kiện.
@@ -279,12 +353,15 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 - NFR-6: Usability: S10 và S12 dùng được ở chiều rộng 360–430 px không có cuộn ngang, vùng chạm ≥ 44×44 px; khung cắt ảnh thao tác được bằng cảm ứng (kéo, chụm để phóng to) và bằng bàn phím (phím mũi tên để di chuyển, phím + và − để phóng to/thu nhỏ); họ tên dài tới 100 ký tự hiển thị đầy đủ trên S12 và được rút gọn bằng "…" trong danh sách mà không vỡ bố cục.
 - NFR-7: Accessibility: S10, S12 và khung cắt ảnh đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường, kể cả chữ viết tắt trên ảnh đại diện mặc định); 100% ảnh đại diện và ảnh bìa có văn bản thay thế dạng "Ảnh đại diện của {Họ tên}" / "Ảnh bìa của {Họ tên}"; 100% trường nhập có nhãn đọc được bằng trình đọc màn hình.
 - NFR-8: Observability: 100% lần lưu ảnh, gỡ ảnh (do HV hoặc do GV), đổi mật khẩu (thành công hoặc thất bại) và lần mở S12 bị từ chối được ghi nhật ký có cấu trúc gồm thời điểm, mã người thực hiện, mã HV liên quan, loại thao tác và kết quả, không chứa họ tên, email, số điện thoại, mật khẩu hay nội dung ảnh, truy vết được trong ≥ 90 ngày.
+- NFR-9: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), hình xem trước 3D của khu "Nhân vật của tôi" hiển thị p95 ≤ 3 giây sau khi phần còn lại của S10 hiển thị đầy đủ, phần còn lại của S10 vẫn đạt NFR-1 mà không chờ phần 3D, mỗi lựa chọn được phản ánh trên hình xem trước p95 ≤ 200 ms, và việc xoay nhân vật đạt trung vị ≥ 30 khung hình/giây.
+- NFR-10: Accessibility: 100% lựa chọn, màu và nút của khu "Nhân vật của tôi" có tên đọc được bằng trình đọc màn hình, dùng được bằng bàn phím (Tab, phím mũi tên, Enter, Space) và có vùng chạm ≥ 44×44 px; hình xem trước có văn bản thay thế liệt kê nhân vật gốc và lựa chọn, màu của cả 6 nhóm (ví dụ "Nhân vật: Nữ, Tóc búi màu Nâu, Nón: Vương miện, Áo phông màu Hồng, Váy ngắn màu Đỏ, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao"); khi thiết bị yêu cầu giảm chuyển động, hình xem trước không có hoạt ảnh tự chạy; S10 không có cuộn ngang ở mọi chiều rộng 360–1920 px.
+- NFR-11: Observability: 100% lần lưu, đặt lại và lần từ chối lưu nhân vật được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, loại thao tác, kết quả và nhóm bị từ chối (nếu có), không chứa họ tên hay email, truy vết được trong ≥ 90 ngày.
 
 ## 7. Key Entities
 
 - **Hồ sơ học viên** — cách nhìn của một tài khoản HV (001) dành cho hồ sơ: Họ tên, Email, Số điện thoại (do GV
-  quản lý, HV chỉ xem), ảnh đại diện hiện tại, ảnh bìa hiện tại. Thuộc đúng một workspace (A3). Không có trường
-  riêng nào khác trong MVP.
+  quản lý, HV chỉ xem), ảnh đại diện hiện tại, ảnh bìa hiện tại và (từ V26-19) nhân vật chibi. Thuộc đúng một
+  workspace (A3). Không có trường riêng nào khác trong MVP (không có Giới tính — V26-13 đã bị thay).
 - **Ảnh hồ sơ** — một ảnh đại diện hoặc ảnh bìa đang dùng của một HV: loại (Ảnh đại diện / Ảnh bìa), phần ảnh đã
   cắt (tỷ lệ 1:1 hoặc 3:1, không lưu tệp gốc), thời điểm cập nhật. Mỗi HV có tối đa 1 ảnh mỗi loại; khi không có
   thì dùng ảnh mặc định (ảnh đại diện mặc định = chữ viết tắt trên nền màu cố định; ảnh bìa mặc định chung).
@@ -292,6 +369,33 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
   đã xem ("Đã hiểu"). Chỉ HV đó thấy.
 - **Lớp học chung** — quan hệ suy ra (không nhập tay) giữa hai HV đã được kích hoạt cùng đang là thành viên của một
   lớp Đang học hoặc Đã kết thúc (AC-10.1). Quyết định quyền xem S12 và các lớp hiển thị trên S12.
+- **Nhân vật chibi (của một HV)** — (V26-19) tối đa một nhân vật đã lưu cho mỗi HV: nhân vật gốc (Nam / Nữ), kiểu tóc +
+  màu tóc, nón, áo + màu áo, quần / váy + màu, phụ kiện, giày dép — mỗi giá trị là một lựa chọn của danh mục dưới đây;
+  kèm thời điểm lưu. Không có nhân vật đã lưu → HV dùng **nhân vật mặc định**. Không gắn với lớp (cùng một nhân vật ở
+  mọi lớp). Thuộc đúng một HV và một workspace; chỉ HV đó sửa được (REQ-16, REQ-17); ai thấy: REQ-18.
+- **Danh mục nhân vật** — (V26-19) danh sách cố định, giống nhau cho mọi workspace và cho cả hai nhân vật gốc (mọi lựa
+  chọn dùng được cho cả Nam và Nữ); không ai sửa được trong ứng dụng. Giả định để stakeholder sửa khi duyệt (§12):
+
+  | Nhóm | Lựa chọn (theo thứ tự hiển thị) | Bảng màu |
+  |------|----------------------------------|----------|
+  | Nhân vật gốc | Nam · Nữ | — |
+  | Tóc | Tóc ngắn dựng · Tóc ngắn rẽ ngôi · Tóc bob · Tóc dài · Tóc buộc hai bên · Tóc búi | Có |
+  | Nón | Không · Mũ lưỡi trai · Mũ len · Nơ cài tóc · Vương miện · Mũ phù thủy | — |
+  | Áo | Áo phông · Áo sơ mi · Áo hoodie · Áo len · Áo khoác | Có |
+  | Quần / Váy | Quần short · Quần dài · Quần yếm · Váy ngắn · Váy xòe | Có |
+  | Phụ kiện (một món) | Không · Đôi cánh · Gậy phép thuật · Áo choàng · Ba lô · Kính tròn | — |
+  | Giày dép | Giày thể thao · Giày da · Bốt · Dép xăng-đan · Dép lê | — |
+
+  Bảng màu (dùng chung cho Tóc, Áo, Quần / Váy; 8 màu theo thứ tự): Đen · Nâu · Vàng · Đỏ · Hồng · Xanh dương ·
+  Xanh lá · Trắng. Nón, phụ kiện và giày dép có màu cố định của từng món.
+
+  | Bộ | Nhân vật gốc | Tóc | Nón | Áo | Quần / Váy | Phụ kiện | Giày dép |
+  |----|--------------|-----|-----|----|------------|----------|----------|
+  | Nhân vật mặc định (chưa lưu) | thân trung tính, không phải Nam hay Nữ | Tóc bob · Đen | Không | Áo phông · Xanh lá | Quần short · Đen | Không | Giày thể thao |
+  | Bộ khởi đầu Nam (AC-16.3) | Nam | Tóc ngắn dựng · Đen | Không | Áo phông · Xanh dương | Quần short · Đen | Không | Giày thể thao |
+  | Bộ khởi đầu Nữ (AC-16.3) | Nữ | Tóc dài · Đen | Nơ cài tóc | Áo phông · Hồng | Váy ngắn · Đỏ | Không | Giày thể thao |
+
+  Nhân vật mặc định không chọn được như một nhân vật gốc; HV trở về nó chỉ bằng "Đặt lại mặc định" (AC-17.2).
 - Tham chiếu (không thuộc module này): tài khoản HV, trạng thái kích hoạt/khóa/xóa, quy tắc mật khẩu và đổi mật
   khẩu (001); lớp, thành viên lớp, trạng thái lớp, danh sách "Thành viên" trên S02 (003); Điểm xếp hạng, hạng (008);
   tiến độ "Bộ bài tập x/y" (009); trạng thái Lưu trữ của bộ bài tập (002/005).
@@ -351,6 +455,32 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 - Bộ bài tập chưa có Hạn nộp trong lớp: không làm được và không vào y của "Bộ bài tập x/y" (AC-2.2, AC-2.4).
 - Hạn nộp hoặc giờ đóng vừa qua khiến Điểm xếp hạng giảm: hồ sơ hiển thị giá trị mới ở lần mở hoặc tải lại kế tiếp,
   không có lịch sử điểm (AC-2.5, AC-8.3).
+- (V26-19) HV mới, chưa từng lưu nhân vật (gồm mọi HV có trước V26-19): S10 và S09 dùng nhân vật mặc định; nhóm "Nhân
+  vật gốc" chưa đánh dấu gì, các nhóm khác chưa chọn được (AC-16.2).
+- HV chọn "Nam" rồi đổi sang "Nữ" (hoặc ngược lại) sau khi đã tùy chỉnh: chỉ thân hình đổi, mọi lựa chọn và màu khác
+  giữ nguyên — kể cả "Váy ngắn" với Nam hay "Tóc ngắn dựng" với Nữ (AC-16.4, §7). Bộ khởi đầu chỉ áp dụng khi rời nhân
+  vật mặc định (AC-16.3).
+- HV chọn rồi bỏ lựa chọn để quay về đúng nhân vật đã lưu: không còn khác biệt nên "Lưu" và "Hủy thay đổi" tắt
+  (AC-16.7).
+- HV "Đặt lại mặc định" khi đang có thay đổi chưa lưu: sau xác nhận, thay đổi bị bỏ và nhân vật mặc định hiển thị;
+  chọn hủy trong hộp xác nhận thì giữ nguyên mọi thứ (AC-17.2).
+- HV lưu trên điện thoại rồi mở S10 trên máy tính: thấy nhân vật đã lưu (AC-17.1). Hai thẻ cùng mở và cùng lưu: lần lưu
+  sau cùng thắng; thẻ kia vẫn hiển thị lựa chọn cũ cho tới khi tải lại (AC-17.7).
+- Một yêu cầu lưu bị sửa tay (lựa chọn không có trong danh mục như "Mũ cao bồi", màu "Tím", màu cho "Nón", thiếu nhóm
+  "Giày dép", nhân vật gốc "Khác"): từ chối toàn bộ, nhân vật đã lưu không đổi (AC-17.4).
+- Mất mạng khi bấm "Lưu": lựa chọn chưa lưu được giữ để thử lại (AC-17.5). Tải lại trang khi chưa lưu: thay đổi mất
+  (trình duyệt có thể tự hỏi trước khi tải lại; ứng dụng chỉ hỏi khi chuyển màn hình — AC-17.6).
+- Thiết bị không có 3D (trình duyệt cũ, tắt tăng tốc đồ họa): vẫn chọn, lưu, đặt lại được, kèm tên các lựa chọn đang
+  chọn (AC-17.9). Thiết bị yêu cầu giảm chuyển động: hình xem trước đứng yên, vẫn xoay được bằng kéo hoặc nút (NFR-10,
+  AC-16.6).
+- HV chưa thuộc lớp nào: vẫn tùy chỉnh và lưu được; chưa ai khác thấy nhân vật cho tới khi HV có lớp học chung với bạn
+  (AC-18.1). HV thuộc nhiều lớp: cùng một nhân vật trên S09 của mọi lớp (§7).
+- HV bị khóa: nhân vật giữ nguyên và vẫn hiển thị trên S09 của bạn cùng lớp (AC-18.4). HV bị xóa: nhân vật biến mất
+  ngay, bị xóa vĩnh viễn trong 24 giờ (AC-18.3).
+- Phụ kiện cầm tay ("Gậy phép thuật") trên S09: cách vẽ khi tư thế cần cả hai tay (cầm cúp, vỗ tay) do 008 quyết định
+  (008 §8); trên S10 nhân vật luôn cầm gậy.
+- Họ tên dài 100 ký tự hoặc nhiều lớp Đang học: phần đầu trang rút gọn Họ tên bằng "…" và dòng lớp còn tối đa 3 tên +
+  "+{k} lớp", không vỡ bố cục (AC-15.3, NFR-6).
 
 ## 9. Out of Scope
 
@@ -359,9 +489,16 @@ bạn cùng lớp, trong khi không một dữ liệu liên lạc hay dữ liệ
 - Kết bạn, theo dõi, nhắn tin, bình luận, thả tim, "ai đã xem hồ sơ của tôi".
 - Xem hồ sơ của HV không có lớp học chung, hồ sơ công khai, chia sẻ hồ sơ ra ngoài hệ thống.
 - HV xem hồ sơ GV; ảnh đại diện của GV (T17).
-- HV tự chọn ẩn tiến độ/điểm/hạng khỏi bạn cùng lớp (chờ Q-2).
-- Kiểm duyệt ảnh tự động, nút "Báo cáo ảnh" cho HV, GV duyệt ảnh trước khi hiển thị (chờ Q-1), GV chặn HV đổi ảnh
-  (nếu HV lạm dụng, GV khóa tài khoản theo 001).
+- HV tự chọn ẩn tiến độ/điểm/hạng khỏi bạn cùng lớp (Q-2 đóng 2026-11-01: không có trong MVP).
+- Kiểm duyệt ảnh tự động, nút "Báo cáo ảnh" cho HV, GV duyệt ảnh trước khi hiển thị (Q-1 đóng 2026-11-01: ảnh hiển thị
+  ngay, GV gỡ khi cần), GV chặn HV đổi ảnh (nếu HV lạm dụng, GV khóa tài khoản theo 001).
+- **Nhân vật chibi (V26-19, 2026-11-01):** GV xem, sửa, đặt lại hay gỡ nhân vật của HV; nhân vật của GV; nhân vật trên
+  S12, danh sách "Thành viên" của S02 hay bất kỳ màn hình GV nào (T04, T11, T15); màu tự chọn ngoài bảng 8 màu, màu
+  cho nón, phụ kiện hay giày dép; nhiều phụ kiện cùng lúc; lựa chọn chỉ dành cho Nam hoặc chỉ cho Nữ; nhân vật gốc
+  khác Nam, Nữ; tải lên mô hình hay ảnh riêng làm nhân vật; vật phẩm mở khóa bằng điểm, cửa hàng hay trả phí; nhân vật
+  khác nhau theo lớp; biểu cảm, động tác hay tư thế do HV chọn; tên hay biệt danh cho nhân vật; nhân vật do AI tạo;
+  lịch sử các lần lưu và hoàn tác sau khi lưu; GV hay người quản trị sửa danh mục nhân vật trong ứng dụng; S12 dạng
+  tường cá nhân (S12 giữ bố cục REQ-8); Giới tính trên hồ sơ (V26-13 đã bị thay).
 - GV tải ảnh hoặc cắt ảnh hộ HV; GV khôi phục ảnh đã gỡ.
 - Chi tiết điểm theo Bài, theo bộ bài tập hoặc lịch sử điểm của bạn cùng lớp (S12 chỉ có tổng của từng lớp chung).
 - Ảnh động, video, khung ảnh trang trí, định dạng HEIC/GIF/BMP/TIFF; xoay ảnh thủ công trong khung cắt.
@@ -381,7 +518,8 @@ HV; xem hồ sơ = bạn cùng lớp; hồ sơ người khác chỉ hiện các 
 
 Giả định được dùng: A3 (HV thuộc một workspace, có thể nhiều lớp), A4 (HV mobile-first 360–430 px; GV desktop), A5
 (giao diện tiếng Việt, tên có thể có chữ Hán), A7 (giờ Việt Nam). A6 đã được V4-6 nới cho thư tài khoản; module này
-không gửi email nào. Các giả định riêng của module ở §12 Session 2026-10-20 (v4).
+không gửi email nào. Các giả định riêng của module ở §12 Session 2026-10-20 (v4) và Session 2026-11-01 (V26-19
+nhân vật chibi tùy chỉnh) — gồm danh mục nhân vật, nhân vật mặc định, bộ khởi đầu và việc đóng Q-1, Q-2.
 
 Phụ thuộc module:
 
@@ -407,11 +545,23 @@ Phụ thuộc module:
 - **002, 003, 005, 006** — gián tiếp qua 008/009: bộ bài tập Lưu trữ, section ẩn, Hạn nộp theo lớp, bài nộp, bài thi
   được giao cho lớp và điểm bài thi.
 - **007, 010** — không phụ thuộc trong MVP.
+- **Nhân vật chibi (V26-19, 2026-11-01)** — 011 sở hữu nhân vật của HV, danh mục nhân vật, nhân vật mặc định và khu
+  "Nhân vật của tôi" trên S10 (REQ-15 – REQ-18). **008** vẽ trên sân khấu 3D của S09 nhân vật của mọi HV được đếm vào N
+  của "Hạng r/N" — top 3 trên bục, những HV khác đứng quanh bục — theo nhân vật đã lưu hoặc nhân vật mặc định (008
+  AC-7.8 – AC-7.15, NFR-7, NFR-9); cả hai module phải vẽ cùng một nhân vật từ cùng một lựa chọn. **001** không có
+  trường Giới tính (V26-13 bị thay: 001 REQ-21, AC-16.6 bị bỏ); khi tài khoản HV bị xóa, 011 xóa nhân vật (AC-18.3).
+  Hình 3D là phần trang trí khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) của 011 và 008 phải nêu cách QA đọc
+  được nhân vật đang vẽ (ví dụ văn bản thay thế của NFR-10). Prototype `specs/screen-flow-design.html` S10 chưa có bố
+  cục tường cá nhân và khu "Nhân vật của tôi"; khi lệch, spec này là chuẩn.
 
 ## 11. Open Questions
 
-- Q-1 (AC-5.3) [NEEDS CLARIFICATION: Ảnh HV vừa lưu được hiển thị ngay cho bạn cùng lớp (GV chỉ gỡ khi thấy không phù hợp — đề xuất), hay phải chờ GV duyệt trước khi người khác thấy?] — Ảnh hưởng: luồng F-2, F-5, thêm trạng thái "Chờ duyệt" cho ảnh và hàng chờ duyệt ảnh cho GV. **Đề xuất:** hiển thị ngay, GV gỡ khi cần (REQ-13) — lớp khép kín do GV quản lý, ít ma sát cho HV, GV không phải duyệt hàng trăm ảnh; đang áp dụng tạm.
-- Q-2 (AC-8.2) [NEEDS CLARIFICATION: HV có được tự chọn ẩn tiến độ, điểm và hạng của mình khỏi S12 với bạn cùng lớp không (đề xuất: không trong MVP — mọi bạn cùng lớp đều thấy)?] — Ảnh hưởng: S10 (thêm công tắc), S12 (trạng thái "Học viên này đã ẩn tiến độ"), quyền riêng tư của HV điểm thấp hoặc HV vị thành niên. **Đề xuất:** không trong MVP, đúng yêu cầu "các học viên có thể xem profile qua lại của nhau"; xem lại sau khi có phản hồi.
+Không còn câu hỏi mở (2026-11-01). Q-1 và Q-2 được đóng bằng giả định trong phiên headless V26-19 (xem §12 Session
+2026-11-01 (V26-19 nhân vật chibi tùy chỉnh)); stakeholder có thể đổi khi duyệt:
+
+- Q-1 (AC-5.3) đã đóng: ảnh HV vừa lưu hiển thị ngay cho người có quyền xem, không chờ GV duyệt; GV gỡ ảnh không phù hợp theo REQ-13 (đúng đề xuất đã áp dụng tạm từ 2026-10-20).
+- Q-2 (AC-8.2) đã đóng: HV không tự ẩn được tiến độ, Điểm xếp hạng và hạng khỏi S12; mọi bạn có lớp học chung đều thấy (đúng đề xuất; §9).
+- V26-19 không mở câu hỏi mới; danh mục nhân vật, nhân vật mặc định, bộ khởi đầu, bố cục và quyền xem là giả định ghi ở §12.
 
 ## 12. Clarifications Log
 
@@ -472,3 +622,24 @@ Quyết định của bên liên quan ngày 2026-10-22: prototype `specs/screen-
 - Q: Hồ sơ có hiển thị TB bài tập, TB bài thi hay điểm từng bài thi? → A: Không trên S10 lẫn S12; chỉ Điểm xếp hạng và hạng; S12 không gửi các trường đó tới thiết bị người xem (AC-8.3, §9) (source: assumption — tối thiểu dữ liệu chia sẻ, nhất quán với 008 AC-9.1; HV xem thành phần của chính mình ở S09 "Điểm của tôi")
 - Q: Nội dung ẩn, lưu trữ, bài thi đã gỡ ảnh hưởng hồ sơ thế nào? → A: Tiến độ không tính các bộ đó; Điểm xếp hạng theo 008 (bài đã nộp vẫn được tính, mục chưa nộp không tính); không lộ tên, số lượng hay chi tiết (AC-11.6) (source: assumption — theo quy tắc REQ-4 của 008)
 - Q: "Rank điểm đã làm bài thi" nay hiểu thế nào? → A: Hạng theo Điểm xếp hạng 30/70 của 008, đã gồm điểm bài thi; thay mục cùng câu hỏi của phiên 2026-10-20 (v4) (source: stakeholder — quyết định 2026-10-22)
+
+### Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "Tab trong tab xếp hạng sẽ show hết tất cả học viên trong lớp đều là nhân vật chibi và đứng xung quanh bục trao giải. Và phần setting cá nhân của học viên cũng sẽ là thiết kế full trang và theo dạng tường cá nhân như các ứng dụng mạng xã hội. Có setting ảnh bìa và avt. Nhưng đặc biệt có section chibi 3D bên phải cho các học viên setting và chọn nhân vật chibi của mình. Như chọn nhân vật base là Nam/Nữ. Sau đó chọn kiểu tóc, nón, áo, quần, phụ kiện (cánh, gậy phép thuật…), giày, dép… Cho học viên tùy chỉnh và custom. Và các nhân vật cá nhân này của học viên sẽ đều xuất hiện bên trang xếp hạng như những gì họ đã config." Yêu cầu này thay V26-13 (Giới tính do GV đặt ở 001 quyết định hình nhân vật). Phiên chạy không tương tác (headless): không hỏi stakeholder; mọi điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt; hai câu hỏi mở cũ (Q-1, Q-2) cũng được đóng theo cách này. Sửa AC-1.1 (giữ mã); AC-5.3, AC-8.2 bỏ dấu cần làm rõ; thêm US-9, US-10, REQ-15 (AC-15.1 – AC-15.4), REQ-16 (AC-16.1 – AC-16.8), REQ-17 (AC-17.1 – AC-17.9), REQ-18 (AC-18.1 – AC-18.4), NFR-9 – NFR-11; cập nhật §1, §2, §3, §7, §8, §9, §10, §11. Không đánh số lại; không AC nào bị bỏ. Phía S09 ở 008 (AC-7.8 – AC-7.15, NFR-7, NFR-9). Quyết định V26-19 trong `docs/steering/decisions.md`.
+
+- Q: S10 "full trang, dạng tường cá nhân" nghĩa là gì? → A: Từ 1024 px S10 dùng toàn bộ chiều rộng vùng nội dung; phần đầu trang trải hết chiều rộng (ảnh bìa, ảnh đại diện trên mép dưới ảnh bìa, Họ tên, dòng lớp); bên dưới hai cột: trái "Thông tin cá nhân", "Lớp đang học", "Bảo mật", phải "Nhân vật của tôi" (AC-15.1). (source: user canh 2026-11-01 "full trang … tường cá nhân … section chibi 3D bên phải"; mốc 1024 px: assumption — cùng mốc với S09 của 008 (V26-8) và thanh bên HV (V26-1))
+- Q: Hẹp hơn 1024 px thì khu "Nhân vật của tôi" ở đâu? → A: Một cột; khu "Nhân vật của tôi" ngay dưới phần đầu trang, trước "Thông tin cá nhân" (AC-15.2). (source: assumption — trên điện thoại (thiết bị chính của HV) khu nhân vật là phần stakeholder nhấn mạnh "đặc biệt", nên không đẩy xuống cuối trang)
+- Q: Dòng "thông tin lớp" ở phần đầu trang gồm gì? → A: Tên các lớp Đang học theo thứ tự của khối "Lớp đang học", tối đa 3 tên + "+{k} lớp", hoặc "Chưa có lớp đang học" (AC-15.3); chi tiết tiến độ, điểm, hạng vẫn ở khối "Lớp đang học" (REQ-2). (source: assumption — kiểu dòng giới thiệu của trang mạng xã hội, không lặp số liệu)
+- Q: Danh mục nhân vật gồm gì? → A: Danh mục cố định ở §7: nhân vật gốc Nam · Nữ; Tóc 6 kiểu; Nón 6 (gồm "Không"); Áo 5; Quần / Váy 5; Phụ kiện 6 (gồm "Không", một món); Giày dép 5; bảng 8 màu cho Tóc, Áo, Quần / Váy. Mọi lựa chọn dùng được cho cả Nam và Nữ. (source: user canh 2026-11-01 cho các nhóm và ví dụ "cánh, gậy phép thuật", "giày, dép"; tên, số lượng lựa chọn và bảng màu: assumption — danh mục nhỏ, dựng được bằng hình khối, kiểm thử được từng lựa chọn; stakeholder sửa danh sách khi duyệt)
+- Q: Màu cho nón, phụ kiện, giày dép? Nhiều phụ kiện cùng lúc? → A: Không; chỉ Tóc, Áo, Quần / Váy có bảng màu; đúng một phụ kiện (hoặc "Không") (AC-16.5, §7, §9). (source: assumption — giữ danh mục nhỏ và dễ kiểm thử; tránh phụ kiện chồng lên nhau (đôi cánh với áo choàng, ba lô))
+- Q: HV chưa từng lưu nhân vật thì sao? → A: Dùng **nhân vật mặc định**: thân trung tính (không phải Nam hay Nữ), Tóc bob đen, Áo phông xanh lá, Quần short đen, Giày thể thao, không nón, không phụ kiện — trên S10 và S09; áp cho mọi HV có trước V26-19 (AC-16.2, §7). (source: assumption — giữ hình nhân vật trung tính đang dùng trên S09 (V26-14), không đoán Nam / Nữ thay HV)
+- Q: Chọn "Nam" / "Nữ" lần đầu thì các nhóm khác thế nào? Đổi Nam ↔ Nữ sau đó thì sao? → A: Lần đầu (từ nhân vật mặc định) áp dụng bộ khởi đầu của nhân vật gốc đó (Nam: tóc ngắn dựng, áo phông xanh dương, quần short; Nữ: tóc dài, nơ cài tóc, áo phông hồng, váy ngắn đỏ); sau đó đổi Nam ↔ Nữ chỉ đổi thân hình, giữ mọi lựa chọn khác (AC-16.3, AC-16.4). (source: user canh "chọn nhân vật base là Nam/Nữ. Sau đó chọn kiểu tóc…"; bộ khởi đầu: assumption — giống hai hình nam / nữ đã dựng cho S09, HV không phải chọn đủ 6 nhóm mới có nhân vật hoàn chỉnh)
+- Q: Lưu thế nào, có cần nút đặt lại không? → A: Xem trước ngay, chưa lưu cho tới khi bấm "Lưu"; "Hủy thay đổi" về nhân vật đã lưu; "Đặt lại mặc định" (có xác nhận) xóa nhân vật đã lưu; rời S10 khi chưa lưu thì hỏi lại (AC-16.7, AC-16.8, AC-17.1 – AC-17.3, AC-17.6). (source: user canh "cho học viên tùy chỉnh và custom" (orchestrator yêu cầu "Lưu" và cách đặt lại); hộp xác nhận và cảnh báo rời trang: assumption — không mất thay đổi ngoài ý muốn)
+- Q: Kiểm tra dữ liệu khi lưu? → A: Từ chối toàn bộ yêu cầu thiếu nhóm hoặc có giá trị ngoài danh mục (kể cả màu cho nhóm không có màu), nhân vật đã lưu không đổi, "Không lưu được nhân vật: lựa chọn không hợp lệ. Vui lòng tải lại trang." (AC-17.4). (source: assumption — Hiến chương V: kiểm tra mọi dữ liệu vào; không lưu một phần)
+- Q: Lưu đồng thời từ hai thiết bị? → A: Lần lưu sau cùng thắng, không báo xung đột (AC-17.7). (source: assumption — dữ liệu cá nhân của chính một người, không ai khác sửa; báo xung đột không mang lại giá trị)
+- Q: Ai thấy nhân vật? Có hiện trên S12 không? → A: Chính HV trên S10 và bạn có lớp học chung trên S09 của lớp chung (008); **không** hiện trên S12, danh sách "Thành viên" của S02 hay màn hình GV (AC-18.1). (source: user canh "các nhân vật … sẽ đều xuất hiện bên trang xếp hạng"; không mở rộng sang S12 / GV: assumption — phương án tối thiểu đúng yêu cầu, ít dữ liệu chia sẻ nhất; stakeholder có thể thêm S12 khi duyệt)
+- Q: GV có xem, sửa, đặt lại hay gỡ nhân vật không? → A: Không (AC-18.2). (source: orchestrator 2026-11-01 "GV không cần sửa"; không cần gỡ: assumption — nhân vật chỉ gồm lựa chọn từ danh mục cố định, không có nội dung do HV tự tạo)
+- Q: HV bị khóa / bị xóa? → A: Bị khóa: nhân vật giữ nguyên và vẫn hiện trên S09 (008 AC-5.4) (AC-18.4); bị xóa: thôi hiển thị ngay, xóa vĩnh viễn trong 24 giờ như ảnh hồ sơ (AC-18.3). (source: assumption — nhất quán với AC-11.3, AC-11.4)
+- Q: Thiết bị yếu hoặc không hiển thị được 3D trên S10? → A: Phần còn lại của S10 không chờ phần 3D (NFR-9); không có 3D thì vẫn chọn, lưu, đặt lại được, kèm tên các lựa chọn đang chọn (AC-17.9); giảm chuyển động: hình đứng yên (NFR-10). (source: assumption — giống cách S09 xử lý thiếu WebGL và giảm chuyển động (V26-12, V26-14))
+- Q: Q-1 (AC-5.3) — ảnh vừa lưu hiển thị ngay hay chờ GV duyệt? → A: Hiển thị ngay, GV gỡ khi cần (REQ-13); Q-1 đóng. (source: assumption — phiên headless chọn đề xuất đã áp dụng tạm từ 2026-10-20: lớp khép kín do GV quản lý, GV không phải duyệt hàng trăm ảnh, đã có thao tác gỡ ảnh kèm thông báo; trang tường cá nhân theo yêu cầu V26-19 cũng giả định ảnh hiển thị ngay)
+- Q: Q-2 (AC-8.2) — HV có tự ẩn tiến độ, điểm, hạng khỏi S12? → A: Không trong MVP; mọi bạn có lớp học chung đều thấy; Q-2 đóng (§9). (source: assumption — đúng đề xuất và yêu cầu "các học viên có thể xem profile qua lại của nhau" (stakeholder 2026-10-20); thêm công tắc ẩn là mở rộng phạm vi)

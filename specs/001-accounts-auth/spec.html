@@ -415,7 +415,7 @@ flowchart TD
         <div class="table-wrap"><table>
           <thead><tr><th class="id">#</th><th>Tác nhân</th><th>Hành động</th><th>Hệ thống phản hồi</th><th>Màn hình</th><th>AC</th></tr></thead>
           <tbody>
-            <tr><td class="id">1</td><td>GV</td><td>Ở T11 bấm “Import Excel”; chọn “Tải tệp mẫu”</td><td>Cung cấp tệp .xlsx: trang tính đầu có dòng tiêu đề “Họ tên”, “Email”, “Số điện thoại”, “Ghi chú”, “Giới tính” (cột Giới tính không bắt buộc; cột Số điện thoại định dạng văn bản) + trang tính “Hướng dẫn”</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.1</span></td></tr>
+            <tr><td class="id">1</td><td>GV</td><td>Ở T11 bấm “Import Excel”; chọn “Tải tệp mẫu”</td><td>Cung cấp tệp .xlsx: trang tính đầu có dòng tiêu đề “Họ tên”, “Email”, “Số điện thoại”, “Ghi chú” (cột Số điện thoại định dạng văn bản) + trang tính “Hướng dẫn”</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.1</span></td></tr>
             <tr><td class="id">2</td><td>GV</td><td>Điền tệp, chọn hoặc kéo thả tệp vào vùng tải lên</td><td>Từ chối cả tệp nếu không phải .xlsx đọc được hoặc lớn hơn 2 MB</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.2</span></td></tr>
             <tr><td class="id">3</td><td>Hệ thống</td><td>—</td><td>Đọc trang tính đầu; nhận diện cột theo tên tiêu đề; từ chối cả tệp nếu thiếu cột Họ tên/Email, 0 dòng hoặc hơn 500 dòng dữ liệu</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.3</span></td></tr>
             <tr><td class="id">4</td><td>Hệ thống</td><td>—</td><td>Kiểm tra từng dòng như thêm từng HV; bỏ qua dòng trống hoàn toàn; đánh dấu lỗi mọi dòng trùng Email trong tệp và dòng có Email đã được dùng; hiển thị báo cáo — chưa thêm HV nào</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.4</span> <span class="chip ac">AC-9.5</span></td></tr>
@@ -686,7 +686,7 @@ flowchart TD
         </header>
         <table>
           <tbody>
-            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">WHEN GV chọn "Tải tệp mẫu" ở T12 THE SYSTEM SHALL cung cấp một tệp .xlsx có trang tính đầu tiên chứa đúng một dòng tiêu đề "Họ tên", "Email", "Số điện thoại", "Ghi chú", "Giới tính" (cột Số điện thoại định dạng văn bản) và một trang tính "Hướng dẫn" mô tả quy tắc của từng cột.</td></tr>
+            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">WHEN GV chọn "Tải tệp mẫu" ở T12 THE SYSTEM SHALL cung cấp một tệp .xlsx có trang tính đầu tiên chứa đúng một dòng tiêu đề "Họ tên", "Email", "Số điện thoại", "Ghi chú" (cột Số điện thoại định dạng văn bản) và một trang tính "Hướng dẫn" mô tả quy tắc của từng cột.</td></tr>
             <tr id="AC-9.2"><td class="id">AC-9.2</td><td class="ears">IF tệp tải lên không đọc được dưới dạng tệp Excel .xlsx hoặc lớn hơn 2 MB THEN THE SYSTEM SHALL từ chối cả tệp, không thêm HV nào và hiển thị "Chỉ chấp nhận tệp Excel (.xlsx) tối đa 2 MB."</td></tr>
             <tr id="AC-9.3"><td class="id">AC-9.3</td><td class="ears">IF trang tính đầu tiên thiếu cột tiêu đề "Họ tên" hoặc "Email", không có dòng dữ liệu nào, hoặc có hơn 500 dòng dữ liệu THEN THE SYSTEM SHALL từ chối cả tệp, không thêm HV nào và hiển thị tương ứng "Tệp không đúng mẫu: thiếu cột Họ tên hoặc Email.", "Tệp không có dòng dữ liệu nào." hoặc "Tệp có hơn 500 dòng dữ liệu. Vui lòng chia thành nhiều tệp."</td></tr>
             <tr id="AC-9.4"><td class="id">AC-9.4</td><td class="ears">WHEN GV tải lên một tệp hợp lệ về cấu trúc THE SYSTEM SHALL kiểm tra từng dòng dữ liệu theo đúng quy tắc của AC-8.4 và AC-8.5, bỏ qua các dòng hoàn toàn trống, và hiển thị báo cáo kiểm tra gồm tổng số dòng, số dòng hợp lệ, số dòng lỗi, và với mỗi dòng lỗi: số thứ tự dòng trong tệp, Họ tên, Email và lý do lỗi — khi chưa thêm HV nào.</td></tr>
@@ -802,9 +802,9 @@ flowchart TD
             <tr id="AC-16.3"><td class="id">AC-16.3</td><td class="ears">IF một HV mở một màn hình hoặc yêu cầu một chức năng dành cho GV (T01–T21) THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và chuyển HV về S01.</td></tr>
             <tr id="AC-16.4"><td class="id">AC-16.4</td><td class="ears">IF một GV mở một màn hình dành cho HV (S01–S12) THEN THE SYSTEM SHALL không hiển thị màn hình đó và chuyển GV về T01.</td></tr>
             <tr id="AC-16.5"><td class="id">AC-16.5</td><td class="ears">IF một HV yêu cầu xem hoặc thay đổi Email, Số điện thoại, Ghi chú, trạng thái tài khoản hay mật khẩu của một HV khác THEN THE SYSTEM SHALL không thực hiện gì và hiển thị "Không tìm thấy nội dung bạn yêu cầu." như khi dữ liệu không tồn tại.</td></tr>
-            <tr id="AC-16.6"><td class="id">AC-16.6</td><td class="ears">THE SYSTEM SHALL không hiển thị và không gửi Giới tính (REQ-21) của một HV đến thiết bị của bất kỳ HV nào khác, kể cả ở S12 và danh sách thành viên lớp, ngoại trừ việc chọn hình nhân vật nam, nữ hoặc mặc định cho tối đa 3 HV đứng trên bục xếp hạng của S09 (module 008 AC-7.8, NFR-7).</td></tr>
           </tbody>
         </table>
+        <div class="callout note"><strong>AC-16.6 đã bị bỏ 2026-11-01 (V26-19).</strong> Quy tắc riêng tư cho Giới tính (thêm ở V26-13 cùng ngày) không còn vì tài khoản HV không có trường Giới tính. Mã AC-16.6 không dùng lại — xem <a href="#out-of-scope">§13 Removed</a>.</div>
         <div class="callout note">Xem hồ sơ bạn cùng lớp (S12) theo quy tắc riêng của module 011; S12 không bao giờ hiển thị các thông tin nêu ở AC-16.5.</div>
       </div>
 
@@ -863,23 +863,7 @@ flowchart TD
           </tbody>
         </table>
       </div>
-      <div class="req" id="REQ-21">
-        <header>
-          <h3>REQ-21: Giới tính học viên (hình nhân vật trên bục xếp hạng)</h3>
-          <div class="req-meta"><span class="chip">US-5</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#T12">T12</a><a class="chip screen" href="../screen-flow-design.html#T11">T11</a><a class="chip screen" href="../screen-flow-design.html#S10">S10</a><span class="chip">V26-13 · 2026-11-01</span></div>
-        </header>
-        <table>
-          <tbody>
-            <tr id="AC-21.1"><td class="id">AC-21.1</td><td class="ears">WHEN GV mở biểu mẫu "Thêm học viên" ở T12 hoặc hộp thoại "Sửa" của một HV ở T11 THE SYSTEM SHALL hiển thị trường không bắt buộc "Giới tính" với đúng ba lựa chọn "Chưa đặt", "Nam", "Nữ", chọn sẵn "Chưa đặt" khi thêm mới và giá trị hiện có của HV khi sửa.</td></tr>
-            <tr id="AC-21.2"><td class="id">AC-21.2</td><td class="ears">WHEN GV thêm một HV ở T12 hoặc lưu hộp thoại "Sửa" của một HV ở T11 THE SYSTEM SHALL lưu Giới tính của HV là Nam, Nữ hoặc chưa đặt đúng theo lựa chọn "Giới tính", không gửi thư và không thay đổi trạng thái tài khoản hay phiên đăng nhập của HV.</td></tr>
-            <tr id="AC-21.3"><td class="id">AC-21.3</td><td class="ears">WHEN GV tải lên ở T12 một tệp hợp lệ về cấu trúc THE SYSTEM SHALL lấy Giới tính của mỗi dòng từ cột không bắt buộc "Giới tính": giá trị "Nam" hoặc "Nữ" (không phân biệt chữ hoa/chữ thường, bỏ khoảng trắng đầu và cuối) là Nam hoặc Nữ, còn ô trống hoặc tệp không có cột "Giới tính" là chưa đặt.</td></tr>
-            <tr id="AC-21.4"><td class="id">AC-21.4</td><td class="ears">IF ô "Giới tính" của một dòng trong tệp Excel có giá trị khác "Nam", "Nữ" hoặc trống THEN THE SYSTEM SHALL đánh dấu lỗi dòng đó trong báo cáo kiểm tra (AC-9.4) với lý do "Giới tính chỉ nhận Nam, Nữ hoặc để trống." và không thêm HV của dòng đó.</td></tr>
-            <tr id="AC-21.5"><td class="id">AC-21.5</td><td class="ears">THE SYSTEM SHALL coi Giới tính là chưa đặt với mọi HV đã có trước khi có trường này, và không bao giờ yêu cầu Giới tính để thêm, nhập, kích hoạt, sửa, đăng nhập hay dùng bất kỳ chức năng nào.</td></tr>
-            <tr id="AC-21.6"><td class="id">AC-21.6</td><td class="ears">WHEN HV mở S10 "Hồ sơ của tôi" THE SYSTEM SHALL hiển thị Giới tính của chính HV là "Nam", "Nữ" hoặc "Chưa đặt" ở dạng chỉ xem, không có thao tác nào để HV tự đổi.</td></tr>
-          </tbody>
-        </table>
-        <div class="callout note"><strong>V26-13 (2026-11-01).</strong> Giới tính chỉ GV đặt/đổi (T12, hộp thoại Sửa ở T11, cột Excel tùy chọn); HV chỉ xem ở S10; mặc định chưa đặt; bạn cùng lớp chỉ thấy gián tiếp qua hình nhân vật nam / nữ / mặc định trên bục S09 của module <a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a> (<span class="chip ac">AC-16.6</span>). Các lựa chọn này là giả định của phiên headless — xem spec.md §12 Session 2026-11-01 (V26-13).</div>
-      </div>
+      <div class="callout note" id="REQ-21"><strong>REQ-21 đã bị bỏ 2026-11-01 (V26-19).</strong> "Giới tính học viên (hình nhân vật trên bục xếp hạng)" (AC-21.1 đến AC-21.6, thêm ở V26-13 cùng ngày, chưa từng được duyệt hay xây dựng) không còn: HV tự chọn nhân vật gốc Nam / Nữ và tùy chỉnh nhân vật chibi ở S10 (<a class="chip mod" href="../011-student-profile/spec.html">011</a>), S09 hiển thị nhân vật đó (<a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a>). Tệp mẫu Excel giữ 4 cột (AC-9.1). Mã REQ-21, AC-21.x không dùng lại — xem <a href="#out-of-scope">§13 Removed</a>.</div>
     </section>
 
     <!-- 6 ─────────────────────────────────────────────────────────── -->
@@ -1303,6 +1287,14 @@ stateDiagram-v2
         <li>(Từ 2026-10-22) Tự đăng ký công khai để dùng khu Tự học (V14 vẫn không có); GV dùng khu Tự học với tư cách người học (V15).</li>
         <li>(Từ 2026-10-22) Mọi vai trò khác ngoài GV và HV — quản trị nội dung, quản trị hệ thống, đơn vị vận hành có tài khoản trong SAT (V15).</li>
         <li>(Từ 2026-10-22) Nội dung, chức năng và dữ liệu của khu Tự học S13–S20 (→ 012–015) và của Kho nội dung tự học T23–T27 (→ <a class="chip mod" href="../016-content-library/spec.html">016</a>).</li>
+        <li>(Từ 2026-11-01, V26-19) Trường Giới tính trên tài khoản HV hay GV; nhân vật chibi của HV và việc tùy chỉnh nó (→ <a class="chip mod" href="../011-student-profile/spec.html">011</a> S10, hiển thị trên S09 → <a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a>).</li>
+      </ul>
+      <h4>Removed (2026-11-01, V26-19)</h4>
+      <p>Mã bị bỏ không dùng lại (thêm ở V26-13 cùng ngày, chưa từng được duyệt hay xây dựng):</p>
+      <ul>
+        <li>Mã REQ-21 — "Giới tính học viên (hình nhân vật trên bục xếp hạng)", gồm AC-21.1 (trường "Giới tính" ở T12 và hộp thoại Sửa ở T11), AC-21.2 (lưu khi thêm / sửa), AC-21.3 (cột Excel tùy chọn), AC-21.4 (dòng Excel lỗi), AC-21.5 (không bắt buộc, HV cũ là chưa đặt), AC-21.6 (HV chỉ xem ở S10).</li>
+        <li>Mã AC-16.6 — không gửi Giới tính của HV cho HV khác, trừ hình nhân vật cho 3 HV trên bục S09.</li>
+        <li>Hành vi bỏ khỏi AC-9.1: cột "Giới tính" trong tệp mẫu (tệp mẫu trở lại 4 cột như trước V26-13).</li>
       </ul>
       <h4>Removed (2026-10-22, V15)</h4>
       <p>Mã bị bỏ không dùng lại:</p>
@@ -1426,6 +1418,15 @@ stateDiagram-v2
       <h4>Session 2026-10-23 (chốt Q-1)</h4>
       <ul>
         <li>Q: Email phải duy nhất trong phạm vi nào (Q-1)? → A: **Duy nhất trên toàn hệ thống**, giữa mọi GV và HV (kể cả HV "Chưa kích hoạt"); A01 chỉ cần Email + mật khẩu; một người học với hai GV dùng hai Email khác nhau; thông báo "Email này đã được sử dụng." không lộ Email thuộc workspace nào. Q-1 đóng. (source: stakeholder 2026-10-23)</li>
+      </ul>
+      <h4>Session 2026-11-01 (V26-13 — Giới tính cho hình nhân vật trên bục xếp hạng) — thay thế bởi V26-19</h4>
+      <p><em>V26-13 thêm trường Giới tính do GV đặt (REQ-21, AC-16.6, AC-9.1 tệp mẫu 5 cột) để chọn hình nhân vật nam / nữ / mặc định trên bục S09. Mọi mục của phiên này bị thay bởi V26-19 cùng ngày — chi tiết trong spec.md §12.</em></p>
+      <h4>Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh)</h4>
+      <p><em>Yêu cầu của stakeholder (canh, 2026-11-01): mọi HV của lớp là nhân vật chibi đứng quanh bục ở S09; S10 thành trang cá nhân dạng tường có khu nhân vật chibi 3D, HV tự chọn nhân vật gốc Nam / Nữ rồi tùy chỉnh tóc, nón, áo, quần, phụ kiện, giày dép. Với 001: bỏ REQ-21 (AC-21.1 – AC-21.6) và AC-16.6, mã không dùng lại; AC-9.1 trở lại câu chữ đã duyệt (tệp mẫu 4 cột). Phiên headless.</em></p>
+      <ul>
+        <li>Q: Còn cần trường Giới tính trên tài khoản HV không? → A: Không; HV tự chọn nhân vật gốc "Nam" hoặc "Nữ" ở S10 (011). <em>(source: user canh 2026-11-01; bỏ hẳn trường: assumption — không còn mục đích sử dụng, tối thiểu dữ liệu cá nhân)</em></li>
+        <li>Q: Có chuyển Giới tính đã nhập sang nhân vật gốc không? → A: Không có gì để chuyển: V26-13 chưa được duyệt hay xây dựng; mọi HV bắt đầu với nhân vật mặc định của 011. <em>(source: assumption)</em></li>
+        <li>Q: Mã REQ-21, AC-21.x, AC-16.6 xử lý thế nào? → A: Đánh dấu bị bỏ, không đánh số lại và không dùng lại, như REQ-19 (V15). <em>(source: orchestrator 2026-11-01)</em></li>
       </ul>
     </section>
 

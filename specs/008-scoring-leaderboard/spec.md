@@ -10,7 +10,7 @@ approved_by:
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
 approved_at:
-reopened_reason: V26-13 gender for podium figures
+reopened_reason: V26-19 custom chibi figures (replaces V26-13 gender), awaiting re-approval
 ---
 
 # Scoring and Leaderboard (Điểm & Xếp hạng)
@@ -33,7 +33,9 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
-> **Cập nhật 2026-11-01 (V26-13 — hình nhân vật trên bục theo Giới tính, theo người dùng):** trên sân khấu 3D trang trí của S09 (V26-12), nhân vật trên cột của mỗi HV thuộc 3 dòng đầu danh sách xếp hạng dùng **hình nhân vật nam** khi Giới tính của HV là Nam, **hình nhân vật nữ** khi là Nữ và **hình nhân vật mặc định** khi HV chưa đặt Giới tính. Giới tính là trường tùy chọn mới của tài khoản HV do GV đặt (module 001 REQ-21). NFR-7 cho phép gửi Giới tính (chỉ Nam / Nữ / chưa đặt) của đúng 3 dòng đầu đến thiết bị HV. Sân khấu vẫn là trang trí (trình đọc màn hình bỏ qua; mọi thông tin vẫn ở các thẻ bục bên dưới), tư thế, cúp và huy chương theo hạng không đổi (V26-12). Thêm AC-7.8 cuối REQ-7; sửa NFR-7; §8, §9, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-01 (V26-13 hình nhân vật theo Giới tính).
+> **Cập nhật 2026-11-01 (V26-19 — mọi HV của lớp là nhân vật chibi tùy chỉnh quanh bục, theo người dùng; thay V26-13):** trên sân khấu 3D trang trí của S09 (V26-12, V26-14 … V26-18) **mọi HV được đếm vào N của "Hạng r/N"** (HV đã kích hoạt hiện là thành viên, kể cả HV chưa có hạng và HV bị khóa) xuất hiện như **nhân vật chibi của chính họ** — nhân vật HV đã lưu ở S10 (module 011: nhân vật gốc Nam / Nữ, tóc + màu, nón, áo + màu, quần / váy + màu, phụ kiện, giày dép) hoặc nhân vật mặc định của 011. HV thuộc 3 dòng đầu đứng trên bục với tư thế, cúp, huy chương và nhãn như hiện có; mọi HV khác **đứng quanh và phía sau bục**, theo thứ tự được thêm vào Lớp, **không có nhãn** (trừ nhãn "Bạn" trên nhân vật của chính HV đang xem), không chạm được. NFR-7 cho phép gửi nhân vật của mọi HV đó (với HV ngoài 3 dòng đầu: chỉ nhân vật, không mã, tên, ảnh, hạng hay điểm). Thêm NFR-9 (100 nhân vật trên điện thoại tầm trung) và cách xử lý thiết bị yếu / không có 3D. Tab Xếp hạng của GV (T04) không đổi. Viết lại AC-7.8; thêm AC-7.9 – AC-7.15 cuối REQ-7 và US-11; sửa AC-9.1, NFR-7; §7 – §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh).
+
+> **[Thay thế bởi V26-19] Cập nhật 2026-11-01 (V26-13 — hình nhân vật trên bục theo Giới tính, theo người dùng):** trên sân khấu 3D trang trí của S09 (V26-12), nhân vật trên cột của mỗi HV thuộc 3 dòng đầu danh sách xếp hạng dùng **hình nhân vật nam** khi Giới tính của HV là Nam, **hình nhân vật nữ** khi là Nữ và **hình nhân vật mặc định** khi HV chưa đặt Giới tính. Giới tính là trường tùy chọn mới của tài khoản HV do GV đặt (module 001 REQ-21). NFR-7 cho phép gửi Giới tính (chỉ Nam / Nữ / chưa đặt) của đúng 3 dòng đầu đến thiết bị HV. Sân khấu vẫn là trang trí (trình đọc màn hình bỏ qua; mọi thông tin vẫn ở các thẻ bục bên dưới), tư thế, cúp và huy chương theo hạng không đổi (V26-12). Thêm AC-7.8 cuối REQ-7; sửa NFR-7; §8, §9, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-01 (V26-13 hình nhân vật theo Giới tính).
 
 > **Cập nhật 2026-11-01 (V26-10 — tóm tắt "Điểm của tôi" không có phép tính, theo người dùng):** phần tóm tắt "Điểm của tôi" trên S09 **không còn hiển thị phép tính hay công thức nào** (bỏ dòng "30% × {TB bài tập} + 70% × {TB bài thi} = {Điểm xếp hạng}", không có trọng số "30%" / "70%"); tóm tắt chỉ gồm đúng các giá trị của AC-11.2 (Điểm xếp hạng, hạng, TB bài tập + số bộ, TB bài thi + số bài, "Bộ bài tập đã nộp x/y"). Công thức và ví dụ tính chỉ còn trong mục "Cách tính điểm" (AC-13.1, không đổi). Thay AC-13.5 tại chỗ (giữ mã); sửa US-1, §8, §9, §10. Cách tính, xếp hạng và tab Xếp hạng của GV không đổi. Phần nhìn (ô số liệu nền trắng có viền, không nền xanh đen) là trình bày, không phải AC. §12 Session 2026-11-01 (V26-10 tóm tắt không phép tính).
 
@@ -168,6 +170,15 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
     bài thi; HV mở "Điểm của tôi" ở 1280 px → tóm tắt ở trên cùng, cột trái "Bài tập" có ô chọn "Bài" chọn sẵn
     "Bài 2 – 谢谢" và chỉ hiển thị 2 bộ của Bài 2, cột phải "Bài thi" hiển thị 2 bài thi; chọn "Bài 1 – 你好" →
     cột trái chỉ còn 2 bộ của Bài 1, tóm tắt và cột phải không đổi; ở 390 px hai nhóm xếp chồng, "Bài tập" trước.
+- US-11 (P2): Là HV, tôi muốn thấy mọi bạn trong lớp — kể cả tôi — là nhân vật chibi do chính mỗi người tùy chỉnh,
+  đứng quanh bục trao giải trên S09, để bảng xếp hạng sinh động và tôi thấy mình là một phần của lớp.
+  - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-19); sân khấu là trang trí, mọi thông tin xếp
+    hạng (P1) vẫn có trong danh sách.
+  - Independent test: lớp 12 HV đã kích hoạt (9 có hạng, 3 chưa có điểm, 1 bị khóa), An (hạng 5) đã lưu nhân vật Nữ
+    "Tóc búi · Nâu, Vương miện, Đôi cánh", các HV khác chưa lưu → An mở S09 ở 390 px: đúng 12 nhân vật; 3 nhân vật
+    trên bục với nhãn tên và điểm; 9 nhân vật quanh bục không có nhãn, trong đó nhân vật của An đúng như đã lưu với
+    nhãn "Bạn", 8 nhân vật kia là nhân vật mặc định; chạm một nhân vật quanh bục không mở màn hình nào; tab Xếp hạng
+    của GV không có nhân vật nào.
 
 ## 5. Functional Requirements
 
@@ -249,7 +260,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 
 ### REQ-7: Bảng xếp hạng lớp cho học viên (S09)
 
-<!-- Story: US-2, US-4 · Priority: P1 -->
+<!-- Story: US-2, US-4, US-11 · Priority: P1 (AC-7.8 – AC-7.15: P2, V26-19) -->
 
 - AC-7.1: WHEN HV mở S09 cho một Lớp Đang học hoặc Đã kết thúc THE SYSTEM SHALL hiển thị tối đa 10 HV có hạng đầu tiên theo thứ tự REQ-6, mỗi dòng gồm hạng, ảnh đại diện (hoặc ảnh đại diện mặc định theo module 011 khi HV chưa có ảnh), tên và Điểm xếp hạng với một chữ số thập phân.
 - AC-7.2: THE SYSTEM SHALL ghim dòng "Vị trí của tôi" trên S09 gồm hạng dạng "Hạng r/N" (N là số HV hiện có trong Lớp, không tính HV có tài khoản chưa được kích hoạt — trạng thái "Chưa kích hoạt" hoặc "Gửi email thất bại" theo module 001) và Điểm xếp hạng của HV, kể cả khi HV nằm ngoài 10 hạng đầu, và làm nổi bật dòng của HV nếu HV có trong danh sách.
@@ -258,7 +269,14 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - AC-7.5: IF chưa HV nào trong Lớp có Điểm xếp hạng lớn hơn 0 THEN THE SYSTEM SHALL hiển thị "Chưa có học viên nào có điểm. Hãy làm bài tập để ghi điểm đầu tiên!" thay cho danh sách.
 - AC-7.6: WHEN HV chạm ảnh đại diện hoặc tên trên dòng của một bạn cùng lớp trong danh sách xếp hạng trên S09 THE SYSTEM SHALL mở S12 "Hồ sơ học viên" (module 011) của bạn đó, còn khi HV chạm dòng của chính mình hoặc dòng "Vị trí của tôi" thì mở S10 "Hồ sơ của tôi".
 - AC-7.7: THE SYSTEM SHALL hiển thị trên S09 đúng hai phân đoạn "Xếp hạng" và "Điểm của tôi", không có phân đoạn, danh sách hay chỉ số nào về lịch sử thay đổi điểm (kể cả "Lịch sử điểm" và "7 ngày qua").
-- AC-7.8: WHERE S09 hiển thị hình nhân vật trên bục xếp hạng (trang trí, quyết định V26-12) THE SYSTEM SHALL dùng cho nhân vật trên cột của mỗi HV thuộc 3 dòng đầu danh sách xếp hạng hình nhân vật nam khi Giới tính của HV đó (module 001 REQ-21) là Nam, hình nhân vật nữ khi là Nữ, và hình nhân vật mặc định khi HV chưa đặt Giới tính.
+- AC-7.8: WHERE S09 hiển thị sân khấu 3D trang trí của bục xếp hạng (quyết định V26-12) THE SYSTEM SHALL vẽ nhân vật của mỗi HV trên sân khấu đúng theo nhân vật HV đó đã lưu ở S10 (module 011 REQ-16, REQ-17) — nhân vật gốc Nam hoặc Nữ cùng kiểu tóc, màu tóc, nón, áo, màu áo, quần / váy, màu quần / váy, phụ kiện và giày dép — hoặc theo nhân vật mặc định của module 011 khi HV chưa lưu nhân vật nào.
+- AC-7.9: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL hiển thị trên sân khấu đúng một nhân vật cho mỗi HV được đếm vào N của "Hạng r/N" (AC-7.2) — gồm HV đang xem, HV chưa có hạng và HV có tài khoản bị khóa, kể cả khi chưa HV nào có Điểm xếp hạng lớn hơn 0 (AC-7.5) — và không hiển thị nhân vật nào cho HV khác.
+- AC-7.10: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL đặt nhân vật của các HV thuộc 3 dòng đầu danh sách xếp hạng (AC-7.1) lên các cột hạng tương ứng của bục với tư thế, cúp, huy chương và nhãn trên đầu theo hạng như hiện có (V26-12, V26-14), để trống cột không có HV, và đặt nhân vật của mọi HV còn lại đứng quanh và phía sau bục, không cầm cúp và không đeo huy chương.
+- AC-7.11: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL sắp nhân vật của các HV đứng quanh bục theo thứ tự HV được thêm vào Lớp (sớm trước) và không dùng hạng, Điểm xếp hạng hay họ tên để chọn vị trí của các nhân vật đó.
+- AC-7.12: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL không hiển thị họ tên, ảnh đại diện, hạng, Điểm xếp hạng hay nhãn nào trên các nhân vật đứng quanh bục và không mở màn hình nào khi HV chạm vào chúng, ngoại trừ nhãn "Bạn" trên nhân vật của chính HV đang xem khi HV đó không thuộc 3 dòng đầu.
+- AC-7.13: IF thiết bị không hiển thị được sân khấu 3D THEN THE SYSTEM SHALL hiển thị S09 không có sân khấu và không có nhân vật nào, với danh sách xếp hạng đủ thông tin và lối vào hồ sơ của AC-7.1 – AC-7.6.
+- AC-7.14: IF sân khấu 3D chạy dưới 20 khung hình/giây trong 3 giây liên tiếp THEN THE SYSTEM SHALL dừng hoạt ảnh, giữ hình tĩnh của mọi nhân vật và hiển thị nút "Phát hoạt ảnh" để HV phát lại.
+- AC-7.15: WHEN một HV lưu hoặc đặt lại nhân vật ở S10 (module 011) THE SYSTEM SHALL hiển thị nhân vật mới của HV đó trên S09 của mọi Lớp có HV đó ở lần mở S09, đổi Lớp hoặc bấm "Làm mới" kế tiếp (AC-13.3), và không thay đổi nhân vật trên một S09 đang mở.
 
 ### REQ-8: Chọn lớp và trạng thái lớp trên S09
 
@@ -275,7 +293,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 
 <!-- Story: US-5 · Priority: P1 -->
 
-- AC-9.1: THE SYSTEM SHALL chỉ cho HV thấy trên S09 về bạn cùng lớp ảnh đại diện, họ tên đầy đủ như GV đã nhập (001, giống S10 và S12 của 011), hạng và Điểm xếp hạng của những người nằm trong 10 hạng đầu (hạng và Điểm xếp hạng của mọi bạn có lớp học chung, kể cả ngoài 10 hạng đầu, chỉ xem được trên S12 theo AC-9.6), không hiển thị email, TB bài tập, TB bài thi, chi tiết điểm, điểm từng bài hay trạng thái tài khoản của họ.
+- AC-9.1: THE SYSTEM SHALL chỉ cho HV thấy trên S09 về bạn cùng lớp ảnh đại diện, họ tên đầy đủ như GV đã nhập (001, giống S10 và S12 của 011), hạng và Điểm xếp hạng của những người nằm trong 10 hạng đầu (hạng và Điểm xếp hạng của mọi bạn có lớp học chung, kể cả ngoài 10 hạng đầu, chỉ xem được trên S12 theo AC-9.6), cùng nhân vật (module 011) của mọi bạn được đếm vào N theo AC-7.8 – AC-7.12 (nhân vật của bạn ngoài 3 dòng đầu không kèm họ tên, ảnh đại diện, hạng hay Điểm xếp hạng), không hiển thị email, TB bài tập, TB bài thi, chi tiết điểm, điểm từng bài hay trạng thái tài khoản của họ.
 - AC-9.2: IF HV mở Bảng xếp hạng của một Lớp mà HV không phải thành viên THEN THE SYSTEM SHALL từ chối, hiển thị "Không tìm thấy lớp." và không tiết lộ Lớp đó có tồn tại hay không.
 - AC-9.3: IF HV yêu cầu xem chi tiết điểm của một HV khác THEN THE SYSTEM SHALL từ chối và không cung cấp bất kỳ dữ liệu nào của HV đó.
 - AC-9.4: IF GV mở xếp hạng của một Lớp không thuộc workspace của mình THEN THE SYSTEM SHALL từ chối và hiển thị "Không tìm thấy lớp."
@@ -335,8 +353,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - NFR-4: Capacity: hỗ trợ ≥ 100 HV mỗi Lớp, ≥ 300 bộ bài tập có Hạn nộp và ≥ 50 bài thi tính điểm mỗi Lớp mà vẫn đạt NFR-1 và NFR-2.
 - NFR-5: Usability: S09 dùng được ở chiều rộng 360–430 px, không có cuộn ngang ở mọi chiều rộng 360–1920 px, vùng chạm ≥ 44×44 px (kể cả ô chọn "Bài"), và khi màn hình rộng từ 1024 px dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không có giới hạn chiều rộng cố định hẹp hơn vùng đó; tab Xếp hạng dùng được ở chiều rộng ≥ 1024 px và tối ưu ở ≥ 1280 px.
 - NFR-6: Accessibility: S09 và tab Xếp hạng đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường); huy hiệu hạng 1–3 và nhãn trạng thái luôn có chữ đi kèm, không chỉ dựa vào màu.
-- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục), cùng Giới tính chỉ của 3 dòng đầu danh sách xếp hạng (chỉ một trong ba giá trị Nam, Nữ hoặc chưa đặt; 0 Giới tính của HV từ dòng thứ 4 trở đi), được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
+- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục), cùng nhân vật (module 011: nhân vật gốc và lựa chọn, màu của từng nhóm, hoặc dấu hiệu dùng nhân vật mặc định) của mọi HV được đếm vào N của "Hạng r/N" — với HV ngoài 3 dòng đầu chỉ nhân vật, theo thứ tự HV được thêm vào Lớp, không kèm mã, họ tên, ảnh, hạng hay điểm, ngoài dấu hiệu nhân vật nào là của chính HV đang xem — được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
 - NFR-8: Observability: 100% thay đổi Điểm xếp hạng được ghi nhật ký có cấu trúc (mã lớp, mã HV, mã bộ bài tập hoặc bài thi, TB bài tập, TB bài thi và Điểm xếp hạng trước/sau, lý do "Điểm mới", "Quá hạn", "Điều chỉnh điểm" hoặc "Thay đổi nội dung", thời điểm) không chứa họ tên hay email, và truy vết được trong ≥ 90 ngày.
+- NFR-9: Performance: với Lớp 100 HV (100 nhân vật), trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), danh sách xếp hạng của S09 vẫn đạt NFR-2 mà không chờ sân khấu 3D, sân khấu hiển thị đủ 100 nhân vật p95 ≤ 3 giây sau khi danh sách hiển thị, hoạt ảnh đạt trung vị ≥ 30 khung hình/giây, và dữ liệu nhân vật làm phản hồi xếp hạng tăng thêm ≤ 15 KB.
 
 ## 7. Key Entities
 
@@ -361,6 +380,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - **Bảng xếp hạng lớp** — danh sách suy ra (không nhập tay) các HV hiện có trong một Lớp, có thứ tự và hạng
   theo REQ-6. Hai cách nhìn: HV (10 hạng đầu + vị trí của mình; N không tính HV "Chưa kích hoạt") và GV
   (toàn bộ, kèm TB và chi tiết). Hạng và Điểm xếp hạng của từng HV còn được 011 hiển thị trên S10, S12 (AC-9.6).
+- **Nhân vật trên sân khấu S09** (V26-19) — cách nhìn suy ra (không lưu riêng) của Bảng xếp hạng lớp cho sân khấu 3D:
+  với mỗi HV được đếm vào N, nhân vật của HV theo 011 (đã lưu hoặc mặc định) và vị trí: cột 1 / 2 / 3 của bục cho 3
+  dòng đầu, hoặc một chỗ quanh bục theo thứ tự HV được thêm vào Lớp (AC-7.8 – AC-7.12). Nhân vật do 011 sở hữu.
 - Thực thể "Mục lịch sử điểm" bị bỏ ở v11: không HV hay GV nào xem danh sách thay đổi điểm; mỗi thay đổi
   chỉ còn trong nhật ký vận hành (NFR-8).
 - Tham chiếu (không thuộc module này): Bài nộp bộ bài tập (một Bài nộp cho mỗi HV, bộ bài tập và Lớp — V11-1),
@@ -455,13 +477,25 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - Họ tên trùng nhau trong lớp: HV phân biệt bằng ảnh đại diện hoặc mở S12; GV phân biệt bằng email (AC-7.1,
   AC-7.6, AC-10.1).
 - HV chưa có ảnh đại diện hoặc ảnh đã bị GV gỡ (011): S09 hiển thị ảnh đại diện mặc định của 011 (AC-7.1).
-- Hình nhân vật trên bục (V26-13): HV thuộc 3 dòng đầu chưa đặt Giới tính (kể cả mọi HV có trước V26-13) → hình
-  nhân vật mặc định; GV đổi Giới tính của HV đang trên bục → hình mới ở lần tải S09 kế tiếp hoặc khi bấm "Làm mới",
-  không cập nhật trực tiếp (AC-13.2, AC-13.3); thứ hạng đổi làm HV khác vào 3 dòng đầu → hình nhân vật theo Giới tính
-  của HV mới. Đồng hạng (ví dụ 4 HV cùng hạng 1): chỉ 3 dòng đầu theo thứ tự hiển thị (AC-6.2) đứng trên bục, cùng
-  tư thế và huy chương theo hạng (V26-12), Giới tính của HV thứ 4 không được gửi (AC-7.8, NFR-7). Lớp có ít hơn 3
-  HV có hạng: chỉ các cột có HV có nhân vật. Thiết bị không hiển thị được sân khấu 3D hoặc yêu cầu giảm chuyển động:
-  các thẻ bục vẫn đủ thông tin; Giới tính không bao giờ hiển thị dưới dạng chữ (AC-7.8).
+- [Thay thế bởi V26-19] Hình nhân vật trên bục theo Giới tính (V26-13): không còn — xem mục kế tiếp.
+- Nhân vật trên sân khấu (V26-19): HV chưa lưu nhân vật (gồm mọi HV có trước V26-19) → nhân vật mặc định của 011
+  (AC-7.8). HV lưu / đặt lại nhân vật khi bạn cùng lớp đang mở S09 → bạn thấy nhân vật mới ở lần mở, đổi Lớp hoặc
+  "Làm mới" kế tiếp (AC-7.15, AC-13.3). Thứ hạng đổi đưa HV vào / ra 3 dòng đầu → nhân vật lên bục / xuống nhóm quanh
+  bục ở lần tải kế tiếp (AC-7.10). Đồng hạng (ví dụ 4 HV cùng hạng 1): chỉ 3 dòng đầu theo thứ tự AC-6.2 đứng trên bục,
+  HV thứ 4 đứng quanh bục không nhãn (AC-7.10, AC-7.12). Lớp có ít hơn 3 HV có hạng: cột trống không có nhân vật; HV
+  chưa có hạng đứng quanh bục. Chưa HV nào có điểm (AC-7.5): bục trống, mọi HV đứng quanh bục (AC-7.9). Lớp 1 HV: chỉ
+  nhân vật của HV đó. HV bị khóa: vẫn có nhân vật (AC-5.4, AC-7.9). HV chưa kích hoạt: không trong N, không có nhân
+  vật. HV bị gỡ khỏi lớp hoặc bị xóa: không còn nhân vật ở lần tải kế tiếp (AC-5.1, AC-5.3). HV đang xem thuộc 3 dòng
+  đầu: nhãn trên đầu đã có "(bạn)" (V26-14), không có thêm nhãn "Bạn" (AC-7.12). Hai bạn có nhân vật giống hệt nhau:
+  được phép; HV phân biệt bạn bè bằng danh sách, không bằng nhân vật. Lớp Sắp bắt đầu: không có sân khấu (AC-8.5);
+  lớp Đã kết thúc: sân khấu như thường.
+- Phụ kiện và tư thế (V26-19): khi tư thế cần cả hai tay (hạng 1 giơ cúp, hạng 2 – 3 vỗ tay) phụ kiện cầm tay "Gậy phép
+  thuật" không được vẽ trong tư thế đó; mọi lựa chọn khác (đôi cánh, áo choàng, ba lô, kính, nón…) luôn được vẽ, huy
+  chương đeo phía trước áo và áo choàng (AC-7.8, AC-7.10).
+- Thiết bị yếu hoặc không có 3D (V26-19): không hiển thị được sân khấu (không có WebGL) → không có nhân vật, danh sách
+  đủ thông tin (AC-7.13); hoạt ảnh dưới 20 khung hình/giây trong 3 giây → hình tĩnh + "Phát hoạt ảnh" (AC-7.14); thiết
+  bị yêu cầu giảm chuyển động → hình tĩnh từ đầu (V26-14). Lớp hơn 100 HV: vẫn hiển thị mọi nhân vật; NFR-9 chỉ cam
+  kết tới 100 (NFR-4).
 - Bạn cùng lớp bị gỡ khỏi lớp sau khi S09 được tải rồi HV chạm dòng của bạn đó: S12 áp dụng quy tắc truy cập của
   011 (chỉ mở khi hai HV còn ít nhất một lớp chung); lần tải S09 kế tiếp không còn dòng đó (AC-7.6, AC-5.1).
 - HV chưa được kích hoạt trong lớp ("Chưa kích hoạt" hoặc "Gửi email thất bại", V4-6): không làm được bài và
@@ -513,9 +547,12 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - **Tóm tắt không phép tính (V26-10, 2026-11-01):** phép tính bằng số liệu của HV, công thức hay trọng số "30%" /
   "70%" trong phần tóm tắt "Điểm của tôi" (AC-13.5); biểu đồ hay chỉ số thống kê mới ngoài các giá trị của AC-11.2
   (yêu cầu "kiểu Dashboard thống kê" chỉ là cách trình bày các giá trị đó).
-- **Hình nhân vật theo Giới tính (V26-13, 2026-11-01):** hiển thị Giới tính dưới dạng chữ hay biểu tượng trên S09
-  hoặc tab Xếp hạng; hình nhân vật cho HV từ dòng thứ 4 trở đi; HV tự chọn hay tùy biến hình nhân vật (trang phục,
-  màu, kiểu tóc); hình nhân vật thứ ba ngoài nam, nữ và mặc định; việc đặt / đổi Giới tính (→ 001 REQ-21).
+- **[Thay thế bởi V26-19] Hình nhân vật theo Giới tính (V26-13, 2026-11-01):** không còn trường Giới tính (001 REQ-21
+  bị bỏ); nhân vật cho mọi HV và việc HV tự tùy biến nay thuộc phạm vi (V26-19).
+- **Nhân vật chibi quanh bục (V26-19, 2026-11-01):** tùy chỉnh nhân vật trên S09 (→ 011 S10); họ tên, ảnh, hạng, điểm,
+  nhãn hay lối vào hồ sơ trên nhân vật đứng quanh bục; chạm nhân vật quanh bục để mở S12; xếp vị trí quanh bục theo
+  hạng hay điểm; tư thế, động tác hay biểu cảm riêng do HV chọn; nhân vật trên tab Xếp hạng của GV (T04 không đổi),
+  T01, S02 hay S12; cập nhật nhân vật trực tiếp khi S09 đang mở; cam kết hiệu năng cho lớp hơn 100 HV.
 - **Hoãn (D3 v2, 007 hoãn):** điểm cho câu Nói, Nghe, Viết đoạn tự do; trạng thái "Chờ chấm"; chấm tay và chấm lại
   tay; số bài chờ chấm và liên kết hàng chờ chấm trên tab Xếp hạng.
 
@@ -542,8 +579,8 @@ Phụ thuộc module:
 
 - **001** — họ tên, email HV; "Tài khoản HV bị khóa / xóa"; trạng thái tài khoản HV và thời điểm HV trở thành đã
   kích hoạt (§7, AC-5.7; "Chưa kích hoạt", "Gửi email thất bại" — V4-6); đăng nhập và
-  định tuyến theo vai trò (A01); quy tắc tách biệt workspace; từ 2026-11-01 (V26-13) Giới tính của HV (Nam / Nữ /
-  chưa đặt, 001 REQ-21) dùng cho hình nhân vật trên bục (AC-7.8) và chỉ được chia sẻ trong giới hạn của 001 AC-16.6.
+  định tuyến theo vai trò (A01); quy tắc tách biệt workspace. (V26-13 dùng Giới tính của 001 cho hình nhân vật; bị
+  thay bởi V26-19 — 001 REQ-21, AC-16.6 bị bỏ, 008 không dùng dữ liệu nào của 001 cho nhân vật.)
 - **002** — danh sách và thứ tự Bài trong Giáo trình; 2 section cố định của mỗi Bài; trạng thái Nháp / Đã xuất
   bản / Lưu trữ của Bài và của từng bộ bài tập (lưu trữ / khôi phục, AC-4.6); "Xem trước như học viên" (T21) không
   tạo Bài nộp.
@@ -563,7 +600,9 @@ Phụ thuộc module:
 - **009** — dùng Điểm xếp hạng, TB bài tập, TB bài thi, hạng và quy tắc xếp hạng của 008 cho "top ranks" trên T01
   và cho T15; định nghĩa tiến độ phải dùng cùng mẫu số "bộ bài tập đang hiển thị có Hạn nộp" như "x/y" của AC-11.2.
 - **011** — ảnh đại diện và ảnh mặc định (AC-7.1, AC-10.1); S10, S12 nhận lối vào từ S09 (AC-7.6) và tự áp dụng
-  quy tắc chỉ bạn cùng lớp xem, chỉ các lớp chung; S10, S12 hiển thị hạng và Điểm xếp hạng do 008 tính (AC-9.6).
+  quy tắc chỉ bạn cùng lớp xem, chỉ các lớp chung; S10, S12 hiển thị hạng và Điểm xếp hạng do 008 tính (AC-9.6); từ
+  2026-11-01 (V26-19) nhân vật chibi đã lưu của mỗi HV, nhân vật mặc định và danh mục nhân vật (011 REQ-16 – REQ-18,
+  §7) mà S09 vẽ (AC-7.8); 011 và 008 phải vẽ cùng một nhân vật từ cùng một lựa chọn.
 - **010** — không phụ thuộc trực tiếp: kết quả AI chưa duyệt không thuộc Bài nên không tính; sau khi GV duyệt, bộ
   bài tập được tính khi có Hạn nộp như mọi bộ khác.
 - **004** — không phụ thuộc: section Bài học không tạo Điểm xếp hạng (AC-1.3).
@@ -584,19 +623,25 @@ Phụ thuộc module:
   75,2") cần được cập nhật để khẳng định tóm tắt **không** có phép tính hay trọng số nào và vẫn có các giá trị của
   AC-11.2; TC-059 (AC-13.1, công thức trong "Cách tính điểm") giữ nguyên — `/module 008` cập nhật `test-cases.md`,
   QA (`/test-module 008`) cập nhật kịch bản.
-- **Hình nhân vật theo Giới tính (V26-13, 2026-11-01)** — chỉ ảnh hưởng sân khấu 3D trang trí của S09 (V26-12) và dữ
-  liệu của 3 dòng đầu gửi đến thiết bị HV (NFR-7); cách tính, xếp hạng, các thẻ bục, tab Xếp hạng của GV và dữ liệu
-  cho 009, 011 không đổi. Phụ thuộc 001 REQ-21 (trường Giới tính) — 001 và 008 cùng được mở lại để duyệt. Sân khấu
-  không được trình đọc màn hình đọc, nên kế hoạch (plan) phải nêu cách QA quan sát được hình nhân vật nào đang dùng
-  cho từng cột để kiểm chứng AC-7.8. Khi prototype `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
+- **[Thay thế bởi V26-19] Hình nhân vật theo Giới tính (V26-13, 2026-11-01)** — không còn phụ thuộc 001 REQ-21.
+- **Nhân vật chibi quanh bục (V26-19, 2026-11-01)** — chỉ ảnh hưởng sân khấu 3D trang trí của S09 (V26-12 … V26-18) và
+  dữ liệu gửi đến thiết bị HV khi mở S09 (NFR-7, NFR-9); cách tính, xếp hạng, danh sách 10 hạng đầu, "Vị trí của tôi",
+  "Điểm của tôi", tab Xếp hạng của GV (T04) và dữ liệu cho 009 không đổi. Phụ thuộc 011 (nhân vật đã lưu, nhân vật mặc
+  định, danh mục — 011 REQ-16 – REQ-18): khi 011 chưa được xây dựng, mọi HV dùng nhân vật mặc định và AC-7.8 chỉ kiểm
+  chứng được phần nhân vật mặc định. 008 và 011 cùng chờ duyệt lại. Sân khấu không được trình đọc màn hình đọc
+  (`aria-hidden`, NFR-6), nên kế hoạch (plan) phải nêu cách QA quan sát được số nhân vật, vị trí (trên bục / quanh bục),
+  nhãn "Bạn" và lựa chọn của từng nhân vật để kiểm chứng AC-7.8 – AC-7.12, và cách đo NFR-9. Các mô hình nam / nữ /
+  trung tính đã dựng (V26-14) phải được tổng quát hóa theo danh mục của 011. Khi prototype
+  `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
 
 ## 11. Open Questions
 
 Không còn câu hỏi mở (2026-11-01). Q-1, Q-2 và Q-3 đã đóng — xem §12 (Session 2026-10-22 (điểm 30/70), Session
 2026-10-19 và Session 2026-10-29). V26-8 không mở câu hỏi mới; các giả định của phiên đó ghi ở §12 Session
 2026-11-01 (V26-8 Điểm của tôi hai cột). V26-10 không mở câu hỏi mới; xem §12 Session 2026-11-01 (V26-10 tóm tắt
-không phép tính). V26-13 không mở câu hỏi mới; các giả định ghi ở §12 Session 2026-11-01 (V26-13 hình nhân vật theo
-Giới tính) để stakeholder sửa khi duyệt.
+không phép tính). V26-13 (hình nhân vật theo Giới tính) đã bị thay bởi V26-19 cùng ngày. V26-19 không mở câu hỏi mới;
+các giả định (tập HV có nhân vật, vị trí quanh bục, không nhãn, dữ liệu gửi đi, thiết bị yếu, tab Xếp hạng của GV) ghi
+ở §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh) để stakeholder sửa khi duyệt.
 
 ## 12. Clarifications Log
 
@@ -771,7 +816,9 @@ Yêu cầu người dùng (stakeholder canh, nguyên văn): "section sumury đi�
 - Q: "Thiết kế kiểu hiện đại, Dashboard thống kê, bỏ nền xanh đen, chỉ dùng viền theo section" có đổi AC nào không? → A: Không; đó là cách trình bày (các giá trị của AC-11.2 dạng ô số liệu nền trắng có viền, không nền xanh đen) — áp cho tóm tắt S09 và thẻ lớp S02 (003), ghi ở quyết định V26-10; không thêm biểu đồ hay chỉ số mới (§9). (source: user canh 2026-11-01)
 - Q: Tab Xếp hạng của GV có đổi không? → A: Không; GV vẫn có cột TB bài tập, TB bài thi, Điểm xếp hạng và "Cách tính điểm" (AC-10.1, AC-13.1). (source: assumption — yêu cầu chỉ nói về phần tóm tắt điểm của HV)
 
-### Session 2026-11-01 (V26-13 hình nhân vật theo Giới tính)
+### Session 2026-11-01 (V26-13 hình nhân vật theo Giới tính) — thay thế bởi V26-19
+
+[thay thế 2026-11-01 V26-19 — mọi mục của phiên này: không còn trường Giới tính; nhân vật do HV tự chọn ở 011 và mọi HV có nhân vật — xem Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh)]
 
 Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "nhân vật chibi sẽ có 2 hình dạng làm nam và nữ. Dựa vào giới tính của profile user mà xác định render mô hình nhân vật cho đúng". Phiên chạy không tương tác (headless): điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt. Thêm AC-7.8 cuối REQ-7; sửa NFR-7; §8, §9, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ; sân khấu 3D vẫn là trình bày theo V26-12 (không AC cho sân khấu, tư thế, cúp hay huy chương). Trường Giới tính được thêm ở 001 (REQ-21, AC-16.6). Quyết định V26-13 trong `docs/steering/decisions.md`.
 
@@ -782,3 +829,19 @@ Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "nhâ
 - Q: Đồng hạng làm nhiều hơn 3 HV có hạng 1–3 thì sao? → A: Chỉ 3 dòng đầu theo thứ tự hiển thị (AC-6.2) có nhân vật như V26-12; tư thế, cúp, huy chương theo hạng không đổi (§8). (source: assumption — giữ nguyên bố cục 3 cột của V26-12)
 - Q: Tư thế, cúp, huy chương hay chuyển động có khác giữa hình nam và nữ không? → A: Không; chỉ hình nhân vật khác, phần còn lại theo hạng như V26-12 (AC-7.8). (source: assumption — yêu cầu chỉ nói về "2 hình dạng")
 - Q: GV có thấy hình nhân vật hay Giới tính trên tab Xếp hạng không? → A: Không có thay đổi cho tab Xếp hạng của GV; GV xem Giới tính ở hộp thoại Sửa của T11 (001) (§9). (source: assumption — yêu cầu chỉ nói về bục của S09)
+
+### Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "Tab trong tab xếp hạng sẽ show hết tất cả học viên trong lớp đều là nhân vật chibi và đứng xung quanh bục trao giải. Và phần setting cá nhân của học viên cũng sẽ là thiết kế full trang và theo dạng tường cá nhân như các ứng dụng mạng xã hội. Có setting ảnh bìa và avt. Nhưng đặc biệt có section chibi 3D bên phải cho các học viên setting và chọn nhân vật chibi của mình. Như chọn nhân vật base là Nam/Nữ. Sau đó chọn kiểu tóc, nón, áo, quần, phụ kiện (cánh, gậy phép thuật…), giày, dép… Cho học viên tùy chỉnh và custom. Và các nhân vật cá nhân này của học viên sẽ đều xuất hiện bên trang xếp hạng như những gì họ đã config." Yêu cầu này thay V26-13 (hình nhân vật theo Giới tính do GV đặt). Phiên chạy không tương tác (headless): điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt. Viết lại AC-7.8 (giữ mã); thêm AC-7.9 – AC-7.15 cuối REQ-7, US-11, NFR-9; sửa AC-9.1, NFR-7; cập nhật §7, §8, §9, §10, §11. Không đánh số lại; không AC nào bị bỏ. Phía tùy chỉnh nhân vật ở 011 (REQ-15 – REQ-18); 001 bỏ REQ-21 và AC-16.6. Quyết định V26-19 trong `docs/steering/decisions.md`.
+
+- Q: HV nào có nhân vật trên sân khấu? → A: Đúng mọi HV được đếm vào N của "Hạng r/N" (AC-7.2): HV đã kích hoạt hiện là thành viên của Lớp, gồm HV đang xem, HV chưa có hạng và HV bị khóa; không có HV chưa kích hoạt hay đã bị gỡ (AC-7.9). (source: user canh "show hết tất cả học viên trong lớp"; tập HV = N: assumption — cùng một định nghĩa "HV của lớp" như hạng r/N và tab Xếp hạng (§7), HV chưa kích hoạt chưa từng đăng nhập để có nhân vật)
+- Q: Nhân vật vẽ theo gì? → A: Nhân vật HV đã lưu ở S10 (011), hoặc nhân vật mặc định của 011 khi chưa lưu (AC-7.8). (source: user canh "xuất hiện bên trang xếp hạng như những gì họ đã config")
+- Q: Ai đứng trên bục, ai đứng quanh bục? → A: 3 dòng đầu danh sách xếp hạng trên các cột hạng với tư thế, cúp, huy chương, nhãn như hiện có (V26-12, V26-14); mọi HV khác đứng quanh và phía sau bục, không cúp, không huy chương; cột không có HV để trống (AC-7.10). (source: user canh "đứng xung quanh bục trao giải"; giữ nguyên phần bục: assumption — V26-12 … V26-18 đã được stakeholder duyệt về hình thức)
+- Q: Nhân vật quanh bục có nhãn tên hay chạm được không? → A: Không có họ tên, ảnh, hạng, điểm hay nhãn nào, không chạm được; chỉ nhân vật của chính HV đang xem (khi không ở 3 dòng đầu) có nhãn "Bạn"; mọi chi tiết vẫn ở danh sách (AC-7.12). (source: assumption — đề xuất của orchestrator; giữ quy tắc NFR-7 "chỉ 10 hạng đầu có tên, hạng, điểm trên S09", tránh 100 nhãn chồng nhau trên điện thoại; HV vẫn tìm được mình)
+- Q: Nhân vật quanh bục xếp theo thứ tự nào? → A: Theo thứ tự HV được thêm vào Lớp, không theo hạng, điểm hay tên (AC-7.11). (source: assumption — xếp theo hạng sẽ để lộ trên S09 thứ hạng (dù ẩn danh) của HV ngoài 10 hạng đầu mà NFR-7 không cho gửi; thứ tự thêm vào Lớp ổn định giữa các lần tải)
+- Q: Dữ liệu nào thêm vào thiết bị HV? → A: Nhân vật (nhân vật gốc và lựa chọn, màu của từng nhóm, hoặc dấu hiệu nhân vật mặc định) của mọi HV trong N; với HV ngoài 3 dòng đầu chỉ có nhân vật, theo thứ tự thêm vào Lớp, không mã, tên, ảnh, hạng hay điểm, ngoài dấu hiệu nhân vật của chính HV xem (NFR-7 sửa, AC-9.1 sửa). (source: assumption — tối thiểu dữ liệu chia sẻ, Hiến chương V; nhân vật là lựa chọn HV tự nguyện công khai cho bạn cùng lớp (011 AC-16.1))
+- Q: Hiệu năng với lớp đông? → A: NFR-9: Lớp 100 HV trên điện thoại Android tầm trung 4 GB RAM: danh sách vẫn đạt NFR-2 không chờ sân khấu, sân khấu đủ 100 nhân vật p95 ≤ 3 giây sau danh sách, hoạt ảnh trung vị ≥ 30 khung hình/giây, dữ liệu nhân vật thêm ≤ 15 KB. (source: assumption — NFR-4 cam kết 100 HV mỗi Lớp; thiết bị tham chiếu theo đối tượng HV dùng điện thoại (A4))
+- Q: Thiết bị yếu hoặc không có 3D? → A: Không có WebGL: không có sân khấu, không có nhân vật, danh sách đủ thông tin (AC-7.13); dưới 20 khung hình/giây trong 3 giây liên tiếp: dừng hoạt ảnh, hình tĩnh, nút "Phát hoạt ảnh" (AC-7.14); giảm chuyển động: hình tĩnh như V26-14. (source: assumption — sân khấu là trang trí; không để thiết bị yếu làm S09 khó dùng)
+- Q: Khi nào bạn cùng lớp thấy nhân vật mới? → A: Ở lần mở S09, đổi Lớp hoặc "Làm mới" kế tiếp; không cập nhật trực tiếp (AC-7.15). (source: assumption — nhất quán với AC-13.2, AC-13.3 và §9 "không cập nhật trực tiếp")
+- Q: Phụ kiện cầm tay khi nhân vật đang cầm cúp hay vỗ tay? → A: "Gậy phép thuật" không được vẽ trong tư thế cần cả hai tay; mọi lựa chọn khác luôn được vẽ, huy chương đeo phía trước (§8). (source: assumption — giữ tư thế theo hạng của V26-12, không tạo hình vẽ chồng chéo)
+- Q: Tab Xếp hạng của GV (T04) có đổi không? → A: Không; GV không thấy nhân vật ở đâu (§9, 011 AC-18.1). (source: assumption — đề xuất của orchestrator; yêu cầu chỉ nói về trang xếp hạng của HV, GV dùng bảng số liệu)
