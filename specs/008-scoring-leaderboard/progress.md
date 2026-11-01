@@ -198,3 +198,16 @@
 - Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-01 22:45 — V26-18 arch spans the podium, word drop shadows (presentation only)
+- Status: 008-scoring-leaderboard clarified (V26-13 awaits human approval, also 001) · 10/10 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: `makeSpace().layout` takes the podium half-width: end words at ±(podium edge − half a word), widened for
+  the arch's depth; radius / angle step found by bisection for a fixed gentle rise (`ARCH_RISE`), capped by the room above the
+  labels. Rainbow bands removed. Each word gets a blurred ink "cast" plane as a child (offset down-right, behind).
+- Checks run this session: `tsc --noEmit` (web) ✔, eslint (scoring) ✔, prettier ✔, vitest web 155/155 ✔. Walked at 1280 / 390 px
+  (ranking response patched in the browser): end words over the outer block edges, words above the labels, no console errors,
+  no sideways scroll.
+- In progress: —
+- Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
