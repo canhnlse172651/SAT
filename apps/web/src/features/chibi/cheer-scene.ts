@@ -9,9 +9,13 @@ import type { DrawableFigure } from '@sat/shared';
 import {
   DirectionalLight,
   HemisphereLight,
+  Mesh,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
+  ShadowMaterial,
   type Texture,
+  VSMShadowMap,
   WebGLRenderer,
 } from 'three';
 import { buildFigure, disposeTree, readChibiPalette, toonRamp } from './figure';
@@ -39,6 +43,8 @@ export function mountCheer(
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = VSMShadowMap;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
 
@@ -48,9 +54,26 @@ export function mountCheer(
   camera.position.set(0, 1.35, 5.1);
   camera.lookAt(0, 1.25, 0);
   scene.add(new HemisphereLight(p.paper, p.paperSide, 1.7));
+  // the light comes from the upper left, so the figure's shadow falls to its right on an invisible floor
   const sun = new DirectionalLight(p.paper, 1.5);
-  sun.position.set(-3, 7, 5);
+  sun.position.set(-2.2, 7, 2.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  sun.shadow.camera.left = -3;
+  sun.shadow.camera.right = 3;
+  sun.shadow.camera.top = 4;
+  sun.shadow.camera.bottom = -2;
+  sun.shadow.camera.far = 20;
+  sun.shadow.radius = 6;
+  sun.shadow.blurSamples = 12;
   scene.add(sun);
+  const floor = new Mesh(
+    new PlaneGeometry(8, 8),
+    new ShadowMaterial({ color: p.ink, opacity: 0.22, transparent: true }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
 
   const fig = buildFigure(p, ramp, figure, { pose: 'cheer' });
   fig.root.rotation.y = -0.15;
@@ -137,6 +160,8 @@ export function mountCheer(
       sizes.disconnect();
       seen.disconnect();
       disposeTree(fig.root, new Set<Texture>([ramp]));
+      floor.geometry.dispose();
+      floor.material.dispose();
       ramp.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

@@ -1046,3 +1046,44 @@
     margin-top: auto;
   }
 }
+
+/* S08 answers (user 2026-11-02): an option looks like a number of the "Câu hỏi" board — white with a hairline when not
+   chosen, light green (--st-done-bg / --st-done, like an answered number) when chosen; "Nộp bài" takes the same green.
+   Scoped to S08: S05 (005) keeps its own look. */
+.xm-take .qv-choice {
+  border-radius: var(--r-md);
+}
+.xm-take .qv-choice__label {
+  border-color: var(--border-strong);
+  color: var(--text-2);
+}
+.xm-take .qv-choice--on,
+.xm-take .qv-choice--on:hover {
+  border-color: var(--st-done);
+  background: var(--st-done-bg);
+}
+.xm-take .qv-choice--on .qv-choice__label {
+  border-color: var(--st-done);
+  background: var(--st-done);
+  color: var(--on-dark);
+}
+.xm-take .qv-item--on,
+.xm-take .qv-item--picked {
+  border-color: var(--st-done);
+  background: var(--st-done-bg);
+}
+.xm-take .qv-item--picked {
+  outline-color: var(--st-done);
+}
+.xm-take .qv-item__no {
+  background: var(--st-done);
+}
+.xm-take .btn.xm-submit {
+  border: 1px solid var(--st-done);
+  background: var(--st-done-bg);
+  color: var(--st-done);
+}
+.xm-take .btn.xm-submit:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--st-done);
+  background: var(--st-done-bg);
+}

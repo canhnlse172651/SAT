@@ -405,7 +405,11 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
     </Button>
   );
   const submitButton = (
-    <Button disabled={frozen || submitting} onClick={() => setConfirming(true)}>
+    <Button
+      className="xm-submit"
+      disabled={frozen || submitting}
+      onClick={() => setConfirming(true)}
+    >
       <Icon name="send" size={16} />
       Nộp bài
     </Button>
