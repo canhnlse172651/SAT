@@ -10,6 +10,7 @@
   Cập nhật 2026-11-01 (V26-10): tóm tắt "Điểm của tôi" không có phép tính hay công thức (AC-13.5 thay tại chỗ); công thức chỉ trong "Cách tính điểm".
   Cập nhật 2026-11-02 (V26-20): "Xếp hạng" (S09) và "Điểm của tôi" (S21 mới) là hai mục riêng trên thanh tab HV; S09 không phân đoạn, bỏ danh sách hạng 4–10 (chỉ 3 dòng đầu + nhân vật + "Vị trí của tôi"), sân khấu toàn trang.
   Cập nhật 2026-11-02 (V26-21): chỉ 3 dòng đầu là nhân vật chibi trên bục; hạng 4–10 trở lại dạng thẻ, mỗi thẻ và "Vị trí của tôi" có nhân vật nhỏ làm động tác HV chọn (011); bỏ AC-7.11, AC-7.12, AC-7.16; sân khấu không còn "toàn trang"; S21 giữ nguyên.
+  Cập nhật 2026-11-02 (V26-22): bỏ băng rôn bốn chữ; nền của sân khấu S09 là tông giấy của trang (không ảnh nền) — trình bày, không đổi AC.
 -->
 <html lang="vi">
 <head>
@@ -36,7 +37,7 @@
     <div class="meta">
       <span class="pill status">clarified</span>
       <span class="pill">Feature 008</span>
-      <span class="pill">Cập nhật 2026-11-02 (V26-21 top 3 chibi, thẻ có chibi nhỏ, động tác)</span>
+      <span class="pill">Cập nhật 2026-11-02 (V26-22 bỏ băng rôn, không ảnh nền)</span>
       <a class="pill" href="spec.md">spec.md (bản kiểm tra máy)</a>
       <a class="pill" href="../screen-flow-design.html">Screen flow design</a>
     </div>
@@ -61,7 +62,7 @@
           <li>Mỗi thẻ hạng 4 – 10 và thẻ ghim "Vị trí của tôi" có <b>một nhân vật chibi nhỏ</b> bên phải, cạnh Điểm xếp hạng, lặp lại tại chỗ <b>động tác HV đã chọn</b> ở S10 (011: Nhảy · Vỗ tay · Vẫy tay · Ngồi · Nằm · Xoay vòng · Múa; mặc định "Nhảy") (<span class="chip ac">AC-7.17</span> – <span class="chip ac">AC-7.19</span>); chạm nhân vật nhỏ không mở gì (<span class="chip ac">AC-7.21</span>).</li>
           <li>Không có 3D: không có nhân vật nào, 10 dòng đầu dạng thẻ (<span class="chip ac">AC-7.13</span>); giảm chuyển động hoặc "Dừng hoạt ảnh": mọi nhân vật đứng tĩnh (<span class="chip ac">AC-7.20</span>); dưới 20 khung hình/giây: dừng tất cả (<span class="chip ac">AC-7.14</span>).</li>
           <li>NFR-7: chỉ nhân vật của 10 dòng đầu và của chính HV; NFR-9: tối đa 3 + 8 nhân vật; NFR-5 bỏ "toàn trang". Giữ từ V26-20: S21 là mục riêng trên thanh tab, S09 không phân đoạn, một Lớp ghi nhớ chung.</li>
-          <li>Trình bày (không có AC, quyết định V26-21): bỏ pháo hoa; bốn chữ 祝贺 · 恭喜 · 光荣 · 荣誉 nằm trên một băng rôn nối hai cột mỏng dựng thẳng, hai cột cách nhau rộng hơn ba bục.</li>
+          <li>Trình bày (không có AC): bỏ pháo hoa; từ V26-22 (2026-11-02) không còn băng rôn hay chữ nào trên sân khấu, nền của sân khấu là tông giấy của trang (không ảnh nền).</li>
         </ul>
       </div>
       <div class="callout warn"><strong>[Một phần thay thế bởi V26-21] Thay đổi 2026-11-02 — V26-20 "Xếp hạng" và "Điểm của tôi" thành hai mục riêng trên thanh tab (theo người dùng)</strong>
@@ -1185,7 +1186,7 @@ stateDiagram-v2
           <li><b>011</b>: S10, S12 hiển thị Điểm xếp hạng một chữ số thập phân; tiến độ theo mẫu số mới.</li>
           <li><b>Prototype</b> (<code>specs/screen-flow-design.html</code>): S09 "Điểm của tôi" và "Cách tính điểm", T04 tab Xếp hạng cần cập nhật theo mô hình 30/70; S09 cần thêm ô chọn "Bài" và hai cột từ 1024 px (V26-8) — khi lệch, spec là chuẩn.</li>
           <li><b>V26-8 (2026-11-01)</b>: chỉ ảnh hưởng phân đoạn "Điểm của tôi" của S09; cách tính, xếp hạng, tab Xếp hạng của GV và dữ liệu cho 009, 011 không đổi. Kiểm thử: các ca trong <code>test-cases.md</code> và kịch bản đã lưu của 008 đọc bộ bài tập của nhiều Bài trong một danh sách hoặc tìm bộ không thuộc Bài được chọn sẵn cần cập nhật (chọn Bài ở ô chọn "Bài" trước) — <code>/module 008</code> cập nhật <code>test-cases.md</code>, QA (<code>/test-module 008</code>) cập nhật kịch bản.</li>
-          <li><b>V26-21 (2026-11-02)</b>: chỉ ảnh hưởng phần hiển thị của S09 và dữ liệu gửi đến thiết bị HV (NFR-7, NFR-9); cách tính, xếp hạng, S21, tab Xếp hạng của GV và dữ liệu cho 009 không đổi. Phụ thuộc 011: nhóm "Động tác" và động tác mặc định "Nhảy" (011 §7). Plan phải nêu cách QA quan sát số nhân vật trên sân khấu, nhân vật nhỏ trên từng thẻ và động tác (AC-7.9, AC-7.17 – AC-7.20) và cách đo NFR-9. Các ca kiểm thử về nhân vật quanh bục, nhãn "Bạn", AC-7.16 và sân khấu toàn trang cần viết lại. Prototype S09 lệch; khi lệch, spec là chuẩn.</li>
+          <li><b>V26-21 (2026-11-02)</b>: chỉ ảnh hưởng phần hiển thị của S09 và dữ liệu gửi đến thiết bị HV (NFR-7, NFR-9); cách tính, xếp hạng, S21, tab Xếp hạng của GV và dữ liệu cho 009 không đổi. Phụ thuộc 011: nhóm "Động tác" và động tác mặc định "Nhảy" (011 §7). Plan phải nêu cách QA quan sát số nhân vật trên sân khấu, nhân vật nhỏ trên từng thẻ và động tác (AC-7.9, AC-7.17 – AC-7.20) và cách đo NFR-9. Các ca kiểm thử về nhân vật quanh bục, nhãn "Bạn", AC-7.16 và sân khấu toàn trang cần viết lại. Prototype S09 lệch; khi lệch, spec là chuẩn. Pháo hoa của V26-12 bị bỏ; băng rôn bốn chữ của V26-21 bị bỏ ở V26-22 (2026-11-02): không còn băng rôn hay chữ nào, nền của sân khấu là tông giấy của trang (không ảnh nền) — trình bày, không có AC.</li>
           <li><b>V26-10 (2026-11-01)</b>: chỉ ảnh hưởng phần tóm tắt "Điểm của tôi" của S09; cách tính, xếp hạng, "Cách tính điểm" (<span class="chip ac">AC-13.1</span>, kể cả ví dụ tính), tab Xếp hạng của GV và dữ liệu cho 009, 011 không đổi. Prototype S09 cần bỏ dòng phép tính trong tóm tắt; khi lệch, spec là chuẩn. Kiểm thử: các ca trong <code>test-cases.md</code> và kịch bản đã lưu khẳng định dòng phép tính trong tóm tắt (TC-001 trích AC-13.5, chờ "30% × 90,0 + 70% × 0,0 = 27,0"; TC-005 chờ "30% × 75,7 + 70% × 75,0 = 75,2") cần cập nhật để khẳng định tóm tắt <b>không</b> có phép tính hay trọng số nào và vẫn có các giá trị của AC-11.2; TC-059 (AC-13.1) giữ nguyên — <code>/module 008</code> cập nhật <code>test-cases.md</code>, QA (<code>/test-module 008</code>) cập nhật kịch bản.</li>
         </ul>
       </div>
@@ -1195,7 +1196,7 @@ stateDiagram-v2
     <section class="doc" id="out-of-scope">
       <h2>13. Out of Scope <span class="vi">Ngoài phạm vi</span></h2>
       <ul>
-        <li><b>Top 3 chibi, thẻ có chibi nhỏ (V26-21, 2026-11-02):</b> nhân vật của HV ngoài 10 dòng đầu trên S09 (trừ nhân vật nhỏ của chính HV trên "Vị trí của tôi"); cộng đồng nhân vật quanh bục và nhãn "Bạn" (AC-7.11, AC-7.12 bỏ); danh sách hạng ngoài 10 dòng đầu; động tác do HV chọn cho nhân vật trên bục; nhiều động tác nối nhau, tốc độ, biên độ, âm thanh; nhân vật nhỏ dạng ảnh 2D khi không có 3D; chạm nhân vật nhỏ để mở hồ sơ; nhân vật nhỏ trên S21, S12, T04 hay màn hình GV nào. Pháo hoa (bỏ) và băng rôn bốn chữ trên hai cột là trình bày (V26-21), không có AC. Removed: AC-7.11, AC-7.12, AC-7.16 — mã không dùng lại.</li>
+        <li><b>Top 3 chibi, thẻ có chibi nhỏ (V26-21, 2026-11-02):</b> nhân vật của HV ngoài 10 dòng đầu trên S09 (trừ nhân vật nhỏ của chính HV trên "Vị trí của tôi"); cộng đồng nhân vật quanh bục và nhãn "Bạn" (AC-7.11, AC-7.12 bỏ); danh sách hạng ngoài 10 dòng đầu; động tác do HV chọn cho nhân vật trên bục; nhiều động tác nối nhau, tốc độ, biên độ, âm thanh; nhân vật nhỏ dạng ảnh 2D khi không có 3D; chạm nhân vật nhỏ để mở hồ sơ; nhân vật nhỏ trên S21, S12, T04 hay màn hình GV nào. Không có pháo hoa, không có băng rôn hay chữ nào trên sân khấu; nền của sân khấu là tông giấy của trang, không ảnh nền (V26-22) — trình bày, không có AC. Removed: AC-7.11, AC-7.12, AC-7.16 — mã không dùng lại.</li>
         <li><b>Tách "Xếp hạng" / "Điểm của tôi" (V26-20, 2026-11-02; phần bỏ danh sách hạng 4–10 và "toàn trang" bị V26-21 thay):</b> phân đoạn hay tab con trong S09 hoặc S21; liên kết riêng giữa S09 và S21 ngoài thanh tab; lối vào S21 từ S02, S10 hay màn hình khác; ghi nhớ Bài đã chọn khi rời S21; thay đổi tab Xếp hạng của GV; AC về máy quay, góc nhìn và động tác của không gian 3D "4 chiều, đa góc" (trình bày theo V26-20).</li>
         <li>Bảng xếp hạng theo tuần/tháng, theo từng Bài, chỉ báo tăng/giảm hạng so với tuần trước, biểu đồ xu hướng điểm.</li>
         <li><b>Bỏ ở v11 (2026-10-22):</b> làm lại bộ bài tập, "lượt cao nhất", "lượt được tính", số lượt và lịch sử lượt làm (V11-1, thay X1); phân đoạn "Lịch sử điểm" trên S09, "7 ngày qua", lý do "Cải thiện điểm"; nút, liên kết hay gợi ý "Làm lại" trong "Điểm của tôi"; nội dung S06 "Xem lại bài làm" (đáp án, giải thích — 005).</li>
@@ -1443,6 +1444,11 @@ stateDiagram-v2
         <li>Q: Sân khấu còn phải "toàn trang" không? → A: Không; NFR-5 trở lại câu đo được: không cuộn ngang 360–1920 px, vùng chạm ≥ 44×44 px, từ 1024 px S09 và S21 dùng 100% chiều rộng vùng nội dung, nhân vật nhỏ nằm trọn trong thẻ và không che chữ; S09 cuộn dọc bình thường (sân khấu ở trên, thẻ bên dưới). <em>(source: assumption — có danh sách thẻ bên dưới thì sân khấu không thể phủ toàn trang mà không cuộn; giữ chiều rộng 100% đã duyệt ở V26-8)</em></li>
         <li>Q: Pháo hoa và bốn chữ chúc mừng / vinh danh có thành AC không? → A: Không; bỏ pháo hoa và đặt 祝贺 · 恭喜 · 光荣 · 荣誉 trên một băng rôn nối hai cột mỏng dựng thẳng, hai cột cách nhau rộng hơn ba bục là trình bày theo quyết định V26-21, như V26-12 – V26-18 (§9, §10). <em>(source: orchestrator 2026-11-02 "presentation, decision V26-21 — no ACs for that")</em></li>
         <li>Q: Tab Xếp hạng của GV (T04) có đổi không? → A: Không; GV không thấy nhân vật hay động tác (§9). <em>(source: assumption — yêu cầu chỉ nói về trang xếp hạng của HV)</em></li>
+      </ul>
+      <h4>Session 2026-11-02 (V26-22 bỏ băng rôn, không ảnh nền)</h4>
+      <p><em>Các yêu cầu của stakeholder (canh, 2026-11-02, nguyên văn): "Remove băng rôn. Và dùng hình ảnh này để làm background image" (ảnh: một cổng cung điện màu đỏ trong Tử Cấm Thành nhìn ra một điện mái vàng), rồi cùng ngày: "remove background image". Ảnh nền cổng cung điện đã được thử rồi bỏ; trạng thái cuối: không băng rôn, không chữ, không pháo hoa, không ảnh nền. Chỉ là trình bày, không đổi AC, NFR hay trạng thái của spec.</em></p>
+      <ul>
+        <li>Q: Băng rôn bốn chữ và ảnh nền có thành AC không? → A: Không; sân khấu 3D của S09 không còn băng rôn và bốn chữ 祝贺 · 恭喜 · 光荣 · 荣誉 (V26-21), không pháo hoa, không chữ bay, không ảnh nền; sân khấu trong suốt, nền của sân khấu là tông giấy của trang (như trước băng rôn của V26-21), chiều sâu chỉ nhờ bóng đổ — trình bày theo quyết định V26-22, không có AC; bục, nhân vật top 3, nhãn, thẻ hạng 4 – 10, nhân vật nhỏ và động tác giữ nguyên như V26-21 (§9, §10). <em>(source: user canh "Remove băng rôn. Và dùng hình ảnh này để làm background image", rồi "remove background image")</em></li>
       </ul>
     </section>
 
