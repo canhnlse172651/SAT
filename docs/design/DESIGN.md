@@ -146,6 +146,21 @@ name, "<điểm> điểm", the "1 Vàng" badge; on phones the badge takes its ow
 Under the stage, right-aligned: "Dừng hoạt ảnh" / "Phát hoạt ảnh" (default from the device's reduce-motion setting, then
 the viewer's choice). The canvas is `aria-hidden`; without WebGL the plain stepped cards are shown.
 
+### S10 personal wall and "Nhân vật của tôi" (011, V26-19, 2026-11-01)
+
+S10 is a full-width wall: a header card (3:1 cover, max 260 px high, default cover = paper with a soft vermilion / gold
+wash; round avatar on the cover's lower edge; name in `--font-display`; class line) with camera buttons on the cover and
+the avatar. Below, from 1024 px two columns — "Thông tin cá nhân", "Lớp đang học" (class cards with %, "Bộ bài tập x/y",
+"{n} điểm", "Hạng r/N", a progress bar, "Xem xếp hạng"), "Bảo mật" on the left, "Nhân vật của tôi" on the right (340–420
+px); phones stack header, figure, blocks. The figure section: a 300 px preview on `--surface-2` with a soft floor shadow
+(drag or "Xoay trái" / "Xoay phải"), then "Lưu" / "Hủy thay đổi" / "Đặt lại mặc định" under it, then one row of pill chips per
+group (selected = `--primary-soft` / `--primary`) and 44 px colour swatches for hair, top and bottom. The 8 palette colours
+are tokens `--chibi-black` … `--chibi-white`. Cropper: a dialog with the frame (round mask for the avatar, 3:1 for the
+cover), a "Phóng to" slider and a progress bar. S12 reuses the header (no camera buttons) and the class cards.
+
+On S09 every classmate of N stands around the podium as their own figure (baked crowd meshes, 0.78 of the podium figure
+size, soft blob shadows), the viewer's crowd figure marked by a small `--primary` "Bạn" pill.
+
 ## Accessibility
 
 - Contrast AA: body text ≥ 4.5 : 1 (lightest is `--text-3`, 4.8 on sidebar); control edges/tracks ≥ 3 : 1 against white (`--border-input`).

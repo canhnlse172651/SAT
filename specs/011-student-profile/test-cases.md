@@ -34,6 +34,15 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng vậy. K�
 - **Trang:** S10 `/hv/ho-so`, S12 `/hv/hoc-vien/<hv>`, S09 `/hv/xep-hang?lop=<lớp>`, S02 `/hv/lop/<lớp>`, T11 `/gv/hoc-vien`, A05 `/khong-tim-thay`.
 - **API (để kiểm dữ liệu gửi về thiết bị):** `GET /api/me/profile`, `POST|DELETE /api/me/profile/photos/avatar|cover`, `PUT|DELETE /api/me/figure`,
   `GET /api/students/<hv>/profile` (HV), `GET /api/profile-photos/<file>`, GV `GET|DELETE /api/students/<hv>/photos/avatar|cover`.
+- **Đã dựng (2026-11-02):** S10 `data-screen="S10"`, S12 `data-screen="S12"`. Nút máy ảnh "Đổi ảnh bìa" / "Đổi ảnh đại diện"; bảng chọn có
+  "Chọn ảnh từ thiết bị", "Chụp ảnh", "Gỡ ảnh đại diện" / "Gỡ ảnh bìa" (input tệp ẩn có nhãn "Chọn ảnh từ thiết bị" / "Chụp ảnh" — QA dùng
+  `setInputFiles` lên các input này); khung cắt "Cắt ảnh đại diện" / "Cắt ảnh bìa" với vùng cắt (nhóm có nhãn "Vùng cắt ảnh. …"), thanh
+  "Phóng to", nút "Đặt lại", "Hủy", "Lưu", dòng "Đang tải lên n%" + "Hủy tải lên". Khu "Nhân vật của tôi": nhóm radio theo §7 (tên lựa
+  chọn đúng danh mục), màu là radio "Màu tóc: Nâu" / "Màu áo: …" / "Màu quần / váy: …", nút "Xoay trái" / "Xoay phải", "Lưu",
+  "Hủy thay đổi", "Đặt lại mặc định" (hộp xác nhận nút "Đặt lại"); hộp rời trang "Ở lại" / "Rời trang". GV T11: nút "Ảnh đại diện ·
+  {Họ tên}" trên ảnh đại diện mở khung xem; GV xóa qua API: `DELETE /api/students/<hv>/photos/<kind>?expected=<fileId>` (fileId đọc ở
+  `GET …/photos/<kind>`). Tab "Tài khoản" có tên "Tài khoản (có thông báo mới)" khi còn thông báo gỡ ảnh. Nhật ký máy chủ: `profile.*`.
+  T15 (009) chưa dựng: phần ảnh ở T15 của AC-12.2 / AC-12.3 chưa kiểm được.
 - **Đọc nhân vật đang vẽ:** văn bản thay thế của hình xem trước (`role="img"`, ví dụ "Nhân vật: Nữ, Tóc búi màu Nâu, …") và thuộc tính
   `data-figure` của khung 3D; khi không có WebGL thì đọc các dòng tên lựa chọn (AC-17.9).
 
