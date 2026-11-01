@@ -2,7 +2,7 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: draft
+status: clarified
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
 updated: 2026-11-01
@@ -30,6 +30,15 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
+> **Làm rõ 2026-11-02 (V26-26, theo người dùng):** mọi câu hỏi mở được đóng — Q-1, Q-2, Q-5 theo đề xuất; Q-3 theo đề
+> xuất **cộng thêm hạng "Cao cấp"** gồm 7 món đắt nhất (Vương miện, Nón lá, Áo dài Việt Nam, Đầm búp bê xòe, Cờ Việt Nam,
+> Thanh kiếm, Tấm bằng "HSK9", 2.000 – 5.000 xu) và nhóm mới **"Bộ trang phục"** (thay cả áo và quần / váy); Q-4 **thay
+> đề xuất: GV đặt giá xu của từng món** cho workspace mình trên màn hình mới **T28 "Giá Cửa hàng"** trong khu "Kho tự
+> học" (REQ-14 – REQ-16), giá mặc định ở §7, chỉ áp dụng cho lần mua sau; GV vẫn không thêm / bỏ món, không tặng / trừ
+> xu và không thấy xu hay món của HV nào. Sửa AC-3.2, AC-5.4, AC-7.1 (bỏ dấu cần làm rõ), AC-9.1 – AC-9.3, NFR-1, NFR-5,
+> NFR-8, NFR-9; thêm US-9, AC-9.6, REQ-14 – REQ-16, NFR-11; §1 – §3, §7 – §12 cập nhật. Không đánh số lại; không AC nào
+> bị bỏ. §12 Session 2026-11-02.
+
 ## 1. Summary
 
 Từ V26-19 (2026-11-01) mỗi Học viên (HV) có một nhân vật chibi 3D (module 011) xuất hiện trên S10 và trên bảng xếp
@@ -42,13 +51,14 @@ có thể unlock thêm trang phục, trang bị để setting nhân chibi bên c
 Module 017 định nghĩa **trò chơi chạy vô tận 3D** trong khu **Tự học** (quyết định V26-25): HV điều khiển **chính nhân
 vật chibi của mình** chạy trên ba làn, né chướng ngại, nhặt **xu**, và trả lời câu hỏi tiếng Trung bằng cách **chạy
 qua cổng có đáp án đúng** (chữ Hán, pinyin, nghĩa, âm thanh lấy từ từ vựng "Đã xuất bản" trong Kho tự học của
-workspace — 016). Xu được cộng vào **ví xu** riêng của HV theo quy tắc và giới hạn mỗi ngày; HV dùng xu mua **trang bị**
-(nón, áo, quần / váy, phụ kiện, giày dép) trong **Cửa hàng**; trang bị đã mua thuộc về HV mãi mãi và được mặc trong hộp
-"Nhân vật của tôi" của S10 (011, sửa cùng ngày: chỉ nhân vật gốc, màu da và tóc là miễn phí). Kèm theo: **Chế độ đơn
-giản** (câu hỏi không 3D) cho thiết bị yếu, người dùng giảm chuyển động hoặc trình đọc màn hình. Xu, trang bị, lượt
-chơi và kỷ lục là dữ liệu riêng của HV — không bao giờ hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay
-dashboard (009). Kết quả mong muốn: HV luyện từ vựng HSK vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà
-không có cách nào "cày" xu ngoài việc chơi thật.
+workspace — 016). Xu được cộng vào **ví xu** riêng của HV theo quy tắc và giới hạn 300 xu mỗi ngày; HV dùng xu mua
+**trang bị** (nón, áo, quần / váy, bộ trang phục, phụ kiện, giày dép) trong **Cửa hàng**, trong đó hạng **"Cao cấp"**
+(áo dài Việt Nam, nón lá, cờ Việt Nam, tấm bằng "HSK9"…) cần nhiều tuần chơi; trang bị đã mua thuộc về HV mãi mãi và
+được mặc trong hộp "Nhân vật của tôi" của S10 (011). **GV đặt giá xu** của từng món cho workspace của mình (T28, V26-26)
+nhưng không thấy xu hay món của HV nào. Kèm theo: **Chế độ đơn giản** (câu hỏi không 3D) cho thiết bị yếu, người dùng
+giảm chuyển động hoặc trình đọc màn hình. Xu, trang bị, lượt chơi và kỷ lục là dữ liệu riêng của HV — không bao giờ
+hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay dashboard (009). Kết quả mong muốn: HV luyện từ vựng HSK
+vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không có cách nào "cày" xu ngoài việc chơi thật.
 
 ## 2. Goals & Success Metrics
 
@@ -58,6 +68,8 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 | Chơi = luyện tập thật | Trung vị số câu hỏi tiếng Trung được trả lời trong một lượt 3D đã kết thúc | ≥ 6 câu |
 | Học được từ trò chơi | Tỷ lệ câu trả lời đúng trong lượt thứ 5 trở đi của một HV ở cùng một cấp HSK so với 4 lượt đầu | tăng ≥ 10 điểm phần trăm |
 | Xu có giá trị | Tỷ lệ HV đã chơi trong ≥ 3 ngày khác nhau đã mua ≥ 1 trang bị | ≥ 50% |
+| Mục tiêu dài hạn (Cao cấp) | Tỷ lệ HV đã chơi trong ≥ 30 ngày khác nhau sở hữu ≥ 1 món "Cao cấp" | ≥ 20% |
+| GV tự điều chỉnh giá | Tỷ lệ GV đổi giá một món và "Lưu" thành công không cần trợ giúp trong kiểm thử khả dụng | ≥ 9/10 GV |
 | Không cày xu bất thường | Số lần cộng xu vượt giới hạn mỗi ngày hoặc từ kết quả lượt chơi không hợp lệ | 0 (AC-7.4 – AC-7.7, NFR-5) |
 | Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây trong lượt 3D trên thiết bị tham chiếu | ≥ 30 (NFR-3) |
 | Riêng tư | Số trường xu, trang bị, lượt chơi, kỷ lục của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-8) |
@@ -68,15 +80,17 @@ không có cách nào "cày" xu ngoài việc chơi thật.
   điện thoại là chính (360–430 px, cầm dọc), chơi từng lượt ngắn 1–5 phút lúc rảnh; trên máy tính chơi bằng bàn phím. Mở
   "Trò chơi" từ trang Tự học S13 (012), mua trang bị ở "Cửa hàng", rồi mặc cho nhân vật trong hộp "Nhân vật của tôi" của
   S10 (011). Hiện nay HV không có trò chơi nào, nhân vật chibi tùy chỉnh miễn phí hoàn toàn.
-- **Giáo viên (GV)** — chủ workspace (D1), dùng máy tính. **Không dùng và không quản lý trò chơi** trong MVP của module này:
-  không có màn hình GV, không thấy xu, trang bị hay lượt chơi của HV nào (D2 của V26-25). Gián tiếp ảnh hưởng nội dung
-  câu hỏi qua Kho tự học (016): từ GV xuất bản, sửa hay lưu trữ ở T24 là từ được dùng (hay không còn được dùng) trong
-  trò chơi. [NEEDS CLARIFICATION: GV có được quản lý Cửa hàng (thêm / ẩn món, đặt giá) hoặc tặng / trừ xu cho HV không, hay danh mục và giá cố định chung cho mọi workspace và GV không có thao tác nào?]
+- **Giáo viên (GV)** — chủ workspace (D1), dùng máy tính (≥ 1280 px). **Không dùng trò chơi** (như mọi phần Tự học, V15).
+  Từ V26-26 **đặt giá xu của từng món** trong Cửa hàng của workspace mình trên **T28 "Giá Cửa hàng"** (mục trong khu "Kho
+  tự học", nơi GV quản lý nội dung Tự học), để điều chỉnh nhịp mở khóa cho HV của mình; **không** thêm, bỏ, ẩn hay sửa
+  món, **không** tặng / trừ xu, **không** thấy xu, giao dịch, lượt chơi hay món của HV nào (REQ-14, REQ-15). Gián tiếp
+  ảnh hưởng nội dung câu hỏi qua Kho tự học (016): từ GV xuất bản, sửa hay lưu trữ ở T24 là từ được dùng (hay không còn
+  được dùng) trong trò chơi.
 - **Hệ thống** — tạo câu hỏi cho từng lượt từ Kho tự học của workspace, kiểm tra và cộng xu khi lượt kết thúc, giữ ví
-  xu, giao dịch và trang bị sở hữu, đếm giới hạn xu theo ngày giờ Việt Nam (UTC+7).
+  xu, giao dịch, giá của workspace và trang bị sở hữu, đếm giới hạn xu theo ngày giờ Việt Nam (UTC+7).
 - **Module 011** — sở hữu nhân vật chibi của HV (nhân vật gốc, màu da, tóc, trang bị đang mặc), hộp "Nhân vật của tôi" và
-  danh mục nhân vật (§7 của 011). 017 sở hữu **giá, việc mua và quyền sở hữu** của các món có thể mua; 011 chỉ cho mặc
-  món HV sở hữu theo 017.
+  danh mục nhân vật (§7 của 011, gồm nhóm "Bộ trang phục" và các món Cao cấp). 017 sở hữu **giá (mặc định và của
+  workspace), việc mua và quyền sở hữu** của các món có thể mua; 011 chỉ cho mặc món HV sở hữu theo 017.
 
 ## 4. User Stories
 
@@ -96,9 +110,9 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 - US-3 (P1): Là HV, tôi muốn vào Cửa hàng xem trang bị kèm giá, thử trên nhân vật của mình rồi mua bằng xu, để mở khóa
   trang phục cho nhân vật chibi.
   - Why this priority: là mục đích của xu ("từ các xu này học viên có thể unlock thêm trang phục, trang bị").
-  - Independent test: Minh Anh có 1.322 xu → S24 tab "Nón" → "Vương miện · 400 xu" → bảng chi tiết hiển thị nhân vật của
-    Minh Anh đội vương miện → "Mua · 400 xu" → xác nhận → "Đã mua Vương miện.", số dư "922 xu", ô hiển thị "Đã sở hữu";
-    mở "Nhân vật của tôi" ở S10 → ô "Vương miện" có trong "Trang bị của tôi".
+  - Independent test: Minh Anh có 2.322 xu → S24 tab "Nón" → ô "Vương miện · 2.000 xu" có nhãn "Cao cấp" → bảng chi tiết
+    hiển thị nhân vật của Minh Anh đội vương miện → "Mua · 2.000 xu" → xác nhận → "Đã mua Vương miện.", số dư "322 xu",
+    ô hiển thị "Đã sở hữu"; mở "Nhân vật của tôi" ở S10 → ô "Vương miện" có trong "Trang bị của tôi".
 - US-4 (P1): Là HV, tôi muốn không mua được món khi thiếu xu hay món đã có, và không bao giờ bị trừ xu hai lần, để tin
   vào ví xu của mình.
   - Why this priority: lỗi trừ xu làm mất niềm tin và tạo khiếu nại tới GV, người không có công cụ xử lý.
@@ -109,7 +123,7 @@ không có cách nào "cày" xu ngoài việc chơi thật.
   mái.
   - Why this priority: quyết định D2 của V26-25 (Tự học riêng tư, không vào xếp hạng hay dashboard); nguy cơ lộ dữ liệu
     giữa HV và giữa workspace.
-  - Independent test: Minh Anh chơi 5 lượt và mua 2 món → GV mở T01, T04, T11, T15, T23–T27 không thấy xu, lượt chơi hay
+  - Independent test: Minh Anh chơi 5 lượt và mua 2 món → GV mở T01, T04, T11, T15, T23–T28 không thấy xu, lượt chơi hay
     giao dịch nào; Thu Hà (cùng lớp) mở S12 của Minh Anh không thấy xu; GV mở S22 bằng đường dẫn trực tiếp → A05.
 - US-6 (P2): Là HV dùng điện thoại yếu, bật giảm chuyển động hoặc dùng trình đọc màn hình, tôi muốn một Chế độ đơn giản
   trả lời cùng loại câu hỏi bằng nút bấm và vẫn nhận xu, để không bị loại khỏi tính năng.
@@ -123,8 +137,15 @@ không có cách nào "cày" xu ngoài việc chơi thật.
     sách kèm nhãn "Sai", pinyin, nghĩa và nút nghe.
 - US-8 (P2): Là HV, tôi muốn xem lịch sử xu (nhận từ lượt nào, tiêu vào món nào), để hiểu số dư của mình.
   - Why this priority: giải thích số dư, giảm thắc mắc; không chặn chơi hay mua.
-  - Independent test: sau 2 lượt (+72, +35) và 1 lần mua (−400) → "Lịch sử xu" liệt kê 3 dòng mới nhất trước: "Mua
-    Vương miện −400 xu · Số dư 922 xu", "Chế độ đơn giản +35 xu", "Lượt chơi +72 xu".
+  - Independent test: sau 2 lượt (+72, +35) và 1 lần mua (−2.000) → "Lịch sử xu" liệt kê 3 dòng mới nhất trước: "Mua
+    Vương miện −2.000 xu · Số dư 322 xu", "Chế độ đơn giản +35 xu", "Lượt chơi +72 xu".
+- US-9 (P2): Là GV, tôi muốn đặt giá xu cho từng món trong Cửa hàng của workspace mình, để điều chỉnh nhịp mở khóa trang
+  bị cho HV của tôi mà không thấy dữ liệu trò chơi riêng của họ. (Thêm 2026-11-02, V26-26.)
+  - Why this priority: yêu cầu của người dùng ngày 2026-11-02; Cửa hàng vẫn dùng được với giá mặc định khi GV không đổi.
+  - Independent test: GV Cô Lan mở "Kho tự học" → "Giá Cửa hàng" (T28) → dòng "Vương miện · Cao cấp · Mặc định: 2.000
+    xu" → nhập 3000 → "Lưu" → "Đã lưu giá Vương miện: 3.000 xu."; HV của Cô Lan tải lại S24 → "Vương miện · 3.000 xu";
+    HV đã mua Vương miện trước đó vẫn sở hữu, số dư không đổi; HV của GV khác vẫn thấy 2.000 xu; nhập 5 → "Giá phải là số
+    nguyên từ 10 đến 100.000 xu."; "Khôi phục giá mặc định" + xác nhận → 2.000 xu.
 
 ## 5. Functional Requirements
 
@@ -154,7 +175,7 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 <!-- Story: US-1, US-6 · Priority: P1 · Screens: S23 · Content: 016 -->
 
 - AC-3.1: WHEN HV bắt đầu một lượt (3D hoặc Chế độ đơn giản) ở một cấp HSK THE SYSTEM SHALL chỉ dùng cho câu hỏi của lượt đó các mục từ vựng ở trạng thái "Đã xuất bản" thuộc cấp đó trong Kho tự học của workspace của HV (016), với Chữ Hán, Pinyin có dấu thanh, nghĩa tiếng Việt đầu tiên và âm thanh phát âm (nếu có) của lần xuất bản gần nhất.
-- AC-3.2: THE SYSTEM SHALL tạo mỗi câu hỏi theo một trong ba dạng: "Nghĩa → Chữ Hán" (biểu ngữ "Chọn chữ Hán của: {nghĩa}", ba đáp án là chữ Hán), "Chữ Hán → Pinyin" (biểu ngữ "{chữ Hán} · Chọn pinyin đúng", ba đáp án là pinyin có dấu thanh) và "Nghe → Chữ Hán" (biểu ngữ "Nghe và chọn chữ Hán" kèm phát âm của từ, ba đáp án là chữ Hán). [NEEDS CLARIFICATION: Lượt chơi dùng đúng ba dạng câu hỏi này (gồm cả dạng nghe), và trả lời sai có làm mất 1 mạng như AC-5.4 không?]
+- AC-3.2: THE SYSTEM SHALL tạo mỗi câu hỏi theo một trong ba dạng: "Nghĩa → Chữ Hán" (biểu ngữ "Chọn chữ Hán của: {nghĩa}", ba đáp án là chữ Hán), "Chữ Hán → Pinyin" (biểu ngữ "{chữ Hán} · Chọn pinyin đúng", ba đáp án là pinyin có dấu thanh) và "Nghe → Chữ Hán" (biểu ngữ "Nghe và chọn chữ Hán" kèm phát âm của từ, ba đáp án là chữ Hán).
 - AC-3.3: THE SYSTEM SHALL tạo mỗi câu hỏi với đúng 3 đáp án theo thứ tự ngẫu nhiên — 1 đáp án đúng của từ được hỏi và 2 đáp án nhiễu lấy từ 2 mục từ vựng khác cùng cấp có Chữ Hán khác và Pinyin khác (so không phân biệt hoa thường) với từ được hỏi.
 - AC-3.4: THE SYSTEM SHALL không hỏi lại một từ trong cùng một lượt trước khi mọi từ đủ điều kiện của cấp đó đã được hỏi trong lượt.
 - AC-3.5: WHILE âm thanh trò chơi đang tắt, hoặc từ không có âm thanh phát âm THE SYSTEM SHALL không tạo câu hỏi dạng "Nghe → Chữ Hán" cho từ đó.
@@ -179,7 +200,7 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 - AC-5.1: WHILE lượt 3D đang chạy THE SYSTEM SHALL hiển thị câu hỏi đầu tiên sau 10 giây chạy và mỗi câu tiếp theo 20 giây chạy sau khi câu trước được trả lời, mỗi câu gồm biểu ngữ ở trên cùng (theo AC-3.2) và, 5 giây sau khi biểu ngữ xuất hiện, một hàng 3 cổng chắn ngang cả ba làn, mỗi cổng mang một đáp án.
 - AC-5.2: THE SYSTEM SHALL không đặt chướng ngại hay đồng xu trong đoạn đường từ 2 giây trước tới 1 giây sau hàng cổng của một câu hỏi.
 - AC-5.3: WHEN nhân vật chạy qua cổng mang đáp án đúng THE SYSTEM SHALL hiển thị cổng màu xanh với "Đúng! +5 xu", cộng 5 xu thưởng vào xu của lượt và tăng số câu đúng của lượt thêm 1.
-- AC-5.4: WHEN nhân vật chạy qua cổng mang đáp án sai THE SYSTEM SHALL hiển thị cổng màu đỏ, trừ 1 mạng, và hiển thị trên biểu ngữ trong 3 giây đáp án đúng dạng "{chữ Hán} · {pinyin} · {nghĩa}". [NEEDS CLARIFICATION: Lượt chơi dùng đúng ba dạng câu hỏi này (gồm cả dạng nghe), và trả lời sai có làm mất 1 mạng như AC-5.4 không?]
+- AC-5.4: WHEN nhân vật chạy qua cổng mang đáp án sai THE SYSTEM SHALL hiển thị cổng màu đỏ, trừ 1 mạng, và hiển thị trên biểu ngữ trong 3 giây đáp án đúng dạng "{chữ Hán} · {pinyin} · {nghĩa}".
 - AC-5.5: WHEN biểu ngữ của câu hỏi dạng "Nghe → Chữ Hán" xuất hiện THE SYSTEM SHALL phát phát âm của từ một lần và hiển thị nút "Nghe lại" trên biểu ngữ cho tới khi câu hỏi được trả lời.
 - AC-5.6: IF âm thanh của câu hỏi dạng "Nghe → Chữ Hán" không tải được trong 2 giây THEN THE SYSTEM SHALL thay câu hỏi đó bằng câu hỏi dạng "Nghĩa → Chữ Hán" của cùng từ trước khi hàng cổng xuất hiện.
 
@@ -199,14 +220,14 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 
 <!-- Story: US-1, US-2, US-6 · Priority: P1 · Screens: S23, S22 -->
 
-- AC-7.1: WHEN một lượt kết thúc theo AC-4.7, AC-6.3 hoặc AC-12.4 THE SYSTEM SHALL cộng vào ví của HV đúng một lần số xu của lượt bằng tổng 1 xu cho mỗi đồng xu nhặt được và 5 xu cho mỗi câu trả lời đúng, sau khi áp dụng giới hạn của AC-7.2. [NEEDS CLARIFICATION: Mức xu 1 xu mỗi đồng xu nhặt được, 5 xu mỗi câu đúng và giới hạn 300 xu mỗi ngày (AC-7.2) có đúng không, hay dùng mức khác?]
+- AC-7.1: WHEN một lượt kết thúc theo AC-4.7, AC-6.3 hoặc AC-12.4 THE SYSTEM SHALL cộng vào ví của HV đúng một lần số xu của lượt bằng tổng 1 xu cho mỗi đồng xu nhặt được và 5 xu cho mỗi câu trả lời đúng, sau khi áp dụng giới hạn của AC-7.2.
 - AC-7.2: THE SYSTEM SHALL cộng cho mỗi HV tổng cộng tối đa 300 xu từ lượt chơi (3D và Chế độ đơn giản) trong mỗi ngày theo giờ Việt Nam (00:00 – 23:59), tính theo ngày kết thúc lượt, và giới hạn được đặt lại lúc 00:00 giờ Việt Nam.
 - AC-7.3: IF số xu của một lượt vượt phần còn lại của giới hạn ngày THEN THE SYSTEM SHALL chỉ cộng phần còn lại và hiển thị trên bảng "Kết thúc lượt" "Được cộng: {c} xu (đã đạt giới hạn {giới hạn} xu hôm nay)".
 - AC-7.4: WHILE HV đã nhận đủ giới hạn xu của ngày THE SYSTEM SHALL vẫn cho chơi, hiển thị trên S22 "Bạn đã nhận đủ {giới hạn} xu hôm nay. Bạn vẫn có thể chơi để luyện tập." và cộng 0 xu cho các lượt kết thúc trong ngày đó.
 - AC-7.5: THE SYSTEM SHALL chỉ tính câu trả lời đúng cho câu hỏi mà hệ thống đã đưa ra trong chính lượt đó, mỗi câu tối đa một lần, và chỉ tính tối đa 2 đồng xu nhặt được cho mỗi giây chạy thực tế của lượt (không tính thời gian tạm dừng).
 - AC-7.6: IF kết quả gửi về cho một lượt không do hệ thống bắt đầu cho HV đó, đã được cộng xu trước đó, có thời lượng chạy dài hơn 60 phút, hoặc vi phạm AC-7.5 THEN THE SYSTEM SHALL không cộng xu nào cho kết quả đó, không thay đổi kỷ lục và hiển thị "Không ghi nhận được kết quả lượt chơi này."
 - AC-7.7: IF việc gửi kết quả của một lượt đã kết thúc thất bại vì mất kết nối THEN THE SYSTEM SHALL hiển thị trên bảng "Kết thúc lượt" "Chưa lưu được kết quả. Đang thử lại…" kèm nút "Thử lại", giữ kết quả trên thiết bị và tự gửi lại khi có mạng trong vòng 24 giờ, mỗi kết quả được cộng nhiều nhất một lần.
-- AC-7.8: THE SYSTEM SHALL chỉ cộng xu cho HV qua lượt chơi theo REQ-7 (và trừ xu chỉ qua việc mua theo REQ-10), không có cách nào khác để HV nhận, chuyển, đổi hay nạp xu.
+- AC-7.8: THE SYSTEM SHALL chỉ cộng xu cho HV qua lượt chơi theo REQ-7 (và trừ xu chỉ qua việc mua theo REQ-10), không có cách nào khác để HV hay GV cộng, chuyển, đổi, nạp hay trừ xu.
 
 ### REQ-8: Wallet and history — Ví xu và lịch sử xu
 
@@ -222,11 +243,12 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 
 <!-- Story: US-3 · Priority: P1 · Screens: S24, S22 -->
 
-- AC-9.1: WHEN HV mở S24 THE SYSTEM SHALL hiển thị tiêu đề "Cửa hàng", số dư "{n} xu" và các tab "Nón", "Áo", "Quần / Váy", "Phụ kiện", "Giày dép" theo thứ tự đó, mở sẵn tab "Nón".
-- AC-9.2: THE SYSTEM SHALL liệt kê trong mỗi tab của S24 mọi món có thể mua của nhóm đó theo danh mục Cửa hàng (§7) theo thứ tự danh mục, mỗi món là một ô gồm hình món, tên món và giá "{p} xu", hoặc nhãn "Đã sở hữu" thay cho giá khi HV đã sở hữu món đó. [NEEDS CLARIFICATION: Bảng giá và danh sách 22 món ở §7 (100 – 800 xu, đúng các món có thể mua của danh mục nhân vật 011) có đúng không, và có thêm món mới ngoài danh mục 011 không?]
-- AC-9.3: WHEN HV chọn một ô món trên S24 THE SYSTEM SHALL mở bảng chi tiết gồm hình 3D nhân vật của HV (nhân vật đã lưu theo 011, hoặc nhân vật mặc định) đang mặc thử món đó thay cho món cùng nhóm, tên món, nhóm, giá và nút "Mua · {p} xu" (hoặc nhãn "Đã sở hữu" kèm nút "Mặc trong Nhân vật của tôi" khi HV đã sở hữu món).
+- AC-9.1: WHEN HV mở S24 THE SYSTEM SHALL hiển thị tiêu đề "Cửa hàng", số dư "{n} xu" và các tab "Nón", "Áo", "Quần / Váy", "Bộ trang phục", "Phụ kiện", "Giày dép" theo thứ tự đó, mở sẵn tab "Nón".
+- AC-9.2: THE SYSTEM SHALL liệt kê trong mỗi tab của S24 mọi món có thể mua của nhóm đó theo danh mục Cửa hàng (§7) theo thứ tự danh mục, mỗi món là một ô gồm hình món, tên món và giá hiện hành của món trong workspace của HV dạng "{p} xu" (REQ-16), hoặc nhãn "Đã sở hữu" thay cho giá khi HV đã sở hữu món đó.
+- AC-9.3: WHEN HV chọn một ô món trên S24 THE SYSTEM SHALL mở bảng chi tiết gồm hình 3D nhân vật của HV (nhân vật đã lưu theo 011, hoặc nhân vật mặc định) đang mặc thử món đó thay cho món cùng nhóm (món thuộc "Bộ trang phục" thay cả áo và quần / váy), tên món, nhóm, giá và nút "Mua · {p} xu" (hoặc nhãn "Đã sở hữu" kèm nút "Mặc trong Nhân vật của tôi" khi HV đã sở hữu món).
 - AC-9.4: THE SYSTEM SHALL không lưu việc mặc thử trên S24 vào nhân vật của HV và không thay đổi nhân vật hiển thị trên S10, S09 hay trong trò chơi.
 - AC-9.5: IF không tải được danh mục Cửa hàng hoặc số dư THEN THE SYSTEM SHALL hiển thị "Không tải được Cửa hàng. Vui lòng thử lại." kèm nút "Thử lại" và không cho mua món nào cho tới khi tải được.
+- AC-9.6: THE SYSTEM SHALL hiển thị nhãn "Cao cấp" trên ô và trong bảng chi tiết của mỗi món thuộc hạng "Cao cấp" của danh mục (§7), xếp các món "Cao cấp" sau các món thường trong mỗi tab, và giữ nhãn đó bất kể giá GV đặt.
 
 ### REQ-10: Buying an item — Mua trang bị bằng xu
 
@@ -266,13 +288,43 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 
 ### REQ-13: Privacy, isolation and separation from classes — Riêng tư, cô lập workspace và tách biệt khỏi lớp
 
-<!-- Story: US-5 · Priority: P1 · Screens: S22–S24, S09, S10, S12, T01, T04, T11, T15, T23–T27, A05 -->
+<!-- Story: US-5 · Priority: P1 · Screens: S22–S24, S09, S10, S12, T01, T04, T11, T15, T23–T28, A05 -->
 
 - AC-13.1: THE SYSTEM SHALL chỉ hiển thị số dư, số xu hôm nay, giao dịch, kỷ lục, lượt chơi và danh sách trang bị sở hữu của một HV cho chính HV đó.
-- AC-13.2: THE SYSTEM SHALL không hiển thị xu, lượt chơi, kỷ lục, giao dịch hay trang bị sở hữu của HV trên bất kỳ màn hình GV nào, trên S12 hay S09, và không dùng chúng trong Điểm xếp hạng (008), tiến độ hay dashboard (009).
+- AC-13.2: THE SYSTEM SHALL không hiển thị xu, lượt chơi, kỷ lục, giao dịch hay trang bị sở hữu của HV trên bất kỳ màn hình GV nào (kể cả T28), trên S12 hay S09, và không dùng chúng trong Điểm xếp hạng (008), tiến độ hay dashboard (009).
 - AC-13.3: THE SYSTEM SHALL chỉ thể hiện trang bị HV đã mua với người khác qua nhân vật HV đang mặc ở nơi 011 và 008 hiển thị nhân vật.
 - AC-13.4: IF một yêu cầu xem hoặc thao tác chỉ tới lượt chơi, kết quả, giao dịch hay ví của HV khác, của workspace khác hoặc không tồn tại THEN THE SYSTEM SHALL không thực hiện và trả lời giống hệt nhau cho mọi trường hợp đó như A05 "Không tìm thấy nội dung bạn yêu cầu."
 - AC-13.5: WHILE HV không thuộc lớp nào, đã bị gỡ khỏi mọi lớp hoặc mọi lớp của HV đã kết thúc THE SYSTEM SHALL giữ nguyên ví, giao dịch, kỷ lục, trang bị sở hữu và quyền dùng S22 – S24 của HV.
+
+### REQ-14: Teacher sets Store prices — GV đặt giá Cửa hàng (T28)
+
+<!-- Story: US-9 · Priority: P2 · Screens: T28, T23–T27 (016) · Thêm 2026-11-02 (V26-26) -->
+
+- AC-14.1: WHEN GV chọn mục "Giá Cửa hàng" trong thanh điều hướng của Kho tự học THE SYSTEM SHALL mở T28 "Giá Cửa hàng" trong khung giao diện GV với mục "Kho tự học" trên thanh bên đang chọn, dòng "Giá áp dụng cho các lần mua sau khi lưu. Học viên đã mua giữ nguyên món đã mua." và danh sách mọi món của Cửa hàng xếp theo nhóm theo thứ tự tab của S24 (AC-9.1) và theo thứ tự danh mục (§7), mỗi dòng gồm hình món, tên món, nhóm, nhãn "Cao cấp" (nếu có), "Mặc định: {p} xu", ô "Giá (xu)" chứa giá hiện hành của workspace, nút "Lưu" và nút "Khôi phục giá mặc định".
+- AC-14.2: THE SYSTEM SHALL giữ cho mỗi workspace đúng một giá cho mỗi món của Cửa hàng, trong đó giá của món mà GV chưa đặt giá riêng, đã đặt bằng giá mặc định hoặc đã khôi phục là giá mặc định hiện hành của danh mục (§7).
+- AC-14.3: WHILE ô "Giá (xu)" của một dòng khác giá đã lưu của món THE SYSTEM SHALL bật nút "Lưu" của dòng đó và hiển thị nhãn "Chưa lưu", còn khi không khác thì tắt nút "Lưu" và không hiển thị nhãn đó.
+- AC-14.4: WHEN GV chọn "Lưu" trên một dòng có giá là số nguyên từ 10 đến 100.000 THE SYSTEM SHALL lưu giá đó cho món trong workspace của GV, hiển thị "Đã lưu giá {tên món}: {p} xu." và áp dụng giá mới cho mọi lần mua của HV trong workspace từ lúc lưu (REQ-16).
+- AC-14.5: IF GV chọn "Lưu" khi ô "Giá (xu)" trống, không phải số nguyên, nhỏ hơn 10 hoặc lớn hơn 100.000 THEN THE SYSTEM SHALL không lưu, giữ giá đã lưu của món, giữ giá trị GV đã nhập và hiển thị dưới ô "Giá phải là số nguyên từ 10 đến 100.000 xu."
+- AC-14.6: IF GV lưu giá của một món mà giá đó đã được lưu thay đổi khác từ một cửa sổ hoặc thiết bị khác sau khi GV mở T28 THEN THE SYSTEM SHALL không ghi đè, giữ giá trị GV đang nhập và hiển thị "Giá của món này vừa được cập nhật lúc {HH:mm} ở một cửa sổ khác. Tải lại để xem giá mới nhất trước khi lưu." kèm nút "Tải lại".
+
+### REQ-15: Price restore, limits and access on T28 — Khôi phục giá, giới hạn và quyền trên T28
+
+<!-- Story: US-9, US-5 · Priority: P2 · Screens: T28, S01, A01, A05 · Thêm 2026-11-02 (V26-26) -->
+
+- AC-15.1: WHEN GV chọn "Khôi phục giá mặc định" trên một dòng và xác nhận "Khôi phục giá mặc định {p} xu cho {tên món}?" THE SYSTEM SHALL đặt giá của món trong workspace về giá mặc định, hiển thị giá đó trong ô "Giá (xu)" cùng thông báo "Đã khôi phục giá mặc định cho {tên món}."
+- AC-15.2: WHILE giá đã lưu của một món bằng giá mặc định THE SYSTEM SHALL tắt nút "Khôi phục giá mặc định" của dòng đó.
+- AC-15.3: THE SYSTEM SHALL không cung cấp cho GV trên T28 hay bất kỳ màn hình nào cách thêm, xóa, ẩn, đổi tên, đổi hình hay đổi nhóm của món, tặng hoặc trừ xu, hay xem số dư, giao dịch, lượt chơi, kỷ lục, số lượt mua hoặc người sở hữu món của bất kỳ HV nào.
+- AC-15.4: IF GV chuyển sang màn hình khác khi còn dòng có nhãn "Chưa lưu" trên T28 THEN THE SYSTEM SHALL hỏi "Có giá chưa lưu. Rời trang mà không lưu?" với nút "Ở lại" (mặc định, giữ giá đã nhập) và "Rời trang" (bỏ giá chưa lưu và chuyển màn hình).
+- AC-15.5: IF tài khoản HV hoặc người chưa đăng nhập mở T28 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL không hiển thị giá hay danh mục nào và chuyển HV đến S01 theo quy tắc định tuyến chung cho màn hình GV (V19-1), người chưa đăng nhập đến A01.
+- AC-15.6: IF một yêu cầu xem hoặc đổi giá đến từ tài khoản HV, từ GV cho workspace không phải của mình, hoặc chỉ tới một món không có trong danh mục THEN THE SYSTEM SHALL không thực hiện và trả lời giống hệt như khi nội dung không tồn tại (A05 "Không tìm thấy nội dung bạn yêu cầu.").
+
+### REQ-16: Workspace prices for HV — Giá của workspace áp dụng cho HV
+
+<!-- Story: US-3, US-9 · Priority: P2 · Screens: S24, T28 · Thêm 2026-11-02 (V26-26) -->
+
+- AC-16.1: THE SYSTEM SHALL hiển thị trên S24 (ô món, bảng chi tiết, hộp xác nhận) và trừ khi mua đúng giá hiện hành của món trong workspace của HV theo AC-14.2.
+- AC-16.2: WHEN GV lưu hoặc khôi phục giá của một món THE SYSTEM SHALL hiển thị giá mới cho HV của workspace đó ở lần mở hoặc tải lại S24 kế tiếp, không đổi giá ở workspace khác và không thay đổi số dư, giao dịch đã có hay trang bị sở hữu của bất kỳ HV nào.
+- AC-16.3: IF HV xác nhận mua với giá đang hiển thị khác giá hiện hành vì GV vừa đổi giá THEN THE SYSTEM SHALL không trừ xu, hiển thị thông báo của AC-10.7 và cập nhật giá của món trên ô và bảng chi tiết thành giá hiện hành.
 
 ## 6. Non-Functional Requirements
 
@@ -280,12 +332,13 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 - NFR-2: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), từ lúc chọn "Chơi" tới khi bắt đầu đếm ngược p95 ≤ 5 giây ở lần chơi đầu và ≤ 2 giây ở các lần sau trên cùng thiết bị; dữ liệu tải thêm cho lần chơi đầu ≤ 3 MB sau nén.
 - NFR-3: Performance: trong lượt 3D trên thiết bị tham chiếu, trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 5 phút chạy liên tục; nhân vật bắt đầu phản hồi vuốt hoặc phím p95 ≤ 100 ms; phát âm của câu hỏi dạng nghe bắt đầu p95 ≤ 500 ms sau khi biểu ngữ xuất hiện.
 - NFR-4: Reliability: 100% lượt đã kết thúc có kết quả được cộng đúng một lần trong ≤ 30 giây sau khi có mạng (thử với mất kết nối tới 60 phút, kể cả khi trình duyệt được mở lại trên cùng thiết bị trong vòng 24 giờ); trong kiểm thử 50 yêu cầu mua đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các món được ghi sở hữu.
-- NFR-5: Security: 100% kết quả giả mạo trong bộ kiểm thử chống gian lận (lượt không do hệ thống bắt đầu, gửi lại kết quả đã cộng, câu đúng cho câu hỏi không được đưa ra, quá 2 đồng xu mỗi giây chạy, quá 60 phút, vượt giới hạn ngày, mua với giá sửa tay hoặc món không tồn tại, số dư âm) bị từ chối mà không thay đổi ví; mỗi HV tối đa 120 lần bắt đầu lượt mỗi giờ.
+- NFR-5: Security: 100% kết quả và yêu cầu giả mạo trong bộ kiểm thử chống gian lận (lượt không do hệ thống bắt đầu, gửi lại kết quả đã cộng, câu đúng cho câu hỏi không được đưa ra, quá 2 đồng xu mỗi giây chạy, quá 60 phút, vượt giới hạn ngày, mua với giá sửa tay hoặc món không tồn tại, số dư âm, đổi giá bởi HV hoặc bởi GV của workspace khác, giá ngoài 10–100.000) bị từ chối mà không thay đổi ví hay giá; mỗi HV tối đa 120 lần bắt đầu lượt mỗi giờ.
 - NFR-6: Accessibility: S22, S24, bảng "Kết thúc lượt", "Lịch sử xu" và Chế độ đơn giản đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và có tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; hình 3D là trang trí và mọi thông tin của nó (số mạng, xu, quãng đường, câu hỏi, đáp án) đều có ở dạng chữ đọc được.
 - NFR-7: Usability: S22, S23, S24 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng bàn phím, không có cuộn ngang ở 360–1920 px; vùng chạm ≥ 44×44 px; chữ Hán trên cổng và biểu ngữ cao ≥ 28 px và pinyin ≥ 18 px ở chiều rộng 360 px; đáp án trên ba cổng không che nhau.
-- NFR-8: Privacy: 0 trường số dư, giao dịch, lượt chơi, kỷ lục hay trang bị sở hữu của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22–S24, T01, T04, T11, T15, T23–T27 với ít nhất 2 HV có dữ liệu trò chơi ở ít nhất 2 workspace; 100% lần GV mở S22–S24 trong kiểm thử nhận A05.
-- NFR-9: Observability: 100% lần bắt đầu lượt, kết thúc lượt, cộng xu, từ chối kết quả (kèm lý do), mua và từ chối mua (kèm lý do) được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác, số xu, kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày.
+- NFR-8: Privacy: 0 trường số dư, giao dịch, lượt chơi, kỷ lục hay trang bị sở hữu của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22–S24, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có dữ liệu trò chơi ở ít nhất 2 workspace; 100% lần GV mở S22–S24 trong kiểm thử nhận A05.
+- NFR-9: Observability: 100% lần bắt đầu lượt, kết thúc lượt, cộng xu, từ chối kết quả (kèm lý do), mua, từ chối mua (kèm lý do), lưu giá, khôi phục giá và từ chối lưu giá (kèm lý do) được ghi nhật ký có cấu trúc gồm thời điểm, mã người thực hiện, mã workspace, loại thao tác, món và số xu (nếu có), kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày.
 - NFR-10: Capacity: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), việc bắt đầu lượt p95 ≤ 1 giây, cộng xu khi kết thúc lượt p95 ≤ 2 giây và mua p95 ≤ 1 giây.
+- NFR-11: Performance: T28 hiển thị đầy đủ 28 món kèm hình p95 ≤ 2 giây ở chiều rộng 1280 px trên kết nối ≥ 10 Mbps; lưu hoặc khôi phục một giá hoàn tất p95 ≤ 1 giây; T28 dùng được bằng bàn phím với mọi ô và nút có tên đọc được, không có cuộn ngang ở 1024–1920 px.
 
 ## 7. Key Entities
 
@@ -297,25 +350,35 @@ không có cách nào "cày" xu ngoài việc chơi thật.
   các câu hỏi đã đưa ra (từ, dạng, đáp án), câu trả lời, số xu nhặt được, thời gian chạy thực tế, quãng đường, trạng
   thái (đang chơi / đã kết thúc / bỏ dở / bị từ chối), số xu được cộng. Câu hỏi lấy từ Mục từ vựng của 016 (AC-3.1).
 - **Kỷ lục** — quãng đường dài nhất của một HV trong các lượt 3D đã kết thúc và được ghi nhận (không theo cấp).
-- **Món (Cửa hàng)** — một trang bị có thể mua: nhóm (Nón, Áo, Quần / Váy, Phụ kiện, Giày dép), tên, hình, giá xu, thứ
-  tự. Là các lựa chọn "có thể mua" của danh mục nhân vật 011 §7; danh mục **cố định, giống nhau cho mọi workspace**
-  (giả định của Q-4). Giá đề xuất (Q-3):
+- **Món (Cửa hàng)** — một trang bị có thể mua: nhóm (Nón, Áo, Quần / Váy, Bộ trang phục, Phụ kiện, Giày dép), hạng
+  (thường / "Cao cấp"), tên, hình, **giá mặc định**, thứ tự. Là các món "phải mua" của danh mục nhân vật 011 §7; danh
+  mục (món, nhóm, hạng, giá mặc định) **cố định, giống nhau cho mọi workspace**, chỉ đổi theo phiên bản sản phẩm. Giá
+  mặc định (V26-26; GV đổi được cho workspace mình — REQ-14):
 
-  | Nhóm | Món · giá (xu) |
-  |------|----------------|
-  | Nón | Mũ lưỡi trai 150 · Mũ len 150 · Nơ cài tóc 150 · Vương miện 400 · Mũ phù thủy 300 |
-  | Áo | Áo sơ mi 200 · Áo hoodie 250 · Áo len 250 · Áo khoác 300 |
-  | Quần / Váy | Quần dài 200 · Quần yếm 250 · Váy ngắn 200 · Váy xòe 250 |
-  | Phụ kiện | Đôi cánh 800 · Gậy phép thuật 500 · Áo choàng 400 · Ba lô 250 · Kính tròn 150 |
-  | Giày dép | Giày da 200 · Bốt 250 · Dép xăng-đan 100 · Dép lê 100 |
+  | Nhóm | Món thường · giá mặc định (xu) | Món "Cao cấp" · giá mặc định (xu) |
+  |------|--------------------------------|-----------------------------------|
+  | Nón | Mũ lưỡi trai 150 · Mũ len 150 · Nơ cài tóc 150 · Mũ phù thủy 300 | Vương miện 2.000 · Nón lá 2.000 |
+  | Áo | Áo sơ mi 200 · Áo hoodie 250 · Áo len 250 · Áo khoác 300 | — |
+  | Quần / Váy | Quần dài 200 · Quần yếm 250 · Váy ngắn 200 · Váy xòe 250 | — |
+  | Bộ trang phục (mới, thay cả áo và quần / váy — 011 §7) | — | Đầm búp bê xòe 4.000 · Áo dài Việt Nam 5.000 |
+  | Phụ kiện (một món; cờ, kiếm, bằng là đồ cầm tay) | Kính tròn 150 · Ba lô 250 · Áo choàng 400 · Gậy phép thuật 500 · Đôi cánh 800 | Cờ Việt Nam 2.500 · Thanh kiếm 2.500 · Tấm bằng "HSK9" 5.000 |
+  | Giày dép | Dép xăng-đan 100 · Dép lê 100 · Giày da 200 · Bốt 250 | — |
 
-  22 món, tổng 5.700 xu (khoảng 19 ngày chơi đạt giới hạn 300 xu). Trang phục cơ bản (Áo phông, Quần short, Giày thể
-  thao, Nón "Không", Phụ kiện "Không"), nhân vật gốc, màu da, tóc và màu tóc là miễn phí và không có trong Cửa hàng
-  (011 §7). [NEEDS CLARIFICATION: Mua một món áo / quần / váy là mở khóa món đó với cả 8 màu (HV đổi màu miễn phí trong "Nhân vật của tôi"), hay mỗi màu là một món riêng phải mua?]
+  28 món: 21 món thường (tổng 5.400 xu, khoảng 18 ngày chơi đạt giới hạn 300 xu) và 7 món "Cao cấp" (tổng 23.000 xu,
+  khoảng 77 ngày). Lý do giá Cao cấp: món Cao cấp rẻ nhất (2.000 xu) gấp 2,5 lần món thường đắt nhất (Đôi cánh 800) và
+  cần ≥ 7 ngày chơi đạt giới hạn; món đắt nhất (Áo dài Việt Nam, Tấm bằng "HSK9", 5.000 xu) cần ≈ 17 ngày — "phải chơi
+  nhiều" như người dùng yêu cầu mà vẫn đạt được trong vài tuần. Thứ tự trong mỗi tab: món thường theo bảng, rồi món Cao
+  cấp theo bảng. Mua một món áo, quần / váy hoặc bộ trang phục là mở khóa món đó với cả 8 màu của 011; đổi màu miễn phí
+  trong hộp "Nhân vật của tôi" (V26-26). Trang phục cơ bản (Áo phông, Quần short, Giày thể thao, Nón "Không", Bộ trang
+  phục "Không", Phụ kiện "Không"), nhân vật gốc, màu da, tóc và màu tóc là miễn phí và không có trong Cửa hàng (011 §7).
+- **Giá của workspace** — (V26-26) giá xu hiện hành của một món trong một workspace: giá GV đặt (số nguyên 10 – 100.000)
+  hoặc giá mặc định khi GV chưa đặt giá riêng (AC-14.2); thời điểm cập nhật dùng cho cảnh báo sửa đồng thời (AC-14.6).
+  Đúng một giá mỗi món mỗi workspace; chỉ GV chủ workspace đổi được; mọi HV của workspace mua theo giá này (REQ-16).
 - **Trang bị sở hữu** — quan hệ HV ↔ Món: món, thời điểm sở hữu, nguồn ("Mua" theo REQ-10 hoặc "Quà chuyển đổi" theo
   011 REQ-19). Mỗi món tối đa một lần mỗi HV; vĩnh viễn (AC-11.1). 011 đọc danh sách này để hiển thị "Trang bị của tôi".
-- Tham chiếu (không thuộc module này): nhân vật chibi, nhân vật mặc định, danh mục nhân vật và hộp "Nhân vật của tôi"
-  (011); Mục từ vựng và trạng thái "Đã xuất bản" (016); tài khoản HV, kích hoạt, khóa, xóa (001); trang Tự học S13 (012).
+- Tham chiếu (không thuộc module này): nhân vật chibi, nhân vật mặc định, danh mục nhân vật, quy tắc mặc "Bộ trang phục"
+  và hộp "Nhân vật của tôi" (011); Mục từ vựng và trạng thái "Đã xuất bản", thanh điều hướng Kho tự học (016); tài khoản
+  HV, kích hoạt, khóa, xóa (001); trang Tự học S13 (012).
 
 ## 8. Edge Cases & Error Handling
 
@@ -343,8 +406,21 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 - Số dư đổi ở thiết bị khác khi đang mở hộp xác nhận mua: yêu cầu bị từ chối nếu không đủ (AC-10.5).
 - Mua xong nhưng chưa mặc: nhân vật trên S09, S10 và trong trò chơi không đổi cho tới khi HV lưu trong "Nhân vật của tôi"
   (AC-9.4, 011).
-- Mặc thử món trên S24 khi nhân vật đang mặc món khác cùng nhóm: hình mặc thử thay món cùng nhóm, không lưu (AC-9.3,
-  AC-9.4).
+- Mặc thử món trên S24 khi nhân vật đang mặc món khác cùng nhóm: hình mặc thử thay món cùng nhóm; mặc thử "Áo dài Việt
+  Nam" hay "Đầm búp bê xòe" thay cả áo và quần / váy; không lưu (AC-9.3, AC-9.4).
+- (V26-26) GV đổi giá khi HV đang mở hộp xác nhận mua: lần mua bị từ chối, giá trên Cửa hàng được cập nhật, HV xác nhận
+  lại với giá mới (AC-16.3, AC-10.7).
+- GV hạ giá sau khi HV đã mua: không hoàn xu; GV tăng giá: món HV đã mua vẫn của HV (AC-16.2, AC-11.1).
+- GV đặt món thường đắt hơn món Cao cấp (ví dụ Ba lô 10.000 xu): được phép; nhãn "Cao cấp" và thứ tự hiển thị theo danh
+  mục không đổi (AC-9.6).
+- GV đặt giá 10 hoặc 100.000: được lưu; 9, 100.001, 12,5, "abc" hay để trống: "Giá phải là số nguyên từ 10 đến 100.000
+  xu." (AC-14.4, AC-14.5).
+- GV mở T28 ở hai thẻ và lưu cùng một món: thẻ lưu sau nhận cảnh báo "vừa được cập nhật lúc …", không ghi đè (AC-14.6).
+  Hai món khác nhau từ hai thẻ: cả hai đều được lưu.
+- GV đặt giá bằng đúng giá mặc định: coi như dùng giá mặc định; "Khôi phục giá mặc định" tắt (AC-14.2, AC-15.2).
+- Bản sản phẩm sau đổi giá mặc định của một món: workspace chưa đặt giá riêng dùng giá mặc định mới; workspace đã đặt giá
+  riêng giữ giá của mình (AC-14.2).
+- HV mở T28 bằng đường dẫn: về S01 (AC-15.5). GV của workspace khác gửi yêu cầu đổi giá: như không tồn tại (AC-15.6).
 - HV bị khóa: không đăng nhập được (001); dữ liệu trò chơi giữ nguyên (AC-11.4). HV bị xóa: dữ liệu trò chơi bị xóa trong
   24 giờ (AC-11.5).
 - Thiết bị không có 3D: chỉ Chế độ đơn giản (AC-12.5). Thiết bị yếu: đề nghị chuyển chế độ (AC-12.7). Giảm chuyển động:
@@ -354,7 +430,10 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 
 ## 9. Out of Scope
 
-- GV quản lý Cửa hàng, đặt giá, tặng / trừ xu, xem xu hay lượt chơi của HV (chờ Q-4; trong spec này không có màn hình GV).
+- GV thêm, xóa, ẩn, đổi tên, đổi hình hay đổi nhóm món; GV tạo món riêng; giảm giá theo thời gian, khuyến mãi, giá riêng
+  cho từng HV hay từng lớp (GV chỉ đặt một giá mỗi món cho cả workspace — REQ-14).
+- GV tặng / trừ xu, xem xu, giao dịch, lượt chơi, kỷ lục hay món của HV; thống kê bán hàng của Cửa hàng cho GV.
+- Lịch sử thay đổi giá hiển thị trên T28 (thay đổi giá chỉ được ghi nhật ký — NFR-9); thông báo cho HV khi giá đổi.
 - Bảng xếp hạng trò chơi, thi đua giữa HV, chia sẻ kỷ lục, chơi nhiều người, bạn bè, quà tặng.
 - Nạp xu bằng tiền thật, mua hàng trong ứng dụng, quảng cáo, gói trả phí, xu từ việc làm bài tập / bài thi / ôn tập 012.
 - Hồi sinh (revive), vật phẩm tăng sức mạnh (nam châm, nhân đôi xu), nhiệm vụ hằng ngày, chuỗi ngày chơi, thành tích,
@@ -363,49 +442,56 @@ không có cách nào "cày" xu ngoài việc chơi thật.
 - Câu hỏi ngoài từ vựng của Kho tự học (ngữ pháp, câu, chữ viết tay, phát âm của HV); dạng câu "Chữ Hán → Nghĩa" trên
   cổng 3D; dùng nội dung bài học của lớp (004/005).
 - Kết quả trò chơi ảnh hưởng lịch ôn SRS, từ khó hay bộ từ của 012.
-- Hoàn tiền, bán lại, đổi, tặng trang bị; trang bị có thời hạn; món chỉ dành cho Nam hoặc Nữ; món mới ngoài danh mục 011
-  (chờ Q-3).
-- Tải lên hình món của riêng HV; nhân vật hay món do AI tạo.
+- Hoàn tiền, bán lại, đổi, tặng trang bị; trang bị có thời hạn; món chỉ dành cho Nam hoặc Nữ; món "Tấm bằng HSK9" gắn
+  với kết quả thi HSK thật (đây là trang bị trang trí, mua bằng xu như mọi món).
+- Tải lên hình món của riêng HV hay GV; nhân vật hay món do AI tạo.
 - Chế độ chơi ngoại tuyến hoàn toàn (lượt phải được hệ thống bắt đầu khi có mạng).
 
 ## 10. Assumptions & Dependencies
 
 Quyết định của stakeholder được dùng: D1 (workspace riêng của mỗi GV), V14-1 / V15 (Tự học chỉ cho HV, không cần lớp,
-riêng tư, không vào xếp hạng hay dashboard), V26-19 (nhân vật chibi tùy chỉnh của 011), **V26-25** (2026-11-02: module 017
-sở hữu trò chơi, xu, Cửa hàng và trang bị sở hữu; 011 S10 chỉ hiển thị nhân vật, hộp "Nhân vật của tôi" để mặc trang bị;
-chỉ nhân vật gốc, màu da, tóc là miễn phí; trò chơi thuộc Tự học, nội dung từ Kho tự học 016).
+riêng tư, không vào xếp hạng hay dashboard; GV quản lý nội dung trong "Kho tự học"), V19-1 (HV mở màn hình GV → S01),
+V26-19 (nhân vật chibi tùy chỉnh của 011), **V26-25** (2026-11-02: module 017 sở hữu trò chơi, xu, Cửa hàng và trang bị
+sở hữu; 011 S10 chỉ hiển thị nhân vật, hộp "Nhân vật của tôi" để mặc trang bị; trò chơi thuộc Tự học, nội dung từ Kho tự
+học 016), **V26-26** (2026-11-02: đóng mọi câu hỏi mở; hạng "Cao cấp" và nhóm "Bộ trang phục"; GV đặt giá trên T28).
 
-Giả định (ghi ở §12): trò chơi chạy vô tận ba làn theo kiểu Talking Tom Gold Run; 3 mạng; giới hạn và mức xu; danh mục
-cố định chung; Chế độ đơn giản 10 câu; lượt bỏ dở không được cộng; kết quả ngoại tuyến được giữ 24 giờ; giờ Việt Nam.
+Giả định (ghi ở §12): trò chơi chạy vô tận ba làn theo kiểu Talking Tom Gold Run; 3 mạng; Chế độ đơn giản 10 câu; lượt
+bỏ dở không được cộng; kết quả ngoại tuyến được giữ 24 giờ; giá mặc định và khoảng giá 10 – 100.000; T28 nằm trong khu
+Kho tự học; giờ Việt Nam.
 
 Phụ thuộc module:
 
 - **001** — tài khoản HV (kích hoạt, khóa, xóa → xóa dữ liệu trò chơi trong 24 giờ), định tuyến theo vai trò, A01, A05.
   **Cần 001 bổ sung:** đưa S22–S24 vào nhóm màn hình Tự học trong quy tắc định tuyến (GV mở → A05 như S13–S20; chưa đăng
-  nhập → A01 kèm đường quay lại) và vào việc dọn dữ liệu khi xóa tài khoản HV.
-- **011** — nhân vật chibi (đã lưu hoặc mặc định), danh mục nhân vật và hộp "Nhân vật của tôi" (011 REQ-16 – REQ-19 sau sửa
-  đổi V26-25): 017 vẽ nhân vật của HV trên S22, S23 và mặc thử trên S24 theo đúng cách 011 vẽ; 011 chỉ cho mặc món HV sở
-  hữu theo 017 (AC-11.2) và mở hộp "Nhân vật của tôi" khi 017 chuyển tới (AC-10.3).
-- **012** — trang Tự học S13. **Cần 012 sửa:** AC-2.1 (S13 có năm thẻ, thêm "Trò chơi" sau "Thi thử HSK") và AC-2.4 (thẻ
-  "Trò chơi" mở S22); thẻ "Trò chơi" không có số xu để giữ AC-2.9 (AC-1.5).
+  nhập → A01 kèm đường quay lại), đưa T28 vào nhóm màn hình GV (HV mở → S01) và đưa dữ liệu trò chơi vào việc dọn dữ liệu
+  khi xóa tài khoản HV.
+- **011** — nhân vật chibi (đã lưu hoặc mặc định), danh mục nhân vật (gồm "Bộ trang phục" và món Cao cấp, V26-26) và hộp
+  "Nhân vật của tôi" (011 REQ-16 – REQ-19): 017 vẽ nhân vật của HV trên S22, S23 và mặc thử trên S24 theo đúng cách 011
+  vẽ; 011 chỉ cho mặc món HV sở hữu theo 017 (AC-11.2) và mở hộp "Nhân vật của tôi" khi 017 chuyển tới (AC-10.3).
+- **012** — trang Tự học S13. **Cần 012 sửa:** AC-2.1 (S13 có năm thẻ, thêm "Trò chơi" sau "Thi thử HSK"), AC-2.4 (thẻ
+  "Trò chơi" mở S22), AC-2.8 ("cả năm thẻ"); thẻ "Trò chơi" không có số xu để giữ AC-2.9 (AC-1.5).
 - **016** — Mục từ vựng "Đã xuất bản" theo cấp (Chữ Hán, Pinyin, Nghĩa tiếng Việt thứ tự, Âm thanh phát âm) của Kho tự
   học của workspace. **Cần 016 bổ sung:** 017 là module đọc nội dung kho (cùng quy tắc với 012: chỉ "Đã xuất bản", thay
-  đổi áp dụng cho lượt sau — AC-3.6).
-- **008** — S09 vẽ nhân vật đã lưu (có thể mặc món đã mua); không đọc xu hay lượt chơi (AC-13.2). Thay đổi cần ở 008 do
-  màu da mới của 011 ghi ở §10 của 011.
+  đổi áp dụng cho lượt sau — AC-3.6); thanh điều hướng của Kho tự học (016 AC-1.1) thêm mục thứ sáu **"Giá Cửa hàng"
+  (T28)** sau "Chữ Hán & bộ thủ" (AC-14.1).
+- **008** — S09 vẽ nhân vật đã lưu (có thể mặc món đã mua, kể cả món Cao cấp và Bộ trang phục); không đọc xu, giá hay
+  lượt chơi (AC-13.2). Thay đổi cần ở 008 (màu da, nhóm "Bộ trang phục", 7 món Cao cấp mới) ghi ở §10 của 011.
 - **009, 003, 005, 006** — không phụ thuộc; dữ liệu trò chơi không vào tiến độ, điểm hay dashboard.
 - Hình 3D và trò chơi là phần khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được trạng thái
   lượt (số mạng, xu, câu hỏi, đáp án dưới dạng chữ — NFR-6) và cách lái lượt chơi có thể lặp lại khi kiểm thử. Prototype
-  `specs/screen-flow-design.html` **chưa có S22, S23, S24** (và chưa có hộp "Nhân vật của tôi" mới của 011); khi lệch,
-  spec này là chuẩn. Mã màn hình S21 không dùng vì đã được dùng rồi bỏ ở V26-20 / V26-23 (008, 011).
+  `specs/screen-flow-design.html` **chưa có S22, S23, S24, T28** (và chưa có hộp "Nhân vật của tôi" mới của 011); khi
+  lệch, spec này là chuẩn. Mã màn hình S21 không dùng vì đã được dùng rồi bỏ ở V26-20 / V26-23 (008, 011); T28 là mã
+  T kế tiếp còn trống (T19 đã có trong spec 002 / 009 / 010).
 
 ## 11. Open Questions
 
-- Q-1 (AC-3.2, AC-5.4): [NEEDS CLARIFICATION: Lượt chơi dùng đúng ba dạng câu hỏi này (gồm cả dạng nghe), và trả lời sai có làm mất 1 mạng như AC-5.4 không?] — Ảnh hưởng: cách chơi và độ khó. Đề xuất: ba dạng "Nghĩa → Chữ Hán", "Chữ Hán → Pinyin", "Nghe → Chữ Hán"; sai mất 1 mạng (câu trả lời có giá trị, đoán bừa không có lợi). Phương án khác: sai chỉ không có xu thưởng; chỉ dùng "Nghĩa → Chữ Hán".
-- Q-2 (AC-7.1, AC-7.2): [NEEDS CLARIFICATION: Mức xu 1 xu mỗi đồng xu nhặt được, 5 xu mỗi câu đúng và giới hạn 300 xu mỗi ngày (AC-7.2) có đúng không, hay dùng mức khác?] — Ảnh hưởng: nhịp mở khóa trang bị và chống cày xu. Đề xuất: 1 / 5 / 300 (món đắt nhất 800 xu ≈ 3 ngày).
-- Q-3 (AC-9.2, §7): [NEEDS CLARIFICATION: Bảng giá và danh sách 22 món ở §7 (100 – 800 xu, đúng các món có thể mua của danh mục nhân vật 011) có đúng không, và có thêm món mới ngoài danh mục 011 không?] — Ảnh hưởng: nội dung Cửa hàng, công dựng mô hình 3D. Đề xuất: đúng 22 món hiện có, giá như §7; món mới để đợt sau.
-- Q-4 (§3): [NEEDS CLARIFICATION: GV có được quản lý Cửa hàng (thêm / ẩn món, đặt giá) hoặc tặng / trừ xu cho HV không, hay danh mục và giá cố định chung cho mọi workspace và GV không có thao tác nào?] — Ảnh hưởng: có thêm màn hình GV và quyền hạn hay không. Đề xuất: cố định chung, GV không có thao tác nào (đúng D2: riêng tư, GV không thấy dữ liệu tự học của HV).
-- Q-5 (§7; 011 AC-16.5): [NEEDS CLARIFICATION: Mua một món áo / quần / váy là mở khóa món đó với cả 8 màu (HV đổi màu miễn phí trong "Nhân vật của tôi"), hay mỗi màu là một món riêng phải mua?] — Ảnh hưởng: số món, giá và giao diện hộp "Nhân vật của tôi". Đề xuất: mở khóa cả 8 màu, màu đổi miễn phí (giữ bảng màu hiện có của 011).
+Không còn câu hỏi mở (2026-11-02). Q-1 – Q-5 được người dùng trả lời và đóng ở §12 Session 2026-11-02:
+
+- Q-1 (AC-3.2, AC-5.4) đã đóng: ba dạng câu hỏi; trả lời sai mất 1 mạng (đề xuất được chấp nhận).
+- Q-2 (AC-7.1, AC-7.2) đã đóng: 1 xu mỗi đồng xu, 5 xu mỗi câu đúng, tối đa 300 xu mỗi ngày giờ Việt Nam (đề xuất được chấp nhận).
+- Q-3 (AC-9.2, §7) đã đóng: 21 món thường theo giá đề xuất, cộng hạng "Cao cấp" 7 món 2.000 – 5.000 xu và nhóm "Bộ trang phục" (người dùng).
+- Q-4 (§3) đã đóng: GV đặt giá xu của từng món cho workspace trên T28; danh mục món vẫn cố định chung; GV không tặng / trừ xu, không thấy dữ liệu của HV (người dùng, thay đề xuất).
+- Q-5 (§7; 011 AC-16.5) đã đóng: mua áo, quần / váy hoặc bộ trang phục mở khóa cả 8 màu, đổi màu miễn phí (đề xuất được chấp nhận).
 
 ## 12. Clarifications Log
 
@@ -430,8 +516,36 @@ setting." Phiên không hỏi trực tiếp được stakeholder: năm câu hỏ
 - Q: Lượt chơi có ảnh hưởng SRS (012) không? → A: Không (§9) (source: assumption — tránh làm sai lịch ôn bằng câu trả lời đoán trong lúc chạy; có thể thêm ở đợt sau)
 - Q: Xu được cộng khi nào, chống cày thế nào? → A: Cộng một lần khi lượt kết thúc; chỉ câu hỏi do hệ thống đưa ra; tối đa 2 đồng xu mỗi giây chạy; lượt > 60 phút bị từ chối; giới hạn ngày (Q-2); lượt bỏ dở (đóng thẻ) không cộng; kết quả mất mạng giữ 24 giờ (REQ-7) (source: assumption — Hiến chương V: kiểm tra mọi dữ liệu vào; phương án thận trọng nhất với ví xu)
 - Q: Ví bắt đầu bao nhiêu xu? → A: 0 xu (AC-8.1) (source: assumption — không có quà chào mừng trong yêu cầu; quà chuyển đổi cho nhân vật cũ thuộc 011 Q-3)
-- Q: Cửa hàng bán gì, có mặc thử không? → A: Các món có thể mua của danh mục nhân vật 011 theo 5 nhóm; xem chi tiết có mặc thử trên nhân vật của HV, không lưu (REQ-9; giá: Q-3) (source: assumption — HV cần thấy món trên nhân vật của mình trước khi tiêu xu)
+- Q: Cửa hàng bán gì, có mặc thử không? → A: Các món có thể mua của danh mục nhân vật 011 theo nhóm; xem chi tiết có mặc thử trên nhân vật của HV, không lưu (REQ-9; giá: Q-3) (source: assumption — HV cần thấy món trên nhân vật của mình trước khi tiêu xu)
 - Q: Mua xong có tự mặc không? → A: Không; "Mặc ngay" mở S10 với hộp "Nhân vật của tôi" (AC-10.3) (source: assumption — 011 giữ quy tắc "chỉ lưu khi HV bấm Lưu"; tránh đổi nhân vật trên S09 ngoài ý muốn)
 - Q: Hoàn tiền, bán lại, tặng? → A: Không (AC-11.3) (source: assumption — đơn giản, tránh gian lận giữa tài khoản)
 - Q: Thiết bị yếu, không có 3D, giảm chuyển động, trình đọc màn hình? → A: Chế độ đơn giản 10 câu bằng nút, cộng xu chỉ từ câu đúng, cùng giới hạn ngày; không có 3D → chỉ Chế độ đơn giản; giảm chuyển động → gợi ý nhưng vẫn cho chơi 3D; dưới 20 khung hình/giây trong 5 giây → đề nghị chuyển (REQ-12) (source: assumption — giống cách S09 / S10 xử lý thiếu 3D (V26-12, V26-19); không loại HV nào khỏi việc kiếm xu)
 - Q: Màn hình mới nào? → A: S22 "Trò chơi", S23 "Lượt chơi" (3D và Chế độ đơn giản, kèm bảng "Kết thúc lượt"), S24 "Cửa hàng"; "Lịch sử xu" và "Cách chơi" là bảng trên S22 (source: assumption — số S kế tiếp còn trống; bỏ qua S21 vì 008 / 011 ghi "không có S21" sau V26-23)
+
+### Session 2026-11-02
+
+Trả lời của người dùng (canh, 2026-11-02, qua orchestrator): A1 "Về spec thì bạn cứ làm cảm thấy tốt nhất" → chấp nhận
+đề xuất cho mọi câu hỏi mở, trừ chỗ A2 / A3 thay; A2 thêm các món đắt nhất Cửa hàng "Áo dài Việt Nam, Nón lá, phụ kiện cầm
+cây cờ Việt Nam, tấm bằng có chữ "HSK9", Thanh kiếm, Đầm búp bê xòe, Vương miện"; A3 "GV có thể setting giá xu của các
+món trong Cửa hàng". Các điểm còn lại được chọn theo phương án khuyến nghị và ghi là giả định để người duyệt xem lại.
+Đóng Q-1 – Q-5; sửa AC-3.2, AC-5.4, AC-7.1, AC-9.1 – AC-9.3, AC-7.8, AC-13.2, NFR-1, NFR-5, NFR-8, NFR-9; thêm US-9, AC-9.6,
+REQ-14 (AC-14.1 – AC-14.6), REQ-15 (AC-15.1 – AC-15.6), REQ-16 (AC-16.1 – AC-16.3), NFR-11; §1 – §3, §7 – §11 cập nhật.
+Không đánh số lại; không AC nào bị bỏ. Quyết định V26-26 trong `docs/steering/decisions.md`.
+
+- Q: Q-1 — dạng câu hỏi và hình phạt khi sai? → A: Ba dạng "Nghĩa → Chữ Hán", "Chữ Hán → Pinyin", "Nghe → Chữ Hán"; chạy qua cổng sai mất 1 mạng (AC-3.2, AC-5.4) (source: user: chấp nhận đề xuất)
+- Q: Q-2 — mức xu và giới hạn? → A: 1 xu mỗi đồng xu, 5 xu mỗi câu đúng, tối đa 300 xu mỗi HV mỗi ngày giờ Việt Nam (AC-7.1, AC-7.2) (source: user: chấp nhận đề xuất)
+- Q: Q-3 — danh sách và giá món? → A: 21 món thường giữ giá đề xuất (100 – 800 xu); thêm hạng "Cao cấp" 7 món đắt nhất: Vương miện 2.000 (chuyển từ món thường), Nón lá 2.000, Cờ Việt Nam 2.500, Thanh kiếm 2.500, Đầm búp bê xòe 4.000, Áo dài Việt Nam 5.000, Tấm bằng "HSK9" 5.000 (§7, AC-9.6) (source: user — A2 "các món đắt nhất … phải chơi nhiều"; giá cụ thể: assumption — Cao cấp rẻ nhất gấp 2,5 lần món thường đắt nhất và cần ≥ 7 ngày chơi đạt giới hạn 300 xu; đắt nhất ≈ 17 ngày; tổng 7 món ≈ 77 ngày, là mục tiêu dài hạn nhưng đạt được)
+- Q: Món Cao cấp thuộc nhóm nào, mặc thế nào? → A: Nón lá, Vương miện → "Nón"; Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9" → "Phụ kiện" (đồ cầm tay, vẫn chỉ một phụ kiện); Áo dài Việt Nam, Đầm búp bê xòe → nhóm mới **"Bộ trang phục"** thay cả áo và quần / váy (quy tắc mặc ở 011 AC-16.20, AC-16.21); Cửa hàng có tab "Bộ trang phục" (AC-9.1) (source: assumption — áo dài và đầm là trang phục liền thân, không thể mặc chung với quần / váy riêng; một nhóm riêng giữ quy tắc "một món mỗi nhóm" dễ hiểu và dễ kiểm thử)
+- Q: Màu của món Cao cấp? → A: Bộ trang phục có bảng 8 màu như áo, quần / váy (theo Q-5); Nón lá, Vương miện, Cờ Việt Nam (nền đỏ sao vàng), Thanh kiếm, Tấm bằng "HSK9" có màu cố định của món (source: assumption — giữ quy tắc màu hiện có của 011: chỉ trang phục may mặc có bảng màu; cờ Việt Nam phải đúng màu)
+- Q: "Tấm bằng HSK9" có đòi hỏi HV đạt HSK 9 thật? → A: Không; là trang bị trang trí mua bằng xu như mọi món (§9) (source: assumption — hệ thống không có kết quả thi HSK chính thức; "phải chơi nhiều" đã thể hiện qua giá cao nhất)
+- Q: Thứ tự món trong tab và nhãn? → A: Món thường trước, món Cao cấp sau; nhãn "Cao cấp" trên ô và bảng chi tiết, giữ nguyên dù GV đổi giá (AC-9.6) (source: assumption — hạng là thuộc tính của danh mục, giá là của workspace)
+- Q: Q-4 — GV có quản lý Cửa hàng? → A: Có, nhưng chỉ **giá**: mỗi workspace có giá riêng cho từng món, khởi đầu bằng giá mặc định; GV đổi trên T28 "Giá Cửa hàng"; giá mới chỉ áp dụng cho lần mua sau (REQ-14 – REQ-16) (source: user — A3, thay đề xuất "cố định, không có màn hình GV")
+- Q: Màn hình đặt giá ở đâu, mã gì? → A: T28 "Giá Cửa hàng", mục thứ sáu trong thanh điều hướng của Kho tự học (sau "Chữ Hán & bộ thủ"); chưa có trong prototype (AC-14.1, §10) (source: assumption — T28 là mã T kế tiếp còn trống (T19 đã có trong spec 002 / 009 / 010); GV quản lý mọi thứ của Tự học trong "Kho tự học" (V15), không thêm mục mới trên thanh bên)
+- Q: Khoảng giá và cách nhập? → A: Số nguyên 10 – 100.000 xu; lưu từng món ("Lưu" theo dòng, nhãn "Chưa lưu"); sai → "Giá phải là số nguyên từ 10 đến 100.000 xu." (AC-14.3 – AC-14.5) (source: user — A3 gợi ý "10–100 000 xu"; lưu theo dòng: assumption — cùng kiểu "lưu từng mục" của T07 và Kho tự học; tránh lưu nhầm cả danh sách)
+- Q: Hai cửa sổ cùng sửa giá một món? → A: Lần lưu sau không ghi đè, giữ giá đang nhập, báo "vừa được cập nhật lúc {HH:mm} ở một cửa sổ khác" + "Tải lại" (AC-14.6) (source: assumption — cùng câu chữ và hành vi của 016 AC-1.5; quy tắc sửa đồng thời của dự án)
+- Q: Khôi phục giá mặc định và đổi giá mặc định ở bản sau? → A: "Khôi phục giá mặc định" theo từng món, có xác nhận, tắt khi giá đang bằng mặc định; món GV chưa đặt giá riêng (hoặc đặt bằng mặc định) đi theo giá mặc định hiện hành, kể cả khi bản sau đổi giá mặc định (AC-14.2, AC-15.1, AC-15.2) (source: assumption — GV không phải theo dõi giá mặc định; không có nút "khôi phục tất cả" để tránh mất nhiều giá cùng lúc)
+- Q: Đổi giá ảnh hưởng gì tới HV? → A: Chỉ lần mua sau; không hoàn hay thu thêm xu, món đã mua giữ nguyên; HV đang mở hộp xác nhận với giá cũ bị từ chối theo AC-10.7 và thấy giá mới ngay (AC-16.2, AC-16.3); không gửi thông báo cho HV (§9) (source: user — A3 "giá áp dụng cho lần mua sau"; không thông báo: assumption — giữ phạm vi nhỏ)
+- Q: GV có thêm / bỏ món, tặng / trừ xu, xem dữ liệu HV? → A: Không (AC-15.3, AC-7.8, AC-13.2) (source: user — A3; riêng tư Tự học theo V15 và D2 của V26-25)
+- Q: HV hoặc người khác mở T28? → A: HV → S01 theo quy tắc định tuyến chung V19-1 (không phải A05); chưa đăng nhập → A01; yêu cầu đổi giá từ HV, từ GV của workspace khác hoặc cho món không tồn tại → trả lời như không tồn tại (A05) (AC-15.5, AC-15.6) (source: assumption — V19-1 là quyết định đang hiệu lực cho mọi màn hình T*; A05 vẫn áp dụng cho dữ liệu của workspace khác như orchestrator yêu cầu)
+- Q: Lịch sử đổi giá? → A: Không hiển thị trên T28; mọi lần lưu / khôi phục / từ chối được ghi nhật ký (NFR-9, §9) (source: assumption — GV là người duy nhất đổi giá của workspace; nhật ký đủ để truy vết)
+- Q: Q-5 — màu theo món? → A: Mua áo, quần / váy hoặc bộ trang phục mở khóa cả 8 màu; đổi màu miễn phí trong hộp "Nhân vật của tôi" (§7) (source: user: chấp nhận đề xuất)
