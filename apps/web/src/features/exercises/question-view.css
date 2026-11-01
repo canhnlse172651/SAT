@@ -9,6 +9,19 @@
   container-type: inline-size;
 }
 
+/* The question and its answer (V26-5); S08 places them side by side from 1024 px (exams.css). */
+.qv-ask,
+.qv-reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.qv-reply {
+  /* Options follow the width of the answer area itself, beside the question or under it. */
+  container-type: inline-size;
+}
+
 .qv-title {
   margin: 0;
   font-size: var(--fs-md, 1rem);
@@ -87,26 +100,93 @@
   }
 }
 
+/* An option row (V26-5): the letter in a ring is the control — filled ink when chosen; a square for "chọn nhiều".
+   The native radio / checkbox stays in the label for keyboard and screen readers, drawn by the ring. */
 .qv-choice {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
-  min-height: 44px;
-  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3);
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
   background: var(--surface);
+  color: var(--text);
   font-size: 18px;
   cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    background var(--dur-1) var(--ease);
 }
 
-.qv-choice--on {
-  border-color: var(--brand);
-  background: var(--surface-2);
+.qv-choice > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.qv-choice:hover {
+  border-color: var(--border-strong);
+}
+
+.qv-choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.qv-choice--on,
+.qv-choice--on:hover {
+  border-color: var(--ink);
+  background: var(--primary-wash);
+}
+
+.qv-choices:disabled .qv-choice {
+  cursor: default;
+}
+
+.qv-choices:disabled .qv-choice:not(.qv-choice--on) {
+  border-color: var(--border);
+  color: var(--text-2);
 }
 
 .qv-choice__label {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
   font-weight: 600;
+  line-height: 1;
+}
+
+.qv-choice--multi .qv-choice__label {
+  border-radius: var(--r-md);
+}
+
+.qv-choice--on .qv-choice__label {
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+.qv-choices:disabled .qv-choice:not(.qv-choice--on) .qv-choice__label {
+  border-color: var(--border-strong);
+  color: var(--text-3);
+}
+
+/* An option picture stays clickable for zoom above the invisible input. */
+.qv-choice .qv-img {
+  position: relative;
+  z-index: 1;
 }
 
 .qv-choice__text {
@@ -235,6 +315,19 @@
 
 .qv-bank {
   background: var(--surface-2);
+}
+
+.qv-write {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* REQ-10: the pinyin is what the HV writes from — part of the question (V26-5). */
+.qv-write__pinyin {
+  margin: 0;
+  color: var(--text);
+  font-size: 22px;
 }
 
 .qv-write__input {

@@ -104,7 +104,10 @@ function Choices({
       <legend className="sr-only">Câu {n}</legend>
       {multi && <p className="qv-hint">{XM.chooseAll}</p>}
       {q.options.map((o, k) => (
-        <label key={o.id} className={chosen.has(o.id) ? 'qv-choice qv-choice--on' : 'qv-choice'}>
+        <label
+          key={o.id}
+          className={`qv-choice${multi ? ' qv-choice--multi' : ''}${chosen.has(o.id) ? ' qv-choice--on' : ''}`}
+        >
           <input
             type={multi ? 'checkbox' : 'radio'}
             name={`qv-${q.id}`}
@@ -340,17 +343,10 @@ function Order({
 
 /* ---------- REQ-10 ---------- */
 
-function Write({
-  q,
-  n,
-  answer,
-  onAnswer,
-  readOnly,
-}: QuestionViewProps & { q: Extract<LearnQuestion, { type: 'write' }> }) {
+/** The answer field; the pinyin and the meaning hint are shown with the question (V26-5). */
+function Write({ n, answer, onAnswer, readOnly }: QuestionViewProps) {
   return (
     <div className="qv-write">
-      <p className="qv-pinyin">{q.pinyin}</p>
-      {q.hint && <p className="qv-hint">Nghĩa gợi ý: {q.hint}</p>}
       <input
         className="input qv-write__input"
         lang="zh-Hans"
@@ -443,31 +439,47 @@ function Reading({
   );
 }
 
-/** One question as the HV answers it (S05; read-only on T21). Never shows a key or an explanation (AC-16.5). */
+/** Types whose answer can sit beside the question (V26-5): cloze answers inside its text, match / reading lay out their own columns. */
+const SPLITS = new Set<LearnQuestion['type']>(['mcq', 'vocab', 'order', 'write', 'translate']);
+
+/**
+ * One question as the HV answers it (S05; read-only on T21). Never shows a key or an explanation (AC-16.5).
+ * `.qv-ask` holds the question, `.qv-reply` the answer; a page may put them side by side when `.qv--split` (S08, V26-5).
+ */
 export function QuestionView(props: QuestionViewProps) {
   const { q } = props;
   return (
-    <section className="qv" aria-label={`Câu ${props.n}`}>
-      <h3 className="qv-title">Câu {props.n}</h3>
-      <Stem q={q} n={props.n} />
-      {q.type === 'vocab' && (
-        <div className="qv-word">
-          {q.word && (
-            <span className="qv-word__han" lang="zh-Hans">
-              {q.word}
-            </span>
-          )}
-          {q.wordPinyin && <span className="qv-pinyin">{q.wordPinyin}</span>}
-          {q.meaning && <span>{q.meaning}</span>}
-        </div>
-      )}
-      {(q.type === 'mcq' || q.type === 'vocab') && <Choices {...props} q={q} />}
-      {q.type === 'cloze' && <Cloze {...props} q={q} />}
-      {q.type === 'match' && <Match {...props} q={q} />}
-      {q.type === 'order' && <Order {...props} q={q} />}
-      {q.type === 'write' && <Write {...props} q={q} />}
-      {q.type === 'translate' && <Translate {...props} q={q} />}
-      {q.type === 'reading' && <Reading {...props} q={q} />}
+    <section className={SPLITS.has(q.type) ? 'qv qv--split' : 'qv'} aria-label={`Câu ${props.n}`}>
+      <div className="qv-ask">
+        <h3 className="qv-title">Câu {props.n}</h3>
+        <Stem q={q} n={props.n} />
+        {q.type === 'vocab' && (
+          <div className="qv-word">
+            {q.word && (
+              <span className="qv-word__han" lang="zh-Hans">
+                {q.word}
+              </span>
+            )}
+            {q.wordPinyin && <span className="qv-pinyin">{q.wordPinyin}</span>}
+            {q.meaning && <span>{q.meaning}</span>}
+          </div>
+        )}
+        {q.type === 'write' && (
+          <>
+            <p className="qv-pinyin qv-write__pinyin">{q.pinyin}</p>
+            {q.hint && <p className="qv-hint">Nghĩa gợi ý: {q.hint}</p>}
+          </>
+        )}
+      </div>
+      <div className="qv-reply">
+        {(q.type === 'mcq' || q.type === 'vocab') && <Choices {...props} q={q} />}
+        {q.type === 'cloze' && <Cloze {...props} q={q} />}
+        {q.type === 'match' && <Match {...props} q={q} />}
+        {q.type === 'order' && <Order {...props} q={q} />}
+        {q.type === 'write' && <Write {...props} />}
+        {q.type === 'translate' && <Translate {...props} q={q} />}
+        {q.type === 'reading' && <Reading {...props} q={q} />}
+      </div>
     </section>
   );
 }

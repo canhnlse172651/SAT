@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, type IconName } from '../components';
 import { useSessionStore } from '../features/session/session-store';
@@ -21,6 +21,8 @@ const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[]
  * the HV's name; top bar with the screen name; wide content. The brand and name are hidden on phones.
  * Pages may add to the header after the screen name through `ShellHeaderExtra` (V26-3), or ask for focus mode through
  * `useShellFocus` (V26-4): then only the page is shown. The parts keep their positions, so the page is never remounted.
+ * While mounted it marks the document `data-area="hv"`: the black-and-white HV theme (V26-5, styles/tokens.css) then also
+ * reaches dialogs and toasts, which are portalled outside the shell.
  */
 export function StudentShell() {
   const workspace = useSessionStore((s) => s.workspace);
@@ -28,6 +30,13 @@ export function StudentShell() {
   const screen = useCurrentScreen();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [focus, setFocus] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset['area'] = 'hv';
+    return () => {
+      delete root.dataset['area'];
+    };
+  }, []);
   return (
     <div className={focus ? 'hv-shell hv-shell--focus' : 'hv-shell'}>
       {!focus && (

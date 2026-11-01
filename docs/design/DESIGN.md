@@ -119,6 +119,24 @@ fallback (e.g. a Noto Sans subset with Latin Extended-B) to the `.py` stack so t
 | Surfaces | White cards on paper; editor panes 2-column | Full-width rows (`.lrow` 64px) and cards with 16px gutter |
 | Hanzi | Sans in editors, serif in previews (T20/T21) | Serif everywhere content is learned |
 
+### HV theme "Đen trắng" (V26-5, 2026-11-01)
+
+Every HV screen overrides the tokens above on `<html data-area="hv">` (set by `StudentShell`, `styles/tokens.css`), so the
+HV app reads black-and-white, classic and modern; GV screens keep "Mực & giấy".
+
+| Token group | HV value |
+|---|---|
+| Page / surfaces | `--bg` #f5f6f8 (cool light grey), `--surface` / `--side-bg` #ffffff, `--border` #e3e6eb |
+| Ink = action = accent | `--ink` = `--primary` = `--brand` #0b1a33 (navy-black); soft / wash #e8ebf1 / #f3f5f8 |
+| Text | #0f1729 / #434b5a / #5d6574 |
+| Type | `--font-display` = `--font-ui` (Be Vietnam Pro, no serif headings) |
+| Shape | `--r-md` 8px, `--r-lg` 10px, `--r-xl` 14px; hairline shadows |
+| Status colours | unchanged (done green, late amber, overdue red …) |
+
+Shell: white app bar with a hairline (no ink bar); the current tab (phone tab bar and desktop sidebar) is a filled ink tile with
+white icon and label. Option rows (QuestionView): letter in a 32px ring (square for "chọn nhiều"), filled ink when chosen, row ≥ 52px.
+S08 exam mode: the question is one white card — "Câu n" strip, question, divider, answer; from 1024px question left │ answer right.
+
 ## Accessibility
 
 - Contrast AA: body text ≥ 4.5 : 1 (lightest is `--text-3`, 4.8 on sidebar); control edges/tracks ≥ 3 : 1 against white (`--border-input`).

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderRoutes } from '../test/render';
 import { ShellHeaderExtra } from './shell-header';
@@ -60,5 +60,18 @@ describe('useShellFocus (V26-4, 006 AC-9.6, AC-9.12)', () => {
     expect(await screen.findByText('Màn thi')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Thanh tab' })).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
+  });
+});
+
+describe('HV theme (V26-5)', () => {
+  it('marks the document with data-area="hv" while the HV shell is shown, so dialogs and toasts take the HV tokens too', async () => {
+    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: page }] }], {
+      route: '/hv',
+      session: { role: 'HV' },
+    });
+    expect(await screen.findByText('Nội dung trang')).toBeInTheDocument();
+    expect(document.documentElement.dataset['area']).toBe('hv');
+    cleanup();
+    expect(document.documentElement.dataset['area']).toBeUndefined();
   });
 });

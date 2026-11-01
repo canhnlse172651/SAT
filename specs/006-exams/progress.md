@@ -164,3 +164,23 @@
   080, 081, 086, 087, 094, 113, 116; then a full 006 regression.
 - Blockers / questions: none. T019 and T020 share one commit (same component).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts
+
+## Handoff 2026-11-01 13:25 — UI feedback V26-5 (implementer, presentation only)
+- Status: 006-exams implementing · 20/20 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: user feedback on S08 and the HV look (reference app screens) → decision V26-5 (`docs/steering/decisions.md`,
+  `docs/design/DESIGN.md`), no AC change:
+  - Foundation: HV theme "Đen trắng" — token overrides on `:root[data-area='hv']` (`styles/tokens.css`), `StudentShell` sets
+    `data-area` while mounted (test written first, seen red); white HV app bar, current tab / sidebar item a filled ink tile.
+  - Shared QuestionView (005): `.qv-ask` (question) / `.qv-reply` (answer) wrappers, `.qv--split` for mcq, vocab, order, write,
+    translate; option rows = letter ring (square when multi) filled when chosen, native input kept over the row; write's pinyin and
+    hint move to the question side.
+  - S08 exam mode: question card ("Câu n" strip); from 1024 px question left │ answer right, each half scrolling; cloze and match one
+    column; Đọc hiểu unchanged in behaviour (AC-9.10).
+- Checks run this session: `run typecheck` ✔, lint of changed files ✔ (whole-repo lint fails only in untracked `.playwright-mcp/`,
+  `combine-module-test/`), `run test -- apps/web` ✔ (155 passed), `run build` ✔, `run test:e2e` ✔ (10 passed). Replays: 006 TC-056,
+  TC-067; 005 TC-004, TC-010, TC-014, TC-022, TC-029 — all Pass. Walked at 1280 / 390 px with temporary exams "Thi thử giao diện V26-5"
+  and "Thi thử các dạng câu V26-5" (workspace "Cô Test"): every question type, selected / multi states, no sideways scroll.
+- In progress: —
+- Next: unchanged — `/test-module 006` trong phiên mới (see the 00:50 Handoff); QA screenshots will show the new look.
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts
