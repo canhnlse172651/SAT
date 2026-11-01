@@ -21,6 +21,7 @@ import { myProfilePath, studentProfilePath } from '../classes/paths';
 import { useSessionStore } from '../session/session-store';
 import { MyScore } from './MyScore';
 import { Podium } from './Podium';
+import { readStageHeight } from './podium-layout';
 import { RankBadge } from './rank-bits';
 import { updatedText } from './rank-format';
 import { RankInfo } from './RankInfo';
@@ -171,10 +172,12 @@ export function RankingPage() {
     </div>
   );
 
+  // the placeholder takes the room the stage will take, so the page does not jump when it arrives
+  const stageSkeleton = readStageHeight() ?? 'var(--rk-stage-h)';
   let body;
   if (classesStatus === 'error')
     body = <ErrorState title={M.loadError} message="" onRetry={() => void loadClasses()} />;
-  else if (!classes && !requested) body = <Skeleton height={240} />;
+  else if (!classes && !requested) body = <Skeleton height={stageSkeleton} />;
   else if (!chosen)
     return (
       <div className="rk-page" data-screen="S09">
@@ -192,7 +195,7 @@ export function RankingPage() {
     );
   else if (boardStatus === 'error')
     body = <ErrorState title={M.loadError} message="" onRetry={refresh} />;
-  else if (!board) body = <Skeleton height={240} />;
+  else if (!board) body = <Skeleton height={stageSkeleton} />;
   else if (board.class.status === 'upcoming')
     body = (
       <div className="empty">

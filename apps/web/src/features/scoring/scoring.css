@@ -183,8 +183,28 @@
   position: relative;
   overflow: hidden;
 }
+.rk-page {
+  --rk-stage-h: 440px;
+}
 .rk-scene {
-  height: 440px;
+  height: var(--rk-stage-h);
+}
+/* While the 3D code loads the stage keeps its room but shows nothing (no row of cards that then jumps up); canvas and
+   labels fade in together once the figures stand. */
+.rk-stage--3d:not(.is-ready) .rk-hall > *,
+.rk-stage--3d:not(.is-ready) .rk-stage__bar {
+  visibility: hidden;
+}
+.rk-stage--3d.is-ready .rk-hall {
+  animation: rk-stage-in var(--dur-flip) var(--ease) both;
+}
+@keyframes rk-stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .rk-scene canvas {
   display: block;
@@ -590,8 +610,8 @@
   .hv-shell .rk-stage--3d.is-ready .rk-podium {
     padding: 0;
   }
-  .hv-shell .rk-scene {
-    height: 600px;
+  .hv-shell .rk-page {
+    --rk-stage-h: 600px;
   }
 }
 

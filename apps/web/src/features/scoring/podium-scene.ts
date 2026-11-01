@@ -41,6 +41,21 @@ import {
   readChibiPalette,
   toonRamp,
 } from '../chibi/figure';
+import {
+  BLOCK_D,
+  BLOCK_H,
+  BLOCK_W,
+  COS,
+  CROWD_SCALE,
+  FIGURE_TOP,
+  SIN,
+  SPACING,
+  type StageCast,
+  hash,
+  headY,
+  planStage,
+  stageHeight,
+} from './podium-layout';
 
 /** A podium column: the rank shown (ties keep the same rank, AC-7.4) and the HV's figure. */
 export interface PodiumColumn {
@@ -68,42 +83,7 @@ export interface PodiumHandle {
 }
 
 const TAU = Math.PI * 2;
-/** Podium columns left → right: 2nd, 1st, 3rd. */
-const BLOCK_H = [0.8, 1.15, 0.55] as const;
 const DEFAULT_RANK = [2, 1, 3] as const;
-/**
- * V26-23 "rộng rãi": an orthographic camera looks down at the stage at this angle, so far figures keep their size, and it
- * zooms to fit whatever the crowd needs. Screen-plane coordinates: u = x, v = y·cos − z·sin.
- */
-const PITCH = 0.49;
-const COS = Math.cos(PITCH);
-const SIN = Math.sin(PITCH);
-/** Podium column spacing, block width and depth (world units). */
-const SPACING = 3.1;
-const BLOCK_W = 2.6;
-const BLOCK_D = 1.5;
-/** Half the width a podium figure needs (the champion's cup sticks out). */
-const POD_FIG_HALF = 1.05;
-/** Crowd figures: size against the podium figures, and the free box each keeps around itself (figure units). */
-const CROWD_SCALE = 0.8;
-const CROWD_BOX_W = 1.5;
-const CROWD_BOX_H = 2.6;
-/** Clear space between neighbouring crowd boxes (world units, across / up the screen). */
-const CROWD_GAP_U = 0.08;
-const CROWD_GAP_V = 0.12;
-/** Labels over the podium heads (height incl. tip, widest) and the "Bạn" tag, in px. */
-const LABEL_PX = 92;
-const LABEL_W_PX = 220;
-const ME_TAG_PX = 30;
-/** Frame margin (px); a small class is not zoomed in beyond a frame this tall (world units). */
-const EDGE_PX = 12;
-/** Below this canvas width (px) the stage height follows its content. */
-const NARROW_PX = 600;
-const MIN_FRAME_H = 7.2;
-/** At most this many crowd rows stand in front of the podium. */
-const FRONT_ROWS = 3;
-const JUMP = 0.55;
-const FIGURE_TOP = 2.3;
 /** AC-7.14: below this frame rate for this long the animation stops. */
 const MIN_FPS = 20;
 const STALL_MS = 3000;
@@ -187,94 +167,6 @@ function disposeObject(root: Object3D, keep?: Texture): void {
       m.dispose();
     }
   });
-}
-
-/** A rectangle on the screen plane (u across, v up). */
-interface Box {
-  u0: number;
-  u1: number;
-  v0: number;
-  v1: number;
-}
-const overlaps = (a: Box, b: Box) => a.u0 < b.u1 && b.u0 < a.u1 && a.v0 < b.v1 && b.v0 < a.v1;
-
-/** A stable pseudo-random number in [0, 1) for two integers: the same place jitters the same on every load and resize. */
-function hash(i: number, j: number): number {
-  const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-interface Place {
-  u: number;
-  v: number;
-  d: number;
-}
-/** Candidate places by band (key: reach | depth); they do not depend on the zoom, so the fit search reuses them. */
-const placeCache = new Map<string, Place[]>();
-
-/**
- * Where the crowd stands (AC-7.10, V26-23): loosely scattered on the floor all around the podium — beside it, behind it and a
- * little in front of it — like a real crowd, within a band of half-width `half`. Each small cell of the floor offers one
- * place at a fixed random point; places are taken nearest the podium (`core`) first, with a little random slack so the
- * ring is uneven, in class-join order. A place is skipped when its figure (plus a small gap) would hide behind, or hide,
- * the podium, a podium figure, a label or another figure (`blocked`), so every outfit shows whole. `meTag` is the extra
- * height the viewer's "Bạn" tag needs. Returns the feet points on the screen plane and the boxes taken.
- */
-function arrangeCrowd(
-  count: number,
-  meIndex: number,
-  half: number,
-  core: Box,
-  blocked: readonly Box[],
-  meTag: number,
-): { spots: { u: number; v: number }[]; boxes: Box[] } {
-  const w = CROWD_BOX_W * CROWD_SCALE;
-  const hgt = CROWD_BOX_H * CROWD_SCALE * COS;
-  const cu = w * 0.4;
-  const cv = hgt * 0.22;
-  const reach = half - w / 2;
-  const front = -FRONT_ROWS * ((hgt + CROWD_GAP_V) / 2);
-  const pu = CROWD_GAP_U / 2;
-  const pv = CROWD_GAP_V / 2;
-  /** How far a place is from the podium (sideways counts a little less, so the ring is wider than tall). */
-  const away = (u: number, v: number) => {
-    const mid = v + hgt / 2;
-    const dx = Math.max(0, Math.abs(u) - core.u1);
-    const dy = Math.max(0, core.v0 - mid, mid - core.v1);
-    return Math.hypot(dx, dy);
-  };
-  for (let depth = 8 * hgt; ; depth += 6 * hgt) {
-    const key = `${reach.toFixed(3)}|${depth.toFixed(3)}|${core.v1.toFixed(3)}`;
-    let places = placeCache.get(key);
-    if (!places) {
-      places = [];
-      const nu = Math.floor(reach / cu);
-      for (let iv = Math.ceil(front / cv); iv * cv <= depth; iv += 1) {
-        for (let iu = -nu; iu <= nu; iu += 1) {
-          const u = Math.max(-reach, Math.min(reach, (iu + hash(iu, iv) - 0.5) * cu));
-          const v = (iv + hash(iv + 17, iu - 3) - 0.5) * cv;
-          places.push({ u, v, d: away(u, v) + hash(iu * 3 + 1, iv * 7 + 2) * w * 0.15 });
-        }
-      }
-      places.sort((p, q) => p.d - q.d || p.v - q.v || p.u - q.u);
-      if (placeCache.size > 64) placeCache.clear();
-      placeCache.set(key, places);
-    }
-    const spots: { u: number; v: number }[] = [];
-    const boxes: Box[] = [];
-    const taken: Box[] = [...blocked];
-    for (const { u, v } of places) {
-      if (spots.length >= count) break;
-      const tag = spots.length === meIndex ? meTag : 0;
-      const box = { u0: u - w / 2, u1: u + w / 2, v0: v, v1: v + hgt + tag };
-      const room = { u0: box.u0 - pu, u1: box.u1 + pu, v0: box.v0 - pv, v1: box.v1 + pv };
-      if (taken.some((t) => overlaps(t, room))) continue;
-      spots.push({ u, v });
-      boxes.push(box);
-      taken.push(room);
-    }
-    if (spots.length >= count || depth > 400) return { spots, boxes };
-  }
 }
 
 /** sRGB "r, g, b" of a token colour, for canvas paint. */
@@ -451,106 +343,28 @@ export function mountPodium(
     if (c.figure) c.figure.root.position.y = c.h;
   });
   space.layout(SPACING);
-  const meIndex = people.findIndex((m) => m.me);
-  const headOf = (c: (typeof cols)[number]) => c.h + FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05);
-
-  /** Everything at one zoom (`scale` px per world unit) with the crowd in a band of half-width `half`. */
-  const arrange = (half: number, scale: number, w: number) => {
-    const labelW = Math.min(LABEL_W_PX, w * 0.33) / scale;
-    const blocked: Box[] = [];
-    let top = 0;
-    // On a narrow stage the three labels would overlap: the middle one goes up above the other two.
-    const sideTop = Math.max(
-      0,
-      ...[cols[0], cols[2]].map((c) => (c?.figure ? headOf(c) * COS + LABEL_PX / scale : 0)),
-    );
-    const lifts = cols.map((c, i) =>
-      i === 1 && c.figure && labelW > SPACING - 0.1
-        ? Math.max(0, sideTop + 4 / scale - headOf(c) * COS)
-        : 0,
-    );
-    for (const [i, c] of cols.entries()) {
-      const x = c.col.position.x;
-      blocked.push({
-        u0: x - BLOCK_W / 2,
-        u1: x + BLOCK_W / 2,
-        v0: (-BLOCK_D / 2) * SIN,
-        v1: c.h * COS + (BLOCK_D / 2) * SIN,
-      });
-      top = Math.max(top, c.h * COS + (BLOCK_D / 2) * SIN);
-      if (!c.figure) continue;
-      const head = headOf(c) * COS;
-      const lift = lifts[i] ?? 0;
-      blocked.push({ u0: x - POD_FIG_HALF, u1: x + POD_FIG_HALF, v0: c.h * COS, v1: head + lift });
-      blocked.push({
-        u0: x - labelW / 2,
-        u1: x + labelW / 2,
-        v0: head + lift,
-        v1: head + lift + LABEL_PX / scale,
-      });
-      top = Math.max(top, head + lift + LABEL_PX / scale);
-    }
-    const core: Box = {
-      u0: -(SPACING + BLOCK_W / 2),
-      u1: SPACING + BLOCK_W / 2,
-      v0: (-BLOCK_D / 2) * SIN,
-      v1: Math.max(...cols.map((c) => (c.figure ? headOf(c) : c.h) * COS)),
-    };
-    const crowdPlan = arrangeCrowd(people.length, meIndex, half, core, blocked, ME_TAG_PX / scale);
-    let bottom = (-BLOCK_D / 2) * SIN - 0.25;
-    let side = SPACING + BLOCK_W / 2;
-    for (const b of crowdPlan.boxes) {
-      side = Math.max(side, Math.abs(b.u0), Math.abs(b.u1));
-      top = Math.max(top, b.v1);
-      bottom = Math.min(bottom, b.v0 - 0.25);
-    }
-    return { ...crowdPlan, side, top, bottom, lifts };
+  const cast: StageCast = {
+    columns: cols.map((c) => (c.figure && c.rank !== null ? { rank: c.rank } : null)),
+    crowd: people.length,
+    meIndex: people.findIndex((m) => m.me),
   };
 
   const point = new Vector3();
   const layout = (w: number, h: number) => {
-    // A phone stage grows (or shrinks) to fit everything at the full width rather than shrinking the figures.
-    if (w < NARROW_PX) {
-      let scale = (w - 2 * EDGE_PX) / (2 * (SPACING + BLOCK_W / 2));
-      let plan = arrange(SPACING + BLOCK_W / 2 + 0.6, scale, w);
-      for (let pass = 0; pass < 3; pass += 1) {
-        scale = (w - 2 * EDGE_PX) / (2 * plan.side);
-        plan = arrange(SPACING + BLOCK_W / 2 + 0.6, scale, w);
-      }
-      const want = Math.round(
-        Math.min(Math.max(scale * (plan.top - plan.bottom) + 2 * EDGE_PX, 380), 900),
-      );
-      if (Math.abs(want - h) > 4) {
-        host.style.height = `${want}px`;
-        return; // the resize observer lays out again at the new height
-      }
+    // A phone stage follows its content (Podium already sized it the same way before this code loaded).
+    const want = stageHeight(cast, w);
+    if (want !== null && Math.abs(want - h) > 4) {
+      host.style.height = `${want}px`;
+      return; // the resize observer lays out again at the new height
+    }
+    if (want === null && host.style.height) {
+      host.style.height = ''; // wide again: back to the CSS height (which may equal the old one: no resize event)
+      layout(w, host.clientHeight);
+      return;
     }
     renderer.setSize(w, h, false);
-    // Widen the crowd band step by step and keep the arrangement that shows everything largest.
-    const step = CROWD_BOX_W * CROWD_SCALE + CROWD_GAP_U;
-    let best: { plan: ReturnType<typeof arrange>; scale: number } | null = null;
-    let worse = 0;
-    for (let half = SPACING + BLOCK_W / 2 + 0.6, i = 0; i < 80 && worse < 6; half += step, i += 1) {
-      let scale = h / MIN_FRAME_H;
-      let plan = arrange(half, scale, w);
-      for (let pass = 0; pass < 3; pass += 1) {
-        const next = Math.min(
-          (w - 2 * EDGE_PX) / (2 * plan.side),
-          (h - 2 * EDGE_PX) / (plan.top - plan.bottom),
-          h / MIN_FRAME_H,
-        );
-        if (Math.abs(next - scale) < 0.25) break;
-        scale = next;
-        plan = arrange(half, scale, w);
-      }
-      if (!best || scale > best.scale + 0.01) {
-        best = { plan, scale };
-        worse = 0;
-      } else worse += 1;
-    }
-    if (!best) return;
-    const { plan, scale } = best;
-    const mid = (plan.top + plan.bottom) / 2;
+    const plan = planStage(cast, w, h);
+    const { scale, mid } = plan;
     // look down at PITCH towards the middle of everything
     camera.left = -w / (2 * scale);
     camera.right = w / (2 * scale);
@@ -561,7 +375,7 @@ export function mountPodium(
     camera.updateProjectionMatrix();
 
     people.forEach((m, i) => {
-      const s = plan.spots[i] ?? { u: 0, v: plan.top };
+      const s = plan.spots[i] ?? { u: 0, v: mid };
       m.x = s.u;
       m.z = -s.v / SIN;
       m.scale = CROWD_SCALE;
@@ -578,9 +392,9 @@ export function mountPodium(
       return { x: ((point.x + 1) / 2) * w, y: ((1 - point.y) / 2) * h };
     };
     const podium = cols.map((c, i) =>
-      c.figure ? project(c.col.position.x, headOf(c) + (plan.lifts[i] ?? 0) / COS, 0) : null,
+      c.figure ? project(c.col.position.x, headY(i, c.rank) + (plan.lifts[i] ?? 0) / COS, 0) : null,
     );
-    const mine = meIndex >= 0 ? people[meIndex] : undefined;
+    const mine = cast.meIndex >= 0 ? people[cast.meIndex] : undefined;
     const me = mine ? project(mine.x, (FIGURE_TOP + 0.08) * mine.scale, mine.z) : null;
     options.onAnchors({ podium, me });
   };

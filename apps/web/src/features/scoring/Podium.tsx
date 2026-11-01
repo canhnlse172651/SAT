@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Avatar, Button } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import { canWebGL } from '../chibi/webgl';
+import { type StageCast, stageHeight, writeStageHeight } from './podium-layout';
 import type { PodiumColumn, PodiumHandle, StageAnchors } from './podium-scene';
 import { RankBadge } from './rank-bits';
 
@@ -64,6 +65,23 @@ export function Podium({
   }).join(',');
   const crowdKey = figures.crowd.map((c) => `${c.figure ?? '-'}${c.me ? '*' : ''}`).join(',');
   const stage = canWebGL() && !failed;
+
+  // Size the stage before the 3D code arrives (a phone stage follows its content), so nothing jumps when it does.
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const cast: StageCast = {
+      columns: columnsKey.split(',').map((c) => {
+        const rank = Number(c.split(':')[0]);
+        return rank ? { rank } : null;
+      }),
+      crowd: crowdKey ? crowdKey.split(',').length : 0,
+      meIndex: crowdKey ? crowdKey.split(',').findIndex((c) => c.endsWith('*')) : -1,
+    };
+    const want = stageHeight(cast, el.clientWidth);
+    el.style.height = want === null ? '' : `${want}px`;
+    writeStageHeight(el.clientHeight);
+  }, [columnsKey, crowdKey, stage]);
 
   useEffect(() => {
     const el = host.current;
@@ -187,7 +205,7 @@ export function Podium({
           )}
         </div>
       </div>
-      {floating && (
+      {stage && (
         <div className="rk-stage__bar">
           <Button variant="ghost" size="sm" onClick={toggle}>
             {playing ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh'}
