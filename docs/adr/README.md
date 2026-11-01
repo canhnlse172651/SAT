@@ -14,3 +14,5 @@ One file per significant, hard-to-reverse decision: `NNNN-kebab-title.md`, creat
 | [0006](0006-workspace-isolation-and-data-conventions.md) | Workspace isolation and data conventions | accepted |
 | [0007](0007-shared-package-and-frontend-routing.md) | Shared package `@sat/shared` and frontend routing with `react-router` | accepted |
 | [0008](0008-infrastructure-ports.md) | Infrastructure ports — Clock, EmailSender, FileStorage, JobScheduler with dev adapters | accepted |
+| [0009](0009-xu-wallet-single-document-cas.md) | Xu wallet integrity without multi-document transactions — one wallet document, compare-and-set, ledger outbox (017) | proposed |
+| [0010](0010-chibi-runner-game-architecture.md) | Chibi runner game — client-simulated run on the existing three.js pipeline, server-checked results (017) | proposed |

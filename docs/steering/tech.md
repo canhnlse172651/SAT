@@ -17,7 +17,8 @@ whenever an ADR changes the stack. Commands live in .sdd/config.json → toolcha
 | Auth | Server-side sessions in MongoDB + `httpOnly` cookie `sat_sid`; scrypt via `node:crypto`; Origin check for writes | 0005 |
 | Tenancy | `workspaceId` on every business document, enforced by `scoped()`; one 404 for missing / foreign / wrong role | 0006 |
 | Infrastructure ports | `Clock`, `EmailSender`, `FileStorage`, `JobScheduler`; only dev/test adapters so far | 0008 |
-| Database | MongoDB 8 via Mongoose 9 (`@nestjs/mongoose`) | 0002, 0004 |
+| Database | MongoDB 8 via Mongoose 9 (`@nestjs/mongoose`); standalone server everywhere — no multi-document transactions, money-like state (017 xu) changes through single-document compare-and-set | 0002, 0004, 0009 |
+| 3D | `three` (lazy-loaded chunks only) drawing the procedural chibi of `features/chibi`; no game / physics engine | 0010 |
 | Testing | Vitest 5 + Testing Library + Supertest + `@nestjs/testing` + mongodb-memory-server; Playwright e2e | 0002, 0004 |
 | Lint/format | ESLint 10 (typescript-eslint, react-hooks, react-refresh), Prettier | 0002 |
 | Packaging | One Docker image (the NestJS API serves `/api` + the SPA), `node:24-alpine` | 0002 |
@@ -153,7 +154,7 @@ Rules that apply to every module:
 
 Runtime — api: `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/mongoose`,
 `reflect-metadata`, `rxjs`, `express`, `mongoose`, `zod`, `pino`, `pino-http`, `nestjs-pino`, `helmet`;
-web: `react`, `react-dom`, `zustand`, `react-router` (ADR-0007), `three` (S09 3D podium only, lazy-loaded — 008 plan, V26-12); workspace: `@sat/shared` (api + web; its only
+web: `react`, `react-dom`, `zustand`, `react-router` (ADR-0007), `three` (lazy-loaded 3D only: S09 podium — 008 plan, V26-12; S10 figure — 011; S08 cheering chibi — 006; S22–S24 game and Store — 017, ADR-0010); workspace: `@sat/shared` (api + web; its only
 dependency is `zod`).
 Anything new requires a line (why, alternatives, licence) in the feature's `plan.md`.
 

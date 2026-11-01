@@ -1,0 +1,513 @@
+openapi: 3.1.0
+info:
+  title: SAT 017 — Trò chơi, xu & Cửa hàng
+  version: 1.0.0
+  description: >
+    HTTP contract of module 017. Served under /api (global prefix). Session cookie `sat_sid` (ADR-0005); writes need a
+    matching Origin. Wrong role, another HV's / workspace's run, malformed or missing ids → the same 404 NOT_FOUND
+    (ADR-0006, AC-1.4, AC-13.4, AC-15.6). Every non-2xx body is the project error contract (Error below).
+    Request/response Zod schemas live in @sat/shared (game.ts, store.ts) and are the source of these shapes.
+servers:
+  - url: /api
+security:
+  - session: []
+
+paths:
+  /game:
+    get:
+      summary: S22 data — wallet summary, levels, own figure (HV)
+      operationId: getGameHome
+      x-roles: [HV]
+      x-acs: [AC-2.1, AC-2.2, AC-2.5, AC-2.6, AC-7.4, AC-8.2]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameHome' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /game/runs:
+    post:
+      summary: Start a run (3D or simple) — issues the question deck and the track seed (HV)
+      operationId: startRun
+      x-roles: [HV]
+      x-acs: [AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.1, AC-12.1, NFR-5]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StartRunRequest' }
+      responses:
+        '201':
+          description: Run started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunStarted' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: NOT_ENOUGH_WORDS — the level has fewer than 10 published entries (AC-2.2)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: RATE_LIMITED — more than 120 starts in the last hour (NFR-5)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /game/runs/{runId}/result:
+    post:
+      summary: Submit the result of an ended run; credits xu exactly once (HV)
+      description: >
+        Idempotent per `submissionId`: a resend of the same submission returns the stored outcome with
+        `replayed: true` and changes nothing (AC-7.7). Any other result for a run that is not `active` is refused
+        (AC-7.6). Implausible results are refused and the run becomes `rejected` (AC-7.5, AC-7.6, NFR-5).
+      operationId: submitRunResult
+      x-roles: [HV]
+      x-acs: [AC-6.3, AC-6.4, AC-7.1, AC-7.2, AC-7.3, AC-7.5, AC-7.6, AC-7.7, AC-12.4, NFR-4, NFR-5]
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RunResultRequest' }
+      responses:
+        '200':
+          description: Accepted (or replayed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunOutcome' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: >
+            RUN_REJECTED — details.reason one of notActive, tooLong, tooManyCoins, tooFarDistance, unknownQuestion,
+            duplicateAnswer, outOfOrder, tooManyQuestions, endedInFuture, tooLate, modeMismatch. UI: "Không ghi nhận
+            được kết quả lượt chơi này."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /game/transactions:
+    get:
+      summary: Lịch sử xu — at most 100 latest transactions, newest first (HV)
+      operationId: listTransactions
+      x-roles: [HV]
+      x-acs: [AC-8.4, AC-8.5]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 100
+                    items: { $ref: '#/components/schemas/CoinTransaction' }
+
+  /store:
+    get:
+      summary: S24 catalogue with the workspace prices, owned flags, balance, own figure (HV)
+      operationId: getStore
+      x-roles: [HV]
+      x-acs: [AC-9.1, AC-9.2, AC-9.6, AC-16.1, AC-16.2]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StoreCatalogue' }
+
+  /store/purchases:
+    post:
+      summary: Buy one item at the price the HV confirmed (HV)
+      description: >
+        One atomic wallet update: debit + ownership. Idempotent per `requestId` (AC-10.8). `price` must equal the
+        current workspace price (AC-10.7, AC-16.3).
+      operationId: buyItem
+      x-roles: [HV]
+      x-acs: [AC-10.2, AC-10.5, AC-10.6, AC-10.7, AC-10.8, AC-10.9, AC-16.1, AC-16.3, NFR-4, NFR-5]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseRequest' }
+      responses:
+        '201':
+          description: Bought (or the same request replayed)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOutcome' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409':
+          description: >
+            INSUFFICIENT_COINS (details.balance) → "Bạn không đủ xu để mua món này." · ALREADY_OWNED → "Bạn đã sở hữu
+            món này." · PRICE_CHANGED (details.price = current price, or null when the item is not sold) → "Món này
+            không còn bán hoặc đã đổi giá. Vui lòng tải lại Cửa hàng."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /store/prices:
+    get:
+      summary: T28 — every item with default, current price, version (GV)
+      operationId: listPrices
+      x-roles: [GV]
+      x-acs: [AC-14.1, AC-14.2, AC-15.2, AC-15.3, AC-15.6]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    minItems: 28
+                    maxItems: 28
+                    items: { $ref: '#/components/schemas/PriceRow' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /store/prices/{itemId}:
+    put:
+      summary: Save one item's price for the GV's workspace (GV)
+      operationId: savePrice
+      x-roles: [GV]
+      x-acs: [AC-14.2, AC-14.4, AC-14.5, AC-14.6, AC-15.6, AC-16.2]
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [price, expectedVersion]
+              properties:
+                price: { type: integer, minimum: 10, maximum: 100000 }
+                expectedVersion: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Saved (a price equal to the default is stored as "follow the default")
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PriceRow' }
+        '400':
+          description: VALIDATION_ERROR → "Giá phải là số nguyên từ 10 đến 100.000 xu." (AC-14.5)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: CONFLICT — details { currentVersion, updatedAt } → AC-14.6 message with {HH:mm} of updatedAt
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /store/prices/{itemId}/restore:
+    post:
+      summary: Restore the default price (GV)
+      operationId: restorePrice
+      x-roles: [GV]
+      x-acs: [AC-15.1, AC-15.2, AC-16.2]
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [expectedVersion]
+              properties:
+                expectedVersion: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Restored
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PriceRow' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: CONFLICT — as for PUT
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /dev/game/vocabulary:
+    post:
+      summary: DEV/TEST ONLY — fill the 016 stand-in for the caller's workspace (not registered in production)
+      operationId: devSeedVocabulary
+      x-roles: [GV, HV]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                preset: { type: string, enum: [sample], description: 'built-in HSK 1 (30) + HSK 2 (12) words' }
+                words:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: object
+                    required: [level, hanzi, pinyin, meaning]
+                    properties:
+                      level: { $ref: '#/components/schemas/HskBand' }
+                      hanzi: { type: string }
+                      pinyin: { type: string }
+                      meaning: { type: string }
+                      audio: { type: boolean, description: 'attach a synthetic 0.4 s tone as pronunciation' }
+                replace: { type: boolean, default: true }
+      responses:
+        '200': { description: 'counts per level' }
+
+  /dev/game/wallet:
+    post:
+      summary: DEV/TEST ONLY — set the caller's (HV) balance / today's earnings / owned items for QA preconditions
+      operationId: devSetWallet
+      x-roles: [HV]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                balance: { type: integer, minimum: 0 }
+                earnedToday: { type: integer, minimum: 0, maximum: 300 }
+                best: { type: [integer, 'null'], minimum: 0 }
+                owned: { type: array, items: { type: string } }
+      responses:
+        '200': { description: 'the wallet summary' }
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: sat_sid
+  parameters:
+    RunId:
+      name: runId
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[0-9a-f]{24}$' }
+      description: malformed → 404 (ADR-0006)
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[a-z]+:[A-Za-z]+$' }
+      description: not in STORE_ITEMS → 404 (AC-15.6)
+  responses:
+    NotFound:
+      description: NOT_FOUND — missing, other HV / workspace, wrong role, malformed id (one answer for all)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: VALIDATION_ERROR
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code:
+              type: string
+              enum:
+                [VALIDATION_ERROR, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, RATE_LIMITED, INTERNAL, NOT_ENOUGH_WORDS,
+                 RUN_REJECTED, INSUFFICIENT_COINS, ALREADY_OWNED, PRICE_CHANGED]
+            message: { type: string }
+            details: {}
+            requestId: { type: string }
+    HskBand:
+      oneOf:
+        - { type: integer, enum: [1, 2, 3, 4, 5, 6] }
+        - { type: string, enum: ['7-9'] }
+    Wallet:
+      type: object
+      required: [balance, earnedToday, dailyCap, best]
+      properties:
+        balance: { type: integer, minimum: 0 }
+        earnedToday: { type: integer, minimum: 0, maximum: 300, description: 'xu from runs ending today (VN)' }
+        dailyCap: { type: integer, const: 300 }
+        best: { type: [integer, 'null'], description: 'record in metres; null = "Kỷ lục: chưa có"' }
+    GameHome:
+      type: object
+      required: [wallet, levels, lastLevel, figure]
+      properties:
+        wallet: { $ref: '#/components/schemas/Wallet' }
+        levels:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items:
+            type: object
+            required: [level, published, playable]
+            properties:
+              level: { $ref: '#/components/schemas/HskBand' }
+              published: { type: integer, minimum: 0 }
+              playable: { type: boolean, description: 'published >= 10' }
+        lastLevel: { oneOf: [{ $ref: '#/components/schemas/HskBand' }, { type: 'null' }] }
+        figure: { type: [string, 'null'], description: '011 compact figure code; null = default figure' }
+    StartRunRequest:
+      type: object
+      additionalProperties: false
+      required: [mode, level, sound]
+      properties:
+        mode: { type: string, enum: ['3d', simple] }
+        level: { $ref: '#/components/schemas/HskBand' }
+        sound: { type: boolean, description: 'false → no "Nghe → Chữ Hán" questions (AC-3.5)' }
+    Question:
+      type: object
+      required: [i, type, options, correct, word]
+      properties:
+        i: { type: integer, minimum: 0 }
+        type: { type: string, enum: [meaningToHanzi, hanziToPinyin, listenToHanzi] }
+        options:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            type: object
+            required: [hanzi, pinyin]
+            properties:
+              hanzi: { type: string }
+              pinyin: { type: string }
+        correct: { type: integer, minimum: 0, maximum: 2 }
+        word:
+          type: object
+          required: [hanzi, pinyin, meaning, audioUrl]
+          properties:
+            hanzi: { type: string }
+            pinyin: { type: string }
+            meaning: { type: string }
+            audioUrl: { type: [string, 'null'] }
+    RunStarted:
+      type: object
+      required: [runId, mode, level, seed, startedAt, questions]
+      properties:
+        runId: { type: string }
+        mode: { type: string, enum: ['3d', simple] }
+        level: { $ref: '#/components/schemas/HskBand' }
+        seed: { type: integer, minimum: 0, maximum: 4294967295 }
+        startedAt: { type: string, format: date-time }
+        questions:
+          type: array
+          maxItems: 144
+          items: { $ref: '#/components/schemas/Question' }
+    RunResultRequest:
+      type: object
+      additionalProperties: false
+      required: [submissionId, endedAt, activeMs, coins, distance, answers, endReason]
+      properties:
+        submissionId: { type: string, format: uuid }
+        endedAt: { type: string, format: date-time, description: 'device time of the end; clamped server-side' }
+        activeMs: { type: integer, minimum: 0, maximum: 3600000, description: 'running time without pauses' }
+        coins: { type: integer, minimum: 0, description: '3D only; 0 in simple mode' }
+        distance: { type: [integer, 'null'], minimum: 0, description: 'metres, 3D only; null in simple mode' }
+        endReason: { type: string, enum: [lives, ended, slowSwitch, simpleDone] }
+        answers:
+          type: array
+          maxItems: 144
+          items:
+            type: object
+            additionalProperties: false
+            required: [i, choice]
+            properties:
+              i: { type: integer, minimum: 0 }
+              choice: { type: integer, minimum: 0, maximum: 2 }
+              variant: { type: string, enum: [listen, meaning], description: 'listening question shown as meaning (AC-3.5, AC-5.6)' }
+    RunOutcome:
+      type: object
+      required: [coins, bonus, correct, asked, raw, credited, capped, wallet, newRecord, replayed]
+      properties:
+        coins: { type: integer, description: '"Xu nhặt được"' }
+        bonus: { type: integer, description: '"Thưởng câu đúng" = 5 × correct' }
+        correct: { type: integer }
+        asked: { type: integer }
+        raw: { type: integer, description: 'coins + bonus' }
+        credited: { type: integer, description: '"Được cộng"' }
+        capped: { type: boolean, description: 'AC-7.3 suffix' }
+        distance: { type: [integer, 'null'] }
+        newRecord: { type: boolean }
+        wallet: { $ref: '#/components/schemas/Wallet' }
+        replayed: { type: boolean }
+    CoinTransaction:
+      type: object
+      required: [at, kind, amount, balanceAfter, itemId]
+      properties:
+        at: { type: string, format: date-time }
+        kind: { type: string, enum: [run3d, simple, purchase] }
+        amount: { type: integer }
+        balanceAfter: { type: integer, minimum: 0 }
+        itemId: { type: [string, 'null'] }
+    StoreItem:
+      type: object
+      required: [id, slot, tier, price, owned]
+      properties:
+        id: { type: string }
+        slot: { type: string, enum: [hat, top, bottom, outfit, accessory, shoes] }
+        tier: { type: string, enum: [regular, premium] }
+        price: { type: integer, minimum: 10, maximum: 100000 }
+        owned: { type: boolean }
+    StoreCatalogue:
+      type: object
+      required: [balance, items, figure]
+      properties:
+        balance: { type: integer, minimum: 0 }
+        items:
+          type: array
+          minItems: 28
+          maxItems: 28
+          items: { $ref: '#/components/schemas/StoreItem' }
+        figure: { type: [string, 'null'] }
+    PurchaseRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId, price, requestId]
+      properties:
+        itemId: { type: string }
+        price: { type: integer, description: 'the price shown in the confirm dialog' }
+        requestId: { type: string, format: uuid, description: 'one per confirm dialog; reused by retries' }
+    PurchaseOutcome:
+      type: object
+      required: [itemId, price, wallet, replayed]
+      properties:
+        itemId: { type: string }
+        price: { type: integer }
+        wallet: { $ref: '#/components/schemas/Wallet' }
+        replayed: { type: boolean }
+    PriceRow:
+      type: object
+      required: [id, slot, tier, defaultPrice, price, custom, version, updatedAt]
+      properties:
+        id: { type: string }
+        slot: { type: string }
+        tier: { type: string, enum: [regular, premium] }
+        defaultPrice: { type: integer }
+        price: { type: integer, description: 'current workspace price' }
+        custom: { type: boolean, description: 'false → follows the default; "Khôi phục giá mặc định" disabled (AC-15.2)' }
+        version: { type: integer, minimum: 0 }
+        updatedAt: { type: [string, 'null'], format: date-time }

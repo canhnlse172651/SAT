@@ -1,0 +1,99 @@
+---
+status: proposed
+date: 2026-11-02
+deciders: architect
+feature: 017
+---
+
+# ADR-0009: Xu wallet integrity without multi-document transactions — one wallet document per HV, compare-and-set writes, ledger outbox
+
+## Context and Problem Statement
+
+Module 017 introduces money-like data: each HV's xu balance, earned by finished game runs (1 xu per coin, 5 per correct
+answer, at most 300 xu per Vietnam day — AC-7.1, AC-7.2) and spent in the Store (AC-10.2). The spec demands:
+
+- a run's xu are credited **exactly once**, also when the device resends after a lost connection (AC-7.1, AC-7.7, NFR-4);
+- the daily cap holds across two devices playing at the same time (AC-7.2, edge cases);
+- a purchase debits the price and records ownership **in one operation**, never twice for one item, never below zero,
+  also with double taps and two devices (AC-10.2, AC-10.5, AC-10.8, NFR-4: 50 concurrent purchases);
+- a history of transactions with the balance after each one (AC-8.4).
+
+Every MongoDB the project runs is a **standalone** server (docker compose `mongo:8`, `MongoMemoryServer` in dev-db,
+API tests and the hermetic e2e server); hosting is undecided (ADR-0003). Multi-document transactions need a replica set.
+Mongoose 9 rejects update pipelines unless opted in per query (research R1, R2).
+
+## Decision Drivers
+
+- Correctness of balances under concurrency and retries, provable with simple invariants.
+- No change to the infrastructure of every environment for one module (Constitution IV, VII).
+- Works identically on dev, test, e2e and any future host (standalone or replica set).
+- Code that can be reasoned about and unit-tested as pure functions.
+
+## Considered Options
+
+1. **One wallet document per HV holding everything that must change together (balance, per-day earnings, owned items,
+   record, recently credited runs, not-yet-copied ledger rows); every change is a version-guarded compare-and-set of
+   that one document; the ledger collection is filled from an outbox array inside the wallet.**
+2. Multi-document transactions (wallet + ledger + ownership + run) — requires switching every environment to a
+   (single-node) replica set.
+3. Ledger as the source of truth (balance = sum of entries) with unique keys — the "balance ≥ price" check of a
+   purchase cannot be made atomic across documents without a transaction.
+4. Conditional `$inc` updates plus separate ownership and ledger collections — atomic per write, but a crash between the
+   debit and the ownership / ledger write loses data; the daily cap needs an update pipeline (Mongoose opt-in) or a
+   second document.
+
+## Decision Outcome
+
+Chosen option: **1**, because single-document writes are atomic on every MongoDB deployment, the whole state needed for
+each rule (balance + cap of the run's end day + owned items) is in that document, and the transitions are pure functions
+(`credit`, `purchase`, `grantConversion`) that the foundation tests can cover exhaustively.
+
+- **Compare-and-set:** read → pure transition → `updateOne({ _id, version }, { $set, $inc: { version: 1 } })`; 0 matched →
+  re-read, retry with jitter (bounded, 8 attempts); exhausted → 503 → the UI's "Chưa mua được. Vui lòng thử lại."
+  (AC-10.9) with nothing changed. A generic helper `casUpdate` goes to `apps/api/src/common/persistence/` (foundation,
+  test-first, with a concurrency test on an in-memory MongoDB).
+- **Exactly once:** a run moves `active → ended` once; the wallet also remembers the last 200 credited run ids, so a
+  credit re-applied after a crash is a no-op. A resend of the same `submissionId` returns the stored outcome. A purchase
+  carries a client `requestId`; the owned entry stores it, so a retried request returns the original success.
+- **Ledger outbox:** the transition appends the ledger row (with the exact `balanceAfter`) to `pending` in the same write;
+  afterwards it is copied to `coin_transactions` with a deterministic `_id` (duplicate key = already copied) and pulled.
+  Readers of the history flush first. A crash between the two steps loses nothing.
+- **Owned items live in the wallet** (≤ 28 entries), so "debit + own" is one write (AC-10.2) and 011 reads ownership from
+  one document through the exported `OwnedItems` provider.
+
+### Consequences
+
+- Good: no infrastructure change; atomicity and idempotency hold on standalone and replica-set servers alike; the money
+  rules are pure and unit-tested; one read serves S22 / S24 / 011's "Trang bị của tôi".
+- Good: a later move to transactions is not needed for correctness; it would only be an optimisation.
+- Bad: all writes of one HV serialise on one document; very bursty parallel requests of one HV (NFR-4's 50 concurrent
+  purchases) cost CAS retries and some may answer "Chưa mua được" — integrity (never negative, debits = owned prices) is
+  kept, which is what NFR-4 measures.
+- Bad: the price is read from `store_prices` just before the wallet write (two documents). A GV price change landing in
+  the same milliseconds can let one purchase go through at the price that was current a moment earlier — the HV pays the
+  price they confirmed, which was the workspace price at read time. Accepted.
+- Follow-up: if hosting (ADR-0003) provides a replica set and another module needs cross-document atomicity, revisit with
+  a new ADR; do not mix both styles for the wallet.
+
+## Pros and Cons of the Options
+
+### 1. Single wallet document + CAS + outbox
+
+- Good: atomic everywhere; simple invariants; pure transitions; one read for summary and ownership.
+- Bad: per-HV write serialisation; outbox flush step; bounded `credited` memory (200 runs, far above the 24 h window).
+
+### 2. Multi-document transactions
+
+- Good: textbook model; separate collections stay normalised.
+- Bad: every environment must become a replica set (compose, dev-db, test app, e2e server, unknown host); transient
+  transaction errors need retry logic anyway; slower tests.
+
+### 3. Ledger as source of truth
+
+- Good: perfect audit trail.
+- Bad: no atomic "enough balance" check across entries; sum on every read.
+
+### 4. Conditional `$inc` + separate collections
+
+- Good: no retries.
+- Bad: no atomicity between debit, ownership and ledger; cap logic needs pipelines or a second document.
