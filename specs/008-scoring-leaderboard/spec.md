@@ -2,14 +2,14 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: clarified
+status: tasked
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
 updated: 2026-11-01
-approved_by:
+approved_by: canh
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
-approved_at:
+approved_at: 2026-11-01
 reopened_reason: V26-8 (user canh): S09 'Điểm của tôi' as two columns — left: exercise sets of ONE Bài chosen in a dropdown, right: exams of the whole course; AC-11.1 lists all sets grouped by Bài
 ---
 

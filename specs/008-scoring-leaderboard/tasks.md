@@ -33,3 +33,7 @@ Lean mode (constitution 2.0.0): module behaviour is verified by test-cases.md (Q
 ## Phase 4: Teacher tab T04 "Xếp hạng" (US-3)
 
 - [x] T008 REQ-10 GV endpoints and T04 "Xếp hạng" tab: full table with TBs and "Cập nhật lần cuối", locked label, expandable breakdown with labels and "Không tính", "Xem hồ sơ học tập", search, empty states, foreign class answer (AC-10.1, AC-10.2, AC-10.3, AC-10.4, AC-10.5, AC-9.4) — files: `apps/api/src/modules/scoring/scoring.controller.ts`, `apps/api/src/modules/scoring/scoring.service.ts`, `apps/web/src/features/scoring/RankingTab.tsx`, `apps/web/src/features/scoring/ScoreBreakdown.tsx`, `apps/web/src/features/classes/ClassPage.tsx`, `apps/web/src/pages/NotFoundPage.tsx`
+
+## Phase 5: "Điểm của tôi" two columns (V26-8, 2026-11-01)
+
+- [ ] T009 REQ-11 S09 "Điểm của tôi": "Bài tập" (left) with the "Bài" dropdown, default Bài, choice kept on segment switch / "Làm mới", only the chosen Bài's sets, "Nội dung đã ẩn" under them, empty text instead of dropdown + list; "Bài thi" (right) for the whole course; two columns from 1024 px, stacked below; full width (AC-11.1, AC-11.3, AC-11.6, AC-11.13, AC-11.14, AC-11.15, AC-11.16, AC-11.17, AC-11.18, NFR-2, NFR-5) — files: `apps/web/src/features/scoring/MyScore.tsx`, `apps/web/src/features/scoring/RankingPage.tsx`, `apps/web/src/features/scoring/scoring.css`

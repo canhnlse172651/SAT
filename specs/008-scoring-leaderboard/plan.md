@@ -65,6 +65,8 @@ REQ-9, REQ-11, REQ-13 → HV endpoints + S09 (T004–T006); REQ-10 → GV endpoi
 Known limit: a change that is reverted before anyone opens S09 / T04 is not logged (NFR-8), and its time is the read time when the
 cause has no timestamp (section shown again, deadline removed, set archived). Membership history exists only from this change on (legacy: `joinedAt`).
 
+**V26-8 "Điểm của tôi" two columns (2026-11-01, frontend only).** `GET /api/learn/ranking/<lớp>` already returns `mine.sets` in Giáo trình / section order with `lessonId` and `lessonName`, so no API change. `MyScore` groups the rows by Bài, renders a native `<select>` labelled "Bài" (AC-11.13) and only the chosen Bài's rows (AC-11.1); the default is the first Bài with a `todo` row, else the last (AC-11.14). The choice lives in `RankingPage` state keyed by class id, so switching segments or "Làm mới" keeps it (AC-11.16) and a new visit or another class resets it. "Nội dung đã ẩn" stays at the end of the "Bài tập" column (AC-11.3). Layout: `.rk-mine__cols` grid with two columns from 1024 px, stacked below (AC-11.17, AC-11.18); S09 uses the full content width (NFR-5, done in V26-9).
+
 ## Constitution Check
 
 - I Spec: every behaviour maps to an AC of the approved spec.md; no requirement changed.
