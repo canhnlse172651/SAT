@@ -712,7 +712,11 @@ export function buildFigure(
       body.position.y = 0.24 * up;
       const sy = 0.95 + 0.08 * up;
       body.scale.set(1 + (1 - sy) * 0.6, sy, 1 + (1 - sy) * 0.6);
-      for (const h of hips) h.rotation.x = -0.35 * up;
+      // legs open a little sideways in the air (a star jump) instead of tucking back behind the body, so they stay seen
+      for (const h of hips) {
+        h.rotation.x = 0;
+        h.rotation.z = 0.22 * up * Math.sign(h.position.x);
+      }
       head.rotation.z = 0.06 * Math.sin(wave / 2);
       for (const a of arms) {
         a.swing.rotation.z = (2.4 + 0.3 * Math.sin(wave + (a.s > 0 ? Math.PI : 0))) * a.s;

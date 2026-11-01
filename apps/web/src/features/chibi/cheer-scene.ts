@@ -43,10 +43,10 @@ export function mountCheer(
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  // the whole jump (arms up, top of the jump) stays inside the square slot
+  // the whole bounce stays inside the slot: feet at the low point, hair and hands at the top
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 1.5, 4.95);
-  camera.lookAt(0, 1.42, 0);
+  camera.position.set(0, 1.35, 5.1);
+  camera.lookAt(0, 1.25, 0);
   scene.add(new HemisphereLight(p.paper, p.paperSide, 1.7));
   const sun = new DirectionalLight(p.paper, 1.5);
   sun.position.set(-3, 7, 5);
