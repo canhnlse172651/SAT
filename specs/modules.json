@@ -307,6 +307,26 @@
         "S20"
       ],
       "note": "Tự học (V15): chỉ dành cho HV, không phụ thuộc lớp; nội dung lấy từ kho tự học của GV (workspace của HV); không tính vào xếp hạng lớp. Phần AI ở giai đoạn 2."
+    },
+    {
+      "id": "017",
+      "name": "Trò chơi, xu & Cửa hàng",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "012",
+        "016"
+      ],
+      "mvp": true,
+      "summary": "Trò chơi chạy 3D bằng nhân vật chibi của HV, cổng câu hỏi tiếng Trung từ kho tự học; nhặt xu và trả lời đúng được cộng xu (tối đa 300 xu/ngày); Cửa hàng mua trang bị (có hạng Cao cấp) để mặc cho nhân vật ở S10; GV đặt giá xu trên T28.",
+      "screens": [
+        "S22",
+        "S23",
+        "S24",
+        "T28"
+      ],
+      "note": "Tự học (V26-25, V26-28): chỉ dành cho HV, không phụ thuộc lớp; xu, đồ đã mua và lượt chơi riêng tư, GV không xem, không tính vào xếp hạng lớp. GV chỉ đặt giá (T28). Chưa có trong prototype."
     }
   ]
 }
