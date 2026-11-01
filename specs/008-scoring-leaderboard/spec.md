@@ -2,15 +2,15 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: implementing
+status: clarified
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
 updated: 2026-11-01
-approved_by: canh
+approved_by:
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
-approved_at: 2026-11-01
-reopened_reason: V26-10 (user canh): the 'Điểm của tôi' summary must not show the score formula — AC-13.5 requires it
+approved_at:
+reopened_reason: V26-13 gender for podium figures
 ---
 
 # Scoring and Leaderboard (Điểm & Xếp hạng)
@@ -32,6 +32,8 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Cập nhật 2026-11-01 (V26-13 — hình nhân vật trên bục theo Giới tính, theo người dùng):** trên sân khấu 3D trang trí của S09 (V26-12), nhân vật trên cột của mỗi HV thuộc 3 dòng đầu danh sách xếp hạng dùng **hình nhân vật nam** khi Giới tính của HV là Nam, **hình nhân vật nữ** khi là Nữ và **hình nhân vật mặc định** khi HV chưa đặt Giới tính. Giới tính là trường tùy chọn mới của tài khoản HV do GV đặt (module 001 REQ-21). NFR-7 cho phép gửi Giới tính (chỉ Nam / Nữ / chưa đặt) của đúng 3 dòng đầu đến thiết bị HV. Sân khấu vẫn là trang trí (trình đọc màn hình bỏ qua; mọi thông tin vẫn ở các thẻ bục bên dưới), tư thế, cúp và huy chương theo hạng không đổi (V26-12). Thêm AC-7.8 cuối REQ-7; sửa NFR-7; §8, §9, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-01 (V26-13 hình nhân vật theo Giới tính).
 
 > **Cập nhật 2026-11-01 (V26-10 — tóm tắt "Điểm của tôi" không có phép tính, theo người dùng):** phần tóm tắt "Điểm của tôi" trên S09 **không còn hiển thị phép tính hay công thức nào** (bỏ dòng "30% × {TB bài tập} + 70% × {TB bài thi} = {Điểm xếp hạng}", không có trọng số "30%" / "70%"); tóm tắt chỉ gồm đúng các giá trị của AC-11.2 (Điểm xếp hạng, hạng, TB bài tập + số bộ, TB bài thi + số bài, "Bộ bài tập đã nộp x/y"). Công thức và ví dụ tính chỉ còn trong mục "Cách tính điểm" (AC-13.1, không đổi). Thay AC-13.5 tại chỗ (giữ mã); sửa US-1, §8, §9, §10. Cách tính, xếp hạng và tab Xếp hạng của GV không đổi. Phần nhìn (ô số liệu nền trắng có viền, không nền xanh đen) là trình bày, không phải AC. §12 Session 2026-11-01 (V26-10 tóm tắt không phép tính).
 
@@ -256,6 +258,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - AC-7.5: IF chưa HV nào trong Lớp có Điểm xếp hạng lớn hơn 0 THEN THE SYSTEM SHALL hiển thị "Chưa có học viên nào có điểm. Hãy làm bài tập để ghi điểm đầu tiên!" thay cho danh sách.
 - AC-7.6: WHEN HV chạm ảnh đại diện hoặc tên trên dòng của một bạn cùng lớp trong danh sách xếp hạng trên S09 THE SYSTEM SHALL mở S12 "Hồ sơ học viên" (module 011) của bạn đó, còn khi HV chạm dòng của chính mình hoặc dòng "Vị trí của tôi" thì mở S10 "Hồ sơ của tôi".
 - AC-7.7: THE SYSTEM SHALL hiển thị trên S09 đúng hai phân đoạn "Xếp hạng" và "Điểm của tôi", không có phân đoạn, danh sách hay chỉ số nào về lịch sử thay đổi điểm (kể cả "Lịch sử điểm" và "7 ngày qua").
+- AC-7.8: WHERE S09 hiển thị hình nhân vật trên bục xếp hạng (trang trí, quyết định V26-12) THE SYSTEM SHALL dùng cho nhân vật trên cột của mỗi HV thuộc 3 dòng đầu danh sách xếp hạng hình nhân vật nam khi Giới tính của HV đó (module 001 REQ-21) là Nam, hình nhân vật nữ khi là Nữ, và hình nhân vật mặc định khi HV chưa đặt Giới tính.
 
 ### REQ-8: Chọn lớp và trạng thái lớp trên S09
 
@@ -332,7 +335,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - NFR-4: Capacity: hỗ trợ ≥ 100 HV mỗi Lớp, ≥ 300 bộ bài tập có Hạn nộp và ≥ 50 bài thi tính điểm mỗi Lớp mà vẫn đạt NFR-1 và NFR-2.
 - NFR-5: Usability: S09 dùng được ở chiều rộng 360–430 px, không có cuộn ngang ở mọi chiều rộng 360–1920 px, vùng chạm ≥ 44×44 px (kể cả ô chọn "Bài"), và khi màn hình rộng từ 1024 px dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không có giới hạn chiều rộng cố định hẹp hơn vùng đó; tab Xếp hạng dùng được ở chiều rộng ≥ 1024 px và tối ưu ở ≥ 1280 px.
 - NFR-6: Accessibility: S09 và tab Xếp hạng đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường); huy hiệu hạng 1–3 và nhãn trạng thái luôn có chữ đi kèm, không chỉ dựa vào màu.
-- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục) được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
+- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục), cùng Giới tính chỉ của 3 dòng đầu danh sách xếp hạng (chỉ một trong ba giá trị Nam, Nữ hoặc chưa đặt; 0 Giới tính của HV từ dòng thứ 4 trở đi), được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
 - NFR-8: Observability: 100% thay đổi Điểm xếp hạng được ghi nhật ký có cấu trúc (mã lớp, mã HV, mã bộ bài tập hoặc bài thi, TB bài tập, TB bài thi và Điểm xếp hạng trước/sau, lý do "Điểm mới", "Quá hạn", "Điều chỉnh điểm" hoặc "Thay đổi nội dung", thời điểm) không chứa họ tên hay email, và truy vết được trong ≥ 90 ngày.
 
 ## 7. Key Entities
@@ -452,6 +455,13 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - Họ tên trùng nhau trong lớp: HV phân biệt bằng ảnh đại diện hoặc mở S12; GV phân biệt bằng email (AC-7.1,
   AC-7.6, AC-10.1).
 - HV chưa có ảnh đại diện hoặc ảnh đã bị GV gỡ (011): S09 hiển thị ảnh đại diện mặc định của 011 (AC-7.1).
+- Hình nhân vật trên bục (V26-13): HV thuộc 3 dòng đầu chưa đặt Giới tính (kể cả mọi HV có trước V26-13) → hình
+  nhân vật mặc định; GV đổi Giới tính của HV đang trên bục → hình mới ở lần tải S09 kế tiếp hoặc khi bấm "Làm mới",
+  không cập nhật trực tiếp (AC-13.2, AC-13.3); thứ hạng đổi làm HV khác vào 3 dòng đầu → hình nhân vật theo Giới tính
+  của HV mới. Đồng hạng (ví dụ 4 HV cùng hạng 1): chỉ 3 dòng đầu theo thứ tự hiển thị (AC-6.2) đứng trên bục, cùng
+  tư thế và huy chương theo hạng (V26-12), Giới tính của HV thứ 4 không được gửi (AC-7.8, NFR-7). Lớp có ít hơn 3
+  HV có hạng: chỉ các cột có HV có nhân vật. Thiết bị không hiển thị được sân khấu 3D hoặc yêu cầu giảm chuyển động:
+  các thẻ bục vẫn đủ thông tin; Giới tính không bao giờ hiển thị dưới dạng chữ (AC-7.8).
 - Bạn cùng lớp bị gỡ khỏi lớp sau khi S09 được tải rồi HV chạm dòng của bạn đó: S12 áp dụng quy tắc truy cập của
   011 (chỉ mở khi hai HV còn ít nhất một lớp chung); lần tải S09 kế tiếp không còn dòng đó (AC-7.6, AC-5.1).
 - HV chưa được kích hoạt trong lớp ("Chưa kích hoạt" hoặc "Gửi email thất bại", V4-6): không làm được bài và
@@ -503,6 +513,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - **Tóm tắt không phép tính (V26-10, 2026-11-01):** phép tính bằng số liệu của HV, công thức hay trọng số "30%" /
   "70%" trong phần tóm tắt "Điểm của tôi" (AC-13.5); biểu đồ hay chỉ số thống kê mới ngoài các giá trị của AC-11.2
   (yêu cầu "kiểu Dashboard thống kê" chỉ là cách trình bày các giá trị đó).
+- **Hình nhân vật theo Giới tính (V26-13, 2026-11-01):** hiển thị Giới tính dưới dạng chữ hay biểu tượng trên S09
+  hoặc tab Xếp hạng; hình nhân vật cho HV từ dòng thứ 4 trở đi; HV tự chọn hay tùy biến hình nhân vật (trang phục,
+  màu, kiểu tóc); hình nhân vật thứ ba ngoài nam, nữ và mặc định; việc đặt / đổi Giới tính (→ 001 REQ-21).
 - **Hoãn (D3 v2, 007 hoãn):** điểm cho câu Nói, Nghe, Viết đoạn tự do; trạng thái "Chờ chấm"; chấm tay và chấm lại
   tay; số bài chờ chấm và liên kết hàng chờ chấm trên tab Xếp hạng.
 
@@ -529,7 +542,8 @@ Phụ thuộc module:
 
 - **001** — họ tên, email HV; "Tài khoản HV bị khóa / xóa"; trạng thái tài khoản HV và thời điểm HV trở thành đã
   kích hoạt (§7, AC-5.7; "Chưa kích hoạt", "Gửi email thất bại" — V4-6); đăng nhập và
-  định tuyến theo vai trò (A01); quy tắc tách biệt workspace.
+  định tuyến theo vai trò (A01); quy tắc tách biệt workspace; từ 2026-11-01 (V26-13) Giới tính của HV (Nam / Nữ /
+  chưa đặt, 001 REQ-21) dùng cho hình nhân vật trên bục (AC-7.8) và chỉ được chia sẻ trong giới hạn của 001 AC-16.6.
 - **002** — danh sách và thứ tự Bài trong Giáo trình; 2 section cố định của mỗi Bài; trạng thái Nháp / Đã xuất
   bản / Lưu trữ của Bài và của từng bộ bài tập (lưu trữ / khôi phục, AC-4.6); "Xem trước như học viên" (T21) không
   tạo Bài nộp.
@@ -570,13 +584,19 @@ Phụ thuộc module:
   75,2") cần được cập nhật để khẳng định tóm tắt **không** có phép tính hay trọng số nào và vẫn có các giá trị của
   AC-11.2; TC-059 (AC-13.1, công thức trong "Cách tính điểm") giữ nguyên — `/module 008` cập nhật `test-cases.md`,
   QA (`/test-module 008`) cập nhật kịch bản.
+- **Hình nhân vật theo Giới tính (V26-13, 2026-11-01)** — chỉ ảnh hưởng sân khấu 3D trang trí của S09 (V26-12) và dữ
+  liệu của 3 dòng đầu gửi đến thiết bị HV (NFR-7); cách tính, xếp hạng, các thẻ bục, tab Xếp hạng của GV và dữ liệu
+  cho 009, 011 không đổi. Phụ thuộc 001 REQ-21 (trường Giới tính) — 001 và 008 cùng được mở lại để duyệt. Sân khấu
+  không được trình đọc màn hình đọc, nên kế hoạch (plan) phải nêu cách QA quan sát được hình nhân vật nào đang dùng
+  cho từng cột để kiểm chứng AC-7.8. Khi prototype `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
 
 ## 11. Open Questions
 
 Không còn câu hỏi mở (2026-11-01). Q-1, Q-2 và Q-3 đã đóng — xem §12 (Session 2026-10-22 (điểm 30/70), Session
 2026-10-19 và Session 2026-10-29). V26-8 không mở câu hỏi mới; các giả định của phiên đó ghi ở §12 Session
 2026-11-01 (V26-8 Điểm của tôi hai cột). V26-10 không mở câu hỏi mới; xem §12 Session 2026-11-01 (V26-10 tóm tắt
-không phép tính).
+không phép tính). V26-13 không mở câu hỏi mới; các giả định ghi ở §12 Session 2026-11-01 (V26-13 hình nhân vật theo
+Giới tính) để stakeholder sửa khi duyệt.
 
 ## 12. Clarifications Log
 
@@ -750,3 +770,15 @@ Yêu cầu người dùng (stakeholder canh, nguyên văn): "section sumury đi�
 - Q: Nhãn trọng số như "TB bài tập (30%)" / "TB bài thi (70%)" trong tóm tắt có được không? → A: Không; trọng số là một phần của công thức, nên tóm tắt không có "30%" / "70%" (AC-13.5). (source: assumption — cách hiểu thận trọng của "không show công thức"; tóm tắt giữ đúng nội dung AC-11.2)
 - Q: "Thiết kế kiểu hiện đại, Dashboard thống kê, bỏ nền xanh đen, chỉ dùng viền theo section" có đổi AC nào không? → A: Không; đó là cách trình bày (các giá trị của AC-11.2 dạng ô số liệu nền trắng có viền, không nền xanh đen) — áp cho tóm tắt S09 và thẻ lớp S02 (003), ghi ở quyết định V26-10; không thêm biểu đồ hay chỉ số mới (§9). (source: user canh 2026-11-01)
 - Q: Tab Xếp hạng của GV có đổi không? → A: Không; GV vẫn có cột TB bài tập, TB bài thi, Điểm xếp hạng và "Cách tính điểm" (AC-10.1, AC-13.1). (source: assumption — yêu cầu chỉ nói về phần tóm tắt điểm của HV)
+
+### Session 2026-11-01 (V26-13 hình nhân vật theo Giới tính)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "nhân vật chibi sẽ có 2 hình dạng làm nam và nữ. Dựa vào giới tính của profile user mà xác định render mô hình nhân vật cho đúng". Phiên chạy không tương tác (headless): điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt. Thêm AC-7.8 cuối REQ-7; sửa NFR-7; §8, §9, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ; sân khấu 3D vẫn là trình bày theo V26-12 (không AC cho sân khấu, tư thế, cúp hay huy chương). Trường Giới tính được thêm ở 001 (REQ-21, AC-16.6). Quyết định V26-13 trong `docs/steering/decisions.md`.
+
+- Q: Nhân vật nào dùng hình nam / nữ? → A: Nhân vật trên cột của mỗi HV thuộc 3 dòng đầu danh sách xếp hạng (các HV đứng trên bục theo V26-12): Nam → hình nam, Nữ → hình nữ (AC-7.8). (source: user canh 2026-11-01)
+- Q: HV chưa đặt Giới tính thì sao? → A: Hình nhân vật mặc định, không mang nét nam hay nữ rõ rệt; áp cho mọi HV có trước V26-13 (AC-7.8, §8). (source: assumption — Giới tính là tùy chọn (001 AC-21.5); không đoán Giới tính từ họ tên)
+- Q: Giới tính lấy từ đâu? → A: Trường "Giới tính" của tài khoản HV do GV đặt (001 REQ-21), vì 011 chưa được xây dựng (§10). (source: assumption — thay đổi nhỏ nhất dùng được ngay; 001 là chủ dữ liệu HV)
+- Q: Gửi Giới tính của bạn cùng lớp đến thiết bị HV có vi phạm NFR-7 không? → A: Có nếu giữ nguyên, nên NFR-7 được sửa: cho phép thêm đúng Giới tính (Nam / Nữ / chưa đặt) của 3 dòng đầu, không của HV từ dòng thứ 4 trở đi; Giới tính không bao giờ hiển thị dưới dạng chữ trên S09 (NFR-7, 001 AC-16.6). (source: assumption — tối thiểu dữ liệu chia sẻ; chỉ HV có nhân vật mới cần Giới tính)
+- Q: Đồng hạng làm nhiều hơn 3 HV có hạng 1–3 thì sao? → A: Chỉ 3 dòng đầu theo thứ tự hiển thị (AC-6.2) có nhân vật như V26-12; tư thế, cúp, huy chương theo hạng không đổi (§8). (source: assumption — giữ nguyên bố cục 3 cột của V26-12)
+- Q: Tư thế, cúp, huy chương hay chuyển động có khác giữa hình nam và nữ không? → A: Không; chỉ hình nhân vật khác, phần còn lại theo hạng như V26-12 (AC-7.8). (source: assumption — yêu cầu chỉ nói về "2 hình dạng")
+- Q: GV có thấy hình nhân vật hay Giới tính trên tab Xếp hạng không? → A: Không có thay đổi cho tab Xếp hạng của GV; GV xem Giới tính ở hộp thoại Sửa của T11 (001) (§9). (source: assumption — yêu cầu chỉ nói về bục của S09)

@@ -415,7 +415,7 @@ flowchart TD
         <div class="table-wrap"><table>
           <thead><tr><th class="id">#</th><th>Tác nhân</th><th>Hành động</th><th>Hệ thống phản hồi</th><th>Màn hình</th><th>AC</th></tr></thead>
           <tbody>
-            <tr><td class="id">1</td><td>GV</td><td>Ở T11 bấm “Import Excel”; chọn “Tải tệp mẫu”</td><td>Cung cấp tệp .xlsx: trang tính đầu có dòng tiêu đề “Họ tên”, “Email”, “Số điện thoại”, “Ghi chú” (cột Số điện thoại định dạng văn bản) + trang tính “Hướng dẫn”</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.1</span></td></tr>
+            <tr><td class="id">1</td><td>GV</td><td>Ở T11 bấm “Import Excel”; chọn “Tải tệp mẫu”</td><td>Cung cấp tệp .xlsx: trang tính đầu có dòng tiêu đề “Họ tên”, “Email”, “Số điện thoại”, “Ghi chú”, “Giới tính” (cột Giới tính không bắt buộc; cột Số điện thoại định dạng văn bản) + trang tính “Hướng dẫn”</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.1</span></td></tr>
             <tr><td class="id">2</td><td>GV</td><td>Điền tệp, chọn hoặc kéo thả tệp vào vùng tải lên</td><td>Từ chối cả tệp nếu không phải .xlsx đọc được hoặc lớn hơn 2 MB</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.2</span></td></tr>
             <tr><td class="id">3</td><td>Hệ thống</td><td>—</td><td>Đọc trang tính đầu; nhận diện cột theo tên tiêu đề; từ chối cả tệp nếu thiếu cột Họ tên/Email, 0 dòng hoặc hơn 500 dòng dữ liệu</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.3</span></td></tr>
             <tr><td class="id">4</td><td>Hệ thống</td><td>—</td><td>Kiểm tra từng dòng như thêm từng HV; bỏ qua dòng trống hoàn toàn; đánh dấu lỗi mọi dòng trùng Email trong tệp và dòng có Email đã được dùng; hiển thị báo cáo — chưa thêm HV nào</td><td><a class="chip screen" href="../screen-flow-design.html#T12">T12</a></td><td><span class="chip ac">AC-9.4</span> <span class="chip ac">AC-9.5</span></td></tr>
@@ -686,7 +686,7 @@ flowchart TD
         </header>
         <table>
           <tbody>
-            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">WHEN GV chọn "Tải tệp mẫu" ở T12 THE SYSTEM SHALL cung cấp một tệp .xlsx có trang tính đầu tiên chứa đúng một dòng tiêu đề "Họ tên", "Email", "Số điện thoại", "Ghi chú" (cột Số điện thoại định dạng văn bản) và một trang tính "Hướng dẫn" mô tả quy tắc của từng cột.</td></tr>
+            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">WHEN GV chọn "Tải tệp mẫu" ở T12 THE SYSTEM SHALL cung cấp một tệp .xlsx có trang tính đầu tiên chứa đúng một dòng tiêu đề "Họ tên", "Email", "Số điện thoại", "Ghi chú", "Giới tính" (cột Số điện thoại định dạng văn bản) và một trang tính "Hướng dẫn" mô tả quy tắc của từng cột.</td></tr>
             <tr id="AC-9.2"><td class="id">AC-9.2</td><td class="ears">IF tệp tải lên không đọc được dưới dạng tệp Excel .xlsx hoặc lớn hơn 2 MB THEN THE SYSTEM SHALL từ chối cả tệp, không thêm HV nào và hiển thị "Chỉ chấp nhận tệp Excel (.xlsx) tối đa 2 MB."</td></tr>
             <tr id="AC-9.3"><td class="id">AC-9.3</td><td class="ears">IF trang tính đầu tiên thiếu cột tiêu đề "Họ tên" hoặc "Email", không có dòng dữ liệu nào, hoặc có hơn 500 dòng dữ liệu THEN THE SYSTEM SHALL từ chối cả tệp, không thêm HV nào và hiển thị tương ứng "Tệp không đúng mẫu: thiếu cột Họ tên hoặc Email.", "Tệp không có dòng dữ liệu nào." hoặc "Tệp có hơn 500 dòng dữ liệu. Vui lòng chia thành nhiều tệp."</td></tr>
             <tr id="AC-9.4"><td class="id">AC-9.4</td><td class="ears">WHEN GV tải lên một tệp hợp lệ về cấu trúc THE SYSTEM SHALL kiểm tra từng dòng dữ liệu theo đúng quy tắc của AC-8.4 và AC-8.5, bỏ qua các dòng hoàn toàn trống, và hiển thị báo cáo kiểm tra gồm tổng số dòng, số dòng hợp lệ, số dòng lỗi, và với mỗi dòng lỗi: số thứ tự dòng trong tệp, Họ tên, Email và lý do lỗi — khi chưa thêm HV nào.</td></tr>
@@ -802,6 +802,7 @@ flowchart TD
             <tr id="AC-16.3"><td class="id">AC-16.3</td><td class="ears">IF một HV mở một màn hình hoặc yêu cầu một chức năng dành cho GV (T01–T21) THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và chuyển HV về S01.</td></tr>
             <tr id="AC-16.4"><td class="id">AC-16.4</td><td class="ears">IF một GV mở một màn hình dành cho HV (S01–S12) THEN THE SYSTEM SHALL không hiển thị màn hình đó và chuyển GV về T01.</td></tr>
             <tr id="AC-16.5"><td class="id">AC-16.5</td><td class="ears">IF một HV yêu cầu xem hoặc thay đổi Email, Số điện thoại, Ghi chú, trạng thái tài khoản hay mật khẩu của một HV khác THEN THE SYSTEM SHALL không thực hiện gì và hiển thị "Không tìm thấy nội dung bạn yêu cầu." như khi dữ liệu không tồn tại.</td></tr>
+            <tr id="AC-16.6"><td class="id">AC-16.6</td><td class="ears">THE SYSTEM SHALL không hiển thị và không gửi Giới tính (REQ-21) của một HV đến thiết bị của bất kỳ HV nào khác, kể cả ở S12 và danh sách thành viên lớp, ngoại trừ việc chọn hình nhân vật nam, nữ hoặc mặc định cho tối đa 3 HV đứng trên bục xếp hạng của S09 (module 008 AC-7.8, NFR-7).</td></tr>
           </tbody>
         </table>
         <div class="callout note">Xem hồ sơ bạn cùng lớp (S12) theo quy tắc riêng của module 011; S12 không bao giờ hiển thị các thông tin nêu ở AC-16.5.</div>
@@ -861,6 +862,23 @@ flowchart TD
             <tr id="AC-20.10"><td class="id">AC-20.10</td><td class="ears">IF một HV mở một màn hình T23–T27 hoặc yêu cầu một chức năng quản lý Kho nội dung tự học (module 016), kể cả bằng đường dẫn trực tiếp THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và chuyển HV về S01 như AC-16.3.</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="req" id="REQ-21">
+        <header>
+          <h3>REQ-21: Giới tính học viên (hình nhân vật trên bục xếp hạng)</h3>
+          <div class="req-meta"><span class="chip">US-5</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#T12">T12</a><a class="chip screen" href="../screen-flow-design.html#T11">T11</a><a class="chip screen" href="../screen-flow-design.html#S10">S10</a><span class="chip">V26-13 · 2026-11-01</span></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-21.1"><td class="id">AC-21.1</td><td class="ears">WHEN GV mở biểu mẫu "Thêm học viên" ở T12 hoặc hộp thoại "Sửa" của một HV ở T11 THE SYSTEM SHALL hiển thị trường không bắt buộc "Giới tính" với đúng ba lựa chọn "Chưa đặt", "Nam", "Nữ", chọn sẵn "Chưa đặt" khi thêm mới và giá trị hiện có của HV khi sửa.</td></tr>
+            <tr id="AC-21.2"><td class="id">AC-21.2</td><td class="ears">WHEN GV thêm một HV ở T12 hoặc lưu hộp thoại "Sửa" của một HV ở T11 THE SYSTEM SHALL lưu Giới tính của HV là Nam, Nữ hoặc chưa đặt đúng theo lựa chọn "Giới tính", không gửi thư và không thay đổi trạng thái tài khoản hay phiên đăng nhập của HV.</td></tr>
+            <tr id="AC-21.3"><td class="id">AC-21.3</td><td class="ears">WHEN GV tải lên ở T12 một tệp hợp lệ về cấu trúc THE SYSTEM SHALL lấy Giới tính của mỗi dòng từ cột không bắt buộc "Giới tính": giá trị "Nam" hoặc "Nữ" (không phân biệt chữ hoa/chữ thường, bỏ khoảng trắng đầu và cuối) là Nam hoặc Nữ, còn ô trống hoặc tệp không có cột "Giới tính" là chưa đặt.</td></tr>
+            <tr id="AC-21.4"><td class="id">AC-21.4</td><td class="ears">IF ô "Giới tính" của một dòng trong tệp Excel có giá trị khác "Nam", "Nữ" hoặc trống THEN THE SYSTEM SHALL đánh dấu lỗi dòng đó trong báo cáo kiểm tra (AC-9.4) với lý do "Giới tính chỉ nhận Nam, Nữ hoặc để trống." và không thêm HV của dòng đó.</td></tr>
+            <tr id="AC-21.5"><td class="id">AC-21.5</td><td class="ears">THE SYSTEM SHALL coi Giới tính là chưa đặt với mọi HV đã có trước khi có trường này, và không bao giờ yêu cầu Giới tính để thêm, nhập, kích hoạt, sửa, đăng nhập hay dùng bất kỳ chức năng nào.</td></tr>
+            <tr id="AC-21.6"><td class="id">AC-21.6</td><td class="ears">WHEN HV mở S10 "Hồ sơ của tôi" THE SYSTEM SHALL hiển thị Giới tính của chính HV là "Nam", "Nữ" hoặc "Chưa đặt" ở dạng chỉ xem, không có thao tác nào để HV tự đổi.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout note"><strong>V26-13 (2026-11-01).</strong> Giới tính chỉ GV đặt/đổi (T12, hộp thoại Sửa ở T11, cột Excel tùy chọn); HV chỉ xem ở S10; mặc định chưa đặt; bạn cùng lớp chỉ thấy gián tiếp qua hình nhân vật nam / nữ / mặc định trên bục S09 của module <a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a> (<span class="chip ac">AC-16.6</span>). Các lựa chọn này là giả định của phiên headless — xem spec.md §12 Session 2026-11-01 (V26-13).</div>
       </div>
     </section>
 

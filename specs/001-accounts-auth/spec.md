@@ -2,12 +2,13 @@
 id: 001
 slug: accounts-auth
 title: Accounts and Authentication
-status: implementing
+status: clarified
 branch: feat/001-accounts-auth
 created: 2026-10-18
 updated: 2026-10-23
-approved_by: Tên
-approved_at: 2026-10-23
+approved_by:
+approved_at:
+reopened_reason: V26-13 gender for podium figures
 ---
 
 # Accounts and Authentication — Tài khoản & Xác thực
@@ -166,7 +167,7 @@ SAT cần một cổng vào duy nhất và an toàn cho hai vai trò: Giáo viê
 
 <!-- Story: US-4 · Priority: P1 · Screens: T12 (tab Import Excel) -->
 
-- AC-9.1: WHEN GV chọn "Tải tệp mẫu" ở T12 THE SYSTEM SHALL cung cấp một tệp .xlsx có trang tính đầu tiên chứa đúng một dòng tiêu đề "Họ tên", "Email", "Số điện thoại", "Ghi chú" (cột Số điện thoại định dạng văn bản) và một trang tính "Hướng dẫn" mô tả quy tắc của từng cột.
+- AC-9.1: WHEN GV chọn "Tải tệp mẫu" ở T12 THE SYSTEM SHALL cung cấp một tệp .xlsx có trang tính đầu tiên chứa đúng một dòng tiêu đề "Họ tên", "Email", "Số điện thoại", "Ghi chú", "Giới tính" (cột Số điện thoại định dạng văn bản) và một trang tính "Hướng dẫn" mô tả quy tắc của từng cột.
 - AC-9.2: IF tệp tải lên không đọc được dưới dạng tệp Excel .xlsx hoặc lớn hơn 2 MB THEN THE SYSTEM SHALL từ chối cả tệp, không thêm HV nào và hiển thị "Chỉ chấp nhận tệp Excel (.xlsx) tối đa 2 MB."
 - AC-9.3: IF trang tính đầu tiên thiếu cột tiêu đề "Họ tên" hoặc "Email", không có dòng dữ liệu nào, hoặc có hơn 500 dòng dữ liệu THEN THE SYSTEM SHALL từ chối cả tệp, không thêm HV nào và hiển thị tương ứng "Tệp không đúng mẫu: thiếu cột Họ tên hoặc Email.", "Tệp không có dòng dữ liệu nào." hoặc "Tệp có hơn 500 dòng dữ liệu. Vui lòng chia thành nhiều tệp."
 - AC-9.4: WHEN GV tải lên một tệp hợp lệ về cấu trúc THE SYSTEM SHALL kiểm tra từng dòng dữ liệu theo đúng quy tắc của AC-8.4 và AC-8.5, bỏ qua các dòng hoàn toàn trống, và hiển thị báo cáo kiểm tra gồm tổng số dòng, số dòng hợp lệ, số dòng lỗi, và với mỗi dòng lỗi: số thứ tự dòng trong tệp, Họ tên, Email và lý do lỗi — khi chưa thêm HV nào.
@@ -241,6 +242,7 @@ SAT cần một cổng vào duy nhất và an toàn cho hai vai trò: Giáo viê
 - AC-16.3: IF một HV mở một màn hình hoặc yêu cầu một chức năng dành cho GV (T01–T21) THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và chuyển HV về S01.
 - AC-16.4: IF một GV mở một màn hình dành cho HV (S01–S12) THEN THE SYSTEM SHALL không hiển thị màn hình đó và chuyển GV về T01.
 - AC-16.5: IF một HV yêu cầu xem hoặc thay đổi Email, Số điện thoại, Ghi chú, trạng thái tài khoản hay mật khẩu của một HV khác THEN THE SYSTEM SHALL không thực hiện gì và hiển thị "Không tìm thấy nội dung bạn yêu cầu." như khi dữ liệu không tồn tại.
+- AC-16.6: THE SYSTEM SHALL không hiển thị và không gửi Giới tính (REQ-21) của một HV đến thiết bị của bất kỳ HV nào khác, kể cả ở S12 và danh sách thành viên lớp, ngoại trừ việc chọn hình nhân vật nam, nữ hoặc mặc định cho tối đa 3 HV đứng trên bục xếp hạng của S09 (module 008 AC-7.8, NFR-7).
 
 > Xem hồ sơ bạn cùng lớp (S12) theo quy tắc riêng của module 011; S12 không bao giờ hiển thị các thông tin nêu ở AC-16.5.
 
@@ -283,6 +285,17 @@ SAT cần một cổng vào duy nhất và an toàn cho hai vai trò: Giáo viê
 - AC-20.9: IF HV chọn "Đăng xuất" khi thiết bị còn kết quả ôn tập từ vựng chưa được lưu (012 AC-18.6) THEN THE SYSTEM SHALL thay hộp thoại xác nhận của AC-5.1 bằng cảnh báo "Còn {k} kết quả ôn tập chưa được lưu. Đăng xuất bây giờ sẽ mất các kết quả này." với nút "Ở lại" (mặc định, giữ phiên) và "Vẫn đăng xuất" (đăng xuất theo AC-5.1).
 - AC-20.10: IF một HV mở một màn hình T23–T27 hoặc yêu cầu một chức năng quản lý Kho nội dung tự học (module 016), kể cả bằng đường dẫn trực tiếp THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và chuyển HV về S01 như AC-16.3.
 
+### REQ-21: Giới tính học viên (hình nhân vật trên bục xếp hạng)
+
+<!-- Story: US-5 · Priority: P2 · Screens: T12 (Thêm học viên, Import Excel), T11 (hộp thoại Sửa), S10 · Thêm 2026-11-01 (V26-13) -->
+
+- AC-21.1: WHEN GV mở biểu mẫu "Thêm học viên" ở T12 hoặc hộp thoại "Sửa" của một HV ở T11 THE SYSTEM SHALL hiển thị trường không bắt buộc "Giới tính" với đúng ba lựa chọn "Chưa đặt", "Nam", "Nữ", chọn sẵn "Chưa đặt" khi thêm mới và giá trị hiện có của HV khi sửa.
+- AC-21.2: WHEN GV thêm một HV ở T12 hoặc lưu hộp thoại "Sửa" của một HV ở T11 THE SYSTEM SHALL lưu Giới tính của HV là Nam, Nữ hoặc chưa đặt đúng theo lựa chọn "Giới tính", không gửi thư và không thay đổi trạng thái tài khoản hay phiên đăng nhập của HV.
+- AC-21.3: WHEN GV tải lên ở T12 một tệp hợp lệ về cấu trúc THE SYSTEM SHALL lấy Giới tính của mỗi dòng từ cột không bắt buộc "Giới tính": giá trị "Nam" hoặc "Nữ" (không phân biệt chữ hoa/chữ thường, bỏ khoảng trắng đầu và cuối) là Nam hoặc Nữ, còn ô trống hoặc tệp không có cột "Giới tính" là chưa đặt.
+- AC-21.4: IF ô "Giới tính" của một dòng trong tệp Excel có giá trị khác "Nam", "Nữ" hoặc trống THEN THE SYSTEM SHALL đánh dấu lỗi dòng đó trong báo cáo kiểm tra (AC-9.4) với lý do "Giới tính chỉ nhận Nam, Nữ hoặc để trống." và không thêm HV của dòng đó.
+- AC-21.5: THE SYSTEM SHALL coi Giới tính là chưa đặt với mọi HV đã có trước khi có trường này, và không bao giờ yêu cầu Giới tính để thêm, nhập, kích hoạt, sửa, đăng nhập hay dùng bất kỳ chức năng nào.
+- AC-21.6: WHEN HV mở S10 "Hồ sơ của tôi" THE SYSTEM SHALL hiển thị Giới tính của chính HV là "Nam", "Nữ" hoặc "Chưa đặt" ở dạng chỉ xem, không có thao tác nào để HV tự đổi.
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: p95 thời gian từ lúc gửi đăng nhập ở A01 đến khi trang đích (T01 hoặc S01) bắt đầu hiển thị ≤ 2 giây khi có 20 lượt đăng nhập mỗi giây.
@@ -300,7 +313,7 @@ SAT cần một cổng vào duy nhất và an toàn cho hai vai trò: Giáo viê
 |----------|---------|----------------------------|---------|
 | Tài khoản giáo viên | Danh tính của một GV | Họ tên, Email (định danh đăng nhập, duy nhất — Q-1), mật khẩu (không đọc lại được), ngày tạo | Sở hữu đúng 1 Workspace; có 0..n Phiên; có 0..n Liên kết đặt lại mật khẩu |
 | Workspace | Toàn bộ dữ liệu của một GV (D1) | Chủ sở hữu | 1–1 với Tài khoản giáo viên; chứa HV, Giáo trình (002), Lớp (003), Kho nội dung tự học (016, nạp Bộ nội dung mẫu HSK khi tạo workspace) và mọi dữ liệu phát sinh |
-| Học viên | Một HV do GV thêm vào workspace; có tài khoản đăng nhập từ khi được kích hoạt | Họ tên, Email (định danh đăng nhập, duy nhất — Q-1), Số điện thoại (tùy chọn), Ghi chú (tùy chọn, chỉ GV thấy), trạng thái (Chưa kích hoạt / Đang gửi email / Đã kích hoạt / Gửi email thất bại / Đã khóa), lý do gửi thất bại, trạng thái trước khi khóa, mật khẩu (chỉ có sau khi kích hoạt, không đọc lại được), nguồn mật khẩu hiện tại (do hệ thống tạo / do HV tự đặt — AC-15.5), ngày thêm, thời điểm kích hoạt, thời điểm đăng nhập gần nhất | Thuộc đúng 1 Workspace (A3); tham gia 0..n Lớp (003, kể cả khi Chưa kích hoạt); có 0..n Bài nộp (005); có hồ sơ (011); nhận 0..n Thư tài khoản |
+| Học viên | Một HV do GV thêm vào workspace; có tài khoản đăng nhập từ khi được kích hoạt | Họ tên, Email (định danh đăng nhập, duy nhất — Q-1), Số điện thoại (tùy chọn), Ghi chú (tùy chọn, chỉ GV thấy), Giới tính (tùy chọn: Nam / Nữ / chưa đặt — REQ-21; chỉ GV và chính HV thấy, bạn cùng lớp chỉ thấy gián tiếp qua hình nhân vật trên bục S09 — AC-16.6), trạng thái (Chưa kích hoạt / Đang gửi email / Đã kích hoạt / Gửi email thất bại / Đã khóa), lý do gửi thất bại, trạng thái trước khi khóa, mật khẩu (chỉ có sau khi kích hoạt, không đọc lại được), nguồn mật khẩu hiện tại (do hệ thống tạo / do HV tự đặt — AC-15.5), ngày thêm, thời điểm kích hoạt, thời điểm đăng nhập gần nhất | Thuộc đúng 1 Workspace (A3); tham gia 0..n Lớp (003, kể cả khi Chưa kích hoạt); có 0..n Bài nộp (005); có hồ sơ (011); nhận 0..n Thư tài khoản |
 | Thư tài khoản | Một thư hệ thống gửi cho HV hoặc GV | Loại (Kích hoạt / Mật khẩu mới / Đặt lại mật khẩu GV), người nhận, thời điểm, kết quả (Đang gửi / Đã nhận / Thất bại + lý do); không lưu nội dung chứa mật khẩu | Thuộc 1 Học viên hoặc 1 Tài khoản giáo viên; dùng để tính giới hạn gửi (AC-6.4, AC-18.5, AC-18.6) |
 | Phiên đăng nhập | Một lần đăng nhập trên một thiết bị/trình duyệt | Thời điểm bắt đầu, thời điểm thao tác gần nhất | Thuộc 1 tài khoản; kết thúc khi đăng xuất, hết hạn, đổi/đặt lại mật khẩu, bị khóa hoặc bị xóa |
 | Liên kết đặt lại mật khẩu | Liên kết gửi qua thư cho GV quên mật khẩu | Thời điểm tạo, hiệu lực 60 phút, trạng thái (Còn hiệu lực / Đã dùng / Hết hạn / Bị thay thế) | Thuộc 1 Tài khoản giáo viên |
@@ -362,6 +375,14 @@ SAT cần một cổng vào duy nhất và an toàn cho hai vai trò: Giáo viê
 | GV chưa đăng nhập mở đường dẫn S13 rồi đăng nhập | Về T01 (không phải S13) | AC-20.8, AC-5.5 |
 | HV có kết quả thi thử tự học nhưng chưa có Bài nộp nào | GV vẫn xóa được HV; dữ liệu tự học bị xóa cùng | AC-20.6 |
 | HV bị khóa rồi được mở khóa | Dữ liệu tự học còn nguyên, dùng tiếp | AC-20.7 |
+| GV import tệp theo mẫu cũ (4 cột, không có "Giới tính") | Tệp vẫn hợp lệ; mọi HV được thêm với Giới tính chưa đặt | AC-21.3, AC-9.3 |
+| Ô "Giới tính" trong tệp ghi "nam", " NỮ " | Nhận là Nam / Nữ (không phân biệt hoa/thường, bỏ khoảng trắng đầu/cuối) | AC-21.3 |
+| Ô "Giới tính" ghi "Nu", "M", "Female", "Khác" | Dòng lỗi "Giới tính chỉ nhận Nam, Nữ hoặc để trống."; các dòng khác không bị ảnh hưởng | AC-21.4 |
+| Một yêu cầu thêm/sửa HV gửi Giới tính ngoài ba giá trị (không qua giao diện) | Không lưu gì; báo lỗi dữ liệu không hợp lệ | AC-21.2, AC-8.5 |
+| GV đổi Giới tính của HV đang đứng trên bục S09 | HV khác thấy hình nhân vật mới ở lần tải S09 kế tiếp (008); HV không bị đăng xuất, không nhận thư | AC-21.2 |
+| GV đổi Giới tính về "Chưa đặt" | Lưu là chưa đặt; S09 dùng hình nhân vật mặc định | AC-21.2, AC-16.6 |
+| HV mở S12 của bạn cùng lớp | Không có Giới tính | AC-16.6 |
+| HV muốn đổi Giới tính của mình | Không có thao tác trên S10; nhờ GV sửa ở T11 | AC-21.6 |
 
 ## 9. Out of Scope
 
@@ -384,6 +405,7 @@ SAT cần một cổng vào duy nhất và an toàn cho hai vai trò: Giáo viê
 - (Từ 2026-10-22) Tự đăng ký công khai để dùng khu Tự học (V14 vẫn không có); GV dùng khu Tự học với tư cách người học (V15).
 - (Từ 2026-10-22) Mọi vai trò khác ngoài GV và HV — quản trị nội dung, quản trị hệ thống, đơn vị vận hành có tài khoản trong SAT (V15).
 - (Từ 2026-10-22) Nội dung, chức năng và dữ liệu của khu Tự học S13–S20 (→ 012–015) và của Kho nội dung tự học T23–T27 (→ 016).
+- (Từ 2026-11-01, V26-13) Giới tính khác "Nam" / "Nữ" (ví dụ "Khác") hay ô nhập tự do; HV tự đặt hoặc đổi Giới tính của mình; Giới tính của GV; cột, bộ lọc hay tìm kiếm theo Giới tính ở T11; hiển thị Giới tính ở S12, danh sách thành viên lớp hay bất kỳ màn hình nào của HV khác ngoài hình nhân vật trên bục S09 (008); dùng Giới tính cho cách xưng hô trong thư, thống kê hay bất kỳ mục đích nào khác.
 
 ### Removed (2026-10-22, V15)
 
@@ -416,6 +438,7 @@ Mã bị bỏ không dùng lại:
 - Tài khoản GV không thể bị khóa/xóa bởi ai trong MVP (không có super-admin — D1); chỉ có tạm khóa đăng nhập tự động (REQ-4).
 - (Từ 2026-10-22, V15) Chỉ có hai vai trò GV và HV; không có tài khoản quản trị nào ngoài GV (vai trò QTND của V14 đã bỏ).
 - (Từ 2026-10-22, V15) Mục "Tự học" mở S13 chỉ cho HV đã kích hoạt, không bị khóa, với nội dung Kho tự học của workspace của HV; GV có mục "Kho tự học" → T23 và không vào được S13–S20 (A05); dữ liệu tự học riêng tư, xóa trong vòng 24 giờ khi HV bị xóa, không phải Bài nộp (REQ-20).
+- (Từ 2026-11-01, V26-13) Giới tính HV là trường tùy chọn của tài khoản HV do 001 giữ (vì 011 chưa được xây dựng): chỉ GV đặt/đổi (T12, hộp thoại Sửa ở T11, cột Excel tùy chọn); HV chỉ xem ở S10; mặc định chưa đặt; chỉ dùng để chọn hình nhân vật trên bục S09 (008 AC-7.8) (REQ-21, AC-16.6; chi tiết ở §12).
 
 **Phụ thuộc:**
 
@@ -423,6 +446,7 @@ Mã bị bỏ không dùng lại:
 - **005 Bài tập:** cung cấp sự thật nghiệp vụ "HV đã có Bài nộp" cho quy tắc xóa (AC-13.2, AC-13.3); quyết định cách xử lý lượt làm đang dở khi phiên của HV bị kết thúc.
 - **008 Điểm & Xếp hạng, 009 Dashboard:** quyết định cách hiển thị HV Đã khóa và HV Chưa kích hoạt trên bảng xếp hạng, dashboard và T15 (dữ liệu của HV Đã khóa được giữ nguyên — AC-12.2).
 - **011 Hồ sơ học viên:** sở hữu S10 "Hồ sơ của tôi" và S12; dùng quy tắc đổi mật khẩu của REQ-15 và AC-2.3/AC-2.4 ở S10; dùng thông tin "HV còn dùng mật khẩu do hệ thống tạo" (AC-15.5) cho gợi ý đổi mật khẩu (011 AC-4.5); cung cấp ảnh đại diện HV hiển thị ở T11 (AC-11.1); quyết định việc GV gỡ ảnh không phù hợp. Thư kích hoạt nhắc tới mục "Hồ sơ của tôi" (AC-17.1).
+- **008 Điểm & Xếp hạng (từ 2026-11-01, V26-13):** dùng Giới tính (Nam / Nữ / chưa đặt) của tối đa 3 HV đứng trên bục S09 để chọn hình nhân vật nam, nữ hoặc mặc định (008 AC-7.8, NFR-7); không hiển thị Giới tính dưới dạng chữ. **011** khi được xây dựng tiếp quản S10 phải giữ AC-21.6 (chỉ xem) cho tới khi có thay đổi spec. Các ca kiểm thử của AC-9.1 (tệp mẫu 4 cột) cần cập nhật theo tệp mẫu 5 cột.
 - **Mọi module 002–011:** áp dụng quy tắc cô lập và phân quyền của REQ-16 cho dữ liệu của mình; màn hình A05 "Không tìm thấy nội dung bạn yêu cầu." dùng chung.
 - **012 Từ vựng thông minh (từ 2026-10-22):** sở hữu S13 "Tự học" — đích của mục "Tự học" của HV (AC-20.1); 012–015 áp dụng quyền dùng (chỉ HV, nội dung kho của workspace của HV — AC-20.3), việc chặn GV (AC-20.4) và quy tắc riêng tư của REQ-20 cho S13–S20 và dữ liệu tự học, và xóa dữ liệu tự học khi HV bị xóa (AC-20.6).
 - **016 Kho nội dung tự học (từ 2026-10-22, V15):** sở hữu T23–T27 — đích của mục "Kho tự học" của GV (AC-20.2); nạp Bộ nội dung mẫu HSK cho workspace mới tạo ở AC-1.1; áp dụng quy tắc cô lập workspace (REQ-16) cho mục kho; HV mở T23–T27 → S01 (AC-20.10).
@@ -432,6 +456,7 @@ Mã bị bỏ không dùng lại:
 ## 11. Open Questions
 
 - Q-1 đã đóng 2026-10-23: Email duy nhất trên toàn hệ thống (xem §12).
+- V26-13 (2026-11-01) không mở câu hỏi mới; các giả định (ai đặt Giới tính, HV chỉ xem, giá trị Excel, quyền riêng tư) ghi ở §12 Session 2026-11-01 (V26-13) để stakeholder sửa khi duyệt.
 
 ## 12. Clarifications Log
 
@@ -530,3 +555,16 @@ Quyết định của bên liên quan ngày 2026-10-22: prototype `specs/screen-
 ### Session 2026-10-23 (chốt Q-1)
 
 - Q: Email phải duy nhất trong phạm vi nào (Q-1)? → A: **Duy nhất trên toàn hệ thống**, giữa mọi GV và HV (kể cả HV "Chưa kích hoạt"); A01 chỉ cần Email + mật khẩu; một người học với hai GV dùng hai Email khác nhau; thông báo "Email này đã được sử dụng." không lộ Email thuộc workspace nào. Q-1 đóng. (source: stakeholder 2026-10-23)
+
+### Session 2026-11-01 (V26-13 — Giới tính cho hình nhân vật trên bục xếp hạng)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "nhân vật chibi sẽ có 2 hình dạng làm nam và nữ. Dựa vào giới tính của profile user mà xác định render mô hình nhân vật cho đúng". Trước đó không có trường Giới tính ở bất kỳ đâu; 011 (hồ sơ HV) chưa được xây dựng nên trường thuộc tài khoản HV của module này. Phiên chạy không tương tác (headless): mọi điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt. Sửa AC-9.1 tại chỗ (giữ mã); thêm AC-16.6 và REQ-21 (AC-21.1 – AC-21.6); cập nhật §7, §8, §9, §10, §11. Không đánh số lại; không AC nào bị bỏ. Quyết định V26-13 trong `docs/steering/decisions.md`; phía hiển thị ở 008 (AC-7.8, NFR-7).
+
+- Q: Giới tính lấy từ đâu khi 011 chưa có? → A: Trường tùy chọn "Giới tính" của tài khoản HV do 001 giữ, giá trị Nam / Nữ / chưa đặt (REQ-21). (source: user canh 2026-11-01 "giới tính của profile user"; đặt ở 001: assumption — thay đổi nhỏ nhất dùng được ngay, 001 là chủ dữ liệu HV và đang được xây dựng)
+- Q: Có giá trị nào ngoài Nam / Nữ không? → A: Không; chỉ "Nam", "Nữ" hoặc để trống ("Chưa đặt" trên giao diện) (AC-21.1, §9). (source: user canh 2026-11-01 "2 hình dạng làm nam và nữ"; giá trị "chưa đặt" và hình nhân vật mặc định: assumption — HV cũ và HV không muốn khai báo vẫn phải có hình nhân vật)
+- Q: Ai đặt và đổi Giới tính? → A: Chỉ GV: ở biểu mẫu "Thêm học viên" (T12), hộp thoại "Sửa" ở T11 và cột Excel tùy chọn "Giới tính" (AC-21.1 – AC-21.4). (source: assumption — giống Họ tên, Email, Số điện thoại mà GV quản lý (AC-11.6, Session 2026-10-20: S10 chỉ xem trừ đổi mật khẩu); ít đường ghi dữ liệu nhất)
+- Q: HV có tự đổi Giới tính ở trang tài khoản (S10) không? → A: Không; HV chỉ xem Giới tính của mình ở S10 ("Nam", "Nữ" hoặc "Chưa đặt") và nhờ GV sửa (AC-21.6). (source: assumption — phương án thận trọng: giữ quy tắc hiện có "HV không tự sửa thông tin cá nhân" cho tới khi 011 quyết định khác bằng một thay đổi spec; stakeholder có thể đổi thành "HV tự đổi" khi duyệt)
+- Q: Tệp Excel nhận giá trị nào? → A: Cột "Giới tính" có trong tệp mẫu (AC-9.1) nhưng không bắt buộc: "Nam" / "Nữ" không phân biệt hoa/thường, bỏ khoảng trắng đầu/cuối; ô trống hoặc tệp mẫu cũ không có cột → chưa đặt; giá trị khác (kể cả "Nu" không dấu) → dòng lỗi "Giới tính chỉ nhận Nam, Nữ hoặc để trống." (AC-21.3, AC-21.4). (source: assumption — tệp mẫu cũ vẫn dùng được; chỉ nhận đúng chữ có dấu để tránh đoán sai)
+- Q: HV đã có thì sao? → A: Giới tính chưa đặt, không bắt buộc bổ sung; Giới tính không bao giờ chặn thêm, nhập, kích hoạt, sửa, đăng nhập hay chức năng nào (AC-21.5). (source: assumption — không làm gián đoạn HV đang học)
+- Q: Ai thấy Giới tính? → A: GV của workspace (hộp thoại Sửa) và chính HV (S10). HV khác không bao giờ thấy hay nhận Giới tính dưới dạng chữ, kể cả ở S12 và danh sách thành viên lớp; ngoại lệ duy nhất là việc chọn hình nhân vật nam / nữ / mặc định cho tối đa 3 HV đứng trên bục S09 (008 AC-7.8, NFR-7) (AC-16.6). Không có cột, bộ lọc hay tìm kiếm theo Giới tính ở T11 (§9). (source: user canh 2026-11-01 cho việc dùng trên bục; phần còn lại: assumption — tối thiểu dữ liệu cá nhân chia sẻ, Hiến chương V)
+- Q: Đổi Giới tính có gửi thư, đăng xuất HV hay ghi giá trị vào nhật ký không? → A: Không gửi thư, không đổi trạng thái hay phiên (AC-21.2); thao tác sửa vẫn được ghi nhật ký như mọi lần "sửa HV" (NFR-6) nhưng không chứa giá trị Giới tính. (source: assumption — Giới tính là dữ liệu cá nhân, Hiến chương V/VI không ghi PII vào nhật ký)
