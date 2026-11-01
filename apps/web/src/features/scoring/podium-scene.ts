@@ -1,11 +1,13 @@
 /**
- * The 3D stage of S09 "Xếp hạng" (V26-12, V26-14, V26-16 … V26-19): every HV counted in N as their own chibi figure (011
- * "Nhân vật của tôi", else the default) — the first three rows on podium blocks 2–1–3 (rank 1 holds a gold cup and jumps,
- * ranks 2 and 3 wear a medal and clap), everyone else standing around and behind the podium in class-join order (AC-7.8 …
- * AC-7.12). Drawn on a transparent canvas over the page tone; depth from layered shadows; the words 祝贺 · 恭喜 · 光荣 ·
- * 荣誉 float in an arch over the podium. Decorative only: names, avatars, scores and medals are HTML labels that `Podium`
- * places from the anchors this module reports. Crowd figures are each baked into one mesh (one draw call, 008 NFR-9); a
- * watchdog stops the animation after 3 s under 20 fps (AC-7.14). Loaded lazily (NFR-2). Colours come from tokens.
+ * The 3D stage of S09 "Xếp hạng" (V26-12 … V26-20): a community of chibi figures — every HV counted in N as their own
+ * figure (011 "Nhân vật của tôi", else the default) — celebrating the top 3. The first three rows stand on podium blocks
+ * 2–1–3 (rank 1 holds a gold cup and jumps, ranks 2 and 3 wear a medal and clap); everyone else stands in rings all around
+ * the podium, facing it and cheering (AC-7.8 … AC-7.12). The camera turns around the podium ("đa góc"): slowly by itself
+ * while playing, by dragging, and zooms with the wheel / a pinch. Drawn on a transparent canvas over the page tone; depth
+ * from layered shadows; the words 祝贺 · 恭喜 · 光荣 · 荣誉 float in an arch over the podium, turned to the camera.
+ * Decorative only: names, avatars, scores and medals are HTML labels this module keeps over the heads. Crowd figures are
+ * baked into one mesh per frame of animation (one draw call, 008 NFR-9); a watchdog stops the animation after 3 s under
+ * 20 fps (AC-7.14). Loaded lazily (NFR-2). Colours come from tokens.
  */
 import type { DrawableFigure } from '@sat/shared';
 import {
@@ -38,6 +40,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   type ChibiFigureObject,
   type ChibiPalette,
+  type ChibiPose,
   buildFigure,
   readChibiPalette,
   toonRamp,
@@ -72,17 +75,18 @@ const TAU = Math.PI * 2;
 /** Podium columns left → right: 2nd, 1st, 3rd. */
 const BLOCK_H = [0.8, 1.15, 0.55] as const;
 const DEFAULT_RANK = [2, 1, 3] as const;
-/** Visible height at the podium plane (world units); the width follows the canvas. */
-const VIEW_H = 7.4;
 /** The arch of words: its depth (radius and height follow the podium width and the labels). */
 const ARCH_Z = -1.2;
 /** How much the arch curves: height from the end words to the middle words (world units, before fitting). */
 const ARCH_RISE = 1.05;
 const ARCH_BOB = 0.08;
-/** Height of a label over a head incl. its tip, plus a small gap (px). */
-const LABEL_PX = 92;
 const FOV = 30;
-const MAX_SPACING = 3.4;
+/** Distance between podium columns (world units). */
+const SPACING = 2.7;
+/** Crowd figures are a little smaller than the honoured three. */
+const CROWD_SCALE = 0.78;
+/** Height of the lowest word of the arch over the floor. */
+const ARCH_LOW = 4.85;
 const JUMP = 0.55;
 const FIGURE_TOP = 2.3;
 /** AC-7.14: below this frame rate for this long the animation stops. */
@@ -128,8 +132,13 @@ const css = (c: Color) => `#${c.getHexString()}`;
  * One crowd figure as a single mesh: every part's geometry, moved to the figure's space and coloured by its material,
  * merged into one vertex-coloured geometry (one draw call). Built once per distinct figure and shared.
  */
-function bakeFigure(p: Palette, ramp: Texture, f: DrawableFigure): BufferGeometry | null {
-  const fig = buildFigure(p, ramp, f, { pose: 'idle', lowDetail: true });
+function bakeFigure(
+  p: Palette,
+  ramp: Texture,
+  f: DrawableFigure,
+  pose: ChibiPose = 'idle',
+): BufferGeometry | null {
+  const fig = buildFigure(p, ramp, f, { pose, lowDetail: true });
   fig.root.updateMatrixWorld(true);
   const parts: BufferGeometry[] = [];
   const inv = new Matrix4().copy(fig.root.matrixWorld).invert();
@@ -168,30 +177,6 @@ function disposeObject(root: Object3D, keep?: Texture): void {
       m.dispose();
     }
   });
-}
-
-/**
- * Crowd places around and behind the podium (AC-7.10): half-ellipse rows behind it, nearest first, the first slots of each
- * row at the sides. `spacing` is the podium column distance.
- */
-function crowdSlots(count: number, spacing: number): { x: number; z: number }[] {
-  const out: { x: number; z: number }[] = [];
-  const gap = 1.05;
-  for (let row = 0; out.length < count; row += 1) {
-    const rx = spacing * 1.85 + row * 1.15;
-    const rz = 2.4 + row * 1.1;
-    // arc length of the half-ellipse ≈ π · √((rx² + rz²) / 2)
-    const n = Math.max(3, Math.floor((Math.PI * Math.sqrt((rx * rx + rz * rz) / 2)) / gap));
-    const row0: { x: number; z: number; d: number }[] = [];
-    for (let i = 0; i < n; i += 1) {
-      const a = Math.PI * (0.04 + (0.92 * i) / (n - 1));
-      row0.push({ x: rx * Math.cos(a), z: -0.6 - rz * Math.sin(a), d: Math.abs(Math.cos(a)) });
-    }
-    // sides first, then towards the middle (the middle of a row hides behind the podium)
-    row0.sort((a, b) => b.d - a.d || a.x - b.x);
-    for (const s of row0) if (out.length < count) out.push({ x: s.x, z: s.z });
-  }
-  return out;
 }
 
 /** sRGB "r, g, b" of a token colour, for canvas paint. */
@@ -245,9 +230,12 @@ function makeSpace(p: Palette) {
     ['光荣', p.brand, p.brandStrong],
     ['荣誉', p.medal[0], p.medalInk],
   ] as const;
+  // the arch and the words' floor shadows turn together to face the camera (`face`)
+  const pivot = new Group();
+  group.add(pivot);
   const arch = new Group();
   arch.position.z = ARCH_Z;
-  group.add(arch);
+  pivot.add(arch);
   const words = specs.map(([text, face, depth], i) => {
     const word = new Mesh(
       new PlaneGeometry(1.7, 0.85),
@@ -300,36 +288,23 @@ function makeSpace(p: Palette) {
     word.add(cast);
     arch.add(word);
     const shadow = shadowBlob(p.ink, 0.24);
-    group.add(shadow);
+    pivot.add(shadow);
     return { word, shadow, i, ph: i * 0.9 };
   });
 
   let radius = 6;
-  let wordScale = 1;
+  const wordScale = 1;
   let centreY = 0;
   /**
-   * Place the podium shadow and the arch. The arch spans the three podium blocks: the first and last words line up with
-   * the outer edges of blocks 2 and 3 (`podiumHalf` = half the podium width at z = 0), the four words evenly spaced in
-   * angle. All words stay between `room.bottom` (just above the highest label) and `room.top` (the top edge), in world
-   * y at the arch's depth. `halfAt(z)` = visible half-width at z.
+   * Place the podium shadow and the arch over the podium: the first and last words line up with the outer edges of blocks
+   * 2 and 3 (`podiumHalf`), the four words evenly spaced along a gentle curve whose lowest words sit at ARCH_LOW.
    */
-  const layout = (
-    spacing: number,
-    podiumHalf: number,
-    halfAt: (z: number) => number,
-    room: { bottom: number; top: number },
-  ) => {
-    honour.scale.set(spacing * 3.7, 4.2, 1);
+  const layout = (spacing: number, podiumHalf: number) => {
+    honour.scale.set(spacing * 4.6, 6.4, 1);
     honour.position.z = 0.2;
-    const depth = halfAt(ARCH_Z) / halfAt(0); // things further back look smaller: widen to match on screen
-    const half = halfAt(ARCH_Z);
-    wordScale = half < 5 ? 0.72 : 1;
-    const wordHalfH = 0.43 * wordScale + ARCH_BOB;
     const wordHalfW = 0.85 * wordScale;
-    const endX = Math.min(podiumHalf * depth - wordHalfW, half - wordHalfW - 0.15);
-    const low = room.bottom + wordHalfH;
-    const high = room.top - wordHalfH;
-    const rise = Math.max(Math.min(ARCH_RISE * wordScale, high - low), 0.25);
+    const endX = podiumHalf - wordHalfW;
+    const rise = ARCH_RISE * wordScale;
     // radius and angle step so that the end words sit at ±endX and the middle words `rise` higher
     const riseFor = (r: number) => {
       const st = Math.asin(Math.min(endX / r, 1)) / 1.5;
@@ -345,7 +320,7 @@ function makeSpace(p: Palette) {
     radius = (lo + hi) / 2;
     const step = riseFor(radius).st;
     const end = Math.PI / 2 - 1.5 * step;
-    centreY = low - radius * Math.sin(end);
+    centreY = ARCH_LOW - radius * Math.sin(end);
     arch.position.y = centreY;
     for (const w of words) {
       const angle = Math.PI / 2 + (1.5 - w.i) * step;
@@ -355,6 +330,10 @@ function makeSpace(p: Palette) {
       w.word.scale.setScalar(wordScale);
       w.shadow.position.set(x, 0.003, ARCH_Z + 0.3);
     }
+  };
+  /** Turns the arch to the camera at azimuth `az` around the podium. */
+  const face = (az: number) => {
+    pivot.rotation.y = az;
   };
 
   const tick = (t: number) => {
@@ -370,7 +349,7 @@ function makeSpace(p: Palette) {
     }
   };
   tick(0);
-  return { group, layout, tick };
+  return { group, layout, tick, face };
 }
 
 interface Confetto {
@@ -380,9 +359,34 @@ interface Confetto {
 }
 
 /**
- * Draws the stage into `host`: podium columns 2nd–1st–3rd (`columns[i]`, null for an empty column), the crowd in class-join
- * order around them, the arch of words and confetti. `onAnchors` receives the label points after every layout; `onStall`
- * is called when the animation stopped itself for running too slowly (AC-7.14).
+ * Crowd places in rings around the podium (V26-20, "đa góc"): nearest ring first, evenly spaced, leaving an aisle in
+ * front of the podium; each figure faces the podium. Order = class-join order (AC-7.11).
+ */
+function crowdSlots(count: number): { x: number; z: number; ry: number }[] {
+  const out: { x: number; z: number; ry: number }[] = [];
+  const gap = 1.05;
+  const aisle = 0.36; // half-angle (rad) kept free in front of the podium
+  for (let ring = 0; out.length < count; ring += 1) {
+    const r = 4.7 + ring * 1.2;
+    const usable = TAU - 2 * aisle;
+    const n = Math.max(4, Math.floor((usable * r) / gap));
+    const shift = (ring % 2) * 0.5;
+    for (let i = 0; i < n && out.length < count; i += 1) {
+      const a = aisle + (usable * (i + 0.5 + shift)) / n; // angle from +z (the front)
+      const x = r * Math.sin(a);
+      const z = r * Math.cos(a) * 0.82; // a slightly flattened ring reads better from the elevated camera
+      out.push({ x, z, ry: Math.atan2(-x, -z) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Draws the stage into `host`: podium columns 2nd–1st–3rd (`columns[i]`, null for an empty column), the community of
+ * every other HV in rings around it, the arch of words and confetti. The camera turns around the podium (slowly by itself
+ * while playing; drag to turn, wheel / pinch to zoom). Each frame the scene places the label elements `labels()` returns
+ * (podium labels by column, the viewer's "Bạn") over the heads. `onReady` fires after the first layout; `onStall` when the
+ * animation stopped itself for running too slowly (AC-7.14).
  */
 export function mountPodium(
   host: HTMLElement,
@@ -390,7 +394,8 @@ export function mountPodium(
   crowd: readonly CrowdMember[],
   options: {
     playing: boolean;
-    onAnchors: (anchors: StageAnchors) => void;
+    labels: () => { podium: (HTMLElement | null)[]; me: HTMLElement | null };
+    onReady: () => void;
     onStall?: () => void;
   },
 ): PodiumHandle {
@@ -401,25 +406,23 @@ export function mountPodium(
   renderer.shadowMap.type = VSMShadowMap;
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute('aria-hidden', 'true');
+  renderer.domElement.style.touchAction = 'none';
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
-  const dist = VIEW_H / (2 * Math.tan(((FOV / 2) * Math.PI) / 180));
-  const LOOK_Y = 3.05;
-  camera.position.set(0, 4, dist);
-  camera.lookAt(0, LOOK_Y, 0);
+  const camera = new PerspectiveCamera(FOV, 1, 0.1, 200);
+  const target = new Vector3(0, 2.45, 0);
 
   scene.add(new HemisphereLight(p.paper, p.paperSide, 1.6));
   const sun = new DirectionalLight(p.paper, 1.7);
-  sun.position.set(-4, 9, 6);
+  sun.position.set(-6, 14, 9);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -14;
-  sun.shadow.camera.right = 14;
-  sun.shadow.camera.top = 10;
-  sun.shadow.camera.bottom = -12;
-  sun.shadow.camera.far = 40;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -16;
+  sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16;
+  sun.shadow.camera.bottom = -16;
+  sun.shadow.camera.far = 60;
   sun.shadow.bias = -0.0006;
   sun.shadow.radius = 14;
   sun.shadow.blurSamples = 20;
@@ -432,13 +435,15 @@ export function mountPodium(
   const toon = (color: Color) => new MeshToonMaterial({ color, gradientMap: ramp });
   const side = toon(p.paperSide);
   const front = toon(p.paper);
+  const blockW = SPACING * 0.92;
 
   // one column = block + number + figure
   const cols = BLOCK_H.map((h, i) => {
     const c = columns[i] ?? null;
     const label = c?.rank ?? DEFAULT_RANK[i] ?? i + 1;
     const col = new Group();
-    const block = mesh(new BoxGeometry(1, 1, 1), [
+    col.position.x = (i - 1) * SPACING;
+    const block = mesh(new BoxGeometry(blockW, h, 1.5), [
       side,
       side,
       toon(medalColor(p, label)),
@@ -447,6 +452,7 @@ export function mountPodium(
       side,
     ]);
     block.receiveShadow = true;
+    block.position.y = h / 2;
     const number = new Mesh(
       new PlaneGeometry(0.62, 0.62),
       new MeshBasicMaterial({
@@ -460,9 +466,10 @@ export function mountPodium(
         }),
       }),
     );
-    // contact shadow, darker under the honour block
+    number.position.set(0, Math.max(h - 0.38, h / 2), 0.751);
     const contact = shadowBlob(p.ink, c?.rank === 1 ? 0.42 : 0.34);
-    contact.position.y = 0.005;
+    contact.scale.set(blockW * 1.35, 2.5, 1);
+    contact.position.set(0.18, 0.005, 0.1);
     col.add(contact, block, number);
     let figure: ChibiFigureObject | null = null;
     if (c) {
@@ -471,117 +478,193 @@ export function mountPodium(
         medal: c.rank === 1 ? null : c.rank === 2 ? 2 : 3,
         phase: i * 0.37,
       });
+      figure.root.position.y = h;
       figure.root.rotation.y = i === 0 ? 0.28 : i === 2 ? -0.28 : 0;
       col.add(figure.root);
     }
     scene.add(col);
-    return { h, col, block, contact, number, figure, rank: c?.rank ?? null, scale: 1 };
+    return { h, col, figure, rank: c?.rank ?? null };
   });
+  space.layout(SPACING, SPACING + blockW / 2);
 
-  // the crowd: one baked mesh per distinct figure, shared by everyone wearing it
+  // the community: two baked frames per distinct figure (arms down / arms up), shared by everyone wearing it
   const crowdMat = new MeshToonMaterial({ vertexColors: true, gradientMap: ramp });
-  const baked = new Map<string, BufferGeometry | null>();
+  const baked = new Map<string, { idle: BufferGeometry | null; cheer: BufferGeometry | null }>();
   const keyOf = (f: DrawableFigure) => Object.values(f).join('|');
+  const slots = crowdSlots(crowd.length);
   const people = crowd.map((m, i) => {
     const key = keyOf(m.figure);
-    if (!baked.has(key)) baked.set(key, bakeFigure(p, ramp, m.figure));
+    if (!baked.has(key))
+      baked.set(key, {
+        idle: bakeFigure(p, ramp, m.figure, 'idle'),
+        cheer: bakeFigure(p, ramp, m.figure, 'cheer'),
+      });
     const geo = baked.get(key);
-    // No shadow-map pass for the crowd (cheaper on phones, NFR-9): a soft blob under each figure instead.
-    const body = geo ? new Mesh(geo, crowdMat) : new Group();
+    const root = new Group();
+    const down = geo?.idle ? new Mesh(geo.idle, crowdMat) : new Group();
+    const up = geo?.cheer ? new Mesh(geo.cheer, crowdMat) : new Group();
+    up.visible = false;
+    root.add(down, up);
+    const s = slots[i] ?? { x: 0, z: -8, ry: 0 };
+    root.position.set(s.x, 0, s.z);
+    root.rotation.y = s.ry;
+    root.scale.setScalar(CROWD_SCALE);
     const blob = shadowBlob(p.ink, 0.3);
-    blob.position.y = 0.004;
-    scene.add(body, blob);
-    return { body, blob, me: m.me, ph: (i * 0.73) % TAU, x: 0, z: 0, scale: 1 };
+    blob.position.set(s.x + 0.1, 0.004, s.z + 0.05);
+    blob.scale.set(1.3 * CROWD_SCALE, 0.75 * CROWD_SCALE, 1);
+    scene.add(root, blob);
+    return { root, down, up, me: m.me, ph: (i * 0.73) % TAU, rate: 3 + ((i * 37) % 10) / 5 };
   });
 
-  // confetti over the podium
+  // confetti over the whole circle
   const confetti: Confetto[] = [];
   const bit = new PlaneGeometry(0.07, 0.13);
   const bitMats = p.confetti.map((c) => new MeshBasicMaterial({ color: c, side: DoubleSide }));
-  let spread = 4;
-  for (let i = 0; i < 80; i += 1) {
+  const scatter = (m: Mesh) => {
+    const a = Math.random() * TAU;
+    const r = Math.sqrt(Math.random()) * 6;
+    m.position.x = Math.cos(a) * r;
+    m.position.z = Math.sin(a) * r;
+  };
+  for (let i = 0; i < 140; i += 1) {
     const m = new Mesh(bit, bitMats[i % bitMats.length]);
-    m.position.set(
-      (Math.random() - 0.5) * 2 * spread,
-      Math.random() * 6,
-      Math.random() * 2.2 - 0.8,
-    );
+    scatter(m);
+    m.position.y = Math.random() * 7;
     m.rotation.set(Math.random() * TAU, Math.random() * TAU, 0);
     scene.add(m);
     confetti.push({ m, v: 0.55 + Math.random() * 0.6, spin: 1 + Math.random() * 3 });
   }
 
-  const point = new Vector3();
-  const layout = (w: number, h: number) => {
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    const viewW = VIEW_H * camera.aspect;
-    const spacing = Math.min(viewW / 3, MAX_SPACING);
-    const blockW = Math.min(spacing * 0.92, 3.1);
-    const figScale = Math.min(Math.max(spacing / 2.8, 0.78), 1);
-    spread = spacing * 1.5;
-    cols.forEach((c, i) => {
-      c.col.position.x = (i - 1) * spacing;
-      c.block.scale.set(blockW, c.h, 1.5);
-      c.contact.scale.set(blockW * 1.35, 2.5, 1);
-      c.contact.position.set(0.18, 0.005, 0.1);
-      c.block.position.y = c.h / 2;
-      c.number.position.set(0, Math.max(c.h - 0.38, c.h / 2), 0.751);
-      c.scale = figScale;
-      if (c.figure) {
-        c.figure.root.position.y = c.h;
-        c.figure.root.scale.setScalar(figScale);
-      }
-    });
-    const slots = crowdSlots(people.length, spacing);
-    people.forEach((m, i) => {
-      const s = slots[i] ?? { x: 0, z: -4 };
-      m.x = s.x;
-      m.z = s.z;
-      m.scale = figScale * 0.78;
-      m.body.position.set(s.x, 0, s.z);
-      m.body.scale.setScalar(m.scale);
-      // face the camera, turned a little towards the podium
-      m.body.rotation.y = Math.atan2(-s.x, dist - s.z) * 0.8;
-      m.blob.position.set(s.x + 0.1, 0.004, s.z + 0.05);
-      m.blob.scale.set(1.3 * m.scale, 0.7 * m.scale, 1);
-    });
-    for (const c of confetti) c.m.position.x = Math.max(-spread, Math.min(spread, c.m.position.x));
-    camera.updateMatrixWorld();
-    const project = (x: number, y: number, z: number): Anchor => {
-      point.set(x, y, z).project(camera);
-      return { x: ((point.x + 1) / 2) * w, y: ((1 - point.y) / 2) * h };
-    };
-    const podium = cols.map((c) =>
-      c.figure
-        ? project(c.col.position.x, c.h + (FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05)) * c.scale, 0)
-        : null,
+  /* ---------- the orbiting camera ---------- */
+  let az = 0; // around the podium; 0 = in front
+  let polar = 1.13; // from straight above
+  let radius = 16;
+  let fitRadius = 16;
+  let viewW = 0;
+  let viewH = 0;
+  let lastTouch = -1e9; // the HV's last drag / zoom (auto-turn waits a bit after it)
+  const placeCamera = () => {
+    camera.position.set(
+      target.x + radius * Math.sin(polar) * Math.sin(az),
+      target.y + radius * Math.cos(polar),
+      target.z + radius * Math.sin(polar) * Math.cos(az),
     );
-    const mine = people.find((m) => m.me);
-    const me = mine ? project(mine.x, (FIGURE_TOP + 0.08) * mine.scale, mine.z) : null;
-    /** World y at the arch's depth (x = 0) that lands on screen row `sy` (px). */
-    const worldYAt = (sy: number) => {
-      let lo = -10;
-      let hi = 30;
-      for (let i = 0; i < 40; i += 1) {
-        const mid = (lo + hi) / 2;
-        point.set(0, mid, ARCH_Z).project(camera);
-        if (((1 - point.y) / 2) * h > sy) lo = mid;
-        else hi = mid;
-      }
-      return (lo + hi) / 2;
-    };
-    const ys = podium.flatMap((a) => (a ? [a.y] : []));
-    const labelTop = (ys.length ? Math.min(...ys) : h * 0.45) - LABEL_PX;
-    space.layout(spacing, spacing + blockW / 2, (z) => ((viewW / 2) * (dist - z)) / dist, {
-      bottom: worldYAt(labelTop),
-      top: worldYAt(6),
-    });
-    options.onAnchors({ podium, me });
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    space.face(az);
   };
 
-  const render = () => renderer.render(scene, camera);
+  const point = new Vector3();
+  /** Puts `el` over the world point; hidden behind the camera; kept inside the stage width. */
+  const placeLabel = (el: HTMLElement | null, x: number, y: number, z: number) => {
+    if (!el) return;
+    point.set(x, y, z).project(camera);
+    if (point.z > 1) {
+      el.style.visibility = 'hidden';
+      return;
+    }
+    el.style.visibility = '';
+    const sx = ((point.x + 1) / 2) * viewW;
+    const sy = ((1 - point.y) / 2) * viewH;
+    const half = el.offsetWidth / 2;
+    const left = Math.min(Math.max(sx, half + 6), viewW - half - 6);
+    el.style.left = `${left}px`;
+    el.style.top = `${sy}px`;
+    el.style.setProperty('--tip', `${sx - left}px`);
+  };
+  const placeLabels = () => {
+    const els = options.labels();
+    cols.forEach((c, i) => {
+      if (!c.figure) return;
+      const top = c.h + FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05);
+      placeLabel(els.podium[i] ?? null, c.col.position.x, top, 0);
+    });
+    const mine = people.find((m) => m.me);
+    if (mine)
+      placeLabel(
+        els.me,
+        mine.root.position.x,
+        (FIGURE_TOP + 0.08) * CROWD_SCALE,
+        mine.root.position.z,
+      );
+  };
+
+  const layout = (w: number, h: number) => {
+    viewW = w;
+    viewH = h;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // portrait screens get a taller field of view so the podium still fills the width
+    camera.fov = camera.aspect < 1 ? 42 : FOV;
+    camera.updateProjectionMatrix();
+    const vHalf = Math.tan(((camera.fov / 2) * Math.PI) / 180);
+    const hHalf = vHalf * camera.aspect;
+    // fit the podium and the first ring across, the figures and the arch up and down
+    const needW = camera.aspect < 1 ? SPACING * 1.75 : 6.6;
+    fitRadius = Math.max(needW / hHalf, 4.9 / vHalf);
+    radius = Math.min(Math.max(radius, fitRadius * 0.55), fitRadius * 1.7);
+    if (!layout.done) radius = fitRadius;
+    layout.done = true;
+    placeCamera();
+  };
+  layout.done = false;
+
+  /* ---------- drag to turn, wheel / pinch to zoom ---------- */
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinch = 0;
+  const canvas = renderer.domElement;
+  const onDown = (e: PointerEvent) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      if (a && b) pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    lastTouch = performance.now();
+  };
+  const onMove = (e: PointerEvent) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    lastTouch = performance.now();
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      if (a && b && pinch) {
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        radius = Math.min(Math.max((radius * pinch) / d, fitRadius * 0.55), fitRadius * 1.7);
+        pinch = d;
+      }
+    } else {
+      az -= (e.clientX - prev.x) * 0.008;
+      polar = Math.min(Math.max(polar - (e.clientY - prev.y) * 0.005, 0.62), 1.42);
+    }
+    placeCamera();
+    if (!raf) renderStill();
+  };
+  const onUp = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = 0;
+  };
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault();
+    lastTouch = performance.now();
+    radius = Math.min(
+      Math.max(radius * (1 + e.deltaY * 0.0012), fitRadius * 0.55),
+      fitRadius * 1.7,
+    );
+    placeCamera();
+    if (!raf) renderStill();
+  };
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+
+  const render = () => {
+    renderer.render(scene, camera);
+    placeLabels();
+  };
   let playing = options.playing;
   let visible = true;
   let raf = 0;
@@ -607,11 +690,18 @@ export function mountPodium(
         return;
       }
     } else slowSince = 0;
+    // the camera turns slowly around the podium, except right after the HV moved it
+    if (now - lastTouch > 4000) {
+      az += dt * 0.12;
+      placeCamera();
+    }
     for (const c of cols) c.figure?.tick(t);
     for (const m of people) {
-      const b = Math.sin(t * 2 + m.ph);
-      m.body.position.y = 0.04 * Math.max(0, b);
-      m.body.rotation.z = 0.04 * Math.sin(t * 1.3 + m.ph);
+      const beat = Math.sin(t * m.rate + m.ph);
+      const cheering = beat > 0.15;
+      m.up.visible = cheering;
+      m.down.visible = !cheering;
+      m.root.position.y = cheering ? 0.12 * beat : 0;
     }
     space.tick(t);
     for (const c of confetti) {
@@ -619,16 +709,20 @@ export function mountPodium(
       c.m.rotation.x += c.spin * dt;
       c.m.rotation.y += c.spin * 0.7 * dt;
       if (c.m.position.y < 0.2) {
-        c.m.position.y = 6;
-        c.m.position.x = (Math.random() - 0.5) * 2 * spread;
+        c.m.position.y = 7;
+        scatter(c.m);
       }
     }
     render();
   };
-  /** A still frame: champion in the air, hands apart. */
-  const still = () => {
+  /** A still frame: champion in the air, hands apart, the crowd cheering. */
+  const renderStill = () => {
     for (const c of cols) c.figure?.tick(0.62);
-    for (const m of people) m.body.position.y = 0;
+    people.forEach((m, i) => {
+      m.up.visible = i % 2 === 0;
+      m.down.visible = i % 2 === 1;
+      m.root.position.y = 0;
+    });
     space.tick(0);
     render();
   };
@@ -643,7 +737,7 @@ export function mountPodium(
     } else {
       cancelAnimationFrame(raf);
       raf = 0;
-      if (!playing) still();
+      if (!playing) renderStill();
     }
   };
 
@@ -652,11 +746,17 @@ export function mountPodium(
     const h = host.clientHeight;
     if (!w || !h) return;
     layout(w, h);
-    if (!playing) still();
+    if (!raf) renderStill();
   };
   const sizes = new ResizeObserver(resize);
   sizes.observe(host);
   resize();
+  options.onReady();
+  // labels exist only after React rendered them for the ready stage
+  requestAnimationFrame(() => {
+    if (!raf) renderStill();
+    else placeLabels();
+  });
 
   // pause off-screen
   const seen = new IntersectionObserver((entries) => {
@@ -677,6 +777,11 @@ export function mountPodium(
       raf = 0;
       sizes.disconnect();
       seen.disconnect();
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('wheel', onWheel);
       const textures = new Set<Texture>([ramp]);
       scene.traverse((o: Object3D) => {
         if (!(o instanceof Mesh)) return;
