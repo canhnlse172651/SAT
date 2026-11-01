@@ -1,76 +1,442 @@
 ---
 feature: 011
-mode: lean
+spec: ./spec.md
 created: 2026-11-01
+updated: 2026-11-02
 ---
 
-# Plan — 011 Hồ sơ học viên (lean)
+# Implementation Plan — 011 Hồ sơ học viên (re-plan for V26-25 / V26-28)
 
-**Shape.** One Nest module `apps/api/src/modules/profile` (S10, S12, photos, figure) plus a tiny `ProfileFiguresModule`
-(the `profiles` model + `FiguresReader`) that 008 also imports, so 008 can draw saved figures without a module cycle.
-Web: `apps/web/src/features/profile` (S10 wall, photo picker / cropper, S12) and `apps/web/src/features/chibi`
-(the procedural three.js figure shared by S10's preview and S09's stage — moved out of `features/scoring`).
-Shared contracts in `@sat/shared` (foundation, test-first): `chibi.ts` (catalogue, palette, default / starter figures,
-`figureSchema`, compact `encodeFigure` / `decodeFigure`, `describeFigure` for the alt text), `profile.ts` (DTO schemas,
-messages, `initialsOf`, `avatarColorIndex`, photo limits).
+Companion files: [research.md](research.md) (findings + sources), [data-model.md](data-model.md) (profiles, catalogue v2,
+code v2, wearing rules, conversion), [contracts/figure-api.openapi.yaml](contracts/figure-api.openapi.yaml) (figure HTTP),
+[contracts/chibi-v2.ts](contracts/chibi-v2.ts) (shared catalogue / codec surface used by 017, 008, 006). ADRs:
+[0011](../../docs/adr/0011-chibi-figure-code-v2.md) (figure code v2), [0012](../../docs/adr/0012-boot-time-conversion-gift-migration.md)
+(conversion gift at boot). Sibling plan that this one must match: [017 plan §4.3](../017-chibi-runner-game-coins-store/plan.md).
 
-**Data.** Collection `profiles` (workspace-scoped, one per HV, created lazily): `userId`, `avatar` / `cover`
-`{ fileId, updatedAt } | null`, `removedNotice: { avatar, cover, at } | null` (AC-13.2), `figure: FigureCode | null` +
-`figureSavedAt` (REQ-16/17), `photoSaves: Date[]` (last 24 h, AC-6.6), `version`. Photos are `FileStorage` files; a
-replaced / removed photo is deleted at once (AC-14.4 ≤ 60 s, ≤ 24 h). `FilesService.open` refuses profile photos
-(like 004 lesson media), so they are only served by the access-checked route below (AC-14.2, AC-14.3).
+**Status legend used throughout:** **Exists** = built for V26-19 (tasks T001–T006, done 2026-11-02), stays as is ·
+**Rework** = built, changes now · **New** = added now.
 
-**Images (REQ-5, REQ-6, REQ-14) — no new dependency.** The browser checks the chosen file (content sniffing for
-JPG / PNG / WebP, ≤ 10 MB, decode → corrupt, min / max px, first frame only), shows the cropper (drag, pinch / wheel,
-arrows, + / −, 1–3×, "Đặt lại"), and uploads only the cropped result re-encoded by canvas (JPEG, avatar 256 × 256,
-cover 1500 × 500): EXIF / GPS / device data and the original never leave the device (AC-14.5, AC-14.6); orientation is
-applied by `createImageBitmap(…, { imageOrientation: 'from-image' })`. Upload by XHR for the % progress and "Hủy tải
-lên" (AC-5.5). The API re-checks by content (JPEG / PNG / WebP magic, header dimensions = the expected output size,
-≤ 1 MB) and strips any APP1 / APP13 segment of a JPEG before storing (defence in depth for NFR-4).
+## 1. Summary
 
-**Endpoints** (`@Roles('HV')` unless noted; path ids malformed → 404; errors via `AppError`):
-| Need | Route |
-|------|-------|
-| S10 data (info, password hint, classes + progress + rank, photos, notice, figure) | `GET /api/me/profile` |
-| Save / remove avatar or cover (raw body ≤ 1 MB, rate 20 / 24 h) | `POST /api/me/profile/photos/:kind`, `DELETE …/:kind` |
-| Notice "Đã hiểu" | `POST /api/me/profile/notice/ack` |
-| Save / reset figure (validated against the catalogue, last write wins) | `PUT /api/me/figure`, `DELETE /api/me/figure` |
-| S12 (common classes only; one 404 for every refusal) | `GET /api/students/:id/profile` (HV) |
-| Serve a photo (owner, classmate with a common class, GV of the workspace; `?v=` cache key) | `GET /api/profile-photos/:fileId` (HV, GV) |
-| GV viewer + remove (expected file id → 409 "Ảnh đã được học viên thay đổi…") | `GET/DELETE /api/students/:id/photos/:kind` (GV) |
+011 was planned and built for V26-19 (S10 wall, photos, S12, GV photo viewer, an editable "Nhân vật của tôi" section on
+S10). The approved amendments V26-25 / V26-28 change only the chibi part: the S10 figure area becomes **display-only**
+(animated 3D figure + button), all choosing moves into a **"Nhân vật của tôi" modal** (full screen < 1024 px, centred
+dialog ≥ 1024 px) with a "Cơ bản" part (base, **6 skin tones**, hair, hair colour, garment colours) and a "Trang bị của tôi"
+grid of items the HV **owns in 017**; the catalogue gains skin, the **"Bộ trang phục"** group (Áo dài Việt Nam, Đầm búp bê
+xòe) and Nón lá, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9"; a save wearing an unowned item is refused; pre-V26-25 figures
+keep their items as **"Quà chuyển đổi"** and get skin "Sáng" (REQ-19).
 
-Progress x/y per class comes from `LearnClassesService.myClasses` (003, same numbers as S01/S02); Điểm xếp hạng and
-"Hạng r/N" from a new `ScoringService.standings(workspaceId, studentId, classIds)` (008, same board as S09 → AC-2.5).
-"Common class" = both activated, both current members of a class Đang học / Đã kết thúc (AC-10.1). Avatars reach other
-screens as `avatarUrl` (`/api/profile-photos/<id>?v=<ms>`): S02 members (fills the existing `avatarUrl: null`), S09 top
-rows, T11, T04 tabs. Deleting an account purges the profile, its photos and its figure (`STUDENT_LINKS.onStudentDeleted`
-chain, AC-11.4, AC-18.3). Locked accounts keep everything (AC-11.3, AC-18.4).
+Approach: (1) **`@sat/shared` `chibi.ts` v2** (foundation, test-first): catalogue, wearing rules `wear()`, normal form,
+**figure code v2** — 13 positional characters, append-only, 10-character legacy codes decode forever (ADR-0011); (2)
+**drawing** of skin / outfit / new items in the shared `features/chibi/figure.ts` (so S09 of 008 and S08 of 006 draw them
+with no change of their own) and inline-SVG **`ItemArt`** for 011's tiles and 017's Store; (3) **API**: the figure save
+validates v2 + the outfit rule + ownership through 017's `OwnedItems`; a new `GET /api/me/figure/items`; an idempotent
+**boot-time conversion** grants "Quà chuyển đổi" through `OwnedItems.grantConversion` (ADR-0012); (4) **web**: display-only
+area + URL-driven modal (`/hv/ho-so?hop=nhan-vat`, the link 017 uses). REQ-1 – REQ-15 are unchanged and not re-built.
 
-**Web.** S10 replaces `StudentAccountPage` (screen-pages S10); S12 gets `ProfilePage` (screen-pages S12, `RequireRole HV`;
-GV → T01 by the existing guard). Store `features/profile/profile-store.ts` (Zustand, explicit statuses). The figure
-section lazy-loads `features/chibi/preview-scene.ts`; its alt text is `describeFigure()` (NFR-10) — QA reads the drawn
-figure from that text and from `data-figure` on the stage host. Leaving S10 with unsaved figure changes uses React
-Router's `useBlocker` + `ConfirmDialog` (AC-17.6). The "Tài khoản" tab shows a dot while a removal notice is unread
-(AC-13.2; `GET /api/session` is foundation, so the dot reads the profile store after S10 / app start loads it).
-GV: T11 avatar column + photo viewer / "Gỡ ảnh" dialog (AC-12.2, AC-12.3, REQ-13). **T15 is 009 (not built):** its
-header photos and viewer are deferred until 009 builds T15 (dependency, not a spec change).
+## 2. Technical Context
 
-## Complexity Tracking
+| Item | Decision |
+|------|----------|
+| Language / runtime | TypeScript 6 strict, ESM, Node 24 (unchanged) |
+| Frameworks / libraries | NestJS 12 + Mongoose 9 + Zod 4 (api); React 19 + Zustand 5 + React Router 8 data mode + `three` 0.186.1 lazy chunk (web); **no new dependency** |
+| Storage | MongoDB 8 standalone: existing `profiles` gains optional `figureGiftAt`; ownership is 017's `game_wallets.owned` (read / gift through `OwnedItems`) |
+| Testing | Foundation, test-first (Vitest): `packages/shared/src/chibi.ts` v2, `profile.ts` messages / schemas, `apps/web/src/styles/tokens.css` (token presence test). Module: no hand-written tests — `test-cases.md` (updated by `/module 011`) run by QA with Playwright MCP (E2E + API) |
+| Target platform | One Docker image (unchanged); HV 360–430 px mobile-first and ≥ 1024 px; GV desktop (no GV change in this re-plan) |
+| Performance goals | NFR-9: 3D on S10 ≤ 3 s after the rest of S10, modal ready ≤ 1 s, choice → preview ≤ 200 ms, ≥ 30 fps median; NFR-1 unchanged (S10 ≤ 2 s without waiting for 3D) |
+| Constraints | Spec is read-only; 017 owns wallet / prices / ownership storage and `store.ts`; 008 owns S09 (only draws via shared `figure.ts`); 007 untouched; 009's T15 still not built (photo part of AC-12.2 / AC-12.3 on T15 stays deferred, unchanged from the first plan) |
 
-| Choice | Why | Simpler alternative rejected |
-|--------|-----|------------------------------|
-| Client-side crop + re-encode, server checks bytes | No image library on the server (no new dependency), originals and EXIF never uploaded | `sharp` on the API: native dependency, larger image, more attack surface |
-| `ProfileFiguresModule` shared by 011 and 008 | 011 needs 008's ranks, 008 needs 011's figures — no module cycle | `forwardRef` between the two feature modules |
-| Compact figure code string | 100 figures ≤ 15 KB on S09 (008 NFR-9) | JSON objects per figure (~150 B each) |
+## 3. Constitution Check
 
-## Constitution Check
+| Article | Status | Notes |
+|---------|--------|-------|
+| I. Spec is the source of truth | ✅ | Every changed behaviour maps to an AC of the approved spec (§7). Plan-level choices the spec leaves open are listed in §8 "Interpretations" (no requirement changed). Stale numbers in the spec prose ("22 món", "tới 22 ô") are reported, not edited (§13). |
+| II. Verified behaviour | ✅ | Foundation changes test-first: `chibi.ts` v2 (catalogue pins, append-only pins of every v1 list prefix, schema + outfit rule, wear rules as property-style loops, v1/v2 codec round-trips, normal form, alt text), `profile.ts` (messages, `ownedFigureItemsSchema`), `styles/tokens.test.ts` (every skin / palette id has a token). Module code (API service, web pages) gets no hand-written tests; every new / reworded AC gets ≥ 1 E2E or API case in `test-cases.md`, run by QA (`/test-module 011`). |
+| III. Traceability | ✅ | §7 maps REQ-1 … REQ-19 → components → test level; QA scripts cite `011:AC-n.m`; the new ACs (AC-16.11 – AC-16.21, AC-17.10, AC-18.5, AC-19.1, AC-19.2) get test cases. |
+| IV. Simplicity | ✅ (see §14) | No new dependency, no new collection, no new env var. Reuses the existing preview scene, `Overlay`/`Dialog`, `useBlocker`, `FiguresReader`, 017's `OwnedItems`. Deviations: one boot-time conversion with a safety net (§14). |
+| V. Security by default | ✅ | `@Roles('HV')` + session `userId` for every figure route (GV → 404); strict Zod body; catalogue + outfit rule + ownership checked server-side (AC-17.4); owned items only of the caller (AC-18.5); dev endpoints only with `devHelpers`. §9. |
+| VI. Observability | ✅ | `profile.figure.save` (ok / rejected + group + reason + itemId), `profile.figure.reset`, `profile.figure.conversion_gift` (items), `profile.figure.conversion_batch` (counts, ms) — ids only, no names / e-mails (NFR-11). |
+| VII. Small, reversible changes | ✅ | Expand-only schema (optional field); stored codes never rewritten; old image still reads legacy codes; rollback with 017 together (§12). Tasks stay one focused commit each (task-planner). |
+| VIII. Single toolchain contract | ✅ | Only `node .sdd/scripts/sdd.mjs run …` / `… run test:modules -- 011`. |
 
-- I Spec: every behaviour maps to an AC of the approved 011 spec; T15 parts wait for 009 (no requirement changed).
-- II Verified: `@sat/shared` chibi / profile helpers test-first (Vitest); module behaviour via test-cases.md + QA.
-- III Traceability: tasks cite every AC; TCs cite AC ids.
-- IV Simplicity: no new dependency; one collection; reuse of 003 progress and 008 board.
-- V Security: `@Roles`, `scoped()`, one 404 for every S12 / photo refusal, content sniffing, size / rate limits, EXIF strip,
-  no originals kept, profile photos never served by `/api/files`.
-- VI Observability: `profile.photo`, `profile.figure`, `profile.s12_denied`, `profile.photo_removed_by_gv` logs without PII (NFR-8, NFR-11).
-- VII Small changes: one task per REQ group, additive schemas.
-- VIII Toolchain: only `node .sdd/scripts/sdd.mjs run …`.
+## 4. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Shared["@sat/shared (foundation)"]
+    CH[chibi.ts v2<br/>catalogue · wear · code v2 · describe]
+    ST[store.ts — 017<br/>STORE_ITEMS · wornPurchasables]
+    ST --> CH
+  end
+  subgraph Web["apps/web"]
+    S10[ProfilePage S10] --> FA[FigureSection<br/>display-only area]
+    FA -->|button / ?hop=nhan-vat| WD[WardrobeDialog<br/>modal]
+    WD --> BC[BasicChoices] & OG[OwnedItemsGrid] & FP[FigurePreview]
+    OG --> IA[chibi/ItemArt.tsx]
+    FA & FP --> PS[chibi/preview-scene.ts] --> FIG[chibi/figure.ts]
+    POD[008 S09 podium-scene] --> FIG
+    CHE[006 S08 cheer-scene] --> FIG
+    S24[017 S24 Store] --> IA & FIG
+  end
+  subgraph API["apps/api"]
+    FC[FigureController /api/me/figure, /items] --> FS[FigureService]
+    FS --> OI[017 OwnedItems<br/>global GameWalletModule]
+    CONV[FigureConversion<br/>onApplicationBootstrap] --> OI
+    FS --> CONV
+    FS & CONV --> PR[(profiles)]
+    FR[FiguresReader — 008, 017] --> PR
+  end
+  WD -- GET/PUT/DELETE /me/figure, GET /me/figure/items --> FC
+  WD -- Đến Cửa hàng --> S24
+```
+
+### 4.1 What exists and stays (REQ-1 – REQ-15, parts of REQ-16 – REQ-18)
+
+S10 wall and its blocks, password, photos (client crop + re-encode, server byte checks, access-checked
+`/api/profile-photos/:fileId`, 20 / 24 h), S12 and the common-class rule, members' avatars, GV viewer + "Gỡ ảnh",
+removal notice + tab dot, purge on delete (`ProfilePurge` in 003's `onStudentDeleted` chain), `ProfileFiguresModule`
+(`FiguresReader.codes()` / `.avatars()` for 008 and 017), `PUT/DELETE/GET /api/me/figure` routes (last write wins,
+AC-17.7), default-figure rule, starter-set rule, dirty state, reset with confirmation, no-WebGL text list, reduced-motion
+still preview. The first plan's decisions remain (no image library, compact code, `ProfileFiguresModule` against a cycle
+with 008).
+
+### 4.2 API — rework / new (`apps/api/src/modules/profile/`)
+
+- **`FigureService` (rework).** `save`: `figureRejection(body)` (shape, catalogue, outfit rule) → 400 with
+  `details { group, reason: 'invalid' | 'outfitConflict' }`; then `wornPurchasables(figure)` (017 `store.ts`) ⊆
+  `OwnedItems.ownedIds(ws, userId)` else 400 `details { group, reason: 'notOwned', itemId }` (AC-17.4); write
+  `encodeFigure(normalizeFigure(figure))` (13 chars) with the existing upsert. `get`: decode (v1 or v2). New `items()`:
+  `OwnedItems.list(ws, userId)` → `{ itemIds }` in catalogue order (AC-16.12). `get`, `save` and `items` first call
+  `FigureConversion.ensureConverted(principal)` (one indexed `findOne` on the HV's row; converts only a legacy, unmarked
+  code — ADR-0012 safety net).
+- **`FigureConversion` (new, `figure-conversion.ts`).** `@Injectable` `OnApplicationBootstrap`: `runBatch()` over all
+  workspaces (data-model §5), awaited before the API listens; `ensureConverted(p)` for one HV. Injects the `profiles`
+  model and 017's `OwnedItems` (global `GameWalletModule` — no module import, no cycle). Uses `Clock` for `figureGiftAt`.
+- **`FigureController` (rework).** Adds `GET /api/me/figure/items` (HV). Body parsing stays in the service (the rejection
+  group is needed for NFR-11).
+- **`ProfileDevController` (rework, dev/test only).** Adds `POST /api/dev/profile/figure` (`{ userId, code }` raw code,
+  clears `figureGiftAt`) and `POST /api/dev/profile/convert-figures` (runs `runBatch()`, returns counts);
+  `GET /api/dev/profile/:userId` also returns `figureGiftAt`.
+- **`profile.model.ts` (rework):** `figureGiftAt: Date | null` (default null). **`profile.module.ts` (rework):** provider
+  `FigureConversion`.
+- Unchanged: `FiguresReader` (codes go out as stored — v1 or v2 — and every consumer decodes with `drawableOf`),
+  `ProfilePurge` (017's `GamePurge` deletes ownership in the same 003 chain), every photo / S12 / GV class.
+
+### 4.3 Web — rework / new
+
+- **`features/profile/FigureSection.tsx` (rework → display-only area, AC-16.1, AC-17.8, AC-17.9, AC-16.16).** Title
+  "Nhân vật của tôi", the line `M.figureSeenBy`, `FigurePreview` with `interactive={false}` (no drag, no rotate buttons),
+  button "Nhân vật của tôi" (disabled while the figure is loading or failed — AC-17.8; error state "Không tải được nhân
+  vật. Vui lòng thử lại." + "Thử lại"). Opening = `navigate({ search: '?hop=nhan-vat' }, { state: { wardrobe: 'button' } })`.
+  The area renders `WardrobeDialog` whenever `hop=nhan-vat` is in the URL and the figure has loaded (AC-16.19); with a
+  load error the query is dropped (`replace`) and the area shows its error.
+- **`features/profile/WardrobeDialog.tsx` (new, AC-16.2 – AC-16.21, AC-17.1 – AC-17.10).** UI-kit `Dialog` (`size="xl"`,
+  `className="wd"`, title "Nhân vật của tôi"); CSS makes it full screen below 1024 px and keeps the preview `sticky` at the
+  top of the scrolling body (AC-16.17). On open: `draft = saved ?? DEFAULT_FIGURE` and `loadItems()` (fresh every
+  opening). Parts: `FigurePreview interactive` (drag + "Xoay trái" / "Xoay phải", AC-16.6), status line "Có thay đổi chưa
+  lưu", `BasicChoices`, `OwnedItemsGrid`, footer "Lưu" (disabled unless dirty and items loaded — AC-16.7, AC-17.10),
+  "Hủy thay đổi", "Đặt lại mặc định" (disabled without saved figure — AC-17.3; `ConfirmDialog` with the AC-17.2 text),
+  "Đến Cửa hàng" (navigates to `/tu-hoc/cua-hang` — AC-16.18), "Đóng". **Closing** (Đóng, Esc, scrim, Back): if dirty →
+  `ConfirmDialog` "Bạn có thay đổi nhân vật chưa lưu. Rời đi mà không lưu?" with "Ở lại" (autofocus, default) / "Rời đi"
+  (AC-17.6); else close at once. Close = `navigate(-1)` when the modal was opened by the S10 button (state flag), else
+  `navigate({ search: '' }, { replace: true })`; focus then goes to the "Nhân vật của tôi" button (NFR-10). One
+  `useBlocker` while the modal is open: `dirty && (pathname changes || hop param disappears)` covers Back, tab bar and
+  "Đến Cửa hàng"; "Rời đi" discards and `proceed()`s (research R4).
+- **`features/profile/BasicChoices.tsx` (new).** Native radio groups: "Nhân vật gốc" (Nam · Nữ, none checked on the
+  default figure + `M.pickBase` — AC-16.2, AC-16.3 starter sets), "Màu da" (6 swatches, "Màu da: Bánh mật"), "Tóc" (6) +
+  "Màu tóc" (8), then "Màu trang phục": "Màu áo" + "Màu quần / váy", or "Màu bộ trang phục" while an outfit is worn
+  (AC-16.5, AC-16.20). All disabled on the default figure (AC-16.2). Each pick → `setDraft(next)` (AC-16.4).
+- **`features/profile/OwnedItemsGrid.tsx` (new, AC-16.12 – AC-16.15, AC-16.20, AC-16.21, AC-17.10).** Groups in
+  `WEARABLE_SLOTS` order with headings "Nón", "Áo", "Quần / Váy", "Bộ trang phục", "Phụ kiện", "Giày dép" (empty groups
+  hidden); tiles in `STORE_ITEMS` order: `<button aria-pressed>` with `ItemArt`, name, "Cao cấp" (tier `premium`), "Đang
+  mặc" (`isWorn`); click → `toggleWorn(draft, slot, option)`. Empty → `M.noItems` + "Đến Cửa hàng" (AC-16.15). Error →
+  "Không tải được trang bị của bạn. Vui lòng thử lại." + "Thử lại" (AC-17.10). Tiles disabled on the default figure.
+- **`features/profile/FigurePreview.tsx` (rework).** `interactive` prop (rotate buttons and drag only when true); the
+  no-WebGL list (AC-17.9) shows base, "Màu da", hair + colour and the worn item of every group (outfit replaces top /
+  bottom lines); `role="img"` + `aria-label={describeFigure(figure)}` (NFR-10); host carries `data-figure`
+  (= alt text), `data-figure-code` (encoded normal form) and `data-animate` for QA. Accepts `running` to pause.
+- **`features/profile/figure-store.ts` (rework).** Adds `items: { status, ids }` + `loadItems()`, `dirty` computed by
+  callers with `figureEquals` (normal forms — AC-16.7), `save` maps 400 → `M.figureInvalid`, other failures →
+  `M.figureSaveFailed` (AC-17.4, AC-17.5) and keeps the draft; `reset` as today. One store for area and modal, so a save
+  updates the S10 area at once (AC-17.1).
+- **`features/chibi/figure.ts` (rework).** Skin material from `palette.skins[f.skin]`; `outfit` meshes (áo dài: long fitted
+  tunic with side slits over basic trousers in the outfit colour; đầm búp bê xòe: flared dress) replacing top + bottom;
+  hat `nonLa` (conical); accessories `flag` (red, yellow star), `sword`, `diploma` ("HSK9" canvas texture) held in the
+  right hand like the wand; `HANDHELD = {wand, flag, sword, diploma}` not drawn in `champion` / `clap` (generalises the
+  existing wand rule, 008 §8 / V26-29). `readChibiPalette` adds `skins`. Signature of `buildFigure` unchanged.
+- **`features/chibi/preview-scene.ts` (rework).** Options `{ animate, interactive }`; handle gains `setRunning(on)` (the
+  S10 area stops its loop while the modal is open — research R5); dataset `figureCode`, `animate`.
+- **`features/chibi/ItemArt.tsx` (new).** `ItemArt({ itemId, size = 56 })`: one inline SVG per purchasable item (28),
+  colours from tokens, `aria-hidden` (the tile names the item); also used by 017's S24 and T28.
+- **`styles/tokens.css` (rework, foundation).** `--skin-rosy … --skin-dark`; `--figure-skin` becomes an alias of
+  `--skin-light`.
+
+### 4.4 Ownership split with 017 (matches 017 plan §4.3) and order of work
+
+| Concern | Owner | Interface |
+|---------|-------|-----------|
+| `chibi.ts` v2: ids + labels, skin, outfit group + colour, new items, basic outfit, `wear()` / `takeOff` / `toggleWorn` / `isWorn`, schema, code v2 + legacy decode, `describeFigure` | **011** (foundation) | contracts/chibi-v2.ts |
+| `store.ts`: `STORE_ITEMS` (order, tier, default price), `wornPurchasables`, `itemName`, Store DTOs | 017 | 011 imports order, tier, `wornPurchasables` |
+| Wallet, prices, ownership storage; `OwnedItems.list / ownedIds / grantConversion`; `GamePurge` | 017 | 017 contracts/ports.ts |
+| Drawing skin / outfit / new items (`figure.ts`), `ItemArt.tsx`, preview options | **011** | 017 adds the `run` pose and `ChibiStage.tsx` afterwards |
+| Modal, display-only S10 area, `?hop=nhan-vat`, save-time ownership check, conversion gift (AC-19.1), legacy skin "Sáng" (AC-19.2) | **011** | — |
+
+Order (same as 017 §4.3): (1) **011 `chibi.ts` v2 + `profile.ts` + skin tokens** (foundation) → (2) 017 `store.ts` /
+`game.ts` → (3) 017 `GameWalletModule` (`OwnedItems`, `GamePurge`) → (4) **011** `figure.ts` drawing + `ItemArt` +
+preview options, then API (save check, items, conversion), then web (area + modal) → (5) 017 rest. The `figure.ts`
+drawing task only needs (1) and may run in parallel with (2) – (3). 011 and 017 ship together (§12).
+
+### 4.5 Dependencies on other modules
+
+- **008 (V26-29, `clarified`):** S09 draws skin, "Bộ trang phục" and the premium items **through 011's `figure.ts`** — no
+  008 code change is needed for the drawing; the handheld two-hand rule is implemented in `figure.ts` as V26-29 assumes.
+  Verifying S09 (008 AC-7.8) belongs to 008's own plan / QA after its re-approval — not planned here.
+- **006 (S08 cheering chibi):** reads `GET /api/me/figure` (v2 object) and draws with `figure.ts`; no 006 change. The
+  working tree has uncommitted 006 edits in `cheer-scene.ts` / `ExamTakePage.tsx` — 011 does not touch those files.
+- **017:** `OwnedItems` (step 3), `store.ts` (step 2), S24 route `/tu-hoc/cua-hang` (AC-16.18 navigates there; verifiable
+  once 017 builds S24), dev helper `POST /api/dev/game/wallet` (QA gives an HV owned items).
+- **009:** T15 photo part of AC-12.2 / AC-12.3 still waits for 009 (unchanged).
+
+### 4.6 Rework list (existing code that changes)
+
+| File | Change | ACs |
+|------|--------|-----|
+| `packages/shared/src/chibi.ts` | v2 catalogue (skin, outfit, Nón lá, Cờ, Kiếm, Tấm bằng), `CHIBI_BASIC`, `WEARABLE_SLOTS`, wearing rules, normal form, code v2 + v1 decode, rejection `{ group, reason }`, female starter without bow / skirt, `describeFigure` v2 | AC-16.3, AC-16.5, AC-16.13 – AC-16.21, AC-17.4, AC-19.2, NFR-10 |
+| `packages/shared/src/chibi.test.ts` | rewritten for v2 + append-only pins | (foundation) |
+| `packages/shared/src/profile.ts` (+ test) | AC-17.2 confirm text, AC-17.6 leave text + "Rời đi", new texts (AC-16.15, AC-17.10, "Đang mặc", "Cao cấp", "Đến Cửa hàng"), `ownedFigureItemsSchema`, `figureRejectionSchema` | AC-16.12, AC-16.15, AC-17.2, AC-17.6, AC-17.10 |
+| `apps/web/src/styles/tokens.css` | skin tokens | AC-16.5 |
+| `apps/web/src/features/chibi/figure.ts` | skin, outfit, new items, handheld rule | AC-16.4, AC-17.1, AC-19.2 (+ 008 AC-7.8) |
+| `apps/web/src/features/chibi/preview-scene.ts` | `interactive`, `setRunning`, datasets | AC-16.1, AC-16.6, AC-16.16, NFR-9 |
+| `apps/web/src/features/profile/FigureSection.tsx` | editable section → display-only area + modal host | AC-16.1, AC-16.11, AC-16.19, AC-17.8 |
+| `apps/web/src/features/profile/FigurePreview.tsx` | `interactive`, v2 choice list, datasets | AC-16.6, AC-17.9, NFR-10 |
+| `apps/web/src/features/profile/figure-store.ts` | owned items, messages | AC-16.12, AC-17.1, AC-17.4, AC-17.5, AC-17.10 |
+| `apps/web/src/features/profile/profile.css` | area, modal (full screen < 1024 px, sticky preview), tiles | AC-16.17, NFR-10 |
+| `apps/api/src/modules/profile/figure.service.ts` | v2, ownership check, `items()`, `ensureConverted` | AC-17.1, AC-17.4, AC-16.12, AC-19.1 |
+| `apps/api/src/modules/profile/profile.controller.ts` | `GET me/figure/items`; dev endpoints | AC-16.12, AC-19.1 |
+| `apps/api/src/modules/profile/profile.model.ts`, `profile.module.ts` | `figureGiftAt`; `FigureConversion` provider | AC-19.1 |
+| `docs/design/DESIGN.md` (S10 section) | display-only area, modal, skin swatches, tiles (implementer, with the web task) | — |
+| `specs/011-student-profile/test-cases.md` | TC-042 – TC-050 rewritten for the modal; new TCs for the new ACs (by `/module 011`, not by this plan) | — |
+
+### File Structure Plan
+
+```text
+# Foundation (test-first)
+~ packages/shared/src/chibi.ts                 # catalogue v2, CHIBI_SKINS, CHIBI_BASIC, WEARABLE_SLOTS, OUTFIT_DEFAULT_COLOR,
+                                               #   figureSchema v2 (+ outfit rule), figureRejection {group, reason}, normalizeFigure,
+                                               #   wear / takeOff / isWorn / toggleWorn, isPurchasable, optionLabel / skinLabel / colorLabel,
+                                               #   encodeFigure v2, decodeFigure v1+v2, isLegacyFigureCode, figureEquals (normal form),
+                                               #   describeFigure v2, drawableOf; DEFAULT_FIGURE / STARTER_FIGURES v2
+~ packages/shared/src/chibi.test.ts            # catalogue + v1 prefix pins, schema / outfit rule, wear rules (property-style), codec, alt text
+~ packages/shared/src/profile.ts               # PROFILE_MESSAGES (AC-16.15, AC-17.2, AC-17.6, AC-17.10, tile labels), ownedFigureItemsSchema,
+                                               #   figureRejectionSchema
+~ packages/shared/src/profile.test.ts          # messages verbatim; schemas; starter / legacy expectations
+~ apps/web/src/styles/tokens.css               # --skin-rosy … --skin-dark; --figure-skin alias
++ apps/web/src/styles/tokens.test.ts           # every CHIBI_COLORS id has --chibi-<id>, every CHIBI_SKINS id has --skin-<id>
+
+# API (module 011)
+~ apps/api/src/modules/profile/figure.service.ts      # v2 save (shape, outfit rule, ownership via OwnedItems), get, items(), ensureConverted
++ apps/api/src/modules/profile/figure-conversion.ts   # FigureConversion: onApplicationBootstrap runBatch(), ensureConverted(p) — ADR-0012
+~ apps/api/src/modules/profile/profile.controller.ts  # FigureController GET /me/figure/items; ProfileDevController figure + convert-figures
+~ apps/api/src/modules/profile/profile.model.ts       # figureGiftAt
+~ apps/api/src/modules/profile/profile.module.ts      # provider FigureConversion
+
+# Web (module 011)
+~ apps/web/src/features/chibi/figure.ts               # skin tones, outfit group, Nón lá, Cờ / Kiếm / Tấm bằng, HANDHELD rule; readChibiPalette.skins
+~ apps/web/src/features/chibi/preview-scene.ts        # { animate, interactive }, setRunning, data-figure-code / data-animate
++ apps/web/src/features/chibi/ItemArt.tsx             # inline SVG per purchasable item (011 tiles, 017 S24 / T28)
+~ apps/web/src/features/profile/FigureSection.tsx     # display-only area + modal host (?hop=nhan-vat)
++ apps/web/src/features/profile/WardrobeDialog.tsx    # "Nhân vật của tôi" modal: preview, parts, buttons, close / leave guard
++ apps/web/src/features/profile/BasicChoices.tsx      # Nhân vật gốc, Màu da, Tóc, Màu tóc, garment colours
++ apps/web/src/features/profile/OwnedItemsGrid.tsx    # "Trang bị của tôi" tiles, empty / error states
+~ apps/web/src/features/profile/FigurePreview.tsx     # interactive flag, v2 no-WebGL list, datasets, running
+~ apps/web/src/features/profile/figure-store.ts       # owned items status + load, messages
+~ apps/web/src/features/profile/profile.css           # area, modal layout, sticky preview, tiles, swatches
+
+# Docs
+~ docs/design/DESIGN.md                               # S10 figure area + modal (implementer, web task)
+# done with this plan: specs/011-*/plan.md, research.md, data-model.md, contracts/*; docs/adr/0011, 0012, README; tech.md rules
+```
+
+## 5. Data Model
+
+See [data-model.md](data-model.md): `profiles` (+ `figureGiftAt`), catalogue v2 with code-order ids and basic outfit,
+normal form, default / starter sets, skin tokens, wearing rules, code v2 layout and legacy decoding, ownership reads,
+conversion algorithm and invariants. No new collection; expand-only.
+
+## 6. Interfaces & Contracts
+
+| Route | Status | Purpose | ACs |
+|-------|--------|---------|-----|
+| `GET /api/me/profile` | Exists | S10 data | REQ-1 – REQ-4, REQ-15 |
+| `POST/DELETE /api/me/profile/photos/:kind`, `GET/POST /api/me/profile/notice[/ack]` | Exists | photos, notice | REQ-5 – REQ-7, AC-13.2 |
+| `GET /api/students/:id/profile` (HV) | Exists | S12 | REQ-8 – REQ-11 |
+| `GET /api/profile-photos/:fileId`, `GET/DELETE /api/students/:id/photos/:kind` (GV) | Exists | photo access, GV viewer | REQ-12 – REQ-14 |
+| `GET /api/me/figure` | Rework (v2 object, safety-net conversion) | saved figure | AC-16.1, AC-16.19, AC-17.8, AC-19.2 |
+| `PUT /api/me/figure` | Rework (v2 body, outfit rule, ownership) | save | AC-17.1, AC-17.4, AC-17.5, AC-17.7 |
+| `DELETE /api/me/figure` | Exists | reset | AC-17.2, AC-17.3 |
+| `GET /api/me/figure/items` | **New** | owned item ids, catalogue order | AC-16.12, AC-16.15, AC-17.10, AC-18.5 |
+| `POST /api/dev/profile/figure`, `POST /api/dev/profile/convert-figures` | **New**, dev/test only | QA preconditions for REQ-19 | AC-19.1, AC-19.2 |
+
+Machine-readable: [contracts/figure-api.openapi.yaml](contracts/figure-api.openapi.yaml) (figure routes + error details)
+and [contracts/chibi-v2.ts](contracts/chibi-v2.ts) (shared surface). Error model unchanged: 400 `VALIDATION_ERROR` with
+`details { group, reason, itemId? }` for every refused save (UI shows `M.figureInvalid` — AC-17.4), 404 for GV / unknown,
+401 / 403 as everywhere. Web routes: S10 `/hv/ho-so`, modal state `?hop=nhan-vat` (017 `WARDROBE_PATH`), "Đến Cửa hàng" →
+`/tu-hoc/cua-hang` (017 `STORE_PATH`). Every user-visible string lives once in `PROFILE_MESSAGES` (verbatim from the
+spec).
+
+## 7. Requirement Coverage
+
+Test level: **QA-E2E** = UI case run by QA with Playwright MCP (saved script); **QA-API** = API case; **Unit** = foundation
+Vitest. QA reads the drawn figure from the preview's `aria-label` / `data-figure` (alt text) and `data-figure-code`.
+
+| REQ | Approach | Components | Test level(s) |
+|-----|----------|------------|---------------|
+| REQ-1 Thông tin cá nhân S10 (AC-1.1 – AC-1.6) | **Exists.** AC-1.1 now opens a page whose figure area is the display-only one (REQ-16) — no other change | `ProfilePage`, `ProfileService.me` | QA-E2E (existing TCs) |
+| REQ-2 Lớp đang học (AC-2.1 – AC-2.5) | **Exists.** 003 progress + 008 standings | `ProfileService`, `ClassRow` | QA-E2E + QA-API |
+| REQ-3 Điều hướng / trống / lỗi (AC-3.1 – AC-3.4) | **Exists** | `ClassRow`, `ProfilePage` | QA-E2E |
+| REQ-4 Đổi mật khẩu (AC-4.1 – AC-4.5) | **Exists** (001 rules) | `PasswordScreen`, 001 API | QA-E2E |
+| REQ-5 Tải / cắt ảnh (AC-5.1 – AC-5.6) | **Exists** | `PhotoSheet`, `CropDialog`, `PhotoService` | QA-E2E |
+| REQ-6 Quy tắc tệp ảnh (AC-6.1 – AC-6.6) | **Exists** | `photo-file.ts`, `photo-bytes.ts` | QA-E2E + QA-API |
+| REQ-7 Gỡ ảnh / mặc định (AC-7.1 – AC-7.4) | **Exists** | `PhotoService`, `initialsOf` | QA-E2E + Unit (existing) |
+| REQ-8 S12 (AC-8.1 – AC-8.6) | **Exists** | `StudentProfilePage`, `ProfileService.student` | QA-E2E + QA-API |
+| REQ-9 Lối vào S12 (AC-9.1 – AC-9.5) | **Exists** | S09, `MembersSheet` | QA-E2E |
+| REQ-10 Quyền xem (AC-10.1 – AC-10.6) | **Exists** | `Classmates`, routes | QA-API + QA-E2E |
+| REQ-11 Thay đổi thành viên / tài khoản (AC-11.1 – AC-11.6) | **Exists** | `ProfileService`, `ProfilePurge` | QA-E2E + QA-API |
+| REQ-12 Ảnh cho HV và GV (AC-12.1 – AC-12.3) | **Exists** (T15 part waits for 009) | avatars, `GvPhotoViewer` | QA-E2E |
+| REQ-13 GV gỡ ảnh (AC-13.1 – AC-13.4) | **Exists** | `PhotoService.gvRemove`, notice | QA-E2E + QA-API |
+| REQ-14 Riêng tư ảnh (AC-14.1 – AC-14.6) | **Exists** | photo route, byte strip | QA-API |
+| REQ-15 Trang tường (AC-15.1 – AC-15.4) | **Exists**; the right column / mobile slot now holds the display-only area | `ProfilePage`, `profile.css` | QA-E2E |
+| REQ-16 Area + modal (AC-16.1 – AC-16.8, AC-16.11 – AC-16.21) | **Rework + new.** Display-only area (AC-16.1, AC-16.16); URL-driven modal (AC-16.11, AC-16.17, AC-16.19); default-figure lock + starter sets without paid items (AC-16.2, AC-16.3); immediate preview (AC-16.4); 6 skin + 8 hair + garment palettes (AC-16.5, AC-16.20); drag / rotate in the modal only (AC-16.6); dirty / discard on normal forms (AC-16.7, AC-16.8); owned tiles by group and catalogue order with "Cao cấp" / "Đang mặc" (AC-16.12); `toggleWorn` (AC-16.13, AC-16.14, AC-16.20, AC-16.21); empty state (AC-16.15); "Đến Cửa hàng" through the blocker (AC-16.18) | `chibi.ts` v2, `FigureSection`, `WardrobeDialog`, `BasicChoices`, `OwnedItemsGrid`, `ItemArt`, `FigurePreview`, `preview-scene.ts`, `figure.ts`, `GET /api/me/figure/items` | Unit (wear rules, catalogue, alt text) + QA-E2E (390 px and 1280 px; owned items via 017 dev wallet helper; reduced motion via `emulateMedia`) |
+| REQ-17 Lưu / đặt lại / lỗi (AC-17.1 – AC-17.10) | **Rework + new.** Save keeps the modal open and updates the area (AC-17.1); reset text + owned items kept (AC-17.2, AC-17.3); server refuses shape / outfit-rule / unowned (AC-17.4); errors keep the draft (AC-17.5); leave guard for Đóng / Esc / scrim / Back / navigation (AC-17.6); last write wins (AC-17.7, exists); area load error disables the button (AC-17.8); no-WebGL list in area and modal (AC-17.9); owned-items error disables "Lưu" only (AC-17.10) | `FigureService`, `figureRejection`, `WardrobeDialog`, `figure-store`, `FigurePreview` | Unit (rejection reasons) + QA-API (forged bodies: unknown option, missing skin, `hatColor`, outfit + jacket, unowned `accessory:wings` → 400, figure unchanged) + QA-E2E (offline via `context.setOffline`, `page.route` abort on `/api/me/figure/items`, `--disable-webgl`) |
+| REQ-18 Ai thấy nhân vật (AC-18.1 – AC-18.5) | **Exists** for AC-18.1 – AC-18.4 (S10, S08, S09 via codes; not on S12 / S02 / GV; purge; lock). **New** AC-18.5: owned list only on the HV's own route; nothing about items / xu in S10, S12 or GV responses | `FiguresReader`, `GET /api/me/figure/items` (session HV only), S12 DTO | QA-API (field scan of S10, S12, T11, T04, T15 responses for item / xu data; GV on `/api/me/figure*` → 404) + QA-E2E |
+| REQ-19 Chuyển đổi (AC-19.1, AC-19.2) | **New.** Boot-time idempotent conversion → `OwnedItems.grantConversion` (source "Quà chuyển đổi", no xu), marker `figureGiftAt`, safety net on own reads (AC-19.1, ADR-0012); v1 codes decode with skin "Sáng", outfit none, compared as normal forms so no "Có thay đổi chưa lưu" (AC-19.2, ADR-0011) | `FigureConversion`, `chibi.ts` codec, dev endpoints | Unit (v1 → v2 decode, equality) + QA-API (dev: legacy code `…` with `bow` + `skirt` → convert → 017 `GET /api/store` shows both owned, wallet balance and history unchanged; second run grants 0) + QA-E2E (S10 area and modal show the figure unchanged, tiles "Đang mặc", "Lưu" disabled) |
+
+### NFR mechanisms and measurement
+
+| NFR | Mechanism | Measurement |
+|-----|-----------|-------------|
+| NFR-1 S10 / S12 ≤ 2 s, 100 avatars ≤ 2 s | **Exists.** One aggregate `GET /api/me/profile`; 256 px avatars; 3D lazy and never blocking the page | QA-E2E, Chromium 360 px, CDP throttle 10 Mbps / 40 ms, 20 loads, p95 of `performance.mark('pf:ready')` |
+| NFR-2 photo save ≤ 5 s / 12 s, processing ≤ 3 s | **Exists.** Client crop + re-encode → ≤ 1 MB upload; server byte checks only | QA-E2E with 5 MB / 10 MB fixtures on the throttled profile, click → image `load` |
+| NFR-3 avatar ≤ 30 KB, cover ≤ 300 KB | **Exists.** 256² / 1500×500 JPEG | QA-API `Content-Length` of `/api/profile-photos/:id` for fixtures |
+| NFR-4 privacy | **Exists** (DTO allowlists, metadata strip); this re-plan adds no field to S12 / S02 / S09 | QA-API field scan of S12, S02 members, S09 for e-mail / phone / non-common data; stored bytes have no APP1 |
+| NFR-5 security | **Exists** (access suite, 24 h deletion, 20 / 24 h) | QA-API authorization suite |
+| NFR-6 usability | **Exists** | QA-E2E 360 / 430 px `scrollWidth ≤ clientWidth`, 44 px boxes, keyboard cropper |
+| NFR-7 accessibility (photos) | **Exists** | MCP accessibility snapshot; token contrast table |
+| NFR-8 observability (photos, password, S12 refusals) | **Exists** | QA reads the dev log output per operation |
+| NFR-9 figure performance | 3D chunk lazy, prefetched on idle after S10 renders; area loop paused while the modal is open (one render loop); modal = one small `GET /me/figure/items` (ids only) + inline-SVG tiles (no image requests) + the already-loaded chunk; a choice calls `setFigure` (rebuild of one figure in the live scene, no new context); pixel ratio ≤ 2 | Performance marks `fg:area-drawn` (vs `pf:ready`), `fg:modal-open` → `fg:modal-ready` (preview drawn + tiles rendered), `fg:pick` → `fg:applied` (next frame); fps sampler (rAF deltas, median) exposed on the host as `data-fps`. QA-E2E at 390 px with 4× CPU throttle + 10 Mbps profile, HV owning all 28 items (superset of the spec's "tới 22 ô"), 20 openings → p95; one manual run on the reference device (mid-range Android, Chrome) recorded in `verification.md` |
+| NFR-10 accessibility (figure) | Native radios for base / skin / hair / colours (Tab + arrows + Space), tiles `<button aria-pressed>` whose name includes "Đang mặc" / "Cao cấp", `Overlay` focus trap, focus returned to the "Nhân vật của tôi" button, `role="img"` + `describeFigure` v2 on area and modal preview, still on reduced motion, 44 px targets, no horizontal scroll | QA-E2E keyboard-only walkthrough (open, pick, wear, save, close), MCP snapshot names, `emulateMedia({ reducedMotion: 'reduce' })` → `data-animate="false"`, widths 360 / 390 / 430 / 1024 / 1280 / 1920 `scrollWidth` check, element boxes ≥ 44 px |
+| NFR-11 observability (figure) | `Logger('profile')`: `profile.figure.save` `{ result, group?, reason?, itemId? }`, `profile.figure.reset`, `profile.figure.conversion_gift` `{ userId, workspaceId, items }`, `profile.figure.conversion_batch` `{ scanned, converted, granted, ms }`; `requestId` / `userId` / `workspaceId` automatic in requests, explicit at boot; no names / e-mails | QA reads the dev log for each case (save ok, each refusal reason, reset, conversion); retention ≥ 90 days is a hosting setting (ADR-0003 pending, same for every module) |
+
+## 8. Error Handling & Edge Cases
+
+- **Error mapping (web):** `PUT` 400 → `M.figureInvalid` (AC-17.4); network / 5xx on save or reset → `M.figureSaveFailed`,
+  draft kept (AC-17.5); `GET /me/figure` failure → area error + button disabled (AC-17.8); `GET /me/figure/items` failure →
+  grid error + "Thử lại", "Lưu" disabled (AC-17.10); WebGL missing or chunk load failure → text list (AC-17.9).
+- **Spec §8 edge cases** covered by: Nam ↔ Nữ keeps other choices (`setDraft({ ...draft, base })`); choose-then-undo →
+  not dirty (normal-form `figureEquals`); reset with unsaved changes (confirm discards); two devices (last write wins);
+  forged saves (server rules); offline save (draft kept); no 3D / reduced motion; HV without class (save allowed);
+  locked / deleted HV (exists); no items yet (AC-16.15); item bought in another tab (items fetched at every opening);
+  tap worn tile (take off); Esc / scrim with or without changes; reset keeps items (017 data untouched); unowned forged
+  item; pre-V26-25 figure with bow + skirt (conversion); áo dài over hoodie + váy xòe, then quần dài, then tap áo dài
+  (`wear` / `toggleWorn` rules); forged outfit + jacket (outfit rule); premium items on S09 without label (S09 draws, no tier).
+- **Interpretations (no requirement changed; recorded for the reviewer):**
+  1. **Outfit colour.** The first time an outfit is worn it is "Đỏ" (`OUTFIT_DEFAULT_COLOR`); while no outfit is worn the
+     stored `outfitColor` is "Đỏ" (normal form), so changing an outfit's colour and then taking it off is "no change"
+     (AC-16.7). Top / bottom colours are kept under an outfit and return when it is taken off.
+  2. **Garment colour palettes** sit in the "Cơ bản" part as "Màu trang phục" (after "Màu tóc"), so the basic outfit's
+     colours are changeable even with no owned item or when the owned list failed to load (AC-16.5, AC-16.15, AC-17.10).
+  3. **S10 area** has no drag rotation either ("không … nút xoay", §12 V26-25: display-only).
+  4. **Back closes the modal**: its open state is `?hop=nhan-vat` in the URL; with unsaved changes Back asks first
+     (AC-17.6). A deep link while the figure fails to load shows the area's error and drops the query (AC-17.8).
+  5. **Saving the default figure** is impossible (base "neutral" is not in the schema) — unchanged from V26-19.
+  6. **Conversion of rows whose legacy figure wears nothing purchasable** still sets `figureGiftAt` (nothing granted), so
+     the batch never revisits them.
+
+## 9. Security & Privacy
+
+- **AuthN/Z:** global `AuthGuard`; `@Roles('HV')` on `me/figure*` (GV → 404, AC-18.2); the HV is always the session's
+  `userId` / `workspaceId` (no id in any body). Dev endpoints are registered only when `devHelpers` (dev / test).
+- **Input validation (A03 / A04):** strict Zod `figureSchema` (13 enums, no extra keys, outfit rule); ownership checked on
+  the server from 017's data — a modified client cannot wear an unowned item (AC-17.4, 017 AC-11.2).
+- **Data exposure (A01):** `GET /api/me/figure/items` returns only the caller's item ids; S12 / S02 / GV DTOs gain nothing
+  (AC-18.1, AC-18.5, NFR-4); figure codes still reach classmates only through 008's S09 (unchanged).
+- **Integrity:** the conversion only adds ownership for items already worn (never xu); idempotent; logs every grant.
+- **Secrets / PII / dependencies:** none introduced; logs carry ids and item ids only.
+
+## 10. Observability & Operations
+
+- **Logs:** see NFR-11 row; `profile.figure.conversion_batch` once per boot gives the operator the first-boot cost.
+- **Health:** unchanged (`/api/health`, `/api/ready`); the conversion completes before `listen`, a failed batch logs an
+  error and does not stop the API (ADR-0012).
+- **Config:** none (rules are constants in `@sat/shared`); no feature flag.
+- **Data:** `profiles.figureGiftAt` only; ownership rows are 017's.
+
+## 11. Testing Strategy
+
+- **Foundation (Vitest, written first and seen to fail):**
+  - `chibi.test.ts`: group / option labels verbatim from §7; 28 purchasable options; **append-only pins** (each v1 list
+    equals the first entries of its v2 list; v1 field order is the first 10 code positions); `figureSchema` accepts every
+    option, rejects missing `skin`, unknown option, `hatColor`, outfit with non-basic top or bottom (reason
+    `outfitConflict`); `wear` / `takeOff` / `toggleWorn` as property-style loops over seeded random figures and every item:
+    result always passes `figureSchema` (when base ≠ neutral), wearing an outfit leaves top / bottom basic, wearing a top
+    under an outfit removes it and resets bottom, toggling twice returns the normal form (validates AC-16.13, AC-16.14,
+    AC-16.20, AC-16.21, AC-17.4); codec: v2 round-trip for every option, v1 code → skin `light`, outfit `none`
+    (AC-19.2), v1 decode equals decode of its v2 re-encoding (all v1 options + 1,000 seeded codes), lengths other than
+    10 / 13 → null; `figureEquals` on normal forms; `describeFigure` equals the NFR-10 examples (with and without outfit);
+    `DEFAULT_FIGURE`, `STARTER_FIGURES` exactly as §7.
+  - `profile.test.ts`: new / changed messages verbatim (AC-16.15, AC-17.2, AC-17.6, AC-17.10); `ownedFigureItemsSchema`.
+  - `styles/tokens.test.ts`: tokens exist for every palette colour and skin id.
+- **Module (QA, `/test-module 011`):** `/module 011` updates `test-cases.md` — rewrites TC-042 – TC-050 for the modal and
+  adds cases for AC-16.11 – AC-16.21, AC-17.10, AC-18.5, AC-19.1, AC-19.2 (≥ 1 E2E or API each). Preconditions via dev
+  helpers: `POST /api/dev/session`, 017's `POST /api/dev/game/wallet` (owned items), `POST /api/dev/profile/figure`
+  (legacy code, e.g. `1303043300` = the V26-19 female starter: Nữ, Tóc dài đen, Nơ cài tóc, Áo phông hồng, Váy ngắn đỏ,
+  no accessory, Giày thể thao), `POST /api/dev/profile/convert-figures`, `GET /api/dev/profile/:userId`. Reading the 3D: `aria-label` /
+  `data-figure` / `data-figure-code` / `data-animate` / `data-fps` on the stage host. Fallbacks: `--disable-webgl`,
+  `emulateMedia({ reducedMotion })`, `context.setOffline`, `page.route` abort on `/api/me/figure/items`.
+- **Existing saved scripts:** 011 has no `testing/` folder yet (QA not run); nothing is weakened or deleted.
+- **Not automated:** NFR-9 on the physical reference device (recorded in `verification.md`).
+
+## 12. Deployment & Rollback
+
+- **Migration:** expand-only (optional `figureGiftAt`). The conversion runs automatically at the first boot of the new
+  image (before `listen`), idempotent on every later boot. No manual step.
+- **Order / coupling:** 011's save check and conversion need 017's `OwnedItems` → **011 and 017 are released together**
+  (017 plan §12 says the same).
+- **Config / secrets / flags:** none.
+- **Smoke:** existing `smoke` unchanged; optional manual: `GET /api/me/figure/items` as an HV → `{ itemIds: [...] }`.
+- **Rollback:** redeploy the previous image (with 017's). Legacy codes are untouched and still readable; v2 codes saved
+  meanwhile decode to null on the old image and show the default figure until roll-forward (no data loss, ADR-0011);
+  gifted ownership stays in 017's data and is ignored by the old image; `figureGiftAt` is ignored.
+
+## 13. Risks & Mitigations
+
+| Risk | Likelihood | Impact | Mitigation |
+|------|------------|--------|------------|
+| Someone re-orders an option list → every saved figure changes | Low | High | ADR-0011, tech.md rule, append-only pin tests in `chibi.test.ts`, 017's cross-check test |
+| 011 ↔ 017 build order / file collisions (`chibi.ts`, `figure.ts`, `store.ts`) | Medium | High | Ownership table §4.4, fixed order (1) – (5), 017 edits `figure.ts` only after 011's drawing task |
+| Conversion missed for an HV (boot error, rolling deploy) → Store offers the worn item | Low | Medium | Safety net on own reads; retried at every boot; `conversion_batch` log with counts |
+| First boot slower with many legacy figures | Low | Low | One CAS + one update per HV, logged duration; later boots no-op |
+| Two render loops on mid-range phones drop fps | Medium | Medium | Area loop paused while the modal is open; one context per preview; pixel ratio cap |
+| New garments (áo dài, đầm xòe) clip with hair / accessories in some poses (S09, S08, game) | Medium | Low | Visual check of all 3 poses × outfits × accessories in the drawing task; 008 / 006 / 017 QA see them through their own cases |
+| Nested `ConfirmDialog` over the modal: focus / Esc handling | Low | Medium | `Overlay` stops Esc propagation per layer; QA keyboard case for Esc in the confirm |
+| Spec prose numbers stale after V26-28 ("22 món" in the V26-25 note / §1 / §12, NFR-9 "tới 22 ô" while §7 lists 28; §8 "chờ Q-3 / Q-5") | — | Low | Not blocking: the plan measures NFR-9 with 28 tiles (a superset). Reported to the product-analyst for a wording fix |
+| 008 (S09) and 006 (S08) are `clarified` / changing in parallel | Medium | Low | 011 changes only shared drawing; no API change for them; 006's uncommitted files are not touched |
+
+## 14. Complexity Tracking
+
+| Deviation | Why needed | Simpler alternative rejected because |
+|-----------|------------|--------------------------------------|
+| Boot-time conversion **plus** a per-HV safety net (two call sites of one idempotent function) | AC-19.1 must hold before the first request on every screen incl. 017's Store; the safety net covers a failed row or a rolling deploy for the HV's own screens | Lazy-only leaves the Store selling an item the HV wears; boot-only leaves a failed row wrong until the next boot (ADR-0012) |
+| Normal form for `outfitColor` | Keeps AC-16.7 ("no difference → Lưu off") true when an outfit is tried and taken off | Comparing every stored field shows a phantom change; dropping the field when no outfit is worn breaks the fixed-length code |
+| Modal state in the URL (`?hop=nhan-vat`) | AC-17.6 lists "thao tác quay lại" as a way to close the modal and AC-16.19 / 017 need a deep link | Component state alone: Back would leave S10 instead of closing the modal |
+| (from the first plan) client-side crop, `ProfileFiguresModule`, compact code | unchanged — see ADR-0011 for the code | — |
+
+## 15. Decisions (ADRs)
+
+- [ADR-0011](../../docs/adr/0011-chibi-figure-code-v2.md) — Chibi figure code v2: positional, append-only code; legacy
+  10-character codes decode forever (proposed).
+- [ADR-0012](../../docs/adr/0012-boot-time-conversion-gift-migration.md) — One-off data changes as idempotent boot-time
+  conversions; the "Quà chuyển đổi" gift (proposed).
+- Respected: ADR-0006 (tenancy, one 404), ADR-0007 (shared package, router), ADR-0009 (017 wallet — 011 writes ownership
+  only through `OwnedItems`), ADR-0010 (three.js chibi pipeline, no new dependency).
+- **New dependencies:** none.

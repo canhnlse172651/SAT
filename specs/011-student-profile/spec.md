@@ -2,7 +2,7 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: approved
+status: planned
 branch: feat/011-student-profile
 created: 2026-10-20
 updated: 2026-11-01

@@ -16,3 +16,5 @@ One file per significant, hard-to-reverse decision: `NNNN-kebab-title.md`, creat
 | [0008](0008-infrastructure-ports.md) | Infrastructure ports — Clock, EmailSender, FileStorage, JobScheduler with dev adapters | accepted |
 | [0009](0009-xu-wallet-single-document-cas.md) | Xu wallet integrity without multi-document transactions — one wallet document, compare-and-set, ledger outbox (017) | proposed |
 | [0010](0010-chibi-runner-game-architecture.md) | Chibi runner game — client-simulated run on the existing three.js pipeline, server-checked results (017) | proposed |
+| [0011](0011-chibi-figure-code-v2.md) | Chibi figure code v2 — positional, append-only code; legacy 10-character codes decode forever (011) | proposed |
+| [0012](0012-boot-time-conversion-gift-migration.md) | One-off data changes as idempotent boot-time conversions — the "Quà chuyển đổi" gift (011) | proposed |

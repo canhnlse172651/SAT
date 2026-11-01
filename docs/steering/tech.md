@@ -18,7 +18,7 @@ whenever an ADR changes the stack. Commands live in .sdd/config.json → toolcha
 | Tenancy | `workspaceId` on every business document, enforced by `scoped()`; one 404 for missing / foreign / wrong role | 0006 |
 | Infrastructure ports | `Clock`, `EmailSender`, `FileStorage`, `JobScheduler`; only dev/test adapters so far | 0008 |
 | Database | MongoDB 8 via Mongoose 9 (`@nestjs/mongoose`); standalone server everywhere — no multi-document transactions, money-like state (017 xu) changes through single-document compare-and-set | 0002, 0004, 0009 |
-| 3D | `three` (lazy-loaded chunks only) drawing the procedural chibi of `features/chibi`; no game / physics engine | 0010 |
+| 3D | `three` (lazy-loaded chunks only) drawing the procedural chibi of `features/chibi`; no game / physics engine; figure code v2 (append-only) | 0010, 0011 |
 | Testing | Vitest 5 + Testing Library + Supertest + `@nestjs/testing` + mongodb-memory-server; Playwright e2e | 0002, 0004 |
 | Lint/format | ESLint 10 (typescript-eslint, react-hooks, react-refresh), Prettier | 0002 |
 | Packaging | One Docker image (the NestJS API serves `/api` + the SPA), `node:24-alpine` | 0002 |
@@ -99,6 +99,11 @@ Rules that apply to every module:
   `common/directory`) and `SESSION_PRINCIPAL_RESOLVER` (every request re-checks that the account exists and is not locked),
   and exports `STUDENT_LINKS` — modules 003, 005 and 012–015 re-bind it to report class counts and submissions and to purge
   a deleted student's data (`modules/accounts/student-links.ts`).
+- **Chibi figures** (owner 011, `@sat/shared` `chibi.ts`): the stored / shipped figure is a positional base-36 code; option
+  lists and code fields are **append-only** and ids are frozen once released; `decodeFigure` / `drawableOf` read every
+  past code length (10 = v1, 13 = v2) forever (ADR-0011). Draw figures only with `features/chibi/figure.ts`.
+- **One-off data changes** run as idempotent `onApplicationBootstrap` conversions in the owning module, marked per
+  document, logged, with a dev/test trigger endpoint — no migration tool (ADR-0012).
 - Infrastructure endpoints already exist: `GET /api/health`, `GET /api/ready`, `GET /api/session` (`sessionResponseSchema`: `{ user: { id, role,
   displayName }, workspace: { id, name } }` or 401), `GET /api/files/:id`.
 

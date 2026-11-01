@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: SAT 011 — Nhân vật của tôi (figure endpoints, V26-25 / V26-28 rework)
+  version: 2.0.0
+  description: >
+    Figure part of module 011's HTTP contract. Served under /api (global prefix). Session cookie `sat_sid` (ADR-0005);
+    writes need a matching Origin. HV only: a GV (or any other role) gets the same 404 NOT_FOUND (AC-18.2, ADR-0006).
+    Every non-2xx body is the project error contract (Error below). The Zod schemas in @sat/shared (`chibi.ts`
+    `figureSchema`, `profile.ts` `myFigureSchema`, `ownedFigureItemsSchema`) are the executable source of these shapes.
+    Unchanged 011 endpoints (S10 data, photos, S12, GV viewer, profile photos) keep the contract of the original plan.
+servers:
+  - url: /api
+security:
+  - session: []
+
+paths:
+  /me/figure:
+    get:
+      summary: The HV's saved figure (decoded; legacy codes decode with skin "light"), or null = default figure
+      operationId: getMyFigure
+      x-roles: [HV]
+      x-status: exists (response shape reworked to Figure v2)
+      x-acs: [AC-16.1, AC-16.19, AC-17.8, AC-18.1, AC-19.2]
+      description: >
+        Before answering, a not-yet-converted legacy figure of the caller is converted (AC-19.1 safety net, ADR-0012).
+        Also read by 006's S08 cheering chibi (own figure only).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyFigure' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Save the whole figure (last write wins)
+      operationId: saveMyFigure
+      x-roles: [HV]
+      x-status: rework (v2 body, ownership check)
+      x-acs: [AC-17.1, AC-17.4, AC-17.5, AC-17.7, NFR-11]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Figure' }
+      responses:
+        '200':
+          description: Saved; the stored normal form is returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyFigure' }
+        '400':
+          description: >
+            VALIDATION_ERROR — the whole request is refused, nothing stored (AC-17.4). The UI shows
+            "Không lưu được nhân vật: lựa chọn không hợp lệ. Vui lòng tải lại trang." for every reason.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Error'
+                  - type: object
+                    properties:
+                      error:
+                        type: object
+                        properties:
+                          details: { $ref: '#/components/schemas/FigureRejection' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      summary: Reset to the default figure (owned items are kept by 017)
+      operationId: resetMyFigure
+      x-roles: [HV]
+      x-status: exists
+      x-acs: [AC-17.2, AC-17.3, AC-17.5]
+      responses:
+        '200':
+          description: OK — `{ figure: null, savedAt: null }`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MyFigure' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/figure/items:
+    get:
+      summary: The items the HV owns (017 ownership), for "Trang bị của tôi" — ids only, in catalogue order
+      operationId: getMyFigureItems
+      x-roles: [HV]
+      x-status: new
+      x-acs: [AC-16.12, AC-16.15, AC-17.10, AC-18.5]
+      description: >
+        Reads 017's `OwnedItems.list` for the session's HV (never another HV's). Fresh on every modal opening (an item bought
+        in another tab appears at the next opening). Converts a not-yet-converted legacy figure first (ADR-0012).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OwnedFigureItems' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /dev/profile/figure:
+    post:
+      summary: DEV/TEST ONLY — store a raw figure code for an HV (e.g. a legacy 10-character code), clearing figureGiftAt
+      operationId: devSetFigureCode
+      x-roles: [public, dev/test only]
+      x-status: new
+      x-acs: [AC-19.1, AC-19.2]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [userId, code]
+              properties:
+                userId: { type: string, pattern: '^[0-9a-f]{24}$' }
+                code: { type: [string, 'null'], maxLength: 16 }
+      responses:
+        '204': { description: Stored }
+        '400': { $ref: '#/components/responses/ValidationError' }
+
+  /dev/profile/convert-figures:
+    post:
+      summary: DEV/TEST ONLY — run the conversion-gift batch now (the same code as the boot run)
+      operationId: devConvertFigures
+      x-roles: [public, dev/test only]
+      x-status: new
+      x-acs: [AC-19.1, NFR-11]
+      responses:
+        '200':
+          description: Batch summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scanned, converted, granted]
+                properties:
+                  scanned: { type: integer, minimum: 0 }
+                  converted: { type: integer, minimum: 0, description: rows marked with figureGiftAt }
+                  granted: { type: integer, minimum: 0, description: item ownerships newly recorded }
+
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: sat_sid }
+
+  schemas:
+    Color:
+      type: string
+      enum: [black, brown, yellow, red, pink, blue, green, white]
+    Figure:
+      description: >
+        Figure v2 (011 §7, data-model §2.2). All 13 keys required, no other key allowed. If `outfit` is not "none",
+        `top` must be "tee" and `bottom` "shorts". Purchasable options must be owned (017).
+      type: object
+      additionalProperties: false
+      required: [base, skin, hair, hairColor, hat, top, topColor, bottom, bottomColor, outfit, outfitColor, accessory, shoes]
+      properties:
+        base: { type: string, enum: [male, female] }
+        skin: { type: string, enum: [rosy, light, golden, tan, brown, dark] }
+        hair: { type: string, enum: [spiky, side, bob, long, twin, bun] }
+        hairColor: { $ref: '#/components/schemas/Color' }
+        hat: { type: string, enum: [none, cap, beanie, bow, crown, witch, nonLa] }
+        top: { type: string, enum: [tee, shirt, hoodie, sweater, jacket] }
+        topColor: { $ref: '#/components/schemas/Color' }
+        bottom: { type: string, enum: [shorts, pants, overalls, skirt, flare] }
+        bottomColor: { $ref: '#/components/schemas/Color' }
+        outfit: { type: string, enum: [none, dollDress, aoDai] }
+        outfitColor: { $ref: '#/components/schemas/Color' }
+        accessory: { type: string, enum: [none, wings, wand, cape, backpack, glasses, flag, sword, diploma] }
+        shoes: { type: string, enum: [sneakers, leather, boots, sandals, slippers] }
+    MyFigure:
+      type: object
+      required: [figure, savedAt]
+      properties:
+        figure:
+          oneOf:
+            - $ref: '#/components/schemas/Figure'
+            - type: 'null'
+        savedAt: { type: [string, 'null'], format: date-time }
+    OwnedFigureItems:
+      type: object
+      required: [itemIds]
+      properties:
+        itemIds:
+          type: array
+          maxItems: 28
+          uniqueItems: true
+          description: 017 Store item ids `<slot>:<option>` in STORE_ITEMS (catalogue) order
+          items: { type: string, pattern: '^(hat|top|bottom|outfit|accessory|shoes):[A-Za-z]+$' }
+    FigureRejection:
+      type: object
+      required: [group, reason]
+      properties:
+        group:
+          type: string
+          enum: [base, skin, hair, hat, top, bottom, outfit, accessory, shoes]
+        reason:
+          type: string
+          enum: [invalid, outfitConflict, notOwned]
+        itemId: { type: string, description: 'present when reason = notOwned' }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+            requestId: { type: string }
+
+  responses:
+    Unauthenticated:
+      description: 401 UNAUTHENTICATED (missing / expired / locked session)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: 403 FORBIDDEN — write without a matching Origin
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: 404 NOT_FOUND — wrong role (GV) or unknown route; identical for every case
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: 400 VALIDATION_ERROR
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
