@@ -388,7 +388,8 @@
 .ex-board {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-1);
+  gap: 18px var(--sp-1);
+  padding-top: 16px;
 }
 
 .ex-board__no {
@@ -412,10 +413,22 @@
   border-color: var(--st-pending);
 }
 
-/* The question on screen: an ink (navy) ring (V26-11). */
+/* The question on screen (V26-11): a sitting panda on its top-right corner instead of a ring; aria-current and the
+   label "Câu n · …" carry the meaning for assistive tech. */
 .ex-board__no--now {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+  position: relative;
+  font-weight: 700;
+}
+.ex-board__no--now::after {
+  content: '';
+  position: absolute;
+  top: -17px;
+  right: -12px;
+  width: 28px;
+  height: 28px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><ellipse cx='12' cy='17' rx='6.5' ry='5.5' fill='white' stroke='%231b2333' stroke-width='1.2'/><ellipse cx='8' cy='21.2' rx='2.4' ry='1.6' fill='%231b2333'/><ellipse cx='16' cy='21.2' rx='2.4' ry='1.6' fill='%231b2333'/><ellipse cx='6.4' cy='15.6' rx='1.6' ry='2.6' fill='%231b2333'/><ellipse cx='17.6' cy='15.6' rx='1.6' ry='2.6' fill='%231b2333'/><circle cx='7.6' cy='3.9' r='2' fill='%231b2333'/><circle cx='16.4' cy='3.9' r='2' fill='%231b2333'/><circle cx='12' cy='8' r='5' fill='white' stroke='%231b2333' stroke-width='1.2'/><ellipse cx='9.9' cy='7.8' rx='1.2' ry='1.5' fill='%231b2333'/><ellipse cx='14.1' cy='7.8' rx='1.2' ry='1.5' fill='%231b2333'/><circle cx='12' cy='10.2' r='0.7' fill='%231b2333'/></svg>")
+    center / contain no-repeat;
+  pointer-events: none;
 }
 
 .ex-review__score {
