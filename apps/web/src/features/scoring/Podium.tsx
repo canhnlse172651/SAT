@@ -1,10 +1,10 @@
 import { type LearnRanking, type RankingTopRow, drawableOf, formatScore } from '@sat/shared';
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Avatar, Button } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import { canWebGL } from '../chibi/webgl';
-import type { PodiumColumn, PodiumHandle } from './podium-scene';
+import type { PodiumColumn, PodiumHandle, StageAnchors } from './podium-scene';
 import { RankBadge } from './rank-bits';
 
 /** Podium columns left → right: 2nd, 1st, 3rd. */
@@ -29,36 +29,30 @@ function writeMotion(v: 'on' | 'off') {
 }
 
 /**
- * The S09 stage (008 REQ-7, V26-12 … V26-20): a full-page 3D arena where every HV counted in N stands as their own chibi
- * figure — the first three rows on the podium with a label over each head (avatar, name, score, medal badge, link to the
- * profile — AC-7.1, AC-7.4, AC-7.6), everyone else in rings around it without labels except "Bạn" over the viewer
- * (AC-7.10 … AC-7.12). The camera turns around the podium; drag to look from another side. The canvas is decorative
- * (`aria-hidden`); `data-figures` lists the drawn figure codes for QA (podium, then crowd; "-" = default). Animation follows
- * the device's "reduce motion" setting until the viewer presses "Phát hoạt ảnh" / "Dừng hoạt ảnh" (WCAG 2.2.2), and stops
- * itself on a device too slow for it (AC-7.14). Without WebGL: the plain cards (AC-7.13). `footer` floats at the bottom of
- * the arena ("Vị trí của tôi").
+ * The S09 stage (008 REQ-7, V26-12 … V26-19). With WebGL: every HV counted in N as their own chibi figure — the first three
+ * rows on the podium with a label over each head (avatar, name, score, medal badge, link to the profile — AC-7.1, AC-7.4,
+ * AC-7.6), everyone else around the podium without labels except "Bạn" over the viewer (AC-7.10 … AC-7.12). The canvas is
+ * decorative (`aria-hidden`); `data-figures` lists the drawn figure codes for QA (podium, then crowd; "-" = default).
+ * Animation follows the device's "reduce motion" setting until the viewer presses "Phát hoạt ảnh" / "Dừng hoạt ảnh"
+ * (WCAG 2.2.2), and stops itself on a device too slow for it (AC-7.14). Without WebGL: the plain cards (AC-7.13).
  */
 export function Podium({
   top,
   figures,
   profileOf,
-  footer,
 }: {
   top: readonly RankingTopRow[];
   figures: LearnRanking['figures'];
   profileOf: (r: RankingTopRow) => string;
-  footer?: ReactNode;
 }) {
-  const hall = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
-  const labels = useRef<(HTMLAnchorElement | null)[]>([null, null, null]);
-  const meTag = useRef<HTMLSpanElement>(null);
+  const podium = useRef<HTMLDivElement>(null);
   const handle = useRef<PodiumHandle | null>(null);
   const reduce = usePrefersReducedMotion();
   const [choice, setChoice] = useState(readMotion);
   const [stalled, setStalled] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [anchors, setAnchors] = useState<StageAnchors | null>(null);
   const playing = !stalled && (choice ? choice === 'on' : !reduce);
   const playingRef = useRef(playing);
 
@@ -70,23 +64,6 @@ export function Podium({
   }).join(',');
   const crowdKey = figures.crowd.map((c) => `${c.figure ?? '-'}${c.me ? '*' : ''}`).join(',');
   const stage = canWebGL() && !failed;
-  const meInCrowd = figures.crowd.some((c) => c.me);
-
-  // V26-20: the arena fills the screen below the page head (and above the phone tab bar).
-  useLayoutEffect(() => {
-    const el = hall.current;
-    if (!el || !stage) return;
-    const fit = () => {
-      const tabbar = document.querySelector<HTMLElement>('.hv-tabbar');
-      const bar = tabbar?.getBoundingClientRect();
-      const bottom = bar && bar.top > window.innerHeight / 2 ? bar.height : 0;
-      const topY = el.getBoundingClientRect().top + (el.closest('.hv-body')?.scrollTop ?? 0);
-      el.style.height = `${Math.max(420, window.innerHeight - topY - bottom - 12)}px`;
-    };
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, [stage]);
 
   useEffect(() => {
     const el = host.current;
@@ -110,9 +87,8 @@ export function Podium({
         if (gone) return;
         handle.current = m.mountPodium(el, columns, crowd, {
           playing: playingRef.current,
-          labels: () => ({ podium: labels.current, me: meTag.current }),
-          onReady: () => {
-            if (!gone) setReady(true);
+          onAnchors: (a) => {
+            if (!gone) setAnchors(a);
           },
           onStall: () => {
             if (!gone) setStalled(true);
@@ -126,7 +102,7 @@ export function Podium({
       gone = true;
       handle.current?.dispose();
       handle.current = null;
-      setReady(false);
+      setAnchors(null);
     };
   }, [columnsKey, crowdKey, stage]);
 
@@ -135,7 +111,21 @@ export function Podium({
     handle.current?.setPlaying(playing);
   }, [playing]);
 
-  const floating = stage && ready;
+  const floating = stage && anchors !== null;
+
+  // Keep each label inside the stage (narrow phones): shift it, and move its tip back over the head.
+  useLayoutEffect(() => {
+    const box = podium.current;
+    if (!box || !floating) return;
+    const width = box.clientWidth;
+    for (const el of box.querySelectorAll<HTMLElement>('[data-x]')) {
+      const x = Number(el.dataset['x']);
+      const half = el.offsetWidth / 2;
+      const left = Math.min(Math.max(x, half + 6), width - half - 6);
+      el.style.left = `${left}px`;
+      el.style.setProperty('--tip', `${x - left}px`);
+    }
+  });
   const toggle = () => {
     const next = playing ? 'off' : 'on';
     writeMotion(next);
@@ -149,7 +139,7 @@ export function Podium({
 
   return (
     <section className={`rk-stage${stage ? ' rk-stage--3d' : ''}${floating ? ' is-ready' : ''}`}>
-      <div ref={hall} className="rk-hall">
+      <div className="rk-hall">
         {stage && (
           <div
             ref={host}
@@ -159,18 +149,18 @@ export function Podium({
             data-figure-count={figures.podium.length + figures.crowd.length}
           />
         )}
-        <div className="rk-podium" aria-label="Top 3">
+        <div ref={podium} className="rk-podium" aria-label="Top 3">
           {rows.map((r, i) => {
             const k = PODIUM_ORDER[i] ?? i;
             if (!r) return <div key={k} />;
+            const at = floating ? anchors.podium[i] : null;
             return (
               <Link
                 key={r.id}
-                ref={(el) => {
-                  labels.current[i] = el;
-                }}
                 className={`rk-pod rk-pod--${k + 1}`}
                 to={profileOf(r)}
+                data-x={at ? at.x : undefined}
+                style={at ? { left: `${at.x}px`, top: `${at.y}px` } : undefined}
               >
                 <Avatar
                   name={r.name}
@@ -186,22 +176,24 @@ export function Podium({
               </Link>
             );
           })}
-          {floating && meInCrowd && (
-            <span ref={meTag} className="rk-me-tag">
+          {floating && anchors.me && (
+            <span
+              className="rk-me-tag"
+              data-x={anchors.me.x}
+              style={{ left: `${anchors.me.x}px`, top: `${anchors.me.y}px` }}
+            >
               Bạn
             </span>
           )}
         </div>
-        {floating && (
-          <div className="rk-arena-tools">
-            <span className="rk-arena-hint small">Kéo để xem từ mọi phía</span>
-            <Button variant="ghost" size="sm" onClick={toggle}>
-              {playing ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh'}
-            </Button>
-          </div>
-        )}
-        {footer && <div className="rk-arena-foot">{footer}</div>}
       </div>
+      {floating && (
+        <div className="rk-stage__bar">
+          <Button variant="ghost" size="sm" onClick={toggle}>
+            {playing ? 'Dừng hoạt ảnh' : 'Phát hoạt ảnh'}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

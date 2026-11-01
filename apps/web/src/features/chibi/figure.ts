@@ -92,7 +92,7 @@ function mesh(geometry: BufferGeometry, material: Material, shadow = true): Mesh
  * What the figure does: `champion` holds a gold cup up and jumps (rank 1), `clap` claps with a medal (ranks 2, 3),
  * `idle` stands and sways (the crowd around the podium), `showcase` waves gently (S10 preview).
  */
-export type ChibiPose = 'champion' | 'clap' | 'idle' | 'showcase' | 'cheer';
+export type ChibiPose = 'champion' | 'clap' | 'idle' | 'showcase';
 
 export interface ChibiFigureObject {
   root: Group;
@@ -710,13 +710,6 @@ export function buildFigure(
       body.position.y = 0.035 * Math.abs(Math.sin(tt * clapRate * 0.5));
       head.rotation.z = 0.09 * Math.sin(tt * 1.6);
       head.rotation.x = -0.05 + 0.04 * Math.sin(tt * clapRate);
-    } else if (pose === 'cheer') {
-      // both arms up in a V (the crowd's cheering frame; baked, so it does not move by itself)
-      for (const a of arms) {
-        a.swing.rotation.z = a.s * 2.55;
-        a.swing.rotation.x = -0.2;
-      }
-      head.rotation.x = -0.12;
     } else {
       // idle / showcase: sway, and every few seconds a wave of the left hand (showcase waves more)
       const wave = pose === 'showcase' ? 1 : 0.6;

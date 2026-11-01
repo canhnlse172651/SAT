@@ -34,39 +34,11 @@ const profileOf = (r: RankingTopRow) => (r.me ? myProfilePath : studentProfilePa
 function Board({ board }: { board: LearnRanking }) {
   const me = useSessionStore((s) => s.user);
   const top = board.top;
-  // AC-7.2, AC-7.3: the pinned "Vị trí của tôi" floats at the bottom of the arena (V26-20).
-  const pinned = (
-    <Link className="rk-pin" to={myProfilePath} aria-label="Vị trí của tôi">
-      {board.me.rank ? (
-        <>
-          <RankBadge rank={board.me.rank} />
-          <Avatar name={me?.displayName ?? ''} size="sm" />
-          <span className="rk-pin__main">
-            <span className="small muted">Vị trí của tôi</span>
-            <span className="rk-pin__rank">{M.position(board.me.rank, board.total)}</span>
-          </span>
-          <span className="rk-pin__pts num">
-            {formatScore(board.me.score)}
-            <span className="small muted"> điểm</span>
-          </span>
-        </>
-      ) : (
-        <span className="rk-pin__main small">
-          <b>Vị trí của tôi</b>
-          <span>{M.unranked}</span>
-        </span>
-      )}
-    </Link>
-  );
   return (
     <>
       {board.class.status === 'ended' && <p className="rk-banner">{M.ended}</p>}
       {/* AC-7.9: the stage shows every HV of N, also before anyone has a score. */}
-      {board.total > 0 ? (
-        <Podium top={top} figures={board.figures} profileOf={profileOf} footer={pinned} />
-      ) : (
-        pinned
-      )}
+      {board.total > 0 && <Podium top={top} figures={board.figures} profileOf={profileOf} />}
       {top.length ? (
         <>
           {top.slice(3).map((r) => (
@@ -90,6 +62,27 @@ function Board({ board }: { board: LearnRanking }) {
           <h3>{M.nobodyYet}</h3>
         </div>
       )}
+      <Link className="rk-pin" to={myProfilePath} aria-label="Vị trí của tôi">
+        {board.me.rank ? (
+          <>
+            <RankBadge rank={board.me.rank} />
+            <Avatar name={me?.displayName ?? ''} size="sm" />
+            <span className="rk-pin__main">
+              <span className="small muted">Vị trí của tôi</span>
+              <span className="rk-pin__rank">{M.position(board.me.rank, board.total)}</span>
+            </span>
+            <span className="rk-pin__pts num">
+              {formatScore(board.me.score)}
+              <span className="small muted"> điểm</span>
+            </span>
+          </>
+        ) : (
+          <span className="rk-pin__main small">
+            <b>Vị trí của tôi</b>
+            <span>{M.unranked}</span>
+          </span>
+        )}
+      </Link>
     </>
   );
 }

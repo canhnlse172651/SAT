@@ -158,12 +158,8 @@ group (selected = `--primary-soft` / `--primary`) and 44 px colour swatches for 
 are tokens `--chibi-black` … `--chibi-white`. Cropper: a dialog with the frame (round mask for the avatar, 3:1 for the
 cover), a "Phóng to" slider and a progress bar. S12 reuses the header (no camera buttons) and the class cards.
 
-On S09 (V26-20) the stage is a full-page arena: the canvas fills the content area under the page head (above the phone
-tab bar), "Vị trí của tôi" floats at its bottom, "Kéo để xem từ mọi phía" + "Dừng / Phát hoạt ảnh" sit in its top corner.
-Every classmate of N stands in rings all around the podium facing it (an aisle is kept in front), as their own figure
-(baked meshes, 0.78 of the podium figure size, soft blob shadows) and cheers (arms up / down frames, a small hop). The
-camera orbits the podium (≈ 25° above the floor, slowly while playing; drag to turn, wheel / pinch to zoom); the labels
-follow the heads and the arch of words turns to the camera. The viewer's crowd figure has a small `--primary` "Bạn" pill.
+On S09 every classmate of N stands around the podium as their own figure (baked crowd meshes, 0.78 of the podium figure
+size, soft blob shadows), the viewer's crowd figure marked by a small `--primary` "Bạn" pill.
 
 ## Accessibility
 
