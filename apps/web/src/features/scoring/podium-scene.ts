@@ -11,6 +11,7 @@ import {
   BoxGeometry,
   type BufferGeometry,
   CanvasTexture,
+  CircleGeometry,
   Color,
   DirectionalLight,
   Float32BufferAttribute,
@@ -99,6 +100,8 @@ const EDGE_PX = 12;
 /** Below this canvas width (px) the stage height follows its content. */
 const NARROW_PX = 600;
 const MIN_FRAME_H = 7.2;
+/** At most this many crowd rows stand in front of the podium. */
+const FRONT_ROWS = 3;
 const JUMP = 0.55;
 const FIGURE_TOP = 2.3;
 /** AC-7.14: below this frame rate for this long the animation stops. */
@@ -196,15 +199,17 @@ interface Box {
 const overlaps = (a: Box, b: Box) => a.u0 < b.u1 && b.u0 < a.u1 && a.v0 < b.v1 && b.v0 < a.v1;
 
 /**
- * Where the crowd stands (AC-7.10, V26-23): on the floor beside and behind the podium, in staggered rows across a band of
- * half-width `half`, nearest rows and the middle first, in class-join order. A place is skipped when the figure would hide
- * behind the podium, a podium figure, a label or another figure (`blocked`), so every outfit shows whole. `meTag` is the
- * extra height the viewer's "Bạn" tag needs. Returns the feet points on the screen plane and the boxes taken.
+ * Where the crowd stands (AC-7.10, V26-23): on the floor all around the podium — beside it, behind it and in front of it —
+ * in staggered rows across a band of half-width `half`, the places nearest the podium (`core`) first, in class-join
+ * order. A place is skipped when the figure would hide behind, or hide, the podium, a podium figure, a label or another
+ * figure (`blocked`), so every outfit shows whole. `meTag` is the extra height the viewer's "Bạn" tag needs. Returns the
+ * feet points on the screen plane and the boxes taken.
  */
 function arrangeCrowd(
   count: number,
   meIndex: number,
   half: number,
+  core: Box,
   blocked: readonly Box[],
   meTag: number,
 ): { spots: { u: number; v: number }[]; boxes: Box[] } {
@@ -213,20 +218,29 @@ function arrangeCrowd(
   // staggered: same-row neighbours two boxes apart, the next row half a step over, so diagonal neighbours never overlap
   const gap = 2 * (w + CROWD_GAP_U);
   const dv = (hgt + CROWD_GAP_V) / 2;
-  const spots: { u: number; v: number }[] = [];
-  const boxes: Box[] = [];
-  const taken = [...blocked];
-  for (let row = 0; spots.length < count && row < 400; row += 1) {
-    const v = row * dv;
-    const off = row % 2 ? gap / 2 : 0;
-    const reach = half - w / 2;
-    const us: number[] = [];
-    for (let u = off; u <= reach + 1e-6; u += gap) {
-      us.push(u);
-      if (u > 1e-6) us.push(-u);
+  const reach = half - w / 2;
+  /** How far a place is from the podium (sideways counts a little less, so the ring is wider than tall). */
+  const away = (u: number, v: number) => {
+    const mid = v + hgt / 2;
+    const dx = Math.max(0, Math.abs(u) - core.u1);
+    const dy = Math.max(0, core.v0 - mid, mid - core.v1);
+    return Math.hypot(dx, dy * 1.25);
+  };
+  for (let back = 8; ; back += 6) {
+    const places: { u: number; v: number; d: number }[] = [];
+    for (let row = -FRONT_ROWS; row <= back; row += 1) {
+      const v = row * dv;
+      const off = Math.abs(row) % 2 ? gap / 2 : 0;
+      for (let u = off; u <= reach + 1e-6; u += gap) {
+        places.push({ u, v, d: away(u, v) });
+        if (u > 1e-6) places.push({ u: -u, v, d: away(u, v) });
+      }
     }
-    us.sort((x, y) => Math.abs(x) - Math.abs(y) || x - y);
-    for (const u of us) {
+    places.sort((p, q) => p.d - q.d || Math.abs(p.u) - Math.abs(q.u) || p.v - q.v || p.u - q.u);
+    const spots: { u: number; v: number }[] = [];
+    const boxes: Box[] = [];
+    const taken = [...blocked];
+    for (const { u, v } of places) {
       if (spots.length >= count) break;
       const tag = spots.length === meIndex ? meTag : 0;
       const box = { u0: u - w / 2, u1: u + w / 2, v0: v, v1: v + hgt + tag };
@@ -235,8 +249,8 @@ function arrangeCrowd(
       boxes.push(box);
       taken.push(box);
     }
+    if (spots.length >= count || back > 400) return { spots, boxes };
   }
-  return { spots, boxes };
 }
 
 /** sRGB "r, g, b" of a token colour, for canvas paint. */
@@ -272,7 +286,7 @@ function makeSpace(p: Palette) {
   const group = new Group();
   const floor = new Mesh(
     // only as large as the sun's shadow box: beyond it the shadow map would draw an edge
-    new PlaneGeometry(26, 22),
+    new CircleGeometry(9, 48),
     new ShadowMaterial({ color: p.ink, opacity: 0.16, transparent: true }),
   );
   floor.rotation.x = -Math.PI / 2;
@@ -452,13 +466,20 @@ export function mountPodium(
       });
       top = Math.max(top, head + lift + LABEL_PX / scale);
     }
-    const crowdPlan = arrangeCrowd(people.length, meIndex, half, blocked, ME_TAG_PX / scale);
+    const core: Box = {
+      u0: -(SPACING + BLOCK_W / 2),
+      u1: SPACING + BLOCK_W / 2,
+      v0: (-BLOCK_D / 2) * SIN,
+      v1: Math.max(...cols.map((c) => (c.figure ? headOf(c) : c.h) * COS)),
+    };
+    const crowdPlan = arrangeCrowd(people.length, meIndex, half, core, blocked, ME_TAG_PX / scale);
+    let bottom = (-BLOCK_D / 2) * SIN - 0.25;
     let side = SPACING + BLOCK_W / 2;
     for (const b of crowdPlan.boxes) {
       side = Math.max(side, Math.abs(b.u0), Math.abs(b.u1));
       top = Math.max(top, b.v1);
+      bottom = Math.min(bottom, b.v0 - 0.25);
     }
-    const bottom = (-BLOCK_D / 2) * SIN - 0.25;
     return { ...crowdPlan, side, top, bottom, lifts };
   };
 
