@@ -331,6 +331,33 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
+/* The lobby dialog (V26-11): facts as three tiles, the rules, two equal actions. */
+.xm-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+}
+.xm-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.xm-facts dt {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.xm-facts dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.xm-lobby-dialog .xm-lobby__acts {
+  width: 100%;
+}
 .xm-instructions {
   white-space: pre-wrap;
 }
@@ -970,8 +997,5 @@
   }
   .hv-shell .xm-row .btn--block {
     margin-top: auto;
-  }
-  .hv-shell .xm-lobby {
-    max-width: 640px;
   }
 }

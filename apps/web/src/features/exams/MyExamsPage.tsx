@@ -103,19 +103,6 @@ export function MyExamsPage() {
     }
   };
 
-  if (lobby)
-    return (
-      <Lobby
-        exam={lobby.exam}
-        busy={busy}
-        onBack={() => {
-          setLobby(null);
-          void loadList();
-        }}
-        onStart={() => void begin()}
-      />
-    );
-
   return (
     <div className="hv-pad xm-list" data-screen="S07">
       <h1 className="sr-only">Bài thi</h1>
@@ -127,6 +114,18 @@ export function MyExamsPage() {
           <h3>{M.noLearnerExams}</h3>
           <p>Khi giáo viên lên lịch bài thi cho lớp của bạn, bài thi sẽ hiện ở đây kèm giờ mở.</p>
         </div>
+      )}
+      {/* AC-8.1: the lobby opens as a dialog over the list (V26-11). */}
+      {lobby && (
+        <Lobby
+          exam={lobby.exam}
+          busy={busy}
+          onBack={() => {
+            setLobby(null);
+            void loadList();
+          }}
+          onStart={() => void begin()}
+        />
       )}
       {list?.map((x) => {
         const k = x.row.kind;
