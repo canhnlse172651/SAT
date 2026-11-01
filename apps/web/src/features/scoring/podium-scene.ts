@@ -1,13 +1,12 @@
 /**
- * The 3D podium of S09 "Xếp hạng" (V26-12, V26-13): an award hall (backdrop with "光荣榜 · VINH DANH", red curtains,
- * spotlights, fairy lights, red carpet) with three chibi figures on podium blocks 2–1–3. The rank-1 figure holds a gold
- * cup up and jumps under confetti; ranks 2 and 3 wear a silver / bronze medal and clap. Each figure is a male, female or
- * neutral model. Decorative only: the name, avatar, score and medal label are HTML labels that `Podium` places over each
- * head from the anchors this module reports (AC-7.1, AC-7.4, AC-7.6, NFR-6). Loaded lazily, so three.js never delays the
- * list (NFR-2). Colours come from the design tokens.
+ * The 3D podium of S09 "Xếp hạng" (V26-12, V26-14, V26-15): three chibi figures on podium blocks 2–1–3 in a light grey
+ * seamless studio (the floor curves up into the wall, no horizon) with soft light grey shadows and a few slowly drifting
+ * shapes for depth. The rank-1 figure holds a gold cup up and jumps under confetti; ranks 2 and 3 wear a silver / bronze
+ * medal and clap. Each figure is a male, female or neutral model. Decorative only: the name, avatar, score and medal label
+ * are HTML labels that `Podium` places over each head from the anchors this module reports (AC-7.1, AC-7.4, AC-7.6,
+ * NFR-6). Loaded lazily, so three.js never delays the list (NFR-2). Colours come from the design tokens.
  */
 import {
-  AdditiveBlending,
   BoxGeometry,
   CanvasTexture,
   CapsuleGeometry,
@@ -24,20 +23,20 @@ import {
   type Material,
   Mesh,
   MeshBasicMaterial,
+  MeshLambertMaterial,
   MeshStandardMaterial,
   MeshToonMaterial,
   NearestFilter,
   type Object3D,
-  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   RedFormat,
   SRGBColorSpace,
   Scene,
   SphereGeometry,
-  SpotLight,
   type Texture,
   TorusGeometry,
+  VSMShadowMap,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -79,7 +78,6 @@ function readPalette(el: HTMLElement) {
   return {
     ink: tok('--ink'),
     ink2: tok('--ink-2'),
-    ink3: tok('--ink-3'),
     paper: tok('--surface'),
     paperSide: tok('--bg'),
     brand: tok('--brand'),
@@ -93,7 +91,8 @@ function readPalette(el: HTMLElement) {
       tok,
     ),
     font: raw('--font-display') || 'serif',
-    fontHan: raw('--font-han-serif') || 'serif',
+    studio: tok('--studio'),
+    studioShade: tok('--studio-shade'),
   };
 }
 
@@ -448,170 +447,70 @@ function makeFigure(
   return { root, tick };
 }
 
-/** The award hall around the podium: backdrop + banner, curtains, valance, fairy lights, carpet, light beams. */
-function makeHall(p: Palette, ramp: Texture) {
-  const toon = (color: Color) => new MeshToonMaterial({ color, gradientMap: ramp });
+/** The seamless studio: floor curving up into the wall (cyclorama) + a few slowly drifting pale shapes. */
+function makeStudio(p: Palette) {
   const group = new Group();
-  const gold = new MeshStandardMaterial({
-    color: p.medal[0],
-    emissive: p.medal[0].clone().multiplyScalar(0.3),
-    metalness: 0.4,
-    roughness: 0.4,
-  });
+  const studio = new MeshLambertMaterial({ color: p.studio });
 
-  // floor and back wall
-  const floor = new Mesh(new BoxGeometry(80, 0.4, 30), toon(p.ink3));
-  floor.position.set(0, -0.2, -3);
-  floor.receiveShadow = true;
-  const wall = new Mesh(new PlaneGeometry(80, 30), toon(p.ink));
-  wall.position.set(0, 10, -6);
-  wall.receiveShadow = true;
-  // stage riser in front of the wall
-  const riser = new Mesh(new BoxGeometry(80, 0.18, 8.5), toon(p.ink2));
-  riser.position.set(0, 0.09, -1.6);
-  riser.receiveShadow = true;
-  group.add(floor, wall, riser);
-
-  // backdrop panel with a gold frame and the banner
-  const panel = new Group();
-  panel.position.set(0, 0, -5.8);
-  const board = new Mesh(new BoxGeometry(11, 6.2, 0.1), toon(p.ink2));
-  board.position.y = 4.3;
-  panel.add(board);
-  for (const [w, h, x, y] of [
-    [11.3, 0.14, 0, 7.4],
-    [11.3, 0.14, 0, 1.2],
-    [0.14, 6.3, -5.6, 4.3],
-    [0.14, 6.3, 5.6, 4.3],
-  ] as const) {
-    const bar = new Mesh(new BoxGeometry(w, h, 0.16), gold);
-    bar.position.set(x, y, 0.06);
-    panel.add(bar);
-  }
-  group.add(panel);
-
-  // twinkling stars on the backdrop
-  const starMat = new MeshBasicMaterial({ color: p.medal[0] });
-  const starGeo = new SphereGeometry(0.045, 8, 6);
-  const stars: { m: Mesh; ph: number }[] = [];
-  for (let i = 0; i < 46; i += 1) {
-    const m = new Mesh(starGeo, starMat);
-    m.position.set((Math.random() - 0.5) * 10.4, 1.6 + Math.random() * 3.8, 0.1);
-    panel.add(m);
-    stars.push({ m, ph: Math.random() * TAU });
-  }
-
-  // curtains (left / right), valance and fairy lights; placed by `frame`
-  const curtainA = toon(p.brand);
-  const curtainB = toon(p.brandStrong);
-  const sides = [-1, 1].map((s) => {
-    const side = new Group();
-    for (let i = 0; i < 7; i += 1) {
-      const fold = new Mesh(new CylinderGeometry(0.3, 0.36, 12, 16), i % 2 ? curtainB : curtainA);
-      fold.position.set(-s * i * 0.42, 6, (i % 2) * 0.12);
-      fold.castShadow = true;
-      side.add(fold);
+  // cyclorama: flat floor until z = EDGE, a quarter circle of radius R, then a vertical wall
+  const EDGE = -2.5;
+  const R = 4;
+  const geo = new PlaneGeometry(90, 34, 1, 96);
+  const pos = geo.attributes.position;
+  if (pos) {
+    for (let i = 0; i < pos.count; i += 1) {
+      const d = pos.getY(i); // plane y = depth before bending: +17 (front) … -17 (back)
+      const z0 = d + 1; // floor from z = 18 to z = -16
+      let y = 0;
+      let z = z0;
+      if (z0 < EDGE) {
+        const run = EDGE - z0;
+        const arc = (R * Math.PI) / 2;
+        if (run <= arc) {
+          const ang = run / R;
+          y = R * (1 - Math.cos(ang));
+          z = EDGE - R * Math.sin(ang);
+        } else {
+          y = R + (run - arc);
+          z = EDGE - R;
+        }
+      }
+      pos.setXYZ(i, pos.getX(i), y, z);
     }
-    const tie = new Mesh(new TorusGeometry(0.5, 0.06, 8, 20), gold);
-    tie.rotation.x = Math.PI / 2;
-    tie.position.set(-s * 1.3, 2.2, 0.1);
-    tie.scale.set(3.2, 1, 1);
-    side.add(tie);
-    group.add(side);
-    return { s, side };
-  });
-  const valance = new Group();
-  const pelmet = new Mesh(new BoxGeometry(80, 1.4, 0.5), curtainB);
-  valance.add(pelmet);
-  for (let i = -40; i <= 40; i += 1) {
-    const scallop = new Mesh(new SphereGeometry(0.55, 14, 10), curtainA);
-    scallop.scale.set(1, 0.6, 0.4);
-    scallop.position.set(i * 1.0, -0.7, 0.1);
-    valance.add(scallop);
+    geo.computeVertexNormals();
   }
-  const banner = new Mesh(
-    new PlaneGeometry(5.6, 0.7),
-    new MeshBasicMaterial({
-      transparent: true,
-      map: canvasTexture(1024, 128, (g) => {
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillStyle = css(p.medal[0]);
-        g.font = `700 84px ${p.fontHan}`;
-        g.fillText('光荣榜', 330, 68);
-        g.font = `600 50px ${p.font}`;
-        g.fillText('·   VINH DANH', 690, 70);
-      }),
-    }),
-  );
-  banner.position.set(0, -0.08, 0.26);
-  valance.add(banner);
-  const trim = new Mesh(new BoxGeometry(80, 0.08, 0.1), gold);
-  trim.position.set(0, -0.72, 0.36);
-  valance.add(trim);
-  const bulbMats = [
-    new MeshBasicMaterial({ color: p.medal[0] }),
-    new MeshBasicMaterial({ color: p.paper }),
-  ];
-  const bulbGeo = new SphereGeometry(0.07, 8, 6);
-  const bulbs: { m: Mesh; ph: number }[] = [];
-  for (let i = -60; i <= 60; i += 1) {
-    const m = new Mesh(bulbGeo, bulbMats[Math.abs(i) % 2]);
-    m.position.set(i * 0.55, -1.15 - 0.18 * Math.cos((i * Math.PI) / 3), 0.3);
-    valance.add(m);
-    bulbs.push({ m, ph: i * 0.9 });
-  }
-  group.add(valance);
+  const cove = new Mesh(geo, studio);
+  cove.receiveShadow = true;
+  group.add(cove);
 
-  // red carpet under the podium
-  const carpet = new Mesh(new BoxGeometry(1, 0.03, 4), toon(p.brand));
-  carpet.receiveShadow = true;
-  const carpetEdge = new Mesh(new BoxGeometry(1, 0.035, 4.06), gold);
-  group.add(carpetEdge, carpet);
-
-  // light beams: one on the champion, two sweeping from the sides
-  const beamMat = (c: Color, o: number) =>
-    new MeshBasicMaterial({
-      color: c,
-      transparent: true,
-      opacity: o,
-      depthWrite: false,
-      blending: AdditiveBlending,
-      side: DoubleSide,
-    });
-  const beamGeo = new ConeGeometry(1.25, 9, 32, 1, true);
-  beamGeo.translate(0, -4.5, 0); // apex at the origin, opening downwards
-  const centre = new Mesh(beamGeo, beamMat(p.medal[0], 0.07));
-  centre.position.set(0, 8.6, 1);
-  centre.rotation.x = -0.12;
-  const sweeps = [-1, 1].map((s) => {
-    const m = new Mesh(beamGeo, beamMat(p.paper, 0.06));
-    m.position.set(6 * s, 8.6, -1);
-    group.add(m);
-    return { s, m };
+  // floating shapes behind the podium
+  const pale = new MeshLambertMaterial({ color: p.paper });
+  const shade = new MeshLambertMaterial({ color: p.studioShade });
+  const shapes = [
+    { g: new SphereGeometry(0.55, 32, 20), m: pale, at: [-5.2, 4.4, -5.2] },
+    { g: new TorusGeometry(0.62, 0.16, 16, 40), m: shade, at: [5.4, 4.9, -5.4] },
+    { g: new BoxGeometry(0.75, 0.75, 0.75), m: pale, at: [3.2, 5.9, -6] },
+    { g: new SphereGeometry(0.3, 24, 16), m: shade, at: [-2.6, 6.1, -6.2] },
+    { g: new ConeGeometry(0.45, 0.8, 24), m: pale, at: [-7.4, 2.4, -4.6] },
+    { g: new TorusGeometry(0.35, 0.1, 12, 32), m: pale, at: [7.6, 2.6, -4.4] },
+  ].map(({ g, m, at }, i) => {
+    const mesh = new Mesh(g, m);
+    const [x, y, z] = at as [number, number, number];
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    group.add(mesh);
+    return { mesh, y, ph: i * 1.3 };
   });
-  group.add(centre);
-
-  /** Fit curtains, valance and carpet to the visible width / height. */
-  const frame = (halfW: number, top: number, spacing: number) => {
-    for (const { s, side } of sides) side.position.set(s * (halfW + 0.15), 0, -2.4);
-    valance.position.set(0, top - 0.68, -2.2);
-    carpet.scale.x = spacing * 3 + 0.6;
-    carpetEdge.scale.x = spacing * 3 + 0.9;
-    carpet.position.set(0, 0.2, 0.1);
-    carpetEdge.position.set(0, 0.196, 0.1);
-    for (const { s, m } of sweeps) m.position.x = s * Math.max(halfW - 1, spacing * 1.6);
-  };
 
   const tick = (t: number) => {
-    for (const { m, ph } of stars)
-      m.scale.setScalar(0.6 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2.2 + ph)));
-    for (const { m, ph } of bulbs)
-      m.scale.setScalar(0.75 + 0.35 * (0.5 + 0.5 * Math.sin(t * 3 + ph)));
-    for (const { s, m } of sweeps) m.rotation.z = s * (0.45 + 0.22 * Math.sin(t * 0.9 + s));
+    for (const { mesh, y, ph } of shapes) {
+      mesh.position.y = y + 0.18 * Math.sin(t * 0.6 + ph);
+      mesh.rotation.x = t * 0.15 + ph;
+      mesh.rotation.y = t * 0.22 + ph;
+    }
   };
   tick(0);
-  return { group, frame, tick };
+  return { group, tick };
 }
 
 interface Confetto {
@@ -633,7 +532,8 @@ export function mountPodium(
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.type = VSMShadowMap;
+  renderer.setClearColor(p.studio, 1);
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
 
@@ -644,9 +544,9 @@ export function mountPodium(
   camera.position.set(0, 3.5, dist);
   camera.lookAt(0, LOOK_Y, 0);
 
-  scene.add(new HemisphereLight(p.paper, p.ink2, 1.35));
-  const sun = new DirectionalLight(p.paper, 1.5);
-  sun.position.set(3, 9, 7);
+  scene.add(new HemisphereLight(p.paper, p.studio, 1.55));
+  const sun = new DirectionalLight(p.paper, 1.7);
+  sun.position.set(-4, 9, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -10;
@@ -654,18 +554,32 @@ export function mountPodium(
   sun.shadow.camera.top = 9;
   sun.shadow.camera.bottom = -4;
   sun.shadow.bias = -0.0006;
+  sun.shadow.radius = 14;
+  sun.shadow.blurSamples = 20;
   scene.add(sun);
-  const spot = new SpotLight(p.medal[0], 0.9, 0, 0.42, 0.6, 0);
-  spot.position.set(0, 9, 3);
-  scene.add(spot, spot.target);
 
   const ramp = toonRamp();
-  const hall = makeHall(p, ramp);
-  scene.add(hall.group);
+  const studio = makeStudio(p);
+  scene.add(studio.group);
 
   const toon = (color: Color) => new MeshToonMaterial({ color, gradientMap: ramp });
   const side = toon(p.paperSide);
   const front = toon(p.paper);
+
+  // soft light grey contact shadow under each block
+  const contactMat = new MeshBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+    map: canvasTexture(256, 256, (g) => {
+      const grad = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+      const hex = p.studioShade.clone().multiplyScalar(0.7).getHex(); // sRGB
+      const rgb = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255].join(', ');
+      grad.addColorStop(0, `rgba(${rgb}, 0.75)`);
+      grad.addColorStop(1, `rgba(${rgb}, 0)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 256);
+    }),
+  });
 
   // one column = block + number + figure
   const cols = BLOCK_H.map((h, i) => {
@@ -694,7 +608,10 @@ export function mountPodium(
         }),
       }),
     );
-    col.add(block, number);
+    const contact = new Mesh(new PlaneGeometry(1, 1), contactMat);
+    contact.rotation.x = -Math.PI / 2;
+    contact.position.y = 0.005;
+    col.add(contact, block, number);
     let figure: Figure | null = null;
     if (c) {
       figure = makeFigure(p, ramp, c.rank, c.gender, i === 1 ? 0 : i === 0 ? 1 : 2, i * 0.37);
@@ -702,10 +619,8 @@ export function mountPodium(
       col.add(figure.root);
     }
     scene.add(col);
-    return { h, col, block, number, figure, rank: c?.rank ?? null, scale: 1 };
+    return { h, col, block, contact, number, figure, rank: c?.rank ?? null, scale: 1 };
   });
-  const champ = cols.find((c) => c.rank === 1) ?? cols[1];
-  if (champ) spot.target.position.set(champ.col.position.x, 1.5, 0);
 
   // confetti over the podium
   const confetti: Confetto[] = [];
@@ -734,27 +649,25 @@ export function mountPodium(
     const blockW = Math.min(spacing * 0.92, 3.1);
     const figScale = Math.min(Math.max(spacing / 2.8, 0.78), 1);
     spread = spacing * 1.5;
-    // curtains sit at z = -2.4: the visible half-width there is larger
-    const k = (dist + 2.4) / dist;
-    hall.frame((viewW / 2) * k, LOOK_Y + (VIEW_H / 2) * k, spacing);
     cols.forEach((c, i) => {
       c.col.position.x = (i - 1) * spacing;
       c.block.scale.set(blockW, c.h, 1.5);
-      c.block.position.y = c.h / 2 + 0.18;
-      c.number.position.set(0, Math.max(c.h - 0.38, c.h / 2) + 0.18, 0.751);
+      c.contact.scale.set(blockW * 1.45, 2.6, 1);
+      c.contact.position.x = 0.25;
+      c.block.position.y = c.h / 2;
+      c.number.position.set(0, Math.max(c.h - 0.38, c.h / 2), 0.751);
       c.scale = figScale;
       if (c.figure) {
-        c.figure.root.position.y = c.h + 0.18;
+        c.figure.root.position.y = c.h;
         c.figure.root.scale.setScalar(figScale);
       }
     });
-    if (champ) spot.target.position.set(champ.col.position.x, 1.5, 0);
     for (const c of confetti) c.m.position.x = Math.max(-spread, Math.min(spread, c.m.position.x));
     camera.updateMatrixWorld();
     options.onAnchors(
       cols.map((c) => {
         if (!c.figure) return null;
-        const top = c.h + 0.18 + (FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05)) * c.scale;
+        const top = c.h + (FIGURE_TOP + (c.rank === 1 ? JUMP : 0.05)) * c.scale;
         point.set(c.col.position.x, top, 0).project(camera);
         return { x: ((point.x + 1) / 2) * w, y: ((1 - point.y) / 2) * h };
       }),
@@ -772,7 +685,7 @@ export function mountPodium(
     const dt = last ? Math.min(t - last, 0.05) : 0;
     last = t;
     for (const c of cols) c.figure?.tick(t);
-    hall.tick(t);
+    studio.tick(t);
     for (const c of confetti) {
       c.m.position.y -= c.v * dt;
       c.m.rotation.x += c.spin * dt;
@@ -787,7 +700,7 @@ export function mountPodium(
   /** A still frame: champion in the air, hands apart. */
   const still = () => {
     for (const c of cols) c.figure?.tick(0.62);
-    hall.tick(0);
+    studio.tick(0);
     render();
   };
   const sync = () => {

@@ -157,3 +157,17 @@
   `top[].gender` for the first three rows in `GET /api/learn/ranking/<lớp>` (NFR-7), pass it to `PodiumColumn.gender`.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-11-01 21:50 — V26-15 light grey studio behind the podium (presentation only)
+- Status: 008-scoring-leaderboard clarified (V26-13 awaits human approval, also 001) · 10/10 done   Branch: feat/004-005-real-lesson-authoring
+- Done this session: user asked to drop the award hall and use a light grey "4D space" with soft light grey shadows.
+  `podium-scene.ts`: `makeHall` → `makeStudio` (cyclorama floor curving into the wall, six pale drifting shapes), VSM soft
+  shadows + a contact shadow under each block, clear colour `--studio`; spotlight, curtains, banner, lights, carpet removed.
+  Tokens `--studio`, `--studio-shade`; stage box background `--studio`. Labels, play / pause and figures unchanged.
+- Checks run this session: `tsc --noEmit` (web) ✔, eslint (scoring) ✔, prettier ✔, vitest web 155/155 ✔ (one earlier run had
+  1 failure that did not repeat in two re-runs — a flaky test under load, not this change). Walked at 1280 / 360 / 390 px
+  (ranking response patched in the browser): no console errors, no sideways scroll.
+- In progress: —
+- Next: human approves 001 and 008 (V26-13) → gender field and `top[].gender` wiring.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
