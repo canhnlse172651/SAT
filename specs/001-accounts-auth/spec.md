@@ -2,12 +2,12 @@
 id: 001
 slug: accounts-auth
 title: Accounts and Authentication
-status: clarified
+status: implementing
 branch: feat/001-accounts-auth
 created: 2026-10-18
 updated: 2026-11-01
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-01
 reopened_reason: V26-19 custom chibi figures (replaces V26-13 gender), awaiting re-approval
 ---
 

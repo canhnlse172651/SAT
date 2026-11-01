@@ -2,12 +2,12 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: clarified
+status: tasked
 branch: feat/011-student-profile
 created: 2026-10-20
 updated: 2026-11-01
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-01
 ---
 
 # Student Profile (Hồ sơ học viên)
