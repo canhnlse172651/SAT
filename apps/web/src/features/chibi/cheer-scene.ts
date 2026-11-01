@@ -1,7 +1,8 @@
 /**
  * The cheering figure next to the S08 countdown (006 REQ-17, REQ-18, V26-27): the viewer's own figure (011) jumping with
  * both arms up, on a transparent canvas the size of its slot. Plays or holds a still frame on request; stops itself on a
- * device too slow for it (under 20 fps for 3 s after a 2 s warm-up, AC-18.6) and while off-screen. Decorative: the canvas
+ * device too slow for it (under 20 fps for 3 s after a 2 s warm-up, AC-18.6) and while off-screen. The figure fills
+ * its slot (V26-28). Decorative: the canvas
  * is `aria-hidden`, the button around it belongs to `CheerChibi`. Loaded lazily (006 NFR-12).
  */
 import type { DrawableFigure } from '@sat/shared';
@@ -22,6 +23,8 @@ export interface CheerHandle {
 
 const MIN_FPS = 20;
 const STALL_MS = 3000;
+/** Frames further apart than this (s) come from a throttled window, not from a slow device. */
+const THROTTLED_S = 0.5;
 const WARMUP_MS = 2000;
 /** A still frame: in the air, arms up. */
 const STILL_T = 0.62;
@@ -42,8 +45,8 @@ export function mountCheer(
   const scene = new Scene();
   // the whole jump (arms up, top of the jump) stays inside the square slot
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 1.6, 5.8);
-  camera.lookAt(0, 1.55, 0);
+  camera.position.set(0, 1.55, 5.1);
+  camera.lookAt(0, 1.5, 0);
   scene.add(new HemisphereLight(p.paper, p.paperSide, 1.7));
   const sun = new DirectionalLight(p.paper, 1.5);
   sun.position.set(-3, 7, 5);
@@ -79,7 +82,8 @@ export function mountCheer(
     const dt = last ? t - last : 0;
     last = t;
     if (!startedAt) startedAt = now;
-    if (now - startedAt < WARMUP_MS) slowSince = 0;
+    // a gap over THROTTLED_S is the browser pausing a hidden or covered window, not a slow device: never a stall
+    if (now - startedAt < WARMUP_MS || dt > THROTTLED_S) slowSince = 0;
     else if (dt > 1 / MIN_FPS) {
       if (!slowSince) slowSince = now;
       else if (now - slowSince >= STALL_MS) {

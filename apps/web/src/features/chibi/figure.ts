@@ -675,7 +675,7 @@ export function buildFigure(
     const tt = t + phase;
     for (const [i, w] of wings.entries())
       w.rotation.y = (i < 2 ? 0.5 : -0.5) + 0.25 * Math.sin(tt * 5);
-    if (pose === 'champion' || pose === 'cheer') {
+    if (pose === 'champion') {
       // jump: 0.2 crouch, then 0.8 in the air (period ≈ 1 s)
       const T = 1.05;
       const q = (tt % T) / T;
@@ -696,17 +696,27 @@ export function buildFigure(
       root.rotation.y = 0.18 * Math.sin(tt * 1.4);
       head.rotation.z = 0.07 * Math.sin(tt * 2.8);
       for (const a of arms) {
-        // the champion holds the cup up; a cheering figure waves both arms, out of step
-        const lift =
-          a.s > 0 && pose === 'champion'
-            ? 2.15 + 0.18 * tuck
-            : 2.35 + 0.35 * Math.sin(tt * 6 + (a.s > 0 ? Math.PI : 0));
+        const lift = a.s > 0 ? 2.15 + 0.18 * tuck : 2.35 + 0.35 * Math.sin(tt * 6);
         a.swing.rotation.z = lift * a.s;
         a.swing.rotation.x = -0.25;
       }
       if (cup) {
         cup.rotation.z = -(arms[1]?.swing.rotation.z ?? 0);
         cup.rotation.x = 0.25;
+      }
+    } else if (pose === 'cheer') {
+      // 006 V26-28: one smooth, continuous bounce — height, squash and arms follow the same sine wave, so nothing snaps at
+      // the landing; the scene keeps the figure's turn (no root rotation here)
+      const wave = (tt * TAU) / 0.9;
+      const up = 0.5 - 0.5 * Math.cos(wave);
+      body.position.y = 0.32 * up;
+      const sy = 0.95 + 0.08 * up;
+      body.scale.set(1 + (1 - sy) * 0.6, sy, 1 + (1 - sy) * 0.6);
+      for (const h of hips) h.rotation.x = -0.35 * up;
+      head.rotation.z = 0.06 * Math.sin(wave / 2);
+      for (const a of arms) {
+        a.swing.rotation.z = (2.4 + 0.3 * Math.sin(wave + (a.s > 0 ? Math.PI : 0))) * a.s;
+        a.swing.rotation.x = -0.25;
       }
     } else if (pose === 'clap') {
       const beat = Math.pow(0.5 + 0.5 * Math.sin(tt * clapRate), 0.7);

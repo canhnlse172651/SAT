@@ -468,7 +468,7 @@ function Attempt({ name, onResult }: { name: string; onResult: () => void }) {
             <h2 className="xm-panel__title">Thời gian còn lại</h2>
             <div className="xm-panel__time">
               {timer}
-              <CheerChibi size={64} />
+              <CheerChibi size={104} />
             </div>
           </section>
           <section className="xm-panel__card xm-panel__card--board">
