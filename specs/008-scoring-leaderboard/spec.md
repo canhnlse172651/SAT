@@ -33,7 +33,9 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
-> **Cập nhật 2026-11-02 (V26-24 — bóng tên và điểm trên đầu mỗi nhân vật quanh bục, theo người dùng; thay quy tắc "không nhãn" của V26-19 / V26-23):** trên sân khấu 3D của S09, **mỗi nhân vật đứng quanh và phía sau bục** (mọi HV được đếm vào N, trừ 3 dòng đầu trên bục — giữ nhãn như hiện có) có **một bóng nhỏ trên đầu ghi họ tên và Điểm xếp hạng** của HV đó dạng "x,x điểm" (một chữ số thập phân như mọi nơi khác), **kể cả HV ngoài 10 hạng đầu** và HV chưa có hạng ("0,0 điểm"). Bóng của chính HV đang xem ghi họ tên kèm "(bạn)" và điểm, **thay cho nhãn "Bạn" riêng**. Bóng không chạm được (như nhân vật), tên dài rút gọn bằng "…", bóng không che bóng khác, nhân vật, bục hay nhãn của 3 dòng đầu; hoạt ảnh dừng / giảm chuyển động: bóng vẫn hiện, đứng yên. Không có 3D: không sân khấu, không bóng, danh sách vẫn tối đa 10 dòng. Danh sách xếp hạng bên dưới sân khấu **vẫn tối đa 10 dòng**; trên sân khấu mọi bạn cùng lớp thấy tên và Điểm xếp hạng của mọi người. NFR-7: họ tên và Điểm xếp hạng của mọi HV trong N được gửi đến thiết bị HV cùng nhân vật (với HV ngoài 10 hạng đầu vẫn không kèm mã, ảnh đại diện hay hạng). Sân khấu vẫn bị trình đọc màn hình bỏ qua — đánh đổi về trợ năng ghi ở §12 (không chặn). **Viết lại:** AC-7.12, AC-7.13, AC-9.1, NFR-6, NFR-7, NFR-9, US-11. **Thêm:** AC-7.22 – AC-7.27 cuối REQ-7 (AC-7.16 – AC-7.21 đã bỏ, không dùng lại). Không đánh số lại; không AC nào bị bỏ; AC-7.11 (thứ tự quanh bục) không đổi. §7 – §11 cập nhật. §12 Session 2026-11-02 (V26-24 bóng tên và điểm trên mỗi nhân vật).
+> **Cập nhật 2026-11-02 (V26-26 — bóng trên nhân vật quanh bục ghi tên viết gọn thay cho họ tên, theo người dùng; thay một phần V26-24):** bóng trên đầu mỗi nhân vật đứng quanh và phía sau bục (AC-7.12) **không còn ghi họ tên đầy đủ** mà ghi **tên viết gọn**: tên (từ cuối của họ tên) bỏ dấu tiếng Việt (đ / Đ thành d / D), chữ cái đầu viết hoa, nối liền với chữ cái đầu đã bỏ dấu, viết hoa của mọi từ còn lại, lấy từ từ đứng ngay trước tên ngược về từ đầu tiên — ví dụ "Nguyễn Linh Cảnh" → "CanhLN", "Nguyễn Văn An" → "AnVN", "Trần Thị Bình" → "BinhTT", "Nguyễn Thị Minh Khai" → "KhaiMTN", "An" → "An" (AC-7.28). Bóng của chính HV ghi tên viết gọn kèm " (bạn)" và điểm (ví dụ "CanhLN (bạn)"); "0,0 điểm", không chạm được, không chồng lấn và rút gọn bằng "…" (nay là quy tắc an toàn cho tên rất dài) giữ nguyên. **Nhãn của 3 dòng đầu trên bục, danh sách 10 hạng đầu và "Vị trí của tôi" vẫn dùng họ tên đầy đủ** (AC-7.29); S10, S12 (011) và tab Xếp hạng của GV không đổi. Hai bạn có thể có cùng tên viết gọn — chấp nhận, không thêm ký tự phân biệt (bóng là trang trí; họ tên đầy đủ vẫn ở danh sách và S12). NFR-7 chặt hơn V26-24: với HV ngoài 10 hạng đầu, thiết bị HV chỉ nhận tên viết gọn (không còn họ tên đầy đủ) cùng nhân vật và Điểm xếp hạng. Mã quyết định: V26-25 đã được dùng cùng ngày cho trò chơi của module 017, nên thay đổi này mang mã **V26-26**. **Viết lại:** AC-7.12, AC-7.22, AC-7.23, AC-7.25, AC-9.1, NFR-7, NFR-9, US-11. **Thêm:** AC-7.28, AC-7.29 cuối REQ-7. Không đánh số lại; không AC nào bị bỏ. §7 – §11 cập nhật. §12 Session 2026-11-02 (V26-26 tên viết gọn trong bóng).
+
+> **[Phần "họ tên" trong bóng: thay bởi V26-26 — bóng ghi tên viết gọn; phần còn lại vẫn có hiệu lực] Cập nhật 2026-11-02 (V26-24 — bóng tên và điểm trên đầu mỗi nhân vật quanh bục, theo người dùng; thay quy tắc "không nhãn" của V26-19 / V26-23):** trên sân khấu 3D của S09, **mỗi nhân vật đứng quanh và phía sau bục** (mọi HV được đếm vào N, trừ 3 dòng đầu trên bục — giữ nhãn như hiện có) có **một bóng nhỏ trên đầu ghi họ tên và Điểm xếp hạng** của HV đó dạng "x,x điểm" (một chữ số thập phân như mọi nơi khác), **kể cả HV ngoài 10 hạng đầu** và HV chưa có hạng ("0,0 điểm"). Bóng của chính HV đang xem ghi họ tên kèm "(bạn)" và điểm, **thay cho nhãn "Bạn" riêng**. Bóng không chạm được (như nhân vật), tên dài rút gọn bằng "…", bóng không che bóng khác, nhân vật, bục hay nhãn của 3 dòng đầu; hoạt ảnh dừng / giảm chuyển động: bóng vẫn hiện, đứng yên. Không có 3D: không sân khấu, không bóng, danh sách vẫn tối đa 10 dòng. Danh sách xếp hạng bên dưới sân khấu **vẫn tối đa 10 dòng**; trên sân khấu mọi bạn cùng lớp thấy tên và Điểm xếp hạng của mọi người. NFR-7: họ tên và Điểm xếp hạng của mọi HV trong N được gửi đến thiết bị HV cùng nhân vật (với HV ngoài 10 hạng đầu vẫn không kèm mã, ảnh đại diện hay hạng). Sân khấu vẫn bị trình đọc màn hình bỏ qua — đánh đổi về trợ năng ghi ở §12 (không chặn). **Viết lại:** AC-7.12, AC-7.13, AC-9.1, NFR-6, NFR-7, NFR-9, US-11. **Thêm:** AC-7.22 – AC-7.27 cuối REQ-7 (AC-7.16 – AC-7.21 đã bỏ, không dùng lại). Không đánh số lại; không AC nào bị bỏ; AC-7.11 (thứ tự quanh bục) không đổi. §7 – §11 cập nhật. §12 Session 2026-11-02 (V26-24 bóng tên và điểm trên mỗi nhân vật).
 
 > **Cập nhật 2026-11-02 (V26-23 — trở lại S09 đang chạy, "Vị trí của tôi" không ghim, theo người dùng; thay V26-20 và V26-21):** theo yêu cầu "Giữ spec UI như hiện tại", spec mô tả lại đúng S09 đã được xây dựng và đang chạy — hành vi V26-19 (code của V26-20 đã được hoàn lại; nhân vật nhỏ trên thẻ và "Động tác" của V26-21 chưa từng được xây dựng): S09 "Bảng xếp hạng lớp" **giữ hai phân đoạn "Xếp hạng" và "Điểm của tôi"** với một bộ chọn lớp — **không có màn hình S21**, không có mục "Điểm của tôi" riêng trên thanh tab; sân khấu 3D có nhân vật của 3 dòng đầu trên bục (tư thế, cúp, huy chương, nhãn theo hạng) và **mọi HV khác được đếm vào N đứng quanh và phía sau bục** như nhân vật của chính họ, không nhãn (trừ "Bạn"), không chạm được; bên dưới sân khấu là danh sách 10 hạng đầu (hạng 4 – 10 dạng thẻ) rồi "Vị trí của tôi"; **thẻ không có nhân vật nhỏ, 011 không có nhóm "Động tác"**. **Thay đổi hành vi mới:** dòng "Vị trí của tôi" **không còn ghim** — hiển thị đúng một lần bên dưới danh sách (sau thẻ hạng 10, hoặc sau sân khấu / thông báo của AC-7.5 khi bên dưới sân khấu không có dòng nào), trong luồng trang và cuộn cùng trang; nội dung ("Hạng r/N", Điểm xếp hạng, "(bạn)", thông báo của AC-7.3) không đổi. Trình bày, không có AC: sân khấu rộng rãi hơn — bục và các nhân vật giãn ra để nhân vật quanh / phía sau bục không che nhau và thấy rõ trang phục; vẫn không pháo hoa, không băng rôn hay chữ, nền là tông giấy của trang (V26-21, V26-22). **Khôi phục câu chữ V26-19 (giữ mã):** AC-7.1, AC-7.5 – AC-7.7, AC-7.9 – AC-7.15 (AC-7.11, AC-7.12 có lại), AC-8.1, AC-8.2, AC-8.4 – AC-8.6, AC-9.1, AC-9.2, AC-9.5, AC-9.6, AC-11.1, AC-11.5, AC-11.8, AC-11.14, AC-11.16, AC-13.1 – AC-13.4, NFR-1, NFR-2, NFR-5, NFR-6, NFR-7, NFR-9, US-1, US-2, US-4, US-11, §1 – §3, §7 – §10. **Viết lại:** AC-7.2. **Bỏ (mã không dùng lại):** AC-7.16 (đã bỏ ở V26-21), AC-7.17 – AC-7.21, AC-8.7, AC-11.19, AC-11.20, US-12. Không đánh số lại. `specs/modules.json` bỏ S21. §12 Session 2026-11-02 (V26-23 trở lại S09 đang chạy, "Vị trí của tôi" không ghim).
 
@@ -179,17 +181,18 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
     "Bài 2 – 谢谢" và chỉ hiển thị 2 bộ của Bài 2, cột phải "Bài thi" hiển thị 2 bài thi; chọn "Bài 1 – 你好" →
     cột trái chỉ còn 2 bộ của Bài 1, tóm tắt và cột phải không đổi; ở 390 px hai nhóm xếp chồng, "Bài tập" trước.
 - US-11 (P2): Là HV, tôi muốn thấy mọi bạn trong lớp — kể cả tôi — là nhân vật chibi do chính mỗi người tùy chỉnh,
-  đứng quanh bục trao giải trên S09, mỗi nhân vật có một bóng nhỏ trên đầu ghi tên và Điểm xếp hạng, để bảng xếp
-  hạng sinh động, tôi biết nhân vật nào là của ai và thấy mình là một phần của lớp.
-  - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-19) và 2026-11-02 (V26-24, bóng tên và điểm);
-    sân khấu là trang trí, mọi thông tin xếp hạng (P1) vẫn có trong danh sách.
-  - Independent test: lớp 12 HV đã kích hoạt (9 có hạng, 3 chưa có điểm, 1 bị khóa), An (hạng 5, 71,4 điểm) đã lưu
-    nhân vật Nữ "Tóc búi · Nâu, Vương miện, Đôi cánh", các HV khác chưa lưu → An mở S09 ở 390 px: đúng 12 nhân vật;
-    3 nhân vật trên bục với nhãn tên và điểm như hiện có; 9 nhân vật quanh bục, mỗi nhân vật có đúng một bóng ghi họ
-    tên và Điểm xếp hạng (3 HV chưa có điểm: "0,0 điểm"), trong đó nhân vật của An đúng như đã lưu với bóng
-    "An (bạn)" · "71,4 điểm" và không có nhãn "Bạn" riêng, 8 nhân vật kia là nhân vật mặc định; không bóng nào che
+  đứng quanh bục trao giải trên S09, mỗi nhân vật có một bóng nhỏ trên đầu ghi tên viết gọn (ví dụ "CanhLN") và
+  Điểm xếp hạng, để bảng xếp hạng sinh động, tôi biết nhân vật nào là của ai và thấy mình là một phần của lớp.
+  - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-19), 2026-11-02 (V26-24, bóng tên và điểm) và
+    2026-11-02 (V26-26, tên viết gọn trong bóng); sân khấu là trang trí, mọi thông tin xếp hạng (P1) vẫn có trong danh sách.
+  - Independent test: lớp 12 HV đã kích hoạt (9 có hạng, 3 chưa có điểm, 1 bị khóa), "Trần Thị An" (hạng 5, 71,4 điểm)
+    đã lưu nhân vật Nữ "Tóc búi · Nâu, Vương miện, Đôi cánh", "Nguyễn Linh Cảnh" chưa có điểm, các HV khác chưa lưu
+    nhân vật → An mở S09 ở 390 px: đúng 12 nhân vật; 3 nhân vật trên bục với nhãn họ tên đầy đủ và điểm như hiện có;
+    9 nhân vật quanh bục, mỗi nhân vật có đúng một bóng ghi tên viết gọn và Điểm xếp hạng (3 HV chưa có điểm:
+    "0,0 điểm"; bóng của Cảnh ghi "CanhLN" · "0,0 điểm"), trong đó nhân vật của An đúng như đã lưu với bóng
+    "AnTT (bạn)" · "71,4 điểm" và không có nhãn "Bạn" riêng, 8 nhân vật kia là nhân vật mặc định; không bóng nào che
     bóng khác hay một nhân vật; chạm một nhân vật hoặc bóng quanh bục không mở màn hình nào; danh sách bên dưới vẫn
-    chỉ 10 dòng; tab Xếp hạng của GV không có nhân vật hay bóng nào.
+    chỉ 10 dòng và dòng hạng 5 ghi "Trần Thị An (bạn)"; tab Xếp hạng của GV không có nhân vật hay bóng nào.
 
 ## 5. Functional Requirements
 
@@ -271,7 +274,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 
 ### REQ-7: Bảng xếp hạng lớp cho học viên (S09)
 
-<!-- Story: US-2, US-4, US-11 · Priority: P1 (AC-7.8 – AC-7.15: P2, V26-19; AC-7.22 – AC-7.27: P2, V26-24) -->
+<!-- Story: US-2, US-4, US-11 · Priority: P1 (AC-7.8 – AC-7.15: P2, V26-19; AC-7.22 – AC-7.27: P2, V26-24; AC-7.28 – AC-7.29: P2, V26-26) -->
 
 - AC-7.1: WHEN HV mở S09 cho một Lớp Đang học hoặc Đã kết thúc THE SYSTEM SHALL hiển thị tối đa 10 HV có hạng đầu tiên theo thứ tự REQ-6, mỗi dòng gồm hạng, ảnh đại diện (hoặc ảnh đại diện mặc định theo module 011 khi HV chưa có ảnh), tên và Điểm xếp hạng với một chữ số thập phân.
 - AC-7.2: THE SYSTEM SHALL hiển thị trong phân đoạn "Xếp hạng" của S09 đúng một dòng "Vị trí của tôi", đặt bên dưới danh sách xếp hạng (sau dòng cuối cùng của 10 hạng đầu, hoặc sau sân khấu hay sau thông báo của AC-7.5 khi không có dòng nào bên dưới sân khấu) trong luồng trang bình thường, không ghim ở cạnh màn hình và cuộn cùng trang, gồm hạng dạng "Hạng r/N" (N là số HV hiện có trong Lớp, không tính HV có tài khoản chưa được kích hoạt — trạng thái "Chưa kích hoạt" hoặc "Gửi email thất bại" theo module 001) và Điểm xếp hạng của HV, kể cả khi HV nằm ngoài 10 hạng đầu, và làm nổi bật dòng của HV kèm "(bạn)" sau tên nếu HV có trong danh sách.
@@ -284,19 +287,21 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - AC-7.9: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL hiển thị trên sân khấu đúng một nhân vật cho mỗi HV được đếm vào N của "Hạng r/N" (AC-7.2) — gồm HV đang xem, HV chưa có hạng và HV có tài khoản bị khóa, kể cả khi chưa HV nào có Điểm xếp hạng lớn hơn 0 (AC-7.5) — và không hiển thị nhân vật nào cho HV khác.
 - AC-7.10: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL đặt nhân vật của các HV thuộc 3 dòng đầu danh sách xếp hạng (AC-7.1) lên các cột hạng tương ứng của bục với tư thế, cúp, huy chương và nhãn trên đầu theo hạng như hiện có (V26-12, V26-14), để trống cột không có HV, và đặt nhân vật của mọi HV còn lại đứng quanh và phía sau bục, không cầm cúp và không đeo huy chương.
 - AC-7.11: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL sắp nhân vật của các HV đứng quanh bục theo thứ tự HV được thêm vào Lớp (sớm trước) và không dùng hạng, Điểm xếp hạng hay họ tên để chọn vị trí của các nhân vật đó.
-- AC-7.12: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL hiển thị phía trên đầu mỗi nhân vật đứng quanh bục — kể cả nhân vật của HV ngoài 10 hạng đầu — đúng một bóng nhỏ gồm họ tên đầy đủ của HV đó như GV đã nhập và Điểm xếp hạng của HV trong Lớp với một chữ số thập phân kèm chữ "điểm" (ví dụ "71,4 điểm"), không kèm ảnh đại diện, hạng, huy hiệu hay nhãn nào khác.
+- AC-7.12: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL hiển thị phía trên đầu mỗi nhân vật đứng quanh bục — kể cả nhân vật của HV ngoài 10 hạng đầu — đúng một bóng nhỏ gồm tên viết gọn của HV đó theo AC-7.28 (ví dụ "CanhLN" cho "Nguyễn Linh Cảnh") và Điểm xếp hạng của HV trong Lớp với một chữ số thập phân kèm chữ "điểm" (ví dụ "71,4 điểm"), không kèm họ tên đầy đủ, ảnh đại diện, hạng, huy hiệu hay nhãn nào khác.
 - AC-7.13: IF thiết bị không hiển thị được sân khấu 3D THEN THE SYSTEM SHALL hiển thị S09 không có sân khấu, không có nhân vật và không có bóng nào, với danh sách xếp hạng tối đa 10 hạng đầu đủ thông tin và lối vào hồ sơ của AC-7.1 – AC-7.6.
 - AC-7.14: IF sân khấu 3D chạy dưới 20 khung hình/giây trong 3 giây liên tiếp THEN THE SYSTEM SHALL dừng hoạt ảnh, giữ hình tĩnh của mọi nhân vật và hiển thị nút "Phát hoạt ảnh" để HV phát lại.
 - AC-7.15: WHEN một HV lưu hoặc đặt lại nhân vật ở S10 (module 011) THE SYSTEM SHALL hiển thị nhân vật mới của HV đó trên S09 của mọi Lớp có HV đó ở lần mở S09, đổi Lớp hoặc bấm "Làm mới" kế tiếp (AC-13.3), và không thay đổi nhân vật trên một S09 đang mở.
 
 > AC-7.16 (thêm 2026-11-02 ở V26-20, bỏ cùng ngày ở V26-21) và AC-7.17 – AC-7.21 (nhân vật nhỏ trên thẻ hạng 4 – 10 và trên "Vị trí của tôi", động tác do HV chọn, chạm nhân vật nhỏ — thêm 2026-11-02 ở V26-21) bị bỏ 2026-11-02 (V26-23): S09 trở lại hành vi V26-19 đang chạy (nhân vật quanh bục, AC-7.9 – AC-7.12), thẻ không có nhân vật. Mã AC-7.16 – AC-7.21 không dùng lại — xem §9.
 
-- AC-7.22: WHERE S09 hiển thị sân khấu 3D và HV đang xem không thuộc 3 dòng đầu THE SYSTEM SHALL hiển thị trong bóng trên nhân vật của chính HV đó họ tên kèm "(bạn)" ngay sau tên cùng Điểm xếp hạng của HV, và không hiển thị nhãn "Bạn" riêng nào trên sân khấu.
-- AC-7.23: IF một HV đứng quanh bục có Điểm xếp hạng bằng 0 (chưa có hạng, kể cả khi chưa HV nào có điểm theo AC-7.5) THEN THE SYSTEM SHALL vẫn hiển thị bóng của HV đó với họ tên và "0,0 điểm", không có "Chưa có hạng" trong bóng.
+- AC-7.22: WHERE S09 hiển thị sân khấu 3D và HV đang xem không thuộc 3 dòng đầu THE SYSTEM SHALL hiển thị trong bóng trên nhân vật của chính HV đó tên viết gọn của HV kèm "(bạn)" ngay sau (ví dụ "CanhLN (bạn)") cùng Điểm xếp hạng của HV, và không hiển thị nhãn "Bạn" riêng nào trên sân khấu.
+- AC-7.23: IF một HV đứng quanh bục có Điểm xếp hạng bằng 0 (chưa có hạng, kể cả khi chưa HV nào có điểm theo AC-7.5) THEN THE SYSTEM SHALL vẫn hiển thị bóng của HV đó với tên viết gọn và "0,0 điểm", không có "Chưa có hạng" trong bóng.
 - AC-7.24: WHEN HV chạm vào một nhân vật hoặc một bóng đứng quanh bục THE SYSTEM SHALL không mở màn hình nào và không thay đổi nội dung của S09.
-- AC-7.25: IF họ tên trong một bóng không vừa chiều rộng của bóng THEN THE SYSTEM SHALL rút gọn họ tên trên một dòng bằng dấu "…" ở cuối, trong khi vẫn hiển thị đầy đủ "(bạn)" (với bóng của HV đang xem) và Điểm xếp hạng.
+- AC-7.25: IF tên viết gọn trong một bóng không vừa chiều rộng của bóng THEN THE SYSTEM SHALL rút gọn tên viết gọn trên một dòng bằng dấu "…" ở cuối, trong khi vẫn hiển thị đầy đủ "(bạn)" (với bóng của HV đang xem) và Điểm xếp hạng.
 - AC-7.26: WHERE S09 hiển thị sân khấu 3D THE SYSTEM SHALL đặt các bóng sao cho mỗi bóng chồng lấn 0 px với mọi bóng khác, mọi nhân vật, bục và nhãn của 3 dòng đầu, ở mọi chiều rộng màn hình 360–1920 px và với Lớp đến 100 HV (NFR-4), kể cả trong khi hoạt ảnh chạy.
 - AC-7.27: WHILE hoạt ảnh của sân khấu đang dừng (thiết bị yêu cầu giảm chuyển động, HV bấm "Dừng hoạt ảnh", hoặc theo AC-7.14) THE SYSTEM SHALL vẫn hiển thị mọi bóng của AC-7.12, đứng yên cùng nhân vật của chúng.
+- AC-7.28: THE SYSTEM SHALL tạo tên viết gọn của một HV từ họ tên GV đã nhập (001), bỏ qua khoảng trắng ở đầu, ở cuối và khoảng trắng thừa giữa các từ, bằng tên (từ cuối cùng) đã bỏ dấu tiếng Việt (đ, Đ thành d, D) với chữ cái đầu viết hoa và các chữ còn lại giữ như đã nhập, nối liền không khoảng trắng với chữ cái đầu đã bỏ dấu và viết hoa của từng từ còn lại theo thứ tự từ từ đứng ngay trước tên ngược về từ đầu tiên (ví dụ "Nguyễn Linh Cảnh" → "CanhLN", "Nguyễn Văn An" → "AnVN", "Trần Thị Bình" → "BinhTT", "Đỗ Đức Đạt" → "DatDD", "Nguyễn Thị Minh Khai" → "KhaiMTN", "An" → "An").
+- AC-7.29: THE SYSTEM SHALL chỉ dùng tên viết gọn (AC-7.28) trong các bóng của AC-7.12 và hiển thị họ tên đầy đủ như GV đã nhập ở mọi chỗ khác có tên HV trên S09, gồm nhãn của 3 dòng đầu trên bục và các dòng của danh sách xếp hạng.
 
 ### REQ-8: Chọn lớp và trạng thái lớp trên S09
 
@@ -315,7 +320,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 
 <!-- Story: US-5 · Priority: P1 -->
 
-- AC-9.1: THE SYSTEM SHALL chỉ cho HV thấy trên S09 về bạn cùng lớp ảnh đại diện, họ tên đầy đủ như GV đã nhập (001, giống S10 và S12 của 011), hạng và Điểm xếp hạng của những người nằm trong 10 hạng đầu (hạng của mọi bạn có lớp học chung, kể cả ngoài 10 hạng đầu, chỉ xem được trên S12 theo AC-9.6), cùng nhân vật (module 011) kèm bóng họ tên và Điểm xếp hạng của mọi bạn được đếm vào N theo AC-7.8 – AC-7.12 và AC-7.22 – AC-7.27 (với bạn ngoài 10 hạng đầu: chỉ nhân vật, họ tên và Điểm xếp hạng trên sân khấu, không kèm ảnh đại diện hay hạng), không hiển thị email, TB bài tập, TB bài thi, chi tiết điểm, điểm từng bài hay trạng thái tài khoản của họ.
+- AC-9.1: THE SYSTEM SHALL chỉ cho HV thấy trên S09 về bạn cùng lớp ảnh đại diện, họ tên đầy đủ như GV đã nhập (001, giống S10 và S12 của 011), hạng và Điểm xếp hạng của những người nằm trong 10 hạng đầu (hạng của mọi bạn có lớp học chung, kể cả ngoài 10 hạng đầu, chỉ xem được trên S12 theo AC-9.6), cùng nhân vật (module 011) kèm bóng tên viết gọn (AC-7.28) và Điểm xếp hạng của mọi bạn được đếm vào N theo AC-7.8 – AC-7.12 và AC-7.22 – AC-7.29 (với bạn ngoài 10 hạng đầu: chỉ nhân vật, tên viết gọn và Điểm xếp hạng trên sân khấu, không kèm họ tên đầy đủ, ảnh đại diện hay hạng), không hiển thị email, TB bài tập, TB bài thi, chi tiết điểm, điểm từng bài hay trạng thái tài khoản của họ.
 - AC-9.2: IF HV mở Bảng xếp hạng của một Lớp mà HV không phải thành viên THEN THE SYSTEM SHALL từ chối, hiển thị "Không tìm thấy lớp." và không tiết lộ Lớp đó có tồn tại hay không.
 - AC-9.3: IF HV yêu cầu xem chi tiết điểm của một HV khác THEN THE SYSTEM SHALL từ chối và không cung cấp bất kỳ dữ liệu nào của HV đó.
 - AC-9.4: IF GV mở xếp hạng của một Lớp không thuộc workspace của mình THEN THE SYSTEM SHALL từ chối và hiển thị "Không tìm thấy lớp."
@@ -377,9 +382,9 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - NFR-4: Capacity: hỗ trợ ≥ 100 HV mỗi Lớp, ≥ 300 bộ bài tập có Hạn nộp và ≥ 50 bài thi tính điểm mỗi Lớp mà vẫn đạt NFR-1 và NFR-2.
 - NFR-5: Usability: S09 dùng được ở chiều rộng 360–430 px, không có cuộn ngang ở mọi chiều rộng 360–1920 px, vùng chạm ≥ 44×44 px (kể cả ô chọn "Bài"), và khi màn hình rộng từ 1024 px dùng 100% chiều rộng vùng nội dung cạnh thanh bên của HV, không có giới hạn chiều rộng cố định hẹp hơn vùng đó; tab Xếp hạng dùng được ở chiều rộng ≥ 1024 px và tối ưu ở ≥ 1280 px.
 - NFR-6: Accessibility: S09 và tab Xếp hạng đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường, kể cả chữ trong nhãn của 3 dòng đầu và trong mọi bóng trên sân khấu S09 so với nền của bóng); huy hiệu hạng 1–3 và nhãn trạng thái luôn có chữ đi kèm, không chỉ dựa vào màu.
-- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục), cùng nhân vật (module 011: nhân vật gốc và lựa chọn, màu của từng nhóm, hoặc dấu hiệu dùng nhân vật mặc định), họ tên và Điểm xếp hạng (cho bóng của AC-7.12, V26-24) của mọi HV được đếm vào N của "Hạng r/N" — với HV ngoài 3 dòng đầu chỉ nhân vật, họ tên và Điểm xếp hạng, theo thứ tự HV được thêm vào Lớp, không kèm mã, email, ảnh đại diện hay hạng (với HV ngoài 10 hạng đầu: 0 ảnh đại diện và 0 hạng), ngoài dấu hiệu nhân vật nào là của chính HV đang xem — được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
+- NFR-7: Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục), cùng nhân vật (module 011: nhân vật gốc và lựa chọn, màu của từng nhóm, hoặc dấu hiệu dùng nhân vật mặc định), tên viết gọn (AC-7.28) và Điểm xếp hạng (cho bóng của AC-7.12, V26-24, V26-26) của mọi HV được đếm vào N của "Hạng r/N" — với HV ngoài 3 dòng đầu, phần dữ liệu cho sân khấu chỉ gồm nhân vật, tên viết gọn và Điểm xếp hạng, theo thứ tự HV được thêm vào Lớp, không kèm mã, email, họ tên đầy đủ, ảnh đại diện hay hạng (với HV ngoài 10 hạng đầu: 0 họ tên đầy đủ, 0 ảnh đại diện và 0 hạng), ngoài dấu hiệu nhân vật nào là của chính HV đang xem — được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớp học chung được gửi khi mở S12 (011); và 0 tên, trạng thái hay điểm từng mục của bộ bài tập thuộc section đang bị ẩn trong Lớp hoặc đã lưu trữ, hay của bài thi đã gỡ khỏi Lớp, được gửi đến thiết bị của HV — kiểm chứng bằng kiểm thử tự động bao phủ 100% các phần của S09 và phần hạng, điểm của S12.
 - NFR-8: Observability: 100% thay đổi Điểm xếp hạng được ghi nhật ký có cấu trúc (mã lớp, mã HV, mã bộ bài tập hoặc bài thi, TB bài tập, TB bài thi và Điểm xếp hạng trước/sau, lý do "Điểm mới", "Quá hạn", "Điều chỉnh điểm" hoặc "Thay đổi nội dung", thời điểm) không chứa họ tên hay email, và truy vết được trong ≥ 90 ngày.
-- NFR-9: Performance: với Lớp 100 HV (100 nhân vật), trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), danh sách xếp hạng của S09 vẫn đạt NFR-2 mà không chờ sân khấu 3D, sân khấu hiển thị đủ 100 nhân vật cùng 100 bóng tên và điểm của chúng (AC-7.12, V26-24) p95 ≤ 3 giây sau khi danh sách hiển thị, hoạt ảnh đạt trung vị ≥ 30 khung hình/giây, và dữ liệu nhân vật cùng họ tên, Điểm xếp hạng cho bóng làm phản hồi xếp hạng tăng thêm ≤ 15 KB.
+- NFR-9: Performance: với Lớp 100 HV (100 nhân vật), trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), danh sách xếp hạng của S09 vẫn đạt NFR-2 mà không chờ sân khấu 3D, sân khấu hiển thị đủ 100 nhân vật cùng 100 bóng tên viết gọn và điểm của chúng (AC-7.12, V26-24, V26-26) p95 ≤ 3 giây sau khi danh sách hiển thị, hoạt ảnh đạt trung vị ≥ 30 khung hình/giây, và dữ liệu nhân vật cùng tên viết gọn, Điểm xếp hạng cho bóng làm phản hồi xếp hạng tăng thêm ≤ 15 KB.
 
 ## 7. Key Entities
 
@@ -407,8 +412,13 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
 - **Nhân vật trên sân khấu S09** (V26-19) — cách nhìn suy ra (không lưu riêng) của Bảng xếp hạng lớp cho sân khấu 3D:
   với mỗi HV được đếm vào N, nhân vật của HV theo 011 (đã lưu hoặc mặc định) và vị trí: cột 1 / 2 / 3 của bục cho 3
   dòng đầu, hoặc một chỗ quanh bục theo thứ tự HV được thêm vào Lớp (AC-7.8 – AC-7.12); với nhân vật quanh bục, từ
-  V26-24 còn có **bóng tên và điểm** — họ tên của HV (kèm "(bạn)" với chính HV đang xem) và Điểm xếp hạng hiện tại của
-  HV trong Lớp, suy ra từ Bảng xếp hạng lớp, không lưu riêng (AC-7.12, AC-7.22 – AC-7.27). Nhân vật do 011 sở hữu.
+  V26-24 còn có **bóng tên và điểm** — tên viết gọn của HV (từ V26-26; V26-24: họ tên) kèm "(bạn)" với chính HV đang
+  xem, và Điểm xếp hạng hiện tại của HV trong Lớp, suy ra từ Bảng xếp hạng lớp, không lưu riêng (AC-7.12,
+  AC-7.22 – AC-7.29). Nhân vật do 011 sở hữu.
+- **Tên viết gọn (của một HV)** (V26-26) — chuỗi suy ra từ họ tên GV đã nhập (001), không lưu riêng và không ai sửa
+  được: tên (từ cuối) bỏ dấu, chữ cái đầu viết hoa, nối liền với chữ cái đầu bỏ dấu, viết hoa của các từ còn lại từ
+  phải sang trái ("Nguyễn Linh Cảnh" → "CanhLN") (AC-7.28). Chỉ dùng trong bóng trên sân khấu S09 (AC-7.29); "tên" là
+  cùng từ cuối mà AC-6.2 dùng để sắp thứ tự. Không duy nhất trong Lớp.
 - Thực thể "Mục lịch sử điểm" bị bỏ ở v11: không HV hay GV nào xem danh sách thay đổi điểm; mỗi thay đổi
   chỉ còn trong nhật ký vận hành (NFR-8).
 - Tham chiếu (không thuộc module này): Bài nộp bộ bài tập (một Bài nộp cho mỗi HV, bộ bài tập và Lớp — V11-1),
@@ -513,13 +523,14 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   nhân vật của HV đó. HV bị khóa: vẫn có nhân vật (AC-5.4, AC-7.9). HV chưa kích hoạt: không trong N, không có nhân
   vật. HV bị gỡ khỏi lớp hoặc bị xóa: không còn nhân vật ở lần tải kế tiếp (AC-5.1, AC-5.3). HV đang xem thuộc 3 dòng
   đầu: nhãn trên đầu đã có "(bạn)" (V26-14), không có thêm nhãn "Bạn" hay bóng nào (AC-7.22). Hai bạn có nhân vật giống
-  hệt nhau: được phép; từ V26-24 HV phân biệt bằng họ tên trong bóng (họ tên trùng nhau: bằng danh sách hoặc S12). Lớp
+  hệt nhau: được phép; từ V26-24 HV phân biệt bằng tên trong bóng (từ V26-26 là tên viết gọn; trùng nhau: bằng danh sách
+  hoặc S12). Lớp
   Sắp bắt đầu: không có sân khấu (AC-8.5); lớp Đã kết thúc: sân khấu như thường, bóng ghi Điểm xếp hạng cuối cùng.
 - Bóng tên và điểm (V26-24): HV hạng 11 trở xuống và HV chưa có hạng đều có bóng (AC-7.12; "0,0 điểm" — AC-7.23); danh
   sách bên dưới sân khấu vẫn tối đa 10 dòng (AC-7.1), nên với HV ngoài 10 hạng đầu bóng là nơi duy nhất trên S09 có tên
   và điểm của họ, không có hạng (hạng chỉ trên S12, AC-9.6). Đồng điểm: mỗi bóng ghi đúng điểm của HV, không ghi hạng.
-  HV bị khóa: vẫn có bóng như mọi HV trong N, không có nhãn "Đã khóa" (AC-9.1). Họ tên rất dài: rút gọn bằng "…" trên một
-  dòng, "(bạn)" và điểm luôn đủ (AC-7.25). Lớp đông (đến 100 HV) trên màn hình 360 px: các bóng vẫn không chồng lấn bóng
+  HV bị khóa: vẫn có bóng như mọi HV trong N, không có nhãn "Đã khóa" (AC-9.1). Tên viết gọn rất dài (tên một từ rất dài):
+  rút gọn bằng "…" trên một dòng, "(bạn)" và điểm luôn đủ (AC-7.25). Lớp đông (đến 100 HV) trên màn hình 360 px: các bóng vẫn không chồng lấn bóng
   khác, nhân vật, bục hay nhãn của 3 dòng đầu (AC-7.26) — sân khấu có thể cao hơn và trang cuộn dọc, không cuộn ngang
   (NFR-5). Điểm thay đổi khi S09 đang mở: bóng giữ điểm đã tải, đổi ở lần mở, đổi Lớp hoặc "Làm mới" kế tiếp (AC-13.3).
   Chạm nhân vật hoặc bóng: không có gì xảy ra (AC-7.24); lối vào hồ sơ vẫn chỉ từ danh sách (AC-7.6). Hoạt ảnh dừng (giảm
@@ -527,6 +538,15 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   khấu, không bóng; HV ngoài 10 hạng đầu chỉ thấy điểm của chính mình ở "Vị trí của tôi" (AC-7.13). Trình đọc màn hình:
   sân khấu và bóng bị bỏ qua (§10), người dùng trình đọc màn hình chỉ nghe tên và điểm của 10 dòng đầu và vị trí của
   chính mình — đánh đổi ghi ở §12.
+- Tên viết gọn trong bóng (V26-26): "Nguyễn Linh Cảnh" → "CanhLN"; họ tên một từ ("An") → chính từ đó, không có chữ
+  cái nào nối sau; họ tên bốn từ trở lên lấy chữ cái đầu của mọi từ còn lại ("Nguyễn Thị Minh Khai" → "KhaiMTN", ba chữ
+  cái); khoảng trắng ở đầu, cuối hoặc nhiều khoảng trắng liền nhau bị bỏ qua ("  Nguyễn   Văn An " → "AnVN"); đ / Đ
+  thành d / D ("Đỗ Đức Đạt" → "DatDD"); họ tên GV nhập chữ thường ("nguyễn linh cảnh") vẫn có chữ cái đầu viết hoa
+  ("CanhLN"). Ký tự không có dấu tiếng Việt (chữ Latin khác, chữ Hán) giữ nguyên; ký tự đầu của một từ không phải chữ
+  cái (chữ số, dấu) được giữ nguyên làm "chữ cái đầu"; từ có gạch nối được coi là một từ (AC-7.28). Hai HV có cùng tên
+  viết gọn ("Nguyễn Văn An" và "Nông Việt An" đều → "AnVN"): cả hai bóng ghi "AnVN", không thêm số hay ký tự phân biệt;
+  HV phân biệt bằng danh sách hoặc S12. GV sửa họ tên HV (001): bóng đổi theo ở lần mở S09, đổi Lớp hoặc "Làm mới" kế
+  tiếp (AC-13.3). Nhãn của 3 dòng đầu, danh sách xếp hạng và "Vị trí của tôi" vẫn ghi họ tên đầy đủ (AC-7.29).
 - Phụ kiện và tư thế (V26-19): khi tư thế cần cả hai tay (hạng 1 giơ cúp, hạng 2 – 3 vỗ tay) phụ kiện cầm tay "Gậy phép
   thuật" không được vẽ trong tư thế đó; mọi lựa chọn khác (đôi cánh, áo choàng, ba lô, kính, nón…) luôn được vẽ, huy
   chương đeo phía trước áo và áo choàng (AC-7.8, AC-7.10).
@@ -550,7 +570,7 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   AC-7.2, AC-10.1).
 - Hạng của một HV ngoài 10 hạng đầu: không hiện trên S09 của bạn cùng lớp nhưng hiện trên S12 của HV đó (011) với
   đúng giá trị như tab Xếp hạng của GV (AC-9.1, AC-9.6); từ V26-24 Điểm xếp hạng (không có hạng) của HV đó hiện trong
-  bóng trên sân khấu S09 (AC-7.12).
+  bóng trên sân khấu S09 (AC-7.12), cùng tên viết gọn (V26-26), không có họ tên đầy đủ.
 - Kết quả tạo bằng AI (010) chưa được GV "Duyệt": chưa thuộc Bài nên HV không thấy và không có điểm (AC-1.8).
 - Họ tên hoặc tên bài thi rất dài: rút gọn bằng dấu "…" trên màn hình 360 px, không vỡ bố cục (NFR-5).
 - Dữ liệu đang hiển thị cũ hơn thực tế (kể cả khi một Hạn nộp vừa qua): luôn có "Cập nhật lúc …" và nút "Làm mới";
@@ -608,10 +628,14 @@ và Điểm xếp hạng hiển thị đúng giá trị do 008 tính.
   AC-11.19, AC-11.20 và US-12 (thêm ở V26-20). Các mã này không dùng lại. AC-7.11, AC-7.12 (thêm ở V26-19, bị V26-21 bỏ)
   được khôi phục với câu chữ V26-19 vì đó là hành vi đang chạy.
 - **Bóng tên và điểm (V26-24, 2026-11-02):** ảnh đại diện, hạng, huy hiệu, nhãn "Đã khóa" hay bất kỳ số liệu nào khác
-  ngoài họ tên và Điểm xếp hạng trong bóng; chạm bóng để mở S12 hay xem chi tiết; HV tự ẩn bóng, ẩn điểm của mình hay
+  ngoài tên (từ V26-26: tên viết gọn) và Điểm xếp hạng trong bóng; chạm bóng để mở S12 hay xem chi tiết; HV tự ẩn bóng, ẩn điểm của mình hay
   đặt biệt danh; bóng khi không có 3D (không có hình 2D thay thế) và trên tab Xếp hạng của GV, T01, S02, S10 hay S12;
   trình đọc màn hình đọc bóng hay danh sách thay thế cho mọi HV trong N (đánh đổi ghi ở §12); danh sách xếp hạng dài hơn
   10 dòng; hình dáng, màu, cỡ chữ và cách bóng tránh nhau (trình bày, ràng buộc bởi AC-7.25, AC-7.26, NFR-5, NFR-6).
+- **Tên viết gọn trong bóng (V26-26, 2026-11-02):** họ tên đầy đủ trong bóng; tên viết gọn ở bất kỳ chỗ nào khác (nhãn của
+  3 dòng đầu trên bục, danh sách xếp hạng, "Vị trí của tôi", "Điểm của tôi", tab Xếp hạng của GV, S10, S12, T01); thêm số
+  hay ký tự phân biệt khi hai HV có cùng tên viết gọn; HV hay GV tự đặt hoặc sửa tên viết gọn, biệt danh; quy tắc riêng cho
+  tên nước ngoài hay họ tên viết theo thứ tự tên trước họ (mọi họ tên dùng cùng quy tắc AC-7.28).
 - **Hoãn (D3 v2, 007 hoãn):** điểm cho câu Nói, Nghe, Viết đoạn tự do; trạng thái "Chờ chấm"; chấm tay và chấm lại
   tay; số bài chờ chấm và liên kết hàng chờ chấm trên tab Xếp hạng.
 
@@ -721,6 +745,17 @@ Phụ thuộc module:
   lưu của 008 khẳng định nhân vật quanh bục "không có nhãn" hay chỉ có nhãn "Bạn" (AC-7.12) cần khẳng định bóng tên và
   điểm, "(bạn)" trong bóng của chính HV và không còn nhãn "Bạn" riêng — `/module 008` cập nhật `test-cases.md`, QA
   (`/test-module 008`) cập nhật kịch bản. Khi prototype `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
+  (Phần "họ tên" trong bóng: thay bởi V26-26.)
+- **Tên viết gọn trong bóng (V26-26, 2026-11-02)** — chỉ ảnh hưởng chữ trong các bóng trên sân khấu S09 và dữ liệu gửi đến
+  thiết bị HV khi mở S09 (AC-7.12, AC-7.22, AC-7.23, AC-7.25, AC-7.28, AC-7.29, AC-9.1, NFR-7, NFR-9); cách tính, xếp hạng,
+  nhãn của 3 dòng đầu, danh sách 10 hạng đầu, "Vị trí của tôi", "Điểm của tôi", tab Xếp hạng của GV và dữ liệu cho 009,
+  011 không đổi; 011 không cần sửa (S10, S12 vẫn họ tên đầy đủ). Phụ thuộc 001: họ tên HV do GV nhập là đầu vào duy nhất
+  của tên viết gọn. Code đang chạy (V26-24, commit 93379f8) ghi họ tên đầy đủ trong bóng và gửi họ tên đầy đủ của mọi HV
+  trong N đến thiết bị — phải sửa để chỉ gửi tên viết gọn cho HV ngoài 10 hạng đầu (NFR-7); kế hoạch (plan) nêu nơi tạo
+  tên viết gọn để quy tắc AC-7.28 được kiểm chứng với mọi ví dụ của AC-7.28 và §8. Kiểm thử: các ca kiểm thử và kịch bản
+  đã lưu của 008 khẳng định họ tên đầy đủ trong bóng (AC-7.12, AC-7.22, AC-7.23, AC-7.25) cần khẳng định tên viết gọn
+  (ví dụ "AnTT (bạn)") và thêm ca cho AC-7.28, AC-7.29 — `/module 008` cập nhật `test-cases.md`, QA (`/test-module 008`)
+  cập nhật kịch bản. Khi prototype `specs/screen-flow-design.html` S09 lệch, spec này là chuẩn.
 
 ## 11. Open Questions
 
@@ -735,7 +770,10 @@ các giả định (tập HV có nhân vật, vị trí quanh bục, không nhã
 2026-11-02 (V26-23 trở lại S09 đang chạy, "Vị trí của tôi" không ghim) để stakeholder sửa khi duyệt. V26-24 (2026-11-02)
 không mở câu hỏi chặn; nội dung bóng do người dùng chọn, các giả định (điểm 0, không chạm được, rút gọn tên, không chồng
 lấn) và một đánh đổi trợ năng không chặn (người dùng trình đọc màn hình không nghe được tên và điểm của HV ngoài 10 hạng
-đầu) ghi ở §12 Session 2026-11-02 (V26-24 bóng tên và điểm trên mỗi nhân vật) để stakeholder xem khi duyệt.
+đầu) ghi ở §12 Session 2026-11-02 (V26-24 bóng tên và điểm trên mỗi nhân vật) để stakeholder xem khi duyệt. V26-26
+(2026-11-02) không mở câu hỏi chặn; cách hiểu yêu cầu "Chỉ cần show tên và 2 chữ cái của họ" (chỉ áp cho bóng, quy tắc tên
+viết gọn với họ tên bốn từ trở lên, chấp nhận tên viết gọn trùng, NFR-7 chặt hơn) là giả định ghi ở §12 Session
+2026-11-02 (V26-26 tên viết gọn trong bóng) để stakeholder sửa khi duyệt.
 
 ## 12. Clarifications Log
 
@@ -1010,16 +1048,31 @@ Yêu cầu thay đổi của stakeholder (canh, 2026-11-02, nguyên văn; dấu 
 
 Yêu cầu thay đổi của stakeholder (canh, 2026-11-02, nguyên văn): "Mổi nhân vật có 1 bóng nhỏ trên đầu để tên và điểm". Phiên chính hỏi lại một câu (ghi nguyên văn bên dưới); mọi điểm còn lại được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt. Viết lại AC-7.12, AC-7.13, AC-9.1, NFR-6, NFR-7, NFR-9, US-11 (giữ mã); thêm AC-7.22 – AC-7.27 cuối REQ-7 (AC-7.16 – AC-7.21 đã bỏ, không dùng lại); AC-7.11 không đổi; cập nhật §7 – §11. Không đánh số lại; không AC nào bị bỏ. Quyết định V26-24 trong `docs/steering/decisions.md`. Spec giữ `clarified`, chờ duyệt lại.
 
-- Q: "Bóng nhỏ trên đầu mỗi nhân vật hiện gì? (Hiện tại spec chỉ cho bạn cùng lớp thấy tên và điểm của 10 hạng đầu.)" — phương án: "Tên + điểm cho tất cả" / "Tên cho tất cả, điểm chỉ 10 đầu" / "Chỉ hạng 4–10". → A: "Tên + điểm cho tất cả" — mọi HV trong lớp có bóng với họ tên và Điểm xếp hạng, kể cả hạng 11 trở xuống và HV 0 điểm; giới hạn "chỉ 10 dòng đầu" được bỏ cho sân khấu — mọi bạn cùng lớp thấy điểm của mọi người; danh sách bên dưới vẫn tối đa 10 dòng (AC-7.1, AC-7.12, AC-9.1, NFR-7). (source: user canh, trả lời câu hỏi của phiên chính 2026-11-02)
+- [thay thế một phần 2026-11-02 V26-26 — bóng ghi tên viết gọn thay họ tên] Q: "Bóng nhỏ trên đầu mỗi nhân vật hiện gì? (Hiện tại spec chỉ cho bạn cùng lớp thấy tên và điểm của 10 hạng đầu.)" — phương án: "Tên + điểm cho tất cả" / "Tên cho tất cả, điểm chỉ 10 đầu" / "Chỉ hạng 4–10". → A: "Tên + điểm cho tất cả" — mọi HV trong lớp có bóng với họ tên và Điểm xếp hạng, kể cả hạng 11 trở xuống và HV 0 điểm; giới hạn "chỉ 10 dòng đầu" được bỏ cho sân khấu — mọi bạn cùng lớp thấy điểm của mọi người; danh sách bên dưới vẫn tối đa 10 dòng (AC-7.1, AC-7.12, AC-9.1, NFR-7). (source: user canh, trả lời câu hỏi của phiên chính 2026-11-02)
 - Q: Nhân vật nào có bóng? → A: Mọi nhân vật đứng quanh và phía sau bục, tức mọi HV được đếm vào N trừ 3 dòng đầu; 3 nhân vật trên bục giữ nhãn hiện có (ảnh, tên, điểm, huy hiệu, lối vào hồ sơ — AC-7.10), không thêm bóng (AC-7.12). (source: user canh "Mổi nhân vật có 1 bóng nhỏ trên đầu"; không thêm bóng cho 3 dòng đầu: assumption — nhãn trên bục đã có tên và điểm, hai lớp chữ trên một nhân vật là trùng lặp)
 - Q: Điểm trong bóng viết thế nào? → A: Điểm xếp hạng với một chữ số thập phân kèm "điểm", cùng cách viết như nhãn của 3 dòng đầu và danh sách (ví dụ "71,4 điểm") (AC-7.12, AC-1.10). (source: assumption — nhất quán với mọi nơi hiển thị Điểm xếp hạng)
 - Q: HV chưa có hạng (Điểm xếp hạng 0) hiện gì trong bóng? → A: Họ tên và "0,0 điểm"; không ghi "Chưa có hạng" trong bóng (AC-7.23). (source: assumption — phiên chính đề xuất "0 điểm"; viết "0,0 điểm" để giữ một chữ số thập phân như mọi Điểm xếp hạng khác (AC-1.10); bóng không ghi hạng nên cũng không ghi trạng thái hạng)
 - Q: Nhãn "Bạn" trên nhân vật của chính HV đang xem còn không? → A: Không; bóng của chính HV ghi họ tên kèm "(bạn)" và điểm, thay cho nhãn "Bạn" riêng; HV thuộc 3 dòng đầu vẫn dùng nhãn trên bục có "(bạn)" (AC-7.22, V26-14). (source: orchestrator 2026-11-02; "(bạn)" theo cách viết đang dùng trên danh sách và nhãn bục)
 - Q: Bóng có chạm được không? → A: Không; chạm nhân vật hay bóng không mở màn hình nào và không thay đổi S09; lối vào hồ sơ vẫn chỉ từ danh sách (AC-7.24, AC-7.6). (source: assumption — giữ quy tắc "nhân vật không chạm được" của V26-19; thêm 100 vùng chạm nhỏ trên sân khấu điện thoại dễ chạm nhầm, và mở S12 cho HV ngoài 10 hạng đầu từ S09 là mở rộng phạm vi)
-- Q: Họ tên dài? → A: Rút gọn trên một dòng bằng "…" ở cuối; "(bạn)" và điểm luôn hiển thị đủ (AC-7.25). (source: assumption — cùng quy tắc rút gọn đã có cho họ tên dài trên 360 px (§8); bóng phải nhỏ)
+- [thay thế một phần 2026-11-02 V26-26 — bóng ghi tên viết gọn; rút gọn "…" giữ làm quy tắc an toàn] Q: Họ tên dài? → A: Rút gọn trên một dòng bằng "…" ở cuối; "(bạn)" và điểm luôn hiển thị đủ (AC-7.25). (source: assumption — cùng quy tắc rút gọn đã có cho họ tên dài trên 360 px (§8); bóng phải nhỏ)
 - Q: Bóng có được che nhau không? → A: Không; mỗi bóng chồng lấn 0 px với bóng khác, mọi nhân vật, bục và nhãn của 3 dòng đầu ở 360–1920 px với Lớp đến 100 HV, kể cả khi hoạt ảnh chạy (AC-7.26); hình dáng và cách tránh nhau là trình bày (§9). (source: orchestrator 2026-11-02 "bubbles never cover each other, a figure, the podium or the top-3 labels"; ngưỡng 100 HV: assumption — NFR-4; với lớp đông trên màn hình hẹp, sân khấu có thể cao hơn và trang cuộn dọc (§8, §10))
 - Q: Không có 3D, giảm chuyển động hoặc "Dừng hoạt ảnh"? → A: Không có 3D: không sân khấu, không bóng, danh sách vẫn tối đa 10 dòng (AC-7.13). Giảm chuyển động, "Dừng hoạt ảnh" hoặc dưới 20 khung hình/giây: bóng vẫn hiện, đứng yên cùng nhân vật (AC-7.27). (source: orchestrator 2026-11-02; không có bản 2D thay thế: assumption — Hiến chương IV, sân khấu là trang trí)
-- Q: Dữ liệu nào đến thiết bị HV? → A: Thêm họ tên và Điểm xếp hạng của mọi HV trong N, gửi cùng nhân vật; vẫn không có mã, email, ảnh đại diện hay hạng của HV ngoài 10 hạng đầu, không TB bài tập, TB bài thi hay điểm từng mục; NFR-9 tính cả bóng trong 15 KB và 3 giây (NFR-7, NFR-9, AC-9.1). Hệ quả được chấp nhận: biết điểm của mọi người thì suy ra được thứ tự của họ — hạng của bạn có lớp học chung vốn đã xem được trên S12 (AC-9.6). (source: user canh "Tên + điểm cho tất cả"; giữ các giới hạn còn lại: assumption — tối thiểu dữ liệu chia sẻ, Hiến chương V)
+- [thay thế một phần 2026-11-02 V26-26 — tên viết gọn thay họ tên; HV ngoài 10 hạng đầu: 0 họ tên đầy đủ (NFR-7)] Q: Dữ liệu nào đến thiết bị HV? → A: Thêm họ tên và Điểm xếp hạng của mọi HV trong N, gửi cùng nhân vật; vẫn không có mã, email, ảnh đại diện hay hạng của HV ngoài 10 hạng đầu, không TB bài tập, TB bài thi hay điểm từng mục; NFR-9 tính cả bóng trong 15 KB và 3 giây (NFR-7, NFR-9, AC-9.1). Hệ quả được chấp nhận: biết điểm của mọi người thì suy ra được thứ tự của họ — hạng của bạn có lớp học chung vốn đã xem được trên S12 (AC-9.6). (source: user canh "Tên + điểm cho tất cả"; giữ các giới hạn còn lại: assumption — tối thiểu dữ liệu chia sẻ, Hiến chương V)
 - Q: Người dùng trình đọc màn hình có nghe được bóng không? → A: Không; sân khấu (nhân vật và bóng) vẫn là trang trí, bị trình đọc màn hình bỏ qua (`aria-hidden`); người dùng trình đọc màn hình nghe tên và điểm của 10 dòng đầu (danh sách) và vị trí của chính mình ("Vị trí của tôi"), không nghe được tên và điểm của HV ngoài 10 hạng đầu — **đánh đổi trợ năng còn mở, không chặn duyệt**: nếu stakeholder muốn ngang bằng, phương án là một danh sách chỉ dành cho trình đọc màn hình hoặc một mô tả đọc được cho sân khấu (§8, §9, §10). (source: assumption — orchestrator 2026-11-02; giữ sân khấu trang trí như V26-12 – V26-23, không mở rộng danh sách quá 10 dòng)
 - Q: Dòng giải thích "Tối đa 10 hạng đầu; chỉ tên và Điểm xếp hạng (0–100) của bạn cùng lớp" đang hiển thị trên S09? → A: Không có trong spec; khi sửa code phải nói rằng danh sách có tối đa 10 hạng đầu và sân khấu cho thấy tên và Điểm xếp hạng của mọi bạn trong lớp (§10). (source: orchestrator 2026-11-02)
 - Q: Tab Xếp hạng của GV (T04), 011 hay trạng thái spec có đổi không? → A: Không đổi T04 (không nhân vật, không bóng) và 011; spec giữ `clarified`, chờ duyệt lại (§9, §10). (source: orchestrator 2026-11-02)
+
+### Session 2026-11-02 (V26-26 tên viết gọn trong bóng)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-02, nguyên văn; dấu "/" thay cho xuống dòng): "Chỉ cần show tên và 2 chữ cái của họ / Ví dụ Nguyễn Linh Cảnh / CanhLN". Phiên chính không hỏi lại; cách hiểu của phiên chính được áp dụng và mọi điểm bên dưới ghi là giả định để stakeholder sửa khi duyệt. Mã V26-25 đã được dùng cùng ngày cho trò chơi chạy của module 017 (`docs/steering/decisions.md`), nên thay đổi này mang mã V26-26. Viết lại AC-7.12, AC-7.22, AC-7.23, AC-7.25, AC-9.1, NFR-7, NFR-9, US-11 (giữ mã); thêm AC-7.28, AC-7.29 cuối REQ-7; cập nhật §7 – §11. Không đánh số lại; không AC nào bị bỏ. Spec giữ `clarified`, chờ duyệt lại.
+
+- Q: Yêu cầu áp cho chỗ nào? → A: Chỉ chữ trong bóng trên đầu mỗi nhân vật đứng quanh bục (AC-7.12, AC-7.22, AC-7.23, AC-7.25). Nhãn của 3 dòng đầu trên bục, danh sách 10 hạng đầu và "Vị trí của tôi" trên S09, S10 / S12 (011) và tab Xếp hạng của GV vẫn dùng họ tên đầy đủ (AC-7.29, §9). (source: assumption — cách hiểu của phiên chính 2026-11-02; yêu cầu nối tiếp V26-24 về bóng; danh sách và hồ sơ là nơi phân biệt người, họ tên đầy đủ trên S09 đã được chọn ở Q-2, Session 2026-10-29)
+- Q: Tên viết gọn được tạo thế nào? → A: Tên (từ cuối của họ tên) bỏ dấu tiếng Việt (đ / Đ thành d / D), chữ cái đầu viết hoa, các chữ còn lại giữ như đã nhập, nối liền không khoảng trắng với chữ cái đầu đã bỏ dấu, viết hoa của từng từ còn lại, lấy từ từ đứng ngay trước tên ngược về từ đầu tiên: "Nguyễn Linh Cảnh" → "CanhLN", "Nguyễn Văn An" → "AnVN", "Trần Thị Bình" → "BinhTT", "Đỗ Đức Đạt" → "DatDD"; khoảng trắng thừa bị bỏ qua (AC-7.28). (source: user canh — ví dụ "Nguyễn Linh Cảnh" → "CanhLN", thứ tự chữ cái L rồi N suy từ ví dụ; các ví dụ khác và quy tắc chữ hoa / khoảng trắng: assumption — cách hiểu của phiên chính 2026-11-02)
+- Q: "2 chữ cái của họ" khi họ tên có bốn từ trở lên, hai từ hoặc một từ? → A: Lấy chữ cái đầu của mọi từ còn lại, không cắt còn hai: bốn từ → ba chữ cái ("Nguyễn Thị Minh Khai" → "KhaiMTN"); hai từ → một chữ cái ("Lan Anh" → "AnhL"); một từ → chỉ tên ("An" → "An"). "2 chữ cái" được hiểu là trường hợp của ví dụ (họ tên ba từ) (AC-7.28, §8). (source: assumption — cách hiểu của phiên chính 2026-11-02; không phải chọn tùy ý hai từ nào giữ lại, và tên viết gọn ít trùng hơn)
+- Q: Bóng của chính HV đang xem ghi gì? → A: Tên viết gọn kèm " (bạn)" và điểm, ví dụ "CanhLN (bạn)" · "71,4 điểm"; vẫn không có nhãn "Bạn" riêng (AC-7.22). HV chưa có hạng: tên viết gọn và "0,0 điểm" (AC-7.23). (source: assumption — cách hiểu của phiên chính 2026-11-02; giữ quy tắc V26-24)
+- Q: Hai bạn cùng lớp có cùng tên viết gọn ("Nguyễn Văn An", "Nông Việt An" → "AnVN")? → A: Chấp nhận; cả hai bóng ghi giống nhau, không thêm số hay ký tự phân biệt; HV phân biệt bằng danh sách hoặc S12 (§8, §9). (source: assumption — cách hiểu của phiên chính 2026-11-02; bóng là trang trí, họ tên đầy đủ vẫn ở danh sách và S12)
+- Q: Quy tắc rút gọn bằng "…" (AC-7.25) còn cần không? → A: Còn, làm quy tắc an toàn cho tên viết gọn rất dài (tên một từ rất dài); "(bạn)" và điểm luôn hiển thị đủ. (source: assumption — cách hiểu của phiên chính 2026-11-02)
+- Q: Dữ liệu nào đến thiết bị HV? → A: NFR-7 chặt hơn V26-24: cho sân khấu chỉ gửi nhân vật, tên viết gọn và Điểm xếp hạng; với HV ngoài 10 hạng đầu 0 họ tên đầy đủ, 0 ảnh đại diện, 0 hạng (HV trong 10 hạng đầu vẫn có họ tên đầy đủ vì danh sách, AC-7.1); NFR-9 tính tên viết gọn trong ≤ 15 KB; AC-9.1 sửa theo. (source: assumption — cách hiểu của phiên chính 2026-11-02; tối thiểu dữ liệu chia sẻ, Hiến chương V)
+- Q: Họ tên chữ thường, chữ không có dấu tiếng Việt, chữ Hán, chữ số hay gạch nối? → A: Chữ cái đầu luôn viết hoa ("nguyễn linh cảnh" → "CanhLN"); chữ không có dấu tiếng Việt (Latin khác, chữ Hán) giữ nguyên; ký tự đầu của từ không phải chữ cái giữ nguyên; từ có gạch nối là một từ (§8). (source: assumption — quy tắc xác định, kiểm thử được, không cần dữ liệu mới)
+- Q: Người dùng trình đọc màn hình? → A: Không đổi so với V26-24: sân khấu và bóng vẫn bị trình đọc màn hình bỏ qua; đánh đổi trợ năng của V26-24 vẫn mở, không chặn duyệt. (source: assumption — V26-26 chỉ đổi chữ trong bóng)
+- Q: Trạng thái spec và mã quyết định? → A: Giữ `clarified`, chờ duyệt lại; quyết định V26-26 trong `docs/steering/decisions.md`, dòng V26-24 ghi "Partly superseded by V26-26 (bubble shows the short name)". (source: orchestrator 2026-11-02 — yêu cầu mã V26-25; đổi thành V26-26: product-analyst, vì V26-25 đã là quyết định trò chơi 017 cùng ngày, trùng mã sẽ làm hỏng tham chiếu)
