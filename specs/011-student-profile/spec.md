@@ -5,10 +5,10 @@ title: Student Profile
 status: clarified
 branch: feat/011-student-profile
 created: 2026-10-20
-updated: 2026-11-01
+updated: 2026-11-02
 approved_by:
 approved_at:
-reopened_reason: V26-21 new chibi group Động tác (7 actions, default Nhảy), preview loops it (AC-16.1, 17.1, 17.4, NFR-10 changed; AC-16.9, 16.10 new); awaiting re-approval
+reopened_reason: V26-23 back to the V26-19 figure customiser (no Động tác group: AC-16.9, 16.10 dropped; AC-2.5, 16.1, 17.1, 17.4, NFR-10 back to V26-19 wording); awaiting re-approval
 ---
 
 # Student Profile (Hồ sơ học viên)
@@ -31,9 +31,11 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
-> **Cập nhật 2026-11-02 (V26-21 — nhóm "Động tác" cho nhân vật chibi, theo người dùng; cùng thay đổi S09 của 008):** danh mục nhân vật (§7) có thêm nhóm **"Động tác"** — chọn đúng một, không có màu: **Nhảy · Vỗ tay · Vẫy tay · Ngồi · Nằm · Xoay vòng · Múa**; nhân vật mặc định, bộ khởi đầu Nam và bộ khởi đầu Nữ đều dùng **"Nhảy"**, và mọi nhân vật đã lưu trước V26-21 (chưa có động tác) được coi là có động tác "Nhảy". Hình xem trước của khu "Nhân vật của tôi" lặp lại động tác đang chọn (đứng tĩnh khi thiết bị yêu cầu giảm chuyển động). HV đổi động tác như mọi nhóm khác (AC-16.4, "Lưu", "Hủy thay đổi", "Đặt lại mặc định"); yêu cầu lưu thiếu động tác hoặc có động tác ngoài danh mục bị từ chối (AC-17.4); văn bản thay thế của hình xem trước có động tác (NFR-10). Ở 008, S09 chỉ còn nhân vật của 3 dòng đầu trên bục (tư thế theo hạng); các dòng thứ 4 – 10 là thẻ có nhân vật nhỏ lặp lại động tác HV đã chọn, và "Vị trí của tôi" có nhân vật nhỏ của chính HV — nên bạn cùng lớp chỉ thấy nhân vật của HV khi HV thuộc 10 dòng đầu. Sửa AC-16.1, AC-17.1, AC-17.4, NFR-10, US-10; thêm AC-16.9, AC-16.10; §1, §7 – §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02 (V26-21 top 3 chibi, thẻ có chibi nhỏ, động tác).
+> **Cập nhật 2026-11-02 (V26-23 của 008 — trở lại giao diện đang chạy, bỏ "Động tác", theo người dùng; thay V26-21 và V26-20 ở 011):** theo yêu cầu "Bỏ phần spec chibi trên card và setting action lúc trước · Giữ spec UI như hiện tại", **nhóm "Động tác" bị bỏ** khỏi khu "Nhân vật của tôi" (chưa từng được xây dựng): danh mục nhân vật trở lại các nhóm của V26-19 (Nhân vật gốc, Tóc, Nón, Áo, Quần / Váy, Phụ kiện, Giày dép), hình xem trước không chạy động tác do HV chọn. Ở 008, S09 trở lại hành vi V26-19 đang chạy: mọi HV được đếm vào N là nhân vật của chính họ trên sân khấu — 3 dòng đầu trên bục, mọi HV khác quanh và phía sau bục; thẻ không có nhân vật nhỏ; "Điểm của tôi" vẫn là phân đoạn của S09 (không có S21); "Vị trí của tôi" không còn ghim (008 AC-7.2). **Khôi phục câu chữ V26-19 (giữ mã):** AC-2.5, AC-16.1, AC-17.1, AC-17.4, NFR-10, US-10, §1, §7 – §10. **Bỏ (mã không dùng lại):** AC-16.9, AC-16.10. Không đánh số lại. §12 Session 2026-11-02 (V26-23 của 008).
 
-> **[Một phần thay thế bởi V26-21: S09 có lại 10 dòng đầu (hạng 4–10 dạng thẻ) và không còn nhân vật của cả lớp] Cập nhật 2026-11-02 (V26-20 của 008 — "Điểm của tôi" thành màn hình S21):** module 008 tách "Điểm của tôi" khỏi S09 thành màn hình HV riêng **S21** (mục riêng trên thanh tab) và S09 chỉ còn 3 dòng đầu, nhân vật của cả lớp và "Vị trí của tôi" (không còn danh sách hạng 4–10). Sửa AC-2.5 (thêm S21, giữ mã) và hai câu dẫn chiếu ở §9, §10; AC-3.2, AC-9.1, AC-9.3, AC-12.1 giữ nguyên vì vẫn đúng qua 3 dòng đầu và "Vị trí của tôi" của S09. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02 (V26-20 của 008).
+> **[Thay thế bởi V26-23: không có nhóm "Động tác"; AC-16.9, AC-16.10 bỏ; AC-16.1, AC-17.1, AC-17.4, NFR-10, US-10 trở lại câu chữ V26-19] Cập nhật 2026-11-02 (V26-21 — nhóm "Động tác" cho nhân vật chibi, theo người dùng; cùng thay đổi S09 của 008):** danh mục nhân vật (§7) có thêm nhóm **"Động tác"** — chọn đúng một, không có màu: **Nhảy · Vỗ tay · Vẫy tay · Ngồi · Nằm · Xoay vòng · Múa**; nhân vật mặc định, bộ khởi đầu Nam và bộ khởi đầu Nữ đều dùng **"Nhảy"**, và mọi nhân vật đã lưu trước V26-21 (chưa có động tác) được coi là có động tác "Nhảy". Hình xem trước của khu "Nhân vật của tôi" lặp lại động tác đang chọn (đứng tĩnh khi thiết bị yêu cầu giảm chuyển động). HV đổi động tác như mọi nhóm khác (AC-16.4, "Lưu", "Hủy thay đổi", "Đặt lại mặc định"); yêu cầu lưu thiếu động tác hoặc có động tác ngoài danh mục bị từ chối (AC-17.4); văn bản thay thế của hình xem trước có động tác (NFR-10). Ở 008, S09 chỉ còn nhân vật của 3 dòng đầu trên bục (tư thế theo hạng); các dòng thứ 4 – 10 là thẻ có nhân vật nhỏ lặp lại động tác HV đã chọn, và "Vị trí của tôi" có nhân vật nhỏ của chính HV — nên bạn cùng lớp chỉ thấy nhân vật của HV khi HV thuộc 10 dòng đầu. Sửa AC-16.1, AC-17.1, AC-17.4, NFR-10, US-10; thêm AC-16.9, AC-16.10; §1, §7 – §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02 (V26-21 top 3 chibi, thẻ có chibi nhỏ, động tác).
+
+> **[Thay thế bởi V26-23: không có S21; AC-2.5 trở lại câu chữ V26-19] Cập nhật 2026-11-02 (V26-20 của 008 — "Điểm của tôi" thành màn hình S21):** module 008 tách "Điểm của tôi" khỏi S09 thành màn hình HV riêng **S21** (mục riêng trên thanh tab) và S09 chỉ còn 3 dòng đầu, nhân vật của cả lớp và "Vị trí của tôi" (không còn danh sách hạng 4–10). Sửa AC-2.5 (thêm S21, giữ mã) và hai câu dẫn chiếu ở §9, §10; AC-3.2, AC-9.1, AC-9.3, AC-12.1 giữ nguyên vì vẫn đúng qua 3 dòng đầu và "Vị trí của tôi" của S09. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02 (V26-20 của 008).
 
 > **Cập nhật 2026-11-01 (V26-19 — trang cá nhân dạng tường và nhân vật chibi tùy chỉnh, theo người dùng):** S10 "Hồ sơ của tôi" thành **trang cá nhân toàn chiều rộng kiểu mạng xã hội** (ảnh bìa, ảnh đại diện, Họ tên và dòng lớp ở phần đầu trang) với **khu "Nhân vật của tôi"** ở cột phải từ 1024 px (xếp ngay dưới phần đầu trang khi hẹp hơn): HV chọn nhân vật gốc **Nam / Nữ** rồi tùy chỉnh **tóc + màu tóc, nón, áo + màu, quần / váy + màu, phụ kiện, giày dép** từ một danh mục cố định (§7), xem trước 3D ngay, "Lưu", "Hủy thay đổi", "Đặt lại mặc định". Nhân vật đã lưu (hoặc nhân vật mặc định) xuất hiện trên S09 "Xếp hạng" của mọi lớp có HV (module 008); không hiển thị ở S12 hay màn hình GV nào. Sửa AC-1.1; thêm US-9, US-10, REQ-15 – REQ-18, NFR-9 – NFR-11; AC-5.3 và AC-8.2 bỏ dấu cần làm rõ (Q-1, Q-2 đóng bằng giả định); §1, §2, §3, §7 – §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. Thay quyết định V26-13 (Giới tính do GV đặt ở 001). §12 Session 2026-11-01 (V26-19 nhân vật chibi tùy chỉnh).
 
@@ -58,10 +60,8 @@ Từ 2026-11-01 (V26-19) stakeholder yêu cầu thêm: "phần setting cá nhân
 theo dạng tường cá nhân như các ứng dụng mạng xã hội … đặc biệt có section chibi 3D bên phải cho các học viên setting
 và chọn nhân vật chibi của mình". S10 vì vậy là một **trang cá nhân dạng tường** (REQ-15) có khu **"Nhân vật của
 tôi"** (REQ-16 – REQ-18): HV tự chọn nhân vật gốc Nam hoặc Nữ và tùy chỉnh trang phục từ một danh mục nhỏ, cố định
-(§7), kể cả một "động tác" (từ V26-21); nhân vật đã lưu là hình của HV trên S09 "Xếp hạng" (module 008) — trên bục khi
-HV thuộc 3 dòng đầu, hoặc là nhân vật nhỏ làm động tác đã chọn trên thẻ khi HV thuộc các dòng thứ 4 – 10 và trên "Vị
-trí của tôi" của chính HV. Nhân vật không chứa dữ liệu cá nhân nào ngoài lựa chọn của chính HV và chỉ bạn cùng lớp
-thấy, trên S09.
+(§7); nhân vật đã lưu là hình của HV trên sân khấu 3D của S09 "Xếp hạng" (module 008), nơi mọi HV của lớp đứng quanh
+bục trao giải. Nhân vật không chứa dữ liệu cá nhân nào ngoài lựa chọn của chính HV và chỉ bạn cùng lớp thấy, trên S09.
 
 ## 2. Goals & Success Metrics
 
@@ -152,15 +152,14 @@ thấy, trên S09.
     rộng vùng nội dung, ảnh đại diện tròn trên mép dưới ảnh bìa, "Trần Minh Anh" và dòng "HSK1-K12 · HSK2-K01"; bên
     dưới cột trái có "Thông tin cá nhân", "Lớp đang học", "Bảo mật", cột phải có "Nhân vật của tôi"; ở 390 px mọi
     phần xếp một cột, "Nhân vật của tôi" ngay dưới phần đầu trang.
-- US-10 (P2): Là HV, tôi muốn chọn nhân vật chibi Nam hoặc Nữ, tùy chỉnh tóc, nón, áo, quần / váy, phụ kiện, giày dép và
-  chọn một động tác với hình 3D xem trước, để bạn cùng lớp thấy "tôi" trên bảng xếp hạng — trên bục hoặc trên thẻ của
-  tôi (V26-21).
+- US-10 (P2): Là HV, tôi muốn chọn nhân vật chibi Nam hoặc Nữ và tùy chỉnh tóc, nón, áo, quần / váy, phụ kiện, giày dép
+  với hình 3D xem trước, để bạn cùng lớp thấy "tôi" đứng quanh bục trao giải trên bảng xếp hạng.
   - Why this priority: yêu cầu của stakeholder ngày 2026-11-01 (V26-19); bảng xếp hạng và hồ sơ (P1) vẫn dùng được
     khi mọi HV có nhân vật mặc định.
   - Independent test: Minh Anh chưa có nhân vật → khu "Nhân vật của tôi" hiển thị nhân vật mặc định; chọn "Nữ" →
-    nhân vật đổi sang bộ khởi đầu của Nữ (động tác "Nhảy"); chọn "Tóc búi", màu tóc "Nâu", nón "Vương miện", phụ kiện
-    "Đôi cánh", động tác "Vỗ tay" → hình xem trước đổi ngay và vỗ tay; "Lưu" → "Đã lưu nhân vật."; Minh Anh đang hạng
-    6 của HSK1-K12, Thu Hà (cùng lớp) mở S09 → thẻ hạng 6 có nhân vật nhỏ của Minh Anh đúng như đã lưu, đang vỗ tay; Minh Anh "Đặt lại mặc định" + xác nhận → Thu Hà chọn "Làm mới" trên S09 → nhân vật mặc định.
+    nhân vật đổi sang bộ khởi đầu của Nữ; chọn "Tóc búi", màu tóc "Nâu", nón "Vương miện", phụ kiện "Đôi cánh" →
+    hình xem trước đổi ngay; "Lưu" → "Đã lưu nhân vật."; Thu Hà (cùng lớp HSK1-K12) mở S09 → nhân vật của Minh Anh
+    đúng như đã lưu; Minh Anh "Đặt lại mặc định" + xác nhận → Thu Hà chọn "Làm mới" trên S09 → nhân vật mặc định.
 
 ## 5. Functional Requirements
 
@@ -183,7 +182,7 @@ thấy, trên S09.
 - AC-2.2: THE SYSTEM SHALL hiển thị cho mỗi lớp Đang học hoặc Đã kết thúc trong khối "Lớp đang học" Tiến độ tổng (%) và "Bộ bài tập x/y" của chính HV theo định nghĩa của 009 (y là số bộ bài tập đang hiển thị với HV có Hạn nộp trong lớp, x là số bộ trong đó HV đã nộp), cùng Điểm xếp hạng dạng "{n} điểm" trên thang 0–100 với một chữ số thập phân (ví dụ "74,2 điểm") và hạng dạng "Hạng r/N" hoặc "Chưa có hạng" theo 008.
 - AC-2.3: WHILE một lớp của HV ở trạng thái Sắp bắt đầu THE SYSTEM SHALL hiển thị cho lớp đó trên S10 dòng "Bắt đầu ngày {dd/mm/yyyy}" thay cho tiến độ, Điểm xếp hạng và hạng.
 - AC-2.4: IF một lớp Đang học hoặc Đã kết thúc không có bộ bài tập nào đang hiển thị với HV có Hạn nộp trong lớp (bộ được tính tiến độ theo 009) THEN THE SYSTEM SHALL hiển thị tiến độ của lớp đó là "—" kèm chú thích "Chưa có bài tập" và vẫn hiển thị Điểm xếp hạng và hạng.
-- AC-2.5: THE SYSTEM SHALL bảo đảm Tiến độ tổng, "Bộ bài tập x/y", Điểm xếp hạng và hạng của cùng một cặp HV–Lớp hiển thị trên S10, S12, S01, S02, S09 và S21 (module 008) là cùng một giá trị tại cùng một thời điểm.
+- AC-2.5: THE SYSTEM SHALL bảo đảm Tiến độ tổng, "Bộ bài tập x/y", Điểm xếp hạng và hạng của cùng một cặp HV–Lớp hiển thị trên S10, S12, S01, S02 và S09 là cùng một giá trị tại cùng một thời điểm.
 
 ### REQ-3: Điều hướng, trạng thái trống và lỗi của khối Lớp đang học
 
@@ -319,7 +318,7 @@ thấy, trên S09.
 
 <!-- Story: US-10 · Priority: P2 · Screens: S10 · Thêm 2026-11-01 (V26-19) -->
 
-- AC-16.1: THE SYSTEM SHALL hiển thị trong khu "Nhân vật của tôi" của S10 hình xem trước 3D của nhân vật, dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng.", các nhóm lựa chọn "Nhân vật gốc", "Tóc", "Nón", "Áo", "Quần / Váy", "Phụ kiện", "Giày dép", "Động tác" với đúng các lựa chọn của danh mục nhân vật (§7), và các nút "Lưu", "Hủy thay đổi", "Đặt lại mặc định".
+- AC-16.1: THE SYSTEM SHALL hiển thị trong khu "Nhân vật của tôi" của S10 hình xem trước 3D của nhân vật, dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng.", các nhóm lựa chọn "Nhân vật gốc", "Tóc", "Nón", "Áo", "Quần / Váy", "Phụ kiện", "Giày dép" với đúng các lựa chọn của danh mục nhân vật (§7), và các nút "Lưu", "Hủy thay đổi", "Đặt lại mặc định".
 - AC-16.2: WHILE nhân vật đang chọn là nhân vật mặc định (§7) THE SYSTEM SHALL hiển thị nhân vật mặc định ở hình xem trước, không đánh dấu "Nam" hay "Nữ" ở nhóm "Nhân vật gốc", hiển thị dòng "Chọn Nam hoặc Nữ để bắt đầu tùy chỉnh." và không cho chọn lựa chọn nào của các nhóm còn lại.
 - AC-16.3: WHEN HV chọn "Nam" hoặc "Nữ" trong khi nhân vật đang chọn là nhân vật mặc định THE SYSTEM SHALL áp dụng bộ khởi đầu của nhân vật gốc đó (§7) cho mọi nhóm còn lại, hiển thị ngay trên hình xem trước và cho chọn mọi nhóm.
 - AC-16.4: WHEN HV chọn một lựa chọn hoặc một màu ở một nhóm, kể cả đổi giữa "Nam" và "Nữ" khi đã có nhân vật gốc THE SYSTEM SHALL cập nhật ngay hình xem trước theo lựa chọn đó, đánh dấu lựa chọn đang chọn, giữ nguyên lựa chọn của mọi nhóm khác và chưa lưu gì.
@@ -327,17 +326,17 @@ thấy, trên S09.
 - AC-16.6: WHEN HV kéo ngang trên hình xem trước hoặc chọn nút "Xoay trái" / "Xoay phải" THE SYSTEM SHALL xoay nhân vật quanh trục đứng theo hướng tương ứng để HV xem được mọi phía của nhân vật.
 - AC-16.7: WHILE nhân vật đang chọn khác nhân vật đã lưu của HV (hoặc khác nhân vật mặc định khi HV chưa lưu nhân vật nào) THE SYSTEM SHALL bật nút "Lưu" và "Hủy thay đổi" và hiển thị dòng "Có thay đổi chưa lưu", còn khi không có khác biệt thì tắt hai nút này và không hiển thị dòng đó.
 - AC-16.8: WHEN HV chọn "Hủy thay đổi" THE SYSTEM SHALL đưa mọi lựa chọn và hình xem trước về nhân vật đã lưu của HV, hoặc về nhân vật mặc định khi HV chưa lưu nhân vật nào, mà không lưu gì.
-- AC-16.9: WHILE thiết bị hiển thị được hình 3D và không yêu cầu giảm chuyển động THE SYSTEM SHALL cho nhân vật trên hình xem trước lặp lại liên tục, tại chỗ, động tác đang chọn ở nhóm "Động tác" (với nhân vật mặc định: "Nhảy"), và chuyển sang động tác mới ngay khi HV chọn một động tác khác.
-- AC-16.10: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị nhân vật trên hình xem trước đứng tĩnh, không tự chạy động tác nào, trong khi nhóm "Động tác" vẫn đánh dấu động tác đang chọn.
+
+> AC-16.9 (hình xem trước lặp lại động tác đang chọn) và AC-16.10 (giảm chuyển động: hình xem trước đứng tĩnh, nhóm "Động tác" vẫn đánh dấu lựa chọn) được thêm 2026-11-02 (V26-21) và bị bỏ cùng ngày (V26-23) cùng nhóm "Động tác". Mã AC-16.9, AC-16.10 không dùng lại — xem §9.
 
 ### REQ-17: Lưu, đặt lại và lỗi của nhân vật chibi
 
 <!-- Story: US-10 · Priority: P2 · Screens: S10, S09 (008) · Thêm 2026-11-01 (V26-19) -->
 
-- AC-17.1: WHEN HV chọn "Lưu" THE SYSTEM SHALL lưu toàn bộ nhân vật đang chọn (nhân vật gốc cùng lựa chọn và màu của mọi nhóm, kể cả "Động tác") làm nhân vật của HV, hiển thị "Đã lưu nhân vật.", và hiển thị nhân vật đó trên S10 ở mọi thiết bị của HV và trên S09 (module 008) ở lần mở hoặc tải lại kế tiếp.
+- AC-17.1: WHEN HV chọn "Lưu" THE SYSTEM SHALL lưu toàn bộ nhân vật đang chọn (nhân vật gốc cùng lựa chọn và màu của mọi nhóm) làm nhân vật của HV, hiển thị "Đã lưu nhân vật.", và hiển thị nhân vật đó trên S10 ở mọi thiết bị của HV và trên S09 (module 008) ở lần mở hoặc tải lại kế tiếp.
 - AC-17.2: WHEN HV chọn "Đặt lại mặc định" và xác nhận "Đặt lại nhân vật về mặc định? Bạn cùng lớp sẽ thấy nhân vật mặc định trên bảng xếp hạng." THE SYSTEM SHALL xóa nhân vật đã lưu của HV, bỏ mọi thay đổi chưa lưu, hiển thị nhân vật mặc định trên S10 cùng thông báo "Đã đặt lại nhân vật mặc định." và dùng nhân vật mặc định trên S09 ở lần mở hoặc tải lại kế tiếp.
 - AC-17.3: WHILE HV không có nhân vật đã lưu THE SYSTEM SHALL tắt nút "Đặt lại mặc định".
-- AC-17.4: IF một yêu cầu lưu nhân vật thiếu nhân vật gốc hay lựa chọn của bất kỳ nhóm nào (kể cả "Động tác"), hoặc chứa một nhân vật gốc, lựa chọn, động tác hay màu không có trong danh mục nhân vật (§7) cho nhóm đó, kể cả màu cho nhóm không có bảng màu (như "Động tác") THEN THE SYSTEM SHALL từ chối toàn bộ yêu cầu, giữ nguyên nhân vật đã lưu và hiển thị "Không lưu được nhân vật: lựa chọn không hợp lệ. Vui lòng tải lại trang."
+- AC-17.4: IF một yêu cầu lưu nhân vật thiếu nhân vật gốc hay lựa chọn của bất kỳ nhóm nào, hoặc chứa một nhân vật gốc, lựa chọn hay màu không có trong danh mục nhân vật (§7) cho nhóm đó, kể cả màu cho nhóm không có bảng màu THEN THE SYSTEM SHALL từ chối toàn bộ yêu cầu, giữ nguyên nhân vật đã lưu và hiển thị "Không lưu được nhân vật: lựa chọn không hợp lệ. Vui lòng tải lại trang."
 - AC-17.5: IF việc lưu hoặc đặt lại nhân vật thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ nguyên nhân vật đã lưu, giữ các lựa chọn chưa lưu trên hình xem trước và hiển thị "Không lưu được nhân vật. Vui lòng thử lại."
 - AC-17.6: IF HV chuyển sang màn hình khác trong ứng dụng khi có thay đổi nhân vật chưa lưu THEN THE SYSTEM SHALL hỏi "Bạn có thay đổi nhân vật chưa lưu. Rời trang mà không lưu?" với nút "Ở lại" (mặc định, giữ thay đổi) và "Rời trang" (bỏ thay đổi và chuyển màn hình).
 - AC-17.7: WHEN HV lưu nhân vật từ hai thiết bị hoặc hai thẻ trình duyệt gần như cùng lúc THE SYSTEM SHALL giữ nhân vật của lần lưu được ghi nhận sau cùng làm nhân vật của HV và hiển thị đúng nhân vật đó trên mọi màn hình ở lần mở hoặc tải lại kế tiếp.
@@ -364,7 +363,7 @@ thấy, trên S09.
 - NFR-7: Accessibility: S10, S12 và khung cắt ảnh đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường, kể cả chữ viết tắt trên ảnh đại diện mặc định); 100% ảnh đại diện và ảnh bìa có văn bản thay thế dạng "Ảnh đại diện của {Họ tên}" / "Ảnh bìa của {Họ tên}"; 100% trường nhập có nhãn đọc được bằng trình đọc màn hình.
 - NFR-8: Observability: 100% lần lưu ảnh, gỡ ảnh (do HV hoặc do GV), đổi mật khẩu (thành công hoặc thất bại) và lần mở S12 bị từ chối được ghi nhật ký có cấu trúc gồm thời điểm, mã người thực hiện, mã HV liên quan, loại thao tác và kết quả, không chứa họ tên, email, số điện thoại, mật khẩu hay nội dung ảnh, truy vết được trong ≥ 90 ngày.
 - NFR-9: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), hình xem trước 3D của khu "Nhân vật của tôi" hiển thị p95 ≤ 3 giây sau khi phần còn lại của S10 hiển thị đầy đủ, phần còn lại của S10 vẫn đạt NFR-1 mà không chờ phần 3D, mỗi lựa chọn được phản ánh trên hình xem trước p95 ≤ 200 ms, và việc xoay nhân vật đạt trung vị ≥ 30 khung hình/giây.
-- NFR-10: Accessibility: 100% lựa chọn, màu và nút của khu "Nhân vật của tôi" có tên đọc được bằng trình đọc màn hình, dùng được bằng bàn phím (Tab, phím mũi tên, Enter, Space) và có vùng chạm ≥ 44×44 px; hình xem trước có văn bản thay thế liệt kê nhân vật gốc và lựa chọn, màu của cả 7 nhóm (ví dụ "Nhân vật: Nữ, Tóc búi màu Nâu, Nón: Vương miện, Áo phông màu Hồng, Váy ngắn màu Đỏ, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao, Động tác: Vỗ tay"); khi thiết bị yêu cầu giảm chuyển động, hình xem trước không có hoạt ảnh tự chạy; S10 không có cuộn ngang ở mọi chiều rộng 360–1920 px.
+- NFR-10: Accessibility: 100% lựa chọn, màu và nút của khu "Nhân vật của tôi" có tên đọc được bằng trình đọc màn hình, dùng được bằng bàn phím (Tab, phím mũi tên, Enter, Space) và có vùng chạm ≥ 44×44 px; hình xem trước có văn bản thay thế liệt kê nhân vật gốc và lựa chọn, màu của cả 6 nhóm (ví dụ "Nhân vật: Nữ, Tóc búi màu Nâu, Nón: Vương miện, Áo phông màu Hồng, Váy ngắn màu Đỏ, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao"); khi thiết bị yêu cầu giảm chuyển động, hình xem trước không có hoạt ảnh tự chạy; S10 không có cuộn ngang ở mọi chiều rộng 360–1920 px.
 - NFR-11: Observability: 100% lần lưu, đặt lại và lần từ chối lưu nhân vật được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, loại thao tác, kết quả và nhóm bị từ chối (nếu có), không chứa họ tên hay email, truy vết được trong ≥ 90 ngày.
 
 ## 7. Key Entities
@@ -380,9 +379,8 @@ thấy, trên S09.
 - **Lớp học chung** — quan hệ suy ra (không nhập tay) giữa hai HV đã được kích hoạt cùng đang là thành viên của một
   lớp Đang học hoặc Đã kết thúc (AC-10.1). Quyết định quyền xem S12 và các lớp hiển thị trên S12.
 - **Nhân vật chibi (của một HV)** — (V26-19) tối đa một nhân vật đã lưu cho mỗi HV: nhân vật gốc (Nam / Nữ), kiểu tóc +
-  màu tóc, nón, áo + màu áo, quần / váy + màu, phụ kiện, giày dép và (từ V26-21) động tác — mỗi giá trị là một lựa
-  chọn của danh mục dưới đây; kèm thời điểm lưu. Nhân vật đã lưu trước V26-21 (chưa có động tác) được coi là có động
-  tác "Nhảy" ở mọi nơi (S10, S09) cho tới lần lưu kế tiếp, và không tạo "Có thay đổi chưa lưu" (AC-16.7). Không có nhân vật đã lưu → HV dùng **nhân vật mặc định**. Không gắn với lớp (cùng một nhân vật ở
+  màu tóc, nón, áo + màu áo, quần / váy + màu, phụ kiện, giày dép — mỗi giá trị là một lựa chọn của danh mục dưới đây;
+  kèm thời điểm lưu. Không có nhân vật đã lưu → HV dùng **nhân vật mặc định**. Không gắn với lớp (cùng một nhân vật ở
   mọi lớp). Thuộc đúng một HV và một workspace; chỉ HV đó sửa được (REQ-16, REQ-17); ai thấy: REQ-18.
 - **Danh mục nhân vật** — (V26-19) danh sách cố định, giống nhau cho mọi workspace và cho cả hai nhân vật gốc (mọi lựa
   chọn dùng được cho cả Nam và Nữ); không ai sửa được trong ứng dụng. Giả định để stakeholder sửa khi duyệt (§12):
@@ -396,19 +394,15 @@ thấy, trên S09.
   | Quần / Váy | Quần short · Quần dài · Quần yếm · Váy ngắn · Váy xòe | Có |
   | Phụ kiện (một món) | Không · Đôi cánh · Gậy phép thuật · Áo choàng · Ba lô · Kính tròn | — |
   | Giày dép | Giày thể thao · Giày da · Bốt · Dép xăng-đan · Dép lê | — |
-  | Động tác (một động tác, V26-21) | Nhảy · Vỗ tay · Vẫy tay · Ngồi · Nằm · Xoay vòng · Múa | — |
 
   Bảng màu (dùng chung cho Tóc, Áo, Quần / Váy; 8 màu theo thứ tự): Đen · Nâu · Vàng · Đỏ · Hồng · Xanh dương ·
-  Xanh lá · Trắng. Nón, phụ kiện và giày dép có màu cố định của từng món; "Động tác" không có màu. Mỗi động tác là một
-  chuyển động ngắn lặp lại tại chỗ (không di chuyển khỏi chỗ đứng): Nhảy — bật nhẹ lên xuống; Vỗ tay — vỗ hai tay trước
-  ngực; Vẫy tay — vẫy một tay trên đầu; Ngồi — ngồi xuống, đung đưa chân; Nằm — nằm nghiêng, chống tay; Xoay vòng — xoay
-  một vòng quanh trục đứng; Múa — lắc lư, hai tay đưa lên xuống.
+  Xanh lá · Trắng. Nón, phụ kiện và giày dép có màu cố định của từng món.
 
-  | Bộ | Nhân vật gốc | Tóc | Nón | Áo | Quần / Váy | Phụ kiện | Giày dép | Động tác |
-  |----|--------------|-----|-----|----|------------|----------|----------|----------|
-  | Nhân vật mặc định (chưa lưu) | thân trung tính, không phải Nam hay Nữ | Tóc bob · Đen | Không | Áo phông · Xanh lá | Quần short · Đen | Không | Giày thể thao | Nhảy |
-  | Bộ khởi đầu Nam (AC-16.3) | Nam | Tóc ngắn dựng · Đen | Không | Áo phông · Xanh dương | Quần short · Đen | Không | Giày thể thao | Nhảy |
-  | Bộ khởi đầu Nữ (AC-16.3) | Nữ | Tóc dài · Đen | Nơ cài tóc | Áo phông · Hồng | Váy ngắn · Đỏ | Không | Giày thể thao | Nhảy |
+  | Bộ | Nhân vật gốc | Tóc | Nón | Áo | Quần / Váy | Phụ kiện | Giày dép |
+  |----|--------------|-----|-----|----|------------|----------|----------|
+  | Nhân vật mặc định (chưa lưu) | thân trung tính, không phải Nam hay Nữ | Tóc bob · Đen | Không | Áo phông · Xanh lá | Quần short · Đen | Không | Giày thể thao |
+  | Bộ khởi đầu Nam (AC-16.3) | Nam | Tóc ngắn dựng · Đen | Không | Áo phông · Xanh dương | Quần short · Đen | Không | Giày thể thao |
+  | Bộ khởi đầu Nữ (AC-16.3) | Nữ | Tóc dài · Đen | Nơ cài tóc | Áo phông · Hồng | Váy ngắn · Đỏ | Không | Giày thể thao |
 
   Nhân vật mặc định không chọn được như một nhân vật gốc; HV trở về nó chỉ bằng "Đặt lại mặc định" (AC-17.2).
 - Tham chiếu (không thuộc module này): tài khoản HV, trạng thái kích hoạt/khóa/xóa, quy tắc mật khẩu và đổi mật
@@ -493,19 +487,7 @@ thấy, trên S09.
 - HV bị khóa: nhân vật giữ nguyên và vẫn hiển thị trên S09 của bạn cùng lớp (AC-18.4). HV bị xóa: nhân vật biến mất
   ngay, bị xóa vĩnh viễn trong 24 giờ (AC-18.3).
 - Phụ kiện cầm tay ("Gậy phép thuật") trên S09: cách vẽ khi tư thế cần cả hai tay (cầm cúp, vỗ tay) do 008 quyết định
-  (008 §8); trên S10 nhân vật cầm gậy, trừ khi động tác đang chọn là "Vỗ tay" (cần cả hai tay — gậy không được vẽ
-  trong động tác đó, như 008 §8).
-- (V26-21) HV đã lưu nhân vật trước V26-21: khu "Nhân vật của tôi" đánh dấu "Nhảy" ở nhóm "Động tác", không hiển thị
-  "Có thay đổi chưa lưu"; chọn động tác khác rồi "Lưu" thì lưu đủ 7 nhóm (§7, AC-16.7, AC-17.1). HV đang dùng nhân vật
-  mặc định: nhóm "Động tác" chưa chọn được (như mọi nhóm khác) và hình xem trước nhảy; chọn "Nam" / "Nữ" áp dụng
-  "Nhảy" của bộ khởi đầu (AC-16.2, AC-16.3, AC-16.9). Đổi Nam ↔ Nữ giữ nguyên động tác (AC-16.4). "Đặt lại mặc định"
-  đưa động tác về "Nhảy" (AC-17.2).
-- (V26-21) Yêu cầu lưu bị sửa tay: thiếu "Động tác", động tác "Bay" (không có trong danh mục) hay màu cho "Động tác" →
-  từ chối toàn bộ (AC-17.4). Không có 3D: khu "Nhân vật của tôi" liệt kê cả tên động tác đang chọn (AC-17.9). Giảm
-  chuyển động: hình xem trước đứng tĩnh, HV vẫn chọn và lưu được động tác (AC-16.10).
-- (V26-21) Bạn cùng lớp chỉ thấy nhân vật và động tác của HV trên S09 khi HV thuộc 10 dòng đầu của lớp chung (trên bục
-  với tư thế theo hạng khi thuộc 3 dòng đầu, nhân vật nhỏ làm động tác trên thẻ khi thuộc các dòng thứ 4 – 10); HV luôn
-  thấy nhân vật nhỏ của chính mình trên "Vị trí của tôi" (008 AC-7.9, AC-7.10, AC-7.17 – AC-7.19).
+  (008 §8); trên S10 nhân vật luôn cầm gậy.
 - Họ tên dài 100 ký tự hoặc nhiều lớp Đang học: phần đầu trang rút gọn Họ tên bằng "…" và dòng lớp còn tối đa 3 tên +
   "+{k} lớp", không vỡ bố cục (AC-15.3, NFR-6).
 
@@ -523,20 +505,19 @@ thấy, trên S09.
   S12, danh sách "Thành viên" của S02 hay bất kỳ màn hình GV nào (T04, T11, T15); màu tự chọn ngoài bảng 8 màu, màu
   cho nón, phụ kiện hay giày dép; nhiều phụ kiện cùng lúc; lựa chọn chỉ dành cho Nam hoặc chỉ cho Nữ; nhân vật gốc
   khác Nam, Nữ; tải lên mô hình hay ảnh riêng làm nhân vật; vật phẩm mở khóa bằng điểm, cửa hàng hay trả phí; nhân vật
-  khác nhau theo lớp; biểu cảm hay tư thế do HV chọn (động tác: có từ V26-21 — nhóm "Động tác"); tên hay biệt danh cho nhân vật; nhân vật do AI tạo;
+  khác nhau theo lớp; biểu cảm, động tác hay tư thế do HV chọn; tên hay biệt danh cho nhân vật; nhân vật do AI tạo;
   lịch sử các lần lưu và hoàn tác sau khi lưu; GV hay người quản trị sửa danh mục nhân vật trong ứng dụng; S12 dạng
   tường cá nhân (S12 giữ bố cục REQ-8); Giới tính trên hồ sơ (V26-13 đã bị thay).
-- **Động tác (V26-21, 2026-11-02):** nhiều động tác cùng lúc hay nối nhau; động tác tự tạo, tải lên hay do AI tạo; tốc
-  độ, biên độ hay âm thanh của động tác; động tác khác nhau theo lớp hay theo màn hình; động tác cho nhân vật trên bục
-  của S09 (bục dùng tư thế theo hạng, 008 AC-7.10); xem trước động tác khi thiết bị yêu cầu giảm chuyển động.
 - GV tải ảnh hoặc cắt ảnh hộ HV; GV khôi phục ảnh đã gỡ.
 - Chi tiết điểm theo Bài, theo bộ bài tập hoặc lịch sử điểm của bạn cùng lớp (S12 chỉ có tổng của từng lớp chung).
 - Ảnh động, video, khung ảnh trang trí, định dạng HEIC/GIF/BMP/TIFF; xoay ảnh thủ công trong khung cắt.
 - Thông báo email hoặc đẩy khi ảnh bị gỡ (chỉ thông báo trong ứng dụng).
 - Bắt buộc đổi mật khẩu ở lần đăng nhập đầu (A04 đã bỏ, V4-6); HV tự khôi phục mật khẩu qua email (HV liên hệ GV, 001).
 - TB bài tập, TB bài thi, điểm từng bài thi hay danh sách bài thi trên hồ sơ (hồ sơ chỉ có Điểm xếp hạng tổng hợp và
-  hạng theo 008; chi tiết nằm ở S21 "Điểm của tôi" của chính HV — 008 V26-20).
+  hạng theo 008; chi tiết nằm ở "Điểm của tôi" trên S09 của chính HV).
 - **Hoãn:** hồ sơ hiển thị điểm bài nộp chấm tay (007 hoãn).
+- **Động tác (V26-21, bỏ ở V26-23, 2026-11-02):** nhóm "Động tác" trong khu "Nhân vật của tôi"; động tác do HV chọn cho
+  nhân vật trên S10 hay trên S09; nhân vật nhỏ trên thẻ của S09 (008). AC-16.9, AC-16.10 bị bỏ; mã không dùng lại.
 
 ## 10. Assumptions & Dependencies
 
@@ -565,7 +546,7 @@ Phụ thuộc module:
   "Chưa có hạng"; quy tắc mục được tính (bộ có Hạn nộp, bài thi được giao cho lớp; đã nộp hoặc quá hạn = 0). **Cần
   008 bổ sung (đã có từ v4):** ảnh đại diện trên S09 và T04 tab
   Xếp hạng, chạm một dòng trên S09 mở S12 (AC-9.1). **Mâu thuẫn cần 008 sửa (đã sửa ở 008 v4):** AC-9.1 và NFR-7 của 008 chỉ cho HV thấy
-  họ tên, hạng, điểm của 10 hạng đầu (từ 008 V26-20: 3 dòng đầu); V4-7 (ràng buộc) cho HV thấy Điểm xếp hạng và hạng của mọi bạn có lớp học chung
+  họ tên, hạng, điểm của 10 hạng đầu; V4-7 (ràng buộc) cho HV thấy Điểm xếp hạng và hạng của mọi bạn có lớp học chung
   trên S12. 008 Q-2 (họ tên đầy đủ hay rút gọn) áp dụng cả cho S12.
 - **009** — định nghĩa tiến độ (Tiến độ tổng, "Bộ bài tập x/y", bộ bài tập được tính, "—"/"Chưa có bài tập"); T15.
   **Cần 009 xác nhận (2026-10-22):** mẫu số của tiến độ = bộ bài tập đang hiển thị với HV có Hạn nộp trong lớp, tử số
@@ -576,11 +557,9 @@ Phụ thuộc module:
   được giao cho lớp và điểm bài thi.
 - **007, 010** — không phụ thuộc trong MVP.
 - **Nhân vật chibi (V26-19, 2026-11-01)** — 011 sở hữu nhân vật của HV, danh mục nhân vật, nhân vật mặc định và khu
-  "Nhân vật của tôi" trên S10 (REQ-15 – REQ-18), kể cả nhóm "Động tác" (V26-21). **008** vẽ trên S09 (từ V26-21) nhân
-  vật của 3 dòng đầu trên bục (tư thế theo hạng), nhân vật nhỏ làm động tác đã chọn trên thẻ của các dòng thứ 4 – 10 và
-  trên "Vị trí của tôi" của chính HV — theo nhân vật đã lưu hoặc nhân vật mặc định (008 AC-7.8 – AC-7.10, AC-7.13 –
-  AC-7.15, AC-7.17 – AC-7.21, NFR-7, NFR-9); cả hai module phải vẽ cùng một nhân vật và cùng một động tác từ cùng một
-  lựa chọn. (V26-19 đặt mọi HV của lớp quanh bục; V26-21 bỏ phần đó.) **001** không có
+  "Nhân vật của tôi" trên S10 (REQ-15 – REQ-18). **008** vẽ trên sân khấu 3D của S09 nhân vật của mọi HV được đếm vào N
+  của "Hạng r/N" — top 3 trên bục, những HV khác đứng quanh bục — theo nhân vật đã lưu hoặc nhân vật mặc định (008
+  AC-7.8 – AC-7.15, NFR-7, NFR-9); cả hai module phải vẽ cùng một nhân vật từ cùng một lựa chọn. **001** không có
   trường Giới tính (V26-13 bị thay: 001 REQ-21, AC-16.6 bị bỏ); khi tài khoản HV bị xóa, 011 xóa nhân vật (AC-18.3).
   Hình 3D là phần trang trí khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) của 011 và 008 phải nêu cách QA đọc
   được nhân vật đang vẽ (ví dụ văn bản thay thế của NFR-10). Prototype `specs/screen-flow-design.html` S10 chưa có bố
@@ -594,8 +573,8 @@ Không còn câu hỏi mở (2026-11-01). Q-1 và Q-2 được đóng bằng gi�
 - Q-1 (AC-5.3) đã đóng: ảnh HV vừa lưu hiển thị ngay cho người có quyền xem, không chờ GV duyệt; GV gỡ ảnh không phù hợp theo REQ-13 (đúng đề xuất đã áp dụng tạm từ 2026-10-20).
 - Q-2 (AC-8.2) đã đóng: HV không tự ẩn được tiến độ, Điểm xếp hạng và hạng khỏi S12; mọi bạn có lớp học chung đều thấy (đúng đề xuất; §9).
 - V26-19 không mở câu hỏi mới; danh mục nhân vật, nhân vật mặc định, bộ khởi đầu, bố cục và quyền xem là giả định ghi ở §12.
-- V26-21 không mở câu hỏi mới; danh sách động tác, động tác mặc định, cách xử lý nhân vật đã lưu cũ, giảm chuyển động và
-  kiểm tra khi lưu là giả định ghi ở §12 Session 2026-11-02 (V26-21 top 3 chibi, thẻ có chibi nhỏ, động tác).
+- V26-20, V26-21 (2026-11-02) đã bị thay bởi V26-23; V26-23 không mở câu hỏi mới — cách hiểu "Giữ spec UI như hiện tại"
+  (= giao diện V26-19 đang chạy, không có "Động tác") là giả định ghi ở §12 Session 2026-11-02 (V26-23 của 008).
 
 ## 12. Clarifications Log
 
@@ -678,13 +657,17 @@ Yêu cầu thay đổi của stakeholder (canh, 2026-11-01, nguyên văn): "Tab 
 - Q: Q-1 (AC-5.3) — ảnh vừa lưu hiển thị ngay hay chờ GV duyệt? → A: Hiển thị ngay, GV gỡ khi cần (REQ-13); Q-1 đóng. (source: assumption — phiên headless chọn đề xuất đã áp dụng tạm từ 2026-10-20: lớp khép kín do GV quản lý, GV không phải duyệt hàng trăm ảnh, đã có thao tác gỡ ảnh kèm thông báo; trang tường cá nhân theo yêu cầu V26-19 cũng giả định ảnh hiển thị ngay)
 - Q: Q-2 (AC-8.2) — HV có tự ẩn tiến độ, điểm, hạng khỏi S12? → A: Không trong MVP; mọi bạn có lớp học chung đều thấy; Q-2 đóng (§9). (source: assumption — đúng đề xuất và yêu cầu "các học viên có thể xem profile qua lại của nhau" (stakeholder 2026-10-20); thêm công tắc ẩn là mở rộng phạm vi)
 
-### Session 2026-11-02 (V26-20 của 008)
+### Session 2026-11-02 (V26-20 của 008) — thay thế bởi V26-23
+
+[thay thế 2026-11-02 V26-23 — không có S21; AC-2.5 trở lại câu chữ V26-19; xem Session 2026-11-02 (V26-23 của 008)]
 
 Yêu cầu thay đổi của stakeholder (canh, 2026-11-02) cho module 008: "Tách xếp hạng và điểm của tôi thành 2 tab chức năng khác trên nav bar. Và tab xếp hạng bỏ đi section list card user xếp hạng bên dưới. …" (nguyên văn đầy đủ ở 008 §12 Session 2026-11-02). Phiên chạy không tương tác (headless): điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định. Sửa AC-2.5 (giữ mã), §9, §10. Quyết định V26-20 trong `docs/steering/decisions.md`.
 
 - [một phần thay thế 2026-11-02 V26-21 — S09 có lại các dòng thứ 4 – 10 dạng thẻ; AC-2.5 (S21) vẫn đúng] Q: 011 cần đổi gì khi "Điểm của tôi" rời S09 thành S21 và S09 bỏ danh sách hạng 4–10? → A: Chỉ AC-2.5 (thêm S21 vào các màn hình phải hiển thị cùng giá trị — "Bộ bài tập đã nộp x/y", Điểm xếp hạng và hạng của chính HV nay ở S21) và hai câu dẫn chiếu ở §9, §10. AC-9.1 và AC-12.1 (ảnh đại diện, Họ tên của bạn cùng lớp trên S09 mở S12) vẫn đúng qua 3 dòng đầu của S09; AC-9.3 (dòng của chính mình mở S10) vẫn đúng qua tên của mình trong 3 dòng đầu và dòng "Vị trí của tôi" (008 AC-7.6); AC-3.2 ("Xem xếp hạng" mở S09) giữ nguyên; bạn cùng lớp ngoài 3 dòng đầu chỉ xem được hạng, điểm trên S12 (008 AC-9.1, AC-9.6). (source: assumption — sửa tối thiểu để 011 không trỏ "Điểm của tôi" vào S09; hành vi của 011 không đổi)
 
-### Session 2026-11-02 (V26-21 top 3 chibi, thẻ có chibi nhỏ, động tác)
+### Session 2026-11-02 (V26-21 top 3 chibi, thẻ có chibi nhỏ, động tác) — thay thế bởi V26-23
+
+[thay thế 2026-11-02 V26-23 — mọi mục của phiên này: không có nhóm "Động tác"; xem Session 2026-11-02 (V26-23 của 008)]
 
 Yêu cầu thay đổi của stakeholder (canh, 2026-11-02) cho S09 của 008 và nhân vật của 011: "… Chỉ cần show 3 nhân vật top 1,2,3 là chibi. Còn lại show dạng card. Và sẽ có nhân vật chibi nhỏ nhỏ nằm trên thanh card bên phải vị trí điểm, nhảy nhảy nhẹ. Mỗi chibi có các action khác nhau như (nhảy, vỗ tay, nằm …) và action này cũng được học viên setting. …" (nguyên văn đầy đủ ở 008 §12 Session 2026-11-02 (V26-21 …)). Phiên chạy không tương tác (headless): không hỏi stakeholder; mọi điểm chưa rõ được chọn theo phương án thận trọng nhất và ghi là giả định để stakeholder sửa khi duyệt. Sửa AC-16.1, AC-17.1, AC-17.4, NFR-10, US-10 (giữ mã); thêm AC-16.9, AC-16.10; §1, §7 – §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. Quyết định V26-21 trong `docs/steering/decisions.md`.
 
@@ -697,3 +680,11 @@ Yêu cầu thay đổi của stakeholder (canh, 2026-11-02) cho S09 của 008 v�
 - Q: Kiểm tra khi lưu và văn bản thay thế? → A: Yêu cầu lưu thiếu "Động tác", có động tác ngoài danh mục hay có màu cho "Động tác" bị từ chối toàn bộ (AC-17.4); văn bản thay thế của hình xem trước liệt kê cả 7 nhóm, kết thúc bằng "Động tác: …" (NFR-10); không có 3D thì tên động tác đang chọn nằm trong danh sách lựa chọn (AC-17.9). (source: assumption — cùng quy tắc như mọi nhóm (Hiến chương V, NFR-10 đã duyệt))
 - Q: Ai thấy động tác? → A: Chính HV trên S10 và trên nhân vật nhỏ ở "Vị trí của tôi" (S09); bạn có lớp học chung thấy trên thẻ của HV khi HV thuộc các dòng thứ 4 – 10 của S09 (008 AC-7.17, AC-7.19); nhân vật trên bục (3 dòng đầu) dùng tư thế theo hạng, không dùng động tác (008 AC-7.10); GV không thấy (AC-18.1, AC-18.2 không đổi). (source: assumption — theo phạm vi của 008 V26-21; AC-18.1 vẫn đúng vì động tác là một phần của nhân vật)
 - Q: "Gậy phép thuật" khi động tác cần cả hai tay? → A: Không được vẽ trong động tác "Vỗ tay", trên S10 lẫn S09; các động tác khác vẫn cầm gậy (§8; 008 §8). (source: assumption — cùng quy tắc với tư thế vỗ tay của hạng 2 – 3 trên bục (V26-19))
+
+### Session 2026-11-02 (V26-23 của 008)
+
+Yêu cầu thay đổi của stakeholder (canh, 2026-11-02, nguyên văn; dấu "/" thay cho xuống dòng): "Bỏ phần spec chibi trên card và setting action lúc trước / Giữ spec UI như hiện tại / 1. Chỉ sữa card hạng của tối nằm yên ở dưới không cần fixied / 2. Các nhân và chibi và bụp trao giải thiết kế sao cho không gian rộng rãi xíu bố chí các nhân vật đứng dưới hợp để tránh bị che lẫn nhau , để có thể show được rõ trang phục của họ" (008 §12 Session 2026-11-02 (V26-23 …)). Phiên chạy không tương tác (headless): cách hiểu của phiên chính và mọi điểm chưa rõ được ghi là giả định để stakeholder sửa khi duyệt. Khôi phục câu chữ V26-19 (giữ mã) của AC-2.5, AC-16.1, AC-17.1, AC-17.4, NFR-10, US-10; bỏ AC-16.9, AC-16.10 (mã không dùng lại); §1, §7 – §11 trở lại V26-19 và cập nhật. Quyết định V26-23 trong `docs/steering/decisions.md`.
+
+- Q: "Bỏ … setting action lúc trước" áp vào 011 thế nào? → A: Bỏ nhóm "Động tác" (V26-21) khỏi khu "Nhân vật của tôi" và khỏi danh mục nhân vật (§7); hình xem trước, lưu, kiểm tra khi lưu và văn bản thay thế trở lại như V26-19 (AC-16.1, AC-17.1, AC-17.4, NFR-10; AC-16.9, AC-16.10 bỏ). (source: user canh "Bỏ phần spec chibi trên card và setting action lúc trước")
+- Q: "Giữ spec UI như hiện tại" nghĩa là gì cho 011? → A: Spec mô tả đúng giao diện đang chạy: khu "Nhân vật của tôi" của V26-19 (nhóm "Động tác" chưa từng được xây dựng) và S09 của 008 theo V26-19 — mọi HV trong N là nhân vật quanh bục, "Điểm của tôi" là phân đoạn của S09, không có S21 — nên AC-2.5 trở lại "S10, S12, S01, S02 và S09". (source: assumption — cách hiểu của phiên chính (orchestrator) 2026-11-02, đối chiếu với code đang chạy; stakeholder sửa khi duyệt)
+- Q: Nhân vật HV đã lưu có bị ảnh hưởng không? → A: Không; nhân vật đã lưu chỉ gồm các nhóm của V26-19 vì "Động tác" chưa từng được xây dựng, nên không có gì phải chuyển đổi. (source: assumption — theo phiên chính: phần động tác của V26-21 chưa được xây dựng)
