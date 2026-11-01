@@ -19,7 +19,7 @@ AC-12.3 wait for 009 to build T15 (plan.md); T006 covers them on T11.
 
 ## Phase 3: Chibi figure (US-10)
 
-- [ ] T003 REQ-16 REQ-17 REQ-18 "Nhân vật của tôi": 3D preview (drag / "Xoay trái" / "Xoay phải"), groups and palettes from the catalogue, default figure and starter sets, dirty state, "Lưu" / "Hủy thay đổi" / "Đặt lại mặc định" with confirmation, leave-page guard, validation and save errors, no-WebGL fallback, who sees the figure (AC-16.1, AC-16.2, AC-16.3, AC-16.4, AC-16.5, AC-16.6, AC-16.7, AC-16.8, AC-17.1, AC-17.2, AC-17.3, AC-17.4, AC-17.5, AC-17.6, AC-17.7, AC-17.8, AC-17.9, AC-18.1, AC-18.2, AC-18.4, NFR-9, NFR-10, NFR-11) — files: `apps/api/src/modules/profile/*`, `apps/web/src/features/chibi/*`, `apps/web/src/features/profile/*`
+- [x] T003 REQ-16 REQ-17 REQ-18 "Nhân vật của tôi": 3D preview (drag / "Xoay trái" / "Xoay phải"), groups and palettes from the catalogue, default figure and starter sets, dirty state, "Lưu" / "Hủy thay đổi" / "Đặt lại mặc định" with confirmation, leave-page guard, validation and save errors, no-WebGL fallback, who sees the figure (AC-16.1, AC-16.2, AC-16.3, AC-16.4, AC-16.5, AC-16.6, AC-16.7, AC-16.8, AC-17.1, AC-17.2, AC-17.3, AC-17.4, AC-17.5, AC-17.6, AC-17.7, AC-17.8, AC-17.9, AC-18.1, AC-18.2, AC-18.4, NFR-9, NFR-10, NFR-11) — files: `apps/api/src/modules/profile/*`, `apps/web/src/features/chibi/*`, `apps/web/src/features/profile/*`
 
 ## Phase 4: Profile photos (US-3, US-4)
 

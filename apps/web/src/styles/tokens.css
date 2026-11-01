@@ -89,9 +89,15 @@
   /* chibi figures of the S09 3D podium (V26-12); clothes use --brand / --primary / --st-done */
   --figure-skin: #ffe2cb;
   --figure-blush: #f4a19a;
-  --figure-hair-1: #3b2a21;
-  --figure-hair-2: #1e1c24;
-  --figure-hair-3: #6e4428;
+  /* 011 §7 chibi palette (Tóc, Áo, Quần / Váy): Đen, Nâu, Vàng, Đỏ, Hồng, Xanh dương, Xanh lá, Trắng */
+  --chibi-black: #2a2630;
+  --chibi-brown: #7b4b2c;
+  --chibi-yellow: #f2c64b;
+  --chibi-red: #d9473f;
+  --chibi-pink: #f39cb8;
+  --chibi-blue: #3c6fd6;
+  --chibi-green: #3e9a5c;
+  --chibi-white: #f5f3ee;
   --file-pdf: #b42318;
   --file-doc: #2b579a;
   --file-xls: #1d6f42;

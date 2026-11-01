@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import { ProfileController, ProfileDevController } from './profile.controller.js';
+import { FigureController, ProfileController, ProfileDevController } from './profile.controller.js';
+import { FigureService } from './figure.service.js';
 import { ProfileFaults, ProfileService } from './profile.service.js';
 
 export interface ProfileModuleOptions {
@@ -19,8 +20,12 @@ export class ProfileModule {
     return {
       module: ProfileModule,
       imports: [options.scoring],
-      controllers: [ProfileController, ...(options.devHelpers ? [ProfileDevController] : [])],
-      providers: [ProfileFaults, ProfileService],
+      controllers: [
+        ProfileController,
+        FigureController,
+        ...(options.devHelpers ? [ProfileDevController] : []),
+      ],
+      providers: [ProfileFaults, ProfileService, FigureService],
     };
   }
 }

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { z } from 'zod';
@@ -6,6 +6,7 @@ import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Public, Roles } from '../../common/auth/decorators.js';
 import { parse } from '../../common/validation/parse.js';
 import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
+import { FigureService } from './figure.service.js';
 import { ProfileFaults, ProfileService } from './profile.service.js';
 
 /** 011 S10 "Hồ sơ của tôi" (REQ-1 … REQ-4, REQ-15). */
@@ -17,6 +18,28 @@ export class ProfileController {
   @Get()
   me(@CurrentUser() p: AuthPrincipal) {
     return this.profile.me(p);
+  }
+}
+
+/** 011 "Nhân vật của tôi" (REQ-16 … REQ-18): the HV's own figure only; GV → 404 (AC-18.2). */
+@Roles('HV')
+@Controller('me/figure')
+export class FigureController {
+  constructor(private readonly figures: FigureService) {}
+
+  @Get()
+  get(@CurrentUser() p: AuthPrincipal) {
+    return this.figures.get(p);
+  }
+
+  @Put()
+  save(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
+    return this.figures.save(p, body);
+  }
+
+  @Delete()
+  reset(@CurrentUser() p: AuthPrincipal) {
+    return this.figures.reset(p);
   }
 }
 
