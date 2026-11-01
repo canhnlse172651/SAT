@@ -129,8 +129,12 @@ the exam mode has its bars / left panel. `<html data-area="hv">` (StudentShell) 
 
 ### S09 3D podium (V26-12, V26-14, V26-16 … V26-22, 2026-11-02)
 
-The top 3 of S09 "Xếp hạng" is a three.js stage (380 px high on phones, 520 px from 1024 px, full content width) with no
-border and no background: the canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
+The top 3 of S09 "Xếp hạng" is a three.js stage (600 px high from 1024 px; under 600 px wide its height follows the
+content, 380–900 px; full content width) with no border and no background. V26-23 "rộng rãi": an orthographic camera
+looks down at 28°, so back rows keep their size; classmates stand on the floor beside and behind the podium in staggered
+rows (nearest and middle first), and a place is skipped whenever a figure would be hidden by the podium, a top-3 figure,
+a label or another figure, so every outfit shows whole; the camera zooms to fit. On a narrow stage the rank-1 label rises
+above the other two. "Vị trí của tôi" sits after the list in the page flow (not pinned). The stage has the canvas is transparent over the page's paper tone. Depth comes only from ink-tinted shadows:
 a wide soft shadow under the podium, a contact shadow under each block (darkest under rank 1), soft cast shadows on an
 invisible floor. No words, banner, backdrop photo or confetti (V26-22 removed the V26-21 banner; a photo backdrop was tried
 and dropped).
