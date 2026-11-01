@@ -649,7 +649,7 @@
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background: inherit;
-  transform: translateX(-50%) rotate(45deg);
+  transform: translateX(calc(-50% + var(--tip, 0px))) rotate(45deg);
 }
 .rk-bubble--me,
 .rk-bubble--me::after {

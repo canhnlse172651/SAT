@@ -39,6 +39,8 @@ export const BUBBLE_H_PX = 44;
 export const bubbleWidth = (stageW: number) => (stageW < 560 ? 84 : 88);
 /** Frame margin (px); a small class is not zoomed in beyond a frame this tall (world units). */
 const EDGE_PX = 12;
+/** A narrow stage lets the crowd stand almost at the screen edges (V26-26 follow-up: "đứng sát 2 cạnh màn hình"). */
+const NARROW_EDGE_PX = 4;
 const MIN_FRAME_H = 7.2;
 /** A narrow stage stays within these heights (px). */
 const NARROW_MIN_PX = 380;
@@ -70,6 +72,12 @@ interface Place {
   v: number;
   d: number;
 }
+/** A crowd figure's feet on the screen plane and the middle of its bubble (`bu`, slid in near an edge). */
+export interface Spot {
+  u: number;
+  v: number;
+  bu: number;
+}
 /** Candidate places by band (key: reach | depth); they do not depend on the zoom, so the fit search reuses them. */
 const placeCache = new Map<string, Place[]>();
 
@@ -90,12 +98,15 @@ function arrangeCrowd(
   blocked: readonly Box[],
   bubble: { w: number; h: number },
   split = false,
-): { spots: { u: number; v: number }[]; boxes: Box[] } {
+): { spots: Spot[]; boxes: Box[] } {
   const w = CROWD_BOX_W * CROWD_SCALE;
   const hgt = CROWD_BOX_H * CROWD_SCALE * COS;
   const cu = w * 0.4;
   const cv = hgt * 0.22;
-  const reach = Math.max(0, half - Math.max(w, bubble.w) / 2);
+  // figures may stand right at the band's edges; a bubble that would stick out slides back in over its figure
+  const reach = Math.max(0, half - w / 2);
+  const bubbleAt = (u: number) =>
+    bubble.w >= 2 * half ? 0 : Math.max(-half + bubble.w / 2, Math.min(half - bubble.w / 2, u));
   const row = hgt + bubble.h + CROWD_GAP_V;
   const front = split
     ? -(Math.ceil(count / 2) + FRONT_ROWS) * row
@@ -132,15 +143,16 @@ function arrangeCrowd(
       if (placeCache.size > 64) placeCache.clear();
       placeCache.set(key, places);
     }
-    const spots: { u: number; v: number }[] = [];
+    const spots: Spot[] = [];
     const boxes: Box[] = [];
     const taken: Box[] = [...blocked];
     /** Takes the place if its figure and bubble are free. */
     const tryPlace = ({ u, v }: Place) => {
       const body = { u0: u - w / 2, u1: u + w / 2, v0: v, v1: v + hgt };
+      const bu = bubbleAt(u);
       const tip = {
-        u0: u - bubble.w / 2,
-        u1: u + bubble.w / 2,
+        u0: bu - bubble.w / 2,
+        u1: bu + bubble.w / 2,
         v0: v + hgt,
         v1: v + hgt + bubble.h,
       };
@@ -151,7 +163,7 @@ function arrangeCrowd(
         v1: x.v1 + pv,
       }));
       if (rooms.some((r) => taken.some((t) => overlaps(t, r)))) return false;
-      spots.push({ u, v });
+      spots.push({ u, v, bu });
       boxes.push(body, tip);
       taken.push(...rooms);
       return true;
@@ -193,7 +205,7 @@ export interface StagePlan {
   /** Zoom: CSS px per world unit. */
   scale: number;
   /** Feet of each crowd figure on the screen plane, in crowd order. */
-  spots: { u: number; v: number }[];
+  spots: Spot[];
   /** How far each podium label is raised above its head (screen-plane units). */
   lifts: number[];
   /** Middle of everything on the screen plane (the camera looks at it). */
@@ -288,7 +300,7 @@ function narrowPlan(cast: StageCast, w: number) {
     MAX_NARROW_SCALE,
     Math.max(MIN_SCALE, (w - 2 * EDGE_PX) / (2 * (SPACING + BLOCK_W / 2))),
   );
-  const half = (w - 2 * EDGE_PX) / (2 * scale); // the whole width, bubbles included
+  const half = (w - 2 * NARROW_EDGE_PX) / (2 * scale); // the whole width, bubbles included
   const plan = arrange(cast, half, scale, w);
   const height = Math.round(
     Math.min(

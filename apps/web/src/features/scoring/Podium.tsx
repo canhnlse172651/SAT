@@ -200,7 +200,12 @@ export function Podium({
                 <span
                   key={i}
                   className={`rk-bubble${c.me ? ' rk-bubble--me' : ''}`}
-                  style={{ left: `${at.x}px`, top: `${at.y}px`, maxWidth: `${anchors.bubbleW}px` }}
+                  style={{
+                    left: `${at.x}px`,
+                    top: `${at.y}px`,
+                    maxWidth: `${anchors.bubbleW}px`,
+                    ['--tip' as string]: `${at.tip}px`,
+                  }}
                 >
                   <span className="rk-bubble__who">
                     <span className="rk-bubble__name">{c.name}</span>

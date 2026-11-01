@@ -74,8 +74,11 @@ export interface Anchor {
 }
 export interface StageAnchors {
   podium: (Anchor | null)[];
-  /** Over each crowd figure, in crowd order: the bottom middle of its name-and-score bubble (V26-24, AC-7.12). */
-  crowd: Anchor[];
+  /**
+   * Over each crowd figure, in crowd order: the bottom middle of its name-and-score bubble (V26-24, AC-7.12) and how far
+   * (px) its tip sits from that middle — not 0 only when the bubble slid in from a screen edge.
+   */
+  crowd: (Anchor & { tip: number })[];
   /** The widest a bubble may be (px), as the layout reserved it. */
   bubbleW: number;
 }
@@ -376,7 +379,7 @@ export function mountPodium(
     camera.updateProjectionMatrix();
 
     people.forEach((m, i) => {
-      const s = plan.spots[i] ?? { u: 0, v: mid };
+      const s = plan.spots[i] ?? { u: 0, v: mid, bu: 0 };
       m.x = s.u;
       m.z = -s.v / SIN;
       m.scale = CROWD_SCALE;
@@ -396,9 +399,11 @@ export function mountPodium(
       c.figure ? project(c.col.position.x, headY(i, c.rank) + (plan.lifts[i] ?? 0) / COS, 0) : null,
     );
     // the bubble sits on top of the figure's own box (podium-layout keeps that room free)
-    const crowdAnchors = people.map((m) => {
+    // near an edge the bubble slides in (`bu`); its tip still points at the head
+    const crowdAnchors = people.map((m, i) => {
       const feet = project(m.x, 0, m.z);
-      return { x: feet.x, y: feet.y - CROWD_BOX_TOP * COS * scale };
+      const slide = ((plan.spots[i]?.bu ?? m.x) - m.x) * scale;
+      return { x: feet.x + slide, y: feet.y - CROWD_BOX_TOP * COS * scale, tip: -slide };
     });
     options.onAnchors({ podium, crowd: crowdAnchors, bubbleW: bubbleWidth(w) });
   };
