@@ -3,6 +3,7 @@ import {
   DEFAULT_FIGURE,
   type DrawableFigure,
   PROFILE_MESSAGES as M,
+  figureEquals,
   myFigureSchema,
   ownedFigureItemsSchema,
 } from '@sat/shared';
@@ -89,3 +90,16 @@ export const useFigureStore = create<FigureState>()((set, get) => ({
     }
   },
 }));
+
+/**
+ * AC-16.7: the modal's figure differs from the saved one (or the default figure), colours hidden on the figure aside.
+ * The S10 host uses it to guard closing and leaving (AC-17.6).
+ */
+export const useFigureDirty = (): boolean =>
+  useFigureStore((s) => s.status === 'ok' && !figureEquals(s.draft, s.saved ?? DEFAULT_FIGURE));
+
+/** NFR-9 performance marks (`fg:*`), read by QA. */
+export const figureMark = (name: string): void => {
+  if (typeof performance !== 'undefined' && typeof performance.mark === 'function')
+    performance.mark(name);
+};

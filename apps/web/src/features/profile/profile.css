@@ -482,6 +482,132 @@
   font-weight: 600;
 }
 
+/* S10 display-only area (AC-16.1) */
+.fg-area {
+  display: grid;
+  gap: var(--sp-3);
+}
+.fg-area .fg-canvas {
+  cursor: default;
+}
+
+/* "Nhân vật của tôi" modal (AC-16.11, AC-16.17): full screen below 1024 px, preview kept on top while scrolling */
+.fg-modal .overlay__body {
+  display: grid;
+  gap: var(--sp-4);
+  padding-top: 0;
+}
+.fg-modal__preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: var(--sp-2);
+  background: var(--surface);
+}
+.fg-modal__preview .fg-stage {
+  height: 240px;
+}
+.fg-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+}
+@media (max-width: 1023px) {
+  .overlay--dialog .overlay__panel.fg-modal {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
+}
+.fg-part__title {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-lg);
+}
+.fg-basic,
+.fg-owned {
+  display: grid;
+  gap: var(--sp-2);
+}
+.fg-owned__group {
+  display: grid;
+  gap: var(--sp-2);
+}
+.fg-owned__group h4 {
+  margin: 0;
+}
+.fg-owned__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+}
+.fg-owned__empty p {
+  margin: 0;
+}
+.fg-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fg-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: 120px;
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease);
+}
+.fg-tile:hover {
+  border-color: var(--border-strong);
+}
+.fg-tile[aria-pressed='true'] {
+  border: 2px solid var(--primary);
+  background: var(--primary-soft);
+}
+.fg-tile:focus-visible {
+  box-shadow: var(--focus);
+  outline: none;
+}
+.fg-tile:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.fg-tile__name {
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.fg-tile__tag {
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.fg-tile__tag--premium {
+  position: absolute;
+  top: var(--sp-1);
+  left: var(--sp-1);
+  background: var(--medal-1);
+  color: var(--medal-1-ink);
+}
+.fg-tile__tag--worn {
+  background: var(--primary);
+  color: var(--surface);
+}
+
 /* photo picker sheet and cropper (REQ-5) */
 .photo-sheet {
   display: grid;
