@@ -108,7 +108,7 @@ Testing model (constitution II v2):
 
 ## Phase 10: US-8 — Coin history (P2)
 
-- [ ] T045 REQ-8 `GET /api/game/transactions`: flush the HV's ledger outbox first, return the 100 newest transactions newest first with label, signed amount (U+2212 for debits), balance after; empty list for a new HV; log `game.outbox.flush` (AC-8.4, AC-8.5, AC-13.1) — files: `apps/api/src/modules/game/wallet.service.ts`, `apps/api/src/modules/game/game.controller.ts`
+- [x] T045 REQ-8 `GET /api/game/transactions`: flush the HV's ledger outbox first, return the 100 newest transactions newest first with label, signed amount (U+2212 for debits), balance after; empty list for a new HV; log `game.outbox.flush` (AC-8.4, AC-8.5, AC-13.1) — files: `apps/api/src/modules/game/wallet.service.ts`, `apps/api/src/modules/game/game.controller.ts`
 - [ ] T046 REQ-8 "Lịch sử xu" `BottomSheet`: fresh fetch on every open, rows with label, "+n xu" / "−n xu" and "Số dư n xu", empty text "Chưa có giao dịch nào. Chơi một lượt để nhận xu đầu tiên." (AC-8.2, AC-8.4, AC-8.5) — files: `apps/web/src/features/game/CoinHistorySheet.tsx`, `apps/web/src/features/game/game-store.ts`, `apps/web/src/features/game/GamePage.tsx`
 
 ## Phase 11: US-9 — GV sets Store prices on T28 (P2)

@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
+  type CoinTransactionDto,
   GAME_RULES,
   HSK_BANDS,
   type CreditOutcome,
@@ -26,6 +27,9 @@ import {
   GAME_WALLET_MODEL,
   type GameWalletDoc,
 } from './wallet.model.js';
+
+/** "Lịch sử xu" shows the newest 100 transactions (AC-8.4). */
+const TRANSACTIONS_SHOWN = 100;
 
 const CAS_ATTEMPTS = 8;
 type Level = NonNullable<WalletState['lastLevel']>;
@@ -191,6 +195,26 @@ export class WalletService {
   /** Copy rows a crash left in the outbox (call before reading the history). */
   async flushPending(workspaceId: string, userId: string): Promise<void> {
     await this.flush(workspaceId, await this.ensure(workspaceId, userId));
+  }
+
+  /**
+   * "Lịch sử xu" (017 AC-8.4, AC-8.5): the outbox is flushed first so every credit and purchase shows, then the 100
+   * newest rows of the HV's own ledger, newest first; a new HV gets an empty list.
+   */
+  async transactions(workspaceId: string, userId: string): Promise<CoinTransactionDto[]> {
+    await this.flushPending(workspaceId, userId);
+    const rows = await scoped(this.ledger, workspaceId)
+      .find({ userId: new Types.ObjectId(userId) })
+      .sort({ at: -1, _id: -1 })
+      .limit(TRANSACTIONS_SHOWN)
+      .lean<CoinTransactionDoc[]>();
+    return rows.map((r) => ({
+      at: new Date(r.at).toISOString(),
+      kind: r.kind,
+      amount: r.amount,
+      balanceAfter: r.balanceAfter,
+      itemId: r.itemId ?? null,
+    }));
   }
 
   async summary(workspaceId: string, userId: string): Promise<WalletSummary> {
