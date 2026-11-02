@@ -21,3 +21,12 @@
 - 2026-11-02 T009 ✅ chibi.ts v2 (skins, outfit, wear rules, 13-char code, figureRejection {group, reason}) + figure.service.ts compile fix; helper exported as chibiOptionLabel (exercises.ts owns optionLabel) — tests: chibi 60/60, typecheck clean; lint reds only in committed test files (chibi.test.ts:353 _skin, game.test.ts:399 _coins); replay 008 27/64 with the same TC-004 failure at HEAD without T009 (pre-existing, Điểm của tôi page content)
 - 2026-11-02 T009 replay check: baseline (T009 stashed) 008 30/64 Pass, 006 79/113 Pass; with T009 008 27/64, 006 77/113. Only-with-T009 fails are flaky set-up failures (008 TC-025/TC-029: 401 session expired after dev-clock moves; TC-034 set-up timeout; 006 differs both ways, 9 vs 7 TCs). No figure-related regression. 008/006 replays are largely red on this branch before 011/017 — report to their owners.
 - 2026-11-02 T011 ✅ profile.ts messages (confirmReset/leaveFigure reworded; stay, leave, noItems, toStore, worn, premium, itemsLoadError), ownedFigureItemsSchema, figureRejectionSchema; skin tokens + --figure-skin alias — tests: full suite 77 files / 1628 passed
+
+## Handoff 2026-11-02 — /sdd-implement 011 rework foundation (orchestrator + test-engineer / implementer)
+- Status: 011 implementing · 11/22 done   Branch: feat/017-chibi-runner-game-coins-store (worktree C:\Users\CanhLN\Desktop\sat-017)
+- Done this session: T007 test-cases (78 TC), T008→T009 chibi.ts v2 (60 tests; legacy codes decode as "Sáng"; chibiOptionLabel),
+  T010→T011 profile.ts messages + ownedFigureItemsSchema + figureRejectionSchema (type FigureRejectionDetails), skin tokens.
+- Checks: test 77 files / 1642 ✔ (Node 20 shim), typecheck ✔, build ✔, eslint ✔. Replays: 008 30/64 and 006 79/113 Pass on the
+  pre-T009 baseline — largely red BEFORE 011/017 (set-up 401 after dev-clock moves, timeouts); T009 adds no figure regression.
+  Release gate 2 (008/006 replays green) needs the 008/006 owners.
+- Next: T012 [P] figure.ts drawing + preview-scene options, T013 [P] ItemArt, then T014 (needs 017 T003/T005/T010/T011 ✔), T015.
