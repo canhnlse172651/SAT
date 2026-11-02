@@ -1,14 +1,13 @@
 import {
-  GAME_MESSAGES,
   type GameQuestion,
   type RunOutcome,
   type RunResultRequest,
   type RunStarted,
-  runOutcomeSchema,
 } from '@sat/shared';
 import { create } from 'zustand';
-import { ApiError, apiRequest } from '../../lib/api-client';
+import { useSessionStore } from '../session/session-store';
 import { Engine, type EndReason } from './engine/engine';
+import { enqueue, send } from './outbox';
 
 type SubmitStatus = 'idle' | 'sending' | 'ok' | 'pending' | 'refused';
 
@@ -80,34 +79,20 @@ export const useRunStore = create<RunState>()((set, get) => ({
       answers: s.answers,
     };
     set({ body: next });
+    // NFR-4: on the device before it is sent, so a lost connection or a closed tab cannot lose it (AC-7.7)
+    enqueue(userIdOf(), { runId: run.runId, body: next });
     await get().resend();
   },
   resend: async () => {
     const { run, body } = get();
     if (!run || !body) return;
     set({ submit: 'sending' });
-    try {
-      const outcome = runOutcomeSchema.parse(
-        await apiRequest<unknown>(`/game/runs/${run.runId}/result`, {
-          method: 'POST',
-          body: JSON.stringify(body),
-        }),
-      );
-      set({ submit: 'ok', outcome });
-    } catch (err) {
-      // a refusal (4xx other than 408 / 429) is final; anything else is retried (AC-7.6, AC-7.7)
-      const final =
-        err instanceof ApiError &&
-        err.status >= 400 &&
-        err.status < 500 &&
-        ![408, 429].includes(err.status);
-      set({ submit: final ? 'refused' : 'pending' });
-    }
+    const r = await send(userIdOf(), { runId: run.runId, body });
+    if (r.kind === 'ok') set({ submit: 'ok', outcome: r.outcome });
+    else set({ submit: r.kind });
   },
   clear: () => set({ run: null, engine: null, submit: 'idle', outcome: null, body: null }),
 }));
 
-export const RUN_TEXT = {
-  notRecorded: GAME_MESSAGES.notRecorded,
-  saveFailed: GAME_MESSAGES.saveFailed,
-} as const;
+/** The outbox is per HV, so a shared device never sends one HV's result as another's. */
+const userIdOf = (): string => useSessionStore.getState().user?.id ?? 'anonymous';
