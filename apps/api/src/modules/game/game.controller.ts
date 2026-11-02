@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Roles } from '../../common/auth/decorators.js';
 import { RunsService } from './runs.service.js';
@@ -12,5 +12,11 @@ export class GameController {
   @Get()
   home(@CurrentUser() p: AuthPrincipal) {
     return this.runs.home(p);
+  }
+
+  /** "Chơi" / "Chế độ đơn giản" / "Chơi lại" (AC-4.1, AC-12.2, AC-7.10). */
+  @Post('runs')
+  start(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
+    return this.runs.start(p, body);
   }
 }
