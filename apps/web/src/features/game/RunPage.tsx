@@ -1,14 +1,14 @@
-import { GAME_MESSAGES, drawableOf } from '@sat/shared';
+import { STORE_PATH, drawableOf } from '@sat/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useBlocker, useNavigate } from 'react-router';
-import { Button } from '../../components';
 import { SCREENS } from '../../app/screens';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
-import { playAudio, preloadAudio, stopAudio } from './audio';
+import { playAudio, preloadAudio, primeAudio, stopAudio } from './audio';
 import type { GameState } from './engine/engine';
 import { useGameStore } from './game-store';
 import { PausePanel } from './PausePanel';
+import { ResultPanel } from './ResultPanel';
 import { Run3d, type RunFrame } from './Run3d';
 import { RunHud } from './RunHud';
 import { useRunStore } from './run-store';
@@ -31,8 +31,14 @@ export function RunPage() {
   const finish = useRunStore((s) => s.finish);
   const submit = useRunStore((s) => s.submit);
   const outcome = useRunStore((s) => s.outcome);
+  const resend = useRunStore((s) => s.resend);
+  const startGame = useGameStore((s) => s.start);
+  const starting = useGameStore((s) => s.starting);
+  const startError = useGameStore((s) => s.startError);
   const navigate = useNavigate();
-  const [frame, setFrame] = useState<GameState | null>(null);
+  // the latest published frame, tagged with its run so "Chơi lại" never shows the previous run's state
+  const [published, setPublished] = useState<{ runId: string; state: GameState } | null>(null);
+  const frame = published && published.runId === started?.runId ? published.state : null;
   const figure = useMemo(() => drawableOf(home?.figure ?? null), [home?.figure]);
 
   // the run S22 just started becomes this page's engine (once)
@@ -41,12 +47,13 @@ export function RunPage() {
   }, [started, run?.runId, begin]);
 
   // AC-5.5 / AC-5.6: play a listening word once when its banner appears; not playable in 2 s → ask it by meaning
-  const heard = useRef(-1);
+  const heard = useRef('');
   const onFrame = useCallback(
     (f: RunFrame) => {
       const q = f.state.question;
-      if (q && q.q.i !== heard.current) {
-        heard.current = q.q.i;
+      const key = q ? `${started?.runId}:${q.q.i}` : '';
+      if (q && key !== heard.current) {
+        heard.current = key;
         const url = q.q.word.audioUrl;
         if (q.variant === 'listen' && url) {
           const i = q.q.i;
@@ -59,7 +66,7 @@ export function RunPage() {
           if (next && 'word' in next && next.word.audioUrl) preloadAudio(next.word.audioUrl);
         }
       }
-      setFrame({ ...f.state });
+      setPublished({ runId: started?.runId ?? '', state: { ...f.state } });
       if (f.state.phase === 'ended' && f.state.endReason) {
         stopAudio();
         void finish(f.state.endReason);
@@ -74,6 +81,12 @@ export function RunPage() {
   const onPause = useCallback(() => engine?.pause(), [engine]);
   const sound = useRunStore((s) => s.sound);
   const setSound = useRunStore((s) => s.setSound);
+
+  // AC-6.5: "Chơi lại" starts a new run at the same level; a 429 keeps the panel with the AC-7.10 message
+  const again = async () => {
+    primeAudio();
+    await startGame('3d', sound);
+  };
 
   // AC-6.1: the window hidden (another app or tab, a locked screen) or left pauses the run
   useEffect(() => {
@@ -122,15 +135,20 @@ export function RunPage() {
         />
       )}
       {ended && (
-        <div className="run-panel" role="dialog" aria-label="Kết thúc lượt">
-          <p>{Math.floor(frame.distance)} m</p>
-          {submit === 'ok' && outcome && <p>{GAME_MESSAGES.credited(outcome.credited)}</p>}
-          {submit === 'refused' && <p>{GAME_MESSAGES.notRecorded}</p>}
-          {submit === 'pending' && <p>{GAME_MESSAGES.saveFailed}</p>}
-          <Button variant="outline" onClick={() => void navigate(GAME_PATH)}>
-            Về Trò chơi
-          </Button>
-        </div>
+        <ResultPanel
+          distance={Math.floor(frame.distance)}
+          coins={frame.coins}
+          correct={frame.correct}
+          asked={frame.answers.length}
+          submit={submit}
+          outcome={outcome}
+          error={startError}
+          busy={starting}
+          onRetry={() => void resend()}
+          onAgain={() => void again()}
+          onHome={() => void navigate(GAME_PATH)}
+          onStore={() => void navigate(STORE_PATH)}
+        />
       )}
     </div>
   );

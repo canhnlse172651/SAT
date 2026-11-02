@@ -184,3 +184,30 @@
   margin: 0;
   font-size: var(--fs-lg);
 }
+.run-result__distance {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+}
+.run-result__record {
+  color: var(--brand);
+  font-weight: 700;
+}
+.run-result__rows {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  text-align: left;
+}
+.run-result__rows > div {
+  display: flex;
+  justify-content: space-between;
+}
+.run-result__rows dd {
+  margin: 0;
+  font-weight: 600;
+}
+.run-result__credited,
+.run-result__balance {
+  font-weight: 700;
+}
