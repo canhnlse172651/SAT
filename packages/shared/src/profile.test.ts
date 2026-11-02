@@ -5,6 +5,8 @@ import {
   PROFILE_MESSAGES as M,
   checkSourceImage,
   classLine,
+  figureRejectionSchema,
+  ownedFigureItemsSchema,
   photoUrl,
   removalNoticeText,
   sniffImageType,
@@ -103,5 +105,99 @@ describe('008 AC-7.8 figure to draw', () => {
     expect(drawableOf(encodeFigure(STARTER_FIGURES.female))).toEqual(STARTER_FIGURES.female);
     expect(drawableOf(null)).toEqual(DEFAULT_FIGURE);
     expect(drawableOf('broken')).toEqual(DEFAULT_FIGURE);
+  });
+});
+
+describe('011 REQ-16 / REQ-17 modal texts (spec wording)', () => {
+  it('[011:AC-17.2] the reset confirmation says the bought items stay', () => {
+    expect(M.confirmReset).toBe(
+      'Đặt lại nhân vật về mặc định? Bạn cùng lớp sẽ thấy nhân vật mặc định trên bảng xếp hạng. Trang bị đã mua vẫn còn trong Trang bị của tôi.',
+    );
+    expect(M.figureReset).toBe('Đã đặt lại nhân vật mặc định.');
+  });
+
+  it('[011:AC-17.6] the leave guard text and its two buttons', () => {
+    expect(M.leaveFigure).toBe('Bạn có thay đổi nhân vật chưa lưu. Rời đi mà không lưu?');
+    expect(M.stay).toBe('Ở lại');
+    expect(M.leave).toBe('Rời đi');
+  });
+
+  it('[011:AC-16.15] the empty "Trang bị của tôi" line and the Store button', () => {
+    expect(M.noItems).toBe(
+      'Bạn chưa có trang bị nào. Chơi trò chơi để nhận xu và mua trang bị ở Cửa hàng.',
+    );
+    expect(M.toStore).toBe('Đến Cửa hàng');
+  });
+
+  it('[011:AC-16.18] the Store button label is the one AC-16.18 names', () => {
+    expect(M.toStore).toBe('Đến Cửa hàng');
+  });
+
+  it('[011:AC-16.12] tile labels "Đang mặc" and "Cao cấp"', () => {
+    expect(M.worn).toBe('Đang mặc');
+    expect(M.premium).toBe('Cao cấp');
+  });
+
+  it('[011:AC-17.10] the owned-items error text', () => {
+    expect(M.itemsLoadError).toBe('Không tải được trang bị của bạn. Vui lòng thử lại.');
+  });
+
+  it('[011:AC-17.1] the save texts stay as before', () => {
+    expect(M.figureSaved).toBe('Đã lưu nhân vật.');
+    expect(M.figureSeenBy).toBe('Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng.');
+  });
+});
+
+describe('011 ownedFigureItemsSchema (GET /api/me/figure/items)', () => {
+  const ok = { itemIds: ['hat:crown', 'top:hoodie', 'outfit:aoDai', 'shoes:sneakers'] };
+
+  it('[011:AC-16.12] accepts a list of <slot>:<option> ids, and the empty list', () => {
+    expect(ownedFigureItemsSchema.parse(ok)).toEqual(ok);
+    expect(ownedFigureItemsSchema.parse({ itemIds: [] })).toEqual({ itemIds: [] });
+  });
+
+  it('[011:AC-16.12] rejects an id that is not <slot>:<option> or has an unknown slot', () => {
+    expect(ownedFigureItemsSchema.safeParse({ itemIds: ['crown'] }).success).toBe(false);
+    expect(ownedFigureItemsSchema.safeParse({ itemIds: ['cape:red'] }).success).toBe(false);
+    expect(ownedFigureItemsSchema.safeParse({ itemIds: ['hat:'] }).success).toBe(false);
+    expect(ownedFigureItemsSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('[011:AC-16.12] each item appears once and there are at most 28 (the purchasable catalogue)', () => {
+    expect(ownedFigureItemsSchema.safeParse({ itemIds: ['hat:crown', 'hat:crown'] }).success).toBe(
+      false,
+    );
+    const many = Array.from({ length: 29 }, (_, i) => `hat:opt${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`);
+    expect(ownedFigureItemsSchema.safeParse({ itemIds: many }).success).toBe(false);
+    expect(ownedFigureItemsSchema.safeParse({ itemIds: many.slice(0, 28) }).success).toBe(true);
+  });
+});
+
+describe('011 figureRejectionSchema (400 details of PUT /api/me/figure)', () => {
+  it('[011:AC-17.4] accepts every reason; notOwned carries the item id', () => {
+    expect(figureRejectionSchema.parse({ group: 'hair', reason: 'invalid' })).toEqual({
+      group: 'hair',
+      reason: 'invalid',
+    });
+    expect(figureRejectionSchema.parse({ group: 'outfit', reason: 'outfitConflict' })).toEqual({
+      group: 'outfit',
+      reason: 'outfitConflict',
+    });
+    expect(
+      figureRejectionSchema.parse({ group: 'hat', reason: 'notOwned', itemId: 'hat:crown' }),
+    ).toEqual({ group: 'hat', reason: 'notOwned', itemId: 'hat:crown' });
+  });
+
+  it('[011:AC-17.4] accepts every group of a save, including skin', () => {
+    for (const group of ['base', 'skin', 'hair', 'hat', 'top', 'bottom', 'outfit', 'accessory', 'shoes']) {
+      expect(figureRejectionSchema.safeParse({ group, reason: 'invalid' }).success).toBe(true);
+    }
+  });
+
+  it('[011:AC-17.4] rejects an unknown group or reason, or a missing field', () => {
+    expect(figureRejectionSchema.safeParse({ group: 'cape', reason: 'invalid' }).success).toBe(false);
+    expect(figureRejectionSchema.safeParse({ group: 'hat', reason: 'broken' }).success).toBe(false);
+    expect(figureRejectionSchema.safeParse({ reason: 'invalid' }).success).toBe(false);
+    expect(figureRejectionSchema.safeParse({ group: 'hat' }).success).toBe(false);
   });
 });
