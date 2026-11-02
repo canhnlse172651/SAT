@@ -47,6 +47,7 @@ export const SCREENS: readonly Screen[] = [
   s('T25', 'Nghe & hội thoại', '/gv/kho-tu-hoc/nghe-hoi-thoai', 'gv'),
   s('T26', 'Đề thi thử HSK', '/gv/kho-tu-hoc/de-thi-thu', 'gv'),
   s('T27', 'Chữ Hán & bộ thủ', '/gv/kho-tu-hoc/chu-han', 'gv'),
+  s('T28', 'Giá Cửa hàng', '/gv/kho-tu-hoc/gia-cua-hang', 'gv'),
   s('S01', 'Lớp của tôi', '/hv', 'hv'),
   s('S02', 'Trang lớp', '/hv/lop/:classId', 'hv'),
   s('S03', 'Xem bài học', '/hv/lop/:classId/buoc/:stepId', 'hv'),
@@ -67,4 +68,7 @@ export const SCREENS: readonly Screen[] = [
   s('S18', 'Luyện nói', '/tu-hoc/noi', 'selfStudy'),
   s('S19', 'Thi thử HSK', '/tu-hoc/thi-thu', 'selfStudy'),
   s('S20', 'Kết quả & thống kê lỗi', '/tu-hoc/thi-thu/ket-qua', 'selfStudy'),
+  s('S22', 'Trò chơi', '/tu-hoc/tro-choi', 'selfStudy'),
+  s('S23', 'Lượt chơi', '/tu-hoc/tro-choi/luot-choi', 'selfStudy'),
+  s('S24', 'Cửa hàng', '/tu-hoc/cua-hang', 'selfStudy'),
 ];
