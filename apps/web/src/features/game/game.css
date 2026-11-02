@@ -1,0 +1,43 @@
+/* 017 S22 "Trò chơi" (mobile-first, 360–430 px) */
+.game {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+}
+.game__stage {
+  max-width: 420px;
+  margin: 0 auto;
+}
+.game__wallet {
+  display: grid;
+  gap: var(--sp-1);
+}
+.game__wallet p {
+  margin: 0;
+}
+.game__balance {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+}
+.game__note {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+.game__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+.game__actions > :first-child {
+  grid-column: 1 / -1;
+}
+.game-howto {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-left: var(--sp-4);
+}

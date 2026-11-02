@@ -241,12 +241,13 @@ describe('017 routes: S22 / S23 / S24 / T28', () => {
       expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(path)}`);
     });
 
-    it(`[017:AC-1.3] lets an HV open ${id} (placeholder until built)`, async () => {
+    it(`[017:AC-1.3] lets an HV open ${id} (its page, or the placeholder until built)`, async () => {
       stubFetch({});
       const { router } = open(path, hv);
       expect(byId(id)).toBeDefined();
+      // built pages title themselves with the screen name; placeholders read "<id> <name>"
       expect(
-        await screen.findByRole('heading', { name: new RegExp(`${id} ${name}`) }),
+        await screen.findByRole('heading', { level: 1, name: new RegExp(`^(?:${id} )?${name}$`) }),
       ).toBeInTheDocument();
       expect(router.state.location.pathname).toBe(path);
     });
