@@ -17,3 +17,4 @@
 - Next: `/test-module 011` trong phiên mới (agent QA, Playwright MCP); 009 must add the T15 photos later (AC-12.2 / AC-12.3 T15 part).
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+- 2026-11-02 T007 ✅ test-cases.md reworked for V26-25/28/31: TC-042–TC-050 rewritten, TC-054–TC-078 added (78 TC), every AC-16.x/17.x/18.1/18.5/19.x + NFR-9–11 has ≥1 E2E/API case — check 011: 0 errors
