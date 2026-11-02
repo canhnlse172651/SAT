@@ -241,6 +241,16 @@ describe('017 routes: S22 / S23 / S24 / T28', () => {
       expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(path)}`);
     });
 
+    if (id === 'S23') {
+      // AC-1.3: a run only starts from S22, so S23 opened directly (no run in memory) shows S22
+      it('[017:AC-1.3] an HV opening S23 directly lands on S22', async () => {
+        stubFetch({});
+        const { router } = open(path, hv);
+        expect(byId(id)).toBeDefined();
+        await vi.waitFor(() => expect(router.state.location.pathname).toBe(byId('S22')?.path));
+      });
+      continue;
+    }
     it(`[017:AC-1.3] lets an HV open ${id} (its page, or the placeholder until built)`, async () => {
       stubFetch({});
       const { router } = open(path, hv);
