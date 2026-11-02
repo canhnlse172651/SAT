@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderRoutes, type RenderOptions } from '../test/render';
 import { stubFetch, unauthenticated } from '../test/stub-fetch';
 import { createAppRoutes } from './routes';
+import { STORE_PATH, WARDROBE_PATH, WARDROBE_QUERY } from '@sat/shared';
 import { SCREENS } from './screens';
 
 afterEach(() => {
@@ -195,5 +196,80 @@ describe('401 handling', () => {
       notice: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ giáo viên của bạn.',
     });
     expect(useSessionStore.getState().reason).toBe('locked');
+  });
+});
+
+describe('017 routes: S22 / S23 / S24 / T28', () => {
+  const byId = (id: string) => SCREENS.find((s) => s.id === id);
+  const selfStudy = [
+    { id: 'S22', name: 'Trò chơi', path: '/tu-hoc/tro-choi' },
+    { id: 'S23', name: 'Lượt chơi', path: '/tu-hoc/tro-choi/luot-choi' },
+    { id: 'S24', name: 'Cửa hàng', path: '/tu-hoc/cua-hang' },
+  ];
+
+  it('[017:AC-1.3] [017:AC-1.4] SCREENS declares S22, S23, S24 in area selfStudy and T28 in area gv', () => {
+    for (const { id, name, path } of selfStudy) {
+      expect(byId(id), id).toMatchObject({ id, name, path, area: 'selfStudy' });
+    }
+    expect(byId('T28')).toMatchObject({
+      id: 'T28',
+      name: 'Giá Cửa hàng',
+      path: '/gv/kho-tu-hoc/gia-cua-hang',
+      area: 'gv',
+    });
+  });
+
+  it('[017:AC-10.3] S24 path is STORE_PATH and S10 path + ? + WARDROBE_QUERY is WARDROBE_PATH', () => {
+    expect(byId('S24')?.path).toBe(STORE_PATH);
+    expect(`${byId('S10')?.path}?${WARDROBE_QUERY}`).toBe(WARDROBE_PATH);
+  });
+
+  for (const { id, name, path } of selfStudy) {
+    it(`[017:AC-1.4] sends a GV opening ${id} to A05`, async () => {
+      expect(byId(id)).toBeDefined();
+      open(path, gv);
+      expect(
+        await screen.findByRole('heading', { name: 'Không tìm thấy nội dung bạn yêu cầu.' }),
+      ).toBeInTheDocument();
+    });
+
+    it(`[017:AC-1.3] sends a signed-out visitor on ${id} to A01 with returnTo`, async () => {
+      expect(byId(id)).toBeDefined();
+      stubFetch({ 'GET /api/session': unauthenticated });
+      const { router } = open(path);
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
+      expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(path)}`);
+    });
+
+    it(`[017:AC-1.3] lets an HV open ${id} (placeholder until built)`, async () => {
+      stubFetch({});
+      const { router } = open(path, hv);
+      expect(byId(id)).toBeDefined();
+      expect(await screen.findByRole('heading', { name: new RegExp(`${id} ${name}`) })).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe(path);
+    });
+  }
+
+  it('[017:AC-15.5] sends an HV opening T28 to S01', async () => {
+    expect(byId('T28')).toBeDefined();
+    stubFetch({});
+    const { router } = open('/gv/kho-tu-hoc/gia-cua-hang', hv);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
+    expect(await screen.findByRole('navigation', { name: 'Thanh tab' })).toBeInTheDocument();
+  });
+
+  it('[017:AC-15.5] sends a signed-out visitor on T28 to A01 with returnTo', async () => {
+    expect(byId('T28')).toBeDefined();
+    stubFetch({ 'GET /api/session': unauthenticated });
+    const path = '/gv/kho-tu-hoc/gia-cua-hang';
+    const { router } = open(path);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
+    expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(path)}`);
+  });
+
+  it('[017:AC-15.5] lets a GV open T28 (placeholder until built)', async () => {
+    stubFetch({});
+    open('/gv/kho-tu-hoc/gia-cua-hang', gv);
+    expect(await screen.findByRole('heading', { name: /T28 Giá Cửa hàng/ })).toBeInTheDocument();
   });
 });
