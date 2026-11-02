@@ -3,6 +3,7 @@ import { GameDevController } from './game-dev.controller.js';
 import { GameController } from './game.controller.js';
 import { PricesService } from './prices.service.js';
 import { RunsService } from './runs.service.js';
+import { PricesController } from './prices.controller.js';
 import { StoreController } from './store.controller.js';
 import { StoreService } from './store.service.js';
 import { DevVocabulary, EmptyVocabulary, SELF_STUDY_VOCABULARY } from './vocabulary.port.js';
@@ -24,6 +25,7 @@ export class GameModule {
       controllers: [
         GameController,
         StoreController,
+        PricesController,
         ...(options.devHelpers ? [GameDevController] : []),
       ],
       providers: [
