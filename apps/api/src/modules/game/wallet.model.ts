@@ -1,0 +1,158 @@
+import type { CoinTxKind } from '@sat/shared';
+import { Schema, type Types } from 'mongoose';
+import {
+  baseSchemaOptions,
+  versionField,
+  workspaceIdField,
+  workspaceIndex,
+} from '../../common/persistence/base-schema.js';
+
+export const GAME_WALLET_MODEL = 'GameWallet';
+export const COIN_TRANSACTION_MODEL = 'CoinTransaction';
+
+export interface DayEarned {
+  day: string;
+  earned: number;
+}
+export interface OwnedRow {
+  itemId: string;
+  source: 'purchase' | 'conversion';
+  at: Date;
+  price: number | null;
+  requestId: string | null;
+}
+export interface OpenRunRow {
+  runId: string;
+  startedAt: Date;
+}
+export interface RecentRow {
+  runId: string;
+  credited: number;
+  capped: boolean;
+  newRecord: boolean;
+}
+/** Ledger row waiting in the wallet's outbox (`id` becomes the `coin_transactions` `_id`). */
+export interface PendingRow {
+  id: string;
+  at: Date;
+  kind: CoinTxKind;
+  amount: number;
+  balanceAfter: number;
+  runId: string | null;
+  itemId: string | null;
+}
+
+/** 017 data-model §2: one wallet per HV, created lazily at balance 0 (AC-8.1); ADR-0009 single-document CAS. */
+export interface GameWalletDoc {
+  _id: Types.ObjectId;
+  workspaceId: Types.ObjectId;
+  userId: Types.ObjectId;
+  balance: number;
+  days: DayEarned[];
+  best: number | null;
+  lastLevel: string | null;
+  owned: OwnedRow[];
+  startTimes: Date[];
+  openRuns: OpenRunRow[];
+  recent: RecentRow[];
+  pending: PendingRow[];
+  version: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const sub = { _id: false, id: false } as const;
+
+const daySchema = new Schema<DayEarned>(
+  { day: { type: String, required: true }, earned: { type: Number, required: true, min: 0 } },
+  sub,
+);
+const ownedSchema = new Schema<OwnedRow>(
+  {
+    itemId: { type: String, required: true },
+    source: { type: String, enum: ['purchase', 'conversion'], required: true },
+    at: { type: Date, required: true },
+    price: { type: Number, default: null },
+    requestId: { type: String, default: null },
+  },
+  sub,
+);
+const openRunSchema = new Schema<OpenRunRow>(
+  { runId: { type: String, required: true }, startedAt: { type: Date, required: true } },
+  sub,
+);
+const recentSchema = new Schema<RecentRow>(
+  {
+    runId: { type: String, required: true },
+    credited: { type: Number, required: true },
+    capped: { type: Boolean, required: true },
+    newRecord: { type: Boolean, required: true },
+  },
+  sub,
+);
+const pendingSchema = new Schema<PendingRow>(
+  {
+    id: { type: String, required: true },
+    at: { type: Date, required: true },
+    kind: { type: String, enum: ['run3d', 'simple', 'purchase'], required: true },
+    amount: { type: Number, required: true },
+    balanceAfter: { type: Number, required: true, min: 0 },
+    runId: { type: String, default: null },
+    itemId: { type: String, default: null },
+  },
+  sub,
+);
+
+export const gameWalletSchema = new Schema<GameWalletDoc>(
+  {
+    workspaceId: workspaceIdField,
+    userId: { type: Schema.Types.ObjectId, required: true },
+    balance: { type: Number, required: true, default: 0, min: 0 },
+    days: { type: [daySchema], default: [] },
+    best: { type: Number, default: null },
+    lastLevel: { type: String, default: null },
+    owned: { type: [ownedSchema], default: [] },
+    startTimes: { type: [Date], default: [] },
+    openRuns: { type: [openRunSchema], default: [] },
+    recent: { type: [recentSchema], default: [] },
+    pending: { type: [pendingSchema], default: [] },
+    version: versionField,
+  },
+  { ...baseSchemaOptions, collection: 'game_wallets' },
+);
+workspaceIndex(gameWalletSchema, { userId: 1 }, { unique: true });
+
+/**
+ * Append-only ledger. `_id` is a deterministic STRING: the run id for a run credit, `purchase:<requestId>` for a
+ * purchase (the ids `applyRunCredit` / `applyPurchase` put in `pending`), so copying the outbox twice is a
+ * duplicate-key no-op.
+ */
+export interface CoinTransactionDoc {
+  _id: string;
+  workspaceId: Types.ObjectId;
+  userId: Types.ObjectId;
+  at: Date;
+  kind: CoinTxKind;
+  amount: number;
+  balanceAfter: number;
+  runId: string | null;
+  itemId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export const coinTransactionSchema = new Schema<CoinTransactionDoc>(
+  {
+    _id: { type: String, required: true },
+    workspaceId: workspaceIdField,
+    userId: { type: Schema.Types.ObjectId, required: true },
+    at: { type: Date, required: true },
+    kind: { type: String, enum: ['run3d', 'simple', 'purchase'], required: true },
+    amount: { type: Number, required: true },
+    balanceAfter: { type: Number, required: true, min: 0 },
+    runId: { type: String, default: null },
+    itemId: { type: String, default: null },
+  },
+  { ...baseSchemaOptions, collection: 'coin_transactions' },
+);
+workspaceIndex(coinTransactionSchema, { userId: 1, at: -1, _id: -1 });

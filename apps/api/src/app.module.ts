@@ -20,6 +20,7 @@ import { ExamsModule } from './modules/exams/exams.module.js';
 import { ScoringModule } from './modules/scoring/scoring.module.js';
 import { ProfileFiguresModule } from './modules/profile/figures.module.js';
 import { ProfileModule } from './modules/profile/profile.module.js';
+import { GameWalletModule } from './modules/game/wallet.module.js';
 
 export type AppConfig = Pick<
   Config,
@@ -62,6 +63,7 @@ export class AppModule {
         ExercisesModule.forRoot({ curriculum, devHelpers }),
         ExamsModule.forRoot({ devHelpers }),
         ProfileFiguresModule,
+        GameWalletModule,
         scoring,
         ProfileModule.forRoot({ scoring, devHelpers }),
         HealthModule,
