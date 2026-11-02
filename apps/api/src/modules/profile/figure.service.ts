@@ -3,20 +3,27 @@ import { InjectModel } from '@nestjs/mongoose';
 import {
   ERROR_CODES,
   type MyFigure,
+  type OwnedFigureItems,
   PROFILE_MESSAGES as M,
   decodeFigure,
   encodeFigure,
   figureRejection,
   figureSchema,
+  storeItem,
+  wornPurchasables,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CLOCK, type Clock } from '../../common/ports/index.js';
 import { scoped } from '../../common/tenancy/scoped.js';
 import { AppError } from '../../errors.js';
+import { OwnedItems } from '../game/owned-items.js';
 import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
 
-/** 011 REQ-16 … REQ-18: the HV's saved chibi figure. Last write wins (AC-17.7); the GV has no access (AC-18.2). */
+/**
+ * 011 REQ-16 … REQ-18: the HV's saved chibi figure. Last write wins (AC-17.7); the GV has no access (AC-18.2). Items sold
+ * in the Store may only be worn when the HV owns them (017's `OwnedItems`, AC-17.4).
+ */
 @Injectable()
 export class FigureService {
   private readonly log = new Logger('profile');
@@ -24,6 +31,7 @@ export class FigureService {
   constructor(
     @InjectModel(PROFILE_MODEL) private readonly profiles: Model<ProfileDoc>,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly owned: OwnedItems,
   ) {}
 
   private key(p: AuthPrincipal) {
@@ -56,6 +64,26 @@ export class FigureService {
       throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, M.figureInvalid, { group, reason });
     }
     const figure = figureSchema.parse(body);
+    const worn = wornPurchasables(figure);
+    if (worn.length > 0) {
+      const owned = await this.owned.ownedIds(p.workspaceId, p.userId);
+      const itemId = worn.find((id) => !owned.has(id));
+      if (itemId) {
+        const group = storeItem(itemId)?.slot ?? 'hat';
+        this.log.warn({
+          action: 'profile.figure.save',
+          result: 'rejected',
+          group,
+          reason: 'notOwned',
+          itemId,
+        });
+        throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, M.figureInvalid, {
+          group,
+          reason: 'notOwned',
+          itemId,
+        });
+      }
+    }
     const now = this.clock.now();
     // Upsert: scoped() has no upsert, so the workspace is put in the filter explicitly (same isolation).
     await this.profiles.updateOne(
@@ -69,6 +97,12 @@ export class FigureService {
     );
     this.log.log({ action: 'profile.figure.save', result: 'ok' });
     return { figure, savedAt: now.toISOString() };
+  }
+
+  /** AC-16.12, AC-18.5: the caller's own items, ids only, in catalogue order (never another HV's). */
+  async items(p: AuthPrincipal): Promise<OwnedFigureItems> {
+    const items = await this.owned.list(p.workspaceId, p.userId);
+    return { itemIds: items.map((i) => i.itemId) };
   }
 
   /** AC-17.2: back to the default figure. */

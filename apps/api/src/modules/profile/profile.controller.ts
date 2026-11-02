@@ -61,6 +61,12 @@ export class FigureController {
     return this.figures.get(p);
   }
 
+  /** "Trang bị của tôi" (AC-16.12): ids of the items the HV owns (017). */
+  @Get('items')
+  items(@CurrentUser() p: AuthPrincipal) {
+    return this.figures.items(p);
+  }
+
   @Put()
   save(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
     return this.figures.save(p, body);
