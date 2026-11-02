@@ -1,9 +1,12 @@
 import {
-  CHIBI_COLORS,
   CHIBI_SLOTS,
   type DrawableFigure,
   PROFILE_MESSAGES as M,
+  WEARABLE_SLOTS,
+  chibiOptionLabel,
+  colorLabel,
   describeFigure,
+  skinLabel,
 } from '@sat/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Icon } from '../../components';
@@ -11,62 +14,76 @@ import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import type { PreviewHandle } from '../chibi/preview-scene';
 import { canWebGL } from '../chibi/webgl';
 
-const label = (slot: keyof typeof CHIBI_SLOTS, id: string) =>
-  CHIBI_SLOTS[slot].options.find((o) => o.id === id)?.label ?? id;
-const color = (id: string) => CHIBI_COLORS.find((c) => c.id === id)?.label ?? id;
+const COLOR_OF = { top: 'topColor', bottom: 'bottomColor', outfit: 'outfitColor' } as const;
 
-/** AC-17.9: what is chosen, in words, when the device cannot draw 3D. */
+/** AC-17.9: what the figure wears, in words, when the device cannot draw 3D. */
 function ChoiceList({ figure }: { figure: DrawableFigure }) {
+  const slots = WEARABLE_SLOTS.filter((s) =>
+    figure.outfit === 'none' ? s !== 'outfit' : s !== 'top' && s !== 'bottom',
+  );
   return (
     <dl className="fg-list">
       <div>
-        <dt>Nhân vật gốc</dt>
-        <dd>{figure.base === 'neutral' ? 'Mặc định' : label('base', figure.base)}</dd>
+        <dt>{CHIBI_SLOTS.base.label}</dt>
+        <dd>{figure.base === 'neutral' ? 'Mặc định' : chibiOptionLabel('base', figure.base)}</dd>
       </div>
       <div>
-        <dt>Tóc</dt>
+        <dt>Màu da</dt>
+        <dd>{skinLabel(figure.skin)}</dd>
+      </div>
+      <div>
+        <dt>{CHIBI_SLOTS.hair.label}</dt>
         <dd>
-          {label('hair', figure.hair)} · {color(figure.hairColor)}
+          {chibiOptionLabel('hair', figure.hair)} · {colorLabel(figure.hairColor)}
         </dd>
       </div>
-      <div>
-        <dt>Nón</dt>
-        <dd>{label('hat', figure.hat)}</dd>
-      </div>
-      <div>
-        <dt>Áo</dt>
-        <dd>
-          {label('top', figure.top)} · {color(figure.topColor)}
-        </dd>
-      </div>
-      <div>
-        <dt>Quần / Váy</dt>
-        <dd>
-          {label('bottom', figure.bottom)} · {color(figure.bottomColor)}
-        </dd>
-      </div>
-      <div>
-        <dt>Phụ kiện</dt>
-        <dd>{label('accessory', figure.accessory)}</dd>
-      </div>
-      <div>
-        <dt>Giày dép</dt>
-        <dd>{label('shoes', figure.shoes)}</dd>
-      </div>
+      {slots.map((slot) => {
+        const key =
+          slot === 'top' || slot === 'bottom' || slot === 'outfit' ? COLOR_OF[slot] : null;
+        return (
+          <div key={slot}>
+            <dt>{CHIBI_SLOTS[slot].label}</dt>
+            <dd>
+              {chibiOptionLabel(slot, figure[slot])}
+              {key ? ` · ${colorLabel(figure[key])}` : ''}
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
 
+const mark = (name: string) => {
+  if (typeof performance !== 'undefined' && typeof performance.mark === 'function')
+    performance.mark(name);
+};
+
 /**
- * The 3D preview of "Nhân vật của tôi" (AC-16.1, AC-16.4, AC-16.6): three.js is loaded only here. The wrapper is an image
- * whose text alternative lists the figure (NFR-10); without WebGL the choices are listed instead (AC-17.9).
+ * The 3D figure of "Nhân vật của tôi" (011 REQ-16): three.js is loaded only here. The stage is an image whose text
+ * alternative lists the visible figure (NFR-10); without WebGL the choices are listed instead (AC-17.9). `interactive`
+ * (the modal) adds dragging and "Xoay trái" / "Xoay phải" (AC-16.6); the S10 area is display-only (AC-16.1) and stops its
+ * loop while `running` is false (the modal is open). Still under reduced motion (AC-16.16).
  */
-export function FigurePreview({ figure }: { figure: DrawableFigure }) {
+export function FigurePreview({
+  figure,
+  interactive = false,
+  running = true,
+  readyMark,
+}: {
+  figure: DrawableFigure;
+  interactive?: boolean;
+  running?: boolean;
+  /** Performance mark set once the figure is first drawn (NFR-9). */
+  readyMark?: string;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<PreviewHandle | null>(null);
   const still = usePrefersReducedMotion();
   const [failed, setFailed] = useState(false);
   const first = useRef(figure);
+  const runningRef = useRef(running);
+  const markRef = useRef(readyMark);
   const stage = canWebGL() && !failed;
 
   useEffect(() => {
@@ -75,7 +92,10 @@ export function FigurePreview({ figure }: { figure: DrawableFigure }) {
     let gone = false;
     import('../chibi/preview-scene')
       .then((m) => {
-        if (!gone) handle.current = m.mountPreview(el, first.current, { animate: !still });
+        if (gone) return;
+        handle.current = m.mountPreview(el, first.current, { animate: !still, interactive });
+        handle.current.setRunning(runningRef.current);
+        if (markRef.current) mark(markRef.current);
       })
       .catch(() => {
         if (!gone) setFailed(true);
@@ -85,12 +105,17 @@ export function FigurePreview({ figure }: { figure: DrawableFigure }) {
       handle.current?.dispose();
       handle.current = null;
     };
-  }, [still, stage]);
+  }, [still, stage, interactive]);
 
   useEffect(() => {
     first.current = figure;
     handle.current?.setFigure(figure);
   }, [figure]);
+
+  useEffect(() => {
+    runningRef.current = running;
+    handle.current?.setRunning(running);
+  }, [running]);
 
   if (!stage)
     return (
@@ -104,16 +129,18 @@ export function FigurePreview({ figure }: { figure: DrawableFigure }) {
       <div className="fg-stage" role="img" aria-label={describeFigure(figure)}>
         <div ref={host} className="fg-canvas" />
       </div>
-      <div className="fg-turn">
-        <Button variant="ghost" size="sm" onClick={() => handle.current?.rotateBy(-Math.PI / 4)}>
-          <Icon name="back" size={16} />
-          Xoay trái
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => handle.current?.rotateBy(Math.PI / 4)}>
-          Xoay phải
-          <Icon name="fwd" size={16} />
-        </Button>
-      </div>
+      {interactive && (
+        <div className="fg-turn">
+          <Button variant="ghost" size="sm" onClick={() => handle.current?.rotateBy(-Math.PI / 4)}>
+            <Icon name="back" size={16} />
+            Xoay trái
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => handle.current?.rotateBy(Math.PI / 4)}>
+            Xoay phải
+            <Icon name="fwd" size={16} />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

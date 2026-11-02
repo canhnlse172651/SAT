@@ -4,6 +4,7 @@ import {
   type DrawableFigure,
   PROFILE_MESSAGES as M,
   myFigureSchema,
+  ownedFigureItemsSchema,
 } from '@sat/shared';
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
@@ -14,10 +15,13 @@ interface FigureState {
   status: Status;
   /** The saved figure; null = the HV uses the default figure. */
   saved: ChibiFigure | null;
-  /** What the preview shows (unsaved choices). */
+  /** What the modal's preview shows (unsaved choices). */
   draft: DrawableFigure;
   busy: boolean;
+  /** "Trang bị của tôi": ids of the items the HV owns (017), fresh at every opening (AC-16.12, AC-17.10). */
+  items: { status: Status; ids: readonly string[] };
   load: () => Promise<void>;
+  loadItems: () => Promise<void>;
   setDraft: (f: DrawableFigure) => void;
   /** AC-16.8 */
   discard: () => void;
@@ -27,15 +31,17 @@ interface FigureState {
   reset: () => Promise<string | null>;
 }
 
+/** AC-17.4 (refused: invalid choice or an item not owned) vs AC-17.5 (network / server). */
 const failure = (err: unknown): string =>
   err instanceof ApiError && err.status === 400 ? M.figureInvalid : M.figureSaveFailed;
 
-/** 011 "Nhân vật của tôi" (REQ-16, REQ-17). */
+/** 011 "Nhân vật của tôi" (REQ-16, REQ-17): one store for the S10 area and the modal, so a save shows at once. */
 export const useFigureStore = create<FigureState>()((set, get) => ({
   status: 'idle',
   saved: null,
   draft: DEFAULT_FIGURE,
   busy: false,
+  items: { status: 'idle', ids: [] },
   load: async () => {
     set({ status: 'loading' });
     try {
@@ -43,6 +49,15 @@ export const useFigureStore = create<FigureState>()((set, get) => ({
       set({ status: 'ok', saved: r.figure, draft: r.figure ?? DEFAULT_FIGURE });
     } catch {
       set({ status: 'error' });
+    }
+  },
+  loadItems: async () => {
+    set((s) => ({ items: { status: 'loading', ids: s.items.ids } }));
+    try {
+      const r = ownedFigureItemsSchema.parse(await apiRequest<unknown>('/me/figure/items'));
+      set({ items: { status: 'ok', ids: r.itemIds } });
+    } catch {
+      set({ items: { status: 'error', ids: [] } });
     }
   },
   setDraft: (draft) => set({ draft }),
@@ -57,6 +72,7 @@ export const useFigureStore = create<FigureState>()((set, get) => ({
       set({ busy: false, saved: r.figure, draft: r.figure ?? DEFAULT_FIGURE });
       return null;
     } catch (err) {
+      // AC-17.5: the unsaved choices stay on the preview
       set({ busy: false });
       return failure(err);
     }
