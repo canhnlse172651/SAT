@@ -1,4 +1,5 @@
 import {
+  GAME_MESSAGES,
   STORE_TABS,
   type StoreItemDto,
   WARDROBE_PATH,
@@ -8,44 +9,66 @@ import {
   storeItem,
   wear,
 } from '@sat/shared';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { BottomSheet, Button, Dialog } from '../../components';
+import { BottomSheet, Button, ConfirmDialog, Dialog } from '../../components';
+import { SCREENS } from '../../app/screens';
 import { useMediaQuery } from '../../lib/use-media-query';
 import { ChibiStage } from '../chibi/ChibiStage';
-import { STORE_TEXT } from './store-store';
+import { STORE_TEXT, useStoreStore } from './store-store';
+
+const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
+const xu = (n: number) => `${formatNumber(n)} xu`;
 
 /**
- * AC-9.3, AC-9.4, AC-9.6, AC-10.3: an item's detail — the HV's own figure trying it on (never saved), name, group, price,
- * the "Cao cấp" label, and "Mua · {p} xu", or "Đã sở hữu" with "Mặc trong Nhân vật của tôi". A bottom sheet on phones,
- * a dialog from 1024 px. `actions` (buying) is filled in by the purchase flow.
+ * An item's detail on S24 (017 AC-9.3, AC-9.4, AC-9.6, AC-10.1 – AC-10.9): the HV's own figure trying it on (never
+ * saved), name, group, price, "Cao cấp"; buying through "Mua {tên món}?" (one requestId per confirmation, reused on a
+ * retry); "Đã mua {tên món}." + "Mặc ngay"; "Cần thêm {p − n} xu" while the balance is short. A bottom sheet on phones,
+ * a dialog from 1024 px.
  */
-export function ItemDetail({
-  item,
-  figureCode,
-  onClose,
-  onBuy,
-  actions,
-}: {
-  item: StoreItemDto | null;
-  figureCode: string | null;
-  onClose: () => void;
-  onBuy: (item: StoreItemDto) => void;
-  /** Extra content under the price (refusals, "Cần thêm … xu"). */
-  actions?: ReactNode;
-}) {
+export function ItemDetail({ itemId, onClose }: { itemId: string | null; onClose: () => void }) {
   const wide = useMediaQuery('(min-width: 1024px)');
   const navigate = useNavigate();
+  const catalogue = useStoreStore((s) => s.catalogue);
+  const purchase = useStoreStore((s) => s.purchase);
+  const item: StoreItemDto | null = catalogue?.items.find((i) => i.id === itemId) ?? null;
+  const [confirm, setConfirm] = useState<string | null>(null); // the requestId of the open confirmation
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [bought, setBought] = useState<string | null>(null);
   const tried = useMemo(() => {
-    const base = drawableOf(figureCode);
-    const def = item ? storeItem(item.id) : null;
+    const base = drawableOf(catalogue?.figure ?? null);
+    const def = itemId ? storeItem(itemId) : null;
     // AC-9.3: the item replaces what is worn in its group (an outfit replaces top and bottom)
     return def ? wear(base, def.slot, def.option) : base;
-  }, [figureCode, item]);
-  if (!item) return null;
+  }, [catalogue?.figure, itemId]);
+  if (!item || !catalogue) return null;
 
   const name = itemName(item.id);
   const group = STORE_TABS.find((t) => t.slot === item.slot)?.label ?? '';
+  const short = item.price - catalogue.balance;
+  const close = () => {
+    setConfirm(null);
+    setMessage(null);
+    setBought(null);
+    onClose();
+  };
+  const buy = async () => {
+    if (!confirm) return;
+    setBusy(true);
+    const r = await purchase(item.id, item.price, confirm);
+    setBusy(false);
+    if (r.ok) {
+      setConfirm(null);
+      setMessage(null);
+      setBought(name);
+      return;
+    }
+    setMessage(r.message);
+    // a refusal ends this confirmation; a lost connection keeps it (and its requestId) for "Mua" again (AC-10.8, AC-10.9)
+    if (!r.retry) setConfirm(null);
+  };
+
   const body = (
     <div className="store-detail">
       <ChibiStage figure={tried} height={240} />
@@ -59,29 +82,69 @@ export function ItemDetail({
         </div>
         <div>
           <dt>Giá</dt>
-          <dd>{formatNumber(item.price)} xu</dd>
+          <dd>{xu(item.price)}</dd>
         </div>
       </dl>
-      {item.owned ? (
+      {bought ? (
+        <div className="store-detail__done" role="status">
+          <p>{GAME_MESSAGES.purchased(bought)}</p>
+          <p className="small">{GAME_MESSAGES.balance(catalogue.balance)}</p>
+          <Button onClick={() => void navigate(WARDROBE_PATH)}>Mặc ngay</Button>
+        </div>
+      ) : item.owned ? (
         <>
           <p className="store-detail__owned">{STORE_TEXT.owned}</p>
           <Button variant="outline" onClick={() => void navigate(WARDROBE_PATH)}>
             Mặc trong Nhân vật của tôi
           </Button>
         </>
+      ) : short > 0 ? (
+        <>
+          <Button disabled>Cần thêm {xu(short)}</Button>
+          <p className="small">{STORE_TEXT.earnMore}</p>
+          <Button variant="outline" onClick={() => void navigate(GAME_PATH)}>
+            Chơi ngay
+          </Button>
+        </>
       ) : (
-        <Button onClick={() => onBuy(item)}>Mua · {formatNumber(item.price)} xu</Button>
+        <Button
+          onClick={() => {
+            setMessage(null);
+            setConfirm(crypto.randomUUID());
+          }}
+        >
+          Mua · {xu(item.price)}
+        </Button>
       )}
-      {actions}
+      {message && (
+        <p className="err-msg" role="alert">
+          {message}
+        </p>
+      )}
     </div>
   );
-  return wide ? (
-    <Dialog open onClose={onClose} title={name}>
-      {body}
-    </Dialog>
-  ) : (
-    <BottomSheet open onClose={onClose} title={name}>
-      {body}
-    </BottomSheet>
+
+  return (
+    <>
+      {wide ? (
+        <Dialog open onClose={close} title={name}>
+          {body}
+        </Dialog>
+      ) : (
+        <BottomSheet open onClose={close} title={name}>
+          {body}
+        </BottomSheet>
+      )}
+      <ConfirmDialog
+        open={confirm !== null}
+        title={`Mua ${name}?`}
+        message={`Giá: ${xu(item.price)} · Số xu còn lại sau khi mua: ${xu(catalogue.balance - item.price)}.`}
+        confirmLabel="Mua"
+        cancelLabel="Hủy"
+        loading={busy}
+        onConfirm={() => void buy()}
+        onCancel={() => setConfirm(null)}
+      />
+    </>
   );
 }

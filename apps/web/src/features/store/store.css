@@ -96,3 +96,11 @@
   color: var(--st-done);
   font-weight: 700;
 }
+.store-detail__done {
+  display: grid;
+  gap: var(--sp-2);
+}
+.store-detail__done p {
+  margin: 0;
+  font-weight: 600;
+}
