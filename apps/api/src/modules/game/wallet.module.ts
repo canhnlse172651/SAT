@@ -7,6 +7,7 @@ import {
   gameWalletSchema,
 } from './wallet.model.js';
 import { GamePurge } from './game-purge.js';
+import { GAME_RUN_MODEL, gameRunSchema } from './runs.model.js';
 import { OwnedItems } from './owned-items.js';
 import { WalletService } from './wallet.service.js';
 
@@ -17,6 +18,7 @@ import { WalletService } from './wallet.service.js';
     MongooseModule.forFeature([
       { name: GAME_WALLET_MODEL, schema: gameWalletSchema },
       { name: COIN_TRANSACTION_MODEL, schema: coinTransactionSchema },
+      { name: GAME_RUN_MODEL, schema: gameRunSchema },
     ]),
   ],
   providers: [WalletService, OwnedItems, GamePurge],
