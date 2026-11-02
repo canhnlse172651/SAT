@@ -268,4 +268,36 @@ export class WalletService {
       return { state: next.owned.length === state.owned.length ? null : next, result: null };
     });
   }
+
+  /**
+   * Dev / test only (`POST /api/dev/game/wallet`, registered with `devHelpers`): QA preconditions. Sets the balance,
+   * today's earnings and the record directly and adds owned items as conversion gifts — no ledger row; open runs, start
+   * times and the outbox are untouched (analysis F13). Returns the time from which money invariants are measured.
+   */
+  async devSet(
+    workspaceId: string,
+    userId: string,
+    input: {
+      balance?: number;
+      earnedToday?: number;
+      best?: number | null;
+      owned?: readonly string[];
+    },
+  ): Promise<{ wallet: WalletSummary; setAt: string }> {
+    const now = this.clock.now();
+    const at = now.getTime();
+    const today = vnDayKey(now);
+    await this.transact<null>(workspaceId, userId, (state) => {
+      let next: WalletState = { ...state };
+      if (input.balance !== undefined) next.balance = input.balance;
+      if (input.best !== undefined) next.best = input.best;
+      if (input.earnedToday !== undefined) {
+        const others = next.days.filter((d) => d.day !== today);
+        next.days = [...others, { day: today, earned: input.earnedToday }];
+      }
+      if (input.owned?.length) next = applyConversionGifts(next, { itemIds: input.owned, at });
+      return { state: next, result: null };
+    });
+    return { wallet: await this.summary(workspaceId, userId), setAt: now.toISOString() };
+  }
 }
