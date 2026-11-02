@@ -104,3 +104,38 @@ describe('011 AC-13.2: a dot on "Tài khoản" while a photo removal is unread',
     expect(await within(nav).findByRole('link', { name: 'Tài khoản' })).toBeInTheDocument();
   });
 });
+
+const outbox = vi.hoisted(() => ({ stop: vi.fn(), start: vi.fn() }));
+vi.mock('../features/game/outbox', () => ({
+  startOutbox: (userId: string) => {
+    outbox.start(userId);
+    return outbox.stop;
+  },
+}));
+
+describe('017 game result outbox', () => {
+  afterEach(() => {
+    outbox.start.mockClear();
+    outbox.stop.mockClear();
+    vi.unstubAllGlobals();
+  });
+
+  it('[017:AC-7.7] starts the outbox of the signed-in HV once per session', async () => {
+    stubFetch({ 'GET /api/me/profile/notice': { body: { removedNotice: null } } });
+    const { router } = renderRoutes(
+      [{ element: <StudentShell />, children: [{ path: '*', element: page }] }],
+      { route: '/hv', session: { role: 'HV' } },
+    );
+    await vi.waitFor(() => expect(outbox.start).toHaveBeenCalledWith('u1'));
+    await router.navigate('/hv/ho-so');
+    await screen.findByRole('navigation', { name: 'Thanh tab' });
+    expect(outbox.start).toHaveBeenCalledTimes(1);
+  });
+
+  it('[017:AC-7.7] does not start it without a signed-in HV', async () => {
+    stubFetch({});
+    renderRoutes([{ path: '*', element: page }], { route: '/x', session: { role: 'GV' } });
+    await screen.findByText('Nội dung trang');
+    expect(outbox.start).not.toHaveBeenCalled();
+  });
+});
