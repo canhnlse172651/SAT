@@ -167,7 +167,11 @@ describe('011 ownedFigureItemsSchema (GET /api/me/figure/items)', () => {
     expect(ownedFigureItemsSchema.safeParse({ itemIds: ['hat:crown', 'hat:crown'] }).success).toBe(
       false,
     );
-    const many = Array.from({ length: 29 }, (_, i) => `hat:opt${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`);
+    const many = Array.from(
+      { length: 29 },
+      (_, i) =>
+        `hat:opt${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`,
+    );
     expect(ownedFigureItemsSchema.safeParse({ itemIds: many }).success).toBe(false);
     expect(ownedFigureItemsSchema.safeParse({ itemIds: many.slice(0, 28) }).success).toBe(true);
   });
@@ -189,13 +193,25 @@ describe('011 figureRejectionSchema (400 details of PUT /api/me/figure)', () => 
   });
 
   it('[011:AC-17.4] accepts every group of a save, including skin', () => {
-    for (const group of ['base', 'skin', 'hair', 'hat', 'top', 'bottom', 'outfit', 'accessory', 'shoes']) {
+    for (const group of [
+      'base',
+      'skin',
+      'hair',
+      'hat',
+      'top',
+      'bottom',
+      'outfit',
+      'accessory',
+      'shoes',
+    ]) {
       expect(figureRejectionSchema.safeParse({ group, reason: 'invalid' }).success).toBe(true);
     }
   });
 
   it('[011:AC-17.4] rejects an unknown group or reason, or a missing field', () => {
-    expect(figureRejectionSchema.safeParse({ group: 'cape', reason: 'invalid' }).success).toBe(false);
+    expect(figureRejectionSchema.safeParse({ group: 'cape', reason: 'invalid' }).success).toBe(
+      false,
+    );
     expect(figureRejectionSchema.safeParse({ group: 'hat', reason: 'broken' }).success).toBe(false);
     expect(figureRejectionSchema.safeParse({ reason: 'invalid' }).success).toBe(false);
     expect(figureRejectionSchema.safeParse({ group: 'hat' }).success).toBe(false);

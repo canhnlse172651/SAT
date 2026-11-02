@@ -245,7 +245,9 @@ describe('017 routes: S22 / S23 / S24 / T28', () => {
       stubFetch({});
       const { router } = open(path, hv);
       expect(byId(id)).toBeDefined();
-      expect(await screen.findByRole('heading', { name: new RegExp(`${id} ${name}`) })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: new RegExp(`${id} ${name}`) }),
+      ).toBeInTheDocument();
       expect(router.state.location.pathname).toBe(path);
     });
   }

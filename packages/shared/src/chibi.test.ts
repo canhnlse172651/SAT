@@ -90,7 +90,8 @@ function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const pick = <T>(r: () => number, list: readonly T[]): T => list[Math.floor(r() * list.length)] as T;
+const pick = <T>(r: () => number, list: readonly T[]): T =>
+  list[Math.floor(r() * list.length)] as T;
 
 function randomFigure(r: () => number): ChibiFigure {
   const outfit = r() < 0.5 ? 'none' : pick(r, ids('outfit').slice(1));
@@ -333,9 +334,21 @@ describe('011 AC-17.4 validation (figureSchema v2)', () => {
     for (const skin of skinIds) {
       expect(figureSchema.safeParse({ ...crowned, skin }).success, skin).toBe(true);
     }
-    for (const slot of ['base', 'hair', 'hat', 'top', 'bottom', 'outfit', 'accessory', 'shoes'] as const) {
+    for (const slot of [
+      'base',
+      'hair',
+      'hat',
+      'top',
+      'bottom',
+      'outfit',
+      'accessory',
+      'shoes',
+    ] as const) {
       for (const id of ids(slot)) {
-        const f = slot === 'outfit' && id !== 'none' ? { ...crowned, outfit: id } : { ...crowned, [slot]: id };
+        const f =
+          slot === 'outfit' && id !== 'none'
+            ? { ...crowned, outfit: id }
+            : { ...crowned, [slot]: id };
         expect(figureSchema.safeParse(f).success, `${slot}:${id}`).toBe(true);
       }
     }
@@ -351,6 +364,7 @@ describe('011 AC-17.4 validation (figureSchema v2)', () => {
   });
 
   const { skin: _skin, ...withoutSkin } = crowned;
+  void _skin;
   it.each([
     ['an unknown hat', { ...crowned, hat: 'cowboy' }, 'hat', 'invalid'],
     ['an unknown colour', { ...crowned, hairColor: 'purple' }, 'hair', 'invalid'],
@@ -473,9 +487,10 @@ describe('011 wearing rules (AC-16.13, AC-16.14, AC-16.20, AC-16.21)', () => {
   it('[011:AC-17.4] every result of the wearing rules is a valid figure (outfit rule kept)', () => {
     for (const f of figures) {
       for (const [slot, option] of allWearables()) {
-        expect(figureSchema.safeParse(wear(f, slot, option)).success, `wear ${slot}:${option}`).toBe(
-          true,
-        );
+        expect(
+          figureSchema.safeParse(wear(f, slot, option)).success,
+          `wear ${slot}:${option}`,
+        ).toBe(true);
         expect(figureSchema.safeParse(takeOff(f, slot)).success, `off ${slot}`).toBe(true);
       }
     }
@@ -533,7 +548,9 @@ describe('011 wearing rules (AC-16.13, AC-16.14, AC-16.20, AC-16.21)', () => {
           expect(figureEquals(twice, f), `${slot}:${option} returns to start`).toBe(true);
         } else {
           displacedCount += 1;
-          expect(figureEquals(twice, f), `${slot}:${option} leaves displaced items off`).toBe(false);
+          expect(figureEquals(twice, f), `${slot}:${option} leaves displaced items off`).toBe(
+            false,
+          );
         }
       }
     }
@@ -570,7 +587,9 @@ describe('011 figureEquals (AC-16.7, V26-31)', () => {
   });
 
   it('[011:AC-16.7] ignores topColor / bottomColor while both wear an outfit', () => {
-    expect(figureEquals(inAoDai, { ...inAoDai, topColor: 'white', bottomColor: 'black' })).toBe(true);
+    expect(figureEquals(inAoDai, { ...inAoDai, topColor: 'white', bottomColor: 'black' })).toBe(
+      true,
+    );
   });
 
   it('[011:AC-16.7] ignores outfitColor while neither wears an outfit', () => {
@@ -597,7 +616,9 @@ describe('011 figureEquals (AC-16.7, V26-31)', () => {
 
   it('[011:AC-16.7] is false when any visible field differs (seeded figures, one field changed at a time)', () => {
     for (const f of sampleFigures(80, 31)) {
-      const hidden = new Set<string>(f.outfit === 'none' ? ['outfitColor'] : ['topColor', 'bottomColor']);
+      const hidden = new Set<string>(
+        f.outfit === 'none' ? ['outfitColor'] : ['topColor', 'bottomColor'],
+      );
       const keys = [
         'base',
         'skin',
@@ -613,7 +634,11 @@ describe('011 figureEquals (AC-16.7, V26-31)', () => {
       ] as const;
       for (const k of keys) {
         const options =
-          k === 'skin' ? skinIds : k.endsWith('Color') ? colorIds : ids(k as keyof typeof CHIBI_SLOTS);
+          k === 'skin'
+            ? skinIds
+            : k.endsWith('Color')
+              ? colorIds
+              : ids(k as keyof typeof CHIBI_SLOTS);
         const other = options.find((o) => o !== f[k]) as string;
         const g = { ...f, [k]: other } as ChibiFigure;
         if (k === 'outfit' && other !== 'none') {
@@ -720,7 +745,9 @@ describe('compact figure code v2 (008 NFR-9, ADR-0011)', () => {
 
   it('[011:AC-19.2] 1,000 seeded v1 codes decode to the same figure as their v2 re-encoding, skin light, outfit none', () => {
     const r = rng(1010);
-    const lists: string[][] = V1_ORDER.map((k) => (k.endsWith('Color') ? colorIds : (V1[k] as string[])));
+    const lists: string[][] = V1_ORDER.map((k) =>
+      k.endsWith('Color') ? colorIds : (V1[k] as string[]),
+    );
     for (let n = 0; n < 1000; n += 1) {
       const idx = lists.map((l) => Math.floor(r() * l.length));
       const v1 = idx.map((i) => i.toString(36)).join('');
@@ -778,7 +805,11 @@ describe('compact figure code v2 (008 NFR-9, ADR-0011)', () => {
     expect(drawableOf(undefined)).toEqual(DEFAULT_FIGURE);
     expect(drawableOf('z000000000')).toEqual(DEFAULT_FIGURE);
     expect(drawableOf(encodeFigure(inAoDai))).toEqual(inAoDai);
-    expect(drawableOf('1545464754')).toMatchObject({ skin: 'light', outfit: 'none', base: 'female' });
+    expect(drawableOf('1545464754')).toMatchObject({
+      skin: 'light',
+      outfit: 'none',
+      base: 'female',
+    });
   });
 });
 

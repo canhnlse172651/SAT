@@ -58,7 +58,10 @@ const EXPECTED: ReadonlyArray<readonly [string, 'regular' | 'premium', number]> 
 ];
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
-const figure = (patch: Partial<DrawableFigure>): DrawableFigure => ({ ...DEFAULT_FIGURE, ...patch });
+const figure = (patch: Partial<DrawableFigure>): DrawableFigure => ({
+  ...DEFAULT_FIGURE,
+  ...patch,
+});
 
 describe('STORE_ITEMS catalogue', () => {
   it('[017:AC-9.2] lists the 28 items of the Store in catalogue order with ids <slot>:<option>', () => {
@@ -75,8 +78,12 @@ describe('STORE_ITEMS catalogue', () => {
 
   it('[017:AC-14.2] has the default prices of §7 (regular 5.400 xu, premium 23.000 xu)', () => {
     for (const [id, , price] of EXPECTED) expect(storeItem(id)?.defaultPrice).toBe(price);
-    expect(sum(STORE_ITEMS.filter((i) => i.tier === 'regular').map((i) => i.defaultPrice))).toBe(5400);
-    expect(sum(STORE_ITEMS.filter((i) => i.tier === 'premium').map((i) => i.defaultPrice))).toBe(23000);
+    expect(sum(STORE_ITEMS.filter((i) => i.tier === 'regular').map((i) => i.defaultPrice))).toBe(
+      5400,
+    );
+    expect(sum(STORE_ITEMS.filter((i) => i.tier === 'premium').map((i) => i.defaultPrice))).toBe(
+      23000,
+    );
   });
 
   it('[017:AC-14.5] keeps every default price an integer inside 10 - 100.000', () => {
@@ -99,7 +106,9 @@ describe('STORE_ITEMS catalogue', () => {
 
   it('[017:AC-9.2] groups items by slot in WEARABLE_SLOTS order (tab order = catalogue order)', () => {
     const slotsInOrder = STORE_ITEMS.map((i) => i.slot).filter((s, n, a) => a.indexOf(s) === n);
-    expect(slotsInOrder).toEqual(WEARABLE_SLOTS.filter((s) => STORE_ITEMS.some((i) => i.slot === s)));
+    expect(slotsInOrder).toEqual(
+      WEARABLE_SLOTS.filter((s) => STORE_ITEMS.some((i) => i.slot === s)),
+    );
   });
 
   it('[017:AC-9.2] looks an item up by id and names it with the chibi.ts label', () => {
@@ -141,7 +150,10 @@ describe('sync guard with chibi.ts v2', () => {
   it('[017:AC-9.2] every STORE_ITEMS id is a purchasable (non-basic) option of chibi.ts', () => {
     for (const item of STORE_ITEMS) {
       const options: readonly { id: string }[] = CHIBI_SLOTS[item.slot].options;
-      expect(options.some((o) => o.id === item.option), item.id).toBe(true);
+      expect(
+        options.some((o) => o.id === item.option),
+        item.id,
+      ).toBe(true);
       expect(isPurchasable(item.slot, item.option), item.id).toBe(true);
       expect(item.option, item.id).not.toBe(CHIBI_BASIC[item.slot]);
     }
@@ -164,9 +176,9 @@ describe('sync guard with chibi.ts v2', () => {
 describe('wornPurchasables', () => {
   it('[017:AC-10.7] is empty for the default figure and for the basic outfit', () => {
     expect(wornPurchasables(DEFAULT_FIGURE)).toEqual([]);
-    expect(wornPurchasables(figure({ skin: 'tan', hair: 'long', hairColor: 'red', topColor: 'pink' }))).toEqual(
-      [],
-    );
+    expect(
+      wornPurchasables(figure({ skin: 'tan', hair: 'long', hairColor: 'red', topColor: 'pink' })),
+    ).toEqual([]);
   });
 
   it('[017:AC-10.7] excludes free parts of every starter figure but lists paid options in catalogue order', () => {
@@ -176,7 +188,13 @@ describe('wornPurchasables', () => {
     const worn = wornPurchasables(
       figure({ shoes: 'boots', hat: 'crown', accessory: 'wings', top: 'hoodie', bottom: 'pants' }),
     );
-    expect(worn).toEqual(['hat:crown', 'top:hoodie', 'bottom:pants', 'accessory:wings', 'shoes:boots']);
+    expect(worn).toEqual([
+      'hat:crown',
+      'top:hoodie',
+      'bottom:pants',
+      'accessory:wings',
+      'shoes:boots',
+    ]);
   });
 
   it('[017:AC-10.7] counts an outfit as one item and nothing for the basic top and bottom', () => {
@@ -201,7 +219,8 @@ describe('storePriceSchema', () => {
   it('[017:AC-14.4] accepts integers from 10 to 100.000 inclusive', () => {
     expect(MIN_STORE_PRICE).toBe(10);
     expect(MAX_STORE_PRICE).toBe(100_000);
-    for (const p of [10, 11, 150, 99_999, 100_000]) expect(storePriceSchema.safeParse(p).success).toBe(true);
+    for (const p of [10, 11, 150, 99_999, 100_000])
+      expect(storePriceSchema.safeParse(p).success).toBe(true);
   });
 
   it('[017:AC-14.5] rejects empty, non-integer, below 10, above 100.000 and non-numeric prices', () => {

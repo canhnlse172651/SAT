@@ -76,7 +76,12 @@ function mulberry32(seed: number) {
   };
 }
 
-function startOk(state: WalletState, runId: string, startedAt: number, level: 1 | 2 = 1): WalletState {
+function startOk(
+  state: WalletState,
+  runId: string,
+  startedAt: number,
+  level: 1 | 2 = 1,
+): WalletState {
   const r = applyRunStart(state, { runId, startedAt, level });
   if (!r.ok) throw new Error(`start refused: ${r.reason}`);
   return r.state;
@@ -84,7 +89,14 @@ function startOk(state: WalletState, runId: string, startedAt: number, level: 1 
 
 function credit(
   state: WalletState,
-  p: { runId: string; at: number; raw: number; day: string; distance?: number | null; kind?: 'run3d' | 'simple' },
+  p: {
+    runId: string;
+    at: number;
+    raw: number;
+    day: string;
+    distance?: number | null;
+    kind?: 'run3d' | 'simple';
+  },
 ) {
   return applyRunCredit(state, {
     runId: p.runId,
@@ -238,7 +250,9 @@ describe('checkRunPlausibility', () => {
   });
   it('[017:AC-12.8] a valid simple run (no answers, 0 coins, no distance, no too-fast stored answer) is ok', () => {
     const stored = [{ tooFast: false }, { tooFast: false }];
-    expect(checkRunPlausibility(runSimple({ storedAnswers: stored }), bodySimple(), now)).toEqual({ ok: true });
+    expect(checkRunPlausibility(runSimple({ storedAnswers: stored }), bodySimple(), now)).toEqual({
+      ok: true,
+    });
   });
 
   it('[017:AC-7.6] tooLong above 3,600,000 ms active; exactly 60 minutes is fine', () => {
@@ -248,7 +262,9 @@ describe('checkRunPlausibility', () => {
       ok: false,
       reason: 'tooLong',
     });
-    expect(checkRunPlausibility(run3d(), body3d({ ...b, activeMs: 3_600_000 }), at)).toEqual({ ok: true });
+    expect(checkRunPlausibility(run3d(), body3d({ ...b, activeMs: 3_600_000 }), at)).toEqual({
+      ok: true,
+    });
   });
   it('[017:AC-7.5] tooManyCoins above 2 coins per active second', () => {
     const base = { activeMs: 10_000, answers: [], distance: 0 };
@@ -256,7 +272,9 @@ describe('checkRunPlausibility', () => {
       ok: false,
       reason: 'tooManyCoins',
     });
-    expect(checkRunPlausibility(run3d(), body3d({ ...base, coins: 20 }), now)).toEqual({ ok: true });
+    expect(checkRunPlausibility(run3d(), body3d({ ...base, coins: 20 }), now)).toEqual({
+      ok: true,
+    });
   });
   it('[017:NFR-5] tooFarDistance above the speed profile', () => {
     const base = { activeMs: 60_000, coins: 0, answers: [] };
@@ -265,7 +283,9 @@ describe('checkRunPlausibility', () => {
       ok: false,
       reason: 'tooFarDistance',
     });
-    expect(checkRunPlausibility(run3d(), body3d({ ...base, distance: limit }), now)).toEqual({ ok: true });
+    expect(checkRunPlausibility(run3d(), body3d({ ...base, distance: limit }), now)).toEqual({
+      ok: true,
+    });
   });
   it('[017:AC-7.5] unknownQuestion when an answer refers to a question the run never got', () => {
     const answers = [
@@ -301,15 +321,29 @@ describe('checkRunPlausibility', () => {
     const answers = Array.from({ length: 145 }, (_, i) => ({ i, choice: 0 }));
     const at = S + 2 * H;
     const base = { activeMs: 3_600_000, coins: 0, distance: 0 };
-    expect(checkRunPlausibility(run3d({ questionCount: 150 }), body3d({ ...base, answers }), at)).toEqual({
+    expect(
+      checkRunPlausibility(run3d({ questionCount: 150 }), body3d({ ...base, answers }), at),
+    ).toEqual({
       ok: false,
       reason: 'tooManyQuestions',
     });
     expect(
-      checkRunPlausibility(run3d({ questionCount: 150 }), body3d({ ...base, answers: answers.slice(0, 144) }), at),
+      checkRunPlausibility(
+        run3d({ questionCount: 150 }),
+        body3d({ ...base, answers: answers.slice(0, 144) }),
+        at,
+      ),
     ).toEqual({ ok: true });
-    const early = body3d({ activeMs: 14_000, coins: 0, distance: 0, answers: [{ i: 0, choice: 0 }] });
-    expect(checkRunPlausibility(run3d(), early, now)).toEqual({ ok: false, reason: 'tooManyQuestions' });
+    const early = body3d({
+      activeMs: 14_000,
+      coins: 0,
+      distance: 0,
+      answers: [{ i: 0, choice: 0 }],
+    });
+    expect(checkRunPlausibility(run3d(), early, now)).toEqual({
+      ok: false,
+      reason: 'tooManyQuestions',
+    });
   });
   it('[017:AC-7.9] tooFast when any stored simple answer arrived under 1.5 s after the previous one', () => {
     const stored = [{ tooFast: false }, { tooFast: true }, { tooFast: false }];
@@ -321,7 +355,9 @@ describe('checkRunPlausibility', () => {
   it('[017:AC-12.8] modeMismatch: simple body with answers, coins or a distance; 3D body without a distance', () => {
     const r = runSimple();
     const reason = { ok: false, reason: 'modeMismatch' };
-    expect(checkRunPlausibility(r, bodySimple({ answers: [{ i: 0, choice: 1 }] }), now)).toEqual(reason);
+    expect(checkRunPlausibility(r, bodySimple({ answers: [{ i: 0, choice: 1 }] }), now)).toEqual(
+      reason,
+    );
     expect(checkRunPlausibility(r, bodySimple({ coins: 3 }), now)).toEqual(reason);
     expect(checkRunPlausibility(r, bodySimple({ distance: 10 }), now)).toEqual(reason);
     expect(checkRunPlausibility(run3d(), body3d({ distance: null }), now)).toEqual(reason);
@@ -333,11 +369,16 @@ describe('checkRunPlausibility', () => {
       ok: false,
       reason: 'endedInFuture',
     });
-    expect(checkRunPlausibility(run3d(), body3d({ ...base, activeMs: 60_000 }), at)).toEqual({ ok: true });
+    expect(checkRunPlausibility(run3d(), body3d({ ...base, activeMs: 60_000 }), at)).toEqual({
+      ok: true,
+    });
   });
   it('[017:AC-7.11] tooLate 25 h + 1 ms after the start, not at exactly 25 h', () => {
     const b = body3d({ activeMs: 60_000, coins: 0, distance: 0, answers: [] });
-    expect(checkRunPlausibility(run3d(), b, S + 25 * H + 1)).toEqual({ ok: false, reason: 'tooLate' });
+    expect(checkRunPlausibility(run3d(), b, S + 25 * H + 1)).toEqual({
+      ok: false,
+      reason: 'tooLate',
+    });
     expect(checkRunPlausibility(run3d(), b, S + 25 * H)).toEqual({ ok: true });
     expect(checkRunPlausibility(run3d(), b, S + 25 * H - 1)).toEqual({ ok: true });
   });
@@ -364,12 +405,16 @@ describe('request schemas (loose bounds — F03)', () => {
 
   it('[017:AC-7.6] accepts a normal result body', () => {
     expect(runResultRequestSchema.safeParse(body()).success).toBe(true);
-    expect(runResultRequestSchema.safeParse(body({ distance: null, coins: 0, answers: [] })).success).toBe(true);
+    expect(
+      runResultRequestSchema.safeParse(body({ distance: null, coins: 0, answers: [] })).success,
+    ).toBe(true);
   });
   it('[017:NFR-5] activeMs 3,600,001 and 145 answers pass validation (the plausibility check refuses them with 422)', () => {
     expect(runResultRequestSchema.safeParse(body({ activeMs: 3_600_001 })).success).toBe(true);
     expect(runResultRequestSchema.safeParse(body({ answers: answers(145) })).success).toBe(true);
-    expect(runResultRequestSchema.safeParse(body({ coins: 1_000_000, distance: 1_000_000 })).success).toBe(true);
+    expect(
+      runResultRequestSchema.safeParse(body({ coins: 1_000_000, distance: 1_000_000 })).success,
+    ).toBe(true);
   });
   it('[017:NFR-5] 1,000 answers pass, 1,001 answers fail', () => {
     expect(runResultRequestSchema.safeParse(body({ answers: answers(1000) })).success).toBe(true);
@@ -386,17 +431,21 @@ describe('request schemas (loose bounds — F03)', () => {
       { answers: [{ i: 0, choice: -1 }] },
       { answers: [{ i: 0, choice: 3 }] },
     ]) {
-      expect(runResultRequestSchema.safeParse(body(over)).success, JSON.stringify(over)).toBe(false);
+      expect(runResultRequestSchema.safeParse(body(over)).success, JSON.stringify(over)).toBe(
+        false,
+      );
     }
   });
   it('[017:NFR-5] unknown fields, bad enum, non-uuid submissionId and missing fields fail (strict body)', () => {
     expect(runResultRequestSchema.safeParse(body({ credited: 999 })).success).toBe(false);
     expect(runResultRequestSchema.safeParse(body({ endReason: 'won' })).success).toBe(false);
     expect(runResultRequestSchema.safeParse(body({ submissionId: 'abc' })).success).toBe(false);
-    expect(runResultRequestSchema.safeParse(body({ answers: [{ i: 0, choice: 0, correct: true }] })).success).toBe(
-      false,
-    );
+    expect(
+      runResultRequestSchema.safeParse(body({ answers: [{ i: 0, choice: 0, correct: true }] }))
+        .success,
+    ).toBe(false);
     const { coins: _coins, ...missing } = body();
+    void _coins;
     expect(runResultRequestSchema.safeParse(missing).success).toBe(false);
   });
   it('[017:AC-12.8] answer request: i up to 1000, choice 0..2, strict', () => {
@@ -410,12 +459,22 @@ describe('request schemas (loose bounds — F03)', () => {
     expect(answerRequestSchema.safeParse({ ...ok, correct: true }).success).toBe(false);
   });
   it('[017:AC-1.1] start request: mode 3d | simple, HSK band, sound flag, strict', () => {
-    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 1, sound: true }).success).toBe(true);
-    expect(startRunRequestSchema.safeParse({ mode: 'simple', level: '7-9', sound: false }).success).toBe(true);
-    expect(startRunRequestSchema.safeParse({ mode: 'fast', level: 1, sound: true }).success).toBe(false);
-    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 8, sound: true }).success).toBe(false);
+    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 1, sound: true }).success).toBe(
+      true,
+    );
+    expect(
+      startRunRequestSchema.safeParse({ mode: 'simple', level: '7-9', sound: false }).success,
+    ).toBe(true);
+    expect(startRunRequestSchema.safeParse({ mode: 'fast', level: 1, sound: true }).success).toBe(
+      false,
+    );
+    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 8, sound: true }).success).toBe(
+      false,
+    );
     expect(startRunRequestSchema.safeParse({ mode: '3d', level: 1 }).success).toBe(false);
-    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 1, sound: true, coins: 5 }).success).toBe(false);
+    expect(
+      startRunRequestSchema.safeParse({ mode: '3d', level: 1, sound: true, coins: 5 }).success,
+    ).toBe(false);
   });
   it('[017:AC-12.8] the simple-mode question carries no correct answer and no word (strict)', () => {
     const q = {
@@ -435,7 +494,9 @@ describe('request schemas (loose bounds — F03)', () => {
 describe('GAME_MESSAGES and GAME_ERROR_CODES (exact spec wording)', () => {
   it('[017:AC-1.5] the S13 card shows the name and description only', () => {
     expect(GAME_MESSAGES.cardName).toBe('Trò chơi');
-    expect(GAME_MESSAGES.cardDescription).toBe('Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu.');
+    expect(GAME_MESSAGES.cardDescription).toBe(
+      'Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu.',
+    );
   });
   it('[017:AC-7.6] [017:AC-7.9] [017:AC-7.11] one refusal text for forged, too fast and too late results', () => {
     expect(GAME_MESSAGES.notRecorded).toBe('Không ghi nhận được kết quả lượt chơi này.');
@@ -450,7 +511,9 @@ describe('GAME_MESSAGES and GAME_ERROR_CODES (exact spec wording)', () => {
   });
   it('[017:AC-7.1] [017:AC-7.3] credited line, plain and capped', () => {
     expect(GAME_MESSAGES.credited(72)).toBe('Được cộng: 72 xu');
-    expect(GAME_MESSAGES.creditedCapped(20, 300)).toBe('Được cộng: 20 xu (đã đạt giới hạn 300 xu hôm nay)');
+    expect(GAME_MESSAGES.creditedCapped(20, 300)).toBe(
+      'Được cộng: 20 xu (đã đạt giới hạn 300 xu hôm nay)',
+    );
   });
   it('[017:AC-7.4] daily cap reached on S22', () => {
     expect(GAME_MESSAGES.dailyCapReached(300)).toBe(
@@ -508,7 +571,9 @@ describe('applyRunStart', () => {
     expect(freed.startTimes).not.toContain(S);
     expect(freed.startTimes).toContain(S + H + 1);
     // the next one is refused again until the second-oldest leaves
-    expect(applyRunStart(freed, { runId: 'y', startedAt: S + H + 2, level: 1 })).toMatchObject({ ok: false });
+    expect(applyRunStart(freed, { runId: 'y', startedAt: S + H + 2, level: 1 })).toMatchObject({
+      ok: false,
+    });
     expect(startOk(freed, 'y', S + 1000 + H + 1).startTimes).toHaveLength(120);
   });
   it('[017:AC-7.10] refusal reads no clock: a start long after the window is always accepted', () => {
@@ -525,13 +590,24 @@ describe('applyRunCredit', () => {
 
   it('[017:AC-7.1] credits the run once: balance, day total, record, outcome and one ledger row', () => {
     const state = startOk(emptyWallet(), 'r1', S);
-    const { state: next, outcome } = credit(state, { runId: 'r1', at: S + MIN, raw: 72, day, distance: 860 });
+    const { state: next, outcome } = credit(state, {
+      runId: 'r1',
+      at: S + MIN,
+      raw: 72,
+      day,
+      distance: 860,
+    });
     expect(next.balance).toBe(72);
     expect(next.days).toContainEqual({ day, earned: 72 });
     expect(next.best).toBe(860);
     expect(next.openRuns).toEqual([]);
     expect(outcome).toEqual({ raw: 72, credited: 72, capped: false, newRecord: true });
-    expect(next.recent).toContainEqual({ runId: 'r1', credited: 72, capped: false, newRecord: true });
+    expect(next.recent).toContainEqual({
+      runId: 'r1',
+      credited: 72,
+      capped: false,
+      newRecord: true,
+    });
     expect(next.pending).toHaveLength(1);
     expect(next.pending[0]).toMatchObject({
       id: 'r1',
@@ -547,7 +623,13 @@ describe('applyRunCredit', () => {
     const first = credit(state, { runId: 'r1', at: S + MIN, raw: 40, day, distance: 100 });
     state = first.state;
     for (let k = 0; k < 4; k++) {
-      const again = credit(deepFreeze(state), { runId: 'r1', at: S + MIN * (2 + k), raw: 40, day, distance: 100 });
+      const again = credit(deepFreeze(state), {
+        runId: 'r1',
+        at: S + MIN * (2 + k),
+        raw: 40,
+        day,
+        distance: 100,
+      });
       expect(again.state.balance).toBe(40);
       expect(again.state.pending).toHaveLength(1);
       expect(again.outcome).toEqual(first.outcome);
@@ -597,7 +679,14 @@ describe('applyRunCredit', () => {
     const lower = credit(state, { runId: 'b', at: S + MIN, raw: 10, day, distance: 300 });
     expect(lower.outcome?.newRecord).toBe(false);
     expect(lower.state.best).toBe(500);
-    const simple = credit(lower.state, { runId: 'c', at: S + MIN, raw: 10, day, distance: null, kind: 'simple' });
+    const simple = credit(lower.state, {
+      runId: 'c',
+      at: S + MIN,
+      raw: 10,
+      day,
+      distance: null,
+      kind: 'simple',
+    });
     expect(simple.state.best).toBe(500);
     expect(simple.outcome?.newRecord).toBe(false);
     expect(simple.state.pending.at(-1)).toMatchObject({ kind: 'simple' });
@@ -633,7 +722,12 @@ describe('applyRunCredit', () => {
     let state = emptyWallet();
     for (let k = 0; k < 25; k++) {
       state = startOk(state, `r${k}`, S + k * 1000);
-      state = credit(state, { runId: `r${k}`, at: S + k * 1000 + MIN, raw: 1, day: vnDayKey(S) }).state;
+      state = credit(state, {
+        runId: `r${k}`,
+        at: S + k * 1000 + MIN,
+        raw: 1,
+        day: vnDayKey(S),
+      }).state;
     }
     expect(state.recent).toHaveLength(20);
     expect(state.recent.map((e) => e.runId)).toContain('r24');
@@ -659,7 +753,10 @@ describe('pruneOpenRuns', () => {
     const now = S + 26 * H + 1;
     const cutoff = now - GAME_RULES.pruneAgeMs;
     const state = deepFreeze(build());
-    expect(pruneOpenRuns(state, { cutoff, keep: [] }).openRuns.map((e) => e.runId)).toEqual(['edge', 'new']);
+    expect(pruneOpenRuns(state, { cutoff, keep: [] }).openRuns.map((e) => e.runId)).toEqual([
+      'edge',
+      'new',
+    ]);
     const kept = pruneOpenRuns(state, { cutoff, keep: ['old'] });
     expect(kept.openRuns.map((e) => e.runId)).toEqual(['old', 'edge', 'new']);
   });
@@ -699,7 +796,10 @@ describe('boundary interleaving "accept ‖ prune" (data-model §3, precondition
         expect(checkRunPlausibility(run, body, a)).toEqual({ ok: true });
         // settleStuck read p and keep = ∅ BEFORE the acceptance, then pruned
         const p = a + off;
-        const pruned = pruneOpenRuns(deepFreeze(state0), { cutoff: p - GAME_RULES.pruneAgeMs, keep: [] });
+        const pruned = pruneOpenRuns(deepFreeze(state0), {
+          cutoff: p - GAME_RULES.pruneAgeMs,
+          keep: [],
+        });
         expect(pruned.openRuns.map((e) => e.runId)).toEqual(['R']);
         const first = credit(pruned, { runId: 'R', at: a, raw: 30, day, distance: 100 });
         expect(first.outcome).toEqual({ raw: 30, credited: 30, capped: false, newRecord: true });
@@ -720,7 +820,10 @@ describe('boundary interleaving "accept ‖ prune" (data-model §3, precondition
       answers: [],
       endReason: 'ended' as const,
     };
-    expect(checkRunPlausibility(run, body, S + 25 * H + 1)).toEqual({ ok: false, reason: 'tooLate' });
+    expect(checkRunPlausibility(run, body, S + 25 * H + 1)).toEqual({
+      ok: false,
+      reason: 'tooLate',
+    });
   });
 });
 
@@ -785,14 +888,20 @@ describe('applyPurchase', () => {
   it('[017:AC-10.5] [017:AC-8.1] not enough xu is refused with the current balance and never goes negative', () => {
     const res = applyPurchase(deepFreeze(funded(1999)), req());
     expect(res).toEqual({ ok: false, reason: 'INSUFFICIENT_COINS', balance: 1999 });
-    expect(applyPurchase(funded(0), req())).toMatchObject({ ok: false, reason: 'INSUFFICIENT_COINS' });
+    expect(applyPurchase(funded(0), req())).toMatchObject({
+      ok: false,
+      reason: 'INSUFFICIENT_COINS',
+    });
   });
 });
 
 describe('applyConversionGifts', () => {
   it('[017:AC-11.1] adds each missing item as a conversion without touching xu or the ledger', () => {
     const start: WalletState = { ...emptyWallet(), balance: 70 };
-    const once = applyConversionGifts(deepFreeze(start), { itemIds: ['hat:cap', 'shoes:boots'], at: S });
+    const once = applyConversionGifts(deepFreeze(start), {
+      itemIds: ['hat:cap', 'shoes:boots'],
+      at: S,
+    });
     expect(once.balance).toBe(70);
     expect(once.pending).toEqual([]);
     expect(once.owned.map((o) => o.itemId)).toEqual(['hat:cap', 'shoes:boots']);
@@ -819,9 +928,22 @@ type SimRun = {
   status: 'active' | 'settling' | 'ended' | 'abandoned';
   result?: { raw: number; day: string; kind: 'run3d' | 'simple'; distance: number | null };
 };
-type Ledger = { id: string; amount: number; kind: string; itemId: string | null; runId: string | null };
+type Ledger = {
+  id: string;
+  amount: number;
+  kind: string;
+  itemId: string | null;
+  runId: string | null;
+};
 
-const ITEMS = ['hat:cap', 'hat:crown', 'top:shirt', 'bottom:pants', 'accessory:wings', 'shoes:boots'];
+const ITEMS = [
+  'hat:cap',
+  'hat:crown',
+  'top:shirt',
+  'bottom:pants',
+  'accessory:wings',
+  'shoes:boots',
+];
 const PRICES = [100, 150, 200, 250, 500, 1000];
 
 const simCache = new Map<string, ReturnType<typeof simulateUncached>>();
@@ -845,17 +967,35 @@ function simulateUncached(seed: number, steps: number) {
   const outcomes: Record<string, unknown> = {};
   const appliedIndex: Record<string, number> = {};
   let appliedTotal = 0;
-  const stats = { starts: 0, refusedStarts: 0, accepted: 0, abandoned: 0, repeats: 0, crashes: 0, bought: 0, replays: 0, refusedBuys: 0, stalePrunes: 0 };
+  const stats = {
+    starts: 0,
+    refusedStarts: 0,
+    accepted: 0,
+    abandoned: 0,
+    repeats: 0,
+    crashes: 0,
+    bought: 0,
+    replays: 0,
+    refusedBuys: 0,
+    stalePrunes: 0,
+  };
 
   const drain = () => {
     for (const row of state.pending) {
       if (!ledger.some((l) => l.id === row.id)) {
-        ledger.push({ id: row.id, amount: row.amount, kind: row.kind, itemId: row.itemId, runId: row.runId });
+        ledger.push({
+          id: row.id,
+          amount: row.amount,
+          kind: row.kind,
+          itemId: row.itemId,
+          runId: row.runId,
+        });
       }
     }
     if (state.pending.length) state = { ...state, pending: [] };
   };
-  const settlingIds = () => [...runs.values()].filter((r) => r.status === 'settling').map((r) => r.id);
+  const settlingIds = () =>
+    [...runs.values()].filter((r) => r.status === 'settling').map((r) => r.id);
 
   const doStart = (at: number) => {
     const runId = `run${nextRun++}`;
@@ -937,17 +1077,26 @@ function simulateUncached(seed: number, steps: number) {
     for (const l of ledger) if (l.runId) perRun.set(l.runId, (perRun.get(l.runId) ?? 0) + 1);
     for (const n of perRun.values()) expect(n).toBeLessThanOrEqual(1); // invariant 3 (ledger)
     for (const n of Object.values(applied)) expect(n).toBeLessThanOrEqual(1);
-    for (const total of Object.values(creditedByDay)) expect(total).toBeLessThanOrEqual(GAME_RULES.dailyCap); // 4
+    for (const total of Object.values(creditedByDay))
+      expect(total).toBeLessThanOrEqual(GAME_RULES.dailyCap); // 4
     const ids = state.owned.map((o) => o.itemId);
     expect(new Set(ids).size).toBe(ids.length); // 5
-    const debits = 0 - ledger.filter((l) => l.kind === 'purchase').reduce((s, l) => s + l.amount, 0);
-    const prices = state.owned.filter((o) => o.source === 'purchase').reduce((s, o) => s + (o.price ?? 0), 0);
+    const debits =
+      0 - ledger.filter((l) => l.kind === 'purchase').reduce((s, l) => s + l.amount, 0);
+    const prices = state.owned
+      .filter((o) => o.source === 'purchase')
+      .reduce((s, o) => s + (o.price ?? 0), 0);
     expect(debits).toBe(prices);
-    expect(state.startTimes.filter((t) => t >= now - H).length).toBeLessThanOrEqual(GAME_RULES.startsPerWindow); // 8
+    expect(state.startTimes.filter((t) => t >= now - H).length).toBeLessThanOrEqual(
+      GAME_RULES.startsPerWindow,
+    ); // 8
     for (const run of runs.values()) {
       // 3 + 10: an accepted run is either still in openRuns or already credited exactly once
       if (run.status === 'settling' && !applied[run.id]) {
-        expect(state.openRuns.some((e) => e.runId === run.id), `${run.id} lost while settling`).toBe(true);
+        expect(
+          state.openRuns.some((e) => e.runId === run.id),
+          `${run.id} lost while settling`,
+        ).toBe(true);
       }
     }
     for (const e of state.openRuns) {
@@ -995,7 +1144,8 @@ function simulateUncached(seed: number, steps: number) {
       prune(now, settlingIds()); // settleStuck: fresh keep, fresh clock
       const cutoff = now - GAME_RULES.pruneAgeMs;
       const settling = new Set(settlingIds());
-      for (const e of state.openRuns) expect(e.startedAt >= cutoff || settling.has(e.runId)).toBe(true);
+      for (const e of state.openRuns)
+        expect(e.startedAt >= cutoff || settling.has(e.runId)).toBe(true);
       const recentStarts = starts.filter((t) => t >= cutoff).length;
       expect(state.openRuns.length).toBeLessThanOrEqual(recentStarts + settling.size); // size bound
     } else if (dice < 0.95) {
@@ -1040,34 +1190,53 @@ describe('property loops over seeded random sequences', () => {
   const seeds = Array.from({ length: 24 }, (_, i) => 1000 + i * 7919);
   const LOOP_TIMEOUT = 120_000;
 
-  it('[017:AC-7.1] [017:AC-7.2] [017:AC-8.1] [017:AC-10.2] [017:AC-10.8] [017:NFR-4] invariants 1–10 hold after every step of 24 seeded sequences', () => {
-    const total = { starts: 0, refusedStarts: 0, accepted: 0, abandoned: 0, repeats: 0, crashes: 0, bought: 0, replays: 0, refusedBuys: 0, stalePrunes: 0 };
-    for (const seed of seeds) {
-      const { stats } = simulate(seed, 400);
-      for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += stats[k];
-    }
-    // the generator really exercises every branch (otherwise the loop proves nothing)
-    expect(total.starts).toBeGreaterThan(500);
-    expect(total.refusedStarts).toBeGreaterThan(0); // AC-7.10 limit reached by the bursts
-    expect(total.accepted).toBeGreaterThan(200);
-    expect(total.repeats).toBeGreaterThan(100); // repeated / interleaved credits
-    expect(total.crashes).toBeGreaterThan(20); // crash between wallet write and run write
-    expect(total.stalePrunes).toBeGreaterThan(100); // accept ‖ prune with clock offsets < 1 h
-    expect(total.bought).toBeGreaterThan(20);
-    expect(total.replays + total.refusedBuys).toBeGreaterThan(20);
-  }, LOOP_TIMEOUT);
-
-  it('[017:AC-7.2] [017:NFR-4] per-day totals reach the 300 xu cap in some sequences and never pass it', () => {
-    let reached = 0;
-    for (const seed of seeds) {
-      const { creditedByDay } = simulate(seed, 400);
-      for (const total of Object.values(creditedByDay)) {
-        expect(total).toBeLessThanOrEqual(300);
-        if (total === 300) reached++;
+  it(
+    '[017:AC-7.1] [017:AC-7.2] [017:AC-8.1] [017:AC-10.2] [017:AC-10.8] [017:NFR-4] invariants 1–10 hold after every step of 24 seeded sequences',
+    () => {
+      const total = {
+        starts: 0,
+        refusedStarts: 0,
+        accepted: 0,
+        abandoned: 0,
+        repeats: 0,
+        crashes: 0,
+        bought: 0,
+        replays: 0,
+        refusedBuys: 0,
+        stalePrunes: 0,
+      };
+      for (const seed of seeds) {
+        const { stats } = simulate(seed, 400);
+        for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += stats[k];
       }
-    }
-    expect(reached).toBeGreaterThan(0);
-  }, LOOP_TIMEOUT);
+      // the generator really exercises every branch (otherwise the loop proves nothing)
+      expect(total.starts).toBeGreaterThan(500);
+      expect(total.refusedStarts).toBeGreaterThan(0); // AC-7.10 limit reached by the bursts
+      expect(total.accepted).toBeGreaterThan(200);
+      expect(total.repeats).toBeGreaterThan(100); // repeated / interleaved credits
+      expect(total.crashes).toBeGreaterThan(20); // crash between wallet write and run write
+      expect(total.stalePrunes).toBeGreaterThan(100); // accept ‖ prune with clock offsets < 1 h
+      expect(total.bought).toBeGreaterThan(20);
+      expect(total.replays + total.refusedBuys).toBeGreaterThan(20);
+    },
+    LOOP_TIMEOUT,
+  );
+
+  it(
+    '[017:AC-7.2] [017:NFR-4] per-day totals reach the 300 xu cap in some sequences and never pass it',
+    () => {
+      let reached = 0;
+      for (const seed of seeds) {
+        const { creditedByDay } = simulate(seed, 400);
+        for (const total of Object.values(creditedByDay)) {
+          expect(total).toBeLessThanOrEqual(300);
+          if (total === 300) reached++;
+        }
+      }
+      expect(reached).toBeGreaterThan(0);
+    },
+    LOOP_TIMEOUT,
+  );
 
   it('[017:NFR-4] simulations are deterministic for a seed', () => {
     const a = simulate(4242, 150);

@@ -8,7 +8,7 @@ const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'tokens.c
 
 /** The value of `--name: value;` in tokens.css (first declaration), or undefined. */
 const token = (name: string): string | undefined =>
-  new RegExp(`${name}\s*:\s*([^;]+);`).exec(css)?.[1]?.trim().toLowerCase();
+  new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(css)?.[1]?.trim().toLowerCase();
 
 const SKIN_VALUES: Record<string, string> = {
   rosy: '#ffe4dc',
@@ -21,7 +21,14 @@ const SKIN_VALUES: Record<string, string> = {
 
 describe('011 chibi tokens', () => {
   it('[011:AC-16.5] the six skin tones are rosy, light, golden, tan, brown, dark', () => {
-    expect(CHIBI_SKINS.map((s) => s.id)).toEqual(['rosy', 'light', 'golden', 'tan', 'brown', 'dark']);
+    expect(CHIBI_SKINS.map((s) => s.id)).toEqual([
+      'rosy',
+      'light',
+      'golden',
+      'tan',
+      'brown',
+      'dark',
+    ]);
   });
 
   it('[011:AC-16.5] every CHIBI_SKINS id has a --skin-<id> token with the data-model value', () => {
