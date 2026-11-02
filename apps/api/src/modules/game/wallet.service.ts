@@ -174,7 +174,11 @@ export class WalletService {
     }
     await this.scope(workspaceId).updateOne(
       { _id: wallet._id },
-      { $pull: { pending: { id: { $in: rows.map((r) => r.id) } } } },
+      {
+        $pull: { pending: { id: { $in: rows.map((r) => r.id) } } },
+        // A concurrent CAS that read the old `pending` must retry rather than re-add copied rows.
+        $inc: { version: 1 },
+      },
     );
     this.log.log({ action: 'wallet.flush', result: 'ok', rows: rows.length });
   }

@@ -6,6 +6,8 @@ import {
   coinTransactionSchema,
   gameWalletSchema,
 } from './wallet.model.js';
+import { GamePurge } from './game-purge.js';
+import { OwnedItems } from './owned-items.js';
 import { WalletService } from './wallet.service.js';
 
 /** 017 wallet and ledger, shared with 011 (ownership) and 003 (purge). Imports no feature module. */
@@ -17,7 +19,7 @@ import { WalletService } from './wallet.service.js';
       { name: COIN_TRANSACTION_MODEL, schema: coinTransactionSchema },
     ]),
   ],
-  providers: [WalletService],
-  exports: [WalletService, MongooseModule],
+  providers: [WalletService, OwnedItems, GamePurge],
+  exports: [WalletService, OwnedItems, GamePurge, MongooseModule],
 })
 export class GameWalletModule {}

@@ -9,6 +9,7 @@ import type { CurriculumClasses } from '../curriculum/curriculum.ports.js';
 import { statusOf, todayOf } from './class-status.js';
 import { CLASS_MODEL, type ClassDoc, MEMBER_MODEL, type MemberDoc } from './classes.model.js';
 import { logClass } from './classes.log.js';
+import { GamePurge } from '../game/game-purge.js';
 import { ProfilePurge } from '../profile/figures.module.js';
 import {
   CLASS_EXAMS,
@@ -94,6 +95,7 @@ export class ClassStudentLinks implements StudentLinks {
     @Inject(CLASS_LEARNING) private readonly learning: ClassLearning,
     @Inject(CLASS_EXAMS) private readonly exams: ClassExams,
     private readonly profiles: ProfilePurge,
+    private readonly game: GamePurge,
   ) {}
 
   async classCounts(workspaceId: string, studentIds: readonly string[]) {
@@ -123,6 +125,8 @@ export class ClassStudentLinks implements StudentLinks {
     await this.exams.purgeStudent(workspaceId, studentId);
     // 011 AC-11.4, AC-18.3: photos and figure go with the account.
     await this.profiles.purge(workspaceId, studentId);
+    // 017 AC-11.5: wallet, coin transactions and runs go with the account.
+    await this.game.purge(workspaceId, studentId);
     if (active.length)
       await scoped(this.classes, workspaceId).updateMany(
         { _id: { $in: active.map((m) => m.classId) }, memberCount: { $gt: 0 } },
