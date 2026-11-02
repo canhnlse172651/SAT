@@ -139,7 +139,7 @@ function mesh(geometry: BufferGeometry, material: Material, shadow = true): Mesh
  * `idle` stands and sways (the crowd around the podium), `showcase` waves gently (S10 preview), `cheer` jumps with both
  * arms up, waving, happy face, no cup (next to the S08 countdown, 006 V26-27).
  */
-export type ChibiPose = 'champion' | 'clap' | 'idle' | 'showcase' | 'cheer';
+export type ChibiPose = 'champion' | 'clap' | 'idle' | 'showcase' | 'cheer' | 'run';
 
 export interface ChibiFigureObject {
   root: Group;
@@ -871,6 +871,17 @@ export function buildFigure(
         a.swing.rotation.z = (2.4 + 0.3 * Math.sin(wave + (a.s > 0 ? Math.PI : 0))) * a.s;
         a.swing.rotation.x = -0.25;
       }
+    } else if (pose === 'run') {
+      // 017 S23: running — legs and arms swing in opposition, a small bounce at each step; seen from behind
+      const stride = tt * 2 * TAU;
+      body.position.y = 0.05 * Math.abs(Math.sin(stride));
+      for (const h of hips)
+        h.rotation.x = 0.7 * Math.sin(stride + (h.position.x > 0 ? 0 : Math.PI));
+      for (const a of arms) {
+        a.swing.rotation.z = 0.15 * a.s;
+        a.swing.rotation.x = 0.8 * Math.sin(stride + (a.s > 0 ? Math.PI : 0));
+      }
+      head.rotation.z = 0.04 * Math.sin(stride);
     } else if (pose === 'clap') {
       const beat = Math.pow(0.5 + 0.5 * Math.sin(tt * clapRate), 0.7);
       for (const a of arms) {
