@@ -11,35 +11,50 @@ The verdict line is machine-read by the implement gate:
 Verdict: PASS_WITH_WARNINGS
 Date: 2026-11-02
 
-Phạm vi: rework V26-25 / V26-28 (REQ-16 – REQ-19, AC-16.1 – AC-16.8, AC-16.11 – AC-16.21, AC-17.1 – AC-17.10, AC-18.1 –
-AC-18.5, AC-19.1, AC-19.2, NFR-9 – NFR-11) đối chiếu spec.md (approved), plan.md, research.md, data-model.md,
-contracts/chibi-v2.ts, contracts/figure-api.openapi.yaml, tasks.md (T007 – T022), ADR-0011, ADR-0012, constitution 2.0.0
-và giao diện với 017 (017 plan §4.3, §12, contracts/ports.ts, tasks.md "Cross-module dependencies"). REQ-1 – REQ-15 không
-đổi, được kiểm lại ở mức coverage.
+Phạm vi (vòng 2, sau khắc phục): rework V26-25 / V26-28 / V26-31 (REQ-16 – REQ-19, AC-16.1 – AC-16.8, AC-16.11 – AC-16.21,
+AC-17.1 – AC-17.10, AC-18.1 – AC-18.5, AC-19.1, AC-19.2, NFR-9 – NFR-11) đối chiếu spec.md (V26-31, approved 2026-11-02),
+spec.html, plan.md, research.md, data-model.md, contracts/chibi-v2.ts, contracts/figure-api.openapi.yaml, tasks.md
+(T007 – T022), ADR-0011, ADR-0012, docs/steering/decisions.md (V26-31), constitution 2.0.0 và giao diện với 017 (017 plan
+§4.1, §4.3, §12; contracts/ports.ts §2, §4, §5; tasks.md "Cross-module dependencies" 1 – 8, đã đánh số lại: T040 mới,
+T041 – T055). Bản khắc phục được xét: d0a10f9 (spec V26-31), 030aa9e (plan / data-model / contracts / ADR), aaa5926 (tasks).
+REQ-1 – REQ-15 không đổi, kiểm lại ở mức coverage.
 
-Bản trước: analysis 2026-11-01 (bản dựng V26-19, chế độ lean, chỉ kiểm coverage tự động) — **PASS**; nay được thay bằng bản này.
+Bản trước: analysis vòng 1 (2026-11-02) — **PASS_WITH_WARNINGS** (F1, F4, F5, F6 MEDIUM; F2, F3, F7 – F13 LOW); nay được thay
+bằng bản này.
 
-Bằng chứng chạy trong phiên: `node .sdd/scripts/sdd.mjs check 011` → `✔ 011-student-profile [tasked] — 0 error(s), 0 warning(s)`;
-`node scripts/check-spec-html.mjs 011` → `✓ 011-student-profile: 112 AC, 11 NFR`; `sdd gate implement 011` → open;
-`sdd trace 011` → mọi AC có task; gap duy nhất là thiếu script QA (`011:AC-…`) — đúng dự kiến (QA chưa chạy), không tính là finding.
+Bằng chứng chạy trong phiên: `node .sdd/scripts/sdd.mjs check 011` → `✔ 011-student-profile [tasked] — 0 error(s), 0
+warning(s)`; `node scripts/check-spec-html.mjs 011` → `✓ 011-student-profile: 112 AC, 11 NFR`; `sdd gate implement 011` →
+`✔ gate "implement" open`; `sdd trace 011` → mọi AC có task; gap duy nhất là thiếu script QA (`011:AC-…`) — đúng dự kiến
+(QA chưa chạy), không tính là finding. `sdd status`: 008 và 006 vẫn `clarified`.
+
+## Round 1 → Round 2
+
+| Vòng 1 | Mức | Khắc phục | Bằng chứng | Kết quả |
+|--------|-----|-----------|------------|---------|
+| F1 NFR-9 "tới 22 ô" | MEDIUM | Spec V26-31: "tới 28 ô" | spec.md NFR-9; plan §7 NFR-9 (đo với 28 món) | Đã xử lý |
+| F2 "22 món" lịch sử, spec.html Key Entities | LOW | Đánh dấu "[thay thế V26-28: 28 món]"; spec.html ghi 28 | spec.md:44, :812; spec.html:945; check-spec-html ✓ | Đã xử lý |
+| F3 §8 "chờ Q-3 / Q-5" | LOW | Bỏ ở spec.md và spec.html; `reopened_reason` cập nhật | không còn chuỗi "chờ Q-" trong spec.md / spec.html | Đã xử lý |
+| F4 dấu chuyển đổi theo hàng | MEDIUM | Dấu theo mã `figureGiftCode`; chọn `figure` legacy **và** `figureGiftCode ≠ figure`; ADR-0012 Consequences, data-model §5, plan §12 viết lại; quyết định tặng cho mã lưu bởi image cũ | data-model §1, §5; plan §4.2, §12, §14; ADR-0012; research (dùng `$expr`) | Đã xử lý (quyết định sản phẩm đi kèm: N5) |
+| F5 quy tắc đồ cầm tay thuộc 008 chưa duyệt | MEDIUM | Thành cổng phát hành (plan §4.5, §12; T012, T021, T022; 017 cross-module mục 8, T054) | 008 vẫn `clarified` | Chấp nhận như cổng phát hành có ghi chép; còn mở cho tới khi 008 V26-29 được duyệt |
+| F6 không replay 008 / 006 | MEDIUM | Replay `run test:modules -- 008` / `-- 006` sau T009, sau T012 và trong T022; lỗi chuyển cho chủ module, không sửa script | plan §11, §13; tasks T009, T012, T022; `.sdd/config.json` có `test:modules` | Đã xử lý |
+| F7 (a) ports.ts xóa query; (b) thứ tự §4.3; (c) hằng đường dẫn | LOW | (a) ports.ts §4 "KEEPS the query … removes it when the modal closes"; (b) 017 §4.3 ghi bước vẽ chỉ cần (1); (c) `STORE_PATH`, `WARDROBE_QUERY`, `WARDROBE_PATH` ở `store.ts` (017 T005), 011 T018 / T019 import, `routes.test.tsx` kiểm | ports.ts §4; 017 plan §4.3; 017 T005, T008; 011 T018, T019 | Đã xử lý |
+| F8 bảng màu trang phục trong "Cơ bản" | LOW | AC-16.11 liệt kê "Màu áo", "Màu quần / váy" hoặc "Màu bộ trang phục" | spec AC-16.11; plan §4.3 BasicChoices; T017 | Đã xử lý |
+| F9 màu bị che tính là thay đổi | LOW | AC-16.7 V26-31: màu bị che không tính; `figureEquals` bỏ qua màu bị che, không còn dạng chuẩn | spec AC-16.7, §8; data-model §2.2; chibi-v2.ts; ADR-0011; T008, T016, T018 | Đã xử lý (lưu ý cho QA: N6) |
+| F10 mã legacy không đọc được | LOW | `items = []`, vẫn đánh dấu, log `unreadable`; ca QA `z000000000` | data-model §3, §5; plan §8 cách hiểu 6; openapi `unreadable`; T007, T015 | Đã xử lý |
+| F11 ngoại lệ tenancy của batch | LOW | Ghi ở plan §9 và §14, giới hạn ở `runBatch()` | plan §9, §14; ADR-0012 | Đã xử lý |
+| F12 T009 làm đỏ build | LOW | Bảng §4.7: sửa tối thiểu `figure.service.ts`, giữ `CHIBI_SLOTS` `as const` + `satisfies`; T009 có thêm file đó | plan §4.7; T009; mã hiện tại: nơi gọi duy nhất của `figureRejection` là figure.service.ts:51 | Đã xử lý (vấn đề tương tự nhưng mới ở T014: N2) |
+| F13 trùng giảm chuyển động | LOW | NFR-10 dẫn chiếu AC-16.16 | spec NFR-10 | Đã xử lý |
 
 ## Findings
 
 | ID | Severity | Category | Location | Finding | Recommendation |
 |----|----------|----------|----------|---------|----------------|
-| F1 | MEDIUM | inconsistency | spec.md:401 (NFR-9) ↔ spec.md:428-440 (§7) | NFR-9 đặt điều kiện đo "Trang bị của tôi" **(tới 22 ô)**, trong khi §7 (sau V26-28) có **28 món phải mua** (6 + 4 + 4 + 2 + 8 + 4; data-model §2.1 và 017 data-model §1 cũng là 28). Một HV sở hữu 23 – 28 món nằm ngoài điều kiện của NFR — mục tiêu đo lường thiếu, mâu thuẫn trong chính hợp đồng. Không chặn implement vì plan đo NFR-9 với 28 ô (tập lớn hơn, plan.md:326, :422) và không tự sửa spec (đúng Hiến chương I). | product-analyst sửa NFR-9 thành "tới 28 ô" (qua /sdd-clarify, ghi §12) trước khi QA chạy case NFR-9, để điều kiện kiểm thử khớp spec. |
-| F2 | LOW | inconsistency | spec.md:36 (ghi chú V26-25), spec.md:799 (§12 V26-25); spec.html:49, :934, :1178 | "22 món phải mua" đúng tại thời điểm V26-25 (5 + 4 + 4 + 5 + 4) nhưng không được đánh dấu là đã bị V26-28 thay. Nặng hơn ở spec.html: hàng Key Entities (spec.html:934) ghi "Phải mua ở Cửa hàng 017: 22 món còn lại" ngay cạnh bảng con ghi "28 món" — bản xem cho người không khớp spec.md §7. `check-spec-html` không bắt được vì chỉ so AC/NFR. | Thêm chú "[thay thế V26-28: 28 món]" ở hai đoạn lịch sử của spec.md; sửa hàng Key Entities và đoạn tóm tắt của spec.html thành 28, chạy lại `node scripts/check-spec-html.mjs 011`. |
-| F3 | LOW | inconsistency | spec.md:546, :558; spec.html:996; frontmatter `reopened_reason` | §8 vẫn ghi "chờ Q-5", "chờ Q-3" dù §11 (spec.md:660-665) đã đóng Q-3 – Q-5 (V26-28); `reopened_reason` còn ghi "open Q-3 … Q-5". | Bỏ "chờ Q-…" ở §8 (cả spec.html) khi sửa F1; `reopened_reason` do CLI quản lý — để nguyên hoặc cập nhật qua CLI ở lần đổi trạng thái kế tiếp. |
-| F4 | MEDIUM | inconsistency | ADR-0012 "Consequences" (rolling deploy); data-model.md §5; plan.md §4.2 (`ensureConverted` "converts only a legacy, unmarked code"), §12 Rollback | Dấu `figureGiftAt` là mốc thời gian theo **hàng**, không theo **mã**. Batch chọn `figureGiftAt == null`, safety net chỉ đổi mã legacy **chưa đánh dấu**. Nếu một mã legacy được ghi **sau khi** hàng đã đánh dấu — instance cũ trong rolling deploy (ADR-0012 nêu đúng tình huống này), hoặc rollback rồi roll-forward (lần lưu của image cũ chỉ `$set { figure, figureSavedAt }`, figure.service.ts:63, không xóa `figureGiftAt`) — thì cả safety net lẫn lần boot sau đều **bỏ qua** hàng đó. ADR-0012 khẳng định ngược lại ("the safety net converts it … the next boot converts it in any case"). Hậu quả: HV mặc món không sở hữu → Cửa hàng bán lại món đang mặc; lưới "Trang bị của tôi" không có ô của món đó nên HV không bỏ ra được; mọi lần "Lưu" bị từ chối (AC-17.4) cho tới khi "Đặt lại mặc định". Ngược lại, hàng chưa từng đánh dấu mà lưu mã v1 trong thời gian rollback sẽ được tặng miễn phí mọi món đã chọn khi roll-forward — chưa được ghi nhận là chấp nhận. Không vi phạm Hiến chương VII (rollback vẫn chạy, không mất dữ liệu), nhưng thiết kế không đúng với lời hứa của ADR. | Trước T015: đánh dấu theo mã (ví dụ `figureGiftCode` = mã đã chuyển đổi; chọn `figure` legacy **và** `figureGiftCode ≠ figure`), hoặc cho batch / `ensureConverted` xử lý **mọi** mã legacy (grantConversion đã idempotent). Sửa câu Consequences của ADR-0012, data-model §5 và plan §12 (nêu rõ lần lưu trên image cũ và quyết định về quà cho các lần lưu đó). |
-| F5 | MEDIUM | inconsistency | plan.md:165, :191-193; tasks.md T012; specs/008-scoring-leaderboard/spec.md:5 (`status: clarified`), V26-29 | T012 cài vào `features/chibi/figure.ts` (dùng chung với S09 của 008) quy tắc **không vẽ Cờ / Thanh kiếm / Tấm bằng trong tư thế `champion` / `clap`**. Quy tắc này chỉ có ở §8 của 008 theo V26-29 — bản sửa 008 chưa được duyệt; spec 011 (§8, §10) giao quyết định này cho 008. Việc vẽ màu da / bộ trang phục trên S09 có căn cứ ở AC đã duyệt của 011 (AC-17.1, AC-19.1, AC-19.2), riêng quy tắc hai tay thì chưa (Hiến chương I). Chưa phải vi phạm vì chưa phát hành. | Ghi vào T012 / T021 (và 017 plan §12) điều kiện: 008 V26-29 phải được duyệt trước khi phát hành 011 + 017; nếu 008 đổi quyết định, T012 đổi theo. |
-| F6 | MEDIUM | coverage-gap | tasks.md T022; plan.md §11, §13 | T009 (decode v2, `drawableOf`) và T012 (`figure.ts`, `preview-scene.ts`) đổi mã vẽ dùng chung mà S09 (008) và S08 (006) đang dùng; cả hai module đã có script QA đã lưu (`specs/008-*/testing/e2e/`, `specs/006-*/testing/e2e/`). T022 chỉ chạy `sdd ci --e2e`, mà `ci` = lint → typecheck → test → build (+ test:e2e), **không** replay script module (.sdd/scripts/lib/runner.mjs:6). Không task nào chứng minh S09 / S08 vẫn đạt sau thay đổi (Hiến chương II). | Thêm vào T022: `node .sdd/scripts/sdd.mjs run test:modules -- 008` và `… -- 006`; lỗi → báo chủ module, không sửa script. |
-| F7 | LOW | inconsistency | 017 contracts/ports.ts:83-84; 011 plan.md §4.3, §8 (Interpretation 4), §14; 017 plan.md:176-177 ↔ 011 plan.md:184-187, tasks.md:57 | (a) ports.ts ghi 011 mở hộp khi có `?hop=nhan-vat` "**and removes it from the URL**", còn plan 011 giữ query làm trạng thái mở của hộp và chỉ bỏ khi đóng (để Back đóng hộp — AC-17.6). (b) Thứ tự 017 §4.3 xếp phần vẽ của 011 ở bước (4) sau `GameWalletModule`; 011 cho T012 / T013 chạy song song với bước (2) – (3) — tương thích về phụ thuộc thực, chỉ lệch câu chữ. (c) `WARDROBE_PATH` / `STORE_PATH` chỉ tồn tại trong tài liệu contract; không task nào tạo một định nghĩa chung, hai module sẽ tự viết cứng chuỗi. | Sửa câu ở ports.ts thành "keeps it while the modal is open, removes it on close"; ghi ở 017 §4.3 rằng bước vẽ chỉ cần (1). Đặt hai đường dẫn một lần (tra `SCREENS` S10 / S24 + hằng `?hop=nhan-vat` trong `@sat/shared`) và dùng ở 011 T018 / T019 và 017 T034 / T036. |
-| F8 | LOW | ambiguity | spec.md:347 (AC-16.11) ↔ spec.md:340 (AC-16.5); plan.md §8 Interpretation 2 | AC-16.11 liệt kê nội dung phần "Cơ bản" (Nhân vật gốc, Màu da, Tóc, Màu tóc) mà không có bảng màu áo / quần / váy / bộ trang phục, trong khi AC-16.5 bắt buộc chúng có trong hộp và §8 (spec.md:545-546) ngụ ý đổi được khi chưa có món. Plan đặt "Màu trang phục" vào "Cơ bản" — hợp lý, nhưng QA có thể đọc AC-16.11 như danh sách đóng. | Khi sửa F1, bổ sung vị trí bảng màu trang phục vào AC-16.11 (hoặc ghi giả định ở §12). |
-| F9 | LOW | ambiguity | data-model.md §2.2, §2.4; plan.md §14; spec AC-16.7 | Dạng chuẩn chỉ chuẩn hóa `outfitColor`. `topColor` / `bottomColor` ẩn dưới bộ trang phục vẫn được so bởi `figureEquals`: nhân vật đã lưu mặc Áo dài (áo ẩn màu Xanh dương) → bỏ áo dài, đổi màu áo sang Hồng, mặc lại áo dài → hình xem trước và văn bản thay thế giống hệt nhân vật đã lưu nhưng "Có thay đổi chưa lưu" vẫn hiện và "Lưu" bật. AC-16.7 không nói thuộc tính ẩn có tính là "khác" hay không. | Ghi quyết định vào plan §8 (chấp nhận, vì màu ẩn sẽ hiện lại khi bỏ bộ) hoặc so sánh bỏ qua màu áo / quần khi đang mặc bộ; thêm một case cho T007. |
-| F10 | LOW | underspecification | data-model.md §5; 017 contracts/ports.ts:61-62 | Thuật toán chuyển đổi gọi `wornPurchasables(decodeFigure(row.figure))`, nhưng `decodeFigure` trả `null` cho mã 10 ký tự có chỉ số ngoài phạm vi; hành vi (bỏ qua, đánh dấu với 0 món, hay để lại) không được nêu, trong khi `grantConversion` ném lỗi với id lạ. | Ghi rõ: `null` → `items = []`, vẫn đánh dấu, log `result: 'unreadable'`. |
-| F11 | LOW | underspecification | plan.md §4.2, §9, §14; data-model.md §5; tech.md (Workspace isolation) | Batch đọc `profiles` (collection có `workspaceId`) trên mọi workspace bằng model thô, ngoài `scoped()`. Lý do có trong ADR-0012 nhưng plan §9 / §14 không ghi ngoại lệ tenancy này như tech.md yêu cầu ("justified in the plan"). | Thêm một dòng vào plan §9 (và §14) cho ngoại lệ, giới hạn ở `FigureConversion.runBatch()`. |
-| F12 | LOW | inconsistency | tasks.md T009 (files: chibi.ts, index.ts); contracts/chibi-v2.ts:78; apps/api/src/modules/profile/figure.service.ts:51-55; apps/web/src/features/profile/FigureSection.tsx:20, :195-202 | T009 đổi kiểu trả về của `figureRejection` (chuỗi → `{ group, reason }`), thêm slot `outfit` vào `CHIBI_SLOTS` và trường bắt buộc `skin` / `outfit` / `outfitColor` — đều đang được code V26-19 dùng. Danh sách file của T009 không gồm các nơi gọi, nên commit có thể làm typecheck đỏ hoặc để trạng thái trung gian sai (lỗi 400 có `details.group` là object; trình chỉnh sửa V26-19 cho chọn miễn phí "Bộ trang phục" và các món mới cho tới T019). Hiến chương VII: mỗi task một commit giữ build xanh. | Cho T009 sửa tối thiểu các nơi gọi (figure.service.ts, FigureSection.tsx, FigurePreview.tsx, figure-store.ts) hoặc ghi rõ cách giữ tương thích; nhánh không phát hành trước T019 (plan §12). |
-| F13 | LOW | duplication | spec.md:352 (AC-16.16) ↔ spec.md:402 (NFR-10) | Cùng yêu cầu "giảm chuyển động → nhân vật đứng yên" ở cả AC-16.16 và NFR-10. Không mâu thuẫn. | NFR-10 dẫn chiếu AC-16.16 khi product-analyst sửa F1. |
+| N1 | MEDIUM | inconsistency | plan.md:497-502 (§12 "Order / coupling", "Release gates"), :213 (§4.4); tasks.md T021, T022; ↔ 017 plan.md:576-585 (§12 "Release order"), 017 spec.md:511 (§10 V26-31), decisions.md:126 (V26-31 "017 F04") | Bản sửa V26-31 thêm cho 017 thứ tự phát hành: **017 chỉ `verified` / lên production sau khi 012 và 016 được xây dựng** (cả hai đang `draft`). 011 plan §12 vẫn ghi "011 and 017 are released together (017 plan §12 says the same)" — câu này nay không còn đúng. Cổng phát hành của 011 (plan §12, T021 Handoff, T022 "confirm the release gates") chỉ có 008 V26-29 và hai lượt replay. Vì 011 và 017 bắt buộc phát hành cùng nhau (lưu nhân vật kiểm tra sở hữu qua `OwnedItems`), rework 011 — và mọi thứ cùng nhánh — thực chất cũng chờ 012 + 016. Hệ quả về lịch không được nêu ở 011; release-engineer đọc riêng 011 sẽ thiếu cổng này. | Architect thêm cổng (3) "012 và 016 đã được xây dựng (017 §12, V26-31)" vào 011 plan §12 và §4.4, bỏ cụm "says the same"; task-planner thêm cổng này vào T021 (Handoff) và T022. Nếu muốn phát hành 011 sớm hơn thì phải có quyết định sản phẩm tách 011 khỏi 017 (đổi spec qua /sdd-clarify); không tự quyết ở plan. |
+| N2 | LOW | inconsistency | tasks.md:66 (T014), :67 (T015), :86 (thứ tự T014 → T015); plan.md §4.7, §3 (VII) | T014 yêu cầu `FigureService` "calls `ensureConverted(p.workspaceId, p.userId)` on the HV's own `get` / `save` / `items`", nhưng `FigureConversion` (`figure-conversion.ts`) chỉ được tạo ở T015, task chạy **sau** T014. Commit của T014 vì vậy hoặc không biên dịch được, hoặc phải làm luôn một phần việc của T015 (trái "một task = một commit giữ build xanh", Hiến chương VII). T015 cũng đã có `figure.service.ts` trong danh sách file. Đây chính là loại lỗi mà §4.7 sửa cho T009 (F12), nay tái diễn ở T014. | Chuyển việc gọi `ensureConverted` từ T014 sang T015 (T014 chỉ làm kiểm tra sở hữu và `items()`), hoặc đảo thứ tự để `FigureConversion` có trước. |
+| N3 | LOW | inconsistency | tasks.md:67 (T015) ↔ plan.md:130-133 (§4.2 `ProfileDevController`), contracts/figure-api.openapi.yaml:107-151, data-model §5 bất biến 3 | Câu trong T015 "dev endpoints `POST /api/dev/profile/figure` and `POST /api/dev/profile/convert-figures` clear the marker and return `figureGiftCode`" gán cho **cả hai** endpoint việc xóa dấu. Theo plan và contract, chỉ `/dev/profile/figure` xóa `figureGiftCode`; `/convert-figures` trả `{ scanned, converted, unreadable, granted }`; `GET /api/dev/profile/:userId` trả `figureGiftCode`. Nếu làm đúng câu chữ, `/convert-figures` sẽ xóa dấu và lần chạy thứ hai không còn `scanned = 0` (bất biến 3, ca QA của T007). Câu "`profile.module.ts` is replaced by `figures.module.ts`" (ý là thay trong danh sách file) có thể bị đọc thành bỏ `ProfileModule`, trong khi plan §4.2 vẫn giữ `FigureService` trong `ProfileModule`. | Viết lại T015: "`POST /api/dev/profile/figure` stores a raw code and clears `figureGiftCode`; `POST /api/dev/profile/convert-figures` runs `runBatch()` and returns the summary; `GET /api/dev/profile/:userId` also returns `figureGiftCode`"; bỏ câu "replaced", chỉ nói `figures.module.ts` được sửa. |
+| N4 | LOW | underspecification | tasks.md:85, :86, :90 (Waits for 017, chuỗi T014 → T015 → T016 … T019, đường găng); 017 tasks.md:83 (T032 "Depends on T019"), :138 (mục 6), Dependencies "T019 → T032"; plan.md:227-230 (§4.5) | T015 chờ 017 T032 chỉ để có file token `figure-conversion.port.ts` (một `Symbol` và một interface). Nhưng T032 (API Cửa hàng) phụ thuộc T019 (kết quả lượt chơi) → T018 → T017 của 017. Thêm chuỗi tuyến tính T015 → T016 → T017 → T018 → T019 của 011 — trong khi T016 – T019 (web) không cần `FigureConversion` — toàn bộ phần web của 011 phải chờ API lượt chơi của 017, còn 017 T034 / T036 lại chờ 011 T019. Không có vòng phụ thuộc, nhưng đường găng ghi "[017 T003, T005, T010, T011, T032]" mà không thấy chuỗi bắc cầu T017 – T019 của 017. | 017 tạo `figure-conversion.port.ts` sớm (ví dụ trong T011 — `GameWalletModule` part 2, đã là cạnh "unblocks 011 T014"), rồi 011 T015 chờ task đó; và cho T016 phụ thuộc T014 thay vì T015. Cập nhật đường găng ở cả hai tasks.md. |
+| N5 | LOW | ambiguity | plan.md:422-424 (§8 cách hiểu 7), :514-522 (§12 "Roll-forward … gifted"); data-model §5; ADR-0012 (`proposed`) "Legacy codes saved by the previous image are gifted"; decisions.md:126 (V26-31 không nhắc); product.md "Working rules" 5 | Plan quyết định rằng món HV chọn **miễn phí** trên image cũ trong thời gian rollback hay rolling deploy sẽ được tặng ("Quà chuyển đổi", không xu) khi roll-forward, dựa trên cách hiểu AC-19.1 ("WHEN quy tắc … bắt đầu áp dụng" được hiểu thành "bắt đầu áp dụng lại"). Lựa chọn này hợp lý — phương án khác để HV mặc món không sở hữu và mọi lần lưu bị từ chối — và được ghi rõ ở plan, ADR-0012. Tuy vậy đây là quyết định có giá trị kinh tế (món thường / Cao cấp không mất xu) mà spec chưa nói và chưa có trong `decisions.md`. Không vi phạm Hiến chương I vì chỉ xảy ra sau một lần rollback do người vận hành thực hiện và plan đã nêu như cách hiểu. | Product-analyst ghi một dòng vào `docs/steering/decisions.md` (hoặc thêm một edge case §8 qua /sdd-clarify) xác nhận việc tặng sau rollback; release-engineer thêm ghi chú vào runbook rollback (T021 đã nhắc). Duyệt ADR-0012 cùng lúc. |
+| N6 | LOW | ambiguity | plan.md:180-182 (§4.3 FigurePreview `data-figure-code` "hidden colours included"), :347-348 (§7 "QA reads … `data-figure` (alt text) and `data-figure-code`"); tasks.md T007 (ca V26-31) ↔ spec AC-16.7, AC-19.2 | Sau một thay đổi chỉ ở màu bị che (ví dụ spec §8 V26-31: bỏ áo dài, "Màu áo" → Hồng, mặc lại), `data-figure-code` của hình xem trước **khác** mã đã lưu, trong khi AC-16.7 yêu cầu "không có thay đổi". Tương tự, mã v1 đã lưu (10 ký tự) khác `data-figure-code` 13 ký tự của cùng nhân vật (AC-19.2). Ca kiểm thử của T007 / QA so `data-figure-code` với mã đã lưu sẽ báo sai. | Ghi rõ trong T007 và plan §7: kiểm "nhân vật không đổi" bằng `data-figure` / `aria-label` (chỉ liệt kê màu nhìn thấy) và trạng thái nút "Lưu" / dòng "Có thay đổi chưa lưu"; `data-figure-code` chỉ dùng để kiểm mã được lưu (AC-17.1). |
 
 <!--
 Severity:  CRITICAL · HIGH · MEDIUM · LOW
@@ -48,31 +63,36 @@ Category:  coverage-gap · inconsistency · ambiguity · underspecification · d
 
 ### Constitution check (reviewer)
 
-- **I** — Plan không sửa spec; lựa chọn spec để ngỏ ghi ở plan §8 "Interpretations"; số liệu cũ được báo, không tự sửa.
-  Phụ thuộc bản 008 chưa duyệt: F5.
-- **II (v2)** — Foundation test-first: T008 → T009 (`chibi.ts`), T010 → T011 (`profile.ts`, `styles/tokens.css`). Code module
-  (`modules/profile`, `features/{profile,chibi}`) không có test viết tay (không có file `*.test.*` trong các thư mục đó). T007 viết
-  test-cases.md trước code cho 33 AC mới / viết lại; AC-18.2 – AC-18.4 giữ TC cũ. Thiếu replay 008 / 006: F6.
-- **III** — Mọi AC → task (trace); TC → script do QA tạo sau.
-- **IV** — Không thêm dependency, collection hay biến môi trường; ba sai lệch nằm trong Complexity Tracking.
-- **V** — `@Roles('HV')`, `userId` từ phiên, Zod strict + outfit rule + kiểm sở hữu phía server, endpoint dev chỉ khi `devHelpers`.
-  Ngoại lệ tenancy của batch: F11.
-- **VII** — Expand-only (`figureGiftAt` tùy chọn), mã cũ không bị ghi lại và đọc mãi mãi (ADR-0011). Mã v2 hiện mặc định trên
-  image cũ khi rollback: ADR-0011 chấp nhận rõ, không mất dữ liệu — không coi là vi phạm. Lỗ hổng đánh dấu sau rollback /
-  rolling deploy: F4.
+- **I** — Plan không sửa spec. V26-31 được phản ánh đầy đủ (AC-16.7, AC-16.11, NFR-9, NFR-10). Các lựa chọn spec để ngỏ nằm
+  ở plan §8 "Interpretations". Quyết định tặng sau rollback cần được ghi nhận ở tầng sản phẩm (N5). Phụ thuộc vào bản 008
+  V26-29 chưa duyệt đã thành cổng phát hành (F5, còn mở).
+- **II (v2)** — Foundation test-first: T008 → T009 (`chibi.ts`: `figureEquals` bỏ qua màu bị che, mã không đọc được → null),
+  T010 → T011 (`profile.ts`, `tokens.css`). Code module (`modules/profile`, `features/{profile,chibi}`) không có test viết
+  tay. T007 viết test-cases.md trước code, có ca V26-31 và ca chuyển đổi lại sau rollback. Replay 008 / 006 sau T009, T012
+  và trong T022; script đã lưu không bị sửa.
+- **III** — Mọi AC có task (trace). 79 AC giữ TC hiện có; 33 AC mới hoặc viết lại qua T007; script QA do QA tạo sau.
+- **IV** — Không thêm dependency, collection hay biến môi trường. Bốn sai lệch đều nằm trong Complexity Tracking (§14): batch +
+  safety net, dấu theo mã, đọc thô xuyên workspace, trạng thái hộp trên URL.
+- **V** — `@Roles('HV')`, `userId` từ phiên, Zod strict + outfit rule + kiểm sở hữu phía server, endpoint dev chỉ khi
+  `devHelpers`. Ngoại lệ tenancy đã được biện minh (plan §9, §14).
+- **VI** — Log `profile.figure.save | reset | conversion_gift | conversion_batch`, chỉ có id.
+- **VII** — Expand-only (`figureGiftCode` tùy chọn); mã cũ không bị ghi lại. Rollback / rolling deploy được bao bởi dấu theo
+  mã. T009 có bảng giữ build xanh (§4.7); T014 còn rủi ro build đỏ (N2) — chỉ là rủi ro thứ tự task, chưa phải vi phạm.
 
 Không có finding CRITICAL / HIGH.
 
-### Giao diện 011 ↔ 017 (kiểm cả hai phía)
+### Giao diện 011 ↔ 017 (kiểm cả hai phía, sau đánh số lại 017)
 
 | Điểm | 011 | 017 | Kết quả |
 |------|-----|-----|---------|
-| `OwnedItems.list / ownedIds / grantConversion` (chữ ký, thứ tự danh mục, idempotent, không xu, không ledger) | data-model §4 – §5, plan §4.2 | contracts/ports.ts §2, tasks T011 | Khớp |
-| `wornPurchasables`, `STORE_ITEMS` (thứ tự = §7, hạng, 28 id `<slot>:<option>`) | data-model §2.1 dùng đúng id 017 đề xuất | data-model §1, tasks T004 / T005 | Khớp |
-| Global `GameWalletModule`, không vòng phụ thuộc | plan §4.2 | plan §4.1 | Khớp |
-| `?hop=nhan-vat`, `/tu-hoc/cua-hang` | plan §4.3, §6 | ports.ts §4, T034 / T036 | Khớp đường dẫn; lệch câu chữ: F7 |
-| Thứ tự / phụ thuộc task | T014 chờ 017 T003, T005, T010, T011; T017 chờ T005; 017 T004 / T005 chờ T009; 017 T015 / T022 / T033 chờ T012 / T013; 017 T034 / T036 chờ T019 | tasks "Cross-module dependencies" 1 – 5 | Khớp (F7b chỉ là câu chữ) |
-| Phát hành / rollback cùng nhau | plan §12 | plan §12 | Khớp |
+| `OwnedItems.list / ownedIds / grantConversion` (thứ tự danh mục, idempotent, không xu, không ledger) | data-model §4 – §5, plan §4.2 | ports.ts §2, T011 | Khớp |
+| `FIGURE_CONVERSION` / `FigureConversionApi.ensureConverted(ws, userId)` — 011 cung cấp trong `ProfileFiguresModule` toàn cục (`useExisting`), 017 inject `@Optional()` ở `GET /api/store`, `POST /api/store/purchases` | plan §4.2, §12; T015 | ports.ts §5; plan §4.1, §4.3, §14; T032, T035, T037 | Khớp về chữ ký và ngữ nghĩa (không ném lỗi khi thiếu hàng); vị trí file token gây chờ dài: N4 |
+| `wornPurchasables`, `STORE_ITEMS` (28 id `<slot>:<option>`, thứ tự, hạng) | data-model §2.1 | data-model §1, T004 / T005 | Khớp |
+| Hằng đường dẫn `STORE_PATH`, `WARDROBE_QUERY`, `WARDROBE_PATH` (một định nghĩa, `store.ts`) | plan §4.3, §6; T018, T019 | ports.ts §4; T005, T008 | Khớp (F7 đã xử lý) |
+| Query `?hop=nhan-vat` giữ khi hộp mở, bỏ khi đóng | plan §4.3, §8 cách hiểu 4 | ports.ts §4, plan §4.3 | Khớp |
+| Global modules, không vòng phụ thuộc (`FigureConversion → OwnedItems`, `StoreService → FIGURE_CONVERSION`) | plan §4.2 | plan §4.1, §14 | Khớp |
+| Cạnh task: 017 T004 / T005 ← 011 T009; 011 T014 ← 017 T003, T005, T010, T011; 011 T015 ← 017 T032; 011 T017 / T018 / T019 ← 017 T005; 017 T015, T022, T033 ← 011 T012 / T013; 017 T049 ← 011 T013; 017 T034 / T036 ← 011 T019 | tasks.md Dependencies | tasks.md Cross-module 1 – 8 | Khớp hai phía (số task 017 sau đánh số lại đúng); chuỗi bắc cầu qua T032: N4 |
+| Phát hành / rollback cùng nhau | plan §12 | plan §12 (thêm 012 + 016) | **Lệch: N1** |
 
 ## Coverage
 
@@ -93,21 +113,25 @@ Không có finding CRITICAL / HIGH.
 | REQ-13 (AC-13.1 – AC-13.4) | §7 Exists | test-cases.md | T006 |
 | REQ-14 (AC-14.1 – AC-14.6) | §7 Exists | test-cases.md | T004 |
 | REQ-15 (AC-15.1 – AC-15.4) | §7 Exists | test-cases.md | T002 |
-| REQ-16 (AC-16.1 – AC-16.8, AC-16.11 – AC-16.21) | §4.3, §7 Rework + new | T007, T008, T010 | T009, T011, T012, T013, T016, T017, T018, T019 |
+| REQ-16 (AC-16.1 – AC-16.8, AC-16.11 – AC-16.21) | §4.3, §7 Rework + new (AC-16.7 và AC-16.11 theo V26-31) | T007, T008, T010 | T009, T011, T012, T013, T016, T017, T018, T019 |
 | REQ-17 (AC-17.1 – AC-17.10) | §4.2, §4.3, §7 Rework + new | T007, T008, T010 | T009, T011, T014, T016, T017, T018, T019 |
 | REQ-18 (AC-18.1 – AC-18.5) | §7 Exists + AC-18.5 new | T007, T010 (+ TC sẵn có cho AC-18.2 – AC-18.4) | T003, T005, T011, T014, T019 |
-| REQ-19 (AC-19.1, AC-19.2) | §4.2, §7, data-model §5, ADR-0011 / 0012 | T007, T008 | T009, T012, T015, T019 |
+| REQ-19 (AC-19.1, AC-19.2) | §4.2, §7, §12, data-model §5, ADR-0011 / 0012 | T007, T008 | T009, T012, T015, T019 |
 | NFR-1 – NFR-8 | §7 NFR table, Exists | test-cases.md | T002, T004, T006 |
-| NFR-9 | §7 NFR table (đo với 28 ô — F1) | T007 | T012, T016, T018, T019 |
-| NFR-10 | §7 NFR table | T007, T008 | T009, T013, T016, T017, T018, T019 |
+| NFR-9 | §7 NFR table (28 ô, khớp spec V26-31) | T007 | T012, T016, T018, T019 |
+| NFR-10 | §7 NFR table (giảm chuyển động theo AC-16.16) | T007, T008 | T009, T013, T016, T017, T018, T019 |
 | NFR-11 | §7 NFR table | T007 | T014, T015 |
 
-Không task nào làm việc ngoài yêu cầu, trừ quy tắc đồ cầm tay của S09 (thuộc 008, F5); `data-fps` / mốc `fg:` phục vụ đo
-NFR-9; endpoint dev phục vụ QA của REQ-19; `ItemArt` dùng chung cho 017 theo bảng phân chia §4.4.
+Không task nào làm việc ngoài yêu cầu, trừ quy tắc đồ cầm tay của S09 (thuộc 008, đã thành cổng phát hành — F5). Các phần
+`data-fps` / mốc `fg:` phục vụ đo NFR-9, endpoint dev phục vụ QA của REQ-19, còn `ItemArt` được dùng chung cho 017 theo bảng
+phân chia §4.4.
 
 ## Metrics
 
-- Requirements / acceptance criteria: 19 REQ / 112 AC / 11 NFR (rework: 33 AC mới hoặc viết lại + NFR-9 – NFR-11).
-- ACs with test + impl tasks: 112 / 112 có task implement; 112 / 112 có test case (79 AC giữ TC hiện có trong test-cases.md,
-  33 AC qua T007); trace chỉ thiếu script QA — dự kiến, không tính.
-- Findings by severity: CRITICAL 0 · HIGH 0 · MEDIUM 4 (F1, F4, F5, F6) · LOW 9 (F2, F3, F7, F8, F9, F10, F11, F12, F13).
+- Requirements / acceptance criteria: 19 REQ / 112 AC / 11 NFR (rework: 33 AC mới hoặc viết lại + NFR-9 – NFR-11; V26-31 sửa
+  AC-16.7, AC-16.11, NFR-9, NFR-10, không thêm hay bỏ AC).
+- ACs with test + impl tasks: 112 / 112 có task implement; 112 / 112 có test case (79 AC giữ TC hiện có trong
+  test-cases.md — 97 AC đang được nhắc, trong đó 18 AC sẽ được T007 viết lại — và 33 AC qua T007). Trace chỉ thiếu script
+  QA — dự kiến, không tính.
+- Findings vòng 1: 13 / 13 đã xử lý (F5 chấp nhận như cổng phát hành còn mở).
+- Findings by severity (vòng 2): CRITICAL 0 · HIGH 0 · MEDIUM 1 (N1) · LOW 5 (N2, N3, N4, N5, N6).

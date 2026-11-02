@@ -8,96 +8,108 @@ The verdict line is machine-read by the implement gate:
   FAIL               any CRITICAL or HIGH finding — implementation must not start
 -->
 
-Verdict: FAIL
+Verdict: PASS_WITH_WARNINGS
 Date: 2026-11-02
 
-Phạm vi: spec.md (tasked, 16 REQ / 97 AC / 11 NFR), plan.md, research.md, data-model.md, contracts/game-api.openapi.yaml,
-contracts/ports.ts, tasks.md (T001–T054), ADR-0009, ADR-0010; đối chiếu chéo với 011 (plan.md §4.2 – §4.6, data-model.md,
-contracts/chibi-v2.ts, tasks.md T007 – T022, ADR-0011, ADR-0012), 012 / 016 spec, `docs/steering/decisions.md` (V26-25,
-V26-28, V26-29) và mã hiện có (`app/screens.ts`, `routes.tsx`, `classes/class-links.ts`, `profile/figures.module.ts`).
-Kiểm tra máy: `sdd check 017` → 0 lỗi / 0 cảnh báo; `check-spec-html 017` → 97 AC, 11 NFR khớp. Khoảng trống trace do
-chưa có script QA là bình thường trước `/test-module` và không tính là phát hiện.
+Vòng 2 (sau khắc phục). Phạm vi: spec.md (V26-31, 16 REQ / 101 AC / 11 NFR), plan.md, research.md, data-model.md,
+contracts/game-api.openapi.yaml, contracts/ports.ts, tasks.md (T001–T055), ADR-0009, ADR-0010; đối chiếu chéo với 011
+(plan.md §4.2 – §4.7, §12, tasks.md T007 – T022, ADR-0011, ADR-0012), `docs/steering/decisions.md` V26-29 / V26-31, mã hiện
+có (`app/screens.ts` S10 `/hv/ho-so`, `@sat/shared` `ERROR_CODES.RATE_LIMITED` / `INTERNAL`, `layouts/shell-focus.ts`).
+Kiểm tra máy: `sdd check 017` → 0 lỗi / 0 cảnh báo; `check-spec-html 017` → 101 AC, 11 NFR khớp; ánh xạ AC → task bằng
+script: 101/101 AC có task test + task hiện thực. Khoảng trống trace do chưa có script QA là bình thường trước
+`/test-module` và không tính là phát hiện.
+
+## Round 1 → Round 2
+
+| Round 1 | Sev. | Khắc phục (bằng chứng) | Trạng thái |
+|---------|------|------------------------|------------|
+| F01 | HIGH | Ví giữ `openRuns`; credit xóa run khỏi `openRuns` trong cùng một lần ghi CAS; kết quả được chấp nhận ở trạng thái `settling`, settle lặp lại được (cùng `submissionId`, `settleStuck`); bỏ bộ nhớ `credited` 200 (plan §4.1, data-model §2/§3, ADR-0009, T002, T010, T019) | Đã xử lý — còn một khe đua ở biên 25 h: F26 |
+| F02 | MEDIUM | V26-31: AC-12.8 (không gửi đáp án đúng, hệ thống chấm), AC-7.9 (≥ 1,5 s, đo phía server), AC-12.9; `POST …/answers` (plan §4.1, T040, T041); ADR-0010 sửa câu chữ, rủi ro còn lại (script đạt giới hạn ngày sau khi lập bảng đáp án) được ghi rõ và khớp chỉ số §2 | Đã xử lý |
+| F03 | MEDIUM | Schema kết quả nới lỏng (≤ 1.000 câu, số nguyên an toàn) → 422 `tooLong` / `tooManyQuestions`; quy tắc outbox theo mã trạng thái (plan §4.2, §8 Interp. 6, contracts, T003, T028) | Đã xử lý — phía `…/answers`: F29 |
+| F04 | MEDIUM | Spec §10 thứ tự phát hành (V26-31); plan §4.4, §12, §13; T001 đánh dấu "chờ 012" / "chờ 016" | Đã xử lý — T054 chưa ghi cổng phát hành: F30 |
+| F05 | MEDIUM | T049 "needs 011 T013"; mục 3 Cross-module; 011 "017 hand-off map" có "017 T049 waits for T013" | Đã xử lý |
+| F06 | LOW | Spec §10 "001 không đổi", "Đã có ở 012 / 016"; plan §4.4 | Đã xử lý |
+| F07 | LOW | Replay theo `requestId` trước khi so giá (plan §4.1, data-model §3, contracts, ADR-0009, T037) | Đã xử lý |
+| F08 | LOW | Bỏ index toàn cục; hai index có `workspaceId` với consumer nêu rõ (data-model §2, T017) | Đã xử lý |
+| F09 | LOW | Bỏ `GAME_RANDOM`, dùng `crypto.randomInt` (plan §3 IV, §4.1, T017) | Đã xử lý |
+| F10 | LOW | `ChibiStage` chỉ cho S22 / S24; 011 giữ `FigurePreview`; gộp là việc sau (plan §4.2, §4.3, ports §4, T015) | Đã xử lý |
+| F11 | LOW | data-model §1 liệt kê transitions + `WalletState` không phụ thuộc Mongoose, quy ước "server-only" (plan §14) | Đã xử lý |
+| F12 | LOW | contracts: 404 + 503 cho purchases, 404 cho `/store`, `/game/transactions` | Đã xử lý |
+| F13 | LOW | Dev helper: món `source: 'conversion'`, không dòng sổ cái, trả `setAt`; bất biến đo sau `setAt` (data-model §3, §4, contracts, T013) | Đã xử lý |
+| F14 | LOW | NFR-id có trong T016, T026, T041 (NFR-6, NFR-7), T049 (NFR-11), T051 – T053 | Đã xử lý |
+| F15 | LOW | AC-7.10 (câu thông báo chính xác); Interpretation 5 ghi "superseded" | Đã xử lý — hành vi ở hộp thoại chạy chậm: F24 |
+| F16 | LOW | AC-5.4 "kể cả trong 2 giây…"; plan §4.2 Engine, Interp. 8; T021 | Đã xử lý |
+| F17 | LOW | Port tùy chọn `FIGURE_CONVERSION` (ports §5, plan §4.3, §14; 011 plan §4.2, 011 T015) | Đã xử lý — thứ tự task: F25 |
+| F18 | LOW | (a) T036 cần 011 T019; (b) T005 → T010, T011; (c) mục 7 ở cả hai tasks.md | Đã xử lý |
+| F19 | LOW | T039 thành danh sách kiểm tra 7 mục, ghi từng mục vào Handoff | Đã xử lý |
+| F20 | LOW | Script tải commit ở `testing/load/nfr10-load.mjs` kèm lệnh chạy (plan §7, T053) | Đã xử lý |
+| F21 | LOW | `type="text"` + `inputMode="numeric"` (plan §4.2, T049) | Đã xử lý |
+| F22 | LOW | Không cần sửa (AC chồng nhau, không mâu thuẫn); test-cases dùng chung ca API | Chấp nhận |
+| F23 | LOW | Product owner chấp nhận ở spec §8 (V26-31); ADR-0009 Consequences | Chấp nhận |
 
 ## Findings
 
 | ID | Severity | Category | Location | Finding | Recommendation |
 |----|----------|----------|----------|---------|----------------|
-| F01 | HIGH | inconsistency | plan.md §4.1 "Run result"; data-model.md §2 `game_runs` state diagram, §3; ADR-0009 "Exactly once"; tasks.md T019 | Luồng kết quả lượt: **claim `active → ended` trước**, rồi chấm, rồi `applyRunCredit` (CAS, 8 lần), rồi lưu outcome. Nếu CAS cạn lượt (ADR-0009 thừa nhận điều này xảy ra khi HV có nhiều yêu cầu song song, vd. mua ở thiết bị khác) hoặc tiến trình chết giữa claim và credit, lượt đã `ended` nhưng `credit = null`. Lần gửi lại cùng `submissionId` theo plan chỉ "trả outcome đã lưu" (không có), lần gửi khác bị AC-7.6 từ chối → xu của lượt **mất vĩnh viễn**, trái AC-7.1, AC-7.7, NFR-4. ADR-0009 nói "credit re-applied after a crash is a no-op" (ngụ ý có đường áp dụng lại) nhưng plan / data-model không có đường đó. Thêm: bộ nhớ `credited` 200 lượt được gọi là "far above the 24 h window", trong khi giới hạn 120 lượt/giờ cho phép tới 2.880 lượt trong 24 giờ. | Định nghĩa trong plan §4.1 + data-model §2/§3 (và ADR-0009) trước T019: (a) `ended` với `submissionId` trùng và `credit == null` → áp dụng lại `applyRunCredit` (no-op nhờ `credited`) rồi lưu outcome; hoặc (b) credit vào ví trước (key = runId) rồi mới claim run. Thêm trạng thái này vào sơ đồ, vào test transition của T002 và một ca QA-API. Đặt giới hạn `credited` theo cửa sổ (giữ mọi runId trong 25 h) hoặc chứng minh 200 đủ. |
-| F02 | MEDIUM | underspecification | spec.md §1, §2 ("Không cày xu bất thường"); plan.md §4.1, §9; ADR-0010; contracts `RunStarted.questions[].correct` | Đáp án đúng được gửi về thiết bị khi bắt đầu lượt, và **Chế độ đơn giản không có giới hạn thời gian nào** (plausibility chỉ có coin/s, ≤ 60 phút, khoảng cách — đều của 3D). Một script dùng cookie HV có thể bắt đầu lượt simple → gửi 10/10 ngay → 50 xu; 6 lượt (vài giây) = 300 xu/ngày, không chơi gì. Lượt 3D cũng cho 300 xu chỉ bằng chờ 150 s và khai `coins = 300`. ADR-0010 khẳng định phần lợi "bounded by the time-based limits" — không đúng với Chế độ đơn giản. Không vi phạm AC đo được (AC-7.5 / NFR-5 được thỏa) nhưng mâu thuẫn mục tiêu §1 và kinh tế hạng "Cao cấp". | Product owner chấp nhận rủi ro còn lại một cách tường minh (spec §8 / §12) **hoặc** thêm quy tắc đo được: thời gian tối thiểu mỗi câu ở Chế độ đơn giản (vd. ≥ 1,5 s/câu → `tooFast`), có thể không gửi `correct` cho Chế độ đơn giản. Sửa câu chữ ADR-0010. |
-| F03 | MEDIUM | inconsistency | contracts `RunResultRequest.activeMs` (max 3.600.000), `answers` (maxItems 144), 422 reasons `tooLong` / `tooManyQuestions`; plan.md §4.1, §8; tasks.md T019, T028 | AC-7.6: lượt "dài hơn 60 phút" → không cộng, không đổi kỷ lục, hiển thị "Không ghi nhận được kết quả lượt chơi này."; NFR-9 yêu cầu ghi lý do. Schema `.strict()` chặn ở 3.600.000 ms / 144 câu → **400 VALIDATION_ERROR**: lượt không chuyển `rejected`, không log `game.run.rejected {reason}`, `tooLong` / `tooManyQuestions` không thể đạt tới. Plan §8 chỉ ánh xạ 409/422; cách outbox (T028) xử lý 400/404/422 chưa nêu. | Nới giới hạn schema để plausibility trả 422 với lý do; ghi rõ trong plan §4.2 "Outbox": 2xx / 4xx (trừ 408/429) → xóa mục, mạng / 5xx → thử lại; UI hiện thông điệp AC-7.6 cho mọi 4xx của kết quả. |
-| F04 | MEDIUM | coverage-gap | spec.md AC-1.1, AC-1.5, AC-14.1; plan.md §4.4, §13; tasks.md T003, T016, T047, T053; 012 / 016 `status: draft` | AC-1.1 / AC-1.5 (thẻ "Trò chơi" trên S13) chỉ được hiện thực bởi 012, lối vào "Giá Cửa hàng" từ T23–T27 (AC-14.1) bởi 016 — cả hai spec còn `draft`. Không task 017 nào làm ra hành vi đó. Theo Hiến chương II/III, 017 không thể `verified` cho tới khi 012 dựng S13; production cũng không chơi được tới khi 016 bind `SELF_STUDY_VOCABULARY`. Plan chỉ ghi như rủi ro. | Ghi quyết định thứ tự phát hành 012 / 016 / 017 (hoặc chấp nhận verify với AC-1.1 / AC-1.5 "blocked by 012") vào progress.md / decisions.md trước `/test-module 017`; T001 đánh dấu các ca này "chờ 012". |
-| F05 | MEDIUM | inconsistency | tasks.md T048, "Cross-module dependencies" mục 3, "Dependencies"; 011 tasks.md T013 / "017 hand-off map"; plan.md §4.3 | T28 hiển thị "hình món" (AC-14.1) bằng `ItemArt` của 011 (T013), nhưng T048 không ghi phụ thuộc, danh sách chéo hai bên chỉ có T015 / T022 / T033, và không có đường nội bộ T033 → T048. | Thêm "Depends on 011 T013 (`ItemArt`)" vào T048, mục 3 của 017 và "017 hand-off map" của 011. |
-| F06 | LOW | inconsistency | plan.md §4.4; spec.md §10 ("Cần 001 bổ sung") | Lỗi thời so với V26-29: 016 AC-1.1 đã có "Giá Cửa hàng" (T28); V26-29 quyết định "001 unchanged". | Architect sửa plan §4.4; product-analyst cập nhật §10 (đổi chữ, không đổi AC). |
-| F07 | LOW | inconsistency | plan.md §4.1 Purchase; data-model.md §3; tasks.md T037 | Kiểm tra giá chạy trước replay theo `requestId`: lần mua đã thành công, phản hồi mất, GV đổi giá → lần gửi lại nhận "Món này không còn bán hoặc đã đổi giá…" dù đã mua. | Kiểm tra `owned[].requestId` trước, rồi mới so giá. |
-| F08 | LOW | inconsistency | data-model.md §2 `game_runs` indexes; plan.md §4.1 | Index `{ status: 1, startedAt: 1 }` (partial `active`) không có `workspaceId` và không có consumer — sweep theo plan chỉ quét lượt của chính HV; quét toàn cục sẽ là truy vấn thô ngoài `scoped()` chưa biện minh. | Bỏ index hoặc mô tả consumer + biện minh. |
-| F09 | LOW | underspecification | plan.md §4.1 `GAME_RANDOM` | Seam DI không nêu ai bind khác mặc định (module không có test viết tay) — nguy cơ trừu tượng thừa (IV). | Nêu mục đích hoặc dùng thẳng `crypto.randomInt`. |
-| F10 | LOW | duplication | tasks.md T015; plan.md §4.3; 011 plan.md §4.3, tasks T016 | T015 nói `ChibiStage` được 011 dùng lại, nhưng không task 011 nào dùng; 011 giữ `FigurePreview` với cùng logic fallback. | Sửa mô tả T015; ghi việc gộp là việc sau, hoặc để `ChibiStage` bọc `FigurePreview`. |
-| F11 | LOW | inconsistency | data-model.md §1 (`game.ts`); plan.md §4.1, §14; structure.md | data-model §1 không liệt kê `applyRunCredit` / `applyPurchase` / `applyConversionGifts` trong `game.ts`, plan thì có; các transition dùng hình dạng tài liệu ví phía server trong gói dùng chung với web (đã biện minh §14). | Đồng bộ data-model; kiểu "state" độc lập Mongoose; tránh web import (đường dẫn con hoặc ghi chú). |
-| F12 | LOW | inconsistency | contracts `/store/purchases`, `/store`, `/game/transactions` | Thiếu 503 (CAS cạn — AC-10.9) và 404 (GV) cho purchases; thiếu 404 cho `/store`, `/game/transactions`. | Bổ sung response. |
-| F13 | LOW | underspecification | contracts `/dev/game/wallet`; data-model.md §3 invariants 2, 5; plan.md §7 NFR-4 | Dev helper đặt `balance` / `owned` trực tiếp, không nói `source` và dòng sổ cái → bất biến QA dùng cho NFR-4 có thể sai ngay từ tiền điều kiện. | Ghi rõ nguồn của món dev, dòng điều chỉnh số dư, và tính bất biến chỉ trên giao dịch sau tiền điều kiện. |
-| F14 | LOW | coverage-gap | tasks.md T016, T026, T040, T048, T050 – T052 | NFR-6, NFR-7, NFR-11 không được task hiện thực nào trích dẫn (chỉ T001); T050 – T052 không ghi NFR-id trong ngoặc. | Thêm NFR-id vào các task liên quan. |
-| F15 | LOW | underspecification | plan.md §8 Interpretation 5; spec.md NFR-5 | Thông điệp vượt 120 lượt/giờ do plan tự đặt, không có trong spec (Hiến chương I). | Product owner thêm câu chữ qua `/sdd-clarify`. |
-| F16 | LOW | ambiguity | spec.md AC-4.6 vs AC-5.4; plan.md §4.2 Engine | Không rõ cổng sai có trừ mạng trong 2 s miễn va chạm hay không. | Ghi diễn giải vào plan §8 (đề xuất: luôn trừ) và dùng thống nhất trong T021 / test-cases. |
-| F17 | LOW | coverage-gap | 011 plan §14 / ADR-0012 "Bad"; 017 plan §4.1 `GET /store`, purchase | `ensureConverted` của 011 chỉ chạy trên route 011; nếu batch khởi động bỏ sót một hàng, S24 bán cho HV món đang mặc — trái 011 AC-19.1. | Chấp nhận rủi ro (ghi ADR-0012) hoặc port mỏng `FIGURE_CONVERSION` do 011 bind, gọi từ `StoreService`. |
-| F18 | LOW | inconsistency | tasks.md T036, "Dependencies", "Cross-module dependencies"; 011 tasks.md | (a) T036 không ghi "needs 011 T019"; (b) thiếu T005 → T010 / T011 nội bộ (`OwnedItems` cần `STORE_ITEMS`); (c) QA 011 cần 017 T013 (`/api/dev/game/wallet`), T009 + T033 (S24 cho 011 AC-16.18) — không bên nào liệt kê. | Bổ sung ba cạnh vào tasks.md hai bên. |
-| F19 | LOW | underspecification | tasks.md T039 | T039 là "pass" rà soát trên tệp của T014 / T018 / T019 / T032 / T044 và là task hiện thực duy nhất của AC-13.2, AC-13.3 — không có sản phẩm cụ thể. | Đổi thành danh sách kiểm tra cụ thể hoặc chuyển vào từng task route. |
-| F20 | LOW | underspecification | plan.md §7 NFR-10; tasks.md T052 | Script tải "not committed" → số liệu không tái lập được. | Lưu script dưới `specs/017-*/testing/load/` kèm lệnh chạy. |
-| F21 | LOW | ambiguity | plan.md §4.2 T28; spec.md AC-14.5, §8 | `<input type="number">` không giữ được "abc" / "12,5" như AC-14.5 yêu cầu. | Ghi rõ `type="text"` + `inputMode="numeric"`. |
-| F22 | LOW | duplication | spec.md AC-7.8, AC-11.3, AC-15.3; AC-14.2 vs AC-16.1 | AC chồng nhau, không mâu thuẫn. | Giữ nguyên; test-cases dùng chung ca API. |
-| F23 | LOW | inconsistency | ADR-0009 Consequences; spec.md AC-16.3 | ADR chấp nhận cửa sổ đua mili-giây cho phép mua ở giá vừa bị đổi — lệch nhẹ AC-16.3. | Ghi chấp nhận vào spec §8 hoặc đưa `version` giá vào điều kiện ghi ví. |
+| F24 | MEDIUM | inconsistency | plan.md §4.2 "Start refused"; spec.md §8 (gạch đầu dòng V26-31 "lượt thứ 121"), AC-7.10, AC-12.7; tasks.md T043, T001; contracts `/game/runs` 429 | Với "Chuyển sang Chế độ đơn giản" trên bảng chạy chậm, plan **kết thúc lượt 3D trước** (AC-6.3, gửi kết quả) rồi mới bắt đầu lượt đơn giản, và khi bị 429 thì hiện thông báo trên bảng "Kết thúc lượt". Spec §8 nói thông báo hiện trên "bảng chạy chậm" và "lượt đang chơi không bị ảnh hưởng"; T043 ("keeps the dialog") và mô tả 429 của contracts theo spec. Người hiện thực nhận hai chỉ dẫn trái nhau; theo plan, lượt 3D bị kết thúc dù lượt mới không bắt đầu. | Sửa plan §4.2 (và Interp. 5): khi chọn chuyển, gửi `POST /game/runs` (simple) **trước**, lượt 3D vẫn tạm dừng; 429 → thông báo AC-7.10 trong `SlowDeviceDialog`, HV vẫn chọn được "Tiếp tục chơi"; 201 → kết thúc lượt 3D theo AC-6.3 rồi mở Chế độ đơn giản. T001 ghi ca kiểm thử tương ứng. |
+| F25 | MEDIUM | inconsistency | tasks.md T032, "Dependencies", "Cross-module dependencies" mục 6; 011 tasks.md T015, "Dependencies" (critical path); plan.md §4.3 "Order of work" | File token `figure-conversion.port.ts` được tạo ở T032, mà T032 phụ thuộc T019 → T018 → T017 / T012 (và T019 sửa handler `GET /game` của T014). Vì vậy 011 T015 (quà chuyển đổi), rồi T016 – T019, phải chờ gần hết Phase 4 của 017, trái thứ tự plan §4.3 (bước 4 "011 … gifts" trước bước 5 "017 rest"). Đường găng của 011 chỉ ghi "[017 T003, T005, T010, T011, T032]" nên ngắn hơn thực tế. Thêm: thiếu cạnh T014 → T019 trong Dependencies của 017. | Chuyển việc tạo `figure-conversion.port.ts` (token + `FigureConversionApi`, không có logic) sang T011 (hoặc T010); T032 chỉ giữ phần inject `@Optional()` và gọi port. Sửa 011 T015 thành "depends on 017 T011", cập nhật đường găng và mục 6. Thêm "T014 → T019". |
+| F26 | MEDIUM | underspecification | data-model.md §3 (Prune, "Why a credit can be neither doubled nor lost", invariant 3); plan.md §4.1 settleStuck / Run start; ADR-0009 "Exactly once, never lost"; tasks.md T002, T019 | Chứng minh "không bao giờ mất" dựa vào hai tiền đề chưa ghi ở đâu. (a) `pruneOpenRuns(now − 25 h, keep = ids đang settling)` dùng tập `keep` đọc **trước**; một kết quả được chấp nhận (`active → settling`) ngay sau lần đọc đó, khi `tooLate` của nó còn hợp lệ theo `now` của request kết quả nhưng đã quá mốc cắt theo `now` (muộn hơn) của `settleStuck`, sẽ bị prune → `applyRunCredit` no-op → `recent` không có → outcome dựng lại `credited = 0` → xu **mất**. (b) Run document có `startedAt` riêng; nếu khác giá trị `startedAt` của mục `openRuns` (vd. đặt sau khi dựng deck, hoặc `now` tính lại ở mỗi lần thử CAS), mốc prune đến trước mốc `tooLate`. Xác suất rất thấp (chỉ quanh mốc 25 h, cùng một HV có hai request song song), nhưng NFR-4 đòi 100 %, và test thuộc tính đơn luồng của T002 không bắt được lỗi này. | Ghi vào data-model §3 / plan §4.1 / ADR-0009: (1) `game_runs.startedAt` = đúng giá trị `startedAt` của mục `openRuns` (tính một lần trước `casUpdate`); (2) mốc prune có biên lớn hơn hẳn cửa sổ chấp nhận (vd. prune ở 26 h, `tooLate` / abandon ở 25 h), hoặc chỉ prune mục có run đọc lại là `rejected` / `abandoned` / không tồn tại; (3) T002 thêm ca xen kẽ "accept ‖ prune" ở biên. |
+| F27 | LOW | ambiguity | plan.md §8 Interpretation 4, §4.1 (`tooLate` "> 25 h after the start", abandon sau 25 h); spec.md AC-6.1, AC-6.2, AC-7.6, AC-7.7 | Spec không giới hạn thời gian tạm dừng; AC-7.6 chỉ từ chối khi *thời lượng chạy* > 60 phút; AC-7.7 giữ kết quả 24 giờ kể từ khi lượt kết thúc. Một lượt tạm dừng lâu (khóa máy, thẻ vẫn mở) kết thúc và gửi trong vòng 24 h sau khi kết thúc nhưng quá 25 h kể từ khi bắt đầu sẽ bị plan từ chối (`tooLate` / `abandoned`) — hành vi từ chối không có AC (Hiến chương I). Mốc 25 h giờ còn là cơ sở giới hạn kích thước `openRuns`, nên không thể bỏ âm thầm. | Product owner thêm một dòng §8 qua `/sdd-clarify` (vd. "lượt có kết quả đến quá 25 giờ sau khi bắt đầu không được ghi nhận, như AC-7.6") hoặc chấp nhận tường minh; plan Interp. 4 trích quyết định đó. |
+| F28 | LOW | inconsistency | tasks.md T019; plan.md §4.1 "Run result"; contracts `/game/runs/{runId}/result` 404; spec.md AC-13.4 | T019 ghi "not-active / foreign / forged → 422 `RUN_REJECTED`", trong khi plan / contracts trả 404 cho run của HV khác / workspace khác / id sai (AC-13.4, ADR-0006). Giao diện như nhau (outbox bỏ 404 và hiện thông báo AC-7.6) nhưng mã API khác. | Sửa T019: run lạ / không thuộc HV → `notFound()` (scoped + `userId`); 422 chỉ cho not-active / forged. |
+| F29 | LOW | inconsistency | tasks.md T041; plan.md §4.2 "Chế độ đơn giản", §8 Interp. 7; contracts `/game/runs/{runId}/answers` | T041 chỉ cho "network / 5xx" → AC-12.9 "Thử lại", "any other 4xx ends the run"; plan cho cả 408 và 429 vào nhánh "Thử lại". 401 / 403 trên `…/answers` chưa được định nghĩa (outbox giữ 401 / 403, còn ở đây chúng rơi vào "kết thúc lượt"). | Đồng bộ T041 với plan (không phản hồi / mạng / 5xx / 408 / 429 → AC-12.9); ghi rõ 401 → handler chung (A01; lượt bỏ dở theo AC-6.7) và 403. |
+| F30 | LOW | coverage-gap | tasks.md T054, "Cross-module dependencies" mục 8; spec.md §10 (V26-31); plan.md §12 | Handoff (T054) và mục 8 chỉ ghi "011 + 017 together, 008 V26-29 approved first", thiếu cổng đã quyết định: 017 chỉ `verified` / production **sau khi 012 + 016 được xây dựng** và các ca "chờ 012" / "chờ 016" đạt. | Bổ sung cổng này vào T054 và mục 8. |
+| F31 | LOW | inconsistency | 011 tasks.md T014, T015, "Dependencies" (T014 → T015); 011 plan.md §4.2 | (Phía 011, báo cho owner 011.) 011 T014 "calls `ensureConverted` on get / save / items", nhưng `FigureConversion` chỉ được tạo ở T015 (T014 đứng trước T015); T015 đã liệt kê `figure.service.ts` trong files. | Chuyển lời gọi `ensureConverted` từ T014 sang T015 (hoặc đảo thứ tự T014 / T015) trong tasks.md của 011. |
 
 ## Coverage
 
 | Requirement | In plan | Test task(s) | Impl task(s) |
 |-------------|---------|--------------|--------------|
-| REQ-1 Access & entry (AC-1.1 – 1.5) | §4.2, §4.4, §7 | T001, T002, T008 | T003, T009, T014, T016, T024, T039 (S13 thuộc 012 — F04) |
+| REQ-1 Access & entry (AC-1.1 – 1.5) | §4.2, §4.4, §7 | T001, T002, T008 | T003, T009, T014, T016, T024, T039 (AC-1.1 / AC-1.5 "chờ 012" theo §10) |
 | REQ-2 Game home S22 (AC-2.1 – 2.6) | §4.1, §4.2, §7 | T001 | T014, T015, T016, T018 |
 | REQ-3 Chinese content (AC-3.1 – 3.6) | §4.1, §7 | T001 | T017, T018, T026 |
 | REQ-4 3D run (AC-4.1 – 4.7) | §4.2, §7 | T001 | T020, T021, T022, T023, T024 |
-| REQ-5 Questions in run (AC-5.1 – 5.6) | §4.2, §7 | T001 | T020, T021, T022, T026 |
-| REQ-6 Pause / end / result (AC-6.1 – 6.7) | §4.2, §7 | T001 | T018, T019, T021, T024, T027, T031, T043 |
-| REQ-7 Earning xu (AC-7.1 – 7.8) | §4.1, §4.2, §7 | T001, T002, T006, T029 | T003, T007, T014, T016, T019, T028, T030, T031, T039, T040 (F01–F03) |
-| REQ-8 Wallet & history (AC-8.1 – 8.5) | §4.1, §5, §7 | T001, T002 | T003, T010, T014, T016, T019, T031, T033, T035, T036, T044, T045 |
+| REQ-5 Questions in run (AC-5.1 – 5.6) | §4.2, §7, §8 Interp. 8 | T001 | T020, T021, T022, T026 |
+| REQ-6 Pause / end / result (AC-6.1 – 6.7) | §4.2, §7 | T001 | T018, T019, T021, T024, T027, T031, T044 |
+| REQ-7 Earning xu (AC-7.1 – 7.10) | §4.1, §4.2, §7, §8 | T001, T002, T006, T029 | T003, T007, T010, T014, T016, T018, T019, T028, T030, T031, T039, T040, T041, T043 (F24, F26, F27) |
+| REQ-8 Wallet & history (AC-8.1 – 8.5) | §4.1, §5, §7 | T001, T002 | T003, T010, T014, T016, T019, T031, T033, T035, T036, T045, T046 |
 | REQ-9 Store S24 (AC-9.1 – 9.6) | §4.2, §4.3, §7 | T001, T004 | T005, T015, T032, T033, T034 |
-| REQ-10 Buying (AC-10.1 – 10.9) | §4.1, §4.2, §7 | T001, T002, T004, T006 | T003, T005, T007, T034 – T038 (F07) |
+| REQ-10 Buying (AC-10.1 – 10.9) | §4.1, §4.2, §7 | T001, T002, T004, T006, T008 | T003, T005, T007, T034, T035, T036, T037, T038 |
 | REQ-11 Owned items (AC-11.1 – 11.5) | §4.1, §4.3, §7 | T001, T002 | T003, T010, T011, T032, T035, T039; 011 T014 |
-| REQ-12 Simple mode & fallback (AC-12.1 – 12.7) | §4.2, §7 | T001 | T015, T016, T040, T041, T042 |
-| REQ-13 Privacy & isolation (AC-13.1 – 13.5) | §9, §7 | T001 | T014, T018, T019, T032, T039, T044 |
-| REQ-14 GV prices T28 (AC-14.1 – 14.6) | §4.1, §4.2, §4.4 | T001, T004 | T005, T046, T047, T048 (F04, F05) |
-| REQ-15 Restore / limits / access (AC-15.1 – 15.6) | §4.1, §4.2, §9 | T001, T008 | T009, T039, T046, T048 |
-| REQ-16 Workspace prices for HV (AC-16.1 – 16.3) | §4.1, §7 | T001, T004 | T005, T032, T033, T037, T038, T046, T049 |
-| NFR-1 | §7 | T001 | T050 |
-| NFR-2 | §7 | T001 | T050 |
-| NFR-3 | §7 | T001 | T025, T051 |
-| NFR-4 | §7, ADR-0009 | T001, T002, T006 | T007, T019, T028, T037 (F01) |
-| NFR-5 | §7, §9 | T001, T002 | T003, T018, T019, T037, T046 (F02, F03) |
-| NFR-6 | §7 | T001 | (ngầm) T026, T040 — F14 |
-| NFR-7 | §7 | T001 | (ngầm) T026 — F14 |
+| REQ-12 Simple mode & fallback (AC-12.1 – 12.9) | §4.1, §4.2, §7 | T001, T002 | T003, T015, T016, T018, T019, T040, T041, T042, T043 (F29) |
+| REQ-13 Privacy & isolation (AC-13.1 – 13.5) | §7, §9 | T001 | T014, T018, T019, T032, T039, T045 (F28) |
+| REQ-14 GV prices T28 (AC-14.1 – 14.6) | §4.1, §4.2, §4.4 | T001, T004 | T005, T047, T048, T049 (lối vào từ T23–T27 "chờ 016") |
+| REQ-15 Restore / limits / access (AC-15.1 – 15.6) | §4.1, §4.2, §9 | T001, T008 | T009, T039, T047, T049 |
+| REQ-16 Workspace prices for HV (AC-16.1 – 16.3) | §4.1, §7, §8 | T001, T004 | T005, T032, T033, T037, T038, T047, T050 |
+| NFR-1 | §7 | T001 | T051 |
+| NFR-2 | §7 | T001 | T051 |
+| NFR-3 | §7 | T001 | T025, T052 |
+| NFR-4 | §7, ADR-0009 | T001, T002, T006 | T007, T013, T019, T028 (F26) |
+| NFR-5 | §7, §9 | T001, T002 | T003, T018, T019, T040 |
+| NFR-6 | §7 | T001 | T016, T026, T041 |
+| NFR-7 | §7 | T001 | T016, T026, T041 |
 | NFR-8 | §7 | T001 | T039 |
-| NFR-9 | §10 | T001 | T018, T019, T035, T037, T044, T046 |
-| NFR-10 | §7 | T001 | T052 (F20) |
-| NFR-11 | §7 | T001 | (ngầm) T048 — F14 |
+| NFR-9 | §10 | T001 | T019, T040 |
+| NFR-10 | §7 | T001 | T053 |
+| NFR-11 | §7 | T001 | T049 |
 
 ## Cross-module interface 011 ↔ 017
 
-- `OwnedItems` (`list` theo thứ tự danh mục, `ownedIds`, `grantConversion` idempotent, không ledger): khớp 017 ports.ts / data-model §3 / plan §4.3 với 011 plan §4.2 / data-model §4 / ADR-0012; `source` khớp.
-- `GamePurge` nối vào `ClassStudentLinks.onStudentDeleted` cạnh `ProfilePurge` — chuỗi chạy cho mọi HV bị xóa, kể cả HV không có lớp (đã kiểm tra mã). `GameWalletModule` @Global không import 011, không vòng.
-- `wornPurchasables(figure: DrawableFigure)` (017 `store.ts`) dùng bởi 011 AC-17.4 / AC-19.1: khớp.
-- `STORE_ITEMS` ↔ `chibi.ts` v2: 28 id trùng 28 tùy chọn mua được (011 data-model §2.1); thứ tự tab = `WEARABLE_SLOTS`; 21 / 5.400 xu và 7 / 23.000 xu khớp spec §7 (đã cộng lại); test chéo ở T004 (017) và T008 (011).
-- Đường dẫn `/hv/ho-so?hop=nhan-vat` (017 AC-10.3 ↔ 011 AC-16.19) và `/tu-hoc/cua-hang` (011 AC-16.18 ↔ 017 T009): khớp.
-- Thứ tự: 011 T009 → 017 T004/T005; 017 T003, T005, T010, T011 → 011 T014 (T017 cần T005); 011 T012 → 017 T015, T022; 011 T013 → 017 T033; 011 T019 → 017 T034, T036 — nhất quán, không vòng. Thiếu: F05, F18.
+- `OwnedItems` (`list` theo thứ tự danh mục, `ownedIds`, `grantConversion` idempotent, không ledger) và `GamePurge`: không đổi so với vòng 1, khớp 011 plan §4.2 / data-model / ADR-0012.
+- `FIGURE_CONVERSION`: chữ ký `ensureConverted(workspaceId, userId)` khớp giữa 017 ports §5 và 011 plan §4.2; 011 bind trong `ProfileFiguresModule` toàn cục (`useExisting: FigureConversion`), 017 inject `@Optional()` — không vòng module (GameWalletModule không import 011). Thứ tự task: F25, F31.
+- Hằng liên kết `STORE_PATH` / `WARDROBE_QUERY` / `WARDROBE_PATH`: một định nghĩa duy nhất trong `store.ts` (T005), giá trị khớp `SCREENS` hiện có (S10 `/hv/ho-so`), được kiểm ở T004 / T008; 011 T018 / T019 import và chờ 017 T005 — nhất quán hai phía.
+- Cạnh phụ thuộc: 011 T009 → 017 T004 / T005; 017 T003, T005, T010, T011 → 011 T014; 011 T012 / T013 → 017 T015, T022, T033, T049; 011 T019 → 017 T034, T036; 011 QA cần 017 T009, T013, T032, T033 — ghi ở cả hai tasks.md, không vòng.
 
 ## Constitution
 
-- I: mọi hành vi trong plan ánh xạ AC; ngoại lệ nhỏ F15.
-- II (v2): không test viết tay trong mã module; foundation test-first (T002→T003, T004→T005, T006→T007, T008→T009, T029→T030); T001 viết test-cases.md trước. Không vi phạm.
-- III: 97/97 AC có task test + hiện thực; AC-1.1 / AC-1.5 chỉ verify được sau 012 (F04).
-- IV: bốn sai lệch đã biện minh trong Complexity Tracking; F08, F09 mức LOW.
-- V: Zod strict, `@Roles`, `scoped()` + `userId`, một 404, dev helper chỉ khi `devHelpers`; chống cày xu — F02.
-- VI, VII, VIII: đạt; phát hành / rollback cùng 011 ghi ở cả hai plan.
+- I: Mọi hành vi mới (V26-31) có AC (AC-7.9, AC-7.10, AC-12.8, AC-12.9). Interpretation 6, 7, 9 là chi tiết hiện thực trong phạm vi AC. Mốc 25 h tính từ khi bắt đầu (Interp. 4) chưa có câu chữ trong spec — F27 (LOW).
+- II (v2): Module không có test viết tay; foundation viết test trước (T002→T003, T004→T005, T006→T007, T008→T009, T029→T030); T001 viết test-cases.md trước code; các ca "chờ 012 / 016" giữ module ở trạng thái chưa `verified` cho tới khi chạy được. Không vi phạm.
+- III: 101/101 AC có task test + hiện thực; trace đủ chỉ sau 012 / 016 theo §10 (đã quyết định).
+- IV: Complexity Tracking có 5 sai lệch, đều có lý do, gồm port tùy chọn `FIGURE_CONVERSION` và tài liệu ví nhúng `openRuns` / `startTimes` / `recent`; đã bỏ `GAME_RANDOM` và index toàn cục.
+- V: Zod strict với giới hạn lỏng có chủ đích (422 kèm lý do); `@Roles`; `scoped()` + `userId`; một 404; Chế độ đơn giản không lộ đáp án trước khi trả lời, chấm phía server, ≥ 1,5 s đo theo đồng hồ server; giới hạn 120 lượt/giờ chính xác trong lần ghi ví; dev helper chỉ có ở dev / test.
+- VI, VII, VIII: Đạt. Log có cấu trúc cho mọi thao tác mới (`game.answer`, `game.run.settled`, `game.run.start.rejected`); chỉ mở rộng (expand-only); phát hành / rollback cùng 011 sau 012 + 016.
 
 ## Metrics
 
-- Requirements / acceptance criteria: 16 REQ · 97 AC · 11 NFR
-- ACs with test + impl tasks: 97 / 97 (AC-1.1, AC-1.5 hiện thực ở 012 — F04)
-- Findings by severity: CRITICAL 0 · HIGH 1 (F01) · MEDIUM 4 (F02 – F05) · LOW 18 (F06 – F23)
+- Requirements / acceptance criteria: 16 REQ · 101 AC · 11 NFR
+- ACs with test + impl tasks: 101 / 101 (AC-1.1, AC-1.5 và lối vào T28 từ T23–T27 của AC-14.1 được kiểm chứng sau 012 / 016 theo spec §10)
+- Findings by severity: CRITICAL 0 · HIGH 0 · MEDIUM 3 (F24 – F26) · LOW 5 (F27 – F31); vòng 1: 21 / 23 đã xử lý, 2 chấp nhận (F22, F23)
