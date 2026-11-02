@@ -1,6 +1,7 @@
 /* 017 S22 "Trò chơi" (mobile-first, 360–430 px) */
 .game {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-4) var(--sp-5);
 }

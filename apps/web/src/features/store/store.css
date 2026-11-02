@@ -1,0 +1,67 @@
+/* 017 S24 "Cửa hàng" (mobile-first, 360–430 px) */
+.store {
+  display: grid;
+  /* children may not widen the page past the viewport (the tab row scrolls inside itself — NFR-7) */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+}
+.store__balance {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+}
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.store-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: 160px;
+  padding: var(--sp-3) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.store-tile:hover {
+  border-color: var(--border-strong);
+}
+.store-tile:focus-visible {
+  box-shadow: var(--focus);
+  outline: none;
+}
+.store-tile__name {
+  font-weight: 600;
+  text-align: center;
+}
+.store-tile__price {
+  color: var(--primary-text);
+  font-weight: 700;
+}
+.store-tile__owned {
+  color: var(--st-done);
+  font-weight: 700;
+}
+.store-tile__premium {
+  position: absolute;
+  top: var(--sp-1);
+  left: var(--sp-1);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--medal-1);
+  color: var(--medal-1-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
