@@ -301,3 +301,44 @@
   margin: var(--sp-4) auto;
   transform: none;
 }
+
+/* "Ôn lại từ trong lượt" (AC-6.6): the result panel scrolls when the list is long */
+.run-result {
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+}
+.word-review {
+  display: grid;
+  gap: var(--sp-2);
+  text-align: left;
+}
+.word-review__title {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.word-review__list {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.word-review__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--border);
+}
+.word-review__wrong {
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.word-review__meaning {
+  color: var(--text-2);
+}

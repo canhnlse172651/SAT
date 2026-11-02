@@ -110,6 +110,7 @@ export function SimpleRun({ run }: { run: RunStarted }) {
         coins={null}
         correct={right}
         asked={graded.length}
+        review={graded.map((g) => ({ word: g.word, correct: g.correct }))}
         submit={submit}
         outcome={outcome}
         error={startError}

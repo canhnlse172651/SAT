@@ -1,5 +1,6 @@
 import { GAME_MESSAGES, GAME_RULES, type RunOutcome } from '@sat/shared';
 import { Button } from '../../components';
+import { type ReviewItem, WordReview } from './WordReview';
 
 /**
  * "Kết thúc lượt" (017 AC-6.4, AC-6.5, AC-7.1, AC-7.3, AC-7.6, AC-7.7, AC-8.2): distance, coins, the correct-answer
@@ -12,6 +13,7 @@ export function ResultPanel({
   coins,
   correct,
   asked,
+  review,
   submit,
   outcome,
   error,
@@ -25,6 +27,8 @@ export function ResultPanel({
   coins: number | null;
   correct: number;
   asked: number;
+  /** The words asked in the run with how they were answered (AC-6.6). */
+  review: readonly ReviewItem[];
   submit: 'idle' | 'sending' | 'ok' | 'pending' | 'refused';
   outcome: RunOutcome | null;
   /** AC-7.10 when "Chơi lại" was refused (the panel stays). */
@@ -97,6 +101,7 @@ export function ResultPanel({
           {error}
         </p>
       )}
+      <WordReview items={review} />
       <Button onClick={onAgain} loading={busy} data-autofocus>
         Chơi lại
       </Button>

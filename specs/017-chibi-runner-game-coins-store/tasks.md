@@ -104,7 +104,7 @@ Testing model (constitution II v2):
 
 ## Phase 9: US-7 — Review the words of the run (P2)
 
-- [ ] T044 REQ-6 "Ôn lại từ trong lượt": `WordReview` lists each asked word once, wrong first with "Sai", pinyin, meaning and `AudioButton`; shown on the 3D and simple result panels (AC-6.6) — files: `apps/web/src/features/game/WordReview.tsx`, `apps/web/src/features/game/ResultPanel.tsx`, `apps/web/src/features/game/game.css`
+- [x] T044 REQ-6 "Ôn lại từ trong lượt": `WordReview` lists each asked word once, wrong first with "Sai", pinyin, meaning and `AudioButton`; shown on the 3D and simple result panels (AC-6.6) — files: `apps/web/src/features/game/WordReview.tsx`, `apps/web/src/features/game/ResultPanel.tsx`, `apps/web/src/features/game/game.css`
 
 ## Phase 10: US-8 — Coin history (P2)
 

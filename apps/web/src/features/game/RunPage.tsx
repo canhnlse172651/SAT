@@ -174,6 +174,10 @@ function Run3dPage({ started }: { started: RunStarted }) {
           coins={frame.coins}
           correct={frame.correct}
           asked={frame.answers.length}
+          review={frame.answers.flatMap((a) => {
+            const q = started.questions[a.i];
+            return q && 'word' in q ? [{ word: q.word, correct: a.choice === q.correct }] : [];
+          })}
           submit={submit}
           outcome={outcome}
           error={startError}
