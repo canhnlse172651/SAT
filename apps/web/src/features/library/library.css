@@ -1,0 +1,28 @@
+/* Kho tự học navigation (016 AC-1.1, 017 AC-14.1) */
+.library-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+}
+.library-nav__link {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.library-nav__link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.library-nav__link:focus-visible {
+  box-shadow: var(--focus);
+  outline: none;
+}
+.library-nav__link--on {
+  background: var(--primary);
+  color: var(--on-dark);
+}
