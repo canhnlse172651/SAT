@@ -18,3 +18,4 @@ export * from './exams.js';
 export * from './scoring.js';
 export * from './chibi.js';
 export * from './profile.js';
+export * from './game.js';
