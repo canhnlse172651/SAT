@@ -162,10 +162,18 @@ S10 is a full-width wall: a header card (3:1 cover, max 260 px high, default cov
 wash; round avatar on the cover's lower edge; name in `--font-display`; class line) with camera buttons on the cover and
 the avatar. Below, from 1024 px two columns — "Thông tin cá nhân", "Lớp đang học" (class cards with %, "Bộ bài tập x/y",
 "{n} điểm", "Hạng r/N", a progress bar, "Xem xếp hạng"), "Bảo mật" on the left, "Nhân vật của tôi" on the right (340–420
-px); phones stack header, figure, blocks. The figure section: a 300 px preview on `--surface-2` with a soft floor shadow
-(drag or "Xoay trái" / "Xoay phải"), then "Lưu" / "Hủy thay đổi" / "Đặt lại mặc định" under it, then one row of pill chips per
-group (selected = `--primary-soft` / `--primary`) and 44 px colour swatches for hair, top and bottom. The 8 palette colours
-are tokens `--chibi-black` … `--chibi-white`. Cropper: a dialog with the frame (round mask for the avatar, 3:1 for the
+px); phones stack header, figure, blocks. The figure section (V26-25, 2026-11-02) is display-only: a 300 px animated preview
+on `--surface-2` with a soft floor shadow (no drag, no rotate buttons, still under reduced motion), the line "Bạn cùng lớp
+sẽ thấy nhân vật này trên bảng xếp hạng." and a primary "Nhân vật của tôi" button. The button opens the wardrobe modal
+(URL `?hop=nhan-vat`): full screen below 1024 px, an `xl` centred dialog from 1024 px; on top a sticky 240 px preview
+(drag or "Xoay trái" / "Xoay phải"), then "Cơ bản" — pill chips for Nhân vật gốc and Tóc (selected = `--primary-soft` /
+`--primary`), 44 px swatches for "Màu da" (tokens `--skin-rosy` … `--skin-dark`), "Màu tóc", and "Màu áo" + "Màu quần /
+váy" or "Màu bộ trang phục" under an outfit — then "Trang bị của tôi": the owned items grouped Nón · Áo · Quần / Váy · Bộ
+trang phục · Phụ kiện · Giày dép, as 96 px+ tiles with an inline item drawing (`ItemArt`, token colours) and the item name;
+a worn tile has a 2 px `--primary` border on `--primary-soft` and a "Đang mặc" pill, premium items a gold "Cao cấp" corner
+pill (`--medal-1`). Empty: one line and an outline "Đến Cửa hàng". Footer: "Có thay đổi chưa lưu" (warn text), "Lưu",
+"Hủy thay đổi", "Đặt lại mặc định", "Đến Cửa hàng", "Đóng"; leaving with unsaved changes asks "Ở lại" / "Rời đi". The 8
+palette colours are tokens `--chibi-black` … `--chibi-white`. Cropper: a dialog with the frame (round mask for the avatar, 3:1 for the
 cover), a "Phóng to" slider and a progress bar. S12 reuses the header (no camera buttons) and the class cards.
 
 On S09 every classmate of N stands around the podium as their own figure (baked crowd meshes, 0.78 of the podium figure

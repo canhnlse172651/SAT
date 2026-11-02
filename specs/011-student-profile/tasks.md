@@ -75,7 +75,7 @@ failing, then the implementation with the same ACs); feature-module code (`apps/
 
 ## Phase 12: Polish — rework
 
-- [ ] T020 [docs] Update the S10 section of `docs/design/DESIGN.md`: display-only figure area, modal layout, skin swatches, item tiles — files: `docs/design/DESIGN.md`
+- [x] T020 [docs] Update the S10 section of `docs/design/DESIGN.md`: display-only figure area, modal layout, skin swatches, item tiles — files: `docs/design/DESIGN.md`
 - [ ] T021 [docs] Append the rework Handoff to `specs/011-student-profile/progress.md` (roadmap §5: what changed, 017 coupling, release together, open items: NFR-9 reference-device run, T15 photo part waits for 009; release gates are the three: (1) 008 V26-29 approved; (2) 008 + 006 replays green; (3) 012 + 016 built and 017 verified (011 ships with 017); the rollback gift decision (legacy codes saved during a rollback are gifted afterwards, per-code marker, ADR-0012) with a note for the release-engineer's rollback runbook) and run `node scripts/sync-state.mjs 011` — files: `specs/011-student-profile/progress.md`
 - [ ] T022 [infra] Run `node .sdd/scripts/sdd.mjs ci --e2e`, fix failures in 011's files; replay `node .sdd/scripts/sdd.mjs run test:modules -- 008` and `… -- 006` and paste both summary lines into progress.md (failures go to the module owner, saved scripts are never edited); record the state of the three release gates in progress.md (gate 3 — 012 + 016 built, 017 verified — is expected open at this point); then hand over to `/test-module 011` (QA runs test-cases.md; not a task of this list) — files: `apps/api/src/modules/profile/figures.module.ts`, `specs/011-student-profile/progress.md`
 
