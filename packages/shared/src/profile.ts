@@ -60,11 +60,18 @@ export const PROFILE_MESSAGES = {
   figureSaved: 'Đã lưu nhân vật.',
   figureReset: 'Đã đặt lại nhân vật mặc định.',
   confirmReset:
-    'Đặt lại nhân vật về mặc định? Bạn cùng lớp sẽ thấy nhân vật mặc định trên bảng xếp hạng.',
+    'Đặt lại nhân vật về mặc định? Bạn cùng lớp sẽ thấy nhân vật mặc định trên bảng xếp hạng. Trang bị đã mua vẫn còn trong Trang bị của tôi.',
   figureInvalid: 'Không lưu được nhân vật: lựa chọn không hợp lệ. Vui lòng tải lại trang.',
   figureSaveFailed: 'Không lưu được nhân vật. Vui lòng thử lại.',
   figureLoadError: 'Không tải được nhân vật. Vui lòng thử lại.',
-  leaveFigure: 'Bạn có thay đổi nhân vật chưa lưu. Rời trang mà không lưu?',
+  leaveFigure: 'Bạn có thay đổi nhân vật chưa lưu. Rời đi mà không lưu?',
+  stay: 'Ở lại',
+  leave: 'Rời đi',
+  noItems: 'Bạn chưa có trang bị nào. Chơi trò chơi để nhận xu và mua trang bị ở Cửa hàng.',
+  toStore: 'Đến Cửa hàng',
+  worn: 'Đang mặc',
+  premium: 'Cao cấp',
+  itemsLoadError: 'Không tải được trang bị của bạn. Vui lòng thử lại.',
   no3d: 'Thiết bị của bạn không hiển thị được hình 3D. Bạn vẫn có thể chọn và lưu nhân vật.',
 } as const;
 
@@ -192,3 +199,20 @@ export const gvPhotoSchema = z.object({
   photo: z.object({ fileId: z.string(), url: z.string(), updatedAt: z.string() }).nullable(),
 });
 export type GvPhoto = z.infer<typeof gvPhotoSchema>;
+
+/** GET /api/me/figure/items: the purchasable figure items the caller owns (REQ-16, REQ-18). */
+export const ownedFigureItemsSchema = z.object({
+  itemIds: z
+    .array(z.string().regex(/^(hat|top|bottom|outfit|accessory|shoes):[A-Za-z]+$/))
+    .max(28)
+    .refine((ids) => new Set(ids).size === ids.length, 'duplicate item id'),
+});
+export type OwnedFigureItems = z.infer<typeof ownedFigureItemsSchema>;
+
+/** `details` of a 400 from PUT /api/me/figure (AC-16.12, AC-18.5). */
+export const figureRejectionSchema = z.object({
+  group: z.enum(['base', 'skin', 'hair', 'hat', 'top', 'bottom', 'outfit', 'accessory', 'shoes']),
+  reason: z.enum(['invalid', 'outfitConflict', 'notOwned']),
+  itemId: z.string().optional(),
+});
+export type FigureRejectionDetails = z.infer<typeof figureRejectionSchema>;
