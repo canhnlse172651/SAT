@@ -4,6 +4,8 @@ import { photoUrl } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
 import { FILE_STORAGE, type FileStorage } from '../../common/ports/index.js';
 import { scoped } from '../../common/tenancy/scoped.js';
+import { FIGURE_CONVERSION } from '../game/figure-conversion.port.js';
+import { FigureConversion } from './figure-conversion.js';
 import { PROFILE_MODEL, type PhotoRef, type ProfileDoc, profileSchema } from './profile.model.js';
 
 const oids = (ids: readonly string[]) =>
@@ -71,11 +73,19 @@ export class ProfilePurge {
   }
 }
 
-/** 011's data shared with 008 and 003 (global, like 003's ports). */
+/**
+ * 011's data shared with 008 and 003 (global, like 003's ports), and the conversion gift (REQ-19) that 017's Store reaches
+ * through `FIGURE_CONVERSION` (contracts/ports.ts §5).
+ */
 @Global()
 @Module({
   imports: [MongooseModule.forFeature([{ name: PROFILE_MODEL, schema: profileSchema }])],
-  providers: [FiguresReader, ProfilePurge],
-  exports: [FiguresReader, ProfilePurge, MongooseModule],
+  providers: [
+    FiguresReader,
+    ProfilePurge,
+    FigureConversion,
+    { provide: FIGURE_CONVERSION, useExisting: FigureConversion },
+  ],
+  exports: [FiguresReader, ProfilePurge, FigureConversion, FIGURE_CONVERSION, MongooseModule],
 })
 export class ProfileFiguresModule {}

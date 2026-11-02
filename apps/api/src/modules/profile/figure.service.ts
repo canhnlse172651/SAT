@@ -18,6 +18,7 @@ import { CLOCK, type Clock } from '../../common/ports/index.js';
 import { scoped } from '../../common/tenancy/scoped.js';
 import { AppError } from '../../errors.js';
 import { OwnedItems } from '../game/owned-items.js';
+import { FigureConversion } from './figure-conversion.js';
 import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
 
 /**
@@ -32,6 +33,7 @@ export class FigureService {
     @InjectModel(PROFILE_MODEL) private readonly profiles: Model<ProfileDoc>,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly owned: OwnedItems,
+    private readonly conversion: FigureConversion,
   ) {}
 
   private key(p: AuthPrincipal) {
@@ -47,6 +49,8 @@ export class FigureService {
   }
 
   async get(p: AuthPrincipal): Promise<MyFigure> {
+    // AC-19.1 safety net: a legacy figure keeps its items before anything reads or changes it
+    await this.conversion.ensureConverted(p.workspaceId, p.userId);
     const row = await scoped(this.profiles, p.workspaceId)
       .findOne(this.key(p))
       .select({ figure: 1, figureSavedAt: 1 })
@@ -64,6 +68,7 @@ export class FigureService {
       throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, M.figureInvalid, { group, reason });
     }
     const figure = figureSchema.parse(body);
+    await this.conversion.ensureConverted(p.workspaceId, p.userId);
     const worn = wornPurchasables(figure);
     if (worn.length > 0) {
       const owned = await this.owned.ownedIds(p.workspaceId, p.userId);
@@ -101,6 +106,7 @@ export class FigureService {
 
   /** AC-16.12, AC-18.5: the caller's own items, ids only, in catalogue order (never another HV's). */
   async items(p: AuthPrincipal): Promise<OwnedFigureItems> {
+    await this.conversion.ensureConverted(p.workspaceId, p.userId);
     const items = await this.owned.list(p.workspaceId, p.userId);
     return { itemIds: items.map((i) => i.itemId) };
   }

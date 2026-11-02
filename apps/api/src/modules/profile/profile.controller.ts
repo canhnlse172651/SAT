@@ -22,6 +22,7 @@ import { CurrentUser, Public, Roles } from '../../common/auth/decorators.js';
 import { notFound } from '../../common/tenancy/not-found.js';
 import { parse } from '../../common/validation/parse.js';
 import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
+import { FigureConversion } from './figure-conversion.js';
 import { FigureService } from './figure.service.js';
 import { PhotoService } from './photo.service.js';
 import { ProfileFaults, ProfileService } from './profile.service.js';
@@ -85,7 +86,45 @@ export class ProfileDevController {
   constructor(
     private readonly faults: ProfileFaults,
     @InjectModel(PROFILE_MODEL) private readonly profiles: Model<ProfileDoc>,
+    private readonly conversion: FigureConversion,
   ) {}
+
+  /**
+   * AC-19.1 QA: stores a raw figure code (e.g. a legacy 10-character one) as the previous image would, clearing the
+   * conversion marker — the only endpoint that clears it (analysis N3).
+   */
+  @Post('figure')
+  @HttpCode(204)
+  async setFigureCode(@Body() body: unknown): Promise<void> {
+    const b = parse(
+      z.strictObject({
+        userId: z.string().regex(/^[0-9a-f]{24}$/),
+        code: z.string().max(16).nullable(),
+      }),
+      body,
+    );
+    const userId = new Types.ObjectId(b.userId);
+    const user = await this.profiles.db
+      .collection<{ _id: Types.ObjectId; workspaceId: Types.ObjectId }>('users')
+      .findOne({ _id: userId }, { projection: { workspaceId: 1 } });
+    if (!user) throw notFound();
+    await this.profiles.updateOne(
+      { workspaceId: user.workspaceId, userId },
+      {
+        $set: { figure: b.code, figureSavedAt: b.code ? new Date() : null, figureGiftCode: null },
+        $setOnInsert: { avatar: null, cover: null, removedNotice: null, photoSaves: [] },
+        $inc: { version: 1 },
+      },
+      { upsert: true },
+    );
+  }
+
+  /** AC-19.1 QA: the boot batch, now; it clears no marker, so a second call reports `scanned: 0`. */
+  @Post('convert-figures')
+  @HttpCode(200)
+  convertFigures() {
+    return this.conversion.runBatch();
+  }
 
   @Post('faults')
   @HttpCode(204)
@@ -106,6 +145,7 @@ export class ProfileDevController {
       avatar: row?.avatar?.fileId ?? null,
       cover: row?.cover?.fileId ?? null,
       figure: row?.figure ?? null,
+      figureGiftCode: row?.figureGiftCode ?? null,
     };
   }
 }

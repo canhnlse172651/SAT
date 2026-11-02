@@ -25,6 +25,8 @@ export interface ProfileDoc {
   /** REQ-16 / REQ-17: compact code of `@sat/shared` `encodeFigure`; null = the default figure. */
   figure: string | null;
   figureSavedAt: Date | null;
+  /** AC-19.1 (ADR-0012): the legacy code whose worn items were already gifted; absent / null = not converted. */
+  figureGiftCode?: string | null;
   /** AC-6.6: times of the photo saves of the last 24 h. */
   photoSaves: Date[];
   version: number;
@@ -49,6 +51,7 @@ export const profileSchema = new Schema<ProfileDoc>(
     },
     figure: { type: String, default: null, maxlength: 16 },
     figureSavedAt: { type: Date, default: null },
+    figureGiftCode: { type: String, default: null, maxlength: 16 },
     photoSaves: { type: [Date], default: [] },
     version: versionField,
   },
