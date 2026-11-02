@@ -14,6 +14,7 @@ import { SCREENS } from '../../app/screens';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { ChibiStage } from '../chibi/ChibiStage';
+import { primeAudio } from './audio';
 import { canWebGL } from '../chibi/webgl';
 import { S22_TEXT, todayLine, useGameStore } from './game-store';
 import { HowToPlayDialog } from './HowToPlayDialog';
@@ -59,6 +60,7 @@ export function GamePage() {
   const canStart = ok && anyPlayable && !starting;
 
   const play = async (mode: GameMode) => {
+    primeAudio(); // on the tap itself, so listening questions may play later (AC-5.5)
     if (await start(mode, true)) void navigate(RUN_PATH);
   };
 

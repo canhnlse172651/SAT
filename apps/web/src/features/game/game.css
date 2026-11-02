@@ -137,3 +137,46 @@
 .run-panel p {
   margin: 0;
 }
+
+/* S23 gate answers (AC-5.1, NFR-7): Chữ Hán ≥ 28 px, pinyin ≥ 18 px, inside their lane third */
+.gate-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gate-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font-family: var(--font-han);
+  font-size: 30px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gate-label--pinyin {
+  font-family: var(--font-pinyin);
+  font-size: 20px;
+}
+.run-hud__hanzi {
+  font-family: var(--font-han);
+  font-size: 30px;
+}
+.run-hud__replay {
+  pointer-events: auto;
+  margin-left: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}

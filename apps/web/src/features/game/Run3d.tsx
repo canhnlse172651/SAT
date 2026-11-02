@@ -2,6 +2,7 @@ import type { DrawableFigure } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import type { Engine, GameState } from './engine/engine';
 import type { Lane } from './engine/track';
+import { mountGateLabels } from './gate-labels';
 import { createInput } from './input';
 import type { RunnerHandle } from './runner-scene';
 
@@ -54,6 +55,7 @@ export function Run3d({
     let raf = 0;
     let handle: RunnerHandle | null = null;
     const input = createInput(el, () => cb.current.onPause());
+    const labels = mountGateLabels(el);
     const deltas: number[] = [];
     let last = 0;
     let published = 0;
@@ -68,6 +70,10 @@ export function Run3d({
       }
       engine.step(dt, input.take());
       handle?.frame(now);
+      if (handle) {
+        const h = handle;
+        labels.update(engine.state, (lane, d) => h.project(lane, d));
+      }
       if (now - published >= PUBLISH_MS && handle) {
         published = now;
         const s = engine.state;
@@ -108,6 +114,7 @@ export function Run3d({
       gone = true;
       cancelAnimationFrame(raf);
       input.dispose();
+      labels.dispose();
       handle?.dispose();
     };
   }, [engine, figure]);

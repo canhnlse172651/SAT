@@ -1,10 +1,11 @@
 import { GAME_MESSAGES, drawableOf } from '@sat/shared';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { Button } from '../../components';
 import { SCREENS } from '../../app/screens';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
+import { playAudio, preloadAudio, stopAudio } from './audio';
 import type { GameState } from './engine/engine';
 import { useGameStore } from './game-store';
 import { Run3d, type RunFrame } from './Run3d';
@@ -38,13 +39,37 @@ export function RunPage() {
     if (started && started.runId !== run?.runId) begin(started, () => true);
   }, [started, run?.runId, begin]);
 
+  // AC-5.5 / AC-5.6: play a listening word once when its banner appears; not playable in 2 s → ask it by meaning
+  const heard = useRef(-1);
   const onFrame = useCallback(
     (f: RunFrame) => {
+      const q = f.state.question;
+      if (q && q.q.i !== heard.current) {
+        heard.current = q.q.i;
+        const url = q.q.word.audioUrl;
+        if (q.variant === 'listen' && url) {
+          const i = q.q.i;
+          void playAudio(url).then((ok) => {
+            if (!ok) engine?.toMeaning(i);
+          });
+          const next = started?.questions.find(
+            (n) => n.i > i && n.type === 'listenToHanzi' && 'word' in n && n.word.audioUrl,
+          );
+          if (next && 'word' in next && next.word.audioUrl) preloadAudio(next.word.audioUrl);
+        }
+      }
       setFrame({ ...f.state });
-      if (f.state.phase === 'ended' && f.state.endReason) void finish(f.state.endReason);
+      if (f.state.phase === 'ended' && f.state.endReason) {
+        stopAudio();
+        void finish(f.state.endReason);
+      }
     },
-    [finish],
+    [finish, engine, started],
   );
+  const onReplay = useCallback(() => {
+    const url = engine?.state.question?.q.word.audioUrl;
+    if (url) void playAudio(url);
+  }, [engine]);
   const onPause = useCallback(() => engine?.pause(), [engine]);
 
   if (!started) return <Navigate to={GAME_PATH} replace />;
@@ -60,7 +85,7 @@ export function RunPage() {
         onPause={onPause}
         onFailed={() => void navigate(GAME_PATH, { replace: true })}
       />
-      {frame && !ended && <RunHud state={frame} onPause={onPause} />}
+      {frame && !ended && <RunHud state={frame} onPause={onPause} onReplay={onReplay} />}
       {frame?.phase === 'paused' && (
         <div className="run-panel" role="dialog" aria-label="Tạm dừng">
           <Button onClick={() => engine.resume()}>Tiếp tục</Button>

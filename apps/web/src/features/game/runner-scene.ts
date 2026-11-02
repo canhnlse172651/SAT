@@ -142,10 +142,10 @@ export function mountRunner(
     }
 
   // question gates: three arches, tinted on pass
-  const gateMat = [toon(p.paper), toon(p.paper), toon(p.paper)];
+  const gateMat = [toon(p.primary), toon(p.primary), toon(p.primary)];
   const gates = ([-1, 0, 1] as const).map((lane, k) => {
     const g = new Group();
-    const mat = gateMat[k] ?? toon(p.paper);
+    const mat = gateMat[k] ?? toon(p.primary);
     for (const s of [-1, 1]) {
       const post = new Mesh(new BoxGeometry(0.14, 2.6, 0.14), mat);
       post.position.set((s * LANE_W * 0.92) / 2, 1.3, 0);
