@@ -2,13 +2,13 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: tasked
+status: approved
 branch: feat/011-student-profile
 created: 2026-10-20
-updated: 2026-11-01
+updated: 2026-11-02
 approved_by: canh
-approved_at: 2026-11-01
-reopened_reason: V26-25: S10 figure area display-only, 'Nhân vật của tôi' modal, outfits bought with xu in new module 017; open Q-3 (gift existing items), Q-4 (basic outfit), Q-5 (colours per item)
+approved_at: 2026-11-02
+reopened_reason: V26-31 analyze F1-F3/F8/F9/F13: 28 items wording, Cơ bản palettes, hidden colours
 ---
 
 # Student Profile (Hồ sơ học viên)
@@ -31,9 +31,17 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
+> **Sửa 2026-11-02 (V26-31, sau `/sdd-analyze`, theo người dùng):** NFR-9 đo "Trang bị của tôi" **tới 28 ô** (không còn
+> 22); các chỗ "22 món" lịch sử của V26-25 được đánh dấu "[thay thế V26-28: 28 món]"; §8 bỏ "chờ Q-3 / Q-5" (đã đóng ở
+> V26-28); AC-16.11 liệt kê **bảng màu trang phục** ("Màu áo", "Màu quần / váy" hoặc "Màu bộ trang phục") trong phần "Cơ
+> bản" như AC-16.5; AC-16.7: **màu bị che** (màu áo, màu quần / váy dưới bộ trang phục đang mặc; màu bộ trang phục khi
+> không mặc bộ nào) **không tính là thay đổi** cho "Có thay đổi chưa lưu" / "Lưu"; NFR-10 dẫn chiếu AC-16.16 thay vì nhắc
+> lại. Sửa AC-16.7, AC-16.11, NFR-9, NFR-10; §8, §11, §12 cập nhật. Không đánh số lại; không AC nào bị bỏ hay thêm. §12
+> Session 2026-11-02 (V26-31).
+
 > **Làm rõ 2026-11-02 (V26-28, theo người dùng):** Q-3 – Q-5 đóng theo đề xuất — món đang mặc trên nhân vật đã lưu được tặng ("Quà chuyển đổi", AC-19.1), trang phục cơ bản miễn phí như §7, mua áo / quần / váy / bộ trang phục mở khóa cả 8 màu (AC-16.5). Danh mục (§7) có thêm **nhóm "Bộ trang phục"** (Áo dài Việt Nam, Đầm búp bê xòe — thay cả áo và quần / váy, AC-16.20, AC-16.21) và **hạng "Cao cấp"** (Vương miện, Nón lá, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9", Áo dài Việt Nam, Đầm búp bê xòe — món đắt nhất của Cửa hàng 017; giá do 017 và GV quản lý). Sửa AC-16.5, AC-16.12, AC-16.14, AC-17.4, AC-19.1, NFR-10; thêm AC-16.20, AC-16.21; §7, §8, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02.
 
-> **Cập nhật 2026-11-02 (V26-25 — trang bị phải mua bằng xu của trò chơi 017, khu nhân vật trên S10 chỉ hiển thị, hộp "Nhân vật của tôi", theo người dùng):** module mới **017** (trò chơi chạy 3D trong Tự học, ví xu, Cửa hàng, trang bị sở hữu) làm thay đổi cách tùy chỉnh nhân vật: (1) **khu "Nhân vật của tôi" của S10 chỉ hiển thị** — hình 3D của nhân vật đã lưu (hoặc nhân vật mặc định) **lặp một chuyển động chờ**, dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." và **nút "Nhân vật của tôi"**; không còn nhóm lựa chọn, bảng màu, nút xoay hay nút lưu trên trang. (2) Nút mở **hộp "Nhân vật của tôi"** (toàn màn hình dưới 1024 px, hộp thoại giữa màn hình từ 1024 px): trên cùng là hình xem trước 3D có chuyển động; bên dưới phần **"Cơ bản"** (miễn phí: nhân vật gốc Nam / Nữ, **màu da — mới, 6 màu**, tóc + màu tóc) và phần **"Trang bị của tôi"** — lưới ô các trang bị HV đã mua ở Cửa hàng (017), chạm một ô để mặc, chạm ô đang mặc để bỏ ra (nhóm trở về **trang phục cơ bản**); "Lưu", "Hủy thay đổi", "Đặt lại mặc định", "Đóng", "Đến Cửa hàng". (3) **Danh mục nhân vật (§7) tách làm hai**: miễn phí (nhân vật gốc, màu da, tóc, màu tóc, trang phục cơ bản Áo phông · Quần short · Giày thể thao, Nón "Không", Phụ kiện "Không") và **22 món phải mua** (mọi nón, áo, quần / váy, phụ kiện, giày dép khác — giá ở 017 §7); bộ khởi đầu Nữ không còn Nơ cài tóc và Váy ngắn. (4) Lưu một nhân vật mặc món HV không sở hữu bị từ chối. Nhân vật đã lưu trước V26-25 được giữ nguyên nhờ **"Quà chuyển đổi"** (Q-3) và màu da "Sáng" (REQ-19). **Viết lại (giữ mã):** AC-16.1 – AC-16.8, AC-17.1, AC-17.2, AC-17.4, AC-17.6, AC-17.8, AC-17.9, AC-18.1, NFR-9 – NFR-11, US-10, §1 – §3, §7 – §11. **Thêm:** AC-16.11 – AC-16.19 (AC-16.9, AC-16.10 vẫn không dùng lại), AC-17.10, AC-18.5, REQ-19 (AC-19.1, AC-19.2). Không đánh số lại; không AC nào bị bỏ. Ba câu hỏi mở mới (Q-3 – Q-5) nên spec trở lại `draft`. S09 của 008 cần vẽ thêm màu da (008 AC-7.8 — báo cho chủ module 008). §12 Session 2026-11-02 (V26-25 trang bị phải mua, hộp "Nhân vật của tôi").
+> **Cập nhật 2026-11-02 (V26-25 — trang bị phải mua bằng xu của trò chơi 017, khu nhân vật trên S10 chỉ hiển thị, hộp "Nhân vật của tôi", theo người dùng):** module mới **017** (trò chơi chạy 3D trong Tự học, ví xu, Cửa hàng, trang bị sở hữu) làm thay đổi cách tùy chỉnh nhân vật: (1) **khu "Nhân vật của tôi" của S10 chỉ hiển thị** — hình 3D của nhân vật đã lưu (hoặc nhân vật mặc định) **lặp một chuyển động chờ**, dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." và **nút "Nhân vật của tôi"**; không còn nhóm lựa chọn, bảng màu, nút xoay hay nút lưu trên trang. (2) Nút mở **hộp "Nhân vật của tôi"** (toàn màn hình dưới 1024 px, hộp thoại giữa màn hình từ 1024 px): trên cùng là hình xem trước 3D có chuyển động; bên dưới phần **"Cơ bản"** (miễn phí: nhân vật gốc Nam / Nữ, **màu da — mới, 6 màu**, tóc + màu tóc) và phần **"Trang bị của tôi"** — lưới ô các trang bị HV đã mua ở Cửa hàng (017), chạm một ô để mặc, chạm ô đang mặc để bỏ ra (nhóm trở về **trang phục cơ bản**); "Lưu", "Hủy thay đổi", "Đặt lại mặc định", "Đóng", "Đến Cửa hàng". (3) **Danh mục nhân vật (§7) tách làm hai**: miễn phí (nhân vật gốc, màu da, tóc, màu tóc, trang phục cơ bản Áo phông · Quần short · Giày thể thao, Nón "Không", Phụ kiện "Không") và **22 món phải mua** [thay thế V26-28: 28 món] (mọi nón, áo, quần / váy, phụ kiện, giày dép khác — giá ở 017 §7); bộ khởi đầu Nữ không còn Nơ cài tóc và Váy ngắn. (4) Lưu một nhân vật mặc món HV không sở hữu bị từ chối. Nhân vật đã lưu trước V26-25 được giữ nguyên nhờ **"Quà chuyển đổi"** (Q-3) và màu da "Sáng" (REQ-19). **Viết lại (giữ mã):** AC-16.1 – AC-16.8, AC-17.1, AC-17.2, AC-17.4, AC-17.6, AC-17.8, AC-17.9, AC-18.1, NFR-9 – NFR-11, US-10, §1 – §3, §7 – §11. **Thêm:** AC-16.11 – AC-16.19 (AC-16.9, AC-16.10 vẫn không dùng lại), AC-17.10, AC-18.5, REQ-19 (AC-19.1, AC-19.2). Không đánh số lại; không AC nào bị bỏ. Ba câu hỏi mở mới (Q-3 – Q-5) nên spec trở lại `draft`. S09 của 008 cần vẽ thêm màu da (008 AC-7.8 — báo cho chủ module 008). §12 Session 2026-11-02 (V26-25 trang bị phải mua, hộp "Nhân vật của tôi").
 
 > **Cập nhật 2026-11-02 (V26-23 của 008 — trở lại giao diện đang chạy, bỏ "Động tác", theo người dùng; thay V26-21 và V26-20 ở 011):** theo yêu cầu "Bỏ phần spec chibi trên card và setting action lúc trước · Giữ spec UI như hiện tại", **nhóm "Động tác" bị bỏ** khỏi khu "Nhân vật của tôi" (chưa từng được xây dựng): danh mục nhân vật trở lại các nhóm của V26-19 (Nhân vật gốc, Tóc, Nón, Áo, Quần / Váy, Phụ kiện, Giày dép), hình xem trước không chạy động tác do HV chọn. Ở 008, S09 trở lại hành vi V26-19 đang chạy: mọi HV được đếm vào N là nhân vật của chính họ trên sân khấu — 3 dòng đầu trên bục, mọi HV khác quanh và phía sau bục; thẻ không có nhân vật nhỏ; "Điểm của tôi" vẫn là phân đoạn của S09 (không có S21); "Vị trí của tôi" không còn ghim (008 AC-7.2). **Khôi phục câu chữ V26-19 (giữ mã):** AC-2.5, AC-16.1, AC-17.1, AC-17.4, NFR-10, US-10, §1, §7 – §10. **Bỏ (mã không dùng lại):** AC-16.9, AC-16.10. Không đánh số lại. §12 Session 2026-11-02 (V26-23 của 008).
 
@@ -339,12 +347,12 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
 - AC-16.4: WHEN HV chọn một lựa chọn hoặc một màu trong phần "Cơ bản", hoặc chọn một ô trong phần "Trang bị của tôi" của hộp "Nhân vật của tôi", kể cả đổi giữa "Nam" và "Nữ" khi đã có nhân vật gốc THE SYSTEM SHALL cập nhật ngay hình xem trước theo lựa chọn đó, đánh dấu lựa chọn đang chọn, giữ nguyên mọi lựa chọn khác và chưa lưu gì.
 - AC-16.5: THE SYSTEM SHALL hiển thị trong hộp "Nhân vật của tôi" bảng "Màu da" gồm đúng 6 màu da của §7, bảng "Màu tóc" gồm đúng 8 màu của §7, và bảng 8 màu cho áo, cho quần / váy hoặc cho bộ trang phục nhân vật đang mặc (kể cả trang phục cơ bản; đổi màu không cần mua thêm), mỗi màu có tên đọc được kèm tên nhóm (ví dụ "Màu da: Bánh mật", "Màu tóc: Nâu", "Màu áo: Hồng", "Màu bộ trang phục: Đỏ").
 - AC-16.6: WHEN HV kéo ngang trên hình xem trước của hộp "Nhân vật của tôi" hoặc chọn nút "Xoay trái" / "Xoay phải" THE SYSTEM SHALL xoay nhân vật quanh trục đứng theo hướng tương ứng để HV xem được mọi phía của nhân vật.
-- AC-16.7: WHILE nhân vật đang chọn trong hộp "Nhân vật của tôi" khác nhân vật đã lưu của HV (hoặc khác nhân vật mặc định khi HV chưa lưu nhân vật nào) THE SYSTEM SHALL bật nút "Lưu" và "Hủy thay đổi" và hiển thị dòng "Có thay đổi chưa lưu", còn khi không có khác biệt thì tắt hai nút này và không hiển thị dòng đó.
+- AC-16.7: WHILE nhân vật đang chọn trong hộp "Nhân vật của tôi" khác nhân vật đã lưu của HV (hoặc khác nhân vật mặc định khi HV chưa lưu nhân vật nào), không tính màu bị che không nhìn thấy trên nhân vật (màu áo và màu quần / váy khi đang mặc một bộ trang phục, màu bộ trang phục khi không mặc bộ nào), THE SYSTEM SHALL bật nút "Lưu" và "Hủy thay đổi" và hiển thị dòng "Có thay đổi chưa lưu", còn khi không có khác biệt thì tắt hai nút này và không hiển thị dòng đó.
 - AC-16.8: WHEN HV chọn "Hủy thay đổi" trong hộp "Nhân vật của tôi" THE SYSTEM SHALL đưa mọi lựa chọn và hình xem trước về nhân vật đã lưu của HV, hoặc về nhân vật mặc định khi HV chưa lưu nhân vật nào, mà không lưu gì.
 
 > AC-16.9 (hình xem trước lặp lại động tác đang chọn) và AC-16.10 (giảm chuyển động: hình xem trước đứng tĩnh, nhóm "Động tác" vẫn đánh dấu lựa chọn) được thêm 2026-11-02 (V26-21) và bị bỏ cùng ngày (V26-23) cùng nhóm "Động tác". Mã AC-16.9, AC-16.10 không dùng lại — xem §9. AC-16.11 – AC-16.19 được thêm 2026-11-02 (V26-25); AC-16.20, AC-16.21 được thêm 2026-11-02 (V26-28, nhóm "Bộ trang phục").
 
-- AC-16.11: WHEN HV chọn nút "Nhân vật của tôi" trên S10 THE SYSTEM SHALL mở hộp "Nhân vật của tôi" gồm ở trên cùng hình xem trước 3D của nhân vật đang chọn đang lặp chuyển động chờ, bên dưới phần "Cơ bản" (nhóm "Nhân vật gốc" Nam · Nữ, bảng "Màu da", nhóm "Tóc" với 6 kiểu tóc của §7 và bảng "Màu tóc") và phần "Trang bị của tôi", cùng các nút "Lưu", "Hủy thay đổi", "Đặt lại mặc định", "Đến Cửa hàng" và "Đóng".
+- AC-16.11: WHEN HV chọn nút "Nhân vật của tôi" trên S10 THE SYSTEM SHALL mở hộp "Nhân vật của tôi" gồm ở trên cùng hình xem trước 3D của nhân vật đang chọn đang lặp chuyển động chờ, bên dưới phần "Cơ bản" (nhóm "Nhân vật gốc" Nam · Nữ, bảng "Màu da", nhóm "Tóc" với 6 kiểu tóc của §7, bảng "Màu tóc" và bảng màu của trang phục đang mặc theo AC-16.5 — "Màu áo" và "Màu quần / váy", hoặc "Màu bộ trang phục" khi đang mặc một bộ trang phục) và phần "Trang bị của tôi", cùng các nút "Lưu", "Hủy thay đổi", "Đặt lại mặc định", "Đến Cửa hàng" và "Đóng".
 - AC-16.12: THE SYSTEM SHALL hiển thị trong phần "Trang bị của tôi" mỗi trang bị HV sở hữu theo module 017 đúng một lần dưới dạng một ô gồm hình món và tên món, xếp theo nhóm "Nón", "Áo", "Quần / Váy", "Bộ trang phục", "Phụ kiện", "Giày dép" và theo thứ tự danh mục (§7), với nhãn "Cao cấp" trên ô của món hạng Cao cấp, nhãn "Đang mặc" trên ô của mỗi món nhân vật đang chọn đang mặc, và không hiển thị món HV không sở hữu.
 - AC-16.13: WHEN HV chọn một ô trang bị chưa mặc THE SYSTEM SHALL mặc món đó cho nhân vật đang chọn thay cho món hoặc trang phục cơ bản đang mặc ở cùng nhóm và chuyển nhãn "Đang mặc" của nhóm đó sang ô vừa chọn.
 - AC-16.14: WHEN HV chọn ô của một món đang mặc THE SYSTEM SHALL bỏ món đó khỏi nhân vật đang chọn, trả nhóm đó về trang phục cơ bản của §7 (Nón và Phụ kiện về "Không"; bỏ một bộ trang phục thì cả "Áo" và "Quần / Váy" về trang phục cơ bản) và bỏ nhãn "Đang mặc" khỏi ô đó.
@@ -398,8 +406,8 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
 - NFR-6: Usability: S10 và S12 dùng được ở chiều rộng 360–430 px không có cuộn ngang, vùng chạm ≥ 44×44 px; khung cắt ảnh thao tác được bằng cảm ứng (kéo, chụm để phóng to) và bằng bàn phím (phím mũi tên để di chuyển, phím + và − để phóng to/thu nhỏ); họ tên dài tới 100 ký tự hiển thị đầy đủ trên S12 và được rút gọn bằng "…" trong danh sách mà không vỡ bố cục.
 - NFR-7: Accessibility: S10, S12 và khung cắt ảnh đạt WCAG 2.1 AA về tương phản (≥ 4,5:1 cho chữ thường, kể cả chữ viết tắt trên ảnh đại diện mặc định); 100% ảnh đại diện và ảnh bìa có văn bản thay thế dạng "Ảnh đại diện của {Họ tên}" / "Ảnh bìa của {Họ tên}"; 100% trường nhập có nhãn đọc được bằng trình đọc màn hình.
 - NFR-8: Observability: 100% lần lưu ảnh, gỡ ảnh (do HV hoặc do GV), đổi mật khẩu (thành công hoặc thất bại) và lần mở S12 bị từ chối được ghi nhật ký có cấu trúc gồm thời điểm, mã người thực hiện, mã HV liên quan, loại thao tác và kết quả, không chứa họ tên, email, số điện thoại, mật khẩu hay nội dung ảnh, truy vết được trong ≥ 90 ngày.
-- NFR-9: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), hình 3D của khu "Nhân vật của tôi" hiển thị p95 ≤ 3 giây sau khi phần còn lại của S10 hiển thị đầy đủ, phần còn lại của S10 vẫn đạt NFR-1 mà không chờ phần 3D, hộp "Nhân vật của tôi" mở với hình xem trước và "Trang bị của tôi" (tới 22 ô) đầy đủ p95 ≤ 1 giây sau khi chọn nút, mỗi lựa chọn được phản ánh trên hình xem trước p95 ≤ 200 ms, và chuyển động chờ cũng như việc xoay nhân vật đạt trung vị ≥ 30 khung hình/giây.
-- NFR-10: Accessibility: 100% lựa chọn, màu, ô trang bị và nút của khu và hộp "Nhân vật của tôi" có tên đọc được bằng trình đọc màn hình (ô trang bị kèm trạng thái "Đang mặc"), dùng được bằng bàn phím (Tab, phím mũi tên, Enter, Space) và có vùng chạm ≥ 44×44 px; khi mở hộp, tiêu điểm vào hộp và ở lại trong hộp, khi đóng tiêu điểm trở về nút "Nhân vật của tôi"; hình nhân vật ở S10 và hình xem trước trong hộp có văn bản thay thế liệt kê nhân vật gốc, màu da, tóc và món, màu của mọi nhóm trang phục đang mặc (ví dụ "Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Vương miện, Áo phông màu Hồng, Quần short màu Đen, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao"; khi mặc bộ trang phục: "…, Bộ trang phục: Áo dài Việt Nam màu Đỏ, …"); khi thiết bị yêu cầu giảm chuyển động, không hình nhân vật nào có hoạt ảnh tự chạy; S10 và hộp không có cuộn ngang ở mọi chiều rộng 360–1920 px.
+- NFR-9: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung có 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), hình 3D của khu "Nhân vật của tôi" hiển thị p95 ≤ 3 giây sau khi phần còn lại của S10 hiển thị đầy đủ, phần còn lại của S10 vẫn đạt NFR-1 mà không chờ phần 3D, hộp "Nhân vật của tôi" mở với hình xem trước và "Trang bị của tôi" (tới 28 ô) đầy đủ p95 ≤ 1 giây sau khi chọn nút, mỗi lựa chọn được phản ánh trên hình xem trước p95 ≤ 200 ms, và chuyển động chờ cũng như việc xoay nhân vật đạt trung vị ≥ 30 khung hình/giây.
+- NFR-10: Accessibility: 100% lựa chọn, màu, ô trang bị và nút của khu và hộp "Nhân vật của tôi" có tên đọc được bằng trình đọc màn hình (ô trang bị kèm trạng thái "Đang mặc"), dùng được bằng bàn phím (Tab, phím mũi tên, Enter, Space) và có vùng chạm ≥ 44×44 px; khi mở hộp, tiêu điểm vào hộp và ở lại trong hộp, khi đóng tiêu điểm trở về nút "Nhân vật của tôi"; hình nhân vật ở S10 và hình xem trước trong hộp có văn bản thay thế liệt kê nhân vật gốc, màu da, tóc và món, màu của mọi nhóm trang phục đang mặc (ví dụ "Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Vương miện, Áo phông màu Hồng, Quần short màu Đen, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao"; khi mặc bộ trang phục: "…, Bộ trang phục: Áo dài Việt Nam màu Đỏ, …"); giảm chuyển động theo AC-16.16; S10 và hộp không có cuộn ngang ở mọi chiều rộng 360–1920 px.
 - NFR-11: Observability: 100% lần lưu, đặt lại, lần từ chối lưu nhân vật (kể cả vì món chưa sở hữu) và lần ghi "Quà chuyển đổi" (AC-19.1) được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, loại thao tác, kết quả và nhóm bị từ chối hoặc món được tặng (nếu có), không chứa họ tên hay email, truy vết được trong ≥ 90 ngày.
 
 ## 7. Key Entities
@@ -543,7 +551,7 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
 - Họ tên dài 100 ký tự hoặc nhiều lớp Đang học: phần đầu trang rút gọn Họ tên bằng "…" và dòng lớp còn tối đa 3 tên +
   "+{k} lớp", không vỡ bố cục (AC-15.3, NFR-6).
 - (V26-25) HV chưa mua trang bị nào: hộp "Nhân vật của tôi" chỉ cho đổi nhân vật gốc, màu da, tóc, màu tóc (và màu trang
-  phục cơ bản, chờ Q-5); "Trang bị của tôi" hiển thị lời mời đến Cửa hàng (AC-16.15).
+  phục cơ bản — AC-16.5, AC-16.11); "Trang bị của tôi" hiển thị lời mời đến Cửa hàng (AC-16.15).
 - HV mua món ở Cửa hàng (017) khi hộp "Nhân vật của tôi" đang mở ở thẻ khác: món xuất hiện trong "Trang bị của tôi" ở lần
   mở hộp kế tiếp (AC-16.12).
 - HV chạm ô của món đang mặc: món bị bỏ ra, nhóm trở về trang phục cơ bản; chạm lại để mặc lại (AC-16.13, AC-16.14). Chạm
@@ -555,12 +563,16 @@ mọi nón, áo, quần / váy, phụ kiện, giày dép khác phải mua (§7).
 - Yêu cầu lưu sửa tay có món chưa sở hữu (ví dụ "Đôi cánh" khi HV chưa mua) hoặc màu da ngoài 6 màu: từ chối toàn bộ
   (AC-17.4).
 - Nhân vật đã lưu trước V26-25 có món nay phải mua (bộ khởi đầu Nữ có Nơ cài tóc + Váy ngắn, hay Vương miện…): được ghi
-  là "Quà chuyển đổi" để nhân vật không đổi (AC-19.1, chờ Q-3); chưa có màu da → "Sáng" (AC-19.2).
+  là "Quà chuyển đổi" để nhân vật không đổi (AC-19.1); chưa có màu da → "Sáng" (AC-19.2).
 - Không tải được danh sách trang bị: phần "Cơ bản" vẫn chọn được, "Lưu" tắt cho tới khi tải được (AC-17.10).
 - (V26-28) HV mặc "Áo dài Việt Nam" khi đang mặc "Áo hoodie" và "Váy xòe": cả hai bị bỏ, bộ trang phục được mặc (AC-16.20).
   Sau đó chạm ô "Quần dài": áo dài bị bỏ, mặc Quần dài, nhóm "Áo" về Áo phông (AC-16.21). Chạm lại ô áo dài đang mặc: cả
   "Áo" và "Quần / Váy" về trang phục cơ bản (AC-16.14).
 - Yêu cầu lưu sửa tay mặc cùng lúc "Đầm búp bê xòe" và "Áo khoác": từ chối toàn bộ (AC-17.4).
+- (V26-31) Màu bị che: nhân vật đã lưu mặc "Áo dài Việt Nam" (áo bên dưới màu Xanh dương); HV bỏ áo dài, đổi "Màu áo" sang
+  Hồng rồi mặc lại áo dài → hình xem trước giống hệt nhân vật đã lưu, **không** có "Có thay đổi chưa lưu", "Lưu" và "Hủy
+  thay đổi" tắt (AC-16.7); đóng hộp không hỏi. Tương tự, đổi "Màu bộ trang phục" rồi bỏ bộ ra khi nhân vật đã lưu không mặc
+  bộ nào: không có thay đổi. Khi HV lưu vì một thay đổi nhìn thấy khác, toàn bộ nhân vật đang chọn được lưu (AC-17.1).
 - Nhân vật mặc món Cao cấp: hiển thị trên S09 như mọi món (008); nhãn "Cao cấp" chỉ có trên ô trong "Trang bị của tôi" và ở
   Cửa hàng, không hiển thị cho bạn cùng lớp (AC-16.12, AC-18.5).
 
@@ -657,8 +669,9 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-11-02). Ba câu hỏi mở ở V26-25 được người dùng trả lời ("chấp nhận đề xuất") và đóng ở §12
-Session 2026-11-02:
+Không còn câu hỏi mở (2026-11-02). V26-31 (sửa sau `/sdd-analyze`) không mở câu hỏi mới; quyết định về màu bị che
+(AC-16.7) là giả định ở §12 Session 2026-11-02 (V26-31). Ba câu hỏi mở ở V26-25 được người dùng trả lời ("chấp nhận đề
+xuất") và đóng ở §12 Session 2026-11-02:
 
 - Q-3 (AC-19.1) đã đóng: món phải mua đang có trên nhân vật đã lưu được tặng làm "Quà chuyển đổi".
 - Q-4 (§7) đã đóng: trang phục cơ bản miễn phí như bảng §7 (Áo phông, Quần short, Giày thể thao, Nón / Bộ trang phục / Phụ kiện "Không").
@@ -796,7 +809,7 @@ Yêu cầu của stakeholder (canh, 2026-11-02, nguyên văn ở 017 §12 Sessio
 - Q: Chạm ô trang bị là mặc ngay và lưu luôn? → A: Chạm ô chưa mặc → mặc (thay món cùng nhóm); chạm ô đang mặc → bỏ ra; chỉ lưu khi bấm "Lưu" như trước (AC-16.13, AC-16.14, AC-17.1) (source: user canh "click vào từng ô trang bị để mặc"; bỏ ra bằng chạm lại và giữ nút "Lưu": assumption — giữ quy tắc đã duyệt ở V26-19, tránh đổi nhân vật trên S09 ngoài ý muốn)
 - Q: Hộp hiển thị thế nào trên điện thoại / máy tính? → A: Toàn màn hình dưới 1024 px, hộp thoại giữa màn hình từ 1024 px; hình xem trước luôn nhìn thấy khi cuộn (AC-16.17) (source: assumption — điện thoại 390 px không đủ chỗ cho hộp thoại nổi; cùng mốc 1024 px của V26-1)
 - Q: Màu da gồm những màu nào, nhân vật cũ thì sao? → A: 6 màu: Trắng hồng · Sáng · Vàng nhạt · Bánh mật · Nâu · Nâu đậm; mặc định "Sáng" (màu đang vẽ) cho nhân vật mặc định, hai bộ khởi đầu và mọi nhân vật đã lưu trước V26-25 (§7, AC-19.2) (source: user canh "màu da"; danh sách và mặc định: assumption — dải màu da phổ biến, ≤ 8 lựa chọn như bảng màu khác, không làm đổi nhân vật đang hiển thị)
-- Q: Món nào miễn phí, món nào phải mua? → A: Miễn phí: nhân vật gốc, màu da, tóc, màu tóc và trang phục cơ bản (Áo phông, Quần short, Giày thể thao, Nón "Không", Phụ kiện "Không"); phải mua: 22 món còn lại của danh mục (§7; giá ở 017 §7) (source: user canh "chỉ có nhân vật chibi base nam/nữ, màu da, tóc. Còn các trang bị phải vào store mua"; trang phục cơ bản: Q-4 — nhân vật cần mặc gì đó khi chưa mua)
+- Q: Món nào miễn phí, món nào phải mua? → A: Miễn phí: nhân vật gốc, màu da, tóc, màu tóc và trang phục cơ bản (Áo phông, Quần short, Giày thể thao, Nón "Không", Phụ kiện "Không"); phải mua: 22 món còn lại của danh mục [thay thế V26-28: 28 món] (§7; giá ở 017 §7) (source: user canh "chỉ có nhân vật chibi base nam/nữ, màu da, tóc. Còn các trang bị phải vào store mua"; trang phục cơ bản: Q-4 — nhân vật cần mặc gì đó khi chưa mua)
 - Q: Bộ khởi đầu Nữ có Nơ cài tóc và Váy ngắn — nay phải mua? → A: Bộ khởi đầu Nữ bỏ hai món đó (không nón, Quần short · Đỏ) (§7) (source: assumption — bộ khởi đầu chỉ gồm phần miễn phí, nếu không chọn "Nữ" là được tặng món)
 - Q: "Đặt lại mặc định" có làm mất trang bị đã mua? → A: Không; chỉ xóa nhân vật đã lưu (AC-17.2) (source: assumption — trang bị mua bằng xu là của HV vĩnh viễn (017 AC-11.1))
 - Q: Lưu nhân vật có món chưa sở hữu? → A: Từ chối toàn bộ như mọi lựa chọn không hợp lệ (AC-17.4) (source: assumption — Hiến chương V; không có cách mặc món chưa mua)
@@ -828,3 +841,16 @@ AC nào bị bỏ. Quyết định V26-27 trong `docs/steering/decisions.md`.
 - Q: Nhân vật của HV có được hiện trên S08 (Làm bài thi) của 006? → A: Có, chỉ cho chính HV đó khi đang làm bài thi — nhân vật
   đã lưu hoặc nhân vật mặc định, giống trên S09; bạn cùng lớp và GV không thấy qua S08 (AC-18.1) (source: assumption —
   orchestrator đề xuất cho V26-27; chỉ chính HV thấy nên quy tắc riêng tư của AC-18.1 không nới cho ai khác)
+
+### Session 2026-11-02 (V26-31 sau /sdd-analyze)
+
+Trả lời của người dùng (canh, 2026-11-02, cho các phát hiện của `analysis.md` 2026-11-02, qua orchestrator): sửa F1, F2,
+F3, F8, F9, F13 ở phía spec. Sửa AC-16.7, AC-16.11, NFR-9, NFR-10; §8, §11 cập nhật; hai đoạn lịch sử "22 món" được đánh
+dấu. Không đánh số lại; không AC nào bị bỏ hay thêm. Quyết định V26-31 trong `docs/steering/decisions.md`.
+
+- Q: F1 — NFR-9 đo "Trang bị của tôi" với bao nhiêu ô? → A: Tới 28 ô — đúng số món phải mua sau V26-28 (§7: 21 món thường + 7 món Cao cấp) (NFR-9) (source: user canh)
+- Q: F2 — "22 món phải mua" ở ghi chú V26-25 và §12 V26-25? → A: Giữ làm lịch sử, đánh dấu "[thay thế V26-28: 28 món]"; spec.html (tóm tắt, Key Entities) ghi 28 món (source: user canh)
+- Q: F3 — §8 còn "chờ Q-3", "chờ Q-5"? → A: Bỏ; Q-3 – Q-5 đã đóng ở V26-28 (§11) (source: user canh)
+- Q: F8 — bảng màu áo, quần / váy, bộ trang phục nằm ở đâu trong hộp? → A: Trong phần "Cơ bản", sau "Màu tóc": "Màu áo" và "Màu quần / váy", hoặc "Màu bộ trang phục" khi đang mặc một bộ trang phục — nên đổi được màu của trang phục cơ bản cả khi chưa có trang bị nào (AC-16.11, AC-16.5) (source: user canh — khớp AC-16.5 và cách hiểu 2 của plan §8)
+- Q: F9 — màu áo, quần / váy bị che dưới bộ trang phục đang mặc có tính là "thay đổi chưa lưu"? → A: Không; màu không nhìn thấy trên nhân vật (màu áo, màu quần / váy khi đang mặc bộ trang phục; màu bộ trang phục khi không mặc bộ nào) không bật "Lưu", "Hủy thay đổi" hay dòng "Có thay đổi chưa lưu" (AC-16.7, §8) (source: assumption — quyết định của người dùng cho F9 theo hướng "so sánh bỏ qua màu bị che"; HV chỉ được hỏi lưu khi thấy khác biệt trên hình xem trước; phần "màu bộ trang phục khi không mặc bộ nào" theo cùng nguyên tắc và khớp cách hiểu 1 của plan §8)
+- Q: F13 — giảm chuyển động nhắc lại ở cả AC-16.16 và NFR-10? → A: NFR-10 dẫn chiếu AC-16.16, không nhắc lại câu chữ (source: user canh)

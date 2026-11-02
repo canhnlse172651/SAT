@@ -2,12 +2,13 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: tasked
+status: approved
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
-updated: 2026-11-01
+updated: 2026-11-02
 approved_by: canh
-approved_at: 2026-11-01
+approved_at: 2026-11-02
+reopened_reason: V26-31 analyze F02/F15: simple-mode min time + over-limit message
 ---
 
 # Chibi Runner Game Coins Store (Trò chơi chạy chibi, xu và Cửa hàng)
@@ -29,6 +30,16 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Sửa 2026-11-02 (V26-31, sau `/sdd-analyze`, theo người dùng):** (1) **Chế độ đơn giản không "cày" được** — đáp án
+> đúng của một câu không được gửi tới thiết bị trước khi HV trả lời câu đó, hệ thống tự chấm (AC-12.8; mất kết nối khi
+> chấm: AC-12.9); mỗi câu trả lời phải đến **≥ 1,5 giây** sau khi lượt bắt đầu (câu 1) hoặc sau câu trả lời trước, nếu không
+> lượt không được ghi nhận như AC-7.6 (AC-7.9). (2) Lần bắt đầu lượt thứ 121 trong 60 phút bị từ chối với "Bạn đã bắt đầu
+> quá nhiều lượt trong một giờ. Vui lòng thử lại sau." (AC-7.10). (3) Thứ tự phát hành 011 + 017 trước, AC-1.1, AC-1.5 và
+> lối vào T28 từ T23–T27 (AC-14.1) được kiểm chứng khi 012 / 016 được xây dựng; 017 chỉ `verified` / production sau 012 +
+> 016 (§10). (4) Cổng sai luôn mất mạng, kể cả trong 2 giây miễn va chạm (AC-5.4, §8); đổi giá trùng đúng lúc mua (§8);
+> §10 không còn "Cần 001 / 012 / 016" (đã làm ở V26-29). Sửa AC-5.4, NFR-5; thêm AC-7.9, AC-7.10, AC-12.8, AC-12.9; §8, §10,
+> §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-11-02 (V26-31).
 
 > **Làm rõ 2026-11-02 (V26-28, theo người dùng):** mọi câu hỏi mở được đóng — Q-1, Q-2, Q-5 theo đề xuất; Q-3 theo đề
 > xuất **cộng thêm hạng "Cao cấp"** gồm 7 món đắt nhất (Vương miện, Nón lá, Áo dài Việt Nam, Đầm búp bê xòe, Cờ Việt Nam,
@@ -70,7 +81,7 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 | Xu có giá trị | Tỷ lệ HV đã chơi trong ≥ 3 ngày khác nhau đã mua ≥ 1 trang bị | ≥ 50% |
 | Mục tiêu dài hạn (Cao cấp) | Tỷ lệ HV đã chơi trong ≥ 30 ngày khác nhau sở hữu ≥ 1 món "Cao cấp" | ≥ 20% |
 | GV tự điều chỉnh giá | Tỷ lệ GV đổi giá một món và "Lưu" thành công không cần trợ giúp trong kiểm thử khả dụng | ≥ 9/10 GV |
-| Không cày xu bất thường | Số lần cộng xu vượt giới hạn mỗi ngày hoặc từ kết quả lượt chơi không hợp lệ | 0 (AC-7.4 – AC-7.7, NFR-5) |
+| Không cày xu bất thường | Số lần cộng xu vượt giới hạn mỗi ngày hoặc từ kết quả lượt chơi không hợp lệ | 0 (AC-7.4 – AC-7.7, AC-7.9, AC-7.10, AC-12.8, NFR-5) |
 | Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây trong lượt 3D trên thiết bị tham chiếu | ≥ 30 (NFR-3) |
 | Riêng tư | Số trường xu, trang bị, lượt chơi, kỷ lục của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-8) |
 
@@ -200,7 +211,7 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - AC-5.1: WHILE lượt 3D đang chạy THE SYSTEM SHALL hiển thị câu hỏi đầu tiên sau 10 giây chạy và mỗi câu tiếp theo 20 giây chạy sau khi câu trước được trả lời, mỗi câu gồm biểu ngữ ở trên cùng (theo AC-3.2) và, 5 giây sau khi biểu ngữ xuất hiện, một hàng 3 cổng chắn ngang cả ba làn, mỗi cổng mang một đáp án.
 - AC-5.2: THE SYSTEM SHALL không đặt chướng ngại hay đồng xu trong đoạn đường từ 2 giây trước tới 1 giây sau hàng cổng của một câu hỏi.
 - AC-5.3: WHEN nhân vật chạy qua cổng mang đáp án đúng THE SYSTEM SHALL hiển thị cổng màu xanh với "Đúng! +5 xu", cộng 5 xu thưởng vào xu của lượt và tăng số câu đúng của lượt thêm 1.
-- AC-5.4: WHEN nhân vật chạy qua cổng mang đáp án sai THE SYSTEM SHALL hiển thị cổng màu đỏ, trừ 1 mạng, và hiển thị trên biểu ngữ trong 3 giây đáp án đúng dạng "{chữ Hán} · {pinyin} · {nghĩa}".
+- AC-5.4: WHEN nhân vật chạy qua cổng mang đáp án sai THE SYSTEM SHALL hiển thị cổng màu đỏ, trừ 1 mạng (kể cả trong 2 giây không trừ mạng do va chạm của AC-4.6), và hiển thị trên biểu ngữ trong 3 giây đáp án đúng dạng "{chữ Hán} · {pinyin} · {nghĩa}".
 - AC-5.5: WHEN biểu ngữ của câu hỏi dạng "Nghe → Chữ Hán" xuất hiện THE SYSTEM SHALL phát phát âm của từ một lần và hiển thị nút "Nghe lại" trên biểu ngữ cho tới khi câu hỏi được trả lời.
 - AC-5.6: IF âm thanh của câu hỏi dạng "Nghe → Chữ Hán" không tải được trong 2 giây THEN THE SYSTEM SHALL thay câu hỏi đó bằng câu hỏi dạng "Nghĩa → Chữ Hán" của cùng từ trước khi hàng cổng xuất hiện.
 
@@ -228,6 +239,8 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - AC-7.6: IF kết quả gửi về cho một lượt không do hệ thống bắt đầu cho HV đó, đã được cộng xu trước đó, có thời lượng chạy dài hơn 60 phút, hoặc vi phạm AC-7.5 THEN THE SYSTEM SHALL không cộng xu nào cho kết quả đó, không thay đổi kỷ lục và hiển thị "Không ghi nhận được kết quả lượt chơi này."
 - AC-7.7: IF việc gửi kết quả của một lượt đã kết thúc thất bại vì mất kết nối THEN THE SYSTEM SHALL hiển thị trên bảng "Kết thúc lượt" "Chưa lưu được kết quả. Đang thử lại…" kèm nút "Thử lại", giữ kết quả trên thiết bị và tự gửi lại khi có mạng trong vòng 24 giờ, mỗi kết quả được cộng nhiều nhất một lần.
 - AC-7.8: THE SYSTEM SHALL chỉ cộng xu cho HV qua lượt chơi theo REQ-7 (và trừ xu chỉ qua việc mua theo REQ-10), không có cách nào khác để HV hay GV cộng, chuyển, đổi, nạp hay trừ xu.
+- AC-7.9: IF trong một lượt Chế độ đơn giản có câu trả lời được hệ thống nhận sớm hơn 1,5 giây sau khi lượt bắt đầu (với câu 1) hoặc sau khi câu trả lời trước đó được hệ thống nhận (với các câu sau) THEN THE SYSTEM SHALL khi lượt kết thúc không cộng xu nào cho lượt đó, không thay đổi kỷ lục, hiển thị trên bảng "Kết thúc lượt" "Không ghi nhận được kết quả lượt chơi này." và ghi lý do từ chối vào nhật ký (NFR-9).
+- AC-7.10: IF HV chọn bắt đầu một lượt (3D hoặc Chế độ đơn giản, kể cả qua "Chơi lại" hay "Chuyển sang Chế độ đơn giản") khi đã bắt đầu 120 lượt trong 60 phút vừa qua THEN THE SYSTEM SHALL không bắt đầu lượt, giữ HV ở màn hình đang mở và hiển thị "Bạn đã bắt đầu quá nhiều lượt trong một giờ. Vui lòng thử lại sau."
 
 ### REQ-8: Wallet and history — Ví xu và lịch sử xu
 
@@ -285,6 +298,8 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - AC-12.5: IF thiết bị không hiển thị được hình 3D THEN THE SYSTEM SHALL tắt nút "Chơi" trên S22, hiển thị "Thiết bị của bạn không chạy được trò chơi 3D. Hãy dùng Chế độ đơn giản." và hiển thị nhân vật của HV ở S22 dưới dạng ảnh tĩnh hoặc ẩn nhân vật mà không ảnh hưởng phần còn lại của S22.
 - AC-12.6: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị trên S22 dòng "Trò chơi 3D có chuyển động liên tục. Bạn có thể dùng Chế độ đơn giản." và vẫn cho chọn "Chơi".
 - AC-12.7: IF trong lượt 3D tốc độ khung hình dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL tạm dừng lượt và hiển thị "Trò chơi đang chạy chậm trên thiết bị này." với hai nút "Tiếp tục chơi" (tiếp tục như AC-6.2 và không hỏi lại trong lượt đó) và "Chuyển sang Chế độ đơn giản" (kết thúc lượt 3D như AC-6.3 rồi mở Chế độ đơn giản).
+- AC-12.8: WHILE HV đang chơi Chế độ đơn giản THE SYSTEM SHALL không gửi tới thiết bị của HV đáp án đúng của một câu trước khi HV chọn đáp án cho câu đó, và tự chấm từng câu trả lời (đúng / sai, số câu đúng, xu thưởng) thay vì dùng kết quả đúng / sai do thiết bị gửi.
+- AC-12.9: IF không chấm được câu trả lời của HV trong Chế độ đơn giản vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ câu hỏi đang hiển thị, chưa đánh dấu đáp án nào là đúng, hiển thị "Chưa gửi được câu trả lời. Vui lòng thử lại." kèm nút "Thử lại" gửi lại đúng đáp án HV đã chọn.
 
 ### REQ-13: Privacy, isolation and separation from classes — Riêng tư, cô lập workspace và tách biệt khỏi lớp
 
@@ -332,7 +347,7 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - NFR-2: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), từ lúc chọn "Chơi" tới khi bắt đầu đếm ngược p95 ≤ 5 giây ở lần chơi đầu và ≤ 2 giây ở các lần sau trên cùng thiết bị; dữ liệu tải thêm cho lần chơi đầu ≤ 3 MB sau nén.
 - NFR-3: Performance: trong lượt 3D trên thiết bị tham chiếu, trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 5 phút chạy liên tục; nhân vật bắt đầu phản hồi vuốt hoặc phím p95 ≤ 100 ms; phát âm của câu hỏi dạng nghe bắt đầu p95 ≤ 500 ms sau khi biểu ngữ xuất hiện.
 - NFR-4: Reliability: 100% lượt đã kết thúc có kết quả được cộng đúng một lần trong ≤ 30 giây sau khi có mạng (thử với mất kết nối tới 60 phút, kể cả khi trình duyệt được mở lại trên cùng thiết bị trong vòng 24 giờ); trong kiểm thử 50 yêu cầu mua đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các món được ghi sở hữu.
-- NFR-5: Security: 100% kết quả và yêu cầu giả mạo trong bộ kiểm thử chống gian lận (lượt không do hệ thống bắt đầu, gửi lại kết quả đã cộng, câu đúng cho câu hỏi không được đưa ra, quá 2 đồng xu mỗi giây chạy, quá 60 phút, vượt giới hạn ngày, mua với giá sửa tay hoặc món không tồn tại, số dư âm, đổi giá bởi HV hoặc bởi GV của workspace khác, giá ngoài 10–100.000) bị từ chối mà không thay đổi ví hay giá; mỗi HV tối đa 120 lần bắt đầu lượt mỗi giờ.
+- NFR-5: Security: 100% kết quả và yêu cầu giả mạo trong bộ kiểm thử chống gian lận (lượt không do hệ thống bắt đầu, gửi lại kết quả đã cộng, câu đúng cho câu hỏi không được đưa ra, quá 2 đồng xu mỗi giây chạy, quá 60 phút, câu trả lời Chế độ đơn giản đến sớm hơn 1,5 giây (AC-7.9), kết quả đúng / sai do thiết bị tự khai trong Chế độ đơn giản (AC-12.8), vượt giới hạn ngày, mua với giá sửa tay hoặc món không tồn tại, số dư âm, đổi giá bởi HV hoặc bởi GV của workspace khác, giá ngoài 10–100.000) bị từ chối mà không thay đổi ví hay giá; mỗi HV tối đa 120 lần bắt đầu lượt trong 60 phút bất kỳ, lần thứ 121 bị từ chối theo AC-7.10.
 - NFR-6: Accessibility: S22, S24, bảng "Kết thúc lượt", "Lịch sử xu" và Chế độ đơn giản đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và có tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; hình 3D là trang trí và mọi thông tin của nó (số mạng, xu, quãng đường, câu hỏi, đáp án) đều có ở dạng chữ đọc được.
 - NFR-7: Usability: S22, S23, S24 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng bàn phím, không có cuộn ngang ở 360–1920 px; vùng chạm ≥ 44×44 px; chữ Hán trên cổng và biểu ngữ cao ≥ 28 px và pinyin ≥ 18 px ở chiều rộng 360 px; đáp án trên ba cổng không che nhau.
 - NFR-8: Privacy: 0 trường số dư, giao dịch, lượt chơi, kỷ lục hay trang bị sở hữu của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22–S24, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có dữ liệu trò chơi ở ít nhất 2 workspace; 100% lần GV mở S22–S24 trong kiểm thử nhận A05.
@@ -426,6 +441,22 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - Thiết bị không có 3D: chỉ Chế độ đơn giản (AC-12.5). Thiết bị yếu: đề nghị chuyển chế độ (AC-12.7). Giảm chuyển động:
   vẫn chơi 3D được nếu HV chọn (AC-12.6).
 - Kết quả bị sửa tay (xu quá lớn, câu không có trong lượt, gửi lại): từ chối toàn bộ (AC-7.6, NFR-5).
+- (V26-31) Chế độ đơn giản bằng script hay bấm liên tục: đáp án đúng chỉ được biết sau khi trả lời (AC-12.8); một câu trả
+  lời đến sớm hơn 1,5 giây sau khi lượt bắt đầu hoặc sau câu trả lời trước → lượt vẫn chạy tiếp tới hết bình thường,
+  nhưng khi kết thúc không được cộng xu nào: "Không ghi nhận được kết quả lượt chơi này." (AC-7.9). Câu trả lời đến đúng
+  1,5 giây: hợp lệ. Thời gian được đo khi hệ thống nhận câu trả lời, nên mạng chậm chỉ làm khoảng cách dài thêm, không làm
+  HV thật bị từ chối.
+- (V26-31) Mất mạng khi đang ở Chế độ đơn giản: câu đang hiển thị chờ "Thử lại", không câu nào được đánh dấu đúng / sai
+  trên thiết bị (AC-12.9); bỏ đi (đóng thẻ) thì lượt bỏ dở như AC-6.7.
+- (V26-31) HV (hoặc script) bắt đầu lượt thứ 121 trong 60 phút: không bắt đầu, "Bạn đã bắt đầu quá nhiều lượt trong một
+  giờ. Vui lòng thử lại sau." trên S22, bảng "Kết thúc lượt" ("Chơi lại") hay bảng chạy chậm ("Chuyển sang Chế độ đơn
+  giản") (AC-7.10); lượt đang chơi không bị ảnh hưởng; bắt đầu lại được khi lần bắt đầu cũ nhất ra khỏi cửa sổ 60 phút.
+- (V26-31) Chạy qua cổng sai ngay sau khi va chướng ngại (trong 2 giây không trừ mạng do va chạm của AC-4.6): **vẫn trừ 1
+  mạng** — 2 giây đó chỉ miễn va chạm với chướng ngại, không miễn câu trả lời sai (AC-5.4). Nếu đó là mạng cuối, lượt kết
+  thúc (AC-4.7).
+- (V26-31) GV lưu giá mới đúng cùng khoảnh khắc (cùng mili-giây) HV xác nhận mua món đó: lần mua có thể được tính theo giá
+  cũ hoặc giá mới — **chấp nhận**; HV luôn bị trừ đúng giá đã thấy trong hộp xác nhận, hoặc bị từ chối theo AC-16.3; mọi
+  yêu cầu mua đến sau khi GV thấy "Đã lưu giá …" được so với giá mới (AC-16.1, AC-16.3).
 - GV mở S22, S23, S24 bằng đường dẫn: A05 (AC-1.4). HV mở đường dẫn tới lượt hay giao dịch của người khác: A05 (AC-13.4).
 
 ## 9. Out of Scope
@@ -453,7 +484,9 @@ Quyết định của stakeholder được dùng: D1 (workspace riêng của m�
 riêng tư, không vào xếp hạng hay dashboard; GV quản lý nội dung trong "Kho tự học"), V19-1 (HV mở màn hình GV → S01),
 V26-19 (nhân vật chibi tùy chỉnh của 011), **V26-25** (2026-11-02: module 017 sở hữu trò chơi, xu, Cửa hàng và trang bị
 sở hữu; 011 S10 chỉ hiển thị nhân vật, hộp "Nhân vật của tôi" để mặc trang bị; trò chơi thuộc Tự học, nội dung từ Kho tự
-học 016), **V26-28** (2026-11-02: đóng mọi câu hỏi mở; hạng "Cao cấp" và nhóm "Bộ trang phục"; GV đặt giá trên T28).
+học 016), **V26-28** (2026-11-02: đóng mọi câu hỏi mở; hạng "Cao cấp" và nhóm "Bộ trang phục"; GV đặt giá trên T28), V26-29
+(012, 016 nhận phần của 017; 001 không đổi), **V26-31** (2026-11-02: sau `/sdd-analyze` — Chế độ đơn giản chấm ở hệ
+thống và ≥ 1,5 giây mỗi câu, thông báo quá 120 lượt mỗi giờ, thứ tự phát hành sau 012 + 016).
 
 Giả định (ghi ở §12): trò chơi chạy vô tận ba làn theo kiểu Talking Tom Gold Run; 3 mạng; Chế độ đơn giản 10 câu; lượt
 bỏ dở không được cộng; kết quả ngoại tuyến được giữ 24 giờ; giá mặc định và khoảng giá 10 – 100.000; T28 nằm trong khu
@@ -462,18 +495,24 @@ Kho tự học; giờ Việt Nam.
 Phụ thuộc module:
 
 - **001** — tài khoản HV (kích hoạt, khóa, xóa → xóa dữ liệu trò chơi trong 24 giờ), định tuyến theo vai trò, A01, A05.
-  **Cần 001 bổ sung:** đưa S22–S24 vào nhóm màn hình Tự học trong quy tắc định tuyến (GV mở → A05 như S13–S20; chưa đăng
-  nhập → A01 kèm đường quay lại), đưa T28 vào nhóm màn hình GV (HV mở → S01) và đưa dữ liệu trò chơi vào việc dọn dữ liệu
-  khi xóa tài khoản HV.
+  **001 không đổi** (V26-29; thay yêu cầu "Cần 001 bổ sung" của V26-25 / V26-28): 017 tự sở hữu định tuyến và việc dọn dữ
+  liệu của mình bằng các AC riêng — AC-1.3 (chưa đăng nhập → A01 kèm đường quay lại), AC-1.4 (GV mở S22–S24 → A05),
+  AC-15.5 (HV mở T28 → S01, chưa đăng nhập → A01), AC-11.5 (xóa dữ liệu trò chơi trong 24 giờ khi HV bị xóa) — trên nền
+  quy tắc chung của 001 (AC-5.5, AC-13.2, AC-16.3).
 - **011** — nhân vật chibi (đã lưu hoặc mặc định), danh mục nhân vật (gồm "Bộ trang phục" và món Cao cấp, V26-28) và hộp
   "Nhân vật của tôi" (011 REQ-16 – REQ-19): 017 vẽ nhân vật của HV trên S22, S23 và mặc thử trên S24 theo đúng cách 011
   vẽ; 011 chỉ cho mặc món HV sở hữu theo 017 (AC-11.2) và mở hộp "Nhân vật của tôi" khi 017 chuyển tới (AC-10.3).
-- **012** — trang Tự học S13. **Cần 012 sửa:** AC-2.1 (S13 có năm thẻ, thêm "Trò chơi" sau "Thi thử HSK"), AC-2.4 (thẻ
-  "Trò chơi" mở S22), AC-2.8 ("cả năm thẻ"); thẻ "Trò chơi" không có số xu để giữ AC-2.9 (AC-1.5).
+- **012** — trang Tự học S13. **Đã có ở 012 (V26-29):** AC-2.1 (S13 có năm thẻ, "Trò chơi" sau "Thi thử HSK"), AC-2.4
+  (thẻ "Trò chơi" mở S22), AC-2.8 ("cả năm thẻ"), AC-2.9 (S13 không có số xu hay kỷ lục — giữ AC-1.5).
 - **016** — Mục từ vựng "Đã xuất bản" theo cấp (Chữ Hán, Pinyin, Nghĩa tiếng Việt thứ tự, Âm thanh phát âm) của Kho tự
-  học của workspace. **Cần 016 bổ sung:** 017 là module đọc nội dung kho (cùng quy tắc với 012: chỉ "Đã xuất bản", thay
-  đổi áp dụng cho lượt sau — AC-3.6); thanh điều hướng của Kho tự học (016 AC-1.1) thêm mục thứ sáu **"Giá Cửa hàng"
+  học của workspace. **Đã có ở 016 (V26-29):** 017 là module đọc nội dung kho (cùng quy tắc với 012: chỉ "Đã xuất bản",
+  thay đổi áp dụng cho lượt sau — AC-3.6); 016 AC-1.1: thanh điều hướng của Kho tự học có mục thứ sáu **"Giá Cửa hàng"
   (T28)** sau "Chữ Hán & bộ thủ" (AC-14.1).
+- **Thứ tự phát hành (V26-31, theo người dùng):** 011 + 017 được xây dựng và QA trước, dùng bộ từ vựng thay thế của môi
+  trường dev / test (012 và 016 còn `draft`); AC-1.1, AC-1.5 (thẻ "Trò chơi" trên S13 — 012) và lối vào T28 từ thanh
+  điều hướng T23–T27 trong AC-14.1 (016) được kiểm chứng khi 012 / 016 được xây dựng (cho tới khi đó các ca kiểm thử này
+  ghi "chờ 012" / "chờ 016"); 017 chỉ chuyển `verified` và lên production sau khi 012 và 016 đã được xây dựng — trên
+  production HV không có lối vào S22 và trò chơi không có từ vựng thật cho tới lúc đó. Không AC nào đổi vì thứ tự này.
 - **008** — S09 vẽ nhân vật đã lưu (có thể mặc món đã mua, kể cả món Cao cấp và Bộ trang phục); không đọc xu, giá hay
   lượt chơi (AC-13.2). Thay đổi cần ở 008 (màu da, nhóm "Bộ trang phục", 7 món Cao cấp mới) ghi ở §10 của 011.
 - **009, 003, 005, 006** — không phụ thuộc; dữ liệu trò chơi không vào tiến độ, điểm hay dashboard.
@@ -485,7 +524,9 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-11-02). Q-1 – Q-5 được người dùng trả lời và đóng ở §12 Session 2026-11-02:
+Không còn câu hỏi mở (2026-11-02). V26-31 không mở câu hỏi mới (quyết định của người dùng cho các phát hiện của
+`/sdd-analyze`; chi tiết còn lại là giả định ở §12 Session 2026-11-02 (V26-31)). Q-1 – Q-5 được người dùng trả lời và
+đóng ở §12 Session 2026-11-02:
 
 - Q-1 (AC-3.2, AC-5.4) đã đóng: ba dạng câu hỏi; trả lời sai mất 1 mạng (đề xuất được chấp nhận).
 - Q-2 (AC-7.1, AC-7.2) đã đóng: 1 xu mỗi đồng xu, 5 xu mỗi câu đúng, tối đa 300 xu mỗi ngày giờ Việt Nam (đề xuất được chấp nhận).
@@ -549,3 +590,21 @@ Không đánh số lại; không AC nào bị bỏ. Quyết định V26-28 trong
 - Q: HV hoặc người khác mở T28? → A: HV → S01 theo quy tắc định tuyến chung V19-1 (không phải A05); chưa đăng nhập → A01; yêu cầu đổi giá từ HV, từ GV của workspace khác hoặc cho món không tồn tại → trả lời như không tồn tại (A05) (AC-15.5, AC-15.6) (source: assumption — V19-1 là quyết định đang hiệu lực cho mọi màn hình T*; A05 vẫn áp dụng cho dữ liệu của workspace khác như orchestrator yêu cầu)
 - Q: Lịch sử đổi giá? → A: Không hiển thị trên T28; mọi lần lưu / khôi phục / từ chối được ghi nhật ký (NFR-9, §9) (source: assumption — GV là người duy nhất đổi giá của workspace; nhật ký đủ để truy vết)
 - Q: Q-5 — màu theo món? → A: Mua áo, quần / váy hoặc bộ trang phục mở khóa cả 8 màu; đổi màu miễn phí trong hộp "Nhân vật của tôi" (§7) (source: user: chấp nhận đề xuất)
+
+### Session 2026-11-02 (V26-31 sau /sdd-analyze)
+
+Trả lời của người dùng (canh, 2026-11-02, cho các phát hiện của `analysis.md` 2026-11-02, qua orchestrator): F02 → thêm
+quy tắc thời gian tối thiểu cho Chế độ đơn giản (hệ thống chấm, không gửi đáp án đúng tới thiết bị, ≥ 1,5 giây mỗi câu);
+F15 → câu thông báo khi quá 120 lượt mỗi giờ; F04 → thứ tự phát hành; sửa luôn các phát hiện LOW phía spec F06, F16, F23.
+Sửa AC-5.4, NFR-5; thêm AC-7.9, AC-7.10, AC-12.8, AC-12.9; §2, §8, §10, §11 cập nhật. Không đánh số lại; không AC nào bị
+bỏ. Quyết định V26-31 trong `docs/steering/decisions.md`.
+
+- Q: F02 — Chế độ đơn giản cho phép script gửi 10/10 ngay để nhận 50 xu mỗi lượt? → A: Không còn được: đáp án đúng chỉ được biết sau khi HV trả lời câu đó, hệ thống tự chấm từng câu (AC-12.8); mỗi câu trả lời phải đến ≥ 1,5 giây sau khi lượt bắt đầu (câu 1) hoặc sau câu trả lời trước; lượt có câu nhanh hơn không được cộng xu, không đổi kỷ lục, hiện "Không ghi nhận được kết quả lượt chơi này." như AC-7.6 và lý do được ghi nhật ký (AC-7.9, NFR-5) (source: user canh)
+- Q: Khoảng 1,5 giây được đo từ đâu tới đâu? → A: Từ lúc hệ thống bắt đầu lượt (câu 1) hoặc nhận câu trả lời trước (các câu sau) tới lúc hệ thống nhận câu trả lời; đúng 1,5 giây là hợp lệ (AC-7.9) (source: assumption — đo phía hệ thống, không tin đồng hồ thiết bị; thời gian đọc phản hồi và mạng chậm chỉ làm khoảng cách dài thêm nên HV thật không bị thiệt)
+- Q: Câu trả lời quá nhanh có dừng lượt ngay? → A: Không; lượt chạy tiếp bình thường, chỉ khi kết thúc mới không được ghi nhận (AC-7.9, §8) (source: assumption — giống AC-7.6 (từ chối khi nhận kết quả); không lộ ngưỡng giữa lượt; HV thật hầu như không gặp)
+- Q: Mất mạng khi một câu Chế độ đơn giản đang được chấm? → A: Câu vẫn hiển thị, không đánh dấu đúng / sai, "Chưa gửi được câu trả lời. Vui lòng thử lại." + "Thử lại" gửi lại đáp án đã chọn (AC-12.9) (source: assumption — hệ quả tất yếu của việc chấm ở hệ thống; cùng kiểu câu chữ "Chưa … được. Vui lòng thử lại." của AC-10.9; không chấm ngoại tuyến để không lộ đáp án)
+- Q: F15 — HV thấy gì khi quá 120 lần bắt đầu lượt mỗi giờ? → A: Lượt không bắt đầu, HV ở lại màn hình đang mở, thông báo đúng câu "Bạn đã bắt đầu quá nhiều lượt trong một giờ. Vui lòng thử lại sau."; không có màn hình mới (AC-7.10, NFR-5) (source: user canh; "60 phút vừa qua" (cửa sổ trượt) và áp dụng cả cho "Chơi lại" / "Chuyển sang Chế độ đơn giản": assumption — cùng cách đếm "mỗi giờ" của NFR-5 và của plan)
+- Q: F04 — 017 phụ thuộc 012 (thẻ "Trò chơi" trên S13) và 016 (từ vựng thật, lối vào T28) còn `draft`; phát hành thế nào? → A: 011 + 017 xây dựng và QA trước với bộ từ vựng thay thế dev / test; AC-1.1, AC-1.5 và lối vào T28 từ T23–T27 (AC-14.1) được kiểm chứng khi 012 / 016 được xây dựng; 017 chỉ `verified` / production sau 012 + 016 (§10); không đổi AC (source: user canh)
+- Q: F06 — §10 còn "Cần 001 bổ sung", "Cần 012 sửa", "Cần 016 bổ sung"? → A: Đã lỗi thời: V26-29 quyết định 001 không đổi (017 có AC riêng cho định tuyến và dọn dữ liệu) và đã sửa 012 (AC-2.1, AC-2.4, AC-2.8, AC-2.9), 016 (AC-1.1 có T28; 017 là module đọc kho); §10 ghi "Đã có ở …" (source: user canh — sửa phát hiện LOW; nội dung theo V26-29)
+- Q: F16 — chạy qua cổng sai trong 2 giây ngay sau khi va chướng ngại có mất mạng? → A: Có, luôn mất 1 mạng; 2 giây của AC-4.6 chỉ miễn va chạm với chướng ngại (AC-5.4, §8) (source: user canh — đề xuất "luôn trừ" của analysis; trả lời sai phải luôn có hậu quả, nếu không HV có thể cố tình va chướng ngại để đoán cổng không mất mạng)
+- Q: F23 — GV đổi giá đúng cùng khoảnh khắc HV mua? → A: Chấp nhận lần mua đó được tính theo giá cũ hoặc giá mới; HV luôn bị trừ đúng giá đã thấy trong hộp xác nhận hoặc bị từ chối theo AC-16.3 (§8) (source: user canh — chấp nhận rủi ro; cửa sổ cỡ mili-giây, không ai bị trừ khác giá đã xác nhận)
