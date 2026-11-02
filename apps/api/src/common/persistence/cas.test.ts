@@ -73,10 +73,10 @@ describe('casUpdate', () => {
     expect(out.changed).toBe(true);
     expect(out.result).toBe(6);
     expect(out.doc.n).toBe(6);
-    expect(out.doc.version).toBe(1);
+    expect(out.doc.version).toBe(2);
     const stored = await Counters.findById(_id).lean();
     expect(stored?.n).toBe(6);
-    expect(stored?.version).toBe(1);
+    expect(stored?.version).toBe(2);
   });
 
   it('[017:AC-10.2] a no-change transition writes nothing and keeps the version', async () => {
@@ -90,11 +90,11 @@ describe('casUpdate', () => {
       );
       expect(out.changed).toBe(false);
       expect(out.result).toBe('noop');
-      expect(out.doc.version).toBe(0);
+      expect(out.doc.version).toBe(1);
     }
     const stored = await Counters.findById(_id).lean();
     expect(stored?.n).toBe(3);
-    expect(stored?.version).toBe(0);
+    expect(stored?.version).toBe(1);
   });
 
   it('[017:AC-10.2] a concurrent writer causes a retry on fresh state and the final state reflects both writes', async () => {
@@ -113,7 +113,7 @@ describe('casUpdate', () => {
     expect(out.doc.n).toBe(11);
     const stored = await Counters.findById(_id).lean();
     expect(stored?.n).toBe(11);
-    expect(stored?.version).toBe(2);
+    expect(stored?.version).toBe(3);
   });
 
   it('[017:NFR-4] 50 parallel increments on one document all land exactly once', async () => {
@@ -124,7 +124,7 @@ describe('casUpdate', () => {
     );
     const stored = await Counters.findById(_id).lean();
     expect(stored?.n).toBe(50);
-    expect(stored?.version).toBe(50);
+    expect(stored?.version).toBe(51);
     expect(results.every((r) => r.changed)).toBe(true);
   });
 
@@ -144,7 +144,7 @@ describe('casUpdate', () => {
     expect(ok).toBeGreaterThanOrEqual(1);
     const stored = await Counters.findById(_id).lean();
     expect(stored?.n).toBe(ok);
-    expect(stored?.version).toBe(ok);
+    expect(stored?.version).toBe(ok + 1);
   });
 
   it('[017:AC-10.2] gives up after exactly `attempts` tries with 503 INTERNAL and writes nothing of its own', async () => {
@@ -185,7 +185,7 @@ describe('casUpdate', () => {
     expect((err as AppError).status).toBe(404);
     const stored = await Counters.findById(_id).lean();
     expect(stored?.n).toBe(7);
-    expect(stored?.version).toBe(0);
+    expect(stored?.version).toBe(1);
   });
 
   it('[017:AC-7.1] a transition that throws propagates its error and writes nothing', async () => {
@@ -202,6 +202,6 @@ describe('casUpdate', () => {
     expect(err).toBe(boom);
     const stored = await Counters.findById(_id).lean();
     expect(stored?.n).toBe(1);
-    expect(stored?.version).toBe(0);
+    expect(stored?.version).toBe(1);
   });
 });
