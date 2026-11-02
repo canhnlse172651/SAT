@@ -2,6 +2,7 @@ import { GAME_MESSAGES, STORE_TABS, type StoreItemDto } from '@sat/shared';
 import { useEffect, useState } from 'react';
 import { ErrorState, Skeleton, Tabs } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
+import { ItemDetail } from './ItemDetail';
 import { ItemTile } from './ItemTile';
 import { STORE_TEXT, useStoreStore } from './store-store';
 import './store.css';
@@ -17,7 +18,7 @@ export function StorePage() {
   const catalogue = useStoreStore((s) => s.catalogue);
   const load = useStoreStore((s) => s.load);
   const [tab, setTab] = useState<string>(STORE_TABS[0]?.slot ?? 'hat');
-  const [, setOpen] = useState<StoreItemDto | null>(null);
+  const [open, setOpen] = useState<StoreItemDto | null>(null);
 
   useEffect(() => {
     void load();
@@ -64,6 +65,12 @@ export function StorePage() {
             ),
           };
         })}
+      />
+      <ItemDetail
+        item={open}
+        figureCode={catalogue.figure}
+        onClose={() => setOpen(null)}
+        onBuy={() => undefined}
       />
     </div>
   );

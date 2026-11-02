@@ -65,3 +65,34 @@
   font-size: var(--fs-xs);
   font-weight: 700;
 }
+.store-detail {
+  display: grid;
+  gap: var(--sp-3);
+}
+.store-detail__premium {
+  justify-self: start;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--medal-1);
+  color: var(--medal-1-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.store-detail__facts {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+}
+.store-detail__facts > div {
+  display: flex;
+  justify-content: space-between;
+}
+.store-detail__facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+.store-detail__owned {
+  margin: 0;
+  color: var(--st-done);
+  font-weight: 700;
+}
