@@ -1,10 +1,12 @@
 import {
+  type CoinTransactionDto,
   GAME_MESSAGES,
   GAME_RULES,
   type GameHome,
   type GameMode,
   type HskBand,
   type RunStarted,
+  coinHistorySchema,
   gameHomeSchema,
   runStartedSchema,
 } from '@sat/shared';
@@ -23,6 +25,12 @@ export const S22_TEXT = {
   startFailed: 'Không bắt đầu được lượt chơi. Vui lòng thử lại.',
 } as const;
 
+/** "Lịch sử xu" copy (AC-8.5; the load error is page-only). */
+export const HISTORY_TEXT = {
+  empty: 'Chưa có giao dịch nào. Chơi một lượt để nhận xu đầu tiên.',
+  loadError: 'Không tải được lịch sử xu. Vui lòng thử lại.',
+} as const;
+
 interface GameState {
   status: Status;
   home: GameHome | null;
@@ -32,6 +40,10 @@ interface GameState {
   startError: string | null;
   /** The run S23 plays (kept in memory only; S23 without it goes back to S22). */
   run: RunStarted | null;
+  /** "Lịch sử xu" (AC-8.4): read fresh on every open. */
+  historyStatus: Status;
+  history: CoinTransactionDto[];
+  loadHistory: () => Promise<void>;
   load: () => Promise<void>;
   setLevel: (level: HskBand) => void;
   /**
@@ -56,6 +68,17 @@ export const useGameStore = create<GameState>()((set, get) => ({
   starting: false,
   startError: null,
   run: null,
+  historyStatus: 'idle',
+  history: [],
+  loadHistory: async () => {
+    set({ historyStatus: 'loading' });
+    try {
+      const { items } = coinHistorySchema.parse(await apiRequest<unknown>('/game/transactions'));
+      set({ historyStatus: 'ok', history: items });
+    } catch {
+      set({ historyStatus: 'error' });
+    }
+  },
   load: async () => {
     set({ status: 'loading' });
     try {

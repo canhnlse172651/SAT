@@ -212,6 +212,9 @@ export const coinTransactionSchema = z.object({
 });
 export type CoinTransactionDto = z.infer<typeof coinTransactionSchema>;
 
+/** `GET /api/game/transactions` — "Lịch sử xu", at most 100 rows newest first (AC-8.4). */
+export const coinHistorySchema = z.object({ items: z.array(coinTransactionSchema).max(100) });
+
 /* ------------------------------------------------------------------------------------------------------------------
  * Helpers used by both sides
  * ---------------------------------------------------------------------------------------------------------------- */

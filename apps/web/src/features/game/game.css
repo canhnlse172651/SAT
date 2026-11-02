@@ -342,3 +342,39 @@
 .word-review__meaning {
   color: var(--text-2);
 }
+
+/* S22 "Lịch sử xu" (AC-8.4) */
+.coin-history {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.coin-history__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.coin-history__label {
+  font-weight: 600;
+}
+.coin-history__amount {
+  color: var(--success-text);
+  font-weight: 700;
+  text-align: right;
+}
+.coin-history__amount--out {
+  color: var(--danger);
+}
+.coin-history__when,
+.coin-history__balance {
+  color: var(--text-2);
+}
+.coin-history__balance {
+  text-align: right;
+}
+.coin-history__empty {
+  margin: 0;
+}

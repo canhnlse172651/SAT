@@ -9,7 +9,7 @@ import {
 } from '@sat/shared';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { BottomSheet, Button, ErrorState, Select, Skeleton } from '../../components';
+import { Button, ErrorState, Select, Skeleton } from '../../components';
 import { SCREENS } from '../../app/screens';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import { useDocumentTitle } from '../../lib/use-document-title';
@@ -17,6 +17,7 @@ import { ChibiStage } from '../chibi/ChibiStage';
 import { primeAudio } from './audio';
 import { canWebGL } from '../chibi/webgl';
 import { S22_TEXT, todayLine, useGameStore } from './game-store';
+import { CoinHistorySheet } from './CoinHistorySheet';
 import { HowToPlayDialog } from './HowToPlayDialog';
 import './game.css';
 
@@ -136,9 +137,7 @@ export function GamePage() {
       </div>
 
       <HowToPlayDialog open={howTo} onClose={() => setHowTo(false)} />
-      <BottomSheet open={history} onClose={() => setHistory(false)} title="Lịch sử xu">
-        <p className="small muted">Đang xây dựng · Lịch sử xu</p>
-      </BottomSheet>
+      <CoinHistorySheet open={history} onClose={() => setHistory(false)} />
     </div>
   );
 }

@@ -1,0 +1,74 @@
+import {
+  type CoinTransactionDto,
+  formatNumber,
+  formatVnDate,
+  formatVnTime,
+  itemName,
+} from '@sat/shared';
+import { useEffect } from 'react';
+import { BottomSheet, ErrorState, Skeleton } from '../../components';
+import { HISTORY_TEXT, useGameStore } from './game-store';
+
+/** AC-8.4: "Lượt chơi", "Chế độ đơn giản" or "Mua {tên món}". */
+function labelOf(t: CoinTransactionDto): string {
+  if (t.kind === 'run3d') return 'Lượt chơi';
+  if (t.kind === 'simple') return 'Chế độ đơn giản';
+  return `Mua ${t.itemId ? itemName(t.itemId) : ''}`.trim();
+}
+
+/** "+{c} xu" or "−{p} xu" with U+2212 (AC-8.4). */
+const amountOf = (n: number): string =>
+  n < 0 ? `−${formatNumber(-n)} xu` : `+${formatNumber(n)} xu`;
+
+/** "dd/MM/yyyy HH:mm", Vietnam time (AC-8.4). */
+const whenOf = (iso: string): string => {
+  const d = new Date(iso);
+  return `${formatVnDate(d)} ${formatVnTime(d)}`;
+};
+
+/**
+ * S22 "Lịch sử xu" (017 AC-8.4, AC-8.5): the HV's 100 newest transactions, fetched fresh on every open, newest first,
+ * each with time, label, signed amount and the balance after it; the AC-8.5 line when there is none.
+ */
+export function CoinHistorySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const status = useGameStore((s) => s.historyStatus);
+  const items = useGameStore((s) => s.history);
+  const load = useGameStore((s) => s.loadHistory);
+
+  useEffect(() => {
+    if (open) void load();
+  }, [open, load]);
+
+  return (
+    <BottomSheet open={open} onClose={onClose} title="Lịch sử xu">
+      {status === 'error' ? (
+        <ErrorState title={HISTORY_TEXT.loadError} message="" onRetry={() => void load()} />
+      ) : status !== 'ok' ? (
+        <Skeleton height={120} />
+      ) : items.length === 0 ? (
+        <p className="coin-history__empty">{HISTORY_TEXT.empty}</p>
+      ) : (
+        <ul className="coin-history">
+          {items.map((t, i) => (
+            <li key={`${t.at}-${i}`} className="coin-history__row">
+              <span className="coin-history__label">{labelOf(t)}</span>
+              <span
+                className={
+                  t.amount < 0
+                    ? 'coin-history__amount coin-history__amount--out'
+                    : 'coin-history__amount'
+                }
+              >
+                {amountOf(t.amount)}
+              </span>
+              <span className="coin-history__when small">{whenOf(t.at)}</span>
+              <span className="coin-history__balance small">
+                Số dư {formatNumber(t.balanceAfter)} xu
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </BottomSheet>
+  );
+}
