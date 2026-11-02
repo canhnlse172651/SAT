@@ -44,8 +44,8 @@ beforeEach(async () => {
 });
 
 async function seed(workspaceId = ws, n = 0) {
-  const doc = await Counters.create({ workspaceId, n });
-  return doc._id as Types.ObjectId;
+  const doc = await Counters.create({ workspaceId, n } as never);
+  return (doc as unknown as { _id: Types.ObjectId })._id;
 }
 const inc = (d: Counter) => ({ changes: { n: d.n + 1 }, result: d.n + 1 });
 
