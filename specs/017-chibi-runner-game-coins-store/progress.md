@@ -15,3 +15,4 @@
 - Open: data-model §2 says coin_transactions._id ObjectId — implementation uses string ids (architect to update). Without the shim,
   35 jsdom test files cannot start on Node 20 (machine cannot install Node 24).
 - Next: 017 T012 (vocabulary port + dev stand-in) onward; 011 T012/T013 (drawing, ItemArt) can run in parallel; 011 T014 needs T011 ✔.
+- 2026-11-02 T012 ✅ vocabulary.port.ts: SELF_STUDY_VOCABULARY + GameWord / SelfStudyVocabulary (contracts/ports.ts §1), EmptyVocabulary (production: no words → every level Chưa đủ từ), DevVocabulary over dev_self_study_vocab (raw dev-only collection, workspaceId in every filter, $group counts, $sample), SAMPLE_VOCABULARY preset (HSK1 30 words, HSK2 12 words) + presetRows(); GameModule.forRoot({ devHelpers }) binds the source, registered in AppModule after GameWalletModule; seed fills the preset for the seed workspace once (idempotent: 42 words added on the dev DB). api tsc 0, eslint/prettier clean, API tests 117/117.
