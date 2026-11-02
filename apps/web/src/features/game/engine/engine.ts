@@ -2,7 +2,8 @@ import { GAME_RULES, type GameQuestion } from '@sat/shared';
 import { type Lane, Track, type TrackRow } from './track';
 
 export type Phase = 'countdown' | 'running' | 'paused' | 'ended';
-export type EndReason = 'lives' | 'ended';
+/** How a 3D run ended: lives out, "Kết thúc lượt", or the slow-device switch to Chế độ đơn giản (AC-12.7). */
+export type EndReason = 'lives' | 'ended' | 'slowSwitch';
 export type Variant = 'listen' | 'meaning';
 
 /** What the player does this frame (edge-triggered). */

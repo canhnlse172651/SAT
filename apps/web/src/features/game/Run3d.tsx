@@ -1,6 +1,7 @@
 import type { DrawableFigure } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import type { Engine, GameState } from './engine/engine';
+import { createFrameWatchdog } from './frame-watchdog';
 import type { Lane } from './engine/track';
 import { mountGateLabels } from './gate-labels';
 import { createInput } from './input';
@@ -27,26 +28,29 @@ function fpsOf(deltas: readonly number[]): { median: number; p5: number } {
 /**
  * S23's 3D stage (AC-4.1 – AC-4.7): mounts the lazy `runner-scene` over the full window, steps the `Engine` every frame
  * with the swipes / keys of the last frame, and publishes the state to the HUD and to `data-game-state` (≤ 10 Hz, QA).
+ * A slow device (< 20 fps for 5 s of running) pauses the run and calls `onSlow` once per run (AC-12.7).
  */
 export function Run3d({
   engine,
   figure,
   onFrame,
   onPause,
+  onSlow,
   onFailed,
 }: {
   engine: Engine;
   figure: DrawableFigure;
   onFrame: (f: RunFrame) => void;
   onPause: () => void;
+  onSlow: () => void;
   /** The 3D scene could not start (AC-12.5 fallback is S22's). */
   onFailed: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
-  const cb = useRef({ onFrame, onPause, onFailed });
+  const cb = useRef({ onFrame, onPause, onSlow, onFailed });
   useEffect(() => {
-    cb.current = { onFrame, onPause, onFailed };
-  }, [onFrame, onPause, onFailed]);
+    cb.current = { onFrame, onPause, onSlow, onFailed };
+  }, [onFrame, onPause, onSlow, onFailed]);
 
   useEffect(() => {
     const el = host.current;
@@ -59,6 +63,8 @@ export function Run3d({
     const deltas: number[] = [];
     let last = 0;
     let published = 0;
+    const watchdog = createFrameWatchdog();
+    let slowAsked = false;
 
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
@@ -67,7 +73,12 @@ export function Run3d({
       if (engine.state.phase === 'running') {
         deltas.push(dt);
         if (deltas.length > 180) deltas.shift();
-      }
+        if (!slowAsked && watchdog.sample(dt)) {
+          slowAsked = true;
+          engine.pause();
+          cb.current.onSlow();
+        }
+      } else watchdog.reset();
       engine.step(dt, input.take());
       handle?.frame(now);
       if (handle) {

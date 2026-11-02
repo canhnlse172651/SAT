@@ -13,6 +13,7 @@ import { Run3d, type RunFrame } from './Run3d';
 import { RunHud } from './RunHud';
 import { useRunStore } from './run-store';
 import { SimpleRun } from './SimpleRun';
+import { SlowDeviceDialog } from './SlowDeviceDialog';
 import './game.css';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
@@ -92,6 +93,9 @@ function Run3dPage({ started }: { started: RunStarted }) {
     if (url) void playAudio(url);
   }, [engine]);
   const onPause = useCallback(() => engine?.pause(), [engine]);
+  // AC-12.7: the slow-device dialog replaces the pause panel until the HV chooses
+  const [slow, setSlow] = useState(false);
+  const onSlow = useCallback(() => setSlow(true), []);
   const sound = useRunStore((s) => s.sound);
   const setSound = useRunStore((s) => s.setSound);
 
@@ -99,6 +103,12 @@ function Run3dPage({ started }: { started: RunStarted }) {
   const again = async () => {
     primeAudio();
     await startGame('3d', sound);
+  };
+
+  // AC-12.7, F24: the simple run is started first; only a started one ends this 3D run (AC-6.3) — a refusal leaves it
+  // paused with the dialog and its message (AC-7.10)
+  const toSimple = async () => {
+    await startGame('simple', sound, () => void finish('slowSwitch'));
   };
 
   // AC-6.1: the window hidden (another app or tab, a locked screen) or left pauses the run
@@ -135,10 +145,22 @@ function Run3dPage({ started }: { started: RunStarted }) {
         figure={figure}
         onFrame={onFrame}
         onPause={onPause}
+        onSlow={onSlow}
         onFailed={() => void navigate(GAME_PATH, { replace: true })}
       />
       {frame && !ended && <RunHud state={frame} onPause={onPause} onReplay={onReplay} />}
-      {frame?.phase === 'paused' && (
+      {frame?.phase === 'paused' && slow && (
+        <SlowDeviceDialog
+          busy={starting}
+          error={startError}
+          onResume={() => {
+            setSlow(false);
+            engine.resume();
+          }}
+          onSwitch={() => void toSimple()}
+        />
+      )}
+      {frame?.phase === 'paused' && !slow && (
         <PausePanel
           sound={sound}
           onSound={setSound}

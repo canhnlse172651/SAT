@@ -34,8 +34,11 @@ interface GameState {
   run: RunStarted | null;
   load: () => Promise<void>;
   setLevel: (level: HskBand) => void;
-  /** Starts a run; true when S23 can open (AC-4.1, AC-12.2); a 429 keeps the HV on S22 (AC-7.10). */
-  start: (mode: GameMode, sound: boolean) => Promise<boolean>;
+  /**
+   * Starts a run; true when S23 can open (AC-4.1, AC-12.2); a 429 keeps the HV on S22 (AC-7.10). `onStarted` runs once
+   * the server started it, before S23 switches to it (the slow-device switch ends the 3D run there — AC-12.7).
+   */
+  start: (mode: GameMode, sound: boolean, onStarted?: () => void) => Promise<boolean>;
 }
 
 /** The last level played when still playable, else the first playable one, else HSK 1 (AC-2.2). */
@@ -63,7 +66,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
     }
   },
   setLevel: (level) => set({ level, startError: null }),
-  start: async (mode, sound) => {
+  start: async (mode, sound, onStarted) => {
     set({ starting: true, startError: null });
     try {
       const run = runStartedSchema.parse(
@@ -72,6 +75,7 @@ export const useGameStore = create<GameState>()((set, get) => ({
           body: JSON.stringify({ mode, level: get().level, sound }),
         }),
       );
+      onStarted?.();
       set({ starting: false, run });
       return true;
     } catch (err) {

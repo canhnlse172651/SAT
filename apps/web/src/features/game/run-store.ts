@@ -150,6 +150,8 @@ export const useRunStore = create<RunState>()((set, get) => ({
     if (!run || !body) return;
     set({ submit: 'sending' });
     const r = await send(userIdOf(), { runId: run.runId, body });
+    // the HV moved on to another run meanwhile (the slow-device switch): the outbox keeps what was not sent
+    if (get().run?.runId !== run.runId) return;
     if (r.kind === 'ok') set({ submit: 'ok', outcome: r.outcome });
     else set({ submit: r.kind });
   },
