@@ -48,11 +48,12 @@ export class FigureService {
 
   /** AC-17.1, AC-17.4: the whole figure, every group from the catalogue, or nothing is saved. */
   async save(p: AuthPrincipal, body: unknown): Promise<MyFigure> {
-    const group = figureRejection(body);
-    if (group) {
+    const rejection = figureRejection(body);
+    if (rejection) {
+      const { group, reason } = rejection;
       // NFR-11: what was refused, never who (no name / e-mail).
-      this.log.warn({ action: 'profile.figure.save', result: 'rejected', group });
-      throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, M.figureInvalid, { group });
+      this.log.warn({ action: 'profile.figure.save', result: 'rejected', group, reason });
+      throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, M.figureInvalid, { group, reason });
     }
     const figure = figureSchema.parse(body);
     const now = this.clock.now();

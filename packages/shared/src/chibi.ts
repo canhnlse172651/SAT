@@ -18,6 +18,17 @@ export const CHIBI_COLORS = [
 ] as const;
 export type ChibiColor = (typeof CHIBI_COLORS)[number]['id'];
 
+/** The 6 skin tones of "Màu da" (AC-16.5), code order = display order. */
+export const CHIBI_SKINS = [
+  { id: 'rosy', label: 'Trắng hồng' },
+  { id: 'light', label: 'Sáng' },
+  { id: 'golden', label: 'Vàng nhạt' },
+  { id: 'tan', label: 'Bánh mật' },
+  { id: 'brown', label: 'Nâu' },
+  { id: 'dark', label: 'Nâu đậm' },
+] as const;
+export type ChibiSkin = (typeof CHIBI_SKINS)[number]['id'];
+
 const opts = <const T extends readonly { id: string; label: string }[]>(o: T) => o;
 
 /** The groups of AC-16.1 in display order; `colorLabel` marks the groups with a palette. */
@@ -50,6 +61,7 @@ export const CHIBI_SLOTS = {
       { id: 'bow', label: 'Nơ cài tóc' },
       { id: 'crown', label: 'Vương miện' },
       { id: 'witch', label: 'Mũ phù thủy' },
+      { id: 'nonLa', label: 'Nón lá' },
     ]),
   },
   top: {
@@ -74,6 +86,15 @@ export const CHIBI_SLOTS = {
       { id: 'flare', label: 'Váy xòe' },
     ]),
   },
+  outfit: {
+    label: 'Bộ trang phục',
+    colorLabel: 'Màu bộ trang phục',
+    options: opts([
+      { id: 'none', label: 'Không' },
+      { id: 'dollDress', label: 'Đầm búp bê xòe' },
+      { id: 'aoDai', label: 'Áo dài Việt Nam' },
+    ]),
+  },
   accessory: {
     label: 'Phụ kiện',
     options: opts([
@@ -83,6 +104,9 @@ export const CHIBI_SLOTS = {
       { id: 'cape', label: 'Áo choàng' },
       { id: 'backpack', label: 'Ba lô' },
       { id: 'glasses', label: 'Kính tròn' },
+      { id: 'flag', label: 'Cờ Việt Nam' },
+      { id: 'sword', label: 'Thanh kiếm' },
+      { id: 'diploma', label: 'Tấm bằng "HSK9"' },
     ]),
   },
   shoes: {
@@ -95,7 +119,10 @@ export const CHIBI_SLOTS = {
       { id: 'slippers', label: 'Dép lê' },
     ]),
   },
-} as const;
+} as const satisfies Record<
+  string,
+  { label: string; colorLabel?: string; options: readonly { id: string; label: string }[] }
+>;
 
 type Slots = typeof CHIBI_SLOTS;
 export type ChibiSlot = keyof Slots;
@@ -105,17 +132,38 @@ export type ChibiHair = OptionId<'hair'>;
 export type ChibiHat = OptionId<'hat'>;
 export type ChibiTop = OptionId<'top'>;
 export type ChibiBottom = OptionId<'bottom'>;
+export type ChibiOutfit = OptionId<'outfit'>;
 export type ChibiAccessory = OptionId<'accessory'>;
 export type ChibiShoes = OptionId<'shoes'>;
 
 const ids = <K extends ChibiSlot>(k: K) =>
   CHIBI_SLOTS[k].options.map((o) => o.id) as unknown as [OptionId<K>, ...OptionId<K>[]];
 const colorIds = CHIBI_COLORS.map((c) => c.id) as unknown as [ChibiColor, ...ChibiColor[]];
+const skinIds = CHIBI_SKINS.map((c) => c.id) as unknown as [ChibiSkin, ...ChibiSkin[]];
 
-/** A saved figure: a base (Nam / Nữ) plus one choice per group and the three colours (AC-17.1, AC-17.4). */
-export const figureSchema = z
+/** The slots of "Trang bị của tôi" and of the Store, in AC-16.12 order. */
+export const WEARABLE_SLOTS = ['hat', 'top', 'bottom', 'outfit', 'accessory', 'shoes'] as const;
+export type WearableSlot = (typeof WEARABLE_SLOTS)[number];
+/** The group of a save that can be refused (NFR-11). */
+export type ChibiGroup = ChibiSlot | 'skin';
+
+/** The free basic outfit of every wearable slot (§7); every other option is purchasable (017). */
+export const CHIBI_BASIC = {
+  hat: 'none',
+  top: 'tee',
+  bottom: 'shorts',
+  outfit: 'none',
+  accessory: 'none',
+  shoes: 'sneakers',
+} as const satisfies Record<WearableSlot, string>;
+
+/** `outfitColor` of the default figure, the starter sets and decoded v1 codes. Not a normal form. */
+export const OUTFIT_DEFAULT_COLOR: ChibiColor = 'red';
+
+const baseFigureSchema = z
   .object({
     base: z.enum(ids('base')),
+    skin: z.enum(skinIds),
     hair: z.enum(ids('hair')),
     hairColor: z.enum(colorIds),
     hat: z.enum(ids('hat')),
@@ -123,10 +171,23 @@ export const figureSchema = z
     topColor: z.enum(colorIds),
     bottom: z.enum(ids('bottom')),
     bottomColor: z.enum(colorIds),
+    outfit: z.enum(ids('outfit')),
+    outfitColor: z.enum(colorIds),
     accessory: z.enum(ids('accessory')),
     shoes: z.enum(ids('shoes')),
   })
   .strict();
+
+type FigureShape = z.infer<typeof baseFigureSchema>;
+/** An outfit replaces top and bottom: with one worn they hold their basic option (AC-17.4). */
+const outfitRuleHolds = (f: Pick<FigureShape, 'outfit' | 'top' | 'bottom'>): boolean =>
+  f.outfit === 'none' || (f.top === CHIBI_BASIC.top && f.bottom === CHIBI_BASIC.bottom);
+
+/** A saved figure: base, skin and one choice per group, with the four colours (AC-17.1, AC-17.4). */
+export const figureSchema = baseFigureSchema.refine(outfitRuleHolds, {
+  path: ['outfit'],
+  message: 'outfitConflict',
+});
 export type ChibiFigure = z.infer<typeof figureSchema>;
 
 /** What can be drawn: a saved figure, or the default figure with its neutral body (§7). */
@@ -135,6 +196,7 @@ export type DrawableFigure = Omit<ChibiFigure, 'base'> & { base: ChibiBase | 'ne
 /** §7 "Nhân vật mặc định (chưa lưu)". Never selectable as a base; only "Đặt lại mặc định" returns to it. */
 export const DEFAULT_FIGURE: DrawableFigure = {
   base: 'neutral',
+  skin: 'light',
   hair: 'bob',
   hairColor: 'black',
   hat: 'none',
@@ -142,6 +204,8 @@ export const DEFAULT_FIGURE: DrawableFigure = {
   topColor: 'green',
   bottom: 'shorts',
   bottomColor: 'black',
+  outfit: 'none',
+  outfitColor: OUTFIT_DEFAULT_COLOR,
   accessory: 'none',
   shoes: 'sneakers',
 };
@@ -150,6 +214,7 @@ export const DEFAULT_FIGURE: DrawableFigure = {
 export const STARTER_FIGURES: Record<ChibiBase, ChibiFigure> = {
   male: {
     base: 'male',
+    skin: 'light',
     hair: 'spiky',
     hairColor: 'black',
     hat: 'none',
@@ -157,26 +222,32 @@ export const STARTER_FIGURES: Record<ChibiBase, ChibiFigure> = {
     topColor: 'blue',
     bottom: 'shorts',
     bottomColor: 'black',
+    outfit: 'none',
+    outfitColor: OUTFIT_DEFAULT_COLOR,
     accessory: 'none',
     shoes: 'sneakers',
   },
   female: {
     base: 'female',
+    skin: 'light',
     hair: 'long',
     hairColor: 'black',
-    hat: 'bow',
+    hat: 'none',
     top: 'tee',
     topColor: 'pink',
-    bottom: 'skirt',
+    bottom: 'shorts',
     bottomColor: 'red',
+    outfit: 'none',
+    outfitColor: OUTFIT_DEFAULT_COLOR,
     accessory: 'none',
     shoes: 'sneakers',
   },
 };
 
 /** Field → group, for naming the rejected group in logs (NFR-11). */
-const GROUP_OF: Record<string, ChibiSlot> = {
+const GROUP_OF: Record<string, ChibiGroup> = {
   base: 'base',
+  skin: 'skin',
   hair: 'hair',
   hairColor: 'hair',
   hat: 'hat',
@@ -185,28 +256,88 @@ const GROUP_OF: Record<string, ChibiSlot> = {
   topColor: 'top',
   bottom: 'bottom',
   bottomColor: 'bottom',
+  outfit: 'outfit',
+  outfitColor: 'outfit',
   accessory: 'accessory',
   accessoryColor: 'accessory',
   shoes: 'shoes',
   shoesColor: 'shoes',
 };
 
-/** The first group a save request gets wrong (unknown option, missing group, colour where none is allowed), or null. */
-export function figureRejection(input: unknown): ChibiSlot | null {
-  const r = figureSchema.safeParse(input);
-  if (r.success) return null;
-  for (const issue of r.error.issues) {
-    const keys =
-      issue.code === 'unrecognized_keys' ? (issue as { keys: string[] }).keys : [issue.path[0]];
-    for (const k of keys) {
-      const g = GROUP_OF[String(k)];
-      if (g) return g;
-    }
-  }
-  return 'base';
+export interface FigureRejection {
+  group: ChibiGroup;
+  reason: 'invalid' | 'outfitConflict';
 }
 
-/* ---------- compact code: one base-36 digit per field, in this order (008 NFR-9) ---------- */
+/** The first group a save request gets wrong (unknown option, missing group, colour where none is allowed), or null. */
+export function figureRejection(input: unknown): FigureRejection | null {
+  const r = baseFigureSchema.safeParse(input);
+  if (!r.success) {
+    for (const issue of r.error.issues) {
+      const keys =
+        issue.code === 'unrecognized_keys' ? (issue as { keys: string[] }).keys : [issue.path[0]];
+      for (const k of keys) {
+        const group = GROUP_OF[String(k)];
+        if (group) return { group, reason: 'invalid' };
+      }
+    }
+    return { group: 'base', reason: 'invalid' };
+  }
+  return outfitRuleHolds(r.data) ? null : { group: 'outfit', reason: 'outfitConflict' };
+}
+
+/** `option` is not the free basic outfit: it is sold in the Store (017). */
+export const isPurchasable = (slot: WearableSlot, option: string): boolean =>
+  option !== CHIBI_BASIC[slot];
+
+const labelOf = (k: ChibiSlot, id: string): string =>
+  (CHIBI_SLOTS[k].options as readonly { id: string; label: string }[]).find((o) => o.id === id)
+    ?.label ?? id;
+export const chibiOptionLabel = (slot: ChibiSlot, option: string): string => labelOf(slot, option);
+export const skinLabel = (skin: ChibiSkin): string =>
+  CHIBI_SKINS.find((s) => s.id === skin)?.label ?? skin;
+export const colorLabel = (color: ChibiColor): string =>
+  CHIBI_COLORS.find((c) => c.id === color)?.label ?? color;
+
+/* ---------- wearing rules (AC-16.13, AC-16.14, AC-16.20, AC-16.21): pure, never change a colour ---------- */
+
+/** Put `option` on. An outfit takes top and bottom to basic; a top / bottom under an outfit removes it. */
+export function wear<F extends DrawableFigure>(f: F, slot: WearableSlot, option: string): F {
+  const set = (changes: Record<string, string>): F => ({ ...f, ...changes });
+  if (option === CHIBI_BASIC[slot]) return takeOff(f, slot);
+  if (slot === 'outfit') {
+    return set({ outfit: option, top: CHIBI_BASIC.top, bottom: CHIBI_BASIC.bottom });
+  }
+  if ((slot === 'top' || slot === 'bottom') && f.outfit !== 'none') {
+    return set({
+      outfit: CHIBI_BASIC.outfit,
+      top: CHIBI_BASIC.top,
+      bottom: CHIBI_BASIC.bottom,
+      [slot]: option,
+    });
+  }
+  return set({ [slot]: option });
+}
+
+/** The slot back to its basic outfit; taking an outfit off leaves top and bottom at their basic option too. */
+export function takeOff<F extends DrawableFigure>(f: F, slot: WearableSlot): F {
+  if (slot === 'outfit') {
+    return { ...f, outfit: CHIBI_BASIC.outfit, top: CHIBI_BASIC.top, bottom: CHIBI_BASIC.bottom };
+  }
+  return { ...f, [slot]: CHIBI_BASIC[slot] };
+}
+
+/** The option is worn and is not the basic outfit ("Đang mặc"). */
+export const isWorn = (f: DrawableFigure, slot: WearableSlot, option: string): boolean =>
+  option !== CHIBI_BASIC[slot] && f[slot] === option;
+
+export const toggleWorn = <F extends DrawableFigure>(
+  f: F,
+  slot: WearableSlot,
+  option: string,
+): F => (isWorn(f, slot, option) ? takeOff(f, slot) : wear(f, slot, option));
+
+/* ---------- compact code: one base-36 digit per field, in this append-only order (008 NFR-9, ADR-0011) ---------- */
 
 const FIELDS = [
   ['base', ids('base')],
@@ -219,20 +350,37 @@ const FIELDS = [
   ['bottomColor', colorIds],
   ['accessory', ids('accessory')],
   ['shoes', ids('shoes')],
+  ['skin', skinIds],
+  ['outfit', ids('outfit')],
+  ['outfitColor', colorIds],
 ] as const;
 
-/** e.g. "1513043014": 10 characters; stored and sent instead of the object. */
+/** Code lengths: v1 (legacy) and v2. */
+export const FIGURE_CODE_LENGTHS = [10, 13] as const;
+const V1_LENGTH = 10;
+
+/** e.g. "1513043014" + "105": 13 characters; the figure as given, hidden colours included. */
 export function encodeFigure(f: ChibiFigure): string {
   return FIELDS.map(([key, list]) => (list as readonly string[]).indexOf(f[key]).toString(36)).join(
     '',
   );
 }
 
-/** The figure of a code, or null when the code is not one of `encodeFigure`'s. */
+/** Exactly 10 characters of [0-9a-z] (the shape of a v1 code; it may still decode to null). */
+export const isLegacyFigureCode = (code: string): boolean =>
+  typeof code === 'string' && /^[0-9a-z]{10}$/.test(code);
+
+/** The figure of a v2 or legacy v1 code (skin light, no outfit), or null when it is not one of `encodeFigure`'s. */
 export function decodeFigure(code: string): ChibiFigure | null {
-  if (typeof code !== 'string' || code.length !== FIELDS.length) return null;
-  const out: Record<string, string> = {};
-  for (let i = 0; i < FIELDS.length; i += 1) {
+  if (typeof code !== 'string' || (code.length !== V1_LENGTH && code.length !== FIELDS.length)) {
+    return null;
+  }
+  const out: Record<string, string> = {
+    skin: 'light',
+    outfit: CHIBI_BASIC.outfit,
+    outfitColor: OUTFIT_DEFAULT_COLOR,
+  };
+  for (let i = 0; i < code.length; i += 1) {
     const field = FIELDS[i];
     if (!field) return null;
     const [key, list] = field;
@@ -245,27 +393,35 @@ export function decodeFigure(code: string): ChibiFigure | null {
   return r.success ? r.data : null;
 }
 
-/** Same base and same choice in every group (AC-16.7). */
+/** Same outfit and same choice everywhere, ignoring colours hidden on the figure (AC-16.7, V26-31). */
 export function figureEquals(a: DrawableFigure, b: DrawableFigure): boolean {
-  return FIELDS.every(([key]) => a[key] === b[key]);
+  if (a.outfit !== b.outfit) return false;
+  const hidden: readonly string[] =
+    a.outfit === 'none' ? ['outfitColor'] : ['topColor', 'bottomColor'];
+  return FIELDS.every(([key]) => hidden.includes(key) || a[key] === b[key]);
 }
 
-const labelOf = <K extends ChibiSlot>(k: K, id: string): string =>
-  CHIBI_SLOTS[k].options.find((o) => o.id === id)?.label ?? id;
 const colorOf = (id: string): string => CHIBI_COLORS.find((c) => c.id === id)?.label ?? id;
 
 /**
- * The text alternative of a drawn figure (NFR-10), e.g. "Nhân vật: Nữ, Tóc búi màu Nâu, Nón: Vương miện, Áo phông màu Hồng,
- * Váy ngắn màu Đỏ, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao".
+ * The text alternative of a drawn figure (NFR-10), e.g. "Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Vương miện,
+ * Áo phông màu Hồng, Quần short màu Đen, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao". Hidden colours are left out.
  */
 export function describeFigure(f: DrawableFigure): string {
   const base = f.base === 'neutral' ? 'Mặc định' : labelOf('base', f.base);
+  const clothes =
+    f.outfit === 'none'
+      ? [
+          `${labelOf('top', f.top)} màu ${colorOf(f.topColor)}`,
+          `${labelOf('bottom', f.bottom)} màu ${colorOf(f.bottomColor)}`,
+        ]
+      : [`Bộ trang phục: ${labelOf('outfit', f.outfit)} màu ${colorOf(f.outfitColor)}`];
   return [
     `Nhân vật: ${base}`,
+    `Màu da: ${skinLabel(f.skin)}`,
     `${labelOf('hair', f.hair)} màu ${colorOf(f.hairColor)}`,
     `Nón: ${labelOf('hat', f.hat)}`,
-    `${labelOf('top', f.top)} màu ${colorOf(f.topColor)}`,
-    `${labelOf('bottom', f.bottom)} màu ${colorOf(f.bottomColor)}`,
+    ...clothes,
     `Phụ kiện: ${labelOf('accessory', f.accessory)}`,
     `Giày dép: ${labelOf('shoes', f.shoes)}`,
   ].join(', ');
