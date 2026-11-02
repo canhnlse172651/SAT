@@ -515,6 +515,9 @@
   width: 100%;
 }
 @media (max-width: 1023px) {
+  .overlay--dialog:has(> .fg-modal) {
+    padding: 0;
+  }
   .overlay--dialog .overlay__panel.fg-modal {
     width: 100%;
     max-width: none;

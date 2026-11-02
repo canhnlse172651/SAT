@@ -74,6 +74,8 @@ export function WardrobeDialog({
         title="Nhân vật của tôi"
         size="xl"
         className="fg-modal"
+        // the footer's "Đóng" is the one way out (AC-16.11); Esc and the scrim still close
+        closeButton={false}
         footer={
           <div className="fg-modal__actions">
             {dirty && <p className="fg-dirty small">{M.unsaved}</p>}

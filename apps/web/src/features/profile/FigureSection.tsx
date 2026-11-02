@@ -1,148 +1,65 @@
-import {
-  CHIBI_COLORS,
-  CHIBI_SLOTS,
-  type ChibiColor,
-  DEFAULT_FIGURE,
-  type DrawableFigure,
-  PROFILE_MESSAGES as M,
-  STARTER_FIGURES,
-  figureEquals,
-} from '@sat/shared';
-import { useEffect, useState } from 'react';
-import { useBlocker } from 'react-router';
+import { DEFAULT_FIGURE, PROFILE_MESSAGES as M, WARDROBE_QUERY } from '@sat/shared';
+import { useEffect } from 'react';
+import { useBlocker, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Skeleton } from '../../components';
-import { useToastStore } from '../toast/toast-store';
-import { useFigureStore } from './figure-store';
+import { figureMark, useFigureDirty, useFigureStore } from './figure-store';
 import { FigurePreview } from './FigurePreview';
+import { WardrobeDialog } from './WardrobeDialog';
 
-type Group = 'hair' | 'hat' | 'top' | 'bottom' | 'accessory' | 'shoes';
-const GROUPS: Group[] = ['hair', 'hat', 'top', 'bottom', 'accessory', 'shoes'];
-const COLOR_OF: Partial<Record<Group, 'hairColor' | 'topColor' | 'bottomColor'>> = {
-  hair: 'hairColor',
-  top: 'topColor',
-  bottom: 'bottomColor',
-};
+const [HOP_KEY = 'hop', HOP_VALUE = ''] = WARDROBE_QUERY.split('=');
+const hasHop = (search: string) => new URLSearchParams(search).get(HOP_KEY) === HOP_VALUE;
 
-/** A group's choices as native radios (Tab, arrows, Space work as a radio group — NFR-10). */
-function Choices({
-  name,
-  legend,
-  options,
-  value,
-  disabled,
-  onPick,
-}: {
-  name: string;
-  legend: string;
-  options: readonly { id: string; label: string }[];
-  value: string | null;
-  disabled: boolean;
-  onPick: (id: string) => void;
-}) {
-  return (
-    <fieldset className="fg-group" disabled={disabled}>
-      <legend className="fg-group__title">{legend}</legend>
-      <div className="fg-chips">
-        {options.map((o) => (
-          <label key={o.id} className="fg-chip">
-            <input
-              type="radio"
-              name={name}
-              value={o.id}
-              checked={value === o.id}
-              onChange={() => onPick(o.id)}
-            />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** AC-16.5: the 8 colours of a group, each named "Màu tóc: Nâu". */
-function Palette({
-  name,
-  colorLabel,
-  value,
-  disabled,
-  onPick,
-}: {
-  name: string;
-  colorLabel: string;
-  value: ChibiColor;
-  disabled: boolean;
-  onPick: (c: ChibiColor) => void;
-}) {
-  return (
-    <div className="fg-swatches" role="radiogroup" aria-label={colorLabel}>
-      {CHIBI_COLORS.map((c) => (
-        <label key={c.id} className="fg-swatch" title={c.label}>
-          <input
-            type="radio"
-            name={name}
-            value={c.id}
-            checked={value === c.id}
-            disabled={disabled}
-            aria-label={`${colorLabel}: ${c.label}`}
-            onChange={() => onPick(c.id)}
-          />
-          <span style={{ background: `var(--chibi-${c.id})` }} aria-hidden="true" />
-        </label>
-      ))}
-    </div>
-  );
-}
-
-/** "Nhân vật của tôi" on S10 (REQ-16 … REQ-18). */
+/**
+ * "Nhân vật của tôi" on S10 (011 REQ-16 … REQ-18): the saved figure, animated and display-only (AC-16.1), and the button
+ * that opens the modal. The modal lives in the URL (`?hop=nhan-vat`, AC-16.19): opened by the button it is closed with
+ * Back; opened from a link (017 "Mặc ngay") it shows once the figure has loaded. Unsaved changes are asked about before
+ * the modal closes or S10 is left (AC-17.6).
+ */
 export function FigureSection() {
   const status = useFigureStore((s) => s.status);
   const saved = useFigureStore((s) => s.saved);
-  const draft = useFigureStore((s) => s.draft);
-  const busy = useFigureStore((s) => s.busy);
   const load = useFigureStore((s) => s.load);
-  const setDraft = useFigureStore((s) => s.setDraft);
   const discard = useFigureStore((s) => s.discard);
-  const save = useFigureStore((s) => s.save);
-  const reset = useFigureStore((s) => s.reset);
-  const push = useToastStore((s) => s.push);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const dirty = useFigureDirty();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const requested = params.get(HOP_KEY) === HOP_VALUE;
+  const open = requested && status === 'ok';
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const dirty = status === 'ok' && !figureEquals(draft, saved ?? DEFAULT_FIGURE);
-  const isDefault = draft.base === 'neutral';
+  // AC-17.8: no modal without a loaded figure — a deep link is dropped when the figure fails to load
+  useEffect(() => {
+    if (requested && status === 'error') {
+      const next = new URLSearchParams(location.search);
+      next.delete(HOP_KEY);
+      void navigate({ search: next.toString() }, { replace: true });
+    }
+  }, [requested, status, location.search, navigate]);
 
-  // AC-17.6: leaving S10 inside the app with unsaved changes asks first ("Ở lại" is the default).
+  // AC-17.6: closing the modal (Đóng, Esc, scrim, Back) or leaving S10 with unsaved changes asks first
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && currentLocation.pathname !== nextLocation.pathname,
+      dirty &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        (hasHop(currentLocation.search) && !hasHop(nextLocation.search))),
   );
 
-  const pick = (next: DrawableFigure) => {
-    setError(null);
-    setDraft(next);
+  const openModal = () => {
+    figureMark('fg:modal-open');
+    void navigate({ search: `?${WARDROBE_QUERY}` }, { state: { wardrobe: true } });
   };
-  const pickBase = (base: string) => {
-    if (base !== 'male' && base !== 'female') return;
-    // AC-16.3: leaving the default figure applies the starter set; afterwards only the body changes (AC-16.4).
-    pick(isDefault ? STARTER_FIGURES[base] : { ...draft, base });
-  };
-  const onSave = async () => {
-    const err = await save();
-    setError(err);
-    if (err) push(err, 'error');
-    else push(M.figureSaved, 'success');
-  };
-  const onReset = async () => {
-    const err = await reset();
-    setConfirmReset(false);
-    setError(err);
-    if (err) push(err, 'error');
-    else push(M.figureReset, 'success');
+  const closeModal = () => {
+    const viaButton = (location.state as { wardrobe?: boolean } | null)?.wardrobe === true;
+    if (viaButton) void navigate(-1);
+    else {
+      const next = new URLSearchParams(location.search);
+      next.delete(HOP_KEY);
+      void navigate({ search: next.toString() }, { replace: true });
+    }
   };
 
   return (
@@ -154,86 +71,32 @@ export function FigureSection() {
       <h2 id="pf-figure" className="pf-block__title">
         Nhân vật của tôi
       </h2>
-      <p className="small muted">{M.figureSeenBy}</p>
-
       {status === 'error' ? (
         <ErrorState title={M.figureLoadError} message="" onRetry={() => void load()} />
       ) : status !== 'ok' ? (
-        <Skeleton height={320} />
+        <Skeleton height={300} />
       ) : (
-        <>
-          <FigurePreview figure={draft} />
-          {error && (
-            <p className="err-msg" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="fg-actions">
-            {dirty && <p className="fg-dirty small">{M.unsaved}</p>}
-            <Button onClick={() => void onSave()} disabled={!dirty} loading={busy}>
-              Lưu
-            </Button>
-            <Button variant="outline" onClick={discard} disabled={!dirty || busy}>
-              Hủy thay đổi
-            </Button>
-            <Button variant="ghost" onClick={() => setConfirmReset(true)} disabled={!saved || busy}>
-              Đặt lại mặc định
-            </Button>
-          </div>
-
-          <Choices
-            name="fg-base"
-            legend={CHIBI_SLOTS.base.label}
-            options={CHIBI_SLOTS.base.options}
-            value={isDefault ? null : draft.base}
-            disabled={busy}
-            onPick={pickBase}
+        <div className="fg-area">
+          <FigurePreview
+            figure={saved ?? DEFAULT_FIGURE}
+            running={!open}
+            readyMark="fg:area-drawn"
           />
-          {isDefault && <p className="fg-hint small">{M.pickBase}</p>}
-
-          {GROUPS.map((g) => {
-            const slot = CHIBI_SLOTS[g];
-            const colorKey = COLOR_OF[g];
-            return (
-              <div key={g} className="fg-slot">
-                <Choices
-                  name={`fg-${g}`}
-                  legend={slot.label}
-                  options={slot.options}
-                  value={isDefault ? null : draft[g]}
-                  disabled={isDefault || busy}
-                  onPick={(id) => pick({ ...draft, [g]: id })}
-                />
-                {colorKey && 'colorLabel' in slot && (
-                  <Palette
-                    name={`fg-${colorKey}`}
-                    colorLabel={slot.colorLabel}
-                    value={draft[colorKey]}
-                    disabled={isDefault || busy}
-                    onPick={(c) => pick({ ...draft, [colorKey]: c })}
-                  />
-                )}
-              </div>
-            );
-          })}
-        </>
+        </div>
       )}
+      <p className="small muted">{M.figureSeenBy}</p>
+      <Button onClick={openModal} disabled={status !== 'ok'}>
+        Nhân vật của tôi
+      </Button>
 
-      <ConfirmDialog
-        open={confirmReset}
-        title="Đặt lại mặc định"
-        message={M.confirmReset}
-        confirmLabel="Đặt lại"
-        loading={busy}
-        onConfirm={() => void onReset()}
-        onCancel={() => setConfirmReset(false)}
-      />
+      {open && <WardrobeDialog open onClose={closeModal} onStore={(path) => void navigate(path)} />}
+
       <ConfirmDialog
         open={blocker.state === 'blocked'}
-        title="Rời trang?"
+        title="Thay đổi chưa lưu"
         message={M.leaveFigure}
-        confirmLabel="Rời trang"
-        cancelLabel="Ở lại"
+        confirmLabel={M.leave}
+        cancelLabel={M.stay}
         onConfirm={() => {
           discard();
           blocker.proceed?.();
