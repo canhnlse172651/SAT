@@ -1,5 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { GameDevController } from './game-dev.controller.js';
+import { GameController } from './game.controller.js';
+import { RunsService } from './runs.service.js';
 import { DevVocabulary, EmptyVocabulary, SELF_STUDY_VOCABULARY } from './vocabulary.port.js';
 
 export interface GameModuleOptions {
@@ -16,8 +18,9 @@ export class GameModule {
   static forRoot(options: GameModuleOptions): DynamicModule {
     return {
       module: GameModule,
-      controllers: [...(options.devHelpers ? [GameDevController] : [])],
+      controllers: [GameController, ...(options.devHelpers ? [GameDevController] : [])],
       providers: [
+        RunsService,
         ...(options.devHelpers
           ? [DevVocabulary, { provide: SELF_STUDY_VOCABULARY, useExisting: DevVocabulary }]
           : [{ provide: SELF_STUDY_VOCABULARY, useClass: EmptyVocabulary }]),

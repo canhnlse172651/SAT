@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
   GAME_RULES,
+  HSK_BANDS,
   type CreditOutcome,
   type PurchaseResult,
   type RunCreditInput,
@@ -29,13 +30,17 @@ import {
 const CAS_ATTEMPTS = 8;
 type Level = NonNullable<WalletState['lastLevel']>;
 
+/** The stored level ('1' … '6', '7-9' — Mongoose keeps it as a string) as an HSK band, or null. */
+export const levelOf = (stored: string | number | null | undefined): Level | null =>
+  stored == null ? null : (HSK_BANDS.find((b) => String(b) === String(stored)) ?? null);
+
 /** Mongoose-free view of the wallet document for the pure transitions (epoch milliseconds). */
 export function toWalletState(doc: GameWalletDoc): WalletState {
   return {
     balance: doc.balance,
     days: doc.days.map((d) => ({ day: d.day, earned: d.earned })),
     best: doc.best,
-    lastLevel: doc.lastLevel as WalletState['lastLevel'],
+    lastLevel: levelOf(doc.lastLevel),
     owned: doc.owned.map((o) => ({
       itemId: o.itemId,
       source: o.source,
