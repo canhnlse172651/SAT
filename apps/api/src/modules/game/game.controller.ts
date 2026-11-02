@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Roles } from '../../common/auth/decorators.js';
 import { RunsService } from './runs.service.js';
@@ -18,5 +18,12 @@ export class GameController {
   @Post('runs')
   start(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
     return this.runs.start(p, body);
+  }
+
+  /** The device's outbox sends the result of a finished run (AC-6.3, AC-7.1, AC-7.6, AC-7.7, AC-7.11). */
+  @Post('runs/:runId/result')
+  @HttpCode(200)
+  result(@CurrentUser() p: AuthPrincipal, @Param('runId') runId: string, @Body() body: unknown) {
+    return this.runs.result(p, runId, body);
   }
 }
