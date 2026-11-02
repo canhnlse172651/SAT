@@ -23,6 +23,7 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
   T21: async () => (await import('../features/curriculum/PreviewPage')).PreviewPage,
   T11: async () => (await import('../features/students/StudentsPage')).StudentsPage,
   T17: async () => (await import('../features/account/AccountPage')).AccountPage,
+  T28: async () => (await import('../features/store/PricesPage')).PricesPage,
   S01: async () => (await import('../features/classes/MyClassesPage')).MyClassesPage,
   S22: async () => (await import('../features/game/GamePage')).GamePage,
   S23: async () => (await import('../features/game/RunPage')).RunPage,

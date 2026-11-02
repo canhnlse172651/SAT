@@ -280,9 +280,11 @@ describe('017 routes: S22 / S23 / S24 / T28', () => {
     expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(path)}`);
   });
 
-  it('[017:AC-15.5] lets a GV open T28 (placeholder until built)', async () => {
+  it('[017:AC-15.5] [017:AC-14.1] lets a GV open T28 inside Kho tự học', async () => {
     stubFetch({});
     open('/gv/kho-tu-hoc/gia-cua-hang', gv);
-    expect(await screen.findByRole('heading', { name: /T28 Giá Cửa hàng/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:T28 )?Giá Cửa hàng$/ }),
+    ).toBeInTheDocument();
   });
 });

@@ -165,3 +165,8 @@ export const priceRowSchema = z.object({
   updatedAt: z.iso.datetime().nullable(),
 });
 export type PriceRow = z.infer<typeof priceRowSchema>;
+
+/** `GET /api/store/prices` (T28): the 28 items in catalogue order. */
+export const priceListSchema = z.object({
+  items: z.array(priceRowSchema).length(STORE_ITEMS.length),
+});
