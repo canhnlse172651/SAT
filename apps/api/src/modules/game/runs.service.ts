@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
+  type AnswerGraded,
   ERROR_CODES,
   GAME_ERROR_CODES,
   GAME_MESSAGES,
@@ -10,7 +11,9 @@ import {
   HSK_BANDS,
   type RunOutcome,
   type RunStarted,
+  answerRequestSchema,
   checkRunPlausibility,
+  isTooFast,
   runEarnings,
   runResultRequestSchema,
   startRunRequestSchema,
@@ -30,6 +33,7 @@ import {
   GAME_RUN_MODEL,
   type GameRunDoc,
   type RunCredit,
+  type StoredAnswer,
 } from './runs.model.js';
 import { SELF_STUDY_VOCABULARY, type SelfStudyVocabulary } from './vocabulary.port.js';
 import { WalletService, levelOf } from './wallet.service.js';
@@ -150,6 +154,73 @@ export class RunsService {
 
   private rejected(reason: string): AppError {
     return new AppError(422, GAME_ERROR_CODES.RUN_REJECTED, GAME_MESSAGES.notRecorded, { reason });
+  }
+
+  /**
+   * One Chế độ đơn giản answer (017 AC-12.2, AC-12.8, AC-12.9, AC-7.9, plan §4.1): graded here against the stored deck,
+   * stamped with the server receive time; `tooFast` (< 1,5 s after the start or the previous answer) is stored, not
+   * revealed. An index already stored answers with its stored grading ("Thử lại" after a lost response).
+   */
+  async answer(p: AuthPrincipal, runId: string, body: unknown): Promise<AnswerGraded> {
+    const req = parse(answerRequestSchema, body);
+    for (let round = 0; round < 3; round += 1) {
+      const run = await this.ownRun(p, runId);
+      if (run.mode !== 'simple') throw this.rejected('modeMismatch');
+      if (run.status !== 'active') throw this.rejected('notActive');
+      const stored = run.answers.find((a) => a.i === req.i);
+      if (stored) return this.graded(run, stored.i, stored.correct);
+      const question = run.questions[req.i];
+      if (!question) throw this.rejected('unknownQuestion');
+      if (req.i !== run.answers.length) throw this.rejected('outOfOrder');
+
+      const receivedAt = this.clock.now();
+      const previous = req.i === 0 ? run.startedAt : run.answers[req.i - 1]?.receivedAt;
+      const answer: StoredAnswer = {
+        i: req.i,
+        choice: req.choice,
+        variant: req.variant ?? null,
+        answerId: req.answerId,
+        receivedAt,
+        correct: req.choice === question.correct,
+        tooFast: isTooFast((previous ?? run.startedAt).getTime(), receivedAt.getTime()),
+      };
+      // in order and once per index: the push only applies while exactly `i` answers are stored
+      const pushed = await scoped(this.runs, p.workspaceId)
+        .findOneAndUpdate(
+          { _id: run._id, status: 'active', [`answers.${req.i}`]: { $exists: false } },
+          { $push: { answers: answer } },
+          { returnDocument: 'after' },
+        )
+        .lean<GameRunDoc>();
+      // a concurrent resend or the run's end got there first: read the run again and answer by its new state
+      if (!pushed) continue;
+      this.log.log({
+        action: 'game.answer',
+        runId,
+        i: req.i,
+        correct: answer.correct,
+        tooFast: answer.tooFast,
+      });
+      return this.graded(pushed, answer.i, answer.correct);
+    }
+    throw new AppError(503, ERROR_CODES.INTERNAL, 'Hệ thống đang bận. Vui lòng thử lại.');
+  }
+
+  /** AC-12.2: the correct option and the word line, only once the answer is graded (AC-12.8). */
+  private graded(run: GameRunDoc, i: number, correct: boolean): AnswerGraded {
+    const q = run.questions[i];
+    if (!q) throw this.rejected('unknownQuestion');
+    return {
+      i,
+      correct,
+      correctIndex: q.correct,
+      word: {
+        hanzi: q.word.hanzi,
+        pinyin: q.word.pinyin,
+        meaning: q.word.meaning,
+        audioUrl: q.word.audioUrl ?? null,
+      },
+    };
   }
 
   /**
