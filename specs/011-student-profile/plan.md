@@ -13,6 +13,11 @@ code v2, wearing rules, conversion), [contracts/figure-api.openapi.yaml](contrac
 [0011](../../docs/adr/0011-chibi-figure-code-v2.md) (figure code v2), [0012](../../docs/adr/0012-boot-time-conversion-gift-migration.md)
 (conversion gift at boot). Sibling plan that this one must match: [017 plan §4.3](../017-chibi-runner-game-coins-store/plan.md).
 
+> **Round 2 (2026-11-02, analysis N1 – N6, V26-32):** N1 release gates incl. "012 + 016 built" (§4.4, §12); N2 the
+> `ensureConverted` calls belong to the conversion task (§4.2, §4.7); N3 dev endpoints (§4.2, contracts); N4 the
+> `FIGURE_CONVERSION` token file comes with 017's `GameWalletModule` part 2 (§4.2, §4.5); N5 rollback gifts confirmed by
+> V26-32 (§8 Interpretation 7, §12, ADR-0012); N6 how QA checks "figure unchanged" (§7, §11).
+
 **Status legend used throughout:** **Exists** = built for V26-19 (tasks T001–T006, done 2026-11-02), stays as is ·
 **Rework** = built, changes now · **New** = added now.
 
@@ -56,7 +61,7 @@ area + URL-driven modal (`/hv/ho-so?hop=nhan-vat`, the link 017 uses). REQ-1 –
 | IV. Simplicity | ✅ (see §14) | No new dependency, no new collection, no new env var. Reuses the existing preview scene, `Overlay`/`Dialog`, `useBlocker`, `FiguresReader`, 017's `OwnedItems`. Deviations: one boot-time conversion with a safety net (§14). |
 | V. Security by default | ✅ | `@Roles('HV')` + session `userId` for every figure route (GV → 404); strict Zod body; catalogue + outfit rule + ownership checked server-side (AC-17.4); owned items only of the caller (AC-18.5); dev endpoints only with `devHelpers`; one documented tenancy exception (the boot batch, §9 / §14). |
 | VI. Observability | ✅ | `profile.figure.save` (ok / rejected + group + reason + itemId), `profile.figure.reset`, `profile.figure.conversion_gift` (items), `profile.figure.conversion_batch` (counts, ms) — ids only, no names / e-mails (NFR-11). |
-| VII. Small, reversible changes | ✅ | Expand-only schema (optional `figureGiftCode`, never read or written by the previous image); stored codes never rewritten; old image still reads legacy codes; legacy codes it saves during a rollback / rolling deploy are converted afterwards (per-code marker, §12); rollback with 017 together. Every task keeps the build green — T009's caller updates are listed in §4.7. |
+| VII. Small, reversible changes | ✅ | Expand-only schema (optional `figureGiftCode`, never read or written by the previous image); stored codes never rewritten; old image still reads legacy codes; legacy codes it saves during a rollback / rolling deploy are converted afterwards (per-code marker, §12); rollback with 017 together. Every task keeps the build green — T009's caller updates and the T014 / T015 split are in §4.7. |
 | VIII. Single toolchain contract | ✅ | Only `node .sdd/scripts/sdd.mjs run …` / `… run test:modules -- 011`. |
 
 ## 4. Architecture
@@ -109,14 +114,19 @@ with 008).
   upsert. `get`: decode (v1 or v2). New `items()`: `OwnedItems.list(ws, userId)` → `{ itemIds }` in catalogue order
   (AC-16.12). `get`, `save` and `items` first call `FigureConversion.ensureConverted(p.workspaceId, p.userId)` (one
   `findOne` on the HV's row through the unique `{ workspaceId, userId }` index; converts when the row's `figure` is a
-  legacy code **and** `figureGiftCode ≠ figure` — ADR-0012 safety net).
+  legacy code **and** `figureGiftCode ≠ figure` — ADR-0012 safety net). **Task split (analysis N2):** the ownership
+  check, `items()` and the v2 save / get belong to the save-check task (T014), which does not reference
+  `FigureConversion`; the three `ensureConverted` calls are added by the conversion task (T015) in the same commit that
+  creates `FigureConversion` (§4.7).
 - **`FigureConversion` (new, `figure-conversion.ts`).** `@Injectable` `OnApplicationBootstrap`: `runBatch()` over all
   workspaces (data-model §5), awaited before the API listens; `ensureConverted(workspaceId, userId)` for one HV — the
   signature of 017's `FigureConversionApi` (017 contracts/ports.ts §5): idempotent, resolves without doing anything when
   the HV has no profile row or no unconverted legacy code, never throws for a missing row. **Provided and exported by
   011's global `ProfileFiguresModule` (`figures.module.ts`)**, which also binds 017's port:
   `{ provide: FIGURE_CONVERSION, useExisting: FigureConversion }` (token declared by 017 in
-  `apps/api/src/modules/game/figure-conversion.port.ts`). 017's `StoreService` calls it (`@Optional()`) at the start of
+  `apps/api/src/modules/game/figure-conversion.port.ts`, a token + interface file **created by 017's `GameWalletModule`
+  part 2 task (017 T011)**, the same task that exports `OwnedItems` — so 011's conversion task waits for nothing later in
+  017; analysis N4 / 017 F25). 017's `StoreService` calls it (`@Optional()`, added by 017's Store API task) at the start of
   `GET /api/store` and `POST /api/store/purchases`, so S24 never offers or sells an item worn in an unconverted legacy
   code. Both call sites and the batch use one private
   `convert(row)`: decode (an unreadable legacy code → items `[]`, still marked, logged `result: 'unreadable'`),
@@ -127,13 +137,16 @@ with 008).
   `profiles` (tenancy exception, §9 / §14); `ensureConverted` uses `scoped()`.
 - **`FigureController` (rework).** Adds `GET /api/me/figure/items` (HV). Body parsing stays in the service (the rejection
   group is needed for NFR-11).
-- **`ProfileDevController` (rework, dev/test only).** Adds `POST /api/dev/profile/figure` (`{ userId, code }` raw code,
-  clears `figureGiftCode`; also stands in for a save of the previous image) and `POST /api/dev/profile/convert-figures`
-  (runs `runBatch()`, returns `{ scanned, converted, unreadable, granted }`); `GET /api/dev/profile/:userId` also returns
-  `figureGiftCode`.
+- **`ProfileDevController` (rework, dev/test only, analysis N3).** Three distinct behaviours:
+  - `POST /api/dev/profile/figure` `{ userId, code }` stores a raw code and **clears `figureGiftCode`** (stands in for a
+    save of the previous image) — the only endpoint that clears the marker;
+  - `POST /api/dev/profile/convert-figures` runs `runBatch()` and returns `{ scanned, converted, unreadable, granted }`; it
+    **clears nothing** (converted rows get `figureGiftCode = figure`, so a second call reports `scanned: 0`);
+  - `GET /api/dev/profile/:userId` (exists) additionally returns `figureGiftCode`.
 - **`profile.model.ts` (rework):** `figureGiftCode: string | null` (default null, `maxlength: 16`).
-  **`figures.module.ts` (rework, global `ProfileFiguresModule`):** provides + exports `FigureConversion` and binds
-  `FIGURE_CONVERSION` (above); `FigureService` (in `ProfileModule`) injects the exported `FigureConversion`. No Nest
+  **`figures.module.ts` (rework, global `ProfileFiguresModule`) is edited:** it provides + exports `FigureConversion`
+  and binds `FIGURE_CONVERSION` (above). `ProfileModule` (`profile.module.ts`) **stays as it is** — it still holds
+  `FigureService` and the controllers, and `FigureService` injects the exported `FigureConversion`. No Nest
   module import between 011 and 017 (011 imports only the token file): both modules are global and the provider graph is acyclic (`FigureConversion → OwnedItems`,
   `StoreService → FIGURE_CONVERSION`).
 - Unchanged: `FiguresReader` (codes go out as stored — v1 or v2 — and every consumer decodes with `drawableOf`),
@@ -210,7 +223,13 @@ with 008).
 Order (same as 017 §4.3): (1) **011 `chibi.ts` v2 + `profile.ts` + skin tokens** (foundation) → (2) 017 `store.ts` /
 `game.ts` → (3) 017 `GameWalletModule` (`OwnedItems`, `GamePurge`) → (4) **011** `figure.ts` drawing + `ItemArt` +
 preview options, then API (save check, items, conversion), then web (area + modal) → (5) 017 rest. The `figure.ts`
-drawing task only needs (1) and may run in parallel with (2) – (3). 011 and 017 ship together (§12).
+drawing task only needs (1) and may run in parallel with (2) – (3). Step (3) includes 017's `FIGURE_CONVERSION` token
+file (created with `GameWalletModule` part 2), so 011's conversion task needs nothing from step (5).
+
+**011 ships with 017 (§12) — and therefore under 017's release gates (analysis N1):** (1) 008 V26-29 approved, (2) the
+008 and 006 saved scripts replay green, (3) **012 and 016 built** and 017 `verified` (017 is released to production only
+after them — 017 spec §10 / plan §12, decisions V26-31). The rework may be built and QA'd now; releasing 011 earlier than
+017 would need a product decision that separates 011 from 017 (a spec change via `/sdd-clarify`), not a plan choice.
 
 ### 4.5 Dependencies on other modules
 
@@ -226,8 +245,9 @@ drawing task only needs (1) and may run in parallel with (2) – (3). 011 and 01
   working tree has uncommitted 006 edits in `cheer-scene.ts` / `ExamTakePage.tsx` — 011 does not touch those files.
 - **017:** `OwnedItems` (step 3), `store.ts` (step 2) incl. the link constants `WARDROBE_QUERY` / `WARDROBE_PATH` /
   `STORE_PATH` (017's store-contract task, T005 in 017's current tasks.md; 011 T018 / T019 import them), the
-  `FIGURE_CONVERSION` token file `apps/api/src/modules/game/figure-conversion.port.ts` (017 plan §File Structure; 011's
-  conversion task binds it), S24 route `/tu-hoc/cua-hang` (AC-16.18 navigates there;
+  `FIGURE_CONVERSION` token file `apps/api/src/modules/game/figure-conversion.port.ts` (**created by 017 T011**,
+  `GameWalletModule` part 2 — 017 plan §4.3 step 3, contracts/ports.ts §5; 011's conversion task T015 binds it; 017 T032
+  later only injects it), S24 route `/tu-hoc/cua-hang` (AC-16.18 navigates there;
   017 T009 adds the route, T033 the page), dev helper `POST /api/dev/game/wallet` (017 T013 — QA gives an HV owned items)
   and `GET /api/store` (017 T032 — QA checks the conversion gift as "Đã sở hữu"). **011's QA run (`/test-module 011`)
   therefore needs 017 T009, T013, T032 and T033 done** (AC-16.12 – AC-16.15, AC-16.18, AC-16.20, AC-16.21, AC-17.4,
@@ -248,7 +268,7 @@ drawing task only needs (1) and may run in parallel with (2) – (3). 011 and 01
 | `apps/web/src/features/profile/FigurePreview.tsx` | `interactive`, v2 choice list, datasets | AC-16.6, AC-17.9, NFR-10 |
 | `apps/web/src/features/profile/figure-store.ts` | owned items, messages | AC-16.12, AC-17.1, AC-17.4, AC-17.5, AC-17.10 |
 | `apps/web/src/features/profile/profile.css` | area, modal (full screen < 1024 px, sticky preview), tiles | AC-16.17, NFR-10 |
-| `apps/api/src/modules/profile/figure.service.ts` | T009: compile fix for the new `figureRejection` result (§4.7); then v2, ownership check, `items()`, `ensureConverted` | AC-17.1, AC-17.4, AC-16.12, AC-19.1 |
+| `apps/api/src/modules/profile/figure.service.ts` | T009: compile fix for the new `figureRejection` result (§4.7); T014: v2, ownership check, `items()`; T015: the `ensureConverted` calls on `get` / `save` / `items` | AC-17.1, AC-17.4, AC-16.12, AC-19.1 |
 | `apps/api/src/modules/profile/profile.controller.ts` | `GET me/figure/items`; dev endpoints | AC-16.12, AC-19.1 |
 | `apps/api/src/modules/profile/profile.model.ts`, `figures.module.ts` | `figureGiftCode`; `FigureConversion` provider + export + `FIGURE_CONVERSION` binding for 017 | AC-19.1 |
 | `docs/design/DESIGN.md` (S10 section) | display-only area, modal, skin swatches, tiles (implementer, with the web task) | — |
@@ -268,6 +288,12 @@ its commit (Constitution VII). Behaviour of the interim branch is not released (
 | `apps/web/src/features/profile/figure-store.ts` | None | `ChibiFigure` widens to 13 fields; every value comes from `myFigureSchema` (v2) or `DEFAULT_FIGURE` |
 | `apps/web/src/features/chibi/figure.ts`, `preview-scene.ts` | None | the hat `switch` has `default: break`, accessories are `if` chains — new options are simply not drawn until T012 |
 | `apps/web/src/features/exams/CheerChibi.tsx`, `apps/web/src/features/scoring/Podium.tsx`, `packages/shared/src/profile.ts` (+ test) | None | use `myFigureSchema` / `drawableOf` / `DEFAULT_FIGURE`, which keep their names; `profile.test.ts`'s starter round-trip still holds |
+
+**T014 / T015 (analysis N2).** T014 (save check, `items()`, `GET /api/me/figure/items`) compiles without
+`FigureConversion`: it neither imports nor calls it. T015 creates `figure-conversion.ts`, provides / exports it in
+`figures.module.ts`, binds `FIGURE_CONVERSION` (token file from 017 T011) and adds the three `ensureConverted` calls to
+`figure.service.ts` — one commit, build green. Interim between the two (unreleased): a legacy figure wearing a
+purchasable item is not yet converted, so its save is refused by the ownership check until T015 lands.
 
 Interim behaviour (accepted, unreleased): the V26-19 editor stays on S10 until T019; it lists the new hat / accessory
 options (Nón lá, Cờ, Kiếm, Tấm bằng) as free choices and saves them without an ownership check until T014; it offers no
@@ -346,6 +372,12 @@ spec).
 
 Test level: **QA-E2E** = UI case run by QA with Playwright MCP (saved script); **QA-API** = API case; **Unit** = foundation
 Vitest. QA reads the drawn figure from the preview's `aria-label` / `data-figure` (alt text) and `data-figure-code`.
+**Which attribute for which check (analysis N6):** "the figure is unchanged / no change" (AC-16.7 hidden colours, AC-19.2
+legacy figures, AC-17.5 kept draft, AC-17.4 refused save) is checked with `data-figure` / `aria-label` — the alt text
+lists **visible** colours only — together with the "Lưu" button state and the presence or absence of "Có thay đổi chưa
+lưu". `data-figure-code` contains hidden colours and is 13 characters even for a 10-character legacy code, so it may
+differ from the stored code while nothing visible changed; it is used **only** to check the code that was stored by a
+save (AC-17.1, compared with `GET /api/me/figure` / `GET /api/dev/profile/:userId`).
 
 | REQ | Approach | Components | Test level(s) |
 |-----|----------|------------|---------------|
@@ -419,9 +451,10 @@ Vitest. QA reads the drawn figure from the preview's `aria-label` / `data-figure
   6. **Conversion of rows whose legacy figure wears nothing purchasable** still sets `figureGiftCode` (nothing granted),
      so the batch does not revisit them while the code stays the same. An **unreadable** legacy code (decode → null) is
      treated the same way: items `[]`, marked, logged `result: 'unreadable'`, drawn as the default figure.
-  7. **Legacy codes saved by the previous image** (rollback, rolling deploy) are gifted like pre-V26-25 figures (AC-19.1
-     applies when the rule starts applying again to that saved figure; otherwise the HV would wear an unowned item and
-     every save would be refused). Decision and cost: §12, ADR-0012.
+  7. **Legacy codes saved by the previous image** (rollback, rolling deploy) are gifted like pre-V26-25 figures, as
+     "Quà chuyển đổi", no xu, logged per HV — **confirmed by the user as decision V26-32** (`docs/steering/decisions.md`,
+     011 N5; no 011 spec change). AC-19.1 applies when the rule starts applying again to that saved figure; otherwise the
+     HV would wear an unowned item and every save would be refused. Mechanism and cost: §12, ADR-0012.
 
 ## 9. Security & Privacy
 
@@ -470,8 +503,9 @@ Vitest. QA reads the drawn figure from the preview's `aria-label` / `data-figure
   adds cases for AC-16.11 – AC-16.21, AC-17.10, AC-18.5, AC-19.1, AC-19.2 (≥ 1 E2E or API each). Preconditions via dev
   helpers: `POST /api/dev/session`, 017's `POST /api/dev/game/wallet` (owned items), `POST /api/dev/profile/figure`
   (legacy code, e.g. `1303043300` = the V26-19 female starter: Nữ, Tóc dài đen, Nơ cài tóc, Áo phông hồng, Váy ngắn đỏ,
-  no accessory, Giày thể thao), `POST /api/dev/profile/convert-figures`, `GET /api/dev/profile/:userId`. Reading the 3D: `aria-label` /
-  `data-figure` / `data-figure-code` / `data-animate` / `data-fps` on the stage host. Fallbacks: `--disable-webgl`,
+  no accessory, Giày thể thao), `POST /api/dev/profile/convert-figures`, `GET /api/dev/profile/:userId` (returns `figureGiftCode`). Reading the 3D:
+  `aria-label` / `data-figure` / `data-figure-code` / `data-animate` / `data-fps` on the stage host — "unchanged" via
+  `data-figure` / `aria-label` + "Lưu" / "Có thay đổi chưa lưu", `data-figure-code` only for the stored code (§7, N6). Fallbacks: `--disable-webgl`,
   `emulateMedia({ reducedMotion })`, `context.setOffline`, `page.route` abort on `/api/me/figure/items`. Cases added for
   the analysis remediation: hidden colours not a change (AC-16.7, both spec §8 V26-31 examples, E2E); conversion of a
   different legacy code stored after the mark — dev `POST /api/dev/profile/figure` stands in for the previous image —
@@ -494,12 +528,14 @@ Vitest. QA reads the drawn figure from the preview's `aria-label` / `data-figure
 
 - **Migration:** expand-only (optional `figureGiftCode`, ignored and never written by the previous image). The conversion
   runs automatically at the first boot of the new image (before `listen`), idempotent on every later boot. No manual step.
-- **Order / coupling:** 011's save check and conversion need 017's `OwnedItems` → **011 and 017 are released together**
-  (017 plan §12 says the same).
-- **Release gates:** (1) 008's V26-29 amendment (handheld items not drawn in `champion` / `clap`, skin / outfit on S09) is
-  **approved before 011 + 017 are released**; if 008 approves a different handheld rule, T012's `HANDHELD` drawing is
-  changed to follow 008 before release (§4.5). (2) The 008 and 006 saved scripts replay green on the release candidate
-  (§11).
+- **Order / coupling:** 011's save check and conversion need 017's `OwnedItems` → **011 and 017 are released together**.
+- **Release gates (all three, for the joint 011 + 017 release — analysis N1; the same list is in 017 plan §12):**
+  1. **008's V26-29 amendment approved** (handheld items not drawn in `champion` / `clap`, skin / outfit on S09); if 008
+     approves a different handheld rule, T012's `HANDHELD` drawing is changed to follow 008 before release (§4.5).
+  2. **The 008 and 006 saved scripts replay green** on the release candidate (§11).
+  3. **012 and 016 built** and 017 `verified` (its "chờ 012" / "chờ 016" cases pass) — 017 goes to production only after
+     them (017 spec §10, decisions V26-31), and 011 ships with 017, so 011's rework reaches production only then too.
+  The Handoff (`progress.md`) lists the three gates and their state.
 - **Rolling deploy:** old instances may still save legacy codes (any item, free) after the new instance's boot batch.
   Because the marker is per code (`figureGiftCode ≠ figure` ⇒ convert), such a row is converted at that HV's next own
   figure read (safety net), at the HV's next S24 load or purchase (017 calls `FIGURE_CONVERSION.ensureConverted`) and at
@@ -519,7 +555,8 @@ Vitest. QA reads the drawn figure from the preview's `aria-label` / `data-figure
   in "Trang bị của tôi" to take it off, every save refused by AC-17.4 until "Đặt lại mặc định"). Accepted cost: items an
   HV picked for free on the previous image during the rollback window are kept; it needs an operator rollback, and each
   grant is logged per HV (`profile.figure.conversion_gift`) so the operator can audit them (to note in the rollback
-  runbook — release-engineer). Recorded in ADR-0012.
+  runbook — release-engineer). Confirmed by the user as decision V26-32 (`docs/steering/decisions.md`); recorded in
+  ADR-0012.
 
 ## 13. Risks & Mitigations
 
@@ -537,6 +574,7 @@ Vitest. QA reads the drawn figure from the preview's `aria-label` / `data-figure
 | Nested `ConfirmDialog` over the modal: focus / Esc handling | Low | Medium | `Overlay` stops Esc propagation per layer; QA keyboard case for Esc in the confirm |
 | 008 (S09) and 006 (S08) are `clarified` / changing in parallel | Medium | Low | 011 changes only shared drawing; no API change for them; 006's uncommitted files are not touched; replays above |
 | T009 leaves the build red (changed `figureRejection` result, wider `ChibiFigure`) | Low | Medium | Minimal caller updates listed in §4.7 are part of T009; `sdd run typecheck` + `test` green before its commit |
+| T014 references `FigureConversion` before T015 creates it (analysis N2) | Low | Medium | `ensureConverted` calls belong to T015 (§4.2, §4.7); T014 compiles without it |
 
 ## 14. Complexity Tracking
 

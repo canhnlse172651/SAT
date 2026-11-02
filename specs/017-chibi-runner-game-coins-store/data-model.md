@@ -13,6 +13,10 @@ All business collections carry `workspaceId` (`workspaceIdField`), use `baseSche
 > bounded "recently credited" memory. It keeps the runs that **may still be credited** (`openRuns`); a credit removes the
 > run from that list in the same atomic write, so a credit can neither happen twice nor be lost once the result was
 > accepted (§3). Simple-mode answers are graded one by one by the server and timed server-side (`game_runs.answers`).
+>
+> **Round 2 (2026-11-02, analysis F26, V26-32):** the "never lost" proof now states its two preconditions — one
+> `startedAt` per run, shared by `game_runs`, `openRuns` and `startTimes`; and a prune age (26 h) larger than the
+> acceptance window (25 h, AC-7.11) — §3.
 
 ## 1. Shared catalogue and rules (`@sat/shared`, foundation, test-first)
 
@@ -67,7 +71,9 @@ every tab (AC-9.6); every default within 10–100,000.
 | Minimum words per level | 10 | AC-2.2 |
 | Simple-mode questions | 10 | AC-12.1 |
 | Starts per HV in any 60 minutes | 120 (121st refused) | AC-7.10, NFR-5 |
-| Offline result retention (device) / latest acceptance (server) | 24 h after the run end / 25 h after the run start | AC-7.7, plan §8 Interpretation 4 |
+| Offline result retention (device) / latest acceptance (server) | 24 h after the run end / received ≤ 25 h after the server start (exactly 25 h accepted, more → `tooLate`) | AC-7.7, AC-7.11 (V26-32) |
+| Abandon an `active` run without result | more than 25 h after the start | AC-6.7, AC-7.11 |
+| Prune an `openRuns` entry (not settling) | older than 26 h — 1 h margin over the acceptance window (§3) | NFR-4 (plan, analysis F26) |
 | Low-fps rule | < 20 fps for 5 s | AC-12.7 |
 | History rows | 100 | AC-8.4 |
 | Base speed / max factor / ramp | 8 m/s / 2× / linear over 180 s active | AC-4.4 |
@@ -91,7 +97,7 @@ the speed profile above (+1 % tolerance). `isTooFast(previousAtMs, receivedAtMs)
 | `lastLevel` | HskBand \| null | pre-selected level on S22 (AC-2.2) |
 | `owned` | `[{ itemId, source: 'purchase' \| 'conversion', at, price: int \| null, requestId: string \| null }]` | Trang bị sở hữu (AC-11.1); at most one entry per `itemId`; 28 entries max |
 | `startTimes` | `[Date]` | server start times of this HV's runs in the last 60 min, ≤ 120 entries — the exact, atomic hourly limit (AC-7.10, NFR-5) |
-| `openRuns` | `[{ runId, startedAt }]` | **runs that may still be credited**: pushed at start, removed by the credit itself (same write) or by `pruneOpenRuns` once older than 25 h without an accepted result — §3. Size bound below |
+| `openRuns` | `[{ runId, startedAt }]` | **runs that may still be credited**: pushed at start (`startedAt` = the run document's `startedAt`, §3 precondition 1), removed by the credit itself (same write) or by `pruneOpenRuns` once older than 26 h and not `settling` — §3. Size bound below |
 | `recent` | `[{ runId, credited, capped, newRecord }]` | outcomes of the last 20 credits — lets a repeated settlement return the exact outcome after a crash between the wallet write and the run write |
 | `pending` | `[CoinTxRow]` | ledger rows written in the same atomic update as the balance change, copied to `coin_transactions` and then removed (outbox) |
 | `version` | int | compare-and-set guard (`versionField`) |
@@ -99,10 +105,10 @@ the speed profile above (+1 % tolerance). `isTooFast(previousAtMs, receivedAtMs)
 Indexes: `workspaceIndex({ userId: 1 }, { unique: true })`.
 
 **Size bound of `openRuns` (F01).** An entry is created only by a run start, and starts are limited to 120 per HV in any
-60 minutes. An entry leaves when its run is credited, or when it is older than 25 h and its run is not `settling` (`pruneOpenRuns`,
+60 minutes. An entry leaves when its run is credited, or when it is older than 26 h and its run is not `settling` (`pruneOpenRuns`,
 run by `settleStuck` on every S22 / S24 load and run start, after the HV's settling runs were settled). Hence at any time
-`|openRuns| ≤ starts in the last 25 h + accepted-but-unsettled runs ≤ 120 × 25 + (a handful) ≈ 3,000` entries (≈ 45 bytes
-each ≈ 135 KB, far below the 16 MB document limit). This worst case needs a script starting 120 runs every hour for 25 hours
+`|openRuns| ≤ starts in the last 26 h + accepted-but-unsettled runs ≤ 120 × 26 + (a handful) ≈ 3,120` entries (≈ 45 bytes
+each ≈ 140 KB, far below the 16 MB document limit). This worst case needs a script starting 120 runs every hour for 26 hours
 without finishing any; a normal HV has 0 – 2 entries.
 
 ### `coin_transactions` — model `CoinTransaction` (Giao dịch xu, append-only)
@@ -129,7 +135,7 @@ Indexes: `workspaceIndex({ userId: 1, at: -1, _id: -1 })`. Never updated; delete
 | `level` | HskBand | |
 | `seed` | int (uint32) | track generation (3D) |
 | `sound` | boolean | sound on at start → listening questions allowed (AC-3.5) |
-| `startedAt` | Date | server clock; the reference of the first simple-mode answer gap (AC-7.9) |
+| `startedAt` | Date | server clock, read **once** before the start's wallet write and used unchanged for this field, the `openRuns` entry and `startTimes` (§3 precondition 1); the reference of the first simple-mode answer gap (AC-7.9) and of the 25 h window (AC-7.11) |
 | `status` | `'active' \| 'settling' \| 'ended' \| 'rejected' \| 'abandoned'` | state machine below |
 | `questions` | `[Question]` | the deck issued at start — **content snapshot** (AC-3.6); 3D: up to 144, simple: 10; trimmed to the asked ones when the run ends |
 | `answers` | `[{ i, choice, variant, answerId, receivedAt, correct, tooFast }]` | **simple mode only**: every answer as received and graded by the server (AC-12.8, AC-7.9); `tooFast` = `isTooFast(previous, receivedAt)` with previous = `startedAt` for i = 0 |
@@ -151,7 +157,7 @@ and `word` after the HV answered.
 Indexes (F08 — the earlier global `{ status, startedAt }` index is dropped; there is no cross-workspace sweep):
 
 - `workspaceIndex({ userId: 1, status: 1 }, { partialFilterExpression: { status: { $in: ['active', 'settling'] } } })` —
-  consumer: `RunsService.settleStuck(principal)` (own settling runs, own active runs older than 25 h).
+  consumer: `RunsService.settleStuck(principal)` (own settling runs, own active runs started more than 25 h ago).
 - `workspaceIndex({ userId: 1, startedAt: -1 })` — consumer: `GamePurge` (`deleteMany` by HV) and operational queries.
 
 Run states:
@@ -162,7 +168,7 @@ stateDiagram-v2
   active --> active: simple mode — POST /answers (graded, timed, stored)
   active --> rejected: result implausible, or simple run with a stored tooFast answer (AC-7.6, AC-7.9) — 422 at result time
   active --> settling: plausible result accepted (first submissionId wins; result + day stored)
-  active --> abandoned: no result 25 h after start (AC-6.7) — settleStuck
+  active --> abandoned: no result more than 25 h after start (AC-6.7, AC-7.11) — settleStuck
   settling --> ended: settle = applyRunCredit (removes runId from openRuns in the same write) + store credit
   settling --> settling: settle failed (crash, CAS exhausted) — retried by same submissionId, S22 / S24 load, next start
   ended --> ended: same submissionId → stored outcome, replayed (AC-7.7)
@@ -200,9 +206,9 @@ changedFields, $inc: { version: 1 } })` → on 0 matched, re-read and retry (8 a
 
 | Operation | Transition (pure) | Refusal |
 |-----------|-------------------|---------|
-| Start run `r` (`applyRunStart`) | drop `startTimes` older than 60 min; ≥ 120 left → refuse; else push `now` to `startTimes`, push `{ r, now }` to `openRuns`, set `lastLevel`. The run document is inserted **after** this write | `RATE_LIMITED` (AC-7.10) |
+| Start run `r` (`applyRunStart`, input `{ r, startedAt }` — `startedAt` read once by the service before `casUpdate`, reused by every CAS attempt) | drop `startTimes` older than 60 min before `startedAt`; ≥ 120 left → refuse; else push `startedAt` to `startTimes`, push `{ r, startedAt }` to `openRuns`, set `lastLevel`. The run document is inserted **after** this write, with the **same** `startedAt` | `RATE_LIMITED` (AC-7.10) |
 | Credit run `r` (`applyRunCredit`, input = the run's stored `result`) | `r ∉ openRuns` → **no-op**, return the outcome from `recent` (or `null`); else remove `r` from `openRuns`; `credit = capCredit(raw, earned(day))`; `balance += credit`; `days[day] += credit`; `best = max(best, distance)` (3D); push the outcome to `recent` (keep 20); push a `pending` row when `credit > 0` | — (validation happens before) |
-| Prune (`pruneOpenRuns(cutoff = now − 25 h, keep = ids of own settling runs)`) | drop `openRuns` entries with `startedAt < cutoff` unless in `keep` (rejected runs' entries simply age out — a rejected run is never settled, so its entry cannot credit anything) | — |
+| Prune (`pruneOpenRuns(cutoff = now − 26 h, keep = ids of own settling runs)`; `now` is read by `settleStuck` **before** it reads `keep`) | drop `openRuns` entries with `startedAt < cutoff` (strict) unless in `keep` (rejected / abandoned runs' entries simply age out — such a run is never settled, so its entry cannot credit anything) | — |
 | (every transition) | trim `days` to the VN start day of the oldest `openRuns` entry, keeping at least today and yesterday | — |
 | Purchase `item` at `price` (`requestId`) | owned with same `requestId` → return as success (replay); owned otherwise → refuse; `balance < price` → refuse; else `balance −= price`, push `owned` (`source: 'purchase'`, price, requestId), push `pending` row `−price` | `ALREADY_OWNED`, `INSUFFICIENT_COINS` (with current balance) |
 | Grant conversion gifts (011 AC-19.1) | push `owned` (`source: 'conversion'`, price null) for each id not owned; no xu change, no ledger row | — |
@@ -226,13 +232,36 @@ Outside the wallet:
   succeeds as the original); only then is the effective price compared with the request. `applyPurchase` repeats the
   `requestId` check inside the CAS for the concurrent case.
 
-**Why a credit can be neither doubled nor lost (F01).** A run id enters `openRuns` exactly once (start) and the only
-transition that credits a run removes it in the same atomic write, so a second credit always finds it absent → no-op.
-Once a result is accepted the run is `settling`; `pruneOpenRuns` never drops a settling run, and the settlement is retried
-until it succeeds (same request; replay of the same `submissionId`; `settleStuck` on every `GET /game`, `GET /store` and
-`POST /game/runs` of that HV). A run that never got an accepted result is dropped from `openRuns` only after 25 h, when no
-result can be accepted any more (`tooLate`) — the AC-7.7 expiry, not a loss. `days` always covers the end day of every
-run still in `openRuns` (the end day is ≥ the start day), so a late settlement applies the same cap as an immediate one.
+**Why a credit can be neither doubled nor lost (F01, completed for F26).** A run id enters `openRuns` exactly once (start)
+and the only transition that credits a run removes it in the same atomic write, so a second credit always finds it absent
+→ no-op. Once a result is accepted the run is `settling`; the settlement is retried until it succeeds (same request;
+replay of the same `submissionId`; `settleStuck` on every `GET /game`, `GET /store` and `POST /game/runs` of that HV).
+`days` always covers the end day of every run still in `openRuns` (the end day is ≥ the start day), so a late settlement
+applies the same cap as an immediate one.
+
+"Never lost" needs the entry of an accepted run to survive every prune. Two preconditions make that hold:
+
+1. **One `startedAt` per run.** The start service reads `startedAt = clock.now()` once, before `casUpdate`; the pure
+   transition receives it as input (a CAS retry reuses it, the transition never reads a clock), pushes it to `startTimes`
+   and `openRuns`, and the run document is inserted with the same value. So the age the prune measures (`openRuns`) and
+   the age the acceptance measures (`game_runs.startedAt`, AC-7.11) are the same number.
+2. **Prune age > acceptance window.** A result is accepted only if `receivedAt − startedAt ≤ 25 h` on the result
+   request's clock (`tooLate` otherwise, AC-7.11). `settleStuck` reads its clock `p` **first**, then reads `keep` (own
+   `settling` ids), then prunes entries with `startedAt < p − 26 h` that are not in `keep`.
+
+*Proof sketch.* Take an accepted run with entry `e`. If it was already `settling` when `keep` was read, it is in `keep` →
+kept. Otherwise its acceptance write came after the `keep` read, which came after `p` was read; the acceptance passed
+`tooLate` at its own clock reading `a ≤ e.startedAt + 25 h`. Pruning `e` would need `e.startedAt < p − 26 h`, i.e. `p > a
++ 1 h` — the prune's clock read more than an hour after the result request's clock read, although the prune's read
+preceded that request's write. That requires one result request to stall for over an hour between its clock read and
+its conditional write (or two API instances whose clocks differ by over an hour) — excluded by the operating assumptions
+of the API (MongoDB driver timeouts of seconds, one time source). The 1 h margin is therefore the whole safety argument;
+it costs only ~5 % more worst-case `openRuns` entries. The abandon sweep (`active → abandoned` more than 25 h after the start) and
+the acceptance race on the **run document** with one conditional write each, so exactly one of them wins and an
+abandoned run can never be accepted afterwards (422 `notActive`). A run that never got an accepted result is dropped from
+`openRuns` only after 26 h, when no result can be accepted any more (`tooLate` from 25 h) — the AC-7.11 refusal, not a
+loss. Rejected alternative: prune only entries whose run re-reads as `rejected` / `abandoned` / missing — one more query
+per prune and it still needs a time bound for "missing" (the run insert follows the wallet write), so it is not simpler.
 
 Invariants (asserted by foundation property tests on the pure helpers and by QA's API cases on the module):
 
@@ -249,6 +278,11 @@ Invariants (asserted by foundation property tests on the pure helpers and by QA'
 7. A simple-mode run is credited only from server-graded answers, and never when any stored answer has `tooFast`
    (AC-7.9, AC-12.8).
 8. `|startTimes within the last 60 min| ≤ 120` at every start (AC-7.10).
+9. For every run, `game_runs.startedAt` = its `openRuns` entry's `startedAt` = the `startTimes` value pushed by its start
+   (precondition 1, F26).
+10. An `openRuns` entry is removed only by the credit of its run or by a prune when it is more than 26 h old and its run
+    is not `settling`; no result is accepted more than 25 h after the start (AC-7.11). Hence an accepted run's entry is
+    present until its credit (precondition 2, F26; the boundary "accept ‖ prune" interleaving is a foundation test).
 
 ## 4. Dev helper `POST /api/dev/game/wallet` (dev / test only — F13)
 

@@ -39,6 +39,7 @@ export const SELF_STUDY_VOCABULARY = Symbol('SELF_STUDY_VOCABULARY');
 
 /* ------------------------------------------------------------------------------------------------------------------
  * 2. Provided by 017, consumed by 011 (hộp "Nhân vật của tôi", ownership check on save, conversion gifts).
+ *    Created by 017's `GameWalletModule` part 2 task, together with the FIGURE_CONVERSION token file of §5.
  *    Class `OwnedItems`, exported by the global `GameWalletModule` (apps/api/src/modules/game/wallet.module.ts),
  *    which imports nothing from 011 — so 011's ProfileModule can inject it without a module cycle.
  * ------------------------------------------------------------------------------------------------------------------ */
@@ -102,7 +103,10 @@ export const STORE_PATH = '/tu-hoc/cua-hang';
 /* ------------------------------------------------------------------------------------------------------------------
  * 5. Consumed by 017, provided by 011: make sure a pre-V26-25 figure's worn items are owned ("Quà chuyển đổi",
  *    011 AC-19.1, ADR-0012) before the Store shows or sells anything to that HV (analysis F17).
- *    Token FIGURE_CONVERSION is declared by 017 (`apps/api/src/modules/game/figure-conversion.port.ts`). 011 binds it
+ *    Token FIGURE_CONVERSION is declared by 017 (`apps/api/src/modules/game/figure-conversion.port.ts`: the Symbol and
+ *    this interface, no logic). The file is CREATED WITH 017's `GameWalletModule` part 2 (the task that also exports
+ *    OwnedItems / GamePurge — 017 plan §4.3 step 3), so 011's conversion task waits only for that task, never for 017's
+ *    run or Store API (round-2 analysis F25 / 011 N4). 017's Store API task only injects and calls it. 011 binds it
  *    in its global `ProfileFiguresModule` to its `FigureConversion` (`{ provide: FIGURE_CONVERSION, useExisting:
  *    FigureConversion }`, FigureConversion provided there). 017's StoreService injects it with `@Optional()` (precedent:
  *    STEP_HOOKS in curriculum) and calls it at the start of `GET /api/store` and `POST /api/store/purchases`; while 011

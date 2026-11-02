@@ -62,7 +62,9 @@ Chosen option: **1**.
   apply to a saved figure, and not gifting would leave the HV wearing an unowned item — 017's Store offering it, no tile in
   "Trang bị của tôi" to take it off, every save refused (AC-17.4) until "Đặt lại mặc định". The cost (items picked for
   free on the previous image are kept) needs an operator rollback, moves no xu, writes no ledger row, and every grant is
-  logged per HV.
+  logged per HV. **Confirmed by the user as product decision V26-32** (`docs/steering/decisions.md`, 011 analysis N5):
+  after a rollback and the roll-forward, items an HV chose for free on the old image are gifted as "Quà chuyển đổi" —
+  the same rule as 011 AC-19.1; no 011 spec change.
 - **Failure handling:** an error on one row is logged and the batch continues; the row stays unmarked and is retried at the
   next boot or by the safety net. A failure of the whole batch is logged and does not stop the API (the safety net keeps
   011 correct; the remaining window is the Store for that HV until the next boot).
@@ -70,8 +72,14 @@ Chosen option: **1**.
   changed in between stays selected if it is legacy); a second run selects nothing. Several instances booting together may
   both grant — harmless.
 - **Testability:** `POST /api/dev/profile/figure` (store a raw legacy code and clear `figureGiftCode` — also stands in
-  for a save of the previous image) and `POST /api/dev/profile/convert-figures` (run the batch now), registered only with
+  for a save of the previous image; the only endpoint that clears the marker), `POST /api/dev/profile/convert-figures`
+  (run the batch now and return `{ scanned, converted, unreadable, granted }`; clears nothing, so a second call reports
+  `scanned: 0`) and the existing `GET /api/dev/profile/:userId` (now also returns `figureGiftCode`), registered only with
   `devHelpers` (dev/test), like other modules' dev controllers.
+- **Where the code lives:** `FigureConversion` is provided and exported by 011's global `ProfileFiguresModule`
+  (`figures.module.ts`, edited), which also binds 017's `FIGURE_CONVERSION` token (token file created by 017's
+  `GameWalletModule` part 2 task); `ProfileModule` keeps `FigureService`, whose `get` / `save` / `items` call
+  `ensureConverted` (added together with `FigureConversion`, 011 plan §4.7).
 
 ### Consequences
 
@@ -86,7 +94,8 @@ Chosen option: **1**.
 - Bad: start-up time grows with the number of unconverted rows on the first boot only (one wallet CAS + one update per HV
   with a legacy figure; logged with duration). Subsequent boots run one unindexed scan of `profiles` (small collection).
 - Bad: items an HV chose for free on the previous image during a rollback window are gifted on roll-forward (decision
-  above); accepted, auditable through `profile.figure.conversion_gift`.
+  above, confirmed as V26-32); accepted, auditable through `profile.figure.conversion_gift`; the release-engineer notes
+  it in the rollback runbook.
 - Note: 017's Store calls the same safety net (`ensureConverted(workspaceId, userId)`) through 017's optional
   `FIGURE_CONVERSION` port, bound by 011's global `ProfileFiguresModule` (017 contracts/ports.ts §5), before listing or
   selling items — so S24 never offers an item worn in an unconverted legacy code, whatever stored it.

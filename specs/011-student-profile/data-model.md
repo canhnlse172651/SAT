@@ -191,12 +191,14 @@ convert(row):
   item they do not own (017 Store offering it, no tile to take it off, every save refused until "Đặt lại mặc định"). The
   cost — items chosen for free on the previous image during an operator-initiated rollback window are kept — involves no
   xu and no ledger row, and every grant is logged per HV (`profile.figure.conversion_gift`, NFR-11) for audit (ADR-0012).
+  Confirmed by the user as decision **V26-32** (`docs/steering/decisions.md`, analysis N5).
 
 Invariants (asserted by QA API cases):
 
 1. After the batch, no profile `needsConversion`: every profile with a legacy code has `figureGiftCode = figure`, and the
    worn purchasable items of that code are owned (source `conversion`, or already owned before).
 2. No xu balance or coin transaction changes because of the conversion.
-3. Running the batch twice changes nothing the second time (`scanned` = 0).
+3. Running the batch twice changes nothing the second time (`scanned` = 0). The batch (and its dev trigger `POST
+   /api/dev/profile/convert-figures`) never clears a marker; only `POST /api/dev/profile/figure` does (analysis N3).
 4. Storing a different legacy code afterwards (dev `POST /api/dev/profile/figure`, standing in for the previous image)
    makes the row selected again; the next batch or the HV's next `GET /api/me/figure` grants its new items.

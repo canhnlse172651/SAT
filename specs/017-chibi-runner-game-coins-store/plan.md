@@ -19,6 +19,13 @@ atomic operations, invariants), [contracts/game-api.openapi.yaml](contracts/game
 > device, ≥ 1,5 s per answer measured on the server (AC-7.9, AC-12.8, AC-12.9); AC-7.10 supersedes the former
 > Interpretation 5. F03: loose request bounds so forgeries get 422 with a reason; device outbox rules per status code.
 > F04: release order of spec §10. LOW findings: §4 – §15 and the companion files; per-finding notes in the hand-off.
+>
+> **Round 2 (2026-11-02, analysis F24 – F31, V26-32):** F24 slow-device switch starts the simple run first (§4.2);
+> F25 the `FIGURE_CONVERSION` token file is created with `GameWalletModule` part 2 (§4.3, §12); F26 `openRuns` are pruned
+> at 26 h against a 25 h acceptance window, with one `startedAt` per run (§4.1, data-model §3, ADR-0009); F27 the 25 h
+> limit is now AC-7.11 (V26-32) and `tooLate` means exactly that (§8 Interpretation 4); F28 foreign / malformed run ids →
+> 404, 422 only for the caller's not-active run or a forged body (§4.1); F29 per-status handling of `…/answers` (§4.2);
+> F30 release gates (§12).
 
 ## 1. Summary
 
@@ -112,34 +119,50 @@ flowchart LR
   with jitter; then copy `pending` ledger rows (deterministic `_id`, duplicates ignored) and `$pull` them (ADR-0009,
   data-model §3).
 - **`settleStuck(principal)`** (in `RunsService`, called first by `GET /game`, `POST /game/runs` and `GET /store`; one
-  indexed query on the partial `{ userId, status }` index): settle every own `settling` run; move own `active` runs older
-  than 25 h to `abandoned` (conditional on `status: 'active', result: null`); `pruneOpenRuns(now − 25 h, keep = still
-  settling ids)`. Logs `game.run.settled` / `game.run.abandoned` per run when it changes something.
+  indexed query on the partial `{ userId, status }` index): read `now = clock.now()` **once**, first; settle every own
+  `settling` run; move own `active` runs started **more than 25 h** before `now` to `abandoned` (conditional on `status:
+  'active', result: null`; exactly 25 h is still open — AC-7.11); read the ids of the own runs that are still `settling`
+  (`keep`); `pruneOpenRuns(cutoff = now − 26 h, keep)` drops only entries with `startedAt < cutoff`. **The prune age (26 h)
+  is deliberately 1 h larger than the acceptance window (25 h, AC-7.11)** (analysis F26): a result can be accepted only
+  while its run is ≤ 25 h old on the result request's clock, and an entry is pruned only when it is > 26 h old on a clock
+  read *before* `keep` was read — so a result accepted after `keep` was read always finds its entry (proof and the two
+  preconditions: data-model §3). Logs `game.run.settled` / `game.run.abandoned` per run when it changes something.
 - **Run start** (`POST /game/runs`): `settleStuck`; level playable (≥ 10 published) else 409 `NOT_ENOUGH_WORDS`;
-  pre-generate the run id; `casUpdate(applyRunStart)` — refuses with 429 `RATE_LIMITED` when `startTimes` already holds 120
-  starts of the last 60 minutes (exact under parallel requests, AC-7.10), else pushes the start time and `{ runId,
-  startedAt }` to `openRuns` and sets `lastLevel`; then `deck.ts` samples min(150, count) words, builds 144 (3D) or 10
+  pre-generate the run id; compute `startedAt = clock.now()` **once, before** `casUpdate` (a CAS retry reuses it — it is
+  an input of the transition, never re-read inside it); `casUpdate(applyRunStart({ runId, startedAt }))` — refuses with 429
+  `RATE_LIMITED` when `startTimes` already holds 120 starts of the 60 minutes before `startedAt` (exact under parallel
+  requests, AC-7.10), else pushes `startedAt` to `startTimes` and `{ runId, startedAt }` to `openRuns` and sets
+  `lastLevel`; the run document is inserted with **the same `startedAt`** (`game_runs.startedAt` = the `openRuns` entry's
+  `startedAt`, data-model §3 precondition 1); then `deck.ts` samples min(150, count) words, builds 144 (3D) or 10
   (simple) questions — types random among allowed (listening only when `sound` and the word has audio), 2 distractors from
   the sample with different Chữ Hán and pinyin (case-insensitive), no repeat before every sampled word was asked,
   reshuffled per cycle; insert the run with the deck snapshot; return the run with `seed` and the questions **shaped by
   mode**: full `Question` (with `correct`, `word`) for 3D, `SimpleQuestion` (prompt fields of the type + option texts only)
   for Chế độ đơn giản (AC-12.8, data-model §2). If the insert fails after the wallet write, the orphan `openRuns` entry
-  ages out after 25 h (it can never be credited — no run document can accept a result for it).
-- **Simple answer** (`POST /game/runs/:runId/answers`, Chế độ đơn giản only): `scoped` find with `userId` (else 404);
+  is pruned after 26 h (it can never be credited — no run document can accept a result for it).
+- **Run id lookup (both run endpoints below; analysis F28):** the path id is parsed first — malformed (not 24 hex) →
+  `notFound()`; then `scoped(runs, ws).findOne({ _id, userId })` — unknown id, a run of **another HV** or of **another
+  workspace** → `notFound()` (404, the one A05 answer — AC-13.4, ADR-0006). A 404 is never turned into a 422. **422
+  `RUN_REJECTED` is reserved for the caller's own run** that is not `active` (`notActive`) or for a forged body (the
+  plausibility reasons, `modeMismatch`, `outOfOrder`, `unknownQuestion`). Both answers end the same way on the device
+  (outbox drops the result and shows the AC-7.6 message; Chế độ đơn giản ends the run — §4.2), but the codes differ.
+- **Simple answer** (`POST /game/runs/:runId/answers`, Chế độ đơn giản only): run id lookup as above (else 404);
   `mode` must be `simple` and `status` `active` (else 422 `modeMismatch` / `notActive`); index `i` already stored → return
   the stored grading (AC-12.9 "Thử lại" resend, same `answerId`); `i` ≠ number of stored answers → 422 `outOfOrder`; `i ≥ 10`
   → 422 `unknownQuestion`. Otherwise `receivedAt = clock.now()`, `correct = choice === deck[i].correct`, `tooFast =
   isTooFast(i === 0 ? startedAt : answers[i − 1].receivedAt, receivedAt)` (< 1,500 ms; exactly 1,500 is valid — AC-7.9),
   conditional `$push` (one answer per index, in order — data-model §3); response `{ i, correct, correctIndex, word }`
   (AC-12.2). `tooFast` is **not** revealed; the run continues. Log `game.answer` `{ runId, i, correct, tooFast }`.
-- **Run result** (`POST /game/runs/:runId/result`): `scoped` find with `userId` (else 404). By run status:
+- **Run result** (`POST /game/runs/:runId/result`): run id lookup as above (else 404). By run status:
   - `ended`: same `submissionId` → stored outcome, `replayed: true` (log `game.run.replayed`); other → 422 `notActive`.
   - `settling`: same `submissionId` → **settle again** (below) and return the outcome — this is the path for "accepted
     but credit not stored" (analysis F01); other → 422 `notActive`.
   - `rejected` / `abandoned` → 422 `notActive`.
   - `active`: `checkRunPlausibility(run, body, now)` (shared, pure) — reasons `tooLong`, `tooManyCoins`,
     `tooFarDistance`, `unknownQuestion`, `duplicateAnswer`, `outOfOrder`, `tooManyQuestions`, `endedInFuture`
-    (`activeMs` > time since start), `tooLate` (> 24 h after the clamped end or > 25 h after the start), `modeMismatch`
+    (`activeMs` > time since start), `tooLate` (received **more than 25 h after the run's `startedAt`**, both server
+    time; exactly 25 h is still checked as usual — AC-7.11, V26-32; the former "> 24 h after the end" server rule is
+    dropped: no AC backs it, and the device's own 24 h-after-end expiry of AC-7.7 stays in the outbox), `modeMismatch`
     (simple body with answers, coins > 0 or a distance; 3D body without a distance), and for simple runs `tooFast` when
     any stored answer is `tooFast` (AC-7.9). Failure → conditional `active → rejected` with `rejectReason` and the body
     kept for the log; 422 with `details.reason`; log `game.run.rejected { runId, reason }` (NFR-9). Success → grade (3D:
@@ -180,17 +203,36 @@ flowchart LR
   {nghĩa}", "{chữ Hán} · Chọn pinyin đúng", or "Nghe và chọn chữ Hán" + "Nghe") and three answer buttons. A choice locks
   the three buttons and sends `POST …/answers` `{ i, choice, variant?, answerId }` (one `answerId` per chosen answer). Only
   the server's reply marks anything: correct → "Đúng! +5 xu"; wrong → the HV's choice and `correctIndex` marked, line
-  "{chữ Hán} · {pinyin} · {nghĩa}" from `word`; then "Câu tiếp" / "Xem kết quả" (AC-12.2). No response, network error, 5xx,
-  408 or 429 → the question stays as it was, no option marked correct, "Chưa gửi được câu trả lời. Vui lòng thử lại." +
-  "Thử lại", which resends the **same** `{ i, choice, answerId }` (AC-12.9). Any other 4xx (run no longer active) → the run
-  ends and the result panel shows "Không ghi nhận được kết quả lượt chơi này." (Interpretation 7). Listening question
+  "{chữ Hán} · {pinyin} · {nghĩa}" from `word`; then "Câu tiếp" / "Xem kết quả" (AC-12.2). **Per response of `…/answers`
+  (analysis F29 — one table, used by `SimpleRun` and by test-cases.md):**
+  - **200** → mark as above.
+  - **No response / network error, 5xx, 408, 429, 403** → the question stays as it was, no option marked correct,
+    "Chưa gửi được câu trả lời. Vui lòng thử lại." + "Thử lại", which resends the **same** `{ i, choice, answerId }`
+    (AC-12.9 — "mất kết nối hay lỗi hệ thống"). 403 belongs here, not with the other 4xx: for the signed-in HV's own
+    request a 403 can only come from the Origin check of the API, i.e. a system fault and not a property of the run;
+    retrying is harmless (idempotent per index) and mirrors the result outbox, which keeps 403 results.
+  - **401** → not handled by `SimpleRun`: `apiRequest`'s global handler clears the session and goes to A01 with
+    `returnTo` (as on every screen). The run lives only in memory, so it is left unfinished and never submitted → it is
+    abandoned like a closed tab (AC-6.7; `settleStuck` after 25 h). After signing in, S23 without a run → S22.
+  - **Any other 4xx** (400, 404, 409, 422 — the run is no longer the caller's active simple run) → the run ends
+    without submitting a result (the server already refused it) and the result panel shows "Không ghi nhận được kết quả
+    lượt chơi này." (Interpretation 7). Listening question
   whose audio cannot play → the prompt's `meaning` is shown and the answer carries `variant: 'meaning'`. The word review
   (AC-6.6) is built from the `word` of each graded answer. At the end the result is submitted with `answers: []`, `coins:
   0`, `distance: null` (the server counts only its own graded answers).
 - **Start refused** (429 `RATE_LIMITED`, AC-7.10): from S22, from "Chơi lại" on the result panel, or from "Chuyển sang Chế
   độ đơn giản" on the slow-device dialog — the HV stays on the open screen and sees exactly "Bạn đã bắt đầu quá nhiều lượt
-  trong một giờ. Vui lòng thử lại sau." (for the slow-device switch the 3D run has already ended per AC-6.3 and its result
-  is submitted; the message is shown on its "Kết thúc lượt" panel).
+  trong một giờ. Vui lòng thử lại sau."
+- **Slow-device switch** (`SlowDeviceDialog`, AC-12.7 + AC-7.10, analysis F24 — order matters): on "Chuyển sang Chế độ
+  đơn giản" the simple-mode `POST /game/runs` is sent **first**, while the 3D run stays paused and the dialog stays open
+  (both buttons disabled while the request is pending).
+  - **201** → only now the 3D run ends as on "Kết thúc lượt" (AC-6.3: its result is written to the outbox and submitted,
+    xu and bonus kept, credited per AC-7.1), then S23 opens Chế độ đơn giản with the run just started (AC-12.7).
+  - **429** → the AC-7.10 message is shown **inside `SlowDeviceDialog`**; the 3D run is untouched (still paused, nothing
+    ended or submitted — spec §8 "lượt đang chơi không bị ảnh hưởng"); the HV can still choose "Tiếp tục chơi" (resume
+    with 3-2-1 per AC-6.2, no second prompt in that run) or try the switch again later.
+  - **Any other failure** (no response, 5xx, 409 `NOT_ENOUGH_WORDS`) → likewise nothing ends: the dialog stays with both
+    choices and the 3D run paused (the start simply did not happen, as on S22).
 - **Engine** (`features/game/engine/`, pure TS, no three): `rng.ts` (mulberry32 from the server seed), `track.ts` (rows:
   coin lines ≤ 2 per active second at any speed, obstacles `low` (jump) / `high` (slide) / `block` (change lane) with ≥ 1
   passable lane per row and spacing ≥ 0.8 s of reaction at current speed, empty band 2 s before → 1 s after gates),
@@ -208,14 +250,15 @@ flowchart LR
   meaning questions (same options — AC-3.5).
 - **Outbox** (`outbox.ts`): on run end the result is written to `localStorage` (`sat.game.outbox.<userId>`) **before**
   sending; resent on `online`, every 15 s while entries exist, and at HV app start (`StudentShell` starts it); entries
-  older than 24 h after the run end are dropped (AC-7.7, NFR-4). **Per response (analysis F03):**
+  older than 24 h after the run end are dropped (AC-7.7, NFR-4); a result the server receives more than 25 h after the
+  run started gets 422 `tooLate` and is dropped below (AC-7.11). **Per response (analysis F03):**
   - **2xx** → drop the entry; the result panel (if open) shows the outcome.
   - **No response / network error, 5xx, 408, 429** → keep and retry; the panel shows "Chưa lưu được kết quả. Đang thử
     lại…" + "Thử lại" (AC-7.7).
   - **401, 403** → keep (the session expired or the Origin was not accepted; the entry is resent once that HV is signed
     in again — dropping it would lose a valid credit).
   - **Any other 4xx** (400, 404, 409, 422) → drop the entry; the panel shows "Không ghi nhận được kết quả lượt chơi này."
-    (AC-7.6, AC-7.9) — the result can never be accepted, retrying would not change that.
+    (AC-7.6, AC-7.9, AC-7.11) — the result can never be accepted, retrying would not change that.
 - **S24** (`StorePage`): `GET /api/store`; `Tabs` Nón · Áo · Quần / Váy · Bộ trang phục · Phụ kiện · Giày dép; tiles
   (`ItemArt` from 011, name, "{p} xu" or "Đã sở hữu", "Cao cấp"); `ItemDetail` (`BottomSheet` on phones, `Dialog` ≥ 1024 px)
   with `ChibiStage` try-on using 011's `wear()` (AC-9.3, AC-9.4 — never saved), buy button / "Cần thêm {p − n} xu" + "Chơi
@@ -246,11 +289,15 @@ flowchart LR
 | Store catalogue: the 28 items in catalogue order, tier, default prices, tabs, `wornPurchasables(figure)`, store / game DTOs, messages, error codes, **link constants `STORE_PATH`, `WARDROBE_QUERY`, `WARDROBE_PATH`** — `packages/shared/src/store.ts`, `game.ts` | **017** (foundation, test-first) | 011 imports `STORE_ITEMS` order + tier (AC-16.12), `wornPurchasables` (AC-17.4, AC-19.1) and the two links ("Đến Cửa hàng", the `?hop=nhan-vat` modal state) |
 | Wallet, ledger, runs, prices, ownership data and rules; S22–S24, T28 | **017** | — |
 | "Nhân vật của tôi" modal, display-only S10, skin colour choice, outfit wearing UI, ownership check on save, conversion-gift migration (AC-19.1), opening the modal from `?hop=nhan-vat` (AC-16.19) — the query is **kept while the modal is open and removed when it closes** (Back closes the modal, 011 AC-17.6) | **011 rework** | calls 017's `OwnedItems.list / ownedIds / grantConversion` (contracts/ports.ts §2) |
-| `FIGURE_CONVERSION` binding (`ensureConverted(workspaceId, userId)` → 011's `FigureConversion`, provided in 011's global `ProfileFiguresModule`) | **011 rework** (one provider line in its conversion task) | 017's `StoreService` calls it, `@Optional()` (contracts/ports.ts §5) |
+| `FIGURE_CONVERSION` token file `apps/api/src/modules/game/figure-conversion.port.ts` (`Symbol` + `FigureConversionApi`, no logic) | **017**, created with `GameWalletModule` part 2 (step (3) below — analysis F25) | 011 imports the token; 017's `StoreService` injects it later |
+| `FIGURE_CONVERSION` binding (`ensureConverted(workspaceId, userId)` → 011's `FigureConversion`, provided in 011's global `ProfileFiguresModule`) | **011 rework** (one provider line in its conversion task) | 017's `StoreService` calls it, `@Optional()` (contracts/ports.ts §5) — the Store API task only injects and calls it |
 | 008 S09 drawing skin / outfit / premium items | via 011's `figure.ts` change | none in 017 |
 
 **Order of work** (task-planner): (1) 011 `chibi.ts` v2 → (2) 017 `store.ts` + `game.ts` → (3) 017 `GameWalletModule`
-(`OwnedItems`, `GamePurge`) → (4) 011 modal + save check + gifts → (5) 017 rest. 011's `figure.ts` drawing and `ItemArt`
+(`OwnedItems`, `GamePurge`, **and the `FIGURE_CONVERSION` token file** `figure-conversion.port.ts` — token + interface
+only, created in `GameWalletModule` part 2 so that 011's conversion task never waits for 017's run or Store API; analysis
+F25 / 011 N4) → (4) 011 modal + save check + gifts → (5) 017 rest (the Store API task injects the token `@Optional()` and
+calls it; it does not create the file). 011's `figure.ts` drawing and `ItemArt`
 need **only step (1)** and may run in parallel with steps (2) – (3) (011 analysis F7b); 017's `ChibiStage`, `run` pose and
 S24 tiles wait for them. Neither module edits the other's files except: 017 adds the `run` pose to `figure.ts` (one
 additive branch) and one line in 003's `class-links.ts` (purge chain); 011 binds 017's `FIGURE_CONVERSION` token in its
@@ -327,7 +374,8 @@ port closes.
                                               #   (grade, server time, tooFast), result (status table, plausibility, accept → settling, settle)
 + apps/api/src/modules/game/deck.ts               # question deck from sampled words (types, distractors, no-repeat cycles), crypto.randomInt
 + apps/api/src/modules/game/vocabulary.port.ts    # SELF_STUDY_VOCABULARY token, GameWord, EmptyVocabulary, DevVocabulary
-+ apps/api/src/modules/game/figure-conversion.port.ts # FIGURE_CONVERSION token + FigureConversionApi (bound by 011, optional here)
++ apps/api/src/modules/game/figure-conversion.port.ts # FIGURE_CONVERSION token + FigureConversionApi, no logic — created with
+                                              #   GameWalletModule part 2 (§4.3 step 3); bound by 011, injected @Optional() by StoreService
 + apps/api/src/modules/game/prices.model.ts       # store_prices schema + unique index
 + apps/api/src/modules/game/prices.service.ts     # list rows, effective price, save (version / create), restore
 + apps/api/src/modules/game/store.service.ts      # catalogue for HV, purchase orchestration (conversion → requestId replay → price → wallet)
@@ -425,8 +473,8 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
 | REQ-3 Chinese content (AC-3.1 – AC-3.6) | Server deck from `sample()` of published words: first meaning, latest content; 3 types; 3 options with distinct Chữ Hán + pinyin (case-insensitive); no repeat per cycle; listening only with sound + audio; deck snapshot stored in the run | `deck.ts`, `vocabulary.port.ts`, `runs.model.ts`, `audio.ts` | QA-API (deck shape / distinctness / no-repeat on a 10-word level) + QA-E2E (edit word mid-run via stand-in → unchanged) |
 | REQ-4 3D run (AC-4.1 – AC-4.7) | Focus mode, countdown, `buildFigure` run pose with the HV's saved / default figure; engine: lanes, jump, slide, edge lanes, rows with ≥ 1 way through, speed ramp ≤ 2×, coins +1, hit −1 life + 2 s grace, 0 lives → end | `RunPage`, `Run3d`, `engine/*`, `runner-scene.ts`, `figure.ts` | QA-E2E with `page.clock` + keyboard, reading `data-game-state` and HUD text |
 | REQ-5 Questions in the run (AC-5.1 – AC-5.6) | Question clock on active time (10 s / 20 s / +5 s gates); empty band −2 s…+1 s; pass gate → green "Đúng! +5 xu" or red, −1 life **always, also inside the 2 s collision grace** (AC-5.4), answer line 3 s; listening plays once + "Nghe lại"; 2 s load timeout → meaning variant | `engine.ts`, `track.ts`, `GateLabels`, `RunHud`, `audio.ts` | QA-E2E (fake clock; network delay on audio via route interception for AC-5.6) |
-| REQ-6 Pause, end, result (AC-6.1 – AC-6.7) | Pause on button / Esc / P / back (`useBlocker`) / hidden / blur; resume with 3-2-1; end keeps xu; result panel from server outcome; "Chơi lại" / "Về Trò chơi" / "Cửa hàng"; word review (wrong first); closed tab → never submitted → abandoned | `PausePanel`, `ResultPanel`, `WordReview`, `run-store`, `settleStuck` in `RunsService` | QA-E2E + QA-API (abandoned run cannot be credited after 25 h via dev clock) |
-| REQ-7 Earning xu (AC-7.1 – AC-7.10) | Accept (`active → settling`, first submission wins) then settle: `applyRunCredit` removes the run from `openRuns` in the credit write (exactly once, never lost; repeatable via same `submissionId` and `settleStuck`), cap 300 per VN day of the clamped end, capped message, cap-reached line on S22; plausibility rules with logged reasons (questions issued, ≤ 1 answer each, ≤ 2 coins/s active, ≤ 60 min, distance profile, active time ≤ time since start, ≤ 24 h late / ≤ 25 h after start), loose schema so > 60 min / too many answers reach them (422); simple mode: server-timed answers, any `tooFast` (< 1,5 s) → result refused at the end (AC-7.9); outbox with 24 h retry and per-status rules; exact hourly start limit in the wallet start write, 429 → AC-7.10 message on the open screen; no other xu path (no endpoint, dev helpers absent in production) | `game.ts` rules + transitions, `runs.service.ts`, `wallet.service.ts`, `outbox.ts`, `ResultPanel`, `SimpleRun`, `GamePage` | Unit (cap, plausibility, `isTooFast` 1,499 / 1,500 ms, transitions incl. repeated / interleaved settlements, hourly limit) + QA-API (anti-cheat suite NFR-5 incl. two answers < 1,5 s apart and a simple body with answers; settling-run replay after a forced settle failure is not reachable by QA — covered by the unit transitions; 121st start → 429; midnight via dev clock) + QA-E2E (offline: `context.setOffline`, reload within 24 h; AC-7.10 message on S22 / "Chơi lại") |
+| REQ-6 Pause, end, result (AC-6.1 – AC-6.7) | Pause on button / Esc / P / back (`useBlocker`) / hidden / blur; resume with 3-2-1; end keeps xu; result panel from server outcome; "Chơi lại" / "Về Trò chơi" / "Cửa hàng"; word review (wrong first); closed tab → never submitted → abandoned | `PausePanel`, `ResultPanel`, `WordReview`, `run-store`, `settleStuck` in `RunsService` | QA-E2E + QA-API (abandoned run cannot be credited more than 25 h after its start, via dev clock) |
+| REQ-7 Earning xu (AC-7.1 – AC-7.11) | Accept (`active → settling`, first submission wins) then settle: `applyRunCredit` removes the run from `openRuns` in the credit write (exactly once, never lost; repeatable via same `submissionId` and `settleStuck`), cap 300 per VN day of the clamped end, capped message, cap-reached line on S22; plausibility rules with logged reasons (questions issued, ≤ 1 answer each, ≤ 2 coins/s active, ≤ 60 min, distance profile, active time ≤ time since start, received ≤ 25 h after the server start — AC-7.11), loose schema so > 60 min / too many answers reach them (422); simple mode: server-timed answers, any `tooFast` (< 1,5 s) → result refused at the end (AC-7.9); outbox with 24 h retry and per-status rules; exact hourly start limit in the wallet start write, 429 → AC-7.10 message on the open screen; no other xu path (no endpoint, dev helpers absent in production) | `game.ts` rules + transitions, `runs.service.ts`, `wallet.service.ts`, `outbox.ts`, `ResultPanel`, `SimpleRun`, `GamePage` | Unit (cap, plausibility, `isTooFast` 1,499 / 1,500 ms, transitions incl. repeated / interleaved settlements, hourly limit) + QA-API (anti-cheat suite NFR-5 incl. two answers < 1,5 s apart and a simple body with answers; settling-run replay after a forced settle failure is not reachable by QA — covered by the unit transitions; 121st start → 429; midnight via dev clock; AC-7.11: result received at start + 25 h → credited, at start + 25 h + 1 min → 422 `tooLate` with the AC-7.6 / AC-7.11 message) + QA-E2E (offline: `context.setOffline`, reload within 24 h; AC-7.10 message on S22 / "Chơi lại" / inside the slow-device dialog with the 3D run still paused) |
 | REQ-8 Wallet & history (AC-8.1 – AC-8.5) | Lazy wallet at 0; `formatNumber` everywhere; responses carry the new wallet; fresh fetch on every open; history = flush outbox → 100 newest with label, signed amount, balance after; empty text | `wallet.service.ts`, `CoinHistorySheet`, `GamePage`, `StorePage`, `ResultPanel` | QA-E2E + QA-API |
 | REQ-9 Store S24 (AC-9.1 – AC-9.6) | Tabs in fixed order, tiles in `STORE_ITEMS` order (premium last, "Cao cấp"), workspace prices, "Đã sở hữu" (worn pre-V26-25 items already owned via `FIGURE_CONVERSION` when bound); detail with try-on via `wear()` on `ChibiStage` (outfit replaces top + bottom), never saved; load error → retry, buying disabled | `StorePage`, `ItemTile`, `ItemDetail`, `store-store`, `StoreService`, `ItemArt` (011) | Unit (catalogue order / tier) + QA-E2E (incl. a legacy figure via 011's dev helpers → its worn items show "Đã sở hữu", once 011 binds the port) |
 | REQ-10 Buying (AC-10.1 – AC-10.9) | Confirm dialog; `applyPurchase` in one CAS write (debit + own + ledger); "Đã mua {tên món}." + "Mặc ngay" → `WARDROBE_PATH`; "Cần thêm … xu" + "Chơi ngay"; 409 codes → exact messages + refreshed balance / price; `requestId` idempotency, replay answered before the price check; worn pre-V26-25 items converted first (`FIGURE_CONVERSION`, when bound); network / 503 → "Chưa mua được…" with state unchanged | `ItemDetail`, `store.service.ts`, `wallet.service.ts`, `game.ts` transitions | Unit (transition invariants) + QA-API (two-device race, 50 parallel buys — NFR-4) + QA-E2E |
@@ -461,8 +509,8 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
   on T28 shown under the input (AC-14.5). The result outbox follows the per-status rules of §4.2 "Outbox".
 - **Edge cases from spec §8** are covered by: 10 / 9 words (deck, AC-2.2), long meanings (CSS line clamp + full text in
   review), mid-run archive (deck snapshot), audio blocked (variant swap), background / call / lock (visibility pause),
-  closed tab (abandon), 23:59:50 → 00:00:20 (end-day key from clamped `endedAt`), > 24 h offline (outbox expiry + server
-  `tooLate`), two devices (shared cap in one wallet document), cap reached mid-run (AC-7.3 line), double tap / flaky network
+  closed tab (abandon), 23:59:50 → 00:00:20 (end-day key from clamped `endedAt`), > 24 h offline (outbox expiry) and a result received > 25 h after the start (server
+  `tooLate`, AC-7.11), two devices (shared cap in one wallet document), cap reached mid-run (AC-7.3 line), double tap / flaky network
   (`requestId`), balance changed elsewhere (`INSUFFICIENT_COINS` + refresh), price changed during confirm
   (`PRICE_CHANGED`), GV lowers / raises price (no wallet change), regular item priced above premium (tier and order from
   catalogue), 10 / 100,000 / 9 / 100,001 / 12,5 / "abc" / empty (Zod int 10–100,000; client message), two T28 tabs same
@@ -476,18 +524,28 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
   2. A run credited **0 xu** (cap reached, nothing earned) writes no "Lịch sử xu" row — a transaction is "một lần cộng hoặc
      trừ" (§7); the run itself is still recorded.
   3. "Kỷ lục mới!" shows when the distance exceeds the previous record, a missing record counting as 0 m.
-  4. An `active` run with no result 25 h after its start (24 h offline window + 60 min max run) becomes `abandoned`;
-     consistently, a result received more than 25 h after the start (long pauses) is `tooLate`. A result accepted within
-     the window is never dropped — it stays `settling` until credited (data-model §3).
+  4. **Late results — now spec, AC-7.11 (V26-32; analysis F27).** A result the server receives **more than 25 h after
+     the server started the run** is refused as `tooLate` (422, logged; the outbox drops it; "Không ghi nhận được kết quả
+     lượt chơi này." on the "Kết thúc lượt" panel — the AC-7.6 outcome), also after a long pause and also when it arrives
+     within AC-7.7's 24 h after the run ended; exactly 25 h is still checked as usual. Consistently, an `active` run with
+     no result **more than** 25 h after its start becomes `abandoned`. A result accepted within the window is never
+     dropped — it stays `settling` until credited, and its `openRuns` entry is safe from pruning (prune age 26 h,
+     data-model §3). No server rule refers to "24 h after the end" any more; that limit belongs to the device outbox
+     (AC-7.7).
   5. *(Superseded by AC-7.10, V26-31.)* The hourly start limit now has spec wording: the 121st start within 60 minutes is
      refused (429) and the HV stays on the open screen with exactly "Bạn đã bắt đầu quá nhiều lượt trong một giờ. Vui lòng
-     thử lại sau." — also for "Chơi lại" and "Chuyển sang Chế độ đơn giản" (§4.2 "Start refused").
+     thử lại sau." — also for "Chơi lại" and "Chuyển sang Chế độ đơn giản". For the slow-device switch the simple run is
+     started **before** the 3D run is ended, so a 429 leaves the 3D run paused and untouched and the message appears in
+     `SlowDeviceDialog`, where "Tiếp tục chơi" stays available (§4.2 "Slow-device switch", analysis F24).
   6. **Outbox per status (AC-7.6, AC-7.7):** 2xx → done; no response / 5xx / 408 / 429 → retry ("Đang thử lại…"); 401 /
      403 → keep for the HV's next signed-in session; any other 4xx → dropped, "Không ghi nhận được kết quả lượt chơi này."
      (§4.2 "Outbox"; analysis F03).
-  7. **Simple-mode answer refused with a 4xx other than 408 / 429** (the run is no longer `active`, e.g. abandoned after
-     25 h): the run cannot continue, so S23 ends it and shows "Không ghi nhận được kết quả lượt chơi này." — the nearest
-     spec message (AC-7.6); AC-12.9's retry applies only to connection / system errors.
+  7. **Simple-mode answer refused with a 4xx other than 401 / 403 / 408 / 429** (400, 404, 409, 422 — the run is no
+     longer the caller's `active` simple run, e.g. abandoned after 25 h): the run cannot continue, so S23 ends it without
+     submitting a result and shows "Không ghi nhận được kết quả lượt chơi này." — the nearest spec message (AC-7.6).
+     AC-12.9's "Thử lại" covers connection / system errors: no response, 5xx, 408, 429 and 403 (Origin check — a system
+     fault for the HV's own request). 401 goes to the global sign-in handler (A01); the unsubmitted run is abandoned
+     (AC-6.7). Full table: §4.2 "Chế độ đơn giản" (analysis F29).
   8. **Wrong gate and the collision grace (AC-5.4, V26-31):** a wrong gate always costs 1 life, also inside the 2 s grace of
      AC-4.6; it neither starts nor extends that grace.
   9. **Simple-mode result body:** carries no answers (`answers: []`, `coins: 0`, `distance: null`); the server credits only
@@ -533,15 +591,25 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
   - `game.test.ts`: `vnDayKey` at 16:59:59Z / 17:00:00Z; `capCredit` (0, partial, exact, beyond); `maxQuestions3d` (14 s →
     0, 15 s → 1, 40 s → 2, 60 min → 144); `isTooFast` (1,499 ms → true, 1,500 ms → false); `checkRunPlausibility` table
     (each NFR-5 forgery → its reason, incl. `tooLong` at 3,600,001 ms, `tooManyQuestions` at 145 answers, `tooFast`,
-    `modeMismatch`, `endedInFuture`, `tooLate` at 24 h + 1 ms after the end and 25 h + 1 ms after the start; valid 3D and
+    `modeMismatch`, `endedInFuture`, `tooLate` at 25 h + 1 ms after the start and **not** at exactly 25 h (AC-7.11); valid 3D and
     simple runs → ok); request schemas accept 3,600,001 ms and 145 answers (they must reach plausibility) and refuse
     negative numbers and 1,001 answers; `applyRunStart` (120 starts in 60 min ok, 121st refused, the oldest leaving the
     window frees a slot); transitions as property-style loops over seeded random sequences of starts / credits (incl.
     the same run credited 2 – 5 times, interleaved with other runs, and "crashes" between the wallet write and the run
     write followed by a repeated settlement) / prunes / purchases / gifts: invariants of data-model §3 (balance ≥ 0,
     balance = Σ ledger, run credited exactly once, never lost while settling, day cap also for late settlements, item
-    once, debits = owned purchase prices, `openRuns` size ≤ starts of the last 25 h + settling) — validates AC-7.1, AC-7.2,
+    once, debits = owned purchase prices, `openRuns` size ≤ starts of the last 26 h + settling, and the boundary interleaving "accept ‖ prune" of data-model §3 never loses an accepted credit) — validates AC-7.1, AC-7.2,
     AC-7.5, AC-7.6, AC-7.9, AC-7.10, AC-8.1, AC-10.2, AC-10.8, NFR-4, NFR-5.
+  - `game.test.ts`, **boundary interleaving "accept ‖ prune"** (analysis F26; pure helpers, no clock seam needed —
+    times are inputs): a run started at `S` (`applyRunStart` with `startedAt = S`); a result checked at `a ∈ { S + 25 h −
+    1 ms, S + 25 h }` passes `checkRunPlausibility` (and at `S + 25 h + 1 ms` gets `tooLate`); a concurrent `settleStuck`
+    reads its clock `p` and `keep = ∅` **before** the acceptance (the run is still `active`), with `p ∈ { a, a + 59 min
+    59.999 s }`; then `pruneOpenRuns(state, { cutoff: p − 26 h, keep: ∅ })`, then the acceptance's `applyRunCredit` →
+    credited **exactly once** (the entry survived). Edge pins: `pruneOpenRuns` keeps an entry at exactly `startedAt =
+    cutoff` and drops it 1 ms earlier; an entry 26 h + 1 ms old not in `keep` is dropped, one in `keep` is kept. The seeded
+    property loop also interleaves prunes with acceptances under clock offsets `< 1 h` and asserts "never lost while
+    settling" (data-model §3 invariant 3). `applyRunStart` pins that the pushed `openRuns.startedAt` and `startTimes`
+    value both equal the input `startedAt` (precondition 1).
   - `store.test.ts`: 28 items, 21 / 7, sums 5,400 / 23,000, tab order, premium last per tab, every id drawable (exists in
     `chibi.ts`), every non-basic option priced, default prices in range, `STORE_PATH` / `WARDROBE_QUERY` / `WARDROBE_PATH`
     values — validates AC-9.1, AC-9.2, AC-9.6, AC-10.3, AC-14.2.
@@ -554,7 +622,7 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
   AC-1.5 and the T23–T27 entry of AC-14.1 are written now and marked "chờ 012" / "chờ 016" (§4.4 release order). QA
   preconditions via dev helpers: `POST /api/dev/session`, `POST /api/dev/game/vocabulary` (e.g. exactly 10 / 9 words,
   audio on / off), `POST /api/dev/game/wallet` (balance 1,250 / earnedToday 120 / owned items; invariants measured after
-  the returned `setAt` — data-model §4), `POST /api/dev/clock` (midnight, 24 h, 25 h), `DELETE /api/dev/throttles` not
+  the returned `setAt` — data-model §4), `POST /api/dev/clock` (midnight, 24 h, 25 h, 25 h + 1 min), `DELETE /api/dev/throttles` not
   needed (the hourly limit lives in the wallet; a fresh HV has a fresh limit).
   - **Chế độ đơn giản timing (AC-7.9):** the 1,5 s gap is measured on the **server** clock, so Playwright's page clock does
     not affect it. A real-pace UI run (each answer ≥ 1,5 s after the previous one) is credited; the `tooFast` case is an
@@ -576,13 +644,21 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
 ## 12. Deployment & Rollback
 
 - **Migrations:** none (new collections; indexes created by Mongoose at start). Expand-only.
-- **Build order:** 011's catalogue v2 (shared) lands before 017's shared task; 017's `GameWalletModule` lands before 011's
-  ownership check and conversion gifts; 011 binds `FIGURE_CONVERSION` in its conversion task.
+- **Build order:** 011's catalogue v2 (shared) lands before 017's shared task; 017's `GameWalletModule` (incl. the
+  `FIGURE_CONVERSION` token file, part 2) lands before 011's ownership check and conversion gifts; 011 binds
+  `FIGURE_CONVERSION` in its conversion task; 017's Store API injects it later (`@Optional()`).
 - **Release order (spec §10, V26-31 — analysis F04):** 011 and 017 are released **together** (011's save check needs
   `OwnedItems`), and **only after 012 and 016 are built**: 017 reaches `verified` once the "chờ 012" / "chờ 016" cases
   (AC-1.1, AC-1.5, the T23–T27 entry of AC-14.1) pass on the integrated code, and production follows. Until then 011 +
   017 live on the feature branch / staging with the dev stand-in vocabulary. Recorded in the Handoff of `progress.md` and
   in `docs/steering/decisions.md` V26-31.
+- **Release gates (all three, for the joint 011 + 017 release — analysis F30; the same list is in 011 plan §12):**
+  1. **008 V26-29 approved** (handheld items not drawn in `champion` / `clap`, skin / outfit on S09 — 011 plan §4.5).
+  2. **008 and 006 saved scripts replay green** on the release candidate (`node .sdd/scripts/sdd.mjs run test:modules --
+     008` and `… -- 006`; 011 plan §11).
+  3. **012 and 016 built**, and 017's "chờ 012" / "chờ 016" cases pass — only then is 017 `verified` and released to
+     production; 011 ships with 017, so the same gate holds for 011.
+  The Handoff (`progress.md`) lists the three gates and their state.
 - **Feature flag:** none (the release order above replaces it). Defensive behaviour if 017 were ever deployed before 016
   binds the vocabulary port: S22 shows the AC-2.5 message (Store, history and T28 work).
 - **Config / secrets:** none.
@@ -599,7 +675,7 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
 | 011 ↔ 017 coupling (shared catalogue, figure drawing, ownership) causes edit collisions or a broken build | Medium | High | Ownership table §4.3, strict order of the five steps, `store.test.ts` cross-check, ports in contracts/ports.ts |
 | Mid-range phones miss 30 fps | Medium | Medium | Low-poly, instancing, pixel-ratio cap, no shadows; watchdog → Chế độ đơn giản; measure on device early (first 3D task ends with a device check) |
 | Modified client or script farms xu | Medium | Low | 3D: server grading + time bounds (incl. active time ≤ time since start); Chế độ đơn giản: no answer key on the device, server-graded answers, ≥ 1,5 s per answer (AC-7.9, AC-12.8); 300 xu / day cap; 120 starts / h; logged rejection reasons. Residual (reaching the daily cap by script) accepted by the spec's metric (ADR-0010) |
-| Lost or double xu on crashes / retries | Low | High | ADR-0009 (CAS; `openRuns` removed in the credit write; accepted results `settling` until settled — repeatable via same `submissionId` and `settleStuck`; deterministic ledger ids; outbox), foundation property tests with injected crashes, QA concurrency cases |
+| Lost or double xu on crashes / retries | Low | High | ADR-0009 (CAS; `openRuns` removed in the credit write; accepted results `settling` until settled — repeatable via same `submissionId` and `settleStuck`; deterministic ledger ids; outbox; one `startedAt` per run and a 26 h prune age against the 25 h acceptance window, so an acceptance racing a prune keeps its entry — F26), foundation property tests with injected crashes and the boundary "accept ‖ prune" interleaving, QA concurrency cases |
 | Simple mode unusable on a flaky connection (one request per answer) | Medium | Low | AC-12.9 "Thử lại" resends the same answer; idempotent per answer index; 3D remains fully offline-capable |
 | CAS contention on bursty parallel purchases | Low | Low | 8 jittered attempts; failure is safe ("Chưa mua được") |
 | Audio autoplay refused (iOS Safari) | Medium | Low | Prime on the "Chơi" gesture; fallback to meaning variant (AC-5.6) |
@@ -620,7 +696,7 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
 
 - [ADR-0009](../../docs/adr/0009-xu-wallet-single-document-cas.md) — Xu wallet integrity without multi-document
   transactions: one wallet document per HV, compare-and-set writes, `openRuns` removed in the credit write, ledger outbox
-  (proposed; revised 2026-11-02 for analysis F01 / F07 / F23).
+  (proposed; revised 2026-11-02 for analysis F01 / F07 / F23, and for round-2 F26: prune age 26 h, one `startedAt`).
 - [ADR-0010](../../docs/adr/0010-chibi-runner-game-architecture.md) — Chibi runner: client-simulated run on the existing
   three.js chibi pipeline, server-issued questions, plausibility-checked results; Chế độ đơn giản graded per answer by the
   server; `three` scope widened, no new dependency (proposed; revised 2026-11-02 for V26-31 / analysis F02, F03).

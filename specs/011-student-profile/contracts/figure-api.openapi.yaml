@@ -76,7 +76,7 @@ paths:
       x-acs: [AC-17.2, AC-17.3, AC-17.5]
       responses:
         '200':
-          description: OK — `{ figure: null, savedAt: null }`
+          description: 'OK — `{ figure: null, savedAt: null }`'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MyFigure' }
@@ -109,7 +109,8 @@ paths:
       summary: DEV/TEST ONLY — store a raw figure code for an HV (e.g. a legacy 10-character code), clearing figureGiftCode
       description: >
         Stands in for a save of the previous image (rollback / rolling deploy, data-model §5): the stored code is not
-        validated beyond its length and is not converted until the next batch or the HV's next own figure read.
+        validated beyond its length and is not converted until the next batch or the HV's next own figure read. This is
+        the only endpoint that clears `figureGiftCode` (analysis N3). Registered only with `devHelpers` (dev / test).
       operationId: devSetFigureCode
       x-roles: [public, dev/test only]
       x-status: new
@@ -132,6 +133,9 @@ paths:
   /dev/profile/convert-figures:
     post:
       summary: DEV/TEST ONLY — run the conversion-gift batch now (the same code as the boot run)
+      description: >
+        Runs `FigureConversion.runBatch()` and returns its summary. It clears no marker: converted rows get
+        `figureGiftCode = figure`, so a second call reports `scanned: 0` (data-model §5 invariant 3; analysis N3).
       operationId: devConvertFigures
       x-roles: [public, dev/test only]
       x-status: new
@@ -149,6 +153,37 @@ paths:
                   converted: { type: integer, minimum: 0, description: rows marked (figureGiftCode set to the converted code), unreadable ones included }
                   unreadable: { type: integer, minimum: 0, description: 'legacy codes that decode to null — marked, nothing granted' }
                   granted: { type: integer, minimum: 0, description: item ownerships newly recorded }
+
+  /dev/profile/{userId}:
+    get:
+      summary: DEV/TEST ONLY — what is stored for an HV (existing QA helper, now also returns figureGiftCode)
+      description: >
+        Existing helper of the first 011 plan (TC-006, TC-035), registered only with `devHelpers`. Rework: the response
+        also carries `figureGiftCode`, so QA can check the conversion marker (AC-19.1; analysis N3). A malformed id
+        answers `{ exists: false }` as before.
+      operationId: devStoredProfile
+      x-roles: [public, dev/test only]
+      x-status: rework (adds figureGiftCode)
+      x-acs: [AC-11.4, AC-18.3, AC-19.1]
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Stored profile facts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [exists]
+                properties:
+                  exists: { type: boolean }
+                  avatar: { type: [string, 'null'] }
+                  cover: { type: [string, 'null'] }
+                  figure: { type: [string, 'null'], description: stored code as is (legacy 10 or v2 13 characters) }
+                  figureGiftCode: { type: [string, 'null'], description: the legacy code last converted (data-model §5) }
 
 components:
   securitySchemes:

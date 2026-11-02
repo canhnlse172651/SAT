@@ -55,7 +55,8 @@ Chosen option: **1**.
 - **Server role:** `POST /game/runs` stores the run and a **content snapshot** of its question deck (AC-3.6) and returns it
   with the seed; `POST /game/runs/:id/result` rejects results outside the bounds of `GAME_RULES` (unknown / duplicate /
   out-of-order question, more answers than active time allows, > 2 coins per active second, > 60 min, distance above the
-  speed profile, active time longer than the wall-clock time since the start, too late) with a logged reason, then grades
+  speed profile, active time longer than the wall-clock time since the start, received more than 25 h after the server
+  start — AC-7.11, V26-32) with a logged reason, then grades
   and credits once (ADR-0009). The request schema is deliberately loose (any non-negative integer, up to 1,000 answers)
   so that these forgeries reach the plausibility check and get a 422 with a reason instead of a 400 (analysis F03).
 - **3D vs. Chế độ đơn giản (revised 2026-11-02, V26-31 / analysis F02):**
@@ -67,7 +68,11 @@ Chosen option: **1**.
     **server receive time**. An answer received less than 1,5 s after the run start (question 1) or after the previous
     answer is marked `tooFast`; the run continues normally and its result is refused at the end (422 `tooFast`, logged,
     AC-7.9). The result body of a simple run carries no answers; correctness comes only from the stored, server-graded
-    answers. A lost connection while an answer is graded keeps the question unanswered with "Thử lại" (AC-12.9).
+    answers. A lost connection or system error while an answer is graded (no response, 5xx, 408, 429, 403) keeps the
+    question unanswered with "Thử lại" (AC-12.9); 401 goes to sign-in; any other 4xx ends the run with the AC-7.6
+    message (017 plan §4.2, round-2 analysis F29).
+  - *Switching from a slow 3D run (AC-12.7):* the simple run is started **before** the 3D run is ended, so a refused
+    start (AC-7.10) leaves the paused 3D run untouched (round-2 analysis F24).
 - **What a cheater can still gain (corrected wording):** in 3D, a modified client knows every answer and can declare the
   maximum coin rate, but only within the time-based bounds (≤ 2 coins per active second, ≤ 1 question per 25 s of active
   time, active time ≤ wall-clock time since the start, ≤ 60 min); in Chế độ đơn giản a script must wait ≥ 1,5 s per answer
