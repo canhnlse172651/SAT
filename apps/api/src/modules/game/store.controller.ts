@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Roles } from '../../common/auth/decorators.js';
 import { StoreService } from './store.service.js';
@@ -12,5 +12,11 @@ export class StoreController {
   @Get()
   catalogue(@CurrentUser() p: AuthPrincipal) {
     return this.store.catalogue(p);
+  }
+
+  /** "Mua" confirmed (AC-10.2); the same requestId may be sent again (AC-10.8). */
+  @Post('purchases')
+  purchase(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
+    return this.store.purchase(p, body);
   }
 }
