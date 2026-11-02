@@ -14,7 +14,9 @@ Chinese questions by running through one of three gates; finished runs earn xu (
 
 - mid-range Android phone, ≥ 30 fps median, ≤ 100 ms input response, ≤ 3 MB first-play download (NFR-2, NFR-3);
 - the run continues offline and the result is sent later (AC-7.7); a closed tab abandons the run (AC-6.7);
-- xu must not be farmable with forged results (AC-7.5, AC-7.6, NFR-5);
+- xu must not be farmable with forged results (AC-7.5, AC-7.6, NFR-5); in Chế độ đơn giản the device must not receive a
+  question's correct answer before answering, the server grades every answer and each answer must come ≥ 1,5 s after the
+  start / previous answer (AC-7.9, AC-12.8, AC-12.9 — V26-31);
 - a "Chế độ đơn giản" without 3D (REQ-12); reduced motion; no WebGL;
 - the QA agent must be able to read the run state as text and drive a repeatable run with Playwright (spec §10).
 
@@ -51,22 +53,43 @@ Chosen option: **1**.
   one way through" and the empty band around gates (AC-4.4, AC-5.2), question timing on active time only. The same engine
   feeds the HUD, `data-game-state` (QA) and the result.
 - **Server role:** `POST /game/runs` stores the run and a **content snapshot** of its question deck (AC-3.6) and returns it
-  with the seed; `POST /game/runs/:id/result` grades the submitted choices against the stored deck and rejects results
-  outside the bounds of `GAME_RULES` (unknown / duplicate / out-of-order question, more answers than time allows, > 2
-  coins per active second, > 60 min, distance above the speed profile, too late) before crediting once (ADR-0009). The
-  correct answers are sent to the device (instant feedback offline is required); what a modified client can gain is
-  bounded by the time-based limits and the 300 xu daily cap.
+  with the seed; `POST /game/runs/:id/result` rejects results outside the bounds of `GAME_RULES` (unknown / duplicate /
+  out-of-order question, more answers than active time allows, > 2 coins per active second, > 60 min, distance above the
+  speed profile, active time longer than the wall-clock time since the start, too late) with a logged reason, then grades
+  and credits once (ADR-0009). The request schema is deliberately loose (any non-negative integer, up to 1,000 answers)
+  so that these forgeries reach the plausibility check and get a 422 with a reason instead of a 400 (analysis F03).
+- **3D vs. Chế độ đơn giản (revised 2026-11-02, V26-31 / analysis F02):**
+  - *3D:* the correct answers are sent to the device with the deck, because the gate turns green / red at once and the
+    run continues offline (AC-5.3, AC-5.4, AC-7.7). The server grades the submitted choices against its stored deck.
+  - *Chế độ đơn giản:* the start response carries only each question's prompt and the displayed option texts — no
+    correct index, no word details (AC-12.8). Each answer is sent to `POST /game/runs/:id/answers` and graded by the
+    server, which returns the correct option and the word for the feedback (AC-12.2) and stores the answer with its
+    **server receive time**. An answer received less than 1,5 s after the run start (question 1) or after the previous
+    answer is marked `tooFast`; the run continues normally and its result is refused at the end (422 `tooFast`, logged,
+    AC-7.9). The result body of a simple run carries no answers; correctness comes only from the stored, server-graded
+    answers. A lost connection while an answer is graded keeps the question unanswered with "Thử lại" (AC-12.9).
+- **What a cheater can still gain (corrected wording):** in 3D, a modified client knows every answer and can declare the
+  maximum coin rate, but only within the time-based bounds (≤ 2 coins per active second, ≤ 1 question per 25 s of active
+  time, active time ≤ wall-clock time since the start, ≤ 60 min); in Chế độ đơn giản a script must wait ≥ 1,5 s per answer
+  (≥ 15 s per 10-question run) and learns a correct answer only after answering, so it must first build an answer table
+  from the revealed feedback. In both modes the total is capped at 300 xu per HV per Vietnam day (AC-7.2) and run starts
+  at 120 per hour (AC-7.10). Reaching the daily cap by a script remains possible; the spec's metric for this goal is
+  "0 credits above the cap or from invalid results" (spec §2), which these rules enforce.
 - **No new dependency.** tech.md's `three` line is widened to "lazy-loaded 3D: S09 podium, S10 figure, S08 cheer, S22 –
   S24 game and Store".
 
 ### Consequences
 
-- Good: zero new packages; the 3D chunk is the existing `figure` chunk (136 KB gzip) plus the runner scene; works offline
-  after start; deterministic under Playwright's fake clock; xu farming bounded server-side.
-- Good: Chế độ đơn giản reuses the deck, grading and result path, with no 3D code loaded.
+- Good: zero new packages; the 3D chunk is the existing `figure` chunk (136 KB gzip) plus the runner scene; the 3D run
+  works offline after start; deterministic under Playwright's fake clock; xu farming bounded server-side (time bounds,
+  per-answer timing in Chế độ đơn giản, daily cap).
+- Good: Chế độ đơn giản reuses the deck and the result / credit path, with no 3D code loaded; its grading moves to the
+  server per answer, so the device never holds the answer key.
 - Bad: game feel (collisions, speed tuning) is hand-written and needs device testing; no physics niceties.
-- Bad: a determined cheater with a modified client can still answer every question correctly and collect the maximum
-  coin rate — capped at 300 xu per day by design (the spec's own anti-farming limit).
+- Bad: a determined cheater with a modified 3D client can still answer every question correctly and collect the maximum
+  coin rate within the time bounds — capped at 300 xu per day by design (the spec's own anti-farming limit).
+- Bad: Chế độ đơn giản needs a connection for every answer (one small request per question); offline it shows
+  "Chưa gửi được câu trả lời. Vui lòng thử lại." (AC-12.9). Accepted by V26-31.
 - Follow-up: if a later phase needs physics (ragdolls, slopes), a new ADR evaluates a physics engine then.
 
 ## Pros and Cons of the Options

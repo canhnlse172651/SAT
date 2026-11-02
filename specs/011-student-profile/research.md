@@ -49,9 +49,19 @@ have. REQ-1 – REQ-15 are built and unchanged; their research lives in the orig
   yet) are selected without a backfill. Source: [MongoDB — Query for Null or Missing Fields](https://www.mongodb.com/docs/manual/tutorial/query-for-null-fields/).
 - Legacy codes are recognisable by shape: exactly 10 base-36 characters (`/^[0-9a-z]{10}$/`); v2 codes have 13. A regex
   on an unindexed field scans the `profiles` collection once per boot — one row per HV who ever changed a photo or
-  figure (thousands at most); the conversion itself happens once per HV (the marker excludes it afterwards).
-- Single-document conditional update (`updateOne({ _id, figure: <code read> }, { $set: { figureGiftAt } })`) is atomic on
-  a standalone server; no transaction is needed (same constraint as 017's ADR-0009).
+  figure (thousands at most); the conversion itself happens once per HV and legacy code (the marker excludes it
+  afterwards).
+- Single-document conditional update (`updateOne({ _id, figure: <code read> }, { $set: { figureGiftCode: <code read> } })`)
+  is atomic on a standalone server; no transaction is needed (same constraint as 017's ADR-0009).
+- The marker is **per code** (`figureGiftCode = figure` once converted), so the selection compares two fields of the same
+  document: `find({ figure: /^[0-9a-z]{10}$/, $expr: { $ne: ['$figureGiftCode', '$figure'] } })`. `$expr` is allowed in
+  `find` and can compare fields of one document; a field-to-field comparison cannot use an index (a collection scan —
+  acceptable here, the scan is unindexed anyway). Source: [MongoDB — $expr](https://www.mongodb.com/docs/manual/reference/operator/query/expr/).
+  A missing `figureGiftCode` compares unequal to any string (BSON comparison order: missing / null sort before strings —
+  [MongoDB — Comparison/Sort Order](https://www.mongodb.com/docs/manual/reference/bson-type-comparison-order/)); the
+  per-row code check `figureGiftCode !== figure` in `convert` is the authority either way (data-model §5).
+- A per-row timestamp marker (first draft, analysis F4) would skip a row whose legacy code was replaced by another legacy
+  code after the mark (previous image during a rolling deploy or rollback) — hence the per-code marker.
 - 017's `OwnedItems.grantConversion` is idempotent (skips owned ids) and writes no ledger row (017 contracts/ports.ts,
   data-model §3) — safe to call again after a crash between "grant" and "mark".
 

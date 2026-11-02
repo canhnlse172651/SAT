@@ -46,9 +46,11 @@ the payload tiny (13 bytes), and needs no version table — the length is the ve
 - Option lists are append-only: Nón lá = hat index 6; Cờ / Thanh kiếm / Tấm bằng = accessory 6 / 7 / 8; `skin` and
   `outfit` are new lists. **Display order is not code order** — the spec's catalogue order for purchasable items comes from
   017's `STORE_ITEMS`; free choices (base, skin, hair, colours) display in code order.
-- `encodeFigure` writes the normal form (outfit "none" ⇒ `outfitColor` = `red`), always 13 characters. `decodeFigure`
-  accepts exactly 10 or 13 base-36 characters, validates the result against `figureSchema` (incl. the outfit rule), and
-  returns null otherwise (consumers draw the default figure, as today).
+- `encodeFigure` writes the figure as given — including colours hidden on the figure (top / bottom colours under an
+  outfit, the outfit colour while none is worn), which 011 keeps and saves (011 AC-16.7 / §8, V26-31) — always 13
+  characters. There is no normal form; equality for "Có thay đổi chưa lưu" ignores hidden colours (`figureEquals`).
+  `decodeFigure` accepts exactly 10 or 13 base-36 characters, validates the result against `figureSchema` (incl. the
+  outfit rule), and returns null otherwise (consumers draw the default figure, as today).
 - A v1 code decodes to `skin = light` ("Sáng" = today's drawing colour), `outfit = none`, `outfitColor = red`; it is not
   rewritten (the next save writes v2).
 - Option ids (`nonLa`, `dollDress`, `aoDai`, `flag`, `sword`, `diploma`, skin ids) are frozen from the first release —

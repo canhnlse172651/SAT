@@ -59,12 +59,16 @@ export interface ChibiOption<Id extends string = string> {
 export interface ChibiCatalogueV2 {
   CHIBI_COLORS: readonly ChibiOption<ChibiColor>[]; // 8, code order = display order
   CHIBI_SKINS: readonly ChibiOption<ChibiSkin>[]; // 6, code order = display order (AC-16.5)
-  /** label, colorLabel (hair "Màu tóc", top "Màu áo", bottom "Màu quần / váy", outfit "Màu bộ trang phục"), options in CODE order. */
+  /**
+   * label, colorLabel (hair "Màu tóc", top "Màu áo", bottom "Màu quần / váy", outfit "Màu bộ trang phục"), options in
+   * CODE order. Declared `as const` (checked with `satisfies` against this shape), as in v1, so the literal per-slot types
+   * — and the `'colorLabel' in slot` narrowing used by the V26-19 FigureSection until T019 — keep compiling.
+   */
   CHIBI_SLOTS: Record<ChibiSlot, { label: string; colorLabel?: string; options: readonly ChibiOption[] }>;
   WEARABLE_SLOTS: readonly WearableSlot[];
   /** Free basic outfit per wearable slot (§7): hat none, top tee, bottom shorts, outfit none, accessory none, shoes sneakers. */
   CHIBI_BASIC: Readonly<Record<WearableSlot, string>>;
-  /** Colour an outfit gets when first worn; the stored value while no outfit is worn ('red'). */
+  /** `outfitColor` ('red') of DEFAULT_FIGURE, STARTER_FIGURES and decoded v1 codes. Not a normal form (there is none). */
   OUTFIT_DEFAULT_COLOR: ChibiColor;
   DEFAULT_FIGURE: DrawableFigure;
   STARTER_FIGURES: Readonly<Record<ChibiBase, ChibiFigure>>;
@@ -74,7 +78,11 @@ export interface ChibiCatalogueV2 {
 export interface ChibiFunctionsV2 {
   /** Zod schema of ChibiFigure (strict + outfit rule). */
   figureSchema: z.ZodType<ChibiFigure>;
-  /** First refused group of a save body, or null when the body is a valid figure (AC-17.4, NFR-11). */
+  /**
+   * First refused group of a save body, or null when the body is a valid figure (AC-17.4, NFR-11). CHANGED from v1
+   * (which returned the group string): T009 updates its only caller, apps/api/src/modules/profile/figure.service.ts, to
+   * send `details { group, reason }` and log both (plan §4.7).
+   */
   figureRejection(input: unknown): { group: ChibiGroup; reason: 'invalid' | 'outfitConflict' } | null;
   /** `option !== CHIBI_BASIC[slot]` — purchasable in 017's Store. */
   isPurchasable(slot: WearableSlot, option: string): boolean;
@@ -82,9 +90,10 @@ export interface ChibiFunctionsV2 {
   skinLabel(skin: ChibiSkin): string;
   colorLabel(color: ChibiColor): string;
 
-  /** outfit none ⇒ outfitColor = OUTFIT_DEFAULT_COLOR. */
-  normalizeFigure<F extends DrawableFigure>(f: F): F;
-  /** AC-16.13, AC-16.20, AC-16.21; 017 AC-9.3 try-on. Returns a new normal-form figure. */
+  /**
+   * AC-16.13, AC-16.20, AC-16.21; 017 AC-9.3 try-on. Returns a new figure; never changes a colour (hidden colours are
+   * kept — data-model §2.2); an outfit is worn in the figure's current outfitColor.
+   */
   wear<F extends DrawableFigure>(f: F, slot: WearableSlot, option: string): F;
   /** AC-16.14: the slot back to its basic outfit. */
   takeOff<F extends DrawableFigure>(f: F, slot: WearableSlot): F;
@@ -92,12 +101,19 @@ export interface ChibiFunctionsV2 {
   isWorn(f: DrawableFigure, slot: WearableSlot, option: string): boolean;
   toggleWorn<F extends DrawableFigure>(f: F, slot: WearableSlot, option: string): F;
 
-  /** Always 13 characters, normal form. */
+  /** Always 13 characters; the figure as given, hidden colours included. */
   encodeFigure(f: ChibiFigure): string;
-  /** 13 (v2) or 10 (v1 → skin light, outfit none) characters; anything else / invalid → null. */
+  /**
+   * 13 (v2) or 10 (v1 → skin light, outfit none, outfitColor red) characters; anything else, an index out of range or a
+   * result failing figureSchema → null (drawn as the default figure; the conversion grants nothing for it — data-model §5).
+   */
   decodeFigure(code: string): ChibiFigure | null;
+  /** Exactly 10 characters of [0-9a-z] (the shape test; the code may still decode to null). */
   isLegacyFigureCode(code: string): boolean;
-  /** Equality of normal forms (AC-16.7). */
+  /**
+   * AC-16.7 (V26-31): same outfit and every other field equal, ignoring colours hidden on the figure — topColor /
+   * bottomColor when both wear an outfit, outfitColor when neither does.
+   */
   figureEquals(a: DrawableFigure, b: DrawableFigure): boolean;
   /** NFR-10 text alternative (data-model §2.5). */
   describeFigure(f: DrawableFigure): string;
@@ -113,10 +129,17 @@ export interface ChibiFunctionsV2 {
  * Web (011-owned, apps/web/src/features/chibi):
  *   buildFigure(palette, ramp, figure: DrawableFigure, { pose, medal?, phase?, lowDetail? })  — draws skin, outfit and
  *     every v2 item; handheld accessories (wand, flag, sword, diploma) are not drawn in the 'champion' and 'clap' poses.
+ *     That handheld rule is 008's decision (008 §8, V26-29, `clarified`); it must be approved before 011 + 017 are
+ *     released, and if 008 decides otherwise the HANDHELD rule in figure.ts follows 008 (plan §4.5).
  *   readChibiPalette(el) — adds `skins: Record<ChibiSkin, Color>` from the `--skin-*` tokens.
  *   <ItemArt itemId={StoreItemId} size?={number} />  — inline SVG picture of one purchasable item, aria-hidden (the tile
  *     carries the name); used by 011's "Trang bị của tôi", 017's S24 and T28.
  *   mountPreview(host, figure, { animate, interactive }) — `interactive: false` = no drag (S10 area); handle gains
  *     `setRunning(on: boolean)`.
+ *
+ * Web paths shared with 017 (no literal strings in 011's code): the S10 modal link (`/hv/ho-so?hop=nhan-vat`, query
+ * `hop=nhan-vat`) and the S24 Store path (`/tu-hoc/cua-hang`) come from `WARDROBE_PATH` / `WARDROBE_QUERY` /
+ * `STORE_PATH` in @sat/shared store.ts, created by 017's store-contract task (017 contracts/ports.ts §4). 011 keeps `?hop=nhan-vat` in the URL while the modal is open and removes
+ * it when the modal closes (plan §4.3).
  */
 export {};

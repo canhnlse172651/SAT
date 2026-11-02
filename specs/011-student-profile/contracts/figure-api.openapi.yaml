@@ -22,7 +22,8 @@ paths:
       x-status: exists (response shape reworked to Figure v2)
       x-acs: [AC-16.1, AC-16.19, AC-17.8, AC-18.1, AC-19.2]
       description: >
-        Before answering, a not-yet-converted legacy figure of the caller is converted (AC-19.1 safety net, ADR-0012).
+        Before answering, the caller's legacy figure is converted if its code was not converted yet (`figureGiftCode ≠
+        figure`; AC-19.1 safety net, ADR-0012, data-model §5).
         Also read by 006's S08 cheering chibi (own figure only).
       responses:
         '200':
@@ -45,7 +46,7 @@ paths:
             schema: { $ref: '#/components/schemas/Figure' }
       responses:
         '200':
-          description: Saved; the stored normal form is returned
+          description: Saved; the stored figure is returned exactly as sent (hidden colours included, no normalisation)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MyFigure' }
@@ -92,7 +93,8 @@ paths:
       x-acs: [AC-16.12, AC-16.15, AC-17.10, AC-18.5]
       description: >
         Reads 017's `OwnedItems.list` for the session's HV (never another HV's). Fresh on every modal opening (an item bought
-        in another tab appears at the next opening). Converts a not-yet-converted legacy figure first (ADR-0012).
+        in another tab appears at the next opening). Converts the caller's legacy figure first if its code was not
+        converted yet (ADR-0012).
       responses:
         '200':
           description: OK
@@ -104,7 +106,10 @@ paths:
 
   /dev/profile/figure:
     post:
-      summary: DEV/TEST ONLY — store a raw figure code for an HV (e.g. a legacy 10-character code), clearing figureGiftAt
+      summary: DEV/TEST ONLY — store a raw figure code for an HV (e.g. a legacy 10-character code), clearing figureGiftCode
+      description: >
+        Stands in for a save of the previous image (rollback / rolling deploy, data-model §5): the stored code is not
+        validated beyond its length and is not converted until the next batch or the HV's next own figure read.
       operationId: devSetFigureCode
       x-roles: [public, dev/test only]
       x-status: new
@@ -138,10 +143,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [scanned, converted, granted]
+                required: [scanned, converted, unreadable, granted]
                 properties:
-                  scanned: { type: integer, minimum: 0 }
-                  converted: { type: integer, minimum: 0, description: rows marked with figureGiftAt }
+                  scanned: { type: integer, minimum: 0, description: 'rows selected (legacy code and figureGiftCode ≠ figure)' }
+                  converted: { type: integer, minimum: 0, description: rows marked (figureGiftCode set to the converted code), unreadable ones included }
+                  unreadable: { type: integer, minimum: 0, description: 'legacy codes that decode to null — marked, nothing granted' }
                   granted: { type: integer, minimum: 0, description: item ownerships newly recorded }
 
 components:

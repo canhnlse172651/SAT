@@ -16,9 +16,12 @@ paths:
   /game:
     get:
       summary: S22 data — wallet summary, levels, own figure (HV)
+      description: >
+        Runs `settleStuck` for the caller first (settles the HV's `settling` runs, abandons own runs older than 25 h
+        without a result, prunes `openRuns` — data-model §3), so the balance shown includes every accepted result.
       operationId: getGameHome
       x-roles: [HV]
-      x-acs: [AC-2.1, AC-2.2, AC-2.5, AC-2.6, AC-7.4, AC-8.2]
+      x-acs: [AC-2.1, AC-2.2, AC-2.5, AC-2.6, AC-7.4, AC-8.2, AC-8.3]
       responses:
         '200':
           description: OK
@@ -30,9 +33,13 @@ paths:
   /game/runs:
     post:
       summary: Start a run (3D or simple) — issues the question deck and the track seed (HV)
+      description: >
+        Runs `settleStuck` first. Then one wallet write (hourly start limit, run id into `openRuns`, `lastLevel`),
+        then the run document. 3D runs receive full questions (with `correct`); simple runs receive `SimpleQuestion`s
+        without any answer information (AC-12.8).
       operationId: startRun
       x-roles: [HV]
-      x-acs: [AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.1, AC-12.1, NFR-5]
+      x-acs: [AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.1, AC-7.10, AC-12.1, AC-12.8, NFR-5]
       requestBody:
         required: true
         content:
@@ -52,21 +59,68 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '429':
-          description: RATE_LIMITED — more than 120 starts in the last hour (NFR-5)
+          description: >
+            RATE_LIMITED — 120 starts already in the last 60 minutes (AC-7.10, NFR-5). UI stays on the current screen
+            (S22, the result panel's "Chơi lại", the slow-device dialog's "Chuyển sang Chế độ đơn giản") and shows
+            exactly "Bạn đã bắt đầu quá nhiều lượt trong một giờ. Vui lòng thử lại sau."
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+
+  /game/runs/{runId}/answers:
+    post:
+      summary: Chế độ đơn giản — submit one answer; the server grades it and records its receive time (HV)
+      description: >
+        Only for `simple` runs in status `active`. Answers are accepted in order (`i` = number of answers stored so
+        far) and once per index; a retry of an index already stored (same `answerId` after a lost response, AC-12.9)
+        returns the stored grading unchanged. The server stores `receivedAt` and marks the answer `tooFast` when it
+        arrives less than 1,500 ms after the run start (i = 0) or after the previous answer — this is NOT revealed
+        here; the run continues and its result is refused at the end (AC-7.9). Correctness is decided only here
+        (AC-12.8).
+      operationId: submitSimpleAnswer
+      x-roles: [HV]
+      x-acs: [AC-7.9, AC-12.2, AC-12.8, AC-12.9, NFR-5]
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnswerRequest' }
+      responses:
+        '200':
+          description: Graded (or the stored grading of a retried index)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnswerGraded' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422':
+          description: >
+            RUN_REJECTED — details.reason one of notActive (run ended / rejected / abandoned), modeMismatch (3D run),
+            outOfOrder (i skips an unanswered question), unknownQuestion (i ≥ 10). UI: the run cannot continue → the
+            "Kết thúc lượt" panel with "Không ghi nhận được kết quả lượt chơi này."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 
   /game/runs/{runId}/result:
     post:
       summary: Submit the result of an ended run; credits xu exactly once (HV)
       description: >
-        Idempotent per `submissionId`: a resend of the same submission returns the stored outcome with
-        `replayed: true` and changes nothing (AC-7.7). Any other result for a run that is not `active` is refused
-        (AC-7.6). Implausible results are refused and the run becomes `rejected` (AC-7.5, AC-7.6, NFR-5).
+        Run `active` → plausibility (incl. simple-mode `tooFast` answers and answers in a simple-mode body) → on
+        failure the run becomes `rejected` (422, reason logged); otherwise the result is accepted (`active → settling`,
+        first `submissionId` wins) and settled (credit removes the run from `openRuns` in the same wallet write, then
+        `settling → ended`). Run `settling` + same `submissionId` → the settlement is repeated (a no-op in the wallet if
+        it already happened) and the outcome returned. Run `ended` + same `submissionId` → stored outcome,
+        `replayed: true`, nothing changes (AC-7.7). Any other submission for a run that is not `active` → 422
+        notActive (AC-7.6). Device outbox rule (plan §4.2): 2xx → drop the entry; 401 / 403 / 408 / 429, 5xx or no
+        response → keep and retry; any other 4xx → drop and show "Không ghi nhận được kết quả lượt chơi này."
       operationId: submitRunResult
       x-roles: [HV]
-      x-acs: [AC-6.3, AC-6.4, AC-7.1, AC-7.2, AC-7.3, AC-7.5, AC-7.6, AC-7.7, AC-12.4, NFR-4, NFR-5]
+      x-acs: [AC-6.3, AC-6.4, AC-7.1, AC-7.2, AC-7.3, AC-7.5, AC-7.6, AC-7.7, AC-7.9, AC-12.4, AC-12.8, NFR-4, NFR-5, NFR-9]
       parameters:
         - $ref: '#/components/parameters/RunId'
       requestBody:
@@ -84,12 +138,16 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '422':
           description: >
-            RUN_REJECTED — details.reason one of notActive, tooLong, tooManyCoins, tooFarDistance, unknownQuestion,
-            duplicateAnswer, outOfOrder, tooManyQuestions, endedInFuture, tooLate, modeMismatch. UI: "Không ghi nhận
-            được kết quả lượt chơi này."
+            RUN_REJECTED — details.reason one of notActive, tooLong (activeMs > 3,600,000), tooManyCoins,
+            tooFarDistance, unknownQuestion, duplicateAnswer, outOfOrder, tooManyQuestions (more answers than the deck
+            or than maxQuestions3d(activeMs)), tooFast (simple run with an answer < 1,5 s — AC-7.9), endedInFuture
+            (activeMs longer than the time since the start), tooLate (> 24 h after the end or > 25 h after the start),
+            modeMismatch (simple-mode body with answers / coins / distance, or 3D body with distance null). Logged as
+            `game.run.rejected { runId, reason }`. UI: "Không ghi nhận được kết quả lượt chơi này."
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 
   /game/transactions:
     get:
@@ -110,10 +168,14 @@ paths:
                     type: array
                     maxItems: 100
                     items: { $ref: '#/components/schemas/CoinTransaction' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /store:
     get:
       summary: S24 catalogue with the workspace prices, owned flags, balance, own figure (HV)
+      description: >
+        Runs `settleStuck` and, when 011 binds it, `FIGURE_CONVERSION.ensureConverted` for the caller first
+        (contracts/ports.ts §5), so an item the HV wears from before V26-25 shows "Đã sở hữu".
       operationId: getStore
       x-roles: [HV]
       x-acs: [AC-9.1, AC-9.2, AC-9.6, AC-16.1, AC-16.2]
@@ -123,13 +185,16 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/StoreCatalogue' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /store/purchases:
     post:
       summary: Buy one item at the price the HV confirmed (HV)
       description: >
-        One atomic wallet update: debit + ownership. Idempotent per `requestId` (AC-10.8). `price` must equal the
-        current workspace price (AC-10.7, AC-16.3).
+        Order of checks: (1) the wallet already holds an owned entry with this `requestId` → 201 replay (before any
+        price check — analysis F07); (2) `itemId` not in the catalogue or `price` ≠ current workspace price → 409
+        PRICE_CHANGED; (3) one atomic wallet update: debit + ownership (`applyPurchase`, which repeats the `requestId`
+        check for concurrent retries). Idempotent per `requestId` (AC-10.8).
       operationId: buyItem
       x-roles: [HV]
       x-acs: [AC-10.2, AC-10.5, AC-10.6, AC-10.7, AC-10.8, AC-10.9, AC-16.1, AC-16.3, NFR-4, NFR-5]
@@ -145,11 +210,17 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PurchaseOutcome' }
         '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: >
             INSUFFICIENT_COINS (details.balance) → "Bạn không đủ xu để mua món này." · ALREADY_OWNED → "Bạn đã sở hữu
             món này." · PRICE_CHANGED (details.price = current price, or null when the item is not sold) → "Món này
             không còn bán hoặc đã đổi giá. Vui lòng tải lại Cửa hàng."
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: INTERNAL — compare-and-set attempts exhausted, nothing changed → "Chưa mua được. Vui lòng thử lại." (AC-10.9)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -277,6 +348,11 @@ paths:
   /dev/game/wallet:
     post:
       summary: DEV/TEST ONLY — set the caller's (HV) balance / today's earnings / owned items for QA preconditions
+      description: >
+        Not registered in production (AC-7.8). Sets `balance` directly and writes NO ledger row; `owned` ids not yet
+        owned are added with source `conversion` (price null, requestId null); `openRuns`, `startTimes` and `pending`
+        are untouched. QA measures the money invariants (data-model §3, invariants 2 and 5) only over operations after
+        the returned `setAt`, starting from the returned balance (analysis F13).
       operationId: devSetWallet
       x-roles: [HV]
       requestBody:
@@ -290,9 +366,18 @@ paths:
                 balance: { type: integer, minimum: 0 }
                 earnedToday: { type: integer, minimum: 0, maximum: 300 }
                 best: { type: [integer, 'null'], minimum: 0 }
-                owned: { type: array, items: { type: string } }
+                owned: { type: array, maxItems: 28, items: { type: string } }
       responses:
-        '200': { description: 'the wallet summary' }
+        '200':
+          description: The wallet summary and the time from which invariants are measured
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [wallet, setAt]
+                properties:
+                  wallet: { $ref: '#/components/schemas/Wallet' }
+                  setAt: { type: string, format: date-time }
 
 components:
   securitySchemes:
@@ -321,6 +406,14 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
     ValidationError:
       description: VALIDATION_ERROR
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unavailable:
+      description: >
+        INTERNAL — the wallet compare-and-set attempts were exhausted (ADR-0009); nothing changed. Start → the start
+        failed (HV stays on the screen and may try again); answer → AC-12.9 "Thử lại"; result → the device outbox
+        retries (the run stays `active` or `settling`).
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -379,7 +472,57 @@ components:
         mode: { type: string, enum: ['3d', simple] }
         level: { $ref: '#/components/schemas/HskBand' }
         sound: { type: boolean, description: 'false → no "Nghe → Chữ Hán" questions (AC-3.5)' }
+    SimpleQuestion:
+      description: >
+        Chế độ đơn giản (AC-12.8): nothing identifies the correct option before the HV answers. `prompt` carries only
+        the fields of the type — meaningToHanzi: meaning; hanziToPinyin: hanzi; listenToHanzi: audioUrl + meaning (the
+        meaning is shown only when the audio cannot play, reported as variant "meaning"). `options` are the displayed
+        texts only (Chữ Hán, or pinyin for hanziToPinyin).
+      type: object
+      additionalProperties: false
+      required: [i, type, prompt, options]
+      properties:
+        i: { type: integer, minimum: 0, maximum: 9 }
+        type: { type: string, enum: [meaningToHanzi, hanziToPinyin, listenToHanzi] }
+        prompt:
+          type: object
+          additionalProperties: false
+          required: [meaning, hanzi, audioUrl]
+          properties:
+            meaning: { type: [string, 'null'] }
+            hanzi: { type: [string, 'null'] }
+            audioUrl: { type: [string, 'null'] }
+        options:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string }
+    AnswerRequest:
+      type: object
+      additionalProperties: false
+      required: [i, choice, answerId]
+      properties:
+        i: { type: integer, minimum: 0, maximum: 1000 }
+        choice: { type: integer, minimum: 0, maximum: 2 }
+        variant: { type: string, enum: [listen, meaning], description: 'listening question shown as meaning (audio failed)' }
+        answerId: { type: string, format: uuid, description: 'one per chosen answer; reused by "Thử lại" (AC-12.9)' }
+    AnswerGraded:
+      type: object
+      required: [i, correct, correctIndex, word]
+      properties:
+        i: { type: integer }
+        correct: { type: boolean, description: '"Đúng! +5 xu" or the word line (AC-12.2)' }
+        correctIndex: { type: integer, minimum: 0, maximum: 2 }
+        word:
+          type: object
+          required: [hanzi, pinyin, meaning, audioUrl]
+          properties:
+            hanzi: { type: string }
+            pinyin: { type: string }
+            meaning: { type: string }
+            audioUrl: { type: [string, 'null'] }
     Question:
+      description: 3D runs only (instant gate feedback offline — ADR-0010).
       type: object
       required: [i, type, options, correct, word]
       properties:
@@ -414,29 +557,39 @@ components:
         seed: { type: integer, minimum: 0, maximum: 4294967295 }
         startedAt: { type: string, format: date-time }
         questions:
+          description: 'mode 3d → Question (≤ 144); mode simple → SimpleQuestion (10)'
           type: array
           maxItems: 144
-          items: { $ref: '#/components/schemas/Question' }
+          items:
+            oneOf:
+              - { $ref: '#/components/schemas/Question' }
+              - { $ref: '#/components/schemas/SimpleQuestion' }
     RunResultRequest:
+      description: >
+        Bounds are deliberately loose (analysis F03): values beyond the game rules (activeMs > 60 min, more answers than
+        time allows, too many coins) pass validation and are refused by the plausibility check with 422 and a logged
+        reason. Only structurally impossible bodies get 400 (negative or non-integer numbers, more than 1,000 answers,
+        unknown fields).
       type: object
       additionalProperties: false
       required: [submissionId, endedAt, activeMs, coins, distance, answers, endReason]
       properties:
         submissionId: { type: string, format: uuid }
         endedAt: { type: string, format: date-time, description: 'device time of the end; clamped server-side' }
-        activeMs: { type: integer, minimum: 0, maximum: 3600000, description: 'running time without pauses' }
-        coins: { type: integer, minimum: 0, description: '3D only; 0 in simple mode' }
-        distance: { type: [integer, 'null'], minimum: 0, description: 'metres, 3D only; null in simple mode' }
+        activeMs: { type: integer, minimum: 0, maximum: 9007199254740991, description: 'running time without pauses; > 3,600,000 → 422 tooLong' }
+        coins: { type: integer, minimum: 0, maximum: 9007199254740991, description: '3D only; 0 in simple mode' }
+        distance: { type: [integer, 'null'], minimum: 0, maximum: 9007199254740991, description: 'metres, 3D only; null in simple mode' }
         endReason: { type: string, enum: [lives, ended, slowSwitch, simpleDone] }
         answers:
+          description: '3D: the gates passed, in order. Simple mode: must be empty — answers were graded one by one (AC-12.8); a non-empty list → 422 modeMismatch'
           type: array
-          maxItems: 144
+          maxItems: 1000
           items:
             type: object
             additionalProperties: false
             required: [i, choice]
             properties:
-              i: { type: integer, minimum: 0 }
+              i: { type: integer, minimum: 0, maximum: 1000 }
               choice: { type: integer, minimum: 0, maximum: 2 }
               variant: { type: string, enum: [listen, meaning], description: 'listening question shown as meaning (AC-3.5, AC-5.6)' }
     RunOutcome:

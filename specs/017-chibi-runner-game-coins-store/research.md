@@ -86,13 +86,31 @@ Findings that the plan relies on. Each item: question → finding → consequenc
   `DevClassExams` over `dev_class_links`), and in production an empty source (every level "Chưa đủ từ", AC-2.5).
 - **012 S13** (`draft`): 012's spec already lists the fifth card "Trò chơi" with 017's wording (012 AC-2.1, AC-2.4,
   AC-2.9). 017 does not build S13; it exports the card text constant.
-- **016 nav** (`draft`): 016 AC-1.1 lists five entries; V26-28 adds "Giá Cửa hàng" as the sixth. The GV sidebar item
-  "Kho tự học" (`/gv/kho-tu-hoc`, `end: false`) already highlights for any `/gv/kho-tu-hoc/*` path.
+- **016 nav** (`draft`): 016 AC-1.1 lists six entries, the sixth being "Giá Cửa hàng" (T28, module 017) — added by V26-29
+  (re-checked 2026-11-02, analysis F06). The GV sidebar item "Kho tự học" (`/gv/kho-tu-hoc`, `end: false`) already
+  highlights for any `/gv/kho-tu-hoc/*` path.
+- **Release order** (V26-31, spec §10): 011 + 017 are built and QA'd first on the dev stand-in; 017 is `verified` and
+  released only after 012 + 016 (plan §4.4, §12).
 - **011** (`approved`, built before V26-25): `packages/shared/src/chibi.ts` has 7 groups, no skin colour, no "Bộ trang
   phục", no premium items; the figure is stored as a 10-character base-36 code whose digits are **indexes into the option
   lists** — so options can only be **appended** (re-ordering would change every saved figure). `FiguresReader` /
   `ProfilePurge` live in the global `ProfileFiguresModule`; 003's `ClassStudentLinks.onStudentDeleted` calls
   `ProfilePurge` — the purge chain 017 joins.
+
+## R8. Remediation after `/sdd-analyze` (2026-11-02) — facts checked in the repo
+
+- **Answer timing (AC-7.9):** time is measured with the API's `CLOCK` port at receipt (`clock.now()`), never with a device
+  timestamp. Playwright's `page.clock` fakes only the browser (research R4), so it cannot make a real answer "too fast"
+  or "slow enough"; `POST /api/dev/clock { advanceMs }` moves the server clock forward only. Hence: boundary cases
+  (1,499 / 1,500 ms) are unit cases of the pure `isTooFast`; QA's `tooFast` case sends two answers back to back.
+- **Body size:** `apps/api/src/app.ts` keeps the default JSON limit at 100 kB; 1,000 answers of `{ i, choice, variant }`
+  are ≈ 40 kB, so the loosened result schema (≤ 1,000 answers) stays below it.
+- **Optional injection:** `@Optional() @Inject(TOKEN)` is already used for cross-module hooks (`STEP_HOOKS` in
+  `modules/curriculum/ai-replace.service.ts`, `DEV_EMAIL_OPTIONS` in `common/ports/email.ts`) — the pattern used for
+  `FIGURE_CONVERSION`.
+- **Hermetic server for the NFR-10 script:** `tests/e2e/server.mjs` listens on `PORT` (default 4173) with
+  `APP_ORIGIN = http://127.0.0.1:<port>`; the load script sends that `Origin` for writes.
+- **016 / 012 status:** both specs are still `draft`; 016 AC-1.1 already contains "Giá Cửa hàng" (T28).
 
 ## R7. Existing building blocks reused
 
@@ -103,7 +121,7 @@ Findings that the plan relies on. Each item: question → finding → consequenc
 | HV on T28 → S01 | area `gv` |
 | Leave-with-unsaved prompt (AC-15.4), back-button pause (AC-6.1) | React Router `useBlocker` (precedent: `CreateClassPage`, `ExamEditorPage`) |
 | Concurrent-edit 409 with `updatedAt` (AC-14.6) | `updateWithVersion` (`common/persistence/version.ts`) |
-| Per-HV hourly limit (NFR-5) | count of the HV's runs in the last hour on an index (no new throttle table) |
+| Per-HV hourly limit (AC-7.10, NFR-5) | start times of the last 60 min kept in the wallet and checked in the start's compare-and-set (exact under parallel starts; no new throttle table) |
 | VN day boundaries (AC-7.2) | `toVnParts`, `startOfVnDay` (`@sat/shared` time) |
 | "1.250 xu" (AC-8.2) | `formatNumber(v)` |
 | Reduced motion | `usePrefersReducedMotion` (`lib/use-media-query.ts`) |

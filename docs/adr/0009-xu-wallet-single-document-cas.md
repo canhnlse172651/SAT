@@ -32,8 +32,9 @@ Mongoose 9 rejects update pipelines unless opted in per query (research R1, R2).
 ## Considered Options
 
 1. **One wallet document per HV holding everything that must change together (balance, per-day earnings, owned items,
-   record, recently credited runs, not-yet-copied ledger rows); every change is a version-guarded compare-and-set of
-   that one document; the ledger collection is filled from an outbox array inside the wallet.**
+   record, runs that may still be credited, recent start times, not-yet-copied ledger rows); every change is a
+   version-guarded compare-and-set of that one document; the ledger collection is filled from an outbox array inside the
+   wallet.**
 2. Multi-document transactions (wallet + ledger + ownership + run) — requires switching every environment to a
    (single-node) replica set.
 3. Ledger as the source of truth (balance = sum of entries) with unique keys — the "balance ≥ price" check of a
@@ -45,16 +46,30 @@ Mongoose 9 rejects update pipelines unless opted in per query (research R1, R2).
 ## Decision Outcome
 
 Chosen option: **1**, because single-document writes are atomic on every MongoDB deployment, the whole state needed for
-each rule (balance + cap of the run's end day + owned items) is in that document, and the transitions are pure functions
-(`credit`, `purchase`, `grantConversion`) that the foundation tests can cover exhaustively.
+each rule (balance + cap of the run's end day + owned items + runs still creditable + hourly starts) is in that document,
+and the transitions are pure functions over a Mongoose-free state (`applyRunStart`, `applyRunCredit`, `applyPurchase`,
+`applyConversionGifts`, `pruneOpenRuns` in `@sat/shared` `game.ts`) that the foundation tests can cover exhaustively.
 
 - **Compare-and-set:** read → pure transition → `updateOne({ _id, version }, { $set, $inc: { version: 1 } })`; 0 matched →
-  re-read, retry with jitter (bounded, 8 attempts); exhausted → 503 → the UI's "Chưa mua được. Vui lòng thử lại."
-  (AC-10.9) with nothing changed. A generic helper `casUpdate` goes to `apps/api/src/common/persistence/` (foundation,
+  re-read, retry with jitter (bounded, 8 attempts); exhausted → 503 with nothing changed → for a purchase the UI's "Chưa
+  mua được. Vui lòng thử lại." (AC-10.9); for a run result the device outbox retries (the run stays `settling`, see below). A generic helper `casUpdate` goes to `apps/api/src/common/persistence/` (foundation,
   test-first, with a concurrency test on an in-memory MongoDB).
-- **Exactly once:** a run moves `active → ended` once; the wallet also remembers the last 200 credited run ids, so a
-  credit re-applied after a crash is a no-op. A resend of the same `submissionId` returns the stored outcome. A purchase
-  carries a client `requestId`; the owned entry stores it, so a retried request returns the original success.
+- **Exactly once, never lost (revised 2026-11-02 after `/sdd-analyze` F01):** the wallet holds the runs that **may still
+  be credited** (`openRuns`): a run id is pushed there by the run-start write, and the credit transition removes it **in
+  the same atomic write** that adds the xu. A second credit of the same run therefore finds it absent and is a no-op —
+  there is no bounded "recently credited" memory that could forget a run. Accepting a result is a separate conditional
+  write on the run (`active → settling`, first `submissionId` wins, result and VN end day fixed); the settlement (credit,
+  then `settling → ended` with the outcome) can be repeated any number of times: by the same request, by a resend of the
+  same `submissionId`, and by `settleStuck` on the HV's next S22 / S24 load or run start. A run is dropped from
+  `openRuns` without credit only when it is older than 25 h **and** has no accepted result — then no result can be
+  accepted any more (`tooLate`, the AC-7.7 expiry). Size: entries come only from starts (≤ 120 per HV per hour), so
+  `openRuns` holds at most ≈ 3,000 entries (≈ 135 KB) in the abusive worst case and 0 – 2 normally (data-model §2). The
+  per-day earnings (`days`) are kept back to the start day of the oldest open run, so a late settlement applies the same
+  daily cap as an immediate one. A purchase carries a client `requestId`; the owned entry stores it, so a retried request
+  returns the original success — checked **before** the price comparison, so a retry after a GV price change still
+  answers the original purchase (F07).
+- **Hourly start limit:** the run-start write also keeps the HV's start times of the last 60 minutes (≤ 120), so the
+  121st start in any 60 minutes is refused atomically even with parallel requests (AC-7.10).
 - **Ledger outbox:** the transition appends the ledger row (with the exact `balanceAfter`) to `pending` in the same write;
   afterwards it is copied to `coin_transactions` with a deterministic `_id` (duplicate key = already copied) and pulled.
   Readers of the history flush first. A crash between the two steps loses nothing.
@@ -71,7 +86,10 @@ each rule (balance + cap of the run's end day + owned items) is in that document
   kept, which is what NFR-4 measures.
 - Bad: the price is read from `store_prices` just before the wallet write (two documents). A GV price change landing in
   the same milliseconds can let one purchase go through at the price that was current a moment earlier — the HV pays the
-  price they confirmed, which was the workspace price at read time. Accepted.
+  price they confirmed, which was the workspace price at read time. Accepted by the product owner in spec §8 (V26-31,
+  analysis F23): every purchase request that arrives after the GV saw "Đã lưu giá …" is compared with the new price.
+- Bad: a settlement interrupted between the wallet write and the run write leaves the run `settling` until the next
+  retry or S22 / S24 load of that HV; the xu are already in the wallet, only the run document lags (no money effect).
 - Follow-up: if hosting (ADR-0003) provides a replica set and another module needs cross-document atomicity, revisit with
   a new ADR; do not mix both styles for the wallet.
 
@@ -80,7 +98,8 @@ each rule (balance + cap of the run's end day + owned items) is in that document
 ### 1. Single wallet document + CAS + outbox
 
 - Good: atomic everywhere; simple invariants; pure transitions; one read for summary and ownership.
-- Bad: per-HV write serialisation; outbox flush step; bounded `credited` memory (200 runs, far above the 24 h window).
+- Bad: per-HV write serialisation; outbox flush step; the `openRuns` list grows with abusive start rates (bounded by the
+  hourly start limit: ≤ ≈ 3,000 entries).
 
 ### 2. Multi-document transactions
 

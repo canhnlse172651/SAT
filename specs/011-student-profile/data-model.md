@@ -22,15 +22,17 @@ One row per HV, created lazily on the first photo / notice / figure change; no r
 | `photoSaves` | `Date[]` (last 24 h) | exists | AC-6.6 |
 | `figure` | string \| null, `maxlength: 16` | **rework (content)** | compact figure code (§3). Old rows hold **10-character v1** codes; every save from now on writes **13-character v2**. null = default figure |
 | `figureSavedAt` | Date \| null | exists | |
-| `figureGiftAt` | Date \| null (missing = null) | **new** | AC-19.1: when the conversion gift of this row's legacy figure was recorded in 017's ownership. Set once; never cleared except by the account purge |
+| `figureGiftCode` | string \| null (missing = null), `maxlength: 16` | **new** | AC-19.1: the legacy code whose worn items were last granted as "Quà chuyển đổi" — a marker **per code**, not per row (§5). A row needs converting while `figure` is a legacy code and `figureGiftCode ≠ figure`. Cleared only by the account purge (row deleted) and by the dev helper `POST /api/dev/profile/figure` |
 | `version` | int | exists | bumped by every write (last write wins for the figure, AC-17.7) |
 
 Indexes: unchanged (`{ workspaceId, userId }` unique, sparse `avatar.fileId`, `cover.fileId`). The conversion scan
-(§5) uses no index (one pass per boot over a small collection — research R3).
+(§5) uses no index (one pass per boot over a small collection — research R3); the safety net reads the HV's own row
+through the unique `{ workspaceId, userId }` index.
 
-Migration: **expand-only.** The new field defaults to null and is never required; old code ignores it. No stored code is
-rewritten by the conversion (a legacy code stays until the HV's next save — AC-19.2), so rolling back the image leaves
-every pre-V26-25 figure readable by the old code.
+Migration: **expand-only.** The new field defaults to null and is never required; the previous image ignores it and never
+writes it. No stored code is rewritten by the conversion (a legacy code stays until the HV's next save — AC-19.2), so
+rolling back the image leaves every pre-V26-25 figure readable by the old code. Legacy codes that the previous image saves
+during a rollback or a rolling deploy are converted afterwards like any other (§5, "Codes saved by the previous image").
 
 ## 2. Figure catalogue v2 — `packages/shared/src/chibi.ts` (rework, foundation, test-first)
 
@@ -70,9 +72,19 @@ outfit, outfitColor, accessory, shoes`; each an enum of §2.1. Refinement (AC-17
 bottom = 'shorts'` (rejected group `outfit`). Unknown keys (e.g. `hatColor`) are rejected with the group of the key.
 `DrawableFigure` = the same with `base: 'male' | 'female' | 'neutral'` (default figure only).
 
-**Normal form** (`normalizeFigure`): `outfit = 'none' ⇒ outfitColor = OUTFIT_DEFAULT_COLOR ('red')`. The server stores
-only normal forms; `figureEquals` compares normal forms (AC-16.7 — taking an outfit off after changing its colour is "no
-change"). `topColor` / `bottomColor` are kept while an outfit is worn (they return when the outfit is taken off).
+**Hidden colours** (AC-16.7, V26-31). A colour is *hidden* when it is not visible on the figure: `topColor` and
+`bottomColor` while an outfit is worn (`outfit ≠ 'none'`), `outfitColor` while no outfit is worn. Hidden colours are
+**kept** — in the draft, through every wearing rule (§2.4) and in the saved code — so they come back when the outfit is
+taken off or worn again, and a save stores the whole chosen figure as it is (spec §8 V26-31, AC-17.1). There is **no
+normal form**: `encodeFigure` writes the figure as given.
+
+**Equality** (`figureEquals(a, b)`, AC-16.7): `a.outfit = b.outfit` and every other field equal **except hidden
+colours** — when both wear the same outfit, `topColor` / `bottomColor` are not compared (`top` / `bottom` are `tee` /
+`shorts` in both by the outfit rule); when both wear none, `outfitColor` is not compared. Example (spec §8 V26-31): saved =
+Áo dài with top colour Xanh dương underneath; draft = take Áo dài off, "Màu áo" → Hồng, wear Áo dài again →
+`figureEquals` true: no "Có thay đổi chưa lưu", "Lưu" and "Hủy thay đổi" off, closing does not ask. `OUTFIT_DEFAULT_COLOR`
+(`'red'`) is only the `outfitColor` of `DEFAULT_FIGURE`, `STARTER_FIGURES` and decoded v1 codes; wearing an outfit uses
+the figure's current `outfitColor`.
 
 ### 2.3 Default and starter sets (§7) and skin tokens
 
@@ -90,12 +102,15 @@ Skin tokens (`apps/web/src/styles/tokens.css`, new): `--skin-rosy #ffe4dc`, `--s
 
 | Function | Rule | AC |
 |----------|------|----|
-| `wear(f, slot, option)` | `slot = outfit, option ≠ none` → outfit = option, top = tee, bottom = shorts (colours kept); `slot ∈ {top, bottom}` while an outfit is worn → outfit = none, the slot = option, the other of top / bottom = basic; otherwise slot = option | AC-16.13, AC-16.20, AC-16.21; 017 AC-9.3 |
+| `wear(f, slot, option)` | `slot = outfit, option ≠ none` → outfit = option (in the figure's current `outfitColor`), top = tee, bottom = shorts (colours kept); `slot ∈ {top, bottom}` while an outfit is worn → outfit = none, the slot = option, the other of top / bottom = basic; otherwise slot = option | AC-16.13, AC-16.20, AC-16.21; 017 AC-9.3 |
 | `takeOff(f, slot)` | slot = `CHIBI_BASIC[slot]` (outfit → none; top / bottom are already basic under an outfit) | AC-16.14 |
 | `isWorn(f, slot, option)` | `f[slot] === option` and option is not basic | AC-16.12 "Đang mặc" |
 | `toggleWorn(f, slot, option)` | `isWorn ? takeOff : wear` | AC-16.13, AC-16.14 |
 
-All return a new normal-form object; they work on `DrawableFigure` (017 tries items on the default figure too).
+All return a new object and never change a colour (hidden colours are kept, §2.2); they work on `DrawableFigure` (017
+tries items on the default figure too). `toggleWorn` twice on the same item returns a figure `figureEquals` to the start
+when the item was worn, or when wearing it displaced nothing (the slot — and for an outfit, top and bottom — held its basic
+option); otherwise the displaced items stay off (AC-16.13, AC-16.14, AC-16.20, AC-16.21).
 
 ### 2.5 Text alternative (`describeFigure`, NFR-10)
 
@@ -112,10 +127,11 @@ One base-36 digit per field (index into §2.1 lists), fields in this **append-on
 |-----|---|---|---|---|---|---|---|---|---|---|----|----|----|
 | Field | base | hair | hairColor | hat | top | topColor | bottom | bottomColor | accessory | shoes | **skin** | **outfit** | **outfitColor** |
 
-- `encodeFigure(f)` writes the normal form, always 13 characters (v2).
+- `encodeFigure(f)` writes the figure as given (hidden colours included), always 13 characters (v2).
 - `decodeFigure(code)` accepts **13** characters (v2) and **10** characters (v1, legacy): a v1 code gets `skin = light`,
   `outfit = none`, `outfitColor = red` (AC-19.2). Any other length, an index out of range, or a figure that fails
-  `figureSchema` → null (callers draw the default figure, as today).
+  `figureSchema` → null (callers draw the default figure, as today; the conversion treats such a legacy code as wearing
+  nothing — §5).
 - `isLegacyFigureCode(code)` = 10 characters of `[0-9a-z]`. `FIGURE_CODE_LENGTHS = [10, 13]`.
 - A v1 code and its v2 re-encoding decode to the same figure (property-style test over every option of every v1 field
   plus a seeded random sample of 1,000 v1 codes).
@@ -131,23 +147,56 @@ Ownership is permanent (017 AC-11.1), so the check-then-write window cannot let 
 
 ## 5. Conversion gift (AC-19.1, ADR-0012)
 
+Marker: `profiles.figureGiftCode` (§1). `runBatch()` runs in `onApplicationBootstrap` (awaited before the API listens);
+the batch and the safety net run the same `convert(row)`.
+
 ```text
-select profiles where figure ~ /^[0-9a-z]{10}$/ and figureGiftAt == null      (all workspaces)
-for each row (cursor, sequential):
-  items = wornPurchasables(decodeFigure(row.figure))                          (may be empty)
-  granted = OwnedItems.grantConversion(row.workspaceId, row.userId, items)    (idempotent, no xu, no ledger row)
-  updateOne({ _id: row._id, figure: row.figure, figureGiftAt: null }, { $set: { figureGiftAt: now } })
-  log profile.figure.conversion_gift { userId, workspaceId, items: granted, result }
+needsConversion(row) = isLegacyFigureCode(row.figure) and row.figureGiftCode ≠ row.figure   (missing figureGiftCode = null)
+
+batch — FigureConversion.runBatch(), all workspaces (the only cross-workspace read, plan §9):
+  find profiles { figure: /^[0-9a-z]{10}$/, $expr: { $ne: ['$figureGiftCode', '$figure'] } }
+       projection { _id, workspaceId, userId, figure, figureGiftCode }                    (cursor, sequential)
+  for each row: convert(row)
+
+safety net — FigureConversion.ensureConverted(workspaceId, userId) (017's FigureConversionApi), called before
+             get / save / items of the HV's own figure and by 017's Store (GET /api/store, POST /api/store/purchases):
+  row = scoped(profiles, ws).findOne({ userId }) projection as above                      (unique index)
+  if needsConversion(row): convert(row)
+
+convert(row):
+  code    = row.figure
+  figure  = decodeFigure(code)                                   (null for an unreadable legacy code)
+  items   = figure ? wornPurchasables(figure) : []               (may be empty)
+  granted = OwnedItems.grantConversion(row.workspaceId, row.userId, items)   (idempotent, no xu, no ledger row)
+  updateOne({ _id: row._id, figure: code }, { $set: { figureGiftCode: code } })   (marks only if the code is unchanged)
+  log profile.figure.conversion_gift { userId, workspaceId, items: granted,
+                                       result: figure ? 'converted' : 'unreadable' }
 ```
 
-Runs in `onApplicationBootstrap` (before the API listens) and, for the signed-in HV only, before any read or save of the
-HV's own figure (`ensureConverted`) as a safety net. A crash between the grant and the mark repeats the grant harmlessly.
-A legacy code changed by a save in between is not marked (the `figure` guard) — the new save already passed the ownership
-check.
+- **Marker per code.** The mark names the code that was converted, so a row is selected again whenever a *different*
+  legacy code is stored after its last conversion — e.g. saved by an instance of the previous image during a rolling
+  deploy, or during a rollback (the previous image's save only `$set`s `figure` / `figureSavedAt` and never touches
+  `figureGiftCode`). Saving the same legacy code again needs nothing (already granted). A v2 code is never selected: it was
+  written by the new image after the ownership check (AC-17.4).
+- **Unreadable legacy code** (10 characters, an index out of range or failing `figureSchema`): nothing is granted, the code
+  is still marked (so it is not revisited at every boot) and logged with `result: 'unreadable'`; it is drawn as the
+  default figure everywhere (`drawableOf`), as today.
+- **Crash / race.** A crash between the grant and the mark repeats the grant harmlessly (`grantConversion` skips owned
+  ids). A code changed between the read and the mark is not marked (the `figure` guard) and is picked up again by the
+  rule above if it is a legacy code. Two instances converting the same row both grant — idempotent.
+- **Codes saved by the previous image (rollback / rolling deploy) are gifted.** Their worn purchasable items are granted
+  as "Quà chuyển đổi" exactly like pre-V26-25 figures, at the next boot of the new image or at the HV's next own figure
+  read, whichever comes first. Reason: AC-19.1 applies whenever the V26-25 rule (re)starts to apply to a saved figure,
+  and the saved figure must stay unchanged on S10 / S09 and saveable (AC-17.4) — not gifting would leave the HV wearing an
+  item they do not own (017 Store offering it, no tile to take it off, every save refused until "Đặt lại mặc định"). The
+  cost — items chosen for free on the previous image during an operator-initiated rollback window are kept — involves no
+  xu and no ledger row, and every grant is logged per HV (`profile.figure.conversion_gift`, NFR-11) for audit (ADR-0012).
 
 Invariants (asserted by QA API cases):
 
-1. After the batch, every profile with a legacy code has `figureGiftAt` set, and its worn purchasable items are owned
-   with source `conversion` (or were already owned).
+1. After the batch, no profile `needsConversion`: every profile with a legacy code has `figureGiftCode = figure`, and the
+   worn purchasable items of that code are owned (source `conversion`, or already owned before).
 2. No xu balance or coin transaction changes because of the conversion.
-3. Running the batch twice changes nothing the second time.
+3. Running the batch twice changes nothing the second time (`scanned` = 0).
+4. Storing a different legacy code afterwards (dev `POST /api/dev/profile/figure`, standing in for the previous image)
+   makes the row selected again; the next batch or the HV's next `GET /api/me/figure` grants its new items.
