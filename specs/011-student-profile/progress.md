@@ -39,3 +39,24 @@
 - 2026-11-02 T018 ✅ WardrobeDialog: UI-kit Dialog (xl) with .fg-modal — full screen < 1024 px, sticky preview (interactive), Có thay đổi chưa lưu via useFigureDirty (figureEquals, hidden colours ignored), Lưu (dirty and items loaded, AC-17.10) / Hủy thay đổi / Đặt lại mặc định with the AC-17.2 confirmation / Đến Cửa hàng (STORE_PATH) / Đóng; closing and the store link go through the host (guard in T019); save keeps the modal open; opening = discard() to the saved figure + fresh loadItems(); marks fg:pick, fg:modal-ready (fg:modal-open on the S10 button, fg:applied in preview-scene). useFigureDirty / figureMark live in figure-store.ts. profile.css: area, modal, tiles, tags (tokens only). web tsc 0, eslint/prettier clean.
 - 2026-11-02 T019 ✅ FigureSection = display-only S10 area (saved figure animated, no choices / rotation / save; M.figureSeenBy; button Nhân vật của tôi disabled while loading / failed; AC-17.8 error + Thử lại) hosting the URL-driven modal (?hop=nhan-vat from WARDROBE_QUERY: pushed with a state flag by the button and closed with navigate(-1), deep link opened once the figure loaded and closed with replace, dropped on a load error); one useBlocker (dirty and leaving the path or dropping ?hop) → ConfirmDialog M.leaveFigure with Ở lại (default) / Rời đi (discard + proceed) for Đóng, Esc, scrim, Back, tabs and Đến Cửa hàng; area loop paused while the modal is open. Header X removed (closeButton=false) so the footer Đóng is the one button of that name. Below 1024 px the modal is full screen (container padding 0). Walked in npm run dev at 390 px as HV An: area shows saved figure; modal shows 6 skins, 8-colour palettes, 4 owned tiles Đang mặc; taking Đôi cánh off → Có thay đổi chưa lưu + Lưu on; Đóng → Ở lại / Rời đi; Rời đi → closed, URL /hv/ho-so, saved figure kept, data-animate true; marks fg:area-drawn, fg:modal-open, fg:modal-ready, fg:pick, fg:applied; deep link opens the modal; panel 390×844 at 0,0; console: only the existing HydrateFallback warning. web tsc 0, eslint/prettier clean, web tests 175/175.
 - 2026-11-02 T020 ✅ docs/design/DESIGN.md S10: display-only figure area, wardrobe modal layout (full screen < 1024 px, sticky preview), skin swatches, item tiles (Đang mặc / Cao cấp), footer and leave guard.
+
+## Handoff 2026-11-02 — 011 V26-25 / V26-28 / V26-31 rework (T007 – T021 done on develop)
+- Status: 011 implementing · 21/22 done   Branch: develop
+- What changed: chibi.ts v2 (skins, outfits, premium items, wear rules, 13-char code; legacy codes decode as "Sáng");
+  profile.ts messages / schemas; skin tokens; figure.ts drawing (skin, áo dài, đầm búp bê xòe, Nón lá, Cờ / Kiếm / Tấm bằng
+  "HSK9", HANDHELD rule) + preview-scene options; ItemArt (28 items); API: save checks ownership (400 notOwned + itemId),
+  GET /api/me/figure/items, FigureConversion (boot batch + safety net, per-code marker figureGiftCode, FIGURE_CONVERSION bound
+  for 017's Store); web: display-only S10 area, URL-driven "Nhân vật của tôi" modal (Cơ bản, Trang bị của tôi, Lưu / Hủy thay
+  đổi / Đặt lại mặc định / Đến Cửa hàng / Đóng, leave guard Ở lại / Rời đi), DESIGN.md S10.
+- 017 coupling: OwnedItems (017 T011), STORE_ITEMS / STORE_PATH / WARDROBE_QUERY (017 T005), FIGURE_CONVERSION port (017 T011).
+  011 and 017 ship together.
+- Release gates (all three must hold before release): (1) 008 V26-29 approved (the HANDHELD rule in figure.ts follows it);
+  (2) 008 + 006 saved scripts replay green — on this branch both were already largely red BEFORE 011/017 (008 30/64, 006 79/113
+  on the pre-T009 baseline; set-up 401 after dev-clock moves, timeouts): their owners must fix them; (3) 012 + 016 built and
+  017 verified. Gate 3 is open.
+- Rollback gift decision (V26-32, ADR-0012): legacy codes saved by an older image during a rollback / rolling deploy are
+  gifted afterwards (per-code marker). Release-engineer: note this in the rollback runbook.
+- Open: T022 (`sdd ci --e2e` + replays 008 / 006) deferred at the user's request — it rebuilds apps/api/dist and kills the
+  running dev API; NFR-9 reference-device run; T15 photo part still waits for 009. Dev data note: HV "Nguyễn Văn An" now
+  owns hat:bow, bottom:skirt, accessory:wings, shoes:slippers (conversion smoke test).
+- Next: T022, then `/test-module 011` in a new session (QA, Playwright MCP).
