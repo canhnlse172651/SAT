@@ -1,6 +1,6 @@
 import { GAME_MESSAGES, drawableOf } from '@sat/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useBlocker, useNavigate } from 'react-router';
 import { Button } from '../../components';
 import { SCREENS } from '../../app/screens';
 import { useShellFocus } from '../../layouts/shell-focus';
@@ -8,6 +8,7 @@ import { useDocumentTitle } from '../../lib/use-document-title';
 import { playAudio, preloadAudio, stopAudio } from './audio';
 import type { GameState } from './engine/engine';
 import { useGameStore } from './game-store';
+import { PausePanel } from './PausePanel';
 import { Run3d, type RunFrame } from './Run3d';
 import { RunHud } from './RunHud';
 import { useRunStore } from './run-store';
@@ -36,7 +37,7 @@ export function RunPage() {
 
   // the run S22 just started becomes this page's engine (once)
   useEffect(() => {
-    if (started && started.runId !== run?.runId) begin(started, () => true);
+    if (started && started.runId !== run?.runId) begin(started, () => useRunStore.getState().sound);
   }, [started, run?.runId, begin]);
 
   // AC-5.5 / AC-5.6: play a listening word once when its banner appears; not playable in 2 s → ask it by meaning
@@ -71,6 +72,32 @@ export function RunPage() {
     if (url) void playAudio(url);
   }, [engine]);
   const onPause = useCallback(() => engine?.pause(), [engine]);
+  const sound = useRunStore((s) => s.sound);
+  const setSound = useRunStore((s) => s.setSound);
+
+  // AC-6.1: the window hidden (another app or tab, a locked screen) or left pauses the run
+  useEffect(() => {
+    const hide = () => {
+      if (document.visibilityState === 'hidden') engine?.pause();
+    };
+    const blur = () => engine?.pause();
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('blur', blur);
+    return () => {
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('blur', blur);
+    };
+  }, [engine]);
+
+  // AC-6.1: the browser / phone back gesture pauses instead of leaving while the run is on
+  const live = frame !== null && frame.phase !== 'ended';
+  const blocker = useBlocker(() => live);
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      engine?.pause();
+      blocker.reset();
+    }
+  }, [blocker, engine]);
 
   if (!started) return <Navigate to={GAME_PATH} replace />;
   if (!engine || run?.runId !== started.runId) return null;
@@ -87,12 +114,12 @@ export function RunPage() {
       />
       {frame && !ended && <RunHud state={frame} onPause={onPause} onReplay={onReplay} />}
       {frame?.phase === 'paused' && (
-        <div className="run-panel" role="dialog" aria-label="Tạm dừng">
-          <Button onClick={() => engine.resume()}>Tiếp tục</Button>
-          <Button variant="outline" onClick={() => void finish('ended')}>
-            Kết thúc lượt
-          </Button>
-        </div>
+        <PausePanel
+          sound={sound}
+          onSound={setSound}
+          onResume={() => engine.resume()}
+          onEnd={() => void finish('ended')}
+        />
       )}
       {ended && (
         <div className="run-panel" role="dialog" aria-label="Kết thúc lượt">

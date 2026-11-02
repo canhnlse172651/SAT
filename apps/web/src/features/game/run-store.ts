@@ -20,6 +20,9 @@ interface RunState {
   outcome: RunOutcome | null;
   /** The result body, kept for "Thử lại" with the same submissionId (AC-7.7). */
   body: RunResultRequest | null;
+  /** "Âm thanh" (AC-6.1); off: listening questions come as meaning questions (AC-3.5). Remembered on the device. */
+  sound: boolean;
+  setSound: (on: boolean) => void;
   begin: (run: RunStarted, soundOn: () => boolean) => void;
   /** End the run (lives out or "Kết thúc lượt") and send its result once. */
   finish: (reason: EndReason) => Promise<void>;
@@ -29,6 +32,15 @@ interface RunState {
 
 const is3dQuestion = (q: RunStarted['questions'][number]): q is GameQuestion => 'correct' in q;
 
+const SOUND_KEY = 'sat.game.sound';
+function readSound(): boolean {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
 /** 017 S23 (REQ-4, REQ-6, REQ-7): the engine of the current run and its result. */
 export const useRunStore = create<RunState>()((set, get) => ({
   run: null,
@@ -36,6 +48,15 @@ export const useRunStore = create<RunState>()((set, get) => ({
   submit: 'idle',
   outcome: null,
   body: null,
+  sound: readSound(),
+  setSound: (on) => {
+    try {
+      localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
+    } catch {
+      // private mode: the choice lasts for this page only
+    }
+    set({ sound: on });
+  },
   begin: (run, soundOn) =>
     set({
       run,
