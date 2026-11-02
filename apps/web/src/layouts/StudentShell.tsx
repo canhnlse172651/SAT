@@ -37,6 +37,20 @@ export function StudentShell() {
   useEffect(() => {
     void loadNotice();
   }, [loadNotice]);
+  // 017 AC-7.7: game results waiting on this device are resent while the HV app is open (loaded lazily)
+  const userId = useSessionStore((s) => (s.user?.role === 'HV' ? s.user.id : null));
+  useEffect(() => {
+    if (!userId) return;
+    let stop: (() => void) | null = null;
+    let gone = false;
+    void import('../features/game/outbox').then((m) => {
+      if (!gone) stop = m.startOutbox(userId);
+    });
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, [userId]);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset['area'] = 'hv';
