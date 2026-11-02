@@ -1,11 +1,13 @@
 /**
- * The procedural chibi figure of 011 §7 (V26-19), shared by S10 "Nhân vật của tôi" (preview) and the S09 stage (008):
- * every option of the catalogue — base Nam / Nữ / default, 6 hair styles, 6 hats, 5 tops, 5 bottoms, 6 accessories,
- * 5 footwear — and the palette colours, all from design tokens. Feet at the origin, facing +z, about 2.3 units tall.
+ * The procedural chibi figure of 011 §7 (V26-19, V26-25, V26-28), shared by S10 "Nhân vật của tôi" (preview), the S09
+ * stage (008) and the S08 cheering figure (006): every option of the catalogue — base Nam / Nữ / default, 6 skin tones,
+ * 6 hair styles, 7 hats, 5 tops, 5 bottoms, 2 outfits (replacing top and bottom), 9 accessories, 5 footwear — and the
+ * palette colours, all from design tokens. Feet at the origin, facing +z, about 2.3 units tall.
  */
-import type { ChibiColor, DrawableFigure } from '@sat/shared';
+import type { ChibiColor, ChibiSkin, DrawableFigure } from '@sat/shared';
 import {
   BoxGeometry,
+  CanvasTexture,
   CapsuleGeometry,
   CircleGeometry,
   Color,
@@ -23,7 +25,9 @@ import {
   MeshToonMaterial,
   NearestFilter,
   type Object3D,
+  PlaneGeometry,
   RedFormat,
+  SRGBColorSpace,
   SphereGeometry,
   type Texture,
   TorusGeometry,
@@ -51,8 +55,17 @@ export function readChibiPalette(el: HTMLElement) {
     green: tok('--chibi-green'),
     white: tok('--chibi-white'),
   };
+  const skins: Record<ChibiSkin, Color> = {
+    rosy: tok('--skin-rosy'),
+    light: tok('--skin-light'),
+    golden: tok('--skin-golden'),
+    tan: tok('--skin-tan'),
+    brown: tok('--skin-brown'),
+    dark: tok('--skin-dark'),
+  };
   return {
     colors,
+    skins,
     ink: tok('--ink'),
     ink2: tok('--ink-2'),
     paper: tok('--surface'),
@@ -79,6 +92,39 @@ export function toonRamp(): DataTexture {
   t.magFilter = NearestFilter;
   t.generateMipmaps = false;
   t.needsUpdate = true;
+  return t;
+}
+
+/**
+ * Accessories held in the right hand. 008 §8 (V26-29): not drawn when both hands are busy (cup, clapping) — one constant,
+ * so it follows whatever 008 approves.
+ */
+export const HANDHELD: ReadonlySet<string> = new Set(['wand', 'flag', 'sword', 'diploma']);
+
+/** The "HSK9" certificate face, or null outside a browser. */
+function diplomaTexture(p: ChibiPalette): CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 192;
+  const g = canvas.getContext('2d');
+  if (!g) return null;
+  g.fillStyle = `#${p.paper.getHexString()}`;
+  g.fillRect(0, 0, 256, 192);
+  g.strokeStyle = `#${p.brand.getHexString()}`;
+  g.lineWidth = 12;
+  g.strokeRect(10, 10, 236, 172);
+  g.fillStyle = `#${p.ink.getHexString()}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `bold 72px ${p.font}`;
+  g.fillText('HSK9', 128, 92);
+  g.fillStyle = `#${p.medal[0].getHexString()}`;
+  g.beginPath();
+  g.arc(200, 150, 18, 0, TAU);
+  g.fill();
+  const t = new CanvasTexture(canvas);
+  t.colorSpace = SRGBColorSpace;
   return t;
 }
 
@@ -127,9 +173,12 @@ export function buildFigure(
       metalness: 0.45,
       roughness: 0.32,
     });
-  const skin = toon(p.skin);
+  const skin = toon(p.skins[f.skin] ?? p.skin);
   const hairMat = toon(p.colors[f.hairColor]);
-  const topMat = toon(p.colors[f.topColor]);
+  // An outfit replaces top and bottom (§7 V26-28): its colour dresses the torso, sleeves and skirt / tunic.
+  const outfit = f.outfit === 'none' ? null : f.outfit;
+  const outfitMat = toon(p.colors[f.outfitColor]);
+  const topMat = outfit ? outfitMat : toon(p.colors[f.topColor]);
   const bottomMat = toon(p.colors[f.bottomColor]);
   const white = toon(p.paper);
   const eye = flat(p.ink);
@@ -149,8 +198,9 @@ export function buildFigure(
   root.add(body);
 
   /* ---------- legs and footwear ---------- */
-  const longLegs = f.bottom === 'pants' || f.bottom === 'overalls';
-  const legMat = longLegs ? bottomMat : skin;
+  // áo dài is worn over light trousers; the doll dress shows the legs
+  const longLegs = outfit ? outfit === 'aoDai' : f.bottom === 'pants' || f.bottom === 'overalls';
+  const legMat = outfit === 'aoDai' ? white : longLegs ? bottomMat : skin;
   const hips: Group[] = [];
   for (const s of [-1, 1]) {
     const hip = new Group();
@@ -198,8 +248,43 @@ export function buildFigure(
     hips.push(hip);
   }
 
-  /* ---------- bottom: shorts, pants, overalls, skirts ---------- */
-  if (f.bottom === 'skirt' || f.bottom === 'flare') {
+  /* ---------- outfit (replaces top and bottom): áo dài, đầm búp bê xòe ---------- */
+  if (outfit === 'aoDai') {
+    // long fitted tunic: front and back panels down to the knees, open at the sides (the slits), mandarin collar
+    for (const z of [0.2, -0.2]) {
+      const panel = mesh(new BoxGeometry(0.42, 0.62, 0.04), outfitMat);
+      panel.position.set(0, 0.27, z);
+      panel.rotation.x = z > 0 ? -0.06 : 0.06;
+      body.add(panel);
+    }
+    const waist = mesh(new CylinderGeometry(0.27, 0.29, 0.14, seg), outfitMat);
+    waist.position.y = 0.55;
+    const collar = mesh(new CylinderGeometry(0.13, 0.14, 0.09, seg), outfitMat, false);
+    collar.position.y = 1.03;
+    body.add(waist, collar);
+    for (let i = 0; i < 3; i += 1) {
+      const b = mesh(sphere(0.02, 8), gold, false);
+      b.position.set(0.12 - i * 0.02, 0.96 - i * 0.07, 0.25);
+      body.add(b);
+    }
+  } else if (outfit === 'dollDress') {
+    const skirt = mesh(new CylinderGeometry(0.27, 0.66, 0.42, seg), outfitMat);
+    skirt.position.y = 0.42;
+    const hem = mesh(new TorusGeometry(0.65, 0.035, 6, seg), white, false);
+    hem.rotation.x = Math.PI / 2;
+    hem.position.y = 0.22;
+    const collar = mesh(new TorusGeometry(0.17, 0.045, 8, seg), white, false);
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 1.0;
+    body.add(skirt, hem, collar);
+    for (const s of [-1, 1]) {
+      const bow = mesh(new ConeGeometry(0.07, 0.13, 10), white, false);
+      bow.rotation.z = (Math.PI / 2) * s;
+      bow.position.set(0.07 * s, 0.94, 0.26);
+      body.add(bow);
+    }
+  } else if (f.bottom === 'skirt' || f.bottom === 'flare') {
+    /* ---------- bottom: shorts, pants, overalls, skirts ---------- */
     const flare = f.bottom === 'flare';
     const skirt = mesh(
       new CylinderGeometry(0.26, flare ? 0.56 : 0.42, flare ? 0.36 : 0.3, seg),
@@ -218,7 +303,7 @@ export function buildFigure(
     shorts.position.y = 0.47;
     body.add(shorts);
   }
-  if (f.bottom === 'overalls') {
+  if (!outfit && f.bottom === 'overalls') {
     const bib = mesh(new BoxGeometry(0.34, 0.26, 0.06), bottomMat);
     bib.position.set(0, 0.72, 0.25);
     body.add(bib);
@@ -237,7 +322,9 @@ export function buildFigure(
   torso.scale.set(female ? 1.0 : 1.04, 1, 0.9);
   torso.position.y = 0.74;
   body.add(torso);
-  if (f.top === 'shirt') {
+  if (outfit) {
+    // the outfit already dressed the torso (topMat is the outfit colour)
+  } else if (f.top === 'shirt') {
     for (const s of [-1, 1]) {
       const collar = mesh(new ConeGeometry(0.09, 0.14, 3), white, false);
       collar.rotation.set(Math.PI / 2, 0, (Math.PI / 2) * s);
@@ -370,7 +457,7 @@ export function buildFigure(
     }
   };
   // A hat covering the crown hides what sticks out of the hair (spikes, bun).
-  const covered = f.hat === 'cap' || f.hat === 'beanie' || f.hat === 'witch';
+  const covered = f.hat === 'cap' || f.hat === 'beanie' || f.hat === 'witch' || f.hat === 'nonLa';
   switch (f.hair) {
     case 'spiky': {
       hairCap(0.5);
@@ -533,6 +620,29 @@ export function buildFigure(
       head.add(brim, cone, band);
       break;
     }
+    case 'nonLa': {
+      // conical palm-leaf hat: a wide, flat cone with a few ribs and a chin strap
+      const straw = toon(p.colors.yellow.clone().lerp(p.paper, 0.45));
+      const cone = mesh(new ConeGeometry(0.98, 0.5, seg), straw);
+      cone.position.y = 0.72;
+      cone.rotation.x = -0.12;
+      head.add(cone);
+      for (let i = 1; i <= 2; i += 1) {
+        const rib = mesh(
+          new TorusGeometry(0.98 - i * 0.3, 0.012, 6, seg),
+          toon(p.colors.brown),
+          false,
+        );
+        rib.rotation.x = Math.PI / 2 - 0.12;
+        rib.position.set(0, 0.47 + i * 0.15, 0.03 * i);
+        head.add(rib);
+      }
+      const strap = mesh(new TorusGeometry(0.5, 0.015, 6, seg, Math.PI), toon(p.brand), false);
+      strap.rotation.set(0, Math.PI / 2, Math.PI);
+      strap.position.set(0, 0.0, 0.1);
+      head.add(strap);
+      break;
+    }
     default:
       break;
   }
@@ -594,17 +704,16 @@ export function buildFigure(
     head.add(bridge);
   }
 
-  /* ---------- arms; the right hand may hold the cup or the wand ---------- */
+  /* ---------- arms; the right hand may hold the cup or a hand-held accessory ---------- */
   const arms = [-1, 1].map((s) => {
     const yaw = new Group();
     yaw.position.set(0.31 * s, 1.0, 0);
     const swing = new Group();
     yaw.add(swing);
     const sleeve = mesh(sphere(0.11, 12), topMat);
-    const arm = mesh(
-      new CapsuleGeometry(0.075, 0.22, 4, 10),
-      f.top === 'tee' || f.top === 'shirt' ? skin : topMat,
-    );
+    // áo dài has long sleeves; the doll dress short puffed ones
+    const bareArm = outfit ? outfit === 'dollDress' : f.top === 'tee' || f.top === 'shirt';
+    const arm = mesh(new CapsuleGeometry(0.075, 0.22, 4, 10), bareArm ? skin : topMat);
     arm.position.y = -0.18;
     const hand = mesh(sphere(0.095, 12), skin);
     hand.position.y = -0.38;
@@ -649,22 +758,62 @@ export function buildFigure(
     cup.position.set(0, -0.6, 0.08);
     arms[1]?.swing.add(cup);
   }
-  // 008 §8: the wand is not drawn when both hands are busy (cup, clapping).
-  let wand: Group | null = null;
-  if (f.accessory === 'wand' && !champion && pose !== 'clap') {
-    wand = new Group();
-    const stick = mesh(new CylinderGeometry(0.018, 0.022, 0.5, 8), toon(p.ink2));
-    stick.position.y = 0.2;
-    const star = mesh(new ConeGeometry(0.09, 0.09, 5), gold, false);
-    star.scale.set(1, 0.4, 1);
-    star.rotation.x = Math.PI / 2;
-    star.position.y = 0.48;
-    const glow = mesh(sphere(0.05, 8), flat(p.medal[0]), false);
-    glow.position.y = 0.48;
-    wand.add(stick, star, glow);
-    wand.position.set(0, -0.4, 0.06);
-    wand.rotation.x = 0.5;
-    arms[1]?.swing.add(wand);
+  // 008 §8 (V26-29): a hand-held accessory is not drawn when both hands are busy (cup, clapping).
+  let held: Group | null = null;
+  if (HANDHELD.has(f.accessory) && !champion && pose !== 'clap') {
+    held = new Group();
+    if (f.accessory === 'wand') {
+      const stick = mesh(new CylinderGeometry(0.018, 0.022, 0.5, 8), toon(p.ink2));
+      stick.position.y = 0.2;
+      const star = mesh(new ConeGeometry(0.09, 0.09, 5), gold, false);
+      star.scale.set(1, 0.4, 1);
+      star.rotation.x = Math.PI / 2;
+      star.position.y = 0.48;
+      const glow = mesh(sphere(0.05, 8), flat(p.medal[0]), false);
+      glow.position.y = 0.48;
+      held.add(stick, star, glow);
+    } else if (f.accessory === 'flag') {
+      // Cờ Việt Nam: red field, yellow five-pointed star
+      const pole = mesh(new CylinderGeometry(0.016, 0.016, 0.8, 8), toon(p.ink2));
+      pole.position.y = 0.32;
+      const field = mesh(
+        new PlaneGeometry(0.42, 0.28),
+        new MeshToonMaterial({ color: p.colors.red, gradientMap: ramp, side: DoubleSide }),
+      );
+      field.position.set(0.22, 0.58, 0);
+      const star = mesh(new ConeGeometry(0.07, 0.01, 5), flat(p.colors.yellow), false);
+      star.rotation.set(Math.PI / 2, 0, 0);
+      star.position.set(0.22, 0.58, 0.012);
+      const back = star.clone();
+      back.position.z = -0.012;
+      held.add(pole, field, star, back);
+    } else if (f.accessory === 'sword') {
+      const blade = mesh(new BoxGeometry(0.06, 0.62, 0.015), metal(p.medal[1], 0.1));
+      blade.position.y = 0.42;
+      const tip = mesh(new ConeGeometry(0.043, 0.1, 4), metal(p.medal[1], 0.1), false);
+      tip.scale.set(1, 1, 0.25);
+      tip.position.y = 0.78;
+      const guard = mesh(new BoxGeometry(0.24, 0.04, 0.05), gold, false);
+      guard.position.y = 0.1;
+      const grip = mesh(new CylinderGeometry(0.025, 0.025, 0.16, 8), brown);
+      const pommel = mesh(sphere(0.035, 8), gold, false);
+      pommel.position.y = -0.09;
+      held.add(blade, tip, guard, grip, pommel);
+    } else {
+      // Tấm bằng "HSK9": a framed certificate held up in front of the body
+      const face = diplomaTexture(p);
+      const board = mesh(
+        new BoxGeometry(0.44, 0.33, 0.02),
+        face ? new MeshBasicMaterial({ map: face }) : white,
+      );
+      board.position.set(0, 0.16, 0.02);
+      const frame = mesh(new BoxGeometry(0.48, 0.37, 0.015), brandMat, false);
+      frame.position.set(0, 0.16, 0.005);
+      held.add(frame, board);
+    }
+    held.position.set(0, -0.4, 0.06);
+    held.rotation.x = f.accessory === 'diploma' ? -0.2 : 0.5;
+    arms[1]?.swing.add(held);
   }
 
   for (const a of arms) a.swing.rotation.z = 0.2 * a.s;
@@ -745,8 +894,8 @@ export function buildFigure(
         left.yaw.rotation.y = 0.3 * w * Math.sin(tt * 9);
       }
       if (right) {
-        right.swing.rotation.z = wand ? 0.35 : 0.2;
-        right.swing.rotation.x = wand ? -0.6 : 0;
+        right.swing.rotation.z = held ? 0.35 : 0.2;
+        right.swing.rotation.x = held ? -0.6 : 0;
       }
     }
   };

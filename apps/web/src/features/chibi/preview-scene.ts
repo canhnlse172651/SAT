@@ -1,9 +1,12 @@
 /**
- * S10 "Nhân vật của tôi" 3D preview (011 REQ-16): one figure on a soft shadow, turned by dragging or by "Xoay trái" /
- * "Xoay phải" (AC-16.6), redrawn at once on every choice (AC-16.4, NFR-9). Still (no idle animation) when the device asks
- * for less motion (NFR-10). The host carries `data-rotation` (degrees) and `data-figure` for QA.
+ * The chibi preview of S10 (011 REQ-16): one figure on a soft shadow. In the "Nhân vật của tôi" modal it is `interactive`
+ * — turned by dragging or by "Xoay trái" / "Xoay phải" (AC-16.6) and redrawn at once on every choice (AC-16.4, NFR-9);
+ * the S10 area is display-only (AC-16.1) and pauses its loop while the modal is open (`setRunning`). Still (no idle
+ * animation) when the device asks for less motion (AC-16.16). The host carries for QA `data-rotation` (degrees),
+ * `data-figure` (alt text, visible colours), `data-figure-code` (encoded figure, hidden colours included), `data-animate`
+ * and `data-fps` (median frames per second while animating).
  */
-import { type DrawableFigure, describeFigure } from '@sat/shared';
+import { type ChibiFigure, type DrawableFigure, describeFigure, encodeFigure } from '@sat/shared';
 import {
   CanvasTexture,
   DirectionalLight,
@@ -30,14 +33,29 @@ export interface PreviewHandle {
   setFigure(f: DrawableFigure): void;
   /** Turns the figure around its vertical axis by `rad` (positive = to the right). */
   rotateBy(rad: number): void;
+  /** Starts / stops the animation loop (the S10 area stops while the modal shows its own preview). */
+  setRunning(on: boolean): void;
   dispose(): void;
 }
+
+export interface PreviewOptions {
+  /** Idle animation; false when the device asks for less motion. */
+  animate: boolean;
+  /** Drag to turn (the modal); false for the display-only S10 area. Default true. */
+  interactive?: boolean;
+}
+
+const mark = (name: string) => {
+  if (typeof performance !== 'undefined' && typeof performance.mark === 'function')
+    performance.mark(name);
+};
 
 export function mountPreview(
   host: HTMLElement,
   figure: DrawableFigure,
-  options: { animate: boolean },
+  options: PreviewOptions,
 ): PreviewHandle {
+  const interactive = options.interactive ?? true;
   const p = readChibiPalette(host);
   const ramp = toonRamp();
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -46,7 +64,7 @@ export function mountPreview(
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = VSMShadowMap;
   renderer.domElement.setAttribute('aria-hidden', 'true');
-  renderer.domElement.style.touchAction = 'pan-y';
+  renderer.domElement.style.touchAction = interactive ? 'pan-y' : 'auto';
   host.appendChild(renderer.domElement);
 
   const scene = new Scene();
@@ -104,20 +122,24 @@ export function mountPreview(
     current.root.rotation.y = yaw;
     scene.add(current.root);
     host.dataset['figure'] = describeFigure(f);
+    // the default figure has no code (its neutral body is never saved)
+    host.dataset['figureCode'] = f.base === 'neutral' ? '' : encodeFigure(f as ChibiFigure);
   };
   place(figure);
 
+  let running = options.animate;
   const render = () => renderer.render(scene, camera);
   const sync = () => {
     if (current) current.root.rotation.y = yaw;
     host.dataset['rotation'] = String(Math.round(((((yaw * 180) / Math.PI) % 360) + 360) % 360));
-    if (!options.animate) {
+    host.dataset['animate'] = String(options.animate && running);
+    if (!options.animate || !running) {
       current?.tick(0);
       render();
     }
   };
 
-  // drag to turn (AC-16.6)
+  // drag to turn (AC-16.6) — the modal only
   let dragX: number | null = null;
   const down = (e: PointerEvent) => {
     dragX = e.clientX;
@@ -132,10 +154,12 @@ export function mountPreview(
   const up = () => {
     dragX = null;
   };
-  renderer.domElement.addEventListener('pointerdown', down);
-  renderer.domElement.addEventListener('pointermove', move);
-  renderer.domElement.addEventListener('pointerup', up);
-  renderer.domElement.addEventListener('pointercancel', up);
+  if (interactive) {
+    renderer.domElement.addEventListener('pointerdown', down);
+    renderer.domElement.addEventListener('pointermove', move);
+    renderer.domElement.addEventListener('pointerup', up);
+    renderer.domElement.addEventListener('pointercancel', up);
+  }
 
   const resize = () => {
     const w = host.clientWidth;
@@ -150,13 +174,38 @@ export function mountPreview(
   sizes.observe(host);
   resize();
 
+  // fps sampler (NFR-9): median of the last 60 frame deltas, published about once a second
+  const deltas: number[] = [];
+  let last = 0;
+  let published = 0;
+  const sample = (now: number) => {
+    if (last) deltas.push(now - last);
+    last = now;
+    if (deltas.length > 60) deltas.shift();
+    if (now - published < 1000 || deltas.length < 10) return;
+    published = now;
+    const sorted = [...deltas].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
+    if (median > 0) host.dataset['fps'] = String(Math.round(1000 / median));
+  };
+
   let raf = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
+    sample(now);
     current?.tick(now / 1000);
     render();
   };
-  if (options.animate) raf = requestAnimationFrame(frame);
+  const start = () => {
+    if (raf || !options.animate) return;
+    last = 0;
+    raf = requestAnimationFrame(frame);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  if (running) start();
   sync();
 
   return {
@@ -164,18 +213,28 @@ export function mountPreview(
       place(f);
       sync();
       render();
+      // NFR-9 "fg:pick → fg:applied": the new figure is on screen at the next frame
+      requestAnimationFrame(() => mark('fg:applied'));
     },
     rotateBy(rad) {
       yaw += rad;
       sync();
     },
+    setRunning(on) {
+      running = on;
+      if (on) start();
+      else stop();
+      sync();
+    },
     dispose() {
-      cancelAnimationFrame(raf);
+      stop();
       sizes.disconnect();
-      renderer.domElement.removeEventListener('pointerdown', down);
-      renderer.domElement.removeEventListener('pointermove', move);
-      renderer.domElement.removeEventListener('pointerup', up);
-      renderer.domElement.removeEventListener('pointercancel', up);
+      if (interactive) {
+        renderer.domElement.removeEventListener('pointerdown', down);
+        renderer.domElement.removeEventListener('pointermove', move);
+        renderer.domElement.removeEventListener('pointerup', up);
+        renderer.domElement.removeEventListener('pointercancel', up);
+      }
       disposeTree(scene);
       ramp.dispose();
       renderer.dispose();
