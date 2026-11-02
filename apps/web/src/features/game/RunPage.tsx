@@ -1,4 +1,4 @@
-import { STORE_PATH, drawableOf } from '@sat/shared';
+import { type RunStarted, STORE_PATH, drawableOf } from '@sat/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useBlocker, useNavigate } from 'react-router';
 import { SCREENS } from '../../app/screens';
@@ -12,18 +12,31 @@ import { ResultPanel } from './ResultPanel';
 import { Run3d, type RunFrame } from './Run3d';
 import { RunHud } from './RunHud';
 import { useRunStore } from './run-store';
+import { SimpleRun } from './SimpleRun';
 import './game.css';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
 
 /**
- * S23 "Lượt chơi" (017 REQ-4, REQ-6): full window (AC-4.1), the 3D run and its HUD. Without a run in memory — a deep
- * link or a reload — it goes back to S22, where runs start (AC-1.3, AC-6.7).
+ * S23 "Lượt chơi" (017 REQ-4, REQ-6, REQ-12): full window (AC-4.1), the 3D run or Chế độ đơn giản. Without a run in
+ * memory — a deep link or a reload — it goes back to S22, where runs start (AC-1.3, AC-6.7).
  */
 export function RunPage() {
   useDocumentTitle('Lượt chơi');
   useShellFocus(true);
   const started = useGameStore((s) => s.run);
+  if (!started) return <Navigate to={GAME_PATH} replace />;
+  return started.mode === 'simple' ? (
+    <div className="run run--simple" data-screen="S23">
+      <SimpleRun key={started.runId} run={started} />
+    </div>
+  ) : (
+    <Run3dPage started={started} />
+  );
+}
+
+/** The 3D run (REQ-4 – REQ-6): the engine, its HUD, pause and result panels. */
+function Run3dPage({ started }: { started: RunStarted }) {
   const home = useGameStore((s) => s.home);
   const run = useRunStore((s) => s.run);
   const engine = useRunStore((s) => s.engine);
@@ -38,12 +51,12 @@ export function RunPage() {
   const navigate = useNavigate();
   // the latest published frame, tagged with its run so "Chơi lại" never shows the previous run's state
   const [published, setPublished] = useState<{ runId: string; state: GameState } | null>(null);
-  const frame = published && published.runId === started?.runId ? published.state : null;
+  const frame = published && published.runId === started.runId ? published.state : null;
   const figure = useMemo(() => drawableOf(home?.figure ?? null), [home?.figure]);
 
   // the run S22 just started becomes this page's engine (once)
   useEffect(() => {
-    if (started && started.runId !== run?.runId) begin(started, () => useRunStore.getState().sound);
+    if (started.runId !== run?.runId) begin(started, () => useRunStore.getState().sound);
   }, [started, run?.runId, begin]);
 
   // AC-5.5 / AC-5.6: play a listening word once when its banner appears; not playable in 2 s → ask it by meaning
@@ -51,7 +64,7 @@ export function RunPage() {
   const onFrame = useCallback(
     (f: RunFrame) => {
       const q = f.state.question;
-      const key = q ? `${started?.runId}:${q.q.i}` : '';
+      const key = q ? `${started.runId}:${q.q.i}` : '';
       if (q && key !== heard.current) {
         heard.current = key;
         const url = q.q.word.audioUrl;
@@ -60,13 +73,13 @@ export function RunPage() {
           void playAudio(url).then((ok) => {
             if (!ok) engine?.toMeaning(i);
           });
-          const next = started?.questions.find(
+          const next = started.questions.find(
             (n) => n.i > i && n.type === 'listenToHanzi' && 'word' in n && n.word.audioUrl,
           );
           if (next && 'word' in next && next.word.audioUrl) preloadAudio(next.word.audioUrl);
         }
       }
-      setPublished({ runId: started?.runId ?? '', state: { ...f.state } });
+      setPublished({ runId: started.runId, state: { ...f.state } });
       if (f.state.phase === 'ended' && f.state.endReason) {
         stopAudio();
         void finish(f.state.endReason);
@@ -112,7 +125,6 @@ export function RunPage() {
     }
   }, [blocker, engine]);
 
-  if (!started) return <Navigate to={GAME_PATH} replace />;
   if (!engine || run?.runId !== started.runId) return null;
 
   const ended = frame?.phase === 'ended';

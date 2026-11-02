@@ -4,7 +4,8 @@ import { Button } from '../../components';
 /**
  * "Kết thúc lượt" (017 AC-6.4, AC-6.5, AC-7.1, AC-7.3, AC-7.6, AC-7.7, AC-8.2): distance, coins, the correct-answer
  * bonus, what was credited (capped line), the new balance and "Kỷ lục mới!" once the server answered; "Chưa lưu được
- * kết quả. Đang thử lại…" + "Thử lại" while it waits; the AC-7.6 message when it was refused.
+ * kết quả. Đang thử lại…" + "Thử lại" while it waits; the AC-7.6 message when it was refused. Chế độ đơn giản passes
+ * `distance` and `coins` as null: no distance, "Xu nhặt được" or record (AC-12.4).
  */
 export function ResultPanel({
   distance,
@@ -21,7 +22,7 @@ export function ResultPanel({
   onStore,
 }: {
   distance: number | null;
-  coins: number;
+  coins: number | null;
   correct: number;
   asked: number;
   submit: 'idle' | 'sending' | 'ok' | 'pending' | 'refused';
@@ -48,10 +49,12 @@ export function ResultPanel({
       {distance !== null && <p className="run-result__distance">{distance} m</p>}
       {outcome?.newRecord && <p className="run-result__record">Kỷ lục mới!</p>}
       <dl className="run-result__rows">
-        <div>
-          <dt>Xu nhặt được</dt>
-          <dd>{coins}</dd>
-        </div>
+        {coins !== null && (
+          <div>
+            <dt>Xu nhặt được</dt>
+            <dd>{coins}</dd>
+          </div>
+        )}
         <div>
           <dt>Thưởng câu đúng</dt>
           <dd>
