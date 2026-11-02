@@ -1,0 +1,17 @@
+/* 017 ChibiStage (S22 idle, S24 try-on): the HV's figure on a soft paper backdrop */
+.chibi-stage {
+  position: relative;
+  width: 100%;
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(70% 60% at 50% 35%, var(--surface) 0%, transparent 70%), var(--surface-2);
+}
+.chibi-stage__canvas {
+  position: absolute;
+  inset: 0;
+}
+.chibi-stage__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
