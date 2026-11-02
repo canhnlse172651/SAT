@@ -2,13 +2,13 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: tasked
+status: clarified
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
 updated: 2026-11-02
-approved_by: canh
-approved_at: 2026-11-02
-reopened_reason: V26-31 analyze F02/F15: simple-mode min time + over-limit message
+approved_by:
+approved_at:
+reopened_reason: V26-32 F27: result > 25 h after start not credited
 ---
 
 # Chibi Runner Game Coins Store (Trò chơi chạy chibi, xu và Cửa hàng)
@@ -30,6 +30,13 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Cập nhật 2026-11-02 (V26-32, sau `/sdd-analyze` vòng 2 — F27, theo người dùng):** kết quả của một lượt được hệ thống
+> nhận **quá 25 giờ sau khi lượt bắt đầu** không được ghi nhận — 0 xu, kỷ lục không đổi, "Không ghi nhận được kết quả lượt
+> chơi này.", lý do được ghi nhật ký — kể cả khi lượt đã tạm dừng lâu và kể cả khi kết quả đến trong 24 giờ sau khi lượt
+> kết thúc (AC-7.11, mới). AC-7.7 ghi rõ "24 giờ sau khi lượt kết thúc" và trỏ tới AC-7.11; NFR-4 loại trừ kết quả bị từ
+> chối theo AC-7.6, AC-7.9, AC-7.11. §2, §8, §10, §11, §12 cập nhật. Không đánh số lại; không AC nào bị bỏ. §12 Session
+> 2026-11-02 (V26-32).
 
 > **Sửa 2026-11-02 (V26-31, sau `/sdd-analyze`, theo người dùng):** (1) **Chế độ đơn giản không "cày" được** — đáp án
 > đúng của một câu không được gửi tới thiết bị trước khi HV trả lời câu đó, hệ thống tự chấm (AC-12.8; mất kết nối khi
@@ -81,7 +88,7 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 | Xu có giá trị | Tỷ lệ HV đã chơi trong ≥ 3 ngày khác nhau đã mua ≥ 1 trang bị | ≥ 50% |
 | Mục tiêu dài hạn (Cao cấp) | Tỷ lệ HV đã chơi trong ≥ 30 ngày khác nhau sở hữu ≥ 1 món "Cao cấp" | ≥ 20% |
 | GV tự điều chỉnh giá | Tỷ lệ GV đổi giá một món và "Lưu" thành công không cần trợ giúp trong kiểm thử khả dụng | ≥ 9/10 GV |
-| Không cày xu bất thường | Số lần cộng xu vượt giới hạn mỗi ngày hoặc từ kết quả lượt chơi không hợp lệ | 0 (AC-7.4 – AC-7.7, AC-7.9, AC-7.10, AC-12.8, NFR-5) |
+| Không cày xu bất thường | Số lần cộng xu vượt giới hạn mỗi ngày hoặc từ kết quả lượt chơi không hợp lệ | 0 (AC-7.4 – AC-7.7, AC-7.9 – AC-7.11, AC-12.8, NFR-5) |
 | Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây trong lượt 3D trên thiết bị tham chiếu | ≥ 30 (NFR-3) |
 | Riêng tư | Số trường xu, trang bị, lượt chơi, kỷ lục của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-8) |
 
@@ -237,10 +244,11 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - AC-7.4: WHILE HV đã nhận đủ giới hạn xu của ngày THE SYSTEM SHALL vẫn cho chơi, hiển thị trên S22 "Bạn đã nhận đủ {giới hạn} xu hôm nay. Bạn vẫn có thể chơi để luyện tập." và cộng 0 xu cho các lượt kết thúc trong ngày đó.
 - AC-7.5: THE SYSTEM SHALL chỉ tính câu trả lời đúng cho câu hỏi mà hệ thống đã đưa ra trong chính lượt đó, mỗi câu tối đa một lần, và chỉ tính tối đa 2 đồng xu nhặt được cho mỗi giây chạy thực tế của lượt (không tính thời gian tạm dừng).
 - AC-7.6: IF kết quả gửi về cho một lượt không do hệ thống bắt đầu cho HV đó, đã được cộng xu trước đó, có thời lượng chạy dài hơn 60 phút, hoặc vi phạm AC-7.5 THEN THE SYSTEM SHALL không cộng xu nào cho kết quả đó, không thay đổi kỷ lục và hiển thị "Không ghi nhận được kết quả lượt chơi này."
-- AC-7.7: IF việc gửi kết quả của một lượt đã kết thúc thất bại vì mất kết nối THEN THE SYSTEM SHALL hiển thị trên bảng "Kết thúc lượt" "Chưa lưu được kết quả. Đang thử lại…" kèm nút "Thử lại", giữ kết quả trên thiết bị và tự gửi lại khi có mạng trong vòng 24 giờ, mỗi kết quả được cộng nhiều nhất một lần.
+- AC-7.7: IF việc gửi kết quả của một lượt đã kết thúc thất bại vì mất kết nối THEN THE SYSTEM SHALL hiển thị trên bảng "Kết thúc lượt" "Chưa lưu được kết quả. Đang thử lại…" kèm nút "Thử lại", giữ kết quả trên thiết bị và tự gửi lại khi có mạng trong vòng 24 giờ sau khi lượt kết thúc, mỗi kết quả được cộng nhiều nhất một lần (kết quả đến quá 25 giờ sau khi lượt bắt đầu: AC-7.11).
 - AC-7.8: THE SYSTEM SHALL chỉ cộng xu cho HV qua lượt chơi theo REQ-7 (và trừ xu chỉ qua việc mua theo REQ-10), không có cách nào khác để HV hay GV cộng, chuyển, đổi, nạp hay trừ xu.
 - AC-7.9: IF trong một lượt Chế độ đơn giản có câu trả lời được hệ thống nhận sớm hơn 1,5 giây sau khi lượt bắt đầu (với câu 1) hoặc sau khi câu trả lời trước đó được hệ thống nhận (với các câu sau) THEN THE SYSTEM SHALL khi lượt kết thúc không cộng xu nào cho lượt đó, không thay đổi kỷ lục, hiển thị trên bảng "Kết thúc lượt" "Không ghi nhận được kết quả lượt chơi này." và ghi lý do từ chối vào nhật ký (NFR-9).
 - AC-7.10: IF HV chọn bắt đầu một lượt (3D hoặc Chế độ đơn giản, kể cả qua "Chơi lại" hay "Chuyển sang Chế độ đơn giản") khi đã bắt đầu 120 lượt trong 60 phút vừa qua THEN THE SYSTEM SHALL không bắt đầu lượt, giữ HV ở màn hình đang mở và hiển thị "Bạn đã bắt đầu quá nhiều lượt trong một giờ. Vui lòng thử lại sau."
+- AC-7.11: IF kết quả của một lượt được hệ thống nhận quá 25 giờ sau khi hệ thống bắt đầu lượt đó (kể cả khi lượt đã tạm dừng lâu theo AC-6.1 và kể cả khi kết quả vẫn đến trong vòng 24 giờ sau khi lượt kết thúc theo AC-7.7) THEN THE SYSTEM SHALL không cộng xu nào cho kết quả đó, không thay đổi kỷ lục, hiển thị trên bảng "Kết thúc lượt" "Không ghi nhận được kết quả lượt chơi này." và ghi lý do từ chối vào nhật ký (NFR-9).
 
 ### REQ-8: Wallet and history — Ví xu và lịch sử xu
 
@@ -346,7 +354,7 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - NFR-1: Performance: S22 và S24 (kể cả hình các món của tab đang mở) hiển thị đầy đủ p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; phần 3D (nhân vật trên S22, mặc thử trên S24) hiển thị p95 ≤ 3 giây và phần còn lại của màn hình không chờ phần 3D.
 - NFR-2: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), từ lúc chọn "Chơi" tới khi bắt đầu đếm ngược p95 ≤ 5 giây ở lần chơi đầu và ≤ 2 giây ở các lần sau trên cùng thiết bị; dữ liệu tải thêm cho lần chơi đầu ≤ 3 MB sau nén.
 - NFR-3: Performance: trong lượt 3D trên thiết bị tham chiếu, trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 5 phút chạy liên tục; nhân vật bắt đầu phản hồi vuốt hoặc phím p95 ≤ 100 ms; phát âm của câu hỏi dạng nghe bắt đầu p95 ≤ 500 ms sau khi biểu ngữ xuất hiện.
-- NFR-4: Reliability: 100% lượt đã kết thúc có kết quả được cộng đúng một lần trong ≤ 30 giây sau khi có mạng (thử với mất kết nối tới 60 phút, kể cả khi trình duyệt được mở lại trên cùng thiết bị trong vòng 24 giờ); trong kiểm thử 50 yêu cầu mua đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các món được ghi sở hữu.
+- NFR-4: Reliability: 100% lượt đã kết thúc có kết quả (không bị từ chối theo AC-7.6, AC-7.9 hay AC-7.11) được cộng đúng một lần trong ≤ 30 giây sau khi có mạng (thử với mất kết nối tới 60 phút, kể cả khi trình duyệt được mở lại trên cùng thiết bị trong vòng 24 giờ); trong kiểm thử 50 yêu cầu mua đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các món được ghi sở hữu.
 - NFR-5: Security: 100% kết quả và yêu cầu giả mạo trong bộ kiểm thử chống gian lận (lượt không do hệ thống bắt đầu, gửi lại kết quả đã cộng, câu đúng cho câu hỏi không được đưa ra, quá 2 đồng xu mỗi giây chạy, quá 60 phút, câu trả lời Chế độ đơn giản đến sớm hơn 1,5 giây (AC-7.9), kết quả đúng / sai do thiết bị tự khai trong Chế độ đơn giản (AC-12.8), vượt giới hạn ngày, mua với giá sửa tay hoặc món không tồn tại, số dư âm, đổi giá bởi HV hoặc bởi GV của workspace khác, giá ngoài 10–100.000) bị từ chối mà không thay đổi ví hay giá; mỗi HV tối đa 120 lần bắt đầu lượt trong 60 phút bất kỳ, lần thứ 121 bị từ chối theo AC-7.10.
 - NFR-6: Accessibility: S22, S24, bảng "Kết thúc lượt", "Lịch sử xu" và Chế độ đơn giản đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và có tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; hình 3D là trang trí và mọi thông tin của nó (số mạng, xu, quãng đường, câu hỏi, đáp án) đều có ở dạng chữ đọc được.
 - NFR-7: Usability: S22, S23, S24 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng bàn phím, không có cuộn ngang ở 360–1920 px; vùng chạm ≥ 44×44 px; chữ Hán trên cổng và biểu ngữ cao ≥ 28 px và pinyin ≥ 18 px ở chiều rộng 360 px; đáp án trên ba cổng không che nhau.
@@ -414,6 +422,12 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
   tiếp; kết quả được gửi khi kết thúc hoặc khi có mạng lại (AC-7.7).
 - Lượt kết thúc lúc 23:59:50 và kết quả tới lúc 00:00:20 hôm sau: tính vào ngày kết thúc lượt (AC-7.2).
 - Kết quả gửi lại sau 24 giờ ngoại tuyến: không còn được gửi; HV không được cộng (AC-7.7).
+- (V26-32) Lượt tạm dừng rất lâu (khóa máy hay chuyển ứng dụng mà không đóng thẻ, ví dụ bắt đầu 20:00 rồi để tới tối hôm
+  sau): spec không giới hạn thời gian tạm dừng, lượt vẫn "Tiếp tục" được (AC-6.2) và kết thúc bình thường; nếu hệ thống nhận
+  kết quả **quá 25 giờ sau khi lượt bắt đầu** thì lượt không được ghi nhận — 0 xu, kỷ lục không đổi, "Không ghi nhận được
+  kết quả lượt chơi này." trên bảng "Kết thúc lượt", lý do được ghi nhật ký (AC-7.11) — kể cả khi kết quả đến trong 24 giờ
+  sau khi lượt kết thúc (AC-7.7). Kết quả đến đúng 25 giờ: vẫn được xét như thường. Cả hai mốc đo bằng thời gian của hệ
+  thống (lúc bắt đầu lượt và lúc nhận kết quả), không theo đồng hồ thiết bị.
 - Chơi trên hai thiết bị cùng lúc: mỗi lượt được cộng riêng, giới hạn ngày tính chung (AC-7.2); số dư đúng trên cả hai ở
   lần mở kế tiếp (AC-8.3).
 - Đã đạt giới hạn ngày giữa lượt: lượt vẫn chạy và đếm xu; bảng kết quả ghi rõ phần được cộng (AC-7.3).
@@ -486,7 +500,8 @@ V26-19 (nhân vật chibi tùy chỉnh của 011), **V26-25** (2026-11-02: modul
 sở hữu; 011 S10 chỉ hiển thị nhân vật, hộp "Nhân vật của tôi" để mặc trang bị; trò chơi thuộc Tự học, nội dung từ Kho tự
 học 016), **V26-28** (2026-11-02: đóng mọi câu hỏi mở; hạng "Cao cấp" và nhóm "Bộ trang phục"; GV đặt giá trên T28), V26-29
 (012, 016 nhận phần của 017; 001 không đổi), **V26-31** (2026-11-02: sau `/sdd-analyze` — Chế độ đơn giản chấm ở hệ
-thống và ≥ 1,5 giây mỗi câu, thông báo quá 120 lượt mỗi giờ, thứ tự phát hành sau 012 + 016).
+thống và ≥ 1,5 giây mỗi câu, thông báo quá 120 lượt mỗi giờ, thứ tự phát hành sau 012 + 016), **V26-32** (2026-11-02:
+kết quả đến quá 25 giờ sau khi lượt bắt đầu không được ghi nhận).
 
 Giả định (ghi ở §12): trò chơi chạy vô tận ba làn theo kiểu Talking Tom Gold Run; 3 mạng; Chế độ đơn giản 10 câu; lượt
 bỏ dở không được cộng; kết quả ngoại tuyến được giữ 24 giờ; giá mặc định và khoảng giá 10 – 100.000; T28 nằm trong khu
@@ -524,8 +539,8 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-11-02). V26-31 không mở câu hỏi mới (quyết định của người dùng cho các phát hiện của
-`/sdd-analyze`; chi tiết còn lại là giả định ở §12 Session 2026-11-02 (V26-31)). Q-1 – Q-5 được người dùng trả lời và
+Không còn câu hỏi mở (2026-11-02). V26-31 và V26-32 không mở câu hỏi mới (quyết định của người dùng cho các phát hiện
+của `/sdd-analyze`; chi tiết còn lại là giả định ở §12 Session 2026-11-02 (V26-31) và (V26-32)). Q-1 – Q-5 được người dùng trả lời và
 đóng ở §12 Session 2026-11-02:
 
 - Q-1 (AC-3.2, AC-5.4) đã đóng: ba dạng câu hỏi; trả lời sai mất 1 mạng (đề xuất được chấp nhận).
@@ -608,3 +623,15 @@ bỏ. Quyết định V26-31 trong `docs/steering/decisions.md`.
 - Q: F06 — §10 còn "Cần 001 bổ sung", "Cần 012 sửa", "Cần 016 bổ sung"? → A: Đã lỗi thời: V26-29 quyết định 001 không đổi (017 có AC riêng cho định tuyến và dọn dữ liệu) và đã sửa 012 (AC-2.1, AC-2.4, AC-2.8, AC-2.9), 016 (AC-1.1 có T28; 017 là module đọc kho); §10 ghi "Đã có ở …" (source: user canh — sửa phát hiện LOW; nội dung theo V26-29)
 - Q: F16 — chạy qua cổng sai trong 2 giây ngay sau khi va chướng ngại có mất mạng? → A: Có, luôn mất 1 mạng; 2 giây của AC-4.6 chỉ miễn va chạm với chướng ngại (AC-5.4, §8) (source: user canh — đề xuất "luôn trừ" của analysis; trả lời sai phải luôn có hậu quả, nếu không HV có thể cố tình va chướng ngại để đoán cổng không mất mạng)
 - Q: F23 — GV đổi giá đúng cùng khoảnh khắc HV mua? → A: Chấp nhận lần mua đó được tính theo giá cũ hoặc giá mới; HV luôn bị trừ đúng giá đã thấy trong hộp xác nhận hoặc bị từ chối theo AC-16.3 (§8) (source: user canh — chấp nhận rủi ro; cửa sổ cỡ mili-giây, không ai bị trừ khác giá đã xác nhận)
+
+### Session 2026-11-02 (V26-32 sau /sdd-analyze vòng 2)
+
+Trả lời của người dùng (canh, 2026-11-02, cho phát hiện F27 của `analysis.md` vòng 2, qua orchestrator): kết quả đến quá
+25 giờ sau khi lượt bắt đầu không được ghi nhận, giống AC-7.6. Thêm AC-7.11; sửa AC-7.7 (rõ mốc 24 giờ, trỏ AC-7.11),
+NFR-4 (loại trừ kết quả bị từ chối); §2, §8, §10, §11 cập nhật. Không đánh số lại; không AC nào bị bỏ. Quyết định V26-32
+trong `docs/steering/decisions.md`.
+
+- Q: F27 — lượt tạm dừng rất lâu (spec không giới hạn tạm dừng) có kết quả đến quá 25 giờ sau khi bắt đầu, dù vẫn trong 24 giờ sau khi kết thúc (AC-7.7), có được cộng xu? → A: Không: 0 xu, kỷ lục không đổi, "Không ghi nhận được kết quả lượt chơi này." trên bảng "Kết thúc lượt", lý do được ghi nhật ký (NFR-9) — như AC-7.6 (AC-7.11, §8) (source: user canh)
+- Q: Mốc 25 giờ đo thế nào, đúng 25 giờ thì sao? → A: Từ lúc hệ thống bắt đầu lượt tới lúc hệ thống nhận kết quả, theo thời gian của hệ thống; chỉ "quá 25 giờ" bị từ chối, đúng 25 giờ vẫn được xét như thường (AC-7.11, §8) (source: assumption — giống cách đo phía hệ thống của AC-7.9; không tin đồng hồ thiết bị)
+- Q: AC-7.7 "trong vòng 24 giờ" tính từ đâu, có mâu thuẫn với mốc 25 giờ? → A: 24 giờ sau khi lượt kết thúc (như §8 "sau 24 giờ ngoại tuyến"); kết quả gửi lại trong 24 giờ đó vẫn bị từ chối nếu đã quá 25 giờ kể từ khi lượt bắt đầu — AC-7.7 trỏ tới AC-7.11; NFR-4 chỉ đo các kết quả không bị từ chối theo AC-7.6, AC-7.9, AC-7.11 (source: assumption — sửa câu chữ tối thiểu để hai AC và NFR-4 không mâu thuẫn; không đổi hành vi nào khác)
+- Q: Lượt đang tạm dừng quá 25 giờ có bị chặn "Tiếp tục"? → A: Không; HV vẫn tiếp tục và kết thúc lượt bình thường (AC-6.2), chỉ kết quả không được ghi nhận khi đến (AC-7.11, §8) (source: assumption — quyết định của người dùng chỉ nói về việc ghi nhận kết quả; không thêm màn hình hay thông báo mới)
