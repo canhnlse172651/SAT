@@ -2,13 +2,13 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: implementing
+status: clarified
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
-updated: 2026-11-02
-approved_by: canh
-approved_at: 2026-11-02
-reopened_reason: V26-32 F27: result > 25 h after start not credited
+updated: 2026-11-03
+approved_by:
+approved_at:
+reopened_reason: Change request 2026-11-03: 3D Store, gender categories, cart icon
 ---
 
 # Chibi Runner Game Coins Store (Trò chơi chạy chibi, xu và Cửa hàng)
@@ -30,6 +30,23 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Thay đổi 2026-11-03 (V26-33, yêu cầu thay đổi của người dùng):** (1) **Giới tính của món** — mỗi món của Cửa hàng
+> thuộc đúng một giới tính "Nam", "Nữ" hoặc "Chung" (hiển thị trên S24 và T28): 6 món "Nữ" (Nơ cài tóc, Vương miện, Váy
+> ngắn, Váy xòe, Đầm búp bê xòe, Áo dài Việt Nam), **6 món "Nam" mới** (Mũ phớt, Áo vest, Áo đấu bóng đá, Cà vạt, Giày đá
+> bóng, Áo dài khăn đóng — Cao cấp), 22 món "Chung"; danh mục **34 món, 8 món "Cao cấp"** (§7, REQ-20); mọi HV mua được
+> mọi món. (2) **Biểu tượng giỏ hàng** ở góc phải thanh đầu trang của mọi màn hình HV mở **Cửa hàng toàn cửa sổ** không có
+> thanh tab / thanh bên, nút "Quay lại" ở góc trên bên trái đưa về màn hình trước; mọi lối vào Cửa hàng khác mở cùng màn
+> hình đó (REQ-17). (3) **S24 thành gian hàng 3D**: kệ trưng bày, giá lơ lửng trên mỗi món, bộ chọn giới tính + nhóm (mở
+> sẵn theo nhân vật gốc của HV), nhân vật của HV đứng trong gian hàng mặc thử món được chọn (món khác giới tính: tạm đổi
+> nhân vật gốc), bảng chi tiết với tên, nhóm, giới tính, giá, "Cao cấp" và việc mua như cũ (REQ-18, REQ-19); bản tương
+> đương cho bàn phím / trình đọc màn hình, bản 2D khi không có 3D, giảm chuyển động (REQ-21, NFR-12 – NFR-14). (4) Món
+> không còn bảng màu — mọi món có màu nguyên bản như bán ở Cửa hàng (011 V26-33); Q-5 của V26-28 bị thay. (5) Ghi chú vẽ
+> (không có AC): đồ cầm tay (Gậy phép thuật, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9") được vẽ nghiêng ra ngoài để đầu nhân
+> vật không bao giờ che chúng. **Thay (bỏ, mã không dùng lại):** AC-9.1, AC-9.2, AC-9.3, AC-9.6 → REQ-18, REQ-19.
+> **Sửa (giữ mã):** US-3, AC-10.2, AC-14.1, AC-16.1, AC-16.3, NFR-1, NFR-6, NFR-11. **Thêm:** US-10, REQ-17 – REQ-21
+> (AC-17.1 – AC-17.5, AC-18.1 – AC-18.6, AC-19.1 – AC-19.3, AC-20.1 – AC-20.3, AC-21.1 – AC-21.5), NFR-12 – NFR-14. §1, §3,
+> §7 – §12 cập nhật. Không đánh số lại. §12 Session 2026-11-03.
 
 > **Cập nhật 2026-11-02 (V26-32, sau `/sdd-analyze` vòng 2 — F27, theo người dùng):** kết quả của một lượt được hệ thống
 > nhận **quá 25 giờ sau khi lượt bắt đầu** không được ghi nhận — 0 xu, kỷ lục không đổi, "Không ghi nhận được kết quả lượt
@@ -78,6 +95,11 @@ giảm chuyển động hoặc trình đọc màn hình. Xu, trang bị, lượt
 hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay dashboard (009). Kết quả mong muốn: HV luyện từ vựng HSK
 vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không có cách nào "cày" xu ngoài việc chơi thật.
 
+Từ 2026-11-03 (V26-33) **Cửa hàng là một gian hàng 3D toàn cửa sổ**, mở từ biểu tượng giỏ hàng ở góc phải thanh đầu trang
+của mọi màn hình HV: các món bày trên kệ với giá lơ lửng phía trên, HV chọn giới tính ("Nam", "Nữ", "Chung") và nhóm để
+xem lại kệ, nhân vật của HV đứng trong gian hàng và mặc thử món vừa chọn. Mỗi món có giới tính; danh mục có thêm 6 món
+"Nam" để HV có nhân vật Nam cũng có món riêng. Món không còn bảng màu: mỗi món có màu nguyên bản của nó (011).
+
 ## 2. Goals & Success Metrics
 
 | Goal | Metric | Target |
@@ -96,8 +118,10 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 
 - **Học viên (HV)** — mọi HV đã kích hoạt, không bị khóa của workspace (001), không cần thuộc lớp nào (V14-1, V15). Dùng
   điện thoại là chính (360–430 px, cầm dọc), chơi từng lượt ngắn 1–5 phút lúc rảnh; trên máy tính chơi bằng bàn phím. Mở
-  "Trò chơi" từ trang Tự học S13 (012), mua trang bị ở "Cửa hàng", rồi mặc cho nhân vật trong hộp "Nhân vật của tôi" của
-  S10 (011). Hiện nay HV không có trò chơi nào, nhân vật chibi tùy chỉnh miễn phí hoàn toàn.
+  "Trò chơi" từ trang Tự học S13 (012), mua trang bị ở "Cửa hàng" (từ V26-33 mở được từ biểu tượng giỏ hàng trên mọi
+  màn hình HV, là gian hàng 3D toàn cửa sổ), rồi mặc cho nhân vật trong hộp "Nhân vật của tôi" của S10 (011). Nhân vật
+  gốc Nam hay Nữ của HV quyết định giới tính Cửa hàng mở sẵn và món nào HV mặc được (011). Hiện nay HV không có trò chơi
+  nào, nhân vật chibi tùy chỉnh miễn phí hoàn toàn.
 - **Giáo viên (GV)** — chủ workspace (D1), dùng máy tính (≥ 1280 px). **Không dùng trò chơi** (như mọi phần Tự học, V15).
   Từ V26-28 **đặt giá xu của từng món** trong Cửa hàng của workspace mình trên **T28 "Giá Cửa hàng"** (mục trong khu "Kho
   tự học", nơi GV quản lý nội dung Tự học), để điều chỉnh nhịp mở khóa cho HV của mình; **không** thêm, bỏ, ẩn hay sửa
@@ -108,7 +132,8 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
   xu, giao dịch, giá của workspace và trang bị sở hữu, đếm giới hạn xu theo ngày giờ Việt Nam (UTC+7).
 - **Module 011** — sở hữu nhân vật chibi của HV (nhân vật gốc, màu da, tóc, trang bị đang mặc), hộp "Nhân vật của tôi" và
   danh mục nhân vật (§7 của 011, gồm nhóm "Bộ trang phục" và các món Cao cấp). 017 sở hữu **giá (mặc định và của
-  workspace), việc mua và quyền sở hữu** của các món có thể mua; 011 chỉ cho mặc món HV sở hữu theo 017.
+  workspace), giới tính của món (V26-33), việc mua và quyền sở hữu** của các món có thể mua; 011 chỉ cho mặc món HV sở
+  hữu theo 017 và hợp với nhân vật gốc (011 AC-16.25).
 
 ## 4. User Stories
 
@@ -128,9 +153,13 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - US-3 (P1): Là HV, tôi muốn vào Cửa hàng xem trang bị kèm giá, thử trên nhân vật của mình rồi mua bằng xu, để mở khóa
   trang phục cho nhân vật chibi.
   - Why this priority: là mục đích của xu ("từ các xu này học viên có thể unlock thêm trang phục, trang bị").
-  - Independent test: Minh Anh có 2.322 xu → S24 tab "Nón" → ô "Vương miện · 2.000 xu" có nhãn "Cao cấp" → bảng chi tiết
-    hiển thị nhân vật của Minh Anh đội vương miện → "Mua · 2.000 xu" → xác nhận → "Đã mua Vương miện.", số dư "322 xu",
-    ô hiển thị "Đã sở hữu"; mở "Nhân vật của tôi" ở S10 → ô "Vương miện" có trong "Trang bị của tôi".
+  - Independent test (sửa 2026-11-03, V26-33): Minh Anh (nhân vật Nữ) có 2.322 xu, đang ở S09 → chạm biểu tượng giỏ hàng
+    "Cửa hàng" ở góc phải thanh đầu trang → S24 toàn cửa sổ, không có thanh tab, giới tính "Nữ" và nhóm "Nón" được chọn
+    sẵn → trên kệ có Mũ lưỡi trai, Mũ len, Nơ cài tóc, Mũ phù thủy, Vương miện, Nón lá, phía trên Vương miện lơ lửng
+    "2.000 xu" kèm "Cao cấp" → chạm Vương miện → nhân vật của Minh Anh trong gian hàng đội vương miện, bảng chi tiết
+    "Vương miện · Nón · Nữ · 2.000 xu · Cao cấp" → "Mua · 2.000 xu" → xác nhận → "Đã mua Vương miện.", số dư "322 xu",
+    phía trên Vương miện hiển thị "Đã sở hữu" → "Quay lại" → S09; mở "Nhân vật của tôi" ở S10 → ô "Vương miện" có trong
+    "Trang bị của tôi".
 - US-4 (P1): Là HV, tôi muốn không mua được món khi thiếu xu hay món đã có, và không bao giờ bị trừ xu hai lần, để tin
   vào ví xu của mình.
   - Why this priority: lỗi trừ xu làm mất niềm tin và tạo khiếu nại tới GV, người không có công cụ xử lý.
@@ -164,6 +193,15 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
     xu" → nhập 3000 → "Lưu" → "Đã lưu giá Vương miện: 3.000 xu."; HV của Cô Lan tải lại S24 → "Vương miện · 3.000 xu";
     HV đã mua Vương miện trước đó vẫn sở hữu, số dư không đổi; HV của GV khác vẫn thấy 2.000 xu; nhập 5 → "Giá phải là số
     nguyên từ 10 đến 100.000 xu."; "Khôi phục giá mặc định" + xác nhận → 2.000 xu.
+- US-10 (P2): Là HV có nhân vật Nam, tôi muốn Cửa hàng có trang bị dành cho Nam và mở sẵn các món hợp với nhân vật của
+  tôi (vẫn xem và mặc thử được món của giới tính khác), để chọn mua nhanh món mình mặc được. (Thêm 2026-11-03, V26-33.)
+  - Why this priority: yêu cầu thay đổi của người dùng ngày 2026-11-03; Cửa hàng vẫn dùng được khi chưa lọc theo giới
+    tính.
+  - Independent test: Lê Văn Bình (nhân vật Nam, tóc ngắn dựng, màu da "Nâu") có 500 xu → mở Cửa hàng → giới tính "Nam"
+    được chọn sẵn, nhóm "Nón": Mũ lưỡi trai, Mũ len, Mũ phù thủy, Mũ phớt, Nón lá — không có Nơ cài tóc hay Vương miện →
+    chạm Mũ phớt → bảng chi tiết "Mũ phớt · Nón · Nam · 300 xu" → chọn giới tính "Nữ", nhóm "Quần / Váy" → chạm Váy xòe →
+    nhân vật mặc thử thành Nữ, vẫn màu da "Nâu", tóc ngắn dựng, mặc Váy xòe; nút "Mua · 250 xu" dùng được; chọn "Chung",
+    nhóm "Bộ trang phục" → "Chưa có món nào trong mục này."
 
 ## 5. Functional Requirements
 
@@ -262,21 +300,23 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 
 ### REQ-9: Store catalogue — Cửa hàng (S24)
 
-<!-- Story: US-3 · Priority: P1 · Screens: S24, S22 -->
+<!-- Story: US-3 · Priority: P1 · Screens: S24, S22 · Sửa 2026-11-03 (V26-33): S24 là gian hàng 3D — REQ-17 – REQ-21 -->
 
-- AC-9.1: WHEN HV mở S24 THE SYSTEM SHALL hiển thị tiêu đề "Cửa hàng", số dư "{n} xu" và các tab "Nón", "Áo", "Quần / Váy", "Bộ trang phục", "Phụ kiện", "Giày dép" theo thứ tự đó, mở sẵn tab "Nón".
-- AC-9.2: THE SYSTEM SHALL liệt kê trong mỗi tab của S24 mọi món có thể mua của nhóm đó theo danh mục Cửa hàng (§7) theo thứ tự danh mục, mỗi món là một ô gồm hình món, tên món và giá hiện hành của món trong workspace của HV dạng "{p} xu" (REQ-16), hoặc nhãn "Đã sở hữu" thay cho giá khi HV đã sở hữu món đó.
-- AC-9.3: WHEN HV chọn một ô món trên S24 THE SYSTEM SHALL mở bảng chi tiết gồm hình 3D nhân vật của HV (nhân vật đã lưu theo 011, hoặc nhân vật mặc định) đang mặc thử món đó thay cho món cùng nhóm (món thuộc "Bộ trang phục" thay cả áo và quần / váy), tên món, nhóm, giá và nút "Mua · {p} xu" (hoặc nhãn "Đã sở hữu" kèm nút "Mặc trong Nhân vật của tôi" khi HV đã sở hữu món).
+> AC-9.1 (tiêu đề, số dư và sáu tab nhóm, mở sẵn "Nón"), AC-9.2 (mỗi tab là lưới ô món có hình, tên, giá hoặc "Đã sở
+> hữu"), AC-9.3 (chạm ô mở bảng chi tiết có hình 3D nhân vật mặc thử) và AC-9.6 (nhãn "Cao cấp" trên ô và bảng chi tiết,
+> món Cao cấp sau món thường) được thay 2026-11-03 (V26-33) bởi gian hàng 3D: AC-18.1 – AC-18.6 (bộ chọn giới tính + nhóm,
+> kệ, giá lơ lửng, "Cao cấp", thứ tự), AC-19.1 – AC-19.3 (mặc thử, bảng chi tiết) và AC-21.3 (bản 2D có lưới ô). Mã AC-9.1,
+> AC-9.2, AC-9.3, AC-9.6 không dùng lại — xem §9. AC-9.4 và AC-9.5 vẫn có hiệu lực cho S24 mới.
+
 - AC-9.4: THE SYSTEM SHALL không lưu việc mặc thử trên S24 vào nhân vật của HV và không thay đổi nhân vật hiển thị trên S10, S09 hay trong trò chơi.
 - AC-9.5: IF không tải được danh mục Cửa hàng hoặc số dư THEN THE SYSTEM SHALL hiển thị "Không tải được Cửa hàng. Vui lòng thử lại." kèm nút "Thử lại" và không cho mua món nào cho tới khi tải được.
-- AC-9.6: THE SYSTEM SHALL hiển thị nhãn "Cao cấp" trên ô và trong bảng chi tiết của mỗi món thuộc hạng "Cao cấp" của danh mục (§7), xếp các món "Cao cấp" sau các món thường trong mỗi tab, và giữ nhãn đó bất kể giá GV đặt.
 
 ### REQ-10: Buying an item — Mua trang bị bằng xu
 
 <!-- Story: US-3, US-4 · Priority: P1 · Screens: S24, S22, S10 (011) -->
 
 - AC-10.1: WHEN HV chọn "Mua · {p} xu" trong bảng chi tiết THE SYSTEM SHALL hiển thị hộp xác nhận "Mua {tên món}?" với dòng "Giá: {p} xu · Số xu còn lại sau khi mua: {n − p} xu." và hai nút "Hủy", "Mua".
-- AC-10.2: WHEN HV xác nhận "Mua" khi số dư lớn hơn hoặc bằng giá và HV chưa sở hữu món THE SYSTEM SHALL trừ đúng {p} xu khỏi ví, ghi món vào trang bị sở hữu của HV trong cùng một thao tác, hiển thị "Đã mua {tên món}." kèm nút "Mặc ngay", số dư mới và nhãn "Đã sở hữu" trên ô của món.
+- AC-10.2: WHEN HV xác nhận "Mua" khi số dư lớn hơn hoặc bằng giá và HV chưa sở hữu món THE SYSTEM SHALL trừ đúng {p} xu khỏi ví, ghi món vào trang bị sở hữu của HV trong cùng một thao tác, hiển thị "Đã mua {tên món}." kèm nút "Mặc ngay", số dư mới và nhãn "Đã sở hữu" thay cho giá phía trên món trên kệ (hoặc trên ô của món ở bản 2D — AC-21.3).
 - AC-10.3: WHEN HV chọn "Mặc ngay" sau khi mua hoặc "Mặc trong Nhân vật của tôi" trong bảng chi tiết THE SYSTEM SHALL mở S10 với hộp "Nhân vật của tôi" của 011 đang mở.
 - AC-10.4: WHILE số dư nhỏ hơn giá của món đang xem THE SYSTEM SHALL thay nút mua bằng nút bị tắt "Cần thêm {p − n} xu" kèm dòng "Chơi trò chơi để nhận thêm xu." và nút "Chơi ngay" mở S22.
 - AC-10.5: IF yêu cầu mua đến khi số dư không đủ (kể cả vì xu vừa được tiêu ở thiết bị khác) THEN THE SYSTEM SHALL không trừ xu, không ghi món, hiển thị "Bạn không đủ xu để mua món này." và cập nhật số dư đang hiển thị.
@@ -323,7 +363,7 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 
 <!-- Story: US-9 · Priority: P2 · Screens: T28, T23–T27 (016) · Thêm 2026-11-02 (V26-28) -->
 
-- AC-14.1: WHEN GV chọn mục "Giá Cửa hàng" trong thanh điều hướng của Kho tự học THE SYSTEM SHALL mở T28 "Giá Cửa hàng" trong khung giao diện GV với mục "Kho tự học" trên thanh bên đang chọn, dòng "Giá áp dụng cho các lần mua sau khi lưu. Học viên đã mua giữ nguyên món đã mua." và danh sách mọi món của Cửa hàng xếp theo nhóm theo thứ tự tab của S24 (AC-9.1) và theo thứ tự danh mục (§7), mỗi dòng gồm hình món, tên món, nhóm, nhãn "Cao cấp" (nếu có), "Mặc định: {p} xu", ô "Giá (xu)" chứa giá hiện hành của workspace, nút "Lưu" và nút "Khôi phục giá mặc định".
+- AC-14.1: WHEN GV chọn mục "Giá Cửa hàng" trong thanh điều hướng của Kho tự học THE SYSTEM SHALL mở T28 "Giá Cửa hàng" trong khung giao diện GV với mục "Kho tự học" trên thanh bên đang chọn, dòng "Giá áp dụng cho các lần mua sau khi lưu. Học viên đã mua giữ nguyên món đã mua." và danh sách mọi món của Cửa hàng xếp theo nhóm theo thứ tự nhóm của S24 (AC-18.1) và theo thứ tự danh mục (§7), mỗi dòng gồm hình món, tên món, nhóm, giới tính của món ("Nam", "Nữ" hoặc "Chung" — AC-20.1), nhãn "Cao cấp" (nếu có), "Mặc định: {p} xu", ô "Giá (xu)" chứa giá hiện hành của workspace, nút "Lưu" và nút "Khôi phục giá mặc định".
 - AC-14.2: THE SYSTEM SHALL giữ cho mỗi workspace đúng một giá cho mỗi món của Cửa hàng, trong đó giá của món mà GV chưa đặt giá riêng, đã đặt bằng giá mặc định hoặc đã khôi phục là giá mặc định hiện hành của danh mục (§7).
 - AC-14.3: WHILE ô "Giá (xu)" của một dòng khác giá đã lưu của món THE SYSTEM SHALL bật nút "Lưu" của dòng đó và hiển thị nhãn "Chưa lưu", còn khi không khác thì tắt nút "Lưu" và không hiển thị nhãn đó.
 - AC-14.4: WHEN GV chọn "Lưu" trên một dòng có giá là số nguyên từ 10 đến 100.000 THE SYSTEM SHALL lưu giá đó cho món trong workspace của GV, hiển thị "Đã lưu giá {tên món}: {p} xu." và áp dụng giá mới cho mọi lần mua của HV trong workspace từ lúc lưu (REQ-16).
@@ -345,23 +385,73 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 
 <!-- Story: US-3, US-9 · Priority: P2 · Screens: S24, T28 · Thêm 2026-11-02 (V26-28) -->
 
-- AC-16.1: THE SYSTEM SHALL hiển thị trên S24 (ô món, bảng chi tiết, hộp xác nhận) và trừ khi mua đúng giá hiện hành của món trong workspace của HV theo AC-14.2.
+- AC-16.1: THE SYSTEM SHALL hiển thị trên S24 (giá lơ lửng trên kệ hoặc ô món của bản 2D, bảng chi tiết, hộp xác nhận) và trừ khi mua đúng giá hiện hành của món trong workspace của HV theo AC-14.2.
 - AC-16.2: WHEN GV lưu hoặc khôi phục giá của một món THE SYSTEM SHALL hiển thị giá mới cho HV của workspace đó ở lần mở hoặc tải lại S24 kế tiếp, không đổi giá ở workspace khác và không thay đổi số dư, giao dịch đã có hay trang bị sở hữu của bất kỳ HV nào.
-- AC-16.3: IF HV xác nhận mua với giá đang hiển thị khác giá hiện hành vì GV vừa đổi giá THEN THE SYSTEM SHALL không trừ xu, hiển thị thông báo của AC-10.7 và cập nhật giá của món trên ô và bảng chi tiết thành giá hiện hành.
+- AC-16.3: IF HV xác nhận mua với giá đang hiển thị khác giá hiện hành vì GV vừa đổi giá THEN THE SYSTEM SHALL không trừ xu, hiển thị thông báo của AC-10.7 và cập nhật giá của món trên kệ (hoặc ô của bản 2D) và bảng chi tiết thành giá hiện hành.
+
+### REQ-17: Cart icon and full-screen Store — Biểu tượng giỏ hàng và Cửa hàng toàn cửa sổ
+
+<!-- Story: US-3 · Priority: P1 · Screens: S24, mọi màn hình HV có thanh đầu trang (S01 – S22), S22, S23, S10 (011) · Thêm 2026-11-03 (V26-33) -->
+
+- AC-17.1: WHILE HV đang ở một màn hình HV có thanh đầu trang của HV (mọi màn hình HV hiển thị cùng thanh tab hoặc thanh bên của HV) THE SYSTEM SHALL hiển thị ở góc phải của thanh đầu trang một nút biểu tượng giỏ hàng có tên đọc được "Cửa hàng", không che và không đẩy ra khỏi thanh đầu trang tên màn hình hay bất kỳ nút nào khác của thanh.
+- AC-17.2: WHEN HV chọn nút giỏ hàng "Cửa hàng" THE SYSTEM SHALL mở S24 ở chế độ toàn cửa sổ chỉ có giao diện Cửa hàng — không có thanh tab, thanh bên hay thanh đầu trang của HV — với nút "Quay lại" ở góc trên bên trái.
+- AC-17.3: WHEN HV mở Cửa hàng bằng bất kỳ lối vào nào khác ("Cửa hàng" trên S22, "Cửa hàng" trên bảng "Kết thúc lượt", "Đến Cửa hàng" trong hộp "Nhân vật của tôi" của 011, hoặc đường dẫn trực tiếp tới S24) THE SYSTEM SHALL mở cùng S24 toàn cửa sổ như AC-17.2.
+- AC-17.4: WHEN HV chọn "Quay lại" trên S24 THE SYSTEM SHALL đưa HV về màn hình HV đã mở Cửa hàng (về S10 với hộp "Nhân vật của tôi" đang mở khi HV đến từ "Đến Cửa hàng" của hộp), hoặc về S22 khi S24 được mở trực tiếp mà không qua màn hình nào khác của ứng dụng.
+- AC-17.5: THE SYSTEM SHALL không hiển thị nút giỏ hàng trên màn hình HV hiển thị toàn cửa sổ không có thanh đầu trang của HV (S23 "Lượt chơi", S08 khi đang làm bài thi, chính S24), trên bất kỳ màn hình GV nào hay trên A01 – A05.
+
+### REQ-18: 3D shop booth — Gian hàng 3D (S24)
+
+<!-- Story: US-3, US-10 · Priority: P1 · Screens: S24 · Thêm 2026-11-03 (V26-33), thay AC-9.1, AC-9.2, AC-9.6 -->
+
+- AC-18.1: WHEN HV mở S24 THE SYSTEM SHALL hiển thị tiêu đề "Cửa hàng", số dư "{n} xu", bộ chọn giới tính "Nam", "Nữ", "Chung", bộ chọn nhóm "Nón", "Áo", "Quần / Váy", "Bộ trang phục", "Phụ kiện", "Giày dép" theo thứ tự đó với nhóm "Nón" được chọn sẵn, và — trên thiết bị hiển thị được hình 3D — một gian hàng 3D gồm các kệ trưng bày món của lựa chọn đang chọn và nhân vật chibi 3D của HV (nhân vật đã lưu theo 011, hoặc nhân vật mặc định) đứng trong gian hàng, lặp một chuyển động chờ.
+- AC-18.2: WHEN HV mở S24 THE SYSTEM SHALL chọn sẵn giới tính theo nhân vật gốc của nhân vật đã lưu của HV — "Nam" cho nhân vật Nam, "Nữ" cho nhân vật Nữ — và "Chung" khi HV dùng nhân vật mặc định.
+- AC-18.3: THE SYSTEM SHALL trưng bày trên kệ các món của nhóm đang chọn có giới tính "Nam" hoặc "Chung" khi giới tính "Nam" được chọn, có giới tính "Nữ" hoặc "Chung" khi "Nữ" được chọn, và chỉ các món "Chung" khi "Chung" được chọn.
+- AC-18.4: THE SYSTEM SHALL trưng bày mỗi món thỏa lựa chọn đang chọn đúng một lần dưới dạng hình 3D của món trên kệ theo thứ tự danh mục (§7: món thường trước, món "Cao cấp" sau), với giá hiện hành của món trong workspace của HV dạng "{p} xu" (REQ-16) — hoặc "Đã sở hữu" khi HV đã sở hữu món — lơ lửng ngay phía trên món, và nhãn "Cao cấp" cạnh giá của mỗi món hạng "Cao cấp" bất kể giá GV đặt.
+- AC-18.5: WHEN HV chọn một giới tính hoặc một nhóm khác THE SYSTEM SHALL trưng bày lại các kệ chỉ với các món của lựa chọn mới theo AC-18.3 và AC-18.4, giữ nguyên số dư, nhân vật (kể cả món đang mặc thử) và bảng chi tiết của món đang chọn cho tới khi HV chọn món khác.
+- AC-18.6: IF lựa chọn đang chọn không có món nào (ví dụ giới tính "Chung" với nhóm "Bộ trang phục") THEN THE SYSTEM SHALL hiển thị ở vị trí các kệ dòng "Chưa có món nào trong mục này." và vẫn cho đổi giới tính, nhóm.
+
+### REQ-19: Try-on and item detail — Mặc thử và bảng chi tiết (S24)
+
+<!-- Story: US-3, US-10 · Priority: P1 · Screens: S24, S10 (011) · Thêm 2026-11-03 (V26-33), thay AC-9.3 -->
+
+- AC-19.1: WHEN HV chọn một món trên kệ (chạm, nhấp chuột, hoặc Enter / Space trên món có tiêu điểm) THE SYSTEM SHALL đánh dấu món đó là món đang chọn, cho nhân vật trong gian hàng mặc thử chỉ món đó trên nhân vật đã lưu của HV (hoặc nhân vật mặc định) thay cho món cùng nhóm theo quy tắc mặc của 011 (món "Bộ trang phục" thay cả áo và quần / váy; áo hoặc quần / váy thay bộ trang phục đang mặc và nhóm còn lại về trang phục cơ bản) và mở bảng chi tiết của món.
+- AC-19.2: THE SYSTEM SHALL hiển thị trong bảng chi tiết của món đang chọn tên món, nhóm, giới tính ("Nam", "Nữ" hoặc "Chung"), giá hiện hành "{p} xu", nhãn "Cao cấp" (nếu có) và nút "Mua · {p} xu" — hoặc nhãn "Đã sở hữu" kèm nút "Mặc trong Nhân vật của tôi" khi HV đã sở hữu món, hoặc nút bị tắt "Cần thêm {p − n} xu" khi số dư không đủ (AC-10.4).
+- AC-19.3: WHEN HV chọn một món có giới tính khác nhân vật gốc của nhân vật đã lưu (món "Nữ" khi nhân vật là Nam hoặc nhân vật mặc định, món "Nam" khi nhân vật là Nữ hoặc nhân vật mặc định) THE SYSTEM SHALL tạm hiển thị nhân vật mặc thử với nhân vật gốc theo giới tính của món, giữ màu da, kiểu tóc và màu tóc, bỏ khỏi hình mặc thử các món của giới tính kia (nhóm đó về trang phục cơ bản) và vẫn cho mua món đó như mọi món.
+
+### REQ-20: Gender of items — Giới tính của món
+
+<!-- Story: US-10, US-9 · Priority: P1 · Screens: S24, T28, S10 (011) · Thêm 2026-11-03 (V26-33) -->
+
+- AC-20.1: THE SYSTEM SHALL gán cho mỗi món của danh mục Cửa hàng đúng một giới tính "Nam", "Nữ" hoặc "Chung" theo §7, giống nhau cho mọi workspace và không ai đổi được trong ứng dụng.
+- AC-20.2: THE SYSTEM SHALL bày bán trong Cửa hàng của mọi workspace đúng 34 món của §7 — 26 món thường và 8 món "Cao cấp", gồm 6 món "Nam" thêm ở V26-33 — với giá mặc định của §7 cho mọi món mà GV chưa đặt giá riêng (AC-14.2), và cho GV đặt giá của cả 34 món trên T28 theo REQ-14, REQ-15.
+- AC-20.3: THE SYSTEM SHALL cho mọi HV mua mọi món của Cửa hàng theo REQ-10 bất kể giới tính của món và nhân vật gốc của HV.
+
+### REQ-21: Store accessibility and fallbacks — Bản tương đương, bản 2D và giảm chuyển động của Cửa hàng
+
+<!-- Story: US-3, US-6 · Priority: P1 · Screens: S24 · Thêm 2026-11-03 (V26-33) -->
+
+- AC-21.1: THE SYSTEM SHALL cung cấp trên S24 một danh sách tương đương với các kệ 3D, cùng nội dung và thứ tự, trong đó mỗi món là một mục chọn được bằng bàn phím (Tab, phím mũi tên, Enter, Space) có tên đọc được bằng trình đọc màn hình gồm tên món, giá "{p} xu" hoặc "Đã sở hữu", giới tính và "Cao cấp" (nếu có), và chọn một mục có cùng tác dụng như chọn món trên kệ (AC-19.1, AC-19.3).
+- AC-21.2: WHILE một mục của danh sách tương đương có tiêu điểm bàn phím THE SYSTEM SHALL đánh dấu món tương ứng trong gian hàng 3D bằng một viền hoặc vầng sáng nhìn thấy được.
+- AC-21.3: IF thiết bị không hiển thị được hình 3D, hoặc gian hàng 3D không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị bản 2D của S24 — tiêu đề, số dư, nút "Quay lại", bộ chọn giới tính và nhóm như AC-18.1 – AC-18.3, lưới ô món (hình món, tên món, giá "{p} xu" hoặc "Đã sở hữu", nhãn "Cao cấp") theo thứ tự của AC-18.4, bảng chi tiết như AC-19.2 với hình món thay cho nhân vật mặc thử — cùng dòng "Thiết bị của bạn không hiển thị được gian hàng 3D. Bạn vẫn có thể xem và mua trang bị." và mọi chức năng chọn, mua của REQ-10.
+- AC-21.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị gian hàng 3D không có chuyển động liên tục (nhân vật đứng yên, món và giá không trôi hay xoay, góc nhìn không tự chuyển), đổi lựa chọn và mặc thử không có hoạt ảnh chuyển cảnh, và mọi chức năng của S24 vẫn dùng được.
+- AC-21.5: IF gian hàng 3D chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục của gian hàng như AC-21.4 cho tới khi HV rời S24, không hiển thị thông báo lỗi và vẫn cho chọn, mặc thử, mua.
 
 ## 6. Non-Functional Requirements
 
-- NFR-1: Performance: S22 và S24 (kể cả hình các món của tab đang mở) hiển thị đầy đủ p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; phần 3D (nhân vật trên S22, mặc thử trên S24) hiển thị p95 ≤ 3 giây và phần còn lại của màn hình không chờ phần 3D.
+- NFR-1: Performance: S22 và S24 hiển thị đầy đủ phần không phải 3D (tiêu đề, số dư, bộ chọn, danh sách tương đương hoặc bản 2D kèm hình các món của lựa chọn đang chọn) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; phần 3D (nhân vật trên S22; gian hàng 3D với kệ, món, giá và nhân vật trên S24) hiển thị p95 ≤ 3 giây và phần còn lại của màn hình không chờ phần 3D.
 - NFR-2: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), từ lúc chọn "Chơi" tới khi bắt đầu đếm ngược p95 ≤ 5 giây ở lần chơi đầu và ≤ 2 giây ở các lần sau trên cùng thiết bị; dữ liệu tải thêm cho lần chơi đầu ≤ 3 MB sau nén.
 - NFR-3: Performance: trong lượt 3D trên thiết bị tham chiếu, trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 5 phút chạy liên tục; nhân vật bắt đầu phản hồi vuốt hoặc phím p95 ≤ 100 ms; phát âm của câu hỏi dạng nghe bắt đầu p95 ≤ 500 ms sau khi biểu ngữ xuất hiện.
 - NFR-4: Reliability: 100% lượt đã kết thúc có kết quả (không bị từ chối theo AC-7.6, AC-7.9 hay AC-7.11) được cộng đúng một lần trong ≤ 30 giây sau khi có mạng (thử với mất kết nối tới 60 phút, kể cả khi trình duyệt được mở lại trên cùng thiết bị trong vòng 24 giờ); trong kiểm thử 50 yêu cầu mua đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các món được ghi sở hữu.
 - NFR-5: Security: 100% kết quả và yêu cầu giả mạo trong bộ kiểm thử chống gian lận (lượt không do hệ thống bắt đầu, gửi lại kết quả đã cộng, câu đúng cho câu hỏi không được đưa ra, quá 2 đồng xu mỗi giây chạy, quá 60 phút, câu trả lời Chế độ đơn giản đến sớm hơn 1,5 giây (AC-7.9), kết quả đúng / sai do thiết bị tự khai trong Chế độ đơn giản (AC-12.8), vượt giới hạn ngày, mua với giá sửa tay hoặc món không tồn tại, số dư âm, đổi giá bởi HV hoặc bởi GV của workspace khác, giá ngoài 10–100.000) bị từ chối mà không thay đổi ví hay giá; mỗi HV tối đa 120 lần bắt đầu lượt trong 60 phút bất kỳ, lần thứ 121 bị từ chối theo AC-7.10.
-- NFR-6: Accessibility: S22, S24, bảng "Kết thúc lượt", "Lịch sử xu" và Chế độ đơn giản đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và có tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; hình 3D là trang trí và mọi thông tin của nó (số mạng, xu, quãng đường, câu hỏi, đáp án) đều có ở dạng chữ đọc được.
+- NFR-6: Accessibility: S22, S24, bảng "Kết thúc lượt", "Lịch sử xu" và Chế độ đơn giản đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và có tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; hình 3D là trang trí và mọi thông tin của nó (số mạng, xu, quãng đường, câu hỏi, đáp án; món, giá, "Đã sở hữu", "Cao cấp" và giới tính trên kệ của S24 — AC-21.1) đều có ở dạng chữ đọc được.
 - NFR-7: Usability: S22, S23, S24 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng bàn phím, không có cuộn ngang ở 360–1920 px; vùng chạm ≥ 44×44 px; chữ Hán trên cổng và biểu ngữ cao ≥ 28 px và pinyin ≥ 18 px ở chiều rộng 360 px; đáp án trên ba cổng không che nhau.
 - NFR-8: Privacy: 0 trường số dư, giao dịch, lượt chơi, kỷ lục hay trang bị sở hữu của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22–S24, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có dữ liệu trò chơi ở ít nhất 2 workspace; 100% lần GV mở S22–S24 trong kiểm thử nhận A05.
 - NFR-9: Observability: 100% lần bắt đầu lượt, kết thúc lượt, cộng xu, từ chối kết quả (kèm lý do), mua, từ chối mua (kèm lý do), lưu giá, khôi phục giá và từ chối lưu giá (kèm lý do) được ghi nhật ký có cấu trúc gồm thời điểm, mã người thực hiện, mã workspace, loại thao tác, món và số xu (nếu có), kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày.
 - NFR-10: Capacity: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), việc bắt đầu lượt p95 ≤ 1 giây, cộng xu khi kết thúc lượt p95 ≤ 2 giây và mua p95 ≤ 1 giây.
-- NFR-11: Performance: T28 hiển thị đầy đủ 28 món kèm hình p95 ≤ 2 giây ở chiều rộng 1280 px trên kết nối ≥ 10 Mbps; lưu hoặc khôi phục một giá hoàn tất p95 ≤ 1 giây; T28 dùng được bằng bàn phím với mọi ô và nút có tên đọc được, không có cuộn ngang ở 1024–1920 px.
+- NFR-11: Performance: T28 hiển thị đầy đủ 34 món kèm hình p95 ≤ 2 giây ở chiều rộng 1280 px trên kết nối ≥ 10 Mbps; lưu hoặc khôi phục một giá hoàn tất p95 ≤ 1 giây; T28 dùng được bằng bàn phím với mọi ô và nút có tên đọc được, không có cuộn ngang ở 1024–1920 px.
+- NFR-12: Performance: trên thiết bị tham chiếu của NFR-2, lần mở S24 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D đã dùng cho nhân vật (S10, S22); đổi giới tính hoặc nhóm trưng bày lại kệ p95 ≤ 500 ms; món được chọn hiện trên nhân vật mặc thử p95 ≤ 300 ms sau khi chọn; gian hàng 3D đạt trung vị ≥ 30 khung hình/giây trong 60 giây mở liên tục.
+- NFR-13: Usability: S24 (gian hàng 3D và bản 2D) dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mỗi món trên kệ, nút giỏ hàng và nút "Quay lại" có vùng chạm ≥ 44×44 px; chữ của giá lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các giá / nhãn "Cao cấp" với nhau và với món hay nhân vật khác ở 360–1920 px cho mọi tổ hợp giới tính × nhóm của danh mục.
+- NFR-14: Accessibility: nút giỏ hàng "Cửa hàng" và nút "Quay lại" có tên đọc được, dùng được bằng bàn phím và có tiêu điểm nhìn thấy được; khi S24 mở, tiêu điểm đặt vào tiêu đề "Cửa hàng", và sau "Quay lại" tiêu điểm trở về nút đã mở Cửa hàng trong 100% lần thử; gian hàng 3D được trình đọc màn hình bỏ qua và 100% món của lựa chọn đang chọn đọc được qua danh sách tương đương (AC-21.1); S24 đạt WCAG 2.1 AA ở các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7 và 4.1.2.
 
 ## 7. Key Entities
 
@@ -374,26 +464,35 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
   thái (đang chơi / đã kết thúc / bỏ dở / bị từ chối), số xu được cộng. Câu hỏi lấy từ Mục từ vựng của 016 (AC-3.1).
 - **Kỷ lục** — quãng đường dài nhất của một HV trong các lượt 3D đã kết thúc và được ghi nhận (không theo cấp).
 - **Món (Cửa hàng)** — một trang bị có thể mua: nhóm (Nón, Áo, Quần / Váy, Bộ trang phục, Phụ kiện, Giày dép), hạng
-  (thường / "Cao cấp"), tên, hình, **giá mặc định**, thứ tự. Là các món "phải mua" của danh mục nhân vật 011 §7; danh
-  mục (món, nhóm, hạng, giá mặc định) **cố định, giống nhau cho mọi workspace**, chỉ đổi theo phiên bản sản phẩm. Giá
-  mặc định (V26-28; GV đổi được cho workspace mình — REQ-14):
+  (thường / "Cao cấp"), **giới tính ("Nam", "Nữ" hoặc "Chung" — V26-33)**, tên, hình (màu nguyên bản cố định của món,
+  không có bảng màu — 011 V26-33), **giá mặc định**, thứ tự. Là các món "phải mua" của danh mục nhân vật 011 §7; danh
+  mục (món, nhóm, hạng, giới tính, giá mặc định) **cố định, giống nhau cho mọi workspace**, chỉ đổi theo phiên bản sản
+  phẩm; món mới chỉ được thêm vào cuối nhóm, không món nào bị bỏ. Giá mặc định (V26-28, thêm V26-33; GV đổi được cho
+  workspace mình — REQ-14). Giới tính ghi trong ngoặc: (Nữ), (Nam); không ghi = "Chung"; "mới" = thêm ở V26-33:
 
   | Nhóm | Món thường · giá mặc định (xu) | Món "Cao cấp" · giá mặc định (xu) |
   |------|--------------------------------|-----------------------------------|
-  | Nón | Mũ lưỡi trai 150 · Mũ len 150 · Nơ cài tóc 150 · Mũ phù thủy 300 | Vương miện 2.000 · Nón lá 2.000 |
-  | Áo | Áo sơ mi 200 · Áo hoodie 250 · Áo len 250 · Áo khoác 300 | — |
-  | Quần / Váy | Quần dài 200 · Quần yếm 250 · Váy ngắn 200 · Váy xòe 250 | — |
-  | Bộ trang phục (mới, thay cả áo và quần / váy — 011 §7) | — | Đầm búp bê xòe 4.000 · Áo dài Việt Nam 5.000 |
-  | Phụ kiện (một món; cờ, kiếm, bằng là đồ cầm tay) | Kính tròn 150 · Ba lô 250 · Áo choàng 400 · Gậy phép thuật 500 · Đôi cánh 800 | Cờ Việt Nam 2.500 · Thanh kiếm 2.500 · Tấm bằng "HSK9" 5.000 |
-  | Giày dép | Dép xăng-đan 100 · Dép lê 100 · Giày da 200 · Bốt 250 | — |
+  | Nón | Mũ lưỡi trai 150 · Mũ len 150 · Nơ cài tóc 150 (Nữ) · Mũ phù thủy 300 · Mũ phớt 300 (Nam, mới) | Vương miện 2.000 (Nữ) · Nón lá 2.000 |
+  | Áo | Áo sơ mi 200 · Áo hoodie 250 · Áo len 250 · Áo khoác 300 · Áo vest 400 (Nam, mới) · Áo đấu bóng đá 250 (Nam, mới) | — |
+  | Quần / Váy | Quần dài 200 · Quần yếm 250 · Váy ngắn 200 (Nữ) · Váy xòe 250 (Nữ) | — |
+  | Bộ trang phục (thay cả áo và quần / váy — 011 §7) | — | Đầm búp bê xòe 4.000 (Nữ) · Áo dài Việt Nam 5.000 (Nữ) · Áo dài khăn đóng 5.000 (Nam, mới) |
+  | Phụ kiện (một món; cờ, kiếm, bằng là đồ cầm tay) | Kính tròn 150 · Ba lô 250 · Áo choàng 400 · Gậy phép thuật 500 · Đôi cánh 800 · Cà vạt 200 (Nam, mới) | Cờ Việt Nam 2.500 · Thanh kiếm 2.500 · Tấm bằng "HSK9" 5.000 |
+  | Giày dép | Dép xăng-đan 100 · Dép lê 100 · Giày da 200 · Bốt 250 · Giày đá bóng 250 (Nam, mới) | — |
 
-  28 món: 21 món thường (tổng 5.400 xu, khoảng 18 ngày chơi đạt giới hạn 300 xu) và 7 món "Cao cấp" (tổng 23.000 xu,
-  khoảng 77 ngày). Lý do giá Cao cấp: món Cao cấp rẻ nhất (2.000 xu) gấp 2,5 lần món thường đắt nhất (Đôi cánh 800) và
-  cần ≥ 7 ngày chơi đạt giới hạn; món đắt nhất (Áo dài Việt Nam, Tấm bằng "HSK9", 5.000 xu) cần ≈ 17 ngày — "phải chơi
-  nhiều" như người dùng yêu cầu mà vẫn đạt được trong vài tuần. Thứ tự trong mỗi tab: món thường theo bảng, rồi món Cao
-  cấp theo bảng. Mua một món áo, quần / váy hoặc bộ trang phục là mở khóa món đó với cả 8 màu của 011; đổi màu miễn phí
-  trong hộp "Nhân vật của tôi" (V26-28). Trang phục cơ bản (Áo phông, Quần short, Giày thể thao, Nón "Không", Bộ trang
-  phục "Không", Phụ kiện "Không"), nhân vật gốc, màu da, tóc và màu tóc là miễn phí và không có trong Cửa hàng (011 §7).
+  34 món (V26-33): 26 món thường (tổng 6.800 xu, khoảng 23 ngày chơi đạt giới hạn 300 xu) và 8 món "Cao cấp" (tổng
+  28.000 xu, khoảng 94 ngày). Theo giới tính: 6 món "Nữ" (Nơ cài tóc, Vương miện, Váy ngắn, Váy xòe, Đầm búp bê xòe, Áo
+  dài Việt Nam), 6 món "Nam" (Mũ phớt, Áo vest, Áo đấu bóng đá, Cà vạt, Giày đá bóng, Áo dài khăn đóng), 22 món "Chung".
+  Trước V26-33: 28 món (21 thường, 5.400 xu; 7 Cao cấp, 23.000 xu). Lý do giá Cao cấp: món Cao cấp rẻ nhất (2.000 xu)
+  gấp 2,5 lần món thường đắt nhất (Đôi cánh 800) và cần ≥ 7 ngày chơi đạt giới hạn; món đắt nhất (Áo dài Việt Nam, Áo
+  dài khăn đóng, Tấm bằng "HSK9", 5.000 xu) cần ≈ 17 ngày — "phải chơi nhiều" như người dùng yêu cầu mà vẫn đạt được
+  trong vài tuần. Giá món Nam mới theo cùng mức của nhóm: Mũ phớt = Mũ phù thủy (nón thường đắt nhất); Áo vest 400 = Áo
+  choàng (trang phục trang trọng, áo thường đắt nhất); Áo đấu bóng đá = Áo hoodie; Cà vạt 200 (phụ kiện nhỏ, giữa Kính
+  tròn và Ba lô); Giày đá bóng = Bốt; Áo dài khăn đóng = Áo dài Việt Nam (hai áo dài cùng giá). Thứ tự trên kệ: món thường
+  theo bảng, rồi món Cao cấp theo bảng. **Áo dài khăn đóng** gồm khăn đóng trên đầu; khi nhân vật đội một món "Nón" thì
+  món nón đó được vẽ thay cho khăn đóng (011 §7). [thay thế V26-33: "Mua một món áo, quần / váy hoặc bộ trang phục là mở
+  khóa món đó với cả 8 màu của 011; đổi màu miễn phí (V26-28)" — món không còn bảng màu.] Trang phục cơ bản (Áo phông,
+  Quần short, Giày thể thao, Nón "Không", Bộ trang phục "Không", Phụ kiện "Không"), nhân vật gốc, màu da, tóc và màu tóc
+  là miễn phí, dùng được cho cả Nam và Nữ và không có trong Cửa hàng (011 §7).
 - **Giá của workspace** — (V26-28) giá xu hiện hành của một món trong một workspace: giá GV đặt (số nguyên 10 – 100.000)
   hoặc giá mặc định khi GV chưa đặt giá riêng (AC-14.2); thời điểm cập nhật dùng cho cảnh báo sửa đồng thời (AC-14.6).
   Đúng một giá mỗi món mỗi workspace; chỉ GV chủ workspace đổi được; mọi HV của workspace mua theo giá này (REQ-16).
@@ -406,7 +505,7 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 ## 8. Edge Cases & Error Handling
 
 - HV chưa từng lưu nhân vật: chạy bằng nhân vật mặc định của 011 (AC-4.1); mặc thử ở Cửa hàng trên nhân vật mặc định
-  (AC-9.3).
+  (AC-19.1); Cửa hàng mở sẵn giới tính "Chung" (AC-18.2).
 - Cấp HSK có đúng 10 từ "Đã xuất bản": chơi được; có 9: "Chưa đủ từ", không chọn được (AC-2.2). Lượt dài hơn số từ của
   cấp: mọi từ được hỏi một lần rồi mới lặp (AC-3.4).
 - Cấp có từ nhưng không đủ 2 đáp án nhiễu khác Chữ Hán và khác Pinyin: không xảy ra khi cấp có ≥ 10 từ khác nhau theo 016
@@ -436,12 +535,12 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - Mua xong nhưng chưa mặc: nhân vật trên S09, S10 và trong trò chơi không đổi cho tới khi HV lưu trong "Nhân vật của tôi"
   (AC-9.4, 011).
 - Mặc thử món trên S24 khi nhân vật đang mặc món khác cùng nhóm: hình mặc thử thay món cùng nhóm; mặc thử "Áo dài Việt
-  Nam" hay "Đầm búp bê xòe" thay cả áo và quần / váy; không lưu (AC-9.3, AC-9.4).
+  Nam", "Đầm búp bê xòe" hay "Áo dài khăn đóng" thay cả áo và quần / váy; không lưu (AC-19.1, AC-9.4).
 - (V26-28) GV đổi giá khi HV đang mở hộp xác nhận mua: lần mua bị từ chối, giá trên Cửa hàng được cập nhật, HV xác nhận
   lại với giá mới (AC-16.3, AC-10.7).
 - GV hạ giá sau khi HV đã mua: không hoàn xu; GV tăng giá: món HV đã mua vẫn của HV (AC-16.2, AC-11.1).
 - GV đặt món thường đắt hơn món Cao cấp (ví dụ Ba lô 10.000 xu): được phép; nhãn "Cao cấp" và thứ tự hiển thị theo danh
-  mục không đổi (AC-9.6).
+  mục không đổi (AC-18.4).
 - GV đặt giá 10 hoặc 100.000: được lưu; 9, 100.001, 12,5, "abc" hay để trống: "Giá phải là số nguyên từ 10 đến 100.000
   xu." (AC-14.4, AC-14.5).
 - GV mở T28 ở hai thẻ và lưu cùng một món: thẻ lưu sau nhận cảnh báo "vừa được cập nhật lúc …", không ghi đè (AC-14.6).
@@ -471,6 +570,28 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - (V26-31) GV lưu giá mới đúng cùng khoảnh khắc (cùng mili-giây) HV xác nhận mua món đó: lần mua có thể được tính theo giá
   cũ hoặc giá mới — **chấp nhận**; HV luôn bị trừ đúng giá đã thấy trong hộp xác nhận, hoặc bị từ chối theo AC-16.3; mọi
   yêu cầu mua đến sau khi GV thấy "Đã lưu giá …" được so với giá mới (AC-16.1, AC-16.3).
+- (V26-33) HV có nhân vật Nam mở Cửa hàng: giới tính "Nam" được chọn sẵn, kệ chỉ có món "Nam" và "Chung" (AC-18.2,
+  AC-18.3); chọn "Nữ" → món "Nữ" và "Chung"; chạm "Váy xòe" → nhân vật mặc thử tạm thành Nữ, giữ màu da, kiểu tóc, màu
+  tóc; món "Nam" đang mặc trên nhân vật đã lưu (ví dụ Mũ phớt) không có trên hình mặc thử (AC-19.3); chạm tiếp một món
+  "Chung" → nhân vật mặc thử trở lại Nam với món đó (AC-19.1). HV mua được món "Nữ" (AC-20.3); món đó chỉ hiện trong "Trang
+  bị của tôi" khi nhân vật gốc là Nữ (011 AC-16.25).
+- (V26-33) Giới tính "Chung" với nhóm "Bộ trang phục" (và mọi tổ hợp không có món): "Chưa có món nào trong mục này."
+  (AC-18.6). Giới tính "Nam" với nhóm "Quần / Váy": chỉ Quần dài, Quần yếm.
+- (V26-33) Đổi nhóm sau khi chọn một món: kệ đổi, nhân vật vẫn mặc thử món cũ và bảng chi tiết của món cũ vẫn mở cho tới
+  khi HV chọn món khác (AC-18.5); chỉ một món được mặc thử mỗi lần, luôn trên nhân vật đã lưu (AC-19.1).
+- (V26-33) Mặc thử "Áo dài khăn đóng" khi nhân vật đã lưu đội một món nón: nón được vẽ thay cho khăn đóng (§7; 011 §7).
+- (V26-33) 6 món "Nam" mới chưa có giá riêng ở workspace nào: dùng giá mặc định của §7 cho tới khi GV đặt giá (AC-14.2,
+  AC-20.2); T28 có thêm 6 dòng, mỗi dòng ghi giới tính (AC-14.1).
+- (V26-33) Biểu tượng giỏ hàng khi HV đang làm dở bộ bài tập (S05) hay đang ở màn hình có thay đổi chưa lưu: chạm vào là
+  chuyển màn hình như mọi mục điều hướng — quy tắc rời màn hình của module sở hữu màn hình đó áp dụng (ví dụ 011 AC-17.6
+  hỏi "Bạn có thay đổi nhân vật chưa lưu…"). Không có biểu tượng trên S23 và trên S08 khi đang làm bài thi (AC-17.5).
+- (V26-33) Mở S24 bằng đường dẫn trực tiếp hoặc tải lại S24 khi không còn màn hình trước trong ứng dụng: "Quay lại" về
+  S22 (AC-17.4). Thao tác quay lại của trình duyệt / điện thoại trên S24 về màn hình trước như thường.
+- (V26-33) Thiết bị mất 3D giữa chừng (lỗi đồ họa) khi đang xem gian hàng: chuyển sang bản 2D, giữ lựa chọn giới tính,
+  nhóm và số dư (AC-21.3); thiết bị chậm: gian hàng đứng yên, vẫn mua được (AC-21.5).
+- (V26-33) Đồ cầm tay (Gậy phép thuật, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9") được vẽ nghiêng ra ngoài thân để đầu nhân
+  vật không bao giờ che chúng — trên kệ, khi mặc thử, trong trò chơi và mọi nơi 011 vẽ nhân vật (ghi chú trình bày, không
+  có AC riêng).
 - GV mở S22, S23, S24 bằng đường dẫn: A05 (AC-1.4). HV mở đường dẫn tới lượt hay giao dịch của người khác: A05 (AC-13.4).
 
 ## 9. Out of Scope
@@ -487,8 +608,16 @@ vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không
 - Câu hỏi ngoài từ vựng của Kho tự học (ngữ pháp, câu, chữ viết tay, phát âm của HV); dạng câu "Chữ Hán → Nghĩa" trên
   cổng 3D; dùng nội dung bài học của lớp (004/005).
 - Kết quả trò chơi ảnh hưởng lịch ôn SRS, từ khó hay bộ từ của 012.
-- Hoàn tiền, bán lại, đổi, tặng trang bị; trang bị có thời hạn; món chỉ dành cho Nam hoặc Nữ; món "Tấm bằng HSK9" gắn
-  với kết quả thi HSK thật (đây là trang bị trang trí, mua bằng xu như mọi món).
+- Hoàn tiền, bán lại, đổi, tặng trang bị; trang bị có thời hạn; món "Tấm bằng HSK9" gắn với kết quả thi HSK thật (đây là
+  trang bị trang trí, mua bằng xu như mọi món). [thay thế V26-33: "món chỉ dành cho Nam hoặc Nữ" — nay mỗi món có giới tính
+  "Nam", "Nữ" hoặc "Chung" (REQ-20).] Vẫn ngoài phạm vi: chặn mua theo giới tính (mọi HV mua được mọi món — AC-20.3), giới
+  tính khác "Nam", "Nữ", "Chung", GV đổi giới tính của món.
+- (V26-33) Gian hàng 3D: đi lại hay di chuyển góc nhìn tự do trong gian hàng, xoay / phóng to nhân vật hay món, mặc thử
+  nhiều món cùng lúc, lưu bộ mặc thử; giỏ hàng chứa nhiều món hay thanh toán nhiều món một lần (biểu tượng giỏ hàng chỉ là
+  lối vào Cửa hàng); số dư hay số món trên biểu tượng giỏ hàng; âm thanh, nhạc nền hay người bán hàng (NPC) trong gian
+  hàng; bảng màu cho món (011 V26-33).
+- **Bỏ (2026-11-03, V26-33):** mã AC-9.1, AC-9.2, AC-9.3, AC-9.6 (Cửa hàng dạng tab, lưới ô và bảng chi tiết có hình 3D) —
+  thay bởi REQ-17 – REQ-21; các mã này không dùng lại.
 - Tải lên hình món của riêng HV hay GV; nhân vật hay món do AI tạo.
 - Chế độ chơi ngoại tuyến hoàn toàn (lượt phải được hệ thống bắt đầu khi có mạng).
 
@@ -501,11 +630,14 @@ sở hữu; 011 S10 chỉ hiển thị nhân vật, hộp "Nhân vật của tô
 học 016), **V26-28** (2026-11-02: đóng mọi câu hỏi mở; hạng "Cao cấp" và nhóm "Bộ trang phục"; GV đặt giá trên T28), V26-29
 (012, 016 nhận phần của 017; 001 không đổi), **V26-31** (2026-11-02: sau `/sdd-analyze` — Chế độ đơn giản chấm ở hệ
 thống và ≥ 1,5 giây mỗi câu, thông báo quá 120 lượt mỗi giờ, thứ tự phát hành sau 012 + 016), **V26-32** (2026-11-02:
-kết quả đến quá 25 giờ sau khi lượt bắt đầu không được ghi nhận).
+kết quả đến quá 25 giờ sau khi lượt bắt đầu không được ghi nhận), **V26-33** (2026-11-03: giới tính của món và 6 món Nam
+mới, biểu tượng giỏ hàng mở Cửa hàng toàn cửa sổ, S24 là gian hàng 3D, món không còn bảng màu).
 
 Giả định (ghi ở §12): trò chơi chạy vô tận ba làn theo kiểu Talking Tom Gold Run; 3 mạng; Chế độ đơn giản 10 câu; lượt
 bỏ dở không được cộng; kết quả ngoại tuyến được giữ 24 giờ; giá mặc định và khoảng giá 10 – 100.000; T28 nằm trong khu
-Kho tự học; giờ Việt Nam.
+Kho tự học; giờ Việt Nam; (V26-33) tên và giá mặc định của 6 món Nam mới, nghĩa của bộ chọn giới tính, nhóm mở sẵn
+"Nón", giới tính mở sẵn "Chung" cho nhân vật mặc định, mặc thử một món mỗi lần, "Quay lại" về S22 khi mở trực tiếp, bản
+2D, ngưỡng chạy chậm và các mục tiêu NFR-12 – NFR-14.
 
 Phụ thuộc module:
 
@@ -517,6 +649,10 @@ Phụ thuộc module:
 - **011** — nhân vật chibi (đã lưu hoặc mặc định), danh mục nhân vật (gồm "Bộ trang phục" và món Cao cấp, V26-28) và hộp
   "Nhân vật của tôi" (011 REQ-16 – REQ-19): 017 vẽ nhân vật của HV trên S22, S23 và mặc thử trên S24 theo đúng cách 011
   vẽ; 011 chỉ cho mặc món HV sở hữu theo 017 (AC-11.2) và mở hộp "Nhân vật của tôi" khi 017 chuyển tới (AC-10.3).
+  **V26-33 (đã sửa cùng lúc ở 011):** danh mục nhân vật của 011 có 6 món Nam mới và giới tính của món theo §7 của spec
+  này; mọi món vẽ bằng màu nguyên bản, chỉ màu da và màu tóc chọn được (011 AC-16.22, AC-16.23); "Trang bị của tôi" là
+  lưới ô vuông lọc theo nhân vật gốc, đổi Nam ↔ Nữ tự bỏ món của giới tính kia (011 AC-16.24 – AC-16.26); "Đến Cửa hàng"
+  mở S24 toàn cửa sổ và "Quay lại" về hộp (AC-17.3, AC-17.4).
 - **012** — trang Tự học S13. **Đã có ở 012 (V26-29):** AC-2.1 (S13 có năm thẻ, "Trò chơi" sau "Thi thử HSK"), AC-2.4
   (thẻ "Trò chơi" mở S22), AC-2.8 ("cả năm thẻ"), AC-2.9 (S13 không có số xu hay kỷ lục — giữ AC-1.5).
 - **016** — Mục từ vựng "Đã xuất bản" theo cấp (Chữ Hán, Pinyin, Nghĩa tiếng Việt thứ tự, Âm thanh phát âm) của Kho tự
@@ -529,25 +665,31 @@ Phụ thuộc module:
   ghi "chờ 012" / "chờ 016"); 017 chỉ chuyển `verified` và lên production sau khi 012 và 016 đã được xây dựng — trên
   production HV không có lối vào S22 và trò chơi không có từ vựng thật cho tới lúc đó. Không AC nào đổi vì thứ tự này.
 - **008** — S09 vẽ nhân vật đã lưu (có thể mặc món đã mua, kể cả món Cao cấp và Bộ trang phục); không đọc xu, giá hay
-  lượt chơi (AC-13.2). Thay đổi cần ở 008 (màu da, nhóm "Bộ trang phục", 7 món Cao cấp mới) ghi ở §10 của 011.
+  lượt chơi (AC-13.2). Thay đổi cần ở 008 (màu da, nhóm "Bộ trang phục", 7 món Cao cấp mới; V26-33: 6 món Nam mới, màu
+  nguyên bản thay cho màu áo / quần / bộ trang phục) ghi ở §10 của 011.
+- **Khung HV (thanh đầu trang của mọi màn hình HV — V26-33)** — biểu tượng giỏ hàng của AC-17.1 nằm trên thanh đầu trang
+  chung của các màn hình HV (S01 – S22, kể cả màn hình của 003 – 006, 008, 011, 012 – 015); các module đó không phải đổi
+  spec, nhưng thanh đầu trang của chúng phải chừa chỗ cho biểu tượng (AC-17.1, NFR-13).
 - **009, 003, 005, 006** — không phụ thuộc; dữ liệu trò chơi không vào tiến độ, điểm hay dashboard.
 - Hình 3D và trò chơi là phần khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được trạng thái
-  lượt (số mạng, xu, câu hỏi, đáp án dưới dạng chữ — NFR-6) và cách lái lượt chơi có thể lặp lại khi kiểm thử. Prototype
-  `specs/screen-flow-design.html` **chưa có S22, S23, S24, T28** (và chưa có hộp "Nhân vật của tôi" mới của 011); khi
-  lệch, spec này là chuẩn. Mã màn hình S21 không dùng vì đã được dùng rồi bỏ ở V26-20 / V26-23 (008, 011); T28 là mã
+  lượt (số mạng, xu, câu hỏi, đáp án dưới dạng chữ — NFR-6) và cách lái lượt chơi có thể lặp lại khi kiểm thử; tương tự
+  cho gian hàng 3D (V26-33): QA đọc kệ, giá và món đang mặc thử qua danh sách tương đương (AC-21.1) và văn bản thay thế của
+  nhân vật (011 NFR-10). Prototype `specs/screen-flow-design.html` **chưa có S22, S23, S24, T28** (và chưa có hộp "Nhân
+  vật của tôi" mới của 011, biểu tượng giỏ hàng hay gian hàng 3D); khi lệch, spec này là chuẩn. Mã màn hình S21 không dùng vì đã được dùng rồi bỏ ở V26-20 / V26-23 (008, 011); T28 là mã
   T kế tiếp còn trống (T19 đã có trong spec 002 / 009 / 010).
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-11-02). V26-31 và V26-32 không mở câu hỏi mới (quyết định của người dùng cho các phát hiện
+Không còn câu hỏi mở (2026-11-03). V26-33 không mở câu hỏi mới: các quyết định của người dùng và giả định ghi ở §12
+Session 2026-11-03. Trước đó: không còn câu hỏi mở (2026-11-02). V26-31 và V26-32 không mở câu hỏi mới (quyết định của người dùng cho các phát hiện
 của `/sdd-analyze`; chi tiết còn lại là giả định ở §12 Session 2026-11-02 (V26-31) và (V26-32)). Q-1 – Q-5 được người dùng trả lời và
 đóng ở §12 Session 2026-11-02:
 
 - Q-1 (AC-3.2, AC-5.4) đã đóng: ba dạng câu hỏi; trả lời sai mất 1 mạng (đề xuất được chấp nhận).
 - Q-2 (AC-7.1, AC-7.2) đã đóng: 1 xu mỗi đồng xu, 5 xu mỗi câu đúng, tối đa 300 xu mỗi ngày giờ Việt Nam (đề xuất được chấp nhận).
-- Q-3 (AC-9.2, §7) đã đóng: 21 món thường theo giá đề xuất, cộng hạng "Cao cấp" 7 món 2.000 – 5.000 xu và nhóm "Bộ trang phục" (người dùng).
+- Q-3 (AC-9.2 — bỏ ở V26-33, nay AC-18.4; §7) đã đóng: 21 món thường theo giá đề xuất, cộng hạng "Cao cấp" 7 món 2.000 – 5.000 xu và nhóm "Bộ trang phục" (người dùng).
 - Q-4 (§3) đã đóng: GV đặt giá xu của từng món cho workspace trên T28; danh mục món vẫn cố định chung; GV không tặng / trừ xu, không thấy dữ liệu của HV (người dùng, thay đề xuất).
-- Q-5 (§7; 011 AC-16.5) đã đóng: mua áo, quần / váy hoặc bộ trang phục mở khóa cả 8 màu, đổi màu miễn phí (đề xuất được chấp nhận).
+- [thay thế 2026-11-03 V26-33 — món không còn bảng màu; mọi món có màu nguyên bản] Q-5 (§7; 011 AC-16.5) đã đóng: mua áo, quần / váy hoặc bộ trang phục mở khóa cả 8 màu, đổi màu miễn phí (đề xuất được chấp nhận).
 
 ## 12. Clarifications Log
 
@@ -592,9 +734,9 @@ Không đánh số lại; không AC nào bị bỏ. Quyết định V26-28 trong
 - Q: Q-2 — mức xu và giới hạn? → A: 1 xu mỗi đồng xu, 5 xu mỗi câu đúng, tối đa 300 xu mỗi HV mỗi ngày giờ Việt Nam (AC-7.1, AC-7.2) (source: user: chấp nhận đề xuất)
 - Q: Q-3 — danh sách và giá món? → A: 21 món thường giữ giá đề xuất (100 – 800 xu); thêm hạng "Cao cấp" 7 món đắt nhất: Vương miện 2.000 (chuyển từ món thường), Nón lá 2.000, Cờ Việt Nam 2.500, Thanh kiếm 2.500, Đầm búp bê xòe 4.000, Áo dài Việt Nam 5.000, Tấm bằng "HSK9" 5.000 (§7, AC-9.6) (source: user — A2 "các món đắt nhất … phải chơi nhiều"; giá cụ thể: assumption — Cao cấp rẻ nhất gấp 2,5 lần món thường đắt nhất và cần ≥ 7 ngày chơi đạt giới hạn 300 xu; đắt nhất ≈ 17 ngày; tổng 7 món ≈ 77 ngày, là mục tiêu dài hạn nhưng đạt được)
 - Q: Món Cao cấp thuộc nhóm nào, mặc thế nào? → A: Nón lá, Vương miện → "Nón"; Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9" → "Phụ kiện" (đồ cầm tay, vẫn chỉ một phụ kiện); Áo dài Việt Nam, Đầm búp bê xòe → nhóm mới **"Bộ trang phục"** thay cả áo và quần / váy (quy tắc mặc ở 011 AC-16.20, AC-16.21); Cửa hàng có tab "Bộ trang phục" (AC-9.1) (source: assumption — áo dài và đầm là trang phục liền thân, không thể mặc chung với quần / váy riêng; một nhóm riêng giữ quy tắc "một món mỗi nhóm" dễ hiểu và dễ kiểm thử)
-- Q: Màu của món Cao cấp? → A: Bộ trang phục có bảng 8 màu như áo, quần / váy (theo Q-5); Nón lá, Vương miện, Cờ Việt Nam (nền đỏ sao vàng), Thanh kiếm, Tấm bằng "HSK9" có màu cố định của món (source: assumption — giữ quy tắc màu hiện có của 011: chỉ trang phục may mặc có bảng màu; cờ Việt Nam phải đúng màu)
+- [thay thế 2026-11-03 V26-33 — không món nào có bảng màu] Q: Màu của món Cao cấp? → A: Bộ trang phục có bảng 8 màu như áo, quần / váy (theo Q-5); Nón lá, Vương miện, Cờ Việt Nam (nền đỏ sao vàng), Thanh kiếm, Tấm bằng "HSK9" có màu cố định của món (source: assumption — giữ quy tắc màu hiện có của 011: chỉ trang phục may mặc có bảng màu; cờ Việt Nam phải đúng màu)
 - Q: "Tấm bằng HSK9" có đòi hỏi HV đạt HSK 9 thật? → A: Không; là trang bị trang trí mua bằng xu như mọi món (§9) (source: assumption — hệ thống không có kết quả thi HSK chính thức; "phải chơi nhiều" đã thể hiện qua giá cao nhất)
-- Q: Thứ tự món trong tab và nhãn? → A: Món thường trước, món Cao cấp sau; nhãn "Cao cấp" trên ô và bảng chi tiết, giữ nguyên dù GV đổi giá (AC-9.6) (source: assumption — hạng là thuộc tính của danh mục, giá là của workspace)
+- [một phần thay thế 2026-11-03 V26-33 — không còn tab và ô; thứ tự và nhãn giữ nguyên trên kệ (AC-18.4)] Q: Thứ tự món trong tab và nhãn? → A: Món thường trước, món Cao cấp sau; nhãn "Cao cấp" trên ô và bảng chi tiết, giữ nguyên dù GV đổi giá (AC-9.6) (source: assumption — hạng là thuộc tính của danh mục, giá là của workspace)
 - Q: Q-4 — GV có quản lý Cửa hàng? → A: Có, nhưng chỉ **giá**: mỗi workspace có giá riêng cho từng món, khởi đầu bằng giá mặc định; GV đổi trên T28 "Giá Cửa hàng"; giá mới chỉ áp dụng cho lần mua sau (REQ-14 – REQ-16) (source: user — A3, thay đề xuất "cố định, không có màn hình GV")
 - Q: Màn hình đặt giá ở đâu, mã gì? → A: T28 "Giá Cửa hàng", mục thứ sáu trong thanh điều hướng của Kho tự học (sau "Chữ Hán & bộ thủ"); chưa có trong prototype (AC-14.1, §10) (source: assumption — T28 là mã T kế tiếp còn trống (T19 đã có trong spec 002 / 009 / 010); GV quản lý mọi thứ của Tự học trong "Kho tự học" (V15), không thêm mục mới trên thanh bên)
 - Q: Khoảng giá và cách nhập? → A: Số nguyên 10 – 100.000 xu; lưu từng món ("Lưu" theo dòng, nhãn "Chưa lưu"); sai → "Giá phải là số nguyên từ 10 đến 100.000 xu." (AC-14.3 – AC-14.5) (source: user — A3 gợi ý "10–100 000 xu"; lưu theo dòng: assumption — cùng kiểu "lưu từng mục" của T07 và Kho tự học; tránh lưu nhầm cả danh sách)
@@ -604,7 +746,7 @@ Không đánh số lại; không AC nào bị bỏ. Quyết định V26-28 trong
 - Q: GV có thêm / bỏ món, tặng / trừ xu, xem dữ liệu HV? → A: Không (AC-15.3, AC-7.8, AC-13.2) (source: user — A3; riêng tư Tự học theo V15 và D2 của V26-25)
 - Q: HV hoặc người khác mở T28? → A: HV → S01 theo quy tắc định tuyến chung V19-1 (không phải A05); chưa đăng nhập → A01; yêu cầu đổi giá từ HV, từ GV của workspace khác hoặc cho món không tồn tại → trả lời như không tồn tại (A05) (AC-15.5, AC-15.6) (source: assumption — V19-1 là quyết định đang hiệu lực cho mọi màn hình T*; A05 vẫn áp dụng cho dữ liệu của workspace khác như orchestrator yêu cầu)
 - Q: Lịch sử đổi giá? → A: Không hiển thị trên T28; mọi lần lưu / khôi phục / từ chối được ghi nhật ký (NFR-9, §9) (source: assumption — GV là người duy nhất đổi giá của workspace; nhật ký đủ để truy vết)
-- Q: Q-5 — màu theo món? → A: Mua áo, quần / váy hoặc bộ trang phục mở khóa cả 8 màu; đổi màu miễn phí trong hộp "Nhân vật của tôi" (§7) (source: user: chấp nhận đề xuất)
+- [thay thế 2026-11-03 V26-33 — món không còn bảng màu] Q: Q-5 — màu theo món? → A: Mua áo, quần / váy hoặc bộ trang phục mở khóa cả 8 màu; đổi màu miễn phí trong hộp "Nhân vật của tôi" (§7) (source: user: chấp nhận đề xuất)
 
 ### Session 2026-11-02 (V26-31 sau /sdd-analyze)
 
@@ -635,3 +777,38 @@ trong `docs/steering/decisions.md`.
 - Q: Mốc 25 giờ đo thế nào, đúng 25 giờ thì sao? → A: Từ lúc hệ thống bắt đầu lượt tới lúc hệ thống nhận kết quả, theo thời gian của hệ thống; chỉ "quá 25 giờ" bị từ chối, đúng 25 giờ vẫn được xét như thường (AC-7.11, §8) (source: assumption — giống cách đo phía hệ thống của AC-7.9; không tin đồng hồ thiết bị)
 - Q: AC-7.7 "trong vòng 24 giờ" tính từ đâu, có mâu thuẫn với mốc 25 giờ? → A: 24 giờ sau khi lượt kết thúc (như §8 "sau 24 giờ ngoại tuyến"); kết quả gửi lại trong 24 giờ đó vẫn bị từ chối nếu đã quá 25 giờ kể từ khi lượt bắt đầu — AC-7.7 trỏ tới AC-7.11; NFR-4 chỉ đo các kết quả không bị từ chối theo AC-7.6, AC-7.9, AC-7.11 (source: assumption — sửa câu chữ tối thiểu để hai AC và NFR-4 không mâu thuẫn; không đổi hành vi nào khác)
 - Q: Lượt đang tạm dừng quá 25 giờ có bị chặn "Tiếp tục"? → A: Không; HV vẫn tiếp tục và kết thúc lượt bình thường (AC-6.2), chỉ kết quả không được ghi nhận khi đến (AC-7.11, §8) (source: assumption — quyết định của người dùng chỉ nói về việc ghi nhận kết quả; không thêm màn hình hay thông báo mới)
+
+### Session 2026-11-03
+
+Yêu cầu thay đổi của người dùng (canh, 2026-11-03, nguyên văn, qua orchestrator): "bên góc phải màn hình có icon cart =>
+bấm vào để vào cửa hàng (là 1 trang khác hoàn toàn chỉ thấy UI cửa hàng không còn thấy side bar của web nữa)"; "mô phỏng 1
+gian hàng có các kệ hàng trưng bày các vật phẩm (mỗi vật phẩm show giá bán lơ lửng trên đầu vật phẩm), có category để
+chọn và render lại danh sách vật phẩm, có một render nhân vật chibi để khi click vào item cửa hàng thì nhân vật sẽ mặc
+thử trang bị đó"; cùng phần của 011: "phần color setting nhân vật chibi chỉ có cho màu da + màu tóc; không có change color
+cho phụ kiện quần áo (mặc định là nguyên bản mua từ cửa hàng)" và kho trang bị lọc theo giới tính (011 §12 Session
+2026-11-03). Người dùng đã quyết định các điểm có nguồn "user"; các điểm còn lại là giả định để người duyệt sửa. Thay (bỏ,
+mã không dùng lại) AC-9.1, AC-9.2, AC-9.3, AC-9.6; sửa US-3, AC-10.2, AC-14.1, AC-16.1, AC-16.3, NFR-1, NFR-6, NFR-11; thêm
+US-10, REQ-17 – REQ-21, NFR-12 – NFR-14; §1, §3, §7 – §11 cập nhật. Không đánh số lại. Quyết định V26-33 trong
+`docs/steering/decisions.md`.
+
+- Q: Món có giới tính không, gồm những loại nào? → A: Có; mỗi món đúng một giới tính "Nam", "Nữ" hoặc "Chung", hiển thị trên bảng chi tiết của S24 và trên mỗi dòng của T28 (AC-14.1, AC-19.2, AC-20.1) (source: user)
+- Q: Phân loại 28 món hiện có thế nào? → A: "Nữ": Nơ cài tóc, Vương miện, Váy ngắn, Váy xòe, Đầm búp bê xòe, Áo dài Việt Nam; mọi món còn lại "Chung" (§7) (source: user)
+- Q: Giới tính "Nam" có món riêng không? → A: Có, thêm 6 món "Nam" (id nối thêm vào cuối, ADR-0011): Mũ phớt (Nón), Áo vest (Áo), Áo đấu bóng đá (Áo), Cà vạt (Phụ kiện), Áo dài khăn đóng (Bộ trang phục, Cao cấp), Giày đá bóng (Giày dép); danh mục thành 34 món, 8 món "Cao cấp"; GV vẫn đặt giá mọi món trên T28 (§7, AC-20.2) (source: user — danh sách 6 món và giá gợi ý)
+- Q: Tên, nhóm và giá mặc định cuối cùng của 6 món Nam? → A: Mũ phớt 300, Áo vest 400, Áo đấu bóng đá 250, Cà vạt 200, Giày đá bóng 250, Áo dài khăn đóng 5.000 (Cao cấp) (§7) (source: assumption — người dùng giao cho analyst; giá theo cùng mức của nhóm trong §7 (lý do ở §7), Cao cấp rẻ nhất vẫn 2.000 = 2,5 × Đôi cánh; "Giày thể thao" người dùng gợi ý đổi thành "Giày đá bóng" vì "Giày thể thao" đã là giày cơ bản miễn phí của 011 — hai món không được trùng tên; "Áo dài nam có khăn đóng" rút gọn thành "Áo dài khăn đóng" vì giới tính đã ghi "Nam")
+- Q: Khăn đóng của "Áo dài khăn đóng" và nhóm "Nón"? → A: Khăn đóng là một phần của bộ trang phục; khi nhân vật đội một món nón thì nón được vẽ thay cho khăn đóng; không có quy tắc mặc mới (§7, §8) (source: assumption — giữ quy tắc "một món mỗi nhóm" và không thêm ràng buộc giữa "Bộ trang phục" và "Nón")
+- Q: Biểu tượng giỏ hàng ở đâu, mở gì? → A: Góc phải thanh đầu trang của mọi màn hình HV; mở Cửa hàng toàn cửa sổ không có thanh tab / thanh bên; nút "Quay lại" ở góc trên bên trái về màn hình đã mở Cửa hàng; mọi lối vào Cửa hàng khác (nút "Cửa hàng" của S22, bảng "Kết thúc lượt", "Đến Cửa hàng" của 011) mở cùng màn hình đó (AC-17.1 – AC-17.4) (source: user)
+- Q: Màn hình HV nào không có biểu tượng giỏ hàng? → A: Màn hình toàn cửa sổ không có thanh đầu trang của HV — S23, S08 khi đang làm bài thi, chính S24 — cùng mọi màn hình GV và A01 – A05 (AC-17.5) (source: assumption — các màn hình đó không có thanh đầu trang; không đặt lối ra Cửa hàng giữa lượt chơi hay bài thi)
+- Q: "Quay lại" khi S24 được mở trực tiếp (đường dẫn, tải lại)? → A: Về S22 "Trò chơi" (AC-17.4) (source: assumption — Cửa hàng thuộc khu Trò chơi; luôn có nơi để quay về)
+- Q: "Quay lại" khi đến từ "Đến Cửa hàng" của hộp "Nhân vật của tôi"? → A: Về S10 với hộp đang mở (AC-17.4) (source: assumption — HV thường quay lại để mặc món vừa mua; thay đổi chưa lưu đã được xử lý trước khi rời hộp theo 011 AC-17.6)
+- Q: S24 trông thế nào? → A: Gian hàng 3D có kệ trưng bày; mỗi món là hình 3D với giá lơ lửng phía trên ("Đã sở hữu" khi đã có); bộ chọn để trưng bày lại kệ; nhân vật chibi của HV đứng trong gian hàng và mặc thử món được chọn; bảng chi tiết với tên, nhóm, giới tính, giá, "Cao cấp" và "Mua"; việc mua, câu xác nhận, các lần từ chối, "Cần thêm … xu", "Mặc ngay" và giá do GV đổi giữ nguyên (REQ-18, REQ-19, REQ-10, REQ-16) (source: user)
+- Q: Bộ chọn gồm gì, mở sẵn gì? → A: Giới tính "Nam" / "Nữ" / "Chung" và nhóm "Nón" … "Giày dép"; mở sẵn giới tính theo nhân vật gốc (Nam → món Nam + Chung, Nữ → món Nữ + Chung); HV được chuyển sang giới tính kia (AC-18.1 – AC-18.3) (source: user)
+- Q: Chọn giới tính "Chung" hiện gì; nhân vật mặc định mở sẵn gì? → A: "Chung" chỉ hiện món "Chung"; nhân vật mặc định (chưa chọn Nam / Nữ) mở sẵn "Chung" (AC-18.2, AC-18.3) (source: assumption — "Nam" / "Nữ" đã gồm món "Chung" theo quyết định của người dùng nên "Chung" là bộ lọc hẹp nhất; nhân vật mặc định không phải Nam hay Nữ (011 §7))
+- Q: Kệ hiện mọi nhóm cùng lúc hay một nhóm? → A: Một nhóm mỗi lần, mở sẵn "Nón" như tab cũ (AC-18.1) (source: assumption — tối đa 9 món 3D trên kệ cùng lúc giữ được NFR-12 trên điện thoại tầm trung; cùng nhóm mở sẵn như AC-9.1 cũ nên HV quen)
+- Q: Mặc thử món khác giới tính? → A: Nhân vật mặc thử tạm đổi sang nhân vật gốc của giới tính món, giữ màu da và tóc; mọi món mua được (AC-19.3, AC-20.3) (source: user)
+- Q: Khi đổi nhân vật gốc để mặc thử, món của giới tính kia đang mặc thì sao? → A: Không có trên hình mặc thử (nhóm đó về trang phục cơ bản) — cùng quy tắc với 011 AC-16.26 (AC-19.3) (source: assumption — "món chỉ dành cho Nữ không bao giờ xuất hiện trên nhân vật Nam và ngược lại" áp dụng cho mọi hình nhân vật)
+- Q: Mặc thử nhiều món cùng lúc? → A: Không; mỗi lần chỉ món vừa chọn, luôn trên nhân vật đã lưu; đổi giới tính / nhóm không bỏ món đang mặc thử (AC-19.1, AC-18.5, §9) (source: assumption — giữ đúng hành vi mặc thử đã duyệt của AC-9.3; không thêm trạng thái "bộ mặc thử" phải giải thích)
+- Q: Tổ hợp không có món? → A: "Chưa có món nào trong mục này." (AC-18.6) (source: assumption — ví dụ "Chung" + "Bộ trang phục" thực sự rỗng sau phân loại của người dùng)
+- Q: Bàn phím, trình đọc màn hình, không có 3D, giảm chuyển động, thiết bị yếu? → A: Danh sách tương đương cùng nội dung và thứ tự với kệ, chọn bằng bàn phím, tiêu điểm đánh dấu món 3D (AC-21.1, AC-21.2); không có 3D hoặc lỗi 3D → bản 2D dạng lưới ô với mọi chức năng mua và dòng "Thiết bị của bạn không hiển thị được gian hàng 3D. Bạn vẫn có thể xem và mua trang bị." (AC-21.3); giảm chuyển động → không chuyển động liên tục (AC-21.4); dưới 20 khung hình/giây trong 5 giây → đứng yên, không báo lỗi (AC-21.5) (source: user — giữ các quy tắc không chức năng hiện có; chi tiết, câu chữ và ngưỡng: assumption — cùng ngưỡng chạy chậm với trò chơi (AC-12.7) và cách 006 / 008 xử lý 3D)
+- Q: Mục tiêu tải và hiển thị của gian hàng 3D? → A: Phần không phải 3D p95 ≤ 2 giây, phần 3D p95 ≤ 3 giây (NFR-1); tải thêm ≤ 1,5 MB, đổi bộ chọn ≤ 500 ms, mặc thử ≤ 300 ms, trung vị ≥ 30 khung hình/giây (NFR-12); giá lơ lửng ≥ 14 px, tương phản ≥ 4,5:1, không chồng lấn (NFR-13); tiêu điểm và WCAG (NFR-14) (source: assumption — "tương tự NFR-1" theo người dùng; 1,5 MB bằng một nửa ngân sách lần chơi đầu của NFR-2 vì gian hàng chỉ thêm kệ và hình món)
+- Q: Bảng màu của món (Q-5 của V26-28)? → A: Bỏ; mọi món có màu nguyên bản như bán ở Cửa hàng; mua món không còn "mở khóa 8 màu" (§7; 011 AC-16.22, AC-16.23) (source: user — yêu cầu 011 A)
+- Q: Đồ cầm tay bị đầu nhân vật che? → A: Gậy, cờ, kiếm, tấm bằng được vẽ nghiêng ra ngoài để đầu không bao giờ che (§8, ghi chú trình bày, không có AC) (source: user — sửa vẽ đang được làm trong code)
