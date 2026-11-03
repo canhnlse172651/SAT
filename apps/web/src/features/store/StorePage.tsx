@@ -12,11 +12,12 @@ import { Button, ErrorState, Icon, SegmentedControl, Skeleton } from '../../comp
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { canWebGL } from '../chibi/webgl';
+import { Booth } from './Booth';
 import { ItemDetail } from './ItemDetail';
 import { ShelfList } from './ShelfList';
 import { leaveStore } from './store-opener';
 import { STORE_TEXT, useStoreStore } from './store-store';
-import { presetGender, shelfItems } from './store-view';
+import { presetGender, shelfItems, tryOn } from './store-view';
 import './store.css';
 
 /** AC-21.3: shown with the 2D Store. */
@@ -39,8 +40,9 @@ export function StorePage() {
   const [gender, setGender] = useState<ItemGender | null>(null);
   const [slot, setSlot] = useState<WearableSlot>(STORE_TABS[0]?.slot ?? 'hat');
   const [selected, setSelected] = useState<string | null>(null);
-  const [has3d] = useState(canWebGL);
+  const [has3d, setHas3d] = useState(canWebGL);
   const saved = useMemo(() => drawableOf(catalogue?.figure ?? null), [catalogue?.figure]);
+  const tried = useMemo(() => tryOn(saved, selected), [saved, selected]);
 
   useEffect(() => {
     void load();
@@ -79,11 +81,21 @@ export function StorePage() {
         />
       </div>
       <div className="store-main">
-        <div className="store-flat" data-booth="2d" data-shelf={items.map((i) => i.id).join(',')}>
-          {!has3d && <p className="store-flat__note">{NO_BOOTH_TEXT}</p>}
-          <ShelfList items={items} selected={selected} variant="2d" onPick={setSelected} />
-        </div>
-        {selected && <ItemDetail key={selected} itemId={selected} picture />}
+        {has3d ? (
+          <Booth
+            items={items}
+            selected={selected}
+            figure={tried}
+            onPick={setSelected}
+            onFail={() => setHas3d(false)}
+          />
+        ) : (
+          <div className="store-flat" data-booth="2d" data-shelf={items.map((i) => i.id).join(',')}>
+            <p className="store-flat__note">{NO_BOOTH_TEXT}</p>
+            <ShelfList items={items} selected={selected} variant="2d" onPick={setSelected} />
+          </div>
+        )}
+        {selected && <ItemDetail key={selected} itemId={selected} picture={!has3d} />}
       </div>
     </StoreFrame>
   );

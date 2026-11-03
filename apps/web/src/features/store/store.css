@@ -290,3 +290,119 @@
 .prices__conflict .err-msg {
   margin: 0;
 }
+
+/* AC-18.1: the 3D booth — the wall is CSS, the scene draws boards, items and the figure behind the cells */
+.booth {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 200px auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(to bottom, transparent 70%, var(--bg-sunk) 70%) top / 100% 200px no-repeat,
+    linear-gradient(to bottom, var(--brand-wash), var(--surface-2));
+}
+@media (min-width: 1024px) {
+  .booth {
+    grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+    grid-template-rows: minmax(440px, auto);
+    background:
+      linear-gradient(to bottom, transparent 78%, var(--bg-sunk) 78%) left / 34% 100% no-repeat,
+      linear-gradient(to bottom, var(--brand-wash), var(--surface-2));
+  }
+}
+.booth__canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.booth__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.booth__stage {
+  position: relative;
+  min-height: 200px;
+}
+.booth__shelves {
+  position: relative;
+  padding: var(--sp-3) var(--sp-2) var(--sp-4);
+}
+.shelf--3d {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: var(--sp-4);
+}
+.shelf--3d .shelf__cell {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+/* one shelf cell: price tag floating above the spot the scene draws the item in, the name on the board edge */
+/* the tag row has room for price + "Cao cấp" on two lines, so every spot of a shelf row sits at the same height */
+.shelf-item {
+  display: grid;
+  grid-template-rows: 48px auto auto;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 44px;
+  max-width: 180px;
+  padding: 2px 2px 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.shelf-item:focus-visible {
+  box-shadow: var(--focus);
+  outline: none;
+}
+.shelf-item[aria-pressed='true'] .shelf-item__tag {
+  border-color: var(--brand);
+}
+.shelf-item__tag {
+  align-self: end;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 4px;
+  max-width: 100%;
+  padding: 1px var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  /* NFR-13: floating prices at least 14 px */
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.shelf-item__spot {
+  width: 100%;
+  height: 76px;
+}
+.shelf-item__name {
+  max-width: 100%;
+  padding: 0 var(--sp-1);
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .shelf-item__spot {
+    height: 112px;
+  }
+}
+.booth .shelf-empty {
+  align-self: center;
+}
