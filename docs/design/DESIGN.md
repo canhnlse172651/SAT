@@ -156,7 +156,7 @@ name, "<điểm> điểm", the "1 Vàng" badge; on phones the badge takes its ow
 Under the stage, right-aligned: "Dừng hoạt ảnh" / "Phát hoạt ảnh" (default from the device's reduce-motion setting, then
 the viewer's choice). The canvas is `aria-hidden`; without WebGL the plain stepped cards are shown.
 
-### S10 personal wall and "Nhân vật của tôi" (011, V26-19, 2026-11-01)
+### S10 personal wall and "Nhân vật của tôi" (011, V26-19, 2026-11-01; V26-33, 2026-11-03)
 
 S10 is a full-width wall: a header card (3:1 cover, max 260 px high, default cover = paper with a soft vermilion / gold
 wash; round avatar on the cover's lower edge; name in `--font-display`; class line) with camera buttons on the cover and
@@ -167,11 +167,16 @@ on `--surface-2` with a soft floor shadow (no drag, no rotate buttons, still und
 sẽ thấy nhân vật này trên bảng xếp hạng." and a primary "Nhân vật của tôi" button. The button opens the wardrobe modal
 (URL `?hop=nhan-vat`): full screen below 1024 px, an `xl` centred dialog from 1024 px; on top a sticky 240 px preview
 (drag or "Xoay trái" / "Xoay phải"), then "Cơ bản" — pill chips for Nhân vật gốc and Tóc (selected = `--primary-soft` /
-`--primary`), 44 px swatches for "Màu da" (tokens `--skin-rosy` … `--skin-dark`), "Màu tóc", and "Màu áo" + "Màu quần /
-váy" or "Màu bộ trang phục" under an outfit — then "Trang bị của tôi": the owned items grouped Nón · Áo · Quần / Váy · Bộ
-trang phục · Phụ kiện · Giày dép, as 96 px+ tiles with an inline item drawing (`ItemArt`, token colours) and the item name;
-a worn tile has a 2 px `--primary` border on `--primary-soft` and a "Đang mặc" pill, premium items a gold "Cao cấp" corner
-pill (`--medal-1`). Empty: one line and an outline "Đến Cửa hàng". Footer: "Có thay đổi chưa lưu" (warn text), "Lưu",
+`--primary`) and 44 px swatches for "Màu da" (tokens `--skin-rosy` … `--skin-dark`) and "Màu tóc" only — since V26-33
+(2026-11-03) items have no colour choice: every garment is drawn in its fixed original colour (`ITEM_COLORS`), the same on
+the figure and in `ItemArt` — then "Trang bị của tôi": the owned items that fit the figure's base (Nam / Nữ + Chung; all of
+them, disabled, on the default figure) grouped Nón · Áo · Quần / Váy · Bộ trang phục · Phụ kiện · Giày dép, as small 72 px
+square tiles side by side (≥ 4 per row at 360 px) holding only the item drawing; the name appears as a dark floating label
+above the tile on focus / hover; a worn tile has a 3 px `--primary` border on `--primary-soft` and a round `--primary`
+check bottom-right, a premium tile a gold star (`--medal-1`) top-left. A Nam ↔ Nữ switch that takes items off shows one
+`--text-2` line "Đã bỏ trang bị chỉ dành cho …" under "Cơ bản". Empty: one line and an outline "Đến Cửa hàng" ("Bạn chưa
+có trang bị nào cho nhân vật Nam / Nữ. …" when owned items exist but none fit). Hand-held items lean outwards from the
+right hand so the head never hides them. Footer: "Có thay đổi chưa lưu" (warn text), "Lưu",
 "Hủy thay đổi", "Đặt lại mặc định", "Đến Cửa hàng", "Đóng"; leaving with unsaved changes asks "Ở lại" / "Rời đi". The 8
 palette colours are tokens `--chibi-black` … `--chibi-white`. Cropper: a dialog with the frame (round mask for the avatar, 3:1 for the
 cover), a "Phóng to" slider and a progress bar. S12 reuses the header (no camera buttons) and the class cards.
