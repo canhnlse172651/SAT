@@ -9,7 +9,9 @@ import {
   encodeFigure,
   figureRejection,
   figureSchema,
+  fitToBase,
   storeItem,
+  withoutGarmentColors,
   wornPurchasables,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
@@ -40,8 +42,13 @@ export class FigureService {
     return { userId: new Types.ObjectId(p.userId) };
   }
 
+  /**
+   * The saved figure as it is shown everywhere (V26-33): garment colours at their constants (AC-19.3) and items of the
+   * other gender taken off (AC-19.4), so the modal compares against what the HV sees. The stored code is not rewritten.
+   */
   private view(row: Pick<ProfileDoc, 'figure' | 'figureSavedAt'> | null): MyFigure {
-    const figure = row?.figure ? decodeFigure(row.figure) : null;
+    const decoded = row?.figure ? decodeFigure(row.figure) : null;
+    const figure = decoded ? withoutGarmentColors(fitToBase(decoded).figure) : null;
     return {
       figure,
       savedAt: figure && row?.figureSavedAt ? row.figureSavedAt.toISOString() : null,
@@ -58,7 +65,10 @@ export class FigureService {
     return this.view(row);
   }
 
-  /** AC-17.1, AC-17.4: the whole figure, every group from the catalogue, or nothing is saved. */
+  /**
+   * AC-17.1, AC-17.4: the whole figure, every group from the catalogue, no item of the other gender, or nothing is saved;
+   * garment colours are stored as the constants, never refused (AC-19.3).
+   */
   async save(p: AuthPrincipal, body: unknown): Promise<MyFigure> {
     const rejection = figureRejection(body);
     if (rejection) {
@@ -67,7 +77,7 @@ export class FigureService {
       this.log.warn({ action: 'profile.figure.save', result: 'rejected', group, reason });
       throw new AppError(400, ERROR_CODES.VALIDATION_ERROR, M.figureInvalid, { group, reason });
     }
-    const figure = figureSchema.parse(body);
+    const figure = withoutGarmentColors(figureSchema.parse(body));
     await this.conversion.ensureConverted(p.workspaceId, p.userId);
     const worn = wornPurchasables(figure);
     if (worn.length > 0) {
