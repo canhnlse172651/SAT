@@ -176,3 +176,32 @@
 .prices__conflict .err-msg {
   margin: 0;
 }
+/* AC-17.2: the Store's own bar in the full window — "Quay lại" top left, title, balance */
+.store-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.store-bar__back {
+  min-width: 44px;
+  min-height: 44px;
+}
+.store-bar__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+}
+.store-bar__title:focus {
+  outline: none;
+}
+.store-bar__title:focus-visible {
+  box-shadow: var(--focus);
+}
+.store-bar__balance {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}

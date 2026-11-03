@@ -3,7 +3,6 @@ import {
   type GameMode,
   HSK_BANDS,
   type HskBand,
-  STORE_PATH,
   drawableOf,
   hskLabel,
 } from '@sat/shared';
@@ -20,6 +19,7 @@ import { S22_TEXT, todayLine, useGameStore } from './game-store';
 import { CoinHistorySheet } from './CoinHistorySheet';
 import { HowToPlayDialog } from './HowToPlayDialog';
 import './game.css';
+import { openStore } from '../store/store-opener';
 
 const HOWTO_KEY = 'sat.game.howto';
 const RUN_PATH = SCREENS.find((s) => s.id === 'S23')?.path ?? '/tu-hoc/tro-choi/luot-choi';
@@ -125,7 +125,11 @@ export function GamePage() {
         <Button variant="outline" onClick={() => void play('simple')} disabled={!canStart}>
           Chế độ đơn giản
         </Button>
-        <Button variant="outline" onClick={() => void navigate(STORE_PATH)}>
+        <Button
+          variant="outline"
+          onClick={() => openStore(navigate, 'game')}
+          data-store-opener="game"
+        >
           Cửa hàng
         </Button>
         <Button variant="ghost" onClick={() => setHowTo(true)}>

@@ -1,10 +1,4 @@
-import {
-  type AnswerGraded,
-  GAME_RULES,
-  type RunStarted,
-  STORE_PATH,
-  type SimpleQuestion,
-} from '@sat/shared';
+import { type AnswerGraded, GAME_RULES, type RunStarted, type SimpleQuestion } from '@sat/shared';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { SCREENS } from '../../app/screens';
@@ -13,6 +7,7 @@ import { playAudio } from './audio';
 import { useGameStore } from './game-store';
 import { ResultPanel } from './ResultPanel';
 import { useRunStore } from './run-store';
+import { openStore } from '../store/store-opener';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
 const RETRY_TEXT = 'Chưa gửi được câu trả lời. Vui lòng thử lại.';
@@ -118,7 +113,7 @@ export function SimpleRun({ run }: { run: RunStarted }) {
         onRetry={() => void resend()}
         onAgain={() => void startGame('simple', sound)}
         onHome={() => void navigate(GAME_PATH)}
-        onStore={() => void navigate(STORE_PATH)}
+        onStore={() => openStore(navigate, 'result')}
       />
     );
   }

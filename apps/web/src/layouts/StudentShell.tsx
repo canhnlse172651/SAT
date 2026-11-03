@@ -7,6 +7,7 @@ import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import { ShellFocus } from './shell-focus';
 import { ShellHeaderSlot } from './shell-header-slot';
+import { rememberStoreOpener } from '../features/store/store-opener';
 import './layouts.css';
 
 const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[] = [
@@ -87,6 +88,7 @@ export function StudentShell() {
               aria-label="Cửa hàng"
               title="Cửa hàng"
               data-store-opener="cart"
+              onClick={() => rememberStoreOpener('cart')}
             >
               <Icon name="cart" size={24} />
             </Link>

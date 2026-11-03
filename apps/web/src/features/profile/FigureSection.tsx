@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useBlocker, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Skeleton } from '../../components';
 import { figureMark, useFigureDirty, useFigureStore } from './figure-store';
+import { openStore } from '../store/store-opener';
 import { FigurePreview } from './FigurePreview';
 import { WardrobeDialog } from './WardrobeDialog';
 
@@ -89,7 +90,9 @@ export function FigureSection() {
         Nhân vật của tôi
       </Button>
 
-      {open && <WardrobeDialog open onClose={closeModal} onStore={(path) => void navigate(path)} />}
+      {open && (
+        <WardrobeDialog open onClose={closeModal} onStore={() => openStore(navigate, 'wardrobe')} />
+      )}
 
       <ConfirmDialog
         open={blocker.state === 'blocked'}

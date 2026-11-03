@@ -108,7 +108,7 @@ export function ResultPanel({
       <Button variant="outline" onClick={onHome}>
         Về Trò chơi
       </Button>
-      <Button variant="ghost" onClick={onStore}>
+      <Button variant="ghost" onClick={onStore} data-store-opener="result">
         Cửa hàng
       </Button>
     </div>

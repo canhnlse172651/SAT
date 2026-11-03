@@ -1,4 +1,4 @@
-import { type RunStarted, STORE_PATH, drawableOf } from '@sat/shared';
+import { type RunStarted, drawableOf } from '@sat/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useBlocker, useNavigate } from 'react-router';
 import { SCREENS } from '../../app/screens';
@@ -14,6 +14,7 @@ import { RunHud } from './RunHud';
 import { useRunStore } from './run-store';
 import { SimpleRun } from './SimpleRun';
 import { SlowDeviceDialog } from './SlowDeviceDialog';
+import { openStore } from '../store/store-opener';
 import './game.css';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
@@ -185,7 +186,7 @@ function Run3dPage({ started }: { started: RunStarted }) {
           onRetry={() => void resend()}
           onAgain={() => void again()}
           onHome={() => void navigate(GAME_PATH)}
-          onStore={() => void navigate(STORE_PATH)}
+          onStore={() => openStore(navigate, 'result')}
         />
       )}
     </div>

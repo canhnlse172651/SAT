@@ -103,7 +103,11 @@ export function WardrobeDialog({
             <Button variant="ghost" onClick={() => setConfirmReset(true)} disabled={!saved || busy}>
               Đặt lại mặc định
             </Button>
-            <Button variant="ghost" onClick={() => onStore(STORE_PATH)}>
+            <Button
+              variant="ghost"
+              onClick={() => onStore(STORE_PATH)}
+              data-store-opener="wardrobe"
+            >
               {M.toStore}
             </Button>
             <Button variant="ghost" onClick={onClose}>
