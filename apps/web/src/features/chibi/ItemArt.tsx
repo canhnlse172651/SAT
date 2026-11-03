@@ -1,8 +1,9 @@
 /**
- * One small inline drawing per purchasable item (011 §7 / 017 STORE_ITEMS, 28 ids `<slot>:<option>`): the tiles of
- * "Trang bị của tôi" (AC-16.12), the S24 Store and T28. Decorative only — the tile carries the item's name (NFR-10).
- * Colours from design tokens; garments are drawn in a neutral token colour because the HV picks the colour later.
+ * One small inline drawing per purchasable item (011 §7 / 017 STORE_ITEMS, 34 ids `<slot>:<option>`): the tiles of
+ * "Trang bị của tôi" (AC-16.24), the S24 Store and T28. Decorative only — the tile carries the item's name (NFR-10).
+ * Colours from design tokens; garments in their fixed original colour (`ITEM_COLORS`, AC-16.23), as on the figure.
  */
+import { ITEM_COLORS } from '@sat/shared';
 import type { ReactNode } from 'react';
 
 const C = {
@@ -23,6 +24,9 @@ const C = {
 } as const;
 
 const line = { stroke: C.ink, strokeWidth: 1.5, strokeLinejoin: 'round' as const };
+
+/** The fixed colour of a top, bottom or outfit, as drawn on the figure. */
+const garment = (id: string): string => `var(--chibi-${ITEM_COLORS[id] ?? 'white'})`;
 
 /** Drawings on a 48 × 48 grid. */
 const ART: Record<string, ReactNode> = {
@@ -64,7 +68,7 @@ const ART: Record<string, ReactNode> = {
   ),
   'top:shirt': (
     <>
-      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={C.cloth} {...line} />
+      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={garment('top:shirt')} {...line} />
       <path d="M20 10l4 6 4-6" fill={C.white} {...line} />
       <circle cx="24" cy="24" r="1.2" fill={C.white} />
       <circle cx="24" cy="30" r="1.2" fill={C.white} />
@@ -72,38 +76,40 @@ const ART: Record<string, ReactNode> = {
   ),
   'top:hoodie': (
     <>
-      <path d="M16 12 8 18l4 7 4-2v17h16V23l4 2 4-7-8-6z" fill={C.cloth} {...line} />
-      <path d="M17 12a7 6 0 0 1 14 0l-7 5z" fill={C.cloth} {...line} />
+      <path d="M16 12 8 18l4 7 4-2v17h16V23l4 2 4-7-8-6z" fill={garment('top:hoodie')} {...line} />
+      <path d="M17 12a7 6 0 0 1 14 0l-7 5z" fill={garment('top:hoodie')} {...line} />
       <rect x="18" y="29" width="12" height="6" rx="2" fill="none" {...line} />
     </>
   ),
   'top:sweater': (
     <>
-      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={C.cloth} {...line} />
+      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={garment('top:sweater')} {...line} />
       <path d="M19 10a5 3 0 0 0 10 0" fill="none" {...line} />
       <path d="M16 37h16" stroke={C.ink} strokeWidth="1.2" strokeDasharray="2 2" />
     </>
   ),
   'top:jacket': (
     <>
-      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={C.cloth} {...line} />
+      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={garment('top:jacket')} {...line} />
       <path d="M22 10v30h4V10" fill={C.white} {...line} />
       <path d="M24 12v26" stroke={C.ink2} strokeWidth="1.2" />
     </>
   ),
-  'bottom:pants': <path d="M14 8h20l2 32h-8l-4-22-4 22h-8z" fill={C.cloth} {...line} />,
+  'bottom:pants': (
+    <path d="M14 8h20l2 32h-8l-4-22-4 22h-8z" fill={garment('bottom:pants')} {...line} />
+  ),
   'bottom:overalls': (
     <>
-      <path d="M14 18h20l2 22h-8l-4-14-4 14h-8z" fill={C.cloth} {...line} />
-      <path d="M17 8h14v12H17z" fill={C.cloth} {...line} />
+      <path d="M14 18h20l2 22h-8l-4-14-4 14h-8z" fill={garment('bottom:overalls')} {...line} />
+      <path d="M17 8h14v12H17z" fill={garment('bottom:overalls')} {...line} />
       <circle cx="19" cy="11" r="1.4" fill={C.gold} />
       <circle cx="29" cy="11" r="1.4" fill={C.gold} />
     </>
   ),
-  'bottom:skirt': <path d="M17 12h14l7 24H10z" fill={C.cloth} {...line} />,
+  'bottom:skirt': <path d="M17 12h14l7 24H10z" fill={garment('bottom:skirt')} {...line} />,
   'bottom:flare': (
     <>
-      <path d="M18 10h12l12 26H6z" fill={C.cloth} {...line} />
+      <path d="M18 10h12l12 26H6z" fill={garment('bottom:flare')} {...line} />
       <path d="M6 36h36" stroke={C.white} strokeWidth="2.5" />
     </>
   ),
@@ -230,6 +236,59 @@ const ART: Record<string, ReactNode> = {
     <>
       <path d="M8 10h9v20l5 4v4H8z" fill={C.brown} {...line} />
       <path d="M26 10h9v20l5 4v4H26z" fill={C.brown} {...line} />
+    </>
+  ),
+  'hat:fedora': (
+    <>
+      <ellipse cx="24" cy="33" rx="20" ry="5" fill={C.brown} {...line} />
+      <path d="M13 33c0-10 3-17 11-17s11 7 11 17z" fill={C.brown} {...line} />
+      <path d="M13 28h22v4H13z" fill={C.ink2} />
+      <path d="M20 18l4 3 4-3" fill="none" stroke={C.ink} strokeWidth="1.2" />
+    </>
+  ),
+  'top:vest': (
+    <>
+      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={garment('top:vest')} {...line} />
+      <path d="M20 10l4 14 4-14z" fill={C.white} {...line} />
+      <circle cx="24" cy="29" r="1.3" fill={C.gold} />
+      <circle cx="24" cy="34" r="1.3" fill={C.gold} />
+    </>
+  ),
+  'top:jersey': (
+    <>
+      <path d="M16 10 8 16l4 7 4-2v19h16V21l4 2 4-7-8-6z" fill={garment('top:jersey')} {...line} />
+      <path d="M20 10l4 5 4-5" fill="none" stroke={C.white} strokeWidth="2" />
+      <path
+        d="m24 20 1.6 3.9 4.2.3-3.2 2.7 1 4.1-3.6-2.3-3.6 2.3 1-4.1-3.2-2.7 4.2-.3z"
+        fill={C.yellow}
+      />
+    </>
+  ),
+  'outfit:aoDaiNam': (
+    <>
+      <ellipse cx="24" cy="7" rx="7" ry="3.5" fill={garment('outfit:aoDaiNam')} {...line} />
+      <path
+        d="M19 12h10l3 4 6 6-3 4-3-2v18H16V24l-3 2-3-4 6-6z"
+        fill={garment('outfit:aoDaiNam')}
+        {...line}
+      />
+      <path d="M22 12h4v3h-4z" fill={garment('outfit:aoDaiNam')} {...line} />
+      <circle cx="27" cy="18" r="0.9" fill={C.gold} />
+      <circle cx="28" cy="21" r="0.9" fill={C.gold} />
+    </>
+  ),
+  'accessory:tie': (
+    <>
+      <path d="M20 6h8l-2 5h-4z" fill={C.red} {...line} />
+      <path d="M22 11h4l4 22-6 8-6-8z" fill={C.red} {...line} />
+    </>
+  ),
+  'shoes:cleats': (
+    <>
+      <path d="M6 34c0-7 6-9 10-9s6 5 8 6v3z" fill={C.ink2} {...line} />
+      <path d="M24 34c0-7 6-9 10-9s6 5 8 6v3z" fill={C.ink2} {...line} />
+      <path d="M9 31h10M27 31h10" stroke={C.white} strokeWidth="1.6" />
+      <path d="M8 34v3M14 34v3M20 34v3M26 34v3M32 34v3M38 34v3" stroke={C.ink} strokeWidth="1.6" />
     </>
   ),
 };

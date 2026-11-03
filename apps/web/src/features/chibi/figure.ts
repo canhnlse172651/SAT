@@ -4,7 +4,7 @@
  * 6 hair styles, 7 hats, 5 tops, 5 bottoms, 2 outfits (replacing top and bottom), 9 accessories, 5 footwear — and the
  * palette colours, all from design tokens. Feet at the origin, facing +z, about 2.3 units tall.
  */
-import type { ChibiColor, ChibiSkin, DrawableFigure } from '@sat/shared';
+import { type ChibiColor, type ChibiSkin, type DrawableFigure, ITEM_COLORS } from '@sat/shared';
 import {
   BoxGeometry,
   CanvasTexture,
@@ -175,11 +175,15 @@ export function buildFigure(
     });
   const skin = toon(p.skins[f.skin] ?? p.skin);
   const hairMat = toon(p.colors[f.hairColor]);
-  // An outfit replaces top and bottom (§7 V26-28): its colour dresses the torso, sleeves and skirt / tunic.
+  // An outfit replaces top and bottom (§7 V26-28): its colour dresses the torso, sleeves and skirt / tunic. Every
+  // garment has its fixed original colour (011 AC-16.23, V26-33); the colour fields of the figure are not drawn.
   const outfit = f.outfit === 'none' ? null : f.outfit;
-  const outfitMat = toon(p.colors[f.outfitColor]);
-  const topMat = outfit ? outfitMat : toon(p.colors[f.topColor]);
-  const bottomMat = toon(p.colors[f.bottomColor]);
+  const itemColor = (id: string): Color => p.colors[ITEM_COLORS[id] ?? 'white'];
+  const outfitMat = toon(itemColor(`outfit:${f.outfit}`));
+  const topMat = outfit ? outfitMat : toon(itemColor(`top:${f.top}`));
+  const bottomMat = toon(itemColor(`bottom:${f.bottom}`));
+  /** Both áo dài (Việt Nam and khăn đóng) are a long tunic over light trousers. */
+  const tunic = outfit === 'aoDai' || outfit === 'aoDaiNam';
   const white = toon(p.paper);
   const eye = flat(p.ink);
   const shine = flat(p.paper);
@@ -199,8 +203,8 @@ export function buildFigure(
 
   /* ---------- legs and footwear ---------- */
   // áo dài is worn over light trousers; the doll dress shows the legs
-  const longLegs = outfit ? outfit === 'aoDai' : f.bottom === 'pants' || f.bottom === 'overalls';
-  const legMat = outfit === 'aoDai' ? white : longLegs ? bottomMat : skin;
+  const longLegs = outfit ? tunic : f.bottom === 'pants' || f.bottom === 'overalls';
+  const legMat = tunic ? white : longLegs ? bottomMat : skin;
   const hips: Group[] = [];
   for (const s of [-1, 1]) {
     const hip = new Group();
@@ -238,6 +242,17 @@ export function buildFigure(
         sole.position.set(0, -0.395, 0.05);
         hip.add(sole);
       }
+      if (f.shoes === 'cleats') {
+        // Giày đá bóng: white side stripe and studs under the sole
+        const stripe = mesh(new BoxGeometry(0.235, 0.03, 0.2), white, false);
+        stripe.position.set(0, -0.33, 0.05);
+        hip.add(stripe);
+        for (const z of [-0.06, 0.06, 0.16]) {
+          const stud = mesh(new CylinderGeometry(0.02, 0.02, 0.04, 6), white, false);
+          stud.position.set(0, -0.415, z);
+          hip.add(stud);
+        }
+      }
       if (f.shoes === 'boots') {
         const shaft = mesh(new CylinderGeometry(0.12, 0.12, 0.2, 14), brown);
         shaft.position.set(0, -0.24, 0);
@@ -248,8 +263,8 @@ export function buildFigure(
     hips.push(hip);
   }
 
-  /* ---------- outfit (replaces top and bottom): áo dài, đầm búp bê xòe ---------- */
-  if (outfit === 'aoDai') {
+  /* ---------- outfit (replaces top and bottom): áo dài, áo dài khăn đóng, đầm búp bê xòe ---------- */
+  if (tunic) {
     // long fitted tunic: front and back panels down to the knees, open at the sides (the slits), mandarin collar
     for (const z of [0.2, -0.2]) {
       const panel = mesh(new BoxGeometry(0.42, 0.62, 0.04), outfitMat);
@@ -355,6 +370,35 @@ export function buildFigure(
     neck.rotation.x = Math.PI / 2;
     neck.position.y = 1.03;
     body.add(hem, neck);
+  } else if (f.top === 'vest') {
+    // Áo vest: white shirt in a V, lapels, two buttons
+    const shirt = mesh(new ConeGeometry(0.12, 0.34, 3), white, false);
+    shirt.rotation.set(Math.PI, 0, 0);
+    shirt.position.set(0, 0.86, 0.23);
+    body.add(shirt);
+    for (const s of [-1, 1]) {
+      const lapel = mesh(new BoxGeometry(0.07, 0.26, 0.03), topMat, false);
+      lapel.position.set(0.09 * s, 0.88, 0.25);
+      lapel.rotation.z = 0.3 * s;
+      body.add(lapel);
+    }
+    for (let i = 0; i < 2; i += 1) {
+      const b = mesh(sphere(0.022, 8), gold, false);
+      b.position.set(0, 0.66 - i * 0.1, 0.27);
+      body.add(b);
+    }
+  } else if (f.top === 'jersey') {
+    // Áo đấu bóng đá: white V-neck trim and a yellow star on the chest
+    for (const s of [-1, 1]) {
+      const trim = mesh(new BoxGeometry(0.03, 0.14, 0.03), white, false);
+      trim.position.set(0.045 * s, 0.97, 0.22);
+      trim.rotation.z = 0.5 * s;
+      body.add(trim);
+    }
+    const star = mesh(new ConeGeometry(0.075, 0.01, 5), flat(p.colors.yellow), false);
+    star.rotation.set(Math.PI / 2, 0, 0);
+    star.position.set(0, 0.76, 0.275);
+    body.add(star);
   } else if (f.top === 'jacket') {
     const inner = mesh(new BoxGeometry(0.16, 0.42, 0.04), white, false);
     inner.position.set(0, 0.76, 0.24);
@@ -409,6 +453,17 @@ export function buildFigure(
         wings.push(wing);
       }
     }
+  } else if (f.accessory === 'tie') {
+    // Cà vạt: red tie under the collar, on top of whatever is worn
+    const tieMat = toon(p.colors.red);
+    const knot = mesh(new BoxGeometry(0.07, 0.06, 0.04), tieMat, false);
+    knot.position.set(0, 0.98, 0.27);
+    const blade = mesh(new BoxGeometry(0.075, 0.3, 0.025), tieMat, false);
+    blade.position.set(0, 0.8, 0.285);
+    const tip = mesh(new ConeGeometry(0.053, 0.06, 4), tieMat, false);
+    tip.rotation.set(Math.PI, Math.PI / 4, 0);
+    tip.position.set(0, 0.63, 0.285);
+    body.add(knot, blade, tip);
   } else if (f.accessory === 'cape') {
     const cape = mesh(
       new CylinderGeometry(0.24, 0.42, 0.78, seg, 1, true, Math.PI * 0.62, Math.PI * 0.76),
@@ -457,7 +512,15 @@ export function buildFigure(
     }
   };
   // A hat covering the crown hides what sticks out of the hair (spikes, bun).
-  const covered = f.hat === 'cap' || f.hat === 'beanie' || f.hat === 'witch' || f.hat === 'nonLa';
+  // the khăn đóng of the áo dài khăn đóng is drawn only when no hat is worn (011 §7, V26-33)
+  const khanDong = f.hat === 'none' && outfit === 'aoDaiNam';
+  const covered =
+    f.hat === 'cap' ||
+    f.hat === 'beanie' ||
+    f.hat === 'witch' ||
+    f.hat === 'nonLa' ||
+    f.hat === 'fedora' ||
+    khanDong;
   switch (f.hair) {
     case 'spiky': {
       hairCap(0.5);
@@ -643,7 +706,43 @@ export function buildFigure(
       head.add(strap);
       break;
     }
+    case 'fedora': {
+      // Mũ phớt: wide brim, pinched crown, dark band
+      const felt = toon(p.colors.brown);
+      const brim = mesh(new CylinderGeometry(0.76, 0.76, 0.035, seg), felt);
+      brim.position.y = 0.47;
+      brim.rotation.x = -0.1;
+      const crown = mesh(new CylinderGeometry(0.4, 0.46, 0.34, seg), felt);
+      crown.position.set(0, 0.64, -0.02);
+      crown.rotation.x = -0.1;
+      const band = mesh(new CylinderGeometry(0.465, 0.47, 0.08, seg), toon(p.ink2), false);
+      band.position.set(0, 0.52, -0.01);
+      band.rotation.x = -0.1;
+      head.add(brim, crown, band);
+      break;
+    }
     default:
+      if (khanDong) {
+        // khăn đóng: a wrapped turban ring in the colour of the áo dài
+        const turban = toon(itemColor('outfit:aoDaiNam'));
+        const ring = mesh(new CylinderGeometry(0.6, 0.66, 0.3, seg), turban);
+        ring.position.y = 0.44;
+        ring.rotation.x = -0.12;
+        const top = mesh(new SphereGeometry(0.6, seg, 10, 0, TAU, 0, Math.PI / 2), turban);
+        top.scale.set(1, 0.32, 1);
+        top.position.set(0, 0.58, -0.02);
+        head.add(ring, top);
+        for (let i = 0; i < 3; i += 1) {
+          const fold = mesh(
+            new TorusGeometry(0.64 - i * 0.012, 0.018, 6, seg),
+            toon(p.ink2),
+            false,
+          );
+          fold.rotation.x = Math.PI / 2 - 0.12;
+          fold.position.set(0, 0.34 + i * 0.1, 0.012 * i);
+          head.add(fold);
+        }
+      }
       break;
   }
 
@@ -712,7 +811,9 @@ export function buildFigure(
     yaw.add(swing);
     const sleeve = mesh(sphere(0.11, 12), topMat);
     // áo dài has long sleeves; the doll dress short puffed ones
-    const bareArm = outfit ? outfit === 'dollDress' : f.top === 'tee' || f.top === 'shirt';
+    const bareArm = outfit
+      ? outfit === 'dollDress'
+      : f.top === 'tee' || f.top === 'shirt' || f.top === 'jersey';
     const arm = mesh(new CapsuleGeometry(0.075, 0.22, 4, 10), bareArm ? skin : topMat);
     arm.position.y = -0.18;
     const hand = mesh(sphere(0.095, 12), skin);
@@ -811,8 +912,15 @@ export function buildFigure(
       frame.position.set(0, 0.16, 0.005);
       held.add(frame, board);
     }
-    held.position.set(0, -0.4, 0.06);
-    held.rotation.x = f.accessory === 'diploma' ? -0.2 : 0.5;
+    // The right arm swings outwards (+z rotation), which alone would tip anything held upright back over the head:
+    // sticks lean outwards instead, away from the head, and the certificate stays upright beside the body.
+    if (f.accessory === 'diploma') {
+      held.position.set(0.1, -0.4, 0.08);
+      held.rotation.set(-0.2, 0, -0.35);
+    } else {
+      held.position.set(0, -0.4, 0.06);
+      held.rotation.set(0.5, 0, -0.85);
+    }
     arms[1]?.swing.add(held);
   }
 
