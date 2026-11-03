@@ -1,24 +1,94 @@
-/* 017 S24 "Cửa hàng" (mobile-first, 360–430 px) */
+/* 017 S24 "Cửa hàng" — full window (AC-17.2), mobile-first 360–430 px, side by side from 1024 px (NFR-13) */
 .store {
   display: grid;
-  /* children may not widen the page past the viewport (the tab row scrolls inside itself — NFR-7) */
+  /* children may not widen the page past the viewport (NFR-13) */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-3);
-  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-4) 0;
 }
-.store__balance {
+/* AC-17.2: the Store's own bar — "Quay lại" top left, title, balance */
+.store-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+}
+.store-bar__back {
+  min-width: 44px;
+  min-height: 44px;
+}
+.store-bar__title {
+  flex: 1 1 auto;
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-2xl);
+}
+.store-bar__title:focus {
+  outline: none;
+}
+.store-bar__title:focus-visible {
+  box-shadow: var(--focus);
+}
+.store-bar__balance {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
   font-weight: 700;
 }
-.store-grid {
+/* AC-18.1: gender and group selectors; the six groups wrap instead of scrolling the page */
+.store-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-3);
+}
+.store-pick .seg {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.store-pick .seg__item {
+  min-height: 44px;
+}
+.store-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+@media (min-width: 1024px) {
+  .store-main {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+.shelf-empty {
+  margin: 0;
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--text-2);
+  text-align: center;
+}
+/* AC-21.3: the 2D Store */
+.store-flat {
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+}
+.store-flat__note {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+.shelf {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelf--2d {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: var(--sp-2);
-  margin: var(--sp-3) 0 0;
-  padding: 0;
-  list-style: none;
 }
 .store-tile {
   position: relative;
@@ -38,6 +108,10 @@
 .store-tile:hover {
   border-color: var(--border-strong);
 }
+.store-tile[aria-pressed='true'] {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-line);
+}
 .store-tile:focus-visible {
   box-shadow: var(--focus);
   outline: none;
@@ -46,11 +120,13 @@
   font-weight: 600;
   text-align: center;
 }
-.store-tile__price {
+.store-tile__price,
+.shelf-item__price {
   color: var(--primary-text);
   font-weight: 700;
 }
-.store-tile__owned {
+.store-tile__owned,
+.shelf-item__owned {
   color: var(--st-done);
   font-weight: 700;
 }
@@ -58,6 +134,10 @@
   position: absolute;
   top: var(--sp-1);
   left: var(--sp-1);
+}
+.store-tile__premium,
+.store-detail__premium,
+.shelf-item__premium {
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--medal-1);
@@ -65,31 +145,65 @@
   font-size: var(--fs-xs);
   font-weight: 700;
 }
+/* AC-19.2: the chosen item — sticky at the bottom on phones so the try-on stays in view, a side column from 1024 px */
 .store-detail {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
+  max-height: 55vh;
+  overflow: auto;
+  margin: 0 calc(-1 * var(--sp-4));
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
 }
-.store-detail__premium {
-  justify-self: start;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--medal-1);
-  color: var(--medal-1-ink);
-  font-size: var(--fs-xs);
-  font-weight: 700;
+@media (min-width: 1024px) {
+  .store-detail {
+    top: var(--sp-3);
+    bottom: auto;
+    max-height: none;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+  }
+}
+.store-detail__art {
+  display: flex;
+  justify-content: center;
+}
+.store-detail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.store-detail__name {
+  margin: 0;
+  font-size: var(--fs-lg);
 }
 .store-detail__facts {
   display: grid;
-  gap: var(--sp-1);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
   margin: 0;
 }
-.store-detail__facts > div {
-  display: flex;
-  justify-content: space-between;
+.store-detail__facts dt {
+  color: var(--text-2);
+  font-size: var(--fs-xs);
 }
 .store-detail__facts dd {
   margin: 0;
   font-weight: 600;
+}
+.store-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
 }
 .store-detail__owned {
   margin: 0;
@@ -175,33 +289,4 @@
 }
 .prices__conflict .err-msg {
   margin: 0;
-}
-/* AC-17.2: the Store's own bar in the full window — "Quay lại" top left, title, balance */
-.store-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-3);
-}
-.store-bar__back {
-  min-width: 44px;
-  min-height: 44px;
-}
-.store-bar__title {
-  flex: 1 1 auto;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-}
-.store-bar__title:focus {
-  outline: none;
-}
-.store-bar__title:focus-visible {
-  box-shadow: var(--focus);
-}
-.store-bar__balance {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-xl);
-  font-weight: 700;
 }

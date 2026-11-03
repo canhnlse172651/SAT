@@ -1,19 +1,33 @@
-import { GAME_MESSAGES, STORE_TABS } from '@sat/shared';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  GAME_MESSAGES,
+  type ItemGender,
+  STORE_GENDERS,
+  STORE_TABS,
+  type WearableSlot,
+  drawableOf,
+} from '@sat/shared';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Button, ErrorState, Icon, Skeleton, Tabs } from '../../components';
+import { Button, ErrorState, Icon, SegmentedControl, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
-import { leaveStore } from './store-opener';
+import { canWebGL } from '../chibi/webgl';
 import { ItemDetail } from './ItemDetail';
-import { ItemTile } from './ItemTile';
+import { ShelfList } from './ShelfList';
+import { leaveStore } from './store-opener';
 import { STORE_TEXT, useStoreStore } from './store-store';
+import { presetGender, shelfItems } from './store-view';
 import './store.css';
 
+/** AC-21.3: shown with the 2D Store. */
+export const NO_BOOTH_TEXT =
+  'Thiết bị của bạn không hiển thị được gian hàng 3D. Bạn vẫn có thể xem và mua trang bị.';
+
 /**
- * S24 "Cửa hàng" (017 REQ-9): the balance and the six tabs in a fixed order, "Nón" open first (AC-9.1); in each tab every
- * item of the group, regular items before "Cao cấp" ones, in catalogue order (AC-9.2, AC-9.6). A load error hides the
- * prices and buying until it loads (AC-9.5).
+ * S24 "Cửa hàng" (017 REQ-17 – REQ-21), full window: the balance, the gender selector (preset from the saved figure,
+ * AC-18.2) and the group selector ("Nón" first, AC-18.1); the shelf of the current choice (AC-18.3, AC-18.4) — the 3D
+ * booth with the HV's figure trying on the chosen item, or the 2D grid without 3D (AC-21.3); the chosen item's detail
+ * stays open across selector changes (AC-18.5). A load error hides prices and buying until it loads (AC-9.5).
  */
 export function StorePage() {
   useDocumentTitle('Cửa hàng');
@@ -22,8 +36,11 @@ export function StorePage() {
   const status = useStoreStore((s) => s.status);
   const catalogue = useStoreStore((s) => s.catalogue);
   const load = useStoreStore((s) => s.load);
-  const [tab, setTab] = useState<string>(STORE_TABS[0]?.slot ?? 'hat');
-  const [open, setOpen] = useState<string | null>(null);
+  const [gender, setGender] = useState<ItemGender | null>(null);
+  const [slot, setSlot] = useState<WearableSlot>(STORE_TABS[0]?.slot ?? 'hat');
+  const [selected, setSelected] = useState<string | null>(null);
+  const [has3d] = useState(canWebGL);
+  const saved = useMemo(() => drawableOf(catalogue?.figure ?? null), [catalogue?.figure]);
 
   useEffect(() => {
     void load();
@@ -42,34 +59,32 @@ export function StorePage() {
       </StoreFrame>
     );
 
+  const shownGender = gender ?? presetGender(saved);
+  const items = shelfItems(catalogue.items, shownGender, slot);
   return (
     <StoreFrame balance={catalogue.balance}>
-      <Tabs
-        aria-label="Nhóm trang bị"
-        value={tab}
-        onChange={setTab}
-        items={STORE_TABS.map((t) => {
-          const group = catalogue.items.filter((i) => i.slot === t.slot);
-          const ordered = [
-            ...group.filter((i) => i.tier !== 'premium'),
-            ...group.filter((i) => i.tier === 'premium'),
-          ];
-          return {
-            id: t.slot,
-            label: t.label,
-            content: (
-              <ul className="store-grid">
-                {ordered.map((item) => (
-                  <li key={item.id}>
-                    <ItemTile item={item} onOpen={() => setOpen(item.id)} />
-                  </li>
-                ))}
-              </ul>
-            ),
-          };
-        })}
-      />
-      <ItemDetail itemId={open} onClose={() => setOpen(null)} />
+      <div className="store-pick">
+        <SegmentedControl
+          aria-label="Giới tính"
+          value={shownGender}
+          onChange={setGender}
+          options={STORE_GENDERS.map((g) => ({ value: g.id, label: g.label }))}
+        />
+        <SegmentedControl
+          aria-label="Nhóm"
+          className="store-pick__groups"
+          value={slot}
+          onChange={setSlot}
+          options={STORE_TABS.map((t) => ({ value: t.slot, label: t.label }))}
+        />
+      </div>
+      <div className="store-main">
+        <div className="store-flat" data-booth="2d" data-shelf={items.map((i) => i.id).join(',')}>
+          {!has3d && <p className="store-flat__note">{NO_BOOTH_TEXT}</p>}
+          <ShelfList items={items} selected={selected} variant="2d" onPick={setSelected} />
+        </div>
+        {selected && <ItemDetail key={selected} itemId={selected} picture />}
+      </div>
     </StoreFrame>
   );
 }
