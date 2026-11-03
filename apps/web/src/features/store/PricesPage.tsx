@@ -1,4 +1,4 @@
-import { type PriceRow, STORE_TABS, formatNumber, itemName } from '@sat/shared';
+import { type PriceRow, STORE_TABS, formatNumber, genderLabel, itemName } from '@sat/shared';
 import { useEffect, useState } from 'react';
 import { useBlocker } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Skeleton, TextField } from '../../components';
@@ -6,6 +6,7 @@ import { useDocumentTitle } from '../../lib/use-document-title';
 import { ItemArt } from '../chibi/ItemArt';
 import { LibraryNav } from '../library/LibraryNav';
 import { PRICES_TEXT, isDirty, usePricesStore } from './prices-store';
+import { genderOf } from './store-view';
 import './store.css';
 
 /**
@@ -112,7 +113,7 @@ export function PricesPage() {
   );
 }
 
-/** One item: art, name, group, "Cao cấp", "Mặc định: {p} xu", "Giá (xu)", "Chưa lưu", "Lưu", restore (AC-14.1). */
+/** One item: art, name, group, gender (AC-20.1), "Cao cấp", "Mặc định: {p} xu", "Giá (xu)", "Chưa lưu", "Lưu", restore (AC-14.1). */
 function PriceRowView({
   row,
   group,
@@ -137,6 +138,7 @@ function PriceRowView({
       <div className="prices__item">
         <span className="prices__name">{name}</span>
         <span className="small muted">{group}</span>
+        <span className="small muted">Giới tính: {genderLabel(genderOf(row.id))}</span>
         {row.tier === 'premium' && <span className="store-detail__premium">Cao cấp</span>}
       </div>
       <span className="prices__default small">Mặc định: {formatNumber(row.defaultPrice)} xu</span>
