@@ -69,6 +69,12 @@ export const PROFILE_MESSAGES = {
   leave: 'Rời đi',
   noItems: 'Bạn chưa có trang bị nào. Chơi trò chơi để nhận xu và mua trang bị ở Cửa hàng.',
   toStore: 'Đến Cửa hàng',
+  /** AC-16.26 (V26-33): items of the other gender taken off by a Nam ↔ Nữ switch. */
+  itemsRemoved: (base: string, names: readonly string[]): string =>
+    `Đã bỏ trang bị chỉ dành cho ${base}: ${names.join(', ')}.`,
+  /** AC-16.28 (V26-33): owned items exist, none for this base. */
+  noItemsForBase: (base: string): string =>
+    `Bạn chưa có trang bị nào cho nhân vật ${base}. Mua thêm ở Cửa hàng.`,
   worn: 'Đang mặc',
   premium: 'Cao cấp',
   itemsLoadError: 'Không tải được trang bị của bạn. Vui lòng thử lại.',
@@ -212,7 +218,7 @@ export type OwnedFigureItems = z.infer<typeof ownedFigureItemsSchema>;
 /** `details` of a 400 from PUT /api/me/figure (AC-16.12, AC-18.5). */
 export const figureRejectionSchema = z.object({
   group: z.enum(['base', 'skin', 'hair', 'hat', 'top', 'bottom', 'outfit', 'accessory', 'shoes']),
-  reason: z.enum(['invalid', 'outfitConflict', 'notOwned']),
+  reason: z.enum(['invalid', 'outfitConflict', 'notOwned', 'genderMismatch']),
   itemId: z.string().optional(),
 });
 export type FigureRejectionDetails = z.infer<typeof figureRejectionSchema>;

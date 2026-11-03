@@ -62,6 +62,7 @@ export const CHIBI_SLOTS = {
       { id: 'crown', label: 'Vương miện' },
       { id: 'witch', label: 'Mũ phù thủy' },
       { id: 'nonLa', label: 'Nón lá' },
+      { id: 'fedora', label: 'Mũ phớt' },
     ]),
   },
   top: {
@@ -73,6 +74,8 @@ export const CHIBI_SLOTS = {
       { id: 'hoodie', label: 'Áo hoodie' },
       { id: 'sweater', label: 'Áo len' },
       { id: 'jacket', label: 'Áo khoác' },
+      { id: 'vest', label: 'Áo vest' },
+      { id: 'jersey', label: 'Áo đấu bóng đá' },
     ]),
   },
   bottom: {
@@ -93,6 +96,7 @@ export const CHIBI_SLOTS = {
       { id: 'none', label: 'Không' },
       { id: 'dollDress', label: 'Đầm búp bê xòe' },
       { id: 'aoDai', label: 'Áo dài Việt Nam' },
+      { id: 'aoDaiNam', label: 'Áo dài khăn đóng' },
     ]),
   },
   accessory: {
@@ -107,6 +111,7 @@ export const CHIBI_SLOTS = {
       { id: 'flag', label: 'Cờ Việt Nam' },
       { id: 'sword', label: 'Thanh kiếm' },
       { id: 'diploma', label: 'Tấm bằng "HSK9"' },
+      { id: 'tie', label: 'Cà vạt' },
     ]),
   },
   shoes: {
@@ -117,6 +122,7 @@ export const CHIBI_SLOTS = {
       { id: 'boots', label: 'Bốt' },
       { id: 'sandals', label: 'Dép xăng-đan' },
       { id: 'slippers', label: 'Dép lê' },
+      { id: 'cleats', label: 'Giày đá bóng' },
     ]),
   },
 } as const satisfies Record<
@@ -160,6 +166,63 @@ export const CHIBI_BASIC = {
 /** `outfitColor` of the default figure, the starter sets and decoded v1 codes. Not a normal form. */
 export const OUTFIT_DEFAULT_COLOR: ChibiColor = 'red';
 
+/**
+ * V26-33 (AC-19.3): garment colours are no longer chosen; a save stores these constants in the three code fields, which
+ * stay only so that every code keeps decoding (ADR-0011).
+ */
+const GARMENT_COLORS = {
+  topColor: 'green',
+  bottomColor: 'black',
+  outfitColor: OUTFIT_DEFAULT_COLOR,
+} as const satisfies Record<string, ChibiColor>;
+
+/** AC-16.23: the fixed original colour of every top, bottom and outfit, as sold in the Store (017). */
+export const ITEM_COLORS: Readonly<Record<string, ChibiColor>> = {
+  'top:tee': 'white',
+  'top:shirt': 'blue',
+  'top:hoodie': 'green',
+  'top:sweater': 'yellow',
+  'top:jacket': 'brown',
+  'top:vest': 'black',
+  'top:jersey': 'red',
+  'bottom:shorts': 'blue',
+  'bottom:pants': 'black',
+  'bottom:overalls': 'blue',
+  'bottom:skirt': 'pink',
+  'bottom:flare': 'red',
+  'outfit:dollDress': 'pink',
+  'outfit:aoDai': 'red',
+  'outfit:aoDaiNam': 'blue',
+};
+
+/** Who an item is for (017 §7, V26-33): "Nam", "Nữ" or "Chung". */
+export type ItemGender = 'male' | 'female' | 'unisex';
+
+/** The gendered items; every other option — the free basic outfit included — is "Chung". */
+const ITEM_GENDERS: Readonly<Record<string, Exclude<ItemGender, 'unisex'>>> = {
+  'hat:bow': 'female',
+  'hat:crown': 'female',
+  'bottom:skirt': 'female',
+  'bottom:flare': 'female',
+  'outfit:dollDress': 'female',
+  'outfit:aoDai': 'female',
+  'hat:fedora': 'male',
+  'top:vest': 'male',
+  'top:jersey': 'male',
+  'outfit:aoDaiNam': 'male',
+  'accessory:tie': 'male',
+  'shoes:cleats': 'male',
+};
+
+export const itemGender = (slot: WearableSlot, option: string): ItemGender =>
+  ITEM_GENDERS[`${slot}:${option}`] ?? 'unisex';
+
+/** AC-16.25: an item can be worn by a base of its own gender, a "Chung" item by both. */
+export const fitsBase = (base: ChibiBase, slot: WearableSlot, option: string): boolean => {
+  const g = itemGender(slot, option);
+  return g === 'unisex' || g === base;
+};
+
 const baseFigureSchema = z
   .object({
     base: z.enum(ids('base')),
@@ -201,11 +264,9 @@ export const DEFAULT_FIGURE: DrawableFigure = {
   hairColor: 'black',
   hat: 'none',
   top: 'tee',
-  topColor: 'green',
   bottom: 'shorts',
-  bottomColor: 'black',
   outfit: 'none',
-  outfitColor: OUTFIT_DEFAULT_COLOR,
+  ...GARMENT_COLORS,
   accessory: 'none',
   shoes: 'sneakers',
 };
@@ -219,11 +280,9 @@ export const STARTER_FIGURES: Record<ChibiBase, ChibiFigure> = {
     hairColor: 'black',
     hat: 'none',
     top: 'tee',
-    topColor: 'blue',
     bottom: 'shorts',
-    bottomColor: 'black',
     outfit: 'none',
-    outfitColor: OUTFIT_DEFAULT_COLOR,
+    ...GARMENT_COLORS,
     accessory: 'none',
     shoes: 'sneakers',
   },
@@ -234,11 +293,9 @@ export const STARTER_FIGURES: Record<ChibiBase, ChibiFigure> = {
     hairColor: 'black',
     hat: 'none',
     top: 'tee',
-    topColor: 'pink',
     bottom: 'shorts',
-    bottomColor: 'red',
     outfit: 'none',
-    outfitColor: OUTFIT_DEFAULT_COLOR,
+    ...GARMENT_COLORS,
     accessory: 'none',
     shoes: 'sneakers',
   },
@@ -266,7 +323,7 @@ const GROUP_OF: Record<string, ChibiGroup> = {
 
 export interface FigureRejection {
   group: ChibiGroup;
-  reason: 'invalid' | 'outfitConflict';
+  reason: 'invalid' | 'outfitConflict' | 'genderMismatch';
 }
 
 /** The first group a save request gets wrong (unknown option, missing group, colour where none is allowed), or null. */
@@ -283,8 +340,18 @@ export function figureRejection(input: unknown): FigureRejection | null {
     }
     return { group: 'base', reason: 'invalid' };
   }
-  return outfitRuleHolds(r.data) ? null : { group: 'outfit', reason: 'outfitConflict' };
+  if (!outfitRuleHolds(r.data)) return { group: 'outfit', reason: 'outfitConflict' };
+  // AC-17.4 (V26-33): no item of the other gender
+  const f = r.data;
+  const slot = WEARABLE_SLOTS.find((k) => !fitsBase(f.base, k, f[k]));
+  return slot ? { group: slot, reason: 'genderMismatch' } : null;
 }
+
+/** AC-19.3: the garment colours as the fixed constants; everything else unchanged. */
+export const withoutGarmentColors = <F extends DrawableFigure>(f: F): F => ({
+  ...f,
+  ...GARMENT_COLORS,
+});
 
 /** `option` is not the free basic outfit: it is sold in the Store (017). */
 export const isPurchasable = (slot: WearableSlot, option: string): boolean =>
@@ -330,6 +397,25 @@ export function takeOff<F extends DrawableFigure>(f: F, slot: WearableSlot): F {
 /** The option is worn and is not the basic outfit ("Đang mặc"). */
 export const isWorn = (f: DrawableFigure, slot: WearableSlot, option: string): boolean =>
   option !== CHIBI_BASIC[slot] && f[slot] === option;
+
+/**
+ * AC-16.26, AC-19.4: items of the other gender taken off (slot back to its basic outfit), with the ids removed in
+ * `WEARABLE_SLOTS` order. The default figure (neutral body) is left as it is.
+ */
+export function fitToBase<F extends DrawableFigure>(f: F): { figure: F; removed: string[] } {
+  if (f.base === 'neutral') return { figure: f, removed: [] };
+  const base = f.base;
+  let figure = f;
+  const removed: string[] = [];
+  for (const slot of WEARABLE_SLOTS) {
+    const option = figure[slot];
+    if (!fitsBase(base, slot, option)) {
+      removed.push(`${slot}:${option}`);
+      figure = takeOff(figure, slot);
+    }
+  }
+  return { figure, removed };
+}
 
 export const toggleWorn = <F extends DrawableFigure>(
   f: F,
@@ -393,29 +479,23 @@ export function decodeFigure(code: string): ChibiFigure | null {
   return r.success ? r.data : null;
 }
 
-/** Same outfit and same choice everywhere, ignoring colours hidden on the figure (AC-16.7, V26-31). */
+/** Same choice everywhere; garment colours are never drawn, so never a difference (AC-16.7, AC-19.3). */
 export function figureEquals(a: DrawableFigure, b: DrawableFigure): boolean {
-  if (a.outfit !== b.outfit) return false;
-  const hidden: readonly string[] =
-    a.outfit === 'none' ? ['outfitColor'] : ['topColor', 'bottomColor'];
-  return FIELDS.every(([key]) => hidden.includes(key) || a[key] === b[key]);
+  return FIELDS.every(([key]) => key in GARMENT_COLORS || a[key] === b[key]);
 }
 
 const colorOf = (id: string): string => CHIBI_COLORS.find((c) => c.id === id)?.label ?? id;
 
 /**
  * The text alternative of a drawn figure (NFR-10), e.g. "Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Vương miện,
- * Áo phông màu Hồng, Quần short màu Đen, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao". Hidden colours are left out.
+ * Áo: Áo phông, Quần / Váy: Quần short, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao". Items have no colour (AC-16.23).
  */
 export function describeFigure(f: DrawableFigure): string {
   const base = f.base === 'neutral' ? 'Mặc định' : labelOf('base', f.base);
   const clothes =
     f.outfit === 'none'
-      ? [
-          `${labelOf('top', f.top)} màu ${colorOf(f.topColor)}`,
-          `${labelOf('bottom', f.bottom)} màu ${colorOf(f.bottomColor)}`,
-        ]
-      : [`Bộ trang phục: ${labelOf('outfit', f.outfit)} màu ${colorOf(f.outfitColor)}`];
+      ? [`Áo: ${labelOf('top', f.top)}`, `Quần / Váy: ${labelOf('bottom', f.bottom)}`]
+      : [`Bộ trang phục: ${labelOf('outfit', f.outfit)}`];
   return [
     `Nhân vật: ${base}`,
     `Màu da: ${skinLabel(f.skin)}`,
@@ -427,6 +507,11 @@ export function describeFigure(f: DrawableFigure): string {
   ].join(', ');
 }
 
-/** The figure to draw for a code from the API: null (no saved figure) or an unreadable code → the default (008 AC-7.8). */
-export const drawableOf = (code: string | null | undefined): DrawableFigure =>
-  (code ? decodeFigure(code) : null) ?? DEFAULT_FIGURE;
+/**
+ * The figure to draw for a code from the API: null (no saved figure) or an unreadable code → the default (008 AC-7.8); an
+ * older figure wearing an item of the other gender is drawn without it (AC-19.4).
+ */
+export const drawableOf = (code: string | null | undefined): DrawableFigure => {
+  const figure = code ? decodeFigure(code) : null;
+  return figure ? fitToBase(figure).figure : DEFAULT_FIGURE;
+};

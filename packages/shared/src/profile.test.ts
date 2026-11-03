@@ -217,3 +217,24 @@ describe('011 figureRejectionSchema (400 details of PUT /api/me/figure)', () => 
     expect(figureRejectionSchema.safeParse({ group: 'hat' }).success).toBe(false);
   });
 });
+
+describe('V26-33 wardrobe texts (011 AC-16.26, AC-16.28, AC-17.4)', () => {
+  it('[011:AC-16.26] words the removal line exactly as the spec', () => {
+    expect(M.itemsRemoved('Nữ', ['Nơ cài tóc', 'Váy ngắn'])).toBe(
+      'Đã bỏ trang bị chỉ dành cho Nữ: Nơ cài tóc, Váy ngắn.',
+    );
+  });
+
+  it('[011:AC-16.28] words the empty line for the base exactly as the spec', () => {
+    expect(M.noItemsForBase('Nam')).toBe(
+      'Bạn chưa có trang bị nào cho nhân vật Nam. Mua thêm ở Cửa hàng.',
+    );
+  });
+
+  it('[011:AC-17.4] accepts the genderMismatch refusal details', () => {
+    expect(figureRejectionSchema.parse({ group: 'hat', reason: 'genderMismatch' })).toEqual({
+      group: 'hat',
+      reason: 'genderMismatch',
+    });
+  });
+});

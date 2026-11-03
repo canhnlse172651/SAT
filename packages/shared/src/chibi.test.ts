@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ITEM_COLORS,
+  fitToBase,
+  fitsBase,
+  itemGender,
+  withoutGarmentColors,
   CHIBI_BASIC,
   CHIBI_COLORS,
   CHIBI_SKINS,
@@ -154,10 +159,24 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
       'Vương miện',
       'Mũ phù thủy',
       'Nón lá',
+      'Mũ phớt',
     ]);
-    expect(labels('top')).toEqual(['Áo phông', 'Áo sơ mi', 'Áo hoodie', 'Áo len', 'Áo khoác']);
+    expect(labels('top')).toEqual([
+      'Áo phông',
+      'Áo sơ mi',
+      'Áo hoodie',
+      'Áo len',
+      'Áo khoác',
+      'Áo vest',
+      'Áo đấu bóng đá',
+    ]);
     expect(labels('bottom')).toEqual(['Quần short', 'Quần dài', 'Quần yếm', 'Váy ngắn', 'Váy xòe']);
-    expect(labels('outfit')).toEqual(['Không', 'Đầm búp bê xòe', 'Áo dài Việt Nam']);
+    expect(labels('outfit')).toEqual([
+      'Không',
+      'Đầm búp bê xòe',
+      'Áo dài Việt Nam',
+      'Áo dài khăn đóng',
+    ]);
     expect(labels('accessory')).toEqual([
       'Không',
       'Đôi cánh',
@@ -168,8 +187,16 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
       'Cờ Việt Nam',
       'Thanh kiếm',
       'Tấm bằng "HSK9"',
+      'Cà vạt',
     ]);
-    expect(labels('shoes')).toEqual(['Giày thể thao', 'Giày da', 'Bốt', 'Dép xăng-đan', 'Dép lê']);
+    expect(labels('shoes')).toEqual([
+      'Giày thể thao',
+      'Giày da',
+      'Bốt',
+      'Dép xăng-đan',
+      'Dép lê',
+      'Giày đá bóng',
+    ]);
   });
 
   it('[011:AC-16.5] has 6 skin tones with frozen ids and Vietnamese labels, in display order', () => {
@@ -217,7 +244,7 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
     expect(ids('accessory')[6]).toBe('flag');
     expect(ids('accessory')[7]).toBe('sword');
     expect(ids('accessory')[8]).toBe('diploma');
-    expect(ids('outfit')).toEqual(['none', 'dollDress', 'aoDai']);
+    expect(ids('outfit')).toEqual(['none', 'dollDress', 'aoDai', 'aoDaiNam']);
   });
 
   it('[011:AC-16.12] has the wearable slots in AC-16.12 order and the basic outfit of §7', () => {
@@ -233,11 +260,11 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
     expect(OUTFIT_DEFAULT_COLOR).toBe('red');
   });
 
-  it('[011:AC-16.12] has 28 purchasable options whose ids `<slot>:<option>` are the 017 Store ids', () => {
+  it('[011:AC-16.24] has 34 purchasable options whose ids `<slot>:<option>` are the 017 Store ids', () => {
     const purchasable = allWearables()
       .filter(([s, o]) => isPurchasable(s, o))
       .map(([s, o]) => `${s}:${o}`);
-    expect(purchasable).toHaveLength(28);
+    expect(purchasable).toHaveLength(34);
     expect([...purchasable].sort()).toEqual(
       [
         'hat:cap',
@@ -268,6 +295,12 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
         'shoes:slippers',
         'shoes:leather',
         'shoes:boots',
+        'hat:fedora',
+        'top:vest',
+        'top:jersey',
+        'outfit:aoDaiNam',
+        'accessory:tie',
+        'shoes:cleats',
       ].sort(),
     );
     for (const s of WEARABLE_SLOTS) expect(isPurchasable(s, CHIBI_BASIC[s])).toBe(false);
@@ -299,7 +332,7 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
       hairColor: 'black',
       hat: 'none',
       top: 'tee',
-      topColor: 'blue',
+      topColor: 'green',
       bottom: 'shorts',
       bottomColor: 'black',
       outfit: 'none',
@@ -314,9 +347,9 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
       hairColor: 'black',
       hat: 'none',
       top: 'tee',
-      topColor: 'pink',
+      topColor: 'green',
       bottom: 'shorts',
-      bottomColor: 'red',
+      bottomColor: 'black',
       outfit: 'none',
       outfitColor: 'red',
       accessory: 'none',
@@ -572,16 +605,16 @@ describe('011 wearing rules (AC-16.13, AC-16.14, AC-16.20, AC-16.21)', () => {
   });
 });
 
-describe('011 figureEquals (AC-16.7, V26-31)', () => {
+describe('011 figureEquals (AC-16.7, AC-19.3)', () => {
   it('[011:AC-16.7] compares every visible group', () => {
     expect(figureEquals(crowned, { ...crowned })).toBe(true);
     expect(figureEquals(crowned, { ...crowned, hat: 'none' })).toBe(false);
     expect(figureEquals(crowned, { ...crowned, skin: 'dark' })).toBe(false);
     expect(figureEquals(crowned, { ...crowned, base: 'male' })).toBe(false);
-    expect(figureEquals(crowned, { ...crowned, topColor: 'red' })).toBe(false); // visible without an outfit
-    expect(figureEquals(crowned, { ...crowned, bottomColor: 'red' })).toBe(false);
+    expect(figureEquals(crowned, { ...crowned, topColor: 'red' })).toBe(true); // V26-33: no garment colours
+    expect(figureEquals(crowned, { ...crowned, bottomColor: 'red' })).toBe(true);
     expect(figureEquals(crowned, { ...crowned, hairColor: 'red' })).toBe(false);
-    expect(figureEquals(inAoDai, { ...inAoDai, outfitColor: 'red' })).toBe(false); // visible with an outfit
+    expect(figureEquals(inAoDai, { ...inAoDai, outfitColor: 'red' })).toBe(true);
     expect(figureEquals(inAoDai, { ...inAoDai, outfit: 'dollDress' })).toBe(false);
     expect(figureEquals(DEFAULT_FIGURE, { ...DEFAULT_FIGURE })).toBe(true);
   });
@@ -616,9 +649,8 @@ describe('011 figureEquals (AC-16.7, V26-31)', () => {
 
   it('[011:AC-16.7] is false when any visible field differs (seeded figures, one field changed at a time)', () => {
     for (const f of sampleFigures(80, 31)) {
-      const hidden = new Set<string>(
-        f.outfit === 'none' ? ['outfitColor'] : ['topColor', 'bottomColor'],
-      );
+      // V26-33: garment colours are never drawn, so never a difference
+      const hidden = new Set<string>(['topColor', 'bottomColor', 'outfitColor']);
       const keys = [
         'base',
         'skin',
@@ -776,8 +808,8 @@ describe('compact figure code v2 (008 NFR-9, ADR-0011)', () => {
     expect(decodeFigure('zzzzzzzzzz')).toBeNull();
     expect(decodeFigure('z000000000')).toBeNull(); // base index 35 (the e.g. unreadable legacy code)
     expect(decodeFigure('2000000000')).toBeNull(); // base index 2
-    expect(decodeFigure('0000000090')).toBeNull(); // accessory index 9
-    expect(decodeFigure('0000000005')).toBeNull(); // shoes index 5
+    expect(decodeFigure('00000000a0')).toBeNull(); // accessory index 10 (9 = Cà vạt since V26-33)
+    expect(decodeFigure('0000000006')).toBeNull(); // shoes index 6 (5 = Giày đá bóng since V26-33)
     expect(decodeFigure('0008000000')).toBeNull(); // colour index 8 at hairColor? position 3 is hat index 8
     expect(decodeFigure('0080000000')).toBeNull(); // hairColor index 8
     expect(decodeFigure('000000000-')).toBeNull();
@@ -785,7 +817,7 @@ describe('compact figure code v2 (008 NFR-9, ADR-0011)', () => {
 
   it('[011:AC-17.4] a 13-character code with an out-of-range index or an outfit conflict decodes to null', () => {
     expect(decodeFigure('0000000000600')).toBeNull(); // skin index 6
-    expect(decodeFigure('0000000000030')).toBeNull(); // outfit index 3
+    expect(decodeFigure('0000000000040')).toBeNull(); // outfit index 4 (3 = Áo dài khăn đóng since V26-33)
     expect(decodeFigure('0000000000008')).toBeNull(); // outfit colour index 8
     expect(decodeFigure('0000100000010')).toBeNull(); // outfit dollDress over a shirt
     expect(decodeFigure('0000001000010')).toBeNull(); // outfit dollDress over pants (bottom index 1 at pos 6)
@@ -816,19 +848,19 @@ describe('compact figure code v2 (008 NFR-9, ADR-0011)', () => {
 describe('figure description (NFR-10)', () => {
   it('[011:NFR-10] names the skin and every group like the spec example', () => {
     expect(describeFigure(crowned)).toBe(
-      'Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Vương miện, Áo phông màu Hồng, Quần short màu Đen, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao',
+      'Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Vương miện, Áo: Áo phông, Quần / Váy: Quần short, Phụ kiện: Đôi cánh, Giày dép: Giày thể thao',
     );
   });
 
   it('[011:NFR-10] describes the default figure', () => {
     expect(describeFigure(DEFAULT_FIGURE)).toBe(
-      'Nhân vật: Mặc định, Màu da: Sáng, Tóc bob màu Đen, Nón: Không, Áo phông màu Xanh lá, Quần short màu Đen, Phụ kiện: Không, Giày dép: Giày thể thao',
+      'Nhân vật: Mặc định, Màu da: Sáng, Tóc bob màu Đen, Nón: Không, Áo: Áo phông, Quần / Váy: Quần short, Phụ kiện: Không, Giày dép: Giày thể thao',
     );
   });
 
-  it('[011:NFR-10] describes an outfit instead of top and bottom, in the outfit colour', () => {
+  it('[011:NFR-10] describes an outfit instead of top and bottom, without a colour', () => {
     expect(describeFigure({ ...inAoDai, hat: 'nonLa', accessory: 'diploma' })).toBe(
-      'Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Nón lá, Bộ trang phục: Áo dài Việt Nam màu Vàng, Phụ kiện: Tấm bằng "HSK9", Giày dép: Giày thể thao',
+      'Nhân vật: Nữ, Màu da: Bánh mật, Tóc búi màu Nâu, Nón: Nón lá, Bộ trang phục: Áo dài Việt Nam, Phụ kiện: Tấm bằng "HSK9", Giày dép: Giày thể thao',
     );
     const text = describeFigure(inAoDai);
     expect(text).not.toContain('Áo phông');
@@ -840,6 +872,9 @@ describe('figure description (NFR-10)', () => {
       describeFigure({ ...inAoDai, topColor: 'white', bottomColor: 'black' }),
     );
     expect(describeFigure(crowned)).toBe(describeFigure({ ...crowned, outfitColor: 'white' }));
+    expect(describeFigure(crowned)).toBe(
+      describeFigure({ ...crowned, topColor: 'white', bottomColor: 'yellow' }),
+    );
   });
 });
 
@@ -848,5 +883,135 @@ describe('DrawableFigure', () => {
     const d: DrawableFigure = DEFAULT_FIGURE;
     expect(d.base).toBe('neutral');
     expect(figureRejection(d)).toEqual({ group: 'base', reason: 'invalid' });
+  });
+});
+
+describe('011 V26-33 catalogue: genders, fixed colours, new items', () => {
+  const male: ChibiFigure = { ...crowned, base: 'male', hat: 'none' };
+
+  it('[011:AC-16.25] gives the 12 gendered items their gender and every other item "Chung"', () => {
+    const female = [
+      'hat:bow',
+      'hat:crown',
+      'bottom:skirt',
+      'bottom:flare',
+      'outfit:dollDress',
+      'outfit:aoDai',
+    ];
+    const maleItems = [
+      'hat:fedora',
+      'top:vest',
+      'top:jersey',
+      'outfit:aoDaiNam',
+      'accessory:tie',
+      'shoes:cleats',
+    ];
+    for (const [slot, option] of allWearables()) {
+      const id = `${slot}:${option}`;
+      const expected = female.includes(id) ? 'female' : maleItems.includes(id) ? 'male' : 'unisex';
+      expect(itemGender(slot, option), id).toBe(expected);
+    }
+  });
+
+  it('[011:AC-16.25] fitsBase: an item fits its own gender and "Chung" fits both', () => {
+    expect(fitsBase('male', 'hat', 'fedora')).toBe(true);
+    expect(fitsBase('female', 'hat', 'fedora')).toBe(false);
+    expect(fitsBase('female', 'hat', 'bow')).toBe(true);
+    expect(fitsBase('male', 'hat', 'bow')).toBe(false);
+    expect(fitsBase('male', 'hat', 'cap')).toBe(true);
+    expect(fitsBase('female', 'hat', 'cap')).toBe(true);
+    expect(fitsBase('male', 'top', CHIBI_BASIC.top)).toBe(true);
+  });
+
+  it('[011:AC-16.26] fitToBase takes the other gender off, slot back to basic, and names what it removed', () => {
+    const female: ChibiFigure = { ...crowned, hat: 'bow', bottom: 'skirt', accessory: 'wings' };
+    const { figure, removed } = fitToBase({ ...female, base: 'male' });
+    expect(removed).toEqual(['hat:bow', 'bottom:skirt']);
+    expect(figure).toEqual({ ...female, base: 'male', hat: 'none', bottom: 'shorts' });
+    const dressed = fitToBase({ ...inAoDai, base: 'male' });
+    expect(dressed.removed).toEqual(['hat:crown', 'outfit:aoDai']);
+    expect(dressed.figure).toMatchObject({ outfit: 'none', top: 'tee', bottom: 'shorts' });
+  });
+
+  it('[011:AC-16.26] fitToBase changes nothing on a matching figure or on the default figure', () => {
+    expect(fitToBase(crowned)).toEqual({ figure: crowned, removed: [] });
+    expect(fitToBase({ ...male, hat: 'fedora' }).removed).toEqual([]);
+    expect(fitToBase({ ...DEFAULT_FIGURE, hat: 'bow' })).toEqual({
+      figure: { ...DEFAULT_FIGURE, hat: 'bow' },
+      removed: [],
+    });
+  });
+
+  it('[011:AC-17.4] refuses a save wearing an item of the other gender, naming its group', () => {
+    expect(figureRejection({ ...male, hat: 'bow' })).toEqual({
+      group: 'hat',
+      reason: 'genderMismatch',
+    });
+    expect(figureRejection({ ...crowned, top: 'vest' })).toEqual({
+      group: 'top',
+      reason: 'genderMismatch',
+    });
+    expect(figureRejection({ ...male, hat: 'fedora', top: 'jersey', shoes: 'cleats' })).toBeNull();
+    // the outfit rule is checked before the gender rule
+    expect(figureRejection({ ...male, outfit: 'aoDai', top: 'shirt' })).toEqual({
+      group: 'outfit',
+      reason: 'outfitConflict',
+    });
+  });
+
+  it('[011:AC-19.3] never refuses a save for its garment colours', () => {
+    for (const color of colorIds) {
+      const f = { ...crowned, topColor: color, bottomColor: color, outfitColor: color };
+      expect(figureRejection(f), color).toBeNull();
+    }
+  });
+
+  it('[011:AC-19.3] withoutGarmentColors writes the fixed constants and keeps everything else', () => {
+    const f = withoutGarmentColors({
+      ...crowned,
+      topColor: 'pink',
+      bottomColor: 'white',
+      outfitColor: 'blue',
+    });
+    expect(f).toEqual({ ...crowned, topColor: 'green', bottomColor: 'black', outfitColor: 'red' });
+    expect(encodeFigure(withoutGarmentColors({ ...crowned, topColor: 'pink' }))).toBe(
+      encodeFigure(withoutGarmentColors({ ...crowned, topColor: 'blue' })),
+    );
+  });
+
+  it('[011:AC-19.4] drawableOf shows an older Nam figure wearing a Nữ item as if it were taken off', () => {
+    const old = encodeFigure({ ...male, hat: 'crown', bottom: 'skirt' });
+    expect(decodeFigure(old)).toMatchObject({ hat: 'crown', bottom: 'skirt' }); // stored as it was
+    expect(drawableOf(old)).toMatchObject({ base: 'male', hat: 'none', bottom: 'shorts' });
+  });
+
+  it('[011:AC-16.23] every top, bottom and outfit option has one fixed colour of the palette', () => {
+    for (const slot of ['top', 'bottom', 'outfit'] as const) {
+      for (const option of ids(slot)) {
+        if (slot === 'outfit' && option === 'none') continue;
+        expect(colorIds, `${slot}:${option}`).toContain(ITEM_COLORS[`${slot}:${option}`]);
+      }
+    }
+  });
+
+  it('[011:AC-17.1] the 6 new options are appended (codes stay 13 characters, every earlier index unchanged)', () => {
+    expect(ids('hat').at(-1)).toBe('fedora');
+    expect(ids('top').slice(-2)).toEqual(['vest', 'jersey']);
+    expect(ids('outfit').at(-1)).toBe('aoDaiNam');
+    expect(ids('accessory').at(-1)).toBe('tie');
+    expect(ids('shoes').at(-1)).toBe('cleats');
+    const f: ChibiFigure = {
+      ...male,
+      hat: 'fedora',
+      top: 'jersey',
+      accessory: 'tie',
+      shoes: 'cleats',
+    };
+    const code = encodeFigure(f);
+    expect(code).toHaveLength(13);
+    expect(decodeFigure(code)).toEqual(f);
+    expect(decodeFigure(encodeFigure({ ...male, outfit: 'aoDaiNam' }))).toMatchObject({
+      outfit: 'aoDaiNam',
+    });
   });
 });

@@ -10,6 +10,8 @@ import {
   type DrawableFigure,
 } from './chibi.js';
 import {
+  STORE_GENDERS,
+  genderLabel,
   MAX_STORE_PRICE,
   MIN_STORE_PRICE,
   STORE_ERROR_CODES,
@@ -31,23 +33,28 @@ const EXPECTED: ReadonlyArray<readonly [string, 'regular' | 'premium', number]> 
   ['hat:beanie', 'regular', 150],
   ['hat:bow', 'regular', 150],
   ['hat:witch', 'regular', 300],
+  ['hat:fedora', 'regular', 300],
   ['hat:crown', 'premium', 2000],
   ['hat:nonLa', 'premium', 2000],
   ['top:shirt', 'regular', 200],
   ['top:hoodie', 'regular', 250],
   ['top:sweater', 'regular', 250],
   ['top:jacket', 'regular', 300],
+  ['top:vest', 'regular', 400],
+  ['top:jersey', 'regular', 250],
   ['bottom:pants', 'regular', 200],
   ['bottom:overalls', 'regular', 250],
   ['bottom:skirt', 'regular', 200],
   ['bottom:flare', 'regular', 250],
   ['outfit:dollDress', 'premium', 4000],
   ['outfit:aoDai', 'premium', 5000],
+  ['outfit:aoDaiNam', 'premium', 5000],
   ['accessory:glasses', 'regular', 150],
   ['accessory:backpack', 'regular', 250],
   ['accessory:cape', 'regular', 400],
   ['accessory:wand', 'regular', 500],
   ['accessory:wings', 'regular', 800],
+  ['accessory:tie', 'regular', 200],
   ['accessory:flag', 'premium', 2500],
   ['accessory:sword', 'premium', 2500],
   ['accessory:diploma', 'premium', 5000],
@@ -55,6 +62,7 @@ const EXPECTED: ReadonlyArray<readonly [string, 'regular' | 'premium', number]> 
   ['shoes:slippers', 'regular', 100],
   ['shoes:leather', 'regular', 200],
   ['shoes:boots', 'regular', 250],
+  ['shoes:cleats', 'regular', 250],
 ];
 
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
@@ -64,25 +72,25 @@ const figure = (patch: Partial<DrawableFigure>): DrawableFigure => ({
 });
 
 describe('STORE_ITEMS catalogue', () => {
-  it('[017:AC-9.2] lists the 28 items of the Store in catalogue order with ids <slot>:<option>', () => {
-    expect(STORE_ITEMS).toHaveLength(28);
+  it('[017:AC-20.2] lists the 34 items of the Store in catalogue order with ids <slot>:<option>', () => {
+    expect(STORE_ITEMS).toHaveLength(34);
     expect(STORE_ITEMS.map((i) => i.id)).toEqual(EXPECTED.map((e) => e[0]));
     for (const item of STORE_ITEMS) expect(item.id).toBe(`${item.slot}:${item.option}`);
   });
 
-  it('[017:AC-9.6] marks 21 items regular and 7 premium ("Cao cấp") with the tiers of §7', () => {
-    expect(STORE_ITEMS.filter((i) => i.tier === 'regular')).toHaveLength(21);
-    expect(STORE_ITEMS.filter((i) => i.tier === 'premium')).toHaveLength(7);
+  it('[017:AC-20.2] marks 26 items regular and 8 premium ("Cao cấp") with the tiers of §7', () => {
+    expect(STORE_ITEMS.filter((i) => i.tier === 'regular')).toHaveLength(26);
+    expect(STORE_ITEMS.filter((i) => i.tier === 'premium')).toHaveLength(8);
     for (const [id, tier] of EXPECTED) expect(storeItem(id)?.tier).toBe(tier);
   });
 
-  it('[017:AC-14.2] has the default prices of §7 (regular 5.400 xu, premium 23.000 xu)', () => {
+  it('[017:AC-14.2] has the default prices of §7 (regular 6.800 xu, premium 28.000 xu)', () => {
     for (const [id, , price] of EXPECTED) expect(storeItem(id)?.defaultPrice).toBe(price);
     expect(sum(STORE_ITEMS.filter((i) => i.tier === 'regular').map((i) => i.defaultPrice))).toBe(
-      5400,
+      6800,
     );
     expect(sum(STORE_ITEMS.filter((i) => i.tier === 'premium').map((i) => i.defaultPrice))).toBe(
-      23000,
+      28000,
     );
   });
 
@@ -261,5 +269,38 @@ describe('link constants', () => {
     expect(WARDROBE_QUERY).toBe('hop=nhan-vat');
     expect(WARDROBE_PATH).toBe('/hv/ho-so?hop=nhan-vat');
     expect(WARDROBE_PATH.endsWith(`?${WARDROBE_QUERY}`)).toBe(true);
+  });
+});
+
+describe('V26-33 genders and new items (017 AC-20.1, AC-20.2)', () => {
+  it('[017:AC-20.1] gives every item exactly one gender: 6 Nữ, 6 Nam, 22 Chung', () => {
+    const count = (g: string) => STORE_ITEMS.filter((i) => i.gender === g).length;
+    expect([count('female'), count('male'), count('unisex')]).toEqual([6, 6, 22]);
+  });
+
+  it('[017:AC-20.2] sells 26 regular and 8 premium items at the §7 default prices', () => {
+    const sum = (tier: string) =>
+      STORE_ITEMS.filter((i) => i.tier === tier).reduce((n, i) => n + i.defaultPrice, 0);
+    expect(STORE_ITEMS.filter((i) => i.tier === 'regular')).toHaveLength(26);
+    expect(STORE_ITEMS.filter((i) => i.tier === 'premium')).toHaveLength(8);
+    expect([sum('regular'), sum('premium')]).toEqual([6800, 28000]);
+    const price = (id: string) => STORE_ITEMS.find((i) => i.id === id)?.defaultPrice;
+    expect(
+      [
+        'hat:fedora',
+        'top:vest',
+        'top:jersey',
+        'accessory:tie',
+        'shoes:cleats',
+        'outfit:aoDaiNam',
+      ].map(price),
+    ).toEqual([300, 400, 250, 200, 250, 5000]);
+    expect(itemName('outfit:aoDaiNam')).toBe('Áo dài khăn đóng');
+    expect(itemName('shoes:cleats')).toBe('Giày đá bóng');
+  });
+
+  it('[017:AC-18.1] names the genders "Nam", "Nữ", "Chung"', () => {
+    expect(STORE_GENDERS.map((g) => g.label)).toEqual(['Nam', 'Nữ', 'Chung']);
+    expect(genderLabel('unisex')).toBe('Chung');
   });
 });
