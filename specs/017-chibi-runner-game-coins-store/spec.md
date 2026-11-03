@@ -2,7 +2,7 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: tasked
+status: implementing
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
 updated: 2026-11-03

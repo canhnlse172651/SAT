@@ -1,5 +1,7 @@
+import { STORE_PATH } from '@sat/shared';
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NOT_FOUND_PATH } from '../lib/home-path';
 import { renderRoutes } from '../test/render';
 import { stubFetch } from '../test/stub-fetch';
 import { ShellHeaderExtra } from './shell-header';
@@ -61,6 +63,39 @@ describe('useShellFocus (V26-4, 006 AC-9.6, AC-9.12)', () => {
     expect(await screen.findByText('Màn thi')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Thanh tab' })).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
+  });
+});
+
+describe('017 V26-33: cart icon "Cửa hàng" in the HV header', () => {
+  const open = (route: string, el = page) =>
+    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: el }] }], {
+      route,
+      session: { role: 'HV' },
+    });
+
+  it('[017:AC-17.1] shows a link "Cửa hàng" to S24 at the right end of the header of S01 and S13', async () => {
+    for (const route of ['/hv', '/tu-hoc']) {
+      open(route);
+      const header = await screen.findByRole('banner');
+      const cart = within(header).getByRole('link', { name: 'Cửa hàng' });
+      expect(cart).toHaveAttribute('href', STORE_PATH);
+      expect(header.lastElementChild).toBe(cart);
+      // the page's header content and the screen name stay in the bar
+      expect(within(header).getByText('Kiểm tra Bài 1')).toBeInTheDocument();
+      cleanup();
+    }
+  });
+
+  it('[017:AC-17.5] has no cart icon while a page asks for focus (S23, S08 exam, S24)', async () => {
+    open('/tu-hoc/tro-choi/luot-choi', <FocusPage on />);
+    expect(await screen.findByText('Màn thi')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cửa hàng' })).toBeNull();
+  });
+
+  it('[017:AC-17.5] has no cart icon on A05', async () => {
+    open(NOT_FOUND_PATH);
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Cửa hàng' })).toBeNull();
   });
 });
 

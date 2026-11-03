@@ -34,4 +34,9 @@ describe('Icon', () => {
       expect(container.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS[name]);
     }
   });
+
+  it('[017:AC-17.1] has the cart icon of the HV header', () => {
+    const { container } = render(<Icon name="cart" />);
+    expect(container.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS.cart);
+  });
 });

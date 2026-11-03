@@ -1,5 +1,6 @@
+import { STORE_PATH } from '@sat/shared';
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, type IconName } from '../components';
 import { useNoticeStore } from '../features/profile/notice-store';
 import { useSessionStore } from '../features/session/session-store';
@@ -78,6 +79,18 @@ export function StudentShell() {
             {screen?.id === 'A05' ? 'Không tìm thấy' : (screen?.name ?? '')}
           </h1>
           <div className="hv-head__extra" ref={setSlot} />
+          {/* 017 AC-17.1, AC-17.5: the Store from every HV screen with this header (not A05, not in focus mode) */}
+          {screen?.id !== 'A05' && (
+            <Link
+              to={STORE_PATH}
+              className="hv-head__cart"
+              aria-label="Cửa hàng"
+              title="Cửa hàng"
+              data-store-opener="cart"
+            >
+              <Icon name="cart" size={24} />
+            </Link>
+          )}
         </header>
       )}
       {!focus && (
