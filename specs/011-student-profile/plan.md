@@ -595,3 +595,27 @@ save (AC-17.1, compared with `GET /api/me/figure` / `GET /api/dev/profile/:userI
 - Respected: ADR-0006 (tenancy, one 404), ADR-0007 (shared package, router), ADR-0009 (017 wallet — 011 writes ownership
   only through `OwnedItems`), ADR-0010 (three.js chibi pipeline, no new dependency).
 - **New dependencies:** none.
+
+## V26-33 rework (lean, /module 2026-11-03)
+
+Spec change V26-33 (approved 2026-11-03): only "Màu da" and "Màu tóc" are choosable; every item has a fixed original
+colour; purchasable items get a gender (Nam / Nữ / Chung) and 6 new Nam items (34 in all); "Trang bị của tôi" is a grid
+of small square tiles filtered by the figure's gender; Nam ↔ Nữ takes the other gender's items off; older figures are
+shown with garment colours and other-gender items ignored. Hand-held items lean outwards.
+
+| REQ / AC | Where |
+|----------|-------|
+| AC-16.23, AC-16.25, AC-16.26, AC-17.4, AC-19.3, AC-19.4, NFR-10 | `packages/shared/src/chibi.ts`: 6 options appended (ADR-0011, code stays 13 chars) — `hat:fedora`, `top:vest`, `top:jersey`, `outfit:aoDaiNam`, `accessory:tie`, `shoes:cleats`; `ITEM_COLORS` (fixed colour of every top / bottom / outfit option), `itemGender` / `fitsBase`, `fitToBase` (other-gender items off, slot to basic), `withoutGarmentColors` (garment colours → constants), `figureRejection` reason `genderMismatch`, `figureEquals` without garment colours, `describeFigure` v3 ("Áo: Áo phông", no item colours), `drawableOf` = decode → fit to base. `store.ts`: 34 `STORE_ITEMS` with `gender`, `STORE_GENDERS`. `profile.ts`: AC-16.26 / AC-16.28 texts. Tests first (foundation) |
+| AC-16.23, AC-16.24 | `apps/web/src/features/chibi/figure.ts`: garments from `ITEM_COLORS`, the 6 new items (khăn đóng only without a hat), hand-held items leaning outwards; `ItemArt.tsx`: 6 new SVGs, garment fills from `ITEM_COLORS` |
+| AC-17.1, AC-17.4, AC-19.3, AC-19.4 | `apps/api/src/modules/profile/figure.service.ts`: refuse `genderMismatch` (400 `{ group, reason }`), store `withoutGarmentColors(figure)`; `GET` unchanged (the client draws through `drawableOf`) |
+| AC-16.4, AC-16.7, AC-16.11, AC-16.22, AC-16.24 – AC-16.29, NFR-9, NFR-10 | `apps/web/src/features/profile/`: `BasicChoices` (Nhân vật gốc, Màu da, Tóc, Màu tóc only), `OwnedItemsGrid` (square tiles 72 px, filter by base, star badge, check + border, tooltip on focus / hover, AC-16.28 empty line, AC-16.29 all disabled on the default figure), `figure-store` (base switch through `fitToBase` + the AC-16.26 line; saved figure compared as displayed), `profile.css` |
+
+No new endpoint, no schema change (the stored code keeps its 13 fields; garment colours are written as constants).
+008 / 006 / 017 draw through `drawableOf` + `figure.ts`, so AC-16.23 / AC-19.4 reach S09, S08, S22 – S24 without changes there.
+New dependencies: none.
+
+### Constitution Check (V26-33)
+- I spec first: V26-33 approved 2026-11-03 before code. II: shared changes test-first (`chibi.test.ts`, `store.test.ts`,
+  `profile.test.ts`); module UI verified by test-cases.md. III: every new / reworded AC in T023 – T027. IV: no new
+  abstraction beyond pure helpers. V: the save still validates every field server-side (gender rule added). VI: no new
+  log fields. VII: one task per commit; code stays decodable both ways (append-only). VIII: `sdd run …` only.

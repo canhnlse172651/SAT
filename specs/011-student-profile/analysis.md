@@ -9,7 +9,7 @@ The verdict line is machine-read by the implement gate:
 -->
 
 Verdict: PASS_WITH_WARNINGS
-Date: 2026-11-02
+Date: 2026-11-03
 
 Phạm vi (vòng 2, sau khắc phục): rework V26-25 / V26-28 / V26-31 (REQ-16 – REQ-19, AC-16.1 – AC-16.8, AC-16.11 – AC-16.21,
 AC-17.1 – AC-17.10, AC-18.1 – AC-18.5, AC-19.1, AC-19.2, NFR-9 – NFR-11) đối chiếu spec.md (V26-31, approved 2026-11-02),
@@ -135,3 +135,13 @@ phân chia §4.4.
   QA — dự kiến, không tính.
 - Findings vòng 1: 13 / 13 đã xử lý (F5 chấp nhận như cổng phát hành còn mở).
 - Findings by severity (vòng 2): CRITICAL 0 · HIGH 0 · MEDIUM 1 (N1) · LOW 5 (N2, N3, N4, N5, N6).
+
+## V26-33 rework — Mode: lean — automated coverage check only (2026-11-03)
+
+- `sdd check 011`: ✔ 011-student-profile [approved] — 0 error(s), 0 warning(s)
+- test-cases.md: 88 TC (85 E2E / API, 3 Thủ công), every AC covered — 120 / 120 AC have at least one E2E or API case, NFR-1 – NFR-11
+  covered (checked by script over the AC column). Rewritten for V26-33: TC-043, TC-044, TC-057 – TC-061, TC-064 – TC-069, TC-071,
+  TC-076; new: TC-079 – TC-088 (AC-16.22 – AC-16.29, AC-17.4, AC-19.3, AC-19.4).
+- tasks.md: T023 – T028 cover every new or reworded AC of V26-33 (AC-16.4, AC-16.7, AC-16.11, AC-16.22 – AC-16.29, AC-17.1,
+  AC-17.4, AC-19.3, AC-19.4, NFR-9, NFR-10); T022 runs last.
+- Earlier findings unchanged (N1 MEDIUM, release gate). Lean verdict for V26-33: PASS.
