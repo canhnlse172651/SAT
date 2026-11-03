@@ -59,3 +59,36 @@
 - 2026-11-02 T048 ✅ `LibraryNav` (`features/library`): "Tổng quan", "Từ vựng tự học", "Nghe & hội thoại", "Đề thi thử HSK", "Chữ Hán & bộ thủ", "Giá Cửa hàng" from `SCREENS` T23 – T28 (NavLink, `aria-current` on the open one); shown on T28, ready for 016's T23 – T27. Walked with T049.
 - 2026-11-02 T049 ✅ T28 "Giá Cửa hàng": `prices-store` (rows, drafts, notes, per-row saving; client check of AC-14.5 before any request; PUT / restore with the row's `version`; 409 → AC-14.6 message with `formatVnTime(updatedAt)` + "Tải lại" (re-reads, drops that row's draft); 400 → AC-14.5 message), shared `priceListSchema` (shared rebuilt), `PricesPage` (intro line, LibraryNav, groups in S24 tab order, rows with ItemArt, name, group, "Cao cấp", "Mặc định: {p} xu", "Giá (xu)" text input `inputMode="numeric"`, "Chưa lưu", "Lưu", "Khôi phục giá mặc định" disabled when not custom + ConfirmDialog "Khôi phục giá mặc định {p} xu cho {tên món}?"; toasts "Đã lưu giá {tên món}: {p} xu." / "Đã khôi phục giá mặc định cho {tên món}."; inputs and buttons carry the item name; `useBlocker` + beforeunload → "Có giá chưa lưu. Rời trang mà không lưu?" Ở lại / Rời trang), `screen-pages` T28; routes.test T28 case now accepts the built page (30/30). web tsc 0, eslint/prettier clean. Walked (headless Chromium, GV Lan, 1280 px): nav 6 entries, sidebar "Kho tự học" + "Giá Cửa hàng" current, 28 rows in 6 groups, intro exact; Dép lê "5" → "Chưa lưu" + AC-14.5 message, value kept, nothing saved; "321" → "Đã lưu giá Dép lê: 321 xu.", label gone, restore enabled; second window saves 400 → first window "333" → "…vừa được cập nhật lúc 23:51 ở một cửa sổ khác. Tải lại…", value 333 kept, "Tải lại" → 400; unsaved + "Tổng quan" → leave dialog, focus on "Ở lại", stays with 350; restore → confirm text exact → "Đã khôi phục giá mặc định cho Dép lê.", 100, restore disabled; no horizontal scroll at 1024 / 1920 px. Test price restored to default.
 - 2026-11-02 T050 ✅ no code change: S24 re-reads `GET /store` on every open (StorePage `load` on mount) and `store-store.purchase` already patches tile + detail from `PRICE_CHANGED details.price` (T036 / T038); prices never write a wallet. Walked (headless Chromium, GV Lan via API + hv1 at 390 px, item Dép lê `shoes:slippers`): GV sets 50 → hv1 tile "50 xu", balance 55; confirm "Giá: 50 xu · Số xu còn lại sau khi mua: 5 xu."; GV sets 60 meanwhile → "Mua" → "Món này không còn bán hoặc đã đổi giá. Vui lòng tải lại Cửa hàng.", detail "60 xu" + "Cần thêm 5 xu", tile "60 xu", balance still 55; GV sets 40 → reload → tile "40 xu"; price restored afterwards (AC-16.1, AC-16.2, AC-16.3).
+
+## Handoff 2026-11-04 — /module 017 V26-33 (cart icon, full-window 3D Store, gender of items)
+- Status: 017 implementing · 56/62 done (T056 – T062 ✅; T025 ⛔ device, T051 – T055 open)   Branch: develop
+- Done this session: lean plan §16, T056 – T062 and test cases for V26-33 (195 TC: rewritten TC-077 – TC-083, TC-143, TC-163;
+  new TC-166 – TC-195) — `docs(017)` c8921ba. T057 cart link "Cửa hàng" (icon `cart`) at the right end of every HV header,
+  not in focus mode / on A05, `StudentShell.test.tsx` first. T058 `store-opener.ts`: every entry (cart, S22, "Kết thúc lượt",
+  011 "Đến Cửa hàng") through `openStore`; S24 uses `useShellFocus(true)` and its own bar ("Quay lại" = back in the app or
+  S22 on a direct link; title focused; focus returns to `[data-store-opener]` after going back). T059 `store-view.ts`
+  (preset gender, Nam = Nam + Chung / Nữ = Nữ + Chung / Chung, shelf order, `tryOn` with base switch + `fitToBase`),
+  "Giới tính" / "Nhóm" selectors, the shelf as a keyboard list (one Tab stop, arrows / Home / End, Enter / Space,
+  `aria-pressed`, name "{tên}, {giá | Đã sở hữu}, {giới tính}[, Cao cấp]"), inline detail with "Giới tính", 2D grid. T060
+  `Booth.tsx` + `booth-scene.ts` (lazy, 2.4 kB gzip on top of the figure / three chunk): DOM cells laid out by CSS, canvas
+  behind draws boards, item plaques (ItemArt texture), platform and try-on figure; glow on focus / chosen; still on reduced
+  motion and after 5 s < 20 fps; context loss / failure → 2D. T061 T28 "Giới tính: …" per row. T062 DESIGN.md S24.
+- Walked (hermetic server `node tests/e2e/server.mjs` at 127.0.0.1:4173, Playwright MCP, 360 / 390 / 1280 px): cart on S22 /
+  S09 / S10, none for the GV; S24 full window, title focused; default figure → "Chung", Nam figure → "Nam" with Mũ lưỡi trai,
+  Mũ len, Mũ phù thủy, Mũ phớt, Nón lá; Nữ + Quần / Váy + Váy xòe by keyboard → try-on Nữ, skin Nâu, spiky hair, Mũ phớt
+  dropped; bought Váy xòe with a Nam figure ("Đã mua Váy xòe.", 250 xu, "Đã sở hữu"); "Quay lại" → S09 with focus on the cart;
+  S10 modal → "Đến Cửa hàng" → "Quay lại" → `?hop=nhan-vat` open, focus on "Đến Cửa hàng"; direct link → S22; áo dài try-on
+  kept across a group change; context loss → 2D with the AC-21.3 line, choice kept; reduced motion → `data-animate=false`,
+  `data-still=reduced`; 360 px: no horizontal scroll, 0 overlapping tags / names, cells 98 × ≥ 126 px, price 14 px;
+  booth ~32 fps headless; T28 34 rows (6 Nam, 6 Nữ, 22 Chung, 8 Cao cấp), no horizontal scroll at 1280 px.
+- Checks: test 77 files — 1664 / 1665 ✔ (the 1 = pre-existing uncommitted `packages/shared/src/api/session.test.ts`, not
+  017); typecheck ✔; build ✔; test:e2e 10 passed; eslint ✔ on every touched folder (the repo-wide lint reports 43 errors only
+  in the untracked `.playwright-mcp/` and `combine-module-test/` folders).
+- Not verified here: AC-21.5 slow device (watchdog is the game's `createFrameWatchdog`; TC-188 drives it with `page.clock`),
+  NFR-12 / NFR-3 on the reference phone (T025 / T052, human). The `sdd run build` rewrote `apps/api/dist`: restart the dev API.
+- Environment: port 5173 is taken by another project, the SAT web dev server runs on 5174 and its writes get 403 from the
+  Origin rule — walk the UI on the hermetic server (127.0.0.1:4173) instead.
+- Open: T051 – T055 (size / load check, device run, NFR-10 load script, final Handoff, `sdd ci --e2e`); release gates
+  unchanged (008 V26-29 approved; 008 + 006 replays green; 012 + 016 built and the "chờ 012" / "chờ 016" cases pass).
+- Verify with: `node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts` (cart icon) and the S24 walk above.
+- Next: T051 – T055, then `/test-module 017` trong phiên mới (agent QA, Playwright MCP).

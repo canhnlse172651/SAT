@@ -184,6 +184,25 @@ cover), a "Phóng to" slider and a progress bar. S12 reuses the header (no camer
 On S09 every classmate of N stands around the podium as their own figure (baked crowd meshes, 0.78 of the podium figure
 size, soft blob shadows), the viewer's crowd figure marked by a small `--primary` "Bạn" pill.
 
+### Cart icon and S24 3D shop booth (017, V26-33, 2026-11-04)
+
+Every HV header (phones: the dark app bar; from 1024 px: the light top bar) ends with a 44 × 44 cart icon (`Icon
+name="cart"`, 24 px, `aria-label` "Cửa hàng") pushed to the right; it is absent in focus mode (S23, S08 exam, S24), on
+A05 and in the GV shell. S24 is a full window (no tab bar, sidebar or HV header): its own bar — ghost "Quay lại" with the
+back chevron top left, title "Cửa hàng" in `--font-display` 24 px (focused on open), balance on the right — then two
+segmented controls, "Giới tính" (Nam · Nữ · Chung) and "Nhóm" (six groups, wrapping, 44 px items). The booth is one
+rounded card: the wall is a `--brand-wash` → `--surface-2` gradient with a `--bg-sunk` floor band behind the figure; a
+transparent three.js canvas draws, at the DOM cells' positions, a brown toon board under each shelf row, every item as a
+thick white plaque framed in `--border-strong` with its `ItemArt` picture on a dark metal stand (gentle sway), and the
+HV's figure on a `--brand` platform. Phones: the stage (200 px) on top, three shelf columns below; from 1024 px the stage
+is the left 34 % and the shelves the rest, the detail a 320 px side card. Each shelf cell is a button: on top a fixed
+48 px tag row with a `--surface` pill holding the price (14 px bold `--primary-text`, "Đã sở hữu" in `--st-done`) and
+the gold "Cao cấp" chip (wraps to a second line inside the row), the spot where the 3D item stands, then the name as a
+small `--surface` label on the board edge. The chosen item: `--brand` border on its pill and a `--brand` glow ring behind
+its plaque (also on keyboard focus, with the `--focus` ring on the cell). The detail panel (name in `--fs-lg`, "Cao cấp",
+facts Nhóm · Giới tính · Giá, the buy button) is sticky at the bottom on phones. Empty choice: one centred `--text-2`
+line. Without 3D: a `--warn-soft` note and the 140 px tile grid; the detail then shows the item picture (96 px).
+
 ## Accessibility
 
 - Contrast AA: body text ≥ 4.5 : 1 (lightest is `--text-3`, 4.8 on sidebar); control edges/tracks ≥ 3 : 1 against white (`--border-input`).
