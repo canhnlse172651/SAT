@@ -1,4 +1,10 @@
-import { type DrawableFigure, PROFILE_MESSAGES as M, STORE_PATH } from '@sat/shared';
+import {
+  CHIBI_SLOTS,
+  type DrawableFigure,
+  PROFILE_MESSAGES as M,
+  STORE_PATH,
+  itemName,
+} from '@sat/shared';
 import { useEffect, useState } from 'react';
 import { Button, ConfirmDialog, Dialog } from '../../components';
 import { useToastStore } from '../toast/toast-store';
@@ -34,6 +40,8 @@ export function WardrobeDialog({
   const dirty = useFigureDirty();
   const [confirmReset, setConfirmReset] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** AC-16.26: "Đã bỏ trang bị chỉ dành cho {Nam | Nữ}: …" after a base switch that took items off. */
+  const [removedNote, setRemovedNote] = useState<string | null>(null);
 
   // every opening: the saved figure is the current one (AC-16.19) and the owned items are fetched fresh
   useEffect(() => {
@@ -47,9 +55,12 @@ export function WardrobeDialog({
     if (open && items.status === 'ok') requestAnimationFrame(() => mark('fg:modal-ready'));
   }, [open, items.status]);
 
-  const pick = (f: DrawableFigure) => {
+  const pick = (f: DrawableFigure, removed: readonly string[] = []) => {
     mark('fg:pick');
     setError(null);
+    // the items taken off were of the gender the figure had before the switch
+    const before = CHIBI_SLOTS.base.options.find((o) => o.id === draft.base)?.label ?? '';
+    setRemovedNote(removed.length > 0 ? M.itemsRemoved(before, removed.map(itemName)) : null);
     setDraft(f);
   };
   const onSave = async () => {
@@ -110,12 +121,17 @@ export function WardrobeDialog({
           </p>
         )}
         <BasicChoices figure={draft} disabled={busy} onChange={pick} />
+        {removedNote && (
+          <p className="fg-removed small" role="status">
+            {removedNote}
+          </p>
+        )}
         <OwnedItemsGrid
           figure={draft}
           status={items.status}
           ids={items.ids}
           disabled={busy || draft.base === 'neutral'}
-          onChange={pick}
+          onChange={(f) => pick(f)}
           onRetry={() => void loadItems()}
           onStore={onStore}
         />

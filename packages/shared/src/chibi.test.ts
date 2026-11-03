@@ -211,7 +211,7 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
     ]);
   });
 
-  it('[011:AC-16.5] has 8 colours, palettes only for hair, top, bottom and outfit, each named with its group', () => {
+  it('[011:AC-16.22] has 8 colours and a palette only for the hair', () => {
     expect(CHIBI_COLORS.map((c) => c.label)).toEqual([
       'Đen',
       'Nâu',
@@ -227,13 +227,9 @@ describe('011 §7 catalogue v2 (AC-16.1, AC-16.5)', () => {
       .filter(([, s]) => 'colorLabel' in s)
       .map(([k]) => k)
       .sort();
-    expect(colored).toEqual(['bottom', 'hair', 'outfit', 'top']);
-    const colorLabel = (k: 'hair' | 'top' | 'bottom' | 'outfit') =>
-      (CHIBI_SLOTS[k] as { colorLabel: string }).colorLabel;
-    expect(colorLabel('hair')).toBe('Màu tóc');
-    expect(colorLabel('top')).toBe('Màu áo');
-    expect(colorLabel('bottom')).toBe('Màu quần / váy');
-    expect(colorLabel('outfit')).toBe('Màu bộ trang phục');
+    // AC-16.22 (V26-33): only "Màu tóc" besides "Màu da"; garments have no palette
+    expect(colored).toEqual(['hair']);
+    expect(CHIBI_SLOTS.hair.colorLabel).toBe('Màu tóc');
   });
 
   it('[011:AC-16.12] pins the append-only indexes: every v1 list is the prefix of its v2 list', () => {

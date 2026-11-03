@@ -5,7 +5,7 @@ import { z } from 'zod';
  * Fixed for every workspace and both bases; ids are stable (they are stored and sent as compact codes).
  */
 
-/** The 8-colour palette of "Tóc", "Áo" and "Quần / Váy" (AC-16.5), in display order. */
+/** The 8-colour palette of "Màu tóc" (AC-16.22), in display order; garments use one of them as their fixed colour. */
 export const CHIBI_COLORS = [
   { id: 'black', label: 'Đen' },
   { id: 'brown', label: 'Nâu' },
@@ -67,7 +67,6 @@ export const CHIBI_SLOTS = {
   },
   top: {
     label: 'Áo',
-    colorLabel: 'Màu áo',
     options: opts([
       { id: 'tee', label: 'Áo phông' },
       { id: 'shirt', label: 'Áo sơ mi' },
@@ -80,7 +79,6 @@ export const CHIBI_SLOTS = {
   },
   bottom: {
     label: 'Quần / Váy',
-    colorLabel: 'Màu quần / váy',
     options: opts([
       { id: 'shorts', label: 'Quần short' },
       { id: 'pants', label: 'Quần dài' },
@@ -91,7 +89,6 @@ export const CHIBI_SLOTS = {
   },
   outfit: {
     label: 'Bộ trang phục',
-    colorLabel: 'Màu bộ trang phục',
     options: opts([
       { id: 'none', label: 'Không' },
       { id: 'dollDress', label: 'Đầm búp bê xòe' },

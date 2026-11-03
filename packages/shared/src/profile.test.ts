@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_FIGURE, STARTER_FIGURES, drawableOf, encodeFigure } from './chibi.js';
+import { STORE_ITEMS } from './store.js';
 import {
   PHOTO_LIMITS,
   PROFILE_MESSAGES as M,
@@ -163,17 +164,19 @@ describe('011 ownedFigureItemsSchema (GET /api/me/figure/items)', () => {
     expect(ownedFigureItemsSchema.safeParse({}).success).toBe(false);
   });
 
-  it('[011:AC-16.12] each item appears once and there are at most 28 (the purchasable catalogue)', () => {
+  it('[011:AC-16.24] each item appears once and there are at most 34 (the purchasable catalogue, V26-33)', () => {
     expect(ownedFigureItemsSchema.safeParse({ itemIds: ['hat:crown', 'hat:crown'] }).success).toBe(
       false,
     );
     const many = Array.from(
-      { length: 29 },
+      { length: 35 },
       (_, i) =>
         `hat:opt${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`,
     );
     expect(ownedFigureItemsSchema.safeParse({ itemIds: many }).success).toBe(false);
-    expect(ownedFigureItemsSchema.safeParse({ itemIds: many.slice(0, 28) }).success).toBe(true);
+    expect(ownedFigureItemsSchema.safeParse({ itemIds: many.slice(0, 34) }).success).toBe(true);
+    const all = { itemIds: STORE_ITEMS.map((i) => i.id) };
+    expect(ownedFigureItemsSchema.parse(all)).toEqual(all);
   });
 });
 

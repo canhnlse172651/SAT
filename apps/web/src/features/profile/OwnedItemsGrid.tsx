@@ -1,9 +1,11 @@
 import {
+  CHIBI_SLOTS,
   type DrawableFigure,
   PROFILE_MESSAGES as M,
   STORE_ITEMS,
   STORE_PATH,
   STORE_TABS,
+  fitsBase,
   isWorn,
   itemName,
   toggleWorn,
@@ -12,9 +14,11 @@ import { Button, ErrorState, Skeleton } from '../../components';
 import { ItemArt } from '../chibi/ItemArt';
 
 /**
- * "Trang bị của tôi" (AC-16.12 … AC-16.15, AC-16.20, AC-16.21, AC-17.10): the items the HV owns (017), grouped like the
- * Store and in catalogue order. A tile is a toggle button: tap to wear, tap a worn one to take it off; "Cao cấp" and
- * "Đang mặc" are part of its accessible name (NFR-10).
+ * "Trang bị của tôi" (AC-16.13 … AC-16.15, AC-16.20, AC-16.21, AC-16.24 … AC-16.29, AC-17.10): small square picture tiles
+ * of the items the HV owns (017) that fit the figure's base (Nam / Nữ + Chung; every item, disabled, on the default
+ * figure), grouped like the Store and in catalogue order. A tile is a toggle button: tap to wear, tap a worn one to take it
+ * off. Its name shows as a label on focus / hover; "Cao cấp" is a star, "Đang mặc" a border with a check, and both are in
+ * its accessible name (NFR-10).
  */
 export function OwnedItemsGrid({
   figure,
@@ -35,10 +39,17 @@ export function OwnedItemsGrid({
   onStore: (path: string) => void;
 }) {
   const owned = new Set(ids);
+  const base = figure.base;
+  const shown = (slot: (typeof STORE_ITEMS)[number]['slot'], option: string) =>
+    base === 'neutral' || fitsBase(base, slot, option);
   const groups = STORE_TABS.map((tab) => ({
     ...tab,
-    items: STORE_ITEMS.filter((i) => i.slot === tab.slot && owned.has(i.id)),
+    items: STORE_ITEMS.filter(
+      (i) => i.slot === tab.slot && owned.has(i.id) && shown(i.slot, i.option),
+    ),
   })).filter((g) => g.items.length > 0);
+  const baseLabel =
+    base === 'neutral' ? '' : (CHIBI_SLOTS.base.options.find((o) => o.id === base)?.label ?? '');
 
   return (
     <section className="fg-owned" aria-labelledby="fg-owned-title">
@@ -51,7 +62,8 @@ export function OwnedItemsGrid({
         <Skeleton height={120} />
       ) : groups.length === 0 ? (
         <div className="fg-owned__empty">
-          <p className="small">{M.noItems}</p>
+          {/* AC-16.15: nothing owned; AC-16.28: owned items, none for this base */}
+          <p className="small">{owned.size === 0 ? M.noItems : M.noItemsForBase(baseLabel)}</p>
           <Button variant="outline" onClick={() => onStore(STORE_PATH)}>
             {M.toStore}
           </Button>
@@ -64,7 +76,12 @@ export function OwnedItemsGrid({
               {g.items.map((item) => {
                 const worn = isWorn(figure, item.slot, item.option);
                 const name = itemName(item.id);
-                const tags = [item.tier === 'premium' ? M.premium : null, worn ? M.worn : null]
+                // AC-16.27: e.g. "Vương miện, Cao cấp, Đang mặc"
+                const label = [
+                  name,
+                  item.tier === 'premium' ? M.premium : null,
+                  worn ? M.worn : null,
+                ]
                   .filter(Boolean)
                   .join(', ');
                 return (
@@ -73,22 +90,24 @@ export function OwnedItemsGrid({
                       type="button"
                       className="fg-tile"
                       aria-pressed={worn}
-                      aria-label={tags ? `${name} (${tags})` : name}
+                      aria-label={label}
                       data-item={item.id}
                       disabled={disabled}
                       onClick={() => onChange(toggleWorn(figure, item.slot, item.option))}
                     >
-                      <ItemArt itemId={item.id} />
-                      <span className="fg-tile__name">{name}</span>
+                      <ItemArt itemId={item.id} size={48} />
+                      <span className="fg-tile__name" aria-hidden="true">
+                        {name}
+                      </span>
                       {item.tier === 'premium' && (
-                        <span className="fg-tile__tag fg-tile__tag--premium" aria-hidden="true">
-                          {M.premium}
-                        </span>
+                        <svg className="fg-tile__star" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" />
+                        </svg>
                       )}
                       {worn && (
-                        <span className="fg-tile__tag fg-tile__tag--worn" aria-hidden="true">
-                          {M.worn}
-                        </span>
+                        <svg className="fg-tile__check" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="m5 12 4.5 4.5L19 7" />
+                        </svg>
                       )}
                     </button>
                   </li>

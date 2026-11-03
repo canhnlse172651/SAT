@@ -550,10 +550,11 @@
 .fg-owned__empty p {
   margin: 0;
 }
+/* AC-16.24, AC-16.27 (V26-33): small square picture tiles, side by side (≥ 4 per row at 360 px) */
 .fg-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: var(--sp-2);
+  grid-template-columns: repeat(auto-fill, 72px);
+  gap: var(--sp-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -561,11 +562,10 @@
 .fg-tile {
   position: relative;
   display: grid;
-  justify-items: center;
-  gap: var(--sp-1);
-  width: 100%;
-  min-height: 120px;
-  padding: var(--sp-2);
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--surface);
@@ -578,7 +578,7 @@
   border-color: var(--border-strong);
 }
 .fg-tile[aria-pressed='true'] {
-  border: 2px solid var(--primary);
+  border: 3px solid var(--primary);
   background: var(--primary-soft);
 }
 .fg-tile:focus-visible {
@@ -589,26 +589,54 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* the name as a floating label beside the tile, on focus or hover only */
 .fg-tile__name {
-  font-size: var(--fs-sm);
-  text-align: center;
-}
-.fg-tile__tag {
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-}
-.fg-tile__tag--premium {
   position: absolute;
-  top: var(--sp-1);
-  left: var(--sp-1);
-  background: var(--medal-1);
-  color: var(--medal-1-ink);
-}
-.fg-tile__tag--worn {
-  background: var(--primary);
+  bottom: calc(100% + 4px);
+  left: 50%;
+  z-index: 2;
+  display: none;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--ink);
   color: var(--surface);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.fg-tile:hover .fg-tile__name,
+.fg-tile:focus-visible .fg-tile__name {
+  display: block;
+}
+.fg-tile__star {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  fill: var(--medal-1);
+  stroke: var(--medal-1-ink);
+  stroke-width: 1;
+}
+.fg-tile__check {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--primary);
+  fill: none;
+  stroke: var(--on-dark);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fg-removed {
+  margin: 0;
+  color: var(--text-2);
 }
 
 /* photo picker sheet and cropper (REQ-5) */

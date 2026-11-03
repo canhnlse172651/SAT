@@ -3,6 +3,7 @@ import { figureSchema } from './chibi.js';
 import { progressSchema } from './classes.js';
 import { classStatusSchema } from './curriculum.js';
 import { hskLevelSchema } from './hsk.js';
+import { STORE_ITEMS } from './store.js';
 
 /** 011 Hồ sơ học viên: shared limits, messages and API contracts (S10, S12, photos, figure). */
 
@@ -210,7 +211,8 @@ export type GvPhoto = z.infer<typeof gvPhotoSchema>;
 export const ownedFigureItemsSchema = z.object({
   itemIds: z
     .array(z.string().regex(/^(hat|top|bottom|outfit|accessory|shoes):[A-Za-z]+$/))
-    .max(28)
+    // at most the whole purchasable catalogue (34 since V26-33)
+    .max(STORE_ITEMS.length)
     .refine((ids) => new Set(ids).size === ids.length, 'duplicate item id'),
 });
 export type OwnedFigureItems = z.infer<typeof ownedFigureItemsSchema>;

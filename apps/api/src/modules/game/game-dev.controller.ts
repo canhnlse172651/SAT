@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Inject, Post } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
-import { HSK_BANDS, hskBandSchema, storeItem } from '@sat/shared';
+import { HSK_BANDS, STORE_ITEMS, hskBandSchema, storeItem } from '@sat/shared';
 import { type Connection, Types } from 'mongoose';
 import { z } from 'zod';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
@@ -38,7 +38,7 @@ const walletBody = z.strictObject({
   best: z.number().int().min(0).nullable().optional(),
   owned: z
     .array(z.string().refine((id) => !!storeItem(id), 'unknown item'))
-    .max(28)
+    .max(STORE_ITEMS.length)
     .optional(),
 });
 

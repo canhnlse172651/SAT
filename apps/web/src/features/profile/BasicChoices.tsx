@@ -6,6 +6,7 @@ import {
   type DrawableFigure,
   PROFILE_MESSAGES as M,
   STARTER_FIGURES,
+  fitToBase,
 } from '@sat/shared';
 
 /** A group's choices as native radios (Tab, arrows, Space work as a radio group — NFR-10). */
@@ -45,7 +46,7 @@ function Choices({
   );
 }
 
-/** AC-16.5: a palette, each swatch named "<group>: <colour>" (e.g. "Màu da: Bánh mật"). */
+/** AC-16.22: a palette, each swatch named "<group>: <colour>" (e.g. "Màu da: Bánh mật"). */
 function Swatches<T extends string>({
   name,
   legend,
@@ -88,9 +89,9 @@ function Swatches<T extends string>({
 const chibiVar = (id: ChibiColor) => `--chibi-${id}`;
 
 /**
- * "Cơ bản" of the modal (AC-16.11, free): Nhân vật gốc, Màu da, Tóc, Màu tóc and the colours of what is worn — "Màu áo"
- * + "Màu quần / váy", or "Màu bộ trang phục" under an outfit (AC-16.5, AC-16.20). On the default figure only the base can
- * be picked (AC-16.2); picking it applies the starter set (AC-16.3).
+ * "Cơ bản" of the modal (AC-16.11, AC-16.22, free): Nhân vật gốc, Màu da, Tóc and Màu tóc — items have no colour choice
+ * (AC-16.23). On the default figure only the base can be picked (AC-16.2); picking it applies the starter set (AC-16.3).
+ * Switching Nam ↔ Nữ takes off the items of the other gender and reports them (AC-16.26).
  */
 export function BasicChoices({
   figure,
@@ -99,23 +100,23 @@ export function BasicChoices({
 }: {
   figure: DrawableFigure;
   disabled: boolean;
-  onChange: (f: DrawableFigure) => void;
+  /** `removed`: ids of the items a Nam ↔ Nữ switch took off (AC-16.26). */
+  onChange: (f: DrawableFigure, removed?: readonly string[]) => void;
 }) {
   const isDefault = figure.base === 'neutral';
   const locked = disabled || isDefault;
   const set = (changes: Partial<DrawableFigure>) => onChange({ ...figure, ...changes });
   const pickBase = (base: string) => {
     if (base !== 'male' && base !== 'female') return;
-    // AC-16.3: leaving the default figure applies the starter set; afterwards only the body changes (AC-16.4)
-    onChange(isDefault ? STARTER_FIGURES[base] : { ...figure, base });
+    // AC-16.3: leaving the default figure applies the starter set; afterwards only the body changes (AC-16.4), except
+    // items of the other gender, which come off (AC-16.26)
+    if (isDefault) {
+      onChange(STARTER_FIGURES[base]);
+      return;
+    }
+    const { figure: fitted, removed } = fitToBase({ ...figure, base });
+    onChange(fitted, removed);
   };
-  const garments =
-    figure.outfit === 'none'
-      ? ([
-          ['topColor', CHIBI_SLOTS.top.colorLabel],
-          ['bottomColor', CHIBI_SLOTS.bottom.colorLabel],
-        ] as const)
-      : ([['outfitColor', CHIBI_SLOTS.outfit.colorLabel]] as const);
 
   return (
     <section className="fg-basic" aria-labelledby="fg-basic-title">
@@ -157,18 +158,6 @@ export function BasicChoices({
         disabled={locked}
         onPick={(hairColor) => set({ hairColor })}
       />
-      {garments.map(([key, legend]) => (
-        <Swatches
-          key={key}
-          name={`fg-${key}`}
-          legend={legend}
-          colors={CHIBI_COLORS}
-          cssVar={chibiVar}
-          value={figure[key]}
-          disabled={locked}
-          onPick={(c) => set({ [key]: c })}
-        />
-      ))}
     </section>
   );
 }
