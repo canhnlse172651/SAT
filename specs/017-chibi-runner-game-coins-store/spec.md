@@ -2,12 +2,12 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: clarified
+status: tasked
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
 updated: 2026-11-03
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-03
 reopened_reason: Change request 2026-11-03: 3D Store, gender categories, cart icon
 ---
 

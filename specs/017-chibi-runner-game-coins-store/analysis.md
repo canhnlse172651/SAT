@@ -113,3 +113,13 @@ script: 101/101 AC có task test + task hiện thực. Khoảng trống trace do
 - Requirements / acceptance criteria: 16 REQ · 101 AC · 11 NFR
 - ACs with test + impl tasks: 101 / 101 (AC-1.1, AC-1.5 và lối vào T28 từ T23–T27 của AC-14.1 được kiểm chứng sau 012 / 016 theo spec §10)
 - Findings by severity: CRITICAL 0 · HIGH 0 · MEDIUM 3 (F24 – F26) · LOW 5 (F27 – F31); vòng 1: 21 / 23 đã xử lý, 2 chấp nhận (F22, F23)
+
+## V26-33 rework — Mode: lean — automated coverage check only (2026-11-04)
+
+- `sdd check 017`: ✔ 017-chibi-runner-game-coins-store [approved] — 0 error(s), 0 warning(s)
+- test-cases.md: 195 TC (E2E 142 · API 48 · Thủ công 5), every AC covered — 120 / 120 AC have at least one E2E or API case
+  (script over the AC column), no row cites a removed AC. Rewritten for V26-33: TC-077 – TC-080, TC-082, TC-083, TC-143,
+  TC-163 (AC-9.1 / 9.2 / 9.3 / 9.6 removed → AC-18.x, AC-19.1, AC-20.2) and the wording of TC-084, TC-085, TC-088, TC-123,
+  TC-142, TC-144, TC-162; new: TC-166 – TC-195 (AC-16.1, AC-17.1 – AC-21.5, NFR-6, NFR-12 – NFR-14, AC-14.1 API).
+- tasks.md: T056 – T062 cover every new or reworded AC of V26-33; every AC of spec.md appears in some task; T051 – T055 run after.
+- Earlier findings unchanged. Lean verdict for V26-33: PASS.

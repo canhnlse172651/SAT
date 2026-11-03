@@ -702,3 +702,29 @@ request); **Unit** = foundation Vitest (`@sat/shared`, `common/`, `app/`, `layou
   server; `three` scope widened, no new dependency (proposed; revised 2026-11-02 for V26-31 / analysis F02, F03).
 - **New dependencies:** none. `three` 0.186.1 / `@types/three` 0.186.0 (MIT, already pinned) are reused; tech.md's scope
   line updated.
+
+## 16. V26-33 rework (lean, /module 2026-11-04)
+
+Spec change V26-33 (approved 2026-11-03 by canh): a cart icon in every HV header opens a full-window Store with "Quay lại";
+S24 becomes a 3D shop booth (shelves, price floating above each item, gender + group selector, the HV's own figure trying
+on the chosen item); every item has a gender (6 Nam items added, 34 in all); a keyboard / screen-reader list and a 2D
+version cover every function. The shared catalogue (34 `STORE_ITEMS` with `gender`, `STORE_GENDERS`, `itemGender`,
+`fitToBase`, fixed garment colours) and the drawing of the 6 new items already landed with 011 T024 / T025.
+
+| REQ / AC | Where |
+|----------|-------|
+| AC-17.1, AC-17.5, NFR-13, NFR-14 | `apps/web/src/layouts/StudentShell.tsx`: a `Link` "Cửa hàng" (icon `cart`, 44 × 44) at the right end of `hv-head`, after the page slot; not rendered in focus mode (S23, S08 exam, S24 itself) nor on A05; GV shell and A01 – A03 never have it. `components/Icon/icon-paths.ts` gains `cart`. Foundation: `StudentShell.test.tsx` first |
+| AC-17.2 – AC-17.4, NFR-14 | `features/store/store-opener.ts`: `openStore(navigate, opener)` remembers which button opened S24 (`data-store-opener`) and pushes `STORE_PATH`; `leaveStore(navigate, key)` goes `-1` when the app has a previous entry (`location.key !== 'default'`), else replaces with S22; after going back it focuses `[data-store-opener=<opener>]` once it is mounted (≤ 3 s). Openers: cart, S22 "Cửa hàng", "Kết thúc lượt" "Cửa hàng" (RunPage, SimpleRun), 011 "Đến Cửa hàng" (FigureSection pushes, so `-1` returns to `/hv/ho-so?hop=nhan-vat` and 011's deep link reopens the modal). `StorePage` calls `useShellFocus(true)` (no tab bar / sidebar / header) and draws its own bar: "Quay lại" top left, h1 "Cửa hàng" focused on open, balance |
+| AC-18.1 – AC-18.3, AC-18.5, AC-18.6, AC-20.1, AC-20.3, AC-21.1 | `features/store/store-view.ts` (pure): `presetGender(figure)` (male → Nam, female → Nữ, default → Chung), `shelfItems(items, gender, slot)` (gender filter of AC-18.3, catalogue order = regular then premium), `tryOn(saved, item)` (AC-19.1, AC-19.3: other-gender item → base of the item's gender, `fitToBase`, then `wear`). `StorePage`: `SegmentedControl` "Giới tính" (Nam / Nữ / Chung) and "Nhóm" (six groups, Nón first); the shelf is a list of buttons in shelf order — name "{tên}, {p} xu \| Đã sở hữu, {giới tính}[, Cao cấp]", Tab + arrow keys, Enter / Space select, `aria-pressed` for the chosen item; empty → "Chưa có món nào trong mục này." |
+| AC-18.1, AC-18.4, AC-18.5, AC-19.1, AC-19.3, AC-21.2, AC-21.4, AC-21.5, NFR-12, NFR-13 | `features/store/Booth.tsx` + `booth-scene.ts` (lazy chunk with `three` + `chibi/figure`): the DOM lays out the booth (CSS grid: stage cell for the figure, 3 columns of shelf cells, each a button holding the floating price + "Cao cấp" chip) so labels never overlap (NFR-13); the canvas behind it reads the cell rectangles and places in world space a shelf board per row, one 3D item per cell (a thick rounded plaque on a stand textured with the item's `ItemArt`, swaying), and the try-on figure (`buildFigure`, pose `showcase`, idle). Focus / selection → glow ring on that item (AC-21.2). Reduced motion or < 20 fps for 5 s (`createFrameWatchdog`) → still (AC-21.4, AC-21.5). QA hooks on the booth: `data-booth` (`loading \| ready \| 2d`), `data-animate`, `data-still` (`reduced \| slow`), `data-fps`, `data-highlight`, `data-shelf` (ids in order); the stage is `role="img"` with `describeFigure(tried)` |
+| AC-21.3 | No WebGL, chunk load error, `webglcontextlost` or a throw in the loop → `Booth` reports failure and `StorePage` shows the 2D grid (`ItemTile`) with the AC-21.3 line, keeping gender, group and the chosen item |
+| AC-19.2, AC-10.1 – AC-10.9, AC-16.1, AC-16.3 | `ItemDetail.tsx` becomes an inline panel (sticky at the bottom on phones, a side column from 1024 px): name, "Nhóm", "Giới tính", price, "Cao cấp", buy flow unchanged; in 2D the item picture replaces the figure |
+| AC-14.1, AC-20.2, NFR-11 | `PricesPage.tsx`: a "Giới tính" cell per row (34 rows; `storeItem(id).gender`) |
+
+No API or schema change: `GET /api/store` / `GET /api/store/prices` already list the 34 `STORE_ITEMS`; gender is a fixed
+catalogue fact read on the client (AC-20.1); purchases have no gender rule (AC-20.3). New dependencies: none.
+
+### Constitution Check (V26-33)
+- I: V26-33 approved before code. II: shell + icon are foundation → `StudentShell.test.tsx` first; module UI via test-cases.md.
+- III: every new / reworded AC in T056 – T061. IV: pure helpers + one scene module; the DOM grid doubles as the accessible list.
+- V: no new input. VI: no new endpoint, no new log. VII: one task per commit; no data change. VIII: `sdd run …` only.
