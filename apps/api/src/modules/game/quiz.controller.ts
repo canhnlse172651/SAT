@@ -60,6 +60,13 @@ export class QuizController {
     return this.quiz.fifty(p, id, body);
   }
 
+  /** "Bỏ qua câu hỏi" (V26-43, AC-17.1 – AC-17.5). */
+  @Post('rounds/:roundId/skip')
+  @HttpCode(200)
+  skip(@CurrentUser() p: AuthPrincipal, @Param('roundId') id: string, @Body() body: unknown) {
+    return this.quiz.skip(p, id, body);
+  }
+
   /** "Dừng chơi" confirmed (AC-11.2). */
   @Post('rounds/:roundId/quit')
   @HttpCode(200)

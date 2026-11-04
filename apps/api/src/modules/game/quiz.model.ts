@@ -9,7 +9,8 @@ import {
 
 export const QUIZ_ROUND_MODEL = 'QuizRound';
 
-export type QuizResult = 'correct' | 'wrong' | 'timeout';
+/** `skipped` = "Bỏ qua câu hỏi" (V26-43): neither right nor wrong. */
+export type QuizResult = 'correct' | 'wrong' | 'timeout' | 'skipped';
 
 /** One of the 20 questions of a round; `correct` never leaves the server before the question is graded (AC-8.1). */
 export interface QuizQuestionRow {
@@ -49,6 +50,8 @@ export interface QuizRoundDoc {
   right: number;
   /** Index of the question where 50:50 was used, or null. */
   fifty: number | null;
+  /** Index of the question skipped with "Bỏ qua câu hỏi", or null (V26-43; old rounds read null). */
+  skip: number | null;
   startedAt: Date;
   /** Last action of the HV in the round (AC-11.8). */
   lastActionAt: Date;
@@ -91,7 +94,11 @@ const questionSchema = new Schema<QuizQuestionRow>(
     hidden: { type: [Number], default: [] },
     choice: { type: Number, default: null },
     answeredAt: { type: Date, default: null },
-    result: { type: String, enum: ['correct', 'wrong', 'timeout', null], default: null },
+    result: {
+      type: String,
+      enum: ['correct', 'wrong', 'timeout', 'skipped', null],
+      default: null,
+    },
   },
   sub,
 );
@@ -106,7 +113,7 @@ export const quizRoundSchema = new Schema<QuizRoundDoc>(
     status: { type: String, enum: ['active', 'won', 'lost'], required: true },
     endReason: {
       type: String,
-      enum: ['completed', 'thirdWrong', 'quit', 'idle', null],
+      enum: ['completed', 'notEnough', 'thirdWrong', 'quit', 'idle', null],
       default: null,
     },
     questions: { type: [questionSchema], required: true },
@@ -114,6 +121,7 @@ export const quizRoundSchema = new Schema<QuizRoundDoc>(
     wrong: { type: Number, required: true, default: 0 },
     right: { type: Number, required: true, default: 0 },
     fifty: { type: Number, default: null },
+    skip: { type: Number, default: null },
     startedAt: { type: Date, required: true },
     lastActionAt: { type: Date, required: true },
     endedAt: { type: Date, default: null },

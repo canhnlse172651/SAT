@@ -16,6 +16,7 @@ import {
   quizNextRequestSchema,
   quizReadyRequestSchema,
   quizRoundViewSchema,
+  quizSkipRequestSchema,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
@@ -46,6 +47,7 @@ type Draft = Pick<
   | 'wrong'
   | 'right'
   | 'fifty'
+  | 'skip'
   | 'status'
   | 'endReason'
   | 'lastActionAt'
@@ -68,6 +70,7 @@ function draftOf(doc: QuizRoundDoc): Draft {
     wrong: d.wrong,
     right: d.right,
     fifty: d.fifty,
+    skip: d.skip ?? null,
     status: d.status,
     endReason: d.endReason,
     lastActionAt: d.lastActionAt,
@@ -90,7 +93,17 @@ function end(d: Draft, won: boolean, reason: QuizEndReason, at: Date, away: bool
   d.endedAway = away;
 }
 
-/** Grade the current question (AC-7.2 – AC-7.4) and end the round on the 3rd wrong answer or after question 20 (AC-10.1, AC-10.2). */
+/** Right answers a round needs to win: 18 of 20 (AC-10.2), also when a question was skipped (AC-17.2). */
+const TO_WIN = Q.questions - Q.maxWrong;
+
+/** After question 20 (graded or skipped): won with ≥ 18 right, else lost (AC-10.2, AC-10.7). */
+function finishIfLast(d: Draft, at: Date, away: boolean): void {
+  if (d.status !== 'active' || d.current !== Q.questions - 1) return;
+  if (d.right >= TO_WIN) end(d, true, 'completed', at, away);
+  else end(d, false, 'notEnough', at, away);
+}
+
+/** Grade the current question (AC-7.2 – AC-7.4) and end the round on the 3rd wrong answer or after question 20 (AC-10.1, AC-10.2, AC-10.7). */
 function grade(d: Draft, q: QuizQuestionRow, choice: number | null, at: Date, away: boolean): void {
   q.choice = choice;
   q.answeredAt = at;
@@ -98,7 +111,7 @@ function grade(d: Draft, q: QuizQuestionRow, choice: number | null, at: Date, aw
   if (q.result === 'correct') d.right += 1;
   else d.wrong += 1;
   if (d.wrong > Q.maxWrong) end(d, false, 'thirdWrong', at, away);
-  else if (d.current === Q.questions - 1) end(d, true, 'completed', at, away);
+  else finishIfLast(d, at, away);
 }
 
 /**
@@ -126,6 +139,8 @@ function toView(doc: QuizRoundDoc, d: Draft, balance: number, now: number): Quiz
   const q = d.questions[d.current] as QuizQuestionRow;
   const asked = d.questions.filter((x) => x.result !== null || x.shownAt !== null);
   const isWrong = (x: QuizQuestionRow) => x.result === 'wrong' || x.result === 'timeout';
+  const isSkipped = (x: QuizQuestionRow) => x.result === 'skipped';
+  const isRight = (x: QuizQuestionRow) => !isWrong(x) && !isSkipped(x);
   return quizRoundViewSchema.parse({
     roundId: String(doc._id),
     level: levelOf(doc.level) ?? 1,
@@ -137,6 +152,7 @@ function toView(doc: QuizRoundDoc, d: Draft, balance: number, now: number): Quiz
     wrong: d.wrong,
     right: d.right,
     fiftyUsed: d.fifty !== null,
+    skipUsed: d.skip !== null,
     endedAway: d.endedAway && !d.seen,
     question: {
       i: d.current,
@@ -162,10 +178,12 @@ function toView(doc: QuizRoundDoc, d: Draft, balance: number, now: number): Quiz
         ? null
         : {
             payout: d.payout,
-            review: [...asked.filter(isWrong), ...asked.filter((x) => !isWrong(x))].map((x) => ({
-              ...x.word,
-              wrong: isWrong(x),
-            })),
+            // AC-10.5: wrong (incl. timeout) first, then the skipped word, then the right ones
+            review: [
+              ...asked.filter(isWrong),
+              ...asked.filter(isSkipped),
+              ...asked.filter(isRight),
+            ].map((x) => ({ ...x.word, wrong: isWrong(x), skipped: isSkipped(x) })),
           },
   });
 }
@@ -555,6 +573,43 @@ export class QuizService implements OnModuleInit {
       },
     );
     this.log.log({ action: 'quiz.fifty', roundId, i: req.i, result: used ? 'ok' : 'refused' });
+    return this.view(p, doc, d, now);
+  }
+
+  /**
+   * "Bỏ qua câu hỏi" once per round (V26-43, AC-17.1 – AC-17.5): only the question being asked, before it is graded and
+   * within 32 s (time is advanced first, so a late skip finds the question timed out and the lifeline unused); the question
+   * becomes "skipped" — neither right nor wrong, not replaced — and question 20 ends the round (AC-10.2, AC-10.7).
+   */
+  async skip(p: AuthPrincipal, roundId: string, body: unknown): Promise<QuizRoundView> {
+    const req = parse(quizSkipRequestSchema, body);
+    let used = false;
+    const { doc, d, now } = await this.mutate(
+      p.workspaceId,
+      this.filter(p, roundId),
+      (draft, at) => {
+        used = false;
+        const changed = advance(draft, at);
+        const q = draft.questions[draft.current];
+        if (
+          draft.status !== 'active' ||
+          draft.skip !== null ||
+          req.i !== draft.current ||
+          !q?.shownAt ||
+          q.result
+        )
+          return changed;
+        q.choice = null;
+        q.answeredAt = new Date(at);
+        q.result = 'skipped';
+        draft.skip = draft.current;
+        draft.lastActionAt = new Date(at);
+        finishIfLast(draft, new Date(at), false);
+        used = true;
+        return true;
+      },
+    );
+    this.log.log({ action: 'quiz.skip', roundId, i: req.i, result: used ? 'ok' : 'refused' });
     return this.view(p, doc, d, now);
   }
 
