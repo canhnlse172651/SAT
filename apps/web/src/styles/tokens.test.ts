@@ -61,44 +61,24 @@ function contrast(a: string, b: string): number {
   return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
 }
 
-describe('018 studio tokens (V26-36: S25 in the colours of the reference image)', () => {
-  const STUDIO = [
-    'night',
-    'blue',
-    'glow',
-    'crowd',
-    'beam',
-    'cyan',
-    'lamp',
-    'ring',
-    'panel',
-    'panel-2',
-    'ink',
-    'ink-2',
-    'chosen',
-    'right',
-    'wrong',
-  ];
+describe('018 studio tokens (V26-36, V26-40: only the studio on top is in the colours of the reference image)', () => {
+  const STUDIO = ['night', 'blue', 'glow', 'crowd', 'beam', 'cyan', 'lamp', 'ring', 'panel', 'ink'];
 
-  it('[018:AC-6.1] every --studio-* token is a hex colour', () => {
+  it('[018:AC-6.1] every --studio-* token of the studio is a hex colour', () => {
     for (const id of STUDIO) {
       expect(token(`--studio-${id}`), `--studio-${id}`).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
 
-  it('[018:NFR-7] text on the studio panel, the chosen, right and wrong answers meets 4.5 : 1', () => {
-    const ink = token('--studio-ink') ?? '';
-    for (const bg of ['panel', 'panel-2', 'chosen', 'right', 'wrong']) {
-      expect(contrast(ink, token(`--studio-${bg}`) ?? ''), bg).toBeGreaterThanOrEqual(4.5);
+  it('[018:AC-6.1] the question panel uses the web tokens: no studio colour exists for it', () => {
+    for (const id of ['panel-2', 'ink-2', 'chosen', 'right', 'wrong']) {
+      expect(token(`--studio-${id}`), `--studio-${id}`).toBeUndefined();
     }
-    expect(
-      contrast(token('--studio-ink-2') ?? '', token('--studio-panel') ?? ''),
-    ).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('[018:NFR-7] the cyan answer edges stand out from the panel by 3 : 1', () => {
-    expect(
-      contrast(token('--studio-cyan') ?? '', token('--studio-panel') ?? ''),
-    ).toBeGreaterThanOrEqual(3);
+  it('[018:NFR-7] the studio note (white) on the night wall and the bubble text on white meet 4.5 : 1', () => {
+    const ink = token('--studio-ink') ?? '';
+    expect(contrast(ink, token('--studio-night') ?? '')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('--ink') ?? '', ink)).toBeGreaterThanOrEqual(4.5);
   });
 });

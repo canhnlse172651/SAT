@@ -203,9 +203,9 @@ its plaque (also on keyboard focus, with the `--focus` ring on the cell). The de
 facts Nhóm · Giới tính · Giá, the buy button) is sticky at the bottom on phones. Empty choice: one centred `--text-2`
 line. Without 3D: a `--warn-soft` note and the 140 px tile grid; the detail then shows the item picture (96 px).
 
-### S25 "AI là triệu phú" studio (018, V26-34 – V26-37, 2026-11-04)
+### S25 "AI là triệu phú" studio (018, V26-34 – V26-40, 2026-11-04)
 
-Layout and, since V26-36, the colours of the reference TV quiz studio, as tokens `--studio-*` (no logo, show lettering
+Layout of the reference TV quiz studio; since V26-36 the studio (top only, V26-40) also takes its colours, as tokens `--studio-*` (no logo, show lettering
 or music). Full window (focus mode), a two-row grid: **top 60 %** studio, **bottom 40 %** panel. Studio wall: a vertical
 `--studio-night` → `--studio-blue` → lit `--studio-glow` → navy gradient. A transparent three.js canvas draws the set:
 pale `--studio-beam` additive light beams sweeping from lamps above (behind the pair), a rectangular board above the
@@ -222,14 +222,14 @@ speech bubble is white (`--studio-ink`) with dark text: on phones at the bottom 
 its tail pointing up, from 720 px beside the MC's head (tail down). Without 3D a
 flat SVG of the pair (the HV's mouth follows the reaction) and a white note.
 
-Panel: a `--studio-blue` → `--studio-night` gradient under a 2 px `--studio-cyan` line; inside it the kit tokens are
-remapped (surface navy, text white, borders and inputs cyan, primary `--studio-chosen`, focus `--studio-lamp`), so
-buttons, fields and the result follow the set. Question panel: pill chips with cyan outline ("Câu i/20", "Sai w/2",
-"Cược: b xu"), a round 36 px countdown with a 3 px gold rim (red fill in the last 5 s); the question bar and the four
-answers are **hexagons** (clip-path) with a 2 px cyan edge around a `--studio-panel` fill, text centred white, the
-answer letters in gold; chosen = `--studio-chosen`, right = `--studio-right`, wrong = `--studio-wrong` (edge
-`--studio-lamp`), keyboard focus = lamp edge and lighter fill (clip-path hides outlines), 50:50-removed = invisible but
-keeping their place. Footer: "50:50" (→ "Đã dùng"), "Dừng chơi", the sound icon (cyan when on), "Câu tiếp" / "Xem kết quả".
+Panel (V26-40): the web prototype look, not the studio colours — a `--surface` sheet (max 880 px, centred) under a
+`--border` line, a scrolling body and a fixed footer row with the main action on the right. Question panel: `--brand-wash`
+pill chips ("Câu i/20", "Sai w/2", "Cược: b xu", `--fs-xs`) and an `--ink` countdown pill (`--danger` in the last 5 s);
+the question bar is a `--brand-wash` rounded card with a `--brand-line` border (Hanzi 28 px); answers are 2 × 2 pill
+buttons (min 44 px, `--border-strong` 2 px), chosen = `--brand-soft` / `--brand`, right = `--success-soft` /
+`--success`, wrong = `--danger-soft` / `--danger`, 50:50-removed = invisible but keeping their place. Footer: "50:50"
+(→ "Đã dùng"), ghost "Dừng chơi", the sound icon (`--brand` when on), "Câu tiếp" / "Xem kết quả". Rules, bet and result
+panels and the confirm dialog use the kit as everywhere else.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description.
 
