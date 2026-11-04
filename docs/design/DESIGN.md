@@ -239,11 +239,24 @@ with cyan outline ("Câu i/20", "Sai w/2", "Cược: b xu"), a round 36 px count
 last 5 s); the question bar and the four answers are **hexagons** (clip-path) with a 2 px cyan edge around a
 `--studio-panel` fill, text centred white, the answer letters in gold; chosen = `--studio-chosen`, right =
 `--studio-right`, wrong = `--studio-wrong` (edge `--studio-lamp`), keyboard focus = lamp edge and lighter fill (clip-path
-hides outlines), 50:50-removed = invisible but keeping their place. Footer: "50:50" (→ "Đã dùng"), "Dừng chơi", the sound
-icon (cyan when on), "Câu tiếp" / "Xem kết quả". Phones: max 880 px, centred. **Desktop ≥ 1024 px (V26-41):** the panel
-spans the window (side padding `clamp(24px, 5vw, 96px)`), 40 px countdown, 48 px bar with an `--fs-xl` prompt, 46 px
-answers in `--fs-lg` with 24 px hexagon points and a 24 px column gap; rules / bet / result text keeps a 960 px measure;
-from 820 px window height the bar is 72 px, the answers 64 px in `--fs-xl` and the question sits in the panel's middle.
+hides outlines), 50:50-removed = invisible but keeping their place. Footer: "Dừng chơi", the sound icon (cyan when on),
+"Câu tiếp" / "Xem kết quả". Phones: max 880 px, centred; below 720 px the counter chips (2 × 6 px padding, 4 px gaps), the
+clock and a compact "Trợ giúp" stay on one row, and on windows ≤ 700 px tall the body gaps are 4 px and the bar 42 px, so
+the four answers and the footer fit 360 × 640 without scrolling. **Desktop ≥ 1024 px (V26-41):** the panel spans the
+window (side padding `clamp(24px, 4vw, 80px)` — bar and answers ≈ 92 % of the width), 40 px countdown, 48 px bar with an
+`--fs-xl` prompt, 46 px answers in `--fs-lg` with 24 px hexagon points and a 24 px column gap; rules / bet / result text
+keeps a 960 px measure; from 820 px window height the bar is 72 px, the answers 64 px in `--fs-xl` and the question sits
+in the panel's middle.
+
+**"Trợ giúp" (V26-43):** an outline button "Trợ giúp" (44 px high) right of the clock at the top right of the question
+panel, only while a question is shown. It opens a small kit `Dialog` (440 px, light kit look like the bet confirmation, no
+X — one "Đóng" in the footer; Esc and the scrim close it too; focus on the title, back to the button on close). Body: when
+the question has ended a `--text-2` line "Chỉ dùng được trợ giúp khi câu đang hỏi chưa được trả lời."; then one card
+button per lifeline in §7 order — name bold `--fs-md`, description `--fs-sm` `--text-2` under it, and a state pill on the
+right: "Còn" (`--success-soft` / `--success-text`) or "Đã dùng" (`--bg-sunk` / `--text-2`); 2 px `--border-strong` edge,
+hover `--primary` / `--primary-wash`, disabled `--surface-2`. A skipped question shows "Bỏ qua" in gold before the word
+line (like "Hết giờ!") with the right answer green and the HV's figure calm (neutral face); "Ôn lại từ trong lượt" marks
+it with a plain "Bỏ qua" chip after the "Sai" words.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description.
 

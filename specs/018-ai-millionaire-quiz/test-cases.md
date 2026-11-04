@@ -37,7 +37,8 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   "Đặt cược" → "Xác nhận cược".
 - **Đồng hồ máy chủ:** `POST /api/dev/clock {"advanceMs":<ms>}`, `DELETE /api/dev/clock`. 32 giây = 32.000 ms; 60 phút = 3.600.000 ms.
   Đồng hồ thiết bị: `page.clock`. Trạng thái S25: `[data-quiz-state]` (JSON `panel` = `rules|bet|question|result`, `roundId`, `i`, `wrong`,
-  `status`, `remainingMs`, `scene` = `loading|3d|2d|still`, `fps`); bong bóng MC là phần tử `role="status"` tên "Lời MC".
+  `status`, `skipUsed`, `fiftyUsed`, `mood`, `remainingMs`, `scene` = `loading|3d|2d|still`, `fps`); bong bóng MC là phần tử `role="status"` tên "Lời MC".
+- **Trợ giúp (V26-43):** "dùng 50:50" / "bỏ qua câu" = bấm nút "Trợ giúp" (góc trên bên phải bảng câu hỏi) → trong hộp "Trợ giúp" bấm mục "50:50" / "Bỏ qua câu hỏi" (mỗi mục là nút có tên "{tên}. {mô tả} {Còn|Đã dùng}", `data-lifeline=fifty|skip`). API: `POST /api/game/quiz/rounds/<id>/skip {"i":<chỉ số câu>}` (như `…/fifty`).
   Vùng `section[aria-label="Trường quay"]` mang `data-hv-figure` / `data-mc-figure` (mô tả nhân vật của 011) cho TC-039, TC-040.
   Âm đã phát: `window.__quizSound` (mảng tên `music`, `right`, `wrong`, `timeout`, `tick`, `win`, `lose`).
 - **API:** `GET /api/game/quiz` (lobby; `?open=1` khi S25 mở — tính là thao tác), `GET /api/game/quiz/status`, `POST /api/game/quiz/rounds

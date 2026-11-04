@@ -1,5 +1,44 @@
 # Progress — 018 AI là triệu phú
 
+## Handoff 2026-11-04 (2) — /module 018 V26-43 (implementer)
+- Status: 018 implementing, 23/23 tasks   Branch: develop @ 5904254 (+ T023 docs commit)
+- Done this session: re-approved spec (V26-43) → lean plan rows REQ-16 / REQ-17 / AC-6.5, T019 – T023, test-cases.md 122 TC
+  (TC-105 – TC-122 new; TC-041, 043, 053, 054, 056, 102, 103 reworded for the popup), all 99 AC covered.
+  - T019 shared (test-first, seen failing 6 ×): rules step 7 "Trợ giúp", `MC_LINES.skip`, `QUIZ_LIFELINES`, help / skip
+    messages, `quizSkipRequestSchema`, view `skipUsed`, `graded.result: 'skipped'`, review `skipped`, `endReason: 'notEnough'`.
+  - T020 API: `POST /api/game/quiz/rounds/:id/skip {i}` — once per round, only the open question within 32 s (time advanced
+    first: a late skip is a timeout and the lifeline stays unused), idempotent under CAS; skipped = neither right nor wrong;
+    question 20 (graded or skipped) ends the round won with ≥ 18 right, else lost `notEnough` (AC-10.7); review wrong →
+    skipped → right; log `quiz.skip`.
+  - T021 web: `HelpDialog.tsx` (kit Dialog, focus on title, "Đóng" / Esc / scrim), "Trợ giúp" right of the clock (50:50
+    left the footer), popup hides at 0 s / on grading (derived, AC-16.5), "Bỏ qua" in the bar and the review, calm figure
+    on a skip, "Chưa bỏ qua được câu hỏi. Vui lòng thử lại."; phone row kept on one line, short-phone spacing.
+  - T022 AC-6.5: built in V26-41; margin now `clamp(24px, 4vw, 80px)` → bar / answers 92 % wide at 1280 and 1920.
+  - Lint fix: 4 errors in `features/quiz` (3 older: impure `performance.now()` in render, `MC_FIGURE` exported from a
+    component file, ref written before declared). **Correction:** earlier handoffs said "lint 0 errors in our paths" — the
+    grep used `/` while ESLint prints `\` on Windows, so these were missed; now `run lint` shows 0 errors in apps/ packages/.
+- Evidence (this session):
+  - `run test`: 1714 passed, 1 failed — the same pre-existing `packages/shared/src/api/session.test.ts` (uncommitted work of
+    another session, not touched).
+  - `run typecheck` clean; `run lint` 0 errors outside the untracked `combine-module-test/`, `.playwright-mcp/`,
+    `last-test-results/`; `run build` ok; `run test:e2e` 10 passed.
+  - Hermetic server API walk (scratch script): 19 / 19 — skip → skipped / skipUsed / wrong unchanged, answer to a skipped
+    question ignored, skip + 19 right = won 19/20 +150, skip + 2 wrong → active until q20 then lost `notEnough` balance kept,
+    second / future / ended skip refused, review WWWSR, 31.5 s skip ok / 32.5 s timeout with skip unused, 5 parallel skips
+    = one, malformed id 404.
+  - Chromium UI walk at 360×640, 390×844, 1280×720: 21 / 21 each — step 7 text, no button on bet panel, button top right
+    ≥ 44 px, focus on title, items + "Còn", clock running while open, Esc → focus back, skip → "Bỏ qua" + MC line + green
+    answer + "Sai 0/2", closed note + both disabled, next question skip disabled, 50:50 hides 2 + MC line, popup closes at
+    0 s with "Hết giờ!", no horizontal scroll, panel body 0 px overflow.
+- Notes for QA (`/test-module 018`): see "Trợ giúp (V26-43)" in test-cases.md (button → item; `…/skip` API). The dev
+  session `POST /api/dev/session {"role":"HV"}` reuses one HV — quit its open round between cases or create HVs via GV.
+- Next: `/test-module 018` trong phiên mới (agent QA, Playwright MCP)
+- Blockers / questions:
+  - As before: 017 spec text for 018's button / tx kinds; official name; the hourly-reopen open question.
+  - 018 entry ACs still say S22 (AC-1.1, 1.2, 1.6, 1.7, 3.6, 10.6); 019 (Giải trí, awaiting approval) replaces S22 — reword
+    at 018's next spec change.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/quiz.test.ts
+
 ## Handoff 2026-11-04 — /module 018 (implementer)
 - Status: 018 implementing, 18/18 tasks   Branch: develop @ 03fffc2 (+ T018 docs commit)
 - Done this session: T001 – T018 — lean plan, tasks, test-cases.md (104 TC, 85/85 AC), shared contracts and wallet transitions
