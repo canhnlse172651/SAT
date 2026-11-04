@@ -2,7 +2,7 @@
 id: 018
 slug: ai-millionaire-quiz
 title: AI millionaire quiz game
-status: tasked
+status: implementing
 branch: feat/018-ai-millionaire-quiz
 created: 2026-11-04
 updated: 2026-11-04
