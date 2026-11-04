@@ -44,7 +44,8 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const quit = useQuizStore((s) => s.quit);
   const showResult = useQuizStore((s) => s.showResult);
   const [quitOpen, setQuitOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
+  /** The popup was opened for this question (key), and whether the question was still open then (AC-16.4, AC-16.5). */
+  const [help, setHelp] = useState<{ key: string; whileOpen: boolean } | null>(null);
   const q = round?.question;
   const graded = q?.graded ?? null;
   const left = useSecondsLeft(q?.remainingMs ?? null, receivedAt);
@@ -52,6 +53,10 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const asked = useRef('');
 
   const open = round?.status === 'active' && !!q && !graded && !q.pendingAudio;
+  // AC-16.5: opened on an open question, the popup closes when its clock reaches 0 (or it is graded); a new question closes it
+  const qKey = `${round?.roundId}-${round?.i}`;
+  const helpOpen =
+    help !== null && help.key === qKey && (!help.whileOpen || (open && left !== 0));
   const locked = !open || pending !== null || quitOpen || helpOpen;
 
   // AC-5.5: a listening question plays its word; not playable within 2 s → asked by meaning, its 30 s start then
@@ -63,11 +68,6 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
     if (!sound || !q.prompt.audioUrl) void ready(false);
     else void playAudio(q.prompt.audioUrl).then((ok) => ready(ok));
   }, [round, q, sound, ready]);
-
-  // AC-16.5: the clock reaching 0 closes the popup without using anything
-  useEffect(() => {
-    if (helpOpen && open && left === 0) setHelpOpen(false);
-  }, [helpOpen, open, left]);
 
   // AC-7.4: at 0 the device reports the timeout; the system grades it (retried while the system says "not yet")
   useEffect(() => {
@@ -135,7 +135,7 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
               variant="outline"
               className="quiz-help-button"
               aria-haspopup="dialog"
-              onClick={() => setHelpOpen(true)}
+              onClick={() => setHelp({ key: qKey, whileOpen: open })}
             >
               {QUIZ_MESSAGES.helpTitle}
             </Button>
@@ -250,9 +250,9 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
         used={{ fifty: round.fiftyUsed, skip: round.skipUsed }}
         closed={!open}
         busy={pending !== null}
-        onClose={() => setHelpOpen(false)}
+        onClose={() => setHelp(null)}
         onUse={(id: QuizLifeline) => {
-          setHelpOpen(false);
+          setHelp(null);
           void (id === 'fifty' ? fifty() : skip());
         }}
       />

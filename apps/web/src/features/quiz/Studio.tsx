@@ -1,6 +1,4 @@
 import {
-  DEFAULT_FIGURE,
-  type DrawableFigure,
   QUIZ_MESSAGES,
   QUIZ_NAME_ZH,
   describeFigure,
@@ -10,22 +8,8 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import { canWebGL } from '../chibi/webgl';
 import type { ChibiMood } from '../chibi/figure';
+import { MC_FIGURE } from './mc-figure';
 import type { StudioHandle } from './studio-scene';
-
-/** §7 "MC": the same fixed figure for every HV and workspace, built from 011 parts; nobody can change it (AC-6.2). */
-export const MC_FIGURE: DrawableFigure = {
-  ...DEFAULT_FIGURE,
-  base: 'male',
-  skin: 'light',
-  hair: 'side',
-  hairColor: 'black',
-  hat: 'none',
-  top: 'vest',
-  bottom: 'pants',
-  outfit: 'none',
-  accessory: 'tie',
-  shoes: 'leather',
-};
 
 export type SceneState = 'loading' | '3d' | '2d' | 'still';
 
@@ -92,6 +76,8 @@ export function Studio({
   const [slow, setSlow] = useState(false);
   const player = useMemo(() => drawableOf(figure), [figure]);
   const still = reduced || slow;
+  // read by the lazily mounted scene; kept current by the effect below
+  const moodRef = useRef(mood);
 
   useEffect(() => {
     const el = host.current;
@@ -130,7 +116,6 @@ export function Studio({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [player, failed]);
 
-  const moodRef = useRef(mood);
   useEffect(() => {
     moodRef.current = mood;
     handle.current?.setMood(mood);
