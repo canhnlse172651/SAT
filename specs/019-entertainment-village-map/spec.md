@@ -2,7 +2,7 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ làng 3D và sảnh chờ
-status: tasked
+status: implementing
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
 updated: 2026-11-04

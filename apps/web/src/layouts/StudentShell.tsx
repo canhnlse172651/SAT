@@ -14,6 +14,8 @@ const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[]
   { label: 'Lớp của tôi', to: '/hv', end: true, icon: 'home' },
   { label: 'Bài thi', to: '/hv/bai-thi', end: false, icon: 'grade' },
   { label: 'Tự học', to: '/tu-hoc', end: false, icon: 'thOpen' },
+  // 019 AC-1.1: right after "Tự học"; opens the full-window S26 map
+  { label: 'Giải trí', to: '/giai-tri', end: false, icon: 'map' },
   { label: 'Xếp hạng', to: '/hv/xep-hang', end: false, icon: 'trophy' },
   { label: 'Tài khoản', to: '/hv/ho-so', end: false, icon: 'acct' },
 ];

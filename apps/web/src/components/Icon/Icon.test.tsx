@@ -39,4 +39,10 @@ describe('Icon', () => {
     const { container } = render(<Icon name="cart" />);
     expect(container.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS.cart);
   });
+
+  it('[019:AC-1.1] has the map icon of the HV tab "Giải trí"', () => {
+    const { container } = render(<Icon name="map" />);
+    expect(container.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS.map);
+    expect(ICON_PATHS.map).toMatch(/^M/);
+  });
 });

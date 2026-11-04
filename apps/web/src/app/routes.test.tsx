@@ -125,14 +125,14 @@ describe('shells', () => {
     expect(await screen.findByRole('main')).toHaveAttribute('tabindex', '0');
   });
 
-  it('StudentShell lists the tab bar in order', async () => {
+  it('[019:AC-1.1] StudentShell lists the tab bar in order', async () => {
     open('/hv', hv);
     const nav = await screen.findByRole('navigation', { name: 'Thanh tab' });
     expect(
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Lớp của tôi', 'Bài thi', 'Tự học', 'Xếp hạng', 'Tài khoản']);
+    ).toEqual(['Lớp của tôi', 'Bài thi', 'Tự học', 'Giải trí', 'Xếp hạng', 'Tài khoản']);
     expect(screen.getByRole('heading', { level: 1, name: 'Lớp của tôi' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
   });

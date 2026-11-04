@@ -54,6 +54,8 @@ export const ICON_PATHS = {
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   /** 017 V26-33: the Store entry in the HV header. */
   cart: 'M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6M9.5 19.5h.01M17 19.5h.01',
+  // 019 HV tab "Giải trí": a folded map
+  map: 'M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11V20',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
