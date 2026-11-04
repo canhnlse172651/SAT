@@ -22,7 +22,7 @@
     <h1>AI là triệu phú</h1>
     <p class="lede">Trò chơi đố vui 20 câu tiếng Trung trong khu Tự học: học viên đọc thể lệ từng bước, đặt cược xu của ví 017, trả lời trong trường quay 3D cùng MC chibi; sai câu thứ 3 là thua mất cược, đúng ít nhất 18/20 câu thắng gấp 3.</p>
     <div class="meta">
-      <span class="pill status">draft</span>
+      <span class="pill status">clarified</span>
       <span class="pill">Feature 018</span>
       <span class="pill">Cập nhật 2026-11-04</span>
       <a class="pill" href="spec.md">spec.md (bản kiểm tra máy)</a>
@@ -39,7 +39,7 @@
     <section class="doc" id="summary">
       <h2>1. Summary <span class="vi">Tổng quan</span></h2>
       <p>Từ V26-25 / V26-33 Học viên (HV) kiếm <b>xu</b> bằng trò chạy 3D của module <a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a> (tối đa 300 xu mỗi ngày) và tiêu xu ở Cửa hàng, nhưng ngoài trò chạy HV chưa có cách nào khác dùng xu gắn với việc luyện tiếng Trung. Stakeholder yêu cầu (canh, 2026-11-04): "làm thêm game 'AI là triệu phú'. UI 3D … phần trên chiếm diện tích 6/10, phần dưới chiếm diện tích 4/10 … nhân vật chibi người chơi và nhân vật chibi MC đang ngồi với nhau … 20 câu hỏi … thể lệ luật chơi … từng step … confirm đặt cược xu … x3 số xu cược …".</p>
-      <p>Module 018 định nghĩa trò chơi đố vui <b>"AI là triệu phú"</b> trong khu <b>Tự học</b> (chỉ HV, không phụ thuộc lớp), theo kiểu chương trình truyền hình cùng tên <span class="nc">[NEEDS CLARIFICATION: tên / nhãn hiệu — Q-1]</span>. Mở từ S22 (017), HV đi qua <b>thể lệ 8 bước</b>, <b>đặt cược xu</b> và xác nhận, rồi trả lời <b>20 câu</b> (từ vựng "Đã xuất bản" của một cấp HSK trong Kho tự học — <a class="chip mod" href="../016-content-library/spec.html">016</a>), mỗi câu <b>4 đáp án A – D</b>, <b>30 giây</b>, một lần <b>"50:50"</b> mỗi lượt. <b>Sai câu thứ 3 là thua ngay và mất toàn bộ xu cược; hết 20 câu với ít nhất 18 câu đúng là thắng và nhận 3 lần số xu cược.</b> Màn hình mới <a class="chip screen" href="../screen-flow-design.html#S25">S25</a> toàn cửa sổ: <b>60% trên</b> là trường quay 3D với nhân vật chibi của HV (<a class="chip mod" href="../011-student-profile/spec.html">011</a>) và MC chibi ngồi cùng nhau; <b>40% dưới</b> là bảng câu hỏi. Giao diện theo khái niệm và bố cục của ảnh tham khảo nhưng dùng hệ thiết kế hiện có của web.</p>
+      <p>Module 018 định nghĩa trò chơi đố vui <b>"AI là triệu phú"</b> trong khu <b>Tự học</b> (chỉ HV, không phụ thuộc lớp), theo kiểu chương trình truyền hình cùng tên. <b>"AI là triệu phú" là tên tạm</b> cho xây dựng và QA; tên chính thức chốt trước khi lên production (điều kiện phát hành ở §12) và đổi tên không làm sai lịch sử xu (<span class="chip ac">AC-12.6</span>). Mở từ S22 (017), HV đi qua <b>thể lệ 8 bước</b>, <b>đặt cược xu</b> và xác nhận, rồi trả lời <b>20 câu</b> (từ vựng "Đã xuất bản" của một cấp HSK trong Kho tự học — <a class="chip mod" href="../016-content-library/spec.html">016</a>), mỗi câu <b>4 đáp án A – D</b>, <b>30 giây</b>, một lần <b>"50:50"</b> mỗi lượt. <b>Sai câu thứ 3 là thua ngay và mất toàn bộ xu cược; hết 20 câu với ít nhất 18 câu đúng là thắng và nhận 3 lần số xu cược.</b> Màn hình mới <a class="chip screen" href="../screen-flow-design.html#S25">S25</a> toàn cửa sổ: <b>60% trên</b> là trường quay 3D với nhân vật chibi của HV (<a class="chip mod" href="../011-student-profile/spec.html">011</a>) và MC chibi ngồi cùng nhau; <b>40% dưới</b> là bảng câu hỏi. Giao diện theo khái niệm và bố cục của ảnh tham khảo nhưng dùng hệ thiết kế hiện có của web.</p>
       <div class="callout note"><b>Quyết định V26-34 (2026-11-04):</b> (1) được sai tối đa 2 câu, câu sai thứ 3 thua ngay mất toàn bộ cược; ≥ 18/20 đúng thắng 3 × cược; (2) không giới hạn mức cược hay số lượt, tiền thắng không tính vào giới hạn 300 xu / ngày của 017; (3) giữ đồng hồ 30 giây, "50:50" một lần, nút âm thanh — bỏ hỏi khán giả, gọi điện, bảng "Lấy"; (4) module riêng 018 phụ thuộc 017, 011, 016.</div>
       <h4>Mục tiêu &amp; chỉ số thành công</h4>
       <div class="table-wrap"><table>
@@ -50,7 +50,7 @@
           <tr><td>Thể lệ dễ hiểu</td><td>Tỷ lệ HV trả lời đúng "Sai câu thứ mấy thì thua?" và "Thắng nhận bao nhiêu?" ngay sau khi đi hết thể lệ, trong kiểm thử khả dụng</td><td>≥ 9/10 HV</td></tr>
           <tr><td>Ví xu đúng</td><td>Số lần số dư âm, cược bị trừ hai lần, tiền thắng cộng hai lần hoặc cộng cho lượt thua</td><td>0 (AC-4.6, AC-10.2, AC-12.3, NFR-5)</td></tr>
           <tr><td>Không lộ đáp án</td><td>Số câu có đáp án đúng được gửi tới thiết bị trước khi HV trả lời hoặc hết giờ</td><td>0 (AC-8.1, NFR-6)</td></tr>
-          <tr><td>Theo dõi kinh tế xu</td><td>Trung vị xu ròng (thắng − cược) mỗi HV mỗi tuần từ 018, báo cáo hằng tuần trong 8 tuần đầu</td><td>được báo cáo 8/8 tuần; ngưỡng xem xét lại &gt; 2.100 xu / HV / tuần — xem Q-2</td></tr>
+          <tr><td>Theo dõi kinh tế xu (không giới hạn cược được chấp nhận — Q-2)</td><td>Trung vị xu ròng (tổng thắng − tổng cược) từ 018 mỗi HV có chơi trong tuần, báo cáo hằng tuần trong 8 tuần đầu sau phát hành</td><td>được báo cáo 8/8 tuần; trung vị &gt; 2.100 xu / HV / tuần → người duyệt xem lại luật cược; MVP không có biện pháp hạn chế</td></tr>
           <tr><td>Chạy mượt trên điện thoại tầm trung</td><td>Trung vị khung hình/giây của trường quay 3D trên thiết bị tham chiếu</td><td>≥ 30 (NFR-3)</td></tr>
           <tr><td>Riêng tư</td><td>Số trường lượt, cược, kết quả của một HV gửi tới thiết bị của HV khác hoặc GV</td><td>0 (NFR-9)</td></tr>
         </tbody>
@@ -202,14 +202,14 @@ sequenceDiagram
           <div class="fact"><span class="k">Tác nhân</span>Học viên, Hệ thống</div>
           <div class="fact"><span class="k">Kích hoạt</span>Đóng thẻ, quay lại, mất mạng, khóa máy, hoặc "Dừng chơi"</div>
           <div class="fact"><span class="k">Điều kiện trước</span>Lượt đang diễn ra</div>
-          <div class="fact"><span class="k">Kết quả</span>Chơi tiếp trong 60 phút, hoặc thua</div>
+          <div class="fact"><span class="k">Kết quả</span>Chơi tiếp trong vòng 60 phút từ thao tác cuối, hoặc thua</div>
         </div>
         <figure class="diagram">
 <pre class="mermaid">
 flowchart LR
   A["Lượt đang diễn ra"] -- "HV rời S25" --> B["Đồng hồ câu đang hỏi vẫn chạy"]
-  B --> C{"Mở lại S25 trong 60 phút?"}
-  C -- "Có" --> D["Đúng trạng thái hiện tại của lượt"]
+  B --> C{"Mở lại S25 trong 60 phút từ thao tác cuối?"}
+  C -- "Có" --> D["Đúng trạng thái hiện tại của lượt · tính lại 60 phút"]
   C -- "Không" --> E(["Thua · không hoàn xu"])
   A -- "Dừng chơi + xác nhận" --> E
   E --> F["Lần mở sau: bảng Kết quả một lần"]
@@ -221,7 +221,7 @@ flowchart LR
           <tbody>
             <tr><td class="id">1</td><td>HV</td><td>Rời S25 giữa lượt</td><td>Giữ lượt, câu đang hỏi hết giờ thì sai, không có câu mới</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a> <a class="chip screen" href="../screen-flow-design.html#S22">S22</a></td><td><span class="chip ac">AC-11.3</span> <span class="chip ac">AC-1.6</span></td></tr>
             <tr><td class="id">2</td><td>HV</td><td>Mở lại S25 (bất kỳ thiết bị)</td><td>Không qua thể lệ / đặt cược, mở đúng trạng thái, MC "Chơi tiếp"</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-11.4</span></td></tr>
-            <tr><td class="id">3</td><td>Hệ thống</td><td>Quá 60 phút từ lúc cược</td><td>Kết thúc lượt là thua</td><td>—</td><td><span class="chip ac">AC-11.5</span></td></tr>
+            <tr><td class="id">3</td><td>Hệ thống</td><td>60 phút liên tục không có thao tác của HV (cược, trả lời, "50:50", "Câu tiếp", mở / mở lại S25)</td><td>Kết thúc lượt là thua; mỗi thao tác tính lại 60 phút</td><td>—</td><td><span class="chip ac">AC-11.5</span> <span class="chip ac">AC-11.8</span></td></tr>
             <tr><td class="id">4</td><td>HV</td><td>Mở S25 sau khi lượt kết thúc lúc vắng mặt</td><td>Bảng "Kết quả" một lần kèm "Lượt chơi này đã kết thúc khi bạn không ở trong trò chơi."</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-11.6</span></td></tr>
             <tr><td class="id">5</td><td>HV</td><td>"Dừng chơi" → xác nhận</td><td>Thua, bảng "Kết quả"</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-11.1</span> <span class="chip ac">AC-11.2</span></td></tr>
           </tbody>
@@ -399,11 +399,12 @@ flowchart LR
           <tbody>
             <tr id="AC-11.1"><td class="id">AC-11.1</td><td class="ears">WHEN HV chọn "Dừng chơi" trong lượt đang diễn ra THE SYSTEM SHALL hỏi "Dừng chơi? Bạn sẽ thua lượt này và mất {b} xu đã cược." với nút "Ở lại" (mặc định, đóng hộp) và "Dừng chơi", trong khi đồng hồ của câu đang hỏi vẫn chạy.</td></tr>
             <tr id="AC-11.2"><td class="id">AC-11.2</td><td class="ears">WHEN HV xác nhận "Dừng chơi" THE SYSTEM SHALL kết thúc lượt là thua, không hoàn lại xu cược và hiển thị bảng "Kết quả" theo AC-10.4 và AC-10.5.</td></tr>
-            <tr id="AC-11.3"><td class="id">AC-11.3</td><td class="ears">WHILE một lượt đang diễn ra mà HV không ở S25 (dùng thao tác quay lại, đóng thẻ, đóng trình duyệt, khóa màn hình hoặc mất kết nối) THE SYSTEM SHALL giữ lượt đang diễn ra, tiếp tục tính giờ của câu đang hỏi theo AC-8.2 và chấm câu đó là hết giờ khi quá thời gian, nhưng không đưa ra câu kế tiếp cho tới khi HV chọn "Câu tiếp".</td></tr>
+            <tr id="AC-11.3"><td class="id">AC-11.3</td><td class="ears">WHILE một lượt đang diễn ra mà HV không ở S25 (dùng thao tác quay lại, đóng thẻ, đóng trình duyệt, khóa màn hình hoặc mất kết nối) THE SYSTEM SHALL giữ lượt đang diễn ra cho tới khi lượt kết thúc theo AC-11.5, tiếp tục tính giờ của câu đang hỏi theo thời gian của hệ thống (AC-8.2) trong suốt lúc HV vắng mặt và chấm câu đó là hết giờ (sai) khi quá thời gian, nhưng không đưa ra câu kế tiếp cho tới khi HV chọn "Câu tiếp".</td></tr>
             <tr id="AC-11.4"><td class="id">AC-11.4</td><td class="ears">WHEN HV mở S25 trên bất kỳ thiết bị nào (từ S22, đường dẫn trực tiếp hoặc sau khi đăng nhập) khi HV có một lượt đang diễn ra THE SYSTEM SHALL không hiển thị bảng "Thể lệ" hay "Đặt cược" mà mở đúng trạng thái hiện tại của lượt — câu đang hỏi với thời gian còn lại theo thời gian của hệ thống, hoặc câu đã chấm kèm "Câu tiếp" hay "Xem kết quả" — và MC nói lời thoại "Chơi tiếp" (§7).</td></tr>
-            <tr id="AC-11.5"><td class="id">AC-11.5</td><td class="ears">IF một lượt chưa kết thúc sau 60 phút kể từ lúc đặt cược THEN THE SYSTEM SHALL kết thúc lượt là thua và không hoàn lại xu cược.</td></tr>
+            <tr id="AC-11.5"><td class="id">AC-11.5</td><td class="ears">IF một lượt đang diễn ra trải qua 60 phút liên tục (theo thời gian của hệ thống) không có thao tác nào của HV trong lượt (AC-11.8) THEN THE SYSTEM SHALL kết thúc lượt là thua tại mốc 60 phút sau thao tác cuối, không hoàn lại xu cược, và không cho lượt tiếp tục khi HV mở S25 sau mốc đó.</td></tr>
             <tr id="AC-11.6"><td class="id">AC-11.6</td><td class="ears">WHEN HV mở S25 lần đầu sau khi một lượt của HV đã kết thúc trong lúc HV không ở S25 (theo AC-11.3 hoặc AC-11.5) mà HV chưa xem kết quả của lượt đó THE SYSTEM SHALL hiển thị bảng "Kết quả" của lượt đó một lần (AC-10.3 hoặc AC-10.4) kèm dòng "Lượt chơi này đã kết thúc khi bạn không ở trong trò chơi."</td></tr>
             <tr id="AC-11.7"><td class="id">AC-11.7</td><td class="ears">IF HV xác nhận cược khi HV đã có một lượt đang diễn ra (mở ở thiết bị hoặc thẻ khác) THEN THE SYSTEM SHALL không trừ xu, không bắt đầu lượt mới, hiển thị "Bạn đang có một lượt chơi chưa kết thúc." và mở lượt đang diễn ra theo AC-11.4.</td></tr>
+            <tr id="AC-11.8"><td class="id">AC-11.8</td><td class="ears">WHEN hệ thống nhận một thao tác của HV trong lượt đang diễn ra — đặt cược thành công (bắt đầu lượt), chọn đáp án (kể cả "Thử lại" gửi lại đáp án), dùng "50:50", chọn "Câu tiếp", hoặc mở / mở lại S25 khi lượt đó đang diễn ra (AC-11.4) — THE SYSTEM SHALL tính lại 60 phút của AC-11.5 từ thời điểm hệ thống nhận thao tác đó, không phụ thuộc thời điểm đặt cược hay tổng thời gian của lượt.</td></tr>
           </tbody>
         </table>
       </div>
@@ -415,10 +416,11 @@ flowchart LR
         <table>
           <tbody>
             <tr id="AC-12.1"><td class="id">AC-12.1</td><td class="ears">THE SYSTEM SHALL ghi mỗi lần đặt cược thành công là một giao dịch xu loại "Cược AI là triệu phú" với "−{b} xu" và mỗi lượt thắng là một giao dịch loại "Thắng AI là triệu phú" với "+{3 × b} xu", hiển thị trong "Lịch sử xu" của S22 (017) cùng thời điểm "dd/MM/yyyy HH:mm" giờ Việt Nam và "Số dư {n} xu" sau giao dịch, còn lượt thua không thêm giao dịch nào.</td></tr>
-            <tr id="AC-12.2"><td class="id">AC-12.2</td><td class="ears">THE SYSTEM SHALL không tính xu cược hay xu thắng của AI là triệu phú vào số xu "Hôm nay: {x}/300 xu" và giới hạn 300 xu mỗi ngày của trò chạy (017), và không giới hạn số xu cược (ngoài số dư) hay số lượt mỗi ngày <span class="nc">[NEEDS CLARIFICATION: Cược toàn bộ số dư và thắng liên tiếp nhân số xu lên 3 lần mỗi lượt (300 → 8.100 xu sau 3 lượt thắng, đủ mua mọi món "Cao cấp" của 017 trong một buổi tối), trái với mục tiêu "Cao cấp cần nhiều tuần chơi" của 017. Giữ đúng quyết định "không giới hạn" (đề xuất), hay thêm một giới hạn, ví dụ tối đa 1.000 xu thắng ròng mỗi ngày?]</span>.</td></tr>
+            <tr id="AC-12.2"><td class="id">AC-12.2</td><td class="ears">THE SYSTEM SHALL không tính xu cược hay xu thắng của AI là triệu phú vào số xu "Hôm nay: {x}/300 xu" và giới hạn 300 xu mỗi ngày của trò chạy (017), và không giới hạn số xu cược (ngoài số dư), số xu thắng hay số lượt mỗi ngày.</td></tr>
             <tr id="AC-12.3"><td class="id">AC-12.3</td><td class="ears">WHEN đặt cược, cộng tiền thắng, mua món ở Cửa hàng (017) hoặc cộng xu từ trò chạy (017) của cùng một HV xảy ra gần như cùng lúc THE SYSTEM SHALL áp dụng mỗi thao tác đúng một lần, không bao giờ để số dư âm, và số dư sau cùng bằng số dư trước cộng mọi khoản được cộng trừ mọi khoản bị trừ.</td></tr>
             <tr id="AC-12.4"><td class="id">AC-12.4</td><td class="ears">WHEN số dư thay đổi vì AI là triệu phú THE SYSTEM SHALL hiển thị số dư mới trên S25 ngay sau khi thao tác hoàn tất và trên S22, S24 cùng mọi thiết bị khác của HV ở lần mở hoặc tải lại kế tiếp, cùng định dạng "{n} xu" với dấu chấm phân cách hàng nghìn.</td></tr>
             <tr id="AC-12.5"><td class="id">AC-12.5</td><td class="ears">THE SYSTEM SHALL không cung cấp cho HV hay GV cách hủy cược, hoàn xu cược, đổi số xu cược sau khi xác nhận hay chuyển xu thắng cho người khác.</td></tr>
+            <tr id="AC-12.6"><td class="id">AC-12.6</td><td class="ears">WHEN tên trò chơi "AI là triệu phú" (tên tạm — §10) được đổi trong một bản phát hành mới THE SYSTEM SHALL hiển thị trong "Lịch sử xu" mọi giao dịch cược và thắng của trò chơi đã có từ trước (kể cả của các lượt trước bản phát hành đó) với tên mới — "Cược {tên mới}", "Thắng {tên mới}" — và giữ nguyên số xu, thời điểm và "Số dư {n} xu" của từng dòng.</td></tr>
           </tbody>
         </table>
       </div>
@@ -461,7 +463,7 @@ flowchart LR
             <tr id="AC-15.1"><td class="id">AC-15.1</td><td class="ears">THE SYSTEM SHALL chỉ hiển thị lượt chơi, số xu cược, câu trả lời và kết quả AI là triệu phú của một HV cho chính HV đó.</td></tr>
             <tr id="AC-15.2"><td class="id">AC-15.2</td><td class="ears">THE SYSTEM SHALL không hiển thị lượt chơi, cược hay kết quả AI là triệu phú của HV trên bất kỳ màn hình GV nào, trên S09 hay S12, và không dùng chúng trong Điểm xếp hạng (008), tiến độ hay dashboard (009).</td></tr>
             <tr id="AC-15.3"><td class="id">AC-15.3</td><td class="ears">IF một yêu cầu xem hoặc thao tác chỉ tới lượt AI là triệu phú của HV khác, của workspace khác hoặc không tồn tại THEN THE SYSTEM SHALL không thực hiện và trả lời giống hệt nhau cho mọi trường hợp đó như A05 "Không tìm thấy nội dung bạn yêu cầu."</td></tr>
-            <tr id="AC-15.4"><td class="id">AC-15.4</td><td class="ears">WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên các lượt đã kết thúc và giao dịch của HV, và vẫn kết thúc lượt đang diễn ra theo AC-11.5.</td></tr>
+            <tr id="AC-15.4"><td class="id">AC-15.4</td><td class="ears">WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên các lượt đã kết thúc và giao dịch của HV, và vẫn kết thúc lượt đang diễn ra là thua 60 phút sau thao tác cuối của HV theo AC-11.5.</td></tr>
             <tr id="AC-15.5"><td class="id">AC-15.5</td><td class="ears">WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL xóa vĩnh viễn mọi lượt AI là triệu phú của HV (cùng ví và giao dịch theo 017 AC-11.5) trong vòng 24 giờ.</td></tr>
           </tbody>
         </table>
@@ -482,7 +484,7 @@ flowchart LR
           <tr><td class="id">BR-6</td><td>Xu cược và xu thắng không tính vào giới hạn 300 xu / ngày của trò chạy 017.</td><td><span class="chip ac">AC-12.2</span></td></tr>
           <tr><td class="id">BR-7</td><td>Nhiều nhất một lượt đang diễn ra mỗi HV; trừ cược và bắt đầu lượt trong cùng một thao tác.</td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-4.6</span> <span class="chip ac">AC-11.7</span></td></tr>
           <tr><td class="id">BR-8</td><td>"50:50" một lần mỗi lượt, ẩn 2 đáp án sai, đồng hồ không dừng.</td><td><span class="chip ac">AC-9.1</span> <span class="chip ac">AC-9.2</span> <span class="chip ac">AC-9.3</span></td></tr>
-          <tr><td class="id">BR-9</td><td>Lượt chưa kết thúc sau 60 phút kể từ lúc cược = thua.</td><td><span class="chip ac">AC-11.5</span></td></tr>
+          <tr><td class="id">BR-9</td><td>Lượt đang diễn ra mà 60 phút liên tục không có thao tác nào của HV trong lượt = thua; mỗi thao tác (cược, trả lời, "50:50", "Câu tiếp", mở / mở lại S25) tính lại 60 phút.</td><td><span class="chip ac">AC-11.5</span> <span class="chip ac">AC-11.8</span></td></tr>
           <tr><td class="id">BR-10</td><td>Cấp HSK chơi được khi có ≥ 20 từ "Đã xuất bản".</td><td><span class="chip ac">AC-3.2</span></td></tr>
         </tbody>
       </table></div>
@@ -508,7 +510,7 @@ stateDiagram-v2
   DangDienRa --> Thang: Câu 20 chấm xong, sai tối đa 2
   DangDienRa --> Thua: Sai câu thứ 3
   DangDienRa --> Thua: Dừng chơi
-  DangDienRa --> Thua: Quá 60 phút
+  DangDienRa --> Thua: 60 phút không thao tác
   Thang --> [*]
   Thua --> [*]
 </pre>
@@ -519,7 +521,7 @@ stateDiagram-v2
         <tbody>
           <tr><td>Đang diễn ra</td><td>Đã trừ cược, đang trả lời</td><td>Trả lời, "50:50", "Câu tiếp", "Dừng chơi", rời đi và chơi tiếp</td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-11.4</span></td></tr>
           <tr><td>Thắng</td><td>Hết 20 câu, ≤ 2 sai</td><td>Xem kết quả, "Chơi lại"</td><td><span class="chip ac">AC-10.2</span> <span class="chip ac">AC-10.3</span></td></tr>
-          <tr><td>Thua</td><td>Sai câu thứ 3, "Dừng chơi" hoặc quá 60 phút</td><td>Xem kết quả, "Chơi lại"</td><td><span class="chip ac">AC-10.1</span> <span class="chip ac">AC-11.2</span> <span class="chip ac">AC-11.5</span></td></tr>
+          <tr><td>Thua</td><td>Sai câu thứ 3, "Dừng chơi" hoặc 60 phút không thao tác</td><td>Xem kết quả, "Chơi lại"</td><td><span class="chip ac">AC-10.1</span> <span class="chip ac">AC-11.2</span> <span class="chip ac">AC-11.5</span></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -553,7 +555,7 @@ stateDiagram-v2
           <tr><td class="id">NFR-7</td><td>Accessibility</td><td>S25 (mọi bảng và hộp xác nhận) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; khi bảng hoặc câu thay đổi, tiêu điểm đặt vào tiêu đề bảng hoặc thanh câu hỏi trong 100% lần thử.</td></tr>
           <tr><td class="id">NFR-8</td><td>Usability</td><td>S25 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; phần trên chiếm 60% ± 2 điểm phần trăm chiều cao cửa sổ ở 360×640 – 430×932 và 1280×720 – 1920×1080; mọi nút có vùng chạm ≥ 44×44 px; chữ Hán cao ≥ 28 px trên thanh câu hỏi và ≥ 24 px trên nút đáp án, pinyin ≥ 18 px ở chiều rộng 360 px; 0 px chồng lấn giữa các nút đáp án; nút "Tiếp", "Đặt cược", "Câu tiếp", "Xem kết quả" nhìn thấy được không cần cuộn ở 360×640.</td></tr>
           <tr><td class="id">NFR-9</td><td>Privacy</td><td>0 trường lượt chơi, số xu cược, câu trả lời hay kết quả AI là triệu phú của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22, S25, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có lượt chơi ở ít nhất 2 workspace; 100% lần GV mở S25 trong kiểm thử nhận A05.</td></tr>
-          <tr><td class="id">NFR-10</td><td>Observability</td><td>100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", kết thúc lượt (thắng / thua / dừng chơi / quá 60 phút) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.</td></tr>
+          <tr><td class="id">NFR-10</td><td>Observability</td><td>100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", kết thúc lượt (thắng / thua / dừng chơi / quá 60 phút không thao tác) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -582,7 +584,7 @@ stateDiagram-v2
           <tr><td>5/8</td><td>Khi nào thua</td><td>Bạn được sai tối đa 2 câu. Sai câu thứ 3 là thua ngay và mất toàn bộ xu đã cược.</td></tr>
           <tr><td>6/8</td><td>Khi nào thắng</td><td>Trả lời hết 20 câu với ít nhất 18 câu đúng là thắng: bạn nhận gấp 3 lần số xu cược.</td></tr>
           <tr><td>7/8</td><td>Trợ giúp 50:50</td><td>Mỗi lượt bạn được dùng trợ giúp 50:50 một lần: hệ thống bỏ đi 2 đáp án sai của câu đang hỏi. Đồng hồ vẫn chạy.</td></tr>
-          <tr><td>8/8</td><td>Rời trò chơi</td><td>Nếu bạn rời đi giữa chừng, đồng hồ của câu đang hỏi vẫn chạy. Quay lại trong 60 phút để chơi tiếp. Chọn "Dừng chơi" hoặc để quá 60 phút là thua và mất xu cược.</td></tr>
+          <tr><td>8/8</td><td>Rời trò chơi</td><td>Nếu bạn rời đi giữa chừng, đồng hồ của câu đang hỏi vẫn chạy. Quay lại trong vòng 60 phút kể từ thao tác cuối của bạn để chơi tiếp. Chọn "Dừng chơi" hoặc để quá 60 phút không thao tác là thua và mất xu cược.</td></tr>
         </tbody>
       </table></div>
       <h4>Lời thoại MC (nguyên văn — AC-6.3)</h4>
@@ -598,7 +600,7 @@ stateDiagram-v2
           <tr><td>Hết giờ</td><td>Hết giờ! Đáp án đúng là {chữ cái}.</td></tr>
           <tr><td>Dùng "50:50"</td><td>Tôi đã bỏ đi hai đáp án sai. Chúc bạn may mắn!</td></tr>
           <tr><td>Thắng</td><td>Xin chúc mừng! Bạn đã thắng {3 × b} xu!</td></tr>
-          <tr><td>Thua (sai câu thứ 3, "Dừng chơi", quá 60 phút)</td><td>Rất tiếc, bạn dừng bước ở câu {i}. Hẹn gặp lại!</td></tr>
+          <tr><td>Thua (sai câu thứ 3, "Dừng chơi", quá 60 phút không thao tác)</td><td>Rất tiếc, bạn dừng bước ở câu {i}. Hẹn gặp lại!</td></tr>
           <tr><td>Chơi tiếp (AC-11.4)</td><td>Chào mừng bạn quay lại! Chúng ta tiếp tục nhé.</td></tr>
         </tbody>
       </table></div>
@@ -620,7 +622,9 @@ stateDiagram-v2
           <tr><td>"50:50" khi còn 2 giây, ở câu 20</td><td>Không cộng giờ; dùng được</td><td><span class="chip ac">AC-9.1</span> <span class="chip ac">AC-9.2</span></td></tr>
           <tr><td>Đóng thẻ ở câu 9 khi "Sai 2/2", mở lại sau 1 phút</td><td>Đã thua; bảng "Kết quả" một lần kèm dòng giải thích</td><td><span class="chip ac">AC-11.3</span> <span class="chip ac">AC-11.6</span></td></tr>
           <tr><td>Rời đi ở câu 20 với 1 câu sai, câu 20 hết giờ</td><td>Thắng, tiền thắng được cộng không cần mở lại</td><td><span class="chip ac">AC-10.2</span></td></tr>
-          <tr><td>HV bị khóa / bị xóa giữa lượt</td><td>Lượt thua sau 60 phút / dữ liệu xóa trong 24 giờ</td><td><span class="chip ac">AC-15.4</span> <span class="chip ac">AC-15.5</span></td></tr>
+          <tr><td>Rời đi lúc chờ "Câu tiếp": cược 20:00, trả lời câu 5 lúc 20:04; mở lại 20:50 / không mở lại</td><td>Chơi tiếp, mốc mới 21:50 / thua lúc 21:04</td><td><span class="chip ac">AC-11.5</span> <span class="chip ac">AC-11.8</span></td></tr>
+          <tr><td>Lượt dài 75 phút nhưng không lần nghỉ nào đủ 60 phút</td><td>Không thua vì thời gian</td><td><span class="chip ac">AC-11.8</span></td></tr>
+          <tr><td>HV bị khóa / bị xóa giữa lượt</td><td>Lượt thua 60 phút sau thao tác cuối / dữ liệu xóa trong 24 giờ</td><td><span class="chip ac">AC-15.4</span> <span class="chip ac">AC-15.5</span></td></tr>
           <tr><td>Trình duyệt chặn tự phát âm thanh; âm thanh câu nghe không tải được</td><td>Âm thanh bắt đầu ở thao tác kế tiếp; câu đổi sang "Nghĩa → Chữ Hán"</td><td><span class="chip ac">AC-5.5</span> <span class="chip ac">AC-13.2</span></td></tr>
           <tr><td>Thiết bị mất 3D giữa lượt / chạy chậm</td><td>Bản 2D, giữ lượt và đồng hồ / trường quay đứng yên</td><td><span class="chip ac">AC-14.3</span> <span class="chip ac">AC-14.5</span></td></tr>
           <tr><td>GV mở S25; HV mở lượt của người khác</td><td>A05</td><td><span class="chip ac">AC-1.5</span> <span class="chip ac">AC-15.3</span></td></tr>
@@ -634,13 +638,14 @@ stateDiagram-v2
       <div class="table-wrap"><table>
         <thead><tr><th>Hướng</th><th>Module</th><th>Sự kiện / dữ liệu nghiệp vụ</th></tr></thead>
         <tbody>
-          <tr><td>Nhận từ</td><td><a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a></td><td>Ví xu (số dư, chống trừ hai lần), giao dịch, "Lịch sử xu", S22. <b>Cần sửa ở 017:</b> AC-2.1 (nút trên S22), AC-7.8 (xu đổi qua 018), AC-8.4 + §7 (hai loại giao dịch), AC-17.5 (S25 không có nút giỏ hàng), NFR-4 / NFR-5.</td></tr>
+          <tr><td>Nhận từ</td><td><a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a></td><td>Ví xu (số dư, chống trừ hai lần), giao dịch, "Lịch sử xu", S22. <b>Cần sửa ở 017:</b> AC-2.1 (nút trên S22), AC-7.8 (xu đổi qua 018), AC-8.4 + §7 (hai loại giao dịch, tên hiển thị theo loại và tên hiện hành — AC-12.6), AC-17.5 (S25 không có nút giỏ hàng), NFR-4 / NFR-5.</td></tr>
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../011-student-profile/spec.html">011</a></td><td>Nhân vật chibi của HV (đã lưu hoặc mặc định), danh mục nhân vật cho MC. Không cần đổi spec.</td></tr>
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../016-content-library/spec.html">016</a></td><td>Mục từ vựng "Đã xuất bản" theo cấp (Chữ Hán, Pinyin, nghĩa, âm thanh).</td></tr>
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../001-accounts-auth/spec.html">001</a></td><td>Tài khoản HV, khóa, xóa (dọn dữ liệu lượt trong 24 giờ), A01, A05. Không cần đổi spec (như 017, V26-29).</td></tr>
           <tr><td>Không cung cấp cho</td><td><a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a> <a class="chip mod" href="../009-teacher-dashboard/spec.html">009</a></td><td>Dữ liệu AI là triệu phú không vào điểm, tiến độ hay dashboard.</td></tr>
         </tbody>
       </table></div>
+      <div class="callout"><strong>Điều kiện phát hành (Q-1, quyết định của người dùng 2026-11-04):</strong> "AI là triệu phú" là tên tạm cho xây dựng và QA. Tên chính thức phải được người duyệt chốt (kèm ý kiến pháp lý về nhãn hiệu) <b>trước khi 018 lên production</b>; khi đổi tên, mọi chuỗi giao diện chứa tên đổi theo qua một thay đổi spec được duyệt lại, và các dòng "Lịch sử xu" đã có hiển thị tên mới (<span class="chip ac">AC-12.6</span>). 018 chỉ lên production sau 017, 011, khi 016 đã có từ vựng thật và tên chính thức đã chốt.</div>
     </section>
 
     <!-- 13 ────────────────────────────────────────────────────────── -->
@@ -657,14 +662,19 @@ stateDiagram-v2
         <li>Tạm dừng đồng hồ, đổi đáp án, hủy cược, hoàn xu, chơi ngoại tuyến.</li>
         <li>Nút giỏ hàng và thanh đầu trang HV trên S25.</li>
         <li>Màu sắc, logo, âm nhạc của chương trình truyền hình trong ảnh tham khảo.</li>
+        <li>Giới hạn xu thắng, xu cược hay số lượt mỗi ngày, mọi biện pháp hạn chế lạm phát xu (Q-2: theo dõi 8 tuần).</li>
+        <li>Chọn tên chính thức (việc của người duyệt / pháp lý trước production); spec chỉ yêu cầu đổi tên không sai lịch sử xu (<span class="chip ac">AC-12.6</span>).</li>
       </ul>
     </section>
 
     <!-- 14 ────────────────────────────────────────────────────────── -->
     <section class="doc" id="open-questions">
       <h2>14. Open Questions <span class="vi">Câu hỏi mở</span></h2>
-      <div class="callout question"><strong>Q-1</strong> <span class="nc">[NEEDS CLARIFICATION: Tên và hình thức chương trình truyền hình "Ai là triệu phú" (bản quyền "Who Wants to Be a Millionaire?") có thể là nhãn hiệu được bảo hộ — giữ tên "AI là triệu phú" hay đổi sang tên khác (ví dụ "Đấu trường xu", "Thử thách 20 câu")?]</span> — Ảnh hưởng: mọi chuỗi giao diện có tên trò chơi, tên giao dịch. — Đề xuất: hỏi ý kiến pháp lý; giữ làm tên tạm và đổi trước production nếu cần.</div>
-      <div class="callout question"><strong>Q-2</strong> <span class="nc">[NEEDS CLARIFICATION: Cược toàn bộ số dư và thắng liên tiếp nhân số xu lên 3 lần mỗi lượt (300 → 8.100 xu sau 3 lượt thắng), trái với mục tiêu "Cao cấp cần nhiều tuần chơi" của 017. Giữ "không giới hạn" (đề xuất), hay thêm giới hạn, ví dụ tối đa 1.000 xu thắng ròng mỗi ngày?]</span> — Ảnh hưởng: kinh tế xu, giá trị Cửa hàng 017 (<span class="chip ac">AC-12.2</span>). — Đề xuất: giữ quyết định của người dùng, theo dõi chỉ số §1 trong 8 tuần.</div>
+      <p>Không còn câu hỏi mở (2026-11-04). Các câu đã đóng qua <code>/sdd-clarify 018</code> (chi tiết ở §15):</p>
+      <ul>
+        <li><b>Q-1</b> (tên / nhãn hiệu) — đã đóng: "AI là triệu phú" là tên tạm; tên chính thức chốt trước production (điều kiện phát hành ở §12); đổi tên không làm sai "Lịch sử xu" (<span class="chip ac">AC-12.6</span>).</li>
+        <li><b>Q-2</b> (lạm phát xu) — đã đóng: chấp nhận cược không giới hạn; theo dõi "Theo dõi kinh tế xu" (§1) hằng tuần trong 8 tuần, xem lại khi trung vị &gt; 2.100 xu / HV / tuần; MVP không có biện pháp hạn chế (<span class="chip ac">AC-12.2</span>).</li>
+      </ul>
     </section>
 
     <!-- 15 ────────────────────────────────────────────────────────── -->
@@ -673,7 +683,7 @@ stateDiagram-v2
       <h4>Session 2026-11-04 — quyết định của người dùng (V26-34)</h4>
       <ul>
         <li>Q: Thắng / thua? → A: Sai tối đa 2 câu; câu sai thứ 3 thua ngay, mất toàn bộ cược; hết 20 câu với ≥ 18 đúng thắng 3 × cược. <em>(source: stakeholder — quyết định 1)</em></li>
-        <li>Q: Giới hạn cược, số lượt, giới hạn 300 xu / ngày? → A: Không giới hạn trên (ngoài số dư), không giới hạn số lượt; tiền thắng không tính vào giới hạn 300 xu / ngày. <em>(source: stakeholder — quyết định 2; hệ quả: Q-2)</em></li>
+        <li>Q: Giới hạn cược, số lượt, giới hạn 300 xu / ngày? → A: Không giới hạn trên (ngoài số dư), không giới hạn số lượt; tiền thắng không tính vào giới hạn 300 xu / ngày. <em>(source: stakeholder — quyết định 2; hệ quả được chấp nhận ở Session 2026-11-04 (clarify), Q-2)</em></li>
         <li>Q: Giữ gì từ ảnh? → A: Đồng hồ 30 giây, "50:50" một lần, nút âm thanh; bỏ hỏi khán giả, gọi điện, bảng "Lấy". <em>(source: stakeholder — quyết định 3)</em></li>
         <li>Q: Module mới hay sửa 017? → A: Module mới 018, phụ thuộc 017, 011, 016. <em>(source: stakeholder — quyết định 4)</em></li>
         <li>Q: Bố cục và luồng? → A: S25 toàn cửa sổ, 60% trường quay / 40% bảng câu hỏi; S22 → thể lệ từng bước → đặt cược + xác nhận → 20 câu → kết quả. <em>(source: stakeholder)</em></li>
@@ -681,16 +691,24 @@ stateDiagram-v2
       <h4>Session 2026-11-04 — giả định</h4>
       <ul>
         <li>Cược tối thiểu 10 xu. <em>(source: assumption)</em></li>
-        <li>Từ vựng "Đã xuất bản" của một cấp, ba dạng câu của 017 với 4 đáp án, cấp cần ≥ 20 từ. <em>(source: assumption)</em></li>
+        <li>Từ vựng "Đã xuất bản" của một cấp HV tự chọn, ba dạng câu của 017 với 4 đáp án, cấp cần ≥ 20 từ. <em>(source: user canh via /sdd-clarify — giả định được xác nhận "Tự chọn cấp")</em></li>
         <li>Một chạm là chốt; "Câu tiếp" bắt đầu câu sau; không có ngưỡng thời gian tối thiểu. <em>(source: assumption)</em></li>
         <li>Hệ thống chấm, không gửi đáp án trước, dung sai 2 giây (32 giây). <em>(source: assumption)</em></li>
-        <li>Rời đi: lượt vẫn chạy, mở lại trong 60 phút để chơi tiếp, quá 60 phút thua; "Dừng chơi" có xác nhận = thua; một lượt đang diễn ra mỗi HV. <em>(source: assumption)</em></li>
+        <li>Rời đi: lượt vẫn chạy, mở lại trong vòng 60 phút từ thao tác cuối để chơi tiếp, 60 phút không thao tác thì thua (mốc này: quyết định của người dùng ở Session 2026-11-04 (clarify), thay "60 phút từ lúc cược"); "Dừng chơi" có xác nhận = thua; một lượt đang diễn ra mỗi HV. <em>(source: assumption)</em></li>
         <li>Hai loại giao dịch "Cược AI là triệu phú" / "Thắng AI là triệu phú"; 017 cần sửa AC-2.1, AC-7.8, AC-8.4, AC-17.5. <em>(source: assumption)</em></li>
         <li>Riêng tư, trợ năng, bản 2D như 017. <em>(source: assumption)</em></li>
         <li>MC: Nam, "Sáng", Tóc ngắn rẽ ngôi Đen, Áo vest, Cà vạt, Quần dài, Giày da; 11 câu thoại cố định, chỉ là chữ. <em>(source: assumption)</em></li>
         <li>Âm thanh mặc định tắt, nhớ trên thiết bị. <em>(source: assumption)</em></li>
-        <li>Thể lệ đi hết mỗi lần mở S25 khi không có lượt; "Chơi lại" mở thẳng "Đặt cược". <em>(source: assumption)</em></li>
-        <li>Một màn hình S25 (S21 không dùng lại). Tên viết theo người dùng "AI là triệu phú" (Q-1). <em>(source: assumption)</em></li>
+        <li>Thể lệ đi hết mỗi lần mở S25 khi không có lượt; "Chơi lại" mở thẳng "Đặt cược". <em>(source: user canh via /sdd-clarify — giả định được xác nhận "Mỗi lần mở trò chơi")</em></li>
+        <li>Một màn hình S25 (S21 không dùng lại). Tên viết theo người dùng "AI là triệu phú", là tên tạm (Q-1). <em>(source: assumption)</em></li>
+      </ul>
+      <h4>Session 2026-11-04 (clarify) — quyết định của người dùng</h4>
+      <ul>
+        <li>Q: Tên / nhãn hiệu (Q-1)? → A: "Tên tạm, chốt trước production": giữ "AI là triệu phú" cho xây dựng và QA; tên chính thức chốt trước khi lên production; loại giao dịch cố định nên sau khi đổi tên mọi dòng "Lịch sử xu" cũ hiển thị tên mới (<span class="chip ac">AC-12.6</span>). <em>(source: user canh via /sdd-clarify)</em></li>
+        <li>Q: Lạm phát xu (Q-2)? → A: "Chấp nhận, theo dõi 8 tuần": giữ cược không giới hạn; báo cáo hằng tuần 8 tuần, xem lại khi trung vị xu ròng từ 018 &gt; 2.100 xu / HV / tuần; MVP không có biện pháp hạn chế. <em>(source: user canh via /sdd-clarify)</em></li>
+        <li>Q: Rời đi giữa lượt? → A: "60 phút từ thao tác cuối": thua (không hoàn cược) chỉ sau 60 phút liên tục không có thao tác của HV trong lượt (cược, trả lời, "50:50", "Câu tiếp", mở / mở lại S25); đồng hồ câu đang hỏi vẫn chạy ở hệ thống khi vắng mặt (<span class="chip ac">AC-11.3</span> <span class="chip ac">AC-11.5</span> <span class="chip ac">AC-11.8</span>). <em>(source: user canh via /sdd-clarify)</em></li>
+        <li>Q: Thể lệ khi nào? → A: "Mỗi lần mở trò chơi": đi hết 8 bước mỗi lần mở S25 khi không có lượt; "Chơi lại" vào thẳng "Đặt cược". <em>(source: user canh via /sdd-clarify)</em></li>
+        <li>Q: Nguồn câu hỏi? → A: "Tự chọn cấp": HV chọn cấp HSK có ≥ 20 từ "Đã xuất bản"; 20 từ của cấp đó; câu nghe chỉ khi có âm thanh. <em>(source: user canh via /sdd-clarify)</em></li>
       </ul>
     </section>
 
