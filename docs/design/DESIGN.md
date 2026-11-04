@@ -223,7 +223,8 @@ Set (V26-35): a dark `--ink-2` round stage with a `--brand-on-dark` glowing edge
 beams from lamps above sweeping behind the pair, and three rising rows of `--ink` audience silhouettes (heads and
 shoulders, a slight bob) in front of a lit `--brand` / `--brand-strong` back wall. The HV's figure reacts after grading:
 happy (closed laughing eyes, open mouth, arms up, seated bounce) when right or won, sad (inner-raised brows, frown, head
-down) when wrong, timed out or lost; the MC keeps hosting. S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the one-line description.
+down) when wrong, timed out or lost; the MC claps (happy face) for a right answer or a win and shakes his head kindly
+(worried face) at a wrong answer or a loss, otherwise he hosts (a hand lifted now and then). S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the one-line description.
 
 ## Accessibility
 

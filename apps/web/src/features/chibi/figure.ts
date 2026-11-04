@@ -1026,6 +1026,34 @@ export function buildFigure(
         a.swing.rotation.x = 0.8 * Math.sin(stride + (a.s > 0 ? Math.PI : 0));
       }
       head.rotation.z = 0.04 * Math.sin(stride);
+    } else if (pose === 'host' && mood !== 'neutral') {
+      // 018: the MC reacts too — seated applause for a right answer, a sympathetic slow head shake for a wrong one
+      for (const h of hips) {
+        h.rotation.x = -1.45;
+        h.rotation.z = 0;
+      }
+      if (mood === 'happy') {
+        const beat = Math.pow(0.5 + 0.5 * Math.sin(tt * clapRate), 0.7);
+        for (const a of arms) {
+          a.swing.rotation.set(-1.25, 0, 0.05 * a.s);
+          a.yaw.rotation.y = -a.s * (0.22 + 0.4 * beat);
+        }
+        body.position.y = 0.02 * Math.abs(Math.sin(tt * clapRate * 0.5));
+        head.rotation.x = -0.05;
+        head.rotation.y = 0;
+        head.rotation.z = 0.08 * Math.sin(tt * 1.6);
+      } else {
+        const since = Math.max(0, t - moodSince);
+        const shake = Math.max(0.25, 1 - since / 3);
+        for (const a of arms) {
+          a.swing.rotation.set(-0.95, 0, 0.12 * a.s);
+          a.yaw.rotation.y = 0;
+        }
+        body.position.y = 0;
+        head.rotation.x = 0.12;
+        head.rotation.y = 0.28 * shake * Math.sin(tt * 4);
+        head.rotation.z = 0;
+      }
     } else if ((pose === 'sit' || pose === 'host') && mood === 'happy') {
       // 018: right answer — seated bounce with both arms up, fading to a happy sway after ~2 s
       const since = Math.max(0, t - moodSince);
@@ -1039,7 +1067,8 @@ export function buildFigure(
       head.rotation.z = 0.1 * Math.sin(tt * 3);
       for (const a of arms) {
         a.swing.rotation.x = -0.25;
-        a.swing.rotation.z = (2.2 + 0.25 * Math.sin(tt * 8 + (a.s > 0 ? Math.PI : 0))) * a.s * burst;
+        a.swing.rotation.z =
+          (2.2 + 0.25 * Math.sin(tt * 8 + (a.s > 0 ? Math.PI : 0))) * a.s * burst;
         a.yaw.rotation.y = 0;
       }
     } else if ((pose === 'sit' || pose === 'host') && mood === 'sad') {
@@ -1068,6 +1097,7 @@ export function buildFigure(
       }
       head.rotation.z = 0.05 * Math.sin(tt * 0.9);
       head.rotation.x = 0.04 * Math.sin(tt * 1.3);
+      head.rotation.y = 0;
       const talk = pose === 'host' ? Math.max(0, Math.sin(tt * 0.8)) ** 2 : 0;
       for (const a of arms) {
         const lift = a.s > 0 ? 0 : talk;

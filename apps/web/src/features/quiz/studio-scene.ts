@@ -41,7 +41,7 @@ import {
 
 export interface StudioHandle {
   setMoving(on: boolean): void;
-  /** The HV's reaction: happy after a right answer or a win, sad after a wrong one or a loss. */
+  /** Reactions of the HV and the MC: happy after a right answer or a win, sad after a wrong one or a loss. */
   setMood(mood: ChibiMood): void;
   /** Frames per second over the last second (QA, NFR-3). */
   fps(): number;
@@ -181,7 +181,7 @@ export function mountStudio(
   const player = buildFigure(p, ramp, figures.player, { pose: 'sit', moods: true });
   player.root.position.set(-0.78, 0.08, -0.05);
   player.root.rotation.y = 0.35;
-  const mc = buildFigure(p, ramp, figures.host, { pose: 'host', phase: 1.7 });
+  const mc = buildFigure(p, ramp, figures.host, { pose: 'host', phase: 1.7, moods: true });
   mc.root.position.set(0.78, 0.08, -0.05);
   mc.root.rotation.y = -0.35;
   scene.add(player.root, mc.root);
@@ -277,6 +277,8 @@ export function mountStudio(
     },
     setMood(mood: ChibiMood) {
       player.setMood(mood);
+      // the MC claps for a right answer and shakes his head kindly at a wrong one
+      mc.setMood(mood);
       if (!raf) still();
     },
     fps: () => (raf ? frames.length : 0),
