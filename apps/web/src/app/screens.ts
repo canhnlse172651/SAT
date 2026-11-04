@@ -71,4 +71,6 @@ export const SCREENS: readonly Screen[] = [
   s('S22', 'Trò chơi', '/tu-hoc/tro-choi', 'selfStudy'),
   s('S23', 'Lượt chơi', '/tu-hoc/tro-choi/luot-choi', 'selfStudy'),
   s('S24', 'Cửa hàng', '/tu-hoc/cua-hang', 'selfStudy'),
+  // 018 (V26-34): full-window quiz game, entered from S22; not in the prototype yet (spec wins)
+  s('S25', 'AI là triệu phú', '/tu-hoc/tro-choi/ai-la-trieu-phu', 'selfStudy'),
 ];
