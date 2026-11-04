@@ -31,6 +31,15 @@ export interface RecentRow {
   capped: boolean;
   newRecord: boolean;
 }
+export interface QuizOpenRow {
+  roundId: string;
+  requestId: string;
+  bet: number;
+}
+export interface QuizBetRow {
+  requestId: string;
+  roundId: string;
+}
 /** Ledger row waiting in the wallet's outbox (`id` becomes the `coin_transactions` `_id`). */
 export interface PendingRow {
   id: string;
@@ -56,12 +65,17 @@ export interface GameWalletDoc {
   openRuns: OpenRunRow[];
   recent: RecentRow[];
   pending: PendingRow[];
+  /** 018: the open "AI là triệu phú" round (at most one) and the recent bet requests (replays, AC-4.6). */
+  quiz: QuizOpenRow | null;
+  quizBets: QuizBetRow[];
   version: number;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const sub = { _id: false, id: false } as const;
+/** Ledger kinds: 017 runs and purchases, 018 bets and wins. */
+const TX_KINDS: CoinTxKind[] = ['run3d', 'simple', 'purchase', 'quizBet', 'quizWin'];
 
 const daySchema = new Schema<DayEarned>(
   { day: { type: String, required: true }, earned: { type: Number, required: true, min: 0 } },
@@ -94,12 +108,24 @@ const pendingSchema = new Schema<PendingRow>(
   {
     id: { type: String, required: true },
     at: { type: Date, required: true },
-    kind: { type: String, enum: ['run3d', 'simple', 'purchase'], required: true },
+    kind: { type: String, enum: TX_KINDS, required: true },
     amount: { type: Number, required: true },
     balanceAfter: { type: Number, required: true, min: 0 },
     runId: { type: String, default: null },
     itemId: { type: String, default: null },
   },
+  sub,
+);
+const quizOpenSchema = new Schema<QuizOpenRow>(
+  {
+    roundId: { type: String, required: true },
+    requestId: { type: String, required: true },
+    bet: { type: Number, required: true, min: 1 },
+  },
+  sub,
+);
+const quizBetSchema = new Schema<QuizBetRow>(
+  { roundId: { type: String, required: true }, requestId: { type: String, required: true } },
   sub,
 );
 
@@ -116,6 +142,8 @@ export const gameWalletSchema = new Schema<GameWalletDoc>(
     openRuns: { type: [openRunSchema], default: [] },
     recent: { type: [recentSchema], default: [] },
     pending: { type: [pendingSchema], default: [] },
+    quiz: { type: quizOpenSchema, default: null },
+    quizBets: { type: [quizBetSchema], default: [] },
     version: versionField,
   },
   { ...baseSchemaOptions, collection: 'game_wallets' },
@@ -147,7 +175,7 @@ export const coinTransactionSchema = new Schema<CoinTransactionDoc>(
     workspaceId: workspaceIdField,
     userId: { type: Schema.Types.ObjectId, required: true },
     at: { type: Date, required: true },
-    kind: { type: String, enum: ['run3d', 'simple', 'purchase'], required: true },
+    kind: { type: String, enum: TX_KINDS, required: true },
     amount: { type: Number, required: true },
     balanceAfter: { type: Number, required: true, min: 0 },
     runId: { type: String, default: null },

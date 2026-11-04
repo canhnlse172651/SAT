@@ -1,5 +1,6 @@
 import {
   type CoinTransactionDto,
+  QUIZ_MESSAGES,
   formatNumber,
   formatVnDate,
   formatVnTime,
@@ -9,10 +10,14 @@ import { useEffect } from 'react';
 import { BottomSheet, ErrorState, Skeleton } from '../../components';
 import { HISTORY_TEXT, useGameStore } from './game-store';
 
-/** AC-8.4: "Lượt chơi", "Chế độ đơn giản" or "Mua {tên món}". */
+/**
+ * AC-8.4: "Lượt chơi", "Chế độ đơn giản" or "Mua {tên món}"; 018 AC-12.1, AC-12.6: "Cược / Thắng {current game name}"
+ * — the row stores only its kind, so a renamed game relabels past rows.
+ */
 function labelOf(t: CoinTransactionDto): string {
   if (t.kind === 'run3d') return 'Lượt chơi';
   if (t.kind === 'simple') return 'Chế độ đơn giản';
+  if (t.kind === 'quizBet' || t.kind === 'quizWin') return QUIZ_MESSAGES.historyLabel(t.kind);
   return `Mua ${t.itemId ? itemName(t.itemId) : ''}`.trim();
 }
 

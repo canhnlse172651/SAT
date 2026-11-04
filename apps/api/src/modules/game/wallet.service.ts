@@ -11,6 +11,9 @@ import {
   type WalletSummary,
   applyConversionGifts,
   applyPurchase,
+  applyQuizBet,
+  applyQuizSettle,
+  type QuizBetResult,
   applyRunCredit,
   applyRunStart,
   pruneOpenRuns,
@@ -69,6 +72,10 @@ export function toWalletState(doc: GameWalletDoc): WalletState {
       runId: p.runId,
       itemId: p.itemId,
     })),
+    quiz: doc.quiz
+      ? { roundId: doc.quiz.roundId, requestId: doc.quiz.requestId, bet: doc.quiz.bet }
+      : null,
+    quizBets: (doc.quizBets ?? []).map((b) => ({ requestId: b.requestId, roundId: b.roundId })),
   };
 }
 
@@ -84,8 +91,13 @@ export function toChanges(state: WalletState): Record<string, unknown> {
     openRuns: state.openRuns.map((r) => ({ runId: r.runId, startedAt: new Date(r.startedAt) })),
     recent: state.recent,
     pending: state.pending.map((p) => ({ ...p, at: new Date(p.at) })),
+    quiz: state.quiz ?? null,
+    quizBets: state.quizBets ?? [],
   };
 }
+
+/** Runs before the wallet is read for S22, S24 or "Lịch sử xu" (018: settle a round that ended while the HV was away). */
+export type WalletReadHook = (workspaceId: string, userId: string) => Promise<void>;
 
 export type StartRunResult = { ok: true } | { ok: false; reason: 'RATE_LIMITED' };
 
@@ -97,6 +109,7 @@ export type StartRunResult = { ok: true } | { ok: false; reason: 'RATE_LIMITED' 
 @Injectable()
 export class WalletService {
   private readonly log = new Logger('game-wallet');
+  private readonly readHooks: WalletReadHook[] = [];
 
   constructor(
     @InjectModel(GAME_WALLET_MODEL) private readonly wallets: Model<GameWalletDoc>,
@@ -192,6 +205,15 @@ export class WalletService {
     this.log.log({ action: 'wallet.flush', result: 'ok', rows: rows.length });
   }
 
+  /** 018 AC-10.2, AC-12.4: e.g. a won round credited before S22 / S24 / the history show the balance. */
+  beforeRead(hook: WalletReadHook): void {
+    this.readHooks.push(hook);
+  }
+
+  private async runReadHooks(workspaceId: string, userId: string): Promise<void> {
+    for (const hook of this.readHooks) await hook(workspaceId, userId);
+  }
+
   /** Copy rows a crash left in the outbox (call before reading the history). */
   async flushPending(workspaceId: string, userId: string): Promise<void> {
     await this.flush(workspaceId, await this.ensure(workspaceId, userId));
@@ -202,6 +224,7 @@ export class WalletService {
    * newest rows of the HV's own ledger, newest first; a new HV gets an empty list.
    */
   async transactions(workspaceId: string, userId: string): Promise<CoinTransactionDto[]> {
+    await this.runReadHooks(workspaceId, userId);
     await this.flushPending(workspaceId, userId);
     const rows = await scoped(this.ledger, workspaceId)
       .find({ userId: new Types.ObjectId(userId) })
@@ -218,6 +241,7 @@ export class WalletService {
   }
 
   async summary(workspaceId: string, userId: string): Promise<WalletSummary> {
+    await this.runReadHooks(workspaceId, userId);
     const doc = await this.ensure(workspaceId, userId);
     const today = vnDayKey(this.clock.now());
     const earned = doc.days.find((d) => d.day === today)?.earned ?? 0;
@@ -287,6 +311,58 @@ export class WalletService {
       result: result.ok ? (result.replayed ? 'replayed' : 'ok') : result.reason,
     });
     return result;
+  }
+
+  /** 018 AC-4.3, AC-4.6: debit a bet and open its round in one compare-and-set write. */
+  async quizBet(
+    workspaceId: string,
+    userId: string,
+    input: { roundId: string; requestId: string; bet: number },
+  ): Promise<QuizBetResult> {
+    const at = this.clock.now().getTime();
+    const result = await this.transact<QuizBetResult>(workspaceId, userId, (state) => {
+      const out = applyQuizBet(state, { ...input, at });
+      return { state: out.ok && !out.replayed ? out.state : null, result: out };
+    });
+    this.log.log({
+      action: 'wallet.quizBet',
+      roundId: result.ok ? result.roundId : input.roundId,
+      amount: input.bet,
+      result: result.ok ? (result.replayed ? 'replayed' : 'ok') : result.reason,
+    });
+    return result;
+  }
+
+  /** 018 AC-10.1, AC-10.2: close the open round once; a win credits `payout`. */
+  async quizSettle(
+    workspaceId: string,
+    userId: string,
+    input: { roundId: string; payout: number; at: Date },
+  ): Promise<boolean> {
+    const settled = await this.transact<boolean>(workspaceId, userId, (state) => {
+      const out = applyQuizSettle(state, { ...input, at: input.at.getTime() });
+      return { state: out.settled ? out.state : null, result: out.settled };
+    });
+    if (settled)
+      this.log.log({
+        action: 'wallet.quizSettle',
+        roundId: input.roundId,
+        amount: input.payout,
+        result: input.payout > 0 ? 'won' : 'lost',
+      });
+    return settled;
+  }
+
+  /** The open round id of the HV (018), without creating a wallet. */
+  async openQuizRound(workspaceId: string, userId: string): Promise<string | null> {
+    if (!Types.ObjectId.isValid(userId)) return null;
+    const doc = await this.scope(workspaceId).findOne({ userId: new Types.ObjectId(userId) });
+    return doc?.quiz?.roundId ?? null;
+  }
+
+  /** The current balance without running read hooks (018 views). */
+  async balance(workspaceId: string, userId: string): Promise<number> {
+    return (await this.ensure(workspaceId, userId)).balance;
   }
 
   /** 011 AC-19.1: conversion gifts, no xu change and no ledger row. */
