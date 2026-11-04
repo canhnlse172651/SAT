@@ -327,6 +327,23 @@
         "T28"
       ],
       "note": "Tự học (V26-25, V26-28): chỉ dành cho HV, không phụ thuộc lớp; xu, đồ đã mua và lượt chơi riêng tư, GV không xem, không tính vào xếp hạng lớp. GV chỉ đặt giá (T28). Chưa có trong prototype."
+    },
+    {
+      "id": "018",
+      "name": "AI là triệu phú",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "016",
+        "017"
+      ],
+      "mvp": true,
+      "summary": "Trò chơi đố vui 20 câu tiếng Trung kiểu chương trình truyền hình: thể lệ từng bước, đặt cược xu của ví 017, 4 đáp án A–D, 30 giây mỗi câu, một lần 50:50; sai câu thứ 3 là thua mất cược, đúng ≥ 18/20 thắng gấp 3; trường quay 3D với nhân vật chibi của HV và MC (60% trên), bảng câu hỏi (40% dưới).",
+      "screens": [
+        "S25"
+      ],
+      "note": "Tự học (V26-34): chỉ dành cho HV, không phụ thuộc lớp; lượt, cược và kết quả riêng tư, GV không xem, không tính vào xếp hạng lớp. Vào từ S22 (017). Chưa có trong prototype."
     }
   ]
 }
