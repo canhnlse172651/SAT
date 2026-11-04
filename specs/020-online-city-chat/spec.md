@@ -1,0 +1,469 @@
+---
+id: 020
+slug: online-city-chat
+title: Thành phố trực tuyến — người chơi online và trò chuyện
+status: clarified
+branch: feat/020-online-city-chat
+created: 2026-11-05
+updated: 2026-11-04
+approved_by:
+approved_at:
+---
+
+# Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
+
+<!--
+SPEC = WHAT the system must do and WHY. Never HOW: no frameworks, tables, endpoints, class names.
+Audience: product owner, QA, and the agents downstream. Every statement must be testable.
+
+Machine-checked format (sdd check):
+- Requirement heading:  ### REQ-<n>: <title>
+- Acceptance criterion: - AC-<n>.<m>: <EARS sentence>      (n = parent REQ number)
+- Non-functional:       - NFR-<n>: <category>: <measurable target with a number>
+- EARS keywords stay in ENGLISH UPPERCASE even when the prose is in another language:
+    Ubiquitous  THE SYSTEM SHALL <response>
+    Event       WHEN <trigger> THE SYSTEM SHALL <response>
+    State       WHILE <state> THE SYSTEM SHALL <response>
+    Unwanted    IF <condition> THEN THE SYSTEM SHALL <response>
+    Optional    WHERE <feature is included> THE SYSTEM SHALL <response>
+- Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
+- Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
+-->
+
+## 1. Summary
+
+Từ V26-45 (module 019), mục "Giải trí" của Học viên (HV) mở **S26** — một thị trấn 3D theo phong cách đường phố, trong
+đó nhân vật chibi của chính HV đi bộ trên phố tới chỗ được nhấp / chạm và đi vào các tòa nhà trò chơi. Nhưng mỗi HV vẫn
+ở một mình trong thành phố. Stakeholder (canh, 2026-11-05) muốn thành phố **sống như một trò chơi trực tuyến thật**: thấy
+nhân vật của các bạn học khác đang online đi lại theo thời gian thực, lại gần nhau thì trò chuyện, và có một kênh chat
+chung cho cả thành phố.
+
+Module 020 biến S26 thành **thành phố trực tuyến của workspace**: mọi HV của cùng một workspace đang mở S26 thấy nhau —
+nhân vật chibi (011, đúng trang bị đang mặc) với **Họ tên lơ lửng phía trên**, thấy nhau **đi lại theo thời gian thực**
+trên cùng lộ trình, và nút **"Đang online: {n}"** mở danh sách người chơi. Khi hai nhân vật **ở gần nhau** (≤ 3 mét bản
+đồ), nút **"Trò chuyện"** xuất hiện; chọn nút đó gửi **lời mời**, bên kia **"Đồng ý"** thì cả hai mở **trò chuyện riêng**
+— tin nhắn hiện trong bảng và thành bong bóng lời nói trên đầu người gửi, chỉ hai người thấy, **không lưu lại** sau khi
+kết thúc. Bảng **"Kênh chung"** là kênh chat của cả thành phố, giữ tin nhắn **24 giờ** (vào thành phố thấy tối đa 50 tin
+gần nhất). An toàn tối thiểu cho học viên: **bộ lọc từ cấm** ("***"), **giới hạn tốc độ gửi**, tin 1 – 200 ký tự,
+**"Quy tắc trò chuyện"** ở lần vào đầu tiên, **"Chặn"** / **"Bỏ chặn"**; HV bị khóa hoặc xóa bị ngắt ngay. "Máy chủ" là
+thành phố của **một workspace**: HV của workspace khác không bao giờ thấy nhau; **Giáo viên (GV) không vào thành phố và
+không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
+
+## 2. Goals & Success Metrics
+
+| Goal | Metric | Target |
+|------|--------|--------|
+| Thành phố có người | Tỷ lệ lần mở S26 (workspace có ≥ 20 HV đã kích hoạt, 18:00 – 22:00 giờ Việt Nam) thấy ít nhất một HV khác online | ≥ 30% |
+| HV kết nối với nhau | Số lời mời được "Đồng ý" / tổng số lời mời đã gửi, trong 30 ngày sau phát hành | ≥ 40% |
+| Kênh chung được dùng | Tỷ lệ HV đã vào thành phố gửi ít nhất một tin "Kênh chung" trong 30 ngày sau phát hành | ≥ 20% |
+| Cảm giác thời gian thực | Độ trễ p95 từ lúc một HV chạm đích tới lúc người khác thấy nhân vật đó bắt đầu đi | ≤ 500 ms (NFR-1) |
+| An toàn | Số tin nhắn chứa từ thuộc danh sách từ cấm được hiển thị mà không bị thay bằng "***" (kiểm thử) | 0 (AC-5.3) |
+| Riêng tư | Số trường dữ liệu thành phố gửi tới HV workspace khác hay GV; số byte nội dung trò chuyện riêng còn lưu ở hệ thống | 0 (NFR-6) |
+
+## 3. Actors & Context
+
+- **Học viên (HV)** — mọi HV đã kích hoạt, không bị khóa của workspace (001), không cần thuộc lớp nào (V15). Vào thành
+  phố bằng cách mở S26 (mục "Giải trí" — 019); điện thoại 360–430 px là chính, máy tính dùng chuột / bàn phím. Hiện nay
+  HV chỉ thấy bạn học qua S09 (xếp hạng lớp — 008) và S12 (hồ sơ bạn cùng lớp — 011), không có cách nhắn tin nào trong
+  ứng dụng.
+- **HV khác của cùng workspace** — những người đang mở S26 cùng lúc; là người được thấy, được mời và cùng trò chuyện.
+  Không cần học chung lớp.
+- **Giáo viên (GV)** — chủ workspace (D1). **Không vào thành phố, không thấy ai online, không đọc tin nhắn "Kênh chung"
+  hay trò chuyện riêng, không thấy danh sách chặn** (quyết định cuối của người dùng, §12); không có màn hình GV nào trong
+  module này. GV vẫn khóa / xóa / sửa Họ tên HV theo 001 — những thao tác đó có hiệu lực trong thành phố (REQ-10).
+- **Hệ thống** — giữ ai đang ở trong thành phố của mỗi workspace, vị trí và lộ trình của họ, chuyển chuyển động, lời mời
+  và tin nhắn theo thời gian thực, lọc từ cấm, giới hạn tốc độ, giữ "Kênh chung" 24 giờ, giữ việc chặn và ghi nhận quy tắc.
+- **Module 019** — sở hữu S26: bản đồ thành phố, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi, nhân vật của
+  chính HV, góc nhìn, danh sách công trình, bản 2D, giảm chuyển động. 020 thêm một lớp lên S26, không đổi hành vi nào của 019.
+- **Module 011** — nhân vật chibi của HV (đã lưu, hoặc nhân vật mặc định) và cách vẽ nó.
+- **Module 001** — tài khoản HV, Họ tên, phiên đăng nhập, khóa, xóa, A01, A05.
+
+## 4. User Stories
+
+- US-1 (P1): Là HV, tôi muốn thấy nhân vật của các bạn học khác đang online trong thành phố, có tên trên đầu, và thấy họ
+  đi lại theo thời gian thực, để thành phố có cảm giác như một trò chơi trực tuyến thật.
+  - Why this priority: lõi của yêu cầu; mọi tính năng trò chuyện riêng dựa trên việc thấy nhau và ở gần nhau.
+  - Independent test: Minh Anh và Bảo Long (cùng workspace) mở S26 trên hai thiết bị → mỗi người thấy nhân vật của người
+    kia ở quảng trường với Họ tên phía trên, "Đang online: 2"; Bảo Long chạm vỉa hè trước "Cửa hàng" → trên máy Minh Anh
+    nhân vật Bảo Long bắt đầu đi trong ≤ 500 ms, cùng lộ trình, dừng ở đúng chỗ; Bảo Long chạm "Quay lại" → nhân vật biến
+    mất khỏi máy Minh Anh trong ≤ 2 giây, "Đang online: 1". HV Thu Hà của workspace khác mở S26 cùng lúc → không ai thấy Thu Hà.
+- US-2 (P1): Là HV, tôi muốn đọc và gửi tin nhắn trong "Kênh chung" của thành phố, để nói chuyện với mọi người đang online.
+  - Why this priority: cách trò chuyện đơn giản nhất, không cần lại gần ai; dùng được cả ở bản 2D.
+  - Independent test: Minh Anh mở "Kênh chung" → thấy tối đa 50 tin của 24 giờ qua kèm tên và giờ; gõ "Chào mọi người!",
+    Enter → tin hiện ở cuối kênh của mọi người đang online trong ≤ 1 giây; tin gửi lúc 08:00 hôm qua không còn sau 08:00
+    hôm nay.
+- US-3 (P1): Là HV, tôi muốn khi nhân vật của tôi lại gần một bạn thì mời bạn đó trò chuyện riêng, bạn đồng ý thì hai
+  người nhắn tin riêng với nhau, để làm quen và học cùng nhau.
+  - Why this priority: yêu cầu trực tiếp của người dùng ("lại gần nhau sẽ hiện tính năng trò chuyện").
+  - Independent test: Minh Anh đi tới cạnh Bảo Long → nút "Trò chuyện" nổi cạnh tên Bảo Long → chọn → Minh Anh thấy "Đang
+    chờ Bảo Long đồng ý…", Bảo Long thấy "Minh Anh muốn trò chuyện với bạn." → "Đồng ý" → cả hai mở "Trò chuyện với …";
+    Minh Anh gửi "你好!" → hiện ở hai bảng và thành bong bóng trên đầu Minh Anh, chỉ hai người thấy; HV thứ ba thấy cả hai
+    "Đang bận"; Bảo Long "Kết thúc" → Minh Anh thấy "Bảo Long đã rời cuộc trò chuyện."; tải lại trang → không còn nội dung.
+- US-4 (P1): Là HV, tôi muốn trò chuyện an toàn — biết quy tắc, không thấy từ ngữ thô tục, không bị nhắn dồn dập và chặn
+  được người làm phiền.
+  - Why this priority: HV là học sinh; GV không kiểm duyệt nên các biện pháp tự động và quyền chặn là bắt buộc.
+  - Independent test: lần đầu vào thành phố → hộp "Quy tắc trò chuyện" → "Tôi đã hiểu" (không hiện lại trên thiết bị
+    khác); gửi một tin có từ cấm → mọi người thấy "***"; gửi 2 tin trong 1 giây → "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ
+    1 giây."; chặn Bảo Long → tin "Kênh chung" của Bảo Long ẩn với Minh Anh, Bảo Long mời Minh Anh → lời mời hết hạn sau 30
+    giây mà Minh Anh không thấy gì; "Danh sách chặn" → "Bỏ chặn".
+- US-5 (P1): Là HV, tôi muốn thành phố chỉ gồm học viên của giáo viên mình, và GV không đọc được tin nhắn của chúng tôi.
+  - Why this priority: cô lập workspace (D1) và quyết định của người dùng về GV (§12).
+  - Independent test: HV của hai workspace khác nhau không bao giờ thấy nhau hay tin nhắn của nhau; GV mở S26 → A05;
+    không màn hình GV nào có tin nhắn, danh sách online hay danh sách chặn; GV khóa Bảo Long khi đang trong thành phố →
+    nhân vật Bảo Long biến mất khỏi máy Minh Anh trong ≤ 10 giây.
+- US-6 (P2): Là HV có mạng chập chờn, tôi muốn thành phố tự kết nối lại và vẫn cho tôi đi lại, vào trò chơi khi mất mạng.
+  - Why this priority: mạng di động hay chập chờn; mất kết nối không được làm hỏng bản đồ của 019.
+  - Independent test: tắt mạng → "Mất kết nối. Đang kết nối lại…", nhân vật người khác ẩn, "Gửi" tắt, vẫn đi lại được;
+    bật mạng → dải thông báo biến mất, người khác hiện lại, tin "Kênh chung" bị lỡ được bổ sung không trùng.
+- US-7 (P2): Là HV dùng bàn phím, trình đọc màn hình hoặc thiết bị không có 3D, tôi muốn dùng đủ "Kênh chung", danh sách
+  người chơi và trò chuyện riêng.
+  - Why this priority: không loại HV nào (019 REQ-11).
+  - Independent test: bản 2D → "Đang online: 3" → danh sách → "Trò chuyện" với Bảo Long (không cần lại gần) → Bảo Long
+    "Đồng ý" → trò chuyện riêng; chỉ dùng bàn phím: Tab tới ô "Kênh chung", Enter gửi, Esc thu gọn; tin mới được trình đọc
+    màn hình đọc lên.
+
+## 5. Functional Requirements
+
+### REQ-1: Presence in the city — Người chơi online trong thành phố (S26)
+
+<!-- Story: US-1 · Priority: P1 (AC-1.7: P2) · Screens: S26 -->
+
+- AC-1.1: WHILE HV đang mở S26 "Giải trí" (bản 3D hoặc bản 2D của 019) và thiết bị có kết nối tới thành phố trực tuyến THE SYSTEM SHALL coi HV đó là đang ở trong thành phố của workspace của HV.
+- AC-1.2: WHILE một HV khác của cùng workspace đang ở trong thành phố THE SYSTEM SHALL hiển thị trên bản đồ 3D của S26 nhân vật chibi của HV đó (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) tại vị trí hiện tại của họ, với Họ tên của HV đó lơ lửng ngay phía trên nhân vật và không có vòng đánh dấu dưới chân của 019 AC-12.1.
+- AC-1.3: WHEN một HV vào thành phố THE SYSTEM SHALL hiển thị nhân vật của HV đó tại điểm xuất phát của họ theo 019 AC-12.2 trên bản đồ của mọi HV khác đang ở trong thành phố của cùng workspace trong thời gian của NFR-1.
+- AC-1.4: WHEN một HV rời S26 bằng một thao tác trong ứng dụng (mở màn hình đang tải, sảnh chờ, Cửa hàng hay màn hình khác, chọn "Quay lại", đăng xuất) THE SYSTEM SHALL bỏ nhân vật của HV đó khỏi bản đồ của mọi HV khác trong ≤ 2 giây.
+- AC-1.5: IF thiết bị của một HV đang ở trong thành phố mất kết nối, hoặc thẻ hay trình duyệt đang mở S26 bị đóng THEN THE SYSTEM SHALL bỏ nhân vật của HV đó khỏi bản đồ của mọi HV khác trong ≤ 10 giây.
+- AC-1.6: WHILE S26 đang mở và có kết nối THE SYSTEM SHALL hiển thị trên thanh trên của S26 nút "Đang online: {n}", trong đó n là số HV của workspace đang ở trong thành phố kể cả chính HV, cập nhật trong ≤ 2 giây sau mỗi lần có HV vào hoặc rời.
+- AC-1.7: IF HV mở S26 ở một thẻ hay thiết bị khác trong khi đang ở trong thành phố THEN THE SYSTEM SHALL chỉ tính và hiển thị HV đó một lần, theo nơi mở sau cùng, và hiển thị ở nơi trước dòng "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." kèm nút "Dùng ở đây" (chọn nút đó đưa HV về lại nơi này theo cùng quy tắc).
+- AC-1.8: THE SYSTEM SHALL cho nhân vật của HV đi xuyên qua nhân vật của HV khác — nhân vật khác không chặn đường, không đẩy và không làm đổi lộ trình theo 019 AC-12.4.
+
+### REQ-2: Live movement — Thấy người khác di chuyển theo thời gian thực (S26)
+
+<!-- Story: US-1 · Priority: P1 (AC-2.4: P2) · Screens: S26 -->
+
+- AC-2.1: WHEN một HV khác trong thành phố cho nhân vật của họ đi tới một đích (019 REQ-12) THE SYSTEM SHALL hiển thị nhân vật đó trên bản đồ của mọi HV khác đang ở trong thành phố đi theo cùng lộ trình, cùng tốc độ, với hoạt ảnh bước đi và quay mặt theo hướng đi, bắt đầu trong thời gian của NFR-1, rồi dừng đứng đúng tại đích của họ.
+- AC-2.2: WHEN HV vào thành phố trong lúc một HV khác đang đi THE SYSTEM SHALL hiển thị nhân vật đó ở vị trí hiện tại trên lộ trình của họ và cho nó đi tiếp tới đích, không bắt đầu lại từ đầu lộ trình.
+- AC-2.3: WHILE một HV khác đứng yên THE SYSTEM SHALL hiển thị nhân vật của họ ở cùng một vị trí trên bản đồ của mọi HV đang ở trong thành phố, lệch nhau không quá 0,5 mét bản đồ (§7).
+- AC-2.4: WHILE thiết bị của HV yêu cầu giảm chuyển động (019 AC-11.5) THE SYSTEM SHALL hiển thị nhân vật của HV khác tới thẳng đích của họ, không có hoạt ảnh bước đi hay chuyển động chờ.
+
+### REQ-3: Player card and online list — Thẻ người chơi và danh sách "Người chơi online"
+
+<!-- Story: US-3, US-7 · Priority: P1 (AC-3.3, AC-3.5: P2) · Screens: S26 -->
+
+- AC-3.1: WHEN HV chạm hoặc nhấp nhân vật hay tên lơ lửng của một HV khác mà không kéo quá 10 px THE SYSTEM SHALL không đổi đích của nhân vật mình và mở thẻ người chơi của HV đó gồm Họ tên, nút "Trò chuyện" khi được phép theo AC-6.1, nút "Đi tới" khi hai nhân vật chưa ở gần (§7), nhãn "Đang bận" khi HV đó đang bận (AC-6.7), nút "Chặn" và nút "Đóng".
+- AC-3.2: WHEN HV chọn "Đang online: {n}" THE SYSTEM SHALL mở danh sách "Người chơi online" gồm mọi HV khác đang ở trong thành phố của workspace, mỗi dòng có Họ tên, nhãn "Ở gần" khi nhân vật của họ ở gần (§7), nhãn "Đang bận" khi họ đang bận, và các nút "Trò chuyện", "Đi tới", "Chặn" theo cùng quy tắc của AC-3.1, xếp người ở gần trước rồi theo Họ tên từ A đến Z.
+- AC-3.3: IF không có HV nào khác đang ở trong thành phố THEN THE SYSTEM SHALL hiển thị trong danh sách "Người chơi online" dòng "Chưa có ai khác trong thành phố."
+- AC-3.4: WHEN HV chọn "Đi tới" THE SYSTEM SHALL đóng thẻ người chơi hoặc danh sách và cho nhân vật của HV đi tới điểm của mặt đi được (019 §7) gần nhân vật của HV kia nhất tại lúc chọn, theo 019 AC-12.3.
+- AC-3.5: WHILE thẻ người chơi hoặc danh sách "Người chơi online" đang mở THE SYSTEM SHALL cập nhật nhãn và nút trong ≤ 1 giây khi khoảng cách, trạng thái bận hay sự có mặt của HV kia thay đổi, và đóng thẻ người chơi kèm dòng "{Tên} đã rời thành phố." khi HV kia rời thành phố.
+
+### REQ-4: Global channel — Kênh chung (S26)
+
+<!-- Story: US-2 · Priority: P1 (AC-4.6, AC-4.7: P2) · Screens: S26 -->
+
+- AC-4.1: THE SYSTEM SHALL hiển thị trên S26 (bản 3D và bản 2D) bảng "Kênh chung" thu gọn được, chung cho mọi HV đang ở trong thành phố của workspace, gồm dòng "Tin nhắn Kênh chung được giữ 24 giờ.", danh sách tin nhắn, ô nhập có gợi ý "Nhập tin nhắn…", bộ đếm "{n}/200", nút "Gửi" và nút "Danh sách chặn".
+- AC-4.2: WHEN S26 mở THE SYSTEM SHALL hiển thị "Kênh chung" ở trạng thái thu gọn (chỉ còn nút "Kênh chung") khi cửa sổ hẹp hơn 1024 px và mở rộng khi cửa sổ từ 1024 px, trừ khi HV đã tự thu gọn hoặc mở rộng bảng trên thiết bị đó trước đây, khi đó giữ lựa chọn gần nhất.
+- AC-4.3: WHEN HV vào thành phố THE SYSTEM SHALL hiển thị trong "Kênh chung" tối đa 50 tin nhắn mới nhất của workspace được gửi trong 24 giờ trước đó, cũ trước mới sau, mỗi tin gồm Họ tên người gửi (tin của chính HV ghi "Bạn"), giờ gửi dạng HH:mm theo giờ Việt Nam (kèm ngày dạng dd/MM khi tin được gửi trước ngày hiện tại theo giờ Việt Nam) và nội dung.
+- AC-4.4: IF không có tin nhắn nào của workspace trong 24 giờ qua THEN THE SYSTEM SHALL hiển thị trong "Kênh chung" dòng "Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!"
+- AC-4.5: WHEN HV gửi một tin nhắn hợp lệ (REQ-5) bằng nút "Gửi" hoặc phím Enter THE SYSTEM SHALL xóa ô nhập của người gửi và thêm tin nhắn vào cuối "Kênh chung" của mọi HV đang ở trong thành phố của workspace — trừ HV đã chặn người gửi (AC-8.4) — trong thời gian của NFR-1 và theo cùng một thứ tự cho mọi HV.
+- AC-4.6: WHILE "Kênh chung" đang thu gọn THE SYSTEM SHALL hiển thị trên nút "Kênh chung" số tin nhắn mới nhận được kể từ lúc thu gọn (từ 100 tin trở lên hiển thị "99+") và đặt số đó về 0 khi HV mở rộng bảng.
+- AC-4.7: WHILE HV đang xem tin nhắn cũ hơn (đã cuộn lên khỏi cuối danh sách) THE SYSTEM SHALL không tự cuộn khi có tin nhắn mới mà hiển thị nút "Có tin nhắn mới" đưa danh sách về tin mới nhất khi được chọn, và khi HV đang ở cuối danh sách thì tự cuộn tới tin mới.
+- AC-4.8: THE SYSTEM SHALL xóa vĩnh viễn mỗi tin nhắn "Kênh chung" khi tin đó tròn 24 giờ kể từ lúc gửi và không hiển thị cho bất kỳ ai tin nhắn cũ hơn 24 giờ, kể cả trong bảng của HV đã mở S26 từ trước.
+- AC-4.9: THE SYSTEM SHALL chỉ hiển thị tin nhắn "Kênh chung" trong bảng "Kênh chung" và không hiển thị chúng thành bong bóng lời nói trên đầu nhân vật.
+- AC-4.10: IF không tải được "Kênh chung" THEN THE SYSTEM SHALL hiển thị trong bảng dòng "Không tải được Kênh chung." kèm nút "Thử lại" và vẫn cho dùng bản đồ, nhân vật và danh sách "Người chơi online".
+
+### REQ-5: Message rules — Quy tắc tin nhắn (Kênh chung và trò chuyện riêng)
+
+<!-- Story: US-2, US-4 · Priority: P1 · Screens: S26 -->
+
+- AC-5.1: THE SYSTEM SHALL cho ô nhập của "Kênh chung" và của trò chuyện riêng nhận tối đa 200 ký tự (§7; phần dán dài hơn bị cắt ở ký tự thứ 200), cập nhật bộ đếm "{n}/200" theo từng ký tự và tắt nút "Gửi" khi nội dung sau khi bỏ khoảng trắng đầu và cuối là rỗng.
+- AC-5.2: IF hệ thống nhận một tin nhắn rỗng sau khi bỏ khoảng trắng đầu và cuối hoặc dài hơn 200 ký tự THEN THE SYSTEM SHALL từ chối tin nhắn, không chuyển tới ai và hiển thị cho người gửi "Tin nhắn phải có từ 1 đến 200 ký tự."
+- AC-5.3: WHEN một tin nhắn chứa từ hoặc cụm từ thuộc danh sách từ cấm (§7) THE SYSTEM SHALL thay mỗi từ hoặc cụm từ đó bằng "***" — không phân biệt chữ hoa thường, có dấu hay không dấu — trước khi chuyển tin tới bất kỳ ai (kể cả người gửi) và trước khi lưu, và hiển thị cho người gửi "Một số từ không phù hợp đã được thay bằng ***."
+- AC-5.4: IF một HV gửi tin nhắn khi chưa qua 1 giây kể từ tin được nhận trước đó của HV, hoặc khi HV đã có 20 tin được nhận trong 60 giây gần nhất (tính chung "Kênh chung" và trò chuyện riêng) THEN THE SYSTEM SHALL từ chối tin nhắn, giữ nội dung trong ô nhập và hiển thị "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ {s} giây." với s là số giây, làm tròn lên, tới khi gửi lại được.
+- AC-5.5: THE SYSTEM SHALL hiển thị nội dung tin nhắn đúng như văn bản thuần sau khi lọc — không định dạng, không biến địa chỉ web thành liên kết bấm được, không hiển thị hình ảnh hay mã nhúng — và giữ nguyên chữ Hán, pinyin có dấu, tiếng Việt có dấu, biểu tượng cảm xúc và khoảng trắng bên trong tin.
+- AC-5.6: IF một tin nhắn không gửi được vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ nội dung trong ô nhập, không hiển thị tin nhắn như đã gửi và hiển thị "Không gửi được tin nhắn. Vui lòng thử lại."
+
+### REQ-6: Private chat invitation — Lời mời trò chuyện riêng khi ở gần
+
+<!-- Story: US-3 · Priority: P1 · Screens: S26 -->
+
+- AC-6.1: WHILE nhân vật của một HV khác ở gần nhân vật của HV (§7), cả hai không bận (AC-6.7) và HV chưa chặn HV đó THE SYSTEM SHALL hiển thị nút "Trò chuyện" nổi cạnh tên lơ lửng của HV đó (cho tối đa 3 HV ở gần nhất), trên thẻ người chơi và trong danh sách "Người chơi online", và bỏ nút nổi đó trong ≤ 1 giây khi một trong các điều kiện này không còn đúng.
+- AC-6.2: WHEN HV chọn "Trò chuyện" cho một HV khác THE SYSTEM SHALL gửi lời mời, hiển thị cho người mời dòng "Đang chờ {Tên} đồng ý…" kèm nút "Hủy lời mời", và hiển thị cho người được mời trong thời gian của NFR-1 hộp "{Tên} muốn trò chuyện với bạn." kèm nút "Đồng ý" và "Từ chối".
+- AC-6.3: WHEN người được mời chọn "Đồng ý" trong vòng 30 giây kể từ lúc lời mời được gửi THE SYSTEM SHALL mở cuộc trò chuyện riêng giữa hai HV cho cả hai bên theo REQ-7, kể cả khi hai nhân vật đã đi xa nhau từ lúc mời.
+- AC-6.4: WHEN người được mời chọn "Từ chối" THE SYSTEM SHALL đóng lời mời ở cả hai bên và hiển thị cho người mời "{Tên} đã từ chối lời mời."
+- AC-6.5: IF người được mời không trả lời trong 30 giây kể từ lúc lời mời được gửi THEN THE SYSTEM SHALL đóng lời mời ở cả hai bên, hiển thị cho người mời "Lời mời đã hết hạn." và coi mọi lần "Đồng ý" đến sau đó là không còn hiệu lực.
+- AC-6.6: IF người mời chọn "Hủy lời mời", hoặc người mời hay người được mời rời thành phố trước khi lời mời được trả lời THEN THE SYSTEM SHALL đóng lời mời ở cả hai bên và hiển thị cho bên còn lại (nếu còn ở trong thành phố) "Lời mời đã bị hủy."
+- AC-6.7: WHILE một HV đang trong một cuộc trò chuyện riêng hoặc có một lời mời đang chờ (đã gửi hay đã nhận) THE SYSTEM SHALL coi HV đó là đang bận: hiển thị nhãn "Đang bận" thay cho nút "Trò chuyện" của HV đó với mọi HV khác và tắt mọi nút "Trò chuyện" trên thiết bị của chính HV đó.
+- AC-6.8: IF hệ thống nhận một lời mời tới HV đang bận, tới HV đã rời thành phố, hoặc khi hai nhân vật không ở gần (§7) mà người mời không dùng bản 2D (AC-11.4) THEN THE SYSTEM SHALL không gửi lời mời và hiển thị cho người mời tương ứng "{Tên} đang bận. Hãy thử lại sau.", "{Tên} đã rời thành phố." hoặc "Hãy đến gần {Tên} hơn để trò chuyện."
+
+### REQ-7: Private chat — Trò chuyện riêng
+
+<!-- Story: US-3 · Priority: P1 · Screens: S26 -->
+
+- AC-7.1: WHEN cuộc trò chuyện riêng mở THE SYSTEM SHALL hiển thị cho mỗi bên bảng "Trò chuyện với {Tên}" (Tên của bên kia) gồm dòng "Cuộc trò chuyện này không được lưu lại.", danh sách tin nhắn, ô nhập, bộ đếm "{n}/200", nút "Gửi", "Chặn" và "Kết thúc", và đặt tiêu điểm vào ô nhập.
+- AC-7.2: WHEN một bên gửi một tin nhắn hợp lệ (REQ-5) trong cuộc trò chuyện riêng THE SYSTEM SHALL thêm tin nhắn vào bảng của cả hai bên — tin của mình ghi "Bạn", kèm giờ dạng HH:mm theo giờ Việt Nam — trong thời gian của NFR-1.
+- AC-7.3: WHEN một bên gửi một tin nhắn hợp lệ trong cuộc trò chuyện riêng THE SYSTEM SHALL hiển thị tin đó trong bong bóng lời nói phía trên nhân vật của người gửi, chỉ trên bản đồ của hai người trong cuộc, trong 5 giây hoặc tới tin nhắn kế tiếp của người đó, cắt ở 60 ký tự đầu kèm "…" khi tin dài hơn.
+- AC-7.4: THE SYSTEM SHALL không chuyển nội dung, bong bóng hay danh tính người cùng trò chuyện của một cuộc trò chuyện riêng tới thiết bị của bất kỳ ai ngoài hai HV trong cuộc; người khác chỉ thấy nhãn "Đang bận" của hai HV đó.
+- AC-7.5: WHILE cuộc trò chuyện riêng đang mở THE SYSTEM SHALL giữ cuộc trò chuyện khi hai nhân vật đi xa nhau ở bất kỳ khoảng cách nào trong thành phố, và vẫn cho mỗi bên đi lại, kéo, phóng to thu nhỏ, đọc và gửi tin nhắn "Kênh chung".
+- AC-7.6: WHEN một bên chọn "Kết thúc" và xác nhận "Kết thúc trò chuyện với {Tên}? Tin nhắn sẽ không được lưu lại." (nút "Kết thúc" và "Ở lại") THE SYSTEM SHALL đóng bảng và xóa nội dung cuộc trò chuyện trên thiết bị của bên đó, và trên thiết bị của bên kia hiển thị trong bảng dòng "{Tên} đã rời cuộc trò chuyện.", tắt ô nhập và nút "Gửi" và đổi nút "Kết thúc" thành "Đóng".
+- AC-7.7: WHEN một bên của cuộc trò chuyện riêng rời thành phố (AC-1.4, AC-1.5) hoặc bị ngắt (AC-10.5, AC-10.6) THE SYSTEM SHALL kết thúc cuộc trò chuyện cho bên còn lại như phần bên kia của AC-7.6.
+- AC-7.8: THE SYSTEM SHALL không lưu nội dung tin nhắn trò chuyện riêng ở hệ thống sau khi đã chuyển tới hai bên, và không hiển thị lại nội dung đó sau khi bảng đã đóng, sau khi tải lại trang hay trên thiết bị khác.
+
+### REQ-8: Chat rules and blocking — Quy tắc trò chuyện và chặn
+
+<!-- Story: US-4 · Priority: P1 · Screens: S26 -->
+
+- AC-8.1: WHEN HV vào thành phố khi chưa từng chọn "Tôi đã hiểu" với tài khoản đó THE SYSTEM SHALL hiển thị hộp "Quy tắc trò chuyện" với nội dung nguyên văn của §7 và nút "Tôi đã hiểu", và tắt việc gửi tin nhắn và lời mời của HV cho tới khi HV chọn "Tôi đã hiểu".
+- AC-8.2: WHEN HV chọn "Tôi đã hiểu" THE SYSTEM SHALL ghi nhận cho tài khoản HV, đóng hộp và không hiển thị lại hộp "Quy tắc trò chuyện" cho HV đó trên bất kỳ thiết bị nào.
+- AC-8.3: WHEN HV chọn "Chặn" cho một HV khác (trên thẻ người chơi, trong danh sách "Người chơi online", trong bảng trò chuyện riêng hoặc từ tên người gửi của một tin nhắn "Kênh chung") và xác nhận "Chặn {Tên}? Bạn sẽ không nhận lời mời trò chuyện và không thấy tin nhắn Kênh chung của người này nữa." (nút "Chặn" và "Hủy") THE SYSTEM SHALL ghi nhận việc chặn cho tài khoản HV, giữ nó qua mọi lần đăng nhập và thiết bị, và hiển thị "Đã chặn {Tên}."
+- AC-8.4: WHILE HV đã chặn một HV khác THE SYSTEM SHALL ẩn khỏi "Kênh chung" của HV mọi tin nhắn của người bị chặn (cả tin đã hiển thị và tin mới), không hiển thị nút "Trò chuyện" cho người bị chặn trên thiết bị của HV, và không chuyển tới HV lời mời nào của người bị chặn.
+- AC-8.5: THE SYSTEM SHALL không cho người bị chặn biết mình bị chặn: lời mời của người bị chặn tới người đã chặn được xử lý như không được trả lời (AC-6.5), tin nhắn "Kênh chung" của người bị chặn vẫn hiển thị với mọi HV khác, và nhân vật của hai bên vẫn hiển thị với nhau.
+- AC-8.6: WHEN HV chặn người đang trò chuyện riêng với mình hoặc người có lời mời đang chờ với mình THE SYSTEM SHALL kết thúc cuộc trò chuyện như AC-7.6 hoặc đóng lời mời như AC-6.6.
+- AC-8.7: WHEN HV chọn "Danh sách chặn" THE SYSTEM SHALL hiển thị Họ tên của mọi HV mình đã chặn, người chặn gần nhất trước, mỗi người kèm nút "Bỏ chặn", hoặc dòng "Bạn chưa chặn ai." khi danh sách trống.
+- AC-8.8: WHEN HV chọn "Bỏ chặn" cho một người THE SYSTEM SHALL bỏ việc chặn, hiển thị "Đã bỏ chặn {Tên}." và từ đó hiển thị lại các tin nhắn "Kênh chung" còn trong 24 giờ của người đó và cho phép lời mời giữa hai bên.
+
+### REQ-9: Connection — Mất kết nối và kết nối lại
+
+<!-- Story: US-6 · Priority: P2 · Screens: S26 -->
+
+- AC-9.1: IF thiết bị mất kết nối tới thành phố trực tuyến trong khi S26 đang mở THEN THE SYSTEM SHALL trong ≤ 3 giây hiển thị dải thông báo "Mất kết nối. Đang kết nối lại…", ẩn nhân vật của HV khác và nút "Đang online: {n}", tắt nút "Gửi" và mọi nút "Trò chuyện" (giữ nội dung đang nhập), và vẫn cho HV đi lại, kéo, phóng to thu nhỏ, chọn công trình và xem "Lịch sử xu".
+- AC-9.2: WHILE thiết bị mất kết nối tới thành phố trực tuyến THE SYSTEM SHALL tự động thử kết nối lại ít nhất một lần mỗi 5 giây mà HV không phải tải lại trang.
+- AC-9.3: WHEN kết nối được khôi phục THE SYSTEM SHALL bỏ dải thông báo, hiển thị lại nhân vật của HV khác ở vị trí hiện tại của họ, cập nhật "Đang online: {n}", bổ sung vào "Kênh chung" các tin nhắn đã gửi trong lúc mất kết nối mà không lặp tin nào, và cho HV khác thấy nhân vật của HV ở vị trí hiện tại của nó.
+- AC-9.4: IF không kết nối lại được trong 60 giây THEN THE SYSTEM SHALL thay dải thông báo bằng "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." kèm nút "Thử lại", và ngừng tự động thử cho tới khi HV chọn "Thử lại" hoặc mở lại S26.
+- AC-9.5: IF một bên của cuộc trò chuyện riêng mất kết nối và kết nối lại trong ≤ 10 giây THEN THE SYSTEM SHALL giữ cuộc trò chuyện riêng và nội dung đang hiển thị trên thiết bị của cả hai bên.
+- AC-9.6: IF HV gửi tin nhắn riêng trong khi bên kia đang mất kết nối THEN THE SYSTEM SHALL không gửi, giữ nội dung trong ô nhập và hiển thị "{Tên} đang mất kết nối. Tin nhắn chưa được gửi."
+
+### REQ-10: Access, isolation and account changes — Quyền truy cập, cô lập workspace, khóa và xóa tài khoản
+
+<!-- Story: US-5 · Priority: P1 · Screens: S26, A01, A05, T11 (001) -->
+
+- AC-10.1: THE SYSTEM SHALL chỉ cho HV đã kích hoạt, không bị khóa vào thành phố của chính workspace của HV, và chỉ chuyển tới thiết bị của HV nhân vật, Họ tên, vị trí, trạng thái bận và tin nhắn của HV cùng workspace.
+- AC-10.2: IF một yêu cầu vào thành phố, gửi tin nhắn, mời, trả lời lời mời, chặn hay bỏ chặn đến từ người chưa đăng nhập hoặc có phiên đã hết hạn THEN THE SYSTEM SHALL từ chối theo quy tắc phiên của 001 (đưa về A01 kèm màn hình đã yêu cầu) và không chuyển dữ liệu nào của thành phố.
+- AC-10.3: IF một yêu cầu như vậy đến từ tài khoản GV, hoặc nhắm tới một HV không tồn tại hay thuộc workspace khác THEN THE SYSTEM SHALL từ chối với cùng một câu trả lời "không tìm thấy" như A05 cho mọi trường hợp đó và không chuyển dữ liệu nào của thành phố.
+- AC-10.4: THE SYSTEM SHALL không cung cấp cho GV bất kỳ màn hình, thao tác hay báo cáo nào để xem ai đang ở trong thành phố, vị trí, tin nhắn "Kênh chung", lời mời, trò chuyện riêng hay danh sách chặn của HV, và không hiển thị các dữ liệu đó trên S09, S12, trong Điểm xếp hạng (008) hay dashboard (009).
+- AC-10.5: WHEN GV khóa tài khoản một HV đang ở trong thành phố (001) THE SYSTEM SHALL ngắt HV đó khỏi thành phố trong ≤ 10 giây — nhân vật biến mất với mọi HV khác, lời mời và cuộc trò chuyện riêng của HV đó kết thúc như khi rời thành phố — và giữ các tin nhắn "Kênh chung" HV đó đã gửi tới khi đủ 24 giờ.
+- AC-10.6: WHEN GV xóa một HV (001) THE SYSTEM SHALL ngắt HV đó như AC-10.5, thôi hiển thị ngay mọi tin nhắn "Kênh chung" của HV đó với mọi người, bỏ HV đó khỏi mọi "Danh sách chặn", và xóa vĩnh viễn tin nhắn, việc chặn (do HV đó chặn hoặc chặn HV đó) và ghi nhận quy tắc của HV đó trong vòng 24 giờ (001 AC-20.6).
+- AC-10.7: WHEN GV sửa Họ tên của một HV (001) THE SYSTEM SHALL dùng Họ tên mới trên tên lơ lửng, thẻ người chơi, danh sách, "Danh sách chặn" và mọi tin nhắn "Kênh chung" của HV đó (kể cả tin đã gửi) từ lần người xem vào thành phố kế tiếp.
+
+### REQ-11: Accessibility and 2D — Bàn phím, trình đọc màn hình và bản 2D
+
+<!-- Story: US-7 · Priority: P2 · Screens: S26 -->
+
+- AC-11.1: THE SYSTEM SHALL cho dùng mọi chức năng của module này bằng bàn phím — "Đang online: {n}", danh sách "Người chơi online" với "Trò chuyện", "Đi tới", "Chặn"; bảng "Kênh chung" (Tab tới ô nhập, Enter để gửi, Esc để thu gọn); hộp lời mời; bảng trò chuyện riêng; "Danh sách chặn"; hộp "Quy tắc trò chuyện" — với tiêu điểm nhìn thấy được và tên đọc được cho trình đọc màn hình.
+- AC-11.2: WHEN HV nhận một lời mời THE SYSTEM SHALL đặt tiêu điểm vào nút "Đồng ý" của hộp lời mời, thông báo "{Tên} muốn trò chuyện với bạn." cho trình đọc màn hình, và khi hộp đóng đưa tiêu điểm về chỗ có tiêu điểm trước khi hộp mở.
+- AC-11.3: WHEN có tin nhắn mới trong cuộc trò chuyện riêng, hoặc trong "Kênh chung" khi bảng đang mở rộng THE SYSTEM SHALL thông báo lịch sự (không ngắt lời đang đọc) cho trình đọc màn hình Họ tên người gửi và nội dung tin.
+- AC-11.4: WHILE HV đang dùng bản 2D của S26 (019 AC-11.3) THE SYSTEM SHALL vẫn coi HV là đang ở trong thành phố và cho dùng đầy đủ "Đang online: {n}", danh sách "Người chơi online", "Kênh chung", lời mời và trò chuyện riêng — trong đó "Trò chuyện" có cho mọi HV khác không bận và chưa bị HV chặn mà không đòi ở gần, không có "Đi tới" hay bong bóng lời nói — và cho HV khác thấy nhân vật của HV đó đứng yên tại điểm xuất phát (019 AC-12.2).
+
+## 6. Non-Functional Requirements
+
+- NFR-1: Performance: với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) hiển thị p95 ≤ 2 giây sau khi S26 mở.
+- NFR-2: Capacity: mỗi workspace có tới 100 HV cùng ở trong thành phố và toàn hệ thống tới 1.000 HV cùng ở trong các thành phố mà vẫn đạt NFR-1, kiểm chứng bằng kiểm thử tải 30 phút với 100 HV đi lại liên tục và tổng 20 tin nhắn mỗi giây trong một workspace.
+- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố và tới 50 nhân vật trong khung nhìn, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
+- NFR-4: Reliability: sau khi mạng trở lại, thiết bị kết nối lại p95 ≤ 5 giây; trong kiểm thử 1.000 tin nhắn kèm 50 lần buộc mất và có lại kết nối: 0 tin bị lặp, 0 tin "Kênh chung" đã được hệ thống nhận bị mất, và 100% HV thấy các tin "Kênh chung" theo cùng một thứ tự.
+- NFR-5: Security: 100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi gì — gửi tin dưới danh nghĩa HV khác; tin rỗng hay dài hơn 200 ký tự; vượt giới hạn tốc độ; tin chưa qua bộ lọc từ cấm; lời mời khi không ở gần, tới HV đang bận hay HV workspace khác; "Đồng ý" một lời mời không gửi cho mình hoặc đã hết hạn; vị trí hay lộ trình không nằm trên mặt đi được của 019 hoặc nhanh hơn tốc độ đi của 019 AC-12.7; kết nối của GV, người chưa đăng nhập hay phiên hết hạn — với mọi kiểm tra nội dung, khoảng cách, bận và giới hạn được thực hiện ở hệ thống, không dựa vào thiết bị.
+- NFR-6: Privacy: 0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3.
+- NFR-7: Observability: 100% lần vào và rời thành phố, gửi tin (kênh, độ dài, có bị lọc hay không), từ chối tin (lý do), lời mời (gửi, đồng ý, từ chối, hết hạn, hủy), bắt đầu và kết thúc trò chuyện riêng, chặn và bỏ chặn, ngắt do khóa hay xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác và kết quả, truy vết được trong ≥ 90 ngày; 0 nội dung tin nhắn, Họ tên hay email trong nhật ký.
+- NFR-8: Accessibility: bảng "Kênh chung", bảng trò chuyện riêng, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3); 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
+- NFR-9: Usability: ở 360×640 – 430×932, bảng "Kênh chung" hay bảng trò chuyện riêng khi mở rộng chiếm ≤ 50% chiều cao cửa sổ, ô nhập luôn nhìn thấy được khi bàn phím ảo mở và chỉ một trong hai bảng mở rộng tại một thời điểm; từ 1024 px hai bảng nằm ở cạnh cửa sổ, mỗi bảng rộng ≤ 400 px và mở rộng cùng lúc được; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn" có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.
+
+## 7. Key Entities
+
+- **Thành phố** — S26 của **một workspace** ("máy chủ" trong lời người dùng): tập hợp các HV của workspace đó đang mở
+  S26 cùng lúc. Mỗi workspace có đúng một thành phố; HV của workspace khác không bao giờ ở chung. Bản đồ, mặt đi được,
+  điểm xuất phát, tốc độ đi là của 019.
+- **Người chơi trong thành phố** — một HV đang ở trong thành phố (AC-1.1): HV, Họ tên (001), nhân vật (011), vị trí hoặc
+  lộ trình đang đi (bắt đầu, đích, thời điểm bắt đầu), trạng thái bận, thời điểm vào. Chỉ tồn tại khi HV đang ở trong
+  thành phố; không lưu sau khi HV rời.
+- **Mét bản đồ và "ở gần"** — mét bản đồ là đơn vị khoảng cách trên mặt đất của S26, trong đó nhân vật chibi đứng cao 1
+  mét bản đồ. Hai nhân vật **ở gần** khi khoảng cách giữa hai điểm đứng trên mặt đất ≤ 3 mét bản đồ (đo ở lúc hiển thị
+  nút và lúc hệ thống nhận lời mời); xa hơn là chưa ở gần.
+- **Tin nhắn "Kênh chung"** — người gửi (HV), workspace, nội dung đã lọc (1 – 200 ký tự), thời điểm gửi theo hệ thống.
+  Tự xóa vĩnh viễn khi tròn 24 giờ (AC-4.8); khi vào thành phố hiển thị tối đa 50 tin mới nhất (AC-4.3). Không sửa, không
+  thu hồi.
+- **Lời mời trò chuyện** — người mời, người được mời, thời điểm gửi, trạng thái (đang chờ / đồng ý / từ chối / hết hạn /
+  hủy). Hết hạn sau 30 giây; mỗi HV có nhiều nhất một lời mời đang chờ (gửi hoặc nhận); không lưu sau khi đóng.
+- **Cuộc trò chuyện riêng** — đúng 2 HV cùng workspace; tin nhắn chỉ đi qua hệ thống tới hai bên, không lưu (AC-7.8); mỗi
+  HV có nhiều nhất một cuộc tại một thời điểm; kết thúc khi một bên "Kết thúc", rời thành phố, chặn bên kia hoặc bị ngắt.
+- **Trạng thái bận** — HV đang trong một cuộc trò chuyện riêng hoặc có một lời mời đang chờ (AC-6.7).
+- **Việc chặn** — HV chặn, HV bị chặn (cùng workspace), thời điểm. Lưu lâu dài cho tới khi "Bỏ chặn" hoặc một trong hai
+  bị xóa (AC-10.6). Chỉ có tác dụng một chiều với người chặn (AC-8.4) và không lộ cho người bị chặn (AC-8.5).
+- **Ghi nhận quy tắc** — HV, thời điểm chọn "Tôi đã hiểu" (AC-8.2).
+- **Danh sách từ cấm** — danh sách từ và cụm từ do hệ thống giữ (không ai sửa trong ứng dụng ở MVP): từ thô tục, xúc
+  phạm tiếng Việt (có dấu, không dấu và các cách viết lách phổ biến) và tiếng Anh phổ biến. So khớp theo từ hoặc cụm từ
+  nguyên vẹn, không phân biệt hoa thường và dấu; mỗi từ khớp thay bằng đúng "***". Nội dung danh sách do chủ sản phẩm cung
+  cấp trước khi phát hành (§10); thay đổi danh sách không áp dụng lại cho tin đã gửi.
+- **Ký tự** (giới hạn 200) — một ký tự nhìn thấy: một chữ có dấu, một chữ Hán hay một biểu tượng cảm xúc đều tính là 1.
+- **Câu chữ giao diện (nguyên văn; {Tên} = Họ tên của HV kia theo 001, {n} / {s} = số):**
+
+  | Chỗ | Câu chữ | AC |
+  |-----|---------|----|
+  | Thanh trên S26 | "Đang online: {n}" | AC-1.6 |
+  | Thẻ / thiết bị trước | "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." · nút "Dùng ở đây" | AC-1.7 |
+  | Thẻ người chơi, danh sách | nút "Trò chuyện", "Đi tới", "Chặn", "Đóng" · nhãn "Ở gần", "Đang bận" | AC-3.1, AC-3.2 |
+  | Danh sách | tiêu đề "Người chơi online" · trống "Chưa có ai khác trong thành phố." | AC-3.2, AC-3.3 |
+  | HV kia đã rời | "{Tên} đã rời thành phố." | AC-3.5, AC-6.8 |
+  | Kênh chung | nút / tiêu đề "Kênh chung" · "Tin nhắn Kênh chung được giữ 24 giờ." · gợi ý "Nhập tin nhắn…" · "{n}/200" · "Gửi" · "Danh sách chặn" · người gửi "Bạn" · "Có tin nhắn mới" · "99+" | AC-4.1 – AC-4.7 |
+  | Kênh chung trống / lỗi | "Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!" · "Không tải được Kênh chung." · "Thử lại" | AC-4.4, AC-4.10 |
+  | Tin nhắn | "Tin nhắn phải có từ 1 đến 200 ký tự." · "Một số từ không phù hợp đã được thay bằng ***." · "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ {s} giây." · "Không gửi được tin nhắn. Vui lòng thử lại." | REQ-5 |
+  | Lời mời — người mời | "Đang chờ {Tên} đồng ý…" · "Hủy lời mời" · "{Tên} đã từ chối lời mời." · "Lời mời đã hết hạn." · "{Tên} đang bận. Hãy thử lại sau." · "Hãy đến gần {Tên} hơn để trò chuyện." | REQ-6 |
+  | Lời mời — người được mời | "{Tên} muốn trò chuyện với bạn." · "Đồng ý" · "Từ chối" | AC-6.2 |
+  | Lời mời — bên còn lại | "Lời mời đã bị hủy." | AC-6.6 |
+  | Trò chuyện riêng | "Trò chuyện với {Tên}" · "Cuộc trò chuyện này không được lưu lại." · "Kết thúc" · "Kết thúc trò chuyện với {Tên}? Tin nhắn sẽ không được lưu lại." · "Ở lại" · "{Tên} đã rời cuộc trò chuyện." · "Đóng" · "{Tên} đang mất kết nối. Tin nhắn chưa được gửi." | REQ-7, AC-9.6 |
+  | Chặn | "Chặn {Tên}? Bạn sẽ không nhận lời mời trò chuyện và không thấy tin nhắn Kênh chung của người này nữa." · "Chặn" · "Hủy" · "Đã chặn {Tên}." · "Danh sách chặn" · "Bỏ chặn" · "Đã bỏ chặn {Tên}." · "Bạn chưa chặn ai." | REQ-8 |
+  | Quy tắc | tiêu đề "Quy tắc trò chuyện" · nút "Tôi đã hiểu" · nội dung ở bảng dưới | AC-8.1 |
+  | Kết nối | "Mất kết nối. Đang kết nối lại…" · "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." · "Thử lại" | REQ-9 |
+
+- **Quy tắc trò chuyện (nguyên văn — AC-8.1):**
+
+  | # | Nội dung |
+  |---|----------|
+  | 1 | Hãy lịch sự và tôn trọng mọi người. Không dùng lời lẽ thô tục, xúc phạm hay quấy rối. |
+  | 2 | Không chia sẻ thông tin cá nhân như số điện thoại, địa chỉ, mật khẩu hay tài khoản mạng xã hội. |
+  | 3 | Tin nhắn Kênh chung được mọi học viên trong thành phố đọc và được giữ 24 giờ. Trò chuyện riêng không được lưu lại. |
+  | 4 | Từ ngữ không phù hợp sẽ tự động được thay bằng ***. |
+  | 5 | Bạn có thể chặn người làm phiền mình bất cứ lúc nào bằng nút "Chặn". |
+
+- Tham chiếu (không thuộc module này): bản đồ thành phố, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi, nhân
+  vật của chính HV, bản 2D, giảm chuyển động (019); nhân vật chibi và nhân vật mặc định (011); tài khoản HV, Họ tên,
+  phiên, khóa, xóa (001).
+
+## 8. Edge Cases & Error Handling
+
+- Workspace chỉ có một HV online: "Đang online: 1", danh sách "Chưa có ai khác trong thành phố." (AC-3.3); "Kênh chung"
+  vẫn gửi được.
+- Hai HV mời nhau gần như cùng lúc: lời mời hệ thống nhận trước được giữ, lời mời sau bị từ chối "{Tên} đang bận. Hãy thử
+  lại sau." (AC-6.7, AC-6.8). Người được mời "Đồng ý" ở giây 30,5: lời mời đã hết hạn theo thời gian của hệ thống (AC-6.5).
+- Người mời đi xa trong lúc lời mời đang chờ: lời mời vẫn hợp lệ, "Đồng ý" vẫn mở trò chuyện (AC-6.3). Người mời hay
+  người được mời vào một tòa nhà (rời thành phố) khi lời mời đang chờ: "Lời mời đã bị hủy." (AC-6.6).
+- Đang trò chuyện riêng mà vào tòa nhà, mở "Quay lại" hay đóng thẻ: cuộc trò chuyện kết thúc, bên kia thấy "{Tên} đã rời
+  cuộc trò chuyện." (AC-7.7); không có hộp xác nhận (giả định §12). Đang trò chuyện mà mở "Lịch sử xu" (vẫn ở S26):
+  cuộc trò chuyện tiếp tục.
+- Nhiều HV đứng sát nhau ở quảng trường: nút "Trò chuyện" nổi chỉ cho 3 người gần nhất (AC-6.1); người khác mời qua thẻ
+  người chơi hay danh sách; tên lơ lửng có thể chồng lên nhau, danh sách "Người chơi online" luôn đọc được.
+- HV mở S26 ở thẻ thứ hai: thẻ trước hiện "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." (AC-1.7); cuộc trò
+  chuyện riêng và lời mời ở thẻ trước kết thúc như khi rời thành phố.
+- Thẻ S26 chạy nền (chuyển ứng dụng, khóa màn hình): HV vẫn ở trong thành phố khi kết nối còn; khi trình duyệt cắt kết nối
+  → AC-1.5; quay lại thẻ → kết nối lại theo REQ-9 và xuất hiện lại ở vị trí hiện tại.
+- Tin chỉ có khoảng trắng: "Gửi" tắt (AC-5.1); tin đúng 200 ký tự: gửi được; 201: không nhập được / bị từ chối (AC-5.2).
+  Một từ cấm nằm bên trong một từ khác dài hơn không bị thay (so khớp nguyên từ, §7).
+- Gửi 2 tin trong 0,5 giây → tin thứ hai bị từ chối, chờ 1 giây; tin bị từ chối không tính vào giới hạn 20 tin / 60 giây
+  (AC-5.4).
+- Tin gửi lúc 08:00 ngày 05/11 biến mất lúc 08:00 ngày 06/11 trên mọi bảng đang mở (AC-4.8); tin gửi lúc 23:50 hôm qua
+  hiển thị "04/11 23:50" (AC-4.3).
+- Chặn một HV đang offline từ tên người gửi trong "Kênh chung": được (AC-8.3). Bỏ chặn: tin còn trong 24 giờ của người đó
+  hiện lại (AC-8.8). Người bị chặn mời người chặn: lời mời "hết hạn" sau 30 giây, người chặn không thấy gì (AC-8.5).
+- GV khóa HV đang trò chuyện riêng: HV bị ngắt ≤ 10 giây, bên kia thấy "{Tên} đã rời cuộc trò chuyện.", tin "Kênh chung"
+  cũ của HV vẫn hiện tới đủ 24 giờ (AC-10.5). GV xóa HV: tin của HV biến mất ngay, HV khỏi mọi "Danh sách chặn" (AC-10.6).
+- GV sửa Họ tên HV: tên mới ở lần vào thành phố kế tiếp của người xem (AC-10.7). HV lưu nhân vật mới (011) ở S10 rồi vào
+  lại S26: người khác thấy nhân vật mới; nhân vật không đổi khi HV đang ở trong thành phố (đổi nhân vật chỉ ở S10).
+- Họ tên dài hơn 24 ký tự: tên lơ lửng cắt kèm "…", thẻ người chơi và danh sách hiện đủ (NFR-9).
+- Mất kết nối ≤ 10 giây khi đang trò chuyện riêng: cuộc trò chuyện giữ nguyên (AC-9.5); bên kia gửi trong lúc đó →
+  "{Tên} đang mất kết nối. Tin nhắn chưa được gửi." (AC-9.6). Hệ thống khởi động lại: mọi thiết bị kết nối lại theo REQ-9,
+  "Kênh chung" còn nguyên, mọi cuộc trò chuyện riêng đã kết thúc (không lưu).
+- Bản 2D mời bản 3D ở xa: được (AC-11.4); bản 3D mời HV dùng bản 2D: phải đi tới gần nhân vật đứng yên của HV đó ở điểm
+  xuất phát (AC-11.4, AC-6.8).
+- HV vào thành phố lần đầu: hộp "Quy tắc trò chuyện" hiện; tới khi chọn "Tôi đã hiểu" HV không gửi được tin hay lời mời
+  (AC-8.1); "Quay lại" vẫn rời S26 được.
+- Người chưa đăng nhập / phiên hết hạn: A01 rồi về S26 (AC-10.2, 019 AC-2.2). GV mở S26: A05 (019 AC-2.3, AC-10.3).
+
+## 9. Out of Scope
+
+- GV đọc, kiểm duyệt, xuất hay xóa tin nhắn; GV xem ai đang online hay danh sách chặn; nút "Báo cáo" vi phạm (chỉ có
+  "Chặn"); kiểm duyệt bằng AI.
+- Lịch sử trò chuyện riêng; nhắn tin cho người không ở trong thành phố; thông báo đẩy hay email về tin nhắn, lời mời.
+- Trò chuyện nhóm (từ 3 người), kênh theo lớp, nhiều kênh, bạn bè, theo dõi.
+- Gửi ảnh, tệp, nhãn dán, tin nhắn thoại; gọi thoại / video; bộ chọn biểu tượng cảm xúc; sửa, xóa hay thu hồi tin; "đã
+  xem", "đang gõ".
+- Bong bóng lời nói cho tin "Kênh chung" (AC-4.9).
+- Thành phố chung giữa các workspace; nhiều "phòng" hay "máy chủ" trong một workspace; giới hạn cứng số người trong thành
+  phố (NFR-2 là mục tiêu năng lực, không phải giới hạn).
+- Trao đổi hay tặng xu, trang bị; xem số xu hay trang bị sở hữu của người khác (ngoài nhân vật đang mặc); cử chỉ, biểu
+  cảm, đánh nhau; nhân vật va chạm nhau.
+- GV hay HV sửa danh sách từ cấm trong ứng dụng.
+- Thấy HV khác trong màn hình đang tải, S27, trò chơi (S23, S25) hay Cửa hàng (S24).
+- Dịch tin nhắn, kiểm tra chính tả, gợi ý từ tiếng Trung.
+
+## 10. Assumptions & Dependencies
+
+Quyết định của stakeholder được dùng: D1 (workspace cô lập), V14-1 / V15 (Tự học chỉ cho HV), V26-19 / V26-33 (nhân vật
+011), V26-44 / V26-45 (019: S26, bản đồ phố phường, nhân vật đi bộ), **V26-46** (2026-11-05: module 020 — §12).
+
+Phụ thuộc module:
+
+- **019** — S26 và mọi thứ trên đó: bản đồ, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi (AC-12.7), nhân vật
+  của chính HV và vòng đánh dấu, góc nhìn, danh sách công trình, bản 2D, giảm chuyển động, thanh trên (nơi đặt "Đang
+  online: {n}"). 020 chỉ thêm lớp người chơi và trò chuyện; không đổi AC nào của 019. **019 phải được duyệt lại (V26-45)
+  và xây trước 020.**
+- **011** — nhân vật chibi của HV (đã lưu hoặc mặc định) vẽ đúng như 011 vẽ. **Tác động lên 011 (KHÔNG sửa trong phiên
+  này — spec 011 đang được sửa ở một phiên khác; sửa ở lần đổi spec 011 kế tiếp):** AC-18.1 (ai thấy nhân vật — thêm: mọi
+  HV của workspace đang ở trong thành phố S26 theo 020), dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." của
+  AC-16.1 và câu xác nhận của AC-17.2 (chỉ nêu bạn cùng lớp). Trong lúc chờ, về việc ai thấy nhân vật trên S26, 020 là chuẩn.
+- **001** — tài khoản HV, Họ tên, phiên, khóa, xóa, A01, A05. Tin nhắn "Kênh chung", việc chặn và ghi nhận quy tắc là dữ
+  liệu tự học của HV: bị xóa trong 24 giờ khi HV bị xóa theo 001 AC-20.6 (cơ chế xóa dữ liệu tự học hiện có) và không phải
+  Bài nộp. Khóa / xóa ngắt HV khỏi thành phố (AC-10.5, AC-10.6). **Không cần đổi spec 001.**
+- **017** — không phụ thuộc chức năng. Nhân vật trong thành phố mặc trang bị đã mua nên HV khác cùng workspace thấy trang
+  bị đang mặc (không thấy số xu, trang bị sở hữu hay lượt chơi). Câu riêng tư "bạn cùng lớp chỉ thấy nhân vật trên S09"
+  trong `docs/steering/product.md` đã được bổ sung (V26-46). Không cần đổi spec 017.
+- **008, 009, 003 – 006** — không phụ thuộc; dữ liệu thành phố không vào điểm, tiến độ hay dashboard (AC-10.4).
+
+Giả định và lưu ý cho kế hoạch:
+
+- **Kết nối thời gian thực hai chiều** giữa thiết bị và hệ thống là điều mới với SAT: lựa chọn cách làm và mọi phụ thuộc
+  mới thuộc kế hoạch (plan) và một ADR (Hiến chương IV, V); việc lưu trữ / triển khai (ADR-0003 đang chờ) phải cho phép kết
+  nối dài; NFR-2 quyết định có cần nhiều tiến trình hay không.
+- **Danh sách từ cấm:** chủ sản phẩm cung cấp bản đầu tiên (tiếng Việt có dấu, không dấu, cách viết lách phổ biến; tiếng
+  Anh phổ biến) trước khi phát hành; QA dùng một danh sách kiểm thử cố định. Không chặn việc lập kế hoạch.
+- **Kiểm thử:** QA cần ít nhất 2 phiên trình duyệt (2 HV) cùng lúc và công cụ dev/test để giả lập nhiều HV, dời đồng hồ
+  24 giờ, buộc mất kết nối, khóa / xóa HV trong lúc đang ở thành phố; kế hoạch phải nêu cách QA đọc vị trí, nhãn "Ở gần",
+  trạng thái bận qua danh sách tương đương (AC-3.2) thay vì đọc hình 3D.
+- **Màn hình:** không có mã màn hình mới — "Kênh chung", thẻ người chơi, danh sách, hộp lời mời, bảng trò chuyện riêng,
+  "Danh sách chặn", "Quy tắc trò chuyện" đều là bảng / hộp trên S26. Prototype `specs/screen-flow-design.html` chưa có S26
+  — khi lệch, spec này là chuẩn.
+- **Lưu ý cho người duyệt (an toàn trẻ em):** theo quyết định cuối của người dùng, không người lớn nào đọc được tin nhắn;
+  an toàn chỉ dựa vào bộ lọc từ cấm, giới hạn tốc độ, quy tắc, "Chặn", việc không lưu trò chuyện riêng và việc GV khóa /
+  xóa tài khoản. Các biện pháp này là giả định (§12) người duyệt có thể đổi khi duyệt; một nút "Báo cáo" hay GV xem lại tin
+  nhắn sẽ là thay đổi phạm vi cần quyết định mới.
+
+## 11. Open Questions
+
+Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
+do ở §12: bán kính "ở gần" 3 mét bản đồ, lời mời hết hạn sau 30 giây, giới hạn tốc độ 1 tin / giây và 20 tin / 60 giây,
+50 tin khi vào thành phố, bong bóng 5 giây / 60 ký tự, không có bong bóng cho "Kênh chung", người bị chặn không được báo,
+trạng thái thu gọn mặc định của "Kênh chung", năng lực 100 HV mỗi workspace.
+
+## 12. Clarifications Log
+
+### Session 2026-11-05 (V26-46)
+
+Yêu cầu của stakeholder (canh, 2026-11-05, qua orchestrator — nguyên ý): "… Nhân vật chibi có thể click chuột để di
+chuyển trên các con đường đó. Hiện luôn các nhân vật chibi của học viên khác nếu họ online và truy cập, tất cả có thể
+tương tác và thấy di chuyển với nhau real time như một game online thực thụ. Khi các nhân vật lại gần nhau sẽ hiện tính
+năng trò chuyện và 2 bên sẽ chat với nhau. Đồng thời có 1 kênh chat tổng cho cả server đang ở trong thành phố. …" Phần bản
+đồ phố phường và nhân vật đi bộ là V26-45 (019). Quyết định V26-46 trong `docs/steering/decisions.md`.
+
+Quyết định của người dùng (canh, 2026-11-05):
+
+- Q: Tách yêu cầu thế nào? → A: 019 sửa (bản đồ phố + nhân vật của chính HV đi bộ, V26-45); người chơi khác online theo thời gian thực, trò chuyện riêng khi ở gần và kênh chat chung là **module mới 020 "Thành phố trực tuyến"** (V26-46), phụ thuộc 019, 011, 001 (§10) (source: stakeholder)
+- Q: Bắt đầu trò chuyện riêng thế nào? → A: **Mời và đồng ý** — khi hai nhân vật ở gần, hiện "Trò chuyện"; chọn là gửi lời mời; bên kia phải chọn "Đồng ý" (hoặc "Từ chối"); đồng ý thì bảng trò chuyện riêng mở cho cả hai; tin nhắn còn hiện thành bong bóng trên đầu người gửi, chỉ hai người trong cuộc thấy (REQ-6, REQ-7, AC-7.3, AC-7.4) (source: stakeholder)
+- Q: Giữ tin nhắn bao lâu? → A: **Kênh chung giữ 24 giờ** (vào thành phố thấy tối đa 50 tin của 24 giờ qua, quá 24 giờ thì xóa); **trò chuyện riêng không lưu gì** — chỉ tồn tại khi hai bên đang online, đóng là mất (AC-4.3, AC-4.8, AC-7.6, AC-7.8) (source: stakeholder)
+- Q: GV có đọc được tin nhắn không? → A: Ban đầu người dùng trả lời "GV đọc được toàn bộ chat", sau đó sửa lại: "GV do not need seen the history chat". **Quyết định cuối: GV không xem được lịch sử hay bất kỳ tin nhắn nào; không có màn hình chat cho GV** (AC-10.4, NFR-6, §9) (source: stakeholder)
+- Q: "Server" là gì? → A: Thành phố của **một workspace**: chỉ HV cùng workspace thấy nhau; tài khoản GV không bao giờ vào thành phố (AC-10.1, AC-10.3, §7) (source: stakeholder)
+
+Giả định (người duyệt có thể sửa khi duyệt) — an toàn tối thiểu cho học viên trò chuyện, do orchestrator đề xuất:
+
+- Q: Lọc từ ngữ? → A: Bộ lọc từ cấm thay mỗi từ / cụm từ cấm bằng "***" trước khi chuyển và lưu, không phân biệt hoa thường và dấu, so khớp nguyên từ; người gửi được báo "Một số từ không phù hợp đã được thay bằng ***." (AC-5.3, §7) (source: assumption — biện pháp tối thiểu khi không có người lớn kiểm duyệt; thay thay vì từ chối để không lộ danh sách và không chặn cuộc trò chuyện)
+- Q: Chặn? → A: HV "Chặn" được HV khác (thẻ người chơi, danh sách, bảng trò chuyện riêng, tên người gửi "Kênh chung"): không nhận lời mời, ẩn tin "Kênh chung" của người đó với người chặn, lưu lâu dài, "Bỏ chặn" từ "Danh sách chặn"; người bị chặn không được báo, lời mời của họ "hết hạn" sau 30 giây; nhân vật hai bên vẫn thấy nhau (REQ-8) (source: assumption — quyền tự bảo vệ của HV; không lộ việc chặn để tránh xung đột; ẩn nhân vật làm thành phố khó hiểu nên giữ)
+- Q: Giới hạn tốc độ? → A: Tối đa 1 tin mỗi giây và 20 tin mỗi 60 giây cho mỗi HV, tính chung hai loại tin; báo "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ {s} giây." (AC-5.4) (source: assumption — chống spam mà không cản nói chuyện bình thường)
+- Q: Độ dài tin? → A: 1 – 200 ký tự nhìn thấy sau khi bỏ khoảng trắng đầu / cuối; văn bản thuần, không liên kết bấm được (AC-5.1, AC-5.2, AC-5.5, §7) (source: assumption — tin ngắn kiểu trò chơi; không liên kết để tránh lừa đảo)
+- Q: Quy tắc? → A: Hộp "Quy tắc trò chuyện" (5 dòng, §7) ở lần vào thành phố đầu tiên của tài khoản; chưa "Tôi đã hiểu" thì không gửi được tin hay lời mời; ghi nhận theo tài khoản, không hiện lại trên thiết bị khác (AC-8.1, AC-8.2) (source: assumption — thông báo một lần, không làm phiền)
+- Q: Khóa / xóa HV? → A: Bị ngắt khỏi thành phố ≤ 10 giây; khóa giữ tin "Kênh chung" tới 24 giờ; xóa ẩn ngay tin của HV, bỏ khỏi danh sách chặn và xóa vĩnh viễn trong 24 giờ theo 001 AC-20.6 (AC-10.5, AC-10.6) (source: assumption — theo cách 001 xử lý dữ liệu tự học)
+- Q: "Ở gần" là bao xa? → A: ≤ 3 mét bản đồ, 1 mét bản đồ = chiều cao nhân vật chibi đứng; đo ở hệ thống khi nhận lời mời (§7, AC-6.1, AC-6.8) (source: assumption — vài bước chân, đủ để hai người "đứng cạnh nhau" trên vỉa hè; con số để kiểm thử)
+- Q: Lời mời hết hạn? → A: 30 giây; mỗi HV một lời mời đang chờ; đang trò chuyện hoặc có lời mời đang chờ = "Đang bận"; một cuộc trò chuyện riêng một lúc (AC-6.5, AC-6.7) (source: assumption — theo mô tả của orchestrator)
+- Q: Đi xa nhau / rời thành phố khi đang trò chuyện? → A: Đi xa vẫn trò chuyện; một bên "Kết thúc" (có xác nhận vì tin sẽ mất) hoặc rời thành phố (kể cả vào tòa nhà, không hỏi lại) thì kết thúc, bên kia thấy "{Tên} đã rời cuộc trò chuyện." (AC-7.5 – AC-7.7, §8) (source: assumption — theo mô tả của orchestrator; xác nhận chỉ cho thao tác "Kết thúc" có chủ đích)
+- Q: Bong bóng lời nói? → A: Chỉ cho tin trò chuyện riêng, chỉ hai người trong cuộc thấy, 5 giây hoặc tới tin kế tiếp, cắt ở 60 ký tự; tin "Kênh chung" không có bong bóng (AC-7.3, AC-4.9) (source: assumption — người dùng nêu bong bóng cho trò chuyện riêng; bong bóng cho kênh chung với 100 người sẽ che bản đồ)
+- Q: Kênh chung trông thế nào? → A: Bảng thu gọn được trên S26 (bản 3D và 2D); điện thoại mặc định thu gọn, máy tính mặc định mở rộng, nhớ lựa chọn trên thiết bị; số tin mới trên nút khi thu gọn; "Có tin nhắn mới" khi đang đọc tin cũ; giờ "HH:mm" (kèm "dd/MM" nếu trước hôm nay) theo giờ Việt Nam (AC-4.1 – AC-4.7) (source: assumption — không che bản đồ trên điện thoại; quy ước giờ Việt Nam của sản phẩm)
+- Q: Hiện người khác thế nào? → A: Nhân vật đúng như 011 (trang bị đang mặc) + Họ tên (001) phía trên; xuất hiện ở điểm xuất phát (hoặc trước cửa tòa nhà khi quay lại); biến mất ≤ 2 giây khi rời bằng thao tác, ≤ 10 giây khi mất kết nối / đóng thẻ; "Đang online: {n}" trên thanh trên; người khác không chặn đường (REQ-1) (source: assumption — theo mô tả của orchestrator; Họ tên là tên HV đã thấy ở S09 / S02)
+- Q: Nhiều thẻ / thiết bị? → A: Một HV chỉ xuất hiện một lần, theo nơi mở S26 sau cùng; nơi trước hiện "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." + "Dùng ở đây" (AC-1.7) (source: assumption — tránh hai nhân vật của cùng một người)
+- Q: Bàn phím, trình đọc màn hình, bản 2D? → A: Danh sách "Người chơi online" với "Trò chuyện" / "Đi tới" / "Chặn" (bàn phím đi tới người khác bằng "Đi tới"); bản 2D vẫn ở trong thành phố, mời không cần ở gần, nhân vật đứng yên ở điểm xuất phát cho người khác thấy; tin mới được thông báo lịch sự (REQ-3, REQ-11) (source: assumption — 019 REQ-11 không loại ai; bản 2D không có vị trí để đo khoảng cách)
+- Q: Mất kết nối? → A: Dải "Mất kết nối. Đang kết nối lại…", ẩn người khác, tắt gửi, bản đồ vẫn dùng được; tự thử lại mỗi ≤ 5 giây; sau 60 giây báo "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." + "Thử lại"; trò chuyện riêng giữ nếu mất ≤ 10 giây (REQ-9) (source: assumption — theo mô tả của orchestrator; khớp mốc 10 giây của AC-1.5)
+- Q: Năng lực và độ trễ? → A: 100 HV một workspace, 1.000 toàn hệ thống; thấy người khác đi ≤ 500 ms, tin nhắn ≤ 1 giây (p95) (NFR-1 – NFR-3) (source: assumption — theo con số gợi ý của orchestrator; lớp lớn nhất trong 018 NFR-2 là 300 HV một workspace nhưng không phải tất cả cùng online)
+- Q: Màn hình mới? → A: Không; mọi bảng / hộp nằm trên S26 của 019 (§10) (source: assumption — "Thành phố" chính là S26)

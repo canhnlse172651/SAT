@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>020 Thành phố trực tuyến — người chơi online và trò chuyện — Spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/spec.css">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script src="../assets/spec.js"></script>
+</head>
+<body>
+
+<header class="doc-header">
+  <div class="inner">
+    <div class="crumbs">
+      <a href="../index.html">SAT · Tổng quan spec</a> <span>›</span> <span>Module 020</span>
+      <button class="theme-toggle" type="button">Sáng / Tối</button>
+    </div>
+    <div class="eyebrow">Module 020 · Online City: Live Players and Chat</div>
+    <h1>Thành phố trực tuyến — người chơi online và trò chuyện</h1>
+    <p class="lede">Bản đồ thành phố S26 (019) trở thành thành phố trực tuyến của workspace: học viên cùng workspace thấy nhân vật chibi và tên của nhau, thấy nhau đi lại theo thời gian thực; lại gần nhau thì mời trò chuyện riêng (đồng ý mới mở, không lưu lại); "Kênh chung" cho cả thành phố giữ tin 24 giờ. Bộ lọc từ cấm, giới hạn tốc độ, quy tắc và "Chặn" giữ an toàn; giáo viên không xem được gì.</p>
+    <div class="meta">
+      <span class="pill status">clarified</span>
+      <span class="pill">Feature 020</span>
+      <span class="pill">Tạo 2026-11-05 (V26-46)</span>
+      <a class="pill" href="spec.md">spec.md (bản kiểm tra máy)</a>
+      <a class="pill" href="../screen-flow-design.html">Screen flow design</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Mục lục"><div class="toc-title">Mục lục</div><ol></ol></nav>
+  <main>
+
+    <!-- 1 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="summary">
+      <h2>1. Summary <span class="vi">Tổng quan</span></h2>
+      <p>Từ V26-45 (<a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a>), mục "Giải trí" của Học viên (HV) mở <b><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></b> — một thị trấn 3D theo phong cách đường phố, trong đó nhân vật chibi của chính HV đi bộ trên phố và đi vào các tòa nhà trò chơi. Nhưng mỗi HV vẫn ở một mình. Stakeholder (canh, 2026-11-05) muốn thành phố <b>sống như một trò chơi trực tuyến thật</b>: thấy bạn học khác đang online đi lại theo thời gian thực, lại gần nhau thì trò chuyện, và có một kênh chat chung cho cả thành phố.</p>
+      <p>Module 020 biến S26 thành <b>thành phố trực tuyến của workspace</b>: mọi HV của cùng một workspace đang mở S26 thấy nhau — nhân vật chibi (<a class="chip mod" href="../011-student-profile/spec.html">011</a>, đúng trang bị đang mặc) với <b>Họ tên lơ lửng phía trên</b>, <b>đi lại theo thời gian thực</b> trên cùng lộ trình, và nút <b>"Đang online: {n}"</b> mở danh sách người chơi. Khi hai nhân vật <b>ở gần nhau</b> (≤ 3 mét bản đồ), nút <b>"Trò chuyện"</b> xuất hiện; chọn là gửi <b>lời mời</b>, bên kia <b>"Đồng ý"</b> thì cả hai mở <b>trò chuyện riêng</b> — tin hiện trong bảng và thành bong bóng trên đầu người gửi, chỉ hai người thấy, <b>không lưu lại</b>. Bảng <b>"Kênh chung"</b> là kênh của cả thành phố, giữ tin <b>24 giờ</b> (vào thấy tối đa 50 tin gần nhất). An toàn tối thiểu: <b>bộ lọc từ cấm</b> ("***"), <b>giới hạn tốc độ</b>, tin 1 – 200 ký tự, <b>"Quy tắc trò chuyện"</b> lần đầu, <b>"Chặn"</b> / <b>"Bỏ chặn"</b>; HV bị khóa / xóa bị ngắt ngay. "Máy chủ" = thành phố của <b>một workspace</b>; <b>Giáo viên (GV) không vào thành phố và không xem được tin nhắn nào</b>.</p>
+      <div class="callout note"><b>Quyết định V26-46 (2026-11-05):</b> tách khỏi 019 thành module mới; trò chuyện riêng theo <b>mời và đồng ý</b>, bong bóng chỉ hai người thấy; <b>Kênh chung giữ 24 giờ</b>, <b>trò chuyện riêng không lưu</b>; <b>GV không xem lịch sử chat</b> (người dùng lúc đầu nói "GV đọc được toàn bộ chat" rồi sửa: "GV do not need seen the history chat"); "server" = thành phố của một workspace. Bộ lọc, chặn, giới hạn tốc độ, quy tắc, khóa / xóa là <b>giả định an toàn tối thiểu</b> người duyệt có thể đổi.</div>
+      <h4>Mục tiêu &amp; chỉ số thành công</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Mục tiêu</th><th>Chỉ số</th><th>Ngưỡng</th></tr></thead>
+        <tbody>
+          <tr><td>Thành phố có người</td><td>Tỷ lệ lần mở S26 (workspace ≥ 20 HV, 18:00 – 22:00) thấy ít nhất một HV khác online</td><td>≥ 30%</td></tr>
+          <tr><td>HV kết nối với nhau</td><td>Lời mời được "Đồng ý" / lời mời đã gửi, 30 ngày đầu</td><td>≥ 40%</td></tr>
+          <tr><td>Kênh chung được dùng</td><td>Tỷ lệ HV đã vào thành phố gửi ≥ 1 tin "Kênh chung" trong 30 ngày</td><td>≥ 20%</td></tr>
+          <tr><td>Cảm giác thời gian thực</td><td>p95 từ lúc chạm đích tới lúc người khác thấy nhân vật bắt đầu đi</td><td>≤ 500 ms (NFR-1)</td></tr>
+          <tr><td>An toàn</td><td>Tin chứa từ cấm hiển thị mà không bị thay bằng "***"</td><td>0</td></tr>
+          <tr><td>Riêng tư</td><td>Dữ liệu thành phố tới workspace khác / GV; nội dung trò chuyện riêng còn lưu</td><td>0 (NFR-6)</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Phạm vi nhanh</h4>
+      <p><strong>Trong phạm vi:</strong> người chơi online trên S26 (nhân vật, Họ tên, đi lại thời gian thực, "Đang online: {n}", danh sách, thẻ người chơi, "Đi tới"), lời mời và trò chuyện riêng khi ở gần, "Kênh chung" 24 giờ, quy tắc tin nhắn (độ dài, bộ lọc, giới hạn tốc độ, văn bản thuần), "Quy tắc trò chuyện", chặn / bỏ chặn, mất kết nối / kết nối lại, cô lập workspace, khóa / xóa / sửa tên HV, bàn phím, trình đọc màn hình, bản 2D. &nbsp; <strong>Ngoài phạm vi:</strong> GV xem / kiểm duyệt chat, "Báo cáo", lịch sử trò chuyện riêng, nhắn người offline, chat nhóm, ảnh / thoại, bong bóng cho Kênh chung, nhiều phòng, trao đổi xu / trang bị (chi tiết §13).</p>
+    </section>
+
+    <!-- 2 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="actors">
+      <h2>2. Actors &amp; Permissions <span class="vi">Tác nhân &amp; phân quyền</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tác nhân</th><th>Mô tả</th><th>Mục tiêu trong module này</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill hv">Học viên</span></td><td>Mọi HV đã kích hoạt, không bị khóa của workspace, đang mở S26; không cần thuộc lớp.</td><td>Thấy người khác, đi tới gần, mời / nhận lời mời, trò chuyện riêng, đọc / gửi "Kênh chung", chặn.</td></tr>
+          <tr><td><span class="pill hv">HV khác</span></td><td>HV cùng workspace đang ở trong thành phố cùng lúc.</td><td>Được thấy, được mời, cùng trò chuyện.</td></tr>
+          <tr><td><span class="pill gv">Giáo viên</span></td><td>Chủ workspace. Không vào thành phố; không thấy ai online, tin nhắn hay danh sách chặn.</td><td>Không có (khóa / xóa / sửa tên HV theo 001 có hiệu lực trong thành phố).</td></tr>
+          <tr><td>Hệ thống</td><td>Giữ ai đang ở trong thành phố, vị trí, lộ trình; chuyển chuyển động, lời mời, tin nhắn; lọc, giới hạn, giữ Kênh chung 24 giờ.</td><td>Thời gian thực, an toàn, không lộ dữ liệu.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Ma trận quyền</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Thao tác</th><th class="center">GV (chủ workspace)</th><th class="center">HV của workspace</th><th class="center">HV workspace khác / người lạ</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>Vào thành phố, thấy người chơi online</td><td class="center no">— (A05)</td><td class="center yes">✓ cùng workspace</td><td class="center no">— (A05 / A01)</td><td><span class="chip ac">AC-1.1</span> <span class="chip ac">AC-10.1</span> <span class="chip ac">AC-10.2</span> <span class="chip ac">AC-10.3</span></td></tr>
+          <tr><td>Đọc / gửi "Kênh chung"</td><td class="center no">—</td><td class="center yes">✓</td><td class="center no">—</td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-4.5</span> <span class="chip ac">AC-10.4</span></td></tr>
+          <tr><td>Mời, trò chuyện riêng</td><td class="center no">—</td><td class="center yes">✓ khi ở gần (2D: không cần)</td><td class="center no">—</td><td><span class="chip ac">AC-6.1</span> <span class="chip ac">AC-6.8</span> <span class="chip ac">AC-11.4</span></td></tr>
+          <tr><td>Đọc trò chuyện riêng của người khác</td><td class="center no">—</td><td class="center no">— (chỉ hai người trong cuộc)</td><td class="center no">—</td><td><span class="chip ac">AC-7.4</span> <span class="chip ac">AC-7.8</span></td></tr>
+          <tr><td>Chặn / bỏ chặn, xem danh sách chặn</td><td class="center no">—</td><td class="center yes">chỉ của mình</td><td class="center no">—</td><td><span class="chip ac">AC-8.3</span> <span class="chip ac">AC-8.7</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 3 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="stories">
+      <h2>3. User Stories <span class="vi">Câu chuyện người dùng</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">ID</th><th>Ưu tiên</th><th>Câu chuyện</th><th>Kiểm thử độc lập</th><th>REQ</th></tr></thead>
+        <tbody>
+          <tr><td class="id">US-1</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn thấy nhân vật và tên của bạn học đang online và thấy họ đi lại theo thời gian thực.</td><td>Minh Anh và Bảo Long mở S26 → thấy nhau ở quảng trường, "Đang online: 2"; Bảo Long đi → máy Minh Anh thấy đi trong ≤ 500 ms, cùng lộ trình; Bảo Long "Quay lại" → biến mất ≤ 2 giây; HV workspace khác không bao giờ hiện.</td><td><span class="chip">REQ-1</span> <span class="chip">REQ-2</span></td></tr>
+          <tr><td class="id">US-2</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn đọc và gửi tin trong "Kênh chung".</td><td>Mở "Kênh chung" → ≤ 50 tin của 24 giờ qua; gõ "Chào mọi người!", Enter → mọi người thấy ≤ 1 giây; tin 08:00 hôm qua mất lúc 08:00 hôm nay.</td><td><span class="chip">REQ-4</span> <span class="chip">REQ-5</span></td></tr>
+          <tr><td class="id">US-3</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn lại gần một bạn để mời trò chuyện riêng.</td><td>Đi tới cạnh Bảo Long → "Trò chuyện" → "Đang chờ Bảo Long đồng ý…" / "Minh Anh muốn trò chuyện với bạn." → "Đồng ý" → "Trò chuyện với …"; "你好!" hiện ở hai bảng và bong bóng, người thứ ba thấy "Đang bận"; "Kết thúc" → "Bảo Long đã rời cuộc trò chuyện."; tải lại → không còn gì.</td><td><span class="chip">REQ-3</span> <span class="chip">REQ-6</span> <span class="chip">REQ-7</span></td></tr>
+          <tr><td class="id">US-4</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn trò chuyện an toàn: quy tắc, lọc từ, chống spam, chặn.</td><td>Lần đầu: "Quy tắc trò chuyện" → "Tôi đã hiểu"; từ cấm → "***"; 2 tin / 1 giây → "Bạn gửi tin nhắn quá nhanh…"; chặn → tin ẩn, lời mời của người bị chặn hết hạn im lặng; "Bỏ chặn".</td><td><span class="chip">REQ-5</span> <span class="chip">REQ-8</span></td></tr>
+          <tr><td class="id">US-5</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn thành phố chỉ có học viên của giáo viên mình và GV không đọc được tin nhắn.</td><td>Hai workspace không thấy nhau; GV mở S26 → A05; không màn hình GV nào có chat; GV khóa Bảo Long → biến mất ≤ 10 giây.</td><td><span class="chip">REQ-10</span></td></tr>
+          <tr><td class="id">US-6</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b> mạng chập chờn, tôi muốn tự kết nối lại và vẫn dùng bản đồ khi mất mạng.</td><td>Tắt mạng → "Mất kết nối. Đang kết nối lại…", người khác ẩn, "Gửi" tắt, vẫn đi được; bật mạng → hiện lại, tin bị lỡ bổ sung không trùng.</td><td><span class="chip">REQ-9</span></td></tr>
+          <tr><td class="id">US-7</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b> dùng bàn phím, trình đọc màn hình hay thiết bị không có 3D, tôi muốn dùng đủ chat.</td><td>Bản 2D → "Đang online: 3" → "Trò chuyện" (không cần ở gần) → trò chuyện riêng; Tab / Enter / Esc trong "Kênh chung"; tin mới được đọc lên.</td><td><span class="chip">REQ-3</span> <span class="chip">REQ-11</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 4 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="flows">
+      <h2>4. Business Flows <span class="vi">Luồng nghiệp vụ</span></h2>
+      <p>Ba luồng: vào thành phố và thấy nhau (F-1), mời và trò chuyện riêng (F-2), "Kênh chung" (F-3).</p>
+
+      <div class="flow" id="F-1">
+        <h3 data-toc="F-1 Vào thành phố, thấy nhau">F-1: Vào thành phố và thấy nhau đi lại</h3>
+        <div class="facts">
+          <div class="fact"><span class="k">Tác nhân</span>Học viên</div>
+          <div class="fact"><span class="k">Kích hoạt</span>Mở S26 "Giải trí" (019)</div>
+          <div class="fact"><span class="k">Điều kiện trước</span>HV đã đăng nhập, không bị khóa; có kết nối</div>
+          <div class="fact"><span class="k">Kết quả</span>HV thấy và được thấy bởi mọi HV cùng workspace đang online</div>
+        </div>
+        <figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A(["HV mở S26"]) --> R{"Lần đầu?"}
+  R -- "Có" --> Q["Hộp Quy tắc trò chuyện → Tôi đã hiểu"]
+  R -- "Không" --> C
+  Q --> C["Trong thành phố: nhân vật ở điểm xuất phát, Đang online: n"]
+  C -- "Người khác vào / rời / đi" --> C
+  C -- "Chạm nhân vật người khác" --> P["Thẻ người chơi: Trò chuyện / Đi tới / Chặn"]
+  C -- "Đang online: n" --> L["Danh sách Người chơi online"]
+  C -- "Mất kết nối" --> X["Mất kết nối. Đang kết nối lại…"]
+  X -- "Có lại mạng" --> C
+  X -- "Quá 60 giây" --> Y["Không kết nối được… · Thử lại"]
+  C -- "Vào tòa nhà / Quay lại / đóng thẻ" --> Z(["Rời thành phố: biến mất với người khác"])
+</pre>
+          <figcaption>Hình F-1 — có mặt và di chuyển</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th class="id">#</th><th>Tác nhân</th><th>Hành động</th><th>Hệ thống phản hồi</th><th>Màn hình</th><th>AC</th></tr></thead>
+          <tbody>
+            <tr><td class="id">1</td><td>HV</td><td>Mở S26</td><td>Vào thành phố; người khác thấy HV ở điểm xuất phát trong ≤ 2 giây; "Đang online: {n}"</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-1.1</span> <span class="chip ac">AC-1.3</span> <span class="chip ac">AC-1.6</span></td></tr>
+            <tr><td class="id">2</td><td>HV khác</td><td>Chạm đích</td><td>Mọi người thấy nhân vật đó đi cùng lộ trình, bắt đầu ≤ 500 ms</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-2.1</span> <span class="chip ac">AC-2.2</span></td></tr>
+            <tr><td class="id">3</td><td>HV</td><td>Chạm nhân vật / "Đang online: {n}"</td><td>Thẻ người chơi / danh sách với "Trò chuyện", "Đi tới", "Chặn"</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-3.1</span> <span class="chip ac">AC-3.2</span> <span class="chip ac">AC-3.4</span></td></tr>
+            <tr><td class="id">4</td><td>HV</td><td>Rời S26 / mất kết nối</td><td>Biến mất với người khác ≤ 2 giây / ≤ 10 giây</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-1.4</span> <span class="chip ac">AC-1.5</span></td></tr>
+          </tbody>
+        </table></div>
+        <details class="alt"><summary>E-1 · Ngoại lệ: mất kết nối <span class="chip ac">AC-9.1</span> <span class="chip ac">AC-9.2</span> <span class="chip ac">AC-9.3</span> <span class="chip ac">AC-9.4</span></summary><div class="body"><ol><li>Dải "Mất kết nối. Đang kết nối lại…", người khác ẩn, "Gửi" tắt, bản đồ vẫn dùng được; thử lại mỗi ≤ 5 giây; quá 60 giây → "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." + "Thử lại".</li></ol></div></details>
+        <details class="alt"><summary>E-2 · Ngoại lệ: thẻ / thiết bị thứ hai <span class="chip ac">AC-1.7</span></summary><div class="body"><ol><li>Chỉ nơi mở sau cùng được tính; nơi trước: "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." + "Dùng ở đây".</li></ol></div></details>
+      </div>
+
+      <div class="flow" id="F-2">
+        <h3 data-toc="F-2 Mời và trò chuyện riêng">F-2: Lời mời và trò chuyện riêng</h3>
+        <div class="facts">
+          <div class="fact"><span class="k">Tác nhân</span>Hai học viên</div>
+          <div class="fact"><span class="k">Kích hoạt</span>Nhân vật hai người ở gần (≤ 3 mét bản đồ) → "Trò chuyện"</div>
+          <div class="fact"><span class="k">Điều kiện trước</span>Cả hai không bận; người mời chưa chặn người kia; đã "Tôi đã hiểu"</div>
+          <div class="fact"><span class="k">Kết quả</span>Trò chuyện riêng mở cho hai người, không lưu lại</div>
+        </div>
+        <figure class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  actor A as HV mời
+  participant S as Hệ thống
+  actor B as HV được mời
+  A->>S: Trò chuyện (ở gần, không bận)
+  S-->>A: Đang chờ B đồng ý… + Hủy lời mời
+  S-->>B: A muốn trò chuyện với bạn. Đồng ý / Từ chối
+  alt Đồng ý trong 30 giây
+    B->>S: Đồng ý
+    S-->>A: Mở Trò chuyện với B
+    S-->>B: Mở Trò chuyện với A
+    A->>S: Tin nhắn (lọc, giới hạn tốc độ)
+    S-->>B: Tin trong bảng + bong bóng trên đầu A
+    B->>S: Kết thúc (xác nhận)
+    S-->>A: B đã rời cuộc trò chuyện.
+  else Từ chối
+    S-->>A: B đã từ chối lời mời.
+  else Quá 30 giây
+    S-->>A: Lời mời đã hết hạn.
+  end
+</pre>
+          <figcaption>Hình F-2 — mời, đồng ý, trò chuyện, kết thúc</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th class="id">#</th><th>Tác nhân</th><th>Hành động</th><th>Hệ thống phản hồi</th><th>Màn hình</th><th>AC</th></tr></thead>
+          <tbody>
+            <tr><td class="id">1</td><td>HV mời</td><td>Đi tới gần, chọn "Trò chuyện"</td><td>"Đang chờ {Tên} đồng ý…"; bên kia "{Tên} muốn trò chuyện với bạn."; cả hai "Đang bận"</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-6.1</span> <span class="chip ac">AC-6.2</span> <span class="chip ac">AC-6.7</span></td></tr>
+            <tr><td class="id">2</td><td>HV được mời</td><td>"Đồng ý" trong 30 giây</td><td>Bảng "Trò chuyện với {Tên}" cho cả hai, "Cuộc trò chuyện này không được lưu lại."</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-6.3</span> <span class="chip ac">AC-7.1</span></td></tr>
+            <tr><td class="id">3</td><td>Hai HV</td><td>Gửi tin</td><td>Tin ở hai bảng ≤ 1 giây; bong bóng 5 giây chỉ hai người thấy</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-7.2</span> <span class="chip ac">AC-7.3</span> <span class="chip ac">AC-7.4</span></td></tr>
+            <tr><td class="id">4</td><td>Một bên</td><td>"Kết thúc" / rời thành phố</td><td>Bên kia: "{Tên} đã rời cuộc trò chuyện.", ô nhập tắt; không lưu gì</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-7.6</span> <span class="chip ac">AC-7.7</span> <span class="chip ac">AC-7.8</span></td></tr>
+          </tbody>
+        </table></div>
+        <details class="alt"><summary>E-3 · Ngoại lệ: bận, đã rời, chưa ở gần, hủy <span class="chip ac">AC-6.6</span> <span class="chip ac">AC-6.8</span></summary><div class="body"><ol><li>"{Tên} đang bận. Hãy thử lại sau." · "{Tên} đã rời thành phố." · "Hãy đến gần {Tên} hơn để trò chuyện." · "Lời mời đã bị hủy."</li></ol></div></details>
+        <details class="alt"><summary>E-4 · Ngoại lệ: chặn <span class="chip ac">AC-8.4</span> <span class="chip ac">AC-8.5</span> <span class="chip ac">AC-8.6</span></summary><div class="body"><ol><li>Người chặn không thấy "Trò chuyện" của người bị chặn và không nhận lời mời của họ; lời mời của người bị chặn "hết hạn" sau 30 giây; chặn người đang trò chuyện → kết thúc.</li></ol></div></details>
+      </div>
+
+      <div class="flow" id="F-3">
+        <h3 data-toc="F-3 Kênh chung">F-3: Kênh chung</h3>
+        <div class="facts">
+          <div class="fact"><span class="k">Tác nhân</span>Học viên</div>
+          <div class="fact"><span class="k">Kích hoạt</span>Mở rộng "Kênh chung" trên S26</div>
+          <div class="fact"><span class="k">Điều kiện trước</span>Đang ở trong thành phố; đã "Tôi đã hiểu"</div>
+          <div class="fact"><span class="k">Kết quả</span>Tin đến mọi HV cùng workspace đang online (trừ người đã chặn người gửi); giữ 24 giờ</div>
+        </div>
+        <figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  A["Nhập tin 1 – 200 ký tự"] --> B{"Hợp lệ? Không quá nhanh?"}
+  B -- "Rỗng / dài" --> E1["Tin nhắn phải có từ 1 đến 200 ký tự."]
+  B -- "Quá nhanh" --> E2["Bạn gửi tin nhắn quá nhanh…"]
+  B -- "Có" --> F["Lọc từ cấm → ***"]
+  F --> G["Cuối Kênh chung của mọi người, cùng thứ tự"]
+  G --> H(["Tròn 24 giờ → xóa vĩnh viễn"])
+</pre>
+          <figcaption>Hình F-3 — gửi tin Kênh chung</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th class="id">#</th><th>Tác nhân</th><th>Hành động</th><th>Hệ thống phản hồi</th><th>Màn hình</th><th>AC</th></tr></thead>
+          <tbody>
+            <tr><td class="id">1</td><td>HV</td><td>Vào thành phố</td><td>Tối đa 50 tin của 24 giờ qua, hoặc "Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!"</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-4.4</span></td></tr>
+            <tr><td class="id">2</td><td>HV</td><td>Gửi tin (Enter / "Gửi")</td><td>Lọc, giới hạn, tới mọi người ≤ 1 giây</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-4.5</span> <span class="chip ac">AC-5.3</span> <span class="chip ac">AC-5.4</span></td></tr>
+            <tr><td class="id">3</td><td>HV</td><td>Thu gọn bảng</td><td>Số tin mới trên nút "Kênh chung"</td><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td><span class="chip ac">AC-4.6</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- 5 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="requirements">
+      <h2>5. Functional Requirements <span class="vi">Yêu cầu chức năng</span></h2>
+      <p>Bản sao nguyên văn REQ/AC trong <a href="spec.md">spec.md</a>.</p>
+      <div class="req" id="REQ-1">
+        <header>
+          <h3>REQ-1: Presence in the city — Người chơi online trong thành phố (S26)</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-1.1"><td class="id">AC-1.1</td><td class="ears">WHILE HV đang mở S26 "Giải trí" (bản 3D hoặc bản 2D của 019) và thiết bị có kết nối tới thành phố trực tuyến THE SYSTEM SHALL coi HV đó là đang ở trong thành phố của workspace của HV.</td></tr>
+            <tr id="AC-1.2"><td class="id">AC-1.2</td><td class="ears">WHILE một HV khác của cùng workspace đang ở trong thành phố THE SYSTEM SHALL hiển thị trên bản đồ 3D của S26 nhân vật chibi của HV đó (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) tại vị trí hiện tại của họ, với Họ tên của HV đó lơ lửng ngay phía trên nhân vật và không có vòng đánh dấu dưới chân của 019 AC-12.1.</td></tr>
+            <tr id="AC-1.3"><td class="id">AC-1.3</td><td class="ears">WHEN một HV vào thành phố THE SYSTEM SHALL hiển thị nhân vật của HV đó tại điểm xuất phát của họ theo 019 AC-12.2 trên bản đồ của mọi HV khác đang ở trong thành phố của cùng workspace trong thời gian của NFR-1.</td></tr>
+            <tr id="AC-1.4"><td class="id">AC-1.4</td><td class="ears">WHEN một HV rời S26 bằng một thao tác trong ứng dụng (mở màn hình đang tải, sảnh chờ, Cửa hàng hay màn hình khác, chọn "Quay lại", đăng xuất) THE SYSTEM SHALL bỏ nhân vật của HV đó khỏi bản đồ của mọi HV khác trong ≤ 2 giây.</td></tr>
+            <tr id="AC-1.5"><td class="id">AC-1.5</td><td class="ears">IF thiết bị của một HV đang ở trong thành phố mất kết nối, hoặc thẻ hay trình duyệt đang mở S26 bị đóng THEN THE SYSTEM SHALL bỏ nhân vật của HV đó khỏi bản đồ của mọi HV khác trong ≤ 10 giây.</td></tr>
+            <tr id="AC-1.6"><td class="id">AC-1.6</td><td class="ears">WHILE S26 đang mở và có kết nối THE SYSTEM SHALL hiển thị trên thanh trên của S26 nút "Đang online: {n}", trong đó n là số HV của workspace đang ở trong thành phố kể cả chính HV, cập nhật trong ≤ 2 giây sau mỗi lần có HV vào hoặc rời.</td></tr>
+            <tr id="AC-1.7"><td class="id">AC-1.7</td><td class="ears">IF HV mở S26 ở một thẻ hay thiết bị khác trong khi đang ở trong thành phố THEN THE SYSTEM SHALL chỉ tính và hiển thị HV đó một lần, theo nơi mở sau cùng, và hiển thị ở nơi trước dòng "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." kèm nút "Dùng ở đây" (chọn nút đó đưa HV về lại nơi này theo cùng quy tắc).</td></tr>
+            <tr id="AC-1.8"><td class="id">AC-1.8</td><td class="ears">THE SYSTEM SHALL cho nhân vật của HV đi xuyên qua nhân vật của HV khác — nhân vật khác không chặn đường, không đẩy và không làm đổi lộ trình theo 019 AC-12.4.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-2">
+        <header>
+          <h3>REQ-2: Live movement — Thấy người khác di chuyển theo thời gian thực (S26)</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-2.1"><td class="id">AC-2.1</td><td class="ears">WHEN một HV khác trong thành phố cho nhân vật của họ đi tới một đích (019 REQ-12) THE SYSTEM SHALL hiển thị nhân vật đó trên bản đồ của mọi HV khác đang ở trong thành phố đi theo cùng lộ trình, cùng tốc độ, với hoạt ảnh bước đi và quay mặt theo hướng đi, bắt đầu trong thời gian của NFR-1, rồi dừng đứng đúng tại đích của họ.</td></tr>
+            <tr id="AC-2.2"><td class="id">AC-2.2</td><td class="ears">WHEN HV vào thành phố trong lúc một HV khác đang đi THE SYSTEM SHALL hiển thị nhân vật đó ở vị trí hiện tại trên lộ trình của họ và cho nó đi tiếp tới đích, không bắt đầu lại từ đầu lộ trình.</td></tr>
+            <tr id="AC-2.3"><td class="id">AC-2.3</td><td class="ears">WHILE một HV khác đứng yên THE SYSTEM SHALL hiển thị nhân vật của họ ở cùng một vị trí trên bản đồ của mọi HV đang ở trong thành phố, lệch nhau không quá 0,5 mét bản đồ (§7).</td></tr>
+            <tr id="AC-2.4"><td class="id">AC-2.4</td><td class="ears">WHILE thiết bị của HV yêu cầu giảm chuyển động (019 AC-11.5) THE SYSTEM SHALL hiển thị nhân vật của HV khác tới thẳng đích của họ, không có hoạt ảnh bước đi hay chuyển động chờ.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-3">
+        <header>
+          <h3>REQ-3: Player card and online list — Thẻ người chơi và danh sách "Người chơi online"</h3>
+          <div class="req-meta"><span class="chip">US-3</span><span class="chip">US-7</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-3.1"><td class="id">AC-3.1</td><td class="ears">WHEN HV chạm hoặc nhấp nhân vật hay tên lơ lửng của một HV khác mà không kéo quá 10 px THE SYSTEM SHALL không đổi đích của nhân vật mình và mở thẻ người chơi của HV đó gồm Họ tên, nút "Trò chuyện" khi được phép theo AC-6.1, nút "Đi tới" khi hai nhân vật chưa ở gần (§7), nhãn "Đang bận" khi HV đó đang bận (AC-6.7), nút "Chặn" và nút "Đóng".</td></tr>
+            <tr id="AC-3.2"><td class="id">AC-3.2</td><td class="ears">WHEN HV chọn "Đang online: {n}" THE SYSTEM SHALL mở danh sách "Người chơi online" gồm mọi HV khác đang ở trong thành phố của workspace, mỗi dòng có Họ tên, nhãn "Ở gần" khi nhân vật của họ ở gần (§7), nhãn "Đang bận" khi họ đang bận, và các nút "Trò chuyện", "Đi tới", "Chặn" theo cùng quy tắc của AC-3.1, xếp người ở gần trước rồi theo Họ tên từ A đến Z.</td></tr>
+            <tr id="AC-3.3"><td class="id">AC-3.3</td><td class="ears">IF không có HV nào khác đang ở trong thành phố THEN THE SYSTEM SHALL hiển thị trong danh sách "Người chơi online" dòng "Chưa có ai khác trong thành phố."</td></tr>
+            <tr id="AC-3.4"><td class="id">AC-3.4</td><td class="ears">WHEN HV chọn "Đi tới" THE SYSTEM SHALL đóng thẻ người chơi hoặc danh sách và cho nhân vật của HV đi tới điểm của mặt đi được (019 §7) gần nhân vật của HV kia nhất tại lúc chọn, theo 019 AC-12.3.</td></tr>
+            <tr id="AC-3.5"><td class="id">AC-3.5</td><td class="ears">WHILE thẻ người chơi hoặc danh sách "Người chơi online" đang mở THE SYSTEM SHALL cập nhật nhãn và nút trong ≤ 1 giây khi khoảng cách, trạng thái bận hay sự có mặt của HV kia thay đổi, và đóng thẻ người chơi kèm dòng "{Tên} đã rời thành phố." khi HV kia rời thành phố.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-4">
+        <header>
+          <h3>REQ-4: Global channel — Kênh chung (S26)</h3>
+          <div class="req-meta"><span class="chip">US-2</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-4.1"><td class="id">AC-4.1</td><td class="ears">THE SYSTEM SHALL hiển thị trên S26 (bản 3D và bản 2D) bảng "Kênh chung" thu gọn được, chung cho mọi HV đang ở trong thành phố của workspace, gồm dòng "Tin nhắn Kênh chung được giữ 24 giờ.", danh sách tin nhắn, ô nhập có gợi ý "Nhập tin nhắn…", bộ đếm "{n}/200", nút "Gửi" và nút "Danh sách chặn".</td></tr>
+            <tr id="AC-4.2"><td class="id">AC-4.2</td><td class="ears">WHEN S26 mở THE SYSTEM SHALL hiển thị "Kênh chung" ở trạng thái thu gọn (chỉ còn nút "Kênh chung") khi cửa sổ hẹp hơn 1024 px và mở rộng khi cửa sổ từ 1024 px, trừ khi HV đã tự thu gọn hoặc mở rộng bảng trên thiết bị đó trước đây, khi đó giữ lựa chọn gần nhất.</td></tr>
+            <tr id="AC-4.3"><td class="id">AC-4.3</td><td class="ears">WHEN HV vào thành phố THE SYSTEM SHALL hiển thị trong "Kênh chung" tối đa 50 tin nhắn mới nhất của workspace được gửi trong 24 giờ trước đó, cũ trước mới sau, mỗi tin gồm Họ tên người gửi (tin của chính HV ghi "Bạn"), giờ gửi dạng HH:mm theo giờ Việt Nam (kèm ngày dạng dd/MM khi tin được gửi trước ngày hiện tại theo giờ Việt Nam) và nội dung.</td></tr>
+            <tr id="AC-4.4"><td class="id">AC-4.4</td><td class="ears">IF không có tin nhắn nào của workspace trong 24 giờ qua THEN THE SYSTEM SHALL hiển thị trong "Kênh chung" dòng "Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!"</td></tr>
+            <tr id="AC-4.5"><td class="id">AC-4.5</td><td class="ears">WHEN HV gửi một tin nhắn hợp lệ (REQ-5) bằng nút "Gửi" hoặc phím Enter THE SYSTEM SHALL xóa ô nhập của người gửi và thêm tin nhắn vào cuối "Kênh chung" của mọi HV đang ở trong thành phố của workspace — trừ HV đã chặn người gửi (AC-8.4) — trong thời gian của NFR-1 và theo cùng một thứ tự cho mọi HV.</td></tr>
+            <tr id="AC-4.6"><td class="id">AC-4.6</td><td class="ears">WHILE "Kênh chung" đang thu gọn THE SYSTEM SHALL hiển thị trên nút "Kênh chung" số tin nhắn mới nhận được kể từ lúc thu gọn (từ 100 tin trở lên hiển thị "99+") và đặt số đó về 0 khi HV mở rộng bảng.</td></tr>
+            <tr id="AC-4.7"><td class="id">AC-4.7</td><td class="ears">WHILE HV đang xem tin nhắn cũ hơn (đã cuộn lên khỏi cuối danh sách) THE SYSTEM SHALL không tự cuộn khi có tin nhắn mới mà hiển thị nút "Có tin nhắn mới" đưa danh sách về tin mới nhất khi được chọn, và khi HV đang ở cuối danh sách thì tự cuộn tới tin mới.</td></tr>
+            <tr id="AC-4.8"><td class="id">AC-4.8</td><td class="ears">THE SYSTEM SHALL xóa vĩnh viễn mỗi tin nhắn "Kênh chung" khi tin đó tròn 24 giờ kể từ lúc gửi và không hiển thị cho bất kỳ ai tin nhắn cũ hơn 24 giờ, kể cả trong bảng của HV đã mở S26 từ trước.</td></tr>
+            <tr id="AC-4.9"><td class="id">AC-4.9</td><td class="ears">THE SYSTEM SHALL chỉ hiển thị tin nhắn "Kênh chung" trong bảng "Kênh chung" và không hiển thị chúng thành bong bóng lời nói trên đầu nhân vật.</td></tr>
+            <tr id="AC-4.10"><td class="id">AC-4.10</td><td class="ears">IF không tải được "Kênh chung" THEN THE SYSTEM SHALL hiển thị trong bảng dòng "Không tải được Kênh chung." kèm nút "Thử lại" và vẫn cho dùng bản đồ, nhân vật và danh sách "Người chơi online".</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-5">
+        <header>
+          <h3>REQ-5: Message rules — Quy tắc tin nhắn (Kênh chung và trò chuyện riêng)</h3>
+          <div class="req-meta"><span class="chip">US-2</span><span class="chip">US-4</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-5.1"><td class="id">AC-5.1</td><td class="ears">THE SYSTEM SHALL cho ô nhập của "Kênh chung" và của trò chuyện riêng nhận tối đa 200 ký tự (§7; phần dán dài hơn bị cắt ở ký tự thứ 200), cập nhật bộ đếm "{n}/200" theo từng ký tự và tắt nút "Gửi" khi nội dung sau khi bỏ khoảng trắng đầu và cuối là rỗng.</td></tr>
+            <tr id="AC-5.2"><td class="id">AC-5.2</td><td class="ears">IF hệ thống nhận một tin nhắn rỗng sau khi bỏ khoảng trắng đầu và cuối hoặc dài hơn 200 ký tự THEN THE SYSTEM SHALL từ chối tin nhắn, không chuyển tới ai và hiển thị cho người gửi "Tin nhắn phải có từ 1 đến 200 ký tự."</td></tr>
+            <tr id="AC-5.3"><td class="id">AC-5.3</td><td class="ears">WHEN một tin nhắn chứa từ hoặc cụm từ thuộc danh sách từ cấm (§7) THE SYSTEM SHALL thay mỗi từ hoặc cụm từ đó bằng "*<b>" — không phân biệt chữ hoa thường, có dấu hay không dấu — trước khi chuyển tin tới bất kỳ ai (kể cả người gửi) và trước khi lưu, và hiển thị cho người gửi "Một số từ không phù hợp đã được thay bằng </b>*."</td></tr>
+            <tr id="AC-5.4"><td class="id">AC-5.4</td><td class="ears">IF một HV gửi tin nhắn khi chưa qua 1 giây kể từ tin được nhận trước đó của HV, hoặc khi HV đã có 20 tin được nhận trong 60 giây gần nhất (tính chung "Kênh chung" và trò chuyện riêng) THEN THE SYSTEM SHALL từ chối tin nhắn, giữ nội dung trong ô nhập và hiển thị "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ {s} giây." với s là số giây, làm tròn lên, tới khi gửi lại được.</td></tr>
+            <tr id="AC-5.5"><td class="id">AC-5.5</td><td class="ears">THE SYSTEM SHALL hiển thị nội dung tin nhắn đúng như văn bản thuần sau khi lọc — không định dạng, không biến địa chỉ web thành liên kết bấm được, không hiển thị hình ảnh hay mã nhúng — và giữ nguyên chữ Hán, pinyin có dấu, tiếng Việt có dấu, biểu tượng cảm xúc và khoảng trắng bên trong tin.</td></tr>
+            <tr id="AC-5.6"><td class="id">AC-5.6</td><td class="ears">IF một tin nhắn không gửi được vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ nội dung trong ô nhập, không hiển thị tin nhắn như đã gửi và hiển thị "Không gửi được tin nhắn. Vui lòng thử lại."</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-6">
+        <header>
+          <h3>REQ-6: Private chat invitation — Lời mời trò chuyện riêng khi ở gần</h3>
+          <div class="req-meta"><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-6.1"><td class="id">AC-6.1</td><td class="ears">WHILE nhân vật của một HV khác ở gần nhân vật của HV (§7), cả hai không bận (AC-6.7) và HV chưa chặn HV đó THE SYSTEM SHALL hiển thị nút "Trò chuyện" nổi cạnh tên lơ lửng của HV đó (cho tối đa 3 HV ở gần nhất), trên thẻ người chơi và trong danh sách "Người chơi online", và bỏ nút nổi đó trong ≤ 1 giây khi một trong các điều kiện này không còn đúng.</td></tr>
+            <tr id="AC-6.2"><td class="id">AC-6.2</td><td class="ears">WHEN HV chọn "Trò chuyện" cho một HV khác THE SYSTEM SHALL gửi lời mời, hiển thị cho người mời dòng "Đang chờ {Tên} đồng ý…" kèm nút "Hủy lời mời", và hiển thị cho người được mời trong thời gian của NFR-1 hộp "{Tên} muốn trò chuyện với bạn." kèm nút "Đồng ý" và "Từ chối".</td></tr>
+            <tr id="AC-6.3"><td class="id">AC-6.3</td><td class="ears">WHEN người được mời chọn "Đồng ý" trong vòng 30 giây kể từ lúc lời mời được gửi THE SYSTEM SHALL mở cuộc trò chuyện riêng giữa hai HV cho cả hai bên theo REQ-7, kể cả khi hai nhân vật đã đi xa nhau từ lúc mời.</td></tr>
+            <tr id="AC-6.4"><td class="id">AC-6.4</td><td class="ears">WHEN người được mời chọn "Từ chối" THE SYSTEM SHALL đóng lời mời ở cả hai bên và hiển thị cho người mời "{Tên} đã từ chối lời mời."</td></tr>
+            <tr id="AC-6.5"><td class="id">AC-6.5</td><td class="ears">IF người được mời không trả lời trong 30 giây kể từ lúc lời mời được gửi THEN THE SYSTEM SHALL đóng lời mời ở cả hai bên, hiển thị cho người mời "Lời mời đã hết hạn." và coi mọi lần "Đồng ý" đến sau đó là không còn hiệu lực.</td></tr>
+            <tr id="AC-6.6"><td class="id">AC-6.6</td><td class="ears">IF người mời chọn "Hủy lời mời", hoặc người mời hay người được mời rời thành phố trước khi lời mời được trả lời THEN THE SYSTEM SHALL đóng lời mời ở cả hai bên và hiển thị cho bên còn lại (nếu còn ở trong thành phố) "Lời mời đã bị hủy."</td></tr>
+            <tr id="AC-6.7"><td class="id">AC-6.7</td><td class="ears">WHILE một HV đang trong một cuộc trò chuyện riêng hoặc có một lời mời đang chờ (đã gửi hay đã nhận) THE SYSTEM SHALL coi HV đó là đang bận: hiển thị nhãn "Đang bận" thay cho nút "Trò chuyện" của HV đó với mọi HV khác và tắt mọi nút "Trò chuyện" trên thiết bị của chính HV đó.</td></tr>
+            <tr id="AC-6.8"><td class="id">AC-6.8</td><td class="ears">IF hệ thống nhận một lời mời tới HV đang bận, tới HV đã rời thành phố, hoặc khi hai nhân vật không ở gần (§7) mà người mời không dùng bản 2D (AC-11.4) THEN THE SYSTEM SHALL không gửi lời mời và hiển thị cho người mời tương ứng "{Tên} đang bận. Hãy thử lại sau.", "{Tên} đã rời thành phố." hoặc "Hãy đến gần {Tên} hơn để trò chuyện."</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-7">
+        <header>
+          <h3>REQ-7: Private chat — Trò chuyện riêng</h3>
+          <div class="req-meta"><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-7.1"><td class="id">AC-7.1</td><td class="ears">WHEN cuộc trò chuyện riêng mở THE SYSTEM SHALL hiển thị cho mỗi bên bảng "Trò chuyện với {Tên}" (Tên của bên kia) gồm dòng "Cuộc trò chuyện này không được lưu lại.", danh sách tin nhắn, ô nhập, bộ đếm "{n}/200", nút "Gửi", "Chặn" và "Kết thúc", và đặt tiêu điểm vào ô nhập.</td></tr>
+            <tr id="AC-7.2"><td class="id">AC-7.2</td><td class="ears">WHEN một bên gửi một tin nhắn hợp lệ (REQ-5) trong cuộc trò chuyện riêng THE SYSTEM SHALL thêm tin nhắn vào bảng của cả hai bên — tin của mình ghi "Bạn", kèm giờ dạng HH:mm theo giờ Việt Nam — trong thời gian của NFR-1.</td></tr>
+            <tr id="AC-7.3"><td class="id">AC-7.3</td><td class="ears">WHEN một bên gửi một tin nhắn hợp lệ trong cuộc trò chuyện riêng THE SYSTEM SHALL hiển thị tin đó trong bong bóng lời nói phía trên nhân vật của người gửi, chỉ trên bản đồ của hai người trong cuộc, trong 5 giây hoặc tới tin nhắn kế tiếp của người đó, cắt ở 60 ký tự đầu kèm "…" khi tin dài hơn.</td></tr>
+            <tr id="AC-7.4"><td class="id">AC-7.4</td><td class="ears">THE SYSTEM SHALL không chuyển nội dung, bong bóng hay danh tính người cùng trò chuyện của một cuộc trò chuyện riêng tới thiết bị của bất kỳ ai ngoài hai HV trong cuộc; người khác chỉ thấy nhãn "Đang bận" của hai HV đó.</td></tr>
+            <tr id="AC-7.5"><td class="id">AC-7.5</td><td class="ears">WHILE cuộc trò chuyện riêng đang mở THE SYSTEM SHALL giữ cuộc trò chuyện khi hai nhân vật đi xa nhau ở bất kỳ khoảng cách nào trong thành phố, và vẫn cho mỗi bên đi lại, kéo, phóng to thu nhỏ, đọc và gửi tin nhắn "Kênh chung".</td></tr>
+            <tr id="AC-7.6"><td class="id">AC-7.6</td><td class="ears">WHEN một bên chọn "Kết thúc" và xác nhận "Kết thúc trò chuyện với {Tên}? Tin nhắn sẽ không được lưu lại." (nút "Kết thúc" và "Ở lại") THE SYSTEM SHALL đóng bảng và xóa nội dung cuộc trò chuyện trên thiết bị của bên đó, và trên thiết bị của bên kia hiển thị trong bảng dòng "{Tên} đã rời cuộc trò chuyện.", tắt ô nhập và nút "Gửi" và đổi nút "Kết thúc" thành "Đóng".</td></tr>
+            <tr id="AC-7.7"><td class="id">AC-7.7</td><td class="ears">WHEN một bên của cuộc trò chuyện riêng rời thành phố (AC-1.4, AC-1.5) hoặc bị ngắt (AC-10.5, AC-10.6) THE SYSTEM SHALL kết thúc cuộc trò chuyện cho bên còn lại như phần bên kia của AC-7.6.</td></tr>
+            <tr id="AC-7.8"><td class="id">AC-7.8</td><td class="ears">THE SYSTEM SHALL không lưu nội dung tin nhắn trò chuyện riêng ở hệ thống sau khi đã chuyển tới hai bên, và không hiển thị lại nội dung đó sau khi bảng đã đóng, sau khi tải lại trang hay trên thiết bị khác.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-8">
+        <header>
+          <h3>REQ-8: Chat rules and blocking — Quy tắc trò chuyện và chặn</h3>
+          <div class="req-meta"><span class="chip">US-4</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-8.1"><td class="id">AC-8.1</td><td class="ears">WHEN HV vào thành phố khi chưa từng chọn "Tôi đã hiểu" với tài khoản đó THE SYSTEM SHALL hiển thị hộp "Quy tắc trò chuyện" với nội dung nguyên văn của §7 và nút "Tôi đã hiểu", và tắt việc gửi tin nhắn và lời mời của HV cho tới khi HV chọn "Tôi đã hiểu".</td></tr>
+            <tr id="AC-8.2"><td class="id">AC-8.2</td><td class="ears">WHEN HV chọn "Tôi đã hiểu" THE SYSTEM SHALL ghi nhận cho tài khoản HV, đóng hộp và không hiển thị lại hộp "Quy tắc trò chuyện" cho HV đó trên bất kỳ thiết bị nào.</td></tr>
+            <tr id="AC-8.3"><td class="id">AC-8.3</td><td class="ears">WHEN HV chọn "Chặn" cho một HV khác (trên thẻ người chơi, trong danh sách "Người chơi online", trong bảng trò chuyện riêng hoặc từ tên người gửi của một tin nhắn "Kênh chung") và xác nhận "Chặn {Tên}? Bạn sẽ không nhận lời mời trò chuyện và không thấy tin nhắn Kênh chung của người này nữa." (nút "Chặn" và "Hủy") THE SYSTEM SHALL ghi nhận việc chặn cho tài khoản HV, giữ nó qua mọi lần đăng nhập và thiết bị, và hiển thị "Đã chặn {Tên}."</td></tr>
+            <tr id="AC-8.4"><td class="id">AC-8.4</td><td class="ears">WHILE HV đã chặn một HV khác THE SYSTEM SHALL ẩn khỏi "Kênh chung" của HV mọi tin nhắn của người bị chặn (cả tin đã hiển thị và tin mới), không hiển thị nút "Trò chuyện" cho người bị chặn trên thiết bị của HV, và không chuyển tới HV lời mời nào của người bị chặn.</td></tr>
+            <tr id="AC-8.5"><td class="id">AC-8.5</td><td class="ears">THE SYSTEM SHALL không cho người bị chặn biết mình bị chặn: lời mời của người bị chặn tới người đã chặn được xử lý như không được trả lời (AC-6.5), tin nhắn "Kênh chung" của người bị chặn vẫn hiển thị với mọi HV khác, và nhân vật của hai bên vẫn hiển thị với nhau.</td></tr>
+            <tr id="AC-8.6"><td class="id">AC-8.6</td><td class="ears">WHEN HV chặn người đang trò chuyện riêng với mình hoặc người có lời mời đang chờ với mình THE SYSTEM SHALL kết thúc cuộc trò chuyện như AC-7.6 hoặc đóng lời mời như AC-6.6.</td></tr>
+            <tr id="AC-8.7"><td class="id">AC-8.7</td><td class="ears">WHEN HV chọn "Danh sách chặn" THE SYSTEM SHALL hiển thị Họ tên của mọi HV mình đã chặn, người chặn gần nhất trước, mỗi người kèm nút "Bỏ chặn", hoặc dòng "Bạn chưa chặn ai." khi danh sách trống.</td></tr>
+            <tr id="AC-8.8"><td class="id">AC-8.8</td><td class="ears">WHEN HV chọn "Bỏ chặn" cho một người THE SYSTEM SHALL bỏ việc chặn, hiển thị "Đã bỏ chặn {Tên}." và từ đó hiển thị lại các tin nhắn "Kênh chung" còn trong 24 giờ của người đó và cho phép lời mời giữa hai bên.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-9">
+        <header>
+          <h3>REQ-9: Connection — Mất kết nối và kết nối lại</h3>
+          <div class="req-meta"><span class="chip">US-6</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">IF thiết bị mất kết nối tới thành phố trực tuyến trong khi S26 đang mở THEN THE SYSTEM SHALL trong ≤ 3 giây hiển thị dải thông báo "Mất kết nối. Đang kết nối lại…", ẩn nhân vật của HV khác và nút "Đang online: {n}", tắt nút "Gửi" và mọi nút "Trò chuyện" (giữ nội dung đang nhập), và vẫn cho HV đi lại, kéo, phóng to thu nhỏ, chọn công trình và xem "Lịch sử xu".</td></tr>
+            <tr id="AC-9.2"><td class="id">AC-9.2</td><td class="ears">WHILE thiết bị mất kết nối tới thành phố trực tuyến THE SYSTEM SHALL tự động thử kết nối lại ít nhất một lần mỗi 5 giây mà HV không phải tải lại trang.</td></tr>
+            <tr id="AC-9.3"><td class="id">AC-9.3</td><td class="ears">WHEN kết nối được khôi phục THE SYSTEM SHALL bỏ dải thông báo, hiển thị lại nhân vật của HV khác ở vị trí hiện tại của họ, cập nhật "Đang online: {n}", bổ sung vào "Kênh chung" các tin nhắn đã gửi trong lúc mất kết nối mà không lặp tin nào, và cho HV khác thấy nhân vật của HV ở vị trí hiện tại của nó.</td></tr>
+            <tr id="AC-9.4"><td class="id">AC-9.4</td><td class="ears">IF không kết nối lại được trong 60 giây THEN THE SYSTEM SHALL thay dải thông báo bằng "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." kèm nút "Thử lại", và ngừng tự động thử cho tới khi HV chọn "Thử lại" hoặc mở lại S26.</td></tr>
+            <tr id="AC-9.5"><td class="id">AC-9.5</td><td class="ears">IF một bên của cuộc trò chuyện riêng mất kết nối và kết nối lại trong ≤ 10 giây THEN THE SYSTEM SHALL giữ cuộc trò chuyện riêng và nội dung đang hiển thị trên thiết bị của cả hai bên.</td></tr>
+            <tr id="AC-9.6"><td class="id">AC-9.6</td><td class="ears">IF HV gửi tin nhắn riêng trong khi bên kia đang mất kết nối THEN THE SYSTEM SHALL không gửi, giữ nội dung trong ô nhập và hiển thị "{Tên} đang mất kết nối. Tin nhắn chưa được gửi."</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-10">
+        <header>
+          <h3>REQ-10: Access, isolation and account changes — Quyền truy cập, cô lập workspace, khóa và xóa tài khoản</h3>
+          <div class="req-meta"><span class="chip">US-5</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a><a class="chip screen" href="../screen-flow-design.html#A01">A01</a><a class="chip screen" href="../screen-flow-design.html#A05">A05</a><a class="chip screen" href="../screen-flow-design.html#T11">T11</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-10.1"><td class="id">AC-10.1</td><td class="ears">THE SYSTEM SHALL chỉ cho HV đã kích hoạt, không bị khóa vào thành phố của chính workspace của HV, và chỉ chuyển tới thiết bị của HV nhân vật, Họ tên, vị trí, trạng thái bận và tin nhắn của HV cùng workspace.</td></tr>
+            <tr id="AC-10.2"><td class="id">AC-10.2</td><td class="ears">IF một yêu cầu vào thành phố, gửi tin nhắn, mời, trả lời lời mời, chặn hay bỏ chặn đến từ người chưa đăng nhập hoặc có phiên đã hết hạn THEN THE SYSTEM SHALL từ chối theo quy tắc phiên của 001 (đưa về A01 kèm màn hình đã yêu cầu) và không chuyển dữ liệu nào của thành phố.</td></tr>
+            <tr id="AC-10.3"><td class="id">AC-10.3</td><td class="ears">IF một yêu cầu như vậy đến từ tài khoản GV, hoặc nhắm tới một HV không tồn tại hay thuộc workspace khác THEN THE SYSTEM SHALL từ chối với cùng một câu trả lời "không tìm thấy" như A05 cho mọi trường hợp đó và không chuyển dữ liệu nào của thành phố.</td></tr>
+            <tr id="AC-10.4"><td class="id">AC-10.4</td><td class="ears">THE SYSTEM SHALL không cung cấp cho GV bất kỳ màn hình, thao tác hay báo cáo nào để xem ai đang ở trong thành phố, vị trí, tin nhắn "Kênh chung", lời mời, trò chuyện riêng hay danh sách chặn của HV, và không hiển thị các dữ liệu đó trên S09, S12, trong Điểm xếp hạng (008) hay dashboard (009).</td></tr>
+            <tr id="AC-10.5"><td class="id">AC-10.5</td><td class="ears">WHEN GV khóa tài khoản một HV đang ở trong thành phố (001) THE SYSTEM SHALL ngắt HV đó khỏi thành phố trong ≤ 10 giây — nhân vật biến mất với mọi HV khác, lời mời và cuộc trò chuyện riêng của HV đó kết thúc như khi rời thành phố — và giữ các tin nhắn "Kênh chung" HV đó đã gửi tới khi đủ 24 giờ.</td></tr>
+            <tr id="AC-10.6"><td class="id">AC-10.6</td><td class="ears">WHEN GV xóa một HV (001) THE SYSTEM SHALL ngắt HV đó như AC-10.5, thôi hiển thị ngay mọi tin nhắn "Kênh chung" của HV đó với mọi người, bỏ HV đó khỏi mọi "Danh sách chặn", và xóa vĩnh viễn tin nhắn, việc chặn (do HV đó chặn hoặc chặn HV đó) và ghi nhận quy tắc của HV đó trong vòng 24 giờ (001 AC-20.6).</td></tr>
+            <tr id="AC-10.7"><td class="id">AC-10.7</td><td class="ears">WHEN GV sửa Họ tên của một HV (001) THE SYSTEM SHALL dùng Họ tên mới trên tên lơ lửng, thẻ người chơi, danh sách, "Danh sách chặn" và mọi tin nhắn "Kênh chung" của HV đó (kể cả tin đã gửi) từ lần người xem vào thành phố kế tiếp.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-11">
+        <header>
+          <h3>REQ-11: Accessibility and 2D — Bàn phím, trình đọc màn hình và bản 2D</h3>
+          <div class="req-meta"><span class="chip">US-7</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-11.1"><td class="id">AC-11.1</td><td class="ears">THE SYSTEM SHALL cho dùng mọi chức năng của module này bằng bàn phím — "Đang online: {n}", danh sách "Người chơi online" với "Trò chuyện", "Đi tới", "Chặn"; bảng "Kênh chung" (Tab tới ô nhập, Enter để gửi, Esc để thu gọn); hộp lời mời; bảng trò chuyện riêng; "Danh sách chặn"; hộp "Quy tắc trò chuyện" — với tiêu điểm nhìn thấy được và tên đọc được cho trình đọc màn hình.</td></tr>
+            <tr id="AC-11.2"><td class="id">AC-11.2</td><td class="ears">WHEN HV nhận một lời mời THE SYSTEM SHALL đặt tiêu điểm vào nút "Đồng ý" của hộp lời mời, thông báo "{Tên} muốn trò chuyện với bạn." cho trình đọc màn hình, và khi hộp đóng đưa tiêu điểm về chỗ có tiêu điểm trước khi hộp mở.</td></tr>
+            <tr id="AC-11.3"><td class="id">AC-11.3</td><td class="ears">WHEN có tin nhắn mới trong cuộc trò chuyện riêng, hoặc trong "Kênh chung" khi bảng đang mở rộng THE SYSTEM SHALL thông báo lịch sự (không ngắt lời đang đọc) cho trình đọc màn hình Họ tên người gửi và nội dung tin.</td></tr>
+            <tr id="AC-11.4"><td class="id">AC-11.4</td><td class="ears">WHILE HV đang dùng bản 2D của S26 (019 AC-11.3) THE SYSTEM SHALL vẫn coi HV là đang ở trong thành phố và cho dùng đầy đủ "Đang online: {n}", danh sách "Người chơi online", "Kênh chung", lời mời và trò chuyện riêng — trong đó "Trò chuyện" có cho mọi HV khác không bận và chưa bị HV chặn mà không đòi ở gần, không có "Đi tới" hay bong bóng lời nói — và cho HV khác thấy nhân vật của HV đó đứng yên tại điểm xuất phát (019 AC-12.2).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="rules">
+      <h2>6. Business Rules &amp; Validation <span class="vi">Quy tắc nghiệp vụ &amp; kiểm tra dữ liệu</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">ID</th><th>Quy tắc</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td class="id">BR-1</td><td>Thành phố = S26 của một workspace; chỉ HV đã kích hoạt, không bị khóa; GV / workspace khác → "không tìm thấy".</td><td><span class="chip ac">AC-1.1</span> <span class="chip ac">AC-10.1</span> <span class="chip ac">AC-10.3</span></td></tr>
+          <tr><td class="id">BR-2</td><td>Ở gần = ≤ 3 mét bản đồ (1 mét = chiều cao nhân vật đứng), đo ở hệ thống khi nhận lời mời; bản 2D không cần ở gần.</td><td><span class="chip ac">AC-6.1</span> <span class="chip ac">AC-6.8</span> <span class="chip ac">AC-11.4</span></td></tr>
+          <tr><td class="id">BR-3</td><td>Lời mời hết hạn sau 30 giây; mỗi HV một lời mời đang chờ và một cuộc trò chuyện riêng; có lời mời / đang trò chuyện = "Đang bận".</td><td><span class="chip ac">AC-6.5</span> <span class="chip ac">AC-6.7</span></td></tr>
+          <tr><td class="id">BR-4</td><td>Tin 1 – 200 ký tự nhìn thấy sau khi bỏ khoảng trắng đầu / cuối; văn bản thuần; từ cấm → "***" trước khi chuyển và lưu.</td><td><span class="chip ac">AC-5.1</span> <span class="chip ac">AC-5.2</span> <span class="chip ac">AC-5.3</span> <span class="chip ac">AC-5.5</span></td></tr>
+          <tr><td class="id">BR-5</td><td>Giới hạn tốc độ: 1 tin / giây và 20 tin / 60 giây mỗi HV, tính chung hai loại tin; tin bị từ chối không tính.</td><td><span class="chip ac">AC-5.4</span></td></tr>
+          <tr><td class="id">BR-6</td><td>"Kênh chung" giữ 24 giờ, vào thấy tối đa 50 tin; trò chuyện riêng không lưu gì.</td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-4.8</span> <span class="chip ac">AC-7.8</span></td></tr>
+          <tr><td class="id">BR-7</td><td>Chặn một chiều, lâu dài, không báo cho người bị chặn; ẩn tin Kênh chung và lời mời của họ với người chặn.</td><td><span class="chip ac">AC-8.4</span> <span class="chip ac">AC-8.5</span></td></tr>
+          <tr><td class="id">BR-8</td><td>Khóa → ngắt ≤ 10 giây, tin Kênh chung giữ tới 24 giờ; xóa → ngắt, ẩn tin ngay, xóa vĩnh viễn ≤ 24 giờ.</td><td><span class="chip ac">AC-10.5</span> <span class="chip ac">AC-10.6</span></td></tr>
+          <tr><td class="id">BR-9</td><td>GV không có bất kỳ màn hình / thao tác / báo cáo nào về thành phố hay tin nhắn.</td><td><span class="chip ac">AC-10.4</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 7 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="states">
+      <h2>7. States <span class="vi">Trạng thái</span></h2>
+      <figure class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> RanhRoi: Vào thành phố
+  RanhRoi --> ChoDongY: Gửi hoặc nhận lời mời
+  ChoDongY --> TroChuyen: Đồng ý trong 30 giây
+  ChoDongY --> RanhRoi: Từ chối, hết hạn, hủy
+  TroChuyen --> RanhRoi: Kết thúc hoặc bên kia rời
+  RanhRoi --> [*]: Rời thành phố
+  ChoDongY --> [*]: Rời thành phố
+  TroChuyen --> [*]: Rời thành phố
+</pre>
+        <figcaption>Trạng thái của một HV trong thành phố — "Đang bận" = Chờ đồng ý hoặc Trò chuyện</figcaption>
+      </figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Trạng thái</th><th>Người khác thấy</th><th>Trò chuyện được không</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>Rảnh rỗi</td><td>Nhân vật + Họ tên; "Trò chuyện" khi ở gần</td><td>Có</td><td><span class="chip ac">AC-6.1</span></td></tr>
+          <tr><td>Chờ đồng ý</td><td>"Đang bận"</td><td>Không (một lời mời một lúc)</td><td><span class="chip ac">AC-6.7</span></td></tr>
+          <tr><td>Trò chuyện riêng</td><td>"Đang bận" (không thấy với ai, không thấy nội dung)</td><td>Không (một cuộc một lúc)</td><td><span class="chip ac">AC-6.7</span> <span class="chip ac">AC-7.4</span></td></tr>
+          <tr><td>Mất kết nối</td><td>Biến mất sau ≤ 10 giây</td><td>Không</td><td><span class="chip ac">AC-1.5</span> <span class="chip ac">AC-9.1</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 8 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="screens">
+      <h2>8. Screens <span class="vi">Màn hình liên quan</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">Màn hình</th><th>Tên</th><th>Người dùng</th><th>Thành phần chính &amp; hành vi</th><th>Luồng / REQ</th></tr></thead>
+        <tbody>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td>Giải trí (thành phố — 019)</td><td><span class="pill hv">HV</span></td><td>Thêm lên S26 của 019: nhân vật + Họ tên của HV khác; "Đang online: {n}" trên thanh trên; thẻ người chơi; danh sách "Người chơi online"; nút "Trò chuyện" nổi; hộp lời mời; bảng "Trò chuyện với {Tên}" + bong bóng; bảng "Kênh chung" thu gọn được; "Danh sách chặn"; hộp "Quy tắc trò chuyện"; dải thông báo kết nối. Điện thoại: một bảng mở rộng một lúc, ≤ 50% chiều cao; máy tính: hai bảng ở cạnh, ≤ 400 px.</td><td>F-1 – F-3 · REQ-1 – REQ-11</td></tr>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#A01">A01</a> <a class="chip screen" href="../screen-flow-design.html#A05">A05</a></td><td>Đăng nhập · Không tìm thấy</td><td>—</td><td>Phiên hết hạn → A01 rồi về S26; GV / workspace khác → "không tìm thấy".</td><td>REQ-10</td></tr>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#T11">T11</a></td><td>Học viên (001)</td><td><span class="pill gv">GV</span></td><td>Không đổi; khóa / xóa / sửa Họ tên HV có hiệu lực trong thành phố.</td><td>REQ-10</td></tr>
+        </tbody>
+      </table></div>
+      <p><em>Không có mã màn hình mới:</em> mọi bảng / hộp nằm trên S26 (019). Prototype chưa có S26 — khi lệch, spec là chuẩn.</p>
+    </section>
+
+    <!-- 9 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="nfr">
+      <h2>9. Non-Functional Requirements <span class="vi">Yêu cầu phi chức năng</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">ID</th><th>Loại</th><th>Yêu cầu đo được</th></tr></thead>
+        <tbody>
+          <tr><td class="id">NFR-1</td><td>Performance</td><td>với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) hiển thị p95 ≤ 2 giây sau khi S26 mở.</td></tr>
+          <tr><td class="id">NFR-2</td><td>Capacity</td><td>mỗi workspace có tới 100 HV cùng ở trong thành phố và toàn hệ thống tới 1.000 HV cùng ở trong các thành phố mà vẫn đạt NFR-1, kiểm chứng bằng kiểm thử tải 30 phút với 100 HV đi lại liên tục và tổng 20 tin nhắn mỗi giây trong một workspace.</td></tr>
+          <tr><td class="id">NFR-3</td><td>Performance</td><td>trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố và tới 50 nhân vật trong khung nhìn, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.</td></tr>
+          <tr><td class="id">NFR-4</td><td>Reliability</td><td>sau khi mạng trở lại, thiết bị kết nối lại p95 ≤ 5 giây; trong kiểm thử 1.000 tin nhắn kèm 50 lần buộc mất và có lại kết nối: 0 tin bị lặp, 0 tin "Kênh chung" đã được hệ thống nhận bị mất, và 100% HV thấy các tin "Kênh chung" theo cùng một thứ tự.</td></tr>
+          <tr><td class="id">NFR-5</td><td>Security</td><td>100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi gì — gửi tin dưới danh nghĩa HV khác; tin rỗng hay dài hơn 200 ký tự; vượt giới hạn tốc độ; tin chưa qua bộ lọc từ cấm; lời mời khi không ở gần, tới HV đang bận hay HV workspace khác; "Đồng ý" một lời mời không gửi cho mình hoặc đã hết hạn; vị trí hay lộ trình không nằm trên mặt đi được của 019 hoặc nhanh hơn tốc độ đi của 019 AC-12.7; kết nối của GV, người chưa đăng nhập hay phiên hết hạn — với mọi kiểm tra nội dung, khoảng cách, bận và giới hạn được thực hiện ở hệ thống, không dựa vào thiết bị.</td></tr>
+          <tr><td class="id">NFR-6</td><td>Privacy</td><td>0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3.</td></tr>
+          <tr><td class="id">NFR-7</td><td>Observability</td><td>100% lần vào và rời thành phố, gửi tin (kênh, độ dài, có bị lọc hay không), từ chối tin (lý do), lời mời (gửi, đồng ý, từ chối, hết hạn, hủy), bắt đầu và kết thúc trò chuyện riêng, chặn và bỏ chặn, ngắt do khóa hay xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác và kết quả, truy vết được trong ≥ 90 ngày; 0 nội dung tin nhắn, Họ tên hay email trong nhật ký.</td></tr>
+          <tr><td class="id">NFR-8</td><td>Accessibility</td><td>bảng "Kênh chung", bảng trò chuyện riêng, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3); 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.</td></tr>
+          <tr><td class="id">NFR-9</td><td>Usability</td><td>ở 360×640 – 430×932, bảng "Kênh chung" hay bảng trò chuyện riêng khi mở rộng chiếm ≤ 50% chiều cao cửa sổ, ô nhập luôn nhìn thấy được khi bàn phím ảo mở và chỉ một trong hai bảng mở rộng tại một thời điểm; từ 1024 px hai bảng nằm ở cạnh cửa sổ, mỗi bảng rộng ≤ 400 px và mở rộng cùng lúc được; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn" có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 10 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="entities">
+      <h2>10. Key Entities <span class="vi">Thực thể nghiệp vụ</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Thực thể</th><th>Ý nghĩa</th><th>Thuộc tính nghiệp vụ chính</th><th>Quan hệ / lưu giữ</th></tr></thead>
+        <tbody>
+          <tr><td>Thành phố</td><td>S26 của một workspace ("máy chủ")</td><td>HV của workspace đang mở S26</td><td>Một thành phố mỗi workspace; bản đồ của 019</td></tr>
+          <tr><td>Người chơi trong thành phố</td><td>Một HV đang ở trong thành phố</td><td>Họ tên, nhân vật, vị trí / lộ trình, bận, thời điểm vào</td><td>Không lưu sau khi rời</td></tr>
+          <tr><td>Mét bản đồ, "ở gần"</td><td>Đơn vị khoảng cách trên S26</td><td>1 mét = chiều cao nhân vật đứng; ở gần ≤ 3 mét</td><td>Đo ở hệ thống khi nhận lời mời</td></tr>
+          <tr><td>Tin nhắn "Kênh chung"</td><td>Tin của cả thành phố</td><td>Người gửi, nội dung đã lọc (1 – 200 ký tự), thời điểm</td><td>Xóa khi tròn 24 giờ; vào thấy ≤ 50 tin</td></tr>
+          <tr><td>Lời mời trò chuyện</td><td>Đề nghị trò chuyện riêng</td><td>Người mời, người được mời, thời điểm, trạng thái</td><td>Hết hạn 30 giây; không lưu</td></tr>
+          <tr><td>Cuộc trò chuyện riêng</td><td>Hai HV nhắn riêng</td><td>2 HV, tin chỉ đi qua</td><td>Không lưu; một cuộc mỗi HV</td></tr>
+          <tr><td>Việc chặn</td><td>HV chặn HV khác</td><td>Người chặn, người bị chặn, thời điểm</td><td>Lâu dài tới "Bỏ chặn" hoặc xóa HV</td></tr>
+          <tr><td>Ghi nhận quy tắc</td><td>Đã "Tôi đã hiểu"</td><td>HV, thời điểm</td><td>Theo tài khoản, mọi thiết bị</td></tr>
+          <tr><td>Danh sách từ cấm</td><td>Từ / cụm từ bị thay bằng "***"</td><td>Tiếng Việt có dấu, không dấu, cách viết lách; tiếng Anh phổ biến; so khớp nguyên từ</td><td>Chủ sản phẩm cung cấp; không sửa trong ứng dụng</td></tr>
+          <tr><td>Ký tự</td><td>Đơn vị của giới hạn 200</td><td>Một ký tự nhìn thấy (chữ có dấu, chữ Hán, biểu tượng cảm xúc = 1)</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Câu chữ giao diện (nguyên văn; {Tên} = Họ tên của HV kia)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Chỗ</th><th>Câu chữ</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>Thanh trên S26</td><td>"Đang online: {n}"</td><td><span class="chip ac">AC-1.6</span></td></tr>
+          <tr><td>Thẻ / thiết bị trước</td><td>"Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." · "Dùng ở đây"</td><td><span class="chip ac">AC-1.7</span></td></tr>
+          <tr><td>Thẻ người chơi, danh sách</td><td>"Trò chuyện" · "Đi tới" · "Chặn" · "Đóng" · "Ở gần" · "Đang bận" · "Người chơi online" · "Chưa có ai khác trong thành phố." · "{Tên} đã rời thành phố."</td><td><span class="chip ac">AC-3.1</span> <span class="chip ac">AC-3.2</span> <span class="chip ac">AC-3.3</span> <span class="chip ac">AC-3.5</span></td></tr>
+          <tr><td>Kênh chung</td><td>"Kênh chung" · "Tin nhắn Kênh chung được giữ 24 giờ." · "Nhập tin nhắn…" · "{n}/200" · "Gửi" · "Danh sách chặn" · "Bạn" · "Có tin nhắn mới" · "99+" · "Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!" · "Không tải được Kênh chung." · "Thử lại"</td><td>REQ-4</td></tr>
+          <tr><td>Tin nhắn</td><td>"Tin nhắn phải có từ 1 đến 200 ký tự." · "Một số từ không phù hợp đã được thay bằng ***." · "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ {s} giây." · "Không gửi được tin nhắn. Vui lòng thử lại."</td><td>REQ-5</td></tr>
+          <tr><td>Lời mời</td><td>"Đang chờ {Tên} đồng ý…" · "Hủy lời mời" · "{Tên} muốn trò chuyện với bạn." · "Đồng ý" · "Từ chối" · "{Tên} đã từ chối lời mời." · "Lời mời đã hết hạn." · "Lời mời đã bị hủy." · "{Tên} đang bận. Hãy thử lại sau." · "Hãy đến gần {Tên} hơn để trò chuyện."</td><td>REQ-6</td></tr>
+          <tr><td>Trò chuyện riêng</td><td>"Trò chuyện với {Tên}" · "Cuộc trò chuyện này không được lưu lại." · "Kết thúc" · "Kết thúc trò chuyện với {Tên}? Tin nhắn sẽ không được lưu lại." · "Ở lại" · "{Tên} đã rời cuộc trò chuyện." · "Đóng" · "{Tên} đang mất kết nối. Tin nhắn chưa được gửi."</td><td>REQ-7 · <span class="chip ac">AC-9.6</span></td></tr>
+          <tr><td>Chặn</td><td>"Chặn {Tên}? Bạn sẽ không nhận lời mời trò chuyện và không thấy tin nhắn Kênh chung của người này nữa." · "Chặn" · "Hủy" · "Đã chặn {Tên}." · "Bỏ chặn" · "Đã bỏ chặn {Tên}." · "Bạn chưa chặn ai."</td><td>REQ-8</td></tr>
+          <tr><td>Kết nối</td><td>"Mất kết nối. Đang kết nối lại…" · "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." · "Thử lại"</td><td>REQ-9</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Quy tắc trò chuyện (nguyên văn — AC-8.1; nút "Tôi đã hiểu")</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Nội dung</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Hãy lịch sự và tôn trọng mọi người. Không dùng lời lẽ thô tục, xúc phạm hay quấy rối.</td></tr>
+          <tr><td>2</td><td>Không chia sẻ thông tin cá nhân như số điện thoại, địa chỉ, mật khẩu hay tài khoản mạng xã hội.</td></tr>
+          <tr><td>3</td><td>Tin nhắn Kênh chung được mọi học viên trong thành phố đọc và được giữ 24 giờ. Trò chuyện riêng không được lưu lại.</td></tr>
+          <tr><td>4</td><td>Từ ngữ không phù hợp sẽ tự động được thay bằng ***.</td></tr>
+          <tr><td>5</td><td>Bạn có thể chặn người làm phiền mình bất cứ lúc nào bằng nút "Chặn".</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 11 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="edge-cases">
+      <h2>11. Edge Cases <span class="vi">Tình huống biên &amp; xử lý lỗi</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tình huống</th><th>Hành vi mong đợi</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>Chỉ một HV online</td><td>"Đang online: 1", "Chưa có ai khác trong thành phố."; Kênh chung vẫn gửi được</td><td><span class="chip ac">AC-3.3</span></td></tr>
+          <tr><td>Hai HV mời nhau cùng lúc</td><td>Lời mời đến trước được giữ; lời mời sau: "{Tên} đang bận. Hãy thử lại sau."</td><td><span class="chip ac">AC-6.7</span> <span class="chip ac">AC-6.8</span></td></tr>
+          <tr><td>"Đồng ý" ở giây 30,5</td><td>Đã hết hạn theo thời gian của hệ thống</td><td><span class="chip ac">AC-6.5</span></td></tr>
+          <tr><td>Người mời đi xa khi đang chờ / vào tòa nhà</td><td>Vẫn hợp lệ / "Lời mời đã bị hủy."</td><td><span class="chip ac">AC-6.3</span> <span class="chip ac">AC-6.6</span></td></tr>
+          <tr><td>Đang trò chuyện mà vào tòa nhà, "Quay lại", đóng thẻ</td><td>Kết thúc, bên kia "{Tên} đã rời cuộc trò chuyện.", không hỏi lại</td><td><span class="chip ac">AC-7.7</span></td></tr>
+          <tr><td>Nhiều người đứng sát nhau</td><td>"Trò chuyện" nổi cho 3 người gần nhất; người khác qua thẻ / danh sách</td><td><span class="chip ac">AC-6.1</span> <span class="chip ac">AC-3.2</span></td></tr>
+          <tr><td>Thẻ thứ hai</td><td>Thẻ trước: "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác."; trò chuyện ở thẻ trước kết thúc</td><td><span class="chip ac">AC-1.7</span></td></tr>
+          <tr><td>Tin toàn khoảng trắng / 200 / 201 ký tự</td><td>"Gửi" tắt / gửi được / từ chối</td><td><span class="chip ac">AC-5.1</span> <span class="chip ac">AC-5.2</span></td></tr>
+          <tr><td>2 tin trong 0,5 giây</td><td>Tin thứ hai bị từ chối, chờ 1 giây; tin bị từ chối không tính</td><td><span class="chip ac">AC-5.4</span></td></tr>
+          <tr><td>Tin gửi 08:00 ngày 05/11; tin 23:50 hôm qua</td><td>Mất lúc 08:00 ngày 06/11 trên mọi bảng; hiển thị "04/11 23:50"</td><td><span class="chip ac">AC-4.8</span> <span class="chip ac">AC-4.3</span></td></tr>
+          <tr><td>Chặn người offline từ Kênh chung; bỏ chặn</td><td>Được; tin còn trong 24 giờ hiện lại</td><td><span class="chip ac">AC-8.3</span> <span class="chip ac">AC-8.8</span></td></tr>
+          <tr><td>GV khóa / xóa HV đang trò chuyện</td><td>Ngắt ≤ 10 giây, bên kia "{Tên} đã rời cuộc trò chuyện."; xóa: tin biến mất ngay</td><td><span class="chip ac">AC-10.5</span> <span class="chip ac">AC-10.6</span></td></tr>
+          <tr><td>Mất kết nối ≤ 10 giây khi trò chuyện</td><td>Giữ cuộc trò chuyện; bên kia gửi → "{Tên} đang mất kết nối. Tin nhắn chưa được gửi."</td><td><span class="chip ac">AC-9.5</span> <span class="chip ac">AC-9.6</span></td></tr>
+          <tr><td>Bản 2D mời bản 3D ở xa; bản 3D mời HV 2D</td><td>Được / phải tới gần nhân vật đứng yên ở điểm xuất phát</td><td><span class="chip ac">AC-11.4</span> <span class="chip ac">AC-6.8</span></td></tr>
+          <tr><td>Họ tên dài &gt; 24 ký tự</td><td>Tên lơ lửng cắt "…", thẻ / danh sách hiện đủ</td><td>NFR-9</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 12 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="dependencies">
+      <h2>12. Module Dependencies <span class="vi">Phụ thuộc giữa các module</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hướng</th><th>Module</th><th>Sự kiện / dữ liệu nghiệp vụ</th></tr></thead>
+        <tbody>
+          <tr><td>Nhận từ</td><td><a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a></td><td>S26: bản đồ, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi, nhân vật của chính HV, góc nhìn, bản 2D, giảm chuyển động, thanh trên. 020 không đổi AC nào của 019; 019 phải được duyệt lại (V26-45) và xây trước.</td></tr>
+          <tr><td>Nhận từ</td><td><a class="chip mod" href="../011-student-profile/spec.html">011</a></td><td>Nhân vật chibi (đã lưu hoặc mặc định). <b>Tác động — sửa ở lần đổi spec 011 kế tiếp, không sửa trong phiên này:</b> AC-18.1 (thêm HV cùng workspace trong thành phố), dòng của AC-16.1 và câu xác nhận AC-17.2 (chỉ nêu bạn cùng lớp). Trong lúc chờ, trên S26 020 là chuẩn.</td></tr>
+          <tr><td>Nhận từ</td><td><a class="chip mod" href="../001-accounts-auth/spec.html">001</a></td><td>Tài khoản, Họ tên, phiên, khóa, xóa, A01, A05; tin Kênh chung, việc chặn, ghi nhận quy tắc là dữ liệu tự học (xóa ≤ 24 giờ theo AC-20.6). Không cần đổi spec.</td></tr>
+          <tr><td>Liên quan</td><td><a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a></td><td>Trang bị đang mặc hiện trên nhân vật trong thành phố; xu, đồ sở hữu, lượt chơi vẫn riêng tư. Không cần đổi spec (product.md đã bổ sung).</td></tr>
+          <tr><td>Không cung cấp cho</td><td><a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a> <a class="chip mod" href="../009-teacher-dashboard/spec.html">009</a></td><td>Dữ liệu thành phố không vào điểm, tiến độ hay dashboard.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><strong>Kế hoạch phải nêu:</strong> cách kết nối thời gian thực hai chiều (ADR, phụ thuộc mới có lý do; việc lưu trữ / triển khai ADR-0003 phải cho phép kết nối dài; NFR-2); danh sách từ cấm (chủ sản phẩm cung cấp trước phát hành, QA dùng danh sách kiểm thử); công cụ dev/test giả lập nhiều HV, dời đồng hồ 24 giờ, buộc mất kết nối, khóa / xóa HV đang online; cách QA đọc vị trí, "Ở gần", "Đang bận" qua danh sách thay vì hình 3D.</div>
+      <div class="callout warn"><strong>Lưu ý cho người duyệt (an toàn trẻ em):</strong> theo quyết định cuối của người dùng, không người lớn nào đọc được tin nhắn; an toàn chỉ dựa vào bộ lọc, giới hạn tốc độ, quy tắc, "Chặn", việc không lưu trò chuyện riêng và việc GV khóa / xóa tài khoản. Đây là giả định có thể đổi khi duyệt; "Báo cáo" hay GV xem lại tin nhắn là thay đổi phạm vi cần quyết định mới.</div>
+    </section>
+
+    <!-- 13 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="out-of-scope">
+      <h2>13. Out of Scope <span class="vi">Ngoài phạm vi</span></h2>
+      <ul>
+        <li>GV đọc, kiểm duyệt, xuất, xóa tin nhắn; GV xem ai online hay danh sách chặn; nút "Báo cáo"; kiểm duyệt bằng AI.</li>
+        <li>Lịch sử trò chuyện riêng; nhắn người không ở trong thành phố; thông báo đẩy / email về tin nhắn, lời mời.</li>
+        <li>Trò chuyện nhóm, kênh theo lớp, nhiều kênh, bạn bè, theo dõi.</li>
+        <li>Ảnh, tệp, nhãn dán, tin thoại; gọi thoại / video; bộ chọn biểu tượng cảm xúc; sửa / xóa / thu hồi tin; "đã xem", "đang gõ".</li>
+        <li>Bong bóng lời nói cho tin "Kênh chung".</li>
+        <li>Thành phố chung giữa các workspace; nhiều phòng trong một workspace; giới hạn cứng số người.</li>
+        <li>Trao đổi xu / trang bị; xem xu hay đồ sở hữu của người khác; cử chỉ, biểu cảm, va chạm nhân vật.</li>
+        <li>Sửa danh sách từ cấm trong ứng dụng.</li>
+        <li>Thấy HV khác trong màn hình đang tải, S27, S23, S24, S25.</li>
+        <li>Dịch tin nhắn, kiểm tra chính tả.</li>
+      </ul>
+    </section>
+
+    <!-- 14 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="open-questions">
+      <h2>14. Open Questions <span class="vi">Câu hỏi mở</span></h2>
+      <p>Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Những điểm người duyệt có thể muốn đổi đều là giả định có ghi lý do ở §15: bán kính "ở gần" 3 mét bản đồ, lời mời hết hạn sau 30 giây, giới hạn 1 tin / giây và 20 tin / 60 giây, 50 tin khi vào thành phố, bong bóng 5 giây / 60 ký tự, không bong bóng cho "Kênh chung", người bị chặn không được báo, trạng thái thu gọn mặc định của "Kênh chung", năng lực 100 HV mỗi workspace.</p>
+    </section>
+
+    <!-- 15 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="clarifications">
+      <h2>15. Clarifications Log <span class="vi">Nhật ký làm rõ</span></h2>
+      <h4>Session 2026-11-05 — quyết định của người dùng (V26-46)</h4>
+      <p>Yêu cầu (nguyên ý): "… Hiện luôn các nhân vật chibi của học viên khác nếu họ online và truy cập, tất cả có thể tương tác và thấy di chuyển với nhau real time như một game online thực thụ. Khi các nhân vật lại gần nhau sẽ hiện tính năng trò chuyện và 2 bên sẽ chat với nhau. Đồng thời có 1 kênh chat tổng cho cả server đang ở trong thành phố. …" (bản đồ phố phường và nhân vật đi bộ: V26-45, module 019).</p>
+      <ul>
+        <li>Q: Tách yêu cầu? → A: Module mới 020 (V26-46), phụ thuộc 019, 011, 001. <em>(source: stakeholder)</em></li>
+        <li>Q: Bắt đầu trò chuyện riêng? → A: Mời và đồng ý ("Đồng ý" / "Từ chối"); bảng riêng cho cả hai; bong bóng trên đầu người gửi, chỉ hai người thấy (REQ-6, REQ-7). <em>(source: stakeholder)</em></li>
+        <li>Q: Giữ tin bao lâu? → A: Kênh chung 24 giờ (vào thấy ≤ 50 tin của 24 giờ qua); trò chuyện riêng không lưu (<span class="chip ac">AC-4.3</span> <span class="chip ac">AC-4.8</span> <span class="chip ac">AC-7.8</span>). <em>(source: stakeholder)</em></li>
+        <li>Q: GV đọc tin nhắn? → A: Lúc đầu "GV đọc được toàn bộ chat", sau sửa "GV do not need seen the history chat" → <b>quyết định cuối: GV không xem được, không có màn hình chat cho GV</b> (<span class="chip ac">AC-10.4</span>). <em>(source: stakeholder)</em></li>
+        <li>Q: "Server"? → A: Thành phố của một workspace; GV không vào (<span class="chip ac">AC-10.1</span> <span class="chip ac">AC-10.3</span>). <em>(source: stakeholder)</em></li>
+      </ul>
+      <h4>Session 2026-11-05 — giả định (an toàn tối thiểu và chi tiết)</h4>
+      <ul>
+        <li>Bộ lọc từ cấm → "***", không phân biệt hoa thường / dấu, nguyên từ, báo người gửi (<span class="chip ac">AC-5.3</span>). <em>(source: assumption)</em></li>
+        <li>Chặn: ẩn tin Kênh chung, không nhận lời mời, lâu dài, "Bỏ chặn"; người bị chặn không được báo, nhân vật vẫn thấy nhau (REQ-8). <em>(source: assumption)</em></li>
+        <li>Giới hạn tốc độ 1 tin / giây, 20 tin / 60 giây, tính chung (<span class="chip ac">AC-5.4</span>). <em>(source: assumption)</em></li>
+        <li>Tin 1 – 200 ký tự nhìn thấy, văn bản thuần, không liên kết bấm được (<span class="chip ac">AC-5.1</span> <span class="chip ac">AC-5.5</span>). <em>(source: assumption)</em></li>
+        <li>Hộp "Quy tắc trò chuyện" một lần mỗi tài khoản; chưa đồng ý thì không gửi được (<span class="chip ac">AC-8.1</span> <span class="chip ac">AC-8.2</span>). <em>(source: assumption)</em></li>
+        <li>Khóa → ngắt ≤ 10 giây, giữ tin tới 24 giờ; xóa → ẩn ngay, xóa vĩnh viễn ≤ 24 giờ (<span class="chip ac">AC-10.5</span> <span class="chip ac">AC-10.6</span>). <em>(source: assumption)</em></li>
+        <li>Ở gần ≤ 3 mét bản đồ (1 mét = chiều cao nhân vật); lời mời 30 giây; "Đang bận"; một cuộc một lúc (REQ-6). <em>(source: assumption)</em></li>
+        <li>Đi xa vẫn trò chuyện; "Kết thúc" có xác nhận; rời thành phố kết thúc không hỏi (<span class="chip ac">AC-7.5</span> <span class="chip ac">AC-7.6</span> <span class="chip ac">AC-7.7</span>). <em>(source: assumption)</em></li>
+        <li>Bong bóng chỉ cho trò chuyện riêng, 5 giây / 60 ký tự; không bong bóng cho Kênh chung (<span class="chip ac">AC-7.3</span> <span class="chip ac">AC-4.9</span>). <em>(source: assumption)</em></li>
+        <li>Kênh chung: điện thoại thu gọn, máy tính mở rộng, nhớ lựa chọn; số tin mới; "Có tin nhắn mới"; giờ Việt Nam (<span class="chip ac">AC-4.1</span> – <span class="chip ac">AC-4.7</span>). <em>(source: assumption)</em></li>
+        <li>Người khác: nhân vật 011 + Họ tên; biến mất ≤ 2 giây / ≤ 10 giây; "Đang online: {n}"; không chặn đường (REQ-1). <em>(source: assumption)</em></li>
+        <li>Nhiều thẻ / thiết bị: một lần, nơi mở sau cùng (<span class="chip ac">AC-1.7</span>). <em>(source: assumption)</em></li>
+        <li>Bàn phím / 2D: danh sách với "Trò chuyện" / "Đi tới" / "Chặn"; 2D mời không cần ở gần (REQ-3, REQ-11). <em>(source: assumption)</em></li>
+        <li>Mất kết nối: dải thông báo, thử lại ≤ 5 giây, 60 giây thì "Thử lại"; trò chuyện giữ nếu ≤ 10 giây (REQ-9). <em>(source: assumption)</em></li>
+        <li>Năng lực 100 HV / workspace, 1.000 toàn hệ thống; ≤ 500 ms di chuyển, ≤ 1 giây tin nhắn (NFR-1 – NFR-3). <em>(source: assumption)</em></li>
+        <li>Không có mã màn hình mới; mọi bảng / hộp trên S26. <em>(source: assumption)</em></li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+<div class="footer">Nguồn sự thật cho pipeline: <code>spec.md</code>. Trang này là bản trình bày; khi lệch nhau, sửa <code>spec.md</code> trước.</div>
+</body>
+</html>

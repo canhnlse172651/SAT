@@ -347,7 +347,7 @@
     },
     {
       "id": "019",
-      "name": "Giải trí — bản đồ làng 3D và sảnh chờ",
+      "name": "Giải trí — bản đồ thành phố 3D và sảnh chờ",
       "wave": 9,
       "deps": [
         "001",
@@ -357,12 +357,28 @@
         "018"
       ],
       "mvp": true,
-      "summary": "Mục \"Giải trí\" trên thanh tab HV mở S26 toàn cửa sổ: bản đồ làng 3D chibi (sông suối, đường đi, cây, nhà gỗ) với các công trình có tên lơ lửng — trò chạy 017, AI là triệu phú 018, Cửa hàng (mở thẳng S24), vài \"Sắp ra mắt\"; kéo / phóng to, số dư xu và Lịch sử xu ở góc; chọn trò chơi → đang tải → sảnh chờ S27 (nhân vật chibi + cài đặt + \"Vào chơi\"). Thay S22 làm lối vào trò chơi.",
+      "summary": "Mục \"Giải trí\" trên thanh tab HV mở S26 toàn cửa sổ: bản đồ thành phố 3D phong cách đường phố (phố lát đá, vỉa hè, quảng trường đài phun nước, nhà mái ngói, đèn đường, cây, công viên có hồ) với các tòa nhà dọc phố có tên lơ lửng — trò chạy 017, AI là triệu phú 018, Cửa hàng (mở thẳng S24), vài \"Sắp ra mắt\"; nhân vật chibi của HV đi bộ tới chỗ được nhấp / chạm, chạm tòa nhà thì đi tới cửa rồi vào; góc nhìn đi theo, kéo / phóng to, số dư xu và Lịch sử xu ở góc; chọn trò chơi → đang tải → sảnh chờ S27 (nhân vật chibi + cài đặt + \"Vào chơi\"). Thay S22 làm lối vào trò chơi.",
       "screens": [
         "S26",
         "S27"
       ],
-      "note": "Tự học (V26-44): chỉ dành cho HV, GV không thấy; không có dữ liệu riêng ngoài cài đặt trên thiết bị. S22 (017) bị thay — 017/018/012 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
+      "note": "Tự học (V26-44, V26-45): chỉ dành cho HV, GV không thấy; không có dữ liệu riêng ngoài cài đặt trên thiết bị (vị trí nhân vật không lưu). S22 (017) bị thay — 017/018/012 sửa câu chữ ở lần đổi spec kế tiếp. Người chơi khác và trò chuyện trên S26: module 020. Chưa có trong prototype."
+    },
+    {
+      "id": "020",
+      "name": "Thành phố trực tuyến — người chơi online và trò chuyện",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "019"
+      ],
+      "mvp": true,
+      "summary": "Biến S26 (019) thành thành phố trực tuyến của workspace: HV cùng workspace đang mở S26 thấy nhân vật chibi (011) và Họ tên của nhau, thấy nhau đi lại theo thời gian thực, \"Đang online: {n}\" + danh sách người chơi; lại gần (≤ 3 mét bản đồ) thì \"Trò chuyện\" → lời mời → \"Đồng ý\" → trò chuyện riêng (bong bóng chỉ hai người thấy, không lưu); \"Kênh chung\" giữ 24 giờ (50 tin khi vào); bộ lọc từ cấm, giới hạn tốc độ, quy tắc, Chặn / Bỏ chặn; GV không xem gì.",
+      "screens": [
+        "S26"
+      ],
+      "note": "Tự học (V26-46): chỉ dành cho HV; HV cùng workspace thấy nhân vật, Họ tên, di chuyển và tin Kênh chung của nhau trong thành phố; trò chuyện riêng chỉ hai người thấy, không lưu; GV không vào thành phố, không đọc tin nhắn. Không có mã màn hình mới (bảng / hộp trên S26). Kết nối thời gian thực cần ADR. Chưa có trong prototype."
     }
   ]
 }
