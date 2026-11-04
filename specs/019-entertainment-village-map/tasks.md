@@ -1,0 +1,30 @@
+---
+feature: 019
+plan: ./plan.md
+created: 2026-11-04
+---
+
+# Tasks — 019 Giải trí (S26, S27)
+
+<!--
+Format: - [ ] T### [tags] <what> (AC-…) — files: `…`
+Tags:   [infra] setup / foundation with no AC of its own beyond the ones listed · [docs] documentation only
+Testing model (constitution II v2): foundation code (`apps/web/src/app`, `layouts`, `components`) is test-first inside its
+task (Vitest, seen failing). Module code (`apps/web/src/features/village`, the S22 redirect users in `features/game`,
+`features/quiz`, `features/store`) has no hand-written tests: test-cases.md is run by `/test-module 019`.
+-->
+
+- [ ] T001 [infra] S26 / S27 routes test-first: `SCREENS` S26 "Giải trí" `/giai-tri`, S27 "Sảnh chờ" `/giai-tri/:game` (selfStudy), GV → A05, visitor → A01 + returnTo, S22 path redirects to S26 (AC-2.2, AC-2.3, AC-3.2) — files: `apps/web/src/app/screens.ts`, `apps/web/src/app/screen-pages.ts`, `apps/web/src/app/routes.test.tsx`
+- [ ] T002 [infra] HV tab "Giải trí" right after "Tự học" with a new `map` icon, never in the GV shell, test-first (AC-1.1, AC-1.4) — files: `apps/web/src/layouts/StudentShell.tsx`, `apps/web/src/layouts/StudentShell.test.tsx`, `apps/web/src/components/Icon/icon-paths.ts`, `apps/web/src/components/Icon/Icon.test.tsx`
+- [ ] T003 REQ-1 S26 full window: title "Giải trí" (focused), "Quay lại" (back, or S01 when opened directly), no shell, no cart (AC-1.2, AC-1.3) — files: `apps/web/src/features/village/VillagePage.tsx`, `apps/web/src/features/village/village.css`
+- [ ] T004 REQ-2 Access and privacy: any activated HV, own data only, S27 of an unknown / coming-soon / store slug → A05 (AC-2.1, AC-2.4, AC-2.5) — files: `apps/web/src/features/village/village-items.ts`, `apps/web/src/features/village/LobbyPage.tsx`
+- [ ] T005 REQ-4 Village map 3D: ground, tiles, paths, river, trees, huts, mountains, 6 buildings at fixed places with floating names, "Đang chơi dở" chip, highlight, initial view shows all (AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5) — files: `apps/web/src/features/village/village-scene.ts`, `apps/web/src/features/village/village-items.ts`, `apps/web/src/features/village/VillageMap.tsx`
+- [ ] T006 REQ-5 Pan, zoom (wheel, pinch, buttons) within limits, tap vs drag 10 px (AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5) — files: `apps/web/src/features/village/village-scene.ts`, `apps/web/src/features/village/VillageMap.tsx`
+- [ ] T007 REQ-6 Balance and "Lịch sử xu" on the map, fresh on every return, load error (AC-6.1, AC-6.2, AC-6.3, AC-6.4) — files: `apps/web/src/features/village/village-store.ts`, `apps/web/src/features/village/VillagePage.tsx`
+- [ ] T008 REQ-7 Select: loading screen (≥ 600 ms, 15 s / error, retry, ignore other taps), Store opens S24 directly, "Sắp ra mắt" note (AC-7.1, AC-7.2, AC-7.3, AC-7.4, AC-7.5) — files: `apps/web/src/features/village/LoadingOverlay.tsx`, `apps/web/src/features/village/village-store.ts`, `apps/web/src/features/village/VillagePage.tsx`, `apps/web/src/features/store/store-opener.ts`
+- [ ] T009 REQ-8 Lobby S27: full window, figure left / panel right (stacked below 1024 px), idle 3D figure, "Âm thanh", "Vào chơi", "Quay lại bản đồ" with focus back, load error (AC-8.1, AC-8.2, AC-8.3, AC-8.4, AC-8.5, AC-8.6, AC-8.7) — files: `apps/web/src/features/village/LobbyPage.tsx`, `apps/web/src/features/village/village.css`
+- [ ] T010 REQ-9 Runner lobby: today, best, "Cách chơi", "Cấp HSK", "Chế độ chơi", start like 017, no 3D / no words / refusal (AC-9.1, AC-9.2, AC-9.3, AC-9.4, AC-9.5, AC-9.6) — files: `apps/web/src/features/village/RunnerLobby.tsx`
+- [ ] T011 REQ-10 Quiz lobby: only "Âm thanh", "Bạn có một lượt đang chơi dở.", "Vào chơi" → S25 rules or the open round (AC-10.1, AC-10.2, AC-10.3, AC-10.4) — files: `apps/web/src/features/village/QuizLobby.tsx`
+- [ ] T012 REQ-3 S22 replaced: every way into S22 opens S26, S22's functions live on S26 / the lobbies (AC-3.1, AC-3.2, AC-3.3) — files: `apps/web/src/features/game/RunPage.tsx`, `apps/web/src/features/game/ResultPanel.tsx`, `apps/web/src/features/quiz/QuizPage.tsx`, `apps/web/src/features/quiz/ResultPanel.tsx`, `apps/web/src/features/store/store-opener.ts`
+- [ ] T013 REQ-11 Equivalent list (keyboard, arrows, names), focus pans to the building, 2D grid, 2D figure, reduced motion, slow device (AC-11.1, AC-11.2, AC-11.3, AC-11.4, AC-11.5, AC-11.6) — files: `apps/web/src/features/village/VillageMap.tsx`, `apps/web/src/features/village/VillageGrid.tsx`, `apps/web/src/features/village/village-scene.ts`, `apps/web/src/features/village/LobbyPage.tsx`
+- [ ] T014 [docs] DESIGN.md S26 / S27, Handoff in progress.md — files: `docs/design/DESIGN.md`, `specs/019-entertainment-village-map/progress.md`

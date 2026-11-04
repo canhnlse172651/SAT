@@ -2,12 +2,12 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ làng 3D và sảnh chờ
-status: clarified
+status: tasked
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
 updated: 2026-11-04
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-04
 ---
 
 # Entertainment Village Map and Game Lobbies (Giải trí — bản đồ làng 3D và sảnh chờ)
