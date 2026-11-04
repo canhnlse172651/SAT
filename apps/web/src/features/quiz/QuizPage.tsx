@@ -56,6 +56,20 @@ export function QuizPage() {
   const [scene, setScene] = useState<SceneState>('loading');
   const fpsRef = useRef<() => number>(() => 0);
   const [fps, setFps] = useState(0);
+  // the HV reacts to the system's grading: happy when right or won, sad when wrong, timed out or lost
+  const graded = round?.question.graded ?? null;
+  const mood =
+    panel !== 'question' && panel !== 'result'
+      ? 'neutral'
+      : round?.status === 'won'
+        ? 'happy'
+        : round?.status === 'lost'
+          ? 'sad'
+          : graded
+            ? graded.result === 'correct'
+              ? 'happy'
+              : 'sad'
+            : 'neutral';
 
   useEffect(() => {
     reset();
@@ -99,6 +113,7 @@ export function QuizPage() {
     i: round?.i ?? null,
     wrong: round?.wrong ?? null,
     status: round?.status ?? null,
+    mood,
     remainingMs:
       remainingMs === null
         ? null
@@ -110,7 +125,13 @@ export function QuizPage() {
   return (
     <div className="quiz" data-quiz-state={qaState}>
       <h1 className="sr-only">{QUIZ_NAME}</h1>
-      <Studio figure={lobby?.figure ?? null} mc={mc} onScene={onScene} fpsRef={fpsRef} />
+      <Studio
+        figure={lobby?.figure ?? null}
+        mood={mood}
+        mc={mc}
+        onScene={onScene}
+        fpsRef={fpsRef}
+      />
       <div className="quiz__panel">
         {panel === 'rules' && <RulesPanel onExit={home} tools={tools} />}
         {panel === 'bet' && <BetPanel onExit={home} onHome={home} tools={tools} />}

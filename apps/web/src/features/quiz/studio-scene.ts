@@ -1,19 +1,28 @@
 /**
- * The S25 studio (018 REQ-6): the HV's own chibi (011) and the fixed MC chibi seated side by side behind a desk, a show
- * ring behind them and stage lights, on a transparent canvas over the page's token background. Decorative only (the canvas
+ * The S25 studio (018 REQ-6): a TV quiz set — a round stage with a glowing edge, sweeping light beams, the show ring and
+ * rows of audience silhouettes watching from the dark — with the HV's own chibi (011) and the fixed MC chibi seated side
+ * by side behind a desk; the HV reacts happy after a right answer and sad after a wrong one (`setMood`). Transparent
+ * canvas over the page's token background. Decorative only (the canvas
  * is `aria-hidden`; the MC's words are text in the page — AC-14.2). Still frame on request (reduced motion, AC-14.4) and
  * after 5 s under 20 fps (AC-14.5); a lost WebGL context reports an error so the page switches to 2D (AC-14.3).
  * Loaded lazily (NFR-1).
  */
 import type { DrawableFigure } from '@sat/shared';
 import {
+  AdditiveBlending,
   BoxGeometry,
+  CapsuleGeometry,
+  Color,
+  ConeGeometry,
   CylinderGeometry,
+  DoubleSide,
   DirectionalLight,
   HemisphereLight,
+  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   MeshToonMaterial,
+  Object3D,
   PerspectiveCamera,
   PointLight,
   Scene,
@@ -22,10 +31,18 @@ import {
   TorusGeometry,
   WebGLRenderer,
 } from 'three';
-import { buildFigure, disposeTree, readChibiPalette, toonRamp } from '../chibi/figure';
+import {
+  type ChibiMood,
+  buildFigure,
+  disposeTree,
+  readChibiPalette,
+  toonRamp,
+} from '../chibi/figure';
 
 export interface StudioHandle {
   setMoving(on: boolean): void;
+  /** The HV's reaction: happy after a right answer or a win, sad after a wrong one or a loss. */
+  setMood(mood: ChibiMood): void;
   /** Frames per second over the last second (QA, NFR-3). */
   fps(): number;
   dispose(): void;
@@ -97,8 +114,71 @@ export function mountStudio(
   band.position.set(0, 0.7, 0.72);
   scene.add(desk, band);
 
+  // the round stage under the pair, its edge glowing
+  const stage = new Mesh(new CylinderGeometry(2.7, 2.8, 0.12, 64), toon(p.ink2));
+  stage.position.set(0, 0.0, 0.25);
+  const edgeColor = new Color(
+    getComputedStyle(host).getPropertyValue('--brand-on-dark').trim() || 'white',
+  );
+  const edge = new Mesh(new TorusGeometry(2.72, 0.035, 8, 96), glow(edgeColor));
+  edge.rotation.x = Math.PI / 2;
+  edge.position.set(0, 0.07, 0.25);
+  scene.add(stage, edge);
+
+  // light beams from lamps above, sweeping slowly over the back of the set (behind the pair, so faces stay clear)
+  const beamMat = new MeshBasicMaterial({
+    color: p.medal[0],
+    transparent: true,
+    opacity: 0.09,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    side: DoubleSide,
+  });
+  const beams = [-2.4, -0.9, 0.9, 2.4].map((x, k) => {
+    const pivot = new Object3D();
+    pivot.position.set(x * 1.25, 4.3, -2.2 - (k % 2) * 0.4);
+    const cone = new Mesh(new ConeGeometry(0.95, 4.2, 32, 1, true), beamMat);
+    cone.position.y = -2.1;
+    const lamp = new Mesh(new CylinderGeometry(0.1, 0.16, 0.22, 16), toon(p.ink));
+    pivot.add(cone, lamp);
+    scene.add(pivot);
+    return pivot;
+  });
+
+  // the audience: rows of dark silhouettes (heads and shoulders) rising into the dark behind the set
+  const seats: { x: number; y: number; z: number; phase: number }[] = [];
+  for (let row = 0; row < 3; row += 1) {
+    for (let x = -6.2; x <= 6.2; x += 0.62) {
+      seats.push({
+        x: x + (row % 2) * 0.31,
+        y: 0.15 + row * 0.5,
+        z: -3.2 - row * 0.85,
+        phase: (x * 7 + row * 3) % 6.28,
+      });
+    }
+  }
+  const crowdMat = new MeshBasicMaterial({ color: p.ink });
+  const heads = new InstancedMesh(new SphereGeometry(0.17, 10, 8), crowdMat, seats.length);
+  const shoulders = new InstancedMesh(new CapsuleGeometry(0.22, 0.2, 4, 8), crowdMat, seats.length);
+  const slot = new Object3D();
+  const placeCrowd = (t: number) => {
+    seats.forEach((seat, k) => {
+      const bob = 0.03 * Math.sin(t * 1.6 + seat.phase);
+      slot.position.set(seat.x, seat.y + 0.62 + bob, seat.z);
+      slot.updateMatrix();
+      heads.setMatrixAt(k, slot.matrix);
+      slot.position.set(seat.x, seat.y + 0.25 + bob * 0.5, seat.z);
+      slot.updateMatrix();
+      shoulders.setMatrixAt(k, slot.matrix);
+    });
+    heads.instanceMatrix.needsUpdate = true;
+    shoulders.instanceMatrix.needsUpdate = true;
+  };
+  placeCrowd(0);
+  scene.add(heads, shoulders);
+
   // the HV on the left, turned a little towards the MC on the right (AC-6.1, AC-6.2)
-  const player = buildFigure(p, ramp, figures.player, { pose: 'sit' });
+  const player = buildFigure(p, ramp, figures.player, { pose: 'sit', moods: true });
   player.root.position.set(-0.78, 0.08, -0.05);
   player.root.rotation.y = 0.35;
   const mc = buildFigure(p, ramp, figures.host, { pose: 'host', phase: 1.7 });
@@ -123,6 +203,11 @@ export function mountStudio(
     player.tick(t);
     mc.tick(t);
     ring.rotation.z = 0.25 * Math.sin(t * 0.4);
+    beams.forEach((b, k) => {
+      b.rotation.z = 0.32 * Math.sin(t * 0.5 + k * 1.3);
+      b.rotation.x = 0.12 * Math.sin(t * 0.4 + k);
+    });
+    placeCrowd(t);
     bulbs.forEach((b, k) => b.scale.setScalar(0.85 + 0.25 * Math.max(0, Math.sin(t * 2 + k))));
   };
 
@@ -189,6 +274,10 @@ export function mountStudio(
     setMoving(on: boolean) {
       moving = on;
       sync();
+    },
+    setMood(mood: ChibiMood) {
+      player.setMood(mood);
+      if (!raf) still();
     },
     fps: () => (raf ? frames.length : 0),
     dispose() {

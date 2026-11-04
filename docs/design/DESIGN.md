@@ -219,7 +219,11 @@ of `--brand-wash` pill chips ("Câu i/20", "Sai w/2", "Cược: b xu", `--fs-xs`
 answers are 2 × 2 pill buttons (min 44 px, `--border-strong` 2 px), chosen = `--brand`, right = `--success-soft` /
 `--success`, wrong = `--danger-soft` / `--danger`, 50:50-removed = invisible but keeping their place. Footer: "50:50"
 (→ "Đã dùng"), ghost "Dừng chơi", the sound icon button (`audio`, `--brand` when on), "Câu tiếp" / "Xem kết quả".
-S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the one-line description.
+Set (V26-35): a dark `--ink-2` round stage with a `--brand-on-dark` glowing edge, four `--medal-1` additive light
+beams from lamps above sweeping behind the pair, and three rising rows of `--ink` audience silhouettes (heads and
+shoulders, a slight bob) in front of a lit `--brand` / `--brand-strong` back wall. The HV's figure reacts after grading:
+happy (closed laughing eyes, open mouth, arms up, seated bounce) when right or won, sad (inner-raised brows, frown, head
+down) when wrong, timed out or lost; the MC keeps hosting. S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the one-line description.
 
 ## Accessibility
 

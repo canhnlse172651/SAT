@@ -142,9 +142,14 @@ function mesh(geometry: BufferGeometry, material: Material, shadow = true): Mesh
 export type ChibiPose =
   'champion' | 'clap' | 'idle' | 'showcase' | 'cheer' | 'run' | 'sit' | 'host';
 
+/** Expression of a figure built with `moods` (018 S25: happy after a right answer, sad after a wrong one). */
+export type ChibiMood = 'neutral' | 'happy' | 'sad';
+
 export interface ChibiFigureObject {
   root: Group;
   tick(t: number): void;
+  /** Switches face and reaction; only figures built with `moods` have more than one face. */
+  setMood(mood: ChibiMood): void;
 }
 
 export interface BuildOptions {
@@ -155,6 +160,8 @@ export interface BuildOptions {
   phase?: number;
   /** Fewer segments for the crowd. */
   lowDetail?: boolean;
+  /** Build the neutral, happy and sad faces so `setMood` can switch them (the `sit` pose also reacts). */
+  moods?: boolean;
 }
 
 /** One chibi figure of `f` in `pose`. */
@@ -748,19 +755,61 @@ export function buildFigure(
   }
 
   /* ---------- face ---------- */
-  for (const s of [-1, 1]) {
-    if (happy) {
-      const lid = mesh(new TorusGeometry(0.065, 0.018, 8, 16, Math.PI), eye, false);
-      lid.position.set(0.2 * s, -0.04, 0.56);
-      head.add(lid);
-    } else {
-      const ball = mesh(sphere(0.075, 14), eye, false);
-      ball.scale.set(0.75, 1.15, 0.45);
-      ball.position.set(0.2 * s, -0.04, 0.555);
-      const glint = mesh(sphere(0.024, 8), shine, false);
-      glint.position.set(0.2 * s + 0.02, 0, 0.59);
-      head.add(ball, glint);
+  // eyes and mouth of one expression; with `moods` all three are built and `setMood` shows one (018 S25)
+  const faces = new Map<ChibiMood, Group>();
+  const addFace = (kind: ChibiMood) => {
+    const face = new Group();
+    for (const s of [-1, 1]) {
+      if (kind === 'happy') {
+        const lid = mesh(new TorusGeometry(0.065, 0.018, 8, 16, Math.PI), eye, false);
+        lid.position.set(0.2 * s, -0.04, 0.56);
+        face.add(lid);
+      } else {
+        const ball = mesh(sphere(0.075, 14), eye, false);
+        ball.scale.set(0.75, kind === 'sad' ? 0.9 : 1.15, 0.45);
+        ball.position.set(0.2 * s, kind === 'sad' ? -0.07 : -0.04, 0.555);
+        const glint = mesh(sphere(0.024, 8), shine, false);
+        glint.position.set(0.2 * s + 0.02, kind === 'sad' ? -0.04 : 0, 0.59);
+        face.add(ball, glint);
+      }
+      if (kind === 'sad') {
+        // brows raised at the inner ends: a worried look
+        const brow = mesh(new BoxGeometry(0.11, 0.022, 0.02), eye, false);
+        brow.position.set(0.19 * s, 0.07, 0.55);
+        brow.rotation.z = -0.38 * s;
+        face.add(brow);
+      }
     }
+    if (kind === 'happy') {
+      const mouth = mesh(
+        new SphereGeometry(0.08, 14, 10, 0, TAU, Math.PI / 2, Math.PI / 2),
+        flat(p.brandStrong),
+        false,
+      );
+      mouth.scale.set(1.2, 1, 0.5);
+      mouth.position.set(0, -0.19, 0.56);
+      face.add(mouth);
+    } else {
+      const arc = mesh(new TorusGeometry(0.06, 0.016, 8, 16, Math.PI), eye, false);
+      // a smile is the lower half of the ring, a frown the upper half
+      arc.rotation.z = kind === 'sad' ? 0 : Math.PI;
+      arc.position.set(0, kind === 'sad' ? -0.24 : -0.17, 0.565);
+      face.add(arc);
+    }
+    face.visible = false;
+    head.add(face);
+    faces.set(kind, face);
+  };
+  const moods: ChibiMood[] = o.moods ? ['neutral', 'happy', 'sad'] : [happy ? 'happy' : 'neutral'];
+  for (const kind of moods) addFace(kind);
+  let mood: ChibiMood = moods[0] ?? 'neutral';
+  let moodSince = 0;
+  let lastT = 0;
+  const showFace = () => {
+    for (const [kind, face] of faces) face.visible = kind === mood;
+  };
+  showFace();
+  for (const s of [-1, 1]) {
     if (female) {
       const lash = mesh(new BoxGeometry(0.07, 0.018, 0.02), eye, false);
       lash.position.set(0.27 * s, 0.05, 0.52);
@@ -776,21 +825,6 @@ export function buildFigure(
     blush.position.set(0.36 * s, -0.16, 0.46);
     blush.rotation.y = Math.atan2(0.36 * s, 0.46);
     head.add(blush);
-  }
-  if (happy) {
-    const mouth = mesh(
-      new SphereGeometry(0.08, 14, 10, 0, TAU, Math.PI / 2, Math.PI / 2),
-      flat(p.brandStrong),
-      false,
-    );
-    mouth.scale.set(1.2, 1, 0.5);
-    mouth.position.set(0, -0.19, 0.56);
-    head.add(mouth);
-  } else {
-    const smile = mesh(new TorusGeometry(0.06, 0.016, 8, 16, Math.PI), eye, false);
-    smile.rotation.z = Math.PI;
-    smile.position.set(0, -0.17, 0.565);
-    head.add(smile);
   }
   if (f.accessory === 'glasses') {
     const frame = flat(p.ink);
@@ -930,6 +964,7 @@ export function buildFigure(
   const clapRate = 2.4 * TAU;
   const phase = o.phase ?? 0;
   const tick = (t: number) => {
+    lastT = t;
     const tt = t + phase;
     for (const [i, w] of wings.entries())
       w.rotation.y = (i < 2 ? 0.5 : -0.5) + 0.25 * Math.sin(tt * 5);
@@ -991,6 +1026,38 @@ export function buildFigure(
         a.swing.rotation.x = 0.8 * Math.sin(stride + (a.s > 0 ? Math.PI : 0));
       }
       head.rotation.z = 0.04 * Math.sin(stride);
+    } else if ((pose === 'sit' || pose === 'host') && mood === 'happy') {
+      // 018: right answer — seated bounce with both arms up, fading to a happy sway after ~2 s
+      const since = Math.max(0, t - moodSince);
+      const burst = Math.max(0.35, 1 - since / 2.5);
+      for (const h of hips) {
+        h.rotation.x = -1.45;
+        h.rotation.z = 0;
+      }
+      body.position.y = 0.09 * burst * Math.abs(Math.sin(tt * 7));
+      head.rotation.x = -0.08;
+      head.rotation.z = 0.1 * Math.sin(tt * 3);
+      for (const a of arms) {
+        a.swing.rotation.x = -0.25;
+        a.swing.rotation.z = (2.2 + 0.25 * Math.sin(tt * 8 + (a.s > 0 ? Math.PI : 0))) * a.s * burst;
+        a.yaw.rotation.y = 0;
+      }
+    } else if ((pose === 'sit' || pose === 'host') && mood === 'sad') {
+      // 018: wrong answer — head down, shoulders and arms dropped, a slow small shake of the head
+      const since = Math.max(0, t - moodSince);
+      const sink = Math.min(1, since / 0.5);
+      for (const h of hips) {
+        h.rotation.x = -1.45;
+        h.rotation.z = 0;
+      }
+      body.position.y = -0.035 * sink;
+      head.rotation.x = 0.32 * sink;
+      head.rotation.z = 0.06 * Math.sin(tt * 2.2) * sink;
+      for (const a of arms) {
+        a.swing.rotation.x = -0.35;
+        a.swing.rotation.z = 0.04 * a.s;
+        a.yaw.rotation.y = 0;
+      }
     } else if (pose === 'sit' || pose === 'host') {
       // 018 S25: seated at the studio desk — thighs forward, hands on the desk, a slow breath and nod; the host (MC)
       // lifts one hand now and then as if speaking
@@ -1036,8 +1103,14 @@ export function buildFigure(
       }
     }
   };
+  const setMood = (next: ChibiMood) => {
+    if (!faces.has(next) || next === mood) return;
+    mood = next;
+    moodSince = lastT;
+    showFace();
+  };
   tick(0);
-  return { root, tick };
+  return { root, tick, setMood };
 }
 
 /** Disposes every geometry, material and texture under `root` (not `keep`). */

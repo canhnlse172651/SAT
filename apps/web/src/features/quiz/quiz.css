@@ -17,8 +17,9 @@
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 30%, var(--brand-strong) 0%, transparent 60%),
-    linear-gradient(180deg, var(--side-bg) 0%, var(--ink) 100%);
+    radial-gradient(ellipse 70% 45% at 50% 38%, var(--brand-strong) 0%, transparent 72%),
+    radial-gradient(ellipse 120% 40% at 50% 46%, var(--brand) 0%, transparent 70%),
+    linear-gradient(180deg, var(--ink) 0%, var(--side-bg) 45%, var(--ink) 100%);
 }
 .quiz-studio__canvas,
 .quiz-studio__canvas canvas {
@@ -47,6 +48,18 @@
 }
 .quiz-flat__body {
   fill: var(--brand-soft);
+}
+.quiz-flat__eye {
+  fill: var(--ink);
+}
+.quiz-flat__mouth {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.quiz-flat__laugh {
+  fill: var(--brand-strong);
 }
 .quiz-flat__desk {
   fill: var(--surface);
