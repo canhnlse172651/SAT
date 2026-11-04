@@ -139,7 +139,8 @@ function mesh(geometry: BufferGeometry, material: Material, shadow = true): Mesh
  * `idle` stands and sways (the crowd around the podium), `showcase` waves gently (S10 preview), `cheer` jumps with both
  * arms up, waving, happy face, no cup (next to the S08 countdown, 006 V26-27).
  */
-export type ChibiPose = 'champion' | 'clap' | 'idle' | 'showcase' | 'cheer' | 'run';
+export type ChibiPose =
+  'champion' | 'clap' | 'idle' | 'showcase' | 'cheer' | 'run' | 'sit' | 'host';
 
 export interface ChibiFigureObject {
   root: Group;
@@ -990,6 +991,23 @@ export function buildFigure(
         a.swing.rotation.x = 0.8 * Math.sin(stride + (a.s > 0 ? Math.PI : 0));
       }
       head.rotation.z = 0.04 * Math.sin(stride);
+    } else if (pose === 'sit' || pose === 'host') {
+      // 018 S25: seated at the studio desk — thighs forward, hands on the desk, a slow breath and nod; the host (MC)
+      // lifts one hand now and then as if speaking
+      body.position.y = 0.012 * Math.sin(tt * 1.6);
+      for (const h of hips) {
+        h.rotation.x = -1.45;
+        h.rotation.z = 0;
+      }
+      head.rotation.z = 0.05 * Math.sin(tt * 0.9);
+      head.rotation.x = 0.04 * Math.sin(tt * 1.3);
+      const talk = pose === 'host' ? Math.max(0, Math.sin(tt * 0.8)) ** 2 : 0;
+      for (const a of arms) {
+        const lift = a.s > 0 ? 0 : talk;
+        a.swing.rotation.x = -0.95 - 0.7 * lift;
+        a.swing.rotation.z = (0.12 + 0.25 * lift) * a.s;
+        a.yaw.rotation.y = 0.2 * lift * Math.sin(tt * 5);
+      }
     } else if (pose === 'clap') {
       const beat = Math.pow(0.5 + 0.5 * Math.sin(tt * clapRate), 0.7);
       for (const a of arms) {
