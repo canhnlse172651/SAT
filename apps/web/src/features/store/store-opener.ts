@@ -2,7 +2,8 @@ import { STORE_PATH } from '@sat/shared';
 import type { NavigateFunction } from 'react-router';
 import { SCREENS } from '../../app/screens';
 
-const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
+// 019 AC-3.2 / AC-7.4: S22 is replaced by the S26 map — a Store opened directly goes back there
+const GAME_PATH = SCREENS.find((s) => s.id === 'S26')?.path ?? '/giai-tri';
 
 /** The `data-store-opener` of the button that opened S24 (NFR-14: focus goes back to it after "Quay lại"). */
 let opener: string | null = null;
@@ -20,7 +21,7 @@ export function openStore(navigate: NavigateFunction, id: string): void {
 
 /**
  * 017 AC-17.4: "Quay lại" goes back to the HV screen that opened the Store (S10 with the modal open comes back through
- * its `?hop=nhan-vat` entry), or to S22 when S24 was opened directly (`key` "default" = first entry of this app).
+ * its `?hop=nhan-vat` entry), or to S26 "Giải trí" (019, was S22) when S24 was opened directly (`key` "default" = first entry of this app).
  * Then the opener gets the focus once it is on screen again (NFR-14), checked for up to 3 s while the page loads.
  */
 export function leaveStore(navigate: NavigateFunction, locationKey: string): void {
