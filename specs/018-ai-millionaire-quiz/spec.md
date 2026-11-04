@@ -2,12 +2,12 @@
 id: 018
 slug: ai-millionaire-quiz
 title: AI millionaire quiz game
-status: clarified
+status: tasked
 branch: feat/018-ai-millionaire-quiz
 created: 2026-11-04
 updated: 2026-11-04
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-04
 reopened_reason: V26-43: help button + popup listing lifelines, new lifeline Bỏ qua câu hỏi; §9 colours per V26-36/V26-41
 ---
 

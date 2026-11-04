@@ -29,6 +29,12 @@ because it needs 017's wallet (global `GameWalletModule`), the `SELF_STUDY_VOCAB
 | 13 Sound | — | `quiz-sound.ts` (Web Audio synth: loop, right, wrong, timeout, tick, win, lose; word audio), `localStorage` `sat.quiz.sound` (default off) |
 | 14 A11y / fallbacks | — | keyboard, `aria-live` MC + "Còn 10 giây", `lang="zh-Hans"`, 2D on no-WebGL / scene error, still on reduced motion / < 20 fps 5 s |
 | 15 Privacy / purge | rounds scoped by workspace + `userId`; foreign / malformed id → `notFound()`; `GamePurge` deletes `quiz_rounds`; structured logs (NFR-10) | — |
+| 16 Help popup (V26-43) | — | `HelpDialog.tsx` (kit `Dialog`): "50:50", "Bỏ qua câu hỏi" with §7 descriptions and "Còn" / "Đã dùng"; opened by "Trợ giúp" top-right of the question panel; closes at 0 s; focus back to "Trợ giúp" |
+| 17 Skip (V26-43) | `POST …/skip { i }`: once per round (`skip` index), only an open question within 32 s (advance first, so a late skip is a timeout); question `result: 'skipped'` (neither right nor wrong); question 20 ends the round: won only with ≥ 18 right, else lost `endReason: 'notEnough'` (AC-10.7) | store `skip()`, MC line, "Bỏ qua" label in the bar and in "Ôn lại từ trong lượt" (wrong → skipped → right) |
+| 6.5 Desktop width | — | `quiz.css` ≥ 1024 px: panel spans the window (done in V26-41) |
+
+**V26-43 data.** Additive: `quiz_rounds.skip: number | null`, question `result` adds `skipped`, `endReason` adds `notEnough`;
+view adds `skipUsed`, `graded.result: 'skipped'`, review rows `skipped`. Old rounds read `skip` as null.
 
 **Data.** New collection `quiz_rounds` (`quiz.model.ts`): `workspaceId, userId, level, bet, requestId, status (active|won|lost),
 endReason (completed|thirdWrong|quit|idle), questions[20] { wordId, type, options[4], correct, word, shownAt, pendingAudio,
