@@ -423,10 +423,10 @@
     max-width: none;
   }
   .quiz-panel__body {
-    padding: var(--sp-2) clamp(var(--sp-6), 5vw, 96px);
+    padding: var(--sp-2) clamp(var(--sp-6), 4vw, 80px);
   }
   .quiz-panel__foot {
-    padding: var(--sp-2) clamp(var(--sp-6), 5vw, 96px);
+    padding: var(--sp-2) clamp(var(--sp-6), 4vw, 80px);
   }
   .quiz-chip {
     padding: var(--sp-1) var(--sp-3);
