@@ -203,28 +203,32 @@ its plaque (also on keyboard focus, with the `--focus` ring on the cell). The de
 facts Nhóm · Giới tính · Giá, the buy button) is sticky at the bottom on phones. Empty choice: one centred `--text-2`
 line. Without 3D: a `--warn-soft` note and the 140 px tile grid; the detail then shows the item picture (96 px).
 
-### S25 "AI là triệu phú" studio (018, V26-34, 2026-11-04)
+### S25 "AI là triệu phú" studio (018, V26-34 – V26-36, 2026-11-04)
 
-Concept and layout of a TV quiz studio, drawn in the app's tokens (no colours, logo or music of the show). Full window
-(focus mode: no tab bar, sidebar, HV header or cart), a two-row grid of the viewport height: **top 60 %** studio, **bottom
-40 %** panel. Studio: a `--brand-strong` radial glow over a `--side-bg` → `--ink` gradient; a transparent three.js canvas
-draws a `--medal-1` show ring on a `--brand-strong` disc, small `--medal-1` stage bulbs, two `--ink-2` stools and a
-`--surface` desk with a `--brand` band, the HV's own figure seated on the left and the fixed MC (Nam, vest, tie) seated on
-the right, both turned towards each other (`sit` / `host` poses; the MC lifts a hand as if speaking). The MC's speech bubble is
-a `--surface` card with `--shadow-pop` and a tail, top right on phones and beside the MC from 720 px. Without 3D a flat
-SVG of the same pair and desk plus a white note at the bottom. Panel: a `--surface` sheet (max 880 px, centred) with a
-scrolling body and a fixed footer row (`--border` top line) holding the main action on the right. Question panel: a row
-of `--brand-wash` pill chips ("Câu i/20", "Sai w/2", "Cược: b xu", `--fs-xs`) and the countdown pill (`--ink`,
-`--danger` in the last 5 s); the question bar is a `--brand-wash` rounded card with a `--brand-line` border (Hanzi 28 px);
-answers are 2 × 2 pill buttons (min 44 px, `--border-strong` 2 px), chosen = `--brand`, right = `--success-soft` /
-`--success`, wrong = `--danger-soft` / `--danger`, 50:50-removed = invisible but keeping their place. Footer: "50:50"
-(→ "Đã dùng"), ghost "Dừng chơi", the sound icon button (`audio`, `--brand` when on), "Câu tiếp" / "Xem kết quả".
-Set (V26-35): a dark `--ink-2` round stage with a `--brand-on-dark` glowing edge, four `--medal-1` additive light
-beams from lamps above sweeping behind the pair, and three rising rows of `--ink` audience silhouettes (heads and
-shoulders, a slight bob) in front of a lit `--brand` / `--brand-strong` back wall. The HV's figure reacts after grading:
-happy (closed laughing eyes, open mouth, arms up, seated bounce) when right or won, sad (inner-raised brows, frown, head
-down) when wrong, timed out or lost; the MC claps (happy face) for a right answer or a win and shakes his head kindly
-(worried face) at a wrong answer or a loss, otherwise he hosts (a hand lifted now and then). S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the one-line description.
+Layout and, since V26-36, the colours of the reference TV quiz studio, as tokens `--studio-*` (no logo, show lettering
+or music). Full window (focus mode), a two-row grid: **top 60 %** studio, **bottom 40 %** panel. Studio wall: a vertical
+`--studio-night` → `--studio-blue` → lit `--studio-glow` → navy gradient. A transparent three.js canvas draws the set:
+pale `--studio-beam` additive light beams sweeping from lamps above (behind the pair), three rising rows of
+`--studio-crowd` audience silhouettes (heads and shoulders, a slight bob), a `--studio-blue` rail across the set with
+three thin `--studio-cyan` stripes and a row of round `--studio-lamp` lamps in cyan rims (gently pulsing), a
+`--studio-ring` purple disc framed by a `--medal-1` gold ring behind the pair, a `--studio-panel` round stage with a
+cyan edge and inner stripe, a navy desk with a cyan top edge, and a white key light so skin and clothes keep their colours.
+The HV's own figure (left) and the fixed MC (right, Nam, vest, tie) sit turned towards each other. Reactions after
+grading (V26-35): the HV laughs with arms up and bounces when right or won, drops head with worried brows and a frown when
+wrong, timed out or lost; the MC claps when right and shakes his head kindly when wrong, otherwise he hosts. The MC's
+speech bubble is white (`--studio-ink`) with dark text, top right on phones and beside the MC from 720 px. Without 3D a
+flat SVG of the pair (the HV's mouth follows the reaction) and a white note.
+
+Panel: a `--studio-blue` → `--studio-night` gradient under a 2 px `--studio-cyan` line; inside it the kit tokens are
+remapped (surface navy, text white, borders and inputs cyan, primary `--studio-chosen`, focus `--studio-lamp`), so
+buttons, fields and the result follow the set. Question panel: pill chips with cyan outline ("Câu i/20", "Sai w/2",
+"Cược: b xu"), a round 36 px countdown with a 3 px gold rim (red fill in the last 5 s); the question bar and the four
+answers are **hexagons** (clip-path) with a 2 px cyan edge around a `--studio-panel` fill, text centred white, the
+answer letters in gold; chosen = `--studio-chosen`, right = `--studio-right`, wrong = `--studio-wrong` (edge
+`--studio-lamp`), keyboard focus = lamp edge and lighter fill (clip-path hides outlines), 50:50-removed = invisible but
+keeping their place. Footer: "50:50" (→ "Đã dùng"), "Dừng chơi", the sound icon (cyan when on), "Câu tiếp" / "Xem kết quả".
+S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
+one-line description.
 
 ## Accessibility
 

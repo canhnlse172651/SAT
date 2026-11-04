@@ -1,6 +1,7 @@
 /**
- * The S25 studio (018 REQ-6): a TV quiz set — a round stage with a glowing edge, sweeping light beams, the show ring and
- * rows of audience silhouettes watching from the dark — with the HV's own chibi (011) and the fixed MC chibi seated side
+ * The S25 studio (018 REQ-6, V26-36 colours of the reference set): a TV quiz set — a navy round stage with a glowing cyan
+ * edge, a blue rail with cyan stripes and round white lamps, pale blue sweeping beams, a purple-and-gold show ring and
+ * rows of dark blue audience silhouettes against a lit back wall — with the HV's own chibi (011) and the fixed MC chibi seated side
  * by side behind a desk; the HV reacts happy after a right answer and sad after a wrong one (`setMood`). Transparent
  * canvas over the page's token background. Decorative only (the canvas
  * is `aria-hidden`; the MC's words are text in the page — AC-14.2). Still frame on request (reduced motion, AC-14.4) and
@@ -12,6 +13,7 @@ import {
   AdditiveBlending,
   BoxGeometry,
   CapsuleGeometry,
+  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -81,55 +83,81 @@ export function mountStudio(
   const toon = (color: typeof p.brand) => new MeshToonMaterial({ color, gradientMap: ramp });
   const glow = (color: typeof p.brand) => new MeshBasicMaterial({ color });
 
-  // the show ring behind the pair
+  // colours of the reference quiz set (V26-36): tokens --studio-*
+  const css = getComputedStyle(host);
+  const studio = (name: string, fallback: string) =>
+    new Color(css.getPropertyValue(`--studio-${name}`).trim() || fallback);
+  const S = {
+    blue: studio('blue', '#0d2a78'),
+    crowd: studio('crowd', '#0a1c55'),
+    beam: studio('beam', '#bfe3ff'),
+    cyan: studio('cyan', '#3fb6ec'),
+    lamp: studio('lamp', '#e8f4ff'),
+    ring: studio('ring', '#5b2a86'),
+    panel: studio('panel', '#0b1a4a'),
+  };
+
+  // the show ring behind the pair: a purple disc framed in gold (no show logo)
   const ring = new Mesh(new TorusGeometry(0.85, 0.09, 16, 64), toon(p.medal[0]));
   ring.position.set(0, 1.95, -1.6);
-  const disc = new Mesh(new CylinderGeometry(0.76, 0.76, 0.04, 48), toon(p.brandStrong));
+  const disc = new Mesh(new CylinderGeometry(0.76, 0.76, 0.04, 48), toon(S.ring));
   disc.rotation.x = Math.PI / 2;
   disc.position.set(0, 1.95, -1.65);
-  scene.add(ring, disc);
+  const inner = new Mesh(new TorusGeometry(0.46, 0.035, 10, 48), toon(p.medal[0]));
+  inner.position.set(0, 1.95, -1.6);
+  scene.add(ring, disc, inner);
 
-  // stage lights along the back wall
-  const bulbs: Mesh[] = [];
-  for (let k = -4; k <= 4; k += 1) {
-    if (Math.abs(k) < 2) continue;
-    const bulb = new Mesh(new SphereGeometry(0.07, 12, 8), glow(p.medal[0]));
-    bulb.position.set(k * 0.62, 1.2 + 0.25 * Math.cos(k), -1.7);
-    bulbs.push(bulb);
-    scene.add(bulb);
+  // the rail across the set: a blue wall with cyan stripes and a row of round white lamps
+  const fascia = new Mesh(new BoxGeometry(16, 1.1, 0.2), toon(S.blue));
+  fascia.position.set(0, 0.55, -2.4);
+  scene.add(fascia);
+  for (const y of [0.16, 0.32, 0.48]) {
+    const stripe = new Mesh(new BoxGeometry(16, 0.035, 0.02), glow(S.cyan));
+    stripe.position.set(0, y, -2.29);
+    scene.add(stripe);
   }
-  const spot = new PointLight(p.brand, 6, 6);
+  const bulbs: Mesh[] = [];
+  for (let x = -7.2; x <= 7.21; x += 0.9) {
+    const rim = new Mesh(new TorusGeometry(0.13, 0.025, 8, 24), glow(S.cyan));
+    rim.position.set(x, 0.84, -2.28);
+    const bulb = new Mesh(new CircleGeometry(0.1, 20), glow(S.lamp));
+    bulb.position.set(x, 0.84, -2.27);
+    bulbs.push(bulb);
+    scene.add(rim, bulb);
+  }
+  // a white key light on the pair keeps skin and clothes in their own colours under the blue set
+  const spot = new PointLight(p.paper, 3, 6);
   spot.position.set(0, 2.6, 1.2);
   scene.add(spot);
 
-  // stools and the desk in front of the pair
+  // stools and the desk in front of the pair: navy with a cyan edge
   for (const x of [-0.78, 0.78]) {
     const stool = new Mesh(new CylinderGeometry(0.28, 0.24, 0.5, 20), toon(p.ink2));
     stool.position.set(x, 0.25, -0.05);
     scene.add(stool);
   }
-  const desk = new Mesh(new BoxGeometry(2.9, 0.62, 0.55), toon(p.paper));
+  const desk = new Mesh(new BoxGeometry(2.9, 0.62, 0.55), toon(S.blue));
   desk.position.set(0, 0.52, 0.72);
-  const band = new Mesh(new BoxGeometry(2.92, 0.12, 0.57), toon(p.brand));
-  band.position.set(0, 0.7, 0.72);
+  const band = new Mesh(new BoxGeometry(2.92, 0.06, 0.57), glow(S.cyan));
+  band.position.set(0, 0.8, 0.72);
   scene.add(desk, band);
 
-  // the round stage under the pair, its edge glowing
-  const stage = new Mesh(new CylinderGeometry(2.7, 2.8, 0.12, 64), toon(p.ink2));
+  // the round stage under the pair: navy, a glowing cyan edge and an inner stripe
+  const stage = new Mesh(new CylinderGeometry(2.7, 2.8, 0.12, 64), toon(S.panel));
   stage.position.set(0, 0.0, 0.25);
-  const edgeColor = new Color(
-    getComputedStyle(host).getPropertyValue('--brand-on-dark').trim() || 'white',
-  );
-  const edge = new Mesh(new TorusGeometry(2.72, 0.035, 8, 96), glow(edgeColor));
+  const edge = new Mesh(new TorusGeometry(2.72, 0.035, 8, 96), glow(S.cyan));
   edge.rotation.x = Math.PI / 2;
   edge.position.set(0, 0.07, 0.25);
-  scene.add(stage, edge);
+  const stripeRing = new Mesh(new TorusGeometry(2.15, 0.015, 6, 96), glow(S.cyan));
+  stripeRing.rotation.x = Math.PI / 2;
+  stripeRing.position.set(0, 0.07, 0.25);
+  scene.add(stage, edge, stripeRing);
 
-  // light beams from lamps above, sweeping slowly over the back of the set (behind the pair, so faces stay clear)
+  // pale blue light beams from lamps above, sweeping slowly behind the pair (faces stay clear)
   const beamMat = new MeshBasicMaterial({
-    color: p.medal[0],
+    color: S.beam,
     transparent: true,
-    opacity: 0.09,
+    opacity: 0.1,
     blending: AdditiveBlending,
     depthWrite: false,
     side: DoubleSide,
@@ -145,19 +173,19 @@ export function mountStudio(
     return pivot;
   });
 
-  // the audience: rows of dark silhouettes (heads and shoulders) rising into the dark behind the set
+  // the audience: rows of dark blue silhouettes (heads and shoulders) behind the rail, against the lit back wall
   const seats: { x: number; y: number; z: number; phase: number }[] = [];
   for (let row = 0; row < 3; row += 1) {
     for (let x = -6.2; x <= 6.2; x += 0.62) {
       seats.push({
         x: x + (row % 2) * 0.31,
-        y: 0.15 + row * 0.5,
+        y: 0.5 + row * 0.5,
         z: -3.2 - row * 0.85,
         phase: (x * 7 + row * 3) % 6.28,
       });
     }
   }
-  const crowdMat = new MeshBasicMaterial({ color: p.ink });
+  const crowdMat = new MeshBasicMaterial({ color: S.crowd });
   const heads = new InstancedMesh(new SphereGeometry(0.17, 10, 8), crowdMat, seats.length);
   const shoulders = new InstancedMesh(new CapsuleGeometry(0.22, 0.2, 4, 8), crowdMat, seats.length);
   const slot = new Object3D();
