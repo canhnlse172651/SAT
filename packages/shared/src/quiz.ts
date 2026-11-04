@@ -68,8 +68,8 @@ export const QUIZ_RULE_STEPS: readonly { title: string; body: string }[] = [
     body: 'Trả lời hết 20 câu với ít nhất 18 câu đúng là thắng: bạn nhận gấp 3 lần số xu cược.',
   },
   {
-    title: 'Trợ giúp 50:50',
-    body: 'Mỗi lượt bạn được dùng trợ giúp 50:50 một lần: hệ thống bỏ đi 2 đáp án sai của câu đang hỏi. Đồng hồ vẫn chạy.',
+    title: 'Trợ giúp',
+    body: 'Bấm "Trợ giúp" để xem các trợ giúp. Mỗi lượt bạn được dùng 50:50 một lần (bỏ đi 2 đáp án sai) và Bỏ qua câu hỏi một lần (câu đó không tính đúng, không tính sai và không có câu thay thế, nên bạn vẫn cần ít nhất 18 câu đúng để thắng). Đồng hồ vẫn chạy.',
   },
   {
     title: 'Rời trò chơi',
@@ -88,10 +88,22 @@ export const MC_LINES = {
   wrong: (letter: string): string => `Rất tiếc! Đáp án đúng là ${letter}.`,
   timeout: (letter: string): string => `Hết giờ! Đáp án đúng là ${letter}.`,
   fifty: 'Tôi đã bỏ đi hai đáp án sai. Chúc bạn may mắn!',
+  skip: (letter: string): string => `Chúng ta bỏ qua câu này. Đáp án đúng là ${letter}.`,
   win: (payout: number): string => `Xin chúc mừng! Bạn đã thắng ${xu(payout)}!`,
   lose: (i: number): string => `Rất tiếc, bạn dừng bước ở câu ${i}. Hẹn gặp lại!`,
   resume: 'Chào mừng bạn quay lại! Chúng ta tiếp tục nhé.',
 } as const;
+
+/** §7 "Trợ giúp" (V26-43, AC-16.2): in this order, each once per round. */
+export const QUIZ_LIFELINES = [
+  { id: 'fifty', name: '50:50', description: 'Bỏ đi 2 đáp án sai của câu đang hỏi.' },
+  {
+    id: 'skip',
+    name: 'Bỏ qua câu hỏi',
+    description: 'Bỏ qua câu đang hỏi: không tính đúng, không tính sai và không có câu thay thế.',
+  },
+] as const;
+export type QuizLifeline = (typeof QUIZ_LIFELINES)[number]['id'];
 
 /** Exact wording of S22 / S25 (REQ-1, REQ-3, REQ-4, REQ-7 – REQ-12). */
 export const QUIZ_MESSAGES = {
@@ -118,6 +130,12 @@ export const QUIZ_MESSAGES = {
   roundOpen: 'Bạn đang có một lượt chơi chưa kết thúc.',
   answerFailed: 'Chưa gửi được câu trả lời. Vui lòng thử lại.',
   fiftyFailed: 'Chưa dùng được 50:50. Vui lòng thử lại.',
+  skipFailed: 'Chưa bỏ qua được câu hỏi. Vui lòng thử lại.',
+  helpTitle: 'Trợ giúp',
+  lifelineLeft: 'Còn',
+  lifelineUsed: 'Đã dùng',
+  helpClosed: 'Chỉ dùng được trợ giúp khi câu đang hỏi chưa được trả lời.',
+  skipped: 'Bỏ qua',
   timeUp: 'Hết giờ!',
   tenSeconds: 'Còn 10 giây',
   quitQuestion: (bet: number): string =>
@@ -174,6 +192,7 @@ export const quizNextRequestSchema = z.object({ sound: z.boolean() }).strict();
 export const quizReadyRequestSchema = z.object({ i: index, audio: z.boolean() }).strict();
 export const quizAnswerRequestSchema = z.object({ i: index, choice: choice.nullable() }).strict();
 export const quizFiftyRequestSchema = z.object({ i: index }).strict();
+export const quizSkipRequestSchema = z.object({ i: index }).strict();
 
 export const quizQuestionTypeSchema = z.enum(['meaningToHanzi', 'hanziToPinyin', 'listenToHanzi']);
 export type QuizQuestionType = z.infer<typeof quizQuestionTypeSchema>;
@@ -205,7 +224,8 @@ export const quizQuestionViewSchema = z.object({
   graded: z
     .object({
       choice: choice.nullable(),
-      result: z.enum(['correct', 'wrong', 'timeout']),
+      /** `skipped` = "Bỏ qua câu hỏi" (V26-43): neither right nor wrong. */
+      result: z.enum(['correct', 'wrong', 'timeout', 'skipped']),
       correctIndex: choice,
       word: wordSchema,
     })
@@ -213,7 +233,8 @@ export const quizQuestionViewSchema = z.object({
 });
 export type QuizQuestionView = z.infer<typeof quizQuestionViewSchema>;
 
-export const quizEndReasonSchema = z.enum(['completed', 'thirdWrong', 'quit', 'idle']);
+/** `notEnough` = question 20 ended with fewer than 18 right after a skip (AC-10.7). */
+export const quizEndReasonSchema = z.enum(['completed', 'notEnough', 'thirdWrong', 'quit', 'idle']);
 export type QuizEndReason = z.infer<typeof quizEndReasonSchema>;
 
 export const quizRoundViewSchema = z.object({
@@ -233,13 +254,16 @@ export const quizRoundViewSchema = z.object({
     .max(QUIZ_RULES.maxWrong + 1),
   right: z.number().int().min(0).max(QUIZ_RULES.questions),
   fiftyUsed: z.boolean(),
+  /** "Bỏ qua câu hỏi" used in this round (V26-43). */
+  skipUsed: z.boolean(),
   /** The round ended while the HV was not on S25 and its result was not seen yet (AC-11.6). */
   endedAway: z.boolean(),
   question: quizQuestionViewSchema,
   result: z
     .object({
       payout: nonNegInt,
-      review: z.array(wordSchema.extend({ wrong: z.boolean() })),
+      /** Wrong (incl. timeout) first, then the skipped word, then the right ones (AC-10.5). */
+      review: z.array(wordSchema.extend({ wrong: z.boolean(), skipped: z.boolean() })),
     })
     .nullable(),
 });
