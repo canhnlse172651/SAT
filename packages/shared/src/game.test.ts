@@ -6,6 +6,8 @@ import {
   answerRequestSchema,
   applyConversionGifts,
   applyPurchase,
+  applyQuizBet,
+  applyQuizSettle,
   applyRunCredit,
   applyRunStart,
   capCredit,
@@ -1242,5 +1244,169 @@ describe('property loops over seeded random sequences', () => {
     const a = simulate(4242, 150);
     const b = simulate(4242, 150);
     expect(a.state).toEqual(b.state);
+  });
+});
+
+describe('applyQuizBet / applyQuizSettle (018, AC-4.3, AC-4.6, AC-10.2, AC-12.1, AC-12.3)', () => {
+  const funded = (balance: number): WalletState => ({ ...emptyWallet(), balance });
+  const bet = (over: Record<string, unknown> = {}) => ({
+    roundId: 'r1',
+    requestId: 'req-1',
+    bet: 100,
+    at: S,
+    ...over,
+  });
+
+  it('[018:AC-4.3] [018:AC-12.1] debits the bet, opens the round and adds one quizBet ledger row', () => {
+    const res = applyQuizBet(deepFreeze(funded(500)), bet());
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res).toMatchObject({ roundId: 'r1', replayed: false });
+    expect(res.state.balance).toBe(400);
+    expect(res.state.quiz).toEqual({ roundId: 'r1', requestId: 'req-1', bet: 100 });
+    expect(res.state.pending).toEqual([
+      {
+        id: 'quizbet:r1',
+        at: S,
+        kind: 'quizBet',
+        amount: -100,
+        balanceAfter: 400,
+        runId: 'r1',
+        itemId: null,
+      },
+    ]);
+  });
+
+  it('[018:AC-3.1] the whole balance may be bet', () => {
+    const res = applyQuizBet(funded(100), bet());
+    expect(res.ok && res.state.balance).toBe(0);
+  });
+
+  it('[018:AC-4.4] [018:AC-12.3] more than the balance is refused and never goes negative', () => {
+    expect(applyQuizBet(deepFreeze(funded(99)), bet())).toEqual({
+      ok: false,
+      reason: 'INSUFFICIENT_COINS',
+      balance: 99,
+    });
+  });
+
+  it('[018:AC-3.4] a bet under the minimum or not an integer is refused', () => {
+    expect(applyQuizBet(funded(500), bet({ bet: 9 }))).toMatchObject({
+      ok: false,
+      reason: 'INVALID_BET',
+    });
+    expect(applyQuizBet(funded(500), bet({ bet: 12.5 }))).toMatchObject({
+      ok: false,
+      reason: 'INVALID_BET',
+    });
+  });
+
+  it('[018:AC-4.6] the same request id again is a replay of the same round: no second debit', () => {
+    const first = applyQuizBet(funded(500), bet());
+    if (!first.ok) throw new Error('expected success');
+    const again = applyQuizBet(deepFreeze(first.state), bet({ roundId: 'r2' }));
+    expect(again).toMatchObject({ ok: true, roundId: 'r1', replayed: true });
+    expect(again.ok && again.state).toBe(first.state);
+  });
+
+  it('[018:AC-4.6] the same request id after the round ended is still a replay (no new round)', () => {
+    const first = applyQuizBet(funded(500), bet());
+    if (!first.ok) throw new Error('expected success');
+    const settled = applyQuizSettle(first.state, { roundId: 'r1', payout: 0, at: S + 1000 }).state;
+    expect(applyQuizBet(settled, bet({ roundId: 'r9' }))).toMatchObject({
+      ok: true,
+      roundId: 'r1',
+      replayed: true,
+    });
+  });
+
+  it('[018:AC-11.7] [018:AC-4.6] another request while a round is open is refused with that round', () => {
+    const first = applyQuizBet(funded(500), bet());
+    if (!first.ok) throw new Error('expected success');
+    expect(applyQuizBet(first.state, bet({ roundId: 'r2', requestId: 'req-2' }))).toEqual({
+      ok: false,
+      reason: 'ROUND_OPEN',
+      balance: 400,
+      roundId: 'r1',
+    });
+  });
+
+  it('[018:AC-10.2] [018:AC-12.1] a win credits 3 × bet exactly once with one quizWin row', () => {
+    const first = applyQuizBet(funded(500), bet());
+    if (!first.ok) throw new Error('expected success');
+    const win = applyQuizSettle(deepFreeze(first.state), { roundId: 'r1', payout: 300, at: S + 5 });
+    expect(win.settled).toBe(true);
+    expect(win.state.balance).toBe(700);
+    expect(win.state.quiz).toBeNull();
+    expect(win.state.pending.at(-1)).toEqual({
+      id: 'quizwin:r1',
+      at: S + 5,
+      kind: 'quizWin',
+      amount: 300,
+      balanceAfter: 700,
+      runId: 'r1',
+      itemId: null,
+    });
+    const again = applyQuizSettle(win.state, { roundId: 'r1', payout: 300, at: S + 9 });
+    expect(again.settled).toBe(false);
+    expect(again.state).toBe(win.state);
+  });
+
+  it('[018:AC-10.1] [018:AC-12.1] a loss closes the round without any row or refund', () => {
+    const first = applyQuizBet(funded(500), bet());
+    if (!first.ok) throw new Error('expected success');
+    const lost = applyQuizSettle(first.state, { roundId: 'r1', payout: 0, at: S + 5 });
+    expect(lost.settled).toBe(true);
+    expect(lost.state.balance).toBe(400);
+    expect(lost.state.quiz).toBeNull();
+    expect(lost.state.pending).toHaveLength(1);
+  });
+
+  it('[018:AC-12.3] a wallet without quiz fields (017 documents) reads as no open round', () => {
+    const res = applyQuizBet(funded(50), bet({ bet: 10 }));
+    expect(res.ok).toBe(true);
+    expect(applyQuizSettle(funded(50), { roundId: 'x', payout: 30, at: S }).settled).toBe(false);
+  });
+
+  it('[018:AC-12.3] interleaved with purchases the balance is never negative and adds up', () => {
+    const rand = mulberry32(1804);
+    let state = funded(1000);
+    let expected = 1000;
+    let n = 0;
+    for (let k = 0; k < 400; k += 1) {
+      const r = rand();
+      if (r < 0.4) {
+        const amount = 10 + Math.floor(rand() * 400);
+        const res = applyQuizBet(state, {
+          roundId: `r${n}`,
+          requestId: `q${n}`,
+          bet: amount,
+          at: S + k,
+        });
+        n += 1;
+        if (res.ok && !res.replayed) {
+          state = res.state;
+          expected -= amount;
+        }
+      } else if (r < 0.7 && state.quiz) {
+        const payout = rand() < 0.5 ? state.quiz.bet * 3 : 0;
+        state = applyQuizSettle(state, { roundId: state.quiz.roundId, payout, at: S + k }).state;
+        expected += payout;
+      } else {
+        const price = 10 + Math.floor(rand() * 300);
+        const res = applyPurchase(state, {
+          itemId: `i${k}`,
+          price,
+          requestId: `p${k}`,
+          at: S + k,
+        });
+        if (res.ok) {
+          state = res.state;
+          expected -= price;
+        }
+      }
+      expect(state.balance).toBeGreaterThanOrEqual(0);
+      expect(state.balance).toBe(expected);
+    }
   });
 });

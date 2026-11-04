@@ -20,3 +20,4 @@ export * from './chibi.js';
 export * from './profile.js';
 export * from './game.js';
 export * from './store.js';
+export * from './quiz.js';

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { hskBandSchema } from './hsk.js';
 import { formatNumber } from './numbers.js';
+import { QUIZ_RULES } from './quiz.js';
 
 /*
  * Feature 017 — game rules, DTO schemas, messages and the pure money / plausibility rules.
@@ -205,7 +206,7 @@ export type RunOutcome = z.infer<typeof runOutcomeSchema>;
 
 export const coinTransactionSchema = z.object({
   at: z.iso.datetime({ offset: true }),
-  kind: z.enum(['run3d', 'simple', 'purchase']),
+  kind: z.enum(['run3d', 'simple', 'purchase', 'quizBet', 'quizWin']),
   amount: z.number().int(),
   balanceAfter: nonNegInt,
   itemId: z.string().nullable(),
@@ -336,7 +337,8 @@ export function checkRunPlausibility(
  * Server-only: wallet state and pure transitions (data-model §3)
  * ---------------------------------------------------------------------------------------------------------------- */
 
-export type CoinTxKind = 'run3d' | 'simple' | 'purchase';
+/** `quizBet` / `quizWin`: 018 "AI là triệu phú" (AC-12.1); the label shown comes from the game's current name (AC-12.6). */
+export type CoinTxKind = 'run3d' | 'simple' | 'purchase' | 'quizBet' | 'quizWin';
 
 export interface CoinTxRow {
   id: string;
@@ -373,6 +375,10 @@ export interface WalletState {
   openRuns: { runId: string; startedAt: number }[];
   recent: RecentOutcome[];
   pending: CoinTxRow[];
+  /** 018: the HV's open round (at most one, AC-4.6); absent on wallets written before 018. */
+  quiz?: { roundId: string; requestId: string; bet: number } | null;
+  /** 018: the latest bet request ids and their rounds, so a resent confirmation is a replay (AC-4.6). */
+  quizBets?: { requestId: string; roundId: string }[];
 }
 
 const RECENT_KEEP = 20;
@@ -555,4 +561,88 @@ export function applyConversionGifts(
     owned.push({ itemId, source: 'conversion', at: input.at, price: null, requestId: null });
   }
   return { ...state, owned };
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Server-only: 018 "AI là triệu phú" bets (data: WalletState.quiz / quizBets)
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+export type QuizBetResult =
+  | { ok: true; state: WalletState; roundId: string; replayed: boolean }
+  | { ok: false; reason: 'INSUFFICIENT_COINS' | 'INVALID_BET'; balance: number }
+  | { ok: false; reason: 'ROUND_OPEN'; balance: number; roundId: string };
+
+/**
+ * Place a bet (018 AC-4.3, AC-4.6): debit `bet` and open `roundId` in the same write. A request id seen before is a
+ * replay of its round; another bet while a round is open is refused with that round; never below 0.
+ */
+export function applyQuizBet(
+  state: WalletState,
+  input: { roundId: string; requestId: string; bet: number; at: number },
+): QuizBetResult {
+  const seen =
+    state.quiz?.requestId === input.requestId
+      ? state.quiz.roundId
+      : state.quizBets?.find((b) => b.requestId === input.requestId)?.roundId;
+  if (seen) return { ok: true, state, roundId: seen, replayed: true };
+  if (state.quiz) {
+    return { ok: false, reason: 'ROUND_OPEN', balance: state.balance, roundId: state.quiz.roundId };
+  }
+  if (!Number.isSafeInteger(input.bet) || input.bet < QUIZ_RULES.minBet) {
+    return { ok: false, reason: 'INVALID_BET', balance: state.balance };
+  }
+  if (state.balance < input.bet) {
+    return { ok: false, reason: 'INSUFFICIENT_COINS', balance: state.balance };
+  }
+  const balance = state.balance - input.bet;
+  const next: WalletState = {
+    ...state,
+    balance,
+    quiz: { roundId: input.roundId, requestId: input.requestId, bet: input.bet },
+    quizBets: [
+      ...(state.quizBets ?? []),
+      { requestId: input.requestId, roundId: input.roundId },
+    ].slice(-QUIZ_RULES.recentBets),
+    pending: [
+      ...state.pending,
+      {
+        id: `quizbet:${input.roundId}`,
+        at: input.at,
+        kind: 'quizBet',
+        amount: -input.bet,
+        balanceAfter: balance,
+        runId: input.roundId,
+        itemId: null,
+      },
+    ],
+  };
+  return { ok: true, state: trimDays(next, input.at), roundId: input.roundId, replayed: false };
+}
+
+/**
+ * Close the open round `roundId` once (018 AC-10.1, AC-10.2): a win credits `payout` with one `quizWin` row, a loss
+ * changes no xu. A round that is not the open one (already settled, unknown) is a no-op.
+ */
+export function applyQuizSettle(
+  state: WalletState,
+  input: { roundId: string; payout: number; at: number },
+): { state: WalletState; settled: boolean } {
+  if (state.quiz?.roundId !== input.roundId) return { state, settled: false };
+  const balance = state.balance + input.payout;
+  const pending =
+    input.payout > 0
+      ? [
+          ...state.pending,
+          {
+            id: `quizwin:${input.roundId}`,
+            at: input.at,
+            kind: 'quizWin' as const,
+            amount: input.payout,
+            balanceAfter: balance,
+            runId: input.roundId,
+            itemId: null,
+          },
+        ]
+      : state.pending;
+  return { state: { ...state, balance, quiz: null, pending }, settled: true };
 }
