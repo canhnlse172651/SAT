@@ -30,7 +30,7 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     kind: 'game',
     description: 'Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu.',
     slug: 'chay-cung-chibi',
-    at: { x: -5.2, z: 2.6 },
+    at: { x: -5.75, z: 2.5 },
   },
   {
     id: 'quiz',
@@ -38,35 +38,35 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     kind: 'game',
     description: 'Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3.',
     slug: 'ai-la-trieu-phu',
-    at: { x: 1.4, z: -3.6 },
+    at: { x: -1.5, z: -2.6 },
   },
   {
     id: 'store',
     name: 'Cửa hàng',
     kind: 'store',
     description: 'Mua trang bị cho nhân vật của bạn bằng xu.',
-    at: { x: 5.4, z: 2.8 },
+    at: { x: 5.75, z: -2.4 },
   },
   {
     id: 'soon1',
     name: 'Sắp ra mắt',
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
-    at: { x: -6.2, z: -4.4 },
+    at: { x: -10, z: -2.4 },
   },
   {
     id: 'soon2',
     name: 'Sắp ra mắt',
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
-    at: { x: 7.2, z: -4.2 },
+    at: { x: 10, z: 2.5 },
   },
   {
     id: 'soon3',
     name: 'Sắp ra mắt',
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
-    at: { x: -0.4, z: 5.6 },
+    at: { x: 2, z: 2.7 },
   },
 ];
 
@@ -99,3 +99,26 @@ export const VILLAGE_TEXT = {
   quizOpen: 'Bạn có một lượt đang chơi dở.',
   listLabel: 'Công trình trên bản đồ',
 } as const;
+
+/** The accessible name of a building: name, description and its chip (AC-11.1). */
+export function itemLabel(item: VillageItem, playing: boolean): string {
+  const chip = item.id === 'quiz' && playing ? ` ${VILLAGE_TEXT.playing}` : '';
+  return `${item.name}. ${item.description}${chip}`;
+}
+
+/**
+ * Focus an element once the page settled (NFR-6): retried for up to 1 s while nothing else holds the focus, since a
+ * returning page mounts lazily and its labels appear after the first paint.
+ */
+export function focusSoon(find: () => HTMLElement | null | undefined): void {
+  const until = Date.now() + 1000;
+  const tick = () => {
+    const el = find();
+    if (el && el.isConnected) {
+      el.focus();
+      if (document.activeElement === el) return;
+    }
+    if (Date.now() < until) window.setTimeout(tick, 60);
+  };
+  tick();
+}

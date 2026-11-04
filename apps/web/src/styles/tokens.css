@@ -117,6 +117,27 @@
   --shop-leaf-2: #46955a;
   --shop-pot: #d9704a;
   --shop-lamp: #ffe08a;
+  /* 019 S26 village map (V26-44): chibi pastel — sky, grass tiles with soil sides, cream paths, blue river with stone
+     banks, pine / round / autumn trees, red-roof huts, pastel mountains, a purple tower roof, a warm highlight */
+  --village-sky: #c9def0;
+  --village-grass: #8fcf6e;
+  --village-grass-2: #74b85a;
+  --village-soil: #a8673f;
+  --village-path: #f3e6c4;
+  --village-water: #5fb7e6;
+  --village-water-2: #8fd0f2;
+  --village-stone: #a5a29c;
+  --village-pine: #3f8f5a;
+  --village-leaf: #7cc46a;
+  --village-autumn: #f0943a;
+  --village-trunk: #8a5530;
+  --village-roof: #d2553f;
+  --village-wall: #f6ead6;
+  --village-wood: #b5794a;
+  --village-mountain: #e3b8a8;
+  --village-snow: #fbf3ee;
+  --village-purple: #9b6ad6;
+  --village-glow: #ffd84d;
   /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy
      night, lit blue back wall, cyan edges */
   --studio-night: #061238;

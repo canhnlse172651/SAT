@@ -1,0 +1,572 @@
+/* 019 S26 "Giải trí" (village map) and S27 "Sảnh chờ" — full window, tokens only (--village-*, kit tokens). */
+
+/* ---------- S26 ---------- */
+.village {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--village-sky);
+  color: var(--text);
+}
+.village-map {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.village-map:active {
+  cursor: grabbing;
+}
+.village-map__canvas,
+.village-map__canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* the bar over the map: "Quay lại" + title left, balance + "Lịch sử xu" right (AC-1.2, AC-6.1) */
+.village-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  pointer-events: none;
+}
+.village-bar > * {
+  pointer-events: auto;
+}
+.village-bar__back {
+  min-height: 44px;
+  background: var(--surface);
+  box-shadow: var(--shadow-raise);
+}
+.village-bar__title {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-raise);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  white-space: nowrap;
+}
+.village-bar__title:focus {
+  outline: none;
+}
+.village-bar__title:focus-visible {
+  box-shadow: var(--focus);
+}
+.village-bar__coins {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.village-bar__balance {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-raise);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  white-space: nowrap;
+}
+.village-bar__coins .btn {
+  min-height: 44px;
+  background: var(--surface);
+}
+.village-bar__error {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  font-size: var(--fs-sm);
+}
+
+/* the floating names = the equivalent list (AC-4.2, AC-11.1, NFR-4: ≥ 14 px, ≥ 44 px touch) */
+.village-labels {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.village-labels--waiting .village-label {
+  opacity: 0;
+}
+.village-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  max-width: 170px;
+  padding: var(--sp-1) var(--sp-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raise);
+  font: inherit;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-200px, -200px);
+  will-change: transform;
+}
+.village-label::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  border: 7px solid transparent;
+  border-top-color: var(--border-strong);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+.village-label:hover,
+.village-label:focus-visible {
+  border-color: var(--village-glow);
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.village-label--soon {
+  color: var(--text-2);
+}
+.village-label__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.village-label__chip {
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* "Phóng to" / "Thu nhỏ" (AC-5.3) */
+.village-zoom {
+  position: absolute;
+  right: var(--sp-3);
+  bottom: var(--sp-4);
+  z-index: 2;
+  display: grid;
+  gap: var(--sp-2);
+}
+.village-zoom__btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raise);
+  cursor: pointer;
+}
+.village-zoom__btn:disabled {
+  cursor: default;
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+.village-zoom__btn:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.village-zoom__minus {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* "Trò chơi này sắp ra mắt. Hãy quay lại sau." near the building (AC-7.5) */
+.village-soon {
+  position: fixed;
+  z-index: 4;
+  max-width: min(280px, calc(100vw - 32px));
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--on-dark);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+  font-size: var(--fs-sm);
+}
+
+/* 2D map (AC-11.3) */
+.village-grid {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 72px var(--sp-4) var(--sp-6);
+  background: linear-gradient(180deg, var(--village-sky), var(--village-grass) 60%);
+}
+/* phones: the bar wraps balance and "Lịch sử xu" on two rows */
+@media (max-width: 719px) {
+  .village-grid {
+    padding-top: 116px;
+  }
+}
+.village-grid__note {
+  max-width: 960px;
+  margin: 0 auto var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+.village-grid__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--sp-3);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.village-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-3);
+  border: 2px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.village-card:hover,
+.village-card:focus-visible {
+  border-color: var(--village-glow);
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.village-card__name {
+  font-weight: 700;
+}
+.village-card__desc {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.village-card__soon {
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--bg-sunk);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.village-pic {
+  width: 96px;
+  height: 72px;
+}
+.village-pic__ground {
+  fill: var(--village-grass-2);
+}
+.village-pic__path {
+  fill: var(--village-path);
+}
+.village-pic__arch {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 4;
+}
+.village-pic__flag {
+  fill: var(--brand);
+  stroke: var(--village-trunk);
+  stroke-width: 2;
+}
+.village-pic__navy {
+  fill: var(--studio-blue);
+}
+.village-pic__cyan {
+  fill: var(--studio-cyan);
+}
+.village-pic__board {
+  fill: var(--studio-ring);
+  stroke: var(--medal-1);
+  stroke-width: 1.5;
+}
+.village-pic__wood {
+  fill: var(--village-wood);
+}
+.village-pic__awning {
+  fill: var(--shop-awning);
+}
+.village-pic__gold {
+  fill: var(--medal-1);
+}
+.village-pic__wall {
+  fill: var(--village-wall);
+  stroke: var(--village-stone);
+}
+.village-pic__roof {
+  fill: var(--village-roof);
+}
+.village-pic__purple {
+  fill: var(--village-purple);
+}
+
+/* loading screen (AC-7.1, AC-7.2) */
+.village-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  background: var(--village-sky);
+}
+.village-loading__panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  max-width: 420px;
+  text-align: center;
+  outline: none;
+}
+.village-loading__text {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.village-loading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.village-loading__spinner {
+  width: 56px;
+  height: 56px;
+  border: 6px solid var(--surface);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: village-spin 0.9s linear infinite;
+}
+@keyframes village-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- S27 lobby (AC-8.1, AC-8.3, AC-8.4, NFR-5) ---------- */
+.lobby {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(30vh, 40dvh) minmax(0, 1fr);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+}
+.lobby__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 18% at 50% 88%, var(--village-grass-2) 0 60%, transparent 62%),
+    linear-gradient(180deg, var(--village-sky) 0%, var(--village-sky) 62%, var(--village-grass) 62%);
+}
+/* the figure stands in the village scene of the stage: no paper card of its own */
+.lobby__stage .lobby__chibi {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100% !important;
+  border-radius: 0;
+  background: none;
+}
+.lobby-figure2d {
+  display: none;
+  height: 80%;
+  max-height: 320px;
+}
+/* AC-11.4: shown only when the 3D stage is absent */
+.lobby__stage:not(:has(.chibi-stage)) .lobby-figure2d {
+  display: block;
+}
+.lobby-figure2d__shadow {
+  fill: var(--village-grass-2);
+}
+.lobby-figure2d__leg {
+  fill: var(--chibi-blue);
+}
+.lobby-figure2d__body {
+  fill: var(--brand-soft);
+}
+.lobby-figure2d__eye {
+  fill: var(--ink);
+}
+.lobby-figure2d__mouth {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.lobby__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+.lobby__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+}
+.lobby__title:focus {
+  outline: none;
+}
+.lobby__title:focus-visible {
+  box-shadow: var(--focus);
+}
+.lobby__desc {
+  margin: 0;
+  color: var(--text-2);
+}
+.lobby__balance {
+  margin: 0;
+  align-self: flex-start;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--brand-wash);
+  font-weight: 700;
+}
+.lobby__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+}
+.lobby__facts p {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.lobby__settings {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.lobby__settings legend {
+  padding: 0 var(--sp-1);
+  font-weight: 700;
+}
+.lobby-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.lobby-mode__label {
+  width: 100%;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.lobby-mode__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+.lobby-mode__option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+.lobby-mode__option:has(input:disabled) {
+  cursor: default;
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+.lobby__note,
+.lobby__playing {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: var(--fs-sm);
+}
+/* NFR-5: "Vào chơi" stays in view at the bottom of the panel while its settings scroll */
+.lobby__play {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: auto;
+  box-shadow: 0 -8px 12px -6px var(--surface);
+}
+.lobby__back {
+  min-height: 44px;
+}
+
+@media (min-width: 1024px) {
+  .lobby {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lobby__panel {
+    justify-content: center;
+    padding: var(--sp-8) clamp(var(--sp-6), 5vw, 96px);
+  }
+  .lobby__play {
+    margin-top: var(--sp-2);
+  }
+  .lobby__panel > * {
+    max-width: 560px;
+    width: 100%;
+  }
+  .lobby__balance {
+    width: auto;
+  }
+}
+
+/* short phones: the figure keeps 30 % of the height */
+@media (max-width: 1023px) and (max-height: 700px) {
+  .lobby {
+    grid-template-rows: 30dvh minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .village-loading__spinner {
+    animation: none;
+    border-top-color: var(--brand);
+  }
+}

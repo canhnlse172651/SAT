@@ -102,3 +102,37 @@ describe('018 studio tokens (V26-36: S25 in the colours of the reference image)'
     ).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('019 village tokens (V26-44: the S26 map in chibi pastel colours)', () => {
+  const VILLAGE = [
+    'sky',
+    'grass',
+    'grass-2',
+    'soil',
+    'path',
+    'water',
+    'water-2',
+    'stone',
+    'pine',
+    'leaf',
+    'autumn',
+    'trunk',
+    'roof',
+    'wall',
+    'wood',
+    'mountain',
+    'snow',
+    'purple',
+    'glow',
+  ];
+
+  it('[019:AC-4.1] every --village-* token is a hex colour', () => {
+    for (const id of VILLAGE) {
+      expect(token(`--village-${id}`), `--village-${id}`).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
+  it('[019:NFR-4] the floating names (--text on --surface) meet 4.5 : 1', () => {
+    expect(contrast(token('--text') ?? '', token('--surface') ?? '')).toBeGreaterThanOrEqual(4.5);
+  });
+});
