@@ -1,6 +1,7 @@
 /* 018 S25 "AI là triệu phú": studio on the top 60 %, the active panel on the bottom 40 % (AC-6.1, NFR-8). Tokens only;
-   the studio (top) in the colours of the reference quiz set (V26-36, --studio-*), the panels (bottom) in the web
-   prototype's own look and tokens (V26-40). */
+   colours of the reference quiz set (V26-36, --studio-*). Inside the panel the kit's tokens are remapped to the navy set,
+   so buttons, fields and dialogs follow it without rules of their own; the studio keeps the global tokens (its 3D light
+   and figures read them). */
 
 .quiz {
   position: fixed;
@@ -61,7 +62,7 @@
   fill: var(--chibi-black);
 }
 .quiz-flat__body {
-  fill: var(--brand-soft);
+  fill: var(--studio-chosen);
 }
 .quiz-flat__eye {
   fill: var(--ink);
@@ -116,14 +117,32 @@
   border-top: 0;
 }
 
-/* ---------- panels: the web prototype look (V26-40) — "Mực & giấy" tokens, pill answers, soft right / wrong ---------- */
+/* ---------- panels ---------- */
 .quiz__panel {
+  --bg: var(--studio-night);
+  --surface: var(--studio-panel);
+  --surface-2: var(--studio-panel-2);
+  --text: var(--studio-ink);
+  --text-2: var(--studio-ink-2);
+  --text-3: var(--studio-ink-2);
+  --border: var(--studio-panel-2);
+  --border-strong: var(--studio-cyan);
+  --border-input: var(--studio-cyan);
+  --primary: var(--studio-chosen);
+  --primary-strong: var(--studio-blue);
+  --primary-text: var(--studio-cyan);
+  --primary-soft: var(--studio-panel-2);
+  --primary-wash: var(--studio-panel-2);
+  --brand-wash: var(--studio-panel-2);
+  --brand-line: var(--studio-cyan);
+  --focus-color: var(--studio-lamp);
+  --danger-text: var(--warn-on-dark);
+  --success-text: var(--success-on-dark);
   min-height: 0;
   display: flex;
   justify-content: center;
-  background: var(--surface);
-  color: var(--text);
-  border-top: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--studio-blue) 0%, var(--studio-night) 100%);
+  border-top: 2px solid var(--studio-cyan);
 }
 .quiz-panel {
   display: flex;
@@ -158,8 +177,7 @@
 .quiz-bar:focus {
   outline: none;
 }
-.quiz-panel__title:focus-visible,
-.quiz-bar:focus-visible {
+.quiz-panel__title:focus-visible {
   outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
@@ -168,8 +186,7 @@
   align-items: center;
   gap: var(--sp-2);
   padding: 6px var(--sp-3);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  border-top: 1px solid var(--studio-panel-2);
 }
 .quiz-panel__gap {
   flex: 1;
@@ -177,15 +194,16 @@
 .quiz-chip {
   margin: 0;
   padding: 2px var(--sp-2);
+  border: 1px solid var(--studio-cyan);
   border-radius: var(--r-pill);
-  background: var(--brand-wash);
-  color: var(--text);
+  background: var(--studio-panel);
+  color: var(--studio-ink);
   font-size: var(--fs-xs);
   white-space: nowrap;
 }
 .quiz-chip--wrong {
-  background: var(--danger-wash);
-  color: var(--danger-text);
+  border-color: var(--studio-wrong);
+  background: var(--studio-wrong);
 }
 .quiz-note {
   margin: 0;
@@ -194,9 +212,10 @@
 }
 .quiz-sound {
   flex: none;
+  color: var(--studio-ink);
 }
 .quiz-sound--on {
-  color: var(--brand);
+  color: var(--studio-cyan);
 }
 
 /* rules */
@@ -222,31 +241,56 @@
   gap: var(--sp-1);
 }
 
-/* question */
+/* question: a round countdown with a gold rim, like the number on the reference ring */
 .quiz-timer {
   display: inline-grid;
   place-items: center;
-  min-width: 44px;
-  height: 32px;
-  padding: 0 var(--sp-2);
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--sp-1);
+  border: 3px solid var(--medal-1);
   border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--on-dark);
+  background: var(--studio-night);
+  color: var(--studio-ink);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 .quiz-timer--low {
-  background: var(--danger);
+  background: var(--studio-wrong);
+}
+
+/* hexagon question bar and answers: the element's background is the cyan edge, ::before the navy fill */
+.quiz-bar,
+.quiz-answer {
+  --edge: var(--studio-cyan);
+  --fill: var(--studio-panel);
+  --hex: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: var(--edge);
+  color: var(--studio-ink);
+  clip-path: var(--hex);
+}
+.quiz-bar::before,
+.quiz-answer::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--fill);
+  clip-path: var(--hex);
 }
 .quiz-bar {
-  padding: 4px var(--sp-3);
+  padding: 4px var(--sp-6);
   min-height: 48px;
   display: grid;
   align-content: center;
-  border-radius: var(--r-xl);
-  border: 2px solid var(--brand-line);
-  background: var(--brand-wash);
   text-align: center;
+}
+/* clip-path hides outlines: keyboard focus shows as a bright edge */
+.quiz-bar:focus-visible {
+  --edge: var(--studio-lamp);
 }
 .quiz-bar__prompt,
 .quiz-bar__word {
@@ -258,7 +302,7 @@
   overflow: hidden;
 }
 .quiz-bar__word strong {
-  color: var(--danger-text);
+  color: var(--warn-on-dark);
 }
 .quiz-han {
   font-family: var(--font-han);
@@ -282,47 +326,46 @@
 }
 .quiz-answer {
   min-height: var(--touch, 44px);
-  padding: 0 var(--sp-3);
-  border: 2px solid var(--border-strong);
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
+  padding: 0 var(--sp-5);
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: background var(--dur-1) var(--ease);
 }
 .quiz-answer:hover:not(:disabled) {
-  background: var(--brand-wash);
+  --fill: var(--studio-panel-2);
 }
 .quiz-answer:focus-visible {
-  outline: 3px solid var(--focus-color);
-  outline-offset: 2px;
+  --edge: var(--studio-lamp);
+  --fill: var(--studio-panel-2);
+  outline: none;
 }
 .quiz-answer:disabled {
   cursor: default;
 }
 .quiz-answer__letter {
   font-weight: 700;
+  color: var(--medal-1);
 }
 .quiz-answer--chosen {
-  border-color: var(--brand);
-  background: var(--brand-soft);
+  --fill: var(--studio-chosen);
 }
 .quiz-answer--right,
 .quiz-answer--right:disabled {
-  border-color: var(--success);
-  background: var(--success-soft);
-  color: var(--success-text);
+  --edge: var(--studio-lamp);
+  --fill: var(--studio-right);
 }
 .quiz-answer--wrong,
 .quiz-answer--wrong:disabled {
-  border-color: var(--danger);
-  background: var(--danger-soft);
-  color: var(--danger-text);
+  --edge: var(--studio-lamp);
+  --fill: var(--studio-wrong);
+}
+.quiz-answer--right .quiz-answer__letter,
+.quiz-answer--wrong .quiz-answer__letter,
+.quiz-answer--chosen .quiz-answer__letter {
+  color: var(--studio-ink);
 }
 .quiz-answer--hidden {
   visibility: hidden;
@@ -373,17 +416,75 @@
   }
 }
 
+/* desktop (V26-41): the panel spans the window like the studio above it — no narrow centred column; bigger bar and
+   answers; reading text keeps a comfortable measure */
 @media (min-width: 1024px) {
+  .quiz-panel {
+    max-width: none;
+  }
   .quiz-panel__body {
-    padding: var(--sp-2) var(--sp-5);
+    padding: var(--sp-2) clamp(var(--sp-6), 5vw, 96px);
+  }
+  .quiz-panel__foot {
+    padding: var(--sp-2) clamp(var(--sp-6), 5vw, 96px);
+  }
+  .quiz-chip {
+    padding: var(--sp-1) var(--sp-3);
+    font-size: var(--fs-sm);
+  }
+  .quiz-timer {
+    min-width: 40px;
+    height: 40px;
+    font-size: var(--fs-lg);
+  }
+  .quiz-bar {
+    min-height: 48px;
+    padding: 4px 48px;
+  }
+  .quiz-bar,
+  .quiz-answer {
+    --hex: polygon(24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%);
   }
   .quiz-bar__prompt {
+    font-size: var(--fs-xl);
+  }
+  .quiz-answers {
+    gap: 6px var(--sp-6);
+  }
+  .quiz-answer {
+    min-height: 46px;
+    font-size: var(--fs-lg);
+  }
+  .quiz-rules__text,
+  .quiz-bet__balance,
+  .quiz-bet__fields,
+  .quiz-result__lines,
+  .quiz-review {
+    width: 100%;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+  .quiz-rules__text {
     font-size: var(--fs-lg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
+/* tall desktop windows: the 40 % panel has room for larger answers, the question sits in its middle */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .quiz-question .quiz-panel__body {
+    justify-content: center;
+    gap: var(--sp-2);
+  }
+  .quiz-bar__word {
+    font-size: var(--fs-lg);
+  }
+  .quiz-bar {
+    min-height: 72px;
+  }
   .quiz-answer {
-    transition: none;
+    min-height: 64px;
+    font-size: var(--fs-xl);
+  }
+  .quiz-answers {
+    gap: var(--sp-3) var(--sp-8);
   }
 }

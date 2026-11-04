@@ -104,8 +104,21 @@
   --chibi-blue: #3c6fd6;
   --chibi-green: #3e9a5c;
   --chibi-white: #f5f3ee;
-  /* 018 S25 studio (V26-36, V26-40): the colours of the reference quiz set for the studio only — navy night, lit blue
-     back wall, cyan edges; the question panel uses the web tokens */
+  /* 017 S24 Store room (V26-42): chibi shop — cream striped wallpaper, wooden stall and floor, red / cream awning,
+     potted plants, warm lamps */
+  --shop-wall: #f8ecd8;
+  --shop-wall-2: #f2e0c2;
+  --shop-wood: #c98b55;
+  --shop-wood-2: #b67946;
+  --shop-wood-dark: #7e4a26;
+  --shop-awning: #d9473f;
+  --shop-awning-2: #fff7ec;
+  --shop-leaf: #6fbf73;
+  --shop-leaf-2: #46955a;
+  --shop-pot: #d9704a;
+  --shop-lamp: #ffe08a;
+  /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy
+     night, lit blue back wall, cyan edges */
   --studio-night: #061238;
   --studio-blue: #0d2a78;
   --studio-glow: #2b63c9;
@@ -115,7 +128,12 @@
   --studio-lamp: #e8f4ff;
   --studio-ring: #5b2a86;
   --studio-panel: #0b1a4a;
+  --studio-panel-2: #12276a;
   --studio-ink: #ffffff;
+  --studio-ink-2: #c9d6f5;
+  --studio-chosen: #1565c0;
+  --studio-right: #2e7d32;
+  --studio-wrong: #c62828;
   --file-pdf: #b42318;
   --file-doc: #2b579a;
   --file-xls: #1d6f42;

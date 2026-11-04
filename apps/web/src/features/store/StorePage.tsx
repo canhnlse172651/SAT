@@ -80,7 +80,7 @@ export function StorePage() {
           options={STORE_TABS.map((t) => ({ value: t.slot, label: t.label }))}
         />
       </div>
-      <div className="store-main">
+      <div className={selected ? 'store-main store-main--detail' : 'store-main'}>
         {has3d ? (
           <Booth
             items={items}
@@ -112,6 +112,14 @@ function StoreFrame({ balance, children }: { balance: number | null; children: R
   useEffect(() => title.current?.focus(), []);
   return (
     <div className="store" data-screen="S24">
+      {/* V26-42: the shop room around the booth — awning, lamps, plants; decoration only */}
+      <div className="store-room" aria-hidden="true">
+        <span className="store-room__awning" />
+        <span className="store-room__lamp store-room__lamp--left" />
+        <span className="store-room__lamp store-room__lamp--right" />
+        <span className="store-room__plant store-room__plant--left" />
+        <span className="store-room__plant store-room__plant--right" />
+      </div>
       <header className="store-bar">
         <Button
           variant="ghost"

@@ -203,9 +203,19 @@ its plaque (also on keyboard focus, with the `--focus` ring on the cell). The de
 facts Nhóm · Giới tính · Giá, the buy button) is sticky at the bottom on phones. Empty choice: one centred `--text-2`
 line. Without 3D: a `--warn-soft` note and the 140 px tile grid; the detail then shows the item picture (96 px).
 
-### S25 "AI là triệu phú" studio (018, V26-34 – V26-40, 2026-11-04)
+**Shop room (V26-42):** S24 is drawn as a chibi shop at every width — wallpaper of 28 px `--shop-wall` / `--shop-wall-2`
+stripes, a red / cream (`--shop-awning` / `--shop-awning-2`) striped awning across the top with a scalloped edge, a
+wooden floor (`--shop-wood-2` planks, `--shop-wood-dark` skirting) at the bottom; the booth is a wooden stall (6 px
+`--shop-wood` frame, 2 px `--shop-wood-dark` inner line). From 1024 px the page fills the window edge to edge (side
+margins `clamp(32px, 7vw, 140px)`, no max width): the bar is a 3-column grid — "Quay lại" left, the title on a wooden
+sign (`--shop-wood-dark` board, white display text) in the middle, the balance in a white pill right; the stall fills
+the remaining height down to the floor and takes the full width until an item is chosen, then a 340 px detail column
+opens beside it; two pendant lamps (`--shop-lamp` glow) hang from the awning and two potted plants (`--shop-leaf`,
+`--shop-pot`) stand on the floor in the side margins. The decoration is CSS only and hidden from assistive technology.
 
-Layout of the reference TV quiz studio; since V26-36 the studio (top only, V26-40) also takes its colours, as tokens `--studio-*` (no logo, show lettering
+### S25 "AI là triệu phú" studio (018, V26-34 – V26-41, 2026-11-04)
+
+Layout of the reference TV quiz studio; since V26-36 the studio and the question panel (V26-41) take its colours, as tokens `--studio-*` (no logo, show lettering
 or music). Full window (focus mode), a two-row grid: **top 60 %** studio, **bottom 40 %** panel. Studio wall: a vertical
 `--studio-night` → `--studio-blue` → lit `--studio-glow` → navy gradient. A transparent three.js canvas draws the set:
 pale `--studio-beam` additive light beams sweeping from lamps above (behind the pair), a rectangular board above the
@@ -222,14 +232,18 @@ speech bubble is white (`--studio-ink`) with dark text: on phones at the bottom 
 its tail pointing up, from 720 px beside the MC's head (tail down). Without 3D a
 flat SVG of the pair (the HV's mouth follows the reaction) and a white note.
 
-Panel (V26-40): the web prototype look, not the studio colours — a `--surface` sheet (max 880 px, centred) under a
-`--border` line, a scrolling body and a fixed footer row with the main action on the right. Question panel: `--brand-wash`
-pill chips ("Câu i/20", "Sai w/2", "Cược: b xu", `--fs-xs`) and an `--ink` countdown pill (`--danger` in the last 5 s);
-the question bar is a `--brand-wash` rounded card with a `--brand-line` border (Hanzi 28 px); answers are 2 × 2 pill
-buttons (min 44 px, `--border-strong` 2 px), chosen = `--brand-soft` / `--brand`, right = `--success-soft` /
-`--success`, wrong = `--danger-soft` / `--danger`, 50:50-removed = invisible but keeping their place. Footer: "50:50"
-(→ "Đã dùng"), ghost "Dừng chơi", the sound icon (`--brand` when on), "Câu tiếp" / "Xem kết quả". Rules, bet and result
-panels and the confirm dialog use the kit as everywhere else.
+Panel (V26-36, again since V26-41 — V26-40 is withdrawn): a `--studio-blue` → `--studio-night` gradient under a 2 px
+`--studio-cyan` line; inside it the kit tokens are remapped (surface navy, text white, borders and inputs cyan, primary
+`--studio-chosen`, focus `--studio-lamp`), so buttons, fields and the result follow the set. Question panel: pill chips
+with cyan outline ("Câu i/20", "Sai w/2", "Cược: b xu"), a round 36 px countdown with a 3 px gold rim (red fill in the
+last 5 s); the question bar and the four answers are **hexagons** (clip-path) with a 2 px cyan edge around a
+`--studio-panel` fill, text centred white, the answer letters in gold; chosen = `--studio-chosen`, right =
+`--studio-right`, wrong = `--studio-wrong` (edge `--studio-lamp`), keyboard focus = lamp edge and lighter fill (clip-path
+hides outlines), 50:50-removed = invisible but keeping their place. Footer: "50:50" (→ "Đã dùng"), "Dừng chơi", the sound
+icon (cyan when on), "Câu tiếp" / "Xem kết quả". Phones: max 880 px, centred. **Desktop ≥ 1024 px (V26-41):** the panel
+spans the window (side padding `clamp(24px, 5vw, 96px)`), 40 px countdown, 48 px bar with an `--fs-xl` prompt, 46 px
+answers in `--fs-lg` with 24 px hexagon points and a 24 px column gap; rules / bet / result text keeps a 960 px measure;
+from 820 px window height the bar is 72 px, the answers 64 px in `--fs-xl` and the question sits in the panel's middle.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description.
 
