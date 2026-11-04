@@ -378,3 +378,40 @@
 .coin-history__empty {
   margin: 0;
 }
+
+/* 018 AC-1.1, AC-1.6: entry of "AI là triệu phú" */
+.game__quiz {
+  display: grid;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: var(--touch, 44px);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--brand-line);
+  background: var(--brand-wash);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.game__quiz:hover {
+  background: var(--brand-soft);
+}
+.game__quiz:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.game__quiz-name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.game__quiz-chip {
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}

@@ -1,6 +1,8 @@
 import {
   GAME_MESSAGES,
   type GameMode,
+  QUIZ_MESSAGES,
+  QUIZ_NAME,
   HSK_BANDS,
   type HskBand,
   drawableOf,
@@ -20,9 +22,11 @@ import { CoinHistorySheet } from './CoinHistorySheet';
 import { HowToPlayDialog } from './HowToPlayDialog';
 import './game.css';
 import { openStore } from '../store/store-opener';
+import { useQuizStore } from '../quiz/quiz-store';
 
 const HOWTO_KEY = 'sat.game.howto';
 const RUN_PATH = SCREENS.find((s) => s.id === 'S23')?.path ?? '/tu-hoc/tro-choi/luot-choi';
+const QUIZ_PATH = SCREENS.find((s) => s.id === 'S25')?.path ?? '/tu-hoc/tro-choi/ai-la-trieu-phu';
 
 /** "Cách chơi" opens by itself the first time S22 is opened on a device (AC-2.4). */
 function firstVisit(): boolean {
@@ -51,10 +55,13 @@ export function GamePage() {
   const has3d = canWebGL();
   const [howTo, setHowTo] = useState(firstVisit);
   const [history, setHistory] = useState(false);
+  const playing = useQuizStore((s) => s.playing);
+  const loadPlaying = useQuizStore((s) => s.loadPlaying);
 
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadPlaying();
+  }, [load, loadPlaying]);
 
   const ok = status === 'ok' && home !== null;
   const anyPlayable = ok && home.levels.some((l) => l.playable);
@@ -139,6 +146,15 @@ export function GamePage() {
           Lịch sử xu
         </Button>
       </div>
+
+      {/* 018 AC-1.1, AC-1.6: the quiz game, with no amount, result or rank on its entry */}
+      <button type="button" className="card game__quiz" onClick={() => void navigate(QUIZ_PATH)}>
+        <span className="game__quiz-name">
+          {QUIZ_NAME}
+          {playing && <span className="game__quiz-chip">{QUIZ_MESSAGES.playing}</span>}
+        </span>
+        <span className="small">{QUIZ_MESSAGES.entryLine}</span>
+      </button>
 
       <HowToPlayDialog open={howTo} onClose={() => setHowTo(false)} />
       <CoinHistorySheet open={history} onClose={() => setHistory(false)} />
