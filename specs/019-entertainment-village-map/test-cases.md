@@ -33,6 +33,12 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   `soon1…soon3` "Sắp ra mắt"; tên trợ năng "{tên}. {mô tả}" (+ nhãn). Thân công trình 3D: bấm vào điểm neo ngay dưới nhãn.
 - **Trạng thái S26:** `[data-village]` (JSON `scene` = `loading|3d|2d|still`, `zoom`, `minZoom`, `maxZoom`, `target`, `highlight`, `fps`).
   2D: chạy Chromium với `--disable-webgl`. Giảm chuyển động: `page.emulateMedia({ reducedMotion: 'reduce' })`.
+- **Đã xây (2026-11-05):** nhãn công trình là nút (pill) nổi trên công trình, thứ tự §7, mũi tên di chuyển; ở 3× nhãn có thể ra
+  ngoài khung — kéo bắt đầu ở giữa bản đồ. 2D: Chromium `--disable-webgl --disable-3d-apis` (S26 = lưới 6 thẻ `.village-card`, S27 = hình
+  `.lobby-figure2d`). Sảnh chờ trò chạy: "Chế độ chơi" là 2 nút radio "3D" / "Chế độ đơn giản" (lưu `localStorage sat.village.runnerMode`),
+  "Âm thanh" là switch (trò chạy: `sat.game.sound`, chưa có → tắt; AI là triệu phú: `sat.quiz.sound`). Màn hình đang tải:
+  `.village-loading[data-loading=loading|failed]`. Phiên `POST /api/dev/session {"role":"HV"}` dùng lại một HV — dừng lượt 018 đang mở
+  giữa các ca. TC-010 (AC-3.1) chờ 012 xây S13 → ghi "Bị chặn" tới khi đó.
 
 ## Danh sách test case
 

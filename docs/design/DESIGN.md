@@ -258,7 +258,37 @@ hover `--primary` / `--primary-wash`, disabled `--surface-2`. A skipped question
 line (like "Hết giờ!") with the right answer green and the HV's figure calm (neutral face); "Ôn lại từ trong lượt" marks
 it with a plain "Bỏ qua" chip after the "Sai" words.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
-one-line description.
+one-line description. (019 replaces S22 by S26; the entry is now the "AI là triệu phú" building on the map.)
+
+### S26 "Giải trí" village map and S27 lobby (019, V26-44, 2026-11-05)
+
+HV tab "Giải trí" (folded-map icon `map`) right after "Tự học". **S26** is full window (focus mode, no cart icon), a WebGL
+canvas cleared to `--village-sky`: an orthographic 52° bird's-eye view of a chibi low-poly village
+drawn from primitives (flat-shaded Lambert, colours from `--village-*`): a large grass ground, a blue river along the
+long axis (`--village-water`, gently shimmering) with `--village-stone` pebble banks and three wooden bridges, cream
+`--village-path` ribbons joining the buildings, pine / round / orange autumn trees (instanced), red-roof huts, raised grass
+tiles with `--village-soil` sides, pastel mountains with snow caps on the horizon. The six §7 buildings zig-zag along
+both banks: runner = cream track with a red arch and waving flags; AI là triệu phú = navy studio with a cyan roof, a
+gold-framed purple board and blinking lamps; Cửa hàng = wooden stall with a red / cream striped awning and a gold sign;
+"Sắp ra mắt" = a stone tower with a purple roof, a small castle on a grass tile, a house on a high tile with a ladder —
+each with a gold lock. Phones in portrait turn the camera 90° so the river runs down the screen and the names
+alternate left / right. Each building's **floating name** is a DOM pill button over its top (`--surface`, 2 px
+`--border-strong`, 14 px bold, ≥ 44 px, a small tail; lock icon and `--text-2` on "Sắp ra mắt"; a `--warn-soft`
+"Đang chơi dở" chip) — these pills, in §7 order, are the keyboard / screen-reader list (arrows move). Hover or focus
+lights a `--village-glow` ring under the building. Bar over the map: white "Quay lại" and title pill left; balance pill
+"{n} xu" and outline "Lịch sử xu" right (stacked on phones). Bottom right: round 48 px "Phóng to" / "Thu nhỏ". "Sắp ra
+mắt" line: an `--ink` toast under the pill for 3 s. Loading screen: full-window `--village-sky`, a 56 px `--brand`
+spinner and "Đang tải {tên}…"; failure line with "Thử lại" / "Quay lại bản đồ". 2D: the same bar, a `--warn-soft` note
+and a grid of white cards (small SVG of the building, name, description) on a sky → grass gradient.
+
+**S27** (full window): phones — the figure on top (40 dvh, 30 dvh when ≤ 700 px tall), the panel below with "Vào chơi"
+sticky at its bottom; from 1024 px two equal columns. Figure side: the HV's chibi (017 `ChibiStage`, idle, no paper card)
+standing on a `--village-grass` ground under `--village-sky`; without 3D a flat SVG of the figure. Panel: name in
+`--font-display` 24 px (focused), description `--text-2`, `--brand-wash` balance pill; runner: "Hôm nay", "Kỷ lục",
+ghost "Cách chơi", fieldset "Cài đặt" with "Cấp HSK", "Chế độ chơi" as two pill radios ("3D" / "Chế độ đơn giản",
+`--primary-wash` when chosen, greyed when off) and the "Âm thanh" switch; AI là triệu phú: a `--warn-soft` "Bạn có một
+lượt đang chơi dở." and only "Âm thanh". Large primary "Vào chơi", outline "Quay lại bản đồ"; from 1024 px the panel's
+content keeps 560 px, vertically centred.
 
 ## Accessibility
 

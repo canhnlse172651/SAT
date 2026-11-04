@@ -12,7 +12,8 @@ const GV_NAV = [
   'Kho tự học',
   'Tài khoản',
 ];
-const HV_TABS = ['Lớp của tôi', 'Bài thi', 'Tự học', 'Xếp hạng', 'Tài khoản'];
+// 019 AC-1.1: "Giải trí" right after "Tự học"
+const HV_TABS = ['Lớp của tôi', 'Bài thi', 'Tự học', 'Giải trí', 'Xếp hạng', 'Tài khoản'];
 
 test.describe('anonymous', () => {
   test('GV area redirects to A01 with returnTo', async ({ page }) => {
