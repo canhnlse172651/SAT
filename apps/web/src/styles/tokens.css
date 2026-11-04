@@ -104,6 +104,22 @@
   --chibi-blue: #3c6fd6;
   --chibi-green: #3e9a5c;
   --chibi-white: #f5f3ee;
+  /* 018 S25 studio (V26-36): the colours of the reference quiz set — navy night, lit blue back wall, cyan edges */
+  --studio-night: #061238;
+  --studio-blue: #0d2a78;
+  --studio-glow: #2b63c9;
+  --studio-crowd: #0a1c55;
+  --studio-beam: #bfe3ff;
+  --studio-cyan: #3fb6ec;
+  --studio-lamp: #e8f4ff;
+  --studio-ring: #5b2a86;
+  --studio-panel: #0b1a4a;
+  --studio-panel-2: #12276a;
+  --studio-ink: #ffffff;
+  --studio-ink-2: #c9d6f5;
+  --studio-chosen: #1565c0;
+  --studio-right: #2e7d32;
+  --studio-wrong: #c62828;
   --file-pdf: #b42318;
   --file-doc: #2b579a;
   --file-xls: #1d6f42;

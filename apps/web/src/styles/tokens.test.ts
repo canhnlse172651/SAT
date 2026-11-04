@@ -47,3 +47,58 @@ describe('011 chibi tokens', () => {
     }
   });
 });
+
+/** WCAG relative luminance contrast of two #rrggbb colours. */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (bl ?? 0);
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+}
+
+describe('018 studio tokens (V26-36: S25 in the colours of the reference image)', () => {
+  const STUDIO = [
+    'night',
+    'blue',
+    'glow',
+    'crowd',
+    'beam',
+    'cyan',
+    'lamp',
+    'ring',
+    'panel',
+    'panel-2',
+    'ink',
+    'ink-2',
+    'chosen',
+    'right',
+    'wrong',
+  ];
+
+  it('[018:AC-6.1] every --studio-* token is a hex colour', () => {
+    for (const id of STUDIO) {
+      expect(token(`--studio-${id}`), `--studio-${id}`).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+
+  it('[018:NFR-7] text on the studio panel, the chosen, right and wrong answers meets 4.5 : 1', () => {
+    const ink = token('--studio-ink') ?? '';
+    for (const bg of ['panel', 'panel-2', 'chosen', 'right', 'wrong']) {
+      expect(contrast(ink, token(`--studio-${bg}`) ?? ''), bg).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(
+      contrast(token('--studio-ink-2') ?? '', token('--studio-panel') ?? ''),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('[018:NFR-7] the cyan answer edges stand out from the panel by 3 : 1', () => {
+    expect(
+      contrast(token('--studio-cyan') ?? '', token('--studio-panel') ?? ''),
+    ).toBeGreaterThanOrEqual(3);
+  });
+});
