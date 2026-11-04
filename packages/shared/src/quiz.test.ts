@@ -4,6 +4,7 @@ import {
   OPTION_LETTERS,
   QUIZ_MESSAGES,
   QUIZ_NAME,
+  QUIZ_NAME_ZH,
   QUIZ_RULES,
   QUIZ_RULE_STEPS,
   betProblem,
@@ -24,6 +25,10 @@ const UUID = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
 describe('QUIZ_RULES and QUIZ_NAME', () => {
   it('[018:AC-12.6] keeps the provisional name in one constant', () => {
     expect(QUIZ_NAME).toBe('AI là triệu phú');
+  });
+
+  it('[018:AC-6.1] the studio board shows the provisional name in Chinese (V26-37), renamed with it', () => {
+    expect(QUIZ_NAME_ZH).toBe('谁是百万富翁');
   });
 
   it('[018:AC-4.1] [018:AC-7.1] [018:AC-8.2] [018:AC-11.5] fixes the rules of a round', () => {

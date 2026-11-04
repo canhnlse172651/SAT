@@ -2,6 +2,7 @@ import {
   DEFAULT_FIGURE,
   type DrawableFigure,
   QUIZ_MESSAGES,
+  QUIZ_NAME_ZH,
   describeFigure,
   drawableOf,
 } from '@sat/shared';
@@ -39,8 +40,11 @@ const FLAT_MOUTH: Record<ChibiMood, string> = {
 function FlatStudio({ mood }: { mood: ChibiMood }) {
   return (
     <svg className="quiz-studio__flat" viewBox="0 0 320 180" aria-hidden="true">
-      <circle cx="160" cy="58" r="40" className="quiz-flat__ring" />
-      <circle cx="160" cy="58" r="31" className="quiz-flat__disc" />
+      <rect x="95" y="10" width="130" height="44" rx="4" className="quiz-flat__frame" />
+      <rect x="100" y="15" width="120" height="34" rx="2" className="quiz-flat__board" />
+      <text x="160" y="38" textAnchor="middle" lang="zh-Hans" className="quiz-flat__title">
+        {QUIZ_NAME_ZH}
+      </text>
       {[-1, 1].map((side) => (
         <g key={side} transform={`translate(${160 + side * 62} 0)`}>
           <rect x="-16" y="96" width="32" height="44" rx="12" className="quiz-flat__body" />

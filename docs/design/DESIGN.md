@@ -203,20 +203,22 @@ its plaque (also on keyboard focus, with the `--focus` ring on the cell). The de
 facts Nhóm · Giới tính · Giá, the buy button) is sticky at the bottom on phones. Empty choice: one centred `--text-2`
 line. Without 3D: a `--warn-soft` note and the 140 px tile grid; the detail then shows the item picture (96 px).
 
-### S25 "AI là triệu phú" studio (018, V26-34 – V26-36, 2026-11-04)
+### S25 "AI là triệu phú" studio (018, V26-34 – V26-37, 2026-11-04)
 
 Layout and, since V26-36, the colours of the reference TV quiz studio, as tokens `--studio-*` (no logo, show lettering
 or music). Full window (focus mode), a two-row grid: **top 60 %** studio, **bottom 40 %** panel. Studio wall: a vertical
 `--studio-night` → `--studio-blue` → lit `--studio-glow` → navy gradient. A transparent three.js canvas draws the set:
-pale `--studio-beam` additive light beams sweeping from lamps above (behind the pair), three rising rows of
-`--studio-crowd` audience silhouettes (heads and shoulders, a slight bob), a `--studio-blue` rail across the set with
-three thin `--studio-cyan` stripes and a row of round `--studio-lamp` lamps in cyan rims (gently pulsing), a
-`--studio-ring` purple disc framed by a `--medal-1` gold ring behind the pair, a `--studio-panel` round stage with a
+pale `--studio-beam` additive light beams sweeping from lamps above (behind the pair), a rectangular board above the
+pair — `--studio-ring` purple panel in a `--medal-1` gold frame with the name in Chinese (`QUIZ_NAME_ZH`, gold Hanzi in
+`--font-han-serif`) — and one row of `--studio-crowd` audience silhouettes (heads and shoulders, a slight bob) on a
+gallery to its left and right (V26-37), a `--studio-blue` rail across the set with
+three thin `--studio-cyan` stripes and a row of round `--studio-lamp` lamps in cyan rims (gently pulsing), a `--studio-panel` round stage with a
 cyan edge and inner stripe, a navy desk with a cyan top edge, and a white key light so skin and clothes keep their colours.
 The HV's own figure (left) and the fixed MC (right, Nam, vest, tie) sit turned towards each other. Reactions after
 grading (V26-35): the HV laughs with arms up and bounces when right or won, drops head with worried brows and a frown when
 wrong, timed out or lost; the MC claps when right and shakes his head kindly when wrong, otherwise he hosts. The MC's
-speech bubble is white (`--studio-ink`) with dark text, top right on phones and beside the MC from 720 px. Without 3D a
+speech bubble is white (`--studio-ink`) with dark text: on phones at the bottom right over the empty stage floor with
+its tail pointing up, from 720 px beside the MC's head (tail down). Without 3D a
 flat SVG of the pair (the HV's mouth follows the reaction) and a white note.
 
 Panel: a `--studio-blue` → `--studio-night` gradient under a 2 px `--studio-cyan` line; inside it the kit tokens are

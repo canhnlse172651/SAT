@@ -43,11 +43,17 @@
   width: 100%;
   height: 92%;
 }
-.quiz-flat__ring {
+.quiz-flat__frame {
   fill: var(--medal-1);
 }
-.quiz-flat__disc {
+.quiz-flat__board {
   fill: var(--studio-ring);
+}
+.quiz-flat__title {
+  fill: var(--medal-1);
+  font-family: var(--font-han-serif);
+  font-size: 18px;
+  font-weight: 700;
 }
 .quiz-flat__head {
   fill: var(--skin-light);
@@ -86,9 +92,10 @@
   text-align: center;
 }
 /* white speech bubble with dark text, as in the reference */
+/* phones: on the empty stage floor under the desk, the tail pointing up at the MC; wide screens: beside the MC */
 .quiz-bubble {
   position: absolute;
-  top: var(--sp-3);
+  bottom: var(--sp-3);
   right: var(--sp-3);
   max-width: min(60%, 420px);
   margin: 0;
@@ -103,11 +110,11 @@
 .quiz-bubble::after {
   content: '';
   position: absolute;
-  bottom: -8px;
+  top: -8px;
   right: 28%;
   border: 8px solid transparent;
-  border-top-color: var(--studio-ink);
-  border-bottom: 0;
+  border-bottom-color: var(--studio-ink);
+  border-top: 0;
 }
 
 /* ---------- panels ---------- */
@@ -390,13 +397,22 @@
 }
 
 @media (min-width: 720px) {
+  /* beside the MC's head, clear of the board */
   .quiz-bubble {
+    top: 30%;
+    bottom: auto;
     right: auto;
-    left: calc(50% + 60px);
+    left: calc(50% + 150px);
+    max-width: min(32%, 420px);
   }
   .quiz-bubble::after {
+    top: auto;
+    bottom: -8px;
     right: auto;
     left: 24px;
+    border: 8px solid transparent;
+    border-top-color: var(--studio-ink);
+    border-bottom: 0;
   }
 }
 

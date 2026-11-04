@@ -10,6 +10,8 @@ import { formatNumber } from './numbers.js';
 
 /** Provisional name (spec §10, Q-1): every UI string and "Lịch sử xu" label is built from this constant (AC-12.6). */
 export const QUIZ_NAME = 'AI là triệu phú';
+/** The same provisional name in Chinese, on the S25 studio board (V26-37); renamed together with `QUIZ_NAME`. */
+export const QUIZ_NAME_ZH = '谁是百万富翁';
 
 /** Rules of a round — constants, not configuration. */
 export const QUIZ_RULES = {

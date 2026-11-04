@@ -1,6 +1,7 @@
 /**
  * The S25 studio (018 REQ-6, V26-36 colours of the reference set): a TV quiz set — a navy round stage with a glowing cyan
- * edge, a blue rail with cyan stripes and round white lamps, pale blue sweeping beams, a purple-and-gold show ring and
+ * edge, a blue rail with cyan stripes and round white lamps, pale blue sweeping beams, a gold-framed board with the name
+ * in Chinese (V26-37), one row of audience silhouettes on both sides of it, and
  * rows of dark blue audience silhouettes against a lit back wall — with the HV's own chibi (011) and the fixed MC chibi seated side
  * by side behind a desk; the HV reacts happy after a right answer and sad after a wrong one (`setMood`). Transparent
  * canvas over the page's token background. Decorative only (the canvas
@@ -8,10 +9,11 @@
  * after 5 s under 20 fps (AC-14.5); a lost WebGL context reports an error so the page switches to 2D (AC-14.3).
  * Loaded lazily (NFR-1).
  */
-import type { DrawableFigure } from '@sat/shared';
+import { type DrawableFigure, QUIZ_NAME_ZH } from '@sat/shared';
 import {
   AdditiveBlending,
   BoxGeometry,
+  CanvasTexture,
   CapsuleGeometry,
   CircleGeometry,
   Color,
@@ -26,6 +28,7 @@ import {
   MeshToonMaterial,
   Object3D,
   PerspectiveCamera,
+  PlaneGeometry,
   PointLight,
   Scene,
   SphereGeometry,
@@ -48,6 +51,34 @@ export interface StudioHandle {
   /** Frames per second over the last second (QA, NFR-3). */
   fps(): number;
   dispose(): void;
+}
+
+/** The board's lettering: the Chinese name in gold on a transparent canvas, redrawn once the Hanzi web font is ready. */
+function boardTitle(color: string, font: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 300;
+  const texture = new CanvasTexture(canvas);
+  const draw = () => {
+    const g = canvas.getContext('2d');
+    if (!g) return;
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    let size = 200;
+    g.font = `700 ${size}px ${font}`;
+    const width = g.measureText(QUIZ_NAME_ZH).width;
+    if (width > canvas.width * 0.92) size = Math.floor((size * canvas.width * 0.92) / width);
+    g.font = `700 ${size}px ${font}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillStyle = color;
+    g.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    g.shadowBlur = 12;
+    g.fillText(QUIZ_NAME_ZH, canvas.width / 2, canvas.height / 2 + size * 0.04);
+    texture.needsUpdate = true;
+  };
+  draw();
+  void document.fonts?.load(`700 100px ${font}`, QUIZ_NAME_ZH).then(draw, () => undefined);
+  return { texture, dispose: () => texture.dispose() };
 }
 
 const MIN_FPS = 20;
@@ -97,15 +128,19 @@ export function mountStudio(
     panel: studio('panel', '#0b1a4a'),
   };
 
-  // the show ring behind the pair: a purple disc framed in gold (no show logo)
-  const ring = new Mesh(new TorusGeometry(0.85, 0.09, 16, 64), toon(p.medal[0]));
-  ring.position.set(0, 1.95, -1.6);
-  const disc = new Mesh(new CylinderGeometry(0.76, 0.76, 0.04, 48), toon(S.ring));
-  disc.rotation.x = Math.PI / 2;
-  disc.position.set(0, 1.95, -1.65);
-  const inner = new Mesh(new TorusGeometry(0.46, 0.035, 10, 48), toon(p.medal[0]));
-  inner.position.set(0, 1.95, -1.6);
-  scene.add(ring, disc, inner);
+  // the show board above the pair (V26-37): a purple panel in a gold frame with the game's name in Chinese
+  const BOARD = { x: 0, y: 2.9, z: -1.8, w: 2.6, h: 0.86 };
+  const boardFrame = new Mesh(new BoxGeometry(BOARD.w + 0.14, BOARD.h + 0.14, 0.08), toon(p.medal[0]));
+  boardFrame.position.set(BOARD.x, BOARD.y, BOARD.z - 0.05);
+  const panel = new Mesh(new BoxGeometry(BOARD.w, BOARD.h, 0.1), toon(S.ring));
+  panel.position.set(BOARD.x, BOARD.y, BOARD.z);
+  const title = boardTitle(css.getPropertyValue('--medal-1').trim() || '#e9b949', p.fontHan);
+  const label = new Mesh(
+    new PlaneGeometry(BOARD.w * 0.94, BOARD.h * 0.86),
+    new MeshBasicMaterial({ map: title.texture, transparent: true }),
+  );
+  label.position.set(BOARD.x, BOARD.y, BOARD.z + 0.06);
+  scene.add(boardFrame, panel, label);
 
   // the rail across the set: a blue wall with cyan stripes and a row of round white lamps
   const fascia = new Mesh(new BoxGeometry(16, 1.1, 0.2), toon(S.blue));
@@ -173,18 +208,15 @@ export function mountStudio(
     return pivot;
   });
 
-  // the audience: rows of dark blue silhouettes (heads and shoulders) behind the rail, against the lit back wall
+  // the audience (V26-37): one row of dark blue silhouettes seated on a gallery to the left and right of the board
   const seats: { x: number; y: number; z: number; phase: number }[] = [];
-  for (let row = 0; row < 3; row += 1) {
-    for (let x = -6.2; x <= 6.2; x += 0.62) {
-      seats.push({
-        x: x + (row % 2) * 0.31,
-        y: 0.5 + row * 0.5,
-        z: -3.2 - row * 0.85,
-        phase: (x * 7 + row * 3) % 6.28,
-      });
-    }
+  for (let x = -6.3; x <= 6.31; x += 0.6) {
+    if (Math.abs(x) < BOARD.w / 2 + 0.3) continue;
+    seats.push({ x, y: BOARD.y - 0.62, z: -2.9, phase: (x * 7) % 6.28 });
   }
+  const gallery = new Mesh(new BoxGeometry(16, BOARD.y - 0.62 - 1.1, 0.5), toon(S.crowd));
+  gallery.position.set(0, (BOARD.y - 0.62 + 1.1) / 2, -2.9);
+  scene.add(gallery);
   const crowdMat = new MeshBasicMaterial({ color: S.crowd });
   const heads = new InstancedMesh(new SphereGeometry(0.17, 10, 8), crowdMat, seats.length);
   const shoulders = new InstancedMesh(new CapsuleGeometry(0.22, 0.2, 4, 8), crowdMat, seats.length);
@@ -220,17 +252,16 @@ export function mountStudio(
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // both figures and the ring stay in view from a portrait phone to a wide desktop
-    const distance = Math.min(14, 8.4 / Math.min(1.2, camera.aspect));
+    // both figures and the board stay in view from a portrait phone to a wide desktop
+    const distance = Math.min(14, 8.4 / Math.min(1, camera.aspect));
     camera.position.set(0, 1.9, distance);
-    camera.lookAt(0, 1.05, 0);
+    camera.lookAt(0, 1.3, 0);
     camera.updateProjectionMatrix();
   };
   const render = () => renderer.render(scene, camera);
   const pose = (t: number) => {
     player.tick(t);
     mc.tick(t);
-    ring.rotation.z = 0.25 * Math.sin(t * 0.4);
     beams.forEach((b, k) => {
       b.rotation.z = 0.32 * Math.sin(t * 0.5 + k * 1.3);
       b.rotation.x = 0.12 * Math.sin(t * 0.4 + k);
@@ -317,6 +348,7 @@ export function mountStudio(
       sizes.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', lost);
       disposeTree(scene, new Set<Texture>([ramp]));
+      title.dispose();
       ramp.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
