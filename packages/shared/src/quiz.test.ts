@@ -198,7 +198,8 @@ describe('schemas', () => {
       playable: false,
     }));
     expect(
-      quizLobbySchema.parse({ balance: 0, levels, lastLevel: null, round: null }).levels,
+      quizLobbySchema.parse({ balance: 0, levels, lastLevel: null, figure: null, round: null })
+        .levels,
     ).toHaveLength(7);
   });
 });

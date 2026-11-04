@@ -249,6 +249,8 @@ export const quizLobbySchema = z.object({
     .array(z.object({ level: hskBandSchema, published: nonNegInt, playable: z.boolean() }))
     .length(7),
   lastLevel: hskBandSchema.nullable(),
+  /** The HV's saved figure code (011), null = the default figure (AC-6.1). */
+  figure: z.string().nullable(),
   /** The open round, or a round that ended away and is not seen yet (AC-11.4, AC-11.6). */
   round: quizRoundViewSchema.nullable(),
 });

@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Post } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { HSK_BANDS, STORE_ITEMS, hskBandSchema, storeItem } from '@sat/shared';
 import { type Connection, Types } from 'mongoose';
@@ -13,6 +13,7 @@ import {
   DevVocabulary,
   presetRows,
 } from './vocabulary.port.js';
+import { QuizService } from './quiz.service.js';
 import { WalletService } from './wallet.service.js';
 
 const vocabularyBody = z.strictObject({
@@ -75,6 +76,7 @@ export class GameDevController {
     @Inject(FILE_STORAGE) private readonly files: FileStorage,
     private readonly vocabulary: DevVocabulary,
     private readonly wallet: WalletService,
+    private readonly quiz: QuizService,
   ) {}
 
   /** Fills `dev_self_study_vocab` for the caller's workspace; answers the counts per level. */
@@ -119,5 +121,12 @@ export class GameDevController {
   @HttpCode(200)
   setWallet(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
     return this.wallet.devSet(p.workspaceId, p.userId, parse(walletBody, body));
+  }
+
+  /** 018 QA: the caller's latest "AI là triệu phú" round with its answer key (`correct` = index of A – D). */
+  @Roles('HV')
+  @Get('quiz/current')
+  quizCurrent(@CurrentUser() p: AuthPrincipal) {
+    return this.quiz.devCurrent(p);
   }
 }
