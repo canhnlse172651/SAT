@@ -35,4 +35,4 @@ Testing model (constitution II v2): foundation code (`packages/shared`, `apps/we
 - [x] T015 REQ-13 Sound on / off per device (default off): music loop, effects, word audio (AC-13.1, AC-13.2, AC-13.3, AC-13.4) — files: `apps/web/src/features/quiz/quiz-sound.ts`, `apps/web/src/features/quiz/QuizPage.tsx`
 - [x] T016 REQ-14 Keyboard, screen reader, 2D fallback, reduced motion, slow device (AC-14.1, AC-14.2, AC-14.3, AC-14.4, AC-14.5) — files: `apps/web/src/features/quiz/Studio.tsx`, `apps/web/src/features/quiz/studio-scene.ts`, `apps/web/src/features/quiz/QuestionPanel.tsx`
 - [x] T017 REQ-15 Privacy, isolation, lock and purge, structured logs (AC-15.1, AC-15.2, AC-15.3, AC-15.4, AC-15.5) — files: `apps/api/src/modules/game/quiz.service.ts`, `apps/api/src/modules/game/game-purge.ts`
-- [ ] T018 [docs] Handoff in progress.md and DESIGN.md S25 — files: `specs/018-ai-millionaire-quiz/progress.md`, `docs/design/DESIGN.md`
+- [x] T018 [docs] Handoff in progress.md and DESIGN.md S25 — files: `specs/018-ai-millionaire-quiz/progress.md`, `docs/design/DESIGN.md`

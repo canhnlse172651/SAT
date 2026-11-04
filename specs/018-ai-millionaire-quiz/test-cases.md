@@ -37,11 +37,19 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   "Đặt cược" → "Xác nhận cược".
 - **Đồng hồ máy chủ:** `POST /api/dev/clock {"advanceMs":<ms>}`, `DELETE /api/dev/clock`. 32 giây = 32.000 ms; 60 phút = 3.600.000 ms.
   Đồng hồ thiết bị: `page.clock`. Trạng thái S25: `[data-quiz-state]` (JSON `panel` = `rules|bet|question|result`, `roundId`, `i`, `wrong`,
-  `remainingMs`, `scene` = `loading|3d|2d|still`, `fps`); bong bóng MC là phần tử `role="status"` tên "Lời MC".
+  `status`, `remainingMs`, `scene` = `loading|3d|2d|still`, `fps`); bong bóng MC là phần tử `role="status"` tên "Lời MC".
+  Vùng `section[aria-label="Trường quay"]` mang `data-hv-figure` / `data-mc-figure` (mô tả nhân vật của 011) cho TC-039, TC-040.
+  Âm đã phát: `window.__quizSound` (mảng tên `music`, `right`, `wrong`, `timeout`, `tick`, `win`, `lose`).
 - **API:** `GET /api/game/quiz` (lobby; `?open=1` khi S25 mở — tính là thao tác), `GET /api/game/quiz/status`, `POST /api/game/quiz/rounds
   {level, bet, sound, requestId}`, `POST /api/game/quiz/rounds/<id>/next {sound}`, `…/ready {i, audio}`, `…/answers {i, choice}` (`choice:null`
-  = hết giờ trên thiết bị), `…/fifty {i}`, `…/quit`, `…/seen`, `GET /api/game/transactions`. Mọi ghi gửi `Origin` = `APP_ORIGIN`.
-- **Chưa dựng khi viết file này (2026-11-04):** mọi màn hình / API của 018; S25 chưa có trong prototype (spec là chuẩn). Nhãn lấy nguyên văn spec.
+  = hết giờ trên thiết bị), `…/fifty {i}`, `…/quit`, `GET /api/game/transactions`. Mọi ghi gửi `Origin` = `APP_ORIGIN`.
+  Lượt kết thúc khi vắng mặt được trả trong `GET /api/game/quiz?open=1` đúng một lần (`round.endedAway: true`) rồi đánh dấu đã xem.
+  Lỗi đặt cược: 409 `INSUFFICIENT_COINS` / `NOT_ENOUGH_WORDS` / `ROUND_OPEN` (`details.roundId`); 400 `VALIDATION_ERROR` (cược < 10, không nguyên).
+- **Giao diện đã dựng (2026-11-04):** S22 có nút thẻ "AI là triệu phú" (lần đầu mở S22 trên thiết bị có hộp "Cách chơi" của 017 — đặt
+  `localStorage` `sat.game.howto` = `1` trước để bỏ qua). Bảng "Thể lệ" ghi "Thể lệ · Bước {i}/8". Nút "Âm thanh" (biểu tượng loa,
+  `aria-pressed`) ở hàng trên của "Thể lệ", "Đặt cược", "Kết quả" và ở hàng nút dưới của bảng câu hỏi. Hộp "Dừng chơi" có "Ở lại" (tiêu điểm
+  mặc định) và "Dừng chơi". Sau khi chấm, thanh câu hỏi hiển thị "[Hết giờ!] {chữ Hán} · {pinyin} · {nghĩa}" thay cho đề. Câu nghe có
+  "Nghe lại". Nút nghe ở "Ôn lại từ trong lượt" bị tắt khi âm thanh tắt (AC-13.3). S25 chưa có trong prototype (spec là chuẩn).
 
 ## Danh sách test case
 
@@ -86,7 +94,7 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
 | TC-037 | AC-5.5 | E2E | HV | 30 từ `audio:true`; bật âm thanh; `page.route` chặn `/api/files/*` | 1. Đặt cược, đi tới câu dạng nghe (đọc `type` ở `…/dev/game/quiz/current`). | Sau ≤ 2 giây câu đó hiển thị "Chọn chữ Hán của: {nghĩa}" của cùng từ; đồng hồ bắt đầu 30 giây sau khi đổi (`remainingMs` ≈ 30.000 lúc hiển thị) | S25 | | Chưa chạy |
 | TC-038 | AC-5.6 | API | HV + GV | VOC30; HV mới đặt cược HSK 1 | 1. Ghi từ của câu 5 (dev current). 2. Thay kho HSK 1 bằng 30 từ khác (`replace:true`). 3. Đi tới câu 5. 4. Lượt kế tiếp. | Câu 5 vẫn là từ cũ (snapshot); lượt sau chỉ dùng từ mới | (API) | | Chưa chạy |
 | TC-039 | AC-6.1 | E2E | HV | VOC30; HV đã lưu nhân vật Nữ tóc búi (011); thiết bị có WebGL | 1. Mở S25 ở 390 × 844. 2. Đo chiều cao phần trên / dưới. | Phần trên ≈ 60%: trường quay 3D (`scene:"3d"`) có nhân vật của HV (mô tả nhân vật Nữ tóc búi) và MC ngồi cùng nhau, bong bóng lời MC; phần dưới ≈ 40% chứa bảng "Thể lệ" | S25 | | Chưa chạy |
-| TC-040 | AC-6.2 | E2E | HV | Hai HV ở hai workspace, nhân vật khác nhau | 1. Mỗi HV mở S25, đọc mô tả nhân vật MC (`aria-label` vùng MC). | MC giống hệt nhau: Nam, da "Sáng", Tóc ngắn rẽ ngôi Đen, Áo vest, Cà vạt, Quần dài, Giày da; không có cách đổi MC | S25 | | Chưa chạy |
+| TC-040 | AC-6.2 | E2E | HV | Hai HV ở hai workspace, nhân vật khác nhau | 1. Mỗi HV mở S25, đọc `data-mc-figure` của vùng "Trường quay". | MC giống hệt nhau: Nam, da "Sáng", Tóc ngắn rẽ ngôi Đen, Áo vest, Cà vạt, Quần dài, Giày da; không có cách đổi MC | S25 | | Chưa chạy |
 | TC-041 | AC-6.3 | E2E | HV | VOC30; HV mới W(100) | 1. Đi thể lệ, đặt cược, trả lời câu 1 đúng, câu 2 sai, "Câu tiếp", dùng "50:50", để hết giờ một câu. | Bong bóng lần lượt: tiêu đề bước; "Bạn muốn cược bao nhiêu xu?"; "Xin chào! Chúng ta bắt đầu với câu hỏi số 1."; "Chính xác!"; "Câu hỏi số 2. Mời bạn chọn đáp án."; "Rất tiếc! Đáp án đúng là {chữ cái}."; "Tôi đã bỏ đi hai đáp án sai. Chúc bạn may mắn!"; "Hết giờ! Đáp án đúng là {chữ cái}." — mỗi câu giữ tới sự kiện kế | S25 | | Chưa chạy |
 | TC-042 | AC-6.4 | API | HV | VOC30; HV mới đặt cược | 1. Trước khi trả lời, đọc toàn bộ phản hồi view, DOM và thuộc tính `data-*` của S25 cho câu đang hỏi. | Không có chỉ số / nhãn / lời thoại nào cho biết đáp án đúng trước khi chấm | S25 (API) | | Chưa chạy |
 | TC-043 | AC-7.1 | E2E | HV | VOC30; HV mới W(100) | 1. Đặt cược 50. | "Câu 1/20", "Sai 0/2", "Cược: 50 xu", đồng hồ bắt đầu từ 30, thanh câu hỏi, 4 nút "A: …", "B: …", "C: …", "D: …" lưới 2×2 (A, B trên; C, D dưới), nút "50:50", "Âm thanh", "Dừng chơi" | S25 | | Chưa chạy |
@@ -141,7 +149,7 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
 | TC-092 | AC-14.5 | E2E | HV | WebGL có; `page.clock` tụt khung (`fastForward(200)` lặp ≥ 25 lần) | 1. Ở câu 2, tụt khung 5 giây. | Trường quay đứng yên (`scene:"still"`, lý do slow), không thông báo lỗi; đồng hồ câu và trả lời vẫn bình thường | S25 | | Chưa chạy |
 | TC-093 | AC-15.1 | API | HV | HV A có lượt; HV B cùng workspace | 1. HV B gọi `GET /api/game/quiz`, `…/rounds/<id A>/answers`, `…/quit`. | B không thấy và không thao tác được lượt của A (404) | (API) | | Chưa chạy |
 | TC-094 | AC-15.2 | E2E | GV + HV | HV có lượt thắng / thua | 1. GV mở T01, T04, T11, T15, T23–T28; HV khác mở S09, S12 của HV đó. 2. Kiểm điểm xếp hạng 008. | Không màn hình nào hiển thị lượt, cược, kết quả; điểm xếp hạng không đổi | T01 S09 S12 | | Chưa chạy |
-| TC-095 | AC-15.3 | API | HV | HV A (workspace A) có lượt; HV C (workspace B) | 1. HV C gửi `…/rounds/<id A>/answers`, `…/fifty`, `…/quit`, `…/seen`, id sai định dạng `abc`, id không tồn tại. | Mọi yêu cầu 404 `NOT_FOUND` thân giống hệt (A05), không thay đổi gì | (API) | | Chưa chạy |
+| TC-095 | AC-15.3 | API | HV | HV A (workspace A) có lượt; HV C (workspace B) | 1. HV C gửi `…/rounds/<id A>/answers`, `…/fifty`, `…/quit`, `…/next`, id sai định dạng `abc`, id không tồn tại. | Mọi yêu cầu 404 `NOT_FOUND` thân giống hệt (A05), không thay đổi gì | (API) | | Chưa chạy |
 | TC-096 | AC-15.4 | API | GV + HV | HV có lượt đang chờ "Câu tiếp"; GV khóa HV (001) | 1. Dời đồng hồ 61 phút. 2. Mở khóa, HV `GET /api/game/quiz`. | Lượt kết thúc là thua sau 60 phút từ thao tác cuối; lượt cũ và giao dịch còn nguyên | (API) | | Chưa chạy |
 | TC-097 | AC-15.5 | API | GV | HV có lượt và giao dịch | 1. GV xóa HV (001). 2. Kiểm `quiz_rounds` qua `GET /api/dev/game/quiz/current` bằng phiên id cũ. | Mọi lượt của HV bị xóa (404 / không còn), ví và giao dịch xóa theo 017 | (API) | | Chưa chạy |
 | TC-098 | NFR-1 | E2E | HV | 4G giả lập (10 Mbps), 360 px | 1. Đo thời gian tới khi "Thể lệ" hiển thị đầy đủ, khi trường quay 3D hiện; đo dung lượng tải thêm. | p95 ≤ 2 giây cho phần dưới, ≤ 3 giây cho 3D; phần dưới không chờ 3D; ≤ 1,5 MB thêm | S25 | | Chưa chạy |
