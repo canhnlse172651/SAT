@@ -211,8 +211,8 @@ or music). Full window (focus mode), a two-row grid: **top 60 %** studio, **bott
 pale `--studio-beam` additive light beams sweeping from lamps above (behind the pair), a rectangular board above the
 pair — `--studio-ring` purple panel in a `--medal-1` gold frame with the name in Chinese (`QUIZ_NAME_ZH`, gold Hanzi in
 `--font-han-serif`) — and one row of `--studio-crowd` audience silhouettes on a gallery to its left and right (V26-37) —
-people with a broad rounded bust, a neck and a head, varied in size, hair short / bun / long, some raising an arm now and
-then, a slight bob (V26-38), a `--studio-blue` rail across the set with
+people with a broad rounded bust, a neck and a head, varied in size, hair short / bun / long, a few with an arm up
+(V26-38); they do not move (V26-39), a `--studio-blue` rail across the set with
 three thin `--studio-cyan` stripes and a row of round `--studio-lamp` lamps in cyan rims (gently pulsing), a `--studio-panel` round stage with a
 cyan edge and inner stripe, a navy desk with a cyan top edge, and a white key light so skin and clothes keep their colours.
 The HV's own figure (left) and the fixed MC (right, Nam, vest, tie) sit turned towards each other. Reactions after

@@ -212,8 +212,8 @@ export function mountStudio(
   });
 
   // the audience (V26-37, V26-38): one row of people seated on a gallery to the left and right of the board — flat dark
-  // blue silhouettes with round shoulders, a neck and a head, each a little different (size, hair: short / bun / long),
-  // some raising an arm now and then
+  // blue silhouettes with round shoulders, a neck and a head, each a little different (size, hair: short / bun / long,
+  // a few with an arm up); placed once — the audience does not move (V26-39)
   type Person = {
     x: number;
     y: number;
@@ -369,7 +369,6 @@ export function mountStudio(
       b.rotation.z = 0.32 * Math.sin(t * 0.5 + k * 1.3);
       b.rotation.x = 0.12 * Math.sin(t * 0.4 + k);
     });
-    placeCrowd(t);
     bulbs.forEach((b, k) => b.scale.setScalar(0.85 + 0.25 * Math.max(0, Math.sin(t * 2 + k))));
   };
 
