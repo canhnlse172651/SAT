@@ -2,12 +2,13 @@
 id: 018
 slug: ai-millionaire-quiz
 title: AI millionaire quiz game
-status: implementing
+status: clarified
 branch: feat/018-ai-millionaire-quiz
 created: 2026-11-04
 updated: 2026-11-04
-approved_by: canh
-approved_at: 2026-11-04
+approved_by:
+approved_at:
+reopened_reason: V26-43: help button + popup listing lifelines, new lifeline Bỏ qua câu hỏi; §9 colours per V26-36/V26-41
 ---
 
 # AI Millionaire Quiz Game (AI là triệu phú)
@@ -43,12 +44,16 @@ kiểu chương trình truyền hình cùng tên. **"AI là triệu phú" là t�
 được chốt trước khi lên production (điều kiện phát hành ở §10) và việc đổi tên không làm sai lịch sử xu đã có
 (AC-12.6). Mở từ trang "Trò chơi" S22 (017), HV đi qua **thể lệ từng bước**
 (bấm "Tiếp" tới hết), **đặt cược xu** từ ví xu của 017 và xác nhận, rồi trả lời **20 câu hỏi tiếng Trung** (từ vựng
-"Đã xuất bản" của một cấp HSK trong Kho tự học — 016), mỗi câu **4 đáp án A – D**, **30 giây**, một lần **"50:50"** mỗi
-lượt. **Sai câu thứ 3 là thua ngay và mất toàn bộ xu cược; trả lời hết 20 câu với ít nhất 18 câu đúng là thắng và nhận
+"Đã xuất bản" của một cấp HSK trong Kho tự học — 016), mỗi câu **4 đáp án A – D**, **30 giây**. Nút **"Trợ giúp"** ở góc
+trên bên phải của bảng câu hỏi mở hộp liệt kê các trợ giúp, mỗi loại dùng được **một lần mỗi lượt**: **"50:50"** và
+**"Bỏ qua câu hỏi"** (V26-43 — câu bị bỏ qua không tính đúng, không tính sai và không được thay bằng câu khác).
+**Sai câu thứ 3 là thua ngay và mất toàn bộ xu cược; trả lời hết 20 câu với ít nhất 18 câu đúng là thắng và nhận
 3 lần số xu cược.** Màn hình mới **S25** toàn cửa sổ: **60% chiều cao phía trên** là trường quay 3D với nhân vật chibi
 của HV (011) và nhân vật chibi **MC** ngồi cùng nhau, MC nói qua bong bóng lời thoại; **40% phía dưới** là bảng câu hỏi.
-Giao diện theo khái niệm và bố cục của ảnh tham khảo (trường quay, thanh câu hỏi hình lục giác, lưới đáp án 2 × 2)
-nhưng dùng hệ thiết kế hiện có của web (`docs/design/DESIGN.md`). Đáp án đúng chỉ được hệ thống biết và chấm, ví xu
+Giao diện theo khái niệm và bố cục của ảnh tham khảo (trường quay, thanh câu hỏi hình lục giác, lưới đáp án 2 × 2);
+**cả trường quay lẫn bảng câu hỏi dùng tông màu xanh navy / xanh dương của bộ ảnh tham khảo** (V26-36, V26-41 — thay
+V26-40), không sao chép logo, chữ tên hay âm nhạc của chương trình; trên máy tính (từ 1024 px) bảng câu hỏi trải hết
+chiều rộng cửa sổ, không gói trong cột hẹp ở giữa (AC-6.5). Đáp án đúng chỉ được hệ thống biết và chấm, ví xu
 không bao giờ âm, cược bị trừ và tiền thắng được cộng đúng một lần. Lượt, cược và kết quả là dữ liệu riêng của HV —
 không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay dashboard (009).
 
@@ -75,7 +80,7 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   luật, mức cược hay tỷ lệ thưởng. Gián tiếp quyết định nội dung câu hỏi qua Kho tự học (016): từ GV xuất bản, sửa hay
   lưu trữ ở T24 là từ được dùng (hay không còn được dùng) cho lượt sau.
 - **MC** — nhân vật chibi cố định do hệ thống điều khiển (không phải tài khoản, không phải HV): dẫn thể lệ, đọc câu,
-  phản ứng khi đúng / sai / "50:50" / kết quả bằng lời thoại có sẵn (§7).
+  phản ứng khi đúng / sai / "50:50" / "Bỏ qua câu hỏi" / kết quả bằng lời thoại có sẵn (§7).
 - **Hệ thống** — chọn từ và tạo câu hỏi, giữ đáp án đúng, chấm và tính giờ mỗi câu theo thời gian của hệ thống, trừ cược
   và cộng tiền thắng trên ví xu của 017, kết thúc lượt bỏ dở.
 - **Module 017** — sở hữu ví xu, giao dịch, "Lịch sử xu", giới hạn 300 xu mỗi ngày của trò chạy và trang S22; 018 trừ /
@@ -102,10 +107,13 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   - Why this priority: quy tắc Tự học (V15) và cô lập workspace (D1).
   - Independent test: Minh Anh chơi 3 lượt → GV mở T01, T04, T11, T15, T23–T28 không thấy lượt, cược hay kết quả nào; Thu
     Hà (cùng lớp) mở S12 của Minh Anh không thấy; GV mở S25 bằng đường dẫn trực tiếp → A05.
-- US-4 (P2): Là HV, tôi muốn dùng trợ giúp "50:50" một lần mỗi lượt để bỏ 2 đáp án sai khi không chắc.
+- US-4 (P2): Là HV, tôi muốn mở "Trợ giúp" để dùng "50:50" (bỏ 2 đáp án sai) và "Bỏ qua câu hỏi", mỗi loại một lần
+  mỗi lượt, khi không chắc.
   - Why this priority: giữ một yếu tố đặc trưng của chương trình; trò chơi vẫn chơi được khi chưa có.
-  - Independent test: ở câu 4 chọn "50:50" → còn 2 đáp án (1 đúng), nút "50:50" thành "Đã dùng" cho tới hết lượt, đồng hồ
-    vẫn chạy.
+  - Independent test: ở câu 4 chọn "Trợ giúp" → hộp "Trợ giúp" liệt kê "50:50" và "Bỏ qua câu hỏi", cả hai "Còn" →
+    chọn "50:50" → hộp đóng, còn 2 đáp án (1 đúng), đồng hồ vẫn chạy; ở câu 6 mở "Trợ giúp" → "50:50" hiển thị "Đã dùng"
+    → chọn "Bỏ qua câu hỏi" → câu 6 hiển thị "Bỏ qua" cùng đáp án đúng, "Sai 0/2" không đổi → "Câu tiếp" → "Câu 7/20";
+    bảng "Kết quả" liệt kê từ của câu 6 với nhãn "Bỏ qua".
 - US-5 (P2): Là HV, tôi muốn quay lại đúng lượt đang chơi sau khi lỡ đóng thẻ hoặc mất mạng, để không mất cược vô lý.
   - Why this priority: điện thoại hay bị gián đoạn; không chặn việc chơi.
   - Independent test: đang ở câu 6 còn 20 giây, đóng thẻ, mở lại S25 sau 5 giây → câu 6 còn khoảng 15 giây; đóng thẻ ở câu
@@ -192,16 +200,17 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - AC-6.2: THE SYSTEM SHALL vẽ MC bằng nhân vật chibi cố định của §7, giống nhau cho mọi HV và mọi workspace, không phải nhân vật của HV nào và không ai thay đổi được trong ứng dụng.
 - AC-6.3: WHEN một sự kiện của bảng "Lời thoại MC" (§7) xảy ra THE SYSTEM SHALL hiển thị trong bong bóng lời thoại của MC đúng câu tương ứng của bảng đó và giữ câu đó cho tới sự kiện kế tiếp.
 - AC-6.4: THE SYSTEM SHALL không để lời thoại MC, cử chỉ của nhân vật hay bất kỳ phần nào của trường quay cho biết đáp án đúng của câu đang hỏi trước khi câu đó được chấm.
+- AC-6.5: WHILE S25 hiển thị trong cửa sổ rộng từ 1024 px THE SYSTEM SHALL trải phần dưới (bảng đang dùng, thanh câu hỏi và lưới đáp án 2 × 2) theo chiều rộng của cửa sổ thay vì gói trong một cột hẹp ở giữa.
 
 ### REQ-7: Answering a question — Trả lời câu hỏi
 
 <!-- Story: US-1 · Priority: P1 · Screens: S25 -->
 
-- AC-7.1: WHEN một câu được hiển thị THE SYSTEM SHALL hiển thị trong phần dưới "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", đồng hồ đếm ngược bắt đầu từ 30 giây, thanh câu hỏi theo AC-5.2, 4 nút đáp án "A: …", "B: …", "C: …", "D: …" xếp lưới 2 × 2 (A, B hàng trên; C, D hàng dưới), nút "50:50", nút "Âm thanh" và nút "Dừng chơi".
+- AC-7.1: WHEN một câu được hiển thị THE SYSTEM SHALL hiển thị trong phần dưới "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", đồng hồ đếm ngược bắt đầu từ 30 giây, thanh câu hỏi theo AC-5.2, 4 nút đáp án "A: …", "B: …", "C: …", "D: …" xếp lưới 2 × 2 (A, B hàng trên; C, D hàng dưới), nút "Trợ giúp" ở góc trên bên phải của phần dưới (REQ-16), nút "Âm thanh" và nút "Dừng chơi".
 - AC-7.2: WHEN HV chọn một đáp án (chạm, nhấp chuột, phím 1 – 4 hoặc A – D) trước khi hết giờ THE SYSTEM SHALL chốt đáp án đó làm câu trả lời không đổi được của câu, dừng đồng hồ và hiển thị kết quả do hệ thống chấm: đáp án đúng tô màu đúng, đáp án HV chọn tô màu sai nếu sai, dòng "{chữ Hán} · {pinyin} · {nghĩa}" của từ và lời thoại MC tương ứng (§7).
 - AC-7.3: WHEN một câu được chấm là sai (chọn đáp án sai hoặc hết giờ) THE SYSTEM SHALL tăng số câu sai của lượt thêm 1 và hiển thị "Sai {w}/2" mới.
 - AC-7.4: WHEN đồng hồ của một câu về 0 mà HV chưa chọn đáp án THE SYSTEM SHALL tính câu đó là sai, không cho chọn đáp án nào nữa và hiển thị "Hết giờ!" cùng đáp án đúng tô màu đúng và dòng "{chữ Hán} · {pinyin} · {nghĩa}".
-- AC-7.5: WHEN một câu đã được chấm và lượt chưa kết thúc THE SYSTEM SHALL hiển thị nút "Câu tiếp" và chỉ hiển thị câu kế tiếp, với đồng hồ 30 giây mới, khi HV chọn nút đó.
+- AC-7.5: WHEN một câu đã được chấm hoặc đã được bỏ qua (REQ-17) và lượt chưa kết thúc THE SYSTEM SHALL hiển thị nút "Câu tiếp" và chỉ hiển thị câu kế tiếp, với đồng hồ 30 giây mới, khi HV chọn nút đó.
 
 ### REQ-8: Grading and timing integrity — Hệ thống chấm và tính giờ
 
@@ -210,15 +219,15 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - AC-8.1: THE SYSTEM SHALL tự chấm mọi câu trả lời, không gửi tới thiết bị của HV đáp án đúng của một câu (hay thông tin suy ra được đáp án đó) trước khi câu đó được chấm, và không dùng kết quả đúng / sai do thiết bị gửi.
 - AC-8.2: THE SYSTEM SHALL tính 30 giây của mỗi câu theo thời gian của hệ thống từ lúc hệ thống đưa ra câu đó, và chấm là hết giờ (sai) mọi câu trả lời hệ thống nhận được quá 32 giây sau lúc đó.
 - AC-8.3: IF không gửi được câu trả lời của HV vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ câu đang hiển thị, chưa đánh dấu đáp án nào là đúng hay sai, hiển thị "Chưa gửi được câu trả lời. Vui lòng thử lại." kèm nút "Thử lại" gửi lại đúng đáp án HV đã chọn, và chấm câu trả lời gửi lại theo AC-8.2.
-- AC-8.4: IF hệ thống nhận câu trả lời cho một câu đã được chấm, cho một câu chưa được đưa ra hoặc cho một lượt đã kết thúc THEN THE SYSTEM SHALL không thay đổi kết quả của lượt và hiển thị trạng thái hiện tại của lượt theo AC-11.4.
+- AC-8.4: IF hệ thống nhận câu trả lời cho một câu đã được chấm hoặc đã được bỏ qua, cho một câu chưa được đưa ra hoặc cho một lượt đã kết thúc THEN THE SYSTEM SHALL không thay đổi kết quả của lượt và hiển thị trạng thái hiện tại của lượt theo AC-11.4.
 
-### REQ-9: Lifeline 50:50 — Trợ giúp 50:50
+### REQ-9: Lifeline 50:50 — Trợ giúp 50:50 (trong hộp "Trợ giúp")
 
 <!-- Story: US-4 · Priority: P2 · Screens: S25 -->
 
-- AC-9.1: WHEN HV chọn "50:50" khi câu đang hiển thị chưa được chấm và HV chưa dùng "50:50" trong lượt THE SYSTEM SHALL ẩn đúng 2 đáp án sai do hệ thống chọn, giữ đáp án đúng và 1 đáp án sai ở vị trí và nhãn cũ, hiển thị lời thoại MC của "50:50" (§7) và thay nút "50:50" bằng nút bị tắt "Đã dùng" cho tới hết lượt.
+- AC-9.1: WHEN HV chọn "50:50" trong hộp "Trợ giúp" (REQ-16) khi câu đang hiển thị chưa được chấm và HV chưa dùng "50:50" trong lượt THE SYSTEM SHALL đóng hộp "Trợ giúp", ẩn đúng 2 đáp án sai do hệ thống chọn, giữ đáp án đúng và 1 đáp án sai ở vị trí và nhãn cũ, hiển thị lời thoại MC của "50:50" (§7) và hiển thị "50:50" trong hộp "Trợ giúp" ở trạng thái "Đã dùng", không chọn được, cho tới hết lượt.
 - AC-9.2: WHILE HV dùng "50:50" THE SYSTEM SHALL không dừng, không đặt lại và không cộng thêm thời gian cho đồng hồ của câu.
-- AC-9.3: IF yêu cầu dùng "50:50" lần thứ hai trong cùng một lượt, cho câu đã được chấm, hoặc phím của một đáp án đã bị ẩn được nhấn THEN THE SYSTEM SHALL không thực hiện và giữ nguyên câu, đáp án và kết quả của lượt.
+- AC-9.3: IF yêu cầu dùng "50:50" lần thứ hai trong cùng một lượt, cho câu đã được chấm hoặc đã được bỏ qua, hoặc phím của một đáp án đã bị ẩn được nhấn THEN THE SYSTEM SHALL không thực hiện và giữ nguyên câu, đáp án và kết quả của lượt.
 - AC-9.4: IF việc dùng "50:50" thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa dùng được 50:50. Vui lòng thử lại.", giữ đủ 4 đáp án và giữ "50:50" dùng được trong lượt.
 
 ### REQ-10: Win, loss and result — Thắng, thua và bảng kết quả
@@ -226,11 +235,12 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 <!-- Story: US-1, US-2, US-8 · Priority: P1 (AC-10.5: P2) · Screens: S25, S22 (017) -->
 
 - AC-10.1: WHEN câu sai thứ 3 của lượt (kể cả hết giờ) được chấm THE SYSTEM SHALL kết thúc lượt ngay là thua, không đưa ra thêm câu nào, không hoàn lại xu cược, MC nói lời thoại "Thua" (§7) và thay nút "Câu tiếp" bằng nút "Xem kết quả".
-- AC-10.2: WHEN câu 20 được chấm khi lượt có nhiều nhất 2 câu sai THE SYSTEM SHALL kết thúc lượt là thắng, cộng vào ví của HV đúng một lần {3 × b} xu với giao dịch "Thắng AI là triệu phú" ngay khi chấm (kể cả khi HV không còn ở S25), MC nói lời thoại "Thắng" (§7) và hiển thị nút "Xem kết quả".
+- AC-10.2: WHEN câu 20 được chấm hoặc được bỏ qua (REQ-17) khi lượt chưa thua và có ít nhất 18 câu đúng THE SYSTEM SHALL kết thúc lượt là thắng, cộng vào ví của HV đúng một lần {3 × b} xu với giao dịch "Thắng AI là triệu phú" ngay khi chấm (kể cả khi HV không còn ở S25), MC nói lời thoại "Thắng" (§7) và hiển thị nút "Xem kết quả".
 - AC-10.3: WHEN HV chọn "Xem kết quả" của một lượt thắng THE SYSTEM SHALL hiển thị bảng "Kết quả" với tiêu đề "Bạn đã thắng!", các dòng "Đúng {k}/20 câu", "Cược: {b} xu", "Nhận: {3 × b} xu (lãi {2 × b} xu)", "Số dư mới: {n} xu" và các nút "Chơi lại", "Về Trò chơi".
 - AC-10.4: WHEN HV chọn "Xem kết quả" của một lượt thua THE SYSTEM SHALL hiển thị bảng "Kết quả" với tiêu đề "Bạn đã thua", các dòng "Dừng ở câu {i}/20 · Đúng {k} câu", "Mất: {b} xu", "Số dư: {n} xu" và các nút "Chơi lại", "Về Trò chơi".
-- AC-10.5: THE SYSTEM SHALL hiển thị trên bảng "Kết quả" phần "Ôn lại từ trong lượt" liệt kê mỗi từ đã được hỏi trong lượt đúng một lần, các từ sai (kể cả hết giờ) trước kèm nhãn "Sai", mỗi từ gồm Chữ Hán, Pinyin, nghĩa tiếng Việt và nút nghe phát âm khi từ có âm thanh.
+- AC-10.5: THE SYSTEM SHALL hiển thị trên bảng "Kết quả" phần "Ôn lại từ trong lượt" liệt kê mỗi từ đã được hỏi trong lượt đúng một lần, các từ sai (kể cả hết giờ) trước kèm nhãn "Sai", tiếp theo từ của câu đã bỏ qua (REQ-17) kèm nhãn "Bỏ qua", rồi các từ trả lời đúng, mỗi từ gồm Chữ Hán, Pinyin, nghĩa tiếng Việt và nút nghe phát âm khi từ có âm thanh.
 - AC-10.6: WHEN HV chọn "Chơi lại" trên bảng "Kết quả" THE SYSTEM SHALL mở bảng "Đặt cược" (không qua bảng "Thể lệ") với cấp HSK của lượt vừa chơi được chọn sẵn và ô "Số xu cược" để trống, còn "Về Trò chơi" mở S22.
+- AC-10.7: WHEN câu 20 được chấm hoặc được bỏ qua khi lượt chưa thua nhưng có ít hơn 18 câu đúng (đã bỏ qua một câu và sai 2 câu) THE SYSTEM SHALL kết thúc lượt là thua, không hoàn lại xu cược, không cộng xu nào, MC nói lời thoại "Thua" (§7) và hiển thị nút "Xem kết quả".
 
 ### REQ-11: Leaving, resuming and quitting — Rời đi, chơi tiếp và dừng chơi
 
@@ -243,7 +253,7 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - AC-11.5: IF một lượt đang diễn ra trải qua 60 phút liên tục (theo thời gian của hệ thống) không có thao tác nào của HV trong lượt (AC-11.8) THEN THE SYSTEM SHALL kết thúc lượt là thua tại mốc 60 phút sau thao tác cuối, không hoàn lại xu cược, và không cho lượt tiếp tục khi HV mở S25 sau mốc đó.
 - AC-11.6: WHEN HV mở S25 lần đầu sau khi một lượt của HV đã kết thúc trong lúc HV không ở S25 (theo AC-11.3 hoặc AC-11.5) mà HV chưa xem kết quả của lượt đó THE SYSTEM SHALL hiển thị bảng "Kết quả" của lượt đó một lần (AC-10.3 hoặc AC-10.4) kèm dòng "Lượt chơi này đã kết thúc khi bạn không ở trong trò chơi."
 - AC-11.7: IF HV xác nhận cược khi HV đã có một lượt đang diễn ra (mở ở thiết bị hoặc thẻ khác) THEN THE SYSTEM SHALL không trừ xu, không bắt đầu lượt mới, hiển thị "Bạn đang có một lượt chơi chưa kết thúc." và mở lượt đang diễn ra theo AC-11.4.
-- AC-11.8: WHEN hệ thống nhận một thao tác của HV trong lượt đang diễn ra — đặt cược thành công (bắt đầu lượt), chọn đáp án (kể cả "Thử lại" gửi lại đáp án), dùng "50:50", chọn "Câu tiếp", hoặc mở / mở lại S25 khi lượt đó đang diễn ra (AC-11.4) — THE SYSTEM SHALL tính lại 60 phút của AC-11.5 từ thời điểm hệ thống nhận thao tác đó, không phụ thuộc thời điểm đặt cược hay tổng thời gian của lượt.
+- AC-11.8: WHEN hệ thống nhận một thao tác của HV trong lượt đang diễn ra — đặt cược thành công (bắt đầu lượt), chọn đáp án (kể cả "Thử lại" gửi lại đáp án), dùng "50:50", dùng "Bỏ qua câu hỏi", chọn "Câu tiếp", hoặc mở / mở lại S25 khi lượt đó đang diễn ra (AC-11.4) — THE SYSTEM SHALL tính lại 60 phút của AC-11.5 từ thời điểm hệ thống nhận thao tác đó, không phụ thuộc thời điểm đặt cược hay tổng thời gian của lượt.
 
 ### REQ-12: Wallet and history — Ví xu và lịch sử xu
 
@@ -285,30 +295,53 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - AC-15.4: WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên các lượt đã kết thúc và giao dịch của HV, và vẫn kết thúc lượt đang diễn ra là thua 60 phút sau thao tác cuối của HV theo AC-11.5.
 - AC-15.5: WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL xóa vĩnh viễn mọi lượt AI là triệu phú của HV (cùng ví và giao dịch theo 017 AC-11.5) trong vòng 24 giờ.
 
+### REQ-16: Help button and lifeline list — Nút "Trợ giúp" và hộp "Trợ giúp"
+
+<!-- Story: US-4 · Priority: P2 · Screens: S25 · Thêm 2026-11-04 (V26-43) -->
+
+- AC-16.1: WHILE phần dưới của S25 hiển thị một câu hỏi của lượt đang diễn ra THE SYSTEM SHALL hiển thị nút "Trợ giúp" ở góc trên bên phải của phần dưới, và không hiển thị nút này trên bảng "Thể lệ", "Đặt cược" hay "Kết quả".
+- AC-16.2: WHEN HV chọn "Trợ giúp" THE SYSTEM SHALL mở hộp "Trợ giúp" liệt kê theo thứ tự "50:50" rồi "Bỏ qua câu hỏi", mỗi mục gồm tên, dòng mô tả đúng nguyên văn bảng "Trợ giúp" của §7 và trạng thái "Còn" hoặc "Đã dùng" của lượt, cùng nút "Đóng".
+- AC-16.3: WHILE hộp "Trợ giúp" đang mở THE SYSTEM SHALL tiếp tục chạy đồng hồ của câu đang hỏi theo AC-8.2 — không dừng, không đặt lại, không cộng thêm thời gian — và vẫn hiển thị thời gian còn lại.
+- AC-16.4: WHILE câu đang hiển thị đã được chấm, đã hết giờ hoặc đã được bỏ qua THE SYSTEM SHALL hiển thị trong hộp "Trợ giúp" mọi mục ở trạng thái không chọn được, kèm dòng "Chỉ dùng được trợ giúp khi câu đang hỏi chưa được trả lời."
+- AC-16.5: IF đồng hồ của câu về 0 khi hộp "Trợ giúp" đang mở THEN THE SYSTEM SHALL đóng hộp, không dùng trợ giúp nào và hiển thị kết quả hết giờ theo AC-7.4.
+- AC-16.6: WHEN HV chọn "Đóng", nhấn phím Esc hoặc chọn bên ngoài hộp "Trợ giúp" THE SYSTEM SHALL đóng hộp mà không dùng trợ giúp nào và đưa tiêu điểm về nút "Trợ giúp".
+
+### REQ-17: Lifeline skip question — Trợ giúp "Bỏ qua câu hỏi"
+
+<!-- Story: US-4 · Priority: P2 · Screens: S25 · Thêm 2026-11-04 (V26-43) -->
+
+- AC-17.1: WHEN HV chọn "Bỏ qua câu hỏi" trong hộp "Trợ giúp" khi câu đang hiển thị chưa được chấm, chưa hết giờ và HV chưa dùng "Bỏ qua câu hỏi" trong lượt (kể cả khi đã dùng "50:50" ở chính câu đó) THE SYSTEM SHALL đóng hộp, kết thúc câu đó ngay là "Bỏ qua", dừng đồng hồ, không cho chọn đáp án nào của câu nữa, hiển thị nhãn "Bỏ qua" cùng đáp án đúng tô màu đúng, dòng "{chữ Hán} · {pinyin} · {nghĩa}" và lời thoại MC "Bỏ qua câu hỏi" (§7), và hiển thị "Bỏ qua câu hỏi" trong hộp "Trợ giúp" ở trạng thái "Đã dùng" cho tới hết lượt.
+- AC-17.2: THE SYSTEM SHALL không tính câu đã bỏ qua là câu đúng hay câu sai — "Sai {w}/2" không đổi — không thay câu đó bằng câu khác, giữ lượt 20 câu với đánh số "Câu {i}/20" như cũ, và xác định thắng / thua của lượt theo AC-10.1, AC-10.2 và AC-10.7 trên các câu được chấm.
+- AC-17.3: IF yêu cầu dùng "Bỏ qua câu hỏi" lần thứ hai trong cùng một lượt, cho câu đã được chấm hoặc đã được bỏ qua, cho câu chưa được đưa ra hoặc cho lượt đã kết thúc THEN THE SYSTEM SHALL không thực hiện, giữ nguyên câu, đáp án và kết quả của lượt và hiển thị trạng thái hiện tại của lượt theo AC-11.4.
+- AC-17.4: IF hệ thống nhận yêu cầu "Bỏ qua câu hỏi" quá 32 giây sau lúc đưa ra câu đang hỏi THEN THE SYSTEM SHALL chấm câu đó là hết giờ (sai) theo AC-8.2, không tính là đã dùng "Bỏ qua câu hỏi" và hiển thị "Hết giờ!" theo AC-7.4.
+- AC-17.5: WHEN cùng một yêu cầu "Bỏ qua câu hỏi" được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối, hai thẻ hay hai thiết bị) THE SYSTEM SHALL bỏ qua câu nhiều nhất một lần và tính "Bỏ qua câu hỏi" là đã dùng nhiều nhất một lần trong lượt.
+- AC-17.6: IF việc dùng "Bỏ qua câu hỏi" thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa bỏ qua được câu hỏi. Vui lòng thử lại.", giữ câu đang hỏi với đồng hồ vẫn chạy và giữ "Bỏ qua câu hỏi" ở trạng thái "Còn".
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: S25 hiển thị đầy đủ bảng "Thể lệ" (hoặc lượt đang diễn ra) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; trường quay 3D hiển thị p95 ≤ 3 giây và phần dưới không chờ trường quay; lần mở S25 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10, S22.
-- NFR-2: Performance: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Xác nhận cược" tới khi câu 1 hiển thị p95 ≤ 1 giây; từ lúc chọn đáp án tới khi kết quả chấm hiển thị p95 ≤ 500 ms; "Câu tiếp" tới câu kế tiếp p95 ≤ 500 ms; "50:50" tới khi 2 đáp án bị ẩn p95 ≤ 500 ms.
+- NFR-2: Performance: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Xác nhận cược" tới khi câu 1 hiển thị p95 ≤ 1 giây; từ lúc chọn đáp án tới khi kết quả chấm hiển thị p95 ≤ 500 ms; "Câu tiếp" tới câu kế tiếp p95 ≤ 500 ms; "50:50" tới khi 2 đáp án bị ẩn p95 ≤ 500 ms; "Bỏ qua câu hỏi" tới khi câu hiển thị "Bỏ qua" p95 ≤ 500 ms; hộp "Trợ giúp" mở p95 ≤ 100 ms sau khi chọn "Trợ giúp".
 - NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), trường quay 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong một lượt 10 phút; đáp án được chọn hiện trạng thái đã chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím.
 - NFR-4: Reliability: thời gian còn lại hiển thị trên đồng hồ lệch ≤ 1 giây so với thời gian còn lại theo hệ thống (AC-8.2) ở mọi thời điểm, kể cả khi đồng hồ của thiết bị lệch tới 10 phút và sau khi mở lại S25 theo AC-11.4.
 - NFR-5: Reliability: trong kiểm thử 50 yêu cầu đặt cược và mua món đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng cược của các lượt đã bắt đầu cộng tổng giá các món đã ghi sở hữu; trong 1.000 lượt có gửi lại yêu cầu, 0 lần trừ cược hai lần và 0 lần cộng tiền thắng hai lần; 100% lượt thắng được cộng tiền thắng trong ≤ 5 giây sau khi câu 20 được chấm, kể cả khi thiết bị đã mất kết nối.
-- NFR-6: Security: 100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay kết quả lượt (câu trả lời cho câu chưa đưa ra hoặc đã chấm, kết quả đúng / sai do thiết bị tự khai, câu trả lời đến quá 32 giây, "50:50" lần hai, số xu cược nhỏ hơn 10, không nguyên, âm hoặc lớn hơn số dư, đặt cược khi đang có lượt, yêu cầu cộng tiền thắng từ thiết bị, mã lượt của HV khác hoặc workspace khác); 0 đáp án đúng xuất hiện trong dữ liệu gửi tới thiết bị trước khi câu được chấm, kiểm tra tự động trên 100 lượt.
-- NFR-7: Accessibility: S25 (mọi bảng và hộp xác nhận) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; khi bảng hoặc câu thay đổi, tiêu điểm đặt vào tiêu đề bảng hoặc thanh câu hỏi trong 100% lần thử.
-- NFR-8: Usability: S25 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; phần trên chiếm 60% ± 2 điểm phần trăm chiều cao cửa sổ ở 360×640 – 430×932 và 1280×720 – 1920×1080; mọi nút có vùng chạm ≥ 44×44 px; chữ Hán cao ≥ 28 px trên thanh câu hỏi và ≥ 24 px trên nút đáp án, pinyin ≥ 18 px ở chiều rộng 360 px; 0 px chồng lấn giữa các nút đáp án; nút "Tiếp", "Đặt cược", "Câu tiếp", "Xem kết quả" nhìn thấy được không cần cuộn ở 360×640.
+- NFR-6: Security: 100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay kết quả lượt (câu trả lời cho câu chưa đưa ra hoặc đã chấm, kết quả đúng / sai do thiết bị tự khai, câu trả lời đến quá 32 giây, "50:50" lần hai, "Bỏ qua câu hỏi" lần hai, cho câu đã chấm hoặc đến quá 32 giây, số xu cược nhỏ hơn 10, không nguyên, âm hoặc lớn hơn số dư, đặt cược khi đang có lượt, yêu cầu cộng tiền thắng từ thiết bị, mã lượt của HV khác hoặc workspace khác); 0 đáp án đúng xuất hiện trong dữ liệu gửi tới thiết bị trước khi câu được chấm, kiểm tra tự động trên 100 lượt.
+- NFR-7: Accessibility: S25 (mọi bảng, hộp xác nhận và hộp "Trợ giúp") đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; khi bảng hoặc câu thay đổi, tiêu điểm đặt vào tiêu đề bảng hoặc thanh câu hỏi, khi hộp "Trợ giúp" mở tiêu điểm đặt vào tiêu đề hộp và khi hộp đóng tiêu điểm về nút "Trợ giúp" (hoặc thanh câu hỏi khi câu đã kết thúc) trong 100% lần thử; mỗi mục trợ giúp có tên đọc được gồm tên, mô tả và trạng thái "Còn" / "Đã dùng".
+- NFR-8: Usability: S25 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; phần trên chiếm 60% ± 2 điểm phần trăm chiều cao cửa sổ ở 360×640 – 430×932 và 1280×720 – 1920×1080; mọi nút có vùng chạm ≥ 44×44 px; chữ Hán cao ≥ 28 px trên thanh câu hỏi và ≥ 24 px trên nút đáp án, pinyin ≥ 18 px ở chiều rộng 360 px; 0 px chồng lấn giữa các nút đáp án; nút "Tiếp", "Đặt cược", "Câu tiếp", "Xem kết quả", "Trợ giúp" nhìn thấy được không cần cuộn ở 360×640; ở 1024–1920 px nội dung phần dưới (thanh câu hỏi, lưới đáp án) rộng ≥ 90% chiều rộng cửa sổ (AC-6.5).
 - NFR-9: Privacy: 0 trường lượt chơi, số xu cược, câu trả lời hay kết quả AI là triệu phú của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22, S25, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có lượt chơi ở ít nhất 2 workspace; 100% lần GV mở S25 trong kiểm thử nhận A05.
-- NFR-10: Observability: 100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", kết thúc lượt (thắng / thua / dừng chơi / quá 60 phút không thao tác) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.
+- NFR-10: Observability: 100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", dùng "Bỏ qua câu hỏi", từ chối trợ giúp (kèm lý do), kết thúc lượt (thắng / thua / thua vì ít hơn 18 câu đúng / dừng chơi / quá 60 phút không thao tác) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.
 
 ## 7. Key Entities
 
 - **Lượt AI là triệu phú** — một lần chơi do hệ thống bắt đầu khi HV xác nhận cược: HV, workspace, cấp HSK, số xu cược
   (số nguyên ≥ 10), thời điểm đặt cược, thời điểm thao tác cuối của HV trong lượt (AC-11.8), 20 câu, câu hiện tại, số câu
-  đúng, số câu sai (0 – 3), câu đã dùng "50:50" (nếu có), trạng thái (đang diễn ra / thắng / thua), cách kết thúc (hết 20
-  câu / sai câu thứ 3 / "Dừng chơi" / quá 60 phút không thao tác),
+  đúng, số câu sai (0 – 3), câu đã dùng "50:50" (nếu có), câu đã dùng "Bỏ qua câu hỏi" (nếu có — V26-43), trạng thái
+  (đang diễn ra / thắng / thua), cách kết thúc (hết 20 câu với ≥ 18 câu đúng / hết 20 câu với ít hơn 18 câu đúng / sai
+  câu thứ 3 / "Dừng chơi" / quá 60 phút không thao tác),
   thời điểm kết thúc, số xu thắng (3 × cược hoặc 0), HV đã xem kết quả hay chưa. Mỗi HV có nhiều nhất một lượt đang diễn
   ra (AC-4.6). Không sửa, không xóa (trừ khi tài khoản bị xóa — AC-15.5).
 - **Câu hỏi của lượt** — từ vựng (016), dạng câu (AC-5.2), 4 đáp án A – D và đáp án đúng (chỉ hệ thống biết trước khi
   chấm — AC-8.1), 2 đáp án bị ẩn khi dùng "50:50", thời điểm hệ thống đưa ra câu, đáp án HV chọn, thời điểm hệ thống
-  nhận, kết quả (đúng / sai / hết giờ).
+  nhận, kết quả (đúng / sai / hết giờ / bỏ qua).
 - **Giao dịch xu (017)** — thêm hai loại: "Cược AI là triệu phú" (trừ {b} xu) và "Thắng AI là triệu phú" (cộng {3 × b}
   xu), mỗi giao dịch gắn với một lượt (AC-12.1). Mỗi giao dịch mang loại cố định (cược / thắng của trò chơi này), không
   mang tên trò chơi; tên hiển thị trong "Lịch sử xu" lấy theo tên hiện hành của trò chơi (AC-12.6). Ví xu, số dư và
@@ -326,7 +359,7 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   | 4/8 | Thời gian | Bạn có 30 giây cho mỗi câu. Hết giờ mà chưa chọn đáp án thì câu đó tính là sai. |
   | 5/8 | Khi nào thua | Bạn được sai tối đa 2 câu. Sai câu thứ 3 là thua ngay và mất toàn bộ xu đã cược. |
   | 6/8 | Khi nào thắng | Trả lời hết 20 câu với ít nhất 18 câu đúng là thắng: bạn nhận gấp 3 lần số xu cược. |
-  | 7/8 | Trợ giúp 50:50 | Mỗi lượt bạn được dùng trợ giúp 50:50 một lần: hệ thống bỏ đi 2 đáp án sai của câu đang hỏi. Đồng hồ vẫn chạy. |
+  | 7/8 | Trợ giúp | Bấm "Trợ giúp" để xem các trợ giúp. Mỗi lượt bạn được dùng 50:50 một lần (bỏ đi 2 đáp án sai) và Bỏ qua câu hỏi một lần (câu đó không tính đúng, không tính sai và không có câu thay thế, nên bạn vẫn cần ít nhất 18 câu đúng để thắng). Đồng hồ vẫn chạy. |
   | 8/8 | Rời trò chơi | Nếu bạn rời đi giữa chừng, đồng hồ của câu đang hỏi vẫn chạy. Quay lại trong vòng 60 phút kể từ thao tác cuối của bạn để chơi tiếp. Chọn "Dừng chơi" hoặc để quá 60 phút không thao tác là thua và mất xu cược. |
 
 - **Lời thoại MC (nguyên văn — AC-6.3):**
@@ -341,9 +374,17 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   | Trả lời sai | Rất tiếc! Đáp án đúng là {chữ cái}. |
   | Hết giờ | Hết giờ! Đáp án đúng là {chữ cái}. |
   | Dùng "50:50" | Tôi đã bỏ đi hai đáp án sai. Chúc bạn may mắn! |
+  | Dùng "Bỏ qua câu hỏi" | Chúng ta bỏ qua câu này. Đáp án đúng là {chữ cái}. |
   | Thắng | Xin chúc mừng! Bạn đã thắng {3 × b} xu! |
-  | Thua (sai câu thứ 3, "Dừng chơi", quá 60 phút không thao tác) | Rất tiếc, bạn dừng bước ở câu {i}. Hẹn gặp lại! |
+  | Thua (sai câu thứ 3, hết 20 câu với ít hơn 18 câu đúng, "Dừng chơi", quá 60 phút không thao tác) | Rất tiếc, bạn dừng bước ở câu {i}. Hẹn gặp lại! |
   | Chơi tiếp (AC-11.4) | Chào mừng bạn quay lại! Chúng ta tiếp tục nhé. |
+
+- **Trợ giúp (nguyên văn — AC-16.2):** mỗi loại dùng được một lần mỗi lượt; trạng thái "Còn" / "Đã dùng".
+
+  | Thứ tự | Tên | Mô tả |
+  |--------|-----|-------|
+  | 1 | 50:50 | Bỏ đi 2 đáp án sai của câu đang hỏi. |
+  | 2 | Bỏ qua câu hỏi | Bỏ qua câu đang hỏi: không tính đúng, không tính sai và không có câu thay thế. |
 
 - **Lựa chọn âm thanh** — bật / tắt, lưu trên từng thiết bị, riêng cho S25 (AC-13.4).
 - Tham chiếu (không thuộc module này): ví xu, giao dịch, "Lịch sử xu", S22 và giới hạn ngày (017); nhân vật chibi, nhân
@@ -399,6 +440,18 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   hiển thị "Đang chơi dở" (AC-1.6).
 - Thắng với số xu rất lớn (ví dụ cược 1.000.000): hiển thị đủ chữ số với dấu chấm (AC-12.4), không cuộn ngang (NFR-8).
 - GV mở S25 bằng đường dẫn: A05 (AC-1.5). HV mở đường dẫn tới lượt của người khác: A05 (AC-15.3).
+- Trợ giúp (V26-43): mở hộp "Trợ giúp" rồi để đó — đồng hồ vẫn chạy; về 0 thì hộp đóng và câu hết giờ (AC-16.3, AC-16.5).
+  Mở hộp khi câu đã chấm: mọi mục không chọn được (AC-16.4). Mở / đóng hộp không phải thao tác trong lượt của AC-11.8;
+  dùng một trợ giúp thì là.
+- Dùng "50:50" rồi "Bỏ qua câu hỏi" ở cùng một câu: được, cả hai thành "Đã dùng" (AC-17.1). Bỏ qua ở câu 1 hay câu 20:
+  được; bỏ qua câu 20 kết thúc lượt và hệ thống xác định thắng / thua ngay (AC-10.2, AC-10.7).
+- Đã bỏ qua 1 câu: thắng cần ≥ 18 câu đúng trong 19 câu được chấm, tức sai nhiều nhất 1 câu. Bỏ qua 1 câu và sai 2 câu
+  (17 đúng): chưa thua giữa chừng ("Sai 2/2"), chơi tiếp tới câu 20 rồi thua vì ít hơn 18 câu đúng, mất cược (AC-10.7);
+  câu sai thứ 3 vẫn thua ngay (AC-10.1). Bỏ qua và 0 câu sai: thắng với "Đúng 19/20 câu".
+- Yêu cầu "Bỏ qua câu hỏi" đến hệ thống ở giây 31,5: được bỏ qua; ở giây 32,5: câu hết giờ, sai, "Bỏ qua câu hỏi" vẫn
+  "Còn" (AC-17.4). Thẻ A trả lời, thẻ B (cũ) bỏ qua cùng câu gần như cùng lúc: yêu cầu hệ thống nhận trước quyết định, yêu
+  cầu sau không đổi gì và thẻ đó cập nhật trạng thái hiện tại (AC-8.4, AC-17.3, AC-17.5).
+- Đáp án đã chọn chưa gửi được (AC-8.3) rồi HV bỏ qua: yêu cầu nào hệ thống nhận trước quyết định câu đó (AC-8.4, AC-17.3).
 
 ## 9. Out of Scope
 
@@ -413,7 +466,11 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - Giọng đọc của MC (lời thoại chỉ là chữ), MC do AI điều khiển, HV tùy chỉnh MC.
 - Tạm dừng đồng hồ, đổi đáp án sau khi chọn, hủy cược, hoàn xu cược (kể cả khi mất mạng), chơi ngoại tuyến.
 - Nút giỏ hàng "Cửa hàng" và thanh đầu trang HV trên S25 (S25 toàn cửa sổ).
-- Sao chép màu sắc, logo hay âm nhạc của chương trình truyền hình trong ảnh tham khảo (chỉ dùng khái niệm và bố cục).
+- Sao chép logo, chữ tên chương trình hay âm nhạc của chương trình truyền hình trong ảnh tham khảo. **Màu sắc thì được
+  dùng** (V26-36, V26-41 — thay V26-40): cả trường quay (60% trên) lẫn bảng câu hỏi (40% dưới) theo tông xanh navy /
+  xanh dương của bộ ảnh tham khảo; bảng màu cụ thể thuộc `docs/design/DESIGN.md` S25, không phải hành vi của spec.
+- Trợ giúp khác ngoài "50:50" và "Bỏ qua câu hỏi"; dùng một trợ giúp quá một lần mỗi lượt; thay câu đã bỏ qua bằng câu
+  khác hay kéo dài lượt quá 20 câu; tạm dừng đồng hồ khi hộp "Trợ giúp" đang mở; phím tắt riêng cho trợ giúp.
 - Giới hạn xu thắng, xu cược hay số lượt mỗi ngày và mọi biện pháp hạn chế lạm phát xu (Q-2: chấp nhận "không giới hạn",
   theo dõi 8 tuần theo §2, xem lại luật khi vượt ngưỡng).
 - Chọn tên chính thức của trò chơi (việc của người duyệt / pháp lý trước khi lên production — §10); spec chỉ yêu cầu đổi
@@ -424,7 +481,10 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 Quyết định của stakeholder được dùng: D1 (workspace riêng của mỗi GV), V14-1 / V15 (Tự học chỉ cho HV, không cần lớp,
 riêng tư, không vào xếp hạng hay dashboard), V26-19 / V26-33 (nhân vật chibi của 011), V26-25 / V26-28 / V26-33 (ví xu,
 "Lịch sử xu", S22 của 017), **V26-34** (2026-11-04: module 018, bốn quyết định của người dùng và năm câu trả lời làm rõ
-— §12).
+— §12), V26-35 – V26-39 (trường quay — chỉ trình bày, không đổi AC), **V26-36 / V26-41** (màu xanh navy / xanh dương của
+bộ ảnh tham khảo cho cả trường quay và bảng câu hỏi; V26-40 bị thay thế), **V26-43** (2026-11-04: nút "Trợ giúp" + hộp
+"Trợ giúp", trợ giúp mới "Bỏ qua câu hỏi", bảng câu hỏi trải hết chiều rộng từ 1024 px — REQ-16, REQ-17, AC-6.5, §12
+Session 2026-11-04 (V26-43)).
 
 Quyết định của người dùng khi làm rõ (§12 Session 2026-11-04 (clarify)): tên "AI là triệu phú" là tên tạm; chấp nhận cược
 không giới hạn và theo dõi kinh tế xu 8 tuần (§2); lượt bỏ dở thua sau 60 phút liên tục không thao tác (AC-11.5,
@@ -463,6 +523,12 @@ Phụ thuộc module:
     dịch xu": hai loại mới; NFR-4 / NFR-5 (đồng thời, chống giả mạo) tính cả cược và tiền thắng.
   - **`specs/modules.json`**: đăng ký 018 với màn hình S25 (đã làm cùng spec này).
   - **Prototype** `specs/screen-flow-design.html` chưa có S25 và các chuỗi giao diện của 018 — khi lệch, spec này là chuẩn.
+- **Tác động của 019 "Giải trí" (V26-44, 2026-11-04):** bản đồ làng S26 thay S22 làm lối vào các trò chơi; mọi lối mở
+  S22 (kể cả "Thoát" của AC-1.7, "Về Trò chơi" của AC-3.6 và AC-10.6) mở S26 (019); vào 018 bằng: S26 → mục "AI là
+  triệu phú" → sảnh chờ S27 → "Vào chơi" → S25 theo AC-1.2 (thể lệ, đặt cược và chọn cấp HSK vẫn ở S25). AC-1.1 và
+  AC-1.6 (nút và nhãn "Đang chơi dở" trên S22) được thay bằng mục trên bản đồ và nhãn của 019; câu chữ của AC-1.1,
+  AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6 sửa theo ở lần đổi spec 018 kế tiếp — không sửa trong lần đổi V26-43 này vì 018
+  đang được xây dựng; khi lệch, 019 là chuẩn cho lối vào.
 - Mã màn hình S25 là mã S kế tiếp còn trống (S21 đã dùng rồi bỏ ở V26-20 / V26-23, không dùng lại; S22 – S24 thuộc 017).
 - Trường quay 3D khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được trạng thái lượt (câu, đáp
   án, đồng hồ, lời thoại MC dưới dạng chữ — AC-14.2) và cách điều khiển thời gian của hệ thống khi kiểm thử hết giờ và
@@ -470,7 +536,7 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-11-04). Các câu đã đóng qua `/sdd-clarify 018` (chi tiết ở §12 Session 2026-11-04 (clarify)):
+Không còn câu hỏi mở (2026-11-04, cả sau thay đổi V26-43). Các câu đã đóng qua `/sdd-clarify 018` (chi tiết ở §12 Session 2026-11-04 (clarify)):
 
 - Q-1 (§1, tên / nhãn hiệu) — đã đóng: "AI là triệu phú" là tên tạm cho xây dựng và QA; tên chính thức chốt trước khi lên
   production (điều kiện phát hành ở §10); đổi tên không làm sai "Lịch sử xu" (AC-12.6).
@@ -529,3 +595,25 @@ giả định.
 - Q: Rời đi giữa lượt — khi nào lượt bị xử thua? → A: "60 phút từ thao tác cuối": lượt chỉ thua (xu cược giữ lại, không hoàn) sau 60 phút liên tục không có thao tác nào của HV trong lượt — thao tác là đặt cược, trả lời, dùng "50:50", "Câu tiếp", hoặc mở / mở lại S25 khi đang có lượt; đồng hồ của câu đang hỏi vẫn chạy ở hệ thống khi HV vắng mặt (hết giờ = sai, như trước) nên rời đi không giúp tra đáp án. Thay mốc "60 phút kể từ lúc đặt cược" (AC-11.3, AC-11.5 viết lại; AC-11.8 mới; AC-15.4, §7 thể lệ bước 8 và lời thoại MC, §8, NFR-10, §10 cập nhật) (source: user canh via /sdd-clarify)
 - Q: Thể lệ 8 bước phải đi lại khi nào? → A: "Mỗi lần mở trò chơi": xác nhận giả định — đi hết 8 bước mỗi lần mở S25 khi không có lượt đang diễn ra, không bỏ qua; "Chơi lại" từ bảng "Kết quả" mở thẳng bảng "Đặt cược" (kèm "Xem lại thể lệ") (AC-1.2, AC-2.4, AC-2.6, AC-10.6 không đổi) (source: user canh via /sdd-clarify)
 - Q: Nguồn câu hỏi? → A: "Tự chọn cấp": xác nhận giả định — HV chọn bất kỳ cấp HSK nào có ≥ 20 mục từ vựng "Đã xuất bản"; lượt gồm 20 từ của cấp đó; câu "Nghe → Chữ Hán" chỉ khi âm thanh bật và từ có âm thanh (AC-3.2, REQ-5 không đổi) (source: user canh via /sdd-clarify)
+
+### Session 2026-11-04 (V26-43)
+
+Yêu cầu thay đổi của người dùng (canh, 2026-11-04, qua orchestrator; spec từ `implementing` về `draft` để sửa, chờ duyệt
+lại). Quyết định V26-43 trong `docs/steering/decisions.md`.
+
+Quyết định của người dùng:
+
+- Q: Trợ giúp hiển thị và dùng thế nào? → A: Nút "Trợ giúp" ở góc trên bên phải của bảng câu hỏi (40% dưới); chọn nút mở hộp liệt kê các trợ giúp với tên, một dòng mô tả và trạng thái còn / đã dùng; HV dùng trợ giúp ngay trong hộp đó. "50:50" chuyển vào hộp, vẫn một lần mỗi lượt (AC-7.1, REQ-9 viết lại AC-9.1, AC-9.3; REQ-16 mới) (source: stakeholder)
+- Q: Trợ giúp mới? → A: "Bỏ qua câu hỏi", một lần mỗi lượt. Câu bị bỏ qua không được thay; không tính đúng, không tính sai; lượt vẫn hiển thị 20 câu nên nhiều nhất 19 câu được chấm; thắng vẫn cần ≥ 18 câu đúng (→ 3 × cược); câu sai thứ 3 vẫn thua mất cược. Không dùng được sau khi câu đã được trả lời / chấm hay đã hết giờ; dùng thì câu kết thúc ngay và sang câu sau bằng "Câu tiếp" như thường. Bảng "Kết quả" / "Ôn lại từ trong lượt" ghi câu đó là "Bỏ qua". Hệ thống quyết định (chấm ở hệ thống, gửi lại không dùng hai lần) (REQ-17 mới; AC-7.5, AC-8.4, AC-10.2, AC-10.5, AC-11.8 viết lại; AC-10.7 mới; §7 thể lệ bước 7, lời thoại MC, bảng "Trợ giúp") (source: stakeholder)
+- Q: Màu sắc và bố cục? → A: Trường quay **và** bảng câu hỏi dùng tông xanh navy / xanh dương của bộ ảnh tham khảo (V26-36, V26-41; V26-40 bị thay thế) — §1, §9 viết lại (logo, chữ tên, âm nhạc vẫn không sao chép); trên máy tính (từ 1024 px) bảng câu hỏi trải hết chiều rộng, không có cột hẹp ở giữa (AC-6.5 mới, NFR-8) (source: stakeholder)
+
+Giả định (người duyệt có thể sửa khi duyệt lại):
+
+- Q: Đồng hồ khi hộp "Trợ giúp" đang mở? → A: Vẫn chạy, không dừng, không cộng giờ, thời gian còn lại vẫn nhìn thấy; về 0 thì hộp đóng và câu hết giờ (AC-16.3, AC-16.5) (source: assumption — giống "50:50" (AC-9.2) và "Dừng chơi" (AC-11.1); mở hộp để "câu giờ" sẽ thành cách gian lận thời gian)
+- Q: Hai trợ giúp trong cùng một lượt, cùng một câu? → A: Được dùng cả hai trong một lượt, kể cả ở cùng một câu theo thứ tự "50:50" rồi "Bỏ qua câu hỏi"; "50:50" đã dùng ở câu bị bỏ qua vẫn tính là đã dùng (AC-17.1) (source: assumption — người dùng đề xuất; mỗi trợ giúp có giới hạn riêng nên không cần luật chặn thêm)
+- Q: Bỏ qua 1 câu và sai 2 câu (17 câu đúng) — kết thúc thế nào? → A: Không thua giữa chừng vì luật thua ngay chỉ áp dụng cho câu sai thứ 3; lượt chạy tới câu 20 rồi kết thúc là **thua** (ít hơn 18 câu đúng), mất cược, không có giao dịch mới (AC-10.7) (source: assumption — hệ quả trực tiếp của "thắng cần ≥ 18 câu đúng"; không thêm luật kết thúc sớm mà người dùng chưa nêu). **Lưu ý cho người duyệt:** với luật đã chốt, "Bỏ qua câu hỏi" làm giảm số câu đúng tối đa đi 1 giống như một câu sai, nên không làm tăng khả năng thắng so với đoán một đáp án; giá trị của nó là không bị tính vào luật "sai câu thứ 3" và được xem đáp án đúng để học. Nếu muốn trợ giúp này có lợi thật, cần một quyết định khác (ví dụ thay câu, hoặc hạ ngưỡng thắng khi đã bỏ qua) qua thay đổi spec.
+- Q: Bỏ qua có hiện đáp án đúng không? → A: Có — câu bỏ qua hiển thị đáp án đúng và dòng từ như câu hết giờ (AC-17.1); câu đã kết thúc nên không vi phạm AC-8.1 (source: assumption — trò chơi là luyện từ vựng; giống hành vi hết giờ AC-7.4)
+- Q: Nút "Trợ giúp" khi câu đã được chấm? → A: Vẫn hiển thị, hộp mở được để xem trạng thái nhưng mọi mục không chọn được, kèm dòng giải thích (AC-16.4); không có nút trên bảng "Thể lệ", "Đặt cược", "Kết quả" (AC-16.1) (source: assumption — HV luôn xem được mình còn trợ giúp nào; tránh nút bấm không có tác dụng ngoài câu hỏi)
+- Q: Thứ tự trong "Ôn lại từ trong lượt"? → A: Từ sai trước (nhãn "Sai"), rồi từ bỏ qua (nhãn "Bỏ qua"), rồi từ đúng (AC-10.5) (source: assumption — giữ nguyên ưu tiên "từ sai trước" của AC-10.5)
+- Q: Câu chữ mới? → A: Thể lệ bước 7 đổi tiêu đề thành "Trợ giúp" và nội dung mới (§7, vẫn 8 bước); lời thoại MC "Chúng ta bỏ qua câu này. Đáp án đúng là {chữ cái}."; mô tả hai trợ giúp trong bảng "Trợ giúp" (§7); thông báo lỗi "Chưa bỏ qua được câu hỏi. Vui lòng thử lại." (AC-17.6) (source: assumption — cùng giọng văn với các câu chữ đã có của 018)
+- Q: Lối vào khi 019 thay S22? → A: Ghi tác động ở §10; câu chữ AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6 sửa ở lần đổi spec 018 kế tiếp; trong lúc đó mọi lối mở S22 dẫn tới S26 theo 019 (source: assumption — không mở rộng lần đổi V26-43 ra ngoài yêu cầu khi 018 đang được xây dựng)

@@ -1,0 +1,374 @@
+---
+id: 019
+slug: entertainment-village-map
+title: Giải trí — bản đồ làng 3D và sảnh chờ
+status: clarified
+branch: feat/019-entertainment-village-map
+created: 2026-11-04
+updated: 2026-11-04
+approved_by:
+approved_at:
+---
+
+# Entertainment Village Map and Game Lobbies (Giải trí — bản đồ làng 3D và sảnh chờ)
+
+<!--
+SPEC = WHAT the system must do and WHY. Never HOW: no frameworks, tables, endpoints, class names.
+Audience: product owner, QA, and the agents downstream. Every statement must be testable.
+
+Machine-checked format (sdd check):
+- Requirement heading:  ### REQ-<n>: <title>
+- Acceptance criterion: - AC-<n>.<m>: <EARS sentence>      (n = parent REQ number)
+- Non-functional:       - NFR-<n>: <category>: <measurable target with a number>
+- EARS keywords stay in ENGLISH UPPERCASE even when the prose is in another language:
+    Ubiquitous  THE SYSTEM SHALL <response>
+    Event       WHEN <trigger> THE SYSTEM SHALL <response>
+    State       WHILE <state> THE SYSTEM SHALL <response>
+    Unwanted    IF <condition> THEN THE SYSTEM SHALL <response>
+    Optional    WHERE <feature is included> THE SYSTEM SHALL <response>
+- Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
+- Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
+-->
+
+## 1. Summary
+
+Từ V26-25 / V26-34 Học viên (HV) có hai trò chơi trong khu Tự học — trò chạy 3D (017, S23) và "AI là triệu phú" (018,
+S25) — cùng Cửa hàng 3D (017, S24), nhưng lối vào là trang danh sách nút **S22 "Trò chơi"** nằm sâu trong thẻ "Trò chơi"
+của S13. Stakeholder (canh, 2026-11-04) muốn một khu **"Giải trí"** có lối vào riêng và sinh động hơn, chỗ để thêm trò
+chơi sau này.
+
+Module 019 thêm mục **"Giải trí"** vào thanh tab (thanh điều hướng) của HV. Chọn mục này mở **S26 "Giải trí"** toàn cửa
+sổ (không thanh tab / thanh bên, nút "Quay lại"): một **bản đồ 3D hình ngôi làng** kiểu chibi, low-poly, màu pastel —
+đường đi uốn lượn, sông / suối có bờ đá, cây thông, cây tròn, cây lá cam, nhà gỗ mái đỏ, các mảng đảo cỏ nổi. Trên bản
+đồ là các **công trình**, mỗi công trình mang **tên lơ lửng phía trên**: trò chạy (017), "AI là triệu phú" (018), **Cửa
+hàng** (017 — mở thẳng S24) và vài công trình khóa **"Sắp ra mắt"**. HV kéo để di chuyển, chụm / cuộn để phóng to thu
+nhỏ, chạm để chọn; danh sách tương đương dùng được bằng bàn phím và trình đọc màn hình. Góc bản đồ có **số dư xu** và
+**"Lịch sử xu"** (017). Chọn một trò chơi hiển thị **màn hình đang tải** kèm tên trò chơi rồi mở **sảnh chờ S27**: bên
+trái nhân vật chibi của HV (011) đứng chờ, bên phải bảng gồm tên, mô tả ngắn, số dư, cài đặt và nút **"Vào chơi"**. Bản
+đồ **thay S22** làm lối vào các trò chơi. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) không thấy, không vào xếp
+hạng lớp hay dashboard.
+
+## 2. Goals & Success Metrics
+
+| Goal | Metric | Target |
+|------|--------|--------|
+| Lối vào trò chơi dễ thấy hơn | Tỷ lệ HV đã kích hoạt mở S26 ít nhất một lần trong 30 ngày sau phát hành | ≥ 50% |
+| Bản đồ dẫn tới chơi thật | Tỷ lệ lần mở S26 có ít nhất một lần chọn "Vào chơi" hoặc mở Cửa hàng trong cùng lần mở | ≥ 60% |
+| Không đánh mất người dùng cũ của S22 | Số lượt bắt đầu trò chạy + lượt 018 mỗi tuần trong 4 tuần sau phát hành so với 4 tuần trước | ≥ 100% |
+| Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây của bản đồ 3D trên thiết bị tham chiếu của 017 | ≥ 30 (NFR-2) |
+| Không ai bị loại | Tỷ lệ chức năng của S26 / S27 dùng được bằng bàn phím, trình đọc màn hình và bản 2D | 100% (NFR-6, AC-11.1 – AC-11.4) |
+| Riêng tư | Số trường số dư, giao dịch hay lượt chơi của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-7) |
+
+## 3. Actors & Context
+
+- **Học viên (HV)** — mọi HV đã kích hoạt, không bị khóa của workspace (001), không cần thuộc lớp nào (V15). Dùng điện
+  thoại là chính (360–430 px, cầm dọc), trên máy tính dùng chuột / bàn phím. Hiện vào trò chơi qua S13 → thẻ "Trò chơi"
+  → S22 (017); có ví xu và "Lịch sử xu" (017), nhân vật chibi (011).
+- **Giáo viên (GV)** — chủ workspace (D1). **Không dùng và không thấy** khu Giải trí (như mọi phần Tự học); không cấu
+  hình bản đồ hay công trình. GV vẫn đặt giá Cửa hàng ở T28 (017) và quản lý từ vựng Kho tự học (016) mà các trò chơi dùng.
+- **Hệ thống** — hiển thị bản đồ, công trình, số dư; mở sảnh chờ và trò chơi theo luật của module sở hữu trò chơi.
+- **Module 017** — sở hữu trò chạy (S23), Cửa hàng (S24), ví xu, "Lịch sử xu", giới hạn xu ngày và trang S22 (bị thay).
+- **Module 018** — sở hữu "AI là triệu phú" (S25): thể lệ, chọn cấp HSK, đặt cược, lượt chơi, nhãn "Đang chơi dở".
+- **Module 011** — nhân vật chibi của HV (đã lưu với trang bị đang mặc, hoặc mặc định) vẽ trên S27.
+
+## 4. User Stories
+
+- US-1 (P1): Là HV, tôi muốn chạm mục "Giải trí" trên thanh tab để mở một bản đồ làng 3D toàn màn hình có các trò chơi,
+  để tìm và chọn trò chơi một cách vui hơn.
+  - Why this priority: là lối vào mới của mọi trò chơi; thiếu nó các trò chơi không còn lối vào (S22 bị thay).
+  - Independent test: HV Trần Minh Anh (500 xu) chạm "Giải trí" → S26 toàn cửa sổ, không có thanh tab; thấy bản đồ làng
+    với các công trình "Chạy cùng chibi", "AI là triệu phú", "Cửa hàng" và 3 công trình "Sắp ra mắt", tên lơ lửng trên
+    từng công trình; góc trên bên phải "500 xu" và "Lịch sử xu"; "Quay lại" → về màn hình trước.
+- US-2 (P1): Là HV, tôi muốn chọn một trò chơi trên bản đồ, thấy màn hình đang tải rồi vào sảnh chờ có nhân vật của tôi,
+  chỉnh cài đặt và bấm "Vào chơi", để bắt đầu chơi đúng cách tôi muốn.
+  - Why this priority: lõi của yêu cầu; nối bản đồ với trò chơi.
+  - Independent test: S26 → chạm "Chạy cùng chibi" → "Đang tải Chạy cùng chibi…" → S27: bên trái nhân vật của Minh Anh
+    đứng đung đưa, bên phải "Chạy cùng chibi", mô tả, "500 xu", "Cấp HSK", "Chế độ chơi", "Âm thanh", "Vào chơi" → chọn
+    "HSK 2", "Chế độ đơn giản" → "Vào chơi" → S23 Chế độ đơn giản HSK 2. Làm lại với "AI là triệu phú" → "Vào chơi" →
+    S25 bảng "Thể lệ" bước 1/8.
+- US-3 (P1): Là HV, tôi muốn mở Cửa hàng ngay từ công trình "Cửa hàng" trên bản đồ, để mua trang bị không qua sảnh chờ.
+  - Why this priority: Cửa hàng là nơi tiêu xu; S22 từng có nút "Cửa hàng".
+  - Independent test: S26 → chạm "Cửa hàng" → S24 toàn cửa sổ (không có màn hình đang tải hay sảnh chờ) → "Quay lại" →
+    S26.
+- US-4 (P1): Là HV, tôi muốn khu Giải trí của tôi riêng tư và GV không thấy, như mọi phần Tự học.
+  - Why this priority: quy tắc Tự học (V15) và cô lập workspace (D1).
+  - Independent test: GV đăng nhập → thanh bên không có "Giải trí"; GV mở đường dẫn S26 hoặc S27 → A05.
+- US-5 (P2): Là HV, tôi muốn kéo, phóng to và thu nhỏ bản đồ để ngắm làng và chạm đúng công trình trên điện thoại.
+  - Why this priority: tạo cảm giác "bản đồ"; mọi công trình đã nhìn thấy ở góc nhìn đầu nên không chặn việc chơi.
+  - Independent test: kéo bản đồ sang trái → bản đồ dịch theo nhưng không kéo ra khỏi mép; chụm hai ngón → phóng to tới
+    giới hạn; kéo bắt đầu trên công trình "Cửa hàng" → không mở Cửa hàng.
+- US-6 (P2): Là HV, tôi muốn thấy ngay trên bản đồ tôi có bao nhiêu xu, xem "Lịch sử xu" và biết tôi còn lượt "AI là
+  triệu phú" đang chơi dở.
+  - Why this priority: thông tin S22 cũ; giúp quay lại lượt cược đang chạy.
+  - Independent test: Minh Anh có lượt 018 đang diễn ra → công trình "AI là triệu phú" có nhãn "Đang chơi dở"; "Lịch sử
+    xu" → danh sách giao dịch của 017.
+- US-7 (P2): Là HV dùng điện thoại yếu, bật giảm chuyển động, dùng bàn phím hoặc trình đọc màn hình, tôi muốn dùng đủ
+  mọi chức năng của bản đồ và sảnh chờ mà không cần hình 3D.
+  - Why this priority: không loại HV nào; 3D là trang trí.
+  - Independent test: trình duyệt tắt 3D → S26 hiển thị "Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được
+    đầy đủ." và lưới thẻ các công trình; Tab tới "AI là triệu phú", Enter → sảnh chờ với nhân vật 2D → "Vào chơi".
+
+## 5. Functional Requirements
+
+### REQ-1: Navigation tab and full-window map — Mục "Giải trí" và bản đồ toàn cửa sổ (S26)
+
+<!-- Story: US-1 · Priority: P1 · Screens: thanh tab HV, S26, S01 -->
+
+- AC-1.1: THE SYSTEM SHALL hiển thị mục "Giải trí" ngay sau mục "Tự học" trên thanh tab (và thanh bên, nếu có) của HV ở mọi màn hình HV có thanh tab hoặc thanh bên của HV.
+- AC-1.2: WHEN HV chọn "Giải trí" THE SYSTEM SHALL mở S26 "Giải trí" ở chế độ toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng "Cửa hàng" — với tiêu đề "Giải trí" và nút "Quay lại" ở góc trên bên trái.
+- AC-1.3: WHEN HV chọn "Quay lại" trên S26 THE SYSTEM SHALL đưa HV về màn hình HV đã mở S26, hoặc về S01 khi S26 được mở trực tiếp mà không qua màn hình nào khác của ứng dụng.
+- AC-1.4: THE SYSTEM SHALL không hiển thị mục "Giải trí" trên thanh bên của GV, trên bất kỳ màn hình GV nào hay trên A01 – A05.
+
+### REQ-2: Access and privacy — Quyền truy cập và riêng tư
+
+<!-- Story: US-4 · Priority: P1 · Screens: S26, S27, A01, A05, T01, T23–T28 -->
+
+- AC-2.1: THE SYSTEM SHALL cho mọi tài khoản HV đã kích hoạt và không bị khóa dùng S26 và S27 với cùng chức năng, không đòi hỏi thuộc lớp nào và không phụ thuộc lớp, giáo trình hay trạng thái lớp.
+- AC-2.2: IF người chưa đăng nhập mở S26 hoặc S27 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL chuyển đến A01 và, sau khi đăng nhập thành công bằng tài khoản HV, mở lại đúng màn hình đã yêu cầu.
+- AC-2.3: IF tài khoản GV mở S26 hoặc S27 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu." và không hiển thị số dư, công trình hay sảnh chờ nào.
+- AC-2.4: IF HV mở sảnh chờ S27 của một trò chơi không có trong bảng "Công trình trên bản đồ" (§7), của một công trình "Sắp ra mắt" hay của Cửa hàng THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu."
+- AC-2.5: THE SYSTEM SHALL chỉ hiển thị trên S26 và S27 số dư, "Lịch sử xu", nhãn "Đang chơi dở" và nhân vật của chính HV đang đăng nhập, và không hiển thị việc dùng S26 / S27 của HV trên bất kỳ màn hình GV nào, trên S09, S12, trong Điểm xếp hạng (008) hay dashboard (009).
+
+### REQ-3: Replacing S22 as the entrance — Bản đồ thay trang "Trò chơi" S22
+
+<!-- Story: US-1, US-6 · Priority: P1 · Screens: S13 (012), S22 (017), S26, S27 -->
+
+- AC-3.1: WHEN HV chọn thẻ "Trò chơi" trên S13 "Tự học" THE SYSTEM SHALL mở S26 "Giải trí" theo AC-1.2.
+- AC-3.2: WHEN bất kỳ lối nào khác mở S22 "Trò chơi" — "Về Trò chơi" trên bảng "Kết thúc lượt" (017), "Thoát" hoặc "Về Trò chơi" trên S25 (018), "Quay lại" của S24 khi S24 được mở trực tiếp (017), đường dẫn trực tiếp hay đã lưu tới S22 — THE SYSTEM SHALL mở S26 thay cho S22.
+- AC-3.3: THE SYSTEM SHALL không còn hiển thị trang S22 cho HV và cung cấp mọi chức năng của S22 ở chỗ mới: số dư và "Lịch sử xu" trên S26 (REQ-6), Cửa hàng là công trình trên S26 (AC-7.4), "Cấp HSK", "Hôm nay: {x}/{giới hạn} xu", "Kỷ lục", "Cách chơi", "Chơi" và "Chế độ đơn giản" trên sảnh chờ của trò chạy (REQ-9), lối vào và nhãn "Đang chơi dở" của AI là triệu phú trên S26 (AC-4.4) và sảnh chờ của nó (REQ-10).
+
+### REQ-4: Village map — Bản đồ làng (S26)
+
+<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 -->
+
+- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình ngôi làng kiểu chibi màu pastel, nhìn chéo từ trên xuống, gồm đường đi uốn lượn, sông hoặc suối có bờ đá, cây, nhà gỗ nhỏ và các công trình của bảng "Công trình trên bản đồ" (§7).
+- AC-4.2: THE SYSTEM SHALL hiển thị mỗi công trình của bảng "Công trình trên bản đồ" (§7) đúng một lần, ở cùng một vị trí trên bản đồ cho mọi HV và mọi workspace, với tên của công trình lơ lửng ngay phía trên nó.
+- AC-4.3: WHEN S26 mở THE SYSTEM SHALL hiển thị bản đồ ở góc nhìn ban đầu trong đó mọi công trình và tên của chúng nằm trọn trong cửa sổ mà không cần kéo hay phóng to.
+- AC-4.4: WHILE HV có một lượt AI là triệu phú đang diễn ra (018) THE SYSTEM SHALL hiển thị nhãn "Đang chơi dở" cạnh tên lơ lửng của công trình "AI là triệu phú" trên S26.
+- AC-4.5: WHILE HV đang chọn (di chuột qua trên máy tính) hoặc đặt tiêu điểm vào một công trình THE SYSTEM SHALL làm nổi bật công trình đó bằng một viền hoặc vầng sáng nhìn thấy được.
+
+### REQ-5: Map navigation — Kéo, phóng to, thu nhỏ và chọn công trình
+
+<!-- Story: US-5 · Priority: P2 (AC-5.4, AC-5.5: P1) · Screens: S26 -->
+
+- AC-5.1: WHEN HV kéo bản đồ (một ngón tay hoặc giữ chuột) THE SYSTEM SHALL dịch bản đồ theo hướng kéo và dừng tại giới hạn để phần nằm ngoài mép bản đồ không bao giờ chiếm quá 10% chiều rộng hoặc chiều cao cửa sổ.
+- AC-5.2: WHEN HV chụm / mở hai ngón tay, cuộn bánh xe chuột trên bản đồ, hoặc chọn nút "Phóng to" / "Thu nhỏ" THE SYSTEM SHALL phóng to hoặc thu nhỏ bản đồ trong khoảng từ mức thấy toàn bộ bản đồ (nhỏ nhất) tới 3 lần mức đó (lớn nhất), không vượt quá hai giới hạn này.
+- AC-5.3: THE SYSTEM SHALL hiển thị trên S26 nút "Phóng to" và "Thu nhỏ", tắt "Phóng to" ở mức lớn nhất và tắt "Thu nhỏ" ở mức nhỏ nhất.
+- AC-5.4: WHEN HV chạm hoặc nhấp một công trình mà không kéo quá 10 px THE SYSTEM SHALL thực hiện hành động của công trình đó theo bảng "Công trình trên bản đồ" (§7).
+- AC-5.5: IF HV bắt đầu kéo hoặc chụm trên một công trình và di chuyển quá 10 px THEN THE SYSTEM SHALL chỉ dịch hoặc phóng to thu nhỏ bản đồ và không thực hiện hành động của công trình đó.
+
+### REQ-6: Coins on the map — Số dư xu và "Lịch sử xu" trên bản đồ
+
+<!-- Story: US-6 · Priority: P1 (AC-6.3: P2) · Screens: S26, S23, S24, S25 -->
+
+- AC-6.1: WHILE S26 đang mở THE SYSTEM SHALL hiển thị ở góc trên bên phải số dư ví của HV dạng "{n} xu" với dấu chấm phân cách hàng nghìn (017) và nút "Lịch sử xu".
+- AC-6.2: WHEN HV chọn "Lịch sử xu" trên S26 THE SYSTEM SHALL hiển thị "Lịch sử xu" với nội dung và quy tắc của 017 (tối đa 100 giao dịch gần nhất, mới nhất trước, hoặc "Chưa có giao dịch nào. Chơi một lượt để nhận xu đầu tiên.") đè lên bản đồ, và khi đóng thì trở lại S26 ở cùng góc nhìn.
+- AC-6.3: WHEN HV quay lại S26 từ S23, S24 hoặc S25 sau khi số dư thay đổi THE SYSTEM SHALL hiển thị số dư mới trên S26 ngay khi S26 hiển thị.
+- AC-6.4: IF không tải được số dư THEN THE SYSTEM SHALL hiển thị ở góc đó "Không tải được số dư." kèm nút "Thử lại", không hiển thị số 0 thay thế, và vẫn cho kéo, phóng to thu nhỏ và chọn mọi công trình.
+
+### REQ-7: Selecting an item and loading — Chọn công trình và màn hình đang tải
+
+<!-- Story: US-2, US-3 · Priority: P1 (AC-7.5: P2) · Screens: S26, S27, S24 -->
+
+- AC-7.1: WHEN HV chọn công trình "Chạy cùng chibi" hoặc "AI là triệu phú" THE SYSTEM SHALL trong 100 ms hiển thị màn hình đang tải toàn cửa sổ gồm dòng "Đang tải {tên trò chơi}…" và một chỉ báo tiến trình, trong ít nhất 600 ms và cho tới khi sảnh chờ S27 của trò chơi đó sẵn sàng, rồi mở S27 của trò chơi đó.
+- AC-7.2: IF sảnh chờ của trò chơi không tải được (mất kết nối, lỗi hệ thống) hoặc chưa sẵn sàng sau 15 giây THEN THE SYSTEM SHALL thay màn hình đang tải bằng dòng "Không tải được {tên trò chơi}. Vui lòng thử lại." kèm nút "Thử lại" (tải lại theo AC-7.1) và "Quay lại bản đồ" (mở S26).
+- AC-7.3: WHILE màn hình đang tải hiển thị THE SYSTEM SHALL bỏ qua mọi lần chọn công trình khác cho tới khi sảnh chờ mở hoặc HV chọn "Quay lại bản đồ".
+- AC-7.4: WHEN HV chọn công trình "Cửa hàng" THE SYSTEM SHALL mở S24 "Cửa hàng" (017) toàn cửa sổ ngay, không qua màn hình đang tải hay sảnh chờ, và "Quay lại" của S24 đưa HV về S26.
+- AC-7.5: WHEN HV chọn một công trình "Sắp ra mắt" THE SYSTEM SHALL không mở màn hình nào, giữ nguyên góc nhìn và hiển thị gần công trình đó (và thông báo cho trình đọc màn hình) dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." trong ít nhất 3 giây hoặc tới thao tác kế tiếp của HV.
+
+### REQ-8: Game lobby — Sảnh chờ (S27)
+
+<!-- Story: US-2 · Priority: P1 (AC-8.6: P2) · Screens: S27, S26, S10 (011) -->
+
+- AC-8.1: WHEN sảnh chờ S27 của một trò chơi mở THE SYSTEM SHALL hiển thị toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng — một vùng nhân vật và một bảng gồm tên trò chơi, mô tả ngắn của bảng "Công trình trên bản đồ" (§7), số dư "{n} xu", phần "Cài đặt" của trò chơi (REQ-9, REQ-10), nút "Vào chơi" và nút "Quay lại bản đồ".
+- AC-8.2: WHILE S27 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trong vùng nhân vật nhân vật chibi 3D của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) đang đứng và lặp một chuyển động chờ.
+- AC-8.3: WHILE S27 hiển thị trong cửa sổ rộng từ 1024 px THE SYSTEM SHALL đặt vùng nhân vật bên trái và bảng bên phải cạnh nhau, cùng trải hết chiều rộng cửa sổ thay vì gói trong một cột hẹp ở giữa.
+- AC-8.4: WHILE S27 hiển thị trong cửa sổ hẹp hơn 1024 px THE SYSTEM SHALL đặt vùng nhân vật phía trên và bảng phía dưới.
+- AC-8.5: WHEN HV chọn "Quay lại bản đồ" hoặc dùng thao tác quay lại của trình duyệt / điện thoại trên S27 THE SYSTEM SHALL mở S26 và đặt tiêu điểm vào công trình của trò chơi đó.
+- AC-8.6: THE SYSTEM SHALL hiển thị trong phần "Cài đặt" của mọi sảnh chờ công tắc "Âm thanh" mang lựa chọn âm thanh của chính trò chơi đó trên thiết bị (tắt khi HV chưa từng bật trên thiết bị), áp dụng ngay khi đổi và giữ lựa chọn cho các lần mở sảnh chờ và trò chơi sau trên thiết bị đó.
+- AC-8.7: IF không tải được thông tin của sảnh chờ (số dư hoặc cài đặt cần tải) sau khi sảnh chờ đã mở THEN THE SYSTEM SHALL hiển thị "Không tải được thông tin trò chơi. Vui lòng thử lại." kèm nút "Thử lại", không hiển thị số 0 thay thế và tắt "Vào chơi" cho tới khi tải được.
+
+### REQ-9: Runner lobby — Sảnh chờ trò chạy (017)
+
+<!-- Story: US-2 · Priority: P1 · Screens: S27, S23 (017) -->
+
+- AC-9.1: WHEN sảnh chờ của "Chạy cùng chibi" mở THE SYSTEM SHALL hiển thị thêm dòng "Hôm nay: {x}/{giới hạn} xu", dòng "Kỷ lục: {d} m" (hoặc "Kỷ lục: chưa có"), nút "Cách chơi" (mở bảng "Cách chơi" của 017) và trong "Cài đặt" ô chọn "Cấp HSK" theo đúng quy tắc liệt kê, chọn sẵn và "Chưa đủ từ" của 017 cùng lựa chọn "Chế độ chơi" gồm "3D" và "Chế độ đơn giản".
+- AC-9.2: THE SYSTEM SHALL chọn sẵn trong "Chế độ chơi" lựa chọn HV dùng lần trước trên thiết bị đó, hoặc "3D" khi HV chưa chọn lần nào và thiết bị hiển thị được hình 3D.
+- AC-9.3: WHEN HV chọn "Vào chơi" trong sảnh chờ của "Chạy cùng chibi" THE SYSTEM SHALL bắt đầu một lượt ở cấp HSK và chế độ đã chọn đúng như nút "Chơi" ("3D") hoặc "Chế độ đơn giản" của 017, mở S23 theo 017 và áp dụng mọi quy tắc bắt đầu lượt của 017.
+- AC-9.4: IF thiết bị không hiển thị được hình 3D THEN THE SYSTEM SHALL tắt lựa chọn "3D", chọn sẵn "Chế độ đơn giản" và hiển thị trong sảnh chờ "Thiết bị của bạn không chạy được trò chơi 3D. Hãy dùng Chế độ đơn giản."
+- AC-9.5: IF mọi cấp HSK đều có ít hơn số mục từ vựng "Đã xuất bản" tối thiểu của trò chạy (017) THEN THE SYSTEM SHALL tắt "Vào chơi" và hiển thị trong sảnh chờ "Kho tự học chưa có đủ từ vựng để chơi. Hãy quay lại sau."
+- AC-9.6: IF hệ thống từ chối bắt đầu lượt theo một quy tắc của 017 (ví dụ quá 120 lượt trong 60 phút) THEN THE SYSTEM SHALL giữ HV ở sảnh chờ với cài đặt đã chọn và hiển thị thông báo từ chối của 017.
+
+### REQ-10: AI là triệu phú lobby — Sảnh chờ AI là triệu phú (018)
+
+<!-- Story: US-2, US-6 · Priority: P1 · Screens: S27, S25 (018) -->
+
+- AC-10.1: THE SYSTEM SHALL hiển thị trong "Cài đặt" của sảnh chờ "AI là triệu phú" chỉ công tắc "Âm thanh" (lựa chọn âm thanh của S25 theo 018) và không hiển thị ô chọn cấp HSK, số xu cược hay thể lệ, vì cấp HSK, thể lệ và đặt cược vẫn ở S25.
+- AC-10.2: WHEN HV chọn "Vào chơi" trong sảnh chờ "AI là triệu phú" khi HV không có lượt đang diễn ra THE SYSTEM SHALL mở S25 với bảng "Thể lệ" ở bước 1 như 018 quy định cho lối vào trò chơi.
+- AC-10.3: WHILE HV có một lượt AI là triệu phú đang diễn ra THE SYSTEM SHALL hiển thị trong sảnh chờ "AI là triệu phú" dòng "Bạn có một lượt đang chơi dở."
+- AC-10.4: WHEN HV chọn "Vào chơi" trong sảnh chờ "AI là triệu phú" khi HV có một lượt đang diễn ra THE SYSTEM SHALL mở S25 ở đúng trạng thái hiện tại của lượt đó theo 018, không qua bảng "Thể lệ" hay "Đặt cược".
+
+### REQ-11: Accessibility and fallbacks — Danh sách tương đương, bản 2D và giảm chuyển động
+
+<!-- Story: US-7 · Priority: P2 · Screens: S26, S27 -->
+
+- AC-11.1: THE SYSTEM SHALL cung cấp trên S26 một danh sách tương đương với bản đồ, cùng các công trình và thứ tự của bảng "Công trình trên bản đồ" (§7), trong đó mỗi công trình là một mục chọn được bằng bàn phím (Tab, phím mũi tên, Enter, Space) có tên đọc được gồm tên công trình, mô tả ngắn và nhãn "Sắp ra mắt" hoặc "Đang chơi dở" (nếu có), và chọn một mục thực hiện đúng hành động của công trình đó.
+- AC-11.2: WHILE một mục của danh sách tương đương có tiêu điểm bàn phím THE SYSTEM SHALL làm nổi bật công trình tương ứng theo AC-4.5 và dịch bản đồ (nếu cần) để công trình đó nằm trọn trong cửa sổ.
+- AC-11.3: IF thiết bị không hiển thị được hình 3D, hoặc bản đồ 3D không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị bản 2D của S26 — tiêu đề, nút "Quay lại", số dư và "Lịch sử xu", dòng "Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được đầy đủ." và lưới thẻ các công trình (hình công trình, tên, mô tả ngắn, nhãn) theo thứ tự của §7 — với mọi hành động của AC-5.4 và REQ-7.
+- AC-11.4: IF thiết bị không hiển thị được hình 3D, hoặc nhân vật 3D của sảnh chờ không tải được THEN THE SYSTEM SHALL hiển thị trong vùng nhân vật của S27 hình 2D tĩnh của nhân vật HV và giữ mọi chức năng của sảnh chờ.
+- AC-11.5: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị bản đồ và sảnh chờ không có chuyển động liên tục (nước, cây, công trình và nhân vật đứng yên), chuyển giữa S26, màn hình đang tải và S27 không có hoạt ảnh, và vẫn cho kéo, phóng to thu nhỏ và chọn công trình.
+- AC-11.6: IF bản đồ 3D hoặc nhân vật 3D của sảnh chờ chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục như AC-11.5 cho tới khi HV rời màn hình đó, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
+
+## 6. Non-Functional Requirements
+
+- NFR-1: Performance: S26 hiển thị đầy đủ phần không phải 3D (tiêu đề, "Quay lại", số dư, "Lịch sử xu", danh sách tương đương) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; bản đồ 3D hiển thị p95 ≤ 3 giây và phần còn lại không chờ bản đồ; lần mở S26 đầu tiên tải thêm ≤ 2 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10; bản đồ không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp).
+- NFR-2: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây kéo và phóng to thu nhỏ liên tục; bản đồ bắt đầu phản hồi thao tác kéo, chụm, cuộn p95 ≤ 100 ms.
+- NFR-3: Performance: màn hình đang tải hiển thị p95 ≤ 100 ms sau khi chọn công trình; sảnh chờ S27 mở p95 ≤ 2 giây sau khi chọn công trình trên mạng 4G (≥ 10 Mbps) (kể cả 600 ms tối thiểu của AC-7.1), nhân vật 3D của sảnh chờ hiển thị p95 ≤ 3 giây; S24 bắt đầu hiển thị p95 ≤ 1 giây sau khi chọn "Cửa hàng".
+- NFR-4: Usability: S26 và S27 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi công trình, nút và mục danh sách có vùng chạm ≥ 44×44 px ở góc nhìn ban đầu; chữ của tên lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các tên lơ lửng với nhau và với số dư / nút ở góc nhìn ban đầu ở 360×640 – 430×932 và 1280×720 – 1920×1080.
+- NFR-5: Usability: ở 1024–1920 px vùng nhân vật và bảng của S27 mỗi phần chiếm 40–60% chiều rộng cửa sổ và cùng nhau ≥ 90% chiều rộng cửa sổ; dưới 1024 px vùng nhân vật chiếm 30–50% chiều cao cửa sổ; nút "Vào chơi" nhìn thấy được không cần cuộn ở 360×640 và 1280×720.
+- NFR-6: Accessibility: S26, màn hình đang tải và S27 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7, 4.1.2); 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được; hình 3D được trình đọc màn hình bỏ qua và 100% công trình đọc được qua danh sách tương đương (AC-11.1); khi S26 mở tiêu điểm đặt vào tiêu đề "Giải trí", khi S27 mở tiêu điểm đặt vào tên trò chơi, và khi quay lại S26 từ S27 hay S24 tiêu điểm về công trình đã mở trong 100% lần thử; "Đang tải {tên trò chơi}…" được thông báo cho trình đọc màn hình.
+- NFR-7: Privacy: 0 trường số dư, giao dịch, lượt chơi hay nhân vật của một HV được gửi tới thiết bị của HV khác hoặc của GV qua S26 / S27, kiểm chứng bằng kiểm thử tự động với ít nhất 2 HV ở ít nhất 2 workspace; 100% lần GV mở S26 / S27 trong kiểm thử nhận A05 và 0 màn hình GV hiển thị mục "Giải trí".
+- NFR-8: Reliability: khi tắt 3D, mất ngữ cảnh 3D giữa chừng hoặc lỗi tải bản đồ, bản 2D (AC-11.3, AC-11.4) hiển thị trong ≤ 3 giây ở 100% lần thử, giữ nguyên số dư đã tải và cài đặt đang chọn của sảnh chờ.
+
+## 7. Key Entities
+
+- **Công trình trên bản đồ** — một vị trí cố định trên bản đồ làng (giống nhau cho mọi HV và workspace, không ai sửa
+  được trong ứng dụng): tên lơ lửng, mô tả ngắn, loại (trò chơi / Cửa hàng / sắp ra mắt), hành động khi chọn. Không lưu
+  dữ liệu riêng của HV.
+- **Bảng "Công trình trên bản đồ" (nguyên văn — AC-4.2, AC-5.4, AC-8.1, AC-11.1)** — thứ tự = thứ tự của danh sách
+  tương đương và bản 2D; hình gợi ý chỉ để định hướng thiết kế, không phải tiêu chí kiểm thử:
+
+  | # | Tên lơ lửng | Loại | Mô tả ngắn | Khi chọn | Hình gợi ý |
+  |---|-------------|------|------------|----------|------------|
+  | 1 | Chạy cùng chibi | Trò chơi (017, S23) | Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu. | Màn hình đang tải → S27 (REQ-9) | Đường chạy có cổng vòm và cờ |
+  | 2 | AI là triệu phú | Trò chơi (018, S25) | Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3. | Màn hình đang tải → S27 (REQ-10) | Trường quay nhỏ mái xanh navy có đèn |
+  | 3 | Cửa hàng | Cửa hàng (017, S24) | Mua trang bị cho nhân vật của bạn bằng xu. | Mở S24 ngay (AC-7.4) | Gian hàng gỗ mái che sọc, biển giỏ hàng |
+  | 4 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." (AC-7.5) | Tháp mái tím có ổ khóa |
+  | 5 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Lâu đài nhỏ trên đảo cỏ, có ổ khóa |
+  | 6 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Nhà gỗ trên núi có thang, có ổ khóa |
+
+  Tên "AI là triệu phú" là tên tạm của 018 (018 Q-1): khi 018 đổi tên, tên lơ lửng, mô tả và dòng đang tải đổi theo.
+- **Bản đồ làng** — cảnh tĩnh dựng bằng hình khối đơn giản (không tải mô hình 3D từ ngoài): các mảng đảo cỏ bo tròn có
+  thành đất nâu, đường đi màu kem uốn lượn, sông / suối xanh trong bờ đá, cây thông, cây tán tròn, cây lá cam mùa thu,
+  nhà gỗ mái đỏ, núi pastel ở xa. Ảnh tham khảo của người dùng (bản đồ làng nhìn từ trên xuống; các "đảo nổi" isometric
+  kiểu chibi với lâu đài, tháp mái vảy tím, nhà nhỏ, thang) chỉ để định hướng phong cách, không sao chép.
+- **Sảnh chờ** — trạng thái trước khi vào một trò chơi: trò chơi, cài đặt đang chọn (cấp HSK, chế độ chơi, âm thanh tùy
+  trò chơi). Cài đặt "Chế độ chơi" và "Âm thanh" lưu trên từng thiết bị; "Cấp HSK" theo quy tắc của 017.
+- Tham chiếu (không thuộc module này): ví xu, "Lịch sử xu", giới hạn ngày, trò chạy, Cửa hàng (017); lượt AI là triệu phú
+  và nhãn "Đang chơi dở" (018); nhân vật chibi (011); tài khoản, khóa, xóa (001).
+
+## 8. Edge Cases & Error Handling
+
+- HV mở S26 bằng đường dẫn đã lưu tới S22: mở S26 (AC-3.2). Bấm "Về Trò chơi" sau một lượt chạy hay lượt 018: S26
+  (AC-3.2), tiêu điểm theo NFR-6.
+- Chạm nhanh hai công trình liên tiếp: chỉ công trình đầu được mở; lần chạm sau trong lúc đang tải bị bỏ qua (AC-7.3).
+- Mạng chậm: màn hình đang tải hiển thị tới khi sảnh chờ sẵn sàng; quá 15 giây → "Không tải được …" + "Thử lại" /
+  "Quay lại bản đồ" (AC-7.2). Mạng nhanh: màn hình đang tải vẫn hiện ít nhất 600 ms (AC-7.1).
+- Số dư không tải được: góc số dư báo lỗi, bản đồ vẫn dùng được (AC-6.4); sảnh chờ không tải được số dư: "Vào chơi" tắt
+  tới khi tải được (AC-8.7).
+- Kéo bắt đầu trên công trình: chỉ dịch bản đồ (AC-5.5). Rung tay khi chạm (≤ 10 px): vẫn là chạm (AC-5.4).
+- Phóng to tối đa rồi chụm tiếp / thu nhỏ tối thiểu rồi cuộn tiếp: không đổi, nút tương ứng bị tắt (AC-5.2, AC-5.3).
+  Xoay điện thoại hay đổi cỡ cửa sổ: giữ trong giới hạn của AC-5.1, AC-5.2.
+- Thiết bị không có 3D: bản đồ 2D dạng lưới thẻ; sảnh chờ trò chạy tắt "3D" và chọn sẵn "Chế độ đơn giản" (AC-11.3,
+  AC-9.4); nhân vật 2D (AC-11.4). Mất 3D giữa chừng: chuyển 2D, không mất cài đặt (NFR-8).
+- HV có lượt 018 đang diễn ra mở S26 từ thiết bị khác: nhãn "Đang chơi dở" (AC-4.4); "Vào chơi" mở đúng lượt (AC-10.4).
+  Lượt kết thúc trong lúc HV đang ở S26: nhãn biến mất ở lần mở S26 kế tiếp; S25 hiển thị kết quả theo 018.
+- Số dư dưới 10 xu: sảnh chờ "AI là triệu phú" vẫn cho "Vào chơi"; S25 xử lý theo 018 (AC-3.6 của 018).
+- Mọi cấp HSK thiếu từ: sảnh chờ trò chạy tắt "Vào chơi" (AC-9.5); "AI là triệu phú" theo 018 (AC-3.7 của 018).
+- HV vào sảnh chờ, đổi "Âm thanh" rồi "Quay lại bản đồ" không chơi: lựa chọn vẫn được lưu (AC-8.6).
+- GV mở S26 / S27 bằng đường dẫn: A05 (AC-2.3). HV mở đường dẫn sảnh chờ của trò chơi không tồn tại, của công trình
+  "Sắp ra mắt" hay của Cửa hàng: A05 (AC-2.4). Người chưa đăng nhập: A01 rồi về đúng màn hình (AC-2.2).
+- HV bị khóa: không đăng nhập được (001); 019 không có dữ liệu riêng nào để giữ hay xóa (cài đặt chỉ trên thiết bị).
+
+## 9. Out of Scope
+
+- Nhân vật của HV đi lại trên bản đồ, HV khác hay nhiều người chơi trên bản đồ, trò chuyện, bạn bè.
+- GV hay HV sửa bản đồ, thêm / bớt / di chuyển công trình; mở khóa công trình bằng xu; công trình theo mùa, ngày / đêm,
+  thời tiết.
+- Nhạc nền hay âm thanh trên bản đồ S26 (âm thanh chỉ là cài đặt của từng trò chơi trong sảnh chờ).
+- Trò chơi mới sau công trình "Sắp ra mắt" (mỗi trò chơi mới là một module riêng); tên hay ngày ra mắt của chúng.
+- Thể lệ, chọn cấp HSK và đặt cược của "AI là triệu phú" trong sảnh chờ (vẫn ở S25 — 018).
+- Thay đổi luật, giới hạn xu hay giá của trò chơi và Cửa hàng (017, 018); nút giỏ hàng trên S26 / S27.
+- Tệp mô hình 3D, ảnh hay âm thanh lấy từ bên ngoài cho bản đồ; sao chép ảnh tham khảo.
+- Ghi nhận, thống kê hay hiển thị cho GV việc HV mở bản đồ hay sảnh chờ.
+
+## 10. Assumptions & Dependencies
+
+Quyết định của stakeholder được dùng: D1, V14-1 / V15 (Tự học chỉ cho HV, riêng tư), V26-25 / V26-28 / V26-33 (017: ví
+xu, Cửa hàng 3D, S22), V26-34 (018), V26-19 / V26-33 (nhân vật 011), **V26-44** (2026-11-04: module 019 — §12).
+
+Phụ thuộc module:
+
+- **001** — tài khoản HV, định tuyến theo vai trò, A01, A05, thanh tab của HV. Thanh tab thêm mục "Giải trí" (AC-1.1);
+  001 AC-20.1 ("Tự học" trên thanh tab) vẫn đúng. **Không cần đổi spec 001** (cùng cách của 017, V26-29): 019 tự sở hữu
+  định tuyến của S26, S27 (AC-2.2, AC-2.3) và mục "Giải trí".
+- **011** — nhân vật chibi của HV (đã lưu hoặc mặc định), vẽ trên S27 đúng như 011 vẽ, kể cả bản 2D. Không cần đổi spec.
+- **016** — gián tiếp qua 017 / 018 (từ vựng "Đã xuất bản" cho cấp HSK của trò chạy). Không cần đổi spec.
+- **017** — ví xu, "Lịch sử xu", trò chạy (S23), Cửa hàng (S24), các quy tắc bắt đầu lượt. **Tác động — S22 bị thay
+  (V26-44); KHÔNG sửa trong phiên này, sửa ở lần đổi spec 017 kế tiếp:** AC-1.1 (thẻ "Trò chơi" của S13 mở S26 — 019
+  AC-3.1), REQ-2 AC-2.1 – AC-2.6 (nội dung S22 chuyển sang S26 / sảnh chờ — 019 AC-3.3, REQ-6, REQ-9), AC-2.3 ("Cửa hàng"
+  là công trình trên S26), AC-4.1 / AC-12.1 ("Chơi" / "Chế độ đơn giản" thành "Vào chơi" + "Chế độ chơi" trong sảnh chờ),
+  AC-6.5 ("Về Trò chơi" mở S26), AC-7.4 (dòng giới hạn ngày hiển thị ở sảnh chờ), AC-8.4 ("Lịch sử xu" mở từ S26),
+  AC-10.4 ("Chơi ngay" của Cửa hàng mở S26 hoặc sảnh chờ trò chạy), AC-12.5 / AC-12.6 (thông báo 3D / giảm chuyển động ở
+  sảnh chờ), AC-17.4 ("Quay lại" của S24 mở trực tiếp → S26), AC-17.5 (thêm S26, S27 vào màn hình toàn cửa sổ không có
+  nút giỏ hàng), NFR-1, NFR-6 – NFR-8 (thay S22 bằng S26 / S27). Trong lúc chờ, khi lệch về lối vào trò chơi, 019 là chuẩn.
+- **018** — lượt "AI là triệu phú", nhãn "Đang chơi dở", lựa chọn âm thanh của S25. **Tác động (ghi ở 018 §10, sửa câu
+  chữ ở lần đổi spec 018 kế tiếp):** AC-1.1, AC-1.6 (nút và nhãn trên S22 → công trình và nhãn trên S26 — 019 AC-4.4),
+  AC-1.2 (lối vào: S26 → S27 → "Vào chơi" — 019 AC-10.2, AC-10.4), AC-1.7, AC-3.6, AC-10.6 ("Thoát" / "Về Trò chơi" → S26 — 019
+  AC-3.2).
+- **012** — thẻ "Trò chơi" của S13 (012 AC-2.4 "… hoặc S22") nay mở S26 (019 AC-3.1); câu chữ 012 sửa ở lần đổi spec 012
+  kế tiếp.
+- **008, 009, 003 – 006** — không phụ thuộc; khu Giải trí không vào điểm, tiến độ hay dashboard.
+- **Thứ tự phát hành:** sau 017 và 018 (cả hai đang xây dựng); 019 cần 017 S23 / S24 và 018 S25 để mọi công trình có
+  hành động thật. 019 không tạo thao tác mới nào ở hệ thống (mọi thao tác chơi, mua, cược được ghi nhật ký bởi 017 /
+  018 — Hiến chương VI); dữ liệu riêng duy nhất của 019 là cài đặt trên thiết bị.
+- Mã màn hình S26 "Giải trí" và S27 "Sảnh chờ" là hai mã S kế tiếp còn trống (S21 không dùng lại; S22 – S24 thuộc 017,
+  S25 thuộc 018). S27 là một màn hình dùng cho mọi trò chơi, nội dung theo trò chơi. Prototype
+  `specs/screen-flow-design.html` chưa có S26, S27 — khi lệch, spec này là chuẩn.
+- Bản đồ 3D khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được công trình, nhãn và góc nhìn
+  qua danh sách tương đương (AC-11.1) và cách ép bản 2D / giảm chuyển động / thiết bị chậm khi kiểm thử.
+
+## 11. Open Questions
+
+Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-04). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
+do ở §12 (tên "Chạy cùng chibi", số công trình "Sắp ra mắt", vị trí mục trên thanh tab, thời gian tối thiểu của màn hình
+đang tải, bản 2D dạng lưới thẻ).
+
+## 12. Clarifications Log
+
+### Session 2026-11-04
+
+Yêu cầu của stakeholder (canh, 2026-11-04, qua orchestrator): thêm tab "Giải trí" cho HV mở một màn hình độc lập toàn
+cửa sổ không có thanh điều hướng; màn hình là bản đồ 3D hình ngôi làng có sông suối, đường đi, cây, nhà gỗ nhỏ (ảnh tham
+khảo: bản đồ làng hoạt hình nhìn từ trên xuống với đường kem uốn lượn, sông xanh bờ đá, cây thông, cây tròn, cây lá cam,
+chòi gỗ mái đỏ; các ô "đảo nổi" isometric kiểu chibi — phiến cỏ bo tròn thành đất nâu, núi pastel, lâu đài, tháp mái
+vảy tím, nhà nhỏ, thang); các công trình rải trên bản đồ có tên trò chơi lơ lửng; chọn trò chơi → đang tải → sảnh chờ.
+Quyết định V26-44 trong `docs/steering/decisions.md`.
+
+Quyết định của người dùng (canh, 2026-11-04):
+
+- Q: Lối vào? → A: Mục mới "Giải trí" trên thanh tab / thanh bên của HV (chỉ HV; GV không thấy); chọn mục mở màn hình độc lập toàn cửa sổ không có thanh điều hướng, có nút "Quay lại" (như S25) (REQ-1, REQ-2) (source: stakeholder)
+- Q: Màn hình bản đồ trông thế nào? → A: Bản đồ 3D hình ngôi làng có sông / suối, đường đi, cây, nhà gỗ nhỏ, phong cách chibi / low-poly pastel, dựng bằng hình khối đơn giản (không dùng tài nguyên 3D ngoài), tải khi cần, có bản 2D khi không có 3D / giảm chuyển động / thiết bị chậm như 017 / 018 (REQ-4, REQ-11, NFR-1) (source: stakeholder)
+- Q: Trên bản đồ có gì? → A: Các công trình có tên trò chơi lơ lửng phía trên: (1) trò chạy 017 (S23), (2) "AI là triệu phú" 018 (S25), (3) Cửa hàng 3D 017 (S24 — mở thẳng, không có sảnh chờ), (4) vài công trình khóa "Sắp ra mắt" (§7, AC-7.4, AC-7.5) (source: stakeholder)
+- Q: Quan hệ với S22? → A: Bản đồ **thay S22** làm lối vào các trò chơi: lối vào trò chơi từ Tự học dẫn tới bản đồ; số dư xu và "Lịch sử xu" chuyển ra một góc bản đồ; nhãn "Đang chơi dở" (lượt 018 đang mở) hiện trên công trình đó. Tác động lên 017 (và 018, 012) ghi ở §10, không sửa 017 trong phiên này (REQ-3, REQ-6, AC-4.4) (source: stakeholder)
+- Q: Chọn trò chơi thì sao? → A: Màn hình đang tải (chỉ báo tiến trình + tên trò chơi) rồi sảnh chờ S27: trái = nhân vật chibi của HV đứng (3D, chuyển động chờ; 2D khi cần), phải = bảng tên, mô tả ngắn, số xu, cài đặt (âm thanh bật / tắt; "3D" / "Chế độ đơn giản" cho trò chạy; cấp HSK ở trò chơi có cấp) và "Vào chơi", cùng "Quay lại bản đồ". Thể lệ và đặt cược của 018 vẫn ở S25 (sảnh chờ = thông tin + cài đặt + "Vào chơi"). Máy tính: bố cục toàn cửa sổ cân đối, không cột hẹp ở giữa; điện thoại: nhân vật trên, bảng dưới (REQ-7 – REQ-10, NFR-5) (source: stakeholder)
+- Q: Tương tác bản đồ? → A: Kéo để di chuyển và phóng to / thu nhỏ (chụm / bánh xe) trong giới hạn, chạm / nhấp để chọn; danh sách cho bàn phím và trình đọc màn hình tương đương (như Cửa hàng 017, V26-33) (REQ-5, AC-11.1, AC-11.2) (source: stakeholder)
+- Q: Riêng tư? → A: Giữ quy tắc Tự học: chỉ HV, GV không thấy gì (REQ-2, NFR-7) (source: stakeholder)
+
+Giả định (người duyệt có thể sửa khi duyệt):
+
+- Q: Mục "Giải trí" nằm đâu trên thanh tab? → A: Ngay sau "Tự học" (thanh tab thành 6 mục: Lớp của tôi, Bài thi, Tự học, Giải trí, Xếp hạng, Tài khoản) (AC-1.1) (source: assumption — gần khu Tự học mà nó thuộc về; 6 mục vẫn đủ vùng chạm 44 px ở 360 px)
+- Q: "Quay lại" khi S26 mở trực tiếp? → A: Về S01 (trang chủ của HV) (AC-1.3) (source: assumption — luôn có nơi để quay về; S26 có mục riêng trên thanh tab nên không gắn với S13)
+- Q: S22 còn không? → A: Không còn hiển thị; mọi lối mở S22 (kể cả đường dẫn cũ, "Về Trò chơi", "Thoát") mở S26 (AC-3.2, AC-3.3) (source: assumption — "bản đồ thay S22"; không để đường dẫn cũ hỏng)
+- Q: "Hôm nay", "Kỷ lục", "Cấp HSK", "Cách chơi", "Chế độ đơn giản" của S22 đi đâu? → A: Vào sảnh chờ của trò chạy; góc bản đồ chỉ có số dư và "Lịch sử xu" (AC-3.3, AC-9.1, AC-6.1) (source: assumption — đó là thông tin riêng của trò chạy; người dùng chỉ nêu số dư và lịch sử cho góc bản đồ)
+- Q: Tên công trình trò chạy? → A: "Chạy cùng chibi", mô tả lấy từ thẻ "Trò chơi" của 017 AC-1.5; Cửa hàng: "Mua trang bị cho nhân vật của bạn bằng xu."; "AI là triệu phú": mô tả của 018 AC-1.1 (§7) (source: assumption — trò chạy chưa có tên riêng ở 017; tên ngắn, mô tả đúng trò chơi)
+- Q: Bao nhiêu công trình "Sắp ra mắt", chọn thì sao? → A: 3 công trình, cùng tên "Sắp ra mắt" (không hứa tên trò chơi), chọn được nhưng chỉ hiện "Trò chơi này sắp ra mắt. Hãy quay lại sau." và không mở gì (§7, AC-7.5); mở S27 của chúng bằng đường dẫn → A05 (AC-2.4) (source: assumption — người dùng cho phép "không bấm được hoặc bấm hiện Sắp ra mắt"; bấm được thì HV hiểu vì sao không vào được, trình đọc màn hình cũng đọc được)
+- Q: Màn hình đang tải bao lâu? → A: Hiện trong 100 ms, ít nhất 600 ms và tới khi sảnh chờ sẵn sàng; quá 15 giây hoặc lỗi → thông báo + "Thử lại" / "Quay lại bản đồ"; trong lúc tải bỏ qua lần chọn khác (AC-7.1 – AC-7.3) (source: assumption — người dùng muốn thấy màn hình tải; 600 ms để HV nhìn thấy và QA quan sát được, không làm chậm đáng kể)
+- Q: Giới hạn kéo / phóng to? → A: Phần ngoài mép bản đồ ≤ 10% cửa sổ; phóng to từ "thấy toàn bộ bản đồ" tới 3 lần; nút "Phóng to" / "Thu nhỏ" cho người không chụm được; kéo quá 10 px không phải là chạm; góc nhìn đầu thấy mọi công trình (REQ-5, AC-4.3) (source: assumption — "trong giới hạn" của người dùng cần con số để kiểm thử; nút cho chuột không bánh xe và trợ năng)
+- Q: Cấp HSK của "AI là triệu phú" ở đâu? → A: Vẫn trong bảng "Đặt cược" của S25 (018 AC-3.2); sảnh chờ 018 chỉ có "Âm thanh" (AC-10.1) (source: assumption — người dùng cho phép giữ trong S25; 018 đang được xây dựng, tránh đổi luồng đặt cược và kiểm tra "Chưa đủ từ" lúc xác nhận)
+- Q: Âm thanh trong sảnh chờ? → A: Công tắc "Âm thanh" dùng chính lựa chọn âm thanh của trò chơi đó trên thiết bị (018 REQ-13; trò chạy 017), tắt khi chưa từng bật, đổi là lưu (AC-8.6) (source: assumption — một lựa chọn duy nhất cho mỗi trò chơi, không có hai công tắc mâu thuẫn; mặc định tắt như 018)
+- Q: "Chế độ chơi" mặc định? → A: Lựa chọn lần trước trên thiết bị, hoặc "3D" khi có thể (AC-9.2) (source: assumption — "Chơi" là nút chính của S22 cũ)
+- Q: Lượt 018 đang dở? → A: Nhãn "Đang chơi dở" trên công trình và dòng "Bạn có một lượt đang chơi dở." trong sảnh chờ; "Vào chơi" mở đúng lượt (AC-4.4, AC-10.3, AC-10.4) (source: assumption — giữ nghĩa nhãn của 018 AC-1.6)
+- Q: Bản 2D của bản đồ? → A: Lưới thẻ công trình theo thứ tự §7 với cùng hành động, như bản 2D của Cửa hàng 017 (AC-11.3) (source: assumption — Hiến chương IV: đơn giản nhất mà đủ chức năng; một bản đồ 2D vẽ tay không thêm chức năng)
+- Q: Bản đồ có cá nhân hóa không? → A: Không — cùng bản đồ, cùng vị trí cho mọi HV và workspace; không có nhân vật đi lại, không nhạc nền trên bản đồ (AC-4.2, §9) (source: assumption — người dùng không nêu; giữ phạm vi nhỏ)
+- Q: Màn hình mới? → A: S26 "Giải trí" (bản đồ) và S27 "Sảnh chờ" (một màn hình cho mọi trò chơi) (§10) (source: assumption — hai mã S kế tiếp còn trống)

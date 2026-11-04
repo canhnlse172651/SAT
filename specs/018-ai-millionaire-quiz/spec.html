@@ -24,7 +24,7 @@
     <div class="meta">
       <span class="pill status">clarified</span>
       <span class="pill">Feature 018</span>
-      <span class="pill">Cập nhật 2026-11-04</span>
+      <span class="pill">Cập nhật 2026-11-04 (V26-43)</span>
       <a class="pill" href="spec.md">spec.md (bản kiểm tra máy)</a>
       <a class="pill" href="../screen-flow-design.html">Screen flow design</a>
     </div>
@@ -39,7 +39,8 @@
     <section class="doc" id="summary">
       <h2>1. Summary <span class="vi">Tổng quan</span></h2>
       <p>Từ V26-25 / V26-33 Học viên (HV) kiếm <b>xu</b> bằng trò chạy 3D của module <a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a> (tối đa 300 xu mỗi ngày) và tiêu xu ở Cửa hàng, nhưng ngoài trò chạy HV chưa có cách nào khác dùng xu gắn với việc luyện tiếng Trung. Stakeholder yêu cầu (canh, 2026-11-04): "làm thêm game 'AI là triệu phú'. UI 3D … phần trên chiếm diện tích 6/10, phần dưới chiếm diện tích 4/10 … nhân vật chibi người chơi và nhân vật chibi MC đang ngồi với nhau … 20 câu hỏi … thể lệ luật chơi … từng step … confirm đặt cược xu … x3 số xu cược …".</p>
-      <p>Module 018 định nghĩa trò chơi đố vui <b>"AI là triệu phú"</b> trong khu <b>Tự học</b> (chỉ HV, không phụ thuộc lớp), theo kiểu chương trình truyền hình cùng tên. <b>"AI là triệu phú" là tên tạm</b> cho xây dựng và QA; tên chính thức chốt trước khi lên production (điều kiện phát hành ở §12) và đổi tên không làm sai lịch sử xu (<span class="chip ac">AC-12.6</span>). Mở từ S22 (017), HV đi qua <b>thể lệ 8 bước</b>, <b>đặt cược xu</b> và xác nhận, rồi trả lời <b>20 câu</b> (từ vựng "Đã xuất bản" của một cấp HSK trong Kho tự học — <a class="chip mod" href="../016-content-library/spec.html">016</a>), mỗi câu <b>4 đáp án A – D</b>, <b>30 giây</b>, một lần <b>"50:50"</b> mỗi lượt. <b>Sai câu thứ 3 là thua ngay và mất toàn bộ xu cược; hết 20 câu với ít nhất 18 câu đúng là thắng và nhận 3 lần số xu cược.</b> Màn hình mới <a class="chip screen" href="../screen-flow-design.html#S25">S25</a> toàn cửa sổ: <b>60% trên</b> là trường quay 3D với nhân vật chibi của HV (<a class="chip mod" href="../011-student-profile/spec.html">011</a>) và MC chibi ngồi cùng nhau; <b>40% dưới</b> là bảng câu hỏi. Giao diện theo khái niệm và bố cục của ảnh tham khảo nhưng dùng hệ thiết kế hiện có của web.</p>
+      <p>Module 018 định nghĩa trò chơi đố vui <b>"AI là triệu phú"</b> trong khu <b>Tự học</b> (chỉ HV, không phụ thuộc lớp), theo kiểu chương trình truyền hình cùng tên. <b>"AI là triệu phú" là tên tạm</b> cho xây dựng và QA; tên chính thức chốt trước khi lên production (điều kiện phát hành ở §12) và đổi tên không làm sai lịch sử xu (<span class="chip ac">AC-12.6</span>). Mở từ S22 (017), HV đi qua <b>thể lệ 8 bước</b>, <b>đặt cược xu</b> và xác nhận, rồi trả lời <b>20 câu</b> (từ vựng "Đã xuất bản" của một cấp HSK trong Kho tự học — <a class="chip mod" href="../016-content-library/spec.html">016</a>), mỗi câu <b>4 đáp án A – D</b>, <b>30 giây</b>. Nút <b>"Trợ giúp"</b> ở góc trên bên phải bảng câu hỏi mở hộp các trợ giúp, mỗi loại <b>một lần mỗi lượt</b>: <b>"50:50"</b> và <b>"Bỏ qua câu hỏi"</b> (câu bỏ qua không tính đúng / sai, không có câu thay thế — V26-43). <b>Sai câu thứ 3 là thua ngay và mất toàn bộ xu cược; hết 20 câu với ít nhất 18 câu đúng là thắng và nhận 3 lần số xu cược.</b> Màn hình mới <a class="chip screen" href="../screen-flow-design.html#S25">S25</a> toàn cửa sổ: <b>60% trên</b> là trường quay 3D với nhân vật chibi của HV (<a class="chip mod" href="../011-student-profile/spec.html">011</a>) và MC chibi ngồi cùng nhau; <b>40% dưới</b> là bảng câu hỏi. Giao diện theo khái niệm và bố cục của ảnh tham khảo; <b>cả trường quay lẫn bảng câu hỏi dùng tông xanh navy / xanh dương của bộ ảnh tham khảo</b> (V26-36, V26-41 — thay V26-40), không sao chép logo, chữ tên hay âm nhạc; từ 1024 px bảng câu hỏi trải hết chiều rộng cửa sổ (<span class="chip ac">AC-6.5</span>).</p>
+      <div class="callout note"><b>Thay đổi V26-43 (2026-11-04, chờ duyệt lại):</b> nút "Trợ giúp" + hộp "Trợ giúp" (<span class="chip">REQ-16</span>), "50:50" chuyển vào hộp (<span class="chip">REQ-9</span>), trợ giúp mới "Bỏ qua câu hỏi" (<span class="chip">REQ-17</span>, <span class="chip ac">AC-10.7</span>), màu xanh navy cho cả bảng câu hỏi, bảng câu hỏi trải hết chiều rộng từ 1024 px (<span class="chip ac">AC-6.5</span>). Lối vào sắp đổi theo 019 (V26-44) — xem §12.</div>
       <div class="callout note"><b>Quyết định V26-34 (2026-11-04):</b> (1) được sai tối đa 2 câu, câu sai thứ 3 thua ngay mất toàn bộ cược; ≥ 18/20 đúng thắng 3 × cược; (2) không giới hạn mức cược hay số lượt, tiền thắng không tính vào giới hạn 300 xu / ngày của 017; (3) giữ đồng hồ 30 giây, "50:50" một lần, nút âm thanh — bỏ hỏi khán giả, gọi điện, bảng "Lấy"; (4) module riêng 018 phụ thuộc 017, 011, 016.</div>
       <h4>Mục tiêu &amp; chỉ số thành công</h4>
       <div class="table-wrap"><table>
@@ -56,7 +57,7 @@
         </tbody>
       </table></div>
       <h4>Phạm vi nhanh</h4>
-      <p><strong>Trong phạm vi:</strong> nút trên S22, S25 (thể lệ, đặt cược, 20 câu, "50:50", kết quả, ôn từ), trừ cược / cộng tiền thắng trên ví 017, chơi tiếp sau khi rời đi, âm thanh, bản 2D và trợ năng, riêng tư. &nbsp; <strong>Ngoài phạm vi:</strong> hỏi khán giả, gọi điện, bảng "Lấy", thang tiền thưởng, chơi không cược, GV cấu hình, bảng xếp hạng, giọng đọc MC (chi tiết §13).</p>
+      <p><strong>Trong phạm vi:</strong> nút trên S22, S25 (thể lệ, đặt cược, 20 câu, hộp "Trợ giúp" với "50:50" và "Bỏ qua câu hỏi", kết quả, ôn từ), trừ cược / cộng tiền thắng trên ví 017, chơi tiếp sau khi rời đi, âm thanh, bản 2D và trợ năng, riêng tư. &nbsp; <strong>Ngoài phạm vi:</strong> hỏi khán giả, gọi điện, bảng "Lấy", thang tiền thưởng, chơi không cược, GV cấu hình, bảng xếp hạng, giọng đọc MC (chi tiết §13).</p>
     </section>
 
     <!-- 2 ─────────────────────────────────────────────────────────── -->
@@ -91,7 +92,7 @@
           <tr><td class="id">US-1</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn đọc thể lệ từng bước, đặt cược xu rồi trả lời 20 câu tiếng Trung trong trường quay cùng MC, để luyện từ vựng HSK và có cơ hội nhân ba số xu.</td><td>Minh Anh có 500 xu → S22 → "AI là triệu phú" → "Tiếp" × 8 → cược 100 xu HSK 1 → "Xác nhận cược" → 400 xu, "Câu 1/20", "Sai 0/2" → sai 1 câu → "Bạn đã thắng!", "Nhận: 300 xu (lãi 200 xu)", "Số dư mới: 700 xu".</td><td><span class="chip">REQ-1</span> <span class="chip">REQ-2</span> <span class="chip">REQ-3</span> <span class="chip">REQ-4</span> <span class="chip">REQ-5</span> <span class="chip">REQ-6</span> <span class="chip">REQ-7</span> <span class="chip">REQ-10</span></td></tr>
           <tr><td class="id">US-2</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn luật thua rõ ràng và ví xu luôn đúng.</td><td>150 xu, cược 100 trên hai điện thoại cùng lúc → một lượt, máy kia "Bạn đang có một lượt chơi chưa kết thúc."; sai câu 2, 5, 7 → thua ở câu 7, "Mất: 100 xu"; "Lịch sử xu" có đúng một dòng "Cược AI là triệu phú −100 xu".</td><td><span class="chip">REQ-4</span> <span class="chip">REQ-8</span> <span class="chip">REQ-10</span> <span class="chip">REQ-12</span></td></tr>
           <tr><td class="id">US-3</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn lượt chơi, cược và kết quả của tôi là riêng tư và không ảnh hưởng điểm lớp.</td><td>GV mở T01, T04, T11, T15, T23–T28 không thấy gì; Thu Hà mở S12 của Minh Anh không thấy; GV mở S25 → A05.</td><td><span class="chip">REQ-1</span> <span class="chip">REQ-15</span></td></tr>
-          <tr><td class="id">US-4</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b>, tôi muốn dùng "50:50" một lần mỗi lượt.</td><td>Câu 4 → "50:50" → còn 2 đáp án, nút "Đã dùng", đồng hồ vẫn chạy.</td><td><span class="chip">REQ-9</span></td></tr>
+          <tr><td class="id">US-4</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b>, tôi muốn mở "Trợ giúp" để dùng "50:50" và "Bỏ qua câu hỏi", mỗi loại một lần mỗi lượt.</td><td>Câu 4 → "Trợ giúp" → hộp liệt kê "50:50", "Bỏ qua câu hỏi" (đều "Còn") → "50:50" → còn 2 đáp án, đồng hồ vẫn chạy; câu 6 → "Trợ giúp" → "50:50 · Đã dùng" → "Bỏ qua câu hỏi" → "Bỏ qua", "Sai 0/2" không đổi → "Câu 7/20"; "Ôn lại từ trong lượt" có từ câu 6 nhãn "Bỏ qua".</td><td><span class="chip">REQ-9</span> <span class="chip">REQ-16</span> <span class="chip">REQ-17</span></td></tr>
           <tr><td class="id">US-5</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b>, tôi muốn quay lại đúng lượt đang chơi sau khi lỡ đóng thẻ hoặc mất mạng.</td><td>Câu 6 còn 20 giây, đóng thẻ, mở lại sau 5 giây → còn khoảng 15 giây; đóng ở câu 9, mở lại sau 1 phút → "Hết giờ!", "Câu tiếp".</td><td><span class="chip">REQ-11</span></td></tr>
           <tr><td class="id">US-6</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b> dùng thiết bị yếu, giảm chuyển động, bàn phím hoặc trình đọc màn hình, tôi muốn chơi đầy đủ không cần 3D.</td><td>Tắt 3D → "Thiết bị của bạn không hiển thị được trường quay 3D. Bạn vẫn chơi được đầy đủ."; chơi hết lượt bằng Tab, 1 – 4, Enter.</td><td><span class="chip">REQ-14</span></td></tr>
           <tr><td class="id">US-7</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b>, tôi muốn bật / tắt âm thanh và máy nhớ lựa chọn.</td><td>Lần đầu không có âm thanh; bật → nhạc nền; tải lại → vẫn bật.</td><td><span class="chip">REQ-13</span></td></tr>
@@ -170,9 +171,13 @@ sequenceDiagram
   HV->>SYS: Câu tiếp (hoặc xác nhận cược)
   SYS-->>HV: Câu i với 4 đáp án, không kèm đáp án đúng
   Note over SYS: Đồng hồ 30 giây tính theo thời gian của hệ thống
-  opt Trợ giúp 50:50 (một lần mỗi lượt)
-    HV->>SYS: 50:50
+  opt Hộp Trợ giúp (đồng hồ vẫn chạy)
+    HV->>SYS: 50:50 (một lần mỗi lượt)
     SYS-->>HV: Ẩn 2 đáp án sai, đồng hồ vẫn chạy
+  end
+  opt Bỏ qua câu hỏi (một lần mỗi lượt, trong 32 giây)
+    HV->>SYS: Bỏ qua câu hỏi
+    SYS-->>HV: Câu kết thúc là Bỏ qua, đáp án đúng, không tính đúng hay sai
   end
   alt Nhận đáp án trong 32 giây
     HV->>SYS: Đáp án đã chọn
@@ -189,7 +194,8 @@ sequenceDiagram
             <tr><td class="id">1</td><td>Hệ thống</td><td>Đưa ra câu i</td><td>"Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", đồng hồ 30, thanh câu hỏi, đáp án A – D lưới 2 × 2</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-7.1</span> <span class="chip ac">AC-5.2</span> <span class="chip ac">AC-5.3</span></td></tr>
             <tr><td class="id">2</td><td>HV</td><td>Chạm / nhấp / phím 1 – 4, A – D</td><td>Chốt đáp án, hệ thống chấm, tô màu, dòng từ, lời thoại MC</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-7.2</span> <span class="chip ac">AC-8.1</span></td></tr>
             <tr><td class="id">3</td><td>Hệ thống</td><td>Hết 30 giây (dung sai 2 giây)</td><td>"Hết giờ!", câu sai</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-7.4</span> <span class="chip ac">AC-8.2</span></td></tr>
-            <tr><td class="id">4</td><td>HV</td><td>"Câu tiếp"</td><td>Câu i + 1 với đồng hồ mới</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-7.5</span></td></tr>
+            <tr><td class="id">4</td><td>HV</td><td>"Trợ giúp" → "50:50" hoặc "Bỏ qua câu hỏi"</td><td>Hộp liệt kê trợ giúp + trạng thái; 50:50 ẩn 2 đáp án sai; bỏ qua kết thúc câu là "Bỏ qua"</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-16.2</span> <span class="chip ac">AC-9.1</span> <span class="chip ac">AC-17.1</span> <span class="chip ac">AC-17.2</span></td></tr>
+            <tr><td class="id">5</td><td>HV</td><td>"Câu tiếp"</td><td>Câu i + 1 với đồng hồ mới</td><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td><span class="chip ac">AC-7.5</span></td></tr>
           </tbody>
         </table></div>
         <details class="alt"><summary>E-1 · Ngoại lệ: mất kết nối khi gửi đáp án <span class="chip ac">AC-8.3</span></summary><div class="body"><ol><li>"Chưa gửi được câu trả lời. Vui lòng thử lại." + "Thử lại"; chấm theo thời điểm hệ thống nhận.</li></ol></div></details>
@@ -328,6 +334,7 @@ flowchart LR
             <tr id="AC-6.2"><td class="id">AC-6.2</td><td class="ears">THE SYSTEM SHALL vẽ MC bằng nhân vật chibi cố định của §7, giống nhau cho mọi HV và mọi workspace, không phải nhân vật của HV nào và không ai thay đổi được trong ứng dụng.</td></tr>
             <tr id="AC-6.3"><td class="id">AC-6.3</td><td class="ears">WHEN một sự kiện của bảng "Lời thoại MC" (§7) xảy ra THE SYSTEM SHALL hiển thị trong bong bóng lời thoại của MC đúng câu tương ứng của bảng đó và giữ câu đó cho tới sự kiện kế tiếp.</td></tr>
             <tr id="AC-6.4"><td class="id">AC-6.4</td><td class="ears">THE SYSTEM SHALL không để lời thoại MC, cử chỉ của nhân vật hay bất kỳ phần nào của trường quay cho biết đáp án đúng của câu đang hỏi trước khi câu đó được chấm.</td></tr>
+            <tr id="AC-6.5"><td class="id">AC-6.5</td><td class="ears">WHILE S25 hiển thị trong cửa sổ rộng từ 1024 px THE SYSTEM SHALL trải phần dưới (bảng đang dùng, thanh câu hỏi và lưới đáp án 2 × 2) theo chiều rộng của cửa sổ thay vì gói trong một cột hẹp ở giữa.</td></tr>
           </tbody>
         </table>
       </div>
@@ -338,11 +345,11 @@ flowchart LR
         </header>
         <table>
           <tbody>
-            <tr id="AC-7.1"><td class="id">AC-7.1</td><td class="ears">WHEN một câu được hiển thị THE SYSTEM SHALL hiển thị trong phần dưới "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", đồng hồ đếm ngược bắt đầu từ 30 giây, thanh câu hỏi theo AC-5.2, 4 nút đáp án "A: …", "B: …", "C: …", "D: …" xếp lưới 2 × 2 (A, B hàng trên; C, D hàng dưới), nút "50:50", nút "Âm thanh" và nút "Dừng chơi".</td></tr>
+            <tr id="AC-7.1"><td class="id">AC-7.1</td><td class="ears">WHEN một câu được hiển thị THE SYSTEM SHALL hiển thị trong phần dưới "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", đồng hồ đếm ngược bắt đầu từ 30 giây, thanh câu hỏi theo AC-5.2, 4 nút đáp án "A: …", "B: …", "C: …", "D: …" xếp lưới 2 × 2 (A, B hàng trên; C, D hàng dưới), nút "Trợ giúp" ở góc trên bên phải của phần dưới (REQ-16), nút "Âm thanh" và nút "Dừng chơi".</td></tr>
             <tr id="AC-7.2"><td class="id">AC-7.2</td><td class="ears">WHEN HV chọn một đáp án (chạm, nhấp chuột, phím 1 – 4 hoặc A – D) trước khi hết giờ THE SYSTEM SHALL chốt đáp án đó làm câu trả lời không đổi được của câu, dừng đồng hồ và hiển thị kết quả do hệ thống chấm: đáp án đúng tô màu đúng, đáp án HV chọn tô màu sai nếu sai, dòng "{chữ Hán} · {pinyin} · {nghĩa}" của từ và lời thoại MC tương ứng (§7).</td></tr>
             <tr id="AC-7.3"><td class="id">AC-7.3</td><td class="ears">WHEN một câu được chấm là sai (chọn đáp án sai hoặc hết giờ) THE SYSTEM SHALL tăng số câu sai của lượt thêm 1 và hiển thị "Sai {w}/2" mới.</td></tr>
             <tr id="AC-7.4"><td class="id">AC-7.4</td><td class="ears">WHEN đồng hồ của một câu về 0 mà HV chưa chọn đáp án THE SYSTEM SHALL tính câu đó là sai, không cho chọn đáp án nào nữa và hiển thị "Hết giờ!" cùng đáp án đúng tô màu đúng và dòng "{chữ Hán} · {pinyin} · {nghĩa}".</td></tr>
-            <tr id="AC-7.5"><td class="id">AC-7.5</td><td class="ears">WHEN một câu đã được chấm và lượt chưa kết thúc THE SYSTEM SHALL hiển thị nút "Câu tiếp" và chỉ hiển thị câu kế tiếp, với đồng hồ 30 giây mới, khi HV chọn nút đó.</td></tr>
+            <tr id="AC-7.5"><td class="id">AC-7.5</td><td class="ears">WHEN một câu đã được chấm hoặc đã được bỏ qua (REQ-17) và lượt chưa kết thúc THE SYSTEM SHALL hiển thị nút "Câu tiếp" và chỉ hiển thị câu kế tiếp, với đồng hồ 30 giây mới, khi HV chọn nút đó.</td></tr>
           </tbody>
         </table>
       </div>
@@ -356,20 +363,20 @@ flowchart LR
             <tr id="AC-8.1"><td class="id">AC-8.1</td><td class="ears">THE SYSTEM SHALL tự chấm mọi câu trả lời, không gửi tới thiết bị của HV đáp án đúng của một câu (hay thông tin suy ra được đáp án đó) trước khi câu đó được chấm, và không dùng kết quả đúng / sai do thiết bị gửi.</td></tr>
             <tr id="AC-8.2"><td class="id">AC-8.2</td><td class="ears">THE SYSTEM SHALL tính 30 giây của mỗi câu theo thời gian của hệ thống từ lúc hệ thống đưa ra câu đó, và chấm là hết giờ (sai) mọi câu trả lời hệ thống nhận được quá 32 giây sau lúc đó.</td></tr>
             <tr id="AC-8.3"><td class="id">AC-8.3</td><td class="ears">IF không gửi được câu trả lời của HV vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ câu đang hiển thị, chưa đánh dấu đáp án nào là đúng hay sai, hiển thị "Chưa gửi được câu trả lời. Vui lòng thử lại." kèm nút "Thử lại" gửi lại đúng đáp án HV đã chọn, và chấm câu trả lời gửi lại theo AC-8.2.</td></tr>
-            <tr id="AC-8.4"><td class="id">AC-8.4</td><td class="ears">IF hệ thống nhận câu trả lời cho một câu đã được chấm, cho một câu chưa được đưa ra hoặc cho một lượt đã kết thúc THEN THE SYSTEM SHALL không thay đổi kết quả của lượt và hiển thị trạng thái hiện tại của lượt theo AC-11.4.</td></tr>
+            <tr id="AC-8.4"><td class="id">AC-8.4</td><td class="ears">IF hệ thống nhận câu trả lời cho một câu đã được chấm hoặc đã được bỏ qua, cho một câu chưa được đưa ra hoặc cho một lượt đã kết thúc THEN THE SYSTEM SHALL không thay đổi kết quả của lượt và hiển thị trạng thái hiện tại của lượt theo AC-11.4.</td></tr>
           </tbody>
         </table>
       </div>
       <div class="req" id="REQ-9">
         <header>
-          <h3>REQ-9: Lifeline 50:50 — Trợ giúp 50:50</h3>
+          <h3>REQ-9: Lifeline 50:50 — Trợ giúp 50:50 (trong hộp "Trợ giúp")</h3>
           <div class="req-meta"><span class="chip">US-4</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></div>
         </header>
         <table>
           <tbody>
-            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">WHEN HV chọn "50:50" khi câu đang hiển thị chưa được chấm và HV chưa dùng "50:50" trong lượt THE SYSTEM SHALL ẩn đúng 2 đáp án sai do hệ thống chọn, giữ đáp án đúng và 1 đáp án sai ở vị trí và nhãn cũ, hiển thị lời thoại MC của "50:50" (§7) và thay nút "50:50" bằng nút bị tắt "Đã dùng" cho tới hết lượt.</td></tr>
+            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">WHEN HV chọn "50:50" trong hộp "Trợ giúp" (REQ-16) khi câu đang hiển thị chưa được chấm và HV chưa dùng "50:50" trong lượt THE SYSTEM SHALL đóng hộp "Trợ giúp", ẩn đúng 2 đáp án sai do hệ thống chọn, giữ đáp án đúng và 1 đáp án sai ở vị trí và nhãn cũ, hiển thị lời thoại MC của "50:50" (§7) và hiển thị "50:50" trong hộp "Trợ giúp" ở trạng thái "Đã dùng", không chọn được, cho tới hết lượt.</td></tr>
             <tr id="AC-9.2"><td class="id">AC-9.2</td><td class="ears">WHILE HV dùng "50:50" THE SYSTEM SHALL không dừng, không đặt lại và không cộng thêm thời gian cho đồng hồ của câu.</td></tr>
-            <tr id="AC-9.3"><td class="id">AC-9.3</td><td class="ears">IF yêu cầu dùng "50:50" lần thứ hai trong cùng một lượt, cho câu đã được chấm, hoặc phím của một đáp án đã bị ẩn được nhấn THEN THE SYSTEM SHALL không thực hiện và giữ nguyên câu, đáp án và kết quả của lượt.</td></tr>
+            <tr id="AC-9.3"><td class="id">AC-9.3</td><td class="ears">IF yêu cầu dùng "50:50" lần thứ hai trong cùng một lượt, cho câu đã được chấm hoặc đã được bỏ qua, hoặc phím của một đáp án đã bị ẩn được nhấn THEN THE SYSTEM SHALL không thực hiện và giữ nguyên câu, đáp án và kết quả của lượt.</td></tr>
             <tr id="AC-9.4"><td class="id">AC-9.4</td><td class="ears">IF việc dùng "50:50" thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa dùng được 50:50. Vui lòng thử lại.", giữ đủ 4 đáp án và giữ "50:50" dùng được trong lượt.</td></tr>
           </tbody>
         </table>
@@ -382,11 +389,12 @@ flowchart LR
         <table>
           <tbody>
             <tr id="AC-10.1"><td class="id">AC-10.1</td><td class="ears">WHEN câu sai thứ 3 của lượt (kể cả hết giờ) được chấm THE SYSTEM SHALL kết thúc lượt ngay là thua, không đưa ra thêm câu nào, không hoàn lại xu cược, MC nói lời thoại "Thua" (§7) và thay nút "Câu tiếp" bằng nút "Xem kết quả".</td></tr>
-            <tr id="AC-10.2"><td class="id">AC-10.2</td><td class="ears">WHEN câu 20 được chấm khi lượt có nhiều nhất 2 câu sai THE SYSTEM SHALL kết thúc lượt là thắng, cộng vào ví của HV đúng một lần {3 × b} xu với giao dịch "Thắng AI là triệu phú" ngay khi chấm (kể cả khi HV không còn ở S25), MC nói lời thoại "Thắng" (§7) và hiển thị nút "Xem kết quả".</td></tr>
+            <tr id="AC-10.2"><td class="id">AC-10.2</td><td class="ears">WHEN câu 20 được chấm hoặc được bỏ qua (REQ-17) khi lượt chưa thua và có ít nhất 18 câu đúng THE SYSTEM SHALL kết thúc lượt là thắng, cộng vào ví của HV đúng một lần {3 × b} xu với giao dịch "Thắng AI là triệu phú" ngay khi chấm (kể cả khi HV không còn ở S25), MC nói lời thoại "Thắng" (§7) và hiển thị nút "Xem kết quả".</td></tr>
             <tr id="AC-10.3"><td class="id">AC-10.3</td><td class="ears">WHEN HV chọn "Xem kết quả" của một lượt thắng THE SYSTEM SHALL hiển thị bảng "Kết quả" với tiêu đề "Bạn đã thắng!", các dòng "Đúng {k}/20 câu", "Cược: {b} xu", "Nhận: {3 × b} xu (lãi {2 × b} xu)", "Số dư mới: {n} xu" và các nút "Chơi lại", "Về Trò chơi".</td></tr>
             <tr id="AC-10.4"><td class="id">AC-10.4</td><td class="ears">WHEN HV chọn "Xem kết quả" của một lượt thua THE SYSTEM SHALL hiển thị bảng "Kết quả" với tiêu đề "Bạn đã thua", các dòng "Dừng ở câu {i}/20 · Đúng {k} câu", "Mất: {b} xu", "Số dư: {n} xu" và các nút "Chơi lại", "Về Trò chơi".</td></tr>
-            <tr id="AC-10.5"><td class="id">AC-10.5</td><td class="ears">THE SYSTEM SHALL hiển thị trên bảng "Kết quả" phần "Ôn lại từ trong lượt" liệt kê mỗi từ đã được hỏi trong lượt đúng một lần, các từ sai (kể cả hết giờ) trước kèm nhãn "Sai", mỗi từ gồm Chữ Hán, Pinyin, nghĩa tiếng Việt và nút nghe phát âm khi từ có âm thanh.</td></tr>
+            <tr id="AC-10.5"><td class="id">AC-10.5</td><td class="ears">THE SYSTEM SHALL hiển thị trên bảng "Kết quả" phần "Ôn lại từ trong lượt" liệt kê mỗi từ đã được hỏi trong lượt đúng một lần, các từ sai (kể cả hết giờ) trước kèm nhãn "Sai", tiếp theo từ của câu đã bỏ qua (REQ-17) kèm nhãn "Bỏ qua", rồi các từ trả lời đúng, mỗi từ gồm Chữ Hán, Pinyin, nghĩa tiếng Việt và nút nghe phát âm khi từ có âm thanh.</td></tr>
             <tr id="AC-10.6"><td class="id">AC-10.6</td><td class="ears">WHEN HV chọn "Chơi lại" trên bảng "Kết quả" THE SYSTEM SHALL mở bảng "Đặt cược" (không qua bảng "Thể lệ") với cấp HSK của lượt vừa chơi được chọn sẵn và ô "Số xu cược" để trống, còn "Về Trò chơi" mở S22.</td></tr>
+            <tr id="AC-10.7"><td class="id">AC-10.7</td><td class="ears">WHEN câu 20 được chấm hoặc được bỏ qua khi lượt chưa thua nhưng có ít hơn 18 câu đúng (đã bỏ qua một câu và sai 2 câu) THE SYSTEM SHALL kết thúc lượt là thua, không hoàn lại xu cược, không cộng xu nào, MC nói lời thoại "Thua" (§7) và hiển thị nút "Xem kết quả".</td></tr>
           </tbody>
         </table>
       </div>
@@ -404,7 +412,7 @@ flowchart LR
             <tr id="AC-11.5"><td class="id">AC-11.5</td><td class="ears">IF một lượt đang diễn ra trải qua 60 phút liên tục (theo thời gian của hệ thống) không có thao tác nào của HV trong lượt (AC-11.8) THEN THE SYSTEM SHALL kết thúc lượt là thua tại mốc 60 phút sau thao tác cuối, không hoàn lại xu cược, và không cho lượt tiếp tục khi HV mở S25 sau mốc đó.</td></tr>
             <tr id="AC-11.6"><td class="id">AC-11.6</td><td class="ears">WHEN HV mở S25 lần đầu sau khi một lượt của HV đã kết thúc trong lúc HV không ở S25 (theo AC-11.3 hoặc AC-11.5) mà HV chưa xem kết quả của lượt đó THE SYSTEM SHALL hiển thị bảng "Kết quả" của lượt đó một lần (AC-10.3 hoặc AC-10.4) kèm dòng "Lượt chơi này đã kết thúc khi bạn không ở trong trò chơi."</td></tr>
             <tr id="AC-11.7"><td class="id">AC-11.7</td><td class="ears">IF HV xác nhận cược khi HV đã có một lượt đang diễn ra (mở ở thiết bị hoặc thẻ khác) THEN THE SYSTEM SHALL không trừ xu, không bắt đầu lượt mới, hiển thị "Bạn đang có một lượt chơi chưa kết thúc." và mở lượt đang diễn ra theo AC-11.4.</td></tr>
-            <tr id="AC-11.8"><td class="id">AC-11.8</td><td class="ears">WHEN hệ thống nhận một thao tác của HV trong lượt đang diễn ra — đặt cược thành công (bắt đầu lượt), chọn đáp án (kể cả "Thử lại" gửi lại đáp án), dùng "50:50", chọn "Câu tiếp", hoặc mở / mở lại S25 khi lượt đó đang diễn ra (AC-11.4) — THE SYSTEM SHALL tính lại 60 phút của AC-11.5 từ thời điểm hệ thống nhận thao tác đó, không phụ thuộc thời điểm đặt cược hay tổng thời gian của lượt.</td></tr>
+            <tr id="AC-11.8"><td class="id">AC-11.8</td><td class="ears">WHEN hệ thống nhận một thao tác của HV trong lượt đang diễn ra — đặt cược thành công (bắt đầu lượt), chọn đáp án (kể cả "Thử lại" gửi lại đáp án), dùng "50:50", dùng "Bỏ qua câu hỏi", chọn "Câu tiếp", hoặc mở / mở lại S25 khi lượt đó đang diễn ra (AC-11.4) — THE SYSTEM SHALL tính lại 60 phút của AC-11.5 từ thời điểm hệ thống nhận thao tác đó, không phụ thuộc thời điểm đặt cược hay tổng thời gian của lượt.</td></tr>
           </tbody>
         </table>
       </div>
@@ -468,6 +476,38 @@ flowchart LR
           </tbody>
         </table>
       </div>
+      <div class="req" id="REQ-16">
+        <header>
+          <h3>REQ-16: Help button and lifeline list — Nút "Trợ giúp" và hộp "Trợ giúp"</h3>
+          <div class="req-meta"><span class="chip">US-4</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#S25">S25</a><span class="chip">V26-43</span></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-16.1"><td class="id">AC-16.1</td><td class="ears">WHILE phần dưới của S25 hiển thị một câu hỏi của lượt đang diễn ra THE SYSTEM SHALL hiển thị nút "Trợ giúp" ở góc trên bên phải của phần dưới, và không hiển thị nút này trên bảng "Thể lệ", "Đặt cược" hay "Kết quả".</td></tr>
+            <tr id="AC-16.2"><td class="id">AC-16.2</td><td class="ears">WHEN HV chọn "Trợ giúp" THE SYSTEM SHALL mở hộp "Trợ giúp" liệt kê theo thứ tự "50:50" rồi "Bỏ qua câu hỏi", mỗi mục gồm tên, dòng mô tả đúng nguyên văn bảng "Trợ giúp" của §7 và trạng thái "Còn" hoặc "Đã dùng" của lượt, cùng nút "Đóng".</td></tr>
+            <tr id="AC-16.3"><td class="id">AC-16.3</td><td class="ears">WHILE hộp "Trợ giúp" đang mở THE SYSTEM SHALL tiếp tục chạy đồng hồ của câu đang hỏi theo AC-8.2 — không dừng, không đặt lại, không cộng thêm thời gian — và vẫn hiển thị thời gian còn lại.</td></tr>
+            <tr id="AC-16.4"><td class="id">AC-16.4</td><td class="ears">WHILE câu đang hiển thị đã được chấm, đã hết giờ hoặc đã được bỏ qua THE SYSTEM SHALL hiển thị trong hộp "Trợ giúp" mọi mục ở trạng thái không chọn được, kèm dòng "Chỉ dùng được trợ giúp khi câu đang hỏi chưa được trả lời."</td></tr>
+            <tr id="AC-16.5"><td class="id">AC-16.5</td><td class="ears">IF đồng hồ của câu về 0 khi hộp "Trợ giúp" đang mở THEN THE SYSTEM SHALL đóng hộp, không dùng trợ giúp nào và hiển thị kết quả hết giờ theo AC-7.4.</td></tr>
+            <tr id="AC-16.6"><td class="id">AC-16.6</td><td class="ears">WHEN HV chọn "Đóng", nhấn phím Esc hoặc chọn bên ngoài hộp "Trợ giúp" THE SYSTEM SHALL đóng hộp mà không dùng trợ giúp nào và đưa tiêu điểm về nút "Trợ giúp".</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-17">
+        <header>
+          <h3>REQ-17: Lifeline skip question — Trợ giúp "Bỏ qua câu hỏi"</h3>
+          <div class="req-meta"><span class="chip">US-4</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#S25">S25</a><span class="chip">V26-43</span></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-17.1"><td class="id">AC-17.1</td><td class="ears">WHEN HV chọn "Bỏ qua câu hỏi" trong hộp "Trợ giúp" khi câu đang hiển thị chưa được chấm, chưa hết giờ và HV chưa dùng "Bỏ qua câu hỏi" trong lượt (kể cả khi đã dùng "50:50" ở chính câu đó) THE SYSTEM SHALL đóng hộp, kết thúc câu đó ngay là "Bỏ qua", dừng đồng hồ, không cho chọn đáp án nào của câu nữa, hiển thị nhãn "Bỏ qua" cùng đáp án đúng tô màu đúng, dòng "{chữ Hán} · {pinyin} · {nghĩa}" và lời thoại MC "Bỏ qua câu hỏi" (§7), và hiển thị "Bỏ qua câu hỏi" trong hộp "Trợ giúp" ở trạng thái "Đã dùng" cho tới hết lượt.</td></tr>
+            <tr id="AC-17.2"><td class="id">AC-17.2</td><td class="ears">THE SYSTEM SHALL không tính câu đã bỏ qua là câu đúng hay câu sai — "Sai {w}/2" không đổi — không thay câu đó bằng câu khác, giữ lượt 20 câu với đánh số "Câu {i}/20" như cũ, và xác định thắng / thua của lượt theo AC-10.1, AC-10.2 và AC-10.7 trên các câu được chấm.</td></tr>
+            <tr id="AC-17.3"><td class="id">AC-17.3</td><td class="ears">IF yêu cầu dùng "Bỏ qua câu hỏi" lần thứ hai trong cùng một lượt, cho câu đã được chấm hoặc đã được bỏ qua, cho câu chưa được đưa ra hoặc cho lượt đã kết thúc THEN THE SYSTEM SHALL không thực hiện, giữ nguyên câu, đáp án và kết quả của lượt và hiển thị trạng thái hiện tại của lượt theo AC-11.4.</td></tr>
+            <tr id="AC-17.4"><td class="id">AC-17.4</td><td class="ears">IF hệ thống nhận yêu cầu "Bỏ qua câu hỏi" quá 32 giây sau lúc đưa ra câu đang hỏi THEN THE SYSTEM SHALL chấm câu đó là hết giờ (sai) theo AC-8.2, không tính là đã dùng "Bỏ qua câu hỏi" và hiển thị "Hết giờ!" theo AC-7.4.</td></tr>
+            <tr id="AC-17.5"><td class="id">AC-17.5</td><td class="ears">WHEN cùng một yêu cầu "Bỏ qua câu hỏi" được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối, hai thẻ hay hai thiết bị) THE SYSTEM SHALL bỏ qua câu nhiều nhất một lần và tính "Bỏ qua câu hỏi" là đã dùng nhiều nhất một lần trong lượt.</td></tr>
+            <tr id="AC-17.6"><td class="id">AC-17.6</td><td class="ears">IF việc dùng "Bỏ qua câu hỏi" thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa bỏ qua được câu hỏi. Vui lòng thử lại.", giữ câu đang hỏi với đồng hồ vẫn chạy và giữ "Bỏ qua câu hỏi" ở trạng thái "Còn".</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 6 ─────────────────────────────────────────────────────────── -->
@@ -483,9 +523,11 @@ flowchart LR
           <tr><td class="id">BR-5</td><td>Cược: số nguyên, 10 ≤ cược ≤ số dư; không giới hạn trên khác, không giới hạn số lượt.</td><td><span class="chip ac">AC-3.3</span> <span class="chip ac">AC-3.4</span> <span class="chip ac">AC-3.5</span> <span class="chip ac">AC-12.2</span></td></tr>
           <tr><td class="id">BR-6</td><td>Xu cược và xu thắng không tính vào giới hạn 300 xu / ngày của trò chạy 017.</td><td><span class="chip ac">AC-12.2</span></td></tr>
           <tr><td class="id">BR-7</td><td>Nhiều nhất một lượt đang diễn ra mỗi HV; trừ cược và bắt đầu lượt trong cùng một thao tác.</td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-4.6</span> <span class="chip ac">AC-11.7</span></td></tr>
-          <tr><td class="id">BR-8</td><td>"50:50" một lần mỗi lượt, ẩn 2 đáp án sai, đồng hồ không dừng.</td><td><span class="chip ac">AC-9.1</span> <span class="chip ac">AC-9.2</span> <span class="chip ac">AC-9.3</span></td></tr>
+          <tr><td class="id">BR-8</td><td>"50:50" một lần mỗi lượt (dùng trong hộp "Trợ giúp"), ẩn 2 đáp án sai, đồng hồ không dừng — kể cả khi hộp "Trợ giúp" đang mở.</td><td><span class="chip ac">AC-9.1</span> <span class="chip ac">AC-9.2</span> <span class="chip ac">AC-9.3</span></td></tr>
           <tr><td class="id">BR-9</td><td>Lượt đang diễn ra mà 60 phút liên tục không có thao tác nào của HV trong lượt = thua; mỗi thao tác (cược, trả lời, "50:50", "Câu tiếp", mở / mở lại S25) tính lại 60 phút.</td><td><span class="chip ac">AC-11.5</span> <span class="chip ac">AC-11.8</span></td></tr>
           <tr><td class="id">BR-10</td><td>Cấp HSK chơi được khi có ≥ 20 từ "Đã xuất bản".</td><td><span class="chip ac">AC-3.2</span></td></tr>
+          <tr><td class="id">BR-11</td><td>"Bỏ qua câu hỏi" một lần mỗi lượt, chỉ khi câu chưa được chấm và hệ thống nhận trong 32 giây; câu bỏ qua không tính đúng / sai, không được thay; lượt vẫn 20 câu.</td><td><span class="chip ac">AC-17.1</span> <span class="chip ac">AC-17.2</span> <span class="chip ac">AC-17.4</span></td></tr>
+          <tr><td class="id">BR-12</td><td>Hết câu 20 (chấm hoặc bỏ qua): ≥ 18 câu đúng = thắng; ít hơn 18 câu đúng (đã bỏ qua 1 và sai 2) = thua, mất cược.</td><td><span class="chip ac">AC-10.2</span> <span class="chip ac">AC-10.7</span></td></tr>
         </tbody>
       </table></div>
       <h4>Kiểm tra dữ liệu nhập</h4>
@@ -507,7 +549,8 @@ flowchart LR
 <pre class="mermaid">
 stateDiagram-v2
   [*] --> DangDienRa: Xác nhận cược
-  DangDienRa --> Thang: Câu 20 chấm xong, sai tối đa 2
+  DangDienRa --> Thang: Câu 20 kết thúc, ít nhất 18 câu đúng
+  DangDienRa --> Thua: Câu 20 kết thúc, ít hơn 18 câu đúng
   DangDienRa --> Thua: Sai câu thứ 3
   DangDienRa --> Thua: Dừng chơi
   DangDienRa --> Thua: 60 phút không thao tác
@@ -519,9 +562,9 @@ stateDiagram-v2
       <div class="table-wrap"><table>
         <thead><tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Được phép</th><th>AC</th></tr></thead>
         <tbody>
-          <tr><td>Đang diễn ra</td><td>Đã trừ cược, đang trả lời</td><td>Trả lời, "50:50", "Câu tiếp", "Dừng chơi", rời đi và chơi tiếp</td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-11.4</span></td></tr>
-          <tr><td>Thắng</td><td>Hết 20 câu, ≤ 2 sai</td><td>Xem kết quả, "Chơi lại"</td><td><span class="chip ac">AC-10.2</span> <span class="chip ac">AC-10.3</span></td></tr>
-          <tr><td>Thua</td><td>Sai câu thứ 3, "Dừng chơi" hoặc 60 phút không thao tác</td><td>Xem kết quả, "Chơi lại"</td><td><span class="chip ac">AC-10.1</span> <span class="chip ac">AC-11.2</span> <span class="chip ac">AC-11.5</span></td></tr>
+          <tr><td>Đang diễn ra</td><td>Đã trừ cược, đang trả lời</td><td>Trả lời, "Trợ giúp" ("50:50", "Bỏ qua câu hỏi"), "Câu tiếp", "Dừng chơi", rời đi và chơi tiếp</td><td><span class="chip ac">AC-4.3</span> <span class="chip ac">AC-11.4</span></td></tr>
+          <tr><td>Thắng</td><td>Hết 20 câu, ≥ 18 câu đúng</td><td>Xem kết quả, "Chơi lại"</td><td><span class="chip ac">AC-10.2</span> <span class="chip ac">AC-10.3</span></td></tr>
+          <tr><td>Thua</td><td>Sai câu thứ 3, hết 20 câu với ít hơn 18 câu đúng, "Dừng chơi" hoặc 60 phút không thao tác</td><td>Xem kết quả, "Chơi lại"</td><td><span class="chip ac">AC-10.7</span> <span class="chip ac">AC-10.1</span> <span class="chip ac">AC-11.2</span> <span class="chip ac">AC-11.5</span></td></tr>
         </tbody>
       </table></div>
     </section>
@@ -533,7 +576,7 @@ stateDiagram-v2
         <thead><tr><th class="id">Màn hình</th><th>Tên</th><th>Người dùng</th><th>Thành phần chính &amp; hành vi</th><th>Luồng / REQ</th></tr></thead>
         <tbody>
           <tr><td><a class="chip screen" href="../screen-flow-design.html#S22">S22</a></td><td>Trò chơi (017)</td><td><span class="pill hv">HV</span></td><td>Nút "AI là triệu phú" + dòng mô tả; nhãn "Đang chơi dở" khi có lượt đang diễn ra; "Lịch sử xu" có hai loại giao dịch mới.</td><td>F-1, F-3 · REQ-1, REQ-12</td></tr>
-          <tr><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td>AI là triệu phú</td><td><span class="pill hv">HV</span></td><td>Toàn cửa sổ. 60% trên: trường quay 3D, nhân vật của HV + MC ngồi cùng nhau, bong bóng lời thoại. 40% dưới: bảng "Thể lệ" (8 bước) / "Đặt cược" / câu hỏi (thanh câu hỏi, A – D 2 × 2, "Câu {i}/20", "Sai {w}/2", đồng hồ, "50:50", "Âm thanh", "Dừng chơi") / "Kết quả".</td><td>F-1 – F-3 · REQ-2 – REQ-14</td></tr>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#S25">S25</a></td><td>AI là triệu phú</td><td><span class="pill hv">HV</span></td><td>Toàn cửa sổ. 60% trên: trường quay 3D, nhân vật của HV + MC ngồi cùng nhau, bong bóng lời thoại. 40% dưới: bảng "Thể lệ" (8 bước) / "Đặt cược" / câu hỏi (thanh câu hỏi, A – D 2 × 2, "Câu {i}/20", "Sai {w}/2", đồng hồ, "Trợ giúp" ở góc trên bên phải → hộp "Trợ giúp" ("50:50", "Bỏ qua câu hỏi"), "Âm thanh", "Dừng chơi") / "Kết quả". Cả trường quay và bảng dưới theo tông xanh navy của bộ ảnh tham khảo; từ 1024 px bảng dưới trải hết chiều rộng.</td><td>F-1 – F-3 · REQ-2 – REQ-14</td></tr>
           <tr><td><a class="chip screen" href="../screen-flow-design.html#A01">A01</a> <a class="chip screen" href="../screen-flow-design.html#A05">A05</a></td><td>Đăng nhập · Không tìm thấy</td><td>—</td><td>Chưa đăng nhập → A01 rồi về S25; GV hoặc lượt của người khác → A05.</td><td>REQ-1, REQ-15</td></tr>
         </tbody>
       </table></div>
@@ -547,15 +590,15 @@ stateDiagram-v2
         <thead><tr><th class="id">ID</th><th>Loại</th><th>Yêu cầu đo được</th></tr></thead>
         <tbody>
           <tr><td class="id">NFR-1</td><td>Performance</td><td>S25 hiển thị đầy đủ bảng "Thể lệ" (hoặc lượt đang diễn ra) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; trường quay 3D hiển thị p95 ≤ 3 giây và phần dưới không chờ trường quay; lần mở S25 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10, S22.</td></tr>
-          <tr><td class="id">NFR-2</td><td>Performance</td><td>với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Xác nhận cược" tới khi câu 1 hiển thị p95 ≤ 1 giây; từ lúc chọn đáp án tới khi kết quả chấm hiển thị p95 ≤ 500 ms; "Câu tiếp" tới câu kế tiếp p95 ≤ 500 ms; "50:50" tới khi 2 đáp án bị ẩn p95 ≤ 500 ms.</td></tr>
+          <tr><td class="id">NFR-2</td><td>Performance</td><td>với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Xác nhận cược" tới khi câu 1 hiển thị p95 ≤ 1 giây; từ lúc chọn đáp án tới khi kết quả chấm hiển thị p95 ≤ 500 ms; "Câu tiếp" tới câu kế tiếp p95 ≤ 500 ms; "50:50" tới khi 2 đáp án bị ẩn p95 ≤ 500 ms; "Bỏ qua câu hỏi" tới khi câu hiển thị "Bỏ qua" p95 ≤ 500 ms; hộp "Trợ giúp" mở p95 ≤ 100 ms sau khi chọn "Trợ giúp".</td></tr>
           <tr><td class="id">NFR-3</td><td>Performance</td><td>trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), trường quay 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong một lượt 10 phút; đáp án được chọn hiện trạng thái đã chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím.</td></tr>
           <tr><td class="id">NFR-4</td><td>Reliability</td><td>thời gian còn lại hiển thị trên đồng hồ lệch ≤ 1 giây so với thời gian còn lại theo hệ thống (AC-8.2) ở mọi thời điểm, kể cả khi đồng hồ của thiết bị lệch tới 10 phút và sau khi mở lại S25 theo AC-11.4.</td></tr>
           <tr><td class="id">NFR-5</td><td>Reliability</td><td>trong kiểm thử 50 yêu cầu đặt cược và mua món đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng cược của các lượt đã bắt đầu cộng tổng giá các món đã ghi sở hữu; trong 1.000 lượt có gửi lại yêu cầu, 0 lần trừ cược hai lần và 0 lần cộng tiền thắng hai lần; 100% lượt thắng được cộng tiền thắng trong ≤ 5 giây sau khi câu 20 được chấm, kể cả khi thiết bị đã mất kết nối.</td></tr>
-          <tr><td class="id">NFR-6</td><td>Security</td><td>100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay kết quả lượt (câu trả lời cho câu chưa đưa ra hoặc đã chấm, kết quả đúng / sai do thiết bị tự khai, câu trả lời đến quá 32 giây, "50:50" lần hai, số xu cược nhỏ hơn 10, không nguyên, âm hoặc lớn hơn số dư, đặt cược khi đang có lượt, yêu cầu cộng tiền thắng từ thiết bị, mã lượt của HV khác hoặc workspace khác); 0 đáp án đúng xuất hiện trong dữ liệu gửi tới thiết bị trước khi câu được chấm, kiểm tra tự động trên 100 lượt.</td></tr>
-          <tr><td class="id">NFR-7</td><td>Accessibility</td><td>S25 (mọi bảng và hộp xác nhận) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; khi bảng hoặc câu thay đổi, tiêu điểm đặt vào tiêu đề bảng hoặc thanh câu hỏi trong 100% lần thử.</td></tr>
-          <tr><td class="id">NFR-8</td><td>Usability</td><td>S25 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; phần trên chiếm 60% ± 2 điểm phần trăm chiều cao cửa sổ ở 360×640 – 430×932 và 1280×720 – 1920×1080; mọi nút có vùng chạm ≥ 44×44 px; chữ Hán cao ≥ 28 px trên thanh câu hỏi và ≥ 24 px trên nút đáp án, pinyin ≥ 18 px ở chiều rộng 360 px; 0 px chồng lấn giữa các nút đáp án; nút "Tiếp", "Đặt cược", "Câu tiếp", "Xem kết quả" nhìn thấy được không cần cuộn ở 360×640.</td></tr>
+          <tr><td class="id">NFR-6</td><td>Security</td><td>100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay kết quả lượt (câu trả lời cho câu chưa đưa ra hoặc đã chấm, kết quả đúng / sai do thiết bị tự khai, câu trả lời đến quá 32 giây, "50:50" lần hai, "Bỏ qua câu hỏi" lần hai, cho câu đã chấm hoặc đến quá 32 giây, số xu cược nhỏ hơn 10, không nguyên, âm hoặc lớn hơn số dư, đặt cược khi đang có lượt, yêu cầu cộng tiền thắng từ thiết bị, mã lượt của HV khác hoặc workspace khác); 0 đáp án đúng xuất hiện trong dữ liệu gửi tới thiết bị trước khi câu được chấm, kiểm tra tự động trên 100 lượt.</td></tr>
+          <tr><td class="id">NFR-7</td><td>Accessibility</td><td>S25 (mọi bảng, hộp xác nhận và hộp "Trợ giúp") đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; khi bảng hoặc câu thay đổi, tiêu điểm đặt vào tiêu đề bảng hoặc thanh câu hỏi, khi hộp "Trợ giúp" mở tiêu điểm đặt vào tiêu đề hộp và khi hộp đóng tiêu điểm về nút "Trợ giúp" (hoặc thanh câu hỏi khi câu đã kết thúc) trong 100% lần thử; mỗi mục trợ giúp có tên đọc được gồm tên, mô tả và trạng thái "Còn" / "Đã dùng".</td></tr>
+          <tr><td class="id">NFR-8</td><td>Usability</td><td>S25 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; phần trên chiếm 60% ± 2 điểm phần trăm chiều cao cửa sổ ở 360×640 – 430×932 và 1280×720 – 1920×1080; mọi nút có vùng chạm ≥ 44×44 px; chữ Hán cao ≥ 28 px trên thanh câu hỏi và ≥ 24 px trên nút đáp án, pinyin ≥ 18 px ở chiều rộng 360 px; 0 px chồng lấn giữa các nút đáp án; nút "Tiếp", "Đặt cược", "Câu tiếp", "Xem kết quả", "Trợ giúp" nhìn thấy được không cần cuộn ở 360×640; ở 1024–1920 px nội dung phần dưới (thanh câu hỏi, lưới đáp án) rộng ≥ 90% chiều rộng cửa sổ (AC-6.5).</td></tr>
           <tr><td class="id">NFR-9</td><td>Privacy</td><td>0 trường lượt chơi, số xu cược, câu trả lời hay kết quả AI là triệu phú của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22, S25, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có lượt chơi ở ít nhất 2 workspace; 100% lần GV mở S25 trong kiểm thử nhận A05.</td></tr>
-          <tr><td class="id">NFR-10</td><td>Observability</td><td>100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", kết thúc lượt (thắng / thua / dừng chơi / quá 60 phút không thao tác) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.</td></tr>
+          <tr><td class="id">NFR-10</td><td>Observability</td><td>100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", dùng "Bỏ qua câu hỏi", từ chối trợ giúp (kèm lý do), kết thúc lượt (thắng / thua / thua vì ít hơn 18 câu đúng / dừng chơi / quá 60 phút không thao tác) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.</td></tr>
         </tbody>
       </table></div>
     </section>
@@ -566,8 +609,8 @@ stateDiagram-v2
       <div class="table-wrap"><table>
         <thead><tr><th>Thực thể</th><th>Ý nghĩa</th><th>Thuộc tính nghiệp vụ chính</th><th>Quan hệ</th></tr></thead>
         <tbody>
-          <tr><td>Lượt AI là triệu phú</td><td>Một lần chơi bắt đầu khi HV xác nhận cược</td><td>Cấp HSK, số xu cược, thời điểm cược, 20 câu, câu hiện tại, số đúng / sai, câu dùng "50:50", trạng thái, cách kết thúc, xu thắng, đã xem kết quả</td><td>Thuộc một HV, một workspace; nhiều nhất một lượt đang diễn ra mỗi HV</td></tr>
-          <tr><td>Câu hỏi của lượt</td><td>Một câu của lượt</td><td>Từ, dạng, 4 đáp án, đáp án đúng (chỉ hệ thống biết trước khi chấm), đáp án bị ẩn, thời điểm đưa ra / nhận, kết quả</td><td>Từ vựng của Kho tự học (016)</td></tr>
+          <tr><td>Lượt AI là triệu phú</td><td>Một lần chơi bắt đầu khi HV xác nhận cược</td><td>Cấp HSK, số xu cược, thời điểm cược, 20 câu, câu hiện tại, số đúng / sai, câu dùng "50:50", câu dùng "Bỏ qua câu hỏi", trạng thái, cách kết thúc, xu thắng, đã xem kết quả</td><td>Thuộc một HV, một workspace; nhiều nhất một lượt đang diễn ra mỗi HV</td></tr>
+          <tr><td>Câu hỏi của lượt</td><td>Một câu của lượt</td><td>Từ, dạng, 4 đáp án, đáp án đúng (chỉ hệ thống biết trước khi chấm), đáp án bị ẩn, thời điểm đưa ra / nhận, kết quả (đúng / sai / hết giờ / bỏ qua)</td><td>Từ vựng của Kho tự học (016)</td></tr>
           <tr><td>Giao dịch xu (017)</td><td>Hai loại mới</td><td>"Cược AI là triệu phú" (−), "Thắng AI là triệu phú" (+)</td><td>Ví xu và "Lịch sử xu" của 017</td></tr>
           <tr><td>MC</td><td>Nhân vật chibi cố định</td><td>Nam, màu da "Sáng", Tóc ngắn rẽ ngôi màu Đen, Áo vest, Cà vạt, Quần dài, Giày da</td><td>Danh mục nhân vật 011; không thuộc HV nào</td></tr>
           <tr><td>Lựa chọn âm thanh</td><td>Bật / tắt âm thanh của S25</td><td>Mặc định tắt</td><td>Lưu trên từng thiết bị</td></tr>
@@ -583,7 +626,7 @@ stateDiagram-v2
           <tr><td>4/8</td><td>Thời gian</td><td>Bạn có 30 giây cho mỗi câu. Hết giờ mà chưa chọn đáp án thì câu đó tính là sai.</td></tr>
           <tr><td>5/8</td><td>Khi nào thua</td><td>Bạn được sai tối đa 2 câu. Sai câu thứ 3 là thua ngay và mất toàn bộ xu đã cược.</td></tr>
           <tr><td>6/8</td><td>Khi nào thắng</td><td>Trả lời hết 20 câu với ít nhất 18 câu đúng là thắng: bạn nhận gấp 3 lần số xu cược.</td></tr>
-          <tr><td>7/8</td><td>Trợ giúp 50:50</td><td>Mỗi lượt bạn được dùng trợ giúp 50:50 một lần: hệ thống bỏ đi 2 đáp án sai của câu đang hỏi. Đồng hồ vẫn chạy.</td></tr>
+          <tr><td>7/8</td><td>Trợ giúp</td><td>Bấm "Trợ giúp" để xem các trợ giúp. Mỗi lượt bạn được dùng 50:50 một lần (bỏ đi 2 đáp án sai) và Bỏ qua câu hỏi một lần (câu đó không tính đúng, không tính sai và không có câu thay thế, nên bạn vẫn cần ít nhất 18 câu đúng để thắng). Đồng hồ vẫn chạy.</td></tr>
           <tr><td>8/8</td><td>Rời trò chơi</td><td>Nếu bạn rời đi giữa chừng, đồng hồ của câu đang hỏi vẫn chạy. Quay lại trong vòng 60 phút kể từ thao tác cuối của bạn để chơi tiếp. Chọn "Dừng chơi" hoặc để quá 60 phút không thao tác là thua và mất xu cược.</td></tr>
         </tbody>
       </table></div>
@@ -599,11 +642,21 @@ stateDiagram-v2
           <tr><td>Trả lời sai</td><td>Rất tiếc! Đáp án đúng là {chữ cái}.</td></tr>
           <tr><td>Hết giờ</td><td>Hết giờ! Đáp án đúng là {chữ cái}.</td></tr>
           <tr><td>Dùng "50:50"</td><td>Tôi đã bỏ đi hai đáp án sai. Chúc bạn may mắn!</td></tr>
+          <tr><td>Dùng "Bỏ qua câu hỏi"</td><td>Chúng ta bỏ qua câu này. Đáp án đúng là {chữ cái}.</td></tr>
           <tr><td>Thắng</td><td>Xin chúc mừng! Bạn đã thắng {3 × b} xu!</td></tr>
-          <tr><td>Thua (sai câu thứ 3, "Dừng chơi", quá 60 phút không thao tác)</td><td>Rất tiếc, bạn dừng bước ở câu {i}. Hẹn gặp lại!</td></tr>
+          <tr><td>Thua (sai câu thứ 3, hết 20 câu với ít hơn 18 câu đúng, "Dừng chơi", quá 60 phút không thao tác)</td><td>Rất tiếc, bạn dừng bước ở câu {i}. Hẹn gặp lại!</td></tr>
           <tr><td>Chơi tiếp (AC-11.4)</td><td>Chào mừng bạn quay lại! Chúng ta tiếp tục nhé.</td></tr>
         </tbody>
       </table></div>
+      <h4>Trợ giúp (nguyên văn — AC-16.2)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Thứ tự</th><th>Tên</th><th>Mô tả</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>50:50</td><td>Bỏ đi 2 đáp án sai của câu đang hỏi.</td></tr>
+          <tr><td>2</td><td>Bỏ qua câu hỏi</td><td>Bỏ qua câu đang hỏi: không tính đúng, không tính sai và không có câu thay thế.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Trạng thái mỗi mục: "Còn" / "Đã dùng"; mỗi loại một lần mỗi lượt.</p>
     </section>
 
     <!-- 11 ────────────────────────────────────────────────────────── -->
@@ -627,6 +680,10 @@ stateDiagram-v2
           <tr><td>HV bị khóa / bị xóa giữa lượt</td><td>Lượt thua 60 phút sau thao tác cuối / dữ liệu xóa trong 24 giờ</td><td><span class="chip ac">AC-15.4</span> <span class="chip ac">AC-15.5</span></td></tr>
           <tr><td>Trình duyệt chặn tự phát âm thanh; âm thanh câu nghe không tải được</td><td>Âm thanh bắt đầu ở thao tác kế tiếp; câu đổi sang "Nghĩa → Chữ Hán"</td><td><span class="chip ac">AC-5.5</span> <span class="chip ac">AC-13.2</span></td></tr>
           <tr><td>Thiết bị mất 3D giữa lượt / chạy chậm</td><td>Bản 2D, giữ lượt và đồng hồ / trường quay đứng yên</td><td><span class="chip ac">AC-14.3</span> <span class="chip ac">AC-14.5</span></td></tr>
+          <tr><td>Hộp "Trợ giúp" mở khi đồng hồ về 0; mở hộp khi câu đã chấm</td><td>Hộp đóng, câu hết giờ / mọi mục không chọn được</td><td><span class="chip ac">AC-16.5</span> <span class="chip ac">AC-16.4</span></td></tr>
+          <tr><td>"50:50" rồi "Bỏ qua câu hỏi" ở cùng một câu; bỏ qua câu 20</td><td>Được, cả hai "Đã dùng" / lượt kết thúc, xác định thắng thua ngay</td><td><span class="chip ac">AC-17.1</span> <span class="chip ac">AC-10.2</span> <span class="chip ac">AC-10.7</span></td></tr>
+          <tr><td>Bỏ qua 1 câu và sai 2 câu (17 đúng)</td><td>Chơi tới câu 20 rồi thua, mất cược; câu sai thứ 3 vẫn thua ngay</td><td><span class="chip ac">AC-10.7</span> <span class="chip ac">AC-10.1</span></td></tr>
+          <tr><td>Yêu cầu bỏ qua đến ở giây 31,5 / 32,5; bấm bỏ qua nhiều lần, hai thẻ</td><td>Được bỏ qua / hết giờ, trợ giúp vẫn "Còn"; bỏ qua nhiều nhất một lần</td><td><span class="chip ac">AC-17.4</span> <span class="chip ac">AC-17.5</span></td></tr>
           <tr><td>GV mở S25; HV mở lượt của người khác</td><td>A05</td><td><span class="chip ac">AC-1.5</span> <span class="chip ac">AC-15.3</span></td></tr>
         </tbody>
       </table></div>
@@ -642,6 +699,7 @@ stateDiagram-v2
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../011-student-profile/spec.html">011</a></td><td>Nhân vật chibi của HV (đã lưu hoặc mặc định), danh mục nhân vật cho MC. Không cần đổi spec.</td></tr>
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../016-content-library/spec.html">016</a></td><td>Mục từ vựng "Đã xuất bản" theo cấp (Chữ Hán, Pinyin, nghĩa, âm thanh).</td></tr>
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../001-accounts-auth/spec.html">001</a></td><td>Tài khoản HV, khóa, xóa (dọn dữ liệu lượt trong 24 giờ), A01, A05. Không cần đổi spec (như 017, V26-29).</td></tr>
+          <tr><td>Lối vào (V26-44)</td><td><a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a></td><td>Bản đồ làng S26 thay S22 làm lối vào; mọi lối mở S22 (kể cả "Thoát", "Về Trò chơi" của S25) mở S26; vào 018 qua sảnh chờ S27 → "Vào chơi" → S25 (<span class="chip ac">AC-1.2</span>). Câu chữ AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6 sửa ở lần đổi spec 018 kế tiếp; khi lệch, 019 là chuẩn cho lối vào.</td></tr>
           <tr><td>Không cung cấp cho</td><td><a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a> <a class="chip mod" href="../009-teacher-dashboard/spec.html">009</a></td><td>Dữ liệu AI là triệu phú không vào điểm, tiến độ hay dashboard.</td></tr>
         </tbody>
       </table></div>
@@ -661,7 +719,8 @@ stateDiagram-v2
         <li>Giọng đọc của MC, MC do AI điều khiển, tùy chỉnh MC.</li>
         <li>Tạm dừng đồng hồ, đổi đáp án, hủy cược, hoàn xu, chơi ngoại tuyến.</li>
         <li>Nút giỏ hàng và thanh đầu trang HV trên S25.</li>
-        <li>Màu sắc, logo, âm nhạc của chương trình truyền hình trong ảnh tham khảo.</li>
+        <li>Logo, chữ tên chương trình, âm nhạc của chương trình truyền hình trong ảnh tham khảo. <b>Màu sắc thì được dùng</b> (V26-36, V26-41 — thay V26-40): cả trường quay và bảng câu hỏi theo tông xanh navy / xanh dương; bảng màu cụ thể ở <code>docs/design/DESIGN.md</code> S25.</li>
+        <li>Trợ giúp khác ngoài "50:50" và "Bỏ qua câu hỏi"; dùng một trợ giúp quá một lần mỗi lượt; thay câu đã bỏ qua hay kéo dài lượt quá 20 câu; tạm dừng đồng hồ khi hộp "Trợ giúp" mở; phím tắt riêng cho trợ giúp.</li>
         <li>Giới hạn xu thắng, xu cược hay số lượt mỗi ngày, mọi biện pháp hạn chế lạm phát xu (Q-2: theo dõi 8 tuần).</li>
         <li>Chọn tên chính thức (việc của người duyệt / pháp lý trước production); spec chỉ yêu cầu đổi tên không sai lịch sử xu (<span class="chip ac">AC-12.6</span>).</li>
       </ul>
@@ -670,7 +729,7 @@ stateDiagram-v2
     <!-- 14 ────────────────────────────────────────────────────────── -->
     <section class="doc" id="open-questions">
       <h2>14. Open Questions <span class="vi">Câu hỏi mở</span></h2>
-      <p>Không còn câu hỏi mở (2026-11-04). Các câu đã đóng qua <code>/sdd-clarify 018</code> (chi tiết ở §15):</p>
+      <p>Không còn câu hỏi mở (2026-11-04, cả sau thay đổi V26-43). Các câu đã đóng qua <code>/sdd-clarify 018</code> (chi tiết ở §15):</p>
       <ul>
         <li><b>Q-1</b> (tên / nhãn hiệu) — đã đóng: "AI là triệu phú" là tên tạm; tên chính thức chốt trước production (điều kiện phát hành ở §12); đổi tên không làm sai "Lịch sử xu" (<span class="chip ac">AC-12.6</span>).</li>
         <li><b>Q-2</b> (lạm phát xu) — đã đóng: chấp nhận cược không giới hạn; theo dõi "Theo dõi kinh tế xu" (§1) hằng tuần trong 8 tuần, xem lại khi trung vị &gt; 2.100 xu / HV / tuần; MVP không có biện pháp hạn chế (<span class="chip ac">AC-12.2</span>).</li>
@@ -709,6 +768,22 @@ stateDiagram-v2
         <li>Q: Rời đi giữa lượt? → A: "60 phút từ thao tác cuối": thua (không hoàn cược) chỉ sau 60 phút liên tục không có thao tác của HV trong lượt (cược, trả lời, "50:50", "Câu tiếp", mở / mở lại S25); đồng hồ câu đang hỏi vẫn chạy ở hệ thống khi vắng mặt (<span class="chip ac">AC-11.3</span> <span class="chip ac">AC-11.5</span> <span class="chip ac">AC-11.8</span>). <em>(source: user canh via /sdd-clarify)</em></li>
         <li>Q: Thể lệ khi nào? → A: "Mỗi lần mở trò chơi": đi hết 8 bước mỗi lần mở S25 khi không có lượt; "Chơi lại" vào thẳng "Đặt cược". <em>(source: user canh via /sdd-clarify)</em></li>
         <li>Q: Nguồn câu hỏi? → A: "Tự chọn cấp": HV chọn cấp HSK có ≥ 20 từ "Đã xuất bản"; 20 từ của cấp đó; câu nghe chỉ khi có âm thanh. <em>(source: user canh via /sdd-clarify)</em></li>
+      </ul>
+      <h4>Session 2026-11-04 (V26-43) — quyết định của người dùng</h4>
+      <ul>
+        <li>Q: Trợ giúp hiển thị và dùng thế nào? → A: Nút "Trợ giúp" ở góc trên bên phải bảng câu hỏi; hộp liệt kê trợ giúp với tên, mô tả, trạng thái còn / đã dùng; dùng ngay trong hộp; "50:50" chuyển vào hộp, vẫn một lần mỗi lượt (<span class="chip">REQ-16</span>, <span class="chip ac">AC-9.1</span>). <em>(source: stakeholder)</em></li>
+        <li>Q: Trợ giúp mới? → A: "Bỏ qua câu hỏi" một lần mỗi lượt; câu không được thay, không tính đúng / sai; lượt vẫn 20 câu (tối đa 19 được chấm); thắng vẫn cần ≥ 18 đúng; câu sai thứ 3 vẫn thua; không dùng sau khi đã chấm / hết giờ; kết quả ghi "Bỏ qua"; hệ thống quyết định, gửi lại không dùng hai lần (<span class="chip">REQ-17</span>, <span class="chip ac">AC-10.7</span>). <em>(source: stakeholder)</em></li>
+        <li>Q: Màu và bố cục? → A: Trường quay và bảng câu hỏi theo tông xanh navy của bộ ảnh (V26-36, V26-41; V26-40 bị thay thế); từ 1024 px bảng câu hỏi trải hết chiều rộng (<span class="chip ac">AC-6.5</span>). <em>(source: stakeholder)</em></li>
+      </ul>
+      <h4>Session 2026-11-04 (V26-43) — giả định</h4>
+      <ul>
+        <li>Đồng hồ vẫn chạy khi hộp "Trợ giúp" mở; về 0 thì hộp đóng, câu hết giờ (<span class="chip ac">AC-16.3</span>, <span class="chip ac">AC-16.5</span>). <em>(source: assumption)</em></li>
+        <li>Được dùng cả hai trợ giúp trong một lượt, kể cả cùng một câu ("50:50" rồi bỏ qua) (<span class="chip ac">AC-17.1</span>). <em>(source: assumption — người dùng đề xuất)</em></li>
+        <li>Bỏ qua 1 + sai 2 (17 đúng): chơi tới câu 20 rồi thua, mất cược (<span class="chip ac">AC-10.7</span>). Lưu ý: với luật đã chốt, bỏ qua làm giảm số câu đúng tối đa như một câu sai, không làm tăng khả năng thắng. <em>(source: assumption)</em></li>
+        <li>Câu bỏ qua hiện đáp án đúng và dòng từ như câu hết giờ (<span class="chip ac">AC-17.1</span>). <em>(source: assumption)</em></li>
+        <li>Nút "Trợ giúp" chỉ trên bảng câu hỏi; khi câu đã kết thúc hộp vẫn mở được nhưng mọi mục không chọn được (<span class="chip ac">AC-16.1</span>, <span class="chip ac">AC-16.4</span>). <em>(source: assumption)</em></li>
+        <li>"Ôn lại từ trong lượt": sai → bỏ qua → đúng (<span class="chip ac">AC-10.5</span>); câu chữ mới: thể lệ bước 7, lời thoại MC, mô tả trợ giúp, "Chưa bỏ qua được câu hỏi. Vui lòng thử lại." <em>(source: assumption)</em></li>
+        <li>Lối vào theo 019: câu chữ AC-1.x / AC-3.6 / AC-10.6 sửa ở lần đổi spec 018 kế tiếp; S22 mở S26 (§12). <em>(source: assumption)</em></li>
       </ul>
     </section>
 

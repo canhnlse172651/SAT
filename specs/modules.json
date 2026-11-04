@@ -344,6 +344,25 @@
         "S25"
       ],
       "note": "Tự học (V26-34): chỉ dành cho HV, không phụ thuộc lớp; lượt, cược và kết quả riêng tư, GV không xem, không tính vào xếp hạng lớp. Vào từ S22 (017). Chưa có trong prototype."
+    },
+    {
+      "id": "019",
+      "name": "Giải trí — bản đồ làng 3D và sảnh chờ",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "016",
+        "017",
+        "018"
+      ],
+      "mvp": true,
+      "summary": "Mục \"Giải trí\" trên thanh tab HV mở S26 toàn cửa sổ: bản đồ làng 3D chibi (sông suối, đường đi, cây, nhà gỗ) với các công trình có tên lơ lửng — trò chạy 017, AI là triệu phú 018, Cửa hàng (mở thẳng S24), vài \"Sắp ra mắt\"; kéo / phóng to, số dư xu và Lịch sử xu ở góc; chọn trò chơi → đang tải → sảnh chờ S27 (nhân vật chibi + cài đặt + \"Vào chơi\"). Thay S22 làm lối vào trò chơi.",
+      "screens": [
+        "S26",
+        "S27"
+      ],
+      "note": "Tự học (V26-44): chỉ dành cho HV, GV không thấy; không có dữ liệu riêng ngoài cài đặt trên thiết bị. S22 (017) bị thay — 017/018/012 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
     }
   ]
 }
