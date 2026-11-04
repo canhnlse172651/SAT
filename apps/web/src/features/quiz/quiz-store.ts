@@ -62,6 +62,8 @@ interface QuizState {
   /** AC-8.3: the answer that could not be sent, for "Thử lại". */
   failedAnswer: { i: number; choice: number | null } | null;
   fiftyFailed: boolean;
+  /** AC-17.6: "Bỏ qua câu hỏi" could not reach the system. */
+  skipFailed: boolean;
   mc: string;
   sound: boolean;
   /** S22: the HV has a round in progress ("Đang chơi dở", AC-1.6); null until known. */
@@ -83,6 +85,7 @@ interface QuizState {
   next: () => Promise<void>;
   ready: (audio: boolean) => Promise<void>;
   fifty: () => Promise<void>;
+  skip: () => Promise<void>;
   quit: () => Promise<void>;
   showResult: () => void;
   playAgain: () => void;
@@ -98,6 +101,7 @@ function gradedLine(view: QuizRoundView): string {
   const g = view.question.graded;
   if (!g) return MC_LINES.question(view.i + 1);
   if (g.result === 'correct') return MC_LINES.right;
+  if (g.result === 'skipped') return MC_LINES.skip(letter(g.correctIndex));
   return g.result === 'timeout'
     ? MC_LINES.timeout(letter(g.correctIndex))
     : MC_LINES.wrong(letter(g.correctIndex));
@@ -144,6 +148,7 @@ export const useQuizStore = create<QuizState>()((set, get) => {
     pending: null,
     failedAnswer: null,
     fiftyFailed: false,
+    skipFailed: false,
     mc: QUIZ_RULE_STEPS[0]?.title ?? '',
   };
 
@@ -241,6 +246,7 @@ export const useQuizStore = create<QuizState>()((set, get) => {
           betText: '',
           failedAnswer: null,
           fiftyFailed: false,
+          skipFailed: false,
         });
       } catch (err) {
         set({ betting: false, confirmOpen: false });
@@ -294,7 +300,7 @@ export const useQuizStore = create<QuizState>()((set, get) => {
       try {
         const view = await post(roundPath(round, 'next'), { sound: get().sound });
         take(view, view.i !== round.i ? MC_LINES.question(view.i + 1) : undefined);
-        set({ failedAnswer: null, fiftyFailed: false });
+        set({ failedAnswer: null, fiftyFailed: false, skipFailed: false });
       } catch {
         await get().load(true);
       }
@@ -320,6 +326,22 @@ export const useQuizStore = create<QuizState>()((set, get) => {
       } catch {
         // AC-9.4: 4 options kept, 50:50 still usable
         set({ fiftyFailed: true });
+      }
+    },
+
+    skip: async () => {
+      const round = get().round;
+      if (!round || round.skipUsed || round.question.graded || get().pending !== null) return;
+      set({ skipFailed: false });
+      try {
+        const view = await post(roundPath(round, 'skip'), { i: round.i });
+        // AC-17.1: the MC names the right answer; a skip at question 20 ends the round (AC-10.2, AC-10.7)
+        const endedNow = view.i === round.i && view.question.graded !== null;
+        take(view, endedNow || view.status !== 'active' ? gradedLine(view) : undefined);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) throw err;
+        // AC-17.6: the question stays open, its clock running, the skip still unused
+        set({ skipFailed: true });
       }
     },
 

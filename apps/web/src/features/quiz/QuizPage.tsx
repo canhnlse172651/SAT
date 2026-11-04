@@ -56,7 +56,7 @@ export function QuizPage() {
   const [scene, setScene] = useState<SceneState>('loading');
   const fpsRef = useRef<() => number>(() => 0);
   const [fps, setFps] = useState(0);
-  // the HV reacts to the system's grading: happy when right or won, sad when wrong, timed out or lost
+  // the HV reacts to the system's grading: happy when right or won, sad when wrong, timed out or lost, calm when skipped
   const graded = round?.question.graded ?? null;
   const mood =
     panel !== 'question' && panel !== 'result'
@@ -68,7 +68,9 @@ export function QuizPage() {
           : graded
             ? graded.result === 'correct'
               ? 'happy'
-              : 'sad'
+              : graded.result === 'skipped'
+                ? 'neutral'
+                : 'sad'
             : 'neutral';
 
   useEffect(() => {
@@ -112,6 +114,8 @@ export function QuizPage() {
     roundId: round?.roundId ?? null,
     i: round?.i ?? null,
     wrong: round?.wrong ?? null,
+    skipUsed: round?.skipUsed ?? null,
+    fiftyUsed: round?.fiftyUsed ?? null,
     status: round?.status ?? null,
     mood,
     remainingMs:

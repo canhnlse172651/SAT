@@ -488,3 +488,115 @@
     gap: var(--sp-3) var(--sp-8);
   }
 }
+
+/* ---------- "Trợ giúp" (V26-43, 018 REQ-16): the button top right of the question panel and its popup ---------- */
+.quiz-panel__end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.quiz-help-button {
+  min-height: var(--touch, 44px);
+}
+.quiz-help__note {
+  margin: 0 0 var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.quiz-help__list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quiz-help__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--sp-3);
+  width: 100%;
+  min-height: var(--touch, 44px);
+  padding: var(--sp-2) var(--sp-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.quiz-help__item:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+.quiz-help__item:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.quiz-help__item:disabled {
+  cursor: default;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.quiz-help__name {
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.quiz-help__desc {
+  grid-column: 1;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.quiz-help__state {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--success-soft);
+  color: var(--success-text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.quiz-help__state--used {
+  background: var(--bg-sunk);
+  color: var(--text-2);
+}
+.quiz-help .overlay__title:focus {
+  outline: none;
+}
+.quiz-help .overlay__title:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+/* phones: counters, clock and "Trợ giúp" stay on one row so the 2 × 2 answers keep their room (NFR-8, 360 × 640) */
+@media (max-width: 719px) {
+  .quiz-question .quiz-panel__top {
+    gap: 4px;
+  }
+  .quiz-question .quiz-chip {
+    padding: 2px 6px;
+  }
+  .quiz-panel__end {
+    gap: 6px;
+  }
+  .quiz-panel__end .quiz-help-button {
+    padding-inline: var(--sp-2);
+    font-size: var(--fs-sm);
+  }
+}
+/* short phones (360 × 640): tighter spacing so the question, the 4 answers and the footer fit the 40 % panel */
+@media (max-width: 719px) and (max-height: 700px) {
+  .quiz-question .quiz-panel__body {
+    padding-block: 4px;
+    gap: 4px;
+  }
+  .quiz-question .quiz-answers {
+    gap: 4px;
+  }
+  .quiz-question .quiz-bar {
+    min-height: 42px;
+    padding-block: 2px;
+  }
+}

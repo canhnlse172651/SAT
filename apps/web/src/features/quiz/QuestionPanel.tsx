@@ -1,7 +1,8 @@
-import { OPTION_LETTERS, QUIZ_MESSAGES, QUIZ_RULES, formatNumber } from '@sat/shared';
+import { OPTION_LETTERS, QUIZ_MESSAGES, QUIZ_RULES, type QuizLifeline, formatNumber } from '@sat/shared';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button, ConfirmDialog } from '../../components';
 import { playAudio } from '../game/audio';
+import { HelpDialog } from './HelpDialog';
 import { effect } from './quiz-sound';
 import { useQuizStore } from './quiz-store';
 import { usePanelFocus } from './use-panel-focus';
@@ -21,9 +22,10 @@ function useSecondsLeft(remainingMs: number | null, receivedAt: number): number 
 }
 
 /**
- * A question of the round (018 REQ-7 – REQ-9, REQ-11): "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", the 30 s countdown, the
- * question bar, answers A – D in a 2 × 2 grid (tap, click, keys 1 – 4 / A – D), "50:50", "Dừng chơi" and "Câu tiếp" /
- * "Xem kết quả". The colours of right and wrong come only from the system's grading.
+ * A question of the round (018 REQ-7 – REQ-9, REQ-11, REQ-16, REQ-17): "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", the 30 s
+ * countdown and "Trợ giúp" top right (its popup holds "50:50" and "Bỏ qua câu hỏi"), the question bar, answers A – D in a
+ * 2 × 2 grid (tap, click, keys 1 – 4 / A – D), "Dừng chơi" and "Câu tiếp" / "Xem kết quả". The colours of right and wrong
+ * come only from the system's grading.
  */
 export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const round = useQuizStore((s) => s.round);
@@ -31,15 +33,18 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const pending = useQuizStore((s) => s.pending);
   const failedAnswer = useQuizStore((s) => s.failedAnswer);
   const fiftyFailed = useQuizStore((s) => s.fiftyFailed);
+  const skipFailed = useQuizStore((s) => s.skipFailed);
   const sound = useQuizStore((s) => s.sound);
   const answer = useQuizStore((s) => s.answer);
   const retryAnswer = useQuizStore((s) => s.retryAnswer);
   const next = useQuizStore((s) => s.next);
   const ready = useQuizStore((s) => s.ready);
   const fifty = useQuizStore((s) => s.fifty);
+  const skip = useQuizStore((s) => s.skip);
   const quit = useQuizStore((s) => s.quit);
   const showResult = useQuizStore((s) => s.showResult);
   const [quitOpen, setQuitOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const q = round?.question;
   const graded = q?.graded ?? null;
   const left = useSecondsLeft(q?.remainingMs ?? null, receivedAt);
@@ -47,7 +52,7 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const asked = useRef('');
 
   const open = round?.status === 'active' && !!q && !graded && !q.pendingAudio;
-  const locked = !open || pending !== null || quitOpen;
+  const locked = !open || pending !== null || quitOpen || helpOpen;
 
   // AC-5.5: a listening question plays its word; not playable within 2 s → asked by meaning, its 30 s start then
   useEffect(() => {
@@ -58,6 +63,11 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
     if (!sound || !q.prompt.audioUrl) void ready(false);
     else void playAudio(q.prompt.audioUrl).then((ok) => ready(ok));
   }, [round, q, sound, ready]);
+
+  // AC-16.5: the clock reaching 0 closes the popup without using anything
+  useEffect(() => {
+    if (helpOpen && open && left === 0) setHelpOpen(false);
+  }, [helpOpen, open, left]);
 
   // AC-7.4: at 0 the device reports the timeout; the system grades it (retried while the system says "not yet")
   useEffect(() => {
@@ -113,11 +123,22 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
             Sai {Math.min(round.wrong, QUIZ_RULES.maxWrong + 1)}/{QUIZ_RULES.maxWrong}
           </span>
           <span className="quiz-chip">Cược: {formatNumber(round.bet)} xu</span>
-          <span
-            className={left !== null && left <= 5 ? 'quiz-timer quiz-timer--low' : 'quiz-timer'}
-            aria-label={left === null ? 'Đồng hồ' : `Còn ${left} giây`}
-          >
-            {left ?? (graded ? '–' : QUIZ_RULES.questionMs / 1000)}
+          <span className="quiz-panel__end">
+            <span
+              className={left !== null && left <= 5 ? 'quiz-timer quiz-timer--low' : 'quiz-timer'}
+              aria-label={left === null ? 'Đồng hồ' : `Còn ${left} giây`}
+            >
+              {left ?? (graded ? '–' : QUIZ_RULES.questionMs / 1000)}
+            </span>
+            {/* AC-16.1: top right of the question panel */}
+            <Button
+              variant="outline"
+              className="quiz-help-button"
+              aria-haspopup="dialog"
+              onClick={() => setHelpOpen(true)}
+            >
+              {QUIZ_MESSAGES.helpTitle}
+            </Button>
           </span>
         </div>
         <div ref={bar} tabIndex={-1} className="quiz-bar" aria-live="off">
@@ -148,6 +169,7 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
           {graded && (
             <p className="quiz-bar__word">
               {graded.result === 'timeout' && <strong>{QUIZ_MESSAGES.timeUp} </strong>}
+              {graded.result === 'skipped' && <strong>{QUIZ_MESSAGES.skipped} </strong>}
               <span lang="zh-Hans" className="quiz-han">
                 {graded.word.hanzi}
               </span>{' '}
@@ -200,18 +222,16 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
             {QUIZ_MESSAGES.fiftyFailed}
           </p>
         )}
+        {skipFailed && (
+          <p className="err-msg" role="alert">
+            {QUIZ_MESSAGES.skipFailed}
+          </p>
+        )}
         <p className="sr-only" aria-live="assertive">
           {announce}
         </p>
       </div>
       <div className="quiz-panel__foot">
-        <Button
-          variant="outline"
-          onClick={() => void fifty()}
-          disabled={round.fiftyUsed || !open || pending !== null}
-        >
-          {round.fiftyUsed ? 'Đã dùng' : '50:50'}
-        </Button>
         {!ended && (
           <Button variant="ghost" onClick={() => setQuitOpen(true)}>
             Dừng chơi
@@ -225,6 +245,17 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
           graded && <Button onClick={() => void next()}>Câu tiếp</Button>
         )}
       </div>
+      <HelpDialog
+        open={helpOpen}
+        used={{ fifty: round.fiftyUsed, skip: round.skipUsed }}
+        closed={!open}
+        busy={pending !== null}
+        onClose={() => setHelpOpen(false)}
+        onUse={(id: QuizLifeline) => {
+          setHelpOpen(false);
+          void (id === 'fifty' ? fifty() : skip());
+        }}
+      />
       <ConfirmDialog
         open={quitOpen}
         title="Dừng chơi"

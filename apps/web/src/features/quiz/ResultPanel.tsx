@@ -55,6 +55,7 @@ export function ResultPanel({ onHome, tools }: { onHome: () => void; tools: Reac
             {round.result.review.map((w) => (
               <li key={`${w.hanzi}-${w.pinyin}`} className="quiz-review__row">
                 {w.wrong && <span className="quiz-chip quiz-chip--wrong">Sai</span>}
+                {w.skipped && <span className="quiz-chip">{QUIZ_MESSAGES.skipped}</span>}
                 <span lang="zh-Hans" className="quiz-han">
                   {w.hanzi}
                 </span>
