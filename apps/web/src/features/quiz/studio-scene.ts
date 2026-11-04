@@ -130,7 +130,10 @@ export function mountStudio(
 
   // the show board above the pair (V26-37): a purple panel in a gold frame with the game's name in Chinese
   const BOARD = { x: 0, y: 2.9, z: -1.8, w: 2.6, h: 0.86 };
-  const boardFrame = new Mesh(new BoxGeometry(BOARD.w + 0.14, BOARD.h + 0.14, 0.08), toon(p.medal[0]));
+  const boardFrame = new Mesh(
+    new BoxGeometry(BOARD.w + 0.14, BOARD.h + 0.14, 0.08),
+    toon(p.medal[0]),
+  );
   boardFrame.position.set(BOARD.x, BOARD.y, BOARD.z - 0.05);
   const panel = new Mesh(new BoxGeometry(BOARD.w, BOARD.h, 0.1), toon(S.ring));
   panel.position.set(BOARD.x, BOARD.y, BOARD.z);
@@ -208,34 +211,134 @@ export function mountStudio(
     return pivot;
   });
 
-  // the audience (V26-37): one row of dark blue silhouettes seated on a gallery to the left and right of the board
-  const seats: { x: number; y: number; z: number; phase: number }[] = [];
+  // the audience (V26-37, V26-38): one row of people seated on a gallery to the left and right of the board — flat dark
+  // blue silhouettes with round shoulders, a neck and a head, each a little different (size, hair: short / bun / long),
+  // some raising an arm now and then
+  type Person = {
+    x: number;
+    y: number;
+    z: number;
+    phase: number;
+    size: number;
+    wide: number;
+    hair: 'short' | 'bun' | 'long';
+    arm: -1 | 0 | 1;
+  };
+  const people: Person[] = [];
+  const HAIRS = ['short', 'bun', 'long', 'short', 'long'] as const;
+  let k = 0;
   for (let x = -6.3; x <= 6.31; x += 0.6) {
     if (Math.abs(x) < BOARD.w / 2 + 0.3) continue;
-    seats.push({ x, y: BOARD.y - 0.62, z: -2.9, phase: (x * 7) % 6.28 });
+    // a fixed pseudo-random spread per seat, the same on every device
+    const r = (n: number) => (Math.sin(k * 12.9898 + n * 78.233) * 43758.5453) % 1;
+    const rnd = (n: number) => Math.abs(r(n));
+    people.push({
+      x: x + (rnd(1) - 0.5) * 0.12,
+      y: BOARD.y - 0.62,
+      z: -2.9,
+      phase: rnd(2) * 6.28,
+      size: 0.88 + rnd(3) * 0.22,
+      wide: 0.9 + rnd(4) * 0.25,
+      hair: HAIRS[k % HAIRS.length] ?? 'short',
+      arm: k % 4 === 1 ? (x < 0 ? 1 : -1) : 0,
+    });
+    k += 1;
   }
   const gallery = new Mesh(new BoxGeometry(16, BOARD.y - 0.62 - 1.1, 0.5), toon(S.crowd));
   gallery.position.set(0, (BOARD.y - 0.62 + 1.1) / 2, -2.9);
   scene.add(gallery);
   const crowdMat = new MeshBasicMaterial({ color: S.crowd });
-  const heads = new InstancedMesh(new SphereGeometry(0.17, 10, 8), crowdMat, seats.length);
-  const shoulders = new InstancedMesh(new CapsuleGeometry(0.22, 0.2, 4, 8), crowdMat, seats.length);
+  const count = (f: (q: Person) => boolean) => Math.max(1, people.filter(f).length);
+  // shoulders: the upper half of a flattened sphere — a round, broad bust
+  const busts = new InstancedMesh(
+    new SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    crowdMat,
+    people.length,
+  );
+  const necks = new InstancedMesh(
+    new CylinderGeometry(0.055, 0.065, 0.12, 10),
+    crowdMat,
+    people.length,
+  );
+  const heads = new InstancedMesh(new SphereGeometry(0.135, 16, 12), crowdMat, people.length);
+  const buns = new InstancedMesh(
+    new SphereGeometry(0.065, 10, 8),
+    crowdMat,
+    count((q) => q.hair === 'bun'),
+  );
+  const longHair = new InstancedMesh(
+    new CapsuleGeometry(0.15, 0.14, 4, 12),
+    crowdMat,
+    count((q) => q.hair === 'long'),
+  );
+  const arms = new InstancedMesh(
+    new CapsuleGeometry(0.042, 0.26, 4, 8),
+    crowdMat,
+    count((q) => q.arm !== 0),
+  );
+  for (const m of [buns, longHair, arms]) m.count = 0;
   const slot = new Object3D();
+  const put = (mesh: InstancedMesh, i: number) => {
+    slot.updateMatrix();
+    mesh.setMatrixAt(i, slot.matrix);
+  };
   const placeCrowd = (t: number) => {
-    seats.forEach((seat, k) => {
-      const bob = 0.03 * Math.sin(t * 1.6 + seat.phase);
-      slot.position.set(seat.x, seat.y + 0.62 + bob, seat.z);
-      slot.updateMatrix();
-      heads.setMatrixAt(k, slot.matrix);
-      slot.position.set(seat.x, seat.y + 0.25 + bob * 0.5, seat.z);
-      slot.updateMatrix();
-      shoulders.setMatrixAt(k, slot.matrix);
+    let nb = 0;
+    let nl = 0;
+    let na = 0;
+    people.forEach((q, i) => {
+      const bob = 0.025 * Math.sin(t * 1.6 + q.phase);
+      const base = q.y + bob;
+      const sz = q.size;
+      slot.rotation.set(0, 0, 0);
+      // long hair sits behind the head and falls onto the shoulders
+      if (q.hair === 'long') {
+        slot.position.set(q.x, base + 0.46 * sz, q.z - 0.04);
+        slot.scale.set(sz * 1.05, sz, sz * 0.8);
+        put(longHair, nl++);
+      }
+      slot.position.set(q.x, base, q.z);
+      slot.scale.set(0.3 * q.wide * sz, 0.34 * sz, 0.18 * sz);
+      put(busts, i);
+      slot.position.set(q.x, base + 0.38 * sz, q.z);
+      slot.scale.set(sz, sz, sz);
+      put(necks, i);
+      const tilt = 0.08 * Math.sin(t * 0.9 + q.phase);
+      slot.position.set(q.x + 0.02 * Math.sin(t * 0.7 + q.phase), base + 0.55 * sz, q.z);
+      slot.rotation.set(0, 0, tilt);
+      slot.scale.set(sz, sz * 1.08, sz);
+      put(heads, i);
+      if (q.hair === 'bun') {
+        slot.position.set(q.x - Math.sin(tilt) * 0.15 * sz, base + 0.7 * sz, q.z - 0.03);
+        slot.scale.set(sz, sz, sz);
+        put(buns, nb++);
+      }
+      // an arm raised now and then (cheering), resting down by the side otherwise
+      if (q.arm !== 0) {
+        const lift = Math.max(0, Math.sin(t * 0.6 + q.phase)) ** 3;
+        // 0 = straight up; down by the side at rest, swung up and a little outwards when cheering
+        const angle = -q.arm * (Math.PI - 0.25 - (Math.PI - 0.6) * lift);
+        const sx = q.x + q.arm * 0.24 * q.wide * sz;
+        const sy = base + 0.26 * sz;
+        slot.rotation.set(0, 0, angle);
+        // the capsule hangs from the shoulder: its centre half an arm away along the rotated axis
+        slot.position.set(
+          sx - Math.sin(angle) * 0.17 * sz,
+          sy + Math.cos(angle) * 0.17 * sz,
+          q.z + 0.02,
+        );
+        slot.scale.set(sz, sz, sz);
+        put(arms, na++);
+      }
     });
-    heads.instanceMatrix.needsUpdate = true;
-    shoulders.instanceMatrix.needsUpdate = true;
+    buns.count = nb;
+    longHair.count = nl;
+    arms.count = na;
+    for (const m of [busts, necks, heads, buns, longHair, arms])
+      m.instanceMatrix.needsUpdate = true;
   };
   placeCrowd(0);
-  scene.add(heads, shoulders);
+  scene.add(busts, necks, heads, buns, longHair, arms);
 
   // the HV on the left, turned a little towards the MC on the right (AC-6.1, AC-6.2)
   const player = buildFigure(p, ramp, figures.player, { pose: 'sit', moods: true });
