@@ -1,0 +1,101 @@
+import { QUIZ_NAME } from '@sat/shared';
+import { SCREENS } from '../../app/screens';
+
+/** S26 "Giải trí" and the S27 lobby paths (019). */
+export const VILLAGE_PATH = SCREENS.find((s) => s.id === 'S26')?.path ?? '/giai-tri';
+export const lobbyPath = (slug: GameSlug): string => `${VILLAGE_PATH}/${slug}`;
+export const RUN_PATH = SCREENS.find((s) => s.id === 'S23')?.path ?? '/tu-hoc/tro-choi/luot-choi';
+export const QUIZ_PATH = SCREENS.find((s) => s.id === 'S25')?.path ?? '/tu-hoc/tro-choi/ai-la-trieu-phu';
+
+export type ItemId = 'runner' | 'quiz' | 'store' | 'soon1' | 'soon2' | 'soon3';
+export type GameSlug = 'chay-cung-chibi' | 'ai-la-trieu-phu';
+export type ItemKind = 'game' | 'store' | 'soon';
+
+export interface VillageItem {
+  id: ItemId;
+  name: string;
+  kind: ItemKind;
+  description: string;
+  /** Lobby slug of a game (S27). */
+  slug?: GameSlug;
+  /** Fixed place on the map, the same for every HV and workspace (AC-4.2): ground x / z in map units. */
+  at: { x: number; z: number };
+}
+
+/** §7 "Công trình trên bản đồ", verbatim and in order (AC-4.2, AC-8.1, AC-11.1). */
+export const VILLAGE_ITEMS: readonly VillageItem[] = [
+  {
+    id: 'runner',
+    name: 'Chạy cùng chibi',
+    kind: 'game',
+    description: 'Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu.',
+    slug: 'chay-cung-chibi',
+    at: { x: -5.2, z: 2.6 },
+  },
+  {
+    id: 'quiz',
+    name: QUIZ_NAME,
+    kind: 'game',
+    description: 'Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3.',
+    slug: 'ai-la-trieu-phu',
+    at: { x: 1.4, z: -3.6 },
+  },
+  {
+    id: 'store',
+    name: 'Cửa hàng',
+    kind: 'store',
+    description: 'Mua trang bị cho nhân vật của bạn bằng xu.',
+    at: { x: 5.4, z: 2.8 },
+  },
+  {
+    id: 'soon1',
+    name: 'Sắp ra mắt',
+    kind: 'soon',
+    description: 'Trò chơi mới đang được chuẩn bị.',
+    at: { x: -6.2, z: -4.4 },
+  },
+  {
+    id: 'soon2',
+    name: 'Sắp ra mắt',
+    kind: 'soon',
+    description: 'Trò chơi mới đang được chuẩn bị.',
+    at: { x: 7.2, z: -4.2 },
+  },
+  {
+    id: 'soon3',
+    name: 'Sắp ra mắt',
+    kind: 'soon',
+    description: 'Trò chơi mới đang được chuẩn bị.',
+    at: { x: -0.4, z: 5.6 },
+  },
+];
+
+/** The game of a lobby slug, or null (unknown, "Sắp ra mắt" or the Store — AC-2.4). */
+export function gameOf(slug: string | undefined): VillageItem | null {
+  return VILLAGE_ITEMS.find((i) => i.kind === 'game' && i.slug === slug) ?? null;
+}
+
+/** Exact wording of S26 / S27 (019). */
+export const VILLAGE_TEXT = {
+  title: 'Giải trí',
+  back: 'Quay lại',
+  history: 'Lịch sử xu',
+  zoomIn: 'Phóng to',
+  zoomOut: 'Thu nhỏ',
+  playing: 'Đang chơi dở',
+  soon: 'Sắp ra mắt',
+  soonNote: 'Trò chơi này sắp ra mắt. Hãy quay lại sau.',
+  balanceFailed: 'Không tải được số dư.',
+  retry: 'Thử lại',
+  no3d: 'Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được đầy đủ.',
+  loading: (name: string): string => `Đang tải ${name}…`,
+  loadFailed: (name: string): string => `Không tải được ${name}. Vui lòng thử lại.`,
+  backToMap: 'Quay lại bản đồ',
+  lobbyFailed: 'Không tải được thông tin trò chơi. Vui lòng thử lại.',
+  play: 'Vào chơi',
+  settings: 'Cài đặt',
+  sound: 'Âm thanh',
+  mode: 'Chế độ chơi',
+  quizOpen: 'Bạn có một lượt đang chơi dở.',
+  listLabel: 'Công trình trên bản đồ',
+} as const;

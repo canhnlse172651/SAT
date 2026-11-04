@@ -73,4 +73,7 @@ export const SCREENS: readonly Screen[] = [
   s('S24', 'Cửa hàng', '/tu-hoc/cua-hang', 'selfStudy'),
   // 018 (V26-34): full-window quiz game, entered from S22; not in the prototype yet (spec wins)
   s('S25', 'AI là triệu phú', '/tu-hoc/tro-choi/ai-la-trieu-phu', 'selfStudy'),
+  // 019 (V26-44): the village map replaces S22 as the way into the games; S27 is one lobby screen for every game
+  s('S26', 'Giải trí', '/giai-tri', 'selfStudy'),
+  s('S27', 'Sảnh chờ', '/giai-tri/:game', 'selfStudy'),
 ];

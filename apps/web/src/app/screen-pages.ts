@@ -25,7 +25,8 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
   T17: async () => (await import('../features/account/AccountPage')).AccountPage,
   T28: async () => (await import('../features/store/PricesPage')).PricesPage,
   S01: async () => (await import('../features/classes/MyClassesPage')).MyClassesPage,
-  S22: async () => (await import('../features/game/GamePage')).GamePage,
+  // 019 AC-3.2: S22 is replaced by the S26 map; its path (old links, "Về Trò chơi") lands on S26
+  S22: async () => (await import('../features/village/GamesRedirect')).GamesRedirect,
   S23: async () => (await import('../features/game/RunPage')).RunPage,
   S24: async () => (await import('../features/store/StorePage')).StorePage,
   S25: async () => (await import('../features/quiz/QuizPage')).QuizPage,

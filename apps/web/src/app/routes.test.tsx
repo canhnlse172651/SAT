@@ -242,12 +242,20 @@ describe('017 routes: S22 / S23 / S24 / T28', () => {
     });
 
     if (id === 'S23') {
-      // AC-1.3: a run only starts from S22, so S23 opened directly (no run in memory) shows S22
-      it('[017:AC-1.3] an HV opening S23 directly lands on S22', async () => {
+      // AC-1.3: S23 opened directly (no run in memory) goes back to S22 — which 019 replaced by S26 (019 AC-3.2)
+      it('[017:AC-1.3] [019:AC-3.2] an HV opening S23 directly lands on S26 (S22 is replaced)', async () => {
         stubFetch({});
         const { router } = open(path, hv);
         expect(byId(id)).toBeDefined();
-        await vi.waitFor(() => expect(router.state.location.pathname).toBe(byId('S22')?.path));
+        await vi.waitFor(() => expect(router.state.location.pathname).toBe(byId('S26')?.path));
+      });
+      continue;
+    }
+    if (id === 'S22') {
+      it('[019:AC-3.2] an HV opening S22 lands on S26 "Giải trí"', async () => {
+        stubFetch({});
+        const { router } = open(path, hv);
+        await vi.waitFor(() => expect(router.state.location.pathname).toBe(byId('S26')?.path));
       });
       continue;
     }
@@ -323,5 +331,45 @@ describe('018 route: S25 "AI là triệu phú"', () => {
       await screen.findByRole('heading', { level: 1, name: /^(?:S25 )?AI là triệu phú$/ }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(path);
+  });
+});
+
+describe('019 routes: S26 "Giải trí", S27 "Sảnh chờ"', () => {
+  const byId = (id: string) => SCREENS.find((s) => s.id === id);
+  const lobby = '/giai-tri/ai-la-trieu-phu';
+
+  it('[019:AC-1.2] SCREENS declares S26 and S27 in area selfStudy', () => {
+    expect(byId('S26')).toMatchObject({ id: 'S26', name: 'Giải trí', path: '/giai-tri', area: 'selfStudy' });
+    expect(byId('S27')).toMatchObject({
+      id: 'S27',
+      name: 'Sảnh chờ',
+      path: '/giai-tri/:game',
+      area: 'selfStudy',
+    });
+  });
+
+  for (const path of ['/giai-tri', lobby]) {
+    it(`[019:AC-2.3] sends a GV opening ${path} to A05`, async () => {
+      open(path, gv);
+      expect(
+        await screen.findByRole('heading', { name: 'Không tìm thấy nội dung bạn yêu cầu.' }),
+      ).toBeInTheDocument();
+    });
+
+    it(`[019:AC-2.2] sends a signed-out visitor on ${path} to A01 with returnTo`, async () => {
+      stubFetch({ 'GET /api/session': unauthenticated });
+      const { router } = open(path);
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
+      expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(path)}`);
+    });
+  }
+
+  it('[019:AC-1.2] lets an HV open S26 (its page, or the placeholder until built)', async () => {
+    stubFetch({});
+    const { router } = open('/giai-tri', hv);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:S26 )?Giải trí$/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/giai-tri');
   });
 });
