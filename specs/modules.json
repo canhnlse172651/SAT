@@ -357,12 +357,12 @@
         "018"
       ],
       "mvp": true,
-      "summary": "Mục \"Giải trí\" trên thanh tab HV mở S26 toàn cửa sổ: bản đồ thành phố 3D phong cách đường phố (phố lát đá, vỉa hè, công viên trung tâm 2 × 2 ô phố có quảng trường đài phun nước, hồ, cầu gỗ, chòi nghỉ mát, nhiều cây; nhà nhiều kiểu trải khắp thị trấn, đèn đường) với các tòa nhà có tên lơ lửng — trò chạy 017, AI là triệu phú 018 và vài \"Sắp ra mắt\" chung lô Khu trò chơi có cổng biển hiệu, Cửa hàng (mở thẳng S24) ngay cạnh lô; nhân vật chibi của HV đi bộ tới chỗ được nhấp / chạm, chạm tòa nhà thì đi tới cửa rồi vào; góc nhìn đi theo, kéo / phóng to, số dư xu và Lịch sử xu ở góc; chọn trò chơi → đang tải → sảnh chờ S27 (nhân vật chibi + cài đặt + \"Vào chơi\"). Thay S22 làm lối vào trò chơi.",
+      "summary": "Mục \"Giải trí\" trên thanh tab HV mở S26 toàn cửa sổ: bản đồ thành phố 3D phong cách đường phố (phố lát đá, vỉa hè, công viên trung tâm 2 × 2 ô phố có quảng trường đài phun nước, hồ, cầu gỗ, chòi nghỉ mát, nhiều cây; nhà nhiều kiểu trải khắp thị trấn, đèn đường) với các tòa nhà có tên lơ lửng — trò chạy 017, AI là triệu phú 018 và vài \"Sắp ra mắt\" chung lô Khu trò chơi có cổng biển hiệu, Cửa hàng (mở thẳng S24) ngay cạnh lô; nhân vật chibi của HV đi bộ khắp các con phố tới chỗ được nhấp / chạm, chạm tòa nhà thì đi tới cửa rồi vào; mở với nhân vật ở giữa và cả công viên trong tầm nhìn, góc nhìn đi theo ngay từ đầu, kéo / phóng to từ toàn thị trấn; nút \"Chỉ đường\" liệt kê các địa điểm, chọn thì nhân vật tự đi tới (không mở công trình); số dư xu và Lịch sử xu ở góc; chọn trò chơi → đang tải → sảnh chờ S27 (nhân vật chibi + cài đặt + \"Vào chơi\"). Thay S22 làm lối vào trò chơi.",
       "screens": [
         "S26",
         "S27"
       ],
-      "note": "Tự học (V26-44, V26-45, V26-47): chỉ dành cho HV, GV không thấy; không có dữ liệu riêng ngoài cài đặt trên thiết bị (vị trí nhân vật không lưu). S22 (017) bị thay — 017/018/012 sửa câu chữ ở lần đổi spec kế tiếp. Người chơi khác và trò chuyện trên S26: module 020. Chưa có trong prototype."
+      "note": "Tự học (V26-44, V26-45, V26-47, V26-48): chỉ dành cho HV, GV không thấy; không có dữ liệu riêng ngoài cài đặt trên thiết bị (vị trí nhân vật không lưu). S22 (017) bị thay — 017/018/012 sửa câu chữ ở lần đổi spec kế tiếp. Người chơi khác và trò chuyện trên S26: module 020. Chưa có trong prototype."
     },
     {
       "id": "020",
