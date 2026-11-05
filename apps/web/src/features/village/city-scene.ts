@@ -68,6 +68,11 @@ import {
   SPAWN,
   MAP,
   METRE,
+  CORE,
+  TOWN_BLOCKS,
+  TOWN_DECOR,
+  destinationPoint,
+  type DestinationId,
   type WalkGrid,
   WALK_SPEED,
   positionAt,
@@ -110,6 +115,8 @@ export interface CityQa {
   /** The walking target (the view centre is `target` of the view state). */
   goal: { x: number; z: number } | null;
   pending: ItemId | null;
+  /** The "Chỉ đường" destination being walked to (REQ-15), if any. */
+  guide: DestinationId | null;
   path: { length: number; grid: number } | null;
   spawn: { x: number; z: number };
   doors: Record<string, [number, number, number, number]>;
@@ -131,6 +138,13 @@ export interface VillageHandle {
   walkToPoint(x: number, y: number): void;
   /** A tap on a building (AC-12.6): walk to its door, then `onArrive`; at once when already there. */
   walkToItem(id: ItemId): void;
+  /**
+   * "Chỉ đường" (REQ-15): walk to a destination — a building's door is highlighted on the way, the chibi turns to the
+   * door on arrival and nothing opens; `'here'` when the chibi already stands there (AC-15.4) and nothing happens.
+   */
+  guideTo(id: DestinationId): 'walk' | 'here';
+  /** "Lịch sử xu" (AC-12.9): stop the chibi only when it is walking to a building to open it. */
+  cancelPending(): void;
   /** Stop where the chibi is and forget the target and the pending building (AC-12.9). */
   stop(): void;
   /** "Về nhân vật" (AC-13.3). */
@@ -414,6 +428,18 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     tDot.material,
   );
 
+  /** A walkable back yard between the two rows of a house block of the core (QA spot, AC-12.4). */
+  const yard = (() => {
+    for (const b of TOWN_BLOCKS) {
+      if (b.kind !== 'houses' || b.r.x1 > CORE.x1 || b.r.x0 < CORE.x0) continue;
+      if (b.r.z1 > CORE.z1 || b.r.z0 < CORE.z0) continue;
+      const z = (b.r.z0 + b.r.z1) / 2;
+      for (let x = b.r.x0 + 2.4; x < b.r.x1 - 2.4; x += 0.2) if (isWalkable(grid, x, z)) return { x, z };
+    }
+    return { x: SPAWN.x, z: SPAWN.z };
+  })();
+  const isItemId = (id: string): id is ItemId => options.items.some((i) => i.id === id);
+
   /* ---------- camera, zoom levels, limits (V26-48) ---------- */
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
   /** The whole map with 2 map metres of the forest belt on every side: what the smallest zoom shows (AC-5.2). */
@@ -543,6 +569,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   let pathInfo: { length: number; grid: number } | null = null;
   let walking = false;
   let pending: ItemId | null = null;
+  /** The destination chosen in "Chỉ đường" and its building (highlighted while walking, no action — AC-15.1, AC-15.3). */
+  let guided: { id: DestinationId; item: ItemId | null } | null = null;
   let goal: { x: number; z: number } | null = null;
   let facing = startPlan ? 0 : 0; // 0 = towards the viewer (+z); at a door: facing the street
   let hover: ItemId | null = null;
@@ -557,17 +585,27 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   };
 
   const updateHighlight = () => {
-    const id = pending ?? hover;
+    const id = pending ?? guided?.item ?? hover;
     for (const [key, ring] of rings) ring.visible = key === id;
     dirty = true;
   };
 
   const arrive = () => {
     const id = pending;
+    const guide = guided;
     path = [];
     goal = null;
     targetMarker.visible = false;
     showWalking(false);
+    if (guide) {
+      // "Chỉ đường" (AC-15.3): at a building's door turn to it, open nothing
+      guided = null;
+      if (guide.item) {
+        facing = Math.PI;
+        player.rotation.y = facing;
+      }
+      updateHighlight();
+    }
     if (id) {
       facing = Math.PI; // turn to the door (the building is behind it, −z)
       player.rotation.y = facing;
@@ -578,10 +616,15 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     dirty = true;
   };
 
-  const setGoal = (to: { x: number; z: number }, item: ItemId | null) => {
+  const setGoal = (
+    to: { x: number; z: number },
+    item: ItemId | null,
+    guide: { id: DestinationId; item: ItemId | null } | null = null,
+  ) => {
     glide = null;
     follow = true;
     pending = item;
+    guided = guide;
     updateHighlight();
     const from = nearestWalkable(grid, player.position.x, player.position.z);
     const found = findPath(grid, from, to);
@@ -842,7 +885,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
           Math.sin(d.angle) * r,
         );
       }
-      if (pending ?? hover) glowMat.opacity = 0.6 + 0.3 * Math.sin(t * 5);
+      if (pending ?? guided?.item ?? hover) glowMat.opacity = 0.6 + 0.3 * Math.sin(t * 5);
       arrow.position.y = 2.15 + 0.08 * Math.sin(t * 3);
       tRing.scale.setScalar(1 + 0.12 * Math.sin(t * 6));
       if (walkFig?.root.visible) walkFig.tick(t * 1.7);
@@ -906,6 +949,19 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   resize();
   if (!moving) stillPose();
   raf = requestAnimationFrame(frame);
+
+  /** Stop where the chibi is and forget the target, the pending building and the destination (AC-12.9). */
+  const stopWalk = () => {
+    const was = walking;
+    path = [];
+    goal = null;
+    pending = null;
+    guided = null;
+    targetMarker.visible = false;
+    showWalking(false);
+    updateHighlight();
+    if (was) options.onWalk?.(null);
+  };
 
   const pickItem = (x: number, y: number): ItemId | null => {
     ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
@@ -984,15 +1040,18 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       }
       setGoal(nearestWalkable(grid, door.x, door.z), id);
     },
-    stop() {
-      const was = walking;
-      path = [];
-      goal = null;
-      pending = null;
-      targetMarker.visible = false;
-      showWalking(false);
-      updateHighlight();
-      if (was) options.onWalk?.(null);
+    stop: stopWalk,
+    cancelPending() {
+      if (pending) stopWalk();
+    },
+    guideTo(id) {
+      const at = destinationPoint(grid, id);
+      const to = nearestWalkable(grid, at.x, at.z);
+      if (!walking && Math.hypot(player.position.x - to.x, player.position.z - to.z) < 0.3)
+        return 'here';
+      const item = isItemId(id) ? id : null;
+      setGoal(to, null, { id, item });
+      return 'walk';
     },
     setOthers,
     pickOther(x, y) {
@@ -1074,6 +1133,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
           ? { x: Math.round(goal.x * 100) / 100, z: Math.round(goal.z * 100) / 100 }
           : null,
         pending,
+        guide: guided?.id ?? null,
         path: pathInfo,
         spawn: { x: SPAWN.x, z: SPAWN.z },
         doors,
@@ -1088,6 +1148,12 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
           court: qaPoint(CAROUSEL.x + 0.2, CAROUSEL.z - CAROUSEL.r - 0.9),
           gazebo: qaPoint(GAZEBO.x, GAZEBO.z),
           roof: [Math.round(rs.x), Math.round(rs.y)],
+          // V26-48: the lawn of the park, a back yard, the meadow by the forest edge, inside the forest, a flower bed
+          lawn: qaPoint(3.5, 2.0),
+          yard: qaPoint(yard.x, yard.z),
+          meadow: qaPoint(MAP.x0 + 1.5, 4),
+          forest: qaPoint(MAP.x0 - 3, 4),
+          bed: qaPoint(TOWN_DECOR.beds[0]?.x ?? -4.4, TOWN_DECOR.beds[0]?.z ?? 4.4),
         },
       };
     },

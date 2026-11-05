@@ -1,11 +1,12 @@
-import { QUIZ_NAME } from '@sat/shared';
+import { QUIZ_NAME, type DestinationId } from '@sat/shared';
 import { SCREENS } from '../../app/screens';
 
 /** S26 "Giải trí" and the S27 lobby paths (019). */
 export const VILLAGE_PATH = SCREENS.find((s) => s.id === 'S26')?.path ?? '/giai-tri';
 export const lobbyPath = (slug: GameSlug): string => `${VILLAGE_PATH}/${slug}`;
 export const RUN_PATH = SCREENS.find((s) => s.id === 'S23')?.path ?? '/tu-hoc/tro-choi/luot-choi';
-export const QUIZ_PATH = SCREENS.find((s) => s.id === 'S25')?.path ?? '/tu-hoc/tro-choi/ai-la-trieu-phu';
+export const QUIZ_PATH =
+  SCREENS.find((s) => s.id === 'S25')?.path ?? '/tu-hoc/tro-choi/ai-la-trieu-phu';
 
 export type ItemId = 'runner' | 'quiz' | 'store' | 'soon1' | 'soon2' | 'soon3';
 export type GameSlug = 'chay-cung-chibi' | 'ai-la-trieu-phu';
@@ -92,7 +93,59 @@ export const VILLAGE_TEXT = {
   mode: 'Chế độ chơi',
   quizOpen: 'Bạn có một lượt đang chơi dở.',
   listLabel: 'Công trình trên bản đồ',
+  directions: 'Chỉ đường',
+  close: 'Đóng',
 } as const;
+
+/** A "Chỉ đường" destination (019 REQ-14, §7 "Điểm đến chỉ đường"). */
+export interface Destination {
+  id: DestinationId;
+  name: string;
+  description: string;
+  /** The building it leads to (its door point is the target), if any. */
+  item: VillageItem | null;
+}
+
+/** §7 "Điểm đến chỉ đường", verbatim and in order: the six buildings, then four places (AC-14.2, NFR-10). */
+export const DESTINATIONS: readonly Destination[] = [
+  ...VILLAGE_ITEMS.map((item) => ({
+    id: item.id,
+    name: item.name,
+    description: item.description,
+    item,
+  })),
+  {
+    id: 'plaza',
+    name: 'Quảng trường đài phun nước',
+    description: 'Đài phun nước giữa công viên trung tâm.',
+    item: null,
+  },
+  {
+    id: 'bridge',
+    name: 'Hồ và cầu gỗ',
+    description: 'Hồ hoa súng có cầu gỗ bắc qua, trong công viên.',
+    item: null,
+  },
+  {
+    id: 'gazebo',
+    name: 'Chòi nghỉ mát',
+    description: 'Chòi nghỉ trong công viên trung tâm.',
+    item: null,
+  },
+  {
+    id: 'gate',
+    name: 'Cổng Khu trò chơi',
+    description: 'Cổng vào lô đất có các trò chơi.',
+    item: null,
+  },
+];
+
+/** The chip of a destination: "Sắp ra mắt" or "Đang chơi dở", as on the building's name (AC-14.2). */
+export function destinationChip(d: Destination, playing: boolean): string | null {
+  if (d.item?.kind === 'soon') return VILLAGE_TEXT.soon;
+  if (d.item?.id === 'quiz' && playing) return VILLAGE_TEXT.playing;
+  return null;
+}
 
 /** The accessible name of a building: name, description and its chip (AC-11.1). */
 export function itemLabel(item: VillageItem, playing: boolean): string {

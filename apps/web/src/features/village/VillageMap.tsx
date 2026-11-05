@@ -3,12 +3,14 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import type { Anchor, OthersView, VillageHandle, VillageViewState } from './city-scene';
+import { DirectionsPanel } from './DirectionsPanel';
 import { NAME_SIZE, raiseNames } from './labels';
 import {
   VILLAGE_ITEMS,
   VILLAGE_TEXT,
   focusSoon,
   itemLabel,
+  type Destination,
   type ItemId,
   type VillageItem,
 } from './village-items';
@@ -23,7 +25,8 @@ export type MapScene = 'loading' | '3d' | 'still';
  * chibi; the DOM draws each building's floating name as a button at the building's projected top — these buttons, in §7
  * order, are the equivalent list (Tab, arrows, Enter, Space act at once, AC-11.1). A tap on the ground walks the chibi
  * there, a tap on a building or its name walks it to the door and then acts (AC-12.6); drag pans, wheel / pinch / the
- * buttons zoom, "Về nhân vật" centres the chibi. `[data-village]` carries the view and the chibi for QA.
+ * buttons zoom, "Về nhân vật" centres the chibi, "Chỉ đường" lists the destinations and walks the chibi to the chosen
+ * one without acting (REQ-14, REQ-15). `[data-village]` carries the view and the chibi for QA.
  */
 export function VillageMap({
   playing,
@@ -31,6 +34,7 @@ export function VillageMap({
   focusItem,
   figure,
   halt,
+  dialogOpen,
   insets,
   onSelect,
   onFail,
@@ -47,8 +51,10 @@ export function VillageMap({
   focusItem: ItemId | null;
   /** The HV's figure (011), or the default one; null until known. */
   figure: DrawableFigure | null;
-  /** Changes when the page needs the chibi to stop ("Lịch sử xu", AC-12.9). */
+  /** Changes when "Lịch sử xu" opens: a walk to open a building stops (AC-12.9). */
   halt: number;
+  /** "Lịch sử xu" or another dialog (020's invitation) is open: the "Chỉ đường" panel closes (AC-14.6). */
+  dialogOpen: boolean;
   insets: { top: number; bottom: number; left?: number };
   onSelect: (item: VillageItem, el: HTMLElement | null) => void;
   onFail: () => void;
@@ -69,8 +75,14 @@ export function VillageMap({
   const [zoom, setZoom] = useState(0.5);
   const [ready, setReady] = useState(false);
   const [highlight, setHighlight] = useState<ItemId | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  // where the popover sits: left of the map buttons, its bottom on the "Chỉ đường" button's (px from the map's edges)
+  const [guideAt, setGuideAt] = useState({ right: 72, bottom: 16 });
+  const guideButton = useRef<HTMLButtonElement>(null);
+  const guideOpenRef = useRef(false);
   const still = reduced || slow;
-  const gesture = useRef({ moved: false, x: 0, y: 0, lastX: 0, lastY: 0, pinch: 0 });
+  // swallow: the press closed the "Chỉ đường" panel — it walks to nothing and selects nothing (AC-14.5)
+  const gesture = useRef({ moved: false, x: 0, y: 0, lastX: 0, lastY: 0, pinch: 0, swallow: false });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const live = useRef({
     onSelect,
@@ -123,7 +135,10 @@ export function VillageMap({
       JSON.stringify({
         scene: qa.current.scene,
         ...(qa.current.view ?? {}),
-        highlight: city?.pending ?? highlightRef.current,
+        highlight:
+          city?.pending ??
+          (city?.guide && VILLAGE_ITEMS.some((i) => i.id === city.guide) ? city.guide : null) ??
+          highlightRef.current,
         labels: lifts.current,
         fps: h?.fps() ?? 0,
         ...(city ?? {}),
@@ -234,10 +249,49 @@ export function VillageMap({
     handle.current?.resize();
   }, [insets.top, insets.bottom, insets.left]);
 
-  // AC-12.9: "Lịch sử xu" stops the walk and forgets the pending building
+  // AC-12.9: "Lịch sử xu" stops a walk to a building and forgets its action (other walks go on)
   useEffect(() => {
-    if (halt) handle.current?.stop();
+    if (halt) handle.current?.cancelPending();
   }, [halt]);
+
+  /* ---------- "Chỉ đường" (REQ-14, REQ-15) ---------- */
+  const closeGuide = (refocus: boolean) => {
+    guideOpenRef.current = false;
+    setGuideOpen(false);
+    if (refocus) requestAnimationFrame(() => guideButton.current?.focus());
+  };
+  const openGuide = () => {
+    const box = root.current?.getBoundingClientRect();
+    const btn = guideButton.current?.getBoundingClientRect();
+    const group = guideButton.current?.parentElement?.getBoundingClientRect();
+    if (box && btn && group)
+      setGuideAt({ right: box.right - group.left + 12, bottom: Math.max(16, box.bottom - group.bottom) });
+    guideOpenRef.current = true;
+    setGuideOpen(true);
+  };
+  const choose = (d: Destination) => {
+    closeGuide(true);
+    if (live.current.busy) return;
+    // a walk to the destination with the camera following; nothing happens when the chibi already stands there
+    handle.current?.guideTo(d.id);
+  };
+  // AC-14.6: "Lịch sử xu" or a dialog of 020 closes the panel (never both at once)
+  useEffect(() => {
+    if (dialogOpen && guideOpenRef.current) closeGuide(false);
+  }, [dialogOpen]);
+  // AC-14.5: a press anywhere outside the panel closes it; a press on another button still acts
+  useEffect(() => {
+    if (!guideOpen) return;
+    const onPress = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null;
+      // presses on the map and its buttons are handled by the map below; elsewhere (the bar, 020's panels) the pressed
+      // control acts and keeps the focus
+      if (!t || root.current?.contains(t)) return;
+      closeGuide(false);
+    };
+    document.addEventListener('pointerdown', onPress, true);
+    return () => document.removeEventListener('pointerdown', onPress, true);
+  }, [guideOpen]);
 
   // focus the building we came back to, else nothing here (the page focuses its title)
   useEffect(() => {
@@ -265,13 +319,24 @@ export function VillageMap({
     const box = root.current?.getBoundingClientRect();
     return { x: e.clientX - (box?.left ?? 0), y: e.clientY - (box?.top ?? 0) };
   };
-  const onControls = (t: EventTarget) => (t as HTMLElement).closest('.village-zoom') !== null;
+  const onControls = (t: EventTarget) =>
+    (t as HTMLElement).closest('.village-zoom, .village-guide') !== null;
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (onControls(e.target)) return;
+    const t = e.target as HTMLElement;
+    // AC-14.5: a press outside the open "Chỉ đường" panel closes it — a map button still acts, a press on the map itself
+    // sets no target and selects nothing (focus goes back to "Chỉ đường")
+    const closing =
+      guideOpenRef.current && !t.closest('.village-guide') && !guideButton.current?.contains(t);
+    if (closing) closeGuide(false);
+    if (onControls(t)) return;
     const p = point(e);
     pointers.current.set(e.pointerId, p);
     const g = gesture.current;
+    if (pointers.current.size === 1) {
+      g.swallow = closing;
+      if (closing) requestAnimationFrame(() => guideButton.current?.focus());
+    }
     if (pointers.current.size === 1) {
       g.moved = false;
       g.x = g.lastX = p.x;
@@ -319,7 +384,13 @@ export function VillageMap({
     const g = gesture.current;
     const target = e.target as HTMLElement;
     // a tap (not a drag) on the map itself; a floating name handles its own click
-    if (g.moved || target.closest('.village-label') || onControls(target) || !handle.current)
+    if (
+      g.moved ||
+      g.swallow ||
+      target.closest('.village-label') ||
+      onControls(target) ||
+      !handle.current
+    )
       return;
     if (live.current.busy) return;
     const p = point(e);
@@ -383,8 +454,8 @@ export function VillageMap({
               aria-label={itemLabel(item, playing)}
               onClick={(e) => {
                 if (live.current.busy) return;
-                // a press that ended a drag is not a click; a key press never is a drag
-                if (e.detail !== 0 && gesture.current.moved) return;
+                // a press that ended a drag or closed "Chỉ đường" is not a click; a key press never is either
+                if (e.detail !== 0 && (gesture.current.moved || gesture.current.swallow)) return;
                 if (e.detail === 0 || !handle.current) {
                   // keyboard (Enter / Space): the list acts at once, the walk stops (AC-11.1, AC-12.9)
                   handle.current?.stop();
@@ -414,6 +485,18 @@ export function VillageMap({
         ))}
       </ul>
       <div className="village-zoom">
+        <button
+          ref={guideButton}
+          type="button"
+          className="village-zoom__guide"
+          aria-haspopup="dialog"
+          aria-expanded={guideOpen}
+          disabled={!ready || busy}
+          onClick={() => (guideOpen ? closeGuide(true) : openGuide())}
+        >
+          <Icon name="map" size={18} />
+          {VILLAGE_TEXT.directions}
+        </button>
         <button
           type="button"
           className="village-zoom__btn"
@@ -445,6 +528,14 @@ export function VillageMap({
           <Icon name="user" size={20} />
         </button>
       </div>
+      {guideOpen && !dialogOpen && (
+        <DirectionsPanel
+          playing={playing}
+          at={guideAt}
+          onChoose={choose}
+          onClose={() => closeGuide(true)}
+        />
+      )}
     </div>
   );
 }

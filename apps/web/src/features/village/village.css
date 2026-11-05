@@ -218,6 +218,144 @@
   background: currentColor;
 }
 
+/* "Chỉ đường" (019 REQ-14, V26-48): a pill above the round map buttons, a popover beside them, a bottom sheet on phones */
+.village-zoom {
+  justify-items: end;
+}
+.village-zoom__guide {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 48px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  box-shadow: var(--shadow-raise);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.village-zoom__guide[aria-expanded='true'] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+.village-zoom__guide:disabled {
+  cursor: default;
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+.village-zoom__guide:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.village-guide {
+  position: absolute;
+  /* over the floating names, the 020 panels and the map buttons (AC-14.3) */
+  z-index: 8;
+  right: var(--guide-right, 72px);
+  bottom: var(--guide-bottom, var(--sp-4));
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100% - var(--guide-right, 72px) - var(--sp-3)));
+  max-height: calc(100% - 96px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+.village-guide__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+.village-guide__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.village-guide__close {
+  min-height: 44px;
+}
+.village-guide__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: var(--sp-1);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.village-guide__dest {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.village-guide__dest:hover {
+  background: var(--surface-2);
+}
+.village-guide__dest:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: -3px;
+}
+.village-guide__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  font-weight: 700;
+}
+.village-guide__desc {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.village-guide__chip {
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 430px) {
+  .village-guide {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-height: 60vh;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    border-width: 1px 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .village-guide {
+    animation: village-guide-in var(--dur-1) var(--ease);
+  }
+}
+@keyframes village-guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 /* "Trò chơi này sắp ra mắt. Hãy quay lại sau." near the building (AC-7.5) */
 .village-soon {
   position: fixed;

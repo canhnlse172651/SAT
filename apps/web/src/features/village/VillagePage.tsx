@@ -55,6 +55,8 @@ export function VillagePage() {
   const [has3d, setHas3d] = useState(canWebGL);
   const [history, setHistory] = useState(false);
   const [halt, setHalt] = useState(0);
+  // 020: an invitation box is a dialog over the map — the "Chỉ đường" panel closes for it (019 AC-14.6)
+  const invited = useCityStore((s) => s.incoming !== null);
   // 020: the online city layer over the map (other HVs, chat) — it draws through the scene handle
   const [scene, setScene] = useState<VillageHandle | null>(null);
   const [citySlot, setCitySlot] = useState<HTMLElement | null>(null);
@@ -178,6 +180,7 @@ export function VillagePage() {
           focusItem={focusItem}
           figure={figure}
           halt={halt}
+          dialogOpen={history || invited}
           insets={insets}
           onSelect={onSelect}
           onFail={() => setHas3d(false)}
