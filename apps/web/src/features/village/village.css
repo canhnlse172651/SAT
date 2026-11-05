@@ -1,11 +1,11 @@
-/* 019 S26 "Giải trí" (village map) and S27 "Sảnh chờ" — full window, tokens only (--village-*, kit tokens). */
+/* 019 S26 "Giải trí" (village map) and S27 "Sảnh chờ" — full window, tokens only (--city-*, kit tokens). */
 
 /* ---------- S26 ---------- */
 .village {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--village-sky);
+  background: var(--city-sky);
   color: var(--text);
 }
 .village-map {
@@ -142,7 +142,7 @@
 }
 .village-label:hover,
 .village-label:focus-visible {
-  border-color: var(--village-glow);
+  border-color: var(--city-glow);
   outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
@@ -221,7 +221,7 @@
   inset: 0;
   overflow-y: auto;
   padding: 72px var(--sp-4) var(--sp-6);
-  background: linear-gradient(180deg, var(--village-sky), var(--village-grass) 60%);
+  background: linear-gradient(180deg, var(--city-sky), var(--city-grass) 60%);
 }
 /* phones: the bar wraps balance and "Lịch sử xu" on two rows */
 @media (max-width: 719px) {
@@ -263,7 +263,7 @@
 }
 .village-card:hover,
 .village-card:focus-visible {
-  border-color: var(--village-glow);
+  border-color: var(--city-glow);
   outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
@@ -287,10 +287,10 @@
   height: 72px;
 }
 .village-pic__ground {
-  fill: var(--village-grass-2);
+  fill: var(--city-grass-2);
 }
 .village-pic__path {
-  fill: var(--village-path);
+  fill: var(--city-paving);
 }
 .village-pic__arch {
   fill: none;
@@ -299,7 +299,7 @@
 }
 .village-pic__flag {
   fill: var(--brand);
-  stroke: var(--village-trunk);
+  stroke: var(--city-trunk);
   stroke-width: 2;
 }
 .village-pic__navy {
@@ -314,7 +314,7 @@
   stroke-width: 1.5;
 }
 .village-pic__wood {
-  fill: var(--village-wood);
+  fill: var(--city-wood);
 }
 .village-pic__awning {
   fill: var(--shop-awning);
@@ -323,14 +323,14 @@
   fill: var(--medal-1);
 }
 .village-pic__wall {
-  fill: var(--village-wall);
-  stroke: var(--village-stone);
+  fill: var(--city-wall-1);
+  stroke: var(--city-stone);
 }
 .village-pic__roof {
-  fill: var(--village-roof);
+  fill: var(--city-roof-1);
 }
 .village-pic__purple {
-  fill: var(--village-purple);
+  fill: var(--city-roof-purple);
 }
 
 /* loading screen (AC-7.1, AC-7.2) */
@@ -341,7 +341,7 @@
   display: grid;
   place-items: center;
   padding: var(--sp-4);
-  background: var(--village-sky);
+  background: var(--city-sky);
 }
 .village-loading__panel {
   display: grid;
@@ -393,8 +393,8 @@
   min-height: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 60% 18% at 50% 88%, var(--village-grass-2) 0 60%, transparent 62%),
-    linear-gradient(180deg, var(--village-sky) 0%, var(--village-sky) 62%, var(--village-grass) 62%);
+    radial-gradient(ellipse 60% 18% at 50% 88%, var(--city-grass-2) 0 60%, transparent 62%),
+    linear-gradient(180deg, var(--city-sky) 0%, var(--city-sky) 62%, var(--city-grass) 62%);
 }
 /* the figure stands in the village scene of the stage: no paper card of its own */
 .lobby__stage .lobby__chibi {
@@ -415,7 +415,7 @@
   display: block;
 }
 .lobby-figure2d__shadow {
-  fill: var(--village-grass-2);
+  fill: var(--city-grass-2);
 }
 .lobby-figure2d__leg {
   fill: var(--chibi-blue);

@@ -103,33 +103,62 @@ describe('018 studio tokens (V26-36: S25 in the colours of the reference image)'
   });
 });
 
-describe('019 village tokens (V26-44: the S26 map in chibi pastel colours)', () => {
-  const VILLAGE = [
+describe('019 city tokens (V26-45: the S26 town in street style)', () => {
+  const CITY = [
     'sky',
     'grass',
     'grass-2',
-    'soil',
-    'path',
+    'hedge',
+    'cobble',
+    'cobble-2',
+    'paving',
+    'kerb',
+    'crossing',
+    'wall-1',
+    'wall-2',
+    'wall-3',
+    'wall-4',
+    'wall-5',
+    'roof-1',
+    'roof-2',
+    'roof-3',
+    'roof-4',
+    'roof-purple',
+    'trim',
+    'frame',
+    'glass',
+    'door',
+    'wood',
+    'post',
+    'lamp',
     'water',
     'water-2',
     'stone',
-    'pine',
     'leaf',
-    'autumn',
+    'leaf-2',
     'trunk',
-    'roof',
-    'wall',
-    'wood',
-    'mountain',
-    'snow',
-    'purple',
+    'flower-1',
+    'flower-2',
+    'flower-3',
+    'flower-4',
+    'ring',
+    'marker',
     'glow',
   ];
 
-  it('[019:AC-4.1] every --village-* token is a hex colour', () => {
-    for (const id of VILLAGE) {
-      expect(token(`--village-${id}`), `--village-${id}`).toMatch(/^#[0-9a-f]{6}$/);
+  it('[019:AC-4.1] every --city-* token is a hex colour', () => {
+    for (const id of CITY) {
+      expect(token(`--city-${id}`), `--city-${id}`).toMatch(/^#[0-9a-f]{6}$/);
     }
+  });
+
+  it('[019:AC-4.1] the village palette of V26-44 is gone', () => {
+    expect(css).not.toMatch(/--village-/);
+  });
+
+  it('[019:AC-12.1] the own ring and the target marker stand out from the paving (3 : 1)', () => {
+    expect(contrast(token('--city-ring') ?? '', token('--city-cobble-2') ?? '')).toBeGreaterThanOrEqual(3);
+    expect(contrast(token('--city-marker') ?? '', token('--city-cobble') ?? '')).toBeGreaterThanOrEqual(3);
   });
 
   it('[019:NFR-4] the floating names (--text on --surface) meet 4.5 : 1', () => {

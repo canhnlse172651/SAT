@@ -117,27 +117,48 @@
   --shop-leaf-2: #46955a;
   --shop-pot: #d9704a;
   --shop-lamp: #ffe08a;
-  /* 019 S26 village map (V26-44): chibi pastel — sky, grass tiles with soil sides, cream paths, blue river with stone
-     banks, pine / round / autumn trees, red-roof huts, pastel mountains, a purple tower roof, a warm highlight */
-  --village-sky: #c9def0;
-  --village-grass: #8fcf6e;
-  --village-grass-2: #74b85a;
-  --village-soil: #a8673f;
-  --village-path: #f3e6c4;
-  --village-water: #5fb7e6;
-  --village-water-2: #8fd0f2;
-  --village-stone: #a5a29c;
-  --village-pine: #3f8f5a;
-  --village-leaf: #7cc46a;
-  --village-autumn: #f0943a;
-  --village-trunk: #8a5530;
-  --village-roof: #d2553f;
-  --village-wall: #f6ead6;
-  --village-wood: #b5794a;
-  --village-mountain: #e3b8a8;
-  --village-snow: #fbf3ee;
-  --village-purple: #9b6ad6;
-  --village-glow: #ffd84d;
+  /* 019 S26 city map (V26-45): a cosy town in street style — warm cobbles, light paving, cream / peach / ochre / brick
+     walls under red-tile roofs, white window frames, green hedges and trees, blue water, warm lamps; the HV's own ring,
+     the walking target and the highlight */
+  --city-sky: #cfe6f2;
+  --city-grass: #8cc66a;
+  --city-grass-2: #74b358;
+  --city-hedge: #4f8f45;
+  --city-cobble: #b9ab97;
+  --city-cobble-2: #d8ccb8;
+  --city-paving: #e6dccb;
+  --city-kerb: #9c917f;
+  --city-crossing: #f7f3ea;
+  --city-wall-1: #f4e4c8;
+  --city-wall-2: #f2c9a5;
+  --city-wall-3: #e8d39a;
+  --city-wall-4: #d98f6c;
+  --city-wall-5: #f6efe4;
+  --city-roof-1: #c8553d;
+  --city-roof-2: #a8452f;
+  --city-roof-3: #8a5a44;
+  --city-roof-4: #5f7f9a;
+  --city-roof-purple: #8e6bc4;
+  --city-trim: #8a6a50;
+  --city-frame: #fbf6ee;
+  --city-glass: #4f7088;
+  --city-door: #7a4a2e;
+  --city-wood: #a8714a;
+  --city-post: #3b4148;
+  --city-lamp: #ffe7a3;
+  --city-water: #5fb3d9;
+  --city-water-2: #9fd8ee;
+  --city-stone: #b8b2a8;
+  --city-leaf: #5fae4f;
+  --city-leaf-2: #8cc95d;
+  --city-trunk: #7b5134;
+  --city-flower-1: #f07aa0;
+  --city-flower-2: #ffd34d;
+  --city-flower-3: #ff8a4c;
+  --city-flower-4: #b98ce6;
+  --city-ring: #1f6fd1;
+  --city-marker: #a01e18;
+  --city-glow: #ffd84d;
   /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy
      night, lit blue back wall, cyan edges */
   --studio-night: #061238;
