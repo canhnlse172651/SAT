@@ -478,3 +478,115 @@
     max-height: calc((100dvh - 128px) / 2);
   }
 }
+
+/* ---------- V26-48 (REQ-12): the chat panels as transparent "water bubbles" over the 3D city ----------
+   The panel is a light bubble tint over the blurred map with a bright rim; every text, input and button sits on its own
+   frosted backing (≥ 85 %): the head bar, each message bubble, the input row, list rows, the toggle's face. Opaque again
+   without blur support (50 – 70 %), with reduced transparency, high contrast or forced colours (≥ 95 %). The 2D layer,
+   the rules box, the block list, confirmations, the connection banner and speech bubbles keep their solid look. */
+.city-channel-toggle__face {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.city-layer[data-mode='3d'] :is(.city-panel, .city-channel-toggle, .city-float--waiting),
+body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite) {
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--glass-radius);
+  background-color: var(--glass-panel);
+  background-image: radial-gradient(120% 70% at 18% 0%, var(--glass-rim), transparent 55%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  box-shadow: var(--shadow-pop);
+}
+/* the modal city dialogs keep the map in view: no dark veil behind them */
+body:has(.city-layer[data-mode='3d'])
+  .overlay:has(> .overlay__panel:is(.city-card, .city-players, .city-invite))
+  > .overlay__scrim {
+  background: transparent;
+}
+/* frosted backings for everything readable */
+.city-layer[data-mode='3d'] .city-channel-toggle {
+  padding: 4px;
+}
+.city-layer[data-mode='3d'] .city-channel-toggle__face {
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--glass-back);
+}
+.city-layer[data-mode='3d'] .city-panel__head {
+  margin: var(--sp-2) var(--sp-2) var(--sp-1);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+  border-radius: calc(var(--glass-radius) - 6px);
+  background: var(--glass-back);
+}
+.city-layer[data-mode='3d'] :is(.city-panel__note, .city-panel__state) {
+  align-self: flex-start;
+  margin: 0 var(--sp-2) var(--sp-1);
+  padding: 2px var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--glass-back);
+}
+.city-layer[data-mode='3d'] .city-messages {
+  padding: var(--sp-1) var(--sp-2);
+}
+.city-layer[data-mode='3d'] .city-message {
+  margin: var(--sp-1) 0;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--glass-back);
+}
+.city-layer[data-mode='3d'] .city-message--mine {
+  margin-left: var(--sp-6);
+}
+.city-layer[data-mode='3d'] .city-input {
+  margin: var(--sp-1) var(--sp-2) var(--sp-2);
+  border-top: 0;
+  border-radius: calc(var(--glass-radius) - 6px);
+  background: var(--glass-back);
+}
+.city-layer[data-mode='3d'] .city-input__field {
+  border-color: var(--glass-edge);
+}
+.city-layer[data-mode='3d'] .city-float--waiting > span {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--glass-back);
+}
+body:has(.city-layer[data-mode='3d'])
+  .overlay__panel:is(.city-card, .city-players, .city-invite)
+  :is(.overlay__head, .overlay__foot) {
+  margin: var(--sp-2);
+  border: 0;
+  border-radius: calc(var(--glass-radius) - 6px);
+  background: var(--glass-back);
+}
+body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players) .overlay__body {
+  padding: 0 var(--sp-2);
+}
+body:has(.city-layer[data-mode='3d']) .overlay__panel.city-card .city-card__body,
+body:has(.city-layer[data-mode='3d']) .overlay__panel.city-players :is(.city-list__row, .city-empty) {
+  margin: 0 0 var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--glass-back);
+}
+/* a browser that cannot blur: a more opaque tint so the text backings never float on a busy picture */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .city-layer[data-mode='3d'] :is(.city-panel, .city-channel-toggle, .city-float--waiting),
+  body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite) {
+    background-color: var(--glass-panel-noblur);
+  }
+}
+/* AC-12.3: solid when the device asks for less transparency or more contrast — same layout and size */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .city-layer[data-mode='3d'] :is(.city-panel, .city-channel-toggle, .city-float--waiting),
+  body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite) {
+    background-color: var(--glass-solid);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

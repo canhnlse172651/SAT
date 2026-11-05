@@ -171,6 +171,7 @@ export function InviteDialog() {
       role="alertdialog"
       title={CITY_TEXT.invited(incoming.from.name)}
       size="sm"
+      className="city-invite"
       closeButton={false}
       closeOnScrim={false}
       onClose={() => void decline()}

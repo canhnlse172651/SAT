@@ -190,13 +190,16 @@ export function ChannelPanel({
         aria-expanded="false"
         onClick={() => remember(true)}
       >
-        <Icon name="mail" size={18} />
-        {CITY_TEXT.channel}
-        {unread > 0 && (
-          <span className="city-badge" aria-label={`${unread} tin nhắn mới`}>
-            {unread > 99 ? CITY_TEXT.many : unread}
-          </span>
-        )}
+        {/* the face: the label on its own frosted backing inside the glass rim (V26-48 AC-12.2) */}
+        <span className="city-channel-toggle__face">
+          <Icon name="mail" size={18} />
+          {CITY_TEXT.channel}
+          {unread > 0 && (
+            <span className="city-badge" aria-label={`${unread} tin nhắn mới`}>
+              {unread > 99 ? CITY_TEXT.many : unread}
+            </span>
+          )}
+        </span>
       </button>
     );
 
@@ -307,8 +310,10 @@ export function PrivateChatPanel({
         className="city-channel-toggle city-channel-toggle--chat"
         onClick={onToggle}
       >
-        <Icon name="send" size={18} />
-        {title}
+        <span className="city-channel-toggle__face">
+          <Icon name="send" size={18} />
+          {title}
+        </span>
       </button>
     );
 

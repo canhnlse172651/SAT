@@ -297,7 +297,7 @@ export function CityLayer({
   const phoneChatOpen = !wide && chat !== null && !chatMin;
 
   return (
-    <div ref={root} className="city-layer" data-city='{"connection":"connecting"}'>
+    <div ref={root} className="city-layer" data-mode={mode} data-city='{"connection":"connecting"}'>
       {barSlot &&
         online &&
         createPortal(
