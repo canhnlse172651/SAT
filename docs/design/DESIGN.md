@@ -296,6 +296,20 @@ Loading screen: full-window `--city-sky`, a 56 px `--brand` spinner and "Đang t
 "Quay lại bản đồ". 2D: the same bar, a `--warn-soft` note and a grid of white cards (small SVG of the building, name,
 description) on a sky → grass gradient — no chibi, no "Về nhân vật".
 
+**Online layer (020, V26-46).** Other HVs walk the same streets as their own 011 figure (run pose while walking, standing
+still otherwise, a soft round shadow, no ring); over each head a small `--surface` name pill (12 px bold, cut at 24
+characters with "…", a `--warn-soft` "Đang bận" chip), a `--brand` round-ended "Trò chuyện" button (≥ 44 px) for the three
+nearest HVs within 3 map metres, and a white speech bubble with a tail for private messages (5 s, 60 characters). The
+bar gets a `--surface` "Đang online: {n}" pill with a `--st-done` dot. Panels (white, `--r-xl`, `--shadow-pop`): phones —
+docked at the bottom, ≤ 50 dvh, "Kênh chung" collapsed to a pill with a `--brand` unread badge ("99+"), only one panel
+expanded (a chat folds "Kênh chung"; the chat itself folds to a pill); from 1024 px a 380 px column on the left edge
+(chat above "Kênh chung"), and the town is fitted in the part beside it. Messages: name (a link-coloured button to block
+the sender; "Bạn" for one's own) + "HH:mm" (`dd/MM HH:mm` before today), plain text; a `--primary` "Có tin nhắn mới" pill
+when scrolled up; the input row with "Gửi" and the `{n}/200` counter, refusals in `--danger-text`. The invitation is an
+alert dialog ("Đồng ý" focused); the inviter's "Đang chờ … đồng ý…" + "Hủy lời mời" and the "Quy tắc trò chuyện" box
+(5 numbered rules, "Tôi đã hiểu", non-modal so "Quay lại" stays usable) float over the map; connection lines are an
+`--ink` toast under the bar ("Thử lại", "Dùng ở đây").
+
 **S27** (full window): phones — the figure on top (40 dvh, 30 dvh when ≤ 700 px tall), the panel below with "Vào chơi"
 sticky at its bottom; from 1024 px two equal columns. Figure side: the HV's chibi (017 `ChibiStage`, idle, no paper card)
 standing on a `--city-grass` ground under `--city-sky`; without 3D a flat SVG of the figure. Panel: name in

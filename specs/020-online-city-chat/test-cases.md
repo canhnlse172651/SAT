@@ -30,6 +30,25 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
 - **Đồng hồ:** `POST /api/dev/clock {"advanceMs":…}` / `DELETE /api/dev/clock`. **Mất mạng:** `context.setOffline(true|false)`.
 - **Từ cấm kiểm thử:** "vcl", "đm" / "dm", "fuck", "óc chó" (danh sách thật do chủ sản phẩm cung cấp — §10).
 - **Trạng thái S26:** `[data-city]` (JSON) — xem "Đã xây" sau khi code.
+- **Đã xây (2026-11-05):**
+  - `[data-city]` (ghi mỗi 200 ms — chờ tối đa 600 ms trước khi đọc): `connection` = `connecting|online|lost|failed|replaced|idle`,
+    `online` (số "Đang online"), `me`, `metre` (1 mét bản đồ = 1,656 đơn vị), `rules` (`unknown|needed|ok`), `own` (vị trí nhân
+    vật của mình), `players` (mỗi HV khác: `id`, `name`, `x`, `z`, `walking`, `busy`, `near`, `sx`/`sy` = điểm thân nhân vật trên
+    màn hình để chạm), `invite` (`out`/`in` = id bên kia), `chat` (`with`, `lines`, `ended`), `channel` (`count`, `open`, `unread`,
+    `status`), `bubbles` (id người đang có bong bóng), `blocks`.
+  - Công cụ dev (phiên HV, chỉ dev / test): `POST /api/dev/city/bots {"count":n,"wander":true,"reply":true}` / `DELETE /api/dev/city/bots`;
+    `POST /api/dev/city/rules/reset` (hộp "Quy tắc trò chuyện" hiện lại, AC-8.1); **`POST /api/dev/city/drop`** = đóng luồng của
+    chính HV như mạng bị đứt. **Mất mạng thật** cho REQ-9 / AC-1.5 = `context.setOffline(true)` **và** `POST /api/dev/city/drop`
+    (giả lập offline của Playwright không cắt luồng SSE đang mở); có lại mạng = `context.setOffline(false)`.
+  - Hằng số đã xây: heartbeat 3 s, hết 9 s không heartbeat → rời; luồng đóng → giữ chỗ 9 s (AC-9.5) rồi rời (AC-1.5); kiểm tra tài
+    khoản mỗi 3 s (khóa / xóa → rời, AC-10.5 đo được ~3 s); thiết bị coi là mất kết nối sau 2,5 s không có sự kiện, thử lại mỗi 2 s,
+    bỏ sau 60 s.
+  - Nhãn: nút "Trò chuyện" nổi có tên trợ năng "Trò chuyện với {Tên}"; tên lơ lửng là nút mở thẻ; thẻ người chơi là hộp thoại tiêu
+    đề = Họ tên; danh sách là hộp thoại "Người chơi online" (mỗi dòng `[data-player=id]`); bảng riêng là vùng "Trò chuyện với {Tên}";
+    ô nhập kênh có tên "Tin nhắn Kênh chung"; tên người gửi trong kênh là nút (mở hộp "Chặn {Tên}?…"); hộp lời mời là
+    `alertdialog`. Thông báo ngắn (đã chặn, từ chối, hết hạn, đã hủy, đến gần hơn, đang bận, đã rời thành phố, từ bị thay) là toast.
+  - Từ 1024 px hai bảng xếp thành cột 380 px ở mép trái (chat ở trên "Kênh chung"); bản đồ 019 được căn vào phần còn lại.
+  - Các ca đo thời gian / khung hình chạy Chromium có GPU (`--use-angle=d3d11 --ignore-gpu-blocklist` trên Windows).
 
 ## Danh sách test case
 

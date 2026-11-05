@@ -49,6 +49,10 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   đo thời gian màn hình đang tải). Nút "Về nhân vật" ở cụm nút góc dưới bên phải. Các ca đo thời gian / khung hình (TC-069,
   TC-073, NFR-2): chạy Chromium có GPU (`--use-angle=d3d11 --ignore-gpu-blocklist` trên Windows) — trình duyệt headless mặc định vẽ
   bằng CPU chỉ ~3 khung hình/giây. TC-072: `page.route('**/api/game', r => r.abort())` trước khi mở S26.
+- **Từ 020 (2026-11-05):** S26 có thêm lớp "Thành phố trực tuyến" — từ 1024 px bảng "Kênh chung" (mặc định mở) chiếm cột 412 px
+  bên trái và bản đồ được căn vào phần còn lại; "giữa cửa sổ" của TC-075 (AC-13.3) khi đó là giữa phần bản đồ bên phải cột này
+  (x = 412 + (rộng − 412) / 2). Thu gọn "Kênh chung" (nút ⌄) để kiểm như trước. Lần đầu vào S26 hộp "Quy tắc trò chuyện" hiện ở giữa
+  — chọn "Tôi đã hiểu" (hoặc `POST /api/city/rules`) trước các ca chạm vào giữa bản đồ.
 
 ## Danh sách test case
 

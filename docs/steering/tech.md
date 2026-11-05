@@ -19,6 +19,7 @@ whenever an ADR changes the stack. Commands live in .sdd/config.json → toolcha
 | Infrastructure ports | `Clock`, `EmailSender`, `FileStorage`, `JobScheduler`; only dev/test adapters so far | 0008 |
 | Database | MongoDB 8 via Mongoose 9 (`@nestjs/mongoose`); standalone server everywhere — no multi-document transactions, money-like state (017 xu) changes through single-document compare-and-set | 0002, 0004, 0009 |
 | 3D | `three` (lazy-loaded chunks only) drawing the procedural chibi of `features/chibi`; no game / physics engine; figure code v2 (append-only) | 0010, 0011 |
+| Real-time (020 city) | Server-Sent Events (`@Sse`, `GET /api/city/stream`) + plain POSTs; presence / invitations / private chats in an in-memory `CityHub` of **one API process**; walk surface + path finder shared in `@sat/shared` `city.ts` (server-side paths) | 0013 |
 | Testing | Vitest 5 + Testing Library + Supertest + `@nestjs/testing` + mongodb-memory-server; Playwright e2e | 0002, 0004 |
 | Lint/format | ESLint 10 (typescript-eslint, react-hooks, react-refresh), Prettier | 0002 |
 | Packaging | One Docker image (the NestJS API serves `/api` + the SPA), `node:24-alpine` | 0002 |
