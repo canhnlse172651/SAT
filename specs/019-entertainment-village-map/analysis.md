@@ -13,3 +13,12 @@ Mode: lean — automated coverage check only
 - Dependency note: AC-3.1 needs S13 "Tự học" (012, not built yet) — TC-010 is marked to be "Bị chặn" until 012 ships S13.
 
 **Verdict:** PASS
+
+## Re-check 2026-11-05 (V26-45 — city map, walking chibi)
+
+- `node .sdd/scripts/sdd.mjs check 019` → `✔ 019-entertainment-village-map [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T015 – T021 (1 infra, 5 REQ, 1 docs); all 68 ACs of spec.md listed in a task — checked by script.
+- test-cases.md: 77 TC (68 AC + 9 NFR); every AC covered by ≥ 1 E2E or API case (68 / 68, checked by script); TC-013, 014, 015,
+  021, 022, 049, 051, 053, 056 reworded to the V26-45 ACs; TC-063 – TC-077 new (REQ-12, REQ-13, NFR-9).
+
+**Verdict:** PASS

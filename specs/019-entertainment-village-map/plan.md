@@ -41,3 +41,23 @@ anchor; force 2D with `--disable-webgl` / `?` none needed; reduced motion via `e
 - VI. Observability — no new system operation (017 / 018 log play, buy, bet); nothing to log server-side.
 - VII. Small, reversible — S22 kept as a redirect (old links work); one task per commit.
 - VIII. Toolchain — `node .sdd/scripts/sdd.mjs run …` only.
+
+## V26-45 — city streets map and walking chibi (2026-11-05)
+
+Still web only (no endpoint, no dependency). `village-scene.ts` is replaced by three lazy files in `features/village/`:
+
+| REQ | Where |
+|-----|-------|
+| REQ-4 City map (AC-4.1 – 4.3, AC-2.5), NFR-9 | `city-layout.ts` (pure data: 10-unit street grid, carriageway + sidewalks + kerbs, crossings, plaza with fountain, park with pond and paths, blocks, the 6 buildings of §7 on the north side of a street with a **door point** on the sidewalk); `city-art.ts` (three primitives: canvas-drawn cobble / paving / roof-tile textures, houses with gable roofs, windows, doors, awnings, chimneys, signs, balconies; lamps, benches, trees, planters, hedges, flower beds, fountain, pond; the six item buildings); `city-scene.ts` (renderer at DPR ≤ 2, antialias, PCF soft shadows rendered once — static scene merged per material, so few draw calls; fit-all view includes every building, its name and the HV's chibi; isometric-like azimuth 45° in landscape, −45° in portrait so the item band runs along the long side) |
+| REQ-12 Walking chibi | `city-layout.ts` walk grid (0.2 unit cells: streets, sidewalks, crossings, plaza minus fountain, park paths, minus lamps / benches / planters, eroded by the chibi radius) + A* (8-way) + line-of-sight smoothing (≤ 1.2 × shortest), nearest walkable cell for any tap; `city-scene.ts` player = 011 figure (`buildFigure` idle + new `walk` pose in `features/chibi/figure.ts`), own ring + blob shadow + marker visible through houses, target marker, constant speed (farthest door ≈ 6 s), turn to the heading / the door; spawn at the plaza or at the door of the building the HV came back from (`lastItem`); default figure + "Không tải được nhân vật của bạn. Đang dùng nhân vật mặc định." when `GET /api/game` fails |
+| REQ-5 Tap vs drag (AC-5.4, AC-5.5) | `VillageMap.tsx`: a tap (≤ 10 px) on a building or its floating name with a pointer → walk to the door, then the §7 action; a tap on the ground → walk; drags / pinches never re-target |
+| REQ-13 Camera follow | `city-scene.ts` keeps the walking chibi ≥ 20 % from every window edge until the HV drags; "Về nhân vật" (next to the zoom buttons) centres it and resumes following; no glide under reduced motion |
+| REQ-11 (AC-11.1, 11.3, 11.5) | keyboard activation of a name (Enter / Space, `detail === 0`) acts at once and stops the walk (AC-12.9); 2D grid unchanged (no walking); reduced motion / slow device: the chibi is placed at the target at once |
+
+**QA hooks.** `[data-village]` adds `player` `{x, z, walking, follow}`, `target`, `pending` (item id) and `spots`
+(screen points of named places: `plaza`, `farSidewalk`, `pond`, `roof`) so scripts can tap walkable / non-walkable points.
+Tokens `--village-*` → `--city-*` (test-first in `styles/tokens.test.ts`).
+
+Constitution Check (V26-45): I — every change maps to the reworded ACs / REQ-12 / REQ-13; II — tokens test-first, module code via
+`/test-module 019`; III — tasks T015 – T021 list every changed AC; IV — no dependency (BufferGeometryUtils ships with `three`);
+V — no new input reaches the server; VI — nothing server-side; VII — one task per commit; VIII — toolchain only.

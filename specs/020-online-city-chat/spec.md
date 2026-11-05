@@ -2,12 +2,12 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: clarified
+status: approved
 branch: feat/020-online-city-chat
 created: 2026-11-05
 updated: 2026-11-04
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-05
 ---
 
 # Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
