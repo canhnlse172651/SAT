@@ -66,7 +66,7 @@ export function VillageMap({
   const labels = useRef(new Map<ItemId, HTMLButtonElement>());
   const reduced = usePrefersReducedMotion();
   const [slow, setSlow] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0.5);
   const [ready, setReady] = useState(false);
   const [highlight, setHighlight] = useState<ItemId | null>(null);
   const still = reduced || slow;
@@ -149,7 +149,6 @@ export function VillageMap({
             moving: !live.current.still,
             insets: () => live.current.insets,
             start: live.current.focusItem,
-            labelSize: (id: ItemId) => nameSize(id),
             onView: (anchors: Record<ItemId, Anchor>, v: VillageViewState) => {
               // AC-4.6: a name that would overlap an earlier one (§7 order) is raised, joined by a stem
               const lift = raiseNames(
@@ -230,7 +229,7 @@ export function VillageMap({
     if (figure && ready) handle.current?.setFigure(figure);
   }, [figure, ready]);
 
-  // the page's bar can wrap (narrow phones): fit the town again between the bars
+  // the page's bar can wrap (narrow phones), a 020 panel can dock: measure the zoom range again (the level is kept)
   useEffect(() => {
     handle.current?.resize();
   }, [insets.top, insets.bottom, insets.left]);
@@ -420,7 +419,7 @@ export function VillageMap({
           className="village-zoom__btn"
           aria-label={VILLAGE_TEXT.zoomIn}
           title={VILLAGE_TEXT.zoomIn}
-          disabled={!ready || zoom >= 2.99}
+          disabled={!ready || zoom >= 0.995}
           onClick={() => handle.current?.zoomBy(1.4)}
         >
           <Icon name="plus" size={20} />
@@ -430,7 +429,7 @@ export function VillageMap({
           className="village-zoom__btn"
           aria-label={VILLAGE_TEXT.zoomOut}
           title={VILLAGE_TEXT.zoomOut}
-          disabled={!ready || zoom <= 1.01}
+          disabled={!ready || zoom <= 0.005}
           onClick={() => handle.current?.zoomBy(1 / 1.4)}
         >
           <span aria-hidden="true" className="village-zoom__minus" />

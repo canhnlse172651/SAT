@@ -87,7 +87,7 @@ function drawTree(b: Builder, t: TreePlan, rng: () => number): void {
 export function buildTown(b: Builder): TownInfo {
   const rng = seeded(4511);
   // the forest floor under everything, the meadow inside the forest edge, the cobbled carriageways of the town
-  b.box('pine', 0, -0.06, 0, 400, 0.1, 400, 0, 0);
+  b.box('pine', 0, -0.08, 0, 1400, 0.1, 1400, 0, 0);
   b.box(
     tex('grass2', 'grass'),
     (MAP.x0 + MAP.x1) / 2,
@@ -186,7 +186,7 @@ function forest(b: Builder): void {
   };
   // dense rows in the belt, jittered
   const step = 1.55;
-  const reach = FOREST_DEPTH + 26;
+  const reach = FOREST_DEPTH + 18;
   for (let x = MAP.x0 - reach; x <= MAP.x1 + reach; x += step)
     for (let z = MAP.z0 - reach; z <= MAP.z1 + reach; z += step) {
       const px = x + (rng() - 0.5) * step * 0.8;
@@ -194,7 +194,7 @@ function forest(b: Builder): void {
       if (!outside(px, pz, 0.6)) continue;
       const deep = !outside(px, pz, FOREST_DEPTH);
       // the belt itself is dense; beyond it one tree in four
-      if (!deep && rng() > 0.28) continue;
+      if (!deep && rng() > 0.22) continue;
       plant(px, pz, 1.05 + rng() * 0.6);
     }
 }

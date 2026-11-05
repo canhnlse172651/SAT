@@ -1,12 +1,14 @@
 /**
- * The S26 city map (019 REQ-4, REQ-5, REQ-11 – REQ-13, NFR-9; V26-45): the town of `city-art.ts` drawn crisp (device
+ * The S26 city map (019 REQ-4, REQ-5, REQ-11 – REQ-15, NFR-9; V26-45, V26-48): the town of `city-town.ts` drawn crisp (device
  * pixel ratio up to 2, antialiasing, soft shadows rendered once — the town does not move), seen from above at an angle
  * by an orthographic camera turned 45° (−45° on portrait phones so the band of buildings runs down the screen). The
- * HV pans and zooms between "every building, its name and the chibi in view" and 3 × that (AC-4.3, AC-5.1 – AC-5.3).
+ * HV pans anywhere up to the forest edge and zooms between the whole map (0 %) and 9 map metres across (100 %); the map
+ * opens at 50 % on the chibi (AC-4.3, AC-5.1 – AC-5.3).
  *
  * The HV's own chibi (011 figure) stands on the walkable surface with a ring at its feet and a marker that shows through
  * houses; a tap walks it along the path found on the walk grid (AC-12.3 – AC-12.5), a tap on a building walks it to the
- * door and then reports the arrival (AC-12.6); the camera follows it until the HV drags (REQ-13). Still on request
+ * door and then reports the arrival (AC-12.6), "Chỉ đường" walks it to a destination without acting (REQ-15); the
+ * camera follows it at every zoom above the smallest until the HV drags (REQ-13). Still on request
  * (reduced motion: the chibi jumps to its target, AC-11.5) and after 5 s under 20 fps (first the resolution drops to
  * 1 ×, NFR-9, then everything stops, AC-11.6); a lost WebGL context reports an error (AC-11.3). Loaded lazily.
  */
@@ -51,7 +53,6 @@ import {
   readPalette,
 } from './city-art';
 import { buildCarousel, buildTown, groundHeight, signTexture, waterMeshes } from './city-town';
-import { NAME_SIZE, type NameBox, raiseNames } from './labels';
 import {
   buildWalkGrid,
   CAROUSEL,
@@ -65,7 +66,8 @@ import {
   PARK_PATHS,
   POND,
   SPAWN,
-  WALK_EDGE,
+  MAP,
+  METRE,
   type WalkGrid,
   WALK_SPEED,
   positionAt,
@@ -79,11 +81,18 @@ export interface Anchor {
 }
 
 export interface VillageViewState {
-  /** 1 = every building in view (smallest), up to 3 (AC-5.2). */
+  /** The zoom level p of §7: 0 = the whole map (smallest), 0.5 = the initial view, 1 = 9 m across (largest). */
   zoom: number;
   minZoom: number;
   maxZoom: number;
+  /** The ground point at the centre of the map's part of the window. */
   target: [number, number];
+  /** Px per map metre now and at the two ends (§7 "Tỷ lệ"). */
+  pxPerMetre: number;
+  minPxPerMetre: number;
+  maxPxPerMetre: number;
+  /** The forest edge: the limit of a walk and of `target` (AC-5.1, AC-12.4). */
+  map: [number, number, number, number];
 }
 
 /** What QA reads from `[data-village]` about the chibi and the places to tap. */
@@ -162,8 +171,6 @@ export interface VillageOptions {
   moving: boolean;
   /** Room taken by the page's bars over the map (px): the fitted town sits between them. */
   insets: () => { top: number; bottom: number; left?: number };
-  /** The size (px) of a building's floating name, for the fit with raised names (AC-4.3, AC-4.6). */
-  labelSize?: (id: ItemId) => { w: number; h: number } | null;
   /** Where the chibi stands first: in front of this building (back from S27 / S24), else the plaza (AC-12.2). */
   start: ItemId | null;
   onView: (anchors: Record<ItemId, Anchor>, view: VillageViewState) => void;
@@ -177,13 +184,10 @@ export interface VillageOptions {
   onOthers?: (view: OthersView) => void;
 }
 
-const MAX_ZOOM = 3;
 const ELEVATION = (55 * Math.PI) / 180;
-/** Room around a building kept in view by the fit (map units) and a name label's footprint (px). */
-const ITEM_RADIUS = 1.4;
+/** A floating name's footprint (px): a building counts as in view when its name fits too (AC-11.2). */
 const LABEL_W = 150;
 const LABEL_H = 56;
-const SIDE_PAD = 16;
 /** AC-13.1: the walking chibi stays this far (share of the window) from every edge. */
 const FOLLOW_MARGIN = 0.2;
 
@@ -410,32 +414,38 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     tDot.material,
   );
 
-  /* ---------- camera, fit, limits ---------- */
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
-  const fitBounds = (() => {
-    const xs = options.items.flatMap((i) => [ITEM_PLANS[i.id].x - 3, ITEM_PLANS[i.id].x + 3]);
-    const zs = options.items.flatMap((i) => [ITEM_PLANS[i.id].z - 3, ITEM_PLANS[i.id].z + 3]);
-    return {
-      minX: Math.min(...xs),
-      maxX: Math.max(...xs),
-      minZ: Math.min(...zs),
-      maxZ: Math.max(...zs),
-    };
-  })();
-  const target = new Vector3(
-    (fitBounds.minX + fitBounds.maxX) / 2,
-    0,
-    (fitBounds.minZ + fitBounds.maxZ) / 2,
-  );
-  const fitCenter = target.clone();
+  /* ---------- camera, zoom levels, limits (V26-48) ---------- */
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
+  /** The whole map with 2 map metres of the forest belt on every side: what the smallest zoom shows (AC-5.2). */
+  const shown = {
+    x0: MAP.x0 - 2 * METRE,
+    x1: MAP.x1 + 2 * METRE,
+    z0: MAP.z0 - 2 * METRE,
+    z1: MAP.z1 + 2 * METRE,
+  };
+  const fitCenter = new Vector3((shown.x0 + shown.x1) / 2, 0, (shown.z0 + shown.z1) / 2);
+  const target = new Vector3(player.position.x, 0, player.position.z);
   let width = 1;
   let height = 1;
-  let scale = 30; // px per map unit
-  let minScale = 30;
+  let scale = 30; // px per map unit (= horizontal px per unit of an orthographic view)
+  let minScale = 3;
+  let maxScale = 30;
   let azimuth = Math.PI / 4;
   let shadowAzimuth = NaN;
   let follow = true;
   let glide: { from: Vector3; to: Vector3; t0: number } | null = null;
+
+  /** The part of the window the map is fitted into: under the page's bar, beside a docked 020 panel. */
+  const free = () => {
+    const i = options.insets();
+    return {
+      w: Math.max(1, width - (i.left ?? 0)),
+      h: Math.max(1, height - i.top - i.bottom),
+    };
+  };
+  /** The zoom level p (0 = smallest, 1 = largest), linear in px per map metre (§7 "Mức phóng to"). */
+  const level = () => (maxScale > minScale ? (scale - minScale) / (maxScale - minScale) : 0);
+  const atSmallest = () => scale <= minScale * 1.0001;
 
   const place = () => {
     const dir = new Vector3(
@@ -443,9 +453,12 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       Math.sin(ELEVATION),
       Math.cos(azimuth) * Math.cos(ELEVATION),
     );
-    camera.position.copy(target).addScaledVector(dir, 90);
+    // far enough that the ground at the window's bottom edge stays in front of the camera at the smallest zoom
+    const distance = 90 + height / scale;
+    camera.position.copy(target).addScaledVector(dir, distance);
     camera.up.set(0, 1, 0);
     camera.lookAt(target);
+    camera.far = 2 * distance + 200;
     const oy = (options.insets().top - options.insets().bottom) / 2;
     // a panel docked on the left (020 on wide screens): the view centre moves to the middle of the free part
     const ox = (options.insets().left ?? 0) / 2;
@@ -478,10 +491,14 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     return raycaster.ray.intersectPlane(groundPlane, hit) ? hit : null;
   };
 
-  /** Fit: every building with its name and the chibi inside the window (AC-4.3) — the smallest zoom (AC-5.2). */
-  const fit = () => {
+  /**
+   * The zoom range for this window (AC-5.2, §7): smallest = the whole map with 2 m of forest on every side inside the free
+   * part of the window, largest = 9 map metres across its shorter side. The camera turns −45° on portrait phones.
+   */
+  const measure = () => {
     azimuth = height > width * 1.1 ? -Math.PI / 4 : Math.PI / 4;
-    target.set((fitBounds.minX + fitBounds.maxX) / 2, 0, (fitBounds.minZ + fitBounds.maxZ) / 2);
+    const keep = target.clone();
+    target.copy(fitCenter);
     scale = 1;
     place();
     let minX = Infinity;
@@ -489,74 +506,36 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     let minY = Infinity;
     let maxY = -Infinity;
     const v = new Vector3();
-    const add = (x: number, y: number, z: number) => {
-      v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+    for (const [x, z] of [
+      [shown.x0, shown.z0],
+      [shown.x1, shown.z0],
+      [shown.x0, shown.z1],
+      [shown.x1, shown.z1],
+    ] as const) {
+      v.set(x, 0, z).applyMatrix4(camera.matrixWorldInverse);
       minX = Math.min(minX, v.x);
       maxX = Math.max(maxX, v.x);
       minY = Math.min(minY, v.y);
       maxY = Math.max(maxY, v.y);
-    };
-    for (const item of options.items) {
-      const p = ITEM_PLANS[item.id];
-      const top = tops.get(item.id) ?? 3;
-      for (const [dx, dz] of [
-        [-p.w / 2, -p.d / 2],
-        [p.w / 2, -p.d / 2],
-        [-p.w / 2, p.d / 2 + ITEM_RADIUS],
-        [p.w / 2, p.d / 2 + ITEM_RADIUS],
-      ] as const)
-        add(p.x + dx, 0, p.z + dz);
-      add(p.x, top, p.z);
     }
-    add(player.position.x, 2.2, player.position.z);
-    add(player.position.x, 0, player.position.z);
-    const availW = width - 2 * SIDE_PAD - LABEL_W - (options.insets().left ?? 0);
-    const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-    const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-    const forward = new Vector3();
-    camera.getWorldDirection(forward);
-    const start = target.clone();
-    // AC-4.6: names raised above each other need room under the top bar too — grow the reserve until they fit
-    let extra = 0;
-    for (let pass = 0; pass < 6; pass++) {
-      const availH = height - options.insets().top - options.insets().bottom - LABEL_H - extra;
-      minScale = Math.max(4, Math.min(availW / (maxX - minX), availH / (maxY - minY)));
-      scale = minScale;
-      const cx = (minX + maxX) / 2;
-      const cy = (minY + maxY) / 2 + (LABEL_H + extra) / 2 / scale;
-      const shift = right.clone().multiplyScalar(cx).add(up.clone().multiplyScalar(cy));
-      // move along the ground so that the camera-space centre of the box comes to the view centre
-      const from = start.clone().add(shift).addScaledVector(forward, -60);
-      const hit = new Vector3();
-      raycaster.set(from, forward);
-      if (raycaster.ray.intersectPlane(groundPlane, hit)) target.copy(hit);
-      place();
-      const over = options.insets().top + 4 - namesTop();
-      if (over <= 0.5) break;
-      extra += over;
-    }
-    fitCenter.copy(target);
+    const { w, h } = free();
+    minScale = Math.max(0.5, Math.min(w / (maxX - minX), h / (maxY - minY)));
+    maxScale = Math.max(minScale * 1.5, Math.min(w, h) / (9 * METRE));
+    target.copy(keep);
     placeSun();
   };
 
-  /** The top (px) of the highest floating name once overlapping names are raised (AC-4.6). */
-  function namesTop(): number {
-    const anchors = project();
-    const boxes: NameBox[] = options.items.map((item) => {
-      const a = anchors[item.id];
-      const size = options.labelSize?.(item.id) ?? NAME_SIZE;
-      return { id: item.id, x: a.x, y: a.y, w: size.w || NAME_SIZE.w, h: size.h || NAME_SIZE.h };
-    });
-    const lift = raiseNames(boxes);
-    return Math.min(...boxes.map((b) => b.y - (lift[b.id] ?? 0) - b.h));
-  }
-
-  /** AC-5.1: the view's centre stays over the walkable core; at the smallest zoom the fitted view is kept. */
+  /**
+   * AC-5.1: above the smallest zoom the ground point at the view centre may go anywhere inside the forest edge (the view
+   * follows or is dragged there); at the smallest zoom the whole map stays in view without moving.
+   */
   const clamp = () => {
-    const lim = WALK_EDGE + 1;
-    target.x = Math.min(lim, Math.max(-lim, target.x));
-    target.z = Math.min(lim, Math.max(-lim, target.z));
-    if (scale <= minScale * 1.0001) target.copy(fitCenter);
+    if (atSmallest()) {
+      target.copy(fitCenter);
+      return;
+    }
+    target.x = Math.min(MAP.x1, Math.max(MAP.x0, target.x));
+    target.z = Math.min(MAP.z1, Math.max(MAP.z0, target.z));
   };
 
   /* ---------- walking ---------- */
@@ -677,7 +656,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     if (Math.abs(cx - s.x) < 0.5 && Math.abs(cy - s.y) < 0.5) return;
     const a = groundUnder(s.x, s.y);
     const b = groundUnder(cx, cy);
-    if (a && b && scale > minScale * 1.0001) {
+    if (a && b && !atSmallest()) {
       target.add(a.sub(b));
       changed();
     }
@@ -704,11 +683,16 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     }
     return out;
   };
+  const r2 = (v: number) => Math.round(v * 100) / 100;
   const viewState = (): VillageViewState => ({
-    zoom: Math.round((scale / minScale) * 100) / 100,
-    minZoom: 1,
-    maxZoom: MAX_ZOOM,
-    target: [Math.round(target.x * 100) / 100, Math.round(target.z * 100) / 100],
+    zoom: r2(level()),
+    minZoom: 0,
+    maxZoom: 1,
+    target: [r2(target.x), r2(target.z)],
+    pxPerMetre: r2(scale * METRE),
+    minPxPerMetre: r2(minScale * METRE),
+    maxPxPerMetre: r2(maxScale * METRE),
+    map: [MAP.x0, MAP.x1, MAP.z0, MAP.z1],
   });
 
   function changed() {
@@ -888,16 +872,18 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     }
   };
 
+  /** The first view (AC-4.3): 50 %, the chibi in the middle of the map's part of the window. */
+  let opened = false;
   function resize() {
     width = Math.max(1, host.clientWidth);
     height = Math.max(1, host.clientHeight);
     renderer.setSize(width, height, false);
-    const zoom = scale / minScale;
-    const keep = target.clone();
-    const wasFit = zoom <= 1.0001;
-    fit();
-    scale = Math.min(MAX_ZOOM, Math.max(1, zoom)) * minScale;
-    if (!wasFit) target.copy(keep);
+    // a new window size keeps the zoom level (§7)
+    const p = opened ? level() : 0.5;
+    measure();
+    scale = minScale + p * (maxScale - minScale);
+    if (!opened) target.set(player.position.x, 0, player.position.z);
+    opened = true;
     changed();
   }
 
@@ -941,10 +927,13 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         y: (height + options.insets().top - options.insets().bottom) / 2,
       };
       const before = groundUnder(p.x, p.y);
-      scale = Math.min(minScale * MAX_ZOOM, Math.max(minScale, scale * factor));
+      const was = atSmallest();
+      scale = Math.min(maxScale, Math.max(minScale, scale * factor));
       place();
       const after = groundUnder(p.x, p.y);
       if (before && after) target.add(before.sub(after));
+      // leaving the smallest zoom: start from the chibi when following it, else from the whole map's centre
+      if (was && !atSmallest() && follow) target.set(player.position.x, 0, player.position.z);
       changed();
       if (walking) followCamera();
     },
@@ -953,7 +942,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       follow = false;
       const a = groundUnder(width / 2, height / 2);
       const b = groundUnder(width / 2 + dx, height / 2 + dy);
-      if (a && b && scale > minScale * 1.0001) target.sub(b.sub(a));
+      if (a && b && !atSmallest()) target.sub(b.sub(a));
       changed();
     },
     reveal(id) {
@@ -1028,10 +1017,10 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       const s = screenOf(player.position.x, 0.6, player.position.z);
       const a = groundUnder(s.x, s.y);
       const b = groundUnder(width / 2 + (options.insets().left ?? 0) / 2, height / 2);
-      if (!a || !b || scale <= minScale * 1.0001) return;
+      if (!a || !b || atSmallest()) return;
       const to = target.clone().add(a.sub(b));
-      to.x = Math.min(WALK_EDGE + 1, Math.max(-WALK_EDGE - 1, to.x));
-      to.z = Math.min(WALK_EDGE + 1, Math.max(-WALK_EDGE - 1, to.z));
+      to.x = Math.min(MAP.x1, Math.max(MAP.x0, to.x));
+      to.z = Math.min(MAP.z1, Math.max(MAP.z0, to.z));
       if (moving) glide = { from: target.clone(), to, t0: performance.now() };
       else {
         target.copy(to);

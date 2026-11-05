@@ -97,6 +97,8 @@
 .village-labels {
   position: absolute;
   inset: 0;
+  /* its own layer under the map buttons and the bar: a raised name never covers them (NFR-4) */
+  z-index: 1;
   margin: 0;
   padding: 0;
   list-style: none;
