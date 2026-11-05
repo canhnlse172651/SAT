@@ -22,3 +22,12 @@ Mode: lean — automated coverage check only
   021, 022, 049, 051, 053, 056 reworded to the V26-45 ACs; TC-063 – TC-077 new (REQ-12, REQ-13, NFR-9).
 
 **Verdict:** PASS
+
+## Re-check 2026-11-05 (V26-47 — central park, house styles, Khu trò chơi lot)
+
+- `node .sdd/scripts/sdd.mjs check 019` → `✔ 019-entertainment-village-map [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T022 – T026 (2 infra, 2 REQ, 1 docs); all 69 ACs of spec.md listed in a task — checked by script.
+- test-cases.md: 78 TC (69 AC + 9 NFR); every AC covered by ≥ 1 E2E or API case (69 / 69, checked by script); TC-013, 014, 053, 064,
+  066, 067 reworded to the V26-47 ACs; TC-078 new (AC-4.6).
+
+**Verdict:** PASS

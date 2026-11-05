@@ -61,3 +61,19 @@ Tokens `--village-*` → `--city-*` (test-first in `styles/tokens.test.ts`).
 Constitution Check (V26-45): I — every change maps to the reworded ACs / REQ-12 / REQ-13; II — tokens test-first, module code via
 `/test-module 019`; III — tasks T015 – T021 list every changed AC; IV — no dependency (BufferGeometryUtils ships with `three`);
 V — no new input reaches the server; VI — nothing server-side; VII — one task per commit; VIII — toolchain only.
+
+## V26-47 — central park, varied house styles, Khu trò chơi lot (2026-11-05)
+
+Still web + `@sat/shared` only (no endpoint, no dependency). The town plan lives in `packages/shared/src/city.ts` (shared with
+020's server-side paths since V26-46), so the plan change is foundation work, test-first in `city.test.ts`.
+
+| REQ | Where |
+|-----|-------|
+| REQ-4 park, lot, buildings (AC-4.1, AC-4.2), REQ-12 walk surface (AC-12.2, AC-12.4, AC-12.5, AC-12.7) | `city.ts`: rectilinear streets `X_STREETS` / `Z_STREETS` (the lot row is 12 deep) cut into `STREET_SEGMENTS` that never cross the **park** (2 × 2 cells around (0, 0)) or the **lot** (2 cells north-east of it); park paths (plaza, four promenades, ring path whose wooden bridge crosses the pond, path to the lot corner, gazebo spur); lot paving (courtyard, passage behind the front buildings, gate); the five games in the lot (back row: soon1, runner, soon2 facing the courtyard; front corners: quiz, soon3 facing the street), the shop west of the lot on the same street; furniture along every core segment; carousel obstacle |
+| REQ-4 art (AC-4.1, NFR-9) | `city-art.ts`: tokens for blossom / pine / brick / timber / court / slate roof / two wall colours, brick and tile textures, hip and mansard roofs, **nine house styles** (gable, cottage, narrow 3-storey, flat roof terrace, corner tower, brick shop, half-timbered, villa with portico, mansard with dormers), pine and cherry trees; new `city-town.ts`: blocks (park and lot merged), crossings only where streets meet, the park (lawn stripes, paths, hedge with lit entrance pillars, fountain, pond with stones, lilies and the bridge, gazebo, flower beds, three kinds of trees, benches, lamps), the lot (tiles, coloured fence, arched gate with bulbs, bunting, balloons, planters), house rows cycling the styles (neighbours never equal), the signboard texture "Khu trò chơi", the carousel (animated by the scene, still under reduced motion — AC-11.5) |
+| AC-4.6 names never overlap, AC-4.3 | `labels.ts` `raiseNames` (§7 order: a later name is raised above every earlier one it would touch, still right above its building); `VillageMap.tsx` measures the names, applies the raise and a thin stem; `city-scene.ts` fit repeats with the raised names so they stay inside the window under the top bar |
+
+Constitution Check (V26-47): I — every change maps to the amended AC-4.1 / 4.2 / 4.6 / 11.5 / 12.2 / 12.4; II — `city.test.ts` and
+tokens test-first, module code via `/test-module 019`; III — tasks T022 – T026 list every changed AC; IV — no dependency, one new
+web file for the town; V — no new input; VI — nothing server-side (020 reuses the shared plan unchanged in shape); VII — one task per
+commit; VIII — toolchain only.
