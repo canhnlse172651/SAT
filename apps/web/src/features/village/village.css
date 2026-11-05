@@ -570,3 +570,9 @@
     border-top-color: var(--brand);
   }
 }
+
+/* AC-12.10: the default-figure line under the bar */
+.village-soon--figure {
+  top: 72px;
+  left: 50%;
+}

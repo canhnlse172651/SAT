@@ -18,8 +18,6 @@ export interface VillageItem {
   description: string;
   /** Lobby slug of a game (S27). */
   slug?: GameSlug;
-  /** Fixed place on the map, the same for every HV and workspace (AC-4.2): ground x / z in map units. */
-  at: { x: number; z: number };
 }
 
 /** §7 "Công trình trên bản đồ", verbatim and in order (AC-4.2, AC-8.1, AC-11.1). */
@@ -30,7 +28,6 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     kind: 'game',
     description: 'Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu.',
     slug: 'chay-cung-chibi',
-    at: { x: -5.75, z: 2.5 },
   },
   {
     id: 'quiz',
@@ -38,35 +35,30 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     kind: 'game',
     description: 'Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3.',
     slug: 'ai-la-trieu-phu',
-    at: { x: -1.5, z: -2.6 },
   },
   {
     id: 'store',
     name: 'Cửa hàng',
     kind: 'store',
     description: 'Mua trang bị cho nhân vật của bạn bằng xu.',
-    at: { x: 5.75, z: -2.4 },
   },
   {
     id: 'soon1',
     name: 'Sắp ra mắt',
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
-    at: { x: -10, z: -2.4 },
   },
   {
     id: 'soon2',
     name: 'Sắp ra mắt',
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
-    at: { x: 10, z: 2.5 },
   },
   {
     id: 'soon3',
     name: 'Sắp ra mắt',
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
-    at: { x: 2, z: 2.7 },
   },
 ];
 
@@ -82,6 +74,8 @@ export const VILLAGE_TEXT = {
   history: 'Lịch sử xu',
   zoomIn: 'Phóng to',
   zoomOut: 'Thu nhỏ',
+  recenter: 'Về nhân vật',
+  figureFailed: 'Không tải được nhân vật của bạn. Đang dùng nhân vật mặc định.',
   playing: 'Đang chơi dở',
   soon: 'Sắp ra mắt',
   soonNote: 'Trò chơi này sắp ra mắt. Hãy quay lại sau.',

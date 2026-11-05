@@ -1,0 +1,913 @@
+/**
+ * The S26 city map (019 REQ-4, REQ-5, REQ-11 – REQ-13, NFR-9; V26-45): the town of `city-art.ts` drawn crisp (device
+ * pixel ratio up to 2, antialiasing, soft shadows rendered once — the town does not move), seen from above at an angle
+ * by an orthographic camera turned 45° (−45° on portrait phones so the band of buildings runs down the screen). The
+ * HV pans and zooms between "every building, its name and the chibi in view" and 3 × that (AC-4.3, AC-5.1 – AC-5.3).
+ *
+ * The HV's own chibi (011 figure) stands on the walkable surface with a ring at its feet and a marker that shows through
+ * houses; a tap walks it along the path found on the walk grid (AC-12.3 – AC-12.5), a tap on a building walks it to the
+ * door and then reports the arrival (AC-12.6); the camera follows it until the HV drags (REQ-13). Still on request
+ * (reduced motion: the chibi jumps to its target, AC-11.5) and after 5 s under 20 fps (first the resolution drops to
+ * 1 ×, NFR-9, then everything stops, AC-11.6); a lost WebGL context reports an error (AC-11.3). Loaded lazily.
+ */
+import type { DrawableFigure } from '@sat/shared';
+import {
+  ConeGeometry,
+  DirectionalLight,
+  GreaterDepth,
+  Group,
+  HemisphereLight,
+  type Material,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  type Object3D,
+  OrthographicCamera,
+  PCFSoftShadowMap,
+  PlaneGeometry,
+  Plane,
+  Raycaster,
+  RingGeometry,
+  Scene,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import {
+  buildFigure,
+  type ChibiFigureObject,
+  disposeTree,
+  readChibiPalette,
+  toonRamp,
+} from '../chibi/figure';
+import { createFrameWatchdog } from '../game/frame-watchdog';
+import {
+  type Animated,
+  Builder,
+  buildItem,
+  buildTown,
+  disposeTemplates,
+  makeTextures,
+  materialFor,
+  readPalette,
+  waterMeshes,
+} from './city-art';
+import {
+  buildWalkGrid,
+  findPath,
+  ITEM_PLANS,
+  isWalkable,
+  nearestWalkable,
+  PARK,
+  SPAWN,
+  WALK_EDGE,
+  type WalkGrid,
+} from './city-layout';
+import type { ItemId, VillageItem } from './village-items';
+
+export interface Anchor {
+  x: number;
+  y: number;
+}
+
+export interface VillageViewState {
+  /** 1 = every building in view (smallest), up to 3 (AC-5.2). */
+  zoom: number;
+  minZoom: number;
+  maxZoom: number;
+  target: [number, number];
+}
+
+/** What QA reads from `[data-village]` about the chibi and the places to tap. */
+export interface CityQa {
+  player: {
+    x: number;
+    z: number;
+    sx: number;
+    sy: number;
+    walking: boolean;
+    onWalk: boolean;
+    facing: number;
+  } | null;
+  follow: boolean;
+  /** The walking target (the view centre is `target` of the view state). */
+  goal: { x: number; z: number } | null;
+  pending: ItemId | null;
+  path: { length: number; grid: number } | null;
+  spawn: { x: number; z: number };
+  doors: Record<string, [number, number, number, number]>;
+  spots: Record<string, [number, number]>;
+}
+
+export interface VillageHandle {
+  resize(): void;
+  /** Zoom by a factor around a point of the host (px), or its centre. */
+  zoomBy(factor: number, at?: { x: number; y: number }): void;
+  /** Pan by a drag of the HV (px); stops following the chibi (AC-13.2). */
+  panBy(dx: number, dy: number): void;
+  /** Bring a building fully into view (keyboard focus, AC-11.2). */
+  reveal(id: ItemId): void;
+  setHighlight(id: ItemId | null): void;
+  /** The building under a point of the host (px), if any. */
+  pick(x: number, y: number): ItemId | null;
+  /** A tap on the map (AC-12.3, AC-12.5) — walk to the nearest walkable point. */
+  walkToPoint(x: number, y: number): void;
+  /** A tap on a building (AC-12.6): walk to its door, then `onArrive`; at once when already there. */
+  walkToItem(id: ItemId): void;
+  /** Stop where the chibi is and forget the target and the pending building (AC-12.9). */
+  stop(): void;
+  /** "Về nhân vật" (AC-13.3). */
+  recenter(): void;
+  setFigure(figure: DrawableFigure): void;
+  setMoving(on: boolean): void;
+  view(): VillageViewState;
+  qa(): CityQa;
+  fps(): number;
+  dispose(): void;
+}
+
+export interface VillageOptions {
+  items: readonly VillageItem[];
+  moving: boolean;
+  /** Room taken by the page's bars over the map (px): the fitted town sits between them. */
+  insets: () => { top: number; bottom: number };
+  /** Where the chibi stands first: in front of this building (back from S27 / S24), else the plaza (AC-12.2). */
+  start: ItemId | null;
+  onView: (anchors: Record<ItemId, Anchor>, view: VillageViewState) => void;
+  /** The chibi reached the door of the building it was sent to (AC-12.6). */
+  onArrive: (id: ItemId) => void;
+  onStall: () => void;
+  onError: () => void;
+}
+
+const MAX_ZOOM = 3;
+const ELEVATION = (55 * Math.PI) / 180;
+/** Room around a building kept in view by the fit (map units) and a name label's footprint (px). */
+const ITEM_RADIUS = 1.4;
+const LABEL_W = 150;
+const LABEL_H = 56;
+const SIDE_PAD = 16;
+/** Walking speed (map units / s): the plaza → the farthest door takes about 6.5 s (AC-12.7). */
+const SPEED = 4.6;
+/** The chibi drawn at this size (011 figures are 2.3 units tall). */
+const FIGURE_SCALE = 0.72;
+/** AC-13.1: the walking chibi stays this far (share of the window) from every edge. */
+const FOLLOW_MARGIN = 0.2;
+
+export function mountVillage(host: HTMLElement, options: VillageOptions): VillageHandle {
+  const renderer = new WebGLRenderer({ antialias: true, alpha: false });
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(ratio);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+  host.appendChild(renderer.domElement);
+  const lost = (e: Event) => {
+    e.preventDefault();
+    options.onError();
+  };
+  renderer.domElement.addEventListener('webglcontextlost', lost);
+
+  const P = readPalette(host);
+  renderer.setClearColor(P.sky);
+  const textures = makeTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+  const scene = new Scene();
+  const hemi = new HemisphereLight(P.wall5, P.grass2, 1.7);
+  scene.add(hemi);
+  const sun = new DirectionalLight(P.wall5, 1.9);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 3;
+  const sc = sun.shadow.camera;
+  sc.left = -46;
+  sc.right = 46;
+  sc.top = 46;
+  sc.bottom = -46;
+  sc.near = 1;
+  sc.far = 140;
+  scene.add(sun, sun.target);
+
+  /* ---------- the town and the buildings ---------- */
+  const materials = new Map<string, Material>();
+  const material = (key: string): Material => {
+    let m = materials.get(key);
+    if (!m) {
+      m = materialFor(key, P, textures);
+      materials.set(key, m);
+    }
+    return m;
+  };
+  const town = new Builder();
+  const info = buildTown(town);
+  const townMeshes = town.meshes(material);
+  for (const m of townMeshes) scene.add(m);
+  const water = new MeshLambertMaterial({
+    color: P.water.clone(),
+    transparent: true,
+    opacity: 0.92,
+  });
+  for (const m of waterMeshes(water)) scene.add(m);
+  // fountain droplets
+  const dropMat = new MeshBasicMaterial({ color: P.water2, transparent: true, opacity: 0.85 });
+  const drops: {
+    mesh: Mesh;
+    phase: number;
+    angle: number;
+    r0: number;
+    r1: number;
+    y0: number;
+    y1: number;
+  }[] = [];
+  const dropGeo = new ConeGeometry(0.035, 0.12, 5);
+  for (let i = 0; i < 24; i++) {
+    const tier = i < 14 ? 0 : 1;
+    const mesh = new Mesh(dropGeo, dropMat);
+    scene.add(mesh);
+    drops.push({
+      mesh,
+      phase: (i * 0.618) % 1,
+      angle: (i / (tier ? 10 : 14)) * Math.PI * 2,
+      r0: tier ? 0.3 : 0.6,
+      r1: tier ? 0.62 : 1.18,
+      y0: tier ? 1.72 : 1.2,
+      y1: tier ? 1.22 : 0.43,
+    });
+  }
+
+  const groups = new Map<ItemId, Group>();
+  const tops = new Map<ItemId, number>();
+  const rings = new Map<ItemId, Mesh>();
+  const animated: Animated[] = [];
+  const glowMat = new MeshBasicMaterial({
+    color: P.glow,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+  });
+  const extraMaterials: Material[] = [water, dropMat, glowMat];
+  for (const item of options.items) {
+    const plan = ITEM_PLANS[item.id];
+    const g = new Group();
+    const b = new Builder();
+    const art = buildItem(item.id, b, g, P, animated);
+    for (const m of b.meshes(material)) g.add(m);
+    g.position.set(plan.x, 0.075, plan.z);
+    g.userData['id'] = item.id;
+    const ring = new Mesh(new RingGeometry(0.92, 1.0, 48), glowMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.scale.set(plan.w / 2 + 0.45, plan.d / 2 + 0.45, 1);
+    ring.position.y = 0.02;
+    ring.visible = false;
+    ring.renderOrder = 2;
+    g.add(ring);
+    rings.set(item.id, ring);
+    groups.set(item.id, g);
+    tops.set(item.id, art.top + 0.25);
+    scene.add(g);
+    g.traverse((o) => {
+      if (o instanceof Mesh && o !== ring) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if (
+          !extraMaterials.includes(o.material as Material) &&
+          !materials.has(String(o.userData['batch']))
+        )
+          extraMaterials.push(o.material as Material);
+      }
+    });
+  }
+
+  /* ---------- the chibi, its ring, its marker, the target marker ---------- */
+  const grid: WalkGrid = buildWalkGrid();
+  const startPlan = options.start ? ITEM_PLANS[options.start] : null;
+  const start = startPlan ? startPlan.door : SPAWN;
+  const player = new Group();
+  player.position.set(start.x, 0.08, start.z);
+  scene.add(player);
+  const blob = new Mesh(
+    new PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ map: textures.blob, transparent: true, depthWrite: false }),
+  );
+  blob.position.y = 0.012;
+  blob.renderOrder = 1;
+  player.add(blob);
+  const ownRing = new Mesh(
+    new RingGeometry(0.4, 0.5, 40).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ color: P.ring, transparent: true, opacity: 0.95, depthWrite: false }),
+  );
+  ownRing.position.y = 0.02;
+  ownRing.renderOrder = 2;
+  player.add(ownRing);
+  // a small arrow above the head, drawn over everything, so the chibi is never lost behind a house
+  const arrow = new Mesh(
+    new ConeGeometry(0.16, 0.3, 4).rotateX(Math.PI),
+    new MeshBasicMaterial({ color: P.ring, depthTest: false, transparent: true, opacity: 0.95 }),
+  );
+  arrow.renderOrder = 10;
+  arrow.position.y = 2.2;
+  player.add(arrow);
+  const body = new Group();
+  body.scale.setScalar(FIGURE_SCALE);
+  player.add(body);
+  const ramp = toonRamp();
+  const chibiPalette = readChibiPalette(host);
+  let idleFig: ChibiFigureObject | null = null;
+  // the chibi's silhouette, drawn only where a house hides it (depth test 'greater'), before the chibi itself
+  const ghostMat = new MeshBasicMaterial({ color: P.ring, depthFunc: GreaterDepth, depthWrite: false });
+  const addGhost = (root: Object3D) => {
+    const meshes: Mesh[] = [];
+    root.traverse((o) => {
+      if (o instanceof Mesh) meshes.push(o);
+    });
+    for (const m of meshes) {
+      m.renderOrder = 6;
+      const ghost = new Mesh(m.geometry, ghostMat);
+      ghost.renderOrder = 5;
+      m.add(ghost);
+    }
+  };
+  let walkFig: ChibiFigureObject | null = null;
+
+  const targetMarker = new Group();
+  const tRing = new Mesh(
+    new RingGeometry(0.28, 0.4, 32).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ color: P.marker, depthTest: false, transparent: true, opacity: 0.95 }),
+  );
+  const tDot = new Mesh(
+    new RingGeometry(0, 0.1, 16).rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({ color: P.marker, depthTest: false, transparent: true }),
+  );
+  tRing.renderOrder = 9;
+  tDot.renderOrder = 9;
+  targetMarker.add(tRing, tDot);
+  targetMarker.visible = false;
+  scene.add(targetMarker);
+  extraMaterials.push(
+    ghostMat,
+    blob.material,
+    ownRing.material,
+    arrow.material,
+    tRing.material,
+    tDot.material,
+  );
+
+  /* ---------- camera, fit, limits ---------- */
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
+  const fitBounds = (() => {
+    const xs = options.items.flatMap((i) => [ITEM_PLANS[i.id].x - 3, ITEM_PLANS[i.id].x + 3]);
+    const zs = options.items.flatMap((i) => [ITEM_PLANS[i.id].z - 3, ITEM_PLANS[i.id].z + 3]);
+    return {
+      minX: Math.min(...xs),
+      maxX: Math.max(...xs),
+      minZ: Math.min(...zs),
+      maxZ: Math.max(...zs),
+    };
+  })();
+  const target = new Vector3(
+    (fitBounds.minX + fitBounds.maxX) / 2,
+    0,
+    (fitBounds.minZ + fitBounds.maxZ) / 2,
+  );
+  const fitCenter = target.clone();
+  let width = 1;
+  let height = 1;
+  let scale = 30; // px per map unit
+  let minScale = 30;
+  let azimuth = Math.PI / 4;
+  let shadowAzimuth = NaN;
+  let follow = true;
+  let glide: { from: Vector3; to: Vector3; t0: number } | null = null;
+
+  const place = () => {
+    const dir = new Vector3(
+      Math.sin(azimuth) * Math.cos(ELEVATION),
+      Math.sin(ELEVATION),
+      Math.cos(azimuth) * Math.cos(ELEVATION),
+    );
+    camera.position.copy(target).addScaledVector(dir, 90);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(target);
+    const oy = (options.insets().top - options.insets().bottom) / 2;
+    camera.left = -width / 2 / scale;
+    camera.right = width / 2 / scale;
+    camera.top = (height / 2 + oy) / scale;
+    camera.bottom = -(height / 2 - oy) / scale;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  };
+
+  /** The sun keeps to the viewer's upper left; the static shadow map is redrawn when the camera turns. */
+  const placeSun = () => {
+    if (shadowAzimuth === azimuth) return;
+    shadowAzimuth = azimuth;
+    const a = azimuth - (70 * Math.PI) / 180;
+    sun.position.set(Math.sin(a) * 45, 60, Math.cos(a) * 45);
+    sun.target.position.set(0, 0, 0);
+    sun.target.updateMatrixWorld();
+    renderer.shadowMap.needsUpdate = true;
+  };
+
+  const raycaster = new Raycaster();
+  const groundPlane = new Plane(new Vector3(0, 1, 0), 0);
+  const ndc = new Vector2();
+  const groundUnder = (x: number, y: number): Vector3 | null => {
+    ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = new Vector3();
+    return raycaster.ray.intersectPlane(groundPlane, hit) ? hit : null;
+  };
+
+  /** Fit: every building with its name and the chibi inside the window (AC-4.3) — the smallest zoom (AC-5.2). */
+  const fit = () => {
+    azimuth = height > width * 1.1 ? -Math.PI / 4 : Math.PI / 4;
+    target.set((fitBounds.minX + fitBounds.maxX) / 2, 0, (fitBounds.minZ + fitBounds.maxZ) / 2);
+    scale = 1;
+    place();
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    const v = new Vector3();
+    const add = (x: number, y: number, z: number) => {
+      v.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
+      minX = Math.min(minX, v.x);
+      maxX = Math.max(maxX, v.x);
+      minY = Math.min(minY, v.y);
+      maxY = Math.max(maxY, v.y);
+    };
+    for (const item of options.items) {
+      const p = ITEM_PLANS[item.id];
+      const top = tops.get(item.id) ?? 3;
+      for (const [dx, dz] of [
+        [-p.w / 2, -p.d / 2],
+        [p.w / 2, -p.d / 2],
+        [-p.w / 2, p.d / 2 + ITEM_RADIUS],
+        [p.w / 2, p.d / 2 + ITEM_RADIUS],
+      ] as const)
+        add(p.x + dx, 0, p.z + dz);
+      add(p.x, top, p.z);
+    }
+    add(player.position.x, 2.2, player.position.z);
+    add(player.position.x, 0, player.position.z);
+    const availW = width - 2 * SIDE_PAD - LABEL_W;
+    const availH = height - options.insets().top - options.insets().bottom - LABEL_H;
+    minScale = Math.max(4, Math.min(availW / (maxX - minX), availH / (maxY - minY)));
+    scale = minScale;
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2 + LABEL_H / 2 / scale;
+    const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    const shift = right.multiplyScalar(cx).add(up.multiplyScalar(cy));
+    // move along the ground so that the camera-space centre of the box comes to the view centre
+    const forward = new Vector3();
+    camera.getWorldDirection(forward);
+    const from = target.clone().add(shift).addScaledVector(forward, -60);
+    const hit = new Vector3();
+    raycaster.set(from, forward);
+    if (raycaster.ray.intersectPlane(groundPlane, hit)) target.copy(hit);
+    fitCenter.copy(target);
+    place();
+    placeSun();
+  };
+
+  /** AC-5.1: the view's centre stays over the walkable core; at the smallest zoom the fitted view is kept. */
+  const clamp = () => {
+    const lim = WALK_EDGE + 1;
+    target.x = Math.min(lim, Math.max(-lim, target.x));
+    target.z = Math.min(lim, Math.max(-lim, target.z));
+    if (scale <= minScale * 1.0001) target.copy(fitCenter);
+  };
+
+  /* ---------- walking ---------- */
+  let path: { x: number; z: number }[] = [];
+  let pathInfo: { length: number; grid: number } | null = null;
+  let leg = 0;
+  let walking = false;
+  let pending: ItemId | null = null;
+  let goal: { x: number; z: number } | null = null;
+  let facing = startPlan ? 0 : 0; // 0 = towards the viewer (+z); at a door: facing the street
+  let hover: ItemId | null = null;
+  let moving = options.moving;
+  let dirty = true;
+  player.rotation.y = facing;
+
+  const showWalking = (on: boolean) => {
+    walking = on;
+    if (idleFig) idleFig.root.visible = !on;
+    if (walkFig) walkFig.root.visible = on;
+  };
+
+  const updateHighlight = () => {
+    const id = pending ?? hover;
+    for (const [key, ring] of rings) ring.visible = key === id;
+    dirty = true;
+  };
+
+  const arrive = () => {
+    const id = pending;
+    path = [];
+    goal = null;
+    targetMarker.visible = false;
+    showWalking(false);
+    if (id) {
+      facing = Math.PI; // turn to the door (the building is behind it, −z)
+      player.rotation.y = facing;
+      pending = null;
+      updateHighlight();
+      options.onArrive(id);
+    }
+    dirty = true;
+  };
+
+  const setGoal = (to: { x: number; z: number }, item: ItemId | null) => {
+    glide = null;
+    follow = true;
+    pending = item;
+    updateHighlight();
+    const from = nearestWalkable(grid, player.position.x, player.position.z);
+    const found = findPath(grid, from, to);
+    goal = to;
+    pathInfo = { length: found.length, grid: found.grid };
+    targetMarker.position.set(to.x, 0.1, to.z);
+    targetMarker.visible = !item;
+    path = found.points.slice(1);
+    leg = 0;
+    if (!moving) {
+      // reduced motion / slow device: at the target at once, no walking glide (AC-11.5)
+      player.position.set(to.x, 0.08, to.z);
+      if (path.length) {
+        const last = found.points[found.points.length - 2] ?? from;
+        facing = Math.atan2(to.x - last.x, to.z - last.z);
+        player.rotation.y = facing;
+      }
+      followCamera(true);
+      arrive();
+      return;
+    }
+    if (!path.length || Math.hypot(to.x - player.position.x, to.z - player.position.z) < 0.05) {
+      arrive();
+      return;
+    }
+    showWalking(true);
+    dirty = true;
+  };
+
+  const step = (dt: number) => {
+    let left = SPEED * dt;
+    while (left > 0 && path.length) {
+      const next = path[0];
+      if (!next) break;
+      const dx = next.x - player.position.x;
+      const dz = next.z - player.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 1e-4) facing = Math.atan2(dx, dz);
+      if (dist <= left) {
+        player.position.x = next.x;
+        player.position.z = next.z;
+        left -= dist;
+        path.shift();
+        leg++;
+      } else {
+        player.position.x += (dx / dist) * left;
+        player.position.z += (dz / dist) * left;
+        left = 0;
+      }
+    }
+    // turn smoothly towards the heading
+    let d = facing - player.rotation.y;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    player.rotation.y += d * Math.min(1, dt * 14);
+    if (!path.length) arrive();
+  };
+
+  /* ---------- camera follow (REQ-13) ---------- */
+  const screenOf = (x: number, y: number, z: number): Anchor => {
+    const v = new Vector3(x, y, z).project(camera);
+    return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
+  };
+  function followCamera(force = false) {
+    if (!follow && !force) return;
+    const s = screenOf(player.position.x, 0.6, player.position.z);
+    const mx = width * FOLLOW_MARGIN;
+    const my = height * FOLLOW_MARGIN;
+    const cx = Math.min(width - mx, Math.max(mx, s.x));
+    const cy = Math.min(height - my, Math.max(my, s.y));
+    if (Math.abs(cx - s.x) < 0.5 && Math.abs(cy - s.y) < 0.5) return;
+    const a = groundUnder(s.x, s.y);
+    const b = groundUnder(cx, cy);
+    if (a && b && scale > minScale * 1.0001) {
+      target.add(a.sub(b));
+      changed();
+    }
+  }
+
+  /* ---------- render loop ---------- */
+  let raf = 0;
+  let last = performance.now();
+  let frames = 0;
+  let fpsValue = 0;
+  let fpsAt = performance.now();
+  let lowRes = false;
+  const watchdog = createFrameWatchdog();
+  const qaPoint = (x: number, z: number): [number, number] => {
+    const s = screenOf(x, 0.1, z);
+    return [Math.round(s.x), Math.round(s.y)];
+  };
+
+  const project = (): Record<ItemId, Anchor> => {
+    const out = {} as Record<ItemId, Anchor>;
+    for (const item of options.items) {
+      const p = ITEM_PLANS[item.id];
+      out[item.id] = screenOf(p.x, tops.get(item.id) ?? 3, p.z);
+    }
+    return out;
+  };
+  const viewState = (): VillageViewState => ({
+    zoom: Math.round((scale / minScale) * 100) / 100,
+    minZoom: 1,
+    maxZoom: MAX_ZOOM,
+    target: [Math.round(target.x * 100) / 100, Math.round(target.z * 100) / 100],
+  });
+
+  function changed() {
+    clamp();
+    place();
+    dirty = true;
+    options.onView(project(), viewState());
+  }
+
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    // real time (a slow device still walks at the stated speed, AC-12.7); a long pause is capped
+    const dt = Math.min(0.5, (now - last) / 1000);
+    last = now;
+    const t = now / 1000;
+    if (glide) {
+      const k = Math.min(1, (now - glide.t0) / 350);
+      const e = 1 - (1 - k) ** 3;
+      target.copy(glide.from).lerp(glide.to, e);
+      if (k >= 1) glide = null;
+      changed();
+    }
+    if (walking) {
+      step(dt);
+      followCamera();
+      dirty = true;
+    }
+    if (moving) {
+      for (const a of animated) {
+        if (a.kind === 'flag') a.obj.rotation.y = Math.sin(t * 3 + a.phase) * 0.35;
+        else a.obj.visible = Math.sin(t * 4 + a.phase) > -0.6;
+      }
+      water.color.copy(P.water).lerp(P.water2, (Math.sin(t * 1.3) + 1) / 5);
+      for (const d of drops) {
+        const k = (t * 0.9 + d.phase) % 1;
+        const r = d.r0 + (d.r1 - d.r0) * k;
+        d.mesh.visible = true;
+        d.mesh.position.set(
+          Math.cos(d.angle) * r,
+          d.y0 + 0.25 * Math.sin(k * Math.PI) - (d.y0 - d.y1) * k * k,
+          Math.sin(d.angle) * r,
+        );
+      }
+      if (pending ?? hover) glowMat.opacity = 0.6 + 0.3 * Math.sin(t * 5);
+      arrow.position.y = 2.15 + 0.08 * Math.sin(t * 3);
+      tRing.scale.setScalar(1 + 0.12 * Math.sin(t * 6));
+      if (walkFig?.root.visible) walkFig.tick(t * 1.7);
+      if (idleFig?.root.visible) idleFig.tick(t);
+      if (watchdog.sample(dt * 1000)) {
+        watchdog.reset();
+        if (!lowRes && ratio > 1) {
+          // NFR-9: first draw the map at 1 × the window before stopping the motion
+          lowRes = true;
+          renderer.setPixelRatio(1);
+          resize();
+        } else {
+          moving = false;
+          options.onStall();
+        }
+      }
+      dirty = true;
+    }
+    if (!dirty) return;
+    dirty = false;
+    renderer.render(scene, camera);
+    frames++;
+    if (now - fpsAt >= 1000) {
+      fpsValue = Math.round((frames * 1000) / (now - fpsAt));
+      frames = 0;
+      fpsAt = now;
+    }
+  };
+
+  function resize() {
+    width = Math.max(1, host.clientWidth);
+    height = Math.max(1, host.clientHeight);
+    renderer.setSize(width, height, false);
+    const zoom = scale / minScale;
+    const keep = target.clone();
+    const wasFit = zoom <= 1.0001;
+    fit();
+    scale = Math.min(MAX_ZOOM, Math.max(1, zoom)) * minScale;
+    if (!wasFit) target.copy(keep);
+    changed();
+  }
+
+  const stillPose = () => {
+    for (const a of animated) {
+      if (a.kind === 'flag') a.obj.rotation.y = 0;
+      else a.obj.visible = true;
+    }
+    water.color.copy(P.water);
+    for (const d of drops) d.mesh.visible = false;
+    glowMat.opacity = 0.85;
+    idleFig?.tick(0);
+    if (walking && goal) {
+      // stop the glide: jump to the end (AC-11.5)
+      player.position.set(goal.x, 0.08, goal.z);
+      arrive();
+    }
+  };
+
+  resize();
+  if (!moving) stillPose();
+  raf = requestAnimationFrame(frame);
+
+  const pickItem = (x: number, y: number): ItemId | null => {
+    ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects([...groups.values()], true);
+    for (const h of hits) {
+      let o: Object3D | null = h.object;
+      while (o && !o.userData['id']) o = o.parent;
+      if (o?.userData['id']) return o.userData['id'] as ItemId;
+    }
+    return null;
+  };
+
+  return {
+    resize,
+    zoomBy(factor, point) {
+      const p = point ?? {
+        x: width / 2,
+        y: (height + options.insets().top - options.insets().bottom) / 2,
+      };
+      const before = groundUnder(p.x, p.y);
+      scale = Math.min(minScale * MAX_ZOOM, Math.max(minScale, scale * factor));
+      place();
+      const after = groundUnder(p.x, p.y);
+      if (before && after) target.add(before.sub(after));
+      changed();
+      if (walking) followCamera();
+    },
+    panBy(dx, dy) {
+      glide = null;
+      follow = false;
+      const a = groundUnder(width / 2, height / 2);
+      const b = groundUnder(width / 2 + dx, height / 2 + dy);
+      if (a && b && scale > minScale * 1.0001) target.sub(b.sub(a));
+      changed();
+    },
+    reveal(id) {
+      const anchor = project()[id];
+      if (!anchor) return;
+      const inside =
+        anchor.x > LABEL_W / 2 &&
+        anchor.x < width - LABEL_W / 2 &&
+        anchor.y > options.insets().top + LABEL_H &&
+        anchor.y < height - options.insets().bottom - 40;
+      if (inside) return;
+      const p = ITEM_PLANS[id];
+      follow = false;
+      target.set(p.x, 0, p.z);
+      changed();
+    },
+    setHighlight(id) {
+      if (hover === id) return;
+      hover = id;
+      updateHighlight();
+    },
+    pick: pickItem,
+    walkToPoint(x, y) {
+      ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      // a tap on a house lands on the house (its roof / wall), not on the ground behind it (AC-12.5)
+      const hit = raycaster.intersectObjects(townMeshes, false)[0];
+      const at = hit?.point ?? groundUnder(x, y);
+      if (!at) return;
+      setGoal(nearestWalkable(grid, at.x, at.z), null);
+    },
+    walkToItem(id) {
+      const door = ITEM_PLANS[id].door;
+      if (!walking && Math.hypot(player.position.x - door.x, player.position.z - door.z) < 0.3) {
+        // already at the door: the action at once (AC-12.6)
+        pending = id;
+        arrive();
+        return;
+      }
+      setGoal(nearestWalkable(grid, door.x, door.z), id);
+    },
+    stop() {
+      path = [];
+      goal = null;
+      pending = null;
+      targetMarker.visible = false;
+      showWalking(false);
+      updateHighlight();
+    },
+    recenter() {
+      follow = true;
+      const s = screenOf(player.position.x, 0.6, player.position.z);
+      const a = groundUnder(s.x, s.y);
+      const b = groundUnder(width / 2, height / 2);
+      if (!a || !b || scale <= minScale * 1.0001) return;
+      const to = target.clone().add(a.sub(b));
+      to.x = Math.min(WALK_EDGE + 1, Math.max(-WALK_EDGE - 1, to.x));
+      to.z = Math.min(WALK_EDGE + 1, Math.max(-WALK_EDGE - 1, to.z));
+      if (moving) glide = { from: target.clone(), to, t0: performance.now() };
+      else {
+        target.copy(to);
+        changed();
+      }
+    },
+    setFigure(figure) {
+      for (const f of [idleFig, walkFig]) {
+        if (f) {
+          body.remove(f.root);
+          disposeTree(f.root, new Set([ramp]));
+        }
+      }
+      idleFig = buildFigure(chibiPalette, ramp, figure, { pose: 'idle', lowDetail: true });
+      walkFig = buildFigure(chibiPalette, ramp, figure, { pose: 'run', lowDetail: true });
+      addGhost(idleFig.root);
+      addGhost(walkFig.root);
+      body.add(idleFig.root, walkFig.root);
+      idleFig.root.visible = !walking;
+      walkFig.root.visible = walking;
+      dirty = true;
+    },
+    setMoving(on) {
+      moving = on;
+      watchdog.reset();
+      if (!on) stillPose();
+      dirty = true;
+    },
+    view: viewState,
+    qa() {
+      const s = screenOf(player.position.x, 0.6, player.position.z);
+      const doors: CityQa['doors'] = {};
+      for (const item of options.items) {
+        const d = ITEM_PLANS[item.id].door;
+        doors[item.id] = [d.x, d.z, ...qaPoint(d.x, d.z)];
+      }
+      const roof = info.roof;
+      const rs = screenOf(roof.x, roof.y, roof.z);
+      return {
+        player: {
+          x: Math.round(player.position.x * 100) / 100,
+          z: Math.round(player.position.z * 100) / 100,
+          sx: Math.round(s.x),
+          sy: Math.round(s.y),
+          walking,
+          onWalk: isWalkable(grid, player.position.x, player.position.z),
+          facing: Math.round(player.rotation.y * 100) / 100,
+        },
+        follow,
+        goal: goal
+          ? { x: Math.round(goal.x * 100) / 100, z: Math.round(goal.z * 100) / 100 }
+          : null,
+        pending,
+        path: pathInfo,
+        spawn: { x: SPAWN.x, z: SPAWN.z },
+        doors,
+        spots: {
+          plaza: qaPoint(SPAWN.x, SPAWN.z),
+          farSidewalk: qaPoint(12, -8.55),
+          pond: qaPoint(PARK.x, PARK.z),
+          roof: [Math.round(rs.x), Math.round(rs.y)],
+        },
+      };
+    },
+    fps: () => fpsValue,
+    dispose() {
+      cancelAnimationFrame(raf);
+      renderer.domElement.removeEventListener('webglcontextlost', lost);
+      scene.traverse((o) => {
+        if (o instanceof Mesh) o.geometry.dispose();
+      });
+      for (const f of [idleFig, walkFig]) if (f) disposeTree(f.root, new Set([ramp]));
+      for (const m of materials.values()) m.dispose();
+      for (const m of extraMaterials) m.dispose();
+      for (const t of textures.all) t.dispose();
+      dropGeo.dispose();
+      ramp.dispose();
+      disposeTemplates();
+      renderer.dispose();
+      renderer.domElement.remove();
+    },
+  };
+}
+

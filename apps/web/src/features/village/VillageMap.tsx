@@ -1,6 +1,8 @@
+import type { DrawableFigure } from '@sat/shared';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
+import type { Anchor, VillageHandle, VillageViewState } from './city-scene';
 import {
   VILLAGE_ITEMS,
   VILLAGE_TEXT,
@@ -9,33 +11,39 @@ import {
   type ItemId,
   type VillageItem,
 } from './village-items';
-import type { Anchor, VillageHandle, VillageViewState } from './village-scene';
 
-/** A press that moved more than this is a drag, never a tap (AC-5.4, AC-5.5). */
+/** A press that moved more than this is a drag, never a tap (AC-5.4, AC-5.5, AC-12.3). */
 const TAP_PX = 10;
 
 export type MapScene = 'loading' | '3d' | 'still';
 
 /**
- * The 3D village of S26 (019 REQ-4, REQ-5, AC-11.1, AC-11.2, AC-11.5, AC-11.6): the lazily loaded scene draws the map; the
- * DOM draws each building's floating name as a button at the building's projected top — these buttons, in §7 order, are
- * the equivalent list (Tab, arrows, Enter, Space). Drag pans, wheel / pinch / the two buttons zoom; a press that moved
- * more than 10 px never selects. `[data-village]` carries the view for QA.
+ * The 3D city of S26 (019 REQ-4, REQ-5, REQ-11 – REQ-13): the lazily loaded scene draws the town and the HV's walking
+ * chibi; the DOM draws each building's floating name as a button at the building's projected top — these buttons, in §7
+ * order, are the equivalent list (Tab, arrows, Enter, Space act at once, AC-11.1). A tap on the ground walks the chibi
+ * there, a tap on a building or its name walks it to the door and then acts (AC-12.6); drag pans, wheel / pinch / the
+ * buttons zoom, "Về nhân vật" centres the chibi. `[data-village]` carries the view and the chibi for QA.
  */
 export function VillageMap({
   playing,
   busy,
   focusItem,
+  figure,
+  halt,
   insets,
   onSelect,
   onFail,
   onScene,
 }: {
   playing: boolean;
-  /** The loading screen is up: selections are ignored (AC-7.3). */
+  /** The loading screen is up: taps are ignored (AC-7.3). */
   busy: boolean;
-  /** Building that gets the focus when the map opens (back from S27 / S24 — AC-8.5, NFR-6). */
+  /** Building the HV came back from: its name gets the focus and the chibi stands at its door (AC-8.5, AC-12.2). */
   focusItem: ItemId | null;
+  /** The HV's figure (011), or the default one; null until known. */
+  figure: DrawableFigure | null;
+  /** Changes when the page needs the chibi to stop ("Lịch sử xu", AC-12.9). */
+  halt: number;
   insets: { top: number; bottom: number };
   onSelect: (item: VillageItem, el: HTMLElement | null) => void;
   onFail: () => void;
@@ -47,47 +55,53 @@ export function VillageMap({
   const labels = useRef(new Map<ItemId, HTMLButtonElement>());
   const reduced = usePrefersReducedMotion();
   const [slow, setSlow] = useState(false);
-  const [view, setView] = useState<VillageViewState | null>(null);
+  const [zoom, setZoom] = useState(1);
   const [ready, setReady] = useState(false);
   const [highlight, setHighlight] = useState<ItemId | null>(null);
   const still = reduced || slow;
   const gesture = useRef({ moved: false, x: 0, y: 0, lastX: 0, lastY: 0, pinch: 0 });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const live = useRef({ onSelect, busy, onFail, onScene, still, insets });
+  const live = useRef({ onSelect, busy, onFail, onScene, still, insets, focusItem });
   useEffect(() => {
-    live.current = { onSelect, busy, onFail, onScene, still, insets };
+    live.current = { onSelect, busy, onFail, onScene, still, insets, focusItem };
   });
 
-  // QA state on the root (AC-4.*, AC-5.*): written without re-rendering
-  const qa = useRef({
-    scene: 'loading' as MapScene,
-    view: null as VillageViewState | null,
-    highlight: null as ItemId | null,
-  });
+  // QA state on the root: written without re-rendering
+  const qa = useRef({ scene: 'loading' as MapScene, view: null as VillageViewState | null });
   const writeQa = () => {
+    const h = handle.current;
+    const city = h?.qa();
     root.current?.setAttribute(
       'data-village',
       JSON.stringify({
         scene: qa.current.scene,
         ...(qa.current.view ?? {}),
-        highlight: qa.current.highlight,
-        fps: handle.current?.fps() ?? 0,
+        highlight: city?.pending ?? highlightRef.current,
+        fps: h?.fps() ?? 0,
+        ...(city ?? {}),
       }),
     );
+  };
+  const highlightRef = useRef<ItemId | null>(null);
+
+  const select = (item: VillageItem) => {
+    if (live.current.busy) return;
+    live.current.onSelect(item, labels.current.get(item.id) ?? null);
   };
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     let gone = false;
-    import('./village-scene')
+    import('./city-scene')
       .then((m) => {
         if (gone) return;
         try {
           handle.current = m.mountVillage(el, {
             items: VILLAGE_ITEMS,
             moving: !live.current.still,
-            insets: live.current.insets,
+            insets: () => live.current.insets,
+            start: live.current.focusItem,
             onView: (anchors: Record<ItemId, Anchor>, v: VillageViewState) => {
               for (const [id, a] of Object.entries(anchors) as [ItemId, Anchor][]) {
                 const label = labels.current.get(id);
@@ -96,14 +110,11 @@ export function VillageMap({
               }
               qa.current.view = v;
               writeQa();
-              setView((old) =>
-                old &&
-                old.zoom === v.zoom &&
-                old.target[0] === v.target[0] &&
-                old.target[1] === v.target[1]
-                  ? old
-                  : v,
-              );
+              setZoom(v.zoom);
+            },
+            onArrive: (id) => {
+              const item = VILLAGE_ITEMS.find((i) => i.id === id);
+              if (item) select(item);
             },
             onStall: () => setSlow(true),
             onError: () => live.current.onFail(),
@@ -122,7 +133,7 @@ export function VillageMap({
       });
     const sizes = new ResizeObserver(() => handle.current?.resize());
     sizes.observe(el);
-    const timer = window.setInterval(writeQa, 1000);
+    const timer = window.setInterval(writeQa, 150);
     return () => {
       gone = true;
       sizes.disconnect();
@@ -130,7 +141,7 @@ export function VillageMap({
       handle.current?.dispose();
       handle.current = null;
     };
-    // mounted once; motion and highlight are switched below
+    // mounted once; motion, figure and highlight are switched below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -138,15 +149,27 @@ export function VillageMap({
     handle.current?.setMoving(!still);
     if (!handle.current) return;
     qa.current.scene = still ? 'still' : '3d';
-    writeQa();
     live.current.onScene(qa.current.scene);
   }, [still, ready]);
 
   useEffect(() => {
+    highlightRef.current = highlight;
     handle.current?.setHighlight(highlight);
-    qa.current.highlight = highlight;
-    writeQa();
   }, [highlight, ready]);
+
+  useEffect(() => {
+    if (figure && ready) handle.current?.setFigure(figure);
+  }, [figure, ready]);
+
+  // the page's bar can wrap (narrow phones): fit the town again between the bars
+  useEffect(() => {
+    handle.current?.resize();
+  }, [insets.top, insets.bottom]);
+
+  // AC-12.9: "Lịch sử xu" stops the walk and forgets the pending building
+  useEffect(() => {
+    if (halt) handle.current?.stop();
+  }, [halt]);
 
   // focus the building we came back to, else nothing here (the page focuses its title)
   useEffect(() => {
@@ -174,9 +197,10 @@ export function VillageMap({
     const box = root.current?.getBoundingClientRect();
     return { x: e.clientX - (box?.left ?? 0), y: e.clientY - (box?.top ?? 0) };
   };
+  const onControls = (t: EventTarget) => (t as HTMLElement).closest('.village-zoom') !== null;
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('.village-zoom')) return;
+    if (onControls(e.target)) return;
     const p = point(e);
     pointers.current.set(e.pointerId, p);
     const g = gesture.current;
@@ -226,23 +250,14 @@ export function VillageMap({
     if (!had || pointers.current.size > 0) return;
     const g = gesture.current;
     const target = e.target as HTMLElement;
-    // a tap on the building itself (its label handles its own click)
-    if (
-      !g.moved &&
-      !target.closest('.village-label') &&
-      !target.closest('.village-zoom') &&
-      handle.current
-    ) {
-      const p = point(e);
-      const id = handle.current.pick(p.x, p.y);
-      const item = VILLAGE_ITEMS.find((i) => i.id === id);
-      if (item) select(item, labels.current.get(item.id) ?? null);
-    }
-  };
-
-  const select = (item: VillageItem, el: HTMLElement | null) => {
+    // a tap (not a drag) on the map itself; a floating name handles its own click
+    if (g.moved || target.closest('.village-label') || onControls(target) || !handle.current)
+      return;
     if (live.current.busy) return;
-    live.current.onSelect(item, el);
+    const p = point(e);
+    const id = handle.current.pick(p.x, p.y);
+    if (id) handle.current.walkToItem(id);
+    else handle.current.walkToPoint(p.x, p.y);
   };
 
   // AC-11.1: arrows move along the list in §7 order
@@ -262,7 +277,6 @@ export function VillageMap({
     order[(at + step + order.length) % order.length]?.focus();
   };
 
-  const zoom = view?.zoom ?? 1;
   return (
     <div
       ref={root}
@@ -295,8 +309,17 @@ export function VillageMap({
               data-store-opener={item.kind === 'store' ? 'village' : undefined}
               aria-label={itemLabel(item, playing)}
               onClick={(e) => {
-                if (gesture.current.moved) return;
-                select(item, e.currentTarget);
+                if (live.current.busy) return;
+                // a press that ended a drag is not a click; a key press never is a drag
+                if (e.detail !== 0 && gesture.current.moved) return;
+                if (e.detail === 0 || !handle.current) {
+                  // keyboard (Enter / Space): the list acts at once, the walk stops (AC-11.1, AC-12.9)
+                  handle.current?.stop();
+                  select(item);
+                } else {
+                  // a click or a tap on the floating name = on the building (AC-5.4, AC-12.6)
+                  handle.current.walkToItem(item.id);
+                }
               }}
               onFocus={() => {
                 setHighlight(item.id);
@@ -336,6 +359,16 @@ export function VillageMap({
           onClick={() => handle.current?.zoomBy(1 / 1.4)}
         >
           <span aria-hidden="true" className="village-zoom__minus" />
+        </button>
+        <button
+          type="button"
+          className="village-zoom__btn"
+          aria-label={VILLAGE_TEXT.recenter}
+          title={VILLAGE_TEXT.recenter}
+          disabled={!ready}
+          onClick={() => handle.current?.recenter()}
+        >
+          <Icon name="user" size={20} />
         </button>
       </div>
     </div>

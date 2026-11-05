@@ -1,5 +1,5 @@
-import { formatNumber } from '@sat/shared';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { drawableOf, formatNumber } from '@sat/shared';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Button, Icon } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
@@ -17,10 +17,12 @@ import { VillageGrid } from './VillageGrid';
 import { VillageMap } from './VillageMap';
 import './village.css';
 
-/** Room of the bars over the map (px): the fitted village sits between them (AC-4.3). */
-const INSETS = { top: 64, bottom: 76 };
+/** Room under the map's buttons at the bottom (px); the top room is the bar's measured height (AC-4.3, NFR-4). */
+const BOTTOM_INSET = 76;
 /** How long the "Sắp ra mắt" line stays at least (AC-7.5). */
 const SOON_MS = 3000;
+/** How long the default-figure line stays (AC-12.10). */
+const FIGURE_NOTE_MS = 4000;
 
 /**
  * S26 "Giải trí" (019 REQ-1, REQ-4 – REQ-7, REQ-11): full window, no HV shell or cart icon (AC-1.2) — "Quay lại" and the
@@ -46,8 +48,36 @@ export function VillagePage() {
   const [focusItem] = useState<ItemId | null>(() => useVillageStore.getState().lastItem);
   const [has3d, setHas3d] = useState(canWebGL);
   const [history, setHistory] = useState(false);
+  const [halt, setHalt] = useState(0);
+  const [figureNote, setFigureNote] = useState(false);
   const [soon, setSoon] = useState<{ id: ItemId; x: number; y: number; at: number } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const [barBottom, setBarBottom] = useState(64);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const measure = () => setBarBottom(Math.ceil(el.getBoundingClientRect().bottom) + 4);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(el);
+    return () => sizes.disconnect();
+  }, []);
+  const insets = useMemo(() => ({ top: barBottom, bottom: BOTTOM_INSET }), [barBottom]);
+  // AC-12.10: the walking chibi is the HV's figure, or the default one when it cannot be loaded
+  const figureKnown = home !== null || status === 'error';
+  const figure = useMemo(
+    () => (figureKnown ? drawableOf(home?.figure ?? null) : null),
+    [figureKnown, home],
+  );
+  const figureFailed = status === 'error' && home === null;
+  useEffect(() => {
+    if (!figureFailed) return;
+    setFigureNote(true);
+    const timer = window.setTimeout(() => setFigureNote(false), FIGURE_NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [figureFailed]);
 
   // AC-6.3: a fresh balance and "Đang chơi dở" each time S26 shows
   useEffect(() => {
@@ -131,13 +161,15 @@ export function VillagePage() {
           playing={playing === true}
           busy={loading !== null}
           focusItem={focusItem}
-          insets={INSETS}
+          figure={figure}
+          halt={halt}
+          insets={insets}
           onSelect={onSelect}
           onFail={() => setHas3d(false)}
           onScene={() => undefined}
         />
       ) : null}
-      <header className="village-bar">
+      <header ref={bar} className="village-bar">
         <Button variant="ghost" className="village-bar__back" onClick={back}>
           <Icon name="back" />
           {VILLAGE_TEXT.back}
@@ -160,7 +192,14 @@ export function VillagePage() {
               </p>
             )
           )}
-          <Button variant="outline" size="sm" onClick={() => setHistory(true)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setHalt((n) => n + 1); // AC-12.9
+              setHistory(true);
+            }}
+          >
             {VILLAGE_TEXT.history}
           </Button>
         </div>
@@ -172,6 +211,11 @@ export function VillagePage() {
           busy={loading !== null}
           onSelect={onSelect}
         />
+      )}
+      {figureNote && has3d && (
+        <p className="village-soon village-soon--figure" role="status">
+          {VILLAGE_TEXT.figureFailed}
+        </p>
       )}
       {soon && (
         <p
