@@ -5,9 +5,19 @@ import {
   CITY_MESSAGE_MAX,
   CITY_RULES,
   CITY_TEXT,
+  ALL_FURNITURE,
+  BLOCKERS,
   CAROUSEL,
   CELL,
+  DESTINATION_IDS,
+  FOREST_DEPTH,
   FOUNTAIN_R,
+  MAP,
+  PARK_IN,
+  TOWN,
+  TOWN_BLOCKS,
+  TOWN_DECOR,
+  destinationPoint,
   GAZEBO,
   ITEM_PLANS,
   LOT,
@@ -213,7 +223,7 @@ describe('019 town plan (V26-47)', () => {
     expect([PLAZA.x, PLAZA.z]).toEqual([0, 0]);
   });
 
-  it('[019:§7] park paths, the bridge, the courtyard and the gate are walkable; lawn, pond, gazebo and carousel are not', () => {
+  it('[019:§7] park paths, the bridge, the lawn, the courtyard and the gate are walkable; pond, gazebo and carousel are not', () => {
     const bridge = {
       x: Math.cos(Math.PI / 4) * PARK_PATHS.ring,
       z: Math.sin(Math.PI / 4) * PARK_PATHS.ring,
@@ -227,10 +237,10 @@ describe('019 town plan (V26-47)', () => {
       [8, -14],
       [LOT_GATE.x, LOT.z1 - 0.1],
       [4, -16],
+      [-3.2, 2.4],
     ] as const)
       expect(isWalkable(grid, x, z), `${x},${z}`).toBe(true);
     for (const [x, z] of [
-      [-3.2, 2.4],
       [POND.x + 0.8, POND.z + 0.8],
       [GAZEBO.x, GAZEBO.z],
       [CAROUSEL.x, CAROUSEL.z],
@@ -260,5 +270,162 @@ describe('019 town plan (V26-47)', () => {
     let lonely = 0;
     for (let c = 0; c < n * n; c++) if (grid.ok[c] && !seen[c]) lonely++;
     expect(lonely).toBe(0);
+  });
+});
+
+describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', () => {
+  const houses = TOWN_DECOR.houses;
+
+  it('[019:AC-4.1] a meadow ≥ 6 m wide surrounds the town, a forest belt ≥ 4 m deep surrounds the map', () => {
+    expect(TOWN.x0 - MAP.x0).toBeGreaterThanOrEqual(6 * METRE);
+    expect(MAP.x1 - TOWN.x1).toBeGreaterThanOrEqual(6 * METRE);
+    expect(TOWN.z0 - MAP.z0).toBeGreaterThanOrEqual(6 * METRE);
+    expect(MAP.z1 - TOWN.z1).toBeGreaterThanOrEqual(6 * METRE);
+    expect(FOREST_DEPTH).toBeGreaterThanOrEqual(4 * METRE);
+    expect(WALK_EDGE).toBeGreaterThanOrEqual(Math.max(-MAP.x0, MAP.x1, -MAP.z0, MAP.z1));
+  });
+
+  it('[019:AC-4.1] at least 16 houses of at least 8 styles, neighbours in a row never alike, none on a §7 building', () => {
+    expect(houses.length).toBeGreaterThanOrEqual(16);
+    expect(new Set(houses.map((h) => h.style)).size).toBeGreaterThanOrEqual(8);
+    for (let i = 1; i < houses.length; i++) {
+      const a = houses[i - 1];
+      const b = houses[i];
+      if (
+        a &&
+        b &&
+        a.front === b.front &&
+        a.z === b.z &&
+        Math.abs(b.x - b.w / 2 - (a.x + a.w / 2)) < 0.2
+      )
+        expect(a.style, `${a.x},${a.z}`).not.toBe(b.style);
+    }
+    for (const h of houses)
+      for (const p of Object.values(ITEM_PLANS))
+        expect(
+          Math.abs(h.x - p.x) < (h.w + p.w) / 2 && Math.abs(h.z - p.z) < (h.d + p.d) / 2,
+          `${h.x},${h.z}`,
+        ).toBe(false);
+  });
+
+  it('[019:AC-12.4] the ground is walkable up to the forest edge: streets, park lawns, back yards, the meadow', () => {
+    // the park lawn, the outer streets, the meadow near each side of the forest edge
+    for (const [x, z] of [
+      [-3.2, 2.4],
+      [3.5, 2.0],
+      [40, 0],
+      [0, 41],
+      [MAP.x0 + 0.6, 0],
+      [MAP.x1 - 0.6, 5],
+      [3, MAP.z0 + 0.6],
+      [-4, MAP.z1 - 0.6],
+    ] as const)
+      expect(isWalkable(grid, x, z), `${x},${z}`).toBe(true);
+    // most house blocks have a walkable back yard between their two rows
+    const blocks = TOWN_BLOCKS.filter(
+      (b) =>
+        b.kind === 'houses' &&
+        !TOWN_DECOR.gardens.some((g) => g.x0 === b.r.x0 + 1.9 && g.z0 === b.r.z0 + 1.9),
+    );
+    const withYard = blocks.filter((b) => {
+      const z = (b.r.z0 + b.r.z1) / 2;
+      for (let x = b.r.x0 + 2.2; x < b.r.x1 - 2.2; x += 0.2)
+        if (isWalkable(grid, x, z)) return true;
+      return false;
+    });
+    expect(withYard.length / blocks.length).toBeGreaterThanOrEqual(0.8);
+  });
+
+  it('[019:AC-12.4] buildings, the fountain, water, trees, beds, hedges, fences, furniture and the forest are not walkable', () => {
+    const blocked: [number, number, string][] = [
+      [PLAZA.x, PLAZA.z, 'fountain'],
+      [POND.x + 0.8, POND.z + 0.8, 'pond'],
+      [MAP.x0 - 1, 0, 'forest west'],
+      [0, MAP.z1 + 1, 'forest south'],
+      ...houses.map((h): [number, number, string] => [h.x, h.z, `house ${h.style}`]),
+      ...TOWN_DECOR.trees.map((t): [number, number, string] => [t.x, t.z, `tree ${t.kind}`]),
+      ...TOWN_DECOR.beds.map((b): [number, number, string] => [b.x, b.z, 'bed']),
+      ...TOWN_DECOR.hedges.map((h): [number, number, string] => [h.x, h.z, 'hedge']),
+      ...TOWN_DECOR.fences.map((f): [number, number, string] => [
+        (f.ax + f.bx) / 2,
+        (f.az + f.bz) / 2,
+        'fence',
+      ]),
+      ...ALL_FURNITURE.map((f): [number, number, string] => [f.x, f.z, f.kind]),
+    ];
+    for (const [x, z, what] of blocked)
+      expect(isWalkable(grid, x, z), `${what} ${x},${z}`).toBe(false);
+    expect(BLOCKERS.length).toBeGreaterThan(houses.length + TOWN_DECOR.trees.length);
+  });
+
+  it('[019:AC-12.4] the park is entered through its entrances, the hedge between them is not walkable', () => {
+    const e = PARK_IN - 0.25;
+    for (const [x, z] of [
+      [0, -e],
+      [0, e],
+      [-e, 0],
+      [e, 0],
+    ] as const)
+      expect(isWalkable(grid, x, z), `entrance ${x},${z}`).toBe(true);
+    for (const [x, z] of [
+      [-4, -e],
+      [4, e],
+      [-e, 4],
+      [e, 3],
+    ] as const)
+      expect(isWalkable(grid, x, z), `hedge ${x},${z}`).toBe(false);
+  });
+
+  it('[019:AC-12.5] the walkable point nearest a point in the forest is on the meadow at the forest edge', () => {
+    const p = nearestWalkable(grid, MAP.x0 - 3, 4);
+    expect(p.x).toBeGreaterThanOrEqual(MAP.x0);
+    expect(p.x).toBeLessThan(MAP.x0 + 0.8);
+    const q = nearestWalkable(grid, 2, MAP.z1 + 5);
+    expect(q.z).toBeLessThanOrEqual(MAP.z1);
+    expect(q.z).toBeGreaterThan(MAP.z1 - 0.8);
+  });
+
+  it('[019:AC-15.1] the ten "Chỉ đường" destinations are walkable points in §7 order', () => {
+    expect(DESTINATION_IDS).toEqual([
+      'runner',
+      'quiz',
+      'store',
+      'soon1',
+      'soon2',
+      'soon3',
+      'plaza',
+      'bridge',
+      'gazebo',
+      'gate',
+    ]);
+    for (const id of DESTINATION_IDS) {
+      const p = destinationPoint(grid, id);
+      expect(isWalkable(grid, p.x, p.z), id).toBe(true);
+    }
+    for (const id of CITY_ITEM_IDS) expect(destinationPoint(grid, id)).toEqual(ITEM_PLANS[id].door);
+    expect(destinationPoint(grid, 'plaza')).toEqual({ x: SPAWN.x, z: SPAWN.z });
+    const bridge = destinationPoint(grid, 'bridge');
+    expect(Math.hypot(bridge.x - POND.x, bridge.z - POND.z)).toBeLessThan(POND.r);
+    const gazebo = destinationPoint(grid, 'gazebo');
+    expect(Math.hypot(gazebo.x - GAZEBO.x, gazebo.z - GAZEBO.z)).toBeLessThan(GAZEBO.r + 0.8);
+    expect(destinationPoint(grid, 'gate')).toEqual({ x: LOT_GATE.x, z: LOT_GATE.z });
+  });
+
+  it('[019:NFR-2] the longest walk of the map — one corner of the meadow to the opposite one — is found fast', () => {
+    const a = nearestWalkable(grid, MAP.x0 + 1, MAP.z0 + 1);
+    const b = nearestWalkable(grid, MAP.x1 - 1, MAP.z1 - 1);
+    findPath(grid, SPAWN, ITEM_PLANS.soon2.door); // warm the search buffers
+    const t0 = performance.now();
+    const p = findPath(grid, a, b);
+    const ms = performance.now() - t0;
+    expect(p.points.at(-1)).toEqual(b);
+    expect(p.length).toBeLessThanOrEqual(p.grid * 1.2 + 1e-6);
+    expect(ms).toBeLessThan(300);
+    const across = findPath(
+      grid,
+      nearestWalkable(grid, MAP.x0 + 1, 0),
+      nearestWalkable(grid, MAP.x1 - 1, 0),
+    );
+    expect(across.length).toBeLessThanOrEqual(across.grid * 1.2 + 1e-6);
   });
 });

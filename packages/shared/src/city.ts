@@ -29,11 +29,24 @@ export interface Rect {
   z1: number;
 }
 
-/** The drawn town (outer sidewalk edges) and its walkable core (V26-45: the streets around the buildings). */
+/** The drawn town (outer sidewalk edges) and its core (the streets with lamps, planters and zebra crossings). */
 export const TOWN: Rect = { x0: -41.9, x1: 41.9, z0: -43.9, z1: 41.9 };
-export const WALK: Rect = { x0: -21.9, x1: 21.9, z0: -23.9, z1: 21.9 };
-/** Half size of the square the walk grid covers (it contains `WALK`). */
-export const WALK_EDGE = 23.9;
+export const CORE: Rect = { x0: -21.9, x1: 21.9, z0: -23.9, z1: 21.9 };
+/**
+ * V26-48: a meadow with scattered trees around the town (≥ 6 map metres wide) up to the forest edge — `MAP`, the only outer
+ * limit of a walk (AC-12.4) and of the ground point at the view centre (AC-5.1) — and a dense forest belt beyond it
+ * (≥ 4 map metres deep, not walkable).
+ */
+export const MEADOW = 10.5;
+export const MAP: Rect = {
+  x0: TOWN.x0 - MEADOW,
+  x1: TOWN.x1 + MEADOW,
+  z0: TOWN.z0 - MEADOW,
+  z1: TOWN.z1 + MEADOW,
+};
+export const FOREST_DEPTH = 7.5;
+/** Half size of the square the walk grid covers (it contains `MAP`). */
+export const WALK_EDGE = Math.max(-MAP.x0, MAP.x1, -MAP.z0, MAP.z1);
 
 /** Street centre lines bounding the central park and the Khu trò chơi lot (V26-47): no street crosses them. */
 export const PARK_BLOCK: Rect = { x0: -10, x1: 10, z0: -10, z1: 10 };
@@ -96,13 +109,6 @@ export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   soon2: back(15.8, 3.8),
   soon3: front(16, -10, 4, 2.6),
 };
-
-/** A circle that the chibi walks around (fountain, lamp posts, benches, planters, the carousel). */
-export interface Obstacle {
-  x: number;
-  z: number;
-  r: number;
-}
 
 /** Seeded random numbers: the same town for everyone (AC-4.2). */
 export function seeded(seed: number): () => number {
@@ -172,6 +178,8 @@ export interface Furniture {
   z: number;
   /** Rotation about y (benches face this way). */
   ry: number;
+  /** Height of the ground it stands on (the sidewalk by default). */
+  y?: number;
 }
 
 const within = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
@@ -196,14 +204,14 @@ export const FURNITURE: readonly Furniture[] = (() => {
   for (const s of STREET_SEGMENTS) {
     const mid = (s.from + s.to) / 2;
     const [mx, mz] = s.axis === 'x' ? [s.at, mid] : [mid, s.at];
-    if (!within(WALK, mx, mz)) continue;
+    if (!within(CORE, mx, mz)) continue;
     for (let along = s.from + 2.5; along <= s.to - 2.5 + 1e-6; along += 5) {
       if (crossings(s).some((c) => Math.abs(c - along) < 2.6)) continue;
       const side = n % 2 ? 1 : -1;
       const kind: Furniture['kind'] = n % 3 === 1 ? 'planter' : 'lamp';
       n += 1;
       const [x, z] = s.axis === 'x' ? [s.at + side * edge, along] : [along, s.at + side * edge];
-      if (within(WALK, x, z) && clear(x, z)) out.push({ kind, x, z, ry: 0 });
+      if (within(CORE, x, z) && clear(x, z)) out.push({ kind, x, z, ry: 0 });
     }
   }
   // the plaza: on three diagonals a bench facing the fountain with a lamp behind it (the fourth is the path to the lot)
@@ -220,17 +228,6 @@ export const FURNITURE: readonly Furniture[] = (() => {
   }
   return out;
 })();
-
-/** The decorative obstacles the chibi walks around (AC-12.4). */
-export const OBSTACLES: readonly Obstacle[] = [
-  { x: PLAZA.x, z: PLAZA.z, r: FOUNTAIN_R + 0.12 },
-  { x: CAROUSEL.x, z: CAROUSEL.z, r: CAROUSEL.r + 0.1 },
-  ...FURNITURE.map((f) => ({
-    x: f.x,
-    z: f.z,
-    r: f.kind === 'lamp' ? 0.13 : f.kind === 'bench' ? 0.55 : 0.36,
-  })),
-];
 
 /* ---------- the walkable surface (§7 "Mặt đi được") ---------- */
 
@@ -265,52 +262,563 @@ export function onLotPaving(x: number, z: number): boolean {
   return Math.abs(x - LOT_GATE.x) <= LOT_GATE.half && z >= LOT_COURT.z1 - 0.1 && z <= LOT.z1 + 0.05;
 }
 
-/** True when (x, z) lies on a surface of the walkable core, before keeping clear of obstacles and edges. */
-export function onWalkSurface(x: number, z: number): boolean {
-  if (!within(WALK, x, z)) return false;
+/* ---------- the town's decoration (V26-48: shared, so the device and the server walk around the same things) ---------- */
+
+/** House styles of the blocks (V26-47) and their widths along the street (map units). */
+export const HOUSE_STYLES = [
+  'gable',
+  'cottage',
+  'narrow',
+  'flat',
+  'tower',
+  'brick',
+  'timber',
+  'villa',
+  'mansard',
+] as const;
+export type HouseStyle = (typeof HOUSE_STYLES)[number];
+export const STYLE_WIDTH: Record<HouseStyle, [number, number]> = {
+  gable: [2.4, 3.0],
+  cottage: [2.3, 2.8],
+  narrow: [1.8, 2.1],
+  flat: [2.6, 3.2],
+  tower: [2.8, 3.2],
+  brick: [2.5, 3.0],
+  timber: [2.3, 2.8],
+  villa: [3.0, 3.4],
+  mansard: [2.6, 3.1],
+};
+
+export interface HousePlan {
+  /** Footprint centre, width (x) and depth (z). */
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  style: HouseStyle;
+  /** Front row: the +z face is the street front with a door (and steps, a villa's portico). */
+  front: boolean;
+  /** Indices into the web's wall (7) and roof (6) colours. */
+  wall: number;
+  roof: number;
+}
+
+export interface TreePlan {
+  x: number;
+  z: number;
+  kind: 'tree' | 'pine' | 'cherry';
+  /** Scale (1 = a 2.3 unit tall round tree). */
+  s: number;
+}
+
+export interface Disc {
+  x: number;
+  z: number;
+  r: number;
+}
+
+/** An axis-aligned box on the ground: centre and size. */
+export interface Box {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+}
+
+export interface Segment {
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+}
+
+export interface TownBlock {
+  r: Rect;
+  kind: 'houses' | 'park' | 'lot';
+}
+
+/** The blocks between the streets; the park and the lot are one block each (V26-47). */
+export const TOWN_BLOCKS: readonly TownBlock[] = (() => {
+  const out: TownBlock[] = [];
+  for (let i = 0; i < X_STREETS.length - 1; i++)
+    for (let j = 0; j < Z_STREETS.length - 1; j++) {
+      const x0 = X_STREETS[i] ?? 0;
+      const x1 = X_STREETS[i + 1] ?? 0;
+      const z0 = Z_STREETS[j] ?? 0;
+      const z1 = Z_STREETS[j + 1] ?? 0;
+      const mx = (x0 + x1) / 2;
+      const mz = (z0 + z1) / 2;
+      if (within(PARK_BLOCK, mx, mz) || within(LOT_BLOCK, mx, mz)) continue;
+      out.push({ r: { x0, x1, z0, z1 }, kind: 'houses' });
+    }
+  out.push({ r: PARK_BLOCK, kind: 'park' }, { r: LOT_BLOCK, kind: 'lot' });
+  return out;
+})();
+
+/** The middle of the wooden bridge (the ring path crosses the pond there) and its deck between the rails. */
+export const BRIDGE_ANGLE = Math.PI / 4;
+export const BRIDGE_MID = {
+  x: Math.cos(BRIDGE_ANGLE) * PARK_PATHS.ring,
+  z: Math.sin(BRIDGE_ANGLE) * PARK_PATHS.ring,
+} as const;
+export const BRIDGE_HALF_LENGTH = 2.0;
+export const BRIDGE_DECK_HALF = 0.44;
+
+export interface TownDecor {
+  houses: HousePlan[];
+  /** Outer blocks laid out as gardens (lawn, hedges, a flower bed, trees, a bench). */
+  gardens: Rect[];
+  /** Every tree that stands on walkable ground: park, back yards, gardens, the meadow (the forest belt is separate). */
+  trees: TreePlan[];
+  /** Flower beds (park and gardens). */
+  beds: Disc[];
+  /** Hedges: the park's border runs with their openings, garden hedges. */
+  hedges: Box[];
+  /** Lit stone pillars at the park's entrances. */
+  pillars: { x: number; z: number }[];
+  /** Benches and lamps of the park and the gardens, the lot's planters (besides `FURNITURE` of the streets). */
+  furniture: Furniture[];
+  /** The lot's low picket fence (with the gate's opening) and the gate's two pillars. */
+  fences: Segment[];
+  gatePillars: { x: number; z: number }[];
+  /** Thin posts (the balloon post of the courtyard). */
+  posts: Disc[];
+}
+
+/** True when (x, z) is on a street, a park path or the lot's paving — decoration keeps off these. */
+export function onPavedPath(x: number, z: number): boolean {
   return onStreet(x, z) || onParkPath(x, z) || onLotPaving(x, z);
+}
+
+export const TOWN_DECOR: TownDecor = (() => {
+  const out: TownDecor = {
+    houses: [],
+    gardens: [],
+    trees: [],
+    beds: [],
+    hedges: [],
+    pillars: [],
+    furniture: [],
+    fences: [],
+    gatePillars: [],
+    posts: [],
+  };
+
+  /* the park (V26-47): hedge border with its openings, pillars, flower beds, trees, benches, lamps along the ring */
+  const IN = PARK_IN;
+  const e = IN - 0.25;
+  const gap = 1.35;
+  const run = (axis: 'x' | 'z', at: number, from: number, to: number) => {
+    if (to - from < 0.3) return;
+    const mid = (from + to) / 2;
+    out.hedges.push(
+      axis === 'x'
+        ? { x: mid, z: at, w: to - from, d: 0.34 }
+        : { x: at, z: mid, w: 0.34, d: to - from },
+    );
+  };
+  run('x', -e, -IN + 0.1, -gap);
+  run('x', -e, gap, IN - 1.9); // north, east part up to the corner opening facing the lot
+  run('x', e, -IN + 0.1, -gap);
+  run('x', e, gap, IN - 0.1);
+  run('z', -e, -IN + 0.1, -gap);
+  run('z', -e, gap, IN - 0.1);
+  run('z', e, -IN + 1.9, -gap); // east, south of the corner opening
+  run('z', e, gap, IN - 0.1);
+  out.pillars.push(
+    { x: -gap, z: -e },
+    { x: gap, z: -e },
+    { x: -gap, z: e },
+    { x: gap, z: e },
+    { x: -e, z: -gap },
+    { x: -e, z: gap },
+    { x: e, z: -gap },
+    { x: e, z: gap },
+    { x: IN - 1.9, z: -e },
+    { x: e, z: -IN + 1.9 },
+  );
+  const parkBeds: Disc[] = [
+    { x: -4.4, z: 4.4, r: 0.85 },
+    { x: -6.9, z: 2.5, r: 0.5 },
+    { x: -2.6, z: 6.9, r: 0.5 },
+    { x: -5.4, z: 6.6, r: 0.45 },
+    { x: -6.7, z: 5.3, r: 0.45 },
+    { x: 2.6, z: -6.6, r: 0.55 },
+    { x: -2.9, z: -2.9, r: 0.45 },
+    { x: -6.6, z: -2.4, r: 0.5 },
+  ];
+  out.beds.push(...parkBeds);
+  const prng = seeded(4511);
+  const spots: TreePlan[] = [];
+  for (let t = -IN + 1.1; t <= IN - 1.1; t += 1.75)
+    for (const [x, z] of [
+      [t, -IN + 1.0],
+      [t, IN - 1.0],
+      [-IN + 1.0, t],
+      [IN - 1.0, t],
+    ] as const)
+      spots.push({ x, z, kind: spots.length % 3 === 1 ? 'pine' : 'tree', s: 0.9 + prng() * 0.3 });
+  spots.push(
+    { x: 7.0, z: 2.6, kind: 'cherry', s: 1.05 },
+    { x: 2.7, z: 7.1, kind: 'cherry', s: 1.0 },
+    { x: 6.9, z: 6.9, kind: 'cherry', s: 1.1 },
+    { x: -7.1, z: -3.5, kind: 'cherry', s: 1.0 },
+    { x: -3.4, z: -7.1, kind: 'cherry', s: 1.05 },
+    { x: -3.0, z: 3.0, kind: 'cherry', s: 0.9 },
+    { x: 4.8, z: -2.4, kind: 'tree', s: 1.1 },
+    { x: 2.4, z: -4.8, kind: 'pine', s: 1.0 },
+    { x: 6.4, z: -4.3, kind: 'tree', s: 1.0 },
+  );
+  const free = (x: number, z: number) =>
+    !onPavedPath(x, z) &&
+    Math.hypot(x - POND.x, z - POND.z) > POND.r + 0.5 &&
+    Math.hypot(x - GAZEBO.x, z - GAZEBO.z) > GAZEBO.r + 0.5 &&
+    parkBeds.every((b) => Math.hypot(x - b.x, z - b.z) > b.r + 0.45) &&
+    Math.abs(x) < IN - 0.6 &&
+    Math.abs(z) < IN - 0.6 &&
+    // keep the openings and the paths' margins clear
+    Math.min(Math.abs(x), Math.abs(z)) > PARK_PATHS.promenade + 0.55;
+  out.trees.push(...spots.filter((t) => free(t.x, t.z)));
+  for (const [x, z, ry] of [
+    [-1.6, -5.4, Math.PI / 2],
+    [1.6, 5.6, -Math.PI / 2],
+    [5.4, 1.6, Math.PI],
+    [-5.6, -1.6, 0],
+    [-1.6, 6.8, Math.PI / 2],
+    [6.8, -1.6, 0],
+  ] as const)
+    out.furniture.push({ kind: 'bench', x, z, ry, y: 0.075 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const r = PARK_PATHS.ring + PARK_PATHS.ringHalf + 0.25;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.3) continue;
+    out.furniture.push({ kind: 'lamp', x, z, ry: 0, y: 0.075 });
+  }
+
+  /* the Khu trò chơi lot (V26-47): fence with the gate's opening, the gate's pillars, the balloon post, planters */
+  const fz = LOT.z1 - 0.12;
+  const quiz = ITEM_PLANS.quiz;
+  const soon3 = ITEM_PLANS.soon3;
+  const fence = (ax: number, az: number, bx: number, bz: number) =>
+    out.fences.push({ ax, az, bx, bz });
+  fence(quiz.x + quiz.w / 2 + 0.1, fz, LOT_GATE.x - LOT_GATE.half - 0.3, fz);
+  fence(LOT_GATE.x + LOT_GATE.half + 0.3, fz, soon3.x - soon3.w / 2 - 0.1, fz);
+  fence(LOT.x0 + 0.08, LOT_PASSAGE.z0 - 0.05, LOT.x0 + 0.08, LOT_PASSAGE.z1 + 0.25);
+  fence(LOT.x1 - 0.08, LOT_PASSAGE.z0 - 0.05, LOT.x1 - 0.08, LOT_PASSAGE.z1 + 0.25);
+  const backs = [ITEM_PLANS.soon1, ITEM_PLANS.runner, ITEM_PLANS.soon2];
+  for (let i = 0; i < backs.length - 1; i++) {
+    const a = backs[i];
+    const c = backs[i + 1];
+    if (a && c) fence(a.x + a.w / 2 + 0.1, LOT.z0 + 0.1, c.x - c.w / 2 - 0.1, LOT.z0 + 0.1);
+  }
+  for (const s of [-1, 1])
+    out.gatePillars.push({ x: LOT_GATE.x + s * (LOT_GATE.half + 0.12), z: fz });
+  out.posts.push({ x: LOT_COURT.x0 + 0.55, z: LOT_COURT.z1 - 0.9, r: 0.06 });
+  for (const x of [LOT_COURT.x0 + 0.3, LOT_COURT.x1 - 0.3])
+    out.furniture.push({ kind: 'planter', x, z: LOT_COURT.z0 + 0.4, ry: 0, y: 0.075 });
+
+  /* the house blocks: two rows of houses cycling the styles (neighbours never equal), a few outer blocks are gardens */
+  const rng = seeded(4513);
+  const plans = Object.values(ITEM_PLANS);
+  let last: HouseStyle | null = null;
+  let order = 0;
+  for (const { r, kind } of TOWN_BLOCKS) {
+    if (kind !== 'houses') continue;
+    const x0 = r.x0 + STREET_HALF;
+    const x1 = r.x1 - STREET_HALF;
+    const z0 = r.z0 + STREET_HALF;
+    const z1 = r.z1 - STREET_HALF;
+    const bx = (x0 + x1) / 2;
+    const bz = (z0 + z1) / 2;
+    const core = within(CORE, bx, bz);
+    if (!core && rng() < 0.12) {
+      out.gardens.push({ x0, x1, z0, z1 });
+      out.hedges.push(
+        { x: bx, z: z0 + 0.2, w: x1 - x0 - 0.4, d: 0.3 },
+        { x: x0 + 0.2, z: bz, w: 0.3, d: z1 - z0 - 0.4 },
+        { x: x1 - 0.2, z: bz + 0.5, w: 0.3, d: z1 - z0 - 1.4 },
+      );
+      out.beds.push({ x: bx, z: bz, r: 0.8 });
+      for (let i = 0; i < 4; i++)
+        out.trees.push({
+          x: bx + (i % 2 ? 1.9 : -1.9),
+          z: bz + (i < 2 ? -1.9 : 1.9),
+          kind: i === 1 ? 'pine' : 'tree',
+          s: i === 1 ? 1.1 : 1 + rng() * 0.3,
+        });
+      out.furniture.push({ kind: 'bench', x: bx, z: bz + 1.5, ry: 0, y: 0.075 });
+      continue;
+    }
+    // two rows: front (street to the south, facing +z) and back (street to the north)
+    for (const row of ['front', 'back'] as const) {
+      const d = row === 'front' ? 2.5 + rng() * 0.3 : 2.3 + rng() * 0.3;
+      const zc = row === 'front' ? z1 - d / 2 : z0 + d / 2;
+      let x = x0;
+      while (x < x1 - 1.7) {
+        let style = HOUSE_STYLES[(order + Math.floor(rng() * 3)) % HOUSE_STYLES.length] ?? 'gable';
+        if (style === last)
+          style = HOUSE_STYLES[(HOUSE_STYLES.indexOf(style) + 1) % HOUSE_STYLES.length] ?? 'gable';
+        order += 1;
+        const [wMin, wMax] = STYLE_WIDTH[style];
+        let w = wMin + rng() * (wMax - wMin);
+        if (x1 - x - w < 1.7) w = x1 - x; // the last house fills the row
+        if (w > 3.6) w = 3.6;
+        const xc = x + w / 2;
+        const hit = plans.find(
+          (p) =>
+            Math.abs(p.x - xc) < (p.w + w) / 2 + 0.1 && Math.abs(p.z - zc) < (p.d + d) / 2 + 0.1,
+        );
+        if (hit) {
+          // a building of §7 stands here: carry on right after it
+          x = hit.x + hit.w / 2 + 0.15;
+          continue;
+        }
+        x += w + 0.12;
+        last = style;
+        out.houses.push({
+          x: xc,
+          z: zc,
+          w,
+          d,
+          style,
+          front: row === 'front',
+          wall: Math.floor(rng() * 7),
+          roof: Math.floor(rng() * 6),
+        });
+      }
+      if (row === 'back' && rng() < 0.7)
+        out.trees.push({ x: bx + (rng() - 0.5) * 3, z: bz + 0.3, kind: 'tree', s: 0.6 });
+      last = null;
+    }
+  }
+
+  /* the meadow around the town: scattered round trees and conifers (V26-48) */
+  const mrng = seeded(77);
+  let placed = 0;
+  for (let k = 0; k < 2000 && placed < 90; k++) {
+    const x = MAP.x0 + 1 + mrng() * (MAP.x1 - MAP.x0 - 2);
+    const z = MAP.z0 + 1 + mrng() * (MAP.z1 - MAP.z0 - 2);
+    const kind: TreePlan['kind'] = mrng() < 0.35 ? 'pine' : 'tree';
+    const s = 1 + mrng() * 0.7;
+    if (x > TOWN.x0 - 2 && x < TOWN.x1 + 2 && z > TOWN.z0 - 2 && z < TOWN.z1 + 2) continue;
+    if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6)) continue;
+    out.trees.push({ x, z, kind, s });
+    placed += 1;
+  }
+  return out;
+})();
+
+/** The decoration of the plaza and the streets plus the town's: everything a lamp / bench / planter. */
+export const ALL_FURNITURE: readonly Furniture[] = [...FURNITURE, ...TOWN_DECOR.furniture];
+
+/* ---------- what a walk keeps clear of (019 AC-12.4, §7 "Mặt đi được") ---------- */
+
+export type Blocker =
+  | { kind: 'disc'; x: number; z: number; r: number }
+  | { kind: 'rect'; x0: number; x1: number; z0: number; z1: number }
+  | { kind: 'seg'; ax: number; az: number; bx: number; bz: number; half: number };
+
+/** Ground footprint radius of a tree (trunk and the low part of the crown) per unit of scale. */
+const TREE_FOOT = { tree: 0.25, cherry: 0.25, pine: 0.45 } as const;
+const FURNITURE_FOOT = { lamp: 0.13, bench: 0.55, planter: 0.36 } as const;
+
+const rectOf = (x: number, z: number, w: number, d: number): Blocker => ({
+  kind: 'rect',
+  x0: x - w / 2,
+  x1: x + w / 2,
+  z0: z - d / 2,
+  z1: z + d / 2,
+});
+
+/**
+ * Everything on the ground the chibi walks around (V26-48): the buildings of §7 and the houses (with a front row's steps,
+ * a villa's portico), the fountain, the gazebo, the carousel, trees, flower beds, hedges, the lot's fence and gate
+ * pillars, the park's pillars, lamps, benches and planters. The pond is handled with its bridge (`buildWalkGrid`).
+ */
+export const BLOCKERS: readonly Blocker[] = [
+  { kind: 'disc', x: PLAZA.x, z: PLAZA.z, r: FOUNTAIN_R + 0.15 },
+  { kind: 'disc', x: CAROUSEL.x, z: CAROUSEL.z, r: CAROUSEL.r + 0.1 },
+  { kind: 'disc', x: GAZEBO.x, z: GAZEBO.z, r: GAZEBO.r + 0.1 },
+  ...Object.values(ITEM_PLANS).map((p) => rectOf(p.x, p.z, p.w + 0.08, p.d + 0.08)),
+  ...TOWN_DECOR.houses.flatMap((h): Blocker[] => {
+    const steps = h.front ? 0.36 : 0;
+    const body: Blocker = {
+      kind: 'rect',
+      x0: h.x - h.w / 2 - 0.04,
+      x1: h.x + h.w / 2 + 0.04,
+      z0: h.z - h.d / 2 - 0.04,
+      z1: h.z + h.d / 2 + 0.04 + steps,
+    };
+    if (!(h.front && h.style === 'villa')) return [body];
+    return [body, rectOf(h.x, h.z + h.d / 2 + 0.45, 1.7, 0.9)];
+  }),
+  ...TOWN_DECOR.trees.map((t): Blocker => ({
+    kind: 'disc',
+    x: t.x,
+    z: t.z,
+    r: TREE_FOOT[t.kind] * t.s,
+  })),
+  ...TOWN_DECOR.beds.map((b): Blocker => ({ kind: 'disc', x: b.x, z: b.z, r: b.r + 0.08 })),
+  ...TOWN_DECOR.hedges.map((h) => rectOf(h.x, h.z, h.w, h.d)),
+  ...TOWN_DECOR.pillars.map((p): Blocker => ({ kind: 'disc', x: p.x, z: p.z, r: 0.25 })),
+  ...TOWN_DECOR.gatePillars.map((p): Blocker => ({ kind: 'disc', x: p.x, z: p.z, r: 0.28 })),
+  ...TOWN_DECOR.fences.map((f): Blocker => ({ kind: 'seg', ...f, half: 0.06 })),
+  ...TOWN_DECOR.posts.map((p): Blocker => ({ kind: 'disc', ...p })),
+  ...ALL_FURNITURE.map((f): Blocker => ({
+    kind: 'disc',
+    x: f.x,
+    z: f.z,
+    r: FURNITURE_FOOT[f.kind],
+  })),
+];
+
+const segDistance = (x: number, z: number, s: Segment): number => {
+  const dx = s.bx - s.ax;
+  const dz = s.bz - s.az;
+  const len2 = dx * dx + dz * dz;
+  const t = len2 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / len2)) : 0;
+  return Math.hypot(x - (s.ax + dx * t), z - (s.az + dz * t));
+};
+
+/** True when the blocker, grown by `grow` all round, covers (x, z). */
+function covers(b: Blocker, x: number, z: number, grow = 0): boolean {
+  if (b.kind === 'disc') return Math.hypot(x - b.x, z - b.z) <= b.r + grow;
+  if (b.kind === 'rect')
+    return x >= b.x0 - grow && x <= b.x1 + grow && z >= b.z0 - grow && z <= b.z1 + grow;
+  return segDistance(x, z, b) <= b.half + grow;
+}
+
+const POND_BLOCK = POND.r + 0.12;
+/** The bridge deck as a walkable strip, reaching a little onto the land at both ends. */
+const BRIDGE_DECK: Segment = (() => {
+  const ux = -Math.sin(BRIDGE_ANGLE);
+  const uz = Math.cos(BRIDGE_ANGLE);
+  const half = BRIDGE_HALF_LENGTH + 0.6;
+  return {
+    ax: BRIDGE_MID.x - ux * half,
+    az: BRIDGE_MID.z - uz * half,
+    bx: BRIDGE_MID.x + ux * half,
+    bz: BRIDGE_MID.z + uz * half,
+  };
+})();
+
+/**
+ * True when (x, z) lies on the walkable ground (§7 "Mặt đi được", V26-48): inside the forest edge, not under a blocker,
+ * not in the pond except on the bridge — before keeping the chibi's radius clear and dropping enclosed pieces.
+ */
+export function onWalkSurface(x: number, z: number): boolean {
+  if (!within(MAP, x, z)) return false;
+  if (
+    Math.hypot(x - POND.x, z - POND.z) <= POND_BLOCK &&
+    segDistance(x, z, BRIDGE_DECK) > BRIDGE_DECK_HALF
+  )
+    return false;
+  return !BLOCKERS.some((b) => covers(b, x, z));
 }
 
 export interface WalkGrid {
   /** Cells per side; cell (i, j) covers x = -WALK_EDGE + i * CELL … */
   n: number;
-  /** 1 = the chibi can stand here (surface, clear of obstacles and edges). */
+  /** 1 = the chibi can stand here (surface, clear of obstacles and edges, connected to the start point). */
   ok: Uint8Array;
 }
 
 const toCell = (v: number): number => Math.floor((v + WALK_EDGE) / CELL);
 const cellCentre = (i: number): number => -WALK_EDGE + (i + 0.5) * CELL;
 
-/** Rasterises the walkable surface, keeps the chibi radius clear of edges and obstacles. */
-export function buildWalkGrid(obstacles: readonly Obstacle[] = OBSTACLES): WalkGrid {
+/**
+ * Rasterises the walkable surface (V26-48): the ground inside the forest edge, minus the pond (but the bridge deck),
+ * minus every blocker — each grown by the chibi's radius — and keeps only the cells connected to the start point, so a
+ * yard shut in by houses is not walkable and every walkable cell can be reached.
+ */
+export function buildWalkGrid(): WalkGrid {
   const n = Math.ceil((2 * WALK_EDGE) / CELL);
   const raw = new Uint8Array(n * n);
-  for (let j = 0; j < n; j++) {
-    const z = cellCentre(j);
-    for (let i = 0; i < n; i++) raw[j * n + i] = onWalkSurface(cellCentre(i), z) ? 1 : 0;
-  }
-  const ok = new Uint8Array(n * n);
-  const reach = Math.ceil(CHIBI_RADIUS / CELL);
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      if (!raw[j * n + i]) continue;
-      let clear = true;
-      for (let dj = -reach; dj <= reach && clear; dj++) {
-        for (let di = -reach; di <= reach; di++) {
-          if (Math.hypot(di, dj) * CELL > CHIBI_RADIUS + 1e-6) continue;
-          const a = i + di;
-          const b = j + dj;
-          if (a < 0 || b < 0 || a >= n || b >= n || !raw[b * n + a]) {
-            clear = false;
-            break;
-          }
-        }
-      }
-      if (!clear) continue;
-      const x = cellCentre(i);
+  const R = CHIBI_RADIUS;
+  const span = (lo: number, hi: number): [number, number] => [
+    Math.max(0, toCell(lo)),
+    Math.min(n - 1, toCell(hi)),
+  ];
+  const paint = (
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    inside: (x: number, z: number) => boolean,
+    value: 0 | 1,
+  ) => {
+    const [i0, i1] = span(x0, x1);
+    const [j0, j1] = span(z0, z1);
+    for (let j = j0; j <= j1; j++) {
       const z = cellCentre(j);
-      if (obstacles.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + CHIBI_RADIUS)) continue;
-      ok[j * n + i] = 1;
+      for (let i = i0; i <= i1; i++) if (inside(cellCentre(i), z)) raw[j * n + i] = value;
+    }
+  };
+  // the ground inside the forest edge
+  paint(MAP.x0 + R, MAP.x1 - R, MAP.z0 + R, MAP.z1 - R, () => true, 1);
+  // the pond, then its bridge deck between the rails
+  const pr = POND_BLOCK + R;
+  paint(
+    POND.x - pr,
+    POND.x + pr,
+    POND.z - pr,
+    POND.z + pr,
+    (x, z) => Math.hypot(x - POND.x, z - POND.z) <= pr,
+    0,
+  );
+  const deck = BRIDGE_DECK_HALF - R;
+  paint(
+    Math.min(BRIDGE_DECK.ax, BRIDGE_DECK.bx) - deck,
+    Math.max(BRIDGE_DECK.ax, BRIDGE_DECK.bx) + deck,
+    Math.min(BRIDGE_DECK.az, BRIDGE_DECK.bz) - deck,
+    Math.max(BRIDGE_DECK.az, BRIDGE_DECK.bz) + deck,
+    (x, z) => segDistance(x, z, BRIDGE_DECK) <= deck,
+    1,
+  );
+  // every blocker, grown by the chibi's radius
+  for (const b of BLOCKERS) {
+    const [x0, x1, z0, z1] =
+      b.kind === 'disc'
+        ? [b.x - b.r, b.x + b.r, b.z - b.r, b.z + b.r]
+        : b.kind === 'rect'
+          ? [b.x0, b.x1, b.z0, b.z1]
+          : [
+              Math.min(b.ax, b.bx) - b.half,
+              Math.max(b.ax, b.bx) + b.half,
+              Math.min(b.az, b.bz) - b.half,
+              Math.max(b.az, b.bz) + b.half,
+            ];
+    paint(x0 - R, x1 + R, z0 - R, z1 + R, (x, z) => covers(b, x, z, R), 0);
+  }
+  // keep what the start point reaches (4-neighbour, like a walk without cutting corners)
+  const ok = new Uint8Array(n * n);
+  const start = toCell(SPAWN.z) * n + toCell(SPAWN.x);
+  if (!raw[start]) return { n, ok };
+  const queue = new Int32Array(n * n);
+  let head = 0;
+  let tail = 0;
+  queue[tail++] = start;
+  ok[start] = 1;
+  while (head < tail) {
+    const c = queue[head++] ?? 0;
+    const i = c % n;
+    if (i > 0 && raw[c - 1] && !ok[c - 1]) {
+      ok[c - 1] = 1;
+      queue[tail++] = c - 1;
+    }
+    if (i < n - 1 && raw[c + 1] && !ok[c + 1]) {
+      ok[c + 1] = 1;
+      queue[tail++] = c + 1;
+    }
+    if (c >= n && raw[c - n] && !ok[c - n]) {
+      ok[c - n] = 1;
+      queue[tail++] = c - n;
+    }
+    if (c < n * n - n && raw[c + n] && !ok[c + n]) {
+      ok[c + n] = 1;
+      queue[tail++] = c + n;
     }
   }
   return { n, ok };
@@ -352,13 +860,46 @@ export function nearestWalkable(g: WalkGrid, x: number, z: number): { x: number;
 
 /** True when the straight segment a → b stays on walkable cells. */
 function clearLine(g: WalkGrid, ax: number, az: number, bx: number, bz: number): boolean {
-  const len = Math.hypot(bx - ax, bz - az);
-  const steps = Math.max(1, Math.ceil(len / (CELL * 0.5)));
-  for (let k = 0; k <= steps; k++) {
-    const t = k / steps;
-    if (!isWalkable(g, ax + (bx - ax) * t, az + (bz - az) * t)) return false;
+  // every cell the segment passes through (grid traversal; a corner touch checks both side cells)
+  const n = g.n;
+  let i = toCell(ax);
+  let j = toCell(az);
+  const iEnd = toCell(bx);
+  const jEnd = toCell(bz);
+  const dx = bx - ax;
+  const dz = bz - az;
+  const si = Math.sign(dx);
+  const sj = Math.sign(dz);
+  const cellOk = (ci: number, cj: number) =>
+    ci >= 0 && cj >= 0 && ci < n && cj < n && g.ok[cj * n + ci] === 1;
+  // distance along the segment (as a fraction) to the next vertical / horizontal cell border, and per cell
+  const edge = (c: number, s: number) => -WALK_EDGE + (c + (s > 0 ? 1 : 0)) * CELL;
+  let tMaxX = si ? (edge(i, si) - ax) / dx : Infinity;
+  let tMaxZ = sj ? (edge(j, sj) - az) / dz : Infinity;
+  const tDeltaX = si ? CELL / Math.abs(dx) : Infinity;
+  const tDeltaZ = sj ? CELL / Math.abs(dz) : Infinity;
+  if (!cellOk(i, j)) return false;
+  for (let guard = 0; guard < 4 * n; guard++) {
+    if (i === iEnd && j === jEnd) return true;
+    // the segment ends in this cell (float rounding kept us one cell short)
+    if (tMaxX > 1 + 1e-9 && tMaxZ > 1 + 1e-9) return cellOk(iEnd, jEnd);
+    if (Math.abs(tMaxX - tMaxZ) < 1e-9) {
+      // through a corner: both neighbours must be free too
+      if (!cellOk(i + si, j) || !cellOk(i, j + sj)) return false;
+      i += si;
+      j += sj;
+      tMaxX += tDeltaX;
+      tMaxZ += tDeltaZ;
+    } else if (tMaxX < tMaxZ) {
+      i += si;
+      tMaxX += tDeltaX;
+    } else {
+      j += sj;
+      tMaxZ += tDeltaZ;
+    }
+    if (!cellOk(i, j)) return false;
   }
-  return true;
+  return cellOk(iEnd, jEnd);
 }
 
 export interface WalkPath {
@@ -368,8 +909,14 @@ export interface WalkPath {
   grid: number;
 }
 
+/** Search buffers of a grid, made once and reused by every search on it (a whole-map grid has ~300 000 cells). */
+const searchBuffers = new WeakMap<
+  WalkGrid,
+  { gScore: Float32Array; came: Int32Array; closed: Uint8Array }
+>();
+
 /**
- * The route from a to b over walkable cells (AC-12.4): A* on the 8-connected grid (no corner cutting), then
+ * The route from a to b over walkable cells (AC-12.4): weighted A* on the 8-connected grid (no corner cutting), then
  * line-of-sight smoothing, so the route hugs the shortest one. Both ends must be walkable (use `nearestWalkable`).
  */
 export function findPath(
@@ -383,15 +930,27 @@ export function findPath(
   const direct = Math.hypot(b.x - a.x, b.z - a.z);
   if (start === goal || clearLine(g, a.x, a.z, b.x, b.z))
     return { points: [a, b], length: direct, grid: direct };
-  const gScore = new Float32Array(n * n).fill(Infinity);
-  const came = new Int32Array(n * n).fill(-1);
-  const closed = new Uint8Array(n * n);
+  let buf = searchBuffers.get(g);
+  if (!buf) {
+    buf = {
+      gScore: new Float32Array(n * n),
+      came: new Int32Array(n * n),
+      closed: new Uint8Array(n * n),
+    };
+    searchBuffers.set(g, buf);
+  }
+  const { gScore, came, closed } = buf;
+  gScore.fill(Infinity);
+  came.fill(-1);
+  closed.fill(0);
   const gi = goal % n;
   const gj = Math.floor(goal / n);
   const h = (c: number) => {
     const dx = Math.abs((c % n) - gi);
     const dz = Math.abs(Math.floor(c / n) - gj);
-    return (dx + dz + (Math.SQRT2 - 2) * Math.min(dx, dz)) * CELL;
+    // weighted 1.1: at most 1.1 × the shortest grid route (itself ≤ 1.083 × the straight shortest), so with the
+    // smoothing below a route stays within AC-12.4's 1.2 ×, and far searches over the whole map stay fast (NFR-2)
+    return (dx + dz + (Math.SQRT2 - 2) * Math.min(dx, dz)) * CELL * 1.1;
   };
   // binary heap of [f, cell]
   const heapF: number[] = [];
@@ -473,22 +1032,22 @@ export function findPath(
     ...cells.slice(0, -1).map((c) => ({ x: cellCentre(c % n), z: cellCentre(Math.floor(c / n)) })),
     b,
   ];
-  // string pulling: from each anchor, jump to the farthest point still in line of sight
+  // string pulling: from each anchor, go on along the grid route while the next point is still in line of sight
   const points = [a];
-  let k = 0;
-  while (k < raw.length - 1) {
-    let next = k + 1;
-    for (let m = raw.length - 1; m > k + 1; m--) {
-      const p = raw[k];
-      const q = raw[m];
-      if (p && q && clearLine(g, p.x, p.z, q.x, q.z)) {
-        next = m;
-        break;
-      }
+  let anchor = a;
+  let k = 1;
+  while (k < raw.length) {
+    let far = k;
+    for (;;) {
+      const q = raw[far + 1];
+      if (!q || !clearLine(g, anchor.x, anchor.z, q.x, q.z)) break;
+      far += 1;
     }
-    const p = raw[next];
-    if (p) points.push(p);
-    k = next;
+    const p = raw[far];
+    if (!p) break;
+    points.push(p);
+    anchor = p;
+    k = far + 1;
   }
   let length = 0;
   for (let i = 1; i < points.length; i++) {
@@ -538,6 +1097,27 @@ export function positionAt(
   }
   const last = path[path.length - 1] ?? first;
   return { x: last.x, z: last.z, walking: false, heading };
+}
+
+/* ---------- "Chỉ đường" destinations (019 REQ-14, REQ-15, §7 "Điểm đến chỉ đường", V26-48) ---------- */
+
+/** The destinations of the "Chỉ đường" panel, in §7 order: the six buildings, then four places of the park and lot. */
+export const DESTINATION_IDS = [...CITY_ITEM_IDS, 'plaza', 'bridge', 'gazebo', 'gate'] as const;
+export type DestinationId = (typeof DESTINATION_IDS)[number];
+
+const isItemId = (id: string): id is CityItemId =>
+  (CITY_ITEM_IDS as readonly string[]).includes(id);
+
+/**
+ * Where the chibi walks for a destination (§7): a building's door point, the start point on the plaza, the middle of the
+ * bridge deck, the walkable point nearest the gazebo's centre, the middle of the lot's arched gate.
+ */
+export function destinationPoint(g: WalkGrid, id: DestinationId): CityPoint {
+  if (isItemId(id)) return { ...ITEM_PLANS[id].door };
+  if (id === 'plaza') return { x: SPAWN.x, z: SPAWN.z };
+  if (id === 'bridge') return { x: BRIDGE_MID.x, z: BRIDGE_MID.z };
+  if (id === 'gazebo') return nearestWalkable(g, GAZEBO.x, GAZEBO.z);
+  return { x: LOT_GATE.x, z: LOT_GATE.z };
 }
 
 /* ---------- messages (020 REQ-5) ---------- */

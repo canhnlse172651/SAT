@@ -38,10 +38,10 @@ import {
   STREET_HALF,
   STREET_SEGMENTS,
   TOWN,
-  WALK,
+  CORE,
   X_STREETS,
   Z_STREETS,
-  onWalkSurface,
+  onPavedPath,
   seeded,
   type ItemPlan,
   type Rect,
@@ -159,7 +159,7 @@ function crossings(b: Builder): void {
     STREET_SEGMENTS.some((s) => s.axis === axis && s.at === at && along > s.from && along < s.to);
   for (const jx of X_STREETS)
     for (const jz of Z_STREETS) {
-      if (!within(WALK, jx, jz)) continue;
+      if (!within(CORE, jx, jz)) continue;
       for (const s of [-1, 1]) {
         const ax = jx + s * (STREET_HALF + 0.55);
         const az = jz + s * (STREET_HALF + 0.55);
@@ -360,7 +360,7 @@ function park(b: Builder, rng: () => number): void {
     [6.4, -4.3, 'tree', 1.0],
   );
   const free = (x: number, z: number) =>
-    !onWalkSurface(x, z) &&
+    !onPavedPath(x, z) &&
     Math.hypot(x - POND.x, z - POND.z) > POND.r + 0.5 &&
     Math.hypot(x - GAZEBO.x, z - GAZEBO.z) > GAZEBO.r + 0.5 &&
     beds.every(([bx, bz, br]) => Math.hypot(x - bx, z - bz) > br + 0.45) &&
@@ -533,7 +533,7 @@ function houses(b: Builder, all: { r: Rect; kind: string }[], rng: () => number)
     const z1 = r.z1 - STREET_HALF;
     const bx = (x0 + x1) / 2;
     const bz = (z0 + z1) / 2;
-    const core = within(WALK, bx, bz);
+    const core = within(CORE, bx, bz);
     // a few outer blocks are gardens
     if (!core && rng() < 0.12) {
       hedge(b, bx, z0 + 0.2, x1 - x0 - 0.4, 0.3);
