@@ -188,3 +188,66 @@ describe('019 city tokens (V26-45: the S26 town in street style)', () => {
     expect(contrast(token('--text') ?? '', token('--surface') ?? '')).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('020 glass chat panels (V26-48: transparent "water bubble" panels over the city)', () => {
+  /** `rgb(r g b / a)` → [r, g, b, a]. */
+  const rgba = (name: string): [number, number, number, number] => {
+    const m = /^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\s*\)$/.exec(token(name) ?? '');
+    expect(m, `${name} is rgb(r g b / a)`).not.toBeNull();
+    return [Number(m?.[1]), Number(m?.[2]), Number(m?.[3]), Number(m?.[4])];
+  };
+  const hex = (r: number, g: number, b: number) =>
+    `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  /** The colour seen when `top` (with its alpha) lies over the opaque `under` colour. */
+  const over = ([r, g, b, a]: [number, number, number, number], under: string) => {
+    const u = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16));
+    return hex(
+      r * a + (u[0] ?? 0) * (1 - a),
+      g * a + (u[1] ?? 0) * (1 - a),
+      b * a + (u[2] ?? 0) * (1 - a),
+    );
+  };
+  // what can lie behind a panel: the darkest and lightest things of the city, a black chibi detail, the sky
+  const behind = [
+    '#000000',
+    '#ffffff',
+    token('--city-pine') ?? '',
+    token('--city-post') ?? '',
+    token('--city-sky') ?? '',
+  ];
+
+  it('[020:AC-12.1] the panel tint is 20 – 50 % opaque, 50 – 70 % where the browser cannot blur; rounded ≥ 16 px', () => {
+    const tint = rgba('--glass-panel')[3];
+    expect(tint).toBeGreaterThanOrEqual(0.2);
+    expect(tint).toBeLessThanOrEqual(0.5);
+    const noBlur = rgba('--glass-panel-noblur')[3];
+    expect(noBlur).toBeGreaterThanOrEqual(0.5);
+    expect(noBlur).toBeLessThanOrEqual(0.7);
+    expect(parseFloat(token('--glass-radius') ?? '0')).toBeGreaterThanOrEqual(16);
+    expect(token('--glass-blur')).toMatch(/^\d+px$/);
+    expect(rgba('--glass-rim')[3]).toBeGreaterThan(0);
+  });
+
+  it('[020:AC-12.2] text, icons, inputs and buttons sit on a backing ≥ 85 % opaque: text ≥ 4.5 : 1, icons ≥ 3 : 1 whatever is behind', () => {
+    const back = rgba('--glass-back');
+    expect(back[3]).toBeGreaterThanOrEqual(0.85);
+    for (const under of behind) {
+      const seen = over(back, under);
+      expect(contrast(token('--text') ?? '', seen), `text over ${under}`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(
+        contrast(token('--text-2') ?? '', seen),
+        `text-2 over ${under}`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(token('--glass-edge') ?? '', seen),
+        `input edge over ${under}`,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('[020:AC-12.3] the solid mode (reduced transparency, high contrast) is ≥ 95 % opaque', () => {
+    expect(rgba('--glass-solid')[3]).toBeGreaterThanOrEqual(0.95);
+  });
+});
