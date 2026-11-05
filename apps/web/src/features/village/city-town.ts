@@ -1,9 +1,11 @@
 /**
- * The S26 town (019 §7 "Bản đồ thành phố", V26-45, V26-47): streets with kerbs and zebra crossings, the central park
- * (plaza and tiered fountain, promenades, ring path, pond with a wooden bridge, gazebo, flower gardens, three kinds of
- * trees, hedges, benches, lamps), the Khu trò chơi lot (courtyard, fence, arched gate with its signboard, bunting,
- * balloons; the carousel is animated by the scene), rows of houses in nine styles, meadow trees. Static primitives into
- * the batch builder; lazy chunk with `city-scene.ts`.
+ * The S26 town (019 §7 "Bản đồ thành phố", V26-45, V26-47, V26-48): streets with kerbs and zebra crossings, the central
+ * park (plaza and tiered fountain, promenades, ring path, pond with a wooden bridge, gazebo, flower gardens, three kinds
+ * of trees, hedges, benches, lamps), the Khu trò chơi lot (courtyard, fence, arched gate with its signboard, bunting,
+ * balloons; the carousel is animated by the scene), rows of houses in nine styles, the meadow with its trees and the
+ * forest belt around the whole map. Where houses, trees, beds, hedges, fences and furniture stand comes from
+ * `@sat/shared` (`TOWN_DECOR`) — the same plan the walk grid keeps clear of. Static primitives into the batch builder;
+ * lazy chunk with `city-scene.ts`.
  */
 import {
   CanvasTexture,
@@ -11,7 +13,6 @@ import {
   type Material,
   Matrix4,
   Mesh,
-  Quaternion,
   RingGeometry,
   SRGBColorSpace,
   type Texture,
@@ -19,17 +20,20 @@ import {
   Vector3,
 } from 'three';
 import {
+  ALL_FURNITURE,
+  BRIDGE_ANGLE,
+  BRIDGE_HALF_LENGTH,
+  BRIDGE_MID,
   CAROUSEL,
+  CORE,
+  FOREST_DEPTH,
   FOUNTAIN_R,
-  FURNITURE,
   GAZEBO,
   ITEM_PLANS,
   LOT,
-  LOT_BLOCK,
   LOT_COURT,
   LOT_GATE,
-  LOT_PASSAGE,
-  PARK_BLOCK,
+  MAP,
   PARK_IN,
   PARK_PATHS,
   PLAZA,
@@ -38,19 +42,16 @@ import {
   STREET_HALF,
   STREET_SEGMENTS,
   TOWN,
-  CORE,
+  TOWN_BLOCKS,
+  TOWN_DECOR,
   X_STREETS,
   Z_STREETS,
-  onPavedPath,
   seeded,
-  type ItemPlan,
   type Rect,
+  type TreePlan,
 } from '@sat/shared';
 import {
   type Builder,
-  HOUSE_STYLES,
-  STYLE_WIDTH,
-  type HouseStyle,
   type PaletteKey,
   bench,
   cherry,
@@ -63,7 +64,6 @@ import {
   tex,
   template,
   tree,
-  unitDisc,
 } from './city-art';
 
 export interface TownInfo {
@@ -73,33 +73,30 @@ export interface TownInfo {
 
 const within = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
 
-/** The blocks between the streets: the park and the lot are one block each (V26-47). */
-function blocks(): { r: Rect; kind: 'houses' | 'park' | 'lot' }[] {
-  const out: { r: Rect; kind: 'houses' | 'park' | 'lot' }[] = [];
-  const merged = (x: number, z: number) =>
-    within({ ...PARK_BLOCK }, x, z) ? 'park' : within({ ...LOT_BLOCK }, x, z) ? 'lot' : null;
-  for (let i = 0; i < X_STREETS.length - 1; i++)
-    for (let j = 0; j < Z_STREETS.length - 1; j++) {
-      const x0 = X_STREETS[i] ?? 0;
-      const x1 = X_STREETS[i + 1] ?? 0;
-      const z0 = Z_STREETS[j] ?? 0;
-      const z1 = Z_STREETS[j + 1] ?? 0;
-      if (merged((x0 + x1) / 2, (z0 + z1) / 2)) continue;
-      out.push({ r: { x0, x1, z0, z1 }, kind: 'houses' });
-    }
-  out.push({ r: PARK_BLOCK, kind: 'park' }, { r: LOT_BLOCK, kind: 'lot' });
-  return out;
+/** Height of the ground a tree or a bench stands on: the blocks' paving and lawns in the town, the meadow outside. */
+const standY = (x: number, z: number) => (within(TOWN, x, z) ? 0.075 : 0);
+
+function drawTree(b: Builder, t: TreePlan, rng: () => number): void {
+  const y = standY(t.x, t.z);
+  if (t.kind === 'pine') pine(b, t.x, t.z, t.s, y);
+  else if (t.kind === 'cherry') cherry(b, t.x, t.z, t.s, rng, y);
+  else tree(b, t.x, t.z, t.s, rng, y);
 }
 
 /** Draws the static town into `b`. */
 export function buildTown(b: Builder): TownInfo {
   const rng = seeded(4511);
-  // meadow, the cobbled carriageways (one plane under the whole town)
-  b.box('ground', 0, -0.06, 0, 400, 0.1, 400, 0, 0);
-  b.add(
+  // the forest floor under everything, the meadow inside the forest edge, the cobbled carriageways of the town
+  b.box('pine', 0, -0.06, 0, 400, 0.1, 400, 0, 0);
+  b.box(
     tex('grass2', 'grass'),
-    unitDisc(64),
-    new Matrix4().compose(new Vector3(0, -0.005, 0), new Quaternion(), new Vector3(150, 1, 150)),
+    (MAP.x0 + MAP.x1) / 2,
+    -0.012,
+    (MAP.z0 + MAP.z1) / 2,
+    MAP.x1 - MAP.x0,
+    0.002,
+    MAP.z1 - MAP.z0,
+    0,
     0.25,
   );
   const tw = TOWN.x1 - TOWN.x0;
@@ -116,8 +113,7 @@ export function buildTown(b: Builder): TownInfo {
     0.5,
   );
   // every block: a kerb slab with paving on top (= the sidewalks)
-  const all = blocks();
-  for (const { r, kind } of all) {
+  for (const { r, kind } of TOWN_BLOCKS) {
     const x0 = r.x0 + ROAD_HALF;
     const x1 = r.x1 - ROAD_HALF;
     const z0 = r.z0 + ROAD_HALF;
@@ -131,25 +127,20 @@ export function buildTown(b: Builder): TownInfo {
       b.box(tex('grass', 'grass'), cx, 0.074, cz, x1 - x0 - 1.8, 0.004, z1 - z0 - 1.8, 0, 0.4);
   }
   crossings(b);
-  park(b, rng);
-  lot(b, rng);
-  // street furniture of the core
-  for (const f of FURNITURE) {
-    if (f.kind === 'lamp') lamp(b, f.x, f.z);
-    else if (f.kind === 'bench') bench(b, f.x, f.z, f.ry, 0.08);
-    else planter(b, f.x, f.z, rng);
+  park(b);
+  lot(b);
+  // the shared plan: hedges, flower beds, trees, lamps, benches and planters (the walk keeps clear of all of them)
+  for (const h of TOWN_DECOR.hedges) hedge(b, h.x, h.z, h.w, h.d);
+  for (const bed of TOWN_DECOR.beds) flowerBed(b, bed.x, bed.z, bed.r, rng);
+  for (const t of TOWN_DECOR.trees) drawTree(b, t, rng);
+  for (const f of ALL_FURNITURE) {
+    const y = f.y ?? 0.07;
+    if (f.kind === 'lamp') lamp(b, f.x, f.z, y);
+    else if (f.kind === 'bench') bench(b, f.x, f.z, f.ry, y);
+    else planter(b, f.x, f.z, rng, y);
   }
-  const roof = houses(b, all, rng);
-  // meadow trees around the town
-  const trand = seeded(77);
-  for (let i = 0; i < 150; i++) {
-    const a = trand() * Math.PI * 2;
-    const r = 44 + trand() * 30;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    if (trand() < 0.35) pine(b, x, z, 1 + trand() * 0.7, 0);
-    else tree(b, x, z, 1 + trand() * 0.8, trand, 0);
-  }
+  const roof = houses(b, rng);
+  forest(b);
   return { roof };
 }
 
@@ -173,9 +164,44 @@ function crossings(b: Builder): void {
     }
 }
 
+/* ---------- the forest belt around the map (V26-48) ---------- */
+
+/**
+ * A dense belt of cheap trees just beyond the forest edge (`FOREST_DEPTH` deep), thinning out over the dark forest floor
+ * beyond so that no corner of the window shows bare ground at the smallest zoom.
+ */
+function forest(b: Builder): void {
+  const rng = seeded(9091);
+  const outside = (x: number, z: number, m: number) =>
+    x < MAP.x0 - m || x > MAP.x1 + m || z < MAP.z0 - m || z > MAP.z1 + m;
+  const plant = (x: number, z: number, s: number) => {
+    if (rng() < 0.55) {
+      b.cyl('trunk', x, -0.01, z, 0.09 * s, 0.4 * s, 5);
+      b.cone(rng() < 0.5 ? 'pine' : 'hedge', x, 0.3 * s, z, 0.75 * s, 1.3 * s, 6);
+      b.cone('pine', x, 1.05 * s, z, 0.52 * s, 1.05 * s, 6);
+    } else {
+      b.cyl('trunk', x, -0.01, z, 0.1 * s, 0.75 * s, 5);
+      b.sphere(rng() < 0.4 ? 'leaf2' : 'hedge', x, 1.15 * s, z, 0.78 * s, 0.7 * s, 0.78 * s, 6);
+    }
+  };
+  // dense rows in the belt, jittered
+  const step = 1.55;
+  const reach = FOREST_DEPTH + 26;
+  for (let x = MAP.x0 - reach; x <= MAP.x1 + reach; x += step)
+    for (let z = MAP.z0 - reach; z <= MAP.z1 + reach; z += step) {
+      const px = x + (rng() - 0.5) * step * 0.8;
+      const pz = z + (rng() - 0.5) * step * 0.8;
+      if (!outside(px, pz, 0.6)) continue;
+      const deep = !outside(px, pz, FOREST_DEPTH);
+      // the belt itself is dense; beyond it one tree in four
+      if (!deep && rng() > 0.28) continue;
+      plant(px, pz, 1.05 + rng() * 0.6);
+    }
+}
+
 /* ---------- the central park ---------- */
 
-function park(b: Builder, rng: () => number): void {
+function park(b: Builder): void {
   const P = PARK_PATHS;
   const IN = PARK_IN;
   // lawn, with soft mowing stripes
@@ -215,41 +241,13 @@ function park(b: Builder, rng: () => number): void {
     new Matrix4().makeTranslation(PLAZA.x, 0.083, PLAZA.z),
   );
   fountain(b);
-  // hedge border with the five openings, stone pillars with lamps at each entrance
-  const e = IN - 0.25;
-  const gap = 1.35;
-  const hedgeRun = (axis: 'x' | 'z', at: number, from: number, to: number) => {
-    if (to - from < 0.3) return;
-    const mid = (from + to) / 2;
-    if (axis === 'x') hedge(b, mid, at, to - from, 0.34);
-    else hedge(b, at, mid, 0.34, to - from);
-  };
-  hedgeRun('x', -e, -IN + 0.1, -gap); // north, west part
-  hedgeRun('x', -e, gap, IN - 1.9); // north, east part up to the corner opening
-  hedgeRun('x', e, -IN + 0.1, -gap);
-  hedgeRun('x', e, gap, IN - 0.1);
-  hedgeRun('z', -e, -IN + 0.1, -gap);
-  hedgeRun('z', -e, gap, IN - 0.1);
-  hedgeRun('z', e, -IN + 1.9, -gap); // east, south of the corner opening
-  hedgeRun('z', e, gap, IN - 0.1);
-  for (const [x, z] of [
-    [-gap, -e],
-    [gap, -e],
-    [-gap, e],
-    [gap, e],
-    [-e, -gap],
-    [-e, gap],
-    [e, -gap],
-    [e, gap],
-    [IN - 1.9, -e],
-    [e, -IN + 1.9],
-  ] as const) {
+  // stone pillars with lamps at each entrance of the hedge (the hedge runs are part of the shared plan)
+  for (const { x, z } of TOWN_DECOR.pillars) {
     b.box('stone', x, 0.45, z, 0.36, 0.8, 0.36);
     b.box('kerb', x, 0.88, z, 0.44, 0.08, 0.44);
     b.sphere('flat:lamp', x, 1.04, z, 0.12);
   }
   // pond (sunken water, stones on its rim, lily pads), the wooden bridge of the ring path
-  const bridgeA = Math.PI / 4; // the ring crosses the pond around this angle
   b.disc('kerb', POND.x, 0.079, POND.z, POND.r + 0.12, 48);
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * Math.PI * 2;
@@ -282,13 +280,14 @@ function park(b: Builder, rng: () => number): void {
         6,
       );
   }
-  b.push(Math.cos(bridgeA) * P.ring, 0, Math.sin(bridgeA) * P.ring, -bridgeA);
-  b.box('trunk', 0, BRIDGE_TOP - 0.06, 0, 0.98, 0.06, 4.0);
+  const half = BRIDGE_HALF_LENGTH;
+  b.push(BRIDGE_MID.x, 0, BRIDGE_MID.z, -BRIDGE_ANGLE);
+  b.box('trunk', 0, BRIDGE_TOP - 0.06, 0, 0.98, 0.06, 2 * half);
   for (let i = -6; i <= 6; i++) b.box('wood', 0, BRIDGE_TOP - 0.02, i * 0.3, 0.92, 0.04, 0.27);
   for (const s of [-1, 1]) {
     for (let i = -6; i <= 6; i += 2)
       b.box('wood', s * 0.47, BRIDGE_TOP + 0.2, i * 0.3, 0.06, 0.44, 0.06);
-    b.box('wood', s * 0.47, BRIDGE_TOP + 0.42, 0, 0.07, 0.06, 3.96);
+    b.box('wood', s * 0.47, BRIDGE_TOP + 0.42, 0, 0.07, 0.06, 2 * half - 0.04);
   }
   b.pop();
   // gazebo: octagonal floor and roof, white posts, railing, a bench inside
@@ -323,80 +322,11 @@ function park(b: Builder, rng: () => number): void {
     b.sphere('gold', x, 2.86, z, 0.09);
     bench(b, x, z - 0.35, 0, 0.22);
   }
-  // flower gardens: around the ring in the south-west quadrant, at the plaza's corners, by the entrances
-  const beds: [number, number, number][] = [
-    [-4.4, 4.4, 0.85],
-    [-6.9, 2.5, 0.5],
-    [-2.6, 6.9, 0.5],
-    [-5.4, 6.6, 0.45],
-    [-6.7, 5.3, 0.45],
-    [2.6, -6.6, 0.55],
-    [-2.9, -2.9, 0.45],
-    [-6.6, -2.4, 0.5],
-  ];
-  for (const [x, z, r] of beds) flowerBed(b, x, z, r, rng);
-  // trees: conifers and round trees inside the hedge, cherry blossoms by the pond and the gazebo, round ones on the lawns
-  const spots: [number, number, 'pine' | 'tree' | 'cherry', number][] = [];
-  for (let t = -IN + 1.1; t <= IN - 1.1; t += 1.75) {
-    for (const [x, z] of [
-      [t, -IN + 1.0],
-      [t, IN - 1.0],
-      [-IN + 1.0, t],
-      [IN - 1.0, t],
-    ] as const) {
-      const k = spots.length % 3;
-      spots.push([x, z, k === 1 ? 'pine' : 'tree', 0.9 + rng() * 0.3]);
-    }
-  }
-  spots.push(
-    [7.0, 2.6, 'cherry', 1.05],
-    [2.7, 7.1, 'cherry', 1.0],
-    [6.9, 6.9, 'cherry', 1.1],
-    [-7.1, -3.5, 'cherry', 1.0],
-    [-3.4, -7.1, 'cherry', 1.05],
-    [-3.0, 3.0, 'cherry', 0.9],
-    [4.8, -2.4, 'tree', 1.1],
-    [2.4, -4.8, 'pine', 1.0],
-    [6.4, -4.3, 'tree', 1.0],
-  );
-  const free = (x: number, z: number) =>
-    !onPavedPath(x, z) &&
-    Math.hypot(x - POND.x, z - POND.z) > POND.r + 0.5 &&
-    Math.hypot(x - GAZEBO.x, z - GAZEBO.z) > GAZEBO.r + 0.5 &&
-    beds.every(([bx, bz, br]) => Math.hypot(x - bx, z - bz) > br + 0.45) &&
-    Math.abs(x) < IN - 0.6 &&
-    Math.abs(z) < IN - 0.6 &&
-    // keep the five openings and the paths' margins clear
-    Math.min(Math.abs(x), Math.abs(z)) > PARK_PATHS.promenade + 0.55;
-  for (const [x, z, kind, s] of spots) {
-    if (!free(x, z)) continue;
-    if (kind === 'pine') pine(b, x, z, s, 0.075);
-    else if (kind === 'cherry') cherry(b, x, z, s, rng, 0.075);
-    else tree(b, x, z, s, rng, 0.075);
-  }
-  // benches facing the promenades and lamps along the ring, on the lawn
-  for (const [x, z, ry] of [
-    [-1.6, -5.4, Math.PI / 2],
-    [1.6, 5.6, -Math.PI / 2],
-    [5.4, 1.6, Math.PI],
-    [-5.6, -1.6, 0],
-    [-1.6, 6.8, Math.PI / 2],
-    [6.8, -1.6, 0],
-  ] as const)
-    bench(b, x, z, ry, 0.075);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const r = P.ring + P.ringHalf + 0.25;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    if (Math.hypot(x - POND.x, z - POND.z) < POND.r + 0.3) continue;
-    lamp(b, x, z, 0.075);
-  }
 }
 
 /* ---------- the Khu trò chơi lot ---------- */
 
-function lot(b: Builder, rng: () => number): void {
+function lot(b: Builder): void {
   const cx = (LOT.x0 + LOT.x1) / 2;
   const cz = (LOT.z0 + LOT.z1) / 2;
   // two-tone tiles over the lot, a ring of coloured tiles around the carousel
@@ -408,43 +338,23 @@ function lot(b: Builder, rng: () => number): void {
     ),
     new Matrix4().makeTranslation(CAROUSEL.x, 0.078, CAROUSEL.z),
   );
-  // a low picket fence: front (between the front buildings and the gate), the ends of the passage, the back gaps
-  const fence = (x0: number, z0: number, x1: number, z1: number) => {
-    const len = Math.hypot(x1 - x0, z1 - z0);
+  // a low picket fence in the four flower colours (the shared plan: front with the gate's opening, the passage ends,
+  // the gaps of the back row)
+  const colors: PaletteKey[] = ['flower1', 'flower2', 'flower3', 'flower4'];
+  for (const f of TOWN_DECOR.fences) {
+    const len = Math.hypot(f.bx - f.ax, f.bz - f.az);
     const n = Math.max(2, Math.round(len / 0.24));
-    const colors: PaletteKey[] = ['flower1', 'flower2', 'flower3', 'flower4'];
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      b.box(
-        colors[i % 4] ?? 'flower1',
-        x0 + (x1 - x0) * t,
-        0.33,
-        z0 + (z1 - z0) * t,
-        0.08,
-        0.5,
-        0.08,
-      );
+      b.box(colors[i % 4] ?? 'flower1', f.ax + (f.bx - f.ax) * t, 0.33, f.az + (f.bz - f.az) * t, 0.08, 0.5, 0.08);
     }
-    const ry = Math.atan2(x1 - x0, z1 - z0);
-    b.box('frame', (x0 + x1) / 2, 0.5, (z0 + z1) / 2, 0.05, 0.06, len, ry);
-    b.box('frame', (x0 + x1) / 2, 0.22, (z0 + z1) / 2, 0.05, 0.06, len, ry);
-  };
-  const fz = LOT.z1 - 0.12;
-  const gx0 = LOT_GATE.x - LOT_GATE.half - 0.3;
-  const gx1 = LOT_GATE.x + LOT_GATE.half + 0.3;
-  fence(ITEM_PLANS.quiz.x + ITEM_PLANS.quiz.w / 2 + 0.1, fz, gx0, fz);
-  fence(gx1, fz, ITEM_PLANS.soon3.x - ITEM_PLANS.soon3.w / 2 - 0.1, fz);
-  fence(LOT.x0 + 0.08, LOT_PASSAGE.z0 - 0.05, LOT.x0 + 0.08, LOT_PASSAGE.z1 + 0.25);
-  fence(LOT.x1 - 0.08, LOT_PASSAGE.z0 - 0.05, LOT.x1 - 0.08, LOT_PASSAGE.z1 + 0.25);
-  const backs: ItemPlan[] = [ITEM_PLANS.soon1, ITEM_PLANS.runner, ITEM_PLANS.soon2];
-  for (let i = 0; i < backs.length - 1; i++) {
-    const a = backs[i];
-    const c = backs[i + 1];
-    if (a && c) fence(a.x + a.w / 2 + 0.1, LOT.z0 + 0.1, c.x - c.w / 2 - 0.1, LOT.z0 + 0.1);
+    const ry = Math.atan2(f.bx - f.ax, f.bz - f.az);
+    b.box('frame', (f.ax + f.bx) / 2, 0.5, (f.az + f.bz) / 2, 0.05, 0.06, len, ry);
+    b.box('frame', (f.ax + f.bx) / 2, 0.22, (f.az + f.bz) / 2, 0.05, 0.06, len, ry);
   }
   // the gate: striped pillars, an arch, the signboard (its text is a separate mesh made by the scene), bulbs
-  for (const s of [-1, 1]) {
-    const x = LOT_GATE.x + s * (LOT_GATE.half + 0.12);
+  const fz = LOT.z1 - 0.12;
+  for (const { x } of TOWN_DECOR.gatePillars) {
     b.cyl('stone', x, 0.0, fz, 0.26, 0.2, 12);
     for (let i = 0; i < 6; i++)
       b.cyl(i % 2 ? 'crossing' : 'awning', x, 0.2 + i * 0.5, fz, 0.17, 0.5, 12);
@@ -465,7 +375,7 @@ function lot(b: Builder, rng: () => number): void {
   // bunting from the gate to the runner's front
   const bunting = (a: Vector3, c: Vector3) => {
     const n = 11;
-    const colors: PaletteKey[] = ['awning', 'flower2', 'cyan', 'flower1', 'hedge'];
+    const flags: PaletteKey[] = ['awning', 'flower2', 'cyan', 'flower1', 'hedge'];
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n;
       const sag = Math.sin(Math.PI * t) * 0.45;
@@ -474,13 +384,13 @@ function lot(b: Builder, rng: () => number): void {
       const dir = c.clone().sub(a).normalize();
       const side = new Vector3(dir.z, 0, -dir.x).multiplyScalar(0.12);
       b.tri(
-        colors[i % colors.length] ?? 'awning',
+        flags[i % flags.length] ?? 'awning',
         p.clone().add(side),
         p.clone().sub(side),
         new Vector3(p.x, p.y - 0.24, p.z),
       );
       b.tri(
-        colors[i % colors.length] ?? 'awning',
+        flags[i % flags.length] ?? 'awning',
         p.clone().sub(side),
         p.clone().add(side),
         new Vector3(p.x, p.y - 0.24, p.z),
@@ -496,9 +406,10 @@ function lot(b: Builder, rng: () => number): void {
     new Vector3(LOT_GATE.x + 1.9, 3.2, fz),
     new Vector3(runner.x + runner.w / 2 - 0.3, 2.3, runner.z + runner.d / 2),
   );
-  // balloons tied to a post, flower planters by the fence
-  const bx = LOT_COURT.x0 + 0.55;
-  const bz = LOT_COURT.z1 - 0.9;
+  // balloons tied to a post (the shared plan's post)
+  const post = TOWN_DECOR.posts[0] ?? { x: LOT_COURT.x0 + 0.55, z: LOT_COURT.z1 - 0.9 };
+  const bx = post.x;
+  const bz = post.z;
   b.cyl('post', bx, 0.075, bz, 0.04, 1.1, 6);
   const balloonColors: PaletteKey[] = ['awning', 'cyan', 'flower2', 'flower4', 'flower1'];
   balloonColors.forEach((c, i) => {
@@ -509,91 +420,37 @@ function lot(b: Builder, rng: () => number): void {
     b.cyl('frame', (x + bx) / 2, 1.1, (z + bz) / 2, 0.006, y - 1.1, 3);
     b.sphere(c, x, y + 0.2, z, 0.2, 0.24, 0.2, 10);
   });
-  for (const x of [LOT_COURT.x0 + 0.3, LOT_COURT.x1 - 0.3])
-    planter(b, x, LOT_COURT.z0 + 0.4, rng, 0.075);
 }
 
-/* ---------- the houses ---------- */
+/* ---------- the houses (the shared plan: where, which style, which colours) ---------- */
 
 const WALLS: PaletteKey[] = ['wall1', 'wall2', 'wall3', 'wall4', 'wall5', 'wall6', 'wall7'];
 const ROOFS: PaletteKey[] = ['roof1', 'roof2', 'roof3', 'roof4', 'roof5', 'roof1'];
 
-function houses(b: Builder, all: { r: Rect; kind: string }[], rng: () => number): Vector3 {
+function houses(b: Builder, rng: () => number): Vector3 {
   let roof = new Vector3(-15, 3, -5);
   let roofBest = Infinity;
-  const plans = Object.values(ITEM_PLANS);
-  const pick = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)] as T;
-  let last: HouseStyle | null = null;
-  let order = 0;
-  for (const { r, kind } of all) {
-    if (kind !== 'houses') continue;
-    const x0 = r.x0 + STREET_HALF;
-    const x1 = r.x1 - STREET_HALF;
-    const z0 = r.z0 + STREET_HALF;
-    const z1 = r.z1 - STREET_HALF;
-    const bx = (x0 + x1) / 2;
-    const bz = (z0 + z1) / 2;
-    const core = within(CORE, bx, bz);
-    // a few outer blocks are gardens
-    if (!core && rng() < 0.12) {
-      hedge(b, bx, z0 + 0.2, x1 - x0 - 0.4, 0.3);
-      hedge(b, x0 + 0.2, bz, 0.3, z1 - z0 - 0.4);
-      hedge(b, x1 - 0.2, bz + 0.5, 0.3, z1 - z0 - 1.4);
-      flowerBed(b, bx, bz, 0.8, rng);
-      for (let i = 0; i < 4; i++) {
-        const tx = bx + (i % 2 ? 1.9 : -1.9);
-        const tz = bz + (i < 2 ? -1.9 : 1.9);
-        if (i === 1) pine(b, tx, tz, 1.1, 0.075);
-        else tree(b, tx, tz, 1 + rng() * 0.3, rng);
+  for (const h of TOWN_DECOR.houses) {
+    b.push(h.x, 0.075, h.z);
+    const { top } = styledHouse(
+      b,
+      {
+        style: h.style,
+        w: h.w,
+        d: h.d,
+        wall: WALLS[h.wall] ?? 'wall1',
+        roof: ROOFS[h.roof] ?? 'roof1',
+        front: h.front,
+      },
+      rng,
+    );
+    b.pop();
+    if (within(CORE, h.x, h.z)) {
+      const dist = Math.hypot(h.x + 15, h.z + 5);
+      if (dist < roofBest) {
+        roofBest = dist;
+        roof = new Vector3(h.x, top + 0.075, h.z);
       }
-      bench(b, bx, bz + 1.5, 0, 0.075);
-      continue;
-    }
-    // two rows: front (street to the south, facing +z) and back (street to the north)
-    for (const row of ['front', 'back'] as const) {
-      const depth = row === 'front' ? 2.5 + rng() * 0.3 : 2.3 + rng() * 0.3;
-      const zc = row === 'front' ? z1 - depth / 2 : z0 + depth / 2;
-      let x = x0;
-      while (x < x1 - 1.7) {
-        // the next style: round-robin through a shuffled order, never the same as the neighbour
-        let style = HOUSE_STYLES[(order + Math.floor(rng() * 3)) % HOUSE_STYLES.length] ?? 'gable';
-        if (style === last)
-          style = HOUSE_STYLES[(HOUSE_STYLES.indexOf(style) + 1) % HOUSE_STYLES.length] ?? 'gable';
-        order += 1;
-        const [wMin, wMax] = STYLE_WIDTH[style];
-        let w = wMin + rng() * (wMax - wMin);
-        if (x1 - x - w < 1.7) w = x1 - x; // the last house fills the row
-        if (w > 3.6) w = 3.6;
-        const xc = x + w / 2;
-        const hit = plans.find(
-          (p: ItemPlan) =>
-            Math.abs(p.x - xc) < (p.w + w) / 2 + 0.1 &&
-            Math.abs(p.z - zc) < (p.d + depth) / 2 + 0.1,
-        );
-        if (hit) {
-          // a building of §7 stands here: carry on right after it
-          x = hit.x + hit.w / 2 + 0.15;
-          continue;
-        }
-        x += w + 0.12;
-        last = style;
-        b.push(xc, 0.075, zc);
-        const { top } = styledHouse(
-          b,
-          { style, w, d: depth, wall: pick(WALLS), roof: pick(ROOFS), front: row === 'front' },
-          rng,
-        );
-        b.pop();
-        if (core) {
-          const dist = Math.hypot(xc + 15, zc + 5);
-          if (dist < roofBest) {
-            roofBest = dist;
-            roof = new Vector3(xc, top + 0.075, zc);
-          }
-        }
-      }
-      if (row === 'back' && rng() < 0.7) tree(b, bx + (rng() - 0.5) * 3, bz + 0.3, 0.6, rng);
-      last = null;
     }
   }
   return roof;
@@ -605,10 +462,17 @@ function houses(b: Builder, all: { r: Rect; kind: string }[], rng: () => number)
 const POND_WATER = 0.1;
 const BRIDGE_TOP = 0.17;
 
-/** Height of the walkable ground at (x, z): the bridge deck over the pond, the paving elsewhere (AC-12.4). */
+/**
+ * Height of the walkable ground at (x, z) (AC-12.4): the bridge deck over the pond, the paving and lawns of the town,
+ * the meadow outside it.
+ */
 export function groundHeight(x: number, z: number): number {
-  const onRing = Math.abs(Math.hypot(x, z) - PARK_PATHS.ring) <= PARK_PATHS.ringHalf + 0.15;
-  return onRing && Math.hypot(x - POND.x, z - POND.z) <= POND.r + 0.3 ? BRIDGE_TOP + 0.01 : 0.08;
+  const dx = x - BRIDGE_MID.x;
+  const dz = z - BRIDGE_MID.z;
+  const across = dx * Math.cos(BRIDGE_ANGLE) + dz * Math.sin(BRIDGE_ANGLE);
+  const along = -dx * Math.sin(BRIDGE_ANGLE) + dz * Math.cos(BRIDGE_ANGLE);
+  if (Math.abs(across) <= 0.5 && Math.abs(along) <= BRIDGE_HALF_LENGTH) return BRIDGE_TOP + 0.01;
+  return within(TOWN, x, z) ? 0.08 : 0.01;
 }
 
 /** The tiered fountain of the plaza (its water and jets are animated by the scene). */

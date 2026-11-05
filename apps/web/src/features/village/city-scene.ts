@@ -215,12 +215,12 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 3;
   const sc = sun.shadow.camera;
-  sc.left = -46;
-  sc.right = 46;
-  sc.top = 46;
-  sc.bottom = -46;
+  sc.left = -58;
+  sc.right = 58;
+  sc.top = 58;
+  sc.bottom = -58;
   sc.near = 1;
-  sc.far = 140;
+  sc.far = 170;
   scene.add(sun, sun.target);
 
   /* ---------- the town and the buildings ---------- */

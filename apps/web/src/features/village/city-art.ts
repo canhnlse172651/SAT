@@ -33,7 +33,7 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { ITEM_PLANS, seeded } from '@sat/shared';
+import { type HouseStyle, ITEM_PLANS, seeded } from '@sat/shared';
 import type { ItemId } from './village-items';
 
 /* ---------- palette ---------- */
@@ -1053,32 +1053,7 @@ function mansardRoof(
   return top;
 }
 
-export const HOUSE_STYLES = [
-  'gable',
-  'cottage',
-  'narrow',
-  'flat',
-  'tower',
-  'brick',
-  'timber',
-  'villa',
-  'mansard',
-] as const;
-export type HouseStyle = (typeof HOUSE_STYLES)[number];
-
-/** Footprint widths of a style along the street (map units). */
-export const STYLE_WIDTH: Record<HouseStyle, [number, number]> = {
-  gable: [2.4, 3.0],
-  cottage: [2.3, 2.8],
-  narrow: [1.8, 2.1],
-  flat: [2.6, 3.2],
-  tower: [2.8, 3.2],
-  brick: [2.5, 3.0],
-  timber: [2.3, 2.8],
-  villa: [3.0, 3.4],
-  mansard: [2.6, 3.1],
-};
-
+/** The styles and their widths live in `@sat/shared` with the rest of the town plan (V26-48). */
 export interface StyledHouse {
   style: HouseStyle;
   w: number;
