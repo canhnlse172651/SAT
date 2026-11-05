@@ -39,6 +39,16 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   "Âm thanh" là switch (trò chạy: `sat.game.sound`, chưa có → tắt; AI là triệu phú: `sat.quiz.sound`). Màn hình đang tải:
   `.village-loading[data-loading=loading|failed]`. Phiên `POST /api/dev/session {"role":"HV"}` dùng lại một HV — dừng lượt 018 đang mở
   giữa các ca. TC-010 (AC-3.1) chờ 012 xây S13 → ghi "Bị chặn" tới khi đó.
+- **Đã xây V26-45 (2026-11-05, thành phố):** `[data-village]` thêm `player` (`x`, `z` = tọa độ bản đồ; `sx`, `sy` = điểm trên màn
+  hình; `walking`, `onWalk` = đang đứng trên mặt đi được, `facing` = góc quay, 0 = quay ra phố / về phía người xem), `follow`
+  (góc nhìn đang đi theo), `goal` (đích đi bộ hoặc `null`; `target` vẫn là tâm góc nhìn), `pending` (công trình đang đi tới),
+  `path` (`length` của lộ trình, `grid` = độ dài lộ trình lưới A* để so 1,2 ×), `spawn`, `doors` (`id` → `[x, z, sx, sy]`) và
+  `spots` (điểm màn hình để chạm: `plaza`, `farSidewalk`, `pond` = mặt hồ, `roof` = mái một nhà trang trí). Thuộc tính ghi lại
+  mỗi 150 ms và mỗi lần đổi góc nhìn — chờ tối đa 600 ms trước khi đọc. **Chuột / chạm** vào nhãn hoặc thân công trình = nhân
+  vật đi tới cửa rồi mới hành động; **Enter / Space** trên nhãn = hành động ngay (dùng cách này cho các ca REQ-7 – REQ-10 cần
+  đo thời gian màn hình đang tải). Nút "Về nhân vật" ở cụm nút góc dưới bên phải. Các ca đo thời gian / khung hình (TC-069,
+  TC-073, NFR-2): chạy Chromium có GPU (`--use-angle=d3d11 --ignore-gpu-blocklist` trên Windows) — trình duyệt headless mặc định vẽ
+  bằng CPU chỉ ~3 khung hình/giây. TC-072: `page.route('**/api/game', r => r.abort())` trước khi mở S26.
 
 ## Danh sách test case
 

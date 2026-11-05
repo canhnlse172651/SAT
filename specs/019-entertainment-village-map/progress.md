@@ -39,3 +39,36 @@
     (S22 always sent `true`).
   - 018 entry ACs still name S22 (to be reworded at 018's next spec change).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/app/routes.test.tsx apps/web/src/layouts apps/web/src/styles
+
+## Handoff 2026-11-05 (2) — /module 019, V26-45 city map and walking chibi (implementer)
+- Status: 019 implementing, 21/21 tasks   Branch: develop @ 56d15a3 (+ T021 docs commit)
+- Done this session: 019 re-approved (V26-45) → plan / tasks T015 – T021 / test-cases (77 TC, 68 / 68 AC) appended, then
+  - T015 (test-first) `--city-*` tokens replace `--village-*` (`styles/tokens.test.ts`: hex, village gone, ring / marker 3 : 1).
+  - T016 – T020 `features/village/`: `city-layout.ts` (street grid, plaza, park, §7 building plans with door points, walk grid,
+    A* + smoothing, nearest walkable point), `city-art.ts` (canvas textures, batch builder, houses / shops / furniture / trees,
+    fountain, pond, the six buildings), `city-scene.ts` (DPR ≤ 2, antialias, static soft shadows, 45° / −45° view, walking 011
+    figure with ring, arrow and see-through silhouette, target marker, door walk then act, camera follow, "Về nhân vật",
+    reduced motion jumps, 1 × resolution before stopping on a slow device); `VillageMap` / `VillagePage` wiring (pointer taps
+    walk, Enter / Space act at once and stop the walk, "Lịch sử xu" stops it, default figure line, fit below the measured bar).
+    `village-scene.ts` removed. `features/chibi` unchanged (the `run` pose trots, ticked 1.7 × faster).
+  - T021 DESIGN.md S26 section, "Đã xây V26-45" notes in test-cases.md.
+- Commits: T015 0b29991; **T016 – T020 share one commit (56d15a3)** — layout, art, scene and the map component depend on each
+  other, no green build in between.
+- Evidence (this session):
+  - `run test`: 1727 passed, 1 failed — the pre-existing `packages/shared/src/api/session.test.ts` (another session's uncommitted
+    work, not touched). `run typecheck` clean; `run lint` 0 errors in apps/ packages/ (46 errors only in the untracked
+    `combine-module-test/` of another session); `run build` ok (city chunk 36 kB, 14.6 kB gzip); `run test:e2e` 10 passed.
+  - Chromium with GPU on the hermetic server (scratch scripts): city walk 27 / 27 checks at 360×640, 390×844, 1280×720,
+    1920×1080 — 6 names + chibi in the fitted view, no overlap, clear of the bar and the buttons; tap → walking + goal, 0 samples
+    off the walkable surface, stops at the goal, path ≤ 1.2 × grid; pond tap → walkable point; name tap → walk (pending +
+    highlight) → loading → S27; back → at the runner door facing the street, focus on its name; at the door → loading at once;
+    plaza → farthest door 5.0 s; re-target Store → quiz opens only the quiz lobby; "Lịch sử xu" stops the walk, Store never
+    opens; Enter on "Cửa hàng" → S24 at once, back → at its door; "Về nhân vật" centres; follow keeps ≥ 20 % from the edges;
+    a drag pans without walking and stops following. Old S26 / S27 walk (Enter instead of clicks) all pass at the 4 sizes;
+    2D + reduced motion pass (no "Về nhân vật" in 2D; reduced: chibi at the goal at once). Default figure: line ≥ 3 s, walk OK.
+    60 fps at 1280×720 on Intel UHD 630; headless software rendering ~3 fps (timing cases need the GPU flags, see test-cases).
+- Next: `/test-module 019` trong phiên mới (agent QA, Playwright MCP); then `/module 020` (online city, chat — needs a
+  real-time transport ADR and dependency).
+- Blockers / questions: AC-3.1 still waits for 012's S13 (TC-010 "Bị chặn"). 011 spec still says only classmates see a chibi
+  (recorded in 020 §10).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles apps/web/src/app/routes.test.tsx

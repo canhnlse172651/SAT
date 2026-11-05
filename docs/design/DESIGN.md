@@ -260,30 +260,45 @@ it with a plain "Bỏ qua" chip after the "Sai" words.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description. (019 replaces S22 by S26; the entry is now the "AI là triệu phú" building on the map.)
 
-### S26 "Giải trí" village map and S27 lobby (019, V26-44, 2026-11-05)
+### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45, 2026-11-05)
 
 HV tab "Giải trí" (folded-map icon `map`) right after "Tự học". **S26** is full window (focus mode, no cart icon), a WebGL
-canvas cleared to `--village-sky`: an orthographic 52° bird's-eye view of a chibi low-poly village
-drawn from primitives (flat-shaded Lambert, colours from `--village-*`): a large grass ground, a blue river along the
-long axis (`--village-water`, gently shimmering) with `--village-stone` pebble banks and three wooden bridges, cream
-`--village-path` ribbons joining the buildings, pine / round / orange autumn trees (instanced), red-roof huts, raised grass
-tiles with `--village-soil` sides, pastel mountains with snow caps on the horizon. The six §7 buildings zig-zag along
-both banks: runner = cream track with a red arch and waving flags; AI là triệu phú = navy studio with a cyan roof, a
-gold-framed purple board and blinking lamps; Cửa hàng = wooden stall with a red / cream striped awning and a gold sign;
-"Sắp ra mắt" = a stone tower with a purple roof, a small castle on a grass tile, a house on a high tile with a ladder —
-each with a gold lock. Phones in portrait turn the camera 90° so the river runs down the screen and the names
-alternate left / right. Each building's **floating name** is a DOM pill button over its top (`--surface`, 2 px
-`--border-strong`, 14 px bold, ≥ 44 px, a small tail; lock icon and `--text-2` on "Sắp ra mắt"; a `--warn-soft`
-"Đang chơi dở" chip) — these pills, in §7 order, are the keyboard / screen-reader list (arrows move). Hover or focus
-lights a `--village-glow` ring under the building. Bar over the map: white "Quay lại" and title pill left; balance pill
-"{n} xu" and outline "Lịch sử xu" right (stacked on phones). Bottom right: round 48 px "Phóng to" / "Thu nhỏ". "Sắp ra
-mắt" line: an `--ink` toast under the pill for 3 s. Loading screen: full-window `--village-sky`, a 56 px `--brand`
-spinner and "Đang tải {tên}…"; failure line with "Thử lại" / "Quay lại bản đồ". 2D: the same bar, a `--warn-soft` note
-and a grid of white cards (small SVG of the building, name, description) on a sky → grass gradient.
+canvas cleared to `--city-sky`, drawn at the device pixel ratio (≤ 2) with antialiasing and soft shadows: an orthographic
+55° view turned 45° (−45° on portrait phones, so the band of buildings runs down the screen) of a cosy chibi town drawn
+from primitives — Lambert materials tinted from `--city-*` over canvas-drawn grey patterns (cobbles, paving slabs, roof
+tiles, grass speckles). Streets on a 10-unit grid: `--city-cobble` carriageways between raised `--city-kerb` slabs paved
+in `--city-paving`, `--city-crossing` zebra crossings at every core crossing. The plaza at the centre is a disc of
+`--city-cobble-2` with a stone rim, a three-tier stone fountain (`--city-water`, falling `--city-water-2` drops), four
+benches facing it with a lamp behind each, flower beds in the corners; the park south-east of it has a round pond with a
+stone rim and lily pads, a paved ring path with spokes, hedges, flower beds, trees and benches. Every other block holds
+two rows of houses and shops: `--city-wall-1…5` walls on a stone plinth with timber corner posts, gable roofs in
+`--city-roof-1…4` (ridge along or across the street, a round gable window), white-framed `--city-glass` windows with
+sills, shutters and flower boxes, `--city-door` doors with a step, striped `--shop-awning` awnings with a sign over a
+display window, chimneys, balconies; backyard trees, some garden blocks, a meadow with trees around the town. Black lamps
+with a glowing `--city-lamp` lantern and tree planters line the sidewalks. The six §7 buildings stand on the north side of
+a street, door to the street: runner = white sports hall with a blue barrel roof, a red entrance arch, flags and a red
+running track at its side; AI là triệu phú = navy studio, cyan cornice, gold-framed purple board, running bulbs, glass
+doors, roof spotlights; Cửa hàng = peach shop with a red tiled roof, striped awning, a display window with outfits and a
+round gold cart sign; "Sắp ra mắt" = an ochre corner house with a purple roof and turret, a building under construction
+with scaffolding, a crane and a striped fence, a closed shop with a rolling shutter — each with a gold lock.
+
+**The HV's chibi** (011 figure at 0.72 ×) stands on the plaza (or at the door it came back to) with a `--city-ring` ring
+and a soft round shadow under its feet and a small `--city-ring` arrow above its head; where a house hides it, a flat
+`--city-ring` silhouette shows through. A tap shows a pulsing `--city-marker` ring at the target and the chibi trots there
+(run pose, 4.6 units / s) along the streets; a tap on a building lights its `--city-glow` ring while the chibi walks to
+the door, turns to it, then the building acts. Each building's **floating name** is a DOM pill button over its top
+(`--surface`, 2 px `--border-strong`, 14 px bold, ≥ 44 px, a small tail; lock icon and `--text-2` on "Sắp ra mắt"; a
+`--warn-soft` "Đang chơi dở" chip) — these pills, in §7 order, are the keyboard / screen-reader list (arrows move, Enter /
+Space act at once, no walk). Bar over the map: white "Quay lại" and title pill left; balance pill "{n} xu" and outline
+"Lịch sử xu" right (stacked on phones; the fit keeps the town below the bar's measured height). Bottom right: round 48 px
+"Phóng to" / "Thu nhỏ" / "Về nhân vật" (user icon). "Sắp ra mắt" line and the default-figure line: an `--ink` toast.
+Loading screen: full-window `--city-sky`, a 56 px `--brand` spinner and "Đang tải {tên}…"; failure line with "Thử lại" /
+"Quay lại bản đồ". 2D: the same bar, a `--warn-soft` note and a grid of white cards (small SVG of the building, name,
+description) on a sky → grass gradient — no chibi, no "Về nhân vật".
 
 **S27** (full window): phones — the figure on top (40 dvh, 30 dvh when ≤ 700 px tall), the panel below with "Vào chơi"
 sticky at its bottom; from 1024 px two equal columns. Figure side: the HV's chibi (017 `ChibiStage`, idle, no paper card)
-standing on a `--village-grass` ground under `--village-sky`; without 3D a flat SVG of the figure. Panel: name in
+standing on a `--city-grass` ground under `--city-sky`; without 3D a flat SVG of the figure. Panel: name in
 `--font-display` 24 px (focused), description `--text-2`, `--brand-wash` balance pill; runner: "Hôm nay", "Kỷ lục",
 ghost "Cách chơi", fieldset "Cài đặt" with "Cấp HSK", "Chế độ chơi" as two pill radios ("3D" / "Chế độ đơn giản",
 `--primary-wash` when chosen, greyed when off) and the "Âm thanh" switch; AI là triệu phú: a `--warn-soft` "Bạn có một
