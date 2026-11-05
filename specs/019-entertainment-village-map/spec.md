@@ -2,13 +2,13 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ thành phố 3D và sảnh chờ
-status: implementing
+status: clarified
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
 updated: 2026-11-05
-approved_by: canh
-approved_at: 2026-11-05
-reopened_reason: V26-45: city streets map and walking chibi
+approved_by:
+approved_at:
+reopened_reason: V26-47: map feedback — central park, varied house styles, games in one Khu trò chơi lot
 ---
 
 # Entertainment City Map and Game Lobbies (Giải trí — bản đồ thành phố 3D và sảnh chờ)
@@ -33,10 +33,24 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
+> **Cập nhật 2026-11-05 (V26-47 — góp ý về bản đồ đã dựng theo V26-45, theo người dùng):** (1) giữa thị trấn là **một
+> công viên trung tâm** rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, lớn hơn rõ rệt mọi ô phố hay lô đất khác:
+> hàng rào thấp có lối vào giữa mỗi cạnh, quảng trường có đài phun nước nhiều tầng ở chính giữa (vẫn là điểm xuất phát),
+> lối đi lát đá, bãi cỏ, nhiều cây ba loại, bồn hoa, hồ viền đá có hoa súng và cầu gỗ, chòi nghỉ mát, ghế băng, đèn — thay
+> "quảng trường có đài phun nước" và "công viên nhỏ có hồ" của V26-45. (2) **Nhà trang trí có ít nhất 8 kiểu khác nhau**
+> (mặt bằng, số tầng, kiểu mái, tường, cửa sổ, ban công), trải khắp thị trấn, hai nhà liền nhau không cùng kiểu; mái
+> ngói hoặc mái bằng có lan can. (3) Năm công trình trò chơi và "Sắp ra mắt" **đứng chung một lô đất "Khu trò chơi"**
+> phía bắc công viên, bên kia đường, có sân lát gạch, hàng rào thấp nhiều màu và **cổng vòm mang biển hiệu "Khu trò chơi"**
+> quay về công viên; Cửa hàng không phải trò chơi nên là cửa hiệu trên cùng con phố, ngay phía tây lô. (4) Khi tên lơ
+> lửng của các công trình gần nhau sẽ chồng lên nhau, tên được nâng cao dần, vẫn ở thẳng phía trên công trình của mình
+> (AC-4.6 mới). Sửa §1, §4 (US-1, US-8), AC-4.1, AC-4.2, AC-11.5, AC-12.2, AC-12.4; thêm AC-4.6; §7, §8, §10 – §12 cập
+> nhật. Không đánh số lại, không AC nào bị bỏ. §12 Session 2026-11-05 (V26-47).
+>
 > **Cập nhật 2026-11-05 (V26-45 — bản đồ phố phường và nhân vật đi bộ, theo người dùng):** bản đồ S26 đổi từ ngôi làng
 > (sông suối, rừng cây, đảo cỏ) sang **một thị trấn 3D theo phong cách đường phố**, đẹp, sắc nét và chi tiết: lưới phố
 > lát đá có vỉa hè, quảng trường có đài phun nước ở giữa, các dãy nhà và cửa hiệu mái ngói, đèn đường, ghế băng, cây, bồn
-> hoa, hàng rào cây, một công viên nhỏ có hồ. 6 công trình của §7 là **các tòa nhà đứng dọc các con phố**, cửa quay ra
+> hoa, hàng rào cây, một công viên nhỏ có hồ *(quảng trường, công viên và vị trí công trình được thay bởi V26-47 ở trên)*.
+> 6 công trình của §7 là **các tòa nhà đứng dọc các con phố**, cửa quay ra
 > phố. **Nhân vật chibi của chính HV** (011) đứng trong thành phố; HV nhấp / chạm một điểm trên phố để **nhân vật đi bộ
 > tới đó** theo các con đường, nhấp / chạm một tòa nhà để nhân vật đi tới cửa rồi mới thực hiện hành động của tòa nhà; góc
 > nhìn đi theo nhân vật. Sửa §1 – §4, AC-2.5, AC-4.1 – AC-4.3, AC-5.4, AC-5.5, AC-11.1, AC-11.3, AC-11.5, NFR-2, NFR-7;
@@ -51,11 +65,13 @@ chơi sau này.
 
 Module 019 thêm mục **"Giải trí"** vào thanh tab (thanh điều hướng) của HV. Chọn mục này mở **S26 "Giải trí"** toàn cửa
 sổ (không thanh tab / thanh bên, nút "Quay lại"): một **bản đồ 3D hình thị trấn theo phong cách đường phố**, nhìn chéo
-từ trên xuống, sắc nét và chi tiết — đường phố lát đá có vỉa hè và vạch qua đường, quảng trường có đài phun nước, nhà và
-cửa hiệu mái ngói có cửa sổ, cửa ra vào, mái hiên, ống khói, biển hiệu, đèn đường, ghế băng, cây, bồn hoa, công viên nhỏ
-có hồ. Dọc các con phố là các **công trình** — tòa nhà mang **tên lơ lửng phía trên**: trò chạy (017), "AI là triệu
-phú" (018), **Cửa hàng** (017 — mở thẳng S24) và vài tòa nhà khóa **"Sắp ra mắt"**. **Nhân vật chibi của HV** (011)
-đứng ở quảng trường; HV nhấp / chạm một điểm trên phố để nhân vật **đi bộ tới đó** theo các con đường, nhấp / chạm một
+từ trên xuống, sắc nét và chi tiết — đường phố lát đá có vỉa hè và vạch qua đường bao quanh **một công viên trung tâm
+rộng** (quảng trường có đài phun nước ở giữa, lối đi, bãi cỏ, nhiều cây, bồn hoa, hồ có cầu gỗ, chòi nghỉ mát), nhà và
+cửa hiệu **nhiều kiểu khác nhau** trải khắp thị trấn với cửa sổ, cửa ra vào, mái hiên, ống khói, biển hiệu, ban công,
+đèn đường, ghế băng, cây, bồn hoa. Các **công trình** là tòa nhà mang **tên lơ lửng phía trên**: trò chạy (017), "AI là
+triệu phú" (018) và vài tòa nhà khóa **"Sắp ra mắt"** đứng chung trong lô đất **Khu trò chơi** có cổng mang biển hiệu,
+đối diện công viên; **Cửa hàng** (017 — mở thẳng S24) là cửa hiệu ngay cạnh lô. **Nhân vật chibi của HV** (011)
+đứng ở quảng trường giữa công viên; HV nhấp / chạm một điểm trên phố để nhân vật **đi bộ tới đó** theo các con đường, nhấp / chạm một
 tòa nhà để nhân vật đi tới cửa rồi vào; góc nhìn đi theo nhân vật, HV vẫn kéo để nhìn quanh và chụm / cuộn để phóng to
 thu nhỏ; danh sách tương đương dùng được bằng bàn phím và trình đọc màn hình (mở tòa nhà ngay, không cần đi). Góc bản đồ
 có **số dư xu** và **"Lịch sử xu"** (017). Chọn một trò chơi hiển thị **màn hình đang tải** kèm tên trò chơi rồi mở
@@ -97,9 +113,11 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   chơi, để tìm và chọn trò chơi một cách vui hơn.
   - Why this priority: là lối vào mới của mọi trò chơi; thiếu nó các trò chơi không còn lối vào (S22 bị thay).
   - Independent test: HV Trần Minh Anh (500 xu) chạm "Giải trí" → S26 toàn cửa sổ, không có thanh tab; thấy thị trấn có
-    đường phố lát đá, quảng trường có đài phun nước, nhà mái ngói, đèn đường, cây, công viên có hồ; các tòa nhà "Chạy cùng
-    chibi", "AI là triệu phú", "Cửa hàng" và 3 tòa nhà "Sắp ra mắt" đứng dọc phố, tên lơ lửng trên từng tòa; nhân vật của
-    Minh Anh đứng ở quảng trường; góc trên bên phải "500 xu" và "Lịch sử xu"; "Quay lại" → về màn hình trước.
+    đường phố lát đá, ở giữa là công viên trung tâm rộng nhất bản đồ (quảng trường có đài phun nước, hồ có cầu gỗ, chòi
+    nghỉ mát, nhiều cây, bồn hoa), nhà nhiều kiểu khác nhau khắp các dãy phố, đèn đường; phía bắc công viên là lô "Khu
+    trò chơi" có cổng biển hiệu, trong đó các tòa nhà "Chạy cùng chibi", "AI là triệu phú" và 3 tòa nhà "Sắp ra mắt";
+    "Cửa hàng" là cửa hiệu ngay phía tây lô; tên lơ lửng trên từng tòa, không tên nào đè lên tên khác; nhân vật của Minh
+    Anh đứng ở quảng trường giữa công viên; góc trên bên phải "500 xu" và "Lịch sử xu"; "Quay lại" → về màn hình trước.
 - US-2 (P1): Là HV, tôi muốn chọn một trò chơi trên bản đồ, thấy màn hình đang tải rồi vào sảnh chờ có nhân vật của tôi,
   chỉnh cài đặt và bấm "Vào chơi", để bắt đầu chơi đúng cách tôi muốn.
   - Why this priority: lõi của yêu cầu; nối bản đồ với trò chơi.
@@ -134,10 +152,11 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - US-8 (P1): Là HV, tôi muốn nhấp / chạm một chỗ trên đường để nhân vật chibi của tôi đi bộ tới đó, và nhấp / chạm một tòa
   nhà để nhân vật đi tới cửa rồi vào, để thành phố có cảm giác như một trò chơi thật (V26-45).
   - Why this priority: lõi của V26-45; chọn tòa nhà nay đi qua bước đi tới cửa; nền cho thành phố trực tuyến (020).
-  - Independent test: S26 → nhân vật của Minh Anh đứng ở quảng trường; chạm vỉa hè trước "Cửa hàng" → dấu đích hiện,
-    nhân vật bước đi theo vỉa hè, vòng qua đài phun nước, dừng ở dấu; chạm mặt hồ → nhân vật đi tới lối đi ven hồ gần
-    nhất; đang đi chạm chỗ khác → đổi hướng ngay; chạm "AI là triệu phú" → nhân vật đi tới cửa rồi "Đang tải AI là triệu
-    phú…"; "Quay lại bản đồ" → nhân vật đứng trước cửa "AI là triệu phú".
+  - Independent test: S26 → nhân vật của Minh Anh đứng ở quảng trường giữa công viên; chạm vỉa hè trước "Cửa hàng" →
+    dấu đích hiện, nhân vật vòng qua đài phun nước, theo lối đi ra lối vào phía bắc của công viên, sang đường, dừng ở dấu;
+    chạm mặt hồ → nhân vật đi tới lối đi ven hồ hoặc cầu gỗ gần nhất; chạm chòi nghỉ mát → đi tới lối đi gần nhất; đang đi
+    chạm chỗ khác → đổi hướng ngay; chạm "AI là triệu phú" → nhân vật đi tới cửa của tòa nhà đó trong Khu trò chơi rồi
+    "Đang tải AI là triệu phú…"; "Quay lại bản đồ" → nhân vật đứng trước cửa "AI là triệu phú".
 
 ## 5. Functional Requirements
 
@@ -170,13 +189,14 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-4: City map — Bản đồ thành phố (S26)
 
-<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố -->
+<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố · Sửa 2026-11-05 (V26-47): AC-4.1 công viên trung tâm, nhà nhiều kiểu, Khu trò chơi; AC-4.2 công trình trong Khu trò chơi, Cửa hàng ngoài lô; thêm AC-4.6 tên lơ lửng không chồng nhau -->
 
-- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường, quảng trường có đài phun nước ở giữa, nhà và cửa hiệu mái ngói, đèn đường, ghế băng, cây, bồn hoa, hàng rào cây và một công viên nhỏ có hồ — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và không có sông, suối, rừng cây hay đảo cỏ nổi.
-- AC-4.2: THE SYSTEM SHALL hiển thị mỗi công trình của bảng "Công trình trên bản đồ" (§7) đúng một lần, là một tòa nhà đứng dọc một con phố với cửa ra vào quay ra phố, ở cùng một vị trí trên bản đồ cho mọi HV và mọi workspace, với tên của công trình lơ lửng ngay phía trên nó.
+- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường; ở giữa thị trấn một công viên trung tâm rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, có quảng trường với đài phun nước ở chính giữa, lối đi lát đá, bãi cỏ, cây, bồn hoa, hồ có cầu gỗ và chòi nghỉ mát; lô Khu trò chơi có cổng vòm mang biển hiệu (§7); nhà trang trí thuộc ít nhất 8 kiểu khác nhau trải khắp thị trấn; đèn đường, ghế băng và hàng rào cây — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và không có sông, suối, rừng cây hay đảo cỏ nổi.
+- AC-4.2: THE SYSTEM SHALL hiển thị mỗi công trình của bảng "Công trình trên bản đồ" (§7) đúng một lần, là một tòa nhà ở cùng một vị trí trên bản đồ cho mọi HV và mọi workspace — các công trình trò chơi và "Sắp ra mắt" (#1, #2, #4 – #6) đứng chung trong lô Khu trò chơi (§7) với cửa ra vào quay ra sân của lô hoặc ra phố, công trình "Cửa hàng" (#3) là một cửa hiệu bên ngoài lô đó với cửa ra vào quay ra phố — với tên của công trình lơ lửng ngay phía trên nó.
 - AC-4.3: WHEN S26 mở THE SYSTEM SHALL hiển thị bản đồ ở góc nhìn ban đầu trong đó mọi công trình, tên của chúng và nhân vật của HV (REQ-12) nằm trọn trong cửa sổ mà không cần kéo hay phóng to.
 - AC-4.4: WHILE HV có một lượt AI là triệu phú đang diễn ra (018) THE SYSTEM SHALL hiển thị nhãn "Đang chơi dở" cạnh tên lơ lửng của công trình "AI là triệu phú" trên S26.
 - AC-4.5: WHILE HV đang chọn (di chuột qua trên máy tính) hoặc đặt tiêu điểm vào một công trình THE SYSTEM SHALL làm nổi bật công trình đó bằng một viền hoặc vầng sáng nhìn thấy được.
+- AC-4.6: IF ở góc nhìn hiện tại tên lơ lửng của một công trình sẽ chồng lên tên lơ lửng của một công trình khác THEN THE SYSTEM SHALL nâng tên của công trình đứng sau theo thứ tự của bảng "Công trình trên bản đồ" (§7) lên cao hơn cho tới khi không còn chồng, giữ tên đó thẳng phía trên công trình của nó và nối với công trình bằng một đường dọc mảnh, để không hai tên lơ lửng nào chồng lên nhau.
 
 ### REQ-5: Map navigation — Kéo, phóng to, thu nhỏ và chọn công trình
 
@@ -241,23 +261,24 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-11: Accessibility and fallbacks — Danh sách tương đương, bản 2D và giảm chuyển động
 
-<!-- Story: US-7 · Priority: P2 · Screens: S26, S27 · Sửa 2026-11-05 (V26-45): AC-11.1, AC-11.3, AC-11.5 -->
+<!-- Story: US-7 · Priority: P2 · Screens: S26, S27 · Sửa 2026-11-05 (V26-45): AC-11.1, AC-11.3, AC-11.5 · Sửa 2026-11-05 (V26-47): AC-11.5 thêm cờ, vòng quay ngựa gỗ -->
 
 - AC-11.1: THE SYSTEM SHALL cung cấp trên S26 một danh sách tương đương với bản đồ, cùng các công trình và thứ tự của bảng "Công trình trên bản đồ" (§7), trong đó mỗi công trình là một mục chọn được bằng bàn phím (Tab, phím mũi tên, Enter, Space) có tên đọc được gồm tên công trình, mô tả ngắn và nhãn "Sắp ra mắt" hoặc "Đang chơi dở" (nếu có), và chọn một mục thực hiện ngay hành động của công trình đó mà không cần nhân vật của HV đi tới công trình.
 - AC-11.2: WHILE một mục của danh sách tương đương có tiêu điểm bàn phím THE SYSTEM SHALL làm nổi bật công trình tương ứng theo AC-4.5 và dịch bản đồ (nếu cần) để công trình đó nằm trọn trong cửa sổ.
 - AC-11.3: IF thiết bị không hiển thị được hình 3D, hoặc bản đồ 3D không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị bản 2D của S26 — tiêu đề, nút "Quay lại", số dư và "Lịch sử xu", dòng "Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được đầy đủ." và lưới thẻ các công trình (hình công trình, tên, mô tả ngắn, nhãn) theo thứ tự của §7 — trong đó chọn một thẻ thực hiện ngay hành động của công trình theo REQ-7, không có nhân vật đi bộ hay nút "Về nhân vật".
 - AC-11.4: IF thiết bị không hiển thị được hình 3D, hoặc nhân vật 3D của sảnh chờ không tải được THEN THE SYSTEM SHALL hiển thị trong vùng nhân vật của S27 hình 2D tĩnh của nhân vật HV và giữ mọi chức năng của sảnh chờ.
-- AC-11.5: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị bản đồ và sảnh chờ không có chuyển động liên tục (nước, cây, công trình đứng yên, nhân vật đứng yên không có chuyển động chờ), đặt nhân vật của HV ngay tại điểm đích không có hoạt ảnh bước đi, chuyển góc nhìn không có hiệu ứng trượt, chuyển giữa S26, màn hình đang tải và S27 không có hoạt ảnh, và vẫn cho kéo, phóng to thu nhỏ, chạm đích và chọn công trình.
+- AC-11.5: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị bản đồ và sảnh chờ không có chuyển động liên tục (nước, cây, cờ, vòng quay ngựa gỗ, công trình đứng yên, nhân vật đứng yên không có chuyển động chờ), đặt nhân vật của HV ngay tại điểm đích không có hoạt ảnh bước đi, chuyển góc nhìn không có hiệu ứng trượt, chuyển giữa S26, màn hình đang tải và S27 không có hoạt ảnh, và vẫn cho kéo, phóng to thu nhỏ, chạm đích và chọn công trình.
 - AC-11.6: IF bản đồ 3D hoặc nhân vật 3D của sảnh chờ chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục như AC-11.5 cho tới khi HV rời màn hình đó, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
 
 ### REQ-12: Walking chibi — Nhân vật của HV đi bộ trên phố (S26)
 
-<!-- Story: US-8 · Priority: P1 (AC-12.9, AC-12.10: P2) · Screens: S26, S27, S24, S10 (011) · Thêm 2026-11-05 (V26-45) -->
+<!-- Story: US-8 · Priority: P1 (AC-12.9, AC-12.10: P2) · Screens: S26, S27, S24, S10 (011) · Thêm 2026-11-05 (V26-45) · Sửa 2026-11-05 (V26-47): AC-12.2 quảng trường của công viên trung tâm, quay lưng về cửa; AC-12.4 chòi, vòng quay, cầu gỗ -->
+
 
 - AC-12.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trên bản đồ nhân vật chibi 3D của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) đứng trên mặt đi được (§7), lặp chuyển động chờ khi không đi, kèm một vòng đánh dấu dưới chân để phân biệt với mọi nhân vật khác.
-- AC-12.2: WHEN S26 mở THE SYSTEM SHALL đặt nhân vật của HV ở điểm xuất phát giữa quảng trường (§7), trừ khi S26 mở do HV quay lại từ sảnh chờ S27 hoặc từ S24 đã mở bằng công trình "Cửa hàng", khi đó đặt nhân vật đứng tại điểm trước cửa của công trình đó, quay mặt ra phố.
+- AC-12.2: WHEN S26 mở THE SYSTEM SHALL đặt nhân vật của HV ở điểm xuất phát giữa quảng trường của công viên trung tâm (§7), trừ khi S26 mở do HV quay lại từ sảnh chờ S27 hoặc từ S24 đã mở bằng công trình "Cửa hàng", khi đó đặt nhân vật đứng tại điểm trước cửa của công trình đó, quay lưng về phía cửa.
 - AC-12.3: WHEN HV chạm hoặc nhấp một điểm của mặt đi được (§7) mà không kéo quá 10 px THE SYSTEM SHALL hiển thị một dấu đích tại điểm đó và cho nhân vật của HV đi bộ tới đó theo AC-12.4 với hoạt ảnh bước đi, quay mặt theo hướng đi, ở tốc độ của AC-12.7, rồi dừng đứng tại điểm đích và bỏ dấu đích.
-- AC-12.4: THE SYSTEM SHALL cho nhân vật của HV chỉ đi trên mặt đi được (§7), theo lộ trình không xuyên qua hay đi lên tòa nhà, nước, bãi cỏ, bồn hoa, hàng rào cây, cây, cột đèn hay ghế băng và không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được giữa hai điểm.
+- AC-12.4: THE SYSTEM SHALL cho nhân vật của HV chỉ đi trên mặt đi được (§7), theo lộ trình không xuyên qua hay đi lên tòa nhà, chòi nghỉ mát, vòng quay ngựa gỗ, mặt nước (chỉ qua hồ bằng cầu gỗ), bãi cỏ, bồn hoa, hàng rào cây hay hàng rào, cây, cột đèn hay ghế băng và không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được giữa hai điểm.
 - AC-12.5: IF HV chạm hoặc nhấp (không kéo quá 10 px) một điểm không thuộc mặt đi được và không thuộc công trình nào của §7 — nhà trang trí, nước, bãi cỏ, cây hay vật trang trí khác — THEN THE SYSTEM SHALL đặt dấu đích tại điểm của mặt đi được gần điểm đã chạm nhất và cho nhân vật đi tới đó theo AC-12.3.
 - AC-12.6: WHEN HV chạm hoặc nhấp một công trình của §7 mà không kéo quá 10 px THE SYSTEM SHALL đặt dấu đích tại điểm trước cửa của công trình (§7), làm nổi bật công trình theo AC-4.5 trong lúc nhân vật đi tới đó theo AC-12.3, quay nhân vật về phía cửa và thực hiện hành động của công trình theo §7 (REQ-7) ngay khi nhân vật tới nơi, hoặc thực hiện ngay khi nhân vật đã đứng tại điểm trước cửa của công trình đó.
 - AC-12.7: THE SYSTEM SHALL cho nhân vật đi với tốc độ không đổi sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của công trình xa nhất trong §7 mất từ 3 đến 8 giây.
@@ -288,37 +309,69 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ## 7. Key Entities
 
-- **Công trình trên bản đồ** — một tòa nhà ở vị trí cố định dọc một con phố của bản đồ thành phố, cửa ra vào quay ra phố
-  (giống nhau cho mọi HV và workspace, không ai sửa được trong ứng dụng): tên lơ lửng, mô tả ngắn, loại (trò chơi / Cửa
-  hàng / sắp ra mắt), hành động khi chọn, **điểm trước cửa** (một điểm của mặt đi được ngay trước cửa — đích của nhân vật
-  theo AC-12.6, chỗ nhân vật đứng khi quay lại theo AC-12.2). Không lưu dữ liệu riêng của HV.
-- **Bảng "Công trình trên bản đồ" (nguyên văn — AC-4.2, AC-5.4, AC-8.1, AC-11.1)** — thứ tự = thứ tự của danh sách
-  tương đương và bản 2D; hình gợi ý chỉ để định hướng thiết kế, không phải tiêu chí kiểm thử:
+- **Công trình trên bản đồ** — một tòa nhà ở vị trí cố định của bản đồ thành phố (giống nhau cho mọi HV và workspace,
+  không ai sửa được trong ứng dụng). Từ V26-47: các công trình trò chơi và "Sắp ra mắt" (#1, #2, #4 – #6) đứng chung
+  trong lô **Khu trò chơi**, cửa ra vào quay ra sân của lô hoặc ra phố; **Cửa hàng** (#3) không phải trò chơi nên là một
+  cửa hiệu bên ngoài lô, trên con phố giữa công viên trung tâm và Khu trò chơi, ngay phía tây lô, cửa quay ra phố. Thuộc
+  tính: tên lơ lửng (thẳng phía trên tòa nhà, nâng cao hơn khi sẽ chồng tên khác — AC-4.6), mô tả ngắn, loại (trò chơi /
+  Cửa hàng / sắp ra mắt), hành động khi chọn, **điểm trước cửa** (một điểm của mặt đi được ngay trước cửa — đích của nhân
+  vật theo AC-12.6, chỗ nhân vật đứng khi quay lại theo AC-12.2). Không lưu dữ liệu riêng của HV.
+- **Bảng "Công trình trên bản đồ" (nguyên văn — AC-4.2, AC-4.6, AC-5.4, AC-8.1, AC-11.1)** — thứ tự = thứ tự của danh
+  sách tương đương, bản 2D và thứ tự nâng tên lơ lửng (AC-4.6); vị trí "trong / ngoài Khu trò chơi" là tiêu chí kiểm thử
+  (AC-4.2), phần còn lại của cột hình gợi ý chỉ để định hướng thiết kế:
 
   | # | Tên lơ lửng | Loại | Mô tả ngắn | Khi chọn | Hình gợi ý |
   |---|-------------|------|------------|----------|------------|
-  | 1 | Chạy cùng chibi | Trò chơi (017, S23) | Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu. | Màn hình đang tải → S27 (REQ-9) | Nhà thi đấu có cổng vòm, cờ và một đoạn đường chạy bên hông |
-  | 2 | AI là triệu phú | Trò chơi (018, S25) | Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3. | Màn hình đang tải → S27 (REQ-10) | Trường quay mái xanh navy, biển đèn trên mặt tiền |
-  | 3 | Cửa hàng | Cửa hàng (017, S24) | Mua trang bị cho nhân vật của bạn bằng xu. | Mở S24 ngay (AC-7.4) | Cửa hiệu mái hiên sọc, tủ kính bày trang bị, biển giỏ hàng |
-  | 4 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." (AC-7.5) | Nhà góc phố mái tím, cửa đóng có ổ khóa |
-  | 5 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Tòa nhà đang xây có giàn giáo, có ổ khóa |
-  | 6 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Cửa hiệu đóng cửa cuốn, có ổ khóa |
+  | 1 | Chạy cùng chibi | Trò chơi (017, S23) | Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu. | Màn hình đang tải → S27 (REQ-9) | Trong Khu trò chơi: nhà thi đấu có cổng vòm, cờ và một đoạn đường chạy bên hông |
+  | 2 | AI là triệu phú | Trò chơi (018, S25) | Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3. | Màn hình đang tải → S27 (REQ-10) | Trong Khu trò chơi: trường quay mái xanh navy, biển đèn trên mặt tiền |
+  | 3 | Cửa hàng | Cửa hàng (017, S24) | Mua trang bị cho nhân vật của bạn bằng xu. | Mở S24 ngay (AC-7.4) | Ngoài lô, ngay phía tây Khu trò chơi: cửa hiệu mái hiên sọc, tủ kính bày trang bị, biển giỏ hàng |
+  | 4 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." (AC-7.5) | Trong Khu trò chơi: gian trò chơi mái tím, cửa đóng có ổ khóa |
+  | 5 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Trong Khu trò chơi: gian trò chơi đang xây có giàn giáo, có ổ khóa |
+  | 6 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Trong Khu trò chơi: gian trò chơi đóng cửa cuốn, có ổ khóa |
 
   Tên "AI là triệu phú" là tên tạm của 018 (018 Q-1): khi 018 đổi tên, tên lơ lửng, mô tả và dòng đang tải đổi theo.
-- **Bản đồ thành phố** (V26-45, thay "Bản đồ làng" của V26-44) — cảnh tĩnh dựng bằng hình khối (không tải mô hình 3D từ
-  ngoài), phong cách thị trấn châu Âu ấm cúng kiểu chibi / hoạt hình, nhìn chéo từ trên xuống, giống nhau cho mọi HV và
-  workspace. **Thành phần tối thiểu (AC-4.1):** lưới đường phố lát đá hình chữ thập hoặc ô bàn cờ, có vỉa hè và bó vỉa
-  hai bên và ít nhất 4 vạch qua đường; một quảng trường lát đá ở giữa có đài phun nước nhiều tầng; ít nhất 8 ngôi nhà /
-  cửa hiệu trang trí ngoài 6 công trình, mỗi ngôi có mái ngói, cửa sổ và cửa ra vào, trong số đó có mái hiên, ống khói,
-  biển hiệu và ban công; ít nhất 8 cột đèn đường, 6 ghế băng, 12 cây tán tròn, 4 bồn hoa và hàng rào cây quanh các mảng
-  cỏ; một công viên nhỏ có hồ nước viền đá và lối đi lát đá. Không có sông, suối, rừng cây hay đảo cỏ nổi. Ảnh tham khảo
-  của người dùng (2026-11-05: quảng trường thị trấn isometric — đường lát đá hình chữ thập, đài phun nước, nhà kiểu châu Âu
-  mái ngói đỏ có ống khói, mái hiên, cửa sổ, đèn đường, ghế băng, cây tròn, bồn hoa, hàng rào cây, hồ nhỏ, người đi bộ
-  trên phố) chỉ để định hướng phong cách, không sao chép.
-- **Mặt đi được** — phần bản đồ nhân vật đi lên được: lòng đường, vỉa hè, vạch qua đường, quảng trường (trừ đài phun nước)
-  và lối đi lát đá trong công viên. Không gồm tòa nhà, nước, bãi cỏ, bồn hoa, hàng rào cây, cây, cột đèn, ghế băng. Mọi
-  điểm của mặt đi được nối liền với nhau (không có chỗ bị cô lập) và điểm trước cửa của mỗi công trình nằm trên mặt đi
-  được. **Điểm xuất phát** là một điểm cố định của quảng trường cạnh đài phun nước.
+- **Bản đồ thành phố** (V26-45, thay "Bản đồ làng" của V26-44; bố cục sửa bởi V26-47) — cảnh tĩnh dựng bằng hình khối
+  (không tải mô hình 3D từ ngoài), phong cách thị trấn châu Âu ấm cúng kiểu chibi / hoạt hình, nhìn chéo từ trên xuống,
+  giống nhau cho mọi HV và workspace. **Thành phần tối thiểu (AC-4.1):**
+  - lưới đường phố lát đá dạng ô bàn cờ bao quanh công viên trung tâm, có vỉa hè và bó vỉa hai bên và ít nhất 4 vạch qua
+    đường;
+  - **công viên trung tâm** và **lô Khu trò chơi** với mọi thành phần nêu ở hai mục dưới;
+  - ít nhất 16 ngôi nhà / cửa hiệu trang trí ngoài 6 công trình, thuộc ít nhất 8 **kiểu nhà** khác nhau (mục dưới), mỗi
+    ngôi có mái (mái ngói hoặc mái bằng có lan can), cửa sổ và cửa ra vào, trong số đó có mái hiên, ống khói, biển hiệu
+    và ban công; nhà trải khắp thị trấn — có nhà ở cả bốn phía bắc, nam, đông, tây của công viên —, mỗi ô phố có nhà
+    trang trí có ít nhất 2 kiểu nhà khác nhau và hai nhà liền nhau trong cùng một dãy không bao giờ cùng kiểu;
+  - trên toàn bản đồ (kể cả công viên) ít nhất 8 cột đèn đường, 6 ghế băng và hàng rào cây quanh các mảng cỏ.
+
+  Không có sông, suối, rừng cây hay đảo cỏ nổi. Ảnh tham khảo của người dùng (2026-11-05: quảng trường thị trấn
+  isometric — đường lát đá hình chữ thập, đài phun nước, nhà kiểu châu Âu mái ngói đỏ có ống khói, mái hiên, cửa sổ, đèn
+  đường, ghế băng, cây tròn, bồn hoa, hàng rào cây, hồ nhỏ, người đi bộ trên phố) chỉ để định hướng phong cách, không sao
+  chép.
+- **Ô phố** — phần đất được bao bởi bốn con phố liền nhau của lưới (ô nhỏ nhất của lưới). Diện tích công viên trung tâm
+  và Khu trò chơi đo bằng số ô phố mà chúng chiếm.
+- **Công viên trung tâm** (V26-47, thay "quảng trường lát đá ở giữa" và "công viên nhỏ có hồ" của V26-45) — chiếm 4 ô
+  phố (2 × 2) ở chính giữa thị trấn, không con phố nào cắt qua, diện tích ít nhất gấp 2 lần bất kỳ ô phố hay lô đất nào
+  khác của bản đồ. Viền bằng hàng rào cây thấp hoặc lan can thấp, có một lối vào ở giữa mỗi cạnh (4 lối vào). Bên trong
+  có: quảng trường lát đá ở chính giữa với đài phun nước nhiều tầng; lối đi lát đá nối quảng trường với bốn lối vào và
+  một lối đi tới góc công viên phía Khu trò chơi; bãi cỏ; ít nhất 24 cây thuộc ít nhất 3 loại (tán tròn, lá kim, hoa anh
+  đào); ít nhất 6 bồn hoa; một hồ viền đá có hoa súng và một cây cầu gỗ nhỏ bắc qua hồ, là một đoạn của lối đi; một chòi
+  nghỉ mát; ghế băng và đèn dọc các lối đi.
+- **Khu trò chơi** (V26-47) — một lô đất ở phía bắc công viên trung tâm, bên kia con phố, chiếm 2 ô phố (nhỏ hơn công
+  viên), không con phố nào cắt qua. Có sân lát gạch, hàng rào thấp nhiều màu, **cổng vòm quay về phía công viên mang biển
+  hiệu ghi nguyên văn "Khu trò chơi"**, dây cờ / cờ trang trí và một vòng quay ngựa gỗ nhỏ chỉ để trang trí (không chọn
+  được, không đi lên được). Trong lô là 5 công trình #1, #2, #4, #5, #6 của §7, cửa mỗi công trình quay ra sân hoặc ra
+  phố. Cửa hàng (#3) ở ngoài lô (mục "Công trình trên bản đồ").
+- **Kiểu nhà** (V26-47) — hai nhà trang trí thuộc hai kiểu khác nhau khi khác nhau ở ít nhất 2 trong các đặc điểm: hình
+  và kích thước mặt bằng, số tầng, kiểu mái, màu hoặc chất liệu tường, kiểu cửa sổ, ban công / hiên — trong đó ít nhất 1
+  là mặt bằng, số tầng hoặc kiểu mái (chỉ đổi màu không tạo ra kiểu mới). Gợi ý thiết kế, không phải tiêu chí kiểm thử:
+  nhà hai tầng mái dốc; nhà một tầng mái bốn dốc; nhà phố hẹp ba tầng có ban công; nhà mái bằng có lan can và cây trên
+  sân thượng; nhà có tháp góc mái chóp; nhà gạch có cửa hiệu mái hiên; nhà khung gỗ lộ; biệt thự nhỏ có hiên cột; nhà
+  mái mansard có cửa sổ mái. Vẫn dựng bằng hình khối, không tải mô hình 3D từ ngoài (NFR-1).
+- **Mặt đi được** — phần bản đồ nhân vật đi lên được: lòng đường, vỉa hè, vạch qua đường; trong công viên trung tâm:
+  quảng trường (trừ đài phun nước), các lối đi lát đá, cầu gỗ và bốn lối vào (V26-47); trong Khu trò chơi: sân lát gạch
+  và cổng vòm (V26-47). Không gồm tòa nhà, chòi nghỉ mát, vòng quay ngựa gỗ, nước (trừ cầu gỗ bắc qua), bãi cỏ, bồn hoa,
+  hàng rào cây, hàng rào, cây, cột đèn, ghế băng. Mọi điểm của mặt đi được nối liền với nhau (không có chỗ bị cô lập) và
+  điểm trước cửa của mỗi công trình nằm trên mặt đi được. **Điểm xuất phát** là một điểm cố định của quảng trường giữa
+  công viên trung tâm, cạnh đài phun nước.
 - **Nhân vật trên bản đồ** — nhân vật của HV (011) đứng hoặc đi trên mặt đi được; vị trí, đích và dấu đích chỉ tồn tại
   trong lần mở S26 đó, không lưu ở đâu (AC-12.2); tốc độ đi cố định (AC-12.7).
 - **Sảnh chờ** — trạng thái trước khi vào một trò chơi: trò chơi, cài đặt đang chọn (cấp HSK, chế độ chơi, âm thanh tùy
@@ -356,6 +409,16 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   hồ, bãi cỏ, mái một ngôi nhà trang trí → đi tới điểm đi được gần nhất (AC-12.5); chạm đúng chỗ nhân vật đang đứng → dấu
   đích hiện rồi biến mất, nhân vật không đi. Chạm công trình khi nhân vật đã đứng trước cửa của nó → hành động ngay
   (AC-12.6).
+- **Công viên và Khu trò chơi (V26-47):** chạm cầu gỗ → nhân vật đi lên cầu (mặt đi được); chạm hoa súng, chòi nghỉ mát,
+  bồn hoa hay hàng rào của công viên, vòng quay ngựa gỗ, hàng rào hay biển hiệu của Khu trò chơi → đi tới điểm đi được gần
+  nhất, không mở gì (AC-12.5); từ quảng trường tới phía bên kia hồ → đi theo lối đi hoặc qua cầu, không lội qua nước hay
+  băng qua bãi cỏ (AC-12.4). Chạm vỉa hè trước Cửa hàng → nhân vật ra khỏi công viên qua một lối vào, không trèo qua hàng
+  rào. Chạm sân Khu trò chơi → đi qua cổng vòm hoặc theo phố tới sân, không trèo qua hàng rào của lô.
+- **Tên lơ lửng (V26-47):** ở góc nhìn ban đầu trên điện thoại năm tên trong Khu trò chơi đứng sát nhau → các tên đứng sau
+  theo thứ tự §7 được nâng cao dần, mỗi tên nối với tòa nhà của nó bằng đường dọc mảnh, không tên nào đè lên tên khác
+  hay lên số dư / nút, vẫn nằm trọn trong cửa sổ (AC-4.3, AC-4.6, NFR-4); phóng to tới khi các tên tách nhau → tên về
+  ngay trên tòa nhà (AC-4.2); thu nhỏ hay xoay điện thoại → tính lại theo AC-4.6. Nhãn "Đang chơi dở" đi cùng tên của
+  "AI là triệu phú" khi tên đó được nâng (AC-4.4).
 - Đang đi tới "Cửa hàng" thì chạm "AI là triệu phú": chỉ "AI là triệu phú" được thực hiện khi tới nơi (AC-12.8). Đang đi
   tới một công trình thì mở "Lịch sử xu" hoặc chọn một mục của danh sách tương đương: nhân vật dừng, hành động đang chờ bị
   bỏ (AC-12.9); mục được chọn thực hiện ngay (AC-11.1).
@@ -367,8 +430,9 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   AC-11.3).
 - Không tải được nhân vật đã lưu: S26 dùng nhân vật mặc định cho việc đi bộ và báo một lần (AC-12.10); sảnh chờ vẫn theo
   AC-11.4. HV đổi nhân vật (011) trên thiết bị khác khi đang ở S26: nhân vật mới xuất hiện ở lần mở S26 kế tiếp.
-- Mở lại S26 (từ thanh tab, S13, "Về Trò chơi" sau S23 / S25): nhân vật ở điểm xuất phát giữa quảng trường; quay lại từ
-  sảnh chờ hay Cửa hàng mở bằng công trình: trước cửa công trình đó (AC-12.2). Vị trí không được lưu giữa các lần mở.
+- Mở lại S26 (từ thanh tab, S13, "Về Trò chơi" sau S23 / S25): nhân vật ở điểm xuất phát giữa quảng trường của công
+  viên trung tâm; quay lại từ sảnh chờ hay Cửa hàng mở bằng công trình: trước cửa công trình đó, quay lưng về cửa — với
+  trò chơi là trong Khu trò chơi hoặc trên phố cạnh lô (AC-12.2). Vị trí không được lưu giữa các lần mở.
 
 ## 9. Out of Scope
 
@@ -378,6 +442,9 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   ghế hay đi vào bên trong tòa nhà; người đi đường, xe cộ hay vật nuôi do hệ thống điều khiển.
 - GV hay HV sửa bản đồ, thêm / bớt / di chuyển công trình; mở khóa công trình bằng xu; công trình theo mùa, ngày / đêm,
   thời tiết.
+- (V26-47) Công viên trung tâm, chòi nghỉ mát, hồ, cầu gỗ, vòng quay ngựa gỗ, cổng hay biển hiệu Khu trò chơi là chỗ
+  chọn được hay có hành động riêng (chúng chỉ là cảnh trang trí, cổng và cầu chỉ là mặt đi được); cưỡi vòng quay, đi
+  thuyền, vào chòi; nhà trang trí chọn được hay vào được; HV chọn kiểu nhà hay màu nhà.
 - Nhạc nền hay âm thanh trên bản đồ S26 (âm thanh chỉ là cài đặt của từng trò chơi trong sảnh chờ).
 - Trò chơi mới sau công trình "Sắp ra mắt" (mỗi trò chơi mới là một module riêng); tên hay ngày ra mắt của chúng.
 - Thể lệ, chọn cấp HSK và đặt cược của "AI là triệu phú" trong sảnh chờ (vẫn ở S25 — 018).
@@ -389,7 +456,8 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 Quyết định của stakeholder được dùng: D1, V14-1 / V15 (Tự học chỉ cho HV, riêng tư), V26-25 / V26-28 / V26-33 (017: ví
 xu, Cửa hàng 3D, S22), V26-34 (018), V26-19 / V26-33 (nhân vật 011), **V26-44** (2026-11-04: module 019 — §12),
-**V26-45** (2026-11-05: bản đồ phố phường và nhân vật đi bộ — §12), V26-46 (2026-11-05: module 020 dựa trên S26).
+**V26-45** (2026-11-05: bản đồ phố phường và nhân vật đi bộ — §12), V26-46 (2026-11-05: module 020 dựa trên S26),
+**V26-47** (2026-11-05: công viên trung tâm, nhà nhiều kiểu, lô Khu trò chơi — §12).
 
 Phụ thuộc module:
 
@@ -416,6 +484,10 @@ Phụ thuộc module:
 - **V26-45 không thêm tác động nào lên 017 / 018 / 012** ngoài những gì đã ghi cho V26-44 ở trên: chỉ hình bản đồ, việc
   đi bộ và góc nhìn của S26 đổi; lối vào trò chơi (S26 → đang tải → S27 → "Vào chơi"; Cửa hàng mở thẳng) và câu chữ lối
   vào của 017 / 018 giữ nguyên.
+- **V26-47 cũng không thêm tác động nào lên 017 / 018 / 012 / 020:** chỉ bố cục và hình của S26 đổi (công viên trung
+  tâm, kiểu nhà, Khu trò chơi, cách đặt tên lơ lửng); tên, mô tả, hành động, thứ tự công trình, điểm xuất phát (vẫn giữa
+  quảng trường), tốc độ đi và bản 2D giữ nguyên. Câu chữ của 020 ("ở quảng trường", "vỉa hè trước Cửa hàng", "các tòa
+  nhà trò chơi") vẫn đúng nên không sửa spec 020.
 - **020** "Thành phố trực tuyến" (V26-46) — dựa trên S26 của 019: hiển thị HV khác đang online, trò chuyện riêng, Kênh
   chung; dùng mặt đi được, điểm xuất phát, tốc độ đi và bản 2D của 019. 019 không phụ thuộc 020; khi 020 chưa có, S26 chỉ
   có nhân vật của chính HV.
@@ -426,21 +498,30 @@ Phụ thuộc module:
 - **Trạng thái xây dựng:** 019 đã được xây theo V26-44 (14/14 nhiệm vụ — `progress.md`) rồi được mở lại ngày 2026-11-05
   cho V26-45. Phần không đổi (thanh tab, chuyển hướng S22, thanh trên của S26, số dư, "Lịch sử xu", màn hình đang tải,
   S27, danh sách tương đương, bản 2D, giảm chuyển động) được giữ; cảnh làng được thay bằng cảnh thành phố và thêm nhân
-  vật đi bộ, dấu đích, góc nhìn đi theo, "Về nhân vật". Kế hoạch, nhiệm vụ và `test-cases.md` cần cập nhật sau khi duyệt lại.
+  vật đi bộ, dấu đích, góc nhìn đi theo, "Về nhân vật". Bản V26-45 đã được xây (21/21 nhiệm vụ — `progress.md`) rồi
+  được mở lại cùng ngày cho V26-47: chỉ bố cục cảnh S26 (công viên trung tâm, kiểu nhà, lô Khu trò chơi, vị trí công
+  trình và điểm trước cửa, mặt đi được) và cách đặt tên lơ lửng (AC-4.6) đổi; nhân vật đi bộ, góc nhìn đi theo và mọi
+  phần khác được giữ. Kế hoạch, nhiệm vụ và `test-cases.md` cần cập nhật sau khi duyệt lại.
 - Mã màn hình S26 "Giải trí" và S27 "Sảnh chờ" là hai mã S kế tiếp còn trống (S21 không dùng lại; S22 – S24 thuộc 017,
   S25 thuộc 018). S27 là một màn hình dùng cho mọi trò chơi, nội dung theo trò chơi. Prototype
   `specs/screen-flow-design.html` chưa có S26, S27 — khi lệch, spec này là chuẩn.
 - Bản đồ 3D khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được công trình, nhãn và góc nhìn
   qua danh sách tương đương (AC-11.1) và cách ép bản 2D / giảm chuyển động / thiết bị chậm khi kiểm thử; từ V26-45 thêm
   cách đọc vị trí nhân vật, dấu đích, lộ trình, mặt đi được, điểm trước cửa, độ phân giải vẽ và số thành phần tối thiểu
-  của §7 (AC-4.1, REQ-12, REQ-13, NFR-9), và cách chạm một điểm bản đồ đã biết trước khi kiểm thử.
+  của §7 (AC-4.1, REQ-12, REQ-13, NFR-9), và cách chạm một điểm bản đồ đã biết trước khi kiểm thử; từ V26-47 thêm cách
+  đọc ô phố và diện tích của công viên trung tâm và Khu trò chơi, kiểu nhà và vị trí trong dãy của từng nhà trang trí,
+  công trình nào nằm trong lô Khu trò chơi, chữ trên biển hiệu và vị trí trên màn hình của từng tên lơ lửng (AC-4.1,
+  AC-4.2, AC-4.6).
 
 ## 11. Open Questions
 
 Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
 do ở §12 (tên "Chạy cùng chibi", số công trình "Sắp ra mắt", vị trí mục trên thanh tab, thời gian tối thiểu của màn hình
 đang tải, bản 2D dạng lưới thẻ; từ V26-45: góc nhìn ban đầu thấy toàn bộ, điểm xuất phát, tốc độ đi 3 – 8 giây, quy tắc
-"điểm đi được gần nhất", góc nhìn đi theo, số thành phần tối thiểu của bản đồ, độ phân giải tối đa 2).
+"điểm đi được gần nhất", góc nhìn đi theo, số thành phần tối thiểu của bản đồ, độ phân giải tối đa 2; từ V26-47: kích
+thước 2 × 2 ô phố của công viên và 2 ô phố của Khu trò chơi, vị trí lô phía bắc công viên, Cửa hàng ngoài lô, số kiểu
+nhà và số nhà tối thiểu, định nghĩa "kiểu nhà khác nhau", số cây / bồn hoa của công viên, cách nâng tên lơ lửng theo thứ
+tự §7).
 
 ## 12. Clarifications Log
 
@@ -496,14 +577,14 @@ và V26-46 (020) trong `docs/steering/decisions.md`.
 Quyết định của người dùng (canh, 2026-11-05):
 
 - Q: Tách yêu cầu thế nào? → A: Sửa 019 (bản đồ phố phường + nhân vật của chính HV đi bộ bằng cách nhấp / chạm) là V26-45; phần người chơi khác online theo thời gian thực, trò chuyện riêng khi lại gần và Kênh chung là module mới **020 "Thành phố trực tuyến"** (V26-46) (§9, §10) (source: stakeholder)
-- Q: Phong cách bản đồ? → A: Không còn làng, rừng cây, suối; theo phong cách đường phố — các con đường, các tòa nhà công trình nằm dọc các con đường; 3D đẹp, nét, chi tiết, theo tinh thần ảnh tham khảo (AC-4.1, AC-4.2, §7, NFR-9) (source: stakeholder)
+- Q: Phong cách bản đồ? → A: Không còn làng, rừng cây, suối; theo phong cách đường phố — các con đường, các tòa nhà công trình nằm dọc các con đường; 3D đẹp, nét, chi tiết, theo tinh thần ảnh tham khảo (AC-4.1, AC-4.2, §7, NFR-9) (source: stakeholder) — *"nằm dọc các con đường" thay bởi V26-47: các trò chơi đứng chung trong lô Khu trò chơi, Cửa hàng ngoài lô; quảng trường và công viên nhỏ thay bởi công viên trung tâm*
 - Q: Nhân vật? → A: Nhân vật chibi của HV đứng trong thành phố; nhấp chuột / chạm để nhân vật di chuyển trên các con đường (REQ-12) (source: stakeholder)
 
 Giả định (người duyệt có thể sửa khi duyệt):
 
 - Q: Góc nhìn khi mở S26? → A: Giữ góc nhìn ban đầu thấy mọi công trình, tên và nhân vật của HV (AC-4.3); khi HV phóng to, góc nhìn đi theo nhân vật lúc đi (REQ-13); giới hạn phóng to 1× – 3× giữ nguyên (AC-5.2) (source: assumption — giữ AC đã xây và đã kiểm, mọi tòa nhà thấy được ngay; thay đổi tối thiểu)
-- Q: Nhân vật xuất hiện ở đâu? → A: Ở điểm xuất phát giữa quảng trường cạnh đài phun nước; khi quay lại từ sảnh chờ S27 hoặc từ Cửa hàng mở bằng công trình thì đứng trước cửa công trình đó; vị trí không lưu giữa các lần mở (AC-12.2, §7, §9) (source: assumption — theo mô tả của orchestrator; không thêm dữ liệu lưu cho 019)
-- Q: Đi trên đâu? → A: Mặt đi được = lòng đường, vỉa hè, vạch qua đường, quảng trường (trừ đài phun nước), lối đi lát đá trong công viên; không đi qua nhà, nước, bãi cỏ, bồn hoa, hàng rào cây, cây, cột đèn, ghế; lộ trình ≤ 1,2 lần lộ trình ngắn nhất (AC-12.4, §7) (source: assumption — như ảnh tham khảo, người đi trên đường lát đá; con số để kiểm thử được "đi theo đường")
+- Q: Nhân vật xuất hiện ở đâu? → A: Ở điểm xuất phát giữa quảng trường cạnh đài phun nước; khi quay lại từ sảnh chờ S27 hoặc từ Cửa hàng mở bằng công trình thì đứng trước cửa công trình đó; vị trí không lưu giữa các lần mở (AC-12.2, §7, §9) (source: assumption — theo mô tả của orchestrator; không thêm dữ liệu lưu cho 019) — *từ V26-47 quảng trường ở giữa công viên trung tâm và nhân vật quay lại thì quay lưng về cửa thay vì "quay mặt ra phố"*
+- Q: Đi trên đâu? → A: Mặt đi được = lòng đường, vỉa hè, vạch qua đường, quảng trường (trừ đài phun nước), lối đi lát đá trong công viên; không đi qua nhà, nước, bãi cỏ, bồn hoa, hàng rào cây, cây, cột đèn, ghế; lộ trình ≤ 1,2 lần lộ trình ngắn nhất (AC-12.4, §7) (source: assumption — như ảnh tham khảo, người đi trên đường lát đá; con số để kiểm thử được "đi theo đường") — *V26-47 thêm cầu gỗ, lối vào công viên, sân và cổng Khu trò chơi; bỏ ra chòi nghỉ mát, vòng quay ngựa gỗ, hàng rào*
 - Q: Chạm chỗ không đi được? → A: Nhân vật đi tới điểm đi được gần nhất (AC-12.5) (source: assumption — mọi lần chạm đều có phản hồi, không có thông báo lỗi)
 - Q: Chạm tòa nhà? → A: Nhân vật đi tới điểm trước cửa, tòa nhà được làm nổi bật trong lúc đi, tới nơi thì hành động của §7 thực hiện (đang tải → S27, S24, dòng "Sắp ra mắt"); đã đứng trước cửa thì thực hiện ngay (AC-5.4, AC-12.6) (source: assumption — theo mô tả của orchestrator)
 - Q: Chạm khi đang đi? → A: Đổi đích ngay từ vị trí hiện tại, bỏ hành động đang chờ; mở "Lịch sử xu", chọn mục danh sách tương đương hay rời S26 cũng bỏ hành động đang chờ (AC-12.8, AC-12.9) (source: assumption — không để tòa nhà tự mở bất ngờ sau khi HV đã làm việc khác)
@@ -511,7 +592,36 @@ Giả định (người duyệt có thể sửa khi duyệt):
 - Q: Góc nhìn đi theo? → A: Đi theo khi nhân vật đi, giữ nhân vật cách mép ≥ 20% cửa sổ; kéo bản đồ thì thôi đi theo tới khi chọn "Về nhân vật" hoặc chạm đích mới (REQ-13) (source: assumption — theo mô tả "camera follows… drag to look around… re-centres" của orchestrator; con số để kiểm thử)
 - Q: Bàn phím, trình đọc màn hình, bản 2D? → A: Danh sách tương đương và thẻ 2D thực hiện hành động ngay, không cần đi; bản 2D không có nhân vật đi bộ (AC-11.1, AC-11.3) (source: assumption — không bắt người dùng bàn phím đi bộ; giữ AC đã xây)
 - Q: Giảm chuyển động, thiết bị chậm? → A: Nhân vật tới ngay đích (hoặc trước cửa rồi hành động), góc nhìn không trượt (AC-11.5, AC-11.6) (source: assumption — như cách 017 / 018 xử lý giảm chuyển động)
-- Q: "Đẹp, nét, chi tiết" đo thế nào? → A: Số thành phần tối thiểu của bản đồ ở §7 (AC-4.1) và NFR-9: vẽ ở tỷ lệ điểm ảnh của thiết bị tối đa 2, khử răng cưa, bóng đổ mềm, chỉ hạ độ phân giải khi không đạt NFR-2; vẫn dựng bằng hình khối, không tải mô hình ngoài, ≤ 2 MB (NFR-1) (source: assumption — biến yêu cầu thẩm mỹ thành tiêu chí kiểm được; tỷ lệ 2 cân bằng độ nét và khung hình trên điện thoại tầm trung)
-- Q: Hình gợi ý cho 6 tòa nhà? → A: Đổi sang kiểu nhà phố (nhà thi đấu, trường quay, cửa hiệu, nhà góc phố, nhà đang xây, cửa hiệu cửa cuốn); tên, mô tả, hành động giữ nguyên (§7) (source: assumption — chỉ định hướng thiết kế, không phải tiêu chí kiểm thử)
+- Q: "Đẹp, nét, chi tiết" đo thế nào? → A: Số thành phần tối thiểu của bản đồ ở §7 (AC-4.1) và NFR-9: vẽ ở tỷ lệ điểm ảnh của thiết bị tối đa 2, khử răng cưa, bóng đổ mềm, chỉ hạ độ phân giải khi không đạt NFR-2; vẫn dựng bằng hình khối, không tải mô hình ngoài, ≤ 2 MB (NFR-1) (source: assumption — biến yêu cầu thẩm mỹ thành tiêu chí kiểm được; tỷ lệ 2 cân bằng độ nét và khung hình trên điện thoại tầm trung) — *thành phần tối thiểu của §7 thay bởi V26-47 (công viên trung tâm, Khu trò chơi, ≥ 16 nhà thuộc ≥ 8 kiểu); NFR-9 giữ nguyên*
+- Q: Hình gợi ý cho 6 tòa nhà? → A: Đổi sang kiểu nhà phố (nhà thi đấu, trường quay, cửa hiệu, nhà góc phố, nhà đang xây, cửa hiệu cửa cuốn); tên, mô tả, hành động giữ nguyên (§7) (source: assumption — chỉ định hướng thiết kế, không phải tiêu chí kiểm thử) — *làm mới bởi V26-47 (vị trí trong / ngoài Khu trò chơi)*
 - Q: Không tải được nhân vật? → A: S26 dùng nhân vật mặc định để đi bộ và báo "Không tải được nhân vật của bạn. Đang dùng nhân vật mặc định." (AC-12.10) (source: assumption — bản đồ cần một nhân vật để đi; báo rõ để không nhầm là nhân vật của HV)
 - Q: Người đi đường, xe cộ do hệ thống điều khiển? → A: Không có (§9); người trên phố là HV thật theo 020 (source: assumption — giữ phạm vi nhỏ; tránh nhầm với người chơi thật)
+
+### Session 2026-11-05 (V26-47)
+
+Yêu cầu của stakeholder (canh, 2026-11-05, góp ý về bản đồ S26 đã dựng theo V26-45, qua orchestrator — nguyên văn):
+"feedback UI map trước, 1. làm một khu công viên có cây xanh, cảnh vật ... ở trung tâm map nhìn vào sẽ thấy đặc biệt và
+diện tích lớn hơn những khu khác 2 các item nhà đang giống giống nhau không gây được sự đa dạng — hãy vẽ nhiều kiểu
+thiết kế nhà hơn và trải đều map các trò chơi sẽ nằm chung 1 lô đất và có bảng hiệu là khu trò chơi". Quyết định V26-47
+trong `docs/steering/decisions.md`.
+
+Quyết định của người dùng (canh, 2026-11-05):
+
+- Q: Trung tâm bản đồ? → A: Một khu công viên có cây xanh, cảnh vật ở trung tâm bản đồ, nhìn vào thấy đặc biệt và có diện tích lớn hơn những khu khác (AC-4.1, §7 "Công viên trung tâm") (source: stakeholder)
+- Q: Nhà? → A: Các nhà đang giống nhau, không đa dạng — vẽ nhiều kiểu thiết kế nhà hơn và trải đều bản đồ (AC-4.1, §7 "Kiểu nhà", "Bản đồ thành phố") (source: stakeholder)
+- Q: Các trò chơi đặt ở đâu? → A: Các trò chơi nằm chung một lô đất có biển hiệu "Khu trò chơi" (AC-4.1, AC-4.2, §7 "Khu trò chơi") (source: stakeholder)
+
+Giả định (người duyệt có thể sửa khi duyệt):
+
+- Q: Công viên lớn cỡ nào, có gì? → A: Chiếm 4 ô phố (2 × 2) ở chính giữa thị trấn, không con phố nào cắt qua, diện tích ≥ 2 lần mọi ô phố / lô đất khác; hàng rào cây hoặc lan can thấp, lối vào giữa mỗi cạnh; quảng trường có đài phun nước nhiều tầng ở chính giữa, lối đi lát đá tới bốn lối vào và tới góc phía Khu trò chơi, bãi cỏ, ≥ 24 cây thuộc ≥ 3 loại (tán tròn, lá kim, hoa anh đào), ≥ 6 bồn hoa, hồ viền đá có hoa súng và cầu gỗ (một đoạn lối đi), chòi nghỉ mát, ghế băng và đèn dọc lối đi; thay quảng trường và công viên nhỏ có hồ của V26-45 (AC-4.1, §7) (source: assumption — orchestrator: "đặc biệt, diện tích lớn hơn" cần con số để kiểm thử; 2 × 2 ô phố rõ ràng lớn nhất mà vẫn để đủ ô phố cho nhà và Khu trò chơi; gộp quảng trường vào công viên để trung tâm là một khu duy nhất)
+- Q: Điểm xuất phát còn ở quảng trường không? → A: Có — giữa quảng trường, nay ở chính giữa công viên trung tâm; AC-12.7 (3 – 8 giây tới cửa xa nhất) giữ nguyên, bố cục mới vẫn khoảng 5 – 6 giây (AC-12.2, AC-12.7) (source: assumption — orchestrator: giữ điểm xuất phát và tốc độ mà 020 cũng dùng; không đổi hành vi đã kiểm)
+- Q: Bao nhiêu kiểu nhà, "khác kiểu" là gì? → A: ≥ 8 kiểu; hai kiểu khác nhau khi khác ở ≥ 2 trong các đặc điểm mặt bằng, số tầng, kiểu mái, màu / chất liệu tường, cửa sổ, ban công / hiên, trong đó ≥ 1 là mặt bằng, số tầng hoặc kiểu mái (chỉ đổi màu không tính); mái ngói hoặc mái bằng có lan can; danh sách 9 kiểu gợi ý chỉ để định hướng thiết kế (§7 "Kiểu nhà") (source: assumption — orchestrator chọn ≥ 8 kiểu và các đặc điểm; product-analyst thêm quy tắc "≥ 2 đặc điểm, ≥ 1 về hình khối" để kiểm được và để không thể thỏa mãn chỉ bằng cách đổi màu — chính điều người dùng phàn nàn)
+- Q: "Trải đều bản đồ" đo thế nào? → A: ≥ 16 nhà trang trí ngoài 6 công trình; có nhà ở cả bốn phía của công viên; mỗi ô phố có nhà có ≥ 2 kiểu; hai nhà liền nhau trong một dãy không cùng kiểu (§7 "Bản đồ thành phố") (source: assumption — orchestrator chọn hai quy tắc ô phố / dãy; product-analyst nâng số nhà tối thiểu từ 8 lên 16 để mỗi kiểu xuất hiện trung bình 2 lần và mọi phía đều có nhà)
+- Q: Khu trò chơi ở đâu, lớn cỡ nào, có gì? → A: Lô đất phía bắc công viên, bên kia con phố, chiếm 2 ô phố (nhỏ hơn công viên), không con phố nào cắt qua; sân lát gạch, hàng rào thấp nhiều màu, cổng vòm quay về công viên mang biển hiệu ghi nguyên văn "Khu trò chơi", dây cờ / cờ và một vòng quay ngựa gỗ nhỏ chỉ để trang trí; 5 công trình #1, #2, #4 – #6 trong lô, cửa quay ra sân hoặc ra phố, điểm trước cửa trên mặt đi được (AC-4.1, AC-4.2, §7) (source: assumption — orchestrator: đối diện công viên để thấy ngay từ điểm xuất phát; 2 ô phố đủ chỗ cho 5 tòa nhà mà vẫn nhỏ hơn công viên)
+- Q: Cửa hàng có vào Khu trò chơi không? → A: Không — Cửa hàng không phải trò chơi; là cửa hiệu trên cùng con phố, ngay phía tây lô, bên ngoài lô; thứ tự, tên, mô tả, hành động của bảng §7 giữ nguyên, chỉ cột hình gợi ý được làm mới (AC-4.2, §7) (source: assumption — orchestrator: người dùng nói "các trò chơi"; giữ Cửa hàng gần lô để vẫn dễ tìm)
+- Q: Năm tên lơ lửng trong lô đứng sát nhau, trên điện thoại sẽ chồng nhau? → A: Khi sẽ chồng, tên của công trình đứng sau theo thứ tự §7 được nâng cao hơn, vẫn thẳng phía trên tòa nhà của nó và nối với tòa nhà bằng một đường dọc mảnh, không hai tên nào chồng nhau; góc nhìn ban đầu vẫn chứa trọn mọi tên (kể cả tên đã nâng) dưới thanh trên; NFR-4 (0 px chồng lấn, vùng chạm ≥ 44 px, chữ ≥ 14 px) và AC-4.3 không đổi (AC-4.6 mới, AC-4.2, AC-4.3, NFR-4) (source: assumption — orchestrator: mô phỏng góc nhìn ban đầu cho thấy năm tên chồng nhau ở 360 – 430 px; giữ "tên ngay phía trên công trình" của người dùng mà không hạ NFR-4; thứ tự §7 để QA đoán trước được tên nào được nâng)
+- Q: Đi được ở đâu trong công viên và Khu trò chơi? → A: Thêm lối đi và cầu gỗ của công viên, quảng trường (trừ đài phun nước), bốn lối vào, sân và cổng của Khu trò chơi; không gồm bãi cỏ, bồn hoa, hàng rào, hồ, chòi nghỉ mát, vòng quay ngựa gỗ, tòa nhà; mọi điểm vẫn nối liền (AC-12.4, §7 "Mặt đi được") (source: assumption — orchestrator: như V26-45, nhân vật chỉ đi trên mặt lát; cầu cho phép băng qua hồ)
+- Q: Quay lại từ sảnh chờ thì nhân vật quay mặt hướng nào? → A: Quay lưng về phía cửa (thay "quay mặt ra phố", vì cửa trong Khu trò chơi có thể quay ra sân) (AC-12.2) (source: assumption — product-analyst: câu cũ sai với cửa quay ra sân; ý nghĩa giữ nguyên — nhân vật vừa bước ra khỏi tòa nhà)
+- Q: Cờ, vòng quay ngựa gỗ khi giảm chuyển động? → A: Đứng yên như nước và cây (AC-11.5) (source: assumption — product-analyst: chuyển động trang trí mới phải theo cùng quy tắc giảm chuyển động)
+- Q: Bản 2D, danh sách tương đương, 020? → A: Không đổi — bản 2D vẫn là lưới thẻ theo thứ tự §7 (REQ-11); 020 dùng điểm xuất phát / mặt đi được của 019 theo tham chiếu, câu chữ của 020 vẫn đúng nên không sửa (§10) (source: assumption — orchestrator: V26-47 chỉ là góp ý về hình bản đồ)
+- Q: Biển hiệu "Khu trò chơi" có cần thêm vào prototype không? → A: Không — prototype `specs/screen-flow-design.html` chưa có S26 (§10); chữ trên biển hiệu ghi nguyên văn ở §7 "Khu trò chơi", AC-4.1 tham chiếu tới đó (source: assumption — product-analyst: spec là chuẩn khi prototype chưa có màn hình)
