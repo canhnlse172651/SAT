@@ -140,6 +140,22 @@
   border-bottom: 0;
   transform: translateX(-50%);
 }
+/* AC-4.6: a raised name keeps a thin stem down to its building */
+.village-label__stem {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  width: 2px;
+  height: max(0px, calc(var(--lift, 0px) - 2px));
+  border-radius: 1px;
+  background: var(--border-strong);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.village-label[data-raised] .village-label__stem {
+  display: block;
+}
 .village-label:hover,
 .village-label:focus-visible {
   border-color: var(--city-glow);

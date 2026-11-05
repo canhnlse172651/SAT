@@ -45,20 +45,25 @@ import {
   type Animated,
   Builder,
   buildItem,
-  buildTown,
   disposeTemplates,
   makeTextures,
   materialFor,
   readPalette,
-  waterMeshes,
 } from './city-art';
+import { buildCarousel, buildTown, groundHeight, signTexture, waterMeshes } from './city-town';
+import { NAME_SIZE, type NameBox, raiseNames } from './labels';
 import {
   buildWalkGrid,
+  CAROUSEL,
   findPath,
+  GAZEBO,
   ITEM_PLANS,
   isWalkable,
+  LOT,
+  LOT_GATE,
   nearestWalkable,
-  PARK,
+  PARK_PATHS,
+  POND,
   SPAWN,
   WALK_EDGE,
   type WalkGrid,
@@ -157,6 +162,8 @@ export interface VillageOptions {
   moving: boolean;
   /** Room taken by the page's bars over the map (px): the fitted town sits between them. */
   insets: () => { top: number; bottom: number; left?: number };
+  /** The size (px) of a building's floating name, for the fit with raised names (AC-4.3, AC-4.6). */
+  labelSize?: (id: ItemId) => { w: number; h: number } | null;
   /** Where the chibi stands first: in front of this building (back from S27 / S24), else the plaza (AC-12.2). */
   start: ItemId | null;
   onView: (anchors: Record<ItemId, Anchor>, view: VillageViewState) => void;
@@ -236,6 +243,25 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     opacity: 0.92,
   });
   for (const m of waterMeshes(water)) scene.add(m);
+  // the carousel of the Khu trò chơi courtyard turns slowly (still under reduced motion, AC-11.5)
+  const carousel = new Group();
+  {
+    const cb = new Builder();
+    buildCarousel(cb);
+    for (const m of cb.meshes(material)) carousel.add(m);
+    carousel.position.set(CAROUSEL.x, 0.075, CAROUSEL.z);
+    scene.add(carousel);
+  }
+  // the gate's signboard "Khu trò chơi" (019 §7), drawn at full resolution
+  const signMap = signTexture(
+    Math.min(8, renderer.capabilities.getMaxAnisotropy()),
+    getComputedStyle(host).getPropertyValue('--font-ui').trim() || 'sans-serif',
+  );
+  const signMat = new MeshBasicMaterial({ map: signMap, transparent: true });
+  const sign = new Mesh(new PlaneGeometry(3.5, 0.875), signMat);
+  sign.position.set(LOT_GATE.x, 2.75, LOT.z1 - 0.12 + 0.09);
+  sign.renderOrder = 1;
+  scene.add(sign);
   // fountain droplets
   const dropMat = new MeshBasicMaterial({ color: P.water2, transparent: true, opacity: 0.85 });
   const drops: {
@@ -273,7 +299,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     opacity: 0.85,
     depthWrite: false,
   });
-  const extraMaterials: Material[] = [water, dropMat, glowMat];
+  const extraMaterials: Material[] = [water, dropMat, glowMat, signMat];
   for (const item of options.items) {
     const plan = ITEM_PLANS[item.id];
     const g = new Group();
@@ -311,7 +337,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   const startPlan = options.start ? ITEM_PLANS[options.start] : null;
   const start = startPlan ? startPlan.door : SPAWN;
   const player = new Group();
-  player.position.set(start.x, 0.08, start.z);
+  player.position.set(start.x, groundHeight(start.x, start.z), start.z);
   scene.add(player);
   const blob = new Mesh(
     new PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2),
@@ -485,25 +511,45 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     add(player.position.x, 2.2, player.position.z);
     add(player.position.x, 0, player.position.z);
     const availW = width - 2 * SIDE_PAD - LABEL_W - (options.insets().left ?? 0);
-    const availH = height - options.insets().top - options.insets().bottom - LABEL_H;
-    minScale = Math.max(4, Math.min(availW / (maxX - minX), availH / (maxY - minY)));
-    scale = minScale;
-    const cx = (minX + maxX) / 2;
-    const cy = (minY + maxY) / 2 + LABEL_H / 2 / scale;
     const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
     const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-    const shift = right.multiplyScalar(cx).add(up.multiplyScalar(cy));
-    // move along the ground so that the camera-space centre of the box comes to the view centre
     const forward = new Vector3();
     camera.getWorldDirection(forward);
-    const from = target.clone().add(shift).addScaledVector(forward, -60);
-    const hit = new Vector3();
-    raycaster.set(from, forward);
-    if (raycaster.ray.intersectPlane(groundPlane, hit)) target.copy(hit);
+    const start = target.clone();
+    // AC-4.6: names raised above each other need room under the top bar too — grow the reserve until they fit
+    let extra = 0;
+    for (let pass = 0; pass < 6; pass++) {
+      const availH = height - options.insets().top - options.insets().bottom - LABEL_H - extra;
+      minScale = Math.max(4, Math.min(availW / (maxX - minX), availH / (maxY - minY)));
+      scale = minScale;
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2 + (LABEL_H + extra) / 2 / scale;
+      const shift = right.clone().multiplyScalar(cx).add(up.clone().multiplyScalar(cy));
+      // move along the ground so that the camera-space centre of the box comes to the view centre
+      const from = start.clone().add(shift).addScaledVector(forward, -60);
+      const hit = new Vector3();
+      raycaster.set(from, forward);
+      if (raycaster.ray.intersectPlane(groundPlane, hit)) target.copy(hit);
+      place();
+      const over = options.insets().top + 4 - namesTop();
+      if (over <= 0.5) break;
+      extra += over;
+    }
     fitCenter.copy(target);
-    place();
     placeSun();
   };
+
+  /** The top (px) of the highest floating name once overlapping names are raised (AC-4.6). */
+  function namesTop(): number {
+    const anchors = project();
+    const boxes: NameBox[] = options.items.map((item) => {
+      const a = anchors[item.id];
+      const size = options.labelSize?.(item.id) ?? NAME_SIZE;
+      return { id: item.id, x: a.x, y: a.y, w: size.w || NAME_SIZE.w, h: size.h || NAME_SIZE.h };
+    });
+    const lift = raiseNames(boxes);
+    return Math.min(...boxes.map((b) => b.y - (lift[b.id] ?? 0) - b.h));
+  }
 
   /** AC-5.1: the view's centre stays over the walkable core; at the smallest zoom the fitted view is kept. */
   const clamp = () => {
@@ -569,7 +615,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     path = found.points.slice(1);
     if (!moving) {
       // reduced motion / slow device: at the target at once, no walking glide (AC-11.5)
-      player.position.set(to.x, 0.08, to.z);
+      player.position.set(to.x, groundHeight(to.x, to.z), to.z);
       if (path.length) {
         const last = found.points[found.points.length - 2] ?? from;
         facing = Math.atan2(to.x - last.x, to.z - last.z);
@@ -607,6 +653,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         left = 0;
       }
     }
+    player.position.y = groundHeight(player.position.x, player.position.z);
     // turn smoothly towards the heading
     let d = facing - player.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -743,7 +790,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     let anyWalking = false;
     for (const o of others.values()) {
       const at = positionAt(o.spec.path, moving ? now - o.spec.startedAt : Number.MAX_SAFE_INTEGER);
-      o.group.position.set(at.x, 0.08, at.z);
+      o.group.position.set(at.x, groundHeight(at.x, at.z), at.z);
       if (at.walking) {
         let d = at.heading - o.group.rotation.y;
         d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -799,6 +846,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         if (a.kind === 'flag') a.obj.rotation.y = Math.sin(t * 3 + a.phase) * 0.35;
         else a.obj.visible = Math.sin(t * 4 + a.phase) > -0.6;
       }
+      carousel.rotation.y = t * 0.45;
       water.color.copy(P.water).lerp(P.water2, (Math.sin(t * 1.3) + 1) / 5);
       for (const d of drops) {
         const k = (t * 0.9 + d.phase) % 1;
@@ -864,7 +912,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     idleFig?.tick(0);
     if (walking && goal) {
       // stop the glide: jump to the end (AC-11.5)
-      player.position.set(goal.x, 0.08, goal.z);
+      player.position.set(goal.x, groundHeight(goal.x, goal.z), goal.z);
       arrive();
     }
   };
@@ -1043,7 +1091,13 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         spots: {
           plaza: qaPoint(SPAWN.x, SPAWN.z),
           farSidewalk: qaPoint(12, -8.55),
-          pond: qaPoint(PARK.x, PARK.z),
+          pond: qaPoint(POND.x + 0.6, POND.z + 0.6),
+          bridge: qaPoint(
+            Math.cos(Math.PI / 4) * PARK_PATHS.ring,
+            Math.sin(Math.PI / 4) * PARK_PATHS.ring,
+          ),
+          court: qaPoint(CAROUSEL.x + 0.2, CAROUSEL.z - CAROUSEL.r - 0.9),
+          gazebo: qaPoint(GAZEBO.x, GAZEBO.z),
           roof: [Math.round(rs.x), Math.round(rs.y)],
         },
       };
@@ -1061,6 +1115,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       for (const m of materials.values()) m.dispose();
       for (const m of extraMaterials) m.dispose();
       for (const t of textures.all) t.dispose();
+      signMap?.dispose();
       dropGeo.dispose();
       ramp.dispose();
       disposeTemplates();

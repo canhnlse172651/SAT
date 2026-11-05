@@ -271,13 +271,6 @@ export function onWalkSurface(x: number, z: number): boolean {
   return onStreet(x, z) || onParkPath(x, z) || onLotPaving(x, z);
 }
 
-/** @deprecated V26-45 names, kept until the web town moves to the V26-47 plan (T024). */
-export const PITCH = 10;
-export const STREETS = X_STREETS;
-export const WALK_STREETS = [-20, -10, 0, 10, 20] as const;
-export const TOWN_EDGE = TOWN.x1;
-export const PARK = { x: POND.x, z: POND.z, pond: POND.r, ring: POND.r + 0.05, path: 0.32 } as const;
-
 export interface WalkGrid {
   /** Cells per side; cell (i, j) covers x = -WALK_EDGE + i * CELL … */
   n: number;

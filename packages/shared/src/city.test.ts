@@ -166,7 +166,12 @@ describe('019 town plan (V26-47)', () => {
     expect(area(PARK_BLOCK)).toBeGreaterThan(area(LOT_BLOCK));
     for (let i = 0; i < X_STREETS.length - 1; i++)
       for (let j = 0; j < Z_STREETS.length - 1; j++) {
-        const cell = { x0: X_STREETS[i] ?? 0, x1: X_STREETS[i + 1] ?? 0, z0: Z_STREETS[j] ?? 0, z1: Z_STREETS[j + 1] ?? 0 };
+        const cell = {
+          x0: X_STREETS[i] ?? 0,
+          x1: X_STREETS[i + 1] ?? 0,
+          z0: Z_STREETS[j] ?? 0,
+          z1: Z_STREETS[j + 1] ?? 0,
+        };
         expect(area(LOT_BLOCK)).toBeGreaterThan(area(cell));
       }
   });
@@ -176,7 +181,9 @@ describe('019 town plan (V26-47)', () => {
       for (let t = s.from; t <= s.to; t += 0.5) {
         const [x, z] = s.axis === 'x' ? [s.at, t] : [t, s.at];
         for (const r of [PARK_BLOCK, LOT_BLOCK])
-          expect(x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1, `${s.axis}=${s.at} at ${t}`).toBe(false);
+          expect(x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1, `${s.axis}=${s.at} at ${t}`).toBe(
+            false,
+          );
       }
   });
 
@@ -192,7 +199,8 @@ describe('019 town plan (V26-47)', () => {
 
   it('[019:AC-4.2] no two buildings overlap and every door point is on the lot paving or a sidewalk', () => {
     for (const a of CITY_ITEM_IDS)
-      for (const b of CITY_ITEM_IDS) if (a < b) expect(overlaps(box(a), box(b)), `${a}/${b}`).toBe(false);
+      for (const b of CITY_ITEM_IDS)
+        if (a < b) expect(overlaps(box(a), box(b)), `${a}/${b}`).toBe(false);
     for (const id of CITY_ITEM_IDS) {
       const d = ITEM_PLANS[id].door;
       expect(onLotPaving(d.x, d.z) || onStreet(d.x, d.z), id).toBe(true);
@@ -206,15 +214,28 @@ describe('019 town plan (V26-47)', () => {
   });
 
   it('[019:§7] park paths, the bridge, the courtyard and the gate are walkable; lawn, pond, gazebo and carousel are not', () => {
-    const bridge = { x: Math.cos(Math.PI / 4) * PARK_PATHS.ring, z: Math.sin(Math.PI / 4) * PARK_PATHS.ring };
+    const bridge = {
+      x: Math.cos(Math.PI / 4) * PARK_PATHS.ring,
+      z: Math.sin(Math.PI / 4) * PARK_PATHS.ring,
+    };
     for (const [x, z] of [
-      [0, -6], [6, 0], [bridge.x, bridge.z], [5, -5], [-4.1, -4.1],
-      [8, -14], [LOT_GATE.x, LOT.z1 - 0.1], [4, -16],
+      [0, -6],
+      [6, 0],
+      [bridge.x, bridge.z],
+      [5, -5],
+      [-4.1, -4.1],
+      [8, -14],
+      [LOT_GATE.x, LOT.z1 - 0.1],
+      [4, -16],
     ] as const)
       expect(isWalkable(grid, x, z), `${x},${z}`).toBe(true);
     for (const [x, z] of [
-      [-3.2, 2.4], [POND.x + 0.8, POND.z + 0.8], [GAZEBO.x, GAZEBO.z], [CAROUSEL.x, CAROUSEL.z],
-      [ITEM_PLANS.runner.x, ITEM_PLANS.runner.z], [LOT.x0 + 0.5, LOT.z1 - 0.5],
+      [-3.2, 2.4],
+      [POND.x + 0.8, POND.z + 0.8],
+      [GAZEBO.x, GAZEBO.z],
+      [CAROUSEL.x, CAROUSEL.z],
+      [ITEM_PLANS.runner.x, ITEM_PLANS.runner.z],
+      [LOT.x0 + 0.5, LOT.z1 - 0.5],
     ] as const)
       expect(isWalkable(grid, x, z), `${x},${z}`).toBe(false);
   });
@@ -222,7 +243,8 @@ describe('019 town plan (V26-47)', () => {
   it('[019:§7] every walkable cell is reachable from the start (no isolated piece)', () => {
     const n = grid.n;
     const seen = new Uint8Array(n * n);
-    const start = Math.floor((SPAWN.z + WALK_EDGE) / CELL) * n + Math.floor((SPAWN.x + WALK_EDGE) / CELL);
+    const start =
+      Math.floor((SPAWN.z + WALK_EDGE) / CELL) * n + Math.floor((SPAWN.x + WALK_EDGE) / CELL);
     const stack = [start];
     seen[start] = 1;
     while (stack.length) {

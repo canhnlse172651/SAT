@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import type { Anchor, OthersView, VillageHandle, VillageViewState } from './city-scene';
+import { NAME_SIZE, raiseNames } from './labels';
 import {
   VILLAGE_ITEMS,
   VILLAGE_TEXT,
@@ -103,6 +104,17 @@ export function VillageMap({
   // QA state on the root: written without re-rendering
   const qa = useRef({ scene: 'loading' as MapScene, view: null as VillageViewState | null });
   const highlightRef = useRef<ItemId | null>(null);
+  // the floating names' sizes (measured once, again when the "Đang chơi dở" chip changes) and how far each is raised
+  const sizes = useRef(new Map<ItemId, { w: number; h: number }>());
+  const lifts = useRef<Record<string, number>>({});
+  const nameSize = (id: ItemId): { w: number; h: number } => {
+    const known = sizes.current.get(id);
+    if (known) return known;
+    const el = labels.current.get(id);
+    const size = el && el.offsetWidth ? { w: el.offsetWidth, h: el.offsetHeight } : NAME_SIZE;
+    if (el && el.offsetWidth) sizes.current.set(id, size);
+    return size;
+  };
   const writeQa = () => {
     const h = handle.current;
     const city = h?.qa();
@@ -112,6 +124,7 @@ export function VillageMap({
         scene: qa.current.scene,
         ...(qa.current.view ?? {}),
         highlight: city?.pending ?? highlightRef.current,
+        labels: lifts.current,
         fps: h?.fps() ?? 0,
         ...(city ?? {}),
       }),
@@ -136,11 +149,24 @@ export function VillageMap({
             moving: !live.current.still,
             insets: () => live.current.insets,
             start: live.current.focusItem,
+            labelSize: (id: ItemId) => nameSize(id),
             onView: (anchors: Record<ItemId, Anchor>, v: VillageViewState) => {
+              // AC-4.6: a name that would overlap an earlier one (§7 order) is raised, joined by a stem
+              const lift = raiseNames(
+                VILLAGE_ITEMS.map((item) => {
+                  const a = anchors[item.id];
+                  return { id: item.id, x: a.x, y: a.y, ...nameSize(item.id) };
+                }),
+              );
+              lifts.current = lift;
               for (const [id, a] of Object.entries(anchors) as [ItemId, Anchor][]) {
                 const label = labels.current.get(id);
-                if (label)
-                  label.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -100%)`;
+                if (!label) continue;
+                const up = lift[id] ?? 0;
+                label.style.transform = `translate(${a.x}px, ${a.y - up}px) translate(-50%, -100%)`;
+                label.style.setProperty('--lift', `${up}px`);
+                label.style.zIndex = String(1000 - up);
+                label.toggleAttribute('data-raised', up > 0);
               }
               qa.current.view = v;
               writeQa();
@@ -181,6 +207,12 @@ export function VillageMap({
     };
     // mounted once; motion, figure and highlight are switched below
   }, []);
+
+  // the "Đang chơi dở" chip changes the size of a name: measure again and re-place the names (AC-4.4, AC-4.6)
+  useEffect(() => {
+    sizes.current.clear();
+    handle.current?.resize();
+  }, [playing, ready]);
 
   useEffect(() => {
     handle.current?.setMoving(!still);
@@ -377,6 +409,7 @@ export function VillageMap({
               {item.id === 'quiz' && playing && (
                 <span className="village-label__chip">{VILLAGE_TEXT.playing}</span>
               )}
+              <span className="village-label__stem" aria-hidden="true" />
             </button>
           </li>
         ))}

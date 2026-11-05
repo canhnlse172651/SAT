@@ -27,29 +27,13 @@ import {
   type Object3D,
   Quaternion,
   RepeatWrapping,
-  RingGeometry,
   SRGBColorSpace,
   SphereGeometry,
   type Texture,
   TorusGeometry,
   Vector3,
 } from 'three';
-import {
-  FURNITURE,
-  ITEM_PLANS,
-  PARK,
-  PITCH,
-  PLAZA,
-  ROAD_HALF,
-  STREET_HALF,
-  STREETS,
-  TOWN_EDGE,
-  WALK_EDGE,
-  WALK_STREETS,
-  FOUNTAIN_R,
-  seeded,
-  type ItemPlan,
-} from '@sat/shared';
+import { ITEM_PLANS, seeded } from '@sat/shared';
 import type { ItemId } from './village-items';
 
 /* ---------- palette ---------- */
@@ -94,6 +78,15 @@ const TOKENS = {
   ring: ['--city-ring', '#1f6fd1'],
   marker: ['--city-marker', '#a01e18'],
   glow: ['--city-glow', '#ffd84d'],
+  blossom: ['--city-blossom', '#f6b6cc'],
+  blossom2: ['--city-blossom-2', '#ec8fb1'],
+  pine: ['--city-pine', '#2f7a52'],
+  brick: ['--city-brick', '#b65a42'],
+  timber: ['--city-timber', '#5a3a28'],
+  court: ['--city-court', '#f0d6a2'],
+  roof5: ['--city-roof-5', '#6b7180'],
+  wall6: ['--city-wall-6', '#d3e4e2'],
+  wall7: ['--city-wall-7', '#ecc9d6'],
   navy: ['--studio-blue', '#0d2a78'],
   cyan: ['--studio-cyan', '#3fb6ec'],
   board: ['--studio-ring', '#5b2a86'],
@@ -146,6 +139,8 @@ export interface Textures {
   roof: Texture | null;
   grass: Texture | null;
   blob: Texture | null;
+  brick: Texture | null;
+  tiles: Texture | null;
   all: Texture[];
 }
 
@@ -228,9 +223,36 @@ export function makeTextures(anisotropy: number): Textures {
     g.fillStyle = r;
     g.fillRect(0, 0, s, s);
   });
-  const all = [cobble, paving, roof, grass, blob].filter((t): t is CanvasTexture => t !== null);
+  // bricks: staggered rows with light mortar joints
+  const brick = canvas(128, (g, s) => {
+    g.fillStyle = grey(236);
+    g.fillRect(0, 0, s, s);
+    const rowH = 16;
+    for (let y = 0; y < s; y += rowH) {
+      const off = (y / rowH) % 2 ? -16 : 0;
+      for (let x = off; x < s; x += 32) {
+        g.fillStyle = grey(178 + Math.floor(rand() * 40));
+        g.fillRect(x + 1.5, y + 1.5, 29, rowH - 3);
+      }
+    }
+  });
+  // tiles: a two-tone chequer of square tiles with thin joints (the Khu trò chơi courtyard)
+  const tiles = canvas(128, (g, s) => {
+    g.fillStyle = grey(190);
+    g.fillRect(0, 0, s, s);
+    const n = 4;
+    const cell = s / n;
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        g.fillStyle = grey((i + j) % 2 ? 214 : 250);
+        g.fillRect(i * cell + 1.5, j * cell + 1.5, cell - 3, cell - 3);
+      }
+  });
+  const all = [cobble, paving, roof, grass, blob, brick, tiles].filter(
+    (t): t is CanvasTexture => t !== null,
+  );
   for (const t of all) t.anisotropy = anisotropy;
-  return { cobble, paving, roof, grass, blob, all };
+  return { cobble, paving, roof, grass, blob, brick, tiles, all };
 }
 
 /* ---------- batch builder ---------- */
@@ -243,7 +265,7 @@ interface Batch {
 }
 
 const templates = new Map<string, BufferGeometry>();
-function template(key: string, make: () => BufferGeometry): BufferGeometry {
+export function template(key: string, make: () => BufferGeometry): BufferGeometry {
   let g = templates.get(key);
   if (!g) {
     g = make();
@@ -256,12 +278,12 @@ export function disposeTemplates(): void {
   templates.clear();
 }
 
-const unitBox = () => template('box', () => new BoxGeometry(1, 1, 1));
+export const unitBox = () => template('box', () => new BoxGeometry(1, 1, 1));
 const unitCyl = (seg: number, top = 1) =>
   template(`cyl${seg}-${top}`, () => new CylinderGeometry(top, 1, 1, seg));
 const unitSphere = (w = 12, h = 9) => template(`sph${w}-${h}`, () => new SphereGeometry(1, w, h));
 const unitCone = (seg: number) => template(`cone${seg}`, () => new ConeGeometry(1, 1, seg));
-const unitDisc = (seg = 40) =>
+export const unitDisc = (seg = 40) =>
   template(`disc${seg}`, () => new CircleGeometry(1, seg).rotateX(-Math.PI / 2));
 
 const tmpV = new Vector3();
@@ -424,7 +446,17 @@ export class Builder {
     g.dispose();
   }
 
-  tri(key: string, a: Vector3, b: Vector3, c: Vector3): void {
+  tri(
+    key: string,
+    a: Vector3,
+    b: Vector3,
+    c: Vector3,
+    uv: [number, number][] = [
+      [0, 0],
+      [1, 0],
+      [0.5, 1],
+    ],
+  ): void {
     const g = new Geometry();
     g.setAttribute(
       'position',
@@ -433,7 +465,7 @@ export class Builder {
         3,
       ),
     );
-    g.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 0.5, 1], 2));
+    g.setAttribute('uv', new Float32BufferAttribute(uv.flat(), 2));
     g.setIndex([0, 1, 2]);
     g.computeVertexNormals();
     this.add(key, g, new Matrix4());
@@ -465,8 +497,10 @@ export class Builder {
 /* ---------- building parts ---------- */
 
 /** Material keys: a palette colour, `<colour>@<texture>` for a textured one, `flat:<colour>` unlit (glowing glass). */
-export const tex = (color: PaletteKey, t: 'cobble' | 'paving' | 'roof' | 'grass'): string =>
-  `${color}@${t}`;
+export const tex = (
+  color: PaletteKey,
+  t: 'cobble' | 'paving' | 'roof' | 'grass' | 'brick' | 'tiles',
+): string => `${color}@${t}`;
 
 /**
  * A gable roof over a w × d footprint whose walls end at height y: ridge along x (`along = 'x'`) or along z. Tiled
@@ -801,7 +835,7 @@ export function planter(b: Builder, x: number, z: number, rng: () => number, y =
   tree(b, x, z, 0.85, rng, y + 0.24);
 }
 
-function flowerBed(
+export function flowerBed(
   b: Builder,
   x: number,
   z: number,
@@ -823,264 +857,531 @@ function flowerBed(
   }
 }
 
-function hedge(b: Builder, x: number, z: number, w: number, d: number, y = 0.075): void {
+export function hedge(b: Builder, x: number, z: number, w: number, d: number, y = 0.075): void {
   b.box('hedge', x, y + 0.2, z, w, 0.4, d);
   b.box('leaf', x, y + 0.42, z, w - 0.06, 0.06, d - 0.06);
 }
 
-/* ---------- the town ---------- */
-
-export interface TownInfo {
-  /** A roof top of a decorative house in the core (QA spot for AC-12.5). */
-  roof: Vector3;
+/** A conifer: a short trunk and three stacked cones (V26-47). */
+export function pine(b: Builder, x: number, z: number, s: number, y = 0.07): void {
+  b.cyl('trunk', x, y, z, 0.08 * s, 0.45 * s, 7);
+  b.cone('pine', x, y + 0.35 * s, z, 0.62 * s, 0.9 * s, 10);
+  b.cone('pine', x, y + 0.85 * s, z, 0.5 * s, 0.8 * s, 10);
+  b.cone('hedge', x, y + 1.3 * s, z, 0.36 * s, 0.7 * s, 10);
 }
 
-const BLOCKS = STREETS.slice(0, -1).map((s) => s + PITCH / 2);
-const IN = PITCH / 2 - STREET_HALF; // half of a block's inner square (3.1)
+/** A cherry tree in blossom: a bent trunk and pink crowns (V26-47). */
+export function cherry(
+  b: Builder,
+  x: number,
+  z: number,
+  s: number,
+  rng: () => number,
+  y = 0.07,
+): void {
+  b.cyl('trunk', x, y, z, 0.08 * s, 0.75 * s, 7, 0.7);
+  b.cyl('trunk', x + 0.12 * s, y + 0.65 * s, z, 0.05 * s, 0.35 * s, 6, 0.6);
+  const k = (): PaletteKey => (rng() < 0.45 ? 'blossom2' : 'blossom');
+  b.sphere(k(), x, y + 1.08 * s, z, 0.58 * s, 0.42 * s, 0.58 * s);
+  b.sphere(k(), x + 0.36 * s, y + 0.95 * s, z + 0.14 * s, 0.36 * s, 0.3 * s, 0.36 * s, 10);
+  b.sphere(k(), x - 0.3 * s, y + 1.22 * s, z - 0.1 * s, 0.34 * s, 0.28 * s, 0.34 * s, 10);
+  b.sphere(k(), x - 0.08 * s, y + 0.9 * s, z + 0.38 * s, 0.3 * s, 0.24 * s, 0.3 * s, 10);
+}
 
-/** Draws the static town into `b` (streets, plaza, park, houses, furniture, trees). */
-export function buildTown(b: Builder): TownInfo {
-  const rng = seeded(4511);
-  // carriageways: one cobbled plane under the whole town; around it a meadow
-  b.box('ground', 0, -0.06, 0, 400, 0.1, 400, 0, 0);
-  b.add(
-    tex('grass2', 'grass'),
-    unitDisc(64),
-    new Matrix4().compose(new Vector3(0, -0.005, 0), tmpQ.identity(), new Vector3(150, 1, 150)),
-    0.25,
-  );
-  b.box(tex('cobble', 'cobble'), 0, 0, 0, 2 * TOWN_EDGE, 0.002, 2 * TOWN_EDGE, 0, 0.5);
-  // every block: kerb slab, paving on top (= the sidewalks), grass inside
-  const outer = PITCH / 2 - ROAD_HALF;
-  for (const bx of BLOCKS)
-    for (const bz of BLOCKS) {
-      b.box('kerb', bx, 0.035, bz, outer * 2, 0.07, outer * 2);
-      b.box(
-        tex('paving', 'paving'),
-        bx,
-        0.0705,
-        bz,
-        outer * 2 - 0.08,
-        0.001,
-        outer * 2 - 0.08,
-        0,
-        0.55,
-      );
-      b.box(tex('grass', 'grass'), bx, 0.074, bz, IN * 2, 0.004, IN * 2, 0, 0.4);
-    }
-  // zebra crossings on every approach of the core crossings
-  for (const jx of WALK_STREETS)
-    for (const jz of WALK_STREETS) {
-      if (jx === 0 && jz === 0) continue;
-      for (const s of [-1, 1]) {
-        for (let k = -2; k <= 2; k++) {
-          b.box('crossing', jx + s * (STREET_HALF + 0.55), 0.004, jz + k * 0.38, 0.8, 0.004, 0.2);
-          b.box('crossing', jx + k * 0.38, 0.004, jz + s * (STREET_HALF + 0.55), 0.2, 0.004, 0.8);
-        }
-      }
-    }
-  // plaza: lighter cobbles in a disc with a stone rim, a ring of darker cobbles around the fountain
-  b.disc(tex('cobble2', 'cobble'), PLAZA.x, 0.08, PLAZA.z, PLAZA.r, 64, 0.6);
-  b.add(
-    'stone',
-    template('plazaRim', () => new RingGeometry(PLAZA.r, PLAZA.r + 0.14, 64).rotateX(-Math.PI / 2)),
-    new Matrix4().makeTranslation(PLAZA.x, 0.082, PLAZA.z),
-  );
-  b.add(
-    'kerb',
-    template('plazaInner', () =>
-      new RingGeometry(FOUNTAIN_R + 0.15, FOUNTAIN_R + 0.32, 48).rotateX(-Math.PI / 2),
-    ),
-    new Matrix4().makeTranslation(PLAZA.x, 0.083, PLAZA.z),
-  );
-  fountain(b);
-  // park: grass, pond with a stone rim, paved ring path and spokes, hedges, flower beds, trees, benches, a lamp
-  b.disc(tex('stone', 'paving'), PARK.x, 0.079, PARK.z, PARK.ring + PARK.path, 48, 0.8);
-  b.disc(tex('grass', 'grass'), PARK.x, 0.0795, PARK.z, PARK.ring - PARK.path, 48, 0.4);
-  const spoke = (x: number, z: number, w: number, d: number, ry = 0) =>
-    b.box(tex('stone', 'paving'), x, 0.078, z, w, 0.003, d, ry, 0.8);
-  spoke(PARK.x - 2.85, PARK.z - 2.85, PARK.path * 2, 3.4, Math.PI / 4);
-  spoke(PARK.x, PARK.z + 2.6, PARK.path * 2, 1.6);
-  spoke(PARK.x + 2.6, PARK.z, 1.6, PARK.path * 2);
-  b.cyl('stone', PARK.x, 0.07, PARK.z, PARK.pond + 0.16, 0.08, 32);
-  b.cyl('water', PARK.x, 0.07, PARK.z, PARK.pond, 0.13, 32);
-  for (let i = 0; i < 4; i++) {
-    const a = 0.6 + i * 1.7;
-    b.cyl('leaf2', PARK.x + Math.cos(a) * 0.7, 0.2, PARK.z + Math.sin(a) * 0.7, 0.16, 0.012, 10);
+/* ---------- house styles (V26-47: at least 8 styles, spread over the town) ---------- */
+
+const V = (x: number, y: number, z: number) => new Vector3(x, y, z);
+
+/**
+ * A hip roof over w × d whose walls end at height y (slopes on all four sides, ridge along the longer side), tiled
+ * (`roofKey`), with a ridge cap and a fascia. Returns the ridge height.
+ */
+function hipRoof(
+  b: Builder,
+  w: number,
+  d: number,
+  y: number,
+  rh: number,
+  roofKey: PaletteKey,
+): number {
+  const o = 0.16;
+  const key = tex(roofKey, 'roof');
+  const W = w / 2 + o;
+  const D = d / 2 + o;
+  const low = y - o * 0.45;
+  const top = y + rh;
+  if (w >= d) {
+    const r = Math.max(0.02, W - D);
+    const sl = Math.hypot(D, top - low);
+    b.quad(key, V(-W, low, D), V(W, low, D), V(r, top, 0), V(-r, top, 0), [
+      [0, 0],
+      [2 * W, 0],
+      [W + r, sl],
+      [W - r, sl],
+    ]);
+    b.quad(key, V(W, low, -D), V(-W, low, -D), V(-r, top, 0), V(r, top, 0), [
+      [0, 0],
+      [2 * W, 0],
+      [W + r, sl],
+      [W - r, sl],
+    ]);
+    b.tri(key, V(W, low, D), V(W, low, -D), V(r, top, 0), [
+      [0, 0],
+      [2 * D, 0],
+      [D, sl],
+    ]);
+    b.tri(key, V(-W, low, -D), V(-W, low, D), V(-r, top, 0), [
+      [0, 0],
+      [2 * D, 0],
+      [D, sl],
+    ]);
+    b.box(roofKey, 0, top + 0.02, 0, 2 * r + 0.1, 0.07, 0.12);
+  } else {
+    const r = Math.max(0.02, D - W);
+    const sl = Math.hypot(W, top - low);
+    b.tri(key, V(-W, low, D), V(W, low, D), V(0, top, r), [
+      [0, 0],
+      [2 * W, 0],
+      [W, sl],
+    ]);
+    b.tri(key, V(W, low, -D), V(-W, low, -D), V(0, top, -r), [
+      [0, 0],
+      [2 * W, 0],
+      [W, sl],
+    ]);
+    b.quad(key, V(W, low, D), V(W, low, -D), V(0, top, -r), V(0, top, r), [
+      [0, 0],
+      [2 * D, 0],
+      [D + r, sl],
+      [D - r, sl],
+    ]);
+    b.quad(key, V(-W, low, -D), V(-W, low, D), V(0, top, r), V(0, top, -r), [
+      [0, 0],
+      [2 * D, 0],
+      [D + r, sl],
+      [D - r, sl],
+    ]);
+    b.box(roofKey, 0, top + 0.02, 0, 0.12, 0.07, 2 * r + 0.1);
   }
-  b.sphere(
-    'flower1',
-    PARK.x + Math.cos(0.6) * 0.7,
-    0.24,
-    PARK.z + Math.sin(0.6) * 0.7,
-    0.05,
-    0.04,
-    0.05,
-    6,
-  );
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + 0.2;
-    b.sphere(
-      'stone',
-      PARK.x + Math.cos(a) * (PARK.pond + 0.12),
-      0.22,
-      PARK.z + Math.sin(a) * (PARK.pond + 0.12),
-      0.12,
-      0.07,
-      0.1,
-      6,
+  b.box('trim', 0, low - 0.03, D, 2 * W, 0.06, 0.04);
+  return top;
+}
+
+/** A mansard roof: steep lower slopes up to `h1`, a low hip on top, dormer windows on the front slope. */
+function mansardRoof(
+  b: Builder,
+  w: number,
+  d: number,
+  y: number,
+  roofKey: PaletteKey,
+  dormers: number,
+): number {
+  const o = 0.12;
+  const key = tex(roofKey, 'roof');
+  const W = w / 2 + o;
+  const D = d / 2 + o;
+  const h1 = 0.85;
+  const W2 = W - 0.38;
+  const D2 = D - 0.38;
+  const y1 = y + h1;
+  const sl = Math.hypot(0.38, h1);
+  b.quad(key, V(-W, y, D), V(W, y, D), V(W2, y1, D2), V(-W2, y1, D2), [
+    [0, 0],
+    [2 * W, 0],
+    [W + W2, sl],
+    [W - W2, sl],
+  ]);
+  b.quad(key, V(W, y, -D), V(-W, y, -D), V(-W2, y1, -D2), V(W2, y1, -D2), [
+    [0, 0],
+    [2 * W, 0],
+    [W + W2, sl],
+    [W - W2, sl],
+  ]);
+  b.quad(key, V(W, y, D), V(W, y, -D), V(W2, y1, -D2), V(W2, y1, D2), [
+    [0, 0],
+    [2 * D, 0],
+    [D + D2, sl],
+    [D - D2, sl],
+  ]);
+  b.quad(key, V(-W, y, -D), V(-W, y, D), V(-W2, y1, D2), V(-W2, y1, -D2), [
+    [0, 0],
+    [2 * D, 0],
+    [D + D2, sl],
+    [D - D2, sl],
+  ]);
+  b.box('trim', 0, y - 0.02, 0, 2 * W + 0.04, 0.08, 2 * D + 0.04);
+  const top = hipRoof(b, 2 * (W2 - 0.16), 2 * (D2 - 0.16), y1, 0.32, roofKey);
+  for (let i = 0; i < dormers; i++) {
+    const u = -w / 2 + (w / dormers) * (i + 0.5);
+    const zf = D - 0.16;
+    b.box('wall5', u, y + 0.42, zf, 0.46, 0.5, 0.36);
+    b.box('frame', u, y + 0.42, zf + 0.185, 0.34, 0.38, 0.02);
+    b.box('glass', u, y + 0.42, zf + 0.2, 0.26, 0.3, 0.02);
+    b.quad(
+      tex(roofKey, 'roof'),
+      V(u - 0.3, y + 0.66, zf + 0.22),
+      V(u, y + 0.9, zf + 0.22),
+      V(u, y + 0.9, zf - 0.2),
+      V(u - 0.3, y + 0.66, zf - 0.2),
+      [
+        [0, 0],
+        [0.4, 0],
+        [0.4, 0.4],
+        [0, 0.4],
+      ],
+    );
+    b.quad(
+      tex(roofKey, 'roof'),
+      V(u, y + 0.9, zf + 0.22),
+      V(u + 0.3, y + 0.66, zf + 0.22),
+      V(u + 0.3, y + 0.66, zf - 0.2),
+      V(u, y + 0.9, zf - 0.2),
+      [
+        [0, 0],
+        [0.4, 0],
+        [0.4, 0.4],
+        [0, 0.4],
+      ],
+    );
+    b.tri(
+      'wall5',
+      V(u - 0.23, y + 0.67, zf + 0.18),
+      V(u + 0.23, y + 0.67, zf + 0.18),
+      V(u, y + 0.86, zf + 0.18),
     );
   }
-  const pin = IN - 0.2;
-  hedge(b, PARK.x + 0.5, PARK.z - pin, IN * 2 - 2.2, 0.32);
-  hedge(b, PARK.x - pin, PARK.z + 0.5, 0.32, IN * 2 - 2.2);
-  hedge(b, PARK.x - 1.8, PARK.z + pin, 2.4, 0.32);
-  hedge(b, PARK.x + pin, PARK.z - 1.8, 0.32, 2.4);
-  flowerBed(b, PARK.x - 2.3, PARK.z + 2.3, 0.45, rng);
-  flowerBed(b, PARK.x + 2.3, PARK.z - 2.3, 0.45, rng);
-  tree(b, PARK.x + 2.45, PARK.z + 2.45, 1.15, rng);
-  tree(b, PARK.x - 2.5, PARK.z + 0.6, 1.0, rng);
-  tree(b, PARK.x + 0.6, PARK.z - 2.5, 1.05, rng);
-  bench(b, PARK.x + 1.3, PARK.z + 1.3, Math.atan2(-1, -1) + Math.PI, 0.08);
-  bench(b, PARK.x - 0.4, PARK.z + 1.75, Math.PI, 0.08);
-  lamp(b, PARK.x + 1.62, PARK.z - 1.0, 0.08);
-  // plaza corners: a flower bed in each, between the lamps and the block
-  for (const [sx, sz] of [
-    [1, 1],
-    [-1, 1],
-    [1, -1],
-    [-1, -1],
-  ] as const) {
-    if (sx === 1 && sz === 1) continue; // the park corner
-    flowerBed(b, sx * 2.97, sz * 2.97, 0.4, rng, 0.075);
-  }
-  // street furniture of the core
-  for (const f of FURNITURE) {
-    if (f.kind === 'lamp') lamp(b, f.x, f.z);
-    else if (f.kind === 'bench') bench(b, f.x, f.z, f.ry, 0.08);
-    else planter(b, f.x, f.z, rng);
-  }
-  // houses of every block (skipping the item fronts, the plaza and the park)
-  let roof = new Vector3(-15, 3, -5);
-  let roofBest = Infinity;
-  const plans = Object.values(ITEM_PLANS);
-  const walls: PaletteKey[] = ['wall1', 'wall2', 'wall3', 'wall4', 'wall5'];
-  const roofs: PaletteKey[] = ['roof1', 'roof1', 'roof2', 'roof3', 'roof1', 'roof4'];
-  const shutters: (PaletteKey | null)[] = [null, 'roof4', 'hedge', null, 'trim'];
-  const pick = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)] as T;
-  for (const bx of BLOCKS)
-    for (const bz of BLOCKS) {
-      if (bx === PARK.x && bz === PARK.z) continue;
-      const core = Math.abs(bx) < WALK_EDGE && Math.abs(bz) < WALK_EDGE;
-      const garden = !core ? rng() < 0.16 : (bx === -15 && bz === -15) || (bx === 15 && bz === 15);
-      if (garden) {
-        hedge(b, bx, bz - IN + 0.2, IN * 2 - 0.4, 0.3);
-        hedge(b, bx - IN + 0.2, bz, 0.3, IN * 2 - 0.4);
-        hedge(b, bx + IN - 0.2, bz + 0.5, 0.3, IN * 2 - 1.4);
-        flowerBed(b, bx, bz, 0.8, rng);
-        for (let i = 0; i < 4; i++)
-          tree(b, bx + (i % 2 ? 1.9 : -1.9), bz + (i < 2 ? -1.9 : 1.9), 1 + rng() * 0.3, rng);
-        bench(b, bx, bz + 1.5, 0, 0.075);
-        continue;
-      }
-      // two rows: front (street to the south, facing +z) and back (street to the north)
-      for (const row of ['front', 'back'] as const) {
-        const depth = row === 'front' ? 2.5 + rng() * 0.3 : 2.3 + rng() * 0.3;
-        const zc = row === 'front' ? bz + IN - depth / 2 : bz - IN + depth / 2;
-        let x = bx - IN;
-        while (x < bx + IN - 1.6) {
-          const w = Math.min(bx + IN - x, 2.4 + rng() * 0.8);
-          const xc = x + w / 2;
-          x += w + 0.12;
-          // keep clear of the plaza and the §7 buildings
-          const near = Math.hypot(
-            Math.max(0, Math.abs(xc) - w / 2),
-            Math.max(0, Math.abs(zc) - depth / 2),
-          );
-          if (near < PLAZA.r + 0.5) continue;
-          if (
-            plans.some(
-              (p: ItemPlan) =>
-                Math.abs(p.x - xc) < (p.w + w) / 2 + 0.1 &&
-                Math.abs(p.z - zc) < (p.d + depth) / 2 + 0.1,
-            )
-          )
-            continue;
-          const two = row === 'front' ? rng() < 0.6 : rng() < 0.25;
-          const h = two ? 2.2 + rng() * 0.25 : 1.45 + rng() * 0.3;
-          const shop = row === 'front' && !two ? rng() < 0.55 : row === 'front' && rng() < 0.3;
-          b.push(xc, 0.075, zc);
-          const { top } = house(
-            b,
-            {
-              w,
-              d: depth,
-              h,
-              wall: pick(walls),
-              roof: pick(roofs),
-              ridge: rng() < 0.55 ? 'x' : 'z',
-              door: row === 'front',
-              shop,
-              chimney: rng() < 0.5,
-              balcony: row === 'front' && two && rng() < 0.4,
-              shutters: pick(shutters),
-            },
-            rng,
-          );
-          b.pop();
-          if (core) {
-            const dist = Math.hypot(xc + 15, zc + 5);
-            if (dist < roofBest) {
-              roofBest = dist;
-              roof = new Vector3(xc, top + 0.075, zc);
-            }
-          }
-        }
-        // a small tree in the back yard
-        if (row === 'back' && rng() < 0.7) tree(b, bx + (rng() - 0.5) * 3, bz + 0.3, 0.6, rng);
-      }
-    }
-  // meadow trees around the town
-  const trand = seeded(77);
-  for (let i = 0; i < 140; i++) {
-    const a = trand() * Math.PI * 2;
-    const r = TOWN_EDGE + 2 + trand() * 30;
-    tree(b, Math.cos(a) * r, Math.sin(a) * r, 1 + trand() * 0.8, trand, 0);
-  }
-  return { roof };
+  return top;
 }
 
-/** The tiered fountain of the plaza (its water and jets are animated by the scene). */
-function fountain(b: Builder): void {
-  const { x, z } = PLAZA;
-  b.cyl('stone', x, 0.08, z, FOUNTAIN_R, 0.34, 40);
-  b.add(
-    'stone',
-    template('fRim', () => new TorusGeometry(FOUNTAIN_R - 0.04, 0.07, 8, 48).rotateX(Math.PI / 2)),
-    new Matrix4().makeTranslation(x, 0.43, z),
-  );
-  b.cyl('stone', x, 0.3, z, 0.2, 0.95, 16, 0.75);
-  b.cyl('stone', x, 1.05, z, 0.62, 0.16, 32, 1);
-  b.cyl('stone', x, 0.95, z, 0.28, 0.12, 16, 2.2);
-  b.cyl('stone', x, 1.2, z, 0.1, 0.5, 12);
-  b.cyl('stone', x, 1.62, z, 0.32, 0.1, 24);
-  b.sphere('stone', x, 1.82, z, 0.12, 0.14, 0.12);
+export const HOUSE_STYLES = [
+  'gable',
+  'cottage',
+  'narrow',
+  'flat',
+  'tower',
+  'brick',
+  'timber',
+  'villa',
+  'mansard',
+] as const;
+export type HouseStyle = (typeof HOUSE_STYLES)[number];
+
+/** Footprint widths of a style along the street (map units). */
+export const STYLE_WIDTH: Record<HouseStyle, [number, number]> = {
+  gable: [2.4, 3.0],
+  cottage: [2.3, 2.8],
+  narrow: [1.8, 2.1],
+  flat: [2.6, 3.2],
+  tower: [2.8, 3.2],
+  brick: [2.5, 3.0],
+  timber: [2.3, 2.8],
+  villa: [3.0, 3.4],
+  mansard: [2.6, 3.1],
+};
+
+export interface StyledHouse {
+  style: HouseStyle;
+  w: number;
+  d: number;
+  wall: PaletteKey;
+  roof: PaletteKey;
+  /** The +z face has a door (the front row); the −z face is never seen. */
+  front: boolean;
 }
 
-/** Fountain and pond water surfaces (one animated material). */
-export function waterMeshes(material: Material): Mesh[] {
-  const out: Mesh[] = [];
-  const disc = (x: number, y: number, z: number, r: number) => {
-    const m = new Mesh(new CircleGeometry(r, 40).rotateX(-Math.PI / 2), material);
-    m.position.set(x, y, z);
-    m.receiveShadow = true;
-    out.push(m);
+/** A decorative house of `style` in the current frame, footprint centred on 0, ground at y = 0, front = +z. */
+export function styledHouse(b: Builder, o: StyledHouse, rng: () => number): { top: number } {
+  const { w, d } = o;
+  const plinth = () => b.box('stone', 0, 0.09, 0, w + 0.08, 0.18, d + 0.08);
+  const body = (h: number, wall: string = o.wall) => {
+    plinth();
+    b.box(wall, 0, 0.18 + (h - 0.18) / 2, 0, w, h - 0.18, d);
   };
-  disc(PLAZA.x, 0.425, PLAZA.z, FOUNTAIN_R - 0.08);
-  disc(PLAZA.x, 1.215, PLAZA.z, 0.56);
-  disc(PLAZA.x, 1.725, PLAZA.z, 0.28);
-  disc(PARK.x, 0.205, PARK.z, PARK.pond);
-  return out;
+  const corners = (h: number, key: PaletteKey = 'trim') => {
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) b.box(key, (sx * w) / 2, h / 2, (sz * d) / 2, 0.08, h, 0.08);
+  };
+  const doorAt = (u: number, key: PaletteKey = 'door') => {
+    b.box('frame', u, 0.56, d / 2 + 0.015, 0.6, 0.98, 0.05);
+    b.box(key, u, 0.54, d / 2 + 0.04, 0.46, 0.88, 0.04);
+    b.box('gold', u + 0.14, 0.52, d / 2 + 0.07, 0.04, 0.04, 0.03);
+    b.box('stone', u, 0.04, d / 2 + 0.2, 0.76, 0.08, 0.32);
+  };
+  const row = (
+    y: number,
+    cols: number,
+    door: boolean,
+    shutters: PaletteKey | null,
+    flowers: number,
+  ) => {
+    const step = (w - 0.3) / cols;
+    const dc = Math.floor(cols / 2);
+    for (let c = 0; c < cols; c++) {
+      const u = -w / 2 + 0.15 + step * (c + 0.5);
+      if (door && c === dc) doorAt(u);
+      else windowAt(b, 'front', u, y, d / 2, rng, shutters, rng() < flowers);
+    }
+  };
+  const sides = (floors: number[]) => {
+    for (const face of ['left', 'right'] as const) {
+      const n = Math.max(1, Math.floor((d - 0.4) / 1.0));
+      for (const fy of floors)
+        for (let k = 0; k < n; k++)
+          windowAt(
+            b,
+            face,
+            -d / 2 + 0.2 + ((d - 0.4) / n) * (k + 0.5),
+            fy,
+            w / 2,
+            rng,
+            null,
+            false,
+          );
+    }
+  };
+  const cols = Math.max(1, Math.floor((w - 0.3) / 0.85));
+  switch (o.style) {
+    case 'gable': {
+      const h = 2.25;
+      body(h);
+      corners(h);
+      b.box('trim', 0, 1.16, 0, w + 0.05, 0.07, d + 0.05);
+      gableRoof(b, w, d, h, d * 0.42, o.roof, o.wall, 'x');
+      b.box('wall4', w * 0.22, h + 0.7, -d * 0.18, 0.3, 1.2, 0.3);
+      b.box('post', w * 0.22, h + 1.32, -d * 0.18, 0.36, 0.06, 0.36);
+      row(0.68, cols, o.front, 'hedge', 0);
+      row(1.72, cols, false, 'hedge', 0.6);
+      sides([0.68, 1.72]);
+      return { top: h + d * 0.42 + 0.1 };
+    }
+    case 'cottage': {
+      const h = 1.4;
+      body(h);
+      corners(h, 'wood');
+      const top = hipRoof(b, w, d, h, 0.95, o.roof);
+      b.box('stone', -w * 0.25, h + 0.55, 0, 0.28, 1.0, 0.28);
+      row(0.72, cols, o.front, 'roof4', 0.9);
+      sides([0.72]);
+      // a picket fence and a flower strip in front
+      if (o.front)
+        for (let i = 0; i < 2; i++) {
+          const u = (i ? 1 : -1) * (w / 2 - 0.35);
+          b.box('frame', u, 0.25, d / 2 + 0.5, 0.5, 0.06, 0.04);
+          b.sphere(rng() < 0.5 ? 'flower1' : 'flower4', u, 0.16, d / 2 + 0.36, 0.22, 0.1, 0.1, 6);
+        }
+      return { top: top + 0.1 };
+    }
+    case 'narrow': {
+      const h = 3.15;
+      body(h);
+      corners(h);
+      for (const y of [1.08, 2.1]) b.box('trim', 0, y, 0, w + 0.05, 0.06, d + 0.05);
+      const rh = w * 0.62;
+      gableRoof(b, w, d, h, rh, o.roof, o.wall, 'z');
+      doorAt(0);
+      for (const y of [1.55, 2.6]) {
+        windowAt(b, 'front', -w * 0.22, y, d / 2, rng, null, false);
+        windowAt(b, 'front', w * 0.22, y, d / 2, rng, null, false);
+        // a little iron balcony per floor
+        b.box('stone', 0, y - 0.38, d / 2 + 0.16, w - 0.3, 0.05, 0.32);
+        for (let i = -3; i <= 3; i++)
+          b.box('post', (i * (w - 0.3)) / 6.6, y - 0.22, d / 2 + 0.3, 0.02, 0.28, 0.02);
+        b.box('post', 0, y - 0.08, d / 2 + 0.3, w - 0.3, 0.025, 0.025);
+      }
+      sides([0.6, 1.55, 2.6]);
+      return { top: h + rh + 0.1 };
+    }
+    case 'flat': {
+      const h = 2.3;
+      body(h);
+      b.box('kerb', 0, h + 0.03, 0, w + 0.06, 0.08, d + 0.06);
+      // parapet with a balustrade at the front, planters and a parasol on the roof terrace
+      for (const [x, z, pw, pd] of [
+        [0, -d / 2, w, 0.1],
+        [-w / 2, 0, 0.1, d],
+        [w / 2, 0, 0.1, d],
+      ] as const)
+        b.box('wall5', x, h + 0.2, z, pw + 0.06, 0.32, pd + 0.06);
+      for (let i = 0; i <= 8; i++)
+        b.box('frame', -w / 2 + (w * i) / 8, h + 0.2, d / 2, 0.05, 0.3, 0.05);
+      b.box('frame', 0, h + 0.37, d / 2, w + 0.06, 0.05, 0.08);
+      b.box('wood', -w / 2 + 0.45, h + 0.17, -d / 2 + 0.4, 0.5, 0.22, 0.3);
+      b.sphere('leaf', -w / 2 + 0.45, h + 0.38, -d / 2 + 0.4, 0.28, 0.2, 0.18, 8);
+      b.cyl('post', w / 4, h + 0.07, -d * 0.1, 0.025, 0.85, 6);
+      b.cone(rng() < 0.5 ? 'flower3' : 'awning', w / 4, h + 0.82, -d * 0.1, 0.55, 0.22, 10);
+      // wide modern windows, a glass door
+      for (const y of [0.7, 1.7]) {
+        const ww = Math.min(1.3, w * 0.42);
+        b.box('frame', -w / 4, y, d / 2 + 0.015, ww + 0.08, 0.62, 0.05);
+        b.box('glass', -w / 4, y, d / 2 + 0.035, ww, 0.54, 0.03);
+        if (y > 1 || !o.front) {
+          b.box('frame', w / 4, y, d / 2 + 0.015, ww + 0.08, 0.62, 0.05);
+          b.box('glass', w / 4, y, d / 2 + 0.035, ww, 0.54, 0.03);
+        }
+      }
+      if (o.front) {
+        b.box('frame', w / 4, 0.56, d / 2 + 0.015, 0.66, 1.0, 0.05);
+        b.box('glass', w / 4, 0.54, d / 2 + 0.04, 0.54, 0.9, 0.03);
+        b.box('stone', w / 4, 0.04, d / 2 + 0.2, 0.8, 0.08, 0.32);
+      }
+      sides([0.7, 1.7]);
+      return { top: h + 1.0 };
+    }
+    case 'tower': {
+      const h = 2.2;
+      body(h);
+      corners(h);
+      b.box('trim', 0, 1.14, 0, w + 0.05, 0.07, d + 0.05);
+      gableRoof(b, w - 0.6, d, h, d * 0.4, o.roof, o.wall, 'x');
+      // the round tower on the front-right corner, a cone roof with a finial
+      const tx = w / 2 - 0.35;
+      const tz = d / 2 - 0.35;
+      b.cyl(o.wall, tx, 0.08, tz, 0.55, 3.1, 18);
+      b.cyl('trim', tx, 3.1, tz, 0.6, 0.08, 18);
+      b.cone(tex(o.roof, 'roof'), tx, 3.18, tz, 0.72, 1.3, 18);
+      b.sphere('gold', tx, 4.55, tz, 0.07);
+      for (const y of [0.9, 1.9, 2.75]) {
+        b.box('frame', tx, y, tz + 0.54, 0.3, 0.42, 0.05);
+        b.box('glass', tx, y, tz + 0.56, 0.22, 0.34, 0.03);
+      }
+      row(0.68, Math.max(1, cols - 1), o.front, null, 0);
+      row(1.72, Math.max(1, cols - 1), false, null, 0.5);
+      sides([0.68, 1.72]);
+      return { top: 4.7 };
+    }
+    case 'brick': {
+      const h = 2.3;
+      body(h, tex('brick', 'brick'));
+      b.box('stone', 0, h - 0.06, 0, w + 0.1, 0.12, d + 0.1);
+      gableRoof(b, w, d, h, d * 0.3, o.roof, 'brick', 'x');
+      // ground floor: a shop window under an awning, the door at the right end, a sign board
+      if (o.front) {
+        const doorU = w / 2 - 0.45;
+        doorAt(doorU);
+        const x0 = -w / 2 + 0.18;
+        const x1 = doorU - 0.42;
+        const sw = x1 - x0;
+        const cx = (x0 + x1) / 2;
+        b.box('frame', cx, 0.62, d / 2 + 0.015, sw + 0.1, 0.74, 0.05);
+        b.box('glass', cx, 0.62, d / 2 + 0.035, sw - 0.04, 0.62, 0.03);
+        const key: PaletteKey = rng() < 0.5 ? 'roof4' : 'hedge';
+        const m = new Matrix4().compose(
+          new Vector3(cx, 1.12, d / 2 + 0.24),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.5),
+          new Vector3(sw + 0.3, 0.04, 0.56),
+        );
+        b.add(key, unitBox(), m);
+        b.box('wood', cx, 1.42, d / 2 + 0.04, Math.min(sw, 1.3), 0.22, 0.06);
+        b.box('gold', cx, 1.42, d / 2 + 0.075, Math.min(sw, 1.3) - 0.14, 0.1, 0.02);
+      } else row(0.68, cols, false, null, 0);
+      row(1.78, cols, false, null, 0.4);
+      sides([0.68, 1.78]);
+      return { top: h + d * 0.3 + 0.1 };
+    }
+    case 'timber': {
+      const h = 2.25;
+      body(h, 'wall1');
+      const T: PaletteKey = 'timber';
+      corners(h, T);
+      for (const y of [0.2, 1.15, h - 0.04]) b.box(T, 0, y, d / 2 + 0.02, w + 0.02, 0.07, 0.04);
+      // posts and braces on the front, the upper floor
+      const n = Math.max(2, Math.round(w / 0.75));
+      for (let i = 0; i <= n; i++)
+        b.box(T, -w / 2 + (w * i) / n, 1.7, d / 2 + 0.025, 0.06, 1.1, 0.04);
+      for (let i = 0; i < n; i += 2) {
+        const cx = -w / 2 + (w * (i + 0.5)) / n;
+        const len = Math.hypot(w / n, 1.0);
+        const m = new Matrix4().compose(
+          new Vector3(cx, 1.7, d / 2 + 0.03),
+          new Quaternion().setFromAxisAngle(
+            new Vector3(0, 0, 1),
+            (i % 4 ? 1 : -1) * Math.atan2(w / n, 1.0),
+          ),
+          new Vector3(0.05, len, 0.03),
+        );
+        b.add(T, unitBox(), m);
+      }
+      gableRoof(b, w, d, h, d * 0.55, o.roof, 'wall1', 'x');
+      row(0.66, cols, o.front, null, 0);
+      for (let i = 1; i < n; i += 2)
+        windowAt(
+          b,
+          'front',
+          -w / 2 + (w * (i + 0.5)) / n,
+          1.72,
+          d / 2 + 0.01,
+          rng,
+          null,
+          rng() < 0.5,
+        );
+      sides([0.66]);
+      return { top: h + d * 0.55 + 0.1 };
+    }
+    case 'villa': {
+      const h = 2.1;
+      body(h);
+      corners(h, 'frame');
+      b.box('frame', 0, h - 0.05, 0, w + 0.08, 0.1, d + 0.08);
+      const top = hipRoof(b, w, d, h, 0.85, o.roof);
+      // the portico: four columns, an entablature and a pediment
+      if (o.front) {
+        b.box('stone', 0, 0.08, d / 2 + 0.45, 1.6, 0.16, 0.8);
+        for (const u of [-0.65, -0.22, 0.22, 0.65])
+          b.cyl('frame', u, 0.16, d / 2 + 0.72, 0.07, 1.42, 10);
+        b.box('frame', 0, 1.62, d / 2 + 0.45, 1.66, 0.14, 0.82);
+        b.tri(
+          'wall5',
+          V(-0.86, 1.69, d / 2 + 0.86),
+          V(0.86, 1.69, d / 2 + 0.86),
+          V(0, 2.12, d / 2 + 0.86),
+        );
+        b.quad(
+          tex(o.roof, 'roof'),
+          V(-0.9, 1.68, d / 2 + 0.9),
+          V(0, 2.16, d / 2 + 0.9),
+          V(0, 2.16, d / 2 - 0.05),
+          V(-0.9, 1.68, d / 2 - 0.05),
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ],
+        );
+        b.quad(
+          tex(o.roof, 'roof'),
+          V(0, 2.16, d / 2 + 0.9),
+          V(0.9, 1.68, d / 2 + 0.9),
+          V(0.9, 1.68, d / 2 - 0.05),
+          V(0, 2.16, d / 2 - 0.05),
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ],
+        );
+        doorAt(0);
+        for (const s of [-1, 1]) {
+          windowAt(b, 'front', s * (w / 2 - 0.5), 0.75, d / 2, rng, 'roof4', true);
+          windowAt(b, 'front', s * (w / 2 - 0.5), 1.62, d / 2, rng, 'roof4', false);
+        }
+      } else row(0.75, cols, false, 'roof4', 0);
+      sides([0.75, 1.62]);
+      return { top: top + 0.1 };
+    }
+    case 'mansard': {
+      const h = 1.95;
+      body(h);
+      corners(h, 'frame');
+      b.box('frame', 0, 1.02, 0, w + 0.05, 0.06, d + 0.05);
+      const top = mansardRoof(b, w, d, h, o.roof, Math.max(1, cols - 1));
+      row(0.62, cols, o.front, 'roof5', 0);
+      row(1.5, cols, false, 'roof5', 0.7);
+      sides([0.62, 1.5]);
+      return { top: top + 0.1 };
+    }
+  }
 }
 
 /* ---------- the six buildings of §7 ---------- */
@@ -1371,7 +1672,11 @@ export function materialFor(key: string, p: Palette, t: Textures): Material {
           ? t.roof
           : map === 'grass'
             ? t.grass
-            : null;
+            : map === 'brick'
+              ? t.brick
+              : map === 'tiles'
+                ? t.tiles
+                : null;
   const m = new MeshLambertMaterial({ color: c, map: texture ?? null });
   if (key === 'water') m.side = DoubleSide;
   return m;
