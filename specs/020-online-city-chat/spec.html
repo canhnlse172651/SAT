@@ -20,11 +20,12 @@
     </div>
     <div class="eyebrow">Module 020 · Online City: Live Players and Chat</div>
     <h1>Thành phố trực tuyến — người chơi online và trò chuyện</h1>
-    <p class="lede">Bản đồ thành phố S26 (019) trở thành thành phố trực tuyến của workspace: học viên cùng workspace thấy nhân vật chibi và tên của nhau, thấy nhau đi lại theo thời gian thực; lại gần nhau thì mời trò chuyện riêng (đồng ý mới mở, không lưu lại); "Kênh chung" cho cả thành phố giữ tin 24 giờ. Bộ lọc từ cấm, giới hạn tốc độ, quy tắc và "Chặn" giữ an toàn; giáo viên không xem được gì.</p>
+    <p class="lede">Bản đồ thành phố S26 (019) trở thành thành phố trực tuyến của workspace: học viên cùng workspace thấy nhân vật chibi và tên của nhau, thấy nhau đi lại theo thời gian thực; lại gần nhau thì mời trò chuyện riêng (đồng ý mới mở, không lưu lại); "Kênh chung" cho cả thành phố giữ tin 24 giờ. Bộ lọc từ cấm, giới hạn tốc độ, quy tắc và "Chặn" giữ an toàn; giáo viên không xem được gì. Khung chat trong suốt kiểu bong bóng nước để không che bản đồ (V26-48).</p>
     <div class="meta">
       <span class="pill status">clarified</span>
       <span class="pill">Feature 020</span>
       <span class="pill">Tạo 2026-11-05 (V26-46)</span>
+      <span class="pill">Cập nhật 2026-11-05 (V26-48)</span>
       <a class="pill" href="spec.md">spec.md (bản kiểm tra máy)</a>
       <a class="pill" href="../screen-flow-design.html">Screen flow design</a>
     </div>
@@ -40,6 +41,7 @@
       <h2>1. Summary <span class="vi">Tổng quan</span></h2>
       <p>Từ V26-45 (<a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a>), mục "Giải trí" của Học viên (HV) mở <b><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></b> — một thị trấn 3D theo phong cách đường phố, trong đó nhân vật chibi của chính HV đi bộ trên phố và đi vào các tòa nhà trò chơi. Nhưng mỗi HV vẫn ở một mình. Stakeholder (canh, 2026-11-05) muốn thành phố <b>sống như một trò chơi trực tuyến thật</b>: thấy bạn học khác đang online đi lại theo thời gian thực, lại gần nhau thì trò chuyện, và có một kênh chat chung cho cả thành phố.</p>
       <p>Module 020 biến S26 thành <b>thành phố trực tuyến của workspace</b>: mọi HV của cùng một workspace đang mở S26 thấy nhau — nhân vật chibi (<a class="chip mod" href="../011-student-profile/spec.html">011</a>, đúng trang bị đang mặc) với <b>Họ tên lơ lửng phía trên</b>, <b>đi lại theo thời gian thực</b> trên cùng lộ trình, và nút <b>"Đang online: {n}"</b> mở danh sách người chơi. Khi hai nhân vật <b>ở gần nhau</b> (≤ 3 mét bản đồ), nút <b>"Trò chuyện"</b> xuất hiện; chọn là gửi <b>lời mời</b>, bên kia <b>"Đồng ý"</b> thì cả hai mở <b>trò chuyện riêng</b> — tin hiện trong bảng và thành bong bóng trên đầu người gửi, chỉ hai người thấy, <b>không lưu lại</b>. Bảng <b>"Kênh chung"</b> là kênh của cả thành phố, giữ tin <b>24 giờ</b> (vào thấy tối đa 50 tin gần nhất). An toàn tối thiểu: <b>bộ lọc từ cấm</b> ("***"), <b>giới hạn tốc độ</b>, tin 1 – 200 ký tự, <b>"Quy tắc trò chuyện"</b> lần đầu, <b>"Chặn"</b> / <b>"Bỏ chặn"</b>; HV bị khóa / xóa bị ngắt ngay. "Máy chủ" = thành phố của <b>một workspace</b>; <b>Giáo viên (GV) không vào thành phố và không xem được tin nhắn nào</b>.</p>
+      <div class="callout warn"><b>Cập nhật V26-48 (2026-11-05, theo người dùng, cùng 019 V26-48):</b> (1) <b>Khung chat trong suốt kiểu "bong bóng nước" chibi</b> để không che cảnh quan: bảng "Kênh chung" (cả nút thu gọn), bảng trò chuyện riêng, danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ {Tên} đồng ý…" trên bản 3D có nền bán trong suốt 20 – 50 % làm nhòe bản đồ phía sau, bo tròn ≥ 16 px, viền sáng; chữ trên bong bóng / ô mờ đục ≥ 85 % để tương phản ≥ 4,5:1; giảm độ trong suốt / tương phản cao → đục; chạm phần trong suốt không chạm xuống bản đồ (REQ-12 mới). (2) <a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a> mở rộng mặt đi được ra mọi chỗ trên mặt đất tới bìa rừng và mức nhỏ nhất thấy toàn bộ bản đồ: HV khác đi cả trên bãi cỏ; kiểm tra ở hệ thống (NFR-5) dùng mặt đi được mới; NFR-3 nay đo cả ở góc nhìn ban đầu (50 %, ≤ 50 nhân vật) và mức nhỏ nhất (100 nhân vật). Sửa NFR-3, NFR-8; thêm AC-12.1 – AC-12.4. Không AC cũ nào đổi.</div>
       <div class="callout note"><b>Quyết định V26-46 (2026-11-05):</b> tách khỏi 019 thành module mới; trò chuyện riêng theo <b>mời và đồng ý</b>, bong bóng chỉ hai người thấy; <b>Kênh chung giữ 24 giờ</b>, <b>trò chuyện riêng không lưu</b>; <b>GV không xem lịch sử chat</b> (người dùng lúc đầu nói "GV đọc được toàn bộ chat" rồi sửa: "GV do not need seen the history chat"); "server" = thành phố của một workspace. Bộ lọc, chặn, giới hạn tốc độ, quy tắc, khóa / xóa là <b>giả định an toàn tối thiểu</b> người duyệt có thể đổi.</div>
       <h4>Mục tiêu &amp; chỉ số thành công</h4>
       <div class="table-wrap"><table>
@@ -299,7 +301,7 @@ flowchart LR
           <tbody>
             <tr id="AC-5.1"><td class="id">AC-5.1</td><td class="ears">THE SYSTEM SHALL cho ô nhập của "Kênh chung" và của trò chuyện riêng nhận tối đa 200 ký tự (§7; phần dán dài hơn bị cắt ở ký tự thứ 200), cập nhật bộ đếm "{n}/200" theo từng ký tự và tắt nút "Gửi" khi nội dung sau khi bỏ khoảng trắng đầu và cuối là rỗng.</td></tr>
             <tr id="AC-5.2"><td class="id">AC-5.2</td><td class="ears">IF hệ thống nhận một tin nhắn rỗng sau khi bỏ khoảng trắng đầu và cuối hoặc dài hơn 200 ký tự THEN THE SYSTEM SHALL từ chối tin nhắn, không chuyển tới ai và hiển thị cho người gửi "Tin nhắn phải có từ 1 đến 200 ký tự."</td></tr>
-            <tr id="AC-5.3"><td class="id">AC-5.3</td><td class="ears">WHEN một tin nhắn chứa từ hoặc cụm từ thuộc danh sách từ cấm (§7) THE SYSTEM SHALL thay mỗi từ hoặc cụm từ đó bằng "*<b>" — không phân biệt chữ hoa thường, có dấu hay không dấu — trước khi chuyển tin tới bất kỳ ai (kể cả người gửi) và trước khi lưu, và hiển thị cho người gửi "Một số từ không phù hợp đã được thay bằng </b>*."</td></tr>
+            <tr id="AC-5.3"><td class="id">AC-5.3</td><td class="ears">WHEN một tin nhắn chứa từ hoặc cụm từ thuộc danh sách từ cấm (§7) THE SYSTEM SHALL thay mỗi từ hoặc cụm từ đó bằng "***" — không phân biệt chữ hoa thường, có dấu hay không dấu — trước khi chuyển tin tới bất kỳ ai (kể cả người gửi) và trước khi lưu, và hiển thị cho người gửi "Một số từ không phù hợp đã được thay bằng ***."</td></tr>
             <tr id="AC-5.4"><td class="id">AC-5.4</td><td class="ears">IF một HV gửi tin nhắn khi chưa qua 1 giây kể từ tin được nhận trước đó của HV, hoặc khi HV đã có 20 tin được nhận trong 60 giây gần nhất (tính chung "Kênh chung" và trò chuyện riêng) THEN THE SYSTEM SHALL từ chối tin nhắn, giữ nội dung trong ô nhập và hiển thị "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ {s} giây." với s là số giây, làm tròn lên, tới khi gửi lại được.</td></tr>
             <tr id="AC-5.5"><td class="id">AC-5.5</td><td class="ears">THE SYSTEM SHALL hiển thị nội dung tin nhắn đúng như văn bản thuần sau khi lọc — không định dạng, không biến địa chỉ web thành liên kết bấm được, không hiển thị hình ảnh hay mã nhúng — và giữ nguyên chữ Hán, pinyin có dấu, tiếng Việt có dấu, biểu tượng cảm xúc và khoảng trắng bên trong tin.</td></tr>
             <tr id="AC-5.6"><td class="id">AC-5.6</td><td class="ears">IF một tin nhắn không gửi được vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ nội dung trong ô nhập, không hiển thị tin nhắn như đã gửi và hiển thị "Không gửi được tin nhắn. Vui lòng thử lại."</td></tr>
@@ -407,6 +409,20 @@ flowchart LR
           </tbody>
         </table>
       </div>
+      <div class="req" id="REQ-12">
+        <header>
+          <h3>REQ-12: Glass chat panels — Khung chat trong suốt kiểu bong bóng nước (S26)</h3>
+          <div class="req-meta"><span class="chip">US-2</span><span class="chip">US-3</span><span class="pill p1">P1</span><span class="chip">V26-48</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-12.1"><td class="id">AC-12.1</td><td class="ears">WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat trong suốt" — bảng "Kênh chung" (mở rộng và nút "Kênh chung" khi thu gọn), bảng "Trò chuyện với {Tên}", danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu bong bóng nước trong suốt: nền bán trong suốt có độ đục 20 – 50 % làm nhòe phần bản đồ phía sau (50 – 70 % trên trình duyệt không làm nhòe được), góc bo tròn bán kính ≥ 16 px và viền sáng mảnh, để nhà, đường và nhân vật phía sau khung vẫn nhận ra được qua khung.</td></tr>
+            <tr id="AC-12.2"><td class="id">AC-12.2</td><td class="ears">THE SYSTEM SHALL đặt mọi chữ, biểu tượng, ô nhập và nút trên các khung chat của AC-12.1 trên một nền mờ đục riêng có độ đục ≥ 85 % — bong bóng của từng tin nhắn, thanh tiêu đề, ô nhập, nút — sao cho tương phản chữ ≥ 4,5:1 và tương phản biểu tượng, viền ô nhập ≥ 3:1 so với nền ngay sau chúng, bất kể phần bản đồ nào ở phía sau khung.</td></tr>
+            <tr id="AC-12.3"><td class="id">AC-12.3</td><td class="ears">WHILE thiết bị yêu cầu giảm độ trong suốt hoặc đang bật chế độ tương phản cao THE SYSTEM SHALL hiển thị các khung chat của AC-12.1 với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.</td></tr>
+            <tr id="AC-12.4"><td class="id">AC-12.4</td><td class="ears">WHEN HV chạm hoặc nhấp vào phần trong suốt của một khung chat của AC-12.1 THE SYSTEM SHALL coi đó là thao tác trên khung — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào ở phía sau và không kéo bản đồ.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- 6 ─────────────────────────────────────────────────────────── -->
@@ -478,12 +494,12 @@ stateDiagram-v2
         <tbody>
           <tr><td class="id">NFR-1</td><td>Performance</td><td>với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) hiển thị p95 ≤ 2 giây sau khi S26 mở.</td></tr>
           <tr><td class="id">NFR-2</td><td>Capacity</td><td>mỗi workspace có tới 100 HV cùng ở trong thành phố và toàn hệ thống tới 1.000 HV cùng ở trong các thành phố mà vẫn đạt NFR-1, kiểm chứng bằng kiểm thử tải 30 phút với 100 HV đi lại liên tục và tổng 20 tin nhắn mỗi giây trong một workspace.</td></tr>
-          <tr><td class="id">NFR-3</td><td>Performance</td><td>trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố và tới 50 nhân vật trong khung nhìn, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.</td></tr>
+          <tr><td class="id">NFR-3</td><td>Performance</td><td>trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở góc nhìn ban đầu của 019 (mức phóng to 50 %, tới 50 nhân vật trong khung nhìn) và trung vị ≥ 30, phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở mức nhỏ nhất của 019 (cả 100 nhân vật trong khung nhìn), cả hai khi bảng "Kênh chung" trong suốt (REQ-12) đang mở rộng; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.</td></tr>
           <tr><td class="id">NFR-4</td><td>Reliability</td><td>sau khi mạng trở lại, thiết bị kết nối lại p95 ≤ 5 giây; trong kiểm thử 1.000 tin nhắn kèm 50 lần buộc mất và có lại kết nối: 0 tin bị lặp, 0 tin "Kênh chung" đã được hệ thống nhận bị mất, và 100% HV thấy các tin "Kênh chung" theo cùng một thứ tự.</td></tr>
           <tr><td class="id">NFR-5</td><td>Security</td><td>100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi gì — gửi tin dưới danh nghĩa HV khác; tin rỗng hay dài hơn 200 ký tự; vượt giới hạn tốc độ; tin chưa qua bộ lọc từ cấm; lời mời khi không ở gần, tới HV đang bận hay HV workspace khác; "Đồng ý" một lời mời không gửi cho mình hoặc đã hết hạn; vị trí hay lộ trình không nằm trên mặt đi được của 019 hoặc nhanh hơn tốc độ đi của 019 AC-12.7; kết nối của GV, người chưa đăng nhập hay phiên hết hạn — với mọi kiểm tra nội dung, khoảng cách, bận và giới hạn được thực hiện ở hệ thống, không dựa vào thiết bị.</td></tr>
           <tr><td class="id">NFR-6</td><td>Privacy</td><td>0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3.</td></tr>
           <tr><td class="id">NFR-7</td><td>Observability</td><td>100% lần vào và rời thành phố, gửi tin (kênh, độ dài, có bị lọc hay không), từ chối tin (lý do), lời mời (gửi, đồng ý, từ chối, hết hạn, hủy), bắt đầu và kết thúc trò chuyện riêng, chặn và bỏ chặn, ngắt do khóa hay xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác và kết quả, truy vết được trong ≥ 90 ngày; 0 nội dung tin nhắn, Họ tên hay email trong nhật ký.</td></tr>
-          <tr><td class="id">NFR-8</td><td>Accessibility</td><td>bảng "Kênh chung", bảng trò chuyện riêng, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3); 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.</td></tr>
+          <tr><td class="id">NFR-8</td><td>Accessibility</td><td>bảng "Kênh chung", bảng trò chuyện riêng, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3), với tương phản của các khung chat trong suốt (REQ-12) đo trên nền thực tế ngay sau chữ khi phía sau khung là ít nhất 3 cảnh khác nhau (bãi cỏ / trời sáng, mái nhà tối, nhiều nhân vật) ở 100% lần đo; 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.</td></tr>
           <tr><td class="id">NFR-9</td><td>Usability</td><td>ở 360×640 – 430×932, bảng "Kênh chung" hay bảng trò chuyện riêng khi mở rộng chiếm ≤ 50% chiều cao cửa sổ, ô nhập luôn nhìn thấy được khi bàn phím ảo mở và chỉ một trong hai bảng mở rộng tại một thời điểm; từ 1024 px hai bảng nằm ở cạnh cửa sổ, mỗi bảng rộng ≤ 400 px và mở rộng cùng lúc được; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn" có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.</td></tr>
         </tbody>
       </table></div>
@@ -505,6 +521,7 @@ stateDiagram-v2
           <tr><td>Ghi nhận quy tắc</td><td>Đã "Tôi đã hiểu"</td><td>HV, thời điểm</td><td>Theo tài khoản, mọi thiết bị</td></tr>
           <tr><td>Danh sách từ cấm</td><td>Từ / cụm từ bị thay bằng "***"</td><td>Tiếng Việt có dấu, không dấu, cách viết lách; tiếng Anh phổ biến; so khớp nguyên từ</td><td>Chủ sản phẩm cung cấp; không sửa trong ứng dụng</td></tr>
           <tr><td>Ký tự</td><td>Đơn vị của giới hạn 200</td><td>Một ký tự nhìn thấy (chữ có dấu, chữ Hán, biểu tượng cảm xúc = 1)</td><td>—</td></tr>
+          <tr><td>Khung chat trong suốt (V26-48)</td><td>Các khung nổi trên bản đồ 3D vẽ kiểu bong bóng nước (REQ-12)</td><td>Gồm "Kênh chung" (cả nút thu gọn), "Trò chuyện với {Tên}", "Người chơi online", thẻ người chơi, hộp lời mời, "Đang chờ {Tên} đồng ý…" · độ đục nền 20 – 50 % (50 – 70 % khi không làm nhòe được) · chữ / nút / ô nhập trên nền ≥ 85 % · giảm độ trong suốt / tương phản cao ≥ 95 % · bo ≥ 16 px</td><td>Giữ đục: "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, dải kết nối, bong bóng lời nói, bản 2D; chi tiết hình thuộc DESIGN.md</td></tr>
         </tbody>
       </table></div>
       <h4>Câu chữ giao diện (nguyên văn; {Tên} = Họ tên của HV kia)</h4>
@@ -541,6 +558,8 @@ stateDiagram-v2
       <div class="table-wrap"><table>
         <thead><tr><th>Tình huống</th><th>Hành vi mong đợi</th><th>AC</th></tr></thead>
         <tbody>
+          <tr><td>Khung chat trong suốt trên nền sáng / tối / nhiều nhân vật (V26-48)</td><td>Chữ vẫn đọc được trên bong bóng / ô mờ đục; chạm khoảng trống trong suốt không có gì xảy ra trên bản đồ; giảm độ trong suốt / tương phản cao → khung đục; không làm nhòe được → nền 50 – 70 %; bản 2D, "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận vẫn đục; bảng "Chỉ đường" của 019 nổi trên khung chat, hộp lời mời đóng bảng đó</td><td><span class="chip ac">AC-12.1</span> <span class="chip ac">AC-12.2</span> <span class="chip ac">AC-12.3</span> <span class="chip ac">AC-12.4</span></td></tr>
+          <tr><td>Bản đồ rộng hơn của 019 (V26-48)</td><td>HV khác đi cả trên bãi cỏ, sân sau, tới bìa rừng; "Đi tới" có thể dừng trên bãi cỏ; hệ thống từ chối vị trí trên vật cản / trong bìa rừng; ở mức nhỏ nhất cả 100 HV trong khung nhìn (tên có thể chồng, danh sách luôn đọc được); đi bằng "Chỉ đường" được thấy như mọi lần đi; "Đi tới" / "Chỉ đường": lần sau thay đích</td><td><span class="chip ac">AC-2.1</span> <span class="chip ac">AC-3.4</span></td></tr>
           <tr><td>Chỉ một HV online</td><td>"Đang online: 1", "Chưa có ai khác trong thành phố."; Kênh chung vẫn gửi được</td><td><span class="chip ac">AC-3.3</span></td></tr>
           <tr><td>Hai HV mời nhau cùng lúc</td><td>Lời mời đến trước được giữ; lời mời sau: "{Tên} đang bận. Hãy thử lại sau."</td><td><span class="chip ac">AC-6.7</span> <span class="chip ac">AC-6.8</span></td></tr>
           <tr><td>"Đồng ý" ở giây 30,5</td><td>Đã hết hạn theo thời gian của hệ thống</td><td><span class="chip ac">AC-6.5</span></td></tr>
@@ -566,7 +585,7 @@ stateDiagram-v2
       <div class="table-wrap"><table>
         <thead><tr><th>Hướng</th><th>Module</th><th>Sự kiện / dữ liệu nghiệp vụ</th></tr></thead>
         <tbody>
-          <tr><td>Nhận từ</td><td><a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a></td><td>S26: bản đồ, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi, nhân vật của chính HV, góc nhìn, bản 2D, giảm chuyển động, thanh trên. 020 không đổi AC nào của 019; 019 phải được duyệt lại (V26-45) và xây trước.</td></tr>
+          <tr><td>Nhận từ</td><td><a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a></td><td>S26: bản đồ, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi, nhân vật của chính HV, góc nhìn, bản 2D, giảm chuyển động, thanh trên. 020 không đổi AC nào của 019; 019 phải được duyệt lại (V26-45) và xây trước. <b>019 V26-48:</b> mặt đi được = mọi chỗ trên mặt đất tới bìa rừng (kiểm tra NFR-5 dùng mặt đi được mới); mức nhỏ nhất thấy toàn bộ bản đồ (NFR-3 đo cả ở đó); đi bằng "Chỉ đường" là một lần đi của 019 REQ-12 (AC-2.1); bảng "Chỉ đường" không bị khung chat che, hộp lời mời đóng nó (hành vi của 019).</td></tr>
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../011-student-profile/spec.html">011</a></td><td>Nhân vật chibi (đã lưu hoặc mặc định). <b>Tác động — sửa ở lần đổi spec 011 kế tiếp, không sửa trong phiên này:</b> AC-18.1 (thêm HV cùng workspace trong thành phố), dòng của AC-16.1 và câu xác nhận AC-17.2 (chỉ nêu bạn cùng lớp). Trong lúc chờ, trên S26 020 là chuẩn.</td></tr>
           <tr><td>Nhận từ</td><td><a class="chip mod" href="../001-accounts-auth/spec.html">001</a></td><td>Tài khoản, Họ tên, phiên, khóa, xóa, A01, A05; tin Kênh chung, việc chặn, ghi nhận quy tắc là dữ liệu tự học (xóa ≤ 24 giờ theo AC-20.6). Không cần đổi spec.</td></tr>
           <tr><td>Liên quan</td><td><a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a></td><td>Trang bị đang mặc hiện trên nhân vật trong thành phố; xu, đồ sở hữu, lượt chơi vẫn riêng tư. Không cần đổi spec (product.md đã bổ sung).</td></tr>
@@ -591,13 +610,14 @@ stateDiagram-v2
         <li>Sửa danh sách từ cấm trong ứng dụng.</li>
         <li>Thấy HV khác trong màn hình đang tải, S27, S23, S24, S25.</li>
         <li>Dịch tin nhắn, kiểm tra chính tả.</li>
+        <li>(V26-48) HV tự chỉnh độ trong suốt / màu / kiểu khung chat; kéo, đổi cỡ khung; kiểu bong bóng nước cho "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, bong bóng lời nói, bản 2D.</li>
       </ul>
     </section>
 
     <!-- 14 ────────────────────────────────────────────────────────── -->
     <section class="doc" id="open-questions">
       <h2>14. Open Questions <span class="vi">Câu hỏi mở</span></h2>
-      <p>Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Những điểm người duyệt có thể muốn đổi đều là giả định có ghi lý do ở §15: bán kính "ở gần" 3 mét bản đồ, lời mời hết hạn sau 30 giây, giới hạn 1 tin / giây và 20 tin / 60 giây, 50 tin khi vào thành phố, bong bóng 5 giây / 60 ký tự, không bong bóng cho "Kênh chung", người bị chặn không được báo, trạng thái thu gọn mặc định của "Kênh chung", năng lực 100 HV mỗi workspace.</p>
+      <p>Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Những điểm người duyệt có thể muốn đổi đều là giả định có ghi lý do ở §15: bán kính "ở gần" 3 mét bản đồ, lời mời hết hạn sau 30 giây, giới hạn 1 tin / giây và 20 tin / 60 giây, 50 tin khi vào thành phố, bong bóng 5 giây / 60 ký tự, không bong bóng cho "Kênh chung", người bị chặn không được báo, trạng thái thu gọn mặc định của "Kênh chung", năng lực 100 HV mỗi workspace; từ V26-48: khung nào theo kiểu bong bóng nước, độ đục 20 – 50 % / ≥ 85 % / ≥ 95 %, bo ≥ 16 px, khung đục trên bản 2D, NFR-3 đo ở mức nhỏ nhất của 019.</p>
     </section>
 
     <!-- 15 ────────────────────────────────────────────────────────── -->
@@ -630,6 +650,21 @@ stateDiagram-v2
         <li>Mất kết nối: dải thông báo, thử lại ≤ 5 giây, 60 giây thì "Thử lại"; trò chuyện giữ nếu ≤ 10 giây (REQ-9). <em>(source: assumption)</em></li>
         <li>Năng lực 100 HV / workspace, 1.000 toàn hệ thống; ≤ 500 ms di chuyển, ≤ 1 giây tin nhắn (NFR-1 – NFR-3). <em>(source: assumption)</em></li>
         <li>Không có mã màn hình mới; mọi bảng / hộp trên S26. <em>(source: assumption)</em></li>
+      </ul>
+      <h4>Session 2026-11-05 — quyết định của người dùng (V26-48)</h4>
+      <p>Yêu cầu (nguyên văn; phần của 020 là câu đầu): "sữa phần khung chat là background transparent , dạng trong suốt bóng nước chibi để không che cảnh quan của map , và phải mở rông giới hạn cho nhân vật đi được các chỗ trong map khi nào tới mép thành phố bìa rung mới không di chuyển được nữa , và khi vào init thì để ở gốc zoom 50%". Mặt đi được và mức phóng to thuộc <a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a>.</p>
+      <ul>
+        <li>Q: Khung chat? → A: Nền trong suốt dạng "bóng nước" chibi, không che cảnh quan bản đồ (REQ-12). <em>(source: stakeholder)</em></li>
+        <li>Q: Nhân vật đi được ở đâu? → A: Mọi chỗ trên mặt đất tới bìa rừng; nhà, nước (trừ cầu), cây, bồn hoa, hàng rào, đồ vật trên phố là vật cản — thuộc 019, 020 dùng chung. <em>(source: stakeholder)</em></li>
+      </ul>
+      <h4>Session 2026-11-05 — giả định (V26-48)</h4>
+      <ul>
+        <li>Khung trong suốt: "Kênh chung" (cả nút thu gọn), trò chuyện riêng, "Người chơi online", thẻ người chơi, hộp lời mời, "Đang chờ … đồng ý…"; giữ đục: "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, dải kết nối, bong bóng lời nói, bản 2D (<span class="chip ac">AC-12.1</span>). <em>(source: assumption — product-analyst)</em></li>
+        <li>Nền khung 20 – 50 % (50 – 70 % khi không làm nhòe được); chữ / nút / ô nhập trên nền ≥ 85 % → tương phản chữ ≥ 4,5:1, biểu tượng / viền ≥ 3:1 trên mọi nền; bo ≥ 16 px; NFR-8 đo trên ≥ 3 cảnh phía sau (<span class="chip ac">AC-12.1</span> <span class="chip ac">AC-12.2</span>, NFR-8). <em>(source: assumption — orchestrator: giữ WCAG AA; con số của product-analyst)</em></li>
+        <li>Giảm độ trong suốt / tương phản cao → khung đục ≥ 95 % (<span class="chip ac">AC-12.3</span>). <em>(source: assumption — product-analyst)</em></li>
+        <li>Chạm phần trong suốt = thao tác trên khung, không đặt đích, không chọn, không kéo (<span class="chip ac">AC-12.4</span>). <em>(source: assumption — product-analyst)</em></li>
+        <li>NFR-3 đo ở góc nhìn ban đầu của 019 (50 %, ≤ 50 nhân vật) và mức nhỏ nhất (100 nhân vật), cùng mục tiêu, khi "Kênh chung" trong suốt đang mở; cách đạt thuộc kế hoạch. <em>(source: assumption — orchestrator / product-analyst)</em></li>
+        <li>Mặt đi được rộng hơn không đổi câu chữ 020 (NFR-5, AC-1.8, AC-3.4 tham chiếu 019); kiểm tra ở hệ thống dùng mặt đi được mới. <em>(source: assumption — orchestrator)</em></li>
       </ul>
     </section>
 

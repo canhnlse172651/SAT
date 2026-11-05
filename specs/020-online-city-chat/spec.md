@@ -2,12 +2,13 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: implementing
+status: clarified
 branch: feat/020-online-city-chat
 created: 2026-11-05
 updated: 2026-11-05
-approved_by: canh
-approved_at: 2026-11-05
+approved_by:
+approved_at:
+reopened_reason: V26-48: transparent chat panels, whole-map walk surface
 ---
 
 # Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
@@ -31,6 +32,17 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Cập nhật 2026-11-05 (V26-48 — theo người dùng, cùng lần sửa 019 V26-48):** (1) **Khung chat trong suốt kiểu "bong
+> bóng nước" chibi** để không che cảnh quan của bản đồ: bảng "Kênh chung" (cả nút khi thu gọn), bảng trò chuyện riêng,
+> danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ {Tên} đồng ý…" trên bản 3D của S26 có nền
+> bán trong suốt làm nhòe bản đồ phía sau, góc bo tròn lớn, viền sáng; chữ nằm trên bong bóng / ô mờ đục riêng để vẫn đạt
+> tương phản ≥ 4,5:1; giảm độ trong suốt hay tương phản cao → nền đục; chạm vào phần trong suốt không chạm xuống bản đồ
+> (REQ-12 mới: AC-12.1 – AC-12.4). (2) 019 V26-48 mở rộng mặt đi được ra **mọi chỗ trên mặt đất tới bìa rừng** và thêm
+> mức thu nhỏ nhất **thấy toàn bộ bản đồ** (019 §7): HV khác cũng đi trên bãi cỏ, sân sau, bãi cỏ quanh thị trấn; phần
+> kiểm tra vị trí / lộ trình ở hệ thống (NFR-5) dùng mặt đi được mới; NFR-3 nay đo cả ở góc nhìn ban đầu của 019 (mức
+> 50 %, tới 50 nhân vật) lẫn ở mức nhỏ nhất (cả 100 nhân vật trong khung nhìn) và khi bảng trong suốt đang mở. Sửa §1,
+> NFR-3, NFR-8; thêm REQ-12, §7 – §12 cập nhật. Không AC cũ nào đổi hay bị bỏ. §12 Session 2026-11-05 (V26-48).
 
 Từ V26-45 (module 019), mục "Giải trí" của Học viên (HV) mở **S26** — một thị trấn 3D theo phong cách đường phố, trong
 đó nhân vật chibi của chính HV đi bộ trên phố tới chỗ được nhấp / chạm và đi vào các tòa nhà trò chơi. Nhưng mỗi HV vẫn
@@ -253,28 +265,38 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - AC-11.3: WHEN có tin nhắn mới trong cuộc trò chuyện riêng, hoặc trong "Kênh chung" khi bảng đang mở rộng THE SYSTEM SHALL thông báo lịch sự (không ngắt lời đang đọc) cho trình đọc màn hình Họ tên người gửi và nội dung tin.
 - AC-11.4: WHILE HV đang dùng bản 2D của S26 (019 AC-11.3) THE SYSTEM SHALL vẫn coi HV là đang ở trong thành phố và cho dùng đầy đủ "Đang online: {n}", danh sách "Người chơi online", "Kênh chung", lời mời và trò chuyện riêng — trong đó "Trò chuyện" có cho mọi HV khác không bận và chưa bị HV chặn mà không đòi ở gần, không có "Đi tới" hay bong bóng lời nói — và cho HV khác thấy nhân vật của HV đó đứng yên tại điểm xuất phát (019 AC-12.2).
 
+### REQ-12: Glass chat panels — Khung chat trong suốt kiểu bong bóng nước (S26)
+
+<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) -->
+
+- AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat trong suốt" — bảng "Kênh chung" (mở rộng và nút "Kênh chung" khi thu gọn), bảng "Trò chuyện với {Tên}", danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu bong bóng nước trong suốt: nền bán trong suốt có độ đục 20 – 50 % làm nhòe phần bản đồ phía sau (50 – 70 % trên trình duyệt không làm nhòe được), góc bo tròn bán kính ≥ 16 px và viền sáng mảnh, để nhà, đường và nhân vật phía sau khung vẫn nhận ra được qua khung.
+- AC-12.2: THE SYSTEM SHALL đặt mọi chữ, biểu tượng, ô nhập và nút trên các khung chat của AC-12.1 trên một nền mờ đục riêng có độ đục ≥ 85 % — bong bóng của từng tin nhắn, thanh tiêu đề, ô nhập, nút — sao cho tương phản chữ ≥ 4,5:1 và tương phản biểu tượng, viền ô nhập ≥ 3:1 so với nền ngay sau chúng, bất kể phần bản đồ nào ở phía sau khung.
+- AC-12.3: WHILE thiết bị yêu cầu giảm độ trong suốt hoặc đang bật chế độ tương phản cao THE SYSTEM SHALL hiển thị các khung chat của AC-12.1 với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
+- AC-12.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một khung chat của AC-12.1 THE SYSTEM SHALL coi đó là thao tác trên khung — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào ở phía sau và không kéo bản đồ.
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) hiển thị p95 ≤ 2 giây sau khi S26 mở.
 - NFR-2: Capacity: mỗi workspace có tới 100 HV cùng ở trong thành phố và toàn hệ thống tới 1.000 HV cùng ở trong các thành phố mà vẫn đạt NFR-1, kiểm chứng bằng kiểm thử tải 30 phút với 100 HV đi lại liên tục và tổng 20 tin nhắn mỗi giây trong một workspace.
-- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố và tới 50 nhân vật trong khung nhìn, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
+- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở góc nhìn ban đầu của 019 (mức phóng to 50 %, tới 50 nhân vật trong khung nhìn) và trung vị ≥ 30, phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở mức nhỏ nhất của 019 (cả 100 nhân vật trong khung nhìn), cả hai khi bảng "Kênh chung" trong suốt (REQ-12) đang mở rộng; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
 - NFR-4: Reliability: sau khi mạng trở lại, thiết bị kết nối lại p95 ≤ 5 giây; trong kiểm thử 1.000 tin nhắn kèm 50 lần buộc mất và có lại kết nối: 0 tin bị lặp, 0 tin "Kênh chung" đã được hệ thống nhận bị mất, và 100% HV thấy các tin "Kênh chung" theo cùng một thứ tự.
 - NFR-5: Security: 100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi gì — gửi tin dưới danh nghĩa HV khác; tin rỗng hay dài hơn 200 ký tự; vượt giới hạn tốc độ; tin chưa qua bộ lọc từ cấm; lời mời khi không ở gần, tới HV đang bận hay HV workspace khác; "Đồng ý" một lời mời không gửi cho mình hoặc đã hết hạn; vị trí hay lộ trình không nằm trên mặt đi được của 019 hoặc nhanh hơn tốc độ đi của 019 AC-12.7; kết nối của GV, người chưa đăng nhập hay phiên hết hạn — với mọi kiểm tra nội dung, khoảng cách, bận và giới hạn được thực hiện ở hệ thống, không dựa vào thiết bị.
 - NFR-6: Privacy: 0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3.
 - NFR-7: Observability: 100% lần vào và rời thành phố, gửi tin (kênh, độ dài, có bị lọc hay không), từ chối tin (lý do), lời mời (gửi, đồng ý, từ chối, hết hạn, hủy), bắt đầu và kết thúc trò chuyện riêng, chặn và bỏ chặn, ngắt do khóa hay xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác và kết quả, truy vết được trong ≥ 90 ngày; 0 nội dung tin nhắn, Họ tên hay email trong nhật ký.
-- NFR-8: Accessibility: bảng "Kênh chung", bảng trò chuyện riêng, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3); 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
+- NFR-8: Accessibility: bảng "Kênh chung", bảng trò chuyện riêng, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3), với tương phản của các khung chat trong suốt (REQ-12) đo trên nền thực tế ngay sau chữ khi phía sau khung là ít nhất 3 cảnh khác nhau (bãi cỏ / trời sáng, mái nhà tối, nhiều nhân vật) ở 100% lần đo; 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
 - NFR-9: Usability: ở 360×640 – 430×932, bảng "Kênh chung" hay bảng trò chuyện riêng khi mở rộng chiếm ≤ 50% chiều cao cửa sổ, ô nhập luôn nhìn thấy được khi bàn phím ảo mở và chỉ một trong hai bảng mở rộng tại một thời điểm; từ 1024 px hai bảng nằm ở cạnh cửa sổ, mỗi bảng rộng ≤ 400 px và mở rộng cùng lúc được; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn" có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.
 
 ## 7. Key Entities
 
 - **Thành phố** — S26 của **một workspace** ("máy chủ" trong lời người dùng): tập hợp các HV của workspace đó đang mở
   S26 cùng lúc. Mỗi workspace có đúng một thành phố; HV của workspace khác không bao giờ ở chung. Bản đồ, mặt đi được,
-  điểm xuất phát, tốc độ đi là của 019.
+  điểm xuất phát, tốc độ đi, các mức phóng to là của 019 (từ V26-48: mặt đi được = mọi chỗ trên mặt đất tới bìa rừng
+  bao quanh bản đồ, kể cả bãi cỏ, sân sau và bãi cỏ quanh thị trấn; mức nhỏ nhất thấy toàn bộ bản đồ — 019 §7).
 - **Người chơi trong thành phố** — một HV đang ở trong thành phố (AC-1.1): HV, Họ tên (001), nhân vật (011), vị trí hoặc
   lộ trình đang đi (bắt đầu, đích, thời điểm bắt đầu), trạng thái bận, thời điểm vào. Chỉ tồn tại khi HV đang ở trong
   thành phố; không lưu sau khi HV rời.
 - **Mét bản đồ và "ở gần"** — mét bản đồ là đơn vị khoảng cách trên mặt đất của S26, trong đó nhân vật chibi đứng cao 1
-  mét bản đồ. Hai nhân vật **ở gần** khi khoảng cách giữa hai điểm đứng trên mặt đất ≤ 3 mét bản đồ (đo ở lúc hiển thị
+  mét bản đồ (cùng định nghĩa với 019 §7 từ V26-48). Hai nhân vật **ở gần** khi khoảng cách giữa hai điểm đứng trên mặt đất ≤ 3 mét bản đồ (đo ở lúc hiển thị
   nút và lúc hệ thống nhận lời mời); xa hơn là chưa ở gần.
 - **Tin nhắn "Kênh chung"** — người gửi (HV), workspace, nội dung đã lọc (1 – 200 ký tự), thời điểm gửi theo hệ thống.
   Tự xóa vĩnh viễn khi tròn 24 giờ (AC-4.8); khi vào thành phố hiển thị tối đa 50 tin mới nhất (AC-4.3). Không sửa, không
@@ -292,6 +314,15 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   nguyên vẹn, không phân biệt hoa thường và dấu; mỗi từ khớp thay bằng đúng "***". Nội dung danh sách do chủ sản phẩm cung
   cấp trước khi phát hành (§10); thay đổi danh sách không áp dụng lại cho tin đã gửi.
 - **Ký tự** (giới hạn 200) — một ký tự nhìn thấy: một chữ có dấu, một chữ Hán hay một biểu tượng cảm xúc đều tính là 1.
+- **Khung chat trong suốt** (V26-48, theo người dùng: "trong suốt bóng nước chibi để không che cảnh quan của map") — các
+  khung của module này nổi trên bản đồ 3D của S26 và được vẽ kiểu bong bóng nước (REQ-12): bảng "Kênh chung" (mở rộng và
+  nút "Kênh chung" khi thu gọn), bảng "Trò chuyện với {Tên}", danh sách "Người chơi online", thẻ người chơi, hộp lời mời
+  và dòng "Đang chờ {Tên} đồng ý…". **Độ đục** của một nền = mức che phủ của nền đó (0 % trong suốt hoàn toàn, 100 % che
+  hết phía sau). Nền khung 20 – 50 % (50 – 70 % khi trình duyệt không làm nhòe được), chữ / nút / ô nhập trên nền riêng
+  ≥ 85 %, chế độ giảm độ trong suốt / tương phản cao ≥ 95 %. **Không thuộc** kiểu này (giữ nền đục như trước): hộp "Quy
+  tắc trò chuyện", "Danh sách chặn", các hộp xác nhận ("Kết thúc", "Chặn"), dải thông báo kết nối, bong bóng lời nói trên
+  đầu nhân vật (AC-7.3) và mọi khung trên bản 2D của S26. Màu, độ nhòe, viền và hiệu ứng ánh nước cụ thể thuộc thiết kế
+  (`docs/design/DESIGN.md`), không phải tiêu chí kiểm thử ngoài các con số trên.
 - **Câu chữ giao diện (nguyên văn; {Tên} = Họ tên của HV kia theo 001, {n} / {s} = số):**
 
   | Chỗ | Câu chữ | AC |
@@ -364,6 +395,19 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - HV vào thành phố lần đầu: hộp "Quy tắc trò chuyện" hiện; tới khi chọn "Tôi đã hiểu" HV không gửi được tin hay lời mời
   (AC-8.1); "Quay lại" vẫn rời S26 được.
 - Người chưa đăng nhập / phiên hết hạn: A01 rồi về S26 (AC-10.2, 019 AC-2.2). GV mở S26: A05 (019 AC-2.3, AC-10.3).
+- **Khung chat trong suốt (V26-48):** phía sau khung là trời sáng, bãi cỏ, mái nhà tối hay nhiều nhân vật → chữ vẫn
+  đọc được vì nằm trên bong bóng / ô mờ đục riêng (AC-12.2); chạm vào khoảng trống trong suốt giữa các tin nhắn → không
+  có gì xảy ra trên bản đồ (AC-12.4); bật "giảm độ trong suốt" hay tương phản cao của hệ điều hành → khung đục (AC-12.3);
+  trình duyệt không làm nhòe được → nền khung đục hơn (50 – 70 %, AC-12.1); bản 2D của S26 → khung giữ nền đục như trước
+  (§7); hộp "Quy tắc trò chuyện", "Danh sách chặn" và các hộp xác nhận vẫn đục. Bảng "Chỉ đường" của 019 nổi trên các
+  khung chat và không bị chúng che (019 AC-14.3); hộp lời mời tới khi bảng "Chỉ đường" đang mở thì bảng đó đóng (019
+  AC-14.6).
+- **Bản đồ rộng hơn (019 V26-48):** HV khác đi trên bãi cỏ công viên, sân sau, bãi cỏ quanh thị trấn và dừng ở bìa rừng
+  — vẫn đúng lộ trình của họ (AC-2.1); "Đi tới" đưa nhân vật tới điểm đi được gần người kia nhất, có thể là bãi cỏ
+  (AC-3.4); hệ thống từ chối vị trí / lộ trình nằm trên vật cản hay trong bìa rừng (NFR-5). Ở mức nhỏ nhất của 019 cả 100
+  HV có thể cùng ở trong khung nhìn — tên lơ lửng có thể chồng nhau, danh sách "Người chơi online" luôn đọc được; hiệu
+  năng theo NFR-3. Một HV đi bằng "Chỉ đường" (019 REQ-15) được người khác thấy như mọi lần đi (AC-2.1); "Đi tới" rồi
+  "Chỉ đường" (hay ngược lại) → lần chọn sau thay đích (019 AC-12.8, AC-15.1).
 
 ## 9. Out of Scope
 
@@ -381,18 +425,28 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - GV hay HV sửa danh sách từ cấm trong ứng dụng.
 - Thấy HV khác trong màn hình đang tải, S27, trò chơi (S23, S25) hay Cửa hàng (S24).
 - Dịch tin nhắn, kiểm tra chính tả, gợi ý từ tiếng Trung.
+- (V26-48) HV tự chỉnh độ trong suốt, màu hay kiểu của khung chat; kéo / đổi cỡ khung chat; kiểu bong bóng nước cho hộp
+  "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, bong bóng lời nói trên đầu nhân vật hay bản 2D.
 
 ## 10. Assumptions & Dependencies
 
 Quyết định của stakeholder được dùng: D1 (workspace cô lập), V14-1 / V15 (Tự học chỉ cho HV), V26-19 / V26-33 (nhân vật
-011), V26-44 / V26-45 (019: S26, bản đồ phố phường, nhân vật đi bộ), **V26-46** (2026-11-05: module 020 — §12).
+011), V26-44 / V26-45 (019: S26, bản đồ phố phường, nhân vật đi bộ), **V26-46** (2026-11-05: module 020 — §12),
+**V26-48** (2026-11-05: khung chat trong suốt; 019 mở rộng mặt đi được tới bìa rừng, mức phóng to mới, "Chỉ đường" — §12).
 
 Phụ thuộc module:
 
 - **019** — S26 và mọi thứ trên đó: bản đồ, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi (AC-12.7), nhân vật
   của chính HV và vòng đánh dấu, góc nhìn, danh sách công trình, bản 2D, giảm chuyển động, thanh trên (nơi đặt "Đang
   online: {n}"). 020 chỉ thêm lớp người chơi và trò chuyện; không đổi AC nào của 019. **019 phải được duyệt lại (V26-45)
-  và xây trước 020.**
+  và xây trước 020.** **Tác động của 019 V26-48 lên 020 (ghi vào spec này cùng V26-48):** (a) mặt đi được của 019 nay là
+  mọi chỗ trên mặt đất tới mép bìa rừng — phần kiểm tra vị trí / lộ trình ở hệ thống (NFR-5) phải dùng đúng mặt đi được
+  mới đó (câu chữ của NFR-5, AC-1.8, AC-3.4 không đổi vì đã tham chiếu 019); (b) mức nhỏ nhất của 019 thấy toàn bộ bản đồ
+  nên cả 100 HV có thể ở trong khung nhìn — NFR-3 nay đo cả ở mức đó; (c) một lần đi bằng "Chỉ đường" (019 REQ-15) là một
+  lần đi của 019 REQ-12 nên AC-2.1 áp dụng; (d) "Đi tới" và "Chỉ đường" cùng đặt đích — lần chọn sau thay đích; (e) bảng
+  "Chỉ đường" không bị khung chat che và đóng khi hộp lời mời tới — hành vi thuộc 019 (019 AC-14.3, AC-14.6); (f) 019 tính
+  các mức phóng to theo phần cửa sổ không bị khung 020 ghim ở cạnh che (019 §7) — giữ nguyên dù khung nay trong suốt.
+  Câu chữ của 020 ("ở quảng trường", "vỉa hè trước Cửa hàng") vẫn đúng.
 - **011** — nhân vật chibi của HV (đã lưu hoặc mặc định) vẽ đúng như 011 vẽ. **Tác động lên 011 (KHÔNG sửa trong phiên
   này — spec 011 đang được sửa ở một phiên khác; sửa ở lần đổi spec 011 kế tiếp):** AC-18.1 (ai thấy nhân vật — thêm: mọi
   HV của workspace đang ở trong thành phố S26 theo 020), dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." của
@@ -428,7 +482,8 @@ Giả định và lưu ý cho kế hoạch:
 Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
 do ở §12: bán kính "ở gần" 3 mét bản đồ, lời mời hết hạn sau 30 giây, giới hạn tốc độ 1 tin / giây và 20 tin / 60 giây,
 50 tin khi vào thành phố, bong bóng 5 giây / 60 ký tự, không có bong bóng cho "Kênh chung", người bị chặn không được báo,
-trạng thái thu gọn mặc định của "Kênh chung", năng lực 100 HV mỗi workspace.
+trạng thái thu gọn mặc định của "Kênh chung", năng lực 100 HV mỗi workspace; từ V26-48: các khung nào theo kiểu bong
+bóng nước, độ đục 20 – 50 % / ≥ 85 % / ≥ 95 %, bán kính bo ≥ 16 px, khung đục trên bản 2D, NFR-3 đo ở mức nhỏ nhất của 019.
 
 ## 12. Clarifications Log
 
@@ -467,3 +522,25 @@ Giả định (người duyệt có thể sửa khi duyệt) — an toàn tối 
 - Q: Mất kết nối? → A: Dải "Mất kết nối. Đang kết nối lại…", ẩn người khác, tắt gửi, bản đồ vẫn dùng được; tự thử lại mỗi ≤ 5 giây; sau 60 giây báo "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." + "Thử lại"; trò chuyện riêng giữ nếu mất ≤ 10 giây (REQ-9) (source: assumption — theo mô tả của orchestrator; khớp mốc 10 giây của AC-1.5)
 - Q: Năng lực và độ trễ? → A: 100 HV một workspace, 1.000 toàn hệ thống; thấy người khác đi ≤ 500 ms, tin nhắn ≤ 1 giây (p95) (NFR-1 – NFR-3) (source: assumption — theo con số gợi ý của orchestrator; lớp lớn nhất trong 018 NFR-2 là 300 HV một workspace nhưng không phải tất cả cùng online)
 - Q: Màn hình mới? → A: Không; mọi bảng / hộp nằm trên S26 của 019 (§10) (source: assumption — "Thành phố" chính là S26)
+
+### Session 2026-11-05 (V26-48)
+
+Yêu cầu của stakeholder (canh, 2026-11-05, qua orchestrator — nguyên văn, phần thuộc 020 là câu đầu): "sữa phần khung chat
+là background transparent , dạng trong suốt bóng nước chibi để không che cảnh quan của map , và phải mở rông giới hạn cho
+nhân vật đi được các chỗ trong map khi nào tới mép thành phố bìa rung mới không di chuyển được nữa , và khi vào init thì
+để ở gốc zoom 50%". Phần mặt đi được và mức phóng to thuộc 019 (019 §12 Session 2026-11-05 (V26-48)). Quyết định V26-48
+trong `docs/steering/decisions.md`.
+
+Quyết định của người dùng (canh, 2026-11-05):
+
+- Q: Khung chat trông thế nào? → A: Nền trong suốt, dạng trong suốt "bóng nước" chibi, để không che cảnh quan của bản đồ (REQ-12, §7 "Khung chat trong suốt") (source: stakeholder)
+- Q: Nhân vật đi được ở đâu? → A: Mọi chỗ trên mặt đất (phố, lối đi, bãi cỏ công viên, sân sau, bãi cỏ quanh thị trấn) tới bìa rừng bao quanh bản đồ; nhà, nước (trừ cầu), cây, bồn hoa, hàng rào, đồ vật trên phố là vật cản — thuộc 019; 020 dùng mặt đi được đó (§7, §10) (source: stakeholder)
+
+Giả định (người duyệt có thể sửa khi duyệt):
+
+- Q: Khung nào trong suốt? → A: Các khung nổi trên bản đồ 3D mà HV để mở khi đi lại: "Kênh chung" (cả nút thu gọn), bảng trò chuyện riêng, danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ … đồng ý…"; giữ đục: hộp "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, dải thông báo kết nối (phải đọc kỹ / quyết định, hiện ngắn), bong bóng lời nói (đã nhỏ, AC-7.3) và mọi khung trên bản 2D (không có cảnh để lộ ra) (AC-12.1, §7) (source: assumption — product-analyst: người dùng nói "khung chat"; orchestrator đề xuất gồm cả danh sách người chơi và lời mời; hộp cần đọc kỹ giữ đục để dễ đọc)
+- Q: "Trong suốt" bao nhiêu mà vẫn đọc được? → A: Nền khung độ đục 20 – 50 % làm nhòe bản đồ phía sau (50 – 70 % khi trình duyệt không làm nhòe được); mọi chữ, biểu tượng, ô nhập, nút trên nền riêng ≥ 85 % (mỗi tin nhắn là một bong bóng nhỏ) để tương phản chữ ≥ 4,5:1, biểu tượng / viền ô nhập ≥ 3:1 bất kể phía sau là gì; góc bo ≥ 16 px, viền sáng mảnh; NFR-8 đo tương phản trên ít nhất 3 cảnh phía sau (AC-12.1, AC-12.2, NFR-8) (source: assumption — orchestrator: giữ WCAG 2.1 AA ≥ 4,5:1, nêu cách bằng hành vi kiểm được; product-analyst chọn các con số: khung đủ trong để thấy cảnh, chữ đủ đục để đọc trên mọi nền; màu, độ nhòe, ánh nước cụ thể để implementer ghi vào DESIGN.md)
+- Q: Người cần nền đục? → A: Khi hệ điều hành / trình duyệt yêu cầu giảm độ trong suốt hoặc bật tương phản cao → khung đục ≥ 95 %, bố cục và chức năng giữ nguyên (AC-12.3) (source: assumption — product-analyst: tôn trọng cài đặt trợ năng của thiết bị)
+- Q: Chạm vào chỗ trong suốt của khung? → A: Là thao tác trên khung — không đặt đích, không chọn công trình hay nhân vật phía sau, không kéo bản đồ (AC-12.4) (source: assumption — product-analyst: tránh nhân vật đi bất ngờ khi HV chỉ chạm vào khung)
+- Q: 100 HV trong khung nhìn ở mức nhỏ nhất mới của 019? → A: NFR-3 đo ở cả góc nhìn ban đầu của 019 (50 %, tới 50 nhân vật) và mức nhỏ nhất (cả 100 nhân vật), cùng mục tiêu trung vị ≥ 30 / phần trăm thứ 5 ≥ 20 khung hình/giây, khi "Kênh chung" trong suốt đang mở rộng; cách đạt (ví dụ vẽ nhân vật ở xa đơn giản hơn) thuộc kế hoạch (NFR-3) (source: assumption — orchestrator đề nghị một quy tắc; product-analyst giữ một mục tiêu hiệu năng cho mọi mức thay vì đổi hành vi thấy nhau của AC-1.2 / AC-2.1)
+- Q: Mặt đi được rộng hơn có đổi câu chữ của 020? → A: Không — NFR-5, AC-1.8, AC-3.4 tham chiếu mặt đi được của 019 nên tự áp dụng phần mới; phần kiểm tra ở hệ thống phải dùng mặt đi được mới (§10) (source: assumption — orchestrator)

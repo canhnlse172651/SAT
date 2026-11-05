@@ -357,7 +357,7 @@
         "018"
       ],
       "mvp": true,
-      "summary": "Mục \"Giải trí\" trên thanh tab HV mở S26 toàn cửa sổ: bản đồ thành phố 3D phong cách đường phố (phố lát đá, vỉa hè, công viên trung tâm 2 × 2 ô phố có quảng trường đài phun nước, hồ, cầu gỗ, chòi nghỉ mát, nhiều cây; nhà nhiều kiểu trải khắp thị trấn, đèn đường) với các tòa nhà có tên lơ lửng — trò chạy 017, AI là triệu phú 018 và vài \"Sắp ra mắt\" chung lô Khu trò chơi có cổng biển hiệu, Cửa hàng (mở thẳng S24) ngay cạnh lô; nhân vật chibi của HV đi bộ khắp các con phố tới chỗ được nhấp / chạm, chạm tòa nhà thì đi tới cửa rồi vào; mở với nhân vật ở giữa và cả công viên trong tầm nhìn, góc nhìn đi theo ngay từ đầu, kéo / phóng to từ toàn thị trấn; nút \"Chỉ đường\" liệt kê các địa điểm, chọn thì nhân vật tự đi tới (không mở công trình); số dư xu và Lịch sử xu ở góc; chọn trò chơi → đang tải → sảnh chờ S27 (nhân vật chibi + cài đặt + \"Vào chơi\"). Thay S22 làm lối vào trò chơi.",
+      "summary": "Mục \"Giải trí\" trên thanh tab HV mở S26 toàn cửa sổ: bản đồ thành phố 3D phong cách đường phố (phố lát đá, vỉa hè, công viên trung tâm 2 × 2 ô phố có quảng trường đài phun nước, hồ, cầu gỗ, chòi nghỉ mát, nhiều cây; nhà nhiều kiểu trải khắp thị trấn, đèn đường) với các tòa nhà có tên lơ lửng — trò chạy 017, AI là triệu phú 018 và vài \"Sắp ra mắt\" chung lô Khu trò chơi có cổng biển hiệu, Cửa hàng (mở thẳng S24) ngay cạnh lô; nhân vật chibi của HV đi bộ mọi chỗ trên mặt đất (phố, bãi cỏ, sân sau, bãi cỏ quanh thị trấn) tới bìa rừng bao quanh bản đồ, chạm tòa nhà thì đi tới cửa rồi vào; mở với nhân vật ở giữa ở mức phóng to 50 % (0 % = toàn bộ bản đồ, 100 % = 9 mét bản đồ), góc nhìn đi theo ngay từ đầu, kéo tới bìa rừng; nút \"Chỉ đường\" liệt kê các địa điểm, chọn thì nhân vật tự đi tới (không mở công trình); số dư xu và Lịch sử xu ở góc; chọn trò chơi → đang tải → sảnh chờ S27 (nhân vật chibi + cài đặt + \"Vào chơi\"). Thay S22 làm lối vào trò chơi.",
       "screens": [
         "S26",
         "S27"
@@ -374,11 +374,11 @@
         "019"
       ],
       "mvp": true,
-      "summary": "Biến S26 (019) thành thành phố trực tuyến của workspace: HV cùng workspace đang mở S26 thấy nhân vật chibi (011) và Họ tên của nhau, thấy nhau đi lại theo thời gian thực, \"Đang online: {n}\" + danh sách người chơi; lại gần (≤ 3 mét bản đồ) thì \"Trò chuyện\" → lời mời → \"Đồng ý\" → trò chuyện riêng (bong bóng chỉ hai người thấy, không lưu); \"Kênh chung\" giữ 24 giờ (50 tin khi vào); bộ lọc từ cấm, giới hạn tốc độ, quy tắc, Chặn / Bỏ chặn; GV không xem gì.",
+      "summary": "Biến S26 (019) thành thành phố trực tuyến của workspace: HV cùng workspace đang mở S26 thấy nhân vật chibi (011) và Họ tên của nhau, thấy nhau đi lại theo thời gian thực, \"Đang online: {n}\" + danh sách người chơi; lại gần (≤ 3 mét bản đồ) thì \"Trò chuyện\" → lời mời → \"Đồng ý\" → trò chuyện riêng (bong bóng chỉ hai người thấy, không lưu); \"Kênh chung\" giữ 24 giờ (50 tin khi vào); bộ lọc từ cấm, giới hạn tốc độ, quy tắc, Chặn / Bỏ chặn; khung chat trong suốt kiểu bong bóng nước để không che bản đồ (V26-48); GV không xem gì.",
       "screens": [
         "S26"
       ],
-      "note": "Tự học (V26-46): chỉ dành cho HV; HV cùng workspace thấy nhân vật, Họ tên, di chuyển và tin Kênh chung của nhau trong thành phố; trò chuyện riêng chỉ hai người thấy, không lưu; GV không vào thành phố, không đọc tin nhắn. Không có mã màn hình mới (bảng / hộp trên S26). Kết nối thời gian thực cần ADR. Chưa có trong prototype."
+      "note": "Tự học (V26-46, V26-48): chỉ dành cho HV; HV cùng workspace thấy nhân vật, Họ tên, di chuyển và tin Kênh chung của nhau trong thành phố; trò chuyện riêng chỉ hai người thấy, không lưu; GV không vào thành phố, không đọc tin nhắn. Không có mã màn hình mới (bảng / hộp trên S26). Kết nối thời gian thực cần ADR. Chưa có trong prototype."
     }
   ]
 }

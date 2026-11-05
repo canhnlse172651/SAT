@@ -34,18 +34,22 @@ Machine-checked format (sdd check):
 ## 1. Summary
 
 > **Cập nhật 2026-11-05 (V26-48 — góp ý về góc nhìn và đường đi trên bản đồ đã dựng theo V26-47, theo người dùng):**
-> (1) **Góc nhìn đi theo nhân vật ngay từ khi S26 mở và tới được mọi nơi của thị trấn:** S26 mở với nhân vật của HV ở
-> giữa cửa sổ và toàn bộ công viên trung tâm nằm trong cửa sổ — **góc nhìn ban đầu không còn là mức thu nhỏ nhất**; mức
-> nhỏ nhất là mức thấy toàn bộ thị trấn, mức lớn nhất là 2 lần mức ban đầu; kéo bản đồ tới được mọi con phố tới mép thị
-> trấn; góc nhìn đi theo nhân vật ở mọi mức phóng to (thay "mọi công trình nằm trọn trong cửa sổ ở góc nhìn ban đầu" và
-> "1× – 3×" của V26-44 / V26-45 — chính hai quy tắc này khóa góc nhìn ở phần lõi). (2) **Nhân vật đi được trên toàn bộ
-> lưới phố** tới mép thị trấn (trước đây chỉ các con phố quanh công viên và Khu trò chơi). (3) **Nút "Chỉ đường"** cạnh
-> "Phóng to" / "Thu nhỏ" / "Về nhân vật" mở bảng "Chỉ đường" liệt kê các địa điểm của bản đồ — 6 công trình của §7 rồi
-> quảng trường, hồ và cầu gỗ, chòi nghỉ mát và cổng Khu trò chơi; chọn một địa điểm thì nhân vật tự đi tới đó, góc nhìn
-> đi theo; tới công trình thì dừng trước cửa, **không** tự mở công trình (REQ-14, REQ-15 mới). Sửa §1, §2, §4 (US-1,
-> US-5, US-8; thêm US-9), AC-4.3, AC-5.1, AC-5.2, AC-6.2, AC-11.3, AC-12.4, AC-12.5, AC-12.9, AC-13.1, AC-13.2, NFR-2,
-> NFR-4, NFR-6; thêm REQ-14 (AC-14.1 – AC-14.6), REQ-15 (AC-15.1 – AC-15.5), NFR-10; §7 – §12 cập nhật. Không đánh số
-> lại, không AC nào bị bỏ. §12 Session 2026-11-05 (V26-48).
+> (1) **Góc nhìn đi theo nhân vật ngay từ khi S26 mở và tới được mọi nơi của bản đồ:** S26 mở với nhân vật của HV ở
+> giữa cửa sổ, ở **mức phóng to 50 %** — giữa mức nhỏ nhất (0 %, thấy toàn bộ bản đồ tới bìa rừng) và mức lớn nhất (100 %,
+> cạnh ngắn của cửa sổ trải 9 mét bản đồ); **góc nhìn ban đầu không còn là mức thu nhỏ nhất**; kéo bản đồ tới được mọi
+> chỗ tới bìa rừng; góc nhìn đi theo nhân vật ở mọi mức phóng to (thay "mọi công trình nằm trọn trong cửa sổ ở góc nhìn
+> ban đầu" và "1× – 3×" của V26-44 / V26-45 — chính hai quy tắc này khóa góc nhìn ở phần lõi). (2) **Nhân vật đi được
+> mọi chỗ trên mặt đất** — phố, vỉa hè, lối đi, bãi cỏ trong công viên, sân sau các dãy nhà, bãi cỏ quanh thị trấn — tới
+> **bìa rừng bao quanh toàn bộ bản đồ**, giới hạn ngoài duy nhất; tòa nhà, nước (trừ cầu gỗ), cây, bồn hoa, hàng rào và
+> đồ vật trên phố vẫn không đi được (trước đây chỉ các con phố quanh công viên và Khu trò chơi, không đi lên cỏ). (3) **Nút
+> "Chỉ đường"** cạnh "Phóng to" / "Thu nhỏ" / "Về nhân vật" mở bảng "Chỉ đường" liệt kê các địa điểm của bản đồ — 6 công
+> trình của §7 rồi quảng trường, hồ và cầu gỗ, chòi nghỉ mát và cổng Khu trò chơi; chọn một địa điểm thì nhân vật tự đi
+> tới đó, góc nhìn đi theo; tới công trình thì dừng trước cửa, **không** tự mở công trình (REQ-14, REQ-15 mới). (4) Các
+> khung chat của thành phố trực tuyến trong suốt kiểu bong bóng nước để không che bản đồ — thuộc module 020 (020 REQ-12).
+> Sửa §1, §2, §4 (US-1, US-5, US-8; thêm US-9), AC-4.1, AC-4.3, AC-5.1, AC-5.2, AC-6.2, AC-11.3, AC-12.4, AC-12.5,
+> AC-12.9, AC-13.1, AC-13.2, NFR-2, NFR-4, NFR-6; thêm REQ-14 (AC-14.1 – AC-14.6), REQ-15 (AC-15.1 – AC-15.5), NFR-10;
+> §7 – §12 cập nhật. Không đánh số lại, không AC nào bị bỏ. §12 Session 2026-11-05 (V26-48), gồm yêu cầu bổ sung cùng
+> ngày (mức phóng to 50 %, đi mọi chỗ tới bìa rừng, khung chat trong suốt).
 >
 > **Cập nhật 2026-11-05 (V26-47 — góp ý về bản đồ đã dựng theo V26-45, theo người dùng):** (1) giữa thị trấn là **một
 > công viên trung tâm** rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, lớn hơn rõ rệt mọi ô phố hay lô đất khác:
@@ -85,10 +89,11 @@ cửa hiệu **nhiều kiểu khác nhau** trải khắp thị trấn với cử
 đèn đường, ghế băng, cây, bồn hoa. Các **công trình** là tòa nhà mang **tên lơ lửng phía trên**: trò chạy (017), "AI là
 triệu phú" (018) và vài tòa nhà khóa **"Sắp ra mắt"** đứng chung trong lô đất **Khu trò chơi** có cổng mang biển hiệu,
 đối diện công viên; **Cửa hàng** (017 — mở thẳng S24) là cửa hiệu ngay cạnh lô. **Nhân vật chibi của HV** (011)
-đứng ở quảng trường giữa công viên; S26 mở với nhân vật ở giữa cửa sổ và cả công viên trong tầm nhìn (V26-48). HV nhấp /
-chạm một điểm trên phố — ở bất kỳ đâu trong thị trấn — để nhân vật **đi bộ tới đó** theo các con đường, nhấp / chạm một
+đứng ở quảng trường giữa công viên; S26 mở với nhân vật ở giữa cửa sổ ở mức phóng to 50 % (V26-48). HV nhấp / chạm một
+điểm trên mặt đất — phố, bãi cỏ, sân sau, bãi cỏ quanh thị trấn, tới **bìa rừng** bao quanh bản đồ — để nhân vật **đi bộ
+tới đó** vòng qua nhà, nước, cây và hàng rào, nhấp / chạm một
 tòa nhà để nhân vật đi tới cửa rồi vào, hoặc chọn **"Chỉ đường"** rồi chọn một địa điểm để nhân vật tự đi tới (V26-48);
-góc nhìn đi theo nhân vật, HV vẫn kéo để nhìn khắp thị trấn và chụm / cuộn để phóng to thu nhỏ; danh sách tương đương
+góc nhìn đi theo nhân vật, HV vẫn kéo để nhìn khắp bản đồ và chụm / cuộn để phóng to thu nhỏ; danh sách tương đương
 dùng được bằng bàn phím và trình đọc màn hình (mở tòa nhà ngay, không cần đi). Góc bản đồ
 có **số dư xu** và **"Lịch sử xu"** (017). Chọn một trò chơi hiển thị **màn hình đang tải** kèm tên trò chơi rồi mở
 **sảnh chờ S27**: bên trái nhân vật chibi của HV (011) đứng chờ, bên phải bảng gồm tên, mô tả ngắn, số dư, cài đặt và
@@ -103,7 +108,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 | Bản đồ dẫn tới chơi thật | Tỷ lệ lần mở S26 có ít nhất một lần chọn "Vào chơi" hoặc mở Cửa hàng trong cùng lần mở | ≥ 60% |
 | Không đánh mất người dùng cũ của S22 | Số lượt bắt đầu trò chạy + lượt 018 mỗi tuần trong 4 tuần sau phát hành so với 4 tuần trước | ≥ 100% |
 | Thành phố có cảm giác trò chơi | Tỷ lệ lần mở S26 bản 3D có ít nhất một lần HV cho nhân vật đi bộ (chạm đường hoặc tòa nhà) | ≥ 50% |
-| Tới được mọi nơi của thị trấn (V26-48) | Tỷ lệ con phố của thị trấn mà trong kiểm thử nhân vật đi tới được và góc nhìn đưa được vào giữa cửa sổ | 100% (AC-5.1, AC-12.4) |
+| Tới được mọi nơi của bản đồ (V26-48) | Tỷ lệ điểm kiểm thử trên mặt đi được (phố, bãi cỏ công viên, sân sau, bãi cỏ quanh thị trấn, sát bìa rừng ở bốn phía) mà nhân vật đi tới được và góc nhìn đưa được vào giữa cửa sổ | 100% (AC-5.1, AC-12.4) |
 | "Chỉ đường" có ích (V26-48) | Tỷ lệ lần mở S26 bản 3D có ít nhất một lần chọn điểm đến trong bảng "Chỉ đường", trong 30 ngày sau phát hành | ≥ 20% |
 | Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây của bản đồ 3D trên thiết bị tham chiếu của 017 | ≥ 30 (NFR-2) |
 | Sắc nét | Tỷ lệ lần thử trên màn hình có tỷ lệ điểm ảnh ≥ 2 mà bản đồ được vẽ ở độ phân giải 2 × kích thước cửa sổ | 100% (NFR-9) |
@@ -131,10 +136,11 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   chơi, để tìm và chọn trò chơi một cách vui hơn.
   - Why this priority: là lối vào mới của mọi trò chơi; thiếu nó các trò chơi không còn lối vào (S22 bị thay).
   - Independent test: HV Trần Minh Anh (500 xu) chạm "Giải trí" → S26 toàn cửa sổ, không có thanh tab; nhân vật của Minh
-    Anh ở giữa màn hình, đứng ở quảng trường giữa công viên trung tâm, và cả công viên (quảng trường có đài phun nước, hồ
-    có cầu gỗ, chòi nghỉ mát, nhiều cây, bồn hoa) nằm trong màn hình, đường phố lát đá bao quanh; "Thu nhỏ" bật; góc trên
-    bên phải "500 xu" và "Lịch sử xu"; thu nhỏ hết cỡ → thấy toàn bộ thị trấn: công viên rộng nhất bản đồ, nhà nhiều kiểu
-    khác nhau khắp các dãy phố, đèn đường; phía bắc công viên là lô "Khu trò chơi" có cổng biển hiệu, trong đó các tòa nhà
+    Anh ở giữa màn hình, đứng ở quảng trường có đài phun nước giữa công viên trung tâm, ở mức phóng to 50 %; "Phóng to" và
+    "Thu nhỏ" đều bật; góc trên bên phải "500 xu" và "Lịch sử xu"; thu nhỏ hết cỡ → thấy toàn bộ bản đồ: thị trấn đường
+    phố lát đá, công viên rộng nhất bản đồ (hồ có cầu gỗ, chòi nghỉ mát, nhiều cây, bồn hoa), nhà nhiều kiểu khác nhau
+    khắp các dãy phố, đèn đường, bãi cỏ quanh thị trấn và bìa rừng bao quanh ở cả bốn phía; phía bắc công viên là lô
+    "Khu trò chơi" có cổng biển hiệu, trong đó các tòa nhà
     "Chạy cùng chibi", "AI là triệu phú" và 3 tòa nhà "Sắp ra mắt"; "Cửa hàng" là cửa hiệu ngay phía tây lô; tên lơ lửng
     trên từng tòa, không tên nào đè lên tên khác; "Quay lại" → về màn hình trước.
 - US-2 (P1): Là HV, tôi muốn chọn một trò chơi trên bản đồ, thấy màn hình đang tải rồi vào sảnh chờ có nhân vật của tôi,
@@ -153,11 +159,13 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   - Independent test: GV đăng nhập → thanh bên không có "Giải trí"; GV mở đường dẫn S26 hoặc S27 → A05.
 - US-5 (P2): Là HV, tôi muốn kéo để nhìn khắp thành phố, phóng to và thu nhỏ bản đồ và quay góc nhìn về nhân vật của
   tôi, để ngắm thành phố và chạm đúng chỗ trên điện thoại.
-  - Why this priority: tạo cảm giác "bản đồ"; từ V26-48 góc nhìn đầu chỉ thấy công viên, nhưng "Chỉ đường" (US-9), danh
-    sách tương đương và góc nhìn đi theo nhân vật vẫn đưa HV tới mọi công trình, nên kéo / phóng to không chặn việc chơi.
-  - Independent test: S26 mở → kéo bản đồ về phía nam → bản đồ dịch tới con phố ngoài cùng ở mép thị trấn rồi dừng,
-    giữa màn hình không ra khỏi thị trấn; thu nhỏ hết cỡ → thấy toàn bộ thị trấn, "Thu nhỏ" tắt, kéo không dịch; phóng to
-    hết cỡ → gấp 2 lần góc nhìn ban đầu, "Phóng to" tắt; kéo bắt đầu trên công trình "Cửa hàng" → không mở Cửa hàng, nhân
+  - Why this priority: tạo cảm giác "bản đồ"; từ V26-48 góc nhìn đầu không thấy hết bản đồ, nhưng "Chỉ đường" (US-9),
+    danh sách tương đương và góc nhìn đi theo nhân vật vẫn đưa HV tới mọi công trình, nên kéo / phóng to không chặn việc
+    chơi.
+  - Independent test: S26 mở → kéo bản đồ về phía nam → bản đồ dịch qua con phố ngoài cùng, bãi cỏ quanh thị trấn tới
+    bìa rừng rồi dừng, giữa màn hình không vượt mép bìa rừng; thu nhỏ hết cỡ → thấy toàn bộ bản đồ và bìa rừng ở cả bốn
+    phía, "Thu nhỏ" tắt, kéo không dịch; phóng to hết cỡ → cạnh ngắn của màn hình trải khoảng 9 mét bản đồ (nhân vật đứng
+    cao khoảng 1/9 cạnh ngắn), "Phóng to" tắt; kéo bắt đầu trên công trình "Cửa hàng" → không mở Cửa hàng, nhân
     vật không đi; "Về nhân vật" → nhân vật ở giữa màn hình; ở góc nhìn ban đầu chạm một góc phố xa → góc nhìn đi theo
     nhân vật ngay, không cần phóng to; kéo đi chỗ khác → góc nhìn thôi đi theo.
 - US-6 (P2): Là HV, tôi muốn thấy ngay trên bản đồ tôi có bao nhiêu xu, xem "Lịch sử xu" và biết tôi còn lượt "AI là
@@ -175,12 +183,14 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   nhà để nhân vật đi tới cửa rồi vào, để thành phố có cảm giác như một trò chơi thật (V26-45).
   - Why this priority: lõi của V26-45; chọn tòa nhà nay đi qua bước đi tới cửa; nền cho thành phố trực tuyến (020).
   - Independent test: S26 → nhân vật của Minh Anh đứng ở quảng trường giữa công viên; chạm vỉa hè trước "Cửa hàng" →
-    dấu đích hiện, nhân vật vòng qua đài phun nước, theo lối đi ra lối vào phía bắc của công viên, sang đường, dừng ở dấu;
-    chạm mặt hồ → nhân vật đi tới lối đi ven hồ hoặc cầu gỗ gần nhất; chạm chòi nghỉ mát → đi tới lối đi gần nhất; đang đi
+    dấu đích hiện, nhân vật vòng qua đài phun nước, ra khỏi công viên qua lối vào phía bắc (không xuyên hàng rào cây),
+    sang đường, dừng ở dấu; chạm mặt hồ → nhân vật đi tới điểm đi được gần nhất bên bờ hồ (bãi cỏ, lối đi ven hồ) hoặc trên
+    cầu gỗ; chạm chòi nghỉ mát → đi tới điểm đi được gần nhất cạnh chòi; đang đi
     chạm chỗ khác → đổi hướng ngay; chạm "AI là triệu phú" → nhân vật đi tới cửa của tòa nhà đó trong Khu trò chơi rồi
-    "Đang tải AI là triệu phú…"; "Quay lại bản đồ" → nhân vật đứng trước cửa "AI là triệu phú". (V26-48) Chạm con phố
-    ngoài cùng ở góc thị trấn → nhân vật đi theo phố tới đó, góc nhìn đi theo tới mép thị trấn; chạm bãi cỏ ngoài mép thị
-    trấn → nhân vật đi tới điểm gần nhất của con phố ngoài cùng.
+    "Đang tải AI là triệu phú…"; "Quay lại bản đồ" → nhân vật đứng trước cửa "AI là triệu phú". (V26-48) Chạm bãi cỏ
+    trong công viên → nhân vật đi tới đó, vòng qua cây và bồn hoa; chạm con phố ngoài cùng ở góc thị trấn → đi tới đó,
+    góc nhìn đi theo; chạm bãi cỏ quanh thị trấn → đi tới đó; chạm bìa rừng → đi tới điểm gần nhất ở mép bìa rừng rồi
+    dừng, không vào rừng.
 - US-9 (P1): Là HV, tôi muốn bấm "Chỉ đường" để thấy danh sách các địa điểm trong thành phố và chọn một địa điểm để nhân
   vật của tôi tự đi tới đó, để không phải tự tìm đường trên bản đồ (V26-48).
   - Why this priority: yêu cầu trực tiếp của người dùng; từ V26-48 góc nhìn đầu không còn thấy mọi công trình, "Chỉ đường"
@@ -224,21 +234,21 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-4: City map — Bản đồ thành phố (S26)
 
-<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố · Sửa 2026-11-05 (V26-47): AC-4.1 công viên trung tâm, nhà nhiều kiểu, Khu trò chơi; AC-4.2 công trình trong Khu trò chơi, Cửa hàng ngoài lô; thêm AC-4.6 tên lơ lửng không chồng nhau · Sửa 2026-11-05 (V26-48): AC-4.3 góc nhìn ban đầu = nhân vật ở giữa, cả công viên trong cửa sổ, không phải mức nhỏ nhất -->
+<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố · Sửa 2026-11-05 (V26-47): AC-4.1 công viên trung tâm, nhà nhiều kiểu, Khu trò chơi; AC-4.2 công trình trong Khu trò chơi, Cửa hàng ngoài lô; thêm AC-4.6 tên lơ lửng không chồng nhau · Sửa 2026-11-05 (V26-48): AC-4.1 bãi cỏ quanh thị trấn và bìa rừng bao quanh bản đồ; AC-4.3 góc nhìn ban đầu = nhân vật ở giữa, mức phóng to 50 %, không phải mức nhỏ nhất -->
 
-- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường; ở giữa thị trấn một công viên trung tâm rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, có quảng trường với đài phun nước ở chính giữa, lối đi lát đá, bãi cỏ, cây, bồn hoa, hồ có cầu gỗ và chòi nghỉ mát; lô Khu trò chơi có cổng vòm mang biển hiệu (§7); nhà trang trí thuộc ít nhất 8 kiểu khác nhau trải khắp thị trấn; đèn đường, ghế băng và hàng rào cây — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và không có sông, suối, rừng cây hay đảo cỏ nổi.
+- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường; ở giữa thị trấn một công viên trung tâm rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, có quảng trường với đài phun nước ở chính giữa, lối đi lát đá, bãi cỏ, cây, bồn hoa, hồ có cầu gỗ và chòi nghỉ mát; lô Khu trò chơi có cổng vòm mang biển hiệu (§7); nhà trang trí thuộc ít nhất 8 kiểu khác nhau trải khắp thị trấn; đèn đường, ghế băng và hàng rào cây; bãi cỏ có cây quanh thị trấn và một dải bìa rừng bao quanh toàn bộ bản đồ ở cả bốn phía (§7) — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và không có sông, suối hay đảo cỏ nổi, rừng cây chỉ có ở dải bìa rừng.
 - AC-4.2: THE SYSTEM SHALL hiển thị mỗi công trình của bảng "Công trình trên bản đồ" (§7) đúng một lần, là một tòa nhà ở cùng một vị trí trên bản đồ cho mọi HV và mọi workspace — các công trình trò chơi và "Sắp ra mắt" (#1, #2, #4 – #6) đứng chung trong lô Khu trò chơi (§7) với cửa ra vào quay ra sân của lô hoặc ra phố, công trình "Cửa hàng" (#3) là một cửa hiệu bên ngoài lô đó với cửa ra vào quay ra phố — với tên của công trình lơ lửng ngay phía trên nó.
-- AC-4.3: WHEN S26 mở THE SYSTEM SHALL hiển thị bản đồ ở góc nhìn ban đầu (§7) mà không cần kéo hay phóng to — nhân vật của HV (REQ-12) ở giữa cửa sổ trong giới hạn của AC-5.1, ở mức phóng to ban đầu (§7) là mức mà toàn bộ công viên trung tâm nằm trọn trong cửa sổ dưới thanh trên khi nhân vật đứng ở điểm xuất phát, và mức này lớn hơn mức nhỏ nhất của AC-5.2.
+- AC-4.3: WHEN S26 mở THE SYSTEM SHALL hiển thị bản đồ ở góc nhìn ban đầu (§7) mà không cần kéo hay phóng to — nhân vật của HV (REQ-12) ở giữa cửa sổ trong giới hạn của AC-5.1, ở mức phóng to 50 % (§7), tức đúng giữa mức nhỏ nhất và mức lớn nhất của AC-5.2.
 - AC-4.4: WHILE HV có một lượt AI là triệu phú đang diễn ra (018) THE SYSTEM SHALL hiển thị nhãn "Đang chơi dở" cạnh tên lơ lửng của công trình "AI là triệu phú" trên S26.
 - AC-4.5: WHILE HV đang chọn (di chuột qua trên máy tính) hoặc đặt tiêu điểm vào một công trình THE SYSTEM SHALL làm nổi bật công trình đó bằng một viền hoặc vầng sáng nhìn thấy được.
 - AC-4.6: IF ở góc nhìn hiện tại tên lơ lửng của một công trình sẽ chồng lên tên lơ lửng của một công trình khác THEN THE SYSTEM SHALL nâng tên của công trình đứng sau theo thứ tự của bảng "Công trình trên bản đồ" (§7) lên cao hơn cho tới khi không còn chồng, giữ tên đó thẳng phía trên công trình của nó và nối với công trình bằng một đường dọc mảnh, để không hai tên lơ lửng nào chồng lên nhau.
 
 ### REQ-5: Map navigation — Kéo, phóng to, thu nhỏ và chọn công trình
 
-<!-- Story: US-5 · Priority: P2 (AC-5.4, AC-5.5: P1) · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-5.4, AC-5.5 đi qua bước đi bộ · Sửa 2026-11-05 (V26-48): AC-5.1 kéo tới mọi nơi của thị trấn, AC-5.2 nhỏ nhất = toàn thị trấn, lớn nhất = 2 × mức ban đầu -->
+<!-- Story: US-5 · Priority: P2 (AC-5.4, AC-5.5: P1) · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-5.4, AC-5.5 đi qua bước đi bộ · Sửa 2026-11-05 (V26-48): AC-5.1 kéo tới mọi nơi của bản đồ tới mép bìa rừng, AC-5.2 nhỏ nhất (0 %) = toàn bộ bản đồ, lớn nhất (100 %) = cạnh ngắn của cửa sổ trải 9 mét bản đồ -->
 
-- AC-5.1: WHEN HV kéo bản đồ (một ngón tay hoặc giữ chuột) THE SYSTEM SHALL dịch bản đồ theo hướng kéo, ở mọi mức phóng to lớn hơn mức nhỏ nhất (AC-5.2) cho kéo tới khi bất kỳ điểm nào của thị trấn — kể cả những con phố ngoài cùng — tới giữa cửa sổ, dừng tại giới hạn để điểm mặt đất ở giữa cửa sổ không bao giờ ra ngoài mép thị trấn (§7), và ở mức nhỏ nhất giữ toàn bộ thị trấn nằm trọn trong cửa sổ.
-- AC-5.2: WHEN HV chụm / mở hai ngón tay, cuộn bánh xe chuột trên bản đồ, hoặc chọn nút "Phóng to" / "Thu nhỏ" THE SYSTEM SHALL phóng to hoặc thu nhỏ bản đồ trong khoảng từ mức thấy toàn bộ thị trấn (nhỏ nhất) tới 2 lần mức phóng to ban đầu (lớn nhất) (§7), không vượt quá hai giới hạn này.
+- AC-5.1: WHEN HV kéo bản đồ (một ngón tay hoặc giữ chuột) THE SYSTEM SHALL dịch bản đồ theo hướng kéo, ở mọi mức phóng to lớn hơn mức nhỏ nhất (AC-5.2) cho kéo tới khi bất kỳ điểm nào của bản đồ bên trong mép bìa rừng (§7) — kể cả bãi cỏ sát bìa rừng — tới giữa cửa sổ, dừng tại giới hạn để điểm mặt đất ở giữa cửa sổ không bao giờ vượt ra ngoài mép bìa rừng, và ở mức nhỏ nhất giữ toàn bộ bản đồ nằm trọn trong cửa sổ mà không dịch.
+- AC-5.2: WHEN HV chụm / mở hai ngón tay, cuộn bánh xe chuột trên bản đồ, hoặc chọn nút "Phóng to" / "Thu nhỏ" THE SYSTEM SHALL phóng to hoặc thu nhỏ bản đồ trong khoảng từ mức nhỏ nhất (0 %: toàn bộ bản đồ bên trong mép bìa rừng cùng một dải bìa rừng ở mỗi phía nằm trọn trong cửa sổ) tới mức lớn nhất (100 %: cạnh ngắn hơn của cửa sổ trải 9 mét bản đồ) (§7), không vượt quá hai giới hạn này.
 - AC-5.3: THE SYSTEM SHALL hiển thị trên S26 nút "Phóng to" và "Thu nhỏ", tắt "Phóng to" ở mức lớn nhất và tắt "Thu nhỏ" ở mức nhỏ nhất.
 - AC-5.4: WHEN HV chạm hoặc nhấp một công trình mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới trước cửa công trình đó theo AC-12.6 rồi thực hiện hành động của công trình đó theo bảng "Công trình trên bản đồ" (§7).
 - AC-5.5: IF HV bắt đầu kéo hoặc chụm trên một công trình hay trên mặt đi được và di chuyển quá 10 px THEN THE SYSTEM SHALL chỉ dịch hoặc phóng to thu nhỏ bản đồ, không đổi đích của nhân vật và không thực hiện hành động của công trình nào.
@@ -307,14 +317,14 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-12: Walking chibi — Nhân vật của HV đi bộ trên phố (S26)
 
-<!-- Story: US-8 · Priority: P1 (AC-12.9, AC-12.10: P2) · Screens: S26, S27, S24, S10 (011) · Thêm 2026-11-05 (V26-45) · Sửa 2026-11-05 (V26-47): AC-12.2 quảng trường của công viên trung tâm, quay lưng về cửa; AC-12.4 chòi, vòng quay, cầu gỗ · Sửa 2026-11-05 (V26-48): AC-12.4, AC-12.5 toàn bộ lưới phố tới mép thị trấn; AC-12.9 chỉ khi có hành động công trình đang chờ -->
+<!-- Story: US-8 · Priority: P1 (AC-12.9, AC-12.10: P2) · Screens: S26, S27, S24, S10 (011) · Thêm 2026-11-05 (V26-45) · Sửa 2026-11-05 (V26-47): AC-12.2 quảng trường của công viên trung tâm, quay lưng về cửa; AC-12.4 chòi, vòng quay, cầu gỗ · Sửa 2026-11-05 (V26-48): AC-12.4, AC-12.5 mọi chỗ trên mặt đất tới mép bìa rừng, kể cả bãi cỏ; AC-12.9 chỉ khi có hành động công trình đang chờ -->
 
 
 - AC-12.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trên bản đồ nhân vật chibi 3D của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) đứng trên mặt đi được (§7), lặp chuyển động chờ khi không đi, kèm một vòng đánh dấu dưới chân để phân biệt với mọi nhân vật khác.
 - AC-12.2: WHEN S26 mở THE SYSTEM SHALL đặt nhân vật của HV ở điểm xuất phát giữa quảng trường của công viên trung tâm (§7), trừ khi S26 mở do HV quay lại từ sảnh chờ S27 hoặc từ S24 đã mở bằng công trình "Cửa hàng", khi đó đặt nhân vật đứng tại điểm trước cửa của công trình đó, quay lưng về phía cửa.
 - AC-12.3: WHEN HV chạm hoặc nhấp một điểm của mặt đi được (§7) mà không kéo quá 10 px THE SYSTEM SHALL hiển thị một dấu đích tại điểm đó và cho nhân vật của HV đi bộ tới đó theo AC-12.4 với hoạt ảnh bước đi, quay mặt theo hướng đi, ở tốc độ của AC-12.7, rồi dừng đứng tại điểm đích và bỏ dấu đích.
-- AC-12.4: THE SYSTEM SHALL cho nhân vật của HV đi tới được mọi điểm của mặt đi được (§7) — mọi lòng đường, vỉa hè và vạch qua đường của thị trấn tới mép thị trấn — và chỉ đi trên mặt đi được, theo lộ trình không xuyên qua hay đi lên tòa nhà, chòi nghỉ mát, vòng quay ngựa gỗ, mặt nước (chỉ qua hồ bằng cầu gỗ), bãi cỏ (kể cả bãi cỏ ngoài mép thị trấn), bồn hoa, hàng rào cây hay hàng rào, cây, cột đèn hay ghế băng và không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được giữa hai điểm.
-- AC-12.5: IF HV chạm hoặc nhấp (không kéo quá 10 px) một điểm không thuộc mặt đi được và không thuộc công trình nào của §7 — nhà trang trí, nước, bãi cỏ (kể cả bãi cỏ và cây ngoài mép thị trấn), cây hay vật trang trí khác — THEN THE SYSTEM SHALL đặt dấu đích tại điểm của mặt đi được gần điểm đã chạm nhất và cho nhân vật đi tới đó theo AC-12.3.
+- AC-12.4: THE SYSTEM SHALL cho nhân vật của HV đi tới được mọi điểm của mặt đi được (§7) — mọi chỗ trên mặt đất tới mép bìa rừng: lòng đường, vỉa hè, vạch qua đường, lối đi, bãi cỏ trong công viên, sân sau của các dãy nhà và bãi cỏ quanh thị trấn — và chỉ đi trên mặt đi được, theo lộ trình không xuyên qua hay đi lên tòa nhà, chòi nghỉ mát, vòng quay ngựa gỗ, đài phun nước, mặt nước (chỉ qua hồ bằng cầu gỗ), cây, bồn hoa, hàng rào cây, hàng rào hay lan can, cột đèn, ghế băng, bồn cây hay bìa rừng, và không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được giữa hai điểm.
+- AC-12.5: IF HV chạm hoặc nhấp (không kéo quá 10 px) một điểm không thuộc mặt đi được và không thuộc công trình nào của §7 — nhà trang trí, đài phun nước, nước, cây, bồn hoa, hàng rào, đồ vật trên phố, bìa rừng hay phần đất bị vật cản bao kín — THEN THE SYSTEM SHALL đặt dấu đích tại điểm của mặt đi được gần điểm đã chạm nhất và cho nhân vật đi tới đó theo AC-12.3.
 - AC-12.6: WHEN HV chạm hoặc nhấp một công trình của §7 mà không kéo quá 10 px THE SYSTEM SHALL đặt dấu đích tại điểm trước cửa của công trình (§7), làm nổi bật công trình theo AC-4.5 trong lúc nhân vật đi tới đó theo AC-12.3, quay nhân vật về phía cửa và thực hiện hành động của công trình theo §7 (REQ-7) ngay khi nhân vật tới nơi, hoặc thực hiện ngay khi nhân vật đã đứng tại điểm trước cửa của công trình đó.
 - AC-12.7: THE SYSTEM SHALL cho nhân vật đi với tốc độ không đổi sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của công trình xa nhất trong §7 mất từ 3 đến 8 giây.
 - AC-12.8: WHEN HV chạm hoặc nhấp một điểm hay một công trình khác trong khi nhân vật đang đi THE SYSTEM SHALL bỏ đích cũ và hành động công trình đang chờ (nếu có), chuyển dấu đích sang đích mới và cho nhân vật đi tiếp từ vị trí hiện tại tới đích mới mà không quay về đích cũ.
@@ -354,7 +364,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: S26 hiển thị đầy đủ phần không phải 3D (tiêu đề, "Quay lại", số dư, "Lịch sử xu", danh sách tương đương) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; bản đồ 3D hiển thị p95 ≤ 3 giây và phần còn lại không chờ bản đồ; lần mở S26 đầu tiên tải thêm ≤ 2 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10; bản đồ không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp).
-- NFR-2: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây kéo, phóng to thu nhỏ và cho nhân vật đi bộ liên tục ở mọi mức phóng to, kể cả mức nhỏ nhất (toàn bộ thị trấn); bản đồ bắt đầu phản hồi thao tác kéo, chụm, cuộn p95 ≤ 100 ms; nhân vật bắt đầu đi (hoặc đổi hướng sang đích mới) p95 ≤ 150 ms sau khi chạm hoặc sau khi chọn một điểm đến "Chỉ đường", kể cả khi đích ở góc thị trấn xa nhất so với vị trí của nhân vật.
+- NFR-2: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây kéo, phóng to thu nhỏ và cho nhân vật đi bộ liên tục ở mọi mức phóng to, kể cả mức nhỏ nhất (toàn bộ bản đồ); bản đồ bắt đầu phản hồi thao tác kéo, chụm, cuộn p95 ≤ 100 ms; nhân vật bắt đầu đi (hoặc đổi hướng sang đích mới) p95 ≤ 150 ms sau khi chạm hoặc sau khi chọn một điểm đến "Chỉ đường", kể cả khi đích là điểm đi được xa nhất của bản đồ so với vị trí của nhân vật.
 - NFR-3: Performance: màn hình đang tải hiển thị p95 ≤ 100 ms sau khi chọn công trình; sảnh chờ S27 mở p95 ≤ 2 giây sau khi chọn công trình trên mạng 4G (≥ 10 Mbps) (kể cả 600 ms tối thiểu của AC-7.1), nhân vật 3D của sảnh chờ hiển thị p95 ≤ 3 giây; S24 bắt đầu hiển thị p95 ≤ 1 giây sau khi chọn "Cửa hàng".
 - NFR-4: Usability: S26 và S27 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi công trình (thân công trình hoặc tên lơ lửng của nó), nút và mục danh sách có vùng chạm ≥ 44×44 px ở mọi mức phóng to; chữ của tên lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các tên lơ lửng với nhau ở mọi góc nhìn và 0 lần tên lơ lửng che số dư, "Lịch sử xu", "Quay lại" hay các nút của S26, ở 360×640 – 430×932 và 1280×720 – 1920×1080.
 - NFR-5: Usability: ở 1024–1920 px vùng nhân vật và bảng của S27 mỗi phần chiếm 40–60% chiều rộng cửa sổ và cùng nhau ≥ 90% chiều rộng cửa sổ; dưới 1024 px vùng nhân vật chiếm 30–50% chiều cao cửa sổ; nút "Vào chơi" nhìn thấy được không cần cuộn ở 360×640 và 1280×720.
@@ -399,31 +409,44 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     ngôi có mái (mái ngói hoặc mái bằng có lan can), cửa sổ và cửa ra vào, trong số đó có mái hiên, ống khói, biển hiệu
     và ban công; nhà trải khắp thị trấn — có nhà ở cả bốn phía bắc, nam, đông, tây của công viên —, mỗi ô phố có nhà
     trang trí có ít nhất 2 kiểu nhà khác nhau và hai nhà liền nhau trong cùng một dãy không bao giờ cùng kiểu;
-  - trên toàn bản đồ (kể cả công viên) ít nhất 8 cột đèn đường, 6 ghế băng và hàng rào cây quanh các mảng cỏ.
+  - trên toàn bản đồ (kể cả công viên) ít nhất 8 cột đèn đường, 6 ghế băng và hàng rào cây quanh các mảng cỏ;
+  - (V26-48) bãi cỏ có cây rải rác bao quanh thị trấn và **bìa rừng** bao quanh toàn bộ bản đồ (mục "Thị trấn, bãi cỏ
+    quanh thị trấn và bìa rừng" dưới).
 
-  Không có sông, suối, rừng cây hay đảo cỏ nổi. Ảnh tham khảo của người dùng (2026-11-05: quảng trường thị trấn
+  Không có sông, suối hay đảo cỏ nổi; rừng cây chỉ có ở dải bìa rừng (V26-48). Ảnh tham khảo của người dùng (2026-11-05: quảng trường thị trấn
   isometric — đường lát đá hình chữ thập, đài phun nước, nhà kiểu châu Âu mái ngói đỏ có ống khói, mái hiên, cửa sổ, đèn
   đường, ghế băng, cây tròn, bồn hoa, hàng rào cây, hồ nhỏ, người đi bộ trên phố) chỉ để định hướng phong cách, không sao
   chép.
 - **Ô phố** — phần đất được bao bởi bốn con phố liền nhau của lưới (ô nhỏ nhất của lưới). Diện tích công viên trung tâm
   và Khu trò chơi đo bằng số ô phố mà chúng chiếm.
-- **Mép thị trấn** (V26-48) — đường bao ngoài của lưới phố: mép ngoài của những con phố ngoài cùng (kể cả vỉa hè của
-  chúng). "Thị trấn" là toàn bộ phần đất bên trong mép thị trấn; bên ngoài là bãi cỏ có cây bao quanh thị trấn, chỉ để
-  trang trí (không đi được, không chọn được).
-- **Góc nhìn ban đầu và các mức phóng to** (V26-48, thay "góc nhìn ban đầu thấy mọi công trình" và "1× – 3×" của V26-44
-  / V26-45):
-  - **mức nhỏ nhất** — mức lớn nhất mà toàn bộ thị trấn nằm trọn trong cửa sổ;
-  - **mức phóng to ban đầu** — mức lớn nhất mà toàn bộ công viên trung tâm (kể cả hàng rào của nó) nằm trọn trong cửa sổ,
-    dưới thanh trên, khi tâm công viên ở giữa cửa sổ; luôn lớn hơn mức nhỏ nhất vì công viên chỉ chiếm 2 × 2 ô phố của thị
-    trấn;
-  - **mức lớn nhất** — 2 lần mức phóng to ban đầu;
-  - **góc nhìn ban đầu** — mức phóng to ban đầu với nhân vật của HV ở giữa cửa sổ (trong giới hạn của AC-5.1). Khi S26 mở
-    bình thường nhân vật ở điểm xuất phát giữa công viên nên cả công viên nằm trong cửa sổ; khi quay lại từ sảnh chờ hay
-    Cửa hàng (AC-12.2), góc nhìn ở giữa nhân vật đứng trước cửa công trình, cùng mức phóng to.
+- **Mét bản đồ** (V26-48) — đơn vị khoảng cách trên mặt đất của S26: nhân vật chibi đứng cao đúng 1 mét bản đồ (cùng
+  định nghĩa với 020 §7).
+- **Thị trấn, bãi cỏ quanh thị trấn và bìa rừng** (V26-48, theo người dùng: "tới mép thành phố bìa rừng mới không di
+  chuyển được nữa"):
+  - **thị trấn** — lưới phố cùng các ô phố, công viên và Khu trò chơi, tới mép ngoài của những con phố ngoài cùng (kể cả
+    vỉa hè của chúng);
+  - **bãi cỏ quanh thị trấn** — dải cỏ có cây rải rác giữa thị trấn và bìa rừng, rộng ít nhất 6 mét bản đồ ở mỗi phía;
+    đi được (trừ thân cây);
+  - **bìa rừng** — dải rừng cây rậm rộng ít nhất 4 mét bản đồ bao quanh toàn bộ bản đồ ở cả bốn phía; không đi được,
+    không chọn được, không có gì bên trong để vào;
+  - **mép bìa rừng** — mép trong của dải bìa rừng: giới hạn ngoài duy nhất của việc đi (AC-12.4) và của việc kéo bản đồ
+    (AC-5.1). "**Bản đồ**" trong AC-5.1, AC-5.2 là toàn bộ phần đất bên trong mép bìa rừng (thị trấn + bãi cỏ quanh thị
+    trấn).
+- **Mức phóng to và góc nhìn ban đầu** (V26-48, thay "góc nhìn ban đầu thấy mọi công trình" và "1× – 3×" của V26-44 /
+  V26-45). **Tỷ lệ** = số điểm ảnh trên màn hình của 1 mét bản đồ đo theo phương ngang của màn hình.
+  - **mức nhỏ nhất (0 %)** — tỷ lệ lớn nhất mà toàn bộ bản đồ cùng 2 mét bản đồ của bìa rừng ở mỗi phía nằm trọn trong
+    cửa sổ (nên ở mức này bìa rừng luôn thấy được ở cả bốn phía);
+  - **mức lớn nhất (100 %)** — tỷ lệ mà cạnh ngắn hơn của cửa sổ trải đúng 9 mét bản đồ; luôn lớn hơn mức nhỏ nhất vì
+    bản đồ rộng hơn 9 mét bản đồ nhiều lần;
+  - **mức p %** — tỷ lệ = tỷ lệ nhỏ nhất + p % × (tỷ lệ lớn nhất − tỷ lệ nhỏ nhất), tuyến tính; phần trăm không hiển
+    thị cho HV, chỉ dùng để định nghĩa và kiểm thử;
+  - **góc nhìn ban đầu** — mức 50 % với nhân vật của HV ở giữa cửa sổ (trong giới hạn của AC-5.1), cả khi S26 mở bình
+    thường (nhân vật ở điểm xuất phát) lẫn khi quay lại từ sảnh chờ hay Cửa hàng (AC-12.2, nhân vật trước cửa công trình).
 
   Mọi mức phóng to tính theo phần cửa sổ dành cho bản đồ (cửa sổ trừ thanh trên; trên màn hình rộng, trừ cả bảng của
-  module 020 khi bảng đó ghim ở cạnh cửa sổ). Ở góc nhìn ban đầu không bắt buộc thấy mọi công trình: HV tìm chúng bằng
-  "Chỉ đường" (REQ-14), danh sách tương đương (AC-11.1, AC-11.2), kéo, thu nhỏ hoặc cho nhân vật đi.
+  module 020 khi bảng đó ghim ở cạnh cửa sổ), và được tính lại khi cửa sổ đổi cỡ (mức % hiện tại giữ nguyên). Ở góc nhìn
+  ban đầu không bắt buộc thấy mọi công trình hay cả công viên: HV tìm chúng bằng "Chỉ đường" (REQ-14), danh sách tương
+  đương (AC-11.1, AC-11.2), kéo, thu nhỏ hoặc cho nhân vật đi.
 - **Công viên trung tâm** (V26-47, thay "quảng trường lát đá ở giữa" và "công viên nhỏ có hồ" của V26-45) — chiếm 4 ô
   phố (2 × 2) ở chính giữa thị trấn, không con phố nào cắt qua, diện tích ít nhất gấp 2 lần bất kỳ ô phố hay lô đất nào
   khác của bản đồ. Viền bằng hàng rào cây thấp hoặc lan can thấp, có một lối vào ở giữa mỗi cạnh (4 lối vào). Bên trong
@@ -442,14 +465,18 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   nhà hai tầng mái dốc; nhà một tầng mái bốn dốc; nhà phố hẹp ba tầng có ban công; nhà mái bằng có lan can và cây trên
   sân thượng; nhà có tháp góc mái chóp; nhà gạch có cửa hiệu mái hiên; nhà khung gỗ lộ; biệt thự nhỏ có hiên cột; nhà
   mái mansard có cửa sổ mái. Vẫn dựng bằng hình khối, không tải mô hình 3D từ ngoài (NFR-1).
-- **Mặt đi được** — phần bản đồ nhân vật đi lên được: lòng đường, vỉa hè, vạch qua đường của **mọi con phố của thị trấn
-  tới mép thị trấn** (V26-48 — trước đó chỉ các con phố quanh công viên và Khu trò chơi); trong công viên trung tâm:
-  quảng trường (trừ đài phun nước), các lối đi lát đá, cầu gỗ và bốn lối vào (V26-47); trong Khu trò chơi: sân lát gạch
-  và cổng vòm (V26-47). Không gồm tòa nhà, chòi nghỉ mát, vòng quay ngựa gỗ, nước (trừ cầu gỗ bắc qua), bãi cỏ (kể cả
-  bãi cỏ ngoài mép thị trấn), bồn hoa, hàng rào cây, hàng rào, cây, cột đèn, ghế băng. Mọi điểm của mặt đi được nối liền
-  với nhau (không có chỗ bị cô lập) và điểm trước cửa của mỗi công trình nằm trên mặt đi được. **Điểm xuất phát** là một
-  điểm cố định của quảng trường giữa công viên trung tâm, cạnh đài phun nước (không đổi ở V26-48; AC-12.7 cũng không
-  đổi — 3 – 8 giây tới cửa công trình xa nhất; đi tới mép thị trấn có thể lâu hơn, không giới hạn thời gian).
+- **Mặt đi được** (V26-48: **mọi chỗ trên mặt đất tới mép bìa rừng**, theo người dùng; trước đó chỉ các con phố quanh
+  công viên và Khu trò chơi và không có cỏ) — gồm: lòng đường, vỉa hè, vạch qua đường của mọi con phố; trong công viên
+  trung tâm: quảng trường (trừ đài phun nước), các lối đi lát đá, cầu gỗ, bốn lối vào và **bãi cỏ**; trong Khu trò chơi:
+  sân lát gạch và cổng vòm; **sân sau, vườn và mảng cỏ** trong các ô phố có nhà; **bãi cỏ quanh thị trấn** tới mép bìa
+  rừng. Không gồm (vật cản): tòa nhà và nhà trang trí, chòi nghỉ mát, vòng quay ngựa gỗ, đài phun nước, nước (trừ cầu gỗ
+  bắc qua), cây (thân và tán sát đất), bồn hoa, hàng rào cây, hàng rào và lan can (kể cả của công viên và Khu trò chơi —
+  vào công viên qua bốn lối vào, vào lô qua cổng vòm hoặc phía mở ra phố), cột đèn, ghế băng, bồn cây, bìa rừng. Phần
+  đất bị vật cản bao kín hoàn toàn (ví dụ một sân sau mà nhà bao kín bốn phía) không thuộc mặt đi được. Mọi điểm của mặt
+  đi được nối liền với nhau (không có chỗ bị cô lập) và điểm trước cửa của mỗi công trình nằm trên mặt đi được. **Điểm
+  xuất phát** là một điểm cố định của quảng trường giữa công viên trung tâm, cạnh đài phun nước (không đổi ở V26-48;
+  AC-12.7 cũng không đổi — 3 – 8 giây tới cửa công trình xa nhất; đi tới bìa rừng có thể lâu hơn, không giới hạn thời
+  gian).
 - **Điểm đến chỉ đường** (V26-48) — một mục của bảng "Chỉ đường" (REQ-14): tên, mô tả ngắn, **điểm đích** (một điểm của
   mặt đi được — đích của nhân vật theo AC-15.1) và nhãn. Cố định, giống nhau cho mọi HV và workspace. **Bảng "Điểm đến
   chỉ đường" (nguyên văn — AC-14.2, AC-15.1, NFR-10; thứ tự = thứ tự trong bảng "Chỉ đường"):**
@@ -500,14 +527,15 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - GV mở S26 / S27 bằng đường dẫn: A05 (AC-2.3). HV mở đường dẫn sảnh chờ của trò chơi không tồn tại, của công trình
   "Sắp ra mắt" hay của Cửa hàng: A05 (AC-2.4). Người chưa đăng nhập: A01 rồi về đúng màn hình (AC-2.2).
 - HV bị khóa: không đăng nhập được (001); 019 không có dữ liệu riêng nào để giữ hay xóa (cài đặt chỉ trên thiết bị).
-- **Đi bộ (V26-45):** chạm vỉa hè xa → nhân vật đi vòng theo phố, không xuyên nhà hay đài phun nước (AC-12.4); chạm mặt
-  hồ, bãi cỏ, mái một ngôi nhà trang trí → đi tới điểm đi được gần nhất (AC-12.5); chạm đúng chỗ nhân vật đang đứng → dấu
+- **Đi bộ (V26-45; sửa V26-48):** chạm vỉa hè xa → nhân vật đi vòng, không xuyên nhà hay đài phun nước (AC-12.4); chạm
+  mặt hồ, cây, bồn hoa, mái một ngôi nhà trang trí → đi tới điểm đi được gần nhất (AC-12.5) — từ V26-48 chạm bãi cỏ thì
+  nhân vật đi tới đúng chỗ đó; chạm đúng chỗ nhân vật đang đứng → dấu
   đích hiện rồi biến mất, nhân vật không đi. Chạm công trình khi nhân vật đã đứng trước cửa của nó → hành động ngay
   (AC-12.6).
 - **Công viên và Khu trò chơi (V26-47):** chạm cầu gỗ → nhân vật đi lên cầu (mặt đi được); chạm hoa súng, chòi nghỉ mát,
   bồn hoa hay hàng rào của công viên, vòng quay ngựa gỗ, hàng rào hay biển hiệu của Khu trò chơi → đi tới điểm đi được gần
-  nhất, không mở gì (AC-12.5); từ quảng trường tới phía bên kia hồ → đi theo lối đi hoặc qua cầu, không lội qua nước hay
-  băng qua bãi cỏ (AC-12.4). Chạm vỉa hè trước Cửa hàng → nhân vật ra khỏi công viên qua một lối vào, không trèo qua hàng
+  nhất, không mở gì (AC-12.5); từ quảng trường tới phía bên kia hồ → đi vòng quanh hồ (qua lối đi hoặc, từ V26-48, qua
+  bãi cỏ) hoặc qua cầu, không lội qua nước (AC-12.4). Chạm vỉa hè trước Cửa hàng → nhân vật ra khỏi công viên qua một lối vào, không trèo qua hàng
   rào. Chạm sân Khu trò chơi → đi qua cổng vòm hoặc theo phố tới sân, không trèo qua hàng rào của lô.
 - **Tên lơ lửng (V26-47; sửa V26-48):** trên điện thoại, khi Khu trò chơi ở trong cửa sổ (nhất là ở mức nhỏ nhất) năm
   tên trong lô đứng sát nhau → các tên đứng sau theo thứ tự §7 được nâng cao dần, mỗi tên nối với tòa nhà của nó bằng
@@ -529,18 +557,20 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - Mở lại S26 (từ thanh tab, S13, "Về Trò chơi" sau S23 / S25): nhân vật ở điểm xuất phát giữa quảng trường của công
   viên trung tâm; quay lại từ sảnh chờ hay Cửa hàng mở bằng công trình: trước cửa công trình đó, quay lưng về cửa — với
   trò chơi là trong Khu trò chơi hoặc trên phố cạnh lô (AC-12.2). Vị trí không được lưu giữa các lần mở.
-- **Góc nhìn và toàn thị trấn (V26-48):** S26 mở → cả công viên trong cửa sổ, nhân vật ở giữa, "Thu nhỏ" bật (AC-4.3,
-  AC-5.3); Khu trò chơi có thể nằm một phần hay hoàn toàn ngoài cửa sổ → HV thu nhỏ, kéo, chạm phố, dùng "Chỉ đường" hoặc
-  Tab tới công trình trong danh sách tương đương (bản đồ tự dịch tới công trình đó — AC-11.2). Quay lại từ sảnh chờ hay
-  Cửa hàng: góc nhìn ở giữa nhân vật đứng trước cửa, cùng mức ban đầu, công viên có thể chỉ thấy một phần. Kéo tới mép
-  thị trấn: dừng khi điểm giữa cửa sổ chạm mép thị trấn (AC-5.1); thu nhỏ hết cỡ: thấy toàn thị trấn, kéo không dịch;
-  phóng to hết cỡ: 2 lần mức ban đầu. Đổi cỡ cửa sổ hay xoay điện thoại: các mức của §7 tính lại theo cửa sổ mới, mức
-  hiện tại giữ trong khoảng mới. Ở mức nhỏ nhất góc nhìn không dịch được nên không đi theo nhân vật — nhân vật luôn nằm
-  trong cửa sổ (AC-13.1).
-- **Đi khắp thị trấn (V26-48):** chạm con phố ngoài cùng hay góc thị trấn → nhân vật đi theo phố tới đó, góc nhìn đi
-  theo tới mép thị trấn (AC-12.4, AC-13.1); chạm bãi cỏ hay cây ngoài mép thị trấn → đi tới điểm gần nhất của con phố
-  ngoài cùng (AC-12.5); lộ trình rất dài (từ góc này sang góc kia của thị trấn) không có giới hạn thời gian — nhân vật đi
-  hết quãng ở tốc độ của AC-12.7, góc nhìn đi theo suốt quãng, HV đổi đích, kéo hay chọn "Về nhân vật" bất cứ lúc nào.
+- **Góc nhìn và mức phóng to (V26-48):** S26 mở → nhân vật ở giữa, mức 50 %, "Phóng to" và "Thu nhỏ" đều bật (AC-4.3,
+  AC-5.3); công viên và Khu trò chơi có thể chỉ thấy một phần → HV thu nhỏ, kéo, chạm đất, dùng "Chỉ đường" hoặc Tab tới
+  công trình trong danh sách tương đương (bản đồ tự dịch tới công trình đó — AC-11.2). Quay lại từ sảnh chờ hay Cửa hàng:
+  góc nhìn ở giữa nhân vật đứng trước cửa, cùng mức 50 %. Kéo về một phía: bản đồ dịch qua phố ngoài cùng, bãi cỏ quanh
+  thị trấn, dừng khi điểm giữa cửa sổ chạm mép bìa rừng (AC-5.1); thu nhỏ hết cỡ (0 %): thấy toàn bộ bản đồ và bìa rừng ở
+  cả bốn phía, kéo không dịch; phóng to hết cỡ (100 %): cạnh ngắn của cửa sổ trải 9 mét bản đồ. Đổi cỡ cửa sổ hay xoay
+  điện thoại: các mức của §7 tính lại theo cửa sổ mới, mức % hiện tại giữ nguyên. Ở mức nhỏ nhất góc nhìn không dịch được
+  nên không đi theo nhân vật — nhân vật luôn nằm trong cửa sổ (AC-13.1).
+- **Đi khắp bản đồ (V26-48):** chạm bãi cỏ trong công viên, sân sau một dãy nhà hay bãi cỏ quanh thị trấn → nhân vật đi
+  tới đúng chỗ đó, vòng qua cây, bồn hoa, ghế, đèn (AC-12.3, AC-12.4); vào / ra công viên chỉ qua bốn lối vào, vào sân
+  Khu trò chơi qua cổng vòm hoặc phía mở ra phố, không xuyên hàng rào cây hay hàng rào; chạm bìa rừng → đi tới điểm gần
+  nhất ở mép bìa rừng, không vào rừng (AC-12.5); chạm một sân sau bị nhà bao kín → đi tới điểm đi được gần nhất ngoài sân
+  đó (AC-12.5); đi từ góc này sang góc kia của bản đồ không có giới hạn thời gian — nhân vật đi hết quãng ở tốc độ của
+  AC-12.7, góc nhìn đi theo suốt quãng, HV đổi đích, kéo hay chọn "Về nhân vật" bất cứ lúc nào.
 - **"Chỉ đường" (V26-48):** chọn đúng điểm đến nhân vật đang đi tới → bảng đóng, nhân vật đi tiếp tới cùng đích không
   dừng lại, hành động công trình đang chờ (nếu có, do trước đó HV chạm công trình) bị bỏ, góc nhìn đi theo lại (AC-15.1,
   AC-15.2); chọn một điểm đến khác khi đang đi → đổi đích từ vị trí hiện tại (AC-15.1). Nhân vật đã đứng tại điểm đến
@@ -578,7 +608,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - (V26-48) Đường chỉ dẫn vẽ trên mặt đất hay mũi tên chỉ hướng; ô tìm kiếm, nhóm hay lọc trong bảng "Chỉ đường"; điểm
   đến do HV tự thêm, đánh dấu yêu thích; nhà trang trí, con phố hay HV khác làm điểm đến (020 có "Đi tới"); thời gian đi
   ước tính; bản đồ thu nhỏ (minimap); "Chỉ đường" trên bản 2D; tự thực hiện hành động công trình khi tới nơi bằng "Chỉ
-  đường"; mở rộng thị trấn hay thêm con phố mới.
+  đường"; mở rộng thị trấn hay thêm con phố mới; đi vào trong bìa rừng hay có đường xuyên rừng; vật cản tự di chuyển.
 - Nhạc nền hay âm thanh trên bản đồ S26 (âm thanh chỉ là cài đặt của từng trò chơi trong sảnh chờ).
 - Trò chơi mới sau công trình "Sắp ra mắt" (mỗi trò chơi mới là một module riêng); tên hay ngày ra mắt của chúng.
 - Thể lệ, chọn cấp HSK và đặt cược của "AI là triệu phú" trong sảnh chờ (vẫn ở S25 — 018).
@@ -592,7 +622,8 @@ Quyết định của stakeholder được dùng: D1, V14-1 / V15 (Tự học ch
 xu, Cửa hàng 3D, S22), V26-34 (018), V26-19 / V26-33 (nhân vật 011), **V26-44** (2026-11-04: module 019 — §12),
 **V26-45** (2026-11-05: bản đồ phố phường và nhân vật đi bộ — §12), V26-46 (2026-11-05: module 020 dựa trên S26),
 **V26-47** (2026-11-05: công viên trung tâm, nhà nhiều kiểu, lô Khu trò chơi — §12), **V26-48** (2026-11-05: góc nhìn
-đi theo từ góc nhìn ban đầu, đi được khắp thị trấn, "Chỉ đường" — §12).
+đi theo từ góc nhìn ban đầu ở mức 50 %, đi được mọi chỗ trên mặt đất tới bìa rừng, "Chỉ đường", khung chat trong suốt
+của 020 — §12).
 
 Phụ thuộc module:
 
@@ -623,19 +654,19 @@ Phụ thuộc module:
   tâm, kiểu nhà, Khu trò chơi, cách đặt tên lơ lửng); tên, mô tả, hành động, thứ tự công trình, điểm xuất phát (vẫn giữa
   quảng trường), tốc độ đi và bản 2D giữ nguyên. Câu chữ của 020 ("ở quảng trường", "vỉa hè trước Cửa hàng", "các tòa
   nhà trò chơi") vẫn đúng nên không sửa spec 020.
-- **V26-48 không thêm tác động nào lên 017 / 018 / 012:** chỉ góc nhìn, các mức phóng to, giới hạn kéo, mặt đi được và
-  bảng "Chỉ đường" của S26 đổi; lối vào trò chơi, tên, mô tả, hành động và thứ tự công trình, điểm xuất phát, tốc độ đi
-  và bản 2D giữ nguyên.
-- **V26-48 và 020** (đã xem spec 020; **không sửa spec 020**, câu chữ của 020 vẫn đúng): (a) 020 dùng mặt đi được của 019
-  (020 §7, AC-3.4, NFR-5) — mặt đi được nay gồm mọi con phố tới mép thị trấn, nên HV khác cũng đi trên các con phố ngoài
-  cùng và phần kiểm tra vị trí / lộ trình ở hệ thống của 020 (NFR-5) phải dùng đúng mặt đi được mới này — tác động lên
-  phần đã xây của 020, không lên câu chữ; (b) một lần đi bằng "Chỉ đường" là một lần đi theo AC-12.3 / AC-12.4 (AC-15.1)
-  nên HV khác thấy nó như mọi lần đi theo 020 AC-2.1 ("đi tới một đích (019 REQ-12)"); (c) 020 NFR-3 đo với tới 50 nhân
-  vật trong khung nhìn — ở mức nhỏ nhất mới (toàn bộ thị trấn) có thể thấy tới 100 HV cùng lúc: rủi ro hiệu năng để kế
-  hoạch 020 đo thêm, không đổi NFR; (d) "Đi tới" (020 AC-3.4) và "Chỉ đường" cùng đặt đích của nhân vật — lần chọn sau
-  thay đích (AC-12.8, AC-15.1); (e) bảng "Chỉ đường" không bị bảng của 020 che (AC-14.3), hộp lời mời của 020 đóng bảng
-  "Chỉ đường" (AC-14.6) — hai hành vi này thuộc 019, 020 không phải làm gì thêm; (f) mức phóng to tính theo phần cửa
-  sổ không bị bảng 020 ghim che (§7), như phần đã xây.
+- **V26-48 không thêm tác động nào lên 017 / 018 / 012:** chỉ góc nhìn, các mức phóng to, giới hạn kéo, mặt đi được,
+  bìa rừng và bảng "Chỉ đường" của S26 đổi; lối vào trò chơi, tên, mô tả, hành động và thứ tự công trình, điểm xuất
+  phát, tốc độ đi và bản 2D giữ nguyên.
+- **V26-48 và 020 — spec 020 được sửa cùng V26-48** (020 §1, REQ-12 mới, NFR-3, NFR-8, §7 – §12): (a) khung chat của 020
+  trong suốt kiểu bong bóng nước để không che bản đồ (020 REQ-12) — yêu cầu của người dùng, thuộc 020; (b) 020 dùng mặt
+  đi được của 019 (020 §7, AC-3.4, NFR-5) — mặt đi được nay là mọi chỗ trên mặt đất tới mép bìa rừng, nên HV khác cũng
+  đi trên bãi cỏ, sân sau, bãi cỏ quanh thị trấn và phần kiểm tra vị trí / lộ trình ở hệ thống của 020 (NFR-5) phải dùng
+  đúng mặt đi được mới này; (c) một lần đi bằng "Chỉ đường" là một lần đi theo AC-12.3 / AC-12.4 (AC-15.1) nên HV khác
+  thấy nó như mọi lần đi theo 020 AC-2.1 ("đi tới một đích (019 REQ-12)"); (d) ở mức nhỏ nhất mới (toàn bộ bản đồ) có
+  thể thấy tới 100 HV cùng lúc — 020 NFR-3 nay đo cả ở góc nhìn ban đầu (tới 50 nhân vật) lẫn ở mức nhỏ nhất (cả 100);
+  (e) "Đi tới" (020 AC-3.4) và "Chỉ đường" cùng đặt đích của nhân vật — lần chọn sau thay đích (AC-12.8, AC-15.1); (f)
+  bảng "Chỉ đường" không bị bảng của 020 che (AC-14.3), hộp lời mời của 020 đóng bảng "Chỉ đường" (AC-14.6) — hai hành vi
+  này thuộc 019; (g) mức phóng to tính theo phần cửa sổ không bị bảng 020 ghim che (§7), như phần đã xây.
 - **020** "Thành phố trực tuyến" (V26-46) — dựa trên S26 của 019: hiển thị HV khác đang online, trò chuyện riêng, Kênh
   chung; dùng mặt đi được, điểm xuất phát, tốc độ đi và bản 2D của 019. 019 không phụ thuộc 020; khi 020 chưa có, S26 chỉ
   có nhân vật của chính HV.
@@ -651,8 +682,9 @@ Phụ thuộc module:
   trình và điểm trước cửa, mặt đi được) và cách đặt tên lơ lửng (AC-4.6) đổi; nhân vật đi bộ, góc nhìn đi theo và mọi
   phần khác được giữ. Bản V26-47 đã được xây (26/26 nhiệm vụ — `progress.md`) rồi được mở lại cùng ngày cho V26-48:
   chỉ góc nhìn ban đầu, các mức phóng to, giới hạn kéo, việc góc nhìn đi theo (AC-4.3, AC-5.1, AC-5.2, AC-13.1,
-  AC-13.2), mặt đi được tới mép thị trấn (AC-12.4, AC-12.5), AC-12.9 (chỉ khi có hành động chờ) và nút / bảng "Chỉ đường"
-  mới (REQ-14, REQ-15) đổi; cảnh, công trình, sảnh chờ, bản 2D và mọi phần khác được giữ. Kế hoạch, nhiệm vụ và
+  AC-13.2), mặt đi được = mọi chỗ trên mặt đất tới mép bìa rừng (AC-12.4, AC-12.5), bãi cỏ quanh thị trấn và bìa rừng
+  mới (AC-4.1), AC-12.9 (chỉ khi có hành động chờ) và nút / bảng "Chỉ đường" mới (REQ-14, REQ-15) đổi; công trình, sảnh
+  chờ, bản 2D và mọi phần khác được giữ. Kế hoạch, nhiệm vụ và
   `test-cases.md` cần cập nhật sau khi duyệt lại.
 - Mã màn hình S26 "Giải trí" và S27 "Sảnh chờ" là hai mã S kế tiếp còn trống (S21 không dùng lại; S22 – S24 thuộc 017,
   S25 thuộc 018). S27 là một màn hình dùng cho mọi trò chơi, nội dung theo trò chơi. Prototype
@@ -664,9 +696,10 @@ Phụ thuộc module:
   của §7 (AC-4.1, REQ-12, REQ-13, NFR-9), và cách chạm một điểm bản đồ đã biết trước khi kiểm thử; từ V26-47 thêm cách
   đọc ô phố và diện tích của công viên trung tâm và Khu trò chơi, kiểu nhà và vị trí trong dãy của từng nhà trang trí,
   công trình nào nằm trong lô Khu trò chơi, chữ trên biển hiệu và vị trí trên màn hình của từng tên lơ lửng (AC-4.1,
-  AC-4.2, AC-4.6); từ V26-48 thêm cách đọc mức phóng to hiện tại so với mức nhỏ nhất / ban đầu / lớn nhất, điểm mặt đất
-  ở giữa cửa sổ và mép thị trấn, góc nhìn đang đi theo nhân vật hay không, mặt đi được ở các con phố ngoài cùng, và điểm
-  đích của từng điểm đến "Chỉ đường" (AC-4.3, AC-5.1, AC-5.2, AC-12.4, AC-13.1, REQ-14, REQ-15).
+  AC-4.2, AC-4.6); từ V26-48 thêm cách đọc tỷ lệ (px / mét bản đồ) và mức phóng to hiện tại (%, so với tỷ lệ nhỏ nhất
+  và lớn nhất), điểm mặt đất ở giữa cửa sổ và mép bìa rừng, góc nhìn đang đi theo nhân vật hay không, mặt đi được (bãi
+  cỏ, sân sau, bãi cỏ quanh thị trấn, phần đất bị bao kín) và điểm đích của từng điểm đến "Chỉ đường" (AC-4.3, AC-5.1,
+  AC-5.2, AC-12.4, AC-13.1, REQ-14, REQ-15).
 
 ## 11. Open Questions
 
@@ -676,8 +709,9 @@ do ở §12 (tên "Chạy cùng chibi", số công trình "Sắp ra mắt", vị
 "điểm đi được gần nhất", góc nhìn đi theo, số thành phần tối thiểu của bản đồ, độ phân giải tối đa 2; từ V26-47: kích
 thước 2 × 2 ô phố của công viên và 2 ô phố của Khu trò chơi, vị trí lô phía bắc công viên, Cửa hàng ngoài lô, số kiểu
 nhà và số nhà tối thiểu, định nghĩa "kiểu nhà khác nhau", số cây / bồn hoa của công viên, cách nâng tên lơ lửng theo thứ
-tự §7; từ V26-48: góc nhìn ban đầu vừa cả công viên, mức nhỏ nhất = toàn thị trấn, mức lớn nhất = 2 lần mức ban đầu,
-giới hạn kéo theo điểm giữa cửa sổ thay quy tắc 10%, danh sách 10 điểm đến và tên / điểm đích của 4 địa điểm, "Chỉ
+tự §7; từ V26-48: mức lớn nhất = cạnh ngắn của cửa sổ trải 9 mét bản đồ, 50 % tuyến tính theo tỷ lệ px / mét, mức
+nhỏ nhất thấy thêm 2 mét bìa rừng mỗi phía, độ rộng tối thiểu của bãi cỏ quanh thị trấn (6 m) và bìa rừng (4 m), phần
+đất bị bao kín không đi được, giới hạn kéo theo điểm giữa cửa sổ thay quy tắc 10%, danh sách 10 điểm đến và tên / điểm đích của 4 địa điểm, "Chỉ
 đường" không tự mở công trình, cách trình bày bảng ≤ 430 px / > 430 px, quy tắc đóng bảng và với "Lịch sử xu" / hộp của
 020, AC-12.9 chỉ khi có hành động chờ, các con số của NFR-10).
 
@@ -711,7 +745,7 @@ Giả định (người duyệt có thể sửa khi duyệt):
 - Q: Tên công trình trò chạy? → A: "Chạy cùng chibi", mô tả lấy từ thẻ "Trò chơi" của 017 AC-1.5; Cửa hàng: "Mua trang bị cho nhân vật của bạn bằng xu."; "AI là triệu phú": mô tả của 018 AC-1.1 (§7) (source: assumption — trò chạy chưa có tên riêng ở 017; tên ngắn, mô tả đúng trò chơi)
 - Q: Bao nhiêu công trình "Sắp ra mắt", chọn thì sao? → A: 3 công trình, cùng tên "Sắp ra mắt" (không hứa tên trò chơi), chọn được nhưng chỉ hiện "Trò chơi này sắp ra mắt. Hãy quay lại sau." và không mở gì (§7, AC-7.5); mở S27 của chúng bằng đường dẫn → A05 (AC-2.4) (source: assumption — người dùng cho phép "không bấm được hoặc bấm hiện Sắp ra mắt"; bấm được thì HV hiểu vì sao không vào được, trình đọc màn hình cũng đọc được)
 - Q: Màn hình đang tải bao lâu? → A: Hiện trong 100 ms, ít nhất 600 ms và tới khi sảnh chờ sẵn sàng; quá 15 giây hoặc lỗi → thông báo + "Thử lại" / "Quay lại bản đồ"; trong lúc tải bỏ qua lần chọn khác (AC-7.1 – AC-7.3) (source: assumption — người dùng muốn thấy màn hình tải; 600 ms để HV nhìn thấy và QA quan sát được, không làm chậm đáng kể)
-- Q: Giới hạn kéo / phóng to? → A: Phần ngoài mép bản đồ ≤ 10% cửa sổ; phóng to từ "thấy toàn bộ bản đồ" tới 3 lần; nút "Phóng to" / "Thu nhỏ" cho người không chụm được; kéo quá 10 px không phải là chạm; góc nhìn đầu thấy mọi công trình (REQ-5, AC-4.3) (source: assumption — "trong giới hạn" của người dùng cần con số để kiểm thử; nút cho chuột không bánh xe và trợ năng) — *giới hạn kéo, khoảng phóng to và góc nhìn đầu được thay ngày 2026-11-05 bởi V26-48 (điểm giữa cửa sổ trong thị trấn; toàn thị trấn → 2 lần mức ban đầu; góc nhìn đầu vừa cả công viên)*
+- Q: Giới hạn kéo / phóng to? → A: Phần ngoài mép bản đồ ≤ 10% cửa sổ; phóng to từ "thấy toàn bộ bản đồ" tới 3 lần; nút "Phóng to" / "Thu nhỏ" cho người không chụm được; kéo quá 10 px không phải là chạm; góc nhìn đầu thấy mọi công trình (REQ-5, AC-4.3) (source: assumption — "trong giới hạn" của người dùng cần con số để kiểm thử; nút cho chuột không bánh xe và trợ năng) — *giới hạn kéo, khoảng phóng to và góc nhìn đầu được thay ngày 2026-11-05 bởi V26-48 (điểm giữa cửa sổ không vượt mép bìa rừng; 0 % = toàn bộ bản đồ, 100 % = cạnh ngắn trải 9 mét bản đồ; góc nhìn đầu ở 50 %)*
 - Q: Cấp HSK của "AI là triệu phú" ở đâu? → A: Vẫn trong bảng "Đặt cược" của S25 (018 AC-3.2); sảnh chờ 018 chỉ có "Âm thanh" (AC-10.1) (source: assumption — người dùng cho phép giữ trong S25; 018 đang được xây dựng, tránh đổi luồng đặt cược và kiểm tra "Chưa đủ từ" lúc xác nhận)
 - Q: Âm thanh trong sảnh chờ? → A: Công tắc "Âm thanh" dùng chính lựa chọn âm thanh của trò chơi đó trên thiết bị (018 REQ-13; trò chạy 017), tắt khi chưa từng bật, đổi là lưu (AC-8.6) (source: assumption — một lựa chọn duy nhất cho mỗi trò chơi, không có hai công tắc mâu thuẫn; mặc định tắt như 018)
 - Q: "Chế độ chơi" mặc định? → A: Lựa chọn lần trước trên thiết bị, hoặc "3D" khi có thể (AC-9.2) (source: assumption — "Chơi" là nút chính của S22 cũ)
@@ -742,7 +776,7 @@ Giả định (người duyệt có thể sửa khi duyệt):
 
 - Q: Góc nhìn khi mở S26? → A: Giữ góc nhìn ban đầu thấy mọi công trình, tên và nhân vật của HV (AC-4.3); khi HV phóng to, góc nhìn đi theo nhân vật lúc đi (REQ-13); giới hạn phóng to 1× – 3× giữ nguyên (AC-5.2) (source: assumption — giữ AC đã xây và đã kiểm, mọi tòa nhà thấy được ngay; thay đổi tối thiểu) — *thay bởi V26-48: chính quy tắc này khiến góc nhìn không đi theo được ở góc nhìn ban đầu*
 - Q: Nhân vật xuất hiện ở đâu? → A: Ở điểm xuất phát giữa quảng trường cạnh đài phun nước; khi quay lại từ sảnh chờ S27 hoặc từ Cửa hàng mở bằng công trình thì đứng trước cửa công trình đó; vị trí không lưu giữa các lần mở (AC-12.2, §7, §9) (source: assumption — theo mô tả của orchestrator; không thêm dữ liệu lưu cho 019) — *từ V26-47 quảng trường ở giữa công viên trung tâm và nhân vật quay lại thì quay lưng về cửa thay vì "quay mặt ra phố"*
-- Q: Đi trên đâu? → A: Mặt đi được = lòng đường, vỉa hè, vạch qua đường, quảng trường (trừ đài phun nước), lối đi lát đá trong công viên; không đi qua nhà, nước, bãi cỏ, bồn hoa, hàng rào cây, cây, cột đèn, ghế; lộ trình ≤ 1,2 lần lộ trình ngắn nhất (AC-12.4, §7) (source: assumption — như ảnh tham khảo, người đi trên đường lát đá; con số để kiểm thử được "đi theo đường") — *V26-47 thêm cầu gỗ, lối vào công viên, sân và cổng Khu trò chơi; bỏ ra chòi nghỉ mát, vòng quay ngựa gỗ, hàng rào; V26-48 mở rộng ra mọi con phố tới mép thị trấn*
+- Q: Đi trên đâu? → A: Mặt đi được = lòng đường, vỉa hè, vạch qua đường, quảng trường (trừ đài phun nước), lối đi lát đá trong công viên; không đi qua nhà, nước, bãi cỏ, bồn hoa, hàng rào cây, cây, cột đèn, ghế; lộ trình ≤ 1,2 lần lộ trình ngắn nhất (AC-12.4, §7) (source: assumption — như ảnh tham khảo, người đi trên đường lát đá; con số để kiểm thử được "đi theo đường") — *V26-47 thêm cầu gỗ, lối vào công viên, sân và cổng Khu trò chơi; bỏ ra chòi nghỉ mát, vòng quay ngựa gỗ, hàng rào; V26-48 mở rộng ra mọi chỗ trên mặt đất tới bìa rừng, kể cả bãi cỏ — "không đi qua bãi cỏ" bị bỏ*
 - Q: Chạm chỗ không đi được? → A: Nhân vật đi tới điểm đi được gần nhất (AC-12.5) (source: assumption — mọi lần chạm đều có phản hồi, không có thông báo lỗi)
 - Q: Chạm tòa nhà? → A: Nhân vật đi tới điểm trước cửa, tòa nhà được làm nổi bật trong lúc đi, tới nơi thì hành động của §7 thực hiện (đang tải → S27, S24, dòng "Sắp ra mắt"); đã đứng trước cửa thì thực hiện ngay (AC-5.4, AC-12.6) (source: assumption — theo mô tả của orchestrator)
 - Q: Chạm khi đang đi? → A: Đổi đích ngay từ vị trí hiện tại, bỏ hành động đang chờ; mở "Lịch sử xu", chọn mục danh sách tương đương hay rời S26 cũng bỏ hành động đang chờ (AC-12.8, AC-12.9) (source: assumption — không để tòa nhà tự mở bất ngờ sau khi HV đã làm việc khác)
@@ -778,7 +812,7 @@ Giả định (người duyệt có thể sửa khi duyệt):
 - Q: Khu trò chơi ở đâu, lớn cỡ nào, có gì? → A: Lô đất phía bắc công viên, bên kia con phố, chiếm 2 ô phố (nhỏ hơn công viên), không con phố nào cắt qua; sân lát gạch, hàng rào thấp nhiều màu, cổng vòm quay về công viên mang biển hiệu ghi nguyên văn "Khu trò chơi", dây cờ / cờ và một vòng quay ngựa gỗ nhỏ chỉ để trang trí; 5 công trình #1, #2, #4 – #6 trong lô, cửa quay ra sân hoặc ra phố, điểm trước cửa trên mặt đi được (AC-4.1, AC-4.2, §7) (source: assumption — orchestrator: đối diện công viên để thấy ngay từ điểm xuất phát; 2 ô phố đủ chỗ cho 5 tòa nhà mà vẫn nhỏ hơn công viên)
 - Q: Cửa hàng có vào Khu trò chơi không? → A: Không — Cửa hàng không phải trò chơi; là cửa hiệu trên cùng con phố, ngay phía tây lô, bên ngoài lô; thứ tự, tên, mô tả, hành động của bảng §7 giữ nguyên, chỉ cột hình gợi ý được làm mới (AC-4.2, §7) (source: assumption — orchestrator: người dùng nói "các trò chơi"; giữ Cửa hàng gần lô để vẫn dễ tìm)
 - Q: Năm tên lơ lửng trong lô đứng sát nhau, trên điện thoại sẽ chồng nhau? → A: Khi sẽ chồng, tên của công trình đứng sau theo thứ tự §7 được nâng cao hơn, vẫn thẳng phía trên tòa nhà của nó và nối với tòa nhà bằng một đường dọc mảnh, không hai tên nào chồng nhau; góc nhìn ban đầu vẫn chứa trọn mọi tên (kể cả tên đã nâng) dưới thanh trên; NFR-4 (0 px chồng lấn, vùng chạm ≥ 44 px, chữ ≥ 14 px) và AC-4.3 không đổi (AC-4.6 mới, AC-4.2, AC-4.3, NFR-4) (source: assumption — orchestrator: mô phỏng góc nhìn ban đầu cho thấy năm tên chồng nhau ở 360 – 430 px; giữ "tên ngay phía trên công trình" của người dùng mà không hạ NFR-4; thứ tự §7 để QA đoán trước được tên nào được nâng) — *từ V26-48 góc nhìn ban đầu không còn phải chứa mọi tên; AC-4.6 áp dụng ở mọi góc nhìn, NFR-4 sửa theo*
-- Q: Đi được ở đâu trong công viên và Khu trò chơi? → A: Thêm lối đi và cầu gỗ của công viên, quảng trường (trừ đài phun nước), bốn lối vào, sân và cổng của Khu trò chơi; không gồm bãi cỏ, bồn hoa, hàng rào, hồ, chòi nghỉ mát, vòng quay ngựa gỗ, tòa nhà; mọi điểm vẫn nối liền (AC-12.4, §7 "Mặt đi được") (source: assumption — orchestrator: như V26-45, nhân vật chỉ đi trên mặt lát; cầu cho phép băng qua hồ)
+- Q: Đi được ở đâu trong công viên và Khu trò chơi? → A: Thêm lối đi và cầu gỗ của công viên, quảng trường (trừ đài phun nước), bốn lối vào, sân và cổng của Khu trò chơi; không gồm bãi cỏ, bồn hoa, hàng rào, hồ, chòi nghỉ mát, vòng quay ngựa gỗ, tòa nhà; mọi điểm vẫn nối liền (AC-12.4, §7 "Mặt đi được") (source: assumption — orchestrator: như V26-45, nhân vật chỉ đi trên mặt lát; cầu cho phép băng qua hồ) — *V26-48 (người dùng): bãi cỏ đi được; hàng rào, bồn hoa, cây, hồ, chòi, vòng quay vẫn là vật cản*
 - Q: Quay lại từ sảnh chờ thì nhân vật quay mặt hướng nào? → A: Quay lưng về phía cửa (thay "quay mặt ra phố", vì cửa trong Khu trò chơi có thể quay ra sân) (AC-12.2) (source: assumption — product-analyst: câu cũ sai với cửa quay ra sân; ý nghĩa giữ nguyên — nhân vật vừa bước ra khỏi tòa nhà)
 - Q: Cờ, vòng quay ngựa gỗ khi giảm chuyển động? → A: Đứng yên như nước và cây (AC-11.5) (source: assumption — product-analyst: chuyển động trang trí mới phải theo cùng quy tắc giảm chuyển động)
 - Q: Bản 2D, danh sách tương đương, 020? → A: Không đổi — bản 2D vẫn là lưới thẻ theo thứ tự §7 (REQ-11); 020 dùng điểm xuất phát / mặt đi được của 019 theo tham chiếu, câu chữ của 020 vẫn đúng nên không sửa (§10) (source: assumption — orchestrator: V26-47 chỉ là góp ý về hình bản đồ)
@@ -794,17 +828,26 @@ trí đó". Nguyên nhân trong spec (orchestrator): góc nhìn ban đầu (AC-4
 bao giờ dịch được; mặt đi được (§7) chỉ gồm các con phố quanh công viên và Khu trò chơi nên nhân vật cũng không tới được
 các con phố ngoài. Quyết định V26-48 trong `docs/steering/decisions.md`.
 
+Yêu cầu bổ sung của stakeholder cùng ngày, trước khi V26-48 được duyệt (canh, 2026-11-05, qua orchestrator — nguyên văn):
+"sữa phần khung chat là background transparent , dạng trong suốt bóng nước chibi để không che cảnh quan của map , và phải
+mở rông giới hạn cho nhân vật đi được các chỗ trong map khi nào tới mép thành phố bìa rung mới không di chuyển được nữa ,
+và khi vào init thì để ở gốc zoom 50%". Gộp vào V26-48 (sửa tại chỗ các mục bên dưới); phần khung chat thuộc 020 (020
+§12 Session 2026-11-05 (V26-48)).
+
 Quyết định của người dùng (canh, 2026-11-05):
 
 - Q: Góc nhìn khi nhân vật di chuyển? → A: Góc nhìn phải di chuyển theo nhân vật để HV di chuyển được hết toàn bộ bản đồ (AC-4.3, AC-5.1, AC-5.2, AC-12.4, AC-13.1) (source: stakeholder)
 - Q: Tìm các địa điểm thế nào? → A: Có nút "Chỉ đường"; bấm vào hiện ra các địa điểm có trong bản đồ; chọn một địa điểm thì nhân vật di chuyển đến vị trí đó (REQ-14, REQ-15) (source: stakeholder)
+- Q: Nhân vật đi được ở đâu (yêu cầu bổ sung)? → A: **Mọi chỗ trên mặt đất**: phố, vỉa hè, lối đi công viên **và bãi cỏ công viên, sân sau các dãy nhà, bãi cỏ quanh thị trấn**; vẫn không đi được: tòa nhà (kể cả chòi nghỉ mát, vòng quay ngựa gỗ), nước (trừ cầu gỗ), cây, bồn hoa, hàng rào cây / hàng rào / lan can, đồ vật trên phố (đèn, ghế, bồn cây); **một dải bìa rừng bao quanh toàn bộ bản đồ**, nhân vật dừng ở bìa rừng — giới hạn ngoài duy nhất. Thay "chỉ phố tới mép thị trấn" của bản V26-48 trước và phần "không đi qua bãi cỏ" của AC-12.4 / AC-12.5 / §7; giữ quy tắc lộ trình ≤ 1,2 lần ngắn nhất (AC-4.1, AC-12.4, AC-12.5, §7 "Mặt đi được", "Thị trấn, bãi cỏ quanh thị trấn và bìa rừng") (source: stakeholder)
+- Q: "Zoom 50 % lúc mở" nghĩa là gì (yêu cầu bổ sung)? → A: **Giữa nhỏ nhất và lớn nhất**: 0 % = nhỏ nhất (toàn bộ bản đồ), 100 % = lớn nhất; góc nhìn ban đầu ở 50 %, nhân vật ở giữa (AC-4.3, AC-5.2, §7 "Mức phóng to và góc nhìn ban đầu") (source: stakeholder)
 
 Giả định (người duyệt có thể sửa khi duyệt):
 
-- Q: Góc nhìn ban đầu và các mức phóng to? → A: S26 mở với nhân vật ở giữa cửa sổ, ở mức phóng to ban đầu = mức lớn nhất mà cả công viên trung tâm nằm trọn trong cửa sổ dưới thanh trên (HV thấy công viên trước); mức này không còn là mức nhỏ nhất; mức nhỏ nhất = thấy toàn bộ thị trấn; mức lớn nhất = 2 lần mức ban đầu (thay "3 lần mức nhỏ nhất", vì mức nhỏ nhất nay nhỏ hơn nhiều); bỏ "mọi công trình, tên và nhân vật nằm trọn ở góc nhìn ban đầu"; khi quay lại từ sảnh chờ / Cửa hàng góc nhìn ở giữa nhân vật đứng trước cửa, cùng mức (AC-4.3, AC-5.2, §7 "Góc nhìn ban đầu và các mức phóng to") (source: assumption — orchestrator: sửa đúng nguyên nhân; công viên là nơi nhân vật xuất phát, đủ gần để thấy rõ nhân vật, đủ rộng để định hướng; 2 lần mức ban đầu đủ gần để thấy rõ cửa tòa nhà)
-- Q: Giới hạn kéo? → A: Ở mọi mức lớn hơn mức nhỏ nhất, kéo được tới khi bất kỳ điểm nào của thị trấn (kể cả con phố ngoài cùng) tới giữa cửa sổ; dừng khi điểm mặt đất ở giữa cửa sổ chạm mép thị trấn (§7 "Mép thị trấn"); ở mức nhỏ nhất toàn thị trấn nằm trọn trong cửa sổ, không dịch. Quy tắc "phần ngoài mép bản đồ ≤ 10% cửa sổ" được thay bằng quy tắc theo điểm giữa cửa sổ (AC-5.1) (source: assumption — orchestrator muốn giới hạn áp dụng trên toàn thị trấn; product-analyst đổi cách đo: trong góc nhìn chéo thị trấn hiện ra như hình thoi, nên "≤ 10% ngoài mép" không bảo đảm đưa được con phố ngoài cùng vào giữa cửa sổ và trên thực tế đã được hiểu thành "giữ góc nhìn trên phần lõi" — đúng lỗi người dùng gặp; quy tắc điểm giữa cửa sổ đo được, bảo đảm tới mọi con phố, và phần cỏ / trời ngoài thị trấn thấy được không quá nửa cửa sổ)
+- Q: Góc nhìn ban đầu và các mức phóng to? → A: (cập nhật theo yêu cầu bổ sung) Tỷ lệ = px của 1 mét bản đồ theo phương ngang màn hình; mức nhỏ nhất (0 %) = toàn bộ bản đồ bên trong mép bìa rừng cùng 2 mét bìa rừng mỗi phía trọn trong cửa sổ (bìa rừng luôn thấy được ở bốn phía khi thu nhỏ hết cỡ); mức lớn nhất (100 %) = cạnh ngắn hơn của cửa sổ trải 9 mét bản đồ (thay "2 lần mức ban đầu", vì mức ban đầu nay được định nghĩa bằng phần trăm); p % tuyến tính theo tỷ lệ; góc nhìn ban đầu = 50 %, nhân vật ở giữa, cả khi quay lại từ sảnh chờ / Cửa hàng; bỏ "cả công viên trọn trong cửa sổ" và "mọi công trình, tên và nhân vật nằm trọn ở góc nhìn ban đầu"; phần trăm không hiển thị cho HV (AC-4.3, AC-5.2, §7) (source: assumption — orchestrator đề xuất 9 mét bản đồ và 50 % tuyến tính theo tỷ lệ: 9 mét đủ gần để thấy rõ nhân vật và cửa tòa nhà trên điện thoại; tuyến tính theo tỷ lệ dễ đo; người dùng không yêu cầu hiển thị phần trăm, các nút "Phóng to" / "Thu nhỏ" đủ dùng; product-analyst chọn thêm 2 mét bìa rừng ở mức nhỏ nhất để HV thấy rõ "bản đồ kết thúc ở bìa rừng")
+- Q: Bãi cỏ quanh thị trấn và bìa rừng rộng bao nhiêu, sân sau bị nhà bao kín? → A: Bãi cỏ quanh thị trấn ≥ 6 mét bản đồ mỗi phía, đi được trừ thân cây; bìa rừng ≥ 4 mét bản đồ, cây rậm, ở cả bốn phía, không đi được, không chọn được; AC-4.1 nay cho phép rừng cây chỉ ở dải bìa rừng (trước đó cấm "rừng cây" từ V26-45); phần đất bị vật cản bao kín hoàn toàn (ví dụ sân sau bị nhà bao kín) không thuộc mặt đi được để mặt đi được vẫn liền một khối — chạm vào đó → điểm đi được gần nhất; vào công viên chỉ qua bốn lối vào, vào sân Khu trò chơi qua cổng hoặc phía mở ra phố (hàng rào là vật cản) (AC-4.1, AC-12.4, AC-12.5, §7, §8) (source: assumption — product-analyst: con số để kiểm thử; giữ quy tắc "mặt đi được liền một khối" của V26-45; lối vào và cổng giữ ý nghĩa vì hàng rào vẫn là vật cản)
+- Q: Giới hạn kéo? → A: Ở mọi mức lớn hơn mức nhỏ nhất, kéo được tới khi bất kỳ điểm nào của bản đồ (kể cả bãi cỏ sát bìa rừng) tới giữa cửa sổ; dừng khi điểm mặt đất ở giữa cửa sổ chạm mép bìa rừng (§7); ở mức nhỏ nhất toàn bộ bản đồ nằm trọn trong cửa sổ, không dịch. Quy tắc "phần ngoài mép bản đồ ≤ 10% cửa sổ" được thay bằng quy tắc theo điểm giữa cửa sổ (AC-5.1) (source: assumption — orchestrator muốn giới hạn áp dụng trên toàn bản đồ; product-analyst đổi cách đo: trong góc nhìn chéo bản đồ hiện ra như hình thoi, nên "≤ 10% ngoài mép" không bảo đảm đưa được phần rìa vào giữa cửa sổ và trên thực tế đã được hiểu thành "giữ góc nhìn trên phần lõi" — đúng lỗi người dùng gặp; quy tắc điểm giữa cửa sổ đo được, bảo đảm tới mọi chỗ, và phía ngoài mép bìa rừng thấy được là rừng)
 - Q: Góc nhìn đi theo khi nào? → A: Từ lúc S26 mở, ở mọi mức phóng to, mỗi khi nhân vật đi (cách mép ≥ 20%); kéo thì thôi đi theo; "Về nhân vật" hoặc một đích mới (chạm điểm / công trình, chọn điểm đến "Chỉ đường") bật lại; REQ-13 lên P1 (AC-13.1, AC-13.2, AC-15.2) (source: assumption — orchestrator; đây là phần lõi của lời phàn nàn; AC-13.2, AC-13.3 giữ nghĩa cũ)
-- Q: Đi được tới đâu? → A: Mọi lòng đường, vỉa hè, vạch qua đường của lưới phố tới mép thị trấn, cùng lối đi, cầu gỗ, quảng trường, lối vào công viên, sân và cổng Khu trò chơi; bãi cỏ và cây ngoài mép thị trấn, tòa nhà, nước, cây xanh, đồ vật không đi được (chạm vào → điểm đi được gần nhất); điểm xuất phát và AC-12.7 (3 – 8 giây tới cửa xa nhất) giữ nguyên; đi tới góc thị trấn lâu hơn, không giới hạn thời gian (AC-12.4, AC-12.5, §7 "Mặt đi được", §8) (source: assumption — orchestrator: "di chuyển hết toàn map"; 020 dùng chung mặt đi được, §10)
+- Q: Đi được tới đâu? → A: *Thay bởi quyết định của người dùng ở trên (mọi chỗ trên mặt đất tới bìa rừng).* Giữ: điểm xuất phát và AC-12.7 (3 – 8 giây tới cửa xa nhất) không đổi; đi tới bìa rừng lâu hơn, không giới hạn thời gian (AC-12.7, §8) (source: assumption — orchestrator; 020 dùng chung mặt đi được, §10)
 - Q: Nút "Chỉ đường" ở đâu, có trên bản 2D không? → A: Cạnh "Phóng to" / "Thu nhỏ" / "Về nhân vật", chỉ trên bản 3D; bản 2D không có (không có nhân vật để đi, thẻ vẫn mở ngay) (AC-14.1, AC-11.3) (source: assumption — orchestrator)
 - Q: Bảng "Chỉ đường" trông thế nào, có những gì? → A: Tiêu đề "Chỉ đường", nút "Đóng"; bảng nổi ngay cạnh nút khi cửa sổ rộng hơn 430 px, bảng trượt lên từ cạnh dưới khi từ 430 px trở xuống; 10 điểm đến: 6 công trình theo thứ tự §7 (tên, mô tả ngắn, nhãn "Sắp ra mắt" / "Đang chơi dở" như AC-11.1) rồi "Quảng trường đài phun nước", "Hồ và cầu gỗ", "Chòi nghỉ mát", "Cổng Khu trò chơi" với mô tả ngắn ở §7; nhà trang trí, con phố, HV khác không phải điểm đến (AC-14.2, AC-14.3, §7 "Điểm đến chỉ đường", §9) (source: assumption — orchestrator chọn danh sách và cách trình bày; product-analyst đặt tên ngắn, mô tả và điểm đích cụ thể: điểm trước cửa, điểm xuất phát, giữa mặt cầu, điểm đi được gần tâm chòi nhất, giữa cổng vòm — để QA kiểm được)
 - Q: Tới công trình bằng "Chỉ đường" có mở công trình không? → A: Không — nhân vật dừng trước cửa, quay mặt về cửa, không có màn hình đang tải, S24 hay dòng "Sắp ra mắt"; chạm công trình đó sau đó thì mở ngay (AC-12.6); danh sách tương đương vẫn mở ngay (AC-11.1) (AC-15.3) (source: assumption — orchestrator: "Chỉ đường" là dẫn đường, không phải chọn; tránh mở màn hình bất ngờ sau một quãng đi dài)
@@ -814,7 +857,7 @@ Giả định (người duyệt có thể sửa khi duyệt):
 - Q: Bảng "Chỉ đường" cùng "Lịch sử xu" hay các bảng / hộp của 020? → A: Không bao giờ mở cùng lúc với "Lịch sử xu"; "Lịch sử xu" hay một hộp thoại khác (ví dụ hộp lời mời của 020) mở thì bảng "Chỉ đường" đóng; bảng "Chỉ đường" không bị bảng 020 che — trên máy tính nổi ở phía nút, xa bảng 020 ghim ở cạnh trái; trên điện thoại trượt lên che bảng 020 ghim ở cạnh dưới, đóng thì bảng 020 như cũ (AC-14.3, AC-14.6, §8) (source: assumption — product-analyst: một lớp phủ tại một thời điểm, không đổi trạng thái thu gọn / mở rộng của 020; lời mời của 020 chỉ có 30 giây nên được ưu tiên)
 - Q: "Lịch sử xu" mở khi nhân vật đang đi tới một điểm đến "Chỉ đường"? → A: Nhân vật đi tiếp (không có hành động chờ để hủy); AC-12.9 chỉ áp dụng khi nhân vật đi tới công trình để thực hiện hành động của nó; đóng "Lịch sử xu" → góc nhìn là góc nhìn đi theo hiện tại (AC-12.9, AC-6.2) (source: assumption — product-analyst: trước V26-48 mọi lần đi tới công trình đều có hành động chờ nên nghĩa cũ của AC-12.9 không đổi; AC-6.2 "cùng góc nhìn" không thể đúng khi góc nhìn đang đi theo)
 - Q: Giảm chuyển động, thiết bị chậm? → A: Chọn điểm đến → nhân vật ở ngay điểm đích, quay về cửa nếu là công trình, góc nhìn không trượt, không mở công trình (AC-15.5) (source: assumption — orchestrator; như AC-11.5)
-- Q: HV khác thấy việc đi bằng "Chỉ đường"? → A: Có, như mọi lần đi — một lần đi bằng "Chỉ đường" là một lần đi của REQ-12, 020 AC-2.1 áp dụng; không sửa spec 020, tác động lên 020 ghi ở §10 (source: assumption — orchestrator)
-- Q: Các con số đo được? → A: NFR-2 thêm "ở mọi mức phóng to, kể cả toàn thị trấn" và "nhân vật bắt đầu đi ≤ 150 ms kể cả đích ở góc thị trấn xa nhất / sau khi chọn điểm đến"; NFR-4: vùng chạm ≥ 44 px ở mọi mức phóng to, tên lơ lửng không chồng nhau ở mọi góc nhìn và không bao giờ che số dư / nút (thay "ở góc nhìn ban đầu", vì góc nhìn ban đầu không còn thấy hết); NFR-6 thêm bảng "Chỉ đường"; NFR-10 mới: bảng mở ≤ 100 ms, ≤ 60% chiều cao trên điện thoại (cuộn bên trong), ≤ 360 px rộng từ 1024 px, mục cao ≥ 44 px; mục tiêu §2: 100% con phố tới được, ≥ 20% lần mở S26 bản 3D dùng "Chỉ đường" (source: assumption — product-analyst: biến yêu cầu thành con số kiểm được; ≤ 60% để vẫn thấy nhân vật phía trên bảng trên điện thoại)
+- Q: HV khác thấy việc đi bằng "Chỉ đường"? → A: Có, như mọi lần đi — một lần đi bằng "Chỉ đường" là một lần đi của REQ-12, 020 AC-2.1 áp dụng; tác động lên 020 ghi ở §10 và trong spec 020 (sửa cùng V26-48: khung chat trong suốt, mặt đi được mới, NFR-3 ở mức nhỏ nhất) (source: assumption — orchestrator)
+- Q: Các con số đo được? → A: NFR-2 thêm "ở mọi mức phóng to, kể cả toàn bộ bản đồ" và "nhân vật bắt đầu đi ≤ 150 ms kể cả đích là điểm đi được xa nhất / sau khi chọn điểm đến"; NFR-4: vùng chạm ≥ 44 px ở mọi mức phóng to, tên lơ lửng không chồng nhau ở mọi góc nhìn và không bao giờ che số dư / nút (thay "ở góc nhìn ban đầu", vì góc nhìn ban đầu không còn thấy hết); NFR-6 thêm bảng "Chỉ đường"; NFR-10 mới: bảng mở ≤ 100 ms, ≤ 60% chiều cao trên điện thoại (cuộn bên trong), ≤ 360 px rộng từ 1024 px, mục cao ≥ 44 px; mục tiêu §2: 100% con phố tới được, ≥ 20% lần mở S26 bản 3D dùng "Chỉ đường" (source: assumption — product-analyst: biến yêu cầu thành con số kiểm được; ≤ 60% để vẫn thấy nhân vật phía trên bảng trên điện thoại)
 - Q: Đường chỉ dẫn trên mặt đất, tìm kiếm, minimap? → A: Ngoài phạm vi (§9) — người dùng chỉ yêu cầu danh sách và đi tới (source: assumption — product-analyst: giữ phạm vi nhỏ)
 - Q: Nút / bảng "Chỉ đường" có cần thêm vào prototype không? → A: Không — prototype `specs/screen-flow-design.html` chưa có S26 (như V26-47); câu chữ ghi nguyên văn ở §7 (source: assumption — product-analyst: spec là chuẩn khi prototype chưa có màn hình; `check-spec-prototype` chỉ báo thêm tên bảng §7 "Điểm đến chỉ đường" — không phải câu chữ giao diện, như "Công trình trên bản đồ" đã báo từ trước)
