@@ -260,27 +260,41 @@ it with a plain "Bỏ qua" chip after the "Sai" words.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description. (019 replaces S22 by S26; the entry is now the "AI là triệu phú" building on the map.)
 
-### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45, 2026-11-05)
+### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45; park, lot and house styles V26-47, 2026-11-05)
 
 HV tab "Giải trí" (folded-map icon `map`) right after "Tự học". **S26** is full window (focus mode, no cart icon), a WebGL
 canvas cleared to `--city-sky`, drawn at the device pixel ratio (≤ 2) with antialiasing and soft shadows: an orthographic
 55° view turned 45° (−45° on portrait phones, so the band of buildings runs down the screen) of a cosy chibi town drawn
 from primitives — Lambert materials tinted from `--city-*` over canvas-drawn grey patterns (cobbles, paving slabs, roof
-tiles, grass speckles). Streets on a 10-unit grid: `--city-cobble` carriageways between raised `--city-kerb` slabs paved
-in `--city-paving`, `--city-crossing` zebra crossings at every core crossing. The plaza at the centre is a disc of
-`--city-cobble-2` with a stone rim, a three-tier stone fountain (`--city-water`, falling `--city-water-2` drops), four
-benches facing it with a lamp behind each, flower beds in the corners; the park south-east of it has a round pond with a
-stone rim and lily pads, a paved ring path with spokes, hedges, flower beds, trees and benches. Every other block holds
-two rows of houses and shops: `--city-wall-1…5` walls on a stone plinth with timber corner posts, gable roofs in
-`--city-roof-1…4` (ridge along or across the street, a round gable window), white-framed `--city-glass` windows with
-sills, shutters and flower boxes, `--city-door` doors with a step, striped `--shop-awning` awnings with a sign over a
-display window, chimneys, balconies; backyard trees, some garden blocks, a meadow with trees around the town. Black lamps
-with a glowing `--city-lamp` lantern and tree planters line the sidewalks. The six §7 buildings stand on the north side of
-a street, door to the street: runner = white sports hall with a blue barrel roof, a red entrance arch, flags and a red
-running track at its side; AI là triệu phú = navy studio, cyan cornice, gold-framed purple board, running bulbs, glass
-doors, roof spotlights; Cửa hàng = peach shop with a red tiled roof, striped awning, a display window with outfits and a
-round gold cart sign; "Sắp ra mắt" = an ochre corner house with a purple roof and turret, a building under construction
-with scaffolding, a crane and a striped fence, a closed shop with a rolling shutter — each with a gold lock.
+tiles, grass speckles, bricks, two-tone tiles). Streets on a rectilinear grid (V26-47: the row north of the park is
+12 units deep): `--city-cobble` carriageways between raised `--city-kerb` slabs paved in `--city-paving`, `--city-crossing`
+zebra crossings wherever two core streets meet. **The central park** (V26-47) covers the 2 × 2 blocks at the centre, no
+street crosses it: a lawn in `--city-grass` with soft `--city-leaf-2` mowing stripes, a `--city-hedge` border with lit
+stone pillars at its four entrances and at the corner facing the lot, cream (`--city-wall-1` paving) promenades to the
+entrances, a ring path and a path to the lot corner; the plaza in the middle is a disc of `--city-cobble-2` with a stone
+rim and a three-tier stone fountain (`--city-water`, falling `--city-water-2` drops) with benches and lamps on three
+diagonals; south-east a pond with stones on its rim and lily pads, crossed by the ring path on a wooden bridge with rails
+(the chibi walks on its deck); north-west an octagonal gazebo with white posts, a railing and a `--city-roof-4` roof;
+flower beds round the ring; round trees, `--city-pine` conifers and `--city-blossom` / `--city-blossom-2` cherry trees;
+benches facing the promenades and lamps along the ring. **The Khu trò chơi lot** (V26-47) covers 2 blocks across the
+street north-east of the park: `--city-court` two-tone tiles, a low picket fence in the four flower colours, an arched
+gate facing the park — red and white striped pillars, a gold arch, a `--primary` signboard framed in gold with running
+bulbs and the white words "Khu trò chơi" (canvas texture drawn in `--font-ui` at full resolution) —, bunting from the
+gate to the runner hall, balloons, planters and a carousel (red and cream canopy, six little horses; it turns slowly,
+still under reduced motion). Every other block holds two rows of houses in **nine styles** cycled so that neighbours
+differ (V26-47): two-storey gable house; one-storey cottage with a hip roof and window flower boxes; narrow three-storey
+town house with a steep street gable and iron balconies; flat-roof house with a balustrade, roof planters and a parasol;
+house with a round corner tower and cone roof; `--city-brick` shop house with an awning and a sign; half-timbered house
+(`--city-timber` posts and braces); villa with a four-column portico and pediment under a hip roof; mansard house with
+dormers — walls `--city-wall-1…7`, roofs `--city-roof-1…5`, white-framed `--city-glass` windows, `--city-door` doors
+with a step, chimneys; back-yard lawns and trees, some garden blocks, a meadow with round trees and conifers around the
+town. Black lamps with a glowing `--city-lamp` lantern and tree planters line the sidewalks. The five games stand in the
+lot — back row facing the courtyard: an ochre house with a purple roof and turret ("Sắp ra mắt"), the runner's white
+sports hall with a blue barrel roof, a red entrance arch, flags and a red running track, a building under construction
+with scaffolding and a crane ("Sắp ra mắt"); front corners facing the street: the navy AI là triệu phú studio (cyan
+cornice, gold-framed board, running bulbs) and a closed shop with a rolling shutter ("Sắp ra mắt") — the coming-soon ones
+each with a gold lock. Cửa hàng stands outside the lot, just west of it on the same street: a peach shop with a
+red tiled roof, striped awning, a display window with outfits and a round gold cart sign.
 
 **The HV's chibi** (011 figure at 0.72 ×) stands on the plaza (or at the door it came back to) with a `--city-ring` ring
 and a soft round shadow under its feet and a small `--city-ring` arrow above its head; where a house hides it, a flat
@@ -289,7 +303,9 @@ and a soft round shadow under its feet and a small `--city-ring` arrow above its
 the door, turns to it, then the building acts. Each building's **floating name** is a DOM pill button over its top
 (`--surface`, 2 px `--border-strong`, 14 px bold, ≥ 44 px, a small tail; lock icon and `--text-2` on "Sắp ra mắt"; a
 `--warn-soft` "Đang chơi dở" chip) — these pills, in §7 order, are the keyboard / screen-reader list (arrows move, Enter /
-Space act at once, no walk). Bar over the map: white "Quay lại" and title pill left; balance pill "{n} xu" and outline
+Space act at once, no walk). Names never overlap (AC-4.6): taken in §7 order, a name that would touch an earlier one
+is raised just above it with a 2 px `--border-strong` stem down to its building (lower z-index the higher it goes), and the
+initial view leaves room for the raised names under the bar — on phones the lot's names form a tidy column. Bar over the map: white "Quay lại" and title pill left; balance pill "{n} xu" and outline
 "Lịch sử xu" right (stacked on phones; the fit keeps the town below the bar's measured height). Bottom right: round 48 px
 "Phóng to" / "Thu nhỏ" / "Về nhân vật" (user icon). "Sắp ra mắt" line and the default-figure line: an `--ink` toast.
 Loading screen: full-window `--city-sky`, a 56 px `--brand` spinner and "Đang tải {tên}…"; failure line with "Thử lại" /

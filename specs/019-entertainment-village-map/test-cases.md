@@ -53,6 +53,17 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   bên trái và bản đồ được căn vào phần còn lại; "giữa cửa sổ" của TC-075 (AC-13.3) khi đó là giữa phần bản đồ bên phải cột này
   (x = 412 + (rộng − 412) / 2). Thu gọn "Kênh chung" (nút ⌄) để kiểm như trước. Lần đầu vào S26 hộp "Quy tắc trò chuyện" hiện ở giữa
   — chọn "Tôi đã hiểu" (hoặc `POST /api/city/rules`) trước các ca chạm vào giữa bản đồ.
+- **Đã xây V26-47 (2026-11-05, công viên trung tâm, Khu trò chơi, kiểu nhà):** công viên chiếm 2 × 2 ô phố quanh tâm (0, 0);
+  điểm xuất phát (0; 2,5) trên quảng trường cạnh đài phun nước. Lô Khu trò chơi ở bên kia phố phía bắc–đông bắc công viên,
+  cổng vòm (biển hiệu là hình vẽ 3D, không phải chữ DOM — kiểm bằng ảnh chụp) quay về công viên tại (10; −11,9). Hàng sau
+  (cửa quay ra sân, điểm trước cửa z = −16,5): `soon1`, `runner`, `soon2`; hai góc trước (cửa quay ra phố, điểm trước cửa
+  trên vỉa hè z = −11,45): `quiz`, `soon3`; `store` ngoài lô, phía tây, cửa quay ra phố (−5; −11,45). `spots` thêm
+  `bridge` (giữa cầu gỗ), `court` (sân Khu trò chơi sau vòng quay ngựa gỗ), `gazebo` (chòi nghỉ mát — không đi được);
+  `pond` nay là mặt hồ xa cầu. `[data-village]` thêm `labels` (`id` → số px tên được nâng, 0 = ngay trên công trình); nhãn
+  được nâng có thuộc tính `data-raised` và vạch dọc `.village-label__stem`. Trên điện thoại các tên trong lô xếp thành một
+  cột có vạch nối; ở 1280 × 720 trở lên thường không cần nâng. Thanh trên cùng có thể xuống 2 dòng khi "Đang online" hiện
+  (≈ 0,3 giây sau khi mở) — các tên được đặt lại ngay, nên chờ 600 ms sau khi bản đồ sẵn sàng rồi mới đo (TC-015, TC-058,
+  TC-078). Vòng quay ngựa gỗ quay chậm; giảm chuyển động thì đứng yên (TC-053).
 
 ## Danh sách test case
 

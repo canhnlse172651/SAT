@@ -72,3 +72,35 @@
 - Blockers / questions: AC-3.1 still waits for 012's S13 (TC-010 "Bị chặn"). 011 spec still says only classmates see a chibi
   (recorded in 020 §10).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles apps/web/src/app/routes.test.tsx
+
+## Handoff 2026-11-05 (3) — /module 019, V26-47 (implementer)
+- Status: 019 implementing, 26/26 tasks   Branch: develop
+- Done this session: user feedback on the S26 map (central park, varied house styles, games in one "Khu trò chơi" lot) →
+  spec change V26-47 by the product-analyst (1627b58: AC-4.1, 4.2, 11.5, 12.2, 12.4 amended, AC-4.6 new), re-approved by canh →
+  plan / tasks T022 – T026 / test-cases (78 TC, 69 / 69 AC; TC-078 new) (ea74487), then
+  - T022 (test-first) 9 `--city-*` tokens: blossom, blossom-2, pine, brick, timber, court, roof-5, wall-6, wall-7 (2e97515).
+  - T023 (test-first, `@sat/shared` `city.ts`) rectilinear streets that never cross the 2 × 2 park or the 2-cell lot, park paths
+    (plaza, promenades, ring path with the bridge, path to the lot corner, gazebo spur), lot paving, the five games in the lot,
+    the shop west of it, furniture per street segment, carousel obstacle; 17 / 17 tests (8d75ec9). Same commit clears lint errors
+    left in 019 / 020 files (CityLayer bridge via `ref` + `useImperativeHandle`, no impure clock calls in render, derived figure
+    note, unused variable).
+  - T024 + T025 (one commit 4107744 — both change the scene's fit / view): `city-town.ts` (park, lot with the "Khu trò chơi"
+    signboard and a turning carousel, house rows in nine styles, bridge height), `city-art.ts` (brick / tile textures, hip and
+    mansard roofs, styles, pine / cherry trees); `labels.ts` `raiseNames` (§7 order) + stems in `VillageMap`, fit grows its top
+    reserve until raised names fit; `[data-village]` `labels`, `spots.bridge|court|gazebo`.
+  - T026 DESIGN.md S26 (park, lot, styles, raised names), "Đã xây V26-47" notes in test-cases.md.
+- Evidence (this session):
+  - `run test`: 1745 passed, 1 failed — the pre-existing `packages/shared/src/api/session.test.ts` (another session's uncommitted
+    work). `city.test.ts` 17 / 17, `tokens.test.ts` 12 / 12. `run typecheck` clean; `run lint` 0 errors in apps/ packages/ (errors
+    only in the untracked `combine-module-test/`, `.playwright-mcp/` of other sessions); `run build` ok; `run test:e2e` 10 passed.
+  - Walk grid (shared dist): every door walkable, connected, plaza → farthest door (soon2) 26.6 units = 5.8 s.
+  - Chromium with GPU on the hermetic server: city walk 27 / 27 at 360×640, 390×844, 1280×720, 1920×1080 (farthest door 5.9 s,
+    names inside the window, 0 overlaps, clear of the bar and the buttons); 020 two-browser walk 23 / 23 at 1280×720 and 390×844,
+    connection-loss / second tab / lock 17 / 17, API 36 / 36 (quiz door coordinates updated in the scratch script).
+  - Raised names: 360×640 → lot names form one column under the bar (top 158 px, bar 151 px), 1280×720 / 1920×1080 → no raise.
+- Notes for QA: the bar can wrap to 2 rows ≈ 0.3 s after S26 opens ("Đang online" arrives) and the names are re-placed — wait
+  600 ms before measuring (written in test-cases). The signboard text is 3D (screenshot check).
+- Next: `/test-module 019` trong phiên mới (agent QA, Playwright MCP); `/test-module 020` too (its plan moved with 019's).
+- Blockers / questions: AC-3.1 still waits for 012's S13 (TC-010 "Bị chặn"). On 360×640 the initial view is smaller than before
+  (the five names of the lot need a column); zoom brings the buildings back.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts apps/web/src/styles/tokens.test.ts
