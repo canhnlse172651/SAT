@@ -27,3 +27,10 @@ is run by `/test-module 020`.
 - [x] T012 REQ-11 Keyboard, screen reader and 2D: every function by keyboard, invitation focus + announcement, polite announcements of new messages, 2D in the city without proximity (AC-11.1, AC-11.2, AC-11.3, AC-11.4) — files: `apps/web/src/features/city/*.tsx`, `apps/web/src/features/village/VillagePage.tsx`
 - [x] T013 [infra] QA helpers: dev bots (`/api/dev/city/bots`), `[data-city]` state on S26 — files: `apps/api/src/modules/city/city-dev.controller.ts`, `apps/web/src/features/city/CityLayer.tsx`
 - [x] T014 [docs] ADR-0013, DESIGN.md (S26 online layer), tech.md (city module, SSE), Handoff — files: `docs/adr/0013-online-city-realtime-sse.md`, `docs/design/DESIGN.md`, `docs/steering/tech.md`, `specs/020-online-city-chat/progress.md`
+
+## V26-48 — glass chat panels, the larger map (2026-11-05)
+
+- [ ] T015 [infra] Glass tokens test-first: panel tint, no-blur fallback, text backing, solid mode, contrast on the backing (AC-12.1, AC-12.2, AC-12.3, NFR-8) — files: `apps/web/src/styles/tokens.css`, `apps/web/src/styles/tokens.test.ts`
+- [ ] T016 REQ-12 Glass chat panels: "Kênh chung" and its button, private chat, "Người chơi online", player card, invitation box, waiting line; opaque backings for text / inputs / buttons; fallbacks for no blur, reduced transparency, high contrast; presses on a panel never reach the map (AC-12.1, AC-12.2, AC-12.3, AC-12.4) — files: `apps/web/src/features/city/city.css`, `apps/web/src/features/city/CityPanels.tsx`, `apps/web/src/features/city/CityDialogs.tsx`, `apps/web/src/features/village/VillageMap.tsx`
+- [ ] T017 NFR-3 The larger map: bots spread over the whole walk surface, 100 HVs measured at 0 % and 50 %, simplified far figures if the measurement needs them (NFR-3, NFR-5) — files: `apps/api/src/modules/city/city-hub.ts`, `apps/web/src/features/village/city-scene.ts`
+- [ ] T018 [docs] DESIGN.md glass panels, test-cases update, Handoff — files: `docs/design/DESIGN.md`, `specs/020-online-city-chat/test-cases.md`, `specs/020-online-city-chat/progress.md`

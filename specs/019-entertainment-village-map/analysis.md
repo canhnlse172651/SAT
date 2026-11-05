@@ -31,3 +31,13 @@ Mode: lean — automated coverage check only
   066, 067 reworded to the V26-47 ACs; TC-078 new (AC-4.6).
 
 **Verdict:** PASS
+
+## Re-check 2026-11-05 (V26-48 — camera follows, walk anywhere up to the forest, "Chỉ đường")
+
+- `node .sdd/scripts/sdd.mjs check 019` → `✔ 019-entertainment-village-map [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T027 – T031 (1 infra, 3 REQ, 1 docs); all 80 ACs of spec.md listed in a task — checked by script.
+- test-cases.md: 90 TC (80 AC + 10 NFR); every AC covered by ≥ 1 E2E or API case (80 / 80, checked by script); TC-013, 015, 018,
+  019, 020, 024, 051, 056, 058, 060, 066, 067, 071, 073 – 075, 078 reworded to the V26-48 ACs; TC-079 – TC-090 new (REQ-14,
+  REQ-15, NFR-10).
+
+**Verdict:** PASS

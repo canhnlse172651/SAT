@@ -47,3 +47,19 @@ Logs `city.*` with action, result, reason, length, filtered — never text, name
 - VI. Observability — structured `city.*` logs for join, leave, message (no content), invite outcomes, chat start / end, blocks, evictions.
 - VII. Small, reversible — no migration; collections are additive; the layer can be switched off by not mounting it.
 - VIII. Toolchain — `node .sdd/scripts/sdd.mjs run …` only.
+
+## V26-48 — glass chat panels, the larger map (2026-11-05)
+
+No endpoint, schema or dependency change. 019 V26-48 moves the town's blocking layout into `@sat/shared` `city.ts` and widens
+the walk grid to the forest edge (019 plan V26-48); `CityHub` already builds that grid, so server-side paths, the position check
+on resume and the "Đi tới" target follow the new surface by themselves (NFR-5).
+
+| REQ | Where |
+|-----|-------|
+| REQ-12 glass panels (AC-12.1 – AC-12.3), NFR-8 | `styles/tokens.css` glass tokens, test-first in `tokens.test.ts` (panel tint 20 – 50 %, no-blur fallback 50 – 70 %, backing ≥ 85 %, solid ≥ 95 %, text / icon contrast on the backing ≥ 4.5 / 3 against the darkest and lightest map colours); `features/city/city.css`: "Kênh chung" (open + the collapsed button), the private chat, "Người chơi online", the player card, the invitation box and the waiting line get a translucent tint with `backdrop-filter: blur()`, radius ≥ 16 px, a thin light rim; every text, icon, input and button sits on its own ≥ 85 % backing (head bar, message bubbles, input row, buttons, list rows); `@supports not (backdrop-filter …)` → the 50 – 70 % tint; `prefers-reduced-transparency: reduce`, `prefers-contrast: more`, `forced-colors: active` → ≥ 95 % (layout unchanged). Rules box, block list, confirmations, banner, speech bubbles and the 2D layer keep their opaque look |
+| AC-12.4 | presses on a panel never reach the map: the map handles only presses whose target is the map itself (019 `VillageMap` ignores targets inside `.city-layer` panels) — checked and kept |
+| NFR-3 (smallest zoom, 100 HVs) | measured with 100 dev bots at 0 % and 50 %; bots now start anywhere on the larger surface. If the median misses 30 fps, the other HVs' figures are drawn simplified while a chibi is under 12 px tall (one instanced capsule per HV in its outfit colour, names kept) — decided by the measurement, recorded in the Handoff |
+
+Constitution Check (V26-48): I — maps to REQ-12 and the amended NFR-3 / NFR-8; II — tokens test-first, module code via
+`/test-module 020`; III — T015 – T018 list every new AC; IV — CSS only for the glass, no dependency; V — no new input; VI — no
+new server behaviour; VII — one task per commit; VIII — toolchain only.

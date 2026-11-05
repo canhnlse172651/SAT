@@ -77,3 +77,21 @@ Constitution Check (V26-47): I — every change maps to the amended AC-4.1 / 4.2
 tokens test-first, module code via `/test-module 019`; III — tasks T022 – T026 list every changed AC; IV — no dependency, one new
 web file for the town; V — no new input; VI — nothing server-side (020 reuses the shared plan unchanged in shape); VII — one task per
 commit; VIII — toolchain only.
+
+## V26-48 — camera follows from the start, walk anywhere up to the forest, "Chỉ đường" (2026-11-05)
+
+Web + `@sat/shared` only (no endpoint, no dependency). 020's server builds the same shared walk grid, so its paths and position
+checks follow the larger surface without server code (020 plan V26-48).
+
+| REQ | Where |
+|-----|-------|
+| REQ-4 map (AC-4.1), REQ-12 walk surface (AC-12.4, AC-12.5, AC-12.7), §7 "Điểm đến chỉ đường" | `city.ts` (test-first): `MAP` = the ground inside the forest edge (town + a meadow ≥ 6 m wide), `FOREST` belt ≥ 4 m; everything of the town that blocks a walk moves here so device and server agree — `HOUSES` (two rows per house block: style, width, depth, colours), garden blocks, `TREES` (park, yards, gardens, meadow), `FLOWER_BEDS`, `HEDGES` (park border with its four entrances and the lot corner, gardens), `FENCES` (lot, with the gate), park benches / lamps / pillars, street furniture; `BLOCKERS` = discs, rectangles and thick segments (buildings, gazebo, carousel, fountain, pond except the ring path's bridge, trees, beds, hedges, fences, furniture); `buildWalkGrid` rasterises MAP minus the blockers, keeps the chibi radius clear and keeps only the part connected to the start point (enclosed yards drop out); A* buffers reused per grid and forward string pulling so the farthest walk is found within NFR-2; `DESTINATIONS` (the 10 points of §7; the gazebo = nearest walkable point) |
+| REQ-4 art (AC-4.1) | `city-town.ts` draws houses, trees, beds, hedges, fences from the shared layout (styles and colours unchanged in kind); a meadow with scattered trees around the town, a dense forest belt (cheap cone / blob trees merged per material) and dark canopy ground beyond it so the window corners never show bare ground at the smallest zoom; the shadow camera covers the town |
+| REQ-5, REQ-13 camera (AC-4.3, AC-5.1 – AC-5.3, AC-6.2, AC-13.1 – AC-13.3) | `city-scene.ts`: scale in px per map metre; smallest = MAP + 2 m of forest fitted into the free part of the window (under the bar, beside a docked 020 panel), largest = 9 m across the shorter side, `p %` linear between them; S26 opens at 50 % centred on the chibi (clamped); a resize keeps `p`; the ground point at the view centre is clamped to MAP (the fitted view is kept at 0 %); the camera follows at every zoom above 0 % — no more "fit every name" pass (AC-4.6 still raises names at every view); QA `zoom` = p (0 – 1), `pxPerMetre`, `minPxPerMetre`, `maxPxPerMetre`; "Phóng to" / "Thu nhỏ" off at the ends |
+| REQ-14, REQ-15 "Chỉ đường" (AC-14.1 – AC-14.6, AC-15.1 – AC-15.5, AC-11.3, AC-12.9, NFR-6, NFR-10) | `village-items.ts` the 10 destinations (§7 names and descriptions verbatim, building labels as AC-11.1); new `DirectionsPanel.tsx` (popover beside the button > 430 px, bottom sheet ≤ 430 px, ≤ 60 % high, scrolls; focus on the first destination, arrows / Tab, Enter / Space, Escape, "Đóng"); `VillageMap.tsx`: "Chỉ đường" button with the map buttons (3D only), the panel, a press outside it closes it without reaching the map (map buttons still act), closes when "Lịch sử xu" or a 020 dialog opens; scene `guideTo(dest)`: target marker, building highlighted, walk, `follow` on, at a building's door turn to it with no action, already there → nothing, reduced motion → at once; "Lịch sử xu" stops a walk only when a building action is pending (AC-12.9) |
+
+Constitution Check (V26-48): I — every change maps to the amended or new ACs; II — `city.test.ts` test-first (surface up to the
+forest edge, lawns walkable, blockers not, enclosed yards out, connectivity, destinations walkable, farthest door 3 – 8 s, path
+search time), module code via `/test-module 019`; III — tasks T027 – T031 list every changed AC; IV — no dependency, the layout
+moves to `@sat/shared` instead of being drawn twice; V — no new input (destinations are fixed points); VI — nothing new
+server-side; VII — one task per commit; VIII — toolchain only.
