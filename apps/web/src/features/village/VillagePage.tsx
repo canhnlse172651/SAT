@@ -6,10 +6,14 @@ import { useShellFocus } from '../../layouts/shell-focus';
 import { homePath } from '../../lib/home-path';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { canWebGL } from '../chibi/webgl';
+import { useMediaQuery, WIDE_QUERY } from '../../lib/use-media-query';
+import { CityLayer, type CityBridge } from '../city/CityLayer';
+import { useCityStore } from '../city/city-store';
 import { CoinHistorySheet } from '../game/CoinHistorySheet';
 import { useGameStore } from '../game/game-store';
 import { useQuizStore } from '../quiz/quiz-store';
 import { openStore } from '../store/store-opener';
+import type { VillageHandle } from './city-scene';
 import { LoadingOverlay } from './LoadingOverlay';
 import { VILLAGE_TEXT, focusSoon, lobbyPath, type ItemId, type VillageItem } from './village-items';
 import { useVillageStore } from './village-store';
@@ -19,6 +23,8 @@ import './village.css';
 
 /** Room under the map's buttons at the bottom (px); the top room is the bar's measured height (AC-4.3, NFR-4). */
 const BOTTOM_INSET = 76;
+/** Width taken by 020's panel column on wide screens (380 px + gutters). */
+const CITY_DOCK_WIDTH = 412;
 /** How long the "Sắp ra mắt" line stays at least (AC-7.5). */
 const SOON_MS = 3000;
 /** How long the default-figure line stays (AC-12.10). */
@@ -49,6 +55,10 @@ export function VillagePage() {
   const [has3d, setHas3d] = useState(canWebGL);
   const [history, setHistory] = useState(false);
   const [halt, setHalt] = useState(0);
+  // 020: the online city layer over the map (other HVs, chat) — it draws through the scene handle
+  const [scene, setScene] = useState<VillageHandle | null>(null);
+  const [citySlot, setCitySlot] = useState<HTMLElement | null>(null);
+  const cityBridge = useRef<CityBridge>({});
   const [figureNote, setFigureNote] = useState(false);
   const [soon, setSoon] = useState<{ id: ItemId; x: number; y: number; at: number } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -64,7 +74,11 @@ export function VillagePage() {
     sizes.observe(el);
     return () => sizes.disconnect();
   }, []);
-  const insets = useMemo(() => ({ top: barBottom, bottom: BOTTOM_INSET }), [barBottom]);
+  // 020: from 1024 px the online panels dock on the left — the town is fitted in the free part (NFR-9 of 020)
+  const wide = useMediaQuery(WIDE_QUERY);
+  const cityPanels = useCityStore((s) => (s.channelOpen && s.status !== 'idle') || s.chat !== null);
+  const left = wide && cityPanels ? CITY_DOCK_WIDTH : 0;
+  const insets = useMemo(() => ({ top: barBottom, bottom: BOTTOM_INSET, left }), [barBottom, left]);
   // AC-12.10: the walking chibi is the HV's figure, or the default one when it cannot be loaded
   const figureKnown = home !== null || status === 'error';
   const figure = useMemo(
@@ -167,6 +181,10 @@ export function VillagePage() {
           onSelect={onSelect}
           onFail={() => setHas3d(false)}
           onScene={() => undefined}
+          onHandle={setScene}
+          onWalk={(to) => cityBridge.current.walk?.(to)}
+          onOthers={(view) => cityBridge.current.others?.(view)}
+          onOtherTap={(id) => cityBridge.current.otherTap?.(id)}
         />
       ) : null}
       <header ref={bar} className="village-bar">
@@ -178,6 +196,7 @@ export function VillagePage() {
           {VILLAGE_TEXT.title}
         </h1>
         <div className="village-bar__coins">
+          <div ref={setCitySlot} className="village-bar__city" />
           {status === 'error' ? (
             <p className="village-bar__error" role="alert">
               {VILLAGE_TEXT.balanceFailed}{' '}
@@ -234,6 +253,14 @@ export function VillagePage() {
           onBack={backToMap}
         />
       )}
+      <CityLayer
+        mode={has3d ? '3d' : '2d'}
+        active={loading === null}
+        start={focusItem}
+        scene={has3d ? scene : null}
+        barSlot={citySlot}
+        bridge={cityBridge}
+      />
       <CoinHistorySheet open={history} onClose={() => setHistory(false)} />
     </div>
   );

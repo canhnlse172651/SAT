@@ -2,7 +2,7 @@ import type { DrawableFigure } from '@sat/shared';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
-import type { Anchor, VillageHandle, VillageViewState } from './city-scene';
+import type { Anchor, OthersView, VillageHandle, VillageViewState } from './city-scene';
 import {
   VILLAGE_ITEMS,
   VILLAGE_TEXT,
@@ -34,6 +34,10 @@ export function VillageMap({
   onSelect,
   onFail,
   onScene,
+  onHandle,
+  onWalk,
+  onOthers,
+  onOtherTap,
 }: {
   playing: boolean;
   /** The loading screen is up: taps are ignored (AC-7.3). */
@@ -44,10 +48,16 @@ export function VillageMap({
   figure: DrawableFigure | null;
   /** Changes when the page needs the chibi to stop ("Lịch sử xu", AC-12.9). */
   halt: number;
-  insets: { top: number; bottom: number };
+  insets: { top: number; bottom: number; left?: number };
   onSelect: (item: VillageItem, el: HTMLElement | null) => void;
   onFail: () => void;
   onScene: (scene: MapScene) => void;
+  /** 020: the scene, once mounted (null when gone) — the online layer draws the other HVs through it. */
+  onHandle?: (handle: VillageHandle | null) => void;
+  onWalk?: (to: { x: number; z: number } | null) => void;
+  onOthers?: (view: OthersView) => void;
+  /** 020 AC-3.1: a tap on another HV opens their card (the own chibi does not walk). */
+  onOtherTap?: (id: string) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -61,9 +71,9 @@ export function VillageMap({
   const still = reduced || slow;
   const gesture = useRef({ moved: false, x: 0, y: 0, lastX: 0, lastY: 0, pinch: 0 });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const live = useRef({ onSelect, busy, onFail, onScene, still, insets, focusItem });
+  const live = useRef({ onSelect, busy, onFail, onScene, still, insets, focusItem, onHandle, onWalk, onOthers, onOtherTap });
   useEffect(() => {
-    live.current = { onSelect, busy, onFail, onScene, still, insets, focusItem };
+    live.current = { onSelect, busy, onFail, onScene, still, insets, focusItem, onHandle, onWalk, onOthers, onOtherTap };
   });
 
   // QA state on the root: written without re-rendering
@@ -118,7 +128,10 @@ export function VillageMap({
             },
             onStall: () => setSlow(true),
             onError: () => live.current.onFail(),
+            onWalk: (to) => live.current.onWalk?.(to),
+            onOthers: (view) => live.current.onOthers?.(view),
           });
+          live.current.onHandle?.(handle.current);
         } catch {
           live.current.onFail();
           return;
@@ -138,6 +151,7 @@ export function VillageMap({
       gone = true;
       sizes.disconnect();
       window.clearInterval(timer);
+      live.current.onHandle?.(null);
       handle.current?.dispose();
       handle.current = null;
     };
@@ -164,7 +178,7 @@ export function VillageMap({
   // the page's bar can wrap (narrow phones): fit the town again between the bars
   useEffect(() => {
     handle.current?.resize();
-  }, [insets.top, insets.bottom]);
+  }, [insets.top, insets.bottom, insets.left]);
 
   // AC-12.9: "Lịch sử xu" stops the walk and forgets the pending building
   useEffect(() => {
@@ -255,6 +269,11 @@ export function VillageMap({
       return;
     if (live.current.busy) return;
     const p = point(e);
+    const other = live.current.onOtherTap ? handle.current.pickOther(p.x, p.y) : null;
+    if (other) {
+      live.current.onOtherTap?.(other);
+      return;
+    }
     const id = handle.current.pick(p.x, p.y);
     if (id) handle.current.walkToItem(id);
     else handle.current.walkToPoint(p.x, p.y);

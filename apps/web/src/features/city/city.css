@@ -1,0 +1,480 @@
+/* 020 "Thành phố trực tuyến" on S26 — tokens only. The layer never blocks the map: only its controls take pointers. */
+.city-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.city-layer :is(button, input, a, [role='dialog'], section, .city-banner, .city-float) {
+  pointer-events: auto;
+}
+
+/* "Đang online: {n}" in the bar (AC-1.6) */
+.village-bar__city:empty {
+  display: none;
+}
+.city-online {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+.city-online__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--st-done);
+}
+.city-online:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+/* names, floating "Trò chuyện" and speech bubbles of the other HVs (AC-1.2, AC-6.1, AC-7.3) */
+.city-tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.city-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  will-change: transform;
+}
+.city-tag__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 220px;
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+.city-tag__busy {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: 11px;
+}
+.city-tag__chat {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--on-dark);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-raise);
+}
+.city-tag__name:focus-visible,
+.city-tag__chat:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.city-bubble {
+  position: relative;
+  max-width: 200px;
+  margin: 0 0 6px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow-pop);
+}
+.city-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--surface);
+  transform: translateX(-50%);
+}
+
+/* connection line (REQ-9, AC-1.7) */
+.city-banner {
+  position: fixed;
+  left: 50%;
+  top: 108px;
+  z-index: 6;
+  max-width: min(520px, calc(100vw - 32px));
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--on-dark);
+  font-size: var(--fs-sm);
+  text-align: center;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-pop);
+}
+.city-banner .btn {
+  margin-left: var(--sp-2);
+}
+
+/* "Kênh chung" and the private chat (REQ-4, REQ-7, NFR-9) */
+.city-dock {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+.city-channel-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-raise);
+}
+.city-channel-toggle--chat {
+  border-color: var(--brand);
+}
+.city-channel-toggle:focus-visible,
+.city-panel__collapse:focus-visible,
+.city-message__name:focus-visible,
+.city-fresh:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.city-badge {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--on-dark);
+  font-size: var(--fs-xs);
+  line-height: 22px;
+  text-align: center;
+}
+.city-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 50dvh;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+.city-panel--chat {
+  border-color: var(--brand-line);
+}
+.city-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) var(--sp-1) var(--sp-4);
+}
+.city-panel__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.city-panel__head .btn {
+  min-height: 44px;
+}
+.city-panel__collapse {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.city-panel__note,
+.city-panel__state {
+  margin: 0;
+  padding: 0 var(--sp-4) var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+.city-panel__state {
+  font-size: var(--fs-sm);
+}
+.city-messages {
+  flex: 1;
+  min-height: 60px;
+  margin: 0;
+  padding: var(--sp-1) var(--sp-4);
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+.city-message {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-1) 0;
+}
+.city-message__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+.city-message__meta strong,
+.city-message__me {
+  color: var(--text);
+}
+.city-message__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.city-message__text {
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.city-message--mine .city-message__text {
+  color: var(--text);
+}
+.city-message--system {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-style: italic;
+}
+.city-fresh {
+  position: absolute;
+  left: 50%;
+  bottom: 104px;
+  min-height: 36px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: var(--on-dark);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.city-input {
+  padding: var(--sp-2) var(--sp-3) var(--sp-2);
+  border-top: 1px solid var(--border);
+}
+.city-input__row {
+  display: flex;
+  gap: var(--sp-2);
+}
+.city-input__field {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-input);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+.city-input__field:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 1px;
+}
+.city-input__row .btn {
+  min-height: 44px;
+  min-width: 64px;
+}
+.city-input__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+}
+.city-input__error {
+  margin: 0;
+  color: var(--danger-text);
+}
+.city-input__count {
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* lists, cards, chips */
+.city-chip {
+  display: inline-block;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--st-done-bg);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.city-chip--busy {
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+.city-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.city-actions .btn {
+  min-height: 44px;
+}
+.city-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.city-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.city-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.city-list__name {
+  flex: 1 1 140px;
+  font-weight: 700;
+}
+.city-empty {
+  margin: 0;
+  color: var(--text-2);
+}
+
+/* floating cards: waiting line, rules (AC-6.2, AC-8.1) */
+.city-float {
+  position: fixed;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  max-width: min(520px, calc(100vw - 32px));
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+}
+.city-float--waiting {
+  top: 156px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.city-rules {
+  top: 50%;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  border: 2px solid var(--brand-line);
+  transform: translate(-50%, -50%);
+}
+.city-rules__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.city-rules__list {
+  margin: 0;
+  padding-left: var(--sp-5);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.city-rules__list li + li {
+  margin-top: var(--sp-1);
+}
+
+/* from 1024 px: both panels in one column on the left edge, each ≤ 400 px wide; the town is fitted beside it (NFR-9) */
+@media (min-width: 1024px) {
+  .city-dock {
+    top: 96px;
+    left: 16px;
+    right: auto;
+    bottom: 16px;
+    width: 380px;
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+  .city-dock > .city-channel-toggle {
+    align-self: flex-start;
+  }
+  .city-panel {
+    width: 380px;
+    max-height: calc((100dvh - 128px) / 2);
+  }
+}

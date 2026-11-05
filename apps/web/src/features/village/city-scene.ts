@@ -63,6 +63,7 @@ import {
   WALK_EDGE,
   type WalkGrid,
   WALK_SPEED,
+  positionAt,
   FIGURE_SCALE,
 } from '@sat/shared';
 import type { ItemId, VillageItem } from './village-items';
@@ -125,14 +126,37 @@ export interface VillageHandle {
   view(): VillageViewState;
   qa(): CityQa;
   fps(): number;
+  /* ---- 020 'Thành phố trực tuyến' layer ---- */
+  /** Draws the other HVs of the city (AC-1.2, REQ-2); a missing id is removed. */
+  setOthers(list: readonly OtherSpec[]): void;
+  /** The other HV under a point of the host (px), if any (AC-3.1). */
+  pickOther(x: number, y: number): string | null;
+  /** 'Đi tới' (AC-3.4): walk to the walkable point nearest a map point. */
+  walkToWorld(x: number, z: number): void;
+  /** Where the HV's chibi stands now. */
+  ownPosition(): { x: number; z: number };
   dispose(): void;
 }
+
+/** Another HV drawn on the map (020): their walk started `startedAt` (performance.now()) along `path`. */
+export interface OtherSpec {
+  id: string;
+  figure: DrawableFigure;
+  path: readonly { x: number; z: number }[];
+  startedAt: number;
+}
+
+/** Screen anchors of the other HVs (head top), for their DOM names / buttons / bubbles. */
+export type OthersView = Record<
+  string,
+  { x: number; y: number; visible: boolean; /** body centre (taps, QA) */ bx: number; by: number }
+>;
 
 export interface VillageOptions {
   items: readonly VillageItem[];
   moving: boolean;
   /** Room taken by the page's bars over the map (px): the fitted town sits between them. */
-  insets: () => { top: number; bottom: number };
+  insets: () => { top: number; bottom: number; left?: number };
   /** Where the chibi stands first: in front of this building (back from S27 / S24), else the plaza (AC-12.2). */
   start: ItemId | null;
   onView: (anchors: Record<ItemId, Anchor>, view: VillageViewState) => void;
@@ -140,6 +164,10 @@ export interface VillageOptions {
   onArrive: (id: ItemId) => void;
   onStall: () => void;
   onError: () => void;
+  /** 020: the HV's own chibi got a new target (or stopped) — the server is told (AC-2.1). */
+  onWalk?: (to: { x: number; z: number } | null) => void;
+  /** 020: screen anchors of the other HVs, every frame they or the view move. */
+  onOthers?: (view: OthersView) => void;
 }
 
 const MAX_ZOOM = 3;
@@ -314,7 +342,11 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   const chibiPalette = readChibiPalette(host);
   let idleFig: ChibiFigureObject | null = null;
   // the chibi's silhouette, drawn only where a house hides it (depth test 'greater'), before the chibi itself
-  const ghostMat = new MeshBasicMaterial({ color: P.ring, depthFunc: GreaterDepth, depthWrite: false });
+  const ghostMat = new MeshBasicMaterial({
+    color: P.ring,
+    depthFunc: GreaterDepth,
+    depthWrite: false,
+  });
   const addGhost = (root: Object3D) => {
     const meshes: Mesh[] = [];
     root.traverse((o) => {
@@ -389,8 +421,10 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     camera.up.set(0, 1, 0);
     camera.lookAt(target);
     const oy = (options.insets().top - options.insets().bottom) / 2;
-    camera.left = -width / 2 / scale;
-    camera.right = width / 2 / scale;
+    // a panel docked on the left (020 on wide screens): the view centre moves to the middle of the free part
+    const ox = (options.insets().left ?? 0) / 2;
+    camera.left = -(width / 2 + ox) / scale;
+    camera.right = (width / 2 - ox) / scale;
     camera.top = (height / 2 + oy) / scale;
     camera.bottom = -(height / 2 - oy) / scale;
     camera.updateProjectionMatrix();
@@ -450,7 +484,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     }
     add(player.position.x, 2.2, player.position.z);
     add(player.position.x, 0, player.position.z);
-    const availW = width - 2 * SIDE_PAD - LABEL_W;
+    const availW = width - 2 * SIDE_PAD - LABEL_W - (options.insets().left ?? 0);
     const availH = height - options.insets().top - options.insets().bottom - LABEL_H;
     minScale = Math.max(4, Math.min(availW / (maxX - minX), availH / (maxY - minY)));
     scale = minScale;
@@ -528,6 +562,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     const from = nearestWalkable(grid, player.position.x, player.position.z);
     const found = findPath(grid, from, to);
     goal = to;
+    // 020 AC-2.1: the other HVs see this walk (the server finds the same path from its own position)
+    options.onWalk?.(to);
     pathInfo = { length: found.length, grid: found.grid };
     targetMarker.position.set(to.x, 0.1, to.z);
     targetMarker.visible = !item;
@@ -589,9 +625,10 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   function followCamera(force = false) {
     if (!follow && !force) return;
     const s = screenOf(player.position.x, 0.6, player.position.z);
-    const mx = width * FOLLOW_MARGIN;
+    const left = options.insets().left ?? 0;
+    const mx = (width - left) * FOLLOW_MARGIN;
     const my = height * FOLLOW_MARGIN;
-    const cx = Math.min(width - mx, Math.max(mx, s.x));
+    const cx = Math.min(width - mx, Math.max(left + mx, s.x));
     const cy = Math.min(height - my, Math.max(my, s.y));
     if (Math.abs(cx - s.x) < 0.5 && Math.abs(cy - s.y) < 0.5) return;
     const a = groundUnder(s.x, s.y);
@@ -634,8 +671,112 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     clamp();
     place();
     dirty = true;
+    viewMoved = true;
     options.onView(project(), viewState());
   }
+
+  /* ---------- 020: the other HVs of the city (REQ-1, REQ-2) ---------- */
+  interface Other {
+    spec: OtherSpec;
+    group: Group;
+    fig: ChibiFigureObject;
+    key: string;
+    walking: boolean;
+  }
+  const others = new Map<string, Other>();
+  const othersRoot = new Group();
+  scene.add(othersRoot);
+  const otherBlobGeo = new PlaneGeometry(1.0, 1.0).rotateX(-Math.PI / 2);
+  const otherBlobMat = new MeshBasicMaterial({
+    map: textures.blob,
+    transparent: true,
+    depthWrite: false,
+  });
+  extraMaterials.push(otherBlobMat);
+  let othersShown = false;
+  let viewMoved = true;
+
+  const buildOther = (figure: DrawableFigure): ChibiFigureObject => {
+    // one figure per HV: the run pose trots while walking and stands still at its neutral frame (t = 0)
+    const fig = buildFigure(chibiPalette, ramp, figure, { pose: 'run', lowDetail: true });
+    fig.tick(0);
+    return fig;
+  };
+
+  const setOthers = (list: readonly OtherSpec[]) => {
+    const keep = new Set(list.map((o) => o.id));
+    for (const [id, o] of others)
+      if (!keep.has(id)) {
+        othersRoot.remove(o.group);
+        disposeTree(o.fig.root, new Set([ramp]));
+        others.delete(id);
+      }
+    for (const spec of list) {
+      const key = JSON.stringify(spec.figure);
+      let o = others.get(spec.id);
+      if (!o) {
+        const group = new Group();
+        group.userData['otherId'] = spec.id;
+        const shadow = new Mesh(otherBlobGeo, otherBlobMat);
+        shadow.position.y = 0.012;
+        shadow.renderOrder = 1;
+        const body = new Group();
+        body.scale.setScalar(FIGURE_SCALE);
+        const fig = buildOther(spec.figure);
+        body.add(fig.root);
+        group.add(shadow, body);
+        othersRoot.add(group);
+        o = { spec, group, fig, key, walking: false };
+        others.set(spec.id, o);
+      } else if (o.key !== key) {
+        const body = o.fig.root.parent;
+        body?.remove(o.fig.root);
+        disposeTree(o.fig.root, new Set([ramp]));
+        o.fig = buildOther(spec.figure);
+        body?.add(o.fig.root);
+        o.key = key;
+      }
+      o.spec = spec;
+    }
+    dirty = true;
+  };
+
+  /** Moves every other HV along its path (at once under reduced motion, 020 AC-2.4) and reports their anchors. */
+  const updateOthers = (now: number, t: number, dt: number) => {
+    let anyWalking = false;
+    for (const o of others.values()) {
+      const at = positionAt(o.spec.path, moving ? now - o.spec.startedAt : Number.MAX_SAFE_INTEGER);
+      o.group.position.set(at.x, 0.08, at.z);
+      if (at.walking) {
+        let d = at.heading - o.group.rotation.y;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        o.group.rotation.y += d * Math.min(1, dt * 14);
+        o.fig.tick(t * 1.7);
+        anyWalking = true;
+      } else if (o.walking) o.fig.tick(0);
+      o.walking = at.walking;
+    }
+    if (anyWalking) dirty = true;
+    if (!options.onOthers || !(anyWalking || viewMoved || dirty)) return;
+    const view: OthersView = {};
+    for (const [id, o] of others) {
+      const s = screenOf(o.group.position.x, 2.05, o.group.position.z);
+      const b = screenOf(o.group.position.x, 0.75, o.group.position.z);
+      view[id] = {
+        x: s.x,
+        y: s.y,
+        bx: b.x,
+        by: b.y,
+        visible: s.x > -40 && s.x < width + 40 && s.y > -40 && s.y < height + 40,
+      };
+    }
+    // the HV's own chibi too: its speech bubble in a private chat (AC-7.3)
+    const me = screenOf(player.position.x, 2.05, player.position.z);
+    view['@me'] = { x: me.x, y: me.y, bx: me.x, by: me.y, visible: true };
+    othersShown = others.size > 0;
+    viewMoved = false;
+    options.onOthers(view);
+  };
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
@@ -655,6 +796,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       followCamera();
       dirty = true;
     }
+    if (others.size || othersShown) updateOthers(now, t, dt);
     if (moving) {
       for (const a of animated) {
         if (a.kind === 'flag') a.obj.rotation.y = Math.sin(t * 3 + a.phase) * 0.35;
@@ -750,7 +892,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     resize,
     zoomBy(factor, point) {
       const p = point ?? {
-        x: width / 2,
+        x: width / 2 + (options.insets().left ?? 0) / 2,
         y: (height + options.insets().top - options.insets().bottom) / 2,
       };
       const before = groundUnder(p.x, p.y);
@@ -773,7 +915,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       const anchor = project()[id];
       if (!anchor) return;
       const inside =
-        anchor.x > LABEL_W / 2 &&
+        anchor.x > (options.insets().left ?? 0) + LABEL_W / 2 &&
         anchor.x < width - LABEL_W / 2 &&
         anchor.y > options.insets().top + LABEL_H &&
         anchor.y < height - options.insets().bottom - 40;
@@ -809,18 +951,38 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       setGoal(nearestWalkable(grid, door.x, door.z), id);
     },
     stop() {
+      const was = walking;
       path = [];
       goal = null;
       pending = null;
       targetMarker.visible = false;
       showWalking(false);
       updateHighlight();
+      if (was) options.onWalk?.(null);
+    },
+    setOthers,
+    pickOther(x, y) {
+      if (!others.size) return null;
+      ndc.set((x / width) * 2 - 1, -(y / height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      for (const h of raycaster.intersectObjects(othersRoot.children, true)) {
+        let o: Object3D | null = h.object;
+        while (o && !o.userData['otherId']) o = o.parent;
+        if (o) return o.userData['otherId'] as string;
+      }
+      return null;
+    },
+    walkToWorld(x, z) {
+      setGoal(nearestWalkable(grid, x, z), null);
+    },
+    ownPosition() {
+      return { x: player.position.x, z: player.position.z };
     },
     recenter() {
       follow = true;
       const s = screenOf(player.position.x, 0.6, player.position.z);
       const a = groundUnder(s.x, s.y);
-      const b = groundUnder(width / 2, height / 2);
+      const b = groundUnder(width / 2 + (options.insets().left ?? 0) / 2, height / 2);
       if (!a || !b || scale <= minScale * 1.0001) return;
       const to = target.clone().add(a.sub(b));
       to.x = Math.min(WALK_EDGE + 1, Math.max(-WALK_EDGE - 1, to.x));
@@ -897,6 +1059,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         if (o instanceof Mesh) o.geometry.dispose();
       });
       for (const f of [idleFig, walkFig]) if (f) disposeTree(f.root, new Set([ramp]));
+      for (const o of others.values()) disposeTree(o.fig.root, new Set([ramp]));
+      otherBlobGeo.dispose();
       for (const m of materials.values()) m.dispose();
       for (const m of extraMaterials) m.dispose();
       for (const t of textures.all) t.dispose();
@@ -908,4 +1072,3 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     },
   };
 }
-

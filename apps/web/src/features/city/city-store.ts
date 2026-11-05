@@ -1,0 +1,496 @@
+import {
+  CITY_ERROR_CODES,
+  CITY_TEXT,
+  type CityBlock,
+  type CityChannelMessage,
+  type CityEvent,
+  type CityMe,
+  type CityPlayer,
+} from '@sat/shared';
+import { create } from 'zustand';
+import { ApiError, apiRequest } from '../../lib/api-client';
+import { useToastStore } from '../toast/toast-store';
+
+/** 24 h (AC-4.8). */
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Speech bubbles stay 5 s (AC-7.3). */
+const BUBBLE_MS = 5000;
+
+export type CityStatus = 'idle' | 'connecting' | 'online' | 'lost' | 'failed' | 'replaced';
+
+/** Another HV in the city; `receivedAt` = `performance.now()` when its walk (with `elapsed`) arrived. */
+export interface OtherPlayer extends CityPlayer {
+  receivedAt: number;
+}
+
+export interface ChatLine {
+  key: string;
+  from: string;
+  name: string;
+  text: string;
+  at: string;
+  mine: boolean;
+}
+
+export interface PrivateChat {
+  id: string;
+  with: { id: string; name: string };
+  lines: ChatLine[];
+  /** "{Tên} đã rời cuộc trò chuyện." once the other side ended it (AC-7.6). */
+  ended: boolean;
+}
+
+/** A refused send: the line shown under the input (REQ-5). */
+export interface SendError {
+  where: 'channel' | 'chat';
+  text: string;
+  /** For the rate limit: until when (ms, Date.now()) the countdown runs (AC-5.4). */
+  until?: number;
+}
+
+interface CityState {
+  status: CityStatus;
+  cid: string | null;
+  me: string | null;
+  mode: '3d' | '2d';
+  /** Server clock − device clock (ms), from `hello` / `tick` — for the 24 h rule (AC-4.8). */
+  offset: number;
+  players: Record<string, OtherPlayer>;
+  rules: 'unknown' | 'needed' | 'ok';
+  blocks: CityBlock[];
+  channelStatus: 'idle' | 'loading' | 'ok' | 'error';
+  messages: CityChannelMessage[];
+  /** Messages received while "Kênh chung" was collapsed (AC-4.6). */
+  unread: number;
+  channelOpen: boolean;
+  outgoing: { inviteId: string; to: string; name: string } | null;
+  incoming: { inviteId: string; from: { id: string; name: string } } | null;
+  chat: PrivateChat | null;
+  bubbles: Record<string, { text: string; until: number }>;
+  /** Polite announcement for screen readers (AC-11.3). */
+  announce: string;
+  sendError: SendError | null;
+  card: string | null;
+  listOpen: boolean;
+  blockedOpen: boolean;
+
+  reset(mode: '3d' | '2d', channelOpen: boolean): void;
+  handle(event: CityEvent): void;
+  setStatus(status: CityStatus): void;
+  loadMe(): Promise<void>;
+  acceptRules(): Promise<void>;
+  loadChannel(): Promise<void>;
+  setChannelOpen(open: boolean): void;
+  sendChannel(text: string): Promise<boolean>;
+  invite(id: string, name: string): Promise<void>;
+  accept(): Promise<void>;
+  decline(): Promise<void>;
+  cancelInvite(): Promise<void>;
+  sendChat(text: string): Promise<boolean>;
+  endChat(): Promise<void>;
+  closeChat(): void;
+  block(id: string, name: string): Promise<void>;
+  unblock(id: string, name: string): Promise<void>;
+  setCard(id: string | null): void;
+  setListOpen(open: boolean): void;
+  setBlockedOpen(open: boolean): void;
+  clearSendError(): void;
+  prune(): void;
+}
+
+const toast = (text: string, kind: 'success' | 'warn' | 'error' | 'info' = 'info') =>
+  useToastStore.getState().push(text, kind);
+
+const post = <T>(path: string, body?: unknown): Promise<T> =>
+  apiRequest<T>(path, {
+    method: 'POST',
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+/** Merge by id, keep server order (sent time, then id) — no duplicates after a reconnect (AC-9.3, NFR-4). */
+function mergeMessages(a: CityChannelMessage[], b: CityChannelMessage[]): CityChannelMessage[] {
+  const map = new Map<string, CityChannelMessage>();
+  for (const m of [...a, ...b]) map.set(m.id, m);
+  return [...map.values()].sort((x, y) =>
+    x.at === y.at ? (x.id < y.id ? -1 : 1) : x.at < y.at ? -1 : 1,
+  );
+}
+
+export const useCityStore = create<CityState>()((set, get) => {
+  /** Maps a refused city action to the §7 line naming the other HV. */
+  const refusal = (err: unknown, name: string): string => {
+    if (!(err instanceof ApiError)) return CITY_TEXT.sendFailed;
+    switch (err.code) {
+      case CITY_ERROR_CODES.BUSY:
+        return CITY_TEXT.busyTry(name);
+      case CITY_ERROR_CODES.LEFT:
+        return CITY_TEXT.leftCity(name);
+      case CITY_ERROR_CODES.TOO_FAR:
+        return CITY_TEXT.comeCloser(name);
+      default:
+        return err.message;
+    }
+  };
+  const sendFailure = (err: unknown, where: 'channel' | 'chat'): SendError => {
+    if (err instanceof ApiError) {
+      if (err.code === CITY_ERROR_CODES.RATE_LIMITED) {
+        const s = Number((err.details as { waitSeconds?: number } | undefined)?.waitSeconds ?? 1);
+        return { where, text: CITY_TEXT.tooFast(s), until: Date.now() + s * 1000 };
+      }
+      if (err.code === CITY_ERROR_CODES.MESSAGE_INVALID)
+        return { where, text: CITY_TEXT.lengthRule };
+      if (err.code === CITY_ERROR_CODES.PARTNER_OFFLINE) return { where, text: err.message };
+    }
+    return { where, text: CITY_TEXT.sendFailed };
+  };
+
+  return {
+    status: 'idle',
+    cid: null,
+    me: null,
+    mode: '3d',
+    offset: 0,
+    players: {},
+    rules: 'unknown',
+    blocks: [],
+    channelStatus: 'idle',
+    messages: [],
+    unread: 0,
+    channelOpen: false,
+    outgoing: null,
+    incoming: null,
+    chat: null,
+    bubbles: {},
+    announce: '',
+    sendError: null,
+    card: null,
+    listOpen: false,
+    blockedOpen: false,
+
+    reset(mode, channelOpen) {
+      set({
+        status: 'connecting',
+        cid: null,
+        me: null,
+        mode,
+        players: {},
+        outgoing: null,
+        incoming: null,
+        chat: null,
+        bubbles: {},
+        unread: 0,
+        channelOpen,
+        sendError: null,
+        card: null,
+        listOpen: false,
+        blockedOpen: false,
+        announce: '',
+      });
+    },
+
+    setStatus(status) {
+      if (status === 'lost' || status === 'failed' || status === 'replaced') {
+        // AC-9.1: others hidden while the link is down; a pending invitation cannot be answered
+        set({ status, players: {}, incoming: null, card: null });
+      } else set({ status });
+    },
+
+    handle(e) {
+      const now = performance.now();
+      switch (e.type) {
+        case 'hello': {
+          const players: Record<string, OtherPlayer> = {};
+          for (const p of e.players) players[p.id] = { ...p, receivedAt: now };
+          set({ status: 'online', cid: e.cid, me: e.me, offset: e.now - Date.now(), players });
+          return;
+        }
+        case 'tick':
+          set({ offset: e.now - Date.now() });
+          get().prune();
+          return;
+        case 'join':
+          set((s) => ({
+            players: { ...s.players, [e.player.id]: { ...e.player, receivedAt: now } },
+          }));
+          return;
+        case 'leave': {
+          const s = get();
+          const gone = s.players[e.id];
+          const players = { ...s.players };
+          delete players[e.id];
+          set({ players, card: s.card === e.id ? null : s.card });
+          // AC-3.5: the open card closes with "{Tên} đã rời thành phố."
+          if (gone && s.card === e.id) toast(CITY_TEXT.leftCity(gone.name));
+          return;
+        }
+        case 'move':
+          set((s) => {
+            const p = s.players[e.id];
+            return p
+              ? { players: { ...s.players, [e.id]: { ...p, walk: e.walk, receivedAt: now } } }
+              : {};
+          });
+          return;
+        case 'busy':
+          set((s) => {
+            const p = s.players[e.id];
+            return p ? { players: { ...s.players, [e.id]: { ...p, busy: e.busy } } } : {};
+          });
+          return;
+        case 'channel': {
+          const s = get();
+          if (s.blocks.some((b) => b.userId === e.message.userId)) return;
+          const fresh = !s.messages.some((m) => m.id === e.message.id);
+          set({
+            messages: mergeMessages(s.messages, [e.message]),
+            unread: !s.channelOpen && fresh && e.message.userId !== s.me ? s.unread + 1 : s.unread,
+            announce:
+              s.channelOpen && fresh && e.message.userId !== s.me
+                ? `${e.message.name}: ${e.message.text}`
+                : s.announce,
+          });
+          return;
+        }
+        case 'purged':
+          set((s) => ({
+            messages: s.messages.filter((m) => m.userId !== e.userId),
+            blocks: s.blocks.filter((b) => b.userId !== e.userId),
+          }));
+          return;
+        case 'invite':
+          set({
+            incoming: { inviteId: e.inviteId, from: e.from },
+            announce: CITY_TEXT.invited(e.from.name),
+          });
+          return;
+        case 'inviteClosed': {
+          const s = get();
+          if (s.outgoing?.inviteId === e.inviteId) {
+            set({ outgoing: null });
+            if (e.reason === 'declined') toast(CITY_TEXT.declined(s.outgoing.name), 'warn');
+            else if (e.reason === 'expired') toast(CITY_TEXT.expired, 'warn');
+            else toast(CITY_TEXT.cancelled, 'warn');
+          }
+          if (s.incoming?.inviteId === e.inviteId) {
+            set({ incoming: null });
+            if (e.reason === 'cancelled') toast(CITY_TEXT.cancelled, 'warn');
+          }
+          return;
+        }
+        case 'chatOpen':
+          set({
+            chat: { id: e.chatId, with: e.with, lines: [], ended: false },
+            outgoing: null,
+            incoming: null,
+          });
+          return;
+        case 'chatMessage': {
+          const s = get();
+          if (!s.chat || s.chat.id !== e.chatId) return;
+          const mine = e.from === s.me;
+          const line: ChatLine = {
+            key: `${e.at}-${s.chat.lines.length}`,
+            from: e.from,
+            name: mine ? CITY_TEXT.you : s.chat.with.name,
+            text: e.text,
+            at: e.at,
+            mine,
+          };
+          set({
+            chat: { ...s.chat, lines: [...s.chat.lines, line] },
+            // AC-7.3: the bubble over the sender, only for the two
+            bubbles: { ...s.bubbles, [e.from]: { text: e.text, until: Date.now() + BUBBLE_MS } },
+            announce: mine ? s.announce : `${s.chat.with.name}: ${e.text}`,
+          });
+          return;
+        }
+        case 'chatClosed': {
+          const s = get();
+          if (s.chat?.id === e.chatId) set({ chat: { ...s.chat, ended: true } });
+          return;
+        }
+        case 'replaced':
+          get().setStatus('replaced');
+          return;
+      }
+    },
+
+    async loadMe() {
+      try {
+        const me = await apiRequest<CityMe>('/city/me');
+        set({ rules: me.rulesAccepted ? 'ok' : 'needed', blocks: me.blocks });
+      } catch {
+        // retried on the next connection
+      }
+    },
+
+    async acceptRules() {
+      const me = await post<CityMe>('/city/rules');
+      set({ rules: me.rulesAccepted ? 'ok' : 'needed', blocks: me.blocks });
+    },
+
+    async loadChannel() {
+      set({ channelStatus: 'loading' });
+      try {
+        const res = await apiRequest<{ messages: CityChannelMessage[]; now: string }>(
+          '/city/channel',
+        );
+        set((s) => ({
+          channelStatus: 'ok',
+          // AC-9.3: missed messages merged by id, nothing twice
+          messages: mergeMessages(
+            s.messages.filter((m) => !s.blocks.some((b) => b.userId === m.userId)),
+            res.messages,
+          ),
+          offset: new Date(res.now).getTime() - Date.now(),
+        }));
+        get().prune();
+      } catch {
+        set({ channelStatus: 'error' });
+      }
+    },
+
+    setChannelOpen(open) {
+      set((s) => ({ channelOpen: open, unread: open ? 0 : s.unread }));
+    },
+
+    async sendChannel(text) {
+      const { cid } = get();
+      if (!cid) return false;
+      try {
+        const res = await post<{ message: CityChannelMessage; filtered: boolean }>(
+          '/city/channel',
+          { cid, text },
+        );
+        set((s) => ({ messages: mergeMessages(s.messages, [res.message]), sendError: null }));
+        if (res.filtered) toast(CITY_TEXT.filtered, 'warn');
+        return true;
+      } catch (err) {
+        set({ sendError: sendFailure(err, 'channel') });
+        return false;
+      }
+    },
+
+    async invite(id, name) {
+      const { cid } = get();
+      if (!cid) return;
+      try {
+        const res = await post<{ inviteId: string }>('/city/invites', { cid, to: id });
+        set({ outgoing: { inviteId: res.inviteId, to: id, name }, card: null, listOpen: false });
+      } catch (err) {
+        toast(refusal(err, name), 'warn');
+      }
+    },
+
+    async accept() {
+      const { cid, incoming } = get();
+      if (!cid || !incoming) return;
+      try {
+        await post(`/city/invites/${incoming.inviteId}/accept`, { cid });
+      } catch (err) {
+        set({ incoming: null });
+        toast(
+          err instanceof ApiError && err.code === CITY_ERROR_CODES.LEFT
+            ? CITY_TEXT.cancelled
+            : CITY_TEXT.expired,
+          'warn',
+        );
+      }
+    },
+
+    async decline() {
+      const { cid, incoming } = get();
+      set({ incoming: null });
+      if (cid && incoming)
+        await post(`/city/invites/${incoming.inviteId}/decline`, { cid }).catch(() => undefined);
+    },
+
+    async cancelInvite() {
+      const { cid, outgoing } = get();
+      set({ outgoing: null });
+      if (cid && outgoing)
+        await post(`/city/invites/${outgoing.inviteId}/cancel`, { cid }).catch(() => undefined);
+    },
+
+    async sendChat(text) {
+      const { cid } = get();
+      if (!cid) return false;
+      try {
+        await post('/city/chat/messages', { cid, text });
+        set({ sendError: null });
+        return true;
+      } catch (err) {
+        set({ sendError: sendFailure(err, 'chat') });
+        return false;
+      }
+    },
+
+    async endChat() {
+      const { cid } = get();
+      set({ chat: null });
+      if (cid) await post('/city/chat/end', { cid }).catch(() => undefined);
+    },
+
+    closeChat() {
+      set({ chat: null });
+    },
+
+    async block(id, name) {
+      try {
+        const me = await post<CityMe>('/city/blocks', { userId: id });
+        set((s) => ({
+          blocks: me.blocks,
+          // AC-8.4: their messages leave "Kênh chung" at once
+          messages: s.messages.filter((m) => m.userId !== id),
+          card: null,
+          chat: s.chat?.with.id === id ? null : s.chat,
+          incoming: s.incoming?.from.id === id ? null : s.incoming,
+          outgoing: s.outgoing?.to === id ? null : s.outgoing,
+        }));
+        toast(CITY_TEXT.blocked(name), 'success');
+      } catch {
+        toast(CITY_TEXT.sendFailed, 'error');
+      }
+    },
+
+    async unblock(id, name) {
+      try {
+        const me = await apiRequest<CityMe>(`/city/blocks/${id}`, { method: 'DELETE' });
+        set({ blocks: me.blocks });
+        toast(CITY_TEXT.unblocked(name), 'success');
+        // AC-8.8: their messages of the last 24 h come back
+        await get().loadChannel();
+      } catch {
+        toast(CITY_TEXT.sendFailed, 'error');
+      }
+    },
+
+    setCard(id) {
+      set({ card: id });
+    },
+    setListOpen(open) {
+      set({ listOpen: open });
+    },
+    setBlockedOpen(open) {
+      set({ blockedOpen: open });
+    },
+    clearSendError() {
+      set({ sendError: null });
+    },
+
+    /** AC-4.8: nothing older than 24 h by the server clock; bubbles past their 5 s. */
+    prune() {
+      const s = get();
+      const serverNow = Date.now() + s.offset;
+      const messages = s.messages.filter((m) => serverNow - new Date(m.at).getTime() < DAY_MS);
+      const bubbles = Object.fromEntries(
+        Object.entries(s.bubbles).filter(([, b]) => b.until > Date.now()),
+      );
+      if (
+        messages.length !== s.messages.length ||
+        Object.keys(bubbles).length !== Object.keys(s.bubbles).length
+      )
+        set({ messages, bubbles });
+    },
+  };
+});

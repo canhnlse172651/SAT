@@ -10,6 +10,7 @@ import { statusOf, todayOf } from './class-status.js';
 import { CLASS_MODEL, type ClassDoc, MEMBER_MODEL, type MemberDoc } from './classes.model.js';
 import { logClass } from './classes.log.js';
 import { GamePurge } from '../game/game-purge.js';
+import { CityService } from '../city/city.service.js';
 import { ProfilePurge } from '../profile/figures.module.js';
 import {
   CLASS_EXAMS,
@@ -96,6 +97,7 @@ export class ClassStudentLinks implements StudentLinks {
     @Inject(CLASS_EXAMS) private readonly exams: ClassExams,
     private readonly profiles: ProfilePurge,
     private readonly game: GamePurge,
+    private readonly city: CityService,
   ) {}
 
   async classCounts(workspaceId: string, studentIds: readonly string[]) {
@@ -127,6 +129,8 @@ export class ClassStudentLinks implements StudentLinks {
     await this.profiles.purge(workspaceId, studentId);
     // 017 AC-11.5: wallet, coin transactions and runs go with the account.
     await this.game.purge(workspaceId, studentId);
+    // 020 AC-10.6: out of the city; messages, blocks and the rules acknowledgement go
+    await this.city.purge(workspaceId, studentId);
     if (active.length)
       await scoped(this.classes, workspaceId).updateMany(
         { _id: { $in: active.map((m) => m.classId) }, memberCount: { $gt: 0 } },
