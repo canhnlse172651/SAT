@@ -49,7 +49,7 @@ import {
   FOUNTAIN_R,
   seeded,
   type ItemPlan,
-} from './city-layout';
+} from '@sat/shared';
 import type { ItemId } from './village-items';
 
 /* ---------- palette ---------- */

@@ -62,7 +62,9 @@ import {
   SPAWN,
   WALK_EDGE,
   type WalkGrid,
-} from './city-layout';
+  WALK_SPEED,
+  FIGURE_SCALE,
+} from '@sat/shared';
 import type { ItemId, VillageItem } from './village-items';
 
 export interface Anchor {
@@ -147,10 +149,6 @@ const ITEM_RADIUS = 1.4;
 const LABEL_W = 150;
 const LABEL_H = 56;
 const SIDE_PAD = 16;
-/** Walking speed (map units / s): the plaza → the farthest door takes about 6.5 s (AC-12.7). */
-const SPEED = 4.6;
-/** The chibi drawn at this size (011 figures are 2.3 units tall). */
-const FIGURE_SCALE = 0.72;
 /** AC-13.1: the walking chibi stays this far (share of the window) from every edge. */
 const FOLLOW_MARGIN = 0.2;
 
@@ -556,7 +554,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   };
 
   const step = (dt: number) => {
-    let left = SPEED * dt;
+    let left = WALK_SPEED * dt;
     while (left > 0 && path.length) {
       const next = path[0];
       if (!next) break;

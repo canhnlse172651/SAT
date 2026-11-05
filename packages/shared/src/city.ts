@@ -1,5 +1,5 @@
 /**
- * The fixed plan of the S26 town (019 §7 "Bản đồ thành phố", V26-45) and its walkable surface (REQ-12) — pure data, no
+ * Module 019 / 020 (V26-45, V26-46): the fixed plan of the S26 town (019 §7 "Bản đồ thành phố", V26-45) and its walkable surface (REQ-12) — pure data, no
  * three.js, the same for every HV and workspace (AC-4.2). Map units: x to the east, z to the south (towards the viewer),
  * ground at y = 0.
  *
@@ -9,7 +9,11 @@
  * side of a street, front and door facing the street (+z), and zig-zag along the diagonal of the town so that they all
  * fit one view on a phone (AC-4.3).
  */
-import type { ItemId } from './village-items';
+import { z } from 'zod';
+
+/** The §7 buildings of S26, in §7 order (019 AC-4.2). */
+export const CITY_ITEM_IDS = ['runner', 'quiz', 'store', 'soon1', 'soon2', 'soon3'] as const;
+export type CityItemId = (typeof CITY_ITEM_IDS)[number];
 
 export const PITCH = 10;
 /** Half width of the carriageway / of the whole street (carriageway + sidewalks). */
@@ -47,7 +51,7 @@ const front = (x: number, street: number, w: number, d = 3): ItemPlan => ({
 });
 
 /** Fixed places of the §7 buildings (AC-4.2). */
-export const ITEM_PLANS: Record<ItemId, ItemPlan> = {
+export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   runner: front(-5, 10, 5),
   quiz: front(-5.5, 0, 4),
   store: front(5.5, 0, 4),
@@ -385,3 +389,257 @@ export function findPath(
   }
   return { points, length, grid: gScore[goal] ?? length };
 }
+
+/* ---------- walking, metres (019 AC-12.7, 020 §7) ---------- */
+
+/** Walking speed of every chibi (map units / s): the plaza → the farthest door takes about 6 s (019 AC-12.7). */
+export const WALK_SPEED = 4.6;
+/** The chibi is drawn at this scale of an 011 figure (2.3 units tall). */
+export const FIGURE_SCALE = 0.72;
+/** A map metre (020 §7) = the height of a standing chibi, in map units. */
+export const METRE = 2.3 * FIGURE_SCALE;
+/** Two chibis are "near" at 3 map metres or less (020 §7, AC-6.1). */
+export const NEAR_METRES = 3;
+export const NEAR_UNITS = NEAR_METRES * METRE;
+
+export interface CityPoint {
+  x: number;
+  z: number;
+}
+
+/** Where a walk along `path` (started `elapsedMs` ago at the walking speed) is now; heading 0 = towards +z. */
+export function positionAt(
+  path: readonly CityPoint[],
+  elapsedMs: number,
+): { x: number; z: number; walking: boolean; heading: number } {
+  const first = path[0] ?? SPAWN;
+  let left = (Math.max(0, elapsedMs) / 1000) * WALK_SPEED;
+  let heading = 0;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1] ?? first;
+    const b = path[i] ?? first;
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    if (len < 1e-9) continue;
+    heading = Math.atan2(b.x - a.x, b.z - a.z);
+    if (left < len || (left === len && i < path.length - 1)) {
+      const k = left / len;
+      return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, walking: true, heading };
+    }
+    left -= len;
+  }
+  const last = path[path.length - 1] ?? first;
+  return { x: last.x, z: last.z, walking: false, heading };
+}
+
+/* ---------- messages (020 REQ-5) ---------- */
+
+export const CITY_MESSAGE_MAX = 200;
+/** Speech bubbles show this many characters, then "…" (AC-7.3). */
+export const CITY_BUBBLE_MAX = 60;
+
+const segmenter = (): Intl.Segmenter | null =>
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? new Intl.Segmenter('vi', { granularity: 'grapheme' })
+    : null;
+
+/** Visible characters (§7 "Ký tự"): a letter with its marks, a Hanzi, an emoji count 1 each. */
+export function visibleLength(text: string): number {
+  const seg = segmenter();
+  if (!seg) return [...text.normalize('NFC')].length;
+  let n = 0;
+  for (const part of seg.segment(text)) if (part.segment) n++;
+  return n;
+}
+
+/** The first `max` visible characters of `text`. */
+export function clampVisible(text: string, max: number): string {
+  const seg = segmenter();
+  const parts = seg ? [...seg.segment(text)].map((s) => s.segment) : [...text];
+  return parts.length <= max ? text : parts.slice(0, max).join('');
+}
+
+/** A message as received: trimmed, 1 – 200 visible characters (AC-5.1, AC-5.2). */
+export const cityTextSchema = z
+  .string()
+  .max(CITY_MESSAGE_MAX * 16)
+  .transform((s) => s.trim())
+  .refine(
+    (s) => s.length > 0 && visibleLength(s) <= CITY_MESSAGE_MAX,
+    'Tin nhắn phải có từ 1 đến 200 ký tự.',
+  );
+
+/* ---------- requests (validated on the server — NFR-5) ---------- */
+
+const coord = z.number().finite().min(-60).max(60);
+const cid = z.string().min(1).max(64);
+/** Another player: a real HV (object id) or a dev bot (`bot-<n>`, dev / test only). */
+export const cityPlayerId = z.string().regex(/^([a-f0-9]{24}|bot-\d{1,4})$/i, 'Invalid id');
+
+export const cityStreamQuerySchema = z.strictObject({
+  /** One id per page load: the same tab reconnecting resumes, another tab takes over (AC-1.7). */
+  tab: z.string().min(1).max(64),
+  mode: z.enum(['3d', '2d']).default('3d'),
+  /** Where the HV's chibi stands (a door point on return, the plaza, or the spot on reconnect). */
+  x: z.coerce.number().finite().min(-60).max(60).optional(),
+  z: z.coerce.number().finite().min(-60).max(60).optional(),
+  /** "Dùng ở đây": take the city back from another tab or device. */
+  takeover: z.enum(['1']).optional(),
+});
+export type CityStreamQuery = z.infer<typeof cityStreamQuerySchema>;
+
+export const cityCidBodySchema = z.strictObject({ cid });
+export const cityMoveBodySchema = z.union([
+  z.strictObject({ cid, to: z.strictObject({ x: coord, z: coord }) }),
+  z.strictObject({ cid, stop: z.literal(true) }),
+]);
+export const cityTextBodySchema = z.strictObject({
+  cid,
+  text: z.string().max(CITY_MESSAGE_MAX * 16),
+});
+export const cityInviteBodySchema = z.strictObject({ cid, to: cityPlayerId });
+export const cityBlockBodySchema = z.strictObject({
+  userId: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id'),
+});
+
+/* ---------- what the server sends (events of GET /api/city/stream, REST answers) ---------- */
+
+export interface CityWalk {
+  path: CityPoint[];
+  /** Milliseconds since the walk started, at the moment the server sent it. */
+  elapsed: number;
+}
+
+export interface CityPlayer {
+  id: string;
+  name: string;
+  /** 011 figure code, or null = the default figure. */
+  figure: string | null;
+  mode: '3d' | '2d';
+  walk: CityWalk;
+  busy: boolean;
+}
+
+export interface CityChannelMessage {
+  id: string;
+  userId: string;
+  name: string;
+  text: string;
+  /** ISO time sent (server clock). */
+  at: string;
+}
+
+export interface CityBlock {
+  userId: string;
+  name: string;
+  at: string;
+}
+
+export interface CityMe {
+  rulesAccepted: boolean;
+  blocks: CityBlock[];
+}
+
+export type CityEvent =
+  | { type: 'hello'; cid: string; me: string; now: number; players: CityPlayer[]; you: CityPlayer }
+  | { type: 'tick'; now: number }
+  | { type: 'join'; player: CityPlayer }
+  | { type: 'leave'; id: string }
+  | { type: 'move'; id: string; walk: CityWalk }
+  | { type: 'busy'; id: string; busy: boolean }
+  | { type: 'channel'; message: CityChannelMessage }
+  | { type: 'purged'; userId: string }
+  | { type: 'invite'; inviteId: string; from: { id: string; name: string }; expiresIn: number }
+  | {
+      type: 'inviteClosed';
+      inviteId: string;
+      reason: 'declined' | 'expired' | 'cancelled';
+      /** Name of the other side (for "{Tên} đã từ chối lời mời."). */
+      name: string;
+    }
+  | { type: 'chatOpen'; chatId: string; with: { id: string; name: string } }
+  | { type: 'chatMessage'; chatId: string; from: string; text: string; at: string }
+  | { type: 'chatClosed'; chatId: string; name: string }
+  | { type: 'replaced' };
+
+export const CITY_ERROR_CODES = {
+  BUSY: 'CITY_BUSY',
+  LEFT: 'CITY_LEFT',
+  TOO_FAR: 'CITY_TOO_FAR',
+  RATE_LIMITED: 'CITY_RATE_LIMITED',
+  RULES: 'CITY_RULES',
+  MESSAGE_INVALID: 'CITY_MESSAGE_INVALID',
+  PARTNER_OFFLINE: 'CITY_PARTNER_OFFLINE',
+  REPLACED: 'CITY_REPLACED',
+  NOT_IN_CITY: 'CITY_NOT_IN_CITY',
+} as const;
+
+/* ---------- wording (020 §7, verbatim) ---------- */
+
+export const CITY_TEXT = {
+  online: (n: number): string => `Đang online: ${n}`,
+  replaced: 'Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác.',
+  useHere: 'Dùng ở đây',
+  chat: 'Trò chuyện',
+  goTo: 'Đi tới',
+  block: 'Chặn',
+  close: 'Đóng',
+  near: 'Ở gần',
+  busy: 'Đang bận',
+  playersTitle: 'Người chơi online',
+  nobody: 'Chưa có ai khác trong thành phố.',
+  leftCity: (name: string): string => `${name} đã rời thành phố.`,
+  channel: 'Kênh chung',
+  channelKept: 'Tin nhắn Kênh chung được giữ 24 giờ.',
+  placeholder: 'Nhập tin nhắn…',
+  counter: (n: number): string => `${n}/${CITY_MESSAGE_MAX}`,
+  send: 'Gửi',
+  blockedList: 'Danh sách chặn',
+  you: 'Bạn',
+  newMessages: 'Có tin nhắn mới',
+  many: '99+',
+  channelEmpty: 'Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!',
+  channelFailed: 'Không tải được Kênh chung.',
+  retry: 'Thử lại',
+  lengthRule: 'Tin nhắn phải có từ 1 đến 200 ký tự.',
+  filtered: 'Một số từ không phù hợp đã được thay bằng ***.',
+  tooFast: (s: number): string => `Bạn gửi tin nhắn quá nhanh. Vui lòng chờ ${s} giây.`,
+  sendFailed: 'Không gửi được tin nhắn. Vui lòng thử lại.',
+  waiting: (name: string): string => `Đang chờ ${name} đồng ý…`,
+  cancelInvite: 'Hủy lời mời',
+  declined: (name: string): string => `${name} đã từ chối lời mời.`,
+  expired: 'Lời mời đã hết hạn.',
+  busyTry: (name: string): string => `${name} đang bận. Hãy thử lại sau.`,
+  comeCloser: (name: string): string => `Hãy đến gần ${name} hơn để trò chuyện.`,
+  invited: (name: string): string => `${name} muốn trò chuyện với bạn.`,
+  accept: 'Đồng ý',
+  decline: 'Từ chối',
+  cancelled: 'Lời mời đã bị hủy.',
+  chatWith: (name: string): string => `Trò chuyện với ${name}`,
+  notKept: 'Cuộc trò chuyện này không được lưu lại.',
+  end: 'Kết thúc',
+  endConfirm: (name: string): string =>
+    `Kết thúc trò chuyện với ${name}? Tin nhắn sẽ không được lưu lại.`,
+  stay: 'Ở lại',
+  leftChat: (name: string): string => `${name} đã rời cuộc trò chuyện.`,
+  partnerOffline: (name: string): string => `${name} đang mất kết nối. Tin nhắn chưa được gửi.`,
+  blockConfirm: (name: string): string =>
+    `Chặn ${name}? Bạn sẽ không nhận lời mời trò chuyện và không thấy tin nhắn Kênh chung của người này nữa.`,
+  cancel: 'Hủy',
+  blocked: (name: string): string => `Đã chặn ${name}.`,
+  unblock: 'Bỏ chặn',
+  unblocked: (name: string): string => `Đã bỏ chặn ${name}.`,
+  noBlocks: 'Bạn chưa chặn ai.',
+  rulesTitle: 'Quy tắc trò chuyện',
+  rulesOk: 'Tôi đã hiểu',
+  lost: 'Mất kết nối. Đang kết nối lại…',
+  gaveUp: 'Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi.',
+} as const;
+
+/** "Quy tắc trò chuyện" (020 §7, AC-8.1), verbatim and in order. */
+export const CITY_RULES = [
+  'Hãy lịch sự và tôn trọng mọi người. Không dùng lời lẽ thô tục, xúc phạm hay quấy rối.',
+  'Không chia sẻ thông tin cá nhân như số điện thoại, địa chỉ, mật khẩu hay tài khoản mạng xã hội.',
+  'Tin nhắn Kênh chung được mọi học viên trong thành phố đọc và được giữ 24 giờ. Trò chuyện riêng không được lưu lại.',
+  'Từ ngữ không phù hợp sẽ tự động được thay bằng ***.',
+  'Bạn có thể chặn người làm phiền mình bất cứ lúc nào bằng nút "Chặn".',
+] as const;
