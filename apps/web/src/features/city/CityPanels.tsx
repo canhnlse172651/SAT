@@ -18,10 +18,13 @@ import {
 import { Button, ConfirmDialog, Icon } from '../../components';
 import { useCityStore } from './city-store';
 
+/** The device clock (rate-limit countdowns, "today"); read outside render. */
+const nowMs = () => Date.now();
+
 /** "HH:mm", with "dd/MM" before today (VN time, AC-4.3). */
-export function messageTime(at: string, offset: number): string {
+function messageTime(at: string, offset: number): string {
   const d = new Date(at);
-  const today = startOfVnDay(new Date(Date.now() + offset));
+  const today = startOfVnDay(new Date(nowMs() + offset));
   const time = formatVnTime(d);
   return d < today ? `${formatVnDate(d).slice(0, 5)} ${time}` : time;
 }
@@ -77,7 +80,7 @@ export function ChatInput({
   };
   const line = error
     ? error.until
-      ? CITY_TEXT.tooFast(Math.max(1, Math.ceil((error.until - Date.now()) / 1000)))
+      ? CITY_TEXT.tooFast(Math.max(1, Math.ceil((error.until - nowMs()) / 1000)))
       : error.text
     : null;
 

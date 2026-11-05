@@ -1,13 +1,13 @@
 /**
- * Module 019 / 020 (V26-45, V26-46): the fixed plan of the S26 town (019 §7 "Bản đồ thành phố", V26-45) and its walkable surface (REQ-12) — pure data, no
- * three.js, the same for every HV and workspace (AC-4.2). Map units: x to the east, z to the south (towards the viewer),
- * ground at y = 0.
+ * Module 019 / 020 (V26-45, V26-46, V26-47): the fixed plan of the S26 town (019 §7 "Bản đồ thành phố") and its walkable
+ * surface (REQ-12) — pure data, no three.js, the same for every HV and workspace (AC-4.2). Map units: x to the east, z to
+ * the south (towards the viewer), ground at y = 0.
  *
- * Streets run on a 10-unit grid; each street is a cobbled carriageway (half width 1.0) with a raised paved sidewalk on
- * both sides (to 1.9 from the centre line). The plaza is a cobbled disc at the crossing (0, 0) with a tiered fountain in
- * its middle; the park with its pond fills the block south-east of the plaza. The six buildings of §7 stand on the north
- * side of a street, front and door facing the street (+z), and zig-zag along the diagonal of the town so that they all
- * fit one view on a phone (AC-4.3).
+ * Streets run on a rectilinear grid; each street is a cobbled carriageway (half width 1.0) with a raised paved sidewalk on
+ * both sides (to 1.9 from the centre line). Two places are bigger than a block (V26-47): the **central park** covers the
+ * 2 × 2 blocks around (0, 0) — no street crosses it; the plaza with the tiered fountain is its centre and the start point —
+ * and the **Khu trò chơi** lot covers 2 blocks across the street north-east of it, with the five game buildings around a
+ * courtyard and an arched gate facing the park. The shop (Cửa hàng) stands on the same street just west of the lot.
  */
 import { z } from 'zod';
 
@@ -15,21 +15,49 @@ import { z } from 'zod';
 export const CITY_ITEM_IDS = ['runner', 'quiz', 'store', 'soon1', 'soon2', 'soon3'] as const;
 export type CityItemId = (typeof CITY_ITEM_IDS)[number];
 
-export const PITCH = 10;
 /** Half width of the carriageway / of the whole street (carriageway + sidewalks). */
 export const ROAD_HALF = 1.0;
 export const STREET_HALF = 1.9;
-/** Street centre lines of the whole drawn town, and of the walkable core. */
-export const STREETS = [-40, -30, -20, -10, 0, 10, 20, 30, 40] as const;
-export const WALK_STREETS = [-20, -10, 0, 10, 20] as const;
-export const TOWN_EDGE = 41.9;
-export const WALK_EDGE = 21.9;
+/** Centre lines of the north–south (x = …) and east–west (z = …) streets of the whole drawn town. */
+export const X_STREETS = [-40, -30, -20, -10, 0, 10, 20, 30, 40] as const;
+export const Z_STREETS = [-42, -32, -22, -10, 0, 10, 20, 30, 40] as const;
 
+export interface Rect {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+}
+
+/** The drawn town (outer sidewalk edges) and its walkable core (V26-45: the streets around the buildings). */
+export const TOWN: Rect = { x0: -41.9, x1: 41.9, z0: -43.9, z1: 41.9 };
+export const WALK: Rect = { x0: -21.9, x1: 21.9, z0: -23.9, z1: 21.9 };
+/** Half size of the square the walk grid covers (it contains `WALK`). */
+export const WALK_EDGE = 23.9;
+
+/** Street centre lines bounding the central park and the Khu trò chơi lot (V26-47): no street crosses them. */
+export const PARK_BLOCK: Rect = { x0: -10, x1: 10, z0: -10, z1: 10 };
+export const LOT_BLOCK: Rect = { x0: 0, x1: 20, z0: -22, z1: -10 };
+
+/** The park inside its sidewalks: ±PARK_IN around (0, 0). */
+export const PARK_IN = 10 - STREET_HALF;
 export const PLAZA = { x: 0, z: 0, r: 3.6 } as const;
 export const FOUNTAIN_R = 1.35;
-export const PARK = { x: 5, z: 5, pond: 1.25, ring: 2.05, path: 0.32 } as const;
+/** Park paths: four promenades (half width) to the entrances, a ring path, a path to the corner facing the lot. */
+export const PARK_PATHS = { promenade: 0.95, ring: 5.8, ringHalf: 0.42, diagonal: 0.62 } as const;
+/** The pond (south-east), crossed by the ring path on a wooden bridge; the gazebo (north-west). */
+export const POND = { x: 5, z: 5, r: 2.0 } as const;
+export const GAZEBO = { x: -5.6, z: -5.6, r: 1.25 } as const;
 /** Where the HV's chibi starts: the plaza, just south of the fountain, facing the viewer (AC-12.2). */
 export const SPAWN = { x: 0, z: 2.5 } as const;
+
+/** The Khu trò chơi lot inside its sidewalks, its gate (towards the park) and the carousel in the courtyard. */
+export const LOT: Rect = { x0: 1.9, x1: 18.1, z0: -20.1, z1: -11.9 };
+export const LOT_GATE = { x: 10, z: -11.9, half: 1.75 } as const;
+export const CAROUSEL = { x: 12.1, z: -14.4, r: 1.05 } as const;
+/** The courtyard (between the two front buildings) and the passage behind them (to the back row's doors). */
+export const LOT_COURT: Rect = { x0: 6.2, x1: 13.8, z0: -16.95, z1: -12.15 };
+export const LOT_PASSAGE: Rect = { x0: 2.1, x1: 17.9, z0: -16.95, z1: -14.75 };
 
 export interface ItemPlan {
   /** Centre of the footprint. */
@@ -38,10 +66,11 @@ export interface ItemPlan {
   /** Width (along x) and depth (along z). */
   w: number;
   d: number;
-  /** The point of the sidewalk right in front of the door (§7 "điểm trước cửa"). */
+  /** The walkable point right in front of the door (§7 "điểm trước cửa"). */
   door: { x: number; z: number };
 }
 
+/** A building on the north side of street `street`, front and door facing it (+z); door point on the sidewalk. */
 const front = (x: number, street: number, w: number, d = 3): ItemPlan => ({
   x,
   z: street - STREET_HALF - d / 2,
@@ -49,18 +78,26 @@ const front = (x: number, street: number, w: number, d = 3): ItemPlan => ({
   d,
   door: { x, z: street - (ROAD_HALF + STREET_HALF) / 2 },
 });
+/** A building on the back row of the lot, front and door facing the courtyard (+z). */
+const back = (x: number, w: number, doorX = x, d = 3): ItemPlan => ({
+  x,
+  z: LOT.z0 + d / 2,
+  w,
+  d,
+  door: { x: doorX, z: -16.5 },
+});
 
-/** Fixed places of the §7 buildings (AC-4.2). */
+/** Fixed places of the §7 buildings (AC-4.2, V26-47): the five games in the lot, the shop west of it. */
 export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
-  runner: front(-5, 10, 5),
-  quiz: front(-5.5, 0, 4),
-  store: front(5.5, 0, 4),
-  soon1: front(-15, 10, 4),
-  soon2: front(5, -10, 4),
-  soon3: front(15, -10, 4.4),
+  runner: back(10, 5, 9.15),
+  quiz: front(4, -10, 4, 2.6),
+  store: front(-5, -10, 4),
+  soon1: back(4.2, 3.6),
+  soon2: back(15.8, 3.8),
+  soon3: front(16, -10, 4, 2.6),
 };
 
-/** A circle that the chibi walks around (fountain, lamp posts, benches, planters). */
+/** A circle that the chibi walks around (fountain, lamp posts, benches, planters, the carousel). */
 export interface Obstacle {
   x: number;
   z: number;
@@ -79,6 +116,54 @@ export function seeded(seed: number): () => number {
   };
 }
 
+/* ---------- streets ---------- */
+
+export interface StreetSegment {
+  /** 'x' = a north–south street at x = at, from z = from to z = to; 'z' = an east–west street at z = at. */
+  axis: 'x' | 'z';
+  at: number;
+  from: number;
+  to: number;
+}
+
+const inside = (r: Rect, x: number, z: number) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
+
+/** Every street segment between two crossings, except the ones inside the park and the lot (V26-47). */
+export const STREET_SEGMENTS: readonly StreetSegment[] = (() => {
+  const out: StreetSegment[] = [];
+  const run = (axis: 'x' | 'z', lines: readonly number[], cross: readonly number[]) => {
+    for (const at of lines) {
+      let start: number | null = null;
+      for (let i = 0; i < cross.length - 1; i++) {
+        const a = cross[i] ?? 0;
+        const b = cross[i + 1] ?? 0;
+        const mid = (a + b) / 2;
+        const [x, z] = axis === 'x' ? [at, mid] : [mid, at];
+        const cut = inside(PARK_BLOCK, x, z) || inside(LOT_BLOCK, x, z);
+        if (!cut && start === null) start = a;
+        if (cut && start !== null) {
+          out.push({ axis, at, from: start, to: a });
+          start = null;
+        }
+      }
+      if (start !== null) out.push({ axis, at, from: start, to: cross[cross.length - 1] ?? 0 });
+    }
+  };
+  run('x', X_STREETS, Z_STREETS);
+  run('z', Z_STREETS, X_STREETS);
+  return out;
+})();
+
+const onSegment = (s: StreetSegment, x: number, z: number, half = STREET_HALF): boolean => {
+  const [across, along] = s.axis === 'x' ? [x - s.at, z] : [z - s.at, x];
+  return Math.abs(across) <= half && along >= s.from - STREET_HALF && along <= s.to + STREET_HALF;
+};
+
+/** True when (x, z) lies on the cobbles or a sidewalk of any street of the town. */
+export function onStreet(x: number, z: number): boolean {
+  return STREET_SEGMENTS.some((s) => onSegment(s, x, z));
+}
+
 /* ---------- street furniture of the core (drawn by city-art, avoided by the walk) ---------- */
 
 export interface Furniture {
@@ -89,33 +174,42 @@ export interface Furniture {
   ry: number;
 }
 
-/** Lamps, benches and tree planters of the walkable core, on the outer edge of the sidewalks or the plaza rim. */
+const within = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+
+/** Lamps, benches and tree planters of the walkable core: on the kerb edge of the sidewalks and around the plaza. */
 export const FURNITURE: readonly Furniture[] = (() => {
   const out: Furniture[] = [];
   const edge = ROAD_HALF + 0.17;
-  // lamps every half block on alternate sides of every core street, never at a crossing or a door
-  const doors = Object.values(ITEM_PLANS).map((p) => p.door);
-  const nearDoor = (x: number, z: number) => doors.some((d) => Math.hypot(d.x - x, d.z - z) < 1.2);
-  for (const s of WALK_STREETS) {
-    for (let k = -2; k < 2; k++) {
-      for (const half of [0, 1]) {
-        const along = k * PITCH + 2.5 + half * 5;
-        const side = (k + half) % 2 === 0 ? -1 : 1;
-        const kind: Furniture['kind'] = (k + half + s / 10) % 3 === 0 ? 'planter' : 'lamp';
-        const rx = along;
-        const rz = s + side * edge;
-        if (Math.hypot(rx, rz) > PLAZA.r + 0.6 && !nearDoor(rx, rz))
-          out.push({ kind, x: rx, z: rz, ry: 0 });
-        const cx = s + side * edge;
-        const cz = along;
-        if (Math.hypot(cx, cz) > PLAZA.r + 0.6 && !nearDoor(cx, cz))
-          out.push({ kind: kind === 'lamp' ? 'planter' : 'lamp', x: cx, z: cz, ry: 0 });
-      }
+  const keep = [
+    ...Object.values(ITEM_PLANS).map((p) => p.door),
+    { x: LOT_GATE.x, z: LOT_GATE.z + 0.5 },
+    // the park's entrances, outside on its sidewalk
+    { x: 0, z: -PARK_IN - 0.5 },
+    { x: 0, z: PARK_IN + 0.5 },
+    { x: -PARK_IN - 0.5, z: 0 },
+    { x: PARK_IN + 0.5, z: 0 },
+    { x: PARK_IN + 0.5, z: -PARK_IN - 0.5 },
+  ];
+  const clear = (x: number, z: number) => keep.every((d) => Math.hypot(d.x - x, d.z - z) > 1.6);
+  const crossings = (s: StreetSegment) => (s.axis === 'x' ? Z_STREETS : X_STREETS);
+  let n = 0;
+  for (const s of STREET_SEGMENTS) {
+    const mid = (s.from + s.to) / 2;
+    const [mx, mz] = s.axis === 'x' ? [s.at, mid] : [mid, s.at];
+    if (!within(WALK, mx, mz)) continue;
+    for (let along = s.from + 2.5; along <= s.to - 2.5 + 1e-6; along += 5) {
+      if (crossings(s).some((c) => Math.abs(c - along) < 2.6)) continue;
+      const side = n % 2 ? 1 : -1;
+      const kind: Furniture['kind'] = n % 3 === 1 ? 'planter' : 'lamp';
+      n += 1;
+      const [x, z] = s.axis === 'x' ? [s.at + side * edge, along] : [along, s.at + side * edge];
+      if (within(WALK, x, z) && clear(x, z)) out.push({ kind, x, z, ry: 0 });
     }
   }
-  // the plaza: on each diagonal a bench facing the fountain with a lamp behind it
+  // the plaza: on three diagonals a bench facing the fountain with a lamp behind it (the fourth is the path to the lot)
   for (let i = 0; i < 4; i++) {
     const a = Math.PI / 4 + (i * Math.PI) / 2;
+    if (Math.cos(a) > 0 && Math.sin(a) < 0) continue;
     out.push({ kind: 'lamp', x: Math.cos(a) * 3.45, z: Math.sin(a) * 3.45, ry: 0 });
     out.push({
       kind: 'bench',
@@ -130,6 +224,7 @@ export const FURNITURE: readonly Furniture[] = (() => {
 /** The decorative obstacles the chibi walks around (AC-12.4). */
 export const OBSTACLES: readonly Obstacle[] = [
   { x: PLAZA.x, z: PLAZA.z, r: FOUNTAIN_R + 0.12 },
+  { x: CAROUSEL.x, z: CAROUSEL.z, r: CAROUSEL.r + 0.1 },
   ...FURNITURE.map((f) => ({
     x: f.x,
     z: f.z,
@@ -143,24 +238,45 @@ export const OBSTACLES: readonly Obstacle[] = [
 export const CELL = 0.2;
 export const CHIBI_RADIUS = 0.22;
 
-/** True when (x, z) lies on a surface of the walkable core, before keeping clear of obstacles and edges. */
-export function onWalkSurface(x: number, z: number): boolean {
-  if (Math.abs(x) > WALK_EDGE || Math.abs(z) > WALK_EDGE) return false;
-  for (const s of WALK_STREETS) {
-    if (Math.abs(z - s) <= STREET_HALF || Math.abs(x - s) <= STREET_HALF) return true;
-  }
-  if (Math.hypot(x - PLAZA.x, z - PLAZA.z) <= PLAZA.r) return true;
-  // park: a paved ring around the pond and three paths out to the plaza and the two streets
-  const px = x - PARK.x;
-  const pz = z - PARK.z;
-  const r = Math.hypot(px, pz);
-  if (Math.abs(r - PARK.ring) <= PARK.path) return true;
-  const w = PARK.path;
-  if (r >= PARK.ring && Math.abs(px - pz) <= w * Math.SQRT2 && px + pz < 0 && px + pz > -9) return true; // to the plaza
-  if (Math.abs(px) <= w && pz >= PARK.ring && pz <= 4) return true; // south, street z = 10
-  if (Math.abs(pz) <= w && px >= PARK.ring && px <= 4) return true; // east, street x = 10
+/** True when (x, z) is on one of the park's paved paths or the plaza (the bridge is part of the ring path). */
+export function onParkPath(x: number, z: number): boolean {
+  if (Math.abs(x) > PARK_IN || Math.abs(z) > PARK_IN) return false;
+  const r = Math.hypot(x - PLAZA.x, z - PLAZA.z);
+  if (r <= PLAZA.r) return true;
+  const P = PARK_PATHS;
+  if (Math.abs(x) <= P.promenade || Math.abs(z) <= P.promenade) return true;
+  if (Math.abs(r - P.ring) <= P.ringHalf) return true;
+  // the path to the corner facing the lot (north-east), and the short spur to the gazebo's steps (north-west)
+  if (x > 0 && z < 0 && Math.abs(x + z) <= P.diagonal * Math.SQRT2) return true;
+  if (
+    x < 0 &&
+    z < 0 &&
+    Math.abs(x - z) <= 0.5 * Math.SQRT2 &&
+    r >= P.ring - P.ringHalf &&
+    r <= Math.hypot(GAZEBO.x, GAZEBO.z) - GAZEBO.r + 0.1
+  )
+    return true;
   return false;
 }
+
+/** True when (x, z) is on the paving of the Khu trò chơi lot: courtyard, the passage behind the front buildings, gate. */
+export function onLotPaving(x: number, z: number): boolean {
+  if (within(LOT_COURT, x, z) || within(LOT_PASSAGE, x, z)) return true;
+  return Math.abs(x - LOT_GATE.x) <= LOT_GATE.half && z >= LOT_COURT.z1 - 0.1 && z <= LOT.z1 + 0.05;
+}
+
+/** True when (x, z) lies on a surface of the walkable core, before keeping clear of obstacles and edges. */
+export function onWalkSurface(x: number, z: number): boolean {
+  if (!within(WALK, x, z)) return false;
+  return onStreet(x, z) || onParkPath(x, z) || onLotPaving(x, z);
+}
+
+/** @deprecated V26-45 names, kept until the web town moves to the V26-47 plan (T024). */
+export const PITCH = 10;
+export const STREETS = X_STREETS;
+export const WALK_STREETS = [-20, -10, 0, 10, 20] as const;
+export const TOWN_EDGE = TOWN.x1;
+export const PARK = { x: POND.x, z: POND.z, pond: POND.r, ring: POND.r + 0.05, path: 0.32 } as const;
 
 export interface WalkGrid {
   /** Cells per side; cell (i, j) covers x = -WALK_EDGE + i * CELL … */

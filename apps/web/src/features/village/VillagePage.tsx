@@ -58,8 +58,8 @@ export function VillagePage() {
   // 020: the online city layer over the map (other HVs, chat) — it draws through the scene handle
   const [scene, setScene] = useState<VillageHandle | null>(null);
   const [citySlot, setCitySlot] = useState<HTMLElement | null>(null);
-  const cityBridge = useRef<CityBridge>({});
-  const [figureNote, setFigureNote] = useState(false);
+  const cityBridge = useRef<CityBridge>(null);
+  const [figureNoteDone, setFigureNoteDone] = useState(false);
   const [soon, setSoon] = useState<{ id: ItemId; x: number; y: number; at: number } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -86,10 +86,11 @@ export function VillagePage() {
     [figureKnown, home],
   );
   const figureFailed = status === 'error' && home === null;
+  // the note shows for FIGURE_NOTE_MS once the figure has failed to load
+  const figureNote = figureFailed && !figureNoteDone;
   useEffect(() => {
     if (!figureFailed) return;
-    setFigureNote(true);
-    const timer = window.setTimeout(() => setFigureNote(false), FIGURE_NOTE_MS);
+    const timer = window.setTimeout(() => setFigureNoteDone(true), FIGURE_NOTE_MS);
     return () => window.clearTimeout(timer);
   }, [figureFailed]);
 
@@ -182,9 +183,9 @@ export function VillagePage() {
           onFail={() => setHas3d(false)}
           onScene={() => undefined}
           onHandle={setScene}
-          onWalk={(to) => cityBridge.current.walk?.(to)}
-          onOthers={(view) => cityBridge.current.others?.(view)}
-          onOtherTap={(id) => cityBridge.current.otherTap?.(id)}
+          onWalk={(to) => cityBridge.current?.walk?.(to)}
+          onOthers={(view) => cityBridge.current?.others?.(view)}
+          onOtherTap={(id) => cityBridge.current?.otherTap?.(id)}
         />
       ) : null}
       <header ref={bar} className="village-bar">
@@ -259,7 +260,7 @@ export function VillagePage() {
         start={focusItem}
         scene={has3d ? scene : null}
         barSlot={citySlot}
-        bridge={cityBridge}
+        ref={cityBridge}
       />
       <CoinHistorySheet open={history} onClose={() => setHistory(false)} />
     </div>

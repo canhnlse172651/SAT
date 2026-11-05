@@ -10,7 +10,15 @@ import {
   drawableOf,
   positionAt,
 } from '@sat/shared';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { ConfirmDialog } from '../../components';
 import type { OthersView, VillageHandle } from '../village/city-scene';
@@ -43,6 +51,8 @@ const FLOATING_CHATS = 3;
 const NAME_MAX = 24;
 const WIDE = 1024;
 
+/** The clock of the walks (liveness, not business time). */
+const clockNow = () => performance.now();
 const where = (p: OtherPlayer, now: number) =>
   positionAt(p.walk.path, p.walk.elapsed + (now - p.receivedAt));
 const short = (name: string) => (name.length > NAME_MAX ? `${name.slice(0, NAME_MAX)}…` : name);
@@ -58,7 +68,7 @@ export function CityLayer({
   start,
   scene,
   barSlot,
-  bridge,
+  ref,
 }: {
   mode: '3d' | '2d';
   active: boolean;
@@ -66,7 +76,8 @@ export function CityLayer({
   start: ItemId | null;
   scene: VillageHandle | null;
   barSlot: HTMLElement | null;
-  bridge: { current: CityBridge };
+  /** What the map calls: own walks, the other HVs' screen anchors, taps on them. */
+  ref?: Ref<CityBridge>;
 }) {
   const status = useCityStore((s) => s.status);
   const players = useCityStore((s) => s.players);
@@ -162,13 +173,15 @@ export function CityLayer({
     }
   }, []);
 
-  useEffect(() => {
-    bridge.current = {
+  useImperativeHandle(
+    ref,
+    () => ({
       walk: (to) => conn.current?.walk(to),
       others: onOthers,
       otherTap: (id) => setCard(id),
-    };
-  }, [bridge, onOthers, setCard]);
+    }),
+    [onOthers, setCard],
+  );
 
   /* ---------- "near" (§7: ≤ 3 map metres), checked 4 × a second ---------- */
   useEffect(() => {
@@ -215,7 +228,7 @@ export function CityLayer({
     onGo: (p) => {
       setCard(null);
       setListOpen(false);
-      const at = where(p, performance.now());
+      const at = where(p, clockNow());
       sceneRef.current?.walkToWorld(at.x, at.z);
     },
     onBlock: (id, name) => setConfirmBlock({ id, name }),

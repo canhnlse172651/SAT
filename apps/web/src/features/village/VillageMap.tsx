@@ -71,13 +71,38 @@ export function VillageMap({
   const still = reduced || slow;
   const gesture = useRef({ moved: false, x: 0, y: 0, lastX: 0, lastY: 0, pinch: 0 });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const live = useRef({ onSelect, busy, onFail, onScene, still, insets, focusItem, onHandle, onWalk, onOthers, onOtherTap });
+  const live = useRef({
+    onSelect,
+    busy,
+    onFail,
+    onScene,
+    still,
+    insets,
+    focusItem,
+    onHandle,
+    onWalk,
+    onOthers,
+    onOtherTap,
+  });
   useEffect(() => {
-    live.current = { onSelect, busy, onFail, onScene, still, insets, focusItem, onHandle, onWalk, onOthers, onOtherTap };
+    live.current = {
+      onSelect,
+      busy,
+      onFail,
+      onScene,
+      still,
+      insets,
+      focusItem,
+      onHandle,
+      onWalk,
+      onOthers,
+      onOtherTap,
+    };
   });
 
   // QA state on the root: written without re-rendering
   const qa = useRef({ scene: 'loading' as MapScene, view: null as VillageViewState | null });
+  const highlightRef = useRef<ItemId | null>(null);
   const writeQa = () => {
     const h = handle.current;
     const city = h?.qa();
@@ -92,7 +117,6 @@ export function VillageMap({
       }),
     );
   };
-  const highlightRef = useRef<ItemId | null>(null);
 
   const select = (item: VillageItem) => {
     if (live.current.busy) return;
@@ -156,7 +180,6 @@ export function VillageMap({
       handle.current = null;
     };
     // mounted once; motion, figure and highlight are switched below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

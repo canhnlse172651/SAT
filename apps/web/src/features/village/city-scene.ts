@@ -516,7 +516,6 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   /* ---------- walking ---------- */
   let path: { x: number; z: number }[] = [];
   let pathInfo: { length: number; grid: number } | null = null;
-  let leg = 0;
   let walking = false;
   let pending: ItemId | null = null;
   let goal: { x: number; z: number } | null = null;
@@ -568,7 +567,6 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     targetMarker.position.set(to.x, 0.1, to.z);
     targetMarker.visible = !item;
     path = found.points.slice(1);
-    leg = 0;
     if (!moving) {
       // reduced motion / slow device: at the target at once, no walking glide (AC-11.5)
       player.position.set(to.x, 0.08, to.z);
@@ -603,7 +601,6 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         player.position.z = next.z;
         left -= dist;
         path.shift();
-        leg++;
       } else {
         player.position.x += (dx / dist) * left;
         player.position.z += (dz / dist) * left;
