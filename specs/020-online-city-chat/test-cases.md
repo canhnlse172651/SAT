@@ -50,6 +50,20 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   - Từ 1024 px hai bảng xếp thành cột 380 px ở mép trái (chat ở trên "Kênh chung"); bản đồ 019 được căn vào phần còn lại.
   - Các ca đo thời gian / khung hình chạy Chromium có GPU (`--use-angle=d3d11 --ignore-gpu-blocklist` trên Windows).
 
+- **Đã xây V26-48 (2026-11-05, khung chat trong suốt, bản đồ rộng hơn):** lớp 020 có `data-mode="3d|2d"` trên `.city-layer`;
+  chỉ bản 3D có kiểu kính. Các khung: `.city-panel` ("Kênh chung", trò chuyện riêng), `.city-channel-toggle` (nút thu gọn, chữ
+  nằm trong `.city-channel-toggle__face`), `.city-float--waiting` (dòng chờ, chữ trong `span`), và hộp thoại
+  `.overlay__panel.city-card` / `.city-players` / `.city-invite` (render ngoài `.city-layer`, không còn lớp phủ tối). Nền khung
+  `rgba(232, 245, 255, 0.36)` + `backdrop-filter: blur(12px) saturate(1.25)`, bán kính 18 px; nền riêng của chữ / ô nhập / nút
+  `rgba(255, 255, 255, 0.9)` (thanh tiêu đề `.city-panel__head`, mỗi `.city-message`, `.city-input`, `.city-list__row`,
+  `.city-card__body`, `.overlay__head` / `.overlay__foot`); viền ô nhập `#7d7565`. Chế độ đặc (AC-12.3): CDP
+  `Emulation.setEmulatedMedia` với `features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }]` (hoặc
+  `prefers-contrast: more`, `forced-colors: active`) → nền `rgba(250, 252, 255, 0.97)`, không làm nhòe. Ô nhập có placeholder
+  "Nhập tin nhắn…" (dấu ba chấm một ký tự). Mặt đi được của server nay là cả bản đồ tới bìa rừng (bot xuất hiện khắp bản đồ).
+  Ở mức nhỏ nhất của 019 (dưới 14 px / mét bản đồ) HV khác được vẽ thành "quân cờ" màu trang phục / màu tóc, tên và chạm như
+  cũ. NFR-3 (đo của phiên dựng, Chromium có GPU, CPU chậm 4 ×, 99 bot): mức nhỏ nhất ~30 khung hình/giây trung bình (p5 20);
+  mức 50 % 19 – 27 (p5 10 – 12, ~1.000 lệnh vẽ với ~20 nhân vật đầy đủ trong khung) — cần đo trên điện thoại tham chiếu (TC-077).
+
 ## Danh sách test case
 
 | TC | AC / NFR | Loại | Vai trò | Tiền điều kiện | Các bước | Kết quả mong đợi | Màn hình | Script | Trạng thái |

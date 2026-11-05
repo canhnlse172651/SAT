@@ -260,7 +260,7 @@ it with a plain "Bỏ qua" chip after the "Sai" words.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description. (019 replaces S22 by S26; the entry is now the "AI là triệu phú" building on the map.)
 
-### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45; park, lot and house styles V26-47, 2026-11-05)
+### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45; park, lot and house styles V26-47; forest edge, zoom levels, "Chỉ đường" V26-48, 2026-11-05)
 
 HV tab "Giải trí" (folded-map icon `map`) right after "Tự học". **S26** is full window (focus mode, no cart icon), a WebGL
 canvas cleared to `--city-sky`, drawn at the device pixel ratio (≤ 2) with antialiasing and soft shadows: an orthographic
@@ -287,8 +287,12 @@ town house with a steep street gable and iron balconies; flat-roof house with a 
 house with a round corner tower and cone roof; `--city-brick` shop house with an awning and a sign; half-timbered house
 (`--city-timber` posts and braces); villa with a four-column portico and pediment under a hip roof; mansard house with
 dormers — walls `--city-wall-1…7`, roofs `--city-roof-1…5`, white-framed `--city-glass` windows, `--city-door` doors
-with a step, chimneys; back-yard lawns and trees, some garden blocks, a meadow with round trees and conifers around the
-town. Black lamps with a glowing `--city-lamp` lantern and tree planters line the sidewalks. The five games stand in the
+with a step, chimneys; back-yard lawns and trees, some garden blocks. **Around the town** (V26-48) a `--city-grass-2`
+meadow (≥ 6 map metres) with scattered round trees and conifers, then the **forest belt** (≥ 4 map metres): dense cheap
+conifers (two stacked six-sided cones in `--city-pine` / `--city-hedge`) and round crowns in `--city-leaf-2` /
+`--city-hedge`, thinning out over a dark `--city-pine` forest floor that reaches every window corner at the smallest
+zoom. Houses, trees, beds, hedges, fences and furniture come from the shared town plan (`@sat/shared` `TOWN_DECOR`) — the
+same plan the walk keeps clear of. Black lamps with a glowing `--city-lamp` lantern and tree planters line the sidewalks. The five games stand in the
 lot — back row facing the courtyard: an ochre house with a purple roof and turret ("Sắp ra mắt"), the runner's white
 sports hall with a blue barrel roof, a red entrance arch, flags and a red running track, a building under construction
 with scaffolding and a crane ("Sắp ra mắt"); front corners facing the street: the navy AI là triệu phú studio (cyan
@@ -299,18 +303,29 @@ red tiled roof, striped awning, a display window with outfits and a round gold c
 **The HV's chibi** (011 figure at 0.72 ×) stands on the plaza (or at the door it came back to) with a `--city-ring` ring
 and a soft round shadow under its feet and a small `--city-ring` arrow above its head; where a house hides it, a flat
 `--city-ring` silhouette shows through. A tap shows a pulsing `--city-marker` ring at the target and the chibi trots there
-(run pose, 4.6 units / s) along the streets; a tap on a building lights its `--city-glow` ring while the chibi walks to
-the door, turns to it, then the building acts. Each building's **floating name** is a DOM pill button over its top
+(run pose, 4.6 units / s) over the ground — streets, lawns, yards, the meadow up to the forest edge (V26-48), never
+through houses, trees, beds, hedges, water or furniture; a tap on a building lights its `--city-glow` ring while the
+chibi walks to the door, turns to it, then the building acts. Each building's **floating name** is a DOM pill button over its top
 (`--surface`, 2 px `--border-strong`, 14 px bold, ≥ 44 px, a small tail; lock icon and `--text-2` on "Sắp ra mắt"; a
 `--warn-soft` "Đang chơi dở" chip) — these pills, in §7 order, are the keyboard / screen-reader list (arrows move, Enter /
 Space act at once, no walk). Names never overlap (AC-4.6): taken in §7 order, a name that would touch an earlier one
-is raised just above it with a 2 px `--border-strong` stem down to its building (lower z-index the higher it goes), and the
-initial view leaves room for the raised names under the bar — on phones the lot's names form a tidy column. Bar over the map: white "Quay lại" and title pill left; balance pill "{n} xu" and outline
-"Lịch sử xu" right (stacked on phones; the fit keeps the town below the bar's measured height). Bottom right: round 48 px
-"Phóng to" / "Thu nhỏ" / "Về nhân vật" (user icon). "Sắp ra mắt" line and the default-figure line: an `--ink` toast.
+is raised just above it with a 2 px `--border-strong` stem down to its building (lower z-index the higher it goes); the
+names live in their own layer under the bar and the map buttons, so a name never covers them. **Zoom** (V26-48): 0 % =
+the whole map with 2 m of forest on every side in the part of the window under the bar (beside a docked 020 column),
+100 % = 9 map metres across its shorter side, linear in px per metre; S26 opens at 50 % with the chibi in the middle and
+the camera follows the walking chibi at every zoom above 0 % (a drag stops it until "Về nhân vật" or a new target); the
+view centre may be dragged anywhere up to the forest edge. Bar over the map: white "Quay lại" and title pill left;
+balance pill "{n} xu" and outline "Lịch sử xu" right (stacked on phones). Bottom right: a white **"Chỉ đường"** pill
+(map icon + bold label, 48 px, `--brand-soft` / `--brand` edge while open) above the round 48 px "Phóng to" / "Thu nhỏ"
+/ "Về nhân vật" (user icon). **The "Chỉ đường" panel** (V26-48): white, `--r-lg`, `--shadow-pop`, ≤ 360 px wide, opening
+beside the map buttons with its bottom on theirs (> 430 px) or as a bottom sheet up to 60 % of the height (≤ 430 px);
+head "Chỉ đường" + ghost "Đóng"; ten rows (≥ 44 px): bold name (lock icon on "Sắp ra mắt", `--warn-soft` "Đang chơi
+dở" chip) over a `--text-2` description, `--surface-2` on hover, a 3 px focus ring inset. Choosing a row closes the
+panel and the chibi walks there under the target marker (a building's ring glows); at a door it only turns to it.
+"Sắp ra mắt" line and the default-figure line: an `--ink` toast.
 Loading screen: full-window `--city-sky`, a 56 px `--brand` spinner and "Đang tải {tên}…"; failure line with "Thử lại" /
 "Quay lại bản đồ". 2D: the same bar, a `--warn-soft` note and a grid of white cards (small SVG of the building, name,
-description) on a sky → grass gradient — no chibi, no "Về nhân vật".
+description) on a sky → grass gradient — no chibi, no "Về nhân vật", no "Chỉ đường".
 
 **Online layer (020, V26-46).** Other HVs walk the same streets as their own 011 figure (run pose while walking, standing
 still otherwise, a soft round shadow, no ring); over each head a small `--surface` name pill (12 px bold, cut at 24
@@ -325,6 +340,18 @@ when scrolled up; the input row with "Gửi" and the `{n}/200` counter, refusals
 alert dialog ("Đồng ý" focused); the inviter's "Đang chờ … đồng ý…" + "Hủy lời mời" and the "Quy tắc trò chuyện" box
 (5 numbered rules, "Tôi đã hiểu", non-modal so "Quay lại" stays usable) float over the map; connection lines are an
 `--ink` toast under the bar ("Thử lại", "Dùng ở đây").
+
+**Glass chat panels (020, V26-48).** On the 3D map "Kênh chung" (open, and the rim of its collapsed pill), the private
+chat, "Người chơi online", the player card, the invitation box and the waiting line are transparent "water bubbles": a
+`--glass-panel` tint (36 %) over the map blurred by `--glass-blur`, `--glass-radius` (18 px) corners, a `--glass-rim`
+edge and a soft sheen from the top left; every readable thing sits on its own `--glass-back` (90 %) backing — the head
+bar, each message as a bubble (one's own indented), the note lines as pills, the input row (field edge `--glass-edge`),
+list rows and the card body, the head and foot of the dialogs, the pill's face. The city dialogs keep the map in view (no
+dark veil). Without blur support the tint is `--glass-panel-noblur` (62 %); with reduced transparency, more contrast
+or forced colours `--glass-solid` (97 %), same layout. The rules box, the block list, confirmations, the connection line,
+speech bubbles and the whole 2D layer stay solid. **Far tokens** (V26-48): when a chibi is drawn under 14 px per map
+metre (the smallest zooms) the other HVs are small tokens — a body in their outfit colour, a ball in their hair / hat
+colour — with their name pills as before.
 
 **S27** (full window): phones — the figure on top (40 dvh, 30 dvh when ≤ 700 px tall), the panel below with "Vào chơi"
 sticky at its bottom; from 1024 px two equal columns. Figure side: the HV's chibi (017 `ChibiStage`, idle, no paper card)

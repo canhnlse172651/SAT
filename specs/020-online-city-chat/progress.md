@@ -38,3 +38,30 @@
   - One API process holds the city (ADR-0013); several processes need a shared bus — to record in ADR-0003.
   - 011 spec wording about who sees a figure (AC-18.1, AC-16.1, AC-17.2) is behind 020 (spec §10).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts
+
+## Handoff 2026-11-05 (2) — /module 020, V26-48 (implementer)
+
+- Status: 020 implementing, 18/18 tasks   Branch: develop
+- Done this session: spec change V26-48 (glass chat panels REQ-12, the larger walk surface of 019, NFR-3 at the smallest
+  zoom) re-approved by canh → plan / tasks T015 – T018 / test-cases 87 TC (78 / 78 AC; TC-084 – TC-087 new) (ce9815a), then
+  - T015 (test-first, 8d31309): `--glass-*` tokens (panel 36 %, no-blur 62 %, backing 90 %, solid 97 %, rim, edge, blur 12 px,
+    radius 18 px); tests check the AC-12.1 – AC-12.3 ranges and text / edge contrast over the backing whatever lies behind.
+  - T016 (9cbd039): glass "water bubble" panels in 3D ("Kênh chung" + its pill, private chat, players list, card, invitation,
+    waiting line) with frosted backings for every readable thing, no dark veil behind city dialogs, no-blur and solid fallbacks;
+    `.city-layer[data-mode]`.
+  - T017 (f0a2ada): far tokens under 14 px per map metre (two instanced meshes for every other HV), trot only for full figures
+    near the window, walks reach the scene without a React render, cached tag writes, `calls` in `[data-village]`. The server
+    already used the shared grid: no API change; bots now spread over the whole map.
+  - T018 DESIGN.md (glass panels, far tokens), "Đã xây V26-48" notes in test-cases.md.
+- Evidence (this session): `tokens.test.ts` 15 / 15; computed styles on the hermetic server: panel `rgba(232,245,255,0.36)` +
+  `blur(12px) saturate(1.25)`, radius 18 px, backings 0.9; reduced transparency → 0.97, no blur; a press / drag on the
+  transparent part of "Kênh chung" leaves `goal` and `target` unchanged (AC-12.4). Regression scripts: two browsers 1280 / 390,
+  connection-loss / second tab / lock, API — all pass. NFR-3 (Chromium + GPU, 4 × CPU throttle, 99 wandering bots): smallest
+  zoom 29 – 33 fps average, p5 20 (was ~7 before the tokens); 50 % 19 – 27 fps average, p5 10 – 12, ~1 000 draw calls with ~20
+  full figures in view (each 011 figure is ~33 draw calls).
+- Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: NFR-3 at 50 % with many HVs in view is at risk on a mid-range phone — measure on the reference phone
+  (TC-077); if it misses, merge each other HV's figure parts per material (touches 011's `features/chibi/figure.ts`) or draw
+  far-ish figures as tokens from a higher px threshold (a spec decision: AC-1.2 shows figures as worn). One API process holds
+  the city (ADR-0013).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts packages/shared/src/city.test.ts

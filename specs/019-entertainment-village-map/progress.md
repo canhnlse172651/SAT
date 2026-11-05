@@ -104,3 +104,40 @@
 - Blockers / questions: AC-3.1 still waits for 012's S13 (TC-010 "Bị chặn"). On 360×640 the initial view is smaller than before
   (the five names of the lot need a column); zoom brings the buildings back.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-11-05 (4) — /module 019, V26-48 (implementer)
+
+- Status: 019 implementing, 31/31 tasks   Branch: develop
+- Done this session: user feedback (camera did not follow, the HV could not reach the whole map; a "Chỉ đường" button;
+  then: walk anywhere up to a forest edge, open at zoom 50 %, glass chat panels for 020) → spec change V26-48 by the
+  product-analyst (7599599, d192ce6), re-approved by canh → plan / tasks T027 – T031 / test-cases 90 TC (80 / 80 AC;
+  TC-079 – TC-090 new, 17 reworded) (ce9815a), then
+  - T027 (test-first, `@sat/shared` `city.ts`, 21bbeef): `MAP` = town + 10.5-unit meadow (forest edge), `FOREST_DEPTH` 7.5;
+    the town's blocking decoration (210 houses, gardens, 176 trees, beds, hedges, lot fence, pillars, furniture) moved to
+    `TOWN_DECOR`; `BLOCKERS`; the walk grid rasterises MAP minus blockers grown by the chibi radius (pond open on the bridge
+    deck) and keeps what the start reaches (enclosed yards drop out) — 544² cells, built in ~37 ms; exact cell traversal for
+    line of sight, reused search buffers, weighted A* (1.1, keeps ≤ 1.2 × shortest), forward string pulling — the farthest
+    walk of the map is found in ~12 ms (desktop); `DESTINATION_IDS` / `destinationPoint`. 25 / 25 city tests.
+  - T028 (35ec474): the town drawn from `TOWN_DECOR`, meadow, dense forest belt thinning over a dark floor, bridge height.
+  - T029 (cfbeeff): zoom levels of §7 (0 % whole map + 2 m forest, 100 % = 9 m across, linear), open at 50 % on the chibi,
+    pan to the forest edge, follow at every zoom > 0 %, level kept on resize; names in a layer under the buttons and the bar
+    (they covered "Phóng to" before).
+  - T030 (7506f17): "Chỉ đường" pill + `DirectionsPanel` (popover beside the map buttons / bottom sheet ≤ 430 px), keyboard,
+    outside press closes without a target, closes with "Lịch sử xu" / 020's invitation; scene `guideTo` (no action, turns to
+    the door, "already there" = nothing, reduced motion = at once); "Lịch sử xu" stops only a walk with a pending action.
+  - T031 DESIGN.md S26 (forest, zoom, "Chỉ đường", glass panels, far tokens), "Đã xây V26-48" notes in test-cases.md.
+- Evidence (this session):
+  - `run test`: 1756 passed, 1 failed — the pre-existing `packages/shared/src/api/session.test.ts` (another session's
+    uncommitted work); `city.test.ts` 25 / 25, `tokens.test.ts` 15 / 15. `run typecheck` clean; `run lint` 0 errors in apps/
+    packages/ (errors only in other sessions' untracked folders); `run build` ok; `run test:e2e` 10 passed.
+  - Chromium with GPU on the hermetic server: "Chỉ đường" checks 30 / 30 at 1280×720, 29 / 29 at 390×844, 26 / 26 with reduced
+    motion; zoom 50 % opens on the chibi (px/m 35.9 of 7.4 – 64.4 at 1280×720, 23.7 of 4.1 – 43.3 at 390×844); drag reaches the
+    four corners of the forest edge and stops there; a tap in the far meadow walks there (path 82 units, ratio 0.95); 020
+    scripts (two browsers 1280 / 390, connection / lock, API) all pass on the larger walk surface.
+- Notes for QA: see "Đã xây V26-48" in test-cases.md (`zoom` is now 0 – 1, new `spots`, `[data-dest]`). The older scratch
+  check "every name inside the initial view" no longer applies (AC-4.3 changed). Screenshots of the forest edge and the panel
+  were checked by eye at 1280×720 and 390×844.
+- Next: `/test-module 019` trong phiên mới (agent QA, Playwright MCP); then `/test-module 020`.
+- Blockers / questions: AC-3.1 still waits for 012's S13 (TC-010 "Bị chặn"). NFR-2 on the reference phone is manual (TC-056);
+  far walks are ~12 ms on desktop, ≈ 4 × that expected on a mid-range phone.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts apps/web/src/styles/tokens.test.ts

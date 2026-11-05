@@ -65,6 +65,22 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   (≈ 0,3 giây sau khi mở) — các tên được đặt lại ngay, nên chờ 600 ms sau khi bản đồ sẵn sàng rồi mới đo (TC-015, TC-058,
   TC-078). Vòng quay ngựa gỗ quay chậm; giảm chuyển động thì đứng yên (TC-053).
 
+- **Đã xây V26-48 (2026-11-05, góc nhìn, đi khắp bản đồ, "Chỉ đường"):** `[data-village]`: `zoom` nay là mức p của §7
+  (0 = nhỏ nhất, 0,5 = góc nhìn ban đầu, 1 = lớn nhất; `minZoom` 0, `maxZoom` 1), `pxPerMetre` / `minPxPerMetre` /
+  `maxPxPerMetre` (px trên 1 mét bản đồ), `map` = `[x0, x1, z0, z1]` mép bìa rừng (−52,4; 52,4; −54,4; 52,4), `target` =
+  điểm mặt đất ở giữa phần bản đồ, `guide` = điểm đến "Chỉ đường" đang đi tới (`runner` … `gate`) hoặc `null`,
+  `highlight` cũng là công trình của điểm đến đó, `calls` = số lệnh vẽ của khung hình trước. `spots` thêm `lawn` (bãi cỏ
+  công viên), `yard` (sân sau một dãy nhà), `meadow` (bãi cỏ sát bìa rừng phía tây), `forest` (trong dải bìa rừng phía
+  tây), `bed` (một bồn hoa) — `meadow` / `forest` chỉ nằm trong cửa sổ sau khi kéo bản đồ về phía tây hoặc thu nhỏ hết cỡ.
+  Nút **"Chỉ đường"** (tên trợ năng đúng "Chỉ đường", `aria-expanded`) ở trên cụm nút tròn góc dưới bên phải; bảng là
+  `role="dialog"` tên "Chỉ đường" (`.village-guide`), mỗi điểm đến là nút `[data-dest="<id>"]` theo thứ tự §7, nút "Đóng"
+  ở đầu bảng. Điểm đích: cửa công trình (`doors`), quảng trường (0; 2,5), giữa cầu gỗ (4,10; 4,10), điểm đi được gần tâm
+  chòi nghỉ mát nhất (≈ (−6,1; −7,1)), giữa cổng Khu trò chơi (10; −11,9). Chạm ra ngoài bảng khi bảng đang mở chỉ đóng bảng
+  (chạm lên bản đồ không đặt đích; chạm lên nút khác thì nút đó vẫn chạy). "Lịch sử xu" nay chỉ dừng nhân vật khi đang đi
+  tới một công trình để mở nó (`pending` khác `null`). Bìa rừng: kiểm bằng ảnh chụp ở mức nhỏ nhất. Kéo bản đồ: mỗi lần
+  kéo bằng chuột (giữ – di – thả) ≥ 10 px, chờ 200 ms trước khi đọc `target`. Script tham khảo của phiên dựng (không phải
+  script QA): `guide.mjs`, `zoom-shot.mjs`, `pan-shot.mjs` trong scratchpad — đã qua ở 1280×720, 390×844 và giảm chuyển động.
+
 ## Danh sách test case
 
 | TC | AC / NFR | Loại | Vai trò | Tiền điều kiện | Các bước | Kết quả mong đợi | Màn hình | Script | Trạng thái |
