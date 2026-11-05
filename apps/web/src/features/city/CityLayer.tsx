@@ -57,6 +57,12 @@ const where = (p: OtherPlayer, now: number) =>
   positionAt(p.walk.path, p.walk.elapsed + (now - p.receivedAt));
 const short = (name: string) => (name.length > NAME_MAX ? `${name.slice(0, NAME_MAX)}…` : name);
 
+/** Who is in the city, with name and "busy" — not where they walk (the layer's render key, NFR-3). */
+const rosterOf = (s: { players: Record<string, OtherPlayer> }): string =>
+  Object.values(s.players)
+    .map((p) => `${p.id}\u0001${p.name}\u0001${p.busy ? 1 : 0}`)
+    .join('\u0002');
+
 /**
  * 020 "Thành phố trực tuyến" on S26 (019): the other HVs of the workspace (drawn by 019's scene, named here), "Đang
  * online: {n}" in the bar, "Kênh chung", invitations and the private chat, blocks and the rules, the connection line.
@@ -80,7 +86,11 @@ export function CityLayer({
   ref?: Ref<CityBridge>;
 }) {
   const status = useCityStore((s) => s.status);
-  const players = useCityStore((s) => s.players);
+  // 020 NFR-3 (V26-48): a walk of another HV changes only its path — that goes straight to the scene (below), the layer
+  // renders again only when who is in the city, a name or a "busy" changes
+  const roster = useCityStore(rosterOf);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const players = useMemo(() => useCityStore.getState().players, [roster]);
   const me = useCityStore((s) => s.me);
   const rules = useCityStore((s) => s.rules);
   const blocks = useCityStore((s) => s.blocks);
@@ -144,32 +154,45 @@ export function CityLayer({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  /* ---------- the other HVs on the map ---------- */
+  /* ---------- the other HVs on the map (their walks reach the scene without a render — NFR-3) ---------- */
   useEffect(() => {
     if (!scene) return;
-    const now = performance.now();
-    scene.setOthers(
-      Object.values(players).map((p) => ({
-        id: p.id,
-        figure: drawableOf(p.figure),
-        path: p.walk.path,
-        startedAt: now - (p.walk.elapsed + (now - p.receivedAt)),
-      })),
-    );
-  }, [players, scene]);
+    const push = (all: Record<string, OtherPlayer>) => {
+      const now = performance.now();
+      scene.setOthers(
+        Object.values(all).map((p) => ({
+          id: p.id,
+          figure: drawableOf(p.figure),
+          path: p.walk.path,
+          startedAt: now - (p.walk.elapsed + (now - p.receivedAt)),
+        })),
+      );
+    };
+    push(useCityStore.getState().players);
+    return useCityStore.subscribe((next, prev) => {
+      if (next.players !== prev.players) push(next.players);
+    });
+  }, [scene]);
   useEffect(() => () => sceneRef.current?.setOthers([]), []);
 
   const anchors = useRef<OthersView>({});
+  // what each name tag shows now: written only when it changes (100 tags every frame — NFR-3)
+  const written = useRef(new WeakMap<HTMLElement, string>());
   const onOthers = useCallback((view: OthersView) => {
     anchors.current = view;
     for (const [id, el] of tags.current) {
       const a = view[id];
-      if (!a || !a.visible) {
+      const next = a?.visible
+        ? `translate(${Math.round(a.x * 2) / 2}px, ${Math.round(a.y * 2) / 2}px) translate(-50%, -100%)`
+        : 'hidden';
+      if (written.current.get(el) === next) continue;
+      written.current.set(el, next);
+      if (next === 'hidden') {
         el.style.visibility = 'hidden';
         continue;
       }
       el.style.visibility = 'visible';
-      el.style.transform = `translate(${a.x}px, ${a.y}px) translate(-50%, -100%)`;
+      el.style.transform = next;
     }
   }, []);
 
@@ -228,7 +251,8 @@ export function CityLayer({
     onGo: (p) => {
       setCard(null);
       setListOpen(false);
-      const at = where(p, clockNow());
+      // the latest walk of that HV (the rendered list does not follow every walk)
+      const at = where(useCityStore.getState().players[p.id] ?? p, clockNow());
       sceneRef.current?.walkToWorld(at.x, at.z);
     },
     onBlock: (id, name) => setConfirmBlock({ id, name }),

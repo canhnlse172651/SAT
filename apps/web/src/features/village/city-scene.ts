@@ -14,12 +14,17 @@
  */
 import type { DrawableFigure } from '@sat/shared';
 import {
+  Box3,
+  Color,
   ConeGeometry,
+  CylinderGeometry,
   DirectionalLight,
   GreaterDepth,
   Group,
   HemisphereLight,
+  InstancedMesh,
   type Material,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
@@ -28,9 +33,11 @@ import {
   PCFSoftShadowMap,
   PlaneGeometry,
   Plane,
+  Quaternion,
   Raycaster,
   RingGeometry,
   Scene,
+  SphereGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -112,6 +119,8 @@ export interface CityQa {
     facing: number;
   } | null;
   follow: boolean;
+  /** Draw calls of the last frame. */
+  calls: number;
   /** The walking target (the view centre is `target` of the view state). */
   goal: { x: number; z: number } | null;
   pending: ItemId | null;
@@ -750,13 +759,74 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   interface Other {
     spec: OtherSpec;
     group: Group;
+    /** The scaled holder of the figure (hidden while far figures are drawn as tokens). */
+    body: Group;
     fig: ChibiFigureObject;
     key: string;
     walking: boolean;
+    /** The figure's main outfit colour and its top (hair / hat) colour, for its far token. */
+    colours: { body: Color; head: Color };
   }
+  /**
+   * 020 NFR-3 (V26-48): when a chibi is drawn under FAR_PX px per map metre (the smallest zooms of the whole map) the
+   * other HVs become small tokens in their outfit and hair colours — two instanced meshes for everyone — instead of a
+   * full figure each; their names and taps stay the same. Full figures come back as soon as the view is closer.
+   */
+  const FAR_PX = 14;
+  const TOKENS = 200;
+  const tokenMat = new MeshLambertMaterial();
+  const tokenBody = new InstancedMesh(
+    new CylinderGeometry(0.26, 0.34, 0.95, 10).translate(0, 0.5, 0),
+    tokenMat,
+    TOKENS,
+  );
+  const tokenHead = new InstancedMesh(
+    new SphereGeometry(0.34, 12, 8).translate(0, 1.2, 0),
+    tokenMat,
+    TOKENS,
+  );
+  for (const m of [tokenBody, tokenHead]) {
+    m.count = 0;
+    m.frustumCulled = false;
+  }
+  extraMaterials.push(tokenMat);
+  const tokenMatrix = new Matrix4();
+  const tokenTurn = new Quaternion();
+  const tokenScale = new Vector3(1, 1, 1);
+  const UP = new Vector3(0, 1, 0);
+  /** The colour of the biggest part around the waist and of the highest part (hair or hat) of a built figure. */
+  const coloursOf = (fig: ChibiFigureObject): Other['colours'] => {
+    const box = new Box3();
+    const size = new Vector3();
+    const mid = new Vector3();
+    let body = new Color(P.ring);
+    let head = new Color(P.trunk);
+    let bodyVol = 0;
+    let top = -Infinity;
+    fig.root.updateMatrixWorld(true);
+    fig.root.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      const color = (o.material as { color?: Color }).color;
+      if (!color) return;
+      box.setFromObject(o);
+      box.getSize(size);
+      box.getCenter(mid);
+      const vol = size.x * size.y * size.z;
+      if (mid.y > 0.45 && mid.y < 1.3 && vol > bodyVol) {
+        bodyVol = vol;
+        body = color.clone();
+      }
+      if (box.max.y > top) {
+        top = box.max.y;
+        head = color.clone();
+      }
+    });
+    return { body, head };
+  };
   const others = new Map<string, Other>();
   const othersRoot = new Group();
   scene.add(othersRoot);
+  scene.add(tokenBody, tokenHead);
   const otherBlobGeo = new PlaneGeometry(1.0, 1.0).rotateX(-Math.PI / 2);
   const otherBlobMat = new MeshBasicMaterial({
     map: textures.blob,
@@ -797,14 +867,14 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         body.add(fig.root);
         group.add(shadow, body);
         othersRoot.add(group);
-        o = { spec, group, fig, key, walking: false };
+        o = { spec, group, body, fig, key, walking: false, colours: coloursOf(fig) };
         others.set(spec.id, o);
       } else if (o.key !== key) {
-        const body = o.fig.root.parent;
-        body?.remove(o.fig.root);
+        o.body.remove(o.fig.root);
         disposeTree(o.fig.root, new Set([ramp]));
         o.fig = buildOther(spec.figure);
-        body?.add(o.fig.root);
+        o.body.add(o.fig.root);
+        o.colours = coloursOf(o.fig);
         o.key = key;
       }
       o.spec = spec;
@@ -815,17 +885,42 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   /** Moves every other HV along its path (at once under reduced motion, 020 AC-2.4) and reports their anchors. */
   const updateOthers = (now: number, t: number, dt: number) => {
     let anyWalking = false;
+    const far = scale * METRE < FAR_PX;
+    let k = 0;
     for (const o of others.values()) {
       const at = positionAt(o.spec.path, moving ? now - o.spec.startedAt : Number.MAX_SAFE_INTEGER);
       o.group.position.set(at.x, groundHeight(at.x, at.z), at.z);
+      // the walking trot only for full figures in or near the window (NFR-3)
+      const s = screenOf(at.x, 1, at.z);
+      const near = s.x > -80 && s.x < width + 80 && s.y > -120 && s.y < height + 120;
       if (at.walking) {
         let d = at.heading - o.group.rotation.y;
         d = Math.atan2(Math.sin(d), Math.cos(d));
         o.group.rotation.y += d * Math.min(1, dt * 14);
-        o.fig.tick(t * 1.7);
+        if (!far && near) o.fig.tick(t * 1.7);
         anyWalking = true;
       } else if (o.walking) o.fig.tick(0);
       o.walking = at.walking;
+      o.body.visible = !far;
+      if (far && k < TOKENS) {
+        tokenTurn.setFromAxisAngle(UP, o.group.rotation.y);
+        tokenMatrix.compose(o.group.position, tokenTurn, tokenScale);
+        tokenBody.setMatrixAt(k, tokenMatrix);
+        tokenHead.setMatrixAt(k, tokenMatrix);
+        tokenBody.setColorAt(k, o.colours.body);
+        tokenHead.setColorAt(k, o.colours.head);
+        k += 1;
+      }
+    }
+    const count = far ? k : 0;
+    if (count !== tokenBody.count || far) {
+      tokenBody.count = count;
+      tokenHead.count = count;
+      for (const m of [tokenBody, tokenHead]) {
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
+      dirty = true;
     }
     if (anyWalking) dirty = true;
     if (!options.onOthers || !(anyWalking || viewMoved || dirty)) return;
@@ -1129,6 +1224,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
           facing: Math.round(player.rotation.y * 100) / 100,
         },
         follow,
+        // draw calls of the last frame (NFR-2, 020 NFR-3)
+        calls: renderer.info.render.calls,
         goal: goal
           ? { x: Math.round(goal.x * 100) / 100, z: Math.round(goal.z * 100) / 100 }
           : null,
@@ -1167,6 +1264,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       for (const f of [idleFig, walkFig]) if (f) disposeTree(f.root, new Set([ramp]));
       for (const o of others.values()) disposeTree(o.fig.root, new Set([ramp]));
       otherBlobGeo.dispose();
+      tokenBody.geometry.dispose();
+      tokenHead.geometry.dispose();
       for (const m of materials.values()) m.dispose();
       for (const m of extraMaterials) m.dispose();
       for (const t of textures.all) t.dispose();
