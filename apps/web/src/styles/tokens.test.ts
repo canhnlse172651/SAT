@@ -152,13 +152,36 @@ describe('019 city tokens (V26-45: the S26 town in street style)', () => {
     }
   });
 
+  it('[019:AC-4.1] V26-47 adds the park trees, house materials and the Khu trò chơi tiles', () => {
+    const NEW: Record<string, string> = {
+      blossom: '#f6b6cc',
+      'blossom-2': '#ec8fb1',
+      pine: '#2f7a52',
+      brick: '#b65a42',
+      timber: '#5a3a28',
+      court: '#f0d6a2',
+      'roof-5': '#6b7180',
+      'wall-6': '#d3e4e2',
+      'wall-7': '#ecc9d6',
+    };
+    for (const [id, value] of Object.entries(NEW)) expect(token(`--city-${id}`), id).toBe(value);
+    // the cherry blossoms and the conifers stand out from the lawn (two kinds of tree tell apart)
+    expect(
+      contrast(token('--city-pine') ?? '', token('--city-grass') ?? ''),
+    ).toBeGreaterThanOrEqual(2);
+  });
+
   it('[019:AC-4.1] the village palette of V26-44 is gone', () => {
     expect(css).not.toMatch(/--village-/);
   });
 
   it('[019:AC-12.1] the own ring and the target marker stand out from the paving (3 : 1)', () => {
-    expect(contrast(token('--city-ring') ?? '', token('--city-cobble-2') ?? '')).toBeGreaterThanOrEqual(3);
-    expect(contrast(token('--city-marker') ?? '', token('--city-cobble') ?? '')).toBeGreaterThanOrEqual(3);
+    expect(
+      contrast(token('--city-ring') ?? '', token('--city-cobble-2') ?? ''),
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      contrast(token('--city-marker') ?? '', token('--city-cobble') ?? ''),
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it('[019:NFR-4] the floating names (--text on --surface) meet 4.5 : 1', () => {

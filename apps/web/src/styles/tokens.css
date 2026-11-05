@@ -159,6 +159,17 @@
   --city-ring: #1f6fd1;
   --city-marker: #a01e18;
   --city-glow: #ffd84d;
+  /* V26-47: cherry blossoms and conifers of the central park, brick / half-timber / slate houses, two more wall colours,
+     the tiles of the Khu trò chơi courtyard */
+  --city-blossom: #f6b6cc;
+  --city-blossom-2: #ec8fb1;
+  --city-pine: #2f7a52;
+  --city-brick: #b65a42;
+  --city-timber: #5a3a28;
+  --city-court: #f0d6a2;
+  --city-roof-5: #6b7180;
+  --city-wall-6: #d3e4e2;
+  --city-wall-7: #ecc9d6;
   /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy
      night, lit blue back wall, cyan edges */
   --studio-night: #061238;
