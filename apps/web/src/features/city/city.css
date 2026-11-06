@@ -557,6 +557,20 @@ button.city-message__name {
 .city-input {
   padding: var(--sp-2) var(--sp-3) var(--sp-3);
 }
+/* the header (tab bar + the tab's note line) and the footer (input row) are a darker band, set apart from the messages
+   by a thin line — the body keeps the lighter panel surface so the map shows through it */
+.city-panel__head,
+.city-panel__note,
+.city-input {
+  background: var(--chat-band);
+}
+.city-panel__note {
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--chat-bubble);
+}
+.city-input {
+  border-top: 1px solid var(--chat-bubble);
+}
 .city-input__row {
   display: flex;
   align-items: center;

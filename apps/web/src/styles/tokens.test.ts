@@ -457,4 +457,34 @@ describe('020 dark chat panel (V26-51: the owner picture — dark smoky panel, t
       expect(contrast(t, '#000000')).toBeGreaterThan(12);
     }
   });
+
+  it('[020:AC-12.2][020:AC-13.1][020:AC-13.7] the header and footer bands are darker than the chat body and keep text ≥ 4.5 : 1, edges ≥ 3 : 1', () => {
+    const band = parse('--chat-band');
+    const ink = token('--chat-ink') ?? '';
+    const ink2 = token('--chat-ink-2') ?? '';
+    for (const p of ['--chat-panel', '--chat-panel-solid'])
+      for (const under of behind) {
+        const body = over(parse(p), under);
+        const head = over(band, body);
+        const where = `band on ${p} over ${under}`;
+        // darker than the body (contrast with black grows with lightness)
+        expect(contrast(head, '#000000'), where).toBeLessThanOrEqual(contrast(body, '#000000'));
+        const bar = over(parse('--chat-bar'), head);
+        for (const t of [ink, ink2]) {
+          expect(contrast(t, head), `${t} on the ${where}`).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(t, bar), `${t} on the bar, ${where}`).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(contrast(ink, over(parse('--chat-tab-on'), bar)), where).toBeGreaterThanOrEqual(4.5);
+        expect(
+          Math.max(contrast(over(parse('--chat-edge'), head), head), contrast(bar, head)),
+          `edge, ${where}`,
+        ).toBeGreaterThanOrEqual(3);
+        expect(contrast(solidHex('--chat-mine'), head), `green, ${where}`).toBeGreaterThanOrEqual(
+          3,
+        );
+      }
+    // over a light map the header and footer read as a separate, darker band
+    const light = over(parse('--chat-panel'), '#ffffff');
+    expect(contrast(light, over(band, light))).toBeGreaterThanOrEqual(1.5);
+  });
 });

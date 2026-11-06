@@ -212,6 +212,8 @@
   --chat-panel-solid: rgb(28 32 22 / 0.97);
   /* V26-52: lighter frames with a light blur — the map stays recognisable; secondary text near-white, edges lighter */
   --chat-blur: 4px;
+  /* the header (tabs + note) and footer (input row) are a darker band over the panel, set apart from the messages */
+  --chat-band: rgb(6 8 4 / 0.55);
   --chat-bar: rgb(255 255 255 / 0.08);
   --chat-tab-on: rgb(8 10 6 / 0.72);
   --chat-bubble: rgb(255 255 255 / 0.12);

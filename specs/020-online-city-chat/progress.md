@@ -140,3 +140,12 @@
 - Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
 - Blockers / questions: none.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-11-06 — /module 020, T032 header / footer band (implementer)
+
+- Status: 020 implementing, 32/32 tasks   Branch: develop
+- Done: owner follow-up "phần header và footer phải đậm hơn và khác biệt với body chat" (design only, no spec change — AC-12.1 rates the frame's own background): `--chat-band` 55 % (test-first) over the tab bar + note line and the input row, a 1 px `--chat-bubble` line between them and the messages; the body keeps the 70 % panel.
+- Evidence: `tokens.test.ts` 24 / 24 (band darker than the body, text ≥ 4.5:1, edges ≥ 3:1 over black / white); `chat51.mjs` ALL PASS at 1280×720 and 390×844.
+- Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
