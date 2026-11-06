@@ -101,17 +101,18 @@ export interface Destination {
   id: DestinationId;
   /** The short name of the menu row (§7 "Tên ngắn"). */
   name: string;
-  /** The building it leads to (its door point is the target), if any. */
-  item: VillageItem | null;
 }
 
-/** §7 "Điểm đến chỉ đường", verbatim and in order: the six buildings, then four places (AC-14.2, NFR-10). */
+/**
+ * §7 "Điểm đến chỉ đường", verbatim and in order (AC-14.2, NFR-10; V26-50): "Khu trò chơi" — the games merged into one
+ * destination, the same words as the lot's signboard —, "Cửa hàng", then three places of the park.
+ */
 export const DESTINATIONS: readonly Destination[] = [
-  ...VILLAGE_ITEMS.map((item) => ({ id: item.id, name: item.name, item })),
-  { id: 'plaza', name: 'Quảng trường', item: null },
-  { id: 'bridge', name: 'Hồ và cầu gỗ', item: null },
-  { id: 'gazebo', name: 'Chòi nghỉ mát', item: null },
-  { id: 'gate', name: 'Cổng Khu trò chơi', item: null },
+  { id: 'gate', name: 'Khu trò chơi' },
+  { id: 'store', name: 'Cửa hàng' },
+  { id: 'plaza', name: 'Quảng trường' },
+  { id: 'bridge', name: 'Hồ và cầu gỗ' },
+  { id: 'gazebo', name: 'Chòi nghỉ mát' },
 ];
 
 /** The accessible name of a building: name, description and its chip (AC-11.1). */

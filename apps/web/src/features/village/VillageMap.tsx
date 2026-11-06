@@ -84,7 +84,15 @@ export function VillageMap({
   const guideOpenRef = useRef(false);
   const still = reduced || slow;
   // swallow: the press closed the "Chỉ đường" panel — it walks to nothing and selects nothing (AC-14.5)
-  const gesture = useRef({ moved: false, x: 0, y: 0, lastX: 0, lastY: 0, pinch: 0, swallow: false });
+  const gesture = useRef({
+    moved: false,
+    x: 0,
+    y: 0,
+    lastX: 0,
+    lastY: 0,
+    pinch: 0,
+    swallow: false,
+  });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const live = useRef({
     onSelect,
@@ -557,7 +565,6 @@ export function VillageMap({
       </div>
       {guideOpen && !dialogOpen && (
         <DirectionsMenu
-          playing={playing}
           at={guideAt}
           icons={icons}
           button={guideButton}

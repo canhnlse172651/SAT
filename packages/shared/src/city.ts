@@ -1099,21 +1099,21 @@ export function positionAt(
   return { x: last.x, z: last.z, walking: false, heading };
 }
 
-/* ---------- "Chỉ đường" destinations (019 REQ-14, REQ-15, §7 "Điểm đến chỉ đường", V26-48) ---------- */
-
-/** The destinations of the "Chỉ đường" panel, in §7 order: the six buildings, then four places of the park and lot. */
-export const DESTINATION_IDS = [...CITY_ITEM_IDS, 'plaza', 'bridge', 'gazebo', 'gate'] as const;
-export type DestinationId = (typeof DESTINATION_IDS)[number];
-
-const isItemId = (id: string): id is CityItemId =>
-  (CITY_ITEM_IDS as readonly string[]).includes(id);
+/* ---------- "Chỉ đường" destinations (019 REQ-14, REQ-15, §7 "Điểm đến chỉ đường", V26-48, V26-50) ---------- */
 
 /**
- * Where the chibi walks for a destination (§7): a building's door point, the start point on the plaza, the middle of the
- * bridge deck, the walkable point nearest the gazebo's centre, the middle of the lot's arched gate.
+ * The destinations of the "Chỉ đường" menu, in §7 order (V26-50): "Khu trò chơi" (the lot's gate — the games merged into
+ * one place), "Cửa hàng" (the only building), then three places of the park.
+ */
+export const DESTINATION_IDS = ['gate', 'store', 'plaza', 'bridge', 'gazebo'] as const;
+export type DestinationId = (typeof DESTINATION_IDS)[number];
+
+/**
+ * Where the chibi walks for a destination (§7): the middle of the lot's arched gate, the shop's door point, the start
+ * point on the plaza, the middle of the bridge deck, the walkable point nearest the gazebo's centre.
  */
 export function destinationPoint(g: WalkGrid, id: DestinationId): CityPoint {
-  if (isItemId(id)) return { ...ITEM_PLANS[id].door };
+  if (id === 'store') return { ...ITEM_PLANS.store.door };
   if (id === 'plaza') return { x: SPAWN.x, z: SPAWN.z };
   if (id === 'bridge') return { x: BRIDGE_MID.x, z: BRIDGE_MID.z };
   if (id === 'gazebo') return nearestWalkable(g, GAZEBO.x, GAZEBO.z);

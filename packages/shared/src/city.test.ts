@@ -385,24 +385,14 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
     expect(q.z).toBeGreaterThan(MAP.z1 - 0.8);
   });
 
-  it('[019:AC-15.1] the ten "Chỉ đường" destinations are walkable points in §7 order', () => {
-    expect(DESTINATION_IDS).toEqual([
-      'runner',
-      'quiz',
-      'store',
-      'soon1',
-      'soon2',
-      'soon3',
-      'plaza',
-      'bridge',
-      'gazebo',
-      'gate',
-    ]);
+  it('[019:AC-14.2] [019:AC-15.1] the five "Chỉ đường" destinations (V26-50) are walkable points in §7 order', () => {
+    expect(DESTINATION_IDS).toEqual(['gate', 'store', 'plaza', 'bridge', 'gazebo']);
     for (const id of DESTINATION_IDS) {
       const p = destinationPoint(grid, id);
       expect(isWalkable(grid, p.x, p.z), id).toBe(true);
     }
-    for (const id of CITY_ITEM_IDS) expect(destinationPoint(grid, id)).toEqual(ITEM_PLANS[id].door);
+    // "Cửa hàng" is the only building destination: its door point
+    expect(destinationPoint(grid, 'store')).toEqual(ITEM_PLANS.store.door);
     expect(destinationPoint(grid, 'plaza')).toEqual({ x: SPAWN.x, z: SPAWN.z });
     const bridge = destinationPoint(grid, 'bridge');
     expect(Math.hypot(bridge.x - POND.x, bridge.z - POND.z)).toBeLessThan(POND.r);
