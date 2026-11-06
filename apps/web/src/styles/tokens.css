@@ -187,14 +187,18 @@
   --studio-chosen: #1565c0;
   --studio-right: #2e7d32;
   --studio-wrong: #c62828;
-  /* 020 S26 (V26-48): the city's chat panels as transparent "water bubbles" — a light bubble tint over a blurred map,
-     a thin bright rim; every text, input and button on its own frosted backing; solid when transparency is unwanted */
-  --glass-panel: rgb(232 245 255 / 0.36);
+  /* 020 S26 (V26-48, V26-49): the city's chat panels as transparent "water bubbles" — a light bubble tint over a
+     blurred map, a thin bright rim; every bubble, input and button is a water drop of its own (panel + drop ≤ 70 %),
+     buttons, fields and menus on the map are floats (≤ 70 %) with a dark edge; solid when transparency is unwanted */
+  --glass-panel: rgb(232 245 255 / 0.3);
   --glass-panel-noblur: rgb(232 245 255 / 0.62);
   --glass-back: rgb(255 255 255 / 0.9);
+  --glass-drop: rgb(255 255 255 / 0.5);
+  --glass-drop-noblur: rgb(255 255 255 / 0.2);
+  --glass-float: rgb(255 255 255 / 0.6);
   --glass-solid: rgb(250 252 255 / 0.97);
   --glass-rim: rgb(255 255 255 / 0.75);
-  --glass-edge: #7d7565;
+  --glass-edge: #172030;
   --glass-blur: 12px;
   --glass-radius: 18px;
   --file-pdf: #b42318;

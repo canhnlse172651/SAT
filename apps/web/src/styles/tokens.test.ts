@@ -228,26 +228,70 @@ describe('020 glass chat panels (V26-48: transparent "water bubble" panels over 
     expect(rgba('--glass-rim')[3]).toBeGreaterThan(0);
   });
 
-  it('[020:AC-12.2] text, icons, inputs and buttons sit on a backing ≥ 85 % opaque: text ≥ 4.5 : 1, icons ≥ 3 : 1 whatever is behind', () => {
-    const back = rgba('--glass-back');
-    expect(back[3]).toBeGreaterThanOrEqual(0.85);
-    for (const under of behind) {
-      const seen = over(back, under);
-      expect(contrast(token('--text') ?? '', seen), `text over ${under}`).toBeGreaterThanOrEqual(
-        4.5,
-      );
-      expect(
-        contrast(token('--text-2') ?? '', seen),
-        `text-2 over ${under}`,
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        contrast(token('--glass-edge') ?? '', seen),
-        `input edge over ${under}`,
-      ).toBeGreaterThanOrEqual(3);
+  /** Opacity of two translucent layers over each other. */
+  const combined = (...alphas: number[]) => 1 - alphas.reduce((rest, a) => rest * (1 - a), 1);
+  const solid = (r: number, g: number, b: number): [number, number, number, number] => [r, g, b, 1];
+  const opaque = (c: string) =>
+    solid(...([1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as [number, number, number]));
+  // the text colours used on glass (V26-49: no --text-2 / red text on a drop)
+  const texts = ['--text', '--primary-text'];
+
+  it('[020:AC-12.5][020:AC-12.2] a water drop inside a panel: panel + drop ≤ 70 % opaque; text ≥ 4.5 : 1, icons ≥ 3 : 1 over black, white and the city', () => {
+    // with blur, and the more opaque panel of a browser that cannot blur (its drops are lighter)
+    for (const [p, d] of [
+      ['--glass-panel', '--glass-drop'],
+      ['--glass-panel-noblur', '--glass-drop-noblur'],
+    ] as const) {
+      const panel = rgba(p);
+      const drop = rgba(d);
+      expect(combined(panel[3], drop[3]), `${p} + ${d}`).toBeLessThanOrEqual(0.7);
+      for (const under of behind) {
+        const seen = over(drop, over(panel, under));
+        for (const t of texts)
+          expect(
+            contrast(token(t) ?? '', seen),
+            `${t} on ${d} over ${under}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        const around = over(panel, under);
+        expect(
+          Math.max(contrast(token('--glass-edge') ?? '', around), contrast(seen, around)),
+          `${d} boundary over ${under}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 
-  it('[020:AC-12.3] the solid mode (reduced transparency, high contrast) is ≥ 95 % opaque', () => {
+  it('[020:AC-12.5][019:AC-16.1][019:AC-16.2] a water drop straight on the map (round buttons, menu, speech bubbles) ≤ 70 % opaque; text ≥ 4.5 : 1 whatever is behind', () => {
+    const float = rgba('--glass-float');
+    expect(float[3]).toBeLessThanOrEqual(0.7);
+    for (const under of behind) {
+      const seen = over(float, under);
+      for (const t of texts)
+        expect(
+          contrast(token(t) ?? '', seen),
+          `${t} on a float over ${under}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('[020:AC-12.2][019:AC-16.2] an input or a button stands out ≥ 3 : 1 from what is behind it — by its edge or by its fill', () => {
+    const edge = token('--glass-edge') ?? '';
+    const panel = rgba('--glass-panel');
+    const drop = rgba('--glass-drop');
+    const float = rgba('--glass-float');
+    for (const under of behind) {
+      // inside a panel: what is behind the field / button is the panel over the map
+      const around = over(panel, under);
+      const inPanel = Math.max(contrast(edge, around), contrast(over(drop, around), around));
+      expect(inPanel, `drop boundary over ${under}`).toBeGreaterThanOrEqual(3);
+      // on the map: the map itself
+      const onMap = Math.max(contrast(edge, under), contrast(over(float, under), under));
+      expect(onMap, `float boundary over ${under}`).toBeGreaterThanOrEqual(3);
+    }
+    expect(opaque(edge)[3]).toBe(1);
+  });
+
+  it('[020:AC-12.3][019:AC-16.3] the solid mode (reduced transparency, more contrast, forced colours) is ≥ 95 % opaque', () => {
     expect(rgba('--glass-solid')[3]).toBeGreaterThanOrEqual(0.95);
   });
 });

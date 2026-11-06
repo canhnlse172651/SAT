@@ -40,6 +40,12 @@ describe('Icon', () => {
     expect(container.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS.cart);
   });
 
+  it('[020:AC-4.1] has the chat (speech bubble) icon of the round chat buttons', () => {
+    const { container } = render(<Icon name="chat" />);
+    expect(container.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS.chat);
+    expect(ICON_PATHS.chat).toMatch(/^M/);
+  });
+
   it('[019:AC-1.1] has the map icon of the HV tab "Giải trí"', () => {
     const { container } = render(<Icon name="map" />);
     expect(container.querySelector('path')?.getAttribute('d')).toBe(ICON_PATHS.map);

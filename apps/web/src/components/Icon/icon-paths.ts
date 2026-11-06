@@ -56,6 +56,8 @@ export const ICON_PATHS = {
   cart: 'M3 4h2.5l2.2 10.5h10.6L20.5 7H6.6M9.5 19.5h.01M17 19.5h.01',
   // 019 HV tab "Giải trí": a folded map
   map: 'M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Zm0 0v13.5m6-11V20',
+  // 020 round chat buttons (V26-49): a speech bubble
+  chat: 'M4 5h16v11H10l-5 4v-4H4zM8 10.5h.01M12 10.5h.01M16 10.5h.01',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
