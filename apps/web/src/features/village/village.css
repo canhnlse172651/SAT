@@ -224,10 +224,11 @@
 .village-zoom__guide {
   position: relative;
 }
+/* open: an inner ring — the dark edge stays (AC-16.2) */
 .village-zoom__guide[aria-expanded='true'] {
-  border-color: var(--primary);
   box-shadow:
-    inset 0 0 0 1px var(--primary),
+    inset 0 0 0 2px var(--primary),
+    inset 0 1px 0 var(--glass-rim),
     var(--shadow-raise);
 }
 .village-zoom__tip {
@@ -341,6 +342,54 @@
   from {
     opacity: 0;
     transform: scale(0.92);
+  }
+}
+
+/* V26-49 (REQ-16): the four round map buttons and the "Chỉ đường" menu as transparent water drops over the 3D map, the
+   same style as 020's chat — a float tint (≤ 70 % with its sheen) over the blurred map, a dark edge so they stand out on
+   any colour (AC-16.2), a bright inner rim; text and icons in --text. Solid (≥ 95 %, same layout) with reduced
+   transparency, more contrast or forced colours (AC-16.3). */
+.village-zoom__btn,
+.village-guide {
+  border: 1px solid var(--glass-edge);
+  background-color: var(--glass-float);
+  background-image: linear-gradient(to bottom, var(--glass-sheen), transparent 60%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    var(--shadow-raise);
+  color: var(--text);
+}
+.village-guide {
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    var(--shadow-pop);
+}
+.village-zoom__btn:disabled {
+  background-color: var(--glass-float);
+  color: var(--text);
+  opacity: 0.55;
+}
+.village-guide__dest:hover {
+  background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
+}
+.village-guide__icon--wait {
+  background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.village-guide__chip {
+  border: 1px solid var(--warn-text);
+  background: transparent;
+  color: var(--text);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .village-zoom__btn,
+  .village-guide {
+    background-color: var(--glass-solid);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
