@@ -2,13 +2,13 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: implementing
+status: clarified
 branch: feat/020-online-city-chat
 created: 2026-11-05
 updated: 2026-11-06
-approved_by: canh
-approved_at: 2026-11-06
-reopened_reason: V26-51: chat panel look like the owner's picture (dark, tabs, avatars, green own bubbles)
+approved_by:
+approved_at:
+reopened_reason: V26-52: chat frames ~70 % with a light blur so the map shows through
 ---
 
 # Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
@@ -33,8 +33,19 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
+> **Cập nhật 2026-11-06 (V26-52 — theo chủ dự án: "background trong suốt hơn , giảm độ mờ để thấy được UI map phía sau";
+> chỉ 020, 019 không đổi):** các khung chat tối của V26-51 — bảng chat (thanh thẻ, menu "Tùy chọn"), danh sách "Người
+> chơi online", thẻ người chơi, hộp lời mời, dòng đang chờ — **trong hơn và nhòe nhẹ**: độ đục **65 – 75 %** (chủ dự án
+> chọn khoảng 70 %) thay 80 – 90 %, bán kính nhòe **2 – 6 px** (khoảng 4 px), để nhà, đường phố, tên lơ lửng và nhân vật
+> chibi phía sau **vẫn nhận ra được** qua khung (thay "bản đồ chỉ còn thấy mờ qua khung"); menu "Tùy chọn" dùng cùng nền
+> với bảng chat. Quy tắc tương phản của AC-12.2 (chữ ≥ 4,5:1, biểu tượng / viền ô nhập và viền nút ≥ 3:1 trên nền thử toàn
+> đen / toàn trắng) **giữ nguyên** theo chủ dự án — chữ phụ và viền sẽ sáng hơn một chút (thiết kế). Bố cục và màu của
+> REQ-13, bán kính bo, bản 2D (AC-12.6), chế độ đục ≥ 95 % (AC-12.3), giọt nước trên bản đồ (AC-12.5) không đổi. Sửa §1,
+> §4 (US-2), AC-12.1; §7, §8, §10 – §12 cập nhật. Không đánh số lại, không AC nào bị bỏ. §12 Session 2026-11-06 (V26-52).
+>
 > **Cập nhật 2026-11-06 (V26-51 — theo chủ dự án, kèm một ảnh chụp khung chat của ứng dụng khác: "style cho layout chat
-> giống như hình"; chỉ 020, 019 không đổi):** (1) **Một bảng chat có thanh thẻ:** đầu bảng là thanh thẻ dạng viên thuốc
+> giống như hình"; chỉ 020, 019 không đổi):** *(độ đục 80 – 90 % và lớp nhòe làm bản đồ chỉ còn thấy mờ của khung tối
+> được thay bởi V26-52 ở trên)* (1) **Một bảng chat có thanh thẻ:** đầu bảng là thanh thẻ dạng viên thuốc
 > "Kênh chung" | "Trò chuyện với {Tên}" (thẻ riêng chỉ có khi đang có cuộc trò chuyện riêng; thẻ đang chọn là viên thuốc
 > tối hơn; tên dài cắt kèm "…"); chọn thẻ thì nội dung bảng đổi ngay — hai bảng của V26-49 thành hai thẻ của một bảng,
 > vẫn chỉ một bảng mở; bên phải thanh thẻ là nút tròn **"Tùy chọn"** (ba chấm) và nút tròn **"Thu gọn"** (mũi tên xuống);
@@ -98,7 +109,8 @@ trên cùng lộ trình, và nút **"Đang online: {n}"** mở danh sách ngư�
 — tin nhắn hiện trong bảng và thành bong bóng lời nói trên đầu người gửi, chỉ hai người thấy, **không lưu lại** sau khi
 kết thúc. Bảng **"Kênh chung"** là kênh chat của cả thành phố, giữ tin nhắn **24 giờ** (vào thành phố thấy tối đa 50 tin
 gần nhất). Từ V26-49 chat chỉ mở khi HV chọn **nút tròn chat** ở góc dưới bên trái bản đồ; từ V26-51 chat là **một
-bảng tối như khói** theo hình mẫu của chủ dự án — thanh thẻ "Kênh chung" | "Trò chuyện với {Tên}", tin của người khác
+bảng tối như khói** theo hình mẫu của chủ dự án (từ V26-52 trong hơn — khoảng 70 %, nhòe nhẹ — để vẫn thấy bản đồ
+phía sau) — thanh thẻ "Kênh chung" | "Trò chuyện với {Tên}", tin của người khác
 bên trái có ảnh đại diện chữ cái và tên, tin của mình bên phải trong bong bóng xanh lá —, còn các nút tròn chat, nút
 "Trò chuyện" nổi và bong bóng lời nói trên bản đồ là **giọt nước trong suốt**. An toàn tối thiểu cho học viên: **bộ lọc từ cấm** ("***"), **giới hạn tốc độ gửi**, tin 1 – 200 ký tự,
 **"Quy tắc trò chuyện"** ở lần vào đầu tiên, **"Chặn"** / **"Bỏ chặn"**; HV bị khóa hoặc xóa bị ngắt ngay. "Máy chủ" là
@@ -149,7 +161,8 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
     (V26-49); chọn nút → bảng "Kênh chung" mở, cao gần hết cửa sổ, thấy tối đa 50 tin của 24 giờ qua kèm tên và giờ; gõ
     "Chào mọi người!", Enter → tin hiện ở cuối kênh của mọi người đang online trong ≤ 1 giây; "Thu gọn" → về nút tròn;
     Bảo Long gửi 2 tin → huy hiệu "2" trên nút; tin gửi lúc 08:00 hôm qua không còn sau 08:00 hôm nay. (V26-51) Bảng là
-    một khung tối gần đục, đầu bảng là thanh thẻ chỉ có thẻ "Kênh chung" (đang chọn), nút "Tùy chọn" và "Thu gọn"; tin
+    một khung tối (V26-52: trong khoảng 70 %, nhòe nhẹ — vẫn nhận ra nhà, phố và nhân vật phía sau), đầu bảng là
+    thanh thẻ chỉ có thẻ "Kênh chung" (đang chọn), nút "Tùy chọn" và "Thu gọn"; tin
     của Bảo Long ở bên trái với ảnh đại diện "L", dòng nhỏ "Bảo Long · 20:15" và bong bóng xám đậm chữ trắng; tin "Chào
     mọi người!" của Minh Anh ở bên phải trong bong bóng xanh lá chữ tối, chỉ có giờ phía trên, không có chữ "Bạn"; ô nhập
     không có nút biểu tượng cảm xúc; "Tùy chọn" → "Danh sách chặn".
@@ -328,9 +341,9 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-12: Chat look — Khung chat tối và phần tử giọt nước (S26)
 
-<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3, AC-12.6: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-12.1 thêm vệt sáng, không còn nút thu gọn trong danh sách khung; AC-12.2 quy tắc tương phản trong trường hợp xấu nhất thay nền riêng ≥ 85 %; AC-12.3 cả phần tử giọt nước và chế độ tăng tương phản; thêm AC-12.5 mọi phần tử của chat là giọt nước trong suốt · Sửa 2026-11-06 (V26-51): tên REQ; AC-12.1 khung tối như khói độ đục 80 – 90 % thay giọt nước 20 – 50 %; AC-12.2 độ đục tổng ≤ 70 % chỉ còn cho phần tử giọt nước; AC-12.5 phần tử giọt nước chỉ còn là các phần tử nằm thẳng trên bản đồ (cùng kiểu với 019 REQ-16); thêm AC-12.6 bản 2D cùng bảng tối, đục -->
+<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3, AC-12.6: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-12.1 thêm vệt sáng, không còn nút thu gọn trong danh sách khung; AC-12.2 quy tắc tương phản trong trường hợp xấu nhất thay nền riêng ≥ 85 %; AC-12.3 cả phần tử giọt nước và chế độ tăng tương phản; thêm AC-12.5 mọi phần tử của chat là giọt nước trong suốt · Sửa 2026-11-06 (V26-51): tên REQ; AC-12.1 khung tối như khói độ đục 80 – 90 % thay giọt nước 20 – 50 %; AC-12.2 độ đục tổng ≤ 70 % chỉ còn cho phần tử giọt nước; AC-12.5 phần tử giọt nước chỉ còn là các phần tử nằm thẳng trên bản đồ (cùng kiểu với 019 REQ-16); thêm AC-12.6 bản 2D cùng bảng tối, đục · Sửa 2026-11-06 (V26-52): AC-12.1 độ đục 65 – 75 % thay 80 – 90 %, nhòe nhẹ (bán kính 2 – 6 px) để nhà, đường phố, tên lơ lửng, nhân vật phía sau vẫn nhận ra được, menu "Tùy chọn" cùng nền với bảng chat -->
 
-- AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat tối và phần tử giọt nước" — bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy chọn" của nó, danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu khung tối như khói của hình mẫu: nền màu tối gần đen có độ đục 80 – 90 %, làm nhòe phần bản đồ phía sau trên trình duyệt làm nhòe được (cùng độ đục, không nhòe trên trình duyệt không làm nhòe được) để bản đồ chỉ còn thấy mờ qua khung, góc bo tròn bán kính ≥ 16 px, còn thanh thẻ, bong bóng tin nhắn, ô nhập và các nút bên trong khung theo REQ-13 chứ không theo kiểu giọt nước.
+- AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat tối và phần tử giọt nước" — bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy chọn" của nó, danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu khung tối như khói của hình mẫu: nền riêng màu tối gần đen có độ đục 65 – 75 % (menu "Tùy chọn", nằm trên bảng chat, dùng cùng nền đó), làm nhòe nhẹ phần bản đồ phía sau với bán kính nhòe 2 – 6 px trên trình duyệt làm nhòe được (cùng độ đục, không nhòe trên trình duyệt không làm nhòe được) để nhà, đường phố, tên lơ lửng và nhân vật chibi phía sau vẫn nhận ra được qua khung, góc bo tròn bán kính ≥ 16 px, còn thanh thẻ, bong bóng tin nhắn, ô nhập và các nút bên trong khung theo REQ-13 chứ không theo kiểu giọt nước.
 - AC-12.2: THE SYSTEM SHALL giữ tương phản của mọi chữ trên các khung chat của AC-12.1 (kể cả chữ trong thanh thẻ, bong bóng tin nhắn, ô nhập, menu "Tùy chọn" và chữ cái của ảnh đại diện) và trên các phần tử giọt nước của AC-12.5 ≥ 4,5:1, và của mọi biểu tượng, viền ô nhập và viền nút ở đó ≥ 3:1, so với màu thực tế ngay sau chúng trong trường hợp xấu nhất — khi phần bản đồ phía sau là toàn màu đen hoặc toàn màu trắng —, trong đó các phần tử giọt nước của AC-12.5 không được đặt trên nền nào làm độ đục tổng vượt 70 % (§7) còn các khung chat của AC-12.1 theo độ đục của AC-12.1.
 - AC-12.3: WHILE thiết bị yêu cầu giảm độ trong suốt, yêu cầu tăng tương phản hoặc đang bật chế độ tương phản cao (màu do hệ điều hành quy định) THE SYSTEM SHALL hiển thị các khung chat của AC-12.1 và mọi phần tử giọt nước của AC-12.5 với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
 - AC-12.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một khung chat của AC-12.1 THE SYSTEM SHALL coi đó là thao tác trên khung — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào ở phía sau và không kéo bản đồ.
@@ -393,11 +406,15 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - **Khung chat tối và phần tử giọt nước** (V26-48, theo người dùng: "trong suốt bóng nước chibi để không che cảnh quan
   của map"; V26-49: "các button, input typing, rồi bóng message đều thiết kế theo trang suốt theo style chibi giọt
   nước"; **V26-51**, theo chủ dự án kèm hình mẫu: "style cho layout chat giống như hình" — khung chat tối như khói, gần
-  đục) — trên bản 3D của S26:
-  - **khung tối** (AC-12.1, V26-51): bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy chọn", danh
-    sách "Người chơi online", thẻ người chơi, hộp lời mời, dòng "Đang chờ {Tên} đồng ý…" — nền tối gần đen (ngả ô liu như
-    hình mẫu) độ đục 80 – 90 %, làm nhòe bản đồ phía sau khi trình duyệt làm nhòe được (không làm nhòe được: cùng độ
-    đục, không nhòe), bo ≥ 16 px; thanh thẻ, bong bóng tin nhắn, ô nhập và nút bên trong khung theo bố cục và màu của
+  đục; **V26-52**, theo chủ dự án: "background trong suốt hơn , giảm độ mờ để thấy được UI map phía sau" — khung tối trong
+  hơn, khoảng 70 %, nhòe nhẹ) — trên bản 3D của S26:
+  - **khung tối** (AC-12.1, V26-51; sửa V26-52): bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy
+    chọn", danh sách "Người chơi online", thẻ người chơi, hộp lời mời, dòng "Đang chờ {Tên} đồng ý…" — nền tối gần đen
+    (ngả ô liu như hình mẫu) độ đục **65 – 75 %** (chủ dự án chọn khoảng 70 %; V26-51: 80 – 90 %), làm nhòe nhẹ bản đồ
+    phía sau khi trình duyệt làm nhòe được — bán kính nhòe **2 – 6 px** (chủ dự án chọn khoảng 4 px) — để nhà, đường phố,
+    tên lơ lửng và nhân vật chibi phía sau vẫn **nhận ra được** qua khung (V26-51: "bản đồ chỉ còn thấy mờ"); không làm
+    nhòe được: cùng độ đục, không nhòe; menu "Tùy chọn" nằm trên bảng chat dùng cùng nền với bảng (chỗ chồng lên bảng
+    trông đậm hơn — được); bo ≥ 16 px; thanh thẻ, bong bóng tin nhắn, ô nhập và nút bên trong khung theo bố cục và màu của
     REQ-13 (thẻ viên thuốc, bong bóng xám đậm chữ trắng / xanh lá tươi chữ tối, ô nhập viên thuốc tối), không phải giọt
     nước. Trước V26-51 các khung này là giọt nước 20 – 50 % và mọi thứ bên trong là giọt nước ≤ 70 %;
   - **phần tử giọt nước** (AC-12.5; V26-49, thu hẹp ở V26-51): **chỉ các phần tử chat nằm thẳng trên bản đồ** — hai nút
@@ -409,11 +426,14 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
   **Độ đục** của một nền = mức che phủ của nền đó (0 % trong suốt hoàn toàn, 100 % che hết phía sau). **Độ đục tổng** ở
   một điểm = mức che phủ của mọi lớp nằm giữa bản đồ và người xem ở điểm đó; ở mọi điểm của một phần tử giọt nước ≤ 70 %
-  (V26-49), để bản đồ luôn nhìn thấy được qua nó; khung tối không theo giới hạn này mà theo 80 – 90 % của AC-12.1
-  (V26-51). **Tương phản** (AC-12.2, thay "chữ / nút / ô nhập trên nền riêng ≥ 85 %" của V26-48; giữ ở V26-51): chữ
-  ≥ 4,5:1, biểu tượng / viền ô nhập / viền nút ≥ 3:1 so với màu thực tế ngay sau chúng, trong trường hợp xấu nhất phía
-  sau là bản đồ toàn đen hoặc toàn trắng; cách đạt (màu chữ, viền hay bóng của chữ…) thuộc thiết kế — ô nhập viên thuốc
-  tối trên khung tối vẫn cần một ranh giới (viền hay màu nền) đạt 3:1. Chế độ giảm độ trong suốt / tăng tương phản /
+  (V26-49), để bản đồ luôn nhìn thấy được qua nó; khung tối không theo giới hạn này mà theo 65 – 75 % của AC-12.1
+  (V26-52; 80 – 90 % ở V26-51), đo trên **nền riêng** của mỗi khung. **Tương phản** (AC-12.2, thay "chữ / nút / ô nhập
+  trên nền riêng ≥ 85 %" của V26-48; giữ ở V26-51 và V26-52): chữ ≥ 4,5:1, biểu tượng / viền ô nhập / viền nút ≥ 3:1 so
+  với màu thực tế ngay sau chúng, trong trường hợp xấu nhất phía sau là bản đồ toàn đen hoặc toàn trắng; cách đạt (màu
+  chữ, viền hay bóng của chữ…) thuộc thiết kế — ô nhập viên thuốc tối trên khung tối vẫn cần một ranh giới (viền hay màu
+  nền) đạt 3:1; từ V26-52 (khung 65 – 75 %) chữ phụ — "{Họ tên} · giờ", dòng chữ nhỏ dưới thanh thẻ, "{n}/200", gợi ý
+  "Nhập tin nhắn…", thẻ không được chọn — phải trắng hay gần trắng ("xám nhạt" của AC-13.4 là xám rất nhạt) và viền ô
+  nhập / viền nút sáng hơn một chút để vẫn đạt quy tắc này trên nền thử toàn trắng. Chế độ giảm độ trong suốt / tăng tương phản /
   tương phản cao: ≥ 95 % (AC-12.3). **Bản 2D** (AC-12.6, V26-51): bảng chat và các khung khác cùng bố cục và màu tối như
   bản 3D, nền đục ≥ 95 %, không nhòe; nút tròn chat đục như các nút khác của bản 2D. **Không thuộc** hai kiểu trên (giữ
   nền đục như trước): hộp "Quy tắc trò chuyện", "Danh sách chặn", các hộp xác nhận ("Kết thúc", "Chặn"), dải thông báo
@@ -523,10 +543,13 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - HV vào thành phố lần đầu: hộp "Quy tắc trò chuyện" hiện; tới khi chọn "Tôi đã hiểu" HV không gửi được tin hay lời mời
   (AC-8.1); "Quay lại" vẫn rời S26 được.
 - Người chưa đăng nhập / phiên hết hạn: A01 rồi về S26 (AC-10.2, 019 AC-2.2). GV mở S26: A05 (019 AC-2.3, AC-10.3).
-- **Khung chat tối và phần tử giọt nước (V26-48; sửa V26-49, V26-51):** phía sau khung là trời sáng, bãi cỏ, mái nhà
-  tối hay nhiều nhân vật — hay trong kiểm thử là nền toàn đen / toàn trắng — → mọi chữ trên khung tối và trên giọt nước
-  vẫn đạt ≥ 4,5:1, biểu tượng / viền ≥ 3:1 (AC-12.2); bản đồ chỉ còn thấy mờ qua bảng chat (80 – 90 %, AC-12.1) nhưng
-  vẫn thấy rõ qua nút tròn chat, nút "Trò chuyện" nổi và bong bóng lời nói (≤ 70 %, AC-12.5); chạm vào khoảng trống giữa
+- **Khung chat tối và phần tử giọt nước (V26-48; sửa V26-49, V26-51, V26-52):** phía sau khung là trời sáng, bãi cỏ, mái
+  nhà tối hay nhiều nhân vật — hay trong kiểm thử là nền toàn đen / toàn trắng — → mọi chữ trên khung tối và trên giọt
+  nước vẫn đạt ≥ 4,5:1, biểu tượng / viền ≥ 3:1 (AC-12.2), kể cả chữ phụ ("{Họ tên} · giờ", "{n}/200", gợi ý) trên bảng
+  chat 65 – 75 % đặt trên nền thử toàn trắng; qua bảng chat (65 – 75 %, nhòe nhẹ — AC-12.1) vẫn nhận ra được nhà, đường
+  phố, tên lơ lửng và nhân vật chibi phía sau (V26-52), và thấy rõ bản đồ qua nút tròn chat, nút "Trò chuyện" nổi và
+  bong bóng lời nói (≤ 70 %, AC-12.5); menu "Tùy chọn" mở trên bảng chat → cùng nền với bảng, chỗ chồng lên bảng đậm hơn
+  (AC-12.1); chạm vào khoảng trống giữa
   các tin nhắn → không có gì xảy ra trên bản đồ (AC-12.4); bật "giảm độ trong suốt", "tăng tương phản" hay tương phản cao
   của hệ điều hành → khung và mọi phần tử đục ≥ 95 % (AC-12.3); trình duyệt không làm nhòe được → khung tối cùng độ đục,
   không nhòe (AC-12.1); bản 2D của S26 → cùng bảng tối, đục, cùng bố cục (AC-12.6); hộp "Quy tắc trò chuyện", "Danh sách
@@ -602,7 +625,8 @@ Quyết định của stakeholder được dùng: D1 (workspace cô lập), V14-
 suốt; 019: menu "Chỉ đường" có biểu tượng 3D, nút bản đồ giọt nước — §12), **V26-51** (2026-11-06: bảng chat theo hình
 mẫu của chủ dự án — một bảng tối như khói ≈ 85 % có thanh thẻ "Kênh chung" | "Trò chuyện với {Tên}", menu "Tùy chọn",
 ảnh đại diện chữ cái, tin của mình bong bóng xanh lá không ghi "Bạn", ô nhập không có nút biểu tượng cảm xúc; chỉ phần
-tử nằm trên bản đồ còn là giọt nước — §12; chỉ 020).
+tử nằm trên bản đồ còn là giọt nước — §12; chỉ 020), **V26-52** (2026-11-06: khung chat tối trong hơn — độ đục 65 – 75 %
+thay 80 – 90 %, nhòe nhẹ 2 – 6 px để nhận ra bản đồ phía sau; quy tắc tương phản giữ nguyên — §12; chỉ 020).
 
 Phụ thuộc module:
 
@@ -630,12 +654,15 @@ Phụ thuộc module:
   **V26-51 không đổi spec 019 (chỉ 020 được sửa):** (l) mục (i) vẫn đúng — "phần tử giọt nước" của 020 (AC-12.5) nay chỉ
   còn các phần tử chat nằm thẳng trên bản đồ (hai nút tròn chat và huy hiệu, nút "Trò chuyện" nổi, bong bóng lời nói),
   và chúng giữ đúng kiểu giọt nước sáng dùng chung với bốn nút bản đồ và menu "Chỉ đường" (019 AC-16.1, 019 §7, 019 §10
-  (d): độ đục tổng ≤ 70 %, quy tắc tương phản trên nền xấu nhất, đục ≥ 95 %); khung chat tối ≈ 85 % của V26-51 là kiểu
-  riêng của bảng chat 020, không phải "phần tử" của kiểu dùng chung — nên câu chữ của 019 không sai; (m) 019 §10 ghi 020
+  (d): độ đục tổng ≤ 70 %, quy tắc tương phản trên nền xấu nhất, đục ≥ 95 %); khung chat tối của V26-51 (≈ 85 %; ≈ 70 %
+  từ V26-52) là kiểu riêng của bảng chat 020, không phải "phần tử" của kiểu dùng chung — nên câu chữ của 019 không sai; (m) 019 §10 ghi 020
   AC-12.2 không đòi viền ngoài khung chat đạt 3:1 — vẫn đúng; (n) cột nút bản đồ, menu "Chỉ đường" (nổi trên bảng chat,
   019 AC-14.3), việc chọn nút tròn chat khi menu mở (019 AC-14.5) và hộp lời mời đóng menu (019 AC-14.6) không đổi; nút
   tròn chat không hiển thị khi bảng chat mở (AC-13.8) không ảnh hưởng tới 019 vì 019 chỉ nói về chúng khi chúng hiển thị;
   (o) kích thước, vị trí bảng chat (NFR-9) và việc không trừ bảng chat khi tính mức phóng to (mục (j)) giữ nguyên.
+  **V26-52 cũng không đổi spec 019:** chỉ độ đục và độ nhòe của khung tối — kiểu riêng của 020 — đổi; phần tử giọt nước
+  (AC-12.5), quy tắc tương phản (AC-12.2) và chế độ đục ≥ 95 % (AC-12.3) mà 019 tham chiếu giữ nguyên, nên (l) – (o) vẫn
+  đúng; menu "Chỉ đường" (giọt nước sáng) vẫn nổi trên bảng chat (019 AC-14.3).
 - **011** — nhân vật chibi của HV (đã lưu hoặc mặc định) vẽ đúng như 011 vẽ. **Tác động lên 011 (KHÔNG sửa trong phiên
   này — spec 011 đang được sửa ở một phiên khác; sửa ở lần đổi spec 011 kế tiếp):** AC-18.1 (ai thấy nhân vật — thêm: mọi
   HV của workspace đang ở trong thành phố S26 theo 020), dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." của
@@ -660,7 +687,7 @@ Giả định và lưu ý cho kế hoạch:
   trạng thái bận qua danh sách tương đương (AC-3.2) thay vì đọc hình 3D. Từ V26-49 thêm: cách QA đặt một nền thử toàn
   đen / toàn trắng phía sau khung chat để đo tương phản trong trường hợp xấu nhất (AC-12.2, NFR-8), cách đọc độ đục tổng
   của một phần tử giọt nước (AC-12.5) và vị trí, kích thước của bảng chat và nút tròn chat (NFR-9). Từ V26-51 thêm: cách
-  đọc độ đục của khung tối (80 – 90 %, AC-12.1), màu ảnh đại diện của một người gửi trên hai thiết bị (AC-13.6), tên đọc
+  đọc độ đục của khung tối (80 – 90 %; từ V26-52: 65 – 75 % và bán kính nhòe 2 – 6 px, AC-12.1), màu ảnh đại diện của một người gửi trên hai thiết bị (AC-13.6), tên đọc
   được "Bạn" của tin của mình và tên đầy đủ của thẻ bị cắt (AC-11.1, AC-13.5).
 - **Màn hình:** không có mã màn hình mới — bảng chat với hai thẻ "Kênh chung" / "Trò chuyện với {Tên}" và menu "Tùy
   chọn" (V26-51), thẻ người chơi, danh sách, hộp lời mời, "Danh sách chặn", "Quy tắc trò chuyện" và hai nút tròn chat
@@ -674,10 +701,14 @@ Giả định và lưu ý cho kế hoạch:
   thẻ thay việc chuyển giữa hai bảng bằng nút tròn, không nút tròn nào khi bảng mở, menu "Tùy chọn" chứa "Danh sách
   chặn" / "Chặn" / "Kết thúc", nút "Đóng" dưới dòng "đã rời", tiêu điểm vào thẻ thay tiêu đề, tin nhắn có ảnh đại diện
   và "{Họ tên} · giờ", tin của mình xanh lá không ghi "Bạn", ô nhập không biểu tượng cảm xúc với nút "Gửi" hình máy bay
-  giấy, khung tối 80 – 90 % thay giọt nước bên trong khung, bản 2D tối đục; nút tròn chat, nút "Trò chuyện" nổi, bong
+  giấy, khung tối 80 – 90 % (65 – 75 % từ V26-52) thay giọt nước bên trong khung, bản 2D tối đục; nút tròn chat, nút "Trò chuyện" nổi, bong
   bóng lời nói, kích thước bảng (NFR-9), huy hiệu, mọi quy tắc tin nhắn, lời mời, chặn, kết nối, quyền truy cập được
   giữ. Kế hoạch, nhiệm vụ, `test-cases.md` (các ca nói về chữ "Bạn", tiêu điểm vào tiêu đề, nút tròn kia khi một bảng
   đang mở, bong bóng / ô nhập / nút giọt nước bên trong khung) và `docs/design/DESIGN.md` cần cập nhật sau khi duyệt lại.
+  V26-51 đã được xây (28/28 nhiệm vụ, T025 – T028) và được mở lại cùng ngày cho **V26-52**: chỉ độ đục (65 – 75 % thay
+  80 – 90 %) và độ nhòe (nhẹ, 2 – 6 px) của khung tối đổi, kéo theo chữ phụ và viền ô nhập / viền nút sáng hơn để giữ
+  AC-12.2; mọi hành vi, bố cục, màu của REQ-13 và câu chữ giữ nguyên. `docs/design/DESIGN.md`, nhiệm vụ và các ca của
+  `test-cases.md` đọc độ đục / độ nhòe của khung tối cần cập nhật sau khi duyệt lại.
 - **Lưu ý cho người duyệt (an toàn trẻ em):** theo quyết định cuối của người dùng, không người lớn nào đọc được tin nhắn;
   an toàn chỉ dựa vào bộ lọc từ cấm, giới hạn tốc độ, quy tắc, "Chặn", việc không lưu trò chuyện riêng và việc GV khóa /
   xóa tài khoản. Các biện pháp này là giả định (§12) người duyệt có thể đổi khi duyệt; một nút "Báo cáo" hay GV xem lại tin
@@ -697,15 +728,22 @@ bảng chat một lúc ở mọi chiều rộng, nút tròn của bảng đang m
 / 70 %), trên điện thoại bảng đang mở đè lên cột nút bản đồ, độ đục tổng ≤ 70 % tính cả nền khung, quy tắc tương phản
 trên nền thử toàn đen / toàn trắng, nút "Trò chuyện" nổi cạnh tên cũng là giọt nước, mở / thu gọn bảng chat không đổi
 mức phóng to của 019; từ V26-51: danh sách khung tối (cả danh sách người chơi, thẻ người chơi, hộp lời mời, dòng đang
-chờ, menu "Tùy chọn") và phần tử còn là giọt nước (chỉ những gì nằm thẳng trên bản đồ), độ đục 80 – 90 %, bản 2D tối
-đục, khi bảng mở không có nút tròn nào, huy hiệu trên thẻ, tên nút "Tùy chọn" (thay "Thêm"), nút "Đóng" hiện dưới dòng
+chờ, menu "Tùy chọn") và phần tử còn là giọt nước (chỉ những gì nằm thẳng trên bản đồ), độ đục 80 – 90 % (65 – 75 % từ
+V26-52), bản 2D tối đục, khi bảng mở không có nút tròn nào, huy hiệu trên thẻ, tên nút "Tùy chọn" (thay "Thêm"), nút "Đóng" hiện dưới dòng
 "đã rời", kết thúc / "Đóng" thì bảng ở lại thẻ "Kênh chung" (không thu gọn), chữ cái của ảnh đại diện lấy từ tên gọi
 (từ cuối của Họ tên, không phải chữ cái đầu của Họ tên), mỗi tin có ảnh đại diện và tên riêng, Kênh chung luôn hiện đủ
-tên thẻ ở 360 px.
+tên thẻ ở 360 px; từ V26-52: khoảng 65 – 75 % quanh "khoảng 70 %" của chủ dự án, bán kính nhòe 2 – 6 px quanh "4 px",
+độ đục của khung tối đo trên nền riêng của mỗi khung (menu "Tùy chọn" cùng nền với bảng, chỗ chồng lên bảng đậm hơn).
 
 **Điểm người duyệt nên xem trước khi duyệt V26-51:** hình mẫu cho ô nhập viên thuốc tối gần như không có viền trên nền
 tối; vì chủ dự án giữ quy tắc "biểu tượng / viền ≥ 3:1" (AC-12.2), ô nhập sẽ có một ranh giới sáng hơn hình mẫu một
 chút (viền mảnh hoặc nền ô sáng hơn) — nếu muốn giống hình tuyệt đối thì phải nới quy tắc 3:1 cho viền ô nhập.
+
+**Điểm người duyệt nên xem trước khi duyệt V26-52:** (1) giữ quy tắc tương phản ở khung 65 – 75 % nghĩa là chữ phụ
+("{Họ tên} · giờ", dòng chữ nhỏ dưới thanh thẻ, "{n}/200", gợi ý, thẻ không được chọn) gần như trắng thay vì xám nhạt như
+hình mẫu, và viền ô nhập / viền nút sáng hơn hiện nay một chút — đúng lựa chọn của chủ dự án; (2) trên trình duyệt
+không làm nhòe được, bản đồ sau khung ≈ 70 % hiện rõ nét (không nhòe) nên phía sau chữ trông rối hơn, dù tương phản vẫn
+đạt trên nền thử; (3) menu "Tùy chọn" mở trên bảng chat trông đậm hơn ở chỗ chồng lên bảng.
 
 ## 12. Clarifications Log
 
@@ -760,7 +798,7 @@ Quyết định của người dùng (canh, 2026-11-05):
 
 Giả định (người duyệt có thể sửa khi duyệt):
 
-- Q: Khung nào trong suốt? → A: Các khung nổi trên bản đồ 3D mà HV để mở khi đi lại: "Kênh chung" (cả nút thu gọn), bảng trò chuyện riêng, danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ … đồng ý…"; giữ đục: hộp "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, dải thông báo kết nối (phải đọc kỹ / quyết định, hiện ngắn), bong bóng lời nói (đã nhỏ, AC-7.3) và mọi khung trên bản 2D (không có cảnh để lộ ra) (AC-12.1, §7) (source: assumption — product-analyst: người dùng nói "khung chat"; orchestrator đề xuất gồm cả danh sách người chơi và lời mời; hộp cần đọc kỹ giữ đục để dễ đọc) — *từ V26-49 bong bóng lời nói cũng là giọt nước trong suốt; "nút khi thu gọn" thành nút tròn chat; từ V26-51 các khung này là khung tối 80 – 90 %, chỉ các phần tử nằm thẳng trên bản đồ còn là giọt nước*
+- Q: Khung nào trong suốt? → A: Các khung nổi trên bản đồ 3D mà HV để mở khi đi lại: "Kênh chung" (cả nút thu gọn), bảng trò chuyện riêng, danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ … đồng ý…"; giữ đục: hộp "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, dải thông báo kết nối (phải đọc kỹ / quyết định, hiện ngắn), bong bóng lời nói (đã nhỏ, AC-7.3) và mọi khung trên bản 2D (không có cảnh để lộ ra) (AC-12.1, §7) (source: assumption — product-analyst: người dùng nói "khung chat"; orchestrator đề xuất gồm cả danh sách người chơi và lời mời; hộp cần đọc kỹ giữ đục để dễ đọc) — *từ V26-49 bong bóng lời nói cũng là giọt nước trong suốt; "nút khi thu gọn" thành nút tròn chat; từ V26-51 các khung này là khung tối 80 – 90 % (65 – 75 %, nhòe nhẹ từ V26-52), chỉ các phần tử nằm thẳng trên bản đồ còn là giọt nước*
 - Q: "Trong suốt" bao nhiêu mà vẫn đọc được? → A: Nền khung độ đục 20 – 50 % làm nhòe bản đồ phía sau (50 – 70 % khi trình duyệt không làm nhòe được); mọi chữ, biểu tượng, ô nhập, nút trên nền riêng ≥ 85 % (mỗi tin nhắn là một bong bóng nhỏ) để tương phản chữ ≥ 4,5:1, biểu tượng / viền ô nhập ≥ 3:1 bất kể phía sau là gì; góc bo ≥ 16 px, viền sáng mảnh; NFR-8 đo tương phản trên ít nhất 3 cảnh phía sau (AC-12.1, AC-12.2, NFR-8) (source: assumption — orchestrator: giữ WCAG 2.1 AA ≥ 4,5:1, nêu cách bằng hành vi kiểm được; product-analyst chọn các con số: khung đủ trong để thấy cảnh, chữ đủ đục để đọc trên mọi nền; màu, độ nhòe, ánh nước cụ thể để implementer ghi vào DESIGN.md) — *"nền riêng ≥ 85 %" được thay ngày 2026-11-06 bởi V26-49: phần tử giọt nước có độ đục tổng ≤ 70 % và tương phản đo trong trường hợp xấu nhất (nền toàn đen / toàn trắng)*
 - Q: Người cần nền đục? → A: Khi hệ điều hành / trình duyệt yêu cầu giảm độ trong suốt hoặc bật tương phản cao → khung đục ≥ 95 %, bố cục và chức năng giữ nguyên (AC-12.3) (source: assumption — product-analyst: tôn trọng cài đặt trợ năng của thiết bị)
 - Q: Chạm vào chỗ trong suốt của khung? → A: Là thao tác trên khung — không đặt đích, không chọn công trình hay nhân vật phía sau, không kéo bản đồ (AC-12.4) (source: assumption — product-analyst: tránh nhân vật đi bất ngờ khi HV chỉ chạm vào khung)
@@ -782,7 +820,7 @@ Quyết định đã chọn (chế độ tự động, người duyệt có th�
 - Q: Chat mở thế nào ("button icon chat click vào mới mở session chat")? → A: Khi S26 mở không có bảng chat nào mở, ở mọi chiều rộng cửa sổ, bản 3D và bản 2D; "Kênh chung" là một nút tròn biểu tượng bong bóng chat (tên đọc được "Kênh chung") ở góc dưới bên trái bản đồ, có huy hiệu số tin chưa đọc của AC-4.6 (đếm từ lúc S26 mở hoặc từ lần thu gọn gần nhất); chọn nút thì bảng "Kênh chung" mở; nút "Thu gọn" của bảng và phím Esc thu bảng về nút; bỏ lựa chọn nhớ trên thiết bị (thay quy tắc chiều rộng của AC-4.2) (AC-4.1, AC-4.2, AC-4.6, AC-4.11, AC-4.12) (source: assumption — orchestrator, V26-49)
 - Q: Trò chuyện riêng? → A: Vẫn tự mở cho cả hai bên khi bắt đầu (chấp nhận lời mời là thao tác có chủ đích — AC-6.3, AC-7.1 không đổi); ở mọi chiều rộng thu gọn được về nút tròn riêng (tên đọc được "Trò chuyện với {Tên}", huy hiệu tin chưa đọc) cạnh nút "Kênh chung" và mở lại từ đó; **ở mọi chiều rộng nhiều nhất một bảng chat mở** (mở rộng quy tắc chỉ cho điện thoại của NFR-9 cũ): mở bảng này thì bảng kia thu về nút tròn; AC-7.5 vẫn đúng — đọc / gửi "Kênh chung" bằng cách chuyển bảng (AC-7.5, AC-7.9 – AC-7.12) (source: assumption — orchestrator, V26-49) — *từ V26-51 hai bảng là hai thẻ của một bảng chat; chuyển bằng thẻ, khi bảng mở không có nút tròn nào*
 - Q: Bảng chat cao bao nhiêu ("tăng chiều dài")? → A: Bảng chat đang mở ("Kênh chung" hay riêng): cửa sổ rộng hơn 430 px — từ ngay dưới thanh trên tới lề dưới của bản đồ (16 px), cao tối đa 720 px, chiều rộng giữ như cũ (≤ 400 px); cửa sổ ≤ 430 px — cao 70 % chiều cao cửa sổ, rộng hết cửa sổ; ghi bằng con số kiểm được, không bằng cách làm (NFR-9) (source: assumption — orchestrator, V26-49)
-- Q: Cái gì là "giọt nước trong suốt" ("các button, input typing, rồi bóng message")? → A: Trên bản 3D: bong bóng tin nhắn, ô nhập, mọi nút của các bảng ("Gửi", "Danh sách chặn", "Thu gọn", "Chặn", "Kết thúc", "Đóng", …), thanh tiêu đề, hai nút tròn chat, dòng lời mời / đang chờ, dòng và thẻ người chơi, bong bóng lời nói trên đầu nhân vật (AC-7.3) — trong suốt, thấy bản đồ (nhòe) qua đó, viền sáng và vệt sáng. Thay "nền ≥ 85 %" của AC-12.2 bằng quy tắc kết quả: mọi chữ ≥ 4,5:1, mọi biểu tượng / viền ô nhập ≥ 3:1 so với màu thực tế phía sau trong trường hợp xấu nhất (bản đồ toàn đen hoặc toàn trắng phía sau), nền của bong bóng / ô / nút đục nhiều nhất 70 %; giữ AC-12.3 (đục ≥ 95 % khi giảm độ trong suốt / tăng tương phản / tương phản cao) và AC-12.4; bản 2D, hộp quy tắc, "Danh sách chặn" và hộp xác nhận vẫn đục (AC-12.1 – AC-12.5, §7) (source: assumption — orchestrator, V26-49) — *thay ngày 2026-11-06 bởi V26-51 (quyết định của chủ dự án): bảng chat và các khung là khung tối 80 – 90 %, bong bóng / ô nhập / nút / thanh thẻ bên trong theo REQ-13; chỉ hai nút tròn chat, nút "Trò chuyện" nổi và bong bóng lời nói còn là giọt nước; bản 2D cùng bảng tối, đục*
+- Q: Cái gì là "giọt nước trong suốt" ("các button, input typing, rồi bóng message")? → A: Trên bản 3D: bong bóng tin nhắn, ô nhập, mọi nút của các bảng ("Gửi", "Danh sách chặn", "Thu gọn", "Chặn", "Kết thúc", "Đóng", …), thanh tiêu đề, hai nút tròn chat, dòng lời mời / đang chờ, dòng và thẻ người chơi, bong bóng lời nói trên đầu nhân vật (AC-7.3) — trong suốt, thấy bản đồ (nhòe) qua đó, viền sáng và vệt sáng. Thay "nền ≥ 85 %" của AC-12.2 bằng quy tắc kết quả: mọi chữ ≥ 4,5:1, mọi biểu tượng / viền ô nhập ≥ 3:1 so với màu thực tế phía sau trong trường hợp xấu nhất (bản đồ toàn đen hoặc toàn trắng phía sau), nền của bong bóng / ô / nút đục nhiều nhất 70 %; giữ AC-12.3 (đục ≥ 95 % khi giảm độ trong suốt / tăng tương phản / tương phản cao) và AC-12.4; bản 2D, hộp quy tắc, "Danh sách chặn" và hộp xác nhận vẫn đục (AC-12.1 – AC-12.5, §7) (source: assumption — orchestrator, V26-49) — *thay ngày 2026-11-06 bởi V26-51 (quyết định của chủ dự án): bảng chat và các khung là khung tối 80 – 90 % (65 – 75 %, nhòe nhẹ từ V26-52), bong bóng / ô nhập / nút / thanh thẻ bên trong theo REQ-13; chỉ hai nút tròn chat, nút "Trò chuyện" nổi và bong bóng lời nói còn là giọt nước; bản 2D cùng bảng tối, đục*
 
 Giả định thêm của product-analyst (người duyệt có thể sửa khi duyệt):
 
@@ -814,11 +852,11 @@ Quyết định của chủ dự án (canh, 2026-11-06 — hỏi và trả lời
 - Q: Có nút biểu tượng cảm xúc trong ô nhập như hình không? → A: **Không.** Ô nhập là viên thuốc tối như hình nhưng không có mặt cười; bộ chọn biểu tượng cảm xúc vẫn ngoài phạm vi, HV vẫn gõ biểu tượng cảm xúc từ bàn phím của thiết bị (AC-13.7, §9) (source: stakeholder)
 - Q: Thanh thẻ ở đầu bảng làm gì? → A: **Thẻ chuyển nội dung chat.** Đầu bảng là thanh thẻ "Kênh chung" | "Trò chuyện với {Tên}" (thẻ riêng chỉ có khi đang có cuộc trò chuyện riêng); chọn thẻ thì nội dung bảng đổi ngay (vẫn chỉ một bảng mở); nút tròn mũi tên xuống "Thu gọn" thu bảng; các thao tác khác của bảng ("Danh sách chặn" cho Kênh chung; "Chặn", "Kết thúc" cho trò chuyện riêng) vào một menu nhỏ mở bằng một nút tròn ở đầu bảng, giữ nguyên câu chữ và hành vi (hộp xác nhận…) (AC-4.1, AC-4.12, AC-7.1, AC-7.9 – AC-7.12, AC-13.1 – AC-13.3) (source: stakeholder)
 - Q: Giữ giờ gửi và chữ "Bạn" không? → A: **Giữ giờ nhỏ, bỏ "Bạn".** Tin của người khác: ảnh đại diện chữ cái + "{Họ tên} · HH:mm" (kèm dd/MM cho ngày cũ như AC-4.3) phía trên bong bóng; tin của mình: bong bóng xanh lá bên phải, giờ nhỏ phía trên bên phải, **không có chữ "Bạn" nhìn thấy được** — trình đọc màn hình vẫn phải biết đó là tin của chính HV (ví dụ tên đọc được "Bạn") (AC-4.3, AC-7.2, AC-13.4, AC-13.5) (source: stakeholder)
-- Q: Độ trong suốt? → A: **Như hình: tối, gần đục.** Bảng chat là bề mặt tối như khói đục khoảng 85 % (vẫn làm nhòe bản đồ), bong bóng của người khác xám đậm chữ trắng, của mình xanh lá tươi chữ tối; quy tắc độ đục tổng ≤ 70 % **bỏ cho các bảng chat**; tương phản chữ ≥ 4,5:1 và biểu tượng / viền ≥ 3:1 (đo trên màu thực tế với nền thử toàn đen / toàn trắng) giữ nguyên; **nút tròn của bản đồ và menu "Chỉ đường" của 019 giữ kiểu giọt nước sáng** của V26-49 / V26-50 (AC-12.1, AC-12.2, AC-12.5, §7) (source: stakeholder)
+- Q: Độ trong suốt? → A: **Như hình: tối, gần đục.** Bảng chat là bề mặt tối như khói đục khoảng 85 % (vẫn làm nhòe bản đồ), bong bóng của người khác xám đậm chữ trắng, của mình xanh lá tươi chữ tối; quy tắc độ đục tổng ≤ 70 % **bỏ cho các bảng chat**; tương phản chữ ≥ 4,5:1 và biểu tượng / viền ≥ 3:1 (đo trên màu thực tế với nền thử toàn đen / toàn trắng) giữ nguyên; **nút tròn của bản đồ và menu "Chỉ đường" của 019 giữ kiểu giọt nước sáng** của V26-49 / V26-50 (AC-12.1, AC-12.2, AC-12.5, §7) (source: stakeholder) — *độ đục ≈ 85 % được thay cùng ngày bởi V26-52 (quyết định của chủ dự án): khoảng 70 % (65 – 75 %) với lớp nhòe nhẹ; quy tắc tương phản vẫn giữ*
 
 Giả định (người duyệt có thể sửa khi duyệt lại) — orchestrator đề xuất, product-analyst nhận hoặc chỉnh:
 
-- Q: "Bảng chat" gồm những gì để có một kiểu chat nhất quán? → A: Kiểu tối áp dụng cho bảng chat (cả hai thẻ) và các hộp chat của AC-12.1 — danh sách "Người chơi online", thẻ người chơi, hộp lời mời, dòng "Đang chờ {Tên} đồng ý…" — cùng menu "Tùy chọn"; các phần tử nằm thẳng trên bản đồ — hai nút tròn chat và huy hiệu, nút "Trò chuyện" nổi cạnh tên (AC-6.1), bong bóng lời nói (AC-7.3) — giữ giọt nước sáng vì đứng cạnh nút bản đồ của 019; "độ đục khoảng 85 %" ghi thành 80 – 90 % để kiểm được; trình duyệt không làm nhòe được → cùng độ đục, không nhòe (AC-12.1, AC-12.5, §7) (source: assumption — orchestrator, V26-51; khoảng 80 – 90 % và trường hợp không nhòe: product-analyst — con số ± 5 % quanh 85 % của hình; ở 85 % bản đồ không nhòe vẫn không làm rối chữ)
+- Q: "Bảng chat" gồm những gì để có một kiểu chat nhất quán? → A: Kiểu tối áp dụng cho bảng chat (cả hai thẻ) và các hộp chat của AC-12.1 — danh sách "Người chơi online", thẻ người chơi, hộp lời mời, dòng "Đang chờ {Tên} đồng ý…" — cùng menu "Tùy chọn"; các phần tử nằm thẳng trên bản đồ — hai nút tròn chat và huy hiệu, nút "Trò chuyện" nổi cạnh tên (AC-6.1), bong bóng lời nói (AC-7.3) — giữ giọt nước sáng vì đứng cạnh nút bản đồ của 019; "độ đục khoảng 85 %" ghi thành 80 – 90 % để kiểm được; trình duyệt không làm nhòe được → cùng độ đục, không nhòe (AC-12.1, AC-12.5, §7) (source: assumption — orchestrator, V26-51; khoảng 80 – 90 % và trường hợp không nhòe: product-analyst — con số ± 5 % quanh 85 % của hình; ở 85 % bản đồ không nhòe vẫn không làm rối chữ) — *80 – 90 % thay bởi 65 – 75 % ở V26-52; danh sách khung tối và trường hợp không nhòe giữ nguyên*
 - Q: Bản 2D và chế độ trợ năng? → A: Bản 2D dùng cùng bảng tối, cùng bố cục, đục ≥ 95 %, không nhòe; nút tròn chat trên bản 2D đục như các nút khác của bản 2D; giảm độ trong suốt / tăng tương phản / tương phản cao → đục ≥ 95 %, cùng bố cục (AC-12.3 giữ, AC-12.6 mới) (source: assumption — orchestrator, V26-51)
 - Q: Nút tròn chat khi bảng mở? → A: Khi bảng chat mở không có nút tròn chat nào (thanh thẻ thay chỗ — thay "nút của bảng kia vẫn chọn được" của V26-49); khi thu gọn các nút tròn như V26-49: "Kênh chung" và, khi đang có trò chuyện riêng, "Trò chuyện với {Tên}" ngay bên phải, mỗi nút có huy hiệu; thẻ không được chọn mang huy hiệu số tin mới của nó, đếm từ lúc thẻ thôi được chọn (AC-4.6, AC-7.11, AC-13.8, NFR-9) (source: assumption — orchestrator, V26-51)
 - Q: Các dòng và nút bắt buộc còn ở đâu? → A: "Tin nhắn Kênh chung được giữ 24 giờ." / "Cuộc trò chuyện này không được lưu lại." thành dòng chữ nhỏ ngay dưới thanh thẻ; "{n}/200" chữ nhỏ dưới ô nhập; nút "Gửi" chỉ có biểu tượng máy bay giấy, giữ tên đọc được và chú thích "Gửi", Enter vẫn gửi; "Nhập tin nhắn…" vẫn là gợi ý (thay "Say something…" của hình) (AC-13.1, AC-13.7) (source: assumption — orchestrator, V26-51)
@@ -832,3 +870,22 @@ Giả định (người duyệt có thể sửa khi duyệt lại) — orchestra
 - Q: Bàn phím và trình đọc màn hình với thẻ / menu? → A: Mũi tên trái / phải chuyển và chọn thẻ; menu "Tùy chọn" đọc là menu, mũi tên lên / xuống, Enter / Space, Esc; tên đọc được của thẻ là tên đầy đủ (cả khi cắt) + số huy hiệu, thẻ đang chọn đọc là đã chọn; NFR-8 thêm tiêu chí 1.4.1 (tin của mình và thẻ đang chọn không chỉ phân biệt bằng màu) (AC-11.1, NFR-8) (source: assumption — product-analyst, V26-51 — mẫu thẻ / menu chuẩn của trình đọc màn hình)
 - Q: "Tin của mình" sau khi tải lại hay trên thiết bị khác? → A: Theo tài khoản — tin "Kênh chung" HV gửi từ thiết bị khác hay trước khi tải lại trang vẫn ở bên phải, xanh lá (AC-13.5, §8) (source: assumption — product-analyst, V26-51)
 - Q: Có đổi spec 019 không? → A: Không — "phần tử giọt nước" của 020 (AC-12.5) nay chỉ là các phần tử nằm thẳng trên bản đồ và vẫn cùng kiểu với nút bản đồ và menu "Chỉ đường" (019 AC-16.1, §7, §10 (d) vẫn đúng); khung tối là kiểu riêng của bảng chat 020 (§10 (l) – (o)) (source: assumption — product-analyst, V26-51 — 019 vừa được duyệt lại cho V26-50 và đang xây; không mở lại khi câu chữ của nó vẫn đúng)
+
+### Session 2026-11-06 (V26-52)
+
+Yêu cầu của chủ dự án (canh, 2026-11-06, qua orchestrator — nguyên văn): "background trong suốt hơn , giảm độ mờ để thấy
+được UI map phía sau" — về khung chat tối đã xây cho V26-51 (nền đục khoảng 86 %, nhòe 12 px: bản đồ phía sau chỉ còn
+thấy mờ). Quyết định V26-52 trong `docs/steering/decisions.md`.
+
+Quyết định của chủ dự án (canh, 2026-11-06 — hỏi và trả lời trong chat, qua orchestrator):
+
+- Q: Trong suốt tới mức nào? (khoảng 70 % đục với lớp nhòe nhẹ 4 px, giữ quy tắc tương phản / khoảng 50 % đục với nhòe 2 px, nới quy tắc tương phản trên nền toàn đen / toàn trắng và dùng bóng chữ / khoảng 70 % đục, không nhòe) → A: **Khoảng 70 % đục với lớp nhòe nhẹ (4 px)**; quy tắc tương phản của AC-12.2 — chữ ≥ 4,5:1, biểu tượng / viền ô nhập và viền nút ≥ 3:1 so với màu thực tế phía sau, trường hợp xấu nhất là bản đồ toàn đen hay toàn trắng — **giữ nguyên**. Ở khoảng 70 % chữ phụ (Họ tên, giờ, dòng chữ nhỏ, bộ đếm, gợi ý, thẻ không được chọn) phải trắng / gần trắng và viền ô nhập, viền nút sáng hơn một chút để giữ quy tắc đó — chi tiết thiết kế, không phải câu chữ của spec (AC-12.1, AC-12.2, §7) (source: stakeholder)
+
+Giả định (người duyệt có thể sửa khi duyệt lại):
+
+- Q: "Khoảng 70 %" kiểm thử thế nào? → A: Độ đục 65 – 75 % (± 5 % quanh 70 %, như "≈ 85 %" thành 80 – 90 % ở V26-51) thay 80 – 90 %; trình duyệt không làm nhòe được → cùng độ đục, không nhòe (AC-12.1, §7) (source: assumption — orchestrator, V26-52)
+- Q: "Nhòe nhẹ" kiểm thử thế nào? → A: Bán kính nhòe 2 – 6 px quanh 4 px của chủ dự án, kèm kết quả nhìn thấy được: nhà, đường phố, tên lơ lửng và nhân vật chibi phía sau vẫn nhận ra được qua khung (thay "bản đồ chỉ còn thấy mờ qua khung") (AC-12.1, §7, §8) (source: assumption — orchestrator (kết quả nhìn thấy được), V26-52; khoảng 2 – 6 px: product-analyst — một con số để QA đo được, như khoảng độ đục)
+- Q: Menu "Tùy chọn" nằm trên bảng chat thì sao? → A: Dùng cùng nền với bảng (cùng màu, 65 – 75 %, cùng độ nhòe); độ đục của khung tối đo trên nền riêng của mỗi khung, không phải độ đục tổng như phần tử giọt nước, nên chỗ menu chồng lên bảng trông đậm hơn — được (AC-12.1, §7) (source: assumption — orchestrator (cùng nền), V26-52; cách đo: product-analyst — menu nhỏ, mở ngắn, cần đọc rõ)
+- Q: "{Họ tên} · giờ" màu "xám nhạt" (AC-13.4) khi chữ phụ phải gần trắng? → A: Vẫn đúng AC-13.4 — xám rất nhạt, gần trắng, nhạt hơn hình mẫu; câu chữ AC-13.4 không đổi (§7) (source: assumption — product-analyst, V26-52 — giữ thay đổi nhỏ, tên màu của REQ-13 vẫn mô tả đúng)
+- Q: Những gì không đổi? → A: Danh sách khung tối, bán kính bo ≥ 16 px, bố cục và màu của REQ-13, AC-12.2 (quy tắc tương phản), AC-12.3 (đục ≥ 95 % khi giảm độ trong suốt / tăng tương phản / tương phản cao), AC-12.4, AC-12.5 (giọt nước sáng ≤ 70 % trên bản đồ), AC-12.6 (bản 2D đục ≥ 95 %), NFR-3, NFR-8, NFR-9 (source: assumption — orchestrator, V26-52 — "giữ thay đổi nhỏ")
+- Q: Có đổi spec 019 không? → A: Không — khung tối là kiểu riêng của 020; 019 chỉ tham chiếu phần tử giọt nước (AC-12.5), quy tắc tương phản (AC-12.2) và chế độ đục ≥ 95 % của 020, đều không đổi (§10) (source: assumption — product-analyst, V26-52)
