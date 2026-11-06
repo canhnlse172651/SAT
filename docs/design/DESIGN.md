@@ -319,7 +319,10 @@ view centre may be dragged anywhere up to the forest edge. Bar over the map: "Qu
 balance pill "{n} xu" and "Lịch sử xu" right (stacked on phones) — with 020's "Đang online: {n}", all in the chat's dark style
 (owner follow-up to V26-52): `--chat-panel` pills with the `--chat-blur`, `--chat-ink` text, a 1 px `--chat-rim` (90 % white —
 the pill stands out ≥ 3:1 from any map colour by its fill or rim), a `--chat-bubble` hover, a green focus ring, solid
-under the accessibility settings. A floating name that slides up into the bar's band (more than its 8 px bottom padding) is hidden there
+under the accessibility settings. The buildings' **floating names** take the same style, as compact as NFR-4 allows (owner follow-up): a ~26 px
+`--chat-panel` pill with the `--chat-blur`, a 1 px `--chat-rim`, 14 px bold `--chat-ink` (`--chat-ink-2` for "Sắp ra mắt", a 12 px
+lock), a 5 px `--chat-rim` pointer, a `--chat-rim` stem when raised, a `--chat-mine` "Đang chơi dở" chip; the touch area is
+still 44 × 44 px through an invisible margin, and names are raised by that area so two never overlap. A floating name that slides up into the bar's band (more than its 8 px bottom padding) is hidden there
 — the see-through pills would show it cut — and comes back below the bar; keyboard focus reveals its building at once. Bottom right, one column of round 48 px
 **water-drop buttons** (V26-49): "Chỉ đường" (map icon, an `--ink` tooltip "Chỉ đường" to its left on hover and keyboard
 focus, a 2 px `--primary` inner ring while its menu is open), "Phóng to", "Thu nhỏ", "Về nhân vật" (user icon) — each a

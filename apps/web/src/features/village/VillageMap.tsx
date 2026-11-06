@@ -18,6 +18,8 @@ import {
 
 /** A press that moved more than this is a drag, never a tap (AC-5.4, AC-5.5, AC-12.3). */
 const TAP_PX = 10;
+/** The touch area of a floating name (NFR-4), larger than the compact pill drawn. */
+const TOUCH_PX = 44;
 /** The whole "Chỉ đường" menu (village.css: 6 px padding, 52 px rows, 4 px bands between them, a 1 px edge) — NFR-10. */
 const GUIDE_HEIGHT = DESTINATIONS.length * 52 + (DESTINATIONS.length - 1) * 4 + 2 * 6 + 2;
 
@@ -179,10 +181,13 @@ export function VillageMap({
             start: live.current.focusItem,
             onView: (anchors: Record<ItemId, Anchor>, v: VillageViewState) => {
               // AC-4.6: a name that would overlap an earlier one (§7 order) is raised, joined by a stem
+              // the compact names keep a 44 px touch area (village.css ::before): raise by that area so two never overlap
               const lift = raiseNames(
                 VILLAGE_ITEMS.map((item) => {
                   const a = anchors[item.id];
-                  return { id: item.id, x: a.x, y: a.y, ...nameSize(item.id) };
+                  const size = nameSize(item.id);
+                  const pad = Math.max(0, (TOUCH_PX - size.h) / 2);
+                  return { id: item.id, x: a.x, y: a.y + pad, w: size.w, h: size.h + 2 * pad };
                 }),
               );
               lifts.current = lift;
@@ -516,7 +521,7 @@ export function VillageMap({
                 if (e.pointerType === 'mouse') setHighlight(item.id);
               }}
             >
-              {item.kind === 'soon' && <Icon name="lock" size={14} />}
+              {item.kind === 'soon' && <Icon name="lock" size={12} />}
               <span className="village-label__name">{item.name}</span>
               {item.id === 'quiz' && playing && (
                 <span className="village-label__chip">{VILLAGE_TEXT.playing}</span>

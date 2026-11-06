@@ -112,6 +112,7 @@
   box-shadow: var(--shadow-raise);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .village-label,
   .village-bar .village-bar__back,
   .village-bar .village-bar__title,
   .village-bar .village-bar__balance,
@@ -144,38 +145,52 @@
 .village-labels--waiting .village-label {
   opacity: 0;
 }
+/* the floating names in the chat's dark see-through style, as compact as NFR-4 allows (owner follow-up): a ~26 px pill
+   of 14 px white text on the chat panel surface with its light blur and a bright rim (text ≥ 4.5:1, edge ≥ 3:1 over any
+   map colour — tokens.test.ts); the touch area still reaches 44 × 44 px through an invisible margin (::before), which
+   VillageMap counts when it raises names so two touch areas never overlap */
 .village-label {
   position: absolute;
   left: 0;
   top: 0;
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
-  min-height: 44px;
-  max-width: 170px;
-  padding: var(--sp-1) var(--sp-3);
-  border: 2px solid var(--border-strong);
+  gap: 4px;
+  max-width: 160px;
+  padding: 3px 10px;
+  border: 1px solid var(--chat-rim);
   border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
+  background: var(--chat-panel);
+  -webkit-backdrop-filter: blur(var(--chat-blur));
+  backdrop-filter: blur(var(--chat-blur));
+  color: var(--chat-ink);
   box-shadow: var(--shadow-raise);
   font: inherit;
   font-size: var(--fs-base);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 18px;
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
   transform: translate(-200px, -200px);
   will-change: transform;
 }
+.village-label::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 .village-label::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -8px;
-  border: 7px solid transparent;
-  border-top-color: var(--border-strong);
+  bottom: -6px;
+  border: 5px solid transparent;
+  border-top-color: var(--chat-rim);
   border-bottom: 0;
   transform: translateX(-50%);
 }
@@ -188,7 +203,7 @@
   width: 2px;
   height: max(0px, calc(var(--lift, 0px) - 2px));
   border-radius: 1px;
-  background: var(--border-strong);
+  background: var(--chat-rim);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -201,24 +216,25 @@
   opacity: 0;
   pointer-events: none;
 }
-.village-label:hover,
+.village-label:hover {
+  background: var(--chat-panel) linear-gradient(var(--chat-bubble), var(--chat-bubble));
+}
 .village-label:focus-visible {
-  border-color: var(--city-glow);
-  outline: 3px solid var(--focus-color);
+  outline: 2px solid var(--chat-mine);
   outline-offset: 2px;
 }
 .village-label--soon {
-  color: var(--text-2);
+  color: var(--chat-ink-2);
 }
 .village-label__name {
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .village-label__chip {
-  padding: 1px var(--sp-2);
+  padding: 0 6px;
   border-radius: var(--r-pill);
-  background: var(--warn-soft);
-  color: var(--warn-text);
+  background: var(--chat-mine);
+  color: var(--chat-mine-ink);
   font-size: var(--fs-xs);
   font-weight: 700;
   white-space: nowrap;

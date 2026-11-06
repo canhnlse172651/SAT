@@ -508,6 +508,11 @@ describe('020 dark chat panel (V26-51: the owner picture — dark smoky panel, t
     for (const under of ['#000000', '#ffffff', ...city]) {
       const pill = over(panel, under);
       expect(contrast(ink, pill), `text over ${under}`).toBeGreaterThanOrEqual(4.5);
+      // the floating names of the buildings use these pills too; "Sắp ra mắt" names in the secondary ink (019 NFR-4)
+      expect(
+        contrast(token('--chat-ink-2') ?? '', pill),
+        `secondary text over ${under}`,
+      ).toBeGreaterThanOrEqual(4.5);
       expect(
         Math.max(contrast(pill, under), contrast(over(rim, pill), under)),
         `pill boundary over ${under}`,
