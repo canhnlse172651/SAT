@@ -39,6 +39,31 @@
   outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
+/* in the bar, like 019's bar buttons: a dark chat-style pill with a bright rim (owner follow-up, V26-52) */
+.village-bar .city-online {
+  border: 1px solid var(--chat-rim);
+  background: var(--chat-panel);
+  -webkit-backdrop-filter: blur(var(--chat-blur));
+  backdrop-filter: blur(var(--chat-blur));
+  color: var(--chat-ink);
+  box-shadow: var(--shadow-raise);
+}
+.village-bar .city-online:hover {
+  background: var(--chat-panel) linear-gradient(var(--chat-bubble), var(--chat-bubble));
+}
+.village-bar .city-online:focus-visible {
+  outline: 2px solid var(--chat-mine);
+}
+.village-bar .city-online__dot {
+  background: var(--chat-mine);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .village-bar .city-online {
+    background: var(--chat-panel-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
 /* names, floating "Trò chuyện" and speech bubbles of the other HVs (AC-1.2, AC-6.1, AC-7.3) */
 .city-tags {

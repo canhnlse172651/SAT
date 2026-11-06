@@ -487,4 +487,31 @@ describe('020 dark chat panel (V26-51: the owner picture — dark smoky panel, t
     const light = over(parse('--chat-panel'), '#ffffff');
     expect(contrast(light, over(band, light))).toBeGreaterThanOrEqual(1.5);
   });
+
+  it("[019:NFR-6][020:NFR-8] a dark chat-style pill straight on the map (the bar's buttons) stands out ≥ 3 : 1 by its fill or its rim; white text ≥ 4.5 : 1", () => {
+    const ink = token('--chat-ink') ?? '';
+    const panel = parse('--chat-panel');
+    const rim = parse('--chat-rim');
+    const city = [
+      'sky',
+      'grass',
+      'cobble',
+      'paving',
+      'kerb',
+      'wall-4',
+      'roof-1',
+      'roof-2',
+      'roof-3',
+    ]
+      .concat(['roof-4', 'roof-5', 'roof-purple', 'post', 'water', 'leaf', 'pine'])
+      .map((n) => token(`--city-${n}`) ?? '');
+    for (const under of ['#000000', '#ffffff', ...city]) {
+      const pill = over(panel, under);
+      expect(contrast(ink, pill), `text over ${under}`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        Math.max(contrast(pill, under), contrast(over(rim, pill), under)),
+        `pill boundary over ${under}`,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
 });

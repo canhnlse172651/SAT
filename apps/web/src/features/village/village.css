@@ -84,6 +84,43 @@
   min-height: 44px;
   background: var(--surface);
 }
+/* the bar's controls in the chat's dark style (owner follow-up, V26-52): dark pills on the chat panel's surface with its
+   light blur, white text, a bright rim so each stands out from the map behind — by its fill on a light map, by the rim on
+   a dark or mid-tone one (tokens.test.ts); green focus ring; solid under the accessibility settings */
+.village-bar .village-bar__back,
+.village-bar .village-bar__title,
+.village-bar .village-bar__balance,
+.village-bar .village-bar__coins > .btn {
+  border: 1px solid var(--chat-rim);
+  border-radius: var(--r-pill);
+  background: var(--chat-panel);
+  -webkit-backdrop-filter: blur(var(--chat-blur));
+  backdrop-filter: blur(var(--chat-blur));
+  color: var(--chat-ink);
+  box-shadow: var(--shadow-raise);
+}
+.village-bar .village-bar__back:hover:not(:disabled),
+.village-bar .village-bar__coins > .btn:hover:not(:disabled) {
+  background: var(--chat-panel) linear-gradient(var(--chat-bubble), var(--chat-bubble));
+  color: var(--chat-ink);
+}
+.village-bar .village-bar__back:focus-visible,
+.village-bar .village-bar__title:focus-visible,
+.village-bar .village-bar__coins > .btn:focus-visible {
+  outline: 2px solid var(--chat-mine);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-raise);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .village-bar .village-bar__back,
+  .village-bar .village-bar__title,
+  .village-bar .village-bar__balance,
+  .village-bar .village-bar__coins > .btn {
+    background: var(--chat-panel-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 .village-bar__error {
   margin: 0;
   padding: var(--sp-1) var(--sp-2);

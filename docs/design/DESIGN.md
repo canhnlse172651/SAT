@@ -315,8 +315,11 @@ the whole map with 2 m of forest on every side in the part of the window under t
 the map since V26-49 and never change the zoom),
 100 % = 9 map metres across its shorter side, linear in px per metre; S26 opens at 50 % with the chibi in the middle and
 the camera follows the walking chibi at every zoom above 0 % (a drag stops it until "Về nhân vật" or a new target); the
-view centre may be dragged anywhere up to the forest edge. Bar over the map: white "Quay lại" and title pill left;
-balance pill "{n} xu" and outline "Lịch sử xu" right (stacked on phones). Bottom right, one column of round 48 px
+view centre may be dragged anywhere up to the forest edge. Bar over the map: "Quay lại" and title pill left;
+balance pill "{n} xu" and "Lịch sử xu" right (stacked on phones) — with 020's "Đang online: {n}", all in the chat's dark style
+(owner follow-up to V26-52): `--chat-panel` pills with the `--chat-blur`, `--chat-ink` text, a 1 px `--chat-rim` (90 % white —
+the pill stands out ≥ 3:1 from any map colour by its fill or rim), a `--chat-bubble` hover, a green focus ring, solid
+under the accessibility settings. Bottom right, one column of round 48 px
 **water-drop buttons** (V26-49): "Chỉ đường" (map icon, an `--ink` tooltip "Chỉ đường" to its left on hover and keyboard
 focus, a 2 px `--primary` inner ring while its menu is open), "Phóng to", "Thu nhỏ", "Về nhân vật" (user icon) — each a
 `--glass-float` tint with a `--glass-sheen` over the blurred map, a 1 px `--glass-edge` (dark, so it stands out on any
