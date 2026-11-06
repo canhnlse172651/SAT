@@ -235,7 +235,7 @@
 
 /* ---------- V26-51 (REQ-12, REQ-13): the chat panel like the owner's picture ----------
    One panel with a tab bar ("Kênh chung" | "Trò chuyện với {Tên}"), round "Tùy chọn" and "Thu gọn"; a dark smoky olive
-   surface — 86 % and blurred over the 3D map, 97 % without blur in 2D and under the accessibility settings; others'
+   surface — 70 % with a light blur over the 3D map so the map stays recognisable (V26-52), 97 % without blur in 2D and under the accessibility settings; others'
    messages on the left (letter avatar, "{Họ tên} · {giờ}" above a grey bubble), own messages on the right in a bright
    green bubble; a dark pill input and a round green "Gửi". Text is --chat-ink / --chat-ink-2 (≥ 4.5:1), the input and the
    round buttons have a --chat-edge (≥ 3:1) — tokens tested in tokens.test.ts. */
@@ -255,10 +255,10 @@
   box-shadow: var(--shadow-pop);
   overflow: hidden;
 }
-.city-layer[data-mode='3d'] .city-panel {
+.city-layer[data-mode='3d'] :is(.city-panel, .city-menu) {
   background: var(--chat-panel);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--chat-blur));
+  backdrop-filter: blur(var(--chat-blur));
 }
 .city-panel[hidden],
 .city-tabpanel[hidden] {
@@ -364,7 +364,7 @@
   padding: 4px 10px;
   border: 1px solid var(--chat-edge);
   border-radius: var(--r-pill);
-  background: var(--chat-menu);
+  background: var(--chat-panel-solid);
   color: var(--chat-ink);
   font-size: var(--fs-xs);
   font-weight: 700;
@@ -398,7 +398,7 @@
   list-style: none;
   border: 1px solid var(--chat-bar);
   border-radius: 16px;
-  background: var(--chat-menu);
+  background: var(--chat-panel-solid);
   box-shadow: var(--shadow-pop);
 }
 .city-menu__item {
@@ -742,7 +742,7 @@ button.city-message__name {
 /* AC-12.3: the dark chat surfaces are solid (≥ 95 %, same layout) with reduced transparency, more contrast or forced
    colours */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .city-layer[data-mode='3d'] :is(.city-panel, .city-float--waiting),
+  .city-layer[data-mode='3d'] :is(.city-panel, .city-menu, .city-float--waiting),
   body:has(.city-layer[data-mode='3d'])
     .overlay__panel:is(.city-card, .city-players, .city-invite) {
     background: var(--chat-panel-solid);
@@ -752,8 +752,8 @@ button.city-message__name {
 }
 
 /* ---------- V26-51 (AC-12.1, AC-12.6): the city dialogs in the chat's dark style ----------
-   "Người chơi online", the player card, the invitation box and the waiting line take the chat panel's surface — 86 %
-   and blurred over the 3D map (the map stays in view, no dark veil), 97 % in 2D — with white text, pill buttons with a
+   "Người chơi online", the player card, the invitation box and the waiting line take the chat panel's surface — 70 %
+   with a light blur over the 3D map (the map stays in view, no dark veil), 97 % in 2D — with white text, pill buttons with a
    light edge and the main action ("Trò chuyện", "Đồng ý") green. "Danh sách chặn", the rules box, confirmations and the
    connection banner keep their solid light look. */
 .overlay__panel:is(.city-card, .city-players, .city-invite),
@@ -767,8 +767,8 @@ button.city-message__name {
 body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite),
 .city-layer[data-mode='3d'] .city-float--waiting {
   background: var(--chat-panel);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--chat-blur));
+  backdrop-filter: blur(var(--chat-blur));
 }
 body:has(.city-layer[data-mode='3d'])
   .overlay:has(> .overlay__panel:is(.city-card, .city-players, .city-invite))
