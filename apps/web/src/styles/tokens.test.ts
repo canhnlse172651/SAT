@@ -291,6 +291,20 @@ describe('020 glass chat panels (V26-48: transparent "water bubble" panels over 
     expect(opaque(edge)[3]).toBe(1);
   });
 
+  it('[020:AC-12.5][019:AC-16.1] the sheen of a panel and of a drop on it, or of a float, keeps every point ≤ 70 % opaque', () => {
+    const sheen = rgba('--glass-sheen')[3];
+    expect(sheen).toBeGreaterThan(0);
+    for (const [p, d] of [
+      ['--glass-panel', '--glass-drop'],
+      ['--glass-panel-noblur', '--glass-drop-noblur'],
+    ] as const)
+      expect(
+        combined(rgba(p)[3], sheen, rgba(d)[3], sheen),
+        `${p} + ${d} + 2 sheens`,
+      ).toBeLessThanOrEqual(0.7);
+    expect(combined(rgba('--glass-float')[3], sheen)).toBeLessThanOrEqual(0.7);
+  });
+
   it('[020:AC-12.3][019:AC-16.3] the solid mode (reduced transparency, more contrast, forced colours) is ≥ 95 % opaque', () => {
     expect(rgba('--glass-solid')[3]).toBeGreaterThanOrEqual(0.95);
   });

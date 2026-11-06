@@ -191,10 +191,10 @@
      blurred map, a thin bright rim; every bubble, input and button is a water drop of its own (panel + drop ≤ 70 %),
      buttons, fields and menus on the map are floats (≤ 70 %) with a dark edge; solid when transparency is unwanted */
   --glass-panel: rgb(232 245 255 / 0.3);
-  --glass-panel-noblur: rgb(232 245 255 / 0.62);
-  --glass-back: rgb(255 255 255 / 0.9);
+  --glass-panel-noblur: rgb(232 245 255 / 0.58);
   --glass-drop: rgb(255 255 255 / 0.5);
-  --glass-drop-noblur: rgb(255 255 255 / 0.2);
+  --glass-drop-noblur: rgb(255 255 255 / 0.15);
+  --glass-sheen: rgb(255 255 255 / 0.07);
   --glass-float: rgb(255 255 255 / 0.6);
   --glass-solid: rgb(250 252 255 / 0.97);
   --glass-rim: rgb(255 255 255 / 0.75);
