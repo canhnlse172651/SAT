@@ -141,3 +141,25 @@
 - Blockers / questions: AC-3.1 still waits for 012's S13 (TC-010 "Bị chặn"). NFR-2 on the reference phone is manual (TC-056);
   far walks are ~12 ms on desktop, ≈ 4 × that expected on a mid-range phone.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-11-06 — /module 019, V26-49 (implementer)
+
+- Status: 019 implementing, 35/35 tasks   Branch: develop
+- Done this session: spec change V26-49 ("Chỉ đường" menu with 3D icons, glass map buttons — AC-14.1 – AC-14.8, REQ-16,
+  NFR-2 / 6 / 10) approved by canh (97a88b6) → plan / tasks T032 – T035 / test-cases 96 TC (86 / 86 AC; TC-091 – TC-096 new)
+  (5fefcdc), then
+  - T032 + T033 (2df2b75): the scene draws a 3D icon of each destination from the map itself (own orthographic camera,
+    scissored corner of the canvas copied in the same frame, chibis / marker / rings hidden), one per frame; the round
+    "Chỉ đường" button with a tooltip and the iPhone-style menu (`DirectionsMenu.tsx` replaces `DirectionsPanel.tsx`; short
+    names of §7; menu keyboard; same menu on every width).
+  - T034 (0c74167): the four round buttons and the menu as water drops (`--glass-float`, dark edge, rim, sheen), solid under
+    the accessibility settings; tokens built test-first in 020 T019 / T021.
+  - T035: DESIGN.md S26 (menu, glass buttons), "Đã xây V26-49" notes in test-cases.md.
+- Evidence (this session): menu checks on the hermetic server — 43 / 43 (1280×720), 44 / 44 (390×844, 360×640), 40 / 40
+  (reduced motion): 10 icons in ≈ 0,3 – 0,6 s after the map, menu ≤ 280 px, inside the window, not covered, rows ≥ 44 px, wrap /
+  Home / End / Escape / Tab / Shift+Tab, a press between rows keeps it open; glass checks (1280 / 390): buttons and menu ≤ 70 %,
+  blurred, dark edge; solid ≥ 0,95 with the same boxes. `tokens.test.ts` 18 / 18.
+- Next: `/test-module 019` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none. Note: on phones an open 020 chat panel (70 % high) covers the button column until folded
+  (accepted in V26-49, 020 NFR-9).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts

@@ -64,6 +64,18 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   cũ. NFR-3 (đo của phiên dựng, Chromium có GPU, CPU chậm 4 ×, 99 bot): mức nhỏ nhất ~30 khung hình/giây trung bình (p5 20);
   mức 50 % 19 – 27 (p5 10 – 12, ~1.000 lệnh vẽ với ~20 nhân vật đầy đủ trong khung) — cần đo trên điện thoại tham chiếu (TC-077).
 
+- **Đã xây V26-49 (2026-11-06, chat sau nút tròn, khung cao hơn, giọt nước):** nút tròn `button[data-chat-icon="channel"]`
+  (tên "Kênh chung", kèm ", {n} tin nhắn mới" khi có huy hiệu) và `button[data-chat-icon="chat"]` (tên "Trò chuyện với
+  {Tên}" …) trong `.city-icons`; huy hiệu `.city-round__badge`, chú thích `.city-round__tip`. Bảng `section.city-panel--channel`
+  / `section.city-panel--chat` luôn có trong DOM khi đã vào thành phố, thu gọn = thuộc tính `hidden`; tiêu đề `h2` nhận tiêu
+  điểm khi mở từ nút tròn; nút "Thu gọn" có tên "Thu gọn Kênh chung" / "Thu gọn Trò chuyện với {Tên}". `.city-dock` có
+  `data-open="none|channel|chat"`. Giá trị `localStorage` `sat.city.channel` cũ không còn tác dụng (TC-019). Mời khi ở xa: dùng
+  HV thứ ba ở bản 2D (Chromium `--disable-webgl --disable-3d-apis`) như AC-11.4. Độ đục tổng: đi từ phần tử lên tới
+  `.city-layer` (không tính nền của trang bản đồ), cộng `background-color` và vệt sáng `rgba(255, 255, 255, 0.07)` của
+  `background-image`: bảng 0,30 + giọt 0,50 + 2 vệt sáng = 0,697; nổi trên bản đồ 0,60 + vệt sáng = 0,628; không làm nhòe:
+  0,58 + 0,15. Viền tối `rgb(23, 32, 48)` ở ô nhập và nút. Script tham khảo của phiên dựng (không phải script QA):
+  `chat-icons.mjs` (ALL PASS 1280×720, 390×844, 500×800), `drops-shot.mjs` (1280 / 390 / đặc) trong scratchpad.
+
 ## Danh sách test case
 
 | TC | AC / NFR | Loại | Vai trò | Tiền điều kiện | Các bước | Kết quả mong đợi | Màn hình | Script | Trạng thái |

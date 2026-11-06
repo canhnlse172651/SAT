@@ -260,7 +260,7 @@ it with a plain "Bỏ qua" chip after the "Sai" words.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description. (019 replaces S22 by S26; the entry is now the "AI là triệu phú" building on the map.)
 
-### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45; park, lot and house styles V26-47; forest edge, zoom levels, "Chỉ đường" V26-48, 2026-11-05)
+### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45; park, lot and house styles V26-47; forest edge, zoom levels, "Chỉ đường" V26-48, 2026-11-05; "Chỉ đường" menu with 3D icons, glass map buttons V26-49, 2026-11-06)
 
 HV tab "Giải trí" (folded-map icon `map`) right after "Tự học". **S26** is full window (focus mode, no cart icon), a WebGL
 canvas cleared to `--city-sky`, drawn at the device pixel ratio (≤ 2) with antialiasing and soft shadows: an orthographic
@@ -311,17 +311,25 @@ chibi walks to the door, turns to it, then the building acts. Each building's **
 Space act at once, no walk). Names never overlap (AC-4.6): taken in §7 order, a name that would touch an earlier one
 is raised just above it with a 2 px `--border-strong` stem down to its building (lower z-index the higher it goes); the
 names live in their own layer under the bar and the map buttons, so a name never covers them. **Zoom** (V26-48): 0 % =
-the whole map with 2 m of forest on every side in the part of the window under the bar (beside a docked 020 column),
+the whole map with 2 m of forest on every side in the part of the window under the bar (020's chat panels float over
+the map since V26-49 and never change the zoom),
 100 % = 9 map metres across its shorter side, linear in px per metre; S26 opens at 50 % with the chibi in the middle and
 the camera follows the walking chibi at every zoom above 0 % (a drag stops it until "Về nhân vật" or a new target); the
 view centre may be dragged anywhere up to the forest edge. Bar over the map: white "Quay lại" and title pill left;
-balance pill "{n} xu" and outline "Lịch sử xu" right (stacked on phones). Bottom right: a white **"Chỉ đường"** pill
-(map icon + bold label, 48 px, `--brand-soft` / `--brand` edge while open) above the round 48 px "Phóng to" / "Thu nhỏ"
-/ "Về nhân vật" (user icon). **The "Chỉ đường" panel** (V26-48): white, `--r-lg`, `--shadow-pop`, ≤ 360 px wide, opening
-beside the map buttons with its bottom on theirs (> 430 px) or as a bottom sheet up to 60 % of the height (≤ 430 px);
-head "Chỉ đường" + ghost "Đóng"; ten rows (≥ 44 px): bold name (lock icon on "Sắp ra mắt", `--warn-soft` "Đang chơi
-dở" chip) over a `--text-2` description, `--surface-2` on hover, a 3 px focus ring inset. Choosing a row closes the
-panel and the chibi walks there under the target marker (a building's ring glows); at a door it only turns to it.
+balance pill "{n} xu" and outline "Lịch sử xu" right (stacked on phones). Bottom right, one column of round 48 px
+**water-drop buttons** (V26-49): "Chỉ đường" (map icon, an `--ink` tooltip "Chỉ đường" to its left on hover and keyboard
+focus, a 2 px `--primary` inner ring while its menu is open), "Phóng to", "Thu nhỏ", "Về nhân vật" (user icon) — each a
+`--glass-float` tint with a `--glass-sheen` over the blurred map, a 1 px `--glass-edge` (dark, so it stands out on any
+colour) and a `--glass-rim` inner top line; `--text` icons. **The "Chỉ đường" menu** (V26-49, like an iPhone menu): no
+title, no "Đóng", no descriptions; it grows up from the button (right edges aligned, a quick scale-in from the bottom
+right; beside the column when the room above is under 200 px), 22 px corners, the same glass as the buttons with
+`--shadow-pop`, ≤ 280 px wide, never under the bar, ≤ 70 % of the height, scrolling inside. Ten rows (52 px): a 40 px
+**3D icon** with 10 px corners — a picture of the place drawn from the map itself at the map's angle (no chibis, marker or
+glow), a `--glass-sheen` square with a `--glass-edge` outline until it is ready — then the short name in bold
+`--text`, a lock at the end of the "Sắp ra mắt" rows, an outlined "Đang chơi dở" chip (`--warn-text` edge); rows are
+separated by a 1 px `--border` line in a 4 px band; a `--glass-sheen` hover and a 3 px focus ring inset. Choosing a row
+closes the menu and the chibi walks there under the target marker (a building's ring glows); at a door it only turns to
+it. Solid `--glass-solid` (same boxes) with reduced transparency, more contrast or forced colours.
 "Sắp ra mắt" line and the default-figure line: an `--ink` toast.
 Loading screen: full-window `--city-sky`, a 56 px `--brand` spinner and "Đang tải {tên}…"; failure line with "Thử lại" /
 "Quay lại bản đồ". 2D: the same bar, a `--warn-soft` note and a grid of white cards (small SVG of the building, name,
@@ -331,25 +339,35 @@ description) on a sky → grass gradient — no chibi, no "Về nhân vật", no
 still otherwise, a soft round shadow, no ring); over each head a small `--surface` name pill (12 px bold, cut at 24
 characters with "…", a `--warn-soft` "Đang bận" chip), a `--brand` round-ended "Trò chuyện" button (≥ 44 px) for the three
 nearest HVs within 3 map metres, and a white speech bubble with a tail for private messages (5 s, 60 characters). The
-bar gets a `--surface` "Đang online: {n}" pill with a `--st-done` dot. Panels (white, `--r-xl`, `--shadow-pop`): phones —
-docked at the bottom, ≤ 50 dvh, "Kênh chung" collapsed to a pill with a `--brand` unread badge ("99+"), only one panel
-expanded (a chat folds "Kênh chung"; the chat itself folds to a pill); from 1024 px a 380 px column on the left edge
-(chat above "Kênh chung"), and the town is fitted in the part beside it. Messages: name (a link-coloured button to block
+bar gets a `--surface` "Đang online: {n}" pill with a `--st-done` dot. **Chat behind round buttons** (V26-49): S26
+opens with no panel; bottom left, 16 px from the edges, a round 48 px "Kênh chung" button (speech-bubble `chat` icon, an
+`--ink` tooltip above on hover / keyboard focus) and, while a private chat is folded, a second one "Trò chuyện với {Tên}"
+beside it (a `--brand-line` inner ring); the unread count is a small ring badge (2 px `--brand`, `--text` number, "99+")
+inside the circle's top right. One panel open at a time (`--r-xl`): > 430 px from 8 px under the bar to 16 px above the
+bottom, ≤ 720 px high, min(400 px, 100 vw − 96 px) wide, 16 px from the left — the other button sits beside it at the
+bottom (431 – 559 px: at its top, clear of the map buttons); ≤ 430 px full width, 70 dvh high at the bottom, top corners
+rounded, the other button above it. The head has the title, the panel's buttons and a round "Thu gọn" (down icon). Messages: name (a link-coloured button to block
 the sender; "Bạn" for one's own) + "HH:mm" (`dd/MM HH:mm` before today), plain text; a `--primary` "Có tin nhắn mới" pill
 when scrolled up; the input row with "Gửi" and the `{n}/200` counter, refusals in `--danger-text`. The invitation is an
 alert dialog ("Đồng ý" focused); the inviter's "Đang chờ … đồng ý…" + "Hủy lời mời" and the "Quy tắc trò chuyện" box
 (5 numbered rules, "Tôi đã hiểu", non-modal so "Quay lại" stays usable) float over the map; connection lines are an
 `--ink` toast under the bar ("Thử lại", "Dùng ở đây").
 
-**Glass chat panels (020, V26-48).** On the 3D map "Kênh chung" (open, and the rim of its collapsed pill), the private
-chat, "Người chơi online", the player card, the invitation box and the waiting line are transparent "water bubbles": a
-`--glass-panel` tint (36 %) over the map blurred by `--glass-blur`, `--glass-radius` (18 px) corners, a `--glass-rim`
-edge and a soft sheen from the top left; every readable thing sits on its own `--glass-back` (90 %) backing — the head
-bar, each message as a bubble (one's own indented), the note lines as pills, the input row (field edge `--glass-edge`),
-list rows and the card body, the head and foot of the dialogs, the pill's face. The city dialogs keep the map in view (no
-dark veil). Without blur support the tint is `--glass-panel-noblur` (62 %); with reduced transparency, more contrast
-or forced colours `--glass-solid` (97 %), same layout. The rules box, the block list, confirmations, the connection line,
-speech bubbles and the whole 2D layer stay solid. **Far tokens** (V26-48): when a chibi is drawn under 14 px per map
+**Glass chat panels and water drops (020, V26-48, V26-49).** On the 3D map "Kênh chung", the private chat, "Người chơi
+online", the player card, the invitation box and the waiting line are transparent "water bubbles": a `--glass-panel` tint
+(30 %) over the map blurred by `--glass-blur`, `--glass-radius` (18 px) corners, a `--glass-rim` edge and a
+`--glass-sheen` from the top left. Everything readable or pressable on them is a **water drop** of its own (V26-49),
+side by side and never one inside another so that panel + drop + sheens stay ≤ 70 %: the title as a pill, each button as
+a pill (round "Thu gọn"), the note line, each message bubble (`--r-lg` with a 4 px corner at the sender's side; one's own
+indented), the input field (pill), "Gửi", the counter and the refusal line — a `--glass-drop` (50 %) fill with a sheen;
+fields and buttons have a 1 px `--glass-edge` and a `--glass-rim` inner top line, the main action (`Gửi`, "Đồng ý") a
+2 px `--primary` edge and `--primary-text` label instead of a solid fill. List rows of "Người chơi online" are drops whose
+buttons and chips are outlines (no fill of their own). Straight on the map, the round chat buttons, the floating "Trò
+chuyện" (`--primary-text`) and the speech bubbles are `--glass-float` (60 %) drops. Text on glass is only `--text` /
+`--primary-text` (no `--text-2`, no red text). The city dialogs keep the map in view (no dark veil). Without blur support
+the panel is `--glass-panel-noblur` (58 %) with `--glass-drop-noblur` (15 %) drops; with reduced transparency, more
+contrast or forced colours every panel, drop and float is `--glass-solid` (97 %), same layout. The rules box, the block
+list, confirmations, the connection line and the whole 2D layer stay solid. **Far tokens** (V26-48): when a chibi is drawn under 14 px per map
 metre (the smallest zooms) the other HVs are small tokens — a body in their outfit colour, a ball in their hair / hat
 colour — with their name pills as before.
 

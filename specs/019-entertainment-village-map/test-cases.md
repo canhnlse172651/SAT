@@ -81,6 +81,20 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   kéo bằng chuột (giữ – di – thả) ≥ 10 px, chờ 200 ms trước khi đọc `target`. Script tham khảo của phiên dựng (không phải
   script QA): `guide.mjs`, `zoom-shot.mjs`, `pan-shot.mjs` trong scratchpad — đã qua ở 1280×720, 390×844 và giảm chuyển động.
 
+- **Đã xây V26-49 (2026-11-06, menu "Chỉ đường" có biểu tượng 3D, nút bản đồ giọt nước):** nút tròn "Chỉ đường" (tên trợ
+  năng "Chỉ đường", `aria-haspopup="menu"`, `aria-expanded`, `.village-zoom__guide`) ở đầu cột nút góc dưới bên phải;
+  chú thích là `.village-zoom__tip` (độ mờ 1 khi di chuột / có tiêu điểm bàn phím). Menu là `ul[role="menu"]` tên "Chỉ
+  đường" (id `village-guide-menu`) trong `.village-guide`; mỗi dòng `button[role="menuitem"][data-dest="<id>"]` (tabindex −1)
+  gồm `img.village-guide__icon` (PNG 96 × 96, hiển thị 40 × 40) hoặc hình giữ chỗ `span.village-guide__icon--wait`, tên
+  ngắn `.village-guide__name`, ổ khóa (svg) ở 3 dòng "Sắp ra mắt", chip `.village-guide__chip` "Đang chơi dở". Giữa hai
+  dòng là dải 4 px (`li + li`) — bấm vào `li` thứ hai tại `top + 2` là bấm "khoảng giữa hai dòng" (AC-16.4). Menu mọc lên từ
+  nút (mép phải thẳng mép phải nút); khi phía trên nút còn < 200 px thì mở cạnh cột nút. `[data-village]` có thêm `icons`
+  = số biểu tượng 3D đã vẽ (0 → 10, vẽ mỗi khung hình một cái sau vài khung đầu; vẽ lại khi xoay giữa dọc / ngang). Nền đen
+  / trắng thử (TC-060, TC-094): thêm CSS `.village-map canvas { visibility: hidden !important } .village-map { background:
+  #000 !important }`. Chế độ đặc (TC-095): CDP `Emulation.setEmulatedMedia` như 020 TC-086. Script tham khảo của phiên dựng
+  (không phải script QA): `menu.mjs` (43 – 44 / 44 ở 1280×720, 390×844, 360×640; 40 / 40 giảm chuyển động),
+  `map-glass.mjs` (1280 / 390) trong scratchpad.
+
 ## Danh sách test case
 
 | TC | AC / NFR | Loại | Vai trò | Tiền điều kiện | Các bước | Kết quả mong đợi | Màn hình | Script | Trạng thái |

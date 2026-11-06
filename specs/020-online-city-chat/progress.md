@@ -65,3 +65,28 @@
   far-ish figures as tokens from a higher px threshold (a spec decision: AC-1.2 shows figures as worn). One API process holds
   the city (ADR-0013).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts packages/shared/src/city.test.ts
+
+## Handoff 2026-11-06 — /module 020, V26-49 (implementer)
+
+- Status: 020 implementing, 22/22 tasks   Branch: develop
+- Done this session: spec change V26-49 (chat behind round buttons, taller panels, every chat element a water drop —
+  AC-4.1, 4.2, 4.6, 4.11, 4.12, 7.5, 7.9 – 7.12, 11.1, 11.3, 12.1 – 12.5, NFR-1 / 3 / 8 / 9) approved by canh (97a88b6) → plan /
+  tasks T019 – T022 / test-cases 94 TC (85 / 85 AC; TC-088 – TC-094 new) (5fefcdc); T017 tagged `[infra]`. Then
+  - T019 (ec2a0b6, test-first): `--glass-drop`, `--glass-drop-noblur`, `--glass-float`, a dark `--glass-edge`, panel 30 %;
+    `chat` icon.
+  - T020 (9c47c9b): S26 opens with no panel; round "Kênh chung" / "Trò chuyện với {Tên}" buttons with ring badges (count in
+    the name) and tooltips; one panel at a time; panels stay mounted while folded (draft kept), open on the newest message
+    with the focus on the title, "Thu gọn" / Esc fold to the button; panels from under the bar to 16 px above the bottom
+    (≤ 720 × 400), 70 % full width on phones; the other button beside / above; 019 no longer subtracts a docked panel.
+  - T021 (c00a7b2): every chat element a water drop side by side (never nested), outlines inside list rows, floats on the
+    map, `--glass-sheen` (test-first), `--glass-back` removed.
+  - T022: DESIGN.md, "Đã xây V26-49" notes in test-cases.md.
+- Evidence (this session): `tokens.test.ts` 18 / 18, Icon 6 / 6; chat-icons checks ALL PASS at 1280×720, 390×844, 500×800
+  (badges 3 / 2 / "đã rời" = 1, focus, drafts, sizes, the other button never covered, the map does not re-zoom); drops checks
+  ALL PASS at 1280 / 390 (combined ≤ 0,70 everywhere: panel + drop + sheens 0,697, floats 0,628) and solid mode; earlier
+  regression scripts (API, two browsers 1280 / 390, connection loss / second tab / 2D / lock) ALL PASS after opening the panel
+  from its round button.
+- Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: NFR-3 at 50 % with many HVs in view still to be measured on the reference phone (TC-077) — the extra
+  blurred drops add compositing work while a panel is open.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts apps/web/src/components/Icon
