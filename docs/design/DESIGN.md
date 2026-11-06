@@ -357,7 +357,7 @@ while a private chat exists, "Trò chuyện với {Tên}" (cut with "…", the f
 `--chat-mine` badge — then two round 44 px buttons with a `--chat-edge`: "Tùy chọn" (`more`, opens a list on the panel's
 own surface under it: "Danh sách chặn" / "Chặn", "Kết thúc") and "Thu gọn" (`down`); tooltips are small
 `--chat-panel-solid` pills. Under it the
-tab's note line in small `--chat-ink-2`. The header (tab bar + note line) and the footer (input row) are a darker `--chat-band` (55 % over the panel) set apart from the messages by a 1 px `--chat-bubble` line; the message body keeps the lighter panel so the map shows through. Messages, 12 px apart: others on the left — a 36 px letter avatar (the given
+tab's note line in small `--chat-ink-2`. The header (tab bar + note line) and the footer (input row) are a darker `--chat-band` (40 % over the panel) set apart from the messages by a 1 px `--chat-bubble` line; the message body keeps the lighter panel so the map shows through. Messages, 12 px apart: others on the left — a 36 px letter avatar (the given
 name's first letter in `--chat-avatar-ink` on one of six pale `--chat-avatar-*` tones fixed by the user id), above the
 bubble "{Họ tên} · HH:mm" in small `--chat-ink-2` (the name cut with "…"; in "Kênh chung" it is the button to block), a
 22 px-round `--chat-bubble` (grey) with `--chat-ink` text; one's own on the right — the time above, a `--chat-mine`
