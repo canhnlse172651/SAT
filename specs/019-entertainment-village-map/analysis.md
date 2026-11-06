@@ -51,3 +51,12 @@ Mode: lean — automated coverage check only
   079 – 085, 088, 090 reworded to the V26-49 ACs; TC-091 – TC-096 new (AC-14.7, AC-14.8, REQ-16).
 
 **Verdict:** PASS
+
+## Re-check 2026-11-06 (V26-50 — "Khu trò chơi" destination, light menu edge, no scrollbar, sharper icons)
+
+- `node .sdd/scripts/sdd.mjs check 019` → `✔ 019-entertainment-village-map [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T036 – T040 (2 infra, 2 REQ, 1 docs); all 88 ACs of spec.md listed in a task — checked by script.
+- test-cases.md: 98 TC (88 AC + 10 NFR); every AC covered by ≥ 1 E2E or API case (88 / 88, checked by script); TC-080 – 082,
+  085 – 087, 089 – 092, 094 reworded to the V26-50 ACs; TC-097 (AC-14.9), TC-098 (AC-16.5) new.
+
+**Verdict:** PASS

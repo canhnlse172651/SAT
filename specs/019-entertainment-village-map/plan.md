@@ -111,3 +111,18 @@ Constitution Check (V26-49): I — every change maps to the amended or new ACs; 
 `tokens.test.ts` (020 T019), module code via `/test-module 019`; III — tasks T032 – T035 list every changed AC; IV — no
 dependency, icons drawn with the existing renderer; V — no new input; VI — nothing server-side; VII — one task per commit;
 VIII — toolchain only.
+
+## V26-50 — "Khu trò chơi" destination, light menu edge, no scrollbar, sharper icons (2026-11-06)
+
+Web + `@sat/shared` (the destination list); no endpoint, no schema, no dependency.
+
+| REQ | Where |
+|-----|-------|
+| REQ-14 / REQ-15 destinations (AC-14.2, AC-14.4, AC-15.1, AC-15.3, AC-15.5, NFR-10) | `@sat/shared` `city.ts`: `DESTINATION_IDS` = `gate`, `store`, `plaza`, `bridge`, `gazebo` (§7 order); `destinationPoint` keeps each id's target (test-first in `city.test.ts`). `village-items.ts` `DESTINATIONS` = the 5 short names ("Khu trò chơi" = the lot's signboard text), no `item` field. `DirectionsMenu.tsx` rows = icon + short name only, accessible name = short name (no lock, no "Đang chơi dở", no `playing` prop). The scene already highlights and turns to the door only for a building destination (`store`); `gate` highlights nothing |
+| REQ-14 icons (AC-14.7, NFR-10) | `city-scene.ts`: each destination is a set of sample points — "Cửa hàng": its footprint box up to its top; "Quảng trường": the paving ring and the fountain; "Hồ và cầu gỗ": the pond ring and the bridge deck; "Chòi nghỉ mát": floor and roof rings and the peak; "Khu trò chơi": the whole lot up to its tallest building (gate, courtyard, carousel, the game buildings). The icon camera is fitted to their projection with a 5 % margin on each side, so the place spans ≈ 91 % of the side (`iconSpan` in `[data-village]`). Picture side = ceil(2 × 44 × `devicePixelRatio` when S26 opens) device pixels, rendered at that size (viewport = side / renderer pixel ratio) and copied 1 : 1; shown at 44 × 44 |
+| REQ-14 menu layout and scrolling (AC-14.3, AC-14.9, NFR-10) | `VillageMap.tsx` `openGuide`: grows up from the button when the whole menu (5 × 52 + 4 × 4 + 12 + 2 = 290 px) fits above it under the bar, else beside the column (bottom on the column's), ≤ 70 % of the height. `village.css`: list `scrollbar-width: none` + `::-webkit-scrollbar { display: none }`, `overscroll-behavior: contain`, `touch-action: pan-y` (native swipe scroll). `DirectionsMenu.tsx`: a mouse / pen drag > 10 px scrolls the list and any drag > 10 px swallows the click that follows; the map's wheel handler leaves the menu alone (native wheel scroll); `focus()` keeps the focused row in view |
+| REQ-16 menu edge (AC-16.2, AC-16.5, NFR-6) | `tokens.css` `--glass-line` (light grey) test-first in `tokens.test.ts`: over white 1.1 – 2 : 1, over black not darker than the float surface inside it. `.village-guide` border and the placeholder outline use it; the four round buttons keep `--glass-edge` (≥ 3:1); `prefers-contrast: more` keeps the dark edge on the menu (AC-16.3 modes are outside AC-16.5) |
+
+Constitution Check (V26-50): I — every change maps to the amended or new ACs; II — `DESTINATION_IDS` and `--glass-line`
+test-first (foundation), module code via `/test-module 019`; III — tasks T036 – T040 list every changed AC; IV — no
+dependency, no new abstraction; V — no new input; VI — nothing server-side; VII — one task per commit; VIII — toolchain only.

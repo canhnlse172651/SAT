@@ -2,12 +2,12 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ thành phố 3D và sảnh chờ
-status: clarified
+status: tasked
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
 updated: 2026-11-06
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-06
 reopened_reason: V26-50: Khu trò chơi destination, light menu edge, no scrollbar, sharper icons
 ---
 
