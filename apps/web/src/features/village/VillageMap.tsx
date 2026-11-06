@@ -6,6 +6,7 @@ import type { Anchor, OthersView, VillageHandle, VillageViewState } from './city
 import { DirectionsMenu, GUIDE_MENU_ID } from './DirectionsMenu';
 import { NAME_SIZE, raiseNames } from './labels';
 import {
+  DESTINATIONS,
   VILLAGE_ITEMS,
   VILLAGE_TEXT,
   focusSoon,
@@ -17,6 +18,8 @@ import {
 
 /** A press that moved more than this is a drag, never a tap (AC-5.4, AC-5.5, AC-12.3). */
 const TAP_PX = 10;
+/** The whole "Chỉ đường" menu (village.css: 6 px padding, 52 px rows, 4 px bands between them, a 1 px edge) — NFR-10. */
+const GUIDE_HEIGHT = DESTINATIONS.length * 52 + (DESTINATIONS.length - 1) * 4 + 2 * 6 + 2;
 
 export type MapScene = 'loading' | '3d' | 'still';
 
@@ -272,8 +275,9 @@ export function VillageMap({
     if (refocus) requestAnimationFrame(() => guideButton.current?.focus());
   };
   /**
-   * AC-14.3 (V26-49): the menu grows up from the round button, its right edge on the button's; when the room above is too
-   * small (a phone held sideways) it opens beside the button column instead. Never under the bar, ≤ 70 % high (NFR-10).
+   * AC-14.3 (V26-49, V26-50): the menu grows up from the round button, its right edge on the button's, when all its rows
+   * fit there (NFR-10); otherwise it opens beside the button column, where there is more room — a window still too low
+   * (a phone held sideways) scrolls it without a scrollbar (AC-14.9). Never under the bar, ≤ 70 % high.
    */
   const openGuide = () => {
     const box = root.current?.getBoundingClientRect();
@@ -283,7 +287,7 @@ export function VillageMap({
       const top = box.top + live.current.insets.top + 8;
       const cap = box.height * 0.7;
       const above = btn.top - 8 - top;
-      if (above >= 200)
+      if (above >= Math.min(GUIDE_HEIGHT, cap) || above >= group.bottom - top)
         setGuideAt({
           right: box.right - btn.right,
           bottom: box.bottom - btn.top + 8,
@@ -333,6 +337,8 @@ export function VillageMap({
     const el = root.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      // the wheel over the "Chỉ đường" menu scrolls the menu, never the map (AC-14.9, AC-16.4)
+      if ((e.target as Element | null)?.closest?.('.village-guide')) return;
       if (!handle.current) return;
       e.preventDefault();
       const box = el.getBoundingClientRect();
@@ -385,7 +391,8 @@ export function VillageMap({
       // a mouse moving over the map: highlight the building under it (AC-4.5)
       if (e.pointerType === 'mouse' && handle.current) {
         const target = e.target as HTMLElement;
-        if (!target.closest('.village-label')) setHighlight(handle.current.pick(p.x, p.y));
+        if (!target.closest('.village-label') && !onControls(target))
+          setHighlight(handle.current.pick(p.x, p.y));
       }
       return;
     }

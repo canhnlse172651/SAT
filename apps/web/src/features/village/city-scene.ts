@@ -61,6 +61,9 @@ import {
 } from './city-art';
 import { buildCarousel, buildTown, groundHeight, signTexture, waterMeshes } from './city-town';
 import {
+  BRIDGE_ANGLE,
+  BRIDGE_DECK_HALF,
+  BRIDGE_HALF_LENGTH,
   BRIDGE_MID,
   buildWalkGrid,
   CAROUSEL,
@@ -131,6 +134,8 @@ export interface CityQa {
   guide: DestinationId | null;
   /** How many 3D icons of the "Chỉ đường" menu are drawn (AC-14.7, NFR-10). */
   icons: number;
+  /** Per drawn icon, the part of its side the place spans (AC-14.7: ≥ 0.8 across or down). */
+  iconSpan: Partial<Record<DestinationId, number>>;
   path: { length: number; grid: number } | null;
   spawn: { x: number; z: number };
   doors: Record<string, [number, number, number, number]>;
@@ -951,76 +956,142 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     options.onOthers(view);
   };
 
-  /* ---------- 3D icons of the "Chỉ đường" destinations (019 AC-14.7, AC-14.8, NFR-10, V26-49) ----------
-     Drawn from the map itself, one per frame after the first frames: the place framed by its own orthographic camera at
-     the map's elevation and azimuth into a corner of the canvas (scissor), copied at once into a 2D canvas, then the frame
-     draws the map over that corner as usual. The chibi, the other HVs, the target marker and the glowing rings are hidden
-     for the shot. Drawn again when the camera turns (portrait ↔ landscape). */
-  const ICON_CSS = 64;
-  const ICON_OUT = 96;
+  /* ---------- 3D icons of the "Chỉ đường" destinations (019 AC-14.7, AC-14.8, NFR-10, V26-49, V26-50) ----------
+     Drawn from the map itself, one per frame after the first frames: the place framed tightly by its own orthographic
+     camera at the map's elevation and azimuth (its outline spans ≈ 91 % of the square — AC-14.7) into a corner of the
+     canvas (scissor), copied at once into a 2D canvas, then the frame draws the map over that corner as usual. The
+     picture has twice as many device pixels as the 44 px it is shown at (NFR-10), at the pixel ratio of the opening. The
+     chibi, the other HVs, the target marker and the glowing rings are hidden for the shot. Drawn again when the camera
+     turns (portrait ↔ landscape). */
+  const ICON_SHOWN = 44;
+  /** Margin around the place: its larger extent fills 1 / ICON_ROOM of the side. */
+  const ICON_ROOM = 1.1;
+  const iconSide = Math.ceil(2 * ICON_SHOWN * Math.max(1, window.devicePixelRatio || 1));
   const iconCam = new OrthographicCamera(-1, 1, 1, -1, 1, 300);
   const iconCanvas = document.createElement('canvas');
-  iconCanvas.width = ICON_OUT;
-  iconCanvas.height = ICON_OUT;
+  iconCanvas.width = iconSide;
+  iconCanvas.height = iconSide;
   const icons: Partial<Record<DestinationId, string>> = {};
+  const iconSpan: Partial<Record<DestinationId, number>> = {};
   let iconQueue: DestinationId[] = [];
   let iconAzimuth = Number.NaN;
   let iconDelay = 3;
-  /** What each picture looks at and how much of it (half its side, map units). */
-  const iconFrame = (id: DestinationId): { x: number; y: number; z: number; r: number } => {
-    if (isItemId(id)) {
-      const p = ITEM_PLANS[id];
-      const top = tops.get(id) ?? 3;
-      return { x: p.x, y: top * 0.42, z: p.z, r: Math.max(p.w, p.d, top) * 0.72 + 0.5 };
-    }
+  const ring = (x: number, z: number, r: number, y: number, n = 16) =>
+    Array.from(
+      { length: n },
+      (_, i) => new Vector3(x + Math.cos((i / n) * Math.PI * 2) * r, y, z + Math.sin((i / n) * Math.PI * 2) * r),
+    );
+  /** The 8 corners of a building's meshes (its glow ring left out). */
+  const buildingCorners = (id: ItemId): Vector3[] => {
+    const box = new Box3();
+    groups.get(id)?.traverse((o) => {
+      if (o instanceof Mesh && o !== rings.get(id)) box.expandByObject(o);
+    });
+    if (box.isEmpty()) return [];
+    const { min, max } = box;
+    return [0, 1, 2, 3, 4, 5, 6, 7].map(
+      (i) => new Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z),
+    );
+  };
+  /** Points outlining the place of a destination (§7 "Biểu tượng 3D"). */
+  const iconPoints = (id: DestinationId): Vector3[] => {
     switch (id) {
+      case 'store':
+        return buildingCorners('store');
       case 'plaza':
-        return { x: PLAZA.x, y: 0.7, z: PLAZA.z, r: PLAZA.r + 0.6 };
-      case 'bridge':
-        return { x: BRIDGE_MID.x, y: 0.3, z: BRIDGE_MID.z, r: 3.2 };
+        // the paving and the tiered fountain
+        return [...ring(PLAZA.x, PLAZA.z, PLAZA.r, 0), new Vector3(PLAZA.x, 1.95, PLAZA.z)];
+      case 'bridge': {
+        // the pond and the wooden bridge across it
+        const ux = -Math.sin(BRIDGE_ANGLE);
+        const uz = Math.cos(BRIDGE_ANGLE);
+        const deck: Vector3[] = [];
+        for (const along of [-1, 1])
+          for (const across of [-1, 1])
+            for (const y of [0, 0.9])
+              deck.push(
+                new Vector3(
+                  BRIDGE_MID.x + ux * along * BRIDGE_HALF_LENGTH + uz * across * BRIDGE_DECK_HALF,
+                  y,
+                  BRIDGE_MID.z + uz * along * BRIDGE_HALF_LENGTH - ux * across * BRIDGE_DECK_HALF,
+                ),
+              );
+        return [...ring(POND.x, POND.z, POND.r, 0), ...deck];
+      }
       case 'gazebo':
-        return { x: GAZEBO.x, y: 1.1, z: GAZEBO.z, r: 2.6 };
-      default:
-        return { x: LOT_GATE.x, y: 1.8, z: LOT_GATE.z, r: LOT_GATE.half + 1.6 };
+        // the floor, the eaves and the peak of the roof
+        return [
+          ...ring(GAZEBO.x, GAZEBO.z, GAZEBO.r + 0.1, 0, 8),
+          ...ring(GAZEBO.x, GAZEBO.z, GAZEBO.r + 0.3, 1.7, 8),
+          new Vector3(GAZEBO.x, 2.7, GAZEBO.z),
+        ];
+      default: {
+        // "Khu trò chơi": the whole lot — the arched gate with its signboard, the courtyard and the game buildings
+        const lot = [LOT.x0, LOT.x1].flatMap((x) => [LOT.z0, LOT.z1].map((z) => new Vector3(x, 0, z)));
+        const games = options.items.filter((i) => i.id !== 'store').flatMap((i) => buildingCorners(i.id));
+        return [...lot, ...games, new Vector3(LOT_GATE.x, 3.4, LOT_GATE.z)];
+      }
     }
   };
-  const drawIcon = (id: DestinationId) => {
-    const f = iconFrame(id);
-    const centre = new Vector3(f.x, f.y, f.z);
+  /** Aim the icon camera at the place and fit its frustum to the place's outline; the part of the side it spans. */
+  const fitIcon = (id: DestinationId): number => {
+    const pts = iconPoints(id);
+    const centre = new Vector3();
+    for (const p of pts) centre.add(p);
+    centre.divideScalar(Math.max(1, pts.length));
     const dir = new Vector3(
       Math.sin(azimuth) * Math.cos(ELEVATION),
       Math.sin(ELEVATION),
       Math.cos(azimuth) * Math.cos(ELEVATION),
     );
-    iconCam.left = -f.r;
-    iconCam.right = f.r;
-    iconCam.top = f.r;
-    iconCam.bottom = -f.r;
     iconCam.position.copy(centre).addScaledVector(dir, 120);
     iconCam.up.set(0, 1, 0);
     iconCam.lookAt(centre);
-    iconCam.updateProjectionMatrix();
     iconCam.updateMatrixWorld();
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const p of pts) {
+      const v = p.clone().applyMatrix4(iconCam.matrixWorldInverse);
+      x0 = Math.min(x0, v.x);
+      x1 = Math.max(x1, v.x);
+      y0 = Math.min(y0, v.y);
+      y1 = Math.max(y1, v.y);
+    }
+    const extent = Math.max(x1 - x0, y1 - y0, 0.5);
+    const half = (extent / 2) * ICON_ROOM;
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    iconCam.left = cx - half;
+    iconCam.right = cx + half;
+    iconCam.top = cy + half;
+    iconCam.bottom = cy - half;
+    iconCam.updateProjectionMatrix();
+    return Math.round((extent / (2 * half)) * 100) / 100;
+  };
+  const drawIcon = (id: DestinationId) => {
+    const span = fitIcon(id);
     // only the place (AC-14.7)
     const hidden: Object3D[] = [player, othersRoot, tokenBody, tokenHead, targetMarker, ...rings.values()];
     const shown = hidden.map((o) => o.visible);
     for (const o of hidden) o.visible = false;
-    renderer.setScissorTest(true);
-    renderer.setScissor(0, 0, ICON_CSS, ICON_CSS);
-    renderer.setViewport(0, 0, ICON_CSS, ICON_CSS);
-    renderer.render(scene, iconCam);
-    // the drawing buffer is still there in this task: copy the corner (WebGL rows start at the bottom)
-    const side = Math.round(ICON_CSS * renderer.getPixelRatio());
+    // the picture's side in device pixels, rendered at that size (the viewport is in CSS pixels)
     const canvas = renderer.domElement;
+    const side = Math.min(iconSide, canvas.width, canvas.height);
+    const css = side / renderer.getPixelRatio();
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, css, css);
+    renderer.setViewport(0, 0, css, css);
+    renderer.render(scene, iconCam);
+    // the drawing buffer is still there in this task: copy the corner 1 : 1 (WebGL rows start at the bottom)
     const g = iconCanvas.getContext('2d');
     if (g) {
-      g.clearRect(0, 0, ICON_OUT, ICON_OUT);
-      g.drawImage(canvas, 0, canvas.height - side, side, side, 0, 0, ICON_OUT, ICON_OUT);
+      g.clearRect(0, 0, iconSide, iconSide);
+      g.drawImage(canvas, 0, canvas.height - side, side, side, 0, 0, iconSide, iconSide);
     }
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, width, height);
     hidden.forEach((o, i) => (o.visible = shown[i] ?? true));
     if (!g) return;
+    iconSpan[id] = span;
     icons[id] = iconCanvas.toDataURL('image/png');
     options.onIcons?.({ ...icons });
   };
@@ -1327,6 +1398,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         pending,
         guide: guided?.id ?? null,
         icons: Object.keys(icons).length,
+        iconSpan: { ...iconSpan },
         path: pathInfo,
         spawn: { x: SPAWN.x, z: SPAWN.z },
         doors,

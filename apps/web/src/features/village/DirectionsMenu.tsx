@@ -1,5 +1,13 @@
 import type { DestinationId } from '@sat/shared';
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import { DESTINATIONS, VILLAGE_TEXT, type Destination } from './village-items';
 
 /** The menu's id (the "Chỉ đường" button controls it). */
@@ -10,7 +18,9 @@ export const GUIDE_MENU_ID = 'village-guide-menu';
  * like an iPhone menu — no title, no "Đóng", no descriptions; one row per destination of §7 in order, nothing but its 3D
  * icon (a same-size placeholder until the scene has drawn it, AC-14.8) and its short name — no lock, no label (AC-14.2).
  * Menu keyboard (AC-14.4): focus on the first row, arrows wrap, Home / End, Enter / Space choose, Escape closes back to
- * the button, Tab / Shift + Tab close and move on from the button.
+ * the button, Tab / Shift + Tab close and move on from the button. A window too low for every row scrolls the list
+ * without a scrollbar (AC-14.9): swipe (native), wheel (native), keys (the focused row is scrolled into view), and a
+ * mouse / pen drag here; a drag over 10 px only scrolls — the click that ends it chooses nothing.
  */
 export function DirectionsMenu({
   at,
@@ -35,6 +45,35 @@ export function DirectionsMenu({
   useEffect(() => {
     rows()[0]?.focus();
   }, []);
+
+  const drag = useRef<{ id: number; y: number; top: number; moved: boolean } | null>(null);
+  const onPointerDown = (e: PointerEvent) => {
+    drag.current = {
+      id: e.pointerId,
+      y: e.clientY,
+      top: list.current?.scrollTop ?? 0,
+      moved: false,
+    };
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    const d = drag.current;
+    const el = list.current;
+    if (!d || !el || d.id !== e.pointerId || (e.pointerType !== 'touch' && !e.buttons)) return;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.abs(dy) > 10) {
+      d.moved = true;
+      if (e.pointerType !== 'touch') el.setPointerCapture(e.pointerId);
+    }
+    // a touch swipe scrolls natively (touch-action: pan-y)
+    if (d.moved && e.pointerType !== 'touch') el.scrollTop = d.top - dy;
+  };
+  const onClickCapture = (e: MouseEvent) => {
+    if (drag.current?.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    drag.current = null;
+  };
 
   const onKeyDown = (e: KeyboardEvent) => {
     const all = rows();
@@ -87,6 +126,10 @@ export function DirectionsMenu({
         aria-label={VILLAGE_TEXT.directions}
         className="village-guide__list"
         onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerCancel={() => (drag.current = null)}
+        onClickCapture={onClickCapture}
       >
         {DESTINATIONS.map((d) => {
           const src = icons[d.id];
@@ -105,8 +148,8 @@ export function DirectionsMenu({
                     className="village-guide__icon"
                     src={src}
                     alt=""
-                    width={40}
-                    height={40}
+                    width={44}
+                    height={44}
                     draggable={false}
                   />
                 ) : (

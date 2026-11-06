@@ -218,9 +218,10 @@
   background: currentColor;
 }
 
-/* "Chỉ đường" (019 REQ-14, V26-49): a round map button at the top of the column, with a tooltip; its menu — a vertical
-   list attached to the button like an iPhone menu, growing up from it (beside the column when there is no room above),
-   rows of a 3D icon and a short name, ≤ 280 px wide, ≤ 70 % high with inner scrolling */
+/* "Chỉ đường" (019 REQ-14, V26-49, V26-50): a round map button at the top of the column, with a tooltip; its menu — a
+   vertical list attached to the button like an iPhone menu, growing up from it (beside the column when the five rows do
+   not fit above), rows of a 3D icon and a short name, ≤ 280 px wide, ≤ 70 % high; a window too low for every row scrolls
+   it by swipe, wheel or keys without a visible scrollbar (AC-14.9). VillageMap's GUIDE_HEIGHT mirrors the sizes below. */
 .village-zoom__guide {
   position: relative;
 }
@@ -275,6 +276,13 @@
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* a swipe scrolls the list (the map underneath takes no touch gestures) */
+  touch-action: pan-y;
+  /* never a visible scrollbar (AC-14.3, AC-14.9) */
+  scrollbar-width: none;
+}
+.village-guide__list::-webkit-scrollbar {
+  display: none;
 }
 /* a thin separator in a 4 px band between two rows (a press there is a press on the menu, AC-16.4) */
 .village-guide__list > li + li {
@@ -288,7 +296,7 @@
   gap: var(--sp-3);
   width: 100%;
   min-height: 52px;
-  padding: 6px var(--sp-2);
+  padding: 4px var(--sp-2);
   border: 0;
   border-radius: 14px;
   background: none;
@@ -305,12 +313,12 @@
   outline: 3px solid var(--focus-color);
   outline-offset: -3px;
 }
-/* the 3D icon of the place (AC-14.7) and its same-size placeholder (AC-14.8) */
+/* the 3D icon of the place (AC-14.7, 44 px — NFR-10) and its same-size placeholder (AC-14.8) */
 .village-guide__icon {
   flex: none;
   display: block;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
   object-fit: cover;
@@ -322,16 +330,6 @@
 .village-guide__name {
   flex: 1 1 auto;
   min-width: 0;
-}
-.village-guide__chip {
-  flex: none;
-  padding: 1px var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--warn-soft);
-  color: var(--warn-text);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  white-space: nowrap;
 }
 @media (prefers-reduced-motion: no-preference) {
   .village-guide {
@@ -377,11 +375,6 @@
 .village-guide__icon--wait {
   background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
   box-shadow: inset 0 0 0 1px var(--glass-edge);
-}
-.village-guide__chip {
-  border: 1px solid var(--warn-text);
-  background: transparent;
-  color: var(--text);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .village-zoom__btn,
