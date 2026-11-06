@@ -45,3 +45,4 @@ is run by `/test-module 020`.
 ## V26-50 — owner follow-up on the chat look (2026-11-06)
 
 - [x] T023 REQ-12 Message bubbles rounded like the input below them; typing in the glass input shows no focus outline (it brightens, the caret shows) (AC-12.5, AC-11.1) — files: `apps/web/src/features/city/city.css`, `docs/design/DESIGN.md`
+- [x] T024 REQ-12 Thin, compact scrollbars in the chat: a 6 px rounded dark thumb with a white ring, no track, no arrows, darker on hover / drag, ≥ 3:1 on any panel; tokens test-first (AC-12.2, AC-12.5) — files: `apps/web/src/styles/tokens.css`, `apps/web/src/styles/tokens.test.ts`, `apps/web/src/features/city/city.css`, `apps/web/src/features/city/CityDialogs.tsx`, `docs/design/DESIGN.md`

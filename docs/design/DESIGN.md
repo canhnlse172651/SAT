@@ -372,7 +372,11 @@ chuyện" (`--primary-text`) and the speech bubbles are `--glass-float` (60 %) d
 `--primary-text` (no `--text-2`, no red text). The city dialogs keep the map in view (no dark veil). Without blur support
 the panel is `--glass-panel-noblur` (58 %) with `--glass-drop-noblur` (15 %) drops; with reduced transparency, more
 contrast or forced colours every panel, drop and float is `--glass-solid` (97 %), same layout. The rules box, the block
-list, confirmations, the connection line and the whole 2D layer stay solid. **Far tokens** (V26-48): when a chibi is drawn under 14 px per map
+list, confirmations, the connection line and the whole 2D layer stay solid. **Scrollbars** (V26-50, in 3D and 2D): the
+message lists, the rules, "Người chơi online" and "Danh sách chặn" scroll with a thin, compact bar — a 6 px rounded
+`--glass-thumb` (60 % `--glass-edge`) with a 1 px `--glass-thumb-ring` (white) ring, 2 px clear of the edge and 6 px of
+the ends, no track, no arrows, `--glass-thumb-hover` while hovered or dragged (≥ 3:1 on any panel by its core or ring);
+browsers without `::-webkit-scrollbar` use the thin standard bar in the same colour. **Far tokens** (V26-48): when a chibi is drawn under 14 px per map
 metre (the smallest zooms) the other HVs are small tokens — a body in their outfit colour, a ball in their hair / hat
 colour — with their name pills as before.
 

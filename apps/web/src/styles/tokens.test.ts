@@ -330,6 +330,23 @@ describe('020 glass chat panels (V26-48: transparent "water bubble" panels over 
     }
   });
 
+  it("[020:AC-12.2] the chat's thin scrollbar thumb stands out ≥ 3 : 1 from the panel behind it — by its dark core or its white ring", () => {
+    const thumb = rgba('--glass-thumb');
+    const hover = rgba('--glass-thumb-hover');
+    const ring = token('--glass-thumb-ring') ?? '';
+    expect(hover[3]).toBeGreaterThan(thumb[3]);
+    // a blurring panel, the panel of a browser that cannot blur, and the solid mode
+    for (const p of ['--glass-panel', '--glass-panel-noblur', '--glass-solid'])
+      for (const under of behind) {
+        const around = over(rgba(p), under);
+        for (const t of [thumb, hover])
+          expect(
+            Math.max(contrast(over(t, around), around), contrast(ring, around)),
+            `thumb (${t[3]}) on ${p} over ${under}`,
+          ).toBeGreaterThanOrEqual(3);
+      }
+  });
+
   it('[020:AC-12.3][019:AC-16.3] the solid mode (reduced transparency, more contrast, forced colours) is ≥ 95 % opaque', () => {
     expect(rgba('--glass-solid')[3]).toBeGreaterThanOrEqual(0.95);
   });

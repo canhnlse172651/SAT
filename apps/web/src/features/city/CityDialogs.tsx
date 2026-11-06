@@ -113,6 +113,7 @@ export function BlockedSheet() {
   const unblock = useCityStore((s) => s.unblock);
   return (
     <Dialog
+      className="city-blocked"
       open={open}
       title={CITY_TEXT.blockedList}
       onClose={() => setOpen(false)}
