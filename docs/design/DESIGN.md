@@ -260,7 +260,7 @@ it with a plain "Bỏ qua" chip after the "Sai" words.
 S22 entry: a full-width `--brand-wash` card button with the name, a `--warn-soft` "Đang chơi dở" chip and the
 one-line description. (019 replaces S22 by S26; the entry is now the "AI là triệu phú" building on the map.)
 
-### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45; park, lot and house styles V26-47; forest edge, zoom levels, "Chỉ đường" V26-48, 2026-11-05; "Chỉ đường" menu with 3D icons, glass map buttons V26-49, 2026-11-06)
+### S26 "Giải trí" city map and S27 lobby (019, V26-44; city since V26-45; park, lot and house styles V26-47; forest edge, zoom levels, "Chỉ đường" V26-48, 2026-11-05; "Chỉ đường" menu with 3D icons, glass map buttons V26-49, 2026-11-06; five destinations, light menu edge, no scrollbar, sharper icons V26-50, 2026-11-06)
 
 HV tab "Giải trí" (folded-map icon `map`) right after "Tự học". **S26** is full window (focus mode, no cart icon), a WebGL
 canvas cleared to `--city-sky`, drawn at the device pixel ratio (≤ 2) with antialiasing and soft shadows: an orthographic
@@ -320,16 +320,21 @@ balance pill "{n} xu" and outline "Lịch sử xu" right (stacked on phones). Bo
 **water-drop buttons** (V26-49): "Chỉ đường" (map icon, an `--ink` tooltip "Chỉ đường" to its left on hover and keyboard
 focus, a 2 px `--primary` inner ring while its menu is open), "Phóng to", "Thu nhỏ", "Về nhân vật" (user icon) — each a
 `--glass-float` tint with a `--glass-sheen` over the blurred map, a 1 px `--glass-edge` (dark, so it stands out on any
-colour) and a `--glass-rim` inner top line; `--text` icons. **The "Chỉ đường" menu** (V26-49, like an iPhone menu): no
-title, no "Đóng", no descriptions; it grows up from the button (right edges aligned, a quick scale-in from the bottom
-right; beside the column when the room above is under 200 px), 22 px corners, the same glass as the buttons with
-`--shadow-pop`, ≤ 280 px wide, never under the bar, ≤ 70 % of the height, scrolling inside. Ten rows (52 px): a 40 px
-**3D icon** with 10 px corners — a picture of the place drawn from the map itself at the map's angle (no chibis, marker or
-glow), a `--glass-sheen` square with a `--glass-edge` outline until it is ready — then the short name in bold
-`--text`, a lock at the end of the "Sắp ra mắt" rows, an outlined "Đang chơi dở" chip (`--warn-text` edge); rows are
-separated by a 1 px `--border` line in a 4 px band; a `--glass-sheen` hover and a 3 px focus ring inset. Choosing a row
-closes the menu and the chibi walks there under the target marker (a building's ring glows); at a door it only turns to
-it. Solid `--glass-solid` (same boxes) with reduced transparency, more contrast or forced colours.
+colour) and a `--glass-rim` inner top line; `--text` icons. **The "Chỉ đường" menu** (V26-49, V26-50, like an iPhone
+menu): no title, no "Đóng", no descriptions; it grows up from the button (right edges aligned, a quick scale-in from the
+bottom right) when its five rows fit there, else beside the column; 22 px corners, the same glass as the buttons with
+`--shadow-pop` but a thin **light grey** 1 px `--glass-line` outer edge (V26-50: no dark border; the dark
+`--glass-edge` returns under more contrast), ≤ 280 px wide, never under the bar, ≤ 70 % of the height. **No scrollbar
+ever**: the five rows fit every window from 640 px high; a lower one (a phone held sideways) scrolls the list by swipe,
+wheel, a drag or the keys. Five rows (52 px) — "Khu trò chơi", "Cửa hàng", "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ
+mát": a 44 px **3D icon** with 10 px corners — a picture of the place drawn from the map itself at the map's angle,
+framed tightly (the place spans ≈ 90 % of the square; "Khu trò chơi" shows the whole lot with its arched gate and game
+buildings) at twice the device pixels it is shown at, no chibis, marker or glow; a `--glass-sheen` square with a
+`--glass-line` outline until it is ready — then the short name in bold `--text` and nothing else (no lock, no chip);
+rows are separated by a 1 px `--border` line in a 4 px band; a `--glass-sheen` hover and a 3 px focus ring inset.
+Choosing a row closes the menu and the chibi walks there under the target marker ("Cửa hàng"'s ring glows, nothing glows
+for the other places); at the shop's door it only turns to it. Solid `--glass-solid` (same boxes) with reduced
+transparency, more contrast or forced colours.
 "Sắp ra mắt" line and the default-figure line: an `--ink` toast.
 Loading screen: full-window `--city-sky`, a 56 px `--brand` spinner and "Đang tải {tên}…"; failure line with "Thử lại" /
 "Quay lại bản đồ". 2D: the same bar, a `--warn-soft` note and a grid of white cards (small SVG of the building, name,

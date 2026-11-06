@@ -163,3 +163,27 @@
 - Blockers / questions: none. Note: on phones an open 020 chat panel (70 % high) covers the button column until folded
   (accepted in V26-49, 020 NFR-9).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-11-06 — /module 019, V26-50 (implementer)
+
+- Status: 019 implementing, 40/40 tasks   Branch: develop
+- Done this session: spec change V26-50 ("Khu trò chơi" destination, light grey menu edge, no scrollbar, sharper icons —
+  AC-14.2 – 14.4, 14.7, 15.1, 15.3, 15.5, 16.2, NFR-6, NFR-10 amended; AC-14.9, AC-16.5 new) approved by canh (cb1a84a) →
+  plan / tasks T036 – T040 / test-cases 98 TC (88 / 88 AC; TC-097, TC-098 new) (a58a18c), then
+  - T036 (d342464, test-first): `@sat/shared` `DESTINATION_IDS` = gate, store, plaza, bridge, gazebo; menu rows icon +
+    short name only.
+  - T037 (270c3be, test-first): `--glass-line` light grey edge token.
+  - T038 (d50ecd1): icons framed on the place's outline (≈ 91 %), "Khu trò chơi" = the whole lot, 2 × 44 px × DPR pictures
+    shown at 44 px; the menu opens up when its 5 rows fit, else beside the column; no scrollbar; swipe / wheel / drag / keys
+    scroll a short menu, a drag > 10 px chooses nothing; the map's wheel and hover ignore the menu.
+  - T039 (2436d81): menu edge `--glass-line`, buttons keep `--glass-edge`, dark menu edge under more contrast.
+  - T040: DESIGN.md S26, "Đã xây V26-50" note in test-cases.md.
+- Evidence (this session): `city.test.ts` 25 / 25, `tokens.test.ts` 19 / 19; menu checks on the hermetic server 53 – 54 / 54
+  at 1280×720, 390×844, 360×640 @2x, 430×932, 1024×768 @2x, 1920×1080 and 50 / 50 with reduced motion (5 icons, spans
+  0,91, pictures 88 / 176 px, 5 rows without scrolling, 0 scrollbar, keyboard, "Khu trò chơi" → gate, nothing highlighted);
+  short windows 640×360 (touch) / 1280×400 (mouse) ALL PASS; edge 1,51 : 1 on white, lighter than the menu on black,
+  buttons dark — ALL PASS; glass opacity and solid mode unchanged.
+- Next: `/test-module 019` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none. Note: the "Khu trò chơi" icon shows the whole lot at the map's angle, so at 44 px the
+  signboard text is not readable — the arched gate and the game buildings are.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts apps/web/src/styles/tokens.test.ts

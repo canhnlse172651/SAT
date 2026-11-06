@@ -95,6 +95,22 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   (không phải script QA): `menu.mjs` (43 – 44 / 44 ở 1280×720, 390×844, 360×640; 40 / 40 giảm chuyển động),
   `map-glass.mjs` (1280 / 390) trong scratchpad.
 
+- **Đã xây V26-50 (2026-11-06, 5 điểm đến, viền xám nhạt, không thanh cuộn, biểu tượng nét hơn):** menu có 5 dòng
+  `button[role="menuitem"][data-dest]` với `data-dest` = `gate` ("Khu trò chơi"), `store`, `plaza`, `bridge`, `gazebo`;
+  mỗi dòng chỉ có 2 phần tử con (ảnh / hình giữ chỗ và `.village-guide__name`), tên đọc được = chữ của dòng. Ảnh
+  `img.village-guide__icon` hiển thị 44 × 44, `naturalWidth` = ceil(88 × `devicePixelRatio` lúc mở S26) (88 ở tỷ lệ 1, 176
+  ở tỷ lệ 2). `[data-village]` có `icons` (0 → 5) và `iconSpan` = phần cạnh mà địa điểm chiếm, theo từng điểm đến (≈ 0,91).
+  Đi tới "Khu trò chơi": `guide:"gate"`, `goal` ≈ (10; −11,9), `highlight:null` (đưa chuột ra góc cửa sổ trước khi đọc,
+  vì di chuột qua công trình cũng làm nổi bật). Menu mọc lên từ nút khi đủ chỗ cho cả 5 dòng (290 px) phía trên nút, nếu
+  không thì mở cạnh cột nút; ở 640×360 và 1280×400 danh sách cần cuộn (`scrollHeight` 288 > `clientHeight`), không thanh
+  cuộn (`scrollbar-width: none`, `offsetWidth − clientWidth` = 0); vuốt (CDP `Input.dispatchTouchEvent`), bánh xe và kéo
+  chuột cuộn danh sách, `target` / `zoom` / `goal` không đổi. Viền ngoài menu: `border-color` `rgba(200, 206, 214, 0.9)`
+  1 px (đo ở cạnh trái: trên nền trắng ≈ rgb(205, 211, 218) → 1,51 : 1; trên nền đen ≈ rgb(195, 201, 208) so với nền menu
+  ≈ rgb(154, 154, 154)); 4 nút tròn giữ viền tối `rgb(23, 32, 48)`; khi `prefers-contrast: more` viền menu tối lại. Script
+  tham khảo của phiên dựng (không phải script QA): `menu50.mjs` (53 – 54 / 54 ở 1280×720, 390×844, 360×640 tỷ lệ 2,
+  430×932, 1024×768 tỷ lệ 2, 1920×1080; 50 / 50 giảm chuyển động), `scroll50.mjs` (640×360 chạm, 1280×400 chuột),
+  `edge50.mjs` (1280×720, 390×844 tỷ lệ 2) trong scratchpad.
+
 ## Danh sách test case
 
 | TC | AC / NFR | Loại | Vai trò | Tiền điều kiện | Các bước | Kết quả mong đợi | Màn hình | Script | Trạng thái |
