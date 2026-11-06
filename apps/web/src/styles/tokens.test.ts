@@ -305,6 +305,31 @@ describe('020 glass chat panels (V26-48: transparent "water bubble" panels over 
     expect(combined(rgba('--glass-float')[3], sheen)).toBeLessThanOrEqual(0.7);
   });
 
+  it('[019:AC-16.5] the "Chỉ đường" menu edge is a light grey line: 1.1 – 2 : 1 against white, never darker than the menu over black', () => {
+    const line = rgba('--glass-line');
+    const float = rgba('--glass-float');
+    const sheen = rgba('--glass-sheen');
+    // grey: no hue of its own
+    expect(
+      Math.max(line[0], line[1], line[2]) - Math.min(line[0], line[1], line[2]),
+    ).toBeLessThanOrEqual(24);
+    // the menu's fill (a float, with or without its sheen) lies under the border, the test backdrop under the fill
+    for (const fill of [
+      (u: string) => over(float, u),
+      (u: string) => over(sheen, over(float, u)),
+    ]) {
+      const onWhite = contrast(over(line, fill('#ffffff')), '#ffffff');
+      expect(onWhite, 'edge against white').toBeGreaterThanOrEqual(1.1);
+      expect(onWhite, 'edge against white').toBeLessThanOrEqual(2);
+      // over black: the edge is at least as light as the menu right inside it (contrast with black grows with lightness)
+      const inside = fill('#000000');
+      expect(
+        contrast(over(line, inside), '#000000'),
+        'edge over black vs the menu inside',
+      ).toBeGreaterThanOrEqual(contrast(inside, '#000000'));
+    }
+  });
+
   it('[020:AC-12.3][019:AC-16.3] the solid mode (reduced transparency, more contrast, forced colours) is ≥ 95 % opaque', () => {
     expect(rgba('--glass-solid')[3]).toBeGreaterThanOrEqual(0.95);
   });

@@ -199,6 +199,8 @@
   --glass-solid: rgb(250 252 255 / 0.97);
   --glass-rim: rgb(255 255 255 / 0.75);
   --glass-edge: #172030;
+  /* 019 V26-50 (AC-16.5): the "Chỉ đường" menu's outer edge — a light grey line, no dark border */
+  --glass-line: rgb(200 206 214 / 0.9);
   --glass-blur: 12px;
   --glass-radius: 18px;
   --file-pdf: #b42318;
