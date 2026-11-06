@@ -94,6 +94,13 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   `chat51.mjs` (ALL PASS 1280×720, 390×844, 360×640 kèm tên 40 ký tự), `dark51.mjs` (ALL PASS 1280×720: hộp tối 3D / 2D,
   giọt nước, chế độ đục) trong scratchpad.
 
+- **Đã xây V26-52 (2026-11-06, khung chat trong hơn, nhòe nhẹ):** nền của bảng chat, menu "Tùy chọn" (`.city-menu`),
+  `.overlay__panel.city-players|city-card|city-invite` và `.city-float--waiting` ở bản 3D là `rgba(28, 32, 22, 0.7)` với
+  `backdrop-filter: blur(4px)`; bản 2D và chế độ đục vẫn `rgba(28, 32, 22, 0.97)` không nhòe. Bong bóng xám của tin người
+  khác `rgba(255, 255, 255, 0.12)`; chữ phụ (tên · giờ, dòng ghi chú, bộ đếm, gợi ý, thẻ chưa chọn) `rgb(246, 248, 242)`;
+  viền ô nhập và nút `rgba(255, 255, 255, 0.55)`. Chú thích (`.city-tip`) là viên thuốc đục. Script tham khảo của phiên
+  dựng: `chat51.mjs` (ALL PASS 1280×720, 390×844), `dark51.mjs` (ALL PASS 1280×720).
+
 ## Danh sách test case
 
 | TC | AC / NFR | Loại | Vai trò | Tiền điều kiện | Các bước | Kết quả mong đợi | Màn hình | Script | Trạng thái |

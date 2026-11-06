@@ -126,3 +126,17 @@
 - Blockers / questions: none. Notes: the earlier V26-49 build scripts (`chat-icons.mjs`, `drops-shot.mjs`) expect the old
   two panels and glass bubbles and no longer apply; the 019 menu / map buttons are unchanged.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-11-06 — /module 020, V26-52 (implementer)
+
+- Status: 020 implementing, 31/31 tasks   Branch: develop
+- Done: spec change V26-52 ("background trong suốt hơn, giảm độ mờ để thấy được UI map phía sau" — AC-12.1: 65 – 75 %,
+  blur 2 – 6 px, the map recognisable) approved by canh (dab8c63) → plan / tasks T029 – T031, TC-084 / TC-085 reworded
+  (ef441fb); T029 (0e6769e, test-first): `--chat-panel` 0.7, `--chat-blur` 4 px, near-white `--chat-ink-2`, bar 8 %, bubble
+  12 %, edge 55 %, `--chat-menu` removed; T030 (12e776c): panel, menu and dialogs at 70 % with the 4 px blur, tooltips solid;
+  T031: DESIGN.md, "Đã xây V26-52" note.
+- Evidence: `tokens.test.ts` 23 / 23; `chat51.mjs` ALL PASS at 1280×720 and 390×844; `dark51.mjs` ALL PASS (frames 0,7 +
+  blur(4px) in 3D, 0,97 without blur in 2D and solid mode).
+- Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts

@@ -354,8 +354,9 @@ bottom, ≤ 720 px high, min(400 px, 100 vw − 96 px) wide, 16 px from the left
 bottom, top corners rounded. The head: a **tab bar** pill (`--chat-bar`, 4 px inside) with "Kênh chung" (never cut) and,
 while a private chat exists, "Trò chuyện với {Tên}" (cut with "…", the full name in a tooltip) — 44 px tabs in bold
 `--chat-ink-2`, the selected one a darker `--chat-tab-on` pill in `--chat-ink`, an unselected tab's unread count a green
-`--chat-mine` badge — then two round 44 px buttons with a `--chat-edge`: "Tùy chọn" (`more`, opens a `--chat-menu` list
-under it: "Danh sách chặn" / "Chặn", "Kết thúc") and "Thu gọn" (`down`); tooltips are `--chat-menu` pills. Under it the
+`--chat-mine` badge — then two round 44 px buttons with a `--chat-edge`: "Tùy chọn" (`more`, opens a list on the panel's
+own surface under it: "Danh sách chặn" / "Chặn", "Kết thúc") and "Thu gọn" (`down`); tooltips are small
+`--chat-panel-solid` pills. Under it the
 tab's note line in small `--chat-ink-2`. Messages, 12 px apart: others on the left — a 36 px letter avatar (the given
 name's first letter in `--chat-avatar-ink` on one of six pale `--chat-avatar-*` tones fixed by the user id), above the
 bubble "{Họ tên} · HH:mm" in small `--chat-ink-2` (the name cut with "…"; in "Kênh chung" it is the button to block), a
@@ -371,9 +372,10 @@ alert dialog ("Đồng ý" focused); the inviter's "Đang chờ … đồng ý�
 
 **Dark chat surfaces and water drops (020, V26-48, V26-49; dark since V26-51).** The chat panel, its "Tùy chọn" menu,
 "Người chơi online", the player card, the invitation box and the waiting line are a dark smoky olive surface: on the 3D
-map `--chat-panel` (86 %) over the map blurred by `--glass-blur` — the map stays faintly visible and the modal city
+map `--chat-panel` (70 %, V26-52; 86 % in V26-51) over the map blurred lightly by `--chat-blur` (4 px) — houses, streets,
+names and chibis stay recognisable behind it, the "Tùy chọn" menu takes the same surface — and the modal city
 dialogs keep it in view (no veil) —, in 2D `--chat-panel-solid` (97 %, no blur); 24 px corners, a `--chat-bar` edge,
-`--shadow-pop`; text `--chat-ink` / `--chat-ink-2`; buttons on them are `--chat-bar` pills with a `--chat-edge`, the
+`--shadow-pop`; text `--chat-ink` / `--chat-ink-2` (near-white since V26-52, so text keeps 4.5:1 over a white map); buttons on them are `--chat-bar` pills with a `--chat-edge`, the
 main action ("Trò chuyện", "Đồng ý") `--chat-mine` green with `--chat-mine-ink`; chips are `--chat-bar` outlines. Every
 text ≥ 4.5:1 and every edge ≥ 3:1 over a black or white map (`tokens.test.ts`). **Straight on the 3D map**, the round
 chat buttons (with their ring badges), the floating "Trò chuyện" (`--primary-text`) and the speech bubbles stay light

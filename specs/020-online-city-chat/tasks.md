@@ -58,4 +58,4 @@ is run by `/test-module 020`.
 
 - [x] T029 [infra] Chat tokens test-first for ~70 %: `--chat-panel` 65 – 75 %, `--chat-blur` 2 – 6 px, near-white secondary text, lighter edge, the menu on the panel's surface — text ≥ 4.5:1, edges ≥ 3:1 over black / white (AC-12.1, AC-12.2) — files: `apps/web/src/styles/tokens.css`, `apps/web/src/styles/tokens.test.ts`
 - [x] T030 REQ-12 The chat panel, its "Tùy chọn" menu, "Người chơi online", the player card, the invitation box and the waiting line at ~70 % with the light blur, the map recognisable behind (AC-12.1, AC-12.2) — files: `apps/web/src/features/city/city.css`
-- [ ] T031 [docs] DESIGN.md S26 chat (V26-52), test-cases update, Handoff — files: `docs/design/DESIGN.md`, `specs/020-online-city-chat/test-cases.md`, `specs/020-online-city-chat/progress.md`
+- [x] T031 [docs] DESIGN.md S26 chat (V26-52), test-cases update, Handoff — files: `docs/design/DESIGN.md`, `specs/020-online-city-chat/test-cases.md`, `specs/020-online-city-chat/progress.md`
