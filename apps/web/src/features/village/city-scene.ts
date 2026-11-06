@@ -61,8 +61,11 @@ import {
 } from './city-art';
 import { buildCarousel, buildTown, groundHeight, signTexture, waterMeshes } from './city-town';
 import {
+  BRIDGE_MID,
   buildWalkGrid,
   CAROUSEL,
+  DESTINATION_IDS,
+  PLAZA,
   findPath,
   GAZEBO,
   ITEM_PLANS,
@@ -126,6 +129,8 @@ export interface CityQa {
   pending: ItemId | null;
   /** The "Chỉ đường" destination being walked to (REQ-15), if any. */
   guide: DestinationId | null;
+  /** How many 3D icons of the "Chỉ đường" menu are drawn (AC-14.7, NFR-10). */
+  icons: number;
   path: { length: number; grid: number } | null;
   spawn: { x: number; z: number };
   doors: Record<string, [number, number, number, number]>;
@@ -205,6 +210,8 @@ export interface VillageOptions {
   onWalk?: (to: { x: number; z: number } | null) => void;
   /** 020: screen anchors of the other HVs, every frame they or the view move. */
   onOthers?: (view: OthersView) => void;
+  /** V26-49: the 3D icons of the "Chỉ đường" destinations (PNG data URLs), as they are drawn (AC-14.7, AC-14.8). */
+  onIcons?: (icons: Partial<Record<DestinationId, string>>) => void;
 }
 
 const ELEVATION = (55 * Math.PI) / 180;
@@ -944,6 +951,80 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     options.onOthers(view);
   };
 
+  /* ---------- 3D icons of the "Chỉ đường" destinations (019 AC-14.7, AC-14.8, NFR-10, V26-49) ----------
+     Drawn from the map itself, one per frame after the first frames: the place framed by its own orthographic camera at
+     the map's elevation and azimuth into a corner of the canvas (scissor), copied at once into a 2D canvas, then the frame
+     draws the map over that corner as usual. The chibi, the other HVs, the target marker and the glowing rings are hidden
+     for the shot. Drawn again when the camera turns (portrait ↔ landscape). */
+  const ICON_CSS = 64;
+  const ICON_OUT = 96;
+  const iconCam = new OrthographicCamera(-1, 1, 1, -1, 1, 300);
+  const iconCanvas = document.createElement('canvas');
+  iconCanvas.width = ICON_OUT;
+  iconCanvas.height = ICON_OUT;
+  const icons: Partial<Record<DestinationId, string>> = {};
+  let iconQueue: DestinationId[] = [];
+  let iconAzimuth = Number.NaN;
+  let iconDelay = 3;
+  /** What each picture looks at and how much of it (half its side, map units). */
+  const iconFrame = (id: DestinationId): { x: number; y: number; z: number; r: number } => {
+    if (isItemId(id)) {
+      const p = ITEM_PLANS[id];
+      const top = tops.get(id) ?? 3;
+      return { x: p.x, y: top * 0.42, z: p.z, r: Math.max(p.w, p.d, top) * 0.72 + 0.5 };
+    }
+    switch (id) {
+      case 'plaza':
+        return { x: PLAZA.x, y: 0.7, z: PLAZA.z, r: PLAZA.r + 0.6 };
+      case 'bridge':
+        return { x: BRIDGE_MID.x, y: 0.3, z: BRIDGE_MID.z, r: 3.2 };
+      case 'gazebo':
+        return { x: GAZEBO.x, y: 1.1, z: GAZEBO.z, r: 2.6 };
+      default:
+        return { x: LOT_GATE.x, y: 1.8, z: LOT_GATE.z, r: LOT_GATE.half + 1.6 };
+    }
+  };
+  const drawIcon = (id: DestinationId) => {
+    const f = iconFrame(id);
+    const centre = new Vector3(f.x, f.y, f.z);
+    const dir = new Vector3(
+      Math.sin(azimuth) * Math.cos(ELEVATION),
+      Math.sin(ELEVATION),
+      Math.cos(azimuth) * Math.cos(ELEVATION),
+    );
+    iconCam.left = -f.r;
+    iconCam.right = f.r;
+    iconCam.top = f.r;
+    iconCam.bottom = -f.r;
+    iconCam.position.copy(centre).addScaledVector(dir, 120);
+    iconCam.up.set(0, 1, 0);
+    iconCam.lookAt(centre);
+    iconCam.updateProjectionMatrix();
+    iconCam.updateMatrixWorld();
+    // only the place (AC-14.7)
+    const hidden: Object3D[] = [player, othersRoot, tokenBody, tokenHead, targetMarker, ...rings.values()];
+    const shown = hidden.map((o) => o.visible);
+    for (const o of hidden) o.visible = false;
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, ICON_CSS, ICON_CSS);
+    renderer.setViewport(0, 0, ICON_CSS, ICON_CSS);
+    renderer.render(scene, iconCam);
+    // the drawing buffer is still there in this task: copy the corner (WebGL rows start at the bottom)
+    const side = Math.round(ICON_CSS * renderer.getPixelRatio());
+    const canvas = renderer.domElement;
+    const g = iconCanvas.getContext('2d');
+    if (g) {
+      g.clearRect(0, 0, ICON_OUT, ICON_OUT);
+      g.drawImage(canvas, 0, canvas.height - side, side, side, 0, 0, ICON_OUT, ICON_OUT);
+    }
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, width, height);
+    hidden.forEach((o, i) => (o.visible = shown[i] ?? true));
+    if (!g) return;
+    icons[id] = iconCanvas.toDataURL('image/png');
+    options.onIcons?.({ ...icons });
+  };
+
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     // real time (a slow device still walks at the stated speed, AC-12.7); a long pause is capped
@@ -999,6 +1080,15 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       }
       dirty = true;
     }
+    // V26-49: one icon of the "Chỉ đường" menu per frame once the map has shown (NFR-2, NFR-10)
+    if (iconQueue.length && options.onIcons) {
+      if (iconDelay > 0) iconDelay--;
+      else {
+        const id = iconQueue.shift();
+        if (id) drawIcon(id);
+        dirty = true;
+      }
+    }
     if (!dirty) return;
     dirty = false;
     renderer.render(scene, camera);
@@ -1019,6 +1109,11 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     // a new window size keeps the zoom level (§7)
     const p = opened ? level() : 0.5;
     measure();
+    // the icons look the way the map does: drawn again when the camera turned
+    if (azimuth !== iconAzimuth) {
+      iconAzimuth = azimuth;
+      iconQueue = [...DESTINATION_IDS];
+    }
     scale = minScale + p * (maxScale - minScale);
     if (!opened) target.set(player.position.x, 0, player.position.z);
     opened = true;
@@ -1231,6 +1326,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
           : null,
         pending,
         guide: guided?.id ?? null,
+        icons: Object.keys(icons).length,
         path: pathInfo,
         spawn: { x: SPAWN.x, z: SPAWN.z },
         doors,

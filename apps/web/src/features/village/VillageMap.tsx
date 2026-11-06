@@ -1,9 +1,9 @@
-import type { DrawableFigure } from '@sat/shared';
+import type { DestinationId, DrawableFigure } from '@sat/shared';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import type { Anchor, OthersView, VillageHandle, VillageViewState } from './city-scene';
-import { DirectionsPanel } from './DirectionsPanel';
+import { DirectionsMenu, GUIDE_MENU_ID } from './DirectionsMenu';
 import { NAME_SIZE, raiseNames } from './labels';
 import {
   VILLAGE_ITEMS,
@@ -76,8 +76,10 @@ export function VillageMap({
   const [ready, setReady] = useState(false);
   const [highlight, setHighlight] = useState<ItemId | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  // V26-49: the 3D icons of the "Chỉ đường" destinations, drawn by the scene after the map shows (AC-14.7, AC-14.8)
+  const [icons, setIcons] = useState<Partial<Record<DestinationId, string>>>({});
   // where the popover sits: left of the map buttons, its bottom on the "Chỉ đường" button's (px from the map's edges)
-  const [guideAt, setGuideAt] = useState({ right: 72, bottom: 16 });
+  const [guideAt, setGuideAt] = useState({ right: 12, bottom: 240, maxHeight: 400 });
   const guideButton = useRef<HTMLButtonElement>(null);
   const guideOpenRef = useRef(false);
   const still = reduced || slow;
@@ -194,6 +196,7 @@ export function VillageMap({
             onError: () => live.current.onFail(),
             onWalk: (to) => live.current.onWalk?.(to),
             onOthers: (view) => live.current.onOthers?.(view),
+            onIcons: (drawn) => setIcons(drawn),
           });
           live.current.onHandle?.(handle.current);
         } catch {
@@ -260,12 +263,31 @@ export function VillageMap({
     setGuideOpen(false);
     if (refocus) requestAnimationFrame(() => guideButton.current?.focus());
   };
+  /**
+   * AC-14.3 (V26-49): the menu grows up from the round button, its right edge on the button's; when the room above is too
+   * small (a phone held sideways) it opens beside the button column instead. Never under the bar, ≤ 70 % high (NFR-10).
+   */
   const openGuide = () => {
     const box = root.current?.getBoundingClientRect();
     const btn = guideButton.current?.getBoundingClientRect();
     const group = guideButton.current?.parentElement?.getBoundingClientRect();
-    if (box && btn && group)
-      setGuideAt({ right: box.right - group.left + 12, bottom: Math.max(16, box.bottom - group.bottom) });
+    if (box && btn && group) {
+      const top = box.top + live.current.insets.top + 8;
+      const cap = box.height * 0.7;
+      const above = btn.top - 8 - top;
+      if (above >= 200)
+        setGuideAt({
+          right: box.right - btn.right,
+          bottom: box.bottom - btn.top + 8,
+          maxHeight: Math.min(cap, above),
+        });
+      else
+        setGuideAt({
+          right: box.right - group.left + 8,
+          bottom: box.bottom - group.bottom,
+          maxHeight: Math.min(cap, group.bottom - top),
+        });
+    }
     guideOpenRef.current = true;
     setGuideOpen(true);
   };
@@ -488,14 +510,19 @@ export function VillageMap({
         <button
           ref={guideButton}
           type="button"
-          className="village-zoom__guide"
-          aria-haspopup="dialog"
+          className="village-zoom__btn village-zoom__guide"
+          aria-label={VILLAGE_TEXT.directions}
+          aria-haspopup="menu"
           aria-expanded={guideOpen}
+          aria-controls={guideOpen ? GUIDE_MENU_ID : undefined}
           disabled={!ready || busy}
           onClick={() => (guideOpen ? closeGuide(true) : openGuide())}
         >
-          <Icon name="map" size={18} />
-          {VILLAGE_TEXT.directions}
+          <Icon name="map" size={22} />
+          {/* the tooltip on hover and keyboard focus (AC-14.1) */}
+          <span className="village-zoom__tip" aria-hidden="true">
+            {VILLAGE_TEXT.directions}
+          </span>
         </button>
         <button
           type="button"
@@ -529,11 +556,13 @@ export function VillageMap({
         </button>
       </div>
       {guideOpen && !dialogOpen && (
-        <DirectionsPanel
+        <DirectionsMenu
           playing={playing}
           at={guideAt}
+          icons={icons}
+          button={guideButton}
           onChoose={choose}
-          onClose={() => closeGuide(true)}
+          onClose={closeGuide}
         />
       )}
     </div>

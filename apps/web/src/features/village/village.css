@@ -218,92 +218,82 @@
   background: currentColor;
 }
 
-/* "Chỉ đường" (019 REQ-14, V26-48): a pill above the round map buttons, a popover beside them, a bottom sheet on phones */
-.village-zoom {
-  justify-items: end;
-}
+/* "Chỉ đường" (019 REQ-14, V26-49): a round map button at the top of the column, with a tooltip; its menu — a vertical
+   list attached to the button like an iPhone menu, growing up from it (beside the column when there is no room above),
+   rows of a 3D icon and a short name, ≤ 280 px wide, ≤ 70 % high with inner scrolling */
 .village-zoom__guide {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  min-height: 48px;
-  padding: 0 var(--sp-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  box-shadow: var(--shadow-raise);
-  cursor: pointer;
-  white-space: nowrap;
+  position: relative;
 }
 .village-zoom__guide[aria-expanded='true'] {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand-strong);
+  border-color: var(--primary);
+  box-shadow:
+    inset 0 0 0 1px var(--primary),
+    var(--shadow-raise);
 }
-.village-zoom__guide:disabled {
-  cursor: default;
-  color: var(--text-3);
-  background: var(--surface-2);
+.village-zoom__tip {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-dark);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity var(--dur-1) var(--ease);
 }
-.village-zoom__guide:focus-visible {
-  outline: 3px solid var(--focus-color);
-  outline-offset: 2px;
+.village-zoom__guide:is(:hover, :focus-visible):not([aria-expanded='true']) .village-zoom__tip {
+  opacity: 1;
 }
 .village-guide {
   position: absolute;
-  /* over the floating names, the 020 panels and the map buttons (AC-14.3) */
+  /* over the floating names and the map buttons (AC-14.3) */
   z-index: 8;
-  right: var(--guide-right, 72px);
-  bottom: var(--guide-bottom, var(--sp-4));
+  right: var(--guide-right, 12px);
+  bottom: var(--guide-bottom, 240px);
   display: flex;
   flex-direction: column;
-  width: min(360px, calc(100% - var(--guide-right, 72px) - var(--sp-3)));
-  max-height: calc(100% - 96px);
+  width: min(280px, calc(100% - 32px));
+  max-height: var(--guide-max, 70%);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
+  border-radius: 22px;
   background: var(--surface);
   box-shadow: var(--shadow-pop);
   overflow: hidden;
-}
-.village-guide__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
-  border-bottom: 1px solid var(--border);
-}
-.village-guide__title {
-  margin: 0;
-  font-size: var(--fs-lg);
-}
-.village-guide__close {
-  min-height: 44px;
+  transform-origin: bottom right;
 }
 .village-guide__list {
   flex: 1 1 auto;
   min-height: 0;
   margin: 0;
-  padding: var(--sp-1);
+  padding: 6px;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* a thin separator in a 4 px band between two rows (a press there is a press on the menu, AC-16.4) */
+.village-guide__list > li + li {
+  padding-top: 4px;
+  background: linear-gradient(var(--border), var(--border)) 12px 1.5px / calc(100% - 24px) 1px
+    no-repeat;
+}
 .village-guide__dest {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
   width: 100%;
-  min-height: 44px;
-  padding: var(--sp-2) var(--sp-3);
+  min-height: 52px;
+  padding: 6px var(--sp-2);
   border: 0;
-  border-radius: var(--r-md);
+  border-radius: 14px;
   background: none;
   color: var(--text);
   font: inherit;
+  font-weight: 700;
   text-align: left;
   cursor: pointer;
 }
@@ -314,18 +304,26 @@
   outline: 3px solid var(--focus-color);
   outline-offset: -3px;
 }
-.village-guide__name {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1);
-  font-weight: 700;
+/* the 3D icon of the place (AC-14.7) and its same-size placeholder (AC-14.8) */
+.village-guide__icon {
+  flex: none;
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  object-fit: cover;
 }
-.village-guide__desc {
-  color: var(--text-2);
-  font-size: var(--fs-sm);
+.village-guide__icon--wait {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.village-guide__name {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .village-guide__chip {
+  flex: none;
   padding: 1px var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--warn-soft);
@@ -333,16 +331,6 @@
   font-size: var(--fs-xs);
   font-weight: 700;
   white-space: nowrap;
-}
-@media (max-width: 430px) {
-  .village-guide {
-    position: fixed;
-    inset: auto 0 0;
-    width: auto;
-    max-height: 60vh;
-    border-radius: var(--r-lg) var(--r-lg) 0 0;
-    border-width: 1px 0 0;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .village-guide {
@@ -352,7 +340,7 @@
 @keyframes village-guide-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: scale(0.92);
   }
 }
 
