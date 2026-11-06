@@ -41,3 +41,13 @@ Mode: lean — automated coverage check only
   REQ-15, NFR-10).
 
 **Verdict:** PASS
+
+## Re-check 2026-11-06 (V26-49 — "Chỉ đường" menu with 3D icons, glass map buttons)
+
+- `node .sdd/scripts/sdd.mjs check 019` → `✔ 019-entertainment-village-map [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T032 – T035 (3 REQ, 1 docs); all 86 ACs of spec.md listed in a task — checked by script. The glass tokens are
+  built test-first in 020 T019 (shared foundation file).
+- test-cases.md: 96 TC (86 AC + 10 NFR); every AC covered by ≥ 1 E2E or API case (86 / 86, checked by script); TC-056, 060,
+  079 – 085, 088, 090 reworded to the V26-49 ACs; TC-091 – TC-096 new (AC-14.7, AC-14.8, REQ-16).
+
+**Verdict:** PASS

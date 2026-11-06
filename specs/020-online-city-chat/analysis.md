@@ -25,3 +25,15 @@ Mode: lean — automated coverage check only
 - Dependency: 019 V26-48 (shared walk surface) is built in the same session, before T017.
 
 **Verdict:** PASS
+
+## Re-check 2026-11-06 (V26-49 — chat behind round icons, taller panels, water drops)
+
+- `node .sdd/scripts/sdd.mjs check 020` → `✔ 020-online-city-chat [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T019 – T022 (1 infra, 2 REQ, 1 docs); T017 tagged `[infra]` (it lists only NFR-3 / NFR-5); all 85 ACs of spec.md
+  listed in a task — checked by script.
+- test-cases.md: 94 TC (85 AC + 9 NFR); every AC covered by ≥ 1 E2E or API case (85 / 85, checked by script); TC-018, 019, 023,
+  046, 071, 073, 075, 077, 082 – 086 reworded to the V26-49 ACs; TC-088 – TC-094 new (AC-4.11, AC-4.12, AC-7.9 – AC-7.12,
+  AC-12.5).
+- Dependency: 019 V26-49 (menu above the chat panels, the map no longer shrinks for a panel) is built in the same session.
+
+**Verdict:** PASS

@@ -63,3 +63,17 @@ on resume and the "Đi tới" target follow the new surface by themselves (NFR-5
 Constitution Check (V26-48): I — maps to REQ-12 and the amended NFR-3 / NFR-8; II — tokens test-first, module code via
 `/test-module 020`; III — T015 – T018 list every new AC; IV — CSS only for the glass, no dependency; V — no new input; VI — no
 new server behaviour; VII — one task per commit; VIII — toolchain only.
+
+## V26-49 — chat behind round icons, taller panels, every chat element a water drop (2026-11-06)
+
+Web only (no endpoint, schema or dependency change).
+
+| REQ | Where |
+|-----|-------|
+| Foundation (AC-12.2, AC-12.3, AC-12.5, NFR-8; 019 AC-16.1 – AC-16.3) | `styles/tokens.css` test-first in `tokens.test.ts`: panel tint 0.30, `--glass-drop` (a drop inside a panel; panel + drop ≤ 70 %), `--glass-float` (a drop or menu straight on the map, ≤ 70 %), edge colour; contrast of `--text` / `--primary-text` on a drop inside a panel and on a float ≥ 4.5 : 1, of icons ≥ 3 : 1, and a drop's boundary (its edge or its fill) ≥ 3 : 1 against the colour behind, over black, white and the city colours; `components/Icon` gets a `chat` (speech bubble) icon, test-first |
+| REQ-4, REQ-7 icons and panels (AC-4.1, AC-4.2, AC-4.6, AC-4.11, AC-4.12, AC-7.5, AC-7.9 – AC-7.12, AC-11.1, AC-11.3, NFR-1, NFR-9) | `city-store.ts`: `channelOpen` always false on entry (no localStorage), `chatOpen` + `chatUnread` (partner lines and the "đã rời" line while folded), `openChannel()` / `openChat()` fold the other panel (one open at a time), `foldChannel()` / `foldChat()`; `CityPanels.tsx`: round icon buttons (`chat` icon, name "Kênh chung" / "Trò chuyện với {Tên}" + badge count, CSS tooltip), panels stay mounted while folded (draft text kept), opening scrolls to the newest message and focuses the title, "Thu gọn" / Esc fold and focus the icon; `CityLayer.tsx` dock: icons bottom-left 16 px, the open panel > 430 px from under the bar (`--village-bar-bottom`) to 16 px above the bottom, ≤ 720 px, ≤ 400 px wide and clear of 019's button column, ≤ 430 px full width 70 % high; the other icon beside the panel (> 430 px) or above it (≤ 430 px); 019 `VillagePage` no longer subtracts a docked panel from the zoom area (019 §7) |
+| REQ-12 water drops (AC-12.1 – AC-12.5, NFR-3, NFR-8) | `city.css`: every message bubble, the head bar, the input field, every button of the panels and dialogs ("Gửi", "Danh sách chặn", "Thu gọn", "Chặn", "Kết thúc", "Đóng", "Trò chuyện", "Đi tới", "Đồng ý", "Từ chối", "Hủy lời mời", "Có tin nhắn mới"), the player rows, the floating "Trò chuyện", the round icons and their badges, the speech bubbles — translucent blurred drops with a light rim and a highlight, text in `--text` / `--primary-text` (no `--text-2` / red text on glass); `@supports not` blur → the no-blur tint; reduced transparency / more contrast / forced colours → solid ≥ 95 %, same layout |
+
+Constitution Check (V26-49): I — maps to the amended / new ACs of REQ-4, REQ-7, REQ-11, REQ-12 and NFR-1, 3, 8, 9; II —
+tokens and the Icon test-first, module code via `/test-module 020`; III — T019 – T022 list every changed AC; IV — CSS and
+existing components only; V — no new input; VI — no new server behaviour; VII — one task per commit; VIII — toolchain only.

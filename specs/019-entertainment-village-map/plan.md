@@ -95,3 +95,19 @@ forest edge, lawns walkable, blockers not, enclosed yards out, connectivity, des
 search time), module code via `/test-module 019`; III — tasks T027 – T031 list every changed AC; IV — no dependency, the layout
 moves to `@sat/shared` instead of being drawn twice; V — no new input (destinations are fixed points); VI — nothing new
 server-side; VII — one task per commit; VIII — toolchain only.
+
+## V26-49 — "Chỉ đường" menu with 3D icons, glass map buttons (2026-11-06)
+
+Web only (no endpoint, no shared change, no dependency). The glass tokens and the contrast tests are shared with 020
+(020 plan V26-49, T019).
+
+| REQ | Where |
+|-----|-------|
+| REQ-14 menu (AC-14.1 – AC-14.6, AC-13.2, AC-15.1 – AC-15.5 wording, NFR-10) | `village-items.ts`: short names of §7 (`DESTINATIONS[].short`, descriptions dropped); `DirectionsPanel.tsx` → `DirectionsMenu.tsx`: `role="menu"` attached to the round "Chỉ đường" button (`aria-haspopup="menu"`, `aria-expanded`), rows `role="menuitem"` (`tabindex=-1`, roving focus): icon + short name, lock on "Sắp ra mắt", "Đang chơi dở" chip; arrows wrap, Home / End, Enter / Space, Escape → button, Tab / Shift+Tab close and let the browser move on from the button; same popover on every width (opens upward from the button, ≤ 70 % of the window high with inner scroll, ≤ 280 px wide), above the 020 dock; the outside-press rules of V26-48 kept (map press swallowed, buttons act). The button becomes a round 48 px icon (map icon) at the top of the zoom column with a CSS tooltip shown on hover / focus-visible |
+| REQ-14 3D icons (AC-14.7, AC-14.8, NFR-2, NFR-10) | `city-scene.ts`: `icons()` / `onIcons` — after the first frames, one destination per animation frame is drawn into a small scissored corner of the WebGL canvas with its own orthographic camera (same elevation and azimuth as the map, framed on the place: a building from `ITEM_PLANS` size and top, the plaza / pond and bridge / gazebo / gate from the shared layout), with the HV's chibi, the other HVs, the target marker, the rings and the arrow hidden, and copied at once (same task) into a 2D canvas → PNG data URL; the frame then renders the map as usual. Redrawn when the azimuth turns (portrait ↔ landscape). Placeholder of the same size until ready; the row never moves |
+| REQ-16 glass map buttons and menu (AC-16.1 – AC-16.4, NFR-6) | `village.css`: the four round buttons and the menu use the glass tokens (`--glass-float`, `--glass-edge`, rim, highlight, blur), solid under `prefers-reduced-transparency` / `prefers-contrast: more` / `forced-colors`; presses inside the menu (gaps included) never reach the map and do not close it |
+
+Constitution Check (V26-49): I — every change maps to the amended or new ACs; II — glass tokens test-first in
+`tokens.test.ts` (020 T019), module code via `/test-module 019`; III — tasks T032 – T035 list every changed AC; IV — no
+dependency, icons drawn with the existing renderer; V — no new input; VI — nothing server-side; VII — one task per commit;
+VIII — toolchain only.
