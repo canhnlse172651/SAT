@@ -2,13 +2,13 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ thành phố 3D và sảnh chờ
-status: implementing
+status: clarified
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
-updated: 2026-11-05
-approved_by: canh
-approved_at: 2026-11-05
-reopened_reason: V26-48: camera follows from the initial view, whole town walkable, Chỉ đường
+updated: 2026-11-06
+approved_by:
+approved_at:
+reopened_reason: V26-49: Chỉ đường menu with 3D icons, glass map buttons
 ---
 
 # Entertainment City Map and Game Lobbies (Giải trí — bản đồ thành phố 3D và sảnh chờ)
@@ -33,8 +33,25 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
+> **Cập nhật 2026-11-06 (V26-49 — theo người dùng, cùng lần sửa 020 V26-49):** (1) **"Chỉ đường" là một menu dọc,
+> không còn là bảng:** nút "Chỉ đường" thành **nút tròn 48 px biểu tượng bản đồ** (tên đọc được và chú thích "Chỉ
+> đường") cùng cột với "Phóng to", "Thu nhỏ", "Về nhân vật" ở góc dưới bên phải bản đồ; chọn nút mở một **menu dọc gắn
+> liền với nút, như menu trên iPhone** — trong suốt kiểu giọt nước, bo tròn, **không tiêu đề, không nút "Đóng", không mô
+> tả**; mỗi dòng là **biểu tượng 3D của địa điểm** (một hình vuông nhỏ vẽ từ chính bản đồ 3D, không có nhân vật) và
+> **tên ngắn** (§7 — "Quảng trường" thay "Quảng trường đài phun nước"); dòng "Sắp ra mắt" có ổ khóa, dòng "AI là triệu
+> phú" có "Đang chơi dở" khi có lượt đang diễn ra; cùng một menu ở mọi chiều rộng (bỏ bảng trượt từ cạnh dưới trên điện
+> thoại), cuộn bên trong khi không đủ chỗ; bàn phím theo kiểu menu (mũi tên quay vòng, Home / End, Escape, Tab đóng
+> menu). (2) **Bốn nút tròn của bản đồ và menu "Chỉ đường"** theo kiểu giọt nước trong suốt cùng kiểu với chat của 020
+> (độ đục tổng ≤ 70 %, chữ ≥ 4,5:1 và biểu tượng / viền ≥ 3:1 trên nền xấu nhất, đục ≥ 95 % khi thiết bị yêu cầu giảm độ
+> trong suốt / tăng tương phản). (3) Bảng chat của 020 nay chỉ mở từ nút tròn ở góc dưới bên trái và nổi trong suốt trên
+> bản đồ — mức phóng to không còn trừ phần cửa sổ bị bảng 020 che (§7). Sửa §1, §2, §4 (US-9), AC-13.2, AC-14.1 –
+> AC-14.6, AC-15.1 – AC-15.5 (ở AC-13.2, AC-14.6, AC-15.x chỉ đổi "bảng" thành "menu"), NFR-2, NFR-6, NFR-10; thêm
+> AC-14.7, AC-14.8, REQ-16 (AC-16.1 – AC-16.4); §7 – §12 cập nhật. Không đánh số lại, không AC nào bị bỏ. §12 Session
+> 2026-11-06 (V26-49).
+>
 > **Cập nhật 2026-11-05 (V26-48 — góp ý về góc nhìn và đường đi trên bản đồ đã dựng theo V26-47, theo người dùng):**
-> (1) **Góc nhìn đi theo nhân vật ngay từ khi S26 mở và tới được mọi nơi của bản đồ:** S26 mở với nhân vật của HV ở
+> *(bảng "Chỉ đường" có tiêu đề, nút "Đóng", mô tả và bảng trượt từ cạnh dưới trên điện thoại được thay bởi menu của
+> V26-49 ở trên)* (1) **Góc nhìn đi theo nhân vật ngay từ khi S26 mở và tới được mọi nơi của bản đồ:** S26 mở với nhân vật của HV ở
 > giữa cửa sổ, ở **mức phóng to 50 %** — giữa mức nhỏ nhất (0 %, thấy toàn bộ bản đồ tới bìa rừng) và mức lớn nhất (100 %,
 > cạnh ngắn của cửa sổ trải 9 mét bản đồ); **góc nhìn ban đầu không còn là mức thu nhỏ nhất**; kéo bản đồ tới được mọi
 > chỗ tới bìa rừng; góc nhìn đi theo nhân vật ở mọi mức phóng to (thay "mọi công trình nằm trọn trong cửa sổ ở góc nhìn
@@ -109,7 +126,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 | Không đánh mất người dùng cũ của S22 | Số lượt bắt đầu trò chạy + lượt 018 mỗi tuần trong 4 tuần sau phát hành so với 4 tuần trước | ≥ 100% |
 | Thành phố có cảm giác trò chơi | Tỷ lệ lần mở S26 bản 3D có ít nhất một lần HV cho nhân vật đi bộ (chạm đường hoặc tòa nhà) | ≥ 50% |
 | Tới được mọi nơi của bản đồ (V26-48) | Tỷ lệ điểm kiểm thử trên mặt đi được (phố, bãi cỏ công viên, sân sau, bãi cỏ quanh thị trấn, sát bìa rừng ở bốn phía) mà nhân vật đi tới được và góc nhìn đưa được vào giữa cửa sổ | 100% (AC-5.1, AC-12.4) |
-| "Chỉ đường" có ích (V26-48) | Tỷ lệ lần mở S26 bản 3D có ít nhất một lần chọn điểm đến trong bảng "Chỉ đường", trong 30 ngày sau phát hành | ≥ 20% |
+| "Chỉ đường" có ích (V26-48) | Tỷ lệ lần mở S26 bản 3D có ít nhất một lần chọn điểm đến trong menu "Chỉ đường", trong 30 ngày sau phát hành | ≥ 20% |
 | Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây của bản đồ 3D trên thiết bị tham chiếu của 017 | ≥ 30 (NFR-2) |
 | Sắc nét | Tỷ lệ lần thử trên màn hình có tỷ lệ điểm ảnh ≥ 2 mà bản đồ được vẽ ở độ phân giải 2 × kích thước cửa sổ | 100% (NFR-9) |
 | Không ai bị loại | Tỷ lệ chức năng của S26 / S27 dùng được bằng bàn phím, trình đọc màn hình và bản 2D | 100% (NFR-6, AC-11.1 – AC-11.4) |
@@ -192,16 +209,20 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     góc nhìn đi theo; chạm bãi cỏ quanh thị trấn → đi tới đó; chạm bìa rừng → đi tới điểm gần nhất ở mép bìa rừng rồi
     dừng, không vào rừng.
 - US-9 (P1): Là HV, tôi muốn bấm "Chỉ đường" để thấy danh sách các địa điểm trong thành phố và chọn một địa điểm để nhân
-  vật của tôi tự đi tới đó, để không phải tự tìm đường trên bản đồ (V26-48).
+  vật của tôi tự đi tới đó, để không phải tự tìm đường trên bản đồ (V26-48; menu có biểu tượng 3D — V26-49).
   - Why this priority: yêu cầu trực tiếp của người dùng; từ V26-48 góc nhìn đầu không còn thấy mọi công trình, "Chỉ đường"
     là lối nhanh nhất tới chúng.
-  - Independent test: S26 → "Chỉ đường" → bảng "Chỉ đường" liệt kê "Chạy cùng chibi", "AI là triệu phú", "Cửa hàng", 3 ×
-    "Sắp ra mắt", "Quảng trường đài phun nước", "Hồ và cầu gỗ", "Chòi nghỉ mát", "Cổng Khu trò chơi" → chọn "AI là triệu
-    phú" → bảng đóng, dấu đích trước cửa, tòa nhà được làm nổi bật, nhân vật đi tới, góc nhìn đi theo; tới nơi nhân vật
-    quay mặt về cửa, không có màn hình đang tải → chạm tòa nhà → "Đang tải AI là triệu phú…" ngay. Ở 390 px bảng trượt lên
-    từ cạnh dưới. Bàn phím: Tab tới "Chỉ đường", Enter → tiêu điểm ở "Chạy cùng chibi", mũi tên xuống tới "Chòi nghỉ mát",
-    Enter → nhân vật đi tới chòi; mở lại, Escape → bảng đóng, tiêu điểm về "Chỉ đường". Ngay khi S26 mở chọn "Quảng trường
-    đài phun nước" → bảng đóng, nhân vật không đi.
+  - Independent test: S26 → nút tròn biểu tượng bản đồ "Chỉ đường" trong cột nút ở góc dưới bên phải → một menu dọc
+    trong suốt mở ngay cạnh nút, không tiêu đề, không nút "Đóng", không mô tả: 10 dòng, mỗi dòng một biểu tượng 3D của
+    địa điểm và tên ngắn "Chạy cùng chibi", "AI là triệu phú", "Cửa hàng", 3 × "Sắp ra mắt" (có ổ khóa), "Quảng trường",
+    "Hồ và cầu gỗ", "Chòi nghỉ mát", "Cổng Khu trò chơi"; biểu tượng "Hồ và cầu gỗ" cho thấy hồ hoa súng và cầu gỗ như
+    trên bản đồ, không có nhân vật nào → chọn "AI là triệu phú" → menu đóng, dấu đích trước cửa, tòa nhà được làm nổi
+    bật, nhân vật đi tới, góc nhìn đi theo; tới nơi nhân vật quay mặt về cửa, không có màn hình đang tải → chạm tòa nhà →
+    "Đang tải AI là triệu phú…" ngay. Ở 390 px vẫn là menu cạnh nút (không trượt từ cạnh dưới), cao ≤ 70 % cửa sổ, cuộn
+    bên trong. Bàn phím: Tab tới "Chỉ đường", Enter → tiêu điểm ở "Chạy cùng chibi", mũi tên lên → "Cổng Khu trò chơi"
+    (quay vòng), Home → "Chạy cùng chibi", mũi tên xuống tới "Chòi nghỉ mát", Enter → nhân vật đi tới chòi; mở lại,
+    Escape → menu đóng, tiêu điểm về "Chỉ đường"; mở lại, Tab → menu đóng, tiêu điểm sang phần tử kế tiếp. Ngay khi S26
+    mở chọn "Quảng trường" → menu đóng, nhân vật không đi.
 
 ## 5. Functional Requirements
 
@@ -333,46 +354,57 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-13: Camera follows the chibi — Góc nhìn đi theo nhân vật (S26)
 
-<!-- Story: US-5, US-8, US-9 · Priority: P1 (từ V26-48; trước đó P2) · Screens: S26 · Thêm 2026-11-05 (V26-45) · Sửa 2026-11-05 (V26-48): AC-13.1 đi theo ngay từ góc nhìn ban đầu, ở mọi mức phóng to; AC-13.2 chọn điểm đến "Chỉ đường" là một đích mới -->
+<!-- Story: US-5, US-8, US-9 · Priority: P1 (từ V26-48; trước đó P2) · Screens: S26 · Thêm 2026-11-05 (V26-45) · Sửa 2026-11-05 (V26-48): AC-13.1 đi theo ngay từ góc nhìn ban đầu, ở mọi mức phóng to; AC-13.2 chọn điểm đến "Chỉ đường" là một đích mới · Sửa 2026-11-06 (V26-49): AC-13.2 "menu" thay "bảng" -->
 
 - AC-13.1: WHILE nhân vật của HV đang đi THE SYSTEM SHALL dịch góc nhìn liên tục theo nhân vật ở mọi mức phóng to — kể cả ở góc nhìn ban đầu ngay khi S26 vừa mở —, giữ mức phóng to hiện tại, để điểm đứng của nhân vật luôn cách mỗi mép cửa sổ ít nhất 20% chiều rộng hoặc chiều cao cửa sổ, trừ khi HV đã kéo bản đồ sau lần chọn đích gần nhất (AC-13.2) hoặc giới hạn của AC-5.1 không cho dịch thêm.
-- AC-13.2: WHEN HV kéo bản đồ quá 10 px THE SYSTEM SHALL thôi đi theo nhân vật — nhân vật vẫn đi tiếp tới đích — cho tới khi HV chọn "Về nhân vật" hoặc chọn một đích mới (chạm một điểm hay một công trình, hoặc chọn một điểm đến trong bảng "Chỉ đường").
+- AC-13.2: WHEN HV kéo bản đồ quá 10 px THE SYSTEM SHALL thôi đi theo nhân vật — nhân vật vẫn đi tiếp tới đích — cho tới khi HV chọn "Về nhân vật" hoặc chọn một đích mới (chạm một điểm hay một công trình, hoặc chọn một điểm đến trong menu "Chỉ đường").
 - AC-13.3: WHEN HV chọn nút "Về nhân vật" THE SYSTEM SHALL dịch góc nhìn, giữ mức phóng to hiện tại, để nhân vật của HV ở giữa cửa sổ trong giới hạn của AC-5.1 và tiếp tục đi theo nhân vật theo AC-13.1.
 - AC-13.4: THE SYSTEM SHALL hiển thị trên bản 3D của S26 nút "Về nhân vật" cạnh nút "Phóng to" và "Thu nhỏ".
 
-### REQ-14: Directions button and panel — Nút và bảng "Chỉ đường" (S26)
+### REQ-14: Directions button and menu — Nút và menu "Chỉ đường" (S26)
 
-<!-- Story: US-9 · Priority: P1 · Screens: S26 · Thêm 2026-11-05 (V26-48) -->
+<!-- Story: US-9 · Priority: P1 (AC-14.8: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-14.1 nút tròn biểu tượng bản đồ; AC-14.2 – AC-14.5 menu dọc kiểu iPhone thay bảng (không tiêu đề, "Đóng", mô tả; biểu tượng 3D + tên ngắn; cùng một menu ở mọi chiều rộng; bàn phím kiểu menu); AC-14.6 chỉ đổi "bảng" thành "menu"; thêm AC-14.7 biểu tượng 3D, AC-14.8 hình giữ chỗ -->
 
-- AC-14.1: THE SYSTEM SHALL hiển thị trên bản 3D của S26 nút "Chỉ đường" cạnh nút "Phóng to", "Thu nhỏ" và "Về nhân vật", và không hiển thị nút này trên bản 2D của S26 (AC-11.3).
-- AC-14.2: WHEN HV chọn "Chỉ đường" THE SYSTEM SHALL mở bảng "Chỉ đường" gồm tiêu đề "Chỉ đường", nút "Đóng" và danh sách mọi điểm đến của bảng "Điểm đến chỉ đường" (§7) theo đúng thứ tự đó, trong đó mỗi điểm đến hiển thị tên, mô tả ngắn và — với công trình — nhãn "Sắp ra mắt" hoặc "Đang chơi dở" (nếu có) như AC-11.1.
-- AC-14.3: WHILE bảng "Chỉ đường" đang mở THE SYSTEM SHALL hiển thị bảng trượt lên từ cạnh dưới, rộng bằng cửa sổ, khi cửa sổ rộng từ 430 px trở xuống, hoặc bảng nổi ngay cạnh nút "Chỉ đường" khi cửa sổ rộng hơn 430 px, trong cả hai trường hợp nằm trọn trong cửa sổ và không bị bảng hay nút nào khác của S26 (kể cả bảng của module 020) che.
-- AC-14.4: WHILE bảng "Chỉ đường" đang mở THE SYSTEM SHALL cho dùng bảng bằng bàn phím — khi bảng mở tiêu điểm đặt vào điểm đến đầu tiên; phím mũi tên lên / xuống và Tab chuyển tiêu điểm giữa các điểm đến và nút "Đóng"; Enter hoặc Space chọn điểm đến đang có tiêu điểm; Escape đóng bảng — và cho mỗi điểm đến một tên đọc được gồm tên, mô tả ngắn và nhãn (nếu có).
-- AC-14.5: WHEN bảng "Chỉ đường" đóng mà HV không chọn điểm đến — bằng nút "Đóng", phím Escape, chọn lại nút "Chỉ đường" hay chạm / nhấp ra ngoài bảng — THE SYSTEM SHALL giữ nguyên việc đi bộ đang diễn ra (đích, dấu đích, hành động công trình đang chờ và việc góc nhìn đi theo), đặt tiêu điểm bàn phím về nút "Chỉ đường", và khi chỗ chạm / nhấp ra ngoài bảng là bản đồ thì lần chạm đó không đặt đích và không chọn công trình hay nhân vật nào, còn khi đó là một nút của S26 thì nút đó thực hiện như bình thường.
-- AC-14.6: WHEN "Lịch sử xu" hoặc một hộp thoại khác mở trên S26 (ví dụ hộp lời mời của module 020) trong khi bảng "Chỉ đường" đang mở THE SYSTEM SHALL đóng bảng "Chỉ đường" — không bao giờ hiển thị bảng "Chỉ đường" cùng lúc với "Lịch sử xu" — và giữ việc đi bộ đang diễn ra trừ trường hợp của AC-12.9.
+- AC-14.1: THE SYSTEM SHALL hiển thị trên bản 3D của S26 nút "Chỉ đường" — một nút tròn đường kính 48 px có biểu tượng bản đồ, tên đọc được "Chỉ đường" và chú thích "Chỉ đường" khi di chuột qua hoặc khi nút có tiêu điểm bàn phím — trong cùng một cột với các nút tròn "Phóng to", "Thu nhỏ" và "Về nhân vật" ở góc dưới bên phải của bản đồ, và không hiển thị nút này trên bản 2D của S26 (AC-11.3).
+- AC-14.2: WHEN HV chọn "Chỉ đường" THE SYSTEM SHALL mở menu "Chỉ đường" — một danh sách dọc gắn liền với nút "Chỉ đường" như menu trên iPhone, bo tròn, theo kiểu giọt nước trong suốt (REQ-16), không có tiêu đề, nút "Đóng" hay mô tả — gồm mỗi điểm đến của bảng "Điểm đến chỉ đường" (§7) một dòng theo đúng thứ tự đó, mỗi dòng có biểu tượng 3D của địa điểm (AC-14.7) và tên ngắn của §7, thêm biểu tượng ổ khóa ở các dòng "Sắp ra mắt" và nhãn "Đang chơi dở" ở dòng "AI là triệu phú" khi HV có lượt đang diễn ra (AC-4.4).
+- AC-14.3: WHILE menu "Chỉ đường" đang mở THE SYSTEM SHALL hiển thị cùng một menu gắn liền với nút "Chỉ đường" ở mọi chiều rộng cửa sổ (không có bảng trượt lên từ cạnh dưới), nằm trọn trong cửa sổ, cuộn bên trong menu khi không đủ chỗ cho mọi dòng (NFR-10), và không bị bảng hay nút nào khác của S26 — kể cả các bảng chat và nút tròn chat của module 020 — che.
+- AC-14.4: WHILE menu "Chỉ đường" đang mở THE SYSTEM SHALL cho dùng menu bằng bàn phím và trình đọc màn hình như một menu — khi menu mở tiêu điểm đặt vào dòng đầu tiên; phím mũi tên xuống / lên chuyển tiêu điểm sang dòng sau / dòng trước, từ dòng cuối sang dòng đầu và ngược lại; Home / End chuyển tiêu điểm tới dòng đầu / dòng cuối; Enter hoặc Space chọn dòng đang có tiêu điểm; Escape đóng menu và đưa tiêu điểm về nút "Chỉ đường"; Tab hoặc Shift + Tab đóng menu và chuyển tiêu điểm tới phần tử kế tiếp hoặc phía trước nút "Chỉ đường" — trong đó trình đọc màn hình đọc được vai trò menu, vai trò mục menu và vị trí của dòng trong menu, và mỗi dòng có tên đọc được gồm tên ngắn và nhãn "Đang chơi dở" (nếu có).
+- AC-14.5: WHEN menu "Chỉ đường" đóng mà HV không chọn điểm đến — bằng phím Escape, phím Tab, chọn lại nút "Chỉ đường" hay chạm / nhấp ra ngoài menu — THE SYSTEM SHALL giữ nguyên việc đi bộ đang diễn ra (đích, dấu đích, hành động công trình đang chờ và việc góc nhìn đi theo), đặt tiêu điểm bàn phím về nút "Chỉ đường" (trừ khi đóng bằng phím Tab — AC-14.4), và khi chỗ chạm / nhấp ra ngoài menu là bản đồ thì lần chạm đó không đặt đích và không chọn công trình hay nhân vật nào, còn khi đó là một nút của S26 (kể cả nút tròn chat của module 020) thì nút đó thực hiện như bình thường.
+- AC-14.6: WHEN "Lịch sử xu" hoặc một hộp thoại khác mở trên S26 (ví dụ hộp lời mời của module 020) trong khi menu "Chỉ đường" đang mở THE SYSTEM SHALL đóng menu "Chỉ đường" — không bao giờ hiển thị menu "Chỉ đường" cùng lúc với "Lịch sử xu" — và giữ việc đi bộ đang diễn ra trừ trường hợp của AC-12.9.
+- AC-14.7: THE SYSTEM SHALL hiển thị biểu tượng 3D của mỗi điểm đến trong menu "Chỉ đường" là một hình vuông nhỏ vẽ từ chính bản đồ 3D của S26 — cùng hình dáng, màu sắc và hướng nhìn chéo từ trên xuống như trên bản đồ — cho thấy địa điểm ghi ở cột "Biểu tượng 3D" của bảng "Điểm đến chỉ đường" (§7), không có nhân vật nào (của HV hay của HV khác — module 020), dấu đích, tên lơ lửng hay vầng sáng làm nổi bật, giống nhau cho mọi HV của mọi workspace.
+- AC-14.8: WHILE biểu tượng 3D của một điểm đến chưa sẵn sàng THE SYSTEM SHALL hiển thị ở chỗ của biểu tượng đó trong menu một hình giữ chỗ trung tính cùng kích thước, không đổi vị trí hay chiều cao của dòng nào khi biểu tượng thay vào, và vẫn cho chọn dòng đó như mọi dòng khác.
 
 ### REQ-15: Walking to a chosen destination — Đi tới điểm đến đã chọn (S26)
 
-<!-- Story: US-9 · Priority: P1 (AC-15.5: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) -->
+<!-- Story: US-9 · Priority: P1 (AC-15.5: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): chỉ đổi "bảng" thành "menu" -->
 
-- AC-15.1: WHEN HV chọn một điểm đến trong bảng "Chỉ đường" THE SYSTEM SHALL đóng bảng, bỏ hành động công trình đang chờ (nếu có), đặt dấu đích tại điểm đích của điểm đến đó (§7 "Điểm đến chỉ đường") — với công trình là điểm trước cửa của nó, và làm nổi bật công trình theo AC-4.5 trong lúc nhân vật đi tới — và cho nhân vật của HV đi bộ từ vị trí hiện tại tới đó theo AC-12.3 và AC-12.4 như mọi lần đi của REQ-12.
-- AC-15.2: WHEN HV chọn một điểm đến trong bảng "Chỉ đường" THE SYSTEM SHALL đi theo nhân vật theo AC-13.1 ngay từ lúc chọn, kể cả khi HV đã kéo bản đồ trước đó, cho tới khi HV kéo bản đồ lần nữa (AC-13.2).
-- AC-15.3: WHEN nhân vật của HV tới một công trình đã được chọn trong bảng "Chỉ đường" THE SYSTEM SHALL dừng nhân vật tại điểm trước cửa, quay nhân vật về phía cửa, bỏ dấu đích và không thực hiện hành động của công trình — không màn hình đang tải, không mở S24, không dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." — để lần chạm công trình đó kế tiếp thực hiện hành động ngay theo AC-12.6.
-- AC-15.4: IF nhân vật của HV đã đứng tại điểm đích của điểm đến được chọn trong bảng "Chỉ đường" THEN THE SYSTEM SHALL đóng bảng mà không đặt dấu đích, không cho nhân vật đi và không thực hiện hành động của công trình nào.
-- AC-15.5: WHEN HV chọn một điểm đến trong bảng "Chỉ đường" trong khi thiết bị yêu cầu giảm chuyển động (AC-11.5) hoặc S26 đã dừng chuyển động liên tục theo AC-11.6 THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích của điểm đến đó không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi đó là công trình, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào.
+- AC-15.1: WHEN HV chọn một điểm đến trong menu "Chỉ đường" THE SYSTEM SHALL đóng menu, bỏ hành động công trình đang chờ (nếu có), đặt dấu đích tại điểm đích của điểm đến đó (§7 "Điểm đến chỉ đường") — với công trình là điểm trước cửa của nó, và làm nổi bật công trình theo AC-4.5 trong lúc nhân vật đi tới — và cho nhân vật của HV đi bộ từ vị trí hiện tại tới đó theo AC-12.3 và AC-12.4 như mọi lần đi của REQ-12.
+- AC-15.2: WHEN HV chọn một điểm đến trong menu "Chỉ đường" THE SYSTEM SHALL đi theo nhân vật theo AC-13.1 ngay từ lúc chọn, kể cả khi HV đã kéo bản đồ trước đó, cho tới khi HV kéo bản đồ lần nữa (AC-13.2).
+- AC-15.3: WHEN nhân vật của HV tới một công trình đã được chọn trong menu "Chỉ đường" THE SYSTEM SHALL dừng nhân vật tại điểm trước cửa, quay nhân vật về phía cửa, bỏ dấu đích và không thực hiện hành động của công trình — không màn hình đang tải, không mở S24, không dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." — để lần chạm công trình đó kế tiếp thực hiện hành động ngay theo AC-12.6.
+- AC-15.4: IF nhân vật của HV đã đứng tại điểm đích của điểm đến được chọn trong menu "Chỉ đường" THEN THE SYSTEM SHALL đóng menu mà không đặt dấu đích, không cho nhân vật đi và không thực hiện hành động của công trình nào.
+- AC-15.5: WHEN HV chọn một điểm đến trong menu "Chỉ đường" trong khi thiết bị yêu cầu giảm chuyển động (AC-11.5) hoặc S26 đã dừng chuyển động liên tục theo AC-11.6 THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích của điểm đến đó không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi đó là công trình, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào.
+
+### REQ-16: Glass map buttons and menu — Nút bản đồ và menu "Chỉ đường" kiểu giọt nước (S26)
+
+<!-- Story: US-5, US-9 · Priority: P1 (AC-16.3: P2) · Screens: S26 · Thêm 2026-11-06 (V26-49) -->
+
+- AC-16.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ bốn nút tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" và menu "Chỉ đường" theo kiểu giọt nước trong suốt của §7 — nền bán trong suốt làm nhòe phần bản đồ phía sau để bản đồ vẫn nhìn thấy được qua nó, độ đục tổng ≤ 70 % ở mọi điểm, viền sáng mảnh và một vệt sáng — cùng kiểu với các phần tử chat của module 020 (020 REQ-12).
+- AC-16.2: THE SYSTEM SHALL giữ tương phản của chữ trong menu "Chỉ đường" và chú thích "Chỉ đường" ≥ 4,5:1, và của biểu tượng trên bốn nút tròn, viền nút và viền menu ≥ 3:1, so với màu thực tế ngay sau chúng trong trường hợp xấu nhất — khi phần bản đồ phía sau là toàn màu đen hoặc toàn màu trắng.
+- AC-16.3: WHILE thiết bị yêu cầu giảm độ trong suốt, yêu cầu tăng tương phản hoặc đang bật chế độ tương phản cao (màu do hệ điều hành quy định) THE SYSTEM SHALL vẽ bốn nút tròn của AC-16.1 và menu "Chỉ đường" với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
+- AC-16.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một nút tròn của AC-16.1 hay của menu "Chỉ đường" (kể cả khoảng giữa hai dòng) THE SYSTEM SHALL coi đó là thao tác trên nút hay menu đó — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào phía sau, không kéo bản đồ và không đóng menu.
 
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: S26 hiển thị đầy đủ phần không phải 3D (tiêu đề, "Quay lại", số dư, "Lịch sử xu", danh sách tương đương) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; bản đồ 3D hiển thị p95 ≤ 3 giây và phần còn lại không chờ bản đồ; lần mở S26 đầu tiên tải thêm ≤ 2 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10; bản đồ không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp).
-- NFR-2: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây kéo, phóng to thu nhỏ và cho nhân vật đi bộ liên tục ở mọi mức phóng to, kể cả mức nhỏ nhất (toàn bộ bản đồ); bản đồ bắt đầu phản hồi thao tác kéo, chụm, cuộn p95 ≤ 100 ms; nhân vật bắt đầu đi (hoặc đổi hướng sang đích mới) p95 ≤ 150 ms sau khi chạm hoặc sau khi chọn một điểm đến "Chỉ đường", kể cả khi đích là điểm đi được xa nhất của bản đồ so với vị trí của nhân vật.
+- NFR-2: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây kéo, phóng to thu nhỏ và cho nhân vật đi bộ liên tục ở mọi mức phóng to, kể cả mức nhỏ nhất (toàn bộ bản đồ), và cả trong 60 giây đầu tiên sau khi bản đồ tải xong, lúc biểu tượng 3D của menu "Chỉ đường" đang được tạo (V26-49); bản đồ bắt đầu phản hồi thao tác kéo, chụm, cuộn p95 ≤ 100 ms; nhân vật bắt đầu đi (hoặc đổi hướng sang đích mới) p95 ≤ 150 ms sau khi chạm hoặc sau khi chọn một điểm đến trong menu "Chỉ đường", kể cả khi đích là điểm đi được xa nhất của bản đồ so với vị trí của nhân vật.
 - NFR-3: Performance: màn hình đang tải hiển thị p95 ≤ 100 ms sau khi chọn công trình; sảnh chờ S27 mở p95 ≤ 2 giây sau khi chọn công trình trên mạng 4G (≥ 10 Mbps) (kể cả 600 ms tối thiểu của AC-7.1), nhân vật 3D của sảnh chờ hiển thị p95 ≤ 3 giây; S24 bắt đầu hiển thị p95 ≤ 1 giây sau khi chọn "Cửa hàng".
 - NFR-4: Usability: S26 và S27 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi công trình (thân công trình hoặc tên lơ lửng của nó), nút và mục danh sách có vùng chạm ≥ 44×44 px ở mọi mức phóng to; chữ của tên lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các tên lơ lửng với nhau ở mọi góc nhìn và 0 lần tên lơ lửng che số dư, "Lịch sử xu", "Quay lại" hay các nút của S26, ở 360×640 – 430×932 và 1280×720 – 1920×1080.
 - NFR-5: Usability: ở 1024–1920 px vùng nhân vật và bảng của S27 mỗi phần chiếm 40–60% chiều rộng cửa sổ và cùng nhau ≥ 90% chiều rộng cửa sổ; dưới 1024 px vùng nhân vật chiếm 30–50% chiều cao cửa sổ; nút "Vào chơi" nhìn thấy được không cần cuộn ở 360×640 và 1280×720.
-- NFR-6: Accessibility: S26 (kể cả bảng "Chỉ đường"), màn hình đang tải và S27 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7, 4.1.2); 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được; hình 3D được trình đọc màn hình bỏ qua và 100% công trình đọc được qua danh sách tương đương (AC-11.1); khi S26 mở tiêu điểm đặt vào tiêu đề "Giải trí", khi S27 mở tiêu điểm đặt vào tên trò chơi, khi quay lại S26 từ S27 hay S24 tiêu điểm về công trình đã mở, khi bảng "Chỉ đường" mở tiêu điểm vào điểm đến đầu tiên và khi bảng đóng tiêu điểm về nút "Chỉ đường" trong 100% lần thử; "Đang tải {tên trò chơi}…" được thông báo cho trình đọc màn hình.
+- NFR-6: Accessibility: S26 (kể cả menu "Chỉ đường" và bốn nút tròn giọt nước), màn hình đang tải và S27 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2), với tương phản của các nút tròn và menu giọt nước (REQ-16) đo trên màu thực tế ngay sau chữ, biểu tượng và viền khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, đài phun nước) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo; 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được; hình 3D (kể cả biểu tượng 3D của menu) được trình đọc màn hình bỏ qua và 100% công trình đọc được qua danh sách tương đương (AC-11.1); khi S26 mở tiêu điểm đặt vào tiêu đề "Giải trí", khi S27 mở tiêu điểm đặt vào tên trò chơi, khi quay lại S26 từ S27 hay S24 tiêu điểm về công trình đã mở, khi menu "Chỉ đường" mở tiêu điểm vào dòng đầu tiên và khi menu đóng bằng Escape, chọn lại nút hay chạm ra ngoài tiêu điểm về nút "Chỉ đường" trong 100% lần thử; menu "Chỉ đường" được trình đọc màn hình đọc là menu với vị trí của từng dòng trong 100% lần thử (V26-49); "Đang tải {tên trò chơi}…" được thông báo cho trình đọc màn hình.
 - NFR-7: Privacy: 0 trường số dư, giao dịch hay lượt chơi của một HV được gửi tới thiết bị của HV khác hoặc của GV qua S26 / S27, và nhân vật của một HV chỉ được gửi tới thiết bị của HV khác theo module 020 (0 lần qua chức năng của 019), kiểm chứng bằng kiểm thử tự động với ít nhất 2 HV ở ít nhất 2 workspace; 100% lần GV mở S26 / S27 trong kiểm thử nhận A05 và 0 màn hình GV hiển thị mục "Giải trí".
 - NFR-8: Reliability: khi tắt 3D, mất ngữ cảnh 3D giữa chừng hoặc lỗi tải bản đồ, bản 2D (AC-11.3, AC-11.4) hiển thị trong ≤ 3 giây ở 100% lần thử, giữ nguyên số dư đã tải và cài đặt đang chọn của sảnh chờ.
 - NFR-9: Visual quality: trên thiết bị có tỷ lệ điểm ảnh ≥ 2, bản đồ 3D được vẽ ở độ phân giải bằng tỷ lệ điểm ảnh của thiết bị (tối đa 2) nhân kích thước cửa sổ, có khử răng cưa và bóng đổ mềm của công trình, nhà, cây, đèn đường và nhân vật lên mặt đất ở 100% lần thử; chỉ khi không đạt NFR-2 mới được hạ độ phân giải, không thấp hơn 1 × kích thước cửa sổ, trước khi áp dụng AC-11.6; chữ của tên lơ lửng và các nút luôn được vẽ ở độ phân giải đầy đủ của thiết bị (không bị nhòe khi hạ độ phân giải bản đồ).
-- NFR-10: Usability: bảng "Chỉ đường" hiển thị p95 ≤ 100 ms sau khi chọn nút "Chỉ đường"; ở 360×640 – 430×932 bảng chiếm ≤ 60% chiều cao cửa sổ và cuộn bên trong khi không đủ chỗ cho cả 10 điểm đến, từ 1024 px bảng rộng ≤ 360 px; mỗi điểm đến có vùng chạm cao ≥ 44 px; 100% điểm đến của bảng "Điểm đến chỉ đường" (§7) có trong bảng theo đúng thứ tự (V26-48).
+- NFR-10: Usability: menu "Chỉ đường" hiển thị p95 ≤ 100 ms sau khi chọn nút "Chỉ đường" (kể cả khi biểu tượng 3D còn là hình giữ chỗ — AC-14.8); biểu tượng 3D của cả 10 điểm đến hiển thị p95 ≤ 2 giây sau khi bản đồ 3D tải xong, mỗi biểu tượng là hình vuông cạnh ≥ 32 px; nút "Chỉ đường" đường kính 48 px; ở 360×640 – 1920×1080 menu nằm trọn trong cửa sổ (0 px ra ngoài) và 0 px bị bảng hay nút nào khác của S26 che; ở 360×640 – 430×932 menu cao ≤ 70% chiều cao cửa sổ và cuộn bên trong khi không đủ chỗ cho cả 10 dòng; từ 1024 px menu rộng ≤ 280 px; mỗi dòng cao ≥ 44 px; 100% điểm đến của bảng "Điểm đến chỉ đường" (§7) có trong menu theo đúng thứ tự (V26-48, V26-49).
 
 ## 7. Key Entities
 
@@ -382,10 +414,10 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   cửa hiệu bên ngoài lô, trên con phố giữa công viên trung tâm và Khu trò chơi, ngay phía tây lô, cửa quay ra phố. Thuộc
   tính: tên lơ lửng (thẳng phía trên tòa nhà, nâng cao hơn khi sẽ chồng tên khác — AC-4.6), mô tả ngắn, loại (trò chơi /
   Cửa hàng / sắp ra mắt), hành động khi chọn, **điểm trước cửa** (một điểm của mặt đi được ngay trước cửa — đích của nhân
-  vật theo AC-12.6 và khi công trình được chọn trong bảng "Chỉ đường" theo AC-15.1, chỗ nhân vật đứng khi quay lại theo
+  vật theo AC-12.6 và khi công trình được chọn trong menu "Chỉ đường" theo AC-15.1, chỗ nhân vật đứng khi quay lại theo
   AC-12.2). Không lưu dữ liệu riêng của HV.
 - **Bảng "Công trình trên bản đồ" (nguyên văn — AC-4.2, AC-4.6, AC-5.4, AC-8.1, AC-11.1)** — thứ tự = thứ tự của danh
-  sách tương đương, bản 2D, thứ tự nâng tên lơ lửng (AC-4.6) và của 6 điểm đến đầu tiên trong bảng "Chỉ đường"
+  sách tương đương, bản 2D, thứ tự nâng tên lơ lửng (AC-4.6) và của 6 điểm đến đầu tiên trong menu "Chỉ đường"
   (V26-48); vị trí "trong / ngoài Khu trò chơi" là tiêu chí kiểm thử
   (AC-4.2), phần còn lại của cột hình gợi ý chỉ để định hướng thiết kế:
 
@@ -443,8 +475,9 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   - **góc nhìn ban đầu** — mức 50 % với nhân vật của HV ở giữa cửa sổ (trong giới hạn của AC-5.1), cả khi S26 mở bình
     thường (nhân vật ở điểm xuất phát) lẫn khi quay lại từ sảnh chờ hay Cửa hàng (AC-12.2, nhân vật trước cửa công trình).
 
-  Mọi mức phóng to tính theo phần cửa sổ dành cho bản đồ (cửa sổ trừ thanh trên; trên màn hình rộng, trừ cả bảng của
-  module 020 khi bảng đó ghim ở cạnh cửa sổ), và được tính lại khi cửa sổ đổi cỡ (mức % hiện tại giữ nguyên). Ở góc nhìn
+  Mọi mức phóng to tính theo phần cửa sổ dành cho bản đồ — cửa sổ trừ thanh trên (V26-49: không còn trừ bảng của module
+  020, vì bảng chat chỉ mở khi HV chọn nút tròn chat và nổi trong suốt trên bản đồ; mở hay thu gọn bảng chat không đổi
+  mức phóng to hay góc nhìn) — và được tính lại khi cửa sổ đổi cỡ (mức % hiện tại giữ nguyên). Ở góc nhìn
   ban đầu không bắt buộc thấy mọi công trình hay cả công viên: HV tìm chúng bằng "Chỉ đường" (REQ-14), danh sách tương
   đương (AC-11.1, AC-11.2), kéo, thu nhỏ hoặc cho nhân vật đi.
 - **Công viên trung tâm** (V26-47, thay "quảng trường lát đá ở giữa" và "công viên nhỏ có hồ" của V26-45) — chiếm 4 ô
@@ -477,20 +510,44 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   xuất phát** là một điểm cố định của quảng trường giữa công viên trung tâm, cạnh đài phun nước (không đổi ở V26-48;
   AC-12.7 cũng không đổi — 3 – 8 giây tới cửa công trình xa nhất; đi tới bìa rừng có thể lâu hơn, không giới hạn thời
   gian).
-- **Điểm đến chỉ đường** (V26-48) — một mục của bảng "Chỉ đường" (REQ-14): tên, mô tả ngắn, **điểm đích** (một điểm của
-  mặt đi được — đích của nhân vật theo AC-15.1) và nhãn. Cố định, giống nhau cho mọi HV và workspace. **Bảng "Điểm đến
-  chỉ đường" (nguyên văn — AC-14.2, AC-15.1, NFR-10; thứ tự = thứ tự trong bảng "Chỉ đường"):**
+- **Điểm đến chỉ đường** (V26-48; V26-49) — một dòng của menu "Chỉ đường" (REQ-14): **tên ngắn**, **biểu tượng 3D**,
+  **điểm đích** (một điểm của mặt đi được — đích của nhân vật theo AC-15.1) và nhãn. Cố định, giống nhau cho mọi HV và
+  workspace. **Bảng "Điểm đến chỉ đường" (nguyên văn — AC-14.2, AC-14.7, AC-15.1, NFR-10; thứ tự = thứ tự trong menu
+  "Chỉ đường"):**
 
-  | # | Tên trong bảng "Chỉ đường" | Mô tả ngắn | Điểm đích của nhân vật | Nhãn |
-  |---|----------------------------|------------|------------------------|------|
-  | 1 – 6 | Tên lơ lửng của công trình #1 – #6 của bảng "Công trình trên bản đồ", cùng thứ tự | Mô tả ngắn của công trình đó | Điểm trước cửa của công trình | "Sắp ra mắt" (#4 – #6); "Đang chơi dở" (#2, khi có lượt đang diễn ra — AC-4.4) |
-  | 7 | Quảng trường đài phun nước | Đài phun nước giữa công viên trung tâm. | Điểm xuất phát (mục "Mặt đi được") | — |
-  | 8 | Hồ và cầu gỗ | Hồ hoa súng có cầu gỗ bắc qua, trong công viên. | Điểm giữa mặt cầu gỗ | — |
-  | 9 | Chòi nghỉ mát | Chòi nghỉ trong công viên trung tâm. | Điểm của mặt đi được gần tâm chòi nghỉ mát nhất | — |
-  | 10 | Cổng Khu trò chơi | Cổng vào lô đất có các trò chơi. | Điểm giữa cổng vòm của Khu trò chơi | — |
+  | # | Tên ngắn (nguyên văn trong menu) | Biểu tượng 3D (địa điểm trong hình) | Điểm đích của nhân vật | Nhãn trong menu |
+  |---|----------------------------------|-------------------------------------|------------------------|-----------------|
+  | 1 | Chạy cùng chibi | Tòa nhà #1 trong Khu trò chơi | Điểm trước cửa của công trình #1 | — |
+  | 2 | AI là triệu phú | Tòa nhà #2 trong Khu trò chơi | Điểm trước cửa của công trình #2 | "Đang chơi dở" khi HV có lượt đang diễn ra (AC-4.4) |
+  | 3 | Cửa hàng | Cửa hiệu #3 cạnh Khu trò chơi | Điểm trước cửa của công trình #3 | — |
+  | 4 – 6 | Sắp ra mắt | Tòa nhà #4, #5, #6 (mỗi dòng một tòa, theo thứ tự) | Điểm trước cửa của công trình đó | Biểu tượng ổ khóa |
+  | 7 | Quảng trường | Quảng trường lát đá với đài phun nước nhiều tầng | Điểm xuất phát (mục "Mặt đi được") | — |
+  | 8 | Hồ và cầu gỗ | Hồ hoa súng và cầu gỗ bắc qua | Điểm giữa mặt cầu gỗ | — |
+  | 9 | Chòi nghỉ mát | Chòi nghỉ mát | Điểm của mặt đi được gần tâm chòi nghỉ mát nhất | — |
+  | 10 | Cổng Khu trò chơi | Cổng vòm mang biển hiệu "Khu trò chơi" | Điểm giữa cổng vòm của Khu trò chơi | — |
 
-  Nhà trang trí, ô phố, con phố hay HV khác không phải điểm đến. Khi tên "AI là triệu phú" đổi (018 Q-1), tên ở mục #2
-  đổi theo.
+  Tên ngắn #1 – #6 = tên lơ lửng của công trình (bảng "Công trình trên bản đồ"); #7 đổi từ "Quảng trường đài phun nước"
+  (V26-48) thành "Quảng trường"; #8 – #10 giữ tên của V26-48. **Tên đọc được** của mỗi dòng = tên ngắn, rồi nhãn "Đang
+  chơi dở" (nếu có); biểu tượng 3D và ổ khóa không được đọc riêng (tên "Sắp ra mắt" đã nói điều đó). **Mô tả ngắn không
+  hiển thị trong menu** (V26-49): danh sách tương đương (AC-11.1) và bản 2D (AC-11.3) vẫn dùng mô tả ngắn của bảng "Công
+  trình trên bản đồ"; mô tả của #7 – #10 (V26-48) được bỏ. Nhà trang trí, ô phố, con phố hay HV khác không phải điểm
+  đến. Khi tên "AI là triệu phú" đổi (018 Q-1), tên ở dòng #2 đổi theo.
+- **Biểu tượng 3D địa điểm** (V26-49, theo người dùng: "từng item là icon 3D địa điểm") — một hình vuông nhỏ (cạnh
+  ≥ 32 px — NFR-10) vẽ từ chính bản đồ 3D của S26: cùng hình khối, màu, ánh sáng và hướng nhìn chéo từ trên xuống như
+  bản đồ, khung hình lấy đúng địa điểm ở cột "Biểu tượng 3D" của bảng trên (AC-14.7); không có nhân vật (của HV hay của
+  HV khác), dấu đích, tên lơ lửng hay vầng sáng làm nổi bật; là hình tĩnh (không xoay, không chuyển động); giống nhau cho
+  mọi HV và workspace; tới khi sẵn sàng là một hình giữ chỗ trung tính cùng cỡ (AC-14.8). Chỉ có trên bản 3D (bản 2D
+  không có "Chỉ đường").
+- **Kiểu giọt nước trong suốt** (V26-49, theo người dùng: "trong suốt theo style chibi giọt nước") — kiểu của bốn nút
+  tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" và của menu "Chỉ đường" (REQ-16), cùng kiểu với các phần tử chat
+  của 020 (020 §7): nền bán trong suốt làm nhòe phần bản đồ phía sau, viền sáng mảnh, một vệt sáng, bo tròn (nút hình
+  tròn, menu bo góc). **Độ đục** = mức che phủ của một nền (0 % trong suốt hoàn toàn, 100 % che hết phía sau); **độ đục
+  tổng** ở một điểm = mức che phủ của mọi lớp nằm giữa bản đồ và người xem ở điểm đó: ≤ 70 % ở mọi điểm của nút và menu.
+  Tương phản đo trên màu thực tế ngay sau chữ / biểu tượng / viền trong trường hợp xấu nhất (bản đồ toàn đen hoặc toàn
+  trắng phía sau): chữ ≥ 4,5:1, biểu tượng và viền ≥ 3:1 (AC-16.2). Thiết bị yêu cầu giảm độ trong suốt, tăng tương phản
+  hoặc tương phản cao → nền đục ≥ 95 % (AC-16.3). **Không thuộc** kiểu này (giữ như trước): thanh trên, góc số dư và
+  "Lịch sử xu", tên lơ lửng, dấu đích, mọi phần của bản 2D, màn hình đang tải và S27. Màu, độ nhòe, vệt sáng cụ thể thuộc
+  thiết kế (`docs/design/DESIGN.md`), không phải tiêu chí kiểm thử ngoài các con số trên.
 - **Nhân vật trên bản đồ** — nhân vật của HV (011) đứng hoặc đi trên mặt đi được; vị trí, đích, dấu đích và hành động
   công trình đang chờ (chỉ khi đích đặt bằng cách chạm công trình — AC-12.6; chọn trong "Chỉ đường" không có hành động
   chờ — AC-15.3) chỉ tồn tại trong lần mở S26 đó, không lưu ở đâu (AC-12.2); tốc độ đi cố định (AC-12.7).
@@ -499,7 +556,10 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - **Câu chữ mới của V26-45 (nguyên văn):** nút "Về nhân vật" (AC-13.3, AC-13.4); dòng "Không tải được nhân vật của bạn.
   Đang dùng nhân vật mặc định." (AC-12.10).
 - **Câu chữ mới của V26-48 (nguyên văn):** nút "Chỉ đường" (AC-14.1); tiêu đề bảng "Chỉ đường" và nút "Đóng" (AC-14.2);
-  tên và mô tả ngắn của điểm đến #7 – #10 (bảng "Điểm đến chỉ đường" ở trên).
+  tên và mô tả ngắn của điểm đến #7 – #10 (bảng "Điểm đến chỉ đường" ở trên). *Tiêu đề, nút "Đóng" và mô tả của #7 –
+  #10 bỏ ở V26-49.*
+- **Câu chữ của V26-49 (nguyên văn):** tên đọc được và chú thích "Chỉ đường" của nút tròn (AC-14.1); tên ngắn của 10
+  dòng menu (bảng "Điểm đến chỉ đường" ở trên — #7 "Quảng trường"); nhãn "Đang chơi dở" ở dòng #2 (AC-14.2).
 - Tham chiếu (không thuộc module này): ví xu, "Lịch sử xu", giới hạn ngày, trò chạy, Cửa hàng (017); lượt AI là triệu phú
   và nhãn "Đang chơi dở" (018); nhân vật chibi (011); tài khoản, khóa, xóa (001); HV khác, trò chuyện riêng, Kênh chung
   trên S26 (020).
@@ -571,25 +631,46 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   nhất ở mép bìa rừng, không vào rừng (AC-12.5); chạm một sân sau bị nhà bao kín → đi tới điểm đi được gần nhất ngoài sân
   đó (AC-12.5); đi từ góc này sang góc kia của bản đồ không có giới hạn thời gian — nhân vật đi hết quãng ở tốc độ của
   AC-12.7, góc nhìn đi theo suốt quãng, HV đổi đích, kéo hay chọn "Về nhân vật" bất cứ lúc nào.
-- **"Chỉ đường" (V26-48):** chọn đúng điểm đến nhân vật đang đi tới → bảng đóng, nhân vật đi tiếp tới cùng đích không
-  dừng lại, hành động công trình đang chờ (nếu có, do trước đó HV chạm công trình) bị bỏ, góc nhìn đi theo lại (AC-15.1,
-  AC-15.2); chọn một điểm đến khác khi đang đi → đổi đích từ vị trí hiện tại (AC-15.1). Nhân vật đã đứng tại điểm đến
-  (ví dụ chọn "Quảng trường đài phun nước" ngay khi S26 mở, hay chọn lại điểm đến vừa tới) → bảng đóng, không đi
-  (AC-15.4). Tới công trình bằng "Chỉ đường" → đứng trước cửa, không mở gì; chạm công trình đó → hành động ngay (AC-15.3,
-  AC-12.6); tới "Sắp ra mắt" bằng "Chỉ đường" → không có dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau.". Đang đi bằng
-  "Chỉ đường" mà chạm một công trình → đích mới là công trình đó, hành động thực hiện khi tới nơi (AC-12.8).
-- **Bảng "Chỉ đường" và các lớp khác (V26-48):** mở bảng không dừng việc đi, đóng bảng không chọn điểm đến giữ nguyên
-  việc đi (AC-14.5); chạm bản đồ ngoài bảng → bảng đóng, nhân vật không đổi đích (AC-14.5); kéo bản đồ khi bảng nổi đang
-  mở → bảng đóng như chạm ra ngoài, bản đồ dịch theo AC-5.1 và góc nhìn thôi đi theo (AC-13.2). "Lịch sử xu" không bao
-  giờ mở cùng lúc với bảng (AC-14.6); mở "Lịch sử xu" khi nhân vật đang đi tới một điểm đến "Chỉ đường" → nhân vật đi
-  tiếp vì không có hành động chờ (AC-12.9 chỉ áp dụng khi có), đóng "Lịch sử xu" → góc nhìn là góc nhìn đi theo hiện tại
-  (AC-6.2). Trên màn hình rộng có bảng "Kênh chung" / trò chuyện riêng của 020 ghim ở cạnh trái: bảng "Chỉ đường" nổi
-  cạnh nút ở phía còn lại, không bị che (AC-14.3); trên điện thoại bảng "Chỉ đường" trượt lên che bảng 020 đang ghim ở
-  cạnh dưới, đóng thì bảng 020 trở lại như cũ (thu gọn / mở rộng không đổi). Hộp lời mời của 020 tới khi bảng đang mở →
-  bảng "Chỉ đường" đóng, hộp lời mời hiển thị theo 020 (AC-14.6). Chọn "Đi tới" của 020 rồi chọn điểm đến "Chỉ đường"
-  (hay ngược lại) → lần chọn sau thay đích (AC-15.1, AC-12.8). Chọn một mục của danh sách tương đương khi đang đi bằng
-  "Chỉ đường" → hành động thực hiện ngay (AC-11.1); hành động mở màn hình khác thì S26 đóng, còn với "Sắp ra mắt" (chỉ
-  hiện dòng thông báo) nhân vật đi tiếp tới điểm đến.
+- **"Chỉ đường" (V26-48; sửa V26-49):** chọn đúng điểm đến nhân vật đang đi tới → menu đóng, nhân vật đi tiếp tới cùng
+  đích không dừng lại, hành động công trình đang chờ (nếu có, do trước đó HV chạm công trình) bị bỏ, góc nhìn đi theo lại
+  (AC-15.1, AC-15.2); chọn một điểm đến khác khi đang đi → đổi đích từ vị trí hiện tại (AC-15.1). Nhân vật đã đứng tại
+  điểm đến (ví dụ chọn "Quảng trường" ngay khi S26 mở, hay chọn lại điểm đến vừa tới) → menu đóng, không đi (AC-15.4).
+  Tới công trình bằng "Chỉ đường" → đứng trước cửa, không mở gì; chạm công trình đó → hành động ngay (AC-15.3, AC-12.6);
+  tới "Sắp ra mắt" bằng "Chỉ đường" → không có dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau.". Đang đi bằng "Chỉ
+  đường" mà chạm một công trình → đích mới là công trình đó, hành động thực hiện khi tới nơi (AC-12.8).
+- **Menu "Chỉ đường" và các lớp khác (V26-48; sửa V26-49):** mở menu không dừng việc đi, đóng menu không chọn điểm đến
+  (Escape, Tab, chọn lại nút, chạm ra ngoài) giữ nguyên việc đi (AC-14.5); chạm bản đồ ngoài menu → menu đóng, nhân vật
+  không đổi đích (AC-14.5); chạm khoảng trong suốt giữa hai dòng của menu → không có gì xảy ra, menu vẫn mở (AC-16.4); kéo
+  bản đồ khi menu đang mở → menu đóng như chạm ra ngoài, bản đồ dịch theo AC-5.1 và góc nhìn thôi đi theo (AC-13.2).
+  "Lịch sử xu" không bao giờ mở cùng lúc với menu (AC-14.6); mở "Lịch sử xu" khi nhân vật đang đi tới một điểm đến "Chỉ
+  đường" → nhân vật đi tiếp vì không có hành động chờ (AC-12.9 chỉ áp dụng khi có), đóng "Lịch sử xu" → góc nhìn là góc
+  nhìn đi theo hiện tại (AC-6.2). **Với module 020 (V26-49):** nút tròn chat của 020 ở góc dưới bên trái, cột nút bản đồ
+  ở góc dưới bên phải; menu "Chỉ đường" nổi trên mọi bảng chat và nút tròn chat, không bị chúng che (AC-14.3); trên máy
+  tính bảng chat (bên trái, rộng ≤ 400 px) không chồng lên cột nút bản đồ; trên điện thoại (≤ 430 px) bảng chat đang mở
+  cao 70 % cửa sổ đè lên cột nút bản đồ (020 NFR-9) — HV thu gọn bảng chat để chọn "Chỉ đường"; chọn nút tròn chat khi
+  menu đang mở → menu đóng, bảng chat mở (AC-14.5); bảng trò chuyện riêng tự mở (bên kia "Đồng ý") khi menu đang mở →
+  menu vẫn mở, nằm trên bảng; hộp lời mời của 020 tới khi menu đang mở → menu đóng, hộp lời mời hiển thị theo 020
+  (AC-14.6); mở hay thu gọn bảng chat không đổi mức phóng to hay góc nhìn (§7). Chọn "Đi tới" của 020 rồi chọn điểm đến
+  "Chỉ đường" (hay ngược lại) → lần chọn sau thay đích (AC-15.1, AC-12.8). Chọn một mục của danh sách tương đương khi
+  đang đi bằng "Chỉ đường" → hành động thực hiện ngay (AC-11.1); hành động mở màn hình khác thì S26 đóng, còn với "Sắp ra
+  mắt" (chỉ hiện dòng thông báo) nhân vật đi tiếp tới điểm đến.
+- **Menu "Chỉ đường" trên mọi chiều rộng và bằng bàn phím (V26-49):** ở 360×640 menu vẫn gắn cạnh nút (không trượt từ
+  cạnh dưới), cao ≤ 70 % cửa sổ, cuộn bên trong để tới "Cổng Khu trò chơi"; ở 1920×1080 menu rộng ≤ 280 px, đủ 10 dòng
+  không cuộn nếu vừa; xoay điện thoại khi menu đang mở → menu vẫn nằm trọn trong cửa sổ (NFR-10). Bàn phím: mũi tên lên
+  ở dòng đầu → dòng cuối, mũi tên xuống ở dòng cuối → dòng đầu, Home / End; Tab → menu đóng, tiêu điểm sang phần tử kế
+  tiếp sau nút "Chỉ đường", nhân vật không đi (AC-14.4, AC-14.5). Dòng "AI là triệu phú" khi có lượt 018 đang diễn ra →
+  "AI là triệu phú" kèm "Đang chơi dở", trình đọc màn hình đọc "AI là triệu phú, Đang chơi dở" (AC-14.2, AC-14.4).
+- **Biểu tượng 3D (V26-49):** mở menu ngay khi S26 vừa mở, biểu tượng chưa sẵn sàng → hình giữ chỗ cùng cỡ, chọn dòng
+  vẫn đi; biểu tượng thay vào sau đó không làm dòng nào nhảy (AC-14.8); trong ≤ 2 giây sau khi bản đồ tải xong mọi biểu
+  tượng đã hiện (NFR-10). Nhân vật của HV đang đứng trước cửa "Cửa hàng" hay HV khác (020) đứng ở quảng trường → biểu
+  tượng "Cửa hàng" / "Quảng trường" không có nhân vật nào (AC-14.7). Giảm chuyển động → biểu tượng vốn là hình tĩnh, không
+  đổi. Hai HV của hai workspace khác nhau → cùng một bộ biểu tượng (AC-14.7). Mất 3D giữa chừng → bản 2D, không có nút hay
+  menu "Chỉ đường" (AC-11.3).
+- **Nút tròn và menu giọt nước (V26-49):** phía sau nút / menu là bãi cỏ sáng, mái nhà tối, đài phun nước hay (khi kiểm
+  thử) nền toàn đen / toàn trắng → chữ ≥ 4,5:1, biểu tượng và viền ≥ 3:1 (AC-16.2); thiết bị yêu cầu giảm độ trong suốt
+  hay tăng tương phản → nút và menu đục (AC-16.3); "Phóng to" tắt ở mức lớn nhất vẫn theo kiểu giọt nước (AC-5.3, AC-16.1);
+  chạm vào phần trong suốt của một nút → nút thực hiện như chạm vào nút, nhân vật không đi (AC-16.4); bản 2D giữ nút như
+  trước. Thanh trên, góc số dư, "Lịch sử xu", tên lơ lửng không đổi kiểu (§7).
 - **"Chỉ đường" khi giảm chuyển động, thiết bị chậm, bản 2D (V26-48):** giảm chuyển động / AC-11.6 → nhân vật ở ngay
   điểm đến, góc nhìn không trượt, không mở công trình (AC-15.5); bản 2D không có nút "Chỉ đường" (AC-11.3, AC-14.1); số
   dư không tải được không ảnh hưởng "Chỉ đường" (AC-6.4).
@@ -605,7 +686,11 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - (V26-47) Công viên trung tâm, chòi nghỉ mát, hồ, cầu gỗ, vòng quay ngựa gỗ, cổng hay biển hiệu Khu trò chơi là chỗ
   chọn được hay có hành động riêng (chúng chỉ là cảnh trang trí, cổng và cầu chỉ là mặt đi được); cưỡi vòng quay, đi
   thuyền, vào chòi; nhà trang trí chọn được hay vào được; HV chọn kiểu nhà hay màu nhà.
-- (V26-48) Đường chỉ dẫn vẽ trên mặt đất hay mũi tên chỉ hướng; ô tìm kiếm, nhóm hay lọc trong bảng "Chỉ đường"; điểm
+- (V26-49) Tiêu đề, nút "Đóng", mô tả hay bảng trượt từ cạnh dưới cho "Chỉ đường"; biểu tượng 3D động (xoay, chuyển
+  động), có nhân vật hay riêng theo HV; biểu tượng 3D ở danh sách tương đương hay bản 2D; kiểu giọt nước cho thanh trên,
+  góc số dư, "Lịch sử xu", tên lơ lửng, dấu đích, màn hình đang tải hay S27; HV tự chỉnh độ trong suốt; chú thích cho các
+  nút khác ngoài "Chỉ đường"; đổi chỗ hay kéo cột nút bản đồ.
+- (V26-48) Đường chỉ dẫn vẽ trên mặt đất hay mũi tên chỉ hướng; ô tìm kiếm, nhóm hay lọc trong menu "Chỉ đường"; điểm
   đến do HV tự thêm, đánh dấu yêu thích; nhà trang trí, con phố hay HV khác làm điểm đến (020 có "Đi tới"); thời gian đi
   ước tính; bản đồ thu nhỏ (minimap); "Chỉ đường" trên bản 2D; tự thực hiện hành động công trình khi tới nơi bằng "Chỉ
   đường"; mở rộng thị trấn hay thêm con phố mới; đi vào trong bìa rừng hay có đường xuyên rừng; vật cản tự di chuyển.
@@ -623,7 +708,8 @@ xu, Cửa hàng 3D, S22), V26-34 (018), V26-19 / V26-33 (nhân vật 011), **V26
 **V26-45** (2026-11-05: bản đồ phố phường và nhân vật đi bộ — §12), V26-46 (2026-11-05: module 020 dựa trên S26),
 **V26-47** (2026-11-05: công viên trung tâm, nhà nhiều kiểu, lô Khu trò chơi — §12), **V26-48** (2026-11-05: góc nhìn
 đi theo từ góc nhìn ban đầu ở mức 50 %, đi được mọi chỗ trên mặt đất tới bìa rừng, "Chỉ đường", khung chat trong suốt
-của 020 — §12).
+của 020 — §12), **V26-49** (2026-11-06: menu "Chỉ đường" dọc có biểu tượng 3D và tên ngắn, nút bản đồ tròn kiểu giọt
+nước; chat của 020 chỉ mở từ nút tròn — §12).
 
 Phụ thuộc module:
 
@@ -666,7 +752,20 @@ Phụ thuộc module:
   thể thấy tới 100 HV cùng lúc — 020 NFR-3 nay đo cả ở góc nhìn ban đầu (tới 50 nhân vật) lẫn ở mức nhỏ nhất (cả 100);
   (e) "Đi tới" (020 AC-3.4) và "Chỉ đường" cùng đặt đích của nhân vật — lần chọn sau thay đích (AC-12.8, AC-15.1); (f)
   bảng "Chỉ đường" không bị bảng của 020 che (AC-14.3), hộp lời mời của 020 đóng bảng "Chỉ đường" (AC-14.6) — hai hành vi
-  này thuộc 019; (g) mức phóng to tính theo phần cửa sổ không bị bảng 020 ghim che (§7), như phần đã xây.
+  này thuộc 019; (g) mức phóng to tính theo phần cửa sổ không bị bảng 020 ghim che (§7), như phần đã xây — *(g) thay bởi V26-49 (a) ở trên;
+  "bảng "Chỉ đường"" nay là menu.*
+- **V26-49 không thêm tác động nào lên 017 / 018 / 012:** chỉ nút "Chỉ đường" (tròn), menu "Chỉ đường" (thay bảng), biểu
+  tượng 3D, tên ngắn #7, kiểu giọt nước của bốn nút bản đồ và cách tính mức phóng to theo bảng 020 đổi.
+- **V26-49 và 020 — spec 020 được sửa cùng V26-49** (020 §1, REQ-4, REQ-7, REQ-11, REQ-12, NFR-1, NFR-3, NFR-8, NFR-9,
+  §7 – §12): (a) bảng chat của 020 không mở sẵn, chỉ mở từ nút tròn chat ở góc dưới bên trái, mỗi lần một bảng, và nổi
+  trong suốt trên bản đồ — 019 §7 nay tính mức phóng to theo cửa sổ trừ thanh trên, không trừ bảng chat; (b) cột nút bản
+  đồ của 019 ("Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường") ở góc dưới bên phải: bảng chat trên cửa sổ rộng hơn
+  430 px không chồng lên cột đó, trên cửa sổ ≤ 430 px bảng chat đang mở (cao 70 %) được đè lên cột đó tới khi thu gọn (020
+  NFR-9); (c) menu "Chỉ đường" nổi trên mọi bảng chat và nút tròn chat (AC-14.3); chọn một nút tròn chat khi menu đang
+  mở là "chạm ra ngoài" — menu đóng, nút chat làm việc của nó (AC-14.5); hộp lời mời của 020 đóng menu (AC-14.6, không
+  đổi); (d) kiểu giọt nước của nút và menu (§7, REQ-16) là cùng kiểu với phần tử chat của 020 (020 AC-12.5): cùng độ đục
+  tổng ≤ 70 %, cùng quy tắc tương phản trên nền xấu nhất, cùng chế độ đục ≥ 95 %; (e) biểu tượng 3D không có nhân vật của
+  HV khác (AC-14.7). Mọi hành vi của (a), (b) thuộc 020; (c) – (e) thuộc 019.
 - **020** "Thành phố trực tuyến" (V26-46) — dựa trên S26 của 019: hiển thị HV khác đang online, trò chuyện riêng, Kênh
   chung; dùng mặt đi được, điểm xuất phát, tốc độ đi và bản 2D của 019. 019 không phụ thuộc 020; khi 020 chưa có, S26 chỉ
   có nhân vật của chính HV.
@@ -684,12 +783,15 @@ Phụ thuộc module:
   chỉ góc nhìn ban đầu, các mức phóng to, giới hạn kéo, việc góc nhìn đi theo (AC-4.3, AC-5.1, AC-5.2, AC-13.1,
   AC-13.2), mặt đi được = mọi chỗ trên mặt đất tới mép bìa rừng (AC-12.4, AC-12.5), bãi cỏ quanh thị trấn và bìa rừng
   mới (AC-4.1), AC-12.9 (chỉ khi có hành động chờ) và nút / bảng "Chỉ đường" mới (REQ-14, REQ-15) đổi; công trình, sảnh
-  chờ, bản 2D và mọi phần khác được giữ. Kế hoạch, nhiệm vụ và
+  chờ, bản 2D và mọi phần khác được giữ. Bản V26-48 đã được xây (31/31 nhiệm vụ — `progress.md`) rồi được mở lại ngày
+  2026-11-06 cho V26-49: chỉ nút "Chỉ đường" (tròn, cùng cột), bảng "Chỉ đường" thành menu dọc có biểu tượng 3D và tên
+  ngắn (AC-14.1 – AC-14.8), kiểu giọt nước của bốn nút bản đồ và menu (REQ-16) và cách tính mức phóng to theo bảng 020
+  (§7) đổi; việc đi tới điểm đến (REQ-15), góc nhìn, mặt đi được và mọi phần khác được giữ. Kế hoạch, nhiệm vụ và
   `test-cases.md` cần cập nhật sau khi duyệt lại.
 - Mã màn hình S26 "Giải trí" và S27 "Sảnh chờ" là hai mã S kế tiếp còn trống (S21 không dùng lại; S22 – S24 thuộc 017,
   S25 thuộc 018). S27 là một màn hình dùng cho mọi trò chơi, nội dung theo trò chơi. Prototype
-  `specs/screen-flow-design.html` chưa có S26, S27 — khi lệch, spec này là chuẩn; nút và bảng "Chỉ đường" (V26-48) cũng
-  chỉ được mô tả ở spec này (§7, REQ-14).
+  `specs/screen-flow-design.html` chưa có S26, S27 — khi lệch, spec này là chuẩn; nút và menu "Chỉ đường" (V26-48,
+  V26-49) cũng chỉ được mô tả ở spec này (§7, REQ-14, REQ-16).
 - Bản đồ 3D khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được công trình, nhãn và góc nhìn
   qua danh sách tương đương (AC-11.1) và cách ép bản 2D / giảm chuyển động / thiết bị chậm khi kiểm thử; từ V26-45 thêm
   cách đọc vị trí nhân vật, dấu đích, lộ trình, mặt đi được, điểm trước cửa, độ phân giải vẽ và số thành phần tối thiểu
@@ -699,11 +801,13 @@ Phụ thuộc module:
   AC-4.2, AC-4.6); từ V26-48 thêm cách đọc tỷ lệ (px / mét bản đồ) và mức phóng to hiện tại (%, so với tỷ lệ nhỏ nhất
   và lớn nhất), điểm mặt đất ở giữa cửa sổ và mép bìa rừng, góc nhìn đang đi theo nhân vật hay không, mặt đi được (bãi
   cỏ, sân sau, bãi cỏ quanh thị trấn, phần đất bị bao kín) và điểm đích của từng điểm đến "Chỉ đường" (AC-4.3, AC-5.1,
-  AC-5.2, AC-12.4, AC-13.1, REQ-14, REQ-15).
+  AC-5.2, AC-12.4, AC-13.1, REQ-14, REQ-15); từ V26-49 thêm cách biết biểu tượng 3D của một dòng đã sẵn sàng hay còn là
+  hình giữ chỗ và nó cho thấy địa điểm nào, cách đặt nền thử toàn đen / toàn trắng phía sau nút và menu để đo tương phản,
+  cách đọc độ đục tổng của nút và menu (AC-14.7, AC-14.8, REQ-16, NFR-10).
 
 ## 11. Open Questions
 
-Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
+Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-06). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
 do ở §12 (tên "Chạy cùng chibi", số công trình "Sắp ra mắt", vị trí mục trên thanh tab, thời gian tối thiểu của màn hình
 đang tải, bản 2D dạng lưới thẻ; từ V26-45: góc nhìn ban đầu thấy toàn bộ, điểm xuất phát, tốc độ đi 3 – 8 giây, quy tắc
 "điểm đi được gần nhất", góc nhìn đi theo, số thành phần tối thiểu của bản đồ, độ phân giải tối đa 2; từ V26-47: kích
@@ -712,8 +816,13 @@ nhà và số nhà tối thiểu, định nghĩa "kiểu nhà khác nhau", số 
 tự §7; từ V26-48: mức lớn nhất = cạnh ngắn của cửa sổ trải 9 mét bản đồ, 50 % tuyến tính theo tỷ lệ px / mét, mức
 nhỏ nhất thấy thêm 2 mét bìa rừng mỗi phía, độ rộng tối thiểu của bãi cỏ quanh thị trấn (6 m) và bìa rừng (4 m), phần
 đất bị bao kín không đi được, giới hạn kéo theo điểm giữa cửa sổ thay quy tắc 10%, danh sách 10 điểm đến và tên / điểm đích của 4 địa điểm, "Chỉ
-đường" không tự mở công trình, cách trình bày bảng ≤ 430 px / > 430 px, quy tắc đóng bảng và với "Lịch sử xu" / hộp của
-020, AC-12.9 chỉ khi có hành động chờ, các con số của NFR-10).
+đường" không tự mở công trình, quy tắc đóng và với "Lịch sử xu" / hộp của 020, AC-12.9 chỉ khi có hành động chờ; từ
+V26-49: tên ngắn "Quảng trường", bỏ mô tả của #7 – #10, nội dung từng biểu tượng 3D, biểu tượng không có nhân vật / tên
+lơ lửng / vầng sáng và là hình tĩnh, hình giữ chỗ không làm dòng nhảy, tên đọc được của dòng (ổ khóa không đọc riêng),
+Shift + Tab cũng đóng menu, cột nút ở góc dưới bên phải, chú thích chỉ cho "Chỉ đường", độ đục tổng ≤ 70 %, nền thử toàn
+đen / toàn trắng, chạm khoảng trống trong menu không đóng menu, mức phóng to không trừ bảng chat của 020, trên điện
+thoại bảng chat của 020 đè cột nút bản đồ, các con số của NFR-10 (≤ 70 % chiều cao, ≤ 280 px, biểu tượng ≥ 32 px,
+≤ 2 giây) và NFR-2 đo cả lúc tạo biểu tượng).
 
 ## 12. Clarifications Log
 
@@ -849,15 +958,46 @@ Giả định (người duyệt có thể sửa khi duyệt):
 - Q: Góc nhìn đi theo khi nào? → A: Từ lúc S26 mở, ở mọi mức phóng to, mỗi khi nhân vật đi (cách mép ≥ 20%); kéo thì thôi đi theo; "Về nhân vật" hoặc một đích mới (chạm điểm / công trình, chọn điểm đến "Chỉ đường") bật lại; REQ-13 lên P1 (AC-13.1, AC-13.2, AC-15.2) (source: assumption — orchestrator; đây là phần lõi của lời phàn nàn; AC-13.2, AC-13.3 giữ nghĩa cũ)
 - Q: Đi được tới đâu? → A: *Thay bởi quyết định của người dùng ở trên (mọi chỗ trên mặt đất tới bìa rừng).* Giữ: điểm xuất phát và AC-12.7 (3 – 8 giây tới cửa xa nhất) không đổi; đi tới bìa rừng lâu hơn, không giới hạn thời gian (AC-12.7, §8) (source: assumption — orchestrator; 020 dùng chung mặt đi được, §10)
 - Q: Nút "Chỉ đường" ở đâu, có trên bản 2D không? → A: Cạnh "Phóng to" / "Thu nhỏ" / "Về nhân vật", chỉ trên bản 3D; bản 2D không có (không có nhân vật để đi, thẻ vẫn mở ngay) (AC-14.1, AC-11.3) (source: assumption — orchestrator)
-- Q: Bảng "Chỉ đường" trông thế nào, có những gì? → A: Tiêu đề "Chỉ đường", nút "Đóng"; bảng nổi ngay cạnh nút khi cửa sổ rộng hơn 430 px, bảng trượt lên từ cạnh dưới khi từ 430 px trở xuống; 10 điểm đến: 6 công trình theo thứ tự §7 (tên, mô tả ngắn, nhãn "Sắp ra mắt" / "Đang chơi dở" như AC-11.1) rồi "Quảng trường đài phun nước", "Hồ và cầu gỗ", "Chòi nghỉ mát", "Cổng Khu trò chơi" với mô tả ngắn ở §7; nhà trang trí, con phố, HV khác không phải điểm đến (AC-14.2, AC-14.3, §7 "Điểm đến chỉ đường", §9) (source: assumption — orchestrator chọn danh sách và cách trình bày; product-analyst đặt tên ngắn, mô tả và điểm đích cụ thể: điểm trước cửa, điểm xuất phát, giữa mặt cầu, điểm đi được gần tâm chòi nhất, giữa cổng vòm — để QA kiểm được)
+- Q: Bảng "Chỉ đường" trông thế nào, có những gì? → A: Tiêu đề "Chỉ đường", nút "Đóng"; bảng nổi ngay cạnh nút khi cửa sổ rộng hơn 430 px, bảng trượt lên từ cạnh dưới khi từ 430 px trở xuống; 10 điểm đến: 6 công trình theo thứ tự §7 (tên, mô tả ngắn, nhãn "Sắp ra mắt" / "Đang chơi dở" như AC-11.1) rồi "Quảng trường đài phun nước", "Hồ và cầu gỗ", "Chòi nghỉ mát", "Cổng Khu trò chơi" với mô tả ngắn ở §7; nhà trang trí, con phố, HV khác không phải điểm đến (AC-14.2, AC-14.3, §7 "Điểm đến chỉ đường", §9) (source: assumption — orchestrator chọn danh sách và cách trình bày; product-analyst đặt tên ngắn, mô tả và điểm đích cụ thể: điểm trước cửa, điểm xuất phát, giữa mặt cầu, điểm đi được gần tâm chòi nhất, giữa cổng vòm — để QA kiểm được) — *tiêu đề, "Đóng", mô tả, bảng trượt từ cạnh dưới và tên "Quảng trường đài phun nước" được thay ngày 2026-11-06 bởi V26-49: menu dọc có biểu tượng 3D và tên ngắn ("Quảng trường")*
 - Q: Tới công trình bằng "Chỉ đường" có mở công trình không? → A: Không — nhân vật dừng trước cửa, quay mặt về cửa, không có màn hình đang tải, S24 hay dòng "Sắp ra mắt"; chạm công trình đó sau đó thì mở ngay (AC-12.6); danh sách tương đương vẫn mở ngay (AC-11.1) (AC-15.3) (source: assumption — orchestrator: "Chỉ đường" là dẫn đường, không phải chọn; tránh mở màn hình bất ngờ sau một quãng đi dài)
 - Q: Chọn điểm đến khi đang đi, chọn đúng đích đang đi tới, đã đứng tại điểm đến? → A: Đổi đích từ vị trí hiện tại và bỏ hành động công trình đang chờ (như AC-12.8); đúng đích đang đi tới → đi tiếp không dừng, hành động chờ (nếu có) bị bỏ, góc nhìn đi theo lại; đã đứng tại điểm đến → bảng đóng, không đi (AC-15.1, AC-15.2, AC-15.4, §8) (source: assumption — orchestrator; product-analyst: "chọn trong Chỉ đường luôn bỏ hành động chờ" là một quy tắc duy nhất, dễ đoán)
 - Q: Mở / đóng bảng có ảnh hưởng việc đi không? → A: Mở bảng không dừng việc đi; đóng bảng mà không chọn (nút "Đóng", Escape, chọn lại "Chỉ đường", chạm ra ngoài) giữ nguyên đích, dấu đích, hành động chờ và việc đi theo; một lần chạm bản đồ ra ngoài bảng chỉ đóng bảng (không đặt đích, không chọn công trình hay nhân vật), chạm một nút của S26 thì nút đó vẫn làm việc của nó; kéo bản đồ khi bảng nổi đang mở → bảng đóng, bản đồ dịch (AC-14.5, §8) (source: assumption — orchestrator cho phần mở / đóng; product-analyst cho chạm ra ngoài — tránh nhân vật đi bất ngờ khi HV chỉ muốn đóng bảng)
-- Q: Bàn phím? → A: Tab tới "Chỉ đường", Enter / Space mở, tiêu điểm vào điểm đến đầu tiên, mũi tên lên / xuống và Tab giữa các điểm đến và "Đóng", Enter / Space chọn, Escape đóng; đóng bảng (mọi cách trừ khi hộp thoại khác mở) đưa tiêu điểm về "Chỉ đường"; tên đọc được = tên, mô tả, nhãn (AC-14.4, AC-14.5, NFR-6) (source: assumption — orchestrator)
-- Q: Bảng "Chỉ đường" cùng "Lịch sử xu" hay các bảng / hộp của 020? → A: Không bao giờ mở cùng lúc với "Lịch sử xu"; "Lịch sử xu" hay một hộp thoại khác (ví dụ hộp lời mời của 020) mở thì bảng "Chỉ đường" đóng; bảng "Chỉ đường" không bị bảng 020 che — trên máy tính nổi ở phía nút, xa bảng 020 ghim ở cạnh trái; trên điện thoại trượt lên che bảng 020 ghim ở cạnh dưới, đóng thì bảng 020 như cũ (AC-14.3, AC-14.6, §8) (source: assumption — product-analyst: một lớp phủ tại một thời điểm, không đổi trạng thái thu gọn / mở rộng của 020; lời mời của 020 chỉ có 30 giây nên được ưu tiên)
+- Q: Bàn phím? → A: Tab tới "Chỉ đường", Enter / Space mở, tiêu điểm vào điểm đến đầu tiên, mũi tên lên / xuống và Tab giữa các điểm đến và "Đóng", Enter / Space chọn, Escape đóng; đóng bảng (mọi cách trừ khi hộp thoại khác mở) đưa tiêu điểm về "Chỉ đường"; tên đọc được = tên, mô tả, nhãn (AC-14.4, AC-14.5, NFR-6) (source: assumption — orchestrator) — *thay bởi V26-49: bàn phím kiểu menu (mũi tên quay vòng, Home / End, Tab đóng menu, không có "Đóng")*
+- Q: Bảng "Chỉ đường" cùng "Lịch sử xu" hay các bảng / hộp của 020? → A: Không bao giờ mở cùng lúc với "Lịch sử xu"; "Lịch sử xu" hay một hộp thoại khác (ví dụ hộp lời mời của 020) mở thì bảng "Chỉ đường" đóng; bảng "Chỉ đường" không bị bảng 020 che — trên máy tính nổi ở phía nút, xa bảng 020 ghim ở cạnh trái; trên điện thoại trượt lên che bảng 020 ghim ở cạnh dưới, đóng thì bảng 020 như cũ (AC-14.3, AC-14.6, §8) (source: assumption — product-analyst: một lớp phủ tại một thời điểm, không đổi trạng thái thu gọn / mở rộng của 020; lời mời của 020 chỉ có 30 giây nên được ưu tiên) — *từ V26-49 bảng của 020 không ghim sẵn mà mở từ nút tròn chat; menu "Chỉ đường" nổi trên mọi bảng chat; trên điện thoại bảng chat đang mở che cột nút bản đồ*
 - Q: "Lịch sử xu" mở khi nhân vật đang đi tới một điểm đến "Chỉ đường"? → A: Nhân vật đi tiếp (không có hành động chờ để hủy); AC-12.9 chỉ áp dụng khi nhân vật đi tới công trình để thực hiện hành động của nó; đóng "Lịch sử xu" → góc nhìn là góc nhìn đi theo hiện tại (AC-12.9, AC-6.2) (source: assumption — product-analyst: trước V26-48 mọi lần đi tới công trình đều có hành động chờ nên nghĩa cũ của AC-12.9 không đổi; AC-6.2 "cùng góc nhìn" không thể đúng khi góc nhìn đang đi theo)
 - Q: Giảm chuyển động, thiết bị chậm? → A: Chọn điểm đến → nhân vật ở ngay điểm đích, quay về cửa nếu là công trình, góc nhìn không trượt, không mở công trình (AC-15.5) (source: assumption — orchestrator; như AC-11.5)
 - Q: HV khác thấy việc đi bằng "Chỉ đường"? → A: Có, như mọi lần đi — một lần đi bằng "Chỉ đường" là một lần đi của REQ-12, 020 AC-2.1 áp dụng; tác động lên 020 ghi ở §10 và trong spec 020 (sửa cùng V26-48: khung chat trong suốt, mặt đi được mới, NFR-3 ở mức nhỏ nhất) (source: assumption — orchestrator)
-- Q: Các con số đo được? → A: NFR-2 thêm "ở mọi mức phóng to, kể cả toàn bộ bản đồ" và "nhân vật bắt đầu đi ≤ 150 ms kể cả đích là điểm đi được xa nhất / sau khi chọn điểm đến"; NFR-4: vùng chạm ≥ 44 px ở mọi mức phóng to, tên lơ lửng không chồng nhau ở mọi góc nhìn và không bao giờ che số dư / nút (thay "ở góc nhìn ban đầu", vì góc nhìn ban đầu không còn thấy hết); NFR-6 thêm bảng "Chỉ đường"; NFR-10 mới: bảng mở ≤ 100 ms, ≤ 60% chiều cao trên điện thoại (cuộn bên trong), ≤ 360 px rộng từ 1024 px, mục cao ≥ 44 px; mục tiêu §2: 100% con phố tới được, ≥ 20% lần mở S26 bản 3D dùng "Chỉ đường" (source: assumption — product-analyst: biến yêu cầu thành con số kiểm được; ≤ 60% để vẫn thấy nhân vật phía trên bảng trên điện thoại)
+- Q: Các con số đo được? → A: NFR-2 thêm "ở mọi mức phóng to, kể cả toàn bộ bản đồ" và "nhân vật bắt đầu đi ≤ 150 ms kể cả đích là điểm đi được xa nhất / sau khi chọn điểm đến"; NFR-4: vùng chạm ≥ 44 px ở mọi mức phóng to, tên lơ lửng không chồng nhau ở mọi góc nhìn và không bao giờ che số dư / nút (thay "ở góc nhìn ban đầu", vì góc nhìn ban đầu không còn thấy hết); NFR-6 thêm bảng "Chỉ đường"; NFR-10 mới: bảng mở ≤ 100 ms, ≤ 60% chiều cao trên điện thoại (cuộn bên trong), ≤ 360 px rộng từ 1024 px, mục cao ≥ 44 px; mục tiêu §2: 100% con phố tới được, ≥ 20% lần mở S26 bản 3D dùng "Chỉ đường" (source: assumption — product-analyst: biến yêu cầu thành con số kiểm được; ≤ 60% để vẫn thấy nhân vật phía trên bảng trên điện thoại) — *NFR-10 thay ngày 2026-11-06 bởi V26-49: menu ≤ 70 % chiều cao trên điện thoại, ≤ 280 px từ 1024 px, biểu tượng ≥ 32 px trong ≤ 2 giây*
 - Q: Đường chỉ dẫn trên mặt đất, tìm kiếm, minimap? → A: Ngoài phạm vi (§9) — người dùng chỉ yêu cầu danh sách và đi tới (source: assumption — product-analyst: giữ phạm vi nhỏ)
 - Q: Nút / bảng "Chỉ đường" có cần thêm vào prototype không? → A: Không — prototype `specs/screen-flow-design.html` chưa có S26 (như V26-47); câu chữ ghi nguyên văn ở §7 (source: assumption — product-analyst: spec là chuẩn khi prototype chưa có màn hình; `check-spec-prototype` chỉ báo thêm tên bảng §7 "Điểm đến chỉ đường" — không phải câu chữ giao diện, như "Công trình trên bản đồ" đã báo từ trước)
+
+### Session 2026-11-06 (V26-49)
+
+Yêu cầu của stakeholder (canh — chủ dự án, 2026-11-06, qua orchestrator — nguyên văn): "sessiton chat tăng chiều dài lên ,
+và các button , input typing, rồi bóng message đều thiết kế theo trang suốt theo style chibi giọt nước , button icon chat
+click vào mới mở session chat , phần bản đồ cũng vậy click vào mở ra list item theo chiều dọc như các menu trên iphone chứ
+không cần modal từng item là icon 3D địa điểm và có dòng chữ ngắn gọn tên địa điểm ,". Phần chat thuộc 020 (020 §12
+Session 2026-11-06 (V26-49)). Bối cảnh: V26-48 cho "Chỉ đường" một nút dạng viên thuốc mở một bảng có tiêu đề, nút
+"Đóng", tên và mô tả của từng điểm đến, trượt từ cạnh dưới trên điện thoại (REQ-14, NFR-10). Quyết định V26-49 trong
+`docs/steering/decisions.md`.
+
+Quyết định đã chọn (chế độ tự động, người duyệt có thể đổi khi duyệt lại):
+
+- Q: Nút "Chỉ đường" trông thế nào? → A: Nút tròn 48 px (biểu tượng bản đồ, tên đọc được "Chỉ đường", chú thích) trong cột với "Phóng to" / "Thu nhỏ" / "Về nhân vật"; bốn nút tròn này theo kiểu giọt nước trong suốt của 020 (cùng quy tắc tương phản; đục khi giảm độ trong suốt / tăng tương phản); vẫn chỉ trên bản 3D (AC-14.1, REQ-16) (source: assumption — orchestrator, V26-49)
+- Q: "Click vào mở ra list item theo chiều dọc như các menu trên iphone chứ không cần modal"? → A: Chọn nút mở một menu dọc gắn liền với nút, như menu ngữ cảnh / kéo xuống của iPhone — bề mặt giọt nước trong suốt, bo tròn, **không tiêu đề, không nút "Đóng", không mô tả**; mỗi điểm đến một dòng theo thứ tự §7: **biểu tượng 3D của địa điểm** + **tên ngắn**; dòng "Sắp ra mắt" có ổ khóa, dòng #2 có "Đang chơi dở" khi có (giữ thông tin đó, ngắn gọn); cùng một menu ở mọi chiều rộng (không bảng trượt từ dưới), nằm trọn trong cửa sổ, cuộn bên trong khi không vừa (≤ 70 % chiều cao ở 360×640 – 430×932), dòng ≥ 44 px, rộng ≤ 280 px từ 1024 px; không bị bảng của 020 che (AC-14.3 viết lại); đóng khi: chọn một dòng (AC-15.1 không đổi), chạm ra ngoài (không đặt đích — giữ nghĩa AC-14.5), Escape, chọn lại "Chỉ đường"; AC-14.6 không đổi (AC-14.2 – AC-14.6, NFR-10) (source: assumption — orchestrator, V26-49)
+- Q: Bàn phím / trình đọc màn hình? → A: Theo kiểu menu: mở → tiêu điểm vào dòng đầu; mũi tên lên / xuống (quay vòng), Home / End; Enter / Space chọn; Escape đóng và đưa tiêu điểm về "Chỉ đường"; Tab đóng menu và đi tiếp; tên đọc được của dòng = tên ngắn + nhãn (nếu có) (AC-14.4) (source: assumption — orchestrator, V26-49)
+- Q: Tên ngắn ("dòng chữ ngắn gọn tên địa điểm")? → A: Cột "Tên ngắn" ở §7 "Điểm đến chỉ đường" (câu chữ nguyên văn): #1 – #6 = tên lơ lửng của công trình (không đổi: "Chạy cùng chibi", "AI là triệu phú", "Cửa hàng", "Sắp ra mắt" × 3), #7 "Quảng trường", #8 "Hồ và cầu gỗ", #9 "Chòi nghỉ mát", #10 "Cổng Khu trò chơi"; mô tả không còn hiển thị trong menu (danh sách tương đương và bản 2D giữ mô tả của chúng) (§7) (source: assumption — orchestrator, V26-49)
+- Q: "Icon 3D địa điểm" là gì? → A: Một hình vuông nhỏ của địa điểm vẽ từ chính bản đồ 3D (cùng hình dáng và hướng nhìn như bản đồ), không có nhân vật của HV hay HV khác; giống nhau cho mọi HV của workspace; hình giữ chỗ trung tính tới khi sẵn sàng; đo được: biểu tượng hiện p95 ≤ 2 giây sau khi bản đồ 3D tải xong, menu vẫn hiện p95 ≤ 100 ms sau khi chọn nút (AC-14.7, AC-14.8, NFR-10) (source: assumption — orchestrator, V26-49)
+
+Giả định thêm của product-analyst (người duyệt có thể sửa khi duyệt):
+
+- Q: Mô tả của #7 – #10 (V26-48) còn dùng ở đâu không? → A: Không — bỏ khỏi §7 (chỉ bảng "Chỉ đường" cũ dùng chúng); mô tả của #1 – #6 vẫn ở bảng "Công trình trên bản đồ" cho danh sách tương đương và bản 2D (§7) (source: assumption — product-analyst, V26-49 — không giữ câu chữ giao diện không còn hiển thị ở đâu)
+- Q: Biểu tượng 3D cho thấy gì, có gì không? → A: Mỗi dòng một địa điểm cụ thể (cột "Biểu tượng 3D" của §7: tòa nhà #1 – #6, quảng trường với đài phun nước, hồ và cầu gỗ, chòi nghỉ mát, cổng vòm có biển hiệu); không nhân vật, dấu đích, tên lơ lửng hay vầng sáng làm nổi bật; hình tĩnh; giống nhau cho mọi HV và workspace; cạnh ≥ 32 px; hình giữ chỗ không làm dòng nhảy khi biểu tượng thay vào (AC-14.7, AC-14.8, NFR-10) (source: assumption — product-analyst, V26-49 — để QA kiểm được; tên lơ lửng trong hình nhỏ không đọc được và trùng tên ngắn; hình tĩnh tránh chuyển động ngoài ý muốn và nhẹ cho điện thoại)
+- Q: Tên đọc được của dòng "Sắp ra mắt"? → A: Chỉ "Sắp ra mắt" — ổ khóa và biểu tượng 3D không được đọc riêng (§7, AC-14.4) (source: assumption — product-analyst, V26-49 — tên đã nói điều ổ khóa nói; trình đọc màn hình còn đọc vị trí của dòng)
+- Q: Tab và Shift + Tab? → A: Cả hai đóng menu, tiêu điểm đi tới phần tử kế tiếp / phía trước nút "Chỉ đường", không đưa về nút (AC-14.4, AC-14.5) (source: assumption — product-analyst, V26-49 — hành vi menu chuẩn; orchestrator chỉ nêu Tab)
+- Q: Cột nút nằm đâu, có chú thích cho nút khác không? → A: Góc dưới bên phải của bản đồ (như đã xây; nút tròn chat của 020 ở góc dưới bên trái); chỉ "Chỉ đường" có chú thích (nút mới, biểu tượng bản đồ chưa quen) (AC-14.1, §9) (source: assumption — product-analyst, V26-49)
+- Q: "Cùng quy tắc tương phản" với 020 đo thế nào? → A: Độ đục tổng ≤ 70 % ở mọi điểm của nút và menu; chữ ≥ 4,5:1, biểu tượng / viền ≥ 3:1 trên màu thực tế phía sau trong trường hợp xấu nhất (nền thử toàn đen / toàn trắng); NFR-6 đo thêm trên 3 cảnh bản đồ và 2 nền thử, thêm tiêu chí 1.4.11 (REQ-16, §7, NFR-6) (source: assumption — product-analyst, V26-49 — cùng con số với 020 AC-12.2, AC-12.5)
+- Q: Chạm vào chỗ trong suốt của menu / nút? → A: Là thao tác trên menu / nút — không đặt đích, không chọn phía sau, không kéo bản đồ, không đóng menu (AC-16.4) (source: assumption — product-analyst, V26-49 — như 020 AC-12.4; tránh nhân vật đi bất ngờ)
+- Q: Bảng chat của 020 nay chỉ mở khi HV muốn — mức phóng to có còn trừ bảng đó? → A: Không — tính theo cửa sổ trừ thanh trên; mở / thu gọn chat không làm bản đồ đổi mức hay nhảy (§7) (source: assumption — product-analyst, V26-49 — trước đây bảng mở sẵn trên máy tính nên trừ ra không gây nhảy; nay trừ ra sẽ làm bản đồ nhảy mỗi lần mở chat; bảng đã trong suốt)
+- Q: Trên điện thoại bảng chat của 020 (cao 70 %) che cột nút bản đồ? → A: Được che tới khi HV thu gọn bảng chat (020 NFR-9); menu "Chỉ đường" khi đang mở vẫn nằm trên bảng chat (AC-14.3) (source: assumption — product-analyst, V26-49 — 30 % phía trên ở 360×640 không đủ chỗ cho bốn nút 48 px; cần người duyệt xác nhận)
+- Q: Tạo biểu tượng có làm bản đồ giật không? → A: NFR-2 (trung vị ≥ 30, phần trăm thứ 5 ≥ 24 khung hình/giây) đo cả trong 60 giây đầu sau khi bản đồ tải xong, lúc biểu tượng đang được tạo (NFR-2) (source: assumption — product-analyst, V26-49 — biểu tượng được tạo trên chính thiết bị yếu nhất)

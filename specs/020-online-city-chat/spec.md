@@ -2,13 +2,13 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: implementing
+status: clarified
 branch: feat/020-online-city-chat
 created: 2026-11-05
-updated: 2026-11-05
-approved_by: canh
-approved_at: 2026-11-05
-reopened_reason: V26-48: transparent chat panels, whole-map walk surface
+updated: 2026-11-06
+approved_by:
+approved_at:
+reopened_reason: V26-49: chat behind icons, taller panels, glass bubbles/inputs/buttons
 ---
 
 # Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
@@ -33,7 +33,25 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
-> **Cập nhật 2026-11-05 (V26-48 — theo người dùng, cùng lần sửa 019 V26-48):** (1) **Khung chat trong suốt kiểu "bong
+> **Cập nhật 2026-11-06 (V26-49 — theo người dùng, cùng lần sửa 019 V26-49):** (1) **Khung chat chỉ mở từ nút biểu
+> tượng:** khi S26 mở không có bảng chat nào mở, ở mọi chiều rộng cửa sổ (bản 3D và bản 2D); "Kênh chung" là một **nút
+> tròn biểu tượng bong bóng chat** ở góc dưới bên trái, có huy hiệu số tin mới; chọn nút thì bảng mở, nút "Thu gọn" hoặc
+> Esc thu bảng về nút; bỏ quy tắc "mở rộng sẵn từ 1024 px" và việc nhớ lựa chọn trên thiết bị (sửa AC-4.1, AC-4.2,
+> AC-4.6; thêm AC-4.11, AC-4.12). (2) **Trò chuyện riêng** vẫn tự mở cho cả hai bên khi bắt đầu, nay thu gọn được về nút
+> tròn riêng "Trò chuyện với {Tên}" (huy hiệu tin mới) cạnh nút "Kênh chung" và mở lại từ đó; **ở mọi chiều rộng chỉ một
+> bảng chat mở tại một thời điểm** — mở bảng này thì bảng kia thu về nút tròn (thêm AC-7.9 – AC-7.12; AC-7.5 làm rõ).
+> (3) **Bảng chat cao hơn:** cửa sổ rộng hơn 430 px — từ ngay dưới thanh trên tới cách cạnh dưới 16 px, cao tối đa
+> 720 px, rộng ≤ 400 px; cửa sổ ≤ 430 px — cao 70 % cửa sổ, rộng hết cửa sổ (NFR-9). (4) **Mọi thứ trong chat là giọt
+> nước trong suốt** (bản 3D): bong bóng tin nhắn, ô nhập, mọi nút, thanh tiêu đề, hai nút tròn, dòng lời mời / đang chờ,
+> dòng và thẻ người chơi, bong bóng lời nói trên đầu nhân vật — thấy bản đồ (nhòe) qua đó, viền sáng, vệt sáng, độ đục
+> tổng ≤ 70 %; thay "nền riêng ≥ 85 %" của AC-12.2 bằng quy tắc kết quả: chữ ≥ 4,5:1, biểu tượng / viền ≥ 3:1 so với màu
+> thực tế phía sau trong trường hợp xấu nhất (bản đồ toàn đen hay toàn trắng phía sau) (sửa AC-12.1 – AC-12.3, thêm
+> AC-12.5). Sửa §1, §4 (US-2, US-3, US-7), AC-4.1, AC-4.2, AC-4.6, AC-7.5, AC-11.1, AC-11.3, AC-12.1, AC-12.2, AC-12.3,
+> NFR-1, NFR-3, NFR-8, NFR-9; thêm AC-4.11, AC-4.12, AC-7.9 – AC-7.12, AC-12.5; §7 – §12 cập nhật. Không đánh số lại,
+> không AC nào bị bỏ. §12 Session 2026-11-06 (V26-49).
+>
+> **Cập nhật 2026-11-05 (V26-48 — theo người dùng, cùng lần sửa 019 V26-48):** *(nền riêng ≥ 85 % của chữ / nút, trạng
+> thái thu gọn / mở rộng sẵn và việc giữ đục bong bóng lời nói được thay bởi V26-49 ở trên)* (1) **Khung chat trong suốt kiểu "bong
 > bóng nước" chibi** để không che cảnh quan của bản đồ: bảng "Kênh chung" (cả nút khi thu gọn), bảng trò chuyện riêng,
 > danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ {Tên} đồng ý…" trên bản 3D của S26 có nền
 > bán trong suốt làm nhòe bản đồ phía sau, góc bo tròn lớn, viền sáng; chữ nằm trên bong bóng / ô mờ đục riêng để vẫn đạt
@@ -56,7 +74,8 @@ trên cùng lộ trình, và nút **"Đang online: {n}"** mở danh sách ngư�
 đồ), nút **"Trò chuyện"** xuất hiện; chọn nút đó gửi **lời mời**, bên kia **"Đồng ý"** thì cả hai mở **trò chuyện riêng**
 — tin nhắn hiện trong bảng và thành bong bóng lời nói trên đầu người gửi, chỉ hai người thấy, **không lưu lại** sau khi
 kết thúc. Bảng **"Kênh chung"** là kênh chat của cả thành phố, giữ tin nhắn **24 giờ** (vào thành phố thấy tối đa 50 tin
-gần nhất). An toàn tối thiểu cho học viên: **bộ lọc từ cấm** ("***"), **giới hạn tốc độ gửi**, tin 1 – 200 ký tự,
+gần nhất). Từ V26-49 mọi bảng chat chỉ mở khi HV chọn **nút tròn chat** ở góc dưới bên trái bản đồ, mỗi lần một bảng,
+và mọi thứ trong chat là **giọt nước trong suốt** để bản đồ luôn nhìn thấy được. An toàn tối thiểu cho học viên: **bộ lọc từ cấm** ("***"), **giới hạn tốc độ gửi**, tin 1 – 200 ký tự,
 **"Quy tắc trò chuyện"** ở lần vào đầu tiên, **"Chặn"** / **"Bỏ chặn"**; HV bị khóa hoặc xóa bị ngắt ngay. "Máy chủ" là
 thành phố của **một workspace**: HV của workspace khác không bao giờ thấy nhau; **Giáo viên (GV) không vào thành phố và
 không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
@@ -101,16 +120,19 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
     mất khỏi máy Minh Anh trong ≤ 2 giây, "Đang online: 1". HV Thu Hà của workspace khác mở S26 cùng lúc → không ai thấy Thu Hà.
 - US-2 (P1): Là HV, tôi muốn đọc và gửi tin nhắn trong "Kênh chung" của thành phố, để nói chuyện với mọi người đang online.
   - Why this priority: cách trò chuyện đơn giản nhất, không cần lại gần ai; dùng được cả ở bản 2D.
-  - Independent test: Minh Anh mở "Kênh chung" → thấy tối đa 50 tin của 24 giờ qua kèm tên và giờ; gõ "Chào mọi người!",
-    Enter → tin hiện ở cuối kênh của mọi người đang online trong ≤ 1 giây; tin gửi lúc 08:00 hôm qua không còn sau 08:00
-    hôm nay.
+  - Independent test: Minh Anh mở S26 → không có bảng chat nào mở, chỉ có nút tròn "Kênh chung" ở góc dưới bên trái
+    (V26-49); chọn nút → bảng "Kênh chung" mở, cao gần hết cửa sổ, thấy tối đa 50 tin của 24 giờ qua kèm tên và giờ; gõ
+    "Chào mọi người!", Enter → tin hiện ở cuối kênh của mọi người đang online trong ≤ 1 giây; "Thu gọn" → về nút tròn;
+    Bảo Long gửi 2 tin → huy hiệu "2" trên nút; tin gửi lúc 08:00 hôm qua không còn sau 08:00 hôm nay.
 - US-3 (P1): Là HV, tôi muốn khi nhân vật của tôi lại gần một bạn thì mời bạn đó trò chuyện riêng, bạn đồng ý thì hai
   người nhắn tin riêng với nhau, để làm quen và học cùng nhau.
   - Why this priority: yêu cầu trực tiếp của người dùng ("lại gần nhau sẽ hiện tính năng trò chuyện").
   - Independent test: Minh Anh đi tới cạnh Bảo Long → nút "Trò chuyện" nổi cạnh tên Bảo Long → chọn → Minh Anh thấy "Đang
     chờ Bảo Long đồng ý…", Bảo Long thấy "Minh Anh muốn trò chuyện với bạn." → "Đồng ý" → cả hai mở "Trò chuyện với …";
     Minh Anh gửi "你好!" → hiện ở hai bảng và thành bong bóng trên đầu Minh Anh, chỉ hai người thấy; HV thứ ba thấy cả hai
-    "Đang bận"; Bảo Long "Kết thúc" → Minh Anh thấy "Bảo Long đã rời cuộc trò chuyện."; tải lại trang → không còn nội dung.
+    "Đang bận"; (V26-49) Minh Anh "Thu gọn" → nút tròn "Trò chuyện với Bảo Long" cạnh nút "Kênh chung"; Bảo Long gửi "再见"
+    → huy hiệu "1", bong bóng trên đầu Bảo Long; Minh Anh chọn nút "Kênh chung" → bảng "Kênh chung" mở, chỉ một bảng mở;
+    Bảo Long "Kết thúc" → Minh Anh thấy "Bảo Long đã rời cuộc trò chuyện."; tải lại trang → không còn nội dung.
 - US-4 (P1): Là HV, tôi muốn trò chuyện an toàn — biết quy tắc, không thấy từ ngữ thô tục, không bị nhắn dồn dập và chặn
   được người làm phiền.
   - Why this priority: HV là học sinh; GV không kiểm duyệt nên các biện pháp tự động và quyền chặn là bắt buộc.
@@ -131,8 +153,8 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   người chơi và trò chuyện riêng.
   - Why this priority: không loại HV nào (019 REQ-11).
   - Independent test: bản 2D → "Đang online: 3" → danh sách → "Trò chuyện" với Bảo Long (không cần lại gần) → Bảo Long
-    "Đồng ý" → trò chuyện riêng; chỉ dùng bàn phím: Tab tới ô "Kênh chung", Enter gửi, Esc thu gọn; tin mới được trình đọc
-    màn hình đọc lên.
+    "Đồng ý" → trò chuyện riêng; chỉ dùng bàn phím: Tab tới nút tròn "Kênh chung", Enter mở bảng, Tab tới ô nhập, Enter
+    gửi, Esc thu bảng về nút tròn (tiêu điểm về nút); tin mới được trình đọc màn hình đọc lên.
 
 ## 5. Functional Requirements
 
@@ -170,18 +192,20 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-4: Global channel — Kênh chung (S26)
 
-<!-- Story: US-2 · Priority: P1 (AC-4.6, AC-4.7: P2) · Screens: S26 -->
+<!-- Story: US-2 · Priority: P1 (AC-4.6, AC-4.7: P2) · Screens: S26 · Sửa 2026-11-06 (V26-49): AC-4.1, AC-4.2 nút tròn, không bảng nào mở sẵn; AC-4.6 huy hiệu; thêm AC-4.11, AC-4.12 mở / thu gọn -->
 
-- AC-4.1: THE SYSTEM SHALL hiển thị trên S26 (bản 3D và bản 2D) bảng "Kênh chung" thu gọn được, chung cho mọi HV đang ở trong thành phố của workspace, gồm dòng "Tin nhắn Kênh chung được giữ 24 giờ.", danh sách tin nhắn, ô nhập có gợi ý "Nhập tin nhắn…", bộ đếm "{n}/200", nút "Gửi" và nút "Danh sách chặn".
-- AC-4.2: WHEN S26 mở THE SYSTEM SHALL hiển thị "Kênh chung" ở trạng thái thu gọn (chỉ còn nút "Kênh chung") khi cửa sổ hẹp hơn 1024 px và mở rộng khi cửa sổ từ 1024 px, trừ khi HV đã tự thu gọn hoặc mở rộng bảng trên thiết bị đó trước đây, khi đó giữ lựa chọn gần nhất.
+- AC-4.1: THE SYSTEM SHALL hiển thị trên S26 (bản 3D và bản 2D) nút tròn "Kênh chung" — biểu tượng bong bóng chat, tên đọc được "Kênh chung" và chú thích "Kênh chung" khi di chuột qua hoặc khi nút có tiêu điểm bàn phím — ở góc dưới bên trái của S26 (§7 "Nút tròn chat"), và bảng "Kênh chung" mở từ nút đó, chung cho mọi HV đang ở trong thành phố của workspace, gồm thanh tiêu đề "Kênh chung" có nút "Thu gọn", dòng "Tin nhắn Kênh chung được giữ 24 giờ.", danh sách tin nhắn, ô nhập có gợi ý "Nhập tin nhắn…", bộ đếm "{n}/200", nút "Gửi" và nút "Danh sách chặn".
+- AC-4.2: WHEN S26 mở THE SYSTEM SHALL không mở bảng chat nào — "Kênh chung" chỉ hiện là nút tròn "Kênh chung" (AC-4.1) — ở mọi chiều rộng cửa sổ, trên bản 3D và bản 2D, bất kể HV đã để bảng mở hay thu gọn ở những lần mở S26 trước trên thiết bị đó.
 - AC-4.3: WHEN HV vào thành phố THE SYSTEM SHALL hiển thị trong "Kênh chung" tối đa 50 tin nhắn mới nhất của workspace được gửi trong 24 giờ trước đó, cũ trước mới sau, mỗi tin gồm Họ tên người gửi (tin của chính HV ghi "Bạn"), giờ gửi dạng HH:mm theo giờ Việt Nam (kèm ngày dạng dd/MM khi tin được gửi trước ngày hiện tại theo giờ Việt Nam) và nội dung.
 - AC-4.4: IF không có tin nhắn nào của workspace trong 24 giờ qua THEN THE SYSTEM SHALL hiển thị trong "Kênh chung" dòng "Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!"
 - AC-4.5: WHEN HV gửi một tin nhắn hợp lệ (REQ-5) bằng nút "Gửi" hoặc phím Enter THE SYSTEM SHALL xóa ô nhập của người gửi và thêm tin nhắn vào cuối "Kênh chung" của mọi HV đang ở trong thành phố của workspace — trừ HV đã chặn người gửi (AC-8.4) — trong thời gian của NFR-1 và theo cùng một thứ tự cho mọi HV.
-- AC-4.6: WHILE "Kênh chung" đang thu gọn THE SYSTEM SHALL hiển thị trên nút "Kênh chung" số tin nhắn mới nhận được kể từ lúc thu gọn (từ 100 tin trở lên hiển thị "99+") và đặt số đó về 0 khi HV mở rộng bảng.
+- AC-4.6: WHILE bảng "Kênh chung" không mở THE SYSTEM SHALL hiển thị trên nút tròn "Kênh chung" một huy hiệu với số tin nhắn "Kênh chung" của HV khác nhận được kể từ lúc S26 mở hoặc từ lúc bảng được thu gọn lần gần nhất — không tính các tin đã có khi vào thành phố (AC-4.3) và tin bị ẩn theo AC-8.4; không hiển thị huy hiệu khi số đó là 0; từ 100 tin trở lên hiển thị "99+" — và đặt số đó về 0 khi bảng mở.
 - AC-4.7: WHILE HV đang xem tin nhắn cũ hơn (đã cuộn lên khỏi cuối danh sách) THE SYSTEM SHALL không tự cuộn khi có tin nhắn mới mà hiển thị nút "Có tin nhắn mới" đưa danh sách về tin mới nhất khi được chọn, và khi HV đang ở cuối danh sách thì tự cuộn tới tin mới.
 - AC-4.8: THE SYSTEM SHALL xóa vĩnh viễn mỗi tin nhắn "Kênh chung" khi tin đó tròn 24 giờ kể từ lúc gửi và không hiển thị cho bất kỳ ai tin nhắn cũ hơn 24 giờ, kể cả trong bảng của HV đã mở S26 từ trước.
 - AC-4.9: THE SYSTEM SHALL chỉ hiển thị tin nhắn "Kênh chung" trong bảng "Kênh chung" và không hiển thị chúng thành bong bóng lời nói trên đầu nhân vật.
 - AC-4.10: IF không tải được "Kênh chung" THEN THE SYSTEM SHALL hiển thị trong bảng dòng "Không tải được Kênh chung." kèm nút "Thử lại" và vẫn cho dùng bản đồ, nhân vật và danh sách "Người chơi online".
+- AC-4.11: WHEN HV chọn nút tròn "Kênh chung" THE SYSTEM SHALL mở bảng "Kênh chung" (kích thước theo NFR-9) cuộn tới tin nhắn mới nhất, đặt tiêu điểm vào tiêu đề "Kênh chung" của bảng (không mở bàn phím ảo) và — nếu bảng trò chuyện riêng đang mở — thu gọn bảng đó theo AC-7.12.
+- AC-4.12: WHEN HV chọn nút "Thu gọn" của bảng "Kênh chung" hoặc nhấn phím Esc khi tiêu điểm ở trong bảng đó THE SYSTEM SHALL đóng bảng về nút tròn "Kênh chung", giữ nguyên nội dung đang nhập trong ô nhập cho lần mở bảng sau trong cùng lần mở S26 và đặt tiêu điểm vào nút tròn "Kênh chung".
 
 ### REQ-5: Message rules — Quy tắc tin nhắn (Kênh chung và trò chuyện riêng)
 
@@ -209,16 +233,20 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-7: Private chat — Trò chuyện riêng
 
-<!-- Story: US-3 · Priority: P1 · Screens: S26 -->
+<!-- Story: US-3 · Priority: P1 (AC-7.11: P2) · Screens: S26 · Sửa 2026-11-06 (V26-49): AC-7.5 đọc Kênh chung bằng cách chuyển bảng; thêm AC-7.9 – AC-7.12 thu gọn về nút tròn, mở lại, huy hiệu, một bảng chat một lúc -->
 
 - AC-7.1: WHEN cuộc trò chuyện riêng mở THE SYSTEM SHALL hiển thị cho mỗi bên bảng "Trò chuyện với {Tên}" (Tên của bên kia) gồm dòng "Cuộc trò chuyện này không được lưu lại.", danh sách tin nhắn, ô nhập, bộ đếm "{n}/200", nút "Gửi", "Chặn" và "Kết thúc", và đặt tiêu điểm vào ô nhập.
 - AC-7.2: WHEN một bên gửi một tin nhắn hợp lệ (REQ-5) trong cuộc trò chuyện riêng THE SYSTEM SHALL thêm tin nhắn vào bảng của cả hai bên — tin của mình ghi "Bạn", kèm giờ dạng HH:mm theo giờ Việt Nam — trong thời gian của NFR-1.
 - AC-7.3: WHEN một bên gửi một tin nhắn hợp lệ trong cuộc trò chuyện riêng THE SYSTEM SHALL hiển thị tin đó trong bong bóng lời nói phía trên nhân vật của người gửi, chỉ trên bản đồ của hai người trong cuộc, trong 5 giây hoặc tới tin nhắn kế tiếp của người đó, cắt ở 60 ký tự đầu kèm "…" khi tin dài hơn.
 - AC-7.4: THE SYSTEM SHALL không chuyển nội dung, bong bóng hay danh tính người cùng trò chuyện của một cuộc trò chuyện riêng tới thiết bị của bất kỳ ai ngoài hai HV trong cuộc; người khác chỉ thấy nhãn "Đang bận" của hai HV đó.
-- AC-7.5: WHILE cuộc trò chuyện riêng đang mở THE SYSTEM SHALL giữ cuộc trò chuyện khi hai nhân vật đi xa nhau ở bất kỳ khoảng cách nào trong thành phố, và vẫn cho mỗi bên đi lại, kéo, phóng to thu nhỏ, đọc và gửi tin nhắn "Kênh chung".
+- AC-7.5: WHILE cuộc trò chuyện riêng đang diễn ra (bảng của nó mở hay thu gọn) THE SYSTEM SHALL giữ cuộc trò chuyện khi hai nhân vật đi xa nhau ở bất kỳ khoảng cách nào trong thành phố, và vẫn cho mỗi bên đi lại, kéo, phóng to thu nhỏ, đọc và gửi tin nhắn "Kênh chung" — bằng cách mở bảng "Kênh chung" từ nút tròn của nó, khi đó bảng trò chuyện riêng thu về nút tròn của nó (AC-7.12).
 - AC-7.6: WHEN một bên chọn "Kết thúc" và xác nhận "Kết thúc trò chuyện với {Tên}? Tin nhắn sẽ không được lưu lại." (nút "Kết thúc" và "Ở lại") THE SYSTEM SHALL đóng bảng và xóa nội dung cuộc trò chuyện trên thiết bị của bên đó, và trên thiết bị của bên kia hiển thị trong bảng dòng "{Tên} đã rời cuộc trò chuyện.", tắt ô nhập và nút "Gửi" và đổi nút "Kết thúc" thành "Đóng".
 - AC-7.7: WHEN một bên của cuộc trò chuyện riêng rời thành phố (AC-1.4, AC-1.5) hoặc bị ngắt (AC-10.5, AC-10.6) THE SYSTEM SHALL kết thúc cuộc trò chuyện cho bên còn lại như phần bên kia của AC-7.6.
 - AC-7.8: THE SYSTEM SHALL không lưu nội dung tin nhắn trò chuyện riêng ở hệ thống sau khi đã chuyển tới hai bên, và không hiển thị lại nội dung đó sau khi bảng đã đóng, sau khi tải lại trang hay trên thiết bị khác.
+- AC-7.9: WHEN HV chọn nút "Thu gọn" trên thanh tiêu đề của bảng "Trò chuyện với {Tên}" hoặc nhấn phím Esc khi tiêu điểm ở trong bảng đó THE SYSTEM SHALL đóng bảng về một nút tròn có biểu tượng bong bóng chat và tên đọc được "Trò chuyện với {Tên}" đặt ngay cạnh nút tròn "Kênh chung" (§7 "Nút tròn chat"), ở mọi chiều rộng cửa sổ, giữ cuộc trò chuyện, các tin đã hiển thị và nội dung đang nhập, đặt tiêu điểm vào nút tròn đó, và giữ nút tròn đó cho tới khi cuộc trò chuyện kết thúc với HV (AC-7.6, AC-8.6) hoặc HV chọn "Đóng" trên bảng sau khi bên kia đã rời (AC-7.6, AC-7.7).
+- AC-7.10: WHEN HV chọn nút tròn "Trò chuyện với {Tên}" THE SYSTEM SHALL mở lại bảng trò chuyện riêng với mọi tin của cuộc trò chuyện đã nhận trên thiết bị (kể cả tin tới trong lúc thu gọn), cuộn tới tin mới nhất, đặt tiêu điểm vào tiêu đề của bảng (không mở bàn phím ảo) và thu gọn bảng "Kênh chung" nếu đang mở (AC-7.12).
+- AC-7.11: WHILE bảng "Trò chuyện với {Tên}" đang thu gọn THE SYSTEM SHALL hiển thị trên nút tròn của nó một huy hiệu với số tin nhắn của bên kia nhận được kể từ lúc thu gọn, trong đó dòng "{Tên} đã rời cuộc trò chuyện." (AC-7.6, AC-7.7) tính là 1 — không hiển thị huy hiệu khi số đó là 0; từ 100 trở lên hiển thị "99+" — và đặt số đó về 0 khi bảng mở lại.
+- AC-7.12: WHEN một bảng chat mở — bảng "Kênh chung" (AC-4.11), hoặc bảng "Trò chuyện với {Tên}" khi cuộc trò chuyện riêng bắt đầu (AC-7.1) hay khi mở lại (AC-7.10) — trong khi bảng chat kia đang mở THE SYSTEM SHALL thu gọn bảng kia về nút tròn của nó (giữ nội dung đang nhập và bắt đầu đếm huy hiệu của nó — AC-4.6, AC-7.11; tiêu điểm theo bảng vừa mở), để ở mọi chiều rộng cửa sổ không bao giờ có hai bảng chat cùng mở.
 
 ### REQ-8: Chat rules and blocking — Quy tắc trò chuyện và chặn
 
@@ -258,33 +286,34 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-11: Accessibility and 2D — Bàn phím, trình đọc màn hình và bản 2D
 
-<!-- Story: US-7 · Priority: P2 · Screens: S26 -->
+<!-- Story: US-7 · Priority: P2 · Screens: S26 · Sửa 2026-11-06 (V26-49): AC-11.1 nút tròn chat, "Thu gọn"; AC-11.3 bảng "mở" thay "mở rộng" -->
 
-- AC-11.1: THE SYSTEM SHALL cho dùng mọi chức năng của module này bằng bàn phím — "Đang online: {n}", danh sách "Người chơi online" với "Trò chuyện", "Đi tới", "Chặn"; bảng "Kênh chung" (Tab tới ô nhập, Enter để gửi, Esc để thu gọn); hộp lời mời; bảng trò chuyện riêng; "Danh sách chặn"; hộp "Quy tắc trò chuyện" — với tiêu điểm nhìn thấy được và tên đọc được cho trình đọc màn hình.
+- AC-11.1: THE SYSTEM SHALL cho dùng mọi chức năng của module này bằng bàn phím — "Đang online: {n}", danh sách "Người chơi online" với "Trò chuyện", "Đi tới", "Chặn"; nút tròn "Kênh chung" và nút tròn "Trò chuyện với {Tên}" (Tab tới nút, Enter hoặc Space để mở bảng); bảng "Kênh chung" (Tab tới ô nhập, Enter để gửi, Esc hoặc "Thu gọn" để thu bảng về nút tròn); hộp lời mời; bảng trò chuyện riêng (Esc hoặc "Thu gọn" để thu bảng về nút tròn); "Danh sách chặn"; hộp "Quy tắc trò chuyện" — với tiêu điểm nhìn thấy được và tên đọc được cho trình đọc màn hình, trong đó tên đọc được của mỗi nút tròn chat gồm tên của nút và số trên huy hiệu của nó (nếu có).
 - AC-11.2: WHEN HV nhận một lời mời THE SYSTEM SHALL đặt tiêu điểm vào nút "Đồng ý" của hộp lời mời, thông báo "{Tên} muốn trò chuyện với bạn." cho trình đọc màn hình, và khi hộp đóng đưa tiêu điểm về chỗ có tiêu điểm trước khi hộp mở.
-- AC-11.3: WHEN có tin nhắn mới trong cuộc trò chuyện riêng, hoặc trong "Kênh chung" khi bảng đang mở rộng THE SYSTEM SHALL thông báo lịch sự (không ngắt lời đang đọc) cho trình đọc màn hình Họ tên người gửi và nội dung tin.
+- AC-11.3: WHEN có tin nhắn mới trong cuộc trò chuyện riêng (bảng của nó mở hay thu gọn), hoặc trong "Kênh chung" khi bảng "Kênh chung" đang mở THE SYSTEM SHALL thông báo lịch sự (không ngắt lời đang đọc) cho trình đọc màn hình Họ tên người gửi và nội dung tin.
 - AC-11.4: WHILE HV đang dùng bản 2D của S26 (019 AC-11.3) THE SYSTEM SHALL vẫn coi HV là đang ở trong thành phố và cho dùng đầy đủ "Đang online: {n}", danh sách "Người chơi online", "Kênh chung", lời mời và trò chuyện riêng — trong đó "Trò chuyện" có cho mọi HV khác không bận và chưa bị HV chặn mà không đòi ở gần, không có "Đi tới" hay bong bóng lời nói — và cho HV khác thấy nhân vật của HV đó đứng yên tại điểm xuất phát (019 AC-12.2).
 
 ### REQ-12: Glass chat panels — Khung chat trong suốt kiểu bong bóng nước (S26)
 
-<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) -->
+<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-12.1 thêm vệt sáng, không còn nút thu gọn trong danh sách khung; AC-12.2 quy tắc tương phản trong trường hợp xấu nhất thay nền riêng ≥ 85 %; AC-12.3 cả phần tử giọt nước và chế độ tăng tương phản; thêm AC-12.5 mọi phần tử của chat là giọt nước trong suốt -->
 
-- AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat trong suốt" — bảng "Kênh chung" (mở rộng và nút "Kênh chung" khi thu gọn), bảng "Trò chuyện với {Tên}", danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu bong bóng nước trong suốt: nền bán trong suốt có độ đục 20 – 50 % làm nhòe phần bản đồ phía sau (50 – 70 % trên trình duyệt không làm nhòe được), góc bo tròn bán kính ≥ 16 px và viền sáng mảnh, để nhà, đường và nhân vật phía sau khung vẫn nhận ra được qua khung.
-- AC-12.2: THE SYSTEM SHALL đặt mọi chữ, biểu tượng, ô nhập và nút trên các khung chat của AC-12.1 trên một nền mờ đục riêng có độ đục ≥ 85 % — bong bóng của từng tin nhắn, thanh tiêu đề, ô nhập, nút — sao cho tương phản chữ ≥ 4,5:1 và tương phản biểu tượng, viền ô nhập ≥ 3:1 so với nền ngay sau chúng, bất kể phần bản đồ nào ở phía sau khung.
-- AC-12.3: WHILE thiết bị yêu cầu giảm độ trong suốt hoặc đang bật chế độ tương phản cao THE SYSTEM SHALL hiển thị các khung chat của AC-12.1 với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
+- AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat trong suốt và phần tử giọt nước" — bảng "Kênh chung", bảng "Trò chuyện với {Tên}", danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu giọt nước trong suốt: nền bán trong suốt có độ đục 20 – 50 % làm nhòe phần bản đồ phía sau (50 – 70 % trên trình duyệt không làm nhòe được), góc bo tròn bán kính ≥ 16 px, viền sáng mảnh và một vệt sáng, để nhà, đường và nhân vật phía sau khung vẫn nhận ra được qua khung.
+- AC-12.2: THE SYSTEM SHALL giữ tương phản của mọi chữ trên các khung chat của AC-12.1 và trên các phần tử giọt nước của AC-12.5 ≥ 4,5:1, và của mọi biểu tượng, viền ô nhập và viền nút ở đó ≥ 3:1, so với màu thực tế ngay sau chúng trong trường hợp xấu nhất — khi phần bản đồ phía sau là toàn màu đen hoặc toàn màu trắng — mà không đặt chúng trên nền nào làm độ đục tổng vượt 70 % (§7).
+- AC-12.3: WHILE thiết bị yêu cầu giảm độ trong suốt, yêu cầu tăng tương phản hoặc đang bật chế độ tương phản cao (màu do hệ điều hành quy định) THE SYSTEM SHALL hiển thị các khung chat của AC-12.1 và mọi phần tử giọt nước của AC-12.5 với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
 - AC-12.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một khung chat của AC-12.1 THE SYSTEM SHALL coi đó là thao tác trên khung — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào ở phía sau và không kéo bản đồ.
+- AC-12.5: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ theo kiểu giọt nước trong suốt — nền bán trong suốt làm nhòe phần bản đồ phía sau để bản đồ vẫn nhìn thấy được qua nó, độ đục tổng ≤ 70 % ở mọi điểm (§7), viền sáng mảnh và một vệt sáng — từng phần tử sau: bong bóng của mỗi tin nhắn, thanh tiêu đề, ô nhập và mọi nút của các khung chat của AC-12.1 (gồm "Gửi", "Danh sách chặn", "Thu gọn", "Chặn", "Kết thúc", "Đóng", "Trò chuyện", "Đi tới", "Đồng ý", "Từ chối", "Hủy lời mời", "Có tin nhắn mới"), mỗi dòng của danh sách "Người chơi online", nút "Trò chuyện" nổi cạnh tên lơ lửng (AC-6.1), nút tròn "Kênh chung" và nút tròn "Trò chuyện với {Tên}" cùng huy hiệu của chúng, và bong bóng lời nói trên đầu nhân vật (AC-7.3).
 
 ## 6. Non-Functional Requirements
 
-- NFR-1: Performance: với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) hiển thị p95 ≤ 2 giây sau khi S26 mở.
+- NFR-1: Performance: với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) sẵn sàng p95 ≤ 2 giây sau khi S26 mở, tức khi HV mở bảng "Kênh chung" từ mốc đó trở đi các tin hiện ngay khi bảng hiện (V26-49).
 - NFR-2: Capacity: mỗi workspace có tới 100 HV cùng ở trong thành phố và toàn hệ thống tới 1.000 HV cùng ở trong các thành phố mà vẫn đạt NFR-1, kiểm chứng bằng kiểm thử tải 30 phút với 100 HV đi lại liên tục và tổng 20 tin nhắn mỗi giây trong một workspace.
-- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở góc nhìn ban đầu của 019 (mức phóng to 50 %, tới 50 nhân vật trong khung nhìn) và trung vị ≥ 30, phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở mức nhỏ nhất của 019 (cả 100 nhân vật trong khung nhìn), cả hai khi bảng "Kênh chung" trong suốt (REQ-12) đang mở rộng; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
+- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở góc nhìn ban đầu của 019 (mức phóng to 50 %, tới 50 nhân vật trong khung nhìn) và trung vị ≥ 30, phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở mức nhỏ nhất của 019 (cả 100 nhân vật trong khung nhìn), cả hai khi bảng "Kênh chung" (50 tin) đang mở với mọi khung và phần tử giọt nước của REQ-12; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
 - NFR-4: Reliability: sau khi mạng trở lại, thiết bị kết nối lại p95 ≤ 5 giây; trong kiểm thử 1.000 tin nhắn kèm 50 lần buộc mất và có lại kết nối: 0 tin bị lặp, 0 tin "Kênh chung" đã được hệ thống nhận bị mất, và 100% HV thấy các tin "Kênh chung" theo cùng một thứ tự.
 - NFR-5: Security: 100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi gì — gửi tin dưới danh nghĩa HV khác; tin rỗng hay dài hơn 200 ký tự; vượt giới hạn tốc độ; tin chưa qua bộ lọc từ cấm; lời mời khi không ở gần, tới HV đang bận hay HV workspace khác; "Đồng ý" một lời mời không gửi cho mình hoặc đã hết hạn; vị trí hay lộ trình không nằm trên mặt đi được của 019 hoặc nhanh hơn tốc độ đi của 019 AC-12.7; kết nối của GV, người chưa đăng nhập hay phiên hết hạn — với mọi kiểm tra nội dung, khoảng cách, bận và giới hạn được thực hiện ở hệ thống, không dựa vào thiết bị.
 - NFR-6: Privacy: 0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3.
 - NFR-7: Observability: 100% lần vào và rời thành phố, gửi tin (kênh, độ dài, có bị lọc hay không), từ chối tin (lý do), lời mời (gửi, đồng ý, từ chối, hết hạn, hủy), bắt đầu và kết thúc trò chuyện riêng, chặn và bỏ chặn, ngắt do khóa hay xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác và kết quả, truy vết được trong ≥ 90 ngày; 0 nội dung tin nhắn, Họ tên hay email trong nhật ký.
-- NFR-8: Accessibility: bảng "Kênh chung", bảng trò chuyện riêng, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3), với tương phản của các khung chat trong suốt (REQ-12) đo trên nền thực tế ngay sau chữ khi phía sau khung là ít nhất 3 cảnh khác nhau (bãi cỏ / trời sáng, mái nhà tối, nhiều nhân vật) ở 100% lần đo; 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
-- NFR-9: Usability: ở 360×640 – 430×932, bảng "Kênh chung" hay bảng trò chuyện riêng khi mở rộng chiếm ≤ 50% chiều cao cửa sổ, ô nhập luôn nhìn thấy được khi bàn phím ảo mở và chỉ một trong hai bảng mở rộng tại một thời điểm; từ 1024 px hai bảng nằm ở cạnh cửa sổ, mỗi bảng rộng ≤ 400 px và mở rộng cùng lúc được; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn" có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.
+- NFR-8: Accessibility: bảng "Kênh chung", bảng trò chuyện riêng, hai nút tròn chat, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3), với tương phản của các khung và phần tử giọt nước (REQ-12) đo trên màu thực tế ngay sau chữ, biểu tượng và viền khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, nhiều nhân vật) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo; 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
+- NFR-9: Usability: (V26-49) bảng chat đang mở ("Kênh chung" hay trò chuyện riêng) — khi cửa sổ rộng hơn 430 px: mép trên cách mép dưới thanh trên của S26 ≤ 16 px, mép dưới cách cạnh dưới cửa sổ 16 px, cao tối đa 720 px (khi khoảng đó cao hơn 720 px bảng cao đúng 720 px, vẫn cách cạnh dưới 16 px), rộng ≤ 400 px và 0 px chồng lên cột nút bản đồ của 019 (019 AC-14.1); khi cửa sổ rộng từ 430 px trở xuống (đo ở 360×640 – 430×932): cao 70% (± 2%) chiều cao cửa sổ, rộng bằng cửa sổ, sát cạnh dưới, được nằm đè lên cột nút bản đồ của 019 cho tới khi thu gọn, ô nhập luôn nhìn thấy được khi bàn phím ảo mở; ở mọi chiều rộng nhiều nhất một bảng chat mở, bảng mở p95 ≤ 100 ms sau khi chọn nút tròn của nó, nút tròn chat (đường kính 48 px, khi không có bảng mở cách cạnh trái và cạnh dưới cửa sổ 16 px) của bảng không mở luôn nhìn thấy được và 0 px bị bảng đang mở che; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Thu gọn", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn" và mọi nút tròn chat có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.
 
 ## 7. Key Entities
 
@@ -314,15 +343,36 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   nguyên vẹn, không phân biệt hoa thường và dấu; mỗi từ khớp thay bằng đúng "***". Nội dung danh sách do chủ sản phẩm cung
   cấp trước khi phát hành (§10); thay đổi danh sách không áp dụng lại cho tin đã gửi.
 - **Ký tự** (giới hạn 200) — một ký tự nhìn thấy: một chữ có dấu, một chữ Hán hay một biểu tượng cảm xúc đều tính là 1.
-- **Khung chat trong suốt** (V26-48, theo người dùng: "trong suốt bóng nước chibi để không che cảnh quan của map") — các
-  khung của module này nổi trên bản đồ 3D của S26 và được vẽ kiểu bong bóng nước (REQ-12): bảng "Kênh chung" (mở rộng và
-  nút "Kênh chung" khi thu gọn), bảng "Trò chuyện với {Tên}", danh sách "Người chơi online", thẻ người chơi, hộp lời mời
-  và dòng "Đang chờ {Tên} đồng ý…". **Độ đục** của một nền = mức che phủ của nền đó (0 % trong suốt hoàn toàn, 100 % che
-  hết phía sau). Nền khung 20 – 50 % (50 – 70 % khi trình duyệt không làm nhòe được), chữ / nút / ô nhập trên nền riêng
-  ≥ 85 %, chế độ giảm độ trong suốt / tương phản cao ≥ 95 %. **Không thuộc** kiểu này (giữ nền đục như trước): hộp "Quy
-  tắc trò chuyện", "Danh sách chặn", các hộp xác nhận ("Kết thúc", "Chặn"), dải thông báo kết nối, bong bóng lời nói trên
-  đầu nhân vật (AC-7.3) và mọi khung trên bản 2D của S26. Màu, độ nhòe, viền và hiệu ứng ánh nước cụ thể thuộc thiết kế
-  (`docs/design/DESIGN.md`), không phải tiêu chí kiểm thử ngoài các con số trên.
+- **Khung chat trong suốt và phần tử giọt nước** (V26-48, theo người dùng: "trong suốt bóng nước chibi để không che cảnh
+  quan của map"; V26-49: "các button, input typing, rồi bóng message đều thiết kế theo trang suốt theo style chibi giọt
+  nước") — trên bản 3D của S26:
+  - **khung** (AC-12.1): bảng "Kênh chung", bảng "Trò chuyện với {Tên}", danh sách "Người chơi online", thẻ người chơi,
+    hộp lời mời, dòng "Đang chờ {Tên} đồng ý…" — nền 20 – 50 % (50 – 70 % khi trình duyệt không làm nhòe được), bo
+    ≥ 16 px, viền sáng mảnh, một vệt sáng;
+  - **phần tử giọt nước** (AC-12.5, V26-49): bong bóng của mỗi tin nhắn, thanh tiêu đề, ô nhập, mọi nút của các khung,
+    mỗi dòng của danh sách "Người chơi online", nút "Trò chuyện" nổi cạnh tên lơ lửng, hai nút tròn chat và huy hiệu của
+    chúng, bong bóng lời nói trên đầu nhân vật — mỗi phần tử là một giọt nước riêng: nền bán trong suốt làm nhòe bản đồ,
+    viền sáng mảnh, một vệt sáng.
+
+  **Độ đục** của một nền = mức che phủ của nền đó (0 % trong suốt hoàn toàn, 100 % che hết phía sau). **Độ đục tổng** ở
+  một điểm = mức che phủ của mọi lớp nằm giữa bản đồ và người xem ở điểm đó (khung cộng phần tử); ở mọi điểm của một
+  phần tử giọt nước ≤ 70 % (V26-49 — ví dụ khung 30 % và bong bóng 50 % cho tổng 65 %), để bản đồ luôn nhìn thấy được qua
+  nó. **Tương phản** (AC-12.2, thay "chữ / nút / ô nhập trên nền riêng ≥ 85 %" của V26-48): chữ ≥ 4,5:1, biểu tượng / viền
+  ô nhập / viền nút ≥ 3:1 so với màu thực tế ngay sau chúng, trong trường hợp xấu nhất phía sau là bản đồ toàn đen hoặc
+  toàn trắng; cách đạt (màu chữ, viền hay bóng của chữ…) thuộc thiết kế. Chế độ giảm độ trong suốt / tăng tương phản /
+  tương phản cao: ≥ 95 % (AC-12.3). **Không thuộc** kiểu này (giữ nền đục như trước): hộp "Quy tắc trò chuyện", "Danh
+  sách chặn", các hộp xác nhận ("Kết thúc", "Chặn"), dải thông báo kết nối, tên lơ lửng của HV khác và mọi khung, nút
+  trên bản 2D của S26. Màu, độ nhòe, viền và vệt sáng cụ thể thuộc thiết kế (`docs/design/DESIGN.md`), không phải tiêu
+  chí kiểm thử ngoài các con số trên.
+- **Nút tròn chat** (V26-49, theo người dùng: "button icon chat click vào mới mở session chat") — nút tròn đường kính
+  48 px có biểu tượng bong bóng chat ở góc dưới bên trái của S26 (bản 3D và bản 2D; khi không có bảng chat mở thì cách
+  cạnh trái và cạnh dưới cửa sổ 16 px); cột nút bản đồ của 019 ("Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường") ở góc
+  dưới bên phải. Hai loại: **"Kênh chung"** (AC-4.1) và **"Trò chuyện với {Tên}"** (chỉ có khi bảng trò chuyện riêng
+  đang thu gọn, ngay bên phải nút "Kênh chung" — AC-7.9). Khi bảng của một nút đang mở, nút đó không hiển thị (bảng thay
+  chỗ cho nút); nút của bảng kia vẫn nhìn thấy và chọn được, không bị bảng đang mở che (NFR-9 — vị trí lúc đó thuộc
+  thiết kế). **Huy hiệu** = số tin mới chưa xem (AC-4.6, AC-7.11): không hiển thị khi 0, "99+" từ 100. **Bảng chat** =
+  bảng "Kênh chung" hoặc bảng "Trò chuyện với {Tên}"; nhiều nhất một bảng mở tại một thời điểm (AC-7.12); kích thước ở
+  NFR-9. Không còn trạng thái "mở rộng sẵn" theo chiều rộng cửa sổ hay lựa chọn nhớ trên thiết bị (V26-49 thay AC-4.2 cũ).
 - **Câu chữ giao diện (nguyên văn; {Tên} = Họ tên của HV kia theo 001, {n} / {s} = số):**
 
   | Chỗ | Câu chữ | AC |
@@ -332,13 +382,13 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   | Thẻ người chơi, danh sách | nút "Trò chuyện", "Đi tới", "Chặn", "Đóng" · nhãn "Ở gần", "Đang bận" | AC-3.1, AC-3.2 |
   | Danh sách | tiêu đề "Người chơi online" · trống "Chưa có ai khác trong thành phố." | AC-3.2, AC-3.3 |
   | HV kia đã rời | "{Tên} đã rời thành phố." | AC-3.5, AC-6.8 |
-  | Kênh chung | nút / tiêu đề "Kênh chung" · "Tin nhắn Kênh chung được giữ 24 giờ." · gợi ý "Nhập tin nhắn…" · "{n}/200" · "Gửi" · "Danh sách chặn" · người gửi "Bạn" · "Có tin nhắn mới" · "99+" | AC-4.1 – AC-4.7 |
+  | Kênh chung | nút tròn (tên đọc được và chú thích) / tiêu đề "Kênh chung" · nút "Thu gọn" · "Tin nhắn Kênh chung được giữ 24 giờ." · gợi ý "Nhập tin nhắn…" · "{n}/200" · "Gửi" · "Danh sách chặn" · người gửi "Bạn" · "Có tin nhắn mới" · "99+" | AC-4.1 – AC-4.7, AC-4.11, AC-4.12 |
   | Kênh chung trống / lỗi | "Chưa có tin nhắn nào trong 24 giờ qua. Hãy chào mọi người!" · "Không tải được Kênh chung." · "Thử lại" | AC-4.4, AC-4.10 |
   | Tin nhắn | "Tin nhắn phải có từ 1 đến 200 ký tự." · "Một số từ không phù hợp đã được thay bằng ***." · "Bạn gửi tin nhắn quá nhanh. Vui lòng chờ {s} giây." · "Không gửi được tin nhắn. Vui lòng thử lại." | REQ-5 |
   | Lời mời — người mời | "Đang chờ {Tên} đồng ý…" · "Hủy lời mời" · "{Tên} đã từ chối lời mời." · "Lời mời đã hết hạn." · "{Tên} đang bận. Hãy thử lại sau." · "Hãy đến gần {Tên} hơn để trò chuyện." | REQ-6 |
   | Lời mời — người được mời | "{Tên} muốn trò chuyện với bạn." · "Đồng ý" · "Từ chối" | AC-6.2 |
   | Lời mời — bên còn lại | "Lời mời đã bị hủy." | AC-6.6 |
-  | Trò chuyện riêng | "Trò chuyện với {Tên}" · "Cuộc trò chuyện này không được lưu lại." · "Kết thúc" · "Kết thúc trò chuyện với {Tên}? Tin nhắn sẽ không được lưu lại." · "Ở lại" · "{Tên} đã rời cuộc trò chuyện." · "Đóng" · "{Tên} đang mất kết nối. Tin nhắn chưa được gửi." | REQ-7, AC-9.6 |
+  | Trò chuyện riêng | "Trò chuyện với {Tên}" (tiêu đề bảng và tên đọc được của nút tròn khi thu gọn) · nút "Thu gọn" · "Cuộc trò chuyện này không được lưu lại." · "Kết thúc" · "Kết thúc trò chuyện với {Tên}? Tin nhắn sẽ không được lưu lại." · "Ở lại" · "{Tên} đã rời cuộc trò chuyện." · "Đóng" · "{Tên} đang mất kết nối. Tin nhắn chưa được gửi." | REQ-7, AC-9.6 |
   | Chặn | "Chặn {Tên}? Bạn sẽ không nhận lời mời trò chuyện và không thấy tin nhắn Kênh chung của người này nữa." · "Chặn" · "Hủy" · "Đã chặn {Tên}." · "Danh sách chặn" · "Bỏ chặn" · "Đã bỏ chặn {Tên}." · "Bạn chưa chặn ai." | REQ-8 |
   | Quy tắc | tiêu đề "Quy tắc trò chuyện" · nút "Tôi đã hiểu" · nội dung ở bảng dưới | AC-8.1 |
   | Kết nối | "Mất kết nối. Đang kết nối lại…" · "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." · "Thử lại" | REQ-9 |
@@ -395,13 +445,29 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - HV vào thành phố lần đầu: hộp "Quy tắc trò chuyện" hiện; tới khi chọn "Tôi đã hiểu" HV không gửi được tin hay lời mời
   (AC-8.1); "Quay lại" vẫn rời S26 được.
 - Người chưa đăng nhập / phiên hết hạn: A01 rồi về S26 (AC-10.2, 019 AC-2.2). GV mở S26: A05 (019 AC-2.3, AC-10.3).
-- **Khung chat trong suốt (V26-48):** phía sau khung là trời sáng, bãi cỏ, mái nhà tối hay nhiều nhân vật → chữ vẫn
-  đọc được vì nằm trên bong bóng / ô mờ đục riêng (AC-12.2); chạm vào khoảng trống trong suốt giữa các tin nhắn → không
-  có gì xảy ra trên bản đồ (AC-12.4); bật "giảm độ trong suốt" hay tương phản cao của hệ điều hành → khung đục (AC-12.3);
-  trình duyệt không làm nhòe được → nền khung đục hơn (50 – 70 %, AC-12.1); bản 2D của S26 → khung giữ nền đục như trước
-  (§7); hộp "Quy tắc trò chuyện", "Danh sách chặn" và các hộp xác nhận vẫn đục. Bảng "Chỉ đường" của 019 nổi trên các
-  khung chat và không bị chúng che (019 AC-14.3); hộp lời mời tới khi bảng "Chỉ đường" đang mở thì bảng đó đóng (019
-  AC-14.6).
+- **Khung chat trong suốt (V26-48; sửa V26-49):** phía sau khung là trời sáng, bãi cỏ, mái nhà tối hay nhiều nhân vật
+  — hay trong kiểm thử là nền toàn đen / toàn trắng — → mọi chữ vẫn đạt ≥ 4,5:1, biểu tượng / viền ≥ 3:1 dù bong bóng,
+  ô nhập và nút đều trong suốt (AC-12.2, AC-12.5); chạm vào khoảng trống trong suốt giữa các tin nhắn → không có gì xảy
+  ra trên bản đồ (AC-12.4); bật "giảm độ trong suốt", "tăng tương phản" hay tương phản cao của hệ điều hành → khung và
+  mọi phần tử đục (AC-12.3); trình duyệt không làm nhòe được → nền khung đục hơn (50 – 70 %, AC-12.1) nhưng độ đục tổng
+  ở mỗi phần tử vẫn ≤ 70 % (AC-12.5); bản 2D của S26 → khung và nút giữ nền đục như trước (§7); hộp "Quy tắc trò
+  chuyện", "Danh sách chặn" và các hộp xác nhận vẫn đục. Menu "Chỉ đường" của 019 nổi trên các khung chat và nút tròn
+  chat, không bị chúng che (019 AC-14.3); hộp lời mời tới khi menu "Chỉ đường" đang mở thì menu đóng (019 AC-14.6).
+- **Nút tròn chat và bảng chat (V26-49):** S26 mở trên máy tính 1440 px → không có bảng nào mở, chỉ nút tròn "Kênh
+  chung" ở góc dưới bên trái, không có huy hiệu (AC-4.2, AC-4.6); trước V26-49 HV từng để bảng mở rộng trên thiết bị đó
+  → vẫn không mở (AC-4.2). 50 tin của 24 giờ qua tải lúc vào thành phố không tính vào huy hiệu; 3 tin mới của người
+  khác → huy hiệu "3"; tin của người HV đã chặn → không tính (AC-4.6). Gõ dở "你好" rồi "Thu gọn" → mở lại thấy "你好"
+  trong ô nhập (AC-4.12); tải lại trang → mất (không lưu). Lời mời được "Đồng ý" khi bảng "Kênh chung" đang mở → bảng
+  "Kênh chung" thu về nút tròn, bảng trò chuyện riêng mở cho cả hai (AC-7.1, AC-7.12). Đang trò chuyện riêng, chọn nút
+  "Kênh chung" → bảng riêng thu về nút "Trò chuyện với {Tên}", bong bóng lời nói trên đầu hai nhân vật vẫn hiện, tin
+  riêng mới làm tăng huy hiệu và vẫn được trình đọc màn hình đọc (AC-7.3, AC-7.11, AC-11.3). Bên kia "Kết thúc" khi bảng
+  riêng đang thu gọn → huy hiệu tăng 1; mở lại thấy "{Tên} đã rời cuộc trò chuyện." và nút "Đóng"; "Đóng" → nút tròn
+  riêng biến mất (AC-7.6, AC-7.9, AC-7.11). HV "Kết thúc" hay "Chặn" người đang trò chuyện → bảng và nút tròn riêng biến
+  mất (AC-7.6, AC-8.6). Esc trong bảng → thu về nút, tiêu điểm về nút (AC-4.12, AC-7.9). Điện thoại 390 px: bảng mở cao
+  70 % cửa sổ, che cột nút bản đồ của 019 — thu gọn bảng để dùng "Phóng to", "Chỉ đường"… (NFR-9); máy tính 1280×720:
+  bảng từ ngay dưới thanh trên tới cách cạnh dưới 16 px; 1920×1080: bảng cao 720 px, sát dưới (NFR-9). Mất kết nối khi
+  bảng đang thu gọn → nút tròn vẫn chọn được, "Gửi" trong bảng tắt (AC-9.1). Mở hay thu gọn bảng chat không đổi mức phóng
+  to hay góc nhìn của bản đồ (019 §7).
 - **Bản đồ rộng hơn (019 V26-48):** HV khác đi trên bãi cỏ công viên, sân sau, bãi cỏ quanh thị trấn và dừng ở bìa rừng
   — vẫn đúng lộ trình của họ (AC-2.1); "Đi tới" đưa nhân vật tới điểm đi được gần người kia nhất, có thể là bãi cỏ
   (AC-3.4); hệ thống từ chối vị trí / lộ trình nằm trên vật cản hay trong bìa rừng (NFR-5). Ở mức nhỏ nhất của 019 cả 100
@@ -426,13 +492,19 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - Thấy HV khác trong màn hình đang tải, S27, trò chơi (S23, S25) hay Cửa hàng (S24).
 - Dịch tin nhắn, kiểm tra chính tả, gợi ý từ tiếng Trung.
 - (V26-48) HV tự chỉnh độ trong suốt, màu hay kiểu của khung chat; kéo / đổi cỡ khung chat; kiểu bong bóng nước cho hộp
-  "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, bong bóng lời nói trên đầu nhân vật hay bản 2D.
+  "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận hay bản 2D (bong bóng lời nói trên đầu nhân vật thành giọt nước
+  từ V26-49).
+- (V26-49) Nhớ bảng chat mở hay đóng giữa các lần mở S26; hai bảng chat cùng mở; kéo hay đổi chỗ nút tròn chat; nút tròn
+  chat hay huy hiệu tin mới ở màn hình khác ngoài S26 (ví dụ trên mục "Giải trí" của thanh tab); âm thanh hay rung báo
+  tin mới; kiểu giọt nước cho tên lơ lửng, thanh trên hay dải thông báo kết nối.
 
 ## 10. Assumptions & Dependencies
 
 Quyết định của stakeholder được dùng: D1 (workspace cô lập), V14-1 / V15 (Tự học chỉ cho HV), V26-19 / V26-33 (nhân vật
 011), V26-44 / V26-45 (019: S26, bản đồ phố phường, nhân vật đi bộ), **V26-46** (2026-11-05: module 020 — §12),
-**V26-48** (2026-11-05: khung chat trong suốt; 019 mở rộng mặt đi được tới bìa rừng, mức phóng to mới, "Chỉ đường" — §12).
+**V26-48** (2026-11-05: khung chat trong suốt; 019 mở rộng mặt đi được tới bìa rừng, mức phóng to mới, "Chỉ đường" — §12),
+**V26-49** (2026-11-06: chat chỉ mở từ nút tròn, một bảng chat một lúc, bảng cao hơn, mọi phần tử chat là giọt nước trong
+suốt; 019: menu "Chỉ đường" có biểu tượng 3D, nút bản đồ giọt nước — §12).
 
 Phụ thuộc module:
 
@@ -445,8 +517,18 @@ Phụ thuộc module:
   nên cả 100 HV có thể ở trong khung nhìn — NFR-3 nay đo cả ở mức đó; (c) một lần đi bằng "Chỉ đường" (019 REQ-15) là một
   lần đi của 019 REQ-12 nên AC-2.1 áp dụng; (d) "Đi tới" và "Chỉ đường" cùng đặt đích — lần chọn sau thay đích; (e) bảng
   "Chỉ đường" không bị khung chat che và đóng khi hộp lời mời tới — hành vi thuộc 019 (019 AC-14.3, AC-14.6); (f) 019 tính
-  các mức phóng to theo phần cửa sổ không bị khung 020 ghim ở cạnh che (019 §7) — giữ nguyên dù khung nay trong suốt.
-  Câu chữ của 020 ("ở quảng trường", "vỉa hè trước Cửa hàng") vẫn đúng.
+  các mức phóng to theo phần cửa sổ không bị khung 020 ghim ở cạnh che (019 §7) — *thay bởi V26-49, mục (j)*.
+  Câu chữ của 020 ("ở quảng trường", "vỉa hè trước Cửa hàng") vẫn đúng. **Tác động qua lại của V26-49 (019 và 020 được
+  sửa cùng lúc):** (g) nút tròn chat ở góc dưới bên trái, cột nút bản đồ của 019 ("Phóng to", "Thu nhỏ", "Về nhân vật",
+  "Chỉ đường" — nút tròn 48 px kiểu giọt nước, 019 AC-14.1, REQ-16) ở góc dưới bên phải; bảng chat trên cửa sổ rộng hơn
+  430 px không chồng lên cột đó, trên cửa sổ ≤ 430 px được đè lên cột đó tới khi thu gọn (NFR-9); (h) "Chỉ đường" nay là
+  một menu dọc gắn với nút, nổi trên mọi bảng chat và nút tròn chat (019 AC-14.3); chọn một nút tròn chat khi menu đang
+  mở thì menu đóng và nút làm việc của nó (019 AC-14.5); hộp lời mời vẫn đóng menu (019 AC-14.6); bảng trò chuyện riêng
+  tự mở (AC-7.1) khi menu đang mở thì menu vẫn mở, nằm trên bảng; (i) kiểu giọt nước của bốn nút bản đồ và menu "Chỉ
+  đường" (019 §7) là cùng kiểu với phần tử giọt nước của 020 (AC-12.5) — cùng con số độ đục tổng ≤ 70 %, cùng quy tắc
+  tương phản, cùng chế độ đục ≥ 95 %; (j) vì bảng chat chỉ mở khi HV chọn nút tròn và nổi trong suốt trên bản đồ, 019 §7
+  nay tính các mức phóng to theo cửa sổ trừ thanh trên, không trừ bảng chat — mở hay thu gọn bảng chat không đổi mức
+  phóng to hay góc nhìn; (k) biểu tượng 3D của menu "Chỉ đường" không có nhân vật của HV khác (019 AC-14.7).
 - **011** — nhân vật chibi của HV (đã lưu hoặc mặc định) vẽ đúng như 011 vẽ. **Tác động lên 011 (KHÔNG sửa trong phiên
   này — spec 011 đang được sửa ở một phiên khác; sửa ở lần đổi spec 011 kế tiếp):** AC-18.1 (ai thấy nhân vật — thêm: mọi
   HV của workspace đang ở trong thành phố S26 theo 020), dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." của
@@ -468,10 +550,17 @@ Giả định và lưu ý cho kế hoạch:
   Anh phổ biến) trước khi phát hành; QA dùng một danh sách kiểm thử cố định. Không chặn việc lập kế hoạch.
 - **Kiểm thử:** QA cần ít nhất 2 phiên trình duyệt (2 HV) cùng lúc và công cụ dev/test để giả lập nhiều HV, dời đồng hồ
   24 giờ, buộc mất kết nối, khóa / xóa HV trong lúc đang ở thành phố; kế hoạch phải nêu cách QA đọc vị trí, nhãn "Ở gần",
-  trạng thái bận qua danh sách tương đương (AC-3.2) thay vì đọc hình 3D.
+  trạng thái bận qua danh sách tương đương (AC-3.2) thay vì đọc hình 3D. Từ V26-49 thêm: cách QA đặt một nền thử toàn
+  đen / toàn trắng phía sau khung chat để đo tương phản trong trường hợp xấu nhất (AC-12.2, NFR-8), cách đọc độ đục tổng
+  của một phần tử giọt nước (AC-12.5) và vị trí, kích thước của bảng chat và nút tròn chat (NFR-9).
 - **Màn hình:** không có mã màn hình mới — "Kênh chung", thẻ người chơi, danh sách, hộp lời mời, bảng trò chuyện riêng,
-  "Danh sách chặn", "Quy tắc trò chuyện" đều là bảng / hộp trên S26. Prototype `specs/screen-flow-design.html` chưa có S26
+  "Danh sách chặn", "Quy tắc trò chuyện" và hai nút tròn chat (V26-49) đều là bảng / hộp / nút trên S26. Prototype `specs/screen-flow-design.html` chưa có S26
   — khi lệch, spec này là chuẩn.
+- **Trạng thái xây dựng:** 020 đã được xây theo V26-46 và V26-48 (18/18 nhiệm vụ — `progress.md`) rồi được mở lại ngày
+  2026-11-06 cho V26-49: chỉ cách mở / thu gọn bảng chat (nút tròn chat, không bảng nào mở sẵn, một bảng một lúc, huy
+  hiệu), kích thước bảng chat và kiểu giọt nước của mọi phần tử chat (thay nền riêng ≥ 85 %) đổi; người chơi online, lời
+  mời, quy tắc tin nhắn, chặn, kết nối, quyền truy cập và bản 2D được giữ. Kế hoạch, nhiệm vụ và `test-cases.md` cần cập
+  nhật sau khi duyệt lại.
 - **Lưu ý cho người duyệt (an toàn trẻ em):** theo quyết định cuối của người dùng, không người lớn nào đọc được tin nhắn;
   an toàn chỉ dựa vào bộ lọc từ cấm, giới hạn tốc độ, quy tắc, "Chặn", việc không lưu trò chuyện riêng và việc GV khóa /
   xóa tài khoản. Các biện pháp này là giả định (§12) người duyệt có thể đổi khi duyệt; một nút "Báo cáo" hay GV xem lại tin
@@ -479,11 +568,18 @@ Giả định và lưu ý cho kế hoạch:
 
 ## 11. Open Questions
 
-Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-05). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
+Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-06). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
 do ở §12: bán kính "ở gần" 3 mét bản đồ, lời mời hết hạn sau 30 giây, giới hạn tốc độ 1 tin / giây và 20 tin / 60 giây,
 50 tin khi vào thành phố, bong bóng 5 giây / 60 ký tự, không có bong bóng cho "Kênh chung", người bị chặn không được báo,
-trạng thái thu gọn mặc định của "Kênh chung", năng lực 100 HV mỗi workspace; từ V26-48: các khung nào theo kiểu bong
-bóng nước, độ đục 20 – 50 % / ≥ 85 % / ≥ 95 %, bán kính bo ≥ 16 px, khung đục trên bản 2D, NFR-3 đo ở mức nhỏ nhất của 019.
+năng lực 100 HV mỗi workspace; từ V26-48: các khung nào theo kiểu bong bóng nước, độ đục 20 – 50 % / ≥ 95 %, bán kính
+bo ≥ 16 px, khung đục trên bản 2D, NFR-3 đo ở mức nhỏ nhất của 019; từ V26-49: không bảng chat nào mở sẵn ở mọi chiều
+rộng (thay "thu gọn trên điện thoại, mở rộng từ 1024 px, nhớ lựa chọn"), vị trí nút tròn chat ở góc dưới bên trái
+(48 px, cách mép 16 px), cách đếm huy hiệu (từ lúc S26 mở hay lúc thu gọn, không tính 50 tin cũ và tin bị chặn; dòng
+"đã rời" tính 1), mở bảng thì tiêu điểm vào tiêu đề (không mở bàn phím ảo), giữ nội dung đang nhập khi thu gọn, một
+bảng chat một lúc ở mọi chiều rộng, nút tròn của bảng đang mở không hiển thị, kích thước bảng (720 px / 16 px / ≤ 400 px
+/ 70 %), trên điện thoại bảng đang mở đè lên cột nút bản đồ, độ đục tổng ≤ 70 % tính cả nền khung, quy tắc tương phản
+trên nền thử toàn đen / toàn trắng, nút "Trò chuyện" nổi cạnh tên cũng là giọt nước, mở / thu gọn bảng chat không đổi
+mức phóng to của 019.
 
 ## 12. Clarifications Log
 
@@ -515,7 +611,7 @@ Giả định (người duyệt có thể sửa khi duyệt) — an toàn tối 
 - Q: Lời mời hết hạn? → A: 30 giây; mỗi HV một lời mời đang chờ; đang trò chuyện hoặc có lời mời đang chờ = "Đang bận"; một cuộc trò chuyện riêng một lúc (AC-6.5, AC-6.7) (source: assumption — theo mô tả của orchestrator)
 - Q: Đi xa nhau / rời thành phố khi đang trò chuyện? → A: Đi xa vẫn trò chuyện; một bên "Kết thúc" (có xác nhận vì tin sẽ mất) hoặc rời thành phố (kể cả vào tòa nhà, không hỏi lại) thì kết thúc, bên kia thấy "{Tên} đã rời cuộc trò chuyện." (AC-7.5 – AC-7.7, §8) (source: assumption — theo mô tả của orchestrator; xác nhận chỉ cho thao tác "Kết thúc" có chủ đích)
 - Q: Bong bóng lời nói? → A: Chỉ cho tin trò chuyện riêng, chỉ hai người trong cuộc thấy, 5 giây hoặc tới tin kế tiếp, cắt ở 60 ký tự; tin "Kênh chung" không có bong bóng (AC-7.3, AC-4.9) (source: assumption — người dùng nêu bong bóng cho trò chuyện riêng; bong bóng cho kênh chung với 100 người sẽ che bản đồ)
-- Q: Kênh chung trông thế nào? → A: Bảng thu gọn được trên S26 (bản 3D và 2D); điện thoại mặc định thu gọn, máy tính mặc định mở rộng, nhớ lựa chọn trên thiết bị; số tin mới trên nút khi thu gọn; "Có tin nhắn mới" khi đang đọc tin cũ; giờ "HH:mm" (kèm "dd/MM" nếu trước hôm nay) theo giờ Việt Nam (AC-4.1 – AC-4.7) (source: assumption — không che bản đồ trên điện thoại; quy ước giờ Việt Nam của sản phẩm)
+- Q: Kênh chung trông thế nào? → A: Bảng thu gọn được trên S26 (bản 3D và 2D); điện thoại mặc định thu gọn, máy tính mặc định mở rộng, nhớ lựa chọn trên thiết bị; số tin mới trên nút khi thu gọn; "Có tin nhắn mới" khi đang đọc tin cũ; giờ "HH:mm" (kèm "dd/MM" nếu trước hôm nay) theo giờ Việt Nam (AC-4.1 – AC-4.7) (source: assumption — không che bản đồ trên điện thoại; quy ước giờ Việt Nam của sản phẩm) — *trạng thái mặc định theo chiều rộng và việc nhớ lựa chọn được thay ngày 2026-11-06 bởi V26-49: không bảng nào mở sẵn ở mọi chiều rộng, mở từ nút tròn*
 - Q: Hiện người khác thế nào? → A: Nhân vật đúng như 011 (trang bị đang mặc) + Họ tên (001) phía trên; xuất hiện ở điểm xuất phát (hoặc trước cửa tòa nhà khi quay lại); biến mất ≤ 2 giây khi rời bằng thao tác, ≤ 10 giây khi mất kết nối / đóng thẻ; "Đang online: {n}" trên thanh trên; người khác không chặn đường (REQ-1) (source: assumption — theo mô tả của orchestrator; Họ tên là tên HV đã thấy ở S09 / S02)
 - Q: Nhiều thẻ / thiết bị? → A: Một HV chỉ xuất hiện một lần, theo nơi mở S26 sau cùng; nơi trước hiện "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." + "Dùng ở đây" (AC-1.7) (source: assumption — tránh hai nhân vật của cùng một người)
 - Q: Bàn phím, trình đọc màn hình, bản 2D? → A: Danh sách "Người chơi online" với "Trò chuyện" / "Đi tới" / "Chặn" (bàn phím đi tới người khác bằng "Đi tới"); bản 2D vẫn ở trong thành phố, mời không cần ở gần, nhân vật đứng yên ở điểm xuất phát cho người khác thấy; tin mới được thông báo lịch sự (REQ-3, REQ-11) (source: assumption — 019 REQ-11 không loại ai; bản 2D không có vị trí để đo khoảng cách)
@@ -538,9 +634,38 @@ Quyết định của người dùng (canh, 2026-11-05):
 
 Giả định (người duyệt có thể sửa khi duyệt):
 
-- Q: Khung nào trong suốt? → A: Các khung nổi trên bản đồ 3D mà HV để mở khi đi lại: "Kênh chung" (cả nút thu gọn), bảng trò chuyện riêng, danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ … đồng ý…"; giữ đục: hộp "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, dải thông báo kết nối (phải đọc kỹ / quyết định, hiện ngắn), bong bóng lời nói (đã nhỏ, AC-7.3) và mọi khung trên bản 2D (không có cảnh để lộ ra) (AC-12.1, §7) (source: assumption — product-analyst: người dùng nói "khung chat"; orchestrator đề xuất gồm cả danh sách người chơi và lời mời; hộp cần đọc kỹ giữ đục để dễ đọc)
-- Q: "Trong suốt" bao nhiêu mà vẫn đọc được? → A: Nền khung độ đục 20 – 50 % làm nhòe bản đồ phía sau (50 – 70 % khi trình duyệt không làm nhòe được); mọi chữ, biểu tượng, ô nhập, nút trên nền riêng ≥ 85 % (mỗi tin nhắn là một bong bóng nhỏ) để tương phản chữ ≥ 4,5:1, biểu tượng / viền ô nhập ≥ 3:1 bất kể phía sau là gì; góc bo ≥ 16 px, viền sáng mảnh; NFR-8 đo tương phản trên ít nhất 3 cảnh phía sau (AC-12.1, AC-12.2, NFR-8) (source: assumption — orchestrator: giữ WCAG 2.1 AA ≥ 4,5:1, nêu cách bằng hành vi kiểm được; product-analyst chọn các con số: khung đủ trong để thấy cảnh, chữ đủ đục để đọc trên mọi nền; màu, độ nhòe, ánh nước cụ thể để implementer ghi vào DESIGN.md)
+- Q: Khung nào trong suốt? → A: Các khung nổi trên bản đồ 3D mà HV để mở khi đi lại: "Kênh chung" (cả nút thu gọn), bảng trò chuyện riêng, danh sách "Người chơi online", thẻ người chơi, hộp lời mời và dòng "Đang chờ … đồng ý…"; giữ đục: hộp "Quy tắc trò chuyện", "Danh sách chặn", hộp xác nhận, dải thông báo kết nối (phải đọc kỹ / quyết định, hiện ngắn), bong bóng lời nói (đã nhỏ, AC-7.3) và mọi khung trên bản 2D (không có cảnh để lộ ra) (AC-12.1, §7) (source: assumption — product-analyst: người dùng nói "khung chat"; orchestrator đề xuất gồm cả danh sách người chơi và lời mời; hộp cần đọc kỹ giữ đục để dễ đọc) — *từ V26-49 bong bóng lời nói cũng là giọt nước trong suốt; "nút khi thu gọn" thành nút tròn chat*
+- Q: "Trong suốt" bao nhiêu mà vẫn đọc được? → A: Nền khung độ đục 20 – 50 % làm nhòe bản đồ phía sau (50 – 70 % khi trình duyệt không làm nhòe được); mọi chữ, biểu tượng, ô nhập, nút trên nền riêng ≥ 85 % (mỗi tin nhắn là một bong bóng nhỏ) để tương phản chữ ≥ 4,5:1, biểu tượng / viền ô nhập ≥ 3:1 bất kể phía sau là gì; góc bo ≥ 16 px, viền sáng mảnh; NFR-8 đo tương phản trên ít nhất 3 cảnh phía sau (AC-12.1, AC-12.2, NFR-8) (source: assumption — orchestrator: giữ WCAG 2.1 AA ≥ 4,5:1, nêu cách bằng hành vi kiểm được; product-analyst chọn các con số: khung đủ trong để thấy cảnh, chữ đủ đục để đọc trên mọi nền; màu, độ nhòe, ánh nước cụ thể để implementer ghi vào DESIGN.md) — *"nền riêng ≥ 85 %" được thay ngày 2026-11-06 bởi V26-49: phần tử giọt nước có độ đục tổng ≤ 70 % và tương phản đo trong trường hợp xấu nhất (nền toàn đen / toàn trắng)*
 - Q: Người cần nền đục? → A: Khi hệ điều hành / trình duyệt yêu cầu giảm độ trong suốt hoặc bật tương phản cao → khung đục ≥ 95 %, bố cục và chức năng giữ nguyên (AC-12.3) (source: assumption — product-analyst: tôn trọng cài đặt trợ năng của thiết bị)
 - Q: Chạm vào chỗ trong suốt của khung? → A: Là thao tác trên khung — không đặt đích, không chọn công trình hay nhân vật phía sau, không kéo bản đồ (AC-12.4) (source: assumption — product-analyst: tránh nhân vật đi bất ngờ khi HV chỉ chạm vào khung)
 - Q: 100 HV trong khung nhìn ở mức nhỏ nhất mới của 019? → A: NFR-3 đo ở cả góc nhìn ban đầu của 019 (50 %, tới 50 nhân vật) và mức nhỏ nhất (cả 100 nhân vật), cùng mục tiêu trung vị ≥ 30 / phần trăm thứ 5 ≥ 20 khung hình/giây, khi "Kênh chung" trong suốt đang mở rộng; cách đạt (ví dụ vẽ nhân vật ở xa đơn giản hơn) thuộc kế hoạch (NFR-3) (source: assumption — orchestrator đề nghị một quy tắc; product-analyst giữ một mục tiêu hiệu năng cho mọi mức thay vì đổi hành vi thấy nhau của AC-1.2 / AC-2.1)
 - Q: Mặt đi được rộng hơn có đổi câu chữ của 020? → A: Không — NFR-5, AC-1.8, AC-3.4 tham chiếu mặt đi được của 019 nên tự áp dụng phần mới; phần kiểm tra ở hệ thống phải dùng mặt đi được mới (§10) (source: assumption — orchestrator)
+
+### Session 2026-11-06 (V26-49)
+
+Yêu cầu của stakeholder (canh — chủ dự án, 2026-11-06, qua orchestrator — nguyên văn): "sessiton chat tăng chiều dài lên ,
+và các button , input typing, rồi bóng message đều thiết kế theo trang suốt theo style chibi giọt nước , button icon chat
+click vào mới mở session chat , phần bản đồ cũng vậy click vào mở ra list item theo chiều dọc như các menu trên iphone chứ
+không cần modal từng item là icon 3D địa điểm và có dòng chữ ngắn gọn tên địa điểm ,". Phần "bản đồ" (menu "Chỉ đường",
+biểu tượng 3D, nút bản đồ giọt nước) thuộc 019 (019 §12 Session 2026-11-06 (V26-49)). Bối cảnh: V26-48 đã làm khung chat
+trong suốt nhưng giữ mọi tin nhắn, ô nhập, nút, thanh tiêu đề trên nền ≥ 85 % (AC-12.2 cũ) và mở sẵn "Kênh chung" từ
+1024 px, nhớ lựa chọn trên thiết bị (AC-4.2 cũ). Quyết định V26-49 trong `docs/steering/decisions.md`.
+
+Quyết định đã chọn (chế độ tự động, người duyệt có thể đổi khi duyệt lại):
+
+- Q: Chat mở thế nào ("button icon chat click vào mới mở session chat")? → A: Khi S26 mở không có bảng chat nào mở, ở mọi chiều rộng cửa sổ, bản 3D và bản 2D; "Kênh chung" là một nút tròn biểu tượng bong bóng chat (tên đọc được "Kênh chung") ở góc dưới bên trái bản đồ, có huy hiệu số tin chưa đọc của AC-4.6 (đếm từ lúc S26 mở hoặc từ lần thu gọn gần nhất); chọn nút thì bảng "Kênh chung" mở; nút "Thu gọn" của bảng và phím Esc thu bảng về nút; bỏ lựa chọn nhớ trên thiết bị (thay quy tắc chiều rộng của AC-4.2) (AC-4.1, AC-4.2, AC-4.6, AC-4.11, AC-4.12) (source: assumption — orchestrator, V26-49)
+- Q: Trò chuyện riêng? → A: Vẫn tự mở cho cả hai bên khi bắt đầu (chấp nhận lời mời là thao tác có chủ đích — AC-6.3, AC-7.1 không đổi); ở mọi chiều rộng thu gọn được về nút tròn riêng (tên đọc được "Trò chuyện với {Tên}", huy hiệu tin chưa đọc) cạnh nút "Kênh chung" và mở lại từ đó; **ở mọi chiều rộng nhiều nhất một bảng chat mở** (mở rộng quy tắc chỉ cho điện thoại của NFR-9 cũ): mở bảng này thì bảng kia thu về nút tròn; AC-7.5 vẫn đúng — đọc / gửi "Kênh chung" bằng cách chuyển bảng (AC-7.5, AC-7.9 – AC-7.12) (source: assumption — orchestrator, V26-49)
+- Q: Bảng chat cao bao nhiêu ("tăng chiều dài")? → A: Bảng chat đang mở ("Kênh chung" hay riêng): cửa sổ rộng hơn 430 px — từ ngay dưới thanh trên tới lề dưới của bản đồ (16 px), cao tối đa 720 px, chiều rộng giữ như cũ (≤ 400 px); cửa sổ ≤ 430 px — cao 70 % chiều cao cửa sổ, rộng hết cửa sổ; ghi bằng con số kiểm được, không bằng cách làm (NFR-9) (source: assumption — orchestrator, V26-49)
+- Q: Cái gì là "giọt nước trong suốt" ("các button, input typing, rồi bóng message")? → A: Trên bản 3D: bong bóng tin nhắn, ô nhập, mọi nút của các bảng ("Gửi", "Danh sách chặn", "Thu gọn", "Chặn", "Kết thúc", "Đóng", …), thanh tiêu đề, hai nút tròn chat, dòng lời mời / đang chờ, dòng và thẻ người chơi, bong bóng lời nói trên đầu nhân vật (AC-7.3) — trong suốt, thấy bản đồ (nhòe) qua đó, viền sáng và vệt sáng. Thay "nền ≥ 85 %" của AC-12.2 bằng quy tắc kết quả: mọi chữ ≥ 4,5:1, mọi biểu tượng / viền ô nhập ≥ 3:1 so với màu thực tế phía sau trong trường hợp xấu nhất (bản đồ toàn đen hoặc toàn trắng phía sau), nền của bong bóng / ô / nút đục nhiều nhất 70 %; giữ AC-12.3 (đục ≥ 95 % khi giảm độ trong suốt / tăng tương phản / tương phản cao) và AC-12.4; bản 2D, hộp quy tắc, "Danh sách chặn" và hộp xác nhận vẫn đục (AC-12.1 – AC-12.5, §7) (source: assumption — orchestrator, V26-49)
+
+Giả định thêm của product-analyst (người duyệt có thể sửa khi duyệt):
+
+- Q: "Đục nhiều nhất 70 %" đo thế nào khi bong bóng nằm trên nền khung 20 – 50 %? → A: Đo **độ đục tổng** (khung cộng phần tử) ở mọi điểm của phần tử: ≤ 70 % — ví dụ khung 30 % + bong bóng 50 % = 65 % (§7, AC-12.2, AC-12.5) (source: assumption — product-analyst, V26-49 — đo riêng từng lớp cho phép khung 50 % + bong bóng 70 % = 85 %, đúng mức nền cũ mà người dùng muốn bỏ; ≤ 70 % tổng vẫn đủ chỗ cho chữ tối trên nền sáng đạt 4,5:1 cả khi phía sau toàn đen)
+- Q: Huy hiệu đếm gì? → A: Tin của HV khác tới sau khi vào thành phố — không tính 50 tin cũ tải lúc vào (AC-4.3) và tin bị ẩn vì chặn (AC-8.4); không hiện khi 0, "99+" từ 100; huy hiệu riêng: tin của bên kia, dòng "{Tên} đã rời cuộc trò chuyện." tính 1 (AC-4.6, AC-7.11) (source: assumption — product-analyst, V26-49 — "chưa đọc" phải là tin HV chưa có dịp thấy; 50 tin cũ không phải tin mới; dòng "đã rời" là thay đổi HV cần biết)
+- Q: Mở bảng thì tiêu điểm ở đâu, thu gọn có mất chữ đang gõ không? → A: Mở từ nút tròn → tiêu điểm vào tiêu đề của bảng, không mở bàn phím ảo (trình đọc màn hình đọc tên bảng; trên điện thoại bàn phím không che bản đồ khi HV chỉ muốn đọc); khi cuộc trò chuyện riêng vừa bắt đầu vẫn vào ô nhập (AC-7.1 không đổi); thu gọn → tiêu điểm về nút tròn, nội dung đang nhập giữ tới lần mở sau trong cùng lần mở S26 (AC-4.11, AC-4.12, AC-7.9, AC-7.10) (source: assumption — product-analyst, V26-49 — WCAG 2.4.3; không làm mất chữ HV đang gõ)
+- Q: Nút tròn của bảng đang mở có hiển thị không, nút tròn riêng tồn tại tới khi nào? → A: Bảng thay chỗ cho nút của nó (nút không hiển thị khi bảng mở); nút của bảng kia luôn nhìn thấy và chọn được, không bị bảng đang mở che (vị trí lúc đó thuộc thiết kế); nút tròn riêng có tới khi cuộc trò chuyện kết thúc với HV ("Kết thúc", chặn) hoặc HV chọn "Đóng" sau khi bên kia rời (§7, AC-7.9, NFR-9) (source: assumption — product-analyst, V26-49 — "thu bảng về nút" nghĩa là bảng và nút thay chỗ nhau; phải chuyển bảng được thì nút kia phải luôn chọn được)
+- Q: Nút tròn ở đâu, cỡ nào? → A: Đường kính 48 px như các nút tròn bản đồ của 019, cách cạnh trái và cạnh dưới cửa sổ 16 px khi không có bảng mở; nút riêng ngay bên phải nút "Kênh chung" (§7, NFR-9) (source: assumption — product-analyst, V26-49 — cùng cỡ với nút bản đồ của 019, cùng lề 16 px với bảng)
+- Q: Trên điện thoại bảng cao 70 % rộng hết cửa sổ sẽ đè lên cột nút bản đồ của 019 ở góc dưới bên phải? → A: Được đè tới khi HV thu gọn bảng; trên cửa sổ rộng hơn 430 px bảng không bao giờ chồng lên cột nút đó (NFR-9, §8) (source: assumption — product-analyst, V26-49 — 30 % phía trên ở 360×640 không đủ chỗ cho bốn nút 48 px; HV đang đọc / gõ chat không cần phóng to; cần người duyệt xác nhận)
+- Q: Nút "Trò chuyện" nổi cạnh tên lơ lửng (AC-6.1) có thành giọt nước không? → A: Có — người dùng nói "các button" của chat; tên lơ lửng thì không (AC-12.5, §7) (source: assumption — product-analyst, V26-49)
+- Q: Mở / thu gọn bảng chat có làm bản đồ đổi mức phóng to không? → A: Không — bảng chat nổi trong suốt trên bản đồ; 019 §7 nay tính mức phóng to theo cửa sổ trừ thanh trên (sửa cùng V26-49) (§10 (j)) (source: assumption — product-analyst, V26-49 — trước V26-49 bảng mở sẵn trên máy tính nên trừ ra không gây nhảy; nay bảng mở / đóng theo ý HV, trừ ra sẽ làm bản đồ nhảy mỗi lần mở chat)
+- Q: Con số đo được? → A: NFR-1 ("Kênh chung" sẵn sàng ≤ 2 giây, hiện ngay khi mở bảng), NFR-3 (khung hình đo khi bảng "Kênh chung" mở với mọi phần tử giọt nước), NFR-8 (đo thêm trên nền thử toàn đen / toàn trắng, có hai nút tròn), NFR-9 (kích thước bảng, bảng mở ≤ 100 ms sau khi chọn nút tròn, nút tròn 48 px, vùng chạm ≥ 44 px cho "Thu gọn" và nút tròn) (source: assumption — product-analyst, V26-49)
