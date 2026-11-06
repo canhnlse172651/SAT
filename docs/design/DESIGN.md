@@ -358,8 +358,8 @@ online", the player card, the invitation box and the waiting line are transparen
 (30 %) over the map blurred by `--glass-blur`, `--glass-radius` (18 px) corners, a `--glass-rim` edge and a
 `--glass-sheen` from the top left. Everything readable or pressable on them is a **water drop** of its own (V26-49),
 side by side and never one inside another so that panel + drop + sheens stay ≤ 70 %: the title as a pill, each button as
-a pill (round "Thu gọn"), the note line, each message bubble (`--r-lg` with a 4 px corner at the sender's side; one's own
-indented), the input field (pill), "Gửi", the counter and the refusal line — a `--glass-drop` (50 %) fill with a sheen;
+a pill (round "Thu gọn"), the note line, each message bubble (rounded like the input: 22 px, half its height — V26-50; one's own
+indented), the input field (pill; while typing no focus outline, it brightens by a `--glass-sheen` and shows the caret), "Gửi", the counter and the refusal line — a `--glass-drop` (50 %) fill with a sheen;
 fields and buttons have a 1 px `--glass-edge` and a `--glass-rim` inner top line, the main action (`Gửi`, "Đồng ý") a
 2 px `--primary` edge and `--primary-text` label instead of a solid fill. List rows of "Người chơi online" are drops whose
 buttons and chips are outlines (no fill of their own). Straight on the map, the round chat buttons, the floating "Trò

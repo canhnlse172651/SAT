@@ -648,14 +648,14 @@ body:has(.city-layer[data-mode='3d'])
 .city-layer[data-mode='3d'] .city-input__error {
   font-weight: 700;
 }
+/* a message bubble is rounded like the input below it (half its 44 px height) */
 .city-layer[data-mode='3d'] .city-message {
   margin: var(--sp-1) 0;
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--r-lg) var(--r-lg) var(--r-lg) 4px;
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: 22px;
 }
 .city-layer[data-mode='3d'] .city-message--mine {
   margin-left: var(--sp-6);
-  border-radius: var(--r-lg) var(--r-lg) 4px var(--r-lg);
 }
 .city-layer[data-mode='3d'] :is(.city-message__meta, .city-message--system) {
   color: var(--text);
@@ -699,6 +699,11 @@ body:has(.city-layer[data-mode='3d'])
 }
 .city-layer[data-mode='3d'] .city-input__field {
   border-radius: var(--r-pill);
+}
+/* typing: no focus outline on the glass field — it brightens a little and shows the caret (V26-50) */
+.city-layer[data-mode='3d'] .city-input__field:focus-visible {
+  outline: none;
+  background-image: linear-gradient(var(--city-sheen), var(--city-sheen));
 }
 .city-layer[data-mode='3d'] .city-input__field::placeholder {
   color: var(--text);
