@@ -90,3 +90,16 @@
 - Blockers / questions: NFR-3 at 50 % with many HVs in view still to be measured on the reference phone (TC-077) — the extra
   blurred drops add compositing work while a panel is open.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts apps/web/src/components/Icon
+
+## Handoff 2026-11-06 — /module 020, T024 thin chat scrollbars (implementer)
+
+- Status: 020 implementing, 24/24 tasks   Branch: develop
+- Done: T024 (760e7fc) — owner follow-up "thanh scroll mỏng và nhỏ gọn hơn": the message lists, the rules, "Người chơi
+  online" and "Danh sách chặn" scroll with a 6 px rounded dark thumb + white ring, no track, no arrows (was the 15 px system
+  bar); design-only (no AC wording changed, like T023); tokens test-first.
+- Evidence: `tokens.test.ts` 20 / 20; on the hermetic server (Chromium with scrollbars shown) the "Kênh chung" list takes
+  10 px for the bar (6 px thumb) at 1280×720, 390×844 over a black map and in solid mode; typecheck, lint, build clean.
+- Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP). Note for QA: Playwright's headless Chromium hides
+  scrollbars unless launched with `ignoreDefaultArgs: ['--hide-scrollbars']`.
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
