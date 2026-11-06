@@ -147,10 +147,9 @@
   margin-left: var(--sp-2);
 }
 
-/* "Kênh chung" and the private chat behind round buttons (REQ-4, REQ-7, V26-49 NFR-9): the buttons sit 16 px from the
-   bottom-left corner; one panel at a time opens from just under the bar to 16 px above the bottom (≤ 720 px high,
-   ≤ 400 px wide, clear of 019's button column) — on phones full width, 70 % high — and the other panel's button stays
-   beside it (above it on phones) */
+/* the chat behind round buttons (REQ-4, REQ-7, V26-49 NFR-9; V26-51 AC-13.8): the buttons sit 16 px from the
+   bottom-left corner and are hidden while the panel is open; the one panel opens from just under the bar to 16 px above
+   the bottom (≤ 720 px high, ≤ 400 px wide, clear of 019's button column) — on phones full width, 70 % high */
 .city-dock {
   --city-panel-w: min(400px, calc(100vw - 96px));
   --city-panel-top: max(calc(var(--village-bar-bottom, 72px) + 8px), calc(100dvh - 736px));
@@ -165,9 +164,6 @@
   bottom: 16px;
   display: flex;
   gap: var(--sp-2);
-}
-.city-dock:not([data-open='none']) .city-icons {
-  left: calc(24px + var(--city-panel-w));
 }
 .city-round {
   position: relative;
@@ -222,9 +218,7 @@
   opacity: 1;
 }
 .city-round:focus-visible,
-.city-panel__collapse:focus-visible,
-.city-message__name:focus-visible,
-.city-fresh:focus-visible {
+.city-message__name:focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 2px;
 }
@@ -238,6 +232,13 @@
   line-height: 22px;
   text-align: center;
 }
+
+/* ---------- V26-51 (REQ-12, REQ-13): the chat panel like the owner's picture ----------
+   One panel with a tab bar ("Kênh chung" | "Trò chuyện với {Tên}"), round "Tùy chọn" and "Thu gọn"; a dark smoky olive
+   surface — 86 % and blurred over the 3D map, 97 % without blur in 2D and under the accessibility settings; others'
+   messages on the left (letter avatar, "{Họ tên} · {giờ}" above a grey bubble), own messages on the right in a bright
+   green bubble; a dark pill input and a round green "Gửi". Text is --chat-ink / --chat-ink-2 (≥ 4.5:1), the input and the
+   round buttons have a --chat-edge (≥ 3:1) — tokens tested in tokens.test.ts. */
 .city-panel {
   position: absolute;
   top: var(--city-panel-top);
@@ -247,167 +248,384 @@
   flex-direction: column;
   width: var(--city-panel-w);
   min-height: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--chat-bar);
+  border-radius: 24px;
+  background: var(--chat-panel-solid);
+  color: var(--chat-ink);
   box-shadow: var(--shadow-pop);
   overflow: hidden;
 }
-.city-panel[hidden] {
+.city-layer[data-mode='3d'] .city-panel {
+  background: var(--chat-panel);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.city-panel[hidden],
+.city-tabpanel[hidden] {
   display: none;
 }
-.city-panel--chat {
-  border-color: var(--brand-line);
+.city-tabpanel {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
-.city-panel__title:focus-visible {
-  outline: 3px solid var(--focus-color);
+/* focus on the dark surface: a green ring */
+.city-panel :is(button, input):focus-visible {
+  outline: 2px solid var(--chat-mine);
   outline-offset: 2px;
 }
+/* the head: tab bar, "Tùy chọn", "Thu gọn" (AC-13.1) */
 .city-panel__head {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-2) var(--sp-1) var(--sp-4);
+  padding: var(--sp-3) var(--sp-3) var(--sp-2);
 }
-.city-panel__title {
-  flex: 1;
+.city-tabs {
+  flex: 1 1 auto;
+  display: flex;
   min-width: 0;
-  margin: 0;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--chat-bar);
+}
+.city-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--chat-ink-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+/* "Kênh chung" always shows its whole name; the private tab is cut with "…" */
+.city-tab[data-tab='channel'] {
+  flex: none;
+}
+.city-tab[aria-selected='true'] {
+  background: var(--chat-tab-on);
+  color: var(--chat-ink);
+}
+.city-tab__name {
+  min-width: 0;
   overflow: hidden;
-  font-size: var(--fs-md);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.city-panel__head .btn {
-  min-height: 44px;
+.city-tab__badge {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--chat-mine);
+  color: var(--chat-mine-ink);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
 }
-.city-panel__collapse {
+.city-tool {
+  position: relative;
+  flex: none;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text-2);
+  padding: 0;
+  border: 1px solid var(--chat-edge);
+  border-radius: 50%;
+  background: var(--chat-bar);
+  color: var(--chat-ink);
   cursor: pointer;
+}
+.city-tool[aria-expanded='true'] {
+  background: var(--chat-tab-on);
+}
+/* tooltips: the full tab name, "Tùy chọn", "Thu gọn", "Gửi" (AC-13.1, AC-13.7) */
+.city-tip {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  left: 0;
+  max-width: min(320px, 80vw);
+  padding: 4px 10px;
+  border: 1px solid var(--chat-edge);
+  border-radius: var(--r-pill);
+  background: var(--chat-menu);
+  color: var(--chat-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.city-tool .city-tip {
+  left: auto;
+  right: 0;
+}
+:is(.city-tab, .city-tool, .city-send):is(:hover, :focus-visible) .city-tip {
+  opacity: 1;
+}
+/* the "Tùy chọn" menu (AC-13.3) */
+.city-options {
+  position: relative;
+  flex: none;
+}
+.city-menu {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--chat-bar);
+  border-radius: 16px;
+  background: var(--chat-menu);
+  box-shadow: var(--shadow-pop);
+}
+.city-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--chat-ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.city-menu__item:is(:hover, :focus-visible) {
+  background: var(--chat-bar);
 }
 .city-panel__note,
 .city-panel__state {
   margin: 0;
-  padding: 0 var(--sp-4) var(--sp-2);
-  color: var(--text-2);
+  padding: 0 var(--sp-4) var(--sp-1);
+  color: var(--chat-ink-2);
   font-size: var(--fs-xs);
 }
 .city-panel__state {
   font-size: var(--fs-sm);
 }
+/* buttons of the UI kit on the dark panel ("Thử lại", "Đóng") */
+.city-panel .btn {
+  min-height: 44px;
+  border: 1px solid var(--chat-edge);
+  border-radius: var(--r-pill);
+  background: var(--chat-bar);
+  color: var(--chat-ink);
+}
+/* messages (AC-13.4 – AC-13.6) */
 .city-messages {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
   min-height: 60px;
   margin: 0;
-  padding: var(--sp-1) var(--sp-4);
+  padding: var(--sp-2) var(--sp-3);
   overflow-y: auto;
   list-style: none;
   overscroll-behavior: contain;
 }
 .city-message {
   display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.city-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--avatar, var(--chat-avatar-1));
+  color: var(--chat-avatar-ink);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.city-message__body {
+  display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--sp-1) 0;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  max-width: calc(100% - 44px - var(--sp-6));
 }
 .city-message__meta {
   display: flex;
   align-items: baseline;
-  gap: var(--sp-2);
-  color: var(--text-2);
+  gap: 4px;
+  max-width: 100%;
+  padding: 0 var(--sp-2);
+  color: var(--chat-ink-2);
   font-size: var(--fs-xs);
 }
-.city-message__meta strong,
-.city-message__me {
-  color: var(--text);
-}
 .city-message__name {
+  min-width: 0;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--primary-text);
+  color: inherit;
   font: inherit;
-  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.city-message__name {
   cursor: pointer;
 }
+.city-message__meta time {
+  flex: none;
+}
 .city-message__text {
+  max-width: 100%;
+  padding: 10px var(--sp-4);
+  border-radius: 22px;
+  background: var(--chat-bubble);
+  color: var(--chat-ink);
   font-size: var(--fs-sm);
+  line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.city-message--mine {
+  justify-content: flex-end;
+}
+.city-message--mine .city-message__body {
+  align-items: flex-end;
+  max-width: calc(100% - var(--sp-8));
+}
 .city-message--mine .city-message__text {
-  color: var(--text);
+  background: var(--chat-mine);
+  color: var(--chat-mine-ink);
 }
 .city-message--system {
-  color: var(--text-2);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--chat-ink-2);
   font-size: var(--fs-sm);
   font-style: italic;
+  text-align: center;
+}
+.city-message--system .btn {
+  font-style: normal;
 }
 .city-fresh {
   position: absolute;
   left: 50%;
-  bottom: 104px;
+  bottom: 96px;
   min-height: 36px;
   padding: 0 var(--sp-3);
   border: 0;
   border-radius: var(--r-pill);
-  background: var(--primary);
-  color: var(--on-dark);
+  background: var(--chat-mine);
+  color: var(--chat-mine-ink);
   font: inherit;
   font-size: var(--fs-xs);
   font-weight: 700;
   transform: translateX(-50%);
   cursor: pointer;
 }
+/* the input row (AC-13.7): a dark pill, a round "Gửi" with the paper plane, the counter under the field */
 .city-input {
-  padding: var(--sp-2) var(--sp-3) var(--sp-2);
-  border-top: 1px solid var(--border);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
 }
 .city-input__row {
   display: flex;
+  align-items: center;
   gap: var(--sp-2);
 }
 .city-input__field {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 var(--sp-3);
-  border: 1px solid var(--border-input);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
+  height: 48px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--chat-edge);
+  border-radius: var(--r-pill);
+  background: var(--chat-bar);
+  color: var(--chat-ink);
   font: inherit;
   font-size: 16px;
 }
-.city-input__field:focus-visible {
-  outline: 3px solid var(--focus-color);
-  outline-offset: 1px;
+.city-input__field::placeholder {
+  color: var(--chat-ink-2);
+  opacity: 1;
 }
-.city-input__row .btn {
-  min-height: 44px;
-  min-width: 64px;
+/* typing: no focus ring on the field (V26-50) — it brightens a little and shows the caret */
+.city-panel .city-input__field:focus-visible {
+  outline: none;
+  background: var(--chat-bubble);
+}
+.city-input__field:disabled {
+  opacity: 0.55;
+}
+.city-send {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chat-mine);
+  color: var(--chat-mine-ink);
+  cursor: pointer;
+}
+.city-send:disabled {
+  background: var(--chat-bar);
+  color: var(--chat-ink-2);
+  cursor: default;
+}
+.city-send .city-tip {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: auto;
+  right: 0;
 }
 .city-input__meta {
   display: flex;
   justify-content: space-between;
   gap: var(--sp-2);
-  margin-top: 2px;
+  margin-top: 4px;
+  padding: 0 var(--sp-4);
   font-size: var(--fs-xs);
 }
 .city-input__error {
   margin: 0;
-  color: var(--danger-text);
+  color: var(--chat-ink);
+  font-weight: 700;
 }
 .city-input__count {
-  color: var(--text-2);
+  color: var(--chat-ink-2);
   white-space: nowrap;
 }
 
@@ -509,14 +727,7 @@
   margin-top: var(--sp-1);
 }
 
-/* narrow tablets: no room beside the panel at the bottom (019's buttons) — the other button goes to its top */
-@media (min-width: 431px) and (max-width: 559px) {
-  .city-dock:not([data-open='none']) .city-icons {
-    top: var(--city-panel-top);
-    bottom: auto;
-  }
-}
-/* phones: the open panel is full width, 70 % high at the bottom; the other button sits above it */
+/* phones: the open panel is full width, 70 % high at the bottom */
 @media (max-width: 430px) {
   .city-panel {
     top: auto;
@@ -525,24 +736,25 @@
     bottom: 0;
     width: auto;
     height: 70dvh;
-    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    border-radius: 24px 24px 0 0;
   }
-  .city-dock:not([data-open='none']) .city-icons {
-    left: 16px;
-    bottom: calc(70dvh + 8px);
+}
+/* AC-12.3: the dark panel is solid (≥ 95 %, same layout) with reduced transparency, more contrast or forced colours */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .city-layer[data-mode='3d'] .city-panel {
+    background: var(--chat-panel-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
-/* ---------- V26-48, V26-49 (REQ-12): the chat as transparent "water drops" over the 3D city ----------
-   Panels ("Kênh chung", the private chat, the player list and card, the invitation, the waiting line) are a light tint
-   over the blurred map with a bright rim and a faint sheen. Everything readable or pressable on them is a water drop of
-   its own, side by side, never one drop inside another, so panel + drop stays ≤ 70 % at every point: the title, each
-   button, the note, each message bubble, the input field, the counter, each list row. Buttons and chips inside a drop
-   (a list row) are outlines. Floats on the map — the round chat buttons, the floating "Trò chuyện", speech bubbles —
-   are drops of their own (≤ 70 %). Fields and buttons have a dark edge so they stand out whatever is behind
-   (AC-12.2); text on glass is --text / --primary-text only. Lighter drops in a more opaque panel where the browser
-   cannot blur; solid again (≥ 95 %, same layout) with reduced transparency, more contrast or forced colours. The 2D
-   layer, the rules box, the block list, confirmations and the connection banner keep their solid look. */
+/* ---------- V26-48, V26-49 (REQ-12): water drops over the 3D city ----------
+   Since V26-51 the chat panel is the dark surface above; the city dialogs (player list and card, the invitation, the
+   waiting line) still use the light glass below until they turn dark too (T027). Floats on the map — the round chat
+   buttons, the floating "Trò chuyện", speech bubbles — are light water drops (≤ 70 %), the style 019's map buttons share.
+   Lighter drops in a more opaque panel where the browser cannot blur; solid again (≥ 95 %, same layout) with reduced
+   transparency, more contrast or forced colours. The 2D layer, the rules box, the block list, confirmations and the
+   connection banner keep their solid look. */
 .city-layer[data-mode='3d'],
 body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite) {
   --city-panel: var(--glass-panel);
@@ -550,8 +762,7 @@ body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-playe
   --city-float: var(--glass-float);
   --city-sheen: var(--glass-sheen);
 }
-/* the panels */
-.city-layer[data-mode='3d'] :is(.city-panel, .city-float--waiting),
+.city-layer[data-mode='3d'] .city-float--waiting,
 body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite) {
   border: 1px solid var(--glass-rim);
   border-radius: var(--glass-radius);
@@ -568,24 +779,6 @@ body:has(.city-layer[data-mode='3d'])
   > .overlay__scrim {
   background: transparent;
 }
-/* containers on a panel are clear — only their children are drops */
-.city-layer[data-mode='3d'] .city-panel__head {
-  margin: var(--sp-2) var(--sp-2) var(--sp-1);
-  padding: 0;
-  background: none;
-}
-.city-layer[data-mode='3d'] .city-messages {
-  padding: var(--sp-1) var(--sp-2);
-}
-.city-layer[data-mode='3d'] .city-input {
-  margin: var(--sp-1) var(--sp-2) var(--sp-2);
-  padding: 0;
-  border-top: 0;
-  background: none;
-}
-.city-layer[data-mode='3d'] .city-input__meta {
-  margin-top: var(--sp-1);
-}
 body:has(.city-layer[data-mode='3d'])
   .overlay__panel:is(.city-card, .city-players, .city-invite)
   :is(.overlay__head, .overlay__foot) {
@@ -601,16 +794,7 @@ body:has(.city-layer[data-mode='3d']) .overlay__panel.city-card .city-card__body
   padding: 0 0 var(--sp-2);
 }
 /* drops: text */
-.city-layer[data-mode='3d']
-  :is(
-    .city-panel__title,
-    .city-panel__note,
-    .city-panel__state,
-    .city-message,
-    .city-input__count,
-    .city-input__error,
-    .city-float--waiting > span
-  ),
+.city-layer[data-mode='3d'] .city-float--waiting > span,
 body:has(.city-layer[data-mode='3d'])
   .overlay__panel:is(.city-card, .city-players, .city-invite)
   :is(.overlay__title, .overlay__q, .city-list__row, .city-empty, .city-card__body > .city-chip) {
@@ -619,7 +803,6 @@ body:has(.city-layer[data-mode='3d'])
   background-image: linear-gradient(to bottom, var(--city-sheen), transparent 60%);
   color: var(--text);
 }
-.city-layer[data-mode='3d'] .city-panel__title,
 body:has(.city-layer[data-mode='3d'])
   .overlay__panel:is(.city-card, .city-players, .city-invite)
   :is(.overlay__title, .overlay__q) {
@@ -628,36 +811,11 @@ body:has(.city-layer[data-mode='3d'])
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-pill);
 }
-.city-layer[data-mode='3d']
-  :is(
-    .city-panel__note,
-    .city-panel__state,
-    .city-input__count,
-    .city-input__error,
-    .city-float--waiting > span
-  ) {
+.city-layer[data-mode='3d'] .city-float--waiting > span {
   align-self: flex-start;
   margin: 0 var(--sp-2) var(--sp-1);
   padding: 2px var(--sp-3);
   border-radius: var(--r-pill);
-  color: var(--text);
-}
-.city-layer[data-mode='3d'] :is(.city-input__count, .city-input__error) {
-  margin: 0;
-}
-.city-layer[data-mode='3d'] .city-input__error {
-  font-weight: 700;
-}
-/* a message bubble is rounded like the input below it (half its 44 px height) */
-.city-layer[data-mode='3d'] .city-message {
-  margin: var(--sp-1) 0;
-  padding: var(--sp-1) var(--sp-4);
-  border-radius: 22px;
-}
-.city-layer[data-mode='3d'] .city-message--mine {
-  margin-left: var(--sp-6);
-}
-.city-layer[data-mode='3d'] :is(.city-message__meta, .city-message--system) {
   color: var(--text);
 }
 body:has(.city-layer[data-mode='3d'])
@@ -670,44 +828,17 @@ body:has(.city-layer[data-mode='3d'])
 body:has(.city-layer[data-mode='3d']) .overlay__panel.city-card .city-card__body > .city-chip {
   padding: var(--sp-1) var(--sp-3);
 }
-/* drops: fields and buttons on a panel — a dark edge and a bright inner rim */
-.city-layer[data-mode='3d']
-  :is(
-    .city-input__field,
-    .city-panel__head > .btn,
-    .city-panel__collapse,
-    .city-panel__state > .btn,
-    .city-input__row > .btn,
-    .city-fresh,
-    .city-float--waiting > .btn
-  ),
+/* drops: buttons on a dialog — a dark edge and a bright inner rim */
+.city-layer[data-mode='3d'] .city-float--waiting > .btn,
 body:has(.city-layer[data-mode='3d'])
   .overlay__panel:is(.city-card, .city-players, .city-invite)
   :is(.overlay__head > button, .overlay__foot > .btn, .city-card__body .btn) {
   border: 1px solid var(--glass-edge);
+  border-radius: var(--r-pill);
   background-color: var(--city-drop);
   background-image: linear-gradient(to bottom, var(--city-sheen), transparent 60%);
   box-shadow: inset 0 1px 0 var(--glass-rim);
   color: var(--text);
-}
-.city-layer[data-mode='3d'] :is(.city-panel__collapse, .city-fresh),
-.city-layer[data-mode='3d'] :is(.city-panel__head, .city-input__row, .city-float--waiting) > .btn,
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel:is(.city-card, .city-players, .city-invite)
-  :is(.overlay__head > button, .overlay__foot > .btn, .city-card__body .btn) {
-  border-radius: var(--r-pill);
-}
-.city-layer[data-mode='3d'] .city-input__field {
-  border-radius: var(--r-pill);
-}
-/* typing: no focus outline on the glass field — it brightens a little and shows the caret (V26-50) */
-.city-layer[data-mode='3d'] .city-input__field:focus-visible {
-  outline: none;
-  background-image: linear-gradient(var(--city-sheen), var(--city-sheen));
-}
-.city-layer[data-mode='3d'] .city-input__field::placeholder {
-  color: var(--text);
-  opacity: 0.8;
 }
 
 /* V26-50 (owner follow-up): thin, compact scrollbars in the chat — the message lists, the rules, "Người chơi online" and
@@ -773,16 +904,13 @@ body:has(.city-layer[data-mode='3d'])
   }
 }
 /* the main action keeps its emphasis as a thicker primary edge, not a solid fill */
-.city-layer[data-mode='3d'] .btn--primary,
+.city-layer[data-mode='3d'] .city-float--waiting .btn--primary,
 body:has(.city-layer[data-mode='3d'])
   .overlay__panel:is(.city-card, .city-players, .city-invite)
   .btn--primary {
   border: 2px solid var(--primary);
   color: var(--primary-text);
   font-weight: 700;
-}
-.city-layer[data-mode='3d'] .city-fresh {
-  color: var(--primary-text);
 }
 /* outlines inside a drop (a list row): no fill of their own */
 body:has(.city-layer[data-mode='3d'])
@@ -852,8 +980,7 @@ body:has(.city-layer[data-mode='3d']) .overlay__panel.city-players .city-list__r
     --city-float: var(--glass-solid);
     --city-sheen: transparent;
   }
-  .city-layer[data-mode='3d']
-    :is(.city-panel, .city-float--waiting, .city-round, .city-tag__chat, .city-bubble),
+  .city-layer[data-mode='3d'] :is(.city-float--waiting, .city-round, .city-tag__chat, .city-bubble),
   body:has(.city-layer[data-mode='3d'])
     .overlay__panel:is(.city-card, .city-players, .city-invite) {
     -webkit-backdrop-filter: none;

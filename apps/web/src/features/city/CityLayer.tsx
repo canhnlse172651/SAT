@@ -25,7 +25,7 @@ import type { OthersView, VillageHandle } from '../village/city-scene';
 import type { ItemId } from '../village/village-items';
 import { connectCity, type CityConnection } from './city-client';
 import { useCityStore, type OtherPlayer } from './city-store';
-import { ChannelPanel, ChatIcon, PrivateChatPanel } from './CityPanels';
+import { ChatIcon, ChatPanel } from './CityPanels';
 import {
   BlockedSheet,
   ConnectionBanner,
@@ -377,11 +377,11 @@ export function CityLayer({
       />
       <div className="city-dock" data-open={open}>
         {channelReady && (
-          <ChannelPanel canSend={canSend} onBlock={(id, name) => setConfirmBlock({ id, name })} />
+          <ChatPanel canSend={canSend} onBlock={(id, name) => setConfirmBlock({ id, name })} />
         )}
-        <PrivateChatPanel canSend={canSend} onBlock={(id, name) => setConfirmBlock({ id, name })} />
+        {/* V26-51 (AC-13.8): no round chat button while the panel is open — its tabs take their place */}
         <div className="city-icons">
-          {channelReady && !channelOpen && (
+          {channelReady && open === 'none' && (
             <ChatIcon
               kind="channel"
               label={CITY_TEXT.channel}
@@ -389,7 +389,7 @@ export function CityLayer({
               onOpen={() => setChannelOpen(true)}
             />
           )}
-          {chat && !chatOpen && (
+          {chat && open === 'none' && (
             <ChatIcon
               kind="chat"
               label={CITY_TEXT.chatWith(chat.with.name)}

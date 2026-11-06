@@ -12,13 +12,15 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
 import { Button, ConfirmDialog, Icon } from '../../components';
+import { avatarLetter, avatarTone } from './avatar';
 import { useCityStore } from './city-store';
 
-/** The panels' fold button (AC-4.1, AC-7.9). */
+/** The panel's fold button (AC-4.12, AC-7.9, AC-13.1). */
 const FOLD = 'Thu gọn';
 
 /** The device clock (rate-limit countdowns, "today"); read outside render. */
@@ -32,7 +34,10 @@ function messageTime(at: string, offset: number): string {
   return d < today ? `${formatVnDate(d).slice(0, 5)} ${time}` : time;
 }
 
-/** One message input (REQ-5): 200 visible characters, counter, "Gửi" off when blank, Enter sends; text kept on failure. */
+/**
+ * One message input (REQ-5, AC-13.7): a dark pill field, a round icon-only "Gửi" (paper plane) beside it, the counter
+ * under it; 200 visible characters, "Gửi" off when blank, Enter sends; text kept on failure.
+ */
 export function ChatInput({
   id,
   label,
@@ -40,6 +45,7 @@ export function ChatInput({
   onSend,
   where,
   autoFocus,
+  closed,
 }: {
   id: string;
   label: string;
@@ -47,6 +53,8 @@ export function ChatInput({
   onSend: (text: string) => Promise<boolean>;
   where: 'channel' | 'chat';
   autoFocus?: boolean;
+  /** The chat is over (the other left — AC-7.6): the field is off too. */
+  closed?: boolean;
 }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -72,7 +80,7 @@ export function ChatInput({
   const blank = text.trim().length === 0;
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
-    if (blank || disabled || busy) return;
+    if (blank || disabled || closed || busy) return;
     setBusy(true);
     const ok = await onSend(text);
     setBusy(false);
@@ -97,11 +105,20 @@ export function ChatInput({
           placeholder={CITY_TEXT.placeholder}
           value={text}
           autoComplete="off"
+          disabled={closed}
           onChange={(e) => setText(clampVisible(e.target.value, CITY_MESSAGE_MAX))}
         />
-        <Button type="submit" size="sm" disabled={blank || disabled || busy}>
-          {CITY_TEXT.send}
-        </Button>
+        <button
+          type="submit"
+          className="city-send"
+          aria-label={CITY_TEXT.send}
+          disabled={blank || disabled || closed || busy}
+        >
+          <Icon name="send" size={20} />
+          <span className="city-tip" aria-hidden="true">
+            {CITY_TEXT.send}
+          </span>
+        </button>
       </div>
       <div className="city-input__meta">
         {line ? (
@@ -207,74 +224,154 @@ const escapeFolds = (fold: () => void) => (e: KeyboardEvent<HTMLElement>) => {
   fold();
 };
 
-/** Moves the focus to a panel's title when it opens from its round button (AC-4.11, AC-7.10). */
-function useTitleFocus(open: boolean, startOf: string | null = null) {
-  const title = useRef<HTMLHeadingElement>(null);
-  // the private chat's first opening is its start: the input keeps the focus (AC-7.1)
-  const started = useRef<string | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    if (startOf !== null && started.current !== startOf) {
-      started.current = startOf;
-      return;
-    }
-    title.current?.focus();
-  }, [open, startOf]);
-  return title;
+/** "Tùy chọn" (AC-13.1, AC-13.3) and the panel's name for screen readers. */
+const OPTIONS = 'Tùy chọn';
+const PANEL = 'Bảng chat';
+
+type Tab = 'channel' | 'chat';
+
+/** A letter avatar (AC-13.6): skipped by screen readers — the name is read. */
+function Avatar({ id, name }: { id: string; name: string }) {
+  return (
+    <span
+      className="city-avatar"
+      aria-hidden="true"
+      style={{ '--avatar': `var(--chat-avatar-${avatarTone(id)})` } as CSSProperties}
+    >
+      {avatarLetter(name)}
+    </span>
+  );
 }
 
 /**
- * "Kênh chung" (REQ-4): the panel, opened from its round button (V26-49). It stays mounted while folded so the text
- * being typed is kept (AC-4.12); the round button is drawn by the dock.
+ * One message of the chat panel (AC-13.4, AC-13.5): others on the left — avatar, "{Họ tên} · {giờ}" above a grey
+ * bubble (in "Kênh chung" the name opens "Chặn", AC-8.3); own on the right — the time above a green bubble, "Bạn" read by
+ * screen readers only.
  */
-export function ChannelPanel({
+function Message({
+  id,
+  mine,
+  userId,
+  name,
+  at,
+  text,
+  offset,
+  onName,
+}: {
+  id?: string;
+  mine: boolean;
+  userId: string;
+  name: string;
+  at: string;
+  text: string;
+  offset: number;
+  onName?: () => void;
+}) {
+  const time = <time dateTime={at}>{messageTime(at, offset)}</time>;
+  if (mine)
+    return (
+      <li className="city-message city-message--mine" data-message={id}>
+        <div className="city-message__body">
+          <span className="city-message__meta">
+            <span className="sr-only">{CITY_TEXT.you}</span>
+            {time}
+          </span>
+          <span className="city-message__text">{text}</span>
+        </div>
+      </li>
+    );
+  return (
+    <li className="city-message" data-message={id}>
+      <Avatar id={userId} name={name} />
+      <div className="city-message__body">
+        <span className="city-message__meta">
+          {onName ? (
+            <button
+              type="button"
+              className="city-message__name"
+              title={`${CITY_TEXT.block} ${name}`}
+              onClick={onName}
+            >
+              {name}
+            </button>
+          ) : (
+            <span className="city-message__name">{name}</span>
+          )}
+          <span aria-hidden="true">·</span>
+          {time}
+        </span>
+        <span className="city-message__text">{text}</span>
+      </div>
+    </li>
+  );
+}
+
+/** A tab of the chat panel (AC-13.1, AC-11.1): its full name and badge count are read; the tooltip shows the full name. */
+function TabButton({
+  kind,
+  label,
+  count,
+  selected,
+  onSelect,
+}: {
+  kind: Tab;
+  label: string;
+  count: number;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const shown = count > 99 ? CITY_TEXT.many : String(count);
+  return (
+    <button
+      type="button"
+      role="tab"
+      id={`city-tab-${kind}`}
+      data-tab={kind}
+      className="city-tab"
+      aria-selected={selected}
+      aria-controls={`city-tabpanel-${kind}`}
+      aria-label={count > 0 ? `${label}, ${shown} tin nhắn mới` : label}
+      tabIndex={selected ? 0 : -1}
+      onClick={onSelect}
+    >
+      <span className="city-tab__name">{label}</span>
+      {count > 0 && (
+        <span className="city-tab__badge" aria-hidden="true">
+          {shown}
+        </span>
+      )}
+      <span className="city-tip" aria-hidden="true">
+        {label}
+      </span>
+    </button>
+  );
+}
+
+/** The "Kênh chung" tab's content (REQ-4): note line, messages, input — mounted while hidden (draft kept). */
+function ChannelBody({
+  shown,
   canSend,
   onBlock,
 }: {
+  shown: boolean;
   canSend: boolean;
   onBlock: (id: string, name: string) => void;
 }) {
-  const open = useCityStore((s) => s.channelOpen);
   const status = useCityStore((s) => s.channelStatus);
   const messages = useCityStore((s) => s.messages);
   const me = useCityStore((s) => s.me);
   const offset = useCityStore((s) => s.offset);
-  const setOpen = useCityStore((s) => s.setChannelOpen);
   const send = useCityStore((s) => s.sendChannel);
   const load = useCityStore((s) => s.loadChannel);
-  const setBlockedOpen = useCityStore((s) => s.setBlockedOpen);
-  const { list, onScroll, fresh, toEnd } = useStickyList(messages.length, open);
-  const title = useTitleFocus(open);
-  const fold = () => {
-    setOpen(false);
-    focusChatIcon('channel');
-  };
-
+  const { list, onScroll, fresh, toEnd } = useStickyList(messages.length, shown);
   return (
-    <section
-      className="city-panel city-panel--channel"
-      aria-label={CITY_TEXT.channel}
-      hidden={!open}
-      onKeyDown={escapeFolds(fold)}
+    <div
+      role="tabpanel"
+      id="city-tabpanel-channel"
+      aria-labelledby="city-tab-channel"
+      className="city-tabpanel city-panel--channel"
+      hidden={!shown}
     >
-      <header className="city-panel__head">
-        <h2 ref={title} className="city-panel__title" tabIndex={-1}>
-          {CITY_TEXT.channel}
-        </h2>
-        <Button size="sm" variant="ghost" onClick={() => setBlockedOpen(true)}>
-          {CITY_TEXT.blockedList}
-        </Button>
-        <button
-          type="button"
-          className="city-panel__collapse"
-          aria-expanded="true"
-          aria-label={`${FOLD} ${CITY_TEXT.channel}`}
-          title={FOLD}
-          onClick={fold}
-        >
-          <Icon name="down" size={18} />
-        </button>
-      </header>
       <p className="city-panel__note">{CITY_TEXT.channelKept}</p>
       {status === 'error' ? (
         <p className="city-panel__state" role="alert">
@@ -288,28 +385,17 @@ export function ChannelPanel({
       ) : null}
       <ol ref={list} className="city-messages" onScroll={onScroll} aria-label="Tin nhắn Kênh chung">
         {messages.map((m) => (
-          <li
+          <Message
             key={m.id}
-            className={m.userId === me ? 'city-message city-message--mine' : 'city-message'}
-            data-message={m.id}
-          >
-            <span className="city-message__meta">
-              {m.userId === me ? (
-                <strong className="city-message__me">{CITY_TEXT.you}</strong>
-              ) : (
-                <button
-                  type="button"
-                  className="city-message__name"
-                  title={`${CITY_TEXT.block} ${m.name}`}
-                  onClick={() => onBlock(m.userId, m.name)}
-                >
-                  {m.name}
-                </button>
-              )}
-              <time dateTime={m.at}>{messageTime(m.at, offset)}</time>
-            </span>
-            <span className="city-message__text">{m.text}</span>
-          </li>
+            id={m.id}
+            mine={m.userId === me}
+            userId={m.userId}
+            name={m.name}
+            at={m.at}
+            text={m.text}
+            offset={offset}
+            onName={() => onBlock(m.userId, m.name)}
+          />
         ))}
       </ol>
       {fresh && (
@@ -324,87 +410,50 @@ export function ChannelPanel({
         disabled={!canSend}
         onSend={send}
       />
-    </section>
+    </div>
   );
 }
 
 /**
- * "Trò chuyện với {Tên}" (REQ-7): opens for both HVs when the chat starts (focus on the input, AC-7.1), folds to its
- * round button with "Thu gọn" / Esc and reopens from it (AC-7.9, AC-7.10) — mounted while folded (draft kept).
+ * The "Trò chuyện với {Tên}" tab's content (REQ-7): the input takes the focus when the chat starts (AC-7.1); after the
+ * other left, "{Tên} đã rời cuộc trò chuyện." with "Đóng" right under it, the input off (AC-7.6).
  */
-export function PrivateChatPanel({
-  canSend,
-  onBlock,
-}: {
-  canSend: boolean;
-  onBlock: (id: string, name: string) => void;
-}) {
+function ChatBody({ shown, canSend }: { shown: boolean; canSend: boolean }) {
   const chat = useCityStore((s) => s.chat);
-  const open = useCityStore((s) => s.chatOpen);
-  const setOpen = useCityStore((s) => s.setChatOpen);
   const offset = useCityStore((s) => s.offset);
   const send = useCityStore((s) => s.sendChat);
-  const end = useCityStore((s) => s.endChat);
   const close = useCityStore((s) => s.closeChat);
-  const [confirm, setConfirm] = useState(false);
-  const { list, onScroll, fresh, toEnd } = useStickyList(chat?.lines.length ?? 0, open);
-  const title = useTitleFocus(open, chat?.id ?? null);
+  const { list, onScroll, fresh, toEnd } = useStickyList(chat?.lines.length ?? 0, shown);
   if (!chat) return null;
   const name = CITY_TEXT.chatWith(chat.with.name);
-  const fold = () => {
-    setOpen(false);
-    focusChatIcon('chat');
-  };
-
   return (
-    <section
-      className="city-panel city-panel--chat"
-      aria-label={name}
+    <div
+      role="tabpanel"
+      id="city-tabpanel-chat"
+      aria-labelledby="city-tab-chat"
+      className="city-tabpanel city-panel--chat"
       data-chat={chat.with.id}
-      hidden={!open}
-      onKeyDown={escapeFolds(fold)}
+      hidden={!shown}
     >
-      <header className="city-panel__head">
-        <h2 ref={title} className="city-panel__title" tabIndex={-1}>
-          {name}
-        </h2>
-        {!chat.ended && (
-          <Button size="sm" variant="ghost" onClick={() => onBlock(chat.with.id, chat.with.name)}>
-            {CITY_TEXT.block}
-          </Button>
-        )}
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => (chat.ended ? close() : setConfirm(true))}
-        >
-          {chat.ended ? CITY_TEXT.close : CITY_TEXT.end}
-        </Button>
-        <button
-          type="button"
-          className="city-panel__collapse"
-          aria-expanded="true"
-          aria-label={`${FOLD} ${name}`}
-          title={FOLD}
-          onClick={fold}
-        >
-          <Icon name="down" size={18} />
-        </button>
-      </header>
       <p className="city-panel__note">{CITY_TEXT.notKept}</p>
       <ol ref={list} className="city-messages" onScroll={onScroll} aria-label={name}>
         {chat.lines.map((l) => (
-          <li key={l.key} className={l.mine ? 'city-message city-message--mine' : 'city-message'}>
-            <span className="city-message__meta">
-              <strong>{l.name}</strong>
-              <time dateTime={l.at}>{messageTime(l.at, offset)}</time>
-            </span>
-            <span className="city-message__text">{l.text}</span>
-          </li>
+          <Message
+            key={l.key}
+            mine={l.mine}
+            userId={l.from}
+            name={chat.with.name}
+            at={l.at}
+            text={l.text}
+            offset={offset}
+          />
         ))}
         {chat.ended && (
           <li className="city-message city-message--system">
             {CITY_TEXT.leftChat(chat.with.name)}
+            <Button size="sm" variant="outline" onClick={close}>
+              {CITY_TEXT.close}
+            </Button>
           </li>
         )}
       </ol>
@@ -418,22 +467,240 @@ export function PrivateChatPanel({
         label={name}
         where="chat"
         autoFocus
-        disabled={!canSend || chat.ended}
+        disabled={!canSend}
+        closed={chat.ended}
         onSend={send}
       />
-      <ConfirmDialog
-        open={confirm}
-        title={CITY_TEXT.end}
-        message={CITY_TEXT.endConfirm(chat.with.name)}
-        confirmLabel={CITY_TEXT.end}
-        cancelLabel={CITY_TEXT.stay}
-        tone="danger"
-        onConfirm={() => {
-          setConfirm(false);
-          void end();
-        }}
-        onCancel={() => setConfirm(false)}
-      />
+    </div>
+  );
+}
+
+/** Swallows the click that follows a press which only closed the "Tùy chọn" menu (AC-13.3). */
+function swallowNextClick() {
+  const stop = (e: Event) => {
+    e.stopPropagation();
+    e.preventDefault();
+    done();
+  };
+  const done = () => {
+    window.removeEventListener('click', stop, true);
+    window.clearTimeout(timer);
+  };
+  const timer = window.setTimeout(done, 700);
+  window.addEventListener('click', stop, true);
+}
+
+/**
+ * The chat panel (V26-51, REQ-13): one panel with a tab bar — "Kênh chung" and, while a private chat exists, "Trò chuyện
+ * với {Tên}" — round "Tùy chọn" and "Thu gọn" buttons, the selected tab's content (both stay mounted, drafts kept). The
+ * selected tab is the store's `channelOpen` / `chatOpen`; folded = neither. Opening from a round button or switching
+ * tabs puts the focus on the selected tab (AC-4.11, AC-7.10, AC-13.2); the start of a private chat puts it in its input
+ * (AC-7.1). "Thu gọn" / Esc fold to the round buttons (AC-4.12, AC-7.9); Esc in the menu only closes the menu.
+ */
+export function ChatPanel({
+  canSend,
+  onBlock,
+}: {
+  canSend: boolean;
+  onBlock: (id: string, name: string) => void;
+}) {
+  const channelOpen = useCityStore((s) => s.channelOpen);
+  const chatOpen = useCityStore((s) => s.chatOpen);
+  const chat = useCityStore((s) => s.chat);
+  const unread = useCityStore((s) => s.unread);
+  const chatUnread = useCityStore((s) => s.chatUnread);
+  const setChannelOpen = useCityStore((s) => s.setChannelOpen);
+  const setChatOpen = useCityStore((s) => s.setChatOpen);
+  const setBlockedOpen = useCityStore((s) => s.setBlockedOpen);
+  const end = useCityStore((s) => s.endChat);
+  const tab: Tab | null = channelOpen ? 'channel' : chatOpen && chat ? 'chat' : null;
+  const chatId = chat?.id ?? null;
+  const [menu, setMenu] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const tabs = useRef<HTMLDivElement>(null);
+  const optionsButton = useRef<HTMLButtonElement>(null);
+  const menuList = useRef<HTMLUListElement>(null);
+
+  // the focus follows the selected tab, except at the start of a private chat (its input has it)
+  const shownTab = useRef<Tab | null>(tab);
+  const started = useRef<string | null>(null);
+  useEffect(() => {
+    if (tab === shownTab.current) return;
+    shownTab.current = tab;
+    setMenu(false);
+    if (!tab) return;
+    if (tab === 'chat' && chatId && started.current !== chatId) {
+      started.current = chatId;
+      return;
+    }
+    tabs.current?.querySelector<HTMLButtonElement>(`[data-tab="${tab}"]`)?.focus();
+  }, [tab, chatId]);
+
+  // the menu: focus on its first item; a press outside only closes it (AC-13.3)
+  useEffect(() => {
+    if (!menu) return;
+    menuList.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node | null;
+      if (!t || menuList.current?.contains(t) || optionsButton.current?.contains(t)) return;
+      e.stopPropagation();
+      e.preventDefault();
+      swallowNextClick();
+      setMenu(false);
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  }, [menu]);
+
+  const select = (t: Tab) => (t === 'channel' ? setChannelOpen(true) : setChatOpen(true));
+  const fold = () => {
+    setMenu(false);
+    if (tab === 'chat') setChatOpen(false);
+    else setChannelOpen(false);
+    if (tab) focusChatIcon(tab);
+  };
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const order: Tab[] = chat ? ['channel', 'chat'] : ['channel'];
+    const at = tab ? order.indexOf(tab) : 0;
+    const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
+    let next: number;
+    if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = order.length - 1;
+    else if (step[e.key] !== undefined)
+      next = (at + (step[e.key] ?? 0) + order.length) % order.length;
+    else return;
+    e.preventDefault();
+    const t = order[next];
+    if (t && t !== tab) select(t);
+  };
+  const items =
+    tab === 'chat' && chat
+      ? [
+          { label: CITY_TEXT.block, act: () => onBlock(chat.with.id, chat.with.name) },
+          ...(chat.ended ? [] : [{ label: CITY_TEXT.end, act: () => setConfirm(true) }]),
+        ]
+      : [{ label: CITY_TEXT.blockedList, act: () => setBlockedOpen(true) }];
+  const onMenuKey = (e: KeyboardEvent<HTMLUListElement>) => {
+    const all = [
+      ...(menuList.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []),
+    ];
+    const now = all.indexOf(document.activeElement as HTMLButtonElement);
+    const go = (i: number) => {
+      e.preventDefault();
+      all[(i + all.length) % all.length]?.focus();
+    };
+    if (e.key === 'ArrowDown') go(now + 1);
+    else if (e.key === 'ArrowUp') go(now - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(all.length - 1);
+    else if (e.key === 'Escape') {
+      e.preventDefault();
+      setMenu(false);
+      optionsButton.current?.focus();
+    } else if (e.key === 'Tab') setMenu(false);
+  };
+
+  return (
+    <section
+      className="city-panel"
+      aria-label={PANEL}
+      data-tab={tab ?? undefined}
+      hidden={!tab}
+      onKeyDown={escapeFolds(fold)}
+    >
+      <header className="city-panel__head">
+        <div
+          ref={tabs}
+          className="city-tabs"
+          role="tablist"
+          aria-label={PANEL}
+          onKeyDown={onTabKey}
+        >
+          <TabButton
+            kind="channel"
+            label={CITY_TEXT.channel}
+            count={tab === 'channel' ? 0 : unread}
+            selected={tab === 'channel'}
+            onSelect={() => select('channel')}
+          />
+          {chat && (
+            <TabButton
+              kind="chat"
+              label={CITY_TEXT.chatWith(chat.with.name)}
+              count={tab === 'chat' ? 0 : chatUnread}
+              selected={tab === 'chat'}
+              onSelect={() => select('chat')}
+            />
+          )}
+        </div>
+        <div className="city-options">
+          <button
+            ref={optionsButton}
+            type="button"
+            className="city-tool"
+            aria-label={OPTIONS}
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            aria-controls={menu ? 'city-options-menu' : undefined}
+            onClick={() => setMenu((m) => !m)}
+          >
+            <Icon name="more" size={22} />
+            <span className="city-tip" aria-hidden="true">
+              {OPTIONS}
+            </span>
+          </button>
+          {menu && (
+            <ul
+              ref={menuList}
+              id="city-options-menu"
+              className="city-menu"
+              role="menu"
+              aria-label={OPTIONS}
+              onKeyDown={onMenuKey}
+            >
+              {items.map((it) => (
+                <li key={it.label} role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    tabIndex={-1}
+                    className="city-menu__item"
+                    onClick={() => {
+                      setMenu(false);
+                      it.act();
+                    }}
+                  >
+                    {it.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <button type="button" className="city-tool" aria-label={FOLD} onClick={fold}>
+          <Icon name="down" size={22} />
+          <span className="city-tip" aria-hidden="true">
+            {FOLD}
+          </span>
+        </button>
+      </header>
+      <ChannelBody shown={tab === 'channel'} canSend={canSend} onBlock={onBlock} />
+      <ChatBody shown={tab === 'chat'} canSend={canSend} />
+      {chat && (
+        <ConfirmDialog
+          open={confirm}
+          title={CITY_TEXT.end}
+          message={CITY_TEXT.endConfirm(chat.with.name)}
+          confirmLabel={CITY_TEXT.end}
+          cancelLabel={CITY_TEXT.stay}
+          tone="danger"
+          onConfirm={() => {
+            setConfirm(false);
+            void end();
+          }}
+          onCancel={() => setConfirm(false)}
+        />
+      )}
     </section>
   );
 }

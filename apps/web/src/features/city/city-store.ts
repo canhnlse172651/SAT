@@ -291,7 +291,7 @@ export const useCityStore = create<CityState>()((set, get) => {
           return;
         }
         case 'chatOpen':
-          // AC-7.1, AC-7.12: the private chat opens; "Kênh chung" folds to its round button
+          // AC-7.1, AC-7.12: the panel opens on the new "Trò chuyện với {Tên}" tab (never a second panel)
           set({
             chat: { id: e.chatId, with: e.with, lines: [], ended: false },
             chatOpen: true,
@@ -463,12 +463,23 @@ export const useCityStore = create<CityState>()((set, get) => {
 
     async endChat() {
       const { cid } = get();
-      set({ chat: null, chatOpen: false, chatUnread: 0 });
+      // AC-7.6 (V26-51): the private tab goes; an open panel stays open on "Kênh chung"
+      set((s) => ({
+        chat: null,
+        chatOpen: false,
+        chatUnread: 0,
+        ...(s.chatOpen ? { channelOpen: true, unread: 0 } : {}),
+      }));
       if (cid) await post('/city/chat/end', { cid }).catch(() => undefined);
     },
 
     closeChat() {
-      set({ chat: null, chatOpen: false, chatUnread: 0 });
+      set((s) => ({
+        chat: null,
+        chatOpen: false,
+        chatUnread: 0,
+        ...(s.chatOpen ? { channelOpen: true, unread: 0 } : {}),
+      }));
     },
 
     async block(id, name) {
@@ -482,6 +493,8 @@ export const useCityStore = create<CityState>()((set, get) => {
           chat: s.chat?.with.id === id ? null : s.chat,
           chatOpen: s.chat?.with.id === id ? false : s.chatOpen,
           chatUnread: s.chat?.with.id === id ? 0 : s.chatUnread,
+          // AC-8.6 as AC-7.6: blocking the partner while its tab is shown leaves the panel on "Kênh chung"
+          ...(s.chat?.with.id === id && s.chatOpen ? { channelOpen: true, unread: 0 } : {}),
           incoming: s.incoming?.from.id === id ? null : s.incoming,
           outgoing: s.outgoing?.to === id ? null : s.outgoing,
         }));
