@@ -208,15 +208,16 @@
   /* 020 V26-51 (the owner's picture): the chat panel as a dark, smoky olive surface — the tab bar and input as faint
      light pills, the selected tab a darker pill, others' bubbles grey with white text, own bubbles bright green with
      dark text, letter avatars on pale tones; solid in 2D and under the accessibility settings */
-  --chat-panel: rgb(28 32 22 / 0.86);
+  --chat-panel: rgb(28 32 22 / 0.7);
   --chat-panel-solid: rgb(28 32 22 / 0.97);
-  --chat-bar: rgb(255 255 255 / 0.1);
+  /* V26-52: lighter frames with a light blur — the map stays recognisable; secondary text near-white, edges lighter */
+  --chat-blur: 4px;
+  --chat-bar: rgb(255 255 255 / 0.08);
   --chat-tab-on: rgb(8 10 6 / 0.72);
-  --chat-bubble: rgb(255 255 255 / 0.13);
-  --chat-menu: rgb(40 45 33 / 0.97);
-  --chat-edge: rgb(255 255 255 / 0.42);
+  --chat-bubble: rgb(255 255 255 / 0.12);
+  --chat-edge: rgb(255 255 255 / 0.55);
   --chat-ink: #ffffff;
-  --chat-ink-2: #cfd4c6;
+  --chat-ink-2: #f6f8f2;
   --chat-mine: #c4e78f;
   --chat-mine-ink: #1b2610;
   --chat-avatar-ink: #1f2a1a;

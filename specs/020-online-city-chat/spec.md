@@ -2,7 +2,7 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: tasked
+status: implementing
 branch: feat/020-online-city-chat
 created: 2026-11-05
 updated: 2026-11-06

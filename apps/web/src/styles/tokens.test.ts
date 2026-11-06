@@ -386,10 +386,16 @@ describe('020 dark chat panel (V26-51: the owner picture — dark smoky panel, t
     token('--city-sky') ?? '',
   ];
 
-  it('[020:AC-12.1][020:AC-12.3][020:AC-12.6] the panel is a dark tint 80 – 90 % opaque, ≥ 95 % when solid (2D, accessibility settings)', () => {
+  it('[020:AC-12.1][020:AC-12.3][020:AC-12.6] the panel is a dark tint 65 – 75 % opaque with a light 2 – 6 px blur (V26-52), ≥ 95 % when solid (2D, accessibility settings)', () => {
     const panel = parse('--chat-panel');
-    expect(panel[3]).toBeGreaterThanOrEqual(0.8);
-    expect(panel[3]).toBeLessThanOrEqual(0.9);
+    expect(panel[3]).toBeGreaterThanOrEqual(0.65);
+    expect(panel[3]).toBeLessThanOrEqual(0.75);
+    const blur = /^(\d+(?:\.\d+)?)px$/.exec(token('--chat-blur') ?? '');
+    expect(blur, '--chat-blur is a px length').not.toBeNull();
+    expect(Number(blur?.[1])).toBeGreaterThanOrEqual(2);
+    expect(Number(blur?.[1])).toBeLessThanOrEqual(6);
+    // the "Tùy chọn" menu takes the panel's own surface (V26-52)
+    expect(token('--chat-menu')).toBeUndefined();
     expect(contrast(hex(panel[0], panel[1], panel[2]), '#000000')).toBeLessThan(1.5);
     expect(parse('--chat-panel-solid')[3]).toBeGreaterThanOrEqual(0.95);
   });
@@ -409,21 +415,34 @@ describe('020 dark chat panel (V26-51: the owner picture — dark smoky panel, t
         for (const t of [ink, ink2])
           expect(contrast(t, bar), `${t} on the bar, ${where}`).toBeGreaterThanOrEqual(4.5);
         // the selected tab, a darker pill on the bar
-        expect(contrast(ink, over(parse('--chat-tab-on'), bar)), `selected tab, ${where}`).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrast(ink, over(parse('--chat-tab-on'), bar)),
+          `selected tab, ${where}`,
+        ).toBeGreaterThanOrEqual(4.5);
         // others' bubbles: white text on grey
-        expect(contrast(ink, over(parse('--chat-bubble'), surface)), `bubble, ${where}`).toBeGreaterThanOrEqual(4.5);
-        // the "Tùy chọn" menu
-        expect(contrast(ink, over(parse('--chat-menu'), surface)), `menu, ${where}`).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrast(ink, over(parse('--chat-bubble'), surface)),
+          `bubble, ${where}`,
+        ).toBeGreaterThanOrEqual(4.5);
+        // the "Tùy chọn" menu: the panel's surface again, over the panel
+        expect(contrast(ink, over(parse(p), surface)), `menu, ${where}`).toBeGreaterThanOrEqual(
+          4.5,
+        );
         // the input and the round buttons stand out from the panel by their edge
         expect(
           Math.max(contrast(over(parse('--chat-edge'), surface), surface), contrast(bar, surface)),
           `edge, ${where}`,
         ).toBeGreaterThanOrEqual(3);
         // the green own bubble and the round "Gửi" stand out by their fill
-        expect(contrast(solidHex('--chat-mine'), surface), `green, ${where}`).toBeGreaterThanOrEqual(3);
+        expect(
+          contrast(solidHex('--chat-mine'), surface),
+          `green, ${where}`,
+        ).toBeGreaterThanOrEqual(3);
       }
     // dark text (and the plane icon) on the green own bubble / "Gửi"
-    expect(contrast(token('--chat-mine-ink') ?? '', solidHex('--chat-mine'))).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(token('--chat-mine-ink') ?? '', solidHex('--chat-mine')),
+    ).toBeGreaterThanOrEqual(4.5);
     expect(parse('--chat-mine')[3]).toBe(1);
   });
 
