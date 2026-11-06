@@ -186,6 +186,10 @@ export function VillageMap({
                 }),
               );
               lifts.current = lift;
+              // the bar's pills are see-through: a name that slides up into the bar's band is hidden there, as the
+              // opaque bar used to cover it (it shows again below the bar; keyboard focus reveals the building)
+              // (the bar's 8 px bottom padding is clear of its pills: a name may reach into it)
+              const barBottom = live.current.insets.top - 8;
               for (const [id, a] of Object.entries(anchors) as [ItemId, Anchor][]) {
                 const label = labels.current.get(id);
                 if (!label) continue;
@@ -194,6 +198,7 @@ export function VillageMap({
                 label.style.setProperty('--lift', `${up}px`);
                 label.style.zIndex = String(1000 - up);
                 label.toggleAttribute('data-raised', up > 0);
+                label.toggleAttribute('data-under-bar', a.y - up - nameSize(id).h < barBottom);
               }
               qa.current.view = v;
               writeQa();

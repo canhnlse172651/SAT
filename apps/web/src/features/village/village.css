@@ -195,6 +195,12 @@
 .village-label[data-raised] .village-label__stem {
   display: block;
 }
+/* a name that slides up into the bar's band is hidden there — the bar's dark pills are see-through, so it would show cut
+   behind them; it comes back below the bar, and keyboard focus (which reveals the building) shows it at once */
+.village-label[data-under-bar]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
 .village-label:hover,
 .village-label:focus-visible {
   border-color: var(--city-glow);
