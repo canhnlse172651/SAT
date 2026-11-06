@@ -344,9 +344,10 @@
 }
 
 /* V26-49 (REQ-16): the four round map buttons and the "Chỉ đường" menu as transparent water drops over the 3D map, the
-   same style as 020's chat — a float tint (≤ 70 % with its sheen) over the blurred map, a dark edge so they stand out on
-   any colour (AC-16.2), a bright inner rim; text and icons in --text. Solid (≥ 95 %, same layout) with reduced
-   transparency, more contrast or forced colours (AC-16.3). */
+   same style as 020's chat — a float tint (≤ 70 % with its sheen) over the blurred map, a bright inner rim; text and
+   icons in --text. The buttons keep a dark edge so they stand out on any colour (AC-16.2); the menu's outer edge is a thin
+   light grey line, no dark border (V26-50, AC-16.5) — its rows, soft shadow and rim make it out. Solid (≥ 95 %, same
+   layout) with reduced transparency, more contrast or forced colours (AC-16.3). */
 .village-zoom__btn,
 .village-guide {
   border: 1px solid var(--glass-edge);
@@ -360,6 +361,7 @@
   color: var(--text);
 }
 .village-guide {
+  border-color: var(--glass-line);
   box-shadow:
     inset 0 1px 0 var(--glass-rim),
     var(--shadow-pop);
@@ -374,7 +376,7 @@
 }
 .village-guide__icon--wait {
   background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
-  box-shadow: inset 0 0 0 1px var(--glass-edge);
+  box-shadow: inset 0 0 0 1px var(--glass-line);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .village-zoom__btn,
@@ -383,6 +385,12 @@
     background-image: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+/* more contrast asked for: the menu keeps a dark edge (AC-16.5 covers the normal mode only) */
+@media (prefers-contrast: more) {
+  .village-guide {
+    border-color: var(--glass-edge);
   }
 }
 
