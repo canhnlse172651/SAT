@@ -351,3 +351,91 @@ describe('020 glass chat panels (V26-48: transparent "water bubble" panels over 
     expect(rgba('--glass-solid')[3]).toBeGreaterThanOrEqual(0.95);
   });
 });
+
+describe('020 dark chat panel (V26-51: the owner picture — dark smoky panel, tabs, grey and green bubbles)', () => {
+  const parse = (name: string): [number, number, number, number] => {
+    const v = token(name) ?? '';
+    if (v.startsWith('#')) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16));
+      return [r ?? 0, g ?? 0, b ?? 0, 1];
+    }
+    const m = /^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\s*\)$/.exec(v);
+    expect(m, `${name} is #rrggbb or rgb(r g b / a)`).not.toBeNull();
+    return [Number(m?.[1]), Number(m?.[2]), Number(m?.[3]), Number(m?.[4])];
+  };
+  const hex = (r: number, g: number, b: number) =>
+    `#${[r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+  const over = ([r, g, b, a]: [number, number, number, number], under: string) => {
+    const u = [1, 3, 5].map((i) => parseInt(under.slice(i, i + 2), 16));
+    return hex(
+      r * a + (u[0] ?? 0) * (1 - a),
+      g * a + (u[1] ?? 0) * (1 - a),
+      b * a + (u[2] ?? 0) * (1 - a),
+    );
+  };
+  const solidHex = (name: string) => {
+    const [r, g, b] = parse(name);
+    return hex(r, g, b);
+  };
+  // the worst cases behind the panel: black, white, and the darkest / lightest things of the city
+  const behind = [
+    '#000000',
+    '#ffffff',
+    token('--city-pine') ?? '',
+    token('--city-post') ?? '',
+    token('--city-sky') ?? '',
+  ];
+
+  it('[020:AC-12.1][020:AC-12.3][020:AC-12.6] the panel is a dark tint 80 – 90 % opaque, ≥ 95 % when solid (2D, accessibility settings)', () => {
+    const panel = parse('--chat-panel');
+    expect(panel[3]).toBeGreaterThanOrEqual(0.8);
+    expect(panel[3]).toBeLessThanOrEqual(0.9);
+    expect(contrast(hex(panel[0], panel[1], panel[2]), '#000000')).toBeLessThan(1.5);
+    expect(parse('--chat-panel-solid')[3]).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it('[020:AC-12.2][020:AC-13.1][020:AC-13.4][020:AC-13.5][020:AC-13.7] text ≥ 4.5 : 1 and edges ≥ 3 : 1 on the panel over any backdrop', () => {
+    const ink = token('--chat-ink') ?? '';
+    const ink2 = token('--chat-ink-2') ?? '';
+    for (const p of ['--chat-panel', '--chat-panel-solid'])
+      for (const under of behind) {
+        const surface = over(parse(p), under);
+        const where = `${p} over ${under}`;
+        // names, times, the note line, the counter straight on the panel
+        for (const t of [ink, ink2])
+          expect(contrast(t, surface), `${t} on ${where}`).toBeGreaterThanOrEqual(4.5);
+        // the tab bar / input fill: unselected tabs, the typed text and the placeholder
+        const bar = over(parse('--chat-bar'), surface);
+        for (const t of [ink, ink2])
+          expect(contrast(t, bar), `${t} on the bar, ${where}`).toBeGreaterThanOrEqual(4.5);
+        // the selected tab, a darker pill on the bar
+        expect(contrast(ink, over(parse('--chat-tab-on'), bar)), `selected tab, ${where}`).toBeGreaterThanOrEqual(4.5);
+        // others' bubbles: white text on grey
+        expect(contrast(ink, over(parse('--chat-bubble'), surface)), `bubble, ${where}`).toBeGreaterThanOrEqual(4.5);
+        // the "Tùy chọn" menu
+        expect(contrast(ink, over(parse('--chat-menu'), surface)), `menu, ${where}`).toBeGreaterThanOrEqual(4.5);
+        // the input and the round buttons stand out from the panel by their edge
+        expect(
+          Math.max(contrast(over(parse('--chat-edge'), surface), surface), contrast(bar, surface)),
+          `edge, ${where}`,
+        ).toBeGreaterThanOrEqual(3);
+        // the green own bubble and the round "Gửi" stand out by their fill
+        expect(contrast(solidHex('--chat-mine'), surface), `green, ${where}`).toBeGreaterThanOrEqual(3);
+      }
+    // dark text (and the plane icon) on the green own bubble / "Gửi"
+    expect(contrast(token('--chat-mine-ink') ?? '', solidHex('--chat-mine'))).toBeGreaterThanOrEqual(4.5);
+    expect(parse('--chat-mine')[3]).toBe(1);
+  });
+
+  it('[020:AC-13.6] six pale avatar tones, each with its letter ≥ 4.5 : 1', () => {
+    const ink = token('--chat-avatar-ink') ?? '';
+    const tones = [1, 2, 3, 4, 5, 6].map((i) => token(`--chat-avatar-${i}`) ?? '');
+    expect(new Set(tones).size).toBe(6);
+    for (const t of tones) {
+      expect(t, 'a #rrggbb tone').toMatch(/^#[0-9a-f]{6}$/);
+      expect(contrast(ink, t), `letter on ${t}`).toBeGreaterThanOrEqual(4.5);
+      // pale: light against the dark panel
+      expect(contrast(t, '#000000')).toBeGreaterThan(12);
+    }
+  });
+});

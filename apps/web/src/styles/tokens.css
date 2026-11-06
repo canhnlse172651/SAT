@@ -205,6 +205,27 @@
   --glass-thumb: rgb(23 32 48 / 0.6);
   --glass-thumb-hover: rgb(23 32 48 / 0.8);
   --glass-thumb-ring: #ffffff;
+  /* 020 V26-51 (the owner's picture): the chat panel as a dark, smoky olive surface — the tab bar and input as faint
+     light pills, the selected tab a darker pill, others' bubbles grey with white text, own bubbles bright green with
+     dark text, letter avatars on pale tones; solid in 2D and under the accessibility settings */
+  --chat-panel: rgb(28 32 22 / 0.86);
+  --chat-panel-solid: rgb(28 32 22 / 0.97);
+  --chat-bar: rgb(255 255 255 / 0.1);
+  --chat-tab-on: rgb(8 10 6 / 0.72);
+  --chat-bubble: rgb(255 255 255 / 0.13);
+  --chat-menu: rgb(40 45 33 / 0.97);
+  --chat-edge: rgb(255 255 255 / 0.42);
+  --chat-ink: #ffffff;
+  --chat-ink-2: #cfd4c6;
+  --chat-mine: #c4e78f;
+  --chat-mine-ink: #1b2610;
+  --chat-avatar-ink: #1f2a1a;
+  --chat-avatar-1: #d6efe2;
+  --chat-avatar-2: #f1ebc6;
+  --chat-avatar-3: #d4e5f6;
+  --chat-avatar-4: #f6dac8;
+  --chat-avatar-5: #e5dbf4;
+  --chat-avatar-6: #f4d4de;
   --glass-blur: 12px;
   --glass-radius: 18px;
   --file-pdf: #b42318;
