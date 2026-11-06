@@ -49,3 +49,12 @@ Mode: lean — automated coverage check only
   floating "Trò chuyện", speech bubbles) still share (020 AC-12.5).
 
 **Verdict:** PASS
+
+## Re-check 2026-11-06 (V26-52 — lighter chat frames with a light blur)
+
+- `node .sdd/scripts/sdd.mjs check 020` → `✔ 020-online-city-chat [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T029 – T031 (1 infra, 1 REQ, 1 docs); all 94 ACs of spec.md listed in a task — checked by script.
+- test-cases.md: 103 TC (94 AC + 9 NFR), every AC covered by ≥ 1 E2E or API case (94 / 94); TC-084, TC-085 reworded to the
+  V26-52 AC-12.1 (0,65 – 0,75, blur 2 – 6 px, map recognisable).
+
+**Verdict:** PASS

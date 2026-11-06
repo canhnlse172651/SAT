@@ -91,3 +91,14 @@ Constitution Check (V26-51): I — maps to the amended ACs of REQ-4, REQ-7, AC-1
 AC-12.6, REQ-13; II — the dark tokens test-first, module code via `/test-module 020`; III — T025 – T028 list every changed
 AC; IV — CSS, existing icons and components only, one small pure helper (`avatar.ts`); V — no new input; VI — no new
 server behaviour; VII — one task per commit; VIII — toolchain only.
+
+## V26-52 — lighter chat frames with a light blur (2026-11-06)
+
+Web only (CSS and tokens); no endpoint, no component change, no dependency.
+
+| REQ | Where |
+|-----|-------|
+| REQ-12 (AC-12.1) | `tokens.css` test-first in `tokens.test.ts`: `--chat-panel` 70 % (65 – 75 %), a new `--chat-blur` 4 px (2 – 6 px); to keep AC-12.2 over a black or white map the secondary text `--chat-ink-2` becomes near-white, the bar 8 %, the grey bubble 12 %, the edge 55 % white; `--chat-menu` removed — the "Tùy chọn" menu uses `--chat-panel` + blur like the panel. `city.css`: the panel, the menu, "Người chơi online", the player card, the invitation box and the waiting line blur by `--chat-blur` instead of `--glass-blur`; 2D and the solid modes unchanged (97 %) |
+
+Constitution Check (V26-52): I — AC-12.1 only; II — tokens test-first, module code via `/test-module 020`; III — T029 –
+T031 list AC-12.1 / AC-12.2; IV — tokens and CSS only; V – VI — nothing new; VII — one task per commit; VIII — toolchain only.
