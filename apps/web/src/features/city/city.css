@@ -739,106 +739,98 @@ button.city-message__name {
     border-radius: 24px 24px 0 0;
   }
 }
-/* AC-12.3: the dark panel is solid (≥ 95 %, same layout) with reduced transparency, more contrast or forced colours */
+/* AC-12.3: the dark chat surfaces are solid (≥ 95 %, same layout) with reduced transparency, more contrast or forced
+   colours */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .city-layer[data-mode='3d'] .city-panel {
+  .city-layer[data-mode='3d'] :is(.city-panel, .city-float--waiting),
+  body:has(.city-layer[data-mode='3d'])
+    .overlay__panel:is(.city-card, .city-players, .city-invite) {
     background: var(--chat-panel-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
 
-/* ---------- V26-48, V26-49 (REQ-12): water drops over the 3D city ----------
-   Since V26-51 the chat panel is the dark surface above; the city dialogs (player list and card, the invitation, the
-   waiting line) still use the light glass below until they turn dark too (T027). Floats on the map — the round chat
-   buttons, the floating "Trò chuyện", speech bubbles — are light water drops (≤ 70 %), the style 019's map buttons share.
-   Lighter drops in a more opaque panel where the browser cannot blur; solid again (≥ 95 %, same layout) with reduced
-   transparency, more contrast or forced colours. The 2D layer, the rules box, the block list, confirmations and the
-   connection banner keep their solid look. */
-.city-layer[data-mode='3d'],
-body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite) {
-  --city-panel: var(--glass-panel);
-  --city-drop: var(--glass-drop);
-  --city-float: var(--glass-float);
-  --city-sheen: var(--glass-sheen);
-}
-.city-layer[data-mode='3d'] .city-float--waiting,
-body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite) {
-  border: 1px solid var(--glass-rim);
-  border-radius: var(--glass-radius);
-  background-color: var(--city-panel);
-  background-image: radial-gradient(120% 60% at 15% 0%, var(--city-sheen), transparent 60%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
+/* ---------- V26-51 (AC-12.1, AC-12.6): the city dialogs in the chat's dark style ----------
+   "Người chơi online", the player card, the invitation box and the waiting line take the chat panel's surface — 86 %
+   and blurred over the 3D map (the map stays in view, no dark veil), 97 % in 2D — with white text, pill buttons with a
+   light edge and the main action ("Trò chuyện", "Đồng ý") green. "Danh sách chặn", the rules box, confirmations and the
+   connection banner keep their solid light look. */
+.overlay__panel:is(.city-card, .city-players, .city-invite),
+.city-float--waiting {
+  border: 1px solid var(--chat-bar);
+  border-radius: 24px;
+  background: var(--chat-panel-solid);
+  color: var(--chat-ink);
   box-shadow: var(--shadow-pop);
-  color: var(--text);
 }
-/* the modal city dialogs keep the map in view: no dark veil behind them */
+body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite),
+.city-layer[data-mode='3d'] .city-float--waiting {
+  background: var(--chat-panel);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
 body:has(.city-layer[data-mode='3d'])
   .overlay:has(> .overlay__panel:is(.city-card, .city-players, .city-invite))
   > .overlay__scrim {
   background: transparent;
 }
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel:is(.city-card, .city-players, .city-invite)
-  :is(.overlay__head, .overlay__foot) {
-  margin: var(--sp-2);
-  padding: 0;
-  border: 0;
-  background: none;
+.overlay__panel:is(.city-card, .city-players, .city-invite) :is(.overlay__head, .overlay__foot) {
+  border-color: var(--chat-bar);
 }
-body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players) .overlay__body {
-  padding: 0 var(--sp-2);
+.overlay__panel:is(.city-card, .city-players, .city-invite)
+  :is(.overlay__title, .overlay__q, .overlay__desc, .city-list__name) {
+  color: var(--chat-ink);
 }
-body:has(.city-layer[data-mode='3d']) .overlay__panel.city-card .city-card__body {
-  padding: 0 0 var(--sp-2);
+.overlay__panel:is(.city-card, .city-players, .city-invite) .city-empty {
+  color: var(--chat-ink-2);
 }
-/* drops: text */
-.city-layer[data-mode='3d'] .city-float--waiting > span,
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel:is(.city-card, .city-players, .city-invite)
-  :is(.overlay__title, .overlay__q, .city-list__row, .city-empty, .city-card__body > .city-chip) {
-  border: 1px solid var(--glass-rim);
-  background-color: var(--city-drop);
-  background-image: linear-gradient(to bottom, var(--city-sheen), transparent 60%);
-  color: var(--text);
+.overlay__panel:is(.city-card, .city-players, .city-invite) .city-list__row {
+  border-bottom-color: var(--chat-bar);
 }
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel:is(.city-card, .city-players, .city-invite)
-  :is(.overlay__title, .overlay__q) {
-  flex: 0 1 auto;
-  margin-right: auto;
-  padding: var(--sp-2) var(--sp-3);
+.overlay__panel:is(.city-card, .city-players, .city-invite) .overlay__head > button {
+  border: 1px solid var(--chat-edge);
+  border-radius: 50%;
+  background: var(--chat-bar);
+  color: var(--chat-ink);
+}
+.overlay__panel:is(.city-card, .city-players, .city-invite) .btn,
+.city-float--waiting .btn {
+  border: 1px solid var(--chat-edge);
   border-radius: var(--r-pill);
+  background: var(--chat-bar);
+  color: var(--chat-ink);
 }
-.city-layer[data-mode='3d'] .city-float--waiting > span {
-  align-self: flex-start;
-  margin: 0 var(--sp-2) var(--sp-1);
-  padding: 2px var(--sp-3);
-  border-radius: var(--r-pill);
-  color: var(--text);
+.overlay__panel:is(.city-card, .city-players, .city-invite)
+  :is(.btn, .overlay__head > button):hover:not(:disabled),
+.city-float--waiting .btn:hover:not(:disabled) {
+  background: var(--chat-bubble);
 }
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel.city-players
-  :is(.city-list__row, .city-empty) {
-  margin: 0 0 var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-lg);
+.overlay__panel:is(.city-card, .city-players, .city-invite) .btn--primary,
+.overlay__panel:is(.city-card, .city-players, .city-invite) .btn--primary:hover:not(:disabled) {
+  border-color: var(--chat-mine);
+  background: var(--chat-mine);
+  color: var(--chat-mine-ink);
+  font-weight: 700;
 }
-body:has(.city-layer[data-mode='3d']) .overlay__panel.city-card .city-card__body > .city-chip {
-  padding: var(--sp-1) var(--sp-3);
+.overlay__panel:is(.city-card, .city-players, .city-invite) .city-chip {
+  border: 1px solid var(--chat-edge);
+  background: var(--chat-bar);
+  color: var(--chat-ink);
 }
-/* drops: buttons on a dialog — a dark edge and a bright inner rim */
-.city-layer[data-mode='3d'] .city-float--waiting > .btn,
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel:is(.city-card, .city-players, .city-invite)
-  :is(.overlay__head > button, .overlay__foot > .btn, .city-card__body .btn) {
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--r-pill);
-  background-color: var(--city-drop);
-  background-image: linear-gradient(to bottom, var(--city-sheen), transparent 60%);
-  box-shadow: inset 0 1px 0 var(--glass-rim);
-  color: var(--text);
+.overlay__panel:is(.city-card, .city-players, .city-invite) :is(button, a):focus-visible,
+.city-float--waiting button:focus-visible {
+  outline: 2px solid var(--chat-mine);
+  outline-offset: 2px;
+}
+
+/* ---------- V26-48, V26-49 (REQ-12, AC-12.5): light water drops straight on the 3D map ----------
+   The round chat buttons, the floating "Trò chuyện" and the speech bubbles: a light float tint (≤ 70 % with its sheen)
+   over the blurred map, a dark edge, a bright inner rim — the style 019's map buttons and "Chỉ đường" menu share. Solid
+   (≥ 95 %, same layout) with reduced transparency, more contrast or forced colours. */
+.city-layer[data-mode='3d'] {
+  --city-float: var(--glass-float);
+  --city-sheen: var(--glass-sheen);
 }
 
 /* V26-50 (owner follow-up): thin, compact scrollbars in the chat — the message lists, the rules, "Người chơi online" and
@@ -903,30 +895,6 @@ body:has(.city-layer[data-mode='3d'])
     scrollbar-color: var(--glass-thumb) transparent;
   }
 }
-/* the main action keeps its emphasis as a thicker primary edge, not a solid fill */
-.city-layer[data-mode='3d'] .city-float--waiting .btn--primary,
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel:is(.city-card, .city-players, .city-invite)
-  .btn--primary {
-  border: 2px solid var(--primary);
-  color: var(--primary-text);
-  font-weight: 700;
-}
-/* outlines inside a drop (a list row): no fill of their own */
-body:has(.city-layer[data-mode='3d'])
-  .overlay__panel.city-players
-  .city-list__row
-  :is(.btn, .city-chip) {
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--r-pill);
-  background: transparent;
-  box-shadow: inset 0 1px 0 var(--glass-rim);
-  color: var(--text);
-}
-body:has(.city-layer[data-mode='3d']) .overlay__panel.city-players .city-list__row .btn--primary {
-  border: 2px solid var(--primary);
-  color: var(--primary-text);
-}
 /* floats straight on the map: the round chat buttons, the floating "Trò chuyện", speech bubbles */
 .city-layer[data-mode='3d'] :is(.city-round, .city-tag__chat, .city-bubble) {
   border: 1px solid var(--glass-edge);
@@ -961,28 +929,13 @@ body:has(.city-layer[data-mode='3d']) .overlay__panel.city-players .city-list__r
   color: var(--text);
   line-height: 14px;
 }
-/* a browser that cannot blur: a more opaque panel tint and lighter drops (still ≤ 70 % together) */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .city-layer[data-mode='3d'],
-  body:has(.city-layer[data-mode='3d'])
-    .overlay__panel:is(.city-card, .city-players, .city-invite) {
-    --city-panel: var(--glass-panel-noblur);
-    --city-drop: var(--glass-drop-noblur);
-  }
-}
 /* AC-12.3: solid when the device asks for less transparency or more contrast — same layout and size */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .city-layer[data-mode='3d'],
-  body:has(.city-layer[data-mode='3d'])
-    .overlay__panel:is(.city-card, .city-players, .city-invite) {
-    --city-panel: var(--glass-solid);
-    --city-drop: var(--glass-solid);
+  .city-layer[data-mode='3d'] {
     --city-float: var(--glass-solid);
     --city-sheen: transparent;
   }
-  .city-layer[data-mode='3d'] :is(.city-float--waiting, .city-round, .city-tag__chat, .city-bubble),
-  body:has(.city-layer[data-mode='3d'])
-    .overlay__panel:is(.city-card, .city-players, .city-invite) {
+  .city-layer[data-mode='3d'] :is(.city-round, .city-tag__chat, .city-bubble) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
