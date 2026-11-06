@@ -348,31 +348,39 @@ bar gets a `--surface` "Đang online: {n}" pill with a `--st-done` dot. **Chat b
 opens with no panel; bottom left, 16 px from the edges, a round 48 px "Kênh chung" button (speech-bubble `chat` icon, an
 `--ink` tooltip above on hover / keyboard focus) and, while a private chat is folded, a second one "Trò chuyện với {Tên}"
 beside it (a `--brand-line` inner ring); the unread count is a small ring badge (2 px `--brand`, `--text` number, "99+")
-inside the circle's top right. One panel open at a time (`--r-xl`): > 430 px from 8 px under the bar to 16 px above the
-bottom, ≤ 720 px high, min(400 px, 100 vw − 96 px) wide, 16 px from the left — the other button sits beside it at the
-bottom (431 – 559 px: at its top, clear of the map buttons); ≤ 430 px full width, 70 dvh high at the bottom, top corners
-rounded, the other button above it. The head has the title, the panel's buttons and a round "Thu gọn" (down icon). Messages: name (a link-coloured button to block
-the sender; "Bạn" for one's own) + "HH:mm" (`dd/MM HH:mm` before today), plain text; a `--primary` "Có tin nhắn mới" pill
-when scrolled up; the input row with "Gửi" and the `{n}/200` counter, refusals in `--danger-text`. The invitation is an
+inside the circle's top right; no round chat button shows while the panel is open (V26-51). **The chat panel**
+(V26-51, like the owner's picture) — one panel, 24 px corners: > 430 px from 8 px under the bar to 16 px above the
+bottom, ≤ 720 px high, min(400 px, 100 vw − 96 px) wide, 16 px from the left; ≤ 430 px full width, 70 dvh high at the
+bottom, top corners rounded. The head: a **tab bar** pill (`--chat-bar`, 4 px inside) with "Kênh chung" (never cut) and,
+while a private chat exists, "Trò chuyện với {Tên}" (cut with "…", the full name in a tooltip) — 44 px tabs in bold
+`--chat-ink-2`, the selected one a darker `--chat-tab-on` pill in `--chat-ink`, an unselected tab's unread count a green
+`--chat-mine` badge — then two round 44 px buttons with a `--chat-edge`: "Tùy chọn" (`more`, opens a `--chat-menu` list
+under it: "Danh sách chặn" / "Chặn", "Kết thúc") and "Thu gọn" (`down`); tooltips are `--chat-menu` pills. Under it the
+tab's note line in small `--chat-ink-2`. Messages, 12 px apart: others on the left — a 36 px letter avatar (the given
+name's first letter in `--chat-avatar-ink` on one of six pale `--chat-avatar-*` tones fixed by the user id), above the
+bubble "{Họ tên} · HH:mm" in small `--chat-ink-2` (the name cut with "…"; in "Kênh chung" it is the button to block), a
+22 px-round `--chat-bubble` (grey) with `--chat-ink` text; one's own on the right — the time above, a `--chat-mine`
+(bright green) bubble with `--chat-mine-ink` text, "Bạn" only for screen readers. A green "Có tin nhắn mới" pill when
+scrolled up; "{Tên} đã rời cuộc trò chuyện." centred in italics with an outlined "Đóng" under it. The input row: a 48 px
+`--chat-bar` pill with a `--chat-edge` (it brightens to `--chat-bubble` while typing, no focus ring), a round 48 px green
+"Gửi" with the paper-plane `send` icon (`--chat-bar` when off), the `{n}/200` counter under the field; refusals in bold
+`--chat-ink`. Focus rings on the panel are 2 px `--chat-mine`. The invitation is an
 alert dialog ("Đồng ý" focused); the inviter's "Đang chờ … đồng ý…" + "Hủy lời mời" and the "Quy tắc trò chuyện" box
 (5 numbered rules, "Tôi đã hiểu", non-modal so "Quay lại" stays usable) float over the map; connection lines are an
 `--ink` toast under the bar ("Thử lại", "Dùng ở đây").
 
-**Glass chat panels and water drops (020, V26-48, V26-49).** On the 3D map "Kênh chung", the private chat, "Người chơi
-online", the player card, the invitation box and the waiting line are transparent "water bubbles": a `--glass-panel` tint
-(30 %) over the map blurred by `--glass-blur`, `--glass-radius` (18 px) corners, a `--glass-rim` edge and a
-`--glass-sheen` from the top left. Everything readable or pressable on them is a **water drop** of its own (V26-49),
-side by side and never one inside another so that panel + drop + sheens stay ≤ 70 %: the title as a pill, each button as
-a pill (round "Thu gọn"), the note line, each message bubble (rounded like the input: 22 px, half its height — V26-50; one's own
-indented), the input field (pill; while typing no focus outline, it brightens by a `--glass-sheen` and shows the caret), "Gửi", the counter and the refusal line — a `--glass-drop` (50 %) fill with a sheen;
-fields and buttons have a 1 px `--glass-edge` and a `--glass-rim` inner top line, the main action (`Gửi`, "Đồng ý") a
-2 px `--primary` edge and `--primary-text` label instead of a solid fill. List rows of "Người chơi online" are drops whose
-buttons and chips are outlines (no fill of their own). Straight on the map, the round chat buttons, the floating "Trò
-chuyện" (`--primary-text`) and the speech bubbles are `--glass-float` (60 %) drops. Text on glass is only `--text` /
-`--primary-text` (no `--text-2`, no red text). The city dialogs keep the map in view (no dark veil). Without blur support
-the panel is `--glass-panel-noblur` (58 %) with `--glass-drop-noblur` (15 %) drops; with reduced transparency, more
-contrast or forced colours every panel, drop and float is `--glass-solid` (97 %), same layout. The rules box, the block
-list, confirmations, the connection line and the whole 2D layer stay solid. **Scrollbars** (V26-50, in 3D and 2D): the
+**Dark chat surfaces and water drops (020, V26-48, V26-49; dark since V26-51).** The chat panel, its "Tùy chọn" menu,
+"Người chơi online", the player card, the invitation box and the waiting line are a dark smoky olive surface: on the 3D
+map `--chat-panel` (86 %) over the map blurred by `--glass-blur` — the map stays faintly visible and the modal city
+dialogs keep it in view (no veil) —, in 2D `--chat-panel-solid` (97 %, no blur); 24 px corners, a `--chat-bar` edge,
+`--shadow-pop`; text `--chat-ink` / `--chat-ink-2`; buttons on them are `--chat-bar` pills with a `--chat-edge`, the
+main action ("Trò chuyện", "Đồng ý") `--chat-mine` green with `--chat-mine-ink`; chips are `--chat-bar` outlines. Every
+text ≥ 4.5:1 and every edge ≥ 3:1 over a black or white map (`tokens.test.ts`). **Straight on the 3D map**, the round
+chat buttons (with their ring badges), the floating "Trò chuyện" (`--primary-text`) and the speech bubbles stay light
+`--glass-float` (60 %) water drops with a `--glass-sheen`, a 1 px `--glass-edge` and a `--glass-rim` inner top line —
+the style 019's map buttons and "Chỉ đường" menu share. With reduced transparency, more contrast or forced colours the
+dark surfaces are `--chat-panel-solid` and the drops `--glass-solid` (97 %), same layout. The rules box, the block list,
+confirmations and the connection line stay solid light. **Scrollbars** (V26-50, in 3D and 2D): the
 message lists, the rules, "Người chơi online" and "Danh sách chặn" scroll with a thin, compact bar — a 6 px rounded
 `--glass-thumb` (60 % `--glass-edge`) with a 1 px `--glass-thumb-ring` (white) ring, 2 px clear of the edge and 6 px of
 the ends, no track, no arrows, `--glass-thumb-hover` while hovered or dragged (≥ 3:1 on any panel by its core or ring);

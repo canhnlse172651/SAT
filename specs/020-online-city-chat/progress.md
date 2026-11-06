@@ -103,3 +103,26 @@
   scrollbars unless launched with `ignoreDefaultArgs: ['--hide-scrollbars']`.
 - Blockers / questions: none.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-11-06 — /module 020, V26-51 (implementer)
+
+- Status: 020 implementing, 28/28 tasks   Branch: develop
+- Done this session: spec change V26-51 ("style cho layout chat giống như hình" — owner's picture: dark panel, tabs, letter
+  avatars, green own bubbles; AC-4.1, 4.3, 4.6, 4.11, 4.12, 7.1, 7.2, 7.5, 7.6, 7.9 – 7.12, 11.1, 12.1, 12.2, 12.5, NFR-8,
+  NFR-9 amended; AC-12.6, REQ-13 AC-13.1 – 13.8 new) approved by canh (908eaa1) → plan / tasks T025 – T028 / test-cases
+  103 TC (94 / 94 AC; TC-095 – TC-103 new) (e907812), then
+  - T025 (12e2f99, test-first): `--chat-*` dark tokens (panel 86 % / 97 %, bar, tabs, bubbles, green, edge, inks, six
+    avatar tones).
+  - T026 (ccb86bb): one `ChatPanel` with a tab bar, "Tùy chọn" menu (outside press only closes it), "Thu gọn"; letter
+    avatars (`avatar.ts`), "{Họ tên} · {giờ}", green own bubbles with an sr-only "Bạn", a round paper-plane "Gửi"; no
+    round chat button while open; ending / "Đóng" / blocking leaves the panel on "Kênh chung"; an ended chat's input is off.
+  - T027 (5079747): players list, card, invitation and waiting line dark (3D blurred, 2D solid); floats stay water drops.
+  - T028: DESIGN.md S26 chat, "Đã xây V26-51" note in test-cases.md.
+- Evidence (this session): `tokens.test.ts` 23 / 23; on the hermetic server `chat51.mjs` ALL PASS at 1280×720, 390×844 and
+  360×640 (tabs, focus, drafts, badges in tab names, menu, outside press, fold to both round buttons, end / "Đóng",
+  layout at 360 px with a 40-character name); `dark51.mjs` ALL PASS (players list, card, waiting line 0,86 + blur,
+  invitation and panel in 2D 0,97 no blur, round buttons light drops, solid mode same boxes).
+- Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none. Notes: the earlier V26-49 build scripts (`chat-icons.mjs`, `drops-shot.mjs`) expect the old
+  two panels and glass bubbles and no longer apply; the 019 menu / map buttons are unchanged.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts

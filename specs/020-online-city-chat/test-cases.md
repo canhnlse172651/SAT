@@ -76,6 +76,24 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
   0,58 + 0,15. Viền tối `rgb(23, 32, 48)` ở ô nhập và nút. Script tham khảo của phiên dựng (không phải script QA):
   `chat-icons.mjs` (ALL PASS 1280×720, 390×844, 500×800), `drops-shot.mjs` (1280 / 390 / đặc) trong scratchpad.
 
+- **Đã xây V26-51 (2026-11-06, bảng chat như hình mẫu: nền tối, thẻ, ảnh chữ cái, bong bóng xanh):** một bảng
+  `section.city-panel` (`aria-label="Bảng chat"`, `data-tab="channel|chat"`, `hidden` khi thu gọn); thanh thẻ
+  `[role="tablist"]` với `button[role="tab"][data-tab="channel"]` (id `city-tab-channel`) và — khi có trò chuyện riêng —
+  `[data-tab="chat"]`; `aria-selected`, tên đọc được = tên thẻ, kèm ", {n} tin nhắn mới" khi có huy hiệu
+  (`.city-tab__badge`); chú thích `.city-tip` khi di chuột / có tiêu điểm. Nội dung mỗi thẻ là `[role="tabpanel"]`
+  `#city-tabpanel-channel.city-panel--channel` / `#city-tabpanel-chat.city-panel--chat[data-chat]` (luôn trong DOM, thẻ
+  không chọn có `hidden`). Nút `[aria-label="Tùy chọn"]` (`aria-haspopup="menu"`) mở `ul[role="menu"]#city-options-menu`;
+  nút `[aria-label="Thu gọn"]` trong `.city-panel__head`. Tin: `li.city-message` (bên trái: `.city-avatar` có
+  `aria-hidden`, `.city-message__meta` = tên · giờ, `.city-message__text` nền `rgba(255, 255, 255, 0.13)`), `li.city-message--mine`
+  (bên phải, nền `rgb(196, 231, 143)`, chữ `rgb(27, 38, 16)`; `span.sr-only` "Bạn" — `innerText` của dòng giờ vẫn chứa
+  "Bạn", đọc `childNodes` bỏ `.sr-only` để lấy chữ nhìn thấy). Nút gửi `button.city-send[aria-label="Gửi"]` (biểu tượng
+  máy bay giấy). Nền khung: `rgba(28, 32, 22, 0.86)` + `blur(12px)` ở 3D, `rgba(28, 32, 22, 0.97)` không nhòe ở 2D và chế độ
+  đục; hộp `.overlay__panel.city-players|city-card|city-invite` và `.city-float--waiting` cùng nền. Nút tròn chat vẫn là
+  giọt nước `rgba(255, 255, 255, 0.6)`. Giới hạn tốc độ gửi 1 tin/giây: chờ ≥ 1,1 s giữa hai lần gửi của cùng một HV
+  (`DELETE /api/dev/throttles` không xóa giới hạn này). Script tham khảo của phiên dựng (không phải script QA):
+  `chat51.mjs` (ALL PASS 1280×720, 390×844, 360×640 kèm tên 40 ký tự), `dark51.mjs` (ALL PASS 1280×720: hộp tối 3D / 2D,
+  giọt nước, chế độ đục) trong scratchpad.
+
 ## Danh sách test case
 
 | TC | AC / NFR | Loại | Vai trò | Tiền điều kiện | Các bước | Kết quả mong đợi | Màn hình | Script | Trạng thái |
