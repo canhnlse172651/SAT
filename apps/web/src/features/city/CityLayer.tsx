@@ -25,7 +25,7 @@ import type { OthersView, VillageHandle } from '../village/city-scene';
 import type { ItemId } from '../village/village-items';
 import { connectCity, type CityConnection } from './city-client';
 import { useCityStore, type OtherPlayer } from './city-store';
-import { ChannelPanel, PrivateChatPanel } from './CityPanels';
+import { ChannelPanel, ChatIcon, PrivateChatPanel } from './CityPanels';
 import {
   BlockedSheet,
   ConnectionBanner,
@@ -49,7 +49,6 @@ export interface CityBridge {
 const FLOATING_CHATS = 3;
 /** A floating name is cut here with "…" (NFR-9). */
 const NAME_MAX = 24;
-const WIDE = 1024;
 
 /** The clock of the walks (liveness, not business time). */
 const clockNow = () => performance.now();
@@ -109,31 +108,21 @@ export function CityLayer({
   const tags = useRef(new Map<string, HTMLDivElement>());
   const [near, setNear] = useState<string[]>([]);
   const [confirmBlock, setConfirmBlock] = useState<{ id: string; name: string } | null>(null);
-  const [wide, setWide] = useState(
-    () => typeof window !== 'undefined' && window.innerWidth >= WIDE,
-  );
-  // the chat folded on a phone (by its id: a new private chat opens expanded)
-  const [foldedChat, setFoldedChat] = useState<string | null>(null);
-  const chatMin = chat !== null && foldedChat === chat.id;
+  const channelOpen = useCityStore((s) => s.channelOpen);
+  const chatOpen = useCityStore((s) => s.chatOpen);
+  const unread = useCityStore((s) => s.unread);
+  const chatUnread = useCityStore((s) => s.chatUnread);
+  const setChannelOpen = useCityStore((s) => s.setChannelOpen);
+  const setChatOpen = useCityStore((s) => s.setChatOpen);
   useEffect(() => {
     sceneRef.current = scene;
   }, [scene]);
 
-  // AC-4.2: "Kênh chung" collapsed on phones, open from 1024 px, unless the HV chose before on this device
-  const channelDefault = (): boolean => {
-    try {
-      const saved = localStorage.getItem('sat.city.channel');
-      if (saved) return saved === 'open';
-    } catch {
-      // ignore
-    }
-    return typeof window !== 'undefined' && window.innerWidth >= WIDE;
-  };
-
   /* ---------- connection (REQ-1, REQ-9) ---------- */
   useEffect(() => {
     if (!active) return;
-    useCityStore.getState().reset(mode, channelDefault());
+    // AC-4.2 (V26-49): no chat panel is open when S26 opens
+    useCityStore.getState().reset(mode);
     const startAt = start ? ITEM_PLANS[start].door : SPAWN;
     const c = connectCity({
       mode,
@@ -147,12 +136,6 @@ export function CityLayer({
     // the start building is read once per connection
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, mode]);
-
-  useEffect(() => {
-    const onResize = () => setWide(window.innerWidth >= WIDE);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
 
   /* ---------- the other HVs on the map (their walks reach the scene without a render — NFR-3) ---------- */
   useEffect(() => {
@@ -317,8 +300,9 @@ export function CityLayer({
     near.filter((id) => players[id] && canChat(players[id])).slice(0, FLOATING_CHATS),
   );
   const canSend = online && rulesOk;
-  // NFR-9: on phones only one panel is expanded — an open private chat folds "Kênh chung"
-  const phoneChatOpen = !wide && chat !== null && !chatMin;
+  // V26-49: the chat lives behind round buttons, at most one panel open (AC-7.12, NFR-9)
+  const channelReady = status !== 'idle' && status !== 'replaced';
+  const open = channelReady && channelOpen ? 'channel' : chat && chatOpen ? 'chat' : 'none';
 
   return (
     <div ref={root} className="city-layer" data-mode={mode} data-city='{"connection":"connecting"}'>
@@ -391,17 +375,29 @@ export function CityLayer({
         onRetry={() => conn.current?.retry()}
         onTakeover={() => conn.current?.takeover()}
       />
-      <div className="city-dock">
-        {status !== 'idle' && status !== 'replaced' && !phoneChatOpen && (
+      <div className="city-dock" data-open={open}>
+        {channelReady && (
           <ChannelPanel canSend={canSend} onBlock={(id, name) => setConfirmBlock({ id, name })} />
         )}
-        <PrivateChatPanel
-          canSend={canSend}
-          minimised={!wide && chatMin}
-          collapsible={!wide}
-          onToggle={() => setFoldedChat(chatMin ? null : (chat?.id ?? null))}
-          onBlock={(id, name) => setConfirmBlock({ id, name })}
-        />
+        <PrivateChatPanel canSend={canSend} onBlock={(id, name) => setConfirmBlock({ id, name })} />
+        <div className="city-icons">
+          {channelReady && !channelOpen && (
+            <ChatIcon
+              kind="channel"
+              label={CITY_TEXT.channel}
+              count={unread}
+              onOpen={() => setChannelOpen(true)}
+            />
+          )}
+          {chat && !chatOpen && (
+            <ChatIcon
+              kind="chat"
+              label={CITY_TEXT.chatWith(chat.with.name)}
+              count={chatUnread}
+              onOpen={() => setChatOpen(true)}
+            />
+          )}
+        </div>
       </div>
       <WaitingLine />
       <RulesNotice />

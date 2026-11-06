@@ -60,9 +60,14 @@ interface CityState {
   blocks: CityBlock[];
   channelStatus: 'idle' | 'loading' | 'ok' | 'error';
   messages: CityChannelMessage[];
-  /** Messages received while "Kênh chung" was collapsed (AC-4.6). */
+  /** Messages of other HVs received while "Kênh chung" was folded to its round button (AC-4.6). */
   unread: number;
+  /** "Kênh chung" open (V26-49: folded to its round button when S26 opens, AC-4.2). */
   channelOpen: boolean;
+  /** The private chat's panel open, or folded to its round button (AC-7.9 – AC-7.12). */
+  chatOpen: boolean;
+  /** The partner's lines (and the "đã rời" line) received while the private chat was folded (AC-7.11). */
+  chatUnread: number;
   outgoing: { inviteId: string; to: string; name: string } | null;
   incoming: { inviteId: string; from: { id: string; name: string } } | null;
   chat: PrivateChat | null;
@@ -74,13 +79,16 @@ interface CityState {
   listOpen: boolean;
   blockedOpen: boolean;
 
-  reset(mode: '3d' | '2d', channelOpen: boolean): void;
+  reset(mode: '3d' | '2d'): void;
   handle(event: CityEvent): void;
   setStatus(status: CityStatus): void;
   loadMe(): Promise<void>;
   acceptRules(): Promise<void>;
   loadChannel(): Promise<void>;
+  /** Opens (folding the private chat — one panel at a time, AC-7.12) or folds "Kênh chung". */
   setChannelOpen(open: boolean): void;
+  /** Opens (folding "Kênh chung") or folds the private chat (AC-7.9, AC-7.10, AC-7.12). */
+  setChatOpen(open: boolean): void;
   sendChannel(text: string): Promise<boolean>;
   invite(id: string, name: string): Promise<void>;
   accept(): Promise<void>;
@@ -157,6 +165,8 @@ export const useCityStore = create<CityState>()((set, get) => {
     messages: [],
     unread: 0,
     channelOpen: false,
+    chatOpen: false,
+    chatUnread: 0,
     outgoing: null,
     incoming: null,
     chat: null,
@@ -167,7 +177,7 @@ export const useCityStore = create<CityState>()((set, get) => {
     listOpen: false,
     blockedOpen: false,
 
-    reset(mode, channelOpen) {
+    reset(mode) {
       set({
         status: 'connecting',
         cid: null,
@@ -179,7 +189,10 @@ export const useCityStore = create<CityState>()((set, get) => {
         chat: null,
         bubbles: {},
         unread: 0,
-        channelOpen,
+        // AC-4.2 (V26-49): no chat panel open when S26 opens, whatever the HV did before
+        channelOpen: false,
+        chatOpen: false,
+        chatUnread: 0,
         sendError: null,
         card: null,
         listOpen: false,
@@ -278,8 +291,12 @@ export const useCityStore = create<CityState>()((set, get) => {
           return;
         }
         case 'chatOpen':
+          // AC-7.1, AC-7.12: the private chat opens; "Kênh chung" folds to its round button
           set({
             chat: { id: e.chatId, with: e.with, lines: [], ended: false },
+            chatOpen: true,
+            chatUnread: 0,
+            channelOpen: false,
             outgoing: null,
             incoming: null,
           });
@@ -300,13 +317,20 @@ export const useCityStore = create<CityState>()((set, get) => {
             chat: { ...s.chat, lines: [...s.chat.lines, line] },
             // AC-7.3: the bubble over the sender, only for the two
             bubbles: { ...s.bubbles, [e.from]: { text: e.text, until: Date.now() + BUBBLE_MS } },
+            // AC-11.3: announced even while the panel is folded
             announce: mine ? s.announce : `${s.chat.with.name}: ${e.text}`,
+            chatUnread: !mine && !s.chatOpen ? s.chatUnread + 1 : s.chatUnread,
           });
           return;
         }
         case 'chatClosed': {
           const s = get();
-          if (s.chat?.id === e.chatId) set({ chat: { ...s.chat, ended: true } });
+          // AC-7.11: the "{Tên} đã rời cuộc trò chuyện." line counts 1 on the folded button
+          if (s.chat?.id === e.chatId && !s.chat.ended)
+            set({
+              chat: { ...s.chat, ended: true },
+              chatUnread: s.chatOpen ? s.chatUnread : s.chatUnread + 1,
+            });
           return;
         }
         case 'replaced':
@@ -351,7 +375,19 @@ export const useCityStore = create<CityState>()((set, get) => {
     },
 
     setChannelOpen(open) {
-      set((s) => ({ channelOpen: open, unread: open ? 0 : s.unread }));
+      set((s) =>
+        open
+          ? { channelOpen: true, unread: 0, chatOpen: false }
+          : { channelOpen: false, unread: s.unread },
+      );
+    },
+
+    setChatOpen(open) {
+      set((s) =>
+        open
+          ? { chatOpen: true, chatUnread: 0, channelOpen: false }
+          : { chatOpen: false, chatUnread: s.chatUnread },
+      );
     },
 
     async sendChannel(text) {
@@ -427,12 +463,12 @@ export const useCityStore = create<CityState>()((set, get) => {
 
     async endChat() {
       const { cid } = get();
-      set({ chat: null });
+      set({ chat: null, chatOpen: false, chatUnread: 0 });
       if (cid) await post('/city/chat/end', { cid }).catch(() => undefined);
     },
 
     closeChat() {
-      set({ chat: null });
+      set({ chat: null, chatOpen: false, chatUnread: 0 });
     },
 
     async block(id, name) {
@@ -444,6 +480,8 @@ export const useCityStore = create<CityState>()((set, get) => {
           messages: s.messages.filter((m) => m.userId !== id),
           card: null,
           chat: s.chat?.with.id === id ? null : s.chat,
+          chatOpen: s.chat?.with.id === id ? false : s.chatOpen,
+          chatUnread: s.chat?.with.id === id ? 0 : s.chatUnread,
           incoming: s.incoming?.from.id === id ? null : s.incoming,
           outgoing: s.outgoing?.to === id ? null : s.outgoing,
         }));

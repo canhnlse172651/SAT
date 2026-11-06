@@ -1,12 +1,19 @@
 import { drawableOf, formatNumber } from '@sat/shared';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Button, Icon } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { homePath } from '../../lib/home-path';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { canWebGL } from '../chibi/webgl';
-import { useMediaQuery, WIDE_QUERY } from '../../lib/use-media-query';
 import { CityLayer, type CityBridge } from '../city/CityLayer';
 import { useCityStore } from '../city/city-store';
 import { CoinHistorySheet } from '../game/CoinHistorySheet';
@@ -23,8 +30,6 @@ import './village.css';
 
 /** Room under the map's buttons at the bottom (px); the top room is the bar's measured height (AC-4.3, NFR-4). */
 const BOTTOM_INSET = 76;
-/** Width taken by 020's panel column on wide screens (380 px + gutters). */
-const CITY_DOCK_WIDTH = 412;
 /** How long the "Sắp ra mắt" line stays at least (AC-7.5). */
 const SOON_MS = 3000;
 /** How long the default-figure line stays (AC-12.10). */
@@ -76,11 +81,8 @@ export function VillagePage() {
     sizes.observe(el);
     return () => sizes.disconnect();
   }, []);
-  // 020: from 1024 px the online panels dock on the left — the town is fitted in the free part (NFR-9 of 020)
-  const wide = useMediaQuery(WIDE_QUERY);
-  const cityPanels = useCityStore((s) => (s.channelOpen && s.status !== 'idle') || s.chat !== null);
-  const left = wide && cityPanels ? CITY_DOCK_WIDTH : 0;
-  const insets = useMemo(() => ({ top: barBottom, bottom: BOTTOM_INSET, left }), [barBottom, left]);
+  // 020 V26-49: the chat panels float over the map (glass) — opening or folding one never re-zooms the town (§7)
+  const insets = useMemo(() => ({ top: barBottom, bottom: BOTTOM_INSET }), [barBottom]);
   // AC-12.10: the walking chibi is the HV's figure, or the default one when it cannot be loaded
   const figureKnown = home !== null || status === 'error';
   const figure = useMemo(
@@ -172,7 +174,12 @@ export function VillagePage() {
   };
 
   return (
-    <div className="village" data-screen="S26">
+    <div
+      className="village"
+      data-screen="S26"
+      // 020 NFR-9: an open chat panel starts just under the bar
+      style={{ '--village-bar-bottom': `${barBottom}px` } as CSSProperties}
+    >
       {has3d ? (
         <VillageMap
           playing={playing === true}
