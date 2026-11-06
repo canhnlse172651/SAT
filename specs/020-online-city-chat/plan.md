@@ -77,3 +77,17 @@ Web only (no endpoint, schema or dependency change).
 Constitution Check (V26-49): I — maps to the amended / new ACs of REQ-4, REQ-7, REQ-11, REQ-12 and NFR-1, 3, 8, 9; II —
 tokens and the Icon test-first, module code via `/test-module 020`; III — T019 – T022 list every changed AC; IV — CSS and
 existing components only; V — no new input; VI — no new server behaviour; VII — one task per commit; VIII — toolchain only.
+
+## V26-51 — chat panel like the owner's picture: dark panel, tabs, letter avatars, green own bubbles (2026-11-06)
+
+Web only: no endpoint, no schema, no dependency.
+
+| REQ | Where |
+|-----|-------|
+| REQ-13, REQ-4 / REQ-7 wording, AC-11.1, NFR-9 | `CityPanels.tsx`: the two panels become **one** `ChatPanel` (`section.city-panel`, `data-tab`) — a `role="tablist"` head: tab "Kênh chung" and, while a private chat exists, tab "Trò chuyện với {Tên}" (roving tabindex, ← / → select, a badge in the tab and its count in the tab's name, a CSS tooltip with the full name, names cut with "…"); round "Tùy chọn" (`more` icon, `aria-haspopup="menu"`) and "Thu gọn" (`down`); the note line of the selected tab; two `role="tabpanel"` bodies kept mounted so drafts survive (`.city-panel--channel`, `.city-panel--chat`). The **"Tùy chọn" menu** (`role="menu"`, arrows, Enter / Space, Esc → the button; a transparent backdrop so an outside press only closes it): "Danh sách chặn" / "Chặn", "Kết thúc" (no "Kết thúc" once the other left; then a visible "Đóng" under the line). Messages: others on the left — a letter avatar (`avatar.ts`: first letter of the last word of Họ tên, NFC, upper-cased with `vi`; a tone fixed by a hash of the user id over six `--chat-avatar-*`), "{Họ tên} · {giờ}" above a grey bubble (in "Kênh chung" the name stays the "Chặn" button); own on the right — the time above, a green bubble, a visually hidden "Bạn". Input row: a dark pill, a round icon-only "Gửi" (`send` icon, tooltip), the counter under the field. `city-store.ts`: the selected tab stays `channelOpen` / `chatOpen` (folded = both false); ending, "Đóng" or blocking the partner while the chat tab is shown now selects "Kênh chung" instead of folding (AC-7.6, AC-8.6). `CityLayer.tsx`: no round chat button while the panel is open (AC-13.8) |
+| REQ-12 (AC-12.1 – AC-12.6, NFR-8) | `tokens.css` `--chat-*` test-first in `tokens.test.ts`: the panel a dark olive at 86 % (80 – 90 %), solid 97 %, the bar / tab / bubble / edge / ink / green own bubble / six avatar tones, every text ≥ 4.5:1 and every edge ≥ 3:1 over black and white backdrops. `city.css`: the panel, its menu, "Người chơi online", the player card, the invitation box and the waiting line in the dark style — blurred in 3D, solid without blur in 2D; UI-kit buttons inside re-coloured for the dark surface; the round chat buttons, the floating "Trò chuyện" and the speech bubbles keep the V26-49 water drops (019's style); ≥ 95 % under reduced transparency / more contrast / forced colours. The V26-49 in-panel drop rules are removed |
+
+Constitution Check (V26-51): I — maps to the amended ACs of REQ-4, REQ-7, AC-11.1, REQ-12, NFR-8, NFR-9 and the new
+AC-12.6, REQ-13; II — the dark tokens test-first, module code via `/test-module 020`; III — T025 – T028 list every changed
+AC; IV — CSS, existing icons and components only, one small pure helper (`avatar.ts`); V — no new input; VI — no new
+server behaviour; VII — one task per commit; VIII — toolchain only.

@@ -37,3 +37,15 @@ Mode: lean — automated coverage check only
 - Dependency: 019 V26-49 (menu above the chat panels, the map no longer shrinks for a panel) is built in the same session.
 
 **Verdict:** PASS
+
+## Re-check 2026-11-06 (V26-51 — chat panel like the owner's picture: dark panel, tabs, letter avatars, green own bubbles)
+
+- `node .sdd/scripts/sdd.mjs check 020` → `✔ 020-online-city-chat [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: + T025 – T028 (1 infra, 2 REQ, 1 docs); all 94 ACs of spec.md listed in a task — checked by script.
+- test-cases.md: 103 TC (94 AC + 9 NFR); every AC covered by ≥ 1 E2E or API case (94 / 94, checked by script); TC-018, 020,
+  023, 042, 043, 046, 047, 071, 082 – 086, 088 – 094 reworded to the V26-51 ACs; TC-095 – TC-103 new (AC-12.6, AC-13.1 –
+  AC-13.8).
+- 019 unchanged: its map buttons and "Chỉ đường" menu keep the light water drops that 020's floats (round chat buttons,
+  floating "Trò chuyện", speech bubbles) still share (020 AC-12.5).
+
+**Verdict:** PASS

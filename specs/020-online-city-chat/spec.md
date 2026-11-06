@@ -2,12 +2,12 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: clarified
+status: tasked
 branch: feat/020-online-city-chat
 created: 2026-11-05
 updated: 2026-11-06
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-06
 reopened_reason: V26-51: chat panel look like the owner's picture (dark, tabs, avatars, green own bubbles)
 ---
 
