@@ -306,10 +306,9 @@ and a soft round shadow under its feet and a small `--city-ring` arrow above its
 (run pose, 4.6 units / s) over the ground — streets, lawns, yards, the meadow up to the forest edge (V26-48), never
 through houses, trees, beds, hedges, water or furniture; a tap on a building lights its `--city-glow` ring while the
 chibi walks to the door, turns to it, then the building acts. Each building's **floating name** is a DOM pill button over its top
-(`--surface`, 2 px `--border-strong`, 14 px bold, ≥ 44 px, a small tail; lock icon and `--text-2` on "Sắp ra mắt"; a
-`--warn-soft` "Đang chơi dở" chip) — these pills, in §7 order, are the keyboard / screen-reader list (arrows move, Enter /
+(since the owner follow-up a compact see-through dark pill — see the bar paragraph below; 44 px touch area) — these pills, in §7 order, are the keyboard / screen-reader list (arrows move, Enter /
 Space act at once, no walk). Names never overlap (AC-4.6): taken in §7 order, a name that would touch an earlier one
-is raised just above it with a 2 px `--border-strong` stem down to its building (lower z-index the higher it goes); the
+is raised just above it with a 2 px stem (`--chat-rim`) down to its building (lower z-index the higher it goes); the
 names live in their own layer under the bar and the map buttons, so a name never covers them. **Zoom** (V26-48): 0 % =
 the whole map with 2 m of forest on every side in the part of the window under the bar (020's chat panels float over
 the map since V26-49 and never change the zoom),
