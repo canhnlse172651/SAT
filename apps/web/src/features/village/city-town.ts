@@ -226,19 +226,20 @@ function park(b: Builder): void {
   const gr = Math.hypot(GAZEBO.x, GAZEBO.z) - GAZEBO.r;
   const sc = (gr + P.ring) / 2 / Math.SQRT2;
   b.box(path, -sc, 0.0786, -sc, 1.0, 0.004, gr - P.ring + 0.9, -Math.PI / 4, 0.8);
-  // plaza, fountain
-  b.disc(tex('cobble2', 'cobble'), PLAZA.x, 0.08, PLAZA.z, PLAZA.r, 64, 0.6);
+  // plaza, fountain — above every park path (their tops reach 0.0806), or a promenade fights with the paving or shows
+  // through it; still under the chibi's shadow and ring (ground 0.08 + 0.012)
+  b.disc(tex('cobble2', 'cobble'), PLAZA.x, 0.082, PLAZA.z, PLAZA.r, 64, 0.6);
   b.add(
     'stone',
     template('plazaRim', () => new RingGeometry(PLAZA.r, PLAZA.r + 0.14, 64).rotateX(-Math.PI / 2)),
-    new Matrix4().makeTranslation(PLAZA.x, 0.082, PLAZA.z),
+    new Matrix4().makeTranslation(PLAZA.x, 0.0828, PLAZA.z),
   );
   b.add(
     'kerb',
     template('plazaInner', () =>
       new RingGeometry(FOUNTAIN_R + 0.15, FOUNTAIN_R + 0.32, 48).rotateX(-Math.PI / 2),
     ),
-    new Matrix4().makeTranslation(PLAZA.x, 0.083, PLAZA.z),
+    new Matrix4().makeTranslation(PLAZA.x, 0.0836, PLAZA.z),
   );
   fountain(b);
   // stone pillars with lamps at each entrance of the hedge (the hedge runs are part of the shared plan)
