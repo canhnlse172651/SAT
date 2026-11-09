@@ -17,6 +17,8 @@ export interface DirectoryUser {
 export interface DirectoryWorkspace {
   id: string;
   name: string;
+  /** When the workspace was created (021: its first draw follows it). */
+  createdAt?: Date;
 }
 
 export interface SignInCandidateQuery {
@@ -28,6 +30,8 @@ export interface SignInCandidateQuery {
 export interface WorkspaceDirectory {
   findUser(userId: string, workspaceId: string): Promise<DirectoryUser | null>;
   findWorkspace(workspaceId: string): Promise<DirectoryWorkspace | null>;
+  /** Every workspace with its creation time (021 daily draw job). */
+  listWorkspaces(): Promise<{ id: string; createdAt: Date }[]>;
   /** Dev sign-in only: the given user, else the oldest user of `role` that may sign in (in `workspaceId` when given). */
   findSignInCandidate(query: SignInCandidateQuery): Promise<DirectoryUser | null>;
 }

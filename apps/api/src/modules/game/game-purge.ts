@@ -2,6 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { scoped } from '../../common/tenancy/scoped.js';
+import {
+  LUCKY_PLAYER_MODEL,
+  LUCKY_RESULT_MODEL,
+  type LuckyPlayerDoc,
+  type LuckyResultDoc,
+} from '../lucky/lucky.model.js';
 import { QUIZ_ROUND_MODEL, type QuizRoundDoc } from './quiz.model.js';
 import { GAME_RUN_MODEL, type GameRunDoc } from './runs.model.js';
 import {
@@ -12,7 +18,8 @@ import {
 } from './wallet.model.js';
 
 /**
- * 017 AC-11.5, 018 AC-15.5: a deleted HV's wallet (with owned items), ledger, runs and "AI là triệu phú" rounds go at once
+ * 017 AC-11.5, 018 AC-15.5, 021 AC-15.5: a deleted HV's wallet (with owned items and open lucky tickets), ledger, runs,
+ * "AI là triệu phú" rounds and lucky results go at once
  * (called by 003's `onStudentDeleted`).
  */
 @Injectable()
@@ -24,6 +31,8 @@ export class GamePurge {
     @InjectModel(COIN_TRANSACTION_MODEL) private readonly ledger: Model<CoinTransactionDoc>,
     @InjectModel(GAME_RUN_MODEL) private readonly runs: Model<GameRunDoc>,
     @InjectModel(QUIZ_ROUND_MODEL) private readonly rounds: Model<QuizRoundDoc>,
+    @InjectModel(LUCKY_RESULT_MODEL) private readonly luckyResults: Model<LuckyResultDoc>,
+    @InjectModel(LUCKY_PLAYER_MODEL) private readonly luckyPlayers: Model<LuckyPlayerDoc>,
   ) {}
 
   /** Idempotent. */
@@ -34,6 +43,8 @@ export class GamePurge {
     await scoped(this.ledger, workspaceId).deleteMany({ userId: uid });
     await scoped(this.runs, workspaceId).deleteMany({ userId: uid });
     await scoped(this.rounds, workspaceId).deleteMany({ userId: uid });
+    await scoped(this.luckyResults, workspaceId).deleteMany({ userId: uid });
+    await scoped(this.luckyPlayers, workspaceId).deleteMany({ userId: uid });
     this.log.log({ action: 'game.purge', result: 'ok' });
   }
 }

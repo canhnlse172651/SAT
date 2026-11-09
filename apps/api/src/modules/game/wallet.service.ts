@@ -10,6 +10,10 @@ import {
   type WalletState,
   type WalletSummary,
   applyConversionGifts,
+  applyLuckyBuy,
+  applyLuckySettle,
+  type LuckyBuyResult,
+  type LuckySettleResult,
   applyPurchase,
   applyQuizBet,
   applyQuizSettle,
@@ -76,6 +80,11 @@ export function toWalletState(doc: GameWalletDoc): WalletState {
       ? { roundId: doc.quiz.roundId, requestId: doc.quiz.requestId, bet: doc.quiz.bet }
       : null,
     quizBets: (doc.quizBets ?? []).map((b) => ({ requestId: b.requestId, roundId: b.roundId })),
+    lucky: (doc.lucky ?? []).map((r) => ({
+      day: r.day,
+      numbers: [...r.numbers],
+      requests: [...r.requests],
+    })),
   };
 }
 
@@ -93,6 +102,7 @@ export function toChanges(state: WalletState): Record<string, unknown> {
     pending: state.pending.map((p) => ({ ...p, at: new Date(p.at) })),
     quiz: state.quiz ?? null,
     quizBets: state.quizBets ?? [],
+    lucky: state.lucky ?? [],
   };
 }
 
@@ -351,6 +361,74 @@ export class WalletService {
         result: input.payout > 0 ? 'won' : 'lost',
       });
     return settled;
+  }
+
+  /**
+   * 021 AC-7.3, AC-8.1 – AC-8.3, AC-8.5: debit the tickets and keep them in the wallet in one compare-and-set write;
+   * `at` is when the request was received (the caller checked that `day` is the open draw then).
+   */
+  async luckyBuy(
+    workspaceId: string,
+    userId: string,
+    input: { day: string; numbers: readonly number[]; requestId: string; at: Date },
+  ): Promise<LuckyBuyResult> {
+    return this.transact<LuckyBuyResult>(workspaceId, userId, (state) => {
+      const out = applyLuckyBuy(state, { ...input, userId, at: input.at.getTime() });
+      return { state: out.ok && !out.replayed ? out.state : null, result: out };
+    });
+  }
+
+  /** 021 AC-11.1 – AC-11.3: settle the HV's tickets of `day` once — only if they are still exactly `expected`. */
+  async luckySettle(
+    workspaceId: string,
+    userId: string,
+    input: { day: string; winners: readonly number[]; expected: readonly number[]; at: Date },
+  ): Promise<Omit<LuckySettleResult, 'state'>> {
+    return this.transact(workspaceId, userId, (state) => {
+      const { state: next, ...out } = applyLuckySettle(state, {
+        ...input,
+        userId,
+        at: input.at.getTime(),
+      });
+      return { state: out.settled ? next : null, result: out };
+    });
+  }
+
+  /** 021: the HVs of a workspace holding tickets of `day`, with those tickets. */
+  async luckyHolders(
+    workspaceId: string,
+    day: string,
+  ): Promise<{ userId: string; numbers: number[] }[]> {
+    const docs = await this.scope(workspaceId)
+      .find({ 'lucky.day': day })
+      .select({ userId: 1, lucky: 1 })
+      .lean<Pick<GameWalletDoc, 'userId' | 'lucky'>[]>();
+    return docs.map((d) => ({
+      userId: String(d.userId),
+      numbers: d.lucky.find((r) => r.day === day)?.numbers ?? [],
+    }));
+  }
+
+  /**
+   * 021 draw job (no request context): every workspace + draw day up to `maxDay` still held in some wallet — the
+   * system-wide pass reads across workspaces, and each result names its workspace.
+   */
+  async luckyDue(maxDay: string): Promise<{ workspaceId: string; day: string }[]> {
+    const rows = await this.wallets.aggregate<{ _id: { w: Types.ObjectId; d: string } }>([
+      { $match: { 'lucky.day': { $lte: maxDay } } },
+      { $unwind: '$lucky' },
+      { $match: { 'lucky.day': { $lte: maxDay } } },
+      { $group: { _id: { w: '$workspaceId', d: '$lucky.day' } } },
+      { $sort: { '_id.d': 1 } },
+    ]);
+    return rows.map((r) => ({ workspaceId: String(r._id.w), day: r._id.d }));
+  }
+
+  /** 021: the HV's unsettled tickets per draw day, without creating a wallet (dev checks). */
+  async luckyRowsOf(workspaceId: string, userId: string): Promise<{ day: string; numbers: number[] }[]> {
+    if (!Types.ObjectId.isValid(userId)) return [];
+    const doc = await this.scope(workspaceId).findOne({ userId: new Types.ObjectId(userId) });
+    return (doc?.lucky ?? []).map((r) => ({ day: r.day, numbers: [...r.numbers] }));
   }
 
   /** The open round id of the HV (018), without creating a wallet. */

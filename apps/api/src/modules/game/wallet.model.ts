@@ -36,6 +36,12 @@ export interface QuizOpenRow {
   requestId: string;
   bet: number;
 }
+/** 021: the tickets of one draw not settled yet (AC-7.3). */
+export interface LuckyRowDoc {
+  day: string;
+  numbers: number[];
+  requests: string[];
+}
 export interface QuizBetRow {
   requestId: string;
   roundId: string;
@@ -68,14 +74,24 @@ export interface GameWalletDoc {
   /** 018: the open "AI là triệu phú" round (at most one) and the recent bet requests (replays, AC-4.6). */
   quiz: QuizOpenRow | null;
   quizBets: QuizBetRow[];
+  /** 021: the HV's tickets per draw day until the draw settles them. */
+  lucky: LuckyRowDoc[];
   version: number;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const sub = { _id: false, id: false } as const;
-/** Ledger kinds: 017 runs and purchases, 018 bets and wins. */
-const TX_KINDS: CoinTxKind[] = ['run3d', 'simple', 'purchase', 'quizBet', 'quizWin'];
+/** Ledger kinds: 017 runs and purchases, 018 bets and wins, 021 lucky numbers bought and won. */
+const TX_KINDS: CoinTxKind[] = [
+  'run3d',
+  'simple',
+  'purchase',
+  'quizBet',
+  'quizWin',
+  'luckyBuy',
+  'luckyWin',
+];
 
 const daySchema = new Schema<DayEarned>(
   { day: { type: String, required: true }, earned: { type: Number, required: true, min: 0 } },
@@ -124,6 +140,14 @@ const quizOpenSchema = new Schema<QuizOpenRow>(
   },
   sub,
 );
+const luckyRowSchema = new Schema<LuckyRowDoc>(
+  {
+    day: { type: String, required: true },
+    numbers: { type: [Number], default: [] },
+    requests: { type: [String], default: [] },
+  },
+  sub,
+);
 const quizBetSchema = new Schema<QuizBetRow>(
   { roundId: { type: String, required: true }, requestId: { type: String, required: true } },
   sub,
@@ -144,11 +168,15 @@ export const gameWalletSchema = new Schema<GameWalletDoc>(
     pending: { type: [pendingSchema], default: [] },
     quiz: { type: quizOpenSchema, default: null },
     quizBets: { type: [quizBetSchema], default: [] },
+    lucky: { type: [luckyRowSchema], default: [] },
     version: versionField,
   },
   { ...baseSchemaOptions, collection: 'game_wallets' },
 );
 workspaceIndex(gameWalletSchema, { userId: 1 }, { unique: true });
+// 021: the draw job finds the wallets holding tickets of a draw day (in a workspace, or across them for late rows)
+workspaceIndex(gameWalletSchema, { 'lucky.day': 1 });
+gameWalletSchema.index({ 'lucky.day': 1 });
 
 /**
  * Append-only ledger. `_id` is a deterministic STRING: the run id for a run credit, `purchase:<requestId>` for a
