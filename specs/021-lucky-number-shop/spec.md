@@ -2,12 +2,12 @@
 id: 021
 slug: lucky-number-shop
 title: Cửa hàng số may mắn
-status: clarified
+status: tasked
 branch: feat/021-lucky-number-shop
 created: 2026-11-09
 updated: 2026-11-09
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-09
 ---
 
 # Lucky Number Shop (Cửa hàng số may mắn)
