@@ -373,3 +373,40 @@ describe('019 routes: S26 "Giải trí", S27 "Sảnh chờ"', () => {
     expect(router.state.location.pathname).toBe('/giai-tri');
   });
 });
+
+describe('021 route: S28 "Cửa hàng số may mắn"', () => {
+  const path = '/giai-tri/so-may-man';
+  const byId = (id: string) => SCREENS.find((s) => s.id === id);
+
+  it('[021:AC-1.1] SCREENS declares S28 in area selfStudy', () => {
+    expect(byId('S28')).toMatchObject({
+      id: 'S28',
+      name: 'Cửa hàng số may mắn',
+      path,
+      area: 'selfStudy',
+    });
+  });
+
+  it('[021:AC-1.4] sends a GV opening S28 to A05', async () => {
+    open(path, gv);
+    expect(
+      await screen.findByRole('heading', { name: 'Không tìm thấy nội dung bạn yêu cầu.' }),
+    ).toBeInTheDocument();
+  });
+
+  it('[021:AC-1.3] sends a signed-out visitor on S28 to A01 with returnTo', async () => {
+    stubFetch({ 'GET /api/session': unauthenticated });
+    const { router } = open(path);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
+    expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(path)}`);
+  });
+
+  it('[021:AC-1.1] lets an HV open S28 — its own page, not the S27 lobby of a game', async () => {
+    stubFetch({});
+    const { router } = open(path, hv);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:S28 )?Cửa hàng số may mắn$/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(path);
+  });
+});

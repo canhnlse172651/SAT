@@ -1,0 +1,445 @@
+/* 021 S28 "Cửa hàng số may mắn" — full window (AC-1.1), red and gold of a lucky-number stall, tokens only.
+   Phones: one column, the selection bar docked at the bottom (AC-4.4, AC-4.5); from 1024 px: the grid left, a 320 – 380 px
+   column right, both across the window (AC-4.3, NFR-9: grid ≥ 55 %, together ≥ 90 %). Cells ≥ 44 × 44 px, Hanzi ≥ 18 px,
+   pinyin ≥ 11 px with nothing cut at 360 px (5 columns) and 768 px (10 columns). */
+
+.lucky {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.lucky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--danger-strong);
+  color: var(--on-dark);
+  box-shadow: var(--shadow-raise);
+}
+.lucky-bar__back.btn {
+  color: var(--on-dark);
+}
+.lucky-bar__back.btn:hover {
+  background: var(--chat-bubble);
+}
+.lucky-bar__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lucky-bar__title:focus-visible {
+  outline: 2px solid var(--warn-on-dark);
+  outline-offset: 2px;
+}
+.lucky-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.lucky-bar__balance {
+  margin: 0;
+  padding: 2px var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--chat-band);
+  color: var(--warn-on-dark);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lucky-main {
+  padding: var(--sp-3) var(--sp-4) var(--sp-6);
+}
+.lucky-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  /* room for the docked selection bar */
+  padding-bottom: 140px;
+}
+.lucky-body--wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 26vw, 380px);
+  align-items: start;
+  gap: var(--sp-4);
+  padding-bottom: 0;
+}
+.lucky-body__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  position: sticky;
+  top: 72px;
+}
+
+.lucky-card {
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.lucky-card__title {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+.lucky-card__sub,
+.lucky-card__sum,
+.lucky-card__empty,
+.lucky-card__late {
+  margin: 0 0 var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.lucky-card__late {
+  color: var(--warn-text);
+}
+.lucky-card__label {
+  margin: var(--sp-2) 0 var(--sp-1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.lucky-card__drawing {
+  margin: var(--sp-2) 0;
+  font-weight: 700;
+  color: var(--danger-text);
+}
+.lucky-card__won {
+  margin: var(--sp-2) 0 0;
+  font-weight: 700;
+  color: var(--st-done);
+}
+
+/* the open draw */
+.lucky-draw {
+  background: var(--danger-wash);
+  border-color: var(--danger-line);
+}
+.lucky-draw p {
+  margin: 0;
+}
+.lucky-draw__at {
+  font-weight: 700;
+  color: var(--danger-text);
+}
+.lucky-draw__day {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.lucky-draw__left {
+  margin-top: var(--sp-1) !important;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a number: Hanzi over pinyin, never digits (AC-3.3) */
+.lucky-num {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  min-width: 0;
+}
+.lucky-num__han {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  white-space: nowrap;
+}
+.lucky-num__py {
+  font-size: 11px;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+/* the grid: 5 columns below 768 px, 10 from there (AC-4.2); rows take no box of their own */
+.lucky-pick {
+  padding: var(--sp-2);
+}
+.lucky-pick .lucky-card__title {
+  margin: var(--sp-1) var(--sp-1) var(--sp-2);
+}
+.lucky-grid {
+  display: grid;
+  gap: 4px;
+}
+.lucky-grid__row {
+  display: contents;
+}
+.lucky-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 52px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--danger-text);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background var(--dur-1, 120ms) var(--ease, ease),
+    border-color var(--dur-1, 120ms) var(--ease, ease);
+}
+.lucky-cell:hover {
+  border-color: var(--danger-line);
+  background: var(--danger-wash);
+}
+.lucky-cell:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.lucky-cell[data-state='chosen'] {
+  border: 2px solid var(--danger-strong);
+  background: var(--danger);
+  color: var(--on-dark);
+}
+.lucky-cell[data-state='chosen'] .lucky-num__py {
+  color: var(--on-dark);
+}
+.lucky-cell[data-state='bought'] {
+  border: 2px dashed var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  cursor: default;
+}
+.lucky-cell[data-state='bought'] .lucky-num__py {
+  color: var(--warn-text);
+}
+.lucky-cell__mark {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-pill);
+  background: var(--on-dark);
+  color: var(--danger-strong);
+}
+.lucky-cell__mark--bought {
+  background: var(--warn-strong);
+  color: var(--on-dark);
+}
+@media (min-width: 768px) {
+  .lucky-cell {
+    min-height: 60px;
+  }
+  .lucky-num__han {
+    font-size: clamp(18px, 1.5vw, 24px);
+  }
+  .lucky-num__py {
+    font-size: clamp(11px, 0.85vw, 13px);
+  }
+}
+
+/* chips of tickets and winners, "Trúng" / "Trượt" visible (AC-12.1) */
+.lucky-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lucky-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-md);
+  background: var(--danger-wash);
+  color: var(--danger-text);
+}
+.lucky-chip--win {
+  border: 2px solid var(--st-done);
+  background: var(--st-done-bg);
+  color: var(--st-done);
+}
+.lucky-chip--lose {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.lucky-chip--win .lucky-num__py,
+.lucky-chip--lose .lucky-num__py {
+  color: inherit;
+}
+.lucky-chip__tag {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+/* the selection bar: in the side column, docked at the bottom below 1024 px (AC-4.4) */
+.lucky-select {
+  padding: var(--sp-3);
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.lucky-select--dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  border-width: 1px 0 0;
+  padding: var(--sp-2) var(--sp-4) calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-pop);
+}
+.lucky-select__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.lucky-select__row p {
+  margin: 0;
+}
+.lucky-select__count {
+  font-weight: 700;
+}
+.lucky-select__total {
+  flex: 1;
+  color: var(--text-2);
+}
+.lucky-select__buy.btn {
+  min-width: 96px;
+  min-height: 44px;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.lucky-select__buy.btn:hover:not(:disabled) {
+  background: var(--danger-strong);
+}
+.lucky-select__line,
+.lucky-select__msg {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.lucky-select__msg--error {
+  color: var(--danger-text);
+  font-weight: 600;
+}
+.lucky-select__msg--success {
+  color: var(--st-done);
+  font-weight: 600;
+}
+
+.lucky-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.lucky-bar .lucky-tools .btn {
+  border-color: var(--on-dark-line);
+  background: transparent;
+  color: var(--on-dark);
+}
+.lucky-bar .lucky-tools .btn:hover {
+  background: var(--chat-bubble);
+}
+
+.lucky-error,
+.lucky-loading {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-8) var(--sp-4);
+  text-align: center;
+}
+
+/* boxes */
+.lucky-confirm p,
+.lucky-result p {
+  margin: 0 0 var(--sp-2);
+}
+.lucky-confirm .lucky-list {
+  margin-bottom: var(--sp-2);
+}
+.lucky-confirm__sum {
+  font-weight: 700;
+}
+.lucky-confirm__note {
+  color: var(--danger-text);
+}
+.lucky-result__big {
+  margin-top: var(--sp-3) !important;
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.lucky-rules {
+  margin: 0;
+  padding-left: 1.3em;
+  display: grid;
+  gap: var(--sp-2);
+}
+.lucky-history__list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lucky-history__item {
+  display: grid;
+  gap: var(--sp-1);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+}
+.lucky-history__item p {
+  margin: 0;
+}
+.lucky-history__day {
+  margin: 0;
+  font-size: var(--fs-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lucky-cell,
+  .lucky *,
+  .lucky-dialog,
+  .lucky-dialog * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* headings in the UI face: the display face of the kit composes Vietnamese marks badly at these sizes */
+.lucky h1,
+.lucky h2,
+.lucky h3,
+.lucky-dialog h2,
+.lucky-dialog h3 {
+  font-family: var(--font-ui);
+}
+@media (max-width: 1023px) {
+  /* the full name stays readable beside "Quay lại" and the balance: two lines rather than cut */
+  .lucky-bar__title {
+    font-size: var(--fs-base);
+    line-height: 1.2;
+    white-space: normal;
+  }
+}

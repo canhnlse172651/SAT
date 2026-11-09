@@ -76,4 +76,6 @@ export const SCREENS: readonly Screen[] = [
   // 019 (V26-44): the village map replaces S22 as the way into the games; S27 is one lobby screen for every game
   s('S26', 'Giải trí', '/giai-tri', 'selfStudy'),
   s('S27', 'Sảnh chờ', '/giai-tri/:game', 'selfStudy'),
+  // 021 (V26-53): the lucky number shop, opened from S26; a static path, ranked before S27's /giai-tri/:game
+  s('S28', 'Cửa hàng số may mắn', '/giai-tri/so-may-man', 'selfStudy'),
 ];
