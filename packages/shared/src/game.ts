@@ -206,7 +206,7 @@ export type RunOutcome = z.infer<typeof runOutcomeSchema>;
 
 export const coinTransactionSchema = z.object({
   at: z.iso.datetime({ offset: true }),
-  kind: z.enum(['run3d', 'simple', 'purchase', 'quizBet', 'quizWin']),
+  kind: z.enum(['run3d', 'simple', 'purchase', 'quizBet', 'quizWin', 'luckyBuy', 'luckyWin']),
   amount: z.number().int(),
   balanceAfter: nonNegInt,
   itemId: z.string().nullable(),
@@ -337,8 +337,11 @@ export function checkRunPlausibility(
  * Server-only: wallet state and pure transitions (data-model §3)
  * ---------------------------------------------------------------------------------------------------------------- */
 
-/** `quizBet` / `quizWin`: 018 "AI là triệu phú" (AC-12.1); the label shown comes from the game's current name (AC-12.6). */
-export type CoinTxKind = 'run3d' | 'simple' | 'purchase' | 'quizBet' | 'quizWin';
+/**
+ * `quizBet` / `quizWin`: 018 "AI là triệu phú" (AC-12.1); the label shown comes from the game's current name (AC-12.6).
+ * `luckyBuy` / `luckyWin`: 021 Cửa hàng số may mắn (AC-13.1).
+ */
+export type CoinTxKind = 'run3d' | 'simple' | 'purchase' | 'quizBet' | 'quizWin' | 'luckyBuy' | 'luckyWin';
 
 export interface CoinTxRow {
   id: string;
@@ -379,6 +382,8 @@ export interface WalletState {
   quiz?: { roundId: string; requestId: string; bet: number } | null;
   /** 018: the latest bet request ids and their rounds, so a resent confirmation is a replay (AC-4.6). */
   quizBets?: { requestId: string; roundId: string }[];
+  /** 021: the tickets of draws not settled yet, per draw day (AC-7.3); absent on wallets written before 021. */
+  lucky?: { day: string; numbers: number[]; requests: string[] }[];
 }
 
 const RECENT_KEEP = 20;
