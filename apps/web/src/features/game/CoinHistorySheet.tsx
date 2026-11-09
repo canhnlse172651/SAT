@@ -5,6 +5,7 @@ import {
   formatVnDate,
   formatVnTime,
   itemName,
+  LUCKY_RULES,
 } from '@sat/shared';
 import { useEffect } from 'react';
 import { BottomSheet, ErrorState, Skeleton } from '../../components';
@@ -12,12 +13,16 @@ import { HISTORY_TEXT, useGameStore } from './game-store';
 
 /**
  * AC-8.4: "Lượt chơi", "Chế độ đơn giản" or "Mua {tên món}"; 018 AC-12.1, AC-12.6: "Cược / Thắng {current game name}"
- * — the row stores only its kind, so a renamed game relabels past rows.
+ * — the row stores only its kind, so a renamed game relabels past rows; 021 AC-13.1: "Mua số may mắn ({n} số)",
+ * "Trúng số may mắn ({k} số)".
  */
 function labelOf(t: CoinTransactionDto): string {
   if (t.kind === 'run3d') return 'Lượt chơi';
   if (t.kind === 'simple') return 'Chế độ đơn giản';
   if (t.kind === 'quizBet' || t.kind === 'quizWin') return QUIZ_MESSAGES.historyLabel(t.kind);
+  // 021 AC-13.1: the count is the amount over the price (100 xu) or the payout (1.000 xu) of one number
+  if (t.kind === 'luckyBuy') return `Mua số may mắn (${Math.abs(t.amount) / LUCKY_RULES.price} số)`;
+  if (t.kind === 'luckyWin') return `Trúng số may mắn (${t.amount / LUCKY_RULES.payout} số)`;
   return `Mua ${t.itemId ? itemName(t.itemId) : ''}`.trim();
 }
 
