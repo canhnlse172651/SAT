@@ -101,7 +101,7 @@ export class LuckyService {
     }
 
     let unseen: LuckyResult | null = null;
-    const lastDone = await draws.findOne({ status: 'done' }).sort({ day: -1 }).lean<LuckyDrawDoc>();
+    const lastDone = await draws.findOne({ status: 'done', day: { $lte: latestDay } }).sort({ day: -1 }).lean<LuckyDrawDoc>();
     if (lastDone) {
       const mine = await results.findOne({ userId: uid, day: lastDone.day }).lean<LuckyResultDoc>();
       if (mine && mine.numbers.length && !mine.seenAt) unseen = this.view(lastDone, mine);
@@ -205,7 +205,8 @@ export class LuckyService {
   /** `GET /api/lucky/history` — the 7 latest finished draws of the workspace with the caller's tickets (AC-12.5). */
   async history(p: AuthPrincipal): Promise<LuckyHistory> {
     const done = await scoped(this.draws, p.workspaceId)
-      .find({ status: 'done' })
+      // only draws already due by the server clock (a dev clock moved back must not show a later one)
+      .find({ status: 'done', day: { $lte: lastDueDay(this.clock.now()) } })
       .sort({ day: -1 })
       .limit(LUCKY_RULES.history)
       .lean<LuckyDrawDoc[]>();
