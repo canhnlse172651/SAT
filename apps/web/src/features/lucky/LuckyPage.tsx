@@ -64,7 +64,6 @@ export function LuckyPage() {
   const wide = useMedia('(min-width: 1024px)');
   const tenCols = useMedia('(min-width: 768px)');
   const [box, setBox] = useState<Box>(null);
-  const [announce, setAnnounce] = useState('');
   const title = useRef<HTMLHeadingElement>(null);
   const settled = useRef(false);
 
@@ -97,26 +96,10 @@ export function LuckyPage() {
     const timer = window.setInterval(() => void load({ quiet: true }), POLL_MS);
     return () => window.clearInterval(timer);
   }, [drawing, load]);
-  const prevLatest = useRef<string | null>(null);
-  useEffect(() => {
-    const now = data
-      ? `${data.latest.status}:${'day' in data.latest ? data.latest.day : ''}`
-      : null;
-    if (prevLatest.current?.startsWith('drawing') && now?.startsWith('done'))
-      setAnnounce(LUCKY_TEXT.resultShown); // AC-16.2
-    prevLatest.current = now;
-  }, [data]);
-
   const m = roomLeft(data);
   const n = selected.length;
-  // AC-16.2: each change of "Đã chọn {n}/{m}" is announced
-  useEffect(() => {
-    if (status === 'ok') setAnnounce(LUCKY_TEXT.chosen(n, m));
-  }, [n, m, status]);
-  useEffect(() => {
-    if (message) setAnnounce(message.text);
-  }, [message]);
-
+  // AC-16.2: the result of a draw that finished while S28 was open is announced once
+  const resultShown = useLuckyStore((st) => st.resultShown);
   const back = () => {
     // 021 AC-2.4: S26 puts the chibi at this shop's door, back to it, and focuses the building (or its list item)
     useVillageStore.getState().setLastItem('lucky');
@@ -186,7 +169,7 @@ export function LuckyPage() {
     </div>
   );
 
-  let body: ReactNode = null;
+  let body: ReactNode;
   if (status === 'error' && !data)
     body = (
       <div className="lucky-error" role="alert">
@@ -273,8 +256,18 @@ export function LuckyPage() {
         </div>
       </header>
       <main className="lucky-main">{body}</main>
+      {/* AC-16.2: "Đã chọn {n}/{m}", each line of REQ-5 / REQ-7 / REQ-8 and a result that just came are announced; the
+          countdown is not */}
+      {data && (
+        <p className="sr-only" aria-live="polite">
+          {LUCKY_TEXT.chosen(n, m)}
+        </p>
+      )}
       <p className="sr-only" role="status" aria-live="polite">
-        {announce}
+        {message ? <span key={message.at}>{message.text}</span> : null}
+      </p>
+      <p className="sr-only" aria-live="polite">
+        {resultShown ? <span key={resultShown}>{LUCKY_TEXT.resultShown}</span> : null}
       </p>
       {box === 'confirm' && data && (
         <ConfirmBuyDialog

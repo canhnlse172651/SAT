@@ -1,19 +1,7 @@
-import { type LuckyResult, type LuckyState, formatVnDate, formatVnTime } from '@sat/shared';
+import type { LuckyState } from '@sat/shared';
+import { lateLine, outcomeLine } from './lucky-format';
 import { NumberList } from './NumberText';
 import { LUCKY_TEXT } from './lucky-text';
-
-/** "Quay muộn lúc {HH:mm} ngày {dd/MM/yyyy}" of a missed draw held late (AC-10.6). */
-export function lateLine(lateAt: string | null): string | null {
-  if (!lateAt) return null;
-  const d = new Date(lateAt);
-  return LUCKY_TEXT.late(formatVnTime(d), formatVnDate(d));
-}
-
-/** The outcome line of a finished draw for the HV (AC-12.1). */
-export function outcomeLine(r: LuckyResult): string {
-  if (!r.numbers.length) return LUCKY_TEXT.noneLine;
-  return r.wins.length ? LUCKY_TEXT.wonLine(r.wins.length) : LUCKY_TEXT.lostLine;
-}
 
 /** "Kết quả mới nhất" (021 AC-12.1 – AC-12.3). */
 export function LatestResult({ latest }: { latest: LuckyState['latest'] }) {

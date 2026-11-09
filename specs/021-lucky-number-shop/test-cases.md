@@ -31,11 +31,14 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng vậy. C�
   {"advanceMs": <tới lần kế tiếp của hh:mm:ss giờ VN>}`; **sang ngày** = advance 86.400.000; `DELETE /api/dev/clock` khi xong.
   Đồng hồ thiết bị: `page.clock`.
 - **Quay số (chỉ dev / test):** **Preset(a…j)** = `POST /api/dev/lucky/preset {"numbers":[10 số]}` (phiên HV hoặc GV của workspace)
-  → lần quay số kế tiếp của workspace dùng 10 số này; **Quét** = `POST /api/dev/lucky/sweep` (chạy ngay một lượt quay + trả thưởng,
-  bình thường máy chủ tự chạy mỗi 5 giây, bắt đầu 3 giây sau 20:00); **Ngừng** / **Chạy lại** = `POST /api/dev/lucky/pause
+  → lần quay số **đang mở lúc gọi** của workspace dùng 10 số này (gọi trước 20:00 của ngày đó; phản hồi `{ day }`); **Quét** = `POST /api/dev/lucky/sweep` (chạy ngay một lượt quay + trả thưởng, cả khi
+  đang Ngừng, không chờ 3 giây sau 20:00; bình thường máy chủ tự chạy mỗi 5 giây, bắt đầu 3 giây sau 20:00); **Ngừng** / **Chạy lại** = `POST /api/dev/lucky/pause
   {"paused":true|false}` (giả lập hệ thống không hoạt động: không quay, không trả thưởng); **Dữ liệu HV** = `GET
   /api/dev/lucky/data?userId=<id>` (phiên GV) → số vé đang chờ, kết quả, cờ "Cách chơi" của HV đó.
 - **Mua qua API:** `POST /api/lucky/tickets {"day":"<openDay>","numbers":[…],"requestId":"<uuid v4>"}` (phiên HV).
+- **Lưu ý khi dời đồng hồ:** phiên GV hết hạn sau 8 giờ (đồng hồ máy chủ) — tạo phiên GV mới (`POST /api/dev/session`) sau khi dời
+  xa. Lần đầu mở S26 có hộp "Quy tắc trò chuyện" (020) — bấm "Tôi đã hiểu". Tên lơ lửng của tòa nhà nằm dưới thanh trên cùng thì
+  ẩn (019) — kéo bản đồ hoặc Tab tới tên đó (tiêu điểm làm nó hiện) rồi Enter.
 - **"Lịch sử xu"** = mở S26 `/giai-tri` → "Lịch sử xu". Màn hình chưa có trong prototype — spec.md là chuẩn.
 
 ## Danh sách test case
@@ -56,7 +59,7 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng vậy. C�
 | TC-012 | AC-2.6 | E2E | HV | hv2, nhân vật ở quảng trường | 1. "Chỉ đường" → "Số may mắn" | Nhân vật đi tới điểm trước cửa, công trình nổi bật khi đi, tới nơi quay về phía cửa; S28 không mở | S26 | | Chưa chạy |
 | TC-013 | AC-3.1 | E2E | HV | hv2 | 1. Mở S28 2. Đọc chữ Hán + pinyin của 100 ô theo `data-n` | Khớp đủ 100 dòng bảng "100 số may mắn" (§7); không ô nào có 两 | S28 | | Chưa chạy |
 | TC-014 | AC-3.2 | E2E | HV | hv2 | 1. Đọc pinyin ô 2, 10, 12, 20, 32, 99, 100 | "èr", "shí", "shí'èr", "èrshí", "sānshí'èr", "jiǔshíjiǔ", "yìbǎi" — chữ thường, viết liền | S28 | | Chưa chạy |
-| TC-015 | AC-3.3 | E2E | HV | HV mới, W(1000), Preset(1–10), đã mua 一, 十一 rồi có kết quả | 1. Đọc chữ hiển thị (innerText, title, chú thích khi rê chuột / tiêu điểm) của lưới, hộp xác nhận, "Vé của tôi", "Kết quả mới nhất", hộp kết quả, "Lịch sử quay số" | Không có chữ số Ả Rập nào biểu thị số may mắn; số dư, giá, số lượng, ngày, giờ vẫn là chữ số | S28 | | Chưa chạy |
+| TC-015 | AC-3.3 | E2E | HV | HV mới, W(1000), Preset(1–10), đã mua 一, 十一 rồi có kết quả | 1. Đọc chữ hiển thị (innerText bỏ các phần tử `.sr-only` — chỉ dành cho trình đọc màn hình; title, chú thích khi rê chuột / tiêu điểm) của lưới, hộp xác nhận, "Vé của tôi", "Kết quả mới nhất", hộp kết quả, "Lịch sử quay số" | Không có chữ số Ả Rập nào biểu thị số may mắn; số dư, giá, số lượng, ngày, giờ vẫn là chữ số | S28 | | Chưa chạy |
 | TC-016 | AC-3.4 | E2E | HV | hv2 | 1. Đọc tên đọc được của ô 38 2. Chọn nó 3. Sau khi mua / có kết quả đọc lại | "Số 38, 三十八, sānshíbā" (chữ Hán `lang="zh-Hans"`, pinyin đánh dấu tiếng Trung), rồi ", Đã chọn" / ", Đã mua" / ", Trúng" / ", Trượt" đúng chỗ; "Số 38" không hiển thị | S28 | | Chưa chạy |
 | TC-017 | AC-3.5 | E2E | HV | HV mới, W(500) | 1. Chọn 三十八, 八, 十八 → "Mua" 2. Xác nhận 3. Xem "Vé của tôi" và kết quả sau quay | Hộp, vé, số trúng thưởng đều xếp tăng dần (八, 十八, 三十八) | S28 | | Chưa chạy |
 | TC-018 | AC-4.1 | E2E | HV | hv2 | 1. Mở S28 | Phần "Chọn số may mắn" có 100 ô theo thứ tự 1 → 100 (trái → phải, trên → dưới), không ô nào đang chọn | S28 | | Chưa chạy |

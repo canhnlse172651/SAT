@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { hms } from './lucky-format';
 import { LUCKY_TEXT } from './lucky-text';
-
-const pad = (n: number) => String(n).padStart(2, '0');
-
-/** "hh:mm:ss" left until `drawAt`, never below 0. */
-export function hms(msLeft: number): string {
-  const s = Math.max(0, Math.ceil(msLeft / 1000));
-  return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
-}
 
 /**
  * The open draw (021 REQ-6): "Quay số lúc 20:00", "Hôm nay · …" / "Ngày mai · …" and "Còn hh:mm:ss" by the server's
@@ -29,7 +22,9 @@ export function DrawInfo({
   const [now, setNow] = useState(() => Date.now() + offsetMs);
   const fired = useRef<string | null>(null);
   const zero = useRef(onZero);
-  zero.current = onZero;
+  useEffect(() => {
+    zero.current = onZero;
+  }, [onZero]);
   useEffect(() => {
     const tick = () => {
       const t = Date.now() + offsetMs;

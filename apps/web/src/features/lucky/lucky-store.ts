@@ -30,6 +30,8 @@ interface LuckyStore {
   retry: { key: string; requestId: string } | null;
   historyStatus: Status;
   history: LuckyHistory['draws'];
+  /** When a draw that was being held got its result while S28 was open (announced, AC-16.2). */
+  resultShown: number | null;
   load: (opts?: { quiet?: boolean }) => Promise<void>;
   toggle: (n: number) => void;
   say: (text: string, kind?: LuckyMessageKind) => void;
@@ -51,6 +53,7 @@ const initial = {
   retry: null,
   historyStatus: 'idle' as Status,
   history: [],
+  resultShown: null,
 };
 
 /** How many numbers may still be chosen for the open draw (AC-4.4): 10 − tickets held. */
@@ -69,7 +72,9 @@ export const useLuckyStore = create<LuckyStore>()((set, get) => ({
       const offsetMs = new Date(data.now).getTime() - Date.now();
       // numbers bought meanwhile (another device) leave the selection (AC-8.2)
       const selected = get().selected.filter((n) => !data.open.tickets.includes(n));
-      set({ status: 'ok', data, offsetMs, selected });
+      const was = get().data?.latest;
+      const shown = was?.status === 'drawing' && data.latest.status === 'done' ? Date.now() : get().resultShown;
+      set({ status: 'ok', data, offsetMs, selected, resultShown: shown });
     } catch (err) {
       if (!opts.quiet) set({ status: 'error' });
       else if (!(err instanceof ApiError)) return;

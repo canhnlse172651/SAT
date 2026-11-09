@@ -1,5 +1,5 @@
 import { Button, Dialog, Skeleton } from '../../components';
-import { lateLine } from './LatestResult';
+import { lateLine } from './lucky-format';
 import { NumberList } from './NumberText';
 import { useLuckyStore } from './lucky-store';
 import { LUCKY_TEXT } from './lucky-text';
