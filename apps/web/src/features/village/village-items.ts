@@ -8,9 +8,9 @@ export const RUN_PATH = SCREENS.find((s) => s.id === 'S23')?.path ?? '/tu-hoc/tr
 export const QUIZ_PATH =
   SCREENS.find((s) => s.id === 'S25')?.path ?? '/tu-hoc/tro-choi/ai-la-trieu-phu';
 
-export type ItemId = 'runner' | 'quiz' | 'store' | 'soon1' | 'soon2' | 'soon3';
+export type ItemId = 'runner' | 'quiz' | 'store' | 'soon1' | 'soon2' | 'soon3' | 'lucky';
 export type GameSlug = 'chay-cung-chibi' | 'ai-la-trieu-phu';
-export type ItemKind = 'game' | 'store' | 'soon';
+export type ItemKind = 'game' | 'store' | 'soon' | 'lucky';
 
 export interface VillageItem {
   id: ItemId;
@@ -60,6 +60,13 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     name: 'Sắp ra mắt',
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
+  },
+  // 021 AC-2.1, AC-2.3: building #7 — after every 019 building (list, 2D cards, raising of the floating names)
+  {
+    id: 'lucky',
+    name: 'Cửa hàng số may mắn',
+    kind: 'lucky',
+    description: 'Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày.',
   },
 ];
 
@@ -113,6 +120,8 @@ export const DESTINATIONS: readonly Destination[] = [
   { id: 'plaza', name: 'Quảng trường' },
   { id: 'bridge', name: 'Hồ và cầu gỗ' },
   { id: 'gazebo', name: 'Chòi nghỉ mát' },
+  // 021 AC-2.5: row #6, the lucky number shop's door
+  { id: 'lucky', name: 'Số may mắn' },
 ];
 
 /** The accessible name of a building: name, description and its chip (AC-11.1). */

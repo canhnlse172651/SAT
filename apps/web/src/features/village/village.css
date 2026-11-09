@@ -156,7 +156,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  max-width: 160px;
+  /* 021: room for "Cửa hàng số may mắn" in one line */
+  max-width: 200px;
   padding: 3px 10px;
   border: 1px solid var(--chat-rim);
   border-radius: var(--r-pill);

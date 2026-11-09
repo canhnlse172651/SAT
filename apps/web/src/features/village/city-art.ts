@@ -1532,6 +1532,47 @@ export function buildItem(
         b.cyl('post', w / 2 - 0.2 + s * 0.06, 1.28, fz + 0.48, 0.025, 0.02, 8);
       return { top: 3.1 };
     }
+    case 'lucky': {
+      // 021 AC-2.1: the lucky number stall — red walls under a gold roof (unlike every house), a red awning, a red signboard with a gold coin over
+      // the door and two red lanterns with gold caps hanging at the front corners
+      house(
+        b,
+        {
+          w,
+          d,
+          h: 1.8,
+          wall: 'awning',
+          roof: 'gold',
+          ridge: 'x',
+          door: true,
+          shop: true,
+          chimney: false,
+          balcony: false,
+          shutters: null,
+        },
+        rng,
+      );
+      b.box('brand', 0, 1.62, fz + 0.07, w * 0.72, 0.34, 0.06);
+      b.box('gold', 0, 1.62, fz + 0.05, w * 0.72 + 0.08, 0.42, 0.04);
+      b.add(
+        'gold',
+        unitCyl(28),
+        new Matrix4().compose(
+          new Vector3(0, 1.62, fz + 0.11),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
+          new Vector3(0.2, 0.03, 0.2),
+        ),
+      );
+      b.box('brand', 0, 1.62, fz + 0.13, 0.07, 0.07, 0.02);
+      for (const s of [-1, 1]) {
+        const x = s * (w / 2 - 0.18);
+        b.box('post', x, 1.5, fz + 0.18, 0.03, 0.03, 0.3);
+        b.cyl('gold', x, 1.34, fz + 0.32, 0.05, 0.04, 10);
+        b.sphere('brand', x, 1.22, fz + 0.32, 0.12);
+        b.cyl('gold', x, 1.06, fz + 0.32, 0.045, 0.04, 10);
+      }
+      return { top: 2.9 };
+    }
     case 'soon1': {
       // corner house with a purple roof and a little turret; door shut with a lock
       house(

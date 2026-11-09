@@ -19,6 +19,7 @@ import { useCityStore } from '../city/city-store';
 import { CoinHistorySheet } from '../game/CoinHistorySheet';
 import { useGameStore } from '../game/game-store';
 import { useQuizStore } from '../quiz/quiz-store';
+import { LUCKY_PATH } from '../lucky/lucky-text';
 import { openStore } from '../store/store-opener';
 import type { VillageHandle } from './city-scene';
 import { LoadingOverlay } from './LoadingOverlay';
@@ -149,6 +150,11 @@ export function VillagePage() {
     if (item.kind === 'store') {
       setLastItem('store');
       openStore(navigate, 'village'); // AC-7.4
+      return;
+    }
+    if (item.kind === 'lucky') {
+      setLastItem('lucky');
+      void navigate(LUCKY_PATH, { state: { fromMap: true } }); // 021 AC-2.2, AC-2.3: S28 at once
       return;
     }
     if (item.kind === 'soon') {

@@ -11,8 +11,8 @@
  */
 import { z } from 'zod';
 
-/** The §7 buildings of S26, in §7 order (019 AC-4.2). */
-export const CITY_ITEM_IDS = ['runner', 'quiz', 'store', 'soon1', 'soon2', 'soon3'] as const;
+/** The §7 buildings of S26, in §7 order (019 AC-4.2), then 021's lucky number shop (#7, AC-2.1). */
+export const CITY_ITEM_IDS = ['runner', 'quiz', 'store', 'soon1', 'soon2', 'soon3', 'lucky'] as const;
 export type CityItemId = (typeof CITY_ITEM_IDS)[number];
 
 /** Half width of the carriageway / of the whole street (carriageway + sidewalks). */
@@ -100,14 +100,19 @@ const back = (x: number, w: number, doorX = x, d = 3): ItemPlan => ({
   door: { x: doorX, z: -16.5 },
 });
 
-/** Fixed places of the §7 buildings (AC-4.2, V26-47): the five games in the lot, the shop west of it. */
+/**
+ * Fixed places of the §7 buildings (AC-4.2, V26-47): the five games in the lot, the shop west of it. 021 AC-2.1: the lucky
+ * number shop stands right beside it in the same 6.2 m block (the store narrowed from 4 to 3.2 m and moved 1.35 m west
+ * to make room), between the store and the lot's street.
+ */
 export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   runner: back(10, 5, 9.15),
   quiz: front(4, -10, 4, 2.6),
-  store: front(-5, -10, 4),
+  store: front(-6.35, -10, 3.2),
   soon1: back(4.2, 3.6),
   soon2: back(15.8, 3.8),
   soon3: front(16, -10, 4, 2.6),
+  lucky: front(-3.25, -10, 2.5),
 };
 
 /** Seeded random numbers: the same town for everyone (AC-4.2). */
@@ -1105,7 +1110,7 @@ export function positionAt(
  * The destinations of the "Chỉ đường" menu, in §7 order (V26-50): "Khu trò chơi" (the lot's gate — the games merged into
  * one place), "Cửa hàng" (the only building), then three places of the park.
  */
-export const DESTINATION_IDS = ['gate', 'store', 'plaza', 'bridge', 'gazebo'] as const;
+export const DESTINATION_IDS = ['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky'] as const;
 export type DestinationId = (typeof DESTINATION_IDS)[number];
 
 /**
@@ -1114,6 +1119,7 @@ export type DestinationId = (typeof DESTINATION_IDS)[number];
  */
 export function destinationPoint(g: WalkGrid, id: DestinationId): CityPoint {
   if (id === 'store') return { ...ITEM_PLANS.store.door };
+  if (id === 'lucky') return { ...ITEM_PLANS.lucky.door };
   if (id === 'plaza') return { x: SPAWN.x, z: SPAWN.z };
   if (id === 'bridge') return { x: BRIDGE_MID.x, z: BRIDGE_MID.z };
   if (id === 'gazebo') return nearestWalkable(g, GAZEBO.x, GAZEBO.z);

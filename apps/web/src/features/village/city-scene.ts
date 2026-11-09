@@ -998,6 +998,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     switch (id) {
       case 'store':
         return buildingCorners('store');
+      case 'lucky':
+        return buildingCorners('lucky');
       case 'plaza':
         // the paving and the tiered fountain
         return [...ring(PLAZA.x, PLAZA.z, PLAZA.r, 0), new Vector3(PLAZA.x, 1.95, PLAZA.z)];
@@ -1028,7 +1030,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       default: {
         // "Khu trò chơi": the whole lot — the arched gate with its signboard, the courtyard and the game buildings
         const lot = [LOT.x0, LOT.x1].flatMap((x) => [LOT.z0, LOT.z1].map((z) => new Vector3(x, 0, z)));
-        const games = options.items.filter((i) => i.id !== 'store').flatMap((i) => buildingCorners(i.id));
+        const games = options.items.filter((i) => i.id !== 'store' && i.id !== 'lucky').flatMap((i) => buildingCorners(i.id));
         return [...lot, ...games, new Vector3(LOT_GATE.x, 3.4, LOT_GATE.z)];
       }
     }

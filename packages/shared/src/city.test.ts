@@ -207,6 +207,21 @@ describe('019 town plan (V26-47)', () => {
     expect(LOT_GATE.z).toBeCloseTo(LOT.z1);
   });
 
+  it('[021:AC-2.1] the lucky number shop is one more shop outside the lot, right beside Cửa hàng on its street', () => {
+    expect(CITY_ITEM_IDS[CITY_ITEM_IDS.length - 1]).toBe('lucky');
+    const lucky = box('lucky');
+    const store = box('store');
+    expect(overlaps(lucky, LOT_BLOCK)).toBe(false);
+    // same street, same building line: both fronts face street z = −10
+    expect(lucky.z1).toBeCloseTo(store.z1);
+    expect(ITEM_PLANS.lucky.door.z).toBeCloseTo(ITEM_PLANS.store.door.z);
+    // neighbours: nothing between them, at most half a metre apart
+    const gap = Math.max(lucky.x0 - store.x1, store.x0 - lucky.x1);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThanOrEqual(0.5);
+    expect(onStreet(ITEM_PLANS.lucky.door.x, ITEM_PLANS.lucky.door.z)).toBe(true);
+  });
+
   it('[019:AC-4.2] no two buildings overlap and every door point is on the lot paving or a sidewalk', () => {
     for (const a of CITY_ITEM_IDS)
       for (const b of CITY_ITEM_IDS)
@@ -385,14 +400,15 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
     expect(q.z).toBeGreaterThan(MAP.z1 - 0.8);
   });
 
-  it('[019:AC-14.2] [019:AC-15.1] the five "Chỉ đường" destinations (V26-50) are walkable points in §7 order', () => {
-    expect(DESTINATION_IDS).toEqual(['gate', 'store', 'plaza', 'bridge', 'gazebo']);
+  it('[019:AC-14.2] [021:AC-2.5] the six "Chỉ đường" destinations (V26-50 + 021 row #6) are walkable points in order', () => {
+    expect(DESTINATION_IDS).toEqual(['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky']);
     for (const id of DESTINATION_IDS) {
       const p = destinationPoint(grid, id);
       expect(isWalkable(grid, p.x, p.z), id).toBe(true);
     }
-    // "Cửa hàng" is the only building destination: its door point
+    // the building destinations ("Cửa hàng", 021 "Số may mắn"): their door points
     expect(destinationPoint(grid, 'store')).toEqual(ITEM_PLANS.store.door);
+    expect(destinationPoint(grid, 'lucky')).toEqual(ITEM_PLANS.lucky.door);
     expect(destinationPoint(grid, 'plaza')).toEqual({ x: SPAWN.x, z: SPAWN.z });
     const bridge = destinationPoint(grid, 'bridge');
     expect(Math.hypot(bridge.x - POND.x, bridge.z - POND.z)).toBeLessThan(POND.r);

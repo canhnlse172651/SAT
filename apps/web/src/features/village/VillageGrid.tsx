@@ -34,6 +34,16 @@ function ItemPicture({ id }: { id: ItemId }) {
           <circle cx="54" cy="10" r="5" className="village-pic__gold" />
         </>
       )}
+      {id === 'lucky' && (
+        <>
+          <rect x="16" y="22" width="32" height="16" className="village-pic__wall" />
+          <path d="M12 22 L16 14 H48 L52 22 Z" className="village-pic__awning" />
+          <rect x="22" y="6" width="20" height="7" rx="1" className="village-pic__awning" />
+          <circle cx="32" cy="9.5" r="2.6" className="village-pic__gold" />
+          <circle cx="13" cy="28" r="3" className="village-pic__awning" />
+          <circle cx="51" cy="28" r="3" className="village-pic__awning" />
+        </>
+      )}
       {(id === 'soon1' || id === 'soon2' || id === 'soon3') && (
         <>
           <rect x="22" y="18" width="20" height="20" className="village-pic__wall" />

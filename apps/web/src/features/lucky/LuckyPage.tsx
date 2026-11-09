@@ -5,6 +5,7 @@ import { Button, Icon, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { focusSoon } from '../village/village-items';
+import { useVillageStore } from '../village/village-store';
 import { ConfirmBuyDialog } from './ConfirmBuyDialog';
 import { DrawInfo } from './DrawInfo';
 import { HistoryDialog } from './HistoryDialog';
@@ -117,6 +118,8 @@ export function LuckyPage() {
   }, [message]);
 
   const back = () => {
+    // 021 AC-2.4: S26 puts the chibi at this shop's door, back to it, and focuses the building (or its list item)
+    useVillageStore.getState().setLastItem('lucky');
     // AC-1.5: back to S26 — the map entry is the previous page when S28 was opened from it
     const fromMap = (location.state as { fromMap?: boolean } | null)?.fromMap === true;
     if (fromMap && location.key !== 'default') void navigate(-1);
