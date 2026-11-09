@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>021 Cửa hàng số may mắn — Spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/spec.css">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script src="../assets/spec.js"></script>
+</head>
+<body>
+
+<header class="doc-header">
+  <div class="inner">
+    <div class="crumbs">
+      <a href="../index.html">SAT · Tổng quan spec</a> <span>›</span> <span>Module 021</span>
+      <button class="theme-toggle" type="button">Sáng / Tối</button>
+    </div>
+    <div class="eyebrow">Module 021 · Lucky Number Shop</div>
+    <h1>Cửa hàng số may mắn</h1>
+    <p class="lede">Một cửa hiệu mới cạnh "Cửa hàng" trên bản đồ thành phố S26 mở màn hình S28: 100 số may mắn từ 1 đến 100 viết bằng chữ Hán giản thể kèm pinyin (không có chữ số Ả Rập). Học viên chọn 1 – 10 số, mỗi số 100 xu; mỗi ngày lúc 20:00 hệ thống quay ngẫu nhiên 10 số trúng thưởng cho mỗi workspace; mỗi số trúng nhận 1.000 xu, cộng tự động vào ví. Vé và tiền thưởng riêng tư; giáo viên không thấy, không cấu hình gì.</p>
+    <div class="meta">
+      <span class="pill status">clarified</span>
+      <span class="pill">Feature 021</span>
+      <span class="pill">Tạo 2026-11-09 (V26-53)</span>
+      <a class="pill" href="spec.md">spec.md (bản kiểm tra máy)</a>
+      <a class="pill" href="../screen-flow-design.html">Screen flow design</a>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Mục lục"><div class="toc-title">Mục lục</div><ol></ol></nav>
+  <main>
+
+    <!-- 1 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="summary">
+      <h2>1. Summary <span class="vi">Tổng quan</span></h2>
+      <p>Học viên (HV) kiếm <b>xu</b> bằng trò chạy (<a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a>, tối đa 300 xu mỗi ngày) và AI là triệu phú (<a class="chip mod" href="../018-ai-millionaire-quiz/spec.html">018</a>), tiêu xu ở Cửa hàng và cược ở 018. Chủ dự án (canh, 2026-11-09) muốn thêm một cách dùng xu gắn với tiếng Trung, nguyên văn: <em>«tạo thêm một cửa hàng bán số số may mắn — người chơi lại sẽ liệt kê các con số may mắn (100 con số) bằng tiếng trung — user sẽ chọn và mua bất kỳ 1 hoặc nhiều con số với giá 100 su mỗi số =&gt; trúng thì x10 số su đó lên 100su =&gt; 1000»</em>.</p>
+      <p>Module 021: cửa hiệu <b>"Cửa hàng số may mắn"</b> đứng cạnh "Cửa hàng" trên <a class="chip screen" href="../screen-flow-design.html#S26">S26</a> (<a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a>); chạm thì nhân vật đi tới cửa rồi mở <b><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></b> toàn cửa sổ. S28 liệt kê <b>100 số từ <span class="han" lang="zh-Hans">一</span> tới <span class="han" lang="zh-Hans">一百</span></b> bằng chữ Hán giản thể, <b>pinyin có dấu thanh bên dưới</b>, <b>không có chữ số Ả Rập</b> (trình đọc màn hình vẫn đọc giá trị). HV chọn <b>1 – 10 số</b>, <b>100 xu mỗi số</b>, xác nhận và bị trừ xu một lần. <b>20:00 mỗi ngày</b> hệ thống quay <b>10 số trúng thưởng</b> cho mỗi workspace (cùng kết quả cho mọi HV của workspace); <b>mỗi số trúng nhận 1.000 xu</b> (lãi 900 xu), cộng tự động; HV thấy kết quả khi mở S28. Mỗi số có 10 % cơ hội — kỳ vọng nhận lại bằng số xu đã mua.</p>
+      <div class="callout note"><b>Quyết định V26-53 (2026-11-09, chủ dự án canh):</b> (1) một lần quay số mỗi workspace mỗi ngày lúc 20:00 giờ Việt Nam, cùng kết quả cho mọi HV, thưởng tự động, xem kết quả khi mở cửa hàng; (2) 10 số trúng thưởng khác nhau trong 100 số; (3) tối đa 10 số mỗi HV mỗi lần quay số; (4) số viết bằng chữ Hán giản thể + pinyin, không có chữ số Ả Rập, trình đọc màn hình vẫn đọc số. Các điểm còn lại là giả định (§15) người duyệt có thể sửa — quan trọng nhất: lưới <b>5 cột × 20 hàng trên điện thoại</b> (10 × 10 từ 768 px) và <b>từ chối lần mua tới sau 20:00</b> của hộp xác nhận đã mở trước đó.</div>
+      <h4>Mục tiêu &amp; chỉ số thành công</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Mục tiêu</th><th>Chỉ số</th><th>Ngưỡng</th></tr></thead>
+        <tbody>
+          <tr><td>Thêm lý do dùng xu gắn với tiếng Trung</td><td>HV đã chơi trò chạy trong tuần cũng mua ≥ 1 số trong tuần đó (30 ngày sau phát hành)</td><td>≥ 20%</td></tr>
+          <tr><td>Đọc được số bằng chữ Hán</td><td>Kiểm thử khả dụng HV HSK 1 – 2: tìm 5 số được đọc bằng tiếng Việt, mỗi số ≤ 15 giây</td><td>≥ 8/10 HV đúng cả 5</td></tr>
+          <tr><td>Luật dễ hiểu</td><td>Trả lời đúng giá, mức thưởng, giờ quay số sau khi đọc "Cách chơi"</td><td>≥ 9/10 HV</td></tr>
+          <tr><td>Ví xu đúng</td><td>Số dư âm, trừ hai lần, cộng thưởng hai lần, thiếu thưởng, thưởng cho vé trượt</td><td>0 (NFR-5)</td></tr>
+          <tr><td>Không lộ số trúng thưởng</td><td>Số trúng thưởng tới thiết bị trước khi quay xong</td><td>0 (NFR-6)</td></tr>
+          <tr><td>Quay số công bằng</td><td>Tổng xu thưởng / tổng xu mua số mỗi tuần (≥ 5.000 vé, 8 tuần đầu)</td><td>0,8 – 1,2 (kỳ vọng 1,0)</td></tr>
+          <tr><td>Theo dõi kinh tế xu</td><td>Trung bình, trung vị xu ròng từ 021 mỗi HV có mua, báo cáo hằng tuần</td><td>8/8 tuần</td></tr>
+          <tr><td>Riêng tư</td><td>Trường vé / kết quả / xu của một HV tới HV khác hoặc GV</td><td>0 (NFR-10)</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Phạm vi nhanh</h4>
+      <p><strong>Trong phạm vi:</strong> công trình mới trên S26 (tên lơ lửng, đi tới cửa, danh sách tương đương, bản 2D, dòng "Số may mắn" của menu "Chỉ đường"), S28 toàn cửa sổ, 100 số chữ Hán + pinyin, chọn / bỏ chọn, mua có xác nhận, giới hạn 10 vé, đồng hồ đếm ngược tới 20:00, "Vé của tôi", lần quay số hằng ngày, trả thưởng tự động, "Kết quả mới nhất", hộp kết quả một lần, "Lịch sử quay số" 7 lần, "Cách chơi", "Lịch sử xu", riêng tư, khóa / xóa HV, bàn phím, trình đọc màn hình. &nbsp; <strong>Ngoài phạm vi:</strong> tiền thật, mua xu, cài đặt của GV, công bố người trúng trong "Kênh chung", phát âm số, khoảng số khác, mua trước nhiều ngày, chọn ngẫu nhiên, hoạt ảnh quay số (chi tiết §13).</p>
+    </section>
+
+    <!-- 2 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="actors">
+      <h2>2. Actors &amp; Permissions <span class="vi">Tác nhân &amp; phân quyền</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tác nhân</th><th>Mô tả</th><th>Mục tiêu trong module này</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill hv">Học viên</span></td><td>Mọi HV đã kích hoạt, không bị khóa của workspace; không cần thuộc lớp; điện thoại là chính.</td><td>Tìm cửa hàng trên bản đồ, chọn và mua số, xem kết quả, nhận thưởng.</td></tr>
+          <tr><td><span class="pill gv">Giáo viên</span></td><td>Chủ workspace. Không dùng, không thấy, không cấu hình.</td><td>Không có (khóa / xóa HV theo 001 có hiệu lực).</td></tr>
+          <tr><td>Hệ thống</td><td>Giữ lần quay số đang mở, nhận mua, trừ xu, quay 10 số lúc 20:00, chấm vé, cộng thưởng, bù lần quay số bị lỡ.</td><td>Ví đúng, quay số công bằng, không lộ số trước giờ quay.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Ma trận quyền</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Thao tác</th><th class="center">GV (chủ workspace)</th><th class="center">HV của workspace</th><th class="center">HV workspace khác / người lạ</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>Mở S28</td><td class="center no">— (A05)</td><td class="center yes">✓</td><td class="center no">— (A01 khi chưa đăng nhập)</td><td><span class="chip ac">AC-1.2</span> <span class="chip ac">AC-1.3</span> <span class="chip ac">AC-1.4</span></td></tr>
+          <tr><td>Mua số, xem vé của mình</td><td class="center no">—</td><td class="center yes">✓ chỉ của mình</td><td class="center no">—</td><td><span class="chip ac">AC-7.3</span> <span class="chip ac">AC-9.1</span> <span class="chip ac">AC-15.1</span></td></tr>
+          <tr><td>Xem số trúng thưởng</td><td class="center no">—</td><td class="center yes">✓ của workspace mình</td><td class="center no">— (A05)</td><td><span class="chip ac">AC-12.1</span> <span class="chip ac">AC-15.2</span> <span class="chip ac">AC-15.3</span></td></tr>
+          <tr><td>Xem vé / kết quả của HV khác, ai đã mua / trúng</td><td class="center no">—</td><td class="center no">—</td><td class="center no">—</td><td><span class="chip ac">AC-15.1</span> <span class="chip ac">AC-15.3</span></td></tr>
+          <tr><td>Đổi giá, thưởng, số số trúng, giới hạn; hủy vé, hoàn xu</td><td class="center no">—</td><td class="center no">—</td><td class="center no">—</td><td><span class="chip ac">AC-13.4</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 3 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="stories">
+      <h2>3. User Stories <span class="vi">Câu chuyện người dùng</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">ID</th><th>Ưu tiên</th><th>Câu chuyện</th><th>Kiểm thử độc lập</th><th>REQ</th></tr></thead>
+        <tbody>
+          <tr><td class="id">US-1</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn chọn trong 100 số viết bằng chữ Hán và mua một hay nhiều số bằng xu trước 20:00.</td><td>15:00 ngày 09/11/2026, Minh Anh có 1.250 xu → S28: "Quay số lúc 20:00", "Hôm nay · 09/11/2026", "Còn 05:00:00", lưới <span class="han" lang="zh-Hans">一</span> yī … <span class="han" lang="zh-Hans">一百</span> yìbǎi, không có chữ số → chọn <span class="han" lang="zh-Hans">八 十八 三十八</span> → "Đã chọn 3/10", "Tổng: 300 xu" → "Mua" → "3 số × 100 xu = 300 xu" → "Xác nhận mua" → "Số dư: 950 xu", 3 ô "Đã mua", "Đã chọn 0/7".</td><td><span class="chip">REQ-3</span> <span class="chip">REQ-4</span> <span class="chip">REQ-5</span> <span class="chip">REQ-6</span> <span class="chip">REQ-7</span> <span class="chip">REQ-9</span></td></tr>
+          <tr><td class="id">US-2</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn thấy 10 số trúng thưởng, biết số nào của tôi trúng và được cộng thưởng tự động.</td><td>20:00 quay ra 10 số có <span class="han" lang="zh-Hans">三十八</span> → 20:05 mở S28 → hộp "Kết quả quay số 20:00 · 09/11/2026": "Chúc mừng! Bạn trúng 1 số.", "+1.000 xu đã được cộng vào ví." → "Số dư: 1.950 xu"; "Lịch sử xu": "Mua số may mắn (3 số) −300 xu", "Trúng số may mắn (1 số) +1.000 xu"; Thu Hà thấy cùng 10 số.</td><td><span class="chip">REQ-10</span> <span class="chip">REQ-11</span> <span class="chip">REQ-12</span> <span class="chip">REQ-13</span></td></tr>
+          <tr><td class="id">US-3</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn ví xu luôn đúng: trừ một lần, không quá số dư hay 10 số, không mua trễ giờ, thưởng một lần.</td><td>500 xu, hai điện thoại mua 5 số khác nhau cùng lúc → một lần thành công, máy kia "Bạn không đủ xu để mua các số này.", "Số dư: 0 xu"; hộp xác nhận mở 19:59:58, tới hệ thống 20:00:01 → "Lần quay số ngày 09/11/2026 đã đóng lúc 20:00. Hãy mua lại cho lần quay số ngày 10/11/2026.", không trừ xu.</td><td><span class="chip">REQ-8</span> <span class="chip">REQ-13</span></td></tr>
+          <tr><td class="id">US-4</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn vé và tiền thưởng riêng tư, không ảnh hưởng điểm lớp.</td><td>GV mở S28 → A05; màn hình GV không có gì; Thu Hà thấy cùng số trúng thưởng nhưng không thấy vé của Minh Anh; workspace khác có 10 số khác.</td><td><span class="chip">REQ-1</span> <span class="chip">REQ-15</span></td></tr>
+          <tr><td class="id">US-5</td><td><span class="pill p1">P1</span></td><td>Là <b>HV</b>, tôi muốn tìm Cửa hàng số may mắn trên bản đồ thành phố và đi bộ tới đó.</td><td>S26 → tòa nhà cạnh "Cửa hàng", ngoài lô Khu trò chơi → chạm → đi tới cửa → S28 → "Quay lại" → nhân vật trước cửa, quay lưng về cửa; danh sách tương đương / bản 2D mở S28 ngay; (P2) "Chỉ đường" 6 dòng, "Số may mắn" → đi tới, không mở.</td><td><span class="chip">REQ-1</span> <span class="chip">REQ-2</span></td></tr>
+          <tr><td class="id">US-6</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b>, tôi muốn xem lại 7 lần quay số gần nhất và vé của tôi trong từng lần.</td><td>Sau 8 ngày: "Lịch sử quay số" có đúng 7 lần, mới nhất trước, mỗi lần 10 số và vé kèm "Trúng" / "Trượt" hoặc "Bạn không mua số nào.".</td><td><span class="chip">REQ-12</span></td></tr>
+          <tr><td class="id">US-7</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b> dùng bàn phím / trình đọc màn hình, tôi muốn dùng đủ S28 và nghe giá trị của từng số.</td><td>Tab vào lưới, mũi tên tới <span class="han" lang="zh-Hans">三十八</span>, Space → đọc "Số 38, 三十八, sānshíbā, Đã chọn" và "Đã chọn 1/10"; "Mua" → tiêu điểm vào tiêu đề hộp; Esc → về "Mua".</td><td><span class="chip">REQ-3</span> <span class="chip">REQ-16</span></td></tr>
+          <tr><td class="id">US-8</td><td><span class="pill p2">P2</span></td><td>Là <b>HV</b>, tôi muốn đọc luật ngắn gọn trước lần mua đầu và xem lại bất cứ lúc nào.</td><td>Lần đầu mở S28 → hộp "Cách chơi" 5 dòng → "Tôi đã hiểu"; mở lại (cả máy khác) → không hiện; nút "Cách chơi" → hiện lại.</td><td><span class="chip">REQ-14</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 4 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="flows">
+      <h2>4. Business Flows <span class="vi">Luồng nghiệp vụ</span></h2>
+      <p>Ba luồng: vào cửa hàng từ bản đồ (F-1), chọn và mua số (F-2), quay số và trả thưởng (F-3).</p>
+
+      <div class="flow" id="F-1">
+        <h3 data-toc="F-1 Vào cửa hàng">F-1: Vào Cửa hàng số may mắn từ bản đồ</h3>
+        <div class="facts">
+          <div class="fact"><span class="k">Tác nhân</span>Học viên</div>
+          <div class="fact"><span class="k">Kích hoạt</span>Chạm công trình trên S26, chọn mục danh sách / thẻ 2D</div>
+          <div class="fact"><span class="k">Điều kiện trước</span>HV đã đăng nhập, không bị khóa</div>
+          <div class="fact"><span class="k">Kết quả</span>S28 mở; "Quay lại" về S26 trước cửa cửa hàng</div>
+        </div>
+        <figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A(["HV ở S26"]) -- "Chạm công trình Cửa hàng số may mắn" --> W["Nhân vật đi tới cửa"]
+  A -- "Danh sách tương đương / thẻ 2D" --> S
+  A -- "Chỉ đường → Số may mắn" --> D["Nhân vật đi tới cửa, không mở gì"]
+  W --> S["S28 Cửa hàng số may mắn"]
+  S -- "Lần đầu của tài khoản" --> R["Hộp Cách chơi → Tôi đã hiểu"]
+  S -- "Có kết quả chưa xem" --> K["Hộp Kết quả quay số"]
+  S -- "Quay lại" --> B(["S26: nhân vật trước cửa, tiêu điểm vào công trình"])
+</pre>
+          <figcaption>Hình F-1 — lối vào và lối ra</figcaption>
+        </figure>
+      </div>
+
+      <div class="flow" id="F-2">
+        <h3 data-toc="F-2 Chọn và mua số">F-2: Chọn và mua số</h3>
+        <div class="facts">
+          <div class="fact"><span class="k">Tác nhân</span>Học viên</div>
+          <div class="fact"><span class="k">Kích hoạt</span>Chọn ô trên lưới, "Mua"</div>
+          <div class="fact"><span class="k">Điều kiện trước</span>Trước 20:00 của lần quay số đang mở; số dư ≥ 100 xu</div>
+          <div class="fact"><span class="k">Kết quả</span>Xu bị trừ một lần, vé được ghi cho lần quay số đang mở</div>
+        </div>
+        <figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A(["Lưới 100 số"]) -- "Chọn ô, n nhỏ hơn m" --> A
+  A -- "Chọn ô khi n = m" --> L["Mỗi lần quay số bạn chỉ mua được tối đa 10 số."]
+  A -- "Mua" --> C["Hộp Xác nhận mua số"]
+  C -- "Hủy" --> A
+  C -- "Xác nhận mua" --> V{"Hệ thống kiểm tra"}
+  V -- "Hợp lệ, trước 20:00" --> OK["Trừ n × 100 xu + ghi n vé + giao dịch"]
+  V -- "Không đủ xu" --> E1["Bạn không đủ xu để mua các số này."]
+  V -- "Số đã có vé" --> E2["Đánh dấu Đã mua, bỏ chọn"]
+  V -- "Quá 10 vé" --> E3["Bạn còn mua được m số."]
+  V -- "Tới từ 20:00 trở đi" --> E4["Lần quay số đã đóng → mua lại cho ngày hôm sau"]
+  OK --> T(["Vé của tôi cập nhật, ô Đã mua"])
+</pre>
+          <figcaption>Hình F-2 — mua là tất cả hoặc không gì</figcaption>
+        </figure>
+      </div>
+
+      <div class="flow" id="F-3">
+        <h3 data-toc="F-3 Quay số và trả thưởng">F-3: Quay số lúc 20:00 và trả thưởng</h3>
+        <div class="facts">
+          <div class="fact"><span class="k">Tác nhân</span>Hệ thống</div>
+          <div class="fact"><span class="k">Kích hoạt</span>20:00:00 giờ Việt Nam mỗi ngày (hoặc ngay khi hệ thống chạy lại)</div>
+          <div class="fact"><span class="k">Điều kiện trước</span>Workspace có Cửa hàng số may mắn</div>
+          <div class="fact"><span class="k">Kết quả</span>10 số trúng thưởng, vé trúng / trượt, thưởng cộng đúng một lần</div>
+        </div>
+        <figure class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A(["20:00:00"]) --> B["Đóng nhận mua cho lần này; lần mua tiếp theo thuộc ngày hôm sau"]
+  B --> C["Quay 10 số khác nhau, ngẫu nhiên an toàn mật mã, không phụ thuộc vé"]
+  C --> D["Đánh dấu mỗi vé Trúng / Trượt"]
+  D --> E["Mỗi HV có k vé trúng: cộng k × 1.000 xu, một giao dịch"]
+  E --> F(["Kết quả hiện cho mọi HV của workspace"])
+  X(["Hệ thống ngừng lúc 20:00"]) -- "Chạy lại" --> Y["Quay bù trong 5 phút, theo thứ tự ngày, ghi Quay muộn"]
+  Y --> D
+</pre>
+          <figcaption>Hình F-3 — quay số và trả thưởng</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="requirements">
+      <h2>5. Functional Requirements <span class="vi">Yêu cầu chức năng</span></h2>
+      <p>Bản sao nguyên văn REQ/AC trong <a href="spec.md">spec.md</a>.</p>
+      <div class="req" id="REQ-1">
+        <header>
+          <h3>REQ-1: Access and the full-window screen — Quyền truy cập và màn hình toàn cửa sổ (S28)</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="chip">US-4</span><span class="chip">US-5</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a><a class="chip screen" href="../screen-flow-design.html#S26">S26</a><a class="chip screen" href="../screen-flow-design.html#A01">A01</a><a class="chip screen" href="../screen-flow-design.html#A05">A05</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-1.1"><td class="id">AC-1.1</td><td class="ears">WHEN HV mở S28 "Cửa hàng số may mắn" THE SYSTEM SHALL hiển thị S28 ở chế độ toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng "Cửa hàng" — với tiêu đề "Cửa hàng số may mắn", nút "Quay lại" ở góc trên bên trái, số dư ví "Số dư: {n} xu" (017) với dấu chấm phân cách hàng nghìn ở góc trên bên phải, và các nút "Lịch sử quay số", "Cách chơi".</td></tr>
+            <tr id="AC-1.2"><td class="id">AC-1.2</td><td class="ears">THE SYSTEM SHALL cho mọi tài khoản HV đã kích hoạt và không bị khóa dùng S28 với cùng chức năng, không đòi hỏi thuộc lớp nào và không phụ thuộc lớp, giáo trình hay trạng thái lớp.</td></tr>
+            <tr id="AC-1.3"><td class="id">AC-1.3</td><td class="ears">IF người chưa đăng nhập mở S28 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL chuyển đến A01 và, sau khi đăng nhập thành công bằng tài khoản HV, mở lại S28.</td></tr>
+            <tr id="AC-1.4"><td class="id">AC-1.4</td><td class="ears">IF tài khoản GV mở S28 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu." và không hiển thị số dư, số trúng thưởng, vé hay lần quay số nào.</td></tr>
+            <tr id="AC-1.5"><td class="id">AC-1.5</td><td class="ears">WHEN HV chọn "Quay lại" trên S28 (kể cả khi S28 được mở qua đường dẫn trực tiếp), hoặc dùng thao tác quay lại của trình duyệt / điện thoại khi S28 được mở từ S26 THE SYSTEM SHALL mở S26 "Giải trí" (019) theo AC-2.4 và bỏ mọi số đang chọn mà chưa mua.</td></tr>
+            <tr id="AC-1.6"><td class="id">AC-1.6</td><td class="ears">IF không tải được thông tin của S28 (số dư, lần quay số đang mở, vé hay kết quả) THEN THE SYSTEM SHALL hiển thị "Không tải được Cửa hàng số may mắn. Vui lòng thử lại." kèm nút "Thử lại", không hiển thị số 0, vé trống hay kết quả thay thế cho phần không tải được, và tắt "Mua" cho tới khi tải được.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-2">
+        <header>
+          <h3>REQ-2: Entrance on the city map — Công trình "Cửa hàng số may mắn" trên S26</h3>
+          <div class="req-meta"><span class="chip">US-5</span><span class="pill p1">P1</span><span class="chip">AC-2.5, AC-2.6: P2</span><a class="chip screen" href="../screen-flow-design.html#S26">S26</a><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-2.1"><td class="id">AC-2.1</td><td class="ears">WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị đúng một công trình "Cửa hàng số may mắn" — một cửa hiệu ở cùng một vị trí cho mọi HV và mọi workspace, bên ngoài lô Khu trò chơi (019 §7), liền kề công trình "Cửa hàng" trên cùng con phố, cửa ra vào quay ra phố — với tên "Cửa hàng số may mắn" lơ lửng ngay phía trên, không chồng lên tên lơ lửng nào khác theo quy tắc của 019 AC-4.6, trong đó công trình này đứng sau mọi công trình của 019 trong thứ tự nâng tên.</td></tr>
+            <tr id="AC-2.2"><td class="id">AC-2.2</td><td class="ears">WHEN HV chạm hoặc nhấp công trình "Cửa hàng số may mắn" trên S26 mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của công trình đó và làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở S28 ngay, không qua màn hình đang tải hay sảnh chờ.</td></tr>
+            <tr id="AC-2.3"><td class="id">AC-2.3</td><td class="ears">THE SYSTEM SHALL có "Cửa hàng số may mắn" là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình của 019, với mô tả ngắn "Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày.", trong đó chọn mục hay thẻ đó mở S28 ngay mà không cần nhân vật đi tới.</td></tr>
+            <tr id="AC-2.4"><td class="id">AC-2.4</td><td class="ears">WHEN S26 mở do HV quay lại từ S28 (AC-1.5) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của công trình "Cửa hàng số may mắn", quay lưng về phía cửa, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S28 được mở từ đó.</td></tr>
+            <tr id="AC-2.5"><td class="id">AC-2.5</td><td class="ears">WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 6 dòng — 5 điểm đến của 019 theo thứ tự của 019, rồi dòng thứ 6 có biểu tượng 3D của công trình "Cửa hàng số may mắn" theo đúng quy tắc của 019 AC-14.7, AC-14.8 và tên ngắn "Số may mắn" — và chứa đủ 6 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px.</td></tr>
+            <tr id="AC-2.6"><td class="id">AC-2.6</td><td class="ears">WHEN HV chọn dòng "Số may mắn" trong menu "Chỉ đường" THE SYSTEM SHALL cho nhân vật đi tới điểm trước cửa của công trình "Cửa hàng số may mắn" như điểm đến "Cửa hàng" của 019 REQ-15 — làm nổi bật công trình trong lúc đi, tới nơi thì quay về phía cửa — và không mở S28.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-3">
+        <header>
+          <h3>REQ-3: Numbers in Chinese — Cách viết 100 số may mắn</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="chip">US-7</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-3.1"><td class="id">AC-3.1</td><td class="ears">THE SYSTEM SHALL hiển thị mỗi số may mắn từ 1 đến 100 bằng chữ Hán giản thể đúng như bảng "100 số may mắn" (§7) — 一 … 十, 十一 … 十九, 二十 … 九十九, 一百, dùng 二 chứ không dùng 两 — với pinyin có dấu thanh của số đó theo bảng này ngay bên dưới chữ Hán.</td></tr>
+            <tr id="AC-3.2"><td class="id">AC-3.2</td><td class="ears">THE SYSTEM SHALL viết pinyin của số may mắn theo quy tắc của §7: chữ thường, các âm tiết của một số viết liền không có dấu cách, dấu cách âm "'" ngay trước âm tiết "èr" khi âm tiết đó không đứng đầu (十二 shí'èr, 三十二 sānshí'èr), mỗi âm tiết giữ thanh gốc, riêng 一百 viết "yìbǎi".</td></tr>
+            <tr id="AC-3.3"><td class="id">AC-3.3</td><td class="ears">THE SYSTEM SHALL không hiển thị chữ số Ả Rập của số may mắn ở bất kỳ chỗ nào S28 hiển thị số may mắn — lưới, hộp xác nhận, "Vé của tôi", "Kết quả mới nhất", hộp kết quả, "Lịch sử quay số" — kể cả trong chú thích hiện khi di chuột hay khi có tiêu điểm, còn số dư, giá, số lượng, ngày và giờ vẫn viết bằng chữ số.</td></tr>
+            <tr id="AC-3.4"><td class="id">AC-3.4</td><td class="ears">THE SYSTEM SHALL cho mỗi số may mắn hiển thị trên S28 một tên đọc được bắt đầu bằng "Số {n}" — {n} là giá trị của số bằng chữ số Ả Rập, chỉ được trình đọc màn hình đọc, không hiển thị — tiếp theo là chữ Hán và pinyin của số được đánh dấu là tiếng Trung, rồi trạng thái của số ở chỗ đó ("Đã chọn", "Đã mua", "Trúng" hoặc "Trượt") nếu có.</td></tr>
+            <tr id="AC-3.5"><td class="id">AC-3.5</td><td class="ears">THE SYSTEM SHALL sắp mọi danh sách số may mắn trên S28 (số trúng thưởng, số trong hộp xác nhận, vé) theo giá trị tăng dần.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-4">
+        <header>
+          <h3>REQ-4: Number grid and layout — Lưới số và bố cục S28</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-4.1"><td class="id">AC-4.1</td><td class="ears">WHEN S28 mở THE SYSTEM SHALL hiển thị phần "Chọn số may mắn" là một lưới 100 ô, mỗi ô một số may mắn theo REQ-3, xếp theo giá trị từ 1 tới 100 từ trái sang phải rồi từ trên xuống, với không ô nào được chọn sẵn.</td></tr>
+            <tr id="AC-4.2"><td class="id">AC-4.2</td><td class="ears">THE SYSTEM SHALL xếp lưới "Chọn số may mắn" thành 10 cột × 10 hàng (mỗi hàng 10 số liên tiếp, 1 – 10 ở hàng đầu) khi cửa sổ rộng từ 768 px, và thành 5 cột × 20 hàng (1 – 5 ở hàng đầu) khi cửa sổ hẹp hơn 768 px.</td></tr>
+            <tr id="AC-4.3"><td class="id">AC-4.3</td><td class="ears">WHILE S28 hiển thị trong cửa sổ rộng từ 1024 px THE SYSTEM SHALL đặt lưới "Chọn số may mắn" bên trái và một cột bên phải gồm thông tin lần quay số (REQ-6), thanh chọn số (AC-4.4), "Vé của tôi" và "Kết quả mới nhất", cùng trải hết chiều rộng cửa sổ thay vì gói trong một cột hẹp ở giữa.</td></tr>
+            <tr id="AC-4.4"><td class="id">AC-4.4</td><td class="ears">THE SYSTEM SHALL hiển thị trên S28 thanh chọn số gồm "Đã chọn {n}/{m}" — {n} là số ô đang chọn, {m} là 10 trừ số vé HV đã có cho lần quay số đang mở —, "Tổng: {n × 100} xu" với dấu chấm phân cách hàng nghìn và nút "Mua" (tắt khi n = 0), luôn nhìn thấy ở cạnh dưới cửa sổ khi cửa sổ hẹp hơn 1024 px.</td></tr>
+            <tr id="AC-4.5"><td class="id">AC-4.5</td><td class="ears">WHILE S28 hiển thị trong cửa sổ hẹp hơn 1024 px THE SYSTEM SHALL xếp các phần thành một cột cuộn dọc theo thứ tự thông tin lần quay số, "Kết quả mới nhất", lưới "Chọn số may mắn", "Vé của tôi", rồi các nút "Lịch sử quay số" và "Cách chơi".</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-5">
+        <header>
+          <h3>REQ-5: Selecting numbers — Chọn và bỏ chọn số</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-5.1"><td class="id">AC-5.1</td><td class="ears">WHEN HV chọn một ô chưa được chọn và chưa mua (chạm, nhấp, hoặc Enter / Space khi ô có tiêu điểm) khi n nhỏ hơn m THE SYSTEM SHALL đánh dấu ô đó là đã chọn bằng một dấu hiệu nhìn thấy được không chỉ dựa vào màu, và cập nhật "Đã chọn {n}/{m}" và "Tổng: {n × 100} xu" (AC-4.4).</td></tr>
+            <tr id="AC-5.2"><td class="id">AC-5.2</td><td class="ears">WHEN HV chọn một ô đang được chọn THE SYSTEM SHALL bỏ chọn ô đó và cập nhật "Đã chọn {n}/{m}" và "Tổng: {n × 100} xu".</td></tr>
+            <tr id="AC-5.3"><td class="id">AC-5.3</td><td class="ears">IF HV chọn một ô chưa được chọn khi n đã bằng m và m lớn hơn 0 THEN THE SYSTEM SHALL không chọn ô đó, giữ nguyên các ô đang chọn và hiển thị "Mỗi lần quay số bạn chỉ mua được tối đa 10 số."</td></tr>
+            <tr id="AC-5.4"><td class="id">AC-5.4</td><td class="ears">WHILE HV có {b} vé (1 ≤ b ≤ 9) cho lần quay số đang mở THE SYSTEM SHALL đánh dấu ô của mỗi số đó là "Đã mua" bằng một dấu hiệu nhìn thấy được không chỉ dựa vào màu, không cho chọn các ô đó và hiển thị "Bạn đã mua {b}/10 số cho lần quay số này."</td></tr>
+            <tr id="AC-5.5"><td class="id">AC-5.5</td><td class="ears">WHILE HV có 10 vé cho lần quay số đang mở THE SYSTEM SHALL đánh dấu 10 ô đó là "Đã mua", không cho chọn ô nào, tắt "Mua" và hiển thị "Bạn đã mua đủ 10 số cho lần quay số này. Hãy chờ kết quả lúc 20:00."</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-6">
+        <header>
+          <h3>REQ-6: Draw time and countdown — Giờ quay số và đồng hồ đếm ngược</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="chip">US-2</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-6.1"><td class="id">AC-6.1</td><td class="ears">THE SYSTEM SHALL coi lần quay số đang mở ở mỗi thời điểm là lần quay số có thời điểm quay 20:00:00 giờ Việt Nam kế tiếp theo thời gian của hệ thống — lần của hôm nay khi trước 20:00:00, lần của ngày mai từ 20:00:00 trở đi.</td></tr>
+            <tr id="AC-6.2"><td class="id">AC-6.2</td><td class="ears">WHILE S28 đang mở THE SYSTEM SHALL hiển thị "Quay số lúc 20:00", dòng "Hôm nay · {dd/MM/yyyy}" hoặc "Ngày mai · {dd/MM/yyyy}" của lần quay số đang mở và đồng hồ đếm ngược "Còn {hh:mm:ss}" tới thời điểm quay của lần đó, tính theo thời gian của hệ thống, không theo đồng hồ của thiết bị.</td></tr>
+            <tr id="AC-6.3"><td class="id">AC-6.3</td><td class="ears">WHEN đồng hồ đếm ngược về 0 trong lúc S28 đang mở THE SYSTEM SHALL chuyển ngay thông tin lần quay số, thanh chọn số và "Vé của tôi" sang lần quay số của ngày hôm sau, bỏ dấu "Đã mua" của lần vừa đóng khỏi lưới, giữ các ô đang chọn, và hiển thị các vé của lần vừa đóng trong "Kết quả mới nhất" theo AC-12.2 cho tới khi có kết quả.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-7">
+        <header>
+          <h3>REQ-7: Buying — Xác nhận mua và trừ xu</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-7.1"><td class="id">AC-7.1</td><td class="ears">WHEN HV chọn "Mua" khi có {n} ô đang chọn THE SYSTEM SHALL hiển thị hộp "Xác nhận mua số" gồm dòng "Lần quay số: 20:00 · {dd/MM/yyyy}" của lần quay số đang mở, {n} số đang chọn theo REQ-3, dòng "{n} số × 100 xu = {n × 100} xu", dòng "Mỗi số trúng nhận 1.000 xu.", dòng "Xu được trừ ngay khi xác nhận và không được hoàn lại." và hai nút "Hủy", "Xác nhận mua".</td></tr>
+            <tr id="AC-7.2"><td class="id">AC-7.2</td><td class="ears">WHEN HV chọn "Hủy" trong hộp "Xác nhận mua số" THE SYSTEM SHALL đóng hộp, giữ các ô đang chọn, không trừ xu và không ghi vé nào.</td></tr>
+            <tr id="AC-7.3"><td class="id">AC-7.3</td><td class="ears">WHEN HV chọn "Xác nhận mua" và hệ thống nhận yêu cầu trước thời điểm quay của lần quay số ghi trong hộp, khi số dư lớn hơn hoặc bằng {n × 100}, HV chưa có vé nào cho lần đó với một trong các số đã chọn và có nhiều nhất 10 vé cho lần đó sau khi mua THE SYSTEM SHALL trong cùng một thao tác trừ đúng {n × 100} xu khỏi ví, ghi {n} vé của HV cho lần quay số đó và ghi giao dịch "Mua số may mắn ({n} số)" (AC-13.1), rồi hiển thị "Đã mua {n} số cho lần quay số 20:00 · {dd/MM/yyyy}.", số dư mới, các số mới trong "Vé của tôi" và là "Đã mua" trên lưới, không còn ô nào đang chọn.</td></tr>
+            <tr id="AC-7.4"><td class="id">AC-7.4</td><td class="ears">WHILE tổng {n × 100} của các ô đang chọn lớn hơn số dư {s} THE SYSTEM SHALL tắt "Mua" và hiển thị trong thanh chọn số "Bạn cần thêm {n × 100 − s} xu để mua các số đã chọn."</td></tr>
+            <tr id="AC-7.5"><td class="id">AC-7.5</td><td class="ears">WHILE số dư nhỏ hơn 100 xu và không có ô nào đang chọn THE SYSTEM SHALL hiển thị trong thanh chọn số "Bạn cần ít nhất 100 xu để mua một số. Chơi trò chơi để nhận thêm xu." và vẫn cho chọn ô, xem "Vé của tôi", "Kết quả mới nhất", "Lịch sử quay số" và "Cách chơi".</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-8">
+        <header>
+          <h3>REQ-8: Purchase rejections and integrity — Từ chối mua và chống trừ xu sai</h3>
+          <div class="req-meta"><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-8.1"><td class="id">AC-8.1</td><td class="ears">IF yêu cầu mua đến khi số dư nhỏ hơn {n × 100} (kể cả vì xu vừa được tiêu ở thiết bị khác) THEN THE SYSTEM SHALL không trừ xu, không ghi vé nào, hiển thị "Bạn không đủ xu để mua các số này." và cập nhật số dư đang hiển thị.</td></tr>
+            <tr id="AC-8.2"><td class="id">AC-8.2</td><td class="ears">IF yêu cầu mua có một số mà HV đã có vé cho cùng lần quay số (ví dụ vừa mua ở thiết bị khác) THEN THE SYSTEM SHALL không trừ xu, không ghi vé nào, hiển thị "Một số bạn chọn đã được mua trước đó cho lần quay số này. Danh sách đã được cập nhật.", cập nhật "Vé của tôi", đánh dấu các số đó "Đã mua" và bỏ chọn chúng.</td></tr>
+            <tr id="AC-8.3"><td class="id">AC-8.3</td><td class="ears">IF yêu cầu mua làm HV có hơn 10 vé cho lần quay số đó THEN THE SYSTEM SHALL không trừ xu, không ghi vé nào, hiển thị "Mỗi lần quay số bạn chỉ mua được tối đa 10 số. Bạn còn mua được {m} số." và cập nhật "Vé của tôi" cùng thanh chọn số.</td></tr>
+            <tr id="AC-8.4"><td class="id">AC-8.4</td><td class="ears">IF hệ thống nhận yêu cầu mua vào hoặc sau thời điểm quay của lần quay số ghi trong hộp "Xác nhận mua số" THEN THE SYSTEM SHALL không trừ xu, không ghi vé cho lần quay số nào, hiển thị "Lần quay số ngày {dd/MM/yyyy} đã đóng lúc 20:00. Hãy mua lại cho lần quay số ngày {dd/MM/yyyy}." (ngày của lần đã đóng, rồi ngày của lần quay số đang mở mới), giữ các ô đang chọn và chuyển S28 sang lần quay số đang mở mới theo AC-6.3.</td></tr>
+            <tr id="AC-8.5"><td class="id">AC-8.5</td><td class="ears">WHEN cùng một lần xác nhận mua được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối) hoặc HV xác nhận mua ở hai thiết bị hay hai thẻ gần như cùng lúc THE SYSTEM SHALL trừ xu và ghi vé nhiều nhất một lần cho mỗi lần xác nhận, sao cho HV không bao giờ có hai vé cùng một số hay hơn 10 vé cho một lần quay số và số dư không bao giờ âm.</td></tr>
+            <tr id="AC-8.6"><td class="id">AC-8.6</td><td class="ears">IF việc mua thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa mua được. Vui lòng thử lại.", giữ các ô đang chọn, và hiển thị số dư cùng "Vé của tôi" đúng như hệ thống đã ghi nhận — không đổi so với trước lần mua đó khi lần mua không được ghi nhận.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-9">
+        <header>
+          <h3>REQ-9: My tickets — Vé của tôi</h3>
+          <div class="req-meta"><span class="chip">US-1</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-9.1"><td class="id">AC-9.1</td><td class="ears">THE SYSTEM SHALL hiển thị trên S28 phần "Vé của tôi" gồm dòng "Lần quay số 20:00 · {dd/MM/yyyy}" của lần quay số đang mở, mọi số HV đã mua cho lần đó theo REQ-3 (kể cả số mua ở thiết bị khác, từ lần mở hoặc tải lại S28 kế tiếp) và dòng "{b}/10 số · {b × 100} xu".</td></tr>
+            <tr id="AC-9.2"><td class="id">AC-9.2</td><td class="ears">IF HV chưa có vé nào cho lần quay số đang mở THEN THE SYSTEM SHALL hiển thị trong "Vé của tôi" dòng "Bạn chưa mua số nào cho lần quay số này." thay cho danh sách số.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-10">
+        <header>
+          <h3>REQ-10: Daily draw — Lần quay số hằng ngày</h3>
+          <div class="req-meta"><span class="chip">US-2</span><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-10.1"><td class="id">AC-10.1</td><td class="ears">THE SYSTEM SHALL thực hiện cho mỗi workspace đúng một lần quay số mỗi ngày với thời điểm quay 20:00:00 giờ Việt Nam — lần đầu tiên là lần lúc 20:00:00 đầu tiên sau khi workspace có Cửa hàng số may mắn (021 được phát hành, hoặc workspace được tạo nếu sau đó) — kể cả ngày không HV nào mua số.</td></tr>
+            <tr id="AC-10.2"><td class="id">AC-10.2</td><td class="ears">WHEN một lần quay số được thực hiện THE SYSTEM SHALL chọn 10 số khác nhau trong 1 – 100 bằng một nguồn ngẫu nhiên an toàn về mật mã, sao cho mọi bộ 10 số có khả năng được chọn như nhau, không phụ thuộc vào vé đã mua (số nào, bao nhiêu vé, của ai) hay kết quả các lần trước, và dùng cùng 10 số đó cho mọi HV của workspace.</td></tr>
+            <tr id="AC-10.3"><td class="id">AC-10.3</td><td class="ears">THE SYSTEM SHALL không xác định các số trúng thưởng của một lần quay số trước thời điểm quay của lần đó, và không gửi chúng — hay thông tin suy ra được chúng — tới bất kỳ thiết bị nào trước khi lần quay số đó hoàn tất.</td></tr>
+            <tr id="AC-10.4"><td class="id">AC-10.4</td><td class="ears">THE SYSTEM SHALL tính vào mỗi lần quay số đúng các vé đã được mua thành công cho lần đó — mọi lần mua hệ thống nhận trước thời điểm quay của lần đó, kể cả lần mua được ghi nhận sát thời điểm quay, và không lần mua nào hệ thống nhận vào hoặc sau thời điểm đó.</td></tr>
+            <tr id="AC-10.5"><td class="id">AC-10.5</td><td class="ears">THE SYSTEM SHALL giữ nguyên các số trúng thưởng và kết quả "Trúng" / "Trượt" của mọi vé sau khi một lần quay số hoàn tất — không quay lại, không sửa —, kể cả khi việc quay hay trả thưởng bị gián đoạn rồi chạy tiếp.</td></tr>
+            <tr id="AC-10.6"><td class="id">AC-10.6</td><td class="ears">IF hệ thống không hoạt động vào thời điểm quay của một hay nhiều lần quay số THEN THE SYSTEM SHALL thực hiện mỗi lần quay số bị lỡ đúng một lần, theo thứ tự ngày, trong vòng 5 phút sau khi hệ thống hoạt động trở lại, với các vé của lần đó theo AC-10.4, trả thưởng theo REQ-11, và hiển thị cạnh ngày của lần đó dòng "Quay muộn lúc {HH:mm} ngày {dd/MM/yyyy}".</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-11">
+        <header>
+          <h3>REQ-11: Winnings — Trả thưởng</h3>
+          <div class="req-meta"><span class="chip">US-2</span><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-11.1"><td class="id">AC-11.1</td><td class="ears">WHEN một lần quay số hoàn tất THE SYSTEM SHALL đánh dấu mỗi vé của lần đó là "Trúng" khi số của vé là một trong 10 số trúng thưởng, ngược lại là "Trượt".</td></tr>
+            <tr id="AC-11.2"><td class="id">AC-11.2</td><td class="ears">WHEN một lần quay số hoàn tất và một HV có {k} vé "Trúng" (k ≥ 1) trong lần đó THE SYSTEM SHALL tự động cộng vào ví của HV đúng một lần {k × 1.000} xu bằng một giao dịch "Trúng số may mắn ({k} số)" (AC-13.1), kể cả khi HV không mở S28 hay không đăng nhập lúc đó.</td></tr>
+            <tr id="AC-11.3"><td class="id">AC-11.3</td><td class="ears">THE SYSTEM SHALL trả đúng 1.000 xu cho mỗi vé "Trúng" (gồm cả 100 xu đã mua, lãi 900 xu), không trả xu nào cho vé "Trượt" hay cho số HV không mua, và không trả thưởng hai lần cho cùng một vé.</td></tr>
+            <tr id="AC-11.4"><td class="id">AC-11.4</td><td class="ears">THE SYSTEM SHALL không tính xu mua số hay xu thưởng của Cửa hàng số may mắn vào số xu "Hôm nay: {x}/300 xu" và giới hạn 300 xu mỗi ngày của trò chạy (017), và không giới hạn số xu thưởng mỗi ngày.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-12">
+        <header>
+          <h3>REQ-12: Results and draw history — Kết quả và lịch sử quay số</h3>
+          <div class="req-meta"><span class="chip">US-2</span><span class="chip">US-6</span><span class="pill p1">P1</span><span class="chip">AC-12.5, AC-12.6: P2</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-12.1"><td class="id">AC-12.1</td><td class="ears">WHILE lần quay số có thời điểm quay gần nhất đã qua đã hoàn tất THE SYSTEM SHALL hiển thị trên S28 phần "Kết quả mới nhất" gồm dòng "Quay số 20:00 · {dd/MM/yyyy}" của lần đó, 10 số trúng thưởng theo REQ-3 dưới nhãn "Số trúng thưởng", các vé của HV trong lần đó dưới nhãn "Số của bạn", mỗi vé kèm nhãn nhìn thấy được "Trúng" hoặc "Trượt", và dòng "Bạn trúng {k} số: +{k × 1.000} xu" khi k ≥ 1, "Lần này bạn chưa trúng số nào." khi HV có vé nhưng k = 0, hoặc "Bạn không mua số nào ở lần quay số này." khi HV không có vé.</td></tr>
+            <tr id="AC-12.2"><td class="id">AC-12.2</td><td class="ears">WHILE lần quay số có thời điểm quay gần nhất đã qua chưa hoàn tất THE SYSTEM SHALL hiển thị trong "Kết quả mới nhất" dòng "Quay số 20:00 · {dd/MM/yyyy}" của lần đó, dòng "Đang quay số…" và các vé của HV trong lần đó dưới nhãn "Số của bạn" không kèm "Trúng" / "Trượt", không hiển thị số trúng thưởng nào, rồi hiển thị kết quả theo AC-12.1 ngay khi lần quay số hoàn tất mà HV không cần tải lại.</td></tr>
+            <tr id="AC-12.3"><td class="id">AC-12.3</td><td class="ears">IF workspace chưa có lần quay số nào có thời điểm quay đã qua THEN THE SYSTEM SHALL hiển thị trong "Kết quả mới nhất" dòng "Chưa có lần quay số nào. Lần quay số đầu tiên lúc 20:00 · {dd/MM/yyyy}."</td></tr>
+            <tr id="AC-12.4"><td class="id">AC-12.4</td><td class="ears">WHEN HV mở S28 — hoặc lần quay số hoàn tất trong lúc S28 đang mở — khi HV có ít nhất một vé trong lần quay số hoàn tất gần nhất và chưa từng thấy hộp kết quả của lần đó trên thiết bị nào THE SYSTEM SHALL hiển thị một lần hộp "Kết quả quay số 20:00 · {dd/MM/yyyy}" gồm 10 số trúng thưởng, các vé của HV trong lần đó kèm "Trúng" / "Trượt", dòng "Chúc mừng! Bạn trúng {k} số." và "+{k × 1.000} xu đã được cộng vào ví." khi k ≥ 1 hoặc "Lần này bạn chưa trúng số nào. Chúc bạn may mắn lần sau!" khi k = 0, và nút "Đóng".</td></tr>
+            <tr id="AC-12.5"><td class="id">AC-12.5</td><td class="ears">WHEN HV chọn "Lịch sử quay số" THE SYSTEM SHALL hiển thị bảng "Lịch sử quay số" liệt kê tối đa 7 lần quay số đã hoàn tất gần nhất của workspace, mới nhất trước, mỗi lần gồm "Quay số 20:00 · {dd/MM/yyyy}" (kèm "Quay muộn lúc {HH:mm} ngày {dd/MM/yyyy}" khi có — AC-10.6), 10 số trúng thưởng, các vé của HV trong lần đó kèm "Trúng" / "Trượt", và "+{k × 1.000} xu", "Không trúng" hoặc "Bạn không mua số nào.", cùng nút "Đóng".</td></tr>
+            <tr id="AC-12.6"><td class="id">AC-12.6</td><td class="ears">IF workspace chưa có lần quay số nào đã hoàn tất THEN THE SYSTEM SHALL hiển thị trong bảng "Lịch sử quay số" dòng "Chưa có lần quay số nào."</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-13">
+        <header>
+          <h3>REQ-13: Wallet and coin history — Ví xu và "Lịch sử xu"</h3>
+          <div class="req-meta"><span class="chip">US-2</span><span class="chip">US-3</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a><a class="chip screen" href="../screen-flow-design.html#S26">S26</a><a class="chip screen" href="../screen-flow-design.html#S24">S24</a><a class="chip screen" href="../screen-flow-design.html#S25">S25</a><a class="chip screen" href="../screen-flow-design.html#S27">S27</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-13.1"><td class="id">AC-13.1</td><td class="ears">THE SYSTEM SHALL ghi mỗi lần mua thành công là một giao dịch xu loại "Mua số may mắn ({n} số)" với "−{n × 100} xu" và mỗi lần trả thưởng là một giao dịch loại "Trúng số may mắn ({k} số)" với "+{k × 1.000} xu", hiển thị trong "Lịch sử xu" (017, mở từ S26 theo 019 AC-6.2) cùng thời điểm "dd/MM/yyyy HH:mm" giờ Việt Nam và "Số dư {n} xu" sau giao dịch, còn vé "Trượt" không thêm giao dịch nào.</td></tr>
+            <tr id="AC-13.2"><td class="id">AC-13.2</td><td class="ears">WHEN mua số hay trả thưởng của Cửa hàng số may mắn, mua món ở Cửa hàng (017), cộng xu từ trò chạy (017) hoặc đặt cược hay cộng tiền thắng AI là triệu phú (018) của cùng một HV xảy ra gần như cùng lúc THE SYSTEM SHALL áp dụng mỗi thao tác đúng một lần, không bao giờ để số dư âm, và giữ số dư sau cùng bằng số dư trước cộng mọi khoản được cộng trừ mọi khoản bị trừ.</td></tr>
+            <tr id="AC-13.3"><td class="id">AC-13.3</td><td class="ears">WHEN số dư thay đổi vì Cửa hàng số may mắn THE SYSTEM SHALL hiển thị số dư mới trên S28 ngay sau khi thao tác hoàn tất — với tiền thưởng, ngay khi kết quả của lần quay số hiển thị trên S28 —, và trên S26, S24, S25, S27 cùng mọi thiết bị khác của HV ở lần mở hoặc tải lại kế tiếp, cùng định dạng "{n} xu" với dấu chấm phân cách hàng nghìn.</td></tr>
+            <tr id="AC-13.4"><td class="id">AC-13.4</td><td class="ears">THE SYSTEM SHALL không cung cấp cho HV hay GV cách hủy, đổi hay trả lại vé đã mua, hoàn xu đã mua số, mua vé cho lần quay số khác ngoài lần đang mở, chuyển vé hay xu thưởng cho người khác, hay đổi giá 100 xu mỗi số, mức thưởng 1.000 xu, số lượng 10 số trúng thưởng hay giới hạn 10 vé mỗi lần quay số.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-14">
+        <header>
+          <h3>REQ-14: Rules — "Cách chơi"</h3>
+          <div class="req-meta"><span class="chip">US-8</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-14.1"><td class="id">AC-14.1</td><td class="ears">WHEN HV mở S28 lần đầu tiên bằng tài khoản của mình (trên bất kỳ thiết bị nào) THE SYSTEM SHALL hiển thị hộp "Cách chơi" gồm 5 dòng nguyên văn của bảng "Cách chơi" (§7) theo thứ tự và nút "Tôi đã hiểu", và không tự hiển thị lại hộp này ở các lần mở S28 sau khi HV đã đóng nó.</td></tr>
+            <tr id="AC-14.2"><td class="id">AC-14.2</td><td class="ears">WHEN HV chọn nút "Cách chơi" trên S28 THE SYSTEM SHALL hiển thị hộp "Cách chơi" với cùng 5 dòng và nút "Tôi đã hiểu" để đóng hộp.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-15">
+        <header>
+          <h3>REQ-15: Privacy, isolation and account changes — Riêng tư, cô lập workspace, khóa và xóa tài khoản</h3>
+          <div class="req-meta"><span class="chip">US-4</span><span class="pill p1">P1</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a><a class="chip screen" href="../screen-flow-design.html#S09">S09</a><a class="chip screen" href="../screen-flow-design.html#S12">S12</a><a class="chip screen" href="../screen-flow-design.html#T01">T01</a><a class="chip screen" href="../screen-flow-design.html#T04">T04</a><a class="chip screen" href="../screen-flow-design.html#T11">T11</a><a class="chip screen" href="../screen-flow-design.html#T15">T15</a><a class="chip screen" href="../screen-flow-design.html#T23">T23</a><a class="chip screen" href="../screen-flow-design.html#T28">T28</a><a class="chip screen" href="../screen-flow-design.html#A05">A05</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-15.1"><td class="id">AC-15.1</td><td class="ears">THE SYSTEM SHALL chỉ hiển thị vé, lần mua, kết quả "Trúng" / "Trượt" và xu thưởng Cửa hàng số may mắn của một HV cho chính HV đó, và không cho HV nào biết bao nhiêu HV hay những HV nào đã mua hay đã trúng một số.</td></tr>
+            <tr id="AC-15.2"><td class="id">AC-15.2</td><td class="ears">THE SYSTEM SHALL chỉ hiển thị số trúng thưởng của một lần quay số cho HV của workspace đó, và không hiển thị vé, lần mua, kết quả hay số trúng thưởng của Cửa hàng số may mắn trên bất kỳ màn hình GV nào, trên S09, S12, trong thành phố trực tuyến hay "Kênh chung" (020), trong Điểm xếp hạng (008), tiến độ hay dashboard (009).</td></tr>
+            <tr id="AC-15.3"><td class="id">AC-15.3</td><td class="ears">IF một yêu cầu xem hoặc thao tác chỉ tới vé, lần mua hay kết quả của HV khác, tới lần quay số của workspace khác hoặc tới thứ không tồn tại THEN THE SYSTEM SHALL không thực hiện và trả lời giống hệt nhau cho mọi trường hợp đó như A05 "Không tìm thấy nội dung bạn yêu cầu."</td></tr>
+            <tr id="AC-15.4"><td class="id">AC-15.4</td><td class="ears">WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên vé, lần mua và giao dịch của HV, vẫn tính các vé đã mua vào lần quay số của chúng và vẫn trả thưởng cho vé "Trúng" theo REQ-11.</td></tr>
+            <tr id="AC-15.5"><td class="id">AC-15.5</td><td class="ears">WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL làm vé, lần mua và kết quả Cửa hàng số may mắn của HV không còn truy cập được ngay, không tính vé của HV vào lần quay số nào diễn ra sau lúc xóa, không trả thưởng cho HV sau lúc xóa, và xóa vĩnh viễn các dữ liệu đó (cùng ví và giao dịch theo 017 AC-11.5) trong vòng 24 giờ.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="req" id="REQ-16">
+        <header>
+          <h3>REQ-16: Accessibility — Bàn phím, trình đọc màn hình và giảm chuyển động</h3>
+          <div class="req-meta"><span class="chip">US-7</span><span class="pill p2">P2</span><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></div>
+        </header>
+        <table>
+          <tbody>
+            <tr id="AC-16.1"><td class="id">AC-16.1</td><td class="ears">THE SYSTEM SHALL cho dùng toàn bộ S28 bằng bàn phím: Tab đi qua các phần và nút theo thứ tự hiển thị với lưới số là một điểm dừng Tab; trong lưới, phím mũi tên chuyển tiêu điểm sang ô kề theo hàng và cột của bố cục đang hiển thị (AC-4.2), Home / End tới ô đầu / cuối của hàng, Enter hoặc Space chọn / bỏ chọn ô có tiêu điểm.</td></tr>
+            <tr id="AC-16.2"><td class="id">AC-16.2</td><td class="ears">THE SYSTEM SHALL thông báo cho trình đọc màn hình mỗi thay đổi của "Đã chọn {n}/{m}", mỗi thông báo của REQ-5, REQ-7, REQ-8 và việc kết quả của một lần quay số vừa hiển thị trên S28 đang mở, và không thông báo từng giây của đồng hồ đếm ngược.</td></tr>
+            <tr id="AC-16.3"><td class="id">AC-16.3</td><td class="ears">WHEN hộp "Xác nhận mua số", "Kết quả quay số …", "Lịch sử quay số" hoặc "Cách chơi" mở THE SYSTEM SHALL đặt tiêu điểm vào tiêu đề hộp, giữ tiêu điểm trong hộp cho tới khi hộp đóng, cho phím Esc làm như nút "Hủy", "Đóng" hoặc "Tôi đã hiểu" của hộp, và khi hộp đóng đưa tiêu điểm về nút đã mở hộp, hoặc về tiêu đề "Cửa hàng số may mắn" khi hộp tự mở.</td></tr>
+            <tr id="AC-16.4"><td class="id">AC-16.4</td><td class="ears">WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S28 không có hoạt ảnh (chọn ô, mở và đóng hộp, hiện kết quả), với mọi chức năng vẫn dùng được.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="rules">
+      <h2>6. Business Rules &amp; Validation <span class="vi">Quy tắc nghiệp vụ &amp; kiểm tra dữ liệu</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">ID</th><th>Quy tắc</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td class="id">BR-1</td><td>Số may mắn là số nguyên 1 – 100, hiển thị chỉ bằng chữ Hán giản thể + pinyin (bảng §10); chữ số chỉ có trong tên đọc được.</td><td><span class="chip ac">AC-3.1</span> <span class="chip ac">AC-3.3</span> <span class="chip ac">AC-3.4</span></td></tr>
+          <tr><td class="id">BR-2</td><td>Giá cố định 100 xu mỗi số; mỗi vé trúng nhận 1.000 xu (lãi 900); không ai đổi được.</td><td><span class="chip ac">AC-7.1</span> <span class="chip ac">AC-11.3</span> <span class="chip ac">AC-13.4</span></td></tr>
+          <tr><td class="id">BR-3</td><td>Lần quay số đang mở = lần 20:00:00 giờ Việt Nam kế tiếp theo thời gian của hệ thống; lần mua tới từ 20:00:00 thuộc ngày hôm sau; lần mua đã xác nhận cho một lần đã đóng bị từ chối.</td><td><span class="chip ac">AC-6.1</span> <span class="chip ac">AC-8.4</span> <span class="chip ac">AC-10.4</span></td></tr>
+          <tr><td class="id">BR-4</td><td>Mỗi HV tối đa 10 vé mỗi lần quay số, mỗi số một vé; vé không độc quyền giữa các HV.</td><td><span class="chip ac">AC-5.3</span> <span class="chip ac">AC-8.2</span> <span class="chip ac">AC-8.3</span></td></tr>
+          <tr><td class="id">BR-5</td><td>Một lần mua = 1 – 10 số, một giao dịch trừ xu, tất cả hoặc không gì; số dư không bao giờ âm; trừ nhiều nhất một lần mỗi lần xác nhận.</td><td><span class="chip ac">AC-7.3</span> <span class="chip ac">AC-8.1</span> <span class="chip ac">AC-8.5</span></td></tr>
+          <tr><td class="id">BR-6</td><td>Đúng một lần quay số mỗi workspace mỗi ngày, kể cả ngày không ai mua; 10 số khác nhau, ngẫu nhiên an toàn mật mã, không phụ thuộc vé; không xác định / không gửi trước giờ quay; không sửa sau khi hoàn tất.</td><td><span class="chip ac">AC-10.1</span> <span class="chip ac">AC-10.2</span> <span class="chip ac">AC-10.3</span> <span class="chip ac">AC-10.5</span></td></tr>
+          <tr><td class="id">BR-7</td><td>Lần quay số bị lỡ được quay bù đúng một lần, theo thứ tự ngày, ≤ 5 phút sau khi hệ thống chạy lại, ghi "Quay muộn lúc …".</td><td><span class="chip ac">AC-10.6</span></td></tr>
+          <tr><td class="id">BR-8</td><td>Thưởng cộng tự động một lần cho mỗi HV mỗi lần quay số (một giao dịch "Trúng số may mắn ({k} số)"); không tính vào giới hạn 300 xu / ngày của trò chạy.</td><td><span class="chip ac">AC-11.2</span> <span class="chip ac">AC-11.4</span> <span class="chip ac">AC-13.1</span></td></tr>
+          <tr><td class="id">BR-9</td><td>Vé, lần mua, kết quả, xu thưởng chỉ HV đó thấy; số trúng thưởng chỉ HV của workspace thấy; GV không thấy gì; khóa → vẫn quay và trả thưởng; xóa → không quay, không trả, xóa trong 24 giờ.</td><td><span class="chip ac">AC-15.1</span> – <span class="chip ac">AC-15.5</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 7 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="states">
+      <h2>7. States <span class="vi">Trạng thái</span></h2>
+      <figure class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> DangMo: Sau 20h00 của ngày trước
+  DangMo --> DangQuay: Đúng 20h00 của ngày đó
+  DangQuay --> HoanTat: Quay 10 số, chấm vé, cộng thưởng
+  HoanTat --> [*]
+</pre>
+        <figcaption>Trạng thái của một lần quay số — Đang mở (nhận mua) → Đang quay → Đã hoàn tất</figcaption>
+      </figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Trạng thái</th><th>HV thấy</th><th>Mua được không</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>Đang mở</td><td>"Quay số lúc 20:00", "Còn hh:mm:ss", "Vé của tôi"</td><td>Có (tới 20:00:00)</td><td><span class="chip ac">AC-6.1</span> <span class="chip ac">AC-6.2</span> <span class="chip ac">AC-9.1</span></td></tr>
+          <tr><td>Đang quay</td><td>"Kết quả mới nhất": "Đang quay số…", vé không có nhãn, không có số trúng thưởng</td><td>Không (lần mua thuộc ngày hôm sau)</td><td><span class="chip ac">AC-12.2</span> <span class="chip ac">AC-8.4</span></td></tr>
+          <tr><td>Đã hoàn tất</td><td>10 số trúng thưởng, vé "Trúng" / "Trượt", xu thưởng; hộp kết quả một lần</td><td>Không</td><td><span class="chip ac">AC-12.1</span> <span class="chip ac">AC-12.4</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 8 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="screens">
+      <h2>8. Screens <span class="vi">Màn hình liên quan</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">Màn hình</th><th>Tên</th><th>Người dùng</th><th>Thành phần chính &amp; hành vi</th><th>Luồng / REQ</th></tr></thead>
+        <tbody>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#S28">S28</a></td><td>Cửa hàng số may mắn (mới)</td><td><span class="pill hv">HV</span></td><td>Toàn cửa sổ: "Quay lại", tiêu đề, "Số dư: {n} xu", "Lịch sử quay số", "Cách chơi"; thông tin lần quay số + đồng hồ đếm ngược; "Kết quả mới nhất"; lưới "Chọn số may mắn" (10 × 10 từ 768 px, 5 × 20 dưới 768 px); thanh chọn số "Đã chọn {n}/{m}", "Tổng", "Mua"; "Vé của tôi"; hộp "Xác nhận mua số", "Kết quả quay số …", "Lịch sử quay số", "Cách chơi". Từ 1024 px: lưới trái, cột phải.</td><td>F-1, F-2, F-3 · REQ-1, REQ-3 – REQ-16</td></tr>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#S26">S26</a></td><td>Giải trí (019)</td><td><span class="pill hv">HV</span></td><td>Thêm công trình #7 "Cửa hàng số may mắn" cạnh "Cửa hàng" (tên lơ lửng, đi tới cửa rồi mở S28), mục danh sách tương đương, thẻ 2D, dòng #6 "Số may mắn" của menu "Chỉ đường"; "Lịch sử xu" có hai loại giao dịch mới.</td><td>F-1 · REQ-2, REQ-13</td></tr>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#A01">A01</a> <a class="chip screen" href="../screen-flow-design.html#A05">A05</a></td><td>Đăng nhập · Không tìm thấy</td><td>—</td><td>Chưa đăng nhập → A01 rồi về S28; GV / vé, lần quay số của người khác / workspace khác → A05.</td><td>REQ-1, REQ-15</td></tr>
+        </tbody>
+      </table></div>
+      <p><em>Prototype chưa có S28 (và S26)</em> — khi lệch, spec là chuẩn.</p>
+    </section>
+
+    <!-- 9 ─────────────────────────────────────────────────────────── -->
+    <section class="doc" id="nfr">
+      <h2>9. Non-Functional Requirements <span class="vi">Yêu cầu phi chức năng</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="id">ID</th><th>Loại</th><th>Yêu cầu đo được</th></tr></thead>
+        <tbody>
+          <tr><td class="id">NFR-1</td><td>Performance</td><td>S28 hiển thị đầy đủ (số dư, thông tin lần quay số, lưới 100 ô có chữ Hán và pinyin, "Vé của tôi", "Kết quả mới nhất") p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; lần mở S28 đầu tiên tải thêm ≤ 300 KB dữ liệu sau nén ngoài phần S26 đã tải; S28 bắt đầu hiển thị p95 ≤ 1 giây sau khi nhân vật tới cửa công trình hoặc sau khi chọn mục / thẻ "Cửa hàng số may mắn".</td></tr>
+          <tr><td class="id">NFR-2</td><td>Performance</td><td>với 1.000 HV mở S28 đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), một ô hiện trạng thái đã chọn / bỏ chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím; từ lúc chọn "Xác nhận mua" tới khi hiển thị "Đã mua {n} số…" và số dư mới p95 ≤ 1 giây; mọi hộp mở p95 ≤ 100 ms sau khi chọn nút.</td></tr>
+          <tr><td class="id">NFR-3</td><td>Performance</td><td>với 1.000 workspace quay số cùng lúc 20:00:00, trong đó một workspace có 300 HV × 10 vé, mọi lần quay số hoàn tất và mọi khoản thưởng được cộng p95 ≤ 60 giây và 100% ≤ 5 phút sau 20:00:00 (khi hệ thống đang hoạt động); S28 đang mở hiển thị kết quả ≤ 30 giây sau khi lần quay số của nó hoàn tất; lần quay số bị lỡ được thực hiện ≤ 5 phút sau khi hệ thống hoạt động trở lại (AC-10.6).</td></tr>
+          <tr><td class="id">NFR-4</td><td>Reliability</td><td>đồng hồ đếm ngược lệch ≤ 1 giây so với thời gian còn lại theo hệ thống, kể cả khi đồng hồ của thiết bị lệch tới 10 phút; trong kiểm thử 1.000 lần mua tới hệ thống trong khoảng 19:59:58 – 20:00:02 (đồng hồ kiểm thử), 0 lần mua nhận vào hoặc sau 20:00:00 được tính vào lần quay số của ngày đó và 0 lần mua thành công nhận trước 20:00:00 bị bỏ khỏi lần đó (AC-8.4, AC-10.4).</td></tr>
+          <tr><td class="id">NFR-5</td><td>Reliability</td><td>trong kiểm thử 50 yêu cầu mua số, mua món (017) và đặt cược (018) đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các lần mua số được ghi vé cộng các món được ghi sở hữu cộng các cược của lượt đã bắt đầu; trong 1.000 lần mua có gửi lại yêu cầu, 0 lần trừ xu hai lần; với 20 yêu cầu mua đồng thời của một HV cho một lần quay số, 0 HV có hơn 10 vé hay hai vé cùng một số; trong 100 lần quay số có việc trả thưởng bị ngắt rồi chạy lại, 0 khoản thưởng cộng hai lần, 0 khoản thưởng bị thiếu và 0 khoản thưởng cho vé "Trượt".</td></tr>
+          <tr><td class="id">NFR-6</td><td>Security</td><td>100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay vé — số ngoài 1 – 100, không phải số nguyên, trùng nhau trong cùng yêu cầu, yêu cầu không có số nào hoặc hơn 10 số, vượt 10 vé mỗi lần quay số, số HV đã có vé, mua cho lần quay số đã đóng hoặc chưa mở, giá hay mức thưởng do thiết bị gửi, yêu cầu cộng thưởng hay quay số từ thiết bị, vé / lần mua của HV khác hoặc workspace khác, đọc lần quay số của workspace khác; 0 số trúng thưởng (hay dữ liệu suy ra được) có trong dữ liệu gửi tới thiết bị hay trong nhật ký trước khi lần quay số hoàn tất, kiểm tra tự động trên 100 lần quay số.</td></tr>
+          <tr><td class="id">NFR-7</td><td>Fairness</td><td>số trúng thưởng được chọn bằng nguồn ngẫu nhiên an toàn về mật mã; trong kiểm thử 10.000 lần quay số ở môi trường kiểm thử, mỗi số 1 – 100 là số trúng thưởng ở 8,5% – 11,5% số lần quay và 100% lần quay có đúng 10 số khác nhau trong 1 – 100; trong 1.000 lần quay số kiểm thử mà mọi vé đều mua cùng 10 số, tỷ lệ vé trúng là 8% – 12% (không phụ thuộc vé đã mua).</td></tr>
+          <tr><td class="id">NFR-8</td><td>Accessibility</td><td>S28 (lưới, thanh chọn số, mọi hộp) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3); 100% trong 100 số có tên đọc được theo AC-3.4 với chữ Hán và pinyin được đánh dấu là tiếng Trung; trạng thái đã chọn, "Đã mua", "Trúng", "Trượt" nhận ra được không cần màu trong 100% trường hợp; quy tắc tiêu điểm của AC-16.3 đúng trong 100% lần thử.</td></tr>
+          <tr><td class="id">NFR-9</td><td>Usability</td><td>S28 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mỗi ô của lưới có vùng chạm ≥ 44×44 px; trong mọi ô chữ Hán cao ≥ 18 px và pinyin ≥ 11 px, 0 chữ Hán hay pinyin bị cắt, xuống dòng giữa âm tiết hay chồng lên nhau trong cả 100 ô ở 360×640 – 430×932 và 768×1024 – 1920×1080; nút "Mua" nhìn thấy được không cần cuộn ở 360×640; từ 1024 px lưới rộng ≥ 55% và lưới cùng cột bên phải rộng ≥ 90% chiều rộng cửa sổ.</td></tr>
+          <tr><td class="id">NFR-10</td><td>Privacy</td><td>0 trường vé, lần mua, kết quả hay xu của một HV được gửi tới thiết bị của HV khác hoặc của GV và 0 số trúng thưởng của một workspace được gửi tới thiết bị của workspace khác, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S24 – S28, T01, T04, T11, T15, T23 – T28 với ít nhất 2 HV có vé ở ít nhất 2 workspace; 100% lần GV mở S28 trong kiểm thử nhận A05.</td></tr>
+          <tr><td class="id">NFR-11</td><td>Observability</td><td>100% lần mua, từ chối mua (kèm lý do), lần quay số (workspace, ngày, thời điểm thực hiện, đúng giờ hay quay muộn, số vé, số vé trúng), cộng thưởng và xóa dữ liệu khi HV bị xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV (nếu có), mã workspace, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày; số trúng thưởng chỉ được ghi sau khi lần quay số hoàn tất; lần quay số và vé được giữ ≥ 90 ngày để giải đáp thắc mắc (trừ khi HV bị xóa — AC-15.5).</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 10 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="entities">
+      <h2>10. Key Entities <span class="vi">Thực thể nghiệp vụ</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Thực thể</th><th>Ý nghĩa</th><th>Thuộc tính nghiệp vụ chính</th><th>Quan hệ / lưu giữ</th></tr></thead>
+        <tbody>
+          <tr><td>Số may mắn</td><td>Số nguyên 1 – 100</td><td>Chữ Hán giản thể, pinyin có dấu thanh (bảng dưới)</td><td>Cố định, không ai sửa</td></tr>
+          <tr><td>Lần quay số</td><td>Một workspace, một ngày</td><td>Thời điểm quay 20:00:00 giờ Việt Nam; trạng thái đang mở / đang quay / đã hoàn tất; 10 số trúng thưởng (chỉ khi hoàn tất); thời điểm hoàn tất; quay muộn</td><td>Đúng một mỗi workspace mỗi ngày; không sửa sau khi hoàn tất; giữ ≥ 90 ngày</td></tr>
+          <tr><td>Vé</td><td>Một số HV đã mua cho một lần quay số</td><td>HV, lần quay số, số, lần mua, kết quả chờ / Trúng / Trượt</td><td>≤ 1 vé mỗi số, ≤ 10 vé mỗi HV mỗi lần; không độc quyền; không hủy</td></tr>
+          <tr><td>Lần mua</td><td>Một "Xác nhận mua" được ghi nhận</td><td>HV, lần quay số, 1 – 10 số, tổng = số số × 100 xu, thời điểm hệ thống nhận</td><td>Một giao dịch trừ xu; tất cả hoặc không gì</td></tr>
+          <tr><td>Giao dịch xu (017)</td><td>Hai loại mới</td><td>"Mua số may mắn ({n} số)" −{n × 100} xu · "Trúng số may mắn ({k} số)" +{k × 1.000} xu</td><td>Ví, "Lịch sử xu" thuộc 017</td></tr>
+          <tr><td>Đã xem kết quả</td><td>HV đã thấy hộp kết quả của một lần quay số</td><td>HV, lần quay số</td><td>Chung cho mọi thiết bị</td></tr>
+          <tr><td>Đã đọc cách chơi</td><td>HV đã đóng hộp "Cách chơi" tự mở lần đầu</td><td>HV</td><td>Theo tài khoản, mọi thiết bị</td></tr>
+        </tbody>
+      </table></div>
+      <h4>100 số may mắn (nguyên văn — AC-3.1, AC-3.2; số = hàng + cột)</h4>
+      <p>1 – 10 là một chữ; 11 – 19 là 十 + đơn vị; 20, 30 … 90 là chữ số hàng chục + 十; 21 – 99 không tròn chục là hàng chục + 十 + đơn vị; 100 là 一百; luôn dùng 二, không dùng 两. Pinyin chữ thường, viết liền, dấu cách âm "'" trước "èr" khi không đứng đầu, giữ thanh gốc; ngoại lệ duy nhất 一百 yìbǎi.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hàng</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th><th>+8</th><th>+9</th><th>+10</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td><span class="han" lang="zh-Hans">一</span><br><span lang="zh-Latn-pinyin">yī</span></td><td><span class="han" lang="zh-Hans">二</span><br><span lang="zh-Latn-pinyin">èr</span></td><td><span class="han" lang="zh-Hans">三</span><br><span lang="zh-Latn-pinyin">sān</span></td><td><span class="han" lang="zh-Hans">四</span><br><span lang="zh-Latn-pinyin">sì</span></td><td><span class="han" lang="zh-Hans">五</span><br><span lang="zh-Latn-pinyin">wǔ</span></td><td><span class="han" lang="zh-Hans">六</span><br><span lang="zh-Latn-pinyin">liù</span></td><td><span class="han" lang="zh-Hans">七</span><br><span lang="zh-Latn-pinyin">qī</span></td><td><span class="han" lang="zh-Hans">八</span><br><span lang="zh-Latn-pinyin">bā</span></td><td><span class="han" lang="zh-Hans">九</span><br><span lang="zh-Latn-pinyin">jiǔ</span></td><td><span class="han" lang="zh-Hans">十</span><br><span lang="zh-Latn-pinyin">shí</span></td></tr>
+          <tr><td>10</td><td><span class="han" lang="zh-Hans">十一</span><br><span lang="zh-Latn-pinyin">shíyī</span></td><td><span class="han" lang="zh-Hans">十二</span><br><span lang="zh-Latn-pinyin">shí'èr</span></td><td><span class="han" lang="zh-Hans">十三</span><br><span lang="zh-Latn-pinyin">shísān</span></td><td><span class="han" lang="zh-Hans">十四</span><br><span lang="zh-Latn-pinyin">shísì</span></td><td><span class="han" lang="zh-Hans">十五</span><br><span lang="zh-Latn-pinyin">shíwǔ</span></td><td><span class="han" lang="zh-Hans">十六</span><br><span lang="zh-Latn-pinyin">shíliù</span></td><td><span class="han" lang="zh-Hans">十七</span><br><span lang="zh-Latn-pinyin">shíqī</span></td><td><span class="han" lang="zh-Hans">十八</span><br><span lang="zh-Latn-pinyin">shíbā</span></td><td><span class="han" lang="zh-Hans">十九</span><br><span lang="zh-Latn-pinyin">shíjiǔ</span></td><td><span class="han" lang="zh-Hans">二十</span><br><span lang="zh-Latn-pinyin">èrshí</span></td></tr>
+          <tr><td>20</td><td><span class="han" lang="zh-Hans">二十一</span><br><span lang="zh-Latn-pinyin">èrshíyī</span></td><td><span class="han" lang="zh-Hans">二十二</span><br><span lang="zh-Latn-pinyin">èrshí'èr</span></td><td><span class="han" lang="zh-Hans">二十三</span><br><span lang="zh-Latn-pinyin">èrshísān</span></td><td><span class="han" lang="zh-Hans">二十四</span><br><span lang="zh-Latn-pinyin">èrshísì</span></td><td><span class="han" lang="zh-Hans">二十五</span><br><span lang="zh-Latn-pinyin">èrshíwǔ</span></td><td><span class="han" lang="zh-Hans">二十六</span><br><span lang="zh-Latn-pinyin">èrshíliù</span></td><td><span class="han" lang="zh-Hans">二十七</span><br><span lang="zh-Latn-pinyin">èrshíqī</span></td><td><span class="han" lang="zh-Hans">二十八</span><br><span lang="zh-Latn-pinyin">èrshíbā</span></td><td><span class="han" lang="zh-Hans">二十九</span><br><span lang="zh-Latn-pinyin">èrshíjiǔ</span></td><td><span class="han" lang="zh-Hans">三十</span><br><span lang="zh-Latn-pinyin">sānshí</span></td></tr>
+          <tr><td>30</td><td><span class="han" lang="zh-Hans">三十一</span><br><span lang="zh-Latn-pinyin">sānshíyī</span></td><td><span class="han" lang="zh-Hans">三十二</span><br><span lang="zh-Latn-pinyin">sānshí'èr</span></td><td><span class="han" lang="zh-Hans">三十三</span><br><span lang="zh-Latn-pinyin">sānshísān</span></td><td><span class="han" lang="zh-Hans">三十四</span><br><span lang="zh-Latn-pinyin">sānshísì</span></td><td><span class="han" lang="zh-Hans">三十五</span><br><span lang="zh-Latn-pinyin">sānshíwǔ</span></td><td><span class="han" lang="zh-Hans">三十六</span><br><span lang="zh-Latn-pinyin">sānshíliù</span></td><td><span class="han" lang="zh-Hans">三十七</span><br><span lang="zh-Latn-pinyin">sānshíqī</span></td><td><span class="han" lang="zh-Hans">三十八</span><br><span lang="zh-Latn-pinyin">sānshíbā</span></td><td><span class="han" lang="zh-Hans">三十九</span><br><span lang="zh-Latn-pinyin">sānshíjiǔ</span></td><td><span class="han" lang="zh-Hans">四十</span><br><span lang="zh-Latn-pinyin">sìshí</span></td></tr>
+          <tr><td>40</td><td><span class="han" lang="zh-Hans">四十一</span><br><span lang="zh-Latn-pinyin">sìshíyī</span></td><td><span class="han" lang="zh-Hans">四十二</span><br><span lang="zh-Latn-pinyin">sìshí'èr</span></td><td><span class="han" lang="zh-Hans">四十三</span><br><span lang="zh-Latn-pinyin">sìshísān</span></td><td><span class="han" lang="zh-Hans">四十四</span><br><span lang="zh-Latn-pinyin">sìshísì</span></td><td><span class="han" lang="zh-Hans">四十五</span><br><span lang="zh-Latn-pinyin">sìshíwǔ</span></td><td><span class="han" lang="zh-Hans">四十六</span><br><span lang="zh-Latn-pinyin">sìshíliù</span></td><td><span class="han" lang="zh-Hans">四十七</span><br><span lang="zh-Latn-pinyin">sìshíqī</span></td><td><span class="han" lang="zh-Hans">四十八</span><br><span lang="zh-Latn-pinyin">sìshíbā</span></td><td><span class="han" lang="zh-Hans">四十九</span><br><span lang="zh-Latn-pinyin">sìshíjiǔ</span></td><td><span class="han" lang="zh-Hans">五十</span><br><span lang="zh-Latn-pinyin">wǔshí</span></td></tr>
+          <tr><td>50</td><td><span class="han" lang="zh-Hans">五十一</span><br><span lang="zh-Latn-pinyin">wǔshíyī</span></td><td><span class="han" lang="zh-Hans">五十二</span><br><span lang="zh-Latn-pinyin">wǔshí'èr</span></td><td><span class="han" lang="zh-Hans">五十三</span><br><span lang="zh-Latn-pinyin">wǔshísān</span></td><td><span class="han" lang="zh-Hans">五十四</span><br><span lang="zh-Latn-pinyin">wǔshísì</span></td><td><span class="han" lang="zh-Hans">五十五</span><br><span lang="zh-Latn-pinyin">wǔshíwǔ</span></td><td><span class="han" lang="zh-Hans">五十六</span><br><span lang="zh-Latn-pinyin">wǔshíliù</span></td><td><span class="han" lang="zh-Hans">五十七</span><br><span lang="zh-Latn-pinyin">wǔshíqī</span></td><td><span class="han" lang="zh-Hans">五十八</span><br><span lang="zh-Latn-pinyin">wǔshíbā</span></td><td><span class="han" lang="zh-Hans">五十九</span><br><span lang="zh-Latn-pinyin">wǔshíjiǔ</span></td><td><span class="han" lang="zh-Hans">六十</span><br><span lang="zh-Latn-pinyin">liùshí</span></td></tr>
+          <tr><td>60</td><td><span class="han" lang="zh-Hans">六十一</span><br><span lang="zh-Latn-pinyin">liùshíyī</span></td><td><span class="han" lang="zh-Hans">六十二</span><br><span lang="zh-Latn-pinyin">liùshí'èr</span></td><td><span class="han" lang="zh-Hans">六十三</span><br><span lang="zh-Latn-pinyin">liùshísān</span></td><td><span class="han" lang="zh-Hans">六十四</span><br><span lang="zh-Latn-pinyin">liùshísì</span></td><td><span class="han" lang="zh-Hans">六十五</span><br><span lang="zh-Latn-pinyin">liùshíwǔ</span></td><td><span class="han" lang="zh-Hans">六十六</span><br><span lang="zh-Latn-pinyin">liùshíliù</span></td><td><span class="han" lang="zh-Hans">六十七</span><br><span lang="zh-Latn-pinyin">liùshíqī</span></td><td><span class="han" lang="zh-Hans">六十八</span><br><span lang="zh-Latn-pinyin">liùshíbā</span></td><td><span class="han" lang="zh-Hans">六十九</span><br><span lang="zh-Latn-pinyin">liùshíjiǔ</span></td><td><span class="han" lang="zh-Hans">七十</span><br><span lang="zh-Latn-pinyin">qīshí</span></td></tr>
+          <tr><td>70</td><td><span class="han" lang="zh-Hans">七十一</span><br><span lang="zh-Latn-pinyin">qīshíyī</span></td><td><span class="han" lang="zh-Hans">七十二</span><br><span lang="zh-Latn-pinyin">qīshí'èr</span></td><td><span class="han" lang="zh-Hans">七十三</span><br><span lang="zh-Latn-pinyin">qīshísān</span></td><td><span class="han" lang="zh-Hans">七十四</span><br><span lang="zh-Latn-pinyin">qīshísì</span></td><td><span class="han" lang="zh-Hans">七十五</span><br><span lang="zh-Latn-pinyin">qīshíwǔ</span></td><td><span class="han" lang="zh-Hans">七十六</span><br><span lang="zh-Latn-pinyin">qīshíliù</span></td><td><span class="han" lang="zh-Hans">七十七</span><br><span lang="zh-Latn-pinyin">qīshíqī</span></td><td><span class="han" lang="zh-Hans">七十八</span><br><span lang="zh-Latn-pinyin">qīshíbā</span></td><td><span class="han" lang="zh-Hans">七十九</span><br><span lang="zh-Latn-pinyin">qīshíjiǔ</span></td><td><span class="han" lang="zh-Hans">八十</span><br><span lang="zh-Latn-pinyin">bāshí</span></td></tr>
+          <tr><td>80</td><td><span class="han" lang="zh-Hans">八十一</span><br><span lang="zh-Latn-pinyin">bāshíyī</span></td><td><span class="han" lang="zh-Hans">八十二</span><br><span lang="zh-Latn-pinyin">bāshí'èr</span></td><td><span class="han" lang="zh-Hans">八十三</span><br><span lang="zh-Latn-pinyin">bāshísān</span></td><td><span class="han" lang="zh-Hans">八十四</span><br><span lang="zh-Latn-pinyin">bāshísì</span></td><td><span class="han" lang="zh-Hans">八十五</span><br><span lang="zh-Latn-pinyin">bāshíwǔ</span></td><td><span class="han" lang="zh-Hans">八十六</span><br><span lang="zh-Latn-pinyin">bāshíliù</span></td><td><span class="han" lang="zh-Hans">八十七</span><br><span lang="zh-Latn-pinyin">bāshíqī</span></td><td><span class="han" lang="zh-Hans">八十八</span><br><span lang="zh-Latn-pinyin">bāshíbā</span></td><td><span class="han" lang="zh-Hans">八十九</span><br><span lang="zh-Latn-pinyin">bāshíjiǔ</span></td><td><span class="han" lang="zh-Hans">九十</span><br><span lang="zh-Latn-pinyin">jiǔshí</span></td></tr>
+          <tr><td>90</td><td><span class="han" lang="zh-Hans">九十一</span><br><span lang="zh-Latn-pinyin">jiǔshíyī</span></td><td><span class="han" lang="zh-Hans">九十二</span><br><span lang="zh-Latn-pinyin">jiǔshí'èr</span></td><td><span class="han" lang="zh-Hans">九十三</span><br><span lang="zh-Latn-pinyin">jiǔshísān</span></td><td><span class="han" lang="zh-Hans">九十四</span><br><span lang="zh-Latn-pinyin">jiǔshísì</span></td><td><span class="han" lang="zh-Hans">九十五</span><br><span lang="zh-Latn-pinyin">jiǔshíwǔ</span></td><td><span class="han" lang="zh-Hans">九十六</span><br><span lang="zh-Latn-pinyin">jiǔshíliù</span></td><td><span class="han" lang="zh-Hans">九十七</span><br><span lang="zh-Latn-pinyin">jiǔshíqī</span></td><td><span class="han" lang="zh-Hans">九十八</span><br><span lang="zh-Latn-pinyin">jiǔshíbā</span></td><td><span class="han" lang="zh-Hans">九十九</span><br><span lang="zh-Latn-pinyin">jiǔshíjiǔ</span></td><td><span class="han" lang="zh-Hans">一百</span><br><span lang="zh-Latn-pinyin">yìbǎi</span></td></tr>
+        </tbody>
+      </table></div>
+      <h4>Cách chơi (nguyên văn — AC-14.1; nút "Tôi đã hiểu")</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Nội dung</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Chọn từ 1 đến 10 số trong 100 số may mắn viết bằng chữ Hán. Mỗi số giá 100 xu.</td></tr>
+          <tr><td>2</td><td>Mỗi ngày lúc 20:00, hệ thống quay ngẫu nhiên 10 số trúng thưởng. Mọi học viên của giáo viên bạn có cùng kết quả.</td></tr>
+          <tr><td>3</td><td>Mỗi số bạn mua trùng với một số trúng thưởng nhận 1.000 xu (gấp 10 lần giá số). Xu thưởng được cộng tự động vào ví.</td></tr>
+          <tr><td>4</td><td>Số mua từ 20:00 trở đi thuộc lần quay số ngày hôm sau. Mỗi lần quay số bạn mua tối đa 10 số, mỗi số một lần.</td></tr>
+          <tr><td>5</td><td>Xu đã dùng để mua số không được hoàn lại. Cửa hàng số may mắn chỉ dùng xu trong trò chơi, không dùng tiền thật.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Câu chữ giao diện (nguyên văn)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Chỗ</th><th>Câu chữ</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>S26 (019)</td><td>"Cửa hàng số may mắn" (tên lơ lửng, mục, thẻ) · "Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày." · menu "Chỉ đường": "Số may mắn"</td><td><span class="chip ac">AC-2.1</span> <span class="chip ac">AC-2.3</span> <span class="chip ac">AC-2.5</span></td></tr>
+          <tr><td>Thanh trên S28</td><td>"Cửa hàng số may mắn" · "Quay lại" · "Số dư: {n} xu" · "Lịch sử quay số" · "Cách chơi"</td><td><span class="chip ac">AC-1.1</span></td></tr>
+          <tr><td>Lần quay số</td><td>"Quay số lúc 20:00" · "Hôm nay · {dd/MM/yyyy}" / "Ngày mai · {dd/MM/yyyy}" · "Còn {hh:mm:ss}"</td><td><span class="chip ac">AC-6.2</span></td></tr>
+          <tr><td>Lưới, thanh chọn số</td><td>"Chọn số may mắn" · "Đã chọn {n}/{m}" · "Tổng: {n × 100} xu" · "Mua" · "Mỗi lần quay số bạn chỉ mua được tối đa 10 số." · "Bạn đã mua {b}/10 số cho lần quay số này." · "Bạn đã mua đủ 10 số cho lần quay số này. Hãy chờ kết quả lúc 20:00." · "Bạn cần thêm {x} xu để mua các số đã chọn." · "Bạn cần ít nhất 100 xu để mua một số. Chơi trò chơi để nhận thêm xu."</td><td>REQ-4, REQ-5, <span class="chip ac">AC-7.4</span> <span class="chip ac">AC-7.5</span></td></tr>
+          <tr><td>Tên đọc được</td><td>"Số {n}" + chữ Hán + pinyin + "Đã chọn" / "Đã mua" / "Trúng" / "Trượt"</td><td><span class="chip ac">AC-3.4</span></td></tr>
+          <tr><td>Hộp xác nhận</td><td>"Xác nhận mua số" · "Lần quay số: 20:00 · {dd/MM/yyyy}" · "{n} số × 100 xu = {n × 100} xu" · "Mỗi số trúng nhận 1.000 xu." · "Xu được trừ ngay khi xác nhận và không được hoàn lại." · "Hủy" · "Xác nhận mua"</td><td><span class="chip ac">AC-7.1</span></td></tr>
+          <tr><td>Kết quả mua</td><td>"Đã mua {n} số cho lần quay số 20:00 · {dd/MM/yyyy}." · "Bạn không đủ xu để mua các số này." · "Một số bạn chọn đã được mua trước đó cho lần quay số này. Danh sách đã được cập nhật." · "Mỗi lần quay số bạn chỉ mua được tối đa 10 số. Bạn còn mua được {m} số." · "Lần quay số ngày {dd/MM/yyyy} đã đóng lúc 20:00. Hãy mua lại cho lần quay số ngày {dd/MM/yyyy}." · "Chưa mua được. Vui lòng thử lại."</td><td><span class="chip ac">AC-7.3</span>, REQ-8</td></tr>
+          <tr><td>Vé của tôi</td><td>"Vé của tôi" · "Lần quay số 20:00 · {dd/MM/yyyy}" · "{b}/10 số · {b × 100} xu" · "Bạn chưa mua số nào cho lần quay số này."</td><td>REQ-9</td></tr>
+          <tr><td>Kết quả mới nhất</td><td>"Kết quả mới nhất" · "Quay số 20:00 · {dd/MM/yyyy}" · "Số trúng thưởng" · "Số của bạn" · "Trúng" · "Trượt" · "Bạn trúng {k} số: +{k × 1.000} xu" · "Lần này bạn chưa trúng số nào." · "Bạn không mua số nào ở lần quay số này." · "Đang quay số…" · "Chưa có lần quay số nào. Lần quay số đầu tiên lúc 20:00 · {dd/MM/yyyy}." · "Quay muộn lúc {HH:mm} ngày {dd/MM/yyyy}"</td><td><span class="chip ac">AC-10.6</span> <span class="chip ac">AC-12.1</span> – <span class="chip ac">AC-12.3</span></td></tr>
+          <tr><td>Hộp kết quả</td><td>"Kết quả quay số 20:00 · {dd/MM/yyyy}" · "Chúc mừng! Bạn trúng {k} số." · "+{k × 1.000} xu đã được cộng vào ví." · "Lần này bạn chưa trúng số nào. Chúc bạn may mắn lần sau!" · "Đóng"</td><td><span class="chip ac">AC-12.4</span></td></tr>
+          <tr><td>Lịch sử quay số</td><td>"Lịch sử quay số" · "+{k × 1.000} xu" · "Không trúng" · "Bạn không mua số nào." · "Chưa có lần quay số nào." · "Đóng"</td><td><span class="chip ac">AC-12.5</span> <span class="chip ac">AC-12.6</span></td></tr>
+          <tr><td>Lỗi tải</td><td>"Không tải được Cửa hàng số may mắn. Vui lòng thử lại." · "Thử lại"</td><td><span class="chip ac">AC-1.6</span></td></tr>
+          <tr><td>"Lịch sử xu" (017)</td><td>"Mua số may mắn ({n} số)" · "Trúng số may mắn ({k} số)"</td><td><span class="chip ac">AC-13.1</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 11 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="edge-cases">
+      <h2>11. Edge Cases <span class="vi">Tình huống biên &amp; xử lý lỗi</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tình huống</th><th>Hành vi mong đợi</th><th>AC</th></tr></thead>
+        <tbody>
+          <tr><td>Lần mua tới hệ thống 19:59:59,9 / 20:00:00,0</td><td>Thuộc lần hôm nay / bị từ chối "Lần quay số ngày … đã đóng lúc 20:00. Hãy mua lại …", không trừ xu</td><td><span class="chip ac">AC-10.4</span> <span class="chip ac">AC-8.4</span></td></tr>
+          <tr><td>Hộp xác nhận mở qua 20:00</td><td>Đồng hồ sang ngày mai; "Xác nhận mua" bị từ chối vì hộp ghi lần đã đóng</td><td><span class="chip ac">AC-6.3</span> <span class="chip ac">AC-8.4</span></td></tr>
+          <tr><td>Đúng 100 xu / 99 xu / 350 xu chọn 4 số</td><td>Mua được 1 số / "Bạn cần thêm 1 xu …" hoặc "Bạn cần ít nhất 100 xu …" / "Bạn cần thêm 50 xu …"</td><td><span class="chip ac">AC-7.4</span> <span class="chip ac">AC-7.5</span></td></tr>
+          <tr><td>Đã có 7 vé</td><td>"Đã chọn 0/3"; ô thứ 4 bị chặn; máy khác vừa mua 2 → "… Bạn còn mua được 1 số."</td><td><span class="chip ac">AC-5.3</span> <span class="chip ac">AC-8.3</span></td></tr>
+          <tr><td>Hai thiết bị cùng mua <span class="han" lang="zh-Hans">三十八</span></td><td>Lần sau bị từ chối toàn bộ, <span class="han" lang="zh-Hans">三十八</span> thành "Đã mua", số khác vẫn được chọn</td><td><span class="chip ac">AC-8.2</span></td></tr>
+          <tr><td>Bấm "Xác nhận mua" nhiều lần, mất mạng sau khi đã ghi</td><td>Trừ nhiều nhất một lần; khi có mạng hiển thị đúng như đã ghi; mua lại cùng số → AC-8.2</td><td><span class="chip ac">AC-8.5</span> <span class="chip ac">AC-8.6</span></td></tr>
+          <tr><td>Hai HV cùng mua một số và số đó trúng</td><td>Mỗi người nhận 1.000 xu; không ai biết người kia mua</td><td><span class="chip ac">AC-11.3</span> <span class="chip ac">AC-15.1</span></td></tr>
+          <tr><td>3 vé trúng / 10 vé trúng / không trúng</td><td>+3.000 xu một giao dịch / +10.000 xu / không có giao dịch</td><td><span class="chip ac">AC-11.2</span> <span class="chip ac">AC-13.1</span></td></tr>
+          <tr><td>Mở S28 lúc 20:00:30 khi chưa quay xong</td><td>"Đang quay số…", vé không nhãn; kết quả tự hiện khi xong (≤ 30 giây)</td><td><span class="chip ac">AC-12.2</span></td></tr>
+          <tr><td>Hệ thống ngừng 19:30 – 21:10; ngừng qua hai ngày</td><td>Quay bù trước 21:15 với vé mua trước 19:30, "Quay muộn lúc …"; hai lần bị lỡ quay theo thứ tự, mỗi lần một lần</td><td><span class="chip ac">AC-10.6</span></td></tr>
+          <tr><td>Trả thưởng bị ngắt giữa chừng</td><td>Chạy tiếp, không cộng hai lần, không đổi số trúng thưởng</td><td><span class="chip ac">AC-10.5</span></td></tr>
+          <tr><td>Workspace mới tạo lúc 21:00; ngày không ai mua</td><td>"Chưa có lần quay số nào. Lần quay số đầu tiên lúc 20:00 · {ngày mai}." / vẫn có lần quay số</td><td><span class="chip ac">AC-12.3</span> <span class="chip ac">AC-10.1</span></td></tr>
+          <tr><td>HV bị khóa / bị xóa lúc 19:00 với 5 vé</td><td>Vẫn quay, vẫn trả thưởng / không quay, không trả, xóa trong 24 giờ</td><td><span class="chip ac">AC-15.4</span> <span class="chip ac">AC-15.5</span></td></tr>
+          <tr><td>Hộp kết quả đã thấy trên điện thoại</td><td>Máy tính không hiện lại</td><td><span class="chip ac">AC-12.4</span></td></tr>
+          <tr><td>Cửa sổ 768 – 1023 px; điện thoại cầm ngang 640 px</td><td>Lưới 10 × 10, bố cục một cột / lưới 5 × 20</td><td><span class="chip ac">AC-4.2</span> <span class="chip ac">AC-4.5</span></td></tr>
+          <tr><td>Đường dẫn trực tiếp: chưa đăng nhập / GV / vé của người khác</td><td>A01 → S28 / A05 / A05; "Quay lại" → S26</td><td><span class="chip ac">AC-1.3</span> <span class="chip ac">AC-1.4</span> <span class="chip ac">AC-15.3</span> <span class="chip ac">AC-1.5</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 12 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="dependencies">
+      <h2>12. Module Dependencies <span class="vi">Phụ thuộc giữa các module</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Hướng</th><th>Module</th><th>Sự kiện / dữ liệu nghiệp vụ</th></tr></thead>
+        <tbody>
+          <tr><td>Nhận từ</td><td><a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a></td><td>Ví xu, giao dịch, "Lịch sử xu". <b>Sửa ở lần đổi spec 017 kế tiếp:</b> AC-7.8 (cho phép mua số và thưởng của 021), AC-8.4 (hai loại giao dịch mới), AC-17.5 (thêm S28 vào màn hình không có nút giỏ hàng), §7 "Giao dịch xu", NFR-4 / NFR-5. Trong lúc chờ, 021 là chuẩn.</td></tr>
+          <tr><td>Nhận từ / thêm vào</td><td><a class="chip mod" href="../019-entertainment-village-map/spec.html">019</a></td><td>S26 và mọi quy tắc của nó. 021 thêm công trình #7 và dòng menu #6. <b>Sửa ở lần đổi spec 019 kế tiếp:</b> §7 "Công trình trên bản đồ" (#7, ngoài lô), AC-4.2, một AC như AC-7.4 cho #7, AC-2.4, AC-12.2, AC-12.7, §7 "Điểm đến chỉ đường" (#6) và AC-14.2 (6 dòng), AC-15.1 / AC-15.3 / AC-15.5, NFR-3, NFR-4, NFR-10. Trong lúc chờ, về #7 và dòng #6, 021 là chuẩn.</td></tr>
+          <tr><td>Liên quan</td><td><a class="chip mod" href="../018-ai-millionaire-quiz/spec.html">018</a></td><td>Dùng chung ví; 018 AC-12.3 nên thêm 021 ở lần đổi spec kế tiếp (021 AC-13.2 đã bao gồm 018).</td></tr>
+          <tr><td>Nhận từ</td><td><a class="chip mod" href="../001-accounts-auth/spec.html">001</a></td><td>Tài khoản, khóa, xóa, A01, A05; vé / lần mua / kết quả là dữ liệu tự học, xóa ≤ 24 giờ theo AC-20.6. Không cần đổi spec.</td></tr>
+          <tr><td>Không đổi</td><td><a class="chip mod" href="../020-online-city-chat/spec.html">020</a> <a class="chip mod" href="../011-student-profile/spec.html">011</a></td><td>Công trình mới là công trình của bản đồ 019; không thêm gì vào thành phố trực tuyến hay "Kênh chung".</td></tr>
+          <tr><td>Không cung cấp cho</td><td><a class="chip mod" href="../008-scoring-leaderboard/spec.html">008</a> <a class="chip mod" href="../009-teacher-dashboard/spec.html">009</a></td><td>Dữ liệu 021 không vào điểm, tiến độ hay dashboard.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><strong>Kế hoạch phải nêu:</strong> công cụ dev / test (không có ở production) để dời đồng hồ qua 20:00, quan sát lần quay số, giả lập lần quay số bị lỡ và đặt trước 10 số trúng thưởng của lần kế tiếp; cách lên lịch quay số đúng một lần cho mọi workspace; cách trừ xu + ghi vé trong một thao tác và cộng thưởng đúng một lần trên MongoDB máy chủ đơn (không giao dịch nhiều tài liệu).</div>
+      <div class="callout warn"><strong>Lưu ý cho người duyệt (trò chơi may rủi):</strong> trò chơi may rủi dùng xu trong ứng dụng cho học viên có thể là trẻ vị thành niên; không tiền thật, xu không mua được và không đổi ra tiền, tối đa 1.000 xu mỗi ngày, kỳ vọng nhận lại bằng số xu đã mua. Quyết định của chủ dự án (V26-53); người duyệt có thể muốn kiểm tra quy định / chính sách nền tảng về "xổ số" trước production.</div>
+    </section>
+
+    <!-- 13 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="out-of-scope">
+      <h2>13. Out of Scope <span class="vi">Ngoài phạm vi</span></h2>
+      <ul>
+        <li>Tiền thật, nạp / mua xu bằng tiền, đổi xu ra tiền hay quà.</li>
+        <li>GV cấu hình giá, thưởng, số số trúng thưởng, giờ quay, giới hạn; GV xem vé, kết quả, thống kê; màn hình GV.</li>
+        <li>Công bố người trúng / số trúng thưởng trong "Kênh chung" hay thành phố (020); bảng xếp hạng người trúng; cho biết bao nhiêu người mua / trúng một số.</li>
+        <li>Phát âm số, luyện nghe / đọc số, âm thanh của S28.</li>
+        <li>Khoảng số khác 1 – 100; số nhiều chữ số kiểu xổ số; nhiều giải; giải dồn tích; hoàn một phần.</li>
+        <li>Mua trước nhiều lần quay số, mua tự động, "Chọn ngẫu nhiên", "Bỏ chọn tất cả", bộ số yêu thích.</li>
+        <li>Hủy vé, đổi số, hoàn xu, chuyển vé / xu.</li>
+        <li>Hoạt ảnh / chương trình quay số trực tiếp; gian hàng 3D cho S28.</li>
+        <li>Email, thông báo đẩy, huy hiệu "Có kết quả mới" ngoài S28.</li>
+        <li>Cách để HV tự kiểm chứng tính ngẫu nhiên; kiểm toán bên ngoài.</li>
+        <li>Biện pháp hạn chế lạm phát xu ngoài 10 vé mỗi lần quay số (theo dõi 8 tuần).</li>
+        <li>Nút giỏ hàng, thanh đầu trang HV và "Lịch sử xu" trên S28.</li>
+      </ul>
+    </section>
+
+    <!-- 14 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="open-questions">
+      <h2>14. Open Questions <span class="vi">Câu hỏi mở</span></h2>
+      <p>Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-09). Chủ dự án đã quyết định giờ quay số, số số trúng thưởng, giới hạn vé và cách hiển thị. Các điểm người duyệt có thể muốn đổi đều là giả định có lý do ở §15.</p>
+      <div class="callout warn"><strong>Điểm người duyệt nên xem:</strong> (1) lưới <b>5 cột × 20 hàng trên điện thoại</b> (dưới 768 px) thay cho 10 × 10 — 10 × 10 có chữ Hán + pinyin không đọc được ở 360 px; (2) lần mua đã xác nhận trước 20:00 nhưng tới hệ thống từ 20:00:00 <b>bị từ chối</b> thay vì tự chuyển sang ngày hôm sau; (3) <b>quay số mọi ngày</b> kể cả khi không ai mua, hộp kết quả một lần, hộp "Cách chơi" tự mở lần đầu; (4) dòng menu "Chỉ đường" <b>cuối cùng (#6), "Số may mắn"</b>; (5) lưu ý trò chơi may rủi (§12).</div>
+    </section>
+
+    <!-- 15 ────────────────────────────────────────────────────────── -->
+    <section class="doc" id="clarifications">
+      <h2>15. Clarifications Log <span class="vi">Nhật ký làm rõ</span></h2>
+      <h4>Session 2026-11-09 — quyết định của chủ dự án (V26-53)</h4>
+      <p>Yêu cầu (nguyên văn): «tạo thêm một cửa hàng bán số số may mắn — người chơi lại sẽ liệt kê các con số may mắn (100 con số) bằng tiếng trung — user sẽ chọn và mua bất kỳ 1 hoặc nhiều con số với giá 100 su mỗi số =&gt; trúng thì x10 số su đó lên 100su =&gt; 1000».</p>
+      <ul>
+        <li>Q: Quay số khi nào, cho ai? → A: Một lần mỗi workspace mỗi ngày lúc 20:00 giờ Việt Nam, cùng kết quả cho mọi HV; mua trước giờ quay; thưởng tự động; xem kết quả khi mở cửa hàng. <em>(source: stakeholder — quyết định 1)</em></li>
+        <li>Q: Bao nhiêu số trúng thưởng? → A: 10 số khác nhau trong 100, quay ngẫu nhiên → 10 % mỗi số, kỳ vọng nhận lại bằng tiền mua. <em>(source: stakeholder — quyết định 2)</em></li>
+        <li>Q: Giới hạn mua? → A: Tối đa 10 số mỗi HV mỗi lần quay số (≤ 1.000 xu). <em>(source: stakeholder — quyết định 3)</em></li>
+        <li>Q: Hiển thị số? → A: Chữ Hán giản thể + pinyin có dấu thanh bên dưới, không chữ số Ả Rập; trình đọc màn hình vẫn đọc số. <em>(source: stakeholder — quyết định 4)</em></li>
+      </ul>
+      <h4>Session 2026-11-09 — giả định của orchestrator</h4>
+      <ul>
+        <li>Module 021, màn hình S28; chỉ HV; riêng tư như 017 / 018; số trúng thưởng mọi HV của workspace thấy; GV không có màn hình hay cài đặt. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Lối vào: công trình trên S26 cạnh "Cửa hàng", ngoài lô Khu trò chơi; danh sách tương đương, bản 2D; dòng thứ 6 của menu "Chỉ đường"; 019 sửa câu chữ ở lần đổi spec kế tiếp. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>S28 toàn cửa sổ: lưới 100 số, chọn tới 10, tổng, số dư, "Mua" + xác nhận, đồng hồ đếm ngược, "Vé của tôi", kết quả gần nhất, lịch sử 7 lần. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Giá 100 xu cố định; thưởng 1.000 xu mỗi số trúng (lãi 900), nhiều số trúng nhận cho từng số; không tính vào 300 xu / ngày; không hủy, không hoàn. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Số không độc quyền; một HV không mua một số hai lần cho một lần quay số; lần mua từ 20:00:00 thuộc ngày hôm sau. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Ví như 018: số dư ≥ tổng, không âm, trừ một lần, giới hạn 10 giữ khi đồng thời, thưởng một lần, "Lịch sử xu" rõ ràng. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Lần quay số bị lỡ quay bù ngay khi có thể, trả một lần; ngẫu nhiên an toàn mật mã, không ai biết trước. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Xóa HV → xóa vé; khóa HV → vẫn quay và trả thưởng. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Pinyin dạng từ điển (十 shí, 十一 shíyī, 二十 èrshí, 三十八 sānshíbā, 一百 yìbǎi), quy tắc + bảng đủ 100 số. <em>(source: assumption — orchestrator, V26-53)</em></li>
+        <li>Ngoài phạm vi: tiền thật, mua xu, công bố trong "Kênh chung", phát âm số, cài đặt GV, khoảng số khác. <em>(source: assumption — orchestrator, V26-53)</em></li>
+      </ul>
+      <h4>Session 2026-11-09 — giả định thêm của product-analyst</h4>
+      <ul>
+        <li>Lưới 5 cột × 20 hàng dưới 768 px, 10 × 10 từ 768 px; ô ≥ 44 × 44 px, chữ Hán ≥ 18 px, pinyin ≥ 11 px (<span class="chip ac">AC-4.2</span>, NFR-9). <em>(source: assumption — product-analyst, V26-53 — 10 cột ở 360 px chỉ ≈ 33 px mỗi ô)</em></li>
+        <li>Lần mua đã xác nhận cho một lần đã đóng bị từ chối, giữ số đang chọn (<span class="chip ac">AC-8.4</span>). <em>(source: assumption — product-analyst, V26-53 — không trừ xu cho ngày khác ngày ghi trong hộp)</em></li>
+        <li>Mua là tất cả hoặc không gì (<span class="chip ac">AC-8.1</span> – <span class="chip ac">AC-8.3</span>). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>"Đã chọn {n}/{m}" với m = 10 − số vé đã có; ô "Đã mua"; "Bạn đã mua {b}/10 số …" (<span class="chip ac">AC-4.4</span> <span class="chip ac">AC-5.4</span>). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Quay số mọi ngày, kể cả khi không ai mua (<span class="chip ac">AC-10.1</span>). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>"Kết quả mới nhất" luôn có ("Đang quay số…" từ 20:00 tới khi xong); hộp kết quả một lần chung mọi thiết bị; "Lịch sử quay số" là bảng mở bằng nút, tối đa 7 lần (REQ-12). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Quay bù ≤ 5 phút, theo thứ tự ngày, dòng "Quay muộn lúc {HH:mm} ngày {dd/MM/yyyy}" (<span class="chip ac">AC-10.6</span>). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Hộp "Cách chơi" 5 dòng tự mở lần đầu mỗi tài khoản, mở lại bằng nút (REQ-14). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Tên đọc được "Số {n}, {chữ Hán}, {pinyin}" + trạng thái; không chú thích nhìn thấy chứa chữ số (<span class="chip ac">AC-3.3</span> <span class="chip ac">AC-3.4</span>). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Dấu cách âm "'" trước "èr" khi không đứng đầu (十二 shí'èr); không ghi biến điệu nào ngoài 一百 yìbǎi (<span class="chip ac">AC-3.2</span>). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Dòng menu "Chỉ đường" cuối (#6), tên ngắn "Số may mắn", loại công trình như "Cửa hàng" (<span class="chip ac">AC-2.5</span> <span class="chip ac">AC-2.6</span>). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Từ 1024 px lưới trái, cột phải, trải hết chiều rộng; dưới 1024 px một cột, kết quả lên trước, thanh chọn số luôn ở cạnh dưới (REQ-4). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Kiểm thử thống kê 10.000 lần quay số; theo dõi tỷ lệ thưởng / mua hằng tuần (NFR-7, §1). <em>(source: assumption — product-analyst, V26-53)</em></li>
+        <li>Phạm vi kiểm thử riêng tư như 018 (NFR-10). <em>(source: assumption — product-analyst, V26-53)</em></li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+<div class="footer">Nguồn sự thật cho pipeline: <code>spec.md</code>. Trang này là bản trình bày; khi lệch nhau, sửa <code>spec.md</code> trước.</div>
+</body>
+</html>

@@ -379,6 +379,23 @@
         "S26"
       ],
       "note": "Tự học (V26-46, V26-48, V26-49, V26-51, V26-52): chỉ dành cho HV; HV cùng workspace thấy nhân vật, Họ tên, di chuyển và tin Kênh chung của nhau trong thành phố; trò chuyện riêng chỉ hai người thấy, không lưu; GV không vào thành phố, không đọc tin nhắn. Không có mã màn hình mới (bảng / hộp trên S26). Kết nối thời gian thực cần ADR. Chưa có trong prototype."
+    },
+    {
+      "id": "021",
+      "name": "Cửa hàng số may mắn",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "017",
+        "019"
+      ],
+      "mvp": true,
+      "summary": "Cửa hiệu \"Cửa hàng số may mắn\" cạnh \"Cửa hàng\" trên bản đồ S26 (019) mở S28 toàn cửa sổ: 100 số may mắn từ 1 đến 100 viết bằng chữ Hán giản thể kèm pinyin (không có chữ số Ả Rập; trình đọc màn hình vẫn đọc số), lưới 10 × 10 (5 × 20 trên điện thoại); HV chọn 1 – 10 số, 100 xu mỗi số, xác nhận rồi bị trừ xu một lần (ví 017); mỗi ngày 20:00 giờ Việt Nam hệ thống quay ngẫu nhiên 10 số trúng thưởng cho mỗi workspace (cùng kết quả cho mọi HV), mỗi số trúng nhận 1.000 xu, cộng tự động; đồng hồ đếm ngược, \"Vé của tôi\", \"Kết quả mới nhất\", hộp kết quả, \"Lịch sử quay số\" 7 lần, \"Cách chơi\"; dòng \"Số may mắn\" trong menu \"Chỉ đường\".",
+      "screens": [
+        "S28"
+      ],
+      "note": "Tự học / Giải trí (V26-53): chỉ dành cho HV, không phụ thuộc lớp; vé, lần mua và tiền thưởng riêng tư, GV không xem, không cấu hình, không tính vào xếp hạng lớp; số trúng thưởng của ngày mọi HV của workspace đều thấy. Thêm công trình #7 và dòng menu #6 trên S26 — 019 / 017 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
     }
   ]
 }
