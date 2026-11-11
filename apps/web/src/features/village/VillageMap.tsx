@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import type { Anchor, OthersView, VillageHandle, VillageViewState } from './city-scene';
+import { doneCount, useProgressStore } from '../conversation/progress-store';
 import { DirectionsMenu, GUIDE_MENU_ID } from './DirectionsMenu';
 import { NAME_SIZE, raiseNames } from './labels';
 import {
@@ -75,6 +76,8 @@ export function VillageMap({
   const host = useRef<HTMLDivElement>(null);
   const handle = useRef<VillageHandle | null>(null);
   const labels = useRef(new Map<ItemId, HTMLButtonElement>());
+  // 022 AC-2.2: the HV's own "{x}/3" of each topic building
+  const best = useProgressStore((st) => st.best);
   const reduced = usePrefersReducedMotion();
   const [slow, setSlow] = useState(false);
   const [zoom, setZoom] = useState(0.5);
@@ -498,7 +501,7 @@ export function VillageMap({
               className={`village-label village-label--${item.kind}`}
               data-item={item.id}
               data-store-opener={item.kind === 'store' ? 'village' : undefined}
-              aria-label={itemLabel(item, playing)}
+              aria-label={itemLabel(item, playing, item.topic ? doneCount(best, item.topic) : undefined)}
               onClick={(e) => {
                 if (live.current.busy) return;
                 // a press that ended a drag or closed "Chỉ đường" is not a click; a key press never is either
@@ -525,6 +528,9 @@ export function VillageMap({
               <span className="village-label__name">{item.name}</span>
               {item.id === 'quiz' && playing && (
                 <span className="village-label__chip">{VILLAGE_TEXT.playing}</span>
+              )}
+              {item.topic && (
+                <span className="village-label__count">{`${doneCount(best, item.topic)}/3`}</span>
               )}
               <span className="village-label__stem" aria-hidden="true" />
             </button>

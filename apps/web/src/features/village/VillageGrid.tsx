@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { doneCount, useProgressStore } from '../conversation/progress-store';
 import {
   VILLAGE_ITEMS,
   VILLAGE_TEXT,
@@ -44,6 +45,14 @@ function ItemPicture({ id }: { id: ItemId }) {
           <circle cx="51" cy="28" r="3" className="village-pic__awning" />
         </>
       )}
+      {id.startsWith('conv') && (
+        <>
+          <rect x="16" y="18" width="32" height="20" className="village-pic__wall" />
+          <path d="M12 19 L32 6 L52 19 Z" className="village-pic__roof" />
+          <rect x="20" y="24" width="10" height="8" rx="1" className="village-pic__cyan" />
+          <rect x="36" y="26" width="8" height="12" className="village-pic__wood" />
+        </>
+      )}
       {(id === 'soon1' || id === 'soon2' || id === 'soon3') && (
         <>
           <rect x="22" y="18" width="20" height="20" className="village-pic__wall" />
@@ -74,6 +83,7 @@ export function VillageGrid({
   onSelect: (item: VillageItem, el: HTMLElement | null) => void;
 }) {
   const refs = useRef(new Map<ItemId, HTMLButtonElement>());
+  const best = useProgressStore((st) => st.best);
   useEffect(() => {
     if (focusItem) focusSoon(() => refs.current.get(focusItem));
   }, [focusItem]);
@@ -92,7 +102,7 @@ export function VillageGrid({
               className={`village-card village-card--${item.kind}`}
               data-item={item.id}
               data-store-opener={item.kind === 'store' ? 'village' : undefined}
-              aria-label={itemLabel(item, playing)}
+              aria-label={itemLabel(item, playing, item.topic ? doneCount(best, item.topic) : undefined)}
               onClick={(e) => {
                 if (!busy) onSelect(item, e.currentTarget);
               }}
@@ -102,6 +112,9 @@ export function VillageGrid({
               <span className="village-card__desc">{item.description}</span>
               {item.id === 'quiz' && playing && (
                 <span className="village-label__chip">{VILLAGE_TEXT.playing}</span>
+              )}
+              {item.topic && (
+                <span className="village-label__count">{`${doneCount(best, item.topic)}/3`}</span>
               )}
             </button>
           </li>

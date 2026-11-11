@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CITY_ERROR_CODES,
   CITY_ITEM_IDS,
+  TALK_SIGN,
   CITY_MESSAGE_MAX,
   CITY_RULES,
   CITY_TEXT,
@@ -208,7 +209,8 @@ describe('019 town plan (V26-47)', () => {
   });
 
   it('[021:AC-2.1] the lucky number shop is one more shop outside the lot, right beside Cửa hàng on its street', () => {
-    expect(CITY_ITEM_IDS[CITY_ITEM_IDS.length - 1]).toBe('lucky');
+    // right after the 6 buildings of 019 (022's topic buildings follow it)
+    expect(CITY_ITEM_IDS.indexOf('lucky')).toBe(6);
     const lucky = box('lucky');
     const store = box('store');
     expect(overlaps(lucky, LOT_BLOCK)).toBe(false);
@@ -220,6 +222,27 @@ describe('019 town plan (V26-47)', () => {
     expect(gap).toBeGreaterThan(0);
     expect(gap).toBeLessThanOrEqual(0.5);
     expect(onStreet(ITEM_PLANS.lucky.door.x, ITEM_PLANS.lucky.door.z)).toBe(true);
+  });
+
+  it('[022:AC-2.1] Phố giao tiếp: 8 topic buildings along one street outside the park and the lot, the sign at its head', () => {
+    const conv = CITY_ITEM_IDS.filter((id) => id.startsWith('conv'));
+    expect(conv).toEqual(['conv1', 'conv2', 'conv3', 'conv4', 'conv5', 'conv6', 'conv7', 'conv8']);
+    const fronts = new Set(conv.map((id) => box(id).z1.toFixed(2)));
+    expect(fronts.size).toBe(1);
+    for (const id of conv) {
+      expect(overlaps(box(id), PARK_BLOCK), id).toBe(false);
+      expect(overlaps(box(id), LOT_BLOCK), id).toBe(false);
+      expect(onStreet(ITEM_PLANS[id].door.x, ITEM_PLANS[id].door.z), id).toBe(true);
+    }
+    // west to east in §7 order
+    const xs = conv.map((id) => ITEM_PLANS[id].x);
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+    // the signboard stands where the street is nearest the park, its head point walkable in front of it
+    const nearest = Math.min(...conv.map((id) => Math.abs(ITEM_PLANS[id].x)));
+    expect(Math.abs(TALK_SIGN.x)).toBeLessThan(nearest);
+    const head = destinationPoint(grid, 'talk');
+    expect(isWalkable(grid, head.x, head.z)).toBe(true);
+    expect(Math.hypot(head.x - TALK_SIGN.x, head.z - TALK_SIGN.z)).toBeLessThan(2);
   });
 
   it('[019:AC-4.2] no two buildings overlap and every door point is on the lot paving or a sidewalk', () => {
@@ -401,7 +424,7 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
   });
 
   it('[019:AC-14.2] [021:AC-2.5] the six "Chỉ đường" destinations (V26-50 + 021 row #6) are walkable points in order', () => {
-    expect(DESTINATION_IDS).toEqual(['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky']);
+    expect(DESTINATION_IDS).toEqual(['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky', 'talk']);
     for (const id of DESTINATION_IDS) {
       const p = destinationPoint(grid, id);
       expect(isWalkable(grid, p.x, p.z), id).toBe(true);

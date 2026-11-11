@@ -1,4 +1,4 @@
-import { QUIZ_NAME, type DestinationId } from '@sat/shared';
+import { CONV_TOPICS, QUIZ_NAME, type ConvTopicId, type DestinationId } from '@sat/shared';
 import { SCREENS } from '../../app/screens';
 
 /** S26 "Giải trí" and the S27 lobby paths (019). */
@@ -8,9 +8,17 @@ export const RUN_PATH = SCREENS.find((s) => s.id === 'S23')?.path ?? '/tu-hoc/tr
 export const QUIZ_PATH =
   SCREENS.find((s) => s.id === 'S25')?.path ?? '/tu-hoc/tro-choi/ai-la-trieu-phu';
 
-export type ItemId = 'runner' | 'quiz' | 'store' | 'soon1' | 'soon2' | 'soon3' | 'lucky';
+export type ItemId =
+  | 'runner'
+  | 'quiz'
+  | 'store'
+  | 'soon1'
+  | 'soon2'
+  | 'soon3'
+  | 'lucky'
+  | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
 export type GameSlug = 'chay-cung-chibi' | 'ai-la-trieu-phu';
-export type ItemKind = 'game' | 'store' | 'soon' | 'lucky';
+export type ItemKind = 'game' | 'store' | 'soon' | 'lucky' | 'topic';
 
 export interface VillageItem {
   id: ItemId;
@@ -19,6 +27,8 @@ export interface VillageItem {
   description: string;
   /** Lobby slug of a game (S27). */
   slug?: GameSlug;
+  /** 022: the conversation topic a building of Phố giao tiếp opens (S29). */
+  topic?: ConvTopicId;
 }
 
 /** §7 "Công trình trên bản đồ", verbatim and in order (AC-4.2, AC-8.1, AC-11.1). */
@@ -68,6 +78,16 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     kind: 'lucky',
     description: 'Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày.',
   },
+  // 022 AC-2.1, AC-2.4: the 8 topic buildings of Phố giao tiếp (#8 – #15), §7 order, after every 019 / 021 building
+  ...CONV_TOPICS.map(
+    (t): VillageItem => ({
+      id: `conv${t.n}` as ItemId,
+      name: t.name,
+      kind: 'topic',
+      description: t.description,
+      topic: t.id,
+    }),
+  ),
 ];
 
 /** The game of a lobby slug, or null (unknown, "Sắp ra mắt" or the Store — AC-2.4). */
@@ -122,12 +142,15 @@ export const DESTINATIONS: readonly Destination[] = [
   { id: 'gazebo', name: 'Chòi nghỉ mát' },
   // 021 AC-2.5: row #6, the lucky number shop's door
   { id: 'lucky', name: 'Số may mắn' },
+  // 022 AC-2.6: row #7, the head of Phố giao tiếp
+  { id: 'talk', name: 'Phố giao tiếp' },
 ];
 
-/** The accessible name of a building: name, description and its chip (AC-11.1). */
-export function itemLabel(item: VillageItem, playing: boolean): string {
+/** The accessible name of a building: name, description and its chip (AC-11.1; 022 AC-2.2 "{x}/3" of a topic). */
+export function itemLabel(item: VillageItem, playing: boolean, done?: number): string {
   const chip = item.id === 'quiz' && playing ? ` ${VILLAGE_TEXT.playing}` : '';
-  return `${item.name}. ${item.description}${chip}`;
+  const topic = item.kind === 'topic' && done !== undefined ? ` ${done}/3` : '';
+  return `${item.name}${topic}. ${item.description}${chip}`;
 }
 
 /**

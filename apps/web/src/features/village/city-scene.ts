@@ -75,6 +75,7 @@ import {
   isWalkable,
   LOT,
   LOT_GATE,
+  TALK_SIGN,
   nearestWalkable,
   PARK_PATHS,
   POND,
@@ -301,6 +302,28 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   sign.position.set(LOT_GATE.x, 2.75, LOT.z1 - 0.12 + 0.09);
   sign.renderOrder = 1;
   scene.add(sign);
+  // 022 AC-2.1: the arch of Phố giao tiếp over street x = 0 — two posts, a crossbar and its signboard
+  const arch = new Builder();
+  for (const s of [-1, 1]) {
+    arch.cyl('post', s * TALK_SIGN.half, 0, 0, 0.08, 2.75, 10);
+    arch.sphere('gold', s * TALK_SIGN.half, 2.82, 0, 0.12);
+  }
+  arch.box('brand', 0, 2.55, 0, TALK_SIGN.half * 2 + 0.3, 0.62, 0.12);
+  arch.box('gold', 0, 2.55, -0.01, TALK_SIGN.half * 2 + 0.42, 0.72, 0.08);
+  const archGroup = new Group();
+  for (const m of arch.meshes(material)) archGroup.add(m);
+  archGroup.position.set(TALK_SIGN.x, groundHeight(TALK_SIGN.x, TALK_SIGN.z), TALK_SIGN.z);
+  scene.add(archGroup);
+  const talkMap = signTexture(
+    Math.min(8, renderer.capabilities.getMaxAnisotropy()),
+    getComputedStyle(host).getPropertyValue('--font-ui').trim() || 'sans-serif',
+    'Phố giao tiếp',
+  );
+  const talkMat = new MeshBasicMaterial({ map: talkMap, transparent: true });
+  const talkSign = new Mesh(new PlaneGeometry(TALK_SIGN.half * 2 + 0.1, 0.62), talkMat);
+  talkSign.position.set(TALK_SIGN.x, archGroup.position.y + 2.55, TALK_SIGN.z + 0.08);
+  talkSign.renderOrder = 1;
+  scene.add(talkSign);
   // fountain droplets
   const dropMat = new MeshBasicMaterial({ color: P.water2, transparent: true, opacity: 0.85 });
   const drops: {
@@ -338,7 +361,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     opacity: 0.85,
     depthWrite: false,
   });
-  const extraMaterials: Material[] = [water, dropMat, glowMat, signMat];
+  const extraMaterials: Material[] = [water, dropMat, glowMat, signMat, talkMat];
   for (const item of options.items) {
     const plan = ITEM_PLANS[item.id];
     const g = new Group();
@@ -1000,6 +1023,16 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         return buildingCorners('store');
       case 'lucky':
         return buildingCorners('lucky');
+      case 'talk':
+        // the head of Phố giao tiếp: its arch and the two topic buildings either side of it
+        return [
+          ...[-1, 1].flatMap((s) => [
+            new Vector3(TALK_SIGN.x + s * TALK_SIGN.half, 0, TALK_SIGN.z),
+            new Vector3(TALK_SIGN.x + s * TALK_SIGN.half, 3, TALK_SIGN.z),
+          ]),
+          ...buildingCorners('conv4'),
+          ...buildingCorners('conv5'),
+        ];
       case 'plaza':
         // the paving and the tiered fountain
         return [...ring(PLAZA.x, PLAZA.z, PLAZA.r, 0), new Vector3(PLAZA.x, 1.95, PLAZA.z)];
@@ -1030,7 +1063,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       default: {
         // "Khu trò chơi": the whole lot — the arched gate with its signboard, the courtyard and the game buildings
         const lot = [LOT.x0, LOT.x1].flatMap((x) => [LOT.z0, LOT.z1].map((z) => new Vector3(x, 0, z)));
-        const games = options.items.filter((i) => i.id !== 'store' && i.id !== 'lucky').flatMap((i) => buildingCorners(i.id));
+        const games = options.items.filter((i) => i.kind === 'game' || i.kind === 'soon').flatMap((i) => buildingCorners(i.id));
         return [...lot, ...games, new Vector3(LOT_GATE.x, 3.4, LOT_GATE.z)];
       }
     }
@@ -1440,6 +1473,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       for (const m of extraMaterials) m.dispose();
       for (const t of textures.all) t.dispose();
       signMap?.dispose();
+      talkMap?.dispose();
       dropGeo.dispose();
       ramp.dispose();
       disposeTemplates();

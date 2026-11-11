@@ -512,7 +512,8 @@ export function waterMeshes(material: Material): Mesh[] {
 /* ---------- the gate's signboard ---------- */
 
 /** The text "Khu trò chơi" for the gate's signboard (019 §7, V26-47), drawn on a canvas at the full device resolution. */
-export function signTexture(anisotropy: number, font: string): Texture | null {
+/** 022: the same signboard texture also writes "Phố giao tiếp" for the arch of the conversation street. */
+export function signTexture(anisotropy: number, font: string, text = 'Khu trò chơi'): Texture | null {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = 1024;
@@ -527,7 +528,7 @@ export function signTexture(anisotropy: number, font: string): Texture | null {
   g.shadowColor = 'rgba(0,0,0,0.35)';
   g.shadowOffsetY = 6;
   g.shadowBlur = 8;
-  g.fillText('Khu trò chơi', c.width / 2, c.height / 2 + 6);
+  g.fillText(text, c.width / 2, c.height / 2 + 6);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = anisotropy;

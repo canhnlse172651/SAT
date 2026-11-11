@@ -1667,7 +1667,99 @@ export function buildItem(
       b.box('wood', 0, 1.55, fz + 0.05, 1.6, 0.26, 0.06);
       return { top: 3.85 };
     }
+    default:
+      return buildTopicShop(id, b, w, d, fz, rng);
   }
+}
+
+/**
+ * 022 AC-2.1 — the 8 topic buildings of Phố giao tiếp: a shop of its own colours with an awning and a signboard, and one
+ * prop that tells the place (lanterns, a balcony storey, fruit crates, a giant cup, a metro sign, a green cross, columns
+ * and a mailbox, a station clock).
+ */
+function buildTopicShop(
+  id: ItemId,
+  b: Builder,
+  w: number,
+  d: number,
+  fz: number,
+  rng: () => number,
+): ItemArt {
+  const look: Record<string, { wall: PaletteKey; roof: PaletteKey; h: number; balcony?: boolean }> =
+    {
+      conv1: { wall: 'wall1', roof: 'roof1', h: 1.9 },
+      conv2: { wall: 'wall6', roof: 'roof4', h: 2.7, balcony: true },
+      conv3: { wall: 'wall3', roof: 'roof3', h: 1.9 },
+      conv4: { wall: 'wall7', roof: 'roof2', h: 1.9 },
+      conv5: { wall: 'wall2', roof: 'roof5', h: 2.0 },
+      conv6: { wall: 'wall5', roof: 'roof4', h: 2.2 },
+      conv7: { wall: 'wall1', roof: 'roof5', h: 2.2 },
+      conv8: { wall: 'wall4', roof: 'roof3', h: 2.3 },
+    };
+  const o = look[id] ?? { wall: 'wall1' as PaletteKey, roof: 'roof1' as PaletteKey, h: 1.9 };
+  const { top } = house(
+    b,
+    {
+      w,
+      d,
+      h: o.h,
+      wall: o.wall,
+      roof: o.roof,
+      ridge: 'x',
+      door: true,
+      shop: true,
+      chimney: false,
+      balcony: o.balcony ?? false,
+      shutters: null,
+    },
+    rng,
+  );
+  // the signboard over the door
+  b.box('board', 0, o.h - 0.32, fz + 0.06, w * 0.62, 0.3, 0.05);
+  b.box('gold', 0, o.h - 0.32, fz + 0.04, w * 0.62 + 0.06, 0.36, 0.03);
+  const side = w / 2 - 0.22;
+  switch (id) {
+    case 'conv1':
+      for (const s of [-1, 1]) {
+        b.cyl('gold', s * side, 1.3, fz + 0.3, 0.05, 0.04, 10);
+        b.sphere('brand', s * side, 1.18, fz + 0.3, 0.12);
+      }
+      break;
+    case 'conv3':
+      for (let i = 0; i < 3; i++) {
+        const x = -w / 2 + 0.45 + i * 0.32;
+        b.box('wood', x, 0.14, fz + 0.32, 0.28, 0.2, 0.26);
+        b.sphere(i % 2 ? 'flower1' : 'gold', x, 0.28, fz + 0.32, 0.08);
+      }
+      break;
+    case 'conv4':
+      b.cyl('awning2', 0, top - 0.1, 0, 0.32, 0.62, 16);
+      b.cyl('brand', 0, top + 0.52, 0, 0.36, 0.08, 16);
+      b.box('post', 0.12, top + 0.75, 0, 0.04, 0.42, 0.04);
+      break;
+    case 'conv5':
+      b.box('cyan', side, 1.6, fz + 0.3, 0.36, 0.36, 0.05);
+      b.box('awning2', side, 1.6, fz + 0.33, 0.18, 0.04, 0.02);
+      b.box('post', side, 0.8, fz + 0.3, 0.05, 1.6, 0.05);
+      break;
+    case 'conv6':
+      b.box('leaf', 0, o.h + 0.25, fz + 0.02, 0.16, 0.5, 0.06);
+      b.box('leaf', 0, o.h + 0.25, fz + 0.02, 0.5, 0.16, 0.06);
+      break;
+    case 'conv7':
+      for (const s of [-1, 1])
+        b.cyl('stone', s * (w / 2 - 0.35), 0, fz + 0.18, 0.08, o.h - 0.4, 10);
+      b.box('leaf', side + 0.05, 0.35, fz + 0.32, 0.26, 0.7, 0.24);
+      break;
+    case 'conv8':
+      b.cyl('awning2', 0, o.h + 0.3, fz + 0.04, 0.32, 0.05, 24);
+      b.box('post', 0, o.h + 0.38, fz + 0.08, 0.03, 0.2, 0.02);
+      b.box('post', 0.07, o.h + 0.3, fz + 0.08, 0.15, 0.03, 0.02);
+      break;
+    default:
+      break;
+  }
+  return { top: top + (id === 'conv4' ? 0.8 : id === 'conv6' || id === 'conv8' ? 0.6 : 0.15) };
 }
 
 /** Fresh materials for one material key of the batches. */

@@ -830,3 +830,21 @@
   top: 72px;
   left: 50%;
 }
+
+/* 022 AC-2.2: a topic building's name with the HV's own "{x}/3" — room for the longest topic name in one line */
+.village-label--topic {
+  max-width: 280px;
+}
+.village-label__count {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--chat-bubble);
+  color: var(--chat-ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.village-card .village-label__count {
+  align-self: flex-start;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}

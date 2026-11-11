@@ -11,8 +11,27 @@
  */
 import { z } from 'zod';
 
-/** The §7 buildings of S26, in §7 order (019 AC-4.2), then 021's lucky number shop (#7, AC-2.1). */
-export const CITY_ITEM_IDS = ['runner', 'quiz', 'store', 'soon1', 'soon2', 'soon3', 'lucky'] as const;
+/**
+ * The §7 buildings of S26, in §7 order (019 AC-4.2), then 021's lucky number shop (#7, AC-2.1) and 022's 8 topic
+ * buildings of Phố giao tiếp (#8 – #15, AC-2.1).
+ */
+export const CITY_ITEM_IDS = [
+  'runner',
+  'quiz',
+  'store',
+  'soon1',
+  'soon2',
+  'soon3',
+  'lucky',
+  'conv1',
+  'conv2',
+  'conv3',
+  'conv4',
+  'conv5',
+  'conv6',
+  'conv7',
+  'conv8',
+] as const;
 export type CityItemId = (typeof CITY_ITEM_IDS)[number];
 
 /** Half width of the carriageway / of the whole street (carriageway + sidewalks). */
@@ -105,6 +124,11 @@ const back = (x: number, w: number, doorX = x, d = 3): ItemPlan => ({
  * number shop stands right beside it in the same 6.2 m block (the store narrowed from 4 to 3.2 m and moved 1.35 m west
  * to make room), between the store and the lot's street.
  */
+/** 022: the street of Phố giao tiếp (z = 20, its north side) and its signboard — an arch over street x = 0 where the walk
+ * from the park's south entrance meets it, the street's head nearest the park (posts on both sidewalks, walkable under). */
+export const TALK_STREET = 20;
+export const TALK_SIGN = { x: 0, z: 16.6, half: 1.45 } as const;
+
 export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   runner: back(10, 5, 9.15),
   quiz: front(4, -10, 4, 2.6),
@@ -113,6 +137,15 @@ export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   soon2: back(15.8, 3.8),
   soon3: front(16, -10, 4, 2.6),
   lucky: front(-3.25, -10, 2.5),
+  // 022 Phố giao tiếp: the north side of street z = 20 (one block south of the park), two shops per block, west → east
+  conv1: front(-16.55, TALK_STREET, 2.9),
+  conv2: front(-13.45, TALK_STREET, 2.9),
+  conv3: front(-6.55, TALK_STREET, 2.9),
+  conv4: front(-3.45, TALK_STREET, 2.9),
+  conv5: front(3.45, TALK_STREET, 2.9),
+  conv6: front(6.55, TALK_STREET, 2.9),
+  conv7: front(13.45, TALK_STREET, 2.9),
+  conv8: front(16.55, TALK_STREET, 2.9),
 };
 
 /** Seeded random numbers: the same town for everyone (AC-4.2). */
@@ -196,6 +229,8 @@ export const FURNITURE: readonly Furniture[] = (() => {
   const keep = [
     ...Object.values(ITEM_PLANS).map((p) => p.door),
     { x: LOT_GATE.x, z: LOT_GATE.z + 0.5 },
+    { x: TALK_SIGN.x - TALK_SIGN.half, z: TALK_SIGN.z },
+    { x: TALK_SIGN.x + TALK_SIGN.half, z: TALK_SIGN.z },
     // the park's entrances, outside on its sidewalk
     { x: 0, z: -PARK_IN - 0.5 },
     { x: 0, z: PARK_IN + 0.5 },
@@ -646,6 +681,9 @@ export const BLOCKERS: readonly Blocker[] = [
   { kind: 'disc', x: PLAZA.x, z: PLAZA.z, r: FOUNTAIN_R + 0.15 },
   { kind: 'disc', x: CAROUSEL.x, z: CAROUSEL.z, r: CAROUSEL.r + 0.1 },
   { kind: 'disc', x: GAZEBO.x, z: GAZEBO.z, r: GAZEBO.r + 0.1 },
+  // 022: the two posts of the Phố giao tiếp arch
+  { kind: 'disc', x: TALK_SIGN.x - TALK_SIGN.half, z: TALK_SIGN.z, r: 0.14 },
+  { kind: 'disc', x: TALK_SIGN.x + TALK_SIGN.half, z: TALK_SIGN.z, r: 0.14 },
   ...Object.values(ITEM_PLANS).map((p) => rectOf(p.x, p.z, p.w + 0.08, p.d + 0.08)),
   ...TOWN_DECOR.houses.flatMap((h): Blocker[] => {
     const steps = h.front ? 0.36 : 0;
@@ -1110,7 +1148,7 @@ export function positionAt(
  * The destinations of the "Chỉ đường" menu, in §7 order (V26-50): "Khu trò chơi" (the lot's gate — the games merged into
  * one place), "Cửa hàng" (the only building), then three places of the park.
  */
-export const DESTINATION_IDS = ['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky'] as const;
+export const DESTINATION_IDS = ['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky', 'talk'] as const;
 export type DestinationId = (typeof DESTINATION_IDS)[number];
 
 /**
@@ -1120,6 +1158,8 @@ export type DestinationId = (typeof DESTINATION_IDS)[number];
 export function destinationPoint(g: WalkGrid, id: DestinationId): CityPoint {
   if (id === 'store') return { ...ITEM_PLANS.store.door };
   if (id === 'lucky') return { ...ITEM_PLANS.lucky.door };
+  // 022 AC-2.7: the head of Phố giao tiếp, right in front of (south of) its arch
+  if (id === 'talk') return { x: TALK_SIGN.x, z: TALK_SIGN.z + 1.2 };
   if (id === 'plaza') return { x: SPAWN.x, z: SPAWN.z };
   if (id === 'bridge') return { x: BRIDGE_MID.x, z: BRIDGE_MID.z };
   if (id === 'gazebo') return nearestWalkable(g, GAZEBO.x, GAZEBO.z);

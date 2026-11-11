@@ -19,6 +19,8 @@ import { useCityStore } from '../city/city-store';
 import { CoinHistorySheet } from '../game/CoinHistorySheet';
 import { useGameStore } from '../game/game-store';
 import { useQuizStore } from '../quiz/quiz-store';
+import { topicPath } from '../conversation/conversation-text';
+import { useProgressStore } from '../conversation/progress-store';
 import { LUCKY_PATH } from '../lucky/lucky-text';
 import { openStore } from '../store/store-opener';
 import type { VillageHandle } from './city-scene';
@@ -103,6 +105,8 @@ export function VillagePage() {
   useEffect(() => {
     void load();
     void loadPlaying();
+    // 022 AC-2.2, AC-2.5: the newest "{x}/3" of every topic building
+    void useProgressStore.getState().load({ quiet: true });
     useVillageStore.setState({ loading: null });
   }, [load, loadPlaying]);
 
@@ -150,6 +154,11 @@ export function VillagePage() {
     if (item.kind === 'store') {
       setLastItem('store');
       openStore(navigate, 'village'); // AC-7.4
+      return;
+    }
+    if (item.kind === 'topic' && item.topic) {
+      setLastItem(item.id);
+      void navigate(topicPath(item.topic), { state: { fromMap: true } }); // 022 AC-2.3, AC-2.4: S29 at once
       return;
     }
     if (item.kind === 'lucky') {

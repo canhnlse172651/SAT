@@ -5,7 +5,7 @@ import { Button, HanziText, Icon, PinyinText, Skeleton } from '../../components'
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
-import { focusSoon } from '../village/village-items';
+import { focusSoon, type ItemId } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
 import { CONV_TEXT, scenePath } from './conversation-text';
 import { doneCount, useProgressStore } from './progress-store';
@@ -39,7 +39,7 @@ export function TopicPage() {
 
   const back = () => {
     // AC-2.5: S26 puts the chibi at this topic's door and focuses it (or its list item / 2D card)
-    useVillageStore.getState().setLastItem(`conv${topic.n}` as never);
+    useVillageStore.getState().setLastItem(`conv${topic.n}` as ItemId);
     const fromMap = (location.state as { fromMap?: boolean } | null)?.fromMap === true;
     if (fromMap && location.key !== 'default') void navigate(-1);
     else void navigate('/giai-tri', { replace: true });
