@@ -7,9 +7,19 @@ export default defineConfig({
   resolve: {
     // Dev server, build and tests consume shared sources directly (no rebuild loop); type checking
     // and the api use the published contract, packages/shared/dist.
-    alias: {
-      '@sat/shared': fileURLToPath(new URL('../../packages/shared/src/index.ts', import.meta.url)),
-    },
+    // 022: the conversation scripts are their own entry so only the S30 chunk loads them (listed first: more specific)
+    alias: [
+      {
+        find: '@sat/shared/conversation-scripts',
+        replacement: fileURLToPath(
+          new URL('../../packages/shared/src/conversation/scripts.ts', import.meta.url),
+        ),
+      },
+      {
+        find: '@sat/shared',
+        replacement: fileURLToPath(new URL('../../packages/shared/src/index.ts', import.meta.url)),
+      },
+    ],
   },
   server: {
     port: 5173,

@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./conversation-scripts": {
+      "types": "./dist/conversation/scripts.d.ts",
+      "default": "./dist/conversation/scripts.js"
     }
   },
   "types": "./dist/index.d.ts",

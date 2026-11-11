@@ -1,0 +1,627 @@
+/* 022 S29 / S30 — Giao tiếp hằng ngày. Full window (AC-1.1); tokens only. S29: cards in one column, a row of 3 from
+   1024 px (AC-3.5). S30: from 1024 px the scene left (35 – 50 %) and the dialogue right across the window (AC-4.4, NFR-6);
+   narrower: the scene on top (~26 % of the height), the dialogue in the middle, the replies at the bottom. */
+
+.conv {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+.conv h1,
+.conv h2,
+.conv h3 {
+  font-family: var(--font-ui);
+}
+
+.conv-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+.conv-bar__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.conv-bar__turn {
+  margin: 0;
+  padding: 2px var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.conv-bar__toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+}
+@media (max-width: 1023px) {
+  .conv-bar--play .conv-bar__title {
+    font-size: var(--fs-base);
+  }
+  .conv-bar__toggles {
+    flex-basis: 100%;
+  }
+}
+
+.conv-main {
+  flex: 1;
+  padding: var(--sp-4);
+}
+.conv-zh {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.conv-py {
+  font-size: var(--fs-base);
+}
+.conv-error {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-8) var(--sp-4);
+  text-align: center;
+}
+
+/* ---------- S29 ---------- */
+.conv-topic__head p {
+  margin: 0 0 var(--sp-2);
+}
+.conv-topic__desc {
+  color: var(--text-2);
+}
+.conv-topic__done {
+  font-weight: 700;
+}
+.conv-cards {
+  display: grid;
+  gap: var(--sp-3);
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1024px) {
+  .conv-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.conv-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.conv-card--done {
+  border-color: var(--st-done);
+}
+.conv-card p,
+.conv-card h2 {
+  margin: 0;
+}
+.conv-card__k {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.conv-card__name {
+  font-size: var(--fs-lg);
+}
+.conv-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.conv-card__level {
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+.conv-card__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.conv-card__status[data-status='done'] {
+  color: var(--st-done);
+}
+.conv-card__best {
+  font-weight: 400;
+}
+.conv-card__go.btn {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: auto;
+}
+
+/* ---------- S30 ---------- */
+.conv-novoice {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: var(--fs-sm);
+}
+.conv-play {
+  height: 100dvh;
+}
+.conv-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.conv-scene {
+  position: relative;
+  flex: 0 0 26vh;
+  min-height: 25vh;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 var(--sp-4) var(--sp-2);
+}
+.conv-place {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.conv-scene figure {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+}
+.conv-scene__you .lobby-figure2d,
+.conv-other {
+  height: 70%;
+  max-height: 160px;
+}
+.conv-scene__chibi {
+  max-height: 72%;
+}
+.conv-scene__tag {
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.conv-talk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 1024px) {
+  .conv-stage {
+    flex-direction: row;
+  }
+  .conv-scene {
+    flex: 0 0 42%;
+    min-height: 0;
+    align-items: center;
+    padding: var(--sp-6);
+  }
+  .conv-scene__you .lobby-figure2d,
+  .conv-other {
+    height: 45%;
+    max-height: 260px;
+  }
+}
+
+.conv-dialogue {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.conv-context {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-style: italic;
+}
+.conv-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 88%;
+}
+.conv-line--you {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.conv-line__who {
+  margin: 0 0 2px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.conv-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg) var(--r-lg) var(--r-lg) var(--r-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+.conv-line--you .conv-bubble {
+  border-radius: var(--r-lg) var(--r-lg) var(--r-xs) var(--r-lg);
+  background: var(--brand-soft);
+  border-color: var(--brand-line);
+}
+.conv-bubble__han {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.conv-bubble__py,
+.conv-bubble__vi {
+  font-size: 13px;
+  margin: 0;
+}
+.conv-bubble__vi {
+  color: var(--text-2);
+}
+.conv-line__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.conv-line__tools .btn {
+  min-height: 44px;
+}
+.conv-line__err {
+  margin: 2px 0 0;
+  color: var(--danger-text);
+  font-size: var(--fs-sm);
+}
+
+.conv-choices {
+  padding: var(--sp-2) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.conv-choices--wait {
+  min-height: var(--sp-2);
+  padding: 0;
+}
+.conv-choices--end {
+  display: flex;
+  justify-content: center;
+}
+.conv-choices__review.btn {
+  min-height: 44px;
+}
+.conv-prompt {
+  margin: 0 0 var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.conv-options {
+  display: grid;
+  gap: var(--sp-2);
+}
+.conv-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: var(--sp-1) var(--sp-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-1, 120ms) var(--ease, ease);
+}
+.conv-option:hover:not([aria-disabled='true']) {
+  border-color: var(--brand);
+}
+.conv-option:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.conv-option[aria-disabled='true'] {
+  cursor: default;
+}
+.conv-option[data-state='wrong'] {
+  border-style: dashed;
+  border-color: var(--danger-line);
+  background: var(--danger-wash);
+  color: var(--text-2);
+}
+.conv-option[data-state='right'] {
+  border-color: var(--st-done);
+  background: var(--st-done-bg);
+}
+.conv-option__k {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.conv-option__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.conv-option__han {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.conv-option__py,
+.conv-option__vi {
+  font-size: 13px;
+}
+.conv-option__vi {
+  color: var(--text-2);
+}
+.conv-option__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.conv-option__mark--right {
+  background: var(--st-done);
+  color: var(--surface);
+}
+.conv-option__mark--wrong {
+  background: var(--danger-text);
+  color: var(--surface);
+}
+.conv-hint {
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--r-sm);
+  background: var(--danger-wash);
+}
+.conv-hint p {
+  margin: 0;
+}
+.conv-hint__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--danger-text);
+  font-weight: 700;
+}
+
+/* ---------- review ---------- */
+.conv-review {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+.conv-review p {
+  margin: 0 0 var(--sp-1);
+}
+.conv-review__title {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xl);
+}
+.conv-review__done {
+  font-weight: 700;
+  color: var(--st-done);
+}
+.conv-review__unsaved {
+  color: var(--warn-text);
+}
+.conv-review__h {
+  margin: var(--sp-4) 0 var(--sp-2);
+  font-size: var(--fs-md);
+}
+.conv-review__list,
+.conv-review__words {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.conv-review__words {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.conv-review__pair {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.conv-review__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.conv-review__words .conv-review__item {
+  padding: var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.conv-review__han {
+  font-size: 20px;
+}
+.conv-review__py,
+.conv-review__vi {
+  font-size: 13px;
+}
+.conv-review__vi {
+  color: var(--text-2);
+}
+.conv-review__item .btn {
+  min-height: 44px;
+}
+.conv-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+.conv-review__actions .btn {
+  min-height: 44px;
+}
+
+/* ---------- the place pictures and the other role (tokens) ---------- */
+.pl-wall {
+  fill: var(--warn-soft);
+}
+.pl-wall2 {
+  fill: var(--surface-2);
+}
+.pl-white,
+.pl-light {
+  fill: var(--surface);
+}
+.pl-wood {
+  fill: var(--hsk9);
+}
+.pl-red {
+  fill: var(--brand);
+}
+.pl-gold {
+  fill: var(--warn-line);
+}
+.pl-dark {
+  fill: var(--ink-2);
+}
+.pl-green {
+  fill: var(--hsk1);
+}
+.pl-blue {
+  fill: var(--hsk3);
+}
+.pl-stone {
+  fill: var(--border);
+}
+.pl-glass,
+.pl-sky {
+  fill: var(--hsk3);
+  fill-opacity: 0.18;
+}
+.pl-line {
+  stroke: var(--text-2);
+  stroke-width: 2;
+}
+.pl-line--thick {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pl-sign {
+  fill: var(--ink-2);
+  font-family: var(--font-han);
+  font-size: 24px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.pl-sign--light {
+  fill: var(--surface);
+}
+.pl-shadow {
+  fill: var(--ink-2);
+  fill-opacity: 0.2;
+}
+.pl-skin {
+  fill: var(--skin-light);
+}
+.pl-hair {
+  fill: var(--chibi-black);
+}
+.pl-eye {
+  fill: var(--ink);
+}
+.pl-mouth {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+/* the HV's flat figure without WebGL (the lobby's picture, its rules repeated here) */
+.conv .lobby-figure2d {
+  display: block;
+}
+.conv .lobby-figure2d__shadow {
+  fill: var(--ink-2);
+  fill-opacity: 0.2;
+}
+.conv .lobby-figure2d__leg {
+  fill: var(--chibi-blue);
+}
+.conv .lobby-figure2d__body {
+  fill: var(--brand-soft);
+}
+.conv .lobby-figure2d__eye {
+  fill: var(--ink);
+}
+.conv .lobby-figure2d__mouth {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conv *,
+  .conv *::before,
+  .conv *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

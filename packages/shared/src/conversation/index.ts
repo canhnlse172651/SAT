@@ -1,9 +1,11 @@
-/** Module 022 — Giao tiếp hằng ngày: catalogue, content model and check, API contracts. */
+/**
+ * Module 022 — Giao tiếp hằng ngày: catalogue, content model and check, API contracts. The 24 scripts are not in the barrel:
+ * `@sat/shared/conversation-scripts` (only the S30 chunk loads them).
+ */
 import { z } from 'zod';
 
 export * from './catalogue.js';
 export * from './rules.js';
-export * from './scripts.js';
 
 /** At most 2 mistakes per turn, at most 6 turns (AC-6.4, AC-11.2). */
 export const CONV_MAX_MISTAKES = 12;

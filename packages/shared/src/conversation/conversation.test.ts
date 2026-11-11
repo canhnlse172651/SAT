@@ -8,8 +8,8 @@ import {
   pinyinProblems,
   pinyinSyllables,
   type ConvScript,
-  SCRIPTS,
 } from './index.js';
+import { SCRIPTS } from './scripts.js';
 
 describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
   it('[022:AC-11.1] has exactly 8 topics of 3 situations, in §7 order', () => {

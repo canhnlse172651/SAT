@@ -78,4 +78,7 @@ export const SCREENS: readonly Screen[] = [
   s('S27', 'Sảnh chờ', '/giai-tri/:game', 'selfStudy'),
   // 021 (V26-53): the lucky number shop, opened from S26; a static path, ranked before S27's /giai-tri/:game
   s('S28', 'Cửa hàng số may mắn', '/giai-tri/so-may-man', 'selfStudy'),
+  // 022 (V26-54): daily conversation — a topic of Phố giao tiếp and its scene player; static 'giao-tiep' segment
+  s('S29', 'Chủ đề giao tiếp', '/giai-tri/giao-tiep/:topic', 'selfStudy'),
+  s('S30', 'Tình huống giao tiếp', '/giai-tri/giao-tiep/:topic/:situation', 'selfStudy'),
 ];
