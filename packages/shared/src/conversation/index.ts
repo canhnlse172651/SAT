@@ -1,0 +1,30 @@
+/** Module 022 — Giao tiếp hằng ngày: catalogue, content model and check, API contracts. */
+import { z } from 'zod';
+
+export * from './catalogue.js';
+export * from './rules.js';
+
+/** At most 2 mistakes per turn, at most 6 turns (AC-6.4, AC-11.2). */
+export const CONV_MAX_MISTAKES = 12;
+
+/** `POST /api/conversation/progress/:situationId` — a run reached its last line (AC-10.1). */
+export const convCompleteRequestSchema = z.strictObject({
+  mistakes: z.number().int().min(0).max(CONV_MAX_MISTAKES),
+});
+
+/** `GET /api/conversation/progress` — the caller's completed situations and their best run (AC-10.4). */
+export const convProgressSchema = z.object({
+  situations: z.array(z.object({ id: z.string(), best: z.number().int().min(0) })),
+});
+export type ConvProgress = z.infer<typeof convProgressSchema>;
+
+export const convCompleteResponseSchema = z.object({ id: z.string(), best: z.number().int().min(0) });
+
+/** `POST /api/conversation/events` — client events logged for NFR-10 (no text of the dialogue). */
+export const convEventSchema = z.strictObject({
+  type: z.enum(['start', 'leave', 'noVoice', 'speakError', 'saveRetry']),
+  situationId: z.string().max(40),
+  turn: z.number().int().min(0).max(12).optional(),
+  attempts: z.number().int().min(0).max(1000).optional(),
+  platform: z.string().max(60).optional(),
+});
