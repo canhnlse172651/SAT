@@ -17,6 +17,10 @@ import {
   luckyPlayerSchema,
   luckyResultSchema,
 } from '../lucky/lucky.model.js';
+import {
+  CONVERSATION_PROGRESS_MODEL,
+  conversationProgressSchema,
+} from '../conversation/conversation.model.js';
 import { WalletService } from './wallet.service.js';
 
 /** 017 wallet and ledger, shared with 011 (ownership), 003 (purge), 018 and 021. Imports no feature module. */
@@ -32,6 +36,8 @@ import { WalletService } from './wallet.service.js';
       // 021: per-HV lucky data lives with the wallet so GamePurge removes it with the HV (AC-15.5)
       { name: LUCKY_RESULT_MODEL, schema: luckyResultSchema },
       { name: LUCKY_PLAYER_MODEL, schema: luckyPlayerSchema },
+      // 022: an HV's conversation progress goes with the HV too (AC-12.4)
+      { name: CONVERSATION_PROGRESS_MODEL, schema: conversationProgressSchema },
     ]),
   ],
   providers: [WalletService, OwnedItems, GamePurge],

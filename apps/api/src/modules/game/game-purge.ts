@@ -8,6 +8,10 @@ import {
   type LuckyPlayerDoc,
   type LuckyResultDoc,
 } from '../lucky/lucky.model.js';
+import {
+  CONVERSATION_PROGRESS_MODEL,
+  type ConversationProgressDoc,
+} from '../conversation/conversation.model.js';
 import { QUIZ_ROUND_MODEL, type QuizRoundDoc } from './quiz.model.js';
 import { GAME_RUN_MODEL, type GameRunDoc } from './runs.model.js';
 import {
@@ -19,7 +23,7 @@ import {
 
 /**
  * 017 AC-11.5, 018 AC-15.5, 021 AC-15.5: a deleted HV's wallet (with owned items and open lucky tickets), ledger, runs,
- * "AI là triệu phú" rounds and lucky results go at once
+ * "AI là triệu phú" rounds, lucky results and 022 conversation progress go at once
  * (called by 003's `onStudentDeleted`).
  */
 @Injectable()
@@ -33,6 +37,8 @@ export class GamePurge {
     @InjectModel(QUIZ_ROUND_MODEL) private readonly rounds: Model<QuizRoundDoc>,
     @InjectModel(LUCKY_RESULT_MODEL) private readonly luckyResults: Model<LuckyResultDoc>,
     @InjectModel(LUCKY_PLAYER_MODEL) private readonly luckyPlayers: Model<LuckyPlayerDoc>,
+    @InjectModel(CONVERSATION_PROGRESS_MODEL)
+    private readonly conversation: Model<ConversationProgressDoc>,
   ) {}
 
   /** Idempotent. */
@@ -45,6 +51,7 @@ export class GamePurge {
     await scoped(this.rounds, workspaceId).deleteMany({ userId: uid });
     await scoped(this.luckyResults, workspaceId).deleteMany({ userId: uid });
     await scoped(this.luckyPlayers, workspaceId).deleteMany({ userId: uid });
+    await scoped(this.conversation, workspaceId).deleteMany({ userId: uid });
     this.log.log({ action: 'game.purge', result: 'ok' });
   }
 }
