@@ -396,6 +396,23 @@
         "S28"
       ],
       "note": "Tự học / Giải trí (V26-53): chỉ dành cho HV, không phụ thuộc lớp; vé, lần mua và tiền thưởng riêng tư, GV không xem, không cấu hình, không tính vào xếp hạng lớp; số trúng thưởng của ngày mọi HV của workspace đều thấy. Thêm công trình #7 và dòng menu #6 trên S26 — 019 / 017 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
+    },
+    {
+      "id": "022",
+      "name": "Giao tiếp hằng ngày theo chủ đề",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "019"
+      ],
+      "mvp": true,
+      "summary": "\"Phố giao tiếp\" trên bản đồ S26 (019): 8 tòa nhà chủ đề (Nhà hàng, Khách sạn, Siêu thị & chợ, Trà sữa & cà phê, Đi lại & hỏi đường, Bệnh viện & nhà thuốc, Ngân hàng & bưu điện, Ga tàu & sân bay), chạm thì nhân vật đi tới cửa rồi mở S29 với 3 tình huống HSK 1 – 3 mỗi chủ đề (ví dụ Nhà hàng: gọi món, gọi thêm và đổi món, thanh toán); S30 là cảnh 2D với nhân vật chibi của HV và nhân vật kia: hội thoại theo lượt — nhân vật kia nói (chữ Hán, pinyin, nghĩa ẩn / hiện), HV chọn câu trả lời đúng trong 3 câu, chọn sai có gợi ý rồi chọn lại, không bao giờ thua; giọng đọc tiếng Trung của thiết bị (\"Nghe\", \"Nghe chậm\", \"Tự động đọc\"), không có giọng thì chỉ chữ; \"Tổng kết\" câu mẫu + từ mới; tiến độ riêng (đã hoàn thành, lần ít lỗi nhất, \"{x}/3\"); bộ nội dung cố định 8 × 3 cho mọi workspace; dòng \"Phố giao tiếp\" trong menu \"Chỉ đường\".",
+      "screens": [
+        "S29",
+        "S30"
+      ],
+      "note": "Tự học / Giải trí (V26-54): chỉ dành cho HV, không phụ thuộc lớp; tiến độ riêng tư, GV không xem, không sửa nội dung, không tính vào xếp hạng lớp; không có thưởng xu. Thêm công trình #8 – #15 và dòng menu #7 trên S26 — 019 / 021 sửa câu chữ ở lần đổi spec kế tiếp; phần đóng vai của 014 (S18) bỏ ở lần đổi spec 014 kế tiếp. Chưa có trong prototype."
     }
   ]
 }
