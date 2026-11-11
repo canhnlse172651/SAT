@@ -2,12 +2,12 @@
 id: 022
 slug: daily-conversation-topics
 title: Giao tiếp hằng ngày theo chủ đề
-status: clarified
+status: tasked
 branch: feat/022-daily-conversation-topics
 created: 2026-11-11
 updated: 2026-11-11
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-11
 ---
 
 # Daily Conversation Topics (Giao tiếp hằng ngày theo chủ đề)
