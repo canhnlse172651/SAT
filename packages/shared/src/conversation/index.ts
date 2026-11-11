@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 export * from './catalogue.js';
 export * from './rules.js';
+export * from './scripts.js';
 
 /** At most 2 mistakes per turn, at most 6 turns (AC-6.4, AC-11.2). */
 export const CONV_MAX_MISTAKES = 12;

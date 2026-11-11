@@ -8,6 +8,7 @@ import {
   pinyinProblems,
   pinyinSyllables,
   type ConvScript,
+  SCRIPTS,
 } from './index.js';
 
 describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
@@ -158,5 +159,70 @@ describe('022 content check (NFR-4) on a small fixture', () => {
 
   it('[022:AC-9.3] finds a word list outside 5 – 10', () => {
     expect(checkScript({ ...good, words: good.words.slice(0, 4) }).join()).toMatch(/words/);
+  });
+});
+
+describe('022 built-in content (AC-11.1 – AC-11.6, NFR-4)', () => {
+  const ids = CONV_TOPICS.flatMap((t) => t.situations.map((s) => s.id));
+
+  it('[022:AC-11.1] every situation of the catalogue has its script', () => {
+    expect(Object.keys(SCRIPTS).sort()).toEqual([...ids].sort());
+  });
+
+  it.each(ids)('[022:NFR-4] %s follows every automated content rule', (id) => {
+    const script = SCRIPTS[id];
+    expect(script).toBeDefined();
+    if (script) expect(checkScript(script)).toEqual([]);
+  });
+
+  it('[022:AC-11.6] "Nhà hàng · Gọi món" is the reference script of §7, word for word', () => {
+    const s = SCRIPTS['nha-hang-1'];
+    expect(s?.context).toBe('Bạn và một người bạn vào một nhà hàng mì vào buổi trưa. Phục vụ ra đón ở cửa.');
+    expect(s?.lines.map((l) => [l.speaker, l.hanzi, l.pinyin])).toEqual([
+      ['other', '欢迎光临！请问几位？', 'Huānyíng guānglín! Qǐngwèn jǐ wèi?'],
+      ['you', '两位。', 'Liǎng wèi.'],
+      ['other', '这边请。这是菜单，您想吃点儿什么？', 'Zhèbiān qǐng. Zhè shì càidān, nín xiǎng chī diǎnr shénme?'],
+      ['you', '我要一碗牛肉面。', 'Wǒ yào yì wǎn niúròumiàn.'],
+      ['other', '好的。还要别的吗？', 'Hǎo de. Hái yào biéde ma?'],
+      ['you', '再要一盘饺子。', 'Zài yào yì pán jiǎozi.'],
+      ['other', '喝点儿什么？我们有茶和果汁。', 'Hē diǎnr shénme? Wǒmen yǒu chá hé guǒzhī.'],
+      ['you', '一杯果汁，谢谢。', 'Yì bēi guǒzhī, xièxie.'],
+      [
+        'other',
+        '好的，一碗牛肉面、一盘饺子、一杯果汁。请等一下。',
+        'Hǎo de, yì wǎn niúròumiàn, yì pán jiǎozi, yì bēi guǒzhī. Qǐng děng yíxià.',
+      ],
+      ['you', '对，谢谢！', 'Duì, xièxie!'],
+      ['other', '不客气，菜马上就来。', 'Bú kèqi, cài mǎshàng jiù lái.'],
+    ]);
+    const wrong = s?.lines.flatMap((l) => (l.speaker === 'you' ? l.wrong.map((w) => [w.hanzi, w.kind]) : []));
+    expect(wrong).toEqual([
+      ['两个菜。', 'meaning'],
+      ['二位。', 'grammar'],
+      ['我要一杯牛肉面。', 'grammar'],
+      ['我不吃饭。', 'context'],
+      ['是，我要。', 'meaning'],
+      ['再见！', 'context'],
+      ['我要一杯咖啡。', 'context'],
+      ['给我果汁！', 'polite'],
+      ['不客气。', 'context'],
+      ['我没有要果汁。', 'meaning'],
+    ]);
+    const first = s?.lines[1];
+    expect(first?.speaker === 'you' && first.wrong[1].hint).toBe(
+      'Trước lượng từ (位, 个, 杯…) số 2 nói là 两, không nói 二.',
+    );
+    expect(s?.words.map((w) => w.hanzi)).toEqual([
+      '欢迎光临',
+      '位',
+      '菜单',
+      '碗',
+      '盘',
+      '饺子',
+      '牛肉面',
+      '果汁',
+      '别的',
+      '马上',
+    ]);
   });
 });
