@@ -2,7 +2,7 @@
 id: 021
 slug: lucky-number-shop
 title: Cửa hàng số may mắn
-status: tasked
+status: implementing
 branch: feat/021-lucky-number-shop
 created: 2026-11-09
 updated: 2026-11-09
