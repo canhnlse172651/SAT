@@ -36,12 +36,39 @@ scripts only from the S30 chunk. New Nest module `apps/api/src/modules/conversat
 **Spec reading recorded for the reviewer.** AC-2.1 "đầu phố gần công viên trung tâm hơn": the street runs both ways from
 the x = 0 crossing, its point nearest the park; the signboard stands there (one sign, the head of the street).
 
+## V26-55 — Nhà hàng 3D, câu chuyện liên tục (S31; REQ-14 – REQ-21, amended REQ-1, 2, 11, 12)
+
+**Shape.** Topic 1 becomes a *story* (`ConvTopic.story`, no situations; 1.1 – 1.3 leave `SCRIPTS`). `@sat/shared`
+`conversation/story.ts` (barrel): story metadata (5 stages: name, Hanzi, level, meet point, speaker), roles, meet points,
+progress contracts and `checkStory` (AC-11.8 / NFR-4). `conversation/room.ts` (barrel): the dining room plan — walls,
+door, 6+ tables with chairs, counters, kitchen as blockers; meet points with facing; a small grid A* + line-of-sight
+smoothing (`roomPath`, ≤ 1.2 × shortest, AC-16.4) and `sceneAt(stagesDone)` = where everyone and every dish is after the
+interlude of the last finished stage (AC-14.4). Stage scripts + interludes + move cues live in
+`conversation/story-restaurant.ts`, exported only by `@sat/shared/conversation-scripts` (stage 1 = the old 1.1, verbatim).
+
+| REQ | Backend (`modules/conversation`) | Frontend (`features/conversation/…`) |
+|-----|------------------------------------|---------------------------------------|
+| REQ-14 Entry / leave | — | `screens.ts` S31 `/giai-tri/nha-hang` (selfStudy, full window); `TopicPage` / `ScenePage` of `nha-hang` → `<Navigate>` S31 (AC-14.2); `RestaurantPage.tsx`, "Rời câu chuyện?"; village: `conv1` opens S31, label from `storyLabel()` |
+| REQ-15 Room | — | `restaurant-scene.ts` (lazy `three` chunk; `Builder` of `village/city-art`; HV figure from `game-store` home, NPC figures + props: chef hat, apron, uniform), `RestaurantStage.tsx` (3D / 2D switch) |
+| REQ-16 Walking | — | scene: tap floor / NPC (≤ 10 px drag), path walk with `positionAt`-style timing, sit pose at the table; marker + edge arrow as DOM overlay from projected anchors |
+| REQ-17 Bubbles / history | — | `Bubble.tsx` (one bubble, clamped into the scene box, tail to the speaker), `HistoryPanel.tsx`; `use-turn-player.ts` = the S30 reveal / auto-read / "Đúng" timing extracted from `ScenePage` and shared by S30 and S31 |
+| REQ-18 Bottom panel | — | `StoryPanel.tsx` (stage header, context, "Tiếp theo", "Nói chuyện với {vai}", turn, 3 options + "Nghe" each), `StoryMenu.tsx` ("Tùy chọn": switches, "Bắt đầu lại từ đầu" + box) |
+| REQ-19 Story / checkpoint | `GET /conversation/story` → `{ completed, best, run }`; `POST /conversation/story/stages { runId, stage, mistakes }` (CAS on `version`; stage = done + 1 → push, ≤ done → no-op, other run → 409; stage 5 → completed, best = min total, run null); `POST /conversation/story/restart { runId }` | `story-store.ts`: progress, local run (uuid), phases await → walking → stage → done → interlude, history, save retry 3 s ("Chưa lưu được tiến độ. Đang thử lại…"), 409 → reload and resume |
+| REQ-20 Summary | — | `StoryReview.tsx`: totals, per-stage mistakes, "Câu mẫu" / "Từ mới" by stage, "Học lại", "Về bản đồ" |
+| REQ-21 Fallbacks / a11y | events + `storyOpen`, `stageStart`, `stageDone`, `stageLeave`, `restart`, `storyDone`, `fallback2d`, `lowFps` (ids, counts, ms only) | `Restaurant2D.tsx` (SVG room, `Figure2D` + role figures at their points), live region, scene `aria-label`, keys 1 – 3 / Esc, reduced motion, < 20 fps for 5 s → still |
+| REQ-12 Privacy | `conversation_story` scoped by workspace + `userId`; `GamePurge` deletes it (model registered with the wallet models) | — |
+
+**Data.** `conversation_story { workspaceId, userId, storyId, completed, best?, completions, run?: { id, stages: [{ n,
+mistakes }] }, lastRunId?, version }` (unique ws + user + story). Old `conversation_progress` rows of `nha-hang-1..3`
+are ignored (dev data only, spec §7). **Dependency.** `three` (approved, lazy-loaded) now also draws S31; no new package.
+**Budget.** S31 chunk ≤ 800 KB gzip beyond S26 (three + chibi shared, NFR-11) — checked from the build report.
+
 ## Constitution Check
 
 - I Spec is truth: every REQ maps to ACs; the signboard reading above is the only interpretation.
 - II Verified behaviour: `packages/shared` (`conversation/*`, `city.ts`) and `apps/web/src/app` routes test-first; module code via test-cases.md + `/test-module 022`.
 - III Traceability: tasks list every AC; test-cases.md has ≥ 1 E2E / API case per AC.
-- IV Simplicity: no dependency, no new infrastructure, browser voice, static content in the shared package.
+- IV Simplicity: no dependency, no new infrastructure, browser voice, static content in the shared package; S31 reuses the S30 turn engine (`scene-store`, extracted timing hook), the 019 `Builder` and the 011 figures.
 - V Security: Zod at the boundary, situation ids from the catalogue, mistakes bounded, uniform 404, no PII to the voice.
 - VI Observability: `conversation.start/complete/leave/noVoice/speakError/saveRetry` logs with ids only.
 - VII Small changes: one task per commit; data additive.

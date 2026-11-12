@@ -16,3 +16,18 @@ Mode: lean — automated coverage check only
   nearest the park, where the signboard stands (plan).
 
 **Verdict:** PASS
+
+## V26-55 re-plan (2026-11-12)
+
+Mode: lean — automated coverage check only
+
+- `node .sdd/scripts/sdd.mjs check 022` → `✔ 022-daily-conversation-topics [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: 27 tasks — T016 – T027 added (2 infra, 10 REQ / amended-REQ tasks); all 116 ACs of spec.md (AC-1.1 … AC-21.5)
+  listed in a task, the amended ACs again in the V26-55 task that rebuilds them — checked by script.
+- test-cases.md: 145 TC (140 E2E / API, 5 Thủ công), every AC covered with ≥ 1 E2E or API case (116 / 116, checked by
+  script), NFR-1 … NFR-14 covered. S29 / S30 cases moved from Nhà hàng to Khách sạn (Nhà hàng now opens S31); the
+  reference-script cases (TC-060, TC-061) read stage 1 on S31.
+- Note for the reviewer: S31's path is `/giai-tri/nha-hang` (outside the `:topic/:situation` pattern of S30); the old S29 /
+  S30 paths of Nhà hàng redirect to it (AC-14.2).
+
+**Verdict:** PASS
