@@ -5,6 +5,7 @@ import {
   convCompleteRequestSchema,
   convEventSchema,
   convSituation,
+  isConvSubject,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
@@ -77,13 +78,18 @@ export class ConversationService {
   /** `POST /api/conversation/events` — client events of NFR-10, logged with ids only (never the dialogue). */
   event(body: unknown): void {
     const e = parse(convEventSchema, body);
-    if (!convSituation(e.situationId)) throw notFound();
+    if (!isConvSubject(e.situationId)) throw notFound();
     this.log.log({
       action: `conversation.${e.type}`,
       situationId: e.situationId,
       turn: e.turn,
       attempts: e.attempts,
       platform: e.platform,
+      stage: e.stage,
+      mode: e.mode,
+      view: e.view,
+      mistakes: e.mistakes,
+      durationMs: e.durationMs,
       result: 'ok',
     });
   }

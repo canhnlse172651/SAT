@@ -21,6 +21,10 @@ import {
   CONVERSATION_PROGRESS_MODEL,
   conversationProgressSchema,
 } from '../conversation/conversation.model.js';
+import {
+  CONVERSATION_STORY_MODEL,
+  conversationStorySchema,
+} from '../conversation/conversation-story.model.js';
 import { WalletService } from './wallet.service.js';
 
 /** 017 wallet and ledger, shared with 011 (ownership), 003 (purge), 018 and 021. Imports no feature module. */
@@ -38,6 +42,8 @@ import { WalletService } from './wallet.service.js';
       { name: LUCKY_PLAYER_MODEL, schema: luckyPlayerSchema },
       // 022: an HV's conversation progress goes with the HV too (AC-12.4)
       { name: CONVERSATION_PROGRESS_MODEL, schema: conversationProgressSchema },
+      // 022 V26-55: the restaurant story progress too
+      { name: CONVERSATION_STORY_MODEL, schema: conversationStorySchema },
     ]),
   ],
   providers: [WalletService, OwnedItems, GamePurge],
