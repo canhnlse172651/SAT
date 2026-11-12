@@ -70,7 +70,8 @@ export function pinyinProblems(text: string): string[] {
     : [`pinyin has characters outside Latin letters / tone marks: "${text}"`];
 }
 
-function zhProblems(where: string, z: Zh): string[] {
+/** Hanzi / pinyin / meaning of one sentence or word (NFR-4). */
+export function zhProblems(where: string, z: Zh): string[] {
   const out: string[] = [];
   if (!z.hanzi.trim() || hanziCount(z.hanzi) === 0) out.push(`${where}: no Hanzi`);
   if (!z.pinyin.trim()) out.push(`${where}: no pinyin`);
@@ -84,15 +85,27 @@ function zhProblems(where: string, z: Zh): string[] {
   return out;
 }
 
+/** Counts of a situation (AC-11.2, AC-9.3); a stage of the restaurant story has its own (AC-11.8, `STAGE_LIMITS`). */
+export interface ScriptLimits {
+  lines: readonly [number, number];
+  turns: readonly [number, number];
+  words: readonly [number, number];
+}
+export const SITUATION_LIMITS: ScriptLimits = { lines: [6, 12], turns: [3, 6], words: [5, 10] };
+
+const outside = (n: number, [lo, hi]: readonly [number, number]) => n < lo || n > hi;
+
 /** Every rule of REQ-11 / NFR-4 a machine can check; [] = the script passes. */
-export function checkScript(script: ConvScript): string[] {
+export function checkScript(script: ConvScript, limits: ScriptLimits = SITUATION_LIMITS): string[] {
   const out: string[] = [];
   const sentences = script.context.split(/[.!?…]+/).filter((s) => s.trim()).length;
   if (sentences < 1 || sentences > 2) out.push(`context: ${sentences} sentences (1 – 2)`);
   const lines = script.lines;
-  if (lines.length < 6 || lines.length > 12) out.push(`lines: ${lines.length} (6 – 12)`);
+  if (outside(lines.length, limits.lines))
+    out.push(`lines: ${lines.length} (${limits.lines[0]} – ${limits.lines[1]})`);
   const turns = lines.filter((l) => l.speaker === 'you');
-  if (turns.length < 3 || turns.length > 6) out.push(`turns: ${turns.length} (3 – 6)`);
+  if (outside(turns.length, limits.turns))
+    out.push(`turns: ${turns.length} (${limits.turns[0]} – ${limits.turns[1]})`);
   lines.forEach((line, i) => {
     const where = `line ${i + 1}`;
     out.push(...zhProblems(where, line));
@@ -109,8 +122,8 @@ export function checkScript(script: ConvScript): string[] {
     if (before?.speaker !== 'other' && !line.prompt?.trim())
       out.push(`${where}: turn without a prompt`);
   });
-  if (script.words.length < 5 || script.words.length > 10)
-    out.push(`words: ${script.words.length} (5 – 10)`);
+  if (outside(script.words.length, limits.words))
+    out.push(`words: ${script.words.length} (${limits.words[0]} – ${limits.words[1]})`);
   script.words.forEach((w, i) => out.push(...zhProblems(`word ${i + 1}`, w)));
   return out;
 }

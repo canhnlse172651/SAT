@@ -1,10 +1,10 @@
 /**
- * The 24 scripts of 022 by situation id (REQ-11): 1.1 is the reference script of spec §7 word for word, the others follow
- * the §7 activity flows and the content rules (checked by `conversation.test.ts`; HSK level and naturalness by the
- * teacher's review — NFR-4). Pure literals: only the S30 chunk imports them.
+ * The 21 scripts of 022 topics 2 – 8 by situation id (REQ-11), following the §7 activity flows and the content rules
+ * (checked by `conversation.test.ts`; HSK level and naturalness by the teacher's review — NFR-4), and the restaurant
+ * story of S31 (V26-55, `story-restaurant.ts`; stage 1 is the reference script of §7 word for word). Pure literals: only
+ * the S30 / S31 chunks import them (`@sat/shared/conversation-scripts`).
  */
 import type { ConvScript } from './rules.js';
-import { RESTAURANT } from './topic-1-restaurant.js';
 import { HOTEL } from './topic-2-hotel.js';
 import { MARKET } from './topic-3-market.js';
 import { DRINKS } from './topic-4-drinks.js';
@@ -13,8 +13,9 @@ import { CLINIC } from './topic-6-clinic.js';
 import { BANK_POST } from './topic-7-bank-post.js';
 import { STATION } from './topic-8-station.js';
 
+export { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
+
 export const SCRIPTS: Readonly<Record<string, ConvScript>> = {
-  ...RESTAURANT,
   ...HOTEL,
   ...MARKET,
   ...DRINKS,

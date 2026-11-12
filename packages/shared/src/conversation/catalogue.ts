@@ -1,6 +1,7 @@
 /**
- * Module 022 — Giao tiếp hằng ngày: the fixed catalogue of 8 topics × 3 situations (spec §7 "Chủ đề và tình huống",
- * verbatim; AC-11.1). Pure data, the same for every workspace; the scripts live in the topic files (`SCRIPTS`).
+ * Module 022 — Giao tiếp hằng ngày: the fixed catalogue of 8 topics (spec §7 "Chủ đề và tình huống", verbatim; AC-11.1):
+ * topics 2 – 8 have 3 situations each; topic 1 "Nhà hàng" is the 5-stage story of S31 since V26-55 (`story.ts`). Pure
+ * data, the same for every workspace; the scripts live in the topic files (`SCRIPTS`, `RESTAURANT_STORY_SCRIPT`).
  */
 
 export const CONV_TOPIC_IDS = [
@@ -45,14 +46,20 @@ export interface ConvTopic {
   hanzi: string;
   pinyin: string;
   description: string;
-  situations: readonly [ConvSituation, ConvSituation, ConvSituation];
+  /** 3 situations (topics 2 – 8); none for the story topic. */
+  situations: readonly ConvSituation[];
+  /** V26-55: the topic is a continuous story on S31 (Nhà hàng) instead of 3 situations on S29 / S30. */
+  story?: true;
 }
 
-const role = (name: string, hanzi: string, pinyin: string): ConvRole => ({ name, hanzi, pinyin });
-const WAITER = role('Phục vụ', '服务员', 'fúwùyuán');
-const RECEPTION = role('Lễ tân', '前台', 'qiántái');
-const SHOP_STAFF = role('Nhân viên quán', '店员', 'diànyuán');
-const STAFF = (name: string) => role(name, '工作人员', 'gōngzuò rényuán');
+export const convRole = (name: string, hanzi: string, pinyin: string): ConvRole => ({
+  name,
+  hanzi,
+  pinyin,
+});
+const RECEPTION = convRole('Lễ tân', '前台', 'qiántái');
+const SHOP_STAFF = convRole('Nhân viên quán', '店员', 'diànyuán');
+const STAFF = (name: string) => convRole(name, '工作人员', 'gōngzuò rényuán');
 
 type Row = Omit<ConvSituation, 'id' | 'k'>;
 function topic(
@@ -62,18 +69,11 @@ function topic(
   hanzi: string,
   pinyin: string,
   description: string,
-  rows: readonly [Row, Row, Row],
+  rows: readonly [Row, Row, Row] | 'story',
 ): ConvTopic {
+  if (rows === 'story') return { id, n, name, hanzi, pinyin, description, situations: [], story: true };
   const situations = rows.map((r, i) => ({ ...r, id: `${id}-${i + 1}`, k: (i + 1) as 1 | 2 | 3 }));
-  return {
-    id,
-    n,
-    name,
-    hanzi,
-    pinyin,
-    description,
-    situations: situations as unknown as ConvTopic['situations'],
-  };
+  return { id, n, name, hanzi, pinyin, description, situations };
 }
 
 export const CONV_TOPICS: readonly ConvTopic[] = [
@@ -83,36 +83,8 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
     'Nhà hàng',
     '餐厅',
     'cāntīng',
-    'Gọi món, gọi thêm, đổi món và thanh toán ở nhà hàng.',
-    [
-      {
-        name: 'Gọi món',
-        hanzi: '点菜',
-        pinyin: 'diǎn cài',
-        level: 2,
-        you: 'Khách',
-        other: WAITER,
-        goal: 'Báo số người, gọi món ăn và đồ uống, xác nhận lại món.',
-      },
-      {
-        name: 'Gọi thêm và đổi món',
-        hanzi: '加菜和换菜',
-        pinyin: 'jiā cài hé huàn cài',
-        level: 3,
-        you: 'Khách',
-        other: WAITER,
-        goal: 'Gọi phục vụ, đổi món quá cay, gọi thêm cơm và xin thêm đũa.',
-      },
-      {
-        name: 'Thanh toán',
-        hanzi: '买单',
-        pinyin: 'mǎidān',
-        level: 2,
-        you: 'Khách',
-        other: WAITER,
-        goal: 'Gọi tính tiền, trả bằng điện thoại và xin gói đồ ăn mang về.',
-      },
-    ],
+    'Vào quán, gọi món, đổi món, trò chuyện với đầu bếp, thanh toán và ra về.',
+    'story', // V26-55: the 5 stages of S31 (story.ts)
   ),
   topic(
     'khach-san',
@@ -165,7 +137,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'zài chāoshì zhǎo dōngxi',
         level: 1,
         you: 'Khách hàng',
-        other: role('Nhân viên siêu thị', '店员', 'diànyuán'),
+        other: convRole('Nhân viên siêu thị', '店员', 'diànyuán'),
         goal: 'Hỏi chỗ bán sữa, hoa quả và hỏi giá.',
       },
       {
@@ -174,7 +146,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'wèn jià hé jiǎngjià',
         level: 2,
         you: 'Khách hàng',
-        other: role('Người bán hàng', '老板', 'lǎobǎn'),
+        other: convRole('Người bán hàng', '老板', 'lǎobǎn'),
         goal: 'Hỏi giá theo cân, mặc cả và mua đúng số lượng.',
       },
       {
@@ -183,7 +155,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'zài shōuyíntái fù qián',
         level: 2,
         you: 'Khách hàng',
-        other: role('Thu ngân', '收银员', 'shōuyínyuán'),
+        other: convRole('Thu ngân', '收银员', 'shōuyínyuán'),
         goal: 'Trả lời về thẻ thành viên, túi và trả tiền bằng điện thoại.',
       },
     ],
@@ -239,7 +211,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'wèn lù',
         level: 1,
         you: 'Người hỏi đường',
-        other: role('Người qua đường', '路人', 'lùrén'),
+        other: convRole('Người qua đường', '路人', 'lùrén'),
         goal: 'Hỏi ga tàu điện ngầm ở đâu, hiểu chỉ đường và hỏi có xa không.',
       },
       {
@@ -248,7 +220,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'dǎchē',
         level: 2,
         you: 'Hành khách',
-        other: role('Tài xế', '司机', 'sījī'),
+        other: convRole('Tài xế', '司机', 'sījī'),
         goal: 'Nói nơi muốn đến, nhờ dừng ở cổng và trả tiền.',
       },
       {
@@ -285,7 +257,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'kàn yīshēng',
         level: 3,
         you: 'Bệnh nhân',
-        other: role('Bác sĩ', '医生', 'yīshēng'),
+        other: convRole('Bác sĩ', '医生', 'yīshēng'),
         goal: 'Tả triệu chứng, nói bị từ khi nào và hỏi cách uống thuốc.',
       },
       {
@@ -294,7 +266,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'mǎi yào',
         level: 2,
         you: 'Khách hàng',
-        other: role('Dược sĩ', '药师', 'yàoshī'),
+        other: convRole('Dược sĩ', '药师', 'yàoshī'),
         goal: 'Tả triệu chứng cảm, ho, hỏi một ngày uống mấy lần.',
       },
     ],
@@ -350,7 +322,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         pinyin: 'mǎi huǒchēpiào',
         level: 2,
         you: 'Hành khách',
-        other: role('Nhân viên bán vé', '售票员', 'shòupiàoyuán'),
+        other: convRole('Nhân viên bán vé', '售票员', 'shòupiàoyuán'),
         goal: 'Mua vé tàu đi Thượng Hải ngày mai, chọn giờ và chỗ ngồi.',
       },
       {

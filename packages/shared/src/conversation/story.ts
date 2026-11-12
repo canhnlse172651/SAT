@@ -1,0 +1,195 @@
+/**
+ * Module 022 V26-55 — the restaurant story of S31: its 5 stages (spec §7 "Câu chuyện Nhà hàng"), roles and meet points,
+ * the content model of a stage / interlude, its automated check (AC-11.8, NFR-4) and the progress contracts (REQ-19).
+ * The lines themselves are in `story-restaurant.ts`, exported only by `@sat/shared/conversation-scripts`.
+ */
+import { z } from 'zod';
+import { convRole, type ConvRole } from './catalogue.js';
+import { checkScript, zhProblems, type ConvScript, type Zh } from './rules.js';
+
+export type StoryRoleId = 'waiter' | 'chef' | 'cashier';
+export type MeetId = 'door' | 'table' | 'kitchen' | 'cashier';
+
+/** The three characters who speak to the HV (§7 "Nhân vật trong nhà hàng"). */
+export const STORY_ROLES: Readonly<Record<StoryRoleId, ConvRole>> = {
+  waiter: convRole('Phục vụ', '服务员', 'fúwùyuán'),
+  chef: convRole('Đầu bếp', '厨师', 'chúshī'),
+  cashier: convRole('Thu ngân', '收银员', 'shōuyínyuán'),
+};
+
+/** Display names of the meet points (§7 "Điểm gặp"). */
+export const MEET_NAMES: Readonly<Record<MeetId, string>> = {
+  door: 'Cửa vào',
+  table: 'Bàn của bạn',
+  kitchen: 'Quầy bếp',
+  cashier: 'Quầy thu ngân',
+};
+
+export interface StoryStageMeta {
+  n: 1 | 2 | 3 | 4 | 5;
+  /** `nha-hang-c<n>` — logged with events (NFR-10). */
+  id: string;
+  name: string;
+  hanzi: string;
+  pinyin: string;
+  level: 2 | 3;
+  /** Where the HV talks in this stage (stage 1 starts at the door, then sits at the table — §7). */
+  meet: MeetId;
+  speaker: StoryRoleId;
+}
+
+const stage = (
+  n: StoryStageMeta['n'],
+  name: string,
+  hanzi: string,
+  pinyin: string,
+  level: StoryStageMeta['level'],
+  meet: MeetId,
+  speaker: StoryRoleId,
+): StoryStageMeta => ({ n, id: `nha-hang-c${n}`, name, hanzi, pinyin, level, meet, speaker });
+
+/** §7 "Câu chuyện Nhà hàng", verbatim (AC-11.1, AC-11.8, AC-19.1). */
+export const STORY_STAGES: readonly StoryStageMeta[] = [
+  stage(1, 'Vào quán và gọi món', '进门点菜', 'jìn mén diǎn cài', 2, 'door', 'waiter'),
+  stage(2, 'Gọi thêm và đổi món', '加菜和换菜', 'jiā cài hé huàn cài', 3, 'table', 'waiter'),
+  stage(3, 'Trò chuyện với đầu bếp', '和厨师聊天', 'hé chúshī liáotiān', 2, 'kitchen', 'chef'),
+  stage(4, 'Thanh toán', '买单', 'mǎidān', 2, 'cashier', 'cashier'),
+  stage(5, 'Ra về', '离开餐厅', 'líkāi cāntīng', 2, 'door', 'waiter'),
+];
+
+export const STORY_STAGE_COUNT = 5;
+/** The story's id in progress and events: the restaurant topic. */
+export const STORY_ID = 'nha-hang';
+
+export function storyStage(n: number): StoryStageMeta | undefined {
+  return STORY_STAGES.find((s) => s.n === n);
+}
+
+/* ---------- content model ---------- */
+
+/**
+ * A scripted movement of the room (§7 "Đoạn nối", stage moves): who walks where and what changes on your table is
+ * `applyMove` in `room.ts`.
+ */
+export const STORY_MOVES = [
+  'leadToTable',
+  'waiterToTable',
+  'waiterToKitchen',
+  'chefCooks',
+  'serveFirst',
+  'waiterWait',
+  'takeBeefNoodles',
+  'serveSwap',
+  'finishMeal',
+  'packBox',
+  'waiterToDoor',
+] as const;
+export type StoryMove = (typeof STORY_MOVES)[number];
+
+/** A line of an interlude, spoken by one of the roles (AC-17.5: shown and read like the other role's lines). */
+export interface StoryLine extends Zh {
+  role: StoryRoleId;
+}
+
+/** A stage: a script (same turn rules as a situation) plus the movements that run after a given line. */
+export interface StoryStageScript extends ConvScript {
+  /** `after` = index of the line after which the movement runs; the next line waits for it (AC-17.5). */
+  moves: readonly { after: number; move: StoryMove }[];
+}
+
+export type InterludeStep = { move: StoryMove } | { line: StoryLine };
+
+/** What runs by itself after the last line of stage `after` (AC-19.1). */
+export interface StoryInterlude {
+  after: 1 | 2 | 3 | 4;
+  steps: readonly InterludeStep[];
+}
+
+export interface StoryScript {
+  stages: readonly [
+    StoryStageScript,
+    StoryStageScript,
+    StoryStageScript,
+    StoryStageScript,
+    StoryStageScript,
+  ];
+  interludes: readonly [StoryInterlude, StoryInterlude, StoryInterlude, StoryInterlude];
+}
+
+/** AC-11.8: a stage has 4 – 12 lines, 2 – 6 turns, 0 – 10 new words. */
+export const STAGE_LIMITS = { lines: [4, 12], turns: [2, 6], words: [0, 10] } as const;
+
+/** Every rule of AC-11.8 / NFR-4 a machine can check on the story; [] = it passes. */
+export function checkStory(story: StoryScript): string[] {
+  const out: string[] = [];
+  if (story.stages.length !== STORY_STAGE_COUNT)
+    out.push(`stages: ${story.stages.length} (${STORY_STAGE_COUNT})`);
+  story.stages.forEach((s, i) => {
+    const where = `stage ${i + 1}`;
+    out.push(...checkScript(s, STAGE_LIMITS).map((p) => `${where}: ${p}`));
+    for (const m of s.moves)
+      if (m.after < 0 || m.after >= s.lines.length - 1 || !STORY_MOVES.includes(m.move))
+        out.push(`${where}: move after line ${m.after + 1} (${m.move})`);
+  });
+  if (story.interludes.length !== STORY_STAGE_COUNT - 1)
+    out.push(`interludes: ${story.interludes.length} (4)`);
+  story.interludes.forEach((it, i) => {
+    const where = `interlude ${i + 1}`;
+    if (it.after !== i + 1) out.push(`${where}: after stage ${it.after}`);
+    const lines = it.steps.flatMap((st) => ('line' in st ? [st.line] : []));
+    if (lines.length > 2) out.push(`${where}: ${lines.length} lines (0 – 2)`);
+    lines.forEach((l, j) => {
+      out.push(...zhProblems(`${where} line ${j + 1}`, l));
+      if (!STORY_ROLES[l.role]) out.push(`${where} line ${j + 1}: unknown role`);
+    });
+  });
+  const turns = story.stages.reduce(
+    (n, s) => n + s.lines.filter((l) => l.speaker === 'you').length,
+    0,
+  );
+  if (turns < 15 || turns > 25) out.push(`story: ${turns} turns (15 – 25)`);
+  const words = story.stages.reduce((n, s) => n + s.words.length, 0);
+  if (words < 20 || words > 40) out.push(`story: ${words} new words (20 – 40)`);
+  return out;
+}
+
+/* ---------- progress (REQ-19) ---------- */
+
+/** At most 2 mistakes per turn, at most 6 turns in a stage (AC-6.4, AC-11.8). */
+export const STORY_MAX_STAGE_MISTAKES = 12;
+
+const runId = z.uuid();
+
+/** `GET /api/conversation/story` — the caller's story progress (AC-19.4). */
+export const convStoryProgressSchema = z.object({
+  completed: z.boolean(),
+  /** "Lần tốt nhất": fewest mistakes of all completed runs (AC-19.5). */
+  best: z.number().int().min(0).nullable(),
+  /** The open run and its finished stages, in order (AC-19.2). */
+  run: z
+    .object({
+      id: runId,
+      stages: z.array(
+        z.object({ n: z.number().int().min(1).max(5), mistakes: z.number().int().min(0) }),
+      ),
+    })
+    .nullable(),
+});
+export type ConvStoryProgress = z.infer<typeof convStoryProgressSchema>;
+
+/** `POST /api/conversation/story/stages` — stage `stage` of run `runId` reached its last line (AC-19.2, AC-19.5). */
+export const convStoryStageRequestSchema = z.strictObject({
+  runId,
+  stage: z.number().int().min(1).max(5),
+  mistakes: z.number().int().min(0).max(STORY_MAX_STAGE_MISTAKES),
+});
+
+/** `POST /api/conversation/story/restart` — drop run `runId` ("Bắt đầu lại", AC-18.5). */
+export const convStoryRestartRequestSchema = z.strictObject({ runId });
+
+/** The label of the restaurant building on S26, its list item and 2D card (AC-14.1). */
+export function storyLabel(p: ConvStoryProgress | null): string {
+  if (p?.completed) return 'Đã hoàn thành';
+  const k = p?.run?.stages.length ?? 0;
+  return k > 0 ? `Đang học ${k}/${STORY_STAGE_COUNT}` : 'Chưa học';
+}

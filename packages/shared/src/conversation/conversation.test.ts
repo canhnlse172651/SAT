@@ -12,7 +12,7 @@ import {
 import { SCRIPTS } from './scripts.js';
 
 describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
-  it('[022:AC-11.1] has exactly 8 topics of 3 situations, in §7 order', () => {
+  it('[022:AC-11.1] has exactly 8 topics in §7 order: topics 2 – 8 with 3 situations, Nhà hàng a story (V26-55)', () => {
     expect(CONV_TOPICS.map((t) => t.name)).toEqual([
       'Nhà hàng',
       'Khách sạn',
@@ -23,42 +23,45 @@ describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
       'Ngân hàng & bưu điện',
       'Ga tàu & sân bay',
     ]);
-    for (const t of CONV_TOPICS) {
+    expect(CONV_TOPICS.filter((t) => t.story).map((t) => t.id)).toEqual(['nha-hang']);
+    for (const t of CONV_TOPICS.filter((x) => !x.story)) {
       expect(t.situations.map((s) => s.k)).toEqual([1, 2, 3]);
       for (const s of t.situations) expect(s.id).toBe(`${t.id}-${s.k}`);
     }
   });
 
-  it('[022:AC-11.1] levels: 3 × HSK 1, 13 × HSK 2, 8 × HSK 3; every topic has one at HSK 1 or 2', () => {
+  it('[022:AC-11.1] levels of the 21 situations: 3 × HSK 1, 11 × HSK 2, 7 × HSK 3; every topic has one at HSK 1 or 2', () => {
     const all = CONV_TOPICS.flatMap((t) => t.situations);
     expect(all.filter((s) => s.level === 1)).toHaveLength(3);
-    expect(all.filter((s) => s.level === 2)).toHaveLength(13);
-    expect(all.filter((s) => s.level === 3)).toHaveLength(8);
-    for (const t of CONV_TOPICS)
+    expect(all.filter((s) => s.level === 2)).toHaveLength(11);
+    expect(all.filter((s) => s.level === 3)).toHaveLength(7);
+    for (const t of CONV_TOPICS.filter((x) => !x.story))
       expect(
         t.situations.some((s) => s.level <= 2),
         t.id,
       ).toBe(true);
   });
 
-  it('[022:AC-3.2] the restaurant topic reads as in §7', () => {
-    const t = convTopic('nha-hang');
-    expect(t).toMatchObject({ hanzi: '餐厅', pinyin: 'cāntīng' });
+  it('[022:AC-3.2] the hotel topic reads as in §7', () => {
+    const t = convTopic('khach-san');
+    expect(t).toMatchObject({ hanzi: '酒店', pinyin: 'jiǔdiàn' });
     expect(t?.situations[0]).toMatchObject({
-      name: 'Gọi món',
-      hanzi: '点菜',
-      pinyin: 'diǎn cài',
+      name: 'Nhận phòng',
+      hanzi: '入住',
+      pinyin: 'rùzhù',
       level: 2,
       you: 'Khách',
-      other: { name: 'Phục vụ', hanzi: '服务员', pinyin: 'fúwùyuán' },
-      goal: 'Báo số người, gọi món ăn và đồ uống, xác nhận lại món.',
+      other: { name: 'Lễ tân', hanzi: '前台', pinyin: 'qiántái' },
+      goal: 'Báo đã đặt phòng, đưa hộ chiếu, hỏi tầng và giờ ăn sáng.',
     });
   });
 
   it('[022:AC-1.5] looks topics and situations up by id, unknown → undefined', () => {
     expect(convSituation('ga-tau-san-bay-3')?.name).toBe('Tàu bị trễ');
     expect(convTopic('vu-tru')).toBeUndefined();
-    expect(convSituation('nha-hang-4')).toBeUndefined();
+    expect(convSituation('khach-san-4')).toBeUndefined();
+    // V26-55: the restaurant's old situations are gone (its story is S31)
+    expect(convSituation('nha-hang-1')).toBeUndefined();
   });
 });
 
@@ -162,7 +165,7 @@ describe('022 content check (NFR-4) on a small fixture', () => {
   });
 });
 
-describe('022 built-in content (AC-11.1 – AC-11.6, NFR-4)', () => {
+describe('022 built-in content of topics 2 – 8 (AC-11.1 – AC-11.5, NFR-4; the story: story.test.ts)', () => {
   const ids = CONV_TOPICS.flatMap((t) => t.situations.map((s) => s.id));
 
   it('[022:AC-11.1] every situation of the catalogue has its script', () => {
@@ -173,56 +176,5 @@ describe('022 built-in content (AC-11.1 – AC-11.6, NFR-4)', () => {
     const script = SCRIPTS[id];
     expect(script).toBeDefined();
     if (script) expect(checkScript(script)).toEqual([]);
-  });
-
-  it('[022:AC-11.6] "Nhà hàng · Gọi món" is the reference script of §7, word for word', () => {
-    const s = SCRIPTS['nha-hang-1'];
-    expect(s?.context).toBe('Bạn và một người bạn vào một nhà hàng mì vào buổi trưa. Phục vụ ra đón ở cửa.');
-    expect(s?.lines.map((l) => [l.speaker, l.hanzi, l.pinyin])).toEqual([
-      ['other', '欢迎光临！请问几位？', 'Huānyíng guānglín! Qǐngwèn jǐ wèi?'],
-      ['you', '两位。', 'Liǎng wèi.'],
-      ['other', '这边请。这是菜单，您想吃点儿什么？', 'Zhèbiān qǐng. Zhè shì càidān, nín xiǎng chī diǎnr shénme?'],
-      ['you', '我要一碗牛肉面。', 'Wǒ yào yì wǎn niúròumiàn.'],
-      ['other', '好的。还要别的吗？', 'Hǎo de. Hái yào biéde ma?'],
-      ['you', '再要一盘饺子。', 'Zài yào yì pán jiǎozi.'],
-      ['other', '喝点儿什么？我们有茶和果汁。', 'Hē diǎnr shénme? Wǒmen yǒu chá hé guǒzhī.'],
-      ['you', '一杯果汁，谢谢。', 'Yì bēi guǒzhī, xièxie.'],
-      [
-        'other',
-        '好的，一碗牛肉面、一盘饺子、一杯果汁。请等一下。',
-        'Hǎo de, yì wǎn niúròumiàn, yì pán jiǎozi, yì bēi guǒzhī. Qǐng děng yíxià.',
-      ],
-      ['you', '对，谢谢！', 'Duì, xièxie!'],
-      ['other', '不客气，菜马上就来。', 'Bú kèqi, cài mǎshàng jiù lái.'],
-    ]);
-    const wrong = s?.lines.flatMap((l) => (l.speaker === 'you' ? l.wrong.map((w) => [w.hanzi, w.kind]) : []));
-    expect(wrong).toEqual([
-      ['两个菜。', 'meaning'],
-      ['二位。', 'grammar'],
-      ['我要一杯牛肉面。', 'grammar'],
-      ['我不吃饭。', 'context'],
-      ['是，我要。', 'meaning'],
-      ['再见！', 'context'],
-      ['我要一杯咖啡。', 'context'],
-      ['给我果汁！', 'polite'],
-      ['不客气。', 'context'],
-      ['我没有要果汁。', 'meaning'],
-    ]);
-    const first = s?.lines[1];
-    expect(first?.speaker === 'you' && first.wrong[1].hint).toBe(
-      'Trước lượng từ (位, 个, 杯…) số 2 nói là 两, không nói 二.',
-    );
-    expect(s?.words.map((w) => w.hanzi)).toEqual([
-      '欢迎光临',
-      '位',
-      '菜单',
-      '碗',
-      '盘',
-      '饺子',
-      '牛肉面',
-      '果汁',
-      '别的',
-      '马上',
-    ]);
   });
 });

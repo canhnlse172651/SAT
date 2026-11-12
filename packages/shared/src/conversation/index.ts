@@ -1,11 +1,16 @@
 /**
- * Module 022 — Giao tiếp hằng ngày: catalogue, content model and check, API contracts. The 24 scripts are not in the barrel:
+ * Module 022 — Giao tiếp hằng ngày: catalogue, content model and check, the S31 story and room, API contracts. The
+ * scripts (21 situations + the restaurant story) are not in the barrel:
  * `@sat/shared/conversation-scripts` (only the S30 chunk loads them).
  */
 import { z } from 'zod';
+import { convSituation } from './catalogue.js';
+import { STORY_ID, STORY_STAGES } from './story.js';
 
 export * from './catalogue.js';
+export * from './room.js';
 export * from './rules.js';
+export * from './story.js';
 
 /** At most 2 mistakes per turn, at most 6 turns (AC-6.4, AC-11.2). */
 export const CONV_MAX_MISTAKES = 12;
@@ -21,13 +26,43 @@ export const convProgressSchema = z.object({
 });
 export type ConvProgress = z.infer<typeof convProgressSchema>;
 
-export const convCompleteResponseSchema = z.object({ id: z.string(), best: z.number().int().min(0) });
+export const convCompleteResponseSchema = z.object({
+  id: z.string(),
+  best: z.number().int().min(0),
+});
 
-/** `POST /api/conversation/events` — client events logged for NFR-10 (no text of the dialogue). */
+/**
+ * `POST /api/conversation/events` — client events logged for NFR-10 (no text of the dialogue). `situationId` is a
+ * situation id, or for S31 the story id `nha-hang` / a stage id `nha-hang-c<n>` (V26-55).
+ */
 export const convEventSchema = z.strictObject({
-  type: z.enum(['start', 'leave', 'noVoice', 'speakError', 'saveRetry']),
+  type: z.enum([
+    'start',
+    'leave',
+    'noVoice',
+    'speakError',
+    'saveRetry',
+    'storyOpen',
+    'stageStart',
+    'stageDone',
+    'stageLeave',
+    'restart',
+    'storyDone',
+    'fallback2d',
+    'lowFps',
+  ]),
   situationId: z.string().max(40),
   turn: z.number().int().min(0).max(12).optional(),
   attempts: z.number().int().min(0).max(1000).optional(),
   platform: z.string().max(60).optional(),
+  stage: z.number().int().min(1).max(5).optional(),
+  mode: z.enum(['new', 'resume']).optional(),
+  view: z.enum(['3d', '2d']).optional(),
+  mistakes: z.number().int().min(0).max(60).optional(),
+  durationMs: z.number().int().min(0).max(86_400_000).optional(),
 });
+
+/** A known event subject: a situation of topics 2 – 8, the restaurant story or one of its stages. */
+export function isConvSubject(id: string): boolean {
+  return !!convSituation(id) || id === STORY_ID || STORY_STAGES.some((s) => s.id === id);
+}
