@@ -42,7 +42,10 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng vậy. C�
   đang đứng (`door|table|kitchen|cashier|room`), `view` = `3d|2d`, `still` (chuyển động liên tục đã dừng), `voice`, `saved` =
   `idle|saving|saved|retrying`). Vùng cảnh có `[data-anchors]` (JSON, cập nhật ~4 lần/giây): toạ độ màn hình `{ x, y }` của
   chân và đầu từng nhân vật (`you`, `friend`, `waiter`, `chef`, `cashier`, `guest1`…) và của 4 điểm gặp — để chạm nhân
-  vật / sàn bằng `page.mouse.click`. Dấu chỉ "Nói chuyện" là phần tử `.story-marker` trên đầu nhân vật (chạm được). Bong bóng
+  vật / sàn bằng `page.mouse.click` (đọc lại sau mỗi lần bảng dưới đổi chiều cao — vùng cảnh co giãn theo nó; tránh chạm trúng
+  dấu chỉ khi muốn chạm sàn). Dấu chỉ "Nói chuyện" là phần tử `.story-marker` trên đầu nhân vật (chạm được); mũi tên ở mép là
+  `.story-arrow`. Nhãn "Bạn" nằm dưới chân nhân vật của HV (cạnh vòng đánh dấu), tên các vai nằm trên đầu họ. Chạm canvas làm
+  mất tiêu điểm bàn phím (canvas không nhận tiêu điểm) — kiểm tra tiêu điểm chỉ bằng bàn phím. Bong bóng
   `.story-bubble` (`data-speaker`). Phương án như S30 (`data-right`). Bản 2D: tắt WebGL (`--disable-webgl` hoặc
   `HTMLCanvasElement.prototype.getContext` trả `null` cho `webgl*` trong `addInitScript`).
 - **Tiến độ câu chuyện qua API (phiên HV):** `GET /api/conversation/story` → `{ completed, best, run: { id, stages: [{ n,
@@ -150,7 +153,7 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng vậy. C�
 | TC-092 | AC-15.1 | E2E | HV | hv2 | 1. Mở S31 ở 390×844 và 1280×800 | Thanh trên: "Quay lại", "Nhà hàng · 餐厅 cāntīng", "Chặng 1/5", "Lịch sử hội thoại", "Tùy chọn"; vùng cảnh ở giữa, bảng dưới ở cạnh dưới, cả hai trải hết chiều rộng | S31 | | Chưa chạy |
 | TC-093 | AC-15.2 | E2E | HV | hv2 (3D) | 1. Mở S31 ở 1280×800, chụp màn hình vùng cảnh | Phòng ăn 3D: cửa vào ở tường trước, quầy thu ngân cạnh cửa, ≥ 6 bàn có ghế (bàn của bạn trống), quầy bếp dọc tường sau với gian bếp mở, đèn lồng, bảng thực đơn chữ Hán; giống nhau với HV workspace B | S31 | | Chưa chạy |
 | TC-094 | AC-15.3 | E2E | HV | hv2 có nhân vật đã mặc trang bị (S10) | 1. Mở S31 2. Đọc tên lơ lửng | Nhân vật của HV đúng như S10 (cả trang bị) có vòng dưới chân và nhãn "Bạn"; bạn đi cùng, ≥ 2 khách; phục vụ (tạp dề), đầu bếp (mũ trắng cao), thu ngân (đồng phục) với "Phục vụ · 服务员 fúwùyuán", "Đầu bếp · 厨师 chúshī", "Thu ngân · 收银员 shōuyínyuán" | S31 | | Chưa chạy |
-| TC-095 | AC-15.4 | E2E | HV | hv2 | 1. Chạm sàn ở vài điểm xa (giữa hai chặng) 2. Đọc `[data-anchors]` khi dừng 3. Chạm bạn đi cùng / một khách | Bạn đi cùng luôn đi theo, cách nhân vật của HV ≤ 1,5 mét khi dừng; ngồi cùng bàn ở chặng 1 – 2; chạm bạn đi cùng hay khách không làm gì (không chọn được); khách ngồi ăn ở bàn của họ | S31 | | Chưa chạy |
+| TC-095 | AC-15.4 | E2E | HV | hv2 | 1. Chạm sàn ở vài điểm xa (giữa hai chặng) 2. Đọc `[data-anchors]` khi dừng 3. Chạm bạn đi cùng / một khách | Bạn đi cùng luôn đi theo, cách nhân vật của HV ≤ 1,5 mét khi dừng; ngồi cùng bàn ở chặng 1 – 2; chạm bạn đi cùng hay một khách: không chọn được làm người nói chuyện — nhân vật của HV đứng yên, bảng dưới "Bây giờ hãy nói chuyện với {vai}." (spec §8); khách ngồi ăn ở bàn của họ | S31 | | Chưa chạy |
 | TC-096 | AC-15.5 | E2E | HV | hv2 | 1. Ở 1280×800: kéo, cuộn chuột, chụm trên cảnh 2. Ở 390×844: đi tới quầy bếp, vào chặng 3 | Không kéo / xoay / phóng to được; từ 1024 px thấy cả phòng; ở 390 px góc nhìn đi theo nhân vật, trong chặng giữ nhân vật của HV, người nói và bong bóng trong vùng cảnh | S31 | | Chưa chạy |
 | TC-097 | AC-15.6 | E2E | HV | hv2; chặn `**/api/game/home` (500) | 1. Mở S31 | S31 vẫn mở với nhân vật mặc định của 011 làm nhân vật của HV; mọi chức năng dùng được | S31 | | Chưa chạy |
 | TC-098 | AC-16.1 | E2E | HV | HV mới, chặng 1 – 2 xong (API), 390×844 | 1. Mở S31 (đầu bếp ngoài vùng cảnh) 2. Đọc bảng dưới | Dấu chỉ "Nói chuyện" trên đầu bếp, mũi tên ở mép vùng cảnh chỉ về đầu bếp kèm "Đầu bếp"; bảng dưới "Chặng 3/5 · Trò chuyện với đầu bếp" + 和厨师聊天 hé chúshī liáotiān, bối cảnh, "Tiếp theo: nói chuyện với Đầu bếp ở Quầy bếp.", nút "Nói chuyện với Đầu bếp" | S31 | | Chưa chạy |

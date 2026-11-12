@@ -1,5 +1,43 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-12 — /module 022 V26-55 (implementer): Nhà hàng 3D, S31
+
+- Status: 022 implementing, 27/27 tasks   Branch: develop
+- Done this session (spec V26-55 approved by canh 2026-11-12): plan / tasks / test-cases re-planned (145 TC, 116 / 116 AC
+  with E2E / API, 5 manual; S29 / S30 cases moved from Nhà hàng to Khách sạn), then
+  - T016 – T017 (test-first) `@sat/shared` `conversation/`: `story.ts` (5 stages of §7, roles, meet points, `checkStory`,
+    progress contracts, `storyLabel`), `room.ts` (dining room plan, walkable grid + A* + smoothing, scene state per
+    checkpoint), `story-restaurant.ts`: stage 1 = the §7 reference script verbatim, stages 2 – 5 + 4 interludes (21 turns,
+    34 new words); topic 1 is a story (no situations; `nha-hang-1..3` gone from `SCRIPTS`, their old progress ignored).
+  - T018 `conversation-story.*`: `GET /api/conversation/story`, `POST …/story/stages` (CAS on version: the next stage of the
+    open run appended once, resends answered, another run → 409 with the progress, stage 5 → completed + best = minimum),
+    `POST …/story/restart`; purge with the HV; story events (NFR-10).
+  - T019 – T026 web: S31 `/giai-tri/nha-hang` (`RestaurantPage`, `RestaurantStage`, lazy `restaurant-scene.ts` +
+    `restaurant-art.ts`, `Restaurant2D`, `StoryPanel`, `StoryMenu`, `HistoryPanel`, `StoryReview`, `story-store`); the S30
+    turn timing extracted to `use-turn-player.ts` (S30 behaviour unchanged); old S29 / S30 links of Nhà hàng redirect; the
+    S26 label "Chưa học" / "Đang học {k}/5" / "Đã hoàn thành" and the restaurant building opens S31.
+- Evidence (this session): shared conversation tests 59 + routes 57 green (`run test -- apps/web/src/app
+  packages/shared/src/conversation` 116 passed); typecheck 0; lint only the untracked `.playwright-mcp/`,
+  `combine-module-test/` (pre-existing); `run test:e2e` 10 passed; full `run test` 1877 passed, 1 failed =
+  `packages/shared/src/api/session.test.ts` (another session's uncommitted change, failing before).
+  Scratch walks on the hermetic server: story API 21 / 21; the whole story at 390×844 and 360×640 with a fake zh-CN voice and
+  in 2D — 5 stages, a wrong pick + hint, leave mid-stage 3 → "Rời câu chuyện?" → S26 "Đang học 2/5" → resume "Tiếp tục từ
+  chặng 3/5", history 23 lines, "Tổng kết", server completed / best — ALL PASS (2D: the failing map check was the script's
+  selector; the 2D card shows "Đang học 2/5" and opens S31); interactions at 1280×800 (GV A05, old link, wrong character
+  line, floor tap + companion, marker, taps ignored in a stage, one bubble, keys, history Esc, "Tùy chọn", restart box)
+  pass; reduced motion: walk to the chef in 171 ms, `still`; S30 regression walk (Khách sạn, voice) ALL PASS. NFR-11: the
+  first S31 open loads ~52 KB gzip beyond S26 (RestaurantPage 9.4, scene 6.5, scripts chunk 32, CSS 4.4). NFR-13 at
+  360×640: bubble 131 – 262 inside the scene 82 – 387, replies end at 616 / 640, no sideways scroll.
+- Notes for QA: "Dữ liệu và tài khoản dùng chung" lists `[data-story]`, `[data-anchors]`, `.story-marker`, `.story-bubble`,
+  the story API and how to switch WebGL off. Re-read the anchors after the bottom panel changes height; a canvas click drops
+  the keyboard focus. Interludes run by themselves for 5 – 12 s.
+- Notes for the owner: stages 2 – 5, the interlude lines and the contexts are proposals (spec §7) and need the Chinese
+  teacher's review with the 21 situations of topics 2 – 8 (NFR-4); "买单" is a new word of stage 3, used again in stage 4.
+  019 / 017 wording impacts are in spec §10. NFR-8 / NFR-12 need real phones.
+- Next: `/test-module 022` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation apps/web/src/app/routes.test.tsx
+
 ## Handoff 2026-11-12 — /module 022 (implementer)
 
 - Status: 022 implementing, 15/15 tasks   Branch: develop
