@@ -9,16 +9,23 @@ import { useSceneStore } from './scene-store';
  * The replies of the current HV turn (022 REQ-5, REQ-6, REQ-13): the turn's prompt, 3 buttons "Phương án {k}" (Hanzi,
  * pinyin / meaning by the toggles), "Đúng" / "Chưa đúng" marks with an icon and a word, the hint box, and keys 1 – 3.
  * Once the last line is shown: "Xem tổng kết" in their place (AC-5.4). The focus goes to the first reply still open
- * when a turn starts or after a wrong pick (AC-13.4).
+ * when a turn starts or after a wrong pick (AC-13.4). On S31 (V26-55) each reply has its own "Nghe" (AC-18.2) and the end
+ * of a stage shows nothing here (the bottom panel takes over).
  */
 export function Choices({
   script,
   settings,
   onReview,
+  onListenOption,
+  listenLabel,
 }: {
   script: ConvScript;
   settings: SceneSettings;
-  onReview: () => void;
+  /** S30: "Xem tổng kết" once the last line is shown; none on S31. */
+  onReview?: () => void;
+  /** S31: reads reply k (0-based) without picking it. */
+  onListenOption?: (k: number, hanzi: string) => void;
+  listenLabel?: (k: number) => string;
 }) {
   const cursor = useSceneStore((s) => s.cursor);
   const options = useSceneStore((s) => s.options);
@@ -55,6 +62,7 @@ export function Choices({
     return () => window.removeEventListener('keydown', onKey);
   }, [turn, pick]);
 
+  if (ended && !onReview) return null;
   if (ended)
     return (
       <div className="conv-choices conv-choices--end">
@@ -73,7 +81,7 @@ export function Choices({
           const isWrong = picked.includes(k);
           const isRight = rightAt === cursor && o.right;
           const state = isRight ? CONV_TEXT.right : isWrong ? CONV_TEXT.wrong : null;
-          return (
+          const option = (
             <button
               key={k}
               type="button"
@@ -114,6 +122,22 @@ export function Choices({
                 </span>
               )}
             </button>
+          );
+          if (!onListenOption) return option;
+          return (
+            <div key={k} className="conv-option-row">
+              {option}
+              <button
+                type="button"
+                className="conv-option__listen"
+                aria-label={listenLabel?.(k + 1) ?? CONV_TEXT.listen}
+                title={CONV_TEXT.listen}
+                onClick={() => onListenOption(k, o.hanzi)}
+              >
+                <Icon name="audio" size={18} />
+                <span aria-hidden="true">{CONV_TEXT.listen}</span>
+              </button>
+            </div>
           );
         })}
       </div>

@@ -1,0 +1,515 @@
+/* 022 V26-55 S31 — Nhà hàng 3D. Full window (AC-1.1): the top bar, the scene in the middle and the bottom panel across
+   the window (AC-15.1); the bubble stays inside the scene (AC-17.3, NFR-13); tokens only. */
+
+.story {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.story-bar__tools {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.story-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.story-bar__btn[aria-expanded='true'] {
+  background: var(--primary-wash);
+  border-color: var(--primary-line);
+}
+.story-bar__btn:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (max-width: 599px) {
+  /* icon-only buttons on phones; the name stays for screen readers */
+  .story-bar__btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.story-no3d {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-4);
+  background: var(--warn-soft);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.story-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.story-main--review {
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+
+/* ---------- the scene ---------- */
+.story-stage {
+  position: relative;
+  flex: 1;
+  min-height: 170px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.story-stage__canvas {
+  position: absolute;
+  inset: 0;
+}
+.story-canvas {
+  display: block;
+  touch-action: none;
+}
+.story-stage__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.story-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  will-change: transform;
+}
+.story-name--you {
+  background: var(--primary);
+  color: var(--on-dark);
+}
+.story-marker,
+.story-arrow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--surface);
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--on-dark);
+  font: inherit;
+  font-weight: 700;
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  /* over the bubble of the line before (AC-16.1) */
+  z-index: 3;
+}
+.story-marker[hidden],
+.story-arrow[hidden] {
+  display: none;
+}
+.story-marker {
+  animation: story-bob 1.4s ease-in-out infinite;
+}
+@keyframes story-bob {
+  50% {
+    margin-top: -6px;
+  }
+}
+.story-arrow__icon {
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--on-dark);
+  transform: rotate(var(--arrow-angle, 0rad));
+}
+
+/* the one speech bubble (AC-17.1 – AC-17.3, NFR-13: opaque, contrast ≥ 4.5:1) */
+.story-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: min(90%, 420px);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  will-change: transform;
+  animation: story-pop var(--dur-2, 0.2s) var(--ease, ease-out);
+}
+.story-bubble[hidden] {
+  display: none;
+}
+.story-bubble[data-speaker='you'] {
+  background: var(--primary-wash);
+  border-color: var(--primary-line);
+}
+@keyframes story-pop {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+.story-bubble__tail {
+  position: absolute;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  transform: translateX(-50%) rotate(45deg);
+}
+.story-bubble[data-speaker='you'] .story-bubble__tail {
+  border-color: var(--primary-line);
+}
+.story-bubble__tail[data-side='top'] {
+  top: -8px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(225deg);
+}
+.story-line__who {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.story-line__han {
+  display: block;
+  font-size: var(--fs-han-md, 22px);
+  line-height: 1.35;
+}
+.story-line__py {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.story-line__vi {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+}
+.story-line__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-1);
+  margin-top: 2px;
+}
+.story-line__tools .btn {
+  min-height: 44px;
+  padding-inline: var(--sp-2);
+}
+.story-line__err {
+  margin: 2px 0 0;
+  color: var(--st-overdue, var(--brand-strong));
+  font-size: var(--fs-xs);
+}
+
+/* ---------- "Lịch sử hội thoại" over the scene (AC-17.4) ---------- */
+.story-history {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+.story-history__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+.story-history__bar .btn {
+  min-height: 44px;
+}
+.story-history__title {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+.story-history__list {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.story-history__stage {
+  margin-top: var(--sp-2);
+  font-weight: 700;
+}
+.story-history__context {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.story-history__line {
+  max-width: 85%;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.story-history__line--you {
+  align-self: flex-end;
+  background: var(--primary-wash);
+}
+
+/* ---------- the bottom panel (AC-16.1, REQ-18) ---------- */
+.story-panel {
+  flex: none;
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-raise);
+}
+.story-panel > p {
+  margin: 0 0 var(--sp-1);
+}
+.story-panel__head {
+  font-weight: 700;
+}
+.story-panel__han,
+.story-panel__py {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.story-panel__context {
+  color: var(--text-2);
+}
+.story-panel__notice,
+.story-panel__resume,
+.story-panel__best {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-weight: 600;
+  color: var(--primary-text);
+}
+.story-panel__talk,
+.story-panel__review {
+  min-height: 48px;
+  margin-top: var(--sp-2);
+}
+.story-panel__walking {
+  font-weight: 600;
+}
+.story-panel__turn {
+  display: inline-block;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+.story-panel__wait {
+  color: var(--text-3);
+}
+.story-panel__unsaved {
+  color: var(--brand-strong);
+  font-weight: 600;
+}
+.story-panel .conv-choices {
+  margin-top: var(--sp-1);
+}
+.conv-option-row {
+  display: flex;
+  gap: var(--sp-1);
+  align-items: stretch;
+}
+.conv-option-row .conv-option {
+  flex: 1;
+  min-width: 0;
+}
+.conv-option__listen {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--primary-text);
+  font: inherit;
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+}
+.conv-option__listen:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) {
+  /* the 3 replies on one row (AC-18.1) */
+  .story-panel .conv-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- "Tùy chọn" (AC-18.3) ---------- */
+.story-menu {
+  position: relative;
+}
+.story-menu__box {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 230px;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.story-menu__restart {
+  justify-content: flex-start;
+  min-height: 44px;
+}
+
+/* ---------- the 2D room (AC-21.1) ---------- */
+.story-2d {
+  position: absolute;
+  inset: 0;
+}
+.story-2d__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.story-2d__who {
+  cursor: pointer;
+}
+.story-2d__han {
+  font-family: var(--font-han);
+  font-size: 56px;
+  fill: var(--surface);
+}
+.story-2d__han--gold {
+  fill: var(--warn-soft);
+}
+.story-2d__you {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  aspect-ratio: 120 / 180;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+}
+.story-2d__you svg {
+  width: 100%;
+  height: 100%;
+}
+.pl-floor {
+  fill: var(--surface-2);
+}
+.pl-wood-dark {
+  fill: var(--hsk9);
+  filter: brightness(0.8);
+}
+.pl-red-dark {
+  fill: var(--brand-strong);
+}
+
+/* ---------- "Tổng kết" (REQ-20) ---------- */
+.story-review__stages {
+  margin: var(--sp-2) 0;
+  padding-left: var(--sp-5);
+}
+.story-review__h {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: var(--fs-base);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-marker,
+  .story-bubble {
+    animation: none;
+  }
+}
+
+/* phones: back · stage · tools on the first row, the title alone on the second (AC-15.1); a compact turn panel so the
+   bubble and the 3 replies fit at 360 × 640 without scrolling (NFR-13) */
+@media (max-width: 599px) {
+  .conv-bar.story-bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'back turn tools'
+      'title title title';
+    gap: 2px var(--sp-2);
+    padding: var(--sp-1) var(--sp-3);
+  }
+  .story-bar .conv-bar__back {
+    grid-area: back;
+  }
+  .story-bar .conv-bar__turn {
+    grid-area: turn;
+    justify-self: start;
+  }
+  .story-bar__tools {
+    grid-area: tools;
+  }
+  .conv-bar .story-bar__title {
+    grid-area: title;
+    font-size: var(--fs-base);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 1023px) {
+  .story-panel--stage .story-panel__head {
+    display: none;
+  }
+  .story-panel {
+    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  }
+  .story-panel .conv-option {
+    padding-block: var(--sp-1);
+  }
+  .story-panel .conv-options {
+    gap: var(--sp-1);
+  }
+}

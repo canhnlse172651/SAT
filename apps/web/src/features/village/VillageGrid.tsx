@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { doneCount, useProgressStore } from '../conversation/progress-store';
+import { useProgressStore } from '../conversation/progress-store';
+import { useStoryStore } from '../conversation/story-store';
+import { topicBadge } from '../conversation/topic-badge';
 import {
   VILLAGE_ITEMS,
   VILLAGE_TEXT,
@@ -84,6 +86,7 @@ export function VillageGrid({
 }) {
   const refs = useRef(new Map<ItemId, HTMLButtonElement>());
   const best = useProgressStore((st) => st.best);
+  const story = useStoryStore((st) => st.progress);
   useEffect(() => {
     if (focusItem) focusSoon(() => refs.current.get(focusItem));
   }, [focusItem]);
@@ -102,7 +105,7 @@ export function VillageGrid({
               className={`village-card village-card--${item.kind}`}
               data-item={item.id}
               data-store-opener={item.kind === 'store' ? 'village' : undefined}
-              aria-label={itemLabel(item, playing, item.topic ? doneCount(best, item.topic) : undefined)}
+              aria-label={itemLabel(item, playing, item.topic ? topicBadge(item.topic, best, story) : undefined)}
               onClick={(e) => {
                 if (!busy) onSelect(item, e.currentTarget);
               }}
@@ -114,7 +117,7 @@ export function VillageGrid({
                 <span className="village-label__chip">{VILLAGE_TEXT.playing}</span>
               )}
               {item.topic && (
-                <span className="village-label__count">{`${doneCount(best, item.topic)}/3`}</span>
+                <span className="village-label__count">{topicBadge(item.topic, best, story)}</span>
               )}
             </button>
           </li>

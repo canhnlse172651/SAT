@@ -1,12 +1,7 @@
+import type { ConvEvent } from '@sat/shared';
 import { apiRequest } from '../../lib/api-client';
 
-export type ConvEvent = {
-  type: 'start' | 'leave' | 'noVoice' | 'speakError' | 'saveRetry';
-  situationId: string;
-  turn?: number;
-  attempts?: number;
-  platform?: string;
-};
+export type { ConvEvent };
 
 /** NFR-10: client events logged by the server with ids only; a failed log never disturbs the HV. */
 export async function logEvent(event: ConvEvent): Promise<void> {

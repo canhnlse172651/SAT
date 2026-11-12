@@ -413,8 +413,8 @@ describe('021 route: S28 "Cửa hàng số may mắn"', () => {
 
 describe('022 routes: S29 topic, S30 scene', () => {
   const byId = (id: string) => SCREENS.find((s) => s.id === id);
-  const topic = '/giai-tri/giao-tiep/nha-hang';
-  const scene = '/giai-tri/giao-tiep/nha-hang/1';
+  const topic = '/giai-tri/giao-tiep/khach-san';
+  const scene = '/giai-tri/giao-tiep/khach-san/1';
 
   it('[022:AC-1.1] SCREENS declares S29 and S30 in area selfStudy', () => {
     expect(byId('S29')).toMatchObject({
@@ -451,8 +451,54 @@ describe('022 routes: S29 topic, S30 scene', () => {
     stubFetch({ 'GET /api/conversation/progress': { body: { situations: [] } } });
     const { router } = open(topic, hv);
     expect(
-      await screen.findByRole('heading', { level: 1, name: /^(?:S29 )?(?:Nhà hàng|Chủ đề giao tiếp)$/ }),
+      await screen.findByRole('heading', { level: 1, name: /^(?:S29 )?(?:Khách sạn|Chủ đề giao tiếp)$/ }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(topic);
   });
+});
+
+describe('022 V26-55 routes: S31 restaurant story', () => {
+  const byId = (id: string) => SCREENS.find((s) => s.id === id);
+  const story = '/giai-tri/nha-hang';
+  const progress = { 'GET /api/conversation/story': { body: { completed: false, best: null, run: null } } };
+
+  it('[022:AC-1.1] SCREENS declares S31 in area selfStudy, outside the S30 pattern', () => {
+    expect(byId('S31')).toMatchObject({
+      id: 'S31',
+      name: 'Nhà hàng 3D',
+      path: story,
+      area: 'selfStudy',
+    });
+  });
+
+  it('[022:AC-1.4] sends a GV opening S31 to A05', async () => {
+    open(story, gv);
+    expect(
+      await screen.findByRole('heading', { name: 'Không tìm thấy nội dung bạn yêu cầu.' }),
+    ).toBeInTheDocument();
+  });
+
+  it('[022:AC-1.3] sends a signed-out visitor on S31 to A01 with returnTo', async () => {
+    stubFetch({ 'GET /api/session': unauthenticated });
+    const { router } = open(story);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
+    expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(story)}`);
+  });
+
+  it('[022:AC-15.1] lets an HV open S31 with its title', async () => {
+    stubFetch(progress);
+    const { router } = open(story, hv);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:S31 )?(?:Nhà hàng · 餐厅 cāntīng|Nhà hàng 3D)$/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(story);
+  });
+
+  for (const old of ['/giai-tri/giao-tiep/nha-hang', '/giai-tri/giao-tiep/nha-hang/1', '/giai-tri/giao-tiep/nha-hang/3']) {
+    it(`[022:AC-14.2] opens S31 instead of the restaurant's old ${old}`, async () => {
+      stubFetch(progress);
+      const { router } = open(old, hv);
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe(story));
+    });
+  }
 });

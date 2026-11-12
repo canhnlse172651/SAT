@@ -62,6 +62,9 @@ export const convEventSchema = z.strictObject({
   durationMs: z.number().int().min(0).max(86_400_000).optional(),
 });
 
+/** One client event (S30 and, since V26-55, the S31 story). */
+export type ConvEvent = z.infer<typeof convEventSchema>;
+
 /** A known event subject: a situation of topics 2 – 8, the restaurant story or one of its stages. */
 export function isConvSubject(id: string): boolean {
   return !!convSituation(id) || id === STORY_ID || STORY_STAGES.some((s) => s.id === id);

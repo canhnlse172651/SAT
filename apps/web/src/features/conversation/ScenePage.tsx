@@ -1,7 +1,7 @@
 import { convTopic, drawableOf } from '@sat/shared';
 import { SCRIPTS } from '@sat/shared/conversation-scripts';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { Button, Dialog, Icon, Switch } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
@@ -16,15 +16,10 @@ import { Review } from './Review';
 import { Scene2D } from './Scene2D';
 import { useSceneSettings } from './scene-settings';
 import { turnOf, useSceneStore } from './scene-store';
-import { loadMandarinVoice, speak, stopSpeech } from './speech';
+import { loadMandarinVoice, stopSpeech } from './speech';
+import { RESTAURANT_PATH } from './story-text';
+import { useTurnPlayer } from './use-turn-player';
 import './conversation.css';
-
-/** Pause before the other role's next line when nothing is read aloud (AC-5.3: 0,8 – 1,5 s). */
-const GAP_MS = 1000;
-/** "Đúng" stays on the picked reply before the line joins the dialogue (AC-6.1: 0,5 – 1 s). */
-const RIGHT_MS = 700;
-/** A reading that never reports its end (blocked autoplay) does not hold the dialogue longer than this. */
-const SPEECH_GUARD_MS = 8000;
 
 /**
  * S30 — one situation, turn by turn (022 REQ-4 – REQ-10, REQ-13): the 2D scene, the dialogue and the HV's 3 replies, the
@@ -41,6 +36,7 @@ export function ScenePage() {
   );
   useShellFocus(true);
   const navigate = useNavigate();
+  const location = useLocation();
   const [settings, setSettings] = useSceneSettings();
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null | undefined>(undefined);
   const [leaving, setLeaving] = useState(false);
@@ -52,15 +48,10 @@ export function ScenePage() {
   // the run in the store belongs to this situation only once start() ran ("Tình huống tiếp theo" keeps this page)
   const runFor = useSceneStore((s) => s.situationId);
   const ready = !!situation && runFor === situation.id;
-  const rightAt = useSceneStore((s) => s.rightAt);
   const phase = useSceneStore((s) => s.phase);
-  const speaking = useSceneStore((s) => s.speaking);
-  const lastEnded = useSceneStore((s) => s.lastEnded);
   const mistakes = useSceneStore((s) => s.mistakes);
   const announce = useSceneStore((s) => s.announce);
   const start = useSceneStore((s) => s.start);
-  const reveal = useSceneStore((s) => s.reveal);
-  const confirmRight = useSceneStore((s) => s.confirmRight);
   const showReview = useSceneStore((s) => s.showReview);
   const loadProgress = useProgressStore((s) => s.load);
   const complete = useProgressStore((s) => s.complete);
@@ -104,87 +95,16 @@ export function ScenePage() {
 
   const autoRead = settings.autoRead && !!voice;
   const sid = situation?.id ?? '';
-  const listen = useCallback(
-    (line: number, rate: number) => {
-      const l = script?.lines[line];
-      if (!l || !voice) return;
-      useSceneStore.getState().setSpeaking(line);
-      speak(l.hanzi, voice, rate, {
-        end: () => useSceneStore.getState().speechEnded(line),
-        error: () => {
-          useSceneStore.getState().speechFailed(String(line));
-          useSceneStore.getState().speechEnded(line);
-          if (sid)
-            void logEvent({ type: 'speakError', situationId: sid, platform: platformName() });
-        },
-      });
-    },
-    [script, voice, sid],
-  );
-  const speakText = useCallback(
-    (text: string, key: string) => {
-      if (!voice) return;
-      speak(text, voice, 1, {
-        error: () => {
-          useSceneStore.getState().speechFailed(key);
-          if (sid)
-            void logEvent({ type: 'speakError', situationId: sid, platform: platformName() });
-        },
-      });
-    },
-    [voice, sid],
-  );
-
-  // the line that just appeared is read aloud with "Tự động đọc" (AC-8.3)
-  const lastShown = useRef(-1);
-  useEffect(() => {
-    if (!ready || phase !== 'play' || cursor === 0 || cursor - 1 === lastShown.current) return;
-    lastShown.current = cursor - 1;
-    if (autoRead) listen(cursor - 1, 1);
-  }, [ready, cursor, phase, autoRead, listen]);
-  useEffect(() => {
-    lastShown.current = -1;
-  }, [run, sid]);
-
-  // the other role's next line: at once first, after the reading of the line before, or after a short pause (AC-5.3)
-  const voiceKnown = voice !== undefined;
-  useEffect(() => {
-    if (!ready || !script || !situation || phase !== 'play' || rightAt !== null || !voiceKnown) return;
-    const next = script.lines[cursor];
-    if (!next || next.speaker !== 'other') return;
-    const who = situation.other.name;
-    if (cursor === 0) {
-      reveal(who);
-      return;
-    }
-    if (autoRead && lastEnded === cursor - 1) {
-      reveal(who);
-      return;
-    }
-    const wait = autoRead && speaking === cursor - 1 ? SPEECH_GUARD_MS : GAP_MS;
-    const timer = window.setTimeout(() => reveal(who), wait);
-    return () => window.clearTimeout(timer);
-  }, [
-    script,
-    situation,
-    phase,
-    cursor,
-    rightAt,
-    autoRead,
-    speaking,
-    lastEnded,
-    reveal,
-    voiceKnown,
+  // S30 timing shared with S31 (AC-5.3, AC-6.1, AC-8.3)
+  const { listen, speakText } = useTurnPlayer({
+    script: script ?? null,
     ready,
-  ]);
-
-  // "Đúng" shows for a moment, then the reply joins the dialogue (AC-6.1)
-  useEffect(() => {
-    if (rightAt === null) return;
-    stopSpeech();
-    const timer = window.setTimeout(confirmRight, RIGHT_MS);
-    return () => window.clearTimeout(timer);
-  }, [rightAt, confirmRight]);
+    who: situation?.other.name ?? '',
+    voice,
+    autoRead,
+    runKey: `${sid}:${run}`,
+    subject: sid,
+  });
 
   // the last line is on screen: the run is recorded once (AC-10.1)
   const ended = ready && !!script && cursor >= script.lines.length;
@@ -196,6 +116,8 @@ export function ScenePage() {
     useSceneStore.getState().say(CONV_TEXT.ended);
   }, [ended, situation, mistakes, complete, run]);
 
+  // V26-55: the restaurant is the S31 story; its old S30 links open S31 (AC-14.2)
+  if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
   if (!topic || !situation || !script) return <NotFoundPage />;
 
   const { i, n } = turnOf(script, cursor);

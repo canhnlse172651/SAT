@@ -147,9 +147,10 @@ export const DESTINATIONS: readonly Destination[] = [
 ];
 
 /** The accessible name of a building: name, description and its chip (AC-11.1; 022 AC-2.2 "{x}/3" of a topic). */
-export function itemLabel(item: VillageItem, playing: boolean, done?: number): string {
+export function itemLabel(item: VillageItem, playing: boolean, badge?: string): string {
   const chip = item.id === 'quiz' && playing ? ` ${VILLAGE_TEXT.playing}` : '';
-  const topic = item.kind === 'topic' && done !== undefined ? ` ${done}/3` : '';
+  // 022: "{x}/3" of a topic, or the story label of Nhà hàng (AC-14.1)
+  const topic = item.kind === 'topic' && badge !== undefined ? ` ${badge}` : '';
   return `${item.name}${topic}. ${item.description}${chip}`;
 }
 

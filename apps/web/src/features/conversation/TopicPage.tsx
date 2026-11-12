@@ -1,6 +1,6 @@
 import { convTopic } from '@sat/shared';
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { Button, HanziText, Icon, PinyinText, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
@@ -9,6 +9,7 @@ import { focusSoon, type ItemId } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
 import { CONV_TEXT, scenePath } from './conversation-text';
 import { doneCount, useProgressStore } from './progress-store';
+import { RESTAURANT_PATH } from './story-text';
 import './conversation.css';
 
 /**
@@ -29,12 +30,14 @@ export function TopicPage() {
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (topic) void load();
+    if (topic && !topic.story) void load();
   }, [topic, load]);
   useEffect(() => {
     if (status === 'ok') focusSoon(() => title.current);
   }, [status]);
 
+  // V26-55: the restaurant is the S31 story; its old S29 link opens S31 (AC-14.2)
+  if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
   if (!topic) return <NotFoundPage />;
 
   const back = () => {

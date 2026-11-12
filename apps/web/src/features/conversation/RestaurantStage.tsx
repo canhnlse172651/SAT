@@ -1,0 +1,270 @@
+import {
+  type DrawableFigure,
+  type RoomCharacter,
+  type RoomPoint,
+  type RoomState,
+  STORY_ROLES,
+  type StoryRoleId,
+} from '@sat/shared';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { HanziText, Icon, PinyinText } from '../../components';
+import { Restaurant2D } from './Restaurant2D';
+import type { Anchors, RestaurantSceneHandle } from './restaurant-scene';
+import { STORY_TEXT } from './story-text';
+
+const NAMED: readonly RoomCharacter[] = ['you', 'waiter', 'chef', 'cashier'];
+const EDGE = 8;
+
+/**
+ * The scene area of S31 (022 REQ-15 – REQ-17, AC-21.1): the 3D room (lazy chunk) or its 2D picture, and over it the
+ * floating names ("Bạn", "{vai} · {Hanzi} {pinyin}"), the "Nói chuyện" marker over the character to talk to — with an
+ * arrow at the edge when that character is outside the view —, and the one speech bubble, kept inside the scene with
+ * its tail towards the speaker. Positions follow the anchors of every frame (no React state per frame).
+ */
+export function RestaurantStage({
+  view,
+  figure,
+  still,
+  room,
+  epoch,
+  marker,
+  speaker,
+  bubbleKey,
+  bubble,
+  label,
+  onTalk,
+  onTapCharacter,
+  onTapFloor,
+  onHandle,
+  onError,
+  onLowFps,
+  children,
+}: {
+  view: '3d' | '2d';
+  figure: DrawableFigure;
+  still: boolean;
+  room: RoomState;
+  epoch: number;
+  marker: StoryRoleId | null;
+  /** Who the bubble belongs to (null: no bubble). */
+  speaker: RoomCharacter | null;
+  bubbleKey: string | null;
+  bubble: ReactNode;
+  label: string;
+  onTalk: () => void;
+  onTapCharacter: (who: RoomCharacter) => void;
+  onTapFloor: (p: RoomPoint) => void;
+  onHandle: (h: RestaurantSceneHandle | null) => void;
+  onError: () => void;
+  onLowFps: () => void;
+  children?: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const canvasHost = useRef<HTMLDivElement>(null);
+  const names = useRef(new Map<RoomCharacter, HTMLElement>());
+  const markerEl = useRef<HTMLButtonElement>(null);
+  const arrowEl = useRef<HTMLButtonElement>(null);
+  const bubbleEl = useRef<HTMLDivElement>(null);
+  const tailEl = useRef<HTMLSpanElement>(null);
+  const handle = useRef<RestaurantSceneHandle | null>(null);
+  const live = useRef({ marker, speaker });
+  const roomRef = useRef(room);
+  const cb = useRef({ onTapCharacter, onTapFloor, onError, onLowFps, onHandle });
+  const lastAnchors = useRef<Anchors | null>(null);
+  useLayoutEffect(() => {
+    live.current = { marker, speaker };
+    roomRef.current = room;
+    cb.current = { onTapCharacter, onTapFloor, onError, onLowFps, onHandle };
+  });
+
+  /** Puts names, marker, arrow and bubble on the anchors of this frame. */
+  const layout = useCallback((a: Anchors) => {
+    lastAnchors.current = a;
+    const el = box.current;
+    if (!el) return;
+    const W = el.clientWidth;
+    const H = el.clientHeight;
+    for (const who of NAMED) {
+      const n = names.current.get(who);
+      const an = a[who];
+      if (!n || !an) continue;
+      // "Bạn" under the HV's feet (by the ring), the staff names over their heads (AC-15.3)
+      n.style.transform =
+        who === 'you'
+          ? `translate(${an.x}px, ${an.y + 6}px) translate(-50%, 0)`
+          : `translate(${an.x}px, ${an.head - 4}px) translate(-50%, -100%)`;
+      n.style.visibility = an.on ? 'visible' : 'hidden';
+    }
+    const { marker: m, speaker: sp } = live.current;
+    const mk = markerEl.current;
+    const ar = arrowEl.current;
+    if (mk && ar) {
+      const an = m ? a[m] : undefined;
+      const nameH = (m && names.current.get(m)?.offsetHeight) ?? 0;
+      if (an && an.on) {
+        mk.style.transform = `translate(${an.x}px, ${an.head - nameH - 10}px) translate(-50%, -100%)`;
+        mk.hidden = false;
+        ar.hidden = true;
+      } else if (an) {
+        // the character is outside the view: an arrow at the edge towards it (AC-16.1)
+        mk.hidden = true;
+        ar.hidden = false;
+        const cx = Math.min(Math.max(an.x, 56), W - 56);
+        const cy = Math.min(Math.max((an.head + an.y) / 2, 40), H - 40);
+        const angle = Math.atan2((an.head + an.y) / 2 - H / 2, an.x - W / 2);
+        ar.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+        ar.style.setProperty('--arrow-angle', `${angle}rad`);
+      } else {
+        mk.hidden = true;
+        ar.hidden = true;
+      }
+    }
+    const b = bubbleEl.current;
+    const tail = tailEl.current;
+    if (b && tail) {
+      const an = sp ? a[sp] : undefined;
+      if (!an) {
+        b.style.visibility = 'hidden';
+        return;
+      }
+      b.style.visibility = 'visible';
+      const nameH = sp === 'you' ? 0 : (names.current.get(sp as RoomCharacter)?.offsetHeight ?? 0) + 6;
+      const bw = b.offsetWidth;
+      const bh = b.offsetHeight;
+      const left = Math.min(Math.max(an.x - bw / 2, EDGE), Math.max(EDGE, W - bw - EDGE));
+      const top = Math.min(
+        Math.max(an.head - nameH - 12 - bh, EDGE),
+        Math.max(EDGE, H - bh - EDGE),
+      );
+      b.style.transform = `translate(${left}px, ${top}px)`;
+      // the tail points at the speaker, even when the bubble was moved inside the scene (AC-17.3)
+      const tx = Math.min(Math.max(an.x - left, 18), bw - 18);
+      tail.style.left = `${tx}px`;
+      tail.dataset.side = an.head < top ? 'top' : 'bottom';
+    }
+  }, []);
+
+  // the 3D room, lazily
+  useEffect(() => {
+    if (view !== '3d') return;
+    const host = canvasHost.current;
+    if (!host) return;
+    let gone = false;
+    let h: RestaurantSceneHandle | null = null;
+    void import('./restaurant-scene')
+      .then(({ mountRestaurant }) => {
+        if (gone) return;
+        try {
+          h = mountRestaurant(host, {
+            figure,
+            still,
+            onFrame: layout,
+            onTapFloor: (p) => cb.current.onTapFloor(p),
+            onTapCharacter: (w) => cb.current.onTapCharacter(w),
+            onError: () => cb.current.onError(),
+            onLowFps: () => cb.current.onLowFps(),
+          });
+        } catch {
+          cb.current.onError();
+          return;
+        }
+        h.setState(roomRef.current);
+        const { speaker: sp, marker: mk } = live.current;
+        h.setFocus(sp && sp !== 'you' ? sp : mk, !!sp);
+        handle.current = h;
+        cb.current.onHandle(h);
+      })
+      .catch(() => cb.current.onError());
+    return () => {
+      gone = true;
+      cb.current.onHandle(null);
+      handle.current = null;
+      h?.dispose();
+    };
+    // the figure / reduced-motion of the first mount; later changes go through the handle
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, layout]);
+
+  // a new run or a resumed one: everyone to the places of the checkpoint (AC-14.3, AC-14.4)
+  useEffect(() => {
+    handle.current?.setState(roomRef.current);
+  }, [epoch]);
+  useEffect(() => {
+    handle.current?.setStill(still);
+  }, [still]);
+  useEffect(() => {
+    handle.current?.setFocus(speaker && speaker !== 'you' ? speaker : marker, !!speaker);
+    // the 2D view has no frame loop: place marker and bubble again for the new ones
+    if (lastAnchors.current) layout(lastAnchors.current);
+  }, [speaker, marker, bubbleKey, layout]);
+
+  return (
+    <div ref={box} className="story-stage" role="region" aria-label={label} data-view={view}>
+      {view === '3d' ? (
+        <div ref={canvasHost} className="story-stage__canvas" />
+      ) : (
+        <Restaurant2D
+          room={room}
+          figure={figure}
+          onAnchors={layout}
+          onTapCharacter={onTapCharacter}
+        />
+      )}
+      <div className="story-stage__overlay" aria-hidden="true">
+        {NAMED.map((who) => (
+          <span
+            key={who}
+            ref={(el) => {
+              if (el) names.current.set(who, el);
+              else names.current.delete(who);
+            }}
+            className={`story-name story-name--${who}`}
+          >
+            {who === 'you' ? (
+              STORY_TEXT.you
+            ) : (
+              <>
+                {STORY_ROLES[who as StoryRoleId].name} ·{' '}
+                <HanziText serif={false}>{STORY_ROLES[who as StoryRoleId].hanzi}</HanziText>{' '}
+                <PinyinText>{STORY_ROLES[who as StoryRoleId].pinyin}</PinyinText>
+              </>
+            )}
+          </span>
+        ))}
+        <button
+          ref={markerEl}
+          type="button"
+          tabIndex={-1}
+          className="story-marker"
+          hidden
+          onClick={onTalk}
+        >
+          <Icon name="chat" size={16} />
+          {STORY_TEXT.talk}
+        </button>
+        <button
+          ref={arrowEl}
+          type="button"
+          tabIndex={-1}
+          className="story-arrow"
+          hidden
+          onClick={onTalk}
+        >
+          <span className="story-arrow__icon" />
+          {marker ? STORY_ROLES[marker].name : ''}
+        </button>
+      </div>
+      <div
+        ref={bubbleEl}
+        className="story-bubble"
+        data-speaker={speaker ?? ''}
+        data-key={bubbleKey ?? ''}
+        hidden={!speaker}
+      >
+        {bubble}
+        <span ref={tailEl} className="story-bubble__tail" aria-hidden="true" />
+      </div>
+      {children}
+    </div>
+  );
+}
