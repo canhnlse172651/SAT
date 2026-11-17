@@ -427,8 +427,6 @@ export function RestaurantPage() {
         saved: save,
       })}
     >
-      {/* 023 REQ-12 */}
-      <MissionNotice />
       <TopBar
         onBack={back}
         stage={stage}
@@ -458,6 +456,8 @@ export function RestaurantPage() {
           )
         }
       />
+      {/* 023 REQ-12 — after the bar, so the bar (and its focused title) is the same element as while loading */}
+      <MissionNotice />
       {voice === null && <p className="conv-novoice">{CONV_TEXT.noVoice}</p>}
       {view === '2d' && <p className="story-no3d">{STORY_TEXT.no3d}</p>}
       {phase === 'review' ? (
