@@ -206,7 +206,17 @@ export type RunOutcome = z.infer<typeof runOutcomeSchema>;
 
 export const coinTransactionSchema = z.object({
   at: z.iso.datetime({ offset: true }),
-  kind: z.enum(['run3d', 'simple', 'purchase', 'quizBet', 'quizWin', 'luckyBuy', 'luckyWin']),
+  kind: z.enum([
+    'run3d',
+    'simple',
+    'purchase',
+    'quizBet',
+    'quizWin',
+    'luckyBuy',
+    'luckyWin',
+    'mission',
+    'missionBonus',
+  ]),
   amount: z.number().int(),
   balanceAfter: nonNegInt,
   itemId: z.string().nullable(),
@@ -339,9 +349,19 @@ export function checkRunPlausibility(
 
 /**
  * `quizBet` / `quizWin`: 018 "AI là triệu phú" (AC-12.1); the label shown comes from the game's current name (AC-12.6).
- * `luckyBuy` / `luckyWin`: 021 Cửa hàng số may mắn (AC-13.1).
+ * `luckyBuy` / `luckyWin`: 021 Cửa hàng số may mắn (AC-13.1). `mission` / `missionBonus`: 023 rewards (AC-11.1; `itemId` = the
+ * mission id).
  */
-export type CoinTxKind = 'run3d' | 'simple' | 'purchase' | 'quizBet' | 'quizWin' | 'luckyBuy' | 'luckyWin';
+export type CoinTxKind =
+  | 'run3d'
+  | 'simple'
+  | 'purchase'
+  | 'quizBet'
+  | 'quizWin'
+  | 'luckyBuy'
+  | 'luckyWin'
+  | 'mission'
+  | 'missionBonus';
 
 export interface CoinTxRow {
   id: string;
@@ -384,6 +404,8 @@ export interface WalletState {
   quizBets?: { requestId: string; roundId: string }[];
   /** 021: the tickets of draws not settled yet, per draw day (AC-7.3); absent on wallets written before 021. */
   lucky?: { day: string; numbers: number[]; requests: string[] }[];
+  /** 023: claim ids of mission rewards of today and yesterday, so a resent claim is a replay (AC-10.1). */
+  missionClaims?: { id: string; day: string }[];
 }
 
 const RECENT_KEEP = 20;
