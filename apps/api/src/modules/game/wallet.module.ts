@@ -25,9 +25,10 @@ import {
   CONVERSATION_STORY_MODEL,
   conversationStorySchema,
 } from '../conversation/conversation-story.model.js';
+import { DAILY_MISSION_MODEL, dailyMissionSchema } from '../missions/missions.model.js';
 import { WalletService } from './wallet.service.js';
 
-/** 017 wallet and ledger, shared with 011 (ownership), 003 (purge), 018 and 021. Imports no feature module. */
+/** 017 wallet and ledger, shared with 011 (ownership), 003 (purge), 018, 021 and 023. Imports no feature module. */
 @Global()
 @Module({
   imports: [
@@ -44,6 +45,8 @@ import { WalletService } from './wallet.service.js';
       { name: CONVERSATION_PROGRESS_MODEL, schema: conversationProgressSchema },
       // 022 V26-55: the restaurant story progress too
       { name: CONVERSATION_STORY_MODEL, schema: conversationStorySchema },
+      // 023: the HV's daily missions too (AC-14.5)
+      { name: DAILY_MISSION_MODEL, schema: dailyMissionSchema },
     ]),
   ],
   providers: [WalletService, OwnedItems, GamePurge],

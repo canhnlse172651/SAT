@@ -25,6 +25,7 @@ import { CityModule } from './modules/city/city.module.js';
 import { LuckyModule } from './modules/lucky/lucky.module.js';
 import { ConversationModule } from './modules/conversation/conversation.module.js';
 import { GameWalletModule } from './modules/game/wallet.module.js';
+import { MissionsModule } from './modules/missions/missions.module.js';
 
 export type AppConfig = Pick<
   Config,
@@ -72,6 +73,7 @@ export class AppModule {
         CityModule.forRoot({ devHelpers }),
         LuckyModule.forRoot({ devHelpers }),
         ConversationModule,
+        MissionsModule.forRoot({ devHelpers }),
         scoring,
         ProfileModule.forRoot({ scoring, devHelpers }),
         HealthModule,
