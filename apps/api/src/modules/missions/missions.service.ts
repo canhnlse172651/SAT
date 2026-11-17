@@ -123,7 +123,8 @@ export class MissionsService {
     const done = prev.picks.filter(isDone);
     const slots = MISSION_TIERS.filter((_, i) => prev.picks[i] && isDone(prev.picks[i]));
     const unclaimed =
-      slots.filter((s) => !claimed.has(missionClaimId(userId, prev.day, s))).length +
+      slots.filter((s, i) => !claimed.has(missionClaimId(userId, prev.day, s, prev.picks[i]?.id)))
+        .length +
       (done.length === 3 && !claimed.has(missionClaimId(userId, prev.day, 'bonus')) ? 1 : 0);
     if (unclaimed > 0)
       this.log.log({ action: 'missions.expired', day: prev.day, count: unclaimed, result: 'ok' });
@@ -139,7 +140,7 @@ export class MissionsService {
       const p = doc.picks[i];
       const d = p ? missionDef(p.id) : undefined;
       if (!p || !d) throw new Error(`mission pick ${slot} missing`);
-      const claimed = claims.has(missionClaimId(userId, doc.day, slot));
+      const claimed = claims.has(missionClaimId(userId, doc.day, slot, p.id));
       return {
         slot,
         id: p.id,
@@ -256,7 +257,7 @@ export class MissionsService {
     }
     const amount = slot === 'bonus' ? MISSION_BONUS_XU : (missionDef(pick!.id)?.xu ?? 0);
     const out = await this.wallet.missionClaim(p.workspaceId, p.userId, {
-      claimId: missionClaimId(p.userId, day, slot),
+      claimId: missionClaimId(p.userId, day, slot, slot === 'bonus' ? undefined : pick!.id),
       day,
       kind: slot === 'bonus' ? 'missionBonus' : 'mission',
       amount,

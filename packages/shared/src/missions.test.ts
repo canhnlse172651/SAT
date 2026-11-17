@@ -199,7 +199,9 @@ const wallet = (balance: number): WalletState => ({
 
 describe('023 claim on the wallet (REQ-8 – REQ-11)', () => {
   it('credits once with one ledger row and keeps the cap untouched — 023:AC-8.1, AC-10.1, AC-11.2', () => {
-    const id = missionClaimId('u1', '2026-11-18', 'easy');
+    const id = missionClaimId('u1', '2026-11-18', 'easy', 'bridge');
+    expect(id).toBe('mission:u1:2026-11-18:easy:bridge');
+    expect(missionClaimId('u1', '2026-11-18', 'bonus')).toBe('mission:u1:2026-11-18:bonus');
     const first = applyMissionClaim(wallet(100), {
       claimId: id,
       day: '2026-11-18',

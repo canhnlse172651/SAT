@@ -356,9 +356,13 @@ export function refreshText(msLeft: number): string {
 
 /* ---------- claims on the 017 wallet (REQ-8 – REQ-11) ---------- */
 
-/** Deterministic: the ledger row's `_id` and the wallet's claim marker (AC-10.1). */
-export const missionClaimId = (userId: string, day: string, slot: MissionSlot): string =>
-  `mission:${userId}:${day}:${slot}`;
+/** Deterministic: the ledger row's `_id` and the wallet's claim marker (AC-10.1); a mission's id is part of it. */
+export const missionClaimId = (
+  userId: string,
+  day: string,
+  slot: MissionSlot,
+  missionId?: string,
+): string => `mission:${userId}:${day}:${slot}${missionId ? `:${missionId}` : ''}`;
 
 /**
  * Credit a mission reward or the bonus once (AC-8.1, AC-9.3, AC-10.1): balance, one ledger row (`itemId` = the mission
