@@ -1,5 +1,6 @@
 import { GAME_RULES, type RunOutcome, type RunResultRequest, runOutcomeSchema } from '@sat/shared';
 import { ApiError, apiRequest } from '../../lib/api-client';
+import { useMissionsStore } from '../missions/missions-store';
 
 /** One finished run waiting for the server (AC-7.7). */
 export interface OutboxEntry {
@@ -66,6 +67,8 @@ export async function send(userId: string, entry: OutboxEntry): Promise<SendResu
       }),
     );
     drop(userId, entry.runId);
+    // 023 AC-12.1: the run may have completed a daily mission
+    void useMissionsStore.getState().check();
     return { kind: 'ok', outcome };
   } catch (err) {
     if (!(err instanceof ApiError)) return { kind: 'pending' };

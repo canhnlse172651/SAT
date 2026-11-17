@@ -13,6 +13,7 @@ import { useQuizStore } from './quiz-store';
 import { ResultPanel } from './ResultPanel';
 import { RulesPanel } from './RulesPanel';
 import { type SceneState, Studio } from './Studio';
+import { MissionNotice } from '../missions/MissionNotice';
 import './quiz.css';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
@@ -132,6 +133,8 @@ export function QuizPage() {
 
   return (
     <div className="quiz" data-quiz-state={qaState}>
+      {/* 023 REQ-12 */}
+      <MissionNotice />
       <h1 className="sr-only">{QUIZ_NAME}</h1>
       <Studio
         figure={lobby?.figure ?? null}

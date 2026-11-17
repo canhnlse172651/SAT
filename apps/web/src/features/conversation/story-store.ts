@@ -13,6 +13,7 @@ import {
 } from '@sat/shared';
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
+import { useMissionsStore } from '../missions/missions-store';
 import { STORY_TEXT } from './story-text';
 
 export type StoryPhase =
@@ -187,6 +188,7 @@ export const useStoryStore = create<StoryStore>()((set, get) => {
           );
           if (get().runId !== runId) break;
           set({ saved: saved + 1, progress: res });
+          void useMissionsStore.getState().check(); // 023 AC-12.1
         } catch (err) {
           if (err instanceof ApiError && err.status === 409 && loaded) {
             // another device moved on or restarted: take the server's run (AC-19.4)
@@ -347,6 +349,10 @@ export const useStoryStore = create<StoryStore>()((set, get) => {
     setAt: (at) => set({ at }),
     say: (text) => set({ announce: { text, at: Date.now() } }),
     speechFailed: (id) =>
-      set({ speakErrors: get().speakErrors.includes(id) ? get().speakErrors : [...get().speakErrors, id] }),
+      set({
+        speakErrors: get().speakErrors.includes(id)
+          ? get().speakErrors
+          : [...get().speakErrors, id],
+      }),
   };
 });

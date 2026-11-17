@@ -37,6 +37,7 @@ import { useStoryStore } from './story-store';
 import { STORY_TEXT, speakerName } from './story-text';
 import { GAP_MS, SPEECH_GUARD_MS, useTurnPlayer } from './use-turn-player';
 import './conversation.css';
+import { MissionNotice } from '../missions/MissionNotice';
 import './restaurant.css';
 
 const reducedMotion = () =>
@@ -426,6 +427,8 @@ export function RestaurantPage() {
         saved: save,
       })}
     >
+      {/* 023 REQ-12 */}
+      <MissionNotice />
       <TopBar
         onBack={back}
         stage={stage}

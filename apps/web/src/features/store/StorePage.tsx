@@ -18,6 +18,8 @@ import { ShelfList } from './ShelfList';
 import { leaveStore } from './store-opener';
 import { STORE_TEXT, useStoreStore } from './store-store';
 import { presetGender, shelfItems, tryOn } from './store-view';
+import { MissionNotice } from '../missions/MissionNotice';
+import { useMissionsStore } from '../missions/missions-store';
 import './store.css';
 
 /** AC-21.3: shown with the 2D Store. */
@@ -43,6 +45,11 @@ export function StorePage() {
   const [has3d, setHas3d] = useState(canWebGL);
   const saved = useMemo(() => drawableOf(catalogue?.figure ?? null), [catalogue?.figure]);
   const tried = useMemo(() => tryOn(saved, selected), [saved, selected]);
+  // 023 §7 #3: each item chosen counts once a day for "Mặc thử 3 món ở Cửa hàng" (shelf, list or 2D)
+  const pick = (id: string | null) => {
+    setSelected(id);
+    if (id) void useMissionsStore.getState().report({ kind: 'tryOn', itemId: id });
+  };
 
   useEffect(() => {
     void load();
@@ -86,13 +93,13 @@ export function StorePage() {
             items={items}
             selected={selected}
             figure={tried}
-            onPick={setSelected}
+            onPick={pick}
             onFail={() => setHas3d(false)}
           />
         ) : (
           <div className="store-flat" data-booth="2d" data-shelf={items.map((i) => i.id).join(',')}>
             <p className="store-flat__note">{NO_BOOTH_TEXT}</p>
-            <ShelfList items={items} selected={selected} variant="2d" onPick={setSelected} />
+            <ShelfList items={items} selected={selected} variant="2d" onPick={pick} />
           </div>
         )}
         {selected && <ItemDetail key={selected} itemId={selected} picture={!has3d} />}
@@ -112,6 +119,8 @@ function StoreFrame({ balance, children }: { balance: number | null; children: R
   useEffect(() => title.current?.focus(), []);
   return (
     <div className="store" data-screen="S24">
+      {/* 023 REQ-12 */}
+      <MissionNotice />
       {/* V26-42: the shop room around the booth — awning, lamps, plants; decoration only */}
       <div className="store-room" aria-hidden="true">
         <span className="store-room__awning" />

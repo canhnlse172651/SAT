@@ -15,6 +15,7 @@ import { useRunStore } from './run-store';
 import { SimpleRun } from './SimpleRun';
 import { SlowDeviceDialog } from './SlowDeviceDialog';
 import { openStore } from '../store/store-opener';
+import { MissionNotice } from '../missions/MissionNotice';
 import './game.css';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
@@ -30,6 +31,8 @@ export function RunPage() {
   if (!started) return <Navigate to={GAME_PATH} replace />;
   return started.mode === 'simple' ? (
     <div className="run run--simple" data-screen="S23">
+      {/* 023 REQ-12 */}
+      <MissionNotice />
       <SimpleRun key={started.runId} run={started} />
     </div>
   ) : (
@@ -141,6 +144,8 @@ function Run3dPage({ started }: { started: RunStarted }) {
   const ended = frame?.phase === 'ended';
   return (
     <div className="run" data-screen="S23">
+      {/* 023 REQ-12 */}
+      <MissionNotice />
       <Run3d
         engine={engine}
         figure={figure}

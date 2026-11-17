@@ -1,6 +1,7 @@
 import { convCompleteResponseSchema, convProgressSchema } from '@sat/shared';
 import { create } from 'zustand';
 import { apiRequest } from '../../lib/api-client';
+import { useMissionsStore } from '../missions/missions-store';
 import { logEvent } from './events';
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
@@ -60,6 +61,7 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
         );
         retryTimer = null;
         set({ best: { ...get().best, [res.id]: res.best }, save: 'saved' });
+        void useMissionsStore.getState().check(); // 023 AC-12.1
       } catch {
         set({ save: 'retrying' });
         if (attempts === 1 || attempts % 10 === 0)

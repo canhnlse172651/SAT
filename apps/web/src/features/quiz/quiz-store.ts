@@ -15,6 +15,7 @@ import {
   quizStatusSchema,
 } from '@sat/shared';
 import { create } from 'zustand';
+import { useMissionsStore } from '../missions/missions-store';
 import { ApiError, apiRequest } from '../../lib/api-client';
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
@@ -283,6 +284,8 @@ export const useQuizStore = create<QuizState>()((set, get) => {
         const view = await post(roundPath(round, 'answers'), { i: round.i, choice });
         const gradedNow = view.question.graded !== null && view.i === round.i;
         take(view, gradedNow || view.status !== 'active' ? gradedLine(view) : undefined);
+        // 023 AC-12.1: a right answer may complete "Trả lời đúng 5 câu trong AI là triệu phú"
+        if (gradedNow) void useMissionsStore.getState().check();
       } catch (err) {
         // AC-8.3: nothing marked; "Thử lại" resends the same answer
         if (err instanceof ApiError && err.status === 404) throw err;

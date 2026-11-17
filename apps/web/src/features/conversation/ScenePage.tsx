@@ -19,6 +19,7 @@ import { turnOf, useSceneStore } from './scene-store';
 import { loadMandarinVoice, stopSpeech } from './speech';
 import { RESTAURANT_PATH } from './story-text';
 import { useTurnPlayer } from './use-turn-player';
+import { MissionNotice } from '../missions/MissionNotice';
 import './conversation.css';
 
 /**
@@ -153,6 +154,8 @@ export function ScenePage() {
         saved: save,
       })}
     >
+      {/* 023 REQ-12 */}
+      <MissionNotice />
       <header className="conv-bar conv-bar--play">
         <Button variant="ghost" className="conv-bar__back" onClick={back}>
           <Icon name="back" />
