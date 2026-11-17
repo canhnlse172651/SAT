@@ -414,6 +414,26 @@
         "S31"
       ],
       "note": "Tự học / Giải trí (V26-54, V26-55): chỉ dành cho HV, không phụ thuộc lớp; tiến độ riêng tư, GV không xem, không sửa nội dung, không tính vào xếp hạng lớp; không có thưởng xu. Thêm công trình #8 – #15 và dòng menu #7 trên S26 — 019 / 021 sửa câu chữ ở lần đổi spec kế tiếp; phần đóng vai của 014 (S18) bỏ ở lần đổi spec 014 kế tiếp. V26-55: công trình #8 Nhà hàng mở S31 (thí điểm 3D, câu chuyện liên tục lưu theo chặng) — 019 / 017 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
+    },
+    {
+      "id": "023",
+      "name": "Nhiệm vụ hằng ngày",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "017",
+        "018",
+        "019",
+        "020",
+        "022"
+      ],
+      "mvp": true,
+      "summary": "Mỗi ngày (giờ Việt Nam, làm mới lúc 00:00) mỗi HV nhận 3 nhiệm vụ ngẫu nhiên của riêng mình từ kho cố định 11 nhiệm vụ về các hoạt động trong thành phố — 1 Dễ +30 xu, 1 Vừa +40 xu, 1 Khó +50 xu, thuộc 3 hoạt động khác nhau (dạo cầu gỗ / chòi nghỉ mát, mặc thử ở Cửa hàng, Chạy cùng chibi, AI là triệu phú, Nhà hàng, Phố giao tiếp; có \"Vào Nhà hàng và gọi món\" và \"Trả lời đúng 5 câu trong AI là triệu phú\") — và +50 xu khi xong cả 3 (≤ 170 xu / ngày, ngoài giới hạn 300 xu của trò chạy). Trên S26: hộp \"Nhiệm vụ hôm nay\" lần đầu mở bản đồ mỗi ngày, nút tròn \"Nhiệm vụ\" có huy hiệu mở bảng danh sách (tiến độ, \"+{x} xu\", \"Đi tới\" đưa nhân vật tới nơi, \"Nhận thưởng\"), thông báo ngắn khi xong một nhiệm vụ trên màn hình của hoạt động; xu vào ví khi chọn \"Nhận thưởng\", chưa nhận trước 00:00 thì mất; mỗi phần thưởng cộng đúng một lần.",
+      "screens": [
+        "S26"
+      ],
+      "note": "Tự học / Giải trí (V26-56): chỉ dành cho HV, không phụ thuộc lớp; nhiệm vụ, tiến độ và phần thưởng riêng tư, GV không xem, không cấu hình, không tính vào xếp hạng lớp, không hiện trong thành phố trực tuyến. Không có mã màn hình mới (nút, hộp, bảng trên S26). Đếm hoạt động của 017 / 018 / 019 / 022 mà không đổi luật của chúng — 019 / 017 / 020 / 018 / 021 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
     }
   ]
 }
