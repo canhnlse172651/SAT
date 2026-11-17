@@ -2,12 +2,12 @@
 id: 023
 slug: daily-missions
 title: Nhiệm vụ hằng ngày
-status: clarified
+status: tasked
 branch: feat/023-daily-missions
 created: 2026-11-17
 updated: 2026-11-17
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-17
 ---
 
 # Daily Missions (Nhiệm vụ hằng ngày)
