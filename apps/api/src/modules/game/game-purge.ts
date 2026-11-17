@@ -16,6 +16,7 @@ import {
   CONVERSATION_STORY_MODEL,
   type ConversationStoryDoc,
 } from '../conversation/conversation-story.model.js';
+import { DAILY_MISSION_MODEL, type DailyMissionDoc } from '../missions/missions.model.js';
 import { QUIZ_ROUND_MODEL, type QuizRoundDoc } from './quiz.model.js';
 import { GAME_RUN_MODEL, type GameRunDoc } from './runs.model.js';
 import {
@@ -27,7 +28,7 @@ import {
 
 /**
  * 017 AC-11.5, 018 AC-15.5, 021 AC-15.5: a deleted HV's wallet (with owned items and open lucky tickets), ledger, runs,
- * "AI là triệu phú" rounds, lucky results and 022 conversation / story progress go at once
+ * "AI là triệu phú" rounds, lucky results, 022 conversation / story progress and 023 daily missions go at once
  * (called by 003's `onStudentDeleted`).
  */
 @Injectable()
@@ -45,6 +46,7 @@ export class GamePurge {
     private readonly conversation: Model<ConversationProgressDoc>,
     @InjectModel(CONVERSATION_STORY_MODEL)
     private readonly conversationStory: Model<ConversationStoryDoc>,
+    @InjectModel(DAILY_MISSION_MODEL) private readonly missions: Model<DailyMissionDoc>,
   ) {}
 
   /** Idempotent. */
@@ -59,6 +61,7 @@ export class GamePurge {
     await scoped(this.luckyPlayers, workspaceId).deleteMany({ userId: uid });
     await scoped(this.conversation, workspaceId).deleteMany({ userId: uid });
     await scoped(this.conversationStory, workspaceId).deleteMany({ userId: uid });
+    await scoped(this.missions, workspaceId).deleteMany({ userId: uid });
     this.log.log({ action: 'game.purge', result: 'ok' });
   }
 }
