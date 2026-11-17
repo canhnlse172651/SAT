@@ -42,6 +42,10 @@ export interface LuckyRowDoc {
   numbers: number[];
   requests: string[];
 }
+export interface MissionClaimRow {
+  id: string;
+  day: string;
+}
 export interface QuizBetRow {
   requestId: string;
   roundId: string;
@@ -76,13 +80,15 @@ export interface GameWalletDoc {
   quizBets: QuizBetRow[];
   /** 021: the HV's tickets per draw day until the draw settles them. */
   lucky: LuckyRowDoc[];
+  /** 023: claim ids of mission rewards of today and yesterday (a resent claim is a replay, AC-10.1). */
+  missionClaims: MissionClaimRow[];
   version: number;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const sub = { _id: false, id: false } as const;
-/** Ledger kinds: 017 runs and purchases, 018 bets and wins, 021 lucky numbers bought and won. */
+/** Ledger kinds: 017 runs and purchases, 018 bets and wins, 021 lucky numbers bought and won, 023 mission rewards. */
 const TX_KINDS: CoinTxKind[] = [
   'run3d',
   'simple',
@@ -91,6 +97,8 @@ const TX_KINDS: CoinTxKind[] = [
   'quizWin',
   'luckyBuy',
   'luckyWin',
+  'mission',
+  'missionBonus',
 ];
 
 const daySchema = new Schema<DayEarned>(
@@ -148,6 +156,10 @@ const luckyRowSchema = new Schema<LuckyRowDoc>(
   },
   sub,
 );
+const missionClaimSchema = new Schema<MissionClaimRow>(
+  { id: { type: String, required: true }, day: { type: String, required: true } },
+  sub,
+);
 const quizBetSchema = new Schema<QuizBetRow>(
   { roundId: { type: String, required: true }, requestId: { type: String, required: true } },
   sub,
@@ -169,6 +181,7 @@ export const gameWalletSchema = new Schema<GameWalletDoc>(
     quiz: { type: quizOpenSchema, default: null },
     quizBets: { type: [quizBetSchema], default: [] },
     lucky: { type: [luckyRowSchema], default: [] },
+    missionClaims: { type: [missionClaimSchema], default: [] },
     version: versionField,
   },
   { ...baseSchemaOptions, collection: 'game_wallets' },

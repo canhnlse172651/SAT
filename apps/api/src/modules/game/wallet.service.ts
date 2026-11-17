@@ -12,6 +12,7 @@ import {
   applyConversionGifts,
   applyLuckyBuy,
   applyLuckySettle,
+  applyMissionClaim,
   type LuckyBuyResult,
   type LuckySettleResult,
   applyPurchase,
@@ -85,6 +86,7 @@ export function toWalletState(doc: GameWalletDoc): WalletState {
       numbers: [...r.numbers],
       requests: [...r.requests],
     })),
+    missionClaims: (doc.missionClaims ?? []).map((c) => ({ id: c.id, day: c.day })),
   };
 }
 
@@ -103,6 +105,7 @@ export function toChanges(state: WalletState): Record<string, unknown> {
     quiz: state.quiz ?? null,
     quizBets: state.quizBets ?? [],
     lucky: state.lucky ?? [],
+    missionClaims: state.missionClaims ?? [],
   };
 }
 
@@ -425,10 +428,47 @@ export class WalletService {
   }
 
   /** 021: the HV's unsettled tickets per draw day, without creating a wallet (dev checks). */
-  async luckyRowsOf(workspaceId: string, userId: string): Promise<{ day: string; numbers: number[] }[]> {
+  async luckyRowsOf(
+    workspaceId: string,
+    userId: string,
+  ): Promise<{ day: string; numbers: number[] }[]> {
     if (!Types.ObjectId.isValid(userId)) return [];
     const doc = await this.scope(workspaceId).findOne({ userId: new Types.ObjectId(userId) });
     return (doc?.lucky ?? []).map((r) => ({ day: r.day, numbers: [...r.numbers] }));
+  }
+
+  /**
+   * 023 AC-8.1, AC-9.3, AC-10.1, AC-11.2: credit a mission reward once — balance, ledger row and claim id in one
+   * compare-and-set write; a known claim id is a replay. The caller checked the day and that the reward is earned.
+   */
+  async missionClaim(
+    workspaceId: string,
+    userId: string,
+    input: {
+      claimId: string;
+      day: string;
+      kind: 'mission' | 'missionBonus';
+      amount: number;
+      missionId: string | null;
+      at: Date;
+    },
+  ): Promise<{ replayed: boolean; balance: number }> {
+    return this.transact(workspaceId, userId, (state) => {
+      const out = applyMissionClaim(state, { ...input, at: input.at.getTime() });
+      return {
+        state: out.replayed ? null : out.state,
+        result: { replayed: out.replayed, balance: out.state.balance },
+      };
+    });
+  }
+
+  /** 023: the claim ids kept in the wallet (today + yesterday), without running read hooks. */
+  async missionClaims(
+    workspaceId: string,
+    userId: string,
+  ): Promise<{ ids: Set<string>; balance: number }> {
+    const doc = await this.ensure(workspaceId, userId);
+    return { ids: new Set((doc.missionClaims ?? []).map((c) => c.id)), balance: doc.balance };
   }
 
   /** The open round id of the HV (018), without creating a wallet. */
