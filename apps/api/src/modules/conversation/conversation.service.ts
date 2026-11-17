@@ -13,6 +13,7 @@ import { CLOCK, type Clock } from '../../common/ports/index.js';
 import { notFound } from '../../common/tenancy/not-found.js';
 import { scoped } from '../../common/tenancy/scoped.js';
 import { parse } from '../../common/validation/parse.js';
+import { MissionsService } from '../missions/missions.service.js';
 import { CONVERSATION_PROGRESS_MODEL, type ConversationProgressDoc } from './conversation.model.js';
 
 /**
@@ -27,6 +28,7 @@ export class ConversationService {
     @InjectModel(CONVERSATION_PROGRESS_MODEL)
     private readonly progress: Model<ConversationProgressDoc>,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly missions: MissionsService,
   ) {}
 
   /** `GET /api/conversation/progress` — completed situations with their best run (AC-10.4). */
@@ -72,6 +74,8 @@ export class ConversationService {
       .findOne({ userId: filter.userId, situationId })
       .lean<ConversationProgressDoc>();
     this.log.log({ action: 'conversation.complete', situationId, mistakes, result: 'ok' });
+    // 023 AC-3.1: a completed situation of topics 2 – 8 (replays too) counts for the Phố giao tiếp missions
+    await this.missions.record(p.workspaceId, p.userId, { kind: 'situation' });
     return { id: situationId, best: row?.best ?? mistakes };
   }
 

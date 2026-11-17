@@ -32,6 +32,7 @@ import { QUIZ_SAMPLE_WORDS, buildQuizDeck, withoutListening } from './quiz-deck.
 import { QUIZ_ROUND_MODEL, type QuizQuestionRow, type QuizRoundDoc } from './quiz.model.js';
 import { SELF_STUDY_VOCABULARY, type SelfStudyVocabulary } from './vocabulary.port.js';
 import { WalletService, levelOf } from './wallet.service.js';
+import { MissionsService } from '../missions/missions.service.js';
 
 const Q = QUIZ_RULES;
 const SETTLE_JOB = 'quiz.settle';
@@ -203,6 +204,7 @@ export class QuizService implements OnModuleInit {
     @InjectModel(QUIZ_ROUND_MODEL) private readonly rounds: Model<QuizRoundDoc>,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(JOB_SCHEDULER) private readonly jobs: JobScheduler,
+    private readonly missions: MissionsService,
   ) {}
 
   onModuleInit(): void {
@@ -542,6 +544,9 @@ export class QuizService implements OnModuleInit {
       i: req.i,
       result: graded ? (d.questions[req.i]?.result ?? null) : 'ignored',
     });
+    // 023 AC-3.1: each answer the system grades right counts for "Trả lời đúng 5 câu trong AI là triệu phú"
+    if (graded && d.questions[req.i]?.result === 'correct')
+      await this.missions.record(p.workspaceId, p.userId, { kind: 'quizCorrect' });
     return this.view(p, doc, d, now);
   }
 

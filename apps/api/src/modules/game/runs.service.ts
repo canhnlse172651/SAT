@@ -37,6 +37,7 @@ import {
 } from './runs.model.js';
 import { SELF_STUDY_VOCABULARY, type SelfStudyVocabulary } from './vocabulary.port.js';
 import { WalletService, levelOf } from './wallet.service.js';
+import { MissionsService } from '../missions/missions.service.js';
 
 /**
  * 017 runs (REQ-2 … REQ-7): S22's data, run start and run result. Every number comes from the session's own HV
@@ -52,6 +53,7 @@ export class RunsService {
     @Inject(SELF_STUDY_VOCABULARY) private readonly vocabulary: SelfStudyVocabulary,
     @InjectModel(GAME_RUN_MODEL) private readonly runs: Model<GameRunDoc>,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly missions: MissionsService,
   ) {}
 
   /** S22 (AC-2.1, AC-2.2, AC-2.5, AC-7.4, AC-8.1, AC-8.2): wallet summary, the 7 levels, the HV's own figure. */
@@ -333,6 +335,12 @@ export class RunsService {
       )
       .lean<GameRunDoc>();
     if (!ended) return this.ownRun(p, String(run._id)); // another request ended it first
+    // 023 AC-3.1: an accepted, ended run counts for the day's runner missions (once: only the request that ended it)
+    await this.missions.record(p.workspaceId, p.userId, {
+      kind: 'run',
+      answered: result.asked,
+      correct: result.correct,
+    });
     this.log.log({
       action: 'game.run.end',
       runId: String(run._id),
