@@ -132,7 +132,7 @@ export interface CityQa {
   goal: { x: number; z: number } | null;
   pending: ItemId | null;
   /** The "Chỉ đường" destination being walked to (REQ-15), if any. */
-  guide: DestinationId | null;
+  guide: DestinationId | ItemId | null;
   /** How many 3D icons of the "Chỉ đường" menu are drawn (AC-14.7, NFR-10). */
   icons: number;
   /** Per drawn icon, the part of its side the place spans (AC-14.7: ≥ 0.8 across or down). */
@@ -163,6 +163,11 @@ export interface VillageHandle {
    * door on arrival and nothing opens; `'here'` when the chibi already stands there (AC-15.4) and nothing happens.
    */
   guideTo(id: DestinationId): 'walk' | 'here';
+  /**
+   * 023 "Đi tới" (AC-13.1 – AC-13.4): walk to a building's door like "Chỉ đường" — highlighted on the way, turned to the door,
+   * nothing opens; `'here'` when the chibi already stands there.
+   */
+  guideToItem(id: ItemId): 'walk' | 'here';
   /** "Lịch sử xu" (AC-12.9): stop the chibi only when it is walking to a building to open it. */
   cancelPending(): void;
   /** Stop where the chibi is and forget the target and the pending building (AC-12.9). */
@@ -478,7 +483,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       if (b.kind !== 'houses' || b.r.x1 > CORE.x1 || b.r.x0 < CORE.x0) continue;
       if (b.r.z1 > CORE.z1 || b.r.z0 < CORE.z0) continue;
       const z = (b.r.z0 + b.r.z1) / 2;
-      for (let x = b.r.x0 + 2.4; x < b.r.x1 - 2.4; x += 0.2) if (isWalkable(grid, x, z)) return { x, z };
+      for (let x = b.r.x0 + 2.4; x < b.r.x1 - 2.4; x += 0.2)
+        if (isWalkable(grid, x, z)) return { x, z };
     }
     return { x: SPAWN.x, z: SPAWN.z };
   })();
@@ -614,7 +620,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   let walking = false;
   let pending: ItemId | null = null;
   /** The destination chosen in "Chỉ đường" and its building (highlighted while walking, no action — AC-15.1, AC-15.3). */
-  let guided: { id: DestinationId; item: ItemId | null } | null = null;
+  let guided: { id: DestinationId | ItemId; item: ItemId | null } | null = null;
   let goal: { x: number; z: number } | null = null;
   let facing = startPlan ? 0 : 0; // 0 = towards the viewer (+z); at a door: facing the street
   let hover: ItemId | null = null;
@@ -663,7 +669,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   const setGoal = (
     to: { x: number; z: number },
     item: ItemId | null,
-    guide: { id: DestinationId; item: ItemId | null } | null = null,
+    guide: { id: DestinationId | ItemId; item: ItemId | null } | null = null,
   ) => {
     glide = null;
     follow = true;
@@ -1002,7 +1008,12 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   const ring = (x: number, z: number, r: number, y: number, n = 16) =>
     Array.from(
       { length: n },
-      (_, i) => new Vector3(x + Math.cos((i / n) * Math.PI * 2) * r, y, z + Math.sin((i / n) * Math.PI * 2) * r),
+      (_, i) =>
+        new Vector3(
+          x + Math.cos((i / n) * Math.PI * 2) * r,
+          y,
+          z + Math.sin((i / n) * Math.PI * 2) * r,
+        ),
     );
   /** The 8 corners of a building's meshes (its glow ring left out). */
   const buildingCorners = (id: ItemId): Vector3[] => {
@@ -1062,8 +1073,12 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         ];
       default: {
         // "Khu trò chơi": the whole lot — the arched gate with its signboard, the courtyard and the game buildings
-        const lot = [LOT.x0, LOT.x1].flatMap((x) => [LOT.z0, LOT.z1].map((z) => new Vector3(x, 0, z)));
-        const games = options.items.filter((i) => i.kind === 'game' || i.kind === 'soon').flatMap((i) => buildingCorners(i.id));
+        const lot = [LOT.x0, LOT.x1].flatMap((x) =>
+          [LOT.z0, LOT.z1].map((z) => new Vector3(x, 0, z)),
+        );
+        const games = options.items
+          .filter((i) => i.kind === 'game' || i.kind === 'soon')
+          .flatMap((i) => buildingCorners(i.id));
         return [...lot, ...games, new Vector3(LOT_GATE.x, 3.4, LOT_GATE.z)];
       }
     }
@@ -1105,7 +1120,14 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   const drawIcon = (id: DestinationId) => {
     const span = fitIcon(id);
     // only the place (AC-14.7)
-    const hidden: Object3D[] = [player, othersRoot, tokenBody, tokenHead, targetMarker, ...rings.values()];
+    const hidden: Object3D[] = [
+      player,
+      othersRoot,
+      tokenBody,
+      tokenHead,
+      targetMarker,
+      ...rings.values(),
+    ];
     const shown = hidden.map((o) => o.visible);
     for (const o of hidden) o.visible = false;
     // the picture's side in device pixels, rendered at that size (the viewport is in CSS pixels)
@@ -1347,6 +1369,14 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         return 'here';
       const item = isItemId(id) ? id : null;
       setGoal(to, null, { id, item });
+      return 'walk';
+    },
+    guideToItem(id) {
+      const door = ITEM_PLANS[id].door;
+      const to = nearestWalkable(grid, door.x, door.z);
+      if (!walking && Math.hypot(player.position.x - to.x, player.position.z - to.z) < 0.3)
+        return 'here';
+      setGoal(to, null, { id, item: id });
       return 'walk';
     },
     setOthers,

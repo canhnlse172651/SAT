@@ -1,0 +1,395 @@
+/* 023 Nhiệm vụ hằng ngày — the "Nhiệm vụ" button, the daily box, the panel (S26) and the completion notice (S23 – S31). */
+
+/* REQ-4: a 48 px round button at the map's right edge, just under the bar (balance + "Lịch sử xu"); the 3D variant also
+   carries `.village-zoom__btn` (019's water drop, AC-4.2), the 2D one is opaque */
+.missions-button {
+  position: absolute;
+  top: calc(var(--village-bar-bottom, 64px) + var(--sp-2));
+  right: var(--sp-3);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+.missions-button--2d {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raise);
+}
+.missions-button:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.missions-button[aria-expanded='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--primary),
+    var(--shadow-raise);
+}
+.missions-button__tip {
+  position: absolute;
+  right: calc(100% + var(--sp-2));
+  top: 50%;
+  transform: translateY(-50%);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--ink);
+  color: var(--on-dark);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.missions-button:hover .missions-button__tip,
+.missions-button:focus-visible .missions-button__tip {
+  opacity: 1;
+}
+/* the badge: a number of rewards waiting or a dot — with a light ring so it reads on any map colour (NFR-7) */
+.missions-button__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 2px solid var(--surface);
+  border-radius: var(--r-pill);
+  background: var(--st-over);
+  color: var(--on-dark);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.missions-button__badge--dot {
+  min-width: 14px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  top: 0;
+  right: 0;
+}
+
+/* REQ-7: the opaque panel under the button — 360 – 420 px wide, the whole width but 8 px each side on phones; never
+   taller than the map minus 16 px, scrolling inside */
+/* wider than a phone: beside the button column (top-aligned with "Nhiệm vụ"), so the map buttons stay reachable */
+.missions-panel {
+  --panel-top: calc(var(--village-bar-bottom, 64px) + var(--sp-2));
+  position: absolute;
+  top: var(--panel-top);
+  right: calc(var(--sp-3) + 48px + var(--sp-2));
+  z-index: 6;
+  width: clamp(360px, 32vw, 420px);
+  max-height: calc(100% - var(--panel-top) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+/* phones: under the button, the whole width but 8 px each side */
+@media (max-width: 430px) {
+  .missions-panel {
+    --panel-top: calc(var(--village-bar-bottom, 64px) + var(--sp-2) + 48px + var(--sp-2));
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}
+.missions-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.missions-panel__title,
+.missions-box__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+.missions-panel__title:focus,
+.missions-box__title:focus {
+  outline: none;
+}
+.missions-panel__title:focus-visible,
+.missions-box__title:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+.missions-panel__date,
+.missions-box__date {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.missions-panel__close {
+  min-height: 44px;
+  min-width: 44px;
+}
+.missions-panel__line {
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.missions-panel__line--ok {
+  background: var(--st-done-bg);
+  color: var(--text);
+}
+.missions-panel__line--error {
+  background: var(--st-over-bg);
+  color: var(--text);
+}
+.missions-panel__error,
+.missions-panel__loading {
+  margin: var(--sp-3) 0 0;
+}
+.missions-panel__error p {
+  margin: 0 0 var(--sp-2);
+}
+.missions-list {
+  display: grid;
+  gap: 6px;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mission-row {
+  padding: 6px var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.mission-row[data-state='done'] {
+  border-color: var(--st-done);
+  background: var(--st-done-bg);
+}
+.mission-row[data-state='claimed'] {
+  background: var(--surface-2);
+}
+.mission-row--bonus {
+  border-style: dashed;
+}
+.mission-row__top,
+.mission-row__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.mission-row__foot {
+  margin-top: 2px;
+}
+.mission-row__foot .btn {
+  min-height: 44px;
+}
+.mission-row--bonus .mission-row__foot {
+  justify-content: flex-end;
+}
+.mission-row__foot[hidden] {
+  display: none;
+}
+.mission-row__tier {
+  padding: 1px var(--sp-2);
+  border: 1px solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+.mission-row__tier--easy {
+  color: var(--st-done);
+}
+.mission-row__tier--medium {
+  color: var(--st-pending);
+}
+.mission-row__tier--hard {
+  color: var(--st-over);
+}
+.mission-row__xu {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mission-row__name {
+  flex: 1;
+  margin: 0;
+  font-weight: 700;
+}
+.mission-row__desc {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.mission-row__bar {
+  flex: 1;
+  min-width: 48px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.mission-row__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width var(--dur-2, 200ms) var(--ease, ease);
+}
+.mission-row__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+/* the state is a word, never only a colour (AC-6.2) */
+.mission-row__state {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.mission-row__state--done {
+  color: var(--st-done);
+}
+.mission-row__state--claimed {
+  color: var(--text-2);
+}
+.missions-panel__refresh,
+.missions-panel__note {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+/* REQ-5: the daily box — opaque, centred over the map */
+.missions-box__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-3);
+  background: var(--scrim);
+}
+.missions-box {
+  width: min(440px, 100%);
+  max-height: calc(100% - 2 * var(--sp-3));
+  overflow-y: auto;
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+}
+.missions-box__line {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-sm);
+}
+.missions-box__list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.missions-box__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2px var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.missions-box__name {
+  font-weight: 600;
+}
+.missions-box__xu {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.missions-box__count {
+  grid-column: 2 / -1;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.missions-box__bonus {
+  margin: var(--sp-3) 0 0;
+  font-weight: 700;
+}
+.missions-box__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+.missions-box__actions .btn {
+  min-height: 44px;
+}
+
+/* REQ-12: the completion notice at the top edge, above the screen, never taking the focus */
+.mission-notice-slot {
+  position: fixed;
+  top: var(--sp-2);
+  left: 50%;
+  z-index: 60;
+  width: min(520px, calc(100vw - 16px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mission-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--ink);
+  color: var(--on-dark);
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
+  animation: mission-notice-in var(--dur-2, 200ms) var(--ease, ease);
+}
+.mission-notice__text {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.mission-notice__close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--on-dark);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@keyframes mission-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* AC-15.4: no motion when the device asks for less */
+@media (prefers-reduced-motion: reduce) {
+  .mission-notice,
+  .mission-row__bar > span,
+  .missions-button__tip {
+    animation: none;
+    transition: none;
+  }
+}
+/* AC-15.5: the 3D button turns opaque like 019's drops (their rule covers `.village-zoom__btn`) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .missions-button--3d {
+    background-color: var(--glass-solid);
+  }
+}

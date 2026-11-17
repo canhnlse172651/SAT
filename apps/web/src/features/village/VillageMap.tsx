@@ -51,6 +51,7 @@ export function VillageMap({
   onWalk,
   onOthers,
   onOtherTap,
+  onGuideOpen,
 }: {
   playing: boolean;
   /** The loading screen is up: taps are ignored (AC-7.3). */
@@ -73,6 +74,8 @@ export function VillageMap({
   onOthers?: (view: OthersView) => void;
   /** 020 AC-3.1: a tap on another HV opens their card (the own chibi does not walk). */
   onOtherTap?: (id: string) => void;
+  /** 023 AC-7.4: "Chỉ đường" opening closes the missions panel. */
+  onGuideOpen?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -318,6 +321,7 @@ export function VillageMap({
     }
     guideOpenRef.current = true;
     setGuideOpen(true);
+    onGuideOpen?.();
   };
   const choose = (d: Destination) => {
     closeGuide(true);
@@ -504,7 +508,11 @@ export function VillageMap({
               className={`village-label village-label--${item.kind}`}
               data-item={item.id}
               data-store-opener={item.kind === 'store' ? 'village' : undefined}
-              aria-label={itemLabel(item, playing, item.topic ? topicBadge(item.topic, best, story) : undefined)}
+              aria-label={itemLabel(
+                item,
+                playing,
+                item.topic ? topicBadge(item.topic, best, story) : undefined,
+              )}
               onClick={(e) => {
                 if (live.current.busy) return;
                 // a press that ended a drag or closed "Chỉ đường" is not a click; a key press never is either

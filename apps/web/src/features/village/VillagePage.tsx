@@ -24,6 +24,8 @@ import { useProgressStore } from '../conversation/progress-store';
 import { RESTAURANT_PATH } from '../conversation/story-text';
 import { useStoryStore } from '../conversation/story-store';
 import { LUCKY_PATH } from '../lucky/lucky-text';
+import { MissionsLayer } from '../missions/MissionsLayer';
+import { useMissionsStore } from '../missions/missions-store';
 import { openStore } from '../store/store-opener';
 import type { VillageHandle } from './city-scene';
 import { LoadingOverlay } from './LoadingOverlay';
@@ -67,6 +69,8 @@ export function VillagePage() {
   const [halt, setHalt] = useState(0);
   // 020: an invitation box is a dialog over the map — the "Chỉ đường" panel closes for it (019 AC-14.6)
   const invited = useCityStore((s) => s.incoming !== null);
+  // 023 AC-7.3: the missions panel closes "Chỉ đường" (and "Chỉ đường" closes the panel, AC-7.4)
+  const missionsOpen = useMissionsStore((s) => s.open);
   // 020: the online city layer over the map (other HVs, chat) — it draws through the scene handle
   const [scene, setScene] = useState<VillageHandle | null>(null);
   const [citySlot, setCitySlot] = useState<HTMLElement | null>(null);
@@ -209,7 +213,7 @@ export function VillagePage() {
           focusItem={focusItem}
           figure={figure}
           halt={halt}
-          dialogOpen={history || invited}
+          dialogOpen={history || invited || missionsOpen}
           insets={insets}
           onSelect={onSelect}
           onFail={() => setHas3d(false)}
@@ -218,6 +222,7 @@ export function VillagePage() {
           onWalk={(to) => cityBridge.current?.walk?.(to)}
           onOthers={(view) => cityBridge.current?.others?.(view)}
           onOtherTap={(id) => cityBridge.current?.otherTap?.(id)}
+          onGuideOpen={() => useMissionsStore.getState().setOpen(false)}
         />
       ) : null}
       <header ref={bar} className="village-bar">
@@ -256,6 +261,13 @@ export function VillagePage() {
           </Button>
         </div>
       </header>
+      {/* 023: right after the bar — "Nhiệm vụ" is the next Tab stop after "Lịch sử xu" (AC-15.1) */}
+      <MissionsLayer
+        mode={has3d ? '3d' : '2d'}
+        scene={has3d ? scene : null}
+        historyOpen={history}
+        active={loading === null}
+      />
       {!has3d && (
         <VillageGrid
           playing={playing === true}
