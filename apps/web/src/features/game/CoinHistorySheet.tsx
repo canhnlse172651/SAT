@@ -6,6 +6,8 @@ import {
   formatVnTime,
   itemName,
   LUCKY_RULES,
+  MISSION_TEXT,
+  missionDef,
 } from '@sat/shared';
 import { useEffect } from 'react';
 import { BottomSheet, ErrorState, Skeleton } from '../../components';
@@ -23,6 +25,10 @@ function labelOf(t: CoinTransactionDto): string {
   // 021 AC-13.1: the count is the amount over the price (100 xu) or the payout (1.000 xu) of one number
   if (t.kind === 'luckyBuy') return `Mua số may mắn (${Math.abs(t.amount) / LUCKY_RULES.price} số)`;
   if (t.kind === 'luckyWin') return `Trúng số may mắn (${t.amount / LUCKY_RULES.payout} số)`;
+  // 023 AC-11.1: "Nhiệm vụ hằng ngày: {tên nhiệm vụ}", "Thưởng hoàn thành 3 nhiệm vụ"
+  if (t.kind === 'mission')
+    return MISSION_TEXT.historyMission(missionDef(t.itemId ?? '')?.name ?? '');
+  if (t.kind === 'missionBonus') return MISSION_TEXT.historyBonus;
   return `Mua ${t.itemId ? itemName(t.itemId) : ''}`.trim();
 }
 
