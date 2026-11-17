@@ -44,10 +44,19 @@ testing/e2e/TC-###.spec.ts, tiêu đề chứa "023:AC-n.m".
   /api/missions/events {"kind":"tryOn","itemId":"<mã món>"}`.
 - **Trên S26 (`/giai-tri`):** nút có tên bắt đầu bằng "Nhiệm vụ" (`.missions-button`, huy hiệu `.missions-button__badge`
   với `data-badge` = số hoặc `dot`); hộp `role=dialog` tên "Nhiệm vụ hôm nay"; bảng `role=dialog` tên "Nhiệm vụ hằng ngày",
-  mỗi dòng `[data-mission="<mã>"][data-state="doing|done|claimed"]`, dòng thưởng `[data-mission="bonus"]`; thông báo hoàn
-  thành `.mission-notice` (`role=status`). Hộp "Quy tắc trò chuyện" của 020 hiện ở lần mở S26 đầu tiên của tài khoản —
-  chọn "Tôi đã hiểu" trước (trừ TC kiểm tra thứ tự hộp). Bản 2D: chặn WebGL bằng init script (như 019 / 022).
-- **Vị trí nhân vật (3D):** `window.__village.qa()` có toạ độ nhân vật; "Chỉ đường" → "Hồ và cầu gỗ" là cách đi nhanh tới cầu.
+  mỗi dòng `[data-mission="<mã>"][data-state="doing|done|claimed"]` (tên đọc được = "{độ khó}, {tên}, {a} trên {b}, cộng
+  {x} xu, {trạng thái}"), dòng thưởng `[data-mission="bonus"][data-state="locked|done|claimed"]`; dòng kết quả nhận thưởng
+  `.missions-panel__line`; thông báo hoàn thành `.mission-notice__text` trong vùng `role=status` (nút "Đóng" không nhận Tab).
+  Hộp "Quy tắc trò chuyện" của 020 hiện ở lần mở S26 đầu tiên của tài khoản — chọn "Tôi đã hiểu" trước (trừ TC kiểm tra thứ
+  tự hộp; hộp nhiệm vụ chờ tối đa 4 giây cho 020 trả lời có cần hộp quy tắc không). Bản 2D: chặn WebGL bằng init script (như
+  019 / 022): nút "Nhiệm vụ" nền đục, "Bạn đã tới …" là `.village-soon` (`role=status`).
+- **Vị trí bảng:** cửa sổ rộng hơn 430 px: bảng ở bên trái cột nút tròn (cạnh trên ngang nút "Nhiệm vụ") nên "Chỉ đường",
+  phóng to / thu nhỏ vẫn bấm được; từ 430 px trở xuống: dưới nút, toàn chiều ngang trừ 8 px — che cột nút tròn, nên TC-041
+  bước "Chỉ đường" chạy ở 1280 × 800.
+- **Trạng thái bản đồ (3D):** `[data-village]` (JSON) có `guide` (điểm / công trình đang được dẫn tới, ví dụ `bridge`,
+  `conv1`), `goal` (đích đang đi, `null` khi đứng yên). "Chỉ đường" → "Hồ và cầu gỗ" là cách đi nhanh tới cầu. Mã phần
+  thưởng gồm cả mã nhiệm vụ: đặt lại nhiệm vụ khác cho cùng ô trong ngày (`/api/dev/missions`) thì ô đó lại "Đang làm";
+  thưởng hoàn thành của ngày chỉ nhận một lần — TC cần nhận thưởng hoàn thành dùng HV mới.
 
 ## Danh sách test case
 
