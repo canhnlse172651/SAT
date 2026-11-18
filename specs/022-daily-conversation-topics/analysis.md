@@ -31,3 +31,16 @@ Mode: lean — automated coverage check only
   S30 paths of Nhà hàng redirect to it (AC-14.2).
 
 **Verdict:** PASS
+
+## V26-57 re-plan (2026-11-18)
+
+Mode: lean — automated coverage check only
+
+- `node .sdd/scripts/sdd.mjs check 022` → 0 errors (run after the plan / tasks / test-cases update, see below).
+- tasks.md: T028 – T033 added; AC-22.1 – 22.6, AC-23.1 – 23.8, AC-24.1 – 24.4 and the amended AC-2.1 – 2.6, 2.8 each
+  appear in a V26-57 task (T028 – T032); the 116 ACs of V26-55 keep their tasks T001 – T027.
+- test-cases.md: 174 TC (166 E2E / API, 8 manual); every one of the 134 ACs has ≥ 1 E2E or API case — the 18 new ACs in
+  TC-146 – TC-167, the amended AC-2.1 – 2.8 in the updated TC-007 – TC-014 (+ TC-146 – TC-148); NFR-9, NFR-10 updated,
+  NFR-15 – NFR-17 in TC-168 – TC-173 (checked by grep over the `- AC-` lines of spec.md).
+
+**Verdict:** PASS

@@ -63,6 +63,33 @@ mistakes }] }, lastRunId?, version }` (unique ws + user + story). Old `conversat
 are ignored (dev data only, spec §7). **Dependency.** `three` (approved, lazy-loaded) now also draws S31; no new package.
 **Budget.** S31 chunk ≤ 800 KB gzip beyond S26 (three + chibi shared, NFR-11) — checked from the build report.
 
+## V26-57 — Diện mạo công trình chủ đề, ngoại ô "Sân bay" / "Ga tàu" (REQ-22 – REQ-24; amended REQ-2, NFR-9, NFR-10)
+
+**Shape.** No backend change; no new screen, route or dependency. The map model in `@sat/shared` `city.ts` grows **south**:
+the old south forest edge becomes the **barrier forest** (`BARRIER`, ≥ 4 m deep, a blocker except the road corridor
+|x| ≤ STREET_HALF), `MAP.z1` moves to the outskirts' far edge (the outer forest belt and the zoom / pan rules of 019
+follow `MAP` unchanged), the outskirts hold an E–W **forecourt road** right behind the barrier with the two complexes
+either side of the N–S "Đường ra ngoại ô": **station** (west: building, platform with canopy east of two N–S tracks that run
+into both forests, parked train, signals, level crossing where the road's west branch crosses the tracks to a small car
+park) and **airport** (east: terminal, tower, fenced airside with apron + parked plane, taxiway, E–W runway ≥ 24 × 3 m).
+Fronts face +z like every building (camera azimuth ± 45°, elevation 55°), so both doors lie on the road's north sidewalk
+at x ≈ ± 9.95 (≥ 12 m apart); plaza → forest exit ≈ 56.5 units + ≈ 11 → ≈ 14.6 s at `WALK_SPEED` — a shared test asserts
+10 – 15 s for both and ≤ 1.2 × the shortest route (AC-23.6). `CITY_ITEM_IDS`: `conv1` – `conv7` + `airport` + `station`
+(`conv8` gone), `DESTINATION_IDS` + `airport`, `station` (door points). Blockers: runway, taxiway, apron, tracks (two rects
+each side of the crossing gap), platform, plane, train, signals, fences, tower, outskirts trees; the forecourts, road
+branches, grass and the crossing stay walkable.
+
+| REQ | Shared (`packages/shared/src/city.ts`, test-first in `city.test.ts`) | Web (`features/village/…` unless noted) |
+|-----|------|------|
+| REQ-2 (amended) | 7 street plans re-sized per place (restaurant 3.2 / hotel 2.6 / supermarket 3.6 / milk tea 2.0 / transport 3.0 / hospital 2.9 / bank + post 5.6 wide, depth up to 4.2 so terrace, stalls, taxi, ambulance, ATM and mailbox stay inside the plan rect = blocker + pickable); `airport` / `station` plans | `village-items.ts` items #15 "Sân bay", #16 "Ga tàu" (kind `topic`, topic `ga-tau-san-bay`, same description), `ItemId` union; `VillageGrid.tsx` one SVG per place (AC-22.6); `TopicPage.tsx` return door of topic 8 = the item that opened it, "Sân bay" by direct link (AC-2.5); NFR-10: `convEventSchema` + `topicOpen { topicId, source }` logged from S29 (`packages/shared/src/conversation/index.ts`, test-first) |
+| REQ-22 | — | `city-art.ts`: a builder per topic following the §7 checklist, returning `ItemArt.features` (the checklist keys drawn) for QA; parts drawn inside the item group so `pick()` / the ring / `onArrive` treat them as the building (AC-22.4); `Animated` kinds `swing` (lanterns), `revolve` (hotel door), `flag`, `flutter` (striped awnings), `spin` (milk-tea cup) — `city-scene.ts` animates them only while `moving`, `stillPose()` resets them (AC-22.5) |
+| REQ-23 | `BARRIER`, `OUTSKIRTS`, `OUT_ROAD` (N–S + E–W + west branch), `RUNWAY`, `TAXIWAY`, `APRON`, `TRACKS`, `PLATFORM`, `CROSSING`, `AIRSIDE_FENCE`, `OUT_TREES`; `onWalkSurface` / `buildWalkGrid` unchanged in shape (new blockers only) | `city-town.ts` `outskirts()`: barrier trees, roads with sidewalks, grass, tracks + sleepers, runway markings + edge lights, fence, crossing signs; `city-art.ts` `buildAirport` (terminal, tower, plane on a slow fixed loop over apron + taxiway only — `Animated` kind `plane` with its path) and `buildStation` (station with clock + 火车站, platform canopy, train, signals, barriers open); `groundHeight` 0 in the outskirts; QA: `qa().plane` position, `qa().features`, `qa().doors` |
+| REQ-24 | `destinationPoint('airport' \| 'station')` = doors | `DESTINATIONS` rows #8 "Sân bay", #9 "Ga tàu"; `city-scene.ts` `iconPoints` (terminal + apron / plane; station + platform + train); `village.css` menu rows 44 px / 2 px bands so 9 rows ≤ 448 px (70 % of 640) and ≥ 5 rows show at 360 px tall; `GUIDE_HEIGHT` updated |
+| NFR-15 – NFR-17 | — | art stays procedural (0 model files); the outskirts statics are batched with the town; one transform per frame for the plane; the build report gives the S26 chunk delta (≤ 400 KB gzip) |
+
+**Impacts kept out (§10):** 019 / 020 / 021 / 023 specs untouched; 020's server path finder and 023's "Đi tới" use the
+shared grid and ids, so they follow automatically (023's street target stays the arch).
+
 ## Constitution Check
 
 - I Spec is truth: every REQ maps to ACs; the signboard reading above is the only interpretation.
