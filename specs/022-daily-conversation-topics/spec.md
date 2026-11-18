@@ -2,13 +2,13 @@
 id: 022
 slug: daily-conversation-topics
 title: Giao tiếp hằng ngày theo chủ đề
-status: implementing
+status: approved
 branch: feat/022-daily-conversation-topics
 created: 2026-11-11
-updated: 2026-11-12
+updated: 2026-11-18
 approved_by: canh
-approved_at: 2026-11-12
-reopened_reason: V26-55: 3D restaurant interior pilot, continuous story with speech bubbles
+approved_at: 2026-11-18
+reopened_reason: V26-57 spec change: redesigned topic buildings, airport + train station in the outskirts
 ---
 
 # Daily Conversation Topics (Giao tiếp hằng ngày theo chủ đề)
@@ -30,6 +30,24 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Cập nhật 2026-11-18 (V26-57 — các nơi chốn trông như thật, sân bay và ga tàu ở ngoại ô, theo chủ dự án):** chủ dự án
+> (canh) yêu cầu, nguyên văn: «hiện tại các mô hình 3D chỉ là các tòa nhà , giờ tôi muốn thiết kế lại cho giống một nhà
+> hàng . và sân bay thì sẽ là đem ra ngoại ô có đường băng và nhà ga cho hành khách , còn nhà ga tàu lửa cũng vậy , đem ra
+> ngài ô và làm cho giống một nhà gà có đường ray này kia ,». Bốn câu trả lời của chủ dự án (2026-11-18): (1) **sân bay và
+> ga tàu là hai nơi riêng ở ngoại ô, cùng một chủ đề** "Ga tàu & sân bay" — cả hai mở cùng S29, cùng 3 tình huống, không
+> thêm kịch bản; (2) **thiết kế lại cả 7 tòa nhà chủ đề** của Phố giao tiếp cho giống nơi chốn thật (nhà hàng có bàn ngoài
+> hiên, mái hiên, bảng thực đơn; khách sạn nhiều tầng, cửa xoay, mái che; siêu thị và sạp chợ; quán trà sữa / cà phê; bệnh
+> viện và nhà thuốc có chữ thập; ngân hàng và bưu điện); (3) **bản đồ mở rộng**: một con đường xuyên qua dải rừng ra ngoại
+> ô, nhân vật đi bộ tới đó như mọi nơi (khoảng 10 – 15 giây); (4) menu "Chỉ đường" thêm 2 dòng **"Sân bay"** và **"Ga
+> tàu"** (7 → 9 dòng). Phố giao tiếp còn 7 công trình chủ đề (#8 – #14, chủ đề 1 – 7) với diện mạo mới; chủ đề 8 thành hai
+> công trình ở ngoại ô — **#15 "Sân bay"** (đường băng có vạch và đèn, máy bay đỗ, sân đỗ, đài kiểm soát, nhà ga hành
+> khách) và **#16 "Ga tàu"** (nhà ga có đồng hồ, sân ga có mái che, ≥ 2 đường ray trên tà vẹt, đoàn tàu đỗ, đèn tín hiệu,
+> chỗ chắn tàu) —, mỗi nơi có tên lơ lửng riêng kèm cùng nhãn "{x}/3" của chủ đề 8; "Quay lại" từ S29 về đúng cửa đã vào.
+> Nội dung, S29 / S30 / S31, tiến độ, riêng tư, không xu và nhiệm vụ 023 không đổi; không có màn hình mới. Sửa §1 – §4
+> (US-6, US-7; mới US-12, US-13); sửa AC-2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.8; mới REQ-22 – REQ-24 (AC-22.1 – 22.6, AC-23.1 –
+> 23.8, AC-24.1 – 24.4); sửa NFR-9, NFR-10, mới NFR-15 – NFR-17; §7 – §12 cập nhật. Không đánh số lại, không AC nào bị bỏ.
+> Giả định ở §12 Session 2026-11-18 (V26-57).
 
 > **Cập nhật 2026-11-12 (V26-55 — thí điểm nhà hàng 3D với câu chuyện liên tục, theo chủ dự án):** chủ dự án (canh)
 > yêu cầu, nguyên văn: «hiện tại khi vào nhà hàng thì mô phỏng map 3D như đang trong nhà hàng thực thục tương tác với nhân
@@ -64,8 +82,9 @@ gọi món, thanh toán ..., bạn sáng tạo bổ sung thêm kịch bản; t�
 viên học được giao tiếp theo chủ để daily».
 
 Module 022 định nghĩa **Giao tiếp hằng ngày** trong khu Tự học / Giải trí (chỉ HV, không phụ thuộc lớp). Trên bản đồ
-thành phố S26 (019) có thêm **"Phố giao tiếp"**: một con phố với **8 tòa nhà chủ đề** — Nhà hàng, Khách sạn, Siêu thị &
-chợ, Trà sữa & cà phê, Đi lại & hỏi đường, Bệnh viện & nhà thuốc, Ngân hàng & bưu điện, Ga tàu & sân bay. Chạm một tòa
+thành phố S26 (019) có thêm **"Phố giao tiếp"**: một con phố với **7 tòa nhà chủ đề** — Nhà hàng, Khách sạn, Siêu thị &
+chợ, Trà sữa & cà phê, Đi lại & hỏi đường, Bệnh viện & nhà thuốc, Ngân hàng & bưu điện —, còn chủ đề thứ 8 **Ga tàu & sân
+bay** có hai nơi ở ngoại ô của bản đồ: **sân bay** và **ga tàu** (V26-57; trước đó là tòa nhà thứ 8 trên phố). Chạm một tòa
 nhà thì nhân vật của HV đi tới cửa rồi mở màn hình chủ đề **S29** với **3 tình huống**, mỗi tình huống là một chuỗi
 hoạt động thật (ví dụ Nhà hàng: gọi món; gọi thêm và đổi món; thanh toán), cấp **HSK 1 – 3**. Chọn một tình huống mở
 màn hình **S30**: một cảnh 2D của nơi chốn với nhân vật chibi của HV (011) và nhân vật kia (phục vụ, lễ tân, tài xế…).
@@ -84,6 +103,15 @@ chuyện với {vai}") thì nhân vật của mình đi tới đó; câu thoại
 món → gọi thêm và đổi món → trò chuyện với đầu bếp → thanh toán → ra về —, lưu theo chặng để lần sau học tiếp, "Tổng kết"
 ở cuối câu chuyện. 7 chủ đề còn lại vẫn dùng S29 / S30 cho tới khi chủ dự án duyệt thí điểm.
 
+**Nơi chốn như thật và ngoại ô (V26-57, 2026-11-18).** Chủ dự án thấy các công trình chủ đề "chỉ là các tòa nhà". 7 tòa
+nhà của Phố giao tiếp được **thiết kế lại cho giống nơi chốn thật** — nhà hàng có mái hiên, đèn lồng, bàn ghế ngoài hiên
+và bảng thực đơn; khách sạn cao nhiều tầng có mái che và cửa xoay; siêu thị mặt kính cạnh các sạp chợ; quán trà sữa có
+cốc trà sữa lớn trên mái; trạm taxi và lối xuống tàu điện ngầm; bệnh viện có chữ thập đỏ và nhà thuốc; ngân hàng có hàng
+cột cạnh bưu điện —, giữ nguyên chỗ, cửa, tên và nhãn tiến độ. **Bản đồ mở rộng ra ngoại ô**: một con đường xuyên qua dải
+rừng dẫn tới **sân bay** (đường băng, máy bay đỗ, đài kiểm soát, nhà ga hành khách) và **ga tàu** (nhà ga, sân ga có mái
+che, đường ray, đoàn tàu đỗ, chỗ chắn tàu); nhân vật của HV đi bộ ra đó trong 10 – 15 giây. Cả hai nơi mở cùng chủ đề "Ga
+tàu & sân bay" (S29), và menu "Chỉ đường" có thêm hai dòng "Sân bay", "Ga tàu". Nội dung học không đổi.
+
 ## 2. Goals & Success Metrics
 
 | Goal | Metric | Target |
@@ -100,6 +128,9 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
 | Nghe được trên thiết bị thật | Tỷ lệ lần mở S30 hoặc S31 trên thiết bị có giọng đọc tiếng Trung Phổ thông, báo cáo hằng tuần 8 tuần đầu | báo cáo 8/8 tuần; dưới 70% trên điện thoại thì người duyệt cân nhắc âm thanh thu sẵn (§9) |
 | Nội dung đúng | Số lỗi chữ Hán, pinyin, nghĩa hay cấp HSK còn lại trong 21 tình huống của chủ đề 2 – 8 và 5 chặng (kể cả đoạn nối) của câu chuyện Nhà hàng sau lượt sửa cuối trước phát hành | 0 (NFR-4) |
 | Riêng tư | Số trường tiến độ của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-7) |
+| Nhận ra nơi chốn (V26-57) | Kiểm thử khả dụng 10 HV: xem ảnh chụp S26 ở mức phóng to 50 % của từng nơi trong 9 nơi (7 công trình của Phố giao tiếp, "Sân bay", "Ga tàu") với tên lơ lửng đã ẩn, rồi nói đó là nơi nào | ≥ 8/10 HV nói đúng ở mỗi nơi |
+| Tìm được ngoại ô (V26-57) | Kiểm thử khả dụng 10 HV trên điện thoại: từ quảng trường đưa nhân vật tới cửa "Sân bay" rồi tới cửa "Ga tàu" không cần giúp | ≥ 8/10 HV, mỗi người ≤ 90 giây cho cả hai |
+| Ngoại ô được dùng (V26-57) | Tỷ lệ lần mở S29 của "Ga tàu & sân bay" bắt đầu bằng việc chạm "Sân bay" hay "Ga tàu" trên bản đồ 3D (không phải mục danh sách, thẻ 2D hay đường dẫn), báo cáo hằng tuần 8 tuần đầu (NFR-10) | báo cáo 8/8 tuần; ≥ 50% |
 
 ## 3. Actors & Context
 
@@ -118,7 +149,8 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
 - **Module 019** — sở hữu S26 (bản đồ, công trình, tên lơ lửng, nhân vật đi bộ, danh sách tương đương, bản 2D, menu
   "Chỉ đường"); 022 thêm Phố giao tiếp, 8 công trình chủ đề và một dòng menu theo REQ-2 (tác động lên câu chữ của 019 ở
   §10). Trong phòng ăn của S31, 022 dùng lại cách đi bộ của 019 (dấu đích, lộ trình tránh vật cản, giảm chuyển động) theo
-  REQ-16 và REQ-21. **Module 021** sở hữu dòng menu thứ 6 "Số may mắn". **Module 011** sở hữu nhân vật chibi của HV; các
+  REQ-16 và REQ-21. Từ V26-57, 022 còn đổi diện mạo 7 công trình chủ đề, mở rộng bản đồ ra **ngoại ô** (con đường xuyên
+  rừng, "Sân bay", "Ga tàu") và thêm 2 dòng menu theo REQ-22 – REQ-24 (tác động lên câu chữ của 019 ở §10). **Module 021** sở hữu dòng menu thứ 6 "Số may mắn". **Module 011** sở hữu nhân vật chibi của HV; các
   nhân vật của nhà hàng (phục vụ, đầu bếp, thu ngân, bạn đi cùng, khách khác) là nhân vật chibi cố định cùng phong cách,
   do 022 định nghĩa (REQ-15).
 
@@ -159,14 +191,18 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
     có gì về Giao tiếp hằng ngày.
 - US-6 (P1): Là HV HSK 1 – 3, tôi muốn có nhiều nơi chốn đời sống với tình huống hợp cấp của tôi.
   - Why this priority: chủ dự án muốn "nhiều chủ đề, sáng tạo thêm kịch bản"; một chủ đề không đủ thói quen học.
-  - Independent test: lần lượt mở 8 tòa nhà → 7 tòa nhà của chủ đề 2 – 8 mở S29 với đúng 3 tình huống có tên, cấp, vai
-    và mục tiêu của §7; tòa nhà "Nhà hàng" mở S31 với câu chuyện 5 chặng của §7; mỗi chủ đề có ít nhất một tình huống hoặc
-    chặng HSK 1 hoặc HSK 2.
-- US-7 (P2): Là HV, tôi muốn tìm Phố giao tiếp nhanh bằng "Chỉ đường" hoặc danh sách.
-  - Why this priority: tiện; chạm tòa nhà trên bản đồ (US-1) đã đủ để vào.
-  - Independent test: S26 → "Chỉ đường" → menu 7 dòng, dòng cuối "Phố giao tiếp" → nhân vật đi tới biển hiệu "Phố giao
-    tiếp", không mở gì; danh sách tương đương / bản 2D có 8 mục chủ đề — 7 mục kèm "{x}/3", mục "Nhà hàng" kèm "Chưa học",
-    "Đang học {k}/5" hoặc "Đã hoàn thành" —, chọn một mục mở ngay S29 (S31 với "Nhà hàng").
+  - Independent test (V26-57: 7 tòa nhà trên Phố giao tiếp + 2 nơi ở ngoại ô): lần lượt mở 9 công trình chủ đề → 6 tòa
+    nhà của chủ đề 2 – 7 và cả "Sân bay" lẫn "Ga tàu" mở S29 với đúng 3 tình huống có tên, cấp, vai và mục tiêu của §7 —
+    "Sân bay" và "Ga tàu" mở cùng một S29 "Ga tàu & sân bay" —; tòa nhà "Nhà hàng" mở S31 với câu chuyện 5 chặng của §7; mỗi
+    chủ đề có ít nhất một tình huống hoặc chặng HSK 1 hoặc HSK 2.
+- US-7 (P2): Là HV, tôi muốn tìm Phố giao tiếp, sân bay và ga tàu nhanh bằng "Chỉ đường" hoặc danh sách.
+  - Why this priority: tiện; chạm tòa nhà trên bản đồ (US-1, US-13) đã đủ để vào.
+  - Independent test (V26-57: 9 dòng, 9 mục): S26 → "Chỉ đường" → menu 9 dòng, dòng 7 "Phố giao tiếp" → nhân vật đi tới
+    biển hiệu "Phố giao tiếp", không mở gì; "Chỉ đường" → dòng 8 "Sân bay" → nhân vật đi theo con đường xuyên rừng tới cửa
+    nhà ga hành khách, quay về phía cửa, không mở gì; dòng 9 "Ga tàu" tương tự với cửa nhà ga tàu; danh sách tương đương /
+    bản 2D có 9 mục chủ đề — 6 mục kèm "{x}/3", mục "Nhà hàng" kèm "Chưa học", "Đang học {k}/5" hoặc "Đã hoàn thành", hai
+    mục "Sân bay" và "Ga tàu" cùng kèm "{x}/3" của chủ đề Ga tàu & sân bay —, chọn một mục mở ngay S29 (S31 với "Nhà
+    hàng").
 - US-8 (P2): Là HV dùng bàn phím hay trình đọc màn hình, tôi muốn học trọn một tình huống mà không cần chuột.
   - Why this priority: không loại HV nào khỏi tính năng.
   - Independent test: chỉ dùng bàn phím + trình đọc màn hình trên S30: câu của lễ tân được thông báo kèm tên vai, tiêu
@@ -206,6 +242,29 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
     tới Phục vụ…", "Đã tới Cửa vào.", câu của phục vụ được đọc kèm tên vai, phím 1 – 3 chọn phương án, "Đã xong chặng 1/5:
     Vào quán và gọi món" được đọc, tiêu điểm về "Nói chuyện với Phục vụ"; thiết bị bật giảm chuyển động → nhân vật tới
     nơi ngay, không có hoạt ảnh.
+- US-12 (P1): Là HV, tôi muốn mỗi tòa nhà chủ đề trông như nơi chốn thật — nhà hàng ra nhà hàng, khách sạn ra khách sạn —
+  để nhận ra ngay mình sẽ học giao tiếp ở đâu (V26-57).
+  - Why this priority: yêu cầu V26-57 của chủ dự án («các mô hình 3D chỉ là các tòa nhà»); nơi chốn nhận ra được biến bản
+    đồ thành một phần của bài học.
+  - Independent test: Minh Anh mở S26, chọn "Chỉ đường" → "Phố giao tiếp", ở mức phóng to 50 % đi dọc phố: "Nhà hàng" có
+    mái hiên đỏ, đèn lồng đỏ, biển 餐厅, hiên trước có bàn ghế và ô che, bảng thực đơn cạnh cửa; "Khách sạn" là tòa cao
+    nhất phố (≥ 4 tầng, ban công), mái che trước lối vào, cửa xoay, biển 酒店; "Siêu thị & chợ" mặt kính, xe đẩy trước cửa,
+    sạp chợ mái sọc với thùng hoa quả; "Trà sữa & cà phê" có cốc trà sữa lớn trên mái và ô cửa gọi đồ uống; "Đi lại & hỏi
+    đường" có trạm chờ, taxi đỗ, lối xuống tàu điện ngầm, cột biển chỉ đường; "Bệnh viện & nhà thuốc" là tòa trắng có chữ
+    thập đỏ, xe cứu thương, cửa hiệu thuốc chữ thập xanh; "Ngân hàng & bưu điện" có hàng cột, bậc thềm, máy ATM, hòm thư
+    xanh; tên lơ lửng và nhãn tiến độ như trước → chạm bàn ngoài hiên của "Nhà hàng" → nhân vật đi tới cửa nhà hàng → S31.
+- US-13 (P1): Là HV, tôi muốn đi ra ngoại ô tới một sân bay có đường băng và một nhà ga tàu có đường ray, để học chủ đề
+  Ga tàu & sân bay ở đúng nơi chốn (V26-57).
+  - Why this priority: yêu cầu V26-57 («đem ra ngoại ô có đường băng và nhà ga cho hành khách», «nhà ga có đường ray»);
+    hai nơi cùng một chủ đề (câu trả lời 1 của chủ dự án).
+  - Independent test: Minh Anh ở quảng trường thu nhỏ hết cỡ → thấy cả thị trấn, dải rừng, con đường xuyên rừng và ngoại
+    ô với "Sân bay" (đường băng có vạch và đèn, máy bay đỗ, đài kiểm soát, nhà ga hành khách) và "Ga tàu" (nhà ga có đồng
+    hồ, sân ga có mái che, 2 đường ray, đoàn tàu đỗ, chỗ chắn tàu), tên lơ lửng "Sân bay · 0/3" và "Ga tàu · 0/3" → chạm
+    nhà ga hành khách → nhân vật đi theo con đường xuyên rừng, góc nhìn đi theo, tới cửa sau 10 – 15 giây → S29 "Ga tàu &
+    sân bay", "Đã hoàn thành 0/3 tình huống" → "Quay lại" → S26, nhân vật trước cửa nhà ga hành khách → chạm đường băng →
+    nhân vật dừng ở điểm đi được gần nhất ngoài hàng rào, không lên đường băng → chạm đoàn tàu → nhân vật đi tới cửa nhà ga
+    tàu, chỉ qua đường ray ở chỗ chắn tàu → cùng S29 "Ga tàu & sân bay" → học xong "Mua vé tàu" → "Về chủ đề" → "Quay lại"
+    → S26 trước cửa nhà ga tàu; cả "Sân bay" và "Ga tàu" hiện "1/3".
 
 ## 5. Functional Requirements
 
@@ -222,16 +281,16 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
 
 ### REQ-2: Phố giao tiếp on the city map — Phố giao tiếp và các công trình chủ đề trên S26
 
-<!-- Story: US-1, US-5, US-7, US-9 · Priority: P1 (AC-2.6, AC-2.7: P2) · Screens: S26, S29, S31 -->
+<!-- Story: US-1, US-5, US-7, US-9, US-13 · Priority: P1 (AC-2.6, AC-2.7: P2) · Screens: S26, S29, S31 · Sửa 2026-11-18 (V26-57): AC-2.1 – AC-2.6, AC-2.8 — Phố giao tiếp còn 7 công trình, chủ đề 8 là "Sân bay" và "Ga tàu" ở ngoại ô, menu 9 dòng -->
 
-- AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị "Phố giao tiếp" — 8 công trình chủ đề của bảng "Chủ đề và tình huống" (§7), mỗi chủ đề đúng một tòa nhà, đứng dọc cùng một con phố của thị trấn, bên ngoài công viên trung tâm và lô Khu trò chơi (019 §7), cửa ra vào quay ra con phố đó, cùng một biển hiệu ghi nguyên văn "Phố giao tiếp" ở đầu phố gần công viên trung tâm hơn — ở cùng vị trí cho mọi HV và mọi workspace.
-- AC-2.2: THE SYSTEM SHALL hiển thị ngay phía trên mỗi công trình chủ đề tên lơ lửng là tên chủ đề (§7) kèm nhãn tiến độ — với chủ đề 2 – 8 nhãn "{x}/3", x là số tình huống của chủ đề đó HV đã hoàn thành (REQ-10), kể cả "0/3"; với chủ đề Nhà hàng nhãn trạng thái câu chuyện của AC-14.1 — không chồng lên tên lơ lửng nào khác theo quy tắc của 019 AC-4.6, trong đó các công trình chủ đề đứng sau mọi công trình của 019 và 021 trong thứ tự nâng tên, theo thứ tự của §7.
-- AC-2.3: WHEN HV chạm hoặc nhấp một công trình chủ đề trên S26 mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của công trình đó và làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở ngay S29 của chủ đề đó, hoặc S31 khi đó là công trình "Nhà hàng", không qua màn hình đang tải hay sảnh chờ.
-- AC-2.4: THE SYSTEM SHALL có mỗi chủ đề là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình của 019 và 021 theo thứ tự của §7, gồm tên chủ đề, mô tả ngắn của §7 và nhãn tiến độ của AC-2.2, trong đó chọn mục hay thẻ đó mở ngay S29 của chủ đề — S31 với chủ đề Nhà hàng — mà không cần nhân vật đi tới.
-- AC-2.5: WHEN S26 mở do HV quay lại từ S29 (AC-3.6) hoặc từ S31 (AC-14.5, AC-14.6, AC-20.4) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của công trình chủ đề đó, quay lưng về phía cửa, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), hiển thị nhãn tiến độ mới nhất (AC-2.2) của mọi công trình chủ đề và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S29 hay S31 được mở từ đó.
-- AC-2.6: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 7 dòng — 5 điểm đến của 019 theo thứ tự của 019, dòng "Số may mắn" của 021, rồi dòng thứ 7 có biểu tượng 3D của đầu Phố giao tiếp (biển hiệu "Phố giao tiếp" cùng ít nhất 2 công trình chủ đề phía sau) theo đúng quy tắc của 019 AC-14.7, AC-14.8 và tên ngắn "Phố giao tiếp" — và chứa đủ 7 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px.
+- AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị "Phố giao tiếp" — 7 công trình chủ đề của chủ đề 1 – 7 trong bảng "Chủ đề và tình huống" (§7), mỗi chủ đề đúng một tòa nhà, đứng dọc cùng một con phố của thị trấn, bên ngoài công viên trung tâm và lô Khu trò chơi (019 §7), cửa ra vào quay ra con phố đó, cùng một biển hiệu ghi nguyên văn "Phố giao tiếp" ở đầu phố gần công viên trung tâm hơn — ở cùng vị trí cho mọi HV và mọi workspace, trong đó chủ đề 8 "Ga tàu & sân bay" không có tòa nhà trên Phố giao tiếp mà có hai công trình "Sân bay" và "Ga tàu" ở ngoại ô theo REQ-23.
+- AC-2.2: THE SYSTEM SHALL hiển thị ngay phía trên mỗi công trình chủ đề #8 – #16 (§7) tên lơ lửng của công trình — tên chủ đề với 7 công trình của Phố giao tiếp, "Sân bay" và "Ga tàu" với hai công trình ở ngoại ô — kèm nhãn tiến độ — với chủ đề 2 – 8 nhãn "{x}/3", x là số tình huống của chủ đề đó HV đã hoàn thành (REQ-10), kể cả "0/3", cùng một nhãn trên cả "Sân bay" và "Ga tàu"; với chủ đề Nhà hàng nhãn trạng thái câu chuyện của AC-14.1 — không chồng lên tên lơ lửng nào khác theo quy tắc của 019 AC-4.6, trong đó các công trình chủ đề đứng sau mọi công trình của 019 và 021 trong thứ tự nâng tên, theo thứ tự #8 – #16 của §7.
+- AC-2.3: WHEN HV chạm hoặc nhấp một công trình chủ đề trên S26 — kể cả "Sân bay", "Ga tàu" và mọi phần chọn được của công trình (§7 bảng "Diện mạo công trình chủ đề") — mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của công trình đó và làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở ngay S29 của chủ đề đó (S29 của "Ga tàu & sân bay" với "Sân bay" và "Ga tàu"), hoặc S31 khi đó là công trình "Nhà hàng", không qua màn hình đang tải hay sảnh chờ.
+- AC-2.4: THE SYSTEM SHALL có mỗi công trình chủ đề #8 – #16 (§7) là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình của 019 và 021 theo thứ tự của §7, gồm tên lơ lửng của công trình, mô tả ngắn của §7 và nhãn tiến độ của AC-2.2, trong đó chọn mục hay thẻ đó mở ngay S29 của chủ đề — S31 với chủ đề Nhà hàng, S29 của "Ga tàu & sân bay" với "Sân bay" và "Ga tàu" — mà không cần nhân vật đi tới.
+- AC-2.5: WHEN S26 mở do HV quay lại từ S29 (AC-3.6) hoặc từ S31 (AC-14.5, AC-14.6, AC-20.4) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của công trình chủ đề đã mở màn hình đó — với S29 của "Ga tàu & sân bay" là công trình "Sân bay" hay "Ga tàu" mà HV đã chạm hoặc chọn để mở nó, kể cả khi HV đã qua S30 rồi về lại S29, và là "Sân bay" khi S29 đó không được mở từ một trong hai công trình (ví dụ qua đường dẫn trực tiếp) —, quay lưng về phía cửa, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), hiển thị nhãn tiến độ mới nhất (AC-2.2) của mọi công trình chủ đề và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S29 hay S31 được mở từ đó.
+- AC-2.6: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 9 dòng — 5 điểm đến của 019 theo thứ tự của 019, dòng "Số may mắn" của 021, dòng thứ 7 có biểu tượng 3D của đầu Phố giao tiếp (biển hiệu "Phố giao tiếp" cùng ít nhất 2 công trình chủ đề phía sau) và tên ngắn "Phố giao tiếp", rồi dòng thứ 8 "Sân bay" và dòng thứ 9 "Ga tàu" của REQ-24, mọi biểu tượng theo đúng quy tắc của 019 AC-14.7, AC-14.8 — và chứa đủ 9 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px.
 - AC-2.7: WHEN HV chọn dòng "Phố giao tiếp" trong menu "Chỉ đường" THE SYSTEM SHALL cho nhân vật đi tới điểm đầu phố — điểm của mặt đi được ngay trước biển hiệu "Phố giao tiếp" — như một điểm đến loại địa điểm của 019 REQ-15, không làm nổi bật công trình nào, và tới nơi thì dừng mà không mở S29 nào.
-- AC-2.8: THE SYSTEM SHALL đặt Phố giao tiếp sao cho, ở tốc độ đi của nhân vật theo 019 AC-12.7, quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của công trình chủ đề xa nhất mất không quá 8 giây.
+- AC-2.8: THE SYSTEM SHALL đặt Phố giao tiếp sao cho, ở tốc độ đi của nhân vật theo 019 AC-12.7, quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của công trình chủ đề xa nhất trên Phố giao tiếp mất không quá 8 giây — "Sân bay" và "Ga tàu" ở ngoại ô theo AC-23.6.
 
 ### REQ-3: Topic screen — Màn hình chủ đề (S29)
 
@@ -450,6 +509,39 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
 - AC-21.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S31 không có chuyển động liên tục (nhân vật đứng yên không có chuyển động chờ, đầu bếp không có động tác nấu, đèn lồng đứng yên), đặt nhân vật của HV ngay tại điểm đích không có hoạt ảnh bước đi, áp dụng ngay vị trí cuối của mọi chuyển động của kịch bản, cho bong bóng, dấu chỉ, bảng và hộp xuất hiện không có hoạt ảnh, đổi góc nhìn không có hiệu ứng trượt, và giữ mọi chức năng.
 - AC-21.5: IF phòng 3D của S31 chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục như AC-21.4 cho tới khi HV rời S31, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
 
+### REQ-22: Topic buildings that look like the real place — Diện mạo các công trình chủ đề (S26)
+
+<!-- Story: US-12 · Priority: P1 (AC-22.6: P2) · Screens: S26 · Mới 2026-11-18 (V26-57) -->
+
+- AC-22.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị mỗi công trình chủ đề #8 – #14 của Phố giao tiếp với đủ mọi đặc điểm tối thiểu của dòng tương ứng trong bảng "Diện mạo công trình chủ đề" (§7), giống nhau cho mọi HV và mọi workspace.
+- AC-22.2: THE SYSTEM SHALL giữ cho 7 công trình chủ đề của Phố giao tiếp đúng thứ tự dọc phố, cửa ra vào quay ra con phố đó, điểm trước cửa trên mặt đi được, tên lơ lửng, nhãn tiến độ và hành động khi chọn của REQ-2 như trước khi thiết kế lại.
+- AC-22.3: THE SYSTEM SHALL vẽ mỗi công trình chủ đề #8 – #16 khác mọi công trình chủ đề khác và mọi nhà trang trí của 019 ở ít nhất 2 đặc điểm của mục "Kiểu nhà" (019 §7), trong đó ít nhất 1 là mặt bằng, số tầng hoặc kiểu mái, và không tính công trình chủ đề nào vào số nhà trang trí hay số kiểu nhà tối thiểu của 019 §7.
+- AC-22.4: WHEN HV chạm hoặc nhấp một phần ghi ở cột "Phần chọn được" của bảng "Diện mạo công trình chủ đề" (§7) — ví dụ bàn ghế ngoài hiên của "Nhà hàng", sạp chợ của "Siêu thị & chợ", taxi đỗ của "Đi lại & hỏi đường" — mà không kéo quá 10 px THE SYSTEM SHALL làm như khi chạm thân công trình chủ đề chứa phần đó (AC-2.3).
+- AC-22.5: WHILE thiết bị yêu cầu giảm chuyển động (019 AC-11.5) hoặc S26 đã dừng chuyển động liên tục (019 AC-11.6) THE SYSTEM SHALL hiển thị đứng yên mọi chi tiết ghi ở cột "Chuyển động trang trí" của bảng "Diện mạo công trình chủ đề" (§7) — ví dụ cửa xoay của "Khách sạn", máy bay lăn bánh của "Sân bay" — và giữ mọi chức năng của S26.
+- AC-22.6: WHILE S26 hiển thị ở bản 2D (019 AC-11.3) THE SYSTEM SHALL dùng làm hình của thẻ mỗi công trình chủ đề #8 – #16 một hình 2D của công trình sau khi thiết kế lại, cho thấy ít nhất 2 đặc điểm tối thiểu của dòng tương ứng trong bảng "Diện mạo công trình chủ đề" (§7).
+
+### REQ-23: Outskirts, airport and train station — Ngoại ô, "Sân bay" và "Ga tàu" (S26)
+
+<!-- Story: US-13 · Priority: P1 · Screens: S26, S29 · Mới 2026-11-18 (V26-57) -->
+
+- AC-23.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị ở một phía của thị trấn, bên kia một dải rừng ngăn, vùng "Ngoại ô" của §7 — nối với lưới phố của thị trấn bằng đúng một con đường xuyên qua dải rừng ngăn ("Đường ra ngoại ô") —, với dải bìa rừng bao quanh toàn bộ bản đồ đã mở rộng ở cả bốn phía, ở cùng vị trí cho mọi HV và mọi workspace.
+- AC-23.2: THE SYSTEM SHALL hiển thị ở ngoại ô công trình #15 "Sân bay" với đủ mọi đặc điểm tối thiểu của dòng "Sân bay" trong bảng "Diện mạo công trình chủ đề" (§7) — đường băng có vạch và đèn mép, đường lăn, sân đỗ có ít nhất 1 máy bay chở khách đỗ, đài kiểm soát, nhà ga hành khách có mặt kính và biển 机场, hàng rào thấp quanh khu bay —, trong đó cửa nhà ga hành khách quay ra sân trước nhà ga là cửa của công trình.
+- AC-23.3: THE SYSTEM SHALL hiển thị ở ngoại ô công trình #16 "Ga tàu" với đủ mọi đặc điểm tối thiểu của dòng "Ga tàu" trong bảng "Diện mạo công trình chủ đề" (§7) — nhà ga có đồng hồ lớn và biển 火车站, sân ga có mái che dọc ít nhất 2 đường ray đặt trên tà vẹt, một đoàn tàu đỗ ở sân ga, đèn tín hiệu, một chỗ chắn tàu nơi con đường cắt qua đường ray —, trong đó cửa nhà ga quay ra sân trước nhà ga là cửa của công trình, và điểm trước cửa của "Ga tàu" cách điểm trước cửa của "Sân bay" ít nhất 12 mét bản đồ.
+- AC-23.4: THE SYSTEM SHALL tính vào mặt đi được của 019 (019 §7) lòng đường và vỉa hè của "Đường ra ngoại ô", bãi cỏ của ngoại ô, sân trước nhà ga hành khách, sân trước nhà ga tàu và mặt đường ở chỗ chắn tàu, và tính là vật cản dải rừng ngăn (trừ con đường), đường băng, đường lăn, sân đỗ, đường ray (trừ chỗ chắn tàu), sân ga, mọi tòa nhà, máy bay, đoàn tàu, đèn tín hiệu và hàng rào, để nhân vật chỉ qua đường ray ở chỗ chắn tàu và không bao giờ đi lên đường băng, đường lăn hay sân đỗ.
+- AC-23.5: IF HV chạm hoặc nhấp (không kéo quá 10 px) đường băng, đường lăn, sân đỗ, đường ray hay dải rừng THEN THE SYSTEM SHALL đặt dấu đích tại điểm của mặt đi được gần điểm đã chạm nhất và cho nhân vật đi tới đó theo 019 AC-12.5, không mở S29.
+- AC-23.6: THE SYSTEM SHALL cho nhân vật đi ra ngoại ô ở đúng tốc độ đi trong thị trấn (019 AC-12.7, tính với các công trình trong thị trấn), theo lộ trình không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được, sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của "Sân bay" và tới điểm trước cửa của "Ga tàu" mỗi quãng mất từ 10 đến 15 giây.
+- AC-23.7: THE SYSTEM SHALL áp dụng các quy tắc kéo, phóng to và góc nhìn của 019 cho toàn bộ bản đồ đã mở rộng — kéo tới khi bất kỳ điểm nào bên trong mép bìa rừng, kể cả ngoại ô, tới giữa cửa sổ (019 AC-5.1); mức nhỏ nhất (0 %) giữ toàn bộ bản đồ đã mở rộng cùng một dải bìa rừng ở mỗi phía trọn trong cửa sổ và mức lớn nhất (100 %) như 019 AC-5.2; góc nhìn đi theo nhân vật trên cả lộ trình ra ngoại ô (019 AC-13.1) —, và giữ góc nhìn ban đầu của 019 (mức 50 %, nhân vật ở giữa cửa sổ).
+- AC-23.8: THE SYSTEM SHALL cho máy bay, đoàn tàu, đèn đường băng, đèn tín hiệu và thanh chắn tàu chỉ là vật trang trí không lên, lái hay điều khiển được, trong đó máy bay đứng ở chỗ đỗ hoặc lăn bánh chậm theo một vòng cố định chỉ trên đường lăn và sân đỗ rồi về chỗ đỗ, đoàn tàu đứng yên ở sân ga, thanh chắn tàu luôn mở cho con đường, đèn không nhấp nháy, và không vật trang trí nào chuyển động trên mặt đi được.
+
+### REQ-24: "Chỉ đường" rows "Sân bay" and "Ga tàu" — Hai dòng "Sân bay", "Ga tàu" của menu "Chỉ đường" (S26)
+
+<!-- Story: US-7 · Priority: P2 · Screens: S26 · Mới 2026-11-18 (V26-57) -->
+
+- AC-24.1: THE SYSTEM SHALL hiển thị trong menu "Chỉ đường" dòng thứ 8 có tên ngắn "Sân bay" với biểu tượng 3D vẽ từ bản đồ cho thấy nhà ga hành khách cùng một đoạn đường băng hoặc sân đỗ có máy bay, và dòng thứ 9 có tên ngắn "Ga tàu" với biểu tượng 3D cho thấy nhà ga tàu cùng sân ga có đoàn tàu, theo đúng quy tắc của 019 AC-14.7 và AC-14.8.
+- AC-24.2: WHEN HV chọn dòng "Sân bay" hoặc "Ga tàu" trong menu "Chỉ đường" THE SYSTEM SHALL đóng menu, đặt dấu đích tại điểm trước cửa của công trình đó, làm nổi bật công trình trong lúc nhân vật đi tới như điểm đến loại công trình "Cửa hàng" của 019 (019 AC-15.1), và khi tới nơi dừng nhân vật, quay nhân vật về phía cửa mà không mở S29 (019 AC-15.3), để lần chạm công trình đó kế tiếp mở S29 ngay (AC-2.3).
+- AC-24.3: THE SYSTEM SHALL cho hai dòng "Sân bay" và "Ga tàu" dùng được bằng bàn phím và trình đọc màn hình như mọi dòng của menu (019 AC-14.4), với tên đọc được đúng bằng tên ngắn và vị trí của dòng trong menu 9 dòng.
+- AC-24.4: IF cửa sổ cao dưới 640 px (ví dụ điện thoại cầm ngang) THEN THE SYSTEM SHALL cho cuộn 9 dòng bên trong menu theo 019 AC-14.9 mà không hiển thị thanh cuộn, với ít nhất 5 dòng trọn vẹn nhìn thấy cùng lúc ở cửa sổ cao 360 px.
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: S29 hiển thị đầy đủ (tên, mô tả, 3 thẻ tình huống kèm tiến độ) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px và bắt đầu hiển thị p95 ≤ 1 giây sau khi nhân vật tới cửa công trình chủ đề hoặc sau khi chọn mục / thẻ của chủ đề; câu đầu tiên của S30 hiển thị p95 ≤ 2 giây sau khi chọn "Bắt đầu", "Học lại" hoặc "Tình huống tiếp theo" trên 4G; lần mở S29 và S30 đầu tiên tải thêm ≤ 600 KB dữ liệu sau nén ngoài phần S26 đã tải, trong đó hình minh họa của mỗi nơi chốn ≤ 150 KB.
@@ -460,18 +552,22 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
 - NFR-6: Usability: S29 và S30 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi nút và phương án có vùng chạm ≥ 44×44 px; chữ Hán trong dòng hội thoại và phương án cao ≥ 20 px, pinyin và nghĩa ≥ 13 px; 0 chữ bị cắt hay chồng lên nhau ở 360×640 – 430×932 và 1024×768 – 1920×1080; ở 360×640 với "Pinyin" bật và "Nghĩa" tắt, câu mới nhất của nhân vật kia và cả 3 phương án nhìn thấy cùng lúc không cần cuộn ở 100% lượt của 21 tình huống của chủ đề 2 – 8; từ 1024 px cảnh 2D rộng 35 – 50% và cảnh cùng phần hội thoại rộng ≥ 90% chiều rộng cửa sổ.
 - NFR-7: Privacy: 0 trường tiến độ Giao tiếp hằng ngày của một HV (kể cả tiến độ câu chuyện Nhà hàng) được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S26, S29, S30, S31, T01, T04, T11, T15, T23 – T28 với ít nhất 2 HV có tiến độ ở ít nhất 2 workspace; 100% lần GV mở S29 / S30 / S31 trong kiểm thử nhận A05; 0 dữ liệu cá nhân (họ tên, email, mã HV) có trong văn bản gửi cho giọng đọc của thiết bị.
 - NFR-8: Compatibility: 100% chức năng của S29, S30 và S31 hoạt động trên Safari iOS 16.4 trở lên, Chrome Android 10 trở lên và 2 phiên bản chính mới nhất của Chrome, Edge, Firefox, Safari trên máy tính — "Nghe", "Nghe chậm", "Tự động đọc" trên mọi thiết bị trong số đó có giọng đọc tiếng Trung Phổ thông, AC-8.4 trên thiết bị không có; phòng 3D của S31 trên mọi thiết bị trong số đó hiển thị được hình 3D, bản 2D (AC-21.1) trên thiết bị không hiển thị được —, kiểm chứng trên ≥ 2 iPhone và ≥ 2 điện thoại Android thật trước mỗi bản phát hành.
-- NFR-9: Usability: với 8 công trình chủ đề và biển hiệu "Phố giao tiếp" trên S26, các ngưỡng của 019 vẫn đạt — 0 px chồng lấn giữa các tên lơ lửng (kể cả nhãn "{x}/3" và nhãn trạng thái của Nhà hàng, dài nhất "Đang học 4/5" và "Đã hoàn thành") ở mọi góc nhìn và vùng chạm ≥ 44×44 px (019 NFR-4), tốc độ khung hình trên thiết bị tham chiếu (019 NFR-2), menu "Chỉ đường" 7 dòng, mỗi dòng cao ≥ 44 px, không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px và cao ≤ 70% chiều cao cửa sổ ở 360×640 – 430×932 (019 NFR-10) —, và lần mở S26 đầu tiên tải thêm ≤ 300 KB dữ liệu sau nén so với khi không có 022.
-- NFR-10: Observability: 100% lần bắt đầu tình huống, lần hoàn thành (tình huống, số lỗi, thời lượng), lần rời trước khi xong (lượt đã tới), lần mở S31 (lần đi mới hay tiếp tục, bản 3D hay bản 2D), lần bắt đầu và lần xong mỗi chặng (chặng, số lỗi, thời lượng), lần rời giữa chặng (chặng, lượt đã tới), lần "Bắt đầu lại từ đầu", lần hoàn thành câu chuyện (tổng số lỗi, tổng thời lượng), lần chuyển sang bản 2D hay dừng chuyển động vì khung hình thấp, thiết bị không có giọng đọc tiếng Trung Phổ thông (họ hệ điều hành / trình duyệt), lỗi đọc câu và lỗi lưu kết quả hay tiến độ (kèm số lần thử lại) được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã tình huống hoặc mã chặng, loại thao tác và kết quả, không chứa họ tên, email hay lời thoại, truy vết được trong ≥ 90 ngày.
+- NFR-9: Usability: với 7 công trình chủ đề của Phố giao tiếp, biển hiệu "Phố giao tiếp", "Sân bay" và "Ga tàu" trên S26, các ngưỡng của 019 vẫn đạt — 0 px chồng lấn giữa các tên lơ lửng (kể cả nhãn "{x}/3" và nhãn trạng thái của Nhà hàng, dài nhất "Đang học 4/5" và "Đã hoàn thành") ở mọi góc nhìn và vùng chạm ≥ 44×44 px (019 NFR-4), tốc độ khung hình trên thiết bị tham chiếu (019 NFR-2), menu "Chỉ đường" 9 dòng, mỗi dòng cao ≥ 44 px, không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px và cao ≤ 70% chiều cao cửa sổ ở 360×640 – 430×932 (019 NFR-10; 9 dòng × 44 px cùng lề trên dưới ≤ 448 px = 70% của 640 px) —, và phần Phố giao tiếp có từ V26-54 làm lần mở S26 đầu tiên tải thêm ≤ 300 KB dữ liệu sau nén so với khi không có 022 (phần thêm của V26-57 tính riêng ở NFR-15).
+- NFR-10: Observability: 100% lần bắt đầu tình huống, lần hoàn thành (tình huống, số lỗi, thời lượng), lần rời trước khi xong (lượt đã tới), lần mở S31 (lần đi mới hay tiếp tục, bản 3D hay bản 2D), lần bắt đầu và lần xong mỗi chặng (chặng, số lỗi, thời lượng), lần rời giữa chặng (chặng, lượt đã tới), lần "Bắt đầu lại từ đầu", lần hoàn thành câu chuyện (tổng số lỗi, tổng thời lượng), lần chuyển sang bản 2D hay dừng chuyển động vì khung hình thấp, lần mở S29 của "Ga tàu & sân bay" (nguồn: chạm "Sân bay", chạm "Ga tàu", mục danh sách, thẻ 2D hay đường dẫn — V26-57), thiết bị không có giọng đọc tiếng Trung Phổ thông (họ hệ điều hành / trình duyệt), lỗi đọc câu và lỗi lưu kết quả hay tiến độ (kèm số lần thử lại) được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã tình huống hoặc mã chặng, loại thao tác và kết quả, không chứa họ tên, email hay lời thoại, truy vết được trong ≥ 90 ngày.
 - NFR-11: Performance: phần không phải 3D của S31 (thanh trên, bảng dưới với tiêu đề chặng và dòng "Tiếp theo") hiển thị p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px sau khi nhân vật tới cửa công trình "Nhà hàng" hoặc sau khi chọn mục / thẻ của nó, và không chờ phần 3D; phòng 3D hiển thị đầy đủ p95 ≤ 3 giây; lần mở S31 đầu tiên tải thêm ≤ 800 KB dữ liệu sau nén ngoài phần S26 đã tải (kể cả phần 3D và nhân vật chibi S26 đã dùng); phòng và các nhân vật không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp, như 019 NFR-1).
 - NFR-12: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, phòng 3D của S31 đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây có nhân vật của HV đi bộ, các nhân vật khác chuyển động và bong bóng hiển thị; nhân vật của HV bắt đầu đi p95 ≤ 150 ms sau khi chạm sàn, chạm nhân vật có dấu chỉ hoặc chọn "Nói chuyện với {vai}"; bong bóng của một câu hiển thị p95 ≤ 100 ms sau thời điểm câu đó tới lượt (AC-5.3, AC-17.5).
 - NFR-13: Usability: S31 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; ở 360×640 với "Pinyin" bật và "Nghĩa" tắt, bong bóng của câu mới nhất (trọn vẹn) và cả 3 phương án nhìn thấy cùng lúc không cần cuộn ở 100% lượt của 5 chặng; chữ Hán trong bong bóng và phương án cao ≥ 20 px, pinyin và nghĩa ≥ 13 px; mọi nút, phương án và vùng chạm của mỗi nhân vật kia ≥ 44×44 px ở mọi góc nhìn; 0 bong bóng bị cắt hay chồng lên thanh trên hoặc bảng dưới ở 360×640 – 430×932 và 1024×768 – 1920×1080; nền bong bóng đục ≥ 95% và chữ trong bong bóng tương phản ≥ 4,5:1 với nền đó.
 - NFR-14: Reliability: trong 100 lần rời S31 ở một điểm ngẫu nhiên (giữa chặng, giữa hai chặng, trong đoạn nối, lúc đang lưu), lần mở kế tiếp trên cùng thiết bị và trên thiết bị khác tiếp tục đúng từ đầu chặng đầu tiên chưa xong ở 100% lần, với 0 chặng đã xong bị mất hay bị tính hai lần và 0 lần hoàn thành câu chuyện bị mất; khi kết nối trở lại trong lúc S31 còn mở, tiến độ được lưu ≤ 10 giây sau đó; khi hai thiết bị của một HV cùng xong một chặng gần như cùng lúc, chặng đó được ghi nhận đúng 1 lần; với 100 chuỗi lần đi có số lỗi ngẫu nhiên, "Lần tốt nhất" luôn bằng tổng số lỗi nhỏ nhất của các lần đi đã hoàn thành.
+- NFR-15: Performance: so với S26 trước V26-57, phần thiết kế lại 7 công trình chủ đề và phần ngoại ô (dải rừng ngăn, "Đường ra ngoại ô", "Sân bay", "Ga tàu") làm lần mở S26 đầu tiên tải thêm ≤ 400 KB dữ liệu sau nén, dùng 0 tệp mô hình 3D tải từ bên ngoài (mọi hình khối dựng bằng chương trình như 019 §7), và các ngưỡng của 019 NFR-1 vẫn đạt — phần không phải 3D của S26 p95 ≤ 2 giây, bản đồ 3D p95 ≤ 3 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px.
+- NFR-16: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, bản đồ đã mở rộng đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây (019 NFR-2) trong 60 giây kéo, phóng to thu nhỏ và cho nhân vật đi từ quảng trường ra "Sân bay" rồi "Ga tàu", kể cả ở mức nhỏ nhất (toàn bộ bản đồ đã mở rộng trong cửa sổ) và khi máy bay đang lăn bánh; nhân vật bắt đầu đi p95 ≤ 150 ms sau khi chạm hoặc chọn dòng "Sân bay" / "Ga tàu", kể cả khi đích là điểm trước cửa của công trình ngoại ô xa nhất so với vị trí của nhân vật; biểu tượng 3D của cả 9 dòng menu "Chỉ đường" hiển thị p95 ≤ 2 giây sau khi bản đồ 3D tải xong (019 NFR-10).
+- NFR-17: Usability: ở 360×640 – 430×932 và 1280×720 – 1920×1080, mức phóng to 50 %, khi một công trình #8 – #16 ở giữa cửa sổ thì ít nhất 2 đặc điểm tối thiểu của dòng của nó trong bảng "Diện mạo công trình chủ đề" (§7) nhìn thấy được, mỗi đặc điểm có cạnh hiển thị ≥ 12 px; ở mức nhỏ nhất (0 %) và 360×640, đường băng của "Sân bay" và đường ray của "Ga tàu" mỗi cái dài ≥ 40 px trên màn hình; 100% công trình #8 – #16 có trong danh sách tương đương với tên đọc được là tên lơ lửng kèm nhãn tiến độ (019 AC-11.1).
 
 ## 7. Key Entities
 
 - **Chủ đề giao tiếp** — một nơi chốn đời sống (8 chủ đề, bảng dưới): số thứ tự, tên (tên lơ lửng trên S26, tiêu đề
   S29), tên tiếng Trung + pinyin, mô tả ngắn, hình minh họa nơi chốn (nền của S30; với Nhà hàng: bản 2D của S31), một
-  **công trình chủ đề** trên Phố giao tiếp với **điểm trước cửa** (như mọi công trình của 019), đúng 3 tình huống — trừ
+  **công trình chủ đề** trên Phố giao tiếp với **điểm trước cửa** (như mọi công trình của 019) — từ V26-57 chủ đề 8 "Ga tàu
+  & sân bay" có **hai** công trình chủ đề ở ngoại ô, "Sân bay" và "Ga tàu", và không còn tòa nhà trên phố —, đúng 3 tình huống — trừ
   chủ đề Nhà hàng, từ V26-55 là **một câu chuyện liên tục 5 chặng** trên S31. Cố định, giống nhau cho mọi HV và workspace
   (AC-11.1, AC-11.7).
 - **Tình huống giao tiếp** — một chuỗi hoạt động thật ở nơi chốn đó: chủ đề, thứ tự 1 – 3, tên + tên tiếng Trung, cấp
@@ -530,7 +626,7 @@ món → gọi thêm và đổi món → trò chuyện với đầu bếp → th
 
 **Bảng "Chủ đề và tình huống" (nguyên văn — AC-2.1, AC-2.4, AC-3.1, AC-3.2, AC-11.1).** Tên, tên tiếng Trung, mô tả
 ngắn, tên tình huống, cấp, vai, mục tiêu là câu chữ hiển thị; trình tự hoạt động là tiêu chí cho người viết kịch bản và
-người đọc soát (AC-11.2); cột "Hình" chỉ để định hướng thiết kế. Từ V26-55, các dòng 1.1 – 1.3 là nguồn của câu chuyện Nhà hàng (bảng "Câu chuyện Nhà hàng" bên dưới) — tên, mục tiêu và vai của chúng không còn hiển thị trên S29.
+người đọc soát (AC-11.2); cột "Hình" chỉ để định hướng thiết kế. Từ V26-55, các dòng 1.1 – 1.3 là nguồn của câu chuyện Nhà hàng (bảng "Câu chuyện Nhà hàng" bên dưới) — tên, mục tiêu và vai của chúng không còn hiển thị trên S29. Từ V26-57, cột "Công trình trên S26 (gợi ý)" được thay bằng bảng "Diện mạo công trình chủ đề" (tiêu chí kiểm thử, bên dưới); chủ đề 8 có hai công trình ở ngoại ô.
 
 | # | Chủ đề (tên lơ lửng, tiêu đề S29) | Tên tiếng Trung | Mô tả ngắn | Hình minh họa nơi chốn (S30; Nhà hàng: bản 2D của S31) | Công trình trên S26 (gợi ý) |
 |---|------------------------------------|-----------------|------------|------------------------------|-----------------------------|
@@ -539,9 +635,9 @@ người đọc soát (AC-11.2); cột "Hình" chỉ để định hướng thi�
 | 3 | Siêu thị & chợ | 超市和市场 chāoshì hé shìchǎng | Tìm hàng, hỏi giá, mặc cả và thanh toán. | Kệ hàng siêu thị và sạp hoa quả | Siêu thị mặt kính, sạp hoa quả trước cửa |
 | 4 | Trà sữa & cà phê | 奶茶店和咖啡馆 nǎichádiàn hé kāfēiguǎn | Gọi đồ uống theo ý mình: cỡ, đường, đá, mang đi. | Quầy gọi đồ uống có bảng thực đơn | Quán nhỏ có cốc trà sữa lớn trên mái |
 | 5 | Đi lại & hỏi đường | 出行和问路 chūxíng hé wèn lù | Hỏi đường, đi taxi và đi tàu điện ngầm. | Góc phố có taxi và lối xuống tàu điện ngầm | Trạm có mái che, taxi đỗ, biển tàu điện ngầm |
-| 6 | Bệnh viện & nhà thuốc | 医院和药店 yīyuàn hé yàodiàn | Đặt lịch khám, tả triệu chứng và mua thuốc. | Phòng khám và quầy thuốc | Tòa trắng có chữ thập xanh |
+| 6 | Bệnh viện & nhà thuốc | 医院和药店 yīyuàn hé yàodiàn | Đặt lịch khám, tả triệu chứng và mua thuốc. | Phòng khám và quầy thuốc | Tòa trắng có chữ thập đỏ, cửa hiệu thuốc chữ thập xanh (V26-57) |
 | 7 | Ngân hàng & bưu điện | 银行和邮局 yínháng hé yóujú | Đổi tiền, làm thẻ ngân hàng và gửi bưu kiện. | Quầy giao dịch có vách kính | Tòa có cột trước cửa, hòm thư xanh |
-| 8 | Ga tàu & sân bay | 火车站和机场 huǒchēzhàn hé jīchǎng | Mua vé tàu, làm thủ tục bay và hỏi khi bị trễ. | Sảnh ga có bảng giờ tàu | Nhà ga mái vòm có đồng hồ lớn |
+| 8 | Ga tàu & sân bay | 火车站和机场 huǒchēzhàn hé jīchǎng | Mua vé tàu, làm thủ tục bay và hỏi khi bị trễ. | Sảnh ga có bảng giờ tàu | Hai công trình ở ngoại ô: #15 "Sân bay", #16 "Ga tàu" (V26-57) |
 
 | Tình huống | Tên · tên tiếng Trung | Cấp | Vai của bạn · nhân vật kia | Mục tiêu (S29) | Trình tự hoạt động |
 |------------|------------------------|-----|----------------------------|----------------|--------------------|
@@ -689,7 +785,7 @@ vật ở đúng điểm của họ.
 
 | Chỗ | Câu chữ | AC |
 |-----|---------|----|
-| S26 (019) | biển hiệu "Phố giao tiếp" · tên lơ lửng / mục / thẻ = tên chủ đề (§7) · nhãn "{x}/3" · nhãn của Nhà hàng "Chưa học" · "Đang học {k}/5" · "Đã hoàn thành" · mô tả ngắn (§7) · dòng menu "Chỉ đường" "Phố giao tiếp" | AC-2.1, AC-2.2, AC-2.4, AC-2.6, AC-14.1 |
+| S26 (019) | biển hiệu "Phố giao tiếp" · tên lơ lửng / mục / thẻ = tên chủ đề (§7) · nhãn "{x}/3" · nhãn của Nhà hàng "Chưa học" · "Đang học {k}/5" · "Đã hoàn thành" · mô tả ngắn (§7) · dòng menu "Chỉ đường" "Phố giao tiếp" · (V26-57) tên lơ lửng / mục / thẻ "Sân bay", "Ga tàu" · mô tả "Chủ đề Ga tàu & sân bay: mua vé tàu, làm thủ tục bay và hỏi khi bị trễ." · dòng menu "Sân bay", "Ga tàu" · biển 机场, 火车站 và biển chữ Hán của các công trình (trang trí) | AC-2.1, AC-2.2, AC-2.4, AC-2.6, AC-14.1, AC-22.1, AC-23.2, AC-23.3, AC-24.1 |
 | S29 | tên chủ đề · tên tiếng Trung + pinyin · mô tả ngắn · "Đã hoàn thành {x}/3 tình huống" · "Tình huống {k}" · tên tình huống · "HSK {n}" · "Vai của bạn: {vai}" · mục tiêu · "Chưa học" · "Đã hoàn thành" · "Lần tốt nhất: {b} lỗi" · "Bắt đầu" · "Học lại" · "Quay lại" | REQ-3 |
 | Thanh trên S30 | "Quay lại" · "{tên tình huống} · {tên chủ đề}" · "Lượt {i}/{n}" · "Pinyin" · "Nghĩa" · "Tự động đọc" | AC-4.1 |
 | Cảnh S30 | "Bạn · {vai của HV}" · "{vai} · {chữ Hán} {pinyin}" | AC-4.2 |
@@ -710,13 +806,17 @@ vật ở đúng điểm của họ.
 | Bản 2D S31 | "Thiết bị của bạn không hiển thị được nhà hàng 3D. Bạn vẫn học được đầy đủ." | AC-21.1 |
 | Trình đọc màn hình (S31) | "Đang đi tới {vai}…" · "Đã tới {điểm gặp}." · "Nhà hàng. Bạn đang ở {điểm}. Tiếp theo: {vai} ở {điểm gặp}." · "Trong phòng ăn" · "Nghe phương án {k}" | AC-21.3 |
 
-- **Công trình chủ đề trên S26 (bổ sung bảng "Công trình trên bản đồ" của 019 §7 — AC-2.1 – AC-2.5):** #8 – #15 = 8
-  chủ đề theo thứ tự của §7 (#8 Nhà hàng … #15 Ga tàu & sân bay), đứng sau 6 công trình của 019 và công trình #7 "Cửa
-  hàng số may mắn" của 021; loại "Chủ đề giao tiếp (022, S29; #8 Nhà hàng: S31)"; mô tả ngắn như bảng trên; khi chọn: mở S29 của chủ đề
-  ngay — #8 Nhà hàng mở S31 (V26-55) — (không màn hình đang tải, không sảnh chờ); vị trí: dọc cùng một con phố, ngoài công viên trung tâm và lô Khu trò
+- **Công trình chủ đề trên S26 (bổ sung bảng "Công trình trên bản đồ" của 019 §7 — AC-2.1 – AC-2.5):** từ V26-57
+  **#8 – #14** = chủ đề 1 – 7 theo thứ tự của §7 (#8 Nhà hàng … #14 Ngân hàng & bưu điện) trên Phố giao tiếp, **#15 "Sân
+  bay"** và **#16 "Ga tàu"** = chủ đề 8 "Ga tàu & sân bay" ở ngoại ô (mục "Ngoại ô" dưới) — trước V26-57 #15 là tòa nhà "Ga
+  tàu & sân bay" trên phố —, đứng sau 6 công trình của 019 và công trình #7 "Cửa
+  hàng số may mắn" của 021; loại "Chủ đề giao tiếp (022, S29; #8 Nhà hàng: S31; #15, #16: S29 của chủ đề 8)"; mô tả ngắn như bảng trên — #15 và #16 cùng mô tả
+  "Chủ đề Ga tàu & sân bay: mua vé tàu, làm thủ tục bay và hỏi khi bị trễ."; khi chọn: mở S29 của chủ đề
+  ngay — #8 Nhà hàng mở S31 (V26-55) — (không màn hình đang tải, không sảnh chờ); vị trí của #8 – #14: dọc cùng một con phố, ngoài công viên trung tâm và lô Khu trò
   chơi, cửa quay ra con phố đó — là tiêu chí kiểm thử; gợi ý thiết kế (không phải tiêu chí): một con phố phía nam công
-  viên trung tâm, đối diện Khu trò chơi; có **điểm trước cửa** như mọi công trình của 019. Các nhà trang trí và kiểu nhà
-  của 019 vẫn đủ số lượng tối thiểu của 019 §7 (công trình chủ đề không được tính là nhà trang trí).
+  viên trung tâm, đối diện Khu trò chơi; có **điểm trước cửa** như mọi công trình của 019 (#15: trên sân trước nhà ga hành
+  khách, trước cửa; #16: trên sân trước nhà ga tàu, trước cửa). Các nhà trang trí và kiểu nhà
+  của 019 vẫn đủ số lượng tối thiểu của 019 §7 (công trình chủ đề không được tính là nhà trang trí — AC-22.3).
 - **Biển hiệu "Phố giao tiếp":** cổng hoặc biển đứng ở đầu phố gần công viên trung tâm hơn, ghi nguyên văn "Phố giao
   tiếp"; là vật trang trí và vật cản của bản đồ (không chọn được; chạm vào thì như chạm điểm không đi được — 019 AC-12.5).
   **Điểm đầu phố** = điểm của mặt đi được ngay trước biển hiệu.
@@ -724,6 +824,45 @@ vật ở đúng điểm của họ.
   sau dòng #6 "Số may mắn" của 021; tên ngắn "Phố giao tiếp"; biểu tượng 3D: đầu Phố giao tiếp với biển hiệu và ít nhất
   2 công trình chủ đề phía sau; điểm đích: điểm đầu phố; loại: địa điểm — không làm nổi bật công trình nào, tới nơi
   không mở gì.
+- **Dòng "Sân bay" và "Ga tàu" của menu "Chỉ đường" (V26-57 — bổ sung bảng "Điểm đến chỉ đường" của 019 §7; AC-2.6,
+  REQ-24):** #8 "Sân bay" — biểu tượng 3D: nhà ga hành khách cùng một đoạn đường băng hoặc sân đỗ có máy bay; điểm đích:
+  điểm trước cửa của công trình #15; loại: công trình — làm nổi bật "Sân bay" khi đi tới, tới nơi quay về phía cửa, không
+  mở gì. #9 "Ga tàu" — biểu tượng 3D: nhà ga tàu cùng sân ga có đoàn tàu; điểm đích: điểm trước cửa của công trình #16;
+  loại: công trình, như #8. Tên đọc được = tên ngắn.
+- **Ngoại ô** (V26-57 — AC-23.1, AC-23.4, AC-23.7) — vùng đất mới ở một phía của bản đồ, bên ngoài dải bìa rừng cũ của
+  019 ở phía đó. Đoạn bìa rừng cũ ở phía đó còn nguyên, thành **dải rừng ngăn** giữa thị trấn (cùng bãi cỏ quanh thị
+  trấn) và ngoại ô — rừng cây rậm rộng ≥ 4 mét bản đồ như bìa rừng, vật cản, chỉ có **"Đường ra ngoại ô"** cắt qua. **Bìa
+  rừng** của 019 từ nay bao quanh toàn bộ bản đồ đã mở rộng (thị trấn, bãi cỏ quanh thị trấn, dải rừng ngăn, ngoại ô);
+  "**Bản đồ**" trong 019 AC-5.1, AC-5.2 là toàn bộ phần đất bên trong mép bìa rừng ấy. Ngoại ô gồm:
+  - **"Đường ra ngoại ô"** — một con đường lát có vỉa hè, nối một con phố ngoài cùng của thị trấn, xuyên qua dải rừng ngăn,
+    tới sân trước nhà ga tàu và sân trước nhà ga hành khách (con đường có thể đi qua đường ray ở chỗ chắn tàu); đi được;
+  - **bãi cỏ ngoại ô** có cây rải rác (thân cây là vật cản), đi được;
+  - **khu "Sân bay"** (#15) và **khu "Ga tàu"** (#16) theo bảng "Diện mạo công trình chủ đề" dưới; hai khu riêng, không
+    chồng lên nhau, điểm trước cửa cách nhau ≥ 12 mét bản đồ (AC-23.3).
+
+  Mặt đi được và vật cản ở ngoại ô theo AC-23.4; tốc độ đi giữ như trong thị trấn và 10 – 15 giây từ điểm xuất phát tới mỗi
+  cửa (AC-23.6). Gợi ý thiết kế (không phải tiêu chí): ngoại ô ở phía nam, "Đường ra ngoại ô" nối tiếp đầu xa của Phố giao
+  tiếp; ga tàu gần rừng hơn, sân bay ở xa nhất, đường ray chạy song song bìa rừng và cắt con đường ở chỗ chắn tàu giữa hai
+  khu; đường băng song song bìa rừng phía ngoài.
+
+**Bảng "Diện mạo công trình chủ đề" (V26-57 — AC-22.1 – AC-22.6, AC-23.2, AC-23.3, NFR-17).** Cột "Đặc điểm tối thiểu" là
+tiêu chí kiểm thử (mỗi công trình phải có đủ); "Phần chọn được" là các phần mà chạm vào thì như chạm thân công trình (AC-22.4)
+— mọi phần đều là vật cản khi đi; "Chuyển động trang trí" đứng yên khi giảm chuyển động hay khung hình thấp (AC-22.5);
+"Gợi ý thiết kế" không phải tiêu chí. Mọi công trình dựng bằng hình khối như 019 §7, không tải mô hình 3D từ ngoài (NFR-15);
+chữ Hán trên biển chỉ để trang trí (không được đọc riêng, không có pinyin). Mét = mét bản đồ (019 §7).
+
+| # | Công trình (tên lơ lửng) | Đặc điểm tối thiểu (tiêu chí kiểm thử) | Phần chọn được | Chuyển động trang trí | Gợi ý thiết kế |
+|---|---------------------------|----------------------------------------|----------------|-----------------------|----------------|
+| 8 | Nhà hàng | (1) mái ngói đỏ và mái hiên đỏ chạy dọc mặt trước; (2) biển 餐厅 phía trên cửa; (3) ≥ 2 đèn lồng đỏ ở mặt trước; (4) hiên trước cửa có ≥ 2 bàn, mỗi bàn ≥ 2 ghế, ≥ 1 bàn có ô che; (5) bảng thực đơn đứng cạnh cửa; (6) cửa sổ lớn ở mặt trước thấy được bàn bên trong | hiên với bàn ghế và ô che, bảng thực đơn | đèn lồng đung đưa nhẹ | 1 – 2 tầng, bàn gỗ, cùng phong cách phòng ăn S31 |
+| 9 | Khách sạn | (1) ≥ 4 tầng — cao nhất Phố giao tiếp; (2) hàng cửa sổ đều ở mọi tầng trên, ≥ 4 ban công; (3) mái che ở lối vào vươn ra tới mép vỉa hè; (4) cửa xoay dưới mái che; (5) biển 酒店 trên cao mặt tiền; (6) ≥ 2 chậu cây hoặc cột cờ hai bên lối vào | mái che, chậu cây, cột cờ | cửa xoay quay chậm, cờ bay | xe đẩy hành lý cạnh cửa, đèn hắt mặt tiền |
+| 10 | Siêu thị & chợ | (1) tòa 1 tầng rộng ngang có mặt tiền kính lớn; (2) biển 超市; (3) ≥ 1 hàng xe đẩy mua hàng trước cửa; (4) cạnh tòa nhà ≥ 2 sạp chợ có mái che sọc; (5) trên sạp có thùng hoa quả / rau với ≥ 3 màu | xe đẩy, sạp chợ | mái che sọc phấp phới nhẹ | biển giá viết tay trên sạp |
+| 11 | Trà sữa & cà phê | (1) quán nhỏ 1 tầng — nhỏ nhất Phố giao tiếp; (2) cốc trà sữa lớn có ống hút và hạt trân châu trên mái; (3) ô cửa gọi đồ uống có quầy quay ra vỉa hè; (4) biển 奶茶 và biển hình cốc cà phê có chữ 咖啡; (5) ≥ 2 bàn nhỏ ngoài trời | cốc trà sữa trên mái, bàn ngoài trời, biển cốc cà phê | cốc trà sữa trên mái xoay chậm | màu pastel, mái hiên nhỏ |
+| 12 | Đi lại & hỏi đường | (1) trạm chờ có mái che và ghế; (2) ≥ 1 xe taxi đỗ sát lề, màu nổi, có hộp đèn "TAXI" trên nóc; (3) lối xuống tàu điện ngầm có bậc thang đi xuống, lan can và biển 地铁; (4) cột biển chỉ đường có ≥ 3 tấm mũi tên; cửa của công trình là đầu bậc thang lối xuống tàu điện ngầm | trạm chờ, taxi, cột biển chỉ đường | — | vạch kẻ chỗ đỗ taxi, bản đồ tuyến tàu ở trạm |
+| 13 | Bệnh viện & nhà thuốc | (1) tòa trắng ≥ 3 tầng; (2) chữ thập đỏ lớn trên mặt tiền và biển 医院; (3) lối vào có mái che và đường dốc; (4) ≥ 1 xe cứu thương đỗ trước lối vào; (5) ở tầng trệt một cửa hiệu thuốc có biển chữ thập xanh lá và chữ 药店 | xe cứu thương, cửa hiệu thuốc | — (không có đèn nhấp nháy) | cửa sổ kính xanh nhạt |
+| 14 | Ngân hàng & bưu điện | (1) mặt tiền kiểu đá có ≥ 4 cột và bậc thềm trước cửa; (2) biển 银行; (3) ≥ 1 máy ATM ở tường ngoài cạnh cửa; (4) phần bưu điện liền kề có biển 邮局 màu xanh lá; (5) ≥ 1 hòm thư xanh lá đứng ở vỉa hè | máy ATM, hòm thư | — | mái tam giác trên hàng cột |
+| 15 | Sân bay (ngoại ô) | (1) đường băng dài ≥ 24 mét, rộng ≥ 3 mét, vạch tim đứt quãng, vạch ở hai đầu, ≥ 8 đèn mép mỗi bên; (2) ≥ 1 đường lăn nối đường băng với sân đỗ; (3) sân đỗ có ≥ 1 máy bay chở khách dài ≥ 6 mét (thân có hàng cửa sổ, hai cánh, đuôi đứng); (4) đài kiểm soát — vật cao nhất khu sân bay — có cabin kính trên đỉnh; (5) nhà ga hành khách có mặt kính, biển 机场 và cửa ra vào quay ra sân trước nhà ga có lối thả khách; (6) hàng rào thấp bao đường băng, đường lăn và sân đỗ | nhà ga hành khách, đài kiểm soát, máy bay | máy bay lăn bánh chậm theo vòng cố định trên đường lăn và sân đỗ (AC-23.8); đèn sáng đều, không nhấp nháy | ống lồng lên máy bay, xe kéo hành lý, ống gió sọc đỏ trắng |
+| 16 | Ga tàu (ngoại ô) | (1) nhà ga 1 – 2 tầng có tháp đồng hồ hoặc đồng hồ lớn trên mặt tiền, biển 火车站, cửa ra vào quay ra sân trước nhà ga; (2) sân ga dài ≥ 10 mét có mái che trên hàng cột; (3) ≥ 2 đường ray song song, mỗi đường hai thanh ray trên tà vẹt, dài ≥ 20 mét, chạy vào dải rừng ở hai đầu; (4) một đoàn tàu đỗ ở sân ga gồm đầu máy và ≥ 2 toa có cửa sổ; (5) ≥ 2 đèn tín hiệu; (6) chỗ chắn tàu nơi con đường cắt đường ray, có thanh chắn sọc đỏ trắng và biển báo | nhà ga, sân ga và mái che, đoàn tàu | — (đoàn tàu đứng yên; thanh chắn luôn mở) | bảng giờ tàu ở sân ga, ghế chờ, hàng rào thấp dọc đường ray |
+
 - Tham chiếu (không thuộc module này): S26, công trình, nhân vật đi bộ, danh sách tương đương, bản 2D, menu "Chỉ đường"
   (019); dòng "Số may mắn" (021); nhân vật chibi (011); tài khoản HV, khóa, xóa, A01, A05 (001); thành phố trực tuyến
   (020).
@@ -764,17 +903,45 @@ vật ở đúng điểm của họ.
   nguyên (AC-12.3). **HV bị xóa:** tiến độ không truy cập được ngay, xóa trong 24 giờ (AC-12.4).
 - **Nội dung đổi ở bản phát hành sau** (sửa câu của một tình huống): trạng thái "Đã hoàn thành" và "Lần tốt nhất" giữ
   nguyên theo tình huống (giả định §12); lần học đang mở trên một thiết bị dùng bản đã tải cho tới khi học xong.
-- **Thiết bị không hiển thị được 3D:** bản 2D của S26 có 8 thẻ chủ đề kèm nhãn tiến độ, mở S29 (S31 với Nhà hàng) ngay (AC-2.4); không có "Chỉ đường" (019 AC-11.3); S31 mở ở bản 2D (AC-21.1).
-  đường" (019 AC-11.3).
+- **Thiết bị không hiển thị được 3D:** bản 2D của S26 có 9 thẻ công trình chủ đề (V26-57: 7 của Phố giao tiếp, "Sân bay",
+  "Ga tàu") kèm nhãn tiến độ, mở S29 (S31 với Nhà hàng) ngay (AC-2.4); không có "Chỉ đường" (019 AC-11.3); S31 mở ở bản 2D
+  (AC-21.1).
 - **Giảm chuyển động:** nhân vật trên S26 tới cửa ngay (019 AC-11.5); S29 / S30 không hoạt ảnh (AC-13.6); S31 không chuyển động liên tục, nhân vật tới nơi ngay (AC-21.4).
 - **Cửa sổ 768 – 1023 px (máy tính bảng):** bố cục như điện thoại — thẻ tình huống một cột, cảnh 2D phía trên (AC-3.5,
   AC-4.4). Điện thoại cầm ngang: cảnh 2D vẫn 25 – 40 % chiều cao, phần hội thoại cuộn được.
 - **Thành phố trực tuyến (020):** mở S29 hay S31 là rời S26 — nhân vật của HV biến khỏi bản đồ của HV khác, trò chuyện riêng kết thúc theo 020 AC-1.4, AC-7.7; quay lại S26 là vào lại thành phố. Trong S31 không có HV nào khác (§9).
-  thúc theo 020 AC-1.4, AC-7.7; quay lại S26 là vào lại thành phố.
 - **Đang đi tới một tòa nhà chủ đề thì chọn "Chỉ đường" hay chạm chỗ khác:** hành động mở S29 đang chờ bị bỏ (019
   AC-12.8, AC-15.1).
-- **Tên lơ lửng dày đặc:** 15 công trình; tên của công trình chủ đề được nâng theo 019 AC-4.6, nối với tòa nhà bằng
+- **Tên lơ lửng dày đặc:** 16 công trình (V26-57); tên của công trình chủ đề được nâng theo 019 AC-4.6, nối với tòa nhà bằng
   đường mảnh, không chồng lên nhau (AC-2.2, NFR-9).
+
+**Nơi chốn như thật và ngoại ô (S26, V26-57):**
+
+- **Chạm một phần của công trình:** bàn ghế ngoài hiên Nhà hàng, sạp chợ, taxi, xe cứu thương, máy ATM, máy bay, đoàn tàu
+  → như chạm công trình đó: nhân vật đi tới cửa rồi mở S29 / S31 (AC-22.4); chạm đường băng, đường lăn, sân đỗ, đường ray
+  hay dải rừng → nhân vật đi tới điểm đi được gần nhất, không mở gì (AC-23.5); chạm biển hiệu "Phố giao tiếp" → như chạm
+  điểm không đi được (§7).
+- **Máy bay đang lăn bánh khi HV chạm nó:** như chạm "Sân bay" — nhân vật đi tới cửa nhà ga hành khách, không đi theo máy
+  bay (AC-22.4, AC-23.8).
+- **Đường ray giữa nhân vật và đích:** lộ trình đi qua chỗ chắn tàu, không bao giờ băng qua đường ray ở chỗ khác; lộ trình
+  vẫn ≤ 1,2 lần lộ trình ngắn nhất trên mặt đi được (AC-23.4, AC-23.6).
+- **Đang đi ra ngoại ô thì chạm chỗ khác, chọn "Chỉ đường" hay "Đi tới" của 023:** bỏ đích cũ và hành động đang chờ, đi
+  tới đích mới (019 AC-12.8, AC-15.1).
+- **Cùng chủ đề từ hai nơi:** học xong một tình huống mở từ "Ga tàu" → cả "Sân bay" và "Ga tàu" hiện "{x}/3" mới (AC-2.2);
+  không có tiến độ riêng theo nơi.
+- **"Quay lại" từ S29 của chủ đề 8:** về cửa nơi đã chạm hoặc chọn để mở nó, kể cả sau khi qua S30; mở S29 đó bằng đường
+  dẫn trực tiếp → về cửa "Sân bay" (AC-2.5).
+- **Thu nhỏ hết cỡ:** thấy cả thị trấn, dải rừng ngăn, ngoại ô và bìa rừng ở bốn phía; đường băng và đường ray vẫn nhận
+  ra được (AC-23.7, NFR-17). Mức 50 % lúc mở S26 vẫn đặt nhân vật ở giữa (019 AC-4.3).
+- **Giảm chuyển động hoặc khung hình thấp:** máy bay ở chỗ đỗ, cửa xoay, đèn lồng, cờ, mái che sọc, cốc trà sữa đứng yên;
+  nhân vật tới cửa ngay (AC-22.5, 019 AC-11.5, AC-11.6).
+- **Bản 2D:** không có ngoại ô để đi; thẻ "Sân bay" và "Ga tàu" mở ngay S29 của chủ đề 8 (AC-2.4, AC-22.6).
+- **Thành phố trực tuyến (020):** HV khác cũng đi ra ngoại ô và thấy nhau ở đó như ở thị trấn; mỗi người chỉ thấy nhãn
+  tiến độ của chính mình (AC-12.1).
+- **Nhiệm vụ hằng ngày (023):** "Đi tới" của nhiệm vụ Phố giao tiếp vẫn đưa nhân vật tới điểm đầu phố (AC-2.7), không ra
+  ngoại ô; tình huống của chủ đề 8 vẫn tính cho nhiệm vụ "Học … tình huống ở Phố giao tiếp" như mọi chủ đề 2 – 8.
+- **Màn hình rất thấp (điện thoại cầm ngang):** menu "Chỉ đường" 9 dòng cuộn được bên trong, không thanh cuộn, ≥ 5 dòng
+  nhìn thấy (AC-24.4).
 
 **Câu chuyện Nhà hàng (S31, V26-55):**
 
@@ -852,7 +1019,12 @@ vật ở đúng điểm của họ.
   phóng to góc nhìn S31 bằng tay; tương tác với đồ vật trong nhà hàng (cầm đũa, gọi món trên thực đơn); nhiều HV cùng ở
   trong một nhà hàng (thành phố trực tuyến 020 không vào S31).
 - Thêm chủ đề, tình huống hay chặng ngoài 8 chủ đề (7 × 3 tình huống + câu chuyện Nhà hàng 5 chặng) trong phiên bản này.
-- Sửa spec 014, 016, 017, 019, 020, 021 (tác động ghi ở §10, làm ở lần đổi spec của từng module).
+- (V26-57) Tách "Ga tàu & sân bay" thành hai chủ đề, thêm tình huống riêng cho sân bay hay ga tàu, tiến độ riêng theo nơi;
+  vào bên trong nhà ga hành khách hay nhà ga tàu dạng 3D (như S31) — làm cùng lần đổi spec mở rộng thí điểm 3D; máy bay
+  cất / hạ cánh, đoàn tàu chạy qua, âm thanh của sân bay / ga tàu; lên máy bay hay lên tàu để đi tới nơi khác; phương tiện
+  HV lái được; ngày / đêm, thời tiết; nội thất của 7 tòa nhà ở Phố giao tiếp nhìn thấy qua cửa sổ ngoài mức "thấy được bàn"
+  của Nhà hàng; thêm nhà trang trí ở ngoại ô; GV đổi diện mạo hay vị trí công trình.
+- Sửa spec 014, 016, 017, 019, 020, 021, 023 (tác động ghi ở §10, làm ở lần đổi spec của từng module).
 
 ## 10. Assumptions & Dependencies
 
@@ -860,8 +1032,38 @@ Quyết định của stakeholder được dùng: D1 (workspace riêng của m�
 riêng tư, không vào xếp hạng hay dashboard), V26-44 – V26-50 (019 — S26, công trình, nhân vật đi bộ, menu "Chỉ đường"),
 V26-53 (021 — công trình #7, dòng menu #6, tiền lệ thêm công trình và dòng menu vào S26), **V26-54** (2026-11-11: module
 022 — bốn quyết định của chủ dự án và các giả định ở §12), **V26-55** (2026-11-12: thí điểm Nhà hàng 3D với câu chuyện
-liên tục — bốn câu trả lời của chủ dự án và các giả định ở §12 Session 2026-11-12), V26-25 / V26-33 (017 — nhân vật chibi
-3D của HV với trang bị đang mặc, tiền lệ màn hình 3D có bản 2D).
+liên tục — bốn câu trả lời của chủ dự án và các giả định ở §12 Session 2026-11-12), **V26-57** (2026-11-18: công trình chủ
+đề trông như thật, sân bay và ga tàu ở ngoại ô — bốn câu trả lời của chủ dự án và các giả định ở §12 Session 2026-11-18),
+V26-25 / V26-33 (017 — nhân vật chibi 3D của HV với trang bị đang mặc, tiền lệ màn hình 3D có bản 2D), V26-56 (023 — nhiệm
+vụ hằng ngày dùng điểm đầu Phố giao tiếp và tình huống của chủ đề 2 – 8).
+
+**Tác động của V26-57 (không sửa trong phiên này — ghi để làm ở lần đổi spec của từng module; trong lúc chờ, 022 là chuẩn
+về diện mạo công trình chủ đề, ngoại ô, "Sân bay", "Ga tàu" và dòng menu #8, #9):**
+
+- **019 (đang xây dựng)** — §7 "Bản đồ thành phố" (thành phần tối thiểu thêm dải rừng ngăn, "Đường ra ngoại ô", ngoại ô;
+  "rừng cây chỉ có ở dải bìa rừng" → cả dải rừng ngăn), §7 "Thị trấn, bãi cỏ quanh thị trấn và bìa rừng" (bìa rừng bao
+  quanh bản đồ đã mở rộng; "Bản đồ" của AC-5.1, AC-5.2 gồm ngoại ô), AC-4.1 (thành phần tối thiểu), AC-5.1, AC-5.2 (giới
+  hạn kéo và mức 0 % của bản đồ đã mở rộng), §7 "Mặt đi được", AC-12.4, AC-12.5 (mặt đi được và vật cản của ngoại ô —
+  022 AC-23.4, AC-23.5), AC-12.7 ("3 – 8 giây tới công trình xa nhất" chỉ tính công trình trong thị trấn; "Sân bay", "Ga
+  tàu" 10 – 15 giây theo 022 AC-23.6, tốc độ không đổi), §7 bảng "Công trình trên bản đồ" (#8 – #14 với diện mạo mới, #15
+  "Sân bay", #16 "Ga tàu" thay #15 "Ga tàu & sân bay"; phần chọn được), AC-4.6 / NFR-4 (16 công trình), AC-11.1, AC-11.3
+  (9 mục / thẻ chủ đề, hình thẻ mới), AC-11.5, AC-11.6 (chuyển động trang trí của ngoại ô), AC-12.2 (quay lại từ S29 của
+  chủ đề 8 → cửa "Sân bay" hay "Ga tàu" đã vào), AC-14.2 ("đúng 5 dòng" → 9 cùng dòng #6 của 021 và #7 – #9 của 022), §7
+  "Điểm đến chỉ đường" (#8 "Sân bay", #9 "Ga tàu", loại công trình), AC-15.1, AC-15.3 (hai điểm đến loại công trình mới),
+  NFR-1 (dung lượng tải thêm — 022 NFR-15), NFR-2 (khung hình ở mức 0 % của bản đồ đã mở rộng — 022 NFR-16), NFR-10 ("cả 5
+  điểm đến", "đủ cả 5 dòng" → 9).
+- **020 (đang xây dựng)** — không đổi hành vi: HV khác đi ra ngoại ô và thấy nhau ở đó; vị trí, lộ trình phía hệ thống,
+  khoảng cách "gần" (≤ 3 mét) và "Đi tới" trong danh sách người chơi phải dùng mặt đi được đã mở rộng (dải rừng ngăn,
+  "Đường ra ngoại ô", chỗ chắn tàu — 022 AC-23.4) và giới hạn bản đồ mới; ngưỡng ≤ 500 ms của 020 cần kiểm lại với quãng
+  đường dài hơn. Câu chữ của 020 về "bản đồ" / "bìa rừng" sửa ở lần đổi spec 020 kế tiếp.
+- **021 (đang xây dựng)** — AC-2.5 ("6 dòng … chứa đủ 6 dòng"; trước đó 022 đã ghi 7) → 9 dòng; không đổi gì khác.
+- **023 (đang xây dựng)** — không đổi hành vi: "Đi tới" của nhiệm vụ Phố giao tiếp (#7, #11) vẫn tới điểm đầu
+  phố (022 AC-2.7); bản 2D vẫn đưa tiêu điểm tới thẻ "Khách sạn" (023 AC-13.5); tình huống của chủ đề 8 vẫn được tính như
+  mọi chủ đề 2 – 8. Chỉ câu chữ "Học xong 1 tình huống của một chủ đề ở Phố giao tiếp" nên thêm "hoặc ở Sân bay / Ga tàu" ở
+  lần đổi spec 023 kế tiếp (không bắt buộc).
+- **017** — không đổi (S26 không phải màn hình của 017; AC-17.5 không liên quan).
+- **011** — không đổi (không có nhân vật mới; máy bay, tàu, xe là vật trang trí, không thành món trong Cửa hàng).
+- **001, 008, 009, 018** — không đổi.
 
 Phụ thuộc module:
 
@@ -914,7 +1116,7 @@ Phụ thuộc module:
 - **`specs/modules.json`**: đăng ký 022 với màn hình S29, S30 (đã làm cùng spec này) và S31 (thêm ở V26-55).
   **Prototype** `specs/screen-flow-design.html` chưa có S26 – S31 — khi lệch, spec này là chuẩn.
 - Mã màn hình S29, S30 là hai mã S kế tiếp còn trống (S28 thuộc 021; S21 đã bị bỏ theo V26-23 và không dùng lại); S31
-  (V26-55) là mã S kế tiếp còn trống sau đó.
+  (V26-55) là mã S kế tiếp còn trống sau đó. V26-57 không thêm màn hình nào.
 
 Giả định và lưu ý cho kế hoạch:
 
@@ -945,10 +1147,39 @@ Giả định và lưu ý cho kế hoạch:
   hoạch phải nêu cách làm. Thứ tự phương án vẫn xáo ngẫu nhiên — chọn theo chữ Hán.
 - **Nội dung câu chuyện:** chặng 2 – 5 và đoạn nối được viết lại từ kịch bản đã có của 1.2, 1.3 và viết mới cho chặng 3,
   rồi đi qua cùng bước kiểm tra tự động, đọc soát và duyệt (NFR-4); kịch bản riêng của 1.2, 1.3 không còn được học ở đâu.
+- **Nơi chốn như thật và ngoại ô (V26-57):** phần lớn là hình khối mới trên S26 (019 đang xây, 022 đang ở bước xây cho
+  V26-55): kế hoạch / nhiệm vụ / `test-cases.md` của 022 phải thêm việc thiết kế lại #8 – #14, dải rừng ngăn, "Đường ra
+  ngoại ô", "Sân bay", "Ga tàu", mặt đi được và giới hạn bản đồ mở rộng, 2 dòng menu, hình thẻ 2D mới, và cập nhật theo
+  các AC đã sửa (AC-2.1 – AC-2.6, AC-2.8) và AC mới (REQ-22 – REQ-24). Phần mặt đi được và tìm đường của bản đồ dùng chung
+  với 019 / 020 (lộ trình phía hệ thống của thành phố trực tuyến) — kế hoạch nêu ai sửa phần dùng chung và theo thứ tự nào
+  để 019, 020 không lệch nhau. Không thêm thư viện mới; không tải mô hình 3D từ ngoài (NFR-15). Kiểm thử cần một cách lặp
+  lại được để đưa nhân vật ra ngoại ô (dòng "Sân bay" / "Ga tàu" của menu, AC-24.2) và để đo thời gian đi (AC-23.6) và
+  khung hình ở mức 0 % (NFR-16); kế hoạch nêu cách làm. Đặc điểm của bảng "Diện mạo công trình chủ đề" được QA kiểm bằng
+  ảnh chụp theo danh sách (một ảnh mỗi công trình ở mức 50 %).
 
 ## 11. Open Questions
 
-Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-12). Chủ dự án đã trả lời 4 câu hỏi của V26-55 (phạm vi thí điểm,
+Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-18). Chủ dự án đã trả lời 4 câu hỏi của V26-57 (sân bay và ga tàu
+là hai nơi cùng một chủ đề, thiết kế lại cả 7 tòa nhà, bản đồ mở rộng ra ngoại ô, 2 dòng menu mới); các điểm chi tiết là
+giả định ở §12 Session 2026-11-18, chủ dự án nên xem trước khi duyệt lại. Quan trọng nhất (V26-57):
+
+- **Nhãn tiến độ:** "Sân bay" và "Ga tàu" cùng hiện "{x}/3" của chủ đề 8 (học ở nơi nào cũng tăng cả hai), không có tiến
+  độ riêng theo nơi.
+- **"Quay lại" từ S29 của chủ đề 8** về cửa nơi đã vào; mở bằng đường dẫn trực tiếp → về cửa "Sân bay".
+- **Ngoại ô ở một phía**, nối với thị trấn bằng đúng một con đường xuyên qua dải rừng ngăn; bìa rừng bao quanh cả bản đồ
+  mở rộng; gợi ý phía nam, nối tiếp Phố giao tiếp.
+- **Đi bộ:** tốc độ không đổi; mỗi cửa ngoại ô 10 – 15 giây từ quảng trường; không lên đường băng, đường lăn, sân đỗ, sân
+  ga; qua đường ray chỉ ở chỗ chắn tàu; chạm máy bay / đoàn tàu / nhà ga = vào chủ đề, chạm đường băng / đường ray = đi
+  tới điểm gần nhất.
+- **Vật trang trí:** máy bay đỗ hoặc lăn bánh chậm trên đường lăn / sân đỗ, tàu đứng yên, thanh chắn luôn mở, không đèn
+  nhấp nháy; mọi thứ đứng yên khi giảm chuyển động.
+- **Diện mạo:** danh sách "Đặc điểm tối thiểu" của 9 công trình (§7) là tiêu chí nghiệm thu — bệnh viện chữ thập **đỏ**,
+  nhà thuốc chữ thập **xanh lá** như ở Trung Quốc; "Đi lại & hỏi đường" là trạm chờ + taxi + lối xuống tàu điện ngầm.
+- **Menu 9 dòng** không cần cuộn ở mọi cửa sổ cao ≥ 640 px (9 × 44 px ≤ 70 % của 640 px); dưới 640 px cuộn bên trong, ≥ 5
+  dòng nhìn thấy.
+- **Hiệu năng:** ≤ 400 KB tải thêm, 0 tệp mô hình ngoài, ngưỡng tải và khung hình của 019 giữ nguyên trên bản đồ mở rộng.
+
+Các điểm của lần duyệt 2026-11-12 (V26-55) vẫn giữ — chi tiết dưới. Chủ dự án đã trả lời 4 câu hỏi của V26-55 (phạm vi thí điểm,
 cách di chuyển, cách trả lời, câu chuyện liên tục); các điểm chi tiết là giả định của orchestrator ở §12 Session
 2026-11-12, chủ dự án có thể sửa khi duyệt lại. Quan trọng nhất (V26-55):
 
@@ -1060,3 +1291,52 @@ Giả định của orchestrator (chủ dự án có thể sửa khi duyệt l�
 - Q: Cái gì không đổi? → A: Riêng tư và cô lập (REQ-12, tiến độ câu chuyện thêm vào AC-12.1), không xu (AC-12.5), GV không thấy gì (AC-1.4, AC-11.7), nội dung cố định giống nhau cho mọi workspace, quy tắc HSK 1 – 3 (AC-11.4, NFR-4), giáo viên đọc soát và chủ dự án duyệt nội dung; S29 / S30 của 7 chủ đề còn lại (source: assumption — orchestrator, V26-55)
 - Q: Mô tả ngắn và chỉ số? → A: Mô tả ngắn của Nhà hàng (danh sách tương đương / thẻ 2D) đổi thành "Vào quán, gọi món, đổi món, trò chuyện với đầu bếp, thanh toán và ra về."; thêm chỉ số thí điểm (học hết câu chuyện ≥ 50 % trong 14 ngày, học tiếp sau khi dừng ≥ 50 % trong 7 ngày, ≥ 7/10 HV chọn cách học của S31, ≥ 85 % lần mở S31 trên điện thoại hiển thị 3D) (§2, §7) (source: assumption — orchestrator, V26-55 — số liệu giúp chủ dự án quyết định có mở rộng thí điểm)
 - Q: Tác động lên module khác? → A: 019 (công trình #8 mở S31, nhãn trạng thái, quay lại từ S31, NFR-3), 017 (AC-17.5 thêm S31), 020 (mở S31 là rời thành phố — không đổi spec), 011 (nhân vật cố định của nhà hàng không thành món / lựa chọn — không đổi spec), 001 (xóa HV gồm cả tiến độ câu chuyện — không đổi spec); ghi ở §10, sửa ở lần đổi spec của từng module (source: assumption — orchestrator, V26-55 — 019 / 017 / 020 đang được xây hoặc đã duyệt; như cách V26-53 / V26-54 ghi tác động)
+
+### Session 2026-11-18 (V26-57)
+
+Yêu cầu của chủ dự án (canh, 2026-11-18, qua orchestrator, nguyên văn): «hiện tại các mô hình 3D chỉ là các tòa nhà , giờ
+tôi muốn thiết kế lại cho giống một nhà hàng . và sân bay thì sẽ là đem ra ngoại ô có đường băng và nhà ga cho hành khách
+, còn nhà ga tàu lửa cũng vậy , đem ra ngài ô và làm cho giống một nhà gà có đường ray này kia ,». Quyết định V26-57 trong
+`docs/steering/decisions.md`; spec về `draft` rồi `clarified`, chờ duyệt lại.
+
+Câu trả lời của chủ dự án (canh, 2026-11-18, hỏi trong chat qua orchestrator — đã trả lời, không hỏi lại):
+
+- Q: Sân bay và ga tàu là một hay hai nơi, một hay hai chủ đề? → A: Hai nơi riêng ở ngoại ô, cùng một chủ đề: cả hai mở chủ đề "Ga tàu & sân bay" hiện có (S29 của nó, cùng 3 tình huống); không viết kịch bản mới (AC-2.1 – AC-2.4, REQ-23) (source: stakeholder — câu trả lời 1)
+- Q: Thiết kế lại những tòa nhà nào? → A: Cả 8 nơi chốn trên bản đồ S26 để mỗi nơi trông như nơi thật: nhà hàng (bàn ngoài hiên, mái hiên, bảng thực đơn), khách sạn (nhiều tầng, cửa xoay / mái che), siêu thị & chợ, trà sữa / cà phê, bệnh viện & nhà thuốc có chữ thập đỏ, ngân hàng & bưu điện, cùng sân bay và ga tàu ở ngoại ô (REQ-22, REQ-23, §7 bảng "Diện mạo công trình chủ đề") (source: stakeholder — câu trả lời 2)
+- Q: Ngoại ô nằm trong bản đồ hiện có hay mở rộng bản đồ? → A: Mở rộng bản đồ: một con đường xuyên qua dải rừng ra ngoại ô, nhân vật của HV đi bộ tới đó như mọi nơi khác (chủ dự án được báo khoảng 10 – 15 giây đi bộ) (AC-23.1, AC-23.4, AC-23.6, AC-23.7) (source: stakeholder — câu trả lời 3)
+- Q: "Chỉ đường" có thêm dòng không? → A: Thêm 2 dòng "Sân bay" và "Ga tàu"; menu từ 7 thành 9 dòng (AC-2.6, REQ-24) (source: stakeholder — câu trả lời 4)
+
+Giả định của orchestrator (chủ dự án có thể sửa khi duyệt lại):
+
+- Q: Ngoại ô ở đâu, nối với thị trấn thế nào? → A: Bên ngoài dải bìa rừng hiện nay, tới bằng một con đường xuyên rừng từ lưới phố của thị trấn; sau đó bìa rừng bao quanh toàn bộ bản đồ đã mở rộng (AC-23.1, §7 "Ngoại ô") (source: assumption — orchestrator, V26-57)
+- Q: Sân bay gồm gì? → A: Đường băng (vạch, đèn) có ít nhất một máy bay đỗ (trang trí, có thể lăn bánh chậm, đứng yên khi giảm chuyển động), sân đỗ, đài kiểm soát, nhà ga hành khách mà cửa là cửa của công trình (AC-23.2, AC-23.8) (source: assumption — orchestrator, V26-57)
+- Q: Ga tàu gồm gì? → A: Nhà ga có sân ga, mái che, ít nhất 2 đường ray có tà vẹt, một đoàn tàu đỗ (trang trí), đèn tín hiệu / chỗ chắn tàu (AC-23.3) (source: assumption — orchestrator, V26-57)
+- Q: Dựng hình thế nào? → A: Bằng chương trình như phần còn lại của S26, không tệp mô hình ngoài, sắc nét, có thẻ 2D thay thế (AC-22.6, NFR-15) (source: assumption — orchestrator, V26-57)
+- Q: 7 tòa nhà trong thị trấn có đổi chỗ không? → A: Không: Phố giao tiếp giữ 7 chủ đề (Nhà hàng … Ngân hàng & bưu điện), thiết kế lại tại chỗ, cùng cửa, thứ tự, tên lơ lửng và nhãn "{x}/3" hoặc nhãn câu chuyện của Nhà hàng; chủ đề 8 không còn tòa nhà trên phố mà thành hai nơi ở ngoại ô, mỗi nơi có tên lơ lửng riêng "Sân bay", "Ga tàu" (AC-2.1, AC-2.2, AC-22.2) (source: assumption — orchestrator, V26-57)
+- Q: Vào và ra? → A: Chạm một trong hai nơi → đi tới cửa → S29 của "Ga tàu & sân bay"; danh sách tương đương / thẻ 2D có cả hai mục; "Quay lại" từ S29 về cửa nơi đã vào (AC-2.3 – AC-2.5) (source: assumption — orchestrator, V26-57)
+- Q: Đi bộ ra ngoại ô? → A: Mặt đi được và tìm đường mở rộng ra ngoại ô theo quy tắc của 019 (không xuyên tòa nhà); qua đường ray chỉ ở chỗ chắn tàu, đường băng không đi được; cửa xa nhất ≤ 15 giây từ quảng trường ở tốc độ bình thường; giới hạn kéo / phóng to mở rộng (0 % = toàn bộ bản đồ đã mở rộng) (AC-23.4 – AC-23.7) (source: assumption — orchestrator, V26-57)
+- Q: Menu 9 dòng có vừa không? → A: Hai dòng #8 "Sân bay", #9 "Ga tàu" có biểu tượng 3D vẽ từ bản đồ như các dòng khác; cả 9 dòng theo quy tắc menu của 019 (không thanh cuộn nhìn thấy, chỉ cuộn bằng vuốt / bánh xe / phím khi cửa sổ thấp); nêu ngưỡng vừa khít theo cỡ cửa sổ một cách thực tế (AC-2.6, REQ-24) (source: assumption — orchestrator, V26-57)
+- Q: Cái gì không đổi? → A: Nội dung, riêng tư, không xu trong 022, thí điểm nhà hàng S31, nhiệm vụ 023 ("Đi tới" Phố giao tiếp vẫn tới đầu phố); thành phố trực tuyến 020: HV khác cũng đi trên bản đồ mở rộng (chỉ là tác động) (§8, §10) (source: assumption — orchestrator, V26-57)
+- Q: Hiệu năng? → A: Nêu ngân sách cho phần hình khối thêm: thời gian mở S26 p95, khung hình trên điện thoại Android tham chiếu của 017, dung lượng thêm sau nén, 0 tệp mô hình ngoài (NFR-15, NFR-16) (source: assumption — orchestrator, V26-57)
+- Q: Tác động lên module khác? → A: 019 (giới hạn bản đồ, bìa rừng, mặt đi được, giới hạn góc nhìn, menu 7 → 9 dòng, bảng công trình, thời gian đi), 020 (hiện diện trên bản đồ lớn hơn, tìm đường phía hệ thống dùng chung), 021 (số dòng menu), 023 (không đổi — xác nhận), 017 (không); ghi ở §10, không sửa các spec đó (source: assumption — orchestrator, V26-57)
+
+Giả định thêm của product-analyst (chủ dự án có thể sửa khi duyệt lại):
+
+- Q: Số hiệu công trình? → A: #8 – #14 = chủ đề 1 – 7 trên Phố giao tiếp, #15 "Sân bay", #16 "Ga tàu" (thay #15 "Ga tàu & sân bay"); thứ tự này dùng cho nâng tên lơ lửng, danh sách tương đương và thẻ 2D; "Sân bay" trước "Ga tàu" theo thứ tự chủ dự án nêu (AC-2.2, AC-2.4, §7) (source: assumption — product-analyst, V26-57 — giữ số của công trình cũ, chỉ thêm một số ở cuối)
+- Q: "Sân bay" / "Ga tàu" có hiện "{x}/3" không? → A: Có, cả hai hiện cùng nhãn "{x}/3" của chủ đề 8; mô tả ngắn của cả hai: "Chủ đề Ga tàu & sân bay: mua vé tàu, làm thủ tục bay và hỏi khi bị trễ." (AC-2.2, AC-2.4) (source: assumption — product-analyst, V26-57 — nhãn cho HV biết đây là nơi học như các tòa nhà khác; tiến độ riêng theo nơi sẽ mâu thuẫn với một chủ đề chung)
+- Q: "Quay lại" khi không biết đã vào từ đâu? → A: Cửa nơi HV đã chạm / chọn, kể cả sau khi qua S30; S29 mở bằng đường dẫn trực tiếp → cửa "Sân bay" (công trình đầu tiên của chủ đề) (AC-2.5) (source: assumption — product-analyst, V26-57 — cần một quy tắc kiểm thử được; chọn công trình đứng trước theo thứ tự)
+- Q: Ranh giới thị trấn – ngoại ô? → A: Đoạn bìa rừng cũ ở phía ngoại ô giữ lại thành "dải rừng ngăn" (≥ 4 mét, vật cản), chỉ "Đường ra ngoại ô" cắt qua; đường đi tới sân trước nhà ga tàu và nhà ga hành khách; gợi ý: ngoại ô phía nam, nối tiếp đầu xa của Phố giao tiếp (§7 "Ngoại ô") (source: assumption — product-analyst, V26-57 — "đem ra ngoại ô" nghĩa là cảm giác rời thị trấn; một con đường duy nhất làm lộ trình dễ đoán và dễ đo 10 – 15 giây)
+- Q: Đi được và chạm được ở ngoại ô? → A: Đi được: con đường, vỉa hè, bãi cỏ ngoại ô, hai sân trước nhà ga, mặt đường ở chỗ chắn tàu. Vật cản: dải rừng, đường băng, đường lăn, sân đỗ, đường ray (trừ chỗ chắn), sân ga, tòa nhà, máy bay, tàu, đèn tín hiệu, hàng rào. Chạm nhà ga hành khách / đài kiểm soát / máy bay = chạm "Sân bay"; chạm nhà ga tàu / sân ga / đoàn tàu = chạm "Ga tàu"; chạm đường băng, đường lăn, sân đỗ, đường ray, rừng = đi tới điểm đi được gần nhất (AC-22.4, AC-23.4, AC-23.5) (source: assumption — product-analyst, V26-57 — người ta không đi bộ trên đường băng hay đường ray; chạm vật dễ nhận ra như máy bay nên đưa vào chủ đề)
+- Q: Thời gian đi tới ngoại ô? → A: Mỗi cửa 10 – 15 giây từ quảng trường ở tốc độ đi hiện có (không tăng tốc); AC-2.8 "≤ 8 giây" chỉ còn tính Phố giao tiếp; 019 AC-12.7 tính tốc độ theo công trình trong thị trấn (AC-2.8, AC-23.6) (source: assumption — product-analyst, V26-57 — khớp con số chủ dự án đã được báo; cận dưới 10 giây để ngoại ô thật sự ở xa)
+- Q: Hai nơi cách nhau bao xa? → A: Điểm trước cửa cách nhau ≥ 12 mét bản đồ, hai khu không chồng lên nhau (AC-23.3) (source: assumption — product-analyst, V26-57 — "hai nơi riêng" thành tiêu chí đo được)
+- Q: Đặc điểm của từng công trình? → A: Bảng "Diện mạo công trình chủ đề" (§7) là tiêu chí nghiệm thu: 4 – 6 đặc điểm tối thiểu cho mỗi công trình, có số đo cho sân bay (đường băng ≥ 24 mét, máy bay ≥ 6 mét, ≥ 8 đèn mép mỗi bên) và ga tàu (≥ 2 đường ray dài ≥ 20 mét, sân ga ≥ 10 mét, đầu máy + ≥ 2 toa); mỗi công trình khác các công trình khác và nhà trang trí theo định nghĩa "kiểu nhà" của 019 (AC-22.1, AC-22.3, AC-23.2, AC-23.3) (source: assumption — product-analyst, V26-57 — "giống nơi thật" phải kiểm thử được bằng ảnh chụp)
+- Q: Chữ thập của bệnh viện và nhà thuốc? → A: Bệnh viện chữ thập đỏ (như chủ dự án nêu), cửa hiệu thuốc ở tầng trệt chữ thập xanh lá với chữ 药店 như nhà thuốc ở Trung Quốc; thay "chữ thập xanh" cũ của bảng chủ đề (§7) (source: assumption — product-analyst, V26-57 — đúng thực tế Trung Quốc, giúp phân biệt hai nơi trong cùng chủ đề)
+- Q: "Đi lại & hỏi đường" trông thế nào? → A: Trạm chờ có mái che, taxi đỗ có hộp đèn "TAXI", lối xuống tàu điện ngầm có biển 地铁 (cửa của công trình là đầu bậc thang), cột biển chỉ đường ≥ 3 mũi tên (§7) (source: assumption — product-analyst, V26-57 — chủ đề này là "đi lại", không phải một tòa nhà; giữ gợi ý cũ "trạm có mái che, taxi đỗ, biển tàu điện ngầm")
+- Q: Chạm một phần của công trình (bàn ngoài hiên, sạp chợ, taxi…)? → A: Như chạm công trình đó; mọi phần đều là vật cản khi đi (AC-22.4) (source: assumption — product-analyst, V26-57 — các phần mới làm công trình to ra; chạm vào chúng mà không có gì xảy ra sẽ khó hiểu)
+- Q: Vật trang trí chuyển động? → A: Đèn lồng, cờ, cửa xoay, mái che sọc, cốc trà sữa trên mái và máy bay lăn bánh (chỉ trên đường lăn / sân đỗ) có thể chuyển động nhẹ; đoàn tàu đứng yên, thanh chắn luôn mở, không đèn nhấp nháy (an toàn cho người nhạy cảm ánh sáng); mọi thứ đứng yên khi giảm chuyển động hay khung hình thấp (AC-22.5, AC-23.8) (source: assumption — product-analyst, V26-57 — đoàn tàu chạy qua chỗ chắn sẽ cắt mặt đi được và chặn nhân vật)
+- Q: Bản 2D? → A: 9 thẻ công trình chủ đề với hình 2D mới cho thấy ≥ 2 đặc điểm tối thiểu; không có ngoại ô để đi (AC-2.4, AC-22.6) (source: assumption — product-analyst, V26-57 — như 019 AC-11.3)
+- Q: Menu 9 dòng vừa thế nào? → A: Không cuộn ở mọi cửa sổ 360 – 1920 × 640 – 1080 px (9 × 44 px cùng lề ≈ 412 px ≤ 448 px = 70 % của 640 px, giữ các ngưỡng của 019 NFR-10); dưới 640 px (cầm ngang) cuộn bên trong menu không thanh cuộn, ≥ 5 dòng nhìn thấy ở cửa sổ cao 360 px; hai dòng mới là điểm đến loại công trình như "Cửa hàng" — làm nổi bật khi đi, quay về phía cửa, không mở S29 (AC-2.6, REQ-24, NFR-9) (source: assumption — product-analyst, V26-57 — phép tính cho thấy 9 dòng vẫn vừa ở cửa sổ thấp nhất của 019; giữ quy tắc "không mở gì" của "Chỉ đường")
+- Q: Ngân sách hiệu năng? → A: ≤ 400 KB tải thêm sau nén so với S26 trước V26-57, 0 tệp mô hình ngoài, 019 NFR-1 (p95 ≤ 2 giây phần không 3D, ≤ 3 giây bản đồ 3D) và 019 NFR-2 (trung vị ≥ 30, phần trăm thứ 5 ≥ 24 khung hình/giây) giữ nguyên trên bản đồ mở rộng kể cả mức 0 % và iPhone iOS 17, bắt đầu đi ≤ 150 ms tới cửa ngoại ô xa nhất, biểu tượng 9 dòng ≤ 2 giây; ở mức 50 % mỗi công trình có ≥ 2 đặc điểm nhìn thấy (≥ 12 px), ở mức 0 % đường băng và đường ray ≥ 40 px (NFR-15 – NFR-17) (source: assumption — product-analyst, V26-57 — hình khối thêm nhỏ hơn phòng ăn S31 (≤ 800 KB); con số nhìn thấy được để QA đo bằng ảnh chụp)
+- Q: Chỉ số? → A: Thêm "Nhận ra nơi chốn" (≥ 8/10 HV nhận đúng mỗi nơi từ ảnh không có tên), "Tìm được ngoại ô" (≥ 8/10 HV tới cả hai cửa ≤ 90 giây không cần giúp), "Ngoại ô được dùng" (≥ 50 % lần mở S29 chủ đề 8 bắt đầu bằng chạm "Sân bay" / "Ga tàu"); ghi nhật ký nguồn mở S29 của chủ đề 8 (§2, NFR-10) (source: assumption — product-analyst, V26-57 — đo được việc thiết kế lại có đạt mục đích của chủ dự án)
+- Q: 023 có đổi không? → A: Không đổi hành vi: "Đi tới" Phố giao tiếp vẫn tới đầu phố, thẻ 2D "Khách sạn", tình huống chủ đề 8 vẫn tính; chỉ câu chữ "ở Phố giao tiếp" của nhiệm vụ #7, #11 nên nhắc Sân bay / Ga tàu ở lần đổi spec 023 sau (§8, §10) (source: assumption — product-analyst, V26-57 — đã kiểm 023 §7 bảng "Kho nhiệm vụ" và AC-13.5)
+- Q: Ngoài phạm vi? → A: Tách chủ đề 8, kịch bản riêng cho sân bay / ga tàu, nội thất 3D của nhà ga, máy bay cất hạ cánh / tàu chạy, âm thanh, lên máy bay / tàu, phương tiện HV lái được, ngày / đêm, GV đổi diện mạo (§9) (source: assumption — product-analyst, V26-57 — giữ phạm vi ở "nhìn như thật và đi tới được" như chủ dự án yêu cầu)
