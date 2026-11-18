@@ -16,7 +16,10 @@ export type ItemId =
   | 'soon2'
   | 'soon3'
   | 'lucky'
-  | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
+  | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`
+  // 022 V26-57: topic 8's two places in the outskirts (#15, #16)
+  | 'airport'
+  | 'station';
 export type GameSlug = 'chay-cung-chibi' | 'ai-la-trieu-phu';
 export type ItemKind = 'game' | 'store' | 'soon' | 'lucky' | 'topic';
 
@@ -78,17 +81,37 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     kind: 'lucky',
     description: 'Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày.',
   },
-  // 022 AC-2.1, AC-2.4: the 8 topic buildings of Phố giao tiếp (#8 – #15), §7 order, after every 019 / 021 building
-  ...CONV_TOPICS.map(
-    (t): VillageItem => ({
-      id: `conv${t.n}` as ItemId,
-      name: t.name,
-      kind: 'topic',
-      description: t.description,
-      topic: t.id,
-    }),
+  // 022 AC-2.1, AC-2.4: the 7 topic buildings of Phố giao tiếp (#8 – #14), §7 order, after every 019 / 021 building;
+  // V26-57: topic 8 has no building on the street — #15 "Sân bay" and #16 "Ga tàu" in the outskirts open its S29
+  ...CONV_TOPICS.flatMap((t): VillageItem[] =>
+    t.n === 8
+      ? [
+          {
+            id: 'airport',
+            name: 'Sân bay',
+            kind: 'topic',
+            description: t.description,
+            topic: t.id,
+          },
+          { id: 'station', name: 'Ga tàu', kind: 'topic', description: t.description, topic: t.id },
+        ]
+      : [
+          {
+            id: `conv${t.n}` as ItemId,
+            name: t.name,
+            kind: 'topic',
+            description: t.description,
+            topic: t.id,
+          },
+        ],
   ),
 ];
+
+/** The item of a topic's building — topic 8 opens from "Sân bay" or "Ga tàu" (AC-2.5: "Sân bay" unless told otherwise). */
+export function topicItem(n: number, opened: ItemId | null): ItemId {
+  if (n !== 8) return `conv${n}` as ItemId;
+  return opened === 'station' ? 'station' : 'airport';
+}
 
 /** The game of a lobby slug, or null (unknown, "Sắp ra mắt" or the Store — AC-2.4). */
 export function gameOf(slug: string | undefined): VillageItem | null {

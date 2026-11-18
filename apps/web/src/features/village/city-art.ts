@@ -1694,7 +1694,8 @@ function buildTopicShop(
       conv5: { wall: 'wall2', roof: 'roof5', h: 2.0 },
       conv6: { wall: 'wall5', roof: 'roof4', h: 2.2 },
       conv7: { wall: 'wall1', roof: 'roof5', h: 2.2 },
-      conv8: { wall: 'wall4', roof: 'roof3', h: 2.3 },
+      airport: { wall: 'wall6', roof: 'roof4', h: 2.3 },
+      station: { wall: 'wall4', roof: 'roof3', h: 2.3 },
     };
   const o = look[id] ?? { wall: 'wall1' as PaletteKey, roof: 'roof1' as PaletteKey, h: 1.9 };
   const { top } = house(
@@ -1751,15 +1752,10 @@ function buildTopicShop(
         b.cyl('stone', s * (w / 2 - 0.35), 0, fz + 0.18, 0.08, o.h - 0.4, 10);
       b.box('leaf', side + 0.05, 0.35, fz + 0.32, 0.26, 0.7, 0.24);
       break;
-    case 'conv8':
-      b.cyl('awning2', 0, o.h + 0.3, fz + 0.04, 0.32, 0.05, 24);
-      b.box('post', 0, o.h + 0.38, fz + 0.08, 0.03, 0.2, 0.02);
-      b.box('post', 0.07, o.h + 0.3, fz + 0.08, 0.15, 0.03, 0.02);
-      break;
     default:
       break;
   }
-  return { top: top + (id === 'conv4' ? 0.8 : id === 'conv6' || id === 'conv8' ? 0.6 : 0.15) };
+  return { top: top + (id === 'conv4' ? 0.8 : id === 'conv6' ? 0.6 : 0.15) };
 }
 
 /** Fresh materials for one material key of the batches. */

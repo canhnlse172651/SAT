@@ -12,8 +12,9 @@
 import { z } from 'zod';
 
 /**
- * The §7 buildings of S26, in §7 order (019 AC-4.2), then 021's lucky number shop (#7, AC-2.1) and 022's 8 topic
- * buildings of Phố giao tiếp (#8 – #15, AC-2.1).
+ * The §7 buildings of S26, in §7 order (019 AC-4.2), then 021's lucky number shop (#7, AC-2.1), 022's 7 topic buildings
+ * of Phố giao tiếp (#8 – #14, AC-2.1) and, since V26-57, the two places of topic 8 in the outskirts: #15 "Sân bay"
+ * (`airport`) and #16 "Ga tàu" (`station`).
  */
 export const CITY_ITEM_IDS = [
   'runner',
@@ -30,7 +31,8 @@ export const CITY_ITEM_IDS = [
   'conv5',
   'conv6',
   'conv7',
-  'conv8',
+  'airport',
+  'station',
 ] as const;
 export type CityItemId = (typeof CITY_ITEM_IDS)[number];
 
@@ -57,12 +59,33 @@ export const CORE: Rect = { x0: -21.9, x1: 21.9, z0: -23.9, z1: 21.9 };
  * (≥ 4 map metres deep, not walkable).
  */
 export const MEADOW = 10.5;
-export const MAP: Rect = {
+/** The meadow around the town up to the old forest edge (V26-48) — the map before V26-57. */
+export const MEADOW_RECT: Rect = {
   x0: TOWN.x0 - MEADOW,
   x1: TOWN.x1 + MEADOW,
   z0: TOWN.z0 - MEADOW,
   z1: TOWN.z1 + MEADOW,
 };
+/**
+ * 022 V26-57 (§7 "Ngoại ô"): the old south forest edge stays as the barrier forest (≥ 4 m deep, the map's whole width),
+ * crossed only by the road "Đường ra ngoại ô" at x = OUT_ROAD_X; the outskirts lie beyond it, and the outer forest belt
+ * now surrounds the whole extended map (`MAP`).
+ */
+export const BARRIER_DEPTH = 6.7;
+export const BARRIER: Rect = {
+  x0: MEADOW_RECT.x0,
+  x1: MEADOW_RECT.x1,
+  z0: MEADOW_RECT.z1,
+  z1: MEADOW_RECT.z1 + BARRIER_DEPTH,
+};
+export const OUT_ROAD_X = 0;
+export const OUTSKIRTS: Rect = {
+  x0: MEADOW_RECT.x0,
+  x1: MEADOW_RECT.x1,
+  z0: BARRIER.z1,
+  z1: BARRIER.z1 + 29.5,
+};
+export const MAP: Rect = { ...MEADOW_RECT, z1: OUTSKIRTS.z1 };
 export const FOREST_DEPTH = 7.5;
 /** Half size of the square the walk grid covers (it contains `MAP`). */
 export const WALK_EDGE = Math.max(-MAP.x0, MAP.x1, -MAP.z0, MAP.z1);
@@ -129,6 +152,68 @@ const back = (x: number, w: number, doorX = x, d = 3): ItemPlan => ({
 export const TALK_STREET = 20;
 export const TALK_SIGN = { x: 0, z: 16.6, half: 1.45 } as const;
 
+/* ---------- 022 V26-57: the outskirts — forecourt road, railway, airside ---------- */
+
+/** The E–W forecourt road (centre line z = OUT_ROAD_Z) from the car park west of the tracks to the terminal's forecourt. */
+export const OUT_ROAD_Z = BARRIER.z1 + 4.6;
+export const OUT_ROAD: Rect = {
+  x0: -35.5,
+  x1: 21.2,
+  z0: OUT_ROAD_Z - STREET_HALF,
+  z1: OUT_ROAD_Z + STREET_HALF,
+};
+/** The paved end of the road beyond the level crossing (walkable). */
+export const CAR_PARK: Rect = { x0: -35.5, x1: -30.3, z0: OUT_ROAD.z0, z1: OUT_ROAD.z1 };
+/** Two N–S tracks on sleepers, running into the barrier forest and the outer belt (§7 #16); the rails' centre lines. */
+export const TRACK_XS = [-27.6, -25.4] as const;
+export const TRACKS: Rect = { x0: -28.4, x1: -24.6, z0: BARRIER.z0 + 2, z1: OUTSKIRTS.z1 + 3 };
+/** The level crossing: the only place the road (and a walk) crosses the tracks. */
+export const CROSSING: Rect = {
+  x0: TRACKS.x0 - 1.2,
+  x1: TRACKS.x1 + 1.2,
+  z0: OUT_ROAD.z0,
+  z1: OUT_ROAD.z1,
+};
+/** The canopied platform east of the tracks (≥ 10 m), the parked train on the east track, the two signals. */
+export const PLATFORM: Rect = {
+  x0: -24.5,
+  x1: -22.7,
+  z0: OUT_ROAD.z1 + 0.6,
+  z1: OUT_ROAD.z1 + 17.8,
+};
+export const TRAIN = { x: TRACK_XS[1], z: OUT_ROAD.z1 + 8.5, length: 12 } as const;
+export const SIGNALS = [
+  { x: TRACKS.x0 - 0.8, z: OUT_ROAD.z0 - 1.2 },
+  { x: TRACKS.x1 + 0.7, z: OUTSKIRTS.z1 - 2.0 },
+] as const;
+/** Posts of the (always open) barriers at the crossing. */
+export const CROSSING_POSTS = [
+  { x: TRACKS.x0 - 1.0, z: OUT_ROAD.z0 + 0.35 },
+  { x: TRACKS.x1 + 1.0, z: OUT_ROAD.z1 - 0.35 },
+] as const;
+/** The airside behind a low fence: apron with the parked plane, taxiway, E–W runway (≥ 24 × 3 m); the control tower. */
+export const AIRSIDE: Rect = { x0: 2.6, x1: 47.6, z0: OUT_ROAD.z1 + 0.8, z1: OUTSKIRTS.z1 - 2.0 };
+export const APRON: Rect = { x0: 20, x1: 40, z0: AIRSIDE.z0 + 0.6, z1: AIRSIDE.z0 + 8.6 };
+export const TAXIWAY: Rect = { x0: 28.4, x1: 31.6, z0: APRON.z1, z1: APRON.z1 + 5 };
+export const RUNWAY: Rect = { x0: 4.2, x1: 46.2, z0: TAXIWAY.z1, z1: TAXIWAY.z1 + 5 };
+export const TOWER = { x: 23.6, z: 60.5, r: 1.0 } as const;
+/** The passenger plane: ≥ 6 m long, parked on the apron; its slow fixed loop (AC-23.8) stays on the apron and taxiway. */
+export const PLANE_LENGTH = 10;
+export const PLANE_PARK = { x: 30, z: APRON.z0 + 4 } as const;
+export const PLANE_LOOP: readonly { x: number; z: number }[] = [
+  PLANE_PARK,
+  { x: 30, z: TAXIWAY.z0 - 0.2 },
+  { x: 30, z: APRON.z0 + 4 },
+  { x: 24.5, z: APRON.z0 + 4 },
+  PLANE_PARK,
+];
+
+/** True on the outskirts roads: the N–S "Đường ra ngoại ô" from the town's edge and the E–W forecourt road. */
+export function onOutRoad(x: number, z: number): boolean {
+  if (x >= OUT_ROAD.x0 && x <= OUT_ROAD.x1 && z >= OUT_ROAD.z0 && z <= OUT_ROAD.z1) return true;
+  return Math.abs(x - OUT_ROAD_X) <= STREET_HALF && z >= TOWN.z1 - 0.1 && z <= OUT_ROAD.z1;
+}
+
 export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   runner: back(10, 5, 9.15),
   quiz: front(4, -10, 4, 2.6),
@@ -137,15 +222,26 @@ export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   soon2: back(15.8, 3.8),
   soon3: front(16, -10, 4, 2.6),
   lucky: front(-3.25, -10, 2.5),
-  // 022 Phố giao tiếp: the north side of street z = 20 (one block south of the park), two shops per block, west → east
-  conv1: front(-16.55, TALK_STREET, 2.9),
-  conv2: front(-13.45, TALK_STREET, 2.9),
-  conv3: front(-6.55, TALK_STREET, 2.9),
-  conv4: front(-3.45, TALK_STREET, 2.9),
-  conv5: front(3.45, TALK_STREET, 2.9),
-  conv6: front(6.55, TALK_STREET, 2.9),
-  conv7: front(13.45, TALK_STREET, 2.9),
-  conv8: front(16.55, TALK_STREET, 2.9),
+  // 022 Phố giao tiếp: the north side of street z = 20 (one block south of the park), west → east; V26-57: each plan sized
+  // for its place (REQ-22) — the parts in front of the building (terrace, stalls, taxi, ambulance, ATM, mailbox) stay
+  // inside the plan rect, which is the blocker and the pickable footprint
+  conv1: front(-16.5, TALK_STREET, 3.2, 4.2),
+  conv2: front(-12.9, TALK_STREET, 2.6, 3.0),
+  conv3: front(-6.2, TALK_STREET, 3.6, 4.2),
+  conv4: front(-3.2, TALK_STREET, 2.0, 3.2),
+  conv5: front(3.6, TALK_STREET, 3.0, 4.2),
+  conv6: front(6.65, TALK_STREET, 2.8, 3.6),
+  conv7: front(15, TALK_STREET, 5.6, 4.0),
+  // V26-57 (REQ-23): the terminal and the station hug the barrier forest, fronts facing +z onto the forecourt road's
+  // north sidewalk, doors ≥ 12 m apart either side of "Đường ra ngoại ô"
+  airport: { x: 12.2, z: BARRIER.z1 + 1.5, w: 16, d: 2.4, door: { x: 9.95, z: OUT_ROAD.z0 + 0.5 } },
+  station: {
+    x: -12.2,
+    z: BARRIER.z1 + 1.5,
+    w: 16,
+    d: 2.4,
+    door: { x: -9.95, z: OUT_ROAD.z0 + 0.5 },
+  },
 };
 
 /** Seeded random numbers: the same town for everyone (AC-4.2). */
@@ -638,14 +734,51 @@ export const TOWN_DECOR: TownDecor = (() => {
   const mrng = seeded(77);
   let placed = 0;
   for (let k = 0; k < 2000 && placed < 90; k++) {
-    const x = MAP.x0 + 1 + mrng() * (MAP.x1 - MAP.x0 - 2);
-    const z = MAP.z0 + 1 + mrng() * (MAP.z1 - MAP.z0 - 2);
+    const x = MEADOW_RECT.x0 + 1 + mrng() * (MEADOW_RECT.x1 - MEADOW_RECT.x0 - 2);
+    const z = MEADOW_RECT.z0 + 1 + mrng() * (MEADOW_RECT.z1 - MEADOW_RECT.z0 - 2);
     const kind: TreePlan['kind'] = mrng() < 0.35 ? 'pine' : 'tree';
     const s = 1 + mrng() * 0.7;
     if (x > TOWN.x0 - 2 && x < TOWN.x1 + 2 && z > TOWN.z0 - 2 && z < TOWN.z1 + 2) continue;
     if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6)) continue;
     out.trees.push({ x, z, kind, s });
     placed += 1;
+  }
+
+  /* the outskirts (V26-57): scattered trees on the grass, clear of the roads, the complexes and the airside */
+  const orng = seeded(2657);
+  const outPlans = [ITEM_PLANS.airport, ITEM_PLANS.station];
+  const inRect = (r: Rect, x: number, z: number, m: number) =>
+    x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m;
+  let outPlaced = 0;
+  for (let k = 0; k < 3000 && outPlaced < 26; k++) {
+    const x = OUTSKIRTS.x0 + 1 + orng() * (OUTSKIRTS.x1 - OUTSKIRTS.x0 - 2);
+    const z = OUTSKIRTS.z0 + 1 + orng() * (OUTSKIRTS.z1 - OUTSKIRTS.z0 - 2);
+    const kind: TreePlan['kind'] = orng() < 0.4 ? 'pine' : 'tree';
+    const s = 1 + orng() * 0.6;
+    if (
+      onOutRoad(x, z) ||
+      inRect(OUT_ROAD, x, z, 1.2) ||
+      Math.abs(x - OUT_ROAD_X) < STREET_HALF + 1.2
+    )
+      continue;
+    if (
+      outPlans.some((p) =>
+        inRect(
+          { x0: p.x - p.w / 2, x1: p.x + p.w / 2, z0: p.z - p.d / 2, z1: p.z + p.d / 2 },
+          x,
+          z,
+          1.4,
+        ),
+      )
+    )
+      continue;
+    if (inRect(TRACKS, x, z, 1.2) || inRect(PLATFORM, x, z, 1.2) || inRect(AIRSIDE, x, z, 1.0))
+      continue;
+    if (Math.hypot(x - TOWER.x, z - TOWER.z) < TOWER.r + 1.5) continue;
+    if (SIGNALS.some((g) => Math.hypot(x - g.x, z - g.z) < 1.2)) continue;
+    if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.8)) continue;
+    out.trees.push({ x, z, kind, s });
+    outPlaced += 1;
   }
   return out;
 })();
@@ -684,6 +817,34 @@ export const BLOCKERS: readonly Blocker[] = [
   // 022: the two posts of the Phố giao tiếp arch
   { kind: 'disc', x: TALK_SIGN.x - TALK_SIGN.half, z: TALK_SIGN.z, r: 0.14 },
   { kind: 'disc', x: TALK_SIGN.x + TALK_SIGN.half, z: TALK_SIGN.z, r: 0.14 },
+  // 022 V26-57 (AC-23.4): the barrier forest except the road corridor; the airside, the railway and the tower
+  {
+    kind: 'rect',
+    x0: BARRIER.x0 - 5,
+    x1: OUT_ROAD_X - STREET_HALF,
+    z0: BARRIER.z0,
+    z1: BARRIER.z1,
+  },
+  {
+    kind: 'rect',
+    x0: OUT_ROAD_X + STREET_HALF,
+    x1: BARRIER.x1 + 5,
+    z0: BARRIER.z0,
+    z1: BARRIER.z1,
+  },
+  { kind: 'rect', x0: TRACKS.x0, x1: TRACKS.x1, z0: TRACKS.z0, z1: CROSSING.z0 },
+  { kind: 'rect', x0: TRACKS.x0, x1: TRACKS.x1, z0: CROSSING.z1, z1: TRACKS.z1 },
+  { kind: 'rect', ...PLATFORM },
+  { kind: 'rect', ...APRON },
+  { kind: 'rect', ...TAXIWAY },
+  { kind: 'rect', ...RUNWAY },
+  { kind: 'seg', ax: AIRSIDE.x0, az: AIRSIDE.z0, bx: AIRSIDE.x1, bz: AIRSIDE.z0, half: 0.06 },
+  { kind: 'seg', ax: AIRSIDE.x1, az: AIRSIDE.z0, bx: AIRSIDE.x1, bz: AIRSIDE.z1, half: 0.06 },
+  { kind: 'seg', ax: AIRSIDE.x1, az: AIRSIDE.z1, bx: AIRSIDE.x0, bz: AIRSIDE.z1, half: 0.06 },
+  { kind: 'seg', ax: AIRSIDE.x0, az: AIRSIDE.z1, bx: AIRSIDE.x0, bz: AIRSIDE.z0, half: 0.06 },
+  { kind: 'disc', x: TOWER.x, z: TOWER.z, r: TOWER.r + 0.1 },
+  ...SIGNALS.map((g): Blocker => ({ kind: 'disc', x: g.x, z: g.z, r: 0.14 })),
+  ...CROSSING_POSTS.map((g): Blocker => ({ kind: 'disc', x: g.x, z: g.z, r: 0.12 })),
   ...Object.values(ITEM_PLANS).map((p) => rectOf(p.x, p.z, p.w + 0.08, p.d + 0.08)),
   ...TOWN_DECOR.houses.flatMap((h): Blocker[] => {
     const steps = h.front ? 0.36 : 0;
@@ -1148,7 +1309,18 @@ export function positionAt(
  * The destinations of the "Chỉ đường" menu, in §7 order (V26-50): "Khu trò chơi" (the lot's gate — the games merged into
  * one place), "Cửa hàng" (the only building), then three places of the park.
  */
-export const DESTINATION_IDS = ['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky', 'talk'] as const;
+export const DESTINATION_IDS = [
+  'gate',
+  'store',
+  'plaza',
+  'bridge',
+  'gazebo',
+  'lucky',
+  'talk',
+  // 022 V26-57 (REQ-24): rows #8 "Sân bay" and #9 "Ga tàu" — building destinations (their doors)
+  'airport',
+  'station',
+] as const;
 export type DestinationId = (typeof DESTINATION_IDS)[number];
 
 /**
@@ -1158,6 +1330,7 @@ export type DestinationId = (typeof DESTINATION_IDS)[number];
 export function destinationPoint(g: WalkGrid, id: DestinationId): CityPoint {
   if (id === 'store') return { ...ITEM_PLANS.store.door };
   if (id === 'lucky') return { ...ITEM_PLANS.lucky.door };
+  if (id === 'airport' || id === 'station') return { ...ITEM_PLANS[id].door };
   // 022 AC-2.7: the head of Phố giao tiếp, right in front of (south of) its arch
   if (id === 'talk') return { x: TALK_SIGN.x, z: TALK_SIGN.z + 1.2 };
   if (id === 'plaza') return { x: SPAWN.x, z: SPAWN.z };

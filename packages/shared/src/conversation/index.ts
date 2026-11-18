@@ -4,7 +4,7 @@
  * `@sat/shared/conversation-scripts` (only the S30 chunk loads them).
  */
 import { z } from 'zod';
-import { convSituation } from './catalogue.js';
+import { convSituation, convTopic } from './catalogue.js';
 import { STORY_ID, STORY_STAGES } from './story.js';
 
 export * from './catalogue.js';
@@ -50,6 +50,8 @@ export const convEventSchema = z.strictObject({
     'storyDone',
     'fallback2d',
     'lowFps',
+    // V26-57 (NFR-10): S29 opened — with how it was reached
+    'topicOpen',
   ]),
   situationId: z.string().max(40),
   turn: z.number().int().min(0).max(12).optional(),
@@ -60,12 +62,19 @@ export const convEventSchema = z.strictObject({
   view: z.enum(['3d', '2d']).optional(),
   mistakes: z.number().int().min(0).max(60).optional(),
   durationMs: z.number().int().min(0).max(86_400_000).optional(),
+  /** `topicOpen`: a tap on "Sân bay" / "Ga tàu" / a street building (`map`), the equivalent list, a 2D card or a link. */
+  source: z.enum(['airport', 'station', 'map', 'list', 'card', 'link']).optional(),
 });
 
 /** One client event (S30 and, since V26-55, the S31 story). */
 export type ConvEvent = z.infer<typeof convEventSchema>;
 
-/** A known event subject: a situation of topics 2 – 8, the restaurant story or one of its stages. */
+/** A known event subject: a situation of topics 2 – 8, a topic (`topicOpen`), the restaurant story or one of its stages. */
 export function isConvSubject(id: string): boolean {
-  return !!convSituation(id) || id === STORY_ID || STORY_STAGES.some((s) => s.id === id);
+  return (
+    !!convSituation(id) ||
+    !!convTopic(id) ||
+    id === STORY_ID ||
+    STORY_STAGES.some((s) => s.id === id)
+  );
 }

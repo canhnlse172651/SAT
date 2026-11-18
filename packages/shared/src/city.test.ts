@@ -6,8 +6,26 @@ import {
   CITY_MESSAGE_MAX,
   CITY_RULES,
   CITY_TEXT,
+  AIRSIDE,
   ALL_FURNITURE,
+  APRON,
+  BARRIER,
   BLOCKERS,
+  CAR_PARK,
+  CROSSING,
+  OUT_ROAD_X,
+  OUTSKIRTS,
+  PLANE_LENGTH,
+  PLANE_LOOP,
+  PLANE_PARK,
+  PLATFORM,
+  RUNWAY,
+  STREET_HALF,
+  TAXIWAY,
+  TOWER,
+  TRACKS,
+  TRAIN,
+  onOutRoad,
   CAROUSEL,
   CELL,
   DESTINATION_IDS,
@@ -85,9 +103,10 @@ describe('020 / 019 city walk surface (shared by the API and the web)', () => {
     expect(Math.hypot(p.x - POND.x, p.z - POND.z)).toBeLessThan(POND.r + 0.5);
   });
 
-  it('[019:AC-12.7] the plaza → farthest door walk takes 3 – 8 s at the walking speed', () => {
+  it('[019:AC-12.7] [022:AC-2.8] the plaza → farthest door walk in town (Phố giao tiếp included) takes 3 – 8 s', () => {
+    const town = CITY_ITEM_IDS.filter((id) => id !== 'airport' && id !== 'station');
     const longest = Math.max(
-      ...CITY_ITEM_IDS.map((id) => findPath(grid, SPAWN, ITEM_PLANS[id].door).length),
+      ...town.map((id) => findPath(grid, SPAWN, ITEM_PLANS[id].door).length),
     );
     expect(longest / WALK_SPEED).toBeGreaterThanOrEqual(3);
     expect(longest / WALK_SPEED).toBeLessThanOrEqual(8);
@@ -224,9 +243,11 @@ describe('019 town plan (V26-47)', () => {
     expect(onStreet(ITEM_PLANS.lucky.door.x, ITEM_PLANS.lucky.door.z)).toBe(true);
   });
 
-  it('[022:AC-2.1] Phố giao tiếp: 8 topic buildings along one street outside the park and the lot, the sign at its head', () => {
+  it('[022:AC-2.1] Phố giao tiếp: 7 topic buildings along one street outside the park and the lot, the sign at its head; topic 8 = the two outskirts places (V26-57)', () => {
     const conv = CITY_ITEM_IDS.filter((id) => id.startsWith('conv'));
-    expect(conv).toEqual(['conv1', 'conv2', 'conv3', 'conv4', 'conv5', 'conv6', 'conv7', 'conv8']);
+    expect(conv).toEqual(['conv1', 'conv2', 'conv3', 'conv4', 'conv5', 'conv6', 'conv7']);
+    // #8 – #16 of §7: the street's seven, then "Sân bay" (#15) and "Ga tàu" (#16)
+    expect(CITY_ITEM_IDS.slice(-9)).toEqual([...conv, 'airport', 'station']);
     const fronts = new Set(conv.map((id) => box(id).z1.toFixed(2)));
     expect(fronts.size).toBe(1);
     for (const id of conv) {
@@ -251,7 +272,8 @@ describe('019 town plan (V26-47)', () => {
         if (a < b) expect(overlaps(box(a), box(b)), `${a}/${b}`).toBe(false);
     for (const id of CITY_ITEM_IDS) {
       const d = ITEM_PLANS[id].door;
-      expect(onLotPaving(d.x, d.z) || onStreet(d.x, d.z), id).toBe(true);
+      // 022 V26-57: the outskirts doors stand on the forecourt road's sidewalk
+      expect(onLotPaving(d.x, d.z) || onStreet(d.x, d.z) || onOutRoad(d.x, d.z), id).toBe(true);
     }
   });
 
@@ -423,8 +445,21 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
     expect(q.z).toBeGreaterThan(MAP.z1 - 0.8);
   });
 
-  it('[019:AC-14.2] [021:AC-2.5] the six "Chỉ đường" destinations (V26-50 + 021 row #6) are walkable points in order', () => {
-    expect(DESTINATION_IDS).toEqual(['gate', 'store', 'plaza', 'bridge', 'gazebo', 'lucky', 'talk']);
+  it('[019:AC-14.2] [021:AC-2.5] [022:AC-2.6] [022:AC-24.2] the nine "Chỉ đường" destinations are walkable points in order', () => {
+    expect(DESTINATION_IDS).toEqual([
+      'gate',
+      'store',
+      'plaza',
+      'bridge',
+      'gazebo',
+      'lucky',
+      'talk',
+      'airport',
+      'station',
+    ]);
+    // 022 REQ-24: rows #8 / #9 walk to the door points of "Sân bay" / "Ga tàu" (building destinations)
+    expect(destinationPoint(grid, 'airport')).toEqual(ITEM_PLANS.airport.door);
+    expect(destinationPoint(grid, 'station')).toEqual(ITEM_PLANS.station.door);
     for (const id of DESTINATION_IDS) {
       const p = destinationPoint(grid, id);
       expect(isWalkable(grid, p.x, p.z), id).toBe(true);
@@ -456,5 +491,149 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
       nearestWalkable(grid, MAP.x1 - 1, 0),
     );
     expect(across.length).toBeLessThanOrEqual(across.grid * 1.2 + 1e-6);
+  });
+});
+
+describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => {
+  const insideRect = (r: Rect, x: number, z: number) =>
+    x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+  const centre = (r: Rect) => ({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 });
+
+  it('[022:AC-23.1] the outskirts lie south of the town beyond a barrier forest ≥ 4 m deep crossed by one road; the map grew around them', () => {
+    // the old meadow (≥ 6 m) stays between the town and the barrier; the barrier spans the map's whole width
+    expect(BARRIER.z0 - TOWN.z1).toBeGreaterThanOrEqual(6 * METRE);
+    expect(BARRIER.z1 - BARRIER.z0).toBeGreaterThanOrEqual(4 * METRE);
+    expect(BARRIER.x0).toBeLessThanOrEqual(MAP.x0);
+    expect(BARRIER.x1).toBeGreaterThanOrEqual(MAP.x1);
+    expect(OUTSKIRTS.z0).toBeGreaterThanOrEqual(BARRIER.z1);
+    expect(MAP.z1).toBeGreaterThanOrEqual(OUTSKIRTS.z1);
+    expect(WALK_EDGE).toBeGreaterThanOrEqual(MAP.z1);
+    // exactly one corridor through the barrier: the road at x = 0
+    const mid = (BARRIER.z0 + BARRIER.z1) / 2;
+    expect(isWalkable(grid, OUT_ROAD_X, mid)).toBe(true);
+    expect(isWalkable(grid, OUT_ROAD_X + STREET_HALF - 0.4, mid)).toBe(true);
+    for (const x of [-40, -20, -8, -3, 3, 8, 20, 40])
+      expect(isWalkable(grid, x, mid), `barrier at x=${x}`).toBe(false);
+    // the forest edge surrounds the extended map: beyond MAP nothing is walkable, inside it the grass is
+    expect(isWalkable(grid, 0, MAP.z1 + 1)).toBe(false);
+    expect(isWalkable(grid, MAP.x0 - 1, OUTSKIRTS.z0 + 5)).toBe(false);
+    expect(isWalkable(grid, MAP.x0 + 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
+    expect(isWalkable(grid, MAP.x1 - 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
+    // a tap in the barrier away from the road lands on walkable ground outside the barrier (AC-23.5)
+    const p = nearestWalkable(grid, 10, mid);
+    expect(insideRect(BARRIER, p.x, p.z) && Math.abs(p.x) > STREET_HALF).toBe(false);
+  });
+
+  it('[022:AC-23.3] the two doors stand on the forecourt road ≥ 12 m apart, fronts facing +z like every building', () => {
+    const a = ITEM_PLANS.airport;
+    const s = ITEM_PLANS.station;
+    expect(Math.hypot(a.door.x - s.door.x, a.door.z - s.door.z)).toBeGreaterThanOrEqual(12 * METRE);
+    for (const p of [a, s]) {
+      expect(p.door.z).toBeGreaterThan(p.z + p.d / 2); // the door point is in front of the +z face
+      expect(onOutRoad(p.door.x, p.door.z)).toBe(true);
+      expect(insideRect(OUTSKIRTS, p.x, p.z)).toBe(true);
+      expect(isWalkable(grid, p.door.x, p.door.z)).toBe(true);
+    }
+    // the station is west of the road and the tracks, the airport east with its airside
+    expect(s.x).toBeLessThan(0);
+    expect(a.x).toBeGreaterThan(0);
+    expect(TRACKS.x1).toBeLessThan(s.x - s.w / 2);
+    expect(AIRSIDE.x0).toBeGreaterThan(OUT_ROAD_X + STREET_HALF);
+  });
+
+  it('[022:AC-23.4] roads, grass, forecourts and the level crossing are walkable; runway, taxiway, apron, tracks, platform, plane, train, tower and fences are not', () => {
+    for (const [x, z, what] of [
+      [OUT_ROAD_X, TOWN.z1 + 4, 'road over the meadow'],
+      [OUT_ROAD_X, BARRIER.z1 + 1, 'road out of the barrier'],
+      [-15, 70, 'outskirts grass'],
+      [ITEM_PLANS.airport.door.x, ITEM_PLANS.airport.door.z, 'terminal forecourt'],
+      [ITEM_PLANS.station.door.x, ITEM_PLANS.station.door.z, 'station forecourt'],
+      [centre(CROSSING).x, centre(CROSSING).z, 'level crossing'],
+      [centre(CAR_PARK).x, centre(CAR_PARK).z, 'car park beyond the tracks'],
+    ] as const)
+      expect(isWalkable(grid, x, z), what).toBe(true);
+    for (const [x, z, what] of [
+      [centre(RUNWAY).x, centre(RUNWAY).z, 'runway'],
+      [centre(TAXIWAY).x, centre(TAXIWAY).z, 'taxiway'],
+      [centre(APRON).x, centre(APRON).z, 'apron'],
+      [PLANE_PARK.x, PLANE_PARK.z, 'plane'],
+      [(TRACKS.x0 + TRACKS.x1) / 2, CROSSING.z1 + 3, 'tracks south of the crossing'],
+      [(TRACKS.x0 + TRACKS.x1) / 2, CROSSING.z0 - 1.5, 'tracks north of the crossing'],
+      [centre(PLATFORM).x, centre(PLATFORM).z, 'platform'],
+      [TRAIN.x, TRAIN.z, 'train'],
+      [TOWER.x, TOWER.z, 'tower'],
+      [AIRSIDE.x0, (AIRSIDE.z0 + AIRSIDE.z1) / 2, 'fence west'],
+      [(AIRSIDE.x0 + AIRSIDE.x1) / 2, AIRSIDE.z0, 'fence north'],
+    ] as const)
+      expect(isWalkable(grid, x, z), what).toBe(false);
+    // the tracks are crossed only at the level crossing: the way from the station door to the car park
+    const park = nearestWalkable(grid, centre(CAR_PARK).x, centre(CAR_PARK).z);
+    const path = findPath(grid, ITEM_PLANS.station.door, park);
+    expect(path.points.at(-1)?.x).toBeLessThan(TRACKS.x0);
+    for (let i = 1; i < path.points.length; i++) {
+      const a = path.points[i - 1];
+      const b = path.points[i];
+      if (!a || !b) continue;
+      for (let t = 0; t <= 1; t += 0.02) {
+        const x = a.x + (b.x - a.x) * t;
+        const z = a.z + (b.z - a.z) * t;
+        if (x >= TRACKS.x0 && x <= TRACKS.x1)
+          expect(
+            z >= CROSSING.z0 && z <= CROSSING.z1,
+            `crossing the tracks at ${x.toFixed(1)},${z.toFixed(1)}`,
+          ).toBe(true);
+      }
+    }
+  });
+
+  it('[022:AC-23.5] a tap on the runway or the tracks walks to the nearest walkable point, never onto them', () => {
+    const r = nearestWalkable(grid, centre(RUNWAY).x, centre(RUNWAY).z);
+    expect(isWalkable(grid, r.x, r.z)).toBe(true);
+    expect(insideRect(RUNWAY, r.x, r.z)).toBe(false);
+    const t = nearestWalkable(grid, (TRACKS.x0 + TRACKS.x1) / 2, CROSSING.z1 + 6);
+    expect(isWalkable(grid, t.x, t.z)).toBe(true);
+    expect(insideRect(TRACKS, t.x, t.z) && !insideRect(CROSSING, t.x, t.z)).toBe(false);
+  });
+
+  it('[022:AC-23.6] the plaza → "Sân bay" and → "Ga tàu" walks each take 10 – 15 s at the walking speed, ≤ 1.2 × the shortest', () => {
+    for (const id of ['airport', 'station'] as const) {
+      const p = findPath(grid, SPAWN, ITEM_PLANS[id].door);
+      expect(p.points.at(-1)).toEqual(ITEM_PLANS[id].door);
+      expect(p.length).toBeLessThanOrEqual(p.grid * 1.2 + 1e-6);
+      const seconds = p.length / WALK_SPEED;
+      expect(seconds, `${id}: ${seconds.toFixed(2)} s`).toBeGreaterThanOrEqual(10);
+      expect(seconds, `${id}: ${seconds.toFixed(2)} s`).toBeLessThanOrEqual(15);
+    }
+  });
+
+  it('[022:AC-23.2] [022:AC-23.3] [022:AC-23.8] runway ≥ 24 × 3 m, tracks ≥ 20 m into both forests, platform ≥ 10 m, the plane loop stays on apron + taxiway', () => {
+    expect(RUNWAY.x1 - RUNWAY.x0).toBeGreaterThanOrEqual(24 * METRE);
+    expect(RUNWAY.z1 - RUNWAY.z0).toBeGreaterThanOrEqual(3 * METRE);
+    expect(TRACKS.z1 - TRACKS.z0).toBeGreaterThanOrEqual(20 * METRE);
+    expect(TRACKS.z0).toBeLessThan(BARRIER.z1); // into the barrier forest
+    expect(TRACKS.z1).toBeGreaterThan(MAP.z1); // into the outer forest belt
+    expect(PLATFORM.z1 - PLATFORM.z0).toBeGreaterThanOrEqual(10 * METRE);
+    expect(PLANE_LENGTH).toBeGreaterThanOrEqual(6 * METRE);
+    for (const r of [RUNWAY, TAXIWAY, APRON])
+      expect(
+        insideRect(AIRSIDE, r.x0, r.z0) && insideRect(AIRSIDE, r.x1, r.z1),
+        'inside the fence',
+      ).toBe(true);
+    // the loop: every point and every segment midpoint on the apron or the taxiway, never on the runway or walkable ground
+    expect(PLANE_LOOP[0]).toEqual(PLANE_PARK);
+    expect(PLANE_LOOP.at(-1)).toEqual(PLANE_PARK);
+    for (let i = 0; i < PLANE_LOOP.length; i++) {
+      const a = PLANE_LOOP[i] ?? PLANE_PARK;
+      const b = PLANE_LOOP[i + 1] ?? a;
+      for (const k of [0, 0.5]) {
+        const x = a.x + (b.x - a.x) * k;
+        const z = a.z + (b.z - a.z) * k;
+        expect(insideRect(APRON, x, z) || insideRect(TAXIWAY, x, z), `loop at ${x},${z}`).toBe(
+          true,
+        );
+        expect(insideRect(RUNWAY, x, z)).toBe(false);
+        expect(isWalkable(grid, x, z)).toBe(false);
+      }
+    }
   });
 });

@@ -5,7 +5,7 @@ import { Button, HanziText, Icon, PinyinText, Skeleton } from '../../components'
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
-import { focusSoon, type ItemId } from '../village/village-items';
+import { focusSoon, topicItem } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
 import { CONV_TEXT, scenePath } from './conversation-text';
 import { doneCount, useProgressStore } from './progress-store';
@@ -41,8 +41,10 @@ export function TopicPage() {
   if (!topic) return <NotFoundPage />;
 
   const back = () => {
-    // AC-2.5: S26 puts the chibi at this topic's door and focuses it (or its list item / 2D card)
-    useVillageStore.getState().setLastItem(`conv${topic.n}` as ItemId);
+    // AC-2.5: S26 puts the chibi at this topic's door and focuses it (or its list item / 2D card); topic 8 (V26-57):
+    // the place that opened S29 — "Sân bay" or "Ga tàu" —, "Sân bay" after a direct link
+    const village = useVillageStore.getState();
+    village.setLastItem(topicItem(topic.n, village.lastItem));
     const fromMap = (location.state as { fromMap?: boolean } | null)?.fromMap === true;
     if (fromMap && location.key !== 'default') void navigate(-1);
     else void navigate('/giai-tri', { replace: true });

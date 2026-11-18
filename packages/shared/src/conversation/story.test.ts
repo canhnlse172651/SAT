@@ -105,9 +105,32 @@ describe('022 V26-55 story events (NFR-10)', () => {
     expect(isConvSubject('khach-san-1')).toBe(true);
     expect(isConvSubject('nha-hang-1')).toBe(false);
     expect(isConvSubject('nha-hang-c6')).toBe(false);
-    const e = { type: 'stageDone', situationId: 'nha-hang-c2', stage: 2, mistakes: 1, durationMs: 42000 };
+    const e = {
+      type: 'stageDone',
+      situationId: 'nha-hang-c2',
+      stage: 2,
+      mistakes: 1,
+      durationMs: 42000,
+    };
     expect(convEventSchema.parse(e)).toEqual(e);
     expect(convEventSchema.safeParse({ ...e, text: '你好' }).success).toBe(false);
+  });
+
+  it('[022:NFR-10] V26-57: an S29 opening names its source — "Sân bay", "Ga tàu", the list, a 2D card or a link', () => {
+    for (const source of ['airport', 'station', 'list', 'card', 'link', 'map'] as const) {
+      const e = { type: 'topicOpen', situationId: 'ga-tau-san-bay', source };
+      expect(convEventSchema.parse(e)).toEqual(e);
+    }
+    expect(isConvSubject('ga-tau-san-bay')).toBe(true);
+    expect(isConvSubject('khach-san')).toBe(true);
+    expect(
+      convEventSchema.safeParse({ type: 'topicOpen', situationId: 'khach-san', source: 'tap' })
+        .success,
+    ).toBe(false);
+    expect(
+      convEventSchema.safeParse({ type: 'start', situationId: 'khach-san-1', source: 'link' })
+        .success,
+    ).toBe(true);
   });
 });
 
