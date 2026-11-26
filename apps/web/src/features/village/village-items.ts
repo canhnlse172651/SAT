@@ -34,6 +34,10 @@ export interface VillageItem {
   topic?: ConvTopicId;
 }
 
+/** 022 §7 (V26-57): "Sân bay" and "Ga tàu" share the description "Chủ đề Ga tàu & sân bay: mua vé tàu, …". */
+const topic8Description = (t: { name: string; description: string }): string =>
+  `Chủ đề ${t.name}: ${t.description.charAt(0).toLowerCase()}${t.description.slice(1)}`;
+
 /** §7 "Công trình trên bản đồ", verbatim and in order (AC-4.2, AC-8.1, AC-11.1). */
 export const VILLAGE_ITEMS: readonly VillageItem[] = [
   {
@@ -90,10 +94,16 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
             id: 'airport',
             name: 'Sân bay',
             kind: 'topic',
-            description: t.description,
+            description: topic8Description(t),
             topic: t.id,
           },
-          { id: 'station', name: 'Ga tàu', kind: 'topic', description: t.description, topic: t.id },
+          {
+            id: 'station',
+            name: 'Ga tàu',
+            kind: 'topic',
+            description: topic8Description(t),
+            topic: t.id,
+          },
         ]
       : [
           {
@@ -167,6 +177,9 @@ export const DESTINATIONS: readonly Destination[] = [
   { id: 'lucky', name: 'Số may mắn' },
   // 022 AC-2.6: row #7, the head of Phố giao tiếp
   { id: 'talk', name: 'Phố giao tiếp' },
+  // 022 V26-57 REQ-24: rows #8 and #9, the doors of the two outskirts places (building destinations)
+  { id: 'airport', name: 'Sân bay' },
+  { id: 'station', name: 'Ga tàu' },
 ];
 
 /** The accessible name of a building: name, description and its chip (AC-11.1; 022 AC-2.2 "{x}/3" of a topic). */

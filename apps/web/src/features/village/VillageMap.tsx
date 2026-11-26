@@ -110,6 +110,9 @@ export function VillageMap({
     swallow: false,
   });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
+  // the last mouse point over the map and the frame that will pick the building under it
+  const hoverAt = useRef<{ p: { x: number; y: number } | null; raf: number }>({ p: null, raf: 0 });
+  useEffect(() => () => cancelAnimationFrame(hoverAt.current.raf), []);
   const live = useRef({
     onSelect,
     busy,
@@ -208,18 +211,29 @@ export function VillageMap({
               // opaque bar used to cover it (it shows again below the bar; keyboard focus reveals the building)
               // (the bar's 8 px bottom padding is clear of its pills: a name may reach into it)
               const barBottom = live.current.insets.top - 8;
+              // on whole device pixels (the blurred pills shimmer between pixels while the map is dragged) and only
+              // what changed: this runs on every frame of a drag
+              const dpr = window.devicePixelRatio || 1;
+              const snap = (n: number) => Math.round(n * dpr) / dpr;
               for (const [id, a] of Object.entries(anchors) as [ItemId, Anchor][]) {
                 const label = labels.current.get(id);
                 if (!label) continue;
                 const up = lift[id] ?? 0;
-                label.style.transform = `translate(${a.x}px, ${a.y - up}px) translate(-50%, -100%)`;
-                label.style.setProperty('--lift', `${up}px`);
-                label.style.zIndex = String(1000 - up);
-                label.toggleAttribute('data-raised', up > 0);
-                label.toggleAttribute('data-under-bar', a.y - up - nameSize(id).h < barBottom);
+                const transform = `translate(${snap(a.x)}px, ${snap(a.y - up)}px) translate(-50%, -100%)`;
+                const under = a.y - up - nameSize(id).h < barBottom;
+                const was = placed.current.get(id);
+                if (was?.transform !== transform) label.style.transform = transform;
+                if (was?.up !== up) {
+                  label.style.setProperty('--lift', `${up}px`);
+                  label.style.zIndex = String(1000 - up);
+                  label.toggleAttribute('data-raised', up > 0);
+                }
+                if (was?.under !== under) label.toggleAttribute('data-under-bar', under);
+                placed.current.set(id, { transform, up, under });
               }
               qa.current.view = v;
-              writeQa();
+              // while a drag goes on, the QA state is written by the timer and at the end of the drag
+              if (!pointers.current.size || !gesture.current.moved) writeQa();
               setZoom(v.zoom);
             },
             onArrive: (id) => {
@@ -418,11 +432,19 @@ export function VillageMap({
     const p = point(e);
     const g = gesture.current;
     if (!pointers.current.has(e.pointerId)) {
-      // a mouse moving over the map: highlight the building under it (AC-4.5)
+      // a mouse moving over the map: highlight the building under it (AC-4.5) — one pick per frame at most
       if (e.pointerType === 'mouse' && handle.current) {
         const target = e.target as HTMLElement;
-        if (!target.closest('.village-label') && !onControls(target))
-          setHighlight(handle.current.pick(p.x, p.y));
+        if (target.closest('.village-label') || onControls(target)) return;
+        hoverAt.current.p = p;
+        if (!hoverAt.current.raf)
+          hoverAt.current.raf = requestAnimationFrame(() => {
+            hoverAt.current.raf = 0;
+            const at = hoverAt.current.p;
+            // a press started meanwhile: the drag owns the pointer
+            if (at && handle.current && !pointers.current.size)
+              setHighlight(handle.current.pick(at.x, at.y));
+          });
       }
       return;
     }
@@ -499,7 +521,10 @@ export function VillageMap({
       onPointerUp={onPointerUp}
       onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
       onPointerLeave={(e) => {
-        if (e.pointerType === 'mouse' && !pointers.current.size) setHighlight(null);
+        if (e.pointerType !== 'mouse' || pointers.current.size) return;
+        cancelAnimationFrame(hoverAt.current.raf);
+        hoverAt.current.raf = 0;
+        setHighlight(null);
       }}
     >
       <div ref={host} className="village-map__canvas" aria-hidden="true" />

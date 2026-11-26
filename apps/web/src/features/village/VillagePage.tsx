@@ -157,7 +157,11 @@ export function VillagePage() {
     [prepare, navigate],
   );
 
-  const onSelect = (item: VillageItem, el: HTMLElement | null) => {
+  const onSelect = (
+    item: VillageItem,
+    el: HTMLElement | null,
+    via: 'walk' | 'list' | 'card' = 'walk',
+  ) => {
     if (useVillageStore.getState().loading) return; // AC-7.3
     if (item.kind === 'store') {
       setLastItem('store');
@@ -166,9 +170,17 @@ export function VillagePage() {
     }
     if (item.kind === 'topic' && item.topic) {
       setLastItem(item.id);
-      // 022 AC-2.3, AC-2.4: S29 at once — S31 for Nhà hàng (V26-55)
+      // 022 AC-2.3, AC-2.4: S29 at once — S31 for Nhà hàng (V26-55); V26-57 NFR-10: how it was reached
+      const source =
+        via === 'card'
+          ? 'card'
+          : via === 'list'
+            ? 'list'
+            : item.id === 'airport' || item.id === 'station'
+              ? item.id
+              : 'map';
       void navigate(item.topic === 'nha-hang' ? RESTAURANT_PATH : topicPath(item.topic), {
-        state: { fromMap: true },
+        state: { fromMap: true, source },
       });
       return;
     }

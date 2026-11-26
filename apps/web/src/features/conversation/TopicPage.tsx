@@ -10,6 +10,7 @@ import { useVillageStore } from '../village/village-store';
 import { CONV_TEXT, scenePath } from './conversation-text';
 import { doneCount, useProgressStore } from './progress-store';
 import { RESTAURANT_PATH } from './story-text';
+import { type ConvEvent, logEvent } from './events';
 import './conversation.css';
 
 /**
@@ -32,6 +33,14 @@ export function TopicPage() {
   useEffect(() => {
     if (topic && !topic.story) void load();
   }, [topic, load]);
+  // V26-57 NFR-10: an S29 opening names its source — "Sân bay", "Ga tàu", a street building, the list, a card or a link
+  const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
+  useEffect(() => {
+    if (!topic || topic.story) return;
+    void logEvent({ type: 'topicOpen', situationId: topic.id, source });
+    // once per topic opened, not on every state change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topic?.id]);
   useEffect(() => {
     if (status === 'ok') focusSoon(() => title.current);
   }, [status]);
