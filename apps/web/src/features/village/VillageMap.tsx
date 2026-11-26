@@ -23,8 +23,10 @@ import {
 const TAP_PX = 10;
 /** The touch area of a floating name (NFR-4), larger than the compact pill drawn. */
 const TOUCH_PX = 44;
-/** The whole "Chỉ đường" menu (village.css: 6 px padding, 52 px rows, 4 px bands between them, a 1 px edge) — NFR-10. */
-const GUIDE_HEIGHT = DESTINATIONS.length * 52 + (DESTINATIONS.length - 1) * 4 + 2 * 6 + 2;
+/** The whole "Chỉ đường" menu (village.css: 6 px padding, 44 px rows, 2 px bands between them, a 1 px edge) — NFR-10; 022 V26-57: nine rows ≤ 70 % of 640 px. */
+const GUIDE_HEIGHT = DESTINATIONS.length * 44 + (DESTINATIONS.length - 1) * 2 + 2 * 6 + 2;
+/** The band under the bar where 023's round "Nhiệm vụ" button stands (48 px + 8 px gap): the menu keeps out of it. */
+const MISSIONS_BAND = 56;
 
 export type MapScene = 'loading' | '3d' | 'still';
 
@@ -65,7 +67,7 @@ export function VillageMap({
   /** "Lịch sử xu" or another dialog (020's invitation) is open: the "Chỉ đường" panel closes (AC-14.6). */
   dialogOpen: boolean;
   insets: { top: number; bottom: number; left?: number };
-  onSelect: (item: VillageItem, el: HTMLElement | null) => void;
+  onSelect: (item: VillageItem, el: HTMLElement | null, via?: 'walk' | 'list' | 'card') => void;
   onFail: () => void;
   onScene: (scene: MapScene) => void;
   /** 020: the scene, once mounted (null when gone) — the online layer draws the other HVs through it. */
@@ -143,6 +145,8 @@ export function VillageMap({
   // the floating names' sizes (measured once, again when the "Đang chơi dở" chip changes) and how far each is raised
   const sizes = useRef(new Map<ItemId, { w: number; h: number }>());
   const lifts = useRef<Record<string, number>>({});
+  // what each floating name was last given, so a frame writes only what changed
+  const placed = useRef(new Map<ItemId, { transform: string; up: number; under: boolean }>());
   const nameSize = (id: ItemId): { w: number; h: number } => {
     const known = sizes.current.get(id);
     if (known) return known;
@@ -170,9 +174,9 @@ export function VillageMap({
     );
   };
 
-  const select = (item: VillageItem) => {
+  const select = (item: VillageItem, via: 'walk' | 'list' = 'walk') => {
     if (live.current.busy) return;
-    live.current.onSelect(item, labels.current.get(item.id) ?? null);
+    live.current.onSelect(item, labels.current.get(item.id) ?? null, via);
   };
 
   useEffect(() => {
@@ -229,7 +233,9 @@ export function VillageMap({
             onIcons: (drawn) => setIcons(drawn),
           });
           live.current.onHandle?.(handle.current);
-        } catch {
+        } catch (err) {
+          // the 2D page takes over (AC-11.3); the cause stays in the console for diagnosis
+          console.error('S26: the 3D map could not be built', err);
           live.current.onFail();
           return;
         }
@@ -303,10 +309,14 @@ export function VillageMap({
     const btn = guideButton.current?.getBoundingClientRect();
     const group = guideButton.current?.parentElement?.getBoundingClientRect();
     if (box && btn && group) {
-      const top = box.top + live.current.insets.top + 8;
+      // 023 AC-4.1 / NFR-8: the "Nhiệm vụ" button sits in the band right under the bar — the menu never covers it
+      const topBase = box.top + live.current.insets.top + 8;
+      // above the button the menu's right edge is under 023's "Nhiệm vụ" button: keep out of its band; beside the
+      // column it is left of that button, so the whole height under the bar is usable (022 AC-24.4: ≥ 5 rows at 360 px)
+      const top = topBase + MISSIONS_BAND;
       const cap = box.height * 0.7;
       const above = btn.top - 8 - top;
-      if (above >= Math.min(GUIDE_HEIGHT, cap) || above >= group.bottom - top)
+      if (above >= Math.min(GUIDE_HEIGHT, cap) || above >= group.bottom - topBase)
         setGuideAt({
           right: box.right - btn.right,
           bottom: box.bottom - btn.top + 8,
@@ -316,7 +326,7 @@ export function VillageMap({
         setGuideAt({
           right: box.right - group.left + 8,
           bottom: box.bottom - group.bottom,
-          maxHeight: Math.min(cap, group.bottom - top),
+          maxHeight: Math.min(cap, group.bottom - topBase),
         });
     }
     guideOpenRef.current = true;
@@ -439,6 +449,7 @@ export function VillageMap({
     const had = pointers.current.delete(e.pointerId);
     if (!had || pointers.current.size > 0) return;
     const g = gesture.current;
+    if (g.moved) writeQa();
     const target = e.target as HTMLElement;
     // a tap (not a drag) on the map itself; a floating name handles its own click
     if (
@@ -520,7 +531,7 @@ export function VillageMap({
                 if (e.detail === 0 || !handle.current) {
                   // keyboard (Enter / Space): the list acts at once, the walk stops (AC-11.1, AC-12.9)
                   handle.current?.stop();
-                  select(item);
+                  select(item, 'list');
                 } else {
                   // a click or a tap on the floating name = on the building (AC-5.4, AC-12.6)
                   handle.current.walkToItem(item.id);

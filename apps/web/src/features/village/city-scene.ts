@@ -60,8 +60,15 @@ import {
   readPalette,
 } from './city-art';
 import { buildCarousel, buildTown, groundHeight, signTexture, waterMeshes } from './city-town';
+import { PLACE_STYLES, buildPlace } from './city-places';
 import {
   BRIDGE_ANGLE,
+  OUT_ROAD,
+  OUT_ROAD_X,
+  BARRIER,
+  TRACKS,
+  RUNWAY,
+  seeded,
   BRIDGE_DECK_HALF,
   BRIDGE_HALF_LENGTH,
   BRIDGE_MID,
@@ -138,6 +145,20 @@ export interface CityQa {
   /** Per drawn icon, the part of its side the place spans (AC-14.7: ≥ 0.8 across or down). */
   iconSpan: Partial<Record<DestinationId, number>>;
   path: { length: number; grid: number } | null;
+  /** 022 V26-57 (QA): checklist features and style keys per place, tappable parts (screen px), the plane, motion. */
+  features: Record<string, string[]>;
+  styles: Record<string, string[]>;
+  parts: Record<string, Record<string, [number, number]>>;
+  /** Screen size (px, the larger side) of each tappable part and of the whole building. */
+  featureBoxes: Record<string, Record<string, number>>;
+  plane: { x: number; z: number } | null;
+  /** Animated parts moving in the last frame (0 while still). */
+  motion: number;
+  /** The runway's and the tracks' length on screen (px). */
+  runwayPx: number;
+  tracksPx: number;
+  barrier: [number, number, number, number];
+  outRoad: [number, number];
   spawn: { x: number; z: number };
   doors: Record<string, [number, number, number, number]>;
   spots: Record<string, [number, number]>;
@@ -356,6 +377,12 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     });
   }
 
+  // 022 V26-57: the places are drawn with their signs' fonts; their checklist features and tappable parts are kept for QA
+  const uiFont = getComputedStyle(host).getPropertyValue('--font-ui').trim() || 'sans-serif';
+  const hanFont = getComputedStyle(host).getPropertyValue('--font-han').trim() || uiFont;
+  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const features = new Map<ItemId, string[]>();
+  const parts = new Map<ItemId, Record<string, Object3D>>();
   const groups = new Map<ItemId, Group>();
   const tops = new Map<ItemId, number>();
   const rings = new Map<ItemId, Mesh>();
@@ -371,7 +398,18 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     const plan = ITEM_PLANS[item.id];
     const g = new Group();
     const b = new Builder();
-    const art = buildItem(item.id, b, g, P, animated);
+    const art =
+      buildPlace(item.id, b, plan.w, plan.d, seeded(item.id.length * 97 + plan.w * 13), {
+        group: g,
+        p: P,
+        animated,
+        material,
+        hanFont,
+        font: uiFont,
+        anisotropy,
+      }) ?? buildItem(item.id, b, g, P, animated);
+    if (art.features) features.set(item.id, art.features);
+    if (art.parts) parts.set(item.id, art.parts);
     for (const m of b.meshes(material)) g.add(m);
     g.position.set(plan.x, 0.075, plan.z);
     g.userData['id'] = item.id;
@@ -1034,6 +1072,11 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         return buildingCorners('store');
       case 'lucky':
         return buildingCorners('lucky');
+      case 'airport':
+      case 'station':
+        // 022 AC-24.1: the terminal with the apron and its plane / the station with the platform and the train — the
+        // whole item group holds those parts
+        return buildingCorners(id);
       case 'talk':
         // the head of Phố giao tiếp: its arch and the two topic buildings either side of it
         return [
@@ -1173,10 +1216,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     }
     if (others.size || othersShown) updateOthers(now, t, dt);
     if (moving) {
-      for (const a of animated) {
-        if (a.kind === 'flag') a.obj.rotation.y = Math.sin(t * 3 + a.phase) * 0.35;
-        else a.obj.visible = Math.sin(t * 4 + a.phase) > -0.6;
-      }
+      for (const a of animated) animate(a, t);
       carousel.rotation.y = t * 0.45;
       water.color.copy(P.water).lerp(P.water2, (Math.sin(t * 1.3) + 1) / 5);
       for (const d of drops) {
@@ -1249,10 +1289,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   }
 
   const stillPose = () => {
-    for (const a of animated) {
-      if (a.kind === 'flag') a.obj.rotation.y = 0;
-      else a.obj.visible = true;
-    }
+    for (const a of animated) rest(a);
     water.color.copy(P.water);
     for (const d of drops) d.mesh.visible = false;
     glowMat.opacity = 0.85;
@@ -1279,6 +1316,94 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     showWalking(false);
     updateHighlight();
     if (was) options.onWalk?.(null);
+  };
+
+  /* ---------- 022 V26-57: decorative motion of the places (AC-22.5) and their QA view ---------- */
+  // function declarations: `stillPose()` runs at mount, before the const helpers below would be initialised
+  function animate(a: Animated, t: number): void {
+    switch (a.kind) {
+      case 'flag':
+        a.obj.rotation.y = Math.sin(t * 3 + a.phase) * 0.35;
+        break;
+      case 'bulb':
+        a.obj.visible = Math.sin(t * 4 + a.phase) > -0.6;
+        break;
+      case 'swing':
+        a.obj.rotation.z = Math.sin(t * 1.7 + a.phase) * 0.14;
+        break;
+      case 'spin':
+        a.obj.rotation.y = t * 0.6 + a.phase;
+        break;
+      case 'revolve':
+        a.obj.rotation.y = t * 0.9;
+        break;
+      case 'flutter':
+        a.obj.rotation.x = Math.sin(t * 2.3 + a.phase) * 0.05;
+        break;
+    }
+  }
+  /** The pose of every animated part when nothing moves (reduced motion, low frame rate — 019 AC-11.5, AC-11.6). */
+  function rest(a: Animated): void {
+    a.obj.visible = true;
+    a.obj.rotation.set(0, 0, 0);
+  }
+  const planePart = (): Object3D | null => parts.get('airport')?.['plane1'] ?? null;
+  const screenSizeOf = (o: Object3D): number => {
+    const box = new Box3().setFromObject(o);
+    if (box.isEmpty()) return 0;
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      const s = screenOf(
+        i & 1 ? box.max.x : box.min.x,
+        i & 2 ? box.max.y : box.min.y,
+        i & 4 ? box.max.z : box.min.z,
+      );
+      x0 = Math.min(x0, s.x);
+      x1 = Math.max(x1, s.x);
+      y0 = Math.min(y0, s.y);
+      y1 = Math.max(y1, s.y);
+    }
+    return Math.round(Math.max(x1 - x0, y1 - y0));
+  };
+  const qaPlaces = () => {
+    const partView: CityQa['parts'] = {};
+    const boxes: CityQa['featureBoxes'] = {};
+    const wp = new Vector3();
+    for (const [id, map] of parts) {
+      partView[id] = {};
+      boxes[id] = {};
+      const g = groups.get(id);
+      if (g) boxes[id]['building'] = screenSizeOf(g);
+      for (const [key, o] of Object.entries(map)) {
+        o.getWorldPosition(wp);
+        const s = screenOf(wp.x, wp.y + 0.4, wp.z);
+        partView[id][key] = [Math.round(s.x), Math.round(s.y)];
+        boxes[id][key] = screenSizeOf(o);
+      }
+    }
+    const pl = planePart();
+    if (pl) pl.getWorldPosition(wp);
+    const zc = (RUNWAY.z0 + RUNWAY.z1) / 2;
+    const r0 = screenOf(RUNWAY.x0, 0, zc);
+    const r1 = screenOf(RUNWAY.x1, 0, zc);
+    const xc = (TRACKS.x0 + TRACKS.x1) / 2;
+    const t0 = screenOf(xc, 0, BARRIER.z1);
+    const t1 = screenOf(xc, 0, MAP.z1);
+    return {
+      features: Object.fromEntries(features),
+      styles: Object.fromEntries(options.items.map((i) => [i.id, PLACE_STYLES[i.id] ?? []])),
+      parts: partView,
+      featureBoxes: boxes,
+      plane: pl ? { x: Math.round(wp.x * 100) / 100, z: Math.round(wp.z * 100) / 100 } : null,
+      motion: moving ? animated.length : 0,
+      runwayPx: Math.round(Math.hypot(r1.x - r0.x, r1.y - r0.y)),
+      tracksPx: Math.round(Math.hypot(t1.x - t0.x, t1.y - t0.y)),
+      barrier: [BARRIER.x0, BARRIER.x1, BARRIER.z0, BARRIER.z1] as [number, number, number, number],
+      outRoad: [OUT_ROAD_X, OUT_ROAD.z1] as [number, number],
+    };
   };
 
   const pickItem = (x: number, y: number): ItemId | null => {
@@ -1464,6 +1589,7 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         guide: guided?.id ?? null,
         icons: Object.keys(icons).length,
         iconSpan: { ...iconSpan },
+        ...qaPlaces(),
         path: pathInfo,
         spawn: { x: SPAWN.x, z: SPAWN.z },
         doors,

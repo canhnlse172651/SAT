@@ -279,10 +279,11 @@ export function disposeTemplates(): void {
 }
 
 export const unitBox = () => template('box', () => new BoxGeometry(1, 1, 1));
-const unitCyl = (seg: number, top = 1) =>
+export const unitCyl = (seg: number, top = 1) =>
   template(`cyl${seg}-${top}`, () => new CylinderGeometry(top, 1, 1, seg));
-const unitSphere = (w = 12, h = 9) => template(`sph${w}-${h}`, () => new SphereGeometry(1, w, h));
-const unitCone = (seg: number) => template(`cone${seg}`, () => new ConeGeometry(1, 1, seg));
+export const unitSphere = (w = 12, h = 9) =>
+  template(`sph${w}-${h}`, () => new SphereGeometry(1, w, h));
+export const unitCone = (seg: number) => template(`cone${seg}`, () => new ConeGeometry(1, 1, seg));
 export const unitDisc = (seg = 40) =>
   template(`disc${seg}`, () => new CircleGeometry(1, seg).rotateX(-Math.PI / 2));
 
@@ -637,7 +638,7 @@ function gableRoof(
 }
 
 /** A framed window on a face: `face` = +z (front), -x or +x side; centre (u along the face, y). */
-function windowAt(
+export function windowAt(
   b: Builder,
   face: 'front' | 'left' | 'right',
   u: number,
@@ -1364,11 +1365,16 @@ export function styledHouse(b: Builder, o: StyledHouse, rng: () => number): { to
 export interface ItemArt {
   /** Height of the floating name's anchor above the ground. */
   top: number;
+  /** 022 V26-57: the §7 checklist features drawn (QA, AC-22.1 – AC-23.3). */
+  features?: string[];
+  /** 022 V26-57: the parts a tap treats as the building (AC-22.4), by key, in the item's group. */
+  parts?: Record<string, Object3D>;
 }
 
 export interface Animated {
   obj: Object3D;
-  kind: 'flag' | 'bulb';
+  /** flag / bulb (019); V26-57: swing (lanterns), spin (the milk-tea cup), revolve (a door), flutter (an awning). */
+  kind: 'flag' | 'bulb' | 'swing' | 'spin' | 'revolve' | 'flutter';
   phase: number;
 }
 
