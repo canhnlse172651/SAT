@@ -2,7 +2,7 @@
 id: 022
 slug: daily-conversation-topics
 title: Giao tiếp hằng ngày theo chủ đề
-status: tasked
+status: implementing
 branch: feat/022-daily-conversation-topics
 created: 2026-11-11
 updated: 2026-11-26

@@ -91,7 +91,8 @@ export interface ScriptLimits {
   turns: readonly [number, number];
   words: readonly [number, number];
 }
-export const SITUATION_LIMITS: ScriptLimits = { lines: [6, 12], turns: [3, 6], words: [5, 10] };
+/** V26-58: a branch script without the choice line that says what the HV needs (AC-11.2). */
+export const SITUATION_LIMITS: ScriptLimits = { lines: [5, 12], turns: [2, 6], words: [5, 10] };
 
 const outside = (n: number, [lo, hi]: readonly [number, number]) => n < lo || n > hi;
 

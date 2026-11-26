@@ -94,6 +94,12 @@ export class ConversationService {
       view: e.view,
       mistakes: e.mistakes,
       durationMs: e.durationMs,
+      // V26-57 / V26-58: how a visit was opened, branch picks, goodbyes and leaves
+      source: e.source,
+      at: e.at,
+      done: e.done,
+      branches: e.branches,
+      part: e.part,
       result: 'ok',
     });
   }
