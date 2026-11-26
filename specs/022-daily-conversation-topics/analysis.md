@@ -44,3 +44,19 @@ Mode: lean — automated coverage check only
   NFR-15 – NFR-17 in TC-168 – TC-173 (checked by grep over the `- AC-` lines of spec.md).
 
 **Verdict:** PASS
+
+## V26-58 re-plan (2026-11-26)
+
+Mode: lean — automated coverage check only
+
+- `node .sdd/scripts/sdd.mjs check 022` → `✔ 022-daily-conversation-topics [approved] — 0 error(s), 0 warning(s)`
+- tasks.md: T034 – T041 added; REQ-25 (AC-25.1 – 25.5), REQ-26 (AC-26.1 – 26.5), the new AC-11.9 / 11.10 and every amended
+  AC of V26-58 (AC-1.1, 1.3, 1.6, 2.2 – 2.5, 2.7, 3.1 – 3.6, 4.1 – 4.3, 5.1, 5.2, 5.4, 9.1 – 9.3, 9.5, 10.1 – 10.5,
+  11.1 – 11.4, 13.1 – 13.3, 13.5, 13.6, 22.5, 23.2, 23.5, 23.8, 24.2) appear in a V26-58 task.
+- test-cases.md: 191 TC (182 E2E / API, 9 Thủ công); every one of the 146 ACs has ≥ 1 E2E or API case (checked by script
+  over the `- AC-` lines of spec.md); the 62 rows of amended ACs rewritten for S30 (no S29 screen), TC-175 – TC-191 new
+  (REQ-25, REQ-26, AC-11.9, AC-11.10, NFR-18, AC-3.1 forwarding).
+- Note for the reviewer: S30's path is now `/giai-tri/giao-tiep/:topic` (the old S29 path), the S29 id names the forwarder
+  of old situation links `/giai-tri/giao-tiep/:topic/:situation` (plan §V26-58).
+
+**Verdict:** PASS

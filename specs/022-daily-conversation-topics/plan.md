@@ -90,6 +90,34 @@ branches, grass and the crossing stay walkable.
 **Impacts kept out (§10):** 019 / 020 / 021 / 023 specs untouched; 020's server path finder and 023's "Đi tới" use the
 shared grid and ids, so they follow automatically (023's street target stays the arch).
 
+## V26-58 — Một cuộc hội thoại rẽ nhánh cho mỗi chủ đề 2 – 8 (REQ-25, REQ-26; amended REQ-1 – REQ-5, REQ-9 – REQ-11, REQ-13)
+
+**Shape.** No backend contract change for progress: a branch = a situation, recorded by the existing
+`POST /conversation/progress/:situationId` when its last line shows (AC-10.1), so progress from before V26-58 stays as is
+(NFR-3). The new content sits next to the scripts in `@sat/shared/conversation-scripts`: one `ConvVisit` per topic 2 – 8
+(opener role, HV role, common context, 1 – 3 opening lines ending with a question, per branch: choice line, follow-on choice
+line, 0 – 2 transition lines spoken by whoever asked when the branch's role differs, the follow-up question, 1 – 2 closing
+lines; the goodbye line; 0 – 3 opening words). The 21 scripts lose the greeting + the "say what you need" turn (the choice
+line does it) and start with the other role's answer, never end on a full farewell; limits become 5 – 12 lines, 2 – 6 turns.
+`checkVisit` joins `checkScript` (machine part of AC-11.9 / NFR-4), test-first.
+
+| REQ | Shared / API | Web (`features/conversation/…`) |
+|-----|--------------|----------------------------------|
+| REQ-1, REQ-3 Routes | — | `screens.ts`: **S30 = `/giai-tri/giao-tiep/:topic`** (the topic's conversation — old S29 links land on it, AC-3.1); **S29 = `/giai-tri/giao-tiep/:topic/:situation`**, a forwarder only: an old situation link → S30 of its topic from the greeting (AC-3.4), unknown topic / situation → A05 (AC-1.5), `nha-hang` → S31 (AC-14.2). `TopicPage`, the old `ScenePage`, `Dialogue`, `Review` retired; `Choices` stays for S31 |
+| REQ-25 Visit | `ConvVisit` + `VISITS` (`conversation/visit.ts`, topic files) | `visit-store.ts`: a visit = a growing list of steps (context, other line with its role, branch turn, choice turn, "Đã xong tình huống …", end); a pick at the choice / follow-up turn appends [transition lines] → branch context → branch script → done → follow-up question → follow-up turn, or the goodbye → closing lines → end. Per branch: shuffled options, wrong picks, mistakes; branches done in order with mistakes; recorded once when the branch's last line shows |
+| REQ-26 Choosing | — | `VisitChoices.tsx`: prompt "Chọn việc bạn muốn làm." / "Làm thêm việc khác hoặc chào ra về.", task name + Hanzi (+ pinyin / meaning), "Đã hoàn thành · Lần tốt nhất: {b} lỗi", "Ra về" last, no marks / hints / mistakes, first pick only; branch turns as before ("Đúng" / "Chưa đúng", hint) |
+| REQ-4, 5, 7, 8 Screen | — | `VisitPage.tsx` (S30): bar "{topic}" or "{situation} · {topic}" + "Lượt {i}/{n}" only inside a branch; head of the dialogue (names, Hanzi + pinyin, description, "Đã hoàn thành {x}/3 tình huống"); `Scene2D` takes the current speaker role and the HV role (switches when another role speaks); `VisitDialogue.tsx` (contexts, bubbles with role names, done lines, "Nghe" / "Nghe chậm" / "Xem nghĩa" on every line); `use-visit-player.ts` = reveal timing (0,8 – 1,5 s or after the reading), auto-read of new lines incl. the HV's chosen line |
+| REQ-9 Review | — | `VisitReview.tsx`: "Bạn đã hoàn thành {n} tình huống ở {topic}!", "Số lỗi lần này: {k}", per branch "{situation}: {k} lỗi · Lần tốt nhất: {b} lỗi", "Câu mẫu" by branch in the learned order (question + choice, then each turn with the line before it), "Từ mới" ("Mở đầu" + branches in §7 order), "Học lại" / "Về bản đồ" |
+| REQ-10 Progress | `progress-store.ts`: several saves in flight (one retry loop per situation), `save` = worst state | "Rời cuộc hội thoại?" only inside a branch with ≥ 1 right answer; branches done before stay; any reopening = a new visit |
+| REQ-2 Map | — | `VillagePage` opens S30 (`topicPath` → S30); `source` in the navigation state; "Quay lại" / "Về bản đồ" set the return door (topic 8: the place that opened it, "Sân bay" by link) |
+| NFR-10 | `convEventSchema` + `visitStart { source: …, again, legacy }`, `branchPick { at: choice/more, done }`, `visitEnd { branches }`, `visitLeave { part }`; the API logs `source`, `at`, `done`, `branches`, `part` | `logEvent` at those moments; `start` / `leave` / `complete` per branch as before |
+
+**Spec reading recorded for the reviewer.** (1) The transition lines are written per target branch and spoken by whoever
+asked — the same lines serve every pair (asker, branch) that needs them (AC-11.9 allows 0 – 2 per pair). (2) Closing lines
+are written per branch: the HV can say goodbye only at a follow-up turn, whose asker is always the role of the branch just
+finished. (3) Words of AC-9.3: "Mở đầu" first, then the finished branches in §7 order; "Câu mẫu" in the learned order
+(AC-9.2). (4) The S29 screen id now names the forwarder of old situation links; old S29 topic links are the S30 path.
+
 ## Constitution Check
 
 - I Spec is truth: every REQ maps to ACs; the signboard reading above is the only interpretation.
