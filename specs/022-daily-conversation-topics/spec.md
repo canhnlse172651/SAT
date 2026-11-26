@@ -2,10 +2,10 @@
 id: 022
 slug: daily-conversation-topics
 title: Giao tiếp hằng ngày theo chủ đề
-status: tasked
+status: implementing
 branch: feat/022-daily-conversation-topics
 created: 2026-11-11
-updated: 2026-11-18
+updated: 2026-11-26
 approved_by: canh
 approved_at: 2026-11-18
 reopened_reason: V26-57 spec change: redesigned topic buildings, airport + train station in the outskirts
