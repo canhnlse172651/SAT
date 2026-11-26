@@ -145,8 +145,6 @@ export function VillageMap({
   // the floating names' sizes (measured once, again when the "Đang chơi dở" chip changes) and how far each is raised
   const sizes = useRef(new Map<ItemId, { w: number; h: number }>());
   const lifts = useRef<Record<string, number>>({});
-  // what each floating name was last given, so a frame writes only what changed
-  const placed = useRef(new Map<ItemId, { transform: string; up: number; under: boolean }>());
   const nameSize = (id: ItemId): { w: number; h: number } => {
     const known = sizes.current.get(id);
     if (known) return known;
