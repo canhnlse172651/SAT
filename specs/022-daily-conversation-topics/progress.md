@@ -1,5 +1,43 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-26 — /module 022 V26-58 (implementer): một cuộc hội thoại rẽ nhánh cho mỗi chủ đề 2 – 8
+
+- Status: 022 implementing, 41/41 tasks   Branch: develop
+- Done (spec V26-58 approved by canh 2026-11-26): plan / tasks T034 – T041 / test cases (62 rows rewritten for S30,
+  TC-175 – TC-191 new; 191 TC, 146 / 146 AC with E2E / API), then
+  - T034 (test-first) `@sat/shared` `conversation/visit.ts`: `ConvVisit` (opener, HV role, context, opening, 3 branch flows
+    with choice / follow-on choice / transition / follow-up / closing lines, goodbye, 0 – 3 opening words), `checkVisit`,
+    `sameRole`; branch limits 5 – 12 lines / 2 – 6 turns; events `visitStart` (+ sources `again`, `legacy`),
+    `branchPick { at, done }`, `visitEnd { branches }`, `visitLeave { part }` — the API logs them.
+  - T035 content: `VISITS` for the 7 topics (openers and HV roles of §7 "Mở đầu cuộc hội thoại", the bank's opening is the
+    owner's 您好，请问您要办什么业务？), the 21 scripts start with the other role's answer (the choice line says what the HV
+    needs), 2.2 and 6.1 at the desk, contexts that fit every order, no farewell at a branch's end ("再见 / 慢走 / 一路平安 /
+    欢迎下次光临" moved to the closing lines). "Gửi tiền" = branch "Đổi tiền" (spec assumption), no new script.
+  - T036 – T039 (one commit — routes, page and the removal of S29 / old S30 pages must land together to keep the build
+    green): S30 = `/giai-tri/giao-tiep/:topic` (the old S29 path), S29 = forwarder of old situation links
+    `/:topic/:k` → S30 from the greeting (restaurant → S31, unknown → A05); `visit-store.ts` (a visit = growing list of
+    steps), `use-visit-player.ts` (the S30 timing), `VisitChoices` (task replies: name, Hanzi, pinyin / meaning, "Đã hoàn
+    thành · Lần tốt nhất: {b} lỗi", "Ra về" last, no marks / hints / mistakes, first pick only), `VisitDialogue` (head of
+    AC-3.2, contexts, "Đã xong tình huống …"), `VisitReview` (one "Tổng kết" per visit, "Học lại" / "Về bản đồ"),
+    `VisitPage` (bar title / "Lượt" only inside a branch, "Rời cuộc hội thoại?" only mid-branch, `[data-visit]` for QA);
+    the other figure and its label follow the speaker (role uniforms); `progress-store` keeps one retry loop per branch.
+    `TopicPage`, `ScenePage`, `Dialogue`, `Review` removed (S31 keeps `Choices`, `scene-store`, `use-turn-player`).
+  - T040 map / list / 2D cards open S30 directly (unchanged navigation, `topicPath` now = S30), return door kept.
+- Evidence (this session): shared conversation tests 79 passed; routes test 61 passed; typecheck 0; lint clean on the
+  changed folders; full `run test` 1923 passed, 1 failed = `packages/shared/src/api/session.test.ts` (another session's
+  uncommitted change, failing before); `run test:e2e` 10 passed. Walked on the hermetic server: old link
+  `/ngan-hang-buu-dien/2` → S30 at the greeting; choice turn with 3 tasks; "Gửi bưu kiện" → transition 寄包裹请去旁边的邮局。
+  → other side switches to "Nhân viên bưu điện" → branch → "Đã xong tình huống Gửi bưu kiện · 0 lỗi" → follow-up with 2
+  tasks + "Ra về" → closing → "Xem tổng kết" (1 situation, models, words) → progress saved; second visit: done mark on
+  "Gửi bưu kiện", a wrong pick shows its hint and counts 1 mistake (best 1), "Lượt 1/5" inside the branch, "Rời cuộc hội
+  thoại?" with focus on its title, Esc back to "Quay lại"; 360×640: newest line + 3 task replies visible for topics 8, 2,
+  3, no horizontal scroll; S26 list → S30 (`source: list`) → "Quay lại" → S26. NFR-1: S30 page 9,1 KB + all content
+  32,2 KB gzip (≤ 600 KB).
+- Not checked by me: real-device voices (TC-081), the teacher's review of the new / adjusted lines (TC-058, TC-187).
+- Next: `/test-module 022` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none. Owner may still want a real "gửi tiền" branch (needs a spec change).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation apps/web/src/app/routes.test.tsx
+
 ## Handoff 2026-11-26 — /module 022 V26-57 (implementer): công trình như thật, ngoại ô "Sân bay" / "Ga tàu"
 
 - Status: 022 implementing, 33/33 tasks   Branch: develop
