@@ -155,7 +155,7 @@ export const TALK_SIGN = { x: 0, z: 16.6, half: 1.45 } as const;
 /* ---------- 022 V26-57: the outskirts — forecourt road, railway, airside ---------- */
 
 /** The E–W forecourt road (centre line z = OUT_ROAD_Z) from the car park west of the tracks to the terminal's forecourt. */
-export const OUT_ROAD_Z = BARRIER.z1 + 4.6;
+export const OUT_ROAD_Z = BARRIER.z1 + 4.2;
 export const OUT_ROAD: Rect = {
   x0: -35.5,
   x1: 21.2,
@@ -193,20 +193,19 @@ export const CROSSING_POSTS = [
 ] as const;
 /** The airside behind a low fence: apron with the parked plane, taxiway, E–W runway (≥ 24 × 3 m); the control tower. */
 export const AIRSIDE: Rect = { x0: 2.6, x1: 47.6, z0: OUT_ROAD.z1 + 0.8, z1: OUTSKIRTS.z1 - 2.0 };
-export const APRON: Rect = { x0: 20, x1: 40, z0: AIRSIDE.z0 + 0.6, z1: AIRSIDE.z0 + 8.6 };
+export const APRON: Rect = { x0: 14, x1: 44, z0: AIRSIDE.z0 + 0.6, z1: AIRSIDE.z0 + 8.6 };
 export const TAXIWAY: Rect = { x0: 28.4, x1: 31.6, z0: APRON.z1, z1: APRON.z1 + 5 };
 export const RUNWAY: Rect = { x0: 4.2, x1: 46.2, z0: TAXIWAY.z1, z1: TAXIWAY.z1 + 5 };
-export const TOWER = { x: 23.6, z: 60.5, r: 1.0 } as const;
-/** The passenger plane: ≥ 6 m long, parked on the apron; its slow fixed loop (AC-23.8) stays on the apron and taxiway. */
+export const TOWER = { x: 23.6, z: 60.3, r: 1.0 } as const;
+/**
+ * The passenger planes: ≥ 6 m long, three of them parked on the apron, standing still (AC-23.8 — owner decision
+ * 2026-11-18: parked planes only, no taxiing); their stands are a wingspan apart.
+ */
 export const PLANE_LENGTH = 10;
-export const PLANE_PARK = { x: 30, z: APRON.z0 + 4 } as const;
-export const PLANE_LOOP: readonly { x: number; z: number }[] = [
-  PLANE_PARK,
-  { x: 30, z: TAXIWAY.z0 - 0.2 },
-  { x: 30, z: APRON.z0 + 4 },
-  { x: 24.5, z: APRON.z0 + 4 },
-  PLANE_PARK,
-];
+export const PLANE_PARKS: readonly { x: number; z: number }[] = [19, 29, 39].map((x) => ({
+  x,
+  z: APRON.z0 + 4.4,
+}));
 
 /** True on the outskirts roads: the N–S "Đường ra ngoại ô" from the town's edge and the E–W forecourt road. */
 export function onOutRoad(x: number, z: number): boolean {
@@ -234,12 +233,12 @@ export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   conv7: front(15, TALK_STREET, 5.6, 4.0),
   // V26-57 (REQ-23): the terminal and the station hug the barrier forest, fronts facing +z onto the forecourt road's
   // north sidewalk, doors ≥ 12 m apart either side of "Đường ra ngoại ô"
-  airport: { x: 12.2, z: BARRIER.z1 + 1.5, w: 16, d: 2.4, door: { x: 9.95, z: OUT_ROAD.z0 + 0.5 } },
+  airport: { x: 12.2, z: BARRIER.z1 + 1.3, w: 16, d: 2.0, door: { x: 9.95, z: OUT_ROAD.z0 + 0.5 } },
   station: {
     x: -12.2,
-    z: BARRIER.z1 + 1.5,
+    z: BARRIER.z1 + 1.3,
     w: 16,
-    d: 2.4,
+    d: 2.0,
     door: { x: -9.95, z: OUT_ROAD.z0 + 0.5 },
   },
 };

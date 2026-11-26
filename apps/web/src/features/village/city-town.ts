@@ -13,6 +13,7 @@ import {
   type Material,
   Matrix4,
   Mesh,
+  Quaternion,
   RingGeometry,
   SRGBColorSpace,
   type Texture,
@@ -20,8 +21,22 @@ import {
   Vector3,
 } from 'three';
 import {
+  AIRSIDE,
   ALL_FURNITURE,
+  APRON,
+  BARRIER,
   BRIDGE_ANGLE,
+  CAR_PARK,
+  CROSSING,
+  CROSSING_POSTS,
+  OUT_ROAD,
+  OUT_ROAD_X,
+  OUT_ROAD_Z,
+  RUNWAY,
+  SIGNALS,
+  TAXIWAY,
+  TRACKS,
+  TRACK_XS,
   BRIDGE_HALF_LENGTH,
   BRIDGE_MID,
   CAROUSEL,
@@ -55,6 +70,8 @@ import {
   type PaletteKey,
   bench,
   cherry,
+  unitBox,
+  unitCone,
   flowerBed,
   hedge,
   lamp,
@@ -140,6 +157,8 @@ export function buildTown(b: Builder): TownInfo {
     else planter(b, f.x, f.z, rng, y);
   }
   const roof = houses(b, rng);
+  // 022 V26-57: the outskirts beyond the barrier forest (the complexes themselves are items)
+  outskirts(b);
   forest(b);
   return { roof };
 }
@@ -197,6 +216,194 @@ function forest(b: Builder): void {
       if (!deep && rng() > 0.22) continue;
       plant(px, pz, 1.05 + rng() * 0.6);
     }
+}
+
+/* ---------- 022 V26-57: the outskirts — barrier forest, roads, railway, airside (statics; REQ-23) ---------- */
+
+/** A cheap forest tree (the belt's style). */
+function belt(b: Builder, rng: () => number, x: number, z: number, s: number): void {
+  if (rng() < 0.55) {
+    b.cyl('trunk', x, -0.01, z, 0.09 * s, 0.4 * s, 5);
+    b.cone(rng() < 0.5 ? 'pine' : 'hedge', x, 0.3 * s, z, 0.75 * s, 1.3 * s, 6);
+    b.cone('pine', x, 1.05 * s, z, 0.52 * s, 1.05 * s, 6);
+  } else {
+    b.cyl('trunk', x, -0.01, z, 0.1 * s, 0.75 * s, 5);
+    b.sphere(rng() < 0.4 ? 'leaf2' : 'hedge', x, 1.15 * s, z, 0.78 * s, 0.7 * s, 0.78 * s, 6);
+  }
+}
+
+/** A road with sidewalks drawn flush with the grass (the chibi walks at ground level outside the town). */
+function road(b: Builder, axis: 'x' | 'z', at: number, from: number, to: number): void {
+  const len = to - from;
+  const mid = (from + to) / 2;
+  const put = (key: string, off: number, w: number, y: number, h: number, uv = 0) => {
+    if (axis === 'z') b.box(key, mid, y, at + off, len, h, w, 0, uv);
+    else b.box(key, at + off, y, mid, w, h, len, 0, uv);
+  };
+  put('kerb', 0, STREET_HALF * 2, 0.008, 0.016);
+  put(
+    tex('paving', 'paving'),
+    -(ROAD_HALF + (STREET_HALF - ROAD_HALF) / 2),
+    STREET_HALF - ROAD_HALF - 0.04,
+    0.017,
+    0.002,
+    0.55,
+  );
+  put(
+    tex('paving', 'paving'),
+    ROAD_HALF + (STREET_HALF - ROAD_HALF) / 2,
+    STREET_HALF - ROAD_HALF - 0.04,
+    0.017,
+    0.002,
+    0.55,
+  );
+  put(tex('cobble', 'cobble'), 0, ROAD_HALF * 2, 0.012, 0.002, 0.5);
+}
+
+function outskirts(b: Builder): void {
+  const rng = seeded(2657);
+  // the barrier forest: dense jittered rows over the old belt, clear of the road corridor
+  const step = 1.5;
+  for (let x = BARRIER.x0 - 6; x <= BARRIER.x1 + 6; x += step)
+    for (let z = BARRIER.z0 + 0.6; z <= BARRIER.z1 - 0.4; z += step) {
+      const px = x + (rng() - 0.5) * step * 0.8;
+      const pz = z + (rng() - 0.5) * step * 0.7;
+      if (Math.abs(px - OUT_ROAD_X) < STREET_HALF + 0.9) continue;
+      belt(b, rng, px, pz, 1.0 + rng() * 0.6);
+    }
+  // "Đường ra ngoại ô" from the town's edge through the barrier, then the forecourt road with its car park
+  road(b, 'x', OUT_ROAD_X, TOWN.z1 - 0.2, OUT_ROAD.z1);
+  road(b, 'z', OUT_ROAD_Z, OUT_ROAD.x0, OUT_ROAD.x1);
+  b.box(
+    tex('paving', 'paving'),
+    (CAR_PARK.x0 + CAR_PARK.x1) / 2,
+    0.018,
+    OUT_ROAD_Z,
+    CAR_PARK.x1 - CAR_PARK.x0,
+    0.004,
+    STREET_HALF * 2,
+    0,
+    0.55,
+  );
+  for (let i = 0; i < 4; i++)
+    b.box('crossing', CAR_PARK.x0 + 0.8 + i * 1.2, 0.022, OUT_ROAD_Z + 0.9, 0.08, 0.004, 1.6);
+  // the drop-off lane in front of the terminal and the forecourt of the station
+  for (const id of ['airport', 'station'] as const) {
+    const p = ITEM_PLANS[id];
+    b.box(tex('paving', 'paving'), p.x, 0.018, p.z + p.d / 2 + 0.2, p.w + 0.6, 0.004, 0.5, 0, 0.55);
+  }
+  const t = ITEM_PLANS.airport;
+  for (let i = 0; i < 9; i++)
+    b.box('crossing', t.x - 6 + i * 1.5, 0.022, OUT_ROAD.z0 + 0.95, 0.9, 0.004, 0.08);
+  b.box('gold', t.door.x + 2.2, 0.022, OUT_ROAD.z0 + 0.5, 0.8, 0.004, 0.08);
+  // the railway: ballast, sleepers and rails of two tracks into both forests, crossed by the road at the level crossing
+  for (const tx of TRACK_XS) {
+    const zm = (TRACKS.z0 + TRACKS.z1) / 2;
+    b.box('stone', tx, 0.012, zm, 1.5, 0.024, TRACKS.z1 - TRACKS.z0);
+    for (let z = TRACKS.z0 + 0.3; z < TRACKS.z1; z += 0.62) {
+      if (z > CROSSING.z0 && z < CROSSING.z1) continue;
+      b.box('timber', tx, 0.038, z, 1.25, 0.03, 0.2);
+    }
+    for (const s of [-1, 1])
+      b.box('post', tx + s * 0.42, 0.075, zm, 0.07, 0.05, TRACKS.z1 - TRACKS.z0);
+  }
+  b.box(
+    tex('cobble', 'cobble'),
+    (CROSSING.x0 + CROSSING.x1) / 2,
+    0.04,
+    OUT_ROAD_Z,
+    CROSSING.x1 - CROSSING.x0,
+    0.03,
+    ROAD_HALF * 2,
+    0,
+    0.5,
+  );
+  // the level crossing: a post with the X sign and a raised (open) striped barrier on each side of the road
+  for (const g of CROSSING_POSTS) {
+    b.cyl('post', g.x, 0, g.z, 0.05, 1.4, 8);
+    b.box('frame', g.x, 1.2, g.z, 0.06, 0.08, 0.7);
+    for (let i = 0; i < 4; i++)
+      b.box(i % 2 ? 'frame' : 'brand', g.x, 1.45 + i * 0.5, g.z, 0.06, 0.5, 0.07);
+    b.cyl('post', g.x, 0, g.z + 0.5, 0.03, 2.2, 6);
+    for (const r of [0.78, -0.78]) {
+      const m = new Matrix4().compose(
+        new Vector3(g.x, 2.0, g.z + 0.5),
+        new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), r),
+        new Vector3(0.04, 0.08, 0.7),
+      );
+      b.add('brand', unitBox(), m);
+    }
+  }
+  // the signals: a post with a head of two steady lamps
+  for (const g of SIGNALS) {
+    b.cyl('post', g.x, 0, g.z, 0.045, 2.0, 8);
+    b.box('post', g.x, 1.75, g.z, 0.26, 0.6, 0.18);
+    b.sphere('leaf', g.x, 1.6, g.z + 0.1, 0.07, 0.07, 0.04, 8);
+    b.sphere('brand', g.x, 1.9, g.z + 0.1, 0.07, 0.07, 0.04, 8);
+  }
+  // the airside: apron, taxiway, runway with markings and edge lights, a low fence all round, a windsock
+  b.box(
+    'stone',
+    (APRON.x0 + APRON.x1) / 2,
+    0.006,
+    (APRON.z0 + APRON.z1) / 2,
+    APRON.x1 - APRON.x0,
+    0.012,
+    APRON.z1 - APRON.z0,
+  );
+  b.box(
+    'post',
+    (TAXIWAY.x0 + TAXIWAY.x1) / 2,
+    0.006,
+    (TAXIWAY.z0 + TAXIWAY.z1) / 2,
+    TAXIWAY.x1 - TAXIWAY.x0,
+    0.012,
+    TAXIWAY.z1 - TAXIWAY.z0,
+  );
+  b.box(
+    'gold',
+    (TAXIWAY.x0 + TAXIWAY.x1) / 2,
+    0.014,
+    (TAXIWAY.z0 + TAXIWAY.z1) / 2,
+    0.12,
+    0.004,
+    TAXIWAY.z1 - TAXIWAY.z0,
+  );
+  const rz = (RUNWAY.z0 + RUNWAY.z1) / 2;
+  const rl = RUNWAY.x1 - RUNWAY.x0;
+  b.box('post', (RUNWAY.x0 + RUNWAY.x1) / 2, 0.008, rz, rl, 0.016, RUNWAY.z1 - RUNWAY.z0);
+  for (let x = RUNWAY.x0 + 4; x < RUNWAY.x1 - 4; x += 2.4)
+    b.box('frame', x + 0.6, 0.018, rz, 1.2, 0.004, 0.12);
+  for (const end of [RUNWAY.x0 + 1.4, RUNWAY.x1 - 1.4])
+    for (let i = -2; i <= 2; i++) b.box('frame', end, 0.018, rz + i * 0.8, 1.8, 0.004, 0.3);
+  for (let x = RUNWAY.x0 + 1; x <= RUNWAY.x1 - 1; x += 3.5)
+    for (const z of [RUNWAY.z0 - 0.3, RUNWAY.z1 + 0.3])
+      b.sphere('lamp', x, 0.1, z, 0.1, 0.1, 0.1, 6);
+  const fence = (ax: number, az: number, bx: number, bz: number) => {
+    const len = Math.hypot(bx - ax, bz - az);
+    const n = Math.ceil(len / 2.5);
+    for (let i = 0; i <= n; i++)
+      b.cyl('post', ax + ((bx - ax) * i) / n, 0, az + ((bz - az) * i) / n, 0.04, 0.95, 6);
+    const mx = (ax + bx) / 2;
+    const mz = (az + bz) / 2;
+    const ry = Math.atan2(bx - ax, bz - az);
+    for (const y of [0.45, 0.85]) b.box('frame', mx, y, mz, 0.04, 0.035, len, ry);
+  };
+  fence(AIRSIDE.x0, AIRSIDE.z0, AIRSIDE.x1, AIRSIDE.z0);
+  fence(AIRSIDE.x1, AIRSIDE.z0, AIRSIDE.x1, AIRSIDE.z1);
+  fence(AIRSIDE.x1, AIRSIDE.z1, AIRSIDE.x0, AIRSIDE.z1);
+  fence(AIRSIDE.x0, AIRSIDE.z1, AIRSIDE.x0, AIRSIDE.z0);
+  b.cyl('post', RUNWAY.x0 + 2, 0, RUNWAY.z0 - 2.2, 0.035, 2.2, 6);
+  for (let i = 0; i < 4; i++)
+    b.add(
+      i % 2 ? 'frame' : 'awning',
+      unitCone(8),
+      new Matrix4().compose(
+        new Vector3(RUNWAY.x0 + 2.5 + i * 0.3, 2.1, RUNWAY.z0 - 2.2),
+        new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -Math.PI / 2),
+        new Vector3(0.14 - i * 0.025, 0.3, 0.14 - i * 0.025),
+      ),
+    );
 }
 
 /* ---------- the central park ---------- */
@@ -347,7 +554,15 @@ function lot(b: Builder): void {
     const n = Math.max(2, Math.round(len / 0.24));
     for (let i = 0; i <= n; i++) {
       const t = i / n;
-      b.box(colors[i % 4] ?? 'flower1', f.ax + (f.bx - f.ax) * t, 0.33, f.az + (f.bz - f.az) * t, 0.08, 0.5, 0.08);
+      b.box(
+        colors[i % 4] ?? 'flower1',
+        f.ax + (f.bx - f.ax) * t,
+        0.33,
+        f.az + (f.bz - f.az) * t,
+        0.08,
+        0.5,
+        0.08,
+      );
     }
     const ry = Math.atan2(f.bx - f.ax, f.bz - f.az);
     b.box('frame', (f.ax + f.bx) / 2, 0.5, (f.az + f.bz) / 2, 0.05, 0.06, len, ry);
@@ -513,7 +728,11 @@ export function waterMeshes(material: Material): Mesh[] {
 
 /** The text "Khu trò chơi" for the gate's signboard (019 §7, V26-47), drawn on a canvas at the full device resolution. */
 /** 022: the same signboard texture also writes "Phố giao tiếp" for the arch of the conversation street. */
-export function signTexture(anisotropy: number, font: string, text = 'Khu trò chơi'): Texture | null {
+export function signTexture(
+  anisotropy: number,
+  font: string,
+  text = 'Khu trò chơi',
+): Texture | null {
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = 1024;

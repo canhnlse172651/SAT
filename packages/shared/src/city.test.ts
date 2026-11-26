@@ -16,8 +16,7 @@ import {
   OUT_ROAD_X,
   OUTSKIRTS,
   PLANE_LENGTH,
-  PLANE_LOOP,
-  PLANE_PARK,
+  PLANE_PARKS,
   PLATFORM,
   RUNWAY,
   STREET_HALF,
@@ -556,7 +555,7 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
       [centre(RUNWAY).x, centre(RUNWAY).z, 'runway'],
       [centre(TAXIWAY).x, centre(TAXIWAY).z, 'taxiway'],
       [centre(APRON).x, centre(APRON).z, 'apron'],
-      [PLANE_PARK.x, PLANE_PARK.z, 'plane'],
+      ...PLANE_PARKS.map((p, i): [number, number, string] => [p.x, p.z, `plane ${i + 1}`]),
       [(TRACKS.x0 + TRACKS.x1) / 2, CROSSING.z1 + 3, 'tracks south of the crossing'],
       [(TRACKS.x0 + TRACKS.x1) / 2, CROSSING.z0 - 1.5, 'tracks north of the crossing'],
       [centre(PLATFORM).x, centre(PLATFORM).z, 'platform'],
@@ -606,7 +605,7 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
     }
   });
 
-  it('[022:AC-23.2] [022:AC-23.3] [022:AC-23.8] runway ≥ 24 × 3 m, tracks ≥ 20 m into both forests, platform ≥ 10 m, the plane loop stays on apron + taxiway', () => {
+  it('[022:AC-23.2] [022:AC-23.3] [022:AC-23.8] runway ≥ 24 × 3 m, tracks ≥ 20 m into both forests, platform ≥ 10 m, three planes parked on the apron', () => {
     expect(RUNWAY.x1 - RUNWAY.x0).toBeGreaterThanOrEqual(24 * METRE);
     expect(RUNWAY.z1 - RUNWAY.z0).toBeGreaterThanOrEqual(3 * METRE);
     expect(TRACKS.z1 - TRACKS.z0).toBeGreaterThanOrEqual(20 * METRE);
@@ -619,21 +618,16 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
         insideRect(AIRSIDE, r.x0, r.z0) && insideRect(AIRSIDE, r.x1, r.z1),
         'inside the fence',
       ).toBe(true);
-    // the loop: every point and every segment midpoint on the apron or the taxiway, never on the runway or walkable ground
-    expect(PLANE_LOOP[0]).toEqual(PLANE_PARK);
-    expect(PLANE_LOOP.at(-1)).toEqual(PLANE_PARK);
-    for (let i = 0; i < PLANE_LOOP.length; i++) {
-      const a = PLANE_LOOP[i] ?? PLANE_PARK;
-      const b = PLANE_LOOP[i + 1] ?? a;
-      for (const k of [0, 0.5]) {
-        const x = a.x + (b.x - a.x) * k;
-        const z = a.z + (b.z - a.z) * k;
-        expect(insideRect(APRON, x, z) || insideRect(TAXIWAY, x, z), `loop at ${x},${z}`).toBe(
-          true,
-        );
-        expect(insideRect(RUNWAY, x, z)).toBe(false);
-        expect(isWalkable(grid, x, z)).toBe(false);
-      }
+    // three parked planes on the apron (never on the runway or walkable ground), a wingspan apart
+    expect(PLANE_PARKS).toHaveLength(3);
+    for (const p of PLANE_PARKS) {
+      expect(insideRect(APRON, p.x, p.z), `plane at ${p.x},${p.z}`).toBe(true);
+      expect(insideRect(RUNWAY, p.x, p.z)).toBe(false);
+      expect(isWalkable(grid, p.x, p.z)).toBe(false);
     }
+    for (let i = 1; i < PLANE_PARKS.length; i++)
+      expect(
+        Math.abs((PLANE_PARKS[i]?.x ?? 0) - (PLANE_PARKS[i - 1]?.x ?? 0)),
+      ).toBeGreaterThanOrEqual(9);
   });
 });

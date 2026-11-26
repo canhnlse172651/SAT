@@ -795,6 +795,9 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
 
   /* ---------- render loop ---------- */
   let raf = 0;
+  /** Drag moves (px) received since the last frame (panBy). */
+  let panX = 0;
+  let panY = 0;
   let last = performance.now();
   let frames = 0;
   let fpsValue = 0;
@@ -1202,6 +1205,14 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     const dt = Math.min(0.5, (now - last) / 1000);
     last = now;
     const t = now / 1000;
+    if (panX || panY) {
+      const a = groundUnder(width / 2, height / 2);
+      const b = groundUnder(width / 2 + panX, height / 2 + panY);
+      panX = 0;
+      panY = 0;
+      if (a && b && !atSmallest()) target.sub(b.sub(a));
+      changed();
+    }
     if (glide) {
       const k = Math.min(1, (now - glide.t0) / 350);
       const e = 1 - (1 - k) ** 3;
@@ -1439,10 +1450,11 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     panBy(dx, dy) {
       glide = null;
       follow = false;
-      const a = groundUnder(width / 2, height / 2);
-      const b = groundUnder(width / 2 + dx, height / 2 + dy);
-      if (a && b && !atSmallest()) target.sub(b.sub(a));
-      changed();
+      // applied once in the next frame, together with the drawing: a fast mouse sends several moves per frame, and
+      // moving the names on each of them put them ahead of the map drawn later (the drag looked jerky and torn)
+      panX += dx;
+      panY += dy;
+      dirty = true;
     },
     reveal(id) {
       const anchor = project()[id];
@@ -1524,6 +1536,8 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
     },
     recenter() {
       follow = true;
+      panX = 0;
+      panY = 0;
       const s = screenOf(player.position.x, 0.6, player.position.z);
       const a = groundUnder(s.x, s.y);
       const b = groundUnder(width / 2 + (options.insets().left ?? 0) / 2, height / 2);
