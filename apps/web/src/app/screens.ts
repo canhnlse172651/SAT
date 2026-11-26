@@ -78,9 +78,10 @@ export const SCREENS: readonly Screen[] = [
   s('S27', 'Sảnh chờ', '/giai-tri/:game', 'selfStudy'),
   // 021 (V26-53): the lucky number shop, opened from S26; a static path, ranked before S27's /giai-tri/:game
   s('S28', 'Cửa hàng số may mắn', '/giai-tri/so-may-man', 'selfStudy'),
-  // 022 (V26-54): daily conversation — a topic of Phố giao tiếp and its scene player; static 'giao-tiep' segment
-  s('S29', 'Chủ đề giao tiếp', '/giai-tri/giao-tiep/:topic', 'selfStudy'),
-  s('S30', 'Tình huống giao tiếp', '/giai-tri/giao-tiep/:topic/:situation', 'selfStudy'),
+  // 022 (V26-54, V26-58): daily conversation — S30 = a topic's conversation (the old S29 path); S29 only forwards old
+  // situation links to it. Static 'giao-tiep' segment
+  s('S29', 'Chủ đề giao tiếp (chuyển tiếp)', '/giai-tri/giao-tiep/:topic/:situation', 'selfStudy'),
+  s('S30', 'Hội thoại giao tiếp', '/giai-tri/giao-tiep/:topic', 'selfStudy'),
   // 022 V26-55: the restaurant story — outside the S30 pattern (AC-14.2: old restaurant links redirect here)
   s('S31', 'Nhà hàng 3D', '/giai-tri/nha-hang', 'selfStudy'),
 ];

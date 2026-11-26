@@ -17,13 +17,24 @@ interface ProgressStore {
   load: (opts?: { quiet?: boolean }) => Promise<void>;
   /** The run reached its last line: record it, retrying every 3 s until it is stored (AC-10.5). */
   complete: (situationId: string, mistakes: number) => void;
-  /** Leaving S30 stops the retries (a run left before it was stored is not recorded — spec §8). */
+  /** Leaving S30 stops the retries (a branch left before it was stored is not recorded — spec §8). */
   stopRetry: () => void;
 }
 
-let retryTimer: number | null = null;
+/** Saves in flight by `<situation>:<n>` and their retry timers (V26-58: one per finished branch). */
+const pending = new Map<string, 'saving' | 'retrying'>();
+const timers = new Map<string, number>();
+let seq = 0;
 
-/** 022 progress of the HV (REQ-10): S26 labels "{x}/3", S29 status and best run, S30 "Lần tốt nhất". */
+/** The worst state of the saves in flight; `done` when none is left. */
+function saveState(done: SaveState = 'saved'): SaveState {
+  const states = [...pending.values()];
+  if (states.includes('retrying')) return 'retrying';
+  if (states.includes('saving')) return 'saving';
+  return done;
+}
+
+/** 022 progress of the HV (REQ-10): S26 labels "{x}/3", S30 "Đã hoàn thành {x}/3", done marks and "Lần tốt nhất". */
 export const useProgressStore = create<ProgressStore>()((set, get) => ({
   status: 'idle',
   best: {},
@@ -47,8 +58,12 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
         ...get().best,
         [situationId]: before === undefined ? mistakes : Math.min(before, mistakes),
       },
-      save: 'saving',
     });
+    // V26-58: several branches of one visit may be saving at once, each with its own retry loop (AC-10.5)
+    seq += 1;
+    const key = `${situationId}:${seq}`;
+    pending.set(key, 'saving');
+    set({ save: saveState() });
     let attempts = 0;
     const attempt = async () => {
       attempts += 1;
@@ -59,23 +74,33 @@ export const useProgressStore = create<ProgressStore>()((set, get) => ({
             body: JSON.stringify({ mistakes }),
           }),
         );
-        retryTimer = null;
-        set({ best: { ...get().best, [res.id]: res.best }, save: 'saved' });
+        timers.delete(key);
+        if (!pending.has(key)) return; // left S30 meanwhile
+        pending.delete(key);
+        set({
+          best: { ...get().best, [res.id]: Math.min(res.best, get().best[res.id] ?? res.best) },
+          save: saveState('saved'),
+        });
         void useMissionsStore.getState().check(); // 023 AC-12.1
       } catch {
-        set({ save: 'retrying' });
+        if (!pending.has(key)) return;
+        pending.set(key, 'retrying');
+        set({ save: saveState() });
         if (attempts === 1 || attempts % 10 === 0)
           void logEvent({ type: 'saveRetry', situationId, attempts });
-        retryTimer = window.setTimeout(() => void attempt(), RETRY_MS);
+        timers.set(
+          key,
+          window.setTimeout(() => void attempt(), RETRY_MS),
+        );
       }
     };
-    get().stopRetry();
     void attempt();
   },
 
   stopRetry: () => {
-    if (retryTimer !== null) window.clearTimeout(retryTimer);
-    retryTimer = null;
+    for (const t of timers.values()) window.clearTimeout(t);
+    timers.clear();
+    pending.clear();
     if (get().save === 'retrying' || get().save === 'saving') set({ save: 'idle' });
   },
 }));

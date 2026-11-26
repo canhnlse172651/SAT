@@ -77,84 +77,29 @@
   text-align: center;
 }
 
-/* ---------- S29 ---------- */
-.conv-topic__head p {
-  margin: 0 0 var(--sp-2);
-}
-.conv-topic__desc {
-  color: var(--text-2);
-}
-.conv-topic__done {
-  font-weight: 700;
-}
-.conv-cards {
+/* ---------- S30 head of the dialogue (V26-58, AC-3.2) ---------- */
+.conv-head {
   display: grid;
-  gap: var(--sp-3);
-  margin: var(--sp-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 1024px) {
-  .conv-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.conv-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-4);
+  gap: 2px;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
 }
-.conv-card--done {
-  border-color: var(--st-done);
-}
-.conv-card p,
-.conv-card h2 {
+.conv-head p {
   margin: 0;
 }
-.conv-card__k {
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-}
-.conv-card__name {
+.conv-head__name {
   font-size: var(--fs-lg);
+  font-weight: 700;
 }
-.conv-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
+.conv-head__desc {
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
-.conv-card__level {
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--brand-soft);
-  color: var(--brand-strong);
+.conv-head__done {
+  font-size: var(--fs-sm);
   font-weight: 700;
-}
-.conv-card__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1) var(--sp-2);
-  font-weight: 700;
-  color: var(--text-2);
-}
-.conv-card__status[data-status='done'] {
-  color: var(--st-done);
-}
-.conv-card__best {
-  font-weight: 400;
-}
-.conv-card__go.btn {
-  align-self: flex-start;
-  min-height: 44px;
-  margin-top: auto;
 }
 
 /* ---------- S30 ---------- */
@@ -193,6 +138,8 @@
 .conv-scene figure {
   position: relative;
   margin: 0;
+  min-width: 0;
+  max-width: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -214,7 +161,9 @@
   box-shadow: var(--shadow-card);
   font-size: var(--fs-sm);
   font-weight: 700;
-  white-space: nowrap;
+  /* V26-58: long role labels ("Nhân viên bưu điện · 工作人员 gōngzuò rényuán") wrap, never clipped (NFR-6) */
+  border-radius: var(--r-md);
+  text-align: center;
 }
 .conv-talk {
   flex: 1;
@@ -440,6 +389,35 @@
   font-weight: 700;
 }
 
+/* ---------- V26-58: branch context, "Đã xong tình huống …", task replies ---------- */
+.conv-context--branch {
+  border-left: 3px solid var(--brand-line);
+}
+.conv-donemark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  align-self: center;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--st-done-bg);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.conv-option--task .conv-option__task {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.conv-option__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 /* ---------- review ---------- */
 .conv-review {
   flex: 1;
@@ -507,6 +485,18 @@
 }
 .conv-review__item .btn {
   min-height: 44px;
+}
+.conv-review__branches {
+  margin: 0 0 var(--sp-2);
+  padding-left: var(--sp-4);
+}
+.conv-review__part {
+  display: grid;
+  gap: var(--sp-2);
+}
+.conv-review__part-h {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-base);
 }
 .conv-review__actions {
   display: flex;
