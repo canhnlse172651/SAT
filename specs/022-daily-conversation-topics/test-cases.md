@@ -36,6 +36,25 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng vậy. C�
   `{ lang: 'zh-HK' }` để kiểm tra giọng Quảng Đông không được dùng. Không giả lập = thiết bị **không có giọng tiếng Trung**.
 - **Tiến độ qua API:** `POST /api/conversation/progress/<id> {"mistakes": k}` (id = `khach-san-1` … — chủ đề 2 – 8;
   `nha-hang-1..3` không còn, trả 404) bằng phiên HV; `GET /api/conversation/progress`.
+- **S26 sau V26-57 (công trình chủ đề mới, ngoại ô):** mã công trình `conv1` – `conv7` (Nhà hàng … Ngân hàng & bưu điện),
+  `airport` ("Sân bay"), `station` ("Ga tàu") — `[data-item]` của tên lơ lửng / mục danh sách / thẻ 2D. `[data-village]`
+  (JSON, ~6 lần/giây) có thêm: `features` (mã đặc điểm §7 đã vẽ theo công trình — ví dụ `conv1`: `redRoof, awning, sign,
+  lanterns, terrace, parasol, menuBoard, windowTable`; `airport`: `glassFront, roofOverhang, door, sign, tower, plane,
+  planes3, apron`; `station`: `door, clock, sign, platform, canopy, train`), `styles` (mã kiểu nhà để so AC-22.3), `parts`
+  (toạ độ màn hình `[x, y]` của từng phần chọn được: `parts.conv1.terrace`, `parts.conv5.taxi`, `parts.conv6.ambulance`,
+  `parts.conv7.atm`, `parts.airport.tower` / `plane1` – `plane3`, `parts.station.train` / `platform` — chạm bằng
+  `page.mouse.click(mapBox.x + x, mapBox.y + y)` khi điểm nằm trong cửa sổ; thu nhỏ hoặc đặt tiêu điểm vào tên lơ lửng để
+  đưa vào cửa sổ), `featureBoxes` (cạnh lớn nhất trên màn hình, px, của từng phần và của cả công trình `building`),
+  `plane` (toạ độ máy bay thứ nhất), `motion` (số phần đang chuyển động; 0 khi đứng yên), `runwayPx` / `tracksPx`,
+  `barrier` (`[x0, x1, z0, z1]` dải rừng ngăn), `outRoad`, `guide`, `goal`, `highlight`, `pending`. Cửa: `doors.airport`
+  = `[9.95, 61.9, sx, sy]`, `doors.station` = `[-9.95, 61.9, sx, sy]` (cách nhau 12,02 m); đường băng x 4,2 – 46,2 ×
+  z 79,6 – 84,6; sân đỗ x 14 – 44 × z 66,6 – 74,6 với **3 máy bay đậu, đứng yên** ở x = 19, 29, 39 (yêu cầu chủ dự án
+  2026-11-18 — AC-23.8 cho phép máy bay đứng ở chỗ đỗ); đường ray x −28,4 – −24,6; chỗ chắn tàu z 61,4 – 65,2. Quãng đi
+  quảng trường → cửa "Sân bay" / "Ga tàu" đo được ≈ 14,6 s. Menu "Chỉ đường" 9 dòng × 44 px (426 px): mở phía trên nút khi
+  đủ chỗ và không che nút "Nhiệm vụ" của 023, nếu không thì bên trái cột nút. Bản 2D: hình thẻ có `data-pic` liệt kê mã
+  đặc điểm. Nguồn mở S29 (NFR-10): `history.state.usr.source` = `airport | station | map | list | card`, không có khi mở
+  bằng đường dẫn (`link`); API `POST /api/conversation/events {"type":"topicOpen","situationId":"ga-tau-san-bay",
+  "source":"card"}` → 204 (server hermetic không in log info; xem log bằng `npm run dev`).
 - **S31 Nhà hàng 3D (V26-55):** `/giai-tri/nha-hang` (S29 `nha-hang` và S30 `nha-hang/1..3` chuyển về đây). Trạng thái để
   kiểm tra: `[data-story]` (JSON: `stage` (s), `phase` = `loading|error|await|walking|stage|interlude|finished|review`,
   `turn`, `turns`, `mistakes` (chặng đang học), `done` = [{ n, mistakes }] của lần đi, `completed`, `best`, `at` = điểm gặp
@@ -222,7 +241,7 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng vậy. C�
 | TC-160 | AC-23.6 | API | — | — | 1. `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts` | Test "[022:AC-23.6]" pass: lộ trình quảng trường → cửa "Sân bay" và → cửa "Ga tàu" mỗi quãng 10 – 15 s ở WALK_SPEED và ≤ 1,2 × lộ trình ngắn nhất | — | | Chưa chạy |
 | TC-161 | AC-23.6 | E2E | HV | hv2, nhân vật ở quảng trường (tải lại S26) | 1. "Chỉ đường" → "Sân bay", đo từ lúc chọn tới khi dừng 2. Tải lại, "Chỉ đường" → "Ga tàu", đo | Mỗi quãng 10 – 15 giây, tốc độ như trong phố (so với TC-014) | S26 | | Chưa chạy |
 | TC-162 | AC-23.7 | E2E | HV | hv2 (3D) 390×844 và 1280×800 | 1. Kéo bản đồ tới ngoại ô cho tới khi không kéo được nữa 2. Thu nhỏ 0 % 3. "Chỉ đường" → "Sân bay", quan sát góc nhìn 4. Tải lại S26 | 1: kéo được tới khi mép bìa rừng phía nam tới giữa cửa sổ (`target.z` ≤ `map[3]`); 2: toàn bộ bản đồ đã mở rộng + dải bìa rừng mỗi phía trọn trong cửa sổ; 3: góc nhìn đi theo nhân vật suốt đường ra ngoại ô; 4: mức 50 %, nhân vật ở giữa | S26 | | Chưa chạy |
-| TC-163 | AC-23.8 | E2E | HV | hv2, zoom 100 % vào sân đỗ | 1. Đọc `qa().plane` 20 lần trong 20 s 2. Chạm máy bay đang lăn 3. Quan sát đoàn tàu, thanh chắn, đèn 10 s | Máy bay lăn chậm theo vòng cố định, mọi vị trí nằm trong sân đỗ hoặc đường lăn (không trên đường băng, không trên mặt đi được), rồi về chỗ đỗ; chạm máy bay → như chạm "Sân bay" (nhân vật đi tới cửa nhà ga, không đi theo máy bay); đoàn tàu đứng yên, thanh chắn luôn mở, đèn không nhấp nháy | S26 | | Chưa chạy |
+| TC-163 | AC-23.8 | E2E | HV | hv2, zoom 33 % ở cửa "Sân bay" | 1. Đọc `qa().plane` 10 lần trong 10 s, đếm `parts.airport.plane1..3` 2. Chạm một máy bay 3. Quan sát đoàn tàu, thanh chắn, đèn 10 s | 3 máy bay đậu trên sân đỗ, đứng yên (toạ độ không đổi), không trên đường băng hay mặt đi được; chạm máy bay → như chạm "Sân bay" (nhân vật đi tới cửa nhà ga); đoàn tàu đứng yên, thanh chắn luôn mở, đèn không nhấp nháy | S26 | | Chưa chạy |
 | TC-164 | AC-24.1 | E2E | HV | hv2 | 1. "Chỉ đường" 2. Đọc dòng 8 và 9 | Dòng 8 "Sân bay" có biểu tượng 3D (ảnh ≥ 44 px, ≥ 2× pixel thiết bị) cho thấy nhà ga hành khách + đoạn đường băng / sân đỗ có máy bay; dòng 9 "Ga tàu" cho thấy nhà ga + sân ga có đoàn tàu (`qa().iconSpan` ≥ 0,8 cho `airport`, `station`) | S26 | | Chưa chạy |
 | TC-165 | AC-24.2 | E2E | HV | hv2, nhân vật ở quảng trường | 1. "Chỉ đường" → "Sân bay" 2. Chờ tới nơi 3. Chạm "Sân bay" 4. Quay lại S26, "Chỉ đường" → "Ga tàu", chờ, chạm "Ga tàu" | Menu đóng, dấu đích tại điểm trước cửa, công trình nổi bật trong lúc đi (`guide` = `airport`), tới nơi dừng, quay về phía cửa, S29 KHÔNG mở; bước 3 / 4: chạm → S29 mở ngay | S26, S29 | | Chưa chạy |
 | TC-166 | AC-24.3 | E2E | HV | hv2, bàn phím | 1. Tab tới "Chỉ đường", Enter 2. Mũi tên xuống tới dòng 8, dòng 9; End; Home 3. Enter ở "Ga tàu" | Tiêu điểm đi qua đủ 9 dòng, tên đọc được "Sân bay" (8/9) và "Ga tàu" (9/9) đúng vị trí; Enter → nhân vật đi tới cửa "Ga tàu", menu đóng | S26 | | Chưa chạy |

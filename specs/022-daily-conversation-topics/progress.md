@@ -1,5 +1,40 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-26 — /module 022 V26-57 (implementer): công trình như thật, ngoại ô "Sân bay" / "Ga tàu"
+
+- Status: 022 implementing, 33/33 tasks   Branch: develop
+- Done (spec V26-57 approved by canh 2026-11-18): plan / tasks T028 – T033 / test cases TC-146 – TC-174 (+ TC-007, 008,
+  010, 012, 014, 082, 163 updated; 174 TC, 134 / 134 AC with E2E / API), then
+  - T028 (test-first) `@sat/shared` `city.ts`: the map grows south — the old south forest edge stays as a 6,7 m barrier
+    crossed only by "Đường ra ngoại ô"; forecourt road + car park, two tracks with a level crossing, canopied platform,
+    parked train, signals, fenced airside (apron, taxiway, runway 42 × 5 units), tower; `airport` / `station` items
+    (fronts +z, doors 12,02 m apart), the 7 street plans re-sized per place, `conv8` gone, destinations #8 / #9; conversation
+    event `topicOpen { source }`.
+  - T029 `features/village/city-places.ts`: the 7 places drawn per the §7 checklist; tappable parts; motion (lanterns,
+    revolving door, flags, awnings, milk-tea cup) still under reduced motion.
+  - T030 outskirts statics (`city-town.ts`), terminal 机场 and station 火车站 (`city-places.ts`); **3 planes parked on the
+    apron, standing still** (owner follow-up 2026-11-18 — AC-23.8 allows parked planes; spec text still lists the
+    taxiing as optional motion).
+  - T031 items #15 / #16, list + 2D cards with per-place pictures (`data-pic`), return to the door that opened S29
+    ("Sân bay" by link), S29 open source logged. T032 9-row "Chỉ đường" at 44 px rows, never over 023's "Nhiệm vụ".
+- Fixed on the way: S26 fell back to 2D under reduced motion (the still pose ran before the animation helpers existed —
+  now function declarations); the 9-row menu covered 023's button / showed 4 rows at 640×360.
+- Evidence (this session): shared tests `city.test.ts` + conversation 93 passed (incl. walks 14,6 s to both doors, ≤ 1,2 ×
+  shortest, tracks crossed only at the level crossing); typecheck 0; lint clean on the changed folders; full `run test`
+  1900 passed, 1 failed = `packages/shared/src/api/session.test.ts` (another session's change, failing before);
+  `run test:e2e` 10 passed. Scratch walks on the hermetic server, all PASS: menu 9 rows / 426 px / 9 icons, walks to "Sân
+  bay" and "Ga tàu" 14,5 – 14,7 s ending at the doors without opening, taps on tower / train open S29, back to the right
+  door at 50 %, direct link → "Sân bay", 3 parked planes standing still, 2D cards with pictures + shared "1/3", list Enter
+  with source `list`, reduced motion still + instant arrival, runway / tracks 75 / 53 px at 0 % on 360×640, 640×360 menu
+  scrolls with 5 rows, airside tap → nearest walkable point; 023 missions walk and S30 Khách sạn regression ALL PASS.
+- Not met by me: NFR-17 "≥ 2 features ≥ 12 px at 50 %" on a phone for the restaurant (lanterns 11 px, terrace 47 px, menu
+  10 px at 360×640) — on desktop all pass; QA TC-171 will show it.
+- Note: another session's uncommitted drag smoothing in `VillageMap.tsx` / `city-scene.ts` was swept into T030 / T031 by
+  `git add` and taken back out (commits e11e305 + the next); it is untouched in the working tree for that session.
+- Next: `/test-module 022` trong phiên mới (agent QA, Playwright MCP).
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts packages/shared/src/conversation
+
 ## Handoff 2026-11-12 — /module 022 V26-55 (implementer): Nhà hàng 3D, S31
 
 - Status: 022 implementing, 27/27 tasks   Branch: develop
