@@ -1,22 +1,16 @@
 /** 022 topic 7 — Ngân hàng & bưu điện 银行和邮局 (spec §7 flows 7.1 – 7.3). */
+import { convRole } from './catalogue.js';
 import type { ConvScript } from './rules.js';
+import type { ConvVisit } from './visit.js';
 import { other, wrong, you, zh } from './script-kit.js';
 
 export const BANK_POST: Record<string, ConvScript> = {
   'ngan-hang-buu-dien-1': {
-    context: 'Bạn mới tới Trung Quốc và vào ngân hàng để đổi tiền.',
+    context: 'Bạn mới tới Trung Quốc, trong ví chỉ có đô la Mỹ.',
     lines: [
-      other(
-        '您好，有什么可以帮您？',
-        'Nín hǎo, yǒu shénme kěyǐ bāng nín?',
-        'Xin chào, tôi có thể giúp gì cho anh/chị?',
-      ),
+      other('好的。您换什么钱？', 'Hǎo de. Nín huàn shénme qián?', 'Vâng. Anh/chị đổi tiền gì ạ?'),
       you(
-        zh(
-          '我想换钱，美元换人民币。',
-          'Wǒ xiǎng huàn qián, měiyuán huàn rénmínbì.',
-          'Tôi muốn đổi tiền, đô la Mỹ đổi sang nhân dân tệ.',
-        ),
+        zh('美元换人民币。', 'Měiyuán huàn rénmínbì.', 'Đô la Mỹ đổi sang nhân dân tệ.'),
         wrong(
           'meaning',
           '我想换房间。',
@@ -106,7 +100,7 @@ export const BANK_POST: Record<string, ConvScript> = {
           'Ngân hàng đã đổi đúng số tiền; không có tiền cho thêm.',
         ),
       ),
-      other('不客气，慢走！', 'Bú kèqi, màn zǒu!', 'Không có gì, anh/chị đi cẩn thận!'),
+      other('不客气。', 'Bú kèqi.', 'Không có gì.'),
     ],
     words: [
       zh('换钱', 'huàn qián', 'đổi tiền'),
@@ -122,32 +116,6 @@ export const BANK_POST: Record<string, ConvScript> = {
   'ngan-hang-buu-dien-2': {
     context: 'Bạn sẽ học một năm ở Trung Quốc và cần một thẻ ngân hàng để trả tiền và nhận tiền.',
     lines: [
-      other(
-        '您好，请问您要办什么？',
-        'Nín hǎo, qǐngwèn nín yào bàn shénme?',
-        'Xin chào, anh/chị muốn làm gì ạ?',
-      ),
-      you(
-        zh(
-          '我想办一张银行卡。',
-          'Wǒ xiǎng bàn yì zhāng yínhángkǎ.',
-          'Tôi muốn làm một thẻ ngân hàng.',
-        ),
-        wrong(
-          'grammar',
-          '我想办一个银行卡。',
-          'Wǒ xiǎng bàn yí ge yínhángkǎ.',
-          'Tôi muốn làm một cái thẻ ngân hàng.',
-          'Lượng từ của thẻ (vật mỏng, phẳng) là 张, không dùng 个.',
-        ),
-        wrong(
-          'meaning',
-          '我想买一个银行。',
-          'Wǒ xiǎng mǎi yí ge yínháng.',
-          'Tôi muốn mua một ngân hàng.',
-          '银行 là cả ngân hàng! Bạn chỉ muốn làm một chiếc thẻ.',
-        ),
-      ),
       other(
         '好的，请给我您的证件。',
         'Hǎo de, qǐng gěi wǒ nín de zhèngjiàn.',
@@ -402,4 +370,77 @@ export const BANK_POST: Record<string, ConvScript> = {
       zh('单子', 'dānzi', 'biên nhận, phiếu'),
     ],
   },
+};
+
+/** V26-58: the conversation of the topic (§7 "Mở đầu cuộc hội thoại"); branch k = situation ngan-hang-buu-dien-k. */
+export const BANK_POST_VISIT: ConvVisit = {
+  opener: convRole('Nhân viên ngân hàng', '工作人员', 'gōngzuò rényuán'),
+  you: 'Khách hàng',
+  context: 'Bạn lấy số thứ tự rồi tới quầy giao dịch của ngân hàng; quầy bưu điện ở ngay bên cạnh.',
+  opening: [
+    zh(
+      '您好，请问您要办什么业务？',
+      'Nín hǎo, qǐngwèn nín yào bàn shénme yèwù?',
+      'Xin chào, xin hỏi anh/chị cần làm giao dịch gì ạ?',
+    ),
+  ],
+  branches: [
+    {
+      choice: zh('我想换钱。', 'Wǒ xiǎng huàn qián.', 'Tôi muốn đổi tiền.'),
+      again: zh('我还想换钱。', 'Wǒ hái xiǎng huàn qián.', 'Tôi còn muốn đổi tiền.'),
+      transition: [
+        zh(
+          '换钱请去旁边的银行。',
+          'Huàn qián qǐng qù pángbiān de yínháng.',
+          'Đổi tiền xin mời sang ngân hàng bên cạnh.',
+        ),
+      ],
+      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh(
+        '我想办一张银行卡。',
+        'Wǒ xiǎng bàn yì zhāng yínhángkǎ.',
+        'Tôi muốn làm một thẻ ngân hàng.',
+      ),
+      again: zh(
+        '我还想办一张银行卡。',
+        'Wǒ hái xiǎng bàn yì zhāng yínhángkǎ.',
+        'Tôi còn muốn làm một thẻ ngân hàng.',
+      ),
+      transition: [
+        zh(
+          '办银行卡请去旁边的银行。',
+          'Bàn yínhángkǎ qǐng qù pángbiān de yínháng.',
+          'Làm thẻ ngân hàng xin mời sang ngân hàng bên cạnh.',
+        ),
+      ],
+      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh('我想寄一个包裹。', 'Wǒ xiǎng jì yí ge bāoguǒ.', 'Tôi muốn gửi một bưu kiện.'),
+      again: zh(
+        '我还想寄一个包裹。',
+        'Wǒ hái xiǎng jì yí ge bāoguǒ.',
+        'Tôi còn muốn gửi một bưu kiện.',
+      ),
+      transition: [
+        zh(
+          '寄包裹请去旁边的邮局。',
+          'Jì bāoguǒ qǐng qù pángbiān de yóujú.',
+          'Gửi bưu kiện xin mời sang bưu điện bên cạnh.',
+        ),
+      ],
+      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+  ],
+  leave: zh(
+    '没有了，谢谢。再见！',
+    'Méiyǒu le, xièxie. Zàijiàn!',
+    'Không còn gì nữa, cảm ơn. Tạm biệt!',
+  ),
+  words: [zh('业务', 'yèwù', 'giao dịch, nghiệp vụ'), zh('别的', 'biéde', 'khác, cái khác')],
 };

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONV_TOPICS,
   checkScript,
+  checkVisit,
   convSituation,
   convTopic,
   hanziCount,
@@ -9,7 +10,7 @@ import {
   pinyinSyllables,
   type ConvScript,
 } from './index.js';
-import { SCRIPTS } from './scripts.js';
+import { SCRIPTS, VISITS } from './scripts.js';
 
 describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
   it('[022:AC-11.1] has exactly 8 topics in §7 order: topics 2 – 8 with 3 situations, Nhà hàng a story (V26-55)', () => {
@@ -176,5 +177,40 @@ describe('022 built-in content of topics 2 – 8 (AC-11.1 – AC-11.5, NFR-4; th
     const script = SCRIPTS[id];
     expect(script).toBeDefined();
     if (script) expect(checkScript(script)).toEqual([]);
+  });
+});
+
+describe('022 V26-58 built-in conversations of topics 2 – 8 (AC-11.1, AC-11.2, AC-11.9, NFR-4)', () => {
+  const topics = CONV_TOPICS.filter((t) => !t.story);
+
+  it('[022:AC-11.1] topics 2 – 8 have exactly one conversation each, Nhà hàng none', () => {
+    expect(Object.keys(VISITS).sort()).toEqual(topics.map((t) => t.id).sort());
+  });
+
+  it.each(topics.map((t) => t.id))('[022:AC-11.9] %s follows every automated rule', (id) => {
+    const topic = convTopic(id);
+    const visit = VISITS[id];
+    expect(topic && visit).toBeTruthy();
+    if (topic && visit) expect(checkVisit(visit, topic, SCRIPTS)).toEqual([]);
+  });
+
+  it('[022:AC-4.2] openers and HV roles of §7 "Mở đầu cuộc hội thoại"', () => {
+    const tag = (id: string) => {
+      const v = VISITS[id];
+      return v ? `${v.opener.name} ${v.opener.hanzi} ${v.opener.pinyin} · ${v.you}` : '';
+    };
+    expect(tag('khach-san')).toBe('Lễ tân 前台 qiántái · Khách');
+    expect(tag('sieu-thi-cho')).toBe('Nhân viên siêu thị 店员 diànyuán · Khách hàng');
+    expect(tag('tra-sua-ca-phe')).toBe('Nhân viên quán 店员 diànyuán · Khách');
+    expect(tag('di-lai')).toBe('Người qua đường 路人 lùrén · Người hỏi đường');
+    expect(tag('benh-vien')).toBe('Nhân viên bệnh viện 工作人员 gōngzuò rényuán · Người bệnh');
+    expect(tag('ngan-hang-buu-dien')).toBe(
+      'Nhân viên ngân hàng 工作人员 gōngzuò rényuán · Khách hàng',
+    );
+    expect(tag('ga-tau-san-bay')).toBe('Nhân viên hướng dẫn 工作人员 gōngzuò rényuán · Hành khách');
+  });
+
+  it("[022:AC-11.9] the bank's opening ends with the owner's question", () => {
+    expect(VISITS['ngan-hang-buu-dien']?.opening.at(-1)?.hanzi).toBe('您好，请问您要办什么业务？');
   });
 });

@@ -1,29 +1,13 @@
 /** 022 topic 4 — Trà sữa & cà phê 奶茶店和咖啡馆 (spec §7 flows 4.1 – 4.3). */
+import { convRole } from './catalogue.js';
 import type { ConvScript } from './rules.js';
+import type { ConvVisit } from './visit.js';
 import { other, wrong, you, zh } from './script-kit.js';
 
 export const DRINKS: Record<string, ConvScript> = {
   'tra-sua-ca-phe-1': {
     context: 'Trời nóng, bạn ghé quán trà sữa trên đường đi học về.',
     lines: [
-      other('你好，喝点儿什么？', 'Nǐ hǎo, hē diǎnr shénme?', 'Chào bạn, bạn uống gì?'),
-      you(
-        zh('一杯奶茶。', 'Yì bēi nǎichá.', 'Một cốc trà sữa.'),
-        wrong(
-          'grammar',
-          '一个奶茶。',
-          'Yí ge nǎichá.',
-          'Một cái trà sữa.',
-          'Đồ uống đựng trong cốc dùng lượng từ 杯, không dùng 个.',
-        ),
-        wrong(
-          'grammar',
-          '一碗奶茶。',
-          'Yì wǎn nǎichá.',
-          'Một bát trà sữa.',
-          '碗 là bát, dùng cho cơm, mì. Trà sữa đựng trong cốc.',
-        ),
-      ),
       other('要大杯还是中杯？', 'Yào dà bēi háishi zhōng bēi?', 'Cỡ lớn hay cỡ vừa?'),
       you(
         zh('大杯。', 'Dà bēi.', 'Cỡ lớn.'),
@@ -142,26 +126,8 @@ export const DRINKS: Record<string, ConvScript> = {
   },
 
   'tra-sua-ca-phe-2': {
-    context: 'Buổi sáng trước giờ học, bạn ghé một quán cà phê nhỏ.',
+    context: 'Bạn muốn gọi một cốc cà phê để uống trước giờ học.',
     lines: [
-      other('你好！你要什么？', 'Nǐ hǎo! Nǐ yào shénme?', 'Chào bạn! Bạn muốn gì?'),
-      you(
-        zh('我要一杯咖啡。', 'Wǒ yào yì bēi kāfēi.', 'Tôi muốn một cốc cà phê.'),
-        wrong(
-          'grammar',
-          '我是一杯咖啡。',
-          'Wǒ shì yì bēi kāfēi.',
-          'Tôi là một cốc cà phê.',
-          '是 dùng để nói ai là gì; muốn gọi đồ uống hãy dùng 要.',
-        ),
-        wrong(
-          'meaning',
-          '我要一杯米饭。',
-          'Wǒ yào yì bēi mǐfàn.',
-          'Tôi muốn một cốc cơm.',
-          'Quán cà phê bán đồ uống, và cơm không đựng trong cốc.',
-        ),
-      ),
       other('热的还是冰的？', 'Rè de háishi bīng de?', 'Nóng hay đá?'),
       you(
         zh('热的。', 'Rè de.', 'Nóng.'),
@@ -223,30 +189,8 @@ export const DRINKS: Record<string, ConvScript> = {
   },
 
   'tra-sua-ca-phe-3': {
-    context: 'Bạn vừa nhận cốc trà sữa ở quán. Uống thử thì thấy ngọt hơn nhiều so với bạn đã gọi.',
+    context: 'Bạn đã gọi một cốc trà sữa ít đường nhưng uống thấy rất ngọt. Bạn quay lại quầy.',
     lines: [
-      you(
-        zh(
-          '不好意思，我的奶茶好像不对。',
-          'Bù hǎoyìsi, wǒ de nǎichá hǎoxiàng bú duì.',
-          'Xin lỗi, trà sữa của tôi hình như không đúng.',
-        ),
-        wrong(
-          'polite',
-          '喂！你做错了！',
-          'Wèi! Nǐ zuòcuò le!',
-          'Này! Chị làm sai rồi!',
-          'Mở đầu bằng 喂 và trách thẳng là thiếu lịch sự. Hãy xin lỗi vì làm phiền rồi nói nhẹ nhàng.',
-        ),
-        wrong(
-          'meaning',
-          '不好意思，我的奶茶很好喝。',
-          'Bù hǎoyìsi, wǒ de nǎichá hěn hǎohē.',
-          'Xin lỗi, trà sữa của tôi rất ngon.',
-          'Câu này khen đồ uống ngon, nhưng bạn đang muốn báo đồ uống bị làm nhầm.',
-        ),
-        'Lịch sự gọi nhân viên và nói đồ uống không đúng.',
-      ),
       other('怎么了？有什么问题？', 'Zěnme le? Yǒu shénme wèntí?', 'Sao vậy ạ? Có vấn đề gì ạ?'),
       you(
         zh(
@@ -349,4 +293,51 @@ export const DRINKS: Record<string, ConvScript> = {
       zh('稍等', 'shāo děng', 'chờ một chút'),
     ],
   },
+};
+
+/** V26-58: the conversation of the topic (§7 "Mở đầu cuộc hội thoại"); branch k = situation tra-sua-ca-phe-k. */
+export const DRINKS_VISIT: ConvVisit = {
+  opener: convRole('Nhân viên quán', '店员', 'diànyuán'),
+  you: 'Khách',
+  context: 'Bạn bước tới quầy gọi đồ uống của một quán trà sữa kiêm cà phê.',
+  opening: [
+    zh('你好！想喝点儿什么？', 'Nǐ hǎo! Xiǎng hē diǎnr shénme?', 'Chào bạn! Bạn muốn uống gì?'),
+  ],
+  branches: [
+    {
+      choice: zh('我要一杯奶茶。', 'Wǒ yào yì bēi nǎichá.', 'Cho tôi một cốc trà sữa.'),
+      again: zh('我还要一杯奶茶。', 'Wǒ hái yào yì bēi nǎichá.', 'Cho tôi thêm một cốc trà sữa.'),
+      transition: [],
+      more: zh('还要别的吗？', 'Hái yào biéde ma?', 'Bạn còn cần gì khác không?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh('我要一杯咖啡。', 'Wǒ yào yì bēi kāfēi.', 'Cho tôi một cốc cà phê.'),
+      again: zh('我还要一杯咖啡。', 'Wǒ hái yào yì bēi kāfēi.', 'Cho tôi thêm một cốc cà phê.'),
+      transition: [],
+      more: zh('还要别的吗？', 'Hái yào biéde ma?', 'Bạn còn cần gì khác không?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh(
+        '不好意思，我的饮料做错了。',
+        'Bù hǎoyìsi, wǒ de yǐnliào zuòcuò le.',
+        'Xin lỗi, đồ uống của tôi bị làm nhầm rồi.',
+      ),
+      again: zh(
+        '还有，我的饮料做错了。',
+        'Hái yǒu, wǒ de yǐnliào zuòcuò le.',
+        'Còn nữa, đồ uống của tôi bị làm nhầm rồi.',
+      ),
+      transition: [],
+      more: zh('还要别的吗？', 'Hái yào biéde ma?', 'Bạn còn cần gì khác không?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+  ],
+  leave: zh(
+    '没有了，谢谢。再见！',
+    'Méiyǒu le, xièxie. Zàijiàn!',
+    'Không còn gì nữa, cảm ơn. Tạm biệt!',
+  ),
+  words: [zh('别的', 'biéde', 'khác, cái khác')],
 };

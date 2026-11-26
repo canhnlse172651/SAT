@@ -1,33 +1,13 @@
 /** 022 topic 3 — Siêu thị & chợ 超市和市场 (spec §7 flows 3.1 – 3.3). */
+import { convRole } from './catalogue.js';
 import type { ConvScript } from './rules.js';
+import type { ConvVisit } from './visit.js';
 import { other, wrong, you, zh } from './script-kit.js';
 
 export const MARKET: Record<string, ConvScript> = {
   'sieu-thi-cho-1': {
-    context: 'Bạn đang ở siêu thị gần nhà và muốn mua sữa và hoa quả.',
+    context: 'Bạn muốn mua sữa và hoa quả trong siêu thị.',
     lines: [
-      you(
-        zh(
-          '你好！请问，牛奶在哪儿？',
-          'Nǐ hǎo! Qǐngwèn, niúnǎi zài nǎr?',
-          'Chào chị! Xin hỏi sữa ở đâu?',
-        ),
-        wrong(
-          'meaning',
-          '你好！请问，牛奶是什么？',
-          'Nǐ hǎo! Qǐngwèn, niúnǎi shì shénme?',
-          'Chào chị! Xin hỏi sữa là gì?',
-          'Bạn biết sữa là gì rồi — điều bạn cần là sữa để ở đâu trong siêu thị.',
-        ),
-        wrong(
-          'meaning',
-          '你好！我是牛奶。',
-          'Nǐ hǎo! Wǒ shì niúnǎi.',
-          'Chào chị! Tôi là sữa.',
-          'Câu này nói "tôi là sữa". Hãy hỏi sữa ở đâu.',
-        ),
-        'Hỏi nhân viên sữa ở đâu.',
-      ),
       other(
         '牛奶在那儿，在水的后面。',
         'Niúnǎi zài nàr, zài shuǐ de hòumiàn.',
@@ -105,7 +85,7 @@ export const MARKET: Record<string, ConvScript> = {
   },
 
   'sieu-thi-cho-2': {
-    context: 'Bạn đi chợ hoa quả buổi sáng. Táo ở sạp này trông rất tươi.',
+    context: 'Bạn ra chợ hoa quả ngay cạnh siêu thị. Táo ở sạp này trông rất tươi.',
     lines: [
       other(
         '你好，想买点儿什么？',
@@ -304,28 +284,7 @@ export const MARKET: Record<string, ConvScript> = {
           'Bạn là người trả tiền; hãy xin hóa đơn mua hàng.',
         ),
       ),
-      other(
-        '给您小票。欢迎下次光临！',
-        'Gěi nín xiǎopiào. Huānyíng xià cì guānglín!',
-        'Hóa đơn của anh/chị đây. Hẹn gặp lại lần sau!',
-      ),
-      you(
-        zh('谢谢，再见！', 'Xièxie, zàijiàn!', 'Cảm ơn, tạm biệt!'),
-        wrong(
-          'context',
-          '欢迎光临！',
-          'Huānyíng guānglín!',
-          'Chào mừng quý khách!',
-          'Đây là câu nhân viên chào khách. Bạn đang ra về — hãy cảm ơn và chào.',
-        ),
-        wrong(
-          'context',
-          '好吃！',
-          'Hǎochī!',
-          'Ngon!',
-          'Bạn vừa thanh toán xong, chưa ăn gì — hãy cảm ơn và chào tạm biệt.',
-        ),
-      ),
+      other('给您小票。', 'Gěi nín xiǎopiào.', 'Gửi anh/chị hóa đơn.'),
     ],
     words: [
       zh('会员卡', 'huìyuánkǎ', 'thẻ thành viên'),
@@ -338,4 +297,61 @@ export const MARKET: Record<string, ConvScript> = {
       zh('小票', 'xiǎopiào', 'hóa đơn mua hàng'),
     ],
   },
+};
+
+/** V26-58: the conversation of the topic (§7 "Mở đầu cuộc hội thoại"); branch k = situation sieu-thi-cho-k. */
+export const MARKET_VISIT: ConvVisit = {
+  opener: convRole('Nhân viên siêu thị', '店员', 'diànyuán'),
+  you: 'Khách hàng',
+  context: 'Bạn vào một siêu thị cạnh chợ. Một nhân viên đang xếp hàng lên kệ quay sang hỏi bạn.',
+  opening: [zh('你好！你要买什么？', 'Nǐ hǎo! Nǐ yào mǎi shénme?', 'Chào bạn! Bạn muốn mua gì?')],
+  branches: [
+    {
+      choice: zh('请问，牛奶在哪儿？', 'Qǐngwèn, niúnǎi zài nǎr?', 'Xin hỏi, sữa ở đâu?'),
+      again: zh('还有，牛奶在哪儿？', 'Hái yǒu, niúnǎi zài nǎr?', 'Còn nữa, sữa ở đâu?'),
+      transition: [
+        zh('你可以问店员。', 'Nǐ kěyǐ wèn diànyuán.', 'Bạn có thể hỏi nhân viên siêu thị.'),
+      ],
+      more: zh('还要别的吗？', 'Hái yào biéde ma?', 'Bạn còn cần gì khác không?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh(
+        '我想去市场买水果。',
+        'Wǒ xiǎng qù shìchǎng mǎi shuǐguǒ.',
+        'Tôi muốn ra chợ mua hoa quả.',
+      ),
+      again: zh(
+        '我还想去市场买水果。',
+        'Wǒ hái xiǎng qù shìchǎng mǎi shuǐguǒ.',
+        'Tôi còn muốn ra chợ mua hoa quả.',
+      ),
+      transition: [zh('市场就在旁边。', 'Shìchǎng jiù zài pángbiān.', 'Chợ ở ngay bên cạnh.')],
+      more: zh('还要别的吗？', 'Hái yào biéde ma?', 'Bạn còn cần gì khác không?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh(
+        '我买好了，在哪儿付钱？',
+        'Wǒ mǎihǎo le, zài nǎr fù qián?',
+        'Tôi mua xong rồi, trả tiền ở đâu?',
+      ),
+      again: zh(
+        '我买好了，在哪儿付钱？',
+        'Wǒ mǎihǎo le, zài nǎr fù qián?',
+        'Tôi mua xong rồi, trả tiền ở đâu?',
+      ),
+      transition: [
+        zh('请去那边付钱。', 'Qǐng qù nàbian fù qián.', 'Mời bạn ra đằng kia trả tiền.'),
+      ],
+      more: zh('还要别的吗？', 'Hái yào biéde ma?', 'Bạn còn cần gì khác không?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+  ],
+  leave: zh(
+    '没有了，谢谢。再见！',
+    'Méiyǒu le, xièxie. Zàijiàn!',
+    'Không còn gì nữa, cảm ơn. Tạm biệt!',
+  ),
+  words: [zh('别的', 'biéde', 'khác, cái khác')],
 };

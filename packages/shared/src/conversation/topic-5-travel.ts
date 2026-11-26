@@ -1,33 +1,13 @@
 /** 022 topic 5 — Đi lại & hỏi đường 出行和问路 (spec §7 flows 5.1 – 5.3). */
+import { convRole } from './catalogue.js';
 import type { ConvScript } from './rules.js';
+import type { ConvVisit } from './visit.js';
 import { other, wrong, you, zh } from './script-kit.js';
 
 export const TRAVEL: Record<string, ConvScript> = {
   'di-lai-1': {
-    context: 'Bạn đang đứng ở một ngã tư lạ và muốn đi tàu điện ngầm.',
+    context: 'Bạn muốn đi tàu điện ngầm nhưng không biết ga ở đâu.',
     lines: [
-      you(
-        zh(
-          '你好！请问，地铁站在哪儿？',
-          'Nǐ hǎo! Qǐngwèn, dìtiězhàn zài nǎr?',
-          'Chào anh! Xin hỏi ga tàu điện ngầm ở đâu?',
-        ),
-        wrong(
-          'meaning',
-          '你好！请问，地铁站是什么？',
-          'Nǐ hǎo! Qǐngwèn, dìtiězhàn shì shénme?',
-          'Chào anh! Xin hỏi ga tàu điện ngầm là gì?',
-          'Bạn cần biết ga ở đâu, không hỏi nó là gì.',
-        ),
-        wrong(
-          'polite',
-          '地铁站在哪儿？快说！',
-          'Dìtiězhàn zài nǎr? Kuài shuō!',
-          'Ga tàu điện ngầm ở đâu? Nói nhanh!',
-          'Hỏi người lạ cần chào và nói "xin hỏi", không giục như ra lệnh.',
-        ),
-        'Chào và hỏi ga tàu điện ngầm ở đâu.',
-      ),
       other(
         '往前走，然后往左走。',
         'Wǎng qián zǒu, ránhòu wǎng zuǒ zǒu.',
@@ -108,7 +88,7 @@ export const TRAVEL: Record<string, ConvScript> = {
   },
 
   'di-lai-2': {
-    context: 'Bạn lên taxi ở trước khách sạn để tới Đại học Bắc Kinh.',
+    context: 'Bạn lên taxi để tới Đại học Bắc Kinh, chín giờ bạn có giờ học.',
     lines: [
       other('你好，去哪儿？', 'Nǐ hǎo, qù nǎr?', 'Chào bạn, đi đâu?'),
       you(
@@ -231,8 +211,9 @@ export const TRAVEL: Record<string, ConvScript> = {
   },
 
   'di-lai-3': {
-    context: 'Bạn đang ở một ga tàu điện ngầm ở Bắc Kinh và muốn tới vườn bách thú.',
+    context: 'Bạn xuống ga tàu điện ngầm và muốn tới vườn bách thú.',
     lines: [
+      other('你好，你要去哪儿？', 'Nǐ hǎo, nǐ yào qù nǎr?', 'Chào bạn, bạn muốn đi đâu?'),
       you(
         zh(
           '你好，请问去动物园坐几号线？',
@@ -353,4 +334,64 @@ export const TRAVEL: Record<string, ConvScript> = {
       zh('大概', 'dàgài', 'khoảng'),
     ],
   },
+};
+
+/** V26-58: the conversation of the topic (§7 "Mở đầu cuộc hội thoại"); branch k = situation di-lai-k. */
+export const TRAVEL_VISIT: ConvVisit = {
+  opener: convRole('Người qua đường', '路人', 'lùrén'),
+  you: 'Người hỏi đường',
+  context:
+    'Bạn đứng ở góc phố có trạm chờ, bãi taxi và lối xuống tàu điện ngầm. Một người qua đường thấy bạn đang nhìn quanh.',
+  opening: [zh('你好！你要去哪儿？', 'Nǐ hǎo! Nǐ yào qù nǎr?', 'Chào bạn! Bạn muốn đi đâu?')],
+  branches: [
+    {
+      choice: zh(
+        '请问，地铁站在哪儿？',
+        'Qǐngwèn, dìtiězhàn zài nǎr?',
+        'Xin hỏi, ga tàu điện ngầm ở đâu?',
+      ),
+      again: zh(
+        '还有，地铁站在哪儿？',
+        'Hái yǒu, dìtiězhàn zài nǎr?',
+        'Còn nữa, ga tàu điện ngầm ở đâu?',
+      ),
+      transition: [],
+      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh('我想坐出租车。', 'Wǒ xiǎng zuò chūzūchē.', 'Tôi muốn đi taxi.'),
+      again: zh('我还想坐出租车。', 'Wǒ hái xiǎng zuò chūzūchē.', 'Tôi còn muốn đi taxi.'),
+      transition: [zh('出租车就在那儿。', 'Chūzūchē jiù zài nàr.', 'Taxi ở ngay đằng kia.')],
+      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+    {
+      choice: zh(
+        '我想坐地铁去动物园。',
+        'Wǒ xiǎng zuò dìtiě qù dòngwùyuán.',
+        'Tôi muốn đi tàu điện ngầm tới vườn bách thú.',
+      ),
+      again: zh(
+        '我还想坐地铁去动物园。',
+        'Wǒ hái xiǎng zuò dìtiě qù dòngwùyuán.',
+        'Tôi còn muốn đi tàu điện ngầm tới vườn bách thú.',
+      ),
+      transition: [
+        zh(
+          '地铁站就在前面，你可以问工作人员。',
+          'Dìtiězhàn jiù zài qiánmiàn, nǐ kěyǐ wèn gōngzuò rényuán.',
+          'Ga tàu điện ngầm ở ngay phía trước, bạn có thể hỏi nhân viên.',
+        ),
+      ],
+      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
+      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
+    },
+  ],
+  leave: zh(
+    '没有了，谢谢。再见！',
+    'Méiyǒu le, xièxie. Zàijiàn!',
+    'Không còn gì nữa, cảm ơn. Tạm biệt!',
+  ),
+  words: [zh('别的', 'biéde', 'khác, cái khác')],
 };
