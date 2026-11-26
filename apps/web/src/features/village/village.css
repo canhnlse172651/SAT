@@ -344,10 +344,11 @@
 .village-guide__list::-webkit-scrollbar {
   display: none;
 }
-/* a thin separator in a 4 px band between two rows (a press there is a press on the menu, AC-16.4) */
+/* a thin separator in a 2 px band between two rows (a press there is a press on the menu, AC-16.4); 022 V26-57: 44 px
+   rows so the nine rows fit under 70 % of a 640 px window (9 × 44 + 8 × 2 + 14 = 426 px — 022 AC-2.6, NFR-9) */
 .village-guide__list > li + li {
-  padding-top: 4px;
-  background: linear-gradient(var(--border), var(--border)) 12px 1.5px / calc(100% - 24px) 1px
+  padding-top: 2px;
+  background: linear-gradient(var(--border), var(--border)) 12px 0.5px / calc(100% - 24px) 1px
     no-repeat;
 }
 .village-guide__dest {
@@ -355,8 +356,8 @@
   align-items: center;
   gap: var(--sp-3);
   width: 100%;
-  min-height: 52px;
-  padding: 4px var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-2);
   border: 0;
   border-radius: 14px;
   background: none;
@@ -847,4 +848,36 @@
   align-self: flex-start;
   background: var(--brand-soft);
   color: var(--brand-strong);
+}
+
+/* 022 V26-57 AC-22.6: colours of the 2D pictures of the redesigned places (map palette tokens) */
+.village-pic__red {
+  fill: var(--brand);
+}
+.village-pic__white {
+  fill: var(--city-frame);
+}
+.village-pic__dark {
+  fill: var(--city-post);
+}
+.village-pic__glass {
+  fill: var(--city-glass);
+}
+.village-pic__leaf {
+  fill: var(--city-leaf);
+}
+.village-pic__steel {
+  fill: var(--city-roof-5);
+}
+.village-pic__stone {
+  fill: var(--city-stone);
+}
+.village-pic__pink {
+  fill: var(--city-wall-7);
+}
+.village-pic__peach {
+  fill: var(--city-wall-2);
+}
+.village-pic__paving {
+  fill: var(--city-paving);
 }
