@@ -30,7 +30,7 @@ export interface VillageItem {
   description: string;
   /** Lobby slug of a game (S27). */
   slug?: GameSlug;
-  /** 022: the conversation topic a building of Phố giao tiếp opens (S29). */
+  /** 022: the conversation topic a building of Phố giao tiếp opens (S30 since V26-58). */
   topic?: ConvTopicId;
 }
 
@@ -86,7 +86,7 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     description: 'Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày.',
   },
   // 022 AC-2.1, AC-2.4: the 7 topic buildings of Phố giao tiếp (#8 – #14), §7 order, after every 019 / 021 building;
-  // V26-57: topic 8 has no building on the street — #15 "Sân bay" and #16 "Ga tàu" in the outskirts open its S29
+  // V26-57: topic 8 has no building on the street — #15 "Sân bay" and #16 "Ga tàu" in the outskirts open its S30 conversation (V26-58)
   ...CONV_TOPICS.flatMap((t): VillageItem[] =>
     t.n === 8
       ? [

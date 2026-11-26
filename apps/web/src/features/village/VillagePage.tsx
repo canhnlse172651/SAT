@@ -170,7 +170,8 @@ export function VillagePage() {
     }
     if (item.kind === 'topic' && item.topic) {
       setLastItem(item.id);
-      // 022 AC-2.3, AC-2.4: S29 at once — S31 for Nhà hàng (V26-55); V26-57 NFR-10: how it was reached
+      // 022 AC-2.3, AC-2.4: the topic's conversation S30 at once (V26-58, no situation picker) — S31 for Nhà hàng
+      // (V26-55); NFR-10: how it was reached
       const source =
         via === 'card'
           ? 'card'
