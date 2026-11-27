@@ -6,6 +6,7 @@ import {
   convEventSchema,
   convSituation,
   isConvSubject,
+  vnDayKey,
 } from '@sat/shared';
 import { type Model, Types } from 'mongoose';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
@@ -31,16 +32,20 @@ export class ConversationService {
     private readonly missions: MissionsService,
   ) {}
 
-  /** `GET /api/conversation/progress` — completed situations with their best run (AC-10.4). */
+  /**
+   * `GET /api/conversation/progress` — completed situations with their best run (AC-10.4) and whether the last
+   * completion fell on today's Vietnam day (S29 / the map label count today only, owner 2026-11-27).
+   */
   async list(p: AuthPrincipal): Promise<ConvProgress> {
     const rows = await scoped(this.progress, p.workspaceId)
       .find({ userId: new Types.ObjectId(p.userId) })
-      .select({ situationId: 1, best: 1 })
-      .lean<Pick<ConversationProgressDoc, 'situationId' | 'best'>[]>();
+      .select({ situationId: 1, best: 1, lastAt: 1 })
+      .lean<Pick<ConversationProgressDoc, 'situationId' | 'best' | 'lastAt'>[]>();
+    const today = vnDayKey(this.clock.now());
     return {
       situations: rows
         .filter((r) => convSituation(r.situationId))
-        .map((r) => ({ id: r.situationId, best: r.best })),
+        .map((r) => ({ id: r.situationId, best: r.best, today: vnDayKey(r.lastAt) === today })),
     };
   }
 
@@ -52,7 +57,7 @@ export class ConversationService {
     p: AuthPrincipal,
     situationId: string,
     body: unknown,
-  ): Promise<{ id: string; best: number }> {
+  ): Promise<{ id: string; best: number; today: true }> {
     if (!convSituation(situationId)) throw notFound();
     const { mistakes } = parse(convCompleteRequestSchema, body);
     const now = this.clock.now();
@@ -74,9 +79,10 @@ export class ConversationService {
       .findOne({ userId: filter.userId, situationId })
       .lean<ConversationProgressDoc>();
     this.log.log({ action: 'conversation.complete', situationId, mistakes, result: 'ok' });
-    // 023 AC-3.1: a completed situation of topics 2 – 8 (replays too) counts for the Phố giao tiếp missions
-    await this.missions.record(p.workspaceId, p.userId, { kind: 'situation' });
-    return { id: situationId, best: row?.best ?? mistakes };
+    // 023 AC-3.1: a completed situation (replays too; Nhà hàng's are its S31 stages) counts for the mission that asks
+    // for it — one mission = one situation (owner 2026-11-27)
+    await this.missions.record(p.workspaceId, p.userId, { kind: 'situation', id: situationId });
+    return { id: situationId, best: row?.best ?? mistakes, today: true };
   }
 
   /** `POST /api/conversation/events` — client events of NFR-10, logged with ids only (never the dialogue). */

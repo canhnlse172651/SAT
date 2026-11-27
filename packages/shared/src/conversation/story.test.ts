@@ -17,10 +17,22 @@ import {
 import { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
 
 describe('022 V26-55 restaurant story metadata (AC-11.1, AC-11.8, §7 "Câu chuyện Nhà hàng")', () => {
-  it('[022:AC-11.1] topic 1 "Nhà hàng" is a story without situations', () => {
+  it('[022:AC-11.1] topic 1 "Nhà hàng" lists its 5 stages as situations, learnt one per session (owner 2026-11-27)', () => {
     const t = convTopic('nha-hang');
     expect(t).toMatchObject({ name: 'Nhà hàng', hanzi: '餐厅', pinyin: 'cāntīng', story: true });
-    expect(t?.situations).toEqual([]);
+    expect(
+      t?.situations.map((s) => [s.id, s.k, s.name, s.hanzi, s.pinyin, s.level, s.other.name]),
+    ).toEqual(
+      STORY_STAGES.map((st) => [
+        st.id,
+        st.n,
+        st.name,
+        st.hanzi,
+        st.pinyin,
+        st.level,
+        STORY_ROLES[st.speaker].name,
+      ]),
+    );
     expect(t?.description).toBe(
       'Vào quán, gọi món, đổi món, trò chuyện với đầu bếp, thanh toán và ra về.',
     );

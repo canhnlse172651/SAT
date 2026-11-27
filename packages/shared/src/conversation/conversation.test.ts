@@ -31,7 +31,7 @@ describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
   });
 
   it('[022:AC-11.1] levels of the 21 situations: 3 × HSK 1, 11 × HSK 2, 7 × HSK 3; every topic has one at HSK 1 or 2', () => {
-    const all = CONV_TOPICS.flatMap((t) => t.situations);
+    const all = CONV_TOPICS.filter((t) => !t.story).flatMap((t) => t.situations);
     expect(all.filter((s) => s.level === 1)).toHaveLength(3);
     expect(all.filter((s) => s.level === 2)).toHaveLength(11);
     expect(all.filter((s) => s.level === 3)).toHaveLength(7);
@@ -60,8 +60,9 @@ describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
     expect(convSituation('ga-tau-san-bay-3')?.name).toBe('Tàu bị trễ');
     expect(convTopic('vu-tru')).toBeUndefined();
     expect(convSituation('khach-san-4')).toBeUndefined();
-    // V26-55: the restaurant's old situations are gone (its story is S31)
+    // the restaurant's situations are its S31 stages (`nha-hang-c<k>`); ids of before V26-55 stay unknown
     expect(convSituation('nha-hang-1')).toBeUndefined();
+    expect(convSituation('nha-hang-c2')?.name).toBe('Gọi thêm và đổi món');
   });
 });
 
@@ -166,7 +167,7 @@ describe('022 content check (NFR-4) on a small fixture', () => {
 });
 
 describe('022 built-in content of topics 2 – 8 (AC-11.1 – AC-11.5, NFR-4; the story: story.test.ts)', () => {
-  const ids = CONV_TOPICS.flatMap((t) => t.situations.map((s) => s.id));
+  const ids = CONV_TOPICS.filter((t) => !t.story).flatMap((t) => t.situations.map((s) => s.id));
 
   it('[022:AC-11.1] every situation of the catalogue has its script', () => {
     expect(Object.keys(SCRIPTS).sort()).toEqual([...ids].sort());

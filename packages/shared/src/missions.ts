@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BRIDGE_ANGLE, BRIDGE_DECK_HALF, BRIDGE_HALF_LENGTH, BRIDGE_MID, GAZEBO } from './city.js';
+import { CONV_TOPICS, type ConvSituation, convSituation, convTopicOf } from './conversation/catalogue.js';
 import type { CoinTxRow, WalletState } from './game.js';
 import { vnDayKey } from './game.js';
 
@@ -32,7 +33,7 @@ export type MissionPlace = 'bridge' | 'gazebo';
 /** Where "Đi tới" walks (§7): a place of 019 / 022, or a building's door (highlighted, never opened). */
 export type MissionGoTo =
   | { kind: 'place'; place: MissionPlace | 'talk' }
-  | { kind: 'item'; item: 'store' | 'runner' | 'quiz' | 'conv1' };
+  | { kind: 'item'; item: 'store' | 'runner' | 'quiz' | 'airport' | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}` };
 
 export interface MissionDef {
   id: string;
@@ -45,6 +46,8 @@ export interface MissionDef {
   /** "Được chọn khi" (AC-2.3): null = always. */
   needs: 'runner' | 'quiz' | null;
   goTo: MissionGoTo;
+  /** A conversation mission = one situation (owner 2026-11-27): the one it asks for, once drawn (id `<base>@<situation>`). */
+  situation?: string;
 }
 
 const def = (
@@ -128,7 +131,7 @@ export const MISSIONS: readonly MissionDef[] = [
     'restaurant-1',
     'medium',
     'Vào Nhà hàng và gọi món',
-    'Vào Nhà hàng ở Phố giao tiếp và học xong 1 chặng của câu chuyện, ví dụ chặng 1 "Vào quán và gọi món".',
+    'Vào Nhà hàng ở Phố giao tiếp và học xong tình huống «Vào quán và gọi món».',
     1,
     'restaurant',
     null,
@@ -138,7 +141,7 @@ export const MISSIONS: readonly MissionDef[] = [
     'street-1',
     'medium',
     'Học 1 tình huống ở Phố giao tiếp',
-    'Học xong 1 tình huống của một chủ đề ở Phố giao tiếp (trừ Nhà hàng). Học lại cũng được tính.',
+    'Học xong 1 tình huống HSK 1 – 2 của một chủ đề ở Phố giao tiếp (trừ Nhà hàng). Học lại cũng được tính.',
     1,
     'street',
     null,
@@ -167,9 +170,9 @@ export const MISSIONS: readonly MissionDef[] = [
   def(
     'restaurant-2',
     'hard',
-    'Hoàn thành 2 chặng ở Nhà hàng',
-    'Học xong 2 chặng của câu chuyện Nhà hàng ở Phố giao tiếp.',
-    2,
+    'Học 1 tình huống ở Nhà hàng',
+    'Vào Nhà hàng ở Phố giao tiếp và học xong 1 tình huống (trừ «Vào quán và gọi món»). Học lại cũng được tính.',
+    1,
     'restaurant',
     null,
     RESTAURANT,
@@ -177,9 +180,9 @@ export const MISSIONS: readonly MissionDef[] = [
   def(
     'street-2',
     'hard',
-    'Học 2 tình huống ở Phố giao tiếp',
-    'Học xong 2 tình huống ở Phố giao tiếp (trừ Nhà hàng). Học lại cũng được tính.',
-    2,
+    'Học 1 tình huống HSK 3 ở Phố giao tiếp',
+    'Học xong 1 tình huống HSK 3 của một chủ đề ở Phố giao tiếp (trừ Nhà hàng). Học lại cũng được tính.',
+    1,
     'street',
     null,
     STREET,
@@ -187,7 +190,52 @@ export const MISSIONS: readonly MissionDef[] = [
 ];
 export const MISSION_IDS = MISSIONS.map((m) => m.id);
 
-export const missionDef = (id: string): MissionDef | undefined => MISSIONS.find((m) => m.id === id);
+/* ---------- conversation missions: one situation each (owner decision 2026-11-27) ---------- */
+
+/** "Vào Nhà hàng và gọi món" always asks for this situation. */
+export const ORDER_SITUATION = 'nha-hang-c1';
+
+const street = (pick: (s: ConvSituation) => boolean): string[] =>
+  CONV_TOPICS.filter((t) => !t.story).flatMap((t) => t.situations.filter(pick).map((s) => s.id));
+
+/** The situations a drawn mission may ask for: one of them, uniformly, is fixed in its id at the daily pick. */
+export const MISSION_SITUATIONS: Readonly<Record<string, readonly string[]>> = {
+  'restaurant-2': (CONV_TOPICS.find((t) => t.story)?.situations ?? [])
+    .map((s) => s.id)
+    .filter((id) => id !== ORDER_SITUATION),
+  'street-1': street((s) => s.level <= 2),
+  'street-2': street((s) => s.level === 3),
+};
+
+/** The building "Đi tới" walks to for a topic (019 / 022 item ids; topic 8 = "Sân bay"). */
+const topicGoTo = (n: number): MissionGoTo => ({
+  kind: 'item',
+  item: n === 8 ? 'airport' : (`conv${n}` as `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`),
+});
+
+/**
+ * The mission of a stored id: a pool id (`street-1`), or a drawn conversation mission `<base>@<situation>` whose name,
+ * description and "Đi tới" name that situation and its building. Unknown base or situation → undefined.
+ */
+export const missionDef = (id: string): MissionDef | undefined => {
+  const [baseId, situationId] = id.split('@');
+  const base = MISSIONS.find((m) => m.id === baseId);
+  if (!base) return undefined;
+  if (base.id === 'restaurant-1') return { ...base, situation: ORDER_SITUATION };
+  if (situationId === undefined) return base;
+  const situation = convSituation(situationId);
+  const topic = convTopicOf(situationId);
+  if (!situation || !topic || !MISSION_SITUATIONS[base.id]?.includes(situationId)) return undefined;
+  const where = topic.n === 8 ? 'Sân bay hoặc Ga tàu ở ngoại ô' : `${topic.name} ở Phố giao tiếp`;
+  return {
+    ...base,
+    id,
+    situation: situationId,
+    name: `Học tình huống «${situation.name}» ở ${topic.name}`,
+    description: `Vào ${where}, chọn tình huống «${situation.name}» và học tới câu cuối. Học lại cũng được tính.`,
+    goTo: topic.story ? RESTAURANT : topicGoTo(topic.n),
+  };
+};
 
 /* ---------- the daily pick (REQ-2) ---------- */
 
@@ -234,7 +282,13 @@ export function pickMissions(
   const combos = validCombos(e);
   const combo = combos[randomInt(combos.length)];
   if (!combo) throw new Error('no valid mission combination');
-  return combo;
+  // a conversation mission asks for one situation of its pool, uniformly (owner 2026-11-27)
+  const withSituation = (id: string): string => {
+    const pool = MISSION_SITUATIONS[id];
+    if (!pool || pool.length === 0) return id;
+    return `${id}@${pool[randomInt(pool.length)]}`;
+  };
+  return [withSituation(combo[0]), withSituation(combo[1]), withSituation(combo[2])];
 }
 
 /* ---------- progress (REQ-3) ---------- */
@@ -243,8 +297,8 @@ export function pickMissions(
 export type MissionEvent =
   | { kind: 'run'; answered: number; correct: number }
   | { kind: 'quizCorrect' }
-  | { kind: 'stage' }
-  | { kind: 'situation' }
+  /** 022: a situation reached its last line (S30, or one stage of the S31 room — `nha-hang-c<k>`). */
+  | { kind: 'situation'; id: string }
   | { kind: 'place'; place: MissionPlace }
   | { kind: 'tryOn'; itemId: string };
 
@@ -259,7 +313,11 @@ export interface MissionDayState {
   tried: string[];
 }
 
-function gain(id: string, e: MissionEvent, tried: readonly string[]): number {
+function gain(pickId: string, e: MissionEvent, tried: readonly string[]): number {
+  const def = missionDef(pickId);
+  if (!def) return 0;
+  if (e.kind === 'situation' && def.situation) return e.id === def.situation ? 1 : 0;
+  const id = def.id;
   switch (id) {
     case 'bridge':
     case 'gazebo':
@@ -271,12 +329,11 @@ function gain(id: string, e: MissionEvent, tried: readonly string[]): number {
     case 'run-10':
     case 'run-20':
       return e.kind === 'run' ? Math.max(0, e.correct) : 0;
-    case 'restaurant-1':
+    // a pick stored before situations were drawn: any situation of its pool
     case 'restaurant-2':
-      return e.kind === 'stage' ? 1 : 0;
     case 'street-1':
     case 'street-2':
-      return e.kind === 'situation' ? 1 : 0;
+      return e.kind === 'situation' && (MISSION_SITUATIONS[id] ?? []).includes(e.id) ? 1 : 0;
     case 'quiz-5':
       return e.kind === 'quizCorrect' ? 1 : 0;
     default:

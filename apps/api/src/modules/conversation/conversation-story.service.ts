@@ -77,7 +77,7 @@ export class ConversationStoryService {
             run: { id: runId, stages: [{ n: 1, mistakes }] },
           });
           this.logStage(stage, mistakes, false);
-          await this.missions.record(p.workspaceId, p.userId, { kind: 'stage' }); // 023 AC-3.1
+          await this.missions.record(p.workspaceId, p.userId, { kind: 'situation', id: `${STORY_ID}-c1` }); // 023 AC-3.1
           return toDto(created.toObject() as ConversationStoryDoc);
         } catch (err) {
           if ((err as { code?: number }).code === 11000) continue; // the other device created it first
@@ -116,7 +116,10 @@ export class ConversationStoryService {
       if (res.matchedCount === 1) {
         this.logStage(stage, mistakes, completes);
         // 023 AC-3.1: a segment newly recorded (never a resend) counts for the Nhà hàng missions
-        await this.missions.record(p.workspaceId, p.userId, { kind: 'stage' });
+        await this.missions.record(p.workspaceId, p.userId, {
+          kind: 'situation',
+          id: `${STORY_ID}-c${stage}`,
+        });
         return toDto({ ...doc, ...next } as ConversationStoryDoc);
       }
     }

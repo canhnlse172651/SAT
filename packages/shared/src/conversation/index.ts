@@ -20,15 +20,21 @@ export const convCompleteRequestSchema = z.strictObject({
   mistakes: z.number().int().min(0).max(CONV_MAX_MISTAKES),
 });
 
-/** `GET /api/conversation/progress` — the caller's completed situations and their best run (AC-10.4). */
+/**
+ * `GET /api/conversation/progress` — the caller's completed situations: their best run (AC-10.4) and whether one was
+ * completed today (Vietnam day — S29 and the map label show today's status, back to 0 at 00:00; owner 2026-11-27).
+ */
 export const convProgressSchema = z.object({
-  situations: z.array(z.object({ id: z.string(), best: z.number().int().min(0) })),
+  situations: z.array(
+    z.object({ id: z.string(), best: z.number().int().min(0), today: z.boolean() }),
+  ),
 });
 export type ConvProgress = z.infer<typeof convProgressSchema>;
 
 export const convCompleteResponseSchema = z.object({
   id: z.string(),
   best: z.number().int().min(0),
+  today: z.literal(true),
 });
 
 /**
