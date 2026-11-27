@@ -158,8 +158,8 @@ export function Restaurant2D({
         <rect x="0" y={TOP} width={VW} height={VH - TOP} className="pl-floor" />
         <rect x="0" y={TOP} width={VW} height={sy(k.z0) - TOP} className="pl-light" opacity="0.5" />
         {/* menu board, banner, lanterns */}
-        <rect x={sx(-5.8)} y="40" width="240" height="110" rx="6" className="pl-dark" />
-        <text x={sx(-4.6)} y="110" textAnchor="middle" className="story-2d__han" lang="zh-Hans">
+        <rect x={sx(-6.8)} y="40" width="240" height="110" rx="6" className="pl-dark" />
+        <text x={sx(-5.6)} y="110" textAnchor="middle" className="story-2d__han" lang="zh-Hans">
           菜单
         </text>
         <rect x={sx(-0.8)} y="40" width="160" height="70" rx="6" className="pl-red" />
@@ -178,7 +178,7 @@ export function Restaurant2D({
         {/* open kitchen: stove, shelf, fridge */}
         <rect x={sx(-2.9)} y={sy(-4.9)} width={180} height={50} className="pl-dark" />
         <rect x={sx(1)} y={sy(-4.95)} width={240} height={18} className="pl-wood" />
-        <rect x={sx(5.05)} y={sy(-4.85)} width={110} height={70} className="pl-light" />
+        <rect x={sx(7.05)} y={sy(-4.85)} width={110} height={70} className="pl-light" />
         {/* kitchen counter */}
         <rect
           x={sx(k.x0)}

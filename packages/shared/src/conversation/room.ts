@@ -21,8 +21,9 @@ export interface RoomSpot extends RoomPoint {
 }
 
 /** Outer walls; the floor is inside `ROOM_INNER`. */
-export const ROOM: RoomBox = { x0: -7, x1: 7, z0: -5, z1: 5 };
-export const ROOM_INNER: RoomBox = { x0: -6.8, x1: 6.8, z0: -4.8, z1: 4.8 };
+/** 18 × 10 (owner 2026-11-27: wider than the first 14 × 10). */
+export const ROOM: RoomBox = { x0: -9, x1: 9, z0: -5, z1: 5 };
+export const ROOM_INNER: RoomBox = { x0: -8.8, x1: 8.8, z0: -4.8, z1: 4.8 };
 /** The door in the front wall (z = ROOM.z1). */
 export const ROOM_DOOR = { x: 3.3, half: 0.8 } as const;
 /** Walking speed in the room: door → kitchen counter takes ~3 s (AC-16.4: 2 – 5 s). */
@@ -33,9 +34,9 @@ const R = 0.25;
 
 export const KITCHEN_COUNTER: RoomBox = { x0: -3.6, x1: 3.6, z0: -3.6, z1: -3.0 };
 /** The open kitchen behind its counter (not walkable for the HV — §7 "Sàn đi được"). */
-export const KITCHEN_ZONE: RoomBox = { x0: -7, x1: 7, z0: -5, z1: -3.0 };
-export const CASHIER_COUNTER: RoomBox = { x0: 5.0, x1: 5.6, z0: 1.4, z1: 3.4 };
-const CASHIER_ZONE: RoomBox = { x0: 5.0, x1: 7, z0: 1.0, z1: 3.8 };
+export const KITCHEN_ZONE: RoomBox = { x0: -9, x1: 9, z0: -5, z1: -3.0 };
+export const CASHIER_COUNTER: RoomBox = { x0: 7.0, x1: 7.6, z0: 1.4, z1: 3.4 };
+const CASHIER_ZONE: RoomBox = { x0: 7.0, x1: 9, z0: 1.0, z1: 3.8 };
 
 export interface RoomTable extends RoomPoint {
   id: string;
@@ -50,12 +51,12 @@ export const CHAIR_DX = 0.85;
 
 /** Six tables in two rows; yours is the middle one of the front row (§7: ≥ 6 tables, ≥ 2 with guests). */
 export const ROOM_TABLES: readonly RoomTable[] = [
-  { id: 'a', x: -4.6, z: 1.4, yours: false, guests: 1 },
+  { id: 'a', x: -5.6, z: 1.4, yours: false, guests: 1 },
   { id: 'b', x: -1.0, z: 1.4, yours: true, guests: 0 },
-  { id: 'c', x: 2.4, z: 1.4, yours: false, guests: 0 },
-  { id: 'd', x: -4.6, z: -1.2, yours: false, guests: 2 },
+  { id: 'c', x: 3.6, z: 1.4, yours: false, guests: 0 },
+  { id: 'd', x: -5.6, z: -1.2, yours: false, guests: 2 },
   { id: 'e', x: -1.0, z: -1.2, yours: false, guests: 0 },
-  { id: 'f', x: 2.4, z: -1.2, yours: false, guests: 1 },
+  { id: 'f', x: 3.6, z: -1.2, yours: false, guests: 1 },
 ];
 const YOURS = ROOM_TABLES[1] as RoomTable;
 
@@ -68,7 +69,7 @@ export const SEATS = {
 } as const;
 
 const CHEF = spot(0, -4.2, 0);
-const CASHIER = spot(6.2, 2.4, -Math.PI / 2);
+const CASHIER = spot(8.2, 2.4, -Math.PI / 2);
 const WAITER_DOOR: RoomPoint = { x: 2.2, z: 3.7 };
 const DOOR_MEET: RoomPoint = { x: 3.3, z: 4.1 };
 
@@ -77,7 +78,7 @@ export const MEETS: Readonly<Record<MeetId, RoomSpot>> = {
   door: spot(DOOR_MEET.x, DOOR_MEET.z, face(DOOR_MEET, WAITER_DOOR)),
   table: spot(SEATS.you.x, YOURS.z + 0.95, Math.PI),
   kitchen: spot(0, -2.4, Math.PI),
-  cashier: spot(4.3, 2.4, Math.PI / 2),
+  cashier: spot(6.3, 2.4, Math.PI / 2),
 };
 
 /** Where the companion stands next to the HV at each meet point (≤ 1.5 m — AC-15.4). */
@@ -85,7 +86,7 @@ export const FRIEND_NEAR: Readonly<Record<MeetId, RoomSpot>> = {
   door: spot(4.15, 3.75, Math.PI),
   table: spot(SEATS.friend.x, YOURS.z + 0.95, Math.PI),
   kitchen: spot(-0.95, -2.45, Math.PI),
-  cashier: spot(4.0, 3.45, Math.PI / 2),
+  cashier: spot(6.0, 3.45, Math.PI / 2),
 };
 
 /** The waiter's places in the scripted moves. */

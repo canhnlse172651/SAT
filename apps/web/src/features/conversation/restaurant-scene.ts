@@ -59,6 +59,7 @@ import {
   readPalette,
 } from '../village/city-art';
 import {
+  BUS_WAITERS,
   NPC_FIGURES,
   WALL_H,
   buildOutside,
@@ -242,6 +243,20 @@ export function mountRestaurant(
     });
   }
   const actor = (who: RoomCharacter) => actors.get(who) as Actor;
+  // people waiting at the bus stop outside (decoration: never part of the story or of the walkable floor)
+  const waiting = BUS_WAITERS.map((w, i) => {
+    const group = new Group();
+    const body = new Group();
+    body.scale.setScalar(FIGURE_SCALE);
+    group.add(body);
+    const phase = 3 + i * 1.3;
+    const fig = buildFigure(chibi, ramp, w.figure, { pose: 'idle', lowDetail: true, phase });
+    body.add(fig.root);
+    group.position.set(w.x, 0, w.z);
+    group.rotation.y = w.heading;
+    scene.add(group);
+    return { group, fig, phase };
+  });
   const target = new Mesh(ringGeo, targetMat);
   target.visible = false;
   target.position.y = 0.02;
@@ -505,6 +520,7 @@ export function mountRestaurant(
       }
       if (a.pan) a.pan.position.y = still ? 0 : Math.max(0, Math.sin(t * 7)) * 0.08;
     }
+    for (const w of waiting) w.fig.tick(still ? 0 : t + w.phase);
     const want = desired();
     if (first || still) {
       look.set(want.x, 0, want.z);
@@ -668,6 +684,7 @@ export function mountRestaurant(
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       for (const a of actors.values()) disposeTree(a.group);
+      for (const w of waiting) disposeTree(w.group);
       scene.traverse((obj) => {
         if (obj instanceof Mesh) obj.geometry.dispose();
       });

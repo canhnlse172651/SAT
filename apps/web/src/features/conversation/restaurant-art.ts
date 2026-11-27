@@ -117,11 +117,12 @@ export function buildRoom(b: Builder): void {
   b.box('wood', 2.2, 1.5, -4.82, 2.4, 0.06, 0.32);
   b.box('wood', 2.2, 1.05, -4.82, 2.4, 0.06, 0.32);
   for (let i = 0; i < 6; i++) b.cyl('frame', 1.25 + i * 0.38, 1.53, -4.82, 0.12, 0.12, 12, 1.3);
-  b.box('frame', 5.6, 0.95, -4.4, 1.1, 1.9, 0.8);
-  b.box('glass', 5.6, 1.1, -3.99, 0.9, 1.2, 0.02);
-  plant(b, -5.6, -4.3, 1.3);
-  plant(b, -6.3, 4.2, 1.0);
-  plant(b, 6.3, 4.4, 0.9);
+  b.box('frame', 7.6, 0.95, -4.4, 1.1, 1.9, 0.8);
+  b.box('glass', 7.6, 1.1, -3.99, 0.9, 1.2, 0.02);
+  plant(b, -7.6, -4.3, 1.3);
+  plant(b, -8.3, 4.2, 1.0);
+  plant(b, 8.3, 4.4, 0.9);
+  plant(b, -8.3, -1.6, 1.1);
 
   // cashier counter by the door, register and a QR plate
   const c = CASHIER_COUNTER;
@@ -137,7 +138,7 @@ export function buildRoom(b: Builder): void {
   );
   b.box('post', (c.x0 + c.x1) / 2 + 0.05, 1.06, (c.z0 + c.z1) / 2 + 0.4, 0.36, 0.22, 0.4);
   b.box('frame', c.x0 - 0.01, 1.1, (c.z0 + c.z1) / 2 - 0.4, 0.02, 0.26, 0.22);
-  b.box('wood', 6.75, 1.3, 2.4, 0.3, 0.06, 2.0);
+  b.box('wood', 8.75, 1.3, 2.4, 0.3, 0.06, 2.0);
 
   // tables and chairs
   for (const t of ROOM_TABLES) {
@@ -178,27 +179,26 @@ export function buildRoom(b: Builder): void {
   }
 
   // red lanterns along the back wall and over the front corners
-  for (const x of [-6, -3.2, 3.2, 6]) lantern(b, x, 2.05, z0 + 0.25);
+  for (const x of [-7.6, -4.4, 4.4, 7.6]) lantern(b, x, 2.05, z0 + 0.25);
   for (const [x, z] of [
-    [-6.6, 1.5],
-    [6.6, -0.8],
+    [-8.6, 1.5],
+    [8.6, -0.8],
   ] as const)
     lantern(b, x, 2.0, z);
 }
 
 /**
  * What surrounds the restaurant (owner 2026-11-27): an ordinary pedestrian sidewalk on every side — paving with a few
- * trees, street lamps, signs and benches — and, on the right, the restaurant's outdoor tables with parasols. No road, no
- * neighbouring buildings. Decoration only — the walkable floor stays the room (`room.ts`).
+ * trees, street lamps, signs and benches — and, on the right, a bus stop where people wait for the bus, at the kerb of a
+ * street. No neighbouring buildings. Decoration only — the walkable floor stays the room (`room.ts`).
  */
 export function buildOutside(b: Builder): void {
   const rng = seeded(31);
   const { x0, x1, z1 } = ROOM;
   // the paving everywhere, a band of darker stones along the front, a line of kerb stones along each side
   b.box('paving@paving', 0, -0.09, 0, 90, 0.1, 70, 0, 1);
-  b.box('kerb', 0, -0.035, z1 + 0.75, 90, 0.01, 0.9);
+  b.box('kerb', (BUS_KERB - 45) / 2, -0.035, z1 + 0.75, BUS_KERB + 45, 0.01, 0.9); // up to the street
   for (const x of [x1 + 3.2, x1 + 9.5]) b.box('kerb', -x, -0.036, 0, 0.5, 0.01, 70);
-  b.box('kerb', x1 + 7.4, -0.036, 0, 0.5, 0.01, 70);
 
   const treeAt = (x: number, z: number) => {
     b.box('post', x, -0.035, z, 1.1, 0.02, 1.1);
@@ -218,13 +218,14 @@ export function buildOutside(b: Builder): void {
     const near = sx * (x1 + 1.3);
     // lamps along the sidewalk, bollards at the front corner, a bin, benches on the front sidewalk
     lamp(b, near, z1 + 0.9, -0.04);
-    lamp(b, near, -2.4, -0.04);
+    lamp(b, near, sx < 0 ? -2.4 : -3.4, -0.04);
     for (let k = 0; k < 3; k++)
       b.cyl('post', sx * (x1 + 0.45), -0.04, z1 + 0.6 - k * 0.7, 0.07, 0.5, 8);
-    b.cyl('roof5', near, -0.04, -0.6, 0.18, 0.6, 10);
-    b.cyl('post', near, 0.56, -0.6, 0.2, 0.04, 10);
+    const binZ = sx < 0 ? -0.6 : -4.4; // on the right the bus shelter stands at the middle
+    b.cyl('roof5', near, -0.04, binZ, 0.18, 0.6, 10);
+    b.cyl('post', near, 0.56, binZ, 0.2, 0.04, 10);
     bench(b, sx * (x1 + 2.6), z1 + 1.3, Math.PI, -0.04);
-    bench(b, sx * (x1 + 5.4), z1 + 1.3, Math.PI, -0.04);
+    if (sx < 0) bench(b, -(x1 + 5.4), z1 + 1.3, Math.PI, -0.04); // the right has the street there
   }
   // left: trees in tree pits, stone benches between them facing the restaurant, a sign
   treeAt(-(x1 + 3.2), -4.2);
@@ -233,11 +234,8 @@ export function buildOutside(b: Builder): void {
   bench(b, -(x1 + 3.3), 0.5, Math.PI / 2, -0.04);
   sign(-(x1 + 2.2), 1.9);
   // right: the restaurant's outdoor tables beside it, a sign, trees further out
-  terrace(b, x1 + 1.9);
-  sign(x1 + 1.3, 2.2);
-  treeAt(x1 + 7.6, -4.2);
-  treeAt(x1 + 7.6, 0.2);
-  treeAt(x1 + 7.6, 4.0);
+  // right: a bus stop at the kerb of the street beyond the sidewalk, people waiting there (BUS_WAITERS)
+  busStop(b);
   // planters beside the door
   planter(b, x0 + 2.5, z1 + 0.8, rng, -0.04);
   planter(b, ROOM_DOOR.x + 1.4, z1 + 0.8, rng, -0.04);
@@ -249,41 +247,84 @@ export function buildOutside(b: Builder): void {
   b.box('trim', ROOM_DOOR.x, -0.035, z1 + 0.7, ROOM_DOOR.half * 1.6, 0.01, 0.9);
 }
 
-/** The restaurant's outdoor tables on the right sidewalk: round tables, chairs and parasols, a low rope fence. */
-function terrace(b: Builder, xs: number): void {
-  const tops = ['awning', 'awning2', 'awning', 'awning2'];
-  let n = 0;
-  const cols = [xs + 1.0, xs + 3.3];
-  const rows = [-2.2, 0.6, 3.2] as const;
-  for (const tz of rows)
-    for (const tx of cols) {
-      b.cyl('post', tx, -0.03, tz, 0.05, 0.72, 8);
-      b.cyl('frame', tx, 0.68, tz, 0.42, 0.05, 16);
-      for (const a of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) {
-        const cx = tx + Math.sin(a) * 0.66;
-        const cz = tz + Math.cos(a) * 0.66;
-        b.box('wood', cx, 0.4, cz, 0.34, 0.05, 0.34, a);
-        b.box('wood', cx + Math.sin(a) * 0.16, 0.6, cz + Math.cos(a) * 0.16, 0.34, 0.4, 0.04, a);
-      }
-      b.cyl('post', tx, 0.7, tz, 0.025, 1.4, 6);
-      b.cone(tops[n++ % tops.length] as string, tx, 1.85, tz, 0.85, 0.36, 8, Math.PI / 8);
-    }
-  // a low fence round the tables: posts and a rope
-  const fx0 = xs + 0.1;
-  const fx1 = xs + 4.3;
-  const fz0 = rows[0] - 1.2;
-  const fz1 = rows[2] + 1.2;
-  for (const [x, z] of [
-    [fx0, fz0],
-    [fx1, fz0],
-    [fx0, fz1],
-    [fx1, fz1],
-    [fx1, (fz0 + fz1) / 2],
-  ] as const)
-    b.cyl('timber', x, -0.04, z, 0.05, 0.65, 8);
-  b.box('brand', (fx0 + fx1) / 2, 0.52, fz0, fx1 - fx0, 0.03, 0.03);
-  b.box('brand', (fx0 + fx1) / 2, 0.52, fz1, fx1 - fx0, 0.03, 0.03);
-  b.box('brand', fx1, 0.52, (fz0 + fz1) / 2, 0.03, 0.03, fz1 - fz0);
+const BUS_KERB = ROOM.x1 + 2.7; // the kerb between the right sidewalk and the street
+const SHELTER = { x: ROOM.x1 + 1.5, z: 0.2, len: 3.6, depth: 1.0, h: 2.4 } as const;
+
+/** People waiting at the bus stop on the right (decoration, drawn by the scene): standing, looking up the street. */
+export const BUS_WAITERS: readonly {
+  x: number;
+  z: number;
+  heading: number;
+  figure: DrawableFigure;
+}[] = [
+  {
+    x: BUS_KERB - 0.35,
+    z: SHELTER.z - 0.9,
+    heading: Math.PI * 0.8,
+    figure: figure('female', 'tan', 'long', 'black', 'jacket', 'pants', 'boots'),
+  },
+  {
+    x: BUS_KERB - 0.4,
+    z: SHELTER.z + 1.0,
+    heading: Math.PI * 0.75,
+    figure: figure('male', 'golden', 'side', 'brown', 'hoodie', 'pants', 'sneakers', 'glasses'),
+  },
+  {
+    x: SHELTER.x - 0.2,
+    z: SHELTER.z + 3.1,
+    heading: Math.PI * 0.6,
+    figure: figure('male', 'rosy', 'spiky', 'black', 'shirt', 'pants', 'leather', 'tie'),
+  },
+];
+
+/** The bus stop on the right: the street with its bus bay, the shelter (roof, glass, bench, route map, lit advert), the stop sign. */
+function busStop(b: Builder): void {
+  const k = BUS_KERB;
+  // the street beyond the kerb: asphalt, a dashed centre line, the yellow bus bay
+  b.box('stone', k, -0.02, 0, 0.24, 0.1, 70);
+  b.box('roof5@cobble', k + 6.12, -0.05, 0, 12, 0.04, 70, 0, 1);
+  for (let z = -30; z < 30; z += 2.4) b.box('frame', k + 6.2, -0.024, z, 0.12, 0.01, 1.3);
+  const bay = { z0: SHELTER.z - 4.2, z1: SHELTER.z + 4.2, x1: k + 3.0 };
+  b.box('gold', k + 0.25, -0.024, (bay.z0 + bay.z1) / 2, 0.1, 0.01, bay.z1 - bay.z0);
+  for (const z of [bay.z0, bay.z1])
+    b.box('gold', (k + bay.x1) / 2, -0.024, z, bay.x1 - k, 0.01, 0.1);
+  b.box('gold', bay.x1, -0.024, (bay.z0 + bay.z1) / 2, 0.1, 0.01, bay.z1 - bay.z0);
+  for (let z = bay.z0 + 0.8; z < bay.z1 - 0.4; z += 1.4)
+    b.box('gold', (k + bay.x1) / 2, -0.024, z, bay.x1 - k - 0.6, 0.01, 0.08, 0.5);
+  // the shelter, open towards the street (+x)
+  const { x, z, len, depth, h } = SHELTER;
+  const back = x - depth / 2;
+  const front = x + depth / 2;
+  for (const zz of [z - len / 2 + 0.06, z + len / 2 - 0.06]) {
+    b.box('post', front, h / 2, zz, 0.08, h, 0.08);
+    b.box('post', back, h / 2, zz, 0.08, h, 0.08);
+    b.box('glass', x, h * 0.48, zz, depth - 0.1, h * 0.72, 0.03); // side panes
+  }
+  b.box('glass', back, h * 0.5, z, 0.03, h * 0.78, len - 0.14); // the back pane
+  b.box('frame', back, h * 0.12, z, 0.05, 0.06, len - 0.12);
+  // a thin glass roof on a frame, so the bench and the people under it stay readable from above
+  b.box('glass', x + 0.05, h + 0.04, z, depth + 0.2, 0.04, len + 0.2);
+  for (const zz of [z - len / 2 - 0.08, z, z + len / 2 + 0.08])
+    b.box('frame', x + 0.05, h + 0.07, zz, depth + 0.24, 0.05, 0.06);
+  b.box('frame', front + 0.15, h - 0.02, z, 0.04, 0.16, len + 0.24); // the roof's front edge
+  b.box('primary', front + 0.18, h - 0.02, z, 0.02, 0.12, 1.2); // the stop's name band
+  // the bench and the route map on the back pane, a lit advert on one side
+  b.box('wood', back + 0.32, 0.48, z, 0.42, 0.06, len - 0.6);
+  for (const zz of [z - len / 2 + 0.5, z + len / 2 - 0.5])
+    b.box('post', back + 0.32, 0.24, zz, 0.06, 0.48, 0.06);
+  b.box('navy', back + 0.04, 1.45, z - 0.5, 0.02, 0.8, 1.2);
+  for (let i = 0; i < 4; i++)
+    b.box('frame', back + 0.055, 1.7 - i * 0.18, z - 0.5, 0.01, 0.04, 0.9);
+  b.box('flat:lamp', x, 1.35, z + len / 2 - 0.1, depth - 0.4, 1.0, 0.04);
+  // the bus stop sign: pole, round board, route numbers, the timetable
+  const sx = k - 0.45;
+  const sz = z + len / 2 + 0.8;
+  b.cyl('post', sx, -0.04, sz, 0.05, 2.6, 8);
+  b.cyl('primary', sx, 2.25, sz, 0.32, 0.05, 20);
+  b.box('frame', sx, 2.28, sz, 0.36, 0.01, 0.12);
+  b.box('gold', sx, 1.85, sz, 0.08, 0.36, 0.5);
+  for (let i = 0; i < 3; i++) b.box('post', sx + 0.045, 1.95 - i * 0.1, sz, 0.01, 0.05, 0.3);
+  b.box('frame', sx, 1.25, sz, 0.06, 0.5, 0.36);
 }
 
 function plant(b: Builder, x: number, z: number, s: number): void {
@@ -345,7 +386,7 @@ export function wallSigns(font: string): { meshes: Mesh[]; dispose: () => void }
     g.fillText('茶 · 果汁', cw / 2, 248);
   });
   if (menu) {
-    menu.position.set(-4.6, 1.75, ROOM.z0 + 0.02);
+    menu.position.set(-5.6, 1.75, ROOM.z0 + 0.02);
     out.push(menu);
   }
   const banner = sign(1.6, 0.6, (g, cw, ch) => {
