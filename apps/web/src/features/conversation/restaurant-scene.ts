@@ -305,14 +305,6 @@ export function mountRestaurant(
   let first = true;
   const desired = (): { x: number; z: number; s: number } => {
     const wide = window.innerWidth >= 1024;
-    const span = ROOM.z1 - ROOM.z0;
-    const fit = Math.min(
-      width / (ROOM.x1 - ROOM.x0 + 0.8),
-      height / (span * Math.sin(ELEVATION) + 2.6 * Math.cos(ELEVATION) + 1.4),
-    );
-    if (wide) return { x: 0, z: -0.35, s: fit };
-    // narrower: the HV (and the speaker of the stage) framed with their feet just above the bottom edge and room for
-    // the bubble above the highest head (AC-15.5, AC-17.3). Screen y below the centre = (dz·sin − dy·cos)·s.
     const sinE = Math.sin(ELEVATION);
     const cosE = Math.cos(ELEVATION);
     const you = actor('you').group.position;
@@ -322,21 +314,38 @@ export function mountRestaurant(
     const maxX = Math.max(...pts.map((p) => p.x));
     const feet = Math.max(...pts.map((p) => p.z * sinE));
     const heads = Math.min(...pts.map((p) => p.z * sinE - HEAD * cosE));
+    // the room fills the whole stage on every width (owner 2026-11-27: full screen, no empty bands): never zoomed out
+    // past "cover", never looking past the room's edges. Screen y below the centre = (dz·sin − dy·cos)·s.
+    const roomW = ROOM.x1 - ROOM.x0 - 0.2; // the side walls' outer faces stay just outside the picture
+    const top = ROOM.z0 * sinE - 2.6 * cosE; // the top of the back wall (WALL_H = 2.6, restaurant-art.ts)
+    const bottom = ROOM.z1 * sinE; // the front edge of the floor
+    const cover = Math.max(width / roomW, height / (bottom - top));
+    const inRoom = (scale: number, x: number, y: number) => {
+      const halfW = width / scale / 2;
+      const halfH = height / scale / 2;
+      const lo = top + halfH;
+      const hi = bottom - halfH;
+      return {
+        x: Math.min(Math.max(x, ROOM.x0 + 0.1 + halfW), ROOM.x1 - 0.1 - halfW),
+        z: (lo > hi ? (top + bottom) / 2 : Math.min(Math.max(y, lo), hi)) / sinE,
+        s: scale,
+      };
+    };
+    // wide: the pair in the middle, a little lower while a bubble needs room above the heads (AC-17.3)
+    if (wide) return inRoom(cover, (minX + maxX) / 2, (feet + heads) / 2 - (roomForBubble ? 0.6 : 0));
+    // narrower: the HV (and the speaker of the stage) framed with their feet just above the bottom edge and room for
+    // the bubble above the highest head (AC-15.5, AC-17.3)
     const topRoom = roomForBubble ? Math.min(170, height * 0.45) : Math.min(70, height * 0.3);
     const bottomRoom = 26;
-    let s = Math.min(
-      width / 8.5,
-      (width - 60) / (maxX - minX + 1.2),
-      (height - topRoom - bottomRoom) / Math.max(0.5, feet - heads),
+    const sc = Math.max(
+      cover,
+      Math.min(
+        width / 8.5,
+        (width - 60) / (maxX - minX + 1.2),
+        (height - topRoom - bottomRoom) / Math.max(0.5, feet - heads),
+      ),
     );
-    s = Math.max(s, fit * 0.9);
-    let cx = (minX + maxX) / 2;
-    let cz = (feet - (height / 2 - bottomRoom) / s) / sinE;
-    const halfW = width / s / 2;
-    cx = Math.min(Math.max(cx, ROOM.x0 + halfW - 0.6), ROOM.x1 - halfW + 0.6);
-    if (halfW * 2 > ROOM.x1 - ROOM.x0 + 1.2) cx = 0;
-    cz = Math.min(Math.max(cz, ROOM.z0 - 2), ROOM.z1);
-    return { x: cx, z: cz, s };
+    return inRoom(sc, (minX + maxX) / 2, feet - (height / 2 - bottomRoom) / sc);
   };
   const placeCamera = () => {
     const dir = new Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION));

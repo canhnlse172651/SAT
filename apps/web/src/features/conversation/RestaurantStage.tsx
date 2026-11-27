@@ -88,11 +88,14 @@ export function RestaurantStage({
       const n = names.current.get(who);
       const an = a[who];
       if (!n || !an) continue;
-      // "Bạn" under the HV's feet (by the ring), the staff names over their heads (AC-15.3)
+      // "Bạn" under the HV's feet (by the ring), the staff names over their heads (AC-15.3); kept inside the stage
+      // now that the room fills it and a character may stand at its edge
+      const half = n.offsetWidth / 2;
+      const x = half * 2 + 8 < W ? Math.min(Math.max(an.x, half + 4), W - half - 4) : an.x;
       n.style.transform =
         who === 'you'
-          ? `translate(${an.x}px, ${an.y + 6}px) translate(-50%, 0)`
-          : `translate(${an.x}px, ${an.head - 4}px) translate(-50%, -100%)`;
+          ? `translate(${x}px, ${an.y + 6}px) translate(-50%, 0)`
+          : `translate(${x}px, ${an.head - 4}px) translate(-50%, -100%)`;
       n.style.visibility = an.on ? 'visible' : 'hidden';
     }
     const { marker: m, speaker: sp } = live.current;
@@ -128,7 +131,8 @@ export function RestaurantStage({
         return;
       }
       b.style.visibility = 'visible';
-      const nameH = sp === 'you' ? 0 : (names.current.get(sp as RoomCharacter)?.offsetHeight ?? 0) + 6;
+      const nameH =
+        sp === 'you' ? 0 : (names.current.get(sp as RoomCharacter)?.offsetHeight ?? 0) + 6;
       const bw = b.offsetWidth;
       const bh = b.offsetHeight;
       const left = Math.min(Math.max(an.x - bw / 2, EDGE), Math.max(EDGE, W - bw - EDGE));
