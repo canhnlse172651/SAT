@@ -1,14 +1,16 @@
-import { type ConvStoryProgress, convTopic, storyLabel } from '@sat/shared';
-import { doneCount } from './progress-store';
+import { type ConvStoryProgress, convTopic } from '@sat/shared';
+import { todayCount, useProgressStore } from './progress-store';
 
 /**
- * The progress label of a topic building on S26, its list item and 2D card (022 AC-2.2): "{x}/3" for topics 2 – 8, the
- * story state "Chưa học" / "Đang học {k}/5" / "Đã hoàn thành" for Nhà hàng (V26-55, AC-14.1).
+ * The progress label of a topic building on S26, its list item and 2D card: "Hôm nay {x}/{n}" — the topic's situations
+ * completed today, 0 again at 00:00 (owner decision 2026-11-27; Nhà hàng too: its 5 situations). The callers subscribe
+ * to `best`, which every load / completion replaces together with `today`; the story progress is no longer used.
  */
 export function topicBadge(
   topicId: string,
-  best: Record<string, number>,
-  story: ConvStoryProgress | null,
+  _best: Record<string, number>,
+  _story?: ConvStoryProgress | null,
 ): string {
-  return convTopic(topicId)?.story ? storyLabel(story) : `${doneCount(best, topicId)}/3`;
+  const n = convTopic(topicId)?.situations.length ?? 0;
+  return `Hôm nay ${todayCount(useProgressStore.getState().today, topicId)}/${n}`;
 }

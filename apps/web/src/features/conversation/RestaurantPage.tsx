@@ -13,17 +13,21 @@ import {
 } from '@sat/shared';
 import { RESTAURANT_STORY_SCRIPT as SCRIPT } from '@sat/shared/conversation-scripts';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Button, Dialog, HanziText, Icon, PinyinText, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { canWebGL } from '../chibi/webgl';
 import { useGameStore } from '../game/game-store';
-import type { ItemId } from '../village/village-items';
-import { useVillageStore } from '../village/village-store';
-import { CONV_TEXT } from './conversation-text';
+import {
+  CONV_TEXT,
+  RESTAURANT_SITUATION_PARAM,
+  situationPath,
+  topicPath,
+} from './conversation-text';
 import { logEvent, platformName } from './events';
 import { HistoryPanel } from './HistoryPanel';
+import { useProgressStore } from './progress-store';
 import type { RestaurantSceneHandle } from './restaurant-scene';
 import { RestaurantStage } from './RestaurantStage';
 import { useSceneSettings } from './scene-settings';
@@ -35,7 +39,7 @@ import { StoryPanel } from './StoryPanel';
 import { StoryReview } from './StoryReview';
 import { useStoryStore } from './story-store';
 import { STORY_TEXT, speakerName } from './story-text';
-import { GAP_MS, SPEECH_GUARD_MS, useTurnPlayer } from './use-turn-player';
+import { useTurnPlayer } from './use-turn-player';
 import './conversation.css';
 import { MissionNotice } from '../missions/MissionNotice';
 import './restaurant.css';
@@ -44,15 +48,18 @@ const reducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /**
- * S31 — the restaurant story (022 V26-55, REQ-14 – REQ-21): a 3D dining room (or its 2D picture) where the HV walks to
- * the waiter, the chef and the cashier; the lines appear in a bubble over the speaker, the replies in the bottom panel;
- * 5 stages with interludes, saved per stage and resumed at the first unfinished stage; "Tổng kết" at the end.
+ * S31 — one situation of Nhà hàng in the 3D dining room (022 V26-55 REQ-15 – REQ-21; owner decision 2026-11-27: one
+ * situation per session, chosen on S29 — `?tinh-huong=<k>`, k = 1 – 5 = the stage). The HV walks to the situation's
+ * character (waiter, chef or cashier); the lines appear in a bubble over the speaker, the replies in the bottom panel;
+ * the run is saved like an S30 run when its last line shows, then "Tổng kết". "Quay lại" goes back to S29.
  */
 export function RestaurantPage() {
-  useDocumentTitle(STORY_TEXT.title);
   useShellFocus(true);
   const navigate = useNavigate();
-  const location = useLocation();
+  const [params] = useSearchParams();
+  const k = Number(params.get(RESTAURANT_SITUATION_PARAM));
+  const valid = Number.isInteger(k) && k >= 1 && k <= STORY_STAGES.length;
+  const [run, setRun] = useState(0);
   const [settings, setSettings] = useSceneSettings();
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null | undefined>(undefined);
   const [view, setView] = useState<'3d' | '2d'>(() => (canWebGL() ? '3d' : '2d'));
@@ -71,14 +78,13 @@ export function RestaurantPage() {
   const bubble = useStoryStore((s) => s.bubble);
   const moving = useStoryStore((s) => s.moving);
   const cues = useStoryStore((s) => s.cues);
-  const done = useStoryStore((s) => s.done);
-  const progress = useStoryStore((s) => s.progress);
-  const save = useStoryStore((s) => s.save);
   const at = useStoryStore((s) => s.at);
   const opened = useStoryStore((s) => s.opened);
   const speakErrors = useStoryStore((s) => s.speakErrors);
   const storyAnnounce = useStoryStore((s) => s.announce);
-  const load = useStoryStore((s) => s.load);
+  const save = useProgressStore((s) => s.save);
+  const complete = useProgressStore((s) => s.complete);
+  const loadProgress = useProgressStore((s) => s.load);
   const cursor = useSceneStore((s) => s.cursor);
   const sceneFor = useSceneStore((s) => s.situationId);
   const mistakes = useSceneStore((s) => s.mistakes);
@@ -90,6 +96,9 @@ export function RestaurantPage() {
   const meta = STORY_STAGES[stage - 1] ?? STORY_STAGES[0];
   const stageScript = SCRIPT.stages[stage - 1] ?? SCRIPT.stages[0];
   if (!meta) throw new Error('story stages missing');
+  useDocumentTitle(valid ? `${meta.name} · ${STORY_TEXT.title}` : STORY_TEXT.title);
+  const best = useProgressStore((s) => s.best[meta.id]);
+  const today = useProgressStore((s) => s.today[meta.id] === true);
   const role = STORY_ROLES[meta.speaker].name;
   const stageKey = `${runId}:${stage}`;
   const ready = phase === 'stage' && sceneFor === stageKey;
@@ -99,9 +108,13 @@ export function RestaurantPage() {
     live.current = { autoRead, voice };
   });
 
+  // a fresh run on every opening, "Học lại" and "Tình huống tiếp theo"
   useEffect(() => {
-    void load(SCRIPT);
-  }, [load]);
+    if (valid) useStoryStore.getState().start(SCRIPT, k);
+  }, [valid, k, run]);
+  useEffect(() => {
+    if (valid) void loadProgress({ quiet: true });
+  }, [valid, loadProgress]);
   useEffect(() => {
     if (homeStatus === 'idle') void loadHome();
   }, [homeStatus, loadHome]);
@@ -116,26 +129,21 @@ export function RestaurantPage() {
       gone = true;
     };
   }, []);
-  // leaving S31 stops any reading and any retry (AC-8.5, AC-19.6)
+  // leaving S31 stops any reading and any retry of an unsaved run (AC-8.5, spec §8)
   useEffect(
     () => () => {
       stopSpeech();
-      useStoryStore.getState().stopRetry();
+      useProgressStore.getState().stopRetry();
     },
     [],
   );
-  // NFR-10: the opening of S31 (new run or resumed, 3D or 2D)
+  // NFR-10: the opening of a run (3D or 2D)
   const opened3d = useRef(-1);
   useEffect(() => {
     if (phase !== 'await' || opened3d.current === epoch) return;
     opened3d.current = epoch;
-    void logEvent({
-      type: 'storyOpen',
-      situationId: STORY_ID,
-      mode: done.length > 0 ? 'resume' : 'new',
-      view,
-    });
-  }, [phase, epoch, done.length, view]);
+    void logEvent({ type: 'storyOpen', situationId: meta.id, mode: 'new', view });
+  }, [phase, epoch, view, meta.id]);
 
   /** A scripted move in the 3D room, or at once in 2D; the room state follows (AC-16.6, AC-21.1). */
   const runMove = useCallback((move: StoryMove, then: () => void) => {
@@ -197,14 +205,15 @@ export function RestaurantPage() {
     runMove(cue.move, () => useStoryStore.getState().setMoving(false));
   }, [cue, cueKey, cues, runMove]);
 
-  // the last line of the stage: recorded once, then the interlude (AC-19.2)
+  // the last line of the situation: recorded once, like an S30 run (AC-10.1)
   const ended = ready && cursor >= stageScript.lines.length && !moving;
   useEffect(() => {
     if (!ended) return;
     const s = useStoryStore.getState();
-    if (s.done.some((d) => d.n === stage)) return;
+    if (s.result) return;
     s.finishStage(mistakes);
-    s.say(STORY_TEXT.stageDone(stage, meta.name));
+    s.say(STORY_TEXT.situationDone(meta.name));
+    complete(meta.id, mistakes);
     void logEvent({
       type: 'stageDone',
       situationId: meta.id,
@@ -212,55 +221,7 @@ export function RestaurantPage() {
       mistakes,
       durationMs: Math.min(86_400_000, Date.now() - s.stageStartedAt),
     });
-    if (stage === 5)
-      void logEvent({
-        type: 'storyDone',
-        situationId: STORY_ID,
-        mistakes: Math.min(60, s.done.reduce((n, d) => n + d.mistakes, 0) + mistakes),
-        durationMs: Math.min(86_400_000, Date.now() - s.runStartedAt),
-      });
-  }, [ended, stage, mistakes, meta]);
-
-  /* ---------- the interlude after stages 1 – 4 (AC-19.1, §7 "Đoạn nối") ---------- */
-  useEffect(() => {
-    if (phase !== 'interlude') return;
-    const steps = SCRIPT.interludes[stage - 1]?.steps ?? [];
-    let cancelled = false;
-    let timer = 0;
-    const step = (k: number) => {
-      if (cancelled) return;
-      const st = steps[k];
-      if (!st) {
-        useStoryStore.getState().interludeEnded(SCRIPT);
-        return;
-      }
-      if ('move' in st) {
-        runMove(st.move, () => step(k + 1));
-        return;
-      }
-      const who = st.line.role;
-      const s = useStoryStore.getState();
-      s.pushLine(`i${stage}-${k}`, who, st.line);
-      s.say(`${STORY_ROLES[who].name}: ${st.line.hanzi}`);
-      const { autoRead: read, voice: v } = live.current;
-      if (read && v) {
-        let over = false;
-        const next = () => {
-          if (over) return;
-          over = true;
-          window.clearTimeout(timer);
-          timer = window.setTimeout(() => step(k + 1), 400);
-        };
-        speak(st.line.hanzi, v, 1, { end: next, error: next });
-        timer = window.setTimeout(next, SPEECH_GUARD_MS);
-      } else timer = window.setTimeout(() => step(k + 1), GAP_MS + 800);
-    };
-    timer = window.setTimeout(() => step(0), 700);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [phase, stage, runMove]);
+  }, [ended, stage, mistakes, meta, complete]);
 
   /* ---------- walking to the character of the stage (REQ-16) ---------- */
   const talk = useCallback(() => {
@@ -355,12 +316,9 @@ export function RestaurantPage() {
 
   /* ---------- leaving, restarting ---------- */
   const answered = ready && stageScript.lines.slice(0, cursor).some((l) => l.speaker === 'you');
-  const goMap = () => {
+  const goTopic = () => {
     stopSpeech();
-    useVillageStore.getState().setLastItem('conv1' as ItemId);
-    const fromMap = (location.state as { fromMap?: boolean } | null)?.fromMap === true;
-    if (fromMap && location.key !== 'default') void navigate(-1);
-    else void navigate('/giai-tri', { replace: true });
+    void navigate(topicPath(STORY_ID));
   };
   const back = () => {
     stopSpeech();
@@ -370,26 +328,21 @@ export function RestaurantPage() {
     }
     if (phase === 'stage' && !ended)
       void logEvent({ type: 'stageLeave', situationId: meta.id, stage, turn: cursor });
-    goMap();
+    goTopic();
   };
   const restart = () => {
     stopSpeech();
-    void logEvent({ type: 'restart', situationId: STORY_ID, stage });
-    void useStoryStore.getState().restartRun(SCRIPT);
+    void logEvent({ type: 'restart', situationId: meta.id, stage });
+    setRun((r) => r + 1);
   };
 
-  if (phase === 'loading' || phase === 'error' || (homeStatus !== 'ok' && homeStatus !== 'error'))
+  // no situation named, or an unknown one: the restaurant's S29 lists them
+  if (!valid) return <Navigate to={topicPath(STORY_ID)} replace />;
+  if (phase === 'loading' || stage !== k || (homeStatus !== 'ok' && homeStatus !== 'error'))
     return (
       <div className="conv story" data-screen="S31">
-        <TopBar onBack={goMap} stage={stage} />
-        {phase === 'error' ? (
-          <div className="conv-error" role="alert">
-            <p>{CONV_TEXT.loadFailed}</p>
-            <Button onClick={() => void load(SCRIPT)}>{CONV_TEXT.retry}</Button>
-          </div>
-        ) : (
-          <Skeleton />
-        )}
+        <TopBar onBack={goTopic} stage={k} />
+        <Skeleton />
       </div>
     );
 
@@ -417,9 +370,9 @@ export function RestaurantPage() {
         turn: Math.min(turnInfo.turn, turnInfo.turns),
         turns: turnInfo.turns,
         mistakes: ready ? mistakes : 0,
-        done,
-        completed: progress?.completed ?? false,
-        best: progress?.best ?? null,
+        situation: meta.id,
+        today,
+        best: best ?? null,
         at: at ?? 'room',
         view,
         still,
@@ -449,7 +402,7 @@ export function RestaurantPage() {
                   setSettings(s);
                 }}
                 hasVoice={!!voice}
-                mustAsk={done.length > 0 || answered}
+                mustAsk={answered}
                 onRestart={restart}
               />
             </>
@@ -464,10 +417,16 @@ export function RestaurantPage() {
         <main className="story-main story-main--review">
           <StoryReview
             script={SCRIPT}
+            stage={stage}
             hasVoice={!!voice}
             onSpeak={(text, key) => speakLine(text, 1, key)}
-            onAgain={() => useStoryStore.getState().newRun(SCRIPT)}
-            onMap={goMap}
+            onAgain={() => setRun((r) => r + 1)}
+            onNext={
+              stage < STORY_STAGES.length
+                ? () => void navigate(situationPath(STORY_ID, stage + 1), { replace: true })
+                : null
+            }
+            onTopic={goTopic}
           />
         </main>
       ) : (
@@ -576,7 +535,7 @@ export function RestaurantPage() {
                 onClick={() => {
                   setLeaving(false);
                   void logEvent({ type: 'stageLeave', situationId: meta.id, stage, turn: cursor });
-                  goMap();
+                  goTopic();
                 }}
               >
                 {CONV_TEXT.leave}
@@ -591,7 +550,7 @@ export function RestaurantPage() {
   );
 }
 
-/** The top bar of S31 (AC-15.1): "Quay lại", "Nhà hàng · 餐厅 cāntīng", "Chặng {s}/5", the history and options. */
+/** The top bar of S31 (AC-15.1): "Quay lại", "Nhà hàng · 餐厅 cāntīng", "Tình huống {k}/5", the history and options. */
 function TopBar({
   onBack,
   stage,
@@ -611,7 +570,7 @@ function TopBar({
         {STORY_TEXT.title} · <HanziText serif={false}>{STORY_TEXT.titleHan}</HanziText>{' '}
         <PinyinText>{STORY_TEXT.titlePy}</PinyinText>
       </h1>
-      <p className="conv-bar__turn">{STORY_TEXT.stageOf(stage)}</p>
+      <p className="conv-bar__turn">{STORY_TEXT.situationOf(stage, STORY_STAGES.length)}</p>
       <div className="story-bar__tools">{extra}</div>
     </header>
   );

@@ -1,15 +1,28 @@
 import { SCREENS } from '../../app/screens';
 
 const S29 = SCREENS.find((s) => s.id === 'S29')?.path ?? '/giai-tri/giao-tiep/:topic';
+const S31 = SCREENS.find((s) => s.id === 'S31')?.path ?? '/giai-tri/nha-hang';
+
+/** The query of S31 naming the restaurant situation (= stage) to learn: `?tinh-huong=<k>`. */
+export const RESTAURANT_SITUATION_PARAM = 'tinh-huong';
 
 /** S29 of a topic, S30 of a situation (`k` = 1 – 3). */
 export const topicPath = (topic: string): string => S29.replace(':topic', topic);
 export const scenePath = (topic: string, k: number): string => `${topicPath(topic)}/${k}`;
+/** Where a situation is learnt: S30, or the 3D room S31 for Nhà hàng's (`k` = 1 – 5). */
+export const situationPath = (topic: string, k: number): string =>
+  topic === 'nha-hang' ? `${S31}?${RESTAURANT_SITUATION_PARAM}=${k}` : scenePath(topic, k);
 
 /** Exact wording of S29 / S30 (022 §7 "Câu chữ giao diện"). */
 export const CONV_TEXT = {
   back: 'Quay lại',
-  done: (x: number) => `Đã hoàn thành ${x}/3 tình huống`,
+  // S29 index (owner 2026-11-27): today's status, 0 again at 00:00
+  yourChibi: 'Nhân vật của bạn',
+  listTitle: 'Các tình huống',
+  doneToday: (x: number, n: number) => `Hôm nay đã hoàn thành ${x}/${n} tình huống`,
+  doneTodayItem: 'Hôm nay: Đã hoàn thành',
+  notYetToday: 'Hôm nay: Chưa học',
+  resetNote: 'Trạng thái "Hôm nay" được làm mới lúc 00:00 mỗi ngày.',
   situation: (k: number) => `Tình huống ${k}`,
   level: (n: number) => `HSK ${n}`,
   role: (r: string) => `Vai của bạn: ${r}`,

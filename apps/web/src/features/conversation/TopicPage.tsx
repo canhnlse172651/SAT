@@ -1,22 +1,27 @@
-import { convTopic } from '@sat/shared';
+import { convTopic, drawableOf } from '@sat/shared';
 import { useEffect, useRef } from 'react';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { Button, HanziText, Icon, PinyinText, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
+import { ChibiStage } from '../chibi/ChibiStage';
+import { canWebGL } from '../chibi/webgl';
+import { useGameStore } from '../game/game-store';
+import { Figure2D } from '../village/Figure2D';
 import { focusSoon, topicItem } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
-import { CONV_TEXT, scenePath } from './conversation-text';
-import { doneCount, useProgressStore } from './progress-store';
-import { RESTAURANT_PATH } from './story-text';
+import { CONV_TEXT, situationPath } from './conversation-text';
 import { type ConvEvent, logEvent } from './events';
+import { PlacePicture } from './places';
+import { todayCount, useProgressStore } from './progress-store';
 import './conversation.css';
 
 /**
- * S29 — one topic of Phố giao tiếp (022 REQ-3): the topic's names and short description, "Đã hoàn thành {x}/3 tình huống"
- * and its 3 situation cards (level, role, goal, status not by colour alone, best run, "Bắt đầu" / "Học lại"); nothing is
- * locked. Full window (AC-1.1); "Quay lại" goes to S26 at this topic's door (AC-3.6, AC-2.5).
+ * S29 — the index of one topic of Phố giao tiếp (owner decision 2026-11-27): the place's picture behind, the HV's own
+ * chibi on the left, the topic's situations on the right — each learnt on its own (S30, or the 3D room S31 for Nhà
+ * hàng) — with today's status ("Hôm nay: Đã hoàn thành" / "Hôm nay: Chưa học", back to 0 at 00:00 Vietnam time) and the
+ * lifetime "Lần tốt nhất". Nothing is locked. "Quay lại" goes to S26 at this topic's door (AC-3.6, AC-2.5).
  */
 export function TopicPage() {
   const { topic: topicId = '' } = useParams();
@@ -27,16 +32,23 @@ export function TopicPage() {
   const location = useLocation();
   const status = useProgressStore((s) => s.status);
   const best = useProgressStore((s) => s.best);
+  const today = useProgressStore((s) => s.today);
   const load = useProgressStore((s) => s.load);
+  const home = useGameStore((s) => s.home);
+  const homeStatus = useGameStore((s) => s.status);
+  const loadHome = useGameStore((s) => s.load);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (topic && !topic.story) void load();
+    if (topic) void load();
   }, [topic, load]);
+  useEffect(() => {
+    if (topic && homeStatus === 'idle') void loadHome();
+  }, [topic, homeStatus, loadHome]);
   // V26-57 NFR-10: an S29 opening names its source — "Sân bay", "Ga tàu", a street building, the list, a card or a link
   const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
   useEffect(() => {
-    if (!topic || topic.story) return;
+    if (!topic) return;
     void logEvent({ type: 'topicOpen', situationId: topic.id, source });
     // once per topic opened, not on every state change
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -45,8 +57,6 @@ export function TopicPage() {
     if (status === 'ok') focusSoon(() => title.current);
   }, [status]);
 
-  // V26-55: the restaurant is the S31 story; its old S29 link opens S31 (AC-14.2)
-  if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
   if (!topic) return <NotFoundPage />;
 
   const back = () => {
@@ -59,6 +69,10 @@ export function TopicPage() {
     else void navigate('/giai-tri', { replace: true });
   };
 
+  const figure = drawableOf(home?.figure ?? null);
+  const total = topic.situations.length;
+  const doneToday = todayCount(today, topic.id);
+
   return (
     <div className="conv conv-topic" data-screen="S29">
       <header className="conv-bar">
@@ -70,63 +84,93 @@ export function TopicPage() {
           {topic.name}
         </h1>
       </header>
-      <main className="conv-main">
-        <section className="conv-topic__head">
-          <p className="conv-topic__zh">
-            <HanziText serif={false} className="conv-zh">
-              {topic.hanzi}
-            </HanziText>{' '}
-            <PinyinText className="conv-py">{topic.pinyin}</PinyinText>
-          </p>
-          <p className="conv-topic__desc">{topic.description}</p>
-          {status === 'ok' && (
-            <p className="conv-topic__done">{CONV_TEXT.done(doneCount(best, topic.id))}</p>
-          )}
-        </section>
-        {status === 'error' ? (
-          <div className="conv-error" role="alert">
-            <p>{CONV_TEXT.loadFailed}</p>
-            <Button onClick={() => void load()}>{CONV_TEXT.retry}</Button>
+      <main className="conv-index">
+        <PlacePicture topic={topic.id} />
+        <section className="conv-index__hero" aria-label={CONV_TEXT.yourChibi}>
+          <figure className="conv-index__chibi">
+            {canWebGL() ? (
+              <ChibiStage figure={figure} height={260} className="conv-index__stage" />
+            ) : (
+              <Figure2D figure={figure} />
+            )}
+          </figure>
+          <div className="conv-index__topic">
+            <p className="conv-index__zh">
+              <HanziText serif={false} className="conv-zh">
+                {topic.hanzi}
+              </HanziText>{' '}
+              <PinyinText className="conv-py">{topic.pinyin}</PinyinText>
+            </p>
+            <p className="conv-index__desc">{topic.description}</p>
           </div>
-        ) : status !== 'ok' ? (
-          <Skeleton />
-        ) : (
-          <ol className="conv-cards">
-            {topic.situations.map((s) => {
-              const b = best[s.id];
-              const done = b !== undefined;
-              return (
-                <li key={s.id} className={done ? 'conv-card conv-card--done' : 'conv-card'}>
-                  <p className="conv-card__k">{CONV_TEXT.situation(s.k)}</p>
-                  <h2 className="conv-card__name">{s.name}</h2>
-                  <p className="conv-card__zh">
-                    <HanziText serif={false} className="conv-zh">
-                      {s.hanzi}
-                    </HanziText>{' '}
-                    <PinyinText className="conv-py">{s.pinyin}</PinyinText>
-                  </p>
-                  <p className="conv-card__meta">
-                    <span className="conv-card__level">{CONV_TEXT.level(s.level)}</span>
-                    <span>{CONV_TEXT.role(s.you)}</span>
-                  </p>
-                  <p className="conv-card__goal">{s.goal}</p>
-                  <p className="conv-card__status" data-status={done ? 'done' : 'todo'}>
-                    <Icon name={done ? 'check' : 'clock'} size={16} />
-                    {done ? CONV_TEXT.completed : CONV_TEXT.notYet}
-                    {done && <span className="conv-card__best">{CONV_TEXT.best(b)}</span>}
-                  </p>
-                  <Button
-                    className="conv-card__go"
-                    variant={done ? 'outline' : 'primary'}
-                    onClick={() => void navigate(scenePath(topic.id, s.k))}
+        </section>
+        <section className="conv-index__panel" aria-labelledby="conv-index-list">
+          <h2 id="conv-index-list" className="conv-index__h">
+            {CONV_TEXT.listTitle}
+          </h2>
+          {status === 'ok' && (
+            <p className="conv-index__done" data-today={doneToday}>
+              {CONV_TEXT.doneToday(doneToday, total)}
+            </p>
+          )}
+          {status === 'error' ? (
+            <div className="conv-error" role="alert">
+              <p>{CONV_TEXT.loadFailed}</p>
+              <Button onClick={() => void load()}>{CONV_TEXT.retry}</Button>
+            </div>
+          ) : status !== 'ok' ? (
+            <Skeleton />
+          ) : (
+            <ol className="conv-list">
+              {topic.situations.map((s) => {
+                const b = best[s.id];
+                const done = today[s.id] === true;
+                return (
+                  <li
+                    key={s.id}
+                    className={done ? 'conv-item conv-item--done' : 'conv-item'}
+                    data-situation={s.id}
                   >
-                    {done ? CONV_TEXT.again : CONV_TEXT.start}
-                  </Button>
-                </li>
-              );
-            })}
-          </ol>
-        )}
+                    <span className="conv-item__k" aria-hidden="true">
+                      {done ? <Icon name="check" size={18} /> : s.k}
+                    </span>
+                    <div className="conv-item__body">
+                      <h3 className="conv-item__name">
+                        <span className="sr-only">{CONV_TEXT.situation(s.k)}: </span>
+                        {s.name}
+                      </h3>
+                      <p className="conv-item__zh">
+                        <HanziText serif={false}>{s.hanzi}</HanziText>{' '}
+                        <PinyinText>{s.pinyin}</PinyinText>
+                      </p>
+                      <p className="conv-item__meta">
+                        <span className="conv-item__level">{CONV_TEXT.level(s.level)}</span>
+                        <span>{CONV_TEXT.role(s.you)}</span>
+                      </p>
+                      <p className="conv-item__goal">{s.goal}</p>
+                      <p className="conv-item__status" data-status={done ? 'done' : 'todo'}>
+                        <Icon name={done ? 'check' : 'clock'} size={16} />
+                        {done ? CONV_TEXT.doneTodayItem : CONV_TEXT.notYetToday}
+                        {b !== undefined && (
+                          <span className="conv-item__best">{CONV_TEXT.best(b)}</span>
+                        )}
+                      </p>
+                    </div>
+                    <Button
+                      className="conv-item__go"
+                      variant={done ? 'outline' : 'primary'}
+                      aria-label={`${done ? CONV_TEXT.again : CONV_TEXT.start} ${s.name}`}
+                      onClick={() => void navigate(situationPath(topic.id, s.k))}
+                    >
+                      {done ? CONV_TEXT.again : CONV_TEXT.start}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <p className="conv-index__note">{CONV_TEXT.resetNote}</p>
+        </section>
       </main>
     </div>
   );

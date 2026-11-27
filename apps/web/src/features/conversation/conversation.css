@@ -1,5 +1,4 @@
-/* 022 S29 / S30 — Giao tiếp hằng ngày. Full window (AC-1.1); tokens only. S29: cards in one column, a row of 3 from
-   1024 px (AC-3.5). S30: from 1024 px the scene left (35 – 50 %) and the dialogue right across the window (AC-4.4, NFR-6);
+/* 022 S29 / S30 — Giao tiếp hằng ngày. Full window (AC-1.1); tokens only. S29: the topic's index (below). S30: from 1024 px the scene left (35 – 50 %) and the dialogue right across the window (AC-4.4, NFR-6);
    narrower: the scene on top (~26 % of the height), the dialogue in the middle, the replies at the bottom. */
 
 .conv {
@@ -77,84 +76,238 @@
   text-align: center;
 }
 
-/* ---------- S29 ---------- */
-.conv-topic__head p {
-  margin: 0 0 var(--sp-2);
+/* ---------- S29: the index of a topic (owner 2026-11-27) ----------
+   The place's picture behind, the HV's chibi on the left, the situations on the right with today's status. From
+   1024 px two columns over the picture, the list scrolling on its own; narrower: the chibi over the picture on top
+   (~30 % of the height), the list below. */
+.conv-topic {
+  height: 100dvh;
 }
-.conv-topic__desc {
-  color: var(--text-2);
+.conv-index {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  isolation: isolate;
 }
-.conv-topic__done {
-  font-weight: 700;
+.conv-index > .conv-place {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  height: 32vh;
 }
-.conv-cards {
-  display: grid;
+.conv-index__hero {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 32vh;
+  display: flex;
+  align-items: flex-end;
   gap: var(--sp-3);
-  margin: var(--sp-3) 0 0;
-  padding: 0;
-  list-style: none;
+  padding: var(--sp-3) var(--sp-4) 0;
 }
-@media (min-width: 1024px) {
-  .conv-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.conv-index__chibi {
+  flex: 0 0 auto;
+  width: 38%;
+  max-width: 180px;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
 }
-.conv-card {
+.conv-index__chibi .lobby-figure2d {
+  height: 26vh;
+  max-height: 200px;
+}
+.conv-index__stage {
+  width: 100%;
+  max-height: 28vh;
+}
+/* the chibi stands in the place, not on the lobby's paper card */
+.conv-index__stage.chibi-stage {
+  background: transparent;
+}
+.conv-index__topic {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-card);
+}
+.conv-index__topic p {
+  margin: 0;
+}
+.conv-index__desc {
+  margin-top: var(--sp-1) !important;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.conv-index__panel {
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  border-top: 1px solid var(--border);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  box-shadow: var(--shadow-pop);
 }
-.conv-card--done {
-  border-color: var(--st-done);
-}
-.conv-card p,
-.conv-card h2 {
+.conv-index__h {
   margin: 0;
+  font-size: var(--fs-lg);
 }
-.conv-card__k {
+.conv-index__done {
+  margin: 0;
+  font-weight: 700;
+}
+.conv-index__note {
+  margin: var(--sp-1) 0 0;
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
-.conv-card__name {
-  font-size: var(--fs-lg);
+.conv-list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.conv-card__meta {
+.conv-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.conv-item--done {
+  border-color: var(--st-done);
+  background: var(--st-done-bg);
+}
+.conv-item__k {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+.conv-item--done .conv-item__k {
+  background: var(--st-done);
+  color: var(--surface);
+}
+.conv-item__body {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.conv-item__body p,
+.conv-item__body h3 {
+  margin: 0;
+}
+.conv-item__name {
+  font-size: var(--fs-md);
+}
+.conv-item__zh {
+  font-size: var(--fs-sm);
+}
+.conv-item__meta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-2);
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
-.conv-card__level {
+.conv-item__level {
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--brand-soft);
   color: var(--brand-strong);
   font-weight: 700;
 }
-.conv-card__status {
+.conv-item__goal {
+  font-size: var(--fs-sm);
+}
+.conv-item__status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-2);
 }
-.conv-card__status[data-status='done'] {
+.conv-item__status[data-status='done'] {
   color: var(--st-done);
 }
-.conv-card__best {
+.conv-item__best {
   font-weight: 400;
+  color: var(--text-2);
 }
-.conv-card__go.btn {
-  align-self: flex-start;
+.conv-item__go.btn {
+  grid-column: 1 / -1;
   min-height: 44px;
-  margin-top: auto;
+}
+@media (min-width: 600px) {
+  .conv-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .conv-item__go.btn {
+    grid-column: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .conv-index {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(460px, 6fr);
+    overflow: hidden;
+  }
+  .conv-index > .conv-place {
+    height: 100%;
+  }
+  .conv-index__hero {
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--sp-6);
+  }
+  .conv-index__chibi {
+    order: 2;
+    width: auto;
+    max-width: none;
+  }
+  .conv-index__chibi .lobby-figure2d {
+    height: 46vh;
+    max-height: 380px;
+  }
+  .conv-index__stage {
+    width: min(360px, 32vw);
+    max-height: none;
+  }
+  .conv-index__topic {
+    order: 1;
+    flex: 0 0 auto;
+    align-self: stretch;
+    max-width: 420px;
+    margin: 0 auto auto;
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .conv-index__panel {
+    min-height: 0;
+    overflow-y: auto;
+    margin: var(--sp-4) var(--sp-4) var(--sp-4) 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+  }
 }
 
 /* ---------- S30 ---------- */
@@ -192,6 +345,8 @@
 }
 .conv-scene figure {
   position: relative;
+  min-width: 0;
+  max-width: 50%;
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -208,13 +363,14 @@
   max-height: 72%;
 }
 .conv-scene__tag {
+  max-width: 100%;
   padding: 1px var(--sp-2);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   font-size: var(--fs-sm);
   font-weight: 700;
-  white-space: nowrap;
+  text-align: center;
 }
 .conv-talk {
   flex: 1;
