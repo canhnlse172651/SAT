@@ -58,7 +58,15 @@ import {
   materialFor,
   readPalette,
 } from '../village/city-art';
-import { NPC_FIGURES, buildRoom, dishGroups, propsFor, wallSigns } from './restaurant-art';
+import {
+  NPC_FIGURES,
+  WALL_H,
+  buildOutside,
+  buildRoom,
+  dishGroups,
+  propsFor,
+  wallSigns,
+} from './restaurant-art';
 
 export interface Anchor {
   /** Feet, px from the host's top-left. */
@@ -129,7 +137,6 @@ export function mountRestaurant(
   o: RestaurantSceneOptions,
 ): RestaurantSceneHandle {
   const renderer = new WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -172,6 +179,7 @@ export function mountRestaurant(
   };
   const room = new Builder();
   buildRoom(room);
+  buildOutside(room);
   for (const m of room.meshes(material)) scene.add(m);
   const font = getComputedStyle(host).getPropertyValue('--font-han').trim() || 'sans-serif';
   const signs = wallSigns(font);
@@ -304,7 +312,6 @@ export function mountRestaurant(
   let scale = 40;
   let first = true;
   const desired = (): { x: number; z: number; s: number } => {
-    const wide = window.innerWidth >= 1024;
     const sinE = Math.sin(ELEVATION);
     const cosE = Math.cos(ELEVATION);
     const you = actor('you').group.position;
@@ -314,38 +321,22 @@ export function mountRestaurant(
     const maxX = Math.max(...pts.map((p) => p.x));
     const feet = Math.max(...pts.map((p) => p.z * sinE));
     const heads = Math.min(...pts.map((p) => p.z * sinE - HEAD * cosE));
-    // the room fills the whole stage on every width (owner 2026-11-27: full screen, no empty bands): never zoomed out
-    // past "cover", never looking past the room's edges. Screen y below the centre = (dz·sin − dy·cos)·s.
-    const roomW = ROOM.x1 - ROOM.x0 - 0.2; // the side walls' outer faces stay just outside the picture
-    const top = ROOM.z0 * sinE - 2.6 * cosE; // the top of the back wall (WALL_H = 2.6, restaurant-art.ts)
-    const bottom = ROOM.z1 * sinE; // the front edge of the floor
-    const cover = Math.max(width / roomW, height / (bottom - top));
-    const inRoom = (scale: number, x: number, y: number) => {
-      const halfW = width / scale / 2;
-      const halfH = height / scale / 2;
-      const lo = top + halfH;
-      const hi = bottom - halfH;
-      return {
-        x: Math.min(Math.max(x, ROOM.x0 + 0.1 + halfW), ROOM.x1 - 0.1 - halfW),
-        z: (lo > hi ? (top + bottom) / 2 : Math.min(Math.max(y, lo), hi)) / sinE,
-        s: scale,
-      };
+    // owner 2026-11-27: the stage fills the window and shows the whole room (the street around it fills the rest);
+    // phones keep the chibis readable and follow the HV and the speaker. Screen y below the centre = (dz·sin − dy·cos)·s.
+    const x0 = ROOM.x0 - 0.6;
+    const x1 = ROOM.x1 + 0.6;
+    const top = ROOM.z0 * sinE - WALL_H * cosE - 0.4; // just above the back wall
+    const bottom = ROOM.z1 * sinE + 0.7; // the front wall and a strip of the sidewalk
+    const fit = Math.min(width / (x1 - x0), height / (bottom - top));
+    const sc = width < 600 ? Math.max(fit, 40) : fit;
+    const axis = (want: number, lo: number, hi: number, half: number) =>
+      hi - lo <= half * 2 ? (lo + hi) / 2 : Math.min(Math.max(want, lo + half), hi - half);
+    const y = (feet + heads) / 2 - (roomForBubble ? 0.6 : 0); // a little lower while a bubble needs room (AC-17.3)
+    return {
+      x: axis((minX + maxX) / 2, x0, x1, width / sc / 2),
+      z: axis(y, top, bottom, height / sc / 2) / sinE,
+      s: sc,
     };
-    // wide: the pair in the middle, a little lower while a bubble needs room above the heads (AC-17.3)
-    if (wide) return inRoom(cover, (minX + maxX) / 2, (feet + heads) / 2 - (roomForBubble ? 0.6 : 0));
-    // narrower: the HV (and the speaker of the stage) framed with their feet just above the bottom edge and room for
-    // the bubble above the highest head (AC-15.5, AC-17.3)
-    const topRoom = roomForBubble ? Math.min(170, height * 0.45) : Math.min(70, height * 0.3);
-    const bottomRoom = 26;
-    const sc = Math.max(
-      cover,
-      Math.min(
-        width / 8.5,
-        (width - 60) / (maxX - minX + 1.2),
-        (height - topRoom - bottomRoom) / Math.max(0.5, feet - heads),
-      ),
-    );
-    return inRoom(sc, (minX + maxX) / 2, feet - (height / 2 - bottomRoom) / sc);
   };
   const placeCamera = () => {
     const dir = new Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION));
@@ -359,13 +350,25 @@ export function mountRestaurant(
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   };
+  let running = false;
+  let sized = false;
   const resize = () => {
     width = Math.max(1, host.clientWidth);
     height = Math.max(1, host.clientHeight);
+    // at most ~2.4 M drawn pixels: a full-window stage on a 2× screen stays smooth (owner 2026-11-27: no lag)
+    const dpr = window.devicePixelRatio || 1;
+    renderer.setPixelRatio(Math.min(dpr, 2, Math.max(1, Math.sqrt(2_400_000 / (width * height)))));
     renderer.setSize(width, height, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    first = true;
+    if (!sized) first = true; // later sizes (the bottom panel growing / shrinking) glide, never jump
+    sized = true;
+    // a resized canvas is blank until drawn: draw it now, before the browser paints (no white flash)
+    if (running) {
+      placeCamera();
+      renderer.render(scene, camera);
+      o.onFrame(anchors(), scale);
+    }
   };
   resize();
   const observer = new ResizeObserver(resize);
@@ -537,6 +540,7 @@ export function mountRestaurant(
       }
     }
   };
+  running = true;
   raf = requestAnimationFrame(frame);
 
   const walkers = (who: RoomCharacter) => actor(who);
@@ -657,6 +661,7 @@ export function mountRestaurant(
     },
 
     dispose() {
+      running = false;
       cancelAnimationFrame(raf);
       observer.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', lost);

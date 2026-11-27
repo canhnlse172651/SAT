@@ -71,6 +71,17 @@ export function RestaurantStage({
   const roomRef = useRef(room);
   const cb = useRef({ onTapCharacter, onTapFloor, onError, onLowFps, onHandle });
   const lastAnchors = useRef<Anchors | null>(null);
+  // sizes of the stage, the names and the bubble, kept by a ResizeObserver: the per-frame layout only writes
+  // transforms and never reads the DOM back (reading after writing forced a reflow every frame — owner 2026-11-27: lag)
+  const sizes = useRef(new WeakMap<Element, { w: number; h: number }>());
+  const sizeOf = useCallback((el: HTMLElement) => {
+    let v = sizes.current.get(el);
+    if (!v) {
+      v = { w: el.offsetWidth, h: el.offsetHeight };
+      if (v.w > 0) sizes.current.set(el, v);
+    }
+    return v;
+  }, []);
   useLayoutEffect(() => {
     live.current = { marker, speaker };
     roomRef.current = room;
@@ -78,75 +89,96 @@ export function RestaurantStage({
   });
 
   /** Puts names, marker, arrow and bubble on the anchors of this frame. */
-  const layout = useCallback((a: Anchors) => {
-    lastAnchors.current = a;
-    const el = box.current;
-    if (!el) return;
-    const W = el.clientWidth;
-    const H = el.clientHeight;
-    for (const who of NAMED) {
-      const n = names.current.get(who);
-      const an = a[who];
-      if (!n || !an) continue;
-      // "Bạn" under the HV's feet (by the ring), the staff names over their heads (AC-15.3); kept inside the stage
-      // now that the room fills it and a character may stand at its edge
-      const half = n.offsetWidth / 2;
-      const x = half * 2 + 8 < W ? Math.min(Math.max(an.x, half + 4), W - half - 4) : an.x;
-      n.style.transform =
-        who === 'you'
-          ? `translate(${x}px, ${an.y + 6}px) translate(-50%, 0)`
-          : `translate(${x}px, ${an.head - 4}px) translate(-50%, -100%)`;
-      n.style.visibility = an.on ? 'visible' : 'hidden';
-    }
-    const { marker: m, speaker: sp } = live.current;
-    const mk = markerEl.current;
-    const ar = arrowEl.current;
-    if (mk && ar) {
-      const an = m ? a[m] : undefined;
-      const nameH = (m && names.current.get(m)?.offsetHeight) ?? 0;
-      if (an && an.on) {
-        mk.style.transform = `translate(${an.x}px, ${an.head - nameH - 10}px) translate(-50%, -100%)`;
-        mk.hidden = false;
-        ar.hidden = true;
-      } else if (an) {
-        // the character is outside the view: an arrow at the edge towards it (AC-16.1)
-        mk.hidden = true;
-        ar.hidden = false;
-        const cx = Math.min(Math.max(an.x, 56), W - 56);
-        const cy = Math.min(Math.max((an.head + an.y) / 2, 40), H - 40);
-        const angle = Math.atan2((an.head + an.y) / 2 - H / 2, an.x - W / 2);
-        ar.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
-        ar.style.setProperty('--arrow-angle', `${angle}rad`);
-      } else {
-        mk.hidden = true;
-        ar.hidden = true;
+  const layout = useCallback(
+    (a: Anchors) => {
+      lastAnchors.current = a;
+      const el = box.current;
+      if (!el) return;
+      const { w: W, h: H } = sizeOf(el);
+      for (const who of NAMED) {
+        const n = names.current.get(who);
+        const an = a[who];
+        if (!n || !an) continue;
+        // "Bạn" under the HV's feet (by the ring), the staff names over their heads (AC-15.3); kept inside the stage
+        // now that the room fills it and a character may stand at its edge
+        const half = sizeOf(n).w / 2;
+        const x = half * 2 + 8 < W ? Math.min(Math.max(an.x, half + 4), W - half - 4) : an.x;
+        n.style.transform =
+          who === 'you'
+            ? `translate(${x}px, ${an.y + 6}px) translate(-50%, 0)`
+            : `translate(${x}px, ${an.head - 4}px) translate(-50%, -100%)`;
+        n.style.visibility = an.on ? 'visible' : 'hidden';
       }
-    }
-    const b = bubbleEl.current;
-    const tail = tailEl.current;
-    if (b && tail) {
-      const an = sp ? a[sp] : undefined;
-      if (!an) {
-        b.style.visibility = 'hidden';
-        return;
+      const { marker: m, speaker: sp } = live.current;
+      const mk = markerEl.current;
+      const ar = arrowEl.current;
+      if (mk && ar) {
+        const an = m ? a[m] : undefined;
+        const nameEl = m ? names.current.get(m) : undefined;
+        const nameH = nameEl ? sizeOf(nameEl).h : 0;
+        if (an && an.on) {
+          mk.style.transform = `translate(${an.x}px, ${an.head - nameH - 10}px) translate(-50%, -100%)`;
+          mk.hidden = false;
+          ar.hidden = true;
+        } else if (an) {
+          // the character is outside the view: an arrow at the edge towards it (AC-16.1)
+          mk.hidden = true;
+          ar.hidden = false;
+          const cx = Math.min(Math.max(an.x, 56), W - 56);
+          const cy = Math.min(Math.max((an.head + an.y) / 2, 40), H - 40);
+          const angle = Math.atan2((an.head + an.y) / 2 - H / 2, an.x - W / 2);
+          ar.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+          ar.style.setProperty('--arrow-angle', `${angle}rad`);
+        } else {
+          mk.hidden = true;
+          ar.hidden = true;
+        }
       }
-      b.style.visibility = 'visible';
-      const nameH =
-        sp === 'you' ? 0 : (names.current.get(sp as RoomCharacter)?.offsetHeight ?? 0) + 6;
-      const bw = b.offsetWidth;
-      const bh = b.offsetHeight;
-      const left = Math.min(Math.max(an.x - bw / 2, EDGE), Math.max(EDGE, W - bw - EDGE));
-      const top = Math.min(
-        Math.max(an.head - nameH - 12 - bh, EDGE),
-        Math.max(EDGE, H - bh - EDGE),
-      );
-      b.style.transform = `translate(${left}px, ${top}px)`;
-      // the tail points at the speaker, even when the bubble was moved inside the scene (AC-17.3)
-      const tx = Math.min(Math.max(an.x - left, 18), bw - 18);
-      tail.style.left = `${tx}px`;
-      tail.dataset.side = an.head < top ? 'top' : 'bottom';
-    }
-  }, []);
+      const b = bubbleEl.current;
+      const tail = tailEl.current;
+      if (b && tail) {
+        const an = sp ? a[sp] : undefined;
+        if (!an) {
+          b.style.visibility = 'hidden';
+          return;
+        }
+        b.style.visibility = 'visible';
+        const spName = sp === 'you' ? undefined : names.current.get(sp as RoomCharacter);
+        const nameH = spName ? sizeOf(spName).h + 6 : 0;
+        const { w: bw, h: bh } = sizeOf(b);
+        const left = Math.min(Math.max(an.x - bw / 2, EDGE), Math.max(EDGE, W - bw - EDGE));
+        const top = Math.min(
+          Math.max(an.head - nameH - 12 - bh, EDGE),
+          Math.max(EDGE, H - bh - EDGE),
+        );
+        b.style.transform = `translate(${left}px, ${top}px)`;
+        // the tail points at the speaker, even when the bubble was moved inside the scene (AC-17.3)
+        const tx = Math.min(Math.max(an.x - left, 18), bw - 18);
+        tail.style.left = `${tx}px`;
+        tail.dataset.side = an.head < top ? 'top' : 'bottom';
+      }
+    },
+    [sizeOf],
+  );
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      for (const e of entries) {
+        const t = e.target as HTMLElement;
+        const bb = e.borderBoxSize?.[0];
+        const v = bb
+          ? { w: bb.inlineSize, h: bb.blockSize }
+          : { w: t.offsetWidth, h: t.offsetHeight };
+        if (v.w > 0) sizes.current.set(t, v);
+        else sizes.current.delete(t);
+      }
+      if (lastAnchors.current) layout(lastAnchors.current);
+    });
+    const els = [box.current, bubbleEl.current, ...names.current.values()];
+    for (const el of els) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [layout]);
 
   // the 3D room, lazily
   useEffect(() => {

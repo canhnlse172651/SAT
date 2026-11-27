@@ -16,6 +16,7 @@ import {
   ROOM_TABLES,
   type RoomCharacter,
   TABLE_HALF,
+  seeded,
 } from '@sat/shared';
 import {
   CanvasTexture,
@@ -26,7 +27,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from 'three';
-import { Builder } from '../village/city-art';
+import { Builder, bench, flowerBed, hedge, lamp, pine, planter, tree } from '../village/city-art';
 
 export const WALL_H = 2.6;
 export const TABLE_TOP = 0.5;
@@ -183,6 +184,79 @@ export function buildRoom(b: Builder): void {
     [6.6, -0.8],
   ] as const)
     lantern(b, x, 2.0, z);
+}
+
+/**
+ * The street around the restaurant (owner 2026-11-27: S31 fills the window but shows more of the place): a sidewalk
+ * around the building, a street in front of the door, lawns with trees, flower beds, lamps and benches on the sides and a
+ * hedge with trees behind the back wall. Decoration only — the walkable floor stays the room (`room.ts`).
+ */
+export function buildOutside(b: Builder): void {
+  const rng = seeded(31);
+  const { x0, x1, z0, z1 } = ROOM;
+  const walk = 2.4; // sidewalk width
+  const streetZ0 = z1 + walk;
+  const streetZ1 = streetZ0 + 5;
+  // lawn under everything, the sidewalk ring, the street with its kerb and a crossing in front of the door
+  b.box('grass@grass', 0, -0.17, 0, 80, 0.1, 64, 0, 1);
+  b.box(
+    'stone@paving',
+    0,
+    -0.09,
+    (z0 - walk + streetZ0) / 2,
+    x1 - x0 + walk * 2,
+    0.1,
+    streetZ0 - z0 + walk,
+    0,
+    1,
+  );
+  b.box('roof5@cobble', 0, -0.12, (streetZ0 + streetZ1) / 2, 80, 0.1, streetZ1 - streetZ0, 0, 1);
+  b.box('stone', 0, -0.06, streetZ0 + 0.06, 80, 0.06, 0.12);
+  b.box('stone@paving', 0, -0.13, streetZ1 + 1.2, 80, 0.1, 2.4, 0, 1);
+  for (let i = 0; i < 6; i++)
+    b.box(
+      'frame',
+      ROOM_DOOR.x - 1.25 + i * 0.5,
+      -0.065,
+      (streetZ0 + streetZ1) / 2,
+      0.28,
+      0.01,
+      streetZ1 - streetZ0 - 0.6,
+    );
+  // the front sidewalk: lamps at the corners, planters and a bench beside the door, the doormat path
+  for (const sx of [-1, 1]) lamp(b, sx * (x1 + 1.5), z1 + 1.6, -0.04);
+  for (const x of [-5.2, -1.6, 6.2]) planter(b, x, z1 + 1.15, rng, -0.04);
+  bench(b, -3.4, z1 + 1.2, Math.PI, -0.04);
+  b.box('trim', ROOM_DOOR.x, -0.035, z1 + 1.2, ROOM_DOOR.half * 1.6, 0.01, walk - 0.2);
+  // the sides: benches on the sidewalk, lawns with trees, flower beds and hedges
+  for (const sx of [-1, 1]) {
+    const edge = sx * (x1 + walk);
+    bench(b, sx * (x1 + 1.2), 0.4, -sx * (Math.PI / 2), -0.04);
+    lamp(b, sx * (x1 + 1.5), -3.2, -0.04);
+    hedge(b, edge + sx * 0.4, 0, 0.5, z1 - z0 + walk * 2 - 1.2, -0.12);
+    flowerBed(b, sx * (x1 + walk + 2.4), -0.6, 0.8, rng, -0.12);
+    tree(b, sx * (x1 + walk + 2.2), 2.8, 1.25, rng, -0.12);
+    tree(b, sx * (x1 + walk + 4.4), 0.9, 1.4, rng, -0.12);
+    tree(b, sx * (x1 + walk + 2.0), -3.6, 1.15, rng, -0.12);
+    pine(b, sx * (x1 + walk + 5.2), -3.0, 1.5, -0.12);
+    pine(b, sx * (x1 + walk + 6.4), 3.6, 1.3, -0.12);
+    flowerBed(b, sx * (x1 + walk + 6.0), -0.8, 0.6, rng, -0.12);
+    tree(b, sx * (x1 + walk + 8.0), 1.4, 1.5, rng, -0.12);
+    pine(b, sx * (x1 + walk + 9.0), -2.4, 1.6, -0.12);
+    for (const x of [3, 7.5]) planter(b, sx * (x1 + walk + x), streetZ1 + 1.1, rng, -0.08);
+    lamp(b, sx * (x1 + walk + 5.2), streetZ0 - 0.7, -0.12);
+  }
+  // behind the back wall: a hedge and tree crowns showing over it
+  hedge(b, 0, z0 - walk - 0.5, x1 - x0 + walk * 2, 0.5, -0.12);
+  for (let i = 0; i < 7; i++)
+    tree(
+      b,
+      x0 - 1 + i * ((x1 - x0 + 2) / 6),
+      z0 - walk - 1.8 - (i % 2) * 0.8,
+      1.5 + (i % 3) * 0.15,
+      rng,
+      -0.12,
+    );
 }
 
 function plant(b: Builder, x: number, z: number, s: number): void {

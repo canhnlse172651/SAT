@@ -378,7 +378,12 @@ export function RestaurantPage() {
     void useStoryStore.getState().restartRun(SCRIPT);
   };
 
-  if (phase === 'loading' || phase === 'error' || (homeStatus !== 'ok' && homeStatus !== 'error'))
+  // a later refresh of the 017 home (xu) never takes the 3D room down: only the first load waits for it
+  if (
+    phase === 'loading' ||
+    phase === 'error' ||
+    (!home && homeStatus !== 'ok' && homeStatus !== 'error')
+  )
     return (
       <div className="conv story" data-screen="S31">
         <TopBar onBack={goMap} stage={stage} />
