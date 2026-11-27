@@ -1,5 +1,39 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-27 — 022 / 023 V26-59 (implementer): mỗi lần học 1 tình huống, màn index S29, trạng thái "Hôm nay", 1 nhiệm vụ = 1 tình huống
+
+- Status: 022 implementing (41/41 tasks), 023 implementing   Branch: develop
+- Owner decision (canh, 2026-11-27, `docs/steering/decisions.md` V26-59): V26-58 withdrawn; **spec and test-cases.md NOT
+  updated on the owner's instruction** («start code luôn k cần update spec»).
+- Done:
+  - 9c621f5 code of topics 2 – 8 back to before V26-58 (S29 lists situations, S30 plays one, the 21 scripts with their
+    own greeting / farewell); `visit.ts`, `VisitPage` & co. removed.
+  - 222a50c `@sat/shared` + API: Nhà hàng has 5 situations `nha-hang-c1…c5` (= the S31 stages, names / levels / roles
+    equal to `STORY_STAGES` by test); `GET /api/conversation/progress` adds `today` (last completion on today's VN
+    day); a completion records the 023 event `{ kind: 'situation', id }`. 023 pool: `restaurant-1` = situation 1 only;
+    `restaurant-2` (Khó, "Học 1 tình huống ở Nhà hàng" — c2 … c5), `street-1` (Vừa, HSK 1 – 2) and `street-2` (Khó,
+    HSK 3) draw one situation at the daily pick, stored as `<id>@<situation>`, named "Học tình huống «…» ở {chủ đề}",
+    "Đi tới" = that building (topic 8: "Sân bay"); all targets 1; picks stored earlier keep counting any situation
+    of their pool.
+  - 72d3d71 web: S29 = index (place picture, the HV's chibi left, the situations right with "Hôm nay: Đã hoàn thành /
+    Chưa học", "Lần tốt nhất: {b} lỗi", "Bắt đầu" / "Học lại", "Trạng thái "Hôm nay" được làm mới lúc 00:00 mỗi
+    ngày."); Nhà hàng's building opens its S29; a restaurant situation opens S31 `?tinh-huong=k` for that one stage
+    (room as the earlier stages leave it), saved through `POST /api/conversation/progress/nha-hang-c<k>`, "Tổng kết"
+    with "Học lại" / "Tình huống tiếp theo" / "Về Nhà hàng"; S31 without a known k → S29; old S30 links to a
+    restaurant situation → S31; map labels "Hôm nay {x}/{n}".
+- Evidence (this session): shared tests 1551 passed; routes 60 passed; typecheck 0; full `run test` 1905 passed,
+  1 failed = `packages/shared/src/api/session.test.ts` (another session's uncommitted change); `run test:e2e` 10
+  passed; lint errors only in untracked `combine-module-test/`, `.playwright-mcp/`. Walked on the hermetic server:
+  Nhà hàng S29 (1280 and 390 px) → "Trò chuyện với đầu bếp" in 3D → "Đã xong tình huống" → "Tổng kết" → "Về Nhà hàng"
+  → "Hôm nay đã hoàn thành 1/5", item "Hôm nay: Đã hoàn thành · Lần tốt nhất: 0 lỗi"; clock +24 h → 0/5, best kept;
+  missions drawn as `restaurant-2@nha-hang-c4`, `street-2@ngan-hang-buu-dien-2`; preset `street-1@khach-san-1`:
+  khach-san-2 does not count, khach-san-1 → "Hoàn thành"; S26 panel and labels "Hôm nay 2/3" / "Hôm nay 1/5".
+- Not done: spec.md / spec.html / test-cases.md of 022 and 023 still describe V26-58 and the old pool; the restaurant
+  "story" endpoints (`/api/conversation/story*`) are no longer called by the web app (left in place).
+- Next: bring spec 022 / 023 + test-cases.md in line with V26-59 (owner's call), then `/test-module 022` and
+  `/test-module 023` trong phiên mới.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation packages/shared/src/missions.test.ts apps/web/src/app/routes.test.tsx
+
 ## Handoff 2026-11-26 — /module 022 V26-58 (implementer): một cuộc hội thoại rẽ nhánh cho mỗi chủ đề 2 – 8
 
 - Status: 022 implementing, 41/41 tasks   Branch: develop
