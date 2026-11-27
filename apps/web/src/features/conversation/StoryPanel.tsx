@@ -4,15 +4,14 @@ import { Button, HanziText, Icon, PinyinText } from '../../components';
 import { Choices } from './Choices';
 import { CONV_TEXT } from './conversation-text';
 import type { SceneSettings } from './scene-settings';
-import { useProgressStore } from './progress-store';
 import { turnOf, useSceneStore } from './scene-store';
 import { useStoryStore } from './story-store';
 import { STORY_TEXT } from './story-text';
 
 /**
- * The bottom panel of S31 (022 AC-16.1, REQ-18): the situation's header, today's status / best run, context, "Tiếp theo"
- * and "Nói chuyện với {vai}" while it is awaited; "Đang đi tới {vai}…"; then "Lượt {i}/{n}", the prompt, the hint and the
- * 3 replies (each with its own "Nghe"); "Đã xong tình huống …" and "Xem tổng kết"; the unsaved line.
+ * The bottom panel of S31 (022 AC-16.1, REQ-18, REQ-19): the stage's header, context, "Tiếp theo" and "Nói chuyện với
+ * {vai}" while a stage is awaited; "Đang đi tới {vai}…"; in a stage "Lượt {i}/{n}", the prompt, the hint and the 3
+ * replies (each with its own "Nghe"); "Đã xong chặng …"; "Xem tổng kết" after stage 5; the unsaved line.
  */
 export function StoryPanel({
   meta,
@@ -34,22 +33,21 @@ export function StoryPanel({
   onReview: () => void;
 }) {
   const phase = useStoryStore((s) => s.phase);
+  const resumedAt = useStoryStore((s) => s.resumedAt);
   const notice = useStoryStore((s) => s.notice);
-  const save = useProgressStore((s) => s.save);
-  const best = useProgressStore((s) => s.best[meta.id]);
-  const today = useProgressStore((s) => s.today[meta.id] === true);
+  const save = useStoryStore((s) => s.save);
+  const progress = useStoryStore((s) => s.progress);
+  const done = useStoryStore((s) => s.done);
   const cursor = useSceneStore((s) => s.cursor);
   const sceneScript = useSceneStore((s) => s.script);
   const role = STORY_ROLES[meta.speaker].name;
   const meet = MEET_NAMES[meta.meet];
 
-  // AC-21.2: the focus on "Xem tổng kết" once the situation is over
+  // AC-21.2: the focus on "Nói chuyện với {vai}" once a stage is over and the next one is awaited, on "Xem tổng kết"
   useEffect(() => {
-    if (phase === 'finished')
-      document
-        .querySelector<HTMLButtonElement>('.story-panel__review')
-        ?.focus({ preventScroll: true });
-  }, [phase]);
+    const sel = phase === 'finished' ? '.story-panel__review' : phase === 'await' && done.length > 0 ? '.story-panel__talk' : null;
+    if (sel) document.querySelector<HTMLButtonElement>(sel)?.focus({ preventScroll: true });
+  }, [phase, done.length]);
 
   const head = (
     <p className="story-panel__head">
@@ -70,10 +68,13 @@ export function StoryPanel({
     return (
       <div className="story-panel story-panel--await">
         {notice && <p className="story-panel__notice">{notice}</p>}
-        {best !== undefined && (
+        {resumedAt === meta.n && (
+          <p className="story-panel__resume">{STORY_TEXT.resume(meta.n, meta.name)}</p>
+        )}
+        {meta.n === 1 && done.length === 0 && progress?.completed && progress.best !== null && (
           <p className="story-panel__best">
-            {today && <Icon name="check" size={16} />}
-            {today ? STORY_TEXT.doneToday(best) : STORY_TEXT.bestBefore(best)}
+            <Icon name="check" size={16} />
+            {STORY_TEXT.doneBefore(progress.best)}
           </p>
         )}
         {head}

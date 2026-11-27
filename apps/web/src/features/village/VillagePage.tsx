@@ -21,6 +21,8 @@ import { useGameStore } from '../game/game-store';
 import { useQuizStore } from '../quiz/quiz-store';
 import { topicPath } from '../conversation/conversation-text';
 import { useProgressStore } from '../conversation/progress-store';
+import { RESTAURANT_PATH } from '../conversation/story-text';
+import { useStoryStore } from '../conversation/story-store';
 import { LUCKY_PATH } from '../lucky/lucky-text';
 import { MissionsLayer } from '../missions/MissionsLayer';
 import { useMissionsStore } from '../missions/missions-store';
@@ -109,8 +111,10 @@ export function VillagePage() {
   useEffect(() => {
     void load();
     void loadPlaying();
-    // 022: the newest "Hôm nay {x}/{n}" of every topic building (Nhà hàng too)
+    // 022 AC-2.2, AC-2.5: the newest "{x}/3" of every topic building
     void useProgressStore.getState().load({ quiet: true });
+    // V26-55 AC-14.1: the restaurant's story label
+    void useStoryStore.getState().loadProgress();
     useVillageStore.setState({ loading: null });
   }, [load, loadPlaying]);
 
@@ -166,7 +170,7 @@ export function VillagePage() {
     }
     if (item.kind === 'topic' && item.topic) {
       setLastItem(item.id);
-      // 022 AC-2.3, AC-2.4: S29 at once — for Nhà hàng too, its situations open S31; V26-57 NFR-10: how it was reached
+      // 022 AC-2.3, AC-2.4: S29 at once — S31 for Nhà hàng (V26-55); V26-57 NFR-10: how it was reached
       const source =
         via === 'card'
           ? 'card'
@@ -175,7 +179,7 @@ export function VillagePage() {
             : item.id === 'airport' || item.id === 'station'
               ? item.id
               : 'map';
-      void navigate(topicPath(item.topic), {
+      void navigate(item.topic === 'nha-hang' ? RESTAURANT_PATH : topicPath(item.topic), {
         state: { fromMap: true, source },
       });
       return;

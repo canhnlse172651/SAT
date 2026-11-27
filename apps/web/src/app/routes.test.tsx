@@ -457,10 +457,10 @@ describe('022 routes: S29 topic, S30 scene', () => {
   });
 });
 
-describe('022 routes: S31 — one restaurant situation in the 3D room (owner 2026-11-27)', () => {
+describe('022 V26-55 routes: S31 restaurant story', () => {
   const byId = (id: string) => SCREENS.find((s) => s.id === id);
   const story = '/giai-tri/nha-hang';
-  const progress = { 'GET /api/conversation/progress': { body: { situations: [] } } };
+  const progress = { 'GET /api/conversation/story': { body: { completed: false, today: 0, best: null, run: null } } };
 
   it('[022:AC-1.1] SCREENS declares S31 in area selfStudy, outside the S30 pattern', () => {
     expect(byId('S31')).toMatchObject({
@@ -485,38 +485,20 @@ describe('022 routes: S31 — one restaurant situation in the 3D room (owner 202
     expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(story)}`);
   });
 
-  it('[022:AC-15.1] lets an HV open a situation of S31 with its title', async () => {
+  it('[022:AC-15.1] lets an HV open S31 with its title', async () => {
     stubFetch(progress);
-    const { router } = open(`${story}?tinh-huong=2`, hv);
+    const { router } = open(story, hv);
     expect(
       await screen.findByRole('heading', { level: 1, name: /^(?:S31 )?(?:Nhà hàng · 餐厅 cāntīng|Nhà hàng 3D)$/ }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(story);
   });
 
-  for (const bad of ['', '?tinh-huong=0', '?tinh-huong=6', '?tinh-huong=x']) {
-    it(`[022:AC-14.2] S31 without a known situation (${bad || 'none'}) opens the restaurant's S29`, async () => {
+  for (const old of ['/giai-tri/giao-tiep/nha-hang', '/giai-tri/giao-tiep/nha-hang/1', '/giai-tri/giao-tiep/nha-hang/3']) {
+    it(`[022:AC-14.2] opens S31 instead of the restaurant's old ${old}`, async () => {
       stubFetch(progress);
-      const { router } = open(`${story}${bad}`, hv);
-      await vi.waitFor(() =>
-        expect(router.state.location.pathname).toBe('/giai-tri/giao-tiep/nha-hang'),
-      );
+      const { router } = open(old, hv);
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe(story));
     });
   }
-
-  it("[022:AC-14.2] the restaurant's S29 is its index, not a redirect", async () => {
-    stubFetch(progress);
-    const { router } = open('/giai-tri/giao-tiep/nha-hang', hv);
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /^(?:S29 )?(?:Nhà hàng|Chủ đề giao tiếp)$/ }),
-    ).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/giai-tri/giao-tiep/nha-hang');
-  });
-
-  it("[022:AC-14.2] an S30 link to a restaurant situation opens it in S31", async () => {
-    stubFetch(progress);
-    const { router } = open('/giai-tri/giao-tiep/nha-hang/3', hv);
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe(story));
-    expect(router.state.location.search).toBe('?tinh-huong=3');
-  });
 });

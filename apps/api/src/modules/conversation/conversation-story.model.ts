@@ -22,9 +22,13 @@ export interface ConversationStoryDoc {
   completed: boolean;
   best: number | null;
   completions: number;
-  run: { id: string; stages: { n: number; mistakes: number }[] } | null;
+  /** `day` = the Vietnam day the run began; a run of an earlier day is not resumed (owner 2026-11-27). */
+  run: { id: string; day?: string; stages: { n: number; mistakes: number }[] } | null;
   /** The id of the last completed run: a resent last stage is answered, not refused. */
   lastRunId: string | null;
+  /** The different stages learnt on `todayDay` (Vietnam day): "Hôm nay {k}/5" and 023 "Hoàn thành chủ đề Nhà hàng". */
+  todayDay?: string | null;
+  todayStages?: number[];
   version: number;
   createdAt: Date;
   updatedAt: Date;
@@ -38,7 +42,11 @@ const stageSchema = new Schema(
   { _id: false },
 );
 const runSchema = new Schema(
-  { id: { type: String, required: true }, stages: { type: [stageSchema], default: [] } },
+  {
+    id: { type: String, required: true },
+    day: { type: String },
+    stages: { type: [stageSchema], default: [] },
+  },
   { _id: false },
 );
 
@@ -52,6 +60,8 @@ export const conversationStorySchema = new Schema<ConversationStoryDoc>(
     completions: { type: Number, required: true, default: 0, min: 0 },
     run: { type: runSchema, default: null },
     lastRunId: { type: String, default: null },
+    todayDay: { type: String, default: null },
+    todayStages: { type: [Number], default: [] },
     version: versionField,
   },
   { ...baseSchemaOptions, collection: 'conversation_story' },

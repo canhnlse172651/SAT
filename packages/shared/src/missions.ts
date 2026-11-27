@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BRIDGE_ANGLE, BRIDGE_DECK_HALF, BRIDGE_HALF_LENGTH, BRIDGE_MID, GAZEBO } from './city.js';
 import { CONV_TOPICS, type ConvSituation, convSituation, convTopicOf } from './conversation/catalogue.js';
+import { STORY_STAGE_COUNT } from './conversation/story.js';
 import type { CoinTxRow, WalletState } from './game.js';
 import { vnDayKey } from './game.js';
 
@@ -128,16 +129,6 @@ export const MISSIONS: readonly MissionDef[] = [
     RUNNER,
   ),
   def(
-    'restaurant-1',
-    'medium',
-    'Vào Nhà hàng và gọi món',
-    'Vào Nhà hàng ở Phố giao tiếp và học xong tình huống «Vào quán và gọi món».',
-    1,
-    'restaurant',
-    null,
-    RESTAURANT,
-  ),
-  def(
     'street-1',
     'medium',
     'Học 1 tình huống ở Phố giao tiếp',
@@ -168,11 +159,11 @@ export const MISSIONS: readonly MissionDef[] = [
     RUNNER,
   ),
   def(
-    'restaurant-2',
+    'restaurant',
     'hard',
-    'Học 1 tình huống ở Nhà hàng',
-    'Vào Nhà hàng ở Phố giao tiếp và học xong 1 tình huống (trừ «Vào quán và gọi món»). Học lại cũng được tính.',
-    1,
+    'Hoàn thành chủ đề Nhà hàng',
+    'Vào Nhà hàng ở Phố giao tiếp và học hết 5 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.',
+    STORY_STAGE_COUNT,
     'restaurant',
     null,
     RESTAURANT,
@@ -190,19 +181,22 @@ export const MISSIONS: readonly MissionDef[] = [
 ];
 export const MISSION_IDS = MISSIONS.map((m) => m.id);
 
-/* ---------- conversation missions: one situation each (owner decision 2026-11-27) ---------- */
+/**
+ * Restaurant missions of before 2026-11-27 ("Vào Nhà hàng và gọi món", "Hoàn thành 2 chặng ở Nhà hàng"): never drawn
+ * again, still shown, counted and claimed on the day they were drawn.
+ */
+const LEGACY_MISSIONS: readonly MissionDef[] = [
+  def('restaurant-1', 'medium', 'Vào Nhà hàng và gọi món', 'Vào Nhà hàng ở Phố giao tiếp và học xong 1 chặng của câu chuyện.', 1, 'restaurant', null, RESTAURANT),
+  def('restaurant-2', 'hard', 'Hoàn thành 2 chặng ở Nhà hàng', 'Học xong 2 chặng của câu chuyện Nhà hàng ở Phố giao tiếp.', 2, 'restaurant', null, RESTAURANT),
+];
 
-/** "Vào Nhà hàng và gọi món" always asks for this situation. */
-export const ORDER_SITUATION = 'nha-hang-c1';
+/* ---------- Phố giao tiếp missions: one situation each (owner decision 2026-11-27) ---------- */
 
 const street = (pick: (s: ConvSituation) => boolean): string[] =>
   CONV_TOPICS.filter((t) => !t.story).flatMap((t) => t.situations.filter(pick).map((s) => s.id));
 
 /** The situations a drawn mission may ask for: one of them, uniformly, is fixed in its id at the daily pick. */
 export const MISSION_SITUATIONS: Readonly<Record<string, readonly string[]>> = {
-  'restaurant-2': (CONV_TOPICS.find((t) => t.story)?.situations ?? [])
-    .map((s) => s.id)
-    .filter((id) => id !== ORDER_SITUATION),
   'street-1': street((s) => s.level <= 2),
   'street-2': street((s) => s.level === 3),
 };
@@ -219,9 +213,8 @@ const topicGoTo = (n: number): MissionGoTo => ({
  */
 export const missionDef = (id: string): MissionDef | undefined => {
   const [baseId, situationId] = id.split('@');
-  const base = MISSIONS.find((m) => m.id === baseId);
+  const base = MISSIONS.find((m) => m.id === baseId) ?? LEGACY_MISSIONS.find((m) => m.id === baseId);
   if (!base) return undefined;
-  if (base.id === 'restaurant-1') return { ...base, situation: ORDER_SITUATION };
   if (situationId === undefined) return base;
   const situation = convSituation(situationId);
   const topic = convTopicOf(situationId);
@@ -233,7 +226,7 @@ export const missionDef = (id: string): MissionDef | undefined => {
     situation: situationId,
     name: `Học tình huống «${situation.name}» ở ${topic.name}`,
     description: `Vào ${where}, chọn tình huống «${situation.name}» và học tới câu cuối. Học lại cũng được tính.`,
-    goTo: topic.story ? RESTAURANT : topicGoTo(topic.n),
+    goTo: topicGoTo(topic.n),
   };
 };
 
@@ -263,7 +256,7 @@ const allowed = (m: MissionDef, e: MissionEligibility) => m.needs === null || e[
 
 export type MissionCombo = readonly [string, string, string];
 
-/** Every (Dễ, Vừa, Khó) of 3 different activities whose missions are allowed — 31 / 20 / 6 (§7). */
+/** Every (Dễ, Vừa, Khó) of 3 different activities whose missions are allowed — 20 / 13 / 3 (one restaurant mission since 2026-11-27). */
 export function validCombos(e: MissionEligibility): MissionCombo[] {
   const of = (tier: MissionTier) => MISSIONS.filter((m) => m.tier === tier && allowed(m, e));
   const out: MissionCombo[] = [];
@@ -297,8 +290,10 @@ export function pickMissions(
 export type MissionEvent =
   | { kind: 'run'; answered: number; correct: number }
   | { kind: 'quizCorrect' }
-  /** 022: a situation reached its last line (S30, or one stage of the S31 room — `nha-hang-c<k>`). */
+  /** 022: a situation of topics 2 – 8 reached its last line (S30). */
   | { kind: 'situation'; id: string }
+  /** 022: stage `n` of the restaurant story (S31) was newly recorded. */
+  | { kind: 'stage'; n: number }
   | { kind: 'place'; place: MissionPlace }
   | { kind: 'tryOn'; itemId: string };
 
@@ -309,9 +304,11 @@ export interface MissionPick {
 }
 export interface MissionDayState {
   picks: MissionPick[];
-  /** Store items already counted today (§7 #3). */
+  /** Store items already counted today (§7 #3), and `stage:<n>` for the restaurant stages counted today. */
   tried: string[];
 }
+
+const stageKey = (n: number): string => `stage:${n}`;
 
 function gain(pickId: string, e: MissionEvent, tried: readonly string[]): number {
   const def = missionDef(pickId);
@@ -329,8 +326,13 @@ function gain(pickId: string, e: MissionEvent, tried: readonly string[]): number
     case 'run-10':
     case 'run-20':
       return e.kind === 'run' ? Math.max(0, e.correct) : 0;
-    // a pick stored before situations were drawn: any situation of its pool
+    // every stage of the restaurant story once a day: "Hoàn thành chủ đề Nhà hàng" = all 5 learnt today
+    case 'restaurant':
+      return e.kind === 'stage' && !tried.includes(stageKey(e.n)) ? 1 : 0;
+    case 'restaurant-1':
     case 'restaurant-2':
+      return e.kind === 'stage' ? 1 : 0;
+    // a pick stored before situations were drawn: any situation of its pool
     case 'street-1':
     case 'street-2':
       return e.kind === 'situation' && (MISSION_SITUATIONS[id] ?? []).includes(e.id) ? 1 : 0;
@@ -359,10 +361,10 @@ export function applyMissionEvent(
     if (progress >= d.target) completed.push(p.id);
     return { ...p, progress, completedAt: progress >= d.target ? at : p.completedAt };
   });
+  const key =
+    event.kind === 'tryOn' ? event.itemId : event.kind === 'stage' ? stageKey(event.n) : null;
   const tried =
-    event.kind === 'tryOn' && changed && !state.tried.includes(event.itemId)
-      ? [...state.tried, event.itemId]
-      : state.tried;
+    key !== null && changed && !state.tried.includes(key) ? [...state.tried, key] : state.tried;
   return changed ? { state: { picks, tried }, changed, completed } : { state, changed, completed };
 }
 

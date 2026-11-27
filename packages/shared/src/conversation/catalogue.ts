@@ -1,7 +1,6 @@
 /**
  * Module 022 — Giao tiếp hằng ngày: the fixed catalogue of 8 topics (spec §7 "Chủ đề và tình huống", verbatim; AC-11.1):
- * topics 2 – 8 have 3 situations each (S30); topic 1 "Nhà hàng" has 5, the stages of the 3D room S31 (`story.ts`), each
- * learnt on its own since the owner's decision of 2026-11-27 (one situation per session, chosen on S29). Pure
+ * topics 2 – 8 have 3 situations each; topic 1 "Nhà hàng" is the 5-stage story of S31 since V26-55 (`story.ts`). Pure
  * data, the same for every workspace; the scripts live in the topic files (`SCRIPTS`, `RESTAURANT_STORY_SCRIPT`).
  */
 
@@ -25,10 +24,9 @@ export interface ConvRole {
 }
 
 export interface ConvSituation {
-  /** `<topic>-<k>` (topics 2 – 8), `nha-hang-c<k>` for the restaurant's situations (= the S31 stages). */
+  /** `<topic>-<k>`, e.g. `nha-hang-1`. */
   id: string;
-  /** 1 – 3 (topics 2 – 8), 1 – 5 (Nhà hàng). */
-  k: number;
+  k: 1 | 2 | 3;
   name: string;
   hanzi: string;
   pinyin: string;
@@ -48,9 +46,9 @@ export interface ConvTopic {
   hanzi: string;
   pinyin: string;
   description: string;
-  /** The situations listed on S29, each learnt on its own: 3 (topics 2 – 8), 5 (Nhà hàng). */
+  /** 3 situations (topics 2 – 8); none for the story topic. */
   situations: readonly ConvSituation[];
-  /** Nhà hàng: its situations are played in the 3D dining room S31 (one stage each) instead of S30. */
+  /** V26-55: the topic is a continuous story on S31 (Nhà hàng) instead of 3 situations on S29 / S30. */
   story?: true;
 }
 
@@ -62,7 +60,6 @@ export const convRole = (name: string, hanzi: string, pinyin: string): ConvRole 
 const RECEPTION = convRole('Lễ tân', '前台', 'qiántái');
 const SHOP_STAFF = convRole('Nhân viên quán', '店员', 'diànyuán');
 const STAFF = (name: string) => convRole(name, '工作人员', 'gōngzuò rényuán');
-const WAITER = convRole('Phục vụ', '服务员', 'fúwùyuán');
 
 type Row = Omit<ConvSituation, 'id' | 'k'>;
 function topic(
@@ -72,68 +69,12 @@ function topic(
   hanzi: string,
   pinyin: string,
   description: string,
-  rows: readonly Row[],
-  story?: true,
+  rows: readonly [Row, Row, Row] | 'story',
 ): ConvTopic {
-  // Nhà hàng's ids name the S31 stage (`nha-hang-c<k>`), so they never meet rows stored before V26-55
-  const situations = rows.map((r, i) => ({
-    ...r,
-    id: story ? `${id}-c${i + 1}` : `${id}-${i + 1}`,
-    k: i + 1,
-  }));
-  return story
-    ? { id, n, name, hanzi, pinyin, description, situations, story }
-    : { id, n, name, hanzi, pinyin, description, situations };
+  if (rows === 'story') return { id, n, name, hanzi, pinyin, description, situations: [], story: true };
+  const situations = rows.map((r, i) => ({ ...r, id: `${id}-${i + 1}`, k: (i + 1) as 1 | 2 | 3 }));
+  return { id, n, name, hanzi, pinyin, description, situations };
 }
-
-/** Nhà hàng: the 5 stages of the S31 room (`story.ts` STORY_STAGES — names, levels and speakers kept equal by a test). */
-const RESTAURANT_ROWS: readonly Row[] = [
-  {
-    name: 'Vào quán và gọi món',
-    hanzi: '进门点菜',
-    pinyin: 'jìn mén diǎn cài',
-    level: 2,
-    you: 'Khách',
-    other: WAITER,
-    goal: 'Báo số người, xem thực đơn, gọi món và đồ uống.',
-  },
-  {
-    name: 'Gọi thêm và đổi món',
-    hanzi: '加菜和换菜',
-    pinyin: 'jiā cài hé huàn cài',
-    level: 3,
-    you: 'Khách',
-    other: WAITER,
-    goal: 'Báo món quá cay, xin đổi món, gọi thêm cơm và một đôi đũa.',
-  },
-  {
-    name: 'Trò chuyện với đầu bếp',
-    hanzi: '和厨师聊天',
-    pinyin: 'hé chúshī liáotiān',
-    level: 2,
-    you: 'Khách',
-    other: convRole('Đầu bếp', '厨师', 'chúshī'),
-    goal: 'Khen món ăn, nói mình mới tới lần đầu và mình là người Việt Nam.',
-  },
-  {
-    name: 'Thanh toán',
-    hanzi: '买单',
-    pinyin: 'mǎidān',
-    level: 2,
-    you: 'Khách',
-    other: convRole('Thu ngân', '收银员', 'shōuyínyuán'),
-    goal: 'Tính tiền ở quầy, hỏi tổng tiền và nhờ gói phần sủi cảo còn lại.',
-  },
-  {
-    name: 'Ra về',
-    hanzi: '离开餐厅',
-    pinyin: 'líkāi cāntīng',
-    level: 2,
-    you: 'Khách',
-    other: WAITER,
-    goal: 'Nhận hộp sủi cảo ở cửa, cảm ơn và chào phục vụ.',
-  },
-];
 
 export const CONV_TOPICS: readonly ConvTopic[] = [
   topic(
@@ -143,8 +84,7 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
     '餐厅',
     'cāntīng',
     'Vào quán, gọi món, đổi món, trò chuyện với đầu bếp, thanh toán và ra về.',
-    RESTAURANT_ROWS, // owner decision 2026-11-27: one situation (= one S31 stage) per session
-    true,
+    'story', // V26-55: the 5 stages of S31 (story.ts)
   ),
   topic(
     'khach-san',
@@ -406,11 +346,6 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
     ],
   ),
 ];
-
-/** The situations of the topic; `k` is 1-based. */
-export function convSituationOf(topicId: string, k: number): ConvSituation | undefined {
-  return convTopic(topicId)?.situations.find((s) => s.k === k);
-}
 
 export function convTopic(id: string): ConvTopic | undefined {
   return CONV_TOPICS.find((t) => t.id === id);

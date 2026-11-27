@@ -17,22 +17,10 @@ import {
 import { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
 
 describe('022 V26-55 restaurant story metadata (AC-11.1, AC-11.8, §7 "Câu chuyện Nhà hàng")', () => {
-  it('[022:AC-11.1] topic 1 "Nhà hàng" lists its 5 stages as situations, learnt one per session (owner 2026-11-27)', () => {
+  it('[022:AC-11.1] topic 1 "Nhà hàng" is a story without situations', () => {
     const t = convTopic('nha-hang');
     expect(t).toMatchObject({ name: 'Nhà hàng', hanzi: '餐厅', pinyin: 'cāntīng', story: true });
-    expect(
-      t?.situations.map((s) => [s.id, s.k, s.name, s.hanzi, s.pinyin, s.level, s.other.name]),
-    ).toEqual(
-      STORY_STAGES.map((st) => [
-        st.id,
-        st.n,
-        st.name,
-        st.hanzi,
-        st.pinyin,
-        st.level,
-        STORY_ROLES[st.speaker].name,
-      ]),
-    );
+    expect(t?.situations).toEqual([]);
     expect(t?.description).toBe(
       'Vào quán, gọi món, đổi món, trò chuyện với đầu bếp, thanh toán và ra về.',
     );
@@ -82,18 +70,22 @@ describe('022 V26-55 story progress (AC-14.1, AC-19.2 – AC-19.5)', () => {
     stages: Array.from({ length: n }, (_, i) => ({ n: i + 1, mistakes: 0 })),
   });
 
-  it('[022:AC-14.1] labels the restaurant building by the story state', () => {
-    expect(storyLabel(null)).toBe('Chưa học');
-    expect(storyLabel({ completed: false, best: null, run: null })).toBe('Chưa học');
-    expect(storyLabel({ completed: false, best: null, run: run(0) })).toBe('Chưa học');
-    expect(storyLabel({ completed: false, best: null, run: run(2) })).toBe('Đang học 2/5');
-    expect(storyLabel({ completed: true, best: 3, run: run(4) })).toBe('Đã hoàn thành');
+  it('[022:AC-14.1] labels the restaurant building with the stages learnt today (owner 2026-11-27)', () => {
+    expect(storyLabel(null)).toBe('Hôm nay 0/5');
+    expect(storyLabel({ completed: false, today: 0, best: null, run: null })).toBe('Hôm nay 0/5');
+    expect(storyLabel({ completed: false, today: 2, best: null, run: run(2) })).toBe('Hôm nay 2/5');
+    expect(storyLabel({ completed: true, today: 5, best: 3, run: null })).toBe('Hôm nay 5/5');
+    // completed on an earlier day: today's count only
+    expect(storyLabel({ completed: true, today: 0, best: 3, run: null })).toBe('Hôm nay 0/5');
   });
 
   it('parses the progress answer and validates the stage / restart requests', () => {
     expect(
-      convStoryProgressSchema.parse({ completed: true, best: 2, run: run(1) }).run?.stages,
+      convStoryProgressSchema.parse({ completed: true, today: 1, best: 2, run: run(1) }).run?.stages,
     ).toHaveLength(1);
+    expect(
+      convStoryProgressSchema.safeParse({ completed: true, today: 6, best: 2, run: null }).success,
+    ).toBe(false);
     const ok = { runId: run(0).id, stage: 3, mistakes: 4 };
     expect(convStoryStageRequestSchema.parse(ok)).toEqual(ok);
     for (const bad of [

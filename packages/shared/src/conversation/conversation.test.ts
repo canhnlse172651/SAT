@@ -60,9 +60,8 @@ describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
     expect(convSituation('ga-tau-san-bay-3')?.name).toBe('Tàu bị trễ');
     expect(convTopic('vu-tru')).toBeUndefined();
     expect(convSituation('khach-san-4')).toBeUndefined();
-    // the restaurant's situations are its S31 stages (`nha-hang-c<k>`); ids of before V26-55 stay unknown
+    // V26-55: the restaurant's old situations are gone (its story is S31)
     expect(convSituation('nha-hang-1')).toBeUndefined();
-    expect(convSituation('nha-hang-c2')?.name).toBe('Gọi thêm và đổi món');
   });
 });
 

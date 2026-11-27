@@ -1,6 +1,6 @@
 import { convTopic, drawableOf } from '@sat/shared';
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { Button, HanziText, Icon, PinyinText, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
@@ -11,16 +11,16 @@ import { useGameStore } from '../game/game-store';
 import { Figure2D } from '../village/Figure2D';
 import { focusSoon, topicItem } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
-import { CONV_TEXT, situationPath } from './conversation-text';
+import { CONV_TEXT, scenePath } from './conversation-text';
 import { type ConvEvent, logEvent } from './events';
 import { PlacePicture } from './places';
 import { todayCount, useProgressStore } from './progress-store';
+import { RESTAURANT_PATH } from './story-text';
 import './conversation.css';
 
 /**
- * S29 — the index of one topic of Phố giao tiếp (owner decision 2026-11-27): the place's picture behind, the HV's own
- * chibi on the left, the topic's situations on the right — each learnt on its own (S30, or the 3D room S31 for Nhà
- * hàng) — with today's status ("Hôm nay: Đã hoàn thành" / "Hôm nay: Chưa học", back to 0 at 00:00 Vietnam time) and the
+ * S29 — the index of one topic 2 – 8 of Phố giao tiếp (owner decision 2026-11-27): the place's picture behind, the HV's
+ * own chibi on the left, the topic's 3 situations on the right — each learnt on its own on S30 — with today's status ("Hôm nay: Đã hoàn thành" / "Hôm nay: Chưa học", back to 0 at 00:00 Vietnam time) and the
  * lifetime "Lần tốt nhất". Nothing is locked. "Quay lại" goes to S26 at this topic's door (AC-3.6, AC-2.5).
  */
 export function TopicPage() {
@@ -39,16 +39,17 @@ export function TopicPage() {
   const loadHome = useGameStore((s) => s.load);
   const title = useRef<HTMLHeadingElement>(null);
 
+  const index = !!topic && !topic.story;
   useEffect(() => {
-    if (topic) void load();
-  }, [topic, load]);
+    if (index) void load();
+  }, [index, load]);
   useEffect(() => {
-    if (topic && homeStatus === 'idle') void loadHome();
-  }, [topic, homeStatus, loadHome]);
+    if (index && homeStatus === 'idle') void loadHome();
+  }, [index, homeStatus, loadHome]);
   // V26-57 NFR-10: an S29 opening names its source — "Sân bay", "Ga tàu", a street building, the list, a card or a link
   const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
   useEffect(() => {
-    if (!topic) return;
+    if (!topic || topic.story) return;
     void logEvent({ type: 'topicOpen', situationId: topic.id, source });
     // once per topic opened, not on every state change
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -57,6 +58,8 @@ export function TopicPage() {
     if (status === 'ok') focusSoon(() => title.current);
   }, [status]);
 
+  // Nhà hàng is the continuous 3D story S31 (V26-55); its S29 link opens S31 (AC-14.2)
+  if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
   if (!topic) return <NotFoundPage />;
 
   const back = () => {
@@ -160,7 +163,7 @@ export function TopicPage() {
                       className="conv-item__go"
                       variant={done ? 'outline' : 'primary'}
                       aria-label={`${done ? CONV_TEXT.again : CONV_TEXT.start} ${s.name}`}
-                      onClick={() => void navigate(situationPath(topic.id, s.k))}
+                      onClick={() => void navigate(scenePath(topic.id, s.k))}
                     >
                       {done ? CONV_TEXT.again : CONV_TEXT.start}
                     </Button>

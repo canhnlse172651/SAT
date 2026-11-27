@@ -8,13 +8,14 @@ import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { useGameStore } from '../game/game-store';
 import { Choices } from './Choices';
-import { CONV_TEXT, scenePath, situationPath, topicPath } from './conversation-text';
+import { CONV_TEXT, scenePath, topicPath } from './conversation-text';
 import { Dialogue } from './Dialogue';
 import { logEvent, platformName } from './events';
 import { useProgressStore } from './progress-store';
 import { Review } from './Review';
 import { Scene2D } from './Scene2D';
 import { useSceneSettings } from './scene-settings';
+import { RESTAURANT_PATH } from './story-text';
 import { turnOf, useSceneStore } from './scene-store';
 import { loadMandarinVoice, stopSpeech } from './speech';
 import { useTurnPlayer } from './use-turn-player';
@@ -116,15 +117,8 @@ export function ScenePage() {
     useSceneStore.getState().say(CONV_TEXT.ended);
   }, [ended, situation, mistakes, complete, run]);
 
-  // Nhà hàng's situations are learnt in the 3D room S31 — this link opens that situation there
-  if (topic?.story)
-    return (
-      <Navigate
-        to={situation ? situationPath(topic.id, situation.k) : topicPath(topic.id)}
-        replace
-        state={location.state}
-      />
-    );
+  // V26-55: the restaurant is the S31 story; its old S30 links open S31 (AC-14.2)
+  if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
   if (!topic || !situation || !script) return <NotFoundPage />;
 
   const { i, n } = turnOf(script, cursor);

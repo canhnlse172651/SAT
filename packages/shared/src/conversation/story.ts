@@ -160,9 +160,14 @@ export const STORY_MAX_STAGE_MISTAKES = 12;
 
 const runId = z.uuid();
 
-/** `GET /api/conversation/story` — the caller's story progress (AC-19.4). */
+/**
+ * `GET /api/conversation/story` — the caller's story progress (AC-19.4). Since 2026-11-27 (owner) a run lives one
+ * Vietnam day: an open run of an earlier day is not resumed (the story starts again at stage 1), and `today` counts the
+ * different stages learnt today — the building's "Hôm nay {k}/5" and the mission "Hoàn thành chủ đề Nhà hàng".
+ */
 export const convStoryProgressSchema = z.object({
   completed: z.boolean(),
+  today: z.number().int().min(0).max(5),
   /** "Lần tốt nhất": fewest mistakes of all completed runs (AC-19.5). */
   best: z.number().int().min(0).nullable(),
   /** The open run and its finished stages, in order (AC-19.2). */
@@ -187,9 +192,7 @@ export const convStoryStageRequestSchema = z.strictObject({
 /** `POST /api/conversation/story/restart` — drop run `runId` ("Bắt đầu lại", AC-18.5). */
 export const convStoryRestartRequestSchema = z.strictObject({ runId });
 
-/** The label of the restaurant building on S26, its list item and 2D card (AC-14.1). */
+/** The label of the restaurant building on S26, its list item and 2D card: stages learnt today, 0 again at 00:00. */
 export function storyLabel(p: ConvStoryProgress | null): string {
-  if (p?.completed) return 'Đã hoàn thành';
-  const k = p?.run?.stages.length ?? 0;
-  return k > 0 ? `Đang học ${k}/${STORY_STAGE_COUNT}` : 'Chưa học';
+  return `Hôm nay ${p?.today ?? 0}/${STORY_STAGE_COUNT}`;
 }
