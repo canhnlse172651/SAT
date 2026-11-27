@@ -149,22 +149,8 @@ export function PlacePicture({ topic }: { topic: ConvTopicId }) {
   );
 }
 
-/** V26-58: roles that take over from the opener wear their own uniform, so the switch shows (AC-4.2). */
-const ROLE_UNIFORM: Readonly<Record<string, string>> = {
-  'Người bán hàng': 'pl-wood',
-  'Thu ngân': 'pl-red',
-  'Tài xế': 'pl-dark',
-  'Nhân viên ga': 'pl-red',
-  'Bác sĩ': 'pl-white',
-  'Dược sĩ': 'pl-green',
-  'Nhân viên bưu điện': 'pl-green',
-  'Nhân viên bán vé': 'pl-blue',
-  'Nhân viên sân bay': 'pl-blue',
-  'Nhân viên hướng dẫn': 'pl-wood',
-};
-
-/** The other side: a flat chibi in a uniform of its place (§7: waiter, receptionist, doctor …) or of its role. */
-export function OtherFigure({ topic, role }: { topic: ConvTopicId; role?: string }) {
+/** The other role of the situation: a flat chibi in a uniform of its place (§7: waiter, receptionist, doctor …). */
+export function OtherFigure({ topic }: { topic: ConvTopicId }) {
   const uniform: Record<ConvTopicId, string> = {
     'nha-hang': 'pl-red',
     'khach-san': 'pl-dark',
@@ -180,7 +166,7 @@ export function OtherFigure({ topic, role }: { topic: ConvTopicId; role?: string
       <ellipse cx="60" cy="172" rx="34" ry="6" className="pl-shadow" />
       <rect x="44" y="132" width="12" height="36" rx="5" className="pl-dark" />
       <rect x="64" y="132" width="12" height="36" rx="5" className="pl-dark" />
-      <rect x="34" y="92" width="52" height="48" rx="16" className={(role && ROLE_UNIFORM[role]) || uniform[topic]} />
+      <rect x="34" y="92" width="52" height="48" rx="16" className={uniform[topic]} />
       <rect x="54" y="92" width="12" height="18" className="pl-light" />
       <circle cx="60" cy="58" r="36" className="pl-skin" />
       <path d="M24 54 Q60 4 96 54 Q84 32 60 32 Q36 32 24 54Z" className="pl-hair" />

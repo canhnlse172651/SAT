@@ -11,7 +11,6 @@ export * from './catalogue.js';
 export * from './room.js';
 export * from './rules.js';
 export * from './story.js';
-export * from './visit.js';
 
 /** At most 2 mistakes per turn, at most 6 turns (AC-6.4, AC-11.2). */
 export const CONV_MAX_MISTAKES = 12;
@@ -53,11 +52,6 @@ export const convEventSchema = z.strictObject({
     'lowFps',
     // V26-57 (NFR-10): S29 opened — with how it was reached
     'topicOpen',
-    // V26-58 (NFR-10): a visit of S30 starts, a branch is picked, the HV says goodbye, the HV leaves the visit
-    'visitStart',
-    'branchPick',
-    'visitEnd',
-    'visitLeave',
   ]),
   situationId: z.string().max(40),
   turn: z.number().int().min(0).max(12).optional(),
@@ -68,20 +62,8 @@ export const convEventSchema = z.strictObject({
   view: z.enum(['3d', '2d']).optional(),
   mistakes: z.number().int().min(0).max(60).optional(),
   durationMs: z.number().int().min(0).max(86_400_000).optional(),
-  /**
-   * `topicOpen` / `visitStart` (V26-58): a tap on "Sân bay" / "Ga tàu" / a street building (`map`), the equivalent list,
-   * a 2D card, a link, "Học lại" (`again`) or an old situation link (`legacy`).
-   */
-  source: z
-    .enum(['airport', 'station', 'map', 'list', 'card', 'link', 'again', 'legacy'])
-    .optional(),
-  /** `branchPick` (V26-58): at the choice turn or a follow-up turn, and whether the branch was completed before. */
-  at: z.enum(['choice', 'more']).optional(),
-  done: z.boolean().optional(),
-  /** `visitEnd`: branches finished in the visit. */
-  branches: z.number().int().min(0).max(3).optional(),
-  /** `visitLeave`: where the HV was. */
-  part: z.enum(['opening', 'choice', 'branch', 'more', 'closing', 'end']).optional(),
+  /** `topicOpen`: a tap on "Sân bay" / "Ga tàu" / a street building (`map`), the equivalent list, a 2D card or a link. */
+  source: z.enum(['airport', 'station', 'map', 'list', 'card', 'link']).optional(),
 });
 
 /** One client event (S30 and, since V26-55, the S31 story). */

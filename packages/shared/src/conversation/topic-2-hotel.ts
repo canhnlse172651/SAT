@@ -1,7 +1,5 @@
 /** 022 topic 2 — Khách sạn 酒店 (spec §7 flows 2.1 – 2.3). */
-import { convRole } from './catalogue.js';
 import type { ConvScript } from './rules.js';
-import type { ConvVisit } from './visit.js';
 import { other, wrong, you, zh } from './script-kit.js';
 
 export const HOTEL: Record<string, ConvScript> = {
@@ -10,25 +8,29 @@ export const HOTEL: Record<string, ConvScript> = {
       'Bạn vừa tới một khách sạn ở Bắc Kinh vào buổi chiều. Bạn đã đặt phòng trên mạng với tên Lý Minh.',
     lines: [
       other(
-        '好的。请问您订房间了吗？',
-        'Hǎo de. Qǐngwèn nín dìng fángjiān le ma?',
-        'Vâng. Xin hỏi anh/chị đã đặt phòng chưa ạ?',
+        '您好！欢迎光临。请问有什么可以帮您？',
+        'Nín hǎo! Huānyíng guānglín. Qǐngwèn yǒu shénme kěyǐ bāng nín?',
+        'Xin chào! Chào mừng quý khách. Tôi có thể giúp gì cho anh/chị?',
       ),
       you(
-        zh('订了，我叫李明。', 'Dìng le, wǒ jiào Lǐ Míng.', 'Đặt rồi, tôi tên là Lý Minh.'),
+        zh(
+          '你好，我订了一个房间，我叫李明。',
+          'Nǐ hǎo, wǒ dìng le yí ge fángjiān, wǒ jiào Lǐ Míng.',
+          'Chào chị, tôi đã đặt một phòng, tôi tên là Lý Minh.',
+        ),
         wrong(
           'meaning',
-          '没有，我想买一个房间。',
-          'Méiyǒu, wǒ xiǎng mǎi yí ge fángjiān.',
-          'Chưa, tôi muốn mua một căn phòng.',
-          'Bạn đã đặt phòng trên mạng; và ở khách sạn người ta đặt phòng để ở, không mua phòng.',
+          '你好，我想买一个房间。',
+          'Nǐ hǎo, wǒ xiǎng mǎi yí ge fángjiān.',
+          'Chào chị, tôi muốn mua một căn phòng.',
+          'Ở khách sạn bạn đặt phòng để ở, không mua phòng. Hãy nói bạn đã đặt phòng và nói tên.',
         ),
         wrong(
           'context',
-          '我叫李明，你叫什么？',
-          'Wǒ jiào Lǐ Míng, nǐ jiào shénme?',
-          'Tôi tên Lý Minh, chị tên gì?',
-          'Lễ tân hỏi bạn đã đặt phòng chưa — hãy trả lời đã đặt và nói tên, không cần hỏi tên lễ tân.',
+          '你好，我叫李明，你叫什么？',
+          'Nǐ hǎo, wǒ jiào Lǐ Míng, nǐ jiào shénme?',
+          'Chào chị, tôi tên Lý Minh, chị tên gì?',
+          'Lễ tân hỏi bạn cần giúp gì — hãy nói bạn đã đặt phòng, không cần hỏi tên lễ tân.',
         ),
       ),
       other(
@@ -146,35 +148,38 @@ export const HOTEL: Record<string, ConvScript> = {
   },
 
   'khach-san-2': {
-    context:
-      'Tối hôm đó trong phòng của bạn rất nóng. Bạn xuống quầy lễ tân để báo phòng có vấn đề.',
+    context: 'Buổi tối trong phòng khách sạn rất nóng. Bạn gọi điện xuống quầy lễ tân.',
     lines: [
       other(
-        '对不起！请问您住哪个房间？',
-        'Duìbuqǐ! Qǐngwèn nín zhù nǎge fángjiān?',
-        'Xin lỗi anh/chị! Xin hỏi anh/chị ở phòng nào ạ?',
+        '您好，前台。请问有什么事？',
+        'Nín hǎo, qiántái. Qǐngwèn yǒu shénme shì?',
+        'Xin chào, quầy lễ tân đây ạ. Xin hỏi có việc gì ạ?',
       ),
       you(
-        zh('我是八一六房间的。', 'Wǒ shì bā yāo liù fángjiān de.', 'Tôi ở phòng 816.'),
+        zh(
+          '你好，我是八一六房间的。',
+          'Nǐ hǎo, wǒ shì bā yāo liù fángjiān de.',
+          'Chào chị, tôi ở phòng 816.',
+        ),
         wrong(
           'grammar',
-          '我是八一六。',
-          'Wǒ shì bā yāo liù.',
-          'Tôi là 816.',
+          '你好，我是八一六。',
+          'Nǐ hǎo, wǒ shì bā yāo liù.',
+          'Chào chị, tôi là 816.',
           'Bạn không "là" con số. Hãy nói bạn ở phòng nào: thêm 房间 … 的 sau số phòng.',
         ),
         wrong(
           'context',
-          '我想订房间。',
-          'Wǒ xiǎng dìng fángjiān.',
-          'Tôi muốn đặt phòng.',
-          'Bạn đang ở khách sạn rồi; hãy cho lễ tân biết số phòng của bạn.',
+          '你好，我想订房间。',
+          'Nǐ hǎo, wǒ xiǎng dìng fángjiān.',
+          'Chào chị, tôi muốn đặt phòng.',
+          'Bạn đã ở trong phòng rồi; hãy cho lễ tân biết số phòng của bạn trước.',
         ),
       ),
       other(
-        '好的。房间有什么问题？',
-        'Hǎo de. Fángjiān yǒu shénme wèntí?',
-        'Vâng. Phòng có vấn đề gì ạ?',
+        '您好，有什么问题吗？',
+        'Nín hǎo, yǒu shénme wèntí ma?',
+        'Chào anh/chị, có vấn đề gì ạ?',
       ),
       you(
         zh(
@@ -187,7 +192,7 @@ export const HOTEL: Record<string, ConvScript> = {
           '房间的空调太好了。',
           'Fángjiān de kōngtiáo tài hǎo le.',
           'Điều hòa trong phòng tốt quá.',
-          'Bạn xuống quầy vì điều hòa không chạy, không phải để khen.',
+          'Bạn gọi xuống vì điều hòa không chạy, không phải để khen.',
         ),
         wrong(
           'meaning',
@@ -305,29 +310,29 @@ export const HOTEL: Record<string, ConvScript> = {
   },
 
   'khach-san-3': {
-    context: 'Hai ngày sau, bạn xuống quầy để trả phòng. Chuyến bay của bạn lúc 6 giờ tối.',
+    context: 'Sáng nay là ngày cuối ở khách sạn. Chuyến bay của bạn lúc 6 giờ tối.',
     lines: [
-      other(
-        '好的。请问您住哪个房间？',
-        'Hǎo de. Qǐngwèn nín zhù nǎge fángjiān?',
-        'Vâng. Xin hỏi anh/chị ở phòng nào ạ?',
-      ),
       you(
-        zh('八一六房间。', 'Bā yāo liù fángjiān.', 'Phòng 816.'),
-        wrong(
-          'grammar',
-          '我是八一六。',
-          'Wǒ shì bā yāo liù.',
-          'Tôi là 816.',
-          'Bạn không "là" con số. Hãy nói số phòng: số + 房间.',
+        zh(
+          '你好，我要退房，八一六房间。',
+          'Nǐ hǎo, wǒ yào tuìfáng, bā yāo liù fángjiān.',
+          'Chào chị, tôi muốn trả phòng, phòng 816.',
         ),
         wrong(
-          'context',
-          '我想订一个房间。',
-          'Wǒ xiǎng dìng yí ge fángjiān.',
-          'Tôi muốn đặt một phòng.',
-          'Bạn đang trả phòng, không đặt phòng mới. Hãy nói số phòng của bạn.',
+          'meaning',
+          '你好，我要入住，八一六房间。',
+          'Nǐ hǎo, wǒ yào rùzhù, bā yāo liù fángjiān.',
+          'Chào chị, tôi muốn nhận phòng, phòng 816.',
+          '入住 là nhận phòng. Hôm nay bạn rời khách sạn nên cần dùng từ khác.',
         ),
+        wrong(
+          'polite',
+          '你好，我不住了，给我钱。',
+          'Nǐ hǎo, wǒ bú zhù le, gěi wǒ qián.',
+          'Chào chị, tôi không ở nữa, trả tiền cho tôi.',
+          'Bạn đã ở đủ ngày; đòi tiền cộc lốc như vậy vừa sai vừa thiếu lịch sự.',
+        ),
+        'Báo muốn trả phòng và nói số phòng.',
       ),
       other(
         '好的。请问您用了房间里的饮料吗？',
@@ -427,6 +432,23 @@ export const HOTEL: Record<string, ConvScript> = {
         'Méi wèntí, chūzūchē shí fēnzhōng yǐhòu dào ménkǒu.',
         'Không vấn đề gì, mười phút nữa taxi sẽ tới cửa.',
       ),
+      you(
+        zh('谢谢你，再见！', 'Xièxie nǐ, zàijiàn!', 'Cảm ơn chị, tạm biệt!'),
+        wrong(
+          'context',
+          '欢迎光临！',
+          'Huānyíng guānglín!',
+          'Chào mừng quý khách!',
+          'Đây là câu nhân viên chào khách tới. Bạn đang rời đi — hãy cảm ơn và chào tạm biệt.',
+        ),
+        wrong(
+          'context',
+          '我明天再来退房。',
+          'Wǒ míngtiān zài lái tuìfáng.',
+          'Mai tôi lại tới trả phòng.',
+          'Bạn đã trả phòng xong rồi; giờ chỉ cần cảm ơn và chào.',
+        ),
+      ),
     ],
     words: [
       zh('退房', 'tuìfáng', 'trả phòng'),
@@ -440,60 +462,4 @@ export const HOTEL: Record<string, ConvScript> = {
       zh('门口', 'ménkǒu', 'cửa ra vào'),
     ],
   },
-};
-
-/** V26-58: the conversation of the topic (§7 "Mở đầu cuộc hội thoại"); branch k = situation khach-san-k. */
-export const HOTEL_VISIT: ConvVisit = {
-  opener: convRole('Lễ tân', '前台', 'qiántái'),
-  you: 'Khách',
-  context: 'Bạn kéo vali vào sảnh khách sạn. Lễ tân ở quầy mỉm cười chào bạn.',
-  opening: [
-    zh(
-      '您好！欢迎光临。请问有什么可以帮您？',
-      'Nín hǎo! Huānyíng guānglín. Qǐngwèn yǒu shénme kěyǐ bāng nín?',
-      'Xin chào! Chào mừng quý khách. Xin hỏi tôi có thể giúp gì ạ?',
-    ),
-  ],
-  branches: [
-    {
-      choice: zh('我要办入住。', 'Wǒ yào bàn rùzhù.', 'Tôi muốn làm thủ tục nhận phòng.'),
-      again: zh('我还要办入住。', 'Wǒ hái yào bàn rùzhù.', 'Tôi còn muốn làm thủ tục nhận phòng.'),
-      transition: [],
-      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
-      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
-    },
-    {
-      choice: zh('我的房间有问题。', 'Wǒ de fángjiān yǒu wèntí.', 'Phòng của tôi có vấn đề.'),
-      again: zh(
-        '还有，我的房间有问题。',
-        'Hái yǒu, wǒ de fángjiān yǒu wèntí.',
-        'Còn nữa, phòng của tôi có vấn đề.',
-      ),
-      transition: [],
-      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
-      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
-    },
-    {
-      choice: zh('我想退房。', 'Wǒ xiǎng tuìfáng.', 'Tôi muốn trả phòng.'),
-      again: zh('我还想退房。', 'Wǒ hái xiǎng tuìfáng.', 'Tôi còn muốn trả phòng nữa.'),
-      transition: [],
-      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
-      closing: [
-        zh(
-          '不客气，欢迎下次再来！',
-          'Bú kèqi, huānyíng xià cì zài lái!',
-          'Không có gì, mong lần sau anh/chị lại tới!',
-        ),
-      ],
-    },
-  ],
-  leave: zh(
-    '没有了，谢谢。再见！',
-    'Méiyǒu le, xièxie. Zàijiàn!',
-    'Không còn gì nữa, cảm ơn. Tạm biệt!',
-  ),
-  words: [
-    zh('欢迎光临', 'huānyíng guānglín', 'chào mừng quý khách'),
-    zh('别的', 'biéde', 'khác, cái khác'),
-  ],
 };

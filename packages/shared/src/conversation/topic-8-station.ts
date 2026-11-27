@@ -1,12 +1,10 @@
 /** 022 topic 8 — Ga tàu & sân bay 火车站和机场 (spec §7 flows 8.1 – 8.3). */
-import { convRole } from './catalogue.js';
 import type { ConvScript } from './rules.js';
-import type { ConvVisit } from './visit.js';
 import { other, wrong, you, zh } from './script-kit.js';
 
 export const STATION: Record<string, ConvScript> = {
   'ga-tau-san-bay-1': {
-    context: 'Bạn muốn đi tàu tới Thượng Hải vào ngày mai.',
+    context: 'Bạn đang ở ga Bắc Kinh và muốn đi Thượng Hải vào ngày mai.',
     lines: [
       other('你好，去哪儿？', 'Nǐ hǎo, qù nǎr?', 'Chào bạn, đi đâu?'),
       you(
@@ -128,7 +126,7 @@ export const STATION: Record<string, ConvScript> = {
   },
 
   'ga-tau-san-bay-2': {
-    context: 'Bạn sắp bay về Hà Nội và tới quầy làm thủ tục của sân bay.',
+    context: 'Bạn tới quầy làm thủ tục ở sân bay Bắc Kinh để bay về Hà Nội.',
     lines: [
       other(
         '您好，请给我您的护照和机票。',
@@ -245,6 +243,7 @@ export const STATION: Record<string, ConvScript> = {
           'Đây là câu nhân viên chào khách; bạn hãy cảm ơn.',
         ),
       ),
+      other('不客气，一路平安！', "Bú kèqi, yílù píng'ān!", 'Không có gì, thượng lộ bình an!'),
     ],
     words: [
       zh('机票', 'jīpiào', 'vé máy bay'),
@@ -261,9 +260,30 @@ export const STATION: Record<string, ConvScript> = {
   },
 
   'ga-tau-san-bay-3': {
-    context:
-      'Đã quá giờ tàu chạy mà tàu đi Thượng Hải của bạn vẫn chưa tới. Bạn hỏi nhân viên ở cửa soát vé.',
+    context: 'Đã quá giờ tàu chạy mà tàu của bạn vẫn chưa tới ga. Bạn hỏi nhân viên ở cửa soát vé.',
     lines: [
+      you(
+        zh(
+          '你好，请问去上海的火车为什么还没来？',
+          'Nǐ hǎo, qǐngwèn qù Shànghǎi de huǒchē wèi shénme hái méi lái?',
+          'Chào chị, xin hỏi tàu đi Thượng Hải sao vẫn chưa tới?',
+        ),
+        wrong(
+          'context',
+          '你好，请问去上海的火车多少钱？',
+          'Nǐ hǎo, qǐngwèn qù Shànghǎi de huǒchē duōshao qián?',
+          'Chào chị, xin hỏi tàu đi Thượng Hải bao nhiêu tiền?',
+          'Bạn đã có vé rồi; điều bạn muốn biết là vì sao tàu chưa tới.',
+        ),
+        wrong(
+          'polite',
+          '喂！火车呢？快点儿！',
+          'Wèi! Huǒchē ne? Kuài diǎnr!',
+          'Này! Tàu đâu? Nhanh lên!',
+          'Gọi 喂 và giục như vậy là thiếu lịch sự với nhân viên; hãy chào và hỏi rõ.',
+        ),
+        'Hỏi nhân viên vì sao tàu chưa tới.',
+      ),
       other(
         '对不起，火车晚点了，要晚一个小时。',
         'Duìbuqǐ, huǒchē wǎndiǎn le, yào wǎn yí ge xiǎoshí.',
@@ -372,86 +392,4 @@ export const STATION: Record<string, ConvScript> = {
       zh('广播', 'guǎngbō', 'loa thông báo'),
     ],
   },
-};
-
-/** V26-58: the conversation of the topic (§7 "Mở đầu cuộc hội thoại"); branch k = situation ga-tau-san-bay-k. */
-export const STATION_VISIT: ConvVisit = {
-  opener: convRole('Nhân viên hướng dẫn', '工作人员', 'gōngzuò rényuán'),
-  you: 'Hành khách',
-  context: 'Bạn kéo vali vào sảnh và tới quầy hướng dẫn, nơi có bảng giờ tàu và giờ bay.',
-  opening: [
-    zh(
-      '您好！请问有什么可以帮您？',
-      'Nín hǎo! Qǐngwèn yǒu shénme kěyǐ bāng nín?',
-      'Xin chào! Xin hỏi tôi có thể giúp gì ạ?',
-    ),
-  ],
-  branches: [
-    {
-      choice: zh('我想买火车票。', 'Wǒ xiǎng mǎi huǒchēpiào.', 'Tôi muốn mua vé tàu.'),
-      again: zh('我还想买火车票。', 'Wǒ hái xiǎng mǎi huǒchēpiào.', 'Tôi còn muốn mua vé tàu.'),
-      transition: [
-        zh(
-          '买火车票请去售票处。',
-          'Mǎi huǒchēpiào qǐng qù shòupiàochù.',
-          'Mua vé tàu xin mời tới phòng bán vé.',
-        ),
-      ],
-      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
-      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
-    },
-    {
-      choice: zh(
-        '我要办登机手续。',
-        'Wǒ yào bàn dēngjī shǒuxù.',
-        'Tôi muốn làm thủ tục lên máy bay.',
-      ),
-      again: zh(
-        '我还要办登机手续。',
-        'Wǒ hái yào bàn dēngjī shǒuxù.',
-        'Tôi còn muốn làm thủ tục lên máy bay.',
-      ),
-      transition: [
-        zh(
-          '办登机手续请去那边的柜台。',
-          'Bàn dēngjī shǒuxù qǐng qù nàbian de guìtái.',
-          'Làm thủ tục lên máy bay xin mời tới quầy đằng kia.',
-        ),
-      ],
-      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
-      closing: [
-        zh('不客气，一路平安！', "Bú kèqi, yílù píng'ān!", 'Không có gì, chúc thượng lộ bình an!'),
-      ],
-    },
-    {
-      choice: zh(
-        '我的火车怎么还没来？',
-        'Wǒ de huǒchē zěnme hái méi lái?',
-        'Sao tàu của tôi vẫn chưa tới?',
-      ),
-      again: zh(
-        '还有，我的火车怎么还没来？',
-        'Hái yǒu, wǒ de huǒchē zěnme hái méi lái?',
-        'Còn nữa, sao tàu của tôi vẫn chưa tới?',
-      ),
-      transition: [
-        zh(
-          '您可以问站台的工作人员。',
-          'Nín kěyǐ wèn zhàntái de gōngzuò rényuán.',
-          'Anh/chị có thể hỏi nhân viên ở sân ga.',
-        ),
-      ],
-      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
-      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
-    },
-  ],
-  leave: zh(
-    '没有了，谢谢。再见！',
-    'Méiyǒu le, xièxie. Zàijiàn!',
-    'Không còn gì nữa, cảm ơn. Tạm biệt!',
-  ),
-  words: [
-    zh('一路平安', "yílù píng'ān", 'thượng lộ bình an'),
-    zh('别的', 'biéde', 'khác, cái khác'),
-  ],
 };

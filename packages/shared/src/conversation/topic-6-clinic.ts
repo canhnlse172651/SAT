@@ -1,13 +1,37 @@
 /** 022 topic 6 — Bệnh viện & nhà thuốc 医院和药店 (spec §7 flows 6.1 – 6.3). */
-import { convRole } from './catalogue.js';
 import type { ConvScript } from './rules.js';
-import type { ConvVisit } from './visit.js';
 import { other, wrong, you, zh } from './script-kit.js';
 
 export const CLINIC: Record<string, ConvScript> = {
   'benh-vien-1': {
-    context: 'Bạn bị đau họng hai ngày nay và muốn đặt lịch khám ở quầy hướng dẫn.',
+    context: 'Bạn bị đau họng hai ngày nay và gọi điện tới bệnh viện để đặt lịch khám.',
     lines: [
+      other(
+        '你好，这里是第一医院。',
+        'Nǐ hǎo, zhèlǐ shì Dì-yī Yīyuàn.',
+        'Xin chào, đây là Bệnh viện số 1.',
+      ),
+      you(
+        zh(
+          '你好，我想预约看病。',
+          'Nǐ hǎo, wǒ xiǎng yùyuē kàn bìng.',
+          'Chào chị, tôi muốn đặt lịch khám bệnh.',
+        ),
+        wrong(
+          'meaning',
+          '你好，我想预约吃饭。',
+          'Nǐ hǎo, wǒ xiǎng yùyuē chī fàn.',
+          'Chào chị, tôi muốn đặt chỗ ăn cơm.',
+          'Bạn gọi tới bệnh viện để khám bệnh, không phải đặt chỗ ăn.',
+        ),
+        wrong(
+          'meaning',
+          '你好，我是医生。',
+          'Nǐ hǎo, wǒ shì yīshēng.',
+          'Chào chị, tôi là bác sĩ.',
+          'Bạn là người muốn đi khám, không phải bác sĩ.',
+        ),
+      ),
       other('好的。您哪里不舒服？', 'Hǎo de. Nín nǎlǐ bù shūfu?', 'Vâng. Anh/chị khó chịu ở đâu?'),
       you(
         zh('我嗓子疼，两天了。', 'Wǒ sǎngzi téng, liǎng tiān le.', 'Tôi đau họng, hai ngày rồi.'),
@@ -110,7 +134,7 @@ export const CLINIC: Record<string, ConvScript> = {
   },
 
   'benh-vien-2': {
-    context: 'Bạn bị sốt và đau đầu, hôm nay vào phòng khám gặp bác sĩ.',
+    context: 'Bạn bị sốt và đau đầu, hôm nay tới phòng khám gặp bác sĩ.',
     lines: [
       other(
         '请坐。你哪儿不舒服？',
@@ -237,7 +261,7 @@ export const CLINIC: Record<string, ConvScript> = {
   },
 
   'benh-vien-3': {
-    context: 'Bạn bị cảm nhẹ và ho, tới nhà thuốc ở tầng một để mua thuốc.',
+    context: 'Bạn bị cảm nhẹ và ho, tới nhà thuốc gần nhà để mua thuốc.',
     lines: [
       other(
         '你好，要买什么药？',
@@ -350,59 +374,4 @@ export const CLINIC: Record<string, ConvScript> = {
       zh('片', 'piàn', 'viên (thuốc)'),
     ],
   },
-};
-
-/** V26-58: the conversation of the topic (§7 "Mở đầu cuộc hội thoại"); branch k = situation benh-vien-k. */
-export const CLINIC_VISIT: ConvVisit = {
-  opener: convRole('Nhân viên bệnh viện', '工作人员', 'gōngzuò rényuán'),
-  you: 'Người bệnh',
-  context: 'Bạn vào sảnh bệnh viện và tới quầy hướng dẫn ở tầng một; nhà thuốc ở ngay cạnh sảnh.',
-  opening: [
-    zh(
-      '您好！请问有什么可以帮您？',
-      'Nín hǎo! Qǐngwèn yǒu shénme kěyǐ bāng nín?',
-      'Xin chào! Xin hỏi tôi có thể giúp gì ạ?',
-    ),
-  ],
-  branches: [
-    {
-      choice: zh('我想预约看病。', 'Wǒ xiǎng yùyuē kàn bìng.', 'Tôi muốn đặt lịch khám.'),
-      again: zh('我还想预约看病。', 'Wǒ hái xiǎng yùyuē kàn bìng.', 'Tôi còn muốn đặt lịch khám.'),
-      transition: [],
-      more: zh('还有别的事吗？', 'Hái yǒu biéde shì ma?', 'Anh/chị còn việc gì nữa không ạ?'),
-      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
-    },
-    {
-      choice: zh(
-        '我不舒服，想看医生。',
-        'Wǒ bù shūfu, xiǎng kàn yīshēng.',
-        'Tôi thấy không khỏe, muốn gặp bác sĩ.',
-      ),
-      again: zh(
-        '还有，我不舒服，想看医生。',
-        'Hái yǒu, wǒ bù shūfu, xiǎng kàn yīshēng.',
-        'Còn nữa, tôi thấy không khỏe, muốn gặp bác sĩ.',
-      ),
-      transition: [
-        zh('医生在里边，请进。', 'Yīshēng zài lǐbian, qǐng jìn.', 'Bác sĩ ở bên trong, mời vào.'),
-      ],
-      more: zh('还有别的问题吗？', 'Hái yǒu biéde wèntí ma?', 'Còn vấn đề gì khác không?'),
-      closing: [
-        zh('不客气，多休息！', 'Bú kèqi, duō xiūxi!', 'Không có gì, nhớ nghỉ ngơi nhiều nhé!'),
-      ],
-    },
-    {
-      choice: zh('我想买药。', 'Wǒ xiǎng mǎi yào.', 'Tôi muốn mua thuốc.'),
-      again: zh('我还想买药。', 'Wǒ hái xiǎng mǎi yào.', 'Tôi còn muốn mua thuốc.'),
-      transition: [zh('药店在一楼。', 'Yàodiàn zài yī lóu.', 'Nhà thuốc ở tầng một.')],
-      more: zh('还要别的吗？', 'Hái yào biéde ma?', 'Bạn còn cần gì khác không?'),
-      closing: [zh('不客气，再见！', 'Bú kèqi, zàijiàn!', 'Không có gì, tạm biệt!')],
-    },
-  ],
-  leave: zh(
-    '没有了，谢谢。再见！',
-    'Méiyǒu le, xièxie. Zàijiàn!',
-    'Không còn gì nữa, cảm ơn. Tạm biệt!',
-  ),
-  words: [zh('别的', 'biéde', 'khác, cái khác')],
 };
