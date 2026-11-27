@@ -232,7 +232,6 @@ export function buildOutside(b: Builder): void {
   bench(b, -(x1 + 3.3), -2.0, Math.PI / 2, -0.04);
   bench(b, -(x1 + 3.3), 0.5, Math.PI / 2, -0.04);
   sign(-(x1 + 2.2), 1.9);
-  lamp(b, -(x1 + 6.4), -1.0, -0.04);
   // right: the restaurant's outdoor tables beside it, a sign, trees further out
   terrace(b, x1 + 1.9);
   sign(x1 + 1.3, 2.2);
