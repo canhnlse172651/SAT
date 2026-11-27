@@ -1,5 +1,30 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-27 — 022 / 023 V26-60 (implementer): Nhà hàng lại là câu chuyện 5 chặng, đếm chặng theo ngày, nhiệm vụ "Hoàn thành chủ đề Nhà hàng"
+
+- Status: 022 implementing (41/41 tasks), 023 implementing   Branch: develop
+- Owner decision (canh, 2026-11-27, `docs/steering/decisions.md` V26-60; spec / test-cases.md NOT updated on the owner's
+  instruction). Supersedes the restaurant part of V26-59 below; topics 2 – 8 keep the V26-59 index S29 + "Hôm nay".
+- Done (26b8ef2):
+  - Nhà hàng: web code of S31 back to V26-55 (map → S31 directly, 5 stages with interludes, saved per stage); its S29 /
+    S30 links → S31; catalogue: no restaurant situations again.
+  - Story progress: a run lives one Vietnam day (`run.day`; an open run of an earlier day is neither returned nor
+    resumed — a stage of it → 409, the story starts at stage 1; completion / "Lần tốt nhất" kept — assumption);
+    `todayDay` + `todayStages` = different stages learnt today → `GET /api/conversation/story` `today` (0 – 5) →
+    building label "Hôm nay {k}/5".
+  - 023: `restaurant-1` / `restaurant-2` replaced by `restaurant` "Hoàn thành chủ đề Nhà hàng" (Khó, +50 xu, target 5):
+    event `{ kind: 'stage', n }`, each stage once a day (`tried` keeps `stage:<n>`); pool 10, combinations 20 / 13 / 3;
+    `restaurant-1` / `restaurant-2` picks drawn earlier still resolve and count every stage.
+- Evidence (this session): full `run test` 1903 passed, 1 failed = `packages/shared/src/api/session.test.ts` (another
+  session's uncommitted change); typecheck 0; lint clean on the changed files; `run test:e2e` 10 passed. Hermetic
+  server: S31 "Chặng 1/5" from `/giai-tri/nha-hang`, stage 1 played in the UI → saved, story `today` 1, mission
+  `restaurant` 1/5; stage 1 resent → still 1; stages 2 – 4 → 4/5 "doing"; stage 5 → 5/5 "done", completed, best 3; S26
+  label "Hôm nay 5/5" (others "Hôm nay 0/3"); a run left at stage 2, clock +24 h → `today` 0, run null, stage 3 of it →
+  409, S31 opens at "Chặng 1/5".
+- Next: bring spec 022 / 023 + test-cases.md in line with V26-59 / V26-60 (owner's call), then `/test-module 022` and
+  `/test-module 023` trong phiên mới.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation packages/shared/src/missions.test.ts apps/web/src/app/routes.test.tsx
+
 ## Handoff 2026-11-27 — 022 / 023 V26-59 (implementer): mỗi lần học 1 tình huống, màn index S29, trạng thái "Hôm nay", 1 nhiệm vụ = 1 tình huống
 
 - Status: 022 implementing (41/41 tasks), 023 implementing   Branch: develop
