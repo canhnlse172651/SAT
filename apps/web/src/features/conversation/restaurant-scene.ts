@@ -58,7 +58,15 @@ import {
   materialFor,
   readPalette,
 } from '../village/city-art';
-import { NPC_FIGURES, WALL_H, buildRoom, dishGroups, propsFor, wallSigns } from './restaurant-art';
+import {
+  NPC_FIGURES,
+  WALL_H,
+  buildOutside,
+  buildRoom,
+  dishGroups,
+  propsFor,
+  wallSigns,
+} from './restaurant-art';
 
 export interface Anchor {
   /** Feet, px from the host's top-left. */
@@ -141,8 +149,7 @@ export function mountRestaurant(
   renderer.domElement.addEventListener('webglcontextlost', lost);
 
   const P = readPalette(host);
-  // only the dining room is drawn (owner 2026-11-27): around it a plain dark backdrop, like a lit stage
-  renderer.setClearColor(P.timber.clone().multiplyScalar(0.55));
+  renderer.setClearColor(P.roof5); // the streets around the restaurant (never visible past them)
   const textures = makeTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new Scene();
   scene.add(new HemisphereLight(P.wall5, P.wood, 1.6));
@@ -172,6 +179,7 @@ export function mountRestaurant(
   };
   const room = new Builder();
   buildRoom(room);
+  buildOutside(room);
   for (const m of room.meshes(material)) scene.add(m);
   const font = getComputedStyle(host).getPropertyValue('--font-han').trim() || 'sans-serif';
   const signs = wallSigns(font);
@@ -313,12 +321,12 @@ export function mountRestaurant(
     const maxX = Math.max(...pts.map((p) => p.x));
     const feet = Math.max(...pts.map((p) => p.z * sinE));
     const heads = Math.min(...pts.map((p) => p.z * sinE - HEAD * cosE));
-    // owner 2026-11-27: the stage fills the window and shows the whole room (a plain dark backdrop around it);
+    // owner 2026-11-27: the stage fills the window and shows the whole room (the sidewalk and streets around it fill the rest);
     // phones keep the chibis readable and follow the HV and the speaker. Screen y below the centre = (dz·sin − dy·cos)·s.
     const x0 = ROOM.x0 - 0.35;
     const x1 = ROOM.x1 + 0.35;
     const top = ROOM.z0 * sinE - WALL_H * cosE - 0.25; // just above the back wall
-    const bottom = ROOM.z1 * sinE + 0.35; // the low front wall
+    const bottom = ROOM.z1 * sinE + 0.6; // the low front wall and a strip of the sidewalk
     const fit = Math.min(width / (x1 - x0), height / (bottom - top));
     const sc = width < 600 ? Math.max(fit, 40) : fit;
     const axis = (want: number, lo: number, hi: number, half: number) =>

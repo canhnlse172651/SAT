@@ -26,7 +26,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from 'three';
-import { Builder } from '../village/city-art';
+import { Builder, bench, lamp } from '../village/city-art';
 
 export const WALL_H = 2.6;
 export const TABLE_TOP = 0.5;
@@ -183,6 +183,64 @@ export function buildRoom(b: Builder): void {
     [6.6, -0.8],
   ] as const)
     lantern(b, x, 2.0, z);
+}
+
+/**
+ * The city streets around the restaurant (owner 2026-11-27: S31 shows the whole room; the window around it is the
+ * sidewalk and the streets of the town, no greenery): a sidewalk round the building, a street on every side with lane
+ * markings and zebra crossings, the opposite sidewalks, lamps and benches. Decoration only — the walkable floor stays the
+ * room (`room.ts`).
+ */
+export function buildOutside(b: Builder): void {
+  const { x0, x1, z0, z1 } = ROOM;
+  const walk = 2.4; // sidewalk width
+  const road = 6; // street width
+  const sx0 = x0 - walk;
+  const sx1 = x1 + walk;
+  const sz0 = z0 - walk;
+  const sz1 = z1 + walk;
+  // the streets (everything around), the sidewalk of the block, its kerb
+  b.box('roof5@cobble', 0, -0.17, 0, 90, 0.1, 70, 0, 1);
+  b.box('stone@paving', 0, -0.09, (sz0 + sz1) / 2, sx1 - sx0, 0.1, sz1 - sz0, 0, 1);
+  for (const sx of [-1, 1])
+    b.box('stone', sx * (sx1 + 0.05), -0.08, (sz0 + sz1) / 2, 0.12, 0.08, sz1 - sz0 + 0.1);
+  for (const z of [sz0, sz1])
+    b.box('stone', 0, -0.08, z + (z > 0 ? 0.05 : -0.05), sx1 - sx0 + 0.2, 0.08, 0.12);
+  // the opposite sidewalks, across the street on each side
+  const far = walk + road;
+  for (const sx of [-1, 1]) b.box('stone@paving', sx * (x1 + far + 6), -0.09, 0, 12, 0.1, 70, 0, 1);
+  b.box('stone@paving', 0, -0.095, z1 + far + 6, 90, 0.1, 12, 0, 1);
+  b.box('stone@paving', 0, -0.095, z0 - far - 6, 90, 0.1, 12, 0, 1);
+  // lane markings: dashed centre lines
+  for (const sx of [-1, 1]) {
+    const cx = sx * (x1 + walk + road / 2);
+    for (let z = -30; z < 30; z += 2) b.box('frame', cx, -0.115, z, 0.12, 0.01, 1.1);
+  }
+  for (const zc of [z1 + walk + road / 2, z0 - walk - road / 2])
+    for (let x = -40; x < 40; x += 2)
+      if (Math.abs(x) > x1 + walk + road + 0.5 || Math.abs(x) < x1 + walk - 0.5)
+        b.box('frame', x, -0.115, zc, 1.1, 0.01, 0.12);
+  // zebra crossings: in front of the door and at the two front corners
+  const zebra = (cx: number, cz: number, along: 'x' | 'z', len: number) => {
+    for (let i = 0; i < 6; i++) {
+      const o = -1.25 + i * 0.5;
+      if (along === 'z') b.box('frame', cx + o, -0.112, cz, 0.28, 0.01, len);
+      else b.box('frame', cx, -0.112, cz + o, len, 0.01, 0.28);
+    }
+  };
+  zebra(ROOM_DOOR.x, z1 + walk + road / 2, 'z', road - 0.8);
+  for (const sx of [-1, 1]) zebra(sx * (x1 + walk + road / 2), z1 + 1.2, 'x', road - 0.8);
+  // street furniture on the sidewalks: lamps at the corners and along the sides, benches, the doormat path
+  for (const sx of [-1, 1]) {
+    lamp(b, sx * (x1 + 1.6), z1 + 1.6, -0.04);
+    lamp(b, sx * (x1 + 1.6), -2.6, -0.04);
+    lamp(b, sx * (x1 + 1.6), z0 - 1.4, -0.04);
+    bench(b, sx * (x1 + 1.2), 0.6, -sx * (Math.PI / 2), -0.04);
+    lamp(b, sx * (x1 + far + 0.8), 0, -0.04);
+    lamp(b, sx * (x1 + far + 0.8), -6, -0.04);
+  }
+  bench(b, -3.4, z1 + 1.2, Math.PI, -0.04);
+  b.box('trim', ROOM_DOOR.x, -0.035, z1 + 1.2, ROOM_DOOR.half * 1.6, 0.01, walk - 0.2);
 }
 
 function plant(b: Builder, x: number, z: number, s: number): void {
