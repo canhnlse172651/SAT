@@ -1,4 +1,4 @@
-import { convTopic, drawableOf } from '@sat/shared';
+import { convTopic, drawableOf, storyDef } from '@sat/shared';
 import { SCRIPTS } from '@sat/shared/conversation-scripts';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
@@ -119,6 +119,9 @@ export function ScenePage() {
 
   // V26-55: the restaurant is the S31 story; its old S30 links open S31 (AC-14.2)
   if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
+  // V26-61: a topic switched to the 3D story opens its S31 from old situation links (AC-27.2)
+  if (topic && storyDef(topic.id))
+    return <Navigate to={topicPath(topic.id)} replace state={location.state} />;
   if (!topic || !situation || !script) return <NotFoundPage />;
 
   const { i, n } = turnOf(script, cursor);

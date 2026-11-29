@@ -339,7 +339,12 @@ describe('019 routes: S26 "Giải trí", S27 "Sảnh chờ"', () => {
   const lobby = '/giai-tri/ai-la-trieu-phu';
 
   it('[019:AC-1.2] SCREENS declares S26 and S27 in area selfStudy', () => {
-    expect(byId('S26')).toMatchObject({ id: 'S26', name: 'Giải trí', path: '/giai-tri', area: 'selfStudy' });
+    expect(byId('S26')).toMatchObject({
+      id: 'S26',
+      name: 'Giải trí',
+      path: '/giai-tri',
+      area: 'selfStudy',
+    });
     expect(byId('S27')).toMatchObject({
       id: 'S27',
       name: 'Sảnh chờ',
@@ -413,8 +418,9 @@ describe('021 route: S28 "Cửa hàng số may mắn"', () => {
 
 describe('022 routes: S29 topic, S30 scene', () => {
   const byId = (id: string) => SCREENS.find((s) => s.id === id);
-  const topic = '/giai-tri/giao-tiep/khach-san';
-  const scene = '/giai-tri/giao-tiep/khach-san/1';
+  // a topic not switched to the 3D story yet keeps S29 / S30 (V26-61 REQ-27)
+  const topic = '/giai-tri/giao-tiep/ngan-hang-buu-dien';
+  const scene = '/giai-tri/giao-tiep/ngan-hang-buu-dien/1';
 
   it('[022:AC-1.1] SCREENS declares S29 and S30 in area selfStudy', () => {
     expect(byId('S29')).toMatchObject({
@@ -451,16 +457,30 @@ describe('022 routes: S29 topic, S30 scene', () => {
     stubFetch({ 'GET /api/conversation/progress': { body: { situations: [] } } });
     const { router } = open(topic, hv);
     expect(
-      await screen.findByRole('heading', { level: 1, name: /^(?:S29 )?(?:Khách sạn|Chủ đề giao tiếp)$/ }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /^(?:S29 )?(?:Ngân hàng & bưu điện|Chủ đề giao tiếp)$/,
+      }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(topic);
+  });
+
+  it('[022:AC-27.2] a switched topic (Khách sạn) opens its S31 at the S29 address and from its S30 links', async () => {
+    for (const path of ['/giai-tri/giao-tiep/khach-san', '/giai-tri/giao-tiep/khach-san/2']) {
+      const { router, unmount } = open(path, hv);
+      await vi.waitFor(() => expect(document.querySelector('[data-screen="S31"]')).not.toBeNull());
+      expect(router.state.location.pathname).toBe('/giai-tri/giao-tiep/khach-san');
+      unmount();
+    }
   });
 });
 
 describe('022 V26-55 routes: S31 restaurant story', () => {
   const byId = (id: string) => SCREENS.find((s) => s.id === id);
   const story = '/giai-tri/nha-hang';
-  const progress = { 'GET /api/conversation/story': { body: { completed: false, today: 0, best: null, run: null } } };
+  const progress = {
+    'GET /api/conversation/story': { body: { completed: false, today: 0, best: null, run: null } },
+  };
 
   it('[022:AC-1.1] SCREENS declares S31 in area selfStudy, outside the S30 pattern', () => {
     expect(byId('S31')).toMatchObject({
@@ -489,12 +509,19 @@ describe('022 V26-55 routes: S31 restaurant story', () => {
     stubFetch(progress);
     const { router } = open(story, hv);
     expect(
-      await screen.findByRole('heading', { level: 1, name: /^(?:S31 )?(?:Nhà hàng · 餐厅 cāntīng|Nhà hàng 3D)$/ }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /^(?:S31 )?(?:Nhà hàng · 餐厅 cāntīng|Nhà hàng 3D)$/,
+      }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(story);
   });
 
-  for (const old of ['/giai-tri/giao-tiep/nha-hang', '/giai-tri/giao-tiep/nha-hang/1', '/giai-tri/giao-tiep/nha-hang/3']) {
+  for (const old of [
+    '/giai-tri/giao-tiep/nha-hang',
+    '/giai-tri/giao-tiep/nha-hang/1',
+    '/giai-tri/giao-tiep/nha-hang/3',
+  ]) {
     it(`[022:AC-14.2] opens S31 instead of the restaurant's old ${old}`, async () => {
       stubFetch(progress);
       const { router } = open(old, hv);

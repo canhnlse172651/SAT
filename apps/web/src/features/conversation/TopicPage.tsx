@@ -1,4 +1,4 @@
-import { convTopic, drawableOf } from '@sat/shared';
+import { convTopic, drawableOf, storyDef } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { Button, HanziText, Icon, PinyinText, Skeleton } from '../../components';
@@ -15,6 +15,7 @@ import { CONV_TEXT, scenePath } from './conversation-text';
 import { type ConvEvent, logEvent } from './events';
 import { PlacePicture } from './places';
 import { todayCount, useProgressStore } from './progress-store';
+import { StoryPage } from './StoryPage';
 import { RESTAURANT_PATH } from './story-text';
 import './conversation.css';
 
@@ -39,7 +40,9 @@ export function TopicPage() {
   const loadHome = useGameStore((s) => s.load);
   const title = useRef<HTMLHeadingElement>(null);
 
-  const index = !!topic && !topic.story;
+  // a topic switched to the 3D story (V26-61, REQ-27) is played on S31 at this address; the restaurant keeps its own
+  const story = !!topic && !topic.story && !!storyDef(topic.id);
+  const index = !!topic && !topic.story && !story;
   useEffect(() => {
     if (index) void load();
   }, [index, load]);
@@ -49,7 +52,7 @@ export function TopicPage() {
   // V26-57 NFR-10: an S29 opening names its source — "Sân bay", "Ga tàu", a street building, the list, a card or a link
   const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
   useEffect(() => {
-    if (!topic || topic.story) return;
+    if (!topic || topic.story || story) return;
     void logEvent({ type: 'topicOpen', situationId: topic.id, source });
     // once per topic opened, not on every state change
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,6 +63,7 @@ export function TopicPage() {
 
   // Nhà hàng is the continuous 3D story S31 (V26-55); its S29 link opens S31 (AC-14.2)
   if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
+  if (topic && story) return <StoryPage topic={topic.id} />;
   if (!topic) return <NotFoundPage />;
 
   const back = () => {
