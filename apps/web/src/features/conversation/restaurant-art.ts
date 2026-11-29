@@ -234,7 +234,7 @@ export function buildOutside(b: Builder): void {
   bench(b, -(x1 + 3.3), 0.5, Math.PI / 2, -0.04);
   sign(-(x1 + 2.2), 1.9);
   // right: the restaurant's outdoor tables beside it, a sign, trees further out
-  // right: a bus stop at the kerb of the street beyond the sidewalk, people waiting there (BUS_WAITERS)
+  // right: a bus stop at the kerb of the street beyond the sidewalk, someone waiting beside it (BUS_WAITERS)
   busStop(b);
   // planters beside the door
   planter(b, x0 + 2.5, z1 + 0.8, rng, -0.04);
@@ -250,25 +250,13 @@ export function buildOutside(b: Builder): void {
 const BUS_KERB = ROOM.x1 + 2.7; // the kerb between the right sidewalk and the street
 const SHELTER = { x: ROOM.x1 + 1.5, z: 0.2, len: 3.6, depth: 1.0, h: 2.4 } as const;
 
-/** People waiting at the bus stop on the right (decoration, drawn by the scene): standing, looking up the street. */
+/** The person waiting beside the bus shelter on the right (decoration, drawn by the scene), looking up the street. */
 export const BUS_WAITERS: readonly {
   x: number;
   z: number;
   heading: number;
   figure: DrawableFigure;
 }[] = [
-  {
-    x: BUS_KERB - 0.35,
-    z: SHELTER.z - 0.9,
-    heading: Math.PI * 0.8,
-    figure: figure('female', 'tan', 'long', 'black', 'jacket', 'pants', 'boots'),
-  },
-  {
-    x: BUS_KERB - 0.4,
-    z: SHELTER.z + 1.0,
-    heading: Math.PI * 0.75,
-    figure: figure('male', 'golden', 'side', 'brown', 'hoodie', 'pants', 'sneakers', 'glasses'),
-  },
   {
     x: SHELTER.x - 0.2,
     z: SHELTER.z + 3.1,
