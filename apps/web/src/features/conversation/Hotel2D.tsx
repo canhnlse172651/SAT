@@ -1,12 +1,11 @@
 import {
   type DrawableFigure,
-  HOTEL_ARMCHAIR,
   HOTEL_BOX,
   HOTEL_CHARACTERS,
   HOTEL_DESK,
   HOTEL_DOOR,
   HOTEL_LIFTS,
-  HOTEL_SOFA,
+  HOTEL_SETTEES,
   HOTEL_TABLE,
   HOTEL_TROLLEY,
   type HotelState,
@@ -59,6 +58,8 @@ const UNIFORM: Readonly<Record<string, string>> = {
   reception: 'pl-dark',
   bellboy: 'pl-red',
   guest1: 'pl-blue',
+  guest2: 'pl-green',
+  guest3: 'pl-wood',
   housekeeper: 'pl-light',
 };
 
@@ -97,11 +98,20 @@ function Lobby() {
     <>
       <rect x="0" y="0" width={VW} height={TOP + 20} className="pl-wall" />
       <rect x="0" y={TOP} width={VW} height={VH - TOP} className="pl-light" />
+      {/* the red carpet from the door to the foot of the desk */}
       <rect
         x={sx(HOTEL_DOOR.x - 0.65)}
-        y={sy(-1.5)}
+        y={sy(-2.65)}
         width={len(1.3)}
-        height={VH - sy(-1.5)}
+        height={VH - sy(-2.65)}
+        className="pl-red"
+        opacity="0.55"
+      />
+      <rect
+        x={sx(-5.6)}
+        y={sy(-2.65)}
+        width={len(6.25)}
+        height={1.3 * DEPTH}
         className="pl-red"
         opacity="0.55"
       />
@@ -126,9 +136,11 @@ function Lobby() {
         />
       ))}
       {rect(HOTEL_DESK, 'pl-wood', 40)}
+      {/* the guests' table between two settees */}
+      {HOTEL_SETTEES.map((st) => (
+        <g key={st.z0}>{rect(st, 'pl-white', 30)}</g>
+      ))}
       {rect(HOTEL_TABLE, 'pl-wood-dark')}
-      {rect(HOTEL_SOFA, 'pl-blue', 30)}
-      {rect(HOTEL_ARMCHAIR, 'pl-blue', 30)}
       {rect(HOTEL_TROLLEY, 'pl-wood', 50)}
       <rect
         x={sx(HOTEL_DOOR.x - HOTEL_DOOR.half)}

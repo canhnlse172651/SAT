@@ -1,18 +1,17 @@
 /**
  * 022 V26-61 — the hotel lobby of topic 2's story in 3D (spec §7 "Nơi chốn 3D của chủ đề" #2): marble floor with a red
  * runner from the glass door to the desk, the long reception desk with the "前台" sign, two lift doors with lit
- * indicators, a sofa corner (sofa, low table, armchair), a luggage trolley, a chandelier and plants; outside, the
+ * indicators, a guests' table (two settees, a round table) with guests waiting to check in, a luggage trolley, a chandelier and plants; outside, the
  * sidewalk with the entrance canopy, potted plants and street lamps. The plan is `room-hotel.ts`; no model files (NFR-11).
  */
 import {
   type DrawableFigure,
-  HOTEL_ARMCHAIR,
   HOTEL_BOX,
   HOTEL_DESK,
   HOTEL_DOOR,
   HOTEL_LIFTS,
   HOTEL_PLANTS,
-  HOTEL_SOFA,
+  HOTEL_SETTEES,
   HOTEL_TABLE,
   HOTEL_TROLLEY,
   type HotelCharacter,
@@ -72,6 +71,8 @@ export const HOTEL_FIGURES: Readonly<Record<Exclude<HotelCharacter, 'you'>, Draw
   reception: figure('female', 'light', 'bun', 'black', 'vest', 'skirt', 'leather'),
   bellboy: figure('male', 'tan', 'side', 'black', 'jacket', 'pants', 'leather'),
   guest1: figure('male', 'golden', 'spiky', 'brown', 'sweater', 'pants', 'sneakers', 'glasses'),
+  guest2: figure('female', 'light', 'long', 'brown', 'hoodie', 'pants', 'sneakers'),
+  guest3: figure('female', 'tan', 'twin', 'black', 'tee', 'flare', 'boots'),
   housekeeper: figure('female', 'rosy', 'bob', 'black', 'shirt', 'skirt', 'sneakers'),
   // the callers of stages 3 – 4 are not drawn (PlaceArt.hidden); a figure is still required by the type
   receptionPhone: figure('female', 'light', 'bun', 'black', 'vest', 'skirt', 'leather'),
@@ -93,10 +94,14 @@ export function buildLobby(b: Builder): void {
   const H = HOTEL_WALL_H;
   // marble floor, the red runner from the door to the desk, a rug under the sofa corner
   b.box('frame@tiles', 0, -0.05, 0, w, 0.1, d, 0, 1);
-  b.box('brand', HOTEL_DOOR.x, 0.004, 1.7, 1.3, 0.01, 6.4);
-  b.box('brand', -2.3, 0.005, -1.3, 3.6, 0.01, 1.3);
-  b.box('gold', 5.4, 0.004, 2.2, 5.4, 0.01, 3.4);
-  b.box('navy', 5.4, 0.006, 2.2, 5.1, 0.01, 3.1);
+  // the red carpet from the door to the foot of the reception desk (owner 2026-11-29: it reaches the desk)
+  b.box('brand', HOTEL_DOOR.x, 0.004, 1.3, 1.3, 0.01, 6.6);
+  b.box('brand', -2.47, 0.005, -2.0, 6.25, 0.01, 1.3);
+  for (const s of [-1, 1]) b.box('gold', -2.47, 0.006, -2.0 + s * 0.62, 6.25, 0.01, 0.05);
+  for (const s of [-1, 1]) b.box('gold', HOTEL_DOOR.x + s * 0.62, 0.006, 1.66, 0.05, 0.01, 5.9);
+  // the rug under the guests' table
+  b.box('gold', 5.2, 0.004, 1.8, 3.4, 0.01, 3.8);
+  b.box('court', 5.2, 0.006, 1.8, 3.2, 0.01, 3.6);
   // walls: back and sides full height, a low front wall with the glass door
   b.box('wall6', 0, H / 2, z0 - 0.1, w + 0.4, H, 0.2);
   for (const s of [-1, 1]) b.box('wall1', s * (x1 + 0.1), H / 2, 0, 0.2, H, d + 0.4);
@@ -133,41 +138,38 @@ export function buildLobby(b: Builder): void {
     b.box('flat:lamp', lx, 2.32, z0 + 0.09, 0.5, 0.12, 0.02);
     b.box('gold', lx + 0.95, 1.2, z0 + 0.06, 0.1, 0.2, 0.04);
   }
-  // the sofa corner: a three-seat sofa facing the low table, an armchair, a lamp
-  const sf = HOTEL_SOFA;
-  const sx = (sf.x0 + sf.x1) / 2;
-  b.box('navy', sx, 0.22, (sf.z0 + sf.z1) / 2, sf.x1 - sf.x0, 0.44, sf.z1 - sf.z0);
-  b.box('navy', sx, 0.62, sf.z1 - 0.12, sf.x1 - sf.x0, 0.5, 0.24);
-  for (const s of [-1, 1])
-    b.box(
-      'navy',
-      sx + s * ((sf.x1 - sf.x0) / 2 - 0.1),
-      0.5,
-      (sf.z0 + sf.z1) / 2,
-      0.2,
-      0.36,
-      sf.z1 - sf.z0,
-    );
-  for (let i = 0; i < 3; i++)
-    b.box('primary', sf.x0 + 0.5 + i * 1.0, 0.47, (sf.z0 + sf.z1) / 2 - 0.05, 0.9, 0.08, 0.55);
+  // the guests' table (owner 2026-11-29): a round wooden table between two cream settees, tea cups and flowers on it,
+  // the suitcases of the guests waiting to check in beside them
   const t = HOTEL_TABLE;
-  b.box('timber', (t.x0 + t.x1) / 2, 0.38, (t.z0 + t.z1) / 2, t.x1 - t.x0, 0.06, t.z1 - t.z0);
-  for (const s of [-1, 1])
-    for (const u of [-1, 1])
-      b.box(
-        'post',
-        (t.x0 + t.x1) / 2 + s * 0.7,
-        0.18,
-        (t.z0 + t.z1) / 2 + u * 0.22,
-        0.05,
-        0.36,
-        0.05,
-      );
-  b.cyl('frame', (t.x0 + t.x1) / 2 + 0.3, 0.41, (t.z0 + t.z1) / 2, 0.08, 0.12, 12);
-  b.box('brand', (t.x0 + t.x1) / 2 - 0.35, 0.42, (t.z0 + t.z1) / 2, 0.36, 0.04, 0.26);
-  const a = HOTEL_ARMCHAIR;
-  b.box('navy', (a.x0 + a.x1) / 2, 0.24, (a.z0 + a.z1) / 2, a.x1 - a.x0, 0.48, a.z1 - a.z0);
-  b.box('navy', a.x1 - 0.12, 0.64, (a.z0 + a.z1) / 2, 0.24, 0.5, a.z1 - a.z0);
+  const tcx = (t.x0 + t.x1) / 2;
+  const tcz = (t.z0 + t.z1) / 2;
+  b.cyl('post', tcx, 0, tcz, 0.12, 0.4, 10);
+  b.cyl('timber', tcx, 0.38, tcz, 0.7, 0.06, 24);
+  for (const [dx, dz] of [
+    [-0.3, -0.15],
+    [0.3, -0.15],
+    [0, 0.25],
+  ] as const)
+    b.cyl('frame', tcx + dx, 0.44, tcz + dz, 0.07, 0.07, 10);
+  b.cyl('glass', tcx + 0.05, 0.44, tcz - 0.05, 0.08, 0.22, 10);
+  b.sphere('flower1', tcx + 0.05, 0.72, tcz - 0.05, 0.12);
+  b.sphere('flower2', tcx + 0.15, 0.68, tcz + 0.02, 0.08);
+  for (const st of HOTEL_SETTEES) {
+    const sx = (st.x0 + st.x1) / 2;
+    const sz = (st.z0 + st.z1) / 2;
+    const sw = st.x1 - st.x0;
+    const sd = st.z1 - st.z0;
+    const back = sz < tcz ? st.z0 + 0.1 : st.z1 - 0.1; // the back away from the table
+    b.box('wood', sx, 0.14, sz, sw, 0.28, sd);
+    b.box('awning2', sx, 0.32, sz, sw - 0.12, 0.1, sd - 0.06);
+    b.box('wood', sx, 0.55, back, sw, 0.5, 0.16);
+    b.box('awning2', sx, 0.58, back + (sz < tcz ? 0.1 : -0.1), sw - 0.2, 0.36, 0.06);
+    for (const s of [-1, 1]) b.box('wood', sx + s * (sw / 2 - 0.08), 0.42, sz, 0.16, 0.28, sd);
+  }
+  b.box('primary', 3.55, 0.36, 3.0, 0.3, 0.72, 0.5);
+  b.box('post', 3.55, 0.78, 3.0, 0.06, 0.12, 0.2);
+  b.box('brand', 6.85, 0.32, 0.6, 0.3, 0.64, 0.46);
+  b.box('post', 6.85, 0.7, 0.6, 0.06, 0.12, 0.2);
   b.cyl('gold', 8.4, 0, 3.1, 0.12, 1.5, 10);
   b.cyl('awning2', 8.4, 1.5, 3.1, 0.32, 0.36, 16, 0.7);
   // the luggage trolley: base, gold frame and hanging rail, two suitcases on it

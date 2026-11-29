@@ -2,7 +2,7 @@
  * Module 022 V26-61 / V26-62 — the hotel of topic 2's story: two areas of one place (spec §7 "Nơi chốn 3D của chủ đề" #2,
  * owner 2026-11-29 V26-62).
  * - The lobby (18 × 10): the glass door in the front wall, the long reception desk "前台" on the left of the back wall, two
- *   lift doors on the right, a sofa corner and a luggage trolley; the receptionist behind the desk, a guest on the sofa and
+ *   lift doors on the right, the guests' table and a luggage trolley; the receptionist behind the desk, guests waiting at the table and
  *   a bellboy by the trolley. Stages 1 (check in) and 5 (check out) are at the desk.
  * - The guest room 816 (12 × 10, far behind the lobby so the camera shows one area at a time): a king bed under the
  *   window, bedside tables with the phone, desk and TV, wardrobe, luggage rack, the door in the front wall where the
@@ -31,9 +31,12 @@ export const HOTEL_DESK: RoomBox = { x0: -7.0, x1: -2.2, z0: -3.4, z1: -2.7 };
 const DESK_ZONE: RoomBox = { x0: -9, x1: -1.9, z0: -5, z1: -2.7 };
 /** The lift doors in the back wall (centres). */
 export const HOTEL_LIFTS: readonly number[] = [4.6, 6.8];
-export const HOTEL_SOFA: RoomBox = { x0: 3.6, x1: 6.6, z0: 2.7, z1: 3.5 };
-export const HOTEL_TABLE: RoomBox = { x0: 4.3, x1: 5.9, z0: 1.3, z1: 1.9 };
-export const HOTEL_ARMCHAIR: RoomBox = { x0: 7.4, x1: 8.3, z0: 1.1, z1: 2.0 };
+/** The guests' table (owner 2026-11-29): a round table between two settees where guests wait to check in. */
+export const HOTEL_TABLE: RoomBox = { x0: 4.5, x1: 5.9, z0: 1.3, z1: 2.3 };
+export const HOTEL_SETTEES: readonly RoomBox[] = [
+  { x0: 3.9, x1: 6.5, z0: 0.3, z1: 0.9 },
+  { x0: 3.9, x1: 6.5, z0: 2.7, z1: 3.3 },
+];
 export const HOTEL_TROLLEY: RoomBox = { x0: -3.3, x1: -2.3, z0: 3.2, z1: 4.3 };
 /** Plants in pots (x, z). */
 export const HOTEL_PLANTS: readonly { x: number; z: number }[] = [
@@ -71,6 +74,8 @@ export const HOTEL_CHARACTERS = [
   'reception',
   'bellboy',
   'guest1',
+  'guest2',
+  'guest3',
   'housekeeper',
   'receptionPhone',
   'roomService',
@@ -98,9 +103,8 @@ export const HOTEL_MEETS: Readonly<Record<HotelMeet, RoomSpot>> = {
 
 const blockers: readonly RoomBox[] = [
   DESK_ZONE,
-  HOTEL_SOFA,
   HOTEL_TABLE,
-  HOTEL_ARMCHAIR,
+  ...HOTEL_SETTEES,
   HOTEL_TROLLEY,
   ...HOTEL_PLANTS.map((p) => ({ x0: p.x - 0.35, x1: p.x + 0.35, z0: p.z - 0.35, z1: p.z + 0.35 })),
   SUITE_BED,
@@ -120,7 +124,10 @@ function start(): HotelState {
       you: place(HOTEL_MEETS.door),
       reception: place(RECEPTION),
       bellboy: place(spot(-3.9, 3.75, Math.PI / 2)),
-      guest1: place(spot(5.1, 3.05, Math.PI), 'sit'),
+      // guests waiting to check in at the guests' table
+      guest1: place(spot(4.6, 3.0, Math.PI), 'sit'),
+      guest2: place(spot(5.8, 3.0, Math.PI), 'sit'),
+      guest3: place(spot(5.2, 0.6, 0), 'sit'),
       housekeeper: place(HOUSEKEEPER),
       receptionPhone: place(spot(SUITE_PHONE.x, SUITE_PHONE.z, 0)),
       roomService: place(spot(SUITE_PHONE.x, SUITE_PHONE.z, 0)),
