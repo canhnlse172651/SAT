@@ -123,7 +123,8 @@ function start(): HotelState {
       reception: place(RECEPTION),
       bellboy: place(spot(-3.9, 3.75, Math.PI / 2)),
       // a guest waiting to check in at the guests' table
-      guest1: place(spot(5.2, 3.0, Math.PI), 'sit'),
+      // on the back settee, facing the table and the camera (owner 2026-11-29: her face shows)
+      guest1: place(spot(5.2, 0.6, 0), 'sit'),
       housekeeper: place(HOUSEKEEPER),
       receptionPhone: place(spot(SUITE_PHONE.x, SUITE_PHONE.z, 0)),
       roomService: place(spot(SUITE_PHONE.x, SUITE_PHONE.z, 0)),
