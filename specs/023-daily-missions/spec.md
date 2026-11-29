@@ -2,12 +2,12 @@
 id: 023
 slug: daily-missions
 title: Nhiệm vụ hằng ngày
-status: clarified
+status: implementing
 branch: feat/023-daily-missions
 created: 2026-11-17
 updated: 2026-11-29
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-29
 reopened_reason: V26-61: mission 'Hoàn thành chủ đề {X}' for story topics; folds in V26-59/V26-60
 ---
 

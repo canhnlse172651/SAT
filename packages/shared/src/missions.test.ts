@@ -101,32 +101,82 @@ describe('023 mission pool (§7)', () => {
       expect(pickMissions({ runner: true, quiz: false }, randomInt)).not.toContain('quiz-5');
   });
 
-  it('a conversation mission asks for one situation of its pool, each about equally often (owner 2026-11-27)', () => {
+  it('[023:AC-2.6] the Phố giao tiếp missions are fixed at the pick: a topic drawn uniformly, a switched topic asks for its story (V26-61)', () => {
     expect(Object.keys(MISSION_SITUATIONS)).toEqual(['street-1', 'street-2']);
-    expect(MISSION_SITUATIONS['street-1']?.length).toBeGreaterThan(0);
-    expect(MISSION_SITUATIONS['street-2']?.length).toBeGreaterThan(0);
     const all = [...MISSION_SITUATIONS['street-1']!, ...MISSION_SITUATIONS['street-2']!];
-    expect(all).toHaveLength(21);
+    expect(all).toHaveLength(21); // every stored situation id stays readable (AC-3.7)
     expect(all.some((id) => id.startsWith('nha-hang'))).toBe(false);
     let seed = 7;
     const randomInt = (max: number) => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
       return Math.floor((seed / 2 ** 31) * max);
     };
-    const seen = new Map<string, number>();
+    const perTopic = new Map<string, number>();
+    const hard = new Map<string, number>();
     for (let i = 0; i < 20_000; i++)
       for (const id of pickMissions(ALL, randomInt)) {
-        const [base, situation] = id.split('@');
-        if (base === 'restaurant') expect(situation).toBeUndefined();
-        if (MISSION_SITUATIONS[base!]) {
-          expect(MISSION_SITUATIONS[base!]).toContain(situation);
-          seen.set(id, (seen.get(id) ?? 0) + 1);
+        const [base, rest] = id.split('@');
+        if (base === 'restaurant') expect(rest).toBeUndefined();
+        if (base === 'street-1') {
+          // Khách sạn is switched: never one of its situations, its story instead
+          expect(rest?.startsWith('khach-san-')).toBe(false);
+          const topic = rest === 'khach-san' ? 'khach-san' : rest!.replace(/-\d$/, '');
+          if (rest !== 'khach-san') expect(MISSION_SITUATIONS['street-1']).toContain(rest);
+          perTopic.set(topic, (perTopic.get(topic) ?? 0) + 1);
+        }
+        if (base === 'street-2') {
+          expect(rest?.startsWith('khach-san')).toBe(false);
+          expect(MISSION_SITUATIONS['street-2']).toContain(rest);
+          hard.set(rest!, (hard.get(rest!) ?? 0) + 1);
         }
       }
-    for (const [base, pool] of Object.entries(MISSION_SITUATIONS)) {
-      const n = pool.map((sid) => seen.get(`${base}@${sid}`) ?? 0);
-      expect(Math.min(...n)).toBeGreaterThan(0.6 * (n.reduce((a, b) => a + b, 0) / n.length));
-    }
+    // 7 topics, each about equally often
+    expect(perTopic.size).toBe(7);
+    const n = [...perTopic.values()];
+    expect(Math.min(...n)).toBeGreaterThan(0.6 * (n.reduce((a, b) => a + b, 0) / n.length));
+    const h = [...hard.values()];
+    expect(hard.size).toBeGreaterThan(0);
+    expect(Math.min(...h)).toBeGreaterThan(0.6 * (h.reduce((a, b) => a + b, 0) / h.length));
+  });
+
+  it('[023:AC-2.6] "Hoàn thành chủ đề Khách sạn": Vừa +40 xu, the 3 stages of the story, its building', () => {
+    expect(missionDef('street-1@khach-san')).toMatchObject({
+      id: 'street-1@khach-san',
+      tier: 'medium',
+      xu: 40,
+      target: 3,
+      storyTopic: 'khach-san',
+      name: 'Hoàn thành chủ đề Khách sạn',
+      description:
+        'Vào Khách sạn ở Phố giao tiếp và học hết 3 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.',
+      goTo: { kind: 'item', item: 'conv2' },
+    });
+    // a topic not switched yet is never a topic mission; a stored situation id of a switched topic still resolves
+    expect(missionDef('street-1@benh-vien')).toBeUndefined();
+    expect(missionDef('street-1@khach-san-1')?.situation).toBe('khach-san-1');
+    expect(missionDef('street-2@khach-san-2')?.situation).toBe('khach-san-2');
+  });
+
+  it('[023:AC-3.6] [023:AC-3.7] each hotel stage counts once a day; a situation mission of the switched topic counts its stage', () => {
+    let day: MissionDayState = {
+      picks: [
+        { id: 'street-1@khach-san', progress: 0, completedAt: null },
+        { id: 'street-2@khach-san-2', progress: 0, completedAt: null },
+      ],
+      tried: [],
+    };
+    const step = (n: number, topic?: string) => {
+      day = applyMissionEvent(day, { kind: 'stage', n, topic }, 1).state;
+    };
+    step(1, 'khach-san');
+    step(1, 'khach-san');
+    step(1); // a restaurant stage counts for neither
+    expect(day.picks.map((p) => p.progress)).toEqual([1, 0]);
+    step(2, 'khach-san');
+    expect(day.picks.map((p) => p.progress)).toEqual([2, 1]);
+    step(3, 'khach-san');
+    expect(day.picks[0]?.progress).toBe(3);
+    expect(day.picks[0]?.completedAt).toBe(1);
   });
 
   it('a drawn conversation mission names its situation and walks to its building', () => {
@@ -180,7 +230,9 @@ describe('023 progress (REQ-3)', () => {
     s = applyMissionEvent(s, { kind: 'place', place: 'bridge' }, 10).state;
     expect(s.picks.map((p) => p.progress)).toEqual([1, 0, 5]);
     const drawn = day(['gazebo', 'street-1@khach-san-1', 'run-20']);
-    expect(applyMissionEvent(drawn, { kind: 'situation', id: 'khach-san-2' }, 1).changed).toBe(false);
+    expect(applyMissionEvent(drawn, { kind: 'situation', id: 'khach-san-2' }, 1).changed).toBe(
+      false,
+    );
     const out = applyMissionEvent(drawn, { kind: 'situation', id: 'khach-san-1' }, 1);
     expect(out.completed).toEqual(['street-1@khach-san-1']);
     expect(out.state.picks.map((p) => p.progress)).toEqual([0, 1, 0]);
@@ -198,13 +250,19 @@ describe('023 progress (REQ-3)', () => {
     for (const n of [1, 2, 2, 1, 3]) s = applyMissionEvent(s, { kind: 'stage', n }, n).state;
     expect(s.picks[2]?.progress).toBe(3); // a stage learnt again today does not count twice
     expect(s.tried).toEqual(['stage:1', 'stage:2', 'stage:3']);
-    expect(applyMissionEvent(s, { kind: 'situation', id: 'khach-san-1' }, 4).state.picks[2]?.progress).toBe(3);
+    expect(
+      applyMissionEvent(s, { kind: 'situation', id: 'khach-san-1' }, 4).state.picks[2]?.progress,
+    ).toBe(3);
     s = applyMissionEvent(s, { kind: 'stage', n: 4 }, 8).state;
     const out = applyMissionEvent(s, { kind: 'stage', n: 5 }, 9);
     expect(out.completed).toEqual(['restaurant']);
     expect(out.state.picks[2]).toMatchObject({ progress: 5, completedAt: 9 });
     // restaurant missions drawn before the change count every stage, as they did
-    const old = applyMissionEvent(day(['gazebo', 'restaurant-1', 'restaurant-2']), { kind: 'stage', n: 1 }, 1);
+    const old = applyMissionEvent(
+      day(['gazebo', 'restaurant-1', 'restaurant-2']),
+      { kind: 'stage', n: 1 },
+      1,
+    );
     expect(old.state.picks.map((p) => p.progress)).toEqual([0, 1, 1]);
   });
 

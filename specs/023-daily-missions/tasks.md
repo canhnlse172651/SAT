@@ -36,3 +36,7 @@ has no hand-written tests: test-cases.md is run by `/test-module 023` after the 
 - [x] T015 REQ-13 "Đi tới": walk without opening, arrival at the bridge / gazebo, reduced motion, 2D (AC-13.1, AC-13.2, AC-13.3, AC-13.4, AC-13.5, AC-13.6) — files: `apps/web/src/features/village/city-scene.ts`, `apps/web/src/features/village/VillageMap.tsx`, `apps/web/src/features/village/VillageGrid.tsx`
 - [x] T016 REQ-15 Keyboard, screen reader, reduced motion and transparency (AC-15.1, AC-15.2, AC-15.3, AC-15.4, AC-15.5) — files: `apps/web/src/features/missions/MissionsPanel.tsx`, `apps/web/src/features/missions/DailyBox.tsx`, `apps/web/src/features/missions/missions.css`
 - [x] T017 [docs] Hand over to QA: test-cases.md matched to the build, Handoff — files: `specs/023-daily-missions/test-cases.md`, `specs/023-daily-missions/progress.md`
+
+## V26-61 (2026-11-29)
+
+- [x] T018 REQ-2 / REQ-3 "Hoàn thành chủ đề {X}" (Vừa +40, target = stages): #7 draws a topic 2 – 8 uniformly — switched → topic mission, otherwise an HSK 1 – 2 situation; #11 only situations of topics not switched; each stage counted once a day; stored ids readable, a situation mission of a topic switched that day counts its stage (AC-2.3, AC-2.6, AC-3.3, AC-3.6, AC-3.7) — files: `packages/shared/src/missions.ts`, `packages/shared/src/missions.test.ts`, `specs/023-daily-missions/test-cases.md`

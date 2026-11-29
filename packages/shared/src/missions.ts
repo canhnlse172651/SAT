@@ -4,9 +4,10 @@ import {
   CONV_TOPICS,
   type ConvSituation,
   convSituation,
+  convTopic,
   convTopicOf,
 } from './conversation/catalogue.js';
-import { STORY_STAGE_COUNT } from './conversation/story.js';
+import { STORY_STAGE_COUNT, storyDef } from './conversation/story.js';
 import type { CoinTxRow, WalletState } from './game.js';
 import { vnDayKey } from './game.js';
 
@@ -57,6 +58,8 @@ export interface MissionDef {
   goTo: MissionGoTo;
   /** A conversation mission = one situation (owner 2026-11-27): the one it asks for, once drawn (id `<base>@<situation>`). */
   situation?: string;
+  /** "Hoàn thành chủ đề {X}" (V26-61): the story topic whose stages it counts, once drawn (id `street-1@<topic>`). */
+  storyTopic?: string;
 }
 
 const def = (
@@ -221,11 +224,22 @@ const LEGACY_MISSIONS: readonly MissionDef[] = [
 const street = (pick: (s: ConvSituation) => boolean): string[] =>
   CONV_TOPICS.filter((t) => !t.story).flatMap((t) => t.situations.filter(pick).map((s) => s.id));
 
-/** The situations a drawn mission may ask for: one of them, uniformly, is fixed in its id at the daily pick. */
+/**
+ * Every situation a conversation mission may name — stored ids stay readable forever (023 AC-3.7). Only those of topics
+ * not yet switched to the 3D story are drawn (`drawPool`).
+ */
 export const MISSION_SITUATIONS: Readonly<Record<string, readonly string[]>> = {
   'street-1': street((s) => s.level <= 2),
   'street-2': street((s) => s.level === 3),
 };
+
+/** Topics 2 – 8 (the restaurant has its own mission, #10). */
+const STREET_TOPICS = CONV_TOPICS.filter((t) => !t.story);
+/** A topic 2 – 8 already played as a 3D story (022 REQ-27). */
+const switched = (topicId: string): boolean => topicId !== 'nha-hang' && !!storyDef(topicId);
+/** The situations of `base` that may be drawn today: those of topics not switched yet (V26-61). */
+const drawPool = (base: string): readonly string[] =>
+  (MISSION_SITUATIONS[base] ?? []).filter((id) => !switched(convTopicOf(id)?.id ?? ''));
 
 /** The building "Đi tới" walks to for a topic (019 / 022 item ids; topic 8 = "Sân bay"). */
 const topicGoTo = (n: number): MissionGoTo => ({
@@ -243,6 +257,23 @@ export const missionDef = (id: string): MissionDef | undefined => {
     MISSIONS.find((m) => m.id === baseId) ?? LEGACY_MISSIONS.find((m) => m.id === baseId);
   if (!base) return undefined;
   if (situationId === undefined) return base;
+  // "Hoàn thành chủ đề {X}" — every stage of a switched topic's story learnt today (V26-61, §7 #7)
+  const story = base.id === 'street-1' && switched(situationId) ? storyDef(situationId) : undefined;
+  const storyTopic = story ? convTopic(situationId) : undefined;
+  if (story && storyTopic) {
+    const n = story.stages.length;
+    const where =
+      storyTopic.n === 8 ? 'Sân bay hoặc Ga tàu ở ngoại ô' : `${storyTopic.name} ở Phố giao tiếp`;
+    return {
+      ...base,
+      id,
+      storyTopic: storyTopic.id,
+      target: n,
+      name: `Hoàn thành chủ đề ${storyTopic.name}`,
+      description: `Vào ${where} và học hết ${n} chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.`,
+      goTo: topicGoTo(storyTopic.n),
+    };
+  }
   const situation = convSituation(situationId);
   const topic = convTopicOf(situationId);
   if (!situation || !topic || !MISSION_SITUATIONS[base.id]?.includes(situationId)) return undefined;
@@ -279,7 +310,9 @@ export function eligibleFor(input: {
   };
 }
 
-const allowed = (m: MissionDef, e: MissionEligibility) => m.needs === null || e[m.needs];
+/** A mission may be drawn: its needs are met, and a Phố giao tiếp situation mission still has a situation to ask for. */
+const allowed = (m: MissionDef, e: MissionEligibility) =>
+  (m.needs === null || e[m.needs]) && (m.id !== 'street-2' || drawPool(m.id).length > 0);
 
 export type MissionCombo = readonly [string, string, string];
 
@@ -302,10 +335,19 @@ export function pickMissions(
   const combos = validCombos(e);
   const combo = combos[randomInt(combos.length)];
   if (!combo) throw new Error('no valid mission combination');
-  // a conversation mission asks for one situation of its pool, uniformly (owner 2026-11-27)
+  // a conversation mission is fixed at the pick (023 AC-2.6): #7 draws one of the 7 topics uniformly — a switched topic
+  // asks to complete its story, any other one of its HSK 1 – 2 situations (V26-61); #11 one HSK 3 situation of a topic
+  // not switched yet (owner 2026-11-27)
   const withSituation = (id: string): string => {
-    const pool = MISSION_SITUATIONS[id];
-    if (!pool || pool.length === 0) return id;
+    if (id === 'street-1') {
+      const t = STREET_TOPICS[randomInt(STREET_TOPICS.length)];
+      if (t && switched(t.id)) return `${id}@${t.id}`;
+      const own = drawPool(id).filter((sid) => convTopicOf(sid)?.id === t?.id);
+      const pool = own.length > 0 ? own : drawPool(id);
+      return pool.length > 0 ? `${id}@${pool[randomInt(pool.length)]}` : id;
+    }
+    const pool = drawPool(id);
+    if (pool.length === 0) return id;
     return `${id}@${pool[randomInt(pool.length)]}`;
   };
   return [withSituation(combo[0]), withSituation(combo[1]), withSituation(combo[2])];
@@ -345,6 +387,15 @@ function gain(pickId: string, e: MissionEvent, tried: readonly string[]): number
   const def = missionDef(pickId);
   if (!def) return 0;
   if (e.kind === 'situation' && def.situation) return e.id === def.situation ? 1 : 0;
+  if (def.storyTopic)
+    return e.kind === 'stage' &&
+      e.topic === def.storyTopic &&
+      !tried.includes(stageKey(e.n, e.topic))
+      ? 1
+      : 0;
+  // a situation mission of a topic switched during its day: stage k counts as the situation it chains (023 AC-3.7)
+  if (e.kind === 'stage' && def.situation && e.topic && e.topic !== 'nha-hang')
+    return storyDef(e.topic)?.stages[e.n - 1]?.situation === def.situation ? 1 : 0;
   const id = def.id;
   switch (id) {
     case 'bridge':
