@@ -139,16 +139,16 @@ describe('023 mission pool (§7)', () => {
     expect(Math.min(...h)).toBeGreaterThan(0.6 * (h.reduce((a, b) => a + b, 0) / h.length));
   });
 
-  it('[023:AC-2.6] "Hoàn thành chủ đề Khách sạn": Vừa +40 xu, the 3 stages of the story, its building', () => {
+  it('[023:AC-2.6] "Hoàn thành chủ đề Khách sạn": Vừa +40 xu, every stage of the story (5 since V26-62), its building', () => {
     expect(missionDef('street-1@khach-san')).toMatchObject({
       id: 'street-1@khach-san',
       tier: 'medium',
       xu: 40,
-      target: 3,
+      target: 5,
       storyTopic: 'khach-san',
       name: 'Hoàn thành chủ đề Khách sạn',
       description:
-        'Vào Khách sạn ở Phố giao tiếp và học hết 3 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.',
+        'Vào Khách sạn ở Phố giao tiếp và học hết 5 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.',
       goTo: { kind: 'item', item: 'conv2' },
     });
     // a topic not switched yet is never a topic mission; a stored situation id of a switched topic still resolves
@@ -157,7 +157,7 @@ describe('023 mission pool (§7)', () => {
     expect(missionDef('street-2@khach-san-2')?.situation).toBe('khach-san-2');
   });
 
-  it('[023:AC-3.6] [023:AC-3.7] each hotel stage counts once a day; a situation mission of the switched topic counts its stage', () => {
+  it('[023:AC-3.6] [023:AC-3.7] each hotel stage counts once a day; a situation mission of the switched topic counts the stage chaining it', () => {
     let day: MissionDayState = {
       picks: [
         { id: 'street-1@khach-san', progress: 0, completedAt: null },
@@ -173,9 +173,13 @@ describe('023 mission pool (§7)', () => {
     step(1); // a restaurant stage counts for neither
     expect(day.picks.map((p) => p.progress)).toEqual([1, 0]);
     step(2, 'khach-san');
-    expect(day.picks.map((p) => p.progress)).toEqual([2, 1]);
+    expect(day.picks.map((p) => p.progress)).toEqual([2, 0]);
+    // stage 3 chains situation 2.2 (Báo phòng có vấn đề)
     step(3, 'khach-san');
-    expect(day.picks[0]?.progress).toBe(3);
+    expect(day.picks.map((p) => p.progress)).toEqual([3, 1]);
+    step(4, 'khach-san');
+    step(5, 'khach-san');
+    expect(day.picks[0]?.progress).toBe(5);
     expect(day.picks[0]?.completedAt).toBe(1);
   });
 

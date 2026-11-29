@@ -131,6 +131,8 @@ export interface StoryDef {
   place: string;
   area: string;
   roles: Readonly<Record<string, ConvRole>>;
+  /** Roles heard by phone (not drawn): their floating name shows only while they speak or are to be talked to. */
+  remote?: readonly string[];
   meetNames: Readonly<Record<string, string>>;
   stages: readonly StoryStageMeta[];
   moves: readonly string[];
@@ -219,21 +221,60 @@ function situationStages(
   });
 }
 
-/** Topic 2 — Khách sạn (V26-61, §7 "Câu chuyện của chủ đề 2 – 8"): every stage at the reception desk. */
+/**
+ * Topic 2 — Khách sạn: V26-61 (§7 "Câu chuyện của chủ đề 2 – 8") extended to 5 stages by the owner on 2026-11-29 (V26-62):
+ * check in at the desk, the housekeeper at the room door, two phone calls from the bedside (the desk — situation 2.2 —,
+ * room service), check out at the desk. The callers are characters standing on the phone ("… (qua điện thoại)").
+ */
 export const HOTEL_STORY: StoryDef = {
   topic: 'khach-san',
   place: 'khách sạn',
-  area: 'sảnh khách sạn',
-  roles: { reception: convRole('Lễ tân', '前台', 'qiántái') },
-  meetNames: { door: 'Cửa vào', desk: 'Quầy lễ tân', lift: 'Thang máy' },
-  stages: situationStages(
-    'khach-san',
-    [1, 2, 3],
-    ['desk', 'desk', 'desk'],
-    ['reception', 'reception', 'reception'],
-  ),
+  area: 'khách sạn',
+  roles: {
+    reception: convRole('Lễ tân', '前台', 'qiántái'),
+    housekeeper: convRole('Nhân viên buồng phòng', '客房服务员', 'kèfáng fúwùyuán'),
+    receptionPhone: convRole('Lễ tân (qua điện thoại)', '前台', 'qiántái'),
+    roomService: convRole('Phục vụ phòng (qua điện thoại)', '客房送餐', 'kèfáng sòngcān'),
+  },
+  remote: ['receptionPhone', 'roomService'],
+  meetNames: {
+    door: 'Cửa vào',
+    desk: 'Quầy lễ tân',
+    lift: 'Thang máy',
+    roomDoor: 'Cửa phòng 816',
+    phone: 'Điện thoại cạnh giường',
+  },
+  stages: [
+    ...situationStages('khach-san', [1], ['desk'], ['reception']),
+    {
+      n: 2,
+      id: 'khach-san-c2',
+      name: 'Gặp nhân viên buồng phòng',
+      hanzi: '客房服务',
+      pinyin: 'kèfáng fúwù',
+      level: 3,
+      meet: 'roomDoor',
+      speaker: 'housekeeper',
+    },
+    {
+      ...situationStages('khach-san', [2], ['phone'], ['receptionPhone'])[0]!,
+      n: 3,
+      id: 'khach-san-c3',
+    },
+    {
+      n: 4,
+      id: 'khach-san-c4',
+      name: 'Gọi đồ ăn lên phòng',
+      hanzi: '叫送餐',
+      pinyin: 'jiào sòngcān',
+      level: 3,
+      meet: 'phone',
+      speaker: 'roomService',
+    },
+    { ...situationStages('khach-san', [3], ['desk'], ['reception'])[0]!, n: 5, id: 'khach-san-c5' },
+  ],
   moves: HOTEL_MOVE_IDS,
-  totals: { turns: [9, 18], words: [15, 30] },
+  totals: { turns: [15, 28], words: [20, 45] },
 };
 
 /** The topics already played as a 3D story on S31 (V26-61 rolls them out one at a time — REQ-27). */

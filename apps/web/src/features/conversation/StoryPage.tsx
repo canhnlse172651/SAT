@@ -181,7 +181,12 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
         const s = useStoryStore.getState();
         s.setRoom(place.applyMove(s.room, move));
         // the HV walked to a meet point in this move (restaurant: led to the table; hotel: to the lift — AC-21.3)
-        const to = place.moveWalks(move).find((w) => w.who === 'you')?.to;
+        const before = s.room.at.you;
+        const after = place.applyMove(s.room, move).at.you;
+        const jumped =
+          !!before && !!after && Math.hypot(before.x - after.x, before.z - after.z) > 0.5;
+        const to =
+          place.moveWalks(move).find((w) => w.who === 'you')?.to ?? (jumped ? after : undefined);
         if (to)
           s.setAt(
             Object.entries(place.meets).find(
@@ -542,7 +547,7 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
             bubble={
               bubble && (
                 <StoryLine
-                  who={speakerName(bubble.who)}
+                  who={speakerName(bubble.who, def)}
                   zh={bubble.zh}
                   settings={settings}
                   opened={opened.includes(bubble.id)}

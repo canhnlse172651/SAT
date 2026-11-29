@@ -3,8 +3,11 @@ import { HOTEL_ROOM } from '@sat/shared';
 import {
   HOTEL_FIGURES,
   HOTEL_WALL_H,
+  buildCorridor,
   buildHotelOutside,
   buildLobby,
+  buildSuite,
+  hotelPropGroups,
   hotelProps,
   hotelSigns,
 } from './hotel-art';
@@ -17,19 +20,29 @@ export const HOTEL_ART: PlaceArt = {
   walkers: ['you'],
   sitters: ['guest1'],
   crowd: ['guest1', 'bellboy'],
-  fixed: ['reception', 'bellboy'],
+  // the callers of stages 3 – 4 stand on the bedside phone: only their bubble and name show
+  hidden: ['receptionPhone', 'roomService'],
+  fixed: ['reception', 'bellboy', 'housekeeper', 'receptionPhone', 'roomService'],
   companion: null,
   friendNear: {},
   seats: {},
-  movers: ['you'],
+  movers: ['you', 'housekeeper'],
   build(b) {
     buildLobby(b);
     buildHotelOutside(b);
+    buildSuite(b);
+    buildCorridor(b);
   },
   signs: hotelSigns,
-  propGroups: () => ({}),
+  propGroups: hotelPropGroups,
   characterProps: hotelProps,
   extras: [],
-  // the lift ride: the lobby dims and comes back while the HV is upstairs (§7 "Đoạn nối")
-  timing: (move) => (move === 'liftUp' || move === 'liftDown' ? { wait: 2000, fade: true } : {}),
+  // the lift rides and the time jumps dim the place and bring it back (the HV changes area while it is dark)
+  timing: (move) => {
+    if (move === 'liftUp' || move === 'liftDown') return { wait: 2000, fade: true };
+    if (move === 'eveningFalls' || move === 'nightPasses') return { wait: 1800, fade: true };
+    if (move === 'trayArrives') return { wait: 1200 };
+    if (move === 'hangUp') return { wait: 700 };
+    return {};
+  },
 };

@@ -19,6 +19,7 @@ export const RESTAURANT_ART: PlaceArt = {
   walkers: ['you', 'friend', 'waiter'],
   sitters: ['you', 'friend', 'guest1', 'guest2', 'guest3', 'guest4'],
   crowd: ['guest1', 'guest2', 'guest3', 'guest4'],
+  hidden: [],
   fixed: ['chef', 'cashier'],
   companion: 'friend',
   friendNear: FRIEND_NEAR,

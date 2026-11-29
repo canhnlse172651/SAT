@@ -28,6 +28,8 @@ export interface PlaceArt {
   sitters: readonly string[];
   /** Background people drawn with less detail. */
   crowd: readonly string[];
+  /** Characters not drawn (a caller "standing" on the phone: only the bubble and the name show). */
+  hidden: readonly string[];
   /** Characters that never leave their place (not obstacles for walks). */
   fixed: readonly string[];
   /** The companion who follows the HV, if the topic has one. */

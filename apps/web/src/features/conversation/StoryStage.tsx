@@ -67,6 +67,10 @@ export function StoryStage({
   const names = useRef(new Map<string, HTMLElement>());
   // "Bạn" and every speaking role of the story get a floating name (AC-15.3)
   const named = ['you', ...Object.keys(def.roles)];
+  const remoteRef = useRef<readonly string[]>([]);
+  useLayoutEffect(() => {
+    remoteRef.current = def.remote ?? [];
+  });
   const markerEl = useRef<HTMLButtonElement>(null);
   const arrowEl = useRef<HTMLButtonElement>(null);
   const bubbleEl = useRef<HTMLDivElement>(null);
@@ -111,7 +115,12 @@ export function StoryStage({
           who === 'you'
             ? `translate(${x}px, ${an.y + 6}px) translate(-50%, 0)`
             : `translate(${x}px, ${an.head - 4}px) translate(-50%, -100%)`;
-        n.style.visibility = an.on ? 'visible' : 'hidden';
+        // a role heard by phone shows its name only while it speaks or is the one to talk to
+        const quiet =
+          remoteRef.current.includes(who) &&
+          who !== live.current.speaker &&
+          who !== live.current.marker;
+        n.style.visibility = an.on && !quiet ? 'visible' : 'hidden';
       }
       const { marker: m, speaker: sp } = live.current;
       const mk = markerEl.current;

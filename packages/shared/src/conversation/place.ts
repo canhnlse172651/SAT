@@ -46,6 +46,11 @@ export const face = (from: RoomPoint, to: RoomPoint): number =>
 export interface StoryRoom {
   box: RoomBox;
   inner: RoomBox;
+  /**
+   * Separate areas of one place (the hotel lobby and a guest room): only their floors are walkable and the camera shows the
+   * area the HV is in. Absent = one area, `box` / `inner`.
+   */
+  areas?: readonly { box: RoomBox; inner: RoomBox }[];
   door: { x: number; half: number };
   /** Walking speed, map metres per second. */
   speed: number;
@@ -62,6 +67,23 @@ export interface StoryRoom {
   applyMove(s: RoomState, move: string): RoomState;
   /** The HV (and a companion) at a meet point. */
   atMeet(s: RoomState, meet: string): RoomState;
+}
+
+/** The area of `room` that holds point `p` (the nearest one when between areas). */
+export function areaOf(room: StoryRoom, p: RoomPoint): { box: RoomBox; inner: RoomBox } {
+  const areas = room.areas ?? [{ box: room.box, inner: room.inner }];
+  let best = areas[0] ?? { box: room.box, inner: room.inner };
+  let bestD = Infinity;
+  for (const a of areas) {
+    const dx = Math.max(a.box.x0 - p.x, 0, p.x - a.box.x1);
+    const dz = Math.max(a.box.z0 - p.z, 0, p.z - a.box.z1);
+    const d = dx * dx + dz * dz;
+    if (d < bestD) {
+      bestD = d;
+      best = a;
+    }
+  }
+  return best;
 }
 
 /* ---------- walkable floor and path finding ---------- */
@@ -92,6 +114,14 @@ export function buildGrid(room: StoryRoom, extra: readonly RoomDisc[] = []): Roo
       const x = cx(g, i);
       const z = cz(g, j);
       if (x < inner.x0 + R || x > inner.x1 - R || z < inner.z0 + R || z > inner.z1 - R) continue;
+      if (
+        room.areas &&
+        !room.areas.some(
+          (a) =>
+            x > a.inner.x0 + R && x < a.inner.x1 - R && z > a.inner.z0 + R && z < a.inner.z1 - R,
+        )
+      )
+        continue;
       if (room.blockers.some((b) => x > b.x0 - R && x < b.x1 + R && z > b.z0 - R && z < b.z1 + R))
         continue;
       if (extra.some((d) => Math.hypot(x - d.x, z - d.z) < d.r + R)) continue;

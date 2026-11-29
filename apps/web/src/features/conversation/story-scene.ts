@@ -13,6 +13,7 @@ import {
   type RoomSpot,
   type RoomState,
   type DrawableFigure,
+  areaOf,
   buildGrid,
   nearestRoomPoint,
   roomPath,
@@ -197,7 +198,10 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
     body.scale.setScalar(FIGURE_SCALE);
     group.add(body);
     const phase = R.characters.indexOf(who) * 0.7;
-    const idle = buildFigure(chibi, ramp, fig, { pose: 'idle', lowDetail: crowd, phase });
+    const hidden = art.hidden.includes(who);
+    const idle: ChibiFigureObject = hidden
+      ? { root: new Group(), tick: () => undefined, setMood: () => undefined }
+      : buildFigure(chibi, ramp, fig, { pose: 'idle', lowDetail: crowd, phase });
     body.add(idle.root);
     const walks = art.walkers.includes(who);
     const run = walks
@@ -215,7 +219,7 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
       sit.root.visible = false;
       body.add(sit.root);
     }
-    const props = art.characterProps(who, material);
+    const props = hidden ? { group: new Group() } : art.characterProps(who, material);
     body.add(props.group);
     if (who === 'you') group.add(new Mesh(ringGeo, ringMat));
     scene.add(group);
@@ -259,6 +263,8 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
   let roomForBubble = false;
   /** A lift ride / time jump: the lights dim and come back over `ms` (PlaceArt.timing fade). */
   let fade: { t0: number; ms: number } | null = null;
+  /** The area the sun (and its shadow box) is centred on. */
+  let sunArea: unknown = null;
 
   const showPose = (a: Actor) => {
     const walking = !!a.walk;
@@ -344,10 +350,12 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
     const heads = Math.min(...pts.map((p) => p.z * sinE - HEAD * cosE));
     // owner 2026-11-27: the stage fills the window and shows the whole room (the sidewalk and streets around it fill the rest);
     // phones keep the chibis readable and follow the HV and the speaker. Screen y below the centre = (dz·sin − dy·cos)·s.
-    const x0 = R.box.x0 - 0.35;
-    const x1 = R.box.x1 + 0.35;
-    const top = R.box.z0 * sinE - art.wallH * cosE - 0.25; // just above the back wall
-    const bottom = R.box.z1 * sinE + 0.6; // the low front wall and a strip of the sidewalk
+    // the area the HV is in (the hotel: lobby or room 816 — one at a time)
+    const A = areaOf(R, { x: you.x, z: you.z }).box;
+    const x0 = A.x0 - 0.35;
+    const x1 = A.x1 + 0.35;
+    const top = A.z0 * sinE - art.wallH * cosE - 0.25; // just above the back wall
+    const bottom = A.z1 * sinE + 0.6; // the low front wall and a strip of the sidewalk
     const fit = Math.min(width / (x1 - x0), height / (bottom - top));
     const sc = width < 600 ? Math.max(fit, 40) : fit;
     const axis = (want: number, lo: number, hi: number, half: number) =>
@@ -537,6 +545,18 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
       look.z += (want.z - look.z) * 0.1;
       scale += (want.s - scale) * 0.1;
     }
+    const area = areaOf(R, {
+      x: actor('you').group.position.x,
+      z: actor('you').group.position.z,
+    }).box;
+    if (area !== sunArea) {
+      sunArea = area;
+      const cx = (area.x0 + area.x1) / 2;
+      const cz = (area.z0 + area.z1) / 2;
+      sun.position.set(cx + 5, 14, cz + 9);
+      sun.target.position.set(cx, 0, cz);
+      sun.target.updateMatrixWorld();
+    }
     if (fade) {
       const k = Math.min(1, (nowMs - fade.t0) / fade.ms);
       const dim = 1 - 0.85 * Math.sin(Math.PI * k);
@@ -651,7 +671,8 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
             const a = actor(who);
             const p = after.at[who];
             if (a && p && !a.walk) {
-              if (p.pose === 'sit') place(a, p, 'sit');
+              const far = Math.hypot(a.group.position.x - p.x, a.group.position.z - p.z) > 0.5;
+              if (p.pose === 'sit' || far) place(a, p, p.pose);
               else a.heading = p.heading;
             }
           }
@@ -662,7 +683,21 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
       const tm = art.timing(move, null);
       const wait = tm.wait;
       if (wait !== undefined) {
-        if (tm.fade && !still) fade = { t0: performance.now(), ms: wait };
+        if (tm.fade && !still) {
+          fade = { t0: performance.now(), ms: wait };
+          // while the place is darkest: the HV changes area (lift ride), the props swap, the camera jumps
+          window.setTimeout(() => {
+            if (!after) return;
+            applyProps(after);
+            for (const who of art.movers) {
+              const a = actor(who);
+              const p = after.at[who];
+              if (a && p && Math.hypot(a.group.position.x - p.x, a.group.position.z - p.z) > 0.5)
+                place(a, p, p.pose);
+            }
+            first = true;
+          }, wait / 2);
+        }
         window.setTimeout(finish, still ? 0 : wait);
         return;
       }
