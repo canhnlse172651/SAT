@@ -2,9 +2,11 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
   CONFLICT,
+  STORY_DEFS,
   STORY_ID,
-  STORY_STAGE_COUNT,
+  VALIDATION_ERROR,
   type ConvStoryProgress,
+  type StoryDef,
   convStoryRestartRequestSchema,
   convStoryStageRequestSchema,
   vnDayKey,
@@ -12,6 +14,7 @@ import {
 import { type Model, Types } from 'mongoose';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CLOCK, type Clock } from '../../common/ports/index.js';
+import { notFound } from '../../common/tenancy/not-found.js';
 import { scoped } from '../../common/tenancy/scoped.js';
 import { parse } from '../../common/validation/parse.js';
 import { AppError } from '../../errors.js';
@@ -47,10 +50,10 @@ function learntToday(d: ConversationStoryDoc | null, today: string, n: number) {
 }
 
 /**
- * 022 V26-55 — the restaurant story progress of one HV (REQ-19, REQ-12): saved per finished stage, each stage counted
- * once per run, the run closed and "Lần tốt nhất" set when stage 5 is saved. A run lives one Vietnam day and the stages
- * learnt today are counted for the building's label and the mission "Hoàn thành chủ đề Nhà hàng" (owner 2026-11-27).
- * Only the caller's own document in the caller's workspace; no xu, no score (AC-12.5).
+ * 022 — the story progress of one HV per topic (REQ-19, REQ-12; V26-55 restaurant, V26-61 every story topic): saved per
+ * finished stage, each stage counted once per run, the run closed and "Lần tốt nhất" set when the last stage is saved. A
+ * run lives one Vietnam day and the stages learnt today are counted for the building's label and the mission "Hoàn thành
+ * chủ đề …" (owner 2026-11-27). Only the caller's own document in the caller's workspace; no xu, no score (AC-12.5).
  */
 @Injectable()
 export class ConversationStoryService {
@@ -62,9 +65,16 @@ export class ConversationStoryService {
     private readonly missions: MissionsService,
   ) {}
 
-  private find(p: AuthPrincipal) {
+  /** The story of `topic` (absent = the restaurant); an unknown or not-yet-3D topic is the uniform 404. */
+  private def(topic: string | undefined): StoryDef {
+    const d = STORY_DEFS[(topic ?? STORY_ID) as keyof typeof STORY_DEFS];
+    if (!d) throw notFound();
+    return d;
+  }
+
+  private find(p: AuthPrincipal, topic: string) {
     return scoped(this.story, p.workspaceId)
-      .findOne({ userId: new Types.ObjectId(p.userId), storyId: STORY_ID })
+      .findOne({ userId: new Types.ObjectId(p.userId), storyId: topic })
       .lean<ConversationStoryDoc>();
   }
 
@@ -79,9 +89,23 @@ export class ConversationStoryService {
     });
   }
 
-  /** `GET /api/conversation/story` (AC-19.4). */
-  async get(p: AuthPrincipal): Promise<ConvStoryProgress> {
-    return toDto(await this.find(p), this.today());
+  /** `GET /api/conversation/story?topic=` (AC-19.4). */
+  async get(p: AuthPrincipal, topic?: string): Promise<ConvStoryProgress> {
+    const d = this.def(topic);
+    return toDto(await this.find(p, d.topic), this.today());
+  }
+
+  /** `GET /api/conversation/stories` — every story topic's progress, for the map labels (V26-61). */
+  async list(p: AuthPrincipal): Promise<{ items: (ConvStoryProgress & { topic: string })[] }> {
+    const today = this.today();
+    const docs = await scoped(this.story, p.workspaceId)
+      .find({ userId: new Types.ObjectId(p.userId) })
+      .lean<ConversationStoryDoc[]>();
+    const items = Object.values(STORY_DEFS).map((d) => ({
+      topic: d.topic,
+      ...toDto(docs.find((x) => x.storyId === d.topic) ?? null, today),
+    }));
+    return { items };
   }
 
   /**
@@ -90,15 +114,19 @@ export class ConversationStoryService {
    * completes the story (AC-19.5). A different open run → 409 with the current progress.
    */
   async stage(p: AuthPrincipal, body: unknown): Promise<ConvStoryProgress> {
-    const { runId, stage, mistakes } = parse(convStoryStageRequestSchema, body);
+    const { topic, runId, stage, mistakes } = parse(convStoryStageRequestSchema, body);
+    const d = this.def(topic);
+    const count = d.stages.length;
+    if (stage > count)
+      throw new AppError(400, VALIDATION_ERROR, `Câu chuyện này chỉ có ${count} chặng.`);
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       const today = this.today();
-      const doc = await this.find(p);
+      const doc = await this.find(p, d.topic);
       const run = openRun(doc, today);
       let next: Partial<ConversationStoryDoc>;
       let completes = false;
       if (!run) {
-        if (doc?.lastRunId === runId && stage === STORY_STAGE_COUNT) return toDto(doc, today);
+        if (doc?.lastRunId === runId && stage === count) return toDto(doc, today);
         if (stage !== 1) throw this.otherRun(toDto(doc, today));
         next = { run: { id: runId, day: today, stages: [{ n: 1, mistakes }] } };
       } else if (run.id !== runId) {
@@ -108,7 +136,7 @@ export class ConversationStoryService {
         if (stage <= done) return toDto(doc, today);
         if (stage !== done + 1) throw this.otherRun(toDto(doc, today));
         const stages = [...run.stages, { n: stage, mistakes }];
-        if (stage === STORY_STAGE_COUNT) {
+        if (stage === count) {
           const total = stages.reduce((n, s) => n + s.mistakes, 0);
           completes = true;
           next = {
@@ -126,10 +154,10 @@ export class ConversationStoryService {
         try {
           const created = await scoped(this.story, p.workspaceId).create({
             userId: new Types.ObjectId(p.userId),
-            storyId: STORY_ID,
+            storyId: d.topic,
             ...next,
           });
-          await this.recorded(p, stage, mistakes, false);
+          await this.recorded(p, d.topic, stage, mistakes, stage === count);
           return toDto(created.toObject() as ConversationStoryDoc, today);
         } catch (err) {
           if ((err as { code?: number }).code === 11000) continue; // the other device created it first
@@ -141,19 +169,20 @@ export class ConversationStoryService {
         { $set: next, $inc: { version: 1 } },
       );
       if (res.matchedCount === 1) {
-        await this.recorded(p, stage, mistakes, completes);
+        await this.recorded(p, d.topic, stage, mistakes, completes);
         return toDto({ ...doc, ...next } as ConversationStoryDoc, today);
       }
     }
-    throw this.otherRun(toDto(await this.find(p), this.today()));
+    throw this.otherRun(toDto(await this.find(p, d.topic), this.today()));
   }
 
   /** `POST /api/conversation/story/restart` — "Bắt đầu lại" drops the open run `runId`; completion and best stay (AC-18.5). */
   async restart(p: AuthPrincipal, body: unknown): Promise<ConvStoryProgress> {
-    const { runId } = parse(convStoryRestartRequestSchema, body);
+    const { topic, runId } = parse(convStoryRestartRequestSchema, body);
+    const d = this.def(topic);
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       const today = this.today();
-      const doc = await this.find(p);
+      const doc = await this.find(p, d.topic);
       const run = openRun(doc, today);
       if (!doc || !run || run.id !== runId) return toDto(doc, today);
       const res = await scoped(this.story, p.workspaceId).updateOne(
@@ -163,27 +192,33 @@ export class ConversationStoryService {
       if (res.matchedCount === 1) {
         this.log.log({
           action: 'conversation.restart',
-          situationId: STORY_ID,
+          situationId: d.topic,
           stage: run.stages.length,
           result: 'ok',
         });
         return toDto({ ...doc, run: null }, today);
       }
     }
-    return toDto(await this.find(p), this.today());
+    return toDto(await this.find(p, d.topic), this.today());
   }
 
-  /** A stage newly recorded (never a resend): logged, and counted for 023 "Hoàn thành chủ đề Nhà hàng" (AC-3.1). */
-  private async recorded(p: AuthPrincipal, stage: number, mistakes: number, completed: boolean) {
+  /** A stage newly recorded (never a resend): logged, and counted for 023 "Hoàn thành chủ đề …" (AC-3.1). */
+  private async recorded(
+    p: AuthPrincipal,
+    topic: string,
+    stage: number,
+    mistakes: number,
+    completed: boolean,
+  ) {
     this.log.log({
       action: 'conversation.stageSaved',
-      situationId: `${STORY_ID}-c${stage}`,
+      situationId: `${topic}-c${stage}`,
       stage,
       mistakes,
       result: 'ok',
     });
     if (completed)
-      this.log.log({ action: 'conversation.storyCompleted', situationId: STORY_ID, result: 'ok' });
-    await this.missions.record(p.workspaceId, p.userId, { kind: 'stage', n: stage });
+      this.log.log({ action: 'conversation.storyCompleted', situationId: topic, result: 'ok' });
+    await this.missions.record(p.workspaceId, p.userId, { kind: 'stage', n: stage, topic });
   }
 }

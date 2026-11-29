@@ -1,4 +1,4 @@
-import { STORY_ROLES, type StoryRoleId } from '@sat/shared';
+import { RESTAURANT_STORY, type StoryDef, storyRole } from '@sat/shared';
 import { SCREENS } from '../../app/screens';
 
 /** S31 — the restaurant story (V26-55). */
@@ -45,5 +45,5 @@ export const STORY_TEXT = {
 } as const;
 
 /** The name over a bubble / history line: "Bạn" or the role (AC-17.1). */
-export const speakerName = (who: 'you' | StoryRoleId): string =>
-  who === 'you' ? STORY_TEXT.you : STORY_ROLES[who].name;
+export const speakerName = (who: string, def: StoryDef = RESTAURANT_STORY): string =>
+  who === 'you' ? STORY_TEXT.you : storyRole(def, who).name;

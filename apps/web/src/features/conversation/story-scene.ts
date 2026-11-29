@@ -1,29 +1,19 @@
 /**
- * 022 V26-55 S31 — the 3D dining room (lazy `three` chunk; REQ-15, REQ-16, AC-21.4, AC-21.5): the room, the HV's own
- * chibi (ring, "Bạn" by the page), the companion who follows, the waiter / chef / cashier and the guests; walking on the
+ * 022 S31 — the 3D place of a topic story (lazy `three` chunk; REQ-15, REQ-16, AC-21.4, AC-21.5; V26-55 restaurant,
+ * V26-61 every story topic through its `PlaceArt`): the place, the HV's own chibi (ring, "Bạn" by the page), the
+ * companion who follows, the staff and the background people; walking on the
  * free floor along `roomPath`, the scripted moves of the story (§7 "Đoạn nối"), an automatic camera (whole room from
  * 1024 px, following the HV below), taps on the floor or a character (≤ 10 px drag), and the projected anchors the page
  * puts its bubble, names and marker on. Under reduced motion / a slow device everything stands still and walks jump.
  */
 import {
+  type ConvTopicId,
   FIGURE_SCALE,
-  FRIEND_NEAR,
-  MEETS,
-  type MeetId,
-  ROOM,
-  ROOM_CHARACTERS,
-  ROOM_INNER,
-  ROOM_WALK_SPEED,
-  type RoomCharacter,
   type RoomPoint,
   type RoomSpot,
   type RoomState,
-  SEATS,
-  type StoryMove,
   type DrawableFigure,
-  applyMove,
-  buildRoomGrid,
-  moveWalks,
+  buildGrid,
   nearestRoomPoint,
   roomPath,
 } from '@sat/shared';
@@ -58,16 +48,11 @@ import {
   materialFor,
   readPalette,
 } from '../village/city-art';
-import {
-  BUS_WAITERS,
-  NPC_FIGURES,
-  WALL_H,
-  buildOutside,
-  buildRoom,
-  dishGroups,
-  propsFor,
-  wallSigns,
-} from './restaurant-art';
+import { RESTAURANT_ART } from './restaurant-place';
+import type { PlaceArt } from './story-place';
+
+/** The 3D places of the story topics (V26-61: added one topic at a time). */
+const PLACES: Readonly<Partial<Record<ConvTopicId, PlaceArt>>> = { 'nha-hang': RESTAURANT_ART };
 
 export interface Anchor {
   /** Feet, px from the host's top-left. */
@@ -78,31 +63,33 @@ export interface Anchor {
   /** Inside the view. */
   on: boolean;
 }
-export type AnchorId = RoomCharacter | `meet:${MeetId}`;
+/** A character id, or `meet:<id>` for a meet point. */
+export type AnchorId = string;
 export type Anchors = Partial<Record<AnchorId, Anchor>>;
 
-export interface RestaurantSceneOptions {
+export interface StorySceneOptions {
+  topic: ConvTopicId;
   figure: DrawableFigure;
   /** Reduced motion from the start (AC-21.4). */
   still: boolean;
   onFrame: (a: Anchors, px: number) => void;
   onTapFloor: (p: RoomPoint) => void;
-  onTapCharacter: (who: RoomCharacter) => void;
+  onTapCharacter: (who: string) => void;
   /** The context was lost or the room cannot be drawn: the page switches to 2D (AC-21.1). */
   onError: () => void;
   /** Under 20 fps for 5 s (AC-21.5). */
   onLowFps: () => void;
 }
 
-export interface RestaurantSceneHandle {
+export interface StorySceneHandle {
   setState: (s: RoomState) => void;
-  /** The HV walks to `to` (a meet point: sits at the table / faces the speaker); the companion follows. */
-  walkYou: (to: RoomPoint, meet: MeetId | null, onArrive: () => void) => void;
-  isAt: (meet: MeetId) => boolean;
-  faceTo: (who: RoomCharacter) => void;
-  runMove: (move: StoryMove, onDone: () => void) => void;
+  /** The HV walks to `to` (a meet point: sits at a seat / faces the speaker); the companion follows. */
+  walkYou: (to: RoomPoint, meet: string | null, onArrive: () => void) => void;
+  isAt: (meet: string) => boolean;
+  faceTo: (who: string) => void;
+  runMove: (move: string, onDone: () => void) => void;
   /** The speaker the narrow camera keeps in view with the HV (AC-15.5). */
-  setFocus: (who: RoomCharacter | null, bubble: boolean) => void;
+  setFocus: (who: string | null, bubble: boolean) => void;
   setStill: (still: boolean) => void;
   dispose: () => void;
 }
@@ -120,7 +107,7 @@ interface Walk {
   done: () => void;
 }
 interface Actor {
-  who: RoomCharacter;
+  who: string;
   group: Group;
   idle: ChibiFigureObject;
   run: ChibiFigureObject | null;
@@ -129,14 +116,14 @@ interface Actor {
   heading: number;
   walk: Walk | null;
   phase: number;
-  box?: Group;
+  held?: Readonly<Record<string, Group>>;
   pan?: Group;
 }
 
-export function mountRestaurant(
-  host: HTMLElement,
-  o: RestaurantSceneOptions,
-): RestaurantSceneHandle {
+export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneHandle {
+  const art = PLACES[o.topic];
+  if (!art) throw new Error(`no 3D place for ${o.topic}`);
+  const R = art.room;
   const renderer = new WebGLRenderer({ antialias: true, alpha: false });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
@@ -150,7 +137,7 @@ export function mountRestaurant(
   renderer.domElement.addEventListener('webglcontextlost', lost);
 
   const P = readPalette(host);
-  renderer.setClearColor(P.roof5); // the streets around the restaurant (never visible past them)
+  renderer.setClearColor(P.roof5); // the ground around the place (never visible past it)
   const textures = makeTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new Scene();
   scene.add(new HemisphereLight(P.wall5, P.wood, 1.6));
@@ -179,14 +166,13 @@ export function mountRestaurant(
     return m;
   };
   const room = new Builder();
-  buildRoom(room);
-  buildOutside(room);
+  art.build(room);
   for (const m of room.meshes(material)) scene.add(m);
   const font = getComputedStyle(host).getPropertyValue('--font-han').trim() || 'sans-serif';
-  const signs = wallSigns(font);
+  const signs = art.signs(font);
   for (const m of signs.meshes) scene.add(m);
-  const dishes = dishGroups(material);
-  for (const g of Object.values(dishes)) {
+  const shown = art.propGroups(material);
+  for (const g of Object.values(shown)) {
     g.visible = false;
     scene.add(g);
   }
@@ -197,18 +183,18 @@ export function mountRestaurant(
   const ringMat = new MeshBasicMaterial({ color: P.ring, transparent: true, opacity: 0.9 });
   const targetMat = new MeshBasicMaterial({ color: P.marker, transparent: true, opacity: 0.85 });
   const ringGeo = new RingGeometry(0.34, 0.46, 32).rotateX(-Math.PI / 2);
-  const actors = new Map<RoomCharacter, Actor>();
-  for (const who of ROOM_CHARACTERS) {
-    const fig = who === 'you' ? o.figure : NPC_FIGURES[who];
-    const crowd = who.startsWith('guest');
+  const actors = new Map<string, Actor>();
+  for (const who of R.characters) {
+    const fig = who === 'you' ? o.figure : (art.figures[who] ?? o.figure);
+    const crowd = art.crowd.includes(who);
     const group = new Group();
     const body = new Group();
     body.scale.setScalar(FIGURE_SCALE);
     group.add(body);
-    const phase = ROOM_CHARACTERS.indexOf(who) * 0.7;
+    const phase = R.characters.indexOf(who) * 0.7;
     const idle = buildFigure(chibi, ramp, fig, { pose: 'idle', lowDetail: crowd, phase });
     body.add(idle.root);
-    const walks = who === 'you' || who === 'friend' || who === 'waiter';
+    const walks = art.walkers.includes(who);
     const run = walks
       ? buildFigure(chibi, ramp, fig, { pose: 'run', lowDetail: true, phase })
       : null;
@@ -216,7 +202,7 @@ export function mountRestaurant(
       run.root.visible = false;
       body.add(run.root);
     }
-    const sits = who === 'you' || who === 'friend' || crowd;
+    const sits = art.sitters.includes(who);
     const sit = sits
       ? buildFigure(chibi, ramp, fig, { pose: 'sit', lowDetail: crowd, phase })
       : null;
@@ -224,7 +210,7 @@ export function mountRestaurant(
       sit.root.visible = false;
       body.add(sit.root);
     }
-    const props = propsFor(who, material);
+    const props = art.characterProps(who, material);
     body.add(props.group);
     if (who === 'you') group.add(new Mesh(ringGeo, ringMat));
     scene.add(group);
@@ -238,13 +224,13 @@ export function mountRestaurant(
       heading: 0,
       walk: null,
       phase,
-      box: props.box,
+      held: props.held,
       pan: props.pan,
     });
   }
-  const actor = (who: RoomCharacter) => actors.get(who) as Actor;
-  // people waiting at the bus stop outside (decoration: never part of the story or of the walkable floor)
-  const waiting = BUS_WAITERS.map((w, i) => {
+  const actor = (who: string) => actors.get(who) as Actor;
+  // decorative people outside the story (never obstacles, never spoken to)
+  const waiting = art.extras.map((w, i) => {
     const group = new Group();
     const body = new Group();
     body.scale.setScalar(FIGURE_SCALE);
@@ -264,7 +250,7 @@ export function mountRestaurant(
 
   let state: RoomState | null = null;
   let still = o.still;
-  let focus: RoomCharacter | null = null;
+  let focus: string | null = null;
   let roomForBubble = false;
 
   const showPose = (a: Actor) => {
@@ -281,23 +267,22 @@ export function mountRestaurant(
     a.pose = pose;
     showPose(a);
   };
-  const applyDishes = (s: RoomState) => {
-    for (const [k, g] of Object.entries(dishes)) g.visible = s.dishes.includes(k as never);
-    const box = actor('waiter').box;
-    if (box) box.visible = s.box;
+  const applyProps = (s: RoomState) => {
+    for (const [k, g] of Object.entries(shown)) g.visible = s.props.includes(k);
+    for (const a of actors.values())
+      for (const [k, g] of Object.entries(a.held ?? {})) g.visible = s.props.includes(k);
   };
+
+  const pair = (who: string) => who === 'you' || who === art.companion;
 
   /** A walk along the free floor; the other standing characters are obstacles (AC-16.4). */
   const walkTo = (a: Actor, to: RoomPoint, done: () => void, delay = 0) => {
     const others = [...actors.values()]
-      .filter(
-        (x) => x !== a && x.pose !== 'sit' && !x.walk && x.who !== 'chef' && x.who !== 'cashier',
-      )
-      .filter(
-        (x) => !(a.who === 'you' && x.who === 'friend') && !(a.who === 'friend' && x.who === 'you'),
-      )
+      .filter((x) => x !== a && x.pose !== 'sit' && !x.walk && !art.fixed.includes(x.who))
+      // the HV and the companion never block each other
+      .filter((x) => !(pair(a.who) && pair(x.who)))
       .map((x) => ({ x: x.group.position.x, z: x.group.position.z, r: 0.22 }));
-    const grid = buildRoomGrid(others);
+    const grid = buildGrid(R, others);
     const from = nearestRoomPoint(grid, { x: a.group.position.x, z: a.group.position.z });
     const end = nearestRoomPoint(grid, to);
     if (a.pose === 'sit') a.pose = 'stand';
@@ -313,7 +298,21 @@ export function mountRestaurant(
     showPose(a);
   };
 
-  const seat = (who: 'you' | 'friend') => place(actor(who), SEATS[who], 'sit');
+  /** The HV or the companion sits at the seat of meet `meet`. */
+  const seat = (who: string, meet: string) => {
+    const sp = art.seats[meet];
+    const at = who === 'you' ? sp?.you : sp?.friend;
+    if (at) place(actor(who), at, 'sit');
+  };
+  /** The meet point whose seat the HV sits on now (null when standing). */
+  const seatedAt = (): string | null => {
+    const you = actor('you');
+    if (you.pose !== 'sit') return null;
+    for (const [m, sp] of Object.entries(art.seats))
+      if (Math.hypot(sp.you.x - you.group.position.x, sp.you.z - you.group.position.z) < 0.3)
+        return m;
+    return null;
+  };
   const faceTowards = (a: Actor, p: RoomPoint) => {
     a.heading = Math.atan2(p.x - a.group.position.x, p.z - a.group.position.z);
     if (still) a.group.rotation.y = a.heading;
@@ -338,10 +337,10 @@ export function mountRestaurant(
     const heads = Math.min(...pts.map((p) => p.z * sinE - HEAD * cosE));
     // owner 2026-11-27: the stage fills the window and shows the whole room (the sidewalk and streets around it fill the rest);
     // phones keep the chibis readable and follow the HV and the speaker. Screen y below the centre = (dz·sin − dy·cos)·s.
-    const x0 = ROOM.x0 - 0.35;
-    const x1 = ROOM.x1 + 0.35;
-    const top = ROOM.z0 * sinE - WALL_H * cosE - 0.25; // just above the back wall
-    const bottom = ROOM.z1 * sinE + 0.6; // the low front wall and a strip of the sidewalk
+    const x0 = R.box.x0 - 0.35;
+    const x1 = R.box.x1 + 0.35;
+    const top = R.box.z0 * sinE - art.wallH * cosE - 0.25; // just above the back wall
+    const bottom = R.box.z1 * sinE + 0.6; // the low front wall and a strip of the sidewalk
     const fit = Math.min(width / (x1 - x0), height / (bottom - top));
     const sc = width < 600 ? Math.max(fit, 40) : fit;
     const axis = (want: number, lo: number, hi: number, half: number) =>
@@ -408,9 +407,9 @@ export function mountRestaurant(
         on: f.x >= 0 && f.x <= width && h.y >= 0 && f.y <= height,
       };
     }
-    for (const [id, m] of Object.entries(MEETS)) {
+    for (const [id, m] of Object.entries(R.meets)) {
       const f = project(m.x, 0, m.z);
-      out[`meet:${id as MeetId}`] = {
+      out[`meet:${id}`] = {
         x: f.x,
         y: f.y,
         head: f.y,
@@ -437,9 +436,9 @@ export function mountRestaurant(
     const py = e.clientY - r.top;
     // a character under the pointer: the front-most one whose figure covers the point
     const a = anchors();
-    let hit: RoomCharacter | null = null;
+    let hit: string | null = null;
     let hitY = -Infinity;
-    for (const who of ROOM_CHARACTERS) {
+    for (const who of R.characters) {
       const an = a[who];
       if (!an) continue;
       const half = Math.max(22, 0.42 * scale);
@@ -456,10 +455,10 @@ export function mountRestaurant(
     const point = new Vector3();
     if (!ray.ray.intersectPlane(floor, point)) return;
     if (
-      point.x < ROOM_INNER.x0 ||
-      point.x > ROOM_INNER.x1 ||
-      point.z < ROOM_INNER.z0 ||
-      point.z > ROOM_INNER.z1
+      point.x < R.inner.x0 ||
+      point.x > R.inner.x1 ||
+      point.z < R.inner.z0 ||
+      point.z > R.inner.z1
     )
       return;
     o.onTapFloor({ x: point.x, z: point.z });
@@ -482,7 +481,7 @@ export function mountRestaurant(
         const w = a.walk;
         const elapsed = t - w.t0;
         if (elapsed >= 0) {
-          let left = elapsed * ROOM_WALK_SPEED;
+          let left = elapsed * R.speed;
           let x = w.path[0]?.x ?? a.group.position.x;
           let z = w.path[0]?.z ?? a.group.position.z;
           let arrived = true;
@@ -559,54 +558,57 @@ export function mountRestaurant(
   running = true;
   raf = requestAnimationFrame(frame);
 
-  const walkers = (who: RoomCharacter) => actor(who);
+  const walkers = (who: string) => actor(who);
+  const companion = art.companion ? actor(art.companion) : null;
 
   return {
     setState(s) {
       state = s;
-      for (const who of ROOM_CHARACTERS) {
+      for (const who of R.characters) {
         const p = s.at[who];
-        place(actor(who), p, p.pose);
+        if (p) place(actor(who), p, p.pose);
       }
-      applyDishes(s);
+      applyProps(s);
       target.visible = false;
       first = true;
     },
 
     walkYou(to, meet, onArrive) {
       const you = walkers('you');
-      const friend = walkers('friend');
-      if (you.pose === 'sit') {
-        // stand up beside the chair first
-        place(you, MEETS.table, 'stand');
-        if (friend.pose === 'sit') place(friend, FRIEND_NEAR.table, 'stand');
+      const sat = seatedAt();
+      if (sat) {
+        // stand up beside the seat first
+        const stand = R.meets[sat];
+        if (stand) place(you, stand, 'stand');
+        const near = art.friendNear[sat];
+        if (companion && companion.pose === 'sit' && near) place(companion, near, 'stand');
       }
-      const dest = meet ? MEETS[meet] : to;
+      const m = meet ? R.meets[meet] : undefined;
+      const dest = m ?? to;
       target.visible = !meet;
       target.position.set(dest.x, 0.02, dest.z);
       walkTo(you, dest, () => {
         target.visible = false;
-        if (meet === 'table') seat('you');
-        else if (meet)
-          faceTowards(you, {
-            x: dest.x + Math.sin(MEETS[meet].heading),
-            z: dest.z + Math.cos(MEETS[meet].heading),
-          });
+        if (meet && art.seats[meet]) seat('you', meet);
+        else if (m)
+          faceTowards(you, { x: dest.x + Math.sin(m.heading), z: dest.z + Math.cos(m.heading) });
         onArrive();
       });
+      if (!companion) return;
       // the companion follows: beside the meet point, or a step behind a floor target (AC-15.4)
       const dx = you.group.position.x - dest.x;
       const dz = you.group.position.z - dest.z;
       const len = Math.hypot(dx, dz) || 1;
-      const near = meet
-        ? FRIEND_NEAR[meet]
-        : { x: dest.x + (dx / len) * 0.9, z: dest.z + (dz / len) * 0.9 };
+      const near = (meet ? art.friendNear[meet] : undefined) ?? {
+        x: dest.x + (dx / len) * 0.9,
+        z: dest.z + (dz / len) * 0.9,
+      };
       walkTo(
-        friend,
+        companion,
         near,
         () => {
-          if (meet === 'table') seat('friend');
-          else faceTowards(friend, dest);
+          if (meet && art.seats[meet]?.friend && art.companion) seat(art.companion, meet);
+          else faceTowards(companion, dest);
         },
         FOLLOW_DELAY,
       );
@@ -614,8 +616,9 @@ export function mountRestaurant(
 
     isAt(meet) {
       const you = walkers('you');
-      if (meet === 'table') return you.pose === 'sit';
-      const m = MEETS[meet];
+      if (art.seats[meet]) return seatedAt() === meet;
+      const m = R.meets[meet];
+      if (!m) return false;
       return !you.walk && Math.hypot(you.group.position.x - m.x, you.group.position.z - m.z) < 0.3;
     },
 
@@ -625,15 +628,15 @@ export function mountRestaurant(
 
     runMove(move, onDone) {
       const before = state;
-      const after = before ? applyMove(before, move) : null;
+      const after = before ? R.applyMove(before, move) : null;
       const finish = () => {
         if (after) {
           state = after;
-          applyDishes(after);
-          for (const who of ['waiter', 'you', 'friend'] as const) {
+          applyProps(after);
+          for (const who of art.movers) {
             const a = actor(who);
             const p = after.at[who];
-            if (!a.walk) {
+            if (a && p && !a.walk) {
               if (p.pose === 'sit') place(a, p, 'sit');
               else a.heading = p.heading;
             }
@@ -641,9 +644,10 @@ export function mountRestaurant(
         }
         onDone();
       };
-      const walks = moveWalks(move);
-      if (move === 'chefCooks') {
-        window.setTimeout(finish, still ? 0 : 1400);
+      const walks = R.moveWalks(move);
+      const wait = art.timing(move, null).wait;
+      if (wait !== undefined) {
+        window.setTimeout(finish, still ? 0 : wait);
         return;
       }
       if (!walks.length) {
@@ -653,7 +657,7 @@ export function mountRestaurant(
       let left = walks.length;
       for (const w of walks) {
         const a = actor(w.who);
-        const delay = move === 'leadToTable' && w.who !== 'waiter' ? 0.35 : 0;
+        const delay = art.timing(move, w.who).delay ?? 0;
         walkTo(
           a,
           w.to,

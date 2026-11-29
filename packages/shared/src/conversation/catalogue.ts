@@ -71,7 +71,8 @@ function topic(
   description: string,
   rows: readonly [Row, Row, Row] | 'story',
 ): ConvTopic {
-  if (rows === 'story') return { id, n, name, hanzi, pinyin, description, situations: [], story: true };
+  if (rows === 'story')
+    return { id, n, name, hanzi, pinyin, description, situations: [], story: true };
   const situations = rows.map((r, i) => ({ ...r, id: `${id}-${i + 1}`, k: (i + 1) as 1 | 2 | 3 }));
   return { id, n, name, hanzi, pinyin, description, situations };
 }

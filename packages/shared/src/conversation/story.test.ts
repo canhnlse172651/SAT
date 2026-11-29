@@ -16,6 +16,9 @@ import {
 } from './index.js';
 import { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
 
+/** Element i of a story list (the lists are plain arrays since V26-61). */
+const at = <T>(list: readonly T[], i: number): T => list[i] as T;
+
 describe('022 V26-55 restaurant story metadata (AC-11.1, AC-11.8, §7 "Câu chuyện Nhà hàng")', () => {
   it('[022:AC-11.1] topic 1 "Nhà hàng" is a story without situations', () => {
     const t = convTopic('nha-hang');
@@ -81,7 +84,8 @@ describe('022 V26-55 story progress (AC-14.1, AC-19.2 – AC-19.5)', () => {
 
   it('parses the progress answer and validates the stage / restart requests', () => {
     expect(
-      convStoryProgressSchema.parse({ completed: true, today: 1, best: 2, run: run(1) }).run?.stages,
+      convStoryProgressSchema.parse({ completed: true, today: 1, best: 2, run: run(1) }).run
+        ?.stages,
     ).toHaveLength(1);
     expect(
       convStoryProgressSchema.safeParse({ completed: true, today: 6, best: 2, run: null }).success,
@@ -157,7 +161,7 @@ describe('022 V26-55 story content (AC-11.6, AC-11.8, NFR-4)', () => {
   });
 
   it('[022:AC-11.6] stage 1 "Vào quán và gọi món" is the reference script of §7, word for word', () => {
-    const s = story.stages[0];
+    const s = at(story.stages, 0);
     expect(s.context).toBe(
       'Bạn và một người bạn vào một nhà hàng mì vào buổi trưa. Phục vụ ra đón ở cửa.',
     );
@@ -246,7 +250,7 @@ describe('022 V26-55 story content (AC-11.6, AC-11.8, NFR-4)', () => {
 
     it('a stage outside 2 – 6 turns', () => {
       const s = clone();
-      const stage = story.stages[4];
+      const stage = at(story.stages, 4);
       s.stages[4] = { ...stage, lines: stage.lines.filter((l) => l.speaker === 'other') };
       expect(check(s)).toMatch(/stage 5: turns/);
     });
@@ -256,13 +260,13 @@ describe('022 V26-55 story content (AC-11.6, AC-11.8, NFR-4)', () => {
       const line = {
         line: { role: 'waiter' as const, hanzi: '好。', pinyin: 'Hǎo.', meaning: 'Được.' },
       };
-      s.interludes[2] = { ...story.interludes[2], steps: [line, line, line] };
+      s.interludes[2] = { ...at(story.interludes, 2), steps: [line, line, line] };
       expect(check(s)).toMatch(/interlude 3: 3 lines/);
     });
 
     it('a move cue outside the stage', () => {
       const s = clone();
-      s.stages[0] = { ...story.stages[0], moves: [{ after: 40, move: 'leadToTable' }] };
+      s.stages[0] = { ...at(story.stages, 0), moves: [{ after: 40, move: 'leadToTable' }] };
       expect(check(s)).toMatch(/stage 1: move after line 41/);
     });
   });

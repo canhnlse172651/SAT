@@ -16,7 +16,7 @@ import {
   roomStart,
   roomWalkable,
   sceneAt,
-  type RoomState,
+  type RestaurantState,
 } from './index.js';
 import { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
 
@@ -108,7 +108,7 @@ describe('022 V26-55 walking in the room (AC-16.3, AC-16.4)', () => {
 
 describe('022 V26-55 scene state per checkpoint (AC-14.3, AC-14.4, AC-15.4, AC-16.6)', () => {
   const script = RESTAURANT_STORY_SCRIPT;
-  const near = (s: RoomState) => dist(s.at.you, s.at.friend) <= 1.5 * METRE;
+  const near = (s: RestaurantState) => dist(s.at.you, s.at.friend) <= 1.5 * METRE;
 
   it('[022:AC-14.3] a new run: you and your friend just inside the door, waiter at the door, chef and cashier behind their counters', () => {
     const s = roomStart();
@@ -117,8 +117,8 @@ describe('022 V26-55 scene state per checkpoint (AC-14.3, AC-14.4, AC-15.4, AC-1
     expect(dist(s.at.waiter, MEETS.door)).toBeLessThan(1.6);
     expect(s.at.chef.z).toBeLessThan(KITCHEN_COUNTER.z0);
     expect(s.at.cashier.x).toBeGreaterThan(CASHIER_COUNTER.x1);
-    expect(s.dishes).toEqual([]);
-    expect(s.box).toBe(false);
+    expect(s.props).toEqual([]);
+    expect(s.props).not.toContain('box');
     expect(sceneAt(script, 0)).toEqual(s);
   });
 
@@ -126,12 +126,12 @@ describe('022 V26-55 scene state per checkpoint (AC-14.3, AC-14.4, AC-15.4, AC-1
     const s = sceneAt(script, 1);
     expect(s.at.you).toMatchObject({ x: SEATS.you.x, z: SEATS.you.z, pose: 'sit' });
     expect(s.at.friend).toMatchObject({ x: SEATS.friend.x, z: SEATS.friend.z, pose: 'sit' });
-    expect(s.dishes).toEqual(['beefNoodles', 'dumplings', 'juice']);
+    expect(s.props).toEqual(['beefNoodles', 'dumplings', 'juice']);
     expect(dist(s.at.waiter, MEETS.kitchen)).toBeLessThan(4);
   });
 
   it('[022:AC-14.4] after stage 2: the swapped dishes, eaten, dumplings left', () => {
-    expect(sceneAt(script, 2).dishes).toEqual(['emptyBowls', 'dumplings']);
+    expect(sceneAt(script, 2).props).toEqual(['emptyBowls', 'dumplings']);
   });
 
   it('[022:AC-14.4] after stage 3: at the kitchen counter facing the chef; after stage 4: at the cashier, the waiter holds the box at the door', () => {
@@ -142,8 +142,8 @@ describe('022 V26-55 scene state per checkpoint (AC-14.3, AC-14.4, AC-15.4, AC-1
     const s4 = sceneAt(script, 4);
     expect(dist(s4.at.you, MEETS.cashier)).toBeLessThan(0.01);
     expect(near(s4)).toBe(true);
-    expect(s4.box).toBe(true);
-    expect(s4.dishes).toEqual(['emptyBowls']);
+    expect(s4.props).toContain('box');
+    expect(s4.props.filter((p) => p !== 'box')).toEqual(['emptyBowls']);
     expect(dist(s4.at.waiter, MEETS.door)).toBeLessThan(1.6);
   });
 

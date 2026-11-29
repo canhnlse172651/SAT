@@ -9,12 +9,13 @@ import {
   ROOM_DOOR,
   ROOM_TABLES,
   type RoomCharacter,
+  type RestaurantState,
   type RoomState,
   TABLE_HALF,
 } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import { Figure2D } from '../village/Figure2D';
-import type { Anchors } from './restaurant-scene';
+import type { Anchors } from './story-scene';
 
 const VW = 1400;
 const VH = 1000;
@@ -90,8 +91,12 @@ export function Restaurant2D({
   room: RoomState;
   figure: DrawableFigure;
   onAnchors: (a: Anchors) => void;
-  onTapCharacter: (who: RoomCharacter) => void;
+  onTapCharacter: (who: string) => void;
 }) {
+  // the restaurant's own state: its characters, the dishes on your table and the waiter's box
+  const rs = room as RestaurantState;
+  const dishes = rs.props.filter((p) => p !== 'box');
+  const box = rs.props.includes('box');
   const host = useRef<HTMLDivElement>(null);
   const youBtn = useRef<HTMLButtonElement>(null);
 
@@ -106,7 +111,7 @@ export function Restaurant2D({
       const oy = (h - VH * s) / 2;
       const out: Anchors = {};
       for (const who of ROOM_CHARACTERS) {
-        const p = room.at[who];
+        const p = (room as RestaurantState).at[who];
         const fy = oy + sy(p.z) * s;
         const head = fy - (p.pose === 'sit' ? FIG * 0.82 : FIG) * s;
         out[who] = { x: ox + sx(p.x) * s, y: fy, head, on: true };
@@ -145,7 +150,7 @@ export function Restaurant2D({
   const c = CASHIER_COUNTER;
   const order = [...ROOM_CHARACTERS]
     .filter((w) => w !== 'you')
-    .sort((a, b) => room.at[a].z - room.at[b].z);
+    .sort((a, b) => rs.at[a].z - rs.at[b].z);
   return (
     <div ref={host} className="story-2d">
       <svg
@@ -210,9 +215,9 @@ export function Restaurant2D({
               rx="8"
               className="pl-wood"
             />
-            {t.yours && room.dishes.length > 0 && (
+            {t.yours && dishes.length > 0 && (
               <g>
-                {room.dishes.map((d, i) => (
+                {dishes.map((d, i) => (
                   <circle
                     key={d}
                     cx={sx(t.x - 0.3 + i * 0.2)}
@@ -244,11 +249,11 @@ export function Restaurant2D({
         />
         {/* everyone but the HV, back to front */}
         {order.map((who) => {
-          const p = room.at[who];
+          const p = rs.at[who];
           return (
             <g key={who} className="story-2d__who" onClick={() => onTapCharacter(who)}>
               <Person who={who} x={sx(p.x)} y={sy(p.z)} sit={p.pose === 'sit'} />
-              {who === 'waiter' && room.box && (
+              {who === 'waiter' && box && (
                 <rect
                   x={sx(p.x) - 18}
                   y={sy(p.z) - 60}

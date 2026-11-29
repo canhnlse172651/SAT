@@ -8,6 +8,7 @@ import { convSituation, convTopic } from './catalogue.js';
 import { STORY_ID, STORY_STAGES } from './story.js';
 
 export * from './catalogue.js';
+export * from './place.js';
 export * from './room.js';
 export * from './rules.js';
 export * from './story.js';

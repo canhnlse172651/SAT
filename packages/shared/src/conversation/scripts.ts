@@ -13,7 +13,15 @@ import { CLINIC } from './topic-6-clinic.js';
 import { BANK_POST } from './topic-7-bank-post.js';
 import { STATION } from './topic-8-station.js';
 
-export { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
+import { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
+import type { StoryScript } from './story.js';
+
+export { RESTAURANT_STORY_SCRIPT };
+
+/** The lines of each story topic of S31 (V26-61: added one topic at a time). */
+export const STORY_SCRIPTS: Readonly<Partial<Record<string, StoryScript>>> = {
+  'nha-hang': RESTAURANT_STORY_SCRIPT,
+};
 
 export const SCRIPTS: Readonly<Record<string, ConvScript>> = {
   ...HOTEL,

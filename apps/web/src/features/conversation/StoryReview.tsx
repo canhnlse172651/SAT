@@ -1,8 +1,8 @@
-import { STORY_ROLES, STORY_STAGES, type StoryScript, type Zh } from '@sat/shared';
+import { type StoryScript, type Zh, storyRole } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import { Button, HanziText, Icon, PinyinText } from '../../components';
 import { CONV_TEXT } from './conversation-text';
-import { useStoryStore } from './story-store';
+import { useStoryDef, useStoryStore } from './story-store';
 import { STORY_TEXT } from './story-text';
 
 function ZhItem({
@@ -55,6 +55,7 @@ export function StoryReview({
   onAgain: () => void;
   onMap: () => void;
 }) {
+  const def = useStoryDef();
   const run = useStoryStore((s) => s.completedRun);
   const progress = useStoryStore((s) => s.progress);
   const save = useStoryStore((s) => s.save);
@@ -77,7 +78,7 @@ export function StoryReview({
       <ul className="story-review__stages">
         {run.stages.map((d) => (
           <li key={d.n}>
-            {STORY_TEXT.stageMistakes(d.n, STORY_STAGES[d.n - 1]?.name ?? '', d.mistakes)}
+            {STORY_TEXT.stageMistakes(d.n, def.stages[d.n - 1]?.name ?? '', d.mistakes)}
           </li>
         ))}
       </ul>
@@ -88,8 +89,8 @@ export function StoryReview({
       )}
       <h3 className="conv-review__h">{CONV_TEXT.models}</h3>
       {script.stages.map((stage, si) => {
-        const meta = STORY_STAGES[si];
-        const role = meta ? STORY_ROLES[meta.speaker].name : '';
+        const meta = def.stages[si];
+        const role = meta ? storyRole(def, meta.speaker).name : '';
         return (
           <section
             key={si}
@@ -133,10 +134,10 @@ export function StoryReview({
           <section
             key={si}
             className="story-review__part"
-            aria-label={STORY_TEXT.stageTitle(si + 1, STORY_STAGES[si]?.name ?? '')}
+            aria-label={STORY_TEXT.stageTitle(si + 1, def.stages[si]?.name ?? '')}
           >
             <h4 className="story-review__h">
-              {STORY_TEXT.stageTitle(si + 1, STORY_STAGES[si]?.name ?? '')}
+              {STORY_TEXT.stageTitle(si + 1, def.stages[si]?.name ?? '')}
             </h4>
             <ul className="conv-review__words">
               {stage.words.map((w, i) => (

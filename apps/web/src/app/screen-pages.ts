@@ -35,7 +35,7 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
   S28: async () => (await import('../features/lucky/LuckyPage')).LuckyPage,
   S29: async () => (await import('../features/conversation/TopicPage')).TopicPage,
   S30: async () => (await import('../features/conversation/ScenePage')).ScenePage,
-  S31: async () => (await import('../features/conversation/RestaurantPage')).RestaurantPage,
+  S31: async () => (await import('../features/conversation/StoryPage')).RestaurantPage,
   S02: async () => (await import('../features/classes/ClassHomePage')).ClassHomePage,
   S11: async () => (await import('../features/classes/LessonUnitPage')).LessonUnitPage,
   S03: async () => (await import('../features/steps/StepViewPage')).StepViewPage,

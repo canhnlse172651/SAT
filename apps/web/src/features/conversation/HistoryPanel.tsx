@@ -1,9 +1,8 @@
-import { STORY_STAGES } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import { Button, HanziText, PinyinText } from '../../components';
 import type { SceneSettings } from './scene-settings';
 import { StoryLine } from './StoryLine';
-import { useStoryStore } from './story-store';
+import { useStoryDef, useStoryStore } from './story-store';
 import { STORY_TEXT, speakerName } from './story-text';
 
 /**
@@ -24,6 +23,7 @@ export function HistoryPanel({
   onListen: (text: string, rate: number, key: string) => void;
   onClose: () => void;
 }) {
+  const def = useStoryDef();
   const history = useStoryStore((s) => s.history);
   const opened = useStoryStore((s) => s.opened);
   const open = useStoryStore((s) => s.open);
@@ -61,7 +61,7 @@ export function HistoryPanel({
       <ol className="story-history__list">
         {history.map((h) => {
           if (h.kind === 'title') {
-            const s = STORY_STAGES[h.stage - 1];
+            const s = def.stages[h.stage - 1];
             return (
               <li key={h.id} className="story-history__stage">
                 {STORY_TEXT.stageHead(h.stage, s?.name ?? '')}{' '}
@@ -82,7 +82,7 @@ export function HistoryPanel({
               className={`story-history__line story-history__line--${h.who === 'you' ? 'you' : 'other'}`}
             >
               <StoryLine
-                who={speakerName(h.who)}
+                who={speakerName(h.who, def)}
                 zh={h.zh}
                 settings={settings}
                 opened={opened.includes(h.id)}

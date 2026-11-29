@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Roles } from '../../common/auth/decorators.js';
 import { ConversationStoryService } from './conversation-story.service.js';
@@ -29,10 +29,16 @@ export class ConversationController {
     return this.conversation.complete(p, situationId, body);
   }
 
-  /** V26-55 S31: the restaurant story progress (AC-19.4). */
+  /** S31: the story progress of `topic` (absent = the restaurant; AC-19.4). */
   @Get('story')
-  storyProgress(@CurrentUser() p: AuthPrincipal) {
-    return this.story.get(p);
+  storyProgress(@CurrentUser() p: AuthPrincipal, @Query('topic') topic?: string) {
+    return this.story.get(p, typeof topic === 'string' ? topic : undefined);
+  }
+
+  /** Every story topic's progress, for the map labels (V26-61). */
+  @Get('stories')
+  stories(@CurrentUser() p: AuthPrincipal) {
+    return this.story.list(p);
   }
 
   /** A stage of the story reached its last line (AC-19.2, AC-19.5). */

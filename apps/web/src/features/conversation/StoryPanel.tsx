@@ -1,11 +1,11 @@
-import { MEET_NAMES, STORY_ROLES, type StoryStageMeta, type StoryStageScript } from '@sat/shared';
+import { type StoryStageMeta, type StoryStageScript, storyRole } from '@sat/shared';
 import { useEffect } from 'react';
 import { Button, HanziText, Icon, PinyinText } from '../../components';
 import { Choices } from './Choices';
 import { CONV_TEXT } from './conversation-text';
 import type { SceneSettings } from './scene-settings';
 import { turnOf, useSceneStore } from './scene-store';
-import { useStoryStore } from './story-store';
+import { useStoryDef, useStoryStore } from './story-store';
 import { STORY_TEXT } from './story-text';
 
 /**
@@ -40,12 +40,18 @@ export function StoryPanel({
   const done = useStoryStore((s) => s.done);
   const cursor = useSceneStore((s) => s.cursor);
   const sceneScript = useSceneStore((s) => s.script);
-  const role = STORY_ROLES[meta.speaker].name;
-  const meet = MEET_NAMES[meta.meet];
+  const def = useStoryDef();
+  const role = storyRole(def, meta.speaker).name;
+  const meet = def.meetNames[meta.meet] ?? '';
 
   // AC-21.2: the focus on "Nói chuyện với {vai}" once a stage is over and the next one is awaited, on "Xem tổng kết"
   useEffect(() => {
-    const sel = phase === 'finished' ? '.story-panel__review' : phase === 'await' && done.length > 0 ? '.story-panel__talk' : null;
+    const sel =
+      phase === 'finished'
+        ? '.story-panel__review'
+        : phase === 'await' && done.length > 0
+          ? '.story-panel__talk'
+          : null;
     if (sel) document.querySelector<HTMLButtonElement>(sel)?.focus({ preventScroll: true });
   }, [phase, done.length]);
 

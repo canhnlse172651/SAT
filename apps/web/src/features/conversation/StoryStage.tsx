@@ -1,18 +1,17 @@
 import {
+  type ConvTopicId,
   type DrawableFigure,
-  type RoomCharacter,
   type RoomPoint,
   type RoomState,
-  STORY_ROLES,
-  type StoryRoleId,
+  type StoryDef,
+  storyRole,
 } from '@sat/shared';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { HanziText, Icon, PinyinText } from '../../components';
-import { Restaurant2D } from './Restaurant2D';
-import type { Anchors, RestaurantSceneHandle } from './restaurant-scene';
+import type { Anchors, StorySceneHandle } from './story-scene';
+import { StoryPlan2D } from './story-plans';
 import { STORY_TEXT } from './story-text';
 
-const NAMED: readonly RoomCharacter[] = ['you', 'waiter', 'chef', 'cashier'];
 const EDGE = 8;
 
 /**
@@ -21,7 +20,9 @@ const EDGE = 8;
  * arrow at the edge when that character is outside the view —, and the one speech bubble, kept inside the scene with
  * its tail towards the speaker. Positions follow the anchors of every frame (no React state per frame).
  */
-export function RestaurantStage({
+export function StoryStage({
+  topic,
+  def,
   view,
   figure,
   still,
@@ -40,33 +41,37 @@ export function RestaurantStage({
   onLowFps,
   children,
 }: {
+  topic: ConvTopicId;
+  def: StoryDef;
   view: '3d' | '2d';
   figure: DrawableFigure;
   still: boolean;
   room: RoomState;
   epoch: number;
-  marker: StoryRoleId | null;
+  marker: string | null;
   /** Who the bubble belongs to (null: no bubble). */
-  speaker: RoomCharacter | null;
+  speaker: string | null;
   bubbleKey: string | null;
   bubble: ReactNode;
   label: string;
   onTalk: () => void;
-  onTapCharacter: (who: RoomCharacter) => void;
+  onTapCharacter: (who: string) => void;
   onTapFloor: (p: RoomPoint) => void;
-  onHandle: (h: RestaurantSceneHandle | null) => void;
+  onHandle: (h: StorySceneHandle | null) => void;
   onError: () => void;
   onLowFps: () => void;
   children?: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const canvasHost = useRef<HTMLDivElement>(null);
-  const names = useRef(new Map<RoomCharacter, HTMLElement>());
+  const names = useRef(new Map<string, HTMLElement>());
+  // "Bạn" and every speaking role of the story get a floating name (AC-15.3)
+  const named = ['you', ...Object.keys(def.roles)];
   const markerEl = useRef<HTMLButtonElement>(null);
   const arrowEl = useRef<HTMLButtonElement>(null);
   const bubbleEl = useRef<HTMLDivElement>(null);
   const tailEl = useRef<HTMLSpanElement>(null);
-  const handle = useRef<RestaurantSceneHandle | null>(null);
+  const handle = useRef<StorySceneHandle | null>(null);
   const live = useRef({ marker, speaker });
   const roomRef = useRef(room);
   const cb = useRef({ onTapCharacter, onTapFloor, onError, onLowFps, onHandle });
@@ -95,8 +100,7 @@ export function RestaurantStage({
       const el = box.current;
       if (!el) return;
       const { w: W, h: H } = sizeOf(el);
-      for (const who of NAMED) {
-        const n = names.current.get(who);
+      for (const [who, n] of names.current) {
         const an = a[who];
         if (!n || !an) continue;
         // "Bạn" under the HV's feet (by the ring), the staff names over their heads (AC-15.3); kept inside the stage
@@ -143,7 +147,7 @@ export function RestaurantStage({
           return;
         }
         b.style.visibility = 'visible';
-        const spName = sp === 'you' ? undefined : names.current.get(sp as RoomCharacter);
+        const spName = !sp || sp === 'you' ? undefined : names.current.get(sp);
         const nameH = spName ? sizeOf(spName).h + 6 : 0;
         const { w: bw, h: bh } = sizeOf(b);
         const left = Math.min(Math.max(an.x - bw / 2, EDGE), Math.max(EDGE, W - bw - EDGE));
@@ -186,12 +190,13 @@ export function RestaurantStage({
     const host = canvasHost.current;
     if (!host) return;
     let gone = false;
-    let h: RestaurantSceneHandle | null = null;
-    void import('./restaurant-scene')
-      .then(({ mountRestaurant }) => {
+    let h: StorySceneHandle | null = null;
+    void import('./story-scene')
+      .then(({ mountStory }) => {
         if (gone) return;
         try {
-          h = mountRestaurant(host, {
+          h = mountStory(host, {
+            topic,
             figure,
             still,
             onFrame: layout,
@@ -239,7 +244,8 @@ export function RestaurantStage({
       {view === '3d' ? (
         <div ref={canvasHost} className="story-stage__canvas" />
       ) : (
-        <Restaurant2D
+        <StoryPlan2D
+          topic={topic}
           room={room}
           figure={figure}
           onAnchors={layout}
@@ -247,7 +253,7 @@ export function RestaurantStage({
         />
       )}
       <div className="story-stage__overlay" aria-hidden="true">
-        {NAMED.map((who) => (
+        {named.map((who) => (
           <span
             key={who}
             ref={(el) => {
@@ -260,9 +266,9 @@ export function RestaurantStage({
               STORY_TEXT.you
             ) : (
               <>
-                {STORY_ROLES[who as StoryRoleId].name} ·{' '}
-                <HanziText serif={false}>{STORY_ROLES[who as StoryRoleId].hanzi}</HanziText>{' '}
-                <PinyinText>{STORY_ROLES[who as StoryRoleId].pinyin}</PinyinText>
+                {storyRole(def, who).name} ·{' '}
+                <HanziText serif={false}>{storyRole(def, who).hanzi}</HanziText>{' '}
+                <PinyinText>{storyRole(def, who).pinyin}</PinyinText>
               </>
             )}
           </span>
@@ -287,7 +293,7 @@ export function RestaurantStage({
           onClick={onTalk}
         >
           <span className="story-arrow__icon" />
-          {marker ? STORY_ROLES[marker].name : ''}
+          {marker ? storyRole(def, marker).name : ''}
         </button>
       </div>
       <div

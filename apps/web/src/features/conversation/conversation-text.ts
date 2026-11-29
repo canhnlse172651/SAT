@@ -5,7 +5,6 @@ const S29 = SCREENS.find((s) => s.id === 'S29')?.path ?? '/giai-tri/giao-tiep/:t
 export const topicPath = (topic: string): string => S29.replace(':topic', topic);
 export const scenePath = (topic: string, k: number): string => `${topicPath(topic)}/${k}`;
 
-
 /** Exact wording of S29 / S30 (022 §7 "Câu chữ giao diện"). */
 export const CONV_TEXT = {
   back: 'Quay lại',
