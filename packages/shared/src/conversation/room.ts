@@ -19,6 +19,7 @@ import {
   placeAt,
   spot,
 } from './place.js';
+import { HOTEL_ROOM } from './room-hotel.js';
 import type { MeetId, StoryMove, StoryScript } from './story.js';
 
 /** Outer walls; the floor is inside `ROOM_INNER`. */
@@ -259,6 +260,7 @@ export function sceneAt(script: StoryScript, done: number): RestaurantState {
 /** The places of the story topics (V26-61: added one topic at a time). */
 export const STORY_ROOMS: Readonly<Partial<Record<string, StoryRoom>>> = {
   'nha-hang': RESTAURANT_ROOM,
+  'khach-san': HOTEL_ROOM,
 };
 
 export function storyRoom(topic: string): StoryRoom | undefined {

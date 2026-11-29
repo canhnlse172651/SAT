@@ -5,7 +5,14 @@
  * in the topic files, exported only by `@sat/shared/conversation-scripts`.
  */
 import { z } from 'zod';
-import { CONV_TOPIC_IDS, convRole, type ConvRole, type ConvTopicId } from './catalogue.js';
+import {
+  CONV_TOPIC_IDS,
+  convRole,
+  type ConvRole,
+  type ConvTopicId,
+  convTopic,
+} from './catalogue.js';
+import { HOTEL_MOVE_IDS } from './room-hotel.js';
 import { checkScript, zhProblems, type ConvScript, type Zh } from './rules.js';
 
 export type StoryRoleId = 'waiter' | 'chef' | 'cashier';
@@ -37,6 +44,8 @@ export interface StoryStageMeta {
   /** Where the HV talks in this stage (restaurant: stage 1 starts at the door, then sits at the table — §7). */
   meet: string;
   speaker: string;
+  /** Topics 2 – 8 (V26-61): the situation this stage chains, word for word (AC-11.11). */
+  situation?: string;
 }
 
 const stage = (
@@ -118,6 +127,9 @@ export interface StoryScript {
  */
 export interface StoryDef {
   topic: ConvTopicId;
+  /** {nơi chốn} · {khu vực} of §7 "Nơi chốn 3D của chủ đề" ("nhà hàng" · "phòng ăn"). */
+  place: string;
+  area: string;
   roles: Readonly<Record<string, ConvRole>>;
   meetNames: Readonly<Record<string, string>>;
   stages: readonly StoryStageMeta[];
@@ -170,6 +182,8 @@ export function checkStory(story: StoryScript, def: StoryDef = RESTAURANT_STORY)
 /** The restaurant story (V26-55). */
 export const RESTAURANT_STORY: StoryDef = {
   topic: 'nha-hang',
+  place: 'nhà hàng',
+  area: 'phòng ăn',
   roles: STORY_ROLES,
   meetNames: MEET_NAMES,
   stages: STORY_STAGES,
@@ -177,9 +191,55 @@ export const RESTAURANT_STORY: StoryDef = {
   totals: { turns: [15, 25], words: [20, 40] },
 };
 
-/** The topics already played as a 3D story on S31 (V26-61 rolls them out one at a time). */
+/**
+ * The 3 stages of a topic 2 – 8 story (V26-61, AC-11.11): its situations in `order` (topic 8: 1, 3, 2), each with the
+ * situation's name, Chinese name and level, talked through at `meets[k]` with `speakers[k]`.
+ */
+function situationStages(
+  topic: ConvTopicId,
+  order: readonly number[],
+  meets: readonly string[],
+  speakers: readonly string[],
+): StoryStageMeta[] {
+  const t = convTopic(topic);
+  return order.map((k, i) => {
+    const s = t?.situations[k - 1];
+    if (!s) throw new Error(`${topic}: no situation ${k}`);
+    return {
+      n: i + 1,
+      id: `${topic}-c${i + 1}`,
+      name: s.name,
+      hanzi: s.hanzi,
+      pinyin: s.pinyin,
+      level: s.level,
+      meet: meets[i] ?? '',
+      speaker: speakers[i] ?? '',
+      situation: s.id,
+    };
+  });
+}
+
+/** Topic 2 — Khách sạn (V26-61, §7 "Câu chuyện của chủ đề 2 – 8"): every stage at the reception desk. */
+export const HOTEL_STORY: StoryDef = {
+  topic: 'khach-san',
+  place: 'khách sạn',
+  area: 'sảnh khách sạn',
+  roles: { reception: convRole('Lễ tân', '前台', 'qiántái') },
+  meetNames: { door: 'Cửa vào', desk: 'Quầy lễ tân', lift: 'Thang máy' },
+  stages: situationStages(
+    'khach-san',
+    [1, 2, 3],
+    ['desk', 'desk', 'desk'],
+    ['reception', 'reception', 'reception'],
+  ),
+  moves: HOTEL_MOVE_IDS,
+  totals: { turns: [9, 18], words: [15, 30] },
+};
+
+/** The topics already played as a 3D story on S31 (V26-61 rolls them out one at a time — REQ-27). */
 export const STORY_DEFS: Readonly<Partial<Record<ConvTopicId, StoryDef>>> = {
   'nha-hang': RESTAURANT_STORY,
+  'khach-san': HOTEL_STORY,
 };
 
 export function storyDef(topic: string): StoryDef | undefined {

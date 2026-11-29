@@ -5,11 +5,12 @@
  */
 import { z } from 'zod';
 import { convSituation, convTopic } from './catalogue.js';
-import { STORY_ID, STORY_STAGES } from './story.js';
+import { STORY_DEFS, STORY_ID } from './story.js';
 
 export * from './catalogue.js';
 export * from './place.js';
 export * from './room.js';
+export * from './room-hotel.js';
 export * from './rules.js';
 export * from './story.js';
 
@@ -76,12 +77,13 @@ export const convEventSchema = z.strictObject({
 /** One client event (S30 and, since V26-55, the S31 story). */
 export type ConvEvent = z.infer<typeof convEventSchema>;
 
-/** A known event subject: a situation of topics 2 – 8, a topic (`topicOpen`), the restaurant story or one of its stages. */
+/** A known event subject: a situation of topics 2 – 8, a topic (`topicOpen`), a 3D story or one of its stages. */
 export function isConvSubject(id: string): boolean {
   return (
     !!convSituation(id) ||
     !!convTopic(id) ||
     id === STORY_ID ||
-    STORY_STAGES.some((s) => s.id === id)
+    // a stage of any 3D story (`nha-hang-c1`, `khach-san-c2` — V26-61)
+    Object.values(STORY_DEFS).some((d) => d?.stages.some((s) => s.id === id))
   );
 }
