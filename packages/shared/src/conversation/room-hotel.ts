@@ -2,7 +2,7 @@
  * Module 022 V26-61 / V26-62 — the hotel of topic 2's story: two areas of one place (spec §7 "Nơi chốn 3D của chủ đề" #2,
  * owner 2026-11-29 V26-62).
  * - The lobby (18 × 10): the glass door in the front wall, the long reception desk "前台" on the left of the back wall, two
- *   lift doors on the right, the guests' table and a luggage trolley; the receptionist behind the desk, guests waiting at the table and
+ *   lift doors on the right, the guests' table and a luggage trolley; the receptionist behind the desk, a guest waiting at the table and
  *   a bellboy by the trolley. Stages 1 (check in) and 5 (check out) are at the desk.
  * - The guest room 816 (12 × 10, far behind the lobby so the camera shows one area at a time): a king bed under the
  *   window, bedside tables with the phone, desk and TV, wardrobe, luggage rack, the door in the front wall where the
@@ -74,8 +74,6 @@ export const HOTEL_CHARACTERS = [
   'reception',
   'bellboy',
   'guest1',
-  'guest2',
-  'guest3',
   'housekeeper',
   'receptionPhone',
   'roomService',
@@ -124,10 +122,8 @@ function start(): HotelState {
       you: place(HOTEL_MEETS.door),
       reception: place(RECEPTION),
       bellboy: place(spot(-3.9, 3.75, Math.PI / 2)),
-      // guests waiting to check in at the guests' table
-      guest1: place(spot(4.6, 3.0, Math.PI), 'sit'),
-      guest2: place(spot(5.8, 3.0, Math.PI), 'sit'),
-      guest3: place(spot(5.2, 0.6, 0), 'sit'),
+      // a guest waiting to check in at the guests' table
+      guest1: place(spot(5.2, 3.0, Math.PI), 'sit'),
       housekeeper: place(HOUSEKEEPER),
       receptionPhone: place(spot(SUITE_PHONE.x, SUITE_PHONE.z, 0)),
       roomService: place(spot(SUITE_PHONE.x, SUITE_PHONE.z, 0)),

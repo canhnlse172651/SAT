@@ -18,8 +18,8 @@ export const HOTEL_ART: PlaceArt = {
   wallH: HOTEL_WALL_H,
   figures: HOTEL_FIGURES,
   walkers: ['you'],
-  sitters: ['guest1', 'guest2', 'guest3'],
-  crowd: ['guest1', 'guest2', 'guest3', 'bellboy'],
+  sitters: ['guest1'],
+  crowd: ['guest1', 'bellboy'],
   // the callers of stages 3 – 4 stand on the bedside phone: only their bubble and name show
   hidden: ['receptionPhone', 'roomService'],
   fixed: ['reception', 'bellboy', 'housekeeper', 'receptionPhone', 'roomService'],

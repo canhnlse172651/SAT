@@ -92,7 +92,7 @@ describe('022 V26-62 the hotel: lobby and room 816 (AC-14.3, AC-14.4, AC-15.2, A
     expect(s.at.you).toMatchObject({ x: HOTEL_MEETS.door.x, z: HOTEL_MEETS.door.z });
     expect(s.props).toEqual(['suitcase']);
     expect(s.at.reception?.z).toBeLessThan(-3.4);
-    expect(s.at.guest1?.pose).toBe('sit');
+    expect(s.at.guest1?.pose).toBe('sit'); // the one guest waiting at the guests' table
     expect(areaOf(HOTEL_ROOM, s.at.housekeeper ?? { x: 0, z: 0 }).box).toBe(SUITE_BOX);
   });
 

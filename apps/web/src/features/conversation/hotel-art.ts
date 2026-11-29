@@ -70,9 +70,7 @@ function figure(
 export const HOTEL_FIGURES: Readonly<Record<Exclude<HotelCharacter, 'you'>, DrawableFigure>> = {
   reception: figure('female', 'light', 'bun', 'black', 'vest', 'skirt', 'leather'),
   bellboy: figure('male', 'tan', 'side', 'black', 'jacket', 'pants', 'leather'),
-  guest1: figure('male', 'golden', 'spiky', 'brown', 'sweater', 'pants', 'sneakers', 'glasses'),
-  guest2: figure('female', 'light', 'long', 'brown', 'hoodie', 'pants', 'sneakers'),
-  guest3: figure('female', 'tan', 'twin', 'black', 'tee', 'flare', 'boots'),
+  guest1: figure('female', 'light', 'long', 'brown', 'hoodie', 'pants', 'sneakers'),
   housekeeper: figure('female', 'rosy', 'bob', 'black', 'shirt', 'skirt', 'sneakers'),
   // the callers of stages 3 – 4 are not drawn (PlaceArt.hidden); a figure is still required by the type
   receptionPhone: figure('female', 'light', 'bun', 'black', 'vest', 'skirt', 'leather'),
@@ -94,11 +92,12 @@ export function buildLobby(b: Builder): void {
   const H = HOTEL_WALL_H;
   // marble floor, the red runner from the door to the desk, a rug under the sofa corner
   b.box('frame@tiles', 0, -0.05, 0, w, 0.1, d, 0, 1);
-  // the red carpet from the door to the foot of the reception desk (owner 2026-11-29: it reaches the desk)
-  b.box('brand', HOTEL_DOOR.x, 0.004, 1.3, 1.3, 0.01, 6.6);
-  b.box('brand', -2.47, 0.005, -2.0, 6.25, 0.01, 1.3);
-  for (const s of [-1, 1]) b.box('gold', -2.47, 0.006, -2.0 + s * 0.62, 6.25, 0.01, 0.05);
-  for (const s of [-1, 1]) b.box('gold', HOTEL_DOOR.x + s * 0.62, 0.006, 1.66, 0.05, 0.01, 5.9);
+  // the red carpet: in from the door, across the lobby, and its last stretch straight up to the receptionist
+  // (owner 2026-11-29: the end points at the receptionist)
+  b.box('brand', HOTEL_DOOR.x, 0.004, 1.95, 1.3, 0.01, 5.2);
+  b.box('brand', -2.3, 0.005, 0, 5.9, 0.01, 1.3);
+  b.box('brand', -4.6, 0.006, -1.65, 1.3, 0.01, 2.0);
+  b.box('gold', -4.6, 0.007, -2.6, 1.3, 0.01, 0.08);
   // the rug under the guests' table
   b.box('gold', 5.2, 0.004, 1.8, 3.4, 0.01, 3.8);
   b.box('court', 5.2, 0.006, 1.8, 3.2, 0.01, 3.6);
@@ -139,7 +138,7 @@ export function buildLobby(b: Builder): void {
     b.box('gold', lx + 0.95, 1.2, z0 + 0.06, 0.1, 0.2, 0.04);
   }
   // the guests' table (owner 2026-11-29): a round wooden table between two cream settees, tea cups and flowers on it,
-  // the suitcases of the guests waiting to check in beside them
+  // a guest waiting to check in on one of them
   const t = HOTEL_TABLE;
   const tcx = (t.x0 + t.x1) / 2;
   const tcz = (t.z0 + t.z1) / 2;
@@ -166,12 +165,6 @@ export function buildLobby(b: Builder): void {
     b.box('awning2', sx, 0.58, back + (sz < tcz ? 0.1 : -0.1), sw - 0.2, 0.36, 0.06);
     for (const s of [-1, 1]) b.box('wood', sx + s * (sw / 2 - 0.08), 0.42, sz, 0.16, 0.28, sd);
   }
-  b.box('primary', 3.55, 0.36, 3.0, 0.3, 0.72, 0.5);
-  b.box('post', 3.55, 0.78, 3.0, 0.06, 0.12, 0.2);
-  b.box('brand', 6.85, 0.32, 0.6, 0.3, 0.64, 0.46);
-  b.box('post', 6.85, 0.7, 0.6, 0.06, 0.12, 0.2);
-  b.cyl('gold', 8.4, 0, 3.1, 0.12, 1.5, 10);
-  b.cyl('awning2', 8.4, 1.5, 3.1, 0.32, 0.36, 16, 0.7);
   // the luggage trolley: base, gold frame and hanging rail, two suitcases on it
   const tr = HOTEL_TROLLEY;
   const tx = (tr.x0 + tr.x1) / 2;
