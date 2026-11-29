@@ -198,35 +198,35 @@ export function buildSuite(b: Builder): void {
   const cz = (z0 + z1) / 2;
   const H = HOTEL_WALL_H;
   b.box('court', cx, -0.05, cz, w, 0.1, d);
-  b.box('wall7', cx, 0.004, cz + 1.2, w - 2.4, 0.01, d - 3.4);
+  b.box('wall1', cx, 0.004, cz + 1.2, w - 2.4, 0.01, d - 3.4);
   // walls; the window with its curtains on the back wall
-  b.box('wall5', cx, H / 2, z0 - 0.1, w + 0.4, H, 0.2);
-  for (const sd of [-1, 1]) b.box('wall5', cx + sd * (w / 2 + 0.1), H / 2, cz, 0.2, H, d + 0.4);
+  b.box('wall1', cx, H / 2, z0 - 0.1, w + 0.4, H, 0.2);
+  for (const sd of [-1, 1]) b.box('wall1', cx + sd * (w / 2 + 0.1), H / 2, cz, 0.2, H, d + 0.4);
   b.box('frame', cx, 1.6, z0 + 0.02, 3.6, 1.6, 0.04);
   b.box('glass', cx, 1.6, z0 + 0.05, 3.3, 1.35, 0.02);
   b.box('flat:lamp', cx, 1.6, z0 + 0.06, 3.0, 0.04, 0.01);
-  for (const sd of [-1, 1]) b.box('awning', cx + sd * 2.05, 1.5, z0 + 0.12, 0.5, 2.0, 0.08);
+  for (const sd of [-1, 1]) b.box('wall3', cx + sd * 2.05, 1.5, z0 + 0.12, 0.5, 2.0, 0.08);
   const doorL = SUITE_DOOR.x - SUITE_DOOR.half;
   const doorR = SUITE_DOOR.x + SUITE_DOOR.half;
-  b.box('wall5', (x0 + doorL) / 2, 0.2, z1 + 0.1, doorL - x0 + 0.2, 0.4, 0.2);
-  b.box('wall5', (doorR + x1) / 2, 0.2, z1 + 0.1, x1 - doorR + 0.2, 0.4, 0.2);
-  for (const x of [doorL, doorR]) b.box('timber', x, 0.6, z1 + 0.1, 0.12, 1.2, 0.26);
+  b.box('wall1', (x0 + doorL) / 2, 0.2, z1 + 0.1, doorL - x0 + 0.2, 0.4, 0.2);
+  b.box('wall1', (doorR + x1) / 2, 0.2, z1 + 0.1, x1 - doorR + 0.2, 0.4, 0.2);
+  for (const x of [doorL, doorR]) b.box('wood', x, 0.6, z1 + 0.1, 0.12, 1.2, 0.26);
   b.box('door', SUITE_DOOR.x - SUITE_DOOR.half + 0.08, 0.6, z1 + 0.6, 0.06, 1.1, 0.9);
   // the king bed: frame, mattress, duvet, pillows, headboard
   const bd = SUITE_BED;
   const bx = (bd.x0 + bd.x1) / 2;
   const bw = bd.x1 - bd.x0;
-  b.box('timber', bx, 0.2, (bd.z0 + bd.z1) / 2, bw, 0.4, bd.z1 - bd.z0);
+  b.box('wood', bx, 0.2, (bd.z0 + bd.z1) / 2, bw, 0.4, bd.z1 - bd.z0);
   b.box('frame', bx, 0.5, (bd.z0 + bd.z1) / 2 + 0.05, bw - 0.1, 0.22, bd.z1 - bd.z0 - 0.2);
-  b.box('wall6', bx, 0.63, (bd.z0 + bd.z1) / 2 + 0.6, bw - 0.05, 0.08, bd.z1 - bd.z0 - 1.3);
-  b.box('brand', bx, 0.68, bd.z1 - 0.5, bw - 0.05, 0.03, 0.35);
+  b.box('awning2', bx, 0.63, (bd.z0 + bd.z1) / 2 + 0.6, bw - 0.05, 0.08, bd.z1 - bd.z0 - 1.3);
+  b.box('wall3', bx, 0.68, bd.z1 - 0.5, bw - 0.05, 0.03, 0.35);
   for (const sd of [-1, 1]) b.box('frame', bx + sd * 0.95, 0.7, bd.z0 + 0.45, 1.5, 0.22, 0.55);
-  b.box('timber', bx, 0.9, bd.z0 + 0.06, bw + 0.2, 1.8, 0.12);
+  b.box('wood', bx, 0.9, bd.z0 + 0.06, bw + 0.2, 1.8, 0.12);
   // bedside tables with lamps; the phone on the right one
   for (const n of SUITE_NIGHTSTANDS) {
     const nx = (n.x0 + n.x1) / 2;
     const nz = (n.z0 + n.z1) / 2;
-    b.box('timber', nx, 0.3, nz, n.x1 - n.x0, 0.6, n.z1 - n.z0);
+    b.box('wood', nx, 0.3, nz, n.x1 - n.x0, 0.6, n.z1 - n.z0);
     b.cyl('gold', nx - 0.15, 0.6, nz - 0.1, 0.08, 0.35, 10);
     b.cyl('awning2', nx - 0.15, 0.95, nz - 0.1, 0.2, 0.22, 14, 0.7);
   }
@@ -234,18 +234,10 @@ export function buildSuite(b: Builder): void {
   b.box('frame', SUITE_PHONE.x + 0.1, 0.72, SUITE_PHONE.z + 0.05, 0.28, 0.05, 0.08);
   // desk with a TV and a chair, the wardrobe, the armchair, the luggage rack
   const dk = SUITE_DESK;
-  b.box(
-    'timber',
-    (dk.x0 + dk.x1) / 2,
-    0.38,
-    (dk.z0 + dk.z1) / 2,
-    dk.x1 - dk.x0,
-    0.06,
-    dk.z1 - dk.z0,
-  );
+  b.box('wood', (dk.x0 + dk.x1) / 2, 0.38, (dk.z0 + dk.z1) / 2, dk.x1 - dk.x0, 0.06, dk.z1 - dk.z0);
   for (const sd of [-1, 1])
     b.box(
-      'timber',
+      'wood',
       (dk.x0 + dk.x1) / 2,
       0.18,
       (dk.z0 + dk.z1) / 2 + sd * 1.1,
@@ -254,15 +246,23 @@ export function buildSuite(b: Builder): void {
       0.06,
     );
   b.box('post', dk.x0 + 0.1, 1.15, (dk.z0 + dk.z1) / 2, 0.06, 0.75, 1.3);
-  b.box('navy', dk.x0 + 0.14, 1.15, (dk.z0 + dk.z1) / 2, 0.02, 0.66, 1.2);
-  b.box('navy', dk.x1 + 0.45, 0.28, (dk.z0 + dk.z1) / 2 + 0.4, 0.5, 0.06, 0.5);
-  b.box('navy', dk.x1 + 0.68, 0.55, (dk.z0 + dk.z1) / 2 + 0.4, 0.06, 0.55, 0.5);
+  b.box('post', dk.x0 + 0.14, 1.15, (dk.z0 + dk.z1) / 2, 0.02, 0.66, 1.2);
+  b.box('cobble', dk.x1 + 0.45, 0.28, (dk.z0 + dk.z1) / 2 + 0.4, 0.5, 0.06, 0.5);
+  b.box('cobble', dk.x1 + 0.68, 0.55, (dk.z0 + dk.z1) / 2 + 0.4, 0.06, 0.55, 0.5);
   const wd = SUITE_WARDROBE;
-  b.box('timber', (wd.x0 + wd.x1) / 2, 1.1, (wd.z0 + wd.z1) / 2, wd.x1 - wd.x0, 2.2, wd.z1 - wd.z0);
+  b.box('wood', (wd.x0 + wd.x1) / 2, 1.1, (wd.z0 + wd.z1) / 2, wd.x1 - wd.x0, 2.2, wd.z1 - wd.z0);
   b.box('gold', wd.x0 - 0.01, 1.1, (wd.z0 + wd.z1) / 2, 0.02, 0.3, 0.06);
   const ac = SUITE_ARMCHAIR;
-  b.box('navy', (ac.x0 + ac.x1) / 2, 0.24, (ac.z0 + ac.z1) / 2, ac.x1 - ac.x0, 0.48, ac.z1 - ac.z0);
-  b.box('navy', (ac.x0 + ac.x1) / 2, 0.64, ac.z0 + 0.12, ac.x1 - ac.x0, 0.5, 0.24);
+  b.box(
+    'cobble',
+    (ac.x0 + ac.x1) / 2,
+    0.24,
+    (ac.z0 + ac.z1) / 2,
+    ac.x1 - ac.x0,
+    0.48,
+    ac.z1 - ac.z0,
+  );
+  b.box('cobble', (ac.x0 + ac.x1) / 2, 0.64, ac.z0 + 0.12, ac.x1 - ac.x0, 0.5, 0.24);
   const rk = SUITE_RACK;
   b.box('gold', (rk.x0 + rk.x1) / 2, 0.42, (rk.z0 + rk.z1) / 2, rk.x1 - rk.x0, 0.04, rk.z1 - rk.z0);
   for (const sd of [-1, 1])
@@ -279,8 +279,8 @@ export function buildSuite(b: Builder): void {
 }
 
 /**
- * Around room 816 (owner 2026-11-30: both sides look like the hotel corridor): a U of corridors round the room — patterned
- * navy carpet with a red runner and gold edges, the walls of the neighbouring rooms with their doors and gold number
+ * Around room 816 (owner 2026-11-30: both sides look like the hotel corridor, in beige tones): a U of corridors round the
+ * room — patterned beige carpet with a taupe runner and gold edges, the walls of the neighbouring rooms with their doors and gold number
  * plates, wall lights, paintings, console tables with flowers, plants in the corners, a green exit sign, the housekeeping
  * cart by the door of 816. Beyond the corridor walls: the dark void of the building.
  */
@@ -294,15 +294,15 @@ export function buildCorridor(b: Builder): void {
   const zFront = z1 + 3.4;
   const outer = x1 + 0.2 + wide; // the corridor's outer wall (mirrored on the left)
   // the building's dark void over the street paving of the lobby area (never walked on)
-  b.box('post', cx, -0.04, cz, 80, 0.04, 40);
+  b.box('cobble', cx, -0.04, cz, 80, 0.04, 40);
   // the corridors: both sides along the room, and the front one past its door
   const carpet = (x: number, z: number, w: number, d: number, along: 'x' | 'z') => {
-    b.box('navy@tiles', x, -0.01, z, w, 0.02, d, 0, 1);
+    b.box('cobble2@tiles', x, -0.01, z, w, 0.02, d, 0, 1);
     if (along === 'z') {
-      b.box('brand', x, 0.004, z, 1.3, 0.01, d);
+      b.box('kerb', x, 0.004, z, 1.3, 0.01, d);
       for (const s of [-1, 1]) b.box('gold', x + s * 0.68, 0.006, z, 0.06, 0.01, d);
     } else {
-      b.box('brand', x, 0.003, z, w, 0.01, 1.3);
+      b.box('kerb', x, 0.003, z, w, 0.01, 1.3);
       for (const s of [-1, 1]) b.box('gold', x, 0.005, z + s * 0.68, w, 0.01, 0.06);
     }
   };
@@ -313,36 +313,36 @@ export function buildCorridor(b: Builder): void {
   for (const s of [-1, 1]) {
     const wx = cx + s * (outer + 0.15);
     const face = wx - s * 0.17; // the corridor side of the outer wall
-    b.box('wall5', wx, H / 2, (zBack + zFront) / 2, 0.3, H, zFront - zBack);
-    b.box('timber', face, 0.12, (zBack + zFront) / 2, 0.04, 0.24, zFront - zBack);
+    b.box('wall1', wx, H / 2, (zBack + zFront) / 2, 0.3, H, zFront - zBack);
+    b.box('wood', face, 0.12, (zBack + zFront) / 2, 0.04, 0.24, zFront - zBack);
     for (const [i, dz] of [-42.2, -37.4].entries()) {
       b.box('frame', face, 1.15, dz, 0.05, 2.3, 1.2);
       b.box('door', face - s * 0.02, 1.1, dz, 0.04, 2.1, 1.0);
       b.box('gold', face - s * 0.05, 1.12, dz + 0.36, 0.04, 0.08, 0.08);
       b.box('gold', face - s * 0.05, 1.85, dz - 0.75, 0.03, 0.14, 0.26); // number plate (8xx)
       // seen from above: the door's frame jutting out over it and the mat in front of it
-      b.box('timber', face - s * 0.12, 2.35, dz, 0.24, 0.12, 1.4);
+      b.box('wood', face - s * 0.12, 2.35, dz, 0.24, 0.12, 1.4);
       b.box('gold', face - s * 0.22, 2.42, dz, 0.06, 0.04, 0.5);
-      b.box('wall7', face - s * 0.45, 0.012, dz, 0.7, 0.01, 1.1);
+      b.box('trim', face - s * 0.45, 0.012, dz, 0.7, 0.01, 1.1);
       b.box('flat:lamp', face - s * 0.06, 1.9, dz + (i === 0 ? 1.6 : -1.6), 0.08, 0.22, 0.16);
     }
     // a console table with flowers between the doors
-    b.box('timber', face - s * 0.25, 0.75, -39.8, 0.45, 0.06, 1.2);
+    b.box('wood', face - s * 0.25, 0.75, -39.8, 0.45, 0.06, 1.2);
     for (const u of [-1, 1])
-      b.box('timber', face - s * 0.25, 0.37, -39.8 + u * 0.5, 0.06, 0.74, 0.06);
+      b.box('wood', face - s * 0.25, 0.37, -39.8 + u * 0.5, 0.06, 0.74, 0.06);
     b.cyl('glass', face - s * 0.25, 0.78, -39.8, 0.1, 0.3, 10);
     b.sphere('flower1', face - s * 0.25, 1.15, -39.8, 0.16);
     b.sphere('flower2', face - s * 0.25 + 0.08, 1.1, -39.7, 0.1);
     // a painting and a wall light on the outer face of room 816's side wall
     const rw = cx + s * (x1 + 0.22);
     b.box('gold', rw, 1.45, -40.5, 0.04, 0.9, 1.3);
-    b.box('roof2', rw + s * 0.01, 1.45, -40.5, 0.04, 0.75, 1.15);
+    b.box('wall3', rw + s * 0.01, 1.45, -40.5, 0.04, 0.75, 1.15);
     b.box('flat:lamp', rw + s * 0.04, 1.9, -37.6, 0.08, 0.22, 0.16);
     // plants in the corners of the corridor, the wall across its far end
     pot(b, cx + s * (outer - 0.5), zBack + 0.6, 0.9);
     pot(b, cx + s * (outer - 0.5), zFront - 0.6, 0.9);
   }
-  b.box('wall5', cx, H / 2, zBack - 0.15, 2 * outer + 0.6, H, 0.3);
+  b.box('wall1', cx, H / 2, zBack - 0.15, 2 * outer + 0.6, H, 0.3);
   for (const s of [-1, 1]) {
     const dx = cx + s * (x1 + 0.2 + wide / 2);
     b.box('frame', dx, 1.15, zBack + 0.02, 1.3, 2.3, 0.05);
@@ -360,7 +360,7 @@ export function buildCorridor(b: Builder): void {
   b.box('frame', tx, 0.45, tz, 0.9, 0.7, 0.55);
   b.box('wall6', tx, 0.85, tz, 0.94, 0.06, 0.6);
   for (let i = 0; i < 3; i++) b.box('frame', tx - 0.25 + i * 0.25, 0.95, tz, 0.2, 0.14, 0.3);
-  b.box('brand', tx + 0.5, 0.45, tz, 0.08, 0.6, 0.5);
+  b.box('kerb', tx + 0.5, 0.45, tz, 0.08, 0.6, 0.5);
 }
 
 /** Props shown while the story state lists them: the suitcase on the rack, the room-service tray on the desk. */
