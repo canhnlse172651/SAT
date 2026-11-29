@@ -50,6 +50,7 @@ import {
   readPalette,
 } from '../village/city-art';
 import { HOTEL_ART } from './hotel-place';
+import { TOPIC_ARTS } from './topic-places';
 import { RESTAURANT_ART } from './restaurant-place';
 import type { PlaceArt } from './story-place';
 
@@ -57,6 +58,7 @@ import type { PlaceArt } from './story-place';
 const PLACES: Readonly<Partial<Record<ConvTopicId, PlaceArt>>> = {
   'nha-hang': RESTAURANT_ART,
   'khach-san': HOTEL_ART,
+  ...TOPIC_ARTS,
 };
 
 export interface Anchor {

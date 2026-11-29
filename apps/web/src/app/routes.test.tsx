@@ -418,7 +418,7 @@ describe('021 route: S28 "Cửa hàng số may mắn"', () => {
 
 describe('022 routes: S29 topic, S30 scene', () => {
   const byId = (id: string) => SCREENS.find((s) => s.id === id);
-  // a topic not switched to the 3D story yet keeps S29 / S30 (V26-61 REQ-27)
+  // every topic is a 3D story since 2026-11-30: its S29 address shows S31, its S30 links forward there (V26-61 REQ-27)
   const topic = '/giai-tri/giao-tiep/ngan-hang-buu-dien';
   const scene = '/giai-tri/giao-tiep/ngan-hang-buu-dien/1';
 
@@ -453,15 +453,9 @@ describe('022 routes: S29 topic, S30 scene', () => {
     });
   }
 
-  it('[022:AC-1.1] lets an HV open S29 — its own page, not the S27 lobby', async () => {
-    stubFetch({ 'GET /api/conversation/progress': { body: { situations: [] } } });
+  it('[022:AC-27.2] lets an HV open a topic — its S31 story at the S29 address, not the S27 lobby', async () => {
     const { router } = open(topic, hv);
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: /^(?:S29 )?(?:Ngân hàng & bưu điện|Chủ đề giao tiếp)$/,
-      }),
-    ).toBeInTheDocument();
+    await vi.waitFor(() => expect(document.querySelector('[data-screen="S31"]')).not.toBeNull());
     expect(router.state.location.pathname).toBe(topic);
   });
 
