@@ -2,13 +2,13 @@
 id: 022
 slug: daily-conversation-topics
 title: Giao tiếp hằng ngày theo chủ đề
-status: implementing
+status: clarified
 branch: feat/022-daily-conversation-topics
 created: 2026-11-11
-updated: 2026-11-26
-approved_by: canh
-approved_at: 2026-11-26
-reopened_reason: V26-58 spec change: one branching conversation per topic (2 – 8), no situation picker
+updated: 2026-11-29
+approved_by:
+approved_at:
+reopened_reason: V26-61: 3D story for every topic; folds in V26-59/V26-60 and the S31 visual decisions
 ---
 
 # Daily Conversation Topics (Giao tiếp hằng ngày theo chủ đề)
@@ -95,6 +95,28 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
+> **Cập nhật 2026-11-29 — trạng thái hiện hành (V26-59, V26-60, quyết định hình ảnh S31 2026-11-27 – 11-29, V26-61).**
+> Các đoạn tổng quan bên dưới giữ lịch sử của module; khi lệch nhau, đoạn này và các REQ hiện hành là chuẩn.
+>
+> - **V26-59 (2026-11-27):** V26-58 (một cuộc hội thoại rẽ nhánh cho mỗi chủ đề 2 – 8) bị rút lại. Mỗi lần học lại là
+>   **một tình huống**; trước khi học, **S29** là màn hình chủ đề: nhân vật chibi của HV bên trái, danh sách 3 tình huống
+>   bên phải với trạng thái **"Hôm nay: Đã hoàn thành" / "Hôm nay: Chưa học"** (về 0 lúc 00:00 giờ Việt Nam) và "Lần tốt
+>   nhất" giữ mãi; nhãn công trình "Hôm nay {x}/3".
+> - **V26-60 (2026-11-27):** Nhà hàng trở lại **câu chuyện 3D liên tục 5 chặng** trên S31 (V26-55). Một **lần đi chỉ sống
+>   trong một ngày** theo giờ Việt Nam: lần đi dở của ngày trước không được tiếp tục, câu chuyện bắt đầu lại từ chặng 1
+>   ("Đã hoàn thành" và "Lần tốt nhất" được giữ). Nhãn công trình **"Hôm nay {k}/5"** = số chặng khác nhau đã học trong ngày.
+> - **Hình ảnh S31 (2026-11-27 – 11-29):** vùng cảnh lấp đầy cửa sổ và thấy cả phòng; phòng ăn 18 × 10 mét; quanh phòng là
+>   vỉa hè trang trí (bên trái cây, ghế dài, biển hiệu, đèn đường; bên phải trạm xe buýt với một người đang chờ); bảng dưới
+>   cao cố định, khung gợi ý đúng / sai nổi trên vùng cảnh ngay trên bảng dưới; số điểm ảnh được vẽ có giới hạn để chạy mượt.
+> - **V26-61 (2026-11-29, chủ dự án: «chủ đề nhà hàng đang ok, giờ làm các chủ đề còn lại hoàn chỉnh như nhà hàng»):**
+>   mỗi chủ đề 2 – 8 cũng thành **một câu chuyện 3D liên tục trên S31** như Nhà hàng — nơi chốn 3D riêng (sảnh khách sạn,
+>   siêu thị và góc chợ, quán trà sữa, góc phố giao thông, sảnh bệnh viện và nhà thuốc, sảnh ngân hàng và bưu điện, nhà ga
+>   liên vận chung cho "Sân bay" và "Ga tàu"), nhân viên chibi riêng, đi bộ tới người cần nói chuyện, bong bóng chat, bảng
+>   phương án. Câu chuyện của mỗi chủ đề 2 – 8 = **3 tình huống đã có nối thành 3 chặng** (giữ nguyên câu chữ, chỉ thêm đoạn
+>   nối ngắn). Tiến độ như Nhà hàng: lưu theo chặng, lần đi sống một ngày, nhãn **"Hôm nay {k}/3"**. Các chủ đề được
+>   **chuyển từng chủ đề một** (REQ-27): **Khách sạn trước** để chủ dự án duyệt, rồi 6 chủ đề còn lại; chủ đề chưa chuyển
+>   giữ cách học của V26-59 (S29 + S30). Nhiệm vụ hằng ngày (023) có **"Hoàn thành chủ đề {X}"** cho chủ đề đã chuyển.
+
 Học viên (HV) học tiếng Trung trong lớp qua bài học, bài tập, bài thi (004 – 006) và tự học từ vựng, chữ Hán, nghe nói,
 thi thử (012 – 015), nhưng chưa có chỗ luyện **giao tiếp theo tình huống đời sống**: vào nhà hàng gọi món, nhận phòng
 khách sạn, mặc cả ở chợ, đi taxi. Chủ dự án (canh, 2026-11-11) yêu cầu, nguyên văn: «làm thêm session học các câu giao
@@ -163,8 +185,11 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
 | Nhận ra nơi chốn (V26-57) | Kiểm thử khả dụng 10 HV: xem ảnh chụp S26 ở mức phóng to 50 % của từng nơi trong 9 nơi (7 công trình của Phố giao tiếp, "Sân bay", "Ga tàu") với tên lơ lửng đã ẩn, rồi nói đó là nơi nào | ≥ 8/10 HV nói đúng ở mỗi nơi |
 | Tìm được ngoại ô (V26-57) | Kiểm thử khả dụng 10 HV trên điện thoại: từ quảng trường đưa nhân vật tới cửa "Sân bay" rồi tới cửa "Ga tàu" không cần giúp | ≥ 8/10 HV, mỗi người ≤ 90 giây cho cả hai |
 | Ngoại ô được dùng (V26-57) | Tỷ lệ lần mở cuộc hội thoại (S30, V26-58; trước đó S29) của "Ga tàu & sân bay" bắt đầu bằng việc chạm "Sân bay" hay "Ga tàu" trên bản đồ 3D (không phải mục danh sách, thẻ 2D hay đường dẫn), báo cáo hằng tuần 8 tuần đầu (NFR-10) | báo cáo 8/8 tuần; ≥ 50% |
-| Nhiều việc trong một lần ghé (V26-58) | Trung bình số nhánh hoàn thành trong một lần ghé S30 đã tới "Tổng kết" của chủ đề 2 – 8, 30 ngày đầu (NFR-10) | ≥ 1,5 |
-| Hiểu lượt chọn việc (V26-58) | Kiểm thử khả dụng 10 HV HSK 1 – 2 trên điện thoại: chạm "Ngân hàng & bưu điện", được yêu cầu "hãy đi làm thẻ ngân hàng", rồi chọn đúng việc ở lượt chọn việc và — sau nhánh đó — chào ra về ở lượt hỏi thêm, không cần giúp | ≥ 8/10 HV |
+| Nhiều việc trong một lần ghé (V26-58 — thôi áp dụng từ V26-59) | Trung bình số nhánh hoàn thành trong một lần ghé S30 đã tới "Tổng kết" của chủ đề 2 – 8, 30 ngày đầu (NFR-10) | ≥ 1,5 |
+| Hiểu lượt chọn việc (V26-58 — thôi áp dụng từ V26-59) | Kiểm thử khả dụng 10 HV HSK 1 – 2 trên điện thoại: chạm "Ngân hàng & bưu điện", được yêu cầu "hãy đi làm thẻ ngân hàng", rồi chọn đúng việc ở lượt chọn việc và — sau nhánh đó — chào ra về ở lượt hỏi thêm, không cần giúp | ≥ 8/10 HV |
+| Học hết câu chuyện của chủ đề (V26-61) | Với mỗi chủ đề 2 – 8 đã chuyển sang câu chuyện 3D: tỷ lệ HV đã bắt đầu câu chuyện (câu đầu tiên của chặng 1 đã hiển thị) học xong cả 3 chặng trong cùng ngày, 30 ngày sau khi chủ đề được chuyển | ≥ 50% |
+| Câu chuyện Khách sạn được duyệt (V26-61) | Chủ dự án xem câu chuyện 3D Khách sạn trên điện thoại và máy tính và duyệt nơi chốn, nhân vật, đoạn nối trước khi chuyển 6 chủ đề còn lại | duyệt trước đợt 2 (REQ-27) |
+| Hiểu số đếm "Hôm nay" (V26-59, V26-60) | Kiểm thử khả dụng 10 HV: xem nhãn "Hôm nay {k}/{n}" trên S26 và trạng thái "Hôm nay" trên S29, rồi trả lời đúng "Số này nghĩa là gì và khi nào về 0?" | ≥ 8/10 HV |
 
 ## 3. Actors & Context
 
@@ -190,17 +215,20 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
 
 ## 4. User Stories
 
+> V26-59 – V26-61: các câu chuyện dưới nhắc tới "cuộc hội thoại", "lần ghé", "lượt chọn việc" (V26-58) được đọc theo các REQ
+> hiện hành — chủ đề chưa chuyển sang câu chuyện 3D: S29 rồi một tình huống trên S30; chủ đề đã chuyển: câu chuyện 3D trên
+> S31; nhãn "{x}/3" là "Hôm nay {x}/3" (hay "Hôm nay {k}/{n}"). US-14 thôi áp dụng; US-15, US-16 mới.
+
 - US-1 (P1): Là HV, tôi muốn vào một tòa nhà chủ đề trên Phố giao tiếp và học một tình huống bằng cách chọn câu trả lời
   đúng theo từng lượt, để luyện những câu sẽ dùng thật hằng ngày.
   - Why this priority: là lõi của yêu cầu; thiếu nó không có module.
-  - Independent test (V26-55: dùng chủ đề Khách sạn — Nhà hàng mở S31, xem US-9; V26-58: không còn S29): HV Trần Minh
-    Anh mở S26 → chạm tòa nhà "Khách sạn" (nhãn "0/3") → nhân vật đi tới cửa → S30 mở ngay, thanh trên "Khách sạn", đầu
-    dòng hội thoại "Khách sạn · 酒店 jiǔdiàn", mô tả ngắn, "Đã hoàn thành 0/3 tình huống", bối cảnh chung, lễ tân chào và
-    hỏi cần gì → lượt chọn việc: 3 phương án (thứ tự ngẫu nhiên), mỗi phương án kèm tên việc "Nhận phòng", "Báo phòng có
-    vấn đề", "Trả phòng" → chọn câu nhận phòng → câu thành bong bóng của HV, không có dấu "Đúng" / "Chưa đúng", không tính
-    lỗi → thanh trên "Nhận phòng · Khách sạn", "Lượt 1/{n}", bối cảnh của nhánh, lễ tân nói tiếp, 3 phương án (1 đúng, 2
-    sai) → chọn câu đúng … → câu cuối của nhánh → dòng "Đã xong tình huống Nhận phòng · 0 lỗi" → lễ tân hỏi 还有别的事吗？ →
-    lượt hỏi thêm: 2 việc còn lại + câu chào ra về → chọn câu chào → lễ tân chào lại → "Xem tổng kết".
+  - Independent test (V26-59 / V26-61: một chủ đề chưa chuyển sang câu chuyện 3D, ví dụ "Ngân hàng & bưu điện"): HV Trần
+    Minh Anh mở S26 → chạm tòa nhà "Ngân hàng & bưu điện" (nhãn "Hôm nay 0/3") → nhân vật đi tới cửa → S29: nhân vật của
+    Minh Anh bên trái kèm "银行和邮局 yínháng hé yóujú" và mô tả ngắn; bên phải "Các tình huống", "Hôm nay đã hoàn thành 0/3
+    tình huống", 3 tình huống "Đổi tiền", "Làm thẻ ngân hàng", "Gửi bưu kiện", mỗi tình huống có "HSK {n}", "Vai của bạn:
+    Khách hàng", mục tiêu, "Hôm nay: Chưa học" và nút "Bắt đầu" → "Bắt đầu" ở "Đổi tiền" → S30 "Đổi tiền · Ngân hàng & bưu
+    điện", "Lượt 1/{n}", bối cảnh, nhân viên ngân hàng nói, 3 phương án (1 đúng, 2 sai, thứ tự ngẫu nhiên) → chọn câu đúng
+    → câu thành bong bóng của HV, nhân viên nói tiếp … → câu cuối → "Xem tổng kết".
 - US-2 (P1): Là HV, khi chọn sai tôi muốn biết vì sao chưa đúng và được chọn lại, không bị "thua".
   - Why this priority: học từ lỗi là giá trị chính của cách luyện này; không có gợi ý thì HV đoán mò.
   - Independent test: câu chuyện Nhà hàng (S31), chặng 1, lượt 1 chọn 二位。 → phương án đó "Chưa đúng" và không chọn lại
@@ -305,7 +333,7 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
     nhân vật dừng ở điểm đi được gần nhất ngoài hàng rào, không lên đường băng → chạm đoàn tàu → nhân vật đi tới cửa nhà ga
     tàu, chỉ qua đường ray ở chỗ chắn tàu → cùng cuộc hội thoại "Ga tàu & sân bay" → chọn việc mua vé tàu, học xong nhánh "Mua vé tàu", chào ra
     về → "Về bản đồ" → S26 trước cửa nhà ga tàu; cả "Sân bay" và "Ga tàu" hiện "1/3".
-- US-14 (P1): Là HV, tôi muốn bấm một lần là vào thẳng chủ đề, nói với nhân vật mình đến để làm gì rồi cuộc hội thoại đi
+- US-14 (P1 — thôi áp dụng từ V26-59, thay bằng US-15 và US-16): Là HV, tôi muốn bấm một lần là vào thẳng chủ đề, nói với nhân vật mình đến để làm gì rồi cuộc hội thoại đi
   theo việc đó, và làm thêm việc khác trong cùng lần ghé, như một câu chuyện liền mạch (V26-58).
   - Why this priority: yêu cầu V26-58 của chủ dự án («tôi bấm 1 phát là vào ngân hàng luôn và là một câu truyện thống
     nhất»); bỏ bước chọn tình huống làm cách học giống đời thật hơn.
@@ -319,78 +347,104 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
     vào lại → lần ghé mới từ câu chào, phương án làm thẻ có "Đã hoàn thành · Lần tốt nhất: 1 lỗi" và vẫn chọn được (học
     lại).
 
+- US-15 (P1): Là HV, tôi muốn mỗi chủ đề — không chỉ Nhà hàng — là một câu chuyện 3D liên tục như Nhà hàng: ở trong nơi
+  chốn như thật, tự đi tới nhân viên, thấy câu thoại hiện thành bong bóng trên đầu họ và đi hết các chặng từ lúc vào tới
+  lúc xong việc (V26-61).
+  - Why this priority: quyết định V26-61 của chủ dự án («chủ đề nhà hàng đang ok, giờ làm các chủ đề còn lại hoàn chỉnh như
+    nhà hàng»); Khách sạn làm trước để chủ dự án duyệt.
+  - Independent test (Khách sạn đã chuyển): Minh Anh mở S26 → "Khách sạn" có nhãn "Hôm nay 0/3" → chạm → nhân vật đi tới
+    cửa → S31 "Khách sạn · 酒店 jiǔdiàn", "Chặng 1/3": sảnh khách sạn 3D (cửa vào, quầy lễ tân có biển 前台, thang máy, ghế
+    chờ), nhân vật của Minh Anh ở cửa vào, lễ tân sau quầy với tên "Lễ tân · 前台 qiántái" và dấu chỉ "Nói chuyện"; bảng
+    dưới "Chặng 1/3 · Nhận phòng", bối cảnh, "Tiếp theo: nói chuyện với Lễ tân ở Quầy lễ tân.", nút "Nói chuyện với Lễ tân"
+    → chạm lễ tân → nhân vật đi tới quầy → bong bóng 您好！欢迎光临。请问有什么可以帮您？ trên đầu lễ tân → 3 phương án ở bảng
+    dưới, mỗi phương án có "Nghe" → chọn sai → khung "Chưa đúng" kèm gợi ý nổi trên vùng cảnh ngay trên bảng dưới, bảng dưới
+    không đổi chiều cao → chọn đúng → bong bóng "Bạn" … → "Đã xong chặng 1/3: Nhận phòng" → đoạn nối (nhân vật vào thang máy,
+    bối cảnh buổi tối) → "Chặng 2/3 · Báo phòng có vấn đề" … → chặng 3 "Trả phòng" → "Xem tổng kết": "Bạn đã hoàn thành câu
+    chuyện Khách sạn!", số lỗi từng chặng → "Về bản đồ" → S26 trước cửa "Khách sạn", nhãn "Hôm nay 3/3"; chạm "Ngân hàng &
+    bưu điện" (chưa chuyển) → vẫn mở S29.
+- US-16 (P1): Là HV, tôi muốn thấy hôm nay mình đã học được bao nhiêu ở mỗi chủ đề, đếm lại từ 0 mỗi ngày, để biết còn gì
+  phải học hôm nay và theo kịp nhiệm vụ hằng ngày (V26-59, V26-60).
+  - Why this priority: chủ dự án: «show các status các tình huống mà nhân vật đã hoàn thành trong ngày đó, qua ngày hôm
+    sau reset lại về 0»; «mô hình nhà cũng sẽ show số chặng học trên ngày và sẽ reset sau ngày mới».
+  - Independent test: 21:00 Minh Anh học xong chặng 1 – 2 của Nhà hàng → nhãn "Hôm nay 2/5" → giữa chặng 3 chọn "Quay lại"
+    → "Rời đi" → 00:05 hôm sau mở S31 → "Chặng 1/5" (lần đi của hôm trước không được tiếp tục), nhãn "Hôm nay 0/5",
+    "Đã hoàn thành · Lần tốt nhất: {b} lỗi" vẫn còn nếu đã từng hoàn thành; "Ngân hàng & bưu điện" (chưa chuyển): học xong
+    "Đổi tiền" với 1 lỗi → S29 "Hôm nay: Đã hoàn thành · Lần tốt nhất: 1 lỗi", "Hôm nay đã hoàn thành 1/3 tình huống", nhãn
+    "Hôm nay 1/3" → hôm sau "Hôm nay: Chưa học", "Lần tốt nhất: 1 lỗi" vẫn giữ, nhãn "Hôm nay 0/3".
+
 ## 5. Functional Requirements
 
 ### REQ-1: Access and full-window screens — Quyền truy cập và màn hình toàn cửa sổ (S29, S30, S31)
 
-<!-- Story: US-1, US-5, US-9, US-14 · Priority: P1 · Screens: S29, S30, S31, S26, A01, A05 · Sửa 2026-11-26 (V26-58): AC-1.1, AC-1.3, AC-1.6 — S29 không còn hiển thị -->
+<!-- Story: US-1, US-5, US-9, US-15 · Priority: P1 · Screens: S29, S30, S31, S26, A01, A05 · Sửa 2026-11-26 (V26-58): AC-1.1, AC-1.3, AC-1.6 · Sửa 2026-11-29 (V26-59, V26-61): AC-1.1, AC-1.3, AC-1.5, AC-1.6 — S29 / S30 cho chủ đề chưa chuyển sang câu chuyện 3D, S31 cho mọi chủ đề đã chuyển (REQ-27) -->
 
-- AC-1.1: WHEN HV mở S30 hoặc S31 THE SYSTEM SHALL hiển thị màn hình đó ở chế độ toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng "Cửa hàng" — với nút "Quay lại" ở góc trên bên trái, trong đó S29 không bao giờ được hiển thị và mọi lần mở S29 được chuyển tiếp theo AC-3.1 (chủ đề 2 – 8) hoặc AC-14.2 (Nhà hàng).
+- AC-1.1: WHEN HV mở S29, S30 hoặc S31 THE SYSTEM SHALL hiển thị màn hình đó ở chế độ toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng "Cửa hàng" — với nút "Quay lại" ở góc trên bên trái, trong đó S29 và S30 chỉ được hiển thị cho chủ đề chưa chuyển sang câu chuyện 3D và S31 chỉ cho chủ đề đã chuyển (REQ-27).
 - AC-1.2: THE SYSTEM SHALL cho mọi tài khoản HV đã kích hoạt và không bị khóa dùng S29, S30 và S31 với cùng nội dung và chức năng, không đòi hỏi thuộc lớp nào và không phụ thuộc lớp, giáo trình, trạng thái lớp hay Kho tự học (016) của workspace.
-- AC-1.3: IF người chưa đăng nhập mở S29, S30 hoặc S31 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL chuyển đến A01 và, sau khi đăng nhập thành công bằng tài khoản HV, mở lại đúng màn hình đã yêu cầu — S29 hay S30 của chủ đề 2 – 8 mở S30 với một lần ghé mới từ câu đầu tiên của phần mở đầu (AC-3.1, AC-3.4, AC-25.1), S31 mở theo AC-14.3 hoặc AC-14.4.
+- AC-1.3: IF người chưa đăng nhập mở S29, S30 hoặc S31 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL chuyển đến A01 và, sau khi đăng nhập thành công bằng tài khoản HV, mở lại màn hình đã yêu cầu theo REQ-27 — với chủ đề chưa chuyển sang câu chuyện 3D: S29 của chủ đề, hoặc S30 bắt đầu một lần học mới từ câu đầu tiên của tình huống; với chủ đề đã chuyển: S31 của chủ đề theo AC-14.3, AC-14.4 hoặc AC-14.7.
 - AC-1.4: IF tài khoản GV mở S29, S30 hoặc S31 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu." và không hiển thị chủ đề, tình huống, câu chuyện, lời thoại hay tiến độ nào.
-- AC-1.5: IF HV mở S29 của một chủ đề hoặc S30 của một tình huống không có trong bảng "Chủ đề và tình huống" (§7) THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu."
-- AC-1.6: IF không tải được lời thoại hoặc tiến độ của cuộc hội thoại trên S30, hay nội dung hoặc tiến độ câu chuyện của S31 THEN THE SYSTEM SHALL hiển thị "Không tải được nội dung. Vui lòng thử lại." kèm nút "Thử lại", và không hiển thị trạng thái "Chưa học", "Đã hoàn thành 0/3 tình huống", lượt chọn việc thiếu dấu "Đã hoàn thành" của nhánh đã hoàn thành, lời thoại thay thế hay một lần đi mới từ chặng 1 thay cho phần không tải được.
+- AC-1.5: IF HV mở S29 hoặc S31 của một chủ đề, hoặc S30 của một tình huống, không có trong bảng "Chủ đề và tình huống" (§7) THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu."
+- AC-1.6: IF không tải được nội dung hoặc tiến độ của S29, lời thoại của S30, hay nội dung hoặc tiến độ câu chuyện của S31 THEN THE SYSTEM SHALL hiển thị "Không tải được nội dung. Vui lòng thử lại." kèm nút "Thử lại", và không hiển thị trạng thái "Hôm nay: Chưa học", dòng "Hôm nay đã hoàn thành 0/3 tình huống", danh sách tình huống trống, lời thoại thay thế hay một lần đi mới từ chặng 1 thay cho phần không tải được.
 
 ### REQ-2: Phố giao tiếp on the city map — Phố giao tiếp và các công trình chủ đề trên S26
 
-<!-- Story: US-1, US-5, US-7, US-9, US-13, US-14 · Priority: P1 (AC-2.6, AC-2.7: P2) · Screens: S26, S30, S31 · Sửa 2026-11-18 (V26-57): AC-2.1 – AC-2.6, AC-2.8 — Phố giao tiếp còn 7 công trình, chủ đề 8 là "Sân bay" và "Ga tàu" ở ngoại ô, menu 9 dòng · Sửa 2026-11-26 (V26-58): AC-2.2 – AC-2.5, AC-2.7 — chạm công trình mở thẳng cuộc hội thoại S30, không còn S29 -->
+<!-- Story: US-1, US-5, US-7, US-9, US-13, US-15, US-16 · Priority: P1 (AC-2.6, AC-2.7: P2) · Screens: S26, S29, S30, S31 · Sửa 2026-11-18 (V26-57): AC-2.1 – AC-2.6, AC-2.8 — Phố giao tiếp còn 7 công trình, chủ đề 8 là "Sân bay" và "Ga tàu" ở ngoại ô, menu 9 dòng · Sửa 2026-11-26 (V26-58): AC-2.2 – AC-2.5, AC-2.7 · Sửa 2026-11-29 (V26-59 – V26-61): AC-2.2 – AC-2.5, AC-2.7 — chủ đề chưa chuyển mở S29, chủ đề đã chuyển mở S31; nhãn "Hôm nay {x}/3" / "Hôm nay {k}/{n}" -->
 
 - AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị "Phố giao tiếp" — 7 công trình chủ đề của chủ đề 1 – 7 trong bảng "Chủ đề và tình huống" (§7), mỗi chủ đề đúng một tòa nhà, đứng dọc cùng một con phố của thị trấn, bên ngoài công viên trung tâm và lô Khu trò chơi (019 §7), cửa ra vào quay ra con phố đó, cùng một biển hiệu ghi nguyên văn "Phố giao tiếp" ở đầu phố gần công viên trung tâm hơn — ở cùng vị trí cho mọi HV và mọi workspace, trong đó chủ đề 8 "Ga tàu & sân bay" không có tòa nhà trên Phố giao tiếp mà có hai công trình "Sân bay" và "Ga tàu" ở ngoại ô theo REQ-23.
-- AC-2.2: THE SYSTEM SHALL hiển thị ngay phía trên mỗi công trình chủ đề #8 – #16 (§7) tên lơ lửng của công trình — tên chủ đề với 7 công trình của Phố giao tiếp, "Sân bay" và "Ga tàu" với hai công trình ở ngoại ô — kèm nhãn tiến độ — với chủ đề 2 – 8 nhãn "{x}/3", x là số tình huống của chủ đề đó HV đã hoàn thành — từ V26-58 là số nhánh của cuộc hội thoại của chủ đề (REQ-25), mỗi nhánh là một tình huống của §7 — (REQ-10), kể cả "0/3", cùng một nhãn trên cả "Sân bay" và "Ga tàu"; với chủ đề Nhà hàng nhãn trạng thái câu chuyện của AC-14.1 — không chồng lên tên lơ lửng nào khác theo quy tắc của 019 AC-4.6, trong đó các công trình chủ đề đứng sau mọi công trình của 019 và 021 trong thứ tự nâng tên, theo thứ tự #8 – #16 của §7.
-- AC-2.3: WHEN HV chạm hoặc nhấp một công trình chủ đề trên S26 — kể cả "Sân bay", "Ga tàu" và mọi phần chọn được của công trình (§7 bảng "Diện mạo công trình chủ đề") — mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của công trình đó và làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở ngay S30 với một lần ghé mới của cuộc hội thoại của chủ đề đó (REQ-25) — cuộc hội thoại "Ga tàu & sân bay" với "Sân bay" và "Ga tàu" —, hoặc S31 khi đó là công trình "Nhà hàng", không qua màn hình chọn tình huống, màn hình đang tải hay sảnh chờ.
-- AC-2.4: THE SYSTEM SHALL có mỗi công trình chủ đề #8 – #16 (§7) là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình của 019 và 021 theo thứ tự của §7, gồm tên lơ lửng của công trình, mô tả ngắn của §7 và nhãn tiến độ của AC-2.2, trong đó chọn mục hay thẻ đó mở ngay S30 với một lần ghé mới của cuộc hội thoại của chủ đề (REQ-25) — S31 với chủ đề Nhà hàng, cuộc hội thoại "Ga tàu & sân bay" với "Sân bay" và "Ga tàu" — mà không cần nhân vật đi tới.
-- AC-2.5: WHEN S26 mở do HV quay lại từ S30 (AC-3.6, AC-9.5, AC-10.3) hoặc từ S31 (AC-14.5, AC-14.6, AC-20.4) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của công trình chủ đề đã mở màn hình đó — với cuộc hội thoại "Ga tàu & sân bay" là công trình "Sân bay" hay "Ga tàu" mà HV đã chạm hoặc chọn để mở nó, kể cả sau "Học lại", và là "Sân bay" khi S30 đó không được mở từ một trong hai công trình (ví dụ qua đường dẫn trực tiếp) —, quay lưng về phía cửa, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), hiển thị nhãn tiến độ mới nhất (AC-2.2) của mọi công trình chủ đề và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S30 hay S31 được mở từ đó.
+- AC-2.2: THE SYSTEM SHALL hiển thị ngay phía trên mỗi công trình chủ đề #8 – #16 (§7) tên lơ lửng của công trình — tên chủ đề với 7 công trình của Phố giao tiếp, "Sân bay" và "Ga tàu" với hai công trình ở ngoại ô — kèm nhãn tiến độ trong ngày của HV: với chủ đề chưa chuyển sang câu chuyện 3D nhãn "Hôm nay {x}/3", x là số tình huống khác nhau của chủ đề HV đã hoàn thành trong ngày theo giờ Việt Nam (AC-10.6); với chủ đề đã chuyển nhãn "Hôm nay {k}/{n}" của AC-14.1 — kể cả "Hôm nay 0/3" hay "Hôm nay 0/5", cùng một nhãn trên cả "Sân bay" và "Ga tàu" —, không chồng lên tên lơ lửng nào khác theo quy tắc của 019 AC-4.6, trong đó các công trình chủ đề đứng sau mọi công trình của 019 và 021 trong thứ tự nâng tên, theo thứ tự #8 – #16 của §7.
+- AC-2.3: WHEN HV chạm hoặc nhấp một công trình chủ đề trên S26 — kể cả "Sân bay", "Ga tàu" và mọi phần chọn được của công trình (§7 bảng "Diện mạo công trình chủ đề") — mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của công trình đó và làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở ngay S31 của chủ đề khi chủ đề đã chuyển sang câu chuyện 3D, hoặc S29 của chủ đề khi chưa chuyển (REQ-27) — chủ đề "Ga tàu & sân bay" với cả "Sân bay" và "Ga tàu" —, không qua màn hình đang tải hay sảnh chờ.
+- AC-2.4: THE SYSTEM SHALL có mỗi công trình chủ đề #8 – #16 (§7) là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình của 019 và 021 theo thứ tự của §7, gồm tên lơ lửng của công trình, mô tả ngắn của §7 và nhãn tiến độ của AC-2.2, trong đó chọn mục hay thẻ đó mở ngay màn hình của AC-2.3 — S31 với chủ đề đã chuyển sang câu chuyện 3D, S29 với chủ đề chưa chuyển, chủ đề "Ga tàu & sân bay" với cả "Sân bay" và "Ga tàu" — mà không cần nhân vật đi tới.
+- AC-2.5: WHEN S26 mở do HV quay lại từ S29 (AC-3.6) hoặc từ S31 (AC-14.5, AC-14.6, AC-20.4) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của công trình chủ đề đã mở màn hình đó — với chủ đề "Ga tàu & sân bay" là công trình "Sân bay" hay "Ga tàu" mà HV đã chạm hoặc chọn để mở nó, kể cả khi HV đã qua S30 rồi về lại S29 hay đã chọn "Học lại" trên S31, và là "Sân bay" khi màn hình đó không được mở từ một trong hai công trình (ví dụ qua đường dẫn trực tiếp) —, quay lưng về phía cửa, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), hiển thị nhãn tiến độ mới nhất (AC-2.2) của mọi công trình chủ đề và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S29 hay S31 được mở từ đó.
 - AC-2.6: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 9 dòng — 5 điểm đến của 019 theo thứ tự của 019, dòng "Số may mắn" của 021, dòng thứ 7 có biểu tượng 3D của đầu Phố giao tiếp (biển hiệu "Phố giao tiếp" cùng ít nhất 2 công trình chủ đề phía sau) và tên ngắn "Phố giao tiếp", rồi dòng thứ 8 "Sân bay" và dòng thứ 9 "Ga tàu" của REQ-24, mọi biểu tượng theo đúng quy tắc của 019 AC-14.7, AC-14.8 — và chứa đủ 9 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px.
-- AC-2.7: WHEN HV chọn dòng "Phố giao tiếp" trong menu "Chỉ đường" THE SYSTEM SHALL cho nhân vật đi tới điểm đầu phố — điểm của mặt đi được ngay trước biển hiệu "Phố giao tiếp" — như một điểm đến loại địa điểm của 019 REQ-15, không làm nổi bật công trình nào, và tới nơi thì dừng mà không mở S30 hay S31 nào.
+- AC-2.7: WHEN HV chọn dòng "Phố giao tiếp" trong menu "Chỉ đường" THE SYSTEM SHALL cho nhân vật đi tới điểm đầu phố — điểm của mặt đi được ngay trước biển hiệu "Phố giao tiếp" — như một điểm đến loại địa điểm của 019 REQ-15, không làm nổi bật công trình nào, và tới nơi thì dừng mà không mở S29, S30 hay S31 nào.
 - AC-2.8: THE SYSTEM SHALL đặt Phố giao tiếp sao cho, ở tốc độ đi của nhân vật theo 019 AC-12.7, quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của công trình chủ đề xa nhất trên Phố giao tiếp mất không quá 8 giây — "Sân bay" và "Ga tàu" ở ngoại ô theo AC-23.6.
 
-### REQ-3: Topic entry without a situation picker — Vào thẳng cuộc hội thoại của chủ đề (S29 thôi hiển thị)
+### REQ-3: Topic index of a topic not yet in 3D — Màn hình chủ đề S29 (chủ đề chưa chuyển sang câu chuyện 3D)
 
-<!-- Story: US-1, US-5, US-6, US-14 · Priority: P1 · Screens: S30, S29 (chỉ chuyển tiếp), S26 · Sửa 2026-11-26 (V26-58): AC-3.1 – AC-3.6 — trước V26-58 REQ-3 là màn hình chủ đề S29 với 3 thẻ tình huống -->
+<!-- Story: US-1, US-5, US-6, US-16 · Priority: P1 · Screens: S29, S30, S26 · Sửa 2026-11-26 (V26-58): S29 thôi hiển thị · Sửa 2026-11-29 (V26-59, V26-61): AC-3.1 – AC-3.6 — S29 lại là màn hình chủ đề (nhân vật bên trái, danh sách tình huống bên phải, trạng thái "Hôm nay"), chỉ cho chủ đề chưa chuyển sang câu chuyện 3D -->
 
-> V26-55: REQ-3 chỉ còn áp dụng cho 7 chủ đề 2 – 8; S29 của chủ đề Nhà hàng mở S31 (AC-14.2).
-> V26-58: S29 không còn hiển thị; chạm công trình chủ đề 2 – 8 mở thẳng cuộc hội thoại trên S30 (REQ-25, REQ-26). Các AC
-> dưới đây thay nội dung cũ của S29 (thẻ tình huống, "Bắt đầu" / "Học lại", bố cục thẻ) bằng hành vi tương ứng trên S30.
+> V26-55 / V26-60: S29 của chủ đề Nhà hàng mở S31 (AC-14.2).
+> V26-59: V26-58 (S29 thôi hiển thị, cuộc hội thoại rẽ nhánh) bị rút lại — S29 là màn hình chủ đề, mỗi lần học một tình
+> huống trên S30, trạng thái "Hôm nay" của từng tình huống về 0 lúc 00:00 giờ Việt Nam.
+> V26-61: REQ-3 chỉ áp dụng cho chủ đề chưa chuyển sang câu chuyện 3D (REQ-27); S29 của chủ đề đã chuyển mở S31 (AC-14.2).
 
-- AC-3.1: IF HV mở S29 của một chủ đề 2 – 8, kể cả qua đường dẫn cũ, dấu trang hay đường dẫn trực tiếp THEN THE SYSTEM SHALL mở thay cho nó S30 của chủ đề đó với một lần ghé mới từ câu đầu tiên của phần mở đầu (AC-25.1), và không hiển thị màn hình chọn tình huống, thẻ tình huống hay nút "Bắt đầu" theo tình huống nào.
-- AC-3.2: WHEN một lần ghé trên S30 bắt đầu THE SYSTEM SHALL hiển thị ở đầu dòng hội thoại, trước bối cảnh chung, tên chủ đề (§7), tên tiếng Trung của chủ đề bằng chữ Hán giản thể kèm pinyin có dấu thanh, mô tả ngắn của chủ đề và dòng "Đã hoàn thành {x}/3 tình huống" (REQ-10).
-- AC-3.3: THE SYSTEM SHALL cho HV chọn ở lượt chọn việc và lượt hỏi thêm (REQ-26) mọi nhánh của chủ đề theo bất kỳ thứ tự nào, không khóa nhánh nào — kể cả nhánh đã "Đã hoàn thành" ở một lần ghé trước (học lại) —, trong đó mỗi nhánh được học nhiều nhất một lần trong một lần ghé.
-- AC-3.4: IF HV mở S30 của một tình huống của chủ đề 2 – 8 (ví dụ tình huống 7.2 của §7) qua đường dẫn cũ, dấu trang hay đường dẫn trực tiếp THEN THE SYSTEM SHALL mở S30 của chủ đề đó với một lần ghé mới từ câu đầu tiên của phần mở đầu (AC-25.1), không bắt đầu thẳng vào nhánh của tình huống đó.
-- AC-3.5: WHERE nhánh của một phương án ở lượt chọn việc hay lượt hỏi thêm đã "Đã hoàn thành" (REQ-10) THE SYSTEM SHALL hiển thị trên phương án đó dấu "Đã hoàn thành · Lần tốt nhất: {b} lỗi", nhận ra được không chỉ dựa vào màu, và vẫn cho chọn phương án đó.
-- AC-3.6: WHEN HV chọn "Quay lại" trên S30 của chủ đề 2 – 8 (kể cả khi S30 được mở qua đường dẫn trực tiếp) mà không có nhánh đang diễn ra nào đã có lượt được trả lời đúng (AC-10.3), hoặc dùng thao tác quay lại của trình duyệt / điện thoại khi S30 được mở từ S26 THE SYSTEM SHALL mở S26 "Giải trí" (019) theo AC-2.5 ngay, không hỏi, và giữ mọi nhánh đã xong trong lần ghé.
+- AC-3.1: WHEN S29 của một chủ đề chưa chuyển sang câu chuyện 3D mở THE SYSTEM SHALL hiển thị ở thanh trên nút "Quay lại" và tên chủ đề (§7), hình minh họa nơi chốn của chủ đề làm nền, nhân vật chibi của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) kèm tên tiếng Trung của chủ đề bằng chữ Hán giản thể với pinyin có dấu thanh và mô tả ngắn của chủ đề, và danh sách "Các tình huống" gồm dòng "Hôm nay đã hoàn thành {x}/3 tình huống" (AC-10.6), đúng 3 tình huống của chủ đề theo thứ tự của §7 và dòng "Trạng thái "Hôm nay" được làm mới lúc 00:00 mỗi ngày."
+- AC-3.2: THE SYSTEM SHALL hiển thị ở mỗi tình huống của danh sách số thứ tự k (1 – 3) — một dấu đã xong thay cho số khi tình huống đã hoàn thành hôm nay —, tên tình huống, tên tiếng Trung kèm pinyin, nhãn cấp "HSK {n}", dòng "Vai của bạn: {vai của HV}", mục tiêu của tình huống (§7), trạng thái "Hôm nay: Đã hoàn thành" hoặc "Hôm nay: Chưa học" (AC-10.6) và — khi HV đã từng hoàn thành tình huống — "Lần tốt nhất: {b} lỗi" (REQ-10), nhận ra được không chỉ dựa vào màu.
+- AC-3.3: THE SYSTEM SHALL hiển thị ở mỗi tình huống nút "Bắt đầu" khi tình huống "Hôm nay: Chưa học" hoặc nút "Học lại" khi "Hôm nay: Đã hoàn thành", và cho HV bắt đầu mọi tình huống theo bất kỳ thứ tự nào, bao nhiêu lần cũng được, không khóa tình huống nào.
+- AC-3.4: WHEN HV chọn "Bắt đầu" hoặc "Học lại" ở một tình huống THE SYSTEM SHALL mở S30 của tình huống đó với một lần học mới từ câu đầu tiên (REQ-5).
+- AC-3.5: THE SYSTEM SHALL đặt nhân vật của HV cùng tên tiếng Trung và mô tả của chủ đề bên trái và danh sách "Các tình huống" bên phải, cùng trải hết chiều rộng cửa sổ, khi cửa sổ rộng từ 1024 px, và đặt nhân vật cùng tên tiếng Trung và mô tả phía trên, danh sách theo thứ tự 1 – 3 phía dưới khi cửa sổ hẹp hơn 1024 px.
+- AC-3.6: WHEN HV chọn "Quay lại" trên S29 (kể cả khi S29 được mở qua đường dẫn trực tiếp), hoặc dùng thao tác quay lại của trình duyệt / điện thoại khi S29 được mở từ S26 THE SYSTEM SHALL mở S26 "Giải trí" (019) theo AC-2.5.
 
 ### REQ-4: Scene player layout — Bố cục màn hình tình huống (S30)
 
-<!-- Story: US-1, US-14 · Priority: P1 · Screens: S30, S10 (011) · Sửa 2026-11-26 (V26-58): AC-4.1 – AC-4.3 -->
+<!-- Story: US-1 · Priority: P1 · Screens: S30, S10 (011) · Sửa 2026-11-26 (V26-58): AC-4.1 – AC-4.3 · Sửa 2026-11-29 (V26-59): AC-4.1 – AC-4.3 trở lại nội dung trước V26-58 — S30 là một tình huống -->
 
 > V26-55: S30 chỉ còn dùng cho 21 tình huống của chủ đề 2 – 8 (AC-14.2); bố cục của câu chuyện Nhà hàng là S31 (REQ-15 – REQ-18).
-> V26-58: S30 là màn hình của cuộc hội thoại liên tục của mỗi chủ đề 2 – 8 (REQ-25), không còn của từng tình huống riêng.
+> V26-59 / V26-61: S30 lại là màn hình của một tình huống (một lần học = một tình huống), chỉ dùng cho tình huống của chủ đề chưa chuyển sang câu chuyện 3D (REQ-27); S30 của tình huống thuộc chủ đề đã chuyển mở S31 (AC-14.2).
 
-- AC-4.1: WHEN S30 của một chủ đề mở THE SYSTEM SHALL hiển thị ở thanh trên nút "Quay lại", dòng "{tên chủ đề}" — trong lúc một nhánh đang diễn ra (§7) là "{tên tình huống} · {tên chủ đề}" với tên tình huống của nhánh đó —, tiến độ "Lượt {i}/{n}" chỉ trong lúc một nhánh đang diễn ra — n là số lượt của HV trong nhánh (không tính lượt chọn việc và lượt hỏi thêm), i là số thứ tự của lượt HV đầu tiên của nhánh chưa được trả lời đúng, hoặc n khi mọi lượt của nhánh đã được trả lời đúng — và các công tắc "Pinyin", "Nghĩa" (REQ-7) và "Tự động đọc" (REQ-8).
-- AC-4.2: THE SYSTEM SHALL hiển thị trên S30 một cảnh 2D gồm hình minh họa nơi chốn của chủ đề (§7) làm nền, nhân vật chibi của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) đứng bên trái kèm nhãn "Bạn · {vai của HV}" — vai của HV trong phần mở đầu theo bảng "Mở đầu cuộc hội thoại", trong nhánh theo tình huống (§7) —, và nhân vật kia đang nói chuyện với HV — nhân vật mở đầu trong phần mở đầu, nhân vật của nhánh trong nhánh đó và từ đó tới khi một nhân vật khác nói (§7) — đứng bên phải kèm nhãn "{vai} · {tên vai bằng chữ Hán} {pinyin}" (ví dụ "Phục vụ · 服务员 fúwùyuán"), đổi sang nhân vật mới cùng nhãn mới ngay khi câu đầu tiên của nhân vật đó xuất hiện.
-- AC-4.3: THE SYSTEM SHALL hiển thị bối cảnh chung của cuộc hội thoại (§7) ngay sau phần đầu của AC-3.2 và bối cảnh của mỗi nhánh ngay trước câu đầu tiên của kịch bản nhánh đó, rồi mỗi câu đã tới trong một bong bóng theo thứ tự — câu của nhân vật kia ở bên trái kèm tên vai, câu của HV ở bên phải — tự cuộn để câu mới nhất và các phương án đang chờ luôn nhìn thấy được, và cho HV cuộn lên xem lại mọi câu đã qua của lần ghé đó.
+- AC-4.1: WHEN S30 của một tình huống mở THE SYSTEM SHALL hiển thị ở thanh trên nút "Quay lại", dòng "{tên tình huống} · {tên chủ đề}", tiến độ "Lượt {i}/{n}" — n là số lượt của HV trong tình huống, i là số thứ tự của lượt HV đầu tiên chưa được trả lời đúng, hoặc n khi mọi lượt đã được trả lời đúng — và các công tắc "Pinyin", "Nghĩa" (REQ-7) và "Tự động đọc" (REQ-8).
+- AC-4.2: THE SYSTEM SHALL hiển thị trên S30 một cảnh 2D gồm hình minh họa nơi chốn của chủ đề (§7) làm nền, nhân vật chibi của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) đứng bên trái kèm nhãn "Bạn · {vai của HV}", và nhân vật kia của tình huống đứng bên phải kèm nhãn "{vai} · {tên vai bằng chữ Hán} {pinyin}" (ví dụ "Phục vụ · 服务员 fúwùyuán").
+- AC-4.3: THE SYSTEM SHALL hiển thị bối cảnh của tình huống (§7) ở đầu dòng hội thoại, rồi mỗi câu đã tới trong một bong bóng theo thứ tự kịch bản — câu của nhân vật kia ở bên trái, câu của HV ở bên phải — tự cuộn để câu mới nhất và các phương án đang chờ luôn nhìn thấy được, và cho HV cuộn lên xem lại mọi câu đã qua của lần học đó.
 - AC-4.4: THE SYSTEM SHALL đặt cảnh 2D bên trái và dòng hội thoại cùng các phương án bên phải, cùng trải hết chiều rộng cửa sổ, khi cửa sổ rộng từ 1024 px, và đặt cảnh 2D phía trên (cao 25 – 40 % chiều cao cửa sổ), dòng hội thoại ở giữa và các phương án ở cạnh dưới cửa sổ khi cửa sổ hẹp hơn 1024 px.
 - AC-4.5: IF không tải được nhân vật đã lưu của HV hoặc hình minh họa nơi chốn THEN THE SYSTEM SHALL vẫn mở tình huống — với nhân vật mặc định của 011, hoặc một nền trơn thay cho hình minh họa — và giữ mọi chức năng của S30.
 
 ### REQ-5: Turn-by-turn dialogue — Hội thoại theo lượt
 
-<!-- Story: US-1 · Priority: P1 · Screens: S30 · Sửa 2026-11-26 (V26-58): AC-5.1, AC-5.2, AC-5.4 -->
+<!-- Story: US-1, US-15 · Priority: P1 · Screens: S30, S31 · Sửa 2026-11-26 (V26-58): AC-5.1, AC-5.2, AC-5.4 · Sửa 2026-11-29 (V26-59): AC-5.1, AC-5.2, AC-5.4 trở lại nội dung trước V26-58 -->
 
-> V26-55: REQ-5 áp dụng cho S30 và — theo AC-17.5, trừ AC-5.4 — cho mỗi chặng của câu chuyện Nhà hàng trên S31.
+> V26-55 / V26-61: REQ-5 áp dụng cho S30 và — theo AC-17.5, trừ AC-5.4 — cho mỗi chặng của câu chuyện 3D của mọi chủ đề đã chuyển trên S31.
 
-- AC-5.1: WHEN một lần học bắt đầu — trên S30 là một lần ghé (REQ-25) — THE SYSTEM SHALL hiển thị lần lượt các câu của kịch bản (§7) theo đúng thứ tự — trên S30 là phần mở đầu, các nhánh HV chọn kèm câu chuyển, các lượt hỏi thêm và phần kết theo REQ-25 —, mỗi câu gồm chữ Hán giản thể và — theo các công tắc của REQ-7 — pinyin có dấu thanh và nghĩa tiếng Việt, và dừng ở mỗi lượt của HV cho tới khi HV chọn đúng câu trả lời của lượt đó, hoặc chọn một phương án ở lượt chọn việc hay lượt hỏi thêm (REQ-26).
-- AC-5.2: WHEN tới một lượt của HV trong một nhánh của S30 hay trong một chặng của S31 THE SYSTEM SHALL hiển thị lời nhắc tiếng Việt của lượt đó (khi kịch bản có — §7) và đúng 3 phương án trả lời của lượt (1 câu đúng, 2 câu sai), mỗi phương án là một nút gồm chữ Hán và — theo công tắc — pinyin và nghĩa, với thứ tự 3 phương án được xáo ngẫu nhiên ở mỗi lần học.
+- AC-5.1: WHEN một lần học bắt đầu THE SYSTEM SHALL hiển thị lần lượt các câu của kịch bản tình huống (§7) theo đúng thứ tự, mỗi câu gồm chữ Hán giản thể và — theo các công tắc của REQ-7 — pinyin có dấu thanh và nghĩa tiếng Việt, và dừng ở mỗi lượt của HV cho tới khi HV chọn đúng câu trả lời của lượt đó.
+- AC-5.2: WHEN tới một lượt của HV trên S30 hay trong một chặng của S31 THE SYSTEM SHALL hiển thị lời nhắc tiếng Việt của lượt đó (khi kịch bản có — §7) và đúng 3 phương án trả lời của lượt (1 câu đúng, 2 câu sai), mỗi phương án là một nút gồm chữ Hán và — theo công tắc — pinyin và nghĩa, với thứ tự 3 phương án được xáo ngẫu nhiên ở mỗi lần học.
 - AC-5.3: WHEN câu kế tiếp của kịch bản là câu của nhân vật kia THE SYSTEM SHALL hiển thị câu đó 0,8 – 1,5 giây sau khi câu trước xuất hiện — câu đầu tiên của kịch bản thì ngay khi lần học bắt đầu — hoặc, khi "Tự động đọc" đang bật và thiết bị có giọng đọc tiếng Trung Phổ thông, ngay sau khi câu trước được đọc xong.
-- AC-5.4: WHEN câu cuối của kịch bản (§7) — trên S30 là câu kết cuối cùng của phần kết của lần ghé (AC-25.4) — đã hiển thị THE SYSTEM SHALL hiển thị nút "Xem tổng kết" ở chỗ của các phương án.
+- AC-5.4: WHEN câu cuối của kịch bản (§7) đã hiển thị THE SYSTEM SHALL hiển thị nút "Xem tổng kết" ở chỗ của các phương án.
 - AC-5.5: THE SYSTEM SHALL không kết thúc lần học là "thất bại", không giới hạn thời gian của lượt hay của lần học, và không giới hạn số lần HV chọn trong một lượt ngoài việc phương án đã chọn sai không chọn lại được (AC-6.2).
 
 ### REQ-6: Choosing a reply, hints and mistakes — Chọn câu trả lời, gợi ý và lỗi
 
 <!-- Story: US-1, US-2 · Priority: P1 · Screens: S30 -->
 
-> V26-55: REQ-6 áp dụng cho S30 và — theo AC-17.5 — cho mỗi lượt của câu chuyện Nhà hàng trên S31.
-> V26-58: trên S30, REQ-6 áp dụng cho mọi lượt trong một nhánh; lượt chọn việc và lượt hỏi thêm theo REQ-26 (mọi phương án đều được chấp nhận, không có gợi ý, không tính lỗi).
+> V26-55 / V26-61: REQ-6 áp dụng cho S30 và — theo AC-17.5 — cho mỗi lượt của câu chuyện 3D của mọi chủ đề đã chuyển trên S31.
+> V26-59: lượt chọn việc và lượt hỏi thêm của V26-58 không còn (REQ-26); REQ-6 áp dụng cho mọi lượt của HV.
 
 - AC-6.1: WHEN HV chọn phương án đúng của một lượt THE SYSTEM SHALL đánh dấu phương án đó "Đúng" bằng một dấu hiệu nhìn thấy được không chỉ dựa vào màu trong 0,5 – 1 giây và bỏ khung gợi ý (nếu có), rồi thêm câu đó vào dòng hội thoại là câu của HV, bỏ các phương án của lượt và tiếp tục kịch bản theo AC-5.3.
 - AC-6.2: WHEN HV chọn một phương án sai THE SYSTEM SHALL đánh dấu phương án đó "Chưa đúng" bằng một dấu hiệu nhìn thấy được không chỉ dựa vào màu, không cho chọn lại phương án đó trong lượt này, hiển thị khung gợi ý gồm tiêu đề "Chưa đúng" và gợi ý tiếng Việt riêng của phương án đó (§7), và giữ các phương án còn lại để HV chọn tiếp.
@@ -402,10 +456,10 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
 
 <!-- Story: US-3 · Priority: P1 (AC-7.3: P2) · Screens: S30 -->
 
-> V26-55: REQ-7 áp dụng cho S30 và — theo AC-17.5 — cho bong bóng, "Lịch sử hội thoại" và phương án của S31.
+> V26-55 / V26-61: REQ-7 áp dụng cho S30 và — theo AC-17.5 — cho bong bóng, "Lịch sử hội thoại" và phương án của S31 ở mọi chủ đề đã chuyển.
 
 - AC-7.1: THE SYSTEM SHALL hiển thị pinyin ngay dưới chữ Hán của mọi câu trong dòng hội thoại và mọi phương án chỉ khi công tắc "Pinyin" bật, và nghĩa tiếng Việt dưới câu hay phương án đó chỉ khi công tắc "Nghĩa" bật, áp dụng ngay khi HV đổi công tắc cho mọi câu đã hiển thị và mọi phương án đang chờ.
-- AC-7.2: WHEN HV mở S30 hoặc S31 lần đầu trên một thiết bị THE SYSTEM SHALL bật sẵn "Pinyin" và tắt sẵn "Nghĩa", và ở các lần mở S30 hay S31 sau trên thiết bị đó dùng lựa chọn gần nhất của HV — chung cho mọi tình huống và cho câu chuyện Nhà hàng.
+- AC-7.2: WHEN HV mở S30 hoặc S31 lần đầu trên một thiết bị THE SYSTEM SHALL bật sẵn "Pinyin" và tắt sẵn "Nghĩa", và ở các lần mở S30 hay S31 sau trên thiết bị đó dùng lựa chọn gần nhất của HV — chung cho mọi tình huống và mọi câu chuyện 3D.
 - AC-7.3: WHILE công tắc "Nghĩa" tắt THE SYSTEM SHALL hiển thị ở mỗi câu của dòng hội thoại nút "Xem nghĩa" để hiện nghĩa tiếng Việt của riêng câu đó mà không đổi công tắc.
 
 ### REQ-8: Listening with the device voice — Nghe bằng giọng đọc của thiết bị
@@ -413,7 +467,7 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
 <!-- Story: US-3 · Priority: P1 (AC-8.6: P2) · Screens: S30 -->
 
 > V26-55: REQ-8 áp dụng cho S30 và — theo AC-17.5 — cho bong bóng, câu nối và "Lịch sử hội thoại" của S31; "Nghe" của phương án trên S31 theo AC-18.2.
-> V26-58: trên S30, REQ-8 áp dụng cho mọi câu của cuộc hội thoại — kể cả phần mở đầu, câu chuyển, câu hỏi thêm, câu HV chọn ở lượt chọn việc và lượt hỏi thêm, và phần kết (AC-26.5).
+> V26-59: không còn phần mở đầu, câu chuyển, lượt chọn việc, lượt hỏi thêm hay phần kết chung (REQ-25, REQ-26); REQ-8 áp dụng cho mọi câu của tình huống trên S30 và mọi câu, câu nối của câu chuyện trên S31.
 
 - AC-8.1: WHERE thiết bị có giọng đọc tiếng Trung Phổ thông THE SYSTEM SHALL hiển thị ở mỗi câu của dòng hội thoại nút "Nghe" (đọc chữ Hán của câu ở tốc độ bình thường) và nút "Nghe chậm" (đọc ở tốc độ bằng 0,6 lần tốc độ bình thường), dùng giọng đọc tiếng Trung Phổ thông của chính thiết bị — ưu tiên giọng của Trung Quốc đại lục, không bao giờ dùng giọng tiếng Quảng Đông.
 - AC-8.2: WHEN HV chọn "Nghe" hoặc "Nghe chậm" khi một câu khác đang được đọc THE SYSTEM SHALL dừng câu đang đọc rồi đọc câu vừa chọn, để mỗi lúc chỉ có một câu được đọc.
@@ -422,109 +476,121 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
 - AC-8.5: WHEN HV chọn một phương án, chọn "Xem tổng kết" hoặc rời S30 hay S31 THE SYSTEM SHALL dừng ngay câu đang được đọc (nếu có) và chỉ đọc tiếp theo AC-8.2 hoặc AC-8.3.
 - AC-8.6: IF việc đọc một câu thất bại THEN THE SYSTEM SHALL hiển thị cạnh câu đó "Không đọc được câu này. Hãy thử lại." và vẫn cho HV học tiếp.
 
-### REQ-9: End-of-visit review — Tổng kết lần ghé (S30)
+### REQ-9: End-of-situation review — Tổng kết tình huống (S30)
 
-<!-- Story: US-4 · Priority: P1 · Screens: S30, S26 · Sửa 2026-11-26 (V26-58): AC-9.1 – AC-9.3, AC-9.5 — một "Tổng kết" cho cả lần ghé, thay cho tổng kết từng tình huống -->
+<!-- Story: US-4 · Priority: P1 · Screens: S30, S29 · Sửa 2026-11-26 (V26-58): AC-9.1 – AC-9.3, AC-9.5 · Sửa 2026-11-29 (V26-59): AC-9.1 – AC-9.3, AC-9.5 trở lại "Tổng kết" của một tình huống (trước V26-58) -->
 
-> V26-55: REQ-9 chỉ còn áp dụng cho 21 tình huống của chủ đề 2 – 8; tổng kết câu chuyện Nhà hàng theo REQ-20.
-> V26-58: "Tổng kết" mở sau phần kết của lần ghé và gồm mọi nhánh đã xong trong lần ghé đó.
+> V26-55 / V26-61: REQ-9 chỉ áp dụng cho tình huống của chủ đề chưa chuyển sang câu chuyện 3D; tổng kết câu chuyện theo REQ-20.
+> V26-59: "Tổng kết" của lần ghé (V26-58) không còn; mỗi tình huống có "Tổng kết" riêng.
 
-- AC-9.1: WHEN HV chọn "Xem tổng kết" THE SYSTEM SHALL hiển thị trên S30 phần "Tổng kết" gồm dòng "Bạn đã hoàn thành {n} tình huống ở {tên chủ đề}!" (n = số nhánh đã xong trong lần ghé), dòng "Số lỗi lần này: {k}" (k = tổng số lỗi của các nhánh đó) và cho mỗi nhánh đã xong trong lần ghé, theo thứ tự đã học, một dòng "{tên tình huống}: {k} lỗi · Lần tốt nhất: {b} lỗi" với "Lần tốt nhất" tính cả lần ghé này (REQ-10).
-- AC-9.2: THE SYSTEM SHALL hiển thị trong "Tổng kết" mục "Câu mẫu" chia theo các nhánh đã xong trong lần ghé, theo thứ tự đã học — mỗi phần có tiêu đề là tên tình huống — gồm câu HV đã chọn để vào nhánh kèm câu hỏi của nhân vật kia ngay trước nó, rồi câu trả lời đúng của mọi lượt của HV trong nhánh, mỗi câu kèm câu của nhân vật kia đứng ngay trước nó trong kịch bản nhánh (nếu có) với tên vai, trong đó mọi câu đều có chữ Hán, pinyin và nghĩa tiếng Việt không phụ thuộc công tắc của REQ-7.
-- AC-9.3: THE SYSTEM SHALL hiển thị trong "Tổng kết" mục "Từ mới" gồm từ mới của phần mở đầu (khi có — AC-11.9) dưới tiêu đề "Mở đầu", rồi 5 – 10 từ của mỗi nhánh đã xong trong lần ghé dưới tiêu đề là tên tình huống, mỗi phần theo thứ tự của §7, mỗi từ có chữ Hán, pinyin và nghĩa tiếng Việt.
+- AC-9.1: WHEN HV chọn "Xem tổng kết" THE SYSTEM SHALL hiển thị trên S30 phần "Tổng kết" gồm dòng "Bạn đã hoàn thành tình huống {tên tình huống}!", dòng "Số lỗi lần này: {k}" và dòng "Lần tốt nhất: {b} lỗi" tính cả lần học này (REQ-10).
+- AC-9.2: THE SYSTEM SHALL hiển thị trong "Tổng kết" mục "Câu mẫu" gồm, theo thứ tự kịch bản, câu trả lời đúng của mọi lượt của HV, mỗi câu kèm câu của nhân vật kia đứng ngay trước nó trong kịch bản (nếu có) với tên vai, trong đó mọi câu đều có chữ Hán, pinyin và nghĩa tiếng Việt không phụ thuộc công tắc của REQ-7.
+- AC-9.3: THE SYSTEM SHALL hiển thị trong "Tổng kết" mục "Từ mới" gồm 5 – 10 từ của tình huống theo thứ tự của §7, mỗi từ có chữ Hán, pinyin và nghĩa tiếng Việt.
 - AC-9.4: WHERE thiết bị có giọng đọc tiếng Trung Phổ thông THE SYSTEM SHALL hiển thị nút "Nghe" ở mỗi câu của "Câu mẫu" và mỗi từ của "Từ mới", đọc theo AC-8.1 và AC-8.2.
-- AC-9.5: THE SYSTEM SHALL hiển thị trong "Tổng kết" nút "Học lại" (một lần ghé mới của cùng chủ đề từ câu đầu tiên của phần mở đầu, thứ tự phương án được xáo lại) và nút "Về bản đồ" (mở S26 theo AC-2.5), và không hiển thị nút "Tình huống tiếp theo" hay "Về chủ đề".
+- AC-9.5: THE SYSTEM SHALL hiển thị trong "Tổng kết" nút "Học lại" (một lần học mới của cùng tình huống từ câu đầu tiên, thứ tự phương án được xáo lại), nút "Tình huống tiếp theo" (mở S30 của tình huống kế tiếp của chủ đề — chỉ khi đây là tình huống 1 hoặc 2) và nút "Về chủ đề" (mở S29 của chủ đề).
 
 ### REQ-10: Progress — Tiến độ của HV
 
-<!-- Story: US-5, US-14 · Priority: P1 (AC-10.3: P2) · Screens: S30, S26 · Sửa 2026-11-26 (V26-58): AC-10.1 – AC-10.5 — tiến độ ghi theo nhánh, rời giữa nhánh vẫn giữ các nhánh đã xong -->
+<!-- Story: US-5, US-16 · Priority: P1 (AC-10.3: P2) · Screens: S29, S30, S26 · Sửa 2026-11-26 (V26-58): AC-10.1 – AC-10.5 · Sửa 2026-11-29 (V26-59): AC-10.1 – AC-10.5 trở lại tiến độ theo lần học một tình huống, thêm trạng thái "Hôm nay"; mới AC-10.6 -->
 
-> V26-55: REQ-10 chỉ còn áp dụng cho 21 tình huống của chủ đề 2 – 8; tiến độ câu chuyện Nhà hàng theo REQ-19.
-> V26-58: mỗi nhánh của cuộc hội thoại là một tình huống; tiến độ vẫn ghi theo tình huống, nên tiến độ đã có trước V26-58 được giữ nguyên.
+> V26-55 / V26-61: REQ-10 chỉ áp dụng cho tình huống của chủ đề chưa chuyển sang câu chuyện 3D; tiến độ câu chuyện theo REQ-19 (tiến độ tình huống đã ghi của chủ đề vừa chuyển: AC-27.4).
+> V26-59: tiến độ ghi theo lần học một tình huống như trước V26-58, thêm trạng thái "Hôm nay" theo ngày giờ Việt Nam; mọi lần hoàn thành và "Lần tốt nhất" đã ghi (kể cả trong thời gian V26-58) được giữ nguyên.
 
-- AC-10.1: WHEN câu cuối của một nhánh hiển thị trong một lần ghé THE SYSTEM SHALL ghi nhận cho HV tình huống của nhánh đó là "Đã hoàn thành" cùng số lỗi của nhánh trong lần ghé, đặt "Lần tốt nhất" bằng số lỗi nhỏ nhất của mọi lần hoàn thành tình huống đó — kể cả các lần hoàn thành đã ghi trước V26-58 —, và không bao giờ đưa một tình huống đã hoàn thành về "Chưa học".
-- AC-10.2: IF HV rời S30 — bằng "Quay lại", thao tác quay lại, "Rời đi", tải lại, đóng ứng dụng hay đăng xuất — khi một nhánh đang diễn ra mà câu cuối của nó chưa hiển thị THEN THE SYSTEM SHALL không ghi nhận gì về nhánh đó kể cả lỗi của nó, giữ nguyên trạng thái và "Lần tốt nhất" trước đó của tình huống đó, giữ mọi nhánh đã xong trước đó trong cùng lần ghé, và bắt đầu lần mở S30 kế tiếp bằng một lần ghé mới từ câu đầu tiên của phần mở đầu.
-- AC-10.3: WHEN HV chọn "Quay lại" trên S30 khi đã trả lời đúng ít nhất một lượt của nhánh đang diễn ra và câu cuối của nhánh đó chưa hiển thị THE SYSTEM SHALL hiển thị hộp "Rời cuộc hội thoại?" với dòng "Phần đang học của tình huống này sẽ không được lưu. Các tình huống đã xong vẫn được giữ." và hai nút "Ở lại", "Rời đi", và chỉ mở S26 (AC-2.5) khi HV chọn "Rời đi".
-- AC-10.4: THE SYSTEM SHALL hiển thị cùng một tiến độ của HV — trạng thái và "Lần tốt nhất" của từng tình huống, "Đã hoàn thành {x}/3 tình huống", dấu "Đã hoàn thành · Lần tốt nhất: {b} lỗi" ở lượt chọn việc và lượt hỏi thêm (AC-3.5) và nhãn "{x}/3" — trên mọi thiết bị của HV từ lần mở hoặc tải lại kế tiếp của S26 hay S30.
-- AC-10.5: IF không lưu được kết quả của một nhánh đã xong THEN THE SYSTEM SHALL vẫn cho HV học tiếp lần ghé và xem "Tổng kết", hiển thị "Chưa lưu được kết quả lần này. Đang thử lại…", tự thử lại trong lúc S30 còn mở và bỏ dòng đó ngay khi lưu được.
+- AC-10.1: WHEN câu cuối của kịch bản hiển thị trong một lần học THE SYSTEM SHALL ghi nhận cho HV một lần hoàn thành tình huống đó cùng số lỗi của lần học và ngày theo giờ Việt Nam của lần ghi nhận, đánh dấu tình huống "Hôm nay: Đã hoàn thành" cho ngày đó, đặt "Lần tốt nhất" bằng số lỗi nhỏ nhất của mọi lần hoàn thành tình huống đó — kể cả các lần đã ghi trước V26-59 —, và không bao giờ xóa "Lần tốt nhất" của một tình huống đã hoàn thành.
+- AC-10.2: IF HV rời S30 — bằng "Quay lại", thao tác quay lại, "Rời đi", tải lại, đóng ứng dụng hay đăng xuất — trước khi câu cuối của kịch bản hiển thị THEN THE SYSTEM SHALL không ghi nhận gì về lần học đó, giữ nguyên trạng thái "Hôm nay" và "Lần tốt nhất" trước đó, và bắt đầu lần mở S30 kế tiếp bằng một lần học mới từ câu đầu tiên.
+- AC-10.3: WHEN HV chọn "Quay lại" trên S30 sau khi đã chọn đúng ít nhất một lượt và trước khi câu cuối của kịch bản hiển thị THE SYSTEM SHALL hiển thị hộp "Rời tình huống?" với dòng "Lần học này sẽ không được lưu." và hai nút "Ở lại", "Rời đi", và chỉ mở S29 khi HV chọn "Rời đi".
+- AC-10.4: THE SYSTEM SHALL hiển thị cùng một tiến độ của HV — trạng thái "Hôm nay" và "Lần tốt nhất" của từng tình huống, dòng "Hôm nay đã hoàn thành {x}/3 tình huống" và nhãn "Hôm nay {x}/3" — trên mọi thiết bị của HV từ lần mở hoặc tải lại kế tiếp của S26, S29 hay S30.
+- AC-10.5: IF không lưu được kết quả của một lần hoàn thành THEN THE SYSTEM SHALL vẫn cho xem "Tổng kết", hiển thị "Chưa lưu được kết quả lần này. Đang thử lại…", tự thử lại trong lúc S30 còn mở và bỏ dòng đó ngay khi lưu được.
+- AC-10.6: WHEN tới 00:00:00 giờ Việt Nam theo thời gian của hệ thống THE SYSTEM SHALL tính mọi tình huống của HV là "Hôm nay: Chưa học" và x của dòng "Hôm nay đã hoàn thành {x}/3 tình huống" và của nhãn "Hôm nay {x}/3" là 0 cho ngày mới — hiển thị từ lần mở hoặc tải lại kế tiếp của S26, S29 hay S30 —, chỉ tính vào ngày mới các lần hoàn thành được ghi nhận từ 00:00:00 của ngày đó, và giữ nguyên "Lần tốt nhất" của mọi tình huống.
 
-### REQ-11: Built-in content — Nội dung cố định 8 chủ đề (chủ đề 2 – 8: cuộc hội thoại 3 nhánh; Nhà hàng: câu chuyện 5 chặng)
+### REQ-11: Built-in content — Nội dung cố định 8 chủ đề (tình huống của chủ đề 2 – 8; câu chuyện 3D: Nhà hàng 5 chặng, chủ đề 2 – 8 mỗi chủ đề 3 chặng)
 
-<!-- Story: US-6, US-14 · Priority: P1 · Screens: S30, S31, T23–T28 · Sửa 2026-11-26 (V26-58): AC-11.1 – AC-11.4; mới AC-11.9, AC-11.10 -->
+<!-- Story: US-6, US-15 · Priority: P1 · Screens: S30, S31, T23–T28 · Sửa 2026-11-26 (V26-58): AC-11.1 – AC-11.4; mới AC-11.9, AC-11.10 · Sửa 2026-11-29 (V26-59, V26-61): AC-11.1 – AC-11.4 trở lại nội dung trước V26-58 (AC-11.1 thêm câu chuyện của chủ đề 2 – 8); AC-11.9, AC-11.10 thôi áp dụng; mới AC-11.11, AC-11.12 (theo trả lời của chủ dự án 2026-11-29: thứ tự chặng chủ đề 8 là 8.1 → 8.3 → 8.2, cho phép chỉnh sửa tối thiểu câu tiếng Trung khi nối) -->
 
 > V26-55: chủ đề Nhà hàng là một câu chuyện 5 chặng thay cho 3 tình huống (AC-11.1, AC-11.6, AC-11.8).
-> V26-58: mỗi chủ đề 2 – 8 là một cuộc hội thoại — phần mở đầu chung, 3 nhánh là 3 tình huống đã có, lượt hỏi thêm, phần kết (AC-11.1, AC-11.2, AC-11.9, AC-11.10).
+> V26-59: cuộc hội thoại rẽ nhánh của V26-58 không còn — 21 tình huống trở lại kịch bản riêng, có lời chào và lời chào
+> tạm biệt của chính chúng (AC-11.2); không có phần mở đầu, câu chuyển hay phần kết chung (AC-11.9, AC-11.10).
+> V26-61: câu chuyện 3D của mỗi chủ đề 2 – 8 = 3 tình huống của chủ đề nối thành 3 chặng, giữ nguyên câu chữ, chỉ thêm
+> đoạn nối (AC-11.11, AC-11.12).
 
-- AC-11.1: THE SYSTEM SHALL cung cấp đúng 8 chủ đề với tên, tên tiếng Trung và mô tả ngắn của bảng "Chủ đề và tình huống" (§7) — mỗi chủ đề 2 – 8 đúng một cuộc hội thoại gồm phần mở đầu, đúng 3 nhánh là 3 tình huống với tên, tên tiếng Trung, cấp HSK, vai, mục tiêu và trình tự hoạt động của bảng đó, lượt hỏi thêm và phần kết theo bảng "Mở đầu cuộc hội thoại" (§7), chủ đề Nhà hàng đúng một câu chuyện 5 chặng của bảng "Câu chuyện Nhà hàng" (§7) —, giống nhau cho mọi workspace và mọi HV.
-- AC-11.2: THE SYSTEM SHALL có cho mỗi nhánh (tình huống) của chủ đề 2 – 8 một bối cảnh 1 – 2 câu tiếng Việt, một câu chọn việc, một câu chọn việc nối tiếp (có thể trùng câu chọn việc) và một kịch bản nhánh 5 – 12 câu — không tính câu chọn việc và câu chuyển —, trong đó 2 – 6 lượt của HV, theo đúng trình tự hoạt động của tình huống (§7) với bước đầu tiên có thể do câu chọn việc đảm nhận, mỗi câu và mỗi phương án có chữ Hán giản thể, pinyin có dấu thanh và nghĩa tiếng Việt.
-- AC-11.3: THE SYSTEM SHALL có ở mỗi lượt của HV trong một nhánh hay một chặng đúng 3 phương án khác nhau — 1 câu đúng và 2 câu sai rõ ràng trong tình huống, mỗi câu sai thuộc một trong các loại sai nghĩa, không lịch sự, không hợp tình huống hoặc sai ngữ pháp thường gặp —, mỗi câu sai có gợi ý tiếng Việt riêng nói vì sao chưa đúng mà không chép nguyên câu đúng, và có lời nhắc tiếng Việt ở mọi lượt của HV không đứng ngay sau một câu của nhân vật kia.
-- AC-11.4: THE SYSTEM SHALL chỉ dùng trong câu của nhân vật kia và câu trả lời đúng của một tình huống hay một chặng cấp HSK n — kể cả câu chọn việc, câu chọn việc nối tiếp và câu chuyển của nhánh đó, và câu nối của đoạn nối ngay trước chặng đó — những từ thuộc danh mục từ vựng HSK 1 – n của chuẩn HSK 9 cấp hoặc có trong "Từ mới" của tình huống hay chặng đó, chỉ dùng điểm ngữ pháp thuộc HSK 1 – n, và chỉ dùng trong câu sai những từ thuộc HSK 1 – n hoặc đã có trong tình huống hay câu chuyện.
+- AC-11.1: THE SYSTEM SHALL cung cấp đúng 8 chủ đề với tên, tên tiếng Trung và mô tả ngắn của bảng "Chủ đề và tình huống" (§7) — mỗi chủ đề 2 – 8 đúng 3 tình huống với tên, tên tiếng Trung, cấp HSK, vai, mục tiêu và trình tự hoạt động của bảng đó cùng một câu chuyện 3D gồm 3 chặng là 3 tình huống đó (AC-11.11), chủ đề Nhà hàng đúng một câu chuyện 5 chặng của bảng "Câu chuyện Nhà hàng" (§7) —, giống nhau cho mọi workspace và mọi HV.
+- AC-11.2: THE SYSTEM SHALL có cho mỗi tình huống của chủ đề 2 – 8 một bối cảnh 1 – 2 câu tiếng Việt và một kịch bản 6 – 12 câu, trong đó 3 – 6 lượt của HV, theo đúng trình tự hoạt động của tình huống (§7), mỗi câu và mỗi phương án có chữ Hán giản thể, pinyin có dấu thanh và nghĩa tiếng Việt.
+- AC-11.3: THE SYSTEM SHALL có ở mỗi lượt của HV đúng 3 phương án khác nhau — 1 câu đúng và 2 câu sai rõ ràng trong tình huống, mỗi câu sai thuộc một trong các loại sai nghĩa, không lịch sự, không hợp tình huống hoặc sai ngữ pháp thường gặp —, mỗi câu sai có gợi ý tiếng Việt riêng nói vì sao chưa đúng mà không chép nguyên câu đúng, và có lời nhắc tiếng Việt ở mọi lượt của HV không đứng ngay sau một câu của nhân vật kia.
+- AC-11.4: THE SYSTEM SHALL chỉ dùng trong câu của nhân vật kia và câu trả lời đúng của một tình huống hay một chặng cấp HSK n — kể cả câu nối của đoạn nối ngay trước chặng đó — những từ thuộc danh mục từ vựng HSK 1 – n của chuẩn HSK 9 cấp hoặc có trong "Từ mới" của tình huống hay chặng đó, chỉ dùng điểm ngữ pháp thuộc HSK 1 – n, và chỉ dùng trong câu sai những từ thuộc HSK 1 – n hoặc đã có trong tình huống hay câu chuyện.
 - AC-11.5: THE SYSTEM SHALL viết pinyin của mọi câu, phương án và từ theo "Quy tắc pinyin" của §7 — viết liền theo từ, viết hoa chữ cái đầu câu và tên riêng, dấu câu Latinh tương ứng, ghi biến điệu của 一 và 不, không ghi biến điệu thanh 3, thanh nhẹ không dấu.
 - AC-11.6: THE SYSTEM SHALL dùng cho chặng 1 "Vào quán và gọi món" của câu chuyện Nhà hàng (trước V26-55 là tình huống "Gọi món") đúng nguyên văn kịch bản tham chiếu của §7 — cấp, vai, bối cảnh, mọi câu, phương án, gợi ý và từ mới.
 - AC-11.7: THE SYSTEM SHALL không cung cấp cho GV hay HV cách thêm, sửa, ẩn, xóa hay sắp xếp lại chủ đề, tình huống, câu, phương án, gợi ý hay từ mới, và không hiển thị nội dung Giao tiếp hằng ngày trên bất kỳ màn hình GV nào, kể cả Kho tự học T23 – T28.
 - AC-11.8: THE SYSTEM SHALL có cho câu chuyện Nhà hàng đúng 5 chặng với tên, tên tiếng Trung, cấp, điểm gặp, nhân vật và trình tự hoạt động của bảng "Câu chuyện Nhà hàng" (§7), trong đó mỗi chặng có bối cảnh 1 – 2 câu tiếng Việt, 4 – 12 câu với 2 – 6 lượt của HV và 0 – 10 từ mới, mỗi đoạn nối có 0 – 2 câu nối của nhân vật kia và không có lượt của HV, cả câu chuyện có 15 – 25 lượt của HV và 20 – 40 từ mới, và mọi câu, câu nối và phương án có chữ Hán giản thể, pinyin có dấu thanh và nghĩa tiếng Việt.
-- AC-11.9: THE SYSTEM SHALL có cho cuộc hội thoại của mỗi chủ đề 2 – 8, theo bảng "Mở đầu cuộc hội thoại" (§7): một nhân vật mở đầu và vai của HV trong phần mở đầu, một bối cảnh chung 1 – 2 câu tiếng Việt, một phần mở đầu 1 – 3 câu của nhân vật mở đầu kết thúc bằng câu hỏi HV cần làm gì, 0 – 2 câu chuyển cho mỗi cặp (người vừa hỏi, nhánh được chọn) mà nhân vật của nhánh khác người vừa hỏi, một câu hỏi thêm của nhân vật của mỗi nhánh, một câu chào ra về của HV, 1 – 2 câu kết cho mỗi nhân vật có thể đang nói chuyện với HV khi HV chào ra về, và 0 – 3 từ mới của phần mở đầu, trong đó mọi câu có chữ Hán giản thể, pinyin có dấu thanh và nghĩa tiếng Việt, không có câu sai hay gợi ý.
-- AC-11.10: THE SYSTEM SHALL chỉ dùng trong phần mở đầu, câu hỏi thêm, câu chào ra về và câu kết của cuộc hội thoại một chủ đề những từ thuộc danh mục từ vựng HSK 1 – m — m là cấp HSK thấp nhất trong 3 tình huống của chủ đề đó (§7) — hoặc có trong từ mới của phần mở đầu, và chỉ dùng điểm ngữ pháp thuộc HSK 1 – m.
+- AC-11.9: THE SYSTEM SHALL không hiển thị trên S29, S30 hay S31 phần mở đầu chung, lượt chọn việc, câu chọn việc, câu chuyển, lượt hỏi thêm, câu chào ra về chung hay câu kết chung của bảng "Mở đầu cuộc hội thoại" (V26-58) cho bất kỳ chủ đề nào (thôi áp dụng từ V26-59 — trước đó: nội dung cuộc hội thoại của mỗi chủ đề 2 – 8).
+- AC-11.10: THE SYSTEM SHALL không áp dụng giới hạn từ HSK 1 – m của phần chung V26-58 cho câu nào, vì phần chung đó không còn; giới hạn từ của tình huống, chặng và câu nối theo AC-11.4 và AC-11.12 (thôi áp dụng từ V26-59).
+- AC-11.11: THE SYSTEM SHALL có cho câu chuyện 3D của mỗi chủ đề 2 – 8 đúng 3 chặng theo bảng "Câu chuyện của chủ đề 2 – 8" (§7) — chặng 1, 2, 3 là tình huống 1, 2, 3 của chủ đề theo bảng "Chủ đề và tình huống", riêng chủ đề 8 là tình huống 8.1, 8.3, 8.2 —, mỗi chặng với tên, tên tiếng Trung và cấp của tình huống đó và đúng nguyên văn mọi câu, phương án, gợi ý, lời nhắc và từ mới của kịch bản tình huống (AC-11.2), trừ các chỉnh sửa tối thiểu được liệt kê trong bảng "Chỉnh sửa khi nối tình huống" (§7) — mỗi chỉnh sửa chỉ đổi vài từ của một câu để các chặng khớp nhau, chỉ dùng từ HSK 1 – n của chặng đó hoặc từ mới của nó, và giữ nguyên ý của lượt, câu đúng / câu sai và loại sai —, trong đó bối cảnh tiếng Việt của chặng được viết lại cho hợp nơi chốn 3D và thời điểm trong câu chuyện, cùng đúng 2 đoạn nối (sau chặng 1 và sau chặng 2), mỗi đoạn nối gồm chuyển động của kịch bản và 0 – 2 câu nối của nhân vật kia, không có lượt của HV.
+- AC-11.12: THE SYSTEM SHALL chỉ dùng trong câu nối của câu chuyện 3D của chủ đề 2 – 8 những từ thuộc danh mục HSK 1 – n của chặng ngay sau đoạn nối đó hoặc có trong "Từ mới" của chặng đó, không thêm từ mới nào vào câu chuyện ngoài từ mới của 3 tình huống, và chỉ chuyển một chủ đề sang câu chuyện 3D (REQ-27) khi mọi bối cảnh chặng, chuyển động, câu nối và mọi câu được chỉnh sửa khi nối (bảng "Chỉnh sửa khi nối tình huống", §7) của câu chuyện đó đã được giáo viên tiếng Trung đọc soát và chủ dự án duyệt (NFR-4).
 
 ### REQ-12: Privacy, isolation and account changes — Riêng tư, cô lập workspace, khóa và xóa tài khoản
 
 <!-- Story: US-5 · Priority: P1 · Screens: S29, S30, S31, S26, S09, S10, S12, T01, T04, T11, T15, T23–T28, A05 -->
 
-- AC-12.1: THE SYSTEM SHALL chỉ hiển thị tiến độ Giao tiếp hằng ngày của một HV (trạng thái, số lỗi, "Lần tốt nhất", "Đã hoàn thành {x}/3 tình huống", nhãn "{x}/3", và với câu chuyện Nhà hàng lần đi đang dở, các chặng đã xong và nhãn "Chưa học" / "Đang học {k}/5" / "Đã hoàn thành") cho chính HV đó, và không hiển thị nó trên bất kỳ màn hình GV nào, trên S09, S10, S12, trong thành phố trực tuyến hay "Kênh chung" (020), trong Điểm xếp hạng (008), tiến độ hay dashboard (009).
+- AC-12.1: THE SYSTEM SHALL chỉ hiển thị tiến độ Giao tiếp hằng ngày của một HV (trạng thái "Hôm nay", số lỗi, "Lần tốt nhất", dòng "Hôm nay đã hoàn thành {x}/3 tình huống", nhãn "Hôm nay {x}/3" hay "Hôm nay {k}/{n}", và với câu chuyện 3D lần đi đang dở, các chặng đã xong và trạng thái "Đã hoàn thành") cho chính HV đó, và không hiển thị nó trên bất kỳ màn hình GV nào, trên S09, S10, S12, trong thành phố trực tuyến hay "Kênh chung" (020), trong Điểm xếp hạng (008), tiến độ hay dashboard (009).
 - AC-12.2: IF một yêu cầu xem hoặc ghi tiến độ chỉ tới HV khác, tới workspace khác hoặc tới tình huống không tồn tại THEN THE SYSTEM SHALL không thực hiện và trả lời giống hệt nhau cho mọi trường hợp đó như A05 "Không tìm thấy nội dung bạn yêu cầu."
 - AC-12.3: WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên tiến độ Giao tiếp hằng ngày của HV, để HV thấy lại đúng tiến độ đó khi tài khoản được mở khóa.
 - AC-12.4: WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL làm tiến độ Giao tiếp hằng ngày của HV không còn truy cập được ngay và xóa vĩnh viễn nó trong vòng 24 giờ.
-- AC-12.5: THE SYSTEM SHALL không cộng hay trừ xu (017), không thay đổi điểm, xếp hạng hay tiến độ lớp nào khi HV học hay hoàn thành một tình huống, một chặng hay câu chuyện Nhà hàng.
+- AC-12.5: THE SYSTEM SHALL không cộng hay trừ xu (017), không thay đổi điểm, xếp hạng hay tiến độ lớp nào khi HV học hay hoàn thành một tình huống, một chặng hay một câu chuyện 3D — xu từ Nhiệm vụ hằng ngày là phần thưởng của 023, không phải của 022.
 
 ### REQ-13: Accessibility — Bàn phím, trình đọc màn hình và giảm chuyển động
 
-<!-- Story: US-8 · Priority: P2 · Screens: S30 · Sửa 2026-11-26 (V26-58): AC-13.1 – AC-13.3, AC-13.5, AC-13.6 -->
+<!-- Story: US-8 · Priority: P2 · Screens: S29, S30 · Sửa 2026-11-26 (V26-58): AC-13.1 – AC-13.3, AC-13.5, AC-13.6 · Sửa 2026-11-29 (V26-59): AC-13.1 – AC-13.3, AC-13.5, AC-13.6 trở lại nội dung trước V26-58 (S29 và S30) -->
 
-> V26-55: trợ năng của S31 theo REQ-21.
+> V26-55 / V26-61: trợ năng của S31 (câu chuyện 3D của mọi chủ đề đã chuyển) theo REQ-21.
 
-- AC-13.1: THE SYSTEM SHALL cho dùng toàn bộ S30 bằng bàn phím: Tab đi qua các nút theo thứ tự hiển thị, Enter hoặc Space chọn nút có tiêu điểm, và phím 1, 2, 3 chọn phương án thứ nhất, thứ hai, thứ ba đang hiển thị khi phương án đó còn chọn được — kể cả ở lượt chọn việc và lượt hỏi thêm.
-- AC-13.2: THE SYSTEM SHALL đánh dấu mọi chữ Hán là tiếng Trung giản thể và mọi pinyin là phiên âm tiếng Trung để trình đọc màn hình đọc đúng ngôn ngữ, và cho mỗi phương án tên đọc được gồm "Phương án {k}", tên việc (ở lượt chọn việc và lượt hỏi thêm — AC-26.1, AC-26.2), chữ Hán, pinyin và nghĩa của phương án (khi đang hiển thị), "Đã hoàn thành" khi nhánh của phương án đã hoàn thành (AC-3.5), và "Đúng" hoặc "Chưa đúng" khi phương án của một lượt trong nhánh đã được chọn.
-- AC-13.3: THE SYSTEM SHALL thông báo cho trình đọc màn hình mỗi câu mới của nhân vật kia kèm tên vai — kể cả khi nhân vật kia đổi người —, kết quả "Đúng" hoặc "Chưa đúng" kèm gợi ý, dòng "Đã xong tình huống {tên tình huống} · {k} lỗi" (AC-25.3) và việc câu cuối của lần ghé đã hiển thị, mà không đọc lại các câu cũ.
+- AC-13.1: THE SYSTEM SHALL cho dùng toàn bộ S29 và S30 bằng bàn phím: Tab đi qua các nút theo thứ tự hiển thị, Enter hoặc Space chọn nút có tiêu điểm, và trên S30 phím 1, 2, 3 chọn phương án thứ nhất, thứ hai, thứ ba đang hiển thị khi phương án đó còn chọn được.
+- AC-13.2: THE SYSTEM SHALL đánh dấu mọi chữ Hán là tiếng Trung giản thể và mọi pinyin là phiên âm tiếng Trung để trình đọc màn hình đọc đúng ngôn ngữ, và cho mỗi phương án tên đọc được gồm "Phương án {k}", chữ Hán, pinyin và nghĩa của phương án (khi đang hiển thị), cùng "Đúng" hoặc "Chưa đúng" khi phương án đã được chọn.
+- AC-13.3: THE SYSTEM SHALL thông báo cho trình đọc màn hình mỗi câu mới của nhân vật kia kèm tên vai, kết quả "Đúng" hoặc "Chưa đúng" kèm gợi ý, và việc câu cuối của tình huống đã hiển thị, mà không đọc lại các câu cũ.
 - AC-13.4: WHEN tới một lượt của HV, HV chọn một phương án sai hoặc phần "Tổng kết" mở THE SYSTEM SHALL đặt tiêu điểm bàn phím vào phương án đầu tiên còn chọn được của lượt, hoặc vào tiêu đề "Tổng kết" khi "Tổng kết" mở.
-- AC-13.5: WHEN hộp "Rời cuộc hội thoại?" mở THE SYSTEM SHALL đặt tiêu điểm vào tiêu đề hộp, giữ tiêu điểm trong hộp cho tới khi hộp đóng, cho phím Esc làm như nút "Ở lại", và khi hộp đóng bằng "Ở lại" hay Esc đưa tiêu điểm về nút "Quay lại".
-- AC-13.6: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S30 không có hoạt ảnh (bong bóng xuất hiện, nhân vật, việc đổi nhân vật kia, dấu "Đúng" / "Chưa đúng", cuộn có hiệu ứng trượt), với mọi chức năng vẫn dùng được.
+- AC-13.5: WHEN hộp "Rời tình huống?" mở THE SYSTEM SHALL đặt tiêu điểm vào tiêu đề hộp, giữ tiêu điểm trong hộp cho tới khi hộp đóng, cho phím Esc làm như nút "Ở lại", và khi hộp đóng bằng "Ở lại" hay Esc đưa tiêu điểm về nút "Quay lại".
+- AC-13.6: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S29 và S30 không có hoạt ảnh (bong bóng xuất hiện, nhân vật, dấu "Đúng" / "Chưa đúng", cuộn có hiệu ứng trượt), với mọi chức năng vẫn dùng được.
 
-### REQ-14: Restaurant story entrance and leaving — Vào và rời câu chuyện Nhà hàng (S31)
+### REQ-14: Story entrance and leaving — Vào và rời câu chuyện 3D của chủ đề (S31)
 
-<!-- Story: US-9, US-10 · Priority: P1 · Screens: S31, S26, S29, S30 -->
+<!-- Story: US-9, US-10, US-15, US-16 · Priority: P1 · Screens: S31, S26, S29, S30 · Sửa 2026-11-29 (V26-60, V26-61): AC-14.1 – AC-14.4 cho mọi chủ đề đã chuyển, nhãn "Hôm nay {k}/{n}"; mới AC-14.7 — lần đi chỉ sống trong một ngày -->
 
-- AC-14.1: THE SYSTEM SHALL hiển thị cho chủ đề "Nhà hàng" — ở tên lơ lửng của công trình trên S26, mục của danh sách tương đương và thẻ của bản 2D — nhãn trạng thái câu chuyện của HV thay cho "{x}/3": "Đã hoàn thành" khi HV đã từng hoàn thành câu chuyện (AC-19.5), nếu chưa thì "Đang học {k}/5" khi lần đi hiện tại của HV có k ≥ 1 chặng đã xong (AC-19.2), còn lại "Chưa học".
-- AC-14.2: IF HV mở S29 của chủ đề "Nhà hàng" hoặc S30 của một trong 3 tình huống 1.1 – 1.3 (§7), kể cả qua đường dẫn trực tiếp THEN THE SYSTEM SHALL mở S31 thay cho màn hình đó, theo AC-14.3 hoặc AC-14.4.
-- AC-14.3: WHEN S31 mở khi HV không có lần đi nào đang dở THE SYSTEM SHALL bắt đầu một lần đi mới từ chặng 1 — nhân vật của HV và bạn đi cùng đứng ngay trong cửa vào, phục vụ đứng ở cửa vào, đầu bếp sau quầy bếp, thu ngân sau quầy thu ngân —, hiển thị dấu chỉ và bảng dưới của chặng 1 (AC-16.1), kèm dòng "Đã hoàn thành · Lần tốt nhất: {b} lỗi" khi HV đã từng hoàn thành câu chuyện.
-- AC-14.4: WHEN S31 mở khi HV có một lần đi đang dở THE SYSTEM SHALL tiếp tục lần đi đó ở đầu chặng đầu tiên chưa xong — nhân vật của HV ở điểm gặp của chặng đã xong gần nhất, mọi nhân vật và đồ vật như lúc đoạn nối sau chặng đó kết thúc (§7) —, hiển thị dòng "Tiếp tục từ chặng {s}/5: {tên chặng}" cùng dấu chỉ và bảng dưới của chặng đó (AC-16.1), và đưa mọi bối cảnh, câu và câu nối của các chặng đã xong vào "Lịch sử hội thoại" (AC-17.4).
+> V26-61: REQ-14 – REQ-21 áp dụng cho câu chuyện 3D của mọi chủ đề đã chuyển (REQ-27) — Nhà hàng (5 chặng) và mỗi chủ đề
+> 2 – 8 khi được chuyển (3 chặng); {n} là số chặng của câu chuyện; nơi chốn, nhân vật, điểm gặp, chặng và đoạn nối theo các
+> bảng của §7. Câu chữ có tên riêng của Nhà hàng trong các AC dưới là ví dụ của chủ đề 1.
+
+- AC-14.1: THE SYSTEM SHALL hiển thị cho mỗi chủ đề đã chuyển sang câu chuyện 3D — ở tên lơ lửng của công trình trên S26 (cả "Sân bay" và "Ga tàu" với chủ đề 8), mục của danh sách tương đương và thẻ của bản 2D — nhãn "Hôm nay {k}/{n}", n là số chặng của câu chuyện (Nhà hàng 5, chủ đề 2 – 8 là 3) và k là số chặng khác nhau HV đã học xong trong ngày theo giờ Việt Nam (AC-19.7), kể cả "Hôm nay 0/{n}".
+- AC-14.2: IF HV mở S29 của một chủ đề đã chuyển sang câu chuyện 3D hoặc S30 của một tình huống của chủ đề đó (ví dụ tình huống 1.1 – 1.3 của Nhà hàng, hay 2.1 – 2.3 khi Khách sạn đã chuyển), kể cả qua đường dẫn cũ, dấu trang hay đường dẫn trực tiếp THEN THE SYSTEM SHALL mở S31 của chủ đề đó thay cho màn hình đó theo AC-14.3, AC-14.4 hoặc AC-14.7, không bắt đầu thẳng vào chặng của tình huống đó.
+- AC-14.3: WHEN S31 của một chủ đề mở khi HV không có lần đi nào đang dở của câu chuyện đó bắt đầu trong ngày hôm nay theo giờ Việt Nam THE SYSTEM SHALL bắt đầu một lần đi mới từ chặng 1 — nhân vật của HV (và bạn đi cùng, khi chủ đề có — §7) đứng ở điểm xuất phát của nơi chốn, mỗi nhân vật kia ở chỗ đầu lần đi của nó (§7) —, hiển thị dấu chỉ và bảng dưới của chặng 1 (AC-16.1), kèm dòng "Đã hoàn thành · Lần tốt nhất: {b} lỗi" khi HV đã từng hoàn thành câu chuyện đó.
+- AC-14.4: WHEN S31 của một chủ đề mở khi HV có một lần đi đang dở của câu chuyện đó bắt đầu trong ngày hôm nay theo giờ Việt Nam THE SYSTEM SHALL tiếp tục lần đi đó ở đầu chặng đầu tiên chưa xong — nhân vật của HV ở điểm gặp của chặng đã xong gần nhất, mọi nhân vật và đồ vật như lúc đoạn nối sau chặng đó kết thúc (§7) —, hiển thị dòng "Tiếp tục từ chặng {s}/{n}: {tên chặng}" cùng dấu chỉ và bảng dưới của chặng đó (AC-16.1), và đưa mọi bối cảnh, câu và câu nối của các chặng đã xong vào "Lịch sử hội thoại" (AC-17.4).
 - AC-14.5: WHEN HV chọn "Quay lại" trên S31 (kể cả khi S31 được mở qua đường dẫn trực tiếp), hoặc dùng thao tác quay lại của trình duyệt / điện thoại khi S31 được mở từ S26, mà chưa trả lời đúng lượt nào của một chặng đang học THE SYSTEM SHALL mở S26 theo AC-2.5 ngay, không hỏi.
 - AC-14.6: WHEN HV chọn "Quay lại" trên S31 khi đã trả lời đúng ít nhất một lượt của chặng đang học và câu cuối của chặng đó chưa hiển thị THE SYSTEM SHALL hiển thị hộp "Rời câu chuyện?" với dòng "Phần đang học của chặng này sẽ không được lưu. Các chặng đã xong vẫn được giữ." và hai nút "Ở lại", "Rời đi", và chỉ mở S26 (AC-2.5) khi HV chọn "Rời đi".
+- AC-14.7: IF S31 của một chủ đề mở khi lần đi đang dở của HV với câu chuyện đó bắt đầu ở một ngày trước theo giờ Việt Nam THEN THE SYSTEM SHALL không tiếp tục lần đi đó mà bắt đầu một lần đi mới từ chặng 1 theo AC-14.3, không tính các chặng của lần đi cũ vào "Hôm nay {k}/{n}" của ngày mới, và giữ nguyên trạng thái "Đã hoàn thành" và "Lần tốt nhất" (nếu có) của HV với câu chuyện đó.
 
-### REQ-15: 3D restaurant interior — Phòng ăn 3D và các nhân vật (S31)
+### REQ-15: 3D place and characters — Nơi chốn 3D và các nhân vật của câu chuyện (S31)
 
-<!-- Story: US-9 · Priority: P1 · Screens: S31, S10 (011) -->
+<!-- Story: US-9, US-15 · Priority: P1 · Screens: S31, S10 (011) · Sửa 2026-11-29 (V26-61 và quyết định hình ảnh S31 2026-11-27 – 11-29): AC-15.1 – AC-15.5 cho mọi chủ đề, vùng cảnh lấp đầy cửa sổ, phòng ăn 18 × 10 mét; mới AC-15.7 — khung cảnh trang trí quanh nơi chốn -->
 
-- AC-15.1: THE SYSTEM SHALL hiển thị trên thanh trên của S31 nút "Quay lại", tên "Nhà hàng · 餐厅 cāntīng", tiến độ "Chặng {s}/5" — s là số thứ tự của chặng đang học hoặc của chặng kế tiếp chưa xong, 5 khi mọi chặng của lần đi đã xong — cùng hai nút "Lịch sử hội thoại" (AC-17.4) và "Tùy chọn" (AC-18.3), với vùng cảnh nhà hàng ở giữa và bảng dưới (REQ-18) ở cạnh dưới, cả hai trải hết chiều rộng cửa sổ.
-- AC-15.2: WHILE S31 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trong vùng cảnh một phòng ăn 3D theo mục "Phòng ăn" của §7 — cửa vào ở tường trước, quầy thu ngân cạnh cửa vào, ít nhất 6 bàn có ghế trong đó có bàn của bạn, quầy bếp dọc tường sau với gian bếp mở phía sau, đèn lồng và bảng thực đơn chữ Hán —, cùng bố cục cho mọi HV và mọi workspace.
-- AC-15.3: WHILE S31 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trong phòng nhân vật chibi 3D của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) có vòng đánh dấu dưới chân và nhãn "Bạn", cùng bạn đi cùng, phục vụ, đầu bếp, thu ngân và ít nhất 2 khách khác theo bảng "Nhân vật trong nhà hàng" (§7), trong đó phục vụ, đầu bếp và thu ngân có hình dáng cố định nhận ra được theo vai và tên lơ lửng "{vai} · {chữ Hán} {pinyin}".
-- AC-15.4: THE SYSTEM SHALL cho bạn đi cùng — không nói, không chọn được — luôn đi theo nhân vật của HV ở khoảng cách không quá 1,5 mét (§7) và ngồi cùng bàn của bạn, và cho các khách khác ngồi ăn ở bàn của họ, không chọn được.
-- AC-15.5: THE SYSTEM SHALL tự điều khiển góc nhìn của vùng cảnh và không cho kéo, xoay hay phóng to thu nhỏ bằng tay: từ 1024 px giữ toàn bộ phòng trong vùng cảnh; hẹp hơn 1024 px đi theo nhân vật của HV và, trong một chặng, giữ trọn trong vùng cảnh cả nhân vật của HV, người đang nói và bong bóng của câu mới nhất.
+- AC-15.1: THE SYSTEM SHALL hiển thị trên thanh trên của S31 nút "Quay lại", tên "{tên chủ đề} · {tên tiếng Trung} {pinyin}" (ví dụ "Nhà hàng · 餐厅 cāntīng", "Khách sạn · 酒店 jiǔdiàn"), tiến độ "Chặng {s}/{n}" — s là số thứ tự của chặng đang học hoặc của chặng kế tiếp chưa xong, n khi mọi chặng của lần đi đã xong — cùng hai nút "Lịch sử hội thoại" (AC-17.4) và "Tùy chọn" (AC-18.3), với vùng cảnh lấp đầy toàn bộ phần cửa sổ giữa thanh trên và bảng dưới (REQ-18), cả hai trải hết chiều rộng cửa sổ.
+- AC-15.2: WHILE S31 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trong vùng cảnh nơi chốn 3D của chủ đề với đủ mọi đặc điểm tối thiểu của dòng của chủ đề đó trong bảng "Nơi chốn 3D của chủ đề" (§7) — với Nhà hàng là phòng ăn 18 × 10 mét: cửa vào ở tường trước, quầy thu ngân cạnh cửa vào, ít nhất 6 bàn có ghế trong đó có bàn của bạn, quầy bếp dọc tường sau với gian bếp mở phía sau, đèn lồng và bảng thực đơn chữ Hán —, cùng bố cục cho mọi HV và mọi workspace.
+- AC-15.3: WHILE S31 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trong nơi chốn nhân vật chibi 3D của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) có vòng đánh dấu dưới chân và nhãn "Bạn", cùng mọi nhân vật của chủ đề trong bảng "Nhân vật của câu chuyện" (§7) — mọi nhân vật nói với HV, bạn đi cùng khi chủ đề có, và ít nhất 2 người khác không nói —, trong đó mỗi nhân vật nói với HV có hình dáng cố định nhận ra được theo vai và tên lơ lửng "{vai} · {chữ Hán} {pinyin}" (ví dụ "Lễ tân · 前台 qiántái").
+- AC-15.4: THE SYSTEM SHALL cho bạn đi cùng — chỉ ở chủ đề có bạn đi cùng theo §7 (Nhà hàng), không nói, không chọn được — luôn đi theo nhân vật của HV ở khoảng cách không quá 1,5 mét và ngồi cùng bàn của bạn, và cho những người khác không nói ở yên chỗ của họ (ngồi ăn, ngồi chờ, xếp hàng…), không chọn được.
+- AC-15.5: THE SYSTEM SHALL tự điều khiển góc nhìn của vùng cảnh và không cho kéo, xoay hay phóng to thu nhỏ bằng tay: từ 1024 px giữ toàn bộ nơi chốn — mọi điểm gặp và mọi nhân vật nói với HV — trong vùng cảnh; hẹp hơn 1024 px hiển thị nơi chốn với ít nhất 40 px cho mỗi mét, đi theo nhân vật của HV và, trong một chặng, giữ trọn trong vùng cảnh cả nhân vật của HV, người đang nói và bong bóng của câu mới nhất; và ở mọi chiều rộng luôn lấp kín vùng cảnh bằng nơi chốn và khung cảnh xung quanh nó (AC-15.7), không để lộ khoảng trống hay nền trơn ở mép vùng cảnh.
 - AC-15.6: IF không tải được nhân vật đã lưu của HV THEN THE SYSTEM SHALL vẫn mở S31 với nhân vật mặc định của 011 làm nhân vật của HV và giữ mọi chức năng của S31.
+- AC-15.7: THE SYSTEM SHALL vẽ quanh nơi chốn 3D khung cảnh trang trí của dòng của chủ đề trong bảng "Nơi chốn 3D của chủ đề" (§7) — với Nhà hàng: vỉa hè bên trái có cây trồng trong bồn, ghế dài, biển hiệu và đèn đường; bên phải một trạm xe buýt có làn dừng xe, mái chờ có ghế, biển dừng xe và đúng một người đang đứng chờ cạnh mái chờ —, trong đó khung cảnh đó không đi được, không chọn được và đứng yên khi thiết bị yêu cầu giảm chuyển động (AC-21.4).
 
 ### REQ-16: Walking to the characters — Đi tới nhân vật (S31)
 
-<!-- Story: US-9 · Priority: P1 · Screens: S31 -->
+<!-- Story: US-9, US-15 · Priority: P1 · Screens: S31 · Sửa 2026-11-29 (V26-61): AC-16.1, AC-16.4, AC-16.6 cho mọi chủ đề -->
 
-- AC-16.1: WHILE lần đi đang chờ HV bắt đầu một chặng THE SYSTEM SHALL hiển thị phía trên nhân vật của chặng đó (§7) một dấu chỉ có chữ "Nói chuyện" — khi nhân vật đó ở ngoài vùng cảnh, thêm một mũi tên ở mép vùng cảnh chỉ về phía nhân vật kèm tên vai —, và trong bảng dưới tiêu đề "Chặng {s}/5 · {tên chặng}" kèm tên tiếng Trung và pinyin của chặng, bối cảnh của chặng, dòng "Tiếp theo: nói chuyện với {vai} ở {điểm gặp}." và nút "Nói chuyện với {vai}".
+- AC-16.1: WHILE lần đi đang chờ HV bắt đầu một chặng THE SYSTEM SHALL hiển thị phía trên nhân vật của chặng đó (§7) một dấu chỉ có chữ "Nói chuyện" — khi nhân vật đó ở ngoài vùng cảnh, thêm một mũi tên ở mép vùng cảnh chỉ về phía nhân vật kèm tên vai —, và trong bảng dưới tiêu đề "Chặng {s}/{n} · {tên chặng}" kèm tên tiếng Trung và pinyin của chặng, bối cảnh của chặng, dòng "Tiếp theo: nói chuyện với {vai} ở {điểm gặp}." và nút "Nói chuyện với {vai}".
 - AC-16.2: WHEN HV chạm hoặc nhấp nhân vật có dấu chỉ mà không kéo quá 10 px, hoặc chọn "Nói chuyện với {vai}" THE SYSTEM SHALL bỏ dấu chỉ, hiển thị "Đang đi tới {vai}…" trong bảng dưới, cho nhân vật của HV đi tới điểm gặp của chặng (§7) theo AC-16.4 — hoặc không đi khi đã ở đó —, quay mặt về phía nhân vật đó và bắt đầu chặng ngay khi tới nơi.
 - AC-16.3: WHEN HV chạm hoặc nhấp một điểm của sàn đi được (§7) mà không kéo quá 10 px trong lúc không có chặng hay đoạn nối nào đang diễn ra THE SYSTEM SHALL hiển thị dấu đích tại đó, cho nhân vật của HV đi tới theo AC-16.4 rồi bỏ dấu đích — chạm một điểm không đi được thì đích là điểm đi được gần nhất như 019 AC-12.5, chạm đích mới trong lúc đang đi thì đi tiếp tới đích mới như 019 AC-12.8.
-- AC-16.4: THE SYSTEM SHALL cho nhân vật của HV đi bộ có hoạt ảnh bước đi và quay mặt theo hướng đi, chỉ trên sàn đi được, không xuyên qua tường, bàn, ghế, quầy hay nhân vật khác, theo lộ trình không dài quá 1,2 lần lộ trình ngắn nhất trên sàn đi được, với tốc độ không đổi sao cho đi từ điểm gặp Cửa vào tới điểm gặp Quầy bếp mất 2 – 5 giây.
+- AC-16.4: THE SYSTEM SHALL cho nhân vật của HV đi bộ có hoạt ảnh bước đi và quay mặt theo hướng đi, chỉ trên sàn đi được, không xuyên qua tường, bàn, ghế, quầy, kệ, xe hay nhân vật khác, theo lộ trình không dài quá 1,2 lần lộ trình ngắn nhất trên sàn đi được, với tốc độ không đổi sao cho đi từ điểm xuất phát của nơi chốn tới điểm gặp xa nó nhất (§7 — với Nhà hàng: từ điểm gặp Cửa vào tới điểm gặp Quầy bếp) mất 2 – 5 giây.
 - AC-16.5: IF HV chạm hoặc nhấp một nhân vật không có dấu chỉ trong lúc lần đi đang chờ HV bắt đầu một chặng THEN THE SYSTEM SHALL không di chuyển nhân vật của HV và hiển thị trong bảng dưới dòng "Bây giờ hãy nói chuyện với {vai}." với vai của nhân vật có dấu chỉ.
-- AC-16.6: WHILE một chặng hay một đoạn nối đang diễn ra THE SYSTEM SHALL bỏ qua mọi lần chạm vào sàn và vào nhân vật, và chỉ di chuyển nhân vật của HV, bạn đi cùng và các nhân vật kia theo chuyển động của kịch bản (§7), mỗi chuyển động không quá 8 giây.
+- AC-16.6: WHILE một chặng hay một đoạn nối đang diễn ra THE SYSTEM SHALL bỏ qua mọi lần chạm vào sàn và vào nhân vật, và chỉ di chuyển nhân vật của HV, bạn đi cùng (khi có) và các nhân vật kia theo chuyển động của kịch bản (§7), mỗi chuyển động không quá 8 giây.
 
 ### REQ-17: Speech bubbles and dialogue history — Bong bóng chat và "Lịch sử hội thoại" (S31)
 
-<!-- Story: US-9 · Priority: P1 · Screens: S31 -->
+<!-- Story: US-9, US-15 · Priority: P1 · Screens: S31 · V26-61: áp dụng cho mọi chủ đề đã chuyển, không đổi câu chữ -->
 
 - AC-17.1: WHEN một câu của câu chuyện hay một câu nối xuất hiện THE SYSTEM SHALL hiển thị câu đó trong một bong bóng ngay phía trên đầu người nói — nhân vật kia, hoặc nhân vật của HV với câu HV vừa chọn đúng — có đuôi chỉ về người nói, gồm tên vai của người nói ("Bạn" với HV), chữ Hán, pinyin và nghĩa tiếng Việt theo công tắc của REQ-7, các nút "Nghe" và "Nghe chậm" (AC-8.1) và, khi "Nghĩa" tắt, nút "Xem nghĩa" (AC-7.3).
 - AC-17.2: THE SYSTEM SHALL chỉ hiển thị mỗi lúc một bong bóng — của câu mới nhất — và giữ nó cho tới khi câu kế tiếp xuất hiện, nhân vật của HV bắt đầu đi hoặc "Tổng kết" mở, không bao giờ tự bỏ nó theo thời gian.
@@ -534,43 +600,46 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
 
 ### REQ-18: Bottom panel, options and "Tùy chọn" — Bảng dưới, phương án và "Tùy chọn" (S31)
 
-<!-- Story: US-9, US-10 · Priority: P1 · Screens: S31 -->
+<!-- Story: US-9, US-10, US-15 · Priority: P1 · Screens: S31 · Sửa 2026-11-29 (quyết định hình ảnh S31 của chủ dự án): AC-18.1 — bảng dưới cao cố định; mới AC-18.6 — khung gợi ý nổi trên vùng cảnh -->
 
-- AC-18.1: WHEN tới một lượt của HV trên S31 THE SYSTEM SHALL hiển thị trong bảng dưới "Lượt {i}/{n}" (n là số lượt của chặng, i như AC-4.1 trong chặng), lời nhắc của lượt (khi có), khung gợi ý khi cần (AC-6.2) và 3 phương án của lượt (AC-5.2) — trên một hàng khi cửa sổ rộng từ 1024 px, thành một cột khi hẹp hơn 1024 px.
+- AC-18.1: WHEN tới một lượt của HV trên S31 THE SYSTEM SHALL hiển thị trong bảng dưới "Lượt {i}/{n}" (n là số lượt của chặng, i như AC-4.1 trong chặng), lời nhắc của lượt (khi có) và 3 phương án của lượt (AC-5.2) — trên một hàng khi cửa sổ rộng từ 1024 px, thành một cột khi hẹp hơn 1024 px —, trong đó bảng dưới có chiều cao cố định — 212 px khi cửa sổ rộng từ 1024 px, 292 px khi hẹp hơn, và không quá 60 % chiều cao cửa sổ —, nội dung dài hơn cuộn bên trong bảng, và chiều cao đó không đổi khi HV chọn phương án hay khi khung gợi ý hiện.
 - AC-18.2: WHERE thiết bị có giọng đọc tiếng Trung Phổ thông THE SYSTEM SHALL có cạnh mỗi phương án của S31 một nút "Nghe" riêng, đọc chữ Hán của phương án ở tốc độ bình thường theo AC-8.1 và AC-8.2 mà không chọn phương án, không tính lỗi và không đổi trạng thái của lượt.
 - AC-18.3: WHEN HV chọn "Tùy chọn" trên S31 THE SYSTEM SHALL mở một menu gồm các công tắc "Pinyin", "Nghĩa" (REQ-7) và "Tự động đọc" (AC-8.3, chỉ khi thiết bị có giọng đọc tiếng Trung Phổ thông) cùng mục "Bắt đầu lại từ đầu", và đóng menu khi HV chọn bên ngoài menu hoặc nhấn Esc.
 - AC-18.4: WHEN HV chọn "Bắt đầu lại từ đầu" khi lần đi hiện tại có ít nhất một chặng đã xong hoặc đã có lượt được trả lời đúng trong chặng đang học THE SYSTEM SHALL hiển thị hộp "Bắt đầu lại từ đầu?" với dòng "Các chặng đã học trong lần này sẽ không được tính nữa." và hai nút "Bắt đầu lại", "Hủy", và chỉ bắt đầu lại khi HV chọn "Bắt đầu lại".
 - AC-18.5: WHEN HV chọn "Bắt đầu lại" trong hộp "Bắt đầu lại từ đầu?", hoặc chọn "Bắt đầu lại từ đầu" khi lần đi chưa có chặng nào xong và chưa có lượt nào được trả lời đúng THE SYSTEM SHALL bỏ lần đi hiện tại cùng các chặng đã xong của nó, bắt đầu một lần đi mới theo AC-14.3 và giữ nguyên trạng thái "Đã hoàn thành" và "Lần tốt nhất" (nếu có) của HV.
+- AC-18.6: WHEN khung gợi ý (AC-6.2, AC-6.3) hiện trên S31 THE SYSTEM SHALL hiển thị nó nổi trên vùng cảnh, ngay phía trên bảng dưới, không che thanh trên hay các phương án trong bảng dưới, và không làm vùng cảnh hay bảng dưới đổi kích thước.
 
-### REQ-19: Continuous story and checkpoint — Câu chuyện liên tục và lưu chỗ đã dừng (S31)
+### REQ-19: Continuous story, checkpoint and today's count — Câu chuyện liên tục, lưu chỗ đã dừng và số chặng hôm nay (S31)
 
-<!-- Story: US-10 · Priority: P1 · Screens: S31, S26 -->
+<!-- Story: US-10, US-15, US-16 · Priority: P1 · Screens: S31, S26 · Sửa 2026-11-29 (V26-60, V26-61): AC-19.1 – AC-19.5 cho mọi chủ đề đã chuyển; mới AC-19.7, AC-19.8 — đếm chặng theo ngày, chặng của lần đi ngày trước -->
 
-- AC-19.1: THE SYSTEM SHALL trình bày chủ đề Nhà hàng trên S31 là một câu chuyện liên tục gồm đúng 5 chặng theo thứ tự của bảng "Câu chuyện Nhà hàng" (§7), có đoạn nối của bảng "Đoạn nối" (§7) chạy ngay sau câu cuối của mỗi chặng 1 – 4, và chỉ cho bắt đầu một chặng khi mọi chặng trước nó của lần đi đã xong.
-- AC-19.2: WHEN câu cuối của một chặng hiển thị THE SYSTEM SHALL ghi nhận cho HV chặng đó đã xong trong lần đi hiện tại cùng số lỗi của chặng, hiển thị trong bảng dưới "Đã xong chặng {s}/5: {tên chặng}", rồi — với chặng 1 – 4 — chạy đoạn nối kế tiếp và chờ HV bắt đầu chặng sau (AC-16.1).
-- AC-19.3: IF HV rời S31 — bằng "Quay lại", "Rời đi", thao tác quay lại, tải lại, đóng ứng dụng hay đăng xuất — khi một chặng đã bắt đầu mà câu cuối của nó chưa hiển thị THEN THE SYSTEM SHALL giữ mọi chặng đã xong của lần đi, không ghi nhận gì về chặng đang dở kể cả lỗi của nó, và cho lần mở S31 kế tiếp tiếp tục theo AC-14.4 từ câu đầu tiên của chặng đó.
-- AC-19.4: THE SYSTEM SHALL hiển thị cùng một tiến độ câu chuyện của HV — lần đi đang dở và các chặng đã xong của nó, trạng thái, "Lần tốt nhất" và nhãn của AC-14.1 — trên mọi thiết bị của HV từ lần mở hoặc tải lại kế tiếp của S26 hay S31.
-- AC-19.5: WHEN câu cuối của chặng 5 hiển thị THE SYSTEM SHALL ghi nhận câu chuyện "Đã hoàn thành" cùng số lỗi của lần đi (tổng số lỗi của 5 chặng), đặt "Lần tốt nhất" bằng số lỗi nhỏ nhất của mọi lần đi đã hoàn thành, kết thúc lần đi, hiển thị nút "Xem tổng kết" trong bảng dưới, và không bao giờ đưa câu chuyện đã hoàn thành về "Chưa học" hay "Đang học".
+- AC-19.1: THE SYSTEM SHALL trình bày mỗi chủ đề đã chuyển trên S31 là một câu chuyện liên tục gồm đúng n chặng theo thứ tự của bảng câu chuyện của chủ đề đó — "Câu chuyện Nhà hàng" (5 chặng) hoặc "Câu chuyện của chủ đề 2 – 8" (3 chặng) (§7) —, có đoạn nối của bảng tương ứng (§7) chạy ngay sau câu cuối của mỗi chặng trừ chặng cuối, và chỉ cho bắt đầu một chặng khi mọi chặng trước nó của lần đi đã xong.
+- AC-19.2: WHEN câu cuối của một chặng hiển thị THE SYSTEM SHALL ghi nhận cho HV chặng đó đã xong trong lần đi hiện tại cùng số lỗi của chặng, hiển thị trong bảng dưới "Đã xong chặng {s}/{n}: {tên chặng}", rồi — với mọi chặng trừ chặng cuối — chạy đoạn nối kế tiếp và chờ HV bắt đầu chặng sau (AC-16.1).
+- AC-19.3: IF HV rời S31 — bằng "Quay lại", "Rời đi", thao tác quay lại, tải lại, đóng ứng dụng hay đăng xuất — khi một chặng đã bắt đầu mà câu cuối của nó chưa hiển thị THEN THE SYSTEM SHALL giữ mọi chặng đã xong của lần đi, không ghi nhận gì về chặng đang dở kể cả lỗi của nó, và cho lần mở S31 kế tiếp trong cùng ngày theo giờ Việt Nam tiếp tục theo AC-14.4 từ câu đầu tiên của chặng đó (từ ngày sau: AC-14.7).
+- AC-19.4: THE SYSTEM SHALL hiển thị cùng một tiến độ câu chuyện của HV — lần đi đang dở và các chặng đã xong của nó, trạng thái "Đã hoàn thành", "Lần tốt nhất" và nhãn "Hôm nay {k}/{n}" của AC-14.1 — trên mọi thiết bị của HV từ lần mở hoặc tải lại kế tiếp của S26 hay S31.
+- AC-19.5: WHEN câu cuối của chặng cuối của câu chuyện (chặng n) hiển thị THE SYSTEM SHALL ghi nhận câu chuyện "Đã hoàn thành" cùng số lỗi của lần đi (tổng số lỗi của n chặng), đặt "Lần tốt nhất" bằng số lỗi nhỏ nhất của mọi lần đi đã hoàn thành của câu chuyện đó, kết thúc lần đi, hiển thị nút "Xem tổng kết" trong bảng dưới, và không bao giờ bỏ trạng thái "Đã hoàn thành" hay "Lần tốt nhất" của một câu chuyện đã hoàn thành.
 - AC-19.6: IF không lưu được một chặng đã xong hay một lần hoàn thành câu chuyện THEN THE SYSTEM SHALL vẫn cho HV học tiếp và xem "Tổng kết", hiển thị "Chưa lưu được tiến độ. Đang thử lại…", tự thử lại trong lúc S31 còn mở và bỏ dòng đó ngay khi lưu được.
+- AC-19.7: WHEN một chặng được ghi nhận đã xong (AC-19.2) THE SYSTEM SHALL tính chặng đó vào k của "Hôm nay {k}/{n}" (AC-14.1) cho ngày theo giờ Việt Nam của lần ghi nhận — mỗi chặng nhiều nhất một lần mỗi ngày, dù được học lại trong một lần đi mới sau "Bắt đầu lại từ đầu" hay "Học lại" hoặc trên thiết bị khác —, và đặt k về 0 lúc 00:00:00 giờ Việt Nam theo thời gian của hệ thống mà không đổi trạng thái "Đã hoàn thành" hay "Lần tốt nhất".
+- AC-19.8: IF hệ thống nhận việc xong một chặng của một lần đi bắt đầu ở một ngày trước theo giờ Việt Nam (ví dụ S31 để mở qua 00:00) THEN THE SYSTEM SHALL không ghi nhận chặng đó, không tính nó vào "Hôm nay {k}/{n}" hay vào nhiệm vụ hằng ngày (023), và hiển thị S31 với một lần đi mới từ chặng 1 theo AC-14.3.
 
 ### REQ-20: Story summary — Tổng kết câu chuyện (S31)
 
-<!-- Story: US-10 · Priority: P1 · Screens: S31, S26 -->
+<!-- Story: US-10, US-15 · Priority: P1 · Screens: S31, S26 · Sửa 2026-11-29 (V26-61): AC-20.1, AC-20.3 cho mọi chủ đề -->
 
-- AC-20.1: WHEN HV chọn "Xem tổng kết" trên S31 THE SYSTEM SHALL hiển thị phần "Tổng kết" phủ vùng cảnh và bảng dưới, gồm dòng "Bạn đã hoàn thành câu chuyện Nhà hàng!", "Số lỗi lần này: {k}", "Lần tốt nhất: {b} lỗi" tính cả lần đi này, và cho mỗi chặng một dòng "Chặng {s} · {tên chặng}: {k} lỗi".
+- AC-20.1: WHEN HV chọn "Xem tổng kết" trên S31 THE SYSTEM SHALL hiển thị phần "Tổng kết" phủ vùng cảnh và bảng dưới, gồm dòng "Bạn đã hoàn thành câu chuyện {tên chủ đề}!" (ví dụ "Bạn đã hoàn thành câu chuyện Nhà hàng!"), "Số lỗi lần này: {k}", "Lần tốt nhất: {b} lỗi" tính cả lần đi này, và cho mỗi chặng một dòng "Chặng {s} · {tên chặng}: {k} lỗi".
 - AC-20.2: THE SYSTEM SHALL hiển thị trong "Tổng kết" của S31 mục "Câu mẫu" chia theo chặng — mỗi phần có tiêu đề "Chặng {s} · {tên chặng}" — gồm, theo thứ tự câu chuyện, câu trả lời đúng của mọi lượt của HV, mỗi câu kèm câu của nhân vật kia đứng ngay trước nó trong chặng (nếu có) với tên vai, trong đó mọi câu đều có chữ Hán, pinyin và nghĩa tiếng Việt không phụ thuộc công tắc của REQ-7.
-- AC-20.3: THE SYSTEM SHALL hiển thị trong "Tổng kết" của S31 mục "Từ mới" chia theo chặng như AC-20.2, mỗi chặng gồm từ mới của chặng đó theo thứ tự của §7 — chặng 1 là 10 từ của kịch bản tham chiếu —, mỗi từ có chữ Hán, pinyin và nghĩa tiếng Việt, và khi thiết bị có giọng đọc tiếng Trung Phổ thông thì có nút "Nghe" ở mỗi câu của "Câu mẫu" và mỗi từ của "Từ mới" như AC-9.4.
+- AC-20.3: THE SYSTEM SHALL hiển thị trong "Tổng kết" của S31 mục "Từ mới" chia theo chặng như AC-20.2, mỗi chặng gồm từ mới của chặng đó theo thứ tự của §7 — chặng 1 của Nhà hàng là 10 từ của kịch bản tham chiếu, mỗi chặng của chủ đề 2 – 8 là 5 – 10 từ của tình huống của chặng đó (AC-11.11) —, mỗi từ có chữ Hán, pinyin và nghĩa tiếng Việt, và khi thiết bị có giọng đọc tiếng Trung Phổ thông thì có nút "Nghe" ở mỗi câu của "Câu mẫu" và mỗi từ của "Từ mới" như AC-9.4.
 - AC-20.4: THE SYSTEM SHALL hiển thị trong "Tổng kết" của S31 nút "Học lại" (một lần đi mới theo AC-14.3, thứ tự phương án được xáo lại) và nút "Về bản đồ" (mở S26 theo AC-2.5).
 
-### REQ-21: Fallbacks and accessibility of the 3D restaurant — Bản 2D, bàn phím, trình đọc màn hình và giảm chuyển động (S31)
+### REQ-21: Fallbacks and accessibility of the 3D stories — Bản 2D, bàn phím, trình đọc màn hình và giảm chuyển động (S31)
 
-<!-- Story: US-11 · Priority: P2 (AC-21.1: P1) · Screens: S31 -->
+<!-- Story: US-11, US-15 · Priority: P2 (AC-21.1: P1) · Screens: S31 · Sửa 2026-11-29 (V26-61): AC-21.1 – AC-21.5 cho mọi chủ đề -->
 
-- AC-21.1: IF thiết bị không hiển thị được hình 3D, hoặc phòng 3D không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị S31 ở bản 2D — hình minh họa phòng ăn của chủ đề Nhà hàng (§7) với hình 2D tĩnh của nhân vật HV (như 019 AC-11.4), bạn đi cùng, phục vụ, đầu bếp và thu ngân ở chỗ của họ, bong bóng phía trên người nói và dòng "Thiết bị của bạn không hiển thị được nhà hàng 3D. Bạn vẫn học được đầy đủ." —, không có đi bộ hay chạm sàn, mỗi chặng bắt đầu bằng nút "Nói chuyện với {vai}" hoặc chạm nhân vật có dấu chỉ, mọi chức năng khác của S31 giữ nguyên, và khi chuyển sang bản 2D giữa chừng thì giữ nguyên chặng, lượt và các câu đã trả lời.
-- AC-21.2: THE SYSTEM SHALL cho đi trọn câu chuyện Nhà hàng chỉ bằng bàn phím — Tab đi qua các nút theo thứ tự hiển thị, Enter hoặc Space chọn nút có tiêu điểm, phím 1, 2, 3 chọn phương án như AC-13.1, Esc đóng "Lịch sử hội thoại", menu "Tùy chọn" và các hộp (như "Ở lại" hay "Hủy") —, với tiêu điểm vào phương án đầu tiên còn chọn được khi tới một lượt hoặc sau một lần chọn sai, vào nút "Nói chuyện với {vai}" khi một chặng xong, vào tiêu đề "Tổng kết" khi "Tổng kết" mở, được giữ trong hộp đang mở, và về nút đã mở hộp, menu hay bảng khi chúng đóng.
-- AC-21.3: THE SYSTEM SHALL thông báo cho trình đọc màn hình "Đang đi tới {vai}…", "Đã tới {điểm gặp}.", mỗi câu mới và câu nối kèm tên vai, kết quả "Đúng" hoặc "Chưa đúng" kèm gợi ý, và "Đã xong chặng {s}/5: {tên chặng}" mà không đọc lại câu cũ, cho vùng cảnh tên đọc được "Nhà hàng. Bạn đang ở {điểm}. Tiếp theo: {vai} ở {điểm gặp}." cập nhật theo trạng thái, đánh dấu ngôn ngữ như AC-13.2, và cho nút "Nghe" của mỗi phương án tên đọc được "Nghe phương án {k}".
-- AC-21.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S31 không có chuyển động liên tục (nhân vật đứng yên không có chuyển động chờ, đầu bếp không có động tác nấu, đèn lồng đứng yên), đặt nhân vật của HV ngay tại điểm đích không có hoạt ảnh bước đi, áp dụng ngay vị trí cuối của mọi chuyển động của kịch bản, cho bong bóng, dấu chỉ, bảng và hộp xuất hiện không có hoạt ảnh, đổi góc nhìn không có hiệu ứng trượt, và giữ mọi chức năng.
-- AC-21.5: IF phòng 3D của S31 chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục như AC-21.4 cho tới khi HV rời S31, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
+- AC-21.1: IF thiết bị không hiển thị được hình 3D, hoặc nơi chốn 3D không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị S31 ở bản 2D — hình minh họa nơi chốn của chủ đề (§7) với hình 2D tĩnh của nhân vật HV (như 019 AC-11.4), bạn đi cùng (khi có) và mọi nhân vật nói với HV ở chỗ của họ, bong bóng phía trên người nói và dòng "Thiết bị của bạn không hiển thị được {nơi chốn} 3D. Bạn vẫn học được đầy đủ." với {nơi chốn} theo bảng "Nơi chốn 3D của chủ đề" (Nhà hàng: "nhà hàng") —, không có đi bộ hay chạm sàn, mỗi chặng bắt đầu bằng nút "Nói chuyện với {vai}" hoặc chạm nhân vật có dấu chỉ, mọi chức năng khác của S31 giữ nguyên, và khi chuyển sang bản 2D giữa chừng thì giữ nguyên chặng, lượt và các câu đã trả lời.
+- AC-21.2: THE SYSTEM SHALL cho đi trọn câu chuyện của mọi chủ đề đã chuyển chỉ bằng bàn phím — Tab đi qua các nút theo thứ tự hiển thị, Enter hoặc Space chọn nút có tiêu điểm, phím 1, 2, 3 chọn phương án như AC-13.1, Esc đóng "Lịch sử hội thoại", menu "Tùy chọn" và các hộp (như "Ở lại" hay "Hủy") —, với tiêu điểm vào phương án đầu tiên còn chọn được khi tới một lượt hoặc sau một lần chọn sai, vào nút "Nói chuyện với {vai}" khi một chặng xong, vào tiêu đề "Tổng kết" khi "Tổng kết" mở, được giữ trong hộp đang mở, và về nút đã mở hộp, menu hay bảng khi chúng đóng.
+- AC-21.3: THE SYSTEM SHALL thông báo cho trình đọc màn hình "Đang đi tới {vai}…", "Đã tới {điểm gặp}.", mỗi câu mới và câu nối kèm tên vai, kết quả "Đúng" hoặc "Chưa đúng" kèm gợi ý, và "Đã xong chặng {s}/{n}: {tên chặng}" mà không đọc lại câu cũ, cho vùng cảnh tên đọc được "{tên chủ đề}. Bạn đang ở {điểm}. Tiếp theo: {vai} ở {điểm gặp}." cập nhật theo trạng thái, đánh dấu ngôn ngữ như AC-13.2, và cho nút "Nghe" của mỗi phương án tên đọc được "Nghe phương án {k}".
+- AC-21.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S31 không có chuyển động liên tục (nhân vật đứng yên không có chuyển động chờ, nhân viên không có động tác làm việc lặp lại như đầu bếp nấu, đèn lồng và khung cảnh xung quanh đứng yên), đặt nhân vật của HV ngay tại điểm đích không có hoạt ảnh bước đi, áp dụng ngay vị trí cuối của mọi chuyển động của kịch bản, cho bong bóng, dấu chỉ, bảng và hộp xuất hiện không có hoạt ảnh, đổi góc nhìn không có hiệu ứng trượt, và giữ mọi chức năng.
+- AC-21.5: IF nơi chốn 3D của S31 chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục như AC-21.4 cho tới khi HV rời S31, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
 
 ### REQ-22: Topic buildings that look like the real place — Diện mạo các công trình chủ đề (S26)
 
@@ -585,68 +654,192 @@ thị; nhãn "{x}/3" trên bản đồ là số nhánh (tình huống) đã hoà
 
 ### REQ-23: Outskirts, airport and train station — Ngoại ô, "Sân bay" và "Ga tàu" (S26)
 
-<!-- Story: US-13 · Priority: P1 · Screens: S26, S30 · Mới 2026-11-18 (V26-57) · Sửa 2026-11-26 (V26-58): AC-23.2, AC-23.8 — 3 máy bay đỗ đứng yên (chủ dự án); AC-23.5 — S30 thay S29 -->
+<!-- Story: US-13 · Priority: P1 · Screens: S26, S29, S31 · Mới 2026-11-18 (V26-57) · Sửa 2026-11-26 (V26-58): AC-23.2, AC-23.8 — 3 máy bay đỗ đứng yên (chủ dự án) · Sửa 2026-11-29 (V26-61): AC-23.5 — không mở S29, S30 hay S31 -->
 
 - AC-23.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị ở một phía của thị trấn, bên kia một dải rừng ngăn, vùng "Ngoại ô" của §7 — nối với lưới phố của thị trấn bằng đúng một con đường xuyên qua dải rừng ngăn ("Đường ra ngoại ô") —, với dải bìa rừng bao quanh toàn bộ bản đồ đã mở rộng ở cả bốn phía, ở cùng vị trí cho mọi HV và mọi workspace.
 - AC-23.2: THE SYSTEM SHALL hiển thị ở ngoại ô công trình #15 "Sân bay" với đủ mọi đặc điểm tối thiểu của dòng "Sân bay" trong bảng "Diện mạo công trình chủ đề" (§7) — đường băng có vạch và đèn mép, đường lăn, sân đỗ có đúng 3 máy bay chở khách đỗ đứng yên, đài kiểm soát, nhà ga hành khách có mặt kính và biển 机场, hàng rào thấp quanh khu bay —, trong đó cửa nhà ga hành khách quay ra sân trước nhà ga là cửa của công trình.
 - AC-23.3: THE SYSTEM SHALL hiển thị ở ngoại ô công trình #16 "Ga tàu" với đủ mọi đặc điểm tối thiểu của dòng "Ga tàu" trong bảng "Diện mạo công trình chủ đề" (§7) — nhà ga có đồng hồ lớn và biển 火车站, sân ga có mái che dọc ít nhất 2 đường ray đặt trên tà vẹt, một đoàn tàu đỗ ở sân ga, đèn tín hiệu, một chỗ chắn tàu nơi con đường cắt qua đường ray —, trong đó cửa nhà ga quay ra sân trước nhà ga là cửa của công trình, và điểm trước cửa của "Ga tàu" cách điểm trước cửa của "Sân bay" ít nhất 12 mét bản đồ.
 - AC-23.4: THE SYSTEM SHALL tính vào mặt đi được của 019 (019 §7) lòng đường và vỉa hè của "Đường ra ngoại ô", bãi cỏ của ngoại ô, sân trước nhà ga hành khách, sân trước nhà ga tàu và mặt đường ở chỗ chắn tàu, và tính là vật cản dải rừng ngăn (trừ con đường), đường băng, đường lăn, sân đỗ, đường ray (trừ chỗ chắn tàu), sân ga, mọi tòa nhà, máy bay, đoàn tàu, đèn tín hiệu và hàng rào, để nhân vật chỉ qua đường ray ở chỗ chắn tàu và không bao giờ đi lên đường băng, đường lăn hay sân đỗ.
-- AC-23.5: IF HV chạm hoặc nhấp (không kéo quá 10 px) đường băng, đường lăn, sân đỗ, đường ray hay dải rừng THEN THE SYSTEM SHALL đặt dấu đích tại điểm của mặt đi được gần điểm đã chạm nhất và cho nhân vật đi tới đó theo 019 AC-12.5, không mở S30.
+- AC-23.5: IF HV chạm hoặc nhấp (không kéo quá 10 px) đường băng, đường lăn, sân đỗ, đường ray hay dải rừng THEN THE SYSTEM SHALL đặt dấu đích tại điểm của mặt đi được gần điểm đã chạm nhất và cho nhân vật đi tới đó theo 019 AC-12.5, không mở S29, S30 hay S31.
 - AC-23.6: THE SYSTEM SHALL cho nhân vật đi ra ngoại ô ở đúng tốc độ đi trong thị trấn (019 AC-12.7, tính với các công trình trong thị trấn), theo lộ trình không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được, sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của "Sân bay" và tới điểm trước cửa của "Ga tàu" mỗi quãng mất từ 10 đến 15 giây.
 - AC-23.7: THE SYSTEM SHALL áp dụng các quy tắc kéo, phóng to và góc nhìn của 019 cho toàn bộ bản đồ đã mở rộng — kéo tới khi bất kỳ điểm nào bên trong mép bìa rừng, kể cả ngoại ô, tới giữa cửa sổ (019 AC-5.1); mức nhỏ nhất (0 %) giữ toàn bộ bản đồ đã mở rộng cùng một dải bìa rừng ở mỗi phía trọn trong cửa sổ và mức lớn nhất (100 %) như 019 AC-5.2; góc nhìn đi theo nhân vật trên cả lộ trình ra ngoại ô (019 AC-13.1) —, và giữ góc nhìn ban đầu của 019 (mức 50 %, nhân vật ở giữa cửa sổ).
 - AC-23.8: THE SYSTEM SHALL cho máy bay, đoàn tàu, đèn đường băng, đèn tín hiệu và thanh chắn tàu chỉ là vật trang trí không lên, lái hay điều khiển được, trong đó 3 máy bay luôn đứng yên ở chỗ đỗ trên sân đỗ, không lăn bánh, đoàn tàu đứng yên ở sân ga, thanh chắn tàu luôn mở cho con đường, đèn không nhấp nháy, và không vật trang trí nào chuyển động trên mặt đi được.
 
 ### REQ-24: "Chỉ đường" rows "Sân bay" and "Ga tàu" — Hai dòng "Sân bay", "Ga tàu" của menu "Chỉ đường" (S26)
 
-<!-- Story: US-7 · Priority: P2 · Screens: S26 · Mới 2026-11-18 (V26-57) · Sửa 2026-11-26 (V26-58): AC-24.2 — S30 thay S29 -->
+<!-- Story: US-7 · Priority: P2 · Screens: S26 · Mới 2026-11-18 (V26-57) · Sửa 2026-11-26 (V26-58), 2026-11-29 (V26-61): AC-24.2 — tới nơi không mở gì; lần chạm kế tiếp mở màn hình của AC-2.3 -->
 
 - AC-24.1: THE SYSTEM SHALL hiển thị trong menu "Chỉ đường" dòng thứ 8 có tên ngắn "Sân bay" với biểu tượng 3D vẽ từ bản đồ cho thấy nhà ga hành khách cùng một đoạn đường băng hoặc sân đỗ có máy bay, và dòng thứ 9 có tên ngắn "Ga tàu" với biểu tượng 3D cho thấy nhà ga tàu cùng sân ga có đoàn tàu, theo đúng quy tắc của 019 AC-14.7 và AC-14.8.
-- AC-24.2: WHEN HV chọn dòng "Sân bay" hoặc "Ga tàu" trong menu "Chỉ đường" THE SYSTEM SHALL đóng menu, đặt dấu đích tại điểm trước cửa của công trình đó, làm nổi bật công trình trong lúc nhân vật đi tới như điểm đến loại công trình "Cửa hàng" của 019 (019 AC-15.1), và khi tới nơi dừng nhân vật, quay nhân vật về phía cửa mà không mở S30 (019 AC-15.3), để lần chạm công trình đó kế tiếp mở S30 ngay (AC-2.3).
+- AC-24.2: WHEN HV chọn dòng "Sân bay" hoặc "Ga tàu" trong menu "Chỉ đường" THE SYSTEM SHALL đóng menu, đặt dấu đích tại điểm trước cửa của công trình đó, làm nổi bật công trình trong lúc nhân vật đi tới như điểm đến loại công trình "Cửa hàng" của 019 (019 AC-15.1), và khi tới nơi dừng nhân vật, quay nhân vật về phía cửa mà không mở S29 hay S31 (019 AC-15.3), để lần chạm công trình đó kế tiếp mở ngay màn hình của AC-2.3.
 - AC-24.3: THE SYSTEM SHALL cho hai dòng "Sân bay" và "Ga tàu" dùng được bằng bàn phím và trình đọc màn hình như mọi dòng của menu (019 AC-14.4), với tên đọc được đúng bằng tên ngắn và vị trí của dòng trong menu 9 dòng.
 - AC-24.4: IF cửa sổ cao dưới 640 px (ví dụ điện thoại cầm ngang) THEN THE SYSTEM SHALL cho cuộn 9 dòng bên trong menu theo 019 AC-14.9 mà không hiển thị thanh cuộn, với ít nhất 5 dòng trọn vẹn nhìn thấy cùng lúc ở cửa sổ cao 360 px.
 
-### REQ-25: One continuous conversation per topic — Cuộc hội thoại liên tục rẽ nhánh của chủ đề (S30)
+### REQ-25: One continuous conversation per topic — Cuộc hội thoại liên tục rẽ nhánh của chủ đề (S30) — thôi áp dụng từ V26-59
 
-<!-- Story: US-14, US-1, US-4 · Priority: P1 · Screens: S30, S26 · Mới 2026-11-26 (V26-58) -->
+<!-- Story: US-14 (thôi áp dụng) · Priority: — · Screens: S30 · Mới 2026-11-26 (V26-58); thôi áp dụng 2026-11-27 (V26-59 rút lại V26-58). Các AC dưới được viết lại thành điều kiện "không còn" để kiểm thử hồi quy; mã AC giữ nguyên, không dùng lại cho nội dung khác. -->
 
-- AC-25.1: WHEN một lần ghé của chủ đề 2 – 8 bắt đầu trên S30 THE SYSTEM SHALL hiển thị ngay sau phần đầu của AC-3.2 bối cảnh chung của cuộc hội thoại, rồi lần lượt các câu của phần mở đầu do nhân vật mở đầu của chủ đề nói (§7 bảng "Mở đầu cuộc hội thoại"), và tới lượt chọn việc (REQ-26) ngay sau câu cuối của phần mở đầu.
-- AC-25.2: WHEN HV chọn một phương án việc ở lượt chọn việc hay ở lượt hỏi thêm THE SYSTEM SHALL thêm câu đó vào dòng hội thoại là câu của HV, rồi theo đúng thứ tự hiển thị các câu chuyển dẫn vào nhánh đó (khi nhân vật của nhánh khác người vừa hỏi — §7), bối cảnh của nhánh và các câu của kịch bản nhánh từ câu đầu tiên tới câu cuối theo REQ-5 và REQ-6.
-- AC-25.3: WHEN câu cuối của một nhánh hiển thị THE SYSTEM SHALL thêm vào dòng hội thoại dòng "Đã xong tình huống {tên tình huống} · {k} lỗi" (k = số lỗi của nhánh trong lần ghé), rồi cho nhân vật của nhánh đó nói câu hỏi thêm của nhánh (§7, ví dụ 还有别的事吗？) và tới lượt hỏi thêm (REQ-26).
-- AC-25.4: WHEN HV chọn câu chào ra về ở lượt hỏi thêm THE SYSTEM SHALL thêm câu đó vào dòng hội thoại là câu của HV, rồi hiển thị lần lượt 1 – 2 câu kết của nhân vật đang nói chuyện với HV (§7) và, khi câu kết cuối cùng đã hiển thị, nút "Xem tổng kết" theo AC-5.4.
-- AC-25.5: THE SYSTEM SHALL không lưu lần ghé dở dang để học tiếp, trong đó mỗi lần mở S30 của một chủ đề 2 – 8 — từ công trình, mục danh sách, thẻ 2D, đường dẫn, "Học lại" hay sau khi tải lại — bắt đầu một lần ghé mới từ câu đầu tiên của phần mở đầu, và mọi nhánh đã xong của các lần ghé trước chỉ còn ở tiến độ của REQ-10.
+- AC-25.1: WHEN HV mở S30 của một tình huống của chủ đề chưa chuyển sang câu chuyện 3D THE SYSTEM SHALL hiển thị ngay bối cảnh và câu đầu tiên của kịch bản tình huống đó (AC-4.3, AC-5.1), không có bối cảnh chung hay phần mở đầu của một cuộc hội thoại chủ đề (thôi áp dụng từ V26-59 — trước đó: lần ghé bắt đầu bằng bối cảnh chung và phần mở đầu).
+- AC-25.2: THE SYSTEM SHALL không đổi nhân vật kia trên S30 sang một nhân vật khác bằng câu chuyển trong một lần học (thôi áp dụng từ V26-59 — trước đó: câu chuyển khi nhánh thuộc nhân vật khác).
+- AC-25.3: WHEN câu cuối của kịch bản một tình huống hiển thị trên S30 THE SYSTEM SHALL hiển thị nút "Xem tổng kết" theo AC-5.4, không có dòng "Đã xong tình huống {tên tình huống} · {k} lỗi" hay câu hỏi thêm (thôi áp dụng từ V26-59).
+- AC-25.4: THE SYSTEM SHALL không có câu chào ra về do HV chọn ở lượt hỏi thêm hay phần kết chung trên S30 — lời chào tạm biệt nằm trong kịch bản của từng tình huống (thôi áp dụng từ V26-59).
+- AC-25.5: THE SYSTEM SHALL không lưu lần học dở trên S30, trong đó mỗi lần mở S30 bắt đầu một lần học mới từ câu đầu tiên của tình huống (AC-10.2) (thôi áp dụng từ V26-59 — trước đó: lần ghé mới từ phần mở đầu).
 
-### REQ-26: Choosing what to do — Lượt chọn việc và lượt hỏi thêm (S30)
+### REQ-26: Choosing what to do — Lượt chọn việc và lượt hỏi thêm (S30) — thôi áp dụng từ V26-59
 
-<!-- Story: US-14 · Priority: P1 · Screens: S30 · Mới 2026-11-26 (V26-58) -->
+<!-- Story: US-14 (thôi áp dụng) · Priority: — · Screens: S30, S31 · Mới 2026-11-26 (V26-58); thôi áp dụng 2026-11-27 (V26-59). Các AC dưới là điều kiện "không còn" để kiểm thử hồi quy. -->
 
-- AC-26.1: WHEN tới lượt chọn việc THE SYSTEM SHALL hiển thị lời nhắc "Chọn việc bạn muốn làm." và đúng 3 phương án — câu chọn việc của 3 nhánh của chủ đề (§7), mỗi phương án là một nút gồm tên việc là tên tình huống của nhánh (ví dụ "Làm thẻ ngân hàng"), chữ Hán và — theo công tắc của REQ-7 — pinyin và nghĩa, kèm dấu của AC-3.5 khi có — với thứ tự 3 phương án được xáo ngẫu nhiên ở mỗi lần ghé.
-- AC-26.2: WHEN tới lượt hỏi thêm THE SYSTEM SHALL hiển thị lời nhắc "Làm thêm việc khác hoặc chào ra về." và các phương án — câu chọn việc nối tiếp của mỗi nhánh chưa xong trong lần ghé này, cùng dạng nút của AC-26.1, thứ tự xáo ngẫu nhiên, rồi ở vị trí cuối cùng câu chào ra về với tên việc "Ra về" —, tức 3 phương án sau nhánh thứ nhất, 2 sau nhánh thứ hai và chỉ câu chào ra về sau nhánh thứ ba của lần ghé.
-- AC-26.3: WHEN HV chọn một phương án ở lượt chọn việc hay lượt hỏi thêm THE SYSTEM SHALL chấp nhận phương án đó là câu của HV ở lượt này — không đánh dấu "Đúng" hay "Chưa đúng", không hiển thị khung gợi ý, không tính lỗi —, bỏ các phương án của lượt và tiếp tục theo AC-25.2 hoặc AC-25.4.
-- AC-26.4: WHILE một phương án của lượt chọn việc hay lượt hỏi thêm đã được chọn THE SYSTEM SHALL bỏ qua mọi lần chạm hay phím tiếp theo vào các phương án của lượt đó, để mỗi lượt có đúng một câu của HV trong dòng hội thoại và nhiều nhất một nhánh được bắt đầu.
-- AC-26.5: WHERE thiết bị có giọng đọc tiếng Trung Phổ thông THE SYSTEM SHALL đọc câu HV vừa chọn ở lượt chọn việc hay lượt hỏi thêm như câu HV vừa chọn đúng (AC-8.3), và có ở mỗi câu của phần mở đầu, câu chuyển, câu hỏi thêm, câu HV đã chọn ở hai lượt đó và câu kết các nút "Nghe", "Nghe chậm" và — khi "Nghĩa" tắt — "Xem nghĩa" như mọi câu của dòng hội thoại (REQ-7, REQ-8).
+- AC-26.1: THE SYSTEM SHALL không hiển thị lượt chọn việc — lời nhắc "Chọn việc bạn muốn làm." với 3 câu chọn việc đều đúng — trên S29, S30 hay S31 (thôi áp dụng từ V26-59).
+- AC-26.2: THE SYSTEM SHALL không hiển thị lượt hỏi thêm — lời nhắc "Làm thêm việc khác hoặc chào ra về." và phương án "Ra về" — trên S29, S30 hay S31 (thôi áp dụng từ V26-59).
+- AC-26.3: THE SYSTEM SHALL chấm mọi lượt của HV trên S30 và S31 theo REQ-6 — đúng 1 phương án đúng, mỗi phương án sai tính một lỗi và có gợi ý — và không có lượt nào mà mọi phương án đều được chấp nhận (thôi áp dụng từ V26-59 — trước đó: lượt chọn việc và lượt hỏi thêm không chấm).
+- AC-26.4: THE SYSTEM SHALL cho mỗi lần học trên S30 đúng một tình huống, không cho HV chọn tình huống khác hay học thêm tình huống thứ hai trong cùng lần học (thôi áp dụng từ V26-59 — trước đó: nhiều nhánh trong một lần ghé).
+- AC-26.5: THE SYSTEM SHALL không có phím 1 – 3 hay tên đọc được dành riêng cho lượt chọn việc và lượt hỏi thêm, vì các lượt đó không còn; bàn phím theo AC-13.1, giọng đọc theo REQ-8 (thôi áp dụng từ V26-59).
+
+### REQ-27: Topic-by-topic rollout of the 3D stories — Chuyển từng chủ đề sang câu chuyện 3D
+
+<!-- Story: US-15, US-16 · Priority: P1 · Screens: S26, S29, S30, S31 · Mới 2026-11-29 (V26-61) -->
+
+> V26-61: chủ dự án chọn làm một khung câu chuyện 3D dùng chung và chuyển từng chủ đề một — Khách sạn trước để chủ dự án
+> duyệt, rồi 6 chủ đề còn lại. Trong thời gian chuyển, mỗi chủ đề ở đúng một trong hai trạng thái: **đã chuyển** (câu
+> chuyện 3D trên S31, REQ-14 – REQ-21) hoặc **chưa chuyển** (cách học của V26-59: S29 + S30, REQ-3 – REQ-10).
+
+- AC-27.1: THE SYSTEM SHALL coi một chủ đề là "đã chuyển sang câu chuyện 3D" khi và chỉ khi chủ đề đó có trạng thái "Đã chuyển" của bản phát hành đang chạy theo bảng "Lộ trình chuyển sang câu chuyện 3D" (§7) — Nhà hàng luôn đã chuyển, Khách sạn là chủ đề 2 – 8 đầu tiên được chuyển, 6 chủ đề còn lại chỉ được chuyển sau khi chủ dự án duyệt câu chuyện Khách sạn —, giống nhau cho mọi HV và mọi workspace, và không bao giờ chuyển một chủ đề cho chỉ một phần HV.
+- AC-27.2: WHERE một chủ đề đã chuyển sang câu chuyện 3D THE SYSTEM SHALL mở S31 của chủ đề đó từ mọi lối vào — công trình chủ đề (với chủ đề 8 cả "Sân bay" và "Ga tàu"), mục của danh sách tương đương, thẻ của bản 2D, đường dẫn tới S29 của chủ đề hay tới S30 của một tình huống của nó, dấu trang và đường dẫn trực tiếp —, hiển thị nhãn "Hôm nay {k}/{n}" của AC-14.1, và không bao giờ hiển thị S29 hay S30 của chủ đề đó.
+- AC-27.3: WHERE một chủ đề chưa chuyển sang câu chuyện 3D THE SYSTEM SHALL giữ cho chủ đề đó cách học của V26-59 — mọi lối vào mở S29 (REQ-3), mỗi lần học một tình huống trên S30 (REQ-4 – REQ-10), nhãn "Hôm nay {x}/3" —, và khi HV mở S31 kèm chủ đề đó (ví dụ một đường dẫn tự tạo) thì mở S29 của chủ đề thay cho S31.
+- AC-27.4: WHEN một chủ đề 2 – 8 được chuyển sang câu chuyện 3D THE SYSTEM SHALL giữ nguyên, không xóa và không chuyển đổi, mọi lần hoàn thành và "Lần tốt nhất" đã ghi của 3 tình huống của chủ đề đó, không tính chúng vào trạng thái "Đã hoàn thành", "Lần tốt nhất" hay "Hôm nay {k}/{n}" của câu chuyện — câu chuyện của mọi HV bắt đầu ở trạng thái chưa hoàn thành, lần mở đầu tiên là lần đi mới từ chặng 1 —, và không hiển thị chúng trên S31.
+- AC-27.5: THE SYSTEM SHALL áp dụng cho câu chuyện 3D của mỗi chủ đề vừa chuyển mọi quy tắc của REQ-14 – REQ-21 như với Nhà hàng — với nơi chốn, nhân vật, điểm gặp, chặng và đoạn nối của chủ đề đó trong §7 —, và không đổi diện mạo công trình (REQ-22, REQ-23), vị trí, tên lơ lửng hay dòng "Chỉ đường" (REQ-24) của chủ đề khi chuyển.
 
 ## 6. Non-Functional Requirements
 
-- NFR-1: Performance: (V26-58) S30 bắt đầu hiển thị p95 ≤ 1 giây và hiển thị phần đầu của AC-3.2 cùng câu đầu tiên của phần mở đầu p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px, sau khi nhân vật tới cửa công trình chủ đề, sau khi chọn mục / thẻ của chủ đề hoặc sau khi chọn "Học lại"; lần mở S30 đầu tiên tải thêm ≤ 600 KB dữ liệu sau nén ngoài phần S26 đã tải (cả cuộc hội thoại với 3 nhánh), trong đó hình minh họa của mỗi nơi chốn ≤ 150 KB.
+- NFR-1: Performance: S29 hiển thị đầy đủ (tên, nhân vật của HV, mô tả, 3 tình huống kèm trạng thái "Hôm nay") p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px và bắt đầu hiển thị p95 ≤ 1 giây sau khi nhân vật tới cửa công trình chủ đề hoặc sau khi chọn mục / thẻ của chủ đề; câu đầu tiên của S30 hiển thị p95 ≤ 2 giây sau khi chọn "Bắt đầu", "Học lại" hoặc "Tình huống tiếp theo" trên 4G; lần mở S29 và S30 đầu tiên tải thêm ≤ 600 KB dữ liệu sau nén ngoài phần S26 đã tải, trong đó hình minh họa của mỗi nơi chốn ≤ 150 KB.
 - NFR-2: Performance: dấu "Đúng" / "Chưa đúng" và khung gợi ý hiển thị p95 ≤ 100 ms sau khi chạm hoặc nhấn phím chọn phương án trên S30 và S31; đổi công tắc "Pinyin" / "Nghĩa" áp dụng cho mọi câu, bong bóng và phương án p95 ≤ 100 ms; trên thiết bị tham chiếu (iPhone với Safari iOS 17 trở lên và điện thoại Android tầm trung 4 GB RAM với Chrome bản hiện hành, cả hai có giọng đọc tiếng Trung Phổ thông) giọng đọc bắt đầu p95 ≤ 500 ms sau khi chọn "Nghe" hay "Nghe chậm" (kể cả "Nghe" của phương án trên S31), và "Nghe chậm" một câu kéo dài ≥ 1,4 lần "Nghe" của cùng câu đó.
-- NFR-3: Reliability: khi câu đầu tiên của S30 đã hiển thị, 100% lần ghé trong kiểm thử 100 lần mất kết nối ở một lượt ngẫu nhiên (kể cả lượt chọn việc và lượt hỏi thêm) vẫn đi được qua cả 3 nhánh tới "Tổng kết"; khi kết nối trở lại trong lúc S30 còn mở, kết quả của mọi nhánh đã xong được lưu ≤ 10 giây sau đó; trong 100 lần lưu có gửi lại yêu cầu, 0 nhánh đã xong bị mất, bị tính hai lần hay làm sai "Lần tốt nhất"; với 100 chuỗi lần ghé có số lỗi ngẫu nhiên, kể cả hai thiết bị của một HV hoàn thành cùng một nhánh gần như cùng lúc, "Lần tốt nhất" của mỗi tình huống luôn bằng số lỗi nhỏ nhất đã lưu và 0 tình huống đã hoàn thành trở về "Chưa học"; 100% tình huống đã "Đã hoàn thành" trước khi V26-58 phát hành vẫn "Đã hoàn thành" với cùng "Lần tốt nhất" sau đó.
-- NFR-4: Content quality: 100% trong 21 tình huống của chủ đề 2 – 8 và 5 chặng của câu chuyện Nhà hàng đạt mọi quy tắc nội dung khi kiểm tra tự động — mỗi nhánh (tình huống) của chủ đề 2 – 8 (V26-58): bối cảnh có, câu chọn việc và câu chọn việc nối tiếp có, kịch bản nhánh 5 – 12 câu, 2 – 6 lượt của HV không tính lượt chọn việc, 5 – 10 từ mới; mỗi cuộc hội thoại của chủ đề 2 – 8: nhân vật mở đầu, bối cảnh chung, 1 – 3 câu mở đầu kết thúc bằng câu hỏi, đúng 3 nhánh, 0 – 2 câu chuyển cho mỗi cặp cần có, câu hỏi thêm của mỗi nhánh, câu chào ra về, 1 – 2 câu kết cho mỗi nhân vật cần có, 0 – 3 từ mới của phần mở đầu, mọi từ ngoài HSK 1 – m của phần chung có trong từ mới của phần mở đầu (AC-11.9, AC-11.10); câu chuyện: đúng 5 chặng theo §7, mỗi chặng có bối cảnh, 4 – 12 câu, 2 – 6 lượt, 0 – 10 từ mới, mỗi đoạn nối 0 – 2 câu nối và 0 lượt, cả câu chuyện 15 – 25 lượt và 20 – 40 từ mới, chặng 1 khớp nguyên văn kịch bản tham chiếu (AC-11.6); với mọi tình huống và chặng: mỗi lượt đúng 3 phương án khác nhau với đúng 1 câu đúng, mỗi câu sai có gợi ý, lời nhắc có ở mọi lượt không đứng ngay sau câu của nhân vật kia, mỗi câu, câu nối và phương án có đủ chữ Hán / pinyin / nghĩa, pinyin chỉ dùng chữ Latinh và dấu thanh hợp lệ, số âm tiết pinyin khớp số chữ Hán (trừ 儿 hóa), mọi từ ngoài danh mục HSK 1 – n có trong "Từ mới" (AC-11.4); 100% tình huống, chặng, câu nối, bối cảnh và — từ V26-58 — phần mở đầu, câu chọn việc, câu chuyển, câu hỏi thêm, câu chào ra về và câu kết được một giáo viên tiếng Trung đọc soát (chữ Hán, pinyin, nghĩa, độ tự nhiên, cấp HSK, câu sai rõ ràng, câu chuyện và cuộc hội thoại liền mạch với mọi thứ tự nhánh) và được chủ dự án duyệt trước khi phát hành, với 0 lỗi còn lại sau lượt sửa cuối.
-- NFR-5: Accessibility: S30 và S31 (kể cả "Tổng kết", lượt chọn việc và lượt hỏi thêm, các hộp "Rời cuộc hội thoại?", "Rời câu chuyện?", "Bắt đầu lại từ đầu?", menu "Tùy chọn", "Lịch sử hội thoại", bong bóng và bản 2D của S31) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.3.1, 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 3.1.2, 4.1.2, 4.1.3); 100% chữ Hán và pinyin được đánh dấu ngôn ngữ theo AC-13.2; trạng thái "Đúng", "Chưa đúng", "Chưa học", "Đang học", "Đã hoàn thành" nhận ra được không cần màu trong 100% trường hợp; 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được, và câu chuyện Nhà hàng đi trọn được chỉ bằng bàn phím và chỉ bằng trình đọc màn hình trong 100% lần thử; quy tắc tiêu điểm của AC-13.4, AC-13.5 và AC-21.2 đúng trong 100% lần thử.
-- NFR-6: Usability: S30 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi nút và phương án có vùng chạm ≥ 44×44 px; chữ Hán trong dòng hội thoại và phương án cao ≥ 20 px, pinyin và nghĩa ≥ 13 px; 0 chữ bị cắt hay chồng lên nhau ở 360×640 – 430×932 và 1024×768 – 1920×1080; ở 360×640 với "Pinyin" bật và "Nghĩa" tắt, câu mới nhất của nhân vật kia và mọi phương án đang chờ (nhiều nhất 3) nhìn thấy cùng lúc không cần cuộn ở 100% lượt của 21 nhánh và 100% lượt chọn việc và lượt hỏi thêm của 7 cuộc hội thoại của chủ đề 2 – 8, kể cả tên việc trên phương án (V26-58); từ 1024 px cảnh 2D rộng 35 – 50% và cảnh cùng phần hội thoại rộng ≥ 90% chiều rộng cửa sổ.
-- NFR-7: Privacy: 0 trường tiến độ Giao tiếp hằng ngày của một HV (kể cả tiến độ câu chuyện Nhà hàng) được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S26, S29, S30, S31, T01, T04, T11, T15, T23 – T28 với ít nhất 2 HV có tiến độ ở ít nhất 2 workspace; 100% lần GV mở S29 / S30 / S31 trong kiểm thử nhận A05; 0 dữ liệu cá nhân (họ tên, email, mã HV) có trong văn bản gửi cho giọng đọc của thiết bị.
-- NFR-8: Compatibility: 100% chức năng của S29, S30 và S31 hoạt động trên Safari iOS 16.4 trở lên, Chrome Android 10 trở lên và 2 phiên bản chính mới nhất của Chrome, Edge, Firefox, Safari trên máy tính — "Nghe", "Nghe chậm", "Tự động đọc" trên mọi thiết bị trong số đó có giọng đọc tiếng Trung Phổ thông, AC-8.4 trên thiết bị không có; phòng 3D của S31 trên mọi thiết bị trong số đó hiển thị được hình 3D, bản 2D (AC-21.1) trên thiết bị không hiển thị được —, kiểm chứng trên ≥ 2 iPhone và ≥ 2 điện thoại Android thật trước mỗi bản phát hành.
-- NFR-9: Usability: với 7 công trình chủ đề của Phố giao tiếp, biển hiệu "Phố giao tiếp", "Sân bay" và "Ga tàu" trên S26, các ngưỡng của 019 vẫn đạt — 0 px chồng lấn giữa các tên lơ lửng (kể cả nhãn "{x}/3" và nhãn trạng thái của Nhà hàng, dài nhất "Đang học 4/5" và "Đã hoàn thành") ở mọi góc nhìn và vùng chạm ≥ 44×44 px (019 NFR-4), tốc độ khung hình trên thiết bị tham chiếu (019 NFR-2), menu "Chỉ đường" 9 dòng, mỗi dòng cao ≥ 44 px, không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px và cao ≤ 70% chiều cao cửa sổ ở 360×640 – 430×932 (019 NFR-10; 9 dòng × 44 px cùng lề trên dưới ≤ 448 px = 70% của 640 px) —, và phần Phố giao tiếp có từ V26-54 làm lần mở S26 đầu tiên tải thêm ≤ 300 KB dữ liệu sau nén so với khi không có 022 (phần thêm của V26-57 tính riêng ở NFR-15).
-- NFR-10: Observability: 100% lần bắt đầu nhánh (tình huống), lần hoàn thành nhánh (tình huống, số lỗi, thời lượng), lần rời trước khi nhánh xong (lượt đã tới), cùng — từ V26-58 — lần bắt đầu lần ghé (nguồn: công trình, mục danh sách, thẻ 2D, đường dẫn, đường dẫn cũ tới S29 hay tới tình huống, "Học lại"), lần chọn nhánh (tình huống, ở lượt chọn việc hay lượt hỏi thêm, đã hoàn thành trước đó hay chưa), lần chào ra về (số nhánh đã xong trong lần ghé), lần rời lần ghé (phần đang ở: mở đầu, nhánh và lượt đã tới, lượt hỏi thêm, phần kết), lần mở S31 (lần đi mới hay tiếp tục, bản 3D hay bản 2D), lần bắt đầu và lần xong mỗi chặng (chặng, số lỗi, thời lượng), lần rời giữa chặng (chặng, lượt đã tới), lần "Bắt đầu lại từ đầu", lần hoàn thành câu chuyện (tổng số lỗi, tổng thời lượng), lần chuyển sang bản 2D hay dừng chuyển động vì khung hình thấp, lần mở cuộc hội thoại (S30; trước V26-58 là S29) của "Ga tàu & sân bay" (nguồn: chạm "Sân bay", chạm "Ga tàu", mục danh sách, thẻ 2D hay đường dẫn — V26-57), thiết bị không có giọng đọc tiếng Trung Phổ thông (họ hệ điều hành / trình duyệt), lỗi đọc câu và lỗi lưu kết quả hay tiến độ (kèm số lần thử lại) được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã tình huống hoặc mã chặng, loại thao tác và kết quả, không chứa họ tên, email hay lời thoại, truy vết được trong ≥ 90 ngày.
-- NFR-11: Performance: phần không phải 3D của S31 (thanh trên, bảng dưới với tiêu đề chặng và dòng "Tiếp theo") hiển thị p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px sau khi nhân vật tới cửa công trình "Nhà hàng" hoặc sau khi chọn mục / thẻ của nó, và không chờ phần 3D; phòng 3D hiển thị đầy đủ p95 ≤ 3 giây; lần mở S31 đầu tiên tải thêm ≤ 800 KB dữ liệu sau nén ngoài phần S26 đã tải (kể cả phần 3D và nhân vật chibi S26 đã dùng); phòng và các nhân vật không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp, như 019 NFR-1).
-- NFR-12: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, phòng 3D của S31 đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây có nhân vật của HV đi bộ, các nhân vật khác chuyển động và bong bóng hiển thị; nhân vật của HV bắt đầu đi p95 ≤ 150 ms sau khi chạm sàn, chạm nhân vật có dấu chỉ hoặc chọn "Nói chuyện với {vai}"; bong bóng của một câu hiển thị p95 ≤ 100 ms sau thời điểm câu đó tới lượt (AC-5.3, AC-17.5).
-- NFR-13: Usability: S31 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; ở 360×640 với "Pinyin" bật và "Nghĩa" tắt, bong bóng của câu mới nhất (trọn vẹn) và cả 3 phương án nhìn thấy cùng lúc không cần cuộn ở 100% lượt của 5 chặng; chữ Hán trong bong bóng và phương án cao ≥ 20 px, pinyin và nghĩa ≥ 13 px; mọi nút, phương án và vùng chạm của mỗi nhân vật kia ≥ 44×44 px ở mọi góc nhìn; 0 bong bóng bị cắt hay chồng lên thanh trên hoặc bảng dưới ở 360×640 – 430×932 và 1024×768 – 1920×1080; nền bong bóng đục ≥ 95% và chữ trong bong bóng tương phản ≥ 4,5:1 với nền đó.
-- NFR-14: Reliability: trong 100 lần rời S31 ở một điểm ngẫu nhiên (giữa chặng, giữa hai chặng, trong đoạn nối, lúc đang lưu), lần mở kế tiếp trên cùng thiết bị và trên thiết bị khác tiếp tục đúng từ đầu chặng đầu tiên chưa xong ở 100% lần, với 0 chặng đã xong bị mất hay bị tính hai lần và 0 lần hoàn thành câu chuyện bị mất; khi kết nối trở lại trong lúc S31 còn mở, tiến độ được lưu ≤ 10 giây sau đó; khi hai thiết bị của một HV cùng xong một chặng gần như cùng lúc, chặng đó được ghi nhận đúng 1 lần; với 100 chuỗi lần đi có số lỗi ngẫu nhiên, "Lần tốt nhất" luôn bằng tổng số lỗi nhỏ nhất của các lần đi đã hoàn thành.
+- NFR-3: Reliability: khi câu đầu tiên của S30 đã hiển thị, 100% lần học trong kiểm thử 100 lần mất kết nối ở một lượt ngẫu nhiên vẫn đi được tới "Tổng kết"; khi kết nối trở lại trong lúc S30 còn mở, kết quả được lưu ≤ 10 giây sau đó; trong 100 lần lưu có gửi lại yêu cầu, 0 lần hoàn thành bị mất hay làm sai "Lần tốt nhất"; với 100 chuỗi lần học có số lỗi ngẫu nhiên, kể cả hai thiết bị của một HV hoàn thành gần như cùng lúc, "Lần tốt nhất" luôn bằng số lỗi nhỏ nhất đã lưu; với đồng hồ kiểm thử, 100% lần hoàn thành được tính vào trạng thái "Hôm nay" của đúng ngày theo giờ Việt Nam của lần ghi nhận, kể cả trong khoảng 23:59:58 – 00:00:02.
+- NFR-4: Content quality: 100% trong 21 tình huống của chủ đề 2 – 8, 5 chặng của câu chuyện Nhà hàng và câu chuyện 3D của mỗi chủ đề 2 – 8 đã chuyển đạt mọi quy tắc nội dung khi kiểm tra tự động — mỗi tình huống: bối cảnh có, 6 – 12 câu, 3 – 6 lượt của HV, 5 – 10 từ mới; câu chuyện Nhà hàng: đúng 5 chặng theo §7, mỗi chặng có bối cảnh, 4 – 12 câu, 2 – 6 lượt, 0 – 10 từ mới, mỗi đoạn nối 0 – 2 câu nối và 0 lượt, cả câu chuyện 15 – 25 lượt và 20 – 40 từ mới, chặng 1 khớp nguyên văn kịch bản tham chiếu (AC-11.6); câu chuyện của chủ đề 2 – 8 (V26-61): đúng 3 chặng theo thứ tự của §7 (chủ đề 8: 8.1, 8.3, 8.2), mỗi chặng khớp nguyên văn mọi câu, phương án, gợi ý, lời nhắc và từ mới của tình huống của nó trừ đúng các chỉnh sửa của bảng "Chỉnh sửa khi nối tình huống" (0 khác biệt nào khác), đúng 2 đoạn nối với 0 – 2 câu nối và 0 lượt, 0 từ của câu nối nằm ngoài HSK 1 – n của chặng sau mà không có trong "Từ mới" của chặng đó (AC-11.11, AC-11.12); với mọi tình huống và chặng: mỗi lượt đúng 3 phương án khác nhau với đúng 1 câu đúng, mỗi câu sai có gợi ý, lời nhắc có ở mọi lượt không đứng ngay sau câu của nhân vật kia, mỗi câu, câu nối và phương án có đủ chữ Hán / pinyin / nghĩa, pinyin chỉ dùng chữ Latinh và dấu thanh hợp lệ, số âm tiết pinyin khớp số chữ Hán (trừ 儿 hóa), mọi từ ngoài danh mục HSK 1 – n có trong "Từ mới" (AC-11.4); 100% tình huống, chặng, câu nối và bối cảnh — từ V26-61 cả bối cảnh chặng, chuyển động, câu nối và câu được chỉnh sửa khi nối của câu chuyện của mỗi chủ đề 2 – 8 — được một giáo viên tiếng Trung đọc soát (chữ Hán, pinyin, nghĩa, độ tự nhiên, cấp HSK, câu sai rõ ràng, câu chuyện liền mạch) và được chủ dự án duyệt trước khi phát hành — với chủ đề 2 – 8: trước khi chủ đề được chuyển —, với 0 lỗi còn lại sau lượt sửa cuối.
+- NFR-5: Accessibility: S29, S30 và S31 (kể cả "Tổng kết", các hộp "Rời tình huống?", "Rời câu chuyện?", "Bắt đầu lại từ đầu?", menu "Tùy chọn", "Lịch sử hội thoại", bong bóng, khung gợi ý nổi và bản 2D của S31 ở mọi chủ đề đã chuyển) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.3.1, 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 3.1.2, 4.1.2, 4.1.3); 100% chữ Hán và pinyin được đánh dấu ngôn ngữ theo AC-13.2; trạng thái "Đúng", "Chưa đúng", "Hôm nay: Chưa học", "Hôm nay: Đã hoàn thành", "Đã hoàn thành" nhận ra được không cần màu trong 100% trường hợp; 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được, và câu chuyện 3D của mọi chủ đề đã chuyển đi trọn được chỉ bằng bàn phím và chỉ bằng trình đọc màn hình trong 100% lần thử; quy tắc tiêu điểm của AC-13.4, AC-13.5 và AC-21.2 đúng trong 100% lần thử.
+- NFR-6: Usability: S29 và S30 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi nút và phương án có vùng chạm ≥ 44×44 px; chữ Hán trong dòng hội thoại và phương án cao ≥ 20 px, pinyin và nghĩa ≥ 13 px; 0 chữ bị cắt hay chồng lên nhau ở 360×640 – 430×932 và 1024×768 – 1920×1080; ở 360×640 với "Pinyin" bật và "Nghĩa" tắt, câu mới nhất của nhân vật kia và cả 3 phương án nhìn thấy cùng lúc không cần cuộn ở 100% lượt của 21 tình huống của chủ đề 2 – 8; từ 1024 px cảnh 2D rộng 35 – 50% và cảnh cùng phần hội thoại rộng ≥ 90% chiều rộng cửa sổ.
+- NFR-7: Privacy: 0 trường tiến độ Giao tiếp hằng ngày của một HV (kể cả tiến độ câu chuyện 3D và số chặng hôm nay) được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S26, S29, S30, S31, T01, T04, T11, T15, T23 – T28 với ít nhất 2 HV có tiến độ ở ít nhất 2 workspace; 100% lần GV mở S29 / S30 / S31 trong kiểm thử nhận A05; 0 dữ liệu cá nhân (họ tên, email, mã HV) có trong văn bản gửi cho giọng đọc của thiết bị.
+- NFR-8: Compatibility: 100% chức năng của S29, S30 và S31 hoạt động trên Safari iOS 16.4 trở lên, Chrome Android 10 trở lên và 2 phiên bản chính mới nhất của Chrome, Edge, Firefox, Safari trên máy tính — "Nghe", "Nghe chậm", "Tự động đọc" trên mọi thiết bị trong số đó có giọng đọc tiếng Trung Phổ thông, AC-8.4 trên thiết bị không có; nơi chốn 3D của S31 (mọi chủ đề đã chuyển) trên mọi thiết bị trong số đó hiển thị được hình 3D, bản 2D (AC-21.1) trên thiết bị không hiển thị được —, kiểm chứng trên ≥ 2 iPhone và ≥ 2 điện thoại Android thật trước mỗi bản phát hành.
+- NFR-9: Usability: với 7 công trình chủ đề của Phố giao tiếp, biển hiệu "Phố giao tiếp", "Sân bay" và "Ga tàu" trên S26, các ngưỡng của 019 vẫn đạt — 0 px chồng lấn giữa các tên lơ lửng (kể cả nhãn "Hôm nay {x}/3" và "Hôm nay {k}/{n}", dài nhất "Hôm nay 5/5") ở mọi góc nhìn và vùng chạm ≥ 44×44 px (019 NFR-4), tốc độ khung hình trên thiết bị tham chiếu (019 NFR-2), menu "Chỉ đường" 9 dòng, mỗi dòng cao ≥ 44 px, không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px và cao ≤ 70% chiều cao cửa sổ ở 360×640 – 430×932 (019 NFR-10; 9 dòng × 44 px cùng lề trên dưới ≤ 448 px = 70% của 640 px) —, và phần Phố giao tiếp có từ V26-54 làm lần mở S26 đầu tiên tải thêm ≤ 300 KB dữ liệu sau nén so với khi không có 022 (phần thêm của V26-57 tính riêng ở NFR-15).
+- NFR-10: Observability: 100% lần mở S29 (chủ đề, nguồn: công trình, mục danh sách, thẻ 2D, đường dẫn), lần bắt đầu tình huống, lần hoàn thành (tình huống, số lỗi, thời lượng), lần rời trước khi xong (lượt đã tới), lần mở S31 (chủ đề, nguồn, lần đi mới hay tiếp tục, bỏ lần đi của ngày trước — AC-14.7, bản 3D hay bản 2D), lần bắt đầu và lần xong mỗi chặng (chủ đề, chặng, số lỗi, thời lượng, có được tính vào "Hôm nay" không), lần từ chối một chặng của lần đi ngày trước (AC-19.8), lần rời giữa chặng (chặng, lượt đã tới), lần "Bắt đầu lại từ đầu", lần hoàn thành câu chuyện (chủ đề, tổng số lỗi, tổng thời lượng), lần chuyển sang bản 2D hay dừng chuyển động vì khung hình thấp, lần mở màn hình của "Ga tàu & sân bay" (nguồn: chạm "Sân bay", chạm "Ga tàu", mục danh sách, thẻ 2D hay đường dẫn — V26-57), lần chuyển hướng từ S29 / S30 của chủ đề đã chuyển sang S31 (AC-14.2), thiết bị không có giọng đọc tiếng Trung Phổ thông (họ hệ điều hành / trình duyệt), lỗi đọc câu và lỗi lưu kết quả hay tiến độ (kèm số lần thử lại) được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã chủ đề, mã tình huống hoặc mã chặng, loại thao tác và kết quả, không chứa họ tên, email hay lời thoại, truy vết được trong ≥ 90 ngày.
+- NFR-11: Performance: phần không phải 3D của S31 (thanh trên, bảng dưới với tiêu đề chặng và dòng "Tiếp theo") hiển thị p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px sau khi nhân vật tới cửa công trình của một chủ đề đã chuyển hoặc sau khi chọn mục / thẻ của nó, và không chờ phần 3D; nơi chốn 3D hiển thị đầy đủ p95 ≤ 3 giây; lần mở S31 đầu tiên tải thêm ≤ 800 KB dữ liệu sau nén ngoài phần S26 đã tải (kể cả phần 3D và nhân vật chibi S26 đã dùng), và lần mở S31 đầu tiên của mỗi chủ đề khác sau đó tải thêm ≤ 300 KB; nơi chốn và các nhân vật không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp, như 019 NFR-1).
+- NFR-12: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, nơi chốn 3D của S31 ở mọi chủ đề đã chuyển đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây có nhân vật của HV đi bộ, các nhân vật khác chuyển động và bong bóng hiển thị, kể cả ở cửa sổ 1920 × 1080 với tỷ lệ điểm ảnh của thiết bị 2, với không quá 2,4 triệu điểm ảnh được vẽ mỗi khung hình; nhân vật của HV bắt đầu đi p95 ≤ 150 ms sau khi chạm sàn, chạm nhân vật có dấu chỉ hoặc chọn "Nói chuyện với {vai}"; bong bóng của một câu hiển thị p95 ≤ 100 ms sau thời điểm câu đó tới lượt (AC-5.3, AC-17.5).
+- NFR-13: Usability: S31 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; ở 360×640 với "Pinyin" bật và "Nghĩa" tắt, bong bóng của câu mới nhất (trọn vẹn) và cả 3 phương án nhìn thấy cùng lúc — phương án trong bảng dưới, cuộn bên trong bảng nếu cần — ở 100% lượt của mọi chặng của mọi câu chuyện đã chuyển; bảng dưới giữ đúng chiều cao của AC-18.1 (± 1 px) qua 100% lần chọn phương án và lần hiện khung gợi ý; chữ Hán trong bong bóng và phương án cao ≥ 20 px, pinyin và nghĩa ≥ 13 px; mọi nút, phương án và vùng chạm của mỗi nhân vật kia ≥ 44×44 px ở mọi góc nhìn; 0 bong bóng bị cắt hay chồng lên thanh trên hoặc bảng dưới ở 360×640 – 430×932 và 1024×768 – 1920×1080; nền bong bóng đục ≥ 95% và chữ trong bong bóng tương phản ≥ 4,5:1 với nền đó.
+- NFR-14: Reliability: trong 100 lần rời S31 ở một điểm ngẫu nhiên (giữa chặng, giữa hai chặng, trong đoạn nối, lúc đang lưu), lần mở kế tiếp trong cùng ngày trên cùng thiết bị và trên thiết bị khác tiếp tục đúng từ đầu chặng đầu tiên chưa xong ở 100% lần, với 0 chặng đã xong bị mất hay bị tính hai lần và 0 lần hoàn thành câu chuyện bị mất; khi kết nối trở lại trong lúc S31 còn mở, tiến độ được lưu ≤ 10 giây sau đó; khi hai thiết bị của một HV cùng xong một chặng gần như cùng lúc, chặng đó được ghi nhận đúng 1 lần; với 100 chuỗi lần đi có số lỗi ngẫu nhiên, "Lần tốt nhất" luôn bằng tổng số lỗi nhỏ nhất của các lần đi đã hoàn thành; với đồng hồ kiểm thử qua 00:00, 100% lần mở S31 sau đó bắt đầu từ chặng 1 và 0 chặng của lần đi cũ được tính vào "Hôm nay {k}/{n}" của ngày mới.
 - NFR-15: Performance: so với S26 trước V26-57, phần thiết kế lại 7 công trình chủ đề và phần ngoại ô (dải rừng ngăn, "Đường ra ngoại ô", "Sân bay", "Ga tàu") làm lần mở S26 đầu tiên tải thêm ≤ 400 KB dữ liệu sau nén, dùng 0 tệp mô hình 3D tải từ bên ngoài (mọi hình khối dựng bằng chương trình như 019 §7), và các ngưỡng của 019 NFR-1 vẫn đạt — phần không phải 3D của S26 p95 ≤ 2 giây, bản đồ 3D p95 ≤ 3 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px.
 - NFR-16: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, bản đồ đã mở rộng đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây (019 NFR-2) trong 60 giây kéo, phóng to thu nhỏ và cho nhân vật đi từ quảng trường ra "Sân bay" rồi "Ga tàu", kể cả ở mức nhỏ nhất (toàn bộ bản đồ đã mở rộng trong cửa sổ, với 3 máy bay đỗ trên sân đỗ — V26-58); nhân vật bắt đầu đi p95 ≤ 150 ms sau khi chạm hoặc chọn dòng "Sân bay" / "Ga tàu", kể cả khi đích là điểm trước cửa của công trình ngoại ô xa nhất so với vị trí của nhân vật; biểu tượng 3D của cả 9 dòng menu "Chỉ đường" hiển thị p95 ≤ 2 giây sau khi bản đồ 3D tải xong (019 NFR-10).
 - NFR-17: Usability: ở 360×640 – 430×932 và 1280×720 – 1920×1080, mức phóng to 50 %, khi một công trình #8 – #16 ở giữa cửa sổ thì ít nhất 2 đặc điểm tối thiểu của dòng của nó trong bảng "Diện mạo công trình chủ đề" (§7) nhìn thấy được, mỗi đặc điểm có cạnh hiển thị ≥ 12 px; ở mức nhỏ nhất (0 %) và 360×640, đường băng của "Sân bay" và đường ray của "Ga tàu" mỗi cái dài ≥ 40 px trên màn hình; 100% công trình #8 – #16 có trong danh sách tương đương với tên đọc được là tên lơ lửng kèm nhãn tiến độ (019 AC-11.1).
-- NFR-18: Performance: (V26-58) trên thiết bị tham chiếu của NFR-2, câu HV chọn ở lượt chọn việc hay lượt hỏi thêm hiển thị trong dòng hội thoại p95 ≤ 100 ms sau khi chạm hoặc nhấn phím; 0 màn hình hay chỉ báo đang tải xuất hiện giữa phần mở đầu, các nhánh, các lượt hỏi thêm và phần kết ở 100% trong 100 lần ghé thử với mọi thứ tự nhánh, kể cả khi mất kết nối sau khi câu đầu tiên của lần ghé đã hiển thị; câu đầu tiên sau mỗi lần chọn xuất hiện theo nhịp 0,8 – 1,5 giây của AC-5.3 (hoặc ngay sau khi câu trước được đọc xong).
+- NFR-18: Performance: (thôi áp dụng từ V26-59 — lượt chọn việc và lượt hỏi thêm không còn) 0 lượt chọn việc hay lượt hỏi thêm xuất hiện trong 100% của 100 lần học thử trên S30 và 100 lần đi thử trên S31.
+- NFR-19: Usability: (V26-61) với mỗi chủ đề 2 – 8 đã chuyển, ở 360×640 – 430×932 và 1280×720 – 1920×1080, ít nhất 3 đặc điểm tối thiểu của dòng của chủ đề trong bảng "Nơi chốn 3D của chủ đề" (§7) nhìn thấy được trong vùng cảnh ở đầu lần đi, mỗi đặc điểm có cạnh hiển thị ≥ 12 px; trong kiểm thử khả dụng 10 HV xem ảnh chụp vùng cảnh (đã ẩn thanh trên và tên lơ lửng) của mỗi nơi chốn, ≥ 8/10 HV nói đúng đó là nơi nào.
 
 ## 7. Key Entities
+
+> **Cập nhật 2026-11-29 (V26-59 – V26-61).** Các mục và bảng ngay dưới đây là hiện hành và thắng các mục cũ hơn của §7 khi
+> lệch nhau. Các mục V26-58 — "Cuộc hội thoại của chủ đề", "Nhân vật mở đầu", "Lượt chọn việc", "Lượt hỏi thêm", "Câu
+> chuyển", "Phần kết", "Nhánh đang diễn ra", "Lần ghé", bảng "Mở đầu cuộc hội thoại" và đoạn "Chỉnh kịch bản nhánh cho liền
+> mạch" — **thôi áp dụng từ V26-59**, chỉ giữ để tham khảo. Bảng "Câu chữ giao diện" bên dưới đã được viết lại cho V26-61.
+
+- **Câu chuyện 3D của chủ đề** (V26-55, tổng quát hóa ở V26-61) — một chủ đề đã chuyển, học trên **S31** (một màn hình
+  cho mọi chủ đề, mở kèm chủ đề): **n chặng** theo thứ tự (Nhà hàng: 5, bảng "Câu chuyện Nhà hàng"; chủ đề 2 – 8: 3, bảng
+  "Câu chuyện của chủ đề 2 – 8"), **đoạn nối** sau mỗi chặng trừ chặng cuối, một **nơi chốn 3D** có **điểm xuất phát** và
+  các **điểm gặp**, các **nhân vật của câu chuyện** (bảng "Nhân vật của câu chuyện"; Nhà hàng: bảng "Nhân vật trong nhà
+  hàng"), khung cảnh trang trí xung quanh. Các mục "Câu chuyện Nhà hàng", "Chặng", "Đoạn nối", "Điểm gặp", "Lần đi", "Tiến
+  độ câu chuyện", "Sàn đi được" bên dưới áp dụng cho câu chuyện của mọi chủ đề (với "phòng ăn" đọc là nơi chốn của chủ đề).
+- **Chủ đề đã chuyển / chưa chuyển sang câu chuyện 3D** (V26-61) — trạng thái của mỗi chủ đề trong bản phát hành đang chạy
+  (bảng "Lộ trình chuyển sang câu chuyện 3D"): đã chuyển → S31 (REQ-14 – REQ-21, AC-27.2); chưa chuyển → S29 + S30 của
+  V26-59 (REQ-3 – REQ-10, AC-27.3). Một chủ đề chỉ đổi từ chưa chuyển sang đã chuyển, không bao giờ ngược lại.
+- **Màn hình chủ đề S29** (V26-59) — chỉ cho chủ đề chưa chuyển: hình nơi chốn làm nền, nhân vật của HV bên trái (trên điện
+  thoại: phía trên), danh sách "Các tình huống" bên phải với trạng thái "Hôm nay" của từng tình huống (REQ-3).
+- **Trạng thái "Hôm nay" của tình huống** (V26-59) — với mỗi HV, mỗi tình huống của chủ đề chưa chuyển và mỗi ngày theo giờ
+  Việt Nam: "Hôm nay: Đã hoàn thành" khi có ít nhất một lần hoàn thành được ghi nhận trong ngày đó (AC-10.1), nếu không
+  "Hôm nay: Chưa học"; về "Chưa học" lúc 00:00:00 (AC-10.6). "Hôm nay {x}/3" của chủ đề = số tình huống "Hôm nay: Đã hoàn
+  thành". "Lần tốt nhất" của tình huống không theo ngày.
+- **Số chặng hôm nay** (V26-60) — với mỗi HV, mỗi câu chuyện và mỗi ngày theo giờ Việt Nam: tập các chặng khác nhau đã được
+  ghi nhận xong trong ngày đó, ở bất kỳ lần đi nào (AC-19.7); k của nhãn "Hôm nay {k}/{n}" là số phần tử của tập; về 0 lúc
+  00:00:00. Là căn cứ của nhiệm vụ "Hoàn thành chủ đề {X}" (023).
+- **Lần đi** (bổ sung V26-60) — mỗi lần đi gắn với **ngày theo giờ Việt Nam lúc nó bắt đầu**; chỉ lần đi đang dở bắt đầu
+  trong ngày hôm nay mới được tiếp tục (AC-14.4); lần đi đang dở của ngày trước bị bỏ khi S31 mở (AC-14.7) và chặng của nó
+  tới hệ thống sau 00:00 bị từ chối (AC-19.8). Mỗi HV có nhiều nhất một lần đi đang dở cho mỗi câu chuyện.
+- **Tiến độ câu chuyện** (bổ sung V26-60, V26-61) — với mỗi HV và mỗi câu chuyện: lần đi đang dở của hôm nay (nếu có) và
+  các chặng đã xong của nó, số chặng hôm nay, đã từng hoàn thành hay chưa, **Lần tốt nhất** = tổng số lỗi nhỏ nhất của các
+  lần đi đã hoàn thành. Nhãn trên S26: "Hôm nay {k}/{n}" (AC-14.1) — "Chưa học" / "Đang học {k}/5" / "Đã hoàn thành" của
+  V26-55 không còn là nhãn bản đồ; "Đã hoàn thành · Lần tốt nhất: {b} lỗi" vẫn hiện trong bảng dưới khi S31 mở (AC-14.3).
+  Tiến độ tình huống đã ghi của một chủ đề trước khi nó chuyển được giữ nguyên nhưng không được chuyển sang tiến độ câu
+  chuyện (AC-27.4).
+- **Khung cảnh xung quanh** (quyết định hình ảnh 2026-11-27 – 11-29) — phần trang trí vẽ quanh nơi chốn 3D để vùng cảnh
+  luôn kín (AC-15.5, AC-15.7): không đi được, không chọn được, không có nhân vật nói.
+
+**Bảng "Lộ trình chuyển sang câu chuyện 3D" (V26-61 — AC-27.1).** Trạng thái hiện hành của từng chủ đề trong mỗi bản phát
+hành được ghi trong `docs/steering/decisions.md` (một dòng mỗi lần chuyển) và trong `progress.md` của module; QA kiểm thử
+REQ-27 theo trạng thái của bản đang chạy. Việc chuyển một chủ đề không cần đổi spec khi đúng các điều kiện dưới.
+
+| Đợt | Chủ đề | Trạng thái ở V26-61 | Điều kiện để chuyển |
+|-----|--------|---------------------|---------------------|
+| — | 1 Nhà hàng | Đã chuyển (V26-55, V26-60) | — |
+| 1 | 2 Khách sạn | Chủ đề được chuyển đầu tiên | Câu chuyện xây xong theo §7; bối cảnh chặng, chuyển động và câu nối được giáo viên tiếng Trung đọc soát và chủ dự án duyệt (AC-11.12); chủ dự án xem câu chuyện trên điện thoại và máy tính |
+| 2 | 3 Siêu thị & chợ · 4 Trà sữa & cà phê · 5 Đi lại & hỏi đường · 6 Bệnh viện & nhà thuốc · 7 Ngân hàng & bưu điện · 8 Ga tàu & sân bay | Chưa chuyển | Chỉ sau khi chủ dự án duyệt câu chuyện Khách sạn; mỗi chủ đề được chuyển riêng khi câu chuyện của nó đạt điều kiện của đợt 1; thứ tự đề xuất 3 → 8 |
+
+**Bảng "Câu chuyện của chủ đề 2 – 8" (V26-61 — AC-11.11, AC-19.1, AC-16.1).** Chặng 1, 2, 3 = tình huống 1, 2, 3 của bảng "Chủ
+đề và tình huống", riêng chủ đề 8 = 8.1, 8.3, 8.2 (chủ dự án, 2026-11-29) — tên, tên tiếng Trung, cấp, mọi câu, phương án,
+gợi ý, lời nhắc, từ mới nguyên văn, trừ các chỉnh sửa của bảng "Chỉnh sửa khi nối tình huống" dưới. Nhân vật và điểm gặp là
+câu chữ hiển thị / tiêu chí kiểm thử; chuyển động của đoạn nối là tiêu chí kiểm thử; **bối cảnh chặng 2, 3 là câu đề xuất**
+(câu chữ cuối cùng được giáo viên đọc soát và chủ dự án duyệt — AC-11.12); bối cảnh chặng 1 là bối cảnh của tình huống 1,
+chỉnh nhẹ cho hợp nơi chốn khi cần. Đề xuất không có câu nối (0 câu) — người viết có thể thêm 0 – 2 câu nối theo AC-11.12.
+Câu chuyện có thể nhảy thời gian giữa hai chặng; bối cảnh của chặng sau nói rõ thời điểm.
+
+| Chủ đề | Chặng 1 · 2 · 3 — nhân vật nói với bạn · điểm gặp | Đoạn nối sau chặng 1 — chuyển động · bối cảnh chặng 2 (đề xuất) | Đoạn nối sau chặng 2 — chuyển động · bối cảnh chặng 3 (đề xuất) |
+|--------|---------------------------------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------|
+| 2 Khách sạn | 1 Nhận phòng — Lễ tân · Quầy lễ tân · 2 Báo phòng có vấn đề — Lễ tân · Quầy lễ tân · 3 Trả phòng — Lễ tân · Quầy lễ tân | Nhân vật của bạn kéo vali tới thang máy và vào thang máy, cửa đóng; cảnh tối dần rồi sáng lại; nhân vật bước ra khỏi thang máy không có vali · "Buổi tối, điều hòa trong phòng không chạy. Bạn xuống sảnh để báo với lễ tân." (thay "gọi điện xuống lễ tân" của 2.2) | Nhân vật vào thang máy; cảnh tối dần rồi sáng lại; nhân vật bước ra cùng vali · "Hai ngày sau, bạn kéo vali xuống sảnh để trả phòng." |
+| 3 Siêu thị & chợ | 1 Tìm hàng trong siêu thị — Nhân viên siêu thị · Kệ hàng · 2 Hỏi giá và mặc cả — Người bán hàng · Sạp hoa quả · 3 Thanh toán ở quầy — Thu ngân · Quầy thu ngân | Nhân vật lấy một hộp sữa trong tủ mát bỏ vào giỏ rồi đi về phía góc chợ · "Táo ở sạp hoa quả cạnh siêu thị trông rất tươi. Bạn ghé hỏi giá." | Người bán đưa túi táo; nhân vật cầm túi đi về phía quầy thu ngân · "Bạn đã mua đủ đồ. Hãy ra quầy thu ngân để trả tiền." |
+| 4 Trà sữa & cà phê | 1 Gọi trà sữa — Nhân viên quán · Quầy gọi đồ uống · 2 Gọi cà phê — Nhân viên quán · Quầy gọi đồ uống · 3 Đồ uống bị làm nhầm — Nhân viên quán · Quầy nhận đồ | Nhân viên pha trà sữa và đặt cốc lên quầy nhận đồ; nhân vật cầm cốc đặt lên bàn của bạn rồi quay lại quầy · "Bạn của bạn nhắn nhờ mua thêm một cốc cà phê." | Nhân vật mang cà phê về bàn của bạn, ngồi xuống và uống thử trà sữa · "Bạn uống thử trà sữa — ngọt quá, dù bạn đã gọi 50% đường." |
+| 5 Đi lại & hỏi đường | 1 Hỏi đường — Người qua đường · Góc phố · 2 Đi taxi — Tài xế · Bãi taxi · 3 Đi tàu điện ngầm — Nhân viên ga · Lối xuống tàu điện ngầm | Người qua đường đi tiếp; nhân vật đi tới bãi taxi, tài xế đứng cạnh xe mở cửa · "Ga còn khá xa và trời sắp mưa. Bạn quyết định đi taxi." | Taxi chở nhân vật chạy một vòng quanh góc phố rồi đỗ cạnh lối xuống tàu điện ngầm; nhân vật xuống xe · "Hôm sau, bạn muốn tự đi tàu điện ngầm. Bạn hỏi nhân viên ga ở lối xuống." |
+| 6 Bệnh viện & nhà thuốc | 1 Đặt lịch khám — Nhân viên bệnh viện · Quầy đăng ký · 2 Khám bệnh — Bác sĩ · Phòng khám · 3 Mua thuốc — Dược sĩ · Quầy thuốc | Nhân vật ngồi xuống hàng ghế chờ; đèn trên cửa phòng khám sáng · "Đến giờ hẹn, bác sĩ mời bạn vào phòng khám." (6.1 nói trực tiếp ở quầy đăng ký thay vì gọi điện) | Nhân vật ra khỏi phòng khám, đi về phía quầy thuốc · "Bác sĩ dặn bạn uống thuốc. Bạn tới quầy thuốc ngay trong sảnh bệnh viện để mua." |
+| 7 Ngân hàng & bưu điện | 1 Đổi tiền — Nhân viên ngân hàng · Quầy ngân hàng · 2 Làm thẻ ngân hàng — Nhân viên ngân hàng · Quầy ngân hàng · 3 Gửi bưu kiện — Nhân viên bưu điện · Quầy bưu điện | Nhân vật đếm tiền, lấy một số thứ tự mới ở máy lấy số, ngồi chờ rồi quay lại quầy · "Bạn muốn làm thêm một thẻ ngân hàng để tiện tiêu tiền." | Nhân vật cầm hộp quà đi sang quầy bưu điện bên cạnh · "Bạn mang hộp quà sang quầy bưu điện bên cạnh để gửi về Việt Nam." |
+| 8 Ga tàu & sân bay | 1 Mua vé tàu (8.1) — Nhân viên bán vé · Quầy bán vé tàu · 2 Tàu bị trễ (8.3) — Nhân viên ga · Cửa ra sân ga · 3 Làm thủ tục bay (8.2) — Nhân viên sân bay · Quầy làm thủ tục bay | Nhân vật cất vé; cảnh tối dần rồi sáng lại; nhân vật kéo vali tới hàng ghế chờ trước cửa ra sân ga · "Sáng hôm sau, bạn tới ga để đi Thượng Hải — nhưng đã quá giờ mà tàu vẫn chưa tới." | Nhân vật kéo vali qua sảnh sang khu làm thủ tục bay · "Một tuần sau, đi Thượng Hải về, bạn quay lại nhà ga để bay về Hà Nội." |
+
+**Bảng "Chỉnh sửa khi nối tình huống" (chủ dự án, 2026-11-29 — AC-11.11, AC-11.12, NFR-4).** Chỉ những câu trong bảng này
+được khác nguyên văn kịch bản tình huống khi nằm trong câu chuyện 3D; câu của tình huống đó trên S30 (khi chủ đề chưa chuyển)
+không đổi. Mỗi chỉnh sửa đổi vài từ, trong HSK 1 – n của chặng (hoặc từ mới của nó), giữ ý của lượt và vai trò câu đúng /
+câu sai; pinyin và nghĩa đổi theo. Đây là các chỉnh sửa đề xuất cho những chỗ không khớp đã biết; chỗ không khớp khác được
+giáo viên tiếng Trung tìm thấy khi đọc soát một chủ đề được thêm vào bảng này (cùng dạng, cùng quy tắc) và được chủ dự án
+duyệt trước khi chủ đề đó được chuyển (AC-11.12).
+
+| Chủ đề · chặng (tình huống) | Không khớp với | Câu gốc → câu trong câu chuyện (đề xuất) |
+|-----------------------------|----------------|-------------------------------------------|
+| 4 · chặng 3 (4.3 Đồ uống bị làm nhầm) | chặng 1 (4.1): HV đã gọi 五分糖 (50% đường), 4.3 nói 少糖 (ít đường) | câu đúng của HV: 我点的是少糖，可是这杯太甜了。 → 我点的是五分糖，可是这杯太甜了。; 2 câu sai cùng lượt: 少糖 → 五分糖 (giữ phần sai còn lại); nhân viên: 您的奶茶，少糖。真不好意思！ → 您的奶茶，五分糖。真不好意思！ |
+| 6 · chặng 3 (6.3 Mua thuốc) | chặng 2 (6.2): HV đau đầu, hơi sốt, không ho, bác sĩ nói bị cảm; 6.3 nói cảm, hơi ho, không sốt | câu đúng của HV: 我感冒了，有点儿咳嗽。 → 我感冒了，有点儿头疼。; trả lời 发烧吗？: 不发烧。 → 有点儿发烧。 (câu sai và gợi ý của hai lượt chỉ đổi khi chúng nhắc 咳嗽 / 不发烧) |
+| 8 · chặng 2, 3 (8.3, 8.2) | thứ tự 8.1 → 8.3 → 8.2 | không cần chỉnh câu tiếng Trung — bối cảnh chặng nói rõ thời điểm (bảng trên) |
+
+
+**Bảng "Nơi chốn 3D của chủ đề" (V26-61 — AC-15.2, AC-15.5, AC-15.7, AC-16.4, AC-21.1, AC-21.3, NFR-19).** Cột "Đặc điểm
+tối thiểu" là tiêu chí kiểm thử; kích thước tính bằng mét của S31 (§7 "Sàn đi được"); chữ Hán trên biển là chữ trang trí.
+"{nơi chốn}" dùng trong dòng của bản 2D (AC-21.1), "{khu vực}" trong tên đọc được "Trong {khu vực}" khi nhân vật không ở
+điểm gặp nào (AC-21.3). Điểm xuất phát là nơi nhân vật của HV đứng ở đầu lần đi (AC-14.3); điểm gặp xa điểm xuất phát nhất
+là mốc của AC-16.4.
+
+| # | Chủ đề | {nơi chốn} · {khu vực} | Đặc điểm tối thiểu | Điểm xuất phát · điểm gặp | Khung cảnh xung quanh |
+|---|--------|------------------------|--------------------|---------------------------|-----------------------|
+| 1 | Nhà hàng | nhà hàng · phòng ăn | phòng ăn hình chữ nhật 18 × 10 mét theo mục "Phòng ăn" bên dưới | Cửa vào · Cửa vào, Bàn của bạn, Quầy bếp, Quầy thu ngân (bảng "Điểm gặp") | trái: vỉa hè có cây trồng trong bồn, ghế dài, biển hiệu, đèn đường; phải: trạm xe buýt (làn dừng xe, mái chờ kính có ghế, bản đồ tuyến, biển quảng cáo sáng, biển dừng xe) với đúng một người đứng chờ cạnh mái chờ |
+| 2 | Khách sạn | khách sạn · sảnh khách sạn | sảnh hình chữ nhật 14 – 20 × 8 – 12 mét; cửa xoay hoặc cửa kính ở tường trước; quầy lễ tân dài có biển 前台; ít nhất 2 cửa thang máy ở tường sau; khu ghế chờ có ít nhất 1 ghế sofa và bàn thấp; xe đẩy hành lý; đèn chùm | Cửa vào · Quầy lễ tân, Thang máy | vỉa hè có mái che lối vào, chậu cây, đèn đường |
+| 3 | Siêu thị & chợ | siêu thị · siêu thị | gian hàng 14 – 20 × 8 – 12 mét; cửa kính; ít nhất 3 dãy kệ có hàng; tủ mát có sữa; góc chợ với ít nhất 1 sạp mái sọc có thùng hoa quả (táo); quầy thu ngân có máy tính tiền cạnh cửa; xe đẩy hoặc giỏ hàng | Cửa vào · Kệ hàng, Sạp hoa quả, Quầy thu ngân | vỉa hè, hàng xe đẩy, đèn đường |
+| 4 | Trà sữa & cà phê | quán · quán | quán 10 – 16 × 8 – 10 mét; cửa vào; quầy gọi đồ uống có bảng thực đơn chữ Hán (奶茶, 咖啡); quầy pha chế có máy pha cà phê; quầy nhận đồ; ít nhất 3 bàn nhỏ có ghế, trong đó bàn của bạn | Cửa vào · Quầy gọi đồ uống, Quầy nhận đồ, Bàn của bạn | vỉa hè có ô che và bàn ngoài trời |
+| 5 | Đi lại & hỏi đường | góc phố · góc phố | góc phố ngoài trời 18 – 24 × 10 – 14 mét; vỉa hè và một con phố có vạch qua đường; trạm chờ xe buýt có mái che; bãi taxi với ít nhất 1 taxi đỗ; lối xuống tàu điện ngầm có biển 地铁 và cầu thang đi xuống; cột biển chỉ đường | Đầu vỉa hè · Góc phố, Bãi taxi, Lối xuống tàu điện ngầm | nhà phố hai bên, đèn đường, cây |
+| 6 | Bệnh viện & nhà thuốc | bệnh viện · sảnh bệnh viện | sảnh 14 – 20 × 8 – 12 mét; cửa vào; quầy đăng ký có biển 挂号; hàng ghế chờ; phòng khám mở một phía có bàn bác sĩ và giường khám; quầy thuốc có chữ thập xanh lá, biển 药店 và kệ thuốc | Cửa vào · Quầy đăng ký, Phòng khám, Quầy thuốc | vỉa hè, xe cứu thương đỗ, đèn đường |
+| 7 | Ngân hàng & bưu điện | ngân hàng · ngân hàng | sảnh 14 – 20 × 8 – 12 mét; cửa vào; máy lấy số thứ tự; hàng ghế chờ; ít nhất 2 quầy giao dịch có vách kính và biển 银行; quầy bưu điện màu xanh lá có biển 邮局, cân và hòm thư | Cửa vào · Quầy ngân hàng, Quầy bưu điện | bậc thềm và hàng cột trước cửa, máy ATM, hòm thư xanh |
+| 8 | Ga tàu & sân bay | nhà ga · nhà ga | **một nhà ga liên vận chung cho "Sân bay" và "Ga tàu"** (sân bay có ga tàu nối liền) 18 – 24 × 10 – 14 mét; cửa vào; bảng giờ tàu và giờ bay; quầy bán vé tàu có biển 售票处; quầy làm thủ tục bay có biển 值机 và cân / băng chuyền hành lý; cửa ra sân ga có biển 检票口 và hàng ghế chờ | Cửa vào · Quầy bán vé tàu, Quầy làm thủ tục bay, Cửa ra sân ga | qua vách kính: một phía đường băng với máy bay đỗ, phía kia sân ga với đoàn tàu đỗ (cả hai đứng yên) |
+
+**Bảng "Nhân vật của câu chuyện" (V26-61 — AC-15.3, AC-15.4; Nhà hàng: bảng "Nhân vật trong nhà hàng").** Tên lơ lửng là
+câu chữ hiển thị (trùng nhãn nhân vật của tình huống); hình dáng là tiêu chí nhận ra vai, chi tiết vẽ thuộc thiết kế. Chỉ
+Nhà hàng có bạn đi cùng. Mỗi nơi chốn có ít nhất 2 người khác không nói, không chọn được.
+
+| Chủ đề | Nhân vật nói với bạn — tên lơ lửng · hình dáng · chỗ đầu lần đi · chặng | Người khác không nói |
+|--------|---------------------------------------------------------------------------|----------------------|
+| 2 Khách sạn | "Lễ tân · 前台 qiántái" · đồng phục khách sạn, khăn quàng cổ · sau quầy lễ tân · 1 – 3 | khách ngồi sofa; nhân viên hành lý cạnh xe đẩy |
+| 3 Siêu thị & chợ | "Nhân viên siêu thị · 店员 diànyuán" · áo đồng phục, tạp dề · cạnh dãy kệ · 1; "Người bán hàng · 老板 lǎobǎn" · tạp dề, mũ · sau sạp hoa quả · 2; "Thu ngân · 收银员 shōuyínyuán" · áo đồng phục siêu thị · sau quầy thu ngân · 3 | khách đẩy xe hàng; khách chọn hoa quả |
+| 4 Trà sữa & cà phê | "Nhân viên quán · 店员 diànyuán" · tạp dề, mũ lưỡi trai · sau quầy gọi đồ uống · 1 – 3 | khách ngồi uống ở các bàn khác |
+| 5 Đi lại & hỏi đường | "Người qua đường · 路人 lùrén" · thường phục, túi xách · ở góc phố · 1; "Tài xế · 司机 sījī" · áo sơ mi, mũ tài xế · cạnh taxi · 2; "Nhân viên ga · 工作人员 gōngzuò rényuán" · đồng phục tàu điện ngầm · ở lối xuống tàu điện ngầm · 3 | người chờ xe buýt; người đi bộ |
+| 6 Bệnh viện & nhà thuốc | "Nhân viên bệnh viện · 工作人员 gōngzuò rényuán" · áo blouse màu · sau quầy đăng ký · 1; "Bác sĩ · 医生 yīshēng" · áo blouse trắng, ống nghe · trong phòng khám · 2; "Dược sĩ · 药师 yàoshī" · áo blouse trắng có chữ thập xanh · sau quầy thuốc · 3 | bệnh nhân ngồi ghế chờ |
+| 7 Ngân hàng & bưu điện | "Nhân viên ngân hàng · 工作人员 gōngzuò rényuán" · vest, cà vạt · sau quầy ngân hàng · 1 – 2; "Nhân viên bưu điện · 工作人员 gōngzuò rényuán" · đồng phục xanh lá · sau quầy bưu điện · 3 | khách ngồi chờ; khách ở quầy khác |
+| 8 Ga tàu & sân bay | "Nhân viên bán vé · 售票员 shòupiàoyuán" · đồng phục đường sắt · sau quầy bán vé · 1; "Nhân viên sân bay · 工作人员 gōngzuò rényuán" · đồng phục hàng không, khăn cổ · sau quầy làm thủ tục · 2; "Nhân viên ga · 工作人员 gōngzuò rényuán" · đồng phục đường sắt, mũ · ở cửa ra sân ga · 3 | hành khách kéo vali; người ngồi chờ |
+
 
 - **Chủ đề giao tiếp** — một nơi chốn đời sống (8 chủ đề, bảng dưới): số thứ tự, tên (tên lơ lửng trên S26, tiêu đề
   S29), tên tiếng Trung + pinyin, mô tả ngắn, hình minh họa nơi chốn (nền của S30; với Nhà hàng: bản 2D của S31), một
@@ -926,38 +1119,37 @@ ngân ngay cạnh cửa vào, bên trong phòng; ít nhất 6 bàn có ghế, tr
 món đã được mang ra. Bản 2D (AC-21.1) dùng hình minh họa nơi chốn của Nhà hàng (bảng chủ đề) vẽ cùng bố cục, với các nhân
 vật ở đúng điểm của họ.
 
-**Câu chữ giao diện (nguyên văn; {x}, {k}, {b}, {i}, {n}, {s} là số; {vai}, {điểm gặp} theo bảng "Nhân vật trong nhà hàng" và "Điểm gặp"):**
+**Câu chữ giao diện (nguyên văn; {x}, {k}, {b}, {i}, {n}, {s} là số; {vai}, {điểm gặp}, {nơi chốn}, {khu vực} theo các bảng "Nhân vật trong nhà hàng", "Nhân vật của câu chuyện", "Điểm gặp", "Nơi chốn 3D của chủ đề" — viết lại 2026-11-29 cho V26-59 – V26-61):**
 
 | Chỗ | Câu chữ | AC |
 |-----|---------|----|
-| S26 (019) | biển hiệu "Phố giao tiếp" · tên lơ lửng / mục / thẻ = tên chủ đề (§7) · nhãn "{x}/3" · nhãn của Nhà hàng "Chưa học" · "Đang học {k}/5" · "Đã hoàn thành" · mô tả ngắn (§7) · dòng menu "Chỉ đường" "Phố giao tiếp" · (V26-57) tên lơ lửng / mục / thẻ "Sân bay", "Ga tàu" · mô tả "Chủ đề Ga tàu & sân bay: mua vé tàu, làm thủ tục bay và hỏi khi bị trễ." · dòng menu "Sân bay", "Ga tàu" · biển 机场, 火车站 và biển chữ Hán của các công trình (trang trí) | AC-2.1, AC-2.2, AC-2.4, AC-2.6, AC-14.1, AC-22.1, AC-23.2, AC-23.3, AC-24.1 |
-| S29 | (thôi hiển thị từ V26-58 — chỉ chuyển tiếp sang S30, AC-3.1; câu chữ cũ: "Tình huống {k}", "HSK {n}", "Vai của bạn: {vai}", mục tiêu, "Chưa học", "Bắt đầu", "Học lại" không còn dùng) | AC-3.1 |
-| Đầu dòng hội thoại S30 (V26-58) | tên chủ đề · tên tiếng Trung + pinyin · mô tả ngắn · "Đã hoàn thành {x}/3 tình huống" · bối cảnh chung · bối cảnh nhánh | AC-3.2, AC-4.3 |
-| Thanh trên S30 | "Quay lại" · "{tên chủ đề}" (ngoài nhánh) · "{tên tình huống} · {tên chủ đề}" (trong nhánh) · "Lượt {i}/{n}" (trong nhánh) · "Pinyin" · "Nghĩa" · "Tự động đọc" | AC-4.1 |
-| Lượt chọn việc / lượt hỏi thêm (V26-58) | "Chọn việc bạn muốn làm." · "Làm thêm việc khác hoặc chào ra về." · tên việc = tên tình huống · "Ra về" · "Đã hoàn thành · Lần tốt nhất: {b} lỗi" · "Đã xong tình huống {tên tình huống} · {k} lỗi" | AC-3.5, AC-25.3, AC-26.1, AC-26.2 |
+| S26 (019) | biển hiệu "Phố giao tiếp" · tên lơ lửng / mục / thẻ = tên chủ đề (§7) · nhãn "Hôm nay {x}/3" (chủ đề chưa chuyển) · "Hôm nay {k}/{n}" (chủ đề đã chuyển, ví dụ "Hôm nay 2/5", "Hôm nay 0/3") · mô tả ngắn (§7) · dòng menu "Chỉ đường" "Phố giao tiếp" · (V26-57) tên lơ lửng / mục / thẻ "Sân bay", "Ga tàu" · mô tả "Chủ đề Ga tàu & sân bay: mua vé tàu, làm thủ tục bay và hỏi khi bị trễ." · dòng menu "Sân bay", "Ga tàu" · biển 机场, 火车站 và biển chữ Hán của các công trình (trang trí) | AC-2.1, AC-2.2, AC-2.4, AC-2.6, AC-14.1, AC-22.1, AC-23.2, AC-23.3, AC-24.1 |
+| S29 (V26-59, chủ đề chưa chuyển) | "Quay lại" · tên chủ đề · tên tiếng Trung + pinyin · mô tả ngắn · "Nhân vật của bạn" (tên đọc được) · "Các tình huống" · "Hôm nay đã hoàn thành {x}/3 tình huống" · "Tình huống {k}" (tên đọc được) · "HSK {n}" · "Vai của bạn: {vai}" · mục tiêu · "Hôm nay: Đã hoàn thành" · "Hôm nay: Chưa học" · "Lần tốt nhất: {b} lỗi" · "Bắt đầu" · "Học lại" · "Trạng thái "Hôm nay" được làm mới lúc 00:00 mỗi ngày." | REQ-3 |
+| Thanh trên S30 | "Quay lại" · "{tên tình huống} · {tên chủ đề}" · "Lượt {i}/{n}" · "Pinyin" · "Nghĩa" · "Tự động đọc" | AC-4.1 |
 | Cảnh S30 | "Bạn · {vai của HV}" · "{vai} · {chữ Hán} {pinyin}" | AC-4.2 |
 | Hội thoại | bối cảnh · lời nhắc · "Nghe" · "Nghe chậm" · "Xem nghĩa" · "Đúng" · "Chưa đúng" (dấu trên phương án và tiêu đề khung gợi ý) · gợi ý (§7) · "Xem tổng kết" · "Phương án {k}" (tên đọc được) | REQ-5 – REQ-8, AC-13.2 |
 | Giọng đọc | "Thiết bị của bạn chưa có giọng đọc tiếng Trung, nên chỉ hiển thị chữ." · "Không đọc được câu này. Hãy thử lại." | AC-8.4, AC-8.6 |
-| Tổng kết | "Tổng kết" · "Bạn đã hoàn thành {n} tình huống ở {tên chủ đề}!" · "Số lỗi lần này: {k}" · "{tên tình huống}: {k} lỗi · Lần tốt nhất: {b} lỗi" · "Câu mẫu" · "Từ mới" · "Mở đầu" · "Nghe" · "Học lại" · "Về bản đồ" · "Chưa lưu được kết quả lần này. Đang thử lại…" (V26-58; trước đó "Bạn đã hoàn thành tình huống {tên tình huống}!", "Tình huống tiếp theo", "Về chủ đề") | REQ-9, AC-10.5 |
-| Rời giữa chừng | "Rời cuộc hội thoại?" · "Phần đang học của tình huống này sẽ không được lưu. Các tình huống đã xong vẫn được giữ." · "Ở lại" · "Rời đi" (V26-58; trước đó "Rời tình huống?" · "Lần học này sẽ không được lưu.") | AC-10.3 |
+| Tổng kết S30 | "Tổng kết" · "Bạn đã hoàn thành tình huống {tên tình huống}!" · "Số lỗi lần này: {k}" · "Lần tốt nhất: {b} lỗi" · "Câu mẫu" · "Từ mới" · "Nghe" · "Học lại" · "Tình huống tiếp theo" · "Về chủ đề" · "Chưa lưu được kết quả lần này. Đang thử lại…" | REQ-9, AC-10.5 |
+| Rời giữa chừng S30 | "Rời tình huống?" · "Lần học này sẽ không được lưu." · "Ở lại" · "Rời đi" | AC-10.3 |
 | Lỗi tải | "Không tải được nội dung. Vui lòng thử lại." · "Thử lại" | AC-1.6 |
-| Thanh trên S31 | "Quay lại" · "Nhà hàng · 餐厅 cāntīng" · "Chặng {s}/5" · "Lịch sử hội thoại" · "Tùy chọn" | AC-15.1 |
+| Thanh trên S31 | "Quay lại" · "{tên chủ đề} · {chữ Hán} {pinyin}" (ví dụ "Nhà hàng · 餐厅 cāntīng") · "Chặng {s}/{n}" · "Lịch sử hội thoại" · "Tùy chọn" | AC-15.1 |
 | Menu "Tùy chọn" (S31) | "Pinyin" · "Nghĩa" · "Tự động đọc" · "Bắt đầu lại từ đầu" | AC-18.3 |
 | Cảnh S31 | "Bạn" · "{vai} · {chữ Hán} {pinyin}" · dấu chỉ "Nói chuyện" | AC-15.3, AC-16.1 |
 | Bong bóng (S31) | tên vai / "Bạn" · "Nghe" · "Nghe chậm" · "Xem nghĩa" | AC-17.1 |
-| Bảng dưới S31 | "Chặng {s}/5 · {tên chặng}" · bối cảnh · "Tiếp theo: nói chuyện với {vai} ở {điểm gặp}." · "Nói chuyện với {vai}" · "Đang đi tới {vai}…" · "Bây giờ hãy nói chuyện với {vai}." · "Lượt {i}/{n}" · lời nhắc · "Nghe" (mỗi phương án) · "Đúng" · "Chưa đúng" · gợi ý · "Đã xong chặng {s}/5: {tên chặng}" · "Tiếp tục từ chặng {s}/5: {tên chặng}" · "Đã hoàn thành · Lần tốt nhất: {b} lỗi" · "Xem tổng kết" · "Chưa lưu được tiến độ. Đang thử lại…" | AC-14.3, AC-14.4, REQ-16, REQ-18, REQ-19 |
+| Bảng dưới S31 | "Chặng {s}/{n} · {tên chặng}" · bối cảnh · "Tiếp theo: nói chuyện với {vai} ở {điểm gặp}." · "Nói chuyện với {vai}" · "Đang đi tới {vai}…" · "Bây giờ hãy nói chuyện với {vai}." · "Lượt {i}/{n}" · lời nhắc · "Nghe" (mỗi phương án) · "Đúng" · "Chưa đúng" · gợi ý (khung nổi trên vùng cảnh — AC-18.6) · "Đã xong chặng {s}/{n}: {tên chặng}" · "Tiếp tục từ chặng {s}/{n}: {tên chặng}" · "Đã hoàn thành · Lần tốt nhất: {b} lỗi" · "Xem tổng kết" · "Chưa lưu được tiến độ. Đang thử lại…" | AC-14.3, AC-14.4, REQ-16, REQ-18, REQ-19 |
 | Lịch sử hội thoại (S31) | "Lịch sử hội thoại" · "Đóng" | AC-17.4 |
 | Rời câu chuyện (S31) | "Rời câu chuyện?" · "Phần đang học của chặng này sẽ không được lưu. Các chặng đã xong vẫn được giữ." · "Ở lại" · "Rời đi" | AC-14.6 |
 | Bắt đầu lại (S31) | "Bắt đầu lại từ đầu?" · "Các chặng đã học trong lần này sẽ không được tính nữa." · "Bắt đầu lại" · "Hủy" | AC-18.4 |
-| Tổng kết S31 | "Tổng kết" · "Bạn đã hoàn thành câu chuyện Nhà hàng!" · "Số lỗi lần này: {k}" · "Lần tốt nhất: {b} lỗi" · "Chặng {s} · {tên chặng}: {k} lỗi" · "Câu mẫu" · "Từ mới" · "Nghe" · "Học lại" · "Về bản đồ" | REQ-20 |
-| Bản 2D S31 | "Thiết bị của bạn không hiển thị được nhà hàng 3D. Bạn vẫn học được đầy đủ." | AC-21.1 |
-| Trình đọc màn hình (S31) | "Đang đi tới {vai}…" · "Đã tới {điểm gặp}." · "Nhà hàng. Bạn đang ở {điểm}. Tiếp theo: {vai} ở {điểm gặp}." · "Trong phòng ăn" · "Nghe phương án {k}" | AC-21.3 |
+| Tổng kết S31 | "Tổng kết" · "Bạn đã hoàn thành câu chuyện {tên chủ đề}!" · "Số lỗi lần này: {k}" · "Lần tốt nhất: {b} lỗi" · "Chặng {s} · {tên chặng}: {k} lỗi" · "Chặng {s} · {tên chặng}" (tiêu đề phần) · "Câu mẫu" · "Từ mới" · "Nghe" · "Học lại" · "Về bản đồ" | REQ-20 |
+| Bản 2D S31 | "Thiết bị của bạn không hiển thị được {nơi chốn} 3D. Bạn vẫn học được đầy đủ." (Nhà hàng: "Thiết bị của bạn không hiển thị được nhà hàng 3D. Bạn vẫn học được đầy đủ.") | AC-21.1 |
+| Trình đọc màn hình (S31) | "Đang đi tới {vai}…" · "Đã tới {điểm gặp}." · "{tên chủ đề}. Bạn đang ở {điểm}. Tiếp theo: {vai} ở {điểm gặp}." · "Trong {khu vực}" (Nhà hàng: "Trong phòng ăn") · "Nghe phương án {k}" | AC-21.3 |
+| Không còn hiển thị (V26-58, thôi áp dụng từ V26-59) | "Chọn việc bạn muốn làm." · "Làm thêm việc khác hoặc chào ra về." · "Ra về" · "Đã xong tình huống {tên tình huống} · {k} lỗi" · "Rời cuộc hội thoại?" · "Bạn đã hoàn thành {n} tình huống ở {tên chủ đề}!" · "Đã hoàn thành {x}/3 tình huống" · nhãn "{x}/3" không có "Hôm nay" · (V26-55, thôi là nhãn bản đồ từ V26-60) "Chưa học" · "Đang học {k}/5" · "Đã hoàn thành" | REQ-25, REQ-26, AC-14.1 |
 
 - **Công trình chủ đề trên S26 (bổ sung bảng "Công trình trên bản đồ" của 019 §7 — AC-2.1 – AC-2.5):** từ V26-57
   **#8 – #14** = chủ đề 1 – 7 theo thứ tự của §7 (#8 Nhà hàng … #14 Ngân hàng & bưu điện) trên Phố giao tiếp, **#15 "Sân
   bay"** và **#16 "Ga tàu"** = chủ đề 8 "Ga tàu & sân bay" ở ngoại ô (mục "Ngoại ô" dưới) — trước V26-57 #15 là tòa nhà "Ga
   tàu & sân bay" trên phố —, đứng sau 6 công trình của 019 và công trình #7 "Cửa
-  hàng số may mắn" của 021; loại "Chủ đề giao tiếp (022, S29; #8 Nhà hàng: S31; #15, #16: S29 của chủ đề 8)"; mô tả ngắn như bảng trên — #15 và #16 cùng mô tả
+  hàng số may mắn" của 021; loại "Chủ đề giao tiếp (022 — V26-61: S31 khi chủ đề đã chuyển sang câu chuyện 3D, S29 khi chưa; #8 Nhà hàng: S31; #15, #16: màn hình của chủ đề 8)"; mô tả ngắn như bảng trên — #15 và #16 cùng mô tả
   "Chủ đề Ga tàu & sân bay: mua vé tàu, làm thủ tục bay và hỏi khi bị trễ."; khi chọn: mở S29 của chủ đề
   ngay — từ V26-58 mở thẳng cuộc hội thoại S30 của chủ đề; #8 Nhà hàng mở S31 (V26-55) — (không màn hình đang tải, không sảnh chờ); vị trí của #8 – #14: dọc cùng một con phố, ngoài công viên trung tâm và lô Khu trò
   chơi, cửa quay ra con phố đó — là tiêu chí kiểm thử; gợi ý thiết kế (không phải tiêu chí): một con phố phía nam công
@@ -1016,6 +1208,33 @@ chữ Hán trên biển chỉ để trang trí (không được đọc riêng, k
 
 ## 8. Edge Cases & Error Handling
 
+- **(V26-61) Chủ đề vừa được chuyển trong ngày:** 08:00 HV học xong "Nhận phòng" trên S30 (nhãn "Hôm nay 1/3"); 10:00 bản
+  phát hành chuyển Khách sạn → nhãn "Hôm nay 0/3" (số chặng của câu chuyện — AC-27.4), S29 / S30 của Khách sạn mở S31, lần
+  đi mới từ chặng 1; "Lần tốt nhất" của 2.1 – 2.3 được giữ nhưng không hiện; nhiệm vụ 023 "Học tình huống «Nhận phòng» ở
+  Khách sạn" đã giao trong ngày vẫn tính khi HV học xong chặng 1 của câu chuyện (023 §7).
+- **(V26-61) Đang ở S29 / S30 đúng lúc chủ đề được chuyển:** lần học S30 đang dở có thể không được ghi nhận nếu bản mới đã
+  chạy khi HV tới câu cuối (giới hạn đã biết — một lần chuyển cho mỗi chủ đề); tiến độ đã ghi không mất; lần mở kế tiếp
+  của mọi lối vào → S31 (AC-27.2). Dấu trang cũ tới S29 / S30 của chủ đề đã chuyển → S31 (AC-14.2).
+- **(V26-61) Đường dẫn S31 kèm chủ đề chưa chuyển** → S29 của chủ đề (AC-27.3); kèm chủ đề không tồn tại → A05 (AC-1.5).
+- **(V26-60) S31 để mở qua 00:00:** HV đang ở chặng 2 lúc 23:58, xong chặng 2 lúc 00:01 → chặng không được ghi nhận, không
+  tính "Hôm nay" hay nhiệm vụ, S31 hiện lần đi mới từ "Chặng 1/{n}" (AC-19.8); "Đã hoàn thành" / "Lần tốt nhất" giữ nguyên.
+  Rời S31 lúc 23:50 sau chặng 2, mở lại 00:10 → lần đi mới từ chặng 1 (AC-14.7), không có "Tiếp tục từ chặng 3/{n}".
+- **(V26-60) Học lại chặng đã học trong ngày:** xong chặng 1 – 2 ("Hôm nay 2/5"), "Bắt đầu lại từ đầu", học lại chặng 1 →
+  vẫn "Hôm nay 2/5"; học tiếp tới chặng 5 → "Hôm nay 5/5" (AC-19.7). Học hết 5 chặng rồi "Học lại" và học lại cả 5 → vẫn
+  "Hôm nay 5/5".
+- **(V26-59) Trạng thái "Hôm nay" của tình huống:** hoàn thành lúc 23:59:59,9 → tính cho ngày cũ; lúc 00:00:00,0 → cho ngày
+  mới (AC-10.6); S29 mở qua 00:00 → trạng thái ngày mới hiện ở lần mở / tải lại kế tiếp. Kết quả hoàn thành lưu thất bại
+  rồi lưu được sau 00:00 → tính cho ngày lưu được (theo thời điểm hệ thống ghi nhận).
+- **(V26-61) Chủ đề 8:** chạm "Ga tàu" hay "Sân bay" → cùng một nhà ga liên vận 3D và cùng lần đi; "Quay lại" về cửa nơi đã
+  chạm (AC-2.5); hai nhãn luôn giống nhau.
+- **(V26-61) Nội dung không khớp khi nối các tình huống:** được sửa bằng chỉnh sửa tối thiểu của bảng "Chỉnh sửa khi nối tình
+  huống" (§7) — ví dụ chặng 3 của Trà sữa & cà phê nói 五分糖 như chặng 1, chặng 3 của Bệnh viện & nhà thuốc nói đau đầu và
+  hơi sốt như chặng 2; trên S30 (chủ đề chưa chuyển) các câu đó giữ nguyên văn; chỗ không khớp khác chỉ được sửa khi đã thêm
+  vào bảng đó và được duyệt (AC-11.11, AC-11.12).
+- **(Hình ảnh S31) Bảng dưới và khung gợi ý:** chọn sai → khung "Chưa đúng" nổi trên vùng cảnh ngay trên bảng dưới, bảng dưới
+  và vùng cảnh không đổi kích thước (AC-18.1, AC-18.6); cửa sổ thấp (điện thoại cầm ngang 640 × 360) → bảng dưới không quá
+  60 % chiều cao, phương án cuộn bên trong bảng.
+
 - **Chọn sai cả hai câu sai của một lượt:** 2 lỗi, chỉ còn câu đúng chọn được; khung gợi ý là gợi ý của câu sai vừa chọn
   (AC-6.3, AC-6.4). Lần học có 5 lượt sai hết → 10 lỗi, vẫn hoàn thành, không "thua" (AC-5.5).
 - **Chạm nhanh nhiều lần:** chạm câu đúng hai lần hay chạm câu sai ngay sau câu đúng → chỉ lần chạm câu đúng đầu tiên
@@ -1024,12 +1243,12 @@ chữ Hán trên biển chỉ để trang trí (không được đọc riêng, k
 - **Lần tốt nhất:** lần đầu 4 lỗi → "Lần tốt nhất: 4 lỗi"; lần sau 6 lỗi → vẫn 4; lần sau 0 lỗi → "Lần tốt nhất: 0 lỗi"
   (AC-10.1). Hai thiết bị cùng hoàn thành một tình huống gần như cùng lúc (2 lỗi và 1 lỗi) → "Lần tốt nhất: 1 lỗi"
   (NFR-3).
-- **Rời giữa chừng (V26-58):** "Quay lại" sau lượt 3 của một nhánh → hộp "Rời cuộc hội thoại?"; "Ở lại" → tiếp tục đúng
+- **Rời giữa chừng (V26-58 — thôi áp dụng; từ V26-59 theo AC-10.2, AC-10.3: hộp "Rời tình huống?", "Rời đi" về S29, lần học dở không lưu):** "Quay lại" sau lượt 3 của một nhánh → hộp "Rời cuộc hội thoại?"; "Ở lại" → tiếp tục đúng
   chỗ cũ; "Rời đi" → S26 trước cửa công trình, nhánh đó không được ghi nhận, các nhánh đã xong trước đó trong lần ghé được
   giữ (AC-10.2, AC-10.3). "Quay lại" khi chưa chọn đúng lượt nào của nhánh đang diễn ra, ở phần mở đầu, lượt chọn việc,
   lượt hỏi thêm hay phần kết → về S26 ngay, không hỏi (AC-3.6). Thao tác quay lại của trình duyệt, tải lại, đóng ứng dụng →
   không hỏi, như "Rời đi". Mở lại → lần ghé mới từ câu đầu tiên của phần mở đầu (AC-25.5).
-- **Câu cuối của nhánh đã hiển thị nhưng HV rời trước khi chào ra về:** nhánh đã được ghi nhận (AC-10.1); rời S30 lúc đó
+- **(V26-58 — thôi áp dụng) Câu cuối của nhánh đã hiển thị nhưng HV rời trước khi chào ra về:** nhánh đã được ghi nhận (AC-10.1); rời S30 lúc đó
   không mất kết quả, không hỏi "Rời cuộc hội thoại?"; "Tổng kết" của lần ghé đó không xem được (giới hạn đã biết).
 - **Mất kết nối giữa lần học:** học tiếp được tới "Tổng kết" (NFR-3); lưu kết quả thất bại → "Chưa lưu được kết quả lần
   này. Đang thử lại…" và tự thử lại (AC-10.5); HV rời S30 trước khi lưu được → lần học đó không được ghi nhận (giới hạn
@@ -1043,13 +1262,13 @@ chữ Hán trên biển chỉ để trang trí (không được đọc riêng, k
 - **Đổi công tắc giữa lần học:** áp dụng ngay cho mọi câu đã hiển thị và mọi phương án (AC-7.1); "Tổng kết" luôn có đủ
   pinyin và nghĩa (AC-9.2, AC-9.3).
 - **Câu dài, nghĩa tiếng Việt dài ở 360 px:** xuống dòng, không cắt chữ, không cuộn ngang (NFR-6).
-- **"Tổng kết" (V26-58):** chỉ có "Học lại" và "Về bản đồ"; không còn "Tình huống tiếp theo" hay "Về chủ đề" (AC-9.5).
+- **"Tổng kết" (V26-59, thay V26-58):** "Học lại", "Tình huống tiếp theo" (chỉ sau tình huống 1, 2) và "Về chủ đề" (AC-9.5).
 - **Đường dẫn trực tiếp:** chưa đăng nhập → A01 → màn hình đã yêu cầu (AC-1.3); GV → A05 (AC-1.4); chủ đề / tình huống
   không tồn tại → A05 (AC-1.5). V26-58: S29 của chủ đề 2 – 8 hay S30 của một tình huống (dấu trang cũ) → S30 của chủ đề,
   lần ghé mới từ phần mở đầu, không vào thẳng nhánh (AC-3.1, AC-3.4); "Quay lại" → S26 trước cửa công trình đầu tiên của
   chủ đề ("Sân bay" với chủ đề 8 — AC-2.5).
-- **HV mới kích hoạt:** mọi tình huống "Chưa học", mọi nhãn "0/3", "Đã hoàn thành 0/3 tình huống", không phương án nào ở
-  lượt chọn việc có dấu "Đã hoàn thành"; Nhà hàng "Chưa học", S31 mở lần đi mới ở cửa vào.
+- **HV mới kích hoạt:** mọi tình huống "Hôm nay: Chưa học", không có "Lần tốt nhất", mọi nhãn "Hôm nay 0/3" / "Hôm nay
+  0/5", "Hôm nay đã hoàn thành 0/3 tình huống"; S31 của mọi chủ đề đã chuyển mở lần đi mới ở điểm xuất phát.
 - **HV bị khóa giữa lần học:** yêu cầu kế tiếp bị từ chối theo 001 (về A01), lần học không được ghi nhận; tiến độ cũ giữ
   nguyên (AC-12.3). **HV bị xóa:** tiến độ không truy cập được ngay, xóa trong 24 giờ (AC-12.4).
 - **Nội dung đổi ở bản phát hành sau** (sửa câu của một tình huống): trạng thái "Đã hoàn thành" và "Lần tốt nhất" giữ
@@ -1086,7 +1305,7 @@ chữ Hán trên biển chỉ để trang trí (không được đọc riêng, k
   ra được (AC-23.7, NFR-17). Mức 50 % lúc mở S26 vẫn đặt nhân vật ở giữa (019 AC-4.3).
 - **Giảm chuyển động hoặc khung hình thấp:** cửa xoay, đèn lồng, cờ, mái che sọc, cốc trà sữa đứng yên (3 máy bay luôn đứng yên);
   nhân vật tới cửa ngay (AC-22.5, 019 AC-11.5, AC-11.6).
-- **Bản 2D:** không có ngoại ô để đi; thẻ "Sân bay" và "Ga tàu" mở ngay cuộc hội thoại S30 của chủ đề 8 (AC-2.4, AC-22.6).
+- **Bản 2D:** không có ngoại ô để đi; thẻ "Sân bay" và "Ga tàu" mở ngay màn hình của chủ đề 8 — S29 khi chưa chuyển, S31 khi đã chuyển (AC-2.4, AC-22.6).
 - **Thành phố trực tuyến (020):** HV khác cũng đi ra ngoại ô và thấy nhau ở đó như ở thị trấn; mỗi người chỉ thấy nhãn
   tiến độ của chính mình (AC-12.1).
 - **Nhiệm vụ hằng ngày (023):** "Đi tới" của nhiệm vụ Phố giao tiếp vẫn đưa nhân vật tới điểm đầu phố (AC-2.7), không ra
@@ -1095,7 +1314,7 @@ chữ Hán trên biển chỉ để trang trí (không được đọc riêng, k
 - **Màn hình rất thấp (điện thoại cầm ngang):** menu "Chỉ đường" 9 dòng cuộn được bên trong, không thanh cuộn, ≥ 5 dòng
   nhìn thấy (AC-24.4).
 
-**Câu chuyện Nhà hàng (S31, V26-55):**
+**Câu chuyện Nhà hàng (S31, V26-55) — từ V26-60 / V26-61 áp dụng cho câu chuyện 3D của mọi chủ đề đã chuyển; nhãn bản đồ là "Hôm nay {k}/{n}" (không còn "Chưa học" / "Đang học {k}/5" / "Đã hoàn thành"), lần đi dở chỉ được tiếp tục trong cùng ngày (AC-14.7):**
 
 - **Chạm nhân vật không có dấu chỉ:** đang chờ chặng 3 mà chạm phục vụ, thu ngân, bạn đi cùng hay một khách khác →
   nhân vật của HV đứng yên, bảng dưới "Bây giờ hãy nói chuyện với Đầu bếp." (AC-16.5).
@@ -1147,10 +1366,10 @@ chữ Hán trên biển chỉ để trang trí (không được đọc riêng, k
   (AC-12.4).
 - **Nội dung câu chuyện được sửa ở bản phát hành sau:** "Đã hoàn thành", "Lần tốt nhất" và các chặng đã xong được giữ theo
   số thứ tự chặng; lần đi đang dở tiếp tục với nội dung mới từ đầu chặng chưa xong (giả định §12).
-- **7 chủ đề còn lại:** S29 / S30 không đổi trong thí điểm; nhãn "{x}/3" của chúng không đổi. (V26-58: 7 chủ đề này nay là
+- **(V26-55 — từ V26-61 xem REQ-27) 7 chủ đề còn lại:** S29 / S30 không đổi trong thí điểm; nhãn "{x}/3" của chúng không đổi. (V26-58: 7 chủ đề này nay là
   cuộc hội thoại rẽ nhánh trên S30, S29 thôi hiển thị; câu chuyện Nhà hàng không đổi.)
 
-**Cuộc hội thoại của chủ đề (S30, V26-58):**
+**Cuộc hội thoại của chủ đề (S30, V26-58) — thôi áp dụng từ V26-59, chỉ giữ để tham khảo, không dùng để kiểm thử:**
 
 - **Chọn lại nhánh đã hoàn thành ở lần ghé trước:** được (học lại) — phương án có "Đã hoàn thành · Lần tốt nhất: {b} lỗi";
   xong với ít lỗi hơn → "Lần tốt nhất" giảm, nhiều hơn → giữ nguyên; nhãn "{x}/3" không đổi (AC-3.3, AC-3.5, AC-10.1).
@@ -1202,24 +1421,54 @@ chữ Hán trên biển chỉ để trang trí (không được đọc riêng, k
   huống theo cấp; thêm từ mới vào bộ từ cá nhân / ôn tập lặp lại của 012.
 - Lưu lần học dở để học tiếp **trên S30**; trên S31 học tiếp giữa một chặng (S31 lưu theo chặng — V26-55); chế độ thi có
   giới hạn thời gian hay chấm điểm; khóa tình huống theo thứ tự hay theo cấp; xem lại "Tổng kết" của lần đi trước.
-- Cảnh 3D cho S30; **phòng 3D, câu chuyện liên tục và S31 cho 7 chủ đề 2 – 8** — làm ở một lần đổi spec sau, khi chủ dự
-  án đã duyệt thí điểm Nhà hàng (V26-55); hoạt ảnh nhân vật nói / khẩu hình; nhân vật kia tùy chỉnh được; kéo, xoay hay
-  phóng to góc nhìn S31 bằng tay; tương tác với đồ vật trong nhà hàng (cầm đũa, gọi món trên thực đơn); nhiều HV cùng ở
-  trong một nhà hàng (thành phố trực tuyến 020 không vào S31).
+- Cảnh 3D cho S30 (chủ đề chưa chuyển vẫn học bằng cảnh 2D cho tới khi được chuyển — V26-61); hoạt ảnh nhân vật nói /
+  khẩu hình; nhân vật kia tùy chỉnh được; kéo, xoay hay phóng to góc nhìn S31 bằng tay; tương tác với đồ vật trong nơi chốn
+  3D (cầm đũa, gọi món trên thực đơn, lấy hàng trên kệ); nhiều HV cùng ở trong một nơi chốn 3D (thành phố trực tuyến 020
+  không vào S31).
 - Thêm chủ đề, tình huống hay chặng ngoài 8 chủ đề (7 × 3 tình huống + câu chuyện Nhà hàng 5 chặng) trong phiên bản này.
 - (V26-57) Tách "Ga tàu & sân bay" thành hai chủ đề, thêm tình huống riêng cho sân bay hay ga tàu, tiến độ riêng theo nơi;
-  vào bên trong nhà ga hành khách hay nhà ga tàu dạng 3D (như S31) — làm cùng lần đổi spec mở rộng thí điểm 3D; máy bay
+  vào bên trong nhà ga hành khách hay nhà ga tàu dạng 3D riêng cho từng nơi (V26-61: chủ đề 8 có một nhà ga liên vận 3D chung trên S31); máy bay
   cất / hạ cánh, đoàn tàu chạy qua, âm thanh của sân bay / ga tàu; lên máy bay hay lên tàu để đi tới nơi khác; phương tiện
   HV lái được; ngày / đêm, thời tiết; nội thất của 7 tòa nhà ở Phố giao tiếp nhìn thấy qua cửa sổ ngoài mức "thấy được bàn"
   của Nhà hàng; thêm nhà trang trí ở ngoại ô; GV đổi diện mạo hay vị trí công trình.
-- (V26-58) Việc mới ngoài 3 tình huống đã có của mỗi chủ đề (ví dụ "gửi tiền" ở ngân hàng — ví dụ của chủ dự án được hiểu
+- (V26-58 — thôi áp dụng cùng V26-58 từ V26-59) Việc mới ngoài 3 tình huống đã có của mỗi chủ đề (ví dụ "gửi tiền" ở ngân hàng — ví dụ của chủ dự án được hiểu
   là một việc ở quầy ngân hàng; nhánh của nó là "Đổi tiền" đã có), hơn 3 nhánh mỗi chủ đề, nhánh con bên trong một nhánh;
   lưu lần ghé dở để học tiếp, xem lại "Tổng kết" của lần ghé trước; chọn việc ngay trên bản đồ hay trong danh sách / thẻ 2D;
   rẽ nhánh cho câu chuyện Nhà hàng (S31 giữ 5 chặng); cảnh 3D cho 7 cuộc hội thoại; chuyển hai nơi "Sân bay" / "Ga tàu" sang
   phần mở đầu khác nhau; máy bay lăn bánh, cất / hạ cánh.
-- Sửa spec 014, 016, 017, 019, 020, 021, 023 (tác động ghi ở §10, làm ở lần đổi spec của từng module).
+- (V26-61) Viết thêm chặng hay lời thoại mới ngoài câu nối và bối cảnh chặng (mỗi chủ đề 2 – 8 đúng 3 chặng từ 3 tình huống
+  đã có); rẽ nhánh trong câu chuyện; đổi thứ tự chặng ngoài thứ tự của §7; sửa câu tiếng Trung ngoài bảng "Chỉnh sửa khi nối tình
+  huống"; hai nơi chốn 3D hay tiến độ riêng theo nơi cho "Sân bay" /
+  "Ga tàu"; chuyển một chủ đề cho chỉ một phần HV, để HV tự chọn giữa S29 / S30 và S31, hay chuyển ngược một chủ đề đã
+  chuyển; giữ cả hai cách học cho một chủ đề; nhiệm vụ hay xu do 022 trả (xu từ nhiệm vụ thuộc 023).
+- Sửa spec 014, 016, 017, 019, 020, 021 (tác động ghi ở §10, làm ở lần đổi spec của từng module); 023 được sửa cùng lần đổi
+  spec V26-61.
 
 ## 10. Assumptions & Dependencies
+
+**Cập nhật 2026-11-29 (V26-59 – V26-61).** Quyết định thêm: **V26-59** và **V26-60** (2026-11-27, chủ dự án quyết định và
+cho xây ngay, không đổi spec — được đưa vào spec ở lần đổi này), các quyết định hình ảnh S31 của chủ dự án 2026-11-27 –
+11-29 (đã xây), **V26-61** (2026-11-29: câu chuyện 3D cho mọi chủ đề, chuyển từng chủ đề, Khách sạn trước — §12 Session
+2026-11-29). Phụ thuộc và lưu ý cho kế hoạch:
+
+- **023** — nhiệm vụ "Hoàn thành chủ đề Nhà hàng" (V26-60) và "Hoàn thành chủ đề {X}" cho chủ đề 2 – 8 đã chuyển (V26-61)
+  đếm số chặng hôm nay của 022 (AC-19.7); nhiệm vụ một tình huống (V26-59) chỉ còn cho chủ đề chưa chuyển. Spec 023 được sửa
+  cùng lần đổi này.
+- **019** — nhãn công trình chủ đề "Hôm nay {x}/3" / "Hôm nay {k}/{n}", công trình mở S29 hoặc S31 theo REQ-27, quay lại từ
+  S29 / S31; sửa câu chữ ở lần đổi spec 019 kế tiếp. Không đổi bản đồ, công trình hay "Chỉ đường".
+- **017** — danh sách màn hình toàn cửa sổ (017 AC-17.5) gồm S29, S30, S31 của mọi chủ đề; sửa ở lần đổi spec 017 kế tiếp.
+- **Khung câu chuyện dùng chung** (lựa chọn 1 của chủ dự án): kế hoạch tách phần chung của S31 (trình chạy chặng, đi bộ,
+  bong bóng, bảng dưới, lịch sử, lưu theo chặng, đếm theo ngày) khỏi dữ liệu của từng chủ đề (nơi chốn, nhân vật, điểm gặp,
+  chặng, đoạn nối), để chuyển một chủ đề chỉ là thêm dữ liệu và nội dung; kế hoạch nêu cách bật trạng thái "Đã chuyển" của
+  một chủ đề trong bản phát hành (AC-27.1) và chứng minh không có trạng thái nửa vời.
+- **Đường dẫn của S31:** một mã màn hình S31 cho mọi chủ đề; đường dẫn mang mã chủ đề; đường dẫn cũ của S31 Nhà hàng tiếp
+  tục mở S31 của Nhà hàng; đường dẫn cũ của S29 / S30 chuyển theo AC-14.2 / AC-27.3 (đường dẫn cụ thể thuộc kế hoạch).
+- **Tiến độ:** tiến độ câu chuyện mỗi chủ đề lưu theo chặng ở phía hệ thống như Nhà hàng (V26-55, V26-60); tiến độ tình
+  huống của chủ đề vừa chuyển giữ nguyên, không chuyển đổi (AC-27.4).
+- **Kiểm thử:** QA cần công cụ dev / test (không có ở production) để dời đồng hồ qua 00:00 (AC-10.6, AC-14.7, AC-19.7,
+  AC-19.8) và để chạy với một tập chủ đề "Đã chuyển" khác nhau (ví dụ chỉ Nhà hàng; Nhà hàng + Khách sạn) cho REQ-27.
+- **Prototype** `specs/screen-flow-design.html` chưa có S26 – S31 (spec này là chuẩn).
+
 
 Quyết định của stakeholder được dùng: D1 (workspace riêng của mỗi GV), V14-1 / V15 (Tự học chỉ cho HV, không cần lớp,
 riêng tư, không vào xếp hạng hay dashboard), V26-44 – V26-50 (019 — S26, công trình, nhân vật đi bộ, menu "Chỉ đường"),
@@ -1383,7 +1632,11 @@ Giả định và lưu ý cho kế hoạch:
 
 ## 11. Open Questions
 
-Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-26). Chủ dự án đã đồng ý hướng của V26-58 («ok làm theo ý bạn»); các
+**V26-61 (2026-11-29):** không còn câu hỏi mở. Bốn câu hỏi của lần đổi này (thứ tự chặng chủ đề 8, chỗ không khớp khi nối
+tình huống, phần thưởng "Hoàn thành chủ đề {X}", một hay hai nơi chốn cho chủ đề 8) đã được chủ dự án trả lời ngày
+2026-11-29 — xem §12 Session 2026-11-29.
+
+(Lịch sử — thôi áp dụng từ V26-59.) Lần duyệt 2026-11-26: chủ dự án đã đồng ý hướng của V26-58 («ok làm theo ý bạn»); các
 điểm chi tiết là giả định ở §12 Session 2026-11-26, chủ dự án nên xem trước khi duyệt lại. Quan trọng nhất (V26-58):
 
 - **Đường dẫn cũ:** S29 của chủ đề 2 – 8 và S30 của một tình huống (dấu trang cũ) mở cuộc hội thoại của chủ đề **từ câu
@@ -1634,3 +1887,46 @@ Giả định của product-analyst (chủ dự án có thể sửa khi duyệt 
 - Q: Chỉ số? → A: Thêm "Nhiều việc trong một lần ghé" (trung bình ≥ 1,5 nhánh mỗi lần ghé tới "Tổng kết") và "Hiểu lượt chọn việc" (≥ 8/10 HV chọn đúng việc được giao và chào ra về không cần giúp); "Học trọn tình huống" tính theo nhánh; ghi nhật ký lần ghé, lần chọn nhánh, lần chào ra về và nguồn mở (§2, NFR-10) (source: assumption — product-analyst, V26-58 — đo được mục đích "nhiều tình huống trong một câu chuyện" của chủ dự án)
 - Q: Tác động lên module khác? → A: 023 — mỗi nhánh xong là một lần hoàn thành tình huống cho nhiệm vụ #7, #11 (tên "tình huống" giữ được), thông báo trên S30 vẫn đúng; 019 — "mở S29" → "mở S30", quay lại từ S30, NFR-3; 017 — AC-17.5 bỏ S29; 020, 021 — không đổi; ghi ở §10, không sửa các spec đó (source: assumption — product-analyst, V26-58 — đã kiểm 023 §7 bảng "Kho nhiệm vụ" (#7, #11 đếm theo 022 AC-10.1) và AC-12.1; 019 / 017 / 020 / 021 không có chữ S29 trong spec hiện hành)
 - Q: Cái gì không đổi? → A: Riêng tư và cô lập (REQ-12), không xu trong 022 (AC-12.5), nội dung cố định giống nhau cho mọi workspace, GV không thấy gì (AC-1.4, AC-11.7), Nhà hàng S31, diện mạo và ngoại ô của V26-57 (trừ máy bay), "Chỉ đường", công tắc theo thiết bị (§9) (source: assumption — product-analyst, V26-58)
+
+### Session 2026-11-29 (V26-61)
+
+Bối cảnh: sau V26-58 (2026-11-26), chủ dự án (canh) ra ba quyết định và cho xây ngay **không đổi spec** —
+`docs/steering/decisions.md` V26-59, V26-60 và các yêu cầu hình ảnh S31 ngày 2026-11-27 – 11-29 (ghi trong commit và
+`progress.md`). Ngày 2026-11-29 chủ dự án quyết định V26-61, nguyên văn: «chủ đề nhà hàng đang ok, giờ làm các chủ đề
+còn lại hoàn chỉnh như nhà hàng», và chọn: (1) một khung câu chuyện 3D dùng chung, chuyển từng chủ đề, **Khách sạn trước**
+để chủ dự án duyệt, rồi 6 chủ đề còn lại; (2) câu chuyện của mỗi chủ đề 2 – 8 = **3 tình huống đã có nối thành 3 chặng
+liên tục** (chỉ thêm câu chuyển / đoạn nối ngắn, không thêm lời thoại mới), Nhà hàng giữ 5 chặng; (3) nhiệm vụ hằng ngày
+như Nhà hàng: **"Hoàn thành chủ đề {X}"** (học hết các chặng của chủ đề trong ngày), công trình hiện **"Hôm nay {k}/{n}"**
+về 0 khi sang ngày mới, bỏ nhiệm vụ một tình huống; (4) cập nhật spec (lần đổi này). Phiên này đưa V26-59, V26-60, các
+quyết định hình ảnh và V26-61 vào spec.
+
+Quyết định của chủ dự án đã được xây (đưa vào spec — không hỏi lại):
+
+- Q: Chủ đề 2 – 8 học thế nào sau V26-58? → A: V26-58 bị rút lại; mỗi lần học là một tình huống; trước khi học có màn hình chủ đề S29 — nhân vật chibi bên trái, danh sách tình huống bên phải, trạng thái các tình huống đã hoàn thành **trong ngày**, qua ngày hôm sau về 0 (REQ-3, REQ-4, REQ-9, REQ-10, AC-10.6; REQ-25, REQ-26 thôi áp dụng) (source: stakeholder — V26-59, 2026-11-27)
+- Q: Nhà hàng sau V26-59? → A: Trở lại câu chuyện 5 chặng liên tục trên S31 (V26-55); nhãn công trình là số chặng học trong ngày, về 0 khi sang ngày mới — "Hôm nay {k}/5" (AC-14.1, AC-19.7) (source: stakeholder — V26-60, 2026-11-27)
+- Q: S31 trông thế nào? → A: Vùng cảnh lấp đầy cửa sổ và thấy cả phòng; phòng ăn 18 × 10 mét; quanh phòng là vỉa hè trang trí — bên trái cây, ghế, biển hiệu, đèn đường; bên phải trạm xe buýt chỉ còn một người đứng cạnh mái chờ; bảng dưới cao cố định (212 px máy tính, 292 px hẹp hơn, ≤ 60 % chiều cao), khung gợi ý đúng / sai nổi trên vùng cảnh ngay trên bảng; số điểm ảnh được vẽ có giới hạn để mượt (AC-15.1, AC-15.2, AC-15.5, AC-15.7, AC-18.1, AC-18.6, NFR-12, NFR-13) (source: stakeholder — yêu cầu hình ảnh 2026-11-27 – 11-29)
+- Q: Các chủ đề còn lại? → A: Hoàn chỉnh như Nhà hàng: khung câu chuyện 3D dùng chung, chuyển từng chủ đề, Khách sạn trước để duyệt (REQ-14 – REQ-21 tổng quát hóa, REQ-27) (source: stakeholder — V26-61 lựa chọn 1)
+- Q: Câu chuyện của chủ đề 2 – 8 gồm gì? → A: 3 tình huống đã có thành 3 chặng liên tục, chỉ thêm câu nối / đoạn nối ngắn; Nhà hàng giữ 5 chặng (AC-11.11, AC-11.12, AC-19.1) (source: stakeholder — V26-61 lựa chọn 2)
+- Q: Nhiệm vụ và nhãn bản đồ? → A: "Hoàn thành chủ đề {X}" = học hết các chặng của chủ đề trong ngày; công trình hiện "Hôm nay {k}/{n}", về 0 khi sang ngày mới; bỏ nhiệm vụ một tình huống (AC-14.1, AC-19.7; 023) (source: stakeholder — V26-61 lựa chọn 3)
+
+Giả định của product-analyst (headless — chủ dự án có thể sửa khi duyệt lại):
+
+- Q: Mã màn hình? → A: Không có mã mới: S31 thành màn hình câu chuyện 3D của mọi chủ đề đã chuyển (mở kèm chủ đề); S29 / S30 chỉ cho chủ đề chưa chuyển; S29 của chủ đề đã chuyển và S30 của tình huống thuộc chủ đề đó chuyển sang S31 của chủ đề, không vào thẳng chặng (AC-1.1, AC-14.2, AC-27.2, AC-27.3) (source: assumption — product-analyst, V26-61 — mã màn hình là toàn cục; một màn hình có tham số giữ đúng "khung dùng chung")
+- Q: Quy tắc chuyển từng chủ đề? → A: Mỗi chủ đề ở đúng một trạng thái — đã chuyển (S31) hoặc chưa (S29 + S30 của V26-59) — giống nhau cho mọi HV và workspace; Nhà hàng đã chuyển; Khách sạn đợt 1; 6 chủ đề còn lại chỉ sau khi chủ dự án duyệt Khách sạn, mỗi chủ đề khi nội dung của nó được duyệt; trạng thái hiện hành ghi trong decisions.md / progress.md, không cần đổi spec mỗi lần chuyển; không chuyển ngược, không chia nhóm HV (REQ-27, bảng "Lộ trình…") (source: assumption — product-analyst, V26-61 — quy tắc kiểm thử được; tránh hai cách học cùng lúc cho một chủ đề)
+- Q: Tiến độ tình huống đã có của chủ đề vừa chuyển? → A: Giữ nguyên, không xóa, không chuyển đổi, không hiện trên S31; không tính vào "Đã hoàn thành", "Lần tốt nhất" hay "Hôm nay {k}/3" của câu chuyện — câu chuyện bắt đầu chưa hoàn thành (AC-27.4) (source: assumption — product-analyst, V26-61 — "Lần tốt nhất" của câu chuyện là tổng lỗi của một lần đi liên tục, cộng 3 lần học rời không phải là một lần đi; giữ dữ liệu để không mất gì nếu sau này cần)
+- Q: Chủ đề 8 dùng một hay hai nơi chốn? → A: Một **nhà ga liên vận** chung (sân bay có ga tàu nối liền): quầy bán vé tàu, quầy làm thủ tục bay, cửa ra sân ga trong cùng một sảnh; "Sân bay" và "Ga tàu" mở cùng câu chuyện và cùng lần đi; "Quay lại" về cửa nơi đã chạm (bảng "Nơi chốn 3D…", AC-2.5) (source: assumption — product-analyst, V26-61; chủ dự án xác nhận 2026-11-29, dưới)
+- Q: Thứ tự chặng và câu chữ? → A: Chặng k = tình huống k theo thứ tự hiện có (chủ đề 8: 8.1, 8.3, 8.2 — chủ dự án, dưới), mọi câu, phương án, gợi ý, lời nhắc, từ mới nguyên văn trừ các chỉnh sửa tối thiểu đã liệt kê (chủ dự án, dưới); bối cảnh tiếng Việt của chặng được viết lại cho hợp nơi chốn và thời điểm (2.2 và 6.1 nói trực tiếp ở quầy thay vì gọi điện), câu chuyện được nhảy thời gian giữa hai chặng; đoạn nối đề xuất không có câu nối (0 câu) (AC-11.11, bảng "Câu chuyện của chủ đề 2 – 8") (source: assumption — product-analyst, V26-61 — đúng "chỉ thêm câu chuyển ngắn" của chủ dự án)
+- Q: Câu nối mới phải theo luật gì? → A: Chỉ từ HSK 1 – n của chặng ngay sau, hoặc từ đã có trong "Từ mới" của chặng đó, không thêm từ mới; giáo viên đọc soát + chủ dự án duyệt trước khi chủ đề được chuyển (AC-11.4, AC-11.12, NFR-4) (source: assumption — product-analyst, V26-61 — cùng luật của đoạn nối Nhà hàng)
+- Q: Nơi chốn và nhân vật của từng chủ đề? → A: Bảng "Nơi chốn 3D của chủ đề" (đặc điểm tối thiểu, kích thước, điểm xuất phát, điểm gặp, khung cảnh) và "Nhân vật của câu chuyện" (tên lơ lửng = nhãn nhân vật của tình huống, hình dáng, chỗ, chặng); chỉ Nhà hàng có bạn đi cùng; ≥ 2 người không nói mỗi nơi (AC-15.2 – AC-15.4, AC-15.7) (source: assumption — product-analyst, V26-61 — nơi chốn theo hình minh họa và tòa nhà V26-57 của từng chủ đề; vai lấy từ 21 tình huống)
+- Q: Lần đi qua 00:00 và số chặng hôm nay? → A: Như Nhà hàng V26-60 cho mọi câu chuyện: lần đi gắn với ngày bắt đầu; lần đi dở của ngày trước không tiếp tục (AC-14.7); chặng của nó tới sau 00:00 bị từ chối và S31 về chặng 1 (AC-19.8); "Hôm nay {k}/{n}" đếm chặng khác nhau trong ngày ở mọi lần đi (AC-19.7) (source: assumption — product-analyst, V26-60 / V26-61 — đã xây cho Nhà hàng; để nhãn và nhiệm vụ "Hoàn thành chủ đề" luôn khớp nhau)
+- Q: Câu chữ của S31 cho chủ đề khác Nhà hàng? → A: Đổi "Nhà hàng" thành tên chủ đề và "5" thành số chặng: "{tên chủ đề} · {chữ Hán} {pinyin}", "Chặng {s}/{n}", "Đã xong chặng {s}/{n}: …", "Bạn đã hoàn thành câu chuyện {tên chủ đề}!", "Thiết bị của bạn không hiển thị được {nơi chốn} 3D. …", "{tên chủ đề}. Bạn đang ở {điểm}. …", "Trong {khu vực}" (§7 "Câu chữ giao diện") (source: assumption — product-analyst, V26-61 — giữ nguyên câu chữ đã xây và đã kiểm thử của Nhà hàng)
+- Q: Hiệu năng của các nơi chốn mới? → A: Như S31 Nhà hàng: ≤ 800 KB cho lần mở S31 đầu tiên, ≤ 300 KB cho mỗi chủ đề mở sau, 0 tệp mô hình ngoài, ≥ 30 khung hình/giây trung vị, ≤ 2,4 triệu điểm ảnh vẽ mỗi khung hình; nhận ra nơi chốn ≥ 8/10 HV (NFR-11, NFR-12, NFR-19) (source: assumption — product-analyst, V26-61 — cùng ngưỡng đã đạt với Nhà hàng)
+- Q: Cái gì không đổi? → A: Riêng tư và cô lập (REQ-12), 022 không trả xu (AC-12.5), nội dung cố định giống nhau cho mọi workspace, GV không thấy gì (AC-1.4, AC-11.7), diện mạo công trình, ngoại ô và "Chỉ đường" của V26-57 / V26-58 (REQ-22 – REQ-24), quy tắc lượt / gợi ý / lỗi / nghe / pinyin (REQ-5 – REQ-8) (source: assumption — product-analyst, V26-61)
+- Q: Tác động lên module khác? → A: 023 — kho nhiệm vụ đổi cùng lần này (spec 023 Session 2026-11-29); 019 — nhãn "Hôm nay", công trình mở S29 / S31; 017 — AC-17.5 gồm S29, S30, S31 của mọi chủ đề; 001, 008, 009, 011, 014, 016, 018, 020, 021 — không đổi (§10) (source: assumption — product-analyst, V26-61)
+
+Trả lời của chủ dự án cho các câu hỏi mở của lần đổi này (canh, 2026-11-29, qua orchestrator — không hỏi lại):
+
+- Q: Chủ đề 8 — một nơi chốn chung hay hai nơi riêng? → A: Một nơi chốn chung (sân bay + ga tàu), mở bằng cả "Sân bay" và "Ga tàu" (bảng "Nơi chốn 3D của chủ đề", AC-2.3, AC-27.2) (source: stakeholder — trả lời 1, 2026-11-29)
+- Q: Thứ tự chặng của chủ đề 8? → A: 8.1 Mua vé tàu → 8.3 Tàu bị trễ → 8.2 Làm thủ tục bay (AC-11.11, bảng "Câu chuyện của chủ đề 2 – 8") (source: stakeholder — trả lời 2, 2026-11-29)
+- Q: Chỗ không khớp khi nối các tình huống (4.1 / 4.3 độ ngọt, 6.2 / 6.3 triệu chứng, chỗ tương tự)? → A: Được chỉnh sửa tối thiểu câu tiếng Trung để các chặng khớp nhau — chỉ vài từ, trong cấp HSK của chủ đề, mọi câu được sửa được liệt kê và được giáo viên tiếng Trung đọc soát như câu nối mới (AC-11.11, AC-11.12, NFR-4, bảng "Chỉnh sửa khi nối tình huống") (source: stakeholder — trả lời 3, 2026-11-29)
+- Q: Phần thưởng nhiệm vụ "Hoàn thành chủ đề {X}" của chủ đề 3 chặng? → A: "Vừa", +40 xu; chấp nhận rằng khi mọi chủ đề đã chuyển, ngoài Nhà hàng không còn nhiệm vụ "Khó" nào của Phố giao tiếp (023 §7) (source: stakeholder — trả lời 4, 2026-11-29)

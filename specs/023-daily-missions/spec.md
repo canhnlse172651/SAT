@@ -2,12 +2,13 @@
 id: 023
 slug: daily-missions
 title: Nhiệm vụ hằng ngày
-status: implementing
+status: clarified
 branch: feat/023-daily-missions
 created: 2026-11-17
-updated: 2026-11-17
-approved_by: canh
-approved_at: 2026-11-17
+updated: 2026-11-29
+approved_by:
+approved_at:
+reopened_reason: V26-61: mission 'Hoàn thành chủ đề {X}' for story topics; folds in V26-59/V26-60
 ---
 
 # Daily Missions (Nhiệm vụ hằng ngày)
@@ -31,6 +32,20 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Cập nhật 2026-11-29 — kho nhiệm vụ hiện hành (V26-59, V26-60, V26-61).** Các đoạn dưới giữ lịch sử của V26-56; khi lệch
+> nhau, đoạn này và bảng "Kho nhiệm vụ" (§7) là chuẩn. Module 022 đã đổi: chủ đề 2 – 8 học từng tình huống với trạng thái
+> "Hôm nay" (V26-59); Nhà hàng là câu chuyện 5 chặng, đếm số chặng học trong ngày (V26-60); từ V26-61 từng chủ đề 2 – 8 được
+> chuyển sang câu chuyện 3D 3 chặng như Nhà hàng (Khách sạn trước). Kho nhiệm vụ theo đó:
+>
+> - **"Hoàn thành chủ đề Nhà hàng"** ("Khó", +50 xu, mục tiêu 5) thay cho "Vào Nhà hàng và gọi món" và "Hoàn thành 2 chặng ở
+>   Nhà hàng": mỗi chặng học xong trong ngày được tính một lần, xong khi đủ 5 chặng trong cùng ngày (V26-60).
+> - **Nhiệm vụ Phố giao tiếp "Vừa"** (+40 xu) có nội dung **cố định lúc chọn**: chọn đều một chủ đề 2 – 8 — chủ đề đã chuyển
+>   sang câu chuyện 3D → **"Hoàn thành chủ đề {X}"** (học hết 3 chặng trong ngày, V26-61); chủ đề chưa chuyển → **"Học tình
+>   huống «…» ở {X}"** (một tình huống HSK 1 – 2, V26-59). Nhiệm vụ Phố giao tiếp **"Khó"** (+50 xu, một tình huống HSK 3)
+>   chỉ còn khi có chủ đề chưa chuyển có tình huống HSK 3; khi cả 7 chủ đề đã chuyển, nó không còn được giao.
+> - Kho đang giao 10 nhiệm vụ; 20 tổ hợp hợp lệ khi mọi nhiệm vụ đủ điều kiện (17 khi cả 7 chủ đề 2 – 8 đã chuyển).
+>   Nhiệm vụ đã giao theo kho cũ vẫn tính và nhận thưởng được trong ngày được giao (AC-3.7).
 
 Bản đồ thành phố S26 (019) đã có nhiều hoạt động cho Học viên (HV): trò chạy "Chạy cùng chibi" và Cửa hàng (017), AI là
 triệu phú (018), Cửa hàng số may mắn (021), câu chuyện Nhà hàng và Phố giao tiếp (022). Nhưng không có gì gợi ý HV nên
@@ -82,6 +97,10 @@ hình mới: nút, hộp và bảng nằm trên S26.
 
 ## 4. User Stories
 
+> V26-60 / V26-61: tên nhiệm vụ trong các câu chuyện dưới là của kho V26-56. Theo kho hiện hành (§7): "Vào Nhà hàng và gọi
+> món" / "Hoàn thành 2 chặng ở Nhà hàng" → "Hoàn thành chủ đề Nhà hàng" (5 chặng trong ngày); "Học 1 / 2 tình huống ở Phố
+> giao tiếp" → nhiệm vụ Phố giao tiếp cố định lúc chọn ("Hoàn thành chủ đề {X}" hoặc "Học tình huống «…» ở {X}"). US-9 mới.
+
 - US-1 (P1): Là HV, tôi muốn thấy 3 nhiệm vụ của hôm nay ngay khi mở bản đồ và xem lại bất cứ lúc nào, để biết hôm nay
   làm gì trong thành phố để nhận xu.
   - Why this priority: là lõi của yêu cầu ("có thông báo và có list danh sách nhiệm vụ hằng ngày").
@@ -131,6 +150,16 @@ hình mới: nút, hộp và bảng nằm trên S26.
     cầu gỗ, 0 trên 1, cộng 30 xu, Đang làm"; Esc → tiêu điểm về "Nhiệm vụ"; bản 2D của S26: "Đi tới" của "Dạo qua cầu gỗ"
     → "Bạn đã tới Hồ và cầu gỗ.", nhiệm vụ "Hoàn thành".
 
+- US-9 (P1): Là HV, tôi muốn nhiệm vụ học giao tiếp nói rõ chủ đề nào và — như Nhà hàng — đòi học hết chủ đề đó trong
+  ngày, để biết phải vào đâu và học bao nhiêu (V26-60, V26-61).
+  - Why this priority: lựa chọn 3 của chủ dự án ở V26-61 («nhiệm vụ hằng ngày như nhà hàng … hoàn thành chủ đề»).
+  - Independent test (Khách sạn đã chuyển, các chủ đề khác chưa): Minh Anh được giao "Vừa · Hoàn thành chủ đề Khách sạn ·
+    +40 xu · 0/3" → "Đi tới" → nhân vật đi tới cửa "Khách sạn", không mở gì → chạm → S31 → học xong chặng 1 → "1/3" → rời,
+    học tiếp chặng 2 – 3 trên máy tính → "3/3", thông báo "Hoàn thành nhiệm vụ "Hoàn thành chủ đề Khách sạn"! …" trên S31;
+    hôm khác được giao "Vừa · Học tình huống «Đổi tiền» ở Ngân hàng & bưu điện · 0/1" → học xong "Gửi bưu kiện" → vẫn 0/1 →
+    học xong "Đổi tiền" → "1/1"; "Khó · Hoàn thành chủ đề Nhà hàng · 0/5": học chặng 1 – 3 tối hôm đó → "3/5"; qua 00:00
+    nhiệm vụ mới, S31 Nhà hàng bắt đầu lại từ chặng 1.
+
 ## 5. Functional Requirements
 
 ### REQ-1: Access and scope — Quyền truy cập và phạm vi
@@ -144,23 +173,26 @@ hình mới: nút, hộp và bảng nằm trên S26.
 
 ### REQ-2: Daily set of three missions — Bộ 3 nhiệm vụ mỗi ngày
 
-<!-- Story: US-1, US-2 · Priority: P1 · Screens: S26 -->
+<!-- Story: US-1, US-2, US-9 · Priority: P1 · Screens: S26 · Sửa 2026-11-29 (V26-60, V26-61): AC-2.3; mới AC-2.6 — nội dung nhiệm vụ Phố giao tiếp cố định lúc chọn -->
 
 - AC-2.1: THE SYSTEM SHALL giao cho mỗi HV, mỗi ngày theo giờ Việt Nam (00:00:00 – 23:59:59), đúng 3 nhiệm vụ của bảng "Kho nhiệm vụ" (§7) — đúng 1 nhiệm vụ "Dễ" (+30 xu), 1 nhiệm vụ "Vừa" (+40 xu) và 1 nhiệm vụ "Khó" (+50 xu) — thuộc 3 hoạt động khác nhau của bảng đó.
 - AC-2.2: WHEN hệ thống cần tới nhiệm vụ của một HV trong một ngày lần đầu tiên — HV mở S26, hoặc hệ thống ghi nhận cho HV một hoạt động của bảng "Kho nhiệm vụ" — THE SYSTEM SHALL chọn ngẫu nhiên 3 nhiệm vụ của ngày đó trong mọi tổ hợp hợp lệ theo AC-2.1 và AC-2.3, mọi tổ hợp hợp lệ có khả năng được chọn như nhau, độc lập với nhiệm vụ của HV khác và với nhiệm vụ của các ngày trước.
-- AC-2.3: THE SYSTEM SHALL chỉ chọn một nhiệm vụ khi nó thỏa cột "Được chọn khi" của bảng "Kho nhiệm vụ" (§7) tại thời điểm chọn — mỗi nhiệm vụ "Chạy cùng chibi" chỉ khi ít nhất một cấp HSK có từ 10 mục từ vựng "Đã xuất bản" trong Kho tự học của workspace (017 AC-2.2), "Trả lời đúng 5 câu trong AI là triệu phú" chỉ khi số dư ví của HV từ 10 xu trở lên và ít nhất một cấp HSK có từ 20 mục từ vựng "Đã xuất bản" (018 AC-3.2, AC-3.6).
+- AC-2.3: THE SYSTEM SHALL chỉ chọn một nhiệm vụ khi nó thỏa cột "Được chọn khi" của bảng "Kho nhiệm vụ" (§7) tại thời điểm chọn — mỗi nhiệm vụ "Chạy cùng chibi" chỉ khi ít nhất một cấp HSK có từ 10 mục từ vựng "Đã xuất bản" trong Kho tự học của workspace (017 AC-2.2), "Trả lời đúng 5 câu trong AI là triệu phú" chỉ khi số dư ví của HV từ 10 xu trở lên và ít nhất một cấp HSK có từ 20 mục từ vựng "Đã xuất bản" (018 AC-3.2, AC-3.6), nhiệm vụ Phố giao tiếp "Khó" (#11) chỉ khi còn ít nhất một chủ đề 2 – 8 chưa chuyển sang câu chuyện 3D có tình huống HSK 3 (022 REQ-27) —, và không bao giờ chọn nhiệm vụ đã thôi giao (#6 "Vào Nhà hàng và gọi món").
 - AC-2.4: THE SYSTEM SHALL giữ nguyên 3 nhiệm vụ đã chọn của một HV trong cả ngày đó — kể cả khi điều kiện của AC-2.3 thay đổi trong ngày —, hiển thị cùng 3 nhiệm vụ, tiến độ và trạng thái trên mọi thiết bị của HV từ lần mở hoặc tải lại kế tiếp của S26, và không cung cấp cho HV hay GV cách đổi, chọn lại, bỏ hay thêm nhiệm vụ hay đổi mục tiêu, phần thưởng hay số nhiệm vụ.
 - AC-2.5: WHEN tới 00:00:00 giờ Việt Nam theo thời gian của hệ thống THE SYSTEM SHALL kết thúc 3 nhiệm vụ của ngày vừa qua — không chuyển tiến độ hay phần thưởng chưa nhận sang ngày mới và không cho nhận chúng nữa — và giao nhiệm vụ của ngày mới theo AC-2.2.
+- AC-2.6: WHEN nhiệm vụ Phố giao tiếp #7 ("Vừa") hay #11 ("Khó") được chọn cho một ngày THE SYSTEM SHALL cố định ngay lúc chọn nội dung của nó theo §7 — #7: chọn đều một chủ đề trong 7 chủ đề 2 – 8, rồi với chủ đề đã chuyển sang câu chuyện 3D là "Hoàn thành chủ đề {tên chủ đề}" với mục tiêu bằng số chặng của câu chuyện (3), với chủ đề chưa chuyển là "Học tình huống «{tên tình huống}» ở {tên chủ đề}" với một tình huống HSK 1 – 2 của chủ đề đó chọn đều (mục tiêu 1); #11: chọn đều một chủ đề chưa chuyển có tình huống HSK 3, rồi đều một tình huống HSK 3 của nó (mục tiêu 1) —, và giữ nguyên tên, mô tả, mục tiêu và điểm "Đi tới" đó cả ngày trên mọi thiết bị, kể cả khi chủ đề được chuyển trong ngày.
 
 ### REQ-3: Counting progress — Tính tiến độ
 
-<!-- Story: US-2 · Priority: P1 · Screens: S26, S23, S24, S25, S30, S31 -->
+<!-- Story: US-2, US-9 · Priority: P1 · Screens: S26, S23, S24, S25, S30, S31 · Sửa 2026-11-29 (V26-60, V26-61): AC-3.3; mới AC-3.6, AC-3.7 — đếm chặng trong ngày, nhiệm vụ đã giao theo kho cũ -->
 
 - AC-3.1: WHEN hệ thống ghi nhận cho HV một hoạt động thỏa cột "Tính tiến độ" của một trong 3 nhiệm vụ của ngày (§7) THE SYSTEM SHALL tăng tiến độ {a} của nhiệm vụ đó đúng như cột đó quy định, không vượt quá mục tiêu {b} của nhiệm vụ.
 - AC-3.2: THE SYSTEM SHALL tính cho nhiệm vụ của một ngày mọi hoạt động hệ thống ghi nhận từ 00:00:00 tới 23:59:59 của ngày đó theo giờ Việt Nam — kể cả hoạt động ghi nhận trước khi HV mở S26 hay thấy nhiệm vụ lần đầu trong ngày — theo thời điểm hệ thống ghi nhận chứ không theo đồng hồ của thiết bị, và không tính hoạt động ghi nhận ở ngày khác.
-- AC-3.3: THE SYSTEM SHALL không tính vào tiến độ hoạt động mà module của nó không ghi nhận — lượt chạy bỏ dở hay có kết quả bị từ chối (017 AC-6.7, AC-7.6, AC-7.9, AC-7.11), câu chấm sai hay được bỏ qua trong AI là triệu phú (018), tình huống hay chặng rời đi trước câu cuối (022 AC-10.2, AC-19.3) — và không tính một hoạt động cho nhiệm vụ không có trong 3 nhiệm vụ của ngày.
+- AC-3.3: THE SYSTEM SHALL không tính vào tiến độ hoạt động mà module của nó không ghi nhận — lượt chạy bỏ dở hay có kết quả bị từ chối (017 AC-6.7, AC-7.6, AC-7.9, AC-7.11), câu chấm sai hay được bỏ qua trong AI là triệu phú (018), tình huống hay chặng rời đi trước câu cuối (022 AC-10.2, AC-19.3), chặng của một lần đi bắt đầu từ ngày trước mà 022 từ chối (022 AC-19.8) — và không tính một hoạt động cho nhiệm vụ không có trong 3 nhiệm vụ của ngày.
 - AC-3.4: THE SYSTEM SHALL tính tiến độ độc lập với xu — kể cả khi HV đã nhận đủ giới hạn 300 xu của trò chạy trong ngày (017 AC-7.4), khi lượt AI là triệu phú thua sau đó, và với hoạt động không có xu (022) — và không bao giờ giảm tiến độ đã ghi nhận trong ngày.
 - AC-3.5: WHEN tiến độ {a} của một nhiệm vụ đạt mục tiêu {b} THE SYSTEM SHALL đánh dấu nhiệm vụ đó "Hoàn thành" và cho nhận phần thưởng của nó theo REQ-8, kể cả khi HV không mở S26 lúc đó.
+- AC-3.6: WHEN hệ thống ghi nhận một chặng của câu chuyện 3D của một chủ đề đã xong (022 AC-19.2) THE SYSTEM SHALL tăng thêm 1 tiến độ của nhiệm vụ "Hoàn thành chủ đề {tên chủ đề}" của ngày cùng chủ đề — #10 với Nhà hàng, #7 dạng chủ đề với chủ đề 2 – 8 — chỉ khi chặng đó chưa được tính cho nhiệm vụ trong ngày (022 AC-19.7), để nhiệm vụ "Hoàn thành" đúng khi mọi chặng của câu chuyện đã được học xong trong ngày đó, ở một hay nhiều lần đi, trên một hay nhiều thiết bị.
+- AC-3.7: THE SYSTEM SHALL tiếp tục hiển thị, tính tiến độ và cho nhận thưởng trong ngày được giao của mọi nhiệm vụ đã được giao cho ngày đó trước khi kho nhiệm vụ đổi (V26-60, V26-61) — ví dụ "Vào Nhà hàng và gọi món", "Hoàn thành 2 chặng ở Nhà hàng", "Học tình huống «…» ở {chủ đề}" — theo đúng luật của chúng (§7), trong đó với nhiệm vụ một tình huống mà chủ đề đã chuyển sang câu chuyện 3D trong ngày, việc học xong chặng k của câu chuyện được tính như hoàn thành tình huống k của chủ đề đó.
 
 ### REQ-4: Missions button and badge — Nút "Nhiệm vụ" và huy hiệu trên S26
 
@@ -185,10 +217,10 @@ hình mới: nút, hộp và bảng nằm trên S26.
 
 ### REQ-6: Missions panel content — Nội dung bảng "Nhiệm vụ hằng ngày"
 
-<!-- Story: US-1, US-3 · Priority: P1 · Screens: S26 -->
+<!-- Story: US-1, US-3, US-9 · Priority: P1 · Screens: S26 · Sửa 2026-11-29 (V26-61): AC-6.2 — tên và mô tả của #7, #11 cố định lúc chọn -->
 
 - AC-6.1: WHEN HV chọn nút "Nhiệm vụ" THE SYSTEM SHALL mở bảng "Nhiệm vụ hằng ngày" gồm tiêu đề "Nhiệm vụ hằng ngày", dòng "Hôm nay · {dd/MM/yyyy}", nút "Đóng", 3 dòng nhiệm vụ của ngày theo thứ tự "Dễ", "Vừa", "Khó", dòng "Hoàn thành cả 3 nhiệm vụ" (REQ-9), dòng đếm ngược (AC-6.4) và dòng "Xu từ nhiệm vụ không tính vào giới hạn 300 xu mỗi ngày của Chạy cùng chibi."
-- AC-6.2: THE SYSTEM SHALL hiển thị ở mỗi dòng nhiệm vụ nhãn độ khó ("Dễ", "Vừa" hoặc "Khó"), tên và mô tả ngắn nguyên văn của bảng "Kho nhiệm vụ" (§7), thanh tiến độ kèm "{a}/{b}", "+{x} xu" và đúng một trạng thái — "Đang làm" với nút "Đi tới" (REQ-13) khi a < b, nhãn "Hoàn thành" với nút "Nhận thưởng" khi a = b và chưa nhận, nhãn "Đã nhận" khi đã nhận — nhận ra được không chỉ nhờ màu.
+- AC-6.2: THE SYSTEM SHALL hiển thị ở mỗi dòng nhiệm vụ nhãn độ khó ("Dễ", "Vừa" hoặc "Khó"), tên và mô tả ngắn nguyên văn của bảng "Kho nhiệm vụ" (§7) — với #7 và #11 là tên và mô tả đã cố định lúc chọn (AC-2.6) —, thanh tiến độ kèm "{a}/{b}", "+{x} xu" và đúng một trạng thái — "Đang làm" với nút "Đi tới" (REQ-13) khi a < b, nhãn "Hoàn thành" với nút "Nhận thưởng" khi a = b và chưa nhận, nhãn "Đã nhận" khi đã nhận — nhận ra được không chỉ nhờ màu.
 - AC-6.3: WHILE bảng "Nhiệm vụ hằng ngày" đang mở THE SYSTEM SHALL cập nhật tiến độ và trạng thái của mỗi dòng trong vòng 3 giây sau khi hệ thống ghi nhận thay đổi từ hoạt động trên chính thiết bị đó, và hiển thị thay đổi từ thiết bị khác của HV ở lần mở bảng kế tiếp.
 - AC-6.4: WHILE bảng "Nhiệm vụ hằng ngày" đang mở THE SYSTEM SHALL hiển thị thời gian còn lại tới 00:00:00 giờ Việt Nam kế tiếp theo thời gian của hệ thống dưới dạng "Làm mới sau {h} giờ {m} phút" (còn từ 1 giờ), "Làm mới sau {m} phút" (còn từ 1 phút tới dưới 1 giờ) hoặc "Làm mới sau chưa đầy 1 phút", kèm dòng "Phần thưởng chưa nhận sẽ mất lúc 00:00."
 
@@ -249,13 +281,13 @@ hình mới: nút, hộp và bảng nằm trên S26.
 
 ### REQ-13: Go to the mission place — "Đi tới"
 
-<!-- Story: US-7, US-8 · Priority: P2 · Screens: S26 -->
+<!-- Story: US-7, US-8 · Priority: P2 · Screens: S26 · Sửa 2026-11-29 (V26-59, V26-61): AC-13.1, AC-13.5 — điểm đích của #7, #11 là công trình của chủ đề đã cố định -->
 
-- AC-13.1: WHEN HV chọn "Đi tới" của một nhiệm vụ "Đang làm" trên bản 3D của S26 THE SYSTEM SHALL đóng bảng, bỏ hành động công trình đang chờ (nếu có), đặt dấu đích tại điểm đích ở cột "Đi tới" của bảng "Kho nhiệm vụ" (§7) và cho nhân vật của HV đi bộ tới đó theo 019 REQ-15 với góc nhìn đi theo nhân vật (019 AC-15.2), làm nổi bật công trình trong lúc đi khi điểm đích là cửa một công trình.
+- AC-13.1: WHEN HV chọn "Đi tới" của một nhiệm vụ "Đang làm" trên bản 3D của S26 THE SYSTEM SHALL đóng bảng, bỏ hành động công trình đang chờ (nếu có), đặt dấu đích tại điểm đích ở cột "Đi tới" của bảng "Kho nhiệm vụ" (§7) — với #7 và #11 là điểm trước cửa công trình của chủ đề đã cố định lúc chọn, "Sân bay" với chủ đề 8 — và cho nhân vật của HV đi bộ tới đó theo 019 REQ-15 với góc nhìn đi theo nhân vật (019 AC-15.2), làm nổi bật công trình trong lúc đi khi điểm đích là cửa một công trình.
 - AC-13.2: WHEN nhân vật tới điểm đích của "Đi tới" THE SYSTEM SHALL dừng nhân vật, bỏ dấu đích, quay nhân vật về phía cửa khi điểm đích là cửa một công trình, và không thực hiện hành động của công trình nào — không màn hình đang tải, không mở S24, S27, S29 hay S31 (như 019 AC-15.3).
 - AC-13.3: IF nhân vật đã đứng tại điểm đích khi HV chọn "Đi tới" THEN THE SYSTEM SHALL đóng bảng mà không đặt dấu đích, không cho nhân vật đi và không thực hiện hành động của công trình nào.
 - AC-13.4: WHEN HV chọn "Đi tới" trong khi thiết bị yêu cầu giảm chuyển động (019 AC-11.5) hoặc S26 đã dừng chuyển động liên tục (019 AC-11.6) THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi điểm đích là cửa một công trình, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào.
-- AC-13.5: WHEN HV chọn "Đi tới" của một nhiệm vụ có điểm đích là một công trình hay Phố giao tiếp trên bản 2D của S26 THE SYSTEM SHALL đóng bảng, cuộn thẻ của công trình đó vào trong cửa sổ — với Phố giao tiếp là thẻ "Khách sạn", chủ đề đầu tiên được tính — và đặt tiêu điểm vào thẻ mà không mở nó.
+- AC-13.5: WHEN HV chọn "Đi tới" của một nhiệm vụ có điểm đích là một công trình trên bản 2D của S26 THE SYSTEM SHALL đóng bảng, cuộn thẻ của công trình đó vào trong cửa sổ — với #7 và #11 là thẻ của chủ đề đã cố định lúc chọn ("Sân bay" với chủ đề 8) — và đặt tiêu điểm vào thẻ mà không mở nó.
 - AC-13.6: WHEN HV chọn "Đi tới" của "Dạo qua cầu gỗ" hay "Nghỉ chân ở chòi nghỉ mát" trên bản 2D của S26 THE SYSTEM SHALL đóng bảng, ghi nhận ngay việc HV tới địa điểm đó (AC-3.1) và hiển thị "Bạn đã tới {tên địa điểm}." — "Hồ và cầu gỗ" hoặc "Chòi nghỉ mát".
 
 ### REQ-14: Privacy, isolation and account changes — Riêng tư, cô lập workspace, khóa và xóa tài khoản
@@ -284,12 +316,12 @@ hình mới: nút, hộp và bảng nằm trên S26.
 - NFR-2: Performance: với 1.000 HV hoạt động đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc hệ thống ghi nhận một hoạt động được tính tới khi tiến độ mới hiển thị trong bảng đang mở, trên huy hiệu của S26 đang mở hay trong thông báo hoàn thành trên màn hình của hoạt động p95 ≤ 3 giây và 100% ≤ 10 giây; từ lúc chọn "Nhận thưởng" tới khi hiển thị "Đã nhận" và số dư mới p95 ≤ 1 giây.
 - NFR-3: Reliability: trong kiểm thử 1.000 lần nhận thưởng có gửi lại yêu cầu và 50 lần nhận cùng một phần thưởng đồng thời từ 2 thiết bị, 0 phần thưởng được cộng hai lần; trong kiểm thử 50 thao tác ví đồng thời của một HV (nhận thưởng nhiệm vụ, cộng xu trò chạy, mua món 017, đặt cược 018, mua số 021) số dư không bao giờ âm và số dư sau cùng đúng bằng số dư trước cộng các khoản được cộng trừ các khoản bị trừ; trong 10.000 HV-ngày mô phỏng, 100% HV-ngày có tổng xu từ Nhiệm vụ hằng ngày ≤ 170 xu và nhiều nhất 1 giao dịch cho mỗi nhiệm vụ và cho thưởng hoàn thành.
 - NFR-4: Reliability: trong kiểm thử 1.000 yêu cầu nhận thưởng tới hệ thống trong khoảng 23:59:58 – 00:00:02 giờ Việt Nam (đồng hồ kiểm thử), 0 yêu cầu tới vào hoặc sau 00:00:00 được cộng xu và 0 yêu cầu hợp lệ tới trước 00:00:00 bị từ chối; 100% hoạt động ghi nhận lúc 23:59:59,9 được tính cho ngày cũ và 100% hoạt động ghi nhận lúc 00:00:00,0 cho ngày mới; dòng "Làm mới sau …" lệch ≤ 1 phút và việc chuyển sang ngày mới (AC-10.4) xảy ra ≤ 5 giây sau 00:00:00 theo thời gian của hệ thống, kể cả khi đồng hồ của thiết bị lệch tới 10 phút.
-- NFR-5: Fairness: trong 31.000 lần chọn nhiệm vụ kiểm thử với mọi nhiệm vụ đủ điều kiện, 100% lần chọn đúng AC-2.1 và mỗi tổ hợp trong 31 tổ hợp hợp lệ (§7) xuất hiện 850 – 1.150 lần; trong 1.000 lần chọn với số dư 9 xu, 0 lần có "Trả lời đúng 5 câu trong AI là triệu phú"; trong 1.000 lần chọn khi mọi cấp HSK có dưới 10 mục từ vựng "Đã xuất bản", 0 lần có nhiệm vụ "Chạy cùng chibi" hay AI là triệu phú; 100 HV cùng một ngày nhận ít nhất 10 tổ hợp khác nhau.
+- NFR-5: Fairness: với mọi nhiệm vụ đủ điều kiện, trong 1.000 × C lần chọn nhiệm vụ kiểm thử — C là số tổ hợp hợp lệ của §7 (20 khi còn chủ đề chưa chuyển có tình huống HSK 3, 17 khi không còn) —, 100% lần chọn đúng AC-2.1 và mỗi tổ hợp hợp lệ xuất hiện 850 – 1.150 lần; trong 7.000 lần chọn có nhiệm vụ #7, mỗi chủ đề 2 – 8 được chọn 850 – 1.150 lần (AC-2.6); trong 1.000 lần chọn với số dư 9 xu, 0 lần có "Trả lời đúng 5 câu trong AI là triệu phú"; trong 1.000 lần chọn khi mọi cấp HSK có dưới 10 mục từ vựng "Đã xuất bản", 0 lần có nhiệm vụ "Chạy cùng chibi" hay AI là triệu phú; 0 lần có #6, và 0 lần có #11 khi không còn chủ đề chưa chuyển có tình huống HSK 3; 100 HV cùng một ngày nhận ít nhất 10 tổ hợp khác nhau.
 - NFR-6: Security: 100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví, tiến độ hay trạng thái — nhận thưởng cho nhiệm vụ chưa "Hoàn thành", đã nhận, của HV khác hay workspace khác, của ngày đã qua hay chưa tới; nhận thưởng hoàn thành khi chưa đủ 3 nhiệm vụ "Hoàn thành"; số xu, mục tiêu hay tiến độ do thiết bị gửi; chọn, đổi hay thêm nhiệm vụ từ thiết bị; báo tới cầu gỗ / chòi nghỉ mát hay báo chọn món ở Cửa hàng cho nhiệm vụ không thuộc ngày đó hay vượt mục tiêu; báo lượt chạy, câu đúng, chặng hay tình huống mà module 017, 018, 022 không ghi nhận; mọi yêu cầu nhiệm vụ từ phiên GV.
 - NFR-7: Accessibility: nút "Nhiệm vụ" và huy hiệu, hộp "Nhiệm vụ hôm nay", bảng "Nhiệm vụ hằng ngày" và thông báo hoàn thành đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.2.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3); biểu tượng và viền của nút "Nhiệm vụ" và huy hiệu đạt tương phản ≥ 3:1 cả khi phần bản đồ phía sau toàn đen hay toàn trắng (như 019 AC-16.2); các trạng thái "Đang làm", "Hoàn thành", "Đã nhận" và huy hiệu nhận ra được không cần màu trong 100% trường hợp; quy tắc tiêu điểm của AC-15.2 đúng trong 100% lần thử.
 - NFR-8: Usability: dùng được ở chiều rộng 360 – 430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360 – 1920 px; mọi nút của module ("Nhiệm vụ", "Đi tới", "Nhận thưởng", "Đóng", "Xem nhiệm vụ", "Để sau", "Thử lại") có vùng chạm ≥ 44 × 44 px; ở 390 × 844 và từ 1024 × 768 bảng hiển thị đủ 3 dòng nhiệm vụ, dòng thưởng và dòng "Làm mới sau …" không cần cuộn; 0 tên hay mô tả nhiệm vụ bị cắt ở 360 – 1920 px; nút "Nhiệm vụ" không chồng lên nút, bảng hay chữ nào khác của S26 (019, 020) ở mọi cửa sổ 360 × 640 – 1920 × 1080.
 - NFR-9: Privacy: 0 trường nhiệm vụ, tiến độ, trạng thái, thông báo hay phần thưởng nhiệm vụ của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S23 – S31, T01, T04, T11, T15, T23 – T28 với ít nhất 2 HV có nhiệm vụ ở ít nhất 2 workspace, trong đó 2 HV cùng ở thành phố trực tuyến (020); 100% yêu cầu của GV tới dữ liệu nhiệm vụ nhận câu trả lời như A05.
-- NFR-10: Observability: 100% lần chọn nhiệm vụ (3 nhiệm vụ, nhiệm vụ bị loại vì điều kiện), nhiệm vụ hoàn thành, lần nhận thưởng (số xu), lần nhận thưởng bị từ chối (kèm lý do), phần thưởng hết hạn lúc 00:00 (số lượng mỗi HV-ngày) và xóa dữ liệu khi HV bị xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, ngày nhiệm vụ, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày; mọi chỉ số của §2 tính được từ nhật ký này.
+- NFR-10: Observability: 100% lần chọn nhiệm vụ (3 nhiệm vụ, nội dung đã cố định của #7 / #11 — chủ đề, dạng, tình huống —, nhiệm vụ bị loại vì điều kiện), nhiệm vụ hoàn thành, chặng được tính hay không được tính cho "Hoàn thành chủ đề {X}" (đã tính trong ngày, lần đi của ngày trước), lần nhận thưởng (số xu), lần nhận thưởng bị từ chối (kèm lý do), phần thưởng hết hạn lúc 00:00 (số lượng mỗi HV-ngày) và xóa dữ liệu khi HV bị xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, ngày nhiệm vụ, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày; mọi chỉ số của §2 tính được từ nhật ký này.
 
 ## 7. Key Entities
 
@@ -297,22 +329,28 @@ hình mới: nút, hộp và bảng nằm trên S26.
   xu, "Vừa" +40 xu, "Khó" +50 xu), mục tiêu {b}, hoạt động, điều kiện tính tiến độ, điều kiện được chọn, điểm đích của
   "Đi tới". Cố định cho mọi HV và workspace, không ai sửa trong ứng dụng (AC-2.4, AC-14.2).
 - **Hoạt động** — nhóm các nhiệm vụ cùng nơi chơi / học: Dạo thành phố (S26), Cửa hàng (S24), Chạy cùng chibi (S23), AI
-  là triệu phú (S25), Nhà hàng (S31), Phố giao tiếp (S30). 3 nhiệm vụ của một ngày thuộc 3 hoạt động khác nhau (AC-2.1).
+  là triệu phú (S25), Nhà hàng (S31), Phố giao tiếp (chủ đề 2 – 8: S29 / S30, hoặc S31 khi chủ đề đã chuyển sang câu chuyện
+  3D — 022 REQ-27). 3 nhiệm vụ của một ngày thuộc 3 hoạt động khác nhau (AC-2.1).
 - **Ngày nhiệm vụ** — một ngày theo giờ Việt Nam, từ 00:00:00 tới 23:59:59, theo thời gian của hệ thống (AC-2.5,
   AC-3.2).
 - **Nhiệm vụ của ngày** — với mỗi HV và mỗi ngày nhiệm vụ: 3 nhiệm vụ đã chọn (một mỗi độ khó), mỗi nhiệm vụ có tiến độ
   {a} (0 ≤ a ≤ b, không giảm), trạng thái "Đang làm" / "Hoàn thành" / "Đã nhận", thời điểm hoàn thành, thời điểm nhận;
   cùng trạng thái của thưởng hoàn thành (chưa đủ / "Hoàn thành" / "Đã nhận"). Được chọn một lần khi hệ thống cần lần
   đầu trong ngày (AC-2.2); hết hạn lúc 00:00:00 (AC-2.5) — phần thưởng chưa nhận bị bỏ, không chuyển sang ngày sau.
-- **Tổ hợp hợp lệ** — bộ (Dễ, Vừa, Khó) thuộc 3 hoạt động khác nhau, mọi nhiệm vụ thỏa "Được chọn khi". Khi mọi nhiệm vụ
-  đủ điều kiện có **31** tổ hợp hợp lệ; khi chỉ thiếu điều kiện của AI là triệu phú có 20; khi thiếu cả điều kiện của
-  Chạy cùng chibi (và vì thế của AI là triệu phú) có 6 — luôn có ít nhất một tổ hợp (AC-2.2, NFR-5).
+- **Tổ hợp hợp lệ** — bộ (Dễ, Vừa, Khó) thuộc 3 hoạt động khác nhau, mọi nhiệm vụ thỏa "Được chọn khi". Với kho đang giao
+  (V26-61) và mọi nhiệm vụ đủ điều kiện có **20** tổ hợp hợp lệ khi còn chủ đề chưa chuyển có tình huống HSK 3 (có #11),
+  **17** khi không còn; khi chỉ thiếu điều kiện của AI là triệu phú: 13 / 10; khi thiếu cả điều kiện của Chạy cùng chibi
+  (và vì thế của AI là triệu phú): 3 / 3 — luôn có ít nhất một tổ hợp (AC-2.2, NFR-5). Nội dung của #7 / #11 (chủ đề, tình
+  huống) được chọn sau khi chọn tổ hợp (AC-2.6), không làm thay đổi số tổ hợp. (V26-56: 31 / 20 / 6 với kho 11 nhiệm vụ.)
+- **Nội dung cố định lúc chọn** (V26-59, V26-61) — với #7 và #11 của một ngày: chủ đề, dạng ("Hoàn thành chủ đề" hay một
+  tình huống), tình huống (nếu có), tên, mô tả, mục tiêu và điểm "Đi tới" đã chọn theo AC-2.6; giữ nguyên cả ngày.
 - **Đã xem hộp hôm nay** — với mỗi tài khoản HV và mỗi ngày nhiệm vụ: hộp "Nhiệm vụ hôm nay" đã được đóng hay bảng "Nhiệm
   vụ hằng ngày" đã được mở trong ngày đó chưa, chung cho mọi thiết bị (AC-5.1, AC-5.4).
 - **Giao dịch xu (017)** — thêm hai loại: "Nhiệm vụ hằng ngày: {tên nhiệm vụ}" (cộng 30, 40 hoặc 50 xu, gắn với một
   nhiệm vụ của ngày) và "Thưởng hoàn thành 3 nhiệm vụ" (cộng 50 xu, gắn với một HV trong một ngày) (AC-11.1). Ví, số dư,
   "Lịch sử xu" thuộc 017.
-- **Bảng "Kho nhiệm vụ" (nguyên văn — AC-2.1, AC-2.3, AC-3.1, AC-6.2, AC-13.1; tên và mô tả ngắn là câu chữ hiển thị):**
+- **Bảng "Kho nhiệm vụ" (nguyên văn — AC-2.1, AC-2.3, AC-2.6, AC-3.1, AC-3.6, AC-6.2, AC-13.1; tên và mô tả ngắn là câu
+  chữ hiển thị; viết lại 2026-11-29 cho V26-60, V26-61):**
 
   | # | Tên nhiệm vụ | Mô tả ngắn | Độ khó · thưởng | Mục tiêu {b} | Hoạt động | Tính tiến độ (hệ thống ghi nhận) | Được chọn khi | "Đi tới" — điểm đích |
   |---|--------------|------------|-----------------|--------------|-----------|----------------------------------|---------------|----------------------|
@@ -321,16 +359,19 @@ hình mới: nút, hộp và bảng nằm trên S26.
   | 3 | Mặc thử 3 món ở Cửa hàng | Vào Cửa hàng và chọn 3 món khác nhau để mặc thử. Không cần mua. | Dễ · +30 xu | 3 | Cửa hàng | +1 cho mỗi món HV chọn trên S24 lần đầu trong ngày — trên kệ 3D, danh sách tương đương hay bản 2D (017 AC-19.1, AC-21.1, AC-21.3); chọn lại cùng món không tính | Luôn | Cửa công trình "Cửa hàng" (019 #3) — công trình |
   | 4 | Chơi 1 lượt Chạy cùng chibi | Chơi hết 1 lượt Chạy cùng chibi (3D hoặc Chế độ đơn giản) và trả lời ít nhất 1 câu hỏi. | Dễ · +30 xu | 1 | Chạy cùng chibi | +1 khi hệ thống ghi nhận kết quả của một lượt đã kết thúc (017 AC-4.7, AC-6.3, AC-12.4) có ít nhất 1 câu được trả lời và không bị từ chối | Ít nhất một cấp HSK có từ 10 mục từ vựng "Đã xuất bản" | Cửa công trình "Chạy cùng chibi" (019 #1) — công trình |
   | 5 | Trả lời đúng 10 câu trong Chạy cùng chibi | Trả lời đúng tổng cộng 10 câu hỏi trong các lượt Chạy cùng chibi hôm nay. | Vừa · +40 xu | 10 | Chạy cùng chibi | +k khi hệ thống ghi nhận kết quả của một lượt đã kết thúc, không bị từ chối, có k câu đúng ("Câu đúng: {k}/{q}" — 017 AC-6.4) | Như #4 | Như #4 |
-  | 6 | Vào Nhà hàng và gọi món | Vào Nhà hàng ở Phố giao tiếp và học xong 1 chặng của câu chuyện, ví dụ chặng 1 "Vào quán và gọi món". | Vừa · +40 xu | 1 | Nhà hàng | +1 khi hệ thống ghi nhận một chặng bất kỳ của câu chuyện Nhà hàng đã xong (022 AC-19.2), kể cả trong lần đi mới sau "Học lại" hay "Bắt đầu lại từ đầu" | Luôn | Cửa công trình "Nhà hàng" (022) — công trình |
-  | 7 | Học 1 tình huống ở Phố giao tiếp | Học xong 1 tình huống của một chủ đề ở Phố giao tiếp (trừ Nhà hàng). Học lại cũng được tính. | Vừa · +40 xu | 1 | Phố giao tiếp | +1 khi hệ thống ghi nhận một lần hoàn thành một tình huống của chủ đề 2 – 8 (022 AC-10.1), kể cả học lại tình huống đã hoàn thành | Luôn | Điểm đầu Phố giao tiếp (022 AC-2.7) — địa điểm |
+  | 6 | (thôi giao từ V26-60) Vào Nhà hàng và gọi món | Vào Nhà hàng ở Phố giao tiếp và học xong 1 chặng của câu chuyện. | Vừa · +40 xu | 1 | Nhà hàng | +1 khi hệ thống ghi nhận một chặng bất kỳ của câu chuyện Nhà hàng đã xong (022 AC-19.2) | Không bao giờ — chỉ còn nhiệm vụ đã giao trước khi kho đổi (AC-3.7) | Cửa công trình "Nhà hàng" (022) — công trình |
+  | 7 | Cố định lúc chọn (AC-2.6): chủ đề đã chuyển → "Hoàn thành chủ đề {tên chủ đề}"; chủ đề chưa chuyển → "Học tình huống «{tên tình huống}» ở {tên chủ đề}" (tình huống HSK 1 – 2) | dạng chủ đề: "Vào {tên chủ đề} ở Phố giao tiếp và học hết 3 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần." · dạng tình huống: "Vào {tên chủ đề} ở Phố giao tiếp, chọn tình huống «{tên tình huống}» và học tới câu cuối. Học lại cũng được tính." — với chủ đề 8, "Vào Sân bay hoặc Ga tàu ở ngoại ô" thay cho "Vào {tên chủ đề} ở Phố giao tiếp" | Vừa · +40 xu | dạng chủ đề: 3 · dạng tình huống: 1 | Phố giao tiếp | dạng chủ đề: +1 cho mỗi chặng khác nhau của câu chuyện của chủ đề đó được ghi nhận trong ngày (022 AC-19.7, AC-3.6); dạng tình huống: +1 khi đúng tình huống đó được hoàn thành (022 AC-10.1), kể cả học lại, hoặc khi chặng tương ứng được ghi nhận nếu chủ đề được chuyển trong ngày (AC-3.7); tình huống khác không tính | Luôn | Cửa công trình của chủ đề đã cố định (chủ đề 8: "Sân bay") — công trình |
   | 8 | Trả lời đúng 5 câu trong AI là triệu phú | Trả lời đúng tổng cộng 5 câu trong các lượt AI là triệu phú hôm nay. Mỗi lượt cần cược ít nhất 10 xu. | Khó · +50 xu | 5 | AI là triệu phú | +1 cho mỗi câu hệ thống chấm là đúng (018 AC-7.2, AC-8.1), dù lượt sau đó thắng hay thua; câu sai, hết giờ hay được bỏ qua không tính | Số dư ví từ 10 xu và ít nhất một cấp HSK có từ 20 mục từ vựng "Đã xuất bản" | Cửa công trình "AI là triệu phú" (019 #2) — công trình |
   | 9 | Trả lời đúng 20 câu trong Chạy cùng chibi | Trả lời đúng tổng cộng 20 câu hỏi trong các lượt Chạy cùng chibi hôm nay. | Khó · +50 xu | 20 | Chạy cùng chibi | Như #5 | Như #4 | Như #4 |
-  | 10 | Hoàn thành 2 chặng ở Nhà hàng | Học xong 2 chặng của câu chuyện Nhà hàng ở Phố giao tiếp. | Khó · +50 xu | 2 | Nhà hàng | Như #6 | Luôn | Như #6 |
-  | 11 | Học 2 tình huống ở Phố giao tiếp | Học xong 2 tình huống ở Phố giao tiếp (trừ Nhà hàng). Học lại cũng được tính. | Khó · +50 xu | 2 | Phố giao tiếp | Như #7 | Luôn | Như #7 |
+  | 10 | Hoàn thành chủ đề Nhà hàng | Vào Nhà hàng ở Phố giao tiếp và học hết 5 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần. | Khó · +50 xu | 5 | Nhà hàng | +1 cho mỗi chặng khác nhau của câu chuyện Nhà hàng được ghi nhận trong ngày (022 AC-19.7, AC-3.6), ở bất kỳ lần đi nào kể cả sau "Học lại" hay "Bắt đầu lại từ đầu"; chặng đã tính trong ngày không tính lại | Luôn | Cửa công trình "Nhà hàng" (022) — công trình |
+  | 11 | Cố định lúc chọn (AC-2.6): "Học tình huống «{tên tình huống}» ở {tên chủ đề}" (tình huống HSK 3 của chủ đề chưa chuyển) | "Vào {tên chủ đề} ở Phố giao tiếp, chọn tình huống «{tên tình huống}» và học tới câu cuối. Học lại cũng được tính." (chủ đề 8 như #7) | Khó · +50 xu | 1 | Phố giao tiếp | Như #7 dạng tình huống | Còn ít nhất một chủ đề 2 – 8 chưa chuyển sang câu chuyện 3D có tình huống HSK 3 | Như #7 |
 
-  Theo độ khó: Dễ #1 – #4, Vừa #5 – #7, Khó #8 – #11. "Công trình" = làm nổi bật công trình khi đi tới, tới nơi quay về
-  phía cửa, không mở (AC-13.1, AC-13.2); "địa điểm" = không làm nổi bật công trình nào. Không có nhiệm vụ nào cần mua
-  gì, tiêu xu (trừ cược tối thiểu 10 xu của #8, do chủ dự án nêu tên) hay cần một HV khác.
+  Theo độ khó: Dễ #1 – #4, Vừa #5 và #7, Khó #8 – #11 (#11 chỉ khi còn chủ đề chưa chuyển có tình huống HSK 3). Kho đang
+  giao: 10 nhiệm vụ (#6 thôi giao). Đã thôi giao (chỉ còn là nhiệm vụ đã giao — AC-3.7): #6 "Vào Nhà hàng và gọi món" và #10
+  cũ "Hoàn thành 2 chặng ở Nhà hàng" (V26-60); #7 cũ "Học 1 tình huống ở Phố giao tiếp" và #11 cũ "Học 2 tình huống ở Phố
+  giao tiếp" (V26-59). "Công trình" = làm nổi bật công trình khi đi tới, tới nơi quay về phía cửa, không mở (AC-13.1,
+  AC-13.2); "địa điểm" = không làm nổi bật công trình nào. Không có nhiệm vụ nào cần mua gì, tiêu xu (trừ cược tối thiểu
+  10 xu của #8, do chủ dự án nêu tên) hay cần một HV khác.
 
 - **Câu chữ giao diện (nguyên văn; {a}, {b}, {d}, {k}, {u}, {x}, {h}, {m} là số; ngày "dd/MM/yyyy" giờ Việt Nam):**
 
@@ -339,6 +380,7 @@ hình mới: nút, hộp và bảng nằm trên S26.
   | Nút trên S26 | "Nhiệm vụ" · tên đọc được "Nhiệm vụ, {k} phần thưởng chờ nhận" / "Nhiệm vụ, còn {u} nhiệm vụ đang làm" / "Nhiệm vụ, đã nhận hết phần thưởng hôm nay" | AC-4.1, AC-4.3 |
   | Hộp hằng ngày | "Nhiệm vụ hôm nay" · "Hôm nay · {dd/MM/yyyy}" · "Hoàn thành nhiệm vụ để nhận xu. Nhớ nhận thưởng trước 00:00 — phần thưởng chưa nhận sẽ mất khi sang ngày mới." · "Hoàn thành cả 3 nhiệm vụ: +50 xu" · "Xem nhiệm vụ" · "Để sau" | AC-5.1 – AC-5.3 |
   | Bảng | "Nhiệm vụ hằng ngày" · "Hôm nay · {dd/MM/yyyy}" · "Đóng" · "Dễ" / "Vừa" / "Khó" · "{a}/{b}" · "+{x} xu" · "Đang làm" · "Đi tới" · "Hoàn thành" · "Nhận thưởng" · "Đã nhận" · "Hoàn thành cả 3 nhiệm vụ" · "{d}/3" · "+50 xu" · "Xu từ nhiệm vụ không tính vào giới hạn 300 xu mỗi ngày của Chạy cùng chibi." | AC-6.1, AC-6.2, AC-9.1, AC-9.2 |
+  | Nhiệm vụ Phố giao tiếp (V26-59, V26-61) | "Hoàn thành chủ đề {tên chủ đề}" · "Học tình huống «{tên tình huống}» ở {tên chủ đề}" · mô tả của #7 / #11 (bảng "Kho nhiệm vụ") · (V26-60) "Hoàn thành chủ đề Nhà hàng" | AC-2.6, AC-6.2 |
   | Đếm ngược | "Làm mới sau {h} giờ {m} phút" · "Làm mới sau {m} phút" · "Làm mới sau chưa đầy 1 phút" · "Phần thưởng chưa nhận sẽ mất lúc 00:00." | AC-6.4 |
   | Nhận thưởng | "+{x} xu đã được cộng vào ví." · "+50 xu đã được cộng vào ví." · "Phần thưởng này đã được nhận." · "Đã sang ngày mới. Phần thưởng của ngày {dd/MM/yyyy} không còn nhận được." · "Chưa nhận được thưởng. Vui lòng thử lại." · "Đã sang ngày mới. Đây là nhiệm vụ của hôm nay." | AC-8.1, AC-9.3, REQ-10 |
   | Lỗi tải | "Không tải được nhiệm vụ. Vui lòng thử lại." · "Thử lại" | AC-4.5 |
@@ -349,36 +391,49 @@ hình mới: nút, hộp và bảng nằm trên S26.
 - Tham chiếu (không thuộc module này): ví xu, giao dịch, "Lịch sử xu", giới hạn 300 xu / ngày, lượt chạy và Cửa hàng
   (017); lượt, cược, chấm câu của AI là triệu phú (018); S26, công trình, mặt đi được, nhân vật đi bộ, "Chỉ đường", bản
   2D, kiểu giọt nước (019); thành phố trực tuyến, "Quy tắc trò chuyện", bảng chat (020); Cửa hàng số may mắn (021);
-  chặng Nhà hàng và tình huống Phố giao tiếp (022); Kho tự học (016); tài khoản HV, khóa, xóa, A01, A05 (001).
+  chặng, câu chuyện 3D, tình huống, trạng thái "Hôm nay", số chặng hôm nay và lộ trình chuyển chủ đề (022); Kho tự học
+  (016); tài khoản HV, khóa, xóa, A01, A05 (001).
 
 ## 8. Edge Cases & Error Handling
+
+- **(V26-61) Nhiệm vụ "Hoàn thành chủ đề {X}":** học chặng 1 – 2 của Khách sạn trên điện thoại ("2/3"), chặng 3 trên máy
+  tính → "3/3", "Hoàn thành"; học lại chặng 1 trong ngày → không tăng (AC-3.6). Lần đi Khách sạn để mở qua 00:00, chặng 3
+  xong lúc 00:01 → chặng bị 022 từ chối, không tính cho ngày nào (AC-3.3, 022 AC-19.8).
+- **(V26-61) Chủ đề được chuyển trong ngày:** 07:00 được giao "Học tình huống «Nhận phòng» ở Khách sạn"; 10:00 Khách sạn được
+  chuyển → nhiệm vụ giữ nguyên tên và mục tiêu 1 (AC-2.6); học xong chặng 1 "Nhận phòng" của câu chuyện → "1/1" (AC-3.7).
+  Từ ngày sau #7 với Khách sạn là "Hoàn thành chủ đề Khách sạn".
+- **(V26-61) Hết chủ đề chưa chuyển có tình huống HSK 3** (sau khi chủ đề 4, 6, 7, 8 đều đã chuyển) → #11 không còn được
+  giao; ngày đó "Khó" lấy từ #8, #9, #10 (AC-2.3); số tổ hợp 17 (§7).
+- **(V26-60) Kho đổi giữa ngày:** nhiệm vụ đã giao theo kho cũ trong ngày (ví dụ "Vào Nhà hàng và gọi món") vẫn hiện, tính và
+  nhận thưởng được tới 00:00 (AC-3.7); ngày sau chỉ giao theo kho mới.
 
 - **Ranh giới 00:00:** hoạt động hệ thống ghi nhận lúc 23:59:59,9 → tính cho ngày cũ; lúc 00:00:00,0 → cho ngày mới, chỉ
   khi khớp một nhiệm vụ của ngày mới (AC-3.2, NFR-4). "Nhận thưởng" bấm lúc 23:59:59 nhưng tới hệ thống 00:00:01 → bị từ
   chối "Đã sang ngày mới. Phần thưởng của ngày … không còn nhận được.", không cộng xu (AC-10.2). Bảng mở qua 00:00 → tự
   chuyển sang nhiệm vụ của ngày mới ≤ 5 giây (AC-10.4). Đồng hồ thiết bị sai → không ảnh hưởng.
 - **Kết quả tới trễ:** lượt chạy kết thúc 23:58 nhưng kết quả chỉ tới hệ thống 00:03 (gửi lại theo 017 AC-7.7) → tính cho
-  ngày 00:03 thuộc về (nếu ngày đó có nhiệm vụ "Chạy cùng chibi"), không cho ngày cũ; chặng Nhà hàng xong nhưng lưu thất
-  bại rồi lưu được sau 00:00 (022 AC-19.6) → như vậy. Lượt AI là triệu phú kéo qua 00:00 → mỗi câu tính cho ngày nó được
+  ngày 00:03 thuộc về (nếu ngày đó có nhiệm vụ "Chạy cùng chibi"), không cho ngày cũ; chặng của câu chuyện 3D xong lúc
+  23:59 nhưng chỉ lưu được sau 00:00 → thuộc lần đi của ngày trước nên bị 022 từ chối, không tính cho ngày nào (022 AC-19.8). Lượt AI là triệu phú kéo qua 00:00 → mỗi câu tính cho ngày nó được
   chấm.
 - **Hoạt động trước khi mở S26:** 06:00 HV mở S31 bằng đường dẫn cũ và học xong chặng 1 → nhiệm vụ của ngày được chọn
-  ngay lúc đó (AC-2.2); nếu có #6 hay #10 thì tiến độ tính chặng đó; 07:00 mở S26 → hộp "Nhiệm vụ hôm nay" có "Hoàn
-  thành" và huy hiệu "1".
+  ngay lúc đó (AC-2.2); nếu có #10 "Hoàn thành chủ đề Nhà hàng" thì chặng đó được tính "1/5"; 07:00 mở S26 → hộp "Nhiệm vụ
+  hôm nay" hiện "1/5" (chưa "Hoàn thành").
 - **Xong cả 3 trước khi mở S26:** hộp hiện 3 dòng "Hoàn thành", huy hiệu "4" (3 nhiệm vụ + thưởng hoàn thành).
 - **Điều kiện đổi trong ngày:** #8 được chọn khi có 15 xu, sau đó HV tiêu hết ở Cửa hàng → #8 vẫn giữ (AC-2.4); HV có
   thể nhận xu từ trò chạy hay nhận thưởng một nhiệm vụ khác để đủ 10 xu cược. GV ngừng xuất bản từ vựng làm một cấp không
   còn đủ từ → nhiệm vụ vẫn giữ, HV chọn cấp khác. Số dư 9 xu lúc chọn → không có #8 trong ngày đó (AC-2.3, NFR-5).
-- **Kho tự học thiếu từ ở mọi cấp:** không có #4, #5, #8, #9; nhiệm vụ của ngày lấy từ 6 tổ hợp còn lại (§7).
+- **Kho tự học thiếu từ ở mọi cấp:** không có #4, #5, #8, #9; nhiệm vụ của ngày lấy từ 3 tổ hợp còn lại (§7).
 - **AI là triệu phú:** đúng 3 câu rồi thua (sai câu thứ 3) → 3/5 vẫn giữ (AC-3.4); dùng "50:50" rồi chọn đúng → tính;
   "Bỏ qua câu hỏi", hết giờ, chọn sai → không tính; "Dừng chơi" → các câu đúng trước đó vẫn tính.
 - **Chạy cùng chibi:** lượt "Kết thúc lượt" ngay khi chưa trả lời câu nào → không tính cho #4 (cần ít nhất 1 câu được trả
   lời) và +0 cho #5, #9; lượt bỏ dở (đóng ứng dụng) hay bị từ chối → không tính (AC-3.3); lượt sau khi đã đủ 300 xu của
   ngày → vẫn tính (AC-3.4); 3D hay Chế độ đơn giản như nhau.
-- **Nhà hàng:** HV chưa học → chặng 1 "Vào quán và gọi món"; HV đang ở chặng 3 → học xong chặng 3 là đủ #6; HV đã hoàn
-  thành câu chuyện → "Học lại" bắt đầu lần đi mới từ chặng 1, vẫn giữ "Đã hoàn thành" (022 AC-20.4) → tính; rời giữa chặng
-  → không tính; "Bắt đầu lại từ đầu" không làm giảm tiến độ nhiệm vụ đã ghi nhận.
-- **Phố giao tiếp:** học lại tình huống đã hoàn thành → tính; tình huống của Nhà hàng (đường dẫn cũ tới S30 1.1 – 1.3 mở
-  S31) → tính cho #6 / #10, không cho #7 / #11.
+- **Nhà hàng (V26-60):** "Hoàn thành chủ đề Nhà hàng" cần đủ 5 chặng khác nhau trong cùng ngày, ở một hay nhiều lần đi;
+  HV đang ở chặng 3 từ hôm qua → lần đi cũ không được tiếp tục (022 AC-14.7), phải học lại từ chặng 1; "Học lại" hay "Bắt
+  đầu lại từ đầu" không làm giảm tiến độ đã ghi nhận, chặng học lại trong ngày không tính thêm; rời giữa chặng → không tính.
+- **Phố giao tiếp (V26-59, V26-61):** nhiệm vụ dạng tình huống chỉ tính đúng tình huống đã cố định (học tình huống khác
+  của cùng chủ đề không tính), học lại cũng tính; dạng chủ đề tính từng chặng khác nhau trong ngày; tình huống của Nhà hàng
+  (đường dẫn cũ tới S30 1.1 – 1.3 mở S31) → tính cho #10, không cho #7 / #11.
 - **Cửa hàng:** chọn cùng một món 3 lần → 1/3; chọn món đã sở hữu → tính; bản 2D của S24 (không có mặc thử trên nhân vật)
   → chọn món vẫn tính.
 - **Dạo thành phố:** đi qua cầu gỗ trên đường tới nơi khác → tính #1; thiết bị giảm chuyển động (nhân vật đặt ngay tại
@@ -420,6 +475,16 @@ hình mới: nút, hộp và bảng nằm trên S26.
 - Màn hình hay mã màn hình mới; mục "Nhiệm vụ" trong danh sách tương đương hay lưới thẻ 2D của 019.
 
 ## 10. Assumptions & Dependencies
+
+**Cập nhật 2026-11-29 (V26-59, V26-60, V26-61).** Quyết định thêm: V26-59 (2026-11-27: một nhiệm vụ = một tình huống, cố
+định lúc chọn), V26-60 (2026-11-27: "Hoàn thành chủ đề Nhà hàng", đếm chặng theo ngày) — cả hai đã được xây trước khi đổi
+spec —, **V26-61** (2026-11-29: câu chuyện 3D cho từng chủ đề 2 – 8, nhiệm vụ "Hoàn thành chủ đề {X}", bỏ nhiệm vụ một tình
+huống cho chủ đề đã chuyển — §12 Session 2026-11-29). Phụ thuộc mới: **022** REQ-27 (chủ đề nào đã chuyển), AC-19.7 (số
+chặng hôm nay), AC-19.8 (chặng của lần đi ngày trước bị từ chối), AC-10.1 / AC-10.6 (hoàn thành tình huống, trạng thái "Hôm
+nay"). Lưu ý cho kế hoạch: nhiệm vụ đã giao lưu kèm nội dung cố định lúc chọn (như V26-59 đã xây); #7 chọn **chủ đề trước**
+rồi mới chọn dạng / tình huống (khác V26-59, nơi tình huống được chọn đều trong mọi tình huống HSK 1 – 2) — kế hoạch cập
+nhật phần chọn và kiểm thử thống kê (NFR-5); mọi id nhiệm vụ đã lưu trước đó vẫn đọc được (AC-3.7).
+
 
 Quyết định của stakeholder được dùng: D1 (workspace riêng của mỗi GV), V14-1 / V15 (Tự học chỉ cho HV, không cần lớp,
 riêng tư, không vào xếp hạng hay dashboard), V26-25 / V26-33 (ví xu, "Lịch sử xu" của 017), V26-34 (018 — tiền lệ
@@ -482,7 +547,10 @@ Giả định và lưu ý cho kế hoạch:
 
 ## 11. Open Questions
 
-Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-17). Chủ dự án đã quyết định số nhiệm vụ, phần thưởng, giới hạn xu,
+**V26-61 (2026-11-29):** không còn câu hỏi mở. Phần thưởng của "Hoàn thành chủ đề {X}" và việc không còn nhiệm vụ "Khó" của
+Phố giao tiếp khi mọi chủ đề đã chuyển đã được chủ dự án trả lời ngày 2026-11-29 — xem §12 Session 2026-11-29.
+
+(Lịch sử — lần duyệt V26-56.) Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-17). Chủ dự án đã quyết định số nhiệm vụ, phần thưởng, giới hạn xu,
 cách thông báo và cách nhận thưởng (§12). Các điểm người duyệt có thể muốn đổi khi duyệt đều là giả định có ghi lý do ở
 §12, quan trọng nhất:
 
@@ -545,3 +613,33 @@ Giả định thêm của product-analyst (người duyệt có thể sửa khi 
 - Q: 022 "không có xu"? → A: 022 vẫn không trả xu; xu là phần thưởng của nhiệm vụ 023 cho việc học chặng / tình huống — đúng ví dụ "đi đến nhà hàng gọi món" của chủ dự án (§10) (source: assumption — product-analyst, V26-56 — không đổi luật của 022)
 - Q: Màn hình nào cần kiểm tra riêng tư? → A: Như 021 cộng các màn hình của hoạt động: S09, S10, S12, S23 – S31, T01, T04, T11, T15, T23 – T28, với 2 HV cùng ở thành phố trực tuyến (NFR-9) (source: assumption — product-analyst, V26-56 — thành phố 020 là nơi duy nhất HV thấy nhau trực tiếp)
 - Q: Kiểm thử ngẫu nhiên thế nào? → A: 31.000 lần chọn với mọi nhiệm vụ đủ điều kiện, mỗi tổ hợp 850 – 1.150 lần (kỳ vọng 1.000, ≈ ±4,8 độ lệch chuẩn nên không báo động giả); kiểm tra điều kiện của #8 và nhiệm vụ trò chạy (NFR-5) (source: assumption — product-analyst, V26-56 — "ngẫu nhiên" phải đo được)
+
+### Session 2026-11-29 (V26-61)
+
+Bối cảnh: ngày 2026-11-27 chủ dự án (canh) ra hai quyết định cho 022 / 023 và cho xây ngay, không đổi spec (V26-59, V26-60
+trong `docs/steering/decisions.md`); ngày 2026-11-29 chủ dự án quyết định V26-61 — «chủ đề nhà hàng đang ok, giờ làm các
+chủ đề còn lại hoàn chỉnh như nhà hàng» — với lựa chọn (3): nhiệm vụ hằng ngày như Nhà hàng, **"Hoàn thành chủ đề {X}"** (học
+hết các chặng của chủ đề trong ngày), công trình hiện **"Hôm nay {k}/{n}"** về 0 khi sang ngày mới, **bỏ nhiệm vụ một tình
+huống**; (4) cập nhật spec. Phiên này đưa V26-59, V26-60 và V26-61 vào spec 023 (cùng lần đổi spec 022, Session 2026-11-29).
+
+Quyết định của chủ dự án (đưa vào spec — không hỏi lại):
+
+- Q: Nhiệm vụ Phố giao tiếp sau V26-59? → A: Một nhiệm vụ = một tình huống của chủ đề, nêu tên tình huống và chủ đề ("Học tình huống «…» ở {chủ đề}"), "Đi tới" là công trình của chủ đề (§7 #7, #11, AC-2.6, AC-13.1) (source: stakeholder — V26-59, 2026-11-27)
+- Q: Nhiệm vụ Nhà hàng sau V26-60? → A: Một nhiệm vụ "Hoàn thành chủ đề Nhà hàng" — chỉ xong khi học hết các chặng trong ngày; công trình hiện số chặng học trong ngày, về 0 khi sang ngày mới (§7 #10, AC-3.6) (source: stakeholder — V26-60, 2026-11-27)
+- Q: Nhiệm vụ của các chủ đề khác sau V26-61? → A: Như Nhà hàng: "Hoàn thành chủ đề {X}" khi chủ đề đã thành câu chuyện 3D; bỏ nhiệm vụ một tình huống (§7 #7, AC-2.6, AC-3.6) (source: stakeholder — V26-61 lựa chọn 3)
+
+Giả định của product-analyst (headless — chủ dự án có thể sửa khi duyệt lại):
+
+- Q: Độ khó và phần thưởng của "Hoàn thành chủ đề {X}" (chủ đề 2 – 8)? → A: "Vừa" +40 xu, mục tiêu 3 (số chặng); "Hoàn thành chủ đề Nhà hàng" giữ "Khó" +50 xu, mục tiêu 5 (§7 #7, #10) (source: assumption — product-analyst, V26-61 — 3 chặng ≈ một nửa công sức của 5 chặng Nhà hàng; không đổi cấu trúc 1 Dễ / 1 Vừa / 1 Khó và tổng ≤ 170 xu; chủ dự án xác nhận 2026-11-29, dưới)
+- Q: Chủ đề nào được giao? → A: Lúc chọn, #7 chọn đều một chủ đề trong 7 chủ đề 2 – 8; chủ đề đã chuyển → "Hoàn thành chủ đề {X}", chủ đề chưa chuyển → nhiệm vụ một tình huống HSK 1 – 2 của V26-59 (chọn đều trong chủ đề đó); "Khó" Phố giao tiếp (#11) chỉ còn cho tình huống HSK 3 của chủ đề chưa chuyển, rồi biến mất khi hết; nội dung cố định cả ngày, kể cả khi chủ đề được chuyển trong ngày (AC-2.3, AC-2.6) (source: assumption — product-analyst, V26-61 — "chỉ chủ đề đã chuyển, nếu không thì nhiệm vụ tình huống V26-59" đúng giai đoạn chuyển dần; chọn chủ đề trước để chủ đề mới chuyển như Khách sạn có cơ hội ngang các chủ đề khác thay vì 1 trên ~14 ứng viên)
+- Q: Đếm chặng thế nào? → A: Mỗi chặng khác nhau được 022 ghi nhận trong ngày tính 1 lần, ở bất kỳ lần đi / thiết bị nào; chặng của lần đi bắt đầu hôm trước bị 022 từ chối nên không tính (AC-3.3, AC-3.6) (source: assumption — product-analyst, V26-60 / V26-61 — đúng nhãn "Hôm nay {k}/{n}" của 022 để nhiệm vụ và bản đồ luôn khớp)
+- Q: Nhiệm vụ đã giao theo kho cũ? → A: Vẫn hiện, tính và nhận thưởng được trong ngày được giao theo luật của nó; nhiệm vụ một tình huống mà chủ đề được chuyển trong ngày → chặng k tính như tình huống k; mọi id đã lưu vẫn đọc được (AC-3.7, §7) (source: assumption — product-analyst, V26-61 — đã xây như vậy cho V26-60; HV không mất phần thưởng vì một bản phát hành giữa ngày)
+- Q: Số tổ hợp và kiểm thử ngẫu nhiên? → A: 20 tổ hợp khi còn #11 (17 khi không còn); thiếu 018: 13 / 10; thiếu trò chạy: 3 / 3; kiểm thử 1.000 × C lần chọn, mỗi tổ hợp 850 – 1.150 lần, và 7.000 lần chọn #7, mỗi chủ đề 850 – 1.150 lần (§7, NFR-5) (source: assumption — product-analyst, V26-61 — tính lại từ kho đang giao; cùng biên ±15 % của V26-56)
+- Q: "Đi tới" của nhiệm vụ chủ đề? → A: Cửa công trình của chủ đề đã cố định ("Sân bay" với chủ đề 8), không mở gì; bản 2D: thẻ của chủ đề (AC-13.1, AC-13.5) (source: assumption — product-analyst, V26-59 / V26-61 — đã xây cho nhiệm vụ tình huống V26-59)
+- Q: Cái gì không đổi? → A: 3 nhiệm vụ mỗi ngày, 1 Dễ / 1 Vừa / 1 Khó từ 3 hoạt động, +50 xu thưởng hoàn thành, ≤ 170 xu / ngày, nhận bằng tay, mất lúc 00:00, ngoài giới hạn 300 xu, riêng tư, GV không thấy gì (REQ-1, REQ-4 – REQ-15) (source: assumption — product-analyst, V26-61)
+
+Trả lời của chủ dự án cho các câu hỏi mở của lần đổi này (canh, 2026-11-29, qua orchestrator — không hỏi lại):
+
+- Q: Độ khó và phần thưởng của "Hoàn thành chủ đề {X}" (chủ đề 3 chặng)? → A: "Vừa", +40 xu, mục tiêu 3 (§7 #7) (source: stakeholder — trả lời 4, 2026-11-29)
+- Q: Khi cả 7 chủ đề 2 – 8 đã chuyển, không còn nhiệm vụ "Khó" nào của Phố giao tiếp (ngoài "Hoàn thành chủ đề Nhà hàng")? → A: Chấp nhận — "Khó" lấy từ #8, #9, #10; không thêm nhiệm vụ mới (AC-2.3, §7, §8) (source: stakeholder — trả lời 4, 2026-11-29)
+- Q: Thứ tự chặng chủ đề 8 và nơi chốn chung của "Sân bay" / "Ga tàu" (022)? → A: 8.1 → 8.3 → 8.2, một nơi chốn chung; nhiệm vụ "Hoàn thành chủ đề Ga tàu & sân bay" vẫn là 3 chặng, "Đi tới" vẫn là "Sân bay" (§7 #7) (source: stakeholder — trả lời 1, 2, 2026-11-29)
