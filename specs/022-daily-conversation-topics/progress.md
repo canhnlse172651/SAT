@@ -1,5 +1,25 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-30 — 022 / 023 V26-63 (implementer): mọi chủ đề là câu chuyện 3D
+
+- Status: 022 implementing, 023 implementing   Branch: develop
+- Owner decision (canh, 2026-11-30, `docs/steering/decisions.md` V26-63): switch every remaining topic without asking,
+  following the restaurant and the hotel and the spec V26-61 recommendations.
+- Done: 8fbff6e (shared: `simpleRoom`, registries in `stories.ts`, `story-topics.ts` with the 6 definitions and places,
+  `story-topics-scripts.ts` with the lines and the chaining edits, tests) · de28c5e (web: `art-kit.ts`, 6 `*-place.ts`, the
+  generic `Place2D`, route test). Hotel lobby / room / corridor polish of 2026-11-29…30: 4448939, c4322c1, 97ee65a, af45e20,
+  5adf25f.
+- Evidence (this session): full `run test` 1912+ passed; the only failure is packages/shared/src/api/session.test.ts
+  (another session's uncommitted change) — routes.test.tsx [001:AC-16.3] failed twice under load at its 1 s wait and passed
+  on the next run (timing flake, unrelated); typecheck 0; lint clean; build ok. Hermetic server: each of the 6 topics
+  played through its 3 stages in the UI → all saved, `/api/conversation/stories` today 3 / completed for all 6; no page
+  errors; screenshots of every place checked.
+- Open: the Chinese teacher's review of the new hotel stages and of every rewritten context / edited line (AC-11.12, NFR-4);
+  spec 022 / 023 still describe Khách sạn as 3 stages (V26-62) and the rollout table as "Khách sạn first" (V26-63) — bring
+  them in line when the owner asks; test-cases.md rows of S29 / S30 are now redirects only.
+- Next: chủ dự án xem 6 chủ đề; `/test-module 022` và `/test-module 023` trong phiên mới (agent QA, Playwright MCP).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation packages/shared/src/missions.test.ts apps/web/src/app/routes.test.tsx
+
 ## Handoff 2026-11-29 — 022 / 023 V26-62 (implementer): Khách sạn 5 chặng, phòng 816, nhân viên buồng phòng, hai cuộc gọi
 
 - Status: 022 implementing, 023 implementing   Branch: develop
