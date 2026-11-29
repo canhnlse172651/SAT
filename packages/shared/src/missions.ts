@@ -7,7 +7,8 @@ import {
   convTopic,
   convTopicOf,
 } from './conversation/catalogue.js';
-import { STORY_STAGE_COUNT, storyDef } from './conversation/story.js';
+import { storyDef } from './conversation/stories.js';
+import { STORY_STAGE_COUNT } from './conversation/story.js';
 import type { CoinTxRow, WalletState } from './game.js';
 import { vnDayKey } from './game.js';
 

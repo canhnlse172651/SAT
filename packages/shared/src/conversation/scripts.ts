@@ -15,6 +15,7 @@ import { STATION } from './topic-8-station.js';
 
 import { HOTEL_STORY_SCRIPT } from './story-hotel.js';
 import { RESTAURANT_STORY_SCRIPT } from './story-restaurant.js';
+import { TOPIC_STORY_SCRIPTS } from './story-topics-scripts.js';
 import type { StoryScript } from './story.js';
 
 export { HOTEL_STORY_SCRIPT, RESTAURANT_STORY_SCRIPT };
@@ -23,6 +24,7 @@ export { HOTEL_STORY_SCRIPT, RESTAURANT_STORY_SCRIPT };
 export const STORY_SCRIPTS: Readonly<Partial<Record<string, StoryScript>>> = {
   'nha-hang': RESTAURANT_STORY_SCRIPT,
   'khach-san': HOTEL_STORY_SCRIPT,
+  ...TOPIC_STORY_SCRIPTS,
 };
 
 export const SCRIPTS: Readonly<Record<string, ConvScript>> = {

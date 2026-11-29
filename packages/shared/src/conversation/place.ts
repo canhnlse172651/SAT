@@ -303,3 +303,69 @@ export function placeAt(room: StoryRoom, script: StoryScript, done: number): Roo
   }
   return s;
 }
+
+/* ---------- declarative places (V26-61 topics 3 – 8) ---------- */
+
+/** A scripted move of a place: who walks where, who is put where (e.g. while the place is dark), props added / removed. */
+export interface MoveSpec {
+  walks?: readonly { who: string; to: RoomSpot }[];
+  set?: Readonly<Record<string, Placement>>;
+  add?: readonly string[];
+  remove?: readonly string[];
+}
+
+/** A `StoryRoom` from data: the start state, the meets and a table of moves (the HV stands at a meet unless it is a seat). */
+export function simpleRoom(o: {
+  box: RoomBox;
+  inner?: RoomBox;
+  areas?: StoryRoom['areas'];
+  door: { x: number; half: number };
+  speed?: number;
+  blockers: readonly RoomBox[];
+  characters: readonly string[];
+  meets: Readonly<Record<string, RoomSpot>>;
+  /** Meets where the HV sits (the spot of the seat). */
+  seats?: Readonly<Record<string, RoomSpot>>;
+  stageMeets: readonly string[];
+  atAfter: readonly (string | null)[];
+  start: () => RoomState;
+  moves: Readonly<Record<string, MoveSpec>>;
+}): StoryRoom {
+  const inner = o.inner ?? {
+    x0: o.box.x0 + 0.2,
+    x1: o.box.x1 - 0.2,
+    z0: o.box.z0 + 0.2,
+    z1: o.box.z1 - 0.2,
+  };
+  return {
+    box: o.box,
+    inner,
+    areas: o.areas,
+    door: o.door,
+    speed: o.speed ?? 2.6,
+    blockers: o.blockers,
+    characters: o.characters,
+    meets: o.meets,
+    stageMeets: o.stageMeets,
+    atAfter: o.atAfter,
+    start: o.start,
+    moveWalks: (move) => [...(o.moves[move]?.walks ?? [])],
+    applyMove(s, move) {
+      const m = o.moves[move];
+      if (!m) return s;
+      const at: Record<string, Placement> = { ...s.at };
+      for (const w of m.walks ?? []) at[w.who] = place(w.to);
+      for (const [who, p] of Object.entries(m.set ?? {})) at[who] = p;
+      const props = s.props.filter(
+        (p) => !(m.remove ?? []).includes(p) && !(m.add ?? []).includes(p),
+      );
+      return { at, props: [...props, ...(m.add ?? [])] };
+    },
+    atMeet(s, meet) {
+      const seat = o.seats?.[meet];
+      if (seat) return { ...s, at: { ...s.at, you: place(seat, 'sit') } };
+      const m = o.meets[meet];
+      return m ? { ...s, at: { ...s.at, you: place(m) } } : s;
+    },
+  };
+}

@@ -5,7 +5,8 @@
  */
 import { z } from 'zod';
 import { convSituation, convTopic } from './catalogue.js';
-import { STORY_DEFS, STORY_ID } from './story.js';
+import { STORY_DEFS } from './stories.js';
+import { STORY_ID } from './story.js';
 
 export * from './catalogue.js';
 export * from './place.js';
@@ -13,6 +14,8 @@ export * from './room.js';
 export * from './room-hotel.js';
 export * from './rules.js';
 export * from './story.js';
+export * from './stories.js';
+export * from './story-topics.js';
 
 /** At most 2 mistakes per turn, at most 6 turns (AC-6.4, AC-11.2). */
 export const CONV_MAX_MISTAKES = 12;

@@ -197,7 +197,7 @@ export const RESTAURANT_STORY: StoryDef = {
  * The 3 stages of a topic 2 – 8 story (V26-61, AC-11.11): its situations in `order` (topic 8: 1, 3, 2), each with the
  * situation's name, Chinese name and level, talked through at `meets[k]` with `speakers[k]`.
  */
-function situationStages(
+export function situationStages(
   topic: ConvTopicId,
   order: readonly number[],
   meets: readonly string[],
@@ -276,16 +276,6 @@ export const HOTEL_STORY: StoryDef = {
   moves: HOTEL_MOVE_IDS,
   totals: { turns: [15, 28], words: [20, 45] },
 };
-
-/** The topics already played as a 3D story on S31 (V26-61 rolls them out one at a time — REQ-27). */
-export const STORY_DEFS: Readonly<Partial<Record<ConvTopicId, StoryDef>>> = {
-  'nha-hang': RESTAURANT_STORY,
-  'khach-san': HOTEL_STORY,
-};
-
-export function storyDef(topic: string): StoryDef | undefined {
-  return STORY_DEFS[topic as ConvTopicId];
-}
 
 /** The speaking role `id` of a story, with a neutral fallback (never shown for valid content). */
 export function storyRole(def: StoryDef, id: string): ConvRole {

@@ -63,9 +63,10 @@ describe('023 mission pool (§7)', () => {
     expect(eligibleFor({ balance: 500, counts: [9, 9] })).toEqual({ runner: false, quiz: false });
   });
 
-  it('valid combinations: 20 / 13 / 3 and every one from 3 activities — 023:AC-2.1, NFR-5', () => {
-    expect(validCombos(ALL)).toHaveLength(20);
-    expect(validCombos({ runner: true, quiz: false })).toHaveLength(13);
+  // every topic is a 3D story since 2026-11-30: the Khó Phố giao tiếp mission (#11) has no situation left (§7)
+  it('valid combinations: 17 / 10 / 3 and every one from 3 activities — 023:AC-2.1, NFR-5', () => {
+    expect(validCombos(ALL)).toHaveLength(17);
+    expect(validCombos({ runner: true, quiz: false })).toHaveLength(10);
     expect(validCombos({ runner: false, quiz: false })).toHaveLength(3);
     expect(validCombos(ALL).flat()).not.toContain('restaurant-1');
     for (const combo of validCombos(ALL)) {
@@ -92,10 +93,11 @@ describe('023 mission pool (§7)', () => {
         .join();
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    expect(counts.size).toBe(20);
+    expect(counts.size).toBe(17);
+    const mean = 20_000 / counts.size;
     for (const n of counts.values()) {
-      expect(n).toBeGreaterThanOrEqual(850);
-      expect(n).toBeLessThanOrEqual(1150);
+      expect(n).toBeGreaterThanOrEqual(0.85 * mean);
+      expect(n).toBeLessThanOrEqual(1.15 * mean);
     }
     for (let i = 0; i < 1000; i++)
       expect(pickMissions({ runner: true, quiz: false }, randomInt)).not.toContain('quiz-5');
@@ -112,31 +114,21 @@ describe('023 mission pool (§7)', () => {
       return Math.floor((seed / 2 ** 31) * max);
     };
     const perTopic = new Map<string, number>();
-    const hard = new Map<string, number>();
     for (let i = 0; i < 20_000; i++)
       for (const id of pickMissions(ALL, randomInt)) {
         const [base, rest] = id.split('@');
         if (base === 'restaurant') expect(rest).toBeUndefined();
+        // every topic is switched: #7 always asks to complete a topic's story, #11 is never drawn
         if (base === 'street-1') {
-          // Khách sạn is switched: never one of its situations, its story instead
-          expect(rest?.startsWith('khach-san-')).toBe(false);
-          const topic = rest === 'khach-san' ? 'khach-san' : rest!.replace(/-\d$/, '');
-          if (rest !== 'khach-san') expect(MISSION_SITUATIONS['street-1']).toContain(rest);
-          perTopic.set(topic, (perTopic.get(topic) ?? 0) + 1);
+          expect(MISSION_SITUATIONS['street-1']).not.toContain(rest);
+          perTopic.set(rest!, (perTopic.get(rest!) ?? 0) + 1);
         }
-        if (base === 'street-2') {
-          expect(rest?.startsWith('khach-san')).toBe(false);
-          expect(MISSION_SITUATIONS['street-2']).toContain(rest);
-          hard.set(rest!, (hard.get(rest!) ?? 0) + 1);
-        }
+        expect(base).not.toBe('street-2');
       }
     // 7 topics, each about equally often
     expect(perTopic.size).toBe(7);
     const n = [...perTopic.values()];
     expect(Math.min(...n)).toBeGreaterThan(0.6 * (n.reduce((a, b) => a + b, 0) / n.length));
-    const h = [...hard.values()];
-    expect(hard.size).toBeGreaterThan(0);
-    expect(Math.min(...h)).toBeGreaterThan(0.6 * (h.reduce((a, b) => a + b, 0) / h.length));
   });
 
   it('[023:AC-2.6] "Hoàn thành chủ đề Khách sạn": Vừa +40 xu, every stage of the story (5 since V26-62), its building', () => {
@@ -152,7 +144,11 @@ describe('023 mission pool (§7)', () => {
       goTo: { kind: 'item', item: 'conv2' },
     });
     // a topic not switched yet is never a topic mission; a stored situation id of a switched topic still resolves
-    expect(missionDef('street-1@benh-vien')).toBeUndefined();
+    expect(missionDef('street-1@benh-vien')).toMatchObject({
+      name: 'Hoàn thành chủ đề Bệnh viện & nhà thuốc',
+      target: 3,
+    });
+    expect(missionDef('street-1@nha-hang')).toBeUndefined(); // the restaurant has its own mission (#10)
     expect(missionDef('street-1@khach-san-1')?.situation).toBe('khach-san-1');
     expect(missionDef('street-2@khach-san-2')?.situation).toBe('khach-san-2');
   });

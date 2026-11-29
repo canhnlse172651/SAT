@@ -20,7 +20,7 @@ const at = <T>(list: readonly T[], i: number): T => list[i] as T;
 
 describe('022 V26-61 / V26-62 the hotel story (AC-11.11, AC-11.12, AC-27.1, NFR-4)', () => {
   it('[022:AC-27.1] Khách sạn is the first topic 2 – 8 switched to the 3D story', () => {
-    expect(Object.keys(STORY_DEFS)).toEqual(['nha-hang', 'khach-san']);
+    expect(Object.keys(STORY_DEFS).slice(0, 2)).toEqual(['nha-hang', 'khach-san']);
     expect(STORY_SCRIPTS['khach-san']).toBe(HOTEL_STORY_SCRIPT);
   });
 
