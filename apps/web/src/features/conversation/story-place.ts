@@ -45,6 +45,9 @@ export interface PlaceArt {
   characterProps(who: string, material: (key: string) => Material): CharacterProps;
   /** Decorative people outside the story (never obstacles, never spoken to). */
   extras: readonly { x: number; z: number; heading: number; figure: DrawableFigure }[];
-  /** `wait`: ms a move without walks lasts; `delay`: s before `who` starts walking in it. */
-  timing(move: string, who: string | null): { wait?: number; delay?: number };
+  /**
+   * `wait`: ms a move without walks lasts; `delay`: s before `who` starts walking in it; `fade`: the place dims and comes
+   * back during `wait` (a lift ride, a time jump).
+   */
+  timing(move: string, who: string | null): { wait?: number; delay?: number; fade?: boolean };
 }

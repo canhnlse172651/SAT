@@ -48,11 +48,15 @@ import {
   materialFor,
   readPalette,
 } from '../village/city-art';
+import { HOTEL_ART } from './hotel-place';
 import { RESTAURANT_ART } from './restaurant-place';
 import type { PlaceArt } from './story-place';
 
 /** The 3D places of the story topics (V26-61: added one topic at a time). */
-const PLACES: Readonly<Partial<Record<ConvTopicId, PlaceArt>>> = { 'nha-hang': RESTAURANT_ART };
+const PLACES: Readonly<Partial<Record<ConvTopicId, PlaceArt>>> = {
+  'nha-hang': RESTAURANT_ART,
+  'khach-san': HOTEL_ART,
+};
 
 export interface Anchor {
   /** Feet, px from the host's top-left. */
@@ -140,7 +144,8 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
   renderer.setClearColor(P.roof5); // the ground around the place (never visible past it)
   const textures = makeTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   const scene = new Scene();
-  scene.add(new HemisphereLight(P.wall5, P.wood, 1.6));
+  const hemi = new HemisphereLight(P.wall5, P.wood, 1.6);
+  scene.add(hemi);
   const sun = new DirectionalLight(P.lamp, 1.5);
   sun.position.set(5, 14, 9);
   sun.castShadow = true;
@@ -252,6 +257,8 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
   let still = o.still;
   let focus: string | null = null;
   let roomForBubble = false;
+  /** A lift ride / time jump: the lights dim and come back over `ms` (PlaceArt.timing fade). */
+  let fade: { t0: number; ms: number } | null = null;
 
   const showPose = (a: Actor) => {
     const walking = !!a.walk;
@@ -530,6 +537,13 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
       look.z += (want.z - look.z) * 0.1;
       scale += (want.s - scale) * 0.1;
     }
+    if (fade) {
+      const k = Math.min(1, (nowMs - fade.t0) / fade.ms);
+      const dim = 1 - 0.85 * Math.sin(Math.PI * k);
+      hemi.intensity = 1.6 * dim;
+      sun.intensity = 1.5 * dim;
+      if (k >= 1) fade = null;
+    }
     placeCamera();
     renderer.render(scene, camera);
     const an = anchors();
@@ -645,8 +659,10 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
         onDone();
       };
       const walks = R.moveWalks(move);
-      const wait = art.timing(move, null).wait;
+      const tm = art.timing(move, null);
+      const wait = tm.wait;
       if (wait !== undefined) {
+        if (tm.fade && !still) fade = { t0: performance.now(), ms: wait };
         window.setTimeout(finish, still ? 0 : wait);
         return;
       }
