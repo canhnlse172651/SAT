@@ -42,8 +42,8 @@ import { StoryLine } from './StoryLine';
 import { StoryMenu } from './StoryMenu';
 import { StoryPanel } from './StoryPanel';
 import { StoryReview } from './StoryReview';
-import { useStoryStore } from './story-store';
-import { STORY_TEXT, speakerName } from './story-text';
+import { useStoryDef, useStoryStore } from './story-store';
+import { STORY_TEXT, speakerName, storyText } from './story-text';
 import { GAP_MS, SPEECH_GUARD_MS, useTurnPlayer } from './use-turn-player';
 import './conversation.css';
 import { MissionNotice } from '../missions/MissionNotice';
@@ -84,7 +84,8 @@ export function RestaurantPage() {
  */
 export function StoryPage({ topic }: { topic: ConvTopicId }) {
   const { def, place, script: SCRIPT } = useMemo(() => storyParts(topic), [topic]);
-  useDocumentTitle(STORY_TEXT.title);
+  const T = storyText(def);
+  useDocumentTitle(T.title);
   useShellFocus(true);
   const navigate = useNavigate();
   const location = useLocation();
@@ -179,7 +180,14 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
         pending.current = null;
         const s = useStoryStore.getState();
         s.setRoom(place.applyMove(s.room, move));
-        if (move === 'leadToTable') s.setAt('table');
+        // the HV walked to a meet point in this move (restaurant: led to the table; hotel: to the lift — AC-21.3)
+        const to = place.moveWalks(move).find((w) => w.who === 'you')?.to;
+        if (to)
+          s.setAt(
+            Object.entries(place.meets).find(
+              ([, m]) => Math.hypot(m.x - to.x, m.z - to.z) < 0.05,
+            )?.[0] ?? null,
+          );
         then();
       };
       if (scene.current) {
@@ -242,7 +250,7 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     const s = useStoryStore.getState();
     if (s.done.some((d) => d.n === stage)) return;
     s.finishStage(mistakes);
-    s.say(STORY_TEXT.stageDone(stage, meta.name));
+    s.say(T.stageDone(stage, meta.name));
     void logEvent({
       type: 'stageDone',
       situationId: meta.id,
@@ -257,7 +265,7 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
         mistakes: Math.min(60, s.done.reduce((n, d) => n + d.mistakes, 0) + mistakes),
         durationMs: Math.min(86_400_000, Date.now() - s.runStartedAt),
       });
-  }, [ended, stage, mistakes, meta, topic]);
+  }, [ended, stage, mistakes, meta, topic, T]);
 
   /* ---------- the interlude after stages 1 – 4 (AC-19.1, §7 "Đoạn nối") ---------- */
   useEffect(() => {
@@ -443,8 +451,8 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
 
   const figure = drawableOf(home?.figure ?? null);
   const marker = phase === 'await' || phase === 'walking' ? meta.speaker : null;
-  const sceneLabel = STORY_TEXT.sceneName(
-    at ? (def.meetNames[at] ?? STORY_TEXT.inRoom) : STORY_TEXT.inRoom,
+  const sceneLabel = T.sceneName(
+    at ? (def.meetNames[at] ?? T.inRoom) : T.inRoom,
     role,
     def.meetNames[meta.meet] ?? '',
   );
@@ -507,7 +515,7 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
       {/* 023 REQ-12 — after the bar, so the bar (and its focused title) is the same element as while loading */}
       <MissionNotice />
       {voice === null && <p className="conv-novoice">{CONV_TEXT.noVoice}</p>}
-      {view === '2d' && <p className="story-no3d">{STORY_TEXT.no3d}</p>}
+      {view === '2d' && <p className="story-no3d">{T.no3d}</p>}
       {phase === 'review' ? (
         <main className="story-main story-main--review">
           <StoryReview
@@ -651,6 +659,7 @@ function TopBar({
   stage: number;
   extra?: ReactNode;
 }) {
+  const T = storyText(useStoryDef());
   return (
     <header className="conv-bar story-bar">
       <Button variant="ghost" className="conv-bar__back" onClick={onBack}>
@@ -658,10 +667,10 @@ function TopBar({
         {CONV_TEXT.back}
       </Button>
       <h1 className="conv-bar__title story-bar__title">
-        {STORY_TEXT.title} · <HanziText serif={false}>{STORY_TEXT.titleHan}</HanziText>{' '}
-        <PinyinText>{STORY_TEXT.titlePy}</PinyinText>
+        {T.title} · <HanziText serif={false}>{T.titleHan}</HanziText>{' '}
+        <PinyinText>{T.titlePy}</PinyinText>
       </h1>
-      <p className="conv-bar__turn">{STORY_TEXT.stageOf(stage)}</p>
+      <p className="conv-bar__turn">{T.stageOf(stage)}</p>
       <div className="story-bar__tools">{extra}</div>
     </header>
   );

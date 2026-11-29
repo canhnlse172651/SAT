@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Button, HanziText, Icon, PinyinText } from '../../components';
 import { CONV_TEXT } from './conversation-text';
 import { useStoryDef, useStoryStore } from './story-store';
-import { STORY_TEXT } from './story-text';
+import { STORY_TEXT, storyText } from './story-text';
 
 function ZhItem({
   z,
@@ -56,6 +56,7 @@ export function StoryReview({
   onMap: () => void;
 }) {
   const def = useStoryDef();
+  const T = storyText(def);
   const run = useStoryStore((s) => s.completedRun);
   const progress = useStoryStore((s) => s.progress);
   const save = useStoryStore((s) => s.save);
@@ -72,7 +73,7 @@ export function StoryReview({
       <h2 id="story-review-title" ref={title} tabIndex={-1} className="conv-review__title">
         {CONV_TEXT.review}
       </h2>
-      <p className="conv-review__done">{STORY_TEXT.finished}</p>
+      <p className="conv-review__done">{T.finished}</p>
       <p>{CONV_TEXT.mistakes(run.total)}</p>
       <p>{CONV_TEXT.best(best)}</p>
       <ul className="story-review__stages">

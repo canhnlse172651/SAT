@@ -18,7 +18,7 @@ import {
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
 import { useMissionsStore } from '../missions/missions-store';
-import { STORY_TEXT } from './story-text';
+import { storyText } from './story-text';
 
 export type StoryPhase =
   | 'loading'
@@ -346,7 +346,7 @@ export const useStoryStore = create<StoryStore>()((set, get) => {
       const best = Math.min(progress?.best ?? total, total);
       set({
         done: next,
-        notice: STORY_TEXT.stageDone(stage, def.stages[stage - 1]?.name ?? ''),
+        notice: storyText(def).stageDone(stage, def.stages[stage - 1]?.name ?? ''),
         phase: last ? 'finished' : 'interlude',
         ...(last
           ? {

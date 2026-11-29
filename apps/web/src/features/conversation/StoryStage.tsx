@@ -121,8 +121,11 @@ export function StoryStage({
         const nameEl = m ? names.current.get(m) : undefined;
         const nameH = nameEl ? sizeOf(nameEl).h : 0;
         if (an && an.on) {
-          mk.style.transform = `translate(${an.x}px, ${an.head - nameH - 10}px) translate(-50%, -100%)`;
           mk.hidden = false;
+          // kept inside the stage when the character stands by the back wall (its bottom at least its height down)
+          const mh = sizeOf(mk).h || 44;
+          const y = Math.max(an.head - nameH - 10, mh + EDGE);
+          mk.style.transform = `translate(${an.x}px, ${y}px) translate(-50%, -100%)`;
           ar.hidden = true;
         } else if (an) {
           // the character is outside the view: an arrow at the edge towards it (AC-16.1)

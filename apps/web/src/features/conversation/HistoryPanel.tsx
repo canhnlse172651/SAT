@@ -3,7 +3,7 @@ import { Button, HanziText, PinyinText } from '../../components';
 import type { SceneSettings } from './scene-settings';
 import { StoryLine } from './StoryLine';
 import { useStoryDef, useStoryStore } from './story-store';
-import { STORY_TEXT, speakerName } from './story-text';
+import { STORY_TEXT, speakerName, storyText } from './story-text';
 
 /**
  * "Lịch sử hội thoại" (022 AC-17.4): over the scene, never over the top bar or the bottom panel — every stage title,
@@ -24,6 +24,7 @@ export function HistoryPanel({
   onClose: () => void;
 }) {
   const def = useStoryDef();
+  const T = storyText(def);
   const history = useStoryStore((s) => s.history);
   const opened = useStoryStore((s) => s.opened);
   const open = useStoryStore((s) => s.open);
@@ -64,7 +65,7 @@ export function HistoryPanel({
             const s = def.stages[h.stage - 1];
             return (
               <li key={h.id} className="story-history__stage">
-                {STORY_TEXT.stageHead(h.stage, s?.name ?? '')}{' '}
+                {T.stageHead(h.stage, s?.name ?? '')}{' '}
                 <HanziText serif={false}>{s?.hanzi ?? ''}</HanziText>{' '}
                 <PinyinText>{s?.pinyin ?? ''}</PinyinText>
               </li>

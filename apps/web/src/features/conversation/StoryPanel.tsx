@@ -6,7 +6,7 @@ import { CONV_TEXT } from './conversation-text';
 import type { SceneSettings } from './scene-settings';
 import { turnOf, useSceneStore } from './scene-store';
 import { useStoryDef, useStoryStore } from './story-store';
-import { STORY_TEXT } from './story-text';
+import { STORY_TEXT, storyText } from './story-text';
 
 /**
  * The bottom panel of S31 (022 AC-16.1, REQ-18, REQ-19): the stage's header, context, "Tiếp theo" and "Nói chuyện với
@@ -41,6 +41,7 @@ export function StoryPanel({
   const cursor = useSceneStore((s) => s.cursor);
   const sceneScript = useSceneStore((s) => s.script);
   const def = useStoryDef();
+  const T = storyText(def);
   const role = storyRole(def, meta.speaker).name;
   const meet = def.meetNames[meta.meet] ?? '';
 
@@ -57,7 +58,7 @@ export function StoryPanel({
 
   const head = (
     <p className="story-panel__head">
-      <span>{STORY_TEXT.stageHead(meta.n, meta.name)}</span>{' '}
+      <span>{T.stageHead(meta.n, meta.name)}</span>{' '}
       <HanziText serif={false} className="story-panel__han">
         {meta.hanzi}
       </HanziText>{' '}
@@ -75,7 +76,7 @@ export function StoryPanel({
       <div className="story-panel story-panel--await">
         {notice && <p className="story-panel__notice">{notice}</p>}
         {resumedAt === meta.n && (
-          <p className="story-panel__resume">{STORY_TEXT.resume(meta.n, meta.name)}</p>
+          <p className="story-panel__resume">{T.resume(meta.n, meta.name)}</p>
         )}
         {meta.n === 1 && done.length === 0 && progress?.completed && progress.best !== null && (
           <p className="story-panel__best">
