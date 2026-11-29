@@ -4,7 +4,7 @@
  * its place as data (`simpleRoom`): the plan, the people and the scripted moves of the two interludes. The owner asked
  * (2026-11-30) to switch all of them in one go, following the restaurant and the hotel. Units and axes as `room.ts`.
  */
-import { type ConvRole, type ConvTopicId, convTopic } from './catalogue.js';
+import { type ConvRole, type ConvTopicId, convRole, convTopic } from './catalogue.js';
 import {
   type RoomBox,
   type RoomSpot,
@@ -430,7 +430,7 @@ const BANK_STORY: StoryDef = {
   totals: TOTALS,
 };
 
-/* ---------- 8 Ga tàu & sân bay (one combined terminal) ---------- */
+/* ---------- 8 Ga tàu (V26-64: the train station on its own) ---------- */
 
 export const STATION = {
   box: box(-11, -6, 11, 6),
@@ -438,31 +438,32 @@ export const STATION = {
   ticketCounter: box(-9.6, -4.4, -4.6, -3.7),
   gates: box(-1.6, -4.8, 3.6, -4.3),
   benches: [box(-1.4, -1.6, 3.4, -1.2)],
-  checkin: box(5.2, -4.4, 10.2, -3.7),
+  /** The platform on the right: a railing with an opening keeps it apart from the hall. */
+  railing: box(5.6, -2.3, 11, -2.0),
   seller: spot(-7.1, -5.0, 0),
   gateStaff: spot(1.0, -3.5, 0),
-  airStaff: spot(7.7, -5.0, 0),
+  conductor: spot(8.2, -5.2, 0),
 } as const;
 const STATION_MEETS = {
   door: spot(STATION.door.x, 5.1, Math.PI),
   ticket: before(STATION.seller, 2.2),
   gate: before(STATION.gateStaff, 1.3),
-  checkin: before(STATION.airStaff, 2.2),
+  train: before(STATION.conductor, 1.4),
 };
 const stationRoom = simpleRoom({
   box: STATION.box,
   door: STATION.door,
-  blockers: [box(-11, -6, -4.3, -3.7), STATION.gates, ...STATION.benches, box(4.9, -6, 11, -3.7)],
-  characters: ['you', 'seller', 'gateStaff', 'airStaff', 'guest1', 'guest2'],
+  blockers: [box(-11, -6, -4.3, -3.7), STATION.gates, ...STATION.benches, STATION.railing],
+  characters: ['you', 'seller', 'gateStaff', 'conductor', 'guest1', 'guest2'],
   meets: STATION_MEETS,
-  stageMeets: ['ticket', 'gate', 'checkin'],
-  atAfter: ['door', null, null],
+  stageMeets: ['ticket', 'gate', 'train'],
+  atAfter: ['door', null, 'gate'],
   start: () => ({
     at: {
       you: place(STATION_MEETS.door),
       seller: place(STATION.seller),
       gateStaff: place(STATION.gateStaff),
-      airStaff: place(STATION.airStaff),
+      conductor: place(STATION.conductor),
       guest1: place(spot(-3.0, 2.6, Math.PI / 2)), // a passenger with a suitcase
       guest2: place(spot(2.6, -1.4, Math.PI), 'sit'),
     },
@@ -470,31 +471,152 @@ const stationRoom = simpleRoom({
   }),
   moves: {
     nextMorning: { set: { you: place(spot(-1.0, -0.6, Math.PI)) }, add: ['suitcase'] },
-    weekLater: { set: { you: place(spot(4.4, 0.4, Math.PI / 2)) } },
+    trainArrives: { add: ['train'] },
   },
 });
 const STATION_STORY: StoryDef = {
   topic: 'ga-tau-san-bay',
   place: 'nhà ga',
   area: 'nhà ga',
-  roles: rolesOf('ga-tau-san-bay', { seller: 1, airStaff: 2, gateStaff: 3 }),
+  roles: {
+    ...rolesOf('ga-tau-san-bay', { seller: 1, gateStaff: 3 }),
+    conductor: convRole('Nhân viên tàu', '列车员', 'lièchēyuán'),
+  },
   meetNames: {
     door: 'Cửa vào',
     ticket: 'Quầy bán vé tàu',
     gate: 'Cửa ra sân ga',
-    checkin: 'Quầy làm thủ tục bay',
+    train: 'Cửa toa tàu',
   },
-  stages: situationStages(
-    'ga-tau-san-bay',
-    [1, 3, 2],
-    ['ticket', 'gate', 'checkin'],
-    ['seller', 'gateStaff', 'airStaff'],
-  ),
-  moves: ['nextMorning', 'weekLater'],
-  totals: TOTALS,
+  stages: [
+    ...situationStages('ga-tau-san-bay', [1, 3], ['ticket', 'gate'], ['seller', 'gateStaff']),
+    {
+      n: 3,
+      id: 'ga-tau-san-bay-c3',
+      name: 'Lên tàu tìm chỗ',
+      hanzi: '上车找座位',
+      pinyin: 'shàng chē zhǎo zuòwèi',
+      level: 2,
+      meet: 'train',
+      speaker: 'conductor',
+    },
+  ],
+  moves: ['nextMorning', 'trainArrives'],
+  totals: { turns: [9, 20], words: [15, 35] },
 };
 
-/** Topics 3 – 8, in the order of §7 (all switched on 2026-11-30, owner). */
+/* ---------- 9 Sân bay (V26-64: the airport hall) ---------- */
+
+export const AIRPORT = {
+  box: box(-11, -6, 11, 6),
+  door: { x: 0, half: 1.2 },
+  checkin: box(-10.2, -4.4, -4.8, -3.7),
+  exchange: box(-3.2, -4.4, 0.4, -3.7),
+  /** The SIM-card kiosk in the hall (an island counter, the clerk behind it). */
+  sim: box(-8.6, 1.0, -5.4, 1.6),
+  /** Passport control: booths in a row with a gap the travellers pass. */
+  border: box(2.6, -4.6, 10.4, -3.8),
+  seats: [box(1.4, 1.2, 6.6, 1.6)],
+  airStaff: spot(-7.5, -5.0, 0),
+  exchanger: spot(-1.4, -5.0, 0),
+  simStaff: spot(-7.0, 0.4, 0),
+  officer: spot(6.5, -5.1, 0),
+} as const;
+const AIRPORT_MEETS = {
+  door: spot(AIRPORT.door.x, 5.1, Math.PI),
+  checkin: before(AIRPORT.airStaff, 2.2),
+  exchange: before(AIRPORT.exchanger, 2.2),
+  sim: before(AIRPORT.simStaff, 2.0),
+  border: before(AIRPORT.officer, 2.3),
+};
+const airportRoom = simpleRoom({
+  box: AIRPORT.box,
+  door: AIRPORT.door,
+  blockers: [
+    box(-11, -6, -4.5, -3.7),
+    box(-3.5, -6, 0.7, -3.7),
+    AIRPORT.sim,
+    AIRPORT.border,
+    ...AIRPORT.seats,
+  ],
+  characters: ['you', 'airStaff', 'exchanger', 'simStaff', 'officer', 'guest1', 'guest2'],
+  meets: AIRPORT_MEETS,
+  stageMeets: ['checkin', 'exchange', 'sim', 'border'],
+  atAfter: ['door', 'checkin', 'exchange', 'sim'],
+  start: () => ({
+    at: {
+      you: place(AIRPORT_MEETS.door),
+      airStaff: place(AIRPORT.airStaff),
+      exchanger: place(AIRPORT.exchanger),
+      simStaff: place(AIRPORT.simStaff),
+      officer: place(AIRPORT.officer),
+      guest1: place(spot(-2.0, 2.4, Math.PI / 2)), // a traveller pulling a suitcase
+      guest2: place(spot(3.0, 1.45, Math.PI), 'sit'),
+    },
+    props: ['suitcase'],
+  }),
+  moves: {
+    // the suitcase goes on the belt, the HV gets the boarding pass
+    checkBag: { remove: ['suitcase'], add: ['boardingPass'] },
+    pocketCash: { add: ['dollars'] },
+    newSim: { add: ['phone'] },
+  },
+});
+const AIRPORT_STORY: StoryDef = {
+  topic: 'san-bay',
+  place: 'sân bay',
+  area: 'sảnh sân bay',
+  roles: {
+    ...rolesOf('ga-tau-san-bay', { airStaff: 2 }),
+    exchanger: convRole('Nhân viên đổi tiền', '工作人员', 'gōngzuò rényuán'),
+    simStaff: convRole('Nhân viên bán thẻ SIM', '工作人员', 'gōngzuò rényuán'),
+    officer: convRole('Nhân viên xuất cảnh', '边检人员', 'biānjiǎn rényuán'),
+  },
+  meetNames: {
+    door: 'Cửa vào',
+    checkin: 'Quầy làm thủ tục bay',
+    exchange: 'Quầy đổi tiền',
+    sim: 'Quầy bán thẻ SIM',
+    border: 'Quầy kiểm tra xuất cảnh',
+  },
+  stages: [
+    { ...situationStages('ga-tau-san-bay', [2], ['checkin'], ['airStaff'])[0]!, id: 'san-bay-c1' },
+    {
+      n: 2,
+      id: 'san-bay-c2',
+      name: 'Đổi tiền',
+      hanzi: '换钱',
+      pinyin: 'huàn qián',
+      level: 3,
+      meet: 'exchange',
+      speaker: 'exchanger',
+    },
+    {
+      n: 3,
+      id: 'san-bay-c3',
+      name: 'Mua thẻ SIM',
+      hanzi: '买电话卡',
+      pinyin: 'mǎi diànhuàkǎ',
+      level: 3,
+      meet: 'sim',
+      speaker: 'simStaff',
+    },
+    {
+      n: 4,
+      id: 'san-bay-c4',
+      name: 'Qua cửa xuất cảnh',
+      hanzi: '出境检查',
+      pinyin: 'chūjìng jiǎnchá',
+      level: 3,
+      meet: 'border',
+      speaker: 'officer',
+    },
+  ],
+  moves: ['checkBag', 'pocketCash', 'newSim'],
+  totals: { turns: [12, 26], words: [20, 45] },
+};
+
+/** Topics 3 – 8 in the order of §7 (all switched on 2026-11-30, owner), then the airport (V26-64). */
 export const TOPIC_STORIES: readonly TopicStory[] = [
   { def: MARKET_STORY, room: marketRoom },
   { def: DRINKS_STORY, room: drinksRoom },
@@ -502,4 +624,5 @@ export const TOPIC_STORIES: readonly TopicStory[] = [
   { def: CLINIC_STORY, room: clinicRoom },
   { def: BANK_STORY, room: bankRoom },
   { def: STATION_STORY, room: stationRoom },
+  { def: AIRPORT_STORY, room: airportRoom },
 ];

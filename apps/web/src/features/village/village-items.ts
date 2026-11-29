@@ -34,9 +34,11 @@ export interface VillageItem {
   topic?: ConvTopicId;
 }
 
-/** 022 §7 (V26-57): "Sân bay" and "Ga tàu" share the description "Chủ đề Ga tàu & sân bay: mua vé tàu, …". */
-const topic8Description = (t: { name: string; description: string }): string =>
+/** V26-64: the description of an outskirts place — "Chủ đề Ga tàu: mua vé tàu, …" / "Chủ đề Sân bay: làm thủ tục bay, …". */
+const outskirtsDescription = (t: { name: string; description: string }): string =>
   `Chủ đề ${t.name}: ${t.description.charAt(0).toLowerCase()}${t.description.slice(1)}`;
+/** V26-64 (owner 2026-11-30): "Sân bay" (#15) is topic 9 on its own, "Ga tàu" (#16) stays topic 8. */
+const airportTopic = CONV_TOPICS.find((t) => t.n === 9);
 
 /** §7 "Công trình trên bản đồ", verbatim and in order (AC-4.2, AC-8.1, AC-11.1). */
 export const VILLAGE_ITEMS: readonly VillageItem[] = [
@@ -88,39 +90,46 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
   // 022 AC-2.1, AC-2.4: the 7 topic buildings of Phố giao tiếp (#8 – #14), §7 order, after every 019 / 021 building;
   // V26-57: topic 8 has no building on the street — #15 "Sân bay" and #16 "Ga tàu" in the outskirts open its S29
   ...CONV_TOPICS.flatMap((t): VillageItem[] =>
-    t.n === 8
-      ? [
-          {
-            id: 'airport',
-            name: 'Sân bay',
-            kind: 'topic',
-            description: topic8Description(t),
-            topic: t.id,
-          },
-          {
-            id: 'station',
-            name: 'Ga tàu',
-            kind: 'topic',
-            description: topic8Description(t),
-            topic: t.id,
-          },
-        ]
-      : [
-          {
-            id: `conv${t.n}` as ItemId,
-            name: t.name,
-            kind: 'topic',
-            description: t.description,
-            topic: t.id,
-          },
-        ],
+    t.n === 9
+      ? []
+      : t.n === 8
+        ? [
+            ...(airportTopic
+              ? [
+                  {
+                    id: 'airport',
+                    name: 'Sân bay',
+                    kind: 'topic',
+                    description: outskirtsDescription(airportTopic),
+                    topic: airportTopic.id,
+                  } satisfies VillageItem,
+                ]
+              : []),
+            {
+              id: 'station',
+              name: 'Ga tàu',
+              kind: 'topic',
+              description: outskirtsDescription(t),
+              topic: t.id,
+            },
+          ]
+        : [
+            {
+              id: `conv${t.n}` as ItemId,
+              name: t.name,
+              kind: 'topic',
+              description: t.description,
+              topic: t.id,
+            },
+          ],
   ),
 ];
 
-/** The item of a topic's building — topic 8 opens from "Sân bay" or "Ga tàu" (AC-2.5: "Sân bay" unless told otherwise). */
-export function topicItem(n: number, opened: ItemId | null): ItemId {
-  if (n !== 8) return `conv${n}` as ItemId;
-  return opened === 'station' ? 'station' : 'airport';
+/** The item of a topic's building — V26-64: topic 8 is "Ga tàu", topic 9 "Sân bay" (both in the outskirts). */
+export function topicItem(n: number): ItemId {
+  if (n === 8) return 'station';
+  if (n === 9) return 'airport';
+  return `conv${n}` as ItemId;
 }
 
 /** The game of a lobby slug, or null (unknown, "Sắp ra mắt" or the Store — AC-2.4). */

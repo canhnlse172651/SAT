@@ -41,8 +41,10 @@ export function TopicPage() {
   const title = useRef<HTMLHeadingElement>(null);
 
   // a topic switched to the 3D story (V26-61, REQ-27) is played on S31 at this address; the restaurant keeps its own
-  const story = !!topic && !topic.story && !!storyDef(topic.id);
-  const index = !!topic && !topic.story && !story;
+  // (V26-64: "Sân bay" is a story-only topic like the restaurant, but it is played at this address)
+  const restaurant = topic?.id === 'nha-hang';
+  const story = !!topic && !restaurant && !!storyDef(topic.id);
+  const index = !!topic && !restaurant && !story;
   useEffect(() => {
     if (index) void load();
   }, [index, load]);
@@ -52,7 +54,7 @@ export function TopicPage() {
   // V26-57 NFR-10: an S29 opening names its source — "Sân bay", "Ga tàu", a street building, the list, a card or a link
   const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
   useEffect(() => {
-    if (!topic || topic.story || story) return;
+    if (!topic || restaurant || story) return;
     void logEvent({ type: 'topicOpen', situationId: topic.id, source });
     // once per topic opened, not on every state change
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,15 +64,14 @@ export function TopicPage() {
   }, [status]);
 
   // Nhà hàng is the continuous 3D story S31 (V26-55); its S29 link opens S31 (AC-14.2)
-  if (topic?.story) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
+  if (restaurant) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
   if (topic && story) return <StoryPage topic={topic.id} />;
   if (!topic) return <NotFoundPage />;
 
   const back = () => {
-    // AC-2.5: S26 puts the chibi at this topic's door and focuses it (or its list item / 2D card); topic 8 (V26-57):
-    // the place that opened S29 — "Sân bay" or "Ga tàu" —, "Sân bay" after a direct link
+    // AC-2.5: S26 puts the chibi at this topic's door and focuses it (or its list item / 2D card)
     const village = useVillageStore.getState();
-    village.setLastItem(topicItem(topic.n, village.lastItem));
+    village.setLastItem(topicItem(topic.n));
     const fromMap = (location.state as { fromMap?: boolean } | null)?.fromMap === true;
     if (fromMap && location.key !== 'default') void navigate(-1);
     else void navigate('/giai-tri', { replace: true });

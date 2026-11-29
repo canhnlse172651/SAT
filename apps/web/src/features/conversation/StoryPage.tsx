@@ -28,7 +28,7 @@ import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { canWebGL } from '../chibi/webgl';
 import { useGameStore } from '../game/game-store';
-import type { ItemId } from '../village/village-items';
+import { topicItem } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
 import { CONV_TEXT } from './conversation-text';
 import { logEvent, platformName } from './events';
@@ -321,13 +321,14 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     if (!m) return;
     const start = () => {
       const st = useStoryStore.getState();
+      // the HV now stands at the meet: the room state follows, so later moves start from here
+      st.setRoom(place.atMeet(st.room, m.meet));
       st.setAt(m.meet);
       st.stageStarted();
     };
     const h = scene.current;
     if (!h) {
       // 2D: no walking — the stage starts at once (AC-21.1)
-      s.setRoom(place.atMeet(s.room, m.meet));
       start();
       return;
     }
@@ -411,9 +412,9 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
   const answered = ready && stageScript.lines.slice(0, cursor).some((l) => l.speaker === 'you');
   const goMap = () => {
     stopSpeech();
-    // the map comes back to this topic's building (`conv<k>`; topic 8 → its airport)
+    // the map comes back to this topic's building (`conv<k>`; topic 8 → "Ga tàu", 9 → "Sân bay")
     const k = CONV_TOPIC_IDS.indexOf(topic) + 1;
-    useVillageStore.getState().setLastItem((k === 8 ? 'airport' : `conv${k}`) as ItemId);
+    useVillageStore.getState().setLastItem(topicItem(k));
     const fromMap = (location.state as { fromMap?: boolean } | null)?.fromMap === true;
     if (fromMap && location.key !== 'default') void navigate(-1);
     else void navigate('/giai-tri', { replace: true });

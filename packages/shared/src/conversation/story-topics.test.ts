@@ -29,16 +29,30 @@ describe('022 V26-61 topics 3 – 8 as 3D stories (AC-11.11, AC-11.12, AC-27.1, 
     describe(def.topic, () => {
       const script = STORY_SCRIPTS[def.topic];
       if (!script) throw new Error('no script');
-      const order = def.topic === 'ga-tau-san-bay' ? [1, 3, 2] : [1, 2, 3];
+      // the situation each stage comes from; null = a stage written for the story (V26-64)
+      const order: readonly (number | null)[] =
+        def.topic === 'ga-tau-san-bay'
+          ? [1, 3, null]
+          : def.topic === 'san-bay'
+            ? [2, null, null, null]
+            : [1, 2, 3];
+      const source = def.topic === 'san-bay' ? 'ga-tau-san-bay' : def.topic;
 
-      it('[022:AC-11.11] 3 stages = its situations (topic 8: 8.1, 8.3, 8.2), word for word but the listed edits', () => {
-        const topic = convTopic(def.topic);
-        expect(def.stages.map((s) => s.situation)).toEqual(order.map((k) => `${def.topic}-${k}`));
+      it('[022:AC-11.11] stages = its situations (Ga tàu 8.1, 8.3 + boarding; Sân bay 8.2 + 3 new), word for word but the listed edits', () => {
+        const topic = convTopic(source);
+        expect(def.stages.map((s) => s.situation)).toEqual(
+          order.map((k) => (k === null ? undefined : `${source}-${k}`)),
+        );
+        expect(script.stages).toHaveLength(def.stages.length);
         def.stages.forEach((meta, i) => {
           const k = at(order, i);
+          if (k === null) {
+            expect(at(script.stages, i).lines.length).toBeGreaterThanOrEqual(7);
+            return;
+          }
           const sit = at(topic?.situations ?? [], k - 1);
           expect([meta.name, meta.hanzi, meta.level]).toEqual([sit.name, sit.hanzi, sit.level]);
-          const original = SCRIPTS[`${def.topic}-${k}`];
+          const original = SCRIPTS[`${source}-${k}`];
           const lines = at(script.stages, i).lines;
           expect(lines).toHaveLength(original?.lines.length ?? -1);
           const changed = lines.filter(
@@ -55,9 +69,11 @@ describe('022 V26-61 topics 3 – 8 as 3D stories (AC-11.11, AC-11.12, AC-27.1, 
         });
       });
 
-      it('[022:AC-11.12] passes the machine checks: 2 interludes without lines', () => {
+      it('[022:AC-11.12] passes the machine checks: an interlude between stages, without lines', () => {
         expect(checkStory(script, def)).toEqual([]);
-        expect(script.interludes.map((x) => x.after)).toEqual([1, 2]);
+        expect(script.interludes.map((x) => x.after)).toEqual(
+          def.stages.slice(1).map((_, i) => i + 1),
+        );
         for (const x of script.interludes) expect(x.steps.filter((s) => 'line' in s)).toEqual([]);
       });
 
@@ -69,7 +85,7 @@ describe('022 V26-61 topics 3 – 8 as 3D stories (AC-11.11, AC-11.12, AC-27.1, 
           const s = roomPath(grid, nearestRoomPoint(grid, start), m).length / room.speed;
           expect(s, id).toBeLessThanOrEqual(6);
         }
-        for (let k = 0; k < 3; k++) {
+        for (let k = 0; k < def.stages.length; k++) {
           const you = placeAt(room, script, k).at.you ?? { x: 99, z: 99 };
           expect(you.x).toBeGreaterThan(room.box.x0);
           expect(you.x).toBeLessThan(room.box.x1);

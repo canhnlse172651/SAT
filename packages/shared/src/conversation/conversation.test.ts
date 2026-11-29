@@ -12,7 +12,7 @@ import {
 import { SCRIPTS } from './scripts.js';
 
 describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
-  it('[022:AC-11.1] has exactly 8 topics in §7 order: topics 2 – 8 with 3 situations, Nhà hàng a story (V26-55)', () => {
+  it('[022:AC-11.1] has 9 topics in §7 order: topics 2 – 8 with 3 situations, Nhà hàng and Sân bay (V26-64) stories only', () => {
     expect(CONV_TOPICS.map((t) => t.name)).toEqual([
       'Nhà hàng',
       'Khách sạn',
@@ -21,9 +21,10 @@ describe('022 catalogue (AC-11.1, §7 "Chủ đề và tình huống")', () => {
       'Đi lại & hỏi đường',
       'Bệnh viện & nhà thuốc',
       'Ngân hàng & bưu điện',
-      'Ga tàu & sân bay',
+      'Ga tàu',
+      'Sân bay',
     ]);
-    expect(CONV_TOPICS.filter((t) => t.story).map((t) => t.id)).toEqual(['nha-hang']);
+    expect(CONV_TOPICS.filter((t) => t.story).map((t) => t.id)).toEqual(['nha-hang', 'san-bay']);
     for (const t of CONV_TOPICS.filter((x) => !x.story)) {
       expect(t.situations.map((s) => s.k)).toEqual([1, 2, 3]);
       for (const s of t.situations) expect(s.id).toBe(`${t.id}-${s.k}`);

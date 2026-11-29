@@ -1,5 +1,24 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-30 — 022 / 023 V26-64 (implementer): Sân bay tách khỏi Ga tàu
+
+- Status: 022 implementing, 023 implementing   Branch: develop
+- Owner decision (canh, 2026-11-30, `docs/steering/decisions.md` V26-64): the airport is its own topic with check-in,
+  currency exchange, SIM card and passport control; the train station keeps the train.
+- Done: `catalogue.ts` (topic 9 `san-bay`, topic 8 renamed "Ga tàu"), `story-topics.ts` (STATION 3 stages with the
+  conductor, AIRPORT 4 stages), `story-topics-scripts.ts` (BOARDING, EXCHANGE, SIM_CARD, BORDER), `missions.ts` (8 topics,
+  goTo station / airport); web: `airport-place.ts` (new), `station-place.ts` (platform, train prop), `places.tsx`,
+  `village-items.ts` (#15 → topic 9, #16 → topic 8), TopicPage / ScenePage (restaurant check by id), StoryPage +
+  story-scene (the HV stays at the meet after a props-only interlude).
+- Evidence (this session): shared tests 1583 passed (only failure: session.test.ts of another session); full `run test`
+  1933 passed, 2 failed = session.test.ts + routes.test.tsx 401 timing flake (58/58 when rerun alone); typecheck 0; lint of
+  the changed files clean (repo-wide lint fails only on other sessions' untracked files). Hermetic server: Ga tàu 3/3 and
+  Sân bay 4/4 played in the UI → saved, completed, map labels "Hôm nay 3/3" / "Hôm nay 4/4", no page errors.
+- Open: the Chinese teacher's review of the 4 new stages (BOARDING, EXCHANGE, SIM_CARD, BORDER) and the rewritten contexts;
+  spec 022 / 023 do not yet describe topic 9 (V26-62 … V26-64 are only in decisions.md).
+- Next: chủ dự án xem Ga tàu và Sân bay; `/test-module 022` và `/test-module 023` trong phiên mới (agent QA, Playwright MCP).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation packages/shared/src/missions.test.ts apps/web/src/app/routes.test.tsx
+
 ## Handoff 2026-11-30 — 022 / 023 V26-63 (implementer): mọi chủ đề là câu chuyện 3D
 
 - Status: 022 implementing, 023 implementing   Branch: develop

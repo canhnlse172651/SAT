@@ -665,6 +665,10 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
     runMove(move, onDone) {
       const before = state;
       const after = before ? R.applyMove(before, move) : null;
+      // only the characters this move places somewhere else are put there: the others stay where they walked to
+      // (a move that only swaps props never sends the HV back to an old place)
+      const moved = (who: string): boolean =>
+        !!before && !!after && JSON.stringify(before.at[who]) !== JSON.stringify(after.at[who]);
       const finish = () => {
         if (after) {
           state = after;
@@ -672,7 +676,7 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
           for (const who of art.movers) {
             const a = actor(who);
             const p = after.at[who];
-            if (a && p && !a.walk) {
+            if (a && p && !a.walk && moved(who)) {
               const far = Math.hypot(a.group.position.x - p.x, a.group.position.z - p.z) > 0.5;
               if (p.pose === 'sit' || far) place(a, p, p.pose);
               else a.heading = p.heading;
@@ -694,7 +698,12 @@ export function mountStory(host: HTMLElement, o: StorySceneOptions): StorySceneH
             for (const who of art.movers) {
               const a = actor(who);
               const p = after.at[who];
-              if (a && p && Math.hypot(a.group.position.x - p.x, a.group.position.z - p.z) > 0.5)
+              if (
+                a &&
+                p &&
+                moved(who) &&
+                Math.hypot(a.group.position.x - p.x, a.group.position.z - p.z) > 0.5
+              )
                 place(a, p, p.pose);
             }
             first = true;

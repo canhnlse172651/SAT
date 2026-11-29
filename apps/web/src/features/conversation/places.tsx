@@ -134,6 +134,25 @@ const PLACES: Record<ConvTopicId, ReactNode> = {
       <line x1="320" y1="96" x2="334" y2="104" className="pl-line pl-line--thick" />
     </>
   ),
+  // V26-64: the airport hall — tall glass with a plane outside, the check-in counter, a departures board
+  'san-bay': (
+    <>
+      <rect x="0" y="0" width="400" height="170" className="pl-glass" />
+      {[0, 80, 160, 240, 320, 400].map((x) => (
+        <rect key={x} x={x - 3} y="0" width="6" height="170" className="pl-light" />
+      ))}
+      <rect x="150" y="62" width="170" height="22" rx="11" className="pl-white" />
+      <path d="M210 74 L250 40 H264 L244 74 Z" className="pl-white" />
+      <path d="M296 62 L312 34 H322 L318 62 Z" className="pl-blue" />
+      <rect x="0" y="170" width="400" height="70" className="pl-stone" />
+      <rect x="30" y="120" width="200" height="50" className="pl-wood" />
+      <rect x="44" y="98" width="70" height="18" rx="3" className="pl-dark" />
+      <rect x="290" y="96" width="80" height="56" rx="4" className="pl-dark" />
+      {[106, 120, 134].map((y) => (
+        <rect key={y} x="298" y={y} width="64" height="6" rx="2" className="pl-gold" />
+      ))}
+    </>
+  ),
 };
 
 export function PlacePicture({ topic }: { topic: ConvTopicId }) {
@@ -160,6 +179,7 @@ export function OtherFigure({ topic }: { topic: ConvTopicId }) {
     'benh-vien': 'pl-white',
     'ngan-hang-buu-dien': 'pl-blue',
     'ga-tau-san-bay': 'pl-dark',
+    'san-bay': 'pl-blue',
   };
   return (
     <svg className="conv-other" viewBox="0 0 120 180" aria-hidden="true">

@@ -125,8 +125,8 @@ describe('023 mission pool (§7)', () => {
         }
         expect(base).not.toBe('street-2');
       }
-    // 7 topics, each about equally often
-    expect(perTopic.size).toBe(7);
+    // 8 topics (V26-64: Sân bay on its own), each about equally often
+    expect(perTopic.size).toBe(8);
     const n = [...perTopic.values()];
     expect(Math.min(...n)).toBeGreaterThan(0.6 * (n.reduce((a, b) => a + b, 0) / n.length));
   });
@@ -192,8 +192,9 @@ describe('023 mission pool (§7)', () => {
       goTo: { kind: 'item', item: 'conv2' },
     });
     const s8 = MISSION_SITUATIONS['street-2']!.find((id) => id.startsWith('ga-tau'))!;
-    expect(missionDef(`street-2@${s8}`)?.goTo).toEqual({ kind: 'item', item: 'airport' });
-    expect(missionDef(`street-2@${s8}`)?.description).toMatch(/^Vào Sân bay hoặc Ga tàu ở ngoại ô/);
+    expect(missionDef(`street-2@${s8}`)?.goTo).toEqual({ kind: 'item', item: 'station' });
+    expect(missionDef(`street-2@${s8}`)?.description).toMatch(/^Vào Ga tàu ở ngoại ô/);
+    expect(missionDef('street-1@san-bay')?.goTo).toEqual({ kind: 'item', item: 'airport' });
     // a situation outside the mission's pool, or unknown, is not a mission
     expect(missionDef('street-2@khach-san-1')).toBeUndefined();
     expect(missionDef('restaurant@nha-hang-c1')).toBeUndefined();

@@ -13,6 +13,8 @@ export const CONV_TOPIC_IDS = [
   'benh-vien',
   'ngan-hang-buu-dien',
   'ga-tau-san-bay',
+  // V26-64 (owner 2026-11-30): the airport becomes its own topic (the old id 'ga-tau-san-bay' is now "Ga tàu")
+  'san-bay',
 ] as const;
 export type ConvTopicId = (typeof CONV_TOPIC_IDS)[number];
 
@@ -312,10 +314,10 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
   topic(
     'ga-tau-san-bay',
     8,
-    'Ga tàu & sân bay',
-    '火车站和机场',
-    'huǒchēzhàn hé jīchǎng',
-    'Mua vé tàu, làm thủ tục bay và hỏi khi bị trễ.',
+    'Ga tàu',
+    '火车站',
+    'huǒchēzhàn',
+    'Mua vé tàu, hỏi khi tàu bị trễ và lên tàu tìm chỗ.',
     [
       {
         name: 'Mua vé tàu',
@@ -345,6 +347,16 @@ export const CONV_TOPICS: readonly ConvTopic[] = [
         goal: 'Hỏi vì sao tàu chưa tới, giờ đi mới và chỗ ngồi chờ.',
       },
     ],
+  ),
+  // V26-64: the airport — its 3D story (check-in, currency exchange, SIM card, passport control) in story-topics.ts
+  topic(
+    'san-bay',
+    9,
+    'Sân bay',
+    '机场',
+    'jīchǎng',
+    'Làm thủ tục bay, đổi tiền, mua thẻ SIM và qua cửa xuất cảnh.',
+    'story',
   ),
 ];
 

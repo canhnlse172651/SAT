@@ -43,7 +43,8 @@ export type MissionGoTo =
   | { kind: 'place'; place: MissionPlace | 'talk' }
   | {
       kind: 'item';
-      item: 'store' | 'runner' | 'quiz' | 'airport' | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
+      item:
+        'store' | 'runner' | 'quiz' | 'airport' | 'station' | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
     };
 
 export interface MissionDef {
@@ -235,7 +236,7 @@ export const MISSION_SITUATIONS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Topics 2 – 8 (the restaurant has its own mission, #10). */
-const STREET_TOPICS = CONV_TOPICS.filter((t) => !t.story);
+const STREET_TOPICS = CONV_TOPICS.filter((t) => t.id !== 'nha-hang');
 /** A topic 2 – 8 already played as a 3D story (022 REQ-27). */
 const switched = (topicId: string): boolean => topicId !== 'nha-hang' && !!storyDef(topicId);
 /** The situations of `base` that may be drawn today: those of topics not switched yet (V26-61). */
@@ -245,7 +246,8 @@ const drawPool = (base: string): readonly string[] =>
 /** The building "Đi tới" walks to for a topic (019 / 022 item ids; topic 8 = "Sân bay"). */
 const topicGoTo = (n: number): MissionGoTo => ({
   kind: 'item',
-  item: n === 8 ? 'airport' : (`conv${n}` as `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`),
+  item:
+    n === 9 ? 'airport' : n === 8 ? 'station' : (`conv${n}` as `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`),
 });
 
 /**
@@ -264,7 +266,7 @@ export const missionDef = (id: string): MissionDef | undefined => {
   if (story && storyTopic) {
     const n = story.stages.length;
     const where =
-      storyTopic.n === 8 ? 'Sân bay hoặc Ga tàu ở ngoại ô' : `${storyTopic.name} ở Phố giao tiếp`;
+      storyTopic.n >= 8 ? `${storyTopic.name} ở ngoại ô` : `${storyTopic.name} ở Phố giao tiếp`;
     return {
       ...base,
       id,
@@ -278,7 +280,7 @@ export const missionDef = (id: string): MissionDef | undefined => {
   const situation = convSituation(situationId);
   const topic = convTopicOf(situationId);
   if (!situation || !topic || !MISSION_SITUATIONS[base.id]?.includes(situationId)) return undefined;
-  const where = topic.n === 8 ? 'Sân bay hoặc Ga tàu ở ngoại ô' : `${topic.name} ở Phố giao tiếp`;
+  const where = topic.n >= 8 ? `${topic.name} ở ngoại ô` : `${topic.name} ở Phố giao tiếp`;
   return {
     ...base,
     id,
