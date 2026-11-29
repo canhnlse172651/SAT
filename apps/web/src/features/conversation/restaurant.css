@@ -55,10 +55,19 @@
 }
 
 .story-main {
+  /* the bottom panel keeps one height in every state, so the scene never grows or shrinks while answering
+     (owner 2026-11-29); the right / wrong hint floats over the scene just above it */
+  --story-panel-h: min(212px, 60dvh);
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+@media (max-width: 1023px) {
+  .story-main {
+    --story-panel-h: min(292px, 60dvh);
+  }
 }
 .story-main--review {
   overflow-y: auto;
@@ -288,7 +297,7 @@
 /* ---------- the bottom panel (AC-16.1, REQ-18) ---------- */
 .story-panel {
   flex: none;
-  max-height: 60dvh;
+  height: var(--story-panel-h);
   overflow-y: auto;
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
   border-top: 1px solid var(--border);
@@ -297,6 +306,17 @@
 }
 .story-panel > p {
   margin: 0 0 var(--sp-1);
+}
+.story-panel .conv-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--story-panel-h) + var(--sp-2));
+  z-index: 4;
+  width: min(640px, calc(100% - 2 * var(--sp-4)));
+  margin: 0 auto;
+  background: linear-gradient(var(--danger-wash), var(--danger-wash)), var(--surface);
+  box-shadow: var(--shadow-pop);
 }
 .story-panel__head {
   font-weight: 700;
