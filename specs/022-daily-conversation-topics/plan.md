@@ -128,3 +128,11 @@ finished. (3) Words of AC-9.3: "Mở đầu" first, then the finished branches i
 - VI Observability: `conversation.start/complete/leave/noVoice/speakError/saveRetry` logs with ids only.
 - VII Small changes: one task per commit; data additive.
 - VIII Toolchain: `node .sdd/scripts/sdd.mjs run <task>` only.
+
+## V26-61 — câu chuyện 3D cho từng chủ đề (2026-11-29)
+
+- **Engine (REQ-14 – REQ-21 generalised):** `@sat/shared` `StoryDef` (roles, meet names, stages with the situation they chain, moves, totals, place / area names) + `StoryRoom` (`place.ts`: plan, walkable grid, path finder, moves, meets, `atAfter`); registries `STORY_DEFS`, `STORY_ROOMS`, `STORY_SCRIPTS` (scripts entry). API: story progress keyed by topic (`?topic=`, body `topic`, `GET /api/conversation/stories`), a topic not in `STORY_DEFS` → 404. Web: `StoryPage({ topic })`, `StoryStage`, lazy `story-scene.ts` with a `PlaceArt` per topic (3D picture) and `StoryPlan2D` (2D); wording `storyText(def)`.
+- **REQ-27 rollout:** a topic is switched when it is in `STORY_DEFS` (+ its room, script, `PlaceArt`, 2D). Switched topics: Nhà hàng, Khách sạn. `TopicPage` renders S31 for a switched topic at its S29 address; `ScenePage` forwards its S30 links there; the map label is `storyLabel(progress, def)`.
+- **Khách sạn (REQ-11, REQ-15):** `story-hotel.ts` (situations 2.1 – 2.3 verbatim, lobby contexts, interludes `toLift` + `liftUp` / `liftDown`), `room-hotel.ts` (18 × 10 lobby: door, desk 前台, 2 lifts, sofa corner, trolley; receptionist, bellboy, guest), web `hotel-art.ts` / `hotel-place.ts` (lift fade through `PlaceArt.timing().fade`), `Hotel2D.tsx`.
+- **023:** `street-1@<topic>` = "Hoàn thành chủ đề {X}" for a switched topic; drawing per §7 #7 / #11; stage events carry their topic.
+- **Constitution Check:** I spec-first (V26-61 approved 2026-11-29) ✔ · II foundation tests for the shared engine / hotel / missions ✔, module verified by `/test-module` ✔ · III TC-192 – TC-204, 023 TC-095 – TC-097 ✔ · IV one engine, a registry per topic, no new dependency ✔ · V topic validated (Zod enum, 404) ✔ · VI events per story stage ✔ · VII per-topic commits ✔ · VIII toolchain only ✔.

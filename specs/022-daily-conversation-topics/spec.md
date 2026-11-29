@@ -2,12 +2,12 @@
 id: 022
 slug: daily-conversation-topics
 title: Giao tiếp hằng ngày theo chủ đề
-status: clarified
+status: implementing
 branch: feat/022-daily-conversation-topics
 created: 2026-11-11
 updated: 2026-11-29
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-29
 reopened_reason: V26-61: 3D story for every topic; folds in V26-59/V26-60 and the S31 visual decisions
 ---
 

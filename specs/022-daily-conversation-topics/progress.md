@@ -1,5 +1,26 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-29 — 022 / 023 V26-61 (implementer): khung câu chuyện 3D chung, Khách sạn là chủ đề đầu tiên được chuyển
+
+- Status: 022 implementing (46/46 tasks), 023 implementing (18/18)   Branch: develop
+- Spec change V26-61 approved by the owner 2026-11-29 (d4cd2d1; folds in V26-59, V26-60, the S31 visual decisions).
+- Done: 6d4e32c (engine refactor, no restaurant change) · 40a0de9 T043 hotel story + lobby plan · a061f69 T042 wording /
+  meets / marker per topic · 42d42e1 T044 3D lobby, lift fade, Hotel2D · 59178db T045 S29 / S30 of a switched topic → S31
+  · 2889c85 023 T018 "Hoàn thành chủ đề {X}".
+- Switched topics (REQ-27, ): Nhà hàng, Khách sạn. To switch the next topic: StoryDef (story.ts) + StoryRoom
+  (room-<topic>.ts, register in STORY_ROOMS) + script (story-<topic>.ts, STORY_SCRIPTS) + PlaceArt (<topic>-place.ts, PLACES
+  in story-scene.ts) + 2D (StoryPlan2D) + a shared test like story-hotel.test.ts. Check the chaining edits of §7 first.
+- Evidence (this session): full  1911 passed, 1 failed = packages/shared/src/api/session.test.ts (another
+  session's uncommitted change); typecheck 0; lint clean on the changed areas; build ok;  10 passed.
+  Hermetic server: Khách sạn S31 "Khách sạn · 酒店 jiǔdiàn" "Chặng 1/3", 3 stages played in the UI → saved, completed,
+   khach-san today 3; after stage 1 the HV is at the lift without the suitcase; map labels
+  "Khách sạn · Hôm nay 0/3" / "Nhà hàng · Hôm nay 0/5"; stage events 204; restaurant stage 1 still saved after the refactor.
+- Open: the Chinese teacher's review of the hotel stage contexts (AC-11.12, NFR-4) before release; the 6 other topics after
+  the owner approves Khách sạn; test-cases.md rows of the V26-58 visit are stale (note in the file) — QA rewrites them.
+- Next: chủ dự án duyệt câu chuyện Khách sạn trên điện thoại và máy tính; sau đó chuyển 6 chủ đề còn lại theo thứ tự ở §7;
+   và  trong phiên mới (agent QA, Playwright MCP).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation packages/shared/src/missions.test.ts apps/web/src/app/routes.test.tsx
+
 ## Handoff 2026-11-27 — 022 / 023 V26-60 (implementer): Nhà hàng lại là câu chuyện 5 chặng, đếm chặng theo ngày, nhiệm vụ "Hoàn thành chủ đề Nhà hàng"
 
 - Status: 022 implementing (41/41 tasks), 023 implementing   Branch: develop
