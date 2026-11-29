@@ -1,5 +1,26 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-29 — 022 / 023 V26-62 (implementer): Khách sạn 5 chặng, phòng 816, nhân viên buồng phòng, hai cuộc gọi
+
+- Status: 022 implementing, 023 implementing   Branch: develop
+- Owner decision (canh, 2026-11-29, `docs/steering/decisions.md` V26-62; spec 022 / 023 NOT updated on the owner's
+  instruction — the Khách sạn rows of §7 still say 3 stages).
+- Done: the hotel story has 5 stages — 1 Nhận phòng (2.1, desk) → lift up → 2 NEW "Gặp nhân viên buồng phòng" (room door)
+  → 3 "Báo phòng có vấn đề" (2.2 word for word, phone call from the bedside) → 4 NEW "Gọi đồ ăn lên phòng" (phone call,
+  the tray arrives) → lift down → 5 Trả phòng (2.3, desk). Engine: `StoryRoom.areas` (walkable floors, `areaOf`), the
+  camera / sun follow the HV's area, fade moves move characters while the place is darkest, `PlaceArt.hidden` (callers on
+  the phone are not drawn), `StoryDef.remote` (their name shows only while they speak or are to be talked to), the HV's
+  meet after a lift ride. Web: room 816 + corridor in `hotel-art.ts`, `Hotel2D` draws the area the HV is in. 023: the
+  topic mission target follows the stage count (5); a stored `street-2@khach-san-2` counts stage 3.
+- Evidence (this session): full `run test` 1912 passed, 1 failed = packages/shared/src/api/session.test.ts (another
+  session's uncommitted change); typecheck 0; lint clean; build ok; `run test:e2e` 10 passed. Hermetic server: the 5 stages
+  played in the UI → all saved, `/api/conversation/stories` khach-san today 5 / completed; room 816 with the housekeeper at
+  the door, the suitcase on the rack, the desk call as a bubble over the phone named "Lễ tân (qua điện thoại)".
+- Open: the Chinese teacher's review of stages 2 and 4 (new lines) and of the stage contexts (AC-11.12, NFR-4); bring spec
+  022 / 023 in line with V26-62 when the owner asks; the 6 other topics after the owner approves Khách sạn.
+- Next: chủ dự án duyệt Khách sạn 5 chặng; `/test-module 022`, `/test-module 023` trong phiên mới.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation packages/shared/src/missions.test.ts
+
 ## Handoff 2026-11-29 — 022 / 023 V26-61 (implementer): khung câu chuyện 3D chung, Khách sạn là chủ đề đầu tiên được chuyển
 
 - Status: 022 implementing (46/46 tasks), 023 implementing (18/18)   Branch: develop
