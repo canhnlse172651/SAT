@@ -100,6 +100,7 @@ export class ConversationService {
       view: e.view,
       mistakes: e.mistakes,
       durationMs: e.durationMs,
+      source: e.source,
       result: 'ok',
     });
   }

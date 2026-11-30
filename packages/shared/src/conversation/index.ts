@@ -63,6 +63,8 @@ export const convEventSchema = z.strictObject({
     'lowFps',
     // V26-57 (NFR-10): S29 opened — with how it was reached
     'topicOpen',
+    // V26-64 (NFR-10): an old S29 / S30 link of a story topic forwarded to its S31 (`situationId` = the old subject)
+    'redirect',
   ]),
   situationId: z.string().max(40),
   turn: z.number().int().min(0).max(12).optional(),
@@ -73,7 +75,7 @@ export const convEventSchema = z.strictObject({
   view: z.enum(['3d', '2d']).optional(),
   mistakes: z.number().int().min(0).max(60).optional(),
   durationMs: z.number().int().min(0).max(86_400_000).optional(),
-  /** `topicOpen`: a tap on "Sân bay" / "Ga tàu" / a street building (`map`), the equivalent list, a 2D card or a link. */
+  /** `topicOpen` / `storyOpen`: a tap on "Sân bay" / "Ga tàu" / a street building (`map`), the equivalent list, a 2D card or a link. */
   source: z.enum(['airport', 'station', 'map', 'list', 'card', 'link']).optional(),
 });
 

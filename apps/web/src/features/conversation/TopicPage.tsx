@@ -54,8 +54,10 @@ export function TopicPage() {
   // V26-57 NFR-10: an S29 opening names its source — "Sân bay", "Ga tàu", a street building, the list, a card or a link
   const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
   useEffect(() => {
-    if (!topic || restaurant || story) return;
-    void logEvent({ type: 'topicOpen', situationId: topic.id, source });
+    if (!topic || story) return;
+    // the restaurant's old S29 link forwards to its S31 (AC-14.2); its S31 logs the opening itself
+    if (restaurant) void logEvent({ type: 'redirect', situationId: topic.id });
+    else void logEvent({ type: 'topicOpen', situationId: topic.id, source });
     // once per topic opened, not on every state change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topic?.id]);

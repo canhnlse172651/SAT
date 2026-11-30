@@ -62,12 +62,19 @@ export function ScenePage() {
   const homeStatus = useGameStore((s) => s.status);
   const loadHome = useGameStore((s) => s.load);
 
+  // a story topic only forwards its old situation links to S31 (AC-14.2, AC-27.2, AC-27.6): no run, one redirect log
+  // the restaurant has no situations of its own since V26-55; its old links 1.1 – 1.3 still open S31
+  const oldRestaurant = topic?.id === 'nha-hang' && ['1', '2', '3'].includes(k);
+  const forward = oldRestaurant || (!!situation && !!topic && !!storyDef(topic.id));
+  useEffect(() => {
+    if (forward) void logEvent({ type: 'redirect', situationId: situation?.id ?? 'nha-hang' });
+  }, [forward, situation]);
   // a fresh run on every opening, "Học lại" and "Tình huống tiếp theo" (AC-1.3, AC-3.4, AC-9.5, AC-10.2)
   useEffect(() => {
-    if (!situation || !script) return;
+    if (!situation || !script || forward) return;
     start(situation.id, script);
     void logEvent({ type: 'start', situationId: situation.id });
-  }, [situation, script, start, run]);
+  }, [situation, script, start, run, forward]);
   useEffect(() => {
     if (!situation) return;
     void loadProgress();
@@ -78,13 +85,13 @@ export function ScenePage() {
     void loadMandarinVoice().then((v) => {
       if (gone) return;
       setVoice(v);
-      if (!v && situation)
+      if (!v && situation && !forward)
         void logEvent({ type: 'noVoice', situationId: situation.id, platform: platformName() });
     });
     return () => {
       gone = true;
     };
-  }, [situation]);
+  }, [situation, forward]);
   // leaving S30 stops any reading and any retry of an unsaved run (AC-8.5, spec §8)
   useEffect(
     () => () => {
@@ -118,12 +125,12 @@ export function ScenePage() {
   }, [ended, situation, mistakes, complete, run]);
 
   // V26-55: the restaurant is the S31 story; its old S30 links open S31 (AC-14.2)
-  if (topic?.id === 'nha-hang')
-    return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
-  // V26-61: a topic switched to the 3D story opens its S31 from old situation links (AC-27.2)
-  if (topic && storyDef(topic.id))
-    return <Navigate to={topicPath(topic.id)} replace state={location.state} />;
-  if (!topic || !situation || !script) return <NotFoundPage />;
+  if (oldRestaurant) return <Navigate to={RESTAURANT_PATH} replace state={location.state} />;
+  // AC-1.5: a topic or situation not in the catalogue is A05, even under a story topic
+  if (!topic || !situation) return <NotFoundPage />;
+  // V26-61: a topic switched to the 3D story opens its S31 from old situation links (AC-27.2; 8.2 → "Ga tàu", AC-27.6)
+  if (storyDef(topic.id)) return <Navigate to={topicPath(topic.id)} replace state={location.state} />;
+  if (!script) return <NotFoundPage />;
 
   const { i, n } = turnOf(script, cursor);
   const answered = script.lines.slice(0, cursor).some((l) => l.speaker === 'you');

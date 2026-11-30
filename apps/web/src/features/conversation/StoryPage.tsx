@@ -31,7 +31,7 @@ import { useGameStore } from '../game/game-store';
 import { topicItem } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
 import { CONV_TEXT } from './conversation-text';
-import { logEvent, platformName } from './events';
+import { type ConvEvent, logEvent, platformName } from './events';
 import { HistoryPanel } from './HistoryPanel';
 import type { StorySceneHandle } from './story-scene';
 import { StoryStage } from './StoryStage';
@@ -160,7 +160,9 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     },
     [],
   );
-  // NFR-10: the opening of S31 (new run or resumed, 3D or 2D)
+  // NFR-10: the opening of S31 (new run or resumed, 3D or 2D) and how it was reached — a building on the map, the list,
+  // a 2D card or a link (an old S29 / S30 link arrives here as a link)
+  const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
   const opened3d = useRef(-1);
   useEffect(() => {
     if (phase !== 'await' || opened3d.current === epoch) return;
@@ -170,8 +172,9 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
       situationId: topic,
       mode: done.length > 0 ? 'resume' : 'new',
       view,
+      source,
     });
-  }, [phase, epoch, done.length, view, topic]);
+  }, [phase, epoch, done.length, view, topic, source]);
 
   /** A scripted move in the 3D room, or at once in 2D; the room state follows (AC-16.6, AC-21.1). */
   const runMove = useCallback(

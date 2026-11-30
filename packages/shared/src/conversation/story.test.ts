@@ -140,6 +140,28 @@ describe('022 V26-55 story events (NFR-10)', () => {
         .success,
     ).toBe(true);
   });
+
+  it('[022:NFR-10] V26-64: S31 openings name their source; old S29 / S30 links log a redirect; airport topics are subjects', () => {
+    for (const situationId of [
+      'san-bay',
+      'ga-tau-san-bay',
+      'san-bay-c4',
+      'ga-tau-san-bay-c3',
+      'khach-san-c5',
+    ])
+      expect(isConvSubject(situationId)).toBe(true);
+    const open = {
+      type: 'storyOpen',
+      situationId: 'san-bay',
+      mode: 'new',
+      view: '3d',
+      source: 'airport',
+    };
+    expect(convEventSchema.parse(open)).toEqual(open);
+    // the old S30 link of 8.2 opens S31 "Ga tàu" (AC-27.6)
+    const redirect = { type: 'redirect', situationId: 'ga-tau-san-bay-2' };
+    expect(convEventSchema.parse(redirect)).toEqual(redirect);
+  });
 });
 
 describe('022 V26-55 story content (AC-11.6, AC-11.8, NFR-4)', () => {
