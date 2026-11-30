@@ -1,5 +1,17 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-30 — QA run 2026-11-30-1411 (một phần: TC-192 – TC-228)
+
+- Status: implementing (không chuyển verified — lần chạy một phần).
+- Done: 37 ca chạy (Playwright MCP + script `testing/e2e/TC-192 … TC-228.spec.ts`): 32 Pass, 4 Fail, 1 Bị chặn. Kết quả
+  `testing/runs/2026-11-30-1411/results.json`, QA trong `verification.md`.
+- Next: `/module 022` — sửa TC-193 / TC-223 (`/giai-tri/giao-tiep/san-bay/1` → A05; chủ dự án chọn: S31 hay sửa hai TC theo AC-1.5),
+  TC-198 (mở lại sau chặng 1: nhân vật trong phòng 816, TC mong ở thang máy + lễ tân — chủ dự án quyết), TC-194 (kết quả mong đợi còn
+  thứ tự 3 chặng — sửa test case); xem quan sát O1 – O4 (tên người gọi lơ lửng ở 2D sảnh, bong bóng chặng trước sau khi đổi khu, lỗi
+  `SpeechSynthesisUtterance.voice` làm kẹt `walking`, tên chồng nhau). TC-227 WebKit cần server https hoặc không gửi
+  `upgrade-insecure-requests` / HSTS khi `NODE_ENV=test`. Sau đó `/test-module 022` toàn bộ.
+- Blockers / questions: hai quyết định của chủ dự án ở trên (TC-193 / TC-223, TC-198).
+
 ## Handoff 2026-11-30 — 022 / 023 spec V26-62 – V26-64 + test cases (implementer)
 
 - Status: 022 clarified, 023 clarified (spec change 1558387 by product-analyst; **owner re-approval pending**:
