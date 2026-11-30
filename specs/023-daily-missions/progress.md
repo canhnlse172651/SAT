@@ -1,5 +1,15 @@
 # Progress — 023 Nhiệm vụ hằng ngày
 
+## Handoff 2026-11-30 — QA run 2026-11-30-1500 (một phần: TC-095 – TC-105)
+
+- Status: implementing (không chuyển verified — lần chạy một phần).
+- Done: 11 ca chạy (script `testing/e2e/TC-095 … TC-105.spec.ts`): 10 Pass, 1 Fail. Kết quả `testing/runs/2026-11-30-1500/results.json`,
+  QA trong `verification.md`.
+- Next: `/module 023` — sửa TC-105: dòng `missions.progress` cần cho biết chặng được tính / không được tính cho "Hoàn thành chủ đề
+  {X}" (tiến độ a/b) và lý do khi không tính (ví dụ chặng Ga tàu với nhiệm vụ Sân bay); hiện chỉ có `event: "stage"` + `completed`.
+  Sau đó `/test-module 023` toàn bộ.
+- Blockers / questions: none.
+
 ## Handoff 2026-11-30 — 023 spec V26-62 – V26-64 + test cases (implementer)
 
 - Status: 023 clarified (spec change 1558387; owner re-approval pending: `node .sdd/scripts/sdd.mjs approve 023 --by "canh"`)   Branch: develop
