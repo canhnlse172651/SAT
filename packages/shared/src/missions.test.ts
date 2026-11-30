@@ -87,17 +87,17 @@ describe('023 mission pool (§7)', () => {
       return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * max);
     };
     const counts = new Map<string, number>();
-    for (let i = 0; i < 20_000; i++) {
+    for (let i = 0; i < 17_000; i++) {
       const key = pickMissions(ALL, randomInt)
         .map((id) => id.split('@')[0])
         .join();
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     expect(counts.size).toBe(17);
-    const mean = 20_000 / counts.size;
+    // NFR-5: 1 000 × C draws, every combination 850 – 1 150 times
     for (const n of counts.values()) {
-      expect(n).toBeGreaterThanOrEqual(0.85 * mean);
-      expect(n).toBeLessThanOrEqual(1.15 * mean);
+      expect(n).toBeGreaterThanOrEqual(850);
+      expect(n).toBeLessThanOrEqual(1150);
     }
     for (let i = 0; i < 1000; i++)
       expect(pickMissions({ runner: true, quiz: false }, randomInt)).not.toContain('quiz-5');
@@ -129,6 +129,30 @@ describe('023 mission pool (§7)', () => {
     expect(perTopic.size).toBe(8);
     const n = [...perTopic.values()];
     expect(Math.min(...n)).toBeGreaterThan(0.6 * (n.reduce((a, b) => a + b, 0) / n.length));
+  });
+
+  it('[023:NFR-5] over 8 000 picks with #7 every one of the 8 topics is drawn 850 – 1 150 times', () => {
+    let seed = 2026;
+    const randomInt = (max: number) => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * max);
+    };
+    const perTopic = new Map<string, number>();
+    let picks = 0;
+    while (picks < 8000) {
+      const street = pickMissions(ALL, randomInt).find((id) => id.startsWith('street-1@'));
+      if (!street) continue;
+      picks++;
+      const topic = street.split('@')[1]!;
+      perTopic.set(topic, (perTopic.get(topic) ?? 0) + 1);
+    }
+    expect(perTopic.size).toBe(8);
+    for (const n of perTopic.values()) {
+      expect(n).toBeGreaterThanOrEqual(850);
+      expect(n).toBeLessThanOrEqual(1150);
+    }
   });
 
   it('[023:AC-2.6] "Hoàn thành chủ đề Khách sạn": Vừa +40 xu, every stage of the story (5 since V26-62), its building', () => {
