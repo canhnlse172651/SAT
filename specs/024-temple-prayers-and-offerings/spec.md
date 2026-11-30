@@ -2,12 +2,12 @@
 id: 024
 slug: temple-prayers-and-offerings
 title: Temple prayers and offerings
-status: clarified
+status: tasked
 branch: feat/024-temple-prayers-and-offerings
 created: 2026-11-30
 updated: 2026-11-30
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-30
 ---
 
 # Temple prayers and offerings (Chùa — cầu nguyện và cúng dường)
