@@ -104,23 +104,62 @@ export function StoryStage({
       const el = box.current;
       if (!el) return;
       const { w: W, h: H } = sizeOf(el);
+      const placed: {
+        who: string;
+        n: HTMLElement;
+        x: number;
+        top: number;
+        w: number;
+        h: number;
+      }[] = [];
+      // how far a name was raised: the marker and the bubble above it go up as much
+      const lift = new Map<string, number>();
       for (const [who, n] of names.current) {
         const an = a[who];
-        if (!n || !an) continue;
+        if (!n) continue;
+        // a role not in the area the HV is in (2D lobby / room 816, a caller off the phone) shows no name (AC-15.9)
+        if (!an) {
+          n.style.visibility = 'hidden';
+          continue;
+        }
         // "Bạn" under the HV's feet (by the ring), the staff names over their heads (AC-15.3); kept inside the stage
         // now that the room fills it and a character may stand at its edge
-        const half = sizeOf(n).w / 2;
+        const { w: nw, h: nh } = sizeOf(n);
+        const half = nw / 2;
         const x = half * 2 + 8 < W ? Math.min(Math.max(an.x, half + 4), W - half - 4) : an.x;
-        n.style.transform =
-          who === 'you'
-            ? `translate(${x}px, ${an.y + 6}px) translate(-50%, 0)`
-            : `translate(${x}px, ${an.head - 4}px) translate(-50%, -100%)`;
         // a role heard by phone shows its name only while it speaks or is the one to talk to
         const quiet =
           remoteRef.current.includes(who) &&
           who !== live.current.speaker &&
           who !== live.current.marker;
-        n.style.visibility = an.on && !quiet ? 'visible' : 'hidden';
+        const shown = an.on && !quiet;
+        n.style.visibility = shown ? 'visible' : 'hidden';
+        if (who === 'you') {
+          // kept above the stage's bottom edge when the HV stands at the front of the room (room 816)
+          const y = Math.max(Math.min(an.y + 6, H - nh - 4), 4);
+          n.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
+        } else if (shown) placed.push({ who, n, x, top: an.head - 4 - nh, w: nw, h: nh });
+      }
+      // staff names that would overlap (airport counters side by side) are raised above each other (AC-15.3)
+      placed.sort((p, q) => q.top - p.top);
+      const done: typeof placed = [];
+      for (const q of placed) {
+        let top = q.top;
+        for (let moved = true; moved;) {
+          moved = false;
+          for (const d of done) {
+            const apart = Math.abs(d.x - q.x) >= (d.w + q.w) / 2 + 2;
+            if (!apart && top < d.top + d.h + 2 && top + q.h > d.top - 2) {
+              top = d.top - q.h - 2;
+              moved = true;
+            }
+          }
+        }
+        const raised = Math.max(top, 4);
+        if (raised < q.top) lift.set(q.who, q.top - raised);
+        q.top = raised;
+        done.push(q);
+        q.n.style.transform = `translate(${q.x}px, ${q.top}px) translate(-50%, 0)`;
       }
       const { marker: m, speaker: sp } = live.current;
       const mk = markerEl.current;
@@ -133,7 +172,7 @@ export function StoryStage({
           mk.hidden = false;
           // kept inside the stage when the character stands by the back wall (its bottom at least its height down)
           const mh = sizeOf(mk).h || 44;
-          const y = Math.max(an.head - nameH - 10, mh + EDGE);
+          const y = Math.max(an.head - nameH - 10 - (lift.get(m ?? '') ?? 0), mh + EDGE);
           mk.style.transform = `translate(${an.x}px, ${y}px) translate(-50%, -100%)`;
           ar.hidden = true;
         } else if (an) {
@@ -164,7 +203,7 @@ export function StoryStage({
         const { w: bw, h: bh } = sizeOf(b);
         const left = Math.min(Math.max(an.x - bw / 2, EDGE), Math.max(EDGE, W - bw - EDGE));
         const top = Math.min(
-          Math.max(an.head - nameH - 12 - bh, EDGE),
+          Math.max(an.head - nameH - 12 - bh - (lift.get(sp ?? '') ?? 0), EDGE),
           Math.max(EDGE, H - bh - EDGE),
         );
         b.style.transform = `translate(${left}px, ${top}px)`;

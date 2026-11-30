@@ -179,6 +179,17 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
   /** A scripted move in the 3D room, or at once in 2D; the room state follows (AC-16.6, AC-21.1). */
   const runMove = useCallback(
     (move: string, then: () => void) => {
+      // a move to another area while the place is dark (hotel lift, AC-15.8): the last bubble belongs to the old area
+      const r = useStoryStore.getState().room;
+      const from = r.at.you;
+      const dest = place.applyMove(r, move).at.you;
+      if (
+        from &&
+        dest &&
+        Math.hypot(from.x - dest.x, from.z - dest.z) > 0.5 &&
+        !place.moveWalks(move).some((w) => w.who === 'you')
+      )
+        useStoryStore.getState().clearBubble();
       const finish = () => {
         pending.current = null;
         const s = useStoryStore.getState();
@@ -188,8 +199,8 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
         const after = place.applyMove(s.room, move).at.you;
         const jumped =
           !!before && !!after && Math.hypot(before.x - after.x, before.z - after.z) > 0.5;
-        const to =
-          place.moveWalks(move).find((w) => w.who === 'you')?.to ?? (jumped ? after : undefined);
+        const walk = place.moveWalks(move).find((w) => w.who === 'you')?.to;
+        const to = walk ?? (jumped ? after : undefined);
         if (to)
           s.setAt(
             Object.entries(place.meets).find(
