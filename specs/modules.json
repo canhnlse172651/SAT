@@ -434,6 +434,25 @@
         "S26"
       ],
       "note": "Tự học / Giải trí (V26-56): chỉ dành cho HV, không phụ thuộc lớp; nhiệm vụ, tiến độ và phần thưởng riêng tư, GV không xem, không cấu hình, không tính vào xếp hạng lớp, không hiện trong thành phố trực tuyến. Không có mã màn hình mới (nút, hộp, bảng trên S26). Đếm hoạt động của 017 / 018 / 019 / 022 mà không đổi luật của chúng — 019 / 017 / 020 / 018 / 021 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
+    },
+    {
+      "id": "024",
+      "name": "Chùa — cầu nguyện và cúng dường",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "017",
+        "019",
+        "022"
+      ],
+      "mvp": true,
+      "summary": "Công trình #17 \"Chùa\" kiểu chùa Phật giáo Trung Hoa ở ngoại ô của bản đồ S26 (tới bằng \"Đường lên chùa\" rẽ từ \"Đường ra ngoại ô\", dòng #10 \"Chùa\" trong menu \"Chỉ đường\") mở S32 toàn cửa sổ: sân chùa 3D (cổng, lư hương, gác chuông, gác trống) → chánh điện 大雄宝殿 có tượng Phật trên tòa sen, bàn thờ, hòm công đức và các hàng bồ đoàn; nhân vật chibi của HV ngồi vào một bồ đoàn, \"Lạy Phật\" (3 lạy), \"Cầu nguyện\" (hộp nhập lời cầu nguyện, báo rõ giáo viên đọc được) và \"Cúng dường\" (cho đi xu của mình qua ví 017, xác nhận, trừ đúng một lần, không âm, giao dịch \"Cúng dường ở chùa\"); GV đọc mọi lời cầu nguyện của workspace trên bảng T29 \"Lời cầu nguyện\" (thanh điều hướng Kho tự học). Bản 2D, bàn phím, giảm chuyển động.",
+      "screens": [
+        "S32",
+        "T29"
+      ],
+      "note": "Tự học / Giải trí (V26-66): chỉ HV dùng chùa, không phụ thuộc lớp; NGOẠI LỆ riêng tư do chủ dự án yêu cầu — GV của workspace đọc được mọi lời cầu nguyện (HV được báo trên hộp cầu nguyện); HV khác không bao giờ thấy; cúng dường riêng tư (chờ Q-2). Spec draft với 5 câu hỏi mở (T29 quản lý, GV thấy gì, mức cúng dường, HV khác trong chánh điện, quy tắc lời cầu nguyện). Thêm công trình #17 và dòng menu #10 trên S26 — 019 / 022 / 017 / 021 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
     }
   ]
 }

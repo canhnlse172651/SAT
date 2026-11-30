@@ -1,0 +1,575 @@
+---
+id: 024
+slug: temple-prayers-and-offerings
+title: Temple prayers and offerings
+status: draft
+branch: feat/024-temple-prayers-and-offerings
+created: 2026-11-30
+updated: 2026-11-30
+approved_by:
+approved_at:
+---
+
+# Temple prayers and offerings (Chùa — cầu nguyện và cúng dường)
+
+<!--
+SPEC = WHAT the system must do and WHY. Never HOW: no frameworks, tables, endpoints, class names.
+Audience: product owner, QA, and the agents downstream. Every statement must be testable.
+
+Machine-checked format (sdd check):
+- Requirement heading:  ### REQ-<n>: <title>
+- Acceptance criterion: - AC-<n>.<m>: <EARS sentence>      (n = parent REQ number)
+- Non-functional:       - NFR-<n>: <category>: <measurable target with a number>
+- EARS keywords stay in ENGLISH UPPERCASE even when the prose is in another language:
+    Ubiquitous  THE SYSTEM SHALL <response>
+    Event       WHEN <trigger> THE SYSTEM SHALL <response>
+    State       WHILE <state> THE SYSTEM SHALL <response>
+    Unwanted    IF <condition> THEN THE SYSTEM SHALL <response>
+    Optional    WHERE <feature is included> THE SYSTEM SHALL <response>
+- Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
+- Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
+-->
+
+## 1. Summary
+
+Khu Giải trí của học viên (HV) đã có bản đồ thành phố 3D S26 (019) với nhân vật chibi đi bộ, thành phố trực tuyến (020),
+ví xu (017) và vùng **ngoại ô** có "Sân bay" và "Ga tàu" (022). Chủ dự án (canh, 2026-11-30) muốn thêm một nơi yên tĩnh
+mang văn hóa Trung Hoa, nguyên văn: «tạo một ngôi chùa theo phong cách phật giáo trung quốc ngoài ngoại ô , làm chức năng
+cho user đến chùa cầu nguyện, và cúng dường , render UI ngôi chùa , khung viên chùa bên ngoài , khi vào trong là chánh
+điện và có tượng phật ở chánh điện , có từng ô thảm tròn cho từng user ngồi vào lạy phật và cầu nguyện , có nút mở popup
+input để nhập lời cầu nguyện và submit , có nút mở chế độ cúng dường , user cho đi số xu của mình để cúng dường , và các
+lời cầu nguyện của các user sẽ được admin thấy hết và quản lí bằng 1 table».
+
+Module 024 định nghĩa **Chùa**: một công trình mới **#17 "Chùa"** kiểu chùa Phật giáo Trung Hoa ở ngoại ô của S26, tới
+bằng một lối đi rẽ từ "Đường ra ngoại ô". Chạm vào chùa thì nhân vật của HV đi tới cổng rồi mở màn hình mới **S32** toàn
+cửa sổ: **sân chùa** 3D (cổng, lư hương, gác chuông, gác trống, cây, đèn đá) → bước vào **chánh điện** 大雄宝殿 có **tượng
+Phật** trên tòa sen, bàn thờ, hòm công đức và các hàng **bồ đoàn** (蒲团, thảm tròn). HV cho nhân vật **ngồi vào một bồ
+đoàn**, **lạy Phật**, mở hộp **"Cầu nguyện"** để viết và gửi lời cầu nguyện, hoặc mở chế độ **"Cúng dường"** để cho đi một
+số xu của mình — trừ khỏi ví 017 đúng một lần, không bao giờ âm, ghi trong "Lịch sử xu". Ở phía giáo viên (GV — "admin"
+trong yêu cầu; dự án không có vai trò quản trị nào khác), màn hình mới **T29 "Lời cầu nguyện"** là một bảng chứa **mọi lời
+cầu nguyện** của HV trong workspace.
+
+**Ngoại lệ về riêng tư (theo yêu cầu của chủ dự án):** mọi dữ liệu Tự học / Giải trí xưa nay là riêng của HV, GV không
+thấy gì (V15, 017 – 023). Riêng **lời cầu nguyện** của 024 thì **GV của workspace đọc được tất cả** — vì vậy hộp "Cầu
+nguyện" luôn báo cho HV biết trước khi gửi. Học viên khác không bao giờ đọc được lời cầu nguyện của nhau. GV có thấy việc
+cúng dường hay không còn chờ chủ dự án trả lời (§11 Q-2).
+
+## 2. Goals & Success Metrics
+
+| Goal | Metric | Target |
+|------|--------|--------|
+| Thêm một nơi trải nghiệm văn hóa Trung Hoa trong khu Giải trí | Tỷ lệ HV đã mở S26 trong một tuần cũng vào chánh điện của chùa trong tuần đó, đo 30 ngày sau phát hành | ≥ 15% |
+| Cầu nguyện dễ làm | Kiểm thử khả dụng 10 HV trên điện thoại: từ quảng trường S26, tới chùa, vào chánh điện, ngồi vào bồ đoàn và gửi một lời cầu nguyện không cần giúp | ≥ 8/10 HV, mỗi người ≤ 120 giây |
+| HV biết ai đọc lời cầu nguyện | Tỷ lệ HV trả lời đúng "Ai đọc được lời cầu nguyện của bạn?" (giáo viên — không phải học viên khác) ngay sau khi gửi, trong kiểm thử khả dụng | ≥ 9/10 HV |
+| GV đọc được mọi lời cầu nguyện | Kiểm thử với 5 GV: trên T29 tìm lời cầu nguyện mới nhất của một HV cho trước trong workspace có ≥ 200 lời cầu nguyện | ≥ 4/5 GV, mỗi người ≤ 60 giây |
+| Ví xu đúng | Số lần số dư âm, trừ xu cúng dường hai lần hoặc trừ sai số xu | 0 (AC-10.1, AC-10.2, NFR-5) |
+| Riêng tư | Số lời cầu nguyện hay lần cúng dường của một HV tới thiết bị của HV khác hoặc của GV workspace khác | 0 (REQ-14, NFR-7) |
+| Chùa trông đúng và trang nghiêm | Chủ dự án duyệt hình chùa trên S26 và S32 theo các bảng đặc điểm ở §7; người am hiểu chùa Phật giáo Trung Hoa xem lại | 100% đặc điểm có mặt; 0 chi tiết bị đánh giá là sai hoặc thiếu tôn trọng (NFR-11) |
+
+## 3. Actors & Context
+
+- **Học viên (HV)** — mọi HV đã kích hoạt, không bị khóa của workspace (001), không cần thuộc lớp nào (V14-1, V15). Dùng
+  điện thoại là chính (360–430 px, cầm dọc), trên máy tính dùng chuột hoặc bàn phím. Đã có bản đồ S26 và nhân vật đi bộ
+  (019), nhân vật chibi (011), ví xu và "Lịch sử xu" (017), ngoại ô với "Sân bay" / "Ga tàu" (022). Hôm nay xu chỉ được
+  tiêu ở Cửa hàng (017), cược ở AI là triệu phú (018) và mua số may mắn (021).
+- **Giáo viên (GV)** — chủ workspace, người quản trị duy nhất (D1). **Không vào chùa** (S32 là màn hình HV). Đọc mọi lời
+  cầu nguyện của HV trong workspace trên **T29** (desktop ≥ 1280 px). Không cấu hình gì của chùa.
+- **Hệ thống** — hiển thị chùa trên S26 và S32, ghi nhận lời cầu nguyện, trừ xu cúng dường trên ví của 017, hiển thị lời
+  cầu nguyện cho GV.
+- **Module 017** — sở hữu ví xu, giao dịch, "Lịch sử xu"; 024 thêm một loại giao dịch trừ xu (REQ-10).
+- **Module 019 / 022** — sở hữu S26, ngoại ô, mặt đi được, menu "Chỉ đường"; 024 thêm công trình #17, lối lên chùa và dòng
+  menu #10 (REQ-2, REQ-3; tác động ghi ở §10).
+- **Module 020** — thành phố trực tuyến trên S26; HV rời S26 để vào S32 thì rời thành phố theo 020 AC-1.4. Việc HV có thấy
+  nhau trong chánh điện hay không còn chờ trả lời (§11 Q-4).
+
+## 4. User Stories
+
+- US-1 (P1): Là HV, tôi muốn tìm ngôi chùa ở ngoại ô trên bản đồ, đi bộ tới, dạo sân chùa rồi vào chánh điện, để trải
+  nghiệm một ngôi chùa Trung Hoa.
+  - Why this priority: là lối vào và khung cảnh của toàn bộ tính năng.
+  - Independent test: 09:00 ngày 01/12/2026, HV Trần Minh Anh mở S26 → chạm công trình "Chùa" ở ngoại ô → nhân vật đi theo
+    "Đường ra ngoại ô" rồi "Đường lên chùa" tới cổng trong 10 – 18 giây → S32 mở ở "Sân chùa", nhân vật đứng ngay trong
+    cổng, thấy lư hương, gác chuông, gác trống → "Vào chánh điện" → nhân vật đi tới cửa chánh điện, màn hình tối dần rồi
+    hiện "Chánh điện" với tượng Phật trên tòa sen và các hàng bồ đoàn → "Quay lại" → S26, nhân vật đứng trước cổng chùa.
+- US-2 (P1): Là HV, tôi muốn ngồi vào một bồ đoàn, lạy Phật và gửi lời cầu nguyện của mình, biết trước ai đọc được nó.
+  - Why this priority: là lõi của yêu cầu ("ngồi vào lạy phật và cầu nguyện", "popup input … submit").
+  - Independent test: tiếp US-1 → chạm một bồ đoàn trống → nhân vật đi tới, quỳ trên bồ đoàn hướng về tượng Phật → "Lạy
+    Phật" → nhân vật chắp tay lạy 3 lạy → "Cầu nguyện" → hộp "Cầu nguyện" có dòng "Giáo viên của bạn đọc được lời cầu
+    nguyện này. Học viên khác không đọc được." → gõ "Con cầu mong kỳ thi HSK 3 tháng sau đạt kết quả tốt." → "Gửi lời cầu
+    nguyện" → "Lời cầu nguyện của bạn đã được gửi.", nhân vật chắp tay lạy một lạy.
+- US-3 (P1): Là HV, tôi muốn cúng dường một số xu của mình ở chùa.
+  - Why this priority: là phần thứ hai của yêu cầu ("user cho đi số xu của mình để cúng dường").
+  - Independent test: Minh Anh có 1.250 xu, đang ngồi trên bồ đoàn → "Cúng dường" → bảng "Cúng dường" có "Số dư: 1.250
+    xu" → chọn 100 xu → "Cúng dường 100 xu" → hộp "Xác nhận cúng dường" → "Xác nhận" → "Bạn đã cúng dường 100 xu. Cảm ơn
+    tấm lòng của bạn.", số dư 1.150 xu; "Lịch sử xu" trên S26 có "Cúng dường ở chùa −100 xu".
+- US-4 (P1): Là GV, tôi muốn xem mọi lời cầu nguyện của học viên trong workspace trong một bảng.
+  - Why this priority: chủ dự án yêu cầu rõ ("admin thấy hết và quản lí bằng 1 table").
+  - Independent test: tiếp US-2 → Cô Lan (GV của workspace) mở "Kho tự học" → "Lời cầu nguyện" → T29 có dòng mới nhất ở
+    đầu bảng: thời gian "01/12/2026 09:03", học viên Trần Minh Anh, nội dung đúng như Minh Anh đã gõ; GV workspace khác
+    không thấy dòng này.
+- US-5 (P1): Là HV, tôi muốn ví xu luôn đúng và lời cầu nguyện của tôi không lộ cho học viên khác.
+  - Why this priority: xu là tài sản của HV trong ứng dụng; lời cầu nguyện là điều riêng tư.
+  - Independent test: Minh Anh có 100 xu, mở S32 trên hai điện thoại, cùng cúng dường 100 xu gần như cùng lúc → đúng một
+    lần thành công, máy kia "Bạn không đủ xu để cúng dường 100 xu.", số dư 0 xu; Thu Hà (cùng workspace) không thấy lời cầu
+    nguyện hay lần cúng dường nào của Minh Anh ở bất kỳ màn hình nào; GV mở S32 bằng đường dẫn → A05.
+- US-6 (P2): Là HV, tôi muốn chọn "Chùa" trong menu "Chỉ đường" để nhân vật tự đi tới cổng chùa.
+  - Why this priority: tiện, nhưng chạm công trình trên bản đồ đã đủ để tới chùa.
+  - Independent test: S26 → "Chỉ đường" → menu 10 dòng, dòng 10 "Chùa" → nhân vật đi tới trước cổng chùa, quay về phía
+    cổng, không mở S32.
+- US-7 (P2): Là HV, tôi muốn thấy các học viên khác đang ở chùa cùng lúc ngồi trên các bồ đoàn khác.
+  - Why this priority: chủ dự án nói "từng ô thảm tròn cho từng user", gợi ý nhiều HV cùng ở chánh điện; còn chờ trả lời
+    (§11 Q-4).
+  - Independent test (nếu Q-4 chọn phương án chung): Minh Anh và Thu Hà cùng mở S32 → mỗi người thấy nhân vật của người kia
+    kèm họ tên, ngồi trên bồ đoàn người đó đã chọn; bồ đoàn đó không chọn được với người còn lại.
+- US-8 (P2): Là HV dùng bàn phím, trình đọc màn hình, thiết bị yếu hoặc cần giảm chuyển động, tôi muốn dùng đủ mọi chức
+  năng của chùa.
+  - Why this priority: không loại HV nào khỏi tính năng.
+  - Independent test: Tab tới "Vào chánh điện", Enter → nhân vật vào chánh điện; Tab tới "Ngồi vào bồ đoàn", Enter → nhân
+    vật ngồi vào bồ đoàn trống gần nhất; "Cầu nguyện" → tiêu điểm vào tiêu đề hộp; thiết bị không có 3D → bản 2D có đủ "Lạy
+    Phật", "Cầu nguyện", "Cúng dường".
+
+## 5. Functional Requirements
+
+### REQ-1: Access and the full-window screen — Quyền truy cập và màn hình toàn cửa sổ (S32)
+
+<!-- Story: US-1, US-5 · Priority: P1 · Screens: S32, S26, A01, A05 -->
+
+- AC-1.1: WHEN HV mở S32 "Chùa" THE SYSTEM SHALL hiển thị S32 ở chế độ toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng "Cửa hàng" — với nút "Quay lại" ở góc trên bên trái, tiêu đề "Chùa · 寺庙 sìmiào" và tên khu vực nhân vật đang ở ("Sân chùa" hoặc "Chánh điện").
+- AC-1.2: THE SYSTEM SHALL cho mọi tài khoản HV đã kích hoạt và không bị khóa dùng S32 với cùng chức năng, không đòi hỏi thuộc lớp nào và không phụ thuộc lớp, giáo trình hay trạng thái lớp.
+- AC-1.3: IF người chưa đăng nhập mở S32 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL chuyển đến A01 và, sau khi đăng nhập thành công bằng tài khoản HV, mở lại S32.
+- AC-1.4: IF tài khoản GV mở S32 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu." và không hiển thị chùa, số dư hay lời cầu nguyện nào.
+- AC-1.5: WHEN HV chọn "Quay lại" trên S32 (kể cả khi S32 được mở qua đường dẫn trực tiếp), hoặc dùng thao tác quay lại của trình duyệt / điện thoại khi S32 được mở từ S26 THE SYSTEM SHALL mở S26 "Giải trí" theo AC-2.5, bỏ lời cầu nguyện đang viết mà chưa gửi và số xu cúng dường chưa xác nhận, không ghi lời cầu nguyện và không trừ xu nào.
+- AC-1.6: IF không tải được S32 (khung cảnh chùa hoặc số dư ví) THEN THE SYSTEM SHALL hiển thị "Không tải được Chùa. Vui lòng thử lại." kèm nút "Thử lại" và nút "Quay lại", không hiển thị số dư thay thế và không cho mở "Cầu nguyện" hay "Cúng dường" cho tới khi tải được.
+
+### REQ-2: The temple on the city map — Công trình "Chùa" ở ngoại ô (S26)
+
+<!-- Story: US-1 · Priority: P1 · Screens: S26, S32 -->
+
+- AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị ở vùng ngoại ô (022 §7 "Ngoại ô") đúng một công trình #17 "Chùa" — trên khu đất riêng không chồng lên khu "Sân bay" hay "Ga tàu", điểm trước cửa cách điểm trước cửa của "Sân bay" và của "Ga tàu" mỗi nơi ít nhất 12 mét bản đồ, ở cùng vị trí cho mọi HV và mọi workspace — với đủ mọi đặc điểm tối thiểu của bảng "Diện mạo chùa trên bản đồ" (§7) và tên "Chùa" lơ lửng ngay phía trên, không chồng lên tên lơ lửng nào khác theo 019 AC-4.6.
+- AC-2.2: THE SYSTEM SHALL nối điểm trước cửa của "Chùa" với "Đường ra ngoại ô" (022 §7) bằng một lối đi lát đá "Đường lên chùa" thuộc mặt đi được, tính là vật cản tường chùa, cổng (trừ điểm trước cửa), các tòa nhà, bảo tháp, cây, đèn đá và lư hương của công trình, và cho nhân vật đi ở tốc độ của 019 AC-12.7 theo lộ trình không dài quá 1,2 lần lộ trình ngắn nhất, sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của "Chùa" mất từ 10 đến 18 giây.
+- AC-2.3: WHEN HV chạm hoặc nhấp công trình "Chùa" hay một phần ghi ở cột "Phần chọn được" của bảng "Diện mạo chùa trên bản đồ" (§7) mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của "Chùa", làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở S32 ngay, không qua màn hình đang tải hay sảnh chờ.
+- AC-2.4: THE SYSTEM SHALL có "Chùa" là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình đã có, với mô tả ngắn "Lạy Phật, cầu nguyện và cúng dường ở ngôi chùa ngoại ô." và hình 2D của chùa cho thấy ít nhất 2 đặc điểm tối thiểu của bảng "Diện mạo chùa trên bản đồ" (§7), trong đó chọn mục hay thẻ đó mở S32 ngay mà không cần nhân vật đi tới.
+- AC-2.5: WHEN S26 mở do HV quay lại từ S32 (AC-1.5) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của "Chùa", quay lưng về phía cổng, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S32 được mở từ đó.
+- AC-2.6: WHILE thiết bị yêu cầu giảm chuyển động (019 AC-11.5) hoặc S26 đã dừng chuyển động liên tục (019 AC-11.6) THE SYSTEM SHALL hiển thị đứng yên mọi chi tiết ghi ở cột "Chuyển động trang trí" của bảng "Diện mạo chùa trên bản đồ" (§7) và giữ mọi chức năng của S26.
+
+### REQ-3: "Chỉ đường" row "Chùa" — Dòng "Chùa" của menu "Chỉ đường" (S26)
+
+<!-- Story: US-6 · Priority: P2 · Screens: S26 -->
+
+- AC-3.1: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 10 dòng — 9 dòng đã có theo đúng thứ tự hiện hành (019, 021, 022), rồi dòng thứ 10 có tên ngắn "Chùa" và biểu tượng 3D vẽ từ bản đồ cho thấy cổng chùa cùng mái chánh điện theo đúng quy tắc của 019 AC-14.7 và AC-14.8 — và chứa đủ 10 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 680 – 1080 px.
+- AC-3.2: WHEN HV chọn dòng "Chùa" trong menu "Chỉ đường" THE SYSTEM SHALL đóng menu, đặt dấu đích tại điểm trước cửa của "Chùa", làm nổi bật công trình trong lúc nhân vật đi tới như điểm đến loại công trình "Cửa hàng" của 019 AC-15.1, và khi tới nơi dừng nhân vật, quay nhân vật về phía cổng mà không mở S32 (019 AC-15.3).
+- AC-3.3: IF cửa sổ cao dưới 680 px THEN THE SYSTEM SHALL cho cuộn 10 dòng bên trong menu theo 019 AC-14.9 mà không hiển thị thanh cuộn, với ít nhất 5 dòng trọn vẹn nhìn thấy cùng lúc ở cửa sổ cao 360 px.
+- AC-3.4: THE SYSTEM SHALL cho dòng "Chùa" dùng được bằng bàn phím và trình đọc màn hình như mọi dòng của menu (019 AC-14.4), với tên đọc được là "Chùa" và vị trí của dòng trong menu 10 dòng.
+
+### REQ-4: The temple courtyard — Sân chùa (S32)
+
+<!-- Story: US-1 · Priority: P1 · Screens: S32 -->
+
+- AC-4.1: WHEN S32 mở THE SYSTEM SHALL hiển thị khu vực "Sân chùa" ở dạng 3D với đủ mọi đặc điểm tối thiểu của bảng "Sân chùa" (§7), giống nhau cho mọi HV và mọi workspace, với nhân vật chibi của HV (011, như đang mặc) đứng ngay phía trong cổng, quay mặt về phía chánh điện.
+- AC-4.2: WHEN HV chạm hoặc nhấp (không kéo quá 10 px) một điểm của mặt đi được trong khu vực đang hiển thị THE SYSTEM SHALL đặt dấu đích tại điểm đó và cho nhân vật đi tới theo lộ trình vòng qua mọi vật cản của bảng §7 tương ứng, còn khi điểm chạm thuộc vật cản thì đặt dấu đích tại điểm của mặt đi được gần điểm đó nhất như 019 AC-12.5.
+- AC-4.3: WHEN HV chạm cửa hay bậc thềm của chánh điện, hoặc chọn nút "Vào chánh điện" THE SYSTEM SHALL cho nhân vật đi tới điểm trước cửa chánh điện, rồi làm tối dần khung cảnh trong ≤ 1 giây và hiển thị khu vực "Chánh điện" với nhân vật đứng ngay phía trong cửa, quay mặt về phía tượng Phật, và đổi tên khu vực trên thanh trên thành "Chánh điện".
+- AC-4.4: WHEN HV đang ở "Chánh điện" chọn nút "Ra sân chùa" hoặc chạm cửa chánh điện THE SYSTEM SHALL cho nhân vật đi tới cửa (đứng dậy trước nếu đang ngồi), làm tối dần khung cảnh trong ≤ 1 giây và hiển thị "Sân chùa" với nhân vật đứng trước cửa chánh điện, quay mặt về phía cổng.
+- AC-4.5: WHILE nhân vật của HV ở "Sân chùa" THE SYSTEM SHALL hiển thị ở bảng dưới dòng "Vào chánh điện để lạy Phật, cầu nguyện và cúng dường." và nút "Vào chánh điện".
+- AC-4.6: THE SYSTEM SHALL tự đặt góc nhìn của S32 đi theo nhân vật mà HV không cần kéo — từ chiều rộng 1024 px thấy trọn khu vực đang hiển thị, hẹp hơn thì mỗi mét bản đồ ≥ 40 px và nhân vật luôn nằm trọn trong phần khung cảnh không bị bảng dưới che.
+
+### REQ-5: The main hall — Chánh điện, tượng Phật và bồ đoàn (S32)
+
+<!-- Story: US-1, US-2 · Priority: P1 · Screens: S32 -->
+
+- AC-5.1: WHILE nhân vật của HV ở "Chánh điện" THE SYSTEM SHALL hiển thị đủ mọi đặc điểm tối thiểu của bảng "Chánh điện" (§7) — tượng Phật ngồi kiết già trên tòa sen ở giữa phía trong cùng, bàn thờ, hòm công đức 功德箱, cột đỏ, đèn lồng hoặc phướn treo — và các bồ đoàn tròn xếp thành hàng đối diện tượng Phật với số lượng [NEEDS CLARIFICATION: chánh điện có bao nhiêu bồ đoàn — 12 bồ đoàn trang trí cho một HV, hay 24 bồ đoàn dùng chung cho nhiều HV cùng lúc (Q-4)?].
+- AC-5.2: THE SYSTEM SHALL coi tượng Phật, tòa sen, bàn thờ, hòm công đức và các cột là vật cản không chọn được — chạm vào chỉ đưa nhân vật tới điểm của mặt đi được gần nhất phía trước, không mở gì — sao cho nhân vật không bao giờ đứng trên hay phía sau bàn thờ hoặc trên bệ tượng.
+- AC-5.3: WHILE nhân vật của HV ở "Chánh điện" THE SYSTEM SHALL chỉ cho nhân vật đi, đứng yên, quỳ trên bồ đoàn, chắp tay và lạy, không có động tác chờ nào khác của 011 / 019 như vẫy tay, nhảy hay xoay người.
+- AC-5.4: WHILE nhân vật của HV ở "Chánh điện" và không ngồi trên bồ đoàn nào THE SYSTEM SHALL hiển thị ở bảng dưới dòng "Chạm một bồ đoàn trống để ngồi xuống lạy Phật." cùng hai nút "Ngồi vào bồ đoàn" và "Ra sân chùa".
+
+### REQ-6: Sitting and bowing — Ngồi vào bồ đoàn và lạy Phật (S32)
+
+<!-- Story: US-2 · Priority: P1 · Screens: S32 -->
+
+- AC-6.1: WHEN HV chạm một bồ đoàn trống, hoặc chọn "Ngồi vào bồ đoàn" (chọn bồ đoàn trống gần nhân vật nhất) THE SYSTEM SHALL cho nhân vật đi tới bồ đoàn đó, quỳ trên bồ đoàn quay mặt về phía tượng Phật, và hiển thị ở bảng dưới bốn nút "Lạy Phật", "Cầu nguyện", "Cúng dường" và "Đứng dậy".
+- AC-6.2: WHEN HV chọn "Lạy Phật" khi nhân vật đang quỳ trên bồ đoàn THE SYSTEM SHALL cho nhân vật chắp tay và lạy 3 lạy liên tiếp trong 4 – 8 giây, tắt nút "Lạy Phật" trong lúc lạy rồi bật lại khi xong, và không ghi nhận gì về việc lạy.
+- AC-6.3: WHEN HV chọn "Đứng dậy" THE SYSTEM SHALL cho nhân vật đứng dậy cạnh bồ đoàn, coi bồ đoàn đó là trống và hiển thị lại bảng dưới của AC-5.4.
+- AC-6.4: WHEN HV đang ngồi chạm một điểm của mặt đi được hoặc một bồ đoàn trống khác THE SYSTEM SHALL cho nhân vật đứng dậy rồi đi tới điểm đó, hoặc tới bồ đoàn đó và quỳ xuống theo AC-6.1.
+- AC-6.5: THE SYSTEM SHALL cho nhân vật của HV ngồi nhiều nhất một bồ đoàn mỗi lúc, và chỉ hiển thị các nút "Lạy Phật", "Cầu nguyện", "Cúng dường" khi nhân vật đang quỳ trên bồ đoàn (trừ bản 2D — AC-15.1).
+- AC-6.6: IF HV chạm một bồ đoàn đang có nhân vật của HV khác ngồi [NEEDS CLARIFICATION: có HV khác ngồi trong cùng chánh điện không (Q-4)?] THEN THE SYSTEM SHALL không cho nhân vật ngồi vào đó, giữ nguyên vị trí và hiển thị "Bồ đoàn này đã có người ngồi. Hãy chọn bồ đoàn khác."
+
+### REQ-7: Writing and sending a prayer — Hộp "Cầu nguyện" (S32)
+
+<!-- Story: US-2 · Priority: P1 · Screens: S32 -->
+
+- AC-7.1: WHEN HV chọn "Cầu nguyện" THE SYSTEM SHALL mở hộp "Cầu nguyện" gồm ô nhập nhiều dòng có nhãn "Lời cầu nguyện của bạn" (trống, chữ gợi ý "Viết lời cầu nguyện của bạn…"), bộ đếm "{n}/{L}" ký tự, dòng luôn nhìn thấy ngay trên các nút "Giáo viên của bạn đọc được lời cầu nguyện này. Học viên khác không đọc được.", và hai nút "Hủy", "Gửi lời cầu nguyện".
+- AC-7.2: WHEN HV chọn "Gửi lời cầu nguyện" với nội dung hợp lệ theo AC-8.1 THE SYSTEM SHALL ghi nhận đúng một lời cầu nguyện gồm nội dung đã nhập, HV, workspace và thời điểm hệ thống nhận, đóng hộp, hiển thị "Lời cầu nguyện của bạn đã được gửi." và cho nhân vật chắp tay lạy một lạy.
+- AC-7.3: WHILE ô "Lời cầu nguyện của bạn" trống hoặc chỉ có khoảng trắng THE SYSTEM SHALL tắt nút "Gửi lời cầu nguyện" và hiển thị dưới ô "Hãy viết lời cầu nguyện trước khi gửi." khi ô đã từng có tiêu điểm.
+- AC-7.4: WHEN HV chọn "Hủy", nhấn Esc hoặc chạm ra ngoài hộp khi ô có ít nhất một ký tự không phải khoảng trắng THE SYSTEM SHALL hỏi "Bỏ lời cầu nguyện đang viết?" với hai nút "Tiếp tục viết" (giữ hộp và nội dung) và "Bỏ" (đóng hộp, không ghi gì), còn khi ô trống thì đóng hộp ngay.
+- AC-7.5: IF việc gửi thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL giữ hộp mở với nguyên nội dung, hiển thị "Chưa gửi được lời cầu nguyện. Vui lòng thử lại." và không hiển thị "Lời cầu nguyện của bạn đã được gửi."
+- AC-7.6: WHEN cùng một lần gửi được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối) THE SYSTEM SHALL ghi nhận lời cầu nguyện đó nhiều nhất một lần.
+
+### REQ-8: Prayer rules and own history — Quy tắc lời cầu nguyện và lời cầu nguyện của tôi
+
+<!-- Story: US-2 · Priority: P1 (AC-8.4: P2) · Screens: S32 -->
+
+- AC-8.1: THE SYSTEM SHALL nhận lời cầu nguyện là văn bản thuần ở bất kỳ ngôn ngữ nào (tiếng Việt, chữ Hán, pinyin, biểu tượng cảm xúc), giữ xuống dòng, dài từ 1 đến {L} ký tự sau khi bỏ khoảng trắng ở đầu và cuối, không cho gõ hay dán quá {L} ký tự [NEEDS CLARIFICATION: L bằng bao nhiêu (500 hay 200), và có thay từ cấm bằng "***" như 020 AC-5.3 không (Q-5)?].
+- AC-8.2: IF HV gửi lời cầu nguyện khi đã có {k} lời cầu nguyện được ghi nhận trong ngày giờ Việt Nam hiện tại [NEEDS CLARIFICATION: có giới hạn số lời cầu nguyện mỗi ngày không, nếu có thì k bằng bao nhiêu (Q-5)?] THEN THE SYSTEM SHALL không ghi nhận, giữ hộp với nguyên nội dung và hiển thị "Hôm nay bạn đã gửi đủ {k} lời cầu nguyện. Hãy quay lại vào ngày mai."
+- AC-8.3: THE SYSTEM SHALL không cho HV hay GV sửa nội dung, thời điểm hay người gửi của một lời cầu nguyện đã được ghi nhận.
+- AC-8.4: WHERE HV được xem lại lời cầu nguyện của mình [NEEDS CLARIFICATION: HV có màn hình / bảng "Lời cầu nguyện của tôi" để xem lại không, và có tự xóa được lời của mình không (Q-5)?] THE SYSTEM SHALL hiển thị trên S32 bảng "Lời cầu nguyện của tôi" liệt kê mọi lời cầu nguyện của chính HV, mới nhất trước, mỗi lời gồm thời điểm "dd/MM/yyyy HH:mm" giờ Việt Nam và nội dung đầy đủ, hoặc "Bạn chưa gửi lời cầu nguyện nào." khi chưa có.
+
+### REQ-9: Offering mode — Chế độ "Cúng dường" (S32)
+
+<!-- Story: US-3 · Priority: P1 · Screens: S32 -->
+
+- AC-9.1: WHEN HV chọn "Cúng dường" THE SYSTEM SHALL mở bảng "Cúng dường" gồm "Số dư: {n} xu" với dấu chấm phân cách hàng nghìn, các mức chọn nhanh, ô "Số xu khác", dòng "Xu cúng dường được trừ khỏi ví và không được hoàn lại.", nút "Đóng" và nút "Cúng dường {a} xu" (tắt khi chưa chọn số xu) [NEEDS CLARIFICATION: các mức chọn nhanh, số xu tối thiểu và tối đa mỗi lần, giới hạn mỗi ngày (Q-3)?].
+- AC-9.2: WHEN HV chọn một mức chọn nhanh hoặc nhập vào ô "Số xu khác" một số nguyên hợp lệ theo AC-9.1 không lớn hơn số dư THE SYSTEM SHALL đánh dấu số xu đó là đang chọn và hiển thị nút "Cúng dường {a} xu" ở trạng thái bật.
+- AC-9.3: IF số xu đang nhập không phải số nguyên dương, nhỏ hơn mức tối thiểu hoặc lớn hơn mức tối đa của AC-9.1 THEN THE SYSTEM SHALL tắt nút cúng dường và hiển thị dưới ô "Số xu phải là số nguyên từ {min} đến {max} xu."
+- AC-9.4: WHEN HV chọn "Cúng dường {a} xu" THE SYSTEM SHALL hiển thị hộp "Xác nhận cúng dường" gồm dòng "Bạn cúng dường {a} xu. Xu đã cúng dường không được hoàn lại." và hai nút "Hủy" (đóng hộp, giữ số xu đang chọn, không trừ xu) và "Xác nhận".
+- AC-9.5: WHEN HV chọn "Xác nhận" và hệ thống nhận yêu cầu khi số dư lớn hơn hoặc bằng {a} THE SYSTEM SHALL trong cùng một thao tác trừ đúng {a} xu khỏi ví và ghi giao dịch "Cúng dường ở chùa" (AC-10.4), rồi đóng hộp và bảng, hiển thị "Bạn đã cúng dường {a} xu. Cảm ơn tấm lòng của bạn.", số dư mới, và cho nhân vật chắp tay lạy một lạy.
+- AC-9.6: IF số xu đang chọn hoặc đang nhập lớn hơn số dư {s} THEN THE SYSTEM SHALL tắt nút cúng dường và hiển thị "Bạn không đủ xu. Số dư: {s} xu."
+- AC-9.7: WHILE số dư nhỏ hơn mức tối thiểu của AC-9.1 THE SYSTEM SHALL hiển thị trong bảng "Cúng dường" dòng "Bạn chưa đủ xu để cúng dường. Chơi trò chơi để nhận thêm xu.", tắt mọi mức chọn nhanh, ô "Số xu khác" và nút cúng dường, và vẫn cho chọn "Đóng".
+
+### REQ-10: Offering and the wallet — Trừ xu cúng dường và "Lịch sử xu"
+
+<!-- Story: US-3, US-5 · Priority: P1 · Screens: S32, S26 ("Lịch sử xu" — 019 AC-6.2), S24, S25, S27, S28 -->
+
+- AC-10.1: IF yêu cầu cúng dường đến khi số dư nhỏ hơn {a} (kể cả vì xu vừa được tiêu ở thiết bị khác) THEN THE SYSTEM SHALL không trừ xu, không ghi giao dịch, hiển thị "Bạn không đủ xu để cúng dường {a} xu." và cập nhật số dư đang hiển thị.
+- AC-10.2: WHEN cùng một lần xác nhận cúng dường được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối) hoặc HV xác nhận cúng dường ở hai thiết bị hay hai thẻ gần như cùng lúc THE SYSTEM SHALL trừ xu nhiều nhất một lần cho mỗi lần xác nhận và không bao giờ để số dư âm.
+- AC-10.3: IF việc cúng dường thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa cúng dường được. Vui lòng thử lại.", giữ số xu đang chọn và hiển thị số dư đúng như hệ thống đã ghi nhận — không đổi so với trước lần đó khi lần đó không được ghi nhận.
+- AC-10.4: THE SYSTEM SHALL ghi mỗi lần cúng dường thành công là một giao dịch xu loại "Cúng dường ở chùa" với "−{a} xu", hiển thị trong "Lịch sử xu" (017, mở từ S26 theo 019 AC-6.2) cùng thời điểm "dd/MM/yyyy HH:mm" giờ Việt Nam và "Số dư {n} xu" sau giao dịch, và hiển thị số dư mới trên S26, S24, S25, S27, S28 cùng mọi thiết bị khác của HV ở lần mở hoặc tải lại kế tiếp.
+- AC-10.5: WHEN cúng dường và một thao tác khác trên ví của cùng HV — mua món hay cộng xu trò chạy (017), đặt cược hay cộng tiền thắng (018), mua số hay trả thưởng (021), nhận thưởng nhiệm vụ (023) — xảy ra gần như cùng lúc THE SYSTEM SHALL áp dụng mỗi thao tác đúng một lần, không bao giờ để số dư âm, và giữ số dư sau cùng bằng số dư trước cộng mọi khoản được cộng trừ mọi khoản bị trừ.
+- AC-10.6: THE SYSTEM SHALL không cung cấp cho HV hay GV cách hủy, hoàn lại hay chuyển cho người khác xu đã cúng dường, không cộng xu nào cho HV vì lạy Phật, cầu nguyện hay cúng dường, và không tính xu cúng dường vào số xu "Hôm nay: {x}/300 xu" hay giới hạn 300 xu mỗi ngày của trò chạy (017).
+
+### REQ-11: Other students in the hall — Học viên khác trong chánh điện (S32)
+
+<!-- Story: US-7 · Priority: P2 · Screens: S32 -->
+
+- AC-11.1: WHILE một HV khác của cùng workspace đang mở S32 ở cùng khu vực [NEEDS CLARIFICATION: HV có thấy nhân vật của các HV khác cùng workspace đang ở chùa — đi, ngồi trên bồ đoàn, lạy — theo thời gian thực như thành phố trực tuyến 020, hay mỗi HV có một chánh điện riêng chỉ có nhân vật của mình (Q-4)?] THE SYSTEM SHALL hiển thị nhân vật chibi của HV đó (011, như đang mặc) tại vị trí hiện tại, với Họ tên của HV đó lơ lửng phía trên, trong ≤ 500 ms sau mỗi lần nhân vật đó di chuyển, ngồi, đứng dậy hay lạy.
+- AC-11.2: THE SYSTEM SHALL không cho HV nào thấy nội dung lời cầu nguyện, việc gửi lời cầu nguyện, số xu cúng dường hay việc cúng dường của HV khác ở bất kỳ màn hình nào, kể cả trên S32, S26, trong thành phố trực tuyến hay "Kênh chung" (020).
+- AC-11.3: THE SYSTEM SHALL không có trò chuyện, lời mời trò chuyện hay bong bóng lời nói giữa các HV trên S32.
+
+### REQ-12: Teacher's prayer table — Bảng "Lời cầu nguyện" của GV (T29)
+
+<!-- Story: US-4 · Priority: P1 · Screens: T29, T23–T28 -->
+
+- AC-12.1: WHEN GV chọn mục "Lời cầu nguyện" trong thanh điều hướng của Kho tự học THE SYSTEM SHALL mở T29 "Lời cầu nguyện" trong khung giao diện GV với mục "Kho tự học" trên thanh bên đang chọn, dòng "Lời cầu nguyện học viên gửi ở Chùa trong mục Giải trí. Học viên được báo trước rằng giáo viên đọc được lời cầu nguyện.", dòng "Tổng: {n} lời cầu nguyện" với dấu chấm phân cách hàng nghìn và bảng lời cầu nguyện.
+- AC-12.2: THE SYSTEM SHALL liệt kê trong bảng của T29 mọi lời cầu nguyện đã được ghi nhận của mọi HV trong workspace của GV, mới nhất trước, 20 dòng mỗi trang kèm phân trang, mỗi dòng gồm cột "Thời gian" ("dd/MM/yyyy HH:mm" giờ Việt Nam), cột "Học viên" [NEEDS CLARIFICATION: cột "Học viên" hiện Họ tên của HV hay lời cầu nguyện ẩn danh, hoặc HV tự chọn ẩn danh mỗi lần gửi (Q-2)?] và cột "Lời cầu nguyện" với nội dung đầy đủ.
+- AC-12.3: THE SYSTEM SHALL hiển thị nội dung mỗi lời cầu nguyện trên T29 đúng từng ký tự như đã được ghi nhận dưới dạng văn bản thuần — giữ xuống dòng, tự xuống dòng khi dài, không cắt bớt, không thực thi hay định dạng bất kỳ mã, thẻ hay liên kết nào trong nội dung.
+- AC-12.4: IF workspace chưa có lời cầu nguyện nào THEN THE SYSTEM SHALL hiển thị trên T29 "Chưa có lời cầu nguyện nào. Học viên gửi lời cầu nguyện ở Chùa trong mục Giải trí." thay cho bảng, với "Tổng: 0 lời cầu nguyện".
+- AC-12.5: IF không tải được danh sách lời cầu nguyện THEN THE SYSTEM SHALL hiển thị "Không tải được danh sách lời cầu nguyện. Vui lòng thử lại." kèm nút "Thử lại", không hiển thị "Tổng: 0" hay bảng trống thay thế.
+- AC-12.6: WHEN một HV gửi lời cầu nguyện trong lúc GV đang mở T29 THE SYSTEM SHALL đưa lời cầu nguyện đó vào bảng ở lần GV mở lại, tải lại hoặc chuyển trang kế tiếp của T29, và giữ nguyên các dòng đang hiển thị cho tới lúc đó.
+
+### REQ-13: Managing prayers — Quản lý lời cầu nguyện (T29)
+
+<!-- Story: US-4 · Priority: P2 · Screens: T29 -->
+
+- AC-13.1: THE SYSTEM SHALL cung cấp cho GV trên T29 các thao tác quản lý danh sách lời cầu nguyện [NEEDS CLARIFICATION: "quản lí bằng 1 table" gồm những thao tác nào ngoài xem và phân trang — tìm theo nội dung / tên HV, lọc theo HV và khoảng ngày, đánh dấu "Đã đọc" / "Chưa đọc", ẩn (lưu trữ) một lời cầu nguyện, xuất Excel (Q-1)?].
+- AC-13.2: THE SYSTEM SHALL không cho GV sửa nội dung lời cầu nguyện, gửi lời cầu nguyện thay HV, trả lời HV qua chùa hay thay đổi xu của HV từ T29.
+
+### REQ-14: Privacy, isolation and account changes — Riêng tư, cô lập workspace, khóa và xóa tài khoản
+
+<!-- Story: US-5 · Priority: P1 · Screens: S32, T29, S09, S10, S12, S26, T01, T04, T11, T15, T23–T28, A05 -->
+
+- AC-14.1: THE SYSTEM SHALL chỉ hiển thị lời cầu nguyện của một HV cho GV của workspace của HV đó trên T29 — ngoại lệ chủ dự án yêu cầu đối với quy tắc riêng tư của Tự học (V15) — và không hiển thị lời cầu nguyện, việc HV đã tới chùa, đã lạy Phật hay đã cầu nguyện cho bất kỳ HV nào khác, cho GV của workspace khác, trên S09, S10, S12, trong thành phố trực tuyến hay "Kênh chung" (020), trong Điểm xếp hạng (008), tiến độ hay dashboard (009).
+- AC-14.2: THE SYSTEM SHALL chỉ hiển thị lần cúng dường và số xu cúng dường của một HV cho chính HV đó, không hiển thị chúng trên bất kỳ màn hình GV nào [NEEDS CLARIFICATION: GV có được thấy việc cúng dường — ai, bao nhiêu xu, khi nào, hay tổng theo HV — trên T29 không (Q-2)?], trong Điểm xếp hạng (008) hay dashboard (009).
+- AC-14.3: IF một yêu cầu xem hoặc thao tác chỉ tới lời cầu nguyện hay lần cúng dường của HV khác, của workspace khác hoặc tới thứ không tồn tại THEN THE SYSTEM SHALL không thực hiện và trả lời giống hệt nhau cho mọi trường hợp đó như A05 "Không tìm thấy nội dung bạn yêu cầu."
+- AC-14.4: IF HV mở T29 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL chuyển HV tới S01 "Lớp của tôi" theo quy tắc chung của các màn hình T* (V19-1) mà không hiển thị lời cầu nguyện nào.
+- AC-14.5: WHILE tài khoản HV bị khóa theo 001 THE SYSTEM SHALL giữ nguyên lời cầu nguyện và giao dịch cúng dường của HV, và vẫn hiển thị lời cầu nguyện của HV cho GV trên T29.
+- AC-14.6: WHEN tài khoản HV bị xóa theo 001 THE SYSTEM SHALL làm lời cầu nguyện và lần cúng dường của HV không còn truy cập được ngay — kể cả trên T29 và trong "Tổng: {n} lời cầu nguyện" — và xóa vĩnh viễn các dữ liệu đó (cùng ví và giao dịch theo 017 AC-11.5) trong vòng 24 giờ.
+
+### REQ-15: Fallbacks and accessibility — Bản 2D, bàn phím, trình đọc màn hình và giảm chuyển động (S32)
+
+<!-- Story: US-8 · Priority: P2 · Screens: S32 -->
+
+- AC-15.1: IF thiết bị không hiển thị được hình 3D, hoặc khung cảnh 3D của S32 không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị bản 2D của S32 — nút "Quay lại", tiêu đề, một hình 2D của chánh điện cho thấy tượng Phật, bàn thờ và các bồ đoàn, dòng "Thiết bị của bạn không hiển thị được hình 3D. Bạn vẫn dùng được đầy đủ." và ba nút "Lạy Phật", "Cầu nguyện", "Cúng dường" dùng được ngay không cần chọn bồ đoàn — trong đó "Lạy Phật" hiển thị "Bạn đã lạy Phật."
+- AC-15.2: THE SYSTEM SHALL cho dùng toàn bộ S32 bằng bàn phím — Tab đi qua "Quay lại" và các nút của bảng dưới theo thứ tự hiển thị; "Vào chánh điện", "Ra sân chùa", "Ngồi vào bồ đoàn" và "Đứng dậy" làm nhân vật đi / ngồi / đứng như khi chạm — và thông báo cho trình đọc màn hình mỗi lần đổi khu vực ("Bạn đang ở {tên khu vực}."), lần ngồi xuống ("Bạn đã ngồi vào bồ đoàn."), lần lạy xong và mỗi thông báo của REQ-6 – REQ-10.
+- AC-15.3: WHEN hộp "Cầu nguyện", "Bỏ lời cầu nguyện đang viết?", bảng "Cúng dường" hoặc hộp "Xác nhận cúng dường" mở THE SYSTEM SHALL đặt tiêu điểm vào tiêu đề hộp (với hộp "Cầu nguyện": vào ô "Lời cầu nguyện của bạn"), giữ tiêu điểm trong hộp cho tới khi hộp đóng, cho phím Esc làm như nút "Hủy", "Tiếp tục viết" hoặc "Đóng" của hộp, và khi hộp đóng đưa tiêu điểm về nút đã mở hộp.
+- AC-15.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S32 không có chuyển động liên tục hay hoạt ảnh — nhân vật đặt ngay tại điểm đích hoặc trên bồ đoàn, đổi khu vực tức thì không làm tối dần, không có hoạt ảnh lạy (thay bằng dòng "Bạn đã lạy Phật."), khói hương, đèn lồng và cây đứng yên — với mọi chức năng vẫn dùng được.
+- AC-15.5: IF khung cảnh 3D của S32 chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động trang trí liên tục như AC-15.4 cho tới khi HV rời S32, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
+
+## 6. Non-Functional Requirements
+
+- NFR-1: Performance: S32 hiển thị đầy đủ "Sân chùa" 3D p95 ≤ 3 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px và bắt đầu hiển thị p95 ≤ 1 giây sau khi nhân vật tới cửa "Chùa" hoặc sau khi chọn mục / thẻ "Chùa"; lần mở S32 đầu tiên tải thêm ≤ 500 KB dữ liệu sau nén ngoài phần S26 đã tải, dùng 0 tệp mô hình 3D tải từ bên ngoài (mọi hình khối dựng bằng chương trình như 019 §7); chuyển giữa "Sân chùa" và "Chánh điện" hoàn tất p95 ≤ 1,5 giây.
+- NFR-2: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, S32 đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây đi lại ở sân chùa và chánh điện; S26 có thêm công trình "Chùa" và "Đường lên chùa" vẫn đạt 019 NFR-2 và 022 NFR-16 và tải thêm ≤ 150 KB dữ liệu sau nén; nhân vật bắt đầu đi p95 ≤ 150 ms sau khi chạm.
+- NFR-3: Performance: với 1.000 HV mở S32 đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Gửi lời cầu nguyện" tới khi hiển thị "Lời cầu nguyện của bạn đã được gửi." p95 ≤ 1 giây, từ lúc chọn "Xác nhận" cúng dường tới khi hiển thị "Bạn đã cúng dường {a} xu…" và số dư mới p95 ≤ 1 giây, và mọi hộp, bảng mở p95 ≤ 100 ms sau khi chọn nút.
+- NFR-4: Performance: với một workspace có 50.000 lời cầu nguyện (10% dài tối đa {L} ký tự), T29 hiển thị trang đầu p95 ≤ 2 giây và chuyển trang p95 ≤ 1 giây ở chiều rộng 1280 px.
+- NFR-5: Reliability: trong kiểm thử 50 yêu cầu đồng thời của một HV gồm cúng dường, mua món (017), đặt cược (018), mua số (021) và nhận thưởng nhiệm vụ (023), số dư không bao giờ âm và số dư sau cùng đúng bằng số dư trước cộng các khoản được cộng trừ các khoản bị trừ đã được ghi nhận; trong 1.000 lần cúng dường có gửi lại yêu cầu, 0 lần trừ xu hai lần; trong 1.000 lần gửi lời cầu nguyện có gửi lại yêu cầu, 0 lời cầu nguyện bị ghi hai lần và 0 lời cầu nguyện đã báo "đã được gửi" bị thiếu trên T29.
+- NFR-6: Security: 100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi ví hay lời cầu nguyện nào — số xu không phải số nguyên, ≤ 0, dưới mức tối thiểu, trên mức tối đa hoặc lớn hơn số dư; cúng dường hay gửi lời cầu nguyện thay HV khác; lời cầu nguyện rỗng hoặc dài hơn {L} ký tự; GV gửi lời cầu nguyện hay cúng dường; HV đọc dữ liệu của T29; GV đọc lời cầu nguyện của workspace khác —; 0 trong 100 đoạn chèn mã (thẻ, mã chạy, liên kết, ký tự điều khiển) đặt trong lời cầu nguyện được thực thi hay hiển thị như định dạng trên T29 hay "Lời cầu nguyện của tôi".
+- NFR-7: Privacy: 0 lời cầu nguyện, lần cúng dường hay số xu cúng dường của một HV được gửi tới thiết bị của HV khác hoặc của GV workspace khác, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S24 – S32, T01, T04, T11, T15, T23 – T29 với ít nhất 2 HV có lời cầu nguyện và lần cúng dường ở ít nhất 2 workspace; 100% lần GV mở S32 trong kiểm thử nhận A05; 0 nội dung lời cầu nguyện xuất hiện trong nhật ký hệ thống.
+- NFR-8: Accessibility: S32 (bảng dưới, hộp "Cầu nguyện", bảng "Cúng dường", mọi hộp xác nhận, bản 2D) và T29 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 3.3.1, 3.3.2, 4.1.2, 4.1.3); 100% nút và ô nhập có tên đọc được; quy tắc tiêu điểm của AC-15.3 đúng trong 100% lần thử.
+- NFR-9: Usability: S32 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi nút và mỗi bồ đoàn có vùng chạm ≥ 44×44 px ở 360×640; ở 360×640 khi bàn phím ảo đang mở, ô "Lời cầu nguyện của bạn", dòng báo giáo viên đọc được và nút "Gửi lời cầu nguyện" tới được không cần cuộn ngang; T29 ở 1280–1920 px không có cuộn ngang với lời cầu nguyện dài {L} ký tự; menu "Chỉ đường" 10 dòng, mỗi dòng cao ≥ 44 px.
+- NFR-10: Observability: 100% lần mở S32 (nguồn: công trình, mục danh sách, thẻ 2D, đường dẫn; bản 3D hay 2D), lần đổi khu vực, lần ngồi / đứng dậy, lần gửi lời cầu nguyện (chỉ độ dài, không bao giờ nội dung), lần từ chối lời cầu nguyện (lý do), lần cúng dường (số xu, kết quả), lần từ chối cúng dường (lý do) và lần GV mở T29 (trang) được ghi nhật ký có cấu trúc gồm thời điểm, mã HV hoặc GV, mã workspace, loại thao tác và kết quả, không chứa họ tên, email hay nội dung lời cầu nguyện, truy vết được trong ≥ 90 ngày.
+- NFR-11: Usability: trong 10 ảnh chụp S26 (mức 50 %, chùa ở giữa) và S32 (sân chùa, chánh điện) ở 360×640 và 1280×720, 100% đặc điểm tối thiểu của các bảng "Diện mạo chùa trên bản đồ", "Sân chùa" và "Chánh điện" (§7) nhìn thấy được, mỗi đặc điểm có cạnh hiển thị ≥ 12 px; trong lần xem lại của ít nhất 1 người am hiểu chùa Phật giáo Trung Hoa, 0 chi tiết bị đánh giá là sai hoặc thiếu tôn trọng.
+
+## 7. Key Entities
+
+- **Chùa (công trình #17 trên S26)** — một công trình của bản đồ 019 ở vùng ngoại ô (022 §7), cùng vị trí cho mọi HV và
+  workspace; có điểm trước cửa (trước gian giữa của cổng), tên lơ lửng "Chùa", mục trong danh sách tương đương và thẻ 2D,
+  dòng "Chùa" (#10) của menu "Chỉ đường"; khi chọn: mở S32 ngay (AC-2.3, AC-2.4). Nối với "Đường ra ngoại ô" bằng **"Đường
+  lên chùa"** (AC-2.2). Gợi ý vị trí (không phải tiêu chí): bên kia "Đường ra ngoại ô" so với "Sân bay" / "Ga tàu", trên một
+  gò thấp có rừng thông phía sau.
+- **Khu vực của S32** — "Sân chùa" (mở đầu) và "Chánh điện"; nhân vật ở đúng một khu vực mỗi lúc; đổi khu vực qua cửa chánh
+  điện (AC-4.3, AC-4.4).
+- **Bồ đoàn** — thảm tròn trong chánh điện, xếp hàng đối diện tượng Phật; trống hoặc có một nhân vật ngồi; nhân vật của một
+  HV ngồi nhiều nhất một bồ đoàn (AC-6.5). Số lượng và việc dùng chung giữa các HV: §11 Q-4. Việc ngồi và lạy không được lưu.
+- **Lời cầu nguyện** — HV, workspace, nội dung (văn bản thuần, 1 – {L} ký tự), thời điểm hệ thống nhận. Không sửa (AC-8.3);
+  GV của workspace đọc được trên T29 (AC-14.1); HV khác không bao giờ thấy (AC-11.2). Bị xóa khi HV bị xóa (AC-14.6).
+- **Lần cúng dường** — HV, số xu, thời điểm hệ thống nhận; trừ xu một lần bằng một giao dịch "Cúng dường ở chùa" (AC-9.5,
+  AC-10.4); không hoàn, không chuyển (AC-10.6). Ai thấy: §11 Q-2.
+- **Giao dịch xu (017)** — thêm một loại "Cúng dường ở chùa" (−{a} xu). Ví, số dư, "Lịch sử xu" thuộc 017.
+- **Bảng "Diện mạo chùa trên bản đồ" (S26 — AC-2.1, AC-2.3, AC-2.4, AC-2.6, NFR-11).** Cột "Đặc điểm tối thiểu" là tiêu chí
+  kiểm thử; "Phần chọn được": chạm vào như chạm thân công trình (mọi phần là vật cản khi đi); "Chuyển động trang trí": đứng
+  yên khi giảm chuyển động hay khung hình thấp; "Gợi ý thiết kế" không phải tiêu chí. Dựng bằng hình khối như 019 §7, không
+  tải mô hình 3D từ ngoài (NFR-1, NFR-2). Chữ Hán trên biển chỉ để trang trí (không có pinyin, không được đọc riêng).
+
+  | # | Đặc điểm tối thiểu | Phần chọn được | Chuyển động trang trí | Gợi ý thiết kế |
+  |---|--------------------|----------------|-----------------------|----------------|
+  | 1 | Nền chùa cao hơn bãi cỏ quanh đó, có bậc đá dẫn lên cổng | bậc đá | — | 7 – 9 bậc, lan can đá |
+  | 2 | Cổng chùa (山门) ba gian, mái cong đầu đao vểnh lên, biển ngang có chữ Hán trên gian giữa; gian giữa là cửa của công trình | cổng | — | mái ngói vàng hoặc xám, biển 安乐寺 |
+  | 3 | Tường bao màu đỏ son có mái ngói chạy quanh khuôn viên | tường | — | chân tường xám |
+  | 4 | Chánh điện mái hai tầng (重檐), đầu đao cong vểnh, ngói lưu ly vàng, hàng cột đỏ phía trước — cao nhất khuôn viên trừ bảo tháp | chánh điện | — | rồng / bảo châu trên nóc |
+  | 5 | Một bảo tháp có ít nhất 5 tầng mái | bảo tháp | — | tháp bát giác màu gạch |
+  | 6 | Một lư hương lớn bằng đồng giữa sân, ít nhất 4 cây tùng / bách và ít nhất 2 đèn đá trong khuôn viên | lư hương | khói hương bay lên | — |
+  | 7 | Ít nhất 2 đèn lồng đỏ treo ở cổng | — | đèn lồng đung đưa nhẹ | — |
+
+- **Bảng "Sân chùa" (S32 — AC-4.1, NFR-11).** Mặt đi được: sân lát đá, bậc thềm tới cửa chánh điện. Vật cản: mọi thứ còn
+  lại.
+
+  | # | Đặc điểm tối thiểu | Chuyển động trang trí |
+  |---|--------------------|-----------------------|
+  | 1 | Cổng chùa nhìn từ phía trong; nhân vật xuất phát ngay phía trong cổng | — |
+  | 2 | Sân lát đá rộng | — |
+  | 3 | Lư hương lớn bằng đồng giữa sân, có nén hương cắm | khói hương bay lên |
+  | 4 | Gác chuông 钟楼 bên trái và gác trống 鼓楼 bên phải (nhìn từ cổng về chánh điện), thấy được chuông và trống | — |
+  | 5 | Ít nhất 4 cây tùng / bách và ít nhất 4 đèn đá | cây đung đưa nhẹ |
+  | 6 | Chánh điện ở cuối sân: bậc thềm, hàng cột đỏ, mái hai tầng đầu đao cong, biển ngang 大雄宝殿 trên cửa | — |
+
+- **Bảng "Chánh điện" (S32 — AC-5.1, AC-5.2, NFR-11).** Mặt đi được: sàn giữa các hàng bồ đoàn và khoảng trước cửa. Vật cản:
+  tượng, tòa sen, bàn thờ, hòm công đức, cột, bồ đoàn (trừ khi ngồi vào).
+
+  | # | Đặc điểm tối thiểu | Chuyển động trang trí |
+  |---|--------------------|-----------------------|
+  | 1 | Tượng Phật màu vàng ngồi kiết già trên tòa sen, ở giữa phía trong cùng, cao (tính cả tòa sen) ít nhất 3 lần chiều cao nhân vật chibi đứng, có vầng hào quang phía sau | — |
+  | 2 | Bàn thờ dài trước tượng có ít nhất 2 nến, một lư hương nhỏ, hoa và mâm quả | ngọn nến lay nhẹ |
+  | 3 | Hòm công đức có chữ 功德箱 đặt trước bàn thờ | — |
+  | 4 | Ít nhất 4 cột đỏ và ít nhất 4 đèn lồng hoặc phướn (幡) treo | — |
+  | 5 | Các bồ đoàn tròn màu vàng nghệ hoặc nâu, xếp hàng đối diện tượng, khoảng giữa các hàng đủ cho nhân vật đi; số lượng theo §11 Q-4 | — |
+  | 6 | Ánh sáng ấm, sàn gỗ hoặc gạch | — |
+
+  Tượng Phật là hình trong cảnh: không chọn được, không mặc trang bị, không chuyển động, không có hiệu ứng vui nhộn nào
+  (AC-5.2, AC-5.3). Gợi ý thiết kế: tượng Phật Thích Ca Mâu Ni (释迦牟尼佛) như chánh điện chùa Hán truyền.
+
+- **Dòng "Chùa" của menu "Chỉ đường" (bổ sung bảng "Điểm đến chỉ đường" của 019 §7 — AC-3.1, AC-3.2):** #10; tên ngắn
+  "Chùa"; biểu tượng 3D: cổng chùa cùng mái chánh điện; điểm đích: điểm trước cửa của "Chùa"; loại: công trình — làm nổi bật
+  khi đi tới, tới nơi quay về phía cổng, không mở gì.
+
+- **Câu chữ giao diện (nguyên văn; {n}, {a}, {s}, {k}, {L}, {min}, {max} là số; ngày "dd/MM/yyyy", giờ "HH:mm" giờ Việt
+  Nam):**
+
+  | Chỗ | Câu chữ | AC |
+  |-----|---------|----|
+  | S26 | tên lơ lửng / mục / thẻ / dòng menu "Chùa" · mô tả "Lạy Phật, cầu nguyện và cúng dường ở ngôi chùa ngoại ô." | AC-2.1, AC-2.4, AC-3.1 |
+  | Thanh trên S32 | "Quay lại" · "Chùa · 寺庙 sìmiào" · "Sân chùa" / "Chánh điện" | AC-1.1 |
+  | Bảng dưới | "Vào chánh điện để lạy Phật, cầu nguyện và cúng dường." · "Vào chánh điện" · "Chạm một bồ đoàn trống để ngồi xuống lạy Phật." · "Ngồi vào bồ đoàn" · "Ra sân chùa" · "Lạy Phật" · "Cầu nguyện" · "Cúng dường" · "Đứng dậy" · "Bồ đoàn này đã có người ngồi. Hãy chọn bồ đoàn khác." | REQ-4 – REQ-6 |
+  | Hộp "Cầu nguyện" | "Cầu nguyện" · "Lời cầu nguyện của bạn" · "Viết lời cầu nguyện của bạn…" · "{n}/{L}" · "Giáo viên của bạn đọc được lời cầu nguyện này. Học viên khác không đọc được." · "Hủy" · "Gửi lời cầu nguyện" · "Hãy viết lời cầu nguyện trước khi gửi." · "Bỏ lời cầu nguyện đang viết?" · "Tiếp tục viết" · "Bỏ" | AC-7.1, AC-7.3, AC-7.4 |
+  | Kết quả cầu nguyện | "Lời cầu nguyện của bạn đã được gửi." · "Chưa gửi được lời cầu nguyện. Vui lòng thử lại." · "Hôm nay bạn đã gửi đủ {k} lời cầu nguyện. Hãy quay lại vào ngày mai." | AC-7.2, AC-7.5, AC-8.2 |
+  | Lời cầu nguyện của tôi (chờ Q-5) | "Lời cầu nguyện của tôi" · "Bạn chưa gửi lời cầu nguyện nào." | AC-8.4 |
+  | Bảng "Cúng dường" | "Cúng dường" · "Số dư: {n} xu" · "Số xu khác" · "Xu cúng dường được trừ khỏi ví và không được hoàn lại." · "Đóng" · "Cúng dường {a} xu" · "Số xu phải là số nguyên từ {min} đến {max} xu." · "Bạn không đủ xu. Số dư: {s} xu." · "Bạn chưa đủ xu để cúng dường. Chơi trò chơi để nhận thêm xu." | AC-9.1 – AC-9.3, AC-9.6, AC-9.7 |
+  | Hộp xác nhận | "Xác nhận cúng dường" · "Bạn cúng dường {a} xu. Xu đã cúng dường không được hoàn lại." · "Hủy" · "Xác nhận" | AC-9.4 |
+  | Kết quả cúng dường | "Bạn đã cúng dường {a} xu. Cảm ơn tấm lòng của bạn." · "Bạn không đủ xu để cúng dường {a} xu." · "Chưa cúng dường được. Vui lòng thử lại." | AC-9.5, AC-10.1, AC-10.3 |
+  | "Lịch sử xu" (017) | "Cúng dường ở chùa" | AC-10.4 |
+  | Bản 2D / trình đọc màn hình | "Thiết bị của bạn không hiển thị được hình 3D. Bạn vẫn dùng được đầy đủ." · "Bạn đã lạy Phật." · "Bạn đang ở {tên khu vực}." · "Bạn đã ngồi vào bồ đoàn." | AC-15.1, AC-15.2, AC-15.4 |
+  | Lỗi tải S32 | "Không tải được Chùa. Vui lòng thử lại." · "Thử lại" | AC-1.6 |
+  | T29 | "Lời cầu nguyện" · "Lời cầu nguyện học viên gửi ở Chùa trong mục Giải trí. Học viên được báo trước rằng giáo viên đọc được lời cầu nguyện." · "Tổng: {n} lời cầu nguyện" · "Thời gian" · "Học viên" · "Lời cầu nguyện" · "Chưa có lời cầu nguyện nào. Học viên gửi lời cầu nguyện ở Chùa trong mục Giải trí." · "Không tải được danh sách lời cầu nguyện. Vui lòng thử lại." · "Thử lại" | REQ-12 |
+
+- Tham chiếu (không thuộc module này): ví xu, giao dịch, "Lịch sử xu", giới hạn 300 xu / ngày (017); S26, công trình, nhân
+  vật đi bộ, danh sách tương đương, bản 2D, menu "Chỉ đường" (019); ngoại ô, "Đường ra ngoại ô", "Sân bay", "Ga tàu" (022);
+  thành phố trực tuyến (020); nhân vật chibi (011); thanh điều hướng Kho tự học (016, T28 của 017); tài khoản HV, khóa,
+  xóa, A01, A05 (001).
+
+## 8. Edge Cases & Error Handling
+
+- **Cúng dường đúng bằng số dư:** được, số dư về 0 xu. Số dư nhỏ hơn mức tối thiểu: bảng "Cúng dường" vẫn mở, mọi lựa chọn
+  tắt (AC-9.7). Nhập 150 khi có 120 xu: "Bạn không đủ xu. Số dư: 120 xu." (AC-9.6).
+- **Nhập số xu lạ:** "10,5", "-50", "0", "1e3", "abc", để trống → nút tắt với thông báo của AC-9.3; dán số rất lớn
+  (99999999999) → thông báo vượt mức tối đa, không tràn bố cục (NFR-9).
+- **Hai thiết bị cúng dường cùng lúc:** trừ đúng theo số dư, không bao giờ âm; thiết bị thua nhận "Bạn không đủ xu để cúng
+  dường {a} xu." (AC-10.1, AC-10.2). Cúng dường cùng lúc với mua món ở S24 hay mua số ở S28: AC-10.5.
+- **Mất mạng sau khi hệ thống đã ghi lần cúng dường:** S32 báo "Chưa cúng dường được…", khi có lại kết nối số dư đúng như đã
+  ghi (AC-10.3); "Lịch sử xu" có đúng một dòng.
+- **Bấm "Gửi lời cầu nguyện" nhiều lần / mạng chập chờn:** ghi nhiều nhất một lần (AC-7.6); T29 có đúng một dòng.
+- **Lời cầu nguyện chỉ có khoảng trắng hay xuống dòng:** không gửi được (AC-7.3). Có khoảng trắng hai đầu: bỏ khi đếm và khi
+  lưu (AC-8.1). Có chữ Hán, biểu tượng cảm xúc: giữ nguyên; mỗi biểu tượng tính theo cách bộ đếm hiển thị cho HV — kế hoạch
+  phải chọn một cách đếm và dùng giống nhau ở bộ đếm và khi hệ thống kiểm tra.
+- **Dán đoạn dài hơn {L}:** chỉ giữ {L} ký tự đầu, bộ đếm "{L}/{L}" (AC-8.1).
+- **Lời cầu nguyện chứa thẻ / mã / đường dẫn** (`<b>`, `<script>`, `https://…`): T29 hiển thị nguyên văn như chữ, không tạo
+  liên kết, không chạy gì (AC-12.3, NFR-6).
+- **Lời cầu nguyện cho thấy HV gặp khó khăn nghiêm trọng** (ví dụ ý định tự làm hại): hệ thống không phát hiện hay cảnh báo
+  tự động (§9); GV đọc trên T29 như mọi lời khác — xem lưu ý cho người duyệt ở §10.
+- **Đóng thẻ / "Quay lại" khi đang viết:** không lưu bản nháp (AC-1.5); lần sau hộp trống.
+- **HV bị khóa trong lúc đang ở S32:** lần thao tác kế tiếp nhận 401 của 001 → A01; lời cầu nguyện đã gửi vẫn hiện trên
+  T29 (AC-14.5). **HV bị xóa:** lời cầu nguyện biến mất khỏi T29 ngay, bị xóa hẳn trong 24 giờ (AC-14.6).
+- **GV mở S32 / HV mở T29 / chưa đăng nhập:** A05 / S01 / A01 (AC-1.4, AC-14.4, AC-1.3; T29 khi chưa đăng nhập → A01 theo quy tắc chung của các màn hình T*). HV mở đường dẫn tới lời cầu
+  nguyện của người khác → A05 (AC-14.3).
+- **Tất cả bồ đoàn đều có người ngồi** (chỉ khi Q-4 chọn dùng chung): "Ngồi vào bồ đoàn" không tìm được bồ đoàn trống — hành
+  vi chờ Q-4 (đề xuất: hiện "Các bồ đoàn đều đã có người ngồi. Hãy chờ một chút." và vẫn cho dùng bản 2D của các nút).
+- **Hai HV chạm cùng một bồ đoàn gần như cùng lúc** (chỉ khi Q-4 chọn dùng chung): đúng một người ngồi được, người kia nhận
+  thông báo của AC-6.6.
+- **Chạm tượng Phật, bàn thờ, hòm công đức:** chỉ đi tới điểm gần nhất phía trước, không mở gì (AC-5.2).
+- **Đang ngồi rồi chọn "Ra sân chùa":** nhân vật đứng dậy rồi đi ra (AC-4.4).
+- **Thiết bị yếu / mất 3D giữa chừng:** chuyển sang bản 2D (AC-15.1) hoặc dừng chuyển động trang trí (AC-15.5); hộp đang mở
+  và nội dung đang gõ được giữ nguyên.
+- **Điện thoại cầm ngang (640 × 360):** S32 dùng được, bảng dưới không che nhân vật (AC-4.6); menu "Chỉ đường" cuộn bên trong
+  (AC-3.3).
+- **Số dư rất lớn (1.250.000 xu):** hiển thị đủ với dấu chấm, không cuộn ngang (NFR-9).
+- **T29 khi có lời cầu nguyện mới lúc đang xem trang 3:** các dòng đang xem không nhảy; lần chuyển trang sau thứ tự có thể
+  dịch một dòng (AC-12.6).
+- **Nửa đêm giờ Việt Nam:** chỉ ảnh hưởng giới hạn số lời mỗi ngày nếu Q-5 chọn có giới hạn (AC-8.2).
+
+## 9. Out of Scope
+
+- Tiền thật: nạp xu, cúng dường bằng tiền, chuyển xu tới chùa hay tổ chức tôn giáo thật; đổi xu ra tiền (017 AC-7.8 vẫn
+  đúng: không có cách nạp xu).
+- Học viên khác đọc lời cầu nguyện; "bức tường lời cầu nguyện" công khai; chia sẻ lời cầu nguyện; công bố người cúng dường
+  hay bảng xếp hạng cúng dường.
+- GV trả lời lời cầu nguyện, nhắn tin cho HV từ T29; thông báo (email, đẩy, huy hiệu) cho GV khi có lời cầu nguyện mới.
+- Phân tích tự động nội dung lời cầu nguyện (phân loại, cảm xúc, phát hiện nguy cơ), AI trả lời lời cầu nguyện.
+- Âm thanh: tiếng chuông, tiếng mõ, tụng kinh, nhạc nền.
+- Các nghi thức khác: thắp hương, thắp nến, xin xăm (求签), gõ chuông / trống, đi quanh tháp; vật phẩm của chùa trong Cửa hàng;
+  trang phục bị cấm hay bắt buộc khi vào chùa.
+- Nội dung học tiếng Trung trong chùa (từ vựng, pinyin cho biển hiệu, câu hỏi); chữ Hán trên biển chỉ để trang trí.
+- Thưởng xu, huy hiệu hay "phúc" cho việc lạy, cầu nguyện, cúng dường; nhiệm vụ hằng ngày (023) liên quan tới chùa.
+- Trò chuyện trong chùa (AC-11.3); chùa trong "Kênh chung" (020).
+- GV cấu hình chùa (bật / tắt, mức cúng dường, câu chữ); GV vào S32.
+- Nhiều chùa, công trình của tôn giáo khác.
+- Bản nháp lời cầu nguyện, sửa lời đã gửi (AC-8.3).
+
+## 10. Assumptions & Dependencies
+
+Quyết định của stakeholder được dùng: D1 (workspace riêng của mỗi GV), V14-1 / V15 (Tự học chỉ cho HV, không cần lớp,
+riêng tư — **024 là ngoại lệ có chủ đích cho lời cầu nguyện**), V19-1 (HV mở màn hình T* → S01), V26-25 / V26-33 (ví xu,
+"Lịch sử xu" của 017), V26-44 – V26-50 (019 — S26, công trình, nhân vật đi bộ, menu "Chỉ đường"), V26-46 (020), V26-53
+(021 — tiền lệ một công trình mới mở màn hình toàn cửa sổ, trừ xu trên ví 017), V26-57 / V26-64 (022 — ngoại ô, "Sân bay"
+#15, "Ga tàu" #16, menu 9 dòng), **V26-66** (2026-11-30: module 024 — yêu cầu của chủ dự án, xem §12).
+
+Phụ thuộc module:
+
+- **017** — ví xu (số dư nguyên không âm, không trừ hai lần), giao dịch, "Lịch sử xu". 024 thêm loại giao dịch "Cúng dường ở
+  chùa" (AC-10.4). **Cần sửa ở lần đổi spec 017 kế tiếp:** AC-7.8 (trừ xu chỉ qua việc mua) phải cho phép cúng dường như đã
+  cần cho 018 / 021; AC-8.4 thêm loại giao dịch; AC-17.5 thêm S32 vào các màn hình toàn cửa sổ không có nút giỏ hàng; §7
+  "Giao dịch xu"; NFR-4 / NFR-5 tính cả cúng dường. Trong lúc chờ, về các điểm này 024 là chuẩn.
+- **019** — S26 và mọi quy tắc trên đó áp dụng nguyên vẹn cho công trình #17 và dòng menu #10. **Cần sửa ở lần đổi spec 019
+  kế tiếp:** bảng "Công trình trên bản đồ" thêm #17; bảng "Điểm đến chỉ đường" thêm #10 và số dòng menu (019 AC-14.2, NFR-10)
+  → 10; AC-12.7 (thời gian đi tới công trình xa nhất — chùa và ngoại ô có ngưỡng riêng 10 – 18 giây ở 024 AC-2.2); NFR-4 (tên
+  lơ lửng không chồng, tính cả #17).
+- **022** — ngoại ô, "Đường ra ngoại ô", mặt đi được ở ngoại ô, giới hạn bản đồ. **Cần sửa ở lần đổi spec 022 kế tiếp:**
+  AC-2.6, AC-24.3, AC-24.4, NFR-9 ("9 dòng" → 10; ngưỡng không cuộn từ 640 px → 680 px vì 10 × 44 px cùng lề > 70 % của 640
+  px); §7 "Ngoại ô" thêm khu "Chùa" và "Đường lên chùa"; AC-23.4 (mặt đi được thêm "Đường lên chùa"); NFR-15 / NFR-16 (ngân
+  sách tải và khung hình tính cả chùa — 024 NFR-2). 022 đang ở `draft` / `clarified` (V26-65) nên có thể gộp ngay khi duyệt
+  lại.
+- **021** — AC-2.5 ("6 dòng") đã lỗi thời từ 022; số dòng menu theo 024 AC-3.1 khi sửa 021.
+- **020** — không đổi spec: HV mở S32 thì rời thành phố theo 020 AC-1.4. Nếu Q-4 chọn "dùng chung", S32 cần hiện diện theo
+  thời gian thực riêng cho chùa — kế hoạch dùng lại cách truyền của 020 (ADR-0013) và ghi tác động.
+- **016 / 017 (T28)** — T29 là một mục mới của thanh điều hướng Kho tự học, sau "Giá Cửa hàng" (giả định, §12); 016 không
+  đổi hành vi.
+- **011** — nhân vật chibi như đang mặc; 024 chỉ thêm động tác quỳ, chắp tay, lạy (AC-5.3, AC-6.2) — kế hoạch nói rõ chỗ thêm.
+- **001** — tài khoản HV (kích hoạt, khóa, xóa), định tuyến theo vai trò, A01, A05. Lời cầu nguyện và lần cúng dường là dữ
+  liệu của HV, xóa trong 24 giờ theo cơ chế của 001 AC-20.6 (AC-14.6); kế hoạch nối việc này vào luồng xóa HV.
+- **023** — không đổi: chùa không có nhiệm vụ (§9). **008, 009, 003 – 006** — không phụ thuộc (AC-14.1, AC-14.2).
+- **Thứ tự phát hành:** sau 017 (ví), 019 (S26) và phần ngoại ô của 022.
+- **`specs/modules.json`**: đăng ký 024 với màn hình S32, T29 (đã làm cùng spec này). **Prototype**
+  `specs/screen-flow-design.html` chưa có S32 / T29 — khi lệch, spec này là chuẩn. Mã S32 là mã S kế tiếp còn trống (S31
+  thuộc 022), T29 là mã T kế tiếp còn trống (T28 thuộc 017).
+
+Lưu ý cho người duyệt:
+
+- **Dữ liệu nhạy cảm:** lời cầu nguyện và việc một HV tới chùa có thể cho thấy niềm tin tôn giáo, sức khỏe, gia đình của
+  HV — những loại thông tin thường được xếp là dữ liệu cá nhân nhạy cảm (ở Việt Nam: Nghị định 13/2023/NĐ-CP về bảo vệ dữ
+  liệu cá nhân xếp "quan điểm tôn giáo" vào nhóm nhạy cảm). Spec chỉ yêu cầu báo trước trên hộp "Cầu nguyện" (AC-7.1); người
+  duyệt nên kiểm tra với người am hiểu pháp lý xem có cần sự đồng ý rõ ràng (ví dụ một ô đánh dấu lần đầu), thời hạn lưu
+  giữ hay quy định khác không, nhất là khi HV có thể là trẻ vị thành niên. Spec này không phải ý kiến pháp lý.
+- **Trách nhiệm của GV khi đọc:** GV có thể đọc được những lời cầu nguyện cho thấy HV đang gặp khó khăn; dự án không có quy
+  trình hỗ trợ nào (§9). Người duyệt có thể muốn thêm một dòng hướng dẫn cho GV trên T29.
+- **Tôn trọng tôn giáo:** chùa, tượng Phật và nghi thức được thể hiện trang nghiêm (AC-5.2, AC-5.3, NFR-11); việc "cúng
+  dường" bằng xu trò chơi là quyết định của chủ dự án — xu không mua được bằng tiền (017).
+- **Kinh tế xu:** cúng dường chỉ rút xu khỏi ví (không có gì đổi lại trừ Q-3); có thể giúp cân bằng xu do 021 / 023 tạo ra.
+
+## 11. Open Questions
+
+Năm câu hỏi dưới quyết định phạm vi, quyền riêng tư và trải nghiệm — cần chủ dự án trả lời trước khi lập kế hoạch. Mỗi câu
+có phương án đề xuất (★).
+
+- **Q-1 — T29 "quản lý" gồm gì?** [NEEDS CLARIFICATION: "quản lí bằng 1 table" gồm những thao tác nào ngoài xem và phân trang — tìm theo nội dung / tên HV, lọc theo HV và khoảng ngày, đánh dấu "Đã đọc" / "Chưa đọc", ẩn (lưu trữ) một lời cầu nguyện, xuất Excel (Q-1)?] (AC-13.1)
+  - A ★: xem + tìm theo nội dung hoặc tên HV + lọc theo HV và khoảng ngày + đánh dấu "Đã đọc" / "Chưa đọc" (dòng chưa đọc in
+    đậm, số "Chưa đọc: {n}"). Đủ để quản lý danh sách dài, không đụng dữ liệu của HV.
+  - B: như A, thêm "Ẩn" (lưu trữ — không xóa hẳn, có bộ lọc "Đã ẩn").
+  - C: như A, thêm "Xuất Excel" (mang nội dung nhạy cảm ra ngoài hệ thống — cần cân nhắc §10).
+  - D: chỉ xem và phân trang.
+- **Q-2 — GV thấy những gì?** [NEEDS CLARIFICATION: cột "Học viên" hiện Họ tên của HV hay lời cầu nguyện ẩn danh, hoặc HV tự chọn ẩn danh mỗi lần gửi (Q-2)?] (AC-12.2) và [NEEDS CLARIFICATION: GV có được thấy việc cúng dường — ai, bao nhiêu xu, khi nào, hay tổng theo HV — trên T29 không (Q-2)?] (AC-14.2)
+  - A ★: GV thấy Họ tên HV cùng mỗi lời cầu nguyện; **không** thấy gì về cúng dường (xu vẫn riêng tư như 017 – 023). Ngoại
+    lệ riêng tư giữ hẹp nhất có thể, đúng chữ "lời cầu nguyện … admin thấy hết".
+  - B: như A, thêm cột / bảng số xu cúng dường theo HV.
+  - C: HV chọn "Gửi ẩn danh" mỗi lần; GV thấy "Ẩn danh" thay cho tên.
+  - D: luôn ẩn danh với GV.
+- **Q-3 — Cúng dường: mức xu, giới hạn và tác dụng?** [NEEDS CLARIFICATION: các mức chọn nhanh, số xu tối thiểu và tối đa mỗi lần, giới hạn mỗi ngày (Q-3)?] (AC-9.1)
+  - A ★: số nguyên từ 10 xu tới 100.000 xu mỗi lần và không vượt số dư; mức chọn nhanh 10 / 50 / 100 / 500 xu + "Số xu khác";
+    không giới hạn mỗi ngày; chỉ là cách tiêu xu, kèm dòng riêng tư "Bạn đã cúng dường tổng cộng {n} xu" trong bảng.
+  - B: như A nhưng không có dòng tổng.
+  - C: như A, thêm giới hạn 1.000 xu mỗi ngày giờ Việt Nam (bảo vệ HV nhỏ tuổi khỏi tiêu hết xu một lúc).
+  - D: chỉ 3 mức cố định 10 / 50 / 100 xu, không có "Số xu khác".
+- **Q-4 — Học viên khác trong chánh điện và số bồ đoàn?** [NEEDS CLARIFICATION: HV có thấy nhân vật của các HV khác cùng workspace đang ở chùa — đi, ngồi trên bồ đoàn, lạy — theo thời gian thực như thành phố trực tuyến 020, hay mỗi HV có một chánh điện riêng chỉ có nhân vật của mình (Q-4)?] (AC-11.1, AC-6.6) và [NEEDS CLARIFICATION: chánh điện có bao nhiêu bồ đoàn — 12 bồ đoàn trang trí cho một HV, hay 24 bồ đoàn dùng chung cho nhiều HV cùng lúc (Q-4)?] (AC-5.1)
+  - A ★: dùng chung theo thời gian thực (như 020): HV thấy nhân vật và Họ tên của HV khác trong cùng khu vực, mỗi bồ đoàn
+    một người, 24 bồ đoàn (4 hàng × 6); hết chỗ thì vẫn cầu nguyện / cúng dường được khi đứng; không trò chuyện, không thấy
+    lời cầu nguyện hay xu của nhau. Đúng ý "từng ô thảm tròn cho từng user", nhưng thêm phần thời gian thực vào kế hoạch.
+  - B: riêng từng HV, 12 bồ đoàn, chỉ có nhân vật của mình — đơn giản nhất, có thể chuyển sang A sau.
+  - C: riêng từng HV, nhưng hiện "Đang có {n} bạn ở chùa" (không thấy nhân vật).
+- **Q-5 — Quy tắc lời cầu nguyện?** [NEEDS CLARIFICATION: L bằng bao nhiêu (500 hay 200), và có thay từ cấm bằng "***" như 020 AC-5.3 không (Q-5)?] (AC-8.1), [NEEDS CLARIFICATION: có giới hạn số lời cầu nguyện mỗi ngày không, nếu có thì k bằng bao nhiêu (Q-5)?] (AC-8.2) và [NEEDS CLARIFICATION: HV có màn hình / bảng "Lời cầu nguyện của tôi" để xem lại không, và có tự xóa được lời của mình không (Q-5)?] (AC-8.4)
+  - A ★: 1 – 500 ký tự; không lọc từ cấm (chỉ GV đọc, GV cần thấy nguyên văn); tối đa 10 lời mỗi ngày giờ Việt Nam; HV xem
+    lại "Lời cầu nguyện của tôi" (chỉ đọc, không sửa, không xóa).
+  - B: 1 – 200 ký tự, lọc từ cấm "***" như 020, không giới hạn mỗi ngày, không xem lại.
+  - C: như A, và HV tự xóa được lời của mình (GV không còn thấy lời đã xóa).
+  - D: như A nhưng không giới hạn mỗi ngày.
+
+Giả định của product-analyst mà người duyệt có thể sửa khi duyệt (chi tiết ở §12): tên công trình và dòng menu "Chùa"; vị
+trí T29 trong thanh điều hướng Kho tự học; lối "Đường lên chùa" và 10 – 18 giây đi bộ; dòng menu #10 và ngưỡng 680 px; các
+nút "Lạy Phật" / "Cầu nguyện" / "Cúng dường" chỉ khi ngồi trên bồ đoàn; xác nhận trước khi trừ xu; lời cầu nguyện bị xóa
+khi HV bị xóa; bản 2D và các câu chữ giao diện.
+
+## 12. Clarifications Log
+
+### Session 2026-11-30
+
+Yêu cầu của chủ dự án (canh, 2026-11-30, qua orchestrator, nguyên văn): «tạo một ngôi chùa theo phong cách phật giáo
+trung quốc ngoài ngoại ô , làm chức năng cho user đến chùa cầu nguyện, và cúng dường , render UI ngôi chùa , khung viên
+chùa bên ngoài , khi vào trong là chánh điện và có tượng phật ở chánh điện , có từng ô thảm tròn cho từng user ngồi vào lạy
+phật và cầu nguyện , có nút mở popup input để nhập lời cầu nguyện và submit , có nút mở chế độ cúng dường , user cho đi số
+xu của mình để cúng dường , và các lời cầu nguyện của các user sẽ được admin thấy hết và quản lí bằng 1 table». Quyết định
+V26-66 trong `docs/steering/decisions.md`.
+
+Từ yêu cầu của chủ dự án (source: stakeholder):
+
+- Q: Chùa ở đâu, trông thế nào? → A: Chùa Phật giáo kiểu Trung Hoa ở ngoại ô; có khuôn viên bên ngoài và chánh điện bên trong với tượng Phật (REQ-2, REQ-4, REQ-5, §7) (source: stakeholder — yêu cầu nguyên văn)
+- Q: HV làm gì ở chùa? → A: Ngồi vào bồ đoàn (thảm tròn) để lạy Phật và cầu nguyện; một nút mở hộp nhập lời cầu nguyện và gửi; một nút mở chế độ cúng dường để cho đi xu của mình (REQ-6, REQ-7, REQ-9) (source: stakeholder — yêu cầu nguyên văn)
+- Q: Ai thấy lời cầu nguyện? → A: "Admin" thấy hết mọi lời cầu nguyện và quản lý bằng một bảng (REQ-12, REQ-13, AC-14.1) (source: stakeholder — yêu cầu nguyên văn)
+
+Cách hiểu của orchestrator (source: assumption — orchestrator, V26-66):
+
+- Q: "user" và "admin" là ai? → A: "user" = HV; "admin" = GV của workspace (dự án chỉ có hai vai trò, D1, V15) (source: assumption — orchestrator, V26-66 — không có vai trò quản trị nào khác)
+- Q: Màn hình mới? → A: S32 = chùa (HV, toàn cửa sổ như S28 / S31: sân chùa → chánh điện); T29 = bảng lời cầu nguyện của GV (desktop) (REQ-1, REQ-12) (source: assumption — orchestrator, V26-66 — S31, T28 là mã cuối đã dùng)
+- Q: Lối vào? → A: Công trình mới ở ngoại ô, tới bằng con đường đã có; thêm dòng "Chỉ đường"; danh sách tương đương / bản 2D như các công trình khác (REQ-2, REQ-3) (source: assumption — orchestrator, V26-66 — như 021 / 022)
+- Q: Cúng dường trừ xu thế nào? → A: Qua ví 017, đúng một lần, không bao giờ âm, có giao dịch trong "Lịch sử xu" (REQ-10) (source: assumption — orchestrator, V26-66 — như 018 / 021)
+- Q: Mâu thuẫn với quy tắc riêng tư của Tự học? → A: Ghi rõ là ngoại lệ do chủ dự án yêu cầu, chỉ cho lời cầu nguyện; hộp cầu nguyện phải báo HV rằng GV đọc được (AC-7.1, AC-14.1); việc cúng dường thì cần hỏi (Q-2) (source: assumption — orchestrator, V26-66)
+
+Giả định của product-analyst (người duyệt có thể sửa khi duyệt):
+
+- Q: Tên công trình, tên trên S32? → A: Tên lơ lửng, mục danh sách và dòng menu "Chùa"; tiêu đề S32 "Chùa · 寺庙 sìmiào"; tên riêng của chùa trên biển cổng chỉ là gợi ý thiết kế (AC-1.1, AC-2.1, §7) (source: assumption — product-analyst, V26-66 — chủ dự án không đặt tên; "Chùa" ngắn, vừa menu)
+- Q: Chùa nằm đâu ở ngoại ô, đi bao lâu? → A: Khu đất riêng, cửa cách "Sân bay" và "Ga tàu" ≥ 12 m, nối với "Đường ra ngoại ô" bằng "Đường lên chùa"; 10 – 18 giây đi bộ từ quảng trường (AC-2.1, AC-2.2) (source: assumption — product-analyst, V26-66 — giữ ngưỡng 10 – 15 giây của 022 AC-23.6 và thêm 3 giây cho lối rẽ, để không phải nới bản đồ nhiều)
+- Q: Dòng "Chỉ đường"? → A: Dòng #10 (cuối) "Chùa"; 10 dòng không cần cuộn từ cửa sổ cao 680 px (10 × 44 px cùng lề ≈ 476 px ≤ 70 % của 680 px), thấp hơn thì cuộn bên trong không thanh cuộn (REQ-3) (source: assumption — product-analyst, V26-66 — cùng quy tắc 70 % của 019 NFR-10 / 022 NFR-9)
+- Q: Bố cục S32? → A: Hai khu vực "Sân chùa" và "Chánh điện", đổi qua cửa chánh điện với khung cảnh tối dần ≤ 1 giây (như V26-62 đổi khu vực của Khách sạn); góc nhìn tự động như S31; bảng dưới chứa dòng hướng dẫn và các nút (REQ-4) (source: assumption — product-analyst, V26-66 — "khung viên chùa bên ngoài, khi vào trong là chánh điện")
+- Q: Khi nào dùng được "Lạy Phật", "Cầu nguyện", "Cúng dường"? → A: Chỉ khi nhân vật quỳ trên bồ đoàn (bản 2D: luôn dùng được); "Lạy Phật" = 3 lạy, không lưu (AC-6.1, AC-6.2, AC-6.5) (source: assumption — product-analyst, V26-66 — "ngồi vào lạy phật và cầu nguyện"; 3 lạy là nghi thức thường gặp)
+- Q: Tôn trọng tượng Phật? → A: Tượng, tòa sen, bàn thờ, hòm công đức là vật cản không chọn được; trong chánh điện nhân vật chỉ đi, đứng, quỳ, chắp tay, lạy (AC-5.2, AC-5.3, NFR-11) (source: assumption — product-analyst, V26-66 — tránh hình ảnh phản cảm với người theo đạo Phật)
+- Q: Báo HV rằng GV đọc được thế nào? → A: Một dòng luôn nhìn thấy trên hộp "Cầu nguyện" mỗi lần mở: "Giáo viên của bạn đọc được lời cầu nguyện này. Học viên khác không đọc được." (AC-7.1) (source: assumption — product-analyst, V26-66 — yêu cầu của orchestrator; mỗi lần chứ không chỉ lần đầu vì nội dung nhạy cảm)
+- Q: Có xác nhận trước khi trừ xu? → A: Có, hộp "Xác nhận cúng dường" ghi rõ không hoàn lại (AC-9.4) (source: assumption — product-analyst, V26-66 — như hộp xác nhận mua số của 021 AC-7.1; xu là tài sản của HV)
+- Q: Đóng hộp khi đang viết? → A: Hỏi "Bỏ lời cầu nguyện đang viết?"; không lưu bản nháp (AC-7.4, AC-1.5) (source: assumption — product-analyst, V26-66 — tránh mất chữ vì chạm nhầm, không thêm dữ liệu nháp)
+- Q: Sửa lời cầu nguyện đã gửi? → A: Không ai sửa được (AC-8.3); việc HV tự xóa là Q-5 (source: assumption — product-analyst, V26-66 — GV thấy đúng điều HV đã gửi)
+- Q: T29 nằm đâu? → A: Một mục "Lời cầu nguyện" trong thanh điều hướng của Kho tự học (sau "Giá Cửa hàng" T28), thanh bên giữ "Kho tự học" (AC-12.1) (source: assumption — product-analyst, V26-66 — mọi thứ GV quản lý của khu Tự học / Giải trí đã nằm ở Kho tự học; không thêm mục vào thanh bên chính)
+- Q: T29 hiển thị thế nào? → A: Mới nhất trước, 20 dòng / trang, ba cột "Thời gian", "Học viên", "Lời cầu nguyện" (đầy đủ, văn bản thuần), "Tổng: {n} lời cầu nguyện"; lời mới hiện ở lần tải kế tiếp, không cập nhật trực tiếp (REQ-12) (source: assumption — product-analyst, V26-66 — bảng phân trang chuẩn của dự án; không cần thời gian thực)
+- Q: HV bị khóa / bị xóa? → A: Khóa → lời cầu nguyện vẫn hiện cho GV, xu giữ nguyên; xóa → biến mất ngay, xóa hẳn trong 24 giờ (AC-14.5, AC-14.6) (source: assumption — product-analyst, V26-66 — như dữ liệu Tự học khác, V14-5, 001 AC-20.6)
+- Q: Xu cúng dường có tính vào giới hạn 300 xu / ngày? → A: Không; cúng dường không cho xu nào (AC-10.6) (source: assumption — product-analyst, V26-66 — giới hạn 300 là giới hạn kiếm xu của trò chạy)
+- Q: Trò chuyện trong chùa? → A: Không có (AC-11.3) (source: assumption — product-analyst, V26-66 — chùa là nơi yên tĩnh; tránh thêm bề mặt kiểm duyệt)
+- Q: Bản 2D, bàn phím, giảm chuyển động? → A: Như 017 / 019 / 022: bản 2D có đủ "Lạy Phật", "Cầu nguyện", "Cúng dường"; mọi thao tác có nút tương đương; giảm chuyển động thì không hoạt ảnh (REQ-15) (source: assumption — product-analyst, V26-66 — quy tắc chung của các màn hình 3D)
