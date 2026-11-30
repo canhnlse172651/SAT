@@ -2,12 +2,13 @@
 id: 024
 slug: temple-prayers-and-offerings
 title: Temple prayers and offerings
-status: tasked
+status: clarified
 branch: feat/024-temple-prayers-and-offerings
 created: 2026-11-30
 updated: 2026-11-30
-approved_by: canh
-approved_at: 2026-11-30
+approved_by:
+approved_at:
+reopened_reason: V26-67: temple moved to west outskirts, larger, paifang gate, bamboo, new hall look
 ---
 
 # Temple prayers and offerings (Chùa — cầu nguyện và cúng dường)
@@ -40,9 +41,12 @@ cho user đến chùa cầu nguyện, và cúng dường , render UI ngôi chùa
 input để nhập lời cầu nguyện và submit , có nút mở chế độ cúng dường , user cho đi số xu của mình để cúng dường , và các
 lời cầu nguyện của các user sẽ được admin thấy hết và quản lí bằng 1 table».
 
-Module 024 định nghĩa **Chùa**: một công trình mới **#17 "Chùa"** kiểu chùa Phật giáo Trung Hoa ở ngoại ô của S26, tới
-bằng một lối đi rẽ từ "Đường ra ngoại ô". Chạm vào chùa thì nhân vật của HV đi tới cổng rồi mở màn hình mới **S32** toàn
-cửa sổ: **sân chùa** 3D (cổng, lư hương, gác chuông, gác trống, cây, đèn đá) → bước vào **chánh điện** 大雄宝殿 có **tượng
+Module 024 định nghĩa **Chùa**: một công trình mới **#17 "Chùa"** kiểu chùa Phật giáo Trung Hoa ở **vùng "Ngoại ô phía
+tây"** của S26 — vùng riêng bên kia dải rừng phía tây, không chung với "Sân bay" / "Ga tàu" —, tới bằng **"Đường lên
+chùa"** xuyên qua dải rừng đó (Sửa 2026-11-30, V26-67; trước đó: ở vùng ngoại ô phía nam của 022, lối rẽ từ "Đường ra
+ngoại ô"). Chạm vào chùa thì nhân vật của HV đi tới cổng rồi mở màn hình mới **S32** toàn
+cửa sổ: **sân chùa** 3D (cổng bài lâu 牌楼 ba gian, khóm tre hai bên sân, lư hương, đèn đá, mặt tiền chánh điện trên nền đá
+hai cấp) → bước vào **chánh điện** 大雄宝殿 có **tượng
 Phật** trên tòa sen, bàn thờ, hòm công đức và các hàng **bồ đoàn** (蒲团, thảm tròn). HV cho nhân vật **ngồi vào một bồ
 đoàn**, **lạy Phật**, mở hộp **"Cầu nguyện"** để viết và gửi lời cầu nguyện, hoặc mở chế độ **"Cúng dường"** để cho đi một
 số xu của mình — trừ khỏi ví 017 đúng một lần, không bao giờ âm, ghi trong "Lịch sử xu". Ở phía giáo viên (GV — "admin"
@@ -55,6 +59,14 @@ nguyện" luôn báo cho HV biết trước khi gửi. Học viên khác không 
 Chánh điện **dùng chung theo thời gian thực** như thành phố trực tuyến 020: HV cùng workspace thấy nhân vật và Họ tên của
 nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện trong chùa. Trên T29 GV tìm, lọc theo HV và khoảng ngày,
 đánh dấu "Đã đọc" / "Chưa đọc" (chủ dự án chọn các phương án đề xuất, 2026-11-30 — §12).
+
+**Thay đổi V26-67 (chủ dự án, 2026-11-30):** chùa rời vùng ngoại ô của "Sân bay" / "Ga tàu" sang vùng **"Ngoại ô phía
+tây"** riêng; khuôn viên **lớn gấp khoảng hai lần** mỗi chiều (rộng 22 – 26 m, sâu 14 – 18 m bản đồ) và chánh điện là tòa
+nhà lớn nhất, cao nhất của mọi vùng ngoại ô; **cổng là cổng bài lâu 牌楼** ba gian (4 cột đỏ, mái giữa cao, hai mái bên
+thấp, biển chữ 福); **khóm tre** hai bên sân trước; **chánh điện** trên nền đá hai cấp với lan can gỗ đỏ, bậc đá đôi lan
+can đá trắng, mái hai tầng 重檐歇山顶 ngói ống xám đậm, cửa sổ tròn và cửa tròn đỏ đinh vàng — vẽ lại cả trên bản đồ S26 và
+ở sân chùa S32 (REQ-2, REQ-3, REQ-4, §7). Bảo tháp, gác chuông và gác trống bỏ khỏi chùa. Chánh điện bên trong, lời cầu
+nguyện, cúng dường, chánh điện dùng chung, T29 và riêng tư không đổi.
 
 ## 2. Goals & Success Metrics
 
@@ -79,8 +91,9 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 - **Hệ thống** — hiển thị chùa trên S26 và S32, ghi nhận lời cầu nguyện, trừ xu cúng dường trên ví của 017, hiển thị lời
   cầu nguyện cho GV.
 - **Module 017** — sở hữu ví xu, giao dịch, "Lịch sử xu"; 024 thêm một loại giao dịch trừ xu (REQ-10).
-- **Module 019 / 022** — sở hữu S26, ngoại ô, mặt đi được, menu "Chỉ đường"; 024 thêm công trình #17, lối lên chùa và dòng
-  menu #10 (REQ-2, REQ-3; tác động ghi ở §10).
+- **Module 019 / 022** — sở hữu S26, ngoại ô của "Sân bay" / "Ga tàu", mặt đi được, menu "Chỉ đường"; 024 thêm vùng
+  "Ngoại ô phía tây" (dải rừng ngăn phía tây, "Đường lên chùa"), công trình #17 và dòng menu #10 (REQ-2, REQ-3; tác động
+  ghi ở §10; Sửa 2026-11-30, V26-67 — trước đó: công trình #17 ở vùng ngoại ô của 022).
 - **Module 020** — thành phố trực tuyến trên S26; HV rời S26 để vào S32 thì rời thành phố theo 020 AC-1.4; trong chùa HV cùng
   workspace thấy nhau theo thời gian thực theo cùng cách (REQ-11), không có trò chuyện.
 
@@ -89,9 +102,10 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 - US-1 (P1): Là HV, tôi muốn tìm ngôi chùa ở ngoại ô trên bản đồ, đi bộ tới, dạo sân chùa rồi vào chánh điện, để trải
   nghiệm một ngôi chùa Trung Hoa.
   - Why this priority: là lối vào và khung cảnh của toàn bộ tính năng.
-  - Independent test: 09:00 ngày 01/12/2026, HV Trần Minh Anh mở S26 → chạm công trình "Chùa" ở ngoại ô → nhân vật đi theo
-    "Đường ra ngoại ô" rồi "Đường lên chùa" tới cổng trong 10 – 18 giây → S32 mở ở "Sân chùa", nhân vật đứng ngay trong
-    cổng, thấy lư hương, gác chuông, gác trống → "Vào chánh điện" → nhân vật đi tới cửa chánh điện, màn hình tối dần rồi
+  - Independent test: 09:00 ngày 01/12/2026, HV Trần Minh Anh mở S26 → chạm công trình "Chùa" ở vùng "Ngoại ô phía tây" →
+    nhân vật đi theo "Đường lên chùa" xuyên qua dải rừng phía tây tới cổng bài lâu trong 10 – 18 giây → S32 mở ở "Sân
+    chùa", nhân vật đứng ngay trong cổng, thấy hai khóm tre hai bên sân, lư hương và mặt tiền chánh điện trên nền đá →
+    "Vào chánh điện" (Sửa 2026-11-30, V26-67; trước đó: theo "Đường ra ngoại ô", thấy gác chuông, gác trống) → nhân vật đi tới cửa chánh điện, màn hình tối dần rồi
     hiện "Chánh điện" với tượng Phật trên tòa sen và các hàng bồ đoàn → "Quay lại" → S26, nhân vật đứng trước cổng chùa.
 - US-2 (P1): Là HV, tôi muốn ngồi vào một bồ đoàn, lạy Phật và gửi lời cầu nguyện của mình, biết trước ai đọc được nó.
   - Why this priority: là lõi của yêu cầu ("ngồi vào lạy phật và cầu nguyện", "popup input … submit").
@@ -147,27 +161,28 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 
 ### REQ-2: The temple on the city map — Công trình "Chùa" ở ngoại ô (S26)
 
-<!-- Story: US-1 · Priority: P1 · Screens: S26, S32 -->
+<!-- Story: US-1 · Priority: P1 · Screens: S26, S32 · Sửa 2026-11-30 (V26-67): AC-2.1, AC-2.2, AC-2.4 — chùa ở vùng "Ngoại ô phía tây" riêng, tới bằng "Đường lên chùa" xuyên dải rừng phía tây, khuôn viên lớn gấp khoảng hai lần, cổng bài lâu, khóm tre, chánh điện mới; thêm AC-2.7 (kéo, phóng to, góc nhìn trên bản đồ mở rộng) -->
 
-- AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị ở vùng ngoại ô (022 §7 "Ngoại ô") đúng một công trình #17 "Chùa" — trên khu đất riêng không chồng lên khu "Sân bay" hay "Ga tàu", điểm trước cửa cách điểm trước cửa của "Sân bay" và của "Ga tàu" mỗi nơi ít nhất 12 mét bản đồ, ở cùng vị trí cho mọi HV và mọi workspace — với đủ mọi đặc điểm tối thiểu của bảng "Diện mạo chùa trên bản đồ" (§7) và tên "Chùa" lơ lửng ngay phía trên, không chồng lên tên lơ lửng nào khác theo 019 AC-4.6.
-- AC-2.2: THE SYSTEM SHALL nối điểm trước cửa của "Chùa" với "Đường ra ngoại ô" (022 §7) bằng một lối đi lát đá "Đường lên chùa" thuộc mặt đi được, tính là vật cản tường chùa, cổng (trừ điểm trước cửa), các tòa nhà, bảo tháp, cây, đèn đá và lư hương của công trình, và cho nhân vật đi ở tốc độ của 019 AC-12.7 theo lộ trình không dài quá 1,2 lần lộ trình ngắn nhất, sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của "Chùa" mất từ 10 đến 18 giây.
+- AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị ở phía tây của thị trấn, bên kia một dải rừng ngăn phía tây, vùng "Ngoại ô phía tây" của §7 — tách khỏi vùng ngoại ô có "Sân bay" và "Ga tàu" (022 §7 "Ngoại ô") và không có công trình nào khác — với đúng một công trình #17 "Chùa" ở cùng vị trí cho mọi HV và mọi workspace, khuôn viên rộng 22 – 26 mét bản đồ và sâu 14 – 18 mét bản đồ, điểm trước cửa cách điểm trước cửa của "Sân bay" và của "Ga tàu" mỗi nơi ít nhất 30 mét bản đồ, với đủ mọi đặc điểm tối thiểu của bảng "Diện mạo chùa trên bản đồ" (§7) và tên "Chùa" lơ lửng ngay phía trên, không chồng lên tên lơ lửng nào khác theo 019 AC-4.6 (Sửa 2026-11-30, V26-67; trước đó: ở vùng ngoại ô của 022 trên khu đất riêng cạnh "Sân bay" và "Ga tàu", điểm trước cửa cách mỗi nơi ít nhất 12 mét bản đồ).
+- AC-2.2: THE SYSTEM SHALL nối thị trấn với điểm trước cửa của "Chùa" bằng đúng một lối đi lát đá "Đường lên chùa" — bắt đầu từ đầu phía tây của một con phố của thị trấn hoặc từ bãi cỏ phía tây của thị trấn và xuyên qua dải rừng ngăn phía tây —, tính vào mặt đi được "Đường lên chùa" và bãi cỏ của vùng "Ngoại ô phía tây", tính là vật cản dải rừng ngăn phía tây (trừ "Đường lên chùa"), tường chùa, cổng (trừ điểm trước cửa), chánh điện cùng nền và lan can, khóm tre, cây, đèn đá và lư hương của công trình, và cho nhân vật đi ở tốc độ của 019 AC-12.7 theo lộ trình không dài quá 1,2 lần lộ trình ngắn nhất, sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của "Chùa" mất từ 10 đến 18 giây (Sửa 2026-11-30, V26-67; trước đó: lối đi rẽ từ "Đường ra ngoại ô" của 022, vật cản gồm cả các tòa nhà khác và bảo tháp).
 - AC-2.3: WHEN HV chạm hoặc nhấp công trình "Chùa" hay một phần ghi ở cột "Phần chọn được" của bảng "Diện mạo chùa trên bản đồ" (§7) mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của "Chùa", làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở S32 ngay, không qua màn hình đang tải hay sảnh chờ.
-- AC-2.4: THE SYSTEM SHALL có "Chùa" là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình đã có, với mô tả ngắn "Lạy Phật, cầu nguyện và cúng dường ở ngôi chùa ngoại ô." và hình 2D của chùa cho thấy ít nhất 2 đặc điểm tối thiểu của bảng "Diện mạo chùa trên bản đồ" (§7), trong đó chọn mục hay thẻ đó mở S32 ngay mà không cần nhân vật đi tới.
+- AC-2.4: THE SYSTEM SHALL có "Chùa" là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình đã có, với mô tả ngắn "Lạy Phật, cầu nguyện và cúng dường ở ngôi chùa ngoại ô." và hình 2D của chùa cho thấy ít nhất cổng bài lâu (#2) và mái hai tầng của chánh điện (#5) của bảng "Diện mạo chùa trên bản đồ" (§7), trong đó chọn mục hay thẻ đó mở S32 ngay mà không cần nhân vật đi tới (Sửa 2026-11-30, V26-67; trước đó: hình 2D cho thấy ít nhất 2 đặc điểm tối thiểu bất kỳ).
 - AC-2.5: WHEN S26 mở do HV quay lại từ S32 (AC-1.5) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của "Chùa", quay lưng về phía cổng, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S32 được mở từ đó.
 - AC-2.6: WHILE thiết bị yêu cầu giảm chuyển động (019 AC-11.5) hoặc S26 đã dừng chuyển động liên tục (019 AC-11.6) THE SYSTEM SHALL hiển thị đứng yên mọi chi tiết ghi ở cột "Chuyển động trang trí" của bảng "Diện mạo chùa trên bản đồ" (§7) và giữ mọi chức năng của S26.
+- AC-2.7: THE SYSTEM SHALL áp dụng các quy tắc kéo, phóng to và góc nhìn của 019 cho toàn bộ bản đồ gồm cả vùng "Ngoại ô phía tây" — kéo tới khi bất kỳ điểm nào bên trong mép bìa rừng, kể cả hai vùng ngoại ô, tới giữa cửa sổ (019 AC-5.1); mức nhỏ nhất (0 %) giữ toàn bộ bản đồ đã mở rộng cùng một dải bìa rừng ở mỗi phía trọn trong cửa sổ; góc nhìn đi theo nhân vật trên cả "Đường lên chùa" (019 AC-13.1) —, hiển thị dải bìa rừng bao quanh toàn bộ bản đồ đã mở rộng ở cả bốn phía, và giữ góc nhìn ban đầu của 019 (mức 50 %, nhân vật ở giữa cửa sổ) (thêm 2026-11-30, V26-67).
 
 ### REQ-3: "Chỉ đường" row "Chùa" — Dòng "Chùa" của menu "Chỉ đường" (S26)
 
-<!-- Story: US-6 · Priority: P2 · Screens: S26 -->
+<!-- Story: US-6 · Priority: P2 · Screens: S26 · Sửa 2026-11-30 (V26-67): AC-3.1 — biểu tượng là cổng bài lâu và mái hai tầng của chánh điện; dòng "Chùa" đi tới điểm trước cửa mới ở vùng "Ngoại ô phía tây" (AC-2.1) -->
 
-- AC-3.1: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 10 dòng — 9 dòng đã có theo đúng thứ tự hiện hành (019, 021, 022), rồi dòng thứ 10 có tên ngắn "Chùa" và biểu tượng 3D vẽ từ bản đồ cho thấy cổng chùa cùng mái chánh điện theo đúng quy tắc của 019 AC-14.7 và AC-14.8 — và chứa đủ 10 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 680 – 1080 px.
+- AC-3.1: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 10 dòng — 9 dòng đã có theo đúng thứ tự hiện hành (019, 021, 022), rồi dòng thứ 10 có tên ngắn "Chùa" và biểu tượng 3D vẽ từ bản đồ cho thấy cổng bài lâu ba gian cùng mái hai tầng của chánh điện theo đúng quy tắc của 019 AC-14.7 và AC-14.8 — và chứa đủ 10 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 680 – 1080 px (Sửa 2026-11-30, V26-67; trước đó: biểu tượng cổng chùa cùng mái chánh điện).
 - AC-3.2: WHEN HV chọn dòng "Chùa" trong menu "Chỉ đường" THE SYSTEM SHALL đóng menu, đặt dấu đích tại điểm trước cửa của "Chùa", làm nổi bật công trình trong lúc nhân vật đi tới như điểm đến loại công trình "Cửa hàng" của 019 AC-15.1, và khi tới nơi dừng nhân vật, quay nhân vật về phía cổng mà không mở S32 (019 AC-15.3).
 - AC-3.3: IF cửa sổ cao dưới 680 px THEN THE SYSTEM SHALL cho cuộn 10 dòng bên trong menu theo 019 AC-14.9 mà không hiển thị thanh cuộn, với ít nhất 5 dòng trọn vẹn nhìn thấy cùng lúc ở cửa sổ cao 360 px.
 - AC-3.4: THE SYSTEM SHALL cho dòng "Chùa" dùng được bằng bàn phím và trình đọc màn hình như mọi dòng của menu (019 AC-14.4), với tên đọc được là "Chùa" và vị trí của dòng trong menu 10 dòng.
 
 ### REQ-4: The temple courtyard — Sân chùa (S32)
 
-<!-- Story: US-1 · Priority: P1 · Screens: S32 -->
+<!-- Story: US-1 · Priority: P1 · Screens: S32 · Sửa 2026-11-30 (V26-67): bảng "Sân chùa" (§7) vẽ lại — cổng bài lâu nhìn từ trong, khóm tre hai bên sân, mặt tiền chánh điện giống trên bản đồ, bỏ gác chuông / gác trống; thêm AC-4.7 (độ sắc nét) -->
 
 - AC-4.1: WHEN S32 mở THE SYSTEM SHALL hiển thị khu vực "Sân chùa" ở dạng 3D với đủ mọi đặc điểm tối thiểu của bảng "Sân chùa" (§7), giống nhau cho mọi HV và mọi workspace, với nhân vật chibi của HV (011, như đang mặc) đứng ngay phía trong cổng, quay mặt về phía chánh điện.
 - AC-4.2: WHEN HV chạm hoặc nhấp (không kéo quá 10 px) một điểm của mặt đi được trong khu vực đang hiển thị THE SYSTEM SHALL đặt dấu đích tại điểm đó và cho nhân vật đi tới theo lộ trình vòng qua mọi vật cản của bảng §7 tương ứng, còn khi điểm chạm thuộc vật cản thì đặt dấu đích tại điểm của mặt đi được gần điểm đó nhất như 019 AC-12.5.
@@ -175,6 +190,7 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 - AC-4.4: WHEN HV đang ở "Chánh điện" chọn nút "Ra sân chùa" hoặc chạm cửa chánh điện THE SYSTEM SHALL cho nhân vật đi tới cửa (đứng dậy trước nếu đang ngồi), làm tối dần khung cảnh trong ≤ 1 giây và hiển thị "Sân chùa" với nhân vật đứng trước cửa chánh điện, quay mặt về phía cổng.
 - AC-4.5: WHILE nhân vật của HV ở "Sân chùa" THE SYSTEM SHALL hiển thị ở bảng dưới dòng "Vào chánh điện để lạy Phật, cầu nguyện và cúng dường." và nút "Vào chánh điện".
 - AC-4.6: THE SYSTEM SHALL tự đặt góc nhìn của S32 đi theo nhân vật mà HV không cần kéo — từ chiều rộng 1024 px thấy trọn khu vực đang hiển thị, hẹp hơn thì mỗi mét bản đồ ≥ 40 px và nhân vật luôn nằm trọn trong phần khung cảnh không bị bảng dưới che.
+- AC-4.7: THE SYSTEM SHALL vẽ khung cảnh 3D của S32 chi tiết và sắc nét như S26 (019) — độ phân giải theo tỉ lệ điểm ảnh của thiết bị tới tối đa 2, cạnh được khử răng cưa, bóng đổ mềm —, với cổng bài lâu và mặt tiền chánh điện ở "Sân chùa" giống cổng (#2) và chánh điện (#5) của bảng "Diện mạo chùa trên bản đồ" (§7), mọi hình khối dựng bằng chương trình (0 tệp mô hình 3D tải từ ngoài) và trong ngưỡng tải, khung hình của NFR-1 và NFR-2 (thêm 2026-11-30, V26-67).
 
 ### REQ-5: The main hall — Chánh điện, tượng Phật và bồ đoàn (S32)
 
@@ -288,18 +304,18 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 
 ### REQ-15: Fallbacks and accessibility — Bản 2D, bàn phím, trình đọc màn hình và giảm chuyển động (S32)
 
-<!-- Story: US-8 · Priority: P2 · Screens: S32 -->
+<!-- Story: US-8 · Priority: P2 · Screens: S32 · Sửa 2026-11-30 (V26-67): AC-15.1 thêm hình 2D bên ngoài (cổng bài lâu, mái hai tầng), AC-15.4 thêm khóm tre -->
 
-- AC-15.1: IF thiết bị không hiển thị được hình 3D, hoặc khung cảnh 3D của S32 không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị bản 2D của S32 — nút "Quay lại", tiêu đề, nút "Lời cầu nguyện của tôi", một hình 2D của chánh điện cho thấy tượng Phật, bàn thờ và các bồ đoàn, dòng "Thiết bị của bạn không hiển thị được hình 3D. Bạn vẫn dùng được đầy đủ." và ba nút "Lạy Phật", "Cầu nguyện", "Cúng dường" dùng được ngay không cần chọn bồ đoàn — trong đó "Lạy Phật" hiển thị "Bạn đã lạy Phật."
+- AC-15.1: IF thiết bị không hiển thị được hình 3D, hoặc khung cảnh 3D của S32 không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị bản 2D của S32 — nút "Quay lại", tiêu đề, nút "Lời cầu nguyện của tôi", một hình 2D của chùa nhìn từ ngoài cho thấy cổng bài lâu và mái hai tầng của chánh điện (thêm 2026-11-30, V26-67), một hình 2D của chánh điện cho thấy tượng Phật, bàn thờ và các bồ đoàn, dòng "Thiết bị của bạn không hiển thị được hình 3D. Bạn vẫn dùng được đầy đủ." và ba nút "Lạy Phật", "Cầu nguyện", "Cúng dường" dùng được ngay không cần chọn bồ đoàn — trong đó "Lạy Phật" hiển thị "Bạn đã lạy Phật."
 - AC-15.2: THE SYSTEM SHALL cho dùng toàn bộ S32 bằng bàn phím — Tab đi qua "Quay lại" và các nút của bảng dưới theo thứ tự hiển thị; "Vào chánh điện", "Ra sân chùa", "Ngồi vào bồ đoàn" và "Đứng dậy" làm nhân vật đi / ngồi / đứng như khi chạm — và thông báo cho trình đọc màn hình mỗi lần đổi khu vực ("Bạn đang ở {tên khu vực}."), lần ngồi xuống ("Bạn đã ngồi vào bồ đoàn."), lần lạy xong và mỗi thông báo của REQ-6 – REQ-10.
 - AC-15.3: WHEN hộp "Cầu nguyện", "Bỏ lời cầu nguyện đang viết?", bảng "Cúng dường", hộp "Xác nhận cúng dường" hoặc bảng "Lời cầu nguyện của tôi" mở THE SYSTEM SHALL đặt tiêu điểm vào tiêu đề hộp (với hộp "Cầu nguyện": vào ô "Lời cầu nguyện của bạn"), giữ tiêu điểm trong hộp cho tới khi hộp đóng, cho phím Esc làm như nút "Hủy", "Tiếp tục viết" hoặc "Đóng" của hộp, và khi hộp đóng đưa tiêu điểm về nút đã mở hộp.
-- AC-15.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S32 không có chuyển động liên tục hay hoạt ảnh — nhân vật đặt ngay tại điểm đích hoặc trên bồ đoàn, đổi khu vực tức thì không làm tối dần, không có hoạt ảnh lạy (thay bằng dòng "Bạn đã lạy Phật."), khói hương, đèn lồng và cây đứng yên — với mọi chức năng vẫn dùng được.
+- AC-15.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị S32 không có chuyển động liên tục hay hoạt ảnh — nhân vật đặt ngay tại điểm đích hoặc trên bồ đoàn, đổi khu vực tức thì không làm tối dần, không có hoạt ảnh lạy (thay bằng dòng "Bạn đã lạy Phật."), khói hương, đèn lồng, cây và khóm tre đứng yên (Sửa 2026-11-30, V26-67: thêm khóm tre) — với mọi chức năng vẫn dùng được.
 - AC-15.5: IF khung cảnh 3D của S32 chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động trang trí liên tục như AC-15.4 cho tới khi HV rời S32, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
 
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: S32 hiển thị đầy đủ "Sân chùa" 3D p95 ≤ 3 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px và bắt đầu hiển thị p95 ≤ 1 giây sau khi nhân vật tới cửa "Chùa" hoặc sau khi chọn mục / thẻ "Chùa"; lần mở S32 đầu tiên tải thêm ≤ 500 KB dữ liệu sau nén ngoài phần S26 đã tải, dùng 0 tệp mô hình 3D tải từ bên ngoài (mọi hình khối dựng bằng chương trình như 019 §7); chuyển giữa "Sân chùa" và "Chánh điện" hoàn tất p95 ≤ 1,5 giây.
-- NFR-2: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, S32 đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây đi lại ở sân chùa và chánh điện; S26 có thêm công trình "Chùa" và "Đường lên chùa" vẫn đạt 019 NFR-2 và 022 NFR-16 và tải thêm ≤ 150 KB dữ liệu sau nén; nhân vật bắt đầu đi p95 ≤ 150 ms sau khi chạm.
+- NFR-2: Performance: trên thiết bị tham chiếu của 017 / 019 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành) và trên iPhone với Safari iOS 17 trở lên, S32 đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây đi lại ở sân chùa và chánh điện; S26 có thêm vùng "Ngoại ô phía tây" (dải rừng ngăn phía tây, "Đường lên chùa", công trình "Chùa" với khóm tre — V26-67) vẫn đạt 019 NFR-2 và 022 NFR-16 và tải thêm ≤ 150 KB dữ liệu sau nén; nhân vật bắt đầu đi p95 ≤ 150 ms sau khi chạm.
 - NFR-3: Performance: với 1.000 HV mở S32 đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Gửi lời cầu nguyện" tới khi hiển thị "Lời cầu nguyện của bạn đã được gửi." p95 ≤ 1 giây, từ lúc chọn "Xác nhận" cúng dường tới khi hiển thị "Bạn đã cúng dường {a} xu…" và số dư mới p95 ≤ 1 giây, và mọi hộp, bảng mở p95 ≤ 100 ms sau khi chọn nút.
 - NFR-4: Performance: với một workspace có 50.000 lời cầu nguyện (10% dài 500 ký tự), T29 hiển thị trang đầu p95 ≤ 2 giây, chuyển trang p95 ≤ 1 giây, áp dụng tìm kiếm hay bộ lọc p95 ≤ 1 giây và cập nhật "Chưa đọc: {u}" sau "Đánh dấu đã đọc" p95 ≤ 500 ms ở chiều rộng 1280 px.
 - NFR-5: Reliability: trong kiểm thử 50 yêu cầu đồng thời của một HV gồm cúng dường, mua món (017), đặt cược (018), mua số (021) và nhận thưởng nhiệm vụ (023), số dư không bao giờ âm và số dư sau cùng đúng bằng số dư trước cộng các khoản được cộng trừ các khoản bị trừ đã được ghi nhận; trong 1.000 lần cúng dường có gửi lại yêu cầu, 0 lần trừ xu hai lần; trong 1.000 lần gửi lời cầu nguyện có gửi lại yêu cầu, 0 lời cầu nguyện bị ghi hai lần và 0 lời cầu nguyện đã báo "đã được gửi" bị thiếu trên T29.
@@ -313,11 +329,21 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 
 ## 7. Key Entities
 
-- **Chùa (công trình #17 trên S26)** — một công trình của bản đồ 019 ở vùng ngoại ô (022 §7), cùng vị trí cho mọi HV và
-  workspace; có điểm trước cửa (trước gian giữa của cổng), tên lơ lửng "Chùa", mục trong danh sách tương đương và thẻ 2D,
-  dòng "Chùa" (#10) của menu "Chỉ đường"; khi chọn: mở S32 ngay (AC-2.3, AC-2.4). Nối với "Đường ra ngoại ô" bằng **"Đường
-  lên chùa"** (AC-2.2). Gợi ý vị trí (không phải tiêu chí): bên kia "Đường ra ngoại ô" so với "Sân bay" / "Ga tàu", trên một
-  gò thấp có rừng thông phía sau.
+- **Chùa (công trình #17 trên S26)** — một công trình của bản đồ 019 ở vùng **"Ngoại ô phía tây"** (dưới), cùng vị trí cho
+  mọi HV và workspace; khuôn viên rộng 22 – 26 m × sâu 14 – 18 m bản đồ, cổng quay ra "Đường lên chùa"; có điểm trước cửa
+  (trước gian giữa của cổng bài lâu, cách điểm trước cửa của "Sân bay" và "Ga tàu" ≥ 30 m), tên lơ lửng "Chùa", mục trong
+  danh sách tương đương và thẻ 2D, dòng "Chùa" (#10) của menu "Chỉ đường"; khi chọn: mở S32 ngay (AC-2.1, AC-2.3, AC-2.4).
+  Nối với thị trấn bằng **"Đường lên chùa"** (AC-2.2). (Sửa 2026-11-30, V26-67; trước đó: ở vùng ngoại ô của 022, nối với
+  "Đường ra ngoại ô", khuôn viên nhỏ hơn khoảng một nửa mỗi chiều.)
+- **Ngoại ô phía tây** (V26-67 — AC-2.1, AC-2.2, AC-2.7) — vùng đất ở phía tây của thị trấn, bên ngoài dải bìa rừng cũ phía
+  tây, tách khỏi vùng ngoại ô của "Sân bay" / "Ga tàu" (022 §7 "Ngoại ô"). Giữa thị trấn và vùng này là **dải rừng ngăn
+  phía tây** (rừng cây rậm như bìa rừng, vật cản) mà chỉ **"Đường lên chùa"** cắt qua: một lối đi lát đá, bắt đầu ở đầu
+  phía tây của một con phố của thị trấn hoặc ở bãi cỏ phía tây, kết thúc ở điểm trước cửa của "Chùa"; tre có thể mọc dọc
+  vài mét cuối của lối đi. Trong vùng chỉ có "Chùa" — không công trình, điểm đến hay vật trang trí chọn được nào khác. Mặt
+  đi được: "Đường lên chùa", bãi cỏ của vùng; vật cản: dải rừng ngăn (trừ lối đi), mọi phần của chùa, tre và cây. Bìa rừng
+  bao quanh toàn bộ bản đồ đã mở rộng ở cả bốn phía; mức 0 % thấy trọn cả hai vùng ngoại ô; góc nhìn ban đầu không đổi
+  (AC-2.7). Gợi ý thiết kế (không phải tiêu chí): "Đường lên chùa" nối tiếp đầu tây của con phố đông – tây giữa thị trấn,
+  chùa trên một gò thấp, vài cây thông trên bãi cỏ quanh khuôn viên.
 - **Khu vực của S32** — "Sân chùa" (mở đầu) và "Chánh điện"; nhân vật ở đúng một khu vực mỗi lúc; đổi khu vực qua cửa chánh
   điện (AC-4.3, AC-4.4).
 - **Bồ đoàn** — thảm tròn trong chánh điện, xếp hàng đối diện tượng Phật; trống hoặc có một nhân vật ngồi; nhân vật của một
@@ -337,28 +363,35 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
   kiểm thử; "Phần chọn được": chạm vào như chạm thân công trình (mọi phần là vật cản khi đi); "Chuyển động trang trí": đứng
   yên khi giảm chuyển động hay khung hình thấp; "Gợi ý thiết kế" không phải tiêu chí. Dựng bằng hình khối như 019 §7, không
   tải mô hình 3D từ ngoài (NFR-1, NFR-2). Chữ Hán trên biển chỉ để trang trí (không có pinyin, không được đọc riêng).
+  **Sửa 2026-11-30 (V26-67)** theo hai hình tham khảo của chủ dự án (không lưu trong kho mã, mô tả bằng lời ở #2 và #5):
+  bảng vẽ lại toàn bộ; bỏ khỏi bảng cũ — bảo tháp ≥ 5 tầng mái (cũ #5; chánh điện nay là công trình cao nhất), mái ngói lưu
+  ly vàng của chánh điện (cũ #4; nay ngói ống xám đậm), cổng 山门 kiểu cũ với biển 安乐寺 gợi ý (cũ #2; nay cổng bài lâu), ≥ 4
+  cây tùng / bách (cũ #6; nay khóm tre), bậc đá 7 – 9 bậc lên cổng như một đặc điểm riêng (cũ #1; nay nền đá có bậc của
+  cổng ở #2); giữ — tường đỏ son, lư hương, đèn đá, đèn lồng ở cổng.
 
   | # | Đặc điểm tối thiểu | Phần chọn được | Chuyển động trang trí | Gợi ý thiết kế |
   |---|--------------------|----------------|-----------------------|----------------|
-  | 1 | Nền chùa cao hơn bãi cỏ quanh đó, có bậc đá dẫn lên cổng | bậc đá | — | 7 – 9 bậc, lan can đá |
-  | 2 | Cổng chùa (山门) ba gian, mái cong đầu đao vểnh lên, biển ngang có chữ Hán trên gian giữa; gian giữa là cửa của công trình | cổng | — | mái ngói vàng hoặc xám, biển 安乐寺 |
-  | 3 | Tường bao màu đỏ son có mái ngói chạy quanh khuôn viên | tường | — | chân tường xám |
-  | 4 | Chánh điện mái hai tầng (重檐), đầu đao cong vểnh, ngói lưu ly vàng, hàng cột đỏ phía trước — cao nhất khuôn viên trừ bảo tháp | chánh điện | — | rồng / bảo châu trên nóc |
-  | 5 | Một bảo tháp có ít nhất 5 tầng mái | bảo tháp | — | tháp bát giác màu gạch |
-  | 6 | Một lư hương lớn bằng đồng giữa sân, ít nhất 4 cây tùng / bách và ít nhất 2 đèn đá trong khuôn viên | lư hương | khói hương bay lên | — |
+  | 1 | Khuôn viên rộng 22 – 26 m và sâu 14 – 18 m bản đồ, nền cao hơn bãi cỏ quanh đó, bao bởi tường màu đỏ son có mái ngói xám chạy quanh (trừ chỗ cổng) | tường | — | chân tường đá xám |
+  | 2 | Cổng bài lâu (牌楼) ba gian quay ra "Đường lên chùa", đứng trên một nền đá có bậc phía trước: 4 cột đỏ trên chân cột màu vàng; mái gian giữa cao hơn hai mái gian bên thấp hơn; mái ngói xám đậm có viền vàng, đầu đao vểnh lên màu vàng; trang trí rồng vàng trên nóc; xà ngang nhiều màu; một biển viền vàng có chữ 福 ở gian giữa; gian giữa là cửa của công trình | cổng, bậc đá của cổng | — | xà vẽ hoa văn xanh lục / lam / đỏ |
+  | 3 | Sân trước lát đá giữa cổng và chánh điện; mỗi bên sân ít nhất một khóm tre (tổng ≥ 2 khóm), mỗi khóm ≥ 8 cây tre cao thấp khác nhau, có tán lá ở ngọn | khóm tre | tre đung đưa nhẹ | tre có thể mọc thêm dọc vài mét cuối "Đường lên chùa" — tre ngoài khuôn viên không chọn được (chạm = đi tới điểm gần nhất, 019 AC-12.5) |
+  | 4 | Một lư hương lớn bằng đồng giữa sân trước và ít nhất 2 đèn đá trong khuôn viên | lư hương | khói hương bay lên | — |
+  | 5 | Chánh điện ở cuối sân, quay mặt về cổng: đứng trên nền gạch / đá xám hai cấp; lan can gỗ đỏ quanh hiên; phía trước là bậc đá đôi (hai dãy bậc) có lan can đá trắng; mái hai tầng kiểu trùng thiềm hiết sơn (重檐歇山顶) lợp ngói ống xám đậm, đầu đao vểnh mạnh, có vật trang trí ở hai đầu nóc; đầu hồi màu đỏ có phù điêu vàng; cột đỏ; tường gạch xám có cửa sổ tròn; cửa chính tròn màu đỏ đính đinh vàng | chánh điện, nền, bậc đá | — | biển 大雄宝殿 trên cửa |
+  | 6 | Chánh điện là tòa nhà có mặt bằng lớn nhất và cao nhất (tính cả mái) trong mọi vùng ngoại ô (kể cả nhà ga hành khách, đài kiểm soát và nhà ga tàu của 022), và cao hơn cổng | — | — | — |
   | 7 | Ít nhất 2 đèn lồng đỏ treo ở cổng | — | đèn lồng đung đưa nhẹ | — |
 
-- **Bảng "Sân chùa" (S32 — AC-4.1, NFR-11).** Mặt đi được: sân lát đá, bậc thềm tới cửa chánh điện. Vật cản: mọi thứ còn
-  lại.
+- **Bảng "Sân chùa" (S32 — AC-4.1, AC-4.7, NFR-11).** Mặt đi được: sân lát đá, bậc đá đôi và hiên tới cửa chánh điện. Vật
+  cản: mọi thứ còn lại (tre, lư hương, đèn đá, lan can, tường, cổng). **Sửa 2026-11-30 (V26-67):** bảng vẽ lại; bỏ gác chuông
+  钟楼 / gác trống 鼓楼 (cũ #4) và ≥ 4 cây tùng / bách (cũ #5) — thay bằng khóm tre; cổng và chánh điện nay giống bảng "Diện
+  mạo chùa trên bản đồ" #2 / #5.
 
   | # | Đặc điểm tối thiểu | Chuyển động trang trí |
   |---|--------------------|-----------------------|
-  | 1 | Cổng chùa nhìn từ phía trong; nhân vật xuất phát ngay phía trong cổng | — |
+  | 1 | Cổng bài lâu của bảng "Diện mạo chùa trên bản đồ" #2 nhìn từ phía trong (4 cột đỏ, mái giữa cao và hai mái bên thấp, đầu đao vàng, biển viền vàng); nhân vật xuất phát ngay phía trong cổng | — |
   | 2 | Sân lát đá rộng | — |
   | 3 | Lư hương lớn bằng đồng giữa sân, có nén hương cắm | khói hương bay lên |
-  | 4 | Gác chuông 钟楼 bên trái và gác trống 鼓楼 bên phải (nhìn từ cổng về chánh điện), thấy được chuông và trống | — |
-  | 5 | Ít nhất 4 cây tùng / bách và ít nhất 4 đèn đá | cây đung đưa nhẹ |
-  | 6 | Chánh điện ở cuối sân: bậc thềm, hàng cột đỏ, mái hai tầng đầu đao cong, biển ngang 大雄宝殿 trên cửa | — |
+  | 4 | Mỗi bên sân ít nhất một khóm tre (tổng ≥ 2 khóm), mỗi khóm ≥ 8 cây tre cao thấp khác nhau, có tán lá ở ngọn | tre đung đưa nhẹ |
+  | 5 | Ít nhất 4 đèn đá | — |
+  | 6 | Chánh điện ở cuối sân với mặt tiền như bảng "Diện mạo chùa trên bản đồ" #5: nền xám hai cấp, lan can gỗ đỏ, bậc đá đôi có lan can đá trắng, mái hai tầng ngói ống xám đậm đầu đao vểnh mạnh, đầu hồi đỏ có phù điêu vàng, cột đỏ, tường gạch xám có cửa sổ tròn, cửa chính tròn màu đỏ đính đinh vàng, biển ngang 大雄宝殿 trên cửa | — |
 
 - **Bảng "Chánh điện" (S32 — AC-5.1, AC-5.2, NFR-11).** Mặt đi được: sàn giữa các hàng bồ đoàn và khoảng trước cửa. Vật cản:
   tượng, tòa sen, bàn thờ, hòm công đức, cột, bồ đoàn (trừ khi ngồi vào).
@@ -376,8 +409,10 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
   (AC-5.2, AC-5.3). Gợi ý thiết kế: tượng Phật Thích Ca Mâu Ni (释迦牟尼佛) như chánh điện chùa Hán truyền.
 
 - **Dòng "Chùa" của menu "Chỉ đường" (bổ sung bảng "Điểm đến chỉ đường" của 019 §7 — AC-3.1, AC-3.2):** #10; tên ngắn
-  "Chùa"; biểu tượng 3D: cổng chùa cùng mái chánh điện; điểm đích: điểm trước cửa của "Chùa"; loại: công trình — làm nổi bật
-  khi đi tới, tới nơi quay về phía cổng, không mở gì.
+  "Chùa"; biểu tượng 3D: cổng bài lâu ba gian cùng mái hai tầng của chánh điện; điểm đích: điểm trước cửa của "Chùa" ở vùng
+  "Ngoại ô phía tây"; loại: công trình — làm nổi bật khi đi tới, tới nơi quay về phía cổng, không mở gì. Thứ tự trong danh
+  sách tương đương / thẻ 2D không đổi (Sửa 2026-11-30, V26-67; trước đó: cổng chùa cùng mái chánh điện, điểm đích ở vùng
+  ngoại ô của 022).
 
 - **Câu chữ giao diện (nguyên văn; {n}, {a}, {s}, {k}, {t}, {m}, {u} là số; ngày "dd/MM/yyyy", giờ "HH:mm" giờ Việt
   Nam):**
@@ -446,6 +481,15 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 - **Điện thoại cầm ngang (640 × 360):** S32 dùng được, bảng dưới không che nhân vật (AC-4.6); menu "Chỉ đường" cuộn bên trong
   (AC-3.3).
 - **Số dư rất lớn (1.250.000 xu):** hiển thị đủ với dấu chấm, không cuộn ngang (NFR-9).
+- **Chạm "Chùa" khi nhân vật đang ở "Sân bay" / "Ga tàu":** nhân vật đi về thị trấn rồi theo "Đường lên chùa" — có thể lâu
+  hơn 18 giây; ngưỡng 10 – 18 giây chỉ tính từ điểm xuất phát giữa quảng trường (AC-2.2). Hai vùng ngoại ô không nối thẳng
+  với nhau (V26-67).
+- **Chạm dải rừng ngăn phía tây, tre ngoài khuôn viên hay bìa rừng sau chùa:** đặt dấu đích ở điểm đi được gần nhất, không
+  mở S32 (019 AC-12.5); chạm khóm tre trong khuôn viên = chạm công trình (AC-2.3, §7 #3).
+- **Mức phóng to 0 %:** thấy trọn thị trấn, hai vùng ngoại ô và bìa rừng ở mỗi phía (AC-2.7); khung nhìn ban đầu vẫn là mức
+  50 % quanh nhân vật ở quảng trường.
+- **Đang ở sân chùa / chánh điện lúc phiên bản V26-67 được phát hành:** lần mở S26 kế tiếp nhân vật đứng tại điểm trước cửa
+  mới (AC-2.5); không có dữ liệu nào cần chuyển (vị trí trên bản đồ không được lưu).
 - **T29 khi có lời cầu nguyện mới lúc đang xem trang 3:** các dòng đang xem không nhảy; lần chuyển trang sau thứ tự có thể
   dịch một dòng (AC-12.6).
 - **T29: tìm "lan" khớp "Lan", "Lân", "lần":** so khớp không phân biệt hoa thường và dấu (AC-13.1). "Từ ngày" 05/12 >
@@ -467,7 +511,8 @@ nhau, mỗi bồ đoàn một người, 24 bồ đoàn; không có trò chuyện
 - Thưởng xu, huy hiệu hay "phúc" cho việc lạy, cầu nguyện, cúng dường; nhiệm vụ hằng ngày (023) liên quan tới chùa.
 - Trò chuyện trong chùa (AC-11.3); chùa trong "Kênh chung" (020).
 - GV cấu hình chùa (bật / tắt, mức cúng dường, câu chữ); GV vào S32.
-- Nhiều chùa, công trình của tôn giáo khác.
+- Nhiều chùa, công trình của tôn giáo khác; công trình, điểm đến hay dòng "Chỉ đường" nào khác ở vùng "Ngoại ô phía tây";
+  đường nối thẳng giữa hai vùng ngoại ô (V26-67); gác chuông, gác trống, bảo tháp (bỏ ở V26-67).
 - Bản nháp lời cầu nguyện, sửa hay xóa lời đã gửi (AC-8.3); lọc từ cấm cho lời cầu nguyện (AC-8.1).
 - T29: ẩn, xóa, xuất tệp, trả lời; đánh dấu đã đọc hàng loạt; bộ lọc theo trạng thái đọc.
 - GV thấy việc cúng dường; giới hạn cúng dường mỗi ngày; "công đức" hay phần thưởng cho việc cúng dường (AC-10.6, AC-14.2).
@@ -478,7 +523,8 @@ Quyết định của stakeholder được dùng: D1 (workspace riêng của m�
 riêng tư — **024 là ngoại lệ có chủ đích cho lời cầu nguyện**), V19-1 (HV mở màn hình T* → S01), V26-25 / V26-33 (ví xu,
 "Lịch sử xu" của 017), V26-44 – V26-50 (019 — S26, công trình, nhân vật đi bộ, menu "Chỉ đường"), V26-46 (020), V26-53
 (021 — tiền lệ một công trình mới mở màn hình toàn cửa sổ, trừ xu trên ví 017), V26-57 / V26-64 (022 — ngoại ô, "Sân bay"
-#15, "Ga tàu" #16, menu 9 dòng), **V26-66** (2026-11-30: module 024 — yêu cầu của chủ dự án, xem §12).
+#15, "Ga tàu" #16, menu 9 dòng), **V26-66** (2026-11-30: module 024 — yêu cầu của chủ dự án, xem §12), **V26-67**
+(2026-11-30: chùa ra vùng "Ngoại ô phía tây", lớn hơn, cổng bài lâu, khóm tre, chánh điện vẽ lại — xem §12).
 
 Phụ thuộc module:
 
@@ -489,12 +535,16 @@ Phụ thuộc module:
 - **019** — S26 và mọi quy tắc trên đó áp dụng nguyên vẹn cho công trình #17 và dòng menu #10. **Cần sửa ở lần đổi spec 019
   kế tiếp:** bảng "Công trình trên bản đồ" thêm #17; bảng "Điểm đến chỉ đường" thêm #10 và số dòng menu (019 AC-14.2, NFR-10)
   → 10; AC-12.7 (thời gian đi tới công trình xa nhất — chùa và ngoại ô có ngưỡng riêng 10 – 18 giây ở 024 AC-2.2); NFR-4 (tên
-  lơ lửng không chồng, tính cả #17).
-- **022** — ngoại ô, "Đường ra ngoại ô", mặt đi được ở ngoại ô, giới hạn bản đồ. **Cần sửa ở lần đổi spec 022 kế tiếp:**
-  AC-2.6, AC-24.3, AC-24.4, NFR-9 ("9 dòng" → 10; ngưỡng không cuộn từ 640 px → 680 px vì 10 × 44 px cùng lề > 70 % của 640
-  px); §7 "Ngoại ô" thêm khu "Chùa" và "Đường lên chùa"; AC-23.4 (mặt đi được thêm "Đường lên chùa"); NFR-15 / NFR-16 (ngân
-  sách tải và khung hình tính cả chùa — 024 NFR-2). 022 đang ở `draft` / `clarified` (V26-65) nên có thể gộp ngay khi duyệt
-  lại.
+  lơ lửng không chồng, tính cả #17). **Thêm từ V26-67:** §7 bản đồ có thêm vùng "Ngoại ô phía tây" (dải rừng ngăn phía tây,
+  "Đường lên chùa") và giới hạn kéo / mức 0 % tính cả vùng đó (024 AC-2.7); mọi câu chữ của 019 nói chùa ở ngoại ô phía nam
+  sửa theo 024.
+- **022** — ngoại ô của "Sân bay" / "Ga tàu", "Đường ra ngoại ô", bìa rừng và giới hạn bản đồ. **Cần sửa ở lần đổi spec 022
+  kế tiếp:** AC-2.6, AC-24.3, AC-24.4, NFR-9 ("9 dòng" → 10; ngưỡng không cuộn từ 640 px → 680 px vì 10 × 44 px cùng lề > 70
+  % của 640 px); NFR-15 / NFR-16 (ngân sách tải và khung hình tính cả chùa — 024 NFR-2). **Sửa 2026-11-30 (V26-67):** chùa
+  không còn ở vùng ngoại ô của 022 — bỏ các điểm cũ "§7 'Ngoại ô' thêm khu 'Chùa' và 'Đường lên chùa'" và "AC-23.4 thêm
+  'Đường lên chùa'"; thay bằng: AC-23.1 / AC-23.7 (bìa rừng quanh "toàn bộ bản đồ đã mở rộng", mức 0 %) tính cả vùng "Ngoại
+  ô phía tây" của 024; mọi câu chữ của 022 nói chùa ở cạnh "Sân bay" / "Ga tàu" sửa theo 024. 022 đang ở `draft` /
+  `clarified` (V26-65) nên có thể gộp ngay khi duyệt lại.
 - **021** — AC-2.5 ("6 dòng") đã lỗi thời từ 022; số dòng menu theo 024 AC-3.1 khi sửa 021.
 - **020** — không đổi spec: HV mở S32 thì rời thành phố theo 020 AC-1.4. Chánh điện dùng chung (Q-4 = A) cần hiện diện theo
   thời gian thực riêng cho chùa (REQ-11) — kế hoạch dùng lại cách truyền của 020 (ADR-0013: một tiến trình, giữ trong bộ
@@ -528,7 +578,8 @@ Lưu ý cho người duyệt:
 ## 11. Open Questions
 
 Không còn câu hỏi mở (2026-11-30). Chủ dự án đã trả lời Q-1 – Q-5 (§12). Các điểm người duyệt có thể sửa khi duyệt là giả
-định có ghi lý do ở §12 và các lưu ý ở §10.
+định có ghi lý do ở §12 và các lưu ý ở §10. Thay đổi V26-67 không mở câu hỏi mới: chủ dự án ủy quyền cho người thực hiện
+quyết định chi tiết; các quyết định đó ghi là giả định ở §12 "Session 2026-11-30 — V26-67".
 
 ## 12. Clarifications Log
 
@@ -558,7 +609,7 @@ Cách hiểu của orchestrator (source: assumption — orchestrator, V26-66):
 Giả định của product-analyst (người duyệt có thể sửa khi duyệt):
 
 - Q: Tên công trình, tên trên S32? → A: Tên lơ lửng, mục danh sách và dòng menu "Chùa"; tiêu đề S32 "Chùa · 寺庙 sìmiào"; tên riêng của chùa trên biển cổng chỉ là gợi ý thiết kế (AC-1.1, AC-2.1, §7) (source: assumption — product-analyst, V26-66 — chủ dự án không đặt tên; "Chùa" ngắn, vừa menu)
-- Q: Chùa nằm đâu ở ngoại ô, đi bao lâu? → A: Khu đất riêng, cửa cách "Sân bay" và "Ga tàu" ≥ 12 m, nối với "Đường ra ngoại ô" bằng "Đường lên chùa"; 10 – 18 giây đi bộ từ quảng trường (AC-2.1, AC-2.2) (source: assumption — product-analyst, V26-66 — giữ ngưỡng 10 – 15 giây của 022 AC-23.6 và thêm 3 giây cho lối rẽ, để không phải nới bản đồ nhiều)
+- Q: Chùa nằm đâu ở ngoại ô, đi bao lâu? → A: Khu đất riêng, cửa cách "Sân bay" và "Ga tàu" ≥ 12 m, nối với "Đường ra ngoại ô" bằng "Đường lên chùa"; 10 – 18 giây đi bộ từ quảng trường (AC-2.1, AC-2.2) (source: assumption — product-analyst, V26-66 — giữ ngưỡng 10 – 15 giây của 022 AC-23.6 và thêm 3 giây cho lối rẽ, để không phải nới bản đồ nhiều) — **thay bởi V26-67** (vùng "Ngoại ô phía tây", ≥ 30 m, cùng ngưỡng 10 – 18 giây; xem session V26-67)
 - Q: Dòng "Chỉ đường"? → A: Dòng #10 (cuối) "Chùa"; 10 dòng không cần cuộn từ cửa sổ cao 680 px (10 × 44 px cùng lề ≈ 476 px ≤ 70 % của 680 px), thấp hơn thì cuộn bên trong không thanh cuộn (REQ-3) (source: assumption — product-analyst, V26-66 — cùng quy tắc 70 % của 019 NFR-10 / 022 NFR-9)
 - Q: Bố cục S32? → A: Hai khu vực "Sân chùa" và "Chánh điện", đổi qua cửa chánh điện với khung cảnh tối dần ≤ 1 giây (như V26-62 đổi khu vực của Khách sạn); góc nhìn tự động như S31; bảng dưới chứa dòng hướng dẫn và các nút (REQ-4) (source: assumption — product-analyst, V26-66 — "khung viên chùa bên ngoài, khi vào trong là chánh điện")
 - Q: Khi nào dùng được "Lạy Phật", "Cầu nguyện", "Cúng dường"? → A: Chỉ khi nhân vật quỳ trên bồ đoàn (bản 2D: luôn dùng được); "Lạy Phật" = 3 lạy, không lưu (AC-6.1, AC-6.2, AC-6.5) (source: assumption — product-analyst, V26-66 — "ngồi vào lạy phật và cầu nguyện"; 3 lạy là nghi thức thường gặp)
@@ -594,3 +645,28 @@ Giả định của product-analyst khi đưa các câu trả lời vào spec (n
 - Q: Tìm và lọc trên T29 chạy thế nào? → A: Ô tìm khớp nội dung hoặc Họ tên, không phân biệt hoa thường và dấu; bộ lọc "Học viên" chỉ gồm HV đã có lời cầu nguyện; "Từ ngày" / "Đến ngày" tính cả hai ngày; mọi điều kiện kết hợp với nhau; về trang 1 khi đổi; "Xóa bộ lọc" khi không có kết quả (AC-13.1 – AC-13.4) (source: assumption — product-analyst, V26-66)
 - Q: Trạng thái đọc? → A: Mọi lời mới là "Chưa đọc" cho tới khi GV chọn "Đánh dấu đã đọc"; mở T29 không tự đánh dấu; có "Đánh dấu chưa đọc"; trạng thái đọc chỉ GV thấy (AC-13.5, AC-13.6) (source: assumption — product-analyst, V26-66 — đánh dấu tự động khi mở trang dễ làm GV bỏ sót lời trên các trang chưa xem)
 - Q: Mức chọn nhanh vượt số dư? → A: Hiển thị nhưng bị tắt (AC-9.6) (source: assumption — product-analyst, V26-66)
+
+### Session 2026-11-30 — V26-67 (vị trí, kích thước và diện mạo chùa)
+
+Yêu cầu của chủ dự án (canh, 2026-11-30, qua orchestrator, nguyên văn): «mô hình chùa nằm bên dách ngoại ô của map vị trí
+khác, không chung với sân bay, tăng kích thước chùa và khung cảnh trước sân có các cây tre, render lại UI chùa cho đẹp hơn,
+bao gồm công trình chính diện và cổng» — kèm hai hình tham khảo (không lưu trong kho mã; mô tả bằng lời ở §7). Chủ dự án ủy
+quyền cho người thực hiện tự quyết định chi tiết, không cần hỏi lại. Quyết định V26-67 trong `docs/steering/decisions.md`.
+
+- Q: Chùa đặt ở đâu? → A: Ở ngoại ô nhưng ở vị trí khác, không chung với sân bay (AC-2.1) (source: stakeholder V26-67 — yêu cầu nguyên văn)
+- Q: Kích thước và khung cảnh? → A: Chùa lớn hơn; sân trước có các cây tre (AC-2.1, §7 #1, #3; bảng "Sân chùa" #4) (source: stakeholder V26-67 — yêu cầu nguyên văn)
+- Q: Vẽ lại những gì? → A: Vẽ lại chùa cho đẹp hơn, gồm chánh điện và cổng, theo hai hình tham khảo (AC-2.4, AC-3.1, AC-4.7, §7 #2, #5; bảng "Sân chùa" #1, #6) (source: stakeholder V26-67 — yêu cầu nguyên văn và hai hình)
+- Q: Hình tham khảo chánh điện? → A: Chánh điện kiểu Trung Hoa trên nền gạch / đá xám hai cấp, lan can gỗ đỏ quanh hiên, bậc đá đôi có lan can đá trắng phía trước, mái hai tầng 重檐歇山顶 ngói ống xám đậm đầu đao vểnh mạnh, vật trang trí hai đầu nóc, đầu hồi đỏ có phù điêu vàng, cột đỏ, tường gạch xám có cửa sổ tròn, cửa tròn màu đỏ đính đinh vàng (§7 #5) (source: stakeholder V26-67 — hình tham khảo 1, mô tả của orchestrator)
+- Q: Hình tham khảo cổng? → A: Cổng bài lâu 牌楼 ba gian: 4 cột đỏ trên chân cột vàng, mái giữa cao và hai mái bên thấp ngói xám đậm viền vàng, đầu đao vểnh màu vàng, rồng vàng trên nóc, xà nhiều màu, biển viền vàng chữ 福 ở giữa, đứng trên nền đá có bậc phía trước (§7 #2) (source: stakeholder V26-67 — hình tham khảo 2, mô tả của orchestrator)
+
+Quyết định của người thực hiện theo ủy quyền của chủ dự án (người duyệt có thể sửa khi duyệt):
+
+- Q: Vùng nào, nối thế nào? → A: Vùng mới "Ngoại ô phía tây" bên kia một dải rừng ngăn phía tây, tới bằng đúng một lối đi lát đá "Đường lên chùa" (từ đầu tây một con phố hoặc bãi cỏ phía tây); trong vùng chỉ có "Chùa"; bìa rừng bao quanh toàn bộ bản đồ mở rộng; mức 0 % thấy cả bản đồ mở rộng; kéo / góc nhìn đi theo ở mọi nơi; góc nhìn ban đầu không đổi (AC-2.1, AC-2.2, AC-2.7, §7 "Ngoại ô phía tây") (source: assumption — implementer V26-67 — "không chung với sân bay"; cùng cách làm như vùng ngoại ô của 022 AC-23.1 / AC-23.7)
+- Q: Đi bao lâu, cách các nơi khác bao xa? → A: Từ quảng trường tới điểm trước cửa 10 – 18 giây ở tốc độ 019 AC-12.7, lộ trình ≤ 1,2 lần ngắn nhất; điểm trước cửa cách "Sân bay" và "Ga tàu" ≥ 30 m (thay ≥ 12 m) (AC-2.1, AC-2.2) (source: assumption — implementer V26-67 — giữ ngưỡng thời gian cũ; quy tắc khoảng cách chỉ còn để bảo đảm hai vùng thật sự tách nhau)
+- Q: Lớn đến đâu? → A: Khuôn viên khoảng gấp đôi mỗi chiều: rộng 22 – 26 m, sâu 14 – 18 m bản đồ; chánh điện có mặt bằng lớn nhất và cao nhất trong mọi vùng ngoại ô và cao hơn cổng (AC-2.1, §7 #1, #6) (source: assumption — implementer V26-67 — "tăng kích thước chùa"; khoảng số cho QA đo được)
+- Q: Trên bản đồ giữ / bỏ gì của bảng cũ? → A: Bảng "Diện mạo chùa trên bản đồ" vẽ lại 7 dòng: khuôn viên + tường đỏ, cổng bài lâu, sân trước với ≥ 2 khóm tre (mỗi khóm ≥ 8 cây cao thấp khác nhau, lá ở ngọn), lư hương + ≥ 2 đèn đá, chánh điện mới, chánh điện lớn nhất / cao nhất, ≥ 2 đèn lồng ở cổng; bỏ bảo tháp, ngói lưu ly vàng, cổng 山门 kiểu cũ, ≥ 4 cây tùng / bách, bậc đá 7 – 9 bậc như dòng riêng; "Phần chọn được" = tường, cổng (+ bậc), khóm tre trong khuôn viên, lư hương, chánh điện (+ nền, bậc); "Chuyển động trang trí" = tre đung đưa, khói hương, đèn lồng — đứng yên khi giảm chuyển động / dừng chuyển động, không nhấp nháy (§7, AC-2.3, AC-2.6) (source: assumption — implementer V26-67 — bảo tháp cao hơn chánh điện mâu thuẫn với "chánh điện cao nhất"; tre thay cho tùng / bách theo yêu cầu "cây tre")
+- Q: Sân chùa S32 đổi gì? → A: Cổng bài lâu nhìn từ trong và mặt tiền chánh điện giống bản đồ; khóm tre hai bên sân; giữ lư hương, ≥ 4 đèn đá; bỏ gác chuông, gác trống và cây tùng / bách; vẽ chi tiết, sắc nét như 019 (tỉ lệ điểm ảnh tới 2, khử răng cưa, bóng mềm), dựng bằng chương trình, trong ngân sách NFR-1 / NFR-2; chánh điện bên trong (REQ-5) không đổi (AC-4.7, bảng "Sân chùa") (source: assumption — implementer V26-67 — hai bên sân dành cho tre, gác chuông / trống không có trong hình tham khảo)
+- Q: Hình 2D? → A: Thẻ 2D / mục của S26 và bản 2D của S32 cho thấy ít nhất cổng bài lâu và mái hai tầng của chánh điện (AC-2.4, AC-15.1) (source: assumption — implementer V26-67)
+- Q: Menu "Chỉ đường"? → A: Dòng #10 "Chùa" giữ vị trí, đi tới điểm trước cửa mới; biểu tượng 3D là cổng bài lâu và mái hai tầng; thứ tự danh sách tương đương / thẻ 2D không đổi (AC-3.1, §7) (source: assumption — implementer V26-67)
+- Q: Phần còn lại? → A: Lời cầu nguyện, cúng dường, chánh điện dùng chung, T29, riêng tư không đổi; câu chữ của 019 / 022 nói chùa ở ngoại ô phía nam sửa ở lần đổi spec kế tiếp của chúng (§10) (source: assumption — implementer V26-67)
+- Q: Trạng thái spec? → A: 024 từ `implementing` về `draft` rồi `clarified` để chờ duyệt lại; test-cases, kế hoạch và mã của REQ-2 – REQ-4, AC-15.1, AC-15.4 cập nhật sau khi duyệt (source: assumption — product-analyst, V26-67 — spec đã duyệt là hợp đồng, đổi AC cần duyệt lại)
