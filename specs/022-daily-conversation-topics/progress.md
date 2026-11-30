@@ -1,5 +1,20 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-30 — 022 / 023 spec V26-62 – V26-64 + test cases (implementer)
+
+- Status: 022 clarified, 023 clarified (spec change 1558387 by product-analyst; **owner re-approval pending**:
+  `node .sdd/scripts/sdd.mjs approve 022 --by "canh"` and `node .sdd/scripts/sdd.mjs approve 023 --by "canh"`, then `set-status implementing`)   Branch: develop
+- Done: spec 022 / 023 now carry V26-62 – V26-64 (new AC-11.13, AC-11.14, AC-15.8, AC-15.9, AC-19.9, AC-27.6; 023 AC-2.3,
+  AC-2.6, AC-3.6, AC-3.7, AC-13.1, AC-13.5, NFR-5 amended; assumptions V26-65); tasks T047 – T049 recorded as done (code of
+  eda702d … 1e67230), T050; test-cases.md rewritten to the spec: 228 TC (108 rewritten in place, TC-216 – TC-228 new),
+  165 / 165 AC + 19 NFR with an E2E or API case, 219 Chưa chạy, 9 Thủ công; S29 / S30 rows now check the redirect to S31.
+- Known gaps for the QA run (code, to fix after re-approval): TC-005 — `/giai-tri/giao-tiep/khach-san/4` opens S31 instead
+  of A05 (ScenePage checks the story before the situation id); TC-083 / TC-173 — NFR-10: opening S31 logs no source
+  (TopicPage skips `topicOpen` for story topics, `storyOpen` has no source).
+- Open: the Chinese teacher's review of the 6 new stages and rewritten contexts (AC-11.12 release gate).
+- Next: owner re-approves 022 / 023; then `/test-module 022` trong phiên mới (agent QA, Playwright MCP), fix mode for the gaps above.
+- Verify with: node .sdd/scripts/sdd.mjs check 022 && node scripts/check-spec-html.mjs 022
+
 ## Handoff 2026-11-30 — 022 / 023 V26-64 (implementer): Sân bay tách khỏi Ga tàu
 
 - Status: 022 implementing, 023 implementing   Branch: develop

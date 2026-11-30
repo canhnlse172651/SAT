@@ -1,5 +1,15 @@
 # Progress — 023 Nhiệm vụ hằng ngày
 
+## Handoff 2026-11-30 — 023 spec V26-62 – V26-64 + test cases (implementer)
+
+- Status: 023 clarified (spec change 1558387; owner re-approval pending: `node .sdd/scripts/sdd.mjs approve 023 --by "canh"`)   Branch: develop
+- Done: T019 recorded (8-topic Vừa mission, #11 never drawn, "Đi tới" Ga tàu / Sân bay — code of eda702d … 1e67230); T020
+  test-cases.md: 105 TC (19 rewritten, TC-098 – TC-105 new), 73 / 73 AC + 10 NFR with an E2E or API case; shared test
+  `missions.test.ts` tightened to NFR-5 (1 000 × 17 draws, every combination 850 – 1 150; 8 000 picks with #7, every
+  topic 850 – 1 150) — 22 / 22 passed this session.
+- Next: owner re-approves; `/test-module 023` trong phiên mới (agent QA, Playwright MCP).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/missions.test.ts
+
 ## Handoff 2026-11-17 — /module 023 (implementer)
 
 - Status: 023 implementing, 17/17 tasks   Branch: develop
