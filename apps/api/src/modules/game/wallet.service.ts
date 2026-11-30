@@ -13,6 +13,7 @@ import {
   applyLuckyBuy,
   applyLuckySettle,
   applyMissionClaim,
+  applyOffering,
   type LuckyBuyResult,
   type LuckySettleResult,
   applyPurchase,
@@ -87,6 +88,8 @@ export function toWalletState(doc: GameWalletDoc): WalletState {
       requests: [...r.requests],
     })),
     missionClaims: (doc.missionClaims ?? []).map((c) => ({ id: c.id, day: c.day })),
+    offered: doc.offered ?? 0,
+    offerings: [...(doc.offerings ?? [])],
   };
 }
 
@@ -106,11 +109,18 @@ export function toChanges(state: WalletState): Record<string, unknown> {
     quizBets: state.quizBets ?? [],
     lucky: state.lucky ?? [],
     missionClaims: state.missionClaims ?? [],
+    offered: state.offered ?? 0,
+    offerings: state.offerings ?? [],
   };
 }
 
 /** Runs before the wallet is read for S22, S24 or "Lịch sử xu" (018: settle a round that ended while the HV was away). */
 export type WalletReadHook = (workspaceId: string, userId: string) => Promise<void>;
+
+/** 024: the result of one offering on the wallet. */
+export type OfferingOutcome =
+  | { ok: true; replayed: boolean; balance: number; offered: number }
+  | { ok: false; reason: 'INSUFFICIENT_COINS'; balance: number };
 
 export type StartRunResult = { ok: true } | { ok: false; reason: 'RATE_LIMITED' };
 
@@ -458,6 +468,35 @@ export class WalletService {
       return {
         state: out.replayed ? null : out.state,
         result: { replayed: out.replayed, balance: out.state.balance },
+      };
+    });
+  }
+
+  /**
+   * 024 AC-9.5, AC-10.1, AC-10.2, AC-10.5: one temple offering — debit, private total, request id and ledger row
+   * `offering:<userId>:<requestId>` in one compare-and-set write; a known request id is a replay; never below 0.
+   */
+  async offering(
+    workspaceId: string,
+    userId: string,
+    input: { requestId: string; amount: number; at: Date },
+  ): Promise<OfferingOutcome> {
+    return this.transact<OfferingOutcome>(workspaceId, userId, (state) => {
+      const out = applyOffering(state, {
+        id: `offering:${userId}:${input.requestId}`,
+        requestId: input.requestId,
+        amount: input.amount,
+        at: input.at.getTime(),
+      });
+      if (!out.ok) return { state: null, result: out };
+      return {
+        state: out.replayed ? null : out.state,
+        result: {
+          ok: true as const,
+          replayed: out.replayed,
+          balance: out.state.balance,
+          offered: out.state.offered ?? 0,
+        },
       };
     });
   }

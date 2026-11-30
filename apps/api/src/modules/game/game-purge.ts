@@ -17,6 +17,12 @@ import {
   type ConversationStoryDoc,
 } from '../conversation/conversation-story.model.js';
 import { DAILY_MISSION_MODEL, type DailyMissionDoc } from '../missions/missions.model.js';
+import {
+  TEMPLE_PRAYER_DAY_MODEL,
+  TEMPLE_PRAYER_MODEL,
+  type TemplePrayerDayDoc,
+  type TemplePrayerDoc,
+} from '../temple/temple.model.js';
 import { QUIZ_ROUND_MODEL, type QuizRoundDoc } from './quiz.model.js';
 import { GAME_RUN_MODEL, type GameRunDoc } from './runs.model.js';
 import {
@@ -29,7 +35,7 @@ import {
 /**
  * 017 AC-11.5, 018 AC-15.5, 021 AC-15.5: a deleted HV's wallet (with owned items and open lucky tickets), ledger, runs,
  * "AI là triệu phú" rounds, lucky results, 022 conversation / story progress and 023 daily missions go at once
- * (called by 003's `onStudentDeleted`).
+ * (called by 003's `onStudentDeleted`); 024 prayers too (AC-14.6; offerings are wallet rows).
  */
 @Injectable()
 export class GamePurge {
@@ -47,6 +53,8 @@ export class GamePurge {
     @InjectModel(CONVERSATION_STORY_MODEL)
     private readonly conversationStory: Model<ConversationStoryDoc>,
     @InjectModel(DAILY_MISSION_MODEL) private readonly missions: Model<DailyMissionDoc>,
+    @InjectModel(TEMPLE_PRAYER_MODEL) private readonly prayers: Model<TemplePrayerDoc>,
+    @InjectModel(TEMPLE_PRAYER_DAY_MODEL) private readonly prayerDays: Model<TemplePrayerDayDoc>,
   ) {}
 
   /** Idempotent. */
@@ -62,6 +70,8 @@ export class GamePurge {
     await scoped(this.conversation, workspaceId).deleteMany({ userId: uid });
     await scoped(this.conversationStory, workspaceId).deleteMany({ userId: uid });
     await scoped(this.missions, workspaceId).deleteMany({ userId: uid });
+    await scoped(this.prayers, workspaceId).deleteMany({ userId: uid });
+    await scoped(this.prayerDays, workspaceId).deleteMany({ userId: uid });
     this.log.log({ action: 'game.purge', result: 'ok' });
   }
 }

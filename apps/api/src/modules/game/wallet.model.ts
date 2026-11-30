@@ -82,13 +82,19 @@ export interface GameWalletDoc {
   lucky: LuckyRowDoc[];
   /** 023: claim ids of mission rewards of today and yesterday (a resent claim is a replay, AC-10.1). */
   missionClaims: MissionClaimRow[];
+  /** 024: total xu offered at the temple (private, AC-9.1) and the latest offering request ids (replays, AC-10.2). */
+  offered: number;
+  offerings: string[];
   version: number;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const sub = { _id: false, id: false } as const;
-/** Ledger kinds: 017 runs and purchases, 018 bets and wins, 021 lucky numbers bought and won, 023 mission rewards. */
+/**
+ * Ledger kinds: 017 runs and purchases, 018 bets and wins, 021 lucky numbers bought and won, 023 mission rewards, 024
+ * temple offerings.
+ */
 const TX_KINDS: CoinTxKind[] = [
   'run3d',
   'simple',
@@ -99,6 +105,7 @@ const TX_KINDS: CoinTxKind[] = [
   'luckyWin',
   'mission',
   'missionBonus',
+  'offering',
 ];
 
 const daySchema = new Schema<DayEarned>(
@@ -182,6 +189,8 @@ export const gameWalletSchema = new Schema<GameWalletDoc>(
     quizBets: { type: [quizBetSchema], default: [] },
     lucky: { type: [luckyRowSchema], default: [] },
     missionClaims: { type: [missionClaimSchema], default: [] },
+    offered: { type: Number, default: 0, min: 0 },
+    offerings: { type: [String], default: [] },
     version: versionField,
   },
   { ...baseSchemaOptions, collection: 'game_wallets' },

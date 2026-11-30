@@ -23,6 +23,7 @@ import { ProfileModule } from './modules/profile/profile.module.js';
 import { GameModule } from './modules/game/game.module.js';
 import { CityModule } from './modules/city/city.module.js';
 import { LuckyModule } from './modules/lucky/lucky.module.js';
+import { TempleModule } from './modules/temple/temple.module.js';
 import { ConversationModule } from './modules/conversation/conversation.module.js';
 import { GameWalletModule } from './modules/game/wallet.module.js';
 import { MissionsModule } from './modules/missions/missions.module.js';
@@ -72,6 +73,7 @@ export class AppModule {
         GameModule.forRoot({ devHelpers }),
         CityModule.forRoot({ devHelpers }),
         LuckyModule.forRoot({ devHelpers }),
+        TempleModule.forRoot({ devHelpers }),
         ConversationModule,
         MissionsModule.forRoot({ devHelpers }),
         scoring,
