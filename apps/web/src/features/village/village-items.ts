@@ -19,9 +19,11 @@ export type ItemId =
   | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`
   // 022 V26-57: topic 8's two places in the outskirts (#15, #16)
   | 'airport'
-  | 'station';
+  | 'station'
+  // 024: building #17 "Chùa" in the outskirts
+  | 'temple';
 export type GameSlug = 'chay-cung-chibi' | 'ai-la-trieu-phu';
-export type ItemKind = 'game' | 'store' | 'soon' | 'lucky' | 'topic';
+export type ItemKind = 'game' | 'store' | 'soon' | 'lucky' | 'topic' | 'temple';
 
 export interface VillageItem {
   id: ItemId;
@@ -123,6 +125,13 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
             },
           ],
   ),
+  // 024 AC-2.4: building #17 "Chùa" in the outskirts — after every building (list, 2D cards)
+  {
+    id: 'temple',
+    name: 'Chùa',
+    kind: 'temple',
+    description: 'Lạy Phật, cầu nguyện và cúng dường ở ngôi chùa ngoại ô.',
+  },
 ];
 
 /** The item of a topic's building — V26-64: topic 8 is "Ga tàu", topic 9 "Sân bay" (both in the outskirts). */
@@ -189,6 +198,8 @@ export const DESTINATIONS: readonly Destination[] = [
   // 022 V26-57 REQ-24: rows #8 and #9, the doors of the two outskirts places (building destinations)
   { id: 'airport', name: 'Sân bay' },
   { id: 'station', name: 'Ga tàu' },
+  // 024 AC-3.1: row #10, the temple's door (a building destination)
+  { id: 'temple', name: 'Chùa' },
 ];
 
 /** The accessible name of a building: name, description and its chip (AC-11.1; 022 AC-2.2 "{x}/3" of a topic). */

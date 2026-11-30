@@ -345,7 +345,8 @@
   display: none;
 }
 /* a thin separator in a 2 px band between two rows (a press there is a press on the menu, AC-16.4); 022 V26-57: 44 px
-   rows so the nine rows fit under 70 % of a 640 px window (9 × 44 + 8 × 2 + 14 = 426 px — 022 AC-2.6, NFR-9) */
+   rows so the nine rows fit under 70 % of a 640 px window (9 × 44 + 8 × 2 + 14 = 426 px — 022 AC-2.6, NFR-9); 024 AC-3.1:
+   ten rows fit under 70 % of a 680 px window (10 × 44 + 9 × 2 + 14 = 472 px) */
 .village-guide__list > li + li {
   padding-top: 2px;
   background: linear-gradient(var(--border), var(--border)) 12px 0.5px / calc(100% - 24px) 1px

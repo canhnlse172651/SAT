@@ -686,3 +686,21 @@ describe('024 the temple in the outskirts (#17 "Chùa")', () => {
   });
 
 });
+
+describe('020 stream / move coordinates cover the whole map (outskirts included)', () => {
+  it('[020:AC-1.3] [020:AC-2.1] [024:AC-2.5] every door point is accepted as a start point and as a walk target', () => {
+    for (const id of CITY_ITEM_IDS) {
+      const d = ITEM_PLANS[id].door;
+      expect(
+        cityStreamQuerySchema.safeParse({ tab: 't', x: String(d.x), z: String(d.z) }).success,
+        id,
+      ).toBe(true);
+      expect(cityMoveBodySchema.safeParse({ cid: 'c', to: { x: d.x, z: d.z } }).success, id).toBe(
+        true,
+      );
+    }
+    expect(cityStreamQuerySchema.safeParse({ tab: 't', z: String(WALK_EDGE + 5) }).success).toBe(
+      false,
+    );
+  });
+});

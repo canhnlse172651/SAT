@@ -1400,7 +1400,8 @@ export const cityTextSchema = z
 
 /* ---------- requests (validated on the server — NFR-5) ---------- */
 
-const coord = z.number().finite().min(-60).max(60);
+/** Any point of the walk grid — the outskirts (V26-57) reach beyond ±60. */
+const coord = z.number().finite().min(-WALK_EDGE).max(WALK_EDGE);
 const cid = z.string().min(1).max(64);
 /** Another player: a real HV (object id) or a dev bot (`bot-<n>`, dev / test only). */
 export const cityPlayerId = z.string().regex(/^([a-f0-9]{24}|bot-\d{1,4})$/i, 'Invalid id');
@@ -1410,8 +1411,8 @@ export const cityStreamQuerySchema = z.strictObject({
   tab: z.string().min(1).max(64),
   mode: z.enum(['3d', '2d']).default('3d'),
   /** Where the HV's chibi stands (a door point on return, the plaza, or the spot on reconnect). */
-  x: z.coerce.number().finite().min(-60).max(60).optional(),
-  z: z.coerce.number().finite().min(-60).max(60).optional(),
+  x: z.coerce.number().finite().min(-WALK_EDGE).max(WALK_EDGE).optional(),
+  z: z.coerce.number().finite().min(-WALK_EDGE).max(WALK_EDGE).optional(),
   /** "Dùng ở đây": take the city back from another tab or device. */
   takeover: z.enum(['1']).optional(),
 });

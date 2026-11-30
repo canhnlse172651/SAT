@@ -1036,6 +1036,147 @@ function station(pl: Place, w: number, d: number, rng: () => number): ItemArt {
   return pl.art(5.3);
 }
 
+/**
+ * 024 #17 "Chùa" (spec 024 §7 "Diện mạo chùa trên bản đồ"): a raised compound with stone steps up to a three-bay gate with
+ * swept eaves and the plaque 安乐寺 (on both faces — the camera sees the inner one), red walls with tiled caps, the main
+ * hall with a double yellow roof and red columns, a seven-storey pagoda, a bronze censer with rising smoke, pines, stone
+ * lanterns and two red lanterns at the gate. The gate faces the road (−z); the door point is in front of its middle bay.
+ */
+function temple(pl: Place, w: number, d: number): ItemArt {
+  const { b } = pl;
+  const gz = -d / 2 + 0.35;
+  // (1) the raised base and the stone steps up to the gate
+  b.box(tex('stone', 'paving'), 0, 0.12, 0, w, 0.24, d, 0, 0.5);
+  b.box(tex('paving', 'paving'), 0, 0.245, 0, w - 0.6, 0.01, d - 0.6, 0, 0.5);
+  for (let i = 0; i < 3; i++) b.box('stone', 0, 0.04 + i * 0.08, -d / 2 - 0.12 + i * 0.12, 2.4 - i * 0.2, 0.08, 0.22);
+  for (const s of [-1, 1]) b.box('stone', s * 1.3, 0.2, -d / 2 - 0.02, 0.12, 0.4, 0.4);
+  pl.feature('base', 'steps');
+  // (3) red walls with tiled caps all round (gap for the gate)
+  const wallH = 0.75;
+  const wall = (x: number, z: number, ww: number, dd: number) => {
+    b.box('brand', x, 0.24 + wallH / 2, z, ww, wallH, dd);
+    b.box(tex('roof5', 'tiles'), x, 0.24 + wallH + 0.05, z, ww + 0.16, 0.1, dd + 0.16);
+  };
+  wall(-w / 2 + 0.12, 0, 0.18, d - 0.1);
+  wall(w / 2 - 0.12, 0, 0.18, d - 0.1);
+  wall(0, d / 2 - 0.12, w - 0.1, 0.18);
+  for (const s of [-1, 1]) wall(s * (w / 4 + 0.85), gz, w / 2 - 1.7, 0.18);
+  pl.feature('walls');
+  // (2) the gate (山门): three bays, red columns, a swept roof, the plaque over the middle bay
+  for (const x of [-1.4, -0.48, 0.48, 1.4]) b.cyl('brand', x, 0.24, gz, 0.09, 1.25, 10);
+  b.box('brand', 0, 1.52, gz, 3.1, 0.2, 0.5);
+  b.box('gold', 0, 1.64, gz, 3.2, 0.05, 0.55);
+  const eave = (x: number, y: number, z: number, ww: number, dd: number, h: number, key: string) => {
+    for (const s of [-1, 1])
+      b.add(
+        key,
+        unitBox(),
+        new Matrix4().compose(
+          new Vector3(x, y + h / 2, z + (s * dd) / 4),
+          q(X, s * Math.atan2(h, dd / 2)),
+          new Vector3(ww, 0.08, Math.hypot(h, dd / 2) + 0.04),
+        ),
+      );
+    b.box('roof2', x, y + h + 0.03, z, ww * 0.8, 0.1, 0.12);
+    // the swept-up corners (飞檐)
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        b.add(
+          key,
+          unitBox(),
+          new Matrix4().compose(
+            new Vector3(x + sx * (ww / 2 + 0.04), y + 0.1, z + sz * (dd / 2 + 0.03)),
+            q(Z, -sx * 0.6),
+            new Vector3(0.36, 0.07, 0.18),
+          ),
+        );
+  };
+  eave(0, 1.66, gz, 3.8, 1.0, 0.45, tex('gold', 'tiles'));
+  pl.sign('安乐寺', 0, 1.52, gz - 0.26, 1.1, 0.3, 'gold', 'navy', Math.PI);
+  pl.sign('安乐寺', 0, 1.52, gz + 0.26, 1.1, 0.3, 'gold', 'navy');
+  pl.feature('gate', 'flyingEaves', 'plaque');
+  // (7) two red lanterns at the gate, swaying
+  for (const s of [-1, 1])
+    pl.part(
+      `lantern${s}`,
+      s * 0.95,
+      1.4,
+      gz - 0.28,
+      (pb) => {
+        pb.box('post', 0, -0.1, 0, 0.02, 0.2, 0.02);
+        pb.sphere('awning', 0, -0.32, 0, 0.14, 0.17, 0.14, 12);
+        pb.box('gold', 0, -0.52, 0, 0.04, 0.1, 0.04);
+      },
+      { kind: 'swing', phase: s },
+    );
+  pl.feature('lanterns');
+  // (4) the main hall at the far end: platform, red columns, double yellow roof — the tallest but the pagoda
+  const hz = d / 2 - 1.75;
+  const hw = 5.0;
+  b.box('stone', 0, 0.36, hz, hw + 0.4, 0.24, 2.4);
+  b.box('brand', 0, 0.48 + 0.6, hz + 0.15, hw - 0.6, 1.2, 1.7);
+  for (let i = 0; i < 6; i++) b.cyl('brand', -hw / 2 + 0.4 + i * ((hw - 0.8) / 5), 0.48, hz - 0.85, 0.08, 1.2, 10);
+  for (let i = 0; i < 4; i++) b.box('door', -1.2 + i * 0.8, 0.48 + 0.5, hz - 0.69, 0.5, 0.95, 0.02);
+  eave(0, 1.68, hz, hw + 1.2, 2.9, 0.55, tex('gold', 'tiles'));
+  b.box('brand', 0, 2.3, hz, hw - 1.8, 0.45, 1.6);
+  eave(0, 2.72, hz, hw - 0.6, 2.1, 0.62, tex('gold', 'tiles'));
+  b.sphere('flower3', 0, 3.42, hz, 0.1);
+  pl.sign('大雄宝殿', 0, 1.42, hz - 0.95, 1.2, 0.26, 'gold', 'navy', Math.PI);
+  pl.feature('hall', 'doubleEaves', 'yellowTiles', 'redColumns');
+  // (5) a seven-storey pagoda beside the hall
+  const px = w / 2 - 1.3;
+  const pz = d / 2 - 1.3;
+  for (let i = 0; i < 7; i++) {
+    const r = 0.62 - i * 0.06;
+    const y = 0.24 + i * 0.55;
+    b.cyl('brick', px, y, pz, r * 0.78, 0.42, 8);
+    b.cyl(tex('roof5', 'tiles'), px, y + 0.42, pz, r + 0.12, 0.08, 8);
+  }
+  b.cone('gold', px, 0.24 + 7 * 0.55, pz, 0.12, 0.5, 8);
+  pl.feature('pagoda7');
+  // (6) the bronze censer in the court with rising smoke, pines and stone lanterns
+  const cz = gz + 1.35;
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    b.cyl('trim', Math.cos(a) * 0.18, 0.24, cz + Math.sin(a) * 0.18, 0.035, 0.18, 6);
+  }
+  b.sphere('trim', 0, 0.55, cz, 0.3, 0.2, 0.3, 14);
+  b.cyl('gold', 0, 0.68, cz, 0.27, 0.04, 14);
+  pl.part(
+    'smoke',
+    0,
+    0.75,
+    cz,
+    (pb) => {
+      for (let i = 0; i < 5; i++)
+        pb.sphere('wall5', Math.sin(i * 1.7) * 0.08, 0.15 + i * 0.22, Math.cos(i * 1.3) * 0.06, 0.07 + i * 0.03);
+    },
+    { kind: 'spin', phase: 0 },
+  );
+  pl.feature('censer', 'smoke');
+  const pine = (x: number, z: number) => {
+    b.cyl('trunk', x, 0.24, z, 0.07, 0.4, 6);
+    for (let i = 0; i < 3; i++) b.cone('pine', x, 0.55 + i * 0.34, z, 0.42 - i * 0.1, 0.55, 8);
+  };
+  for (const [x, z] of [
+    [-w / 2 + 0.8, gz + 0.8],
+    [w / 2 - 0.8, gz + 0.8],
+    [-w / 2 + 0.8, d / 2 - 0.8],
+    [-hw / 2 - 0.9, hz - 1.2],
+  ] as const)
+    pine(x, z);
+  for (const s of [-1, 1]) {
+    const lx = s * 0.9;
+    const lz = cz + 0.8;
+    b.box('stone', lx, 0.3, lz, 0.18, 0.12, 0.18);
+    b.cyl('stone', lx, 0.36, lz, 0.04, 0.3, 6);
+    b.box('lamp', lx, 0.72, lz, 0.14, 0.14, 0.14);
+    b.cone('stone', lx, 0.79, lz, 0.16, 0.14, 4, Math.PI / 4);
+  }
+  pl.feature('pines4', 'stoneLanterns2');
+  return pl.art(4.4);
+}
+
 /** The place builders keyed by item id (every other id is drawn by `buildItem` itself). */
 export function buildPlace(
   id: ItemId,
@@ -1065,6 +1206,8 @@ export function buildPlace(
       return airport(pl, w, d);
     case 'station':
       return station(pl, w, d, rng);
+    case 'temple':
+      return temple(pl, w, d);
     default:
       return null;
   }
@@ -1129,6 +1272,7 @@ export const PLACE_STYLES: Partial<Record<ItemId, string[]>> = {
     'windows:panes',
     'tower:yes',
   ],
+  temple: ['footprint:compound', 'storeys:2', 'roof:doubleYellow', 'wall:red', 'gate:3bays', 'pagoda:7'],
   station: [
     'footprint:long',
     'storeys:2',

@@ -169,6 +169,28 @@ const PLACE_PICS: Partial<Record<ItemId, { features: string[]; svg: JSX.Element 
       </>
     ),
   },
+  // 024 AC-2.4: the gate with its swept roof and the double-roofed hall, a pagoda, red walls, a censer
+  temple: {
+    features: ['gate', 'hall', 'pagoda', 'walls', 'censer'],
+    svg: (
+      <>
+        <rect x="4" y="22" width="56" height="14" className="village-pic__red" />
+        <rect x="18" y="12" width="28" height="12" className="village-pic__red" />
+        <path d="M12 14 Q32 4 52 14 L50 16 H14 Z" className="village-pic__gold" />
+        <path d="M18 9 Q32 1 46 9 L44 11 H20 Z" className="village-pic__gold" />
+        {[21, 27, 37, 43].map((x) => (
+          <rect key={x} x={x} y="15" width="2" height="9" className="village-pic__white" />
+        ))}
+        <rect x="50" y="6" width="6" height="30" className="village-pic__roof" />
+        {[8, 14, 20, 26].map((y) => (
+          <rect key={y} x="48" y={y} width="10" height="1.6" className="village-pic__dark" />
+        ))}
+        <rect x="24" y="28" width="16" height="8" className="village-pic__dark" />
+        <path d="M20 29 Q32 23 44 29 Z" className="village-pic__gold" />
+        <circle cx="10" cy="31" r="2.6" className="village-pic__gold" />
+      </>
+    ),
+  },
   station: {
     features: ['clock', 'tracks', 'train', 'platform', 'canopy', 'crossing'],
     svg: (

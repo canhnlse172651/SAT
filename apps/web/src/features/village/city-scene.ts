@@ -660,7 +660,11 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
   /** The destination chosen in "Chỉ đường" and its building (highlighted while walking, no action — AC-15.1, AC-15.3). */
   let guided: { id: DestinationId | ItemId; item: ItemId | null } | null = null;
   let goal: { x: number; z: number } | null = null;
-  let facing = startPlan ? 0 : 0; // 0 = towards the viewer (+z); at a door: facing the street
+  // 0 = towards the viewer (+z); at a door: facing the street, back to the building (024 AC-2.5: the temple's gate faces
+  // the road to the north, so at its door the chibi faces north, its back to the gate)
+  let facing = options.start === 'temple' ? Math.PI : 0;
+  /** Turned to a building's door: north (−z) for every building, south for the temple's gate. */
+  const doorFacing = (id: ItemId | null): number => (id === 'temple' ? 0 : Math.PI);
   let hover: ItemId | null = null;
   let moving = options.moving;
   let dirty = true;
@@ -689,13 +693,13 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
       // "Chỉ đường" (AC-15.3): at a building's door turn to it, open nothing
       guided = null;
       if (guide.item) {
-        facing = Math.PI;
+        facing = doorFacing(guide.item);
         player.rotation.y = facing;
       }
       updateHighlight();
     }
     if (id) {
-      facing = Math.PI; // turn to the door (the building is behind it, −z)
+      facing = doorFacing(id); // turn to the door (the building is behind it, −z; the temple's gate +z)
       player.rotation.y = facing;
       pending = null;
       updateHighlight();
@@ -1072,6 +1076,9 @@ export function mountVillage(host: HTMLElement, options: VillageOptions): Villag
         return buildingCorners('store');
       case 'lucky':
         return buildingCorners('lucky');
+      case 'temple':
+        // 024 AC-3.1: the gate and the main hall's roof (the whole compound)
+        return buildingCorners('temple');
       case 'airport':
       case 'station':
         // 022 AC-24.1: the terminal with the apron and its plane / the station with the platform and the train — the

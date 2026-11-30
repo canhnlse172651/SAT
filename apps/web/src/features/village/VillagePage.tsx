@@ -24,6 +24,7 @@ import { useProgressStore } from '../conversation/progress-store';
 import { RESTAURANT_PATH } from '../conversation/story-text';
 import { useStoryStore } from '../conversation/story-store';
 import { LUCKY_PATH } from '../lucky/lucky-text';
+import { TEMPLE_PATH } from '../temple/temple-path';
 import { MissionsLayer } from '../missions/MissionsLayer';
 import { useMissionsStore } from '../missions/missions-store';
 import { openStore } from '../store/store-opener';
@@ -181,6 +182,14 @@ export function VillagePage() {
               : 'map';
       void navigate(item.topic === 'nha-hang' ? RESTAURANT_PATH : topicPath(item.topic), {
         state: { fromMap: true, source },
+      });
+      return;
+    }
+    if (item.kind === 'temple') {
+      setLastItem('temple');
+      // 024 AC-2.3, AC-2.4: S32 at once (no loading screen or lobby); NFR-10: how it was reached
+      void navigate(TEMPLE_PATH, {
+        state: { fromMap: true, source: via === 'walk' ? 'map' : via },
       });
       return;
     }

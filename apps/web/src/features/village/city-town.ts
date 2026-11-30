@@ -64,6 +64,7 @@ import {
   seeded,
   type Rect,
   type TreePlan,
+  TEMPLE_PATH,
 } from '@sat/shared';
 import {
   type Builder,
@@ -291,6 +292,14 @@ function outskirts(b: Builder): void {
   for (const id of ['airport', 'station'] as const) {
     const p = ITEM_PLANS[id];
     b.box(tex('paving', 'paving'), p.x, 0.018, p.z + p.d / 2 + 0.2, p.w + 0.6, 0.004, 0.5, 0, 0.55);
+  }
+  // 024 AC-2.2: "Đường lên chùa" — stone flags from the forecourt road to the temple's gate, a kerb on each side
+  {
+    const r = TEMPLE_PATH;
+    const cx = (r.x0 + r.x1) / 2;
+    const cz = (r.z0 + r.z1) / 2;
+    b.box(tex('stone', 'paving'), cx, 0.02, cz, r.x1 - r.x0, 0.004, r.z1 - r.z0, 0, 0.55);
+    for (const s of [-1, 1]) b.box('kerb', cx + (s * (r.x1 - r.x0)) / 2, 0.03, cz, 0.08, 0.06, r.z1 - r.z0);
   }
   const t = ITEM_PLANS.airport;
   for (let i = 0; i < 9; i++)
