@@ -114,8 +114,18 @@ test('[023:NFR-10] TC-105 missions.pick / progress / claim / expired log lines w
   expect(JSON.stringify(pick), 'the 3 missions').toMatch(/easy|ids|missions/);
   expect(JSON.stringify(pick), 'the topic fixed for #7 / excluded missions').toMatch(/topic|excluded|skipped/);
   const prog = by('missions.progress').filter((l) => l.userId === b.id);
-  expect(JSON.stringify(prog), 'a counted Sân bay stage').toMatch(/street-1@san-bay/);
-  expect(JSON.stringify(prog), 'a stage not counted and why').toMatch(/not|reason|skip/i);
+  // each Sân bay stage counted for "Hoàn thành chủ đề Sân bay" with its progress a/b; the Ga tàu stage not counted, with the reason
+  const airport = prog.filter((l) => l.topic === 'san-bay');
+  expect(airport.map((l) => [l.stage, l.mission, l.counted, l.progress, l.target]), 'Sân bay stages counted a/4').toEqual([
+    [1, 'street-1@san-bay', true, 1, 4],
+    [2, 'street-1@san-bay', true, 2, 4],
+    [3, 'street-1@san-bay', true, 3, 4],
+    [4, 'street-1@san-bay', true, 4, 4],
+  ]);
+  const station = prog.filter((l) => l.topic === 'ga-tau-san-bay');
+  expect(station.length, 'a Ga tàu stage line').toBe(1);
+  expect(station[0], 'Ga tàu stage not counted and why').toMatchObject({ stage: 1, mission: 'street-1@san-bay', counted: false });
+  expect(String(station[0].reason), 'reason').toMatch(/\w+/);
   expect(by('missions.claim').some((l) => l.userId === b.id && /\d/.test(String(l.amount ?? l.xu)) && l.result), 'claim: xu and result').toBe(true);
   for (const l of lines) {
     expect(l.time, `time ${JSON.stringify(l)}`).toBeTruthy();

@@ -1,5 +1,14 @@
 # Progress — 023 Nhiệm vụ hằng ngày
 
+## Handoff 2026-11-30 — QA chạy lại 2026-11-30-1604 (một phần, sau 68be513)
+
+- Status: implementing (không chuyển verified — lần chạy một phần).
+- Done: TC-105 Pass (server log riêng cổng 4185, `LOG_LEVEL=info`): `missions.progress` ghi chặng Sân bay được tính 1/4 … 4/4 và chặng Ga tàu
+  `counted: false`, `reason: "otherTopic"`. Mọi ca TC-095 – TC-105 hiện Pass. Kết quả `testing/runs/2026-11-30-1604/results.json`, QA trong
+  `verification.md`.
+- Next: `/test-module 023` toàn bộ (TC-001 – TC-094 chưa chạy).
+- Blockers / questions: none.
+
 ## Handoff 2026-11-30 — QA run 2026-11-30-1500 (một phần: TC-095 – TC-105)
 
 - Status: implementing (không chuyển verified — lần chạy một phần).

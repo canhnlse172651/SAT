@@ -2,7 +2,7 @@
 feature: 023
 generated: 2026-11-17
 updated: 2026-11-30 (spec V26-62 – V26-64)
-last_run: 2026-11-30-1500
+last_run: 2026-11-30-1604
 ---
 
 # Test cases — 023 Nhiệm vụ hằng ngày
@@ -17,7 +17,7 @@ testing/e2e/TC-###.spec.ts, tiêu đề chứa "023:AC-n.m".
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 105 | 10 | 1 | 0 | 88 | 6 | 2026-11-30-1500 |
+| 105 | 11 | 0 | 0 | 88 | 6 | 2026-11-30-1604 |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -172,9 +172,11 @@ testing/e2e/TC-###.spec.ts, tiêu đề chứa "023:AC-n.m".
 | TC-102 | AC-3.7, AC-13.1 | API | HV | hv1; nhiệm vụ cũ (đặt bằng dev) `street-2@ga-tau-san-bay-2`; lần 2 `street-2@ga-tau-san-bay-3` | 1. `GET /api/missions/today`, mở bảng, "Đi tới" 2. Học xong chặng 1 Sân bay (`POST /api/conversation/story/stages {"topic":"san-bay",…,"stage":1}`), GET 3. Lần 2: học xong chặng 2 Ga tàu (`topic` `ga-tau-san-bay`, `stage` 2), GET | 1: "Học tình huống «Làm thủ tục bay» ở Ga tàu" (mục tiêu 1) vẫn hiển thị, "Đi tới" tới cửa "Ga tàu" (`guide` = `station`) 2: 1/1 "Hoàn thành" — chặng 1 Sân bay tính như tình huống 8.2 3: "Học tình huống «Tàu bị trễ» ở Ga tàu" 1/1 — chặng 2 Ga tàu tính như 8.3; chặng 1 Ga tàu (8.1) không tính | S26 | [TC-102](testing/e2e/TC-102.spec.ts) | Pass |
 | TC-103 | AC-2.3, AC-2.6 | API | HV | 30 HV mới đủ từ vựng, số dư 100; sau đó dời đồng hồ qua 00:00 VN 3 lần | 1. Mỗi HV `GET /api/missions/today` ở mỗi ngày (120 bộ) | Không bộ nào có `street-2…` (#11), `restaurant-1` (#6) hay `restaurant-2`; mọi Vừa `street-1@…` đều là mã chủ đề 2 – 9 (dạng "Hoàn thành chủ đề {X}"), không bao giờ mã tình huống (`…-1`, `…-2`, `…-3`) | — | [TC-103](testing/e2e/TC-103.spec.ts) | Pass |
 | TC-104 | NFR-5, AC-2.6 | API | — | — | 1. Chạy `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/missions.test.ts` (test "[023:NFR-5] over 8 000 picks with #7 …" và "[023:AC-2.6] … a topic drawn uniformly") | Trong 8.000 lần chọn có #7, đủ 8 chủ đề 2 – 9 (`khach-san` … `ga-tau-san-bay`, `san-bay`) và mỗi chủ đề được chọn 850 – 1.150 lần; 0 lần #7 dạng tình huống | — | [TC-104](testing/e2e/TC-104.spec.ts) | Pass |
-| TC-105 | NFR-10 | API | — | Máy chủ kiểm thử (`tests/e2e/server.mjs`) ghi log ra tệp; chạy TC-005, TC-100, TC-042, TC-050 | 1. Đọc các dòng log `missions.*` của các lần chạy đó | Có `missions.pick` (3 nhiệm vụ, chủ đề đã cố định của #7, nhiệm vụ bị loại vì điều kiện), `missions.progress` (chặng được tính / không được tính cho "Hoàn thành chủ đề Sân bay" và lý do), `missions.claim` (số xu, kết quả), `missions.expired`; mỗi dòng có thời điểm, mã HV, workspace, ngày; không có họ tên hay email | — | [TC-105](testing/e2e/TC-105.spec.ts) | Fail |
+| TC-105 | NFR-10 | API | — | Máy chủ kiểm thử (`tests/e2e/server.mjs`) ghi log ra tệp; chạy TC-005, TC-100, TC-042, TC-050 | 1. Đọc các dòng log `missions.*` của các lần chạy đó | Có `missions.pick` (3 nhiệm vụ, chủ đề đã cố định của #7, nhiệm vụ bị loại vì điều kiện), `missions.progress` (chặng được tính / không được tính cho "Hoàn thành chủ đề Sân bay" và lý do), `missions.claim` (số xu, kết quả), `missions.expired`; mỗi dòng có thời điểm, mã HV, workspace, ngày; không có họ tên hay email | — | [TC-105](testing/e2e/TC-105.spec.ts) | Pass |
 
 ## Ghi chú lần chạy
+
+- 2026-11-30-1604 (QA, script, **chạy lại một phần** sau 68be513; commit 0a92dd4): 1 / 1 Pass — TC-105 (server kiểm thử riêng cổng 4185, `LOG_LEVEL=info`): `missions.progress` nay ghi `topic`, `stage`, `mission`, `counted`, `progress` / `target` (chặng Sân bay 1 – 4 → 1/4 … 4/4) và với chặng Ga tàu `counted: false`, `reason: "otherTopic"`. Script siết lại các kiểm tra này. Kết quả: [testing/runs/2026-11-30-1604/results.json](testing/runs/2026-11-30-1604/results.json), log `server-log.jsonl`. TC-001 – TC-094 chưa chạy.
 
 - 2026-11-30-1500 (QA, Playwright MCP + script, **chạy một phần: TC-095 – TC-105** theo chủ dự án; commit d172c5d): 10 / 11 Pass, 1 Fail (TC-105 — dòng log `missions.progress` chỉ có `event: "stage"` và `completed`, không cho biết chặng được tính / không được tính cho "Hoàn thành chủ đề Sân bay" và lý do). Mỗi script dùng một HV mới thay cho hv1; TC-105 tự chạy server kiểm thử thứ hai (cổng 4185, `LOG_LEVEL=info`, log vào `server-log.jsonl`) vì `tests/e2e/server.mjs` cố định `LOG_LEVEL=warn`. Kết quả: [testing/runs/2026-11-30-1500/results.json](testing/runs/2026-11-30-1500/results.json). TC-001 – TC-094 không chạy lần này.
 
