@@ -10,20 +10,32 @@ import { ApiExceptionFilter } from './errors.js';
 export interface HttpOptions {
   /** Built SPA to serve from `/` (production single-container deploy). */
   webDistDir?: string | undefined;
+  /**
+   * The app is reached over https (APP_ORIGIN): send HSTS and CSP `upgrade-insecure-requests`. A plain-http origin
+   * (local QA server) must not, or WebKit rewrites every asset request to https and the app never loads. Default true.
+   */
+  secureTransport?: boolean | undefined;
 }
 
 const LARGE_BODY_PATHS = ['/api/lessons', '/api/dev/curriculum'];
 
 /** The HTTP pipeline, shared by `main.ts` and the tests. Call before `app.init()` / `app.listen()`. */
-export function configureApp(app: NestExpressApplication, { webDistDir }: HttpOptions = {}): void {
+export function configureApp(
+  app: NestExpressApplication,
+  { webDistDir, secureTransport = true }: HttpOptions = {},
+): void {
   app.useLogger(app.get(Logger));
   app.disable('x-powered-by');
   // 004 AC-18.1: lesson videos may be YouTube embeds (privacy-enhanced domain only).
   app.use(
     helmet({
       contentSecurityPolicy: {
-        directives: { 'frame-src': ["'self'", 'https://www.youtube-nocookie.com'] },
+        directives: {
+          'frame-src': ["'self'", 'https://www.youtube-nocookie.com'],
+          ...(secureTransport ? {} : { 'upgrade-insecure-requests': null }),
+        },
       },
+      strictTransportSecurity: secureTransport,
     }),
   );
   // 005 NFR-11: lesson content (an exercise set of 100 reading questions, AI approval) can be megabytes; the parser

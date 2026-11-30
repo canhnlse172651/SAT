@@ -33,7 +33,11 @@ afterEach(async () => {
   app = undefined;
 });
 
-async function server(isDbReady: DbReady = () => true, webDistDir?: string) {
+async function server(
+  isDbReady: DbReady = () => true,
+  webDistDir?: string,
+  secureTransport?: boolean,
+) {
   const moduleRef = await Test.createTestingModule({
     imports: [
       LoggerModule.forRoot(loggerParams('silent')),
@@ -42,7 +46,7 @@ async function server(isDbReady: DbReady = () => true, webDistDir?: string) {
     ],
   }).compile();
   app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true });
-  configureApp(app, { webDistDir });
+  configureApp(app, { webDistDir, secureTransport });
   await app.init();
   return app.getHttpServer();
 }
@@ -64,6 +68,21 @@ describe('health endpoints', () => {
     const res = await request(await server(() => false)).get('/api/ready');
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ status: 'not_ready', checks: { mongo: 'down' } });
+  });
+});
+
+describe('transport security headers', () => {
+  it('an https deployment keeps HSTS and upgrade-insecure-requests', async () => {
+    const res = await request(await server(() => true, undefined, true)).get('/api/health');
+    expect(res.headers['strict-transport-security']).toBeDefined();
+    expect(res.headers['content-security-policy']).toContain('upgrade-insecure-requests');
+  });
+
+  it('a plain-http origin sends neither, so WebKit does not rewrite assets to https (022 NFR-8)', async () => {
+    const res = await request(await server(() => true, undefined, false)).get('/api/health');
+    expect(res.headers['strict-transport-security']).toBeUndefined();
+    expect(res.headers['content-security-policy']).not.toContain('upgrade-insecure-requests');
+    expect(res.headers['content-security-policy']).toContain('frame-src');
   });
 });
 

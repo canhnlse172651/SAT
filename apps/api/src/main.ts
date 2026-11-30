@@ -13,7 +13,10 @@ try {
     bufferLogs: true,
     abortOnError: false,
   });
-  configureApp(app, { webDistDir: config.WEB_DIST_DIR });
+  configureApp(app, {
+    webDistDir: config.WEB_DIST_DIR,
+    secureTransport: config.APP_ORIGIN.startsWith('https:'),
+  });
   // SIGTERM/SIGINT → app.close(): drain HTTP, then disconnect MongoDB. Force-exit if that hangs.
   app.enableShutdownHooks();
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {
