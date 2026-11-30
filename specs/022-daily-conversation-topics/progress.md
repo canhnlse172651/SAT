@@ -1,5 +1,17 @@
 # Progress — 022 Giao tiếp hằng ngày
 
+## Handoff 2026-11-30 — QA chạy lại 2026-11-30-1604 (một phần, sau edca58d / 68be513 / 0a92dd4)
+
+- Status: implementing (không chuyển verified — lần chạy một phần).
+- Done: 8 / 8 Pass — TC-193, TC-194, TC-198, TC-199, TC-200, TC-216, TC-223, TC-227 (Chromium, Firefox, WebKit trên http://127.0.0.1:4173).
+  Kết quả mong đợi của TC-193 / TC-223 (AC-1.5: `/san-bay/1` → A05), TC-194 (AC-11.13: 5 chặng Khách sạn) và TC-198 (AC-14.4 + §7 "Khách sạn —
+  đổi khu vực": phòng 816, vali trên giá) sửa theo spec, script ghi lại. Mọi ca TC-192 – TC-228 hiện Pass. Kết quả
+  `testing/runs/2026-11-30-1604/results.json`, QA trong `verification.md`.
+- Next: `/module 022` (tuỳ chọn) — phòng 816 khi mở lại ở chặng 2: nhãn "Bạn" và tên "Nhân viên buồng phòng" còn chồng 39 × 8 px; 2D sảnh:
+  dấu chỉ "Nói chuyện" che tên "Lễ tân". Chủ dự án / product-analyst: bong bóng cuối của nhân viên buồng phòng còn sau đoạn nối chặng 2 khi
+  người đó đã rời phòng (AC-17.2 vs AC-17.1 / AC-17.3). Sau đó `/test-module 022` toàn bộ (TC-001 – TC-191 chưa chạy).
+- Blockers / questions: câu hỏi bong bóng ở trên.
+
 ## Handoff 2026-11-30 — QA run 2026-11-30-1411 (một phần: TC-192 – TC-228)
 
 - Status: implementing (không chuyển verified — lần chạy một phần).

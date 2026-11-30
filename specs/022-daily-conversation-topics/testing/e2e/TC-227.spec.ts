@@ -92,9 +92,8 @@ for (const [name, type] of ENGINES)
     const b = await type.launch();
     try {
       for (const voice of [true, false]) {
-        // WebKit upgrades the page's http sub-resources on 127.0.0.1 to https (helmet CSP upgrade-insecure-requests) and fails;
-        // localhost is a secure context there, and the API allows the localhost origin outside production.
-        const page = await hv(b, voice, name === 'webkit' ? 'http://localhost:4173' : ORIGIN);
+        // Every engine on the same plain-http origin 127.0.0.1 (since edca58d no HSTS / upgrade-insecure-requests there).
+        const page = await hv(b, voice, ORIGIN);
         await stage1(page, 'khach-san', voice);
         await stage1(page, 'san-bay', voice);
         await page.context().close();
