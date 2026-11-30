@@ -81,7 +81,7 @@ const HALL_INNER = inset(TEMPLE_HALL, 0.2);
 /** Named places of both areas (the scene draws them where the plan says). */
 export const TEMPLE_POINTS = {
   /** Just inside the gate, facing the hall (AC-4.1). */
-  gate: { x: 0, z: 5.6, heading: Math.PI } as RoomSpot,
+  gate: { x: 0, z: 4.5, heading: Math.PI } as RoomSpot,
   /** In front of the hall's steps, in the court (AC-4.3, AC-4.4: facing the gate when coming out). */
   hallOut: { x: 0, z: -2.7, heading: Math.PI } as RoomSpot,
   /** Just inside the hall's door, facing the Buddha. */

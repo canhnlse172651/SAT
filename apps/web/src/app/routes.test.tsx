@@ -523,3 +523,56 @@ describe('022 V26-55 routes: S31 restaurant story', () => {
     });
   }
 });
+
+describe('024 routes: S32 "Chùa", T29 "Lời cầu nguyện"', () => {
+  const s32 = '/giai-tri/chua';
+  const t29 = '/gv/kho-tu-hoc/loi-cau-nguyen';
+  const byId = (id: string) => SCREENS.find((s) => s.id === id);
+
+  it('[024:AC-1.1] [024:AC-12.1] SCREENS declares S32 in area selfStudy and T29 in area gv', () => {
+    expect(byId('S32')).toMatchObject({ id: 'S32', name: 'Chùa', path: s32, area: 'selfStudy' });
+    expect(byId('T29')).toMatchObject({
+      id: 'T29',
+      name: 'Lời cầu nguyện',
+      path: t29,
+      area: 'gv',
+    });
+  });
+
+  it('[024:AC-1.4] sends a GV opening S32 to A05', async () => {
+    open(s32, gv);
+    expect(
+      await screen.findByRole('heading', { name: 'Không tìm thấy nội dung bạn yêu cầu.' }),
+    ).toBeInTheDocument();
+  });
+
+  it('[024:AC-1.3] sends a signed-out visitor on S32 to A01 with returnTo', async () => {
+    stubFetch({ 'GET /api/session': unauthenticated });
+    const { router } = open(s32);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
+    expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(s32)}`);
+  });
+
+  it('[024:AC-1.1] lets an HV open S32 — its own page, not the S27 lobby of a game', async () => {
+    stubFetch({});
+    const { router } = open(s32, hv);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:S32 )?Chùa/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(s32);
+  });
+
+  it('[024:AC-14.4] sends an HV opening T29 to S01', async () => {
+    stubFetch({});
+    const { router } = open(t29, hv);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
+  });
+
+  it('[024:AC-12.1] lets a GV open T29 inside Kho tự học', async () => {
+    stubFetch({});
+    open(t29, gv);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:T29 )?Lời cầu nguyện$/ }),
+    ).toBeInTheDocument();
+  });
+});

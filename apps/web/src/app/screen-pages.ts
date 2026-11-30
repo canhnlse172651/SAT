@@ -24,6 +24,7 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
   T11: async () => (await import('../features/students/StudentsPage')).StudentsPage,
   T17: async () => (await import('../features/account/AccountPage')).AccountPage,
   T28: async () => (await import('../features/store/PricesPage')).PricesPage,
+  T29: async () => (await import('../features/temple/PrayersPage')).PrayersPage,
   S01: async () => (await import('../features/classes/MyClassesPage')).MyClassesPage,
   // 019 AC-3.2: S22 is replaced by the S26 map; its path (old links, "Về Trò chơi") lands on S26
   S22: async () => (await import('../features/village/GamesRedirect')).GamesRedirect,
@@ -33,6 +34,7 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
   S26: async () => (await import('../features/village/VillagePage')).VillagePage,
   S27: async () => (await import('../features/village/LobbyPage')).LobbyPage,
   S28: async () => (await import('../features/lucky/LuckyPage')).LuckyPage,
+  S32: async () => (await import('../features/temple/TemplePage')).TemplePage,
   S29: async () => (await import('../features/conversation/TopicPage')).TopicPage,
   S30: async () => (await import('../features/conversation/ScenePage')).ScenePage,
   S31: async () => (await import('../features/conversation/StoryPage')).RestaurantPage,

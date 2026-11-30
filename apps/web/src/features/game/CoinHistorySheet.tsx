@@ -16,7 +16,7 @@ import { HISTORY_TEXT, useGameStore } from './game-store';
 /**
  * AC-8.4: "Lượt chơi", "Chế độ đơn giản" or "Mua {tên món}"; 018 AC-12.1, AC-12.6: "Cược / Thắng {current game name}"
  * — the row stores only its kind, so a renamed game relabels past rows; 021 AC-13.1: "Mua số may mắn ({n} số)",
- * "Trúng số may mắn ({k} số)".
+ * "Trúng số may mắn ({k} số)"; 024 AC-10.4: "Cúng dường ở chùa".
  */
 function labelOf(t: CoinTransactionDto): string {
   if (t.kind === 'run3d') return 'Lượt chơi';
@@ -29,6 +29,8 @@ function labelOf(t: CoinTransactionDto): string {
   if (t.kind === 'mission')
     return MISSION_TEXT.historyMission(missionDef(t.itemId ?? '')?.name ?? '');
   if (t.kind === 'missionBonus') return MISSION_TEXT.historyBonus;
+  // 024 AC-10.4
+  if (t.kind === 'offering') return 'Cúng dường ở chùa';
   return `Mua ${t.itemId ? itemName(t.itemId) : ''}`.trim();
 }
 

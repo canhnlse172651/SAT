@@ -1,0 +1,271 @@
+import {
+  TEMPLE_ERROR_CODES,
+  TEMPLE_RULES,
+  type RoomPoint,
+  type TempleArea,
+  type TempleEvent,
+  type TemplePlayer,
+} from '@sat/shared';
+import { create } from 'zustand';
+import { ApiError, apiRequest } from '../../lib/api-client';
+
+/** Event names of `GET /api/temple/live/stream`. */
+const EVENTS: TempleEvent['type'][] = [
+  'hello',
+  'tick',
+  'join',
+  'move',
+  'sit',
+  'stand',
+  'bow',
+  'leave',
+  'replaced',
+];
+
+/** Heartbeat: the server drops an HV after 9 s without one (AC-11.4). */
+const BEAT_MS = 3000;
+/** The server ticks every 5 s: this long without any event = the link is down. */
+const SILENCE_MS = 12_000;
+const RETRY_MS = 2000;
+
+/** One id per page load: a reload resumes; another tab or device takes over (AC-11.6). */
+const TAB = Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+export type LiveStatus = 'idle' | 'connecting' | 'online' | 'lost' | 'replaced';
+
+/** A bow another HV made, to replay on their chibi (AC-11.1). */
+export interface BowEvent {
+  id: string;
+  times: 1 | 3;
+  at: number;
+}
+
+interface LiveStore {
+  status: LiveStatus;
+  cid: string | null;
+  me: string | null;
+  players: Record<string, TemplePlayer & { at: number }>;
+  /** Who sits on each cushion (AC-5.1, AC-6.6). */
+  seats: (string | null)[];
+  bows: BowEvent[];
+  handle: (e: TempleEvent) => void;
+  setStatus: (s: LiveStatus) => void;
+}
+
+const emptySeats = (): (string | null)[] =>
+  Array.from({ length: TEMPLE_RULES.cushions }, () => null);
+
+/** 024 REQ-11: the other HVs in the temple, as the stream reports them. */
+export const useTempleLive = create<LiveStore>()((set, get) => ({
+  status: 'idle',
+  cid: null,
+  me: null,
+  players: {},
+  seats: emptySeats(),
+  bows: [],
+  setStatus: (status) =>
+    set(status === 'idle' ? { status, cid: null, players: {}, seats: emptySeats() } : { status }),
+  handle: (e) => {
+    const now = Date.now();
+    const s = get();
+    switch (e.type) {
+      case 'hello':
+        set({
+          status: 'online',
+          cid: e.cid,
+          me: e.me,
+          players: Object.fromEntries(e.players.map((p) => [p.id, { ...p, at: now - p.elapsed }])),
+          seats: e.seats,
+        });
+        return;
+      case 'join':
+        set({
+          players: { ...s.players, [e.player.id]: { ...e.player, at: now - e.player.elapsed } },
+        });
+        return;
+      case 'move': {
+        const p = s.players[e.id];
+        if (!p) return;
+        const seats = s.seats.map((x) => (x === e.id ? null : x));
+        set({
+          seats,
+          players: {
+            ...s.players,
+            [e.id]: { ...p, area: e.area, from: e.from, to: e.to, seat: null, at: now },
+          },
+        });
+        return;
+      }
+      case 'sit': {
+        const seats = s.seats.map((x) => (x === e.id ? null : x));
+        seats[e.seat] = e.id;
+        const p = s.players[e.id];
+        set({
+          seats,
+          players: p
+            ? { ...s.players, [e.id]: { ...p, area: 'hall', seat: e.seat, at: now } }
+            : s.players,
+        });
+        return;
+      }
+      case 'stand': {
+        const p = s.players[e.id];
+        set({
+          seats: s.seats.map((x) => (x === e.id ? null : x)),
+          players: p ? { ...s.players, [e.id]: { ...p, seat: null } } : s.players,
+        });
+        return;
+      }
+      case 'bow':
+        set({
+          bows: [
+            ...s.bows.filter((b) => now - b.at < 15_000),
+            { id: e.id, times: e.times, at: now },
+          ],
+        });
+        return;
+      case 'leave': {
+        const rest = { ...s.players };
+        delete rest[e.id];
+        set({ players: rest, seats: s.seats.map((x) => (x === e.id ? null : x)) });
+        return;
+      }
+      case 'replaced':
+        set({ status: 'replaced', cid: null, players: {}, seats: emptySeats() });
+        return;
+      default:
+        return;
+    }
+  },
+}));
+
+export interface TempleConnection {
+  stop(leave: boolean): void;
+  /** "Dùng ở đây" (AC-11.6). */
+  takeover(): void;
+  move(area: TempleArea, from: RoomPoint, to: RoomPoint): void;
+  /** Sit on a cushion: false when it is taken (AC-6.6, AC-11.5); true when free or not connected. */
+  sit(seat: number): Promise<boolean>;
+  stand(): void;
+  bow(times: 1 | 3): void;
+}
+
+/** Opens the live hall of S32 and keeps it alive (REQ-11). */
+export function connectTemple(): TempleConnection {
+  const store = useTempleLive.getState;
+  let es: EventSource | null = null;
+  let lastEvent = 0;
+  let retryTimer: number | null = null;
+  let stopped = false;
+
+  const open = () => {
+    if (stopped || typeof EventSource === 'undefined') return;
+    if (store().status !== 'online') store().setStatus('connecting');
+    const source = new EventSource(`/api/temple/live/stream?tab=${encodeURIComponent(TAB)}`);
+    es = source;
+    lastEvent = Date.now();
+    for (const type of EVENTS)
+      source.addEventListener(type, (ev) => {
+        if (es !== source) return;
+        lastEvent = Date.now();
+        let data: TempleEvent;
+        try {
+          data = JSON.parse((ev as MessageEvent<string>).data) as TempleEvent;
+        } catch {
+          return;
+        }
+        if (data.type === 'replaced') close();
+        store().handle(data);
+      });
+    source.onerror = () => {
+      if (es === source) lost();
+    };
+  };
+
+  const close = () => {
+    es?.close();
+    es = null;
+  };
+
+  const lost = () => {
+    if (stopped) return;
+    close();
+    if (store().status === 'replaced') return;
+    store().setStatus('lost');
+    if (retryTimer === null)
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        open();
+      }, RETRY_MS);
+  };
+
+  const watch = window.setInterval(() => {
+    if (es && !stopped && Date.now() - lastEvent > SILENCE_MS) lost();
+  }, 1000);
+
+  const post = (path: string, body: Record<string, unknown>) => {
+    const { cid, status } = store();
+    if (!cid || status !== 'online') return Promise.resolve();
+    return apiRequest(`/temple/live/${path}`, {
+      method: 'POST',
+      body: JSON.stringify({ cid, ...body }),
+    }).catch((err: unknown) => {
+      if (err instanceof ApiError && err.code === TEMPLE_ERROR_CODES.SEAT_TAKEN) throw err;
+      if (err instanceof ApiError && err.code === TEMPLE_ERROR_CODES.NOT_IN) lost();
+    });
+  };
+
+  const beat = window.setInterval(() => {
+    void post('beat', {});
+  }, BEAT_MS);
+
+  const leaveNow = () => {
+    const { cid } = store();
+    if (!cid) return;
+    void fetch('/api/temple/live/leave', {
+      method: 'POST',
+      keepalive: true,
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ cid }),
+    }).catch(() => undefined);
+  };
+  const onPageHide = () => leaveNow();
+  window.addEventListener('pagehide', onPageHide);
+
+  open();
+
+  return {
+    stop(leave) {
+      stopped = true;
+      window.clearInterval(watch);
+      window.clearInterval(beat);
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      window.removeEventListener('pagehide', onPageHide);
+      if (leave) leaveNow();
+      close();
+      store().setStatus('idle');
+    },
+    takeover() {
+      store().setStatus('connecting');
+      open();
+    },
+    move(area, from, to) {
+      void post('move', { area, from, to });
+    },
+    async sit(seat) {
+      try {
+        await post('sit', { seat });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    stand() {
+      void post('stand', {});
+    },
+    bow(times) {
+      void post('bow', { times });
+    },
+  };
+}

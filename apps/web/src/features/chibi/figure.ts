@@ -137,10 +137,21 @@ function mesh(geometry: BufferGeometry, material: Material, shadow = true): Mesh
 /**
  * What the figure does: `champion` holds a gold cup up and jumps (rank 1), `clap` claps with a medal (ranks 2, 3),
  * `idle` stands and sways (the crowd around the podium), `showcase` waves gently (S10 preview), `cheer` jumps with both
- * arms up, waving, happy face, no cup (next to the S08 countdown, 006 V26-27).
+ * arms up, waving, happy face, no cup (next to the S08 countdown, 006 V26-27). 024 (temple, AC-5.3): `stand` stands still
+ * with the arms down (no wave), `pray` stands with joined palms, `kneel` kneels on a cushion with joined palms.
  */
 export type ChibiPose =
-  'champion' | 'clap' | 'idle' | 'showcase' | 'cheer' | 'run' | 'sit' | 'host';
+  | 'champion'
+  | 'clap'
+  | 'idle'
+  | 'showcase'
+  | 'cheer'
+  | 'run'
+  | 'sit'
+  | 'host'
+  | 'stand'
+  | 'pray'
+  | 'kneel';
 
 /** Expression of a figure built with `moods` (018 S25: happy after a right answer, sad after a wrong one). */
 export type ChibiMood = 'neutral' | 'happy' | 'sad';
@@ -1104,6 +1115,27 @@ export function buildFigure(
         a.swing.rotation.x = -0.95 - 0.7 * lift;
         a.swing.rotation.z = (0.12 + 0.25 * lift) * a.s;
         a.yaw.rotation.y = 0.2 * lift * Math.sin(tt * 5);
+      }
+    } else if (pose === 'kneel' || pose === 'pray') {
+      // 024: joined palms in front of the chest; kneeling lowers the body and folds the legs back onto the cushion
+      const kneel = pose === 'kneel';
+      body.position.y = (kneel ? -0.2 : 0) + 0.006 * Math.sin(tt * 1.4);
+      for (const h of hips) {
+        h.rotation.x = kneel ? 1.5 : 0;
+        h.rotation.z = 0;
+      }
+      head.rotation.set(0.08, 0, 0);
+      for (const a of arms) {
+        a.swing.rotation.set(-1.25, 0, 0.05 * a.s);
+        a.yaw.rotation.y = -a.s * 0.62;
+      }
+    } else if (pose === 'stand') {
+      // 024: standing still, arms down — no wave or other idle gesture in the main hall
+      body.position.y = 0.008 * Math.sin(tt * 1.6);
+      head.rotation.set(0, 0, 0.025 * Math.sin(tt * 1.1));
+      for (const a of arms) {
+        a.swing.rotation.set(0, 0, 0.2 * a.s);
+        a.yaw.rotation.y = 0;
       }
     } else if (pose === 'clap') {
       const beat = Math.pow(0.5 + 0.5 * Math.sin(tt * clapRate), 0.7);

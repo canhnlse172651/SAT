@@ -48,6 +48,8 @@ export const SCREENS: readonly Screen[] = [
   s('T26', 'Đề thi thử HSK', '/gv/kho-tu-hoc/de-thi-thu', 'gv'),
   s('T27', 'Chữ Hán & bộ thủ', '/gv/kho-tu-hoc/chu-han', 'gv'),
   s('T28', 'Giá Cửa hàng', '/gv/kho-tu-hoc/gia-cua-hang', 'gv'),
+  // 024: every prayer HVs sent at the temple, in the Kho tự học navigation after T28
+  s('T29', 'Lời cầu nguyện', '/gv/kho-tu-hoc/loi-cau-nguyen', 'gv'),
   s('S01', 'Lớp của tôi', '/hv', 'hv'),
   s('S02', 'Trang lớp', '/hv/lop/:classId', 'hv'),
   s('S03', 'Xem bài học', '/hv/lop/:classId/buoc/:stepId', 'hv'),
@@ -83,4 +85,6 @@ export const SCREENS: readonly Screen[] = [
   s('S30', 'Tình huống giao tiếp', '/giai-tri/giao-tiep/:topic/:situation', 'selfStudy'),
   // 022 V26-55: the restaurant story — outside the S30 pattern (AC-14.2: old restaurant links redirect here)
   s('S31', 'Nhà hàng 3D', '/giai-tri/nha-hang', 'selfStudy'),
+  // 024: the temple in the outskirts, opened from S26; a static path, ranked before S27's /giai-tri/:game
+  s('S32', 'Chùa', '/giai-tri/chua', 'selfStudy'),
 ];
