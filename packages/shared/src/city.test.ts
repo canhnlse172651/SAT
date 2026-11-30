@@ -25,6 +25,8 @@ import {
   TRACKS,
   TRAIN,
   onOutRoad,
+  onTemplePath,
+  TEMPLE_PATH,
   CAROUSEL,
   CELL,
   DESTINATION_IDS,
@@ -103,7 +105,9 @@ describe('020 / 019 city walk surface (shared by the API and the web)', () => {
   });
 
   it('[019:AC-12.7] [022:AC-2.8] the plaza → farthest door walk in town (Phố giao tiếp included) takes 3 – 8 s', () => {
-    const town = CITY_ITEM_IDS.filter((id) => id !== 'airport' && id !== 'station');
+    const town = CITY_ITEM_IDS.filter(
+      (id) => id !== 'airport' && id !== 'station' && id !== 'temple',
+    );
     const longest = Math.max(
       ...town.map((id) => findPath(grid, SPAWN, ITEM_PLANS[id].door).length),
     );
@@ -245,8 +249,8 @@ describe('019 town plan (V26-47)', () => {
   it('[022:AC-2.1] Phố giao tiếp: 7 topic buildings along one street outside the park and the lot, the sign at its head; topic 8 = the two outskirts places (V26-57)', () => {
     const conv = CITY_ITEM_IDS.filter((id) => id.startsWith('conv'));
     expect(conv).toEqual(['conv1', 'conv2', 'conv3', 'conv4', 'conv5', 'conv6', 'conv7']);
-    // #8 – #16 of §7: the street's seven, then "Sân bay" (#15) and "Ga tàu" (#16)
-    expect(CITY_ITEM_IDS.slice(-9)).toEqual([...conv, 'airport', 'station']);
+    // #8 – #16 of §7: the street's seven, then "Sân bay" (#15) and "Ga tàu" (#16); 024 adds "Chùa" (#17) last
+    expect(CITY_ITEM_IDS.slice(-10)).toEqual([...conv, 'airport', 'station', 'temple']);
     const fronts = new Set(conv.map((id) => box(id).z1.toFixed(2)));
     expect(fronts.size).toBe(1);
     for (const id of conv) {
@@ -272,7 +276,10 @@ describe('019 town plan (V26-47)', () => {
     for (const id of CITY_ITEM_IDS) {
       const d = ITEM_PLANS[id].door;
       // 022 V26-57: the outskirts doors stand on the forecourt road's sidewalk
-      expect(onLotPaving(d.x, d.z) || onStreet(d.x, d.z) || onOutRoad(d.x, d.z), id).toBe(true);
+      expect(
+        onLotPaving(d.x, d.z) || onStreet(d.x, d.z) || onOutRoad(d.x, d.z) || onTemplePath(d.x, d.z),
+        id,
+      ).toBe(true);
     }
   });
 
@@ -377,7 +384,8 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
       [MAP.x0 + 0.6, 0],
       [MAP.x1 - 0.6, 5],
       [3, MAP.z0 + 0.6],
-      [-4, MAP.z1 - 0.6],
+      // 024: the temple backs onto the south edge at x −10.4 … 2.2 — the meadow west of it
+      [-16, MAP.z1 - 0.6],
     ] as const)
       expect(isWalkable(grid, x, z), `${x},${z}`).toBe(true);
     // most house blocks have a walkable back yard between their two rows
@@ -444,7 +452,7 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
     expect(q.z).toBeGreaterThan(MAP.z1 - 0.8);
   });
 
-  it('[019:AC-14.2] [021:AC-2.5] [022:AC-2.6] [022:AC-24.2] the nine "Chỉ đường" destinations are walkable points in order', () => {
+  it('[019:AC-14.2] [021:AC-2.5] [022:AC-2.6] [022:AC-24.2] [024:AC-3.1] the ten "Chỉ đường" destinations are walkable points in order', () => {
     expect(DESTINATION_IDS).toEqual([
       'gate',
       'store',
@@ -455,7 +463,10 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
       'talk',
       'airport',
       'station',
+      'temple',
     ]);
+    // 024 AC-3.2: row #10 walks to the door point of "Chùa"
+    expect(destinationPoint(grid, 'temple')).toEqual(ITEM_PLANS.temple.door);
     // 022 REQ-24: rows #8 / #9 walk to the door points of "Sân bay" / "Ga tàu" (building destinations)
     expect(destinationPoint(grid, 'airport')).toEqual(ITEM_PLANS.airport.door);
     expect(destinationPoint(grid, 'station')).toEqual(ITEM_PLANS.station.door);
@@ -630,4 +641,48 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
         Math.abs((PLANE_PARKS[i]?.x ?? 0) - (PLANE_PARKS[i - 1]?.x ?? 0)),
       ).toBeGreaterThanOrEqual(9);
   });
+});
+
+describe('024 the temple in the outskirts (#17 "Chùa")', () => {
+  const t = ITEM_PLANS.temple;
+  const inside = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+  const rectOfPlan = (p: { x: number; z: number; w: number; d: number }): Rect => ({
+    x0: p.x - p.w / 2,
+    x1: p.x + p.w / 2,
+    z0: p.z - p.d / 2,
+    z1: p.z + p.d / 2,
+  });
+
+  it('[024:AC-2.1] one compound of its own in the outskirts, door ≥ 12 m from the "Sân bay" and "Ga tàu" doors', () => {
+    const box = rectOfPlan(t);
+    expect(inside(OUTSKIRTS, box.x0, box.z0) && inside(OUTSKIRTS, box.x1, box.z1)).toBe(true);
+    for (const id of ['airport', 'station'] as const) {
+      const d = ITEM_PLANS[id].door;
+      expect(Math.hypot(t.door.x - d.x, t.door.z - d.z), id).toBeGreaterThanOrEqual(12 * METRE);
+      const o = rectOfPlan(ITEM_PLANS[id]);
+      expect(box.x1 < o.x0 || box.x0 > o.x1 || box.z1 < o.z0 || box.z0 > o.z1, id).toBe(true);
+    }
+    // clear of the airside, the runway, the railway and the platform
+    for (const r of [AIRSIDE, RUNWAY, TRACKS, PLATFORM])
+      expect(box.x1 < r.x0 || box.x0 > r.x1 || box.z1 < r.z0 || box.z0 > r.z1).toBe(true);
+    // the door point is in front of the compound's gate (+z faces the viewer; the gate faces the road, −z)
+    expect(t.door.z).toBeLessThan(box.z0);
+    expect(isWalkable(grid, t.door.x, t.door.z)).toBe(true);
+    expect(isWalkable(grid, t.x, t.z)).toBe(false);
+  });
+
+  it('[024:AC-2.2] "Đường lên chùa" joins the outskirts road to the door, walkable; the walk from the plaza takes 10 – 18 s', () => {
+    // it starts on the forecourt road of "Đường ra ngoại ô"
+    expect(onOutRoad(t.door.x, TEMPLE_PATH.z0 + 0.05)).toBe(true);
+    expect(onTemplePath(t.door.x, t.door.z)).toBe(true);
+    for (let z = TEMPLE_PATH.z0 + 0.3; z < TEMPLE_PATH.z1 - 0.3; z += 0.5)
+      expect(isWalkable(grid, t.door.x, z), `path at z=${z}`).toBe(true);
+    const p = findPath(grid, SPAWN, t.door);
+    expect(p.points.at(-1)).toEqual(t.door);
+    expect(p.length).toBeLessThanOrEqual(p.grid * 1.2 + 1e-6);
+    const seconds = p.length / WALK_SPEED;
+    expect(seconds, `${seconds.toFixed(2)} s`).toBeGreaterThanOrEqual(10);
+    expect(seconds, `${seconds.toFixed(2)} s`).toBeLessThanOrEqual(18);
+  });
+
 });

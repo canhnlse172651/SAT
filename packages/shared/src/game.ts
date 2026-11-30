@@ -216,6 +216,7 @@ export const coinTransactionSchema = z.object({
     'luckyWin',
     'mission',
     'missionBonus',
+    'offering',
   ]),
   amount: z.number().int(),
   balanceAfter: nonNegInt,
@@ -350,7 +351,7 @@ export function checkRunPlausibility(
 /**
  * `quizBet` / `quizWin`: 018 "AI là triệu phú" (AC-12.1); the label shown comes from the game's current name (AC-12.6).
  * `luckyBuy` / `luckyWin`: 021 Cửa hàng số may mắn (AC-13.1). `mission` / `missionBonus`: 023 rewards (AC-11.1; `itemId` = the
- * mission id).
+ * mission id). `offering`: 024 "Cúng dường ở chùa" (AC-10.4).
  */
 export type CoinTxKind =
   | 'run3d'
@@ -361,7 +362,8 @@ export type CoinTxKind =
   | 'luckyBuy'
   | 'luckyWin'
   | 'mission'
-  | 'missionBonus';
+  | 'missionBonus'
+  | 'offering';
 
 export interface CoinTxRow {
   id: string;
@@ -406,6 +408,9 @@ export interface WalletState {
   lucky?: { day: string; numbers: number[]; requests: string[] }[];
   /** 023: claim ids of mission rewards of today and yesterday, so a resent claim is a replay (AC-10.1). */
   missionClaims?: { id: string; day: string }[];
+  /** 024: the total offered at the temple (private, AC-9.1) and the latest offering request ids (replays, AC-10.2). */
+  offered?: number;
+  offerings?: string[];
 }
 
 const RECENT_KEEP = 20;

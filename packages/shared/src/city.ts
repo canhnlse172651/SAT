@@ -14,7 +14,7 @@ import { z } from 'zod';
 /**
  * The §7 buildings of S26, in §7 order (019 AC-4.2), then 021's lucky number shop (#7, AC-2.1), 022's 7 topic buildings
  * of Phố giao tiếp (#8 – #14, AC-2.1) and, since V26-57, the two places of topic 8 in the outskirts: #15 "Sân bay"
- * (`airport`) and #16 "Ga tàu" (`station`).
+ * (`airport`) and #16 "Ga tàu" (`station`); 024 adds #17 "Chùa" (`temple`) in the outskirts.
  */
 export const CITY_ITEM_IDS = [
   'runner',
@@ -33,6 +33,7 @@ export const CITY_ITEM_IDS = [
   'conv7',
   'airport',
   'station',
+  'temple',
 ] as const;
 export type CityItemId = (typeof CITY_ITEM_IDS)[number];
 
@@ -213,6 +214,23 @@ export function onOutRoad(x: number, z: number): boolean {
   return Math.abs(x - OUT_ROAD_X) <= STREET_HALF && z >= TOWN.z1 - 0.1 && z <= OUT_ROAD.z1;
 }
 
+/**
+ * 024 (AC-2.1, AC-2.2): the temple compound in the outskirts, south of the forecourt road between the station's platform
+ * and the airside fence, its back against the outer forest; the gate faces the road (−z), its door point ≥ 12 m from the
+ * "Sân bay" and "Ga tàu" doors. "Đường lên chùa" is a paved path from the forecourt road to that door point.
+ */
+export const TEMPLE_DOOR = { x: -4.1, z: 81.3 } as const;
+export const TEMPLE_PATH: Rect = {
+  x0: TEMPLE_DOOR.x - 0.9,
+  x1: TEMPLE_DOOR.x + 0.9,
+  z0: OUT_ROAD.z1 - 0.2,
+  z1: TEMPLE_DOOR.z + 0.5,
+};
+/** True on "Đường lên chùa" (024 AC-2.2). */
+export function onTemplePath(x: number, z: number): boolean {
+  return x >= TEMPLE_PATH.x0 && x <= TEMPLE_PATH.x1 && z >= TEMPLE_PATH.z0 && z <= TEMPLE_PATH.z1;
+}
+
 export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
   runner: back(10, 5, 9.15),
   quiz: front(4, -10, 4, 2.6),
@@ -241,6 +259,8 @@ export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
     d: 2.0,
     door: { x: -9.95, z: OUT_ROAD.z0 + 0.5 },
   },
+  // 024 AC-2.1: 12.6 × 6.4 compound, the gate in the middle of its north (road) side
+  temple: { x: TEMPLE_DOOR.x, z: 85.0, w: 12.6, d: 6.4, door: { ...TEMPLE_DOOR } },
 };
 
 /** Seeded random numbers: the same town for everyone (AC-4.2). */
@@ -745,7 +765,7 @@ export const TOWN_DECOR: TownDecor = (() => {
 
   /* the outskirts (V26-57): scattered trees on the grass, clear of the roads, the complexes and the airside */
   const orng = seeded(2657);
-  const outPlans = [ITEM_PLANS.airport, ITEM_PLANS.station];
+  const outPlans = [ITEM_PLANS.airport, ITEM_PLANS.station, ITEM_PLANS.temple];
   const inRect = (r: Rect, x: number, z: number, m: number) =>
     x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m;
   let outPlaced = 0;
@@ -756,6 +776,7 @@ export const TOWN_DECOR: TownDecor = (() => {
     const s = 1 + orng() * 0.6;
     if (
       onOutRoad(x, z) ||
+      inRect(TEMPLE_PATH, x, z, 1.2) ||
       inRect(OUT_ROAD, x, z, 1.2) ||
       Math.abs(x - OUT_ROAD_X) < STREET_HALF + 1.2
     )
@@ -1319,6 +1340,8 @@ export const DESTINATION_IDS = [
   // 022 V26-57 (REQ-24): rows #8 "Sân bay" and #9 "Ga tàu" — building destinations (their doors)
   'airport',
   'station',
+  // 024 AC-3.1: row #10 "Chùa" — a building destination (its door)
+  'temple',
 ] as const;
 export type DestinationId = (typeof DESTINATION_IDS)[number];
 
@@ -1329,7 +1352,7 @@ export type DestinationId = (typeof DESTINATION_IDS)[number];
 export function destinationPoint(g: WalkGrid, id: DestinationId): CityPoint {
   if (id === 'store') return { ...ITEM_PLANS.store.door };
   if (id === 'lucky') return { ...ITEM_PLANS.lucky.door };
-  if (id === 'airport' || id === 'station') return { ...ITEM_PLANS[id].door };
+  if (id === 'airport' || id === 'station' || id === 'temple') return { ...ITEM_PLANS[id].door };
   // 022 AC-2.7: the head of Phố giao tiếp, right in front of (south of) its arch
   if (id === 'talk') return { x: TALK_SIGN.x, z: TALK_SIGN.z + 1.2 };
   if (id === 'plaza') return { x: SPAWN.x, z: SPAWN.z };

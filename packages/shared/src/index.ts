@@ -25,3 +25,4 @@ export * from './city.js';
 export * from './lucky.js';
 export * from './missions.js';
 export * from './conversation/index.js';
+export * from './temple.js';

@@ -70,7 +70,10 @@ export interface StoryRoom {
 }
 
 /** The area of `room` that holds point `p` (the nearest one when between areas). */
-export function areaOf(room: StoryRoom, p: RoomPoint): { box: RoomBox; inner: RoomBox } {
+export function areaOf(
+  room: Pick<StoryRoom, 'box' | 'inner' | 'areas'>,
+  p: RoomPoint,
+): { box: RoomBox; inner: RoomBox } {
   const areas = room.areas ?? [{ box: room.box, inner: room.inner }];
   let best = areas[0] ?? { box: room.box, inner: room.inner };
   let bestD = Infinity;
@@ -104,7 +107,10 @@ const cx = (g: RoomGrid, i: number) => g.inner.x0 + (i + 0.5) * CELL;
 const cz = (g: RoomGrid, j: number) => g.inner.z0 + (j + 0.5) * CELL;
 
 /** The walkable floor of `room`, with `extra` discs (other characters) as obstacles too (AC-16.4). */
-export function buildGrid(room: StoryRoom, extra: readonly RoomDisc[] = []): RoomGrid {
+export function buildGrid(
+  room: Pick<StoryRoom, 'inner' | 'areas' | 'blockers'>,
+  extra: readonly RoomDisc[] = [],
+): RoomGrid {
   const inner = room.inner;
   const nx = Math.round((inner.x1 - inner.x0) / CELL);
   const nz = Math.round((inner.z1 - inner.z0) / CELL);
