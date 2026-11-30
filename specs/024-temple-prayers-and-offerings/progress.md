@@ -1,0 +1,42 @@
+# Progress — 024 Chùa — cầu nguyện và cúng dường
+
+## 2026-11-30 — /module 024 (lean flow)
+
+- Plan, tasks, test-cases.md (108 TC, every AC covered by an E2E / API case) and analysis.md (PASS) written; status → tasked.
+- T001 shared: `packages/shared/src/temple.ts` (plan of the court and the hall walkable through 022's room grid, 24 cushions,
+  prayer / offering rules, `applyOffering`, API and live contracts), coin kind `offering`, city building #17 `temple` with
+  "Đường lên chùa" and destination `temple`; `buildGrid` / `areaOf` accept any plan. Tests first (15 new + city tests).
+- T002 backend: `modules/temple` — `GET /temple`, prayers (conditional daily counter < 10, request id = one prayer),
+  offerings through one wallet compare-and-set (`offered`, `offerings` request ids, ledger row `offering:<userId>:<requestId>`),
+  live hall `TempleHub` (SSE, beat 3 s / 9 s, grace 5 s, account re-check 3 s, atomic cushions, newer tab replaces), GV
+  `/temple-prayers` (search folded text or HV name, HV and day filters, read toggle), purge with the HV, dev bots.
+- T003 – T017 web: S32 (`features/temple`: 3D court and hall drawn procedurally, chibi poses `stand` / `pray` / `kneel`
+  added to `features/chibi/figure.ts`, walking, fade between areas, cushions, 3 bows, prayer box, offering panel +
+  confirmation, "Lời cầu nguyện của tôi", other HVs live with names, "Dùng ở đây", 2D picture, reduced motion / slow device),
+  S26 building #17 + 2D card + "Chỉ đường" row 10 + return to the gate, "Cúng dường ở chùa" in "Lịch sử xu", T29 in the
+  Kho tự học navigation.
+- Found and fixed while walking it: 020's `cityStreamQuerySchema` / move bodies capped coordinates at ±60 although the
+  outskirts (V26-57) reach z ≈ 88.6 — a return from "Sân bay", "Ga tàu" or the temple got 400 and "Mất kết nối" (now
+  ±`WALK_EDGE`, shared test added).
+- Walked in the production build (hermetic server, headless Chromium with SwiftShader): court, hall, sit, bow, prayer sent
+  and listed on T29, offering 100 xu (1.250 → 1.150, ledger row), phone layout, S26 building and 10-row menu, two real HVs
+  seeing each other, 23 bots + 1 HV = full hall line and buttons, a leaver frees the cushion, a second tab shows
+  "Bạn đang ở chùa trên một thẻ hoặc thiết bị khác.".
+
+Checks (this session): `run typecheck` exit 0; `run test` → 1959 passed, 1 failed (`packages/shared/src/api/session.test.ts`
+— an uncommitted change that was already in the working tree before this session, not 024); `run build` ok; `run test:e2e`
+→ 10 passed. `run lint` reports 43 errors, all in the untracked `combine-module-test/` folder (pre-existing); every file
+024 touched lints clean.
+
+## Handoff 2026-11-30 18:30 — /module 024 (implementer)
+- Status: 024 implementing — 17/17 tasks done   Branch: feat/024-temple-prayers-and-offerings @ see `git log -1`
+- Done this session: T001 – T017 (commits 1b98ed1, a571d8a, 25817ec, 8cbb6cf, 8007c23)
+- In progress: none
+- Next: `/test-module 024` trong phiên mới (agent QA, Playwright MCP)
+- Blockers / questions:
+  - Owner / reviewer: §10 of the spec — prayers may be sensitive personal data (Decree 13/2023, minors); no consent or
+    retention limit is implemented beyond the spec.
+  - The prototype `screen-flow-design.html` has no S32 / T29 yet (spec is the reference).
+  - 019 / 022 / 017 / 021 spec wording (10th building, 10th menu row, new ledger kind) to amend at their next spec change.
+  - QA: use two real logins (hv1 / hv2) for REQ-11 — `/api/dev/session` without `userId` always returns the first HV.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/temple.test.ts packages/shared/src/city.test.ts
