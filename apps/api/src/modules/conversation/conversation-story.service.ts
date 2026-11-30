@@ -127,7 +127,11 @@ export class ConversationStoryService {
       let completes = false;
       if (!run) {
         if (doc?.lastRunId === runId && stage === count) return toDto(doc, today);
-        if (stage !== 1) throw this.otherRun(toDto(doc, today));
+        if (stage !== 1) {
+          // 023 NFR-10: a stage of an earlier day's run counts for no mission (AC-14.7)
+          if (doc?.run?.id === runId) this.missions.stageNotCounted(d.topic, stage);
+          throw this.otherRun(toDto(doc, today));
+        }
         next = { run: { id: runId, day: today, stages: [{ n: 1, mistakes }] } };
       } else if (run.id !== runId) {
         throw this.otherRun(toDto(doc, today));
