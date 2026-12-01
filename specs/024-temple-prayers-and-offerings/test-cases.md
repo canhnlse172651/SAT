@@ -1,7 +1,7 @@
 ---
 feature: 024
 generated: 2026-11-30
-last_run: —
+last_run: 2026-12-01-0429
 ---
 
 # Test cases — 024 Chùa — cầu nguyện và cúng dường
@@ -15,7 +15,7 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng có test 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 111 | 0 | 0 | 0 | 107 | 4 | — |
+| 111 | 92 | 14 | 1 | 0 | 4 | [2026-12-01-0429](testing/runs/2026-12-01-0429/report.md) |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -157,3 +157,8 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng có test 
 ## Ghi chú lần chạy
 
 <!-- Mới nhất ở trên. -->
+
+- **2026-12-01-0429** (mã `e835f9d`, 3 phần nối tiếp): 92 / 107 ca tự động Pass, 14 Fail (TC-003, TC-008, TC-016, TC-019, TC-020, TC-023,
+  TC-024, TC-028, TC-070, TC-076, TC-078, TC-102, TC-110, TC-111), 1 Bị chặn (TC-079 — T23 của 016 chưa làm), 4 Thủ công.
+  Nặng nhất: TC-070 (ví 017 hỏng sau các lệnh trừ xu đồng thời). TC-024 là mâu thuẫn spec (AC-4.4 với AC-6.1).
+  Báo cáo: [testing/runs/2026-12-01-0429/report.md](testing/runs/2026-12-01-0429/report.md).

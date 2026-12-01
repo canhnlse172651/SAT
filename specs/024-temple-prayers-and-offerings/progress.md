@@ -28,6 +28,20 @@ Checks (this session): `run typecheck` exit 0; `run test` → 1959 passed, 1 fai
 → 10 passed. `run lint` reports 43 errors, all in the untracked `combine-module-test/` folder (pre-existing); every file
 024 touched lints clean.
 
+## Handoff 2026-12-01 — /test-module 024 (QA)
+
+- Status: implementing (QA FAIL)   Branch: feat/024-temple-prayers-and-offerings
+- Done: whole-module QA run 2026-12-01-0429 — 92 / 107 automated Pass, 14 Fail, 1 Bị chặn, 4 Thủ công (commits cc51f29,
+  b1f303b, 801b41b + aggregation). Report: testing/runs/2026-12-01-0429/report.md.
+- Next: `/module 024` — sửa TC-070, TC-076, TC-078, TC-003, TC-023, TC-028, TC-102, TC-019, TC-008, TC-110, TC-020, TC-016,
+  TC-111 (+ observation: hall occupants present before S32 opens are not drawn; HV 404 message on /api/temple-prayers);
+  then `/test-module 024` — chạy lại các TC đó.
+- Blockers / questions:
+  - Owner: TC-024 — AC-4.4 needs "Ra sân chùa" while kneeling, AC-6.1 allows exactly 4 buttons. Spec decision needed.
+  - TC-079 blocked until 016 builds T23's Kho tự học navigation.
+  - TC-070's cause is in 017's shared wallet (`wallet.service.ts` `flush()`) — affects every xu operation.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 024 TC-070
+
 ## Handoff 2026-12-01 — V26-67 / V26-68 re-approved (implementer)
 
 - Status: implementing (approved by canh 2026-12-01 → planned → tasked → implementing)   Branch: feat/024-temple-prayers-and-offerings
