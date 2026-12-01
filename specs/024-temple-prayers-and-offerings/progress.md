@@ -28,6 +28,16 @@ Checks (this session): `run typecheck` exit 0; `run test` → 1959 passed, 1 fai
 → 10 passed. `run lint` reports 43 errors, all in the untracked `combine-module-test/` folder (pre-existing); every file
 024 touched lints clean.
 
+## Handoff 2026-12-01 — V26-67 / V26-68 re-approved (implementer)
+
+- Status: implementing (approved by canh 2026-12-01 → planned → tasked → implementing)   Branch: feat/024-temple-prayers-and-offerings
+- Done since the last handoff: Buddha statue after the owner's reference (temple-buddha.ts — round, slightly narrow head,
+  black curls with uṣṇīṣa and no fringe, small ears standing out, slender body, narrow sloping shoulders, robe + bordered
+  sash, beads, dhyāna mudrā, soles up, two-ring lotus; dfdf548 … c8b383e); spec V26-68 (aca9fa6); test cases TC-027,
+  new TC-111 (5cb759a) — 111 TC, all Chưa chạy (4 Thủ công). `sdd check 024`: 0 errors.
+- Next: `/test-module 024` (agent QA, Playwright MCP) — whole module.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts packages/shared/src/temple.test.ts
+
 ## Handoff 2026-12-01 — V26-67 temple in the west outskirts (implementer)
 
 - Status: 024 clarified (spec change 6531822); code written before re-approval at the owner's request ("start code trước").
