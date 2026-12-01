@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- QA scripts read untyped API / data-attribute JSON */
 // Shared steps of the 024 QA scripts (S26 temple building, S32 "Chùa", T29 "Lời cầu nguyện"), set up as test-cases.md
 // "Dữ liệu và tài khoản dùng chung" says. Not a test file. House style of specs/022-*/testing/e2e/helpers.ts.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Browser, type BrowserContext, type Page, chromium, expect } from '@playwright/test';
 
@@ -417,4 +417,104 @@ export async function pixelDiff(page: Page, a: Buffer, b: Buffer, tol = 24): Pro
     },
     [`data:image/png;base64,${a.toString('base64')}`, `data:image/png;base64,${b.toString('base64')}`, tol] as const,
   );
+}
+
+/* ---------- part 2 (TC-036 … TC-071): prayers, offerings, the hall's cushions ---------- */
+
+/** A fresh HV kneeling on cushion `cushion` of the hall (balance set first when given). */
+export async function kneelingHv(browser: Browser, o: HvOptions & { balance?: number; cushion?: number } = {}) {
+  const hv = await newHv(browser, { viewport: HD, ...o });
+  if (o.balance !== undefined) await setBalance(hv.page, o.balance);
+  await openTemple(hv.page);
+  await enterHall(hv.page);
+  await sitOn(hv.page, o.cushion ?? 9);
+  return hv;
+}
+/** Removes the dev bots of the signed-in HV's workspace (they would sit on cushions of later cases). */
+export async function clearBots(page: Page) {
+  await call(page, 'DELETE', '/api/dev/temple/bots');
+}
+export const prayerBox = (page: Page) => page.getByRole('dialog', { name: 'Cầu nguyện' });
+export const prayerField = (page: Page) => page.getByRole('textbox', { name: 'Lời cầu nguyện của bạn' });
+export const offerBox = (page: Page) => page.getByRole('dialog', { name: 'Cúng dường' });
+export const panelMessage = (page: Page) => page.locator('.temple-panel__message');
+/** "Cầu nguyện" from the bottom panel. */
+export async function openPrayer(page: Page) {
+  await page.getByRole('button', { name: 'Cầu nguyện', exact: true }).click();
+  await expect(prayerBox(page)).toBeVisible();
+}
+/** "Cúng dường" from the bottom panel. */
+export async function openOffering(page: Page) {
+  await page.locator('.temple-panel__buttons').getByRole('button', { name: 'Cúng dường', exact: true }).click();
+  await expect(offerBox(page)).toBeVisible();
+}
+/** A prayer sent through the API as the page's HV. */
+export async function prayApi(page: Page, text: string, requestId = reqId()) {
+  return call(page, 'POST', '/api/temple/prayers', { requestId, text });
+}
+export async function offerApi(page: Page, amount: number, requestId = reqId()) {
+  return call(page, 'POST', '/api/temple/offerings', { requestId, amount });
+}
+export async function myPrayers(page: Page): Promise<{ id: string; at: string; text: string }[]> {
+  const out: { id: string; at: string; text: string }[] = [];
+  let before: string | null = null;
+  for (let i = 0; i < 20; i++) {
+    const r: any = await api(page, 'GET', `/api/temple/prayers${before ? `?before=${encodeURIComponent(before)}` : ''}`);
+    out.push(...r.items);
+    before = r.nextCursor;
+    if (!before) break;
+  }
+  return out;
+}
+export async function txs(page: Page): Promise<any[]> {
+  return (await api(page, 'GET', '/api/game/transactions')).items;
+}
+/** Milliseconds from the server's "now" to `hh:mm:ss` of the next Vietnam day. */
+export async function msToNextVnDay(page: Page, seconds = 5) {
+  const t = await api(page, 'GET', '/api/temple');
+  const now = Date.parse(t.now);
+  const vn = now + 7 * 3600_000;
+  const nextMidnightVn = Math.floor(vn / 86_400_000) * 86_400_000 + 86_400_000;
+  return nextMidnightVn - vn + seconds * 1000;
+}
+/** A box (page px) around the HV's chibi on the stage. */
+export async function chibiClip(page: Page) {
+  const you = (await temple(page)).you!;
+  const q = await toScreen(page, you, 0.6);
+  const r = q.scale * 1.6;
+  return { x: Math.max(0, q.x - r), y: Math.max(0, q.y - r * 1.4), width: r * 2, height: r * 2.2 };
+}
+/**
+ * Pictures of the HV's chibi for `ms` after an action, compared with the last one (the chibi at rest again): the largest
+ * pixel change — a bow changes far more than the idle breathing (≤ 146 of 44 000 pixels in TC-029). `ref` (before the
+ * action) against the last picture tells whether the view itself moved.
+ */
+export async function chibiMotion(page: Page, tc: string, ref: Buffer, clip: { x: number; y: number; width: number; height: number }, ms = 3000) {
+  const frames: Buffer[] = [];
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    frames.push(await page.screenshot({ clip }));
+    await page.waitForTimeout(80);
+  }
+  await page.waitForTimeout(600);
+  const rest = await page.screenshot({ clip });
+  let max = 0;
+  let at = 0;
+  let total = 1;
+  for (let i = 0; i < frames.length; i++) {
+    const d = await pixelDiff(page, frames[i]!, rest);
+    total = d.total;
+    if (d.diff > max) {
+      max = d.diff;
+      at = i;
+    }
+  }
+  const dir = shotDir();
+  if (dir) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${tc}-bow-peak.png`), frames[at]!);
+    writeFileSync(join(dir, `${tc}-bow-rest.png`), rest);
+  }
+  const view = await pixelDiff(page, ref, rest);
+  return { max, total, frames: frames.length, peakAt: at, viewMoved: view.diff };
 }
