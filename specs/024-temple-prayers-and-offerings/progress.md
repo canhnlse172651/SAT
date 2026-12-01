@@ -28,6 +28,20 @@ Checks (this session): `run typecheck` exit 0; `run test` → 1959 passed, 1 fai
 → 10 passed. `run lint` reports 43 errors, all in the untracked `combine-module-test/` folder (pre-existing); every file
 024 touched lints clean.
 
+## Handoff 2026-12-01 — V26-67 temple in the west outskirts (implementer)
+
+- Status: 024 clarified (spec change 6531822); code written before re-approval at the owner's request ("start code trước").
+  **Owner re-approval still pending** — then `set-status implementing`.   Branch: feat/024-temple-prayers-and-offerings
+- Done: T018 (d97f9d3) map — west forest strip + "Ngoại ô phía tây", "Đường lên chùa" from street z = 0, compound
+  24 × 16 map metres facing east, paifang 福, 4 bamboo groves, censer, 4 stone lanterns, hall on a two-tier podium with
+  double stair, round door / windows, double hip-and-gable roof (top 13.5 units > control tower 9.2), 2D card; T019
+  (0a33d40) S32 court with the same gate and hall (`temple-model.ts`), bamboo sway, outside 2D picture; test-cases.md:
+  110 TC (9 rewritten to V26-67, TC-109 AC-2.7, TC-110 AC-4.7). Shared tests: city 38/38, temple 17/17 this session.
+- Checked by eye (Playwright MCP, 1280 × 800): map zoom 0 % shows both outskirts and the forest on 4 sides; "Chỉ đường" →
+  "Chùa" walks to the gate; S32 shows the gate, bamboo, censer and hall with the HV visible inside the gate.
+- Open: owner re-approval of 024; `/test-module 024` (whole module, Chưa chạy).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts packages/shared/src/temple.test.ts
+
 ## Handoff 2026-11-30 18:30 — /module 024 (implementer)
 - Status: 024 implementing — 17/17 tasks done   Branch: feat/024-temple-prayers-and-offerings @ see `git log -1`
 - Done this session: T001 – T017 (commits 1b98ed1, a571d8a, 25817ec, 8cbb6cf, 8007c23)
