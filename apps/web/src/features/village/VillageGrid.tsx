@@ -169,25 +169,35 @@ const PLACE_PICS: Partial<Record<ItemId, { features: string[]; svg: JSX.Element 
       </>
     ),
   },
-  // 024 AC-2.4: the gate with its swept roof and the double-roofed hall, a pagoda, red walls, a censer
+  // 024 AC-2.4 (V26-67): the double-roofed main hall behind the three-bay paifang, bamboo on both sides, red walls
   temple: {
-    features: ['gate', 'hall', 'pagoda', 'walls', 'censer'],
+    features: ['paifang', 'doubleRoof', 'bamboo', 'walls'],
     svg: (
       <>
-        <rect x="4" y="22" width="56" height="14" className="village-pic__red" />
-        <rect x="18" y="12" width="28" height="12" className="village-pic__red" />
-        <path d="M12 14 Q32 4 52 14 L50 16 H14 Z" className="village-pic__gold" />
-        <path d="M18 9 Q32 1 46 9 L44 11 H20 Z" className="village-pic__gold" />
-        {[21, 27, 37, 43].map((x) => (
-          <rect key={x} x={x} y="15" width="2" height="9" className="village-pic__white" />
+        <rect x="2" y="30" width="60" height="7" className="village-pic__red" />
+        <rect x="2" y="29" width="60" height="1.6" className="village-pic__roof" />
+        <rect x="14" y="16" width="36" height="12" className="village-pic__stone" />
+        <path d="M6 18 Q32 13 58 18 L54 13 Q32 10 10 13 Z" className="village-pic__roof" />
+        <rect x="20" y="8" width="24" height="5" className="village-pic__red" />
+        <path d="M10 9 Q32 3 54 9 L50 5 Q32 1 14 5 Z" className="village-pic__roof" />
+        <circle cx="32" cy="23" r="3.6" className="village-pic__red" />
+        {[20, 44].map((x) => (
+          <circle key={x} cx={x} cy="21.5" r="2" className="village-pic__dark" />
         ))}
-        <rect x="50" y="6" width="6" height="30" className="village-pic__roof" />
-        {[8, 14, 20, 26].map((y) => (
-          <rect key={y} x="48" y={y} width="10" height="1.6" className="village-pic__dark" />
+        {[3, 7, 56, 60].map((x) => (
+          <rect key={x} x={x} y="12" width="1.2" height="25" className="village-pic__leaf" />
         ))}
-        <rect x="24" y="28" width="16" height="8" className="village-pic__dark" />
-        <path d="M20 29 Q32 23 44 29 Z" className="village-pic__gold" />
-        <circle cx="10" cy="31" r="2.6" className="village-pic__gold" />
+        <ellipse cx="5" cy="12" rx="4" ry="2.5" className="village-pic__leaf" />
+        <ellipse cx="59" cy="12" rx="4" ry="2.5" className="village-pic__leaf" />
+        {[21, 28, 36, 43].map((x) => (
+          <rect key={x} x={x} y="31" width="1.8" height="11" className="village-pic__red" />
+        ))}
+        <rect x="18" y="33" width="28" height="1.5" className="village-pic__navy" />
+        <rect x="29" y="33.4" width="6" height="3" className="village-pic__gold" />
+        <path d="M24 32 Q32 28 40 32 L38 30 Q32 27.5 26 30 Z" className="village-pic__gold" />
+        <path d="M16 35 Q20 33 24.5 35 L23.5 33.6 Q20 32.4 17 33.6 Z" className="village-pic__gold" />
+        <path d="M39.5 35 Q44 33 48 35 L47 33.6 Q44 32.4 40.5 33.6 Z" className="village-pic__gold" />
+        <rect x="14" y="42" width="36" height="2.5" className="village-pic__stone" />
       </>
     ),
   },

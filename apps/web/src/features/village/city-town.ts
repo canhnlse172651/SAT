@@ -65,6 +65,8 @@ import {
   type Rect,
   type TreePlan,
   TEMPLE_PATH,
+  WEST_BARRIER,
+  WEST_WOODS,
 } from '@sat/shared';
 import {
   type Builder,
@@ -160,6 +162,7 @@ export function buildTown(b: Builder): TownInfo {
   const roof = houses(b, rng);
   // 022 V26-57: the outskirts beyond the barrier forest (the complexes themselves are items)
   outskirts(b);
+  westOutskirts(b);
   forest(b);
   return { roof };
 }
@@ -216,6 +219,51 @@ function forest(b: Builder): void {
       // the belt itself is dense; beyond it one tree in four
       if (!deep && rng() > 0.22) continue;
       plant(px, pz, 1.05 + rng() * 0.6);
+    }
+}
+
+/* ---------- 024 V26-67: the west forest strip, the woods around the west outskirts, "Đường lên chùa" ---------- */
+
+function westOutskirts(b: Builder): void {
+  const rng = seeded(2667);
+  const step = 1.5;
+  const r = TEMPLE_PATH;
+  const dense = (area: Rect, keep: (x: number, z: number) => boolean) => {
+    for (let x = area.x0 + 0.5; x <= area.x1 - 0.4; x += step)
+      for (let z = area.z0 + 0.5; z <= area.z1 - 0.4; z += step) {
+        const px = x + (rng() - 0.5) * step * 0.7;
+        const pz = z + (rng() - 0.5) * step * 0.8;
+        if (!keep(px, pz)) continue;
+        belt(b, rng, px, pz, 1.0 + rng() * 0.6);
+      }
+  };
+  // the strip: dense over its whole length, clear of the path corridor
+  dense(WEST_BARRIER, (_x, z) => z < r.z0 - 0.8 || z > r.z1 + 0.8);
+  // the woods north and south of the zone and the strip: the dark forest floor, dense trees near the walkable ground,
+  // then thinning out like the belt beyond the map
+  const floor = (r: Rect) =>
+    b.box('pine', (r.x0 + r.x1) / 2, -0.008, (r.z0 + r.z1) / 2, r.x1 - r.x0, 0.004, r.z1 - r.z0);
+  floor({ ...WEST_BARRIER, z1: r.z0 - 0.4 });
+  floor({ ...WEST_BARRIER, z0: r.z1 + 0.4 });
+  for (const w of WEST_WOODS) {
+    floor(w);
+    const edge = w.z1 <= 0 ? w.z1 : w.z0;
+    dense(w, (x, z) => Math.abs(z - edge) < 9 || x > WEST_BARRIER.x0 - 6 || rng() < 0.6);
+  }
+  // "Đường lên chùa": stone flags from the town's west edge across the meadow and the strip to the gate, kerbs both sides
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const len = r.x1 - r.x0;
+  b.box(tex('stone', 'paving'), cx, 0.02, cz, len, 0.004, r.z1 - r.z0, 0, 0.55);
+  for (const s of [-1, 1]) b.box('kerb', cx, 0.03, cz + (s * (r.z1 - r.z0)) / 2, len, 0.06, 0.08);
+  // a few stone lanterns along it in the forest strip
+  for (let x = WEST_BARRIER.x0 + 1.2; x < WEST_BARRIER.x1; x += 2.6)
+    for (const s of [-1, 1]) {
+      const z = cz + (s * (r.z1 - r.z0 + 0.5)) / 2;
+      b.box('stone', x, 0.08, z, 0.2, 0.16, 0.2);
+      b.cyl('stone', x, 0.16, z, 0.045, 0.3, 6);
+      b.box('lamp', x, 0.52, z, 0.15, 0.14, 0.15);
+      b.cone('stone', x, 0.6, z, 0.17, 0.14, 4, Math.PI / 4);
     }
 }
 
@@ -292,14 +340,6 @@ function outskirts(b: Builder): void {
   for (const id of ['airport', 'station'] as const) {
     const p = ITEM_PLANS[id];
     b.box(tex('paving', 'paving'), p.x, 0.018, p.z + p.d / 2 + 0.2, p.w + 0.6, 0.004, 0.5, 0, 0.55);
-  }
-  // 024 AC-2.2: "Đường lên chùa" — stone flags from the forecourt road to the temple's gate, a kerb on each side
-  {
-    const r = TEMPLE_PATH;
-    const cx = (r.x0 + r.x1) / 2;
-    const cz = (r.z0 + r.z1) / 2;
-    b.box(tex('stone', 'paving'), cx, 0.02, cz, r.x1 - r.x0, 0.004, r.z1 - r.z0, 0, 0.55);
-    for (const s of [-1, 1]) b.box('kerb', cx + (s * (r.x1 - r.x0)) / 2, 0.03, cz, 0.08, 0.06, r.z1 - r.z0);
   }
   const t = ITEM_PLANS.airport;
   for (let i = 0; i < 9; i++)

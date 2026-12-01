@@ -27,6 +27,8 @@ import {
   onOutRoad,
   onTemplePath,
   TEMPLE_PATH,
+  WEST_BARRIER,
+  WEST_OUTSKIRTS,
   CAROUSEL,
   CELL,
   DESTINATION_IDS,
@@ -513,7 +515,8 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
     // the old meadow (≥ 6 m) stays between the town and the barrier; the barrier spans the map's whole width
     expect(BARRIER.z0 - TOWN.z1).toBeGreaterThanOrEqual(6 * METRE);
     expect(BARRIER.z1 - BARRIER.z0).toBeGreaterThanOrEqual(4 * METRE);
-    expect(BARRIER.x0).toBeLessThanOrEqual(MAP.x0);
+    // 024 V26-67 (AC-2.7): west of the meadow the map now holds the west forest strip and the west outskirts
+    expect(BARRIER.x0).toBeLessThanOrEqual(WEST_BARRIER.x1);
     expect(BARRIER.x1).toBeGreaterThanOrEqual(MAP.x1);
     expect(OUTSKIRTS.z0).toBeGreaterThanOrEqual(BARRIER.z1);
     expect(MAP.z1).toBeGreaterThanOrEqual(OUTSKIRTS.z1);
@@ -526,8 +529,8 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
       expect(isWalkable(grid, x, mid), `barrier at x=${x}`).toBe(false);
     // the forest edge surrounds the extended map: beyond MAP nothing is walkable, inside it the grass is
     expect(isWalkable(grid, 0, MAP.z1 + 1)).toBe(false);
-    expect(isWalkable(grid, MAP.x0 - 1, OUTSKIRTS.z0 + 5)).toBe(false);
-    expect(isWalkable(grid, MAP.x0 + 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
+    expect(isWalkable(grid, OUTSKIRTS.x0 - 1, OUTSKIRTS.z0 + 5)).toBe(false);
+    expect(isWalkable(grid, OUTSKIRTS.x0 + 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
     expect(isWalkable(grid, MAP.x1 - 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
     // a tap in the barrier away from the road lands on walkable ground outside the barrier (AC-23.5)
     const p = nearestWalkable(grid, 10, mid);
@@ -643,9 +646,10 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
   });
 });
 
-describe('024 the temple in the outskirts (#17 "Chùa")', () => {
+describe('024 the temple alone in the west outskirts (#17 "Chùa", V26-67)', () => {
   const t = ITEM_PLANS.temple;
   const inside = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+  const apart = (a: Rect, b: Rect) => a.x1 < b.x0 || a.x0 > b.x1 || a.z1 < b.z0 || a.z0 > b.z1;
   const rectOfPlan = (p: { x: number; z: number; w: number; d: number }): Rect => ({
     x0: p.x - p.w / 2,
     x1: p.x + p.w / 2,
@@ -653,30 +657,54 @@ describe('024 the temple in the outskirts (#17 "Chùa")', () => {
     z1: p.z + p.d / 2,
   });
 
-  it('[024:AC-2.1] one compound of its own in the outskirts, door ≥ 12 m from the "Sân bay" and "Ga tàu" doors', () => {
+  it('[024:AC-2.1] the west outskirts lie west of the town beyond a forest strip, apart from the airport / station outskirts', () => {
+    expect(WEST_BARRIER.x1).toBeLessThanOrEqual(TOWN.x0 - 6 * METRE);
+    expect(WEST_BARRIER.x1 - WEST_BARRIER.x0).toBeGreaterThanOrEqual(4 * METRE);
+    expect(WEST_OUTSKIRTS.x1).toBeLessThanOrEqual(WEST_BARRIER.x0);
+    // the strip runs the whole height of the map, so the two outskirts never meet
+    expect(WEST_BARRIER.z0).toBeLessThanOrEqual(MAP.z0);
+    expect(WEST_BARRIER.z1).toBeGreaterThanOrEqual(MAP.z1);
+    expect(apart(WEST_OUTSKIRTS, OUTSKIRTS)).toBe(true);
+    // the rest of the strip west of the forest (outside the zone) is forest too
+    for (const z of [WEST_OUTSKIRTS.z0 - 3, WEST_OUTSKIRTS.z1 + 3, MAP.z1 - 2])
+      expect(isWalkable(grid, (WEST_OUTSKIRTS.x0 + WEST_OUTSKIRTS.x1) / 2, z), `woods z=${z}`).toBe(false);
+  });
+
+  it('[024:AC-2.1] one compound 22 – 26 m wide and 14 – 18 m deep, alone in the zone, door ≥ 30 m from "Sân bay" and "Ga tàu"', () => {
     const box = rectOfPlan(t);
-    expect(inside(OUTSKIRTS, box.x0, box.z0) && inside(OUTSKIRTS, box.x1, box.z1)).toBe(true);
+    expect(inside(WEST_OUTSKIRTS, box.x0, box.z0) && inside(WEST_OUTSKIRTS, box.x1, box.z1)).toBe(true);
+    // the gate faces the road (east, +x): width along z, depth along x
+    expect(t.d).toBeGreaterThanOrEqual(22 * METRE);
+    expect(t.d).toBeLessThanOrEqual(26 * METRE);
+    expect(t.w).toBeGreaterThanOrEqual(14 * METRE);
+    expect(t.w).toBeLessThanOrEqual(18 * METRE);
+    expect(t.door.x).toBeGreaterThan(box.x1);
+    expect(t.door.z).toBeCloseTo(t.z, 5);
     for (const id of ['airport', 'station'] as const) {
       const d = ITEM_PLANS[id].door;
-      expect(Math.hypot(t.door.x - d.x, t.door.z - d.z), id).toBeGreaterThanOrEqual(12 * METRE);
-      const o = rectOfPlan(ITEM_PLANS[id]);
-      expect(box.x1 < o.x0 || box.x0 > o.x1 || box.z1 < o.z0 || box.z0 > o.z1, id).toBe(true);
+      expect(Math.hypot(t.door.x - d.x, t.door.z - d.z), id).toBeGreaterThanOrEqual(30 * METRE);
     }
-    // clear of the airside, the runway, the railway and the platform
-    for (const r of [AIRSIDE, RUNWAY, TRACKS, PLATFORM])
-      expect(box.x1 < r.x0 || box.x0 > r.x1 || box.z1 < r.z0 || box.z0 > r.z1).toBe(true);
-    // the door point is in front of the compound's gate (+z faces the viewer; the gate faces the road, −z)
-    expect(t.door.z).toBeLessThan(box.z0);
+    for (const id of CITY_ITEM_IDS) {
+      if (id === 'temple') continue;
+      const p = ITEM_PLANS[id];
+      expect(inside(WEST_OUTSKIRTS, p.x, p.z), id).toBe(false);
+    }
     expect(isWalkable(grid, t.door.x, t.door.z)).toBe(true);
     expect(isWalkable(grid, t.x, t.z)).toBe(false);
   });
 
-  it('[024:AC-2.2] "Đường lên chùa" joins the outskirts road to the door, walkable; the walk from the plaza takes 10 – 18 s', () => {
-    // it starts on the forecourt road of "Đường ra ngoại ô"
-    expect(onOutRoad(t.door.x, TEMPLE_PATH.z0 + 0.05)).toBe(true);
+  it('[024:AC-2.2] "Đường lên chùa" runs from the west end of street z = 0 through the forest strip to the door, the only way in', () => {
+    const mid = (TEMPLE_PATH.z0 + TEMPLE_PATH.z1) / 2;
+    expect(Z_STREETS).toContain(mid);
+    expect(TEMPLE_PATH.x1).toBeGreaterThanOrEqual(TOWN.x0);
+    expect(TEMPLE_PATH.x0).toBeLessThanOrEqual(t.door.x);
     expect(onTemplePath(t.door.x, t.door.z)).toBe(true);
-    for (let z = TEMPLE_PATH.z0 + 0.3; z < TEMPLE_PATH.z1 - 0.3; z += 0.5)
-      expect(isWalkable(grid, t.door.x, z), `path at z=${z}`).toBe(true);
+    for (let x = TEMPLE_PATH.x0 + 0.3; x < TEMPLE_PATH.x1 - 0.3; x += 0.5)
+      expect(isWalkable(grid, x, mid), `path at x=${x}`).toBe(true);
+    // every walkable cell of the forest strip lies on the path
+    for (let z = WEST_BARRIER.z0 + 0.2; z < WEST_BARRIER.z1; z += CELL)
+      for (let x = WEST_BARRIER.x0 + 0.2; x < WEST_BARRIER.x1; x += CELL)
+        if (isWalkable(grid, x, z)) expect(onTemplePath(x, z), `strip ${x},${z}`).toBe(true);
     const p = findPath(grid, SPAWN, t.door);
     expect(p.points.at(-1)).toEqual(t.door);
     expect(p.length).toBeLessThanOrEqual(p.grid * 1.2 + 1e-6);
@@ -685,6 +713,13 @@ describe('024 the temple in the outskirts (#17 "Chùa")', () => {
     expect(seconds, `${seconds.toFixed(2)} s`).toBeLessThanOrEqual(18);
   });
 
+  it('[024:AC-2.7] the map holds the town and both outskirts; the walk grid covers it', () => {
+    for (const r of [TOWN, OUTSKIRTS, WEST_OUTSKIRTS, WEST_BARRIER])
+      expect(inside(MAP, r.x0, r.z0) && inside(MAP, r.x1, r.z1)).toBe(true);
+    expect(WALK_EDGE).toBeGreaterThanOrEqual(Math.max(-MAP.x0, MAP.x1, -MAP.z0, MAP.z1));
+    // the grass of the zone around the compound is walkable (behind it too)
+    expect(isWalkable(grid, WEST_OUTSKIRTS.x0 + 1, t.z)).toBe(true);
+  });
 });
 
 describe('020 stream / move coordinates cover the whole map (outskirts included)', () => {

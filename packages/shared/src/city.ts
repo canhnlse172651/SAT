@@ -86,7 +86,29 @@ export const OUTSKIRTS: Rect = {
   z0: BARRIER.z1,
   z1: BARRIER.z1 + 29.5,
 };
-export const MAP: Rect = { ...MEADOW_RECT, z1: OUTSKIRTS.z1 };
+/**
+ * 024 V26-67 (AC-2.1, AC-2.2, AC-2.7): the west outskirts "Ngoại ô phía tây" beyond a forest strip west of the meadow — the
+ * strip runs the map's whole height (the two outskirts never meet) and only "Đường lên chùa" crosses it. The zone is a
+ * grass band around the road's line; the rest of the land west of the strip is forest (`WEST_WOODS`).
+ */
+export const WEST_BARRIER: Rect = {
+  x0: MEADOW_RECT.x0 - BARRIER_DEPTH,
+  x1: MEADOW_RECT.x0,
+  z0: MEADOW_RECT.z0,
+  z1: OUTSKIRTS.z1,
+};
+export const WEST_OUTSKIRTS: Rect = {
+  x0: WEST_BARRIER.x0 - 37,
+  x1: WEST_BARRIER.x0,
+  z0: -29,
+  z1: 29,
+};
+export const MAP: Rect = { x0: WEST_OUTSKIRTS.x0, x1: MEADOW_RECT.x1, z0: MEADOW_RECT.z0, z1: OUTSKIRTS.z1 };
+/** The forest west of the strip, north and south of the west outskirts (not walkable, drawn like the strip). */
+export const WEST_WOODS: readonly Rect[] = [
+  { x0: MAP.x0, x1: WEST_BARRIER.x0, z0: MAP.z0, z1: WEST_OUTSKIRTS.z0 },
+  { x0: MAP.x0, x1: WEST_BARRIER.x0, z0: WEST_OUTSKIRTS.z1, z1: MAP.z1 },
+];
 export const FOREST_DEPTH = 7.5;
 /** Half size of the square the walk grid covers (it contains `MAP`). */
 export const WALK_EDGE = Math.max(-MAP.x0, MAP.x1, -MAP.z0, MAP.z1);
@@ -215,16 +237,19 @@ export function onOutRoad(x: number, z: number): boolean {
 }
 
 /**
- * 024 (AC-2.1, AC-2.2): the temple compound in the outskirts, south of the forecourt road between the station's platform
- * and the airside fence, its back against the outer forest; the gate faces the road (−z), its door point ≥ 12 m from the
- * "Sân bay" and "Ga tàu" doors. "Đường lên chùa" is a paved path from the forecourt road to that door point.
+ * 024 V26-67 (AC-2.1, AC-2.2): the temple compound alone in the west outskirts, its gate facing east onto "Đường lên chùa" —
+ * a paved path continuing the town's middle east–west street (z = 0) from the town's west edge across the meadow and the
+ * forest strip to the door point in front of the gate's middle bay.
  */
-export const TEMPLE_DOOR = { x: -4.1, z: 81.3 } as const;
+/** The compound in map units: 24 × 16 map metres (a map metre = 1.656 units, `METRE`). */
+export const TEMPLE_WIDTH = 24 * 2.3 * 0.72;
+export const TEMPLE_DEPTH = 16 * 2.3 * 0.72;
+export const TEMPLE_DOOR = { x: WEST_BARRIER.x0 - 5.1, z: 0 } as const;
 export const TEMPLE_PATH: Rect = {
-  x0: TEMPLE_DOOR.x - 0.9,
-  x1: TEMPLE_DOOR.x + 0.9,
-  z0: OUT_ROAD.z1 - 0.2,
-  z1: TEMPLE_DOOR.z + 0.5,
+  x0: TEMPLE_DOOR.x - 0.5,
+  x1: TOWN.x0 + 0.3,
+  z0: TEMPLE_DOOR.z - 1.2,
+  z1: TEMPLE_DOOR.z + 1.2,
 };
 /** True on "Đường lên chùa" (024 AC-2.2). */
 export function onTemplePath(x: number, z: number): boolean {
@@ -259,8 +284,14 @@ export const ITEM_PLANS: Record<CityItemId, ItemPlan> = {
     d: 2.0,
     door: { x: -9.95, z: OUT_ROAD.z0 + 0.5 },
   },
-  // 024 AC-2.1: 12.6 × 6.4 compound, the gate in the middle of its north (road) side
-  temple: { x: TEMPLE_DOOR.x, z: 85.0, w: 12.6, d: 6.4, door: { ...TEMPLE_DOOR } },
+  // 024 V26-67 AC-2.1: a compound 24 map metres wide (along z) and 16 deep (along x), the gate in the middle of its east side
+  temple: {
+    x: TEMPLE_DOOR.x - 0.6 - TEMPLE_DEPTH / 2,
+    z: TEMPLE_DOOR.z,
+    w: TEMPLE_DEPTH,
+    d: TEMPLE_WIDTH,
+    door: { ...TEMPLE_DOOR },
+  },
 };
 
 /** Seeded random numbers: the same town for everyone (AC-4.2). */
@@ -758,6 +789,7 @@ export const TOWN_DECOR: TownDecor = (() => {
     const kind: TreePlan['kind'] = mrng() < 0.35 ? 'pine' : 'tree';
     const s = 1 + mrng() * 0.7;
     if (x > TOWN.x0 - 2 && x < TOWN.x1 + 2 && z > TOWN.z0 - 2 && z < TOWN.z1 + 2) continue;
+    if (Math.abs(z - TEMPLE_DOOR.z) < 2.6 && x < TOWN.x0) continue;
     if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6)) continue;
     out.trees.push({ x, z, kind, s });
     placed += 1;
@@ -765,7 +797,7 @@ export const TOWN_DECOR: TownDecor = (() => {
 
   /* the outskirts (V26-57): scattered trees on the grass, clear of the roads, the complexes and the airside */
   const orng = seeded(2657);
-  const outPlans = [ITEM_PLANS.airport, ITEM_PLANS.station, ITEM_PLANS.temple];
+  const outPlans = [ITEM_PLANS.airport, ITEM_PLANS.station];
   const inRect = (r: Rect, x: number, z: number, m: number) =>
     x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m;
   let outPlaced = 0;
@@ -776,7 +808,6 @@ export const TOWN_DECOR: TownDecor = (() => {
     const s = 1 + orng() * 0.6;
     if (
       onOutRoad(x, z) ||
-      inRect(TEMPLE_PATH, x, z, 1.2) ||
       inRect(OUT_ROAD, x, z, 1.2) ||
       Math.abs(x - OUT_ROAD_X) < STREET_HALF + 1.2
     )
@@ -799,6 +830,23 @@ export const TOWN_DECOR: TownDecor = (() => {
     if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.8)) continue;
     out.trees.push({ x, z, kind, s });
     outPlaced += 1;
+  }
+
+  /* 024 V26-67: a few pines on the grass of the west outskirts, clear of the compound and the path */
+  const wrng = seeded(2667);
+  const tp = ITEM_PLANS.temple;
+  let westPlaced = 0;
+  for (let k = 0; k < 2000 && westPlaced < 12; k++) {
+    const x = WEST_OUTSKIRTS.x0 + 1 + wrng() * (WEST_OUTSKIRTS.x1 - WEST_OUTSKIRTS.x0 - 2);
+    const z = WEST_OUTSKIRTS.z0 + 1 + wrng() * (WEST_OUTSKIRTS.z1 - WEST_OUTSKIRTS.z0 - 2);
+    const s = 1.1 + wrng() * 0.5;
+    if (inRect(TEMPLE_PATH, x, z, 1.6)) continue;
+    if (inRect({ x0: tp.x - tp.w / 2, x1: tp.x + tp.w / 2, z0: tp.z - tp.d / 2, z1: tp.z + tp.d / 2 }, x, z, 2.2))
+      continue;
+    if (x < WEST_OUTSKIRTS.x0 + 2.2) continue;
+    if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 3.2)) continue;
+    out.trees.push({ x, z, kind: 'pine', s });
+    westPlaced += 1;
   }
   return out;
 })();
@@ -852,6 +900,10 @@ export const BLOCKERS: readonly Blocker[] = [
     z0: BARRIER.z0,
     z1: BARRIER.z1,
   },
+  // 024 V26-67 (AC-2.2): the west forest strip except "Đường lên chùa", and the woods north / south of the west outskirts
+  { kind: 'rect', x0: WEST_BARRIER.x0, x1: WEST_BARRIER.x1, z0: WEST_BARRIER.z0 - 5, z1: TEMPLE_PATH.z0 },
+  { kind: 'rect', x0: WEST_BARRIER.x0, x1: WEST_BARRIER.x1, z0: TEMPLE_PATH.z1, z1: WEST_BARRIER.z1 + 5 },
+  ...WEST_WOODS.map((r): Blocker => ({ kind: 'rect', x0: r.x0 - 5, x1: r.x1, z0: r.z0 - 5, z1: r.z1 + 5 })),
   { kind: 'rect', x0: TRACKS.x0, x1: TRACKS.x1, z0: TRACKS.z0, z1: CROSSING.z0 },
   { kind: 'rect', x0: TRACKS.x0, x1: TRACKS.x1, z0: CROSSING.z1, z1: TRACKS.z1 },
   { kind: 'rect', ...PLATFORM },
