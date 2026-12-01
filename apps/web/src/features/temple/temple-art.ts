@@ -214,7 +214,7 @@ export function buildHall(b: Builder): void {
     new Matrix4().compose(
       new Vector3(bx, headY + 0.12, -6.55),
       new Quaternion(),
-      new Vector3(1.32, 1.32, 1),
+      new Vector3(1.08, 1.08, 1),
     ),
   );
   b.add(

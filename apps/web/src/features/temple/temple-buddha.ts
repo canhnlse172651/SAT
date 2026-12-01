@@ -250,12 +250,14 @@ export function buildBuddha(
 
   // the head: large and round, tipped a little back so its face meets the camera looking down (54°); every part of the
   // head is placed in its own frame (offsets from its centre, turned with it)
-  const head = sat(0, 2.8, 0.04);
+  const head = sat(0, 2.7, 0.04);
+  // the head's size against its first round design: smaller, and narrower still (a slender face)
+  const HS = new Vector3(0.8, 0.88, 0.86);
   const qh = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.26);
   const hp = (dx: number, dy: number, dz: number) =>
-    new Vector3(dx, dy, dz).applyQuaternion(qh).add(head);
+    new Vector3(dx, dy, dz).multiply(HS).applyQuaternion(qh).add(head);
   const part = (key: string, o: [number, number, number], r: [number, number, number], seg = 14) =>
-    ellipsoid(b, key, hp(...o), new Vector3(...r), qh, seg);
+    ellipsoid(b, key, hp(...o), new Vector3(...r).multiply(HS), qh, seg);
   part(SKIN, [0, 0, 0], [0.72, 0.86, 0.76], 28);
   for (const side of [-1, 1]) {
     part(SKIN, [side * 0.67, -0.12, 0.0], [0.075, 0.23, 0.12]); // ears, close to the head
@@ -276,7 +278,11 @@ export function buildBuddha(
     b.add(
       key,
       arc(span),
-      new Matrix4().compose(hp(...o), qh.clone().multiply(turn), new Vector3(r, r, t / 0.16)),
+      new Matrix4().compose(
+        hp(...o),
+        qh.clone().multiply(turn),
+        new Vector3(r * HS.x, r * HS.y, (t / 0.16) * HS.z),
+      ),
     );
   };
   for (const side of [-1, 1]) {
@@ -289,16 +295,17 @@ export function buildBuddha(
   // the hair: snail-shell curls over the crown and the back, the hairline well above the brows and over the ears
   part(HAIR_CORE, [0, 0.2, -0.1], [0.7, 0.76, 0.7], 22);
   const curl = (o: Vector3, r: number) => {
-    const p = o.clone().applyQuaternion(qh).add(head);
-    ellipsoid(b, HAIR, p, new Vector3(r, r, r), new Quaternion(), 8);
+    const p = o.clone().multiply(HS).applyQuaternion(qh).add(head);
+    const rr = r * HS.y;
+    ellipsoid(b, HAIR, p, new Vector3(rr, rr, rr), new Quaternion(), 8);
     const tip = p.clone().add(
       p
         .clone()
         .sub(head)
         .normalize()
-        .multiplyScalar(r * 0.8),
+        .multiplyScalar(rr * 0.8),
     );
-    ellipsoid(b, HAIR_TIP, tip, new Vector3(r * 0.3, r * 0.3, r * 0.3), new Quaternion(), 6);
+    ellipsoid(b, HAIR_TIP, tip, new Vector3(rr * 0.3, rr * 0.3, rr * 0.3), new Quaternion(), 6);
   };
   for (let lat = 0; lat < 9; lat++) {
     const phi = (lat / 9) * Math.PI * 0.68; // from the top down
