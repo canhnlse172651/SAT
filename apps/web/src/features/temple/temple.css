@@ -119,9 +119,64 @@
   background: var(--surface-2);
 }
 .temple-2d svg {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
   width: 100%;
   height: 100%;
-  max-width: 640px;
+  max-width: 560px;
+}
+/* V26-67: the outside picture beside the hall's — stacked on tall, narrow windows */
+@media (max-aspect-ratio: 1/1) {
+  .temple-2d {
+    flex-direction: column;
+  }
+}
+.temple-2d {
+  gap: var(--sp-3);
+}
+.t2-sky {
+  fill: var(--city-sky);
+}
+.t2-grass {
+  fill: var(--city-grass);
+}
+.t2-stone {
+  fill: var(--city-stone);
+}
+.t2-wallgrey {
+  fill: var(--city-kerb);
+}
+.t2-red {
+  fill: var(--brand);
+}
+.t2-roof {
+  fill: var(--city-post);
+}
+.t2-dark {
+  fill: var(--city-door);
+}
+.t2-gold {
+  fill: var(--medal-1);
+}
+.t2-goldline {
+  fill: none;
+  stroke: var(--medal-1);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.t2-navy {
+  fill: var(--studio-blue);
+}
+.t2-bamboo {
+  fill: var(--city-leaf);
+}
+.t2-plaque {
+  fill: var(--medal-1);
+  font-family: var(--font-han);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
 }
 .t2-wall {
   fill: var(--city-wall-3);

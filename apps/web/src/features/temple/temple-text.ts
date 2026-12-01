@@ -73,6 +73,7 @@ export const TEMPLE_TEXT = {
   useHere: 'Dùng ở đây',
   // 2D picture
   picture: 'Chánh điện: tượng Phật trên tòa sen, bàn thờ và các hàng bồ đoàn',
+  outsidePicture: 'Chùa nhìn từ ngoài: cổng bài lâu ba gian và chánh điện mái hai tầng, tre hai bên sân',
   sceneLabel: (area: string): string => `Khung cảnh 3D: ${area}`,
 } as const;
 

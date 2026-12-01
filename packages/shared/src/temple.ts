@@ -87,8 +87,6 @@ export const TEMPLE_POINTS = {
   /** Just inside the hall's door, facing the Buddha. */
   hallIn: { x: HALL_X, z: 6.0, heading: Math.PI } as RoomSpot,
   censer: { x: 0, z: 1.2 },
-  bellTower: { x: -7.4, z: -0.2 },
-  drumTower: { x: 7.4, z: -0.2 },
   buddha: { x: HALL_X, z: -5.6 },
   altar: { x: HALL_X, z: -4.0 },
   meritBox: { x: HALL_X, z: -3.05 },
@@ -96,11 +94,15 @@ export const TEMPLE_POINTS = {
 
 /** The hall's facade and steps seen from the court (blocker); the steps' front edge. */
 export const COURT_HALL: RoomBox = { x0: -6.4, x1: 6.4, z0: -7, z1: -3.3 };
-export const COURT_TREES: readonly RoomPoint[] = [
-  { x: -7.6, z: 4.4 },
-  { x: 7.6, z: 4.4 },
-  { x: -7.9, z: -5.2 },
-  { x: 7.9, z: -5.2 },
+/**
+ * V26-67 (§7 "Sân chùa" #4): bamboo groves on both sides of the court — two per side, each a clump of ≥ 8 culms within
+ * radius `r` (the bell / drum towers and the pines are gone).
+ */
+export const COURT_BAMBOO: readonly (RoomPoint & { r: number })[] = [
+  { x: -7.4, z: 4.0, r: 1.0 },
+  { x: 7.4, z: 4.0, r: 1.0 },
+  { x: -7.5, z: -1.2, r: 1.05 },
+  { x: 7.5, z: -1.2, r: 1.05 },
 ];
 export const COURT_LANTERNS: readonly RoomPoint[] = [
   { x: -2.7, z: 3.7 },
@@ -126,9 +128,7 @@ export const HALL_COLUMNS: readonly RoomPoint[] = [
 export const TEMPLE_BLOCKERS: readonly RoomBox[] = [
   COURT_HALL,
   around(TEMPLE_POINTS.censer.x, TEMPLE_POINTS.censer.z, 0.75),
-  around(TEMPLE_POINTS.bellTower.x, TEMPLE_POINTS.bellTower.z, 1.4),
-  around(TEMPLE_POINTS.drumTower.x, TEMPLE_POINTS.drumTower.z, 1.4),
-  ...COURT_TREES.map((t) => around(t.x, t.z, 0.45)),
+  ...COURT_BAMBOO.map((g) => around(g.x, g.z, g.r)),
   ...COURT_LANTERNS.map((l) => around(l.x, l.z, 0.24)),
   HALL_ALTAR,
   HALL_MERIT_BOX,

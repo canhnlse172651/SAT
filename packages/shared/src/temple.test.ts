@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  COURT_BAMBOO,
+  COURT_LANTERNS,
   CUSHIONS,
   TEMPLE_BLOCKERS,
   TEMPLE_COURT,
@@ -94,6 +96,20 @@ describe('024 temple plan (spec §7 "Sân chùa", "Chánh điện")', () => {
       const p = roomPath(grid, TEMPLE_POINTS.hallIn, a);
       expect(p.points.at(-1)).toEqual(a);
     }
+  });
+
+  it('[024:AC-4.1] V26-67: a bamboo grove on each side of the court, ≥ 4 stone lanterns, no bell / drum towers', () => {
+    expect(COURT_BAMBOO.filter((g) => g.x < 0).length).toBeGreaterThanOrEqual(1);
+    expect(COURT_BAMBOO.filter((g) => g.x > 0).length).toBeGreaterThanOrEqual(1);
+    for (const g of COURT_BAMBOO) {
+      expect(templeAreaAt(g)).toBe('court');
+      expect(roomWalkable(grid, g.x, g.z), `grove ${g.x},${g.z}`).toBe(false);
+      expect(g.x - g.r).toBeGreaterThanOrEqual(TEMPLE_COURT.x0);
+      expect(g.x + g.r).toBeLessThanOrEqual(TEMPLE_COURT.x1);
+    }
+    expect(COURT_LANTERNS.length).toBeGreaterThanOrEqual(4);
+    for (const l of COURT_LANTERNS) expect(roomWalkable(grid, l.x, l.z)).toBe(false);
+    expect('bellTower' in TEMPLE_POINTS || 'drumTower' in TEMPLE_POINTS).toBe(false);
   });
 
   it('[024:AC-4.6] two areas of one plan, separate boxes', () => {

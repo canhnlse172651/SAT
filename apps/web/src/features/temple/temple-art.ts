@@ -1,7 +1,8 @@
 /**
  * 024 S32 — the temple drawn procedurally (spec §7 "Sân chùa", "Chánh điện"; NFR-1: no model files). Two areas of one
- * plan (`@sat/shared` temple.ts): the courtyard (gate, flagstones, bronze censer with incense, bell and drum towers,
- * pines, stone lanterns, the main hall's facade with red columns, double eaves and the plaque 大雄宝殿) and, apart, the
+ * plan (`@sat/shared` temple.ts): the courtyard (V26-67: the map's paifang gate seen from inside, flagstones, the bronze
+ * censer with incense, bamboo groves on both sides, stone lanterns and the map's main hall facade — `temple-model.ts` — with
+ * the plaque 大雄宝殿) and, apart, the
  * main hall (the golden Buddha seated on a lotus with a halo, the altar with candles, a censer, flowers and fruit, the
  * merit box 功德箱, red columns, lanterns and banners, warm light, a wooden floor and 24 cushions). Loaded only by the
  * lazy 3D chunk. Local frame: x right, z towards the camera, ground at y = 0.
@@ -9,7 +10,7 @@
 import {
   COURT_HALL,
   COURT_LANTERNS,
-  COURT_TREES,
+  COURT_BAMBOO,
   CUSHIONS,
   CUSHION_R,
   HALL_ALTAR,
@@ -19,6 +20,7 @@ import {
   TEMPLE_COURT,
   TEMPLE_HALL,
   TEMPLE_POINTS,
+  seeded,
 } from '@sat/shared';
 import {
   CanvasTexture,
@@ -36,12 +38,23 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { type Builder, tex, unitBox } from '../village/city-art';
+import { Builder, tex, unitBox } from '../village/city-art';
+import {
+  TEMPLE_KEYS,
+  bambooGrove,
+  censer as censerBig,
+  compoundWall,
+  hallLayout,
+  mainHall,
+  paifang,
+  paifangLayout,
+  stoneLantern,
+} from './temple-model';
 
 /** Height of the hall's back wall (the camera keeps it in view). */
 export const HALL_WALL_H = 6.4;
-/** Height of the court's facade roof ridge. */
-export const COURT_BACK_H = 5.2;
+/** Height of the hall's ridge seen over the court's back edge (the camera keeps it in view; V26-67 hall, ridge behind z0). */
+export const COURT_BACK_H = 6.9;
 
 const X = new Vector3(1, 0, 0);
 const Z = new Vector3(0, 0, 1);
@@ -64,68 +77,11 @@ function tilted(
   b.add(key, unitBox(), new Matrix4().compose(new Vector3(x, y, z), rot, new Vector3(w, h, d)));
 }
 
-/**
- * A Chinese hip-and-gable roof: two slopes, a ridge, and corners swept up (飞檐). `w` × `d` is the eave's footprint;
- * `y` its lower edge.
- */
-function roof(
-  b: Builder,
-  key: string,
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  d: number,
-  h: number,
-) {
-  const slope = Math.atan2(h, d / 2);
-  const len = Math.hypot(h, d / 2);
-  for (const s of [-1, 1])
-    tilted(b, key, x, y + h / 2, z + (s * d) / 4, w, 0.12, len + 0.05, s * slope);
-  // ridge and its two upturned ends
-  b.box('roof2', x, y + h + 0.05, z, w * 0.82, 0.16, 0.2);
-  for (const s of [-1, 1])
-    tilted(b, 'roof2', x + s * w * 0.41, y + h + 0.16, z, 0.16, 0.3, 0.18, 0, -s * 0.5);
-  // the four swept-up eave corners
-  for (const sx of [-1, 1])
-    for (const sz of [-1, 1])
-      tilted(
-        b,
-        key,
-        x + sx * (w / 2 + 0.05),
-        y + 0.12,
-        z + sz * (d / 2 + 0.05),
-        0.55,
-        0.1,
-        0.3,
-        -sz * 0.15,
-        -sx * 0.55,
-      );
-}
-
-/** A row of red columns on a stone base. */
-function columns(b: Builder, xs: readonly number[], z: number, y: number, h: number, r = 0.16) {
-  for (const x of xs) {
-    b.cyl('stone', x, y, z, r * 1.5, 0.12, 10);
-    b.cyl('brand', x, y + 0.12, z, r, h - 0.12, 12);
-  }
-}
-
 /** A coniferous tree (tùng / bách): trunk and stacked cones. */
 function pine(b: Builder, x: number, z: number, s = 1) {
   b.cyl('trunk', x, 0, z, 0.12 * s, 0.9 * s, 8);
   for (let i = 0; i < 3; i++)
     b.cone('pine', x, (0.7 + i * 0.6) * s, z, (0.85 - i * 0.22) * s, 1.0 * s, 10);
-}
-
-/** A stone lantern (石灯笼): base, post, light box, small roof. */
-function stoneLantern(b: Builder, x: number, z: number) {
-  b.box('stone', x, 0.08, z, 0.42, 0.16, 0.42);
-  b.cyl('stone', x, 0.16, z, 0.08, 0.6, 8);
-  b.box('stone', x, 0.82, z, 0.34, 0.06, 0.34);
-  b.box('lamp', x, 0.98, z, 0.24, 0.26, 0.24);
-  b.cone('stone', x, 1.11, z, 0.3, 0.26, 4, Math.PI / 4);
-  b.sphere('stone', x, 1.4, z, 0.05);
 }
 
 /** The bronze censer (香炉) of the court: three legs, a round belly, a lid, incense sticks. */
@@ -148,50 +104,13 @@ function censer(b: Builder, x: number, z: number, s: number) {
   }
 }
 
-/** A two-storey pavilion (bell or drum tower) with its instrument in the open upper storey. */
-function tower(b: Builder, x: number, z: number, drum: boolean) {
-  b.box(tex('stone', 'paving'), x, 0.3, z, 2.6, 0.6, 2.6, 0, 0.6);
-  b.box('brand', x, 0.6 + 0.8, z, 2.2, 1.6, 2.2);
-  b.box('door', x, 0.6 + 0.6, z + 1.11, 0.7, 1.2, 0.02);
-  roof(b, tex('roof5', 'tiles'), x, 2.2, z, 2.9, 2.9, 0.5);
-  const top = 2.75;
-  for (const sx of [-1, 1])
-    for (const sz of [-1, 1]) b.cyl('brand', x + sx * 0.9, top, z + sz * 0.9, 0.09, 1.3, 8);
-  b.box('wood', x, top + 0.05, z, 2.0, 0.08, 2.0);
-  if (drum) {
-    // the drum lying on its stand, its skin towards the court
-    b.box('timber', x, top + 0.3, z, 0.9, 0.4, 0.3);
-    b.add(
-      'brand',
-      unitBoxCyl(),
-      new Matrix4().compose(
-        new Vector3(x, top + 0.75, z),
-        q(X, Math.PI / 2),
-        new Vector3(0.45, 0.6, 0.45),
-      ),
-    );
-    for (const s of [-1, 1])
-      b.add(
-        'court',
-        unitBoxCyl(),
-        new Matrix4().compose(
-          new Vector3(x, top + 0.75, z + s * 0.31),
-          q(X, Math.PI / 2),
-          new Vector3(0.42, 0.02, 0.42),
-        ),
-      );
-  } else {
-    // the bronze bell hanging from a beam
-    b.box('timber', x, top + 1.15, z, 1.4, 0.1, 0.12);
-    b.cyl('gold', x, top + 0.35, z, 0.36, 0.7, 14, 0.75);
-    b.sphere('gold', x, top + 1.05, z, 0.27, 0.12, 0.27);
-  }
-  roof(b, tex('roof5', 'tiles'), x, top + 1.3, z, 2.7, 2.7, 0.7);
-}
-
 /** Shared shapes added through `Builder.add` (copied into the batches; built once). */
-let shapes: { cyl: CylinderGeometry; ball: SphereGeometry; halo: TorusGeometry; aura: TorusGeometry } | null =
-  null;
+let shapes: {
+  cyl: CylinderGeometry;
+  ball: SphereGeometry;
+  halo: TorusGeometry;
+  aura: TorusGeometry;
+} | null = null;
 function shape(): NonNullable<typeof shapes> {
   shapes ??= {
     cyl: new CylinderGeometry(1, 1, 1, 20),
@@ -201,77 +120,68 @@ function shape(): NonNullable<typeof shapes> {
   };
   return shapes;
 }
-/** A unit cylinder (radius 1, height 1, centred) for rotated drums. */
-const unitBoxCyl = () => shape().cyl;
 
-/** The courtyard of S32 (§7 "Sân chùa"). */
+/**
+ * S32's gate: the paifang of the map (`temple-model.ts`) at this scale, a little in front of the court (joined to its front
+ * wall by two short walls) so that, seen from the camera, it never hides the HV starting just inside it.
+ */
+export const COURT_GATE = { z: TEMPLE_COURT.z1 + 2.0, g: 0.8 } as const;
+/** S32's main hall: the hall of the map at this size, its podium filling `COURT_HALL`, its stairs ending at its front. */
+export const COURT_HALL_SIZE = (() => {
+  const w = COURT_HALL.x1 - COURT_HALL.x0 - (2.6 * (COURT_HALL.x1 - COURT_HALL.x0)) / 28.6;
+  const d = 5.0;
+  const { front } = hallLayout(w, d);
+  return { w, d, z: COURT_HALL.z1 - front - d / 2 };
+})();
+
+/** The courtyard of S32 (§7 "Sân chùa", V26-67). */
 export function buildCourt(b: Builder): void {
   const C = TEMPLE_COURT;
+  const H = COURT_HALL_SIZE;
   // the hillside around and the flagstones of the court
-  b.box(tex('grass', 'grass'), 0, -0.06, 0, C.x1 - C.x0 + 10, 0.1, C.z1 - C.z0 + 10, 0, 0.3);
+  b.box(tex('grass', 'grass'), 0, -0.06, -2, C.x1 - C.x0 + 14, 0.1, C.z1 - C.z0 + 18, 0, 0.3);
   b.box(tex('paving', 'paving'), 0, 0, 0, C.x1 - C.x0, 0.02, C.z1 - C.z0, 0, 0.45);
-  // the stone path from the gate to the hall
-  b.box(tex('stone', 'paving'), 0, 0.015, 1.8, 2.2, 0.02, 10.4, 0, 0.6);
-  // red walls with tiled caps: both sides, the back, and low on both sides of the gate (the camera looks over them)
-  for (const s of [-1, 1]) {
-    b.box('brand', s * (C.x1 - 0.15), 1.0, 0, 0.3, 2.0, C.z1 - C.z0);
-    b.box(tex('roof5', 'tiles'), s * (C.x1 - 0.15), 2.05, 0, 0.6, 0.14, C.z1 - C.z0 + 0.3);
-    b.box('brand', s * 5.6, 0.35, C.z1 - 0.15, 6.8, 0.7, 0.3);
-    b.box(tex('roof5', 'tiles'), s * 5.6, 0.76, C.z1 - 0.15, 7.0, 0.12, 0.5);
-  }
-  b.box('brand', 0, 1.0, C.z0 + 0.15, C.x1 - C.x0, 2.0, 0.3);
-  // (1) the gate (山门) seen from inside: three bays, red columns, a swept roof, the plaque over the middle bay
-  columns(b, [-2.4, -0.9, 0.9, 2.4], C.z1 - 0.1, 0, 2.0, 0.13);
-  b.box('brand', 0, 2.05, C.z1 - 0.1, 5.2, 0.24, 0.5);
-  b.box('gold', 0, 2.2, C.z1 - 0.1, 5.3, 0.06, 0.55);
-  roof(b, tex('gold', 'tiles'), 0, 2.25, C.z1 - 0.1, 6.2, 1.6, 0.7);
-  // (3) the censer in the middle of the court
-  censer(b, TEMPLE_POINTS.censer.x, TEMPLE_POINTS.censer.z, 1.25);
-  // (4) the bell tower (left) and the drum tower (right), seen from the gate towards the hall
-  tower(b, TEMPLE_POINTS.bellTower.x, TEMPLE_POINTS.bellTower.z, false);
-  tower(b, TEMPLE_POINTS.drumTower.x, TEMPLE_POINTS.drumTower.z, true);
-  // (5) pines and stone lanterns
-  for (const t of COURT_TREES) pine(b, t.x, t.z, 1.15);
-  for (const l of COURT_LANTERNS) stoneLantern(b, l.x, l.z);
-  // (6) the main hall at the end of the court: platform, steps, red columns, lattice doors, double eaves
-  const H = COURT_HALL;
-  const hw = H.x1 - H.x0;
-  const hz = (H.z0 + H.z1) / 2;
-  b.box(tex('stone', 'paving'), 0, 0.25, hz, hw + 0.4, 0.5, H.z1 - H.z0, 0, 0.5);
-  for (let i = 0; i < 3; i++)
-    b.box('stone', 0, 0.08 + i * 0.14, H.z1 + 0.32 - i * 0.18, 3.2, 0.16, 0.24);
-  for (const s of [-1, 1]) b.box('stone', s * 1.75, 0.3, H.z1 + 0.15, 0.2, 0.6, 0.5);
-  b.box('brand', 0, 0.5 + 1.25, hz - 0.5, hw - 1.4, 2.5, 2.0);
-  for (let i = 0; i < 5; i++) {
-    const x = -2.4 + i * 1.2;
-    b.box('door', x, 0.5 + 1.1, hz + 0.52, 1.0, 2.0, 0.04);
-    for (let k = 0; k < 4; k++) b.box('gold', x, 0.75 + k * 0.45, hz + 0.55, 0.9, 0.03, 0.02);
-  }
-  columns(
-    b,
-    [-5.6, -4.0, -2.4, -0.8, 0.8, 2.4, 4.0, 5.6].filter((x) => Math.abs(x) > 0.5),
-    H.z1 - 0.35,
-    0.5,
-    2.5,
-    0.15,
+  // (2) the stone path from the gate to the hall's stairs
+  b.box(
+    TEMPLE_KEYS.stone,
+    0,
+    0.015,
+    (COURT_HALL.z1 + C.z1) / 2,
+    2.2,
+    0.02,
+    C.z1 - COURT_HALL.z1,
+    0,
+    0.6,
   );
-  columns(b, [-0.8, 0.8], H.z1 - 0.35, 0.5, 2.5, 0.15);
-  b.box('brand', 0, 3.05, H.z1 - 0.35, hw - 0.2, 0.22, 0.3);
-  b.box('gold', 0, 3.2, H.z1 - 0.35, hw, 0.06, 0.35);
-  roof(b, tex('gold', 'tiles'), 0, 3.15, hz, hw + 1.6, H.z1 - H.z0 + 1.4, 0.7);
-  b.box('brand', 0, 4.0, hz - 0.2, hw - 3, 0.6, 1.8);
-  roof(b, tex('gold', 'tiles'), 0, 4.25, hz - 0.2, hw - 1.4, 2.8, 0.9);
-  // the pearl and two dragons' heads on the ridge
-  b.sphere('flower3', 0, 5.32, hz - 0.2, 0.16);
-  for (const s of [-1, 1]) b.sphere('gold', s * 0.5, 5.28, hz - 0.2, 0.12, 0.1, 0.18);
-  // outside the walls: a few pines peeking over (the hillside)
+  // red walls with grey tiled caps: both sides, the back beside the hall, low on both sides of the gate
+  const t = 0.3;
+  for (const s of [-1, 1]) {
+    compoundWall(b, s * (C.x1 - t / 2), C.z0 - 4, s * (C.x1 - t / 2), C.z1, 2.2, t);
+    compoundWall(b, s * 5.1, C.z1 - t / 2, s * (C.x1 - t / 2), C.z1 - t / 2, 0.9, t);
+    compoundWall(b, s * 5.1, C.z1 - t / 2, s * 5.1, COURT_GATE.z - 1.0, 0.9, t);
+    compoundWall(b, s * (COURT_HALL.x1 + 0.3), C.z0 - 4, s * (C.x1 - t / 2), C.z0 - 4, 2.2, t);
+  }
+  // (1) the paifang seen from inside (its plaque is a sign, its lanterns move — `templeSigns`, `templeMotion`)
+  b.push(0, 0, COURT_GATE.z);
+  paifang(b, COURT_GATE.g);
+  b.pop();
+  // (3) the censer in the middle of the court (its smoke rises — `templeMotion`)
+  censerBig(b, TEMPLE_POINTS.censer.x, TEMPLE_POINTS.censer.z, 1.0);
+  // (4) the bamboo groves sway (`templeMotion`); (5) the stone lanterns
+  for (const l of COURT_LANTERNS) stoneLantern(b, l.x, l.z, 1.0);
+  // (6) the main hall at the end of the court: the map's facade (podium, double stair, railing, round windows and door,
+  // double hip-and-gable roof)
+  b.push(0, 0, H.z);
+  mainHall(b, H.w, H.d);
+  b.pop();
+  // outside the walls: pines and bamboo peeking over (the hillside)
   for (const [x, z] of [
     [-11.5, -4],
     [11.5, -3],
     [-12, 3.5],
     [12, 4.5],
-    [-6, -9.5],
-    [6.5, -9.8],
+    [-8.5, -12.5],
+    [8.8, -12.8],
   ] as const)
     pine(b, x, z, 1.4);
 }
@@ -450,7 +360,7 @@ function signMesh(
   return new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: t }));
 }
 
-/** The plaques: 安乐寺 on the gate (both faces), 大雄宝殿 over the hall's door, 功德箱 on the merit box. */
+/** The plaques: 福 on the gate (both faces), 大雄宝殿 over the hall's door, 功德箱 on the merit box. */
 export function templeSigns(font: string): { meshes: Mesh[]; dispose: () => void } {
   const out: Mesh[] = [];
   const add = (text: string, w: number, h: number, x: number, y: number, z: number, ry = 0) => {
@@ -460,10 +370,13 @@ export function templeSigns(font: string): { meshes: Mesh[]; dispose: () => void
     m.rotation.y = ry;
     out.push(m);
   };
-  const gz = TEMPLE_COURT.z1 - 0.1;
-  add('安乐寺', 1.6, 0.5, 0, 2.06, gz - 0.27, Math.PI);
-  add('安乐寺', 1.6, 0.5, 0, 2.06, gz + 0.27);
-  add('大雄宝殿', 2.4, 0.55, 0, 3.05, COURT_HALL.z1 - 0.18);
+  const gp = paifangLayout(COURT_GATE.g).plaque;
+  const gz = COURT_GATE.z;
+  add('福', gp.w * 0.92, gp.h * 0.92, 0, gp.y, gz - gp.z - 0.01, Math.PI);
+  add('福', gp.w * 0.92, gp.h * 0.92, 0, gp.y, gz + gp.z + 0.01);
+  const H = COURT_HALL_SIZE;
+  const hp = hallLayout(H.w, H.d).plaque;
+  add('大雄宝殿', hp.w * 0.92, hp.h * 0.8, 0, hp.y, H.z + hp.z + 0.1);
   const M = HALL_MERIT_BOX;
   const mz = M.z1 - 0.02;
   const sign = signMesh('功德箱', 1.0, 0.34, '#f3c64b', '#9c2a22', font);
@@ -491,7 +404,7 @@ export interface TempleMotion {
   dispose(): void;
 }
 
-/** Incense smoke over both censers, lanterns swaying, candle flames, the court's pines swaying. */
+/** Incense smoke over both censers, lanterns swaying, candle flames, the court's bamboo groves swaying. */
 export function templeMotion(material: (key: string) => Material): TempleMotion {
   const group = new Group();
   const smokeMat = new MeshBasicMaterial({
@@ -536,7 +449,23 @@ export function templeMotion(material: (key: string) => Material): TempleMotion 
     group.add(g);
     lanterns.push({ g, phase: lanterns.length * 1.7 });
   };
-  for (const s of [-1, 1]) lantern(s * 1.65, 2.05, TEMPLE_COURT.z1 - 0.1, 1);
+  for (const l of paifangLayout(COURT_GATE.g).lanterns)
+    lantern(l.x, l.y + 0.5, COURT_GATE.z + l.z, 1.1);
+  // the bamboo groves of the court, each swaying as a whole from its foot (V26-67, §7 "Sân chùa" #4)
+  const groves: { g: Group; phase: number }[] = [];
+  COURT_BAMBOO.forEach((c, i) => {
+    const pb = new Builder();
+    bambooGrove(pb, seeded(31 + i * 17), c.r, 4.4, 11);
+    const g = new Group();
+    for (const m of pb.meshes(material)) {
+      m.castShadow = true;
+      m.receiveShadow = true;
+      g.add(m);
+    }
+    g.position.set(c.x, 0, c.z);
+    group.add(g);
+    groves.push({ g, phase: i * 0.9 });
+  });
   for (const c of HALL_COLUMNS)
     lantern(c.x + (c.x < HALL_X ? 1.4 : -1.4), HALL_WALL_H - 0.7, c.z, 1.3);
   // candle flames on the altar
@@ -560,6 +489,10 @@ export function templeMotion(material: (key: string) => Material): TempleMotion 
       }
       smokeMat.opacity = 0.42;
       for (const l of lanterns) l.g.rotation.z = 0.06 * Math.sin(t * 1.3 + l.phase);
+      for (const b of groves) {
+        b.g.rotation.z = 0.025 * Math.sin(t * 1.1 + b.phase);
+        b.g.rotation.x = 0.018 * Math.sin(t * 0.8 + b.phase * 1.7);
+      }
       for (const [i, f] of flames.entries()) {
         const k = 1 + 0.12 * Math.sin(t * 9 + i * 2);
         f.scale.set(0.05, 0.11 * k, 0.05);
@@ -570,6 +503,7 @@ export function templeMotion(material: (key: string) => Material): TempleMotion 
       lanternGeo.dispose();
       smokeMat.dispose();
       flameMat.dispose();
+      for (const b of groves) b.g.traverse((o) => o instanceof Mesh && o.geometry.dispose());
       group.traverse((o) => {
         if (o instanceof Mesh && o.geometry instanceof PlaneGeometry) {
           o.geometry.dispose();
