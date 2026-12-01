@@ -260,8 +260,8 @@ export function buildBuddha(
     ellipsoid(b, key, hp(...o), new Vector3(...r).multiply(HS), qh, seg);
   part(SKIN, [0, 0, 0], [0.72, 0.86, 0.76], 28);
   for (const side of [-1, 1]) {
-    part(SKIN, [side * 0.77, -0.12, 0.0], [0.09, 0.24, 0.12]); // ears, standing out a little
-    part(SKIN, [side * 0.77, -0.37, 0.03], [0.075, 0.12, 0.08], 12); // the long earlobes
+    part(SKIN, [side * 0.75, -0.12, 0.0], [0.07, 0.19, 0.1]); // ears, small, standing out a little
+    part(SKIN, [side * 0.75, -0.32, 0.03], [0.06, 0.1, 0.07], 12); // the long earlobes
     part(SKIN, [side * 0.26, 0.03, 0.64], [0.15, 0.09, 0.09], 12); // the closed lids
   }
   part(SKIN, [0, -0.12, 0.77], [0.065, 0.075, 0.06], 10); // nose
