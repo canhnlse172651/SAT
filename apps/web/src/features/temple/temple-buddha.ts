@@ -215,14 +215,14 @@ export function buildBuddha(
         6,
       );
     }
-    // shoulders: the left under the robe, the right bare
-    ellipsoid(b, ROBE, sat(-0.7, 1.72, 0), new Vector3(0.36, 0.3, 0.36), new Quaternion(), 16);
-    ellipsoid(b, SKIN, sat(0.68, 1.7, 0), new Vector3(0.31, 0.27, 0.31), new Quaternion(), 16);
+    // shoulders, narrow and sloping: the left under the robe, the right bare
+    ellipsoid(b, ROBE, sat(-0.6, 1.66, 0), new Vector3(0.29, 0.24, 0.31), new Quaternion(), 16);
+    ellipsoid(b, SKIN, sat(0.58, 1.64, 0), new Vector3(0.25, 0.22, 0.27), new Quaternion(), 16);
     // arms down to the hands in the lap: the right bare, the left in its sleeve
-    limb(b, SKIN, sat(0.76, 1.62, 0.02), sat(0.88, 0.98, 0.26), 0.19);
-    limb(b, SKIN, sat(0.88, 0.98, 0.26), sat(0.22, 0.8, 0.66), 0.16);
-    limb(b, ROBE, sat(-0.78, 1.62, 0.02), sat(-0.9, 0.98, 0.26), 0.22);
-    limb(b, ROBE, sat(-0.9, 0.98, 0.26), sat(-0.26, 0.8, 0.64), 0.19);
+    limb(b, SKIN, sat(0.64, 1.56, 0.02), sat(0.8, 0.98, 0.26), 0.17);
+    limb(b, SKIN, sat(0.8, 0.98, 0.26), sat(0.22, 0.8, 0.66), 0.15);
+    limb(b, ROBE, sat(-0.66, 1.56, 0.02), sat(-0.82, 0.98, 0.26), 0.2);
+    limb(b, ROBE, sat(-0.82, 0.98, 0.26), sat(-0.26, 0.8, 0.64), 0.18);
     // the hands, right resting on left, thumbs joined (dhyāna mudrā)
     ellipsoid(b, SKIN, sat(-0.06, 0.76, 0.72), new Vector3(0.32, 0.1, 0.2), new Quaternion(), 14);
     ellipsoid(b, SKIN, sat(0.06, 0.84, 0.75), new Vector3(0.3, 0.1, 0.19), new Quaternion(), 14);
@@ -248,24 +248,26 @@ export function buildBuddha(
   }
   b.pop();
 
-  // the head: large and round, tipped a little back so its face meets the camera looking down (54°); every part of the
+  // the head: large and oval, tipped a little back so its face meets the camera looking down (54°); every part of the
   // head is placed in its own frame (offsets from its centre, turned with it)
-  const head = sat(0, 2.7, 0.04);
+  const head = sat(0, 2.88, 0.06);
   // the head's size against its first round design: smaller, and narrower still (a slender face)
   const HS = new Vector3(0.8, 0.88, 0.86);
-  const qh = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.26);
+  const qh = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.34);
   const hp = (dx: number, dy: number, dz: number) =>
     new Vector3(dx, dy, dz).multiply(HS).applyQuaternion(qh).add(head);
   const part = (key: string, o: [number, number, number], r: [number, number, number], seg = 14) =>
     ellipsoid(b, key, hp(...o), new Vector3(...r).multiply(HS), qh, seg);
-  part(SKIN, [0, 0, 0], [0.72, 0.86, 0.76], 28);
+  // an oval (trái xoan) face: the cranium widest at the temples, the jaw tapering to a small chin
+  part(SKIN, [0, 0.08, 0], [0.68, 0.8, 0.76], 28);
+  part(SKIN, [0, -0.32, 0.12], [0.44, 0.6, 0.6], 22);
   for (const side of [-1, 1]) {
-    part(SKIN, [side * 0.67, -0.12, 0.0], [0.075, 0.23, 0.12]); // ears, close to the head
-    part(SKIN, [side * 0.68, -0.36, 0.03], [0.065, 0.12, 0.08], 12); // the long earlobes
-    part(SKIN, [side * 0.26, 0.03, 0.64], [0.15, 0.09, 0.09], 12); // the closed lids
+    part(SKIN, [side * 0.63, -0.16, -0.02], [0.075, 0.23, 0.12]); // ears, close to the head
+    part(SKIN, [side * 0.6, -0.4, 0.0], [0.065, 0.12, 0.08], 12); // the long earlobes
+    part(SKIN, [side * 0.26, 0.0, 0.64], [0.15, 0.09, 0.09], 12); // the closed lids
   }
-  part(SKIN, [0, -0.12, 0.77], [0.065, 0.075, 0.06], 10); // nose
-  part(SKIN, [0, -0.5, 0.58], [0.19, 0.12, 0.15], 12); // a small, tapered chin
+  part(SKIN, [0, -0.2, 0.75], [0.065, 0.08, 0.06], 10); // nose
+  part(SKIN, [0, -0.8, 0.42], [0.15, 0.12, 0.15], 12); // a small, pointed chin
   const face = (
     key: string,
     o: [number, number, number],
@@ -286,14 +288,14 @@ export function buildBuddha(
     );
   };
   for (const side of [-1, 1]) {
-    face('trim', [side * 0.26, -0.03, 0.71], 0.115, 0.026, false, Math.PI * 0.7); // closed eyes
+    face('trim', [side * 0.26, -0.06, 0.72], 0.115, 0.026, false, Math.PI * 0.7); // closed eyes
     face(HAIR, [side * 0.27, 0.13, 0.7], 0.155, 0.032, false, Math.PI * 0.6); // brows
   }
-  face('trim', [0, -0.24, 0.74], 0.1, 0.024, true, Math.PI * 0.7); // the gentle smile
-  part('awning', [0, 0.26, 0.73], [0.045, 0.045, 0.03], 8); // the ūrṇā
+  face('trim', [0, -0.36, 0.73], 0.095, 0.024, true, Math.PI * 0.7); // the gentle smile
+  part('awning', [0, 0.24, 0.75], [0.045, 0.045, 0.03], 8); // the ūrṇā
 
   // the hair: snail-shell curls over the crown and the back, the hairline well above the brows and over the ears
-  part(HAIR_CORE, [0, 0.2, -0.1], [0.7, 0.76, 0.7], 22);
+  part(HAIR_CORE, [0, 0.2, -0.1], [0.66, 0.76, 0.7], 22);
   const curl = (o: Vector3, r: number) => {
     const p = o.clone().multiply(HS).applyQuaternion(qh).add(head);
     const rr = r * HS.y;
@@ -320,7 +322,7 @@ export function buildBuddha(
       // no fringe: over the forehead the curls start high on the crown; lower over the temples and the back
       const limit = 0.66 - 1.0 * Math.max(0, -d.z) - 0.22 * Math.abs(d.x);
       if (d.y < limit) continue;
-      curl(new Vector3(d.x * 0.73, 0.1 + d.y * 0.84, -0.05 + d.z * 0.77), 0.09);
+      curl(new Vector3(d.x * 0.69, 0.1 + d.y * 0.84, -0.05 + d.z * 0.77), 0.09);
     }
   }
   // the uṣṇīṣa: a bun of curls and a small knob
