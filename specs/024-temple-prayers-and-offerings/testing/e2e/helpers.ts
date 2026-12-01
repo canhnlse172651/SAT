@@ -518,3 +518,97 @@ export async function chibiMotion(page: Page, tc: string, ref: Buffer, clip: { x
   const view = await pixelDiff(page, ref, rest);
   return { max, total, frames: frames.length, peakAt: at, viewMoved: view.diff };
 }
+
+/* ---------- part 3 (TC-072 … TC-111): the shared hall, T29, privacy, 2D / keyboard / motion ---------- */
+
+/** A brand-new GV with an empty workspace of their own (001 sign-up), signed in on a desktop page. */
+export async function newWorkspace(browser: Browser, o: HvOptions = {}) {
+  const { ctx, page } = await newPage(browser, { viewport: DESKTOP, ...o });
+  await call(page, 'DELETE', '/api/dev/throttles');
+  const email = `gvqa+${uid()}@sat.dev`;
+  const s = await api<{ workspace: { id: string } }>(page, 'POST', '/api/auth/register', {
+    displayName: 'Cô Bình',
+    email,
+    password: 'Binh2026x',
+    passwordConfirm: 'Binh2026x',
+  });
+  return { ctx, page, workspaceId: s.workspace.id, email };
+}
+/** A new activated HV named `name` in the workspace of the GV signed in on `gvPage`, signed in on a page of its own. */
+export async function hvOf(browser: Browser, gvPage: Page, name: string, o: HvOptions = {}) {
+  const s = await api<{ id: string }>(gvPage, 'POST', '/api/students', { displayName: name, email: `hv+${uid()}@sat.dev` });
+  await api(gvPage, 'POST', `/api/students/${s.id}/activate`);
+  const { ctx, page } = await newPage(browser, o);
+  await api(page, 'POST', '/api/dev/session', { role: 'HV', userId: s.id }, 201);
+  return { ctx, page, id: s.id, name };
+}
+/** Records (Date.now) every change of the other HVs' floating names on S32: text, visibility, position. */
+export async function watchNames(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __names: { t: number; name: string; vis: boolean; tr: string }[] };
+    w.__names = [];
+    const last = new Map<string, string>();
+    const step = () => {
+      for (const el of document.querySelectorAll<HTMLElement>('.temple-name')) {
+        const name = el.textContent ?? '';
+        const vis = getComputedStyle(el).visibility === 'visible';
+        const tr = el.style.transform;
+        const k = `${vis}|${tr}`;
+        if (last.get(name) !== k) {
+          last.set(name, k);
+          w.__names.push({ t: Date.now(), name, vis, tr });
+        }
+      }
+      for (const n of [...last.keys()])
+        if (![...document.querySelectorAll('.temple-name')].some((e) => e.textContent === n) && last.get(n) !== 'gone') {
+          last.set(n, 'gone');
+          w.__names.push({ t: Date.now(), name: n, vis: false, tr: 'gone' });
+        }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+export async function nameLog(page: Page): Promise<{ t: number; name: string; vis: boolean; tr: string }[]> {
+  return page.evaluate(() => (window as unknown as { __names: { t: number; name: string; vis: boolean; tr: string }[] }).__names ?? []);
+}
+/** The other HV `name` as drawn on this S32: its floating name is shown (it is only shown for a drawn chibi of the same area). */
+export async function seesName(page: Page, name: string): Promise<boolean> {
+  return page.evaluate((n) => [...document.querySelectorAll<HTMLElement>('.temple-name')].some((e) => e.textContent === n && getComputedStyle(e).visibility === 'visible'), name);
+}
+/** T11 "Danh sách học viên": a row action of the GV (e.g. "Khóa tài khoản", "Xóa") confirmed with `confirmLabel`. */
+export async function studentAction(gvPage: Page, name: string, label: string, confirmLabel: string) {
+  await gvPage.goto('/gv/hoc-vien');
+  await gvPage.getByRole('searchbox', { name: 'Tìm học viên' }).or(gvPage.getByRole('textbox', { name: 'Tìm học viên' })).fill(name);
+  const btn = gvPage.getByRole('button', { name: `${label} ${name}`, exact: true });
+  await btn.click();
+  await gvPage.getByRole('alertdialog').or(gvPage.getByRole('dialog')).getByRole('button', { name: confirmLabel, exact: true }).click();
+}
+/** T29's table rows as the GV sees them. */
+export async function prayerRows(gvPage: Page) {
+  return gvPage.locator('.prayers-table tbody tr').evaluateAll((trs) =>
+    trs.map((tr) => {
+      const td = [...tr.querySelectorAll('td')];
+      return {
+        time: td[0]?.textContent?.trim() ?? '',
+        student: td[1]?.textContent?.trim() ?? '',
+        text: td[2]?.querySelector('.prayers-text')?.textContent ?? '',
+        status: td[3]?.querySelector('.prayers-chip')?.textContent?.trim() ?? '',
+        unreadStyle: tr.classList.contains('prayers-row--unread'),
+      };
+    }),
+  );
+}
+/** "dd/MM/yyyy HH:mm" in Vietnam time. */
+export const vnStampOf = (iso: string) => {
+  const d = new Date(Date.parse(iso) + 7 * 3600_000).toISOString();
+  return `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)} ${d.slice(11, 16)}`;
+};
+/** "dd/MM/yyyy" of the server's Vietnam day + `offset` days. */
+export async function vnDate(page: Page, offset = 0) {
+  const t = await api(page, 'GET', '/api/session');
+  void t;
+  const now = Date.now() + offset * 86_400_000 + 7 * 3600_000;
+  const d = new Date(now).toISOString();
+  return `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+}
