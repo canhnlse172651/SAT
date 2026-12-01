@@ -15,7 +15,7 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng có test 
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 110 | 0 | 0 | 0 | 106 | 4 | — |
+| 111 | 0 | 0 | 0 | 107 | 4 | — |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -68,7 +68,7 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng có test 
 | TC-024 | AC-4.4 | E2E | HV | Đang ngồi trên bồ đoàn trong chánh điện | 1. Chọn "Ra sân chùa" | Nhân vật đứng dậy, đi tới cửa, tối dần ≤ 1 giây, hiện "Sân chùa" với nhân vật trước cửa chánh điện quay về cổng | S32 | | Chưa chạy |
 | TC-025 | AC-4.5 | E2E | HV | Ở "Sân chùa" | 1. Xem bảng dưới | Dòng "Vào chánh điện để lạy Phật, cầu nguyện và cúng dường." và nút "Vào chánh điện" | S32 | | Chưa chạy |
 | TC-026 | AC-4.6, NFR-9 | E2E | HV | 390 × 844 rồi 1280 × 720 | 1. Đi khắp sân, vào chánh điện | Góc nhìn tự theo nhân vật, không cần kéo; ở 1280 thấy trọn khu vực; ở 390 nhân vật luôn nằm trọn trong phần không bị bảng dưới che; không có cuộn ngang | S32 | | Chưa chạy |
-| TC-027 | AC-5.1, NFR-11 | E2E | HV | Ở "Chánh điện" | 1. Chụp ảnh 1280 × 720 | Tượng Phật vàng ngồi kiết già trên tòa sen có hào quang, cao ≥ 3 lần chibi; bàn thờ ≥ 2 nến, lư hương nhỏ, hoa, mâm quả; hòm công đức 功德箱; ≥ 4 cột đỏ, ≥ 4 đèn lồng / phướn; đúng 24 bồ đoàn 4 hàng × 6 đối diện tượng; ánh sáng ấm | S32 | | Chưa chạy |
+| TC-027 | AC-5.1, NFR-11 | E2E | HV | Ở "Chánh điện" | 1. Chụp ảnh 1280 × 720 | Tượng Phật màu vàng ngồi kiết già thiền định trên tòa sen ở giữa phía trong cùng, có vầng hào quang phía sau, cao (tính cả tòa sen) ≥ 3 lần chibi đứng; bàn thờ ≥ 2 nến, lư hương nhỏ, hoa, mâm quả; hòm công đức 功德箱; ≥ 4 cột đỏ, ≥ 4 đèn lồng / phướn; đúng 24 bồ đoàn 4 hàng × 6 đối diện tượng; ánh sáng ấm, sàn gỗ hoặc gạch | S32 | | Chưa chạy |
 | TC-028 | AC-5.2 | E2E | HV | Ở "Chánh điện" | 1. Chạm tượng Phật 2. Chạm bàn thờ, hòm công đức, một cột | Không mở gì; nhân vật đi tới điểm sàn gần nhất phía trước; không bao giờ đứng trên / sau bàn thờ hay trên bệ tượng | S32 | | Chưa chạy |
 | TC-029 | AC-5.3 | E2E | HV | Ở "Chánh điện", đứng yên 10 giây | 1. Quan sát nhân vật | Chỉ đứng yên (không vẫy tay, nhảy, xoay người); khi đi chỉ có động tác đi | S32 | | Chưa chạy |
 | TC-030 | AC-5.4 | E2E | HV | Ở "Chánh điện", chưa ngồi | 1. Xem bảng dưới | "Chạm một bồ đoàn trống để ngồi xuống lạy Phật." với "Ngồi vào bồ đoàn" và "Ra sân chùa" | S32 | | Chưa chạy |
@@ -152,6 +152,7 @@ Mỗi AC có ≥ 1 test case E2E hoặc API; NFR kiểm được cũng có test 
 | TC-108 | NFR-9 | Thủ công | HV | Điện thoại thật 360 × 640 | Mở hộp "Cầu nguyện" với bàn phím ảo | Ô nhập, dòng báo giáo viên đọc được và "Gửi lời cầu nguyện" tới được không cần cuộn ngang | S32 | | Thủ công |
 | TC-109 | AC-2.7 | E2E | HV | Cửa sổ 1280 × 800 | 1. Mở S26 2. Nhấn "Thu nhỏ" tới mức nhỏ nhất, chụp ảnh 3. Đọc `data-village` → `map`, `zoom` 4. Kéo bản đồ về phía vùng chùa tới hết mức 5. Mở lại S26, đọc `zoom` | Ở mức 0 % thấy trọn thị trấn, vùng ngoại ô "Sân bay" / "Ga tàu" và vùng "Ngoại ô phía tây" có chùa cùng dải bìa rừng ở cả bốn phía; `map` gồm cả vùng phía tây (x nhỏ nhất < −90); kéo được tới khi khuôn viên chùa ở giữa cửa sổ; khi mở lại S26 góc nhìn ban đầu vẫn là mức 50 %, nhân vật ở giữa | S26 | | Chưa chạy |
 | TC-110 | AC-4.7, AC-2.1 | E2E | HV | Thiết bị có 3D, DPR 2 (`deviceScaleFactor: 2`) | 1. Mở S32, đọc kích thước canvas so với kích thước hiển thị 2. Chụp ảnh "Sân chùa" 3. Mở S26, đi tới chùa, chụp ảnh cổng và chánh điện 4. Xem danh sách tệp tải về (tab Network) | Canvas S32 vẽ ở tỉ lệ điểm ảnh 2 (hoặc giảm theo NFR khi cửa sổ quá lớn), cạnh mịn, có bóng đổ mềm; cổng bài lâu và mặt tiền chánh điện ở S32 giống cổng và chánh điện trên S26 (cùng số cột, mái, cửa tròn, cửa sổ tròn, bậc đá đôi); không tải tệp mô hình 3D nào (.glb / .gltf / .obj / .fbx) | S26, S32 | | Chưa chạy |
+| TC-111 | AC-5.1, AC-5.3 | E2E | HV | Ở "Chánh điện", cửa sổ 1280 × 720 (`deviceScaleFactor: 3` để phóng to ảnh) | 1. Chụp ảnh "Chánh điện" 2. Phóng to vùng tượng Phật 3. Chụp lại sau 3 giây | Tượng Phật theo §7 "Chánh điện" #1 (V26-68): dáng hiền hòa, tròn trịa kiểu chibi; đầu to và tròn (chiều ngang chỉ hơi hẹp hơn chiều cao, không thuôn trái xoan), không có má phồng hai bên; mắt nhắm (mí cong), lông mày cong, miệng mỉm cười nhẹ, mũi nhỏ, chấm đỏ bạch hào giữa hai lông mày; tóc màu đen là các lọn xoắn ốc phủ đỉnh và sau đầu, nhục kế (búi lọn xoắn có núm nhỏ) trên đỉnh, không có tóc mái — trán để trống; tai nhỏ hơi nhô ra khỏi đầu, dái tai dài; thân thon, vai hẹp và xuôi; áo cà sa vàng đậm hơn phủ vai trái, vai phải để trần, dải vải chéo ngực từ vai trái xuống hông phải có viền đỏ và một hàng chấm vàng; chuỗi hạt ở cổ, vòng hạt ở cả hai cổ tay; hai tay đặt trong lòng, tay phải trên tay trái, hai ngón cái chạm nhau; hai lòng bàn chân ngửa phía trước, thấy ngón chân; tòa sen: bệ đá tám cạnh, hai vòng cánh sen hồng, mặt ngồi vàng; hai ảnh bước 1 và 3 giống nhau ở tượng (không chuyển động, không hiệu ứng) | S32 | | Chưa chạy |
 
 ## Ghi chú lần chạy
 
