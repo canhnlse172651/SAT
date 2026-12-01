@@ -1,7 +1,7 @@
 /**
  * 024 S32 — the Buddha of the main hall (spec §7 "Chánh điện" #1): a golden statue seated in the lotus position on a lotus
  * throne, a halo behind — drawn procedurally (NFR-1), in the gentle, rounded style of the owner's reference picture
- * (2026-12-01): a large head with closed eyes, a soft smile, the ūrṇā and long earlobes, hair of snail-shell curls with
+ * (2026-12-01): a large, slender oval head with closed eyes, a soft smile, the ūrṇā and long earlobes, hair of snail-shell curls with
  * the uṣṇīṣa; the robe over the left shoulder with a bordered sash, the right shoulder bare; a bead necklace and bracelets;
  * the hands resting in the lap (dhyāna mudrā), the soles of both feet turned up in front. Gilded skin, a deeper gold robe,
  * lapis-blue hair (as on gilded statues). Still and serious: no motion, no effect (AC-5.2, AC-5.3).
@@ -14,7 +14,7 @@ const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 
 /** Width (x) and depth (z) of the body against its height: slimmer than the round chibi head. */
-const BODY = [0.78, 1, 0.86] as const;
+const BODY = [0.64, 1, 0.78] as const;
 const SKIN = 'gold';
 const ROBE = 'goldDeep';
 const HAIR = 'hairBlack';
@@ -256,15 +256,14 @@ export function buildBuddha(
     new Vector3(dx, dy, dz).applyQuaternion(qh).add(head);
   const part = (key: string, o: [number, number, number], r: [number, number, number], seg = 14) =>
     ellipsoid(b, key, hp(...o), new Vector3(...r), qh, seg);
-  part(SKIN, [0, 0, 0], [0.86, 0.82, 0.8], 28);
+  part(SKIN, [0, 0, 0], [0.72, 0.86, 0.76], 28);
   for (const side of [-1, 1]) {
-    part(SKIN, [side * 0.4, -0.28, 0.46], [0.3, 0.26, 0.28], 16); // full cheeks
-    part(SKIN, [side * 0.84, -0.12, 0.02], [0.12, 0.3, 0.17]); // ears
-    part(SKIN, [side * 0.87, -0.44, 0.06], [0.11, 0.17, 0.12], 12); // long earlobes
-    part(SKIN, [side * 0.3, 0.03, 0.68], [0.18, 0.1, 0.1], 12); // the closed lids
+    part(SKIN, [side * 0.71, -0.12, 0.02], [0.11, 0.3, 0.16]); // ears
+    part(SKIN, [side * 0.73, -0.44, 0.06], [0.1, 0.17, 0.11], 12); // long earlobes
+    part(SKIN, [side * 0.26, 0.03, 0.64], [0.15, 0.09, 0.09], 12); // the closed lids
   }
-  part(SKIN, [0, -0.12, 0.8], [0.075, 0.07, 0.06], 10); // nose
-  part(SKIN, [0, -0.46, 0.62], [0.24, 0.12, 0.16], 12); // chin
+  part(SKIN, [0, -0.12, 0.77], [0.065, 0.075, 0.06], 10); // nose
+  part(SKIN, [0, -0.5, 0.58], [0.19, 0.12, 0.15], 12); // a small, tapered chin
   const face = (
     key: string,
     o: [number, number, number],
@@ -281,14 +280,14 @@ export function buildBuddha(
     );
   };
   for (const side of [-1, 1]) {
-    face('trim', [side * 0.3, -0.03, 0.75], 0.13, 0.026, false, Math.PI * 0.7); // closed eyes
-    face(HAIR, [side * 0.31, 0.12, 0.74], 0.18, 0.032, false, Math.PI * 0.6); // brows
+    face('trim', [side * 0.26, -0.03, 0.71], 0.115, 0.026, false, Math.PI * 0.7); // closed eyes
+    face(HAIR, [side * 0.27, 0.13, 0.7], 0.155, 0.032, false, Math.PI * 0.6); // brows
   }
-  face('trim', [0, -0.21, 0.77], 0.11, 0.024, true, Math.PI * 0.7); // the gentle smile
-  part('awning', [0, 0.25, 0.76], [0.05, 0.05, 0.03], 8); // the ūrṇā
+  face('trim', [0, -0.24, 0.74], 0.1, 0.024, true, Math.PI * 0.7); // the gentle smile
+  part('awning', [0, 0.26, 0.73], [0.045, 0.045, 0.03], 8); // the ūrṇā
 
   // the hair: snail-shell curls over the crown and the back, the hairline well above the brows and over the ears
-  part(HAIR_CORE, [0, 0.1, -0.05], [0.84, 0.78, 0.78], 22);
+  part(HAIR_CORE, [0, 0.1, -0.05], [0.71, 0.82, 0.75], 22);
   const curl = (o: Vector3, r: number) => {
     const p = o.clone().applyQuaternion(qh).add(head);
     ellipsoid(b, HAIR, p, new Vector3(r, r, r), new Quaternion(), 8);
@@ -313,7 +312,7 @@ export function buildBuddha(
       );
       const limit = 0.44 - 0.8 * Math.max(0, -d.z) - 0.18 * Math.abs(d.x);
       if (d.y < limit) continue;
-      curl(new Vector3(d.x * 0.86, 0.1 + d.y * 0.8, -0.05 + d.z * 0.8), 0.095);
+      curl(new Vector3(d.x * 0.73, 0.1 + d.y * 0.84, -0.05 + d.z * 0.77), 0.09);
     }
   }
   // the uṣṇīṣa: a bun of curls and a small knob
