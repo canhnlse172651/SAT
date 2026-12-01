@@ -93,6 +93,8 @@ const TOKENS = {
   gold: ['--medal-1', '#e9b949'],
   // 024: the deeper gold of the Buddha's robe (S32)
   goldDeep: ['--city-gold-deep', '#c9892b'],
+  // 024: the statue's black hair
+  hairBlack: ['--city-hair-black', '#1d1d22'],
   awning: ['--shop-awning', '#d9473f'],
   awning2: ['--shop-awning-2', '#fff7ec'],
   brand: ['--brand', '#c0362c'],
@@ -306,14 +308,15 @@ export class Builder {
   private frame = new Matrix4();
   private stack: Matrix4[] = [];
 
-  /** Enters a frame moved to (x, y, z), turned by `ry` and scaled uniformly by `s` (024: the Buddha statue). */
-  push(x: number, y: number, z: number, ry = 0, s = 1): void {
+  /** Enters a frame moved to (x, y, z), turned by `ry` and scaled by `s` (a number or per axis — 024: the Buddha statue). */
+  push(x: number, y: number, z: number, ry = 0, s: number | readonly [number, number, number] = 1): void {
+    const [sx, sy, sz] = typeof s === 'number' ? [s, s, s] : s;
     this.stack.push(this.frame.clone());
     this.frame.multiply(
       new Matrix4().compose(
         new Vector3(x, y, z),
         tmpQ.setFromAxisAngle(Y, ry),
-        new Vector3(s, s, s),
+        new Vector3(sx, sy, sz),
       ),
     );
   }
