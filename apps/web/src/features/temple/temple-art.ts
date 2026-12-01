@@ -38,7 +38,8 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { Builder, tex, unitBox } from '../village/city-art';
+import { Builder, tex } from '../village/city-art';
+import { buildBuddha } from './temple-buddha';
 import {
   TEMPLE_KEYS,
   bambooGrove,
@@ -56,26 +57,7 @@ export const HALL_WALL_H = 6.4;
 /** Height of the hall's ridge seen over the court's back edge (the camera keeps it in view; V26-67 hall, ridge behind z0). */
 export const COURT_BACK_H = 6.9;
 
-const X = new Vector3(1, 0, 0);
-const Z = new Vector3(0, 0, 1);
-const q = (axis: Vector3, a: number) => new Quaternion().setFromAxisAngle(axis, a);
 
-/** A tilted box (flying eaves, roof slopes). */
-function tilted(
-  b: Builder,
-  key: string,
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  d: number,
-  rx: number,
-  rz = 0,
-): void {
-  const rot = q(X, rx).multiply(q(Z, rz));
-  b.add(key, unitBox(), new Matrix4().compose(new Vector3(x, y, z), rot, new Vector3(w, h, d)));
-}
 
 /** A coniferous tree (tùng / bách): trunk and stacked cones. */
 function pine(b: Builder, x: number, z: number, s = 1) {
@@ -215,60 +197,33 @@ export function buildHall(b: Builder): void {
   const ax = (A.x0 + A.x1) / 2;
   b.box(tex('stone', 'paving'), ax, 0.3, (A.z0 + A.z1) / 2, A.x1 - A.x0, 0.6, A.z1 - A.z0, 0, 0.5);
   b.box('brand', ax, 0.55, A.z1 - 0.02, A.x1 - A.x0, 0.1, 0.05);
-  // (1) the Buddha seated in meditation on a lotus, a halo behind
+  // (1) the Buddha seated in meditation on a lotus (`temple-buddha.ts`), a halo behind the head and an aura behind the body;
+  // with its lotus it is over three standing chibis tall (§7 "Chánh điện" #1)
   const bx = TEMPLE_POINTS.buddha.x;
   const bz = TEMPLE_POINTS.buddha.z;
-  const base = 0.6;
-  b.cyl('stone', bx, base, bz, 1.4, 0.3, 24);
-  b.cyl('flower1', bx, base + 0.3, bz, 1.3, 0.55, 24);
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    b.add(
-      i % 2 ? 'flower1' : 'blossom',
-      shape().ball,
-      new Matrix4().compose(
-        new Vector3(bx + Math.cos(a) * 1.25, base + 0.92, bz + Math.sin(a) * 1.25),
-        q(new Vector3(-Math.sin(a), 0, Math.cos(a)), 0.5),
-        new Vector3(0.32, 0.28, 0.16),
-      ),
-    );
-  }
-  // the statue with its lotus is over three standing chibis tall (§7 "Chánh điện" #1)
-  const seat = base + 0.95;
-  // crossed legs, robe, torso, shoulders
-  b.sphere('gold', bx, seat + 0.38, bz + 0.15, 1.25, 0.42, 0.9, 20);
-  b.cyl('gold', bx, seat + 0.5, bz, 0.78, 1.7, 20, 0.72);
-  b.sphere('gold', bx, seat + 2.2, bz, 0.72, 0.42, 0.58, 18);
-  // hands resting in the lap (dhyāna mudrā)
-  b.sphere('gold', bx, seat + 0.78, bz + 0.62, 0.42, 0.14, 0.22, 14);
-  for (const s of [-1, 1]) {
-    tilted(b, 'gold', bx + s * 0.78, seat + 1.45, bz + 0.25, 0.32, 1.3, 0.34, -0.35, s * 0.25);
-  }
-  // head, hair curls, ushnisha, long ears
-  b.sphere('gold', bx, seat + 2.75, bz, 0.52, 0.6, 0.52, 20);
-  b.sphere('roof4', bx, seat + 3.02, bz - 0.05, 0.5, 0.36, 0.5, 18);
-  b.sphere('roof4', bx, seat + 3.38, bz - 0.05, 0.2, 0.2, 0.2, 12);
-  for (const s of [-1, 1]) b.sphere('gold', bx + s * 0.52, seat + 2.65, bz, 0.08, 0.26, 0.12, 10);
-  // closed eyes, the ūrṇā
-  for (const s of [-1, 1]) b.box('trim', bx + s * 0.18, seat + 2.78, bz + 0.5, 0.16, 0.025, 0.02);
-  b.sphere('flower3', bx, seat + 2.92, bz + 0.5, 0.035);
-  // the halo behind the head and the body
+  // drawn 1.1 × in its own frame, set back a little so the toes stay clear of the altar table
+  const k = 1.1;
+  const sz = bz - 0.12;
+  b.push(bx, 0.6, sz, 0, k);
+  const statue = buildBuddha(b, 0, 0, 0);
+  b.pop();
+  const headY = 0.6 + statue.head.y * k;
   b.add(
     'gold',
     shape().halo,
     new Matrix4().compose(
-      new Vector3(bx, seat + 2.75, bz - 0.6),
+      new Vector3(bx, headY + 0.12, -6.55),
       new Quaternion(),
-      new Vector3(1, 1, 1),
+      new Vector3(1.32, 1.32, 1),
     ),
   );
   b.add(
     'lamp',
     shape().aura,
     new Matrix4().compose(
-      new Vector3(bx, seat + 1.8, bz - 0.7),
+      new Vector3(bx, headY - 1.05, -6.6),
       new Quaternion(),
-      new Vector3(1, 1.05, 1),
+      new Vector3(1.12, 1.24, 1),
     ),
   );
   // (2) the altar: red table, gold edge, two candles, a small censer, flowers and fruit

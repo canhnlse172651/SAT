@@ -91,6 +91,8 @@ const TOKENS = {
   cyan: ['--studio-cyan', '#3fb6ec'],
   board: ['--studio-ring', '#5b2a86'],
   gold: ['--medal-1', '#e9b949'],
+  // 024: the deeper gold of the Buddha's robe (S32)
+  goldDeep: ['--city-gold-deep', '#c9892b'],
   awning: ['--shop-awning', '#d9473f'],
   awning2: ['--shop-awning-2', '#fff7ec'],
   brand: ['--brand', '#c0362c'],
@@ -304,13 +306,14 @@ export class Builder {
   private frame = new Matrix4();
   private stack: Matrix4[] = [];
 
-  push(x: number, y: number, z: number, ry = 0): void {
+  /** Enters a frame moved to (x, y, z), turned by `ry` and scaled uniformly by `s` (024: the Buddha statue). */
+  push(x: number, y: number, z: number, ry = 0, s = 1): void {
     this.stack.push(this.frame.clone());
     this.frame.multiply(
       new Matrix4().compose(
         new Vector3(x, y, z),
         tmpQ.setFromAxisAngle(Y, ry),
-        new Vector3(1, 1, 1),
+        new Vector3(s, s, s),
       ),
     );
   }
