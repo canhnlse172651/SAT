@@ -5,7 +5,7 @@ title: Temple prayers and offerings
 status: clarified
 branch: feat/024-temple-prayers-and-offerings
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 approved_by:
 approved_at:
 reopened_reason: V26-67: temple moved to west outskirts, larger, paifang gate, bamboo, new hall look
@@ -67,6 +67,13 @@ thấp, biển chữ 福); **khóm tre** hai bên sân trước; **chánh điệ
 can đá trắng, mái hai tầng 重檐歇山顶 ngói ống xám đậm, cửa sổ tròn và cửa tròn đỏ đinh vàng — vẽ lại cả trên bản đồ S26 và
 ở sân chùa S32 (REQ-2, REQ-3, REQ-4, §7). Bảo tháp, gác chuông và gác trống bỏ khỏi chùa. Chánh điện bên trong, lời cầu
 nguyện, cúng dường, chánh điện dùng chung, T29 và riêng tư không đổi.
+
+**Thay đổi V26-68 (chủ dự án, 2026-12-01):** **tượng Phật** trong chánh điện chi tiết và đẹp hơn theo một hình tham khảo
+(tượng Phật ngồi tròn trịa kiểu chibi), chủ dự án chốt bản đã dựng: vẫn **màu vàng**, dáng hiền hòa, đầu to và tròn không
+má phồng, mắt nhắm, miệng mỉm cười, bạch hào đỏ, **tóc đen** xoắn ốc có nhục kế, **không tóc mái**, tai nhỏ hơi nhô ra với
+dái tai dài, thân thon vai hẹp, áo cà sa vàng đậm hở vai phải với dải chéo ngực viền đỏ, chuỗi hạt và vòng tay hạt, ấn
+thiền định, hai lòng bàn chân ngửa, tòa sen tám cạnh hai vòng cánh hồng (§7 bảng "Chánh điện" #1). Không AC nào đổi câu
+chữ; phần còn lại của chùa không đổi.
 
 ## 2. Goals & Success Metrics
 
@@ -194,7 +201,7 @@ nguyện, cúng dường, chánh điện dùng chung, T29 và riêng tư không 
 
 ### REQ-5: The main hall — Chánh điện, tượng Phật và bồ đoàn (S32)
 
-<!-- Story: US-1, US-2 · Priority: P1 · Screens: S32 -->
+<!-- Story: US-1, US-2 · Priority: P1 · Screens: S32 · Sửa 2026-12-01 (V26-68): bảng "Chánh điện" (§7) dòng #1 — tượng Phật chi tiết hơn theo hình tham khảo (dáng tròn trịa kiểu chibi, vẫn màu vàng, tóc đen xoắn ốc không tóc mái, tai nhỏ dái dài, thân thon, áo cà sa có dải chéo ngực, chuỗi hạt, ấn thiền định, tòa sen tám cạnh); câu chữ AC-5.1 – AC-5.4 không đổi -->
 
 - AC-5.1: WHILE nhân vật của HV ở "Chánh điện" THE SYSTEM SHALL hiển thị đủ mọi đặc điểm tối thiểu của bảng "Chánh điện" (§7) — tượng Phật ngồi kiết già trên tòa sen ở giữa phía trong cùng, bàn thờ, hòm công đức 功德箱, cột đỏ, đèn lồng hoặc phướn treo — và đúng 24 bồ đoàn tròn xếp thành 4 hàng × 6 đối diện tượng Phật, dùng chung cho mọi HV của workspace đang ở chánh điện (REQ-11).
 - AC-5.2: THE SYSTEM SHALL coi tượng Phật, tòa sen, bàn thờ, hòm công đức và các cột là vật cản không chọn được — chạm vào chỉ đưa nhân vật tới điểm của mặt đi được gần nhất phía trước, không mở gì — sao cho nhân vật không bao giờ đứng trên hay phía sau bàn thờ hoặc trên bệ tượng.
@@ -398,7 +405,7 @@ nguyện, cúng dường, chánh điện dùng chung, T29 và riêng tư không 
 
   | # | Đặc điểm tối thiểu | Chuyển động trang trí |
   |---|--------------------|-----------------------|
-  | 1 | Tượng Phật màu vàng ngồi kiết già trên tòa sen, ở giữa phía trong cùng, cao (tính cả tòa sen) ít nhất 3 lần chiều cao nhân vật chibi đứng, có vầng hào quang phía sau | — |
+  | 1 | Tượng Phật màu vàng ngồi kiết già thiền định trên tòa sen, ở giữa phía trong cùng, cao (tính cả tòa sen) ít nhất 3 lần chiều cao nhân vật chibi đứng, có vầng hào quang phía sau. Dáng hiền hòa, tròn trịa kiểu chibi (Sửa 2026-12-01, V26-68): **đầu** to và tròn — chiều ngang chỉ hơi hẹp hơn chiều cao, không thuôn kiểu trái xoan —, không có má phồng ra hai bên; **mặt**: mắt nhắm (mí cong), lông mày cong, miệng mỉm cười nhẹ, mũi nhỏ, một chấm đỏ (bạch hào) giữa hai lông mày; **tóc màu đen**: các lọn xoắn ốc phủ đỉnh và sau đầu, trên đỉnh là nhục kế (búi lọn xoắn với một núm nhỏ); **không có tóc mái** — trán để trống, các lọn bắt đầu cao trên đỉnh đầu; **tai** nhỏ, hơi nhô ra khỏi đầu, dái tai dài; **thân** thon (không mập tròn như thân chibi), vai hẹp và xuôi; **áo cà sa** màu vàng đậm hơn phủ vai trái, vai phải để trần; một dải vải chéo ngực từ vai trái xuống hông phải, có viền đỏ và một hàng chấm vàng; chuỗi hạt ở cổ và vòng hạt ở cả hai cổ tay; hai tay đặt trong lòng, tay phải trên tay trái, hai ngón cái chạm nhau (ấn thiền định); hai lòng bàn chân ngửa lên ở phía trước, thấy các ngón chân; **tòa sen**: bệ đá tám cạnh, hai vòng cánh sen màu hồng, mặt ngồi màu vàng | — |
   | 2 | Bàn thờ dài trước tượng có ít nhất 2 nến, một lư hương nhỏ, hoa và mâm quả | ngọn nến lay nhẹ |
   | 3 | Hòm công đức có chữ 功德箱 đặt trước bàn thờ | — |
   | 4 | Ít nhất 4 cột đỏ và ít nhất 4 đèn lồng hoặc phướn (幡) treo | — |
@@ -407,6 +414,12 @@ nguyện, cúng dường, chánh điện dùng chung, T29 và riêng tư không 
 
   Tượng Phật là hình trong cảnh: không chọn được, không mặc trang bị, không chuyển động, không có hiệu ứng vui nhộn nào
   (AC-5.2, AC-5.3). Gợi ý thiết kế: tượng Phật Thích Ca Mâu Ni (释迦牟尼佛) như chánh điện chùa Hán truyền.
+
+  Các chi tiết của tượng ở dòng #1 (mặt, tóc, tai, áo, dải chéo ngực, chuỗi hạt, tay, chân, tòa sen) được kiểm tra trên ảnh
+  chụp "Chánh điện" ở 1280×720 (phóng to ảnh khi cần); ngưỡng cạnh ≥ 12 px của NFR-11 áp dụng cho cả tượng như một đặc điểm
+  (V26-68). Gợi ý thiết kế (V26-68, theo bản chủ dự án đã chốt): mặt (không tính tóc và tai) rộng khoảng 0,7 lần chiều cao;
+  thân rộng khoảng 0,65 lần và sâu khoảng 0,8 lần so với một thân tròn cùng chiều cao; da và mặt ngồi của tòa sen màu vàng
+  kim, áo cà sa vàng đậm hơn; tóc đen với đầu mỗi lọn sáng hơn một chút để các lọn hiện rõ.
 
 - **Dòng "Chùa" của menu "Chỉ đường" (bổ sung bảng "Điểm đến chỉ đường" của 019 §7 — AC-3.1, AC-3.2):** #10; tên ngắn
   "Chùa"; biểu tượng 3D: cổng bài lâu ba gian cùng mái hai tầng của chánh điện; điểm đích: điểm trước cửa của "Chùa" ở vùng
@@ -579,7 +592,8 @@ Lưu ý cho người duyệt:
 
 Không còn câu hỏi mở (2026-11-30). Chủ dự án đã trả lời Q-1 – Q-5 (§12). Các điểm người duyệt có thể sửa khi duyệt là giả
 định có ghi lý do ở §12 và các lưu ý ở §10. Thay đổi V26-67 không mở câu hỏi mới: chủ dự án ủy quyền cho người thực hiện
-quyết định chi tiết; các quyết định đó ghi là giả định ở §12 "Session 2026-11-30 — V26-67".
+quyết định chi tiết; các quyết định đó ghi là giả định ở §12 "Session 2026-11-30 — V26-67". Thay đổi V26-68 (tượng Phật)
+cũng không mở câu hỏi mới: chủ dự án chốt bản đã dựng (§12 "Session 2026-12-01 — V26-68").
 
 ## 12. Clarifications Log
 
@@ -670,3 +684,28 @@ Quyết định của người thực hiện theo ủy quyền của chủ dự 
 - Q: Menu "Chỉ đường"? → A: Dòng #10 "Chùa" giữ vị trí, đi tới điểm trước cửa mới; biểu tượng 3D là cổng bài lâu và mái hai tầng; thứ tự danh sách tương đương / thẻ 2D không đổi (AC-3.1, §7) (source: assumption — implementer V26-67)
 - Q: Phần còn lại? → A: Lời cầu nguyện, cúng dường, chánh điện dùng chung, T29, riêng tư không đổi; câu chữ của 019 / 022 nói chùa ở ngoại ô phía nam sửa ở lần đổi spec kế tiếp của chúng (§10) (source: assumption — implementer V26-67)
 - Q: Trạng thái spec? → A: 024 từ `implementing` về `draft` rồi `clarified` để chờ duyệt lại; test-cases, kế hoạch và mã của REQ-2 – REQ-4, AC-15.1, AC-15.4 cập nhật sau khi duyệt (source: assumption — product-analyst, V26-67 — spec đã duyệt là hợp đồng, đổi AC cần duyệt lại)
+
+### Session 2026-12-01 — V26-68 (diện mạo tượng Phật)
+
+Qua nhiều lượt xem tượng Phật đã dựng trong chánh điện S32, chủ dự án (canh, 2026-12-01, qua orchestrator) yêu cầu, nguyên
+văn theo thứ tự: «tượng phật muốn làm chi tiết và đẹp hơn» (kèm một hình tham khảo — tượng Phật ngồi tròn trịa kiểu chibi;
+không lưu trong kho mã, mô tả bằng lời ở §7), «body tượng làm thon hơn , và tóc màu đen», «body ốm lại nữa , khuôn mặt thon
+lại nữa , và bỏ đi 2 chi tiết má thừa 2 bên», «phần tóc mái phía trước bỏ đi , và phần 2 tai 2 bên làm gọn hơn», «khuôn mặt
+làm nhỏ và thon gọn hơn nữa», «2 phần bên vai thon gọn lại xíu , và khuôn mặt theo dạng trái xoan chứ k phải dạng tròn»,
+rồi «revert lại khuôn mặt như cũ , k làm theo trái xoan nữa và giữ tròn và thu hẹp chiều ngang lại xíu», «2 bên tai nhô ra
+xíu», «tai nhỏ gọn lại xíu», và chốt: «ok chốt UI này , giờ update spec and test case». Quyết định V26-68 trong
+`docs/steering/decisions.md`.
+
+- Q: Tượng Phật trông thế nào? → A: Chi tiết và đẹp hơn, theo hình tham khảo (dáng tròn trịa kiểu chibi) (§7 bảng "Chánh điện" #1) (source: stakeholder V26-68 — yêu cầu nguyên văn và hình tham khảo)
+- Q: Thân, vai? → A: Thân thon (không mập tròn), vai hẹp và xuôi (§7 "Chánh điện" #1) (source: stakeholder V26-68 — «body tượng làm thon hơn», «body ốm lại nữa», «2 phần bên vai thon gọn lại xíu»)
+- Q: Tóc? → A: Màu đen, lọn xoắn ốc và nhục kế; không có tóc mái, trán để trống (§7 "Chánh điện" #1) (source: stakeholder V26-68 — «tóc màu đen», «phần tóc mái phía trước bỏ đi»)
+- Q: Khuôn mặt? → A: Tròn (không trái xoan), chiều ngang hơi hẹp lại; không có má phồng hai bên (§7 "Chánh điện" #1) (source: stakeholder V26-68 — «bỏ đi 2 chi tiết má thừa 2 bên», «revert lại khuôn mặt như cũ , k làm theo trái xoan nữa và giữ tròn và thu hẹp chiều ngang lại xíu»)
+- Q: Tai? → A: Nhỏ, gọn, hơi nhô ra khỏi đầu, dái tai dài (§7 "Chánh điện" #1) (source: stakeholder V26-68 — «2 tai 2 bên làm gọn hơn», «2 bên tai nhô ra xíu», «tai nhỏ gọn lại xíu»)
+- Q: Bản nào là chuẩn? → A: Bản tượng đã dựng lúc chủ dự án chốt; spec mô tả nó bằng các đặc điểm tối thiểu kiểm tra được (§7 "Chánh điện" #1) (source: stakeholder V26-68 — «ok chốt UI này , giờ update spec and test case»)
+
+Giả định của product-analyst khi đưa bản đã chốt vào spec (người duyệt có thể sửa khi duyệt):
+
+- Q: Màu tượng? → A: Vẫn màu vàng (da và tòa sen vàng kim, áo cà sa vàng đậm hơn); không lấy màu của hình tham khảo (§7 "Chánh điện" #1) (source: assumption — product-analyst, V26-68 — chủ dự án không yêu cầu đổi màu; dòng #1 cũ đã ghi "màu vàng" và người thực hiện giữ nguyên)
+- Q: Các chi tiết khác của bản đã dựng (mắt nhắm, lông mày cong, mỉm cười, mũi nhỏ, bạch hào đỏ, áo cà sa hở vai phải với dải chéo ngực viền đỏ chấm vàng, chuỗi hạt, vòng tay hạt, ấn thiền định, lòng bàn chân ngửa, tòa sen tám cạnh hai vòng cánh hồng mặt ngồi vàng) có là tiêu chí kiểm thử? → A: Có — ghi vào dòng #1 như đặc điểm tối thiểu; tỉ lệ thuần hình ảnh chỉ là "Gợi ý thiết kế" (§7 "Chánh điện") (source: assumption — product-analyst, V26-68 — "chốt UI này" = bản đã dựng là chuẩn; tỉ lệ khó đo trên ảnh)
+- Q: NFR-11 (cạnh ≥ 12 px) với các chi tiết nhỏ như bạch hào, ngón chân? → A: Ngưỡng áp dụng cho cả tượng như một đặc điểm; các chi tiết kiểm tra trên ảnh chụp "Chánh điện" ở 1280×720, phóng to ảnh khi cần (§7 ghi chú dưới bảng "Chánh điện") (source: assumption — product-analyst, V26-68 — góc nhìn của chánh điện tự động, không phóng to được; giữ NFR-11 không đổi)
+- Q: AC và trạng thái? → A: Không AC nào đổi câu chữ (AC-5.1 đã dẫn tới mọi đặc điểm của bảng "Chánh điện"); spec vẫn `clarified`, chờ duyệt lại cùng V26-67; test-cases của AC-5.1 do người thực hiện cập nhật (source: assumption — product-analyst, V26-68)
