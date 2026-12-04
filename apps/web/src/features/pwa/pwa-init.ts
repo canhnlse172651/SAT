@@ -11,7 +11,24 @@ import { isStandalone } from './standalone';
 export function initPwa(): void {
   reportAppEvent({ kind: 'launch', mode: isStandalone() ? 'standalone' : 'browser' });
   captureInstallOffer();
+  openExternalLinksOutside();
   registerServiceWorker();
+}
+
+/**
+ * AC-8.6: inside the installed app a link to another site opens outside the app window (browser / OS viewer) and SAT
+ * stays on its screen. In a browser tab nothing changes.
+ */
+function openExternalLinksOutside(): void {
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || !isStandalone()) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download')) return;
+    const url = new URL(link.href, window.location.href);
+    if (url.origin === window.location.origin || !/^https?:$/.test(url.protocol)) return;
+    event.preventDefault();
+    window.open(url.href, '_blank', 'noopener,noreferrer');
+  });
 }
 
 /** Keep the browser's install offer for the "Cài ứng dụng" button instead of the browser's own mini bar (REQ-2). */

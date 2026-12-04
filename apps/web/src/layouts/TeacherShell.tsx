@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, IconButton, type IconName } from '../components';
 import { InstallButton } from '../features/pwa/InstallButton';
+import { ShellBackButton } from '../features/pwa/ShellBackButton';
 import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import './layouts.css';
@@ -58,6 +59,8 @@ export function TeacherShell() {
       </aside>
       <div className="gv-main">
         <header className="gv-top">
+          {/* 025 AC-8.4: only in the installed app */}
+          <ShellBackButton />
           <nav className="crumbs" aria-label="Vị trí">
             <span className="cur">{crumb}</span>
           </nav>

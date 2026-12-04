@@ -298,3 +298,56 @@ describe('025 REQ-2: "Cài ứng dụng" button', () => {
     expect(screen.queryByRole('button', { name: 'Cài ứng dụng' })).toBeNull();
   });
 });
+
+describe('025 AC-8.4 / AC-8.7: header "Quay lại" while running as the installed app', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const hv = (route: string) =>
+    renderRoutes(
+      [{ element: <StudentShell />, children: [{ path: '*', element: <p>Trang HV</p> }] }],
+      { route, session: { role: 'HV' } },
+    );
+  const gv = (route: string) =>
+    renderRoutes(
+      [{ element: <TeacherShell />, children: [{ path: '*', element: <p>Trang GV</p> }] }],
+      { route, session: { role: 'GV' } },
+    );
+
+  it('HV: shown on a screen that is not a tab, and opens its parent screen when opened directly', async () => {
+    standaloneWindow();
+    const { router } = hv('/hv/lop/abc');
+    const back = await screen.findByRole('button', { name: 'Quay lại' });
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Quay lại' })).toBe(back);
+    back.click();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
+  });
+
+  it('HV: not on the tab screens nor on screens with their own way back (S05)', async () => {
+    standaloneWindow();
+    hv('/hv');
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull();
+    cleanup();
+    hv('/hv/lop/abc/bai-tap/s1');
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull();
+  });
+
+  it('GV: shown in the top bar of a detail screen, back to the list (T04 → T02)', async () => {
+    standaloneWindow();
+    const { router } = gv('/gv/lop-hoc/abc');
+    const back = await screen.findByRole('button', { name: 'Quay lại' });
+    back.click();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/gv/lop-hoc'));
+  });
+
+  it('never in a browser tab (AC-8.7)', async () => {
+    hv('/hv/lop/abc');
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull();
+    cleanup();
+    gv('/gv/lop-hoc/abc');
+    expect(await screen.findByText('Trang GV')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull();
+  });
+});

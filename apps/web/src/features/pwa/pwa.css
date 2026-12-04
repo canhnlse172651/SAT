@@ -133,3 +133,37 @@
   margin: var(--sp-2) 0 0;
   color: var(--text-2);
 }
+
+/* Header "Quay lại" while running as the installed app (AC-8.4). */
+.pwa-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pwa-back:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pwa-back:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.gv-top .pwa-back:hover {
+  background: var(--surface-2);
+}
+
+@media (min-width: 1024px) {
+  .hv-head .pwa-back:hover {
+    background: var(--surface-2);
+  }
+}

@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, type IconName } from '../components';
 import { useNoticeStore } from '../features/profile/notice-store';
 import { InstallButton } from '../features/pwa/InstallButton';
+import { ShellBackButton } from '../features/pwa/ShellBackButton';
 import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import { ShellFocus } from './shell-focus';
@@ -79,6 +80,8 @@ export function StudentShell() {
       {!focus && (
         <header className="hv-head">
           <span className="pad" />
+          {/* 025 AC-8.4: only in the installed app */}
+          <ShellBackButton />
           <h1 className="hv-head__title">
             {screen?.id === 'A05' ? 'Không tìm thấy' : (screen?.name ?? '')}
           </h1>

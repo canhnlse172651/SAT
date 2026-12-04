@@ -661,3 +661,13 @@
     transform: translateY(-50%);
   }
 }
+
+/* 025 AC-8.5: in the installed app on phones the tab bar keeps clear of the home indicator (0 elsewhere). */
+@media (display-mode: standalone) and (max-width: 1023.98px) {
+  .hv-shell:not(.hv-shell--focus) {
+    grid-template-rows: 52px minmax(0, 1fr) calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+  .hv-tabbar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
