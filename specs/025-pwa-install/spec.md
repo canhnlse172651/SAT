@@ -2,7 +2,7 @@
 id: 025
 slug: pwa-install
 title: Installable web app (PWA)
-status: tasked
+status: implementing
 branch: feat/025-pwa-install
 created: 2026-12-04
 updated: 2026-12-04
