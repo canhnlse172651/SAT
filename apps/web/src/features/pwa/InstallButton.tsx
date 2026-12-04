@@ -1,5 +1,6 @@
 import { Icon } from '../../components';
-import { installFromPrompt } from './install';
+import { installFromPrompt, openIosGuide } from './install';
+import { IosInstallGuide } from './IosInstallGuide';
 import { usePwaStore } from './pwa-store';
 import { isIos, useStandalone } from './standalone';
 import './pwa.css';
@@ -14,29 +15,33 @@ const LABEL = 'Cài ứng dụng';
 export function InstallButton({ variant }: { variant: 'side' | 'head' }) {
   const standalone = useStandalone();
   const prompt = usePwaStore((s) => s.prompt);
-  const openGuide = usePwaStore((s) => s.openGuide);
   const ios = isIos();
   if (standalone || (!prompt && !ios)) return null;
 
   const onClick = () => {
     if (prompt) void installFromPrompt();
-    else openGuide();
+    else openIosGuide();
   };
 
-  return variant === 'side' ? (
-    <button type="button" className="pwa-install pwa-install--side" onClick={onClick}>
-      <Icon name="download" size={18} />
-      <span>{LABEL}</span>
-    </button>
-  ) : (
-    <button
-      type="button"
-      className="pwa-install pwa-install--head"
-      onClick={onClick}
-      aria-label={LABEL}
-      title={LABEL}
-    >
-      <Icon name="download" size={24} />
-    </button>
+  return (
+    <>
+      {variant === 'side' ? (
+        <button type="button" className="pwa-install pwa-install--side" onClick={onClick}>
+          <Icon name="download" size={18} />
+          <span>{LABEL}</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="pwa-install pwa-install--head"
+          onClick={onClick}
+          aria-label={LABEL}
+          title={LABEL}
+        >
+          <Icon name="download" size={24} />
+        </button>
+      )}
+      {ios && !prompt && <IosInstallGuide />}
+    </>
   );
 }

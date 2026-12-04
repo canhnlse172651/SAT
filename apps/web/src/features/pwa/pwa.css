@@ -110,3 +110,26 @@
     background: var(--surface-2);
   }
 }
+
+/* iPhone / iPad guide (REQ-4). */
+.pwa-guide__steps {
+  margin: 0 0 var(--sp-3);
+  padding-left: var(--sp-5);
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.pwa-guide__steps li {
+  padding-left: var(--sp-1);
+}
+
+.pwa-guide__glyph {
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--primary);
+}
+
+.pwa-guide__note {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-2);
+}

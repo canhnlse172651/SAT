@@ -25,3 +25,9 @@ export async function installFromPrompt(): Promise<void> {
   const choice = await prompt.userChoice.catch(() => ({ outcome: 'dismissed' as const }));
   reportAppEvent({ kind: 'install-prompt', outcome: choice.outcome });
 }
+
+/** iPhone / iPad: open the guide "Cài SAT lên màn hình chính" instead (REQ-4) and count it (NFR-8). */
+export function openIosGuide(): void {
+  usePwaStore.getState().openGuide();
+  reportAppEvent({ kind: 'ios-guide' });
+}
