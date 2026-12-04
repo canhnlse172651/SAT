@@ -2,7 +2,7 @@
 id: 025
 slug: pwa-install
 title: Installable web app (PWA)
-status: draft
+status: clarified
 branch: feat/025-pwa-install
 created: 2026-12-04
 updated: 2026-12-04
@@ -107,11 +107,11 @@ trạng thái toàn cửa sổ.
 
 <!-- Story: US-1, US-2, US-3 · Priority: P1 -->
 
-- AC-2.1: WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho GV nút "Cài ứng dụng" (biểu tượng tải xuống + chữ "Cài ứng dụng") ở chân thanh bên của khung GV, ngay trên tên GV, trên mọi màn hình T có thanh bên. [NEEDS CLARIFICATION: Nút của GV đặt ở chân thanh bên (đề xuất) hay trên thanh đầu cạnh nút "Thông báo"?]
-- AC-2.2: WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho HV nút "Cài ứng dụng" (biểu tượng tải xuống, tên dễ tiếp cận và chú thích "Cài ứng dụng") ở thanh đầu của khung HV, ngay bên trái biểu tượng giỏ hàng "Cửa hàng", trên mọi màn hình HV có thanh đầu đó ở mọi chiều rộng. [NEEDS CLARIFICATION: Nút của HV đặt ở thanh đầu cạnh giỏ hàng (đề xuất) hay thành một dòng trong S10 "Hồ sơ của tôi"?]
+- AC-2.1: WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho GV nút "Cài ứng dụng" (biểu tượng tải xuống + chữ "Cài ứng dụng") ở chân thanh bên của khung GV, ngay trên tên GV, trên mọi màn hình T có thanh bên.
+- AC-2.2: WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho HV nút "Cài ứng dụng" (biểu tượng tải xuống, tên dễ tiếp cận và chú thích "Cài ứng dụng") ở thanh đầu của khung HV, ngay bên trái biểu tượng giỏ hàng "Cửa hàng", trên mọi màn hình HV có thanh đầu đó ở mọi chiều rộng.
 - AC-2.3: WHILE SAT chạy như ứng dụng đã cài THE SYSTEM SHALL không hiển thị nút "Cài ứng dụng" ở bất kỳ màn hình nào, với cả GV và HV.
 - AC-2.4: IF trình duyệt không cho phép cài SAT (không có lời mời cài, ví dụ Firefox trên máy tính, trình duyệt nhúng trong ứng dụng khác trên Android, hay SAT đã được cài trên trình duyệt đó) và thiết bị không phải iPhone / iPad THEN THE SYSTEM SHALL không hiển thị nút "Cài ứng dụng".
-- AC-2.5: THE SYSTEM SHALL hiển thị nút "Cài ứng dụng" chỉ trong khung GV và khung HV sau khi đăng nhập — không trên A01, A02, A03 và không trên các màn hình toàn cửa sổ ẩn thanh đầu / thanh bên (S22 – S32, chế độ tập trung). [NEEDS CLARIFICATION: Có hiển thị thêm một liên kết "Cài ứng dụng" trên A01 (trước khi đăng nhập — trên iPhone tránh phải đăng nhập hai lần) không?]
+- AC-2.5: THE SYSTEM SHALL hiển thị nút "Cài ứng dụng" chỉ trong khung GV và khung HV sau khi đăng nhập — không trên A01, A02, A03 và không trên các màn hình toàn cửa sổ ẩn thanh đầu / thanh bên (S22 – S32, chế độ tập trung) — A01 không có nút hay liên kết "Cài ứng dụng" nào.
 - AC-2.6: THE SYSTEM SHALL giữ nguyên màn hình hiện tại, vị trí cuộn và mọi nội dung chưa lưu khi người dùng chọn "Cài ứng dụng", dù hộp thoại cài được chấp nhận, bị hủy hay hướng dẫn được mở rồi đóng.
 
 ### REQ-3: Install through the browser prompt — Cài bằng lời mời của trình duyệt
@@ -160,17 +160,18 @@ trạng thái toàn cửa sổ.
 <!-- Story: US-5 · Priority: P1 -->
 
 - AC-7.1: WHEN ứng dụng đã cài được mở hoặc tải lại khi có mạng sau khi một phiên bản mới của SAT đã phát hành THE SYSTEM SHALL chạy phiên bản mới ngay ở lần mở / tải lại đó, không hiển thị màn hình hay kiểu dáng nào của phiên bản cũ.
-- AC-7.2: WHILE ứng dụng đang mở trong lúc một phiên bản mới phát hành THE SYSTEM SHALL để màn hình hiện tại tiếp tục hoạt động, không tự tải lại và không làm mất nội dung chưa lưu. [NEEDS CLARIFICATION: Khi ứng dụng đang mở mà có phiên bản mới, chỉ cập nhật ở lần mở / tải lại kế tiếp (đề xuất) hay hiển thị thêm một dải "Đã có phiên bản mới" với nút "Tải lại"?]
+- AC-7.2: WHILE ứng dụng đang mở trong lúc một phiên bản mới phát hành THE SYSTEM SHALL để màn hình hiện tại tiếp tục hoạt động ở phiên bản đang chạy cho tới lần mở / tải lại kế tiếp — không tự tải lại, không hiển thị dải hay thông báo phiên bản mới nào (ngoài trường hợp của AC-7.3), không làm gián đoạn bài thi, bài tập hay lượt chơi đang làm và không làm mất nội dung chưa lưu.
 - AC-7.3: IF trong lúc ứng dụng đang mở, một phần giao diện của phiên bản cũ không còn tải được vì đã có phiên bản mới THEN THE SYSTEM SHALL hiển thị "Đã có phiên bản mới của SAT." với nút "Tải lại", và "Tải lại" mở lại đúng màn hình đó ở phiên bản mới.
 
 ### REQ-8: Same behaviour and navigation without browser controls — Hành vi như trên web, điều hướng không cần trình duyệt
 
-<!-- Story: US-6, US-7 · Priority: P1 (AC-8.3 – AC-8.6: P2) -->
+<!-- Story: US-6, US-7 · Priority: P1 (AC-8.3 – AC-8.7: P2) -->
 
 - AC-8.1: THE SYSTEM SHALL cung cấp trong ứng dụng đã cài đúng các màn hình, chức năng, vai trò, quyền, tách biệt workspace và quy tắc riêng tư như khi dùng trong trình duyệt, với cùng địa chỉ của từng màn hình.
 - AC-8.2: WHEN người dùng mở ứng dụng đã cài trên Android hoặc máy tính sau khi đã đăng nhập SAT trong trình duyệt cùng loại THE SYSTEM SHALL dùng phiên đăng nhập đó mà không đòi đăng nhập lại.
 - AC-8.3: WHILE SAT chạy như ứng dụng đã cài THE SYSTEM SHALL bảo đảm không màn hình nào là ngõ cụt: mọi màn hình có thanh tab (HV) hoặc thanh bên (GV), hoặc có nút thoát của chính nó theo module ("Quay lại", "Quay lại bản đồ", "Về Dashboard", "Về trang lớp"…).
-- AC-8.4: WHILE SAT chạy như ứng dụng đã cài THE SYSTEM SHALL hiển thị nút "Quay lại" ở thanh đầu của khung trên mọi màn hình không phải mục chính của thanh tab / thanh bên và không có nút quay lại của riêng nó, đưa về màn hình trước trong ứng dụng, hoặc về màn hình cha khi màn hình được mở trực tiếp từ một đường dẫn. [NEEDS CLARIFICATION: Có thêm nút "Quay lại" ở thanh đầu khi chạy như ứng dụng đã cài (đề xuất), thêm cả trong trình duyệt, hay không thêm gì (dựa vào thanh tab / thanh bên và nút quay lại của hệ điều hành)?]
+- AC-8.4: WHILE SAT chạy như ứng dụng đã cài THE SYSTEM SHALL hiển thị nút "Quay lại" ở thanh đầu của khung trên mọi màn hình không phải mục chính của thanh tab / thanh bên và không có nút quay lại của riêng nó, đưa về màn hình trước trong ứng dụng, hoặc về màn hình cha khi màn hình được mở trực tiếp từ một đường dẫn.
+- AC-8.7: WHILE SAT chạy trong thẻ trình duyệt (không phải ứng dụng đã cài) THE SYSTEM SHALL không hiển thị nút "Quay lại" của AC-8.4, giữ thanh đầu của khung GV / HV như hiện nay.
 - AC-8.5: WHILE SAT chạy như ứng dụng đã cài trên điện thoại THE SYSTEM SHALL không để nút, chữ hay ô nhập nào bị che bởi thanh trạng thái, tai thỏ, góc bo hay thanh vuốt về màn hình chính, ở cả chiều dọc và chiều ngang.
 - AC-8.6: WHEN người dùng mở một liên kết tới trang web khác SAT từ trong ứng dụng đã cài THE SYSTEM SHALL mở liên kết đó bên ngoài cửa sổ ứng dụng (trình duyệt hay trình xem của hệ điều hành) và giữ ứng dụng ở màn hình hiện tại.
 
@@ -253,10 +254,7 @@ trạng thái toàn cửa sổ.
 
 ## 11. Open Questions
 
-1. [NEEDS CLARIFICATION: Nút "Cài ứng dụng" đặt ở đâu? (AC-2.1, AC-2.2)] — Phương án: **(A, đề xuất)** GV: chân thanh bên, trên tên GV; HV: biểu tượng ở thanh đầu, bên trái giỏ hàng — dễ thấy trên mọi màn hình, tự biến mất khi đã cài. (B) GV: thanh đầu cạnh nút "Thông báo"; HV: một dòng trong S10 "Hồ sơ của tôi" — gọn thanh đầu nhưng khó thấy. (C) Cả hai: thanh đầu + một dòng trong T17 / S10.
-2. [NEEDS CLARIFICATION: Có thêm nút "Quay lại" ở thanh đầu của khung khi chạy như ứng dụng đã cài không? (AC-8.4)] — Phương án: **(A, đề xuất)** có, chỉ khi chạy như ứng dụng đã cài, trên màn hình không phải mục chính của thanh tab / thanh bên và không có nút quay lại riêng (ví dụ S02, S11, S03 – S06, S12, T04, T06, T15) — cần thiết trên iPhone (không có nút quay lại của hệ thống). (B) có, cả trong trình duyệt — nhất quán nhưng đổi giao diện của mọi module. (C) không thêm — dựa vào thanh tab / thanh bên và nút quay lại của Android; người dùng iPhone phải đi từ thanh tab.
-3. [NEEDS CLARIFICATION: Khi ứng dụng đang mở mà có phiên bản mới thì sao? (AC-7.2)] — Phương án: **(A, đề xuất)** chỉ cập nhật ở lần mở / tải lại kế tiếp, cộng "Đã có phiên bản mới của SAT." khi một phần cũ không tải được (AC-7.3) — không bao giờ làm gián đoạn bài thi hay lượt chơi. (B) thêm một dải không chặn "Đã có phiên bản mới" + "Tải lại" ngay khi phát hiện (không hiện trên S05, S08, S23, S25 đang làm) — tới bản mới sớm hơn với ứng dụng để mở nhiều ngày. (C) tự tải lại ở lần chuyển màn hình kế tiếp.
-4. [NEEDS CLARIFICATION: Có hiển thị "Cài ứng dụng" trên A01 trước khi đăng nhập không? (AC-2.5)] — Phương án: **(A, đề xuất)** không — chỉ trong khung GV / HV như quyết định 2026-12-04, A01 giữ tối giản. (B) có, một liên kết dưới nút "Đăng nhập" — người dùng iPhone cài trước rồi đăng nhập một lần trong ứng dụng, không phải đăng nhập hai lần.
+Không còn câu hỏi mở — chủ dự án đã trả lời cả 4 câu hỏi ngày 2026-12-04 (xem §12 Session 2026-12-04 (clarify)).
 
 ## 12. Clarifications Log
 
@@ -271,3 +269,10 @@ trạng thái toàn cửa sổ.
 - Q: Khi nào hiển thị "Không có kết nối mạng"? → A: Khi mở ứng dụng / mở hay tải lại một trang, hoặc chuyển sang màn hình mà phần giao diện không tải được; mạng yếu: sau 10 giây; màn hình đã mở giữ cách xử lý mất mạng của module (REQ-5) (source: assumption — product-analyst: không làm đổi hành vi offline có sẵn của 006 / 017 / 020)
 - Q: Quy tắc cập nhật đo được? → A: Lần mở / tải lại có mạng đầu tiên sau phát hành chạy phiên bản mới; tệp cũ bị xóa chậm nhất khi lần mở đó kết thúc (AC-7.1, NFR-2, NFR-5) (source: assumption — product-analyst: theo yêu cầu "không giữ bản cũ vô thời hạn"; không bao giờ tự tải lại khi đang dùng)
 - Q: Phần 3D có được tải sẵn khi cài không? → A: Không; chỉ tải khi mở màn hình cần nó (AC-6.6, NFR-2) (source: stakeholder — yêu cầu của tác vụ 2026-12-04: không tải trước phần three.js)
+
+### Session 2026-12-04 (clarify)
+
+- Q: Nút "Cài ứng dụng" đặt ở đâu? → A: GV — chân thanh bên, ngay trên tên GV; HV — biểu tượng ở thanh đầu, bên trái giỏ hàng "Cửa hàng" (AC-2.1, AC-2.2) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)
+- Q: Có thêm nút "Quay lại" ở thanh đầu của khung không? → A: Có, chỉ khi chạy như ứng dụng đã cài, trên màn hình không phải mục chính của thanh tab / thanh bên và không có nút quay lại riêng; giao diện trong trình duyệt không đổi (AC-8.4, AC-8.7) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)
+- Q: Khi ứng dụng đang mở mà có phiên bản mới thì sao? → A: Chỉ cập nhật ở lần mở / tải lại kế tiếp có mạng; "Đã có phiên bản mới của SAT." chỉ khi một phần cũ không tải được; không bao giờ làm gián đoạn bài thi hay lượt chơi (AC-7.1, AC-7.2, AC-7.3) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)
+- Q: Có hiển thị "Cài ứng dụng" trên A01 trước khi đăng nhập không? → A: Không — nút chỉ trong khung GV / HV; A01 không có liên kết cài (AC-2.5) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)
