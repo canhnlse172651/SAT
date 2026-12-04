@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Không có kết nối mạng · SAT</title>
+    <!-- 025 REQ-5: served by sw.js at the address the user opened when there is no network. No data, no web fonts. -->
+    <link rel="stylesheet" href="/offline.css" />
+    <script src="/offline.js" defer></script>
+  </head>
+  <body>
+    <main class="state" role="alert">
+      <img class="logo" src="/icons/icon-192.png" alt="" width="64" height="64" />
+      <h1>Không có kết nối mạng</h1>
+      <p>Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.</p>
+      <p class="still" id="still" hidden>Vẫn chưa có kết nối mạng.</p>
+      <button type="button" id="retry">Thử lại</button>
+    </main>
+  </body>
+</html>
