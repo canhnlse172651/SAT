@@ -48,3 +48,65 @@
   min-height: 44px;
   margin-top: var(--sp-2);
 }
+
+/* "Cài ứng dụng" (REQ-2): GV sidebar foot, HV header icon left of the cart. */
+.pwa-install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pwa-install:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Pushed to the bottom like .side-foot, which then follows it directly (right above the GV name). */
+.pwa-install--side {
+  width: 100%;
+  margin: auto 0 var(--sp-2);
+  padding: 0 var(--sp-3);
+  justify-content: flex-start;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--r-md);
+  background: var(--brand-wash);
+  color: var(--brand-strong);
+  font-weight: 600;
+}
+
+.pwa-install--side:hover {
+  background: var(--brand-soft);
+}
+
+.pwa-install--side + .side-foot {
+  margin-top: 0;
+}
+
+/* Takes the cart's place at the right end of the header; the cart follows it. */
+.pwa-install--head {
+  flex: none;
+  margin-left: auto;
+  border-radius: var(--r-md);
+}
+
+.pwa-install--head + .hv-head__cart {
+  margin-left: 0;
+}
+
+.pwa-install--head:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 1024px) {
+  .pwa-install--head:hover {
+    background: var(--surface-2);
+  }
+}

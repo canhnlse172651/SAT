@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { Avatar, Icon, IconButton, type IconName } from '../components';
+import { InstallButton } from '../features/pwa/InstallButton';
 import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import './layouts.css';
@@ -45,6 +46,8 @@ export function TeacherShell() {
             </NavLink>
           ))}
         </nav>
+        {/* 025 AC-2.1: right above the GV name */}
+        <InstallButton variant="side" />
         <div className="side-foot">
           {name && <Avatar name={name} size="sm" />}
           <div className="side-foot__who">

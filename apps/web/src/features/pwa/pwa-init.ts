@@ -1,13 +1,23 @@
 import { reportAppEvent } from './app-events';
+import { type BeforeInstallPromptEvent, usePwaStore } from './pwa-store';
 import { isStandalone } from './standalone';
 
 /**
  * 025 start-up, called once from main.tsx before the first screen renders: registers the navigation-only service worker
- * (public/sw.js — REQ-5, REQ-6, REQ-7) and counts the launch (NFR-8).
+ * (public/sw.js — REQ-5, REQ-6, REQ-7), keeps the browser's install offer (REQ-2, REQ-3) and counts the launch (NFR-8).
  */
 export function initPwa(): void {
   reportAppEvent({ kind: 'launch', mode: isStandalone() ? 'standalone' : 'browser' });
+  captureInstallOffer();
   registerServiceWorker();
+}
+
+/** Keep the browser's install offer for the "Cài ứng dụng" button instead of the browser's own mini bar (REQ-2). */
+function captureInstallOffer(): void {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    usePwaStore.getState().offer(event as BeforeInstallPromptEvent);
+  });
 }
 
 function registerServiceWorker(): void {

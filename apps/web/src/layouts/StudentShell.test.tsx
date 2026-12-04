@@ -6,6 +6,7 @@ import { renderRoutes } from '../test/render';
 import { stubFetch } from '../test/stub-fetch';
 import { ShellHeaderExtra } from './shell-header';
 import { useShellFocus } from './shell-focus';
+import { usePwaStore } from '../features/pwa/pwa-store';
 import { StudentShell } from './StudentShell';
 import { TeacherShell } from './TeacherShell';
 
@@ -203,5 +204,97 @@ describe('019 tab "Giải trí"', () => {
     expect(await screen.findByText('Trang GV')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Giải trí' })).toBeNull();
     expect(screen.queryByText('Giải trí')).toBeNull();
+  });
+});
+
+/** A browser install offer as Chrome / Edge send it (025 REQ-3); `prompt` and `userChoice` are the parts SAT uses. */
+function offerInstall() {
+  const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+    prompt: vi.fn(async () => {}),
+    userChoice: Promise.resolve({ outcome: 'dismissed' as const, platform: 'web' }),
+  });
+  usePwaStore.getState().offer(event);
+  return event;
+}
+
+function standaloneWindow() {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({
+      matches: query === '(display-mode: standalone)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  );
+}
+
+describe('025 REQ-2: "Cài ứng dụng" button', () => {
+  afterEach(() => {
+    usePwaStore.setState({ prompt: null, guideOpen: false });
+    vi.unstubAllGlobals();
+  });
+
+  const hv = (route = '/hv') =>
+    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: <p>Trang HV</p> }] }], {
+      route,
+      session: { role: 'HV', displayName: 'Minh' },
+    });
+  const gv = () =>
+    renderRoutes([{ element: <TeacherShell />, children: [{ path: '*', element: <p>Trang GV</p> }] }], {
+      route: '/gv',
+      session: { role: 'GV', displayName: 'Cô Lan' },
+    });
+
+  it('HV: sits in the header right before the cart when the browser offers installing (AC-2.2)', async () => {
+    offerInstall();
+    hv();
+    const header = await screen.findByRole('banner');
+    const install = within(header).getByRole('button', { name: 'Cài ứng dụng' });
+    expect(install).toHaveAttribute('title', 'Cài ứng dụng');
+    const cart = within(header).getByRole('link', { name: 'Cửa hàng' });
+    expect(install.compareDocumentPosition(cart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('GV: sits at the foot of the sidebar, right above the GV name, with its label (AC-2.1)', async () => {
+    offerInstall();
+    gv();
+    const install = await screen.findByRole('button', { name: 'Cài ứng dụng' });
+    expect(install).toHaveTextContent('Cài ứng dụng');
+    const name = screen.getAllByText('Cô Lan')[0]!;
+    expect(install.closest('aside')).not.toBeNull();
+    expect(install.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('is absent when the browser does not offer installing on a non-iOS device (AC-2.4)', async () => {
+    hv();
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cài ứng dụng' })).toBeNull();
+    cleanup();
+    gv();
+    expect(await screen.findByText('Trang GV')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cài ứng dụng' })).toBeNull();
+  });
+
+  it('is absent while running as the installed app (AC-2.3)', async () => {
+    standaloneWindow();
+    offerInstall();
+    hv();
+    expect(await screen.findByRole('banner')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cài ứng dụng' })).toBeNull();
+    cleanup();
+    gv();
+    expect(await screen.findByText('Trang GV')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cài ứng dụng' })).toBeNull();
+  });
+
+  it('is absent in focus mode (full-window screens, AC-2.5)', async () => {
+    offerInstall();
+    renderRoutes(
+      [{ element: <StudentShell />, children: [{ path: '*', element: <FocusPage on /> }] }],
+      { route: '/giai-tri', session: { role: 'HV' } },
+    );
+    expect(await screen.findByText('Màn thi')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cài ứng dụng' })).toBeNull();
   });
 });
