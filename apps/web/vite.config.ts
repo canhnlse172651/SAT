@@ -4,6 +4,10 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  // 025 NFR-5 / NFR-8: the running release is identifiable (launch counts, update checks).
+  define: {
+    __SAT_VERSION__: JSON.stringify(process.env['SAT_VERSION'] ?? new Date().toISOString().slice(0, 16)),
+  },
   resolve: {
     // Dev server, build and tests consume shared sources directly (no rebuild loop); type checking
     // and the api use the published contract, packages/shared/dist.

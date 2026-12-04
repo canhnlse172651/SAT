@@ -34,6 +34,16 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
+    // 025: hand-written static files served from the web root — the service worker and the offline page script.
+    files: ['apps/web/public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
+    files: ['apps/web/public/*.js'],
+    ignores: ['apps/web/public/sw.js'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     // Nest DI needs value imports for constructor-injected classes; with these options
     // consistent-type-imports leaves decorated files alone instead of breaking the metadata.
     files: ['apps/api/**/*.ts'],
