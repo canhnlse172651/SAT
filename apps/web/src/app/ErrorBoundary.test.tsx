@@ -36,4 +36,20 @@ describe('ErrorFallback', () => {
     renderWithProviders(<ErrorFallback error={chunkError()} />);
     expect(await screen.findByRole('heading', { name: 'Không có kết nối mạng' })).toBeInTheDocument();
   });
+  it('offers "Tải lại" when the server answers but the old file is gone: a new release (025 AC-7.3)', async () => {
+    setOnline(true);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ status: 'ok' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+    renderWithProviders(<ErrorFallback error={chunkError()} />);
+    expect(await screen.findByRole('heading', { name: 'Đã có phiên bản mới của SAT.' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tải lại' })).toBeInTheDocument();
+    expect(screen.queryByText('Không có kết nối mạng')).not.toBeInTheDocument();
+  });
 });
