@@ -2,12 +2,12 @@
 id: 025
 slug: pwa-install
 title: Installable web app (PWA)
-status: clarified
+status: tasked
 branch: feat/025-pwa-install
 created: 2026-12-04
 updated: 2026-12-04
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-12-04
 ---
 
 # Installable Web App (Ứng dụng cài đặt — PWA)
