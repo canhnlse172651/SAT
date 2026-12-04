@@ -59,6 +59,8 @@ const PACKED_TYPES: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
 };
 const IMMUTABLE = 'public, max-age=31536000, immutable';
+/** 025 installable app files at the dist root (not fingerprinted). */
+const UNCACHED_FILES = /[\\/](sw\.js|manifest\.webmanifest|offline\.(html|css|js))$/;
 
 /**
  * Fingerprinted scripts and styles gzip-compressed once, then kept in memory: the app's first load on a phone network
@@ -102,6 +104,12 @@ function serveSpa(app: NestExpressApplication, root: string): void {
         // Vite fingerprints everything under assets/, so it can be cached forever.
         if (path.includes(`${sep}assets${sep}`)) {
           res.setHeader('Cache-Control', IMMUTABLE);
+        } else if (UNCACHED_FILES.test(path)) {
+          // 025: the service worker, the manifest and the offline page are revalidated on every launch (REQ-7).
+          res.setHeader('Cache-Control', 'no-cache');
+          if (path.endsWith('.webmanifest')) {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+          }
         }
       },
     }),

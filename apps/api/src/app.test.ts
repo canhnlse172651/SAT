@@ -141,6 +141,29 @@ describe('SPA hosting', () => {
     expect(res.headers['cache-control']).toBe('no-cache');
   });
 
+  it('serves the service worker, manifest and offline files uncached (025 REQ-1, REQ-7)', async () => {
+    const dist = mkdtempSync(join(tmpdir(), 'web-dist-'));
+    writeFileSync(join(dist, 'index.html'), '<!doctype html><div id="root"></div>');
+    writeFileSync(join(dist, 'sw.js'), 'self.addEventListener("fetch", () => {});');
+    writeFileSync(join(dist, 'manifest.webmanifest'), '{"name":"SAT"}');
+    writeFileSync(join(dist, 'offline.html'), '<!doctype html><title>SAT</title>');
+    const http = await server(() => true, dist);
+
+    const sw = await request(http).get('/sw.js');
+    expect(sw.status).toBe(200);
+    expect(sw.headers['content-type']).toMatch(/javascript/);
+    expect(sw.headers['cache-control']).toBe('no-cache');
+
+    const manifest = await request(http).get('/manifest.webmanifest');
+    expect(manifest.status).toBe(200);
+    expect(manifest.headers['content-type']).toMatch(/^application\/manifest\+json/);
+    expect(manifest.headers['cache-control']).toBe('no-cache');
+
+    const offline = await request(http).get('/offline.html');
+    expect(offline.status).toBe(200);
+    expect(offline.headers['cache-control']).toBe('no-cache');
+  });
+
   it('keeps unknown /api routes as JSON 404s even with a web build present', async () => {
     const dist = mkdtempSync(join(tmpdir(), 'web-dist-'));
     writeFileSync(join(dist, 'index.html'), '<!doctype html><div id="root"></div>');
