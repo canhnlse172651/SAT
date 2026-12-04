@@ -1,4 +1,6 @@
+import { useToastStore } from '../toast/toast-store';
 import { reportAppEvent } from './app-events';
+import { INSTALLED_MESSAGE } from './install';
 import { type BeforeInstallPromptEvent, usePwaStore } from './pwa-store';
 import { isStandalone } from './standalone';
 
@@ -17,6 +19,11 @@ function captureInstallOffer(): void {
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     usePwaStore.getState().offer(event as BeforeInstallPromptEvent);
+  });
+  // AC-3.2: the browser reports SAT installed (from the button or its own menu) → no more button, a short notice.
+  window.addEventListener('appinstalled', () => {
+    usePwaStore.getState().withdraw();
+    useToastStore.getState().push(INSTALLED_MESSAGE, 'success');
   });
 }
 
