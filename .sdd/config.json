@@ -17,6 +17,7 @@
     "test": "npm test --",
     "test:e2e": "npm run test:e2e --",
     "test:modules": "node scripts/replay-module-tests.mjs",
+    "perf": "node tests/perf/run.mjs",
     "build": "npm run build",
     "start": "npm start",
     "smoke": "node scripts/smoke.mjs",
