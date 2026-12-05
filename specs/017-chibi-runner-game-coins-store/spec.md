@@ -5,10 +5,10 @@ title: Chibi Runner Game Coins Store
 status: implementing
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
-updated: 2026-12-04
+updated: 2026-12-05
 approved_by: canh
-approved_at: 2026-12-04
-reopened_reason: V26-96 bỏ 2D + V26-97 quyết định QA
+approved_at: 2026-12-05
+reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
 ---
 
 # Chibi Runner Game Coins Store (Trò chơi chạy chibi, xu và Cửa hàng)
@@ -30,6 +30,24 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Thay đổi 2026-12-05 (V26-99, hiệu năng khu Giải trí, theo code đã sửa 2026-12-04 / 12-05):** (1) **Không cắt tính năng
+> trên thiết bị chậm**: gian hàng 3D S24 không còn dừng mọi chuyển động khi chạy dưới 20 khung hình/giây — thay bằng chất
+> lượng thích ứng (hạ độ phân giải hình, rồi tần số vẽ chuyển động trang trí; nâng lại khi máy rảnh), chuyển động vẫn còn;
+> lượt 3D S23 chạy tiếp như trước, không hộp thoại, độ phân giải hình giới hạn ≤ 1,5. Mặc thử không dựng lại cả nhân vật
+> (nhân vật đã dựng được giữ lại). (2) **Hình 3D tự phục hồi**: mất ngữ cảnh đồ họa được chờ tối đa 3 giây — trên S23 lượt
+> tạm dừng (bảng "Tạm dừng") rồi đếm ngược "3", "2", "1" và chạy tiếp cùng lượt khi ngữ cảnh trở lại; trên S24 kệ, món đang
+> chọn và món mặc thử giữ nguyên rồi được vẽ lại; phần 3D không tải được được thử lại sau 0,5 giây và 1,5 giây, rồi trang tự
+> tải lại một lần mỗi phiên thẻ (tệp cũ sau một bản phát hành). Màn hình lỗi 3D ("Không tải được hình 3D" … "Về trang chủ")
+> chỉ hiển thị khi phục hồi thất bại, và mỗi lần hiển thị được ghi lại kèm lý do (`noWebGL` / `chunk` / `contextLost` /
+> `init`) qua `POST /api/client-events`, không dữ liệu cá nhân. (3) **Ngân sách hiệu năng** của plan
+> `docs/perf/2026-12-04-giai-tri-performance-plan.md` §1 cho S23 / S24, đo bằng `node .sdd/scripts/sdd.mjs run perf`; các
+> số đo chưa đạt được ghi ở §12 là khoảng cách đã biết, ngân sách không hạ. (4) Dấu hiệu kiểm thử (`data-game-state`,
+> `data-fps`, `data-quality`) chỉ có khi trình duyệt chạy tự động (`navigator.webdriver`) hoặc với `?qa=1`; `data-still`
+> của S24 chỉ còn "reduced" hoặc rỗng. 017 không có lớp phủ làm mờ (backdrop blur) trên canvas 3D nên phần "không blur" của
+> V26-99 không đổi gì ở đây. **Bỏ (giữ mã, không dùng lại):** AC-21.5. **Sửa (giữ mã):** US-6, AC-6.7, AC-12.10, AC-12.12,
+> AC-21.6, NFR-3, NFR-12. **Thêm:** AC-12.15 – AC-12.18, AC-21.7 – AC-21.9, NFR-15. Không đánh số lại. §1, §2, §4, §8 – §12
+> cập nhật; §12 Session 2026-12-05 (V26-99).
 
 > **Thay đổi 2026-12-04 (V26-96 + V26-97, quyết định của chủ sản phẩm, theo code đã sửa):** (1) **Bỏ hẳn bản 2D và "Chế
 > độ đơn giản"** (V26-96): sảnh chờ trò chạy không còn lựa chọn "Chế độ chơi"; mọi lượt là lượt 3D; không còn lượt 10 câu
@@ -118,7 +136,7 @@ workspace — 016). Xu được cộng vào **ví xu** riêng của HV theo quy 
 (áo dài Việt Nam, nón lá, cờ Việt Nam, tấm bằng "HSK9"…) cần nhiều tuần chơi; trang bị đã mua thuộc về HV mãi mãi và
 được mặc trong hộp "Nhân vật của tôi" của S10 (011). **GV đặt giá xu** của từng món cho workspace của mình (T28, V26-28)
 nhưng không thấy xu hay món của HV nào. Từ V26-96 (2026-12-04) không còn "Chế độ đơn giản" hay bản 2D: khi thiết bị
-không hiển thị được hình 3D, trò chạy và Cửa hàng hiện màn hình lỗi "Không tải được hình 3D" với nút "Về trang chủ". Xu, trang bị, lượt chơi và kỷ lục là dữ liệu riêng của HV — không bao giờ
+không hiển thị được hình 3D, trò chạy và Cửa hàng hiện màn hình lỗi "Không tải được hình 3D" với nút "Về trang chủ"; từ V26-99 (2026-12-05) màn hình đó chỉ hiện khi hình 3D không tự phục hồi được (mất ngữ cảnh đồ họa quá 3 giây, phần 3D vẫn không tải được sau khi thử lại), còn thiết bị chậm chỉ bị hạ chất lượng hình, không mất tính năng nào. Xu, trang bị, lượt chơi và kỷ lục là dữ liệu riêng của HV — không bao giờ
 hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay dashboard (009). Kết quả mong muốn: HV luyện từ vựng HSK
 vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không có cách nào "cày" xu ngoài việc chơi thật.
 
@@ -146,8 +164,9 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 | Mục tiêu dài hạn (Cao cấp) | Tỷ lệ HV đã chơi trong ≥ 30 ngày khác nhau sở hữu ≥ 1 món "Cao cấp" | ≥ 20% |
 | GV tự điều chỉnh giá | Tỷ lệ GV đổi giá một món và "Lưu" thành công không cần trợ giúp trong kiểm thử khả dụng | ≥ 9/10 GV |
 | Không cày xu bất thường | Số lần cộng xu vượt giới hạn mỗi ngày hoặc từ kết quả lượt chơi không hợp lệ | 0 (AC-7.4 – AC-7.7, AC-7.10 – AC-7.12, NFR-5) |
-| Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây trong lượt 3D trên thiết bị tham chiếu | ≥ 30 (NFR-3) |
+| Chạy mượt trên điện thoại (V26-99) | Khung hình/giây trung bình / phần trăm thứ 5 khi tương tác trên S23 và S24, đo bằng `sdd run perf` | Tầm trung ≥ 55 / ≥ 45; yếu ≥ 30 / ≥ 25 (NFR-3, NFR-12, NFR-15) |
 | Không bị kẹt khi 3D không chạy (V26-96) | Tỷ lệ lần thử 3D không chạy được (tắt WebGL, phần 3D không tải được, mất ngữ cảnh 3D) mà S23 / S24 hiển thị màn hình lỗi 3D có "Về trang chủ" thay vì trang trắng, treo hay bản 2D | 100% (AC-12.10, AC-21.6) |
+| Tự phục hồi thay vì báo lỗi (V26-99) | Tỷ lệ lần mất ngữ cảnh đồ họa được khôi phục trong 3 giây mà S23 / S24 tiếp tục với nguyên trạng thái (cùng lượt; cùng kệ, món đang chọn, món mặc thử), không hiện màn hình lỗi 3D | 100% (AC-12.15, AC-12.16, AC-21.8) |
 | Riêng tư | Số trường xu, trang bị, lượt chơi, kỷ lục của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-8) |
 
 ## 3. Actors & Context
@@ -222,12 +241,14 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
     tiếp → A05.
 - US-6 (P2): Là HV dùng điện thoại không hiển thị được hình 3D hoặc mạng yếu, tôi muốn được báo rõ ràng rằng phần 3D
   không tải được và có nút về trang chủ, để không bị kẹt ở một màn hình trắng hay treo. (Viết lại 2026-12-04, V26-96;
-  trước là Chế độ đơn giản — đã bỏ.)
+  trước là Chế độ đơn giản — đã bỏ. Sửa 2026-12-05, V26-99: màn hình lỗi chỉ hiện khi hình 3D không tự phục hồi được.)
   - Why this priority: quyết định V26-96 bỏ bản 2D và "Chế độ đơn giản"; HV vẫn phải luôn có đường ra.
   - Independent test: trình duyệt tắt WebGL → sảnh chờ "Chạy cùng chibi" chỉ hiển thị khung chờ, "Không tải được hình
     3D", "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và "Về trang chủ" (019),
     không có "Vào chơi"; mở S24 → cùng màn hình lỗi dưới thanh "Cửa hàng" / "Quay lại"; chọn "Về trang chủ" → S01. Với
-    WebGL bật nhưng phần 3D của lượt không tải được → S23 hiển thị cùng màn hình lỗi.
+    WebGL bật nhưng phần 3D của lượt vẫn không tải được sau 2 lần thử lại và một lần tải lại trang → S23 hiển thị cùng màn
+    hình lỗi. (V26-99) Ngữ cảnh đồ họa mất giữa lượt rồi trở lại sau 1 giây → bảng "Tạm dừng", đếm ngược "3", "2", "1",
+    cùng lượt chạy tiếp với số mạng và xu cũ; không màn hình lỗi.
 - US-7 (P2): Là HV, tôi muốn sau mỗi lượt xem lại các từ đã gặp, nhất là từ trả lời sai, kèm pinyin, nghĩa và phát âm,
   để học từ chính lỗi của mình.
   - Why this priority: biến trò chơi thành luyện tập có ích; không chặn việc chơi và kiếm xu.
@@ -314,7 +335,7 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 
 ### REQ-6: Pause, end and result — Tạm dừng, kết thúc lượt và kết quả
 
-<!-- Story: US-1, US-7 · Priority: P1 (AC-6.6: P2) · Screens: S23, S26 (019), S24 · Sửa 2026-12-03 (V26-95): AC-6.5 -->
+<!-- Story: US-1, US-7 · Priority: P1 (AC-6.6: P2) · Screens: S23, S26 (019), S24 · Sửa 2026-12-03 (V26-95): AC-6.5 · Sửa 2026-12-05 (V26-99): AC-6.7 -->
 
 - AC-6.1: WHEN HV chọn "Tạm dừng", nhấn phím Esc hoặc P, dùng thao tác quay lại của trình duyệt / điện thoại, hoặc khi cửa sổ trò chơi bị ẩn (chuyển ứng dụng, chuyển thẻ, khóa màn hình) trong lúc lượt đang chạy THE SYSTEM SHALL dừng ngay mọi chuyển động và thời gian của lượt và hiển thị bảng "Tạm dừng" với các nút "Tiếp tục", "Kết thúc lượt" và công tắc "Âm thanh".
 - AC-6.2: WHEN HV chọn "Tiếp tục" trong bảng "Tạm dừng" THE SYSTEM SHALL đếm ngược "3", "2", "1" rồi chạy tiếp lượt từ đúng vị trí đã dừng với số mạng, xu và câu hỏi đang có.
@@ -322,7 +343,7 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - AC-6.4: WHEN một lượt kết thúc THE SYSTEM SHALL hiển thị bảng "Kết thúc lượt" gồm quãng đường "{d} m", "Xu nhặt được: {a}", "Thưởng câu đúng: {b} ({k} câu)", "Câu đúng: {k}/{q}", "Được cộng: {c} xu" (theo REQ-7), số dư mới "{n} xu", nhãn "Kỷ lục mới!" khi quãng đường lớn hơn kỷ lục trước đó, và các nút "Chơi lại", "Về Trò chơi", "Cửa hàng".
 - AC-6.5: WHEN HV chọn "Chơi lại" trên bảng "Kết thúc lượt" THE SYSTEM SHALL bắt đầu một lượt mới cùng cấp HSK theo AC-4.1, còn "Về Trò chơi" mở bản đồ S26 "Giải trí" (019 AC-3.2) và "Cửa hàng" mở S24.
 - AC-6.6: THE SYSTEM SHALL hiển thị trên bảng "Kết thúc lượt" phần "Ôn lại từ trong lượt" liệt kê mỗi từ đã được hỏi trong lượt đúng một lần, các từ trả lời sai trước kèm nhãn "Sai", mỗi từ gồm Chữ Hán, Pinyin, nghĩa tiếng Việt và nút nghe phát âm khi từ có âm thanh.
-- AC-6.7: IF HV đóng trình duyệt, đóng thẻ hoặc tắt ứng dụng khi lượt chưa kết thúc qua AC-4.7 hoặc AC-6.3 THEN THE SYSTEM SHALL coi lượt đó là bỏ dở, không cộng xu nào của lượt và không cập nhật kỷ lục.
+- AC-6.7: IF HV đóng trình duyệt, đóng thẻ hoặc tắt ứng dụng, hoặc S23 chuyển sang màn hình lỗi 3D (AC-12.10), khi lượt chưa kết thúc qua AC-4.7 hoặc AC-6.3 THEN THE SYSTEM SHALL coi lượt đó là bỏ dở, không gửi kết quả, không cộng xu nào của lượt và không cập nhật kỷ lục. (Sửa 2026-12-05, V26-99: thêm trường hợp màn hình lỗi 3D.)
 
 ### REQ-7: Earning xu — Cộng xu và giới hạn
 
@@ -390,7 +411,7 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 
 ### REQ-12: 3D unavailable, slow devices and reduced motion — Không chạy được 3D, thiết bị chậm và giảm chuyển động
 
-<!-- Story: US-6 · Priority: P2 · Screens: S27 (019), S23, S24, S26 (019), S01 · Sửa 2026-12-03 (V26-95): AC-12.1, AC-12.5, AC-12.6 · Sửa 2026-12-04 (V26-96): "Chế độ đơn giản" và bản 2D bị bỏ — bỏ AC-12.1 – AC-12.5, AC-12.7 – AC-12.9 (giữ mã, không dùng lại); sửa AC-12.6; thêm AC-12.10 – AC-12.14 -->
+<!-- Story: US-6 · Priority: P2 · Screens: S27 (019), S23, S24, S26 (019), S01 · Sửa 2026-12-03 (V26-95): AC-12.1, AC-12.5, AC-12.6 · Sửa 2026-12-04 (V26-96): "Chế độ đơn giản" và bản 2D bị bỏ — bỏ AC-12.1 – AC-12.5, AC-12.7 – AC-12.9 (giữ mã, không dùng lại); sửa AC-12.6; thêm AC-12.10 – AC-12.14 · Sửa 2026-12-05 (V26-99): sửa AC-12.10, AC-12.12 (màn hình lỗi chỉ khi phục hồi thất bại; không cắt tính năng khi chậm); thêm AC-12.15 – AC-12.18 (mất ngữ cảnh, thử lại phần 3D, ghi nhận lỗi) -->
 
 - ~~AC-12.1~~ (bỏ 2026-12-04, V26-96): lượt "Chế độ đơn giản" (10 câu bằng nút, không 3D) — chế độ này đã bị bỏ; mọi lượt là lượt 3D (AC-4.1).
 - ~~AC-12.2~~ (bỏ 2026-12-04, V26-96): đánh dấu đáp án và "Câu tiếp" của Chế độ đơn giản.
@@ -401,11 +422,15 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - ~~AC-12.7~~ (bỏ 2026-12-04, V26-96): hộp thoại "Trò chơi đang chạy chậm trên thiết bị này." với "Tiếp tục chơi" / "Chuyển sang Chế độ đơn giản" — nay lượt chạy tiếp (AC-12.12).
 - ~~AC-12.8~~ (bỏ 2026-12-04, V26-96): hệ thống tự chấm từng câu của Chế độ đơn giản.
 - ~~AC-12.9~~ (bỏ 2026-12-04, V26-96): "Chưa gửi được câu trả lời. Vui lòng thử lại." của Chế độ đơn giản.
-- AC-12.10: IF thiết bị không hiển thị được hình 3D, hoặc phần 3D của S23 không tải được, gặp lỗi khi dựng hay mất ngữ cảnh đồ họa THEN THE SYSTEM SHALL hiển thị trên S23, thay cho đường chạy, bảng điều khiển và mọi bảng của lượt, một khung chờ (skeleton) cùng tiêu đề "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ", không có bản 2D và không có nút thử lại.
+- AC-12.10: IF thiết bị không hiển thị được hình 3D (không có WebGL), hoặc phần 3D của S23 vẫn không tải được sau khi thử lại theo AC-12.17, gặp lỗi khi dựng hay khi vẽ, hoặc ngữ cảnh đồ họa bị mất mà không được khôi phục trong vòng 3 giây (AC-12.15) THEN THE SYSTEM SHALL hiển thị trên S23, thay cho đường chạy, bảng điều khiển và mọi bảng của lượt, một khung chờ (skeleton) cùng tiêu đề "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ", không có bản 2D và không có nút thử lại, và để lượt đang chơi bỏ dở theo AC-6.7. (Sửa 2026-12-05, V26-99: chỉ khi phục hồi thất bại.)
 - AC-12.11: WHEN HV chọn "Về trang chủ" trên màn hình lỗi 3D của S23 hoặc S24 THE SYSTEM SHALL mở S01.
-- AC-12.12: IF trong lượt 3D tốc độ khung hình dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL cho lượt chạy tiếp như bình thường, không tạm dừng, không hiển thị hộp thoại hay thông báo nào và không chuyển sang chế độ hay màn hình khác.
+- AC-12.12: IF trong lượt 3D tốc độ khung hình thấp (kể cả dưới 20 khung hình/giây liên tục trong 5 giây) THEN THE SYSTEM SHALL cho lượt chạy tiếp như bình thường, không tạm dừng, không hiển thị hộp thoại hay thông báo nào, không chuyển sang chế độ hay màn hình khác và không bỏ chuyển động, chướng ngại, xu, cổng hay câu hỏi nào của lượt — hình 3D chỉ được vẽ ở độ phân giải tối đa 1,5 điểm ảnh thiết bị cho mỗi điểm ảnh CSS, trên mọi thiết bị. (Sửa 2026-12-05, V26-99: không cắt tính năng.)
 - AC-12.13: IF HV mở S23 khi thiết bị không có lượt vừa được bắt đầu (đường dẫn trực tiếp, tải lại trang) THEN THE SYSTEM SHALL mở bản đồ S26 "Giải trí" thay cho S23 — kể cả khi thiết bị không hiển thị được hình 3D — và không bắt đầu lượt nào.
 - AC-12.14: IF thiết bị không hiển thị được hình 3D khi HV mở sảnh chờ trò chạy THEN THE SYSTEM SHALL không hiển thị "Cấp HSK", "Âm thanh" hay "Vào chơi", không bắt đầu lượt nào và để sảnh chờ hiển thị màn hình lỗi 3D có nút "Về trang chủ" theo 019.
+- AC-12.15: WHEN ngữ cảnh đồ họa của S23 bị mất (ứng dụng chạy nền, thiếu bộ nhớ đồ họa) trong lúc lượt đang chạy hoặc đang đếm ngược THE SYSTEM SHALL dừng ngay mọi chuyển động và thời gian của lượt như AC-6.1, hiển thị bảng "Tạm dừng" và chờ ngữ cảnh trở lại tối đa 3 giây trước khi áp dụng AC-12.10; một lượt HV đã tạm dừng trước đó vẫn ở trạng thái tạm dừng. (Thêm 2026-12-05, V26-99.)
+- AC-12.16: WHEN ngữ cảnh đồ họa của S23 được khôi phục trong vòng 3 giây sau khi mất THE SYSTEM SHALL vẽ lại đường chạy, không hiển thị màn hình lỗi 3D và — nếu lượt bị dừng vì mất ngữ cảnh và vẫn đang tạm dừng — đếm ngược "3", "2", "1" rồi chạy tiếp cùng lượt từ đúng vị trí đã dừng với số mạng, xu và câu hỏi đang có như AC-6.2, không bắt đầu lượt mới. (Thêm 2026-12-05, V26-99.)
+- AC-12.17: IF phần 3D của S23 không tải được THEN THE SYSTEM SHALL thử tải lại sau 0,5 giây rồi sau 1,5 giây; nếu vẫn không được và trang chưa tự tải lại vì lý do này trong phiên thẻ trình duyệt hiện tại thì tải lại trang một lần (khi đó S23 mở S26 theo AC-12.13, lượt bị bỏ dở theo AC-6.7); chỉ khi lần thử sau cùng vẫn thất bại mới áp dụng AC-12.10. (Thêm 2026-12-05, V26-99.)
+- AC-12.18: WHEN màn hình lỗi 3D hiển thị trên S23 hoặc S24 THE SYSTEM SHALL ghi nhận đúng một lần cho mỗi lần hiển thị qua `POST /api/client-events` mã màn hình ("S23" hoặc "S24"), lý do — `noWebGL` (không có WebGL), `chunk` (phần 3D không tải được), `contextLost` (ngữ cảnh không trở lại trong 3 giây) hoặc `init` (lỗi khi dựng hay vẽ) — và loại thiết bị (tỷ lệ điểm ảnh, kích thước cửa sổ, màn hình cảm ứng hay không, họ trình duyệt + hệ điều hành + phiên bản chính), không chứa họ tên, email, chuỗi trình duyệt đầy đủ hay nội dung HV nhập; lần ghi nhận không gửi được không làm thay đổi màn hình. (Thêm 2026-12-05, V26-99.)
 
 ### REQ-13: Privacy, isolation and separation from classes — Riêng tư, cô lập workspace và tách biệt khỏi lớp
 
@@ -486,14 +511,17 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 
 ### REQ-21: Store accessibility, 3D error and reduced motion — Bản tương đương, màn hình lỗi 3D và giảm chuyển động của Cửa hàng
 
-<!-- Story: US-3, US-6 · Priority: P1 · Screens: S24, S01 · Thêm 2026-11-03 (V26-33) · Sửa 2026-12-04 (V26-96): bỏ AC-21.3 (bản 2D), thêm AC-21.6 (màn hình lỗi 3D) -->
+<!-- Story: US-3, US-6 · Priority: P1 · Screens: S24, S01 · Thêm 2026-11-03 (V26-33) · Sửa 2026-12-04 (V26-96): bỏ AC-21.3 (bản 2D), thêm AC-21.6 (màn hình lỗi 3D) · Sửa 2026-12-05 (V26-99): bỏ AC-21.5 (đứng yên khi chậm), sửa AC-21.6 (chỉ khi phục hồi thất bại), thêm AC-21.7 – AC-21.9 (chất lượng thích ứng, mất ngữ cảnh, thử lại phần 3D) -->
 
 - AC-21.1: THE SYSTEM SHALL cung cấp trên S24 một danh sách tương đương với các kệ 3D, cùng nội dung và thứ tự, trong đó mỗi món là một mục chọn được bằng bàn phím (Tab, phím mũi tên, Enter, Space) có tên đọc được bằng trình đọc màn hình gồm tên món, giá "{p} xu" hoặc "Đã sở hữu", giới tính và "Cao cấp" (nếu có), và chọn một mục có cùng tác dụng như chọn món trên kệ (AC-19.1, AC-19.3).
 - AC-21.2: WHILE một mục của danh sách tương đương có tiêu điểm bàn phím THE SYSTEM SHALL đánh dấu món tương ứng trong gian hàng 3D bằng một viền hoặc vầng sáng nhìn thấy được.
 - ~~AC-21.3~~ (bỏ 2026-12-04, V26-96): bản 2D của S24 (lưới ô món, dòng "Thiết bị của bạn không hiển thị được gian hàng 3D. Bạn vẫn có thể xem và mua trang bị.") — nay là màn hình lỗi 3D (AC-21.6).
 - AC-21.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị gian hàng 3D không có chuyển động liên tục (nhân vật đứng yên, món và giá không trôi hay xoay, góc nhìn không tự chuyển), đổi lựa chọn và mặc thử không có hoạt ảnh chuyển cảnh, và mọi chức năng của S24 vẫn dùng được.
-- AC-21.5: IF gian hàng 3D chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục của gian hàng như AC-21.4 cho tới khi HV rời S24, không hiển thị thông báo lỗi và vẫn cho chọn, mặc thử, mua.
-- AC-21.6: IF thiết bị không hiển thị được hình 3D, hoặc gian hàng 3D không tải được, gặp lỗi khi dựng hay mất ngữ cảnh đồ họa THEN THE SYSTEM SHALL hiển thị S24 toàn cửa sổ chỉ với tiêu đề "Cửa hàng", nút "Quay lại" (AC-17.4) và, ở vị trí gian hàng, một khung chờ (skeleton) cùng "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ", không hiển thị số dư, bộ chọn, kệ, danh sách tương đương, giá hay nút mua nào, không có bản 2D và không có nút thử lại.
+- ~~AC-21.5~~ (bỏ 2026-12-05, V26-99): dừng mọi chuyển động liên tục của gian hàng khi chạy dưới 20 khung hình/giây trong 5 giây — nay hạ chất lượng hình, chuyển động vẫn còn (AC-21.7).
+- AC-21.6: IF thiết bị không hiển thị được hình 3D (không có WebGL), hoặc gian hàng 3D vẫn không tải được sau khi thử lại theo AC-21.9, gặp lỗi khi dựng hay khi vẽ, hoặc ngữ cảnh đồ họa bị mất mà không được khôi phục trong vòng 3 giây (AC-21.8) THEN THE SYSTEM SHALL hiển thị S24 toàn cửa sổ chỉ với tiêu đề "Cửa hàng", nút "Quay lại" (AC-17.4) và, ở vị trí gian hàng, một khung chờ (skeleton) cùng "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ", không hiển thị số dư, bộ chọn, kệ, danh sách tương đương, giá hay nút mua nào, không có bản 2D và không có nút thử lại. (Sửa 2026-12-05, V26-99: chỉ khi phục hồi thất bại.)
+- AC-21.7: WHILE gian hàng 3D chạy chậm (thời gian khung hình trung bình trên 25 ms liên tục 3 giây) THE SYSTEM SHALL hạ dần chất lượng hình — trước hết độ phân giải hình (tối đa 1,75 rồi 1,5, 1,25, 1 điểm ảnh thiết bị cho mỗi điểm ảnh CSS), sau cùng tần số vẽ chuyển động trang trí (khoảng 30 xuống 20 hình/giây) — và nâng lại từng bậc sau 10 giây chạy mượt, vẫn giữ chuyển động chờ của nhân vật và chuyển động của món (trừ khi thiết bị yêu cầu giảm chuyển động — AC-21.4), không hiển thị thông báo nào và vẫn cho chọn, mặc thử, mua. (Thêm 2026-12-05, V26-99; thay AC-21.5.)
+- AC-21.8: WHEN ngữ cảnh đồ họa của gian hàng 3D bị mất rồi được khôi phục trong vòng 3 giây THE SYSTEM SHALL giữ nguyên S24 trong lúc chờ và, ngay khi ngữ cảnh trở lại, vẽ lại gian hàng với cùng lựa chọn giới tính / nhóm, cùng kệ, món đang chọn, món được đánh dấu, nhân vật mặc thử và bảng chi tiết, không hiển thị màn hình lỗi 3D. (Thêm 2026-12-05, V26-99.)
+- AC-21.9: IF phần 3D của gian hàng không tải được THEN THE SYSTEM SHALL thử tải lại sau 0,5 giây rồi sau 1,5 giây; nếu vẫn không được và trang chưa tự tải lại vì lý do này trong phiên thẻ trình duyệt hiện tại thì tải lại trang một lần (S24 mở lại, "Quay lại" theo AC-17.4); chỉ khi lần thử sau cùng vẫn thất bại mới áp dụng AC-21.6. (Thêm 2026-12-05, V26-99.)
 
 ### REQ-22: Daily missions hook — Báo cho nhiệm vụ hằng ngày (023)
 
@@ -507,7 +535,7 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 
 - NFR-1: Performance: sảnh chờ trò chạy (S27) và S24 hiển thị đầy đủ phần không phải 3D (tiêu đề, số dư, bộ chọn, danh sách tương đương của lựa chọn đang chọn) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; phần 3D (nhân vật trên sảnh chờ S27; gian hàng 3D với kệ, món, giá và nhân vật trên S24) hiển thị p95 ≤ 3 giây và phần còn lại của màn hình không chờ phần 3D.
 - NFR-2: Performance: trên thiết bị tham chiếu (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành, mạng 4G ≥ 10 Mbps), từ lúc chọn "Chơi" tới khi bắt đầu đếm ngược p95 ≤ 5 giây ở lần chơi đầu và ≤ 2 giây ở các lần sau trên cùng thiết bị; dữ liệu tải thêm cho lần chơi đầu ≤ 3 MB sau nén.
-- NFR-3: Performance: trong lượt 3D trên thiết bị tham chiếu, trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 5 phút chạy liên tục; nhân vật bắt đầu phản hồi vuốt hoặc phím p95 ≤ 100 ms; phát âm của câu hỏi dạng nghe bắt đầu p95 ≤ 500 ms sau khi biểu ngữ xuất hiện.
+- NFR-3: Performance (sửa 2026-12-05, V26-99): trong lượt 3D trên S23, đo bằng `node .sdd/scripts/sdd.mjs run perf` (hồ sơ thiết bị của plan `docs/perf/2026-12-04-giai-tri-performance-plan.md` §1) trong lúc lượt đang chạy: điện thoại tầm trung khung hình/giây trung bình ≥ 55 và phần trăm thứ 5 ≥ 45, 0 khung hình > 100 ms; điện thoại yếu ≥ 30 và phần trăm thứ 5 ≥ 25, ≤ 1 khung hình > 100 ms mỗi phút; máy tính 60 và phần trăm thứ 5 ≥ 55, 0 khung hình > 100 ms; mọi tính năng của lượt có đủ trên mọi hồ sơ (AC-12.12); nhân vật bắt đầu phản hồi vuốt hoặc phím p95 ≤ 100 ms; phát âm của câu hỏi dạng nghe bắt đầu p95 ≤ 500 ms sau khi biểu ngữ xuất hiện.
 - NFR-4: Reliability: 100% lượt đã kết thúc có kết quả (không bị từ chối theo AC-7.6 hay AC-7.11) được cộng đúng một lần trong ≤ 30 giây sau khi có mạng (thử với mất kết nối tới 60 phút, kể cả khi trình duyệt được mở lại trên cùng thiết bị trong vòng 24 giờ); trong kiểm thử 50 yêu cầu mua đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các món được ghi sở hữu.
 - NFR-5: Security: 100% kết quả và yêu cầu giả mạo trong bộ kiểm thử chống gian lận (lượt không do hệ thống bắt đầu, gửi lại kết quả đã cộng, câu đúng cho câu hỏi không được đưa ra, quá 2 đồng xu mỗi giây chạy, quá 60 phút, nhiều câu trả lời hơn số câu có thể tới trong thời gian chạy, vượt giới hạn ngày, mua với giá sửa tay hoặc món không tồn tại, số dư âm, đổi giá bởi HV hoặc bởi GV của workspace khác, giá ngoài 10–100.000) bị từ chối mà không thay đổi ví hay giá; mỗi HV tối đa 120 lần bắt đầu lượt trong 60 phút bất kỳ, lần thứ 121 bị từ chối theo AC-7.10, kể cả khi các lần bắt đầu đến cùng lúc (AC-7.12).
 - NFR-6: Accessibility: phần trò chạy của sảnh chờ S27, S24, bảng "Kết thúc lượt", "Lịch sử xu" và màn hình lỗi 3D của S23 / S24 (AC-12.10, AC-21.6 — tiêu điểm đặt vào tiêu đề "Không tải được hình 3D" trong 100% lần hiển thị) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và có tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; hình 3D là trang trí và mọi thông tin của nó (số mạng, xu, quãng đường, câu hỏi, đáp án; món, giá, "Đã sở hữu", "Cao cấp" và giới tính trên kệ của S24 — AC-21.1) đều có ở dạng chữ đọc được.
@@ -516,9 +544,10 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - NFR-9: Observability: 100% lần bắt đầu lượt, kết thúc lượt, cộng xu, từ chối kết quả (kèm lý do), mua, từ chối mua (kèm lý do), lưu giá, khôi phục giá và từ chối lưu giá (kèm lý do) được ghi nhật ký có cấu trúc gồm thời điểm, mã người thực hiện, mã workspace, loại thao tác, món và số xu (nếu có), kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày.
 - NFR-10: Capacity: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), việc bắt đầu lượt p95 ≤ 1 giây, cộng xu khi kết thúc lượt p95 ≤ 2 giây và mua p95 ≤ 1 giây.
 - NFR-11: Performance: T28 hiển thị đầy đủ 34 món kèm hình p95 ≤ 2 giây ở chiều rộng 1280 px trên kết nối ≥ 10 Mbps; lưu hoặc khôi phục một giá hoàn tất p95 ≤ 1 giây; T28 dùng được bằng bàn phím với mọi ô và nút có tên đọc được, không có cuộn ngang ở 1024–1920 px.
-- NFR-12: Performance: trên thiết bị tham chiếu của NFR-2, lần mở S24 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D đã dùng cho nhân vật (S10, S27); đổi giới tính hoặc nhóm trưng bày lại kệ p95 ≤ 500 ms; món được chọn hiện trên nhân vật mặc thử p95 ≤ 300 ms sau khi chọn; gian hàng 3D đạt trung vị ≥ 30 khung hình/giây trong 60 giây mở liên tục.
+- NFR-12: Performance: trên thiết bị tham chiếu của NFR-2, lần mở S24 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D đã dùng cho nhân vật (S10, S27); đổi giới tính hoặc nhóm trưng bày lại kệ p95 ≤ 500 ms; món được chọn hiện trên nhân vật mặc thử p95 ≤ 300 ms sau khi chọn; gian hàng 3D, đo bằng `node .sdd/scripts/sdd.mjs run perf` khi đổi lựa chọn và mặc thử, đạt khung hình/giây trung bình ≥ 55 và phần trăm thứ 5 ≥ 45 trên điện thoại tầm trung, ≥ 30 và ≥ 25 trên điện thoại yếu, với 0 khung hình > 100 ms (tầm trung, máy tính) và ≤ 1 mỗi phút (yếu); mặc thử không dựng lại cả nhân vật — một nhân vật mặc thử đã dựng trong lần mở S24 chỉ được thay vào — và không gây tác vụ nào trên luồng chính dài hơn 100 ms (sửa 2026-12-05, V26-99).
 - NFR-13: Usability: S24 (gian hàng 3D) dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mỗi món trên kệ, nút giỏ hàng và nút "Quay lại" có vùng chạm ≥ 44×44 px; chữ của giá lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các giá / nhãn "Cao cấp" với nhau và với món hay nhân vật khác ở 360–1920 px cho mọi tổ hợp giới tính × nhóm của danh mục.
 - NFR-14: Accessibility: nút giỏ hàng "Cửa hàng" và nút "Quay lại" có tên đọc được, dùng được bằng bàn phím và có tiêu điểm nhìn thấy được; khi S24 mở, tiêu điểm đặt vào tiêu đề "Cửa hàng", và sau "Quay lại" tiêu điểm trở về nút đã mở Cửa hàng trong 100% lần thử; gian hàng 3D được trình đọc màn hình bỏ qua và 100% món của lựa chọn đang chọn đọc được qua danh sách tương đương (AC-21.1); S24 đạt WCAG 2.1 AA ở các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7 và 4.1.2.
+- NFR-15: Performance (thêm 2026-12-05, V26-99): đo bằng `node .sdd/scripts/sdd.mjs run perf` với các hồ sơ của plan §1 (điện thoại tầm trung — 4G nhanh, điện thoại yếu — 4G chậm, máy tính — Wi-Fi): (a) từ lúc mở tới khi hình 3D sẵn sàng — S23 (sau "Vào chơi") và S24 — ≤ 2 giây (tầm trung), ≤ 3,5 giây (yếu), ≤ 1 giây (máy tính); (b) quay lại bản đồ S26 từ S24 hoặc từ "Về Trò chơi" của S23 ≤ 0,5 giây (tầm trung), ≤ 1 giây (yếu), ≤ 0,3 giây (máy tính) — bản đồ được giữ sống theo 019 (ADR-0014); (c) mỗi tác vụ trên luồng chính khi mở và khi tương tác ≤ 200 ms (tầm trung), ≤ 300 ms (yếu), ≤ 100 ms (máy tính); (d) mất ngữ cảnh đồ họa được khôi phục và màn hình tiếp tục với nguyên trạng thái trong ≤ 2 giây sau khi trình duyệt trả lại ngữ cảnh, trên 100% lần thử (AC-12.16, AC-21.8); (e) sau 3 vòng mở rồi rời S23 / S24 bộ nhớ heap JS tăng không quá 2 MB. Số đo chưa đạt ngân sách được ghi ở §12 (Session 2026-12-05) là khoảng cách đã biết; ngân sách không hạ.
 
 ## 7. Key Entities
 
@@ -627,8 +656,11 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - (sửa V26-96) Thiết bị không có 3D: sảnh chờ hiển thị màn hình lỗi 3D của 019, không bắt đầu được lượt (AC-12.14); S24
   hiển thị màn hình lỗi 3D dưới thanh "Cửa hàng" / "Quay lại" (AC-21.6). Phần 3D của lượt không tải được hoặc lỗi khi dựng:
   S23 hiển thị màn hình lỗi 3D (AC-12.10); lượt đã được hệ thống bắt đầu nên vẫn tính vào giới hạn 120 lượt / giờ và bị bỏ
-  dở như AC-6.7 (không xu, không kỷ lục). Mất 3D giữa lượt: cùng màn hình lỗi, lượt bỏ dở (giả định V26-96). Thiết bị chậm:
-  lượt chạy tiếp, không hộp thoại (AC-12.12). Giảm chuyển động: vẫn chơi 3D (AC-12.6). Không có nút thử lại: HV chọn "Về
+  dở như AC-6.7 (không xu, không kỷ lục). (sửa V26-99) Phần 3D không tải được: thử lại sau 0,5 và 1,5 giây, rồi tải lại trang
+  một lần mỗi phiên thẻ (AC-12.17) trước khi hiện màn hình lỗi. Mất ngữ cảnh đồ họa giữa lượt: lượt tạm dừng; trở lại trong 3
+  giây → đếm ngược "3", "2", "1", cùng lượt chạy tiếp (AC-12.15, AC-12.16); quá 3 giây → màn hình lỗi, lượt bỏ dở (AC-12.10,
+  AC-6.7). Mỗi lần màn hình lỗi hiện được ghi nhận kèm lý do (AC-12.18). Thiết bị chậm: lượt chạy tiếp với đủ tính năng,
+  không hộp thoại (AC-12.12). Giảm chuyển động: vẫn chơi 3D (AC-12.6). Không có nút thử lại: HV chọn "Về
   trang chủ" (AC-12.11) rồi mở lại sau.
 - Kết quả bị sửa tay (xu quá lớn, câu không có trong lượt, gửi lại): từ chối toàn bộ (AC-7.6, NFR-5).
 - (V26-96) Lượt "Chế độ đơn giản" cũ (bắt đầu trước 2026-12-04): lượt còn đang chơi không nhận kết quả nữa (bị từ chối,
@@ -665,9 +697,11 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
   hỏi "Bạn có thay đổi nhân vật chưa lưu…"). Không có biểu tượng trên S23 và trên S08 khi đang làm bài thi (AC-17.5).
 - (V26-33; sửa V26-95) Mở S24 bằng đường dẫn trực tiếp hoặc tải lại S24 khi không còn màn hình trước trong ứng dụng:
   "Quay lại" về S26 "Giải trí" (AC-17.4). Thao tác quay lại của trình duyệt / điện thoại trên S24 về màn hình trước như thường.
-- (V26-33; sửa V26-96) Thiết bị mất 3D giữa chừng (lỗi đồ họa) khi đang xem gian hàng: màn hình lỗi 3D thay cho gian
-  hàng, không còn bản 2D (AC-21.6); món đang mặc thử không được lưu (AC-9.4); thiết bị chậm: gian hàng đứng yên, vẫn mua
-  được (AC-21.5).
+- (V26-33; sửa V26-96, V26-99) Thiết bị mất ngữ cảnh đồ họa khi đang xem gian hàng: trở lại trong 3 giây → gian hàng vẽ lại
+  với cùng kệ, món đang chọn và món mặc thử (AC-21.8); quá 3 giây, hoặc phần 3D vẫn không tải được sau khi thử lại và tải
+  lại trang một lần (AC-21.9) → màn hình lỗi 3D thay cho gian hàng, không bản 2D (AC-21.6), được ghi nhận kèm lý do
+  (AC-12.18); món đang mặc thử không được lưu (AC-9.4); thiết bị chậm: gian hàng hạ chất lượng hình, chuyển động vẫn còn,
+  vẫn chọn, mặc thử, mua được (AC-21.7).
 - (V26-33) Đồ cầm tay (Gậy phép thuật, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9") được vẽ nghiêng ra ngoài thân để đầu nhân
   vật không bao giờ che chúng — trên kệ, khi mặc thử, trong trò chơi và mọi nơi 011 vẽ nhân vật (ghi chú trình bày, không
   có AC riêng).
@@ -709,6 +743,9 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
   chạy chậm và nút "Chuyển sang Chế độ đơn giản"), hình 2D của nhân vật ở sảnh chờ và bản 2D của S24 — mã AC-7.9,
   AC-12.1 – AC-12.5, AC-12.7 – AC-12.9, AC-21.3 không dùng lại. Cũng ngoài phạm vi: nút thử lại trên màn hình lỗi 3D,
   chuyển sang bản 2D hay chế độ khác khi 3D không chạy.
+- **Bỏ (2026-12-05, V26-99):** gian hàng đứng yên khi thiết bị chậm — mã AC-21.5 không dùng lại. Cũng ngoài phạm vi: hộp
+  thoại hay thông báo "thiết bị chậm", tự giảm tính năng (tắt chuyển động, bỏ nhân vật) khi máy chậm, đo trên thiết bị thật
+  (V26-99 chỉ đo bằng giả lập — §12).
 - Tải lên hình món của riêng HV hay GV; nhân vật hay món do AI tạo.
 - Chế độ chơi ngoại tuyến hoàn toàn (lượt phải được hệ thống bắt đầu khi có mạng).
 
@@ -727,13 +764,17 @@ ví xu), **V26-44 – V26-50** (019: bản đồ S26 thay S22, sảnh chờ S27,
 trúng số may mắn), **V26-56 / V26-89** (023: thưởng nhiệm vụ ngoài giới hạn ngày, lượt chạy tính cho ô "Trò chơi"),
 **V26-66** (024: cúng dường), **V26-95** (2026-12-03: đồng bộ spec với code — §12 Session 2026-12-03 (V26-95)),
 **V26-96** (2026-12-04: bỏ bản 2D và "Chế độ đơn giản", màn hình lỗi 3D), **V26-97** (2026-12-04: trả lời Q1 – Q6 của QA —
-không câu nào về 017) — §12 Session 2026-12-04 (V26-96, V26-97).
+không câu nào về 017) — §12 Session 2026-12-04 (V26-96, V26-97); **V26-99** (2026-12-04 / 12-05: hiệu năng khu Giải trí —
+chất lượng thích ứng thay cho chế độ đứng yên, phục hồi hình 3D, ngân sách hiệu năng; plan
+`docs/perf/2026-12-04-giai-tri-performance-plan.md`, ADR-0014) — §12 Session 2026-12-05 (V26-99).
 
 Giả định (ghi ở §12): trò chơi chạy vô tận ba làn theo kiểu Talking Tom Gold Run; 3 mạng; lượt
 bỏ dở không được cộng; kết quả ngoại tuyến được giữ 24 giờ; giá mặc định và khoảng giá 10 – 100.000; T28 nằm trong khu
 Kho tự học; giờ Việt Nam; (V26-33) tên và giá mặc định của 6 món Nam mới, nghĩa của bộ chọn giới tính, nhóm mở sẵn
 "Nón", giới tính mở sẵn "Chung" cho nhân vật mặc định, mặc thử một món mỗi lần, "Quay lại" về S22 (từ V26-95: S26) khi mở trực tiếp,
-ngưỡng chạy chậm và các mục tiêu NFR-12 – NFR-14; (V26-96) lượt mất 3D giữa chừng là lượt bỏ dở.
+ngưỡng chạy chậm và các mục tiêu NFR-12 – NFR-14; (V26-96) lượt mất 3D giữa chừng là lượt bỏ dở; (V26-99) các khuyến nghị
+của plan hiệu năng (ngân sách §1, chờ ngữ cảnh 3 giây, thử lại 0,5 / 1,5 giây) được áp dụng vì câu hỏi §8 của plan chưa
+được trả lời từng câu, và chỉ đo bằng giả lập.
 
 Phụ thuộc module:
 
@@ -786,7 +827,10 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-12-04, V26-96 / V26-97: quyết định của chủ sản phẩm; giả định ở §12 Session 2026-12-04 (V26-96, V26-97)).
+Không còn câu hỏi mở chặn spec (2026-12-05, V26-99: theo code; giả định ở §12 Session 2026-12-05 (V26-99)). Cần chủ sản phẩm
+xác nhận khi duyệt (không chặn): các câu hỏi §8 của plan hiệu năng — nhất là ngân sách §1 và việc chấp nhận các khoảng cách đã
+biết ghi ở §12 (S24 mở chậm hơn ngân sách, tác vụ 0,2 – 0,5 giây) cho tới khi đo được trên thiết bị thật.
+Trước đó: không còn câu hỏi mở (2026-12-04, V26-96 / V26-97: quyết định của chủ sản phẩm; giả định ở §12 Session 2026-12-04 (V26-96, V26-97)).
 Trước đó: không còn câu hỏi mở (2026-12-03, V26-95: chỉ đồng bộ câu chữ theo code; giả định ở §12 Session 2026-12-03 (V26-95)).
 Trước đó: không còn câu hỏi mở (2026-11-03). V26-33 không mở câu hỏi mới: các quyết định của người dùng và giả định ghi ở §12
 Session 2026-11-03. Trước đó: không còn câu hỏi mở (2026-11-02). V26-31 và V26-32 không mở câu hỏi mới (quyết định của người dùng cho các phát hiện
@@ -971,3 +1015,27 @@ số lại.
 - Q: Kết quả gửi lại cho lượt đã kết thúc (`notActive`) có được ghi nhật ký? → A: Có — NFR-9 đã đòi mọi lần từ chối kết quả được ghi kèm lý do; code đã sửa, spec không đổi (source: assumption — product-analyst, V26-96)
 - Q: "Vùng chạm ≥ 44×44 px" đo thế nào (QA TC-157)? → A: Đo phần nhận chạm của điều khiển, kể cả phần mở rộng không nhìn thấy quanh nút hay công tắc — không đo khung nhìn thấy (ví dụ rãnh 40 × 24 px của công tắc "Âm thanh") (NFR-7) (source: assumption — product-analyst, V26-96: theo kế hoạch sửa QA; đúng nghĩa "target size" của WCAG)
 - Q: V26-97 có đổi gì ở 017? → A: Không — Q1 – Q6 thuộc 019, 020, 022, 023, 024 (source: user canh — V26-97)
+
+### Session 2026-12-05 (V26-99)
+
+Yêu cầu của chủ sản phẩm (canh, 2026-12-04, nguyên văn — decisions.md V26-99): «tôi muốn bạn plan để tối ưu code và
+performance của tab giải trí, bao gồm render map, trò chơi 3D, luyện nói 3D… tất cả các hoạt động user tương tác trong map phải
+thật tối ưu và mượt => không xảy ra giựt lag và lỗi giữa chừng, bao gồm trên web và thiết bị di động; đặc biệt tôi muốn học viên
+truy cập bằng điện thoại phải thật mượt mà và không bị hạn chế bất kỳ tính năng nào của hệ thống trong phần trò chơi» → plan
+`docs/perf/2026-12-04-giai-tri-performance-plan.md` → «Ok bắt đầu làm đi». Câu hỏi §8 của plan không được trả lời từng câu: các
+khuyến nghị của plan được áp dụng như giả định. Code đã sửa ngày 2026-12-04 / 12-05 trước khi đổi spec; phiên không hỏi lại
+(headless). Bỏ (giữ mã, không dùng lại) AC-21.5; sửa US-6, AC-6.7, AC-12.10, AC-12.12, AC-21.6, NFR-3, NFR-12; thêm
+AC-12.15 – AC-12.18, AC-21.7 – AC-21.9, NFR-15; §1, §2, §4, §8 – §11 cập nhật. Không đánh số lại.
+
+- Q: Thiết bị chậm có bị giới hạn tính năng nào ở S23 / S24? → A: Không. S24 bỏ chế độ "đứng yên" (AC-21.5) và hạ dần độ phân giải hình rồi tần số vẽ chuyển động trang trí, nâng lại khi máy rảnh (AC-21.7); S23 không có bậc thích ứng, chạy tiếp với đủ tính năng ở độ phân giải ≤ 1,5 (AC-12.12) (source: user canh — V26-99 «không bị hạn chế bất kỳ tính năng nào»; ngưỡng 25 ms / 3 giây, nâng sau 10 giây, các bậc độ phân giải và việc S23 không có bậc thích ứng (đo 2026-12-05: S23 ~ 59 khung hình/giây cả ở hồ sơ yếu): assumption — product-analyst, V26-99, theo code `features/chibi/adaptive-quality.ts`, `runner-scene.ts`)
+- Q: Bậc "độ nét bóng" của plan có áp dụng cho S24? → A: Không — gian hàng không có bóng đổ động; bậc đó không đổi gì ở S24, chỉ độ phân giải và tần số vẽ trang trí được hạ (AC-21.7) (source: assumption — product-analyst, V26-99: theo code `booth-scene.ts`)
+- Q: Mất ngữ cảnh đồ họa giữa lượt S23? → A: Lượt tạm dừng như khi cửa sổ bị ẩn (bảng "Tạm dừng"); trở lại trong 3 giây → vẽ lại, đếm ngược "3", "2", "1", cùng lượt chạy tiếp (AC-12.15, AC-12.16); không trở lại trong 3 giây hoặc lỗi khi vẽ → màn hình lỗi 3D, lượt bỏ dở, không gửi kết quả (AC-12.10, AC-6.7) (source: user canh — V26-99 «không xảy ra … lỗi giữa chừng»; ngưỡng 3 giây và cách tiếp tục: assumption — product-analyst, V26-99, theo plan P3-1 và code `Run3d.tsx`)
+- Q: Mất ngữ cảnh đồ họa trên S24? → A: Kệ, lựa chọn, món đang chọn, món mặc thử và bảng chi tiết giữ nguyên; vẽ lại ngay khi ngữ cảnh trở lại; quá 3 giây → màn hình lỗi 3D (AC-21.8, AC-21.6). S24 không hiện dòng "Đang tải lại hình…" — dòng đó chỉ thuộc S26 (019) (source: assumption — product-analyst, V26-99: theo code `booth-scene.ts`, `StorePage.tsx`)
+- Q: Phần 3D không tải được? → A: Thử lại sau 0,5 giây và 1,5 giây; vẫn lỗi → tải lại trang một lần mỗi phiên thẻ (tệp cũ sau một bản phát hành); lần sau trong cùng phiên → màn hình lỗi 3D (AC-12.17, AC-21.9). Tải lại trên S23 về S26 vì thiết bị không còn lượt vừa bắt đầu (AC-12.13), lượt cũ bỏ dở (source: assumption — product-analyst, V26-99, theo plan P3-2 và code `lib/load-with-retry.ts`)
+- Q: Ghi nhận màn hình lỗi 3D gồm gì? → A: Một sự kiện mỗi lần hiển thị: màn hình, lý do `noWebGL` / `chunk` / `contextLost` / `init`, tỷ lệ điểm ảnh, kích thước cửa sổ, cảm ứng, họ trình duyệt + hệ điều hành + phiên bản chính; không họ tên, email, chuỗi trình duyệt đầy đủ; gửi không được thì bỏ qua (AC-12.18) (source: user canh — V26-99 «its reason is logged»; nội dung sự kiện: assumption — product-analyst, V26-99, theo `@sat/shared` `client-events.ts`)
+- Q: Mặc thử trên S24 có dựng lại cả nhân vật? → A: Không — nhân vật đã dựng được giữ lại theo hình dạng (tối đa 40), các món của kệ được dựng trước lúc máy rảnh; mặc thử chỉ thay nhân vật vào, không tác vụ > 100 ms (NFR-12) (source: assumption — product-analyst, V26-99, theo plan P2-3 và code `booth-scene.ts`)
+- Q: Ngân sách hiệu năng nào áp dụng cho 017 và đo thế nào? → A: Các ngân sách của plan §1 cho S23 / S24 (NFR-3, NFR-12, NFR-15), đo bằng `node .sdd/scripts/sdd.mjs run perf`; NFR-1, NFR-2 (đo trên mạng 10 Mbps) giữ nguyên (source: user canh — V26-99 «budgets of plan §1»; chọn chỉ số theo màn hình: assumption — product-analyst, V26-99)
+- Q: Các số đo chưa đạt ngân sách? → A: Giữ ngân sách làm mục tiêu, ghi khoảng cách đã biết (đo 2026-12-05, GPU máy tính Intel UHD 630 với CPU / mạng giả lập; `docs/perf/runs/2026-12-05-1443-mid/summary.md`, `docs/perf/runs/2026-12-05-1451-low/summary.md`): **tầm trung** — S23 đạt khung hình (59,9 / 59,9) và mở 1,5 giây nhưng tác vụ dài nhất 217 ms (> 200); S24 khung hình 58,6 / 59,5 nhưng mở 2,1 giây (> 2), 1 khung > 100 ms (> 0), tác vụ dài nhất 311 ms (> 200); **yếu** — S23 đạt mọi ngân sách (mở 3,4 giây, 58,6 / 59,5, tác vụ 283 ms); S24 khung hình 55,6 / 59,5, 1 khung > 100 ms, nhưng mở lần đầu 5,2 giây trên 4G chậm (> 3,5) và tác vụ dài nhất 467 ms (> 300); quay lại S26 từ S24 / từ "Về Trò chơi" (NFR-15 b), khôi phục ngữ cảnh (NFR-15 d), bộ nhớ sau 3 vòng (NFR-15 e) và hồ sơ máy tính chưa được đo cho S23 / S24 — các bộ đo back / leak / robust của harness hiện chỉ chạy S26 / S31 (source: assumption — product-analyst, V26-99: "keep the budget as the target and note the measured value")
+- Q: Có đo trên điện thoại thật? → A: Chưa — chỉ giả lập; số khung hình trên điện thoại thật có thể thấp hơn (source: assumption — product-analyst, V26-99: decisions.md V26-99 «Real-device measurement: none available yet — emulation only (assumption)»)
+- Q: V26-99 bỏ lớp làm mờ (blur) trên canvas 3D — 017 có lớp nào? → A: Không — S23 / S24 không dùng `backdrop-filter` trên canvas; không đổi gì (source: assumption — product-analyst, V26-99: theo `game.css`, `store.css`)
+- Q: Dấu hiệu kiểm thử của S23 / S24? → A: `data-game-state`, `data-fps`, `data-quality` (bậc chất lượng, 0 = tốt nhất) chỉ có khi trình duyệt chạy tự động hoặc với `?qa=1`; `data-still` của S24 là "reduced" (giảm chuyển động) hoặc rỗng — không còn "slow" (source: assumption — product-analyst, V26-99: theo code `Booth.tsx`, `Run3d.tsx`, plan P0-3)

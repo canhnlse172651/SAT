@@ -387,3 +387,26 @@
   build failure, not on a context loss after it is shown (AC-11.8, TC-052 step 3) → `/module 019`. Farm description
   "đồng cỏ xanh" still awaiting the owner (V26-95).
 - Next: human `sdd approve 019` → `/module 019` (T049) → `/test-module 019` (QA rewrites the 2D / simple-mode scripts).
+
+## Handoff 2026-12-05 — V26-99 spec change (product-analyst)
+
+- Status: 019 `clarified` (from `draft`, reason "V26-99 folded in") — needs human re-approval (`sdd approve 019`), then QA.
+  No code changed. Not committed.
+- Done: `spec.md` — §1 note, §2 goals; changed AC-4.7 (loading screen kept during 3D retries), AC-11.1, AC-11.6 (adaptive
+  quality instead of "still": resolution 2 → 1.5 → 1.25 + half shadows → 1 + decoration 20 fps, never stops motion /
+  walking), AC-11.7, AC-11.8 (error screen only after a failed recovery), AC-14.8 (icons drawn after the map shows),
+  AC-15.5, AC-16.1 (pre-tinted fill, no blur); NFR-1 – NFR-3, NFR-8, NFR-9 replaced by the plan §1 budgets (`sdd run perf`),
+  NFR-6 ("Đang tải lại hình…" announced); added AC-4.12 (map kept for the Giải trí visit), AC-11.10 (context restore ≤ 3 s,
+  note after 1 s, state kept), AC-11.11 (chunk retry 0.5 / 1.5 s + one page reload), AC-11.12 (error screen logged via
+  `POST /api/client-events`, no PII), NFR-11 (back ≤ 0.5 / 1 / 0.3 s, heap ≤ 2 MB); §7 "Chất lượng hình", "Lần dạo Giải
+  trí", glass style and error screen; §8, §10, §11; §12 Session 2026-12-05 (V26-99) with the known gaps. `spec.html`
+  mirrored. `test-cases.md` — rewrote TC-052, 054, 055, 056, 062, 077, 089, 093, 099, 107 (scripts emptied where they cannot
+  match); added TC-109 – TC-116; V26-99 data note; 116 cases: 70 Pass, 8 Fail, 2 Bị chặn, 35 Chưa chạy, 1 Thủ công.
+  `tasks.md` — T050 – T053 (done, code 2026-12-04 / 12-05).
+- Checked: `node scripts/check-spec-html.mjs 019` ✓ 99 AC, 11 NFR; `sdd check 019` 0 errors / 0 warnings; `sdd trace 019`
+  no "has no task" gap (left: AC-4.11, 4.12, 11.7 – 11.12 have no QA script yet; old scripts TC-040 / 042 / 051 / 052 still
+  cite removed AC-9.2, 9.4, 11.3, 11.4 — QA rewrites them).
+- Known gaps (budgets kept, measured 2026-12-05 mid / low): S26 first open 4.3 / 9.1 s (3 / 5 s), longest task S26 249 /
+  443 ms (200 / 300), S27 216 / 373 ms, frames > 100 ms 3 / 6, heap +4.6 MB after 3 rounds (2 MB). Emulation only — no real
+  device yet.
+- Next: human `sdd approve 019` → `/test-module 019` (QA writes scripts for TC-052 … TC-116 marked "Chưa chạy").

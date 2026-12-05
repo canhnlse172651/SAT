@@ -5,10 +5,10 @@ title: AI millionaire quiz game
 status: implementing
 branch: feat/018-ai-millionaire-quiz
 created: 2026-11-04
-updated: 2026-12-04
+updated: 2026-12-05
 approved_by: canh
-approved_at: 2026-12-04
-reopened_reason: V26-96 bỏ 2D + V26-97 quyết định QA
+approved_at: 2026-12-05
+reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
 ---
 
 # AI Millionaire Quiz Game (AI là triệu phú)
@@ -51,6 +51,18 @@ Machine-checked format (sdd check):
 > "bỏ"). Thêm: AC-11.9, AC-11.10, AC-12.7, AC-14.6 – AC-14.8. Không đánh số lại; §1, §8 – §12 cập nhật; §12 Session
 > 2026-12-04 (V26-96, V26-97).
 
+> **Thay đổi 2026-12-05 (V26-99 — hiệu năng khu Giải trí, theo code đang chạy):** (1) **Máy chậm không mất chuyển
+> động**: trường quay 3D không còn "đứng yên" khi khung hình chậm — hệ thống hạ chất lượng hình (độ phân giải vẽ, rồi tần
+> số vẽ chuyển động trang trí; trường quay không có bóng đổ nên không có bậc bóng) và nâng lại khi mượt; "đứng yên" chỉ còn
+> khi thiết bị yêu cầu giảm chuyển động (AC-14.5 viết lại, AC-14.4 giữ). (2) **3D tự phục hồi**: ngữ cảnh đồ họa bị mất được
+> chờ tới 3 giây, trường quay vẽ lại như trước và lượt không bị ảnh hưởng (AC-14.10); phần 3D tải lỗi được thử lại sau 0,5
+> giây và 1,5 giây, rồi tải lại trang một lần — trường hợp phần 3D cũ sau một bản phát hành mới (AC-14.11); màn hình lỗi
+> 3D chỉ hiện khi phục hồi thất bại (AC-14.6 viết lại) và mỗi lần hiện được ghi lại kèm lý do (AC-14.9). (3) **Ngân sách
+> hiệu năng V26-99** cho S25 (NFR-1, NFR-3 viết lại; NFR-11 mới), đo bằng `node .sdd/scripts/sdd.mjs run perf`. S25 không
+> có lớp làm mờ (blur) nào trên canvas 3D nên không AC nào đổi vì việc bỏ blur. Sửa (giữ mã): US-6, AC-14.5, AC-14.6, NFR-1,
+> NFR-3, §2. Thêm: AC-14.9 – AC-14.11, NFR-11. Không AC nào bị bỏ, không đánh số lại; §1, §8 – §12 cập nhật; §12 Session
+> 2026-12-05 (V26-99).
+
 ## 1. Summary
 
 Từ V26-25 / V26-33 Học viên (HV) kiếm **xu** bằng trò chạy 3D của module 017 (tối đa 300 xu mỗi ngày) và tiêu xu ở Cửa
@@ -74,8 +86,9 @@ của HV (011) và nhân vật chibi **MC** ngồi cùng nhau, MC nói qua bong 
 Giao diện theo khái niệm và bố cục của ảnh tham khảo (trường quay, thanh câu hỏi hình lục giác, lưới đáp án 2 × 2);
 **cả trường quay lẫn bảng câu hỏi dùng tông màu xanh navy / xanh dương của bộ ảnh tham khảo** (V26-36, V26-41 — thay
 V26-40), không sao chép logo, chữ tên hay âm nhạc của chương trình; trên máy tính (từ 1024 px) bảng câu hỏi trải hết
-chiều rộng cửa sổ, không gói trong cột hẹp ở giữa (AC-6.5). Thiết bị không chạy được 3D thì S25 chỉ hiển thị thông báo
-"Không tải được hình 3D" kèm nút "Về trang chủ" — không có bản 2D (V26-96, AC-14.6). Đáp án đúng chỉ được hệ thống biết và chấm, ví xu
+chiều rộng cửa sổ, không gói trong cột hẹp ở giữa (AC-6.5). Thiết bị chậm vẫn thấy trường quay chuyển động — chỉ chất lượng hình được hạ (V26-99,
+AC-14.5); hình 3D bị gián đoạn thì tự phục hồi (AC-14.10, AC-14.11); chỉ khi không phục hồi được hay thiết bị không chạy
+được 3D thì S25 mới hiển thị thông báo "Không tải được hình 3D" kèm nút "Về trang chủ" — không có bản 2D (V26-96, AC-14.6). Đáp án đúng chỉ được hệ thống biết và chấm, ví xu
 không bao giờ âm, cược bị trừ và tiền thắng được cộng đúng một lần. Lượt, cược và kết quả là dữ liệu riêng của HV —
 không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay dashboard (009).
 
@@ -89,7 +102,7 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 | Ví xu đúng | Số lần số dư âm, cược bị trừ hai lần, tiền thắng cộng hai lần hoặc cộng cho lượt thua | 0 (AC-4.6, AC-10.2, AC-12.3, NFR-5) |
 | Không lộ đáp án | Số câu có đáp án đúng được gửi tới thiết bị trước khi HV trả lời hoặc hết giờ | 0 (AC-8.1, NFR-6) |
 | Theo dõi kinh tế xu (không giới hạn cược được chấp nhận — Q-2) | Trung vị xu ròng (tổng xu thắng − tổng xu cược) từ 018 mỗi HV có chơi trong tuần, báo cáo cho người duyệt hằng tuần trong 8 tuần đầu sau khi phát hành | được báo cáo 8/8 tuần; tuần nào trung vị > 2.100 xu / HV / tuần (= 7 × 300 xu của 017) thì người duyệt xem lại luật cược; MVP không có biện pháp hạn chế nào |
-| Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây của trường quay 3D trên thiết bị tham chiếu | ≥ 30 (NFR-3) |
+| Chạy mượt trên điện thoại (sửa V26-99) | Khung hình/giây trung bình / phần trăm thứ 5 của trường quay 3D khi chơi, đo bằng `node .sdd/scripts/sdd.mjs run perf` | tầm trung ≥ 55 / ≥ 45; yếu ≥ 30 / ≥ 25 (NFR-3) |
 | Riêng tư | Số trường lượt, cược, kết quả của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-9) |
 
 ## 3. Actors & Context
@@ -145,11 +158,15 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   - Why this priority: điện thoại hay bị gián đoạn; không chặn việc chơi.
   - Independent test: đang ở câu 6 còn 20 giây, đóng thẻ, mở lại S25 sau 5 giây → câu 6 còn khoảng 15 giây; đóng thẻ ở câu
     9 rồi mở lại sau 1 phút → câu 9 "Hết giờ!", "Sai" tăng 1, nút "Câu tiếp".
-- US-6 (P2): Là HV dùng điện thoại yếu, bật giảm chuyển động, dùng bàn phím hoặc trình đọc màn hình, tôi muốn chơi đầy đủ;
-  khi thiết bị của tôi không hiển thị được hình 3D, tôi muốn được báo rõ và có đường về trang chủ (sửa 2026-12-04, V26-96).
+- US-6 (P2): Là HV dùng điện thoại yếu, bật giảm chuyển động, dùng bàn phím hoặc trình đọc màn hình, tôi muốn chơi đầy đủ —
+  trên điện thoại yếu trường quay vẫn chuyển động như trên máy mạnh; khi hình 3D bị gián đoạn tôi muốn nó tự phục hồi mà
+  không ảnh hưởng tới lượt, và chỉ khi không phục hồi được hay thiết bị không hiển thị được hình 3D tôi mới được báo rõ và
+  có đường về trang chủ (sửa 2026-12-04, V26-96; sửa 2026-12-05, V26-99).
   - Why this priority: không loại HV nào khỏi tính năng khi thiết bị chạy được 3D; không để HV kẹt ở màn hình trống khi không chạy được.
-  - Independent test: bật giảm chuyển động → trường quay 3D đứng yên, chơi hết một lượt bằng phím Tab, 1 – 4, Enter; trình
-    duyệt tắt WebGL → S25 hiển thị khung xương, "Không tải được hình 3D", "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị
+  - Independent test: CPU chậm 30× → trường quay vẫn chuyển động (không đứng yên), chất lượng hình hạ dần, câu đang hỏi
+    được chấm bình thường; ở câu 2 làm mất ngữ cảnh đồ họa rồi trả lại sau 1 giây → trường quay vẽ lại, câu 2 và đồng hồ
+    không đổi, không có màn hình lỗi; bật giảm chuyển động → trường quay 3D đứng yên, chơi hết một lượt bằng phím Tab, 1 – 4,
+    Enter; trình duyệt tắt WebGL → S25 hiển thị khung xương, "Không tải được hình 3D", "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị
     được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và "Về trang chủ" → S01; không có bản 2D, không có nút thử lại.
 - US-7 (P2): Là HV, tôi muốn bật / tắt nhạc nền và hiệu ứng âm thanh, và máy nhớ lựa chọn đó.
   - Why this priority: không khí chương trình; mặc định tắt nên không chặn gì.
@@ -308,17 +325,20 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 
 ### REQ-14: Accessibility, 3D error and reduced motion — Bàn phím, trình đọc màn hình, màn hình lỗi 3D và giảm chuyển động
 
-<!-- Story: US-6 · Priority: P2 · Screens: S25, S01 · Sửa 2026-12-04 (V26-96): AC-14.3 bỏ (bản 2D), AC-14.5 làm rõ cách đo; thêm AC-14.6 – AC-14.8; tiêu đề cũ "… bản 2D và giảm chuyển động" -->
+<!-- Story: US-6 · Priority: P2 · Screens: S25, S01 · Sửa 2026-12-04 (V26-96): AC-14.3 bỏ (bản 2D), AC-14.5 làm rõ cách đo; thêm AC-14.6 – AC-14.8; tiêu đề cũ "… bản 2D và giảm chuyển động" · Sửa 2026-12-05 (V26-99): AC-14.5 hạ chất lượng thay đứng yên, AC-14.6 chỉ khi phục hồi thất bại; thêm AC-14.9 – AC-14.11 -->
 
 
 - AC-14.1: THE SYSTEM SHALL cho chơi toàn bộ S25 bằng bàn phím: Tab tới mọi nút theo thứ tự hiển thị, Enter hoặc Space kích hoạt nút có tiêu điểm, phím 1 – 4 hoặc A – D chọn đáp án tương ứng khi câu chưa được chấm.
 - AC-14.2: THE SYSTEM SHALL để trình đọc màn hình bỏ qua trường quay 3D, đọc mỗi lời thoại mới của MC như văn bản, đọc mỗi nút đáp án với tên "Đáp án {chữ cái}: {nội dung}", đánh dấu chữ Hán và pinyin là tiếng Trung, và thông báo "Còn 10 giây" khi đồng hồ còn 10 giây.
 - AC-14.3: THE SYSTEM SHALL không hiển thị bản 2D hay hình tĩnh thay cho trường quay 3D của S25 khi 3D không chạy được, mà hiển thị màn hình lỗi 3D theo AC-14.6 (bỏ 2026-12-04, V26-96 — trước là bản 2D tĩnh của trường quay với mọi chức năng chơi).
 - AC-14.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị trường quay không có chuyển động liên tục (nhân vật đứng yên, đèn và góc nhìn không chuyển động) và chuyển câu, chuyển bảng không có hoạt ảnh, với mọi chức năng của S25 vẫn dùng được.
-- AC-14.5: IF trường quay 3D đạt trung bình dưới 20 khung hình/giây trong 5 giây chạy liên tục — đo bằng thời gian thực giữa các khung hình thật sự được vẽ, không tính 2 giây đầu sau khi trường quay bắt đầu chuyển động, lúc thẻ bị ẩn và mọi khoảng dừng từ 5 giây trở lên — THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục của trường quay như AC-14.4 cho tới khi HV rời S25, vẫn hiển thị trường quay 3D (không chuyển sang màn hình lỗi của AC-14.6), không hiển thị thông báo lỗi và không ảnh hưởng tới đồng hồ hay việc trả lời.
-- AC-14.6: IF thiết bị không hiển thị được hình 3D, phần 3D của S25 không tải được (kể cả vì mất kết nối), hoặc trường quay gặp lỗi hay mất ngữ cảnh đồ họa khi đang hiển thị THEN THE SYSTEM SHALL thay toàn bộ S25 bằng màn hình lỗi 3D gồm khung xương (skeleton) của màn hình, tiêu đề "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ", không hiển thị bản 2D, bảng "Thể lệ", "Đặt cược", câu hỏi, "Kết quả" hay nút thử lại nào.
+- AC-14.5: WHILE trường quay 3D đang chuyển động (thiết bị không yêu cầu giảm chuyển động) và khung hình chậm — thời gian trung bình (làm mượt) giữa các khung hình của trường quay vượt 25 ms (dưới khoảng 40 khung hình/giây) liên tục 3 giây, không tính 2 giây đầu sau khi trường quay bắt đầu chuyển động, lúc thẻ bị ẩn và mọi khoảng cách giữa hai khung hình trên 250 ms — THE SYSTEM SHALL hạ chất lượng hình của trường quay từng bậc, trước hết độ phân giải vẽ (tới tỉ lệ 1 điểm ảnh vẽ cho mỗi điểm ảnh CSS) rồi tần số vẽ chuyển động trang trí (không dưới 20 khung hình/giây), nâng lại một bậc sau 10 giây liên tục các khung hình nhanh hơn 20 ms, và vẫn giữ mọi chuyển động của trường quay (nhân vật, phản ứng của HV và MC sau mỗi câu, đèn), vẫn hiển thị trường quay 3D (không chuyển sang trạng thái đứng yên của AC-14.4 hay màn hình lỗi của AC-14.6), không hiển thị thông báo nào và không ảnh hưởng tới đồng hồ hay việc trả lời (sửa 2026-12-05, V26-99 — trước là dừng mọi chuyển động tới khi rời S25 khi trung bình dưới 20 khung hình/giây trong 5 giây).
+- AC-14.6: IF thiết bị không hiển thị được hình 3D (không có WebGL), phần 3D của S25 vẫn không tải được sau các lần thử lại và lần tải lại trang của AC-14.11, trường quay gặp lỗi khi dựng hay khi vẽ, hoặc ngữ cảnh đồ họa của trường quay bị mất mà không trở lại trong 3 giây (AC-14.10) THEN THE SYSTEM SHALL thay toàn bộ S25 bằng màn hình lỗi 3D gồm khung xương (skeleton) của màn hình, tiêu đề "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ", không hiển thị bản 2D, bảng "Thể lệ", "Đặt cược", câu hỏi, "Kết quả" hay nút thử lại nào (sửa 2026-12-05, V26-99 — trước là ngay khi phần 3D không tải được hay ngữ cảnh đồ họa bị mất).
 - AC-14.7: WHEN HV chọn "Về trang chủ" trên màn hình lỗi 3D của S25 THE SYSTEM SHALL mở trang chủ của HV (S01) mà không thay đổi số dư hay lượt nào.
 - AC-14.8: WHILE S25 hiển thị màn hình lỗi 3D khi HV có một lượt đang diễn ra THE SYSTEM SHALL giữ lượt như khi HV không ở S25 (AC-11.3) — đồng hồ của câu đang hỏi vẫn chạy theo thời gian của hệ thống, không có thao tác nào trên màn hình lỗi tác động tới lượt, và trên thiết bị không hiển thị được hình 3D việc mở S25 không mở lượt và không phải thao tác của AC-11.8 — để HV chơi tiếp theo AC-11.4 khi mở lại S25 trên thiết bị hiển thị được hình 3D trước mốc của AC-11.5.
+- AC-14.9: WHEN S25 hiển thị màn hình lỗi 3D của AC-14.6 THE SYSTEM SHALL ghi lại về hệ thống đúng một lần cho mỗi lần hiển thị một sự kiện gồm mã màn hình "S25", lý do — "noWebGL" (thiết bị không có WebGL), "chunk" (phần 3D không tải được), "contextLost" (ngữ cảnh đồ họa không trở lại trong 3 giây) hoặc "init" (trường quay lỗi khi dựng hay khi vẽ) — và loại thiết bị (họ trình duyệt và hệ điều hành kèm số phiên bản chính, tỉ lệ điểm ảnh, kích thước cửa sổ, màn hình cảm ứng hay không), không chứa họ tên, email, chuỗi nhận diện trình duyệt đầy đủ hay dữ liệu lượt, và việc ghi lại (kể cả khi thất bại) không thay đổi màn hình lỗi.
+- AC-14.10: IF ngữ cảnh đồ họa của trường quay bị mất khi S25 đang hiển thị (ví dụ điện thoại chuyển sang ứng dụng khác, thiếu bộ nhớ đồ họa) và trở lại trong vòng 3 giây THEN THE SYSTEM SHALL vẽ lại trường quay đúng như trước khi mất (nhân vật của HV và MC, phản ứng sau câu vừa chấm) và tiếp tục chuyển động, giữ nguyên bảng đang mở, lời thoại MC, lượt, câu đang hỏi, đáp án đã chọn, trạng thái trợ giúp và đồng hồ theo thời gian của hệ thống, không hiển thị màn hình lỗi 3D hay thông báo nào, và trong lúc chờ vẫn cho dùng bảng phía dưới với đồng hồ vẫn chạy.
+- AC-14.11: IF phần 3D của S25 không tải được THEN THE SYSTEM SHALL tự tải lại phần đó sau 0,5 giây rồi sau 1,5 giây mà không hiển thị thông báo lỗi nào, nếu vẫn không tải được thì tải lại trang đúng một lần trong phiên của thẻ trình duyệt (trường hợp phần 3D cũ đã được thay bằng một bản phát hành mới; trang mở lại S25 theo AC-1.2 hoặc lượt đang diễn ra theo AC-11.4), và chỉ hiển thị màn hình lỗi 3D của AC-14.6 khi phần 3D vẫn không tải được sau lần tải lại đó.
 
 ### REQ-15: Privacy and isolation — Riêng tư và cô lập workspace
 
@@ -362,9 +382,9 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 
 ## 6. Non-Functional Requirements
 
-- NFR-1: Performance: S25 hiển thị đầy đủ bảng "Thể lệ" (hoặc lượt đang diễn ra) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; trường quay 3D hiển thị p95 ≤ 3 giây và phần dưới không chờ trường quay; lần mở S25 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10, S27.
+- NFR-1: Performance: S25 hiển thị đầy đủ bảng "Thể lệ" (hoặc lượt đang diễn ra) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px và phần dưới không chờ trường quay; trường quay 3D sẵn sàng (khung hình đầu tiên được vẽ) ≤ 2 giây trên điện thoại tầm trung (4G nhanh), ≤ 3,5 giây trên điện thoại yếu (4G chậm) và ≤ 1 giây trên máy tính (Wi-Fi) — ngân sách V26-99 (`docs/perf/2026-12-04-giai-tri-performance-plan.md` §1), đo bằng `node .sdd/scripts/sdd.mjs run perf`; lần mở S25 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10, S27 (sửa 2026-12-05, V26-99 — trước: trường quay 3D p95 ≤ 3 giây).
 - NFR-2: Performance: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Xác nhận cược" tới khi câu 1 hiển thị p95 ≤ 1 giây; từ lúc chọn đáp án tới khi kết quả chấm hiển thị p95 ≤ 500 ms; "Câu tiếp" tới câu kế tiếp p95 ≤ 500 ms; "50:50" tới khi 2 đáp án bị ẩn p95 ≤ 500 ms; "Bỏ qua câu hỏi" tới khi câu hiển thị "Bỏ qua" p95 ≤ 500 ms; hộp "Trợ giúp" mở p95 ≤ 100 ms sau khi chọn "Trợ giúp".
-- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), trường quay 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong một lượt 10 phút; đáp án được chọn hiện trạng thái đã chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím.
+- NFR-3: Performance: khi chơi trên S25 (chuyển bảng, trả lời, mở "Trợ giúp", HV và MC phản ứng), trường quay 3D đạt khung hình/giây trung bình ≥ 55 và phần trăm thứ 5 ≥ 45 trên điện thoại tầm trung, ≥ 30 và ≥ 25 trên điện thoại yếu, 60 và ≥ 55 trên máy tính; số khung hình dài hơn 100 ms là 0 (điện thoại yếu ≤ 1 mỗi phút); không tác vụ nào chặn luồng chính quá 200 ms (điện thoại yếu 300 ms, máy tính 100 ms) — thiết bị chuẩn và ngân sách theo V26-99 (`docs/perf/2026-12-04-giai-tri-performance-plan.md` §1), đo bằng `node .sdd/scripts/sdd.mjs run perf`; đáp án được chọn hiện trạng thái đã chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím (sửa 2026-12-05, V26-99 — trước: trung vị ≥ 30, phần trăm thứ 5 ≥ 24 khung hình/giây trên thiết bị tham chiếu của 017).
 - NFR-4: Reliability: thời gian còn lại hiển thị trên đồng hồ lệch ≤ 1 giây so với thời gian còn lại theo hệ thống (AC-8.2) ở mọi thời điểm, kể cả khi đồng hồ của thiết bị lệch tới 10 phút và sau khi mở lại S25 theo AC-11.4.
 - NFR-5: Reliability: trong kiểm thử 50 yêu cầu đặt cược và mua món đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng cược của các lượt đã bắt đầu cộng tổng giá các món đã ghi sở hữu; trong 1.000 lượt có gửi lại yêu cầu, 0 lần trừ cược hai lần và 0 lần cộng tiền thắng hai lần; 100% lượt thắng được cộng tiền thắng trong ≤ 5 giây sau khi câu 20 được chấm, kể cả khi thiết bị đã mất kết nối.
 - NFR-6: Security: 100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay kết quả lượt (câu trả lời cho câu chưa đưa ra hoặc đã chấm, kết quả đúng / sai do thiết bị tự khai, câu trả lời đến quá 32 giây, "50:50" lần hai, "Bỏ qua câu hỏi" lần hai, cho câu đã chấm hoặc đến quá 32 giây, số xu cược nhỏ hơn 10, không nguyên, âm hoặc lớn hơn số dư, đặt cược khi đang có lượt, yêu cầu cộng tiền thắng từ thiết bị, mã lượt của HV khác hoặc workspace khác); 0 đáp án đúng xuất hiện trong dữ liệu gửi tới thiết bị trước khi câu được chấm, kiểm tra tự động trên 100 lượt.
@@ -372,6 +392,7 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - NFR-8: Usability: S25 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; phần trên chiếm 60% ± 2 điểm phần trăm chiều cao cửa sổ ở 360×640 – 430×932 và 1280×720 – 1920×1080; mọi nút có vùng chạm ≥ 44×44 px; chữ Hán cao ≥ 28 px trên thanh câu hỏi và ≥ 24 px trên nút đáp án, pinyin ≥ 18 px ở chiều rộng 360 px; 0 px chồng lấn giữa các nút đáp án; nút "Tiếp", "Đặt cược", "Câu tiếp", "Xem kết quả", "Trợ giúp" nhìn thấy được không cần cuộn ở 360×640; ở 1024–1920 px nội dung phần dưới (thanh câu hỏi, lưới đáp án) rộng ≥ 90% chiều rộng cửa sổ (AC-6.5).
 - NFR-9: Privacy: 0 trường lượt chơi, số xu cược, câu trả lời hay kết quả AI là triệu phú của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S26, S27, S25, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có lượt chơi ở ít nhất 2 workspace; 100% lần GV mở S25 trong kiểm thử nhận A05.
 - NFR-10: Observability: 100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", dùng "Bỏ qua câu hỏi", từ chối trợ giúp (kèm lý do), kết thúc lượt (thắng / thua / thua vì ít hơn 18 câu đúng / dừng chơi / quá 60 phút không thao tác) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.
+- NFR-11: Reliability: trong 20 lần làm mất ngữ cảnh đồ họa của trường quay khi đang có lượt rồi trả lại sau ≤ 2 giây, 100% lần trường quay được vẽ lại với bảng, câu, đồng hồ (lệch ≤ 1 giây so với hệ thống) và phản ứng của nhân vật như trước và 0 lần hiện màn hình lỗi 3D (AC-14.10); trong 20 lần phần 3D lỗi tải ở lần đầu rồi tải được ở một lần thử lại, 0 lần hiện màn hình lỗi 3D (AC-14.11); 100% lần màn hình lỗi 3D hiện được ghi lại đúng một lần kèm lý do (AC-14.9) (thêm 2026-12-05, V26-99).
 
 ## 7. Key Entities
 
@@ -478,13 +499,22 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   Hán" không tải được âm thanh trong 2 giây: đổi sang "Nghĩa → Chữ Hán" (AC-5.5).
 - Nghĩa rất dài: thanh câu hỏi hiển thị tối đa 2 dòng rồi "…"; đầy đủ trong dòng từ sau khi chấm và ở "Ôn lại từ trong
   lượt" (AC-7.2, AC-10.5).
-- (V26-96) Thiết bị mất 3D giữa lượt (mất ngữ cảnh đồ họa, trường quay lỗi): S25 chuyển sang màn hình lỗi 3D "Không tải
-  được hình 3D" + "Về trang chủ", không bản 2D, không thử lại (AC-14.6); lượt vẫn diễn ra như khi HV rời S25, đồng hồ câu
+- (V26-99) Ngữ cảnh đồ họa bị mất giữa lượt (điện thoại chuyển ứng dụng, thiếu bộ nhớ đồ họa): hệ thống chờ tới 3 giây —
+  trong lúc đó trường quay có thể trống nhưng bảng phía dưới vẫn dùng được, đồng hồ vẫn chạy; ngữ cảnh trở lại thì trường
+  quay vẽ lại như trước, lượt, câu, đáp án đã chọn, trợ giúp và đồng hồ không đổi, không thông báo (AC-14.10).
+- (V26-99) Phần 3D không tải được (mạng yếu): tự thử lại sau 0,5 giây và 1,5 giây, rồi tải lại trang một lần trong phiên
+  của thẻ; sau một bản phát hành mới phần 3D cũ không còn — lần tải lại đó lấy bản mới và mở lại lượt đang diễn ra (AC-14.11,
+  AC-11.4); chỉ khi vẫn lỗi sau lần tải lại mới hiện màn hình lỗi 3D, ghi lý do "chunk" (AC-14.6, AC-14.9).
+- (V26-96, sửa V26-99) Thiết bị mất 3D giữa lượt mà không phục hồi được (ngữ cảnh đồ họa không trở lại trong 3 giây —
+  lý do "contextLost" —, trường quay lỗi khi vẽ — lý do "init"): S25 chuyển sang màn hình lỗi 3D "Không tải được hình 3D" +
+  "Về trang chủ", không bản 2D, không nút thử lại (AC-14.6, AC-14.9); lượt vẫn diễn ra như khi HV rời S25, đồng hồ câu
   đang hỏi vẫn chạy (AC-14.8, AC-11.3); mở lại S25 trên thiết bị chạy được 3D trong vòng 60 phút kể từ thao tác cuối thì chơi
   tiếp (AC-11.4). Thiết bị không có WebGL mở S25 khi đang có lượt: chỉ thấy màn hình lỗi, lượt không được mở, mốc 60 phút
-  không được tính lại (AC-14.8). Phần 3D không tải được vì mạng yếu: cùng màn hình lỗi (AC-14.6).
-- Thiết bị chậm (trung bình < 20 khung hình/giây trong 5 giây chạy, không tính 2 giây đầu và lúc thẻ bị ẩn): trường quay 3D
-  đứng yên tới khi rời S25, không phải màn hình lỗi (AC-14.5). Giảm chuyển động: trường quay 3D đứng yên ngay (AC-14.4).
+  không được tính lại (AC-14.8), lý do "noWebGL" (AC-14.9).
+- (sửa V26-99) Thiết bị chậm (thời gian trung bình giữa các khung hình > 25 ms liên tục 3 giây, không tính 2 giây đầu, lúc
+  thẻ bị ẩn và các khoảng > 250 ms): trường quay vẫn chuyển động; hệ thống hạ độ phân giải vẽ rồi tần số vẽ chuyển động
+  trang trí (≥ 20 khung hình/giây) và nâng lại sau 10 giây mượt; không đứng yên, không thông báo, không màn hình lỗi
+  (AC-14.5). Giảm chuyển động: trường quay 3D đứng yên ngay — trường hợp duy nhất trường quay đứng yên (AC-14.4).
 - (V26-97, QA TC-071 / TC-121) Câu trả lời hoặc trợ giúp đến cho câu đã hết giờ không phải thao tác giữ lượt (AC-11.10). Ví
   dụ: cược lúc t0, không trả lời câu 1 (hết giờ lúc t0 + 30 giây), gửi đáp án hay "Bỏ qua câu hỏi" cho câu 1 lúc t0 + 4
   phút → câu 1 vẫn là hết giờ, "Bỏ qua câu hỏi" vẫn "Còn", mốc vẫn là t0 → lượt thua lúc t0 + 60 phút. Muốn giữ lượt, HV
@@ -530,7 +560,9 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   dùng** (V26-36, V26-41 — thay V26-40): cả trường quay (60% trên) lẫn bảng câu hỏi (40% dưới) theo tông xanh navy /
   xanh dương của bộ ảnh tham khảo; bảng màu cụ thể thuộc `docs/design/DESIGN.md` S25, không phải hành vi của spec.
 - (V26-96) Bản 2D hay hình tĩnh thay cho trường quay khi 3D không chạy được; chơi S25 trên thiết bị không có WebGL; nút
-  "Thử lại" trên màn hình lỗi 3D (HV mở lại S25 sau).
+  "Thử lại" trên màn hình lỗi 3D (HV mở lại S25 sau; việc tự thử lại của AC-14.11 không có nút).
+- (V26-99) Tùy chọn chất lượng hình do HV tự chọn; thông báo cho HV khi chất lượng hình được hạ hay nâng; dừng chuyển động
+  vì thiết bị chậm (chỉ giảm chuyển động của thiết bị mới làm trường quay đứng yên).
 - Trợ giúp khác ngoài "50:50" và "Bỏ qua câu hỏi"; dùng một trợ giúp quá một lần mỗi lượt; thay câu đã bỏ qua bằng câu
   khác hay kéo dài lượt quá 20 câu; tạm dừng đồng hồ khi hộp "Trợ giúp" đang mở; phím tắt riêng cho trợ giúp.
 - Giới hạn xu thắng, xu cược hay số lượt mỗi ngày và mọi biện pháp hạn chế lạm phát xu (Q-2: chấp nhận "không giới hạn",
@@ -551,7 +583,10 @@ V26-66** (021, 023, 024 dùng cùng ví xu), **V26-89** (023: lượt đã kết
 đồng bộ spec với code — §12 Session 2026-12-03 (V26-95)), **V26-96** (2026-12-04: bỏ bản 2D của các màn Giải trí, màn
 hình lỗi 3D chung "Không tải được hình 3D" + "Về trang chủ" — AC-14.3 bỏ, AC-14.6 – AC-14.8), **V26-97** (2026-12-04:
 quyết định các mâu thuẫn QA của 019 – 024; không câu nào về 018 — AC-11.8 / AC-11.10 làm rõ theo code, §12 Session
-2026-12-04 (V26-96, V26-97)).
+2026-12-04 (V26-96, V26-97)), **V26-99** (2026-12-04 / 12-05: hiệu năng khu Giải trí — hạ chất lượng thay "đứng yên",
+3D tự phục hồi, màn hình lỗi 3D chỉ khi phục hồi thất bại và được ghi lại, ngân sách hiệu năng; kế hoạch
+`docs/perf/2026-12-04-giai-tri-performance-plan.md`, ADR-0014 — AC-14.5, AC-14.6 viết lại, AC-14.9 – AC-14.11, NFR-1, NFR-3,
+NFR-11, §12 Session 2026-12-05 (V26-99)).
 
 Quyết định của người dùng khi làm rõ (§12 Session 2026-11-04 (clarify)): tên "AI là triệu phú" là tên tạm; chấp nhận cược
 không giới hạn và theo dõi kinh tế xu 8 tuần (§2); lượt bỏ dở thua sau 60 phút liên tục không thao tác (AC-11.5,
@@ -574,7 +609,9 @@ Phụ thuộc module:
 - **019** — bản đồ S26 "Giải trí" và sảnh chờ S27 là lối vào (V26-44): công trình "AI là triệu phú", nhãn "Đang chơi
   dở" (019 AC-4.4), màn hình đang tải, sảnh chờ chỉ có "Âm thanh" (019 REQ-10); mọi lối mở S22 mở S26 (019 AC-3.2).
   Màn hình lỗi 3D của AC-14.6 (V26-96) dùng cùng câu chữ với các màn Giải trí khác (S23, S24, S26, S27, S31, S32 — 017,
-  019 – 024); việc sảnh chờ S27 hiển thị gì khi 3D không chạy được thuộc 019.
+  019 – 024); việc sảnh chờ S27 hiển thị gì khi 3D không chạy được thuộc 019. Từ V26-99 mọi màn Giải trí dùng cùng cách
+  phục hồi (chờ ngữ cảnh đồ họa 3 giây, thử lại phần 3D 0,5 / 1,5 giây, tải lại trang một lần) và cùng việc ghi lại lý do
+  (AC-14.9 – AC-14.11); dòng "Đang tải lại hình…" khi chờ ngữ cảnh đồ họa chỉ có ở bản đồ S26 (019), không có ở S25.
 - **021, 023, 024** — dùng cùng ví xu (AC-12.3). **023** nhận báo cáo lượt đã kết toán và câu được chấm đúng (REQ-18).
 - **011** — nhân vật chibi của HV (đã lưu hoặc mặc định) vẽ trên S25 đúng như 011 vẽ; danh mục nhân vật dùng cho MC (§7).
   Không cần đổi spec 011.
@@ -604,11 +641,15 @@ Phụ thuộc module:
 - Mã màn hình S25 là mã S kế tiếp còn trống (S21 đã dùng rồi bỏ ở V26-20 / V26-23, không dùng lại; S22 – S24 thuộc 017).
 - Trường quay 3D khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được trạng thái lượt (câu, đáp
   án, đồng hồ, lời thoại MC dưới dạng chữ — AC-14.2) và cách điều khiển thời gian của hệ thống khi kiểm thử hết giờ và
-  60 phút không thao tác (AC-11.5, AC-11.8).
+  60 phút không thao tác (AC-11.5, AC-11.8); từ V26-99 cả trạng thái trường quay (3D / đứng yên chỉ khi giảm chuyển động)
+  và bậc chất lượng hình hiện tại (0 = tốt nhất — AC-14.5).
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-12-04, V26-96 / V26-97: quyết định của chủ sản phẩm và hành vi của code; giả định ở §12 Session
+Không còn câu hỏi mở (2026-12-05, V26-99: kế hoạch hiệu năng được chủ sản phẩm duyệt bằng «Ok bắt đầu làm đi», các câu
+hỏi §8 của kế hoạch không được trả lời từng câu — khuyến nghị của kế hoạch được áp dụng như giả định ở §12 Session
+2026-12-05 (V26-99); chỗ chưa đạt ngân sách ghi ở đó là khoảng cách đã biết, không phải câu hỏi).
+Trước đó: không còn câu hỏi mở (2026-12-04, V26-96 / V26-97: quyết định của chủ sản phẩm và hành vi của code; giả định ở §12 Session
 2026-12-04 (V26-96, V26-97)).
 Trước đó: không còn câu hỏi mở (2026-12-03, V26-95: chỉ đồng bộ câu chữ theo code; giả định ở §12 Session 2026-12-03 (V26-95)).
 Trước đó: không còn câu hỏi mở (2026-11-04, cả sau thay đổi V26-43). Các câu đã đóng qua `/sdd-clarify 018` (chi tiết ở §12 Session 2026-11-04 (clarify)):
@@ -732,3 +773,27 @@ V26-96"): AC-14.3. Thêm: AC-11.9, AC-11.10, AC-12.7, AC-14.6, AC-14.7, AC-14.8.
 - Q: S25 có hiển thị số dư khi đang trả lời câu hỏi không? → A: Có — "Số dư: {n} xu" trong hàng "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", cập nhật ngay sau khi trừ cược và sau khi cộng tiền thắng; đây là cách AC-4.3 ("hiển thị số dư mới") và AC-12.4 ("số dư mới trên S25 ngay sau khi thao tác hoàn tất") được đáp ứng (AC-12.7) (source: assumption — product-analyst, V26-96: hành vi đã sửa sau QA TC-027 / TC-079)
 - Q: "Bạn đang có một lượt chơi chưa kết thúc." hiển thị ở đâu khi thẻ thứ hai xác nhận cược? → A: Trên bảng câu hỏi của lượt được mở lại, phía trên thanh câu hỏi, đọc ngay bằng trình đọc màn hình, mất khi chọn "Câu tiếp" (AC-11.9) (source: assumption — product-analyst, V26-96: hành vi đã sửa sau QA TC-073)
 - Q: Câu trả lời (hay "50:50", "Bỏ qua câu hỏi") đến cho một câu đã hết giờ có phải "thao tác" giữ lượt của AC-11.8 không? → A: Không — chỉ thao tác được hệ thống thực hiện mới tính lại 60 phút; câu trả lời / trợ giúp cho câu đã chấm, đã bỏ qua hay đã hết giờ (kể cả hết giờ khi vắng mặt hoặc đến quá 32 giây), cho câu chưa đưa ra hay đáp án đã ẩn, "Câu tiếp" khi câu chưa được chấm và việc thiết bị báo hết giờ đều không tính (AC-11.8 làm rõ, AC-11.10, §7, §8) (source: assumption — product-analyst, V26-96: theo `quiz.service.ts`, chỉ cập nhật thời điểm thao tác cuối khi yêu cầu được thực hiện; nếu không, một yêu cầu muộn bất kỳ giữ lượt mãi mà không chơi; QA TC-071, TC-121)
+
+### Session 2026-12-05 (V26-99)
+
+Yêu cầu của chủ sản phẩm (canh, 2026-12-04, nguyên văn, V26-99): «tôi muốn bạn plan để tối ưu code và performance của tab
+giải trí, bao gồm render map, trò chơi 3D, luyện nói 3D… tất cả các hoạt động user tương tác trong map phải thật tối ưu và
+mượt => không xảy ra giựt lag và lỗi giữa chừng, bao gồm trên web và thiết bị di động; đặc biệt tôi muốn học viên truy cập
+bằng điện thoại phải thật mượt mà và không bị hạn chế bất kỳ tính năng nào của hệ thống trong phần trò chơi» → kế hoạch
+`docs/perf/2026-12-04-giai-tri-performance-plan.md` → «Ok bắt đầu làm đi». Các câu hỏi §8 của kế hoạch không được trả lời
+từng câu — khuyến nghị của kế hoạch được áp dụng như giả định. Phiên không hỏi (headless); **code đang chạy là chuẩn**
+(`features/quiz`, `features/chibi/adaptive-quality.ts`, `features/chibi/context-guard.ts`, `lib/load-with-retry.ts`,
+`features/village/Scene3DError.tsx`, `lib/client-events.ts`). Spec về `draft` rồi `clarified`, chờ `sdd approve 018`.
+Sửa (giữ mã): US-6, AC-14.5, AC-14.6, NFR-1, NFR-3, §2. Thêm: AC-14.9, AC-14.10, AC-14.11, NFR-11. Không AC nào bị bỏ,
+không đánh số lại.
+
+- Q: Máy chậm thì trường quay làm gì thay cho "đứng yên"? → A: Vẫn chuyển động; hạ chất lượng hình từng bậc — độ phân giải vẽ (tối đa 2 → 1,5 → 1,25 → 1 điểm ảnh vẽ mỗi điểm ảnh CSS), rồi tần số vẽ chuyển động trang trí 30 → 20 khung hình/giây ở bậc cuối; trường quay không dùng bóng đổ nên bậc "độ nét bóng" của V26-99 không có tác dụng ở S25; nâng lại một bậc sau 10 giây mượt (AC-14.5) (source: assumption — product-analyst, V26-99: theo `studio-scene.ts` + `adaptive-quality.ts`; nguyên tắc "không hạn chế tính năng trên điện thoại" của kế hoạch §1)
+- Q: Khi nào là "khung hình chậm"? → A: Thời gian trung bình làm mượt giữa các khung hình > 25 ms liên tục 3 giây (hạ một bậc); nâng khi 10 giây liên tục các khung hình < 20 ms; không tính 2 giây đầu, lúc thẻ bị ẩn, các khoảng > 250 ms (AC-14.5) (source: assumption — product-analyst, V26-99: giá trị mặc định của `createAdaptiveQuality`, `WARMUP_MS` 2 s)
+- Q: Còn trường hợp nào trường quay đứng yên? → A: Chỉ khi thiết bị yêu cầu giảm chuyển động (AC-14.4, lựa chọn của người dùng — V26-99 giữ) (source: stakeholder — V26-99)
+- Q: QA đọc trạng thái trường quay thế nào? → A: Như trước qua trạng thái kiểm thử của S25: `scene` = "3d" (hoặc "still" chỉ khi giảm chuyển động), thêm `quality` = bậc chất lượng hiện tại (0 = tốt nhất); cách đọc là việc của kế hoạch / test-cases (§10) (source: assumption — product-analyst, V26-99: `QuizPage.tsx` `data-quiz-state`)
+- Q: Ngữ cảnh đồ họa bị mất thì sao? → A: Chờ tới 3 giây; trở lại thì trường quay vẽ lại như trước (lượt, câu, đồng hồ, phản ứng nhân vật giữ nguyên), không thông báo; trong lúc chờ bảng phía dưới vẫn dùng được (bảng là HTML, đồng hồ theo hệ thống); không trở lại trong 3 giây → màn hình lỗi 3D, lý do "contextLost", lượt giữ như AC-14.8. S25 không hiện dòng "Đang tải lại hình…" (chỉ S26 của 019 có) (AC-14.10, AC-14.6) (source: assumption — product-analyst, V26-99: `context-guard.ts` `CONTEXT_RESTORE_MS` = 3000, `studio-scene.ts` không xử lý `lost`)
+- Q: Phần 3D không tải được? → A: Thử lại sau 0,5 giây và 1,5 giây; vẫn lỗi thì tải lại trang một lần trong phiên của thẻ (phần 3D cũ sau một bản phát hành mới); lỗi lần nữa trong cùng phiên hay lỗi bên trong phần 3D → màn hình lỗi 3D, lý do "chunk". Lần tải lại mở lại S25 — khi có lượt đang diễn ra, đó là lần mở S25 của AC-11.4 / AC-11.8 (AC-14.11) (source: assumption — product-analyst, V26-99: `load-with-retry.ts` `importWithRetry`, `Studio.tsx`)
+- Q: Màn hình lỗi 3D được ghi lại thế nào? → A: Mỗi lần hiện một sự kiện về hệ thống: màn hình "S25", lý do noWebGL / chunk / contextLost / init, loại thiết bị rút gọn (họ trình duyệt + hệ điều hành + số phiên bản chính, tỉ lệ điểm ảnh, kích thước cửa sổ, cảm ứng); không họ tên, email, chuỗi nhận diện trình duyệt đầy đủ hay dữ liệu lượt (AC-14.9) (source: assumption — product-analyst, V26-99: `Scene3DError.tsx`, `lib/client-events.ts`)
+- Q: S25 có lớp làm mờ (blur) trên canvas 3D cần bỏ không? → A: Không — bong bóng MC và các bảng của S25 không dùng làm mờ nền; không AC nào đổi (source: assumption — product-analyst, V26-99: `quiz.css` không có `backdrop-filter`)
+- Q: Ngân sách hiệu năng nào áp dụng cho S25? → A: Kế hoạch §1: mở S25 → 3D sẵn sàng ≤ 2 s (tầm trung) / ≤ 3,5 s (yếu) / ≤ 1 s (máy tính); khung hình/giây khi tương tác ≥ 55 / p5 ≥ 45 (tầm trung), ≥ 30 / ≥ 25 (yếu), 60 / ≥ 55 (máy tính); khung > 100 ms: 0 (yếu ≤ 1 / phút); long task ≤ 200 ms (yếu 300, máy tính 100); khôi phục ngữ cảnh 3D ≤ 2 s giữ trạng thái; đo bằng `node .sdd/scripts/sdd.mjs run perf` (NFR-1, NFR-3, NFR-11). Chỉ tiêu "quay lại S26" và "bộ nhớ sau 3 vòng" thuộc S26 (019) (source: stakeholder — V26-99, kế hoạch §1 được duyệt)
+- Q: Đo được bao nhiêu và còn khoảng cách nào? → A: Lần đo 2026-12-05 (giả lập trên máy i5-9400 + Intel UHD 630, `docs/perf/runs/2026-12-05-1443-mid/summary.md`, `…/2026-12-05-1451-low/summary.md`): S25 tầm trung 3D sẵn sàng 1,6 s (lần sau 1,2 s), 59,6 / 59,9 khung hình/giây, 0 khung > 100 ms — đạt; yếu 3,2 s (lần sau 2,8 s), 57,3 / 59,5, 0 khung > 100 ms — đạt. **Khoảng cách đã biết:** tác vụ dài nhất 0,36 s (tầm trung, ngân sách 0,2 s) và 0,42 s (yếu, ngân sách 0,3 s; lần tải ấm 0,8 s) — ngân sách giữ làm mục tiêu, không hạ. Máy tính (≤ 1 s, 60 / ≥ 55) và khôi phục ngữ cảnh của S25 chưa có trong bộ đo `perf` (khôi phục do TC-132 kiểm). Chưa đo trên điện thoại thật — chỉ giả lập (GPU vẫn là GPU máy tính) (source: assumption — product-analyst, V26-99: số đo của bộ `perf`; quyết định V26-99 "Real-device measurement: none available yet — emulation only")

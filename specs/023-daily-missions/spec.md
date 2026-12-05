@@ -5,10 +5,10 @@ title: Nhiệm vụ hằng ngày
 status: implementing
 branch: feat/023-daily-missions
 created: 2026-11-17
-updated: 2026-12-04
+updated: 2026-12-05
 approved_by: canh
-approved_at: 2026-12-04
-reopened_reason: V26-96 bỏ 2D + V26-97 quyết định QA
+approved_at: 2026-12-05
+reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
 ---
 
 # Daily Missions (Nhiệm vụ hằng ngày)
@@ -32,6 +32,23 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Cập nhật 2026-12-05 — V26-99 (hiệu năng khu Giải trí).** Đoạn này thắng các đoạn "Cập nhật" bên dưới khi lệch nhau; kho
+> nhiệm vụ, phần thưởng, luật tính và mọi chức năng của module không đổi.
+>
+> - **Không làm nhòe bản đồ phía sau**: nút "Nhiệm vụ" (giọt nước của 019), bảng "Nhiệm vụ hằng ngày" và hộp "Nhiệm vụ hôm
+>   nay" dùng nền bán trong suốt **pha sẵn màu** trong cùng khoảng độ đục (bảng / hộp 65 – 75 %, nút ≤ 70 % như 019 AC-16.1),
+>   không còn "độ nhòe nhẹ 2 – 6 px"; quy tắc tương phản giữ nguyên; đục (≥ 95 %) khi thiết bị yêu cầu giảm độ trong suốt,
+>   tăng tương phản hay bật tương phản cao (AC-4.2, AC-5.7, AC-7.1).
+> - **Màn hình "Không tải được hình 3D" chỉ khi khôi phục thất bại** (019 AC-11.7, AC-11.10, AC-11.11): ngữ cảnh 3D bị mất
+>   được chờ tối đa 3 giây (S26 hiện "Đang tải lại hình…" từ giây thứ 1) — trong lúc đó và khi ngữ cảnh trở lại, nút
+>   "Nhiệm vụ", huy hiệu, hộp / bảng đang mở và việc "Đi tới" đang chạy giữ nguyên trạng thái (AC-4.7 mới); phần 3D không tải
+>   được được thử lại (0,5 s / 1,5 s, tệp cũ sau một bản phát hành → tải lại trang một lần) dưới màn hình đang tải — nhiệm vụ
+>   hiện như thường khi bản đồ hiện (AC-4.8 mới). AC-4.6 chỉ còn áp dụng khi khôi phục thất bại.
+> - **Không còn chế độ "đứng yên" khi máy chậm** (019 AC-11.6 nay hạ chất lượng hình): "Đi tới" luôn cho nhân vật đi bộ, chỉ
+>   đặt ngay tại đích khi thiết bị yêu cầu giảm chuyển động (AC-13.4).
+> - **Ngân sách hiệu năng** của V26-99 cho S26 khi dùng nhiệm vụ (NFR-11 mới); bản đồ S26 được giữ suốt lượt ở khu Giải trí
+>   (ADR-0014) — quay lại S26 không dựng lại bản đồ, nhiệm vụ vẫn được tải lại như AC-4.4.
 
 > **Cập nhật 2026-12-04 — V26-96 (bỏ bản 2D) và V26-97 (Q6).** Đoạn này thắng các đoạn "Cập nhật" bên dưới khi lệch nhau;
 > kho nhiệm vụ, phần thưởng và luật tính không đổi.
@@ -148,7 +165,8 @@ hình mới: nút, hộp và bảng nằm trên S26.
   mắn, chặng và tình huống giao tiếp, lời cầu nguyện và lần cúng dường ở Chùa — 024 từ V26-89) và cách chúng được ghi nhận; 023 chỉ đếm các hoạt động đã được các module đó ghi nhận (REQ-3), không đổi
   luật của chúng. Module 017 sở hữu ví, giao dịch và "Lịch sử xu"; 023 cộng xu trên cùng ví theo REQ-8, REQ-9, REQ-11.
 - **Module 019 / 020** — sở hữu S26 (bản đồ, nhân vật đi bộ, nút tròn, "Chỉ đường", màn hình "Không tải được hình 3D" khi
-  3D không chạy được — bản 2D bỏ 2026-12-04, V26-96) và các bảng / hộp của thành
+  3D không chạy được và khôi phục thất bại — bản 2D bỏ 2026-12-04, V26-96; khôi phục ngữ cảnh 3D, thử lại phần 3D 2026-12-05,
+  V26-99) và các bảng / hộp của thành
   phố trực tuyến; 023 thêm một nút tròn, một hộp và một bảng theo REQ-4 – REQ-7 (tác động ở §10).
 
 ## 4. User Stories
@@ -282,18 +300,20 @@ hình mới: nút, hộp và bảng nằm trên S26.
 
 ### REQ-4: Missions button and badge — Nút "Nhiệm vụ" và huy hiệu trên S26
 
-<!-- Story: US-1 · Priority: P1 · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-4.2 — bỏ nút trên bản 2D; mới AC-4.6 — S26 không chạy được 3D -->
+<!-- Story: US-1 · Priority: P1 · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-4.2 — bỏ nút trên bản 2D; mới AC-4.6 — S26 không chạy được 3D · Sửa 2026-12-05 (V26-99): AC-4.2 — nền pha sẵn màu, không nhòe; AC-4.6 — chỉ khi khôi phục thất bại; mới AC-4.7 — ngữ cảnh 3D trở lại, AC-4.8 — thử lại phần 3D -->
 
 - AC-4.1: WHILE S26 đang mở THE SYSTEM SHALL hiển thị nút tròn "Nhiệm vụ" — đường kính 48 px, biểu tượng danh sách việc, tên đọc được theo AC-4.3, chú thích "Nhiệm vụ" khi di chuột qua hoặc khi có tiêu điểm — ở cạnh phải của bản đồ ngay dưới số dư xu và nút "Lịch sử xu" (019 AC-6.1), không che và không bị che bởi các nút tròn của 019 (AC-14.1), nút "Đang online: {n}", các nút tròn chat hay bảng nào của module 020.
-- AC-4.2: THE SYSTEM SHALL vẽ nút "Nhiệm vụ" trên bản đồ 3D của S26 theo kiểu giọt nước trong suốt của 019 REQ-16 (AC-16.1 – AC-16.4 áp dụng như cho bốn nút tròn của 019) (Sửa 2026-12-04, V26-96: phần bản 2D bỏ — trước đó: và trên bản 2D của S26 (019 AC-11.3) một nút "Nhiệm vụ" nền đục cạnh số dư với cùng huy hiệu và chức năng).
+- AC-4.2: THE SYSTEM SHALL vẽ nút "Nhiệm vụ" trên bản đồ 3D của S26 theo kiểu giọt nước trong suốt của 019 REQ-16 (AC-16.1 – AC-16.4 áp dụng như cho bốn nút tròn của 019) — nền bán trong suốt pha sẵn màu, độ đục tổng ≤ 70 % ở mọi điểm, không làm nhòe phần bản đồ phía sau (Sửa 2026-12-05, V26-99; trước đó: giọt nước có độ nhòe) (Sửa 2026-12-04, V26-96: phần bản 2D bỏ — trước đó: và trên bản 2D của S26 (019 AC-11.3) một nút "Nhiệm vụ" nền đục cạnh số dư với cùng huy hiệu và chức năng).
 - AC-4.3: THE SYSTEM SHALL hiển thị trên nút "Nhiệm vụ" con số {k} (1 – 4) khi có {k} phần thưởng chờ nhận (nhiệm vụ "Hoàn thành" chưa nhận, cộng thưởng hoàn thành cả 3 khi đã nhận được — REQ-9), một chấm nhỏ không có số khi không có phần thưởng chờ nhận mà còn nhiệm vụ "Đang làm", và không có huy hiệu khi đã nhận hết, với tên đọc được tương ứng "Nhiệm vụ, {k} phần thưởng chờ nhận", "Nhiệm vụ, còn {u} nhiệm vụ đang làm" hoặc "Nhiệm vụ, đã nhận hết phần thưởng hôm nay".
 - AC-4.4: WHEN tiến độ hay trạng thái nhiệm vụ của HV thay đổi THE SYSTEM SHALL cập nhật huy hiệu trên S26 đang mở trong vòng 3 giây, và hiển thị huy hiệu mới ngay khi S26 hiển thị khi HV quay lại S26 từ màn hình khác.
 - AC-4.5: IF không tải được nhiệm vụ của ngày THEN THE SYSTEM SHALL không hiển thị huy hiệu, hiển thị trong bảng "Nhiệm vụ hằng ngày" (khi HV chọn "Nhiệm vụ") dòng "Không tải được nhiệm vụ. Vui lòng thử lại." kèm nút "Thử lại" thay cho nhiệm vụ, tiến độ hay số 0, và vẫn cho dùng mọi chức năng khác của S26.
-- AC-4.6: IF S26 không hiển thị được bản đồ 3D mà chỉ hiện màn hình "Không tải được hình 3D" của 019 (V26-96) THEN THE SYSTEM SHALL không hiển thị nút "Nhiệm vụ", hộp "Nhiệm vụ hôm nay" hay bảng "Nhiệm vụ hằng ngày" trên S26, không coi hộp là đã đóng hay bảng là đã mở trong ngày (AC-5.1, AC-5.4), vẫn tính tiến độ từ hoạt động ghi nhận ở các màn hình khác, và hiển thị nút, huy hiệu và hộp như thường ở lần S26 kế tiếp hiển thị được bản đồ 3D (mới 2026-12-04, V26-96).
+- AC-4.6: IF S26 không hiển thị được bản đồ 3D mà chỉ hiện màn hình "Không tải được hình 3D" của 019 (V26-96) — từ V26-99 chỉ khi khôi phục thất bại: thiết bị không có 3D, phần 3D vẫn không tải được sau các lần thử lại và lần tải lại trang, lỗi khi dựng, hay ngữ cảnh 3D đã mất không trở lại trong 3 giây (019 AC-11.7) — THEN THE SYSTEM SHALL không hiển thị nút "Nhiệm vụ", hộp "Nhiệm vụ hôm nay" hay bảng "Nhiệm vụ hằng ngày" trên S26, không coi hộp là đã đóng hay bảng là đã mở trong ngày (AC-5.1, AC-5.4), vẫn tính tiến độ từ hoạt động ghi nhận ở các màn hình khác, và hiển thị nút, huy hiệu và hộp như thường ở lần S26 kế tiếp hiển thị được bản đồ 3D (mới 2026-12-04, V26-96; Sửa 2026-12-05, V26-99: chỉ khi khôi phục thất bại).
+- AC-4.7: WHILE S26 chờ ngữ cảnh 3D đã mất của bản đồ trở lại (019 AC-11.10 — tối đa 3 giây, dòng "Đang tải lại hình…" từ giây thứ 1) THE SYSTEM SHALL giữ nút "Nhiệm vụ" và huy hiệu ở cùng chỗ, giữ mở hộp "Nhiệm vụ hôm nay" hay bảng "Nhiệm vụ hằng ngày" đang mở với cùng nội dung và tiêu điểm, không hiển thị lại hộp đã đóng, và khi ngữ cảnh trở lại trong 3 giây đó thì tiếp tục như chưa có gì xảy ra — việc đi bộ của "Đi tới" đang chạy tiếp tục tới đúng điểm đích (AC-13.1, AC-13.2), mọi nút của module vẫn dùng được, không tải lại trang và không mất tiến độ hay phần thưởng nào (mới 2026-12-05, V26-99).
+- AC-4.8: WHILE phần 3D của bản đồ S26 đang được thử tải lại sau lỗi tải (019 AC-11.11 — sau 0,5 giây rồi 1,5 giây; tệp cũ sau một bản phát hành mới → tải lại trang đúng một lần) THE SYSTEM SHALL không hiển thị hộp "Nhiệm vụ hôm nay" hay bảng "Nhiệm vụ hằng ngày" phía trên màn hình đang tải, không coi hộp là đã đóng hay bảng là đã mở trong ngày, và khi bản đồ hiển thị sau một lần thử lại hay lần tải lại trang đó thì hiển thị nút, huy hiệu và hộp như một lần mở S26 thường (AC-4.1, AC-4.3, AC-5.1) (mới 2026-12-05, V26-99).
 
 ### REQ-5: Daily box — Hộp "Nhiệm vụ hôm nay"
 
-<!-- Story: US-1, US-11 · Priority: P1 · Screens: S26 · Sửa 2026-12-03 (V26-89, V26-95): AC-5.1 — thứ tự và nhãn nhóm; mới AC-5.7 — kiểu bảng chat · Sửa 2026-12-04 (V26-96): AC-5.7 — bỏ "trên bản 2D" -->
+<!-- Story: US-1, US-11 · Priority: P1 · Screens: S26 · Sửa 2026-12-03 (V26-89, V26-95): AC-5.1 — thứ tự và nhãn nhóm; mới AC-5.7 — kiểu bảng chat · Sửa 2026-12-04 (V26-96): AC-5.7 — bỏ "trên bản 2D" · Sửa 2026-12-05 (V26-99): AC-5.7 — nền pha sẵn màu, không nhòe -->
 
 - AC-5.1: WHEN HV mở S26 lần đầu trong một ngày theo giờ Việt Nam (kể cả khi quay lại S26 từ màn hình khác) mà trong ngày đó chưa đóng hộp "Nhiệm vụ hôm nay" và chưa mở bảng "Nhiệm vụ hằng ngày" trên thiết bị nào THE SYSTEM SHALL hiển thị hộp "Nhiệm vụ hôm nay" gồm dòng "Hôm nay · {dd/MM/yyyy}", dòng "Hoàn thành nhiệm vụ để nhận xu. Nhớ nhận thưởng trước 00:00 — phần thưởng chưa nhận sẽ mất khi sang ngày mới.", 3 nhiệm vụ của ngày theo thứ tự "Chủ đề", "Hoạt động", "Trò chơi" (mỗi nhiệm vụ có ô biểu tượng của nhóm, nhãn nhóm, tên, "+{x} xu" và "{a}/{b}", "Hoàn thành" hoặc "Đã nhận"), dòng "Hoàn thành cả 3 nhiệm vụ: +50 xu" và hai nút "Xem nhiệm vụ", "Để sau" (Sửa 2026-12-03, V26-89; trước đó: thứ tự và nhãn "Dễ", "Vừa", "Khó").
 - AC-5.2: WHEN HV chọn "Xem nhiệm vụ" trong hộp "Nhiệm vụ hôm nay" THE SYSTEM SHALL đóng hộp và mở bảng "Nhiệm vụ hằng ngày" (REQ-6).
@@ -301,7 +321,7 @@ hình mới: nút, hộp và bảng nằm trên S26.
 - AC-5.4: WHEN hộp "Nhiệm vụ hôm nay" được đóng bằng bất kỳ cách nào THE SYSTEM SHALL ghi nhận việc đó cho tài khoản HV trong ngày đó và không tự hiển thị lại hộp trong ngày đó trên bất kỳ thiết bị nào.
 - AC-5.5: WHILE trên S26 đang mở hoặc đang chờ hiển thị một hộp khác — hộp "Quy tắc trò chuyện" (020 AC-8.1), hộp lời mời trò chuyện của module 020 hay "Lịch sử xu" — THE SYSTEM SHALL không hiển thị hộp "Nhiệm vụ hôm nay" cùng lúc mà hiển thị nó ngay sau khi hộp kia đóng nếu HV vẫn ở S26, trong đó hộp "Quy tắc trò chuyện" luôn hiển thị trước hộp "Nhiệm vụ hôm nay".
 - AC-5.6: IF nhiệm vụ của ngày chưa tải được khi S26 mở THEN THE SYSTEM SHALL hiển thị hộp "Nhiệm vụ hôm nay" ngay khi tải được trong lần mở S26 đó (không hiển thị nếu HV đã rời S26), và không bao giờ hiển thị hộp trống hay hộp có số 0 thay cho phần chưa tải được.
-- AC-5.7: THE SYSTEM SHALL vẽ hộp "Nhiệm vụ hôm nay" cùng kiểu với bảng "Nhiệm vụ hằng ngày" — khung tối mờ theo AC-7.1 (trên bản đồ 3D của S26 độ đục 65 – 75 % với độ nhòe nhẹ 2 – 6 px, khi thiết bị yêu cầu giảm độ trong suốt, tăng tương phản hay bật tương phản cao thì độ đục ≥ 95 % — "trên bản 2D" bỏ 2026-12-04, V26-96), các dòng nhiệm vụ trong một khối bo tròn có ô biểu tượng 44 × 44 px của nhóm và đường phân cách mảnh theo AC-7.5, nút "Xem nhiệm vụ" nền xanh lá sáng và nút "Để sau" nền tối (mới 2026-12-03, V26-89).
+- AC-5.7: THE SYSTEM SHALL vẽ hộp "Nhiệm vụ hôm nay" cùng kiểu với bảng "Nhiệm vụ hằng ngày" — khung tối mờ theo AC-7.1 (trên bản đồ 3D của S26 nền bán trong suốt pha sẵn màu độ đục 65 – 75 %, không làm nhòe phần bản đồ phía sau — Sửa 2026-12-05, V26-99; trước đó: với độ nhòe nhẹ 2 – 6 px —, khi thiết bị yêu cầu giảm độ trong suốt, tăng tương phản hay bật tương phản cao thì độ đục ≥ 95 % — "trên bản 2D" bỏ 2026-12-04, V26-96), các dòng nhiệm vụ trong một khối bo tròn có ô biểu tượng 44 × 44 px của nhóm và đường phân cách mảnh theo AC-7.5, nút "Xem nhiệm vụ" nền xanh lá sáng và nút "Để sau" nền tối (mới 2026-12-03, V26-89).
 
 ### REQ-6: Missions panel content — Nội dung bảng "Nhiệm vụ hằng ngày"
 
@@ -314,9 +334,9 @@ hình mới: nút, hộp và bảng nằm trên S26.
 
 ### REQ-7: Panel placement and coexistence — Vị trí bảng và các bảng khác của S26
 
-<!-- Story: US-1, US-11 · Priority: P1 · Screens: S26 · Sửa 2026-12-03 (V26-89, V26-95): AC-7.1 — khung tối mờ kiểu bảng chat 020; mới AC-7.5 — dòng kiểu menu "Chỉ đường" · Sửa 2026-12-04 (V26-96 và sau QA): AC-7.1 — bỏ "trên bản 2D", 420 px từ 1024 px; AC-7.3 — nút "Nhiệm vụ" chọn được khi danh sách "Người chơi online" mở; AC-7.5 — "Hoàn thành" ≥ 4,5 : 1 -->
+<!-- Story: US-1, US-11 · Priority: P1 · Screens: S26 · Sửa 2026-12-03 (V26-89, V26-95): AC-7.1 — khung tối mờ kiểu bảng chat 020; mới AC-7.5 — dòng kiểu menu "Chỉ đường" · Sửa 2026-12-04 (V26-96 và sau QA): AC-7.1 — bỏ "trên bản 2D", 420 px từ 1024 px; AC-7.3 — nút "Nhiệm vụ" chọn được khi danh sách "Người chơi online" mở; AC-7.5 — "Hoàn thành" ≥ 4,5 : 1 · Sửa 2026-12-05 (V26-99): AC-7.1 — nền pha sẵn màu, không nhòe -->
 
-- AC-7.1: THE SYSTEM SHALL hiển thị bảng "Nhiệm vụ hằng ngày" gắn với nút "Nhiệm vụ" theo kiểu bảng chat của 020 (V26-51, V26-52) — một khung tối mờ bo tròn, trên bản đồ 3D của S26 độ đục 65 – 75 % với độ nhòe nhẹ 2 – 6 px để bản đồ phía sau vẫn nhận ra được, khi thiết bị yêu cầu giảm độ trong suốt, tăng tương phản hay bật tương phản cao thì độ đục ≥ 95 % (Sửa 2026-12-03, V26-89; trước đó: nền đục ≥ 95 % mọi lúc; "trên bản 2D" bỏ 2026-12-04, V26-96) —, rộng 360 – 420 px khi cửa sổ rộng hơn 430 px — đúng 420 px (± 1 px) khi cửa sổ rộng từ 1024 px (Sửa 2026-12-04, sau QA TC-087) — hoặc trải chiều ngang cửa sổ trừ lề 8 px mỗi bên khi cửa sổ từ 430 px trở xuống, không cao quá phần bản đồ trừ 16 px ở cạnh trên và cạnh dưới, với nội dung cuộn bên trong bảng khi không đủ chỗ.
+- AC-7.1: THE SYSTEM SHALL hiển thị bảng "Nhiệm vụ hằng ngày" gắn với nút "Nhiệm vụ" theo kiểu bảng chat của 020 (V26-51, V26-52) — một khung tối mờ bo tròn, trên bản đồ 3D của S26 nền bán trong suốt pha sẵn màu độ đục 65 – 75 %, không làm nhòe phần bản đồ phía sau, để bản đồ phía sau vẫn nhận ra được, chữ vẫn đạt tương phản của AC-7.5 và NFR-7 (Sửa 2026-12-05, V26-99; trước đó: với độ nhòe nhẹ 2 – 6 px), khi thiết bị yêu cầu giảm độ trong suốt, tăng tương phản hay bật tương phản cao thì độ đục ≥ 95 % (Sửa 2026-12-03, V26-89; trước đó: nền đục ≥ 95 % mọi lúc; "trên bản 2D" bỏ 2026-12-04, V26-96) —, rộng 360 – 420 px khi cửa sổ rộng hơn 430 px — đúng 420 px (± 1 px) khi cửa sổ rộng từ 1024 px (Sửa 2026-12-04, sau QA TC-087) — hoặc trải chiều ngang cửa sổ trừ lề 8 px mỗi bên khi cửa sổ từ 430 px trở xuống, không cao quá phần bản đồ trừ 16 px ở cạnh trên và cạnh dưới, với nội dung cuộn bên trong bảng khi không đủ chỗ.
 - AC-7.2: WHEN HV chọn "Đóng", nhấn Esc hoặc chạm / nhấp ra ngoài bảng "Nhiệm vụ hằng ngày" THE SYSTEM SHALL đóng bảng, và khi chỗ chạm / nhấp là bản đồ thì lần chạm đó không đặt đích cho nhân vật và không chọn công trình nào (như 019 AC-14.5).
 - AC-7.3: WHEN bảng "Nhiệm vụ hằng ngày" mở THE SYSTEM SHALL đóng menu "Chỉ đường" (019) và danh sách "Người chơi online" (020) nếu đang mở, và thu gọn bảng chat đang mở của module 020 như khi HV chọn "Thu gọn" — trong lúc danh sách "Người chơi online" đang mở, nút "Nhiệm vụ" vẫn nhìn thấy được ở cùng chỗ và chọn được bằng chạm, chuột hay bàn phím, không bị lớp phủ của danh sách che (Sửa 2026-12-04, sau QA TC-040).
 - AC-7.4: WHEN menu "Chỉ đường", "Lịch sử xu", danh sách "Người chơi online" hay một bảng chat của module 020 mở trong khi bảng "Nhiệm vụ hằng ngày" đang mở THE SYSTEM SHALL đóng bảng "Nhiệm vụ hằng ngày", sao cho bảng này không bao giờ mở cùng lúc với một trong số đó.
@@ -370,12 +390,12 @@ hình mới: nút, hộp và bảng nằm trên S26.
 
 ### REQ-13: Go to the mission place — "Đi tới"
 
-<!-- Story: US-7, US-8 · Priority: P2 · Screens: S26 · Sửa 2026-11-29 (V26-59, V26-61): AC-13.1, AC-13.5 — điểm đích của #7, #11 là công trình của chủ đề đã cố định · Sửa 2026-11-30 (V26-64): AC-13.1, AC-13.5 — chủ đề 8 "Ga tàu", chủ đề 9 "Sân bay" · Sửa 2026-12-03 (V26-89): AC-13.1, AC-13.2, AC-13.5, AC-13.6 — #12, Chùa, Cửa hàng số may mắn; cầu gỗ / chòi chỉ còn là nhiệm vụ đã giao · Sửa 2026-12-04 (V26-96): AC-13.5, AC-13.6 — bản 2D bỏ, chỉ còn "Đi tới" trên bản đồ 3D -->
+<!-- Story: US-7, US-8 · Priority: P2 · Screens: S26 · Sửa 2026-11-29 (V26-59, V26-61): AC-13.1, AC-13.5 — điểm đích của #7, #11 là công trình của chủ đề đã cố định · Sửa 2026-11-30 (V26-64): AC-13.1, AC-13.5 — chủ đề 8 "Ga tàu", chủ đề 9 "Sân bay" · Sửa 2026-12-03 (V26-89): AC-13.1, AC-13.2, AC-13.5, AC-13.6 — #12, Chùa, Cửa hàng số may mắn; cầu gỗ / chòi chỉ còn là nhiệm vụ đã giao · Sửa 2026-12-04 (V26-96): AC-13.5, AC-13.6 — bản 2D bỏ, chỉ còn "Đi tới" trên bản đồ 3D · Sửa 2026-12-05 (V26-99): AC-13.4 — chỉ giảm chuyển động, máy chậm vẫn đi bộ -->
 
 - AC-13.1: WHEN HV chọn "Đi tới" của một nhiệm vụ "Đang làm" trên bản 3D của S26 THE SYSTEM SHALL đóng bảng, bỏ hành động công trình đang chờ (nếu có), đặt dấu đích tại điểm đích ở cột "Đi tới" của bảng "Kho nhiệm vụ" (§7) — với #12 (và #7, #11 đã giao trước V26-89) là điểm trước cửa công trình của chủ đề đã cố định lúc chọn: công trình của chủ đề 1 – 7 trên Phố giao tiếp, "Ga tàu" với chủ đề 8 và "Sân bay" với chủ đề 9 (Sửa 2026-11-30, V26-64; trước đó: "Sân bay" với chủ đề 8); với "Cầu nguyện và cúng dường ở Chùa" và "Cầu nguyện ở Chùa" là cửa "Chùa" (024), với "Mua số may mắn" là cửa "Cửa hàng số may mắn" (021) (Sửa 2026-12-03, V26-89) — và cho nhân vật của HV đi bộ tới đó theo 019 REQ-15 với góc nhìn đi theo nhân vật (019 AC-15.2), làm nổi bật công trình trong lúc đi khi điểm đích là cửa một công trình.
 - AC-13.2: WHEN nhân vật tới điểm đích của "Đi tới" THE SYSTEM SHALL dừng nhân vật, bỏ dấu đích, quay nhân vật về phía cửa khi điểm đích là cửa một công trình, và không thực hiện hành động của công trình nào — không màn hình đang tải, không mở S24, S27, S28, S29, S31 hay S32 (như 019 AC-15.3; S28, S32: Sửa 2026-12-03, V26-89).
 - AC-13.3: IF nhân vật đã đứng tại điểm đích khi HV chọn "Đi tới" THEN THE SYSTEM SHALL đóng bảng mà không đặt dấu đích, không cho nhân vật đi và không thực hiện hành động của công trình nào.
-- AC-13.4: WHEN HV chọn "Đi tới" trong khi thiết bị yêu cầu giảm chuyển động (019 AC-11.5) hoặc S26 đã dừng chuyển động liên tục (019 AC-11.6) THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi điểm đích là cửa một công trình, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào.
+- AC-13.4: WHEN HV chọn "Đi tới" trong khi thiết bị yêu cầu giảm chuyển động (019 AC-11.5) THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi điểm đích là cửa một công trình, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào — còn khi bản đồ chạy chậm (019 AC-11.6 hạ chất lượng hình) nhân vật vẫn đi bộ tới điểm đích theo AC-13.1 (Sửa 2026-12-05, V26-99; trước đó: "hoặc S26 đã dừng chuyển động liên tục (019 AC-11.6)" cũng đặt nhân vật ngay tại đích).
 - AC-13.5: THE SYSTEM SHALL cung cấp "Đi tới" chỉ trên bản đồ 3D của S26, theo AC-13.1 – AC-13.4, và không bao giờ cuộn tới hay đặt tiêu điểm vào một thẻ công trình thay cho việc đi bộ (Sửa 2026-12-04, V26-96: phần bản 2D bỏ — trước đó: WHEN HV chọn "Đi tới" của một nhiệm vụ có điểm đích là một công trình trên bản 2D của S26, đóng bảng, cuộn thẻ của công trình đó — thẻ của chủ đề đã cố định lúc chọn, "Chùa" hay "Cửa hàng số may mắn" — vào trong cửa sổ và đặt tiêu điểm vào thẻ mà không mở nó).
 - AC-13.6: THE SYSTEM SHALL ghi nhận việc HV tới cầu gỗ hay chòi nghỉ mát (nhiệm vụ "Dạo qua cầu gỗ", "Nghỉ chân ở chòi nghỉ mát" đã giao trước V26-89 — AC-3.7, §7 #1, #2) chỉ khi nhân vật của HV tới nơi đó trên bản đồ 3D của S26 — kể cả khi được đặt ngay tại đích theo AC-13.4 —, không bao giờ ngay khi HV chọn "Đi tới" (Sửa 2026-12-04, V26-96: phần bản 2D bỏ — trước đó: trên bản 2D, "Đi tới" của hai nhiệm vụ này đóng bảng, ghi nhận ngay việc HV tới nơi và hiển thị "Bạn đã tới {tên địa điểm}.").
 
@@ -412,6 +432,7 @@ hình mới: nút, hộp và bảng nằm trên S26.
 - NFR-8: Usability: dùng được ở chiều rộng 360 – 430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360 – 1920 px; mọi nút của module ("Nhiệm vụ", "Đi tới", "Nhận thưởng", "Đóng", "Xem nhiệm vụ", "Để sau", "Thử lại") có vùng chạm ≥ 44 × 44 px; ở 390 × 844 và từ 1024 × 768 bảng hiển thị đủ 3 dòng nhiệm vụ, dòng thưởng và dòng "Làm mới sau …" không cần cuộn; 0 tên hay mô tả nhiệm vụ bị cắt ở 360 – 1920 px; nút "Nhiệm vụ" không chồng lên nút, bảng hay chữ nào khác của S26 (019, 020) ở mọi cửa sổ 360 × 640 – 1920 × 1080.
 - NFR-9: Privacy: 0 trường nhiệm vụ, tiến độ, trạng thái, thông báo hay phần thưởng nhiệm vụ của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S23 – S32, T01, T04, T11, T15, T23 – T28 với ít nhất 2 HV có nhiệm vụ ở ít nhất 2 workspace (từ V26-89 thêm T29 của 024), trong đó 2 HV cùng ở thành phố trực tuyến (020); 100% yêu cầu của GV tới dữ liệu nhiệm vụ nhận câu trả lời như A05.
 - NFR-10: Observability: 100% lần chọn nhiệm vụ (3 nhiệm vụ, chủ đề đã cố định của #12 và số chủ đề đã chọn trong vòng hiện tại — V26-89 —, nội dung đã cố định của #7 / #11 đã giao trước đó — chủ đề, dạng, tình huống —, nhiệm vụ bị loại vì điều kiện — trò chạy, AI là triệu phú, số may mắn), nhiệm vụ hoàn thành, chặng được tính hay không được tính cho "Hoàn thành chủ đề {X}" (đã tính trong ngày, lần đi của ngày trước), lần nhận thưởng (số xu), lần nhận thưởng bị từ chối (kèm lý do), phần thưởng hết hạn lúc 00:00 (số lượng mỗi HV-ngày) và xóa dữ liệu khi HV bị xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, ngày nhiệm vụ, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên hay email, truy vết được trong ≥ 90 ngày; mọi chỉ số của §2 tính được từ nhật ký này.
+- NFR-11: Performance: (mới 2026-12-05, V26-99 — ngân sách của `docs/perf/2026-12-04-giai-tri-performance-plan.md` §1, đo bằng `node .sdd/scripts/sdd.mjs run perf` trên S26, phần tương tác có mở / đóng bảng "Nhiệm vụ hằng ngày") trên điện thoại tầm trung (hồ sơ `mid`: 390 × 844, tỷ lệ điểm ảnh 3, CPU chậm 4 lần, 4G nhanh) S26 giữ trung bình ≥ 55 khung hình/giây và p5 ≥ 45 trong lúc HV tương tác với bản đồ, nút "Nhiệm vụ", hộp và bảng, 0 khung hình dài hơn 100 ms, không tác vụ nào trên luồng chính dài hơn 200 ms, bản đồ 3D sẵn sàng ≤ 3 giây ở lần mở S26 đầu tiên và quay lại S26 từ S27 / S31 / S32 ≤ 0,5 giây với nút "Nhiệm vụ" hiển thị trong thời gian đó, bộ nhớ tăng ≤ 2 MB sau 3 vòng S26 ↔ S31 / S32 / S27; trên điện thoại yếu (hồ sơ `low`: 360 × 640, tỷ lệ điểm ảnh 2, CPU chậm 6 lần, 4G chậm) trung bình ≥ 30 khung hình/giây, p5 ≥ 25, ≤ 1 khung hình dài hơn 100 ms mỗi phút, tác vụ dài ≤ 300 ms, sẵn sàng ≤ 5 giây, quay lại ≤ 1 giây; ngữ cảnh 3D bị mất được khôi phục ≤ 2 giây với nhiệm vụ giữ nguyên trạng thái (AC-4.7); 0 phần tử của module (nút "Nhiệm vụ", hộp, bảng) làm nhòe phần bản đồ 3D phía sau; mọi chức năng của module có đủ trên mọi hồ sơ (không chức năng nào bị tắt vì máy chậm).
 
 ## 7. Key Entities
 
@@ -624,8 +645,18 @@ hình mới: nút, hộp và bảng nằm trên S26.
 - **(V26-96) 3D không chạy được** (không có WebGL, phần 3D không tải được, cảnh 3D lỗi hay mất ngữ cảnh): S26 chỉ hiện "Không
   tải được hình 3D" và "Về trang chủ" (019) — không nút "Nhiệm vụ", không hộp, không bảng, không "Đi tới"; hộp "Nhiệm vụ hôm
   nay" không bị coi là đã xem; HV vẫn làm được nhiệm vụ ở S31, S32, S28, S25 (nếu các màn đó chạy được 3D) và nhận thưởng ở lần
-  S26 kế tiếp hiển thị được bản đồ trong cùng ngày (AC-4.6). Thiết bị yếu (FPS thấp) vẫn là bản đồ 3D đã dừng chuyển động
-  liên tục — "Đi tới" theo AC-13.4.
+  S26 kế tiếp hiển thị được bản đồ trong cùng ngày (AC-4.6). Từ V26-99 màn hình lỗi chỉ hiện khi khôi phục thất bại (dưới).
+  ~~Thiết bị yếu (FPS thấp) vẫn là bản đồ 3D đã dừng chuyển động liên tục — "Đi tới" theo AC-13.4.~~ (bỏ 2026-12-05, V26-99:
+  thiết bị yếu chỉ bị hạ chất lượng hình, nhân vật vẫn đi bộ.)
+- **(V26-99) Mất ngữ cảnh 3D khi đang dùng nhiệm vụ** (điện thoại chuyển sang ứng dụng khác rồi quay lại, thiếu bộ nhớ đồ
+  họa): bảng đang mở vẫn mở, "Đang tải lại hình…" hiện từ giây thứ 1; ngữ cảnh trở lại trong 3 giây → bản đồ vẽ lại, nhân
+  vật đang "Đi tới" Chùa đi tiếp tới cửa Chùa, "Nhận thưởng" vẫn bấm được (AC-4.7). Không trở lại trong 3 giây → màn hình
+  "Không tải được hình 3D" (019) và AC-4.6 — một hộp "Nhiệm vụ hôm nay" chưa đóng không bị coi là đã xem.
+- **(V26-99) Phần 3D không tải được khi mở S26** (mạng chập chờn, bản phát hành mới): màn hình đang tải "Đang tải Giải
+  trí…" vẫn hiện trong lúc thử lại; không hộp nào hiện trên nó; bản đồ hiện → hộp "Nhiệm vụ hôm nay" hiện như thường
+  (AC-4.8).
+- **(V26-99) Máy chậm:** chất lượng hình hạ dần (019 AC-11.6), mọi chức năng của nhiệm vụ giữ nguyên, "Đi tới" vẫn đi bộ
+  (AC-13.4); khung bảng / hộp không làm nhòe bản đồ phía sau trên mọi máy (AC-5.7, AC-7.1).
 - **(V26-97 Q6) Yêu cầu nhận thưởng tự tạo có trường lạ** (ví dụ `userId` của HV khác, số xu): bị từ chối là dữ liệu không hợp
   lệ, không đổi gì (NFR-6); đường dẫn không tồn tại hay phần thưởng của HV / workspace khác → như A05 (AC-14.3).
 - **Danh sách "Người chơi online" (020) đang mở:** nút "Nhiệm vụ" vẫn chọn được; chọn nó → danh sách đóng, bảng mở (AC-7.3).
@@ -653,6 +684,21 @@ hình mới: nút, hộp và bảng nằm trên S26.
   hình "Không tải được hình 3D"; "Chế độ đơn giản" của trò chạy.
 
 ## 10. Assumptions & Dependencies
+
+**Cập nhật 2026-12-05 (V26-99).** V26-99 (chủ dự án canh, 2026-12-04: «tất cả các hoạt động user tương tác trong map phải
+thật tối ưu và mượt … không bị hạn chế bất kỳ tính năng nào») đã được xây trước khi đổi spec (mã là chuẩn): nút, bảng và hộp
+của 023 dùng nền pha sẵn màu (`--chat-panel` ≈ 70 %, `--chat-panel-solid` 97 %; nút theo giọt nước 019), không còn làm nhòe
+bản đồ; mã của module 023 không cần đổi cho khôi phục ngữ cảnh 3D hay thử lại phần 3D — lớp nhiệm vụ chỉ bị gỡ khi 019 hiện
+màn hình lỗi (AC-4.6), còn trong lúc chờ ngữ cảnh trở lại nó ở nguyên (AC-4.7) và trong lúc thử tải lại nó chờ màn hình đang
+tải đóng (AC-4.8). Phụ thuộc: **019** — AC-11.6 (hạ chất lượng hình thay cho "đứng yên"), AC-11.7, AC-11.10 – AC-11.12 (khôi
+phục, thử lại, ghi nhận lỗi qua `POST /api/client-events`, không PII), AC-16.1 (giọt nước pha sẵn màu); **020** — bảng chat
+cùng nền pha sẵn màu; ADR-0014 (bản đồ S26 được giữ suốt lượt ở khu Giải trí — trang S26 và lớp nhiệm vụ vẫn gắn lại mỗi lần
+quay lại, nên AC-4.4 / AC-5.1 không đổi). Đo hiệu năng: chỉ giả lập (hồ sơ `mid` / `low` của `tests/perf/`, GPU của máy đo),
+chưa có thiết bị thật (giả định V26-99). **Khoảng cách đã biết (đo 2026-12-05, `docs/perf/runs/2026-12-05-1443-mid`,
+`…-1451-low`; ngân sách NFR-11 giữ nguyên làm mục tiêu):** S26 — `mid`: sẵn sàng lần đầu 4,3 s (ngân sách ≤ 3 s), 3 khung
+hình > 100 ms (0), tác vụ dài nhất 0,25 s (≤ 0,2 s), bộ nhớ +4,6 MB sau 3 vòng (≤ 2 MB); FPS 58,5 / p5 59,5, quay lại 0,26 s
+và khôi phục ngữ cảnh đạt. `low`: sẵn sàng 9,1 s (≤ 5 s), 6 khung hình > 100 ms (≤ 1 / phút), tác vụ dài nhất 0,44 s
+(≤ 0,3 s); FPS 52,1 / p5 29,9, quay lại 0,46 s đạt. Giả định ở §12 Session 2026-12-05 (V26-99).
 
 **Cập nhật 2026-12-04 (V26-96, V26-97).** V26-96 (chủ dự án canh, 2026-12-04) đã được xây trước khi đổi spec: các màn Giải trí
 không còn bản 2D; khi 3D không chạy được, S26 hiện skeleton, "Không tải được hình 3D" và "Về trang chủ" (S01), không thử lại —
@@ -754,6 +800,11 @@ Giả định và lưu ý cho kế hoạch:
   trong ≤ 3 giây (NFR-2) thuộc kế hoạch; S26 đã có kết nối thời gian thực của 020 (ADR-0013).
 
 ## 11. Open Questions
+
+**V26-99 (2026-12-05):** không còn câu hỏi mở chặn việc lập kế hoạch. Chủ dự án nên xem khi duyệt lại: (1) các câu hỏi §8 của
+kế hoạch hiệu năng không được trả lời từng câu — ngân sách NFR-11 là đề xuất của kế hoạch, áp dụng làm giả định; (2) bản
+build hiện chưa đạt ngân sách lần mở S26 đầu tiên (4,3 s `mid`, 9,1 s `low`), vài khung hình > 100 ms, tác vụ dài 0,25 – 0,44 s
+và bộ nhớ +4,6 MB — giữ làm mục tiêu (§10), không hạ ngân sách; (3) chưa đo trên thiết bị thật.
 
 **V26-96 / V26-97 (2026-12-04):** không còn câu hỏi mở chặn việc lập kế hoạch. Chủ dự án nên xem khi duyệt lại: (1) Q6 là
 giả định theo đề xuất của kế hoạch sửa QA (trường lạ → dữ liệu không hợp lệ), chủ dự án chưa được hỏi trực tiếp; (2) AC-13.5,
@@ -948,3 +999,23 @@ Giả định của product-analyst (headless — chủ dự án có thể sửa
 - Q: Tiêu điểm sau "Nhận thưởng"? → A: Nút "Đi tới" / "Nhận thưởng" đầu tiên đứng sau nó, hoặc tiêu đề khi không còn nút nào; tiêu điểm không rời bảng (AC-15.6) (source: assumption — product-analyst — hành vi đã sửa sau QA TC-075; AC-15.2 đòi giữ tiêu điểm trong bảng)
 - Q: Tương phản của nhãn "Hoàn thành"? → A: ≥ 4,5 : 1 trên khung cả khi bản đồ phía sau toàn trắng hay toàn đen (AC-7.5, NFR-7) (source: assumption — product-analyst — hành vi đã sửa sau QA TC-086, TC-112; NFR-7 đã đòi)
 - Q: Kích thước bảng? → A: 420 px (± 1 px) khi cửa sổ từ 1024 px; ở 390 × 844 và 1024 × 768 thấy đủ 3 dòng, dòng thưởng và "Làm mới sau …" không cuộn (AC-7.1, NFR-8) (source: assumption — product-analyst — hành vi đã sửa sau QA TC-087; giữ khoảng 360 – 420 px của AC-7.1)
+
+### Session 2026-12-05 (V26-99)
+
+Bối cảnh: ngày 2026-12-04 chủ dự án (canh) quyết định V26-99, nguyên văn: «tôi muốn bạn plan để tối ưu code và performance
+của tab giải trí, bao gồm render map, trò chơi 3D, luyện nói 3D… tất cả các hoạt động user tương tác trong map phải thật tối ưu
+và mượt => không xảy ra giựt lag và lỗi giữa chừng, bao gồm trên web và thiết bị di động; đặc biệt tôi muốn học viên truy cập
+bằng điện thoại phải thật mượt mà và không bị hạn chế bất kỳ tính năng nào của hệ thống trong phần trò chơi» → kế hoạch
+`docs/perf/2026-12-04-giai-tri-performance-plan.md` → «Ok bắt đầu làm đi». Các câu hỏi §8 của kế hoạch không được trả lời từng
+câu; đề xuất của kế hoạch được áp dụng. Đã xây trước khi đổi spec; phiên chạy headless, hành vi lấy theo mã (mã là chuẩn).
+
+Giả định của product-analyst (headless — chủ dự án có thể sửa khi duyệt lại):
+
+- Q: Khung bảng / hộp và nút "Nhiệm vụ" khi bỏ độ nhòe? → A: Nền bán trong suốt pha sẵn màu trong cùng khoảng độ đục — bảng / hộp 65 – 75 % (mã: ≈ 70 %), nút ≤ 70 % như giọt nước 019 —, không làm nhòe bản đồ phía sau; tương phản chữ ≥ 4,5 : 1 và biểu tượng / viền ≥ 3 : 1 trên nền toàn trắng / toàn đen giữ nguyên; đục ≥ 95 % khi giảm độ trong suốt / tăng tương phản / tương phản cao (AC-4.2, AC-5.7, AC-7.1, AC-15.5, NFR-7) (source: assumption — product-analyst, V26-99 — "pre-tinted translucent fills" của V26-99; mã đang xây)
+- Q: Nhiệm vụ trong lúc chờ ngữ cảnh 3D trở lại? → A: Nút, huy hiệu, hộp / bảng đang mở và tiêu điểm ở nguyên; "Đi tới" đang chạy đi tiếp tới đúng đích khi ngữ cảnh trở lại; không tải lại trang; hộp đã đóng không hiện lại (AC-4.7 mới) (source: assumption — product-analyst, V26-99 — 019 AC-11.10 giữ trạng thái cảnh; lớp nhiệm vụ không bị gỡ trong lúc chờ)
+- Q: Nhiệm vụ khi phần 3D được thử tải lại? → A: Không hộp / bảng nào trên màn hình đang tải; hộp không bị coi là đã xem; bản đồ hiện → như một lần mở S26 thường (AC-4.8 mới) (source: assumption — product-analyst, V26-99 — hộp chỉ hiện khi S26 sẵn sàng, như mã)
+- Q: AC-4.6 còn đúng? → A: Còn, nhưng chỉ khi khôi phục thất bại (không có 3D, thử lại và tải lại trang vẫn lỗi, lỗi khi dựng, ngữ cảnh không trở lại trong 3 giây — 019 AC-11.7); không đánh số lại (AC-4.6) (source: assumption — product-analyst, V26-99)
+- Q: "Đi tới" trên máy chậm? → A: Luôn đi bộ — chế độ "đứng yên" của 019 AC-11.6 đã thay bằng hạ chất lượng hình; chỉ giảm chuyển động (lựa chọn của người dùng) đặt nhân vật ngay tại đích (AC-13.4) (source: assumption — product-analyst, V26-99 — "không cắt tính năng trên máy chậm")
+- Q: Ngân sách hiệu năng của 023? → A: NFR-11 mới — ngân sách V26-99 của S26 (kế hoạch §1: `mid` ≥ 55 / p5 ≥ 45 khung hình/giây, 0 khung > 100 ms, tác vụ ≤ 200 ms, sẵn sàng ≤ 3 s, quay lại ≤ 0,5 s, bộ nhớ ≤ 2 MB; `low` ≥ 30 / p5 ≥ 25, ≤ 1 khung > 100 ms / phút, tác vụ ≤ 300 ms, sẵn sàng ≤ 5 s, quay lại ≤ 1 s; khôi phục ngữ cảnh ≤ 2 s), đo bằng `sdd run perf` trên S26 có mở bảng; NFR-1 (chi phí riêng của nhiệm vụ) giữ nguyên (NFR-11, NFR-1) (source: assumption — product-analyst, V26-99 — ngân sách là đề xuất của kế hoạch, chủ dự án chưa xác nhận từng con số)
+- Q: Bản build chưa đạt một số ngân sách? → A: Giữ ngân sách làm mục tiêu, ghi số đo 2026-12-05 ở §10 như khoảng cách đã biết (S26 `mid` sẵn sàng 4,3 s, 3 khung > 100 ms, tác vụ 0,25 s, bộ nhớ +4,6 MB; `low` 9,1 s, 6 khung, 0,44 s) — không hạ ngân sách (NFR-11, §10) (source: assumption — product-analyst, V26-99 — theo chỉ dẫn của V26-99)
+- Q: Đo trên thiết bị nào? → A: Chỉ giả lập (hồ sơ `mid` / `low` của `tests/perf/`, GPU của máy đo); chưa có thiết bị thật (NFR-11) (source: assumption — product-analyst, V26-99 — đúng ghi chú của V26-99 trong decisions.md)

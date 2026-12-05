@@ -5,10 +5,10 @@ title: Thành phố trực tuyến — người chơi online và trò chuyện
 status: implementing
 branch: feat/020-online-city-chat
 created: 2026-11-05
-updated: 2026-12-04
+updated: 2026-12-05
 approved_by: canh
-approved_at: 2026-12-04
-reopened_reason: V26-96 bỏ 2D + V26-97 quyết định QA
+approved_at: 2026-12-05
+reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
 ---
 
 # Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
@@ -33,6 +33,25 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
+> **Cập nhật 2026-12-05 (V26-99 — hiệu năng khu Giải trí, theo chủ dự án, cùng lần sửa 017 – 024; mã đi trước, spec ghi
+> lại):** (1) **Không nhòe trên canvas 3D đang chạy:** bảng chat, menu "Tùy chọn", danh sách "Người chơi online", thẻ
+> người chơi, hộp lời mời và dòng đang chờ giữ **khoảng 70 % (65 – 75 %)** nhưng là **nền tối pha sẵn, không làm nhòe**
+> bản đồ phía sau (thay "nhòe nhẹ 2 – 6 px" của V26-52); nút tròn chat, nút "Trò chuyện" nổi và bong bóng lời nói là giọt
+> nước sáng **pha sẵn, không nhòe**, vẫn độ đục tổng ≤ 70 %; quy tắc tương phản (AC-12.2) và chế độ đục ≥ 95 % khi giảm
+> độ trong suốt (AC-12.3) giữ nguyên (sửa AC-12.1, AC-12.5). (2) **Mất hình 3D tự phục hồi:** ngữ cảnh 3D bị mất được chờ
+> tối đa 3 giây ("Đang tải lại hình…" sau 1 giây, của 019) — trong lúc đó **HV vẫn ở trong thành phố**, khôi phục được
+> thì cảnh tiếp tục với nguyên trạng thái của thành phố; phần 3D tải lỗi được thử lại; màn hình lỗi "Không tải được hình
+> 3D" chỉ hiện khi phục hồi thất bại (sửa AC-1.10, thêm AC-1.12). (3) **Thiết bị chậm không mất tính năng:** chế độ
+> "đứng yên" khi chậm của 019 được thay bằng chất lượng hình thích ứng — nhân vật của HV khác luôn đi từ từ (sửa AC-2.5).
+> (4) **Kết nối lại bền hơn:** thử lại giãn dần có ngẫu nhiên 1 → 2 → 3 giây, không quá 4 giây giữa hai lần (AC-9.2 giữ);
+> trình duyệt báo mất mạng → dải thông báo ngay, không thử cho tới khi có mạng; trang bị ẩn / đóng băng hiện lại → kết
+> nối lại ngay; mỗi trang một kết nối; trang ẩn vẫn ở trong thành phố khi kết nối còn (thêm AC-9.7 – AC-9.10). (5) **Hệ
+> thống gộp lệnh đi** của mỗi HV (≤ 5 lần / giây, đích sau cùng thắng, không báo gì) (thêm AC-2.6); cập nhật người chơi
+> khác theo từng người — không đổi gì nhìn thấy được. (6) **Hiệu năng:** NFR-3 viết lại theo ngân sách V26-99 (điện thoại
+> tầm trung ≥ 55 / p5 ≥ 45 khung hình/giây, yếu ≥ 30 / ≥ 25; không khung > 100 ms, tác vụ dài ≤ 200 ms), NFR-10 mới (mở
+> S26, quay lại S26, phục hồi 3D) — đo bằng `node .sdd/scripts/sdd.mjs run perf`; phần chưa đạt ghi ở §12 là khoảng cách
+> đã biết, không hạ ngân sách. Không đánh số lại; không AC nào bị bỏ. §12 Session 2026-12-05 (V26-99).
+>
 > **Cập nhật 2026-12-04 (V26-96 + V26-97 — theo chủ dự án, cùng lần sửa 017 – 024):** (1) **V26-96 — không còn bản 2D:**
 > thành phố trực tuyến **chỉ có trên bản đồ 3D của S26**. Khi 3D của S26 không chạy được (không có WebGL, phần 3D không
 > tải được, cảnh 3D gặp lỗi), S26 hiện màn hình lỗi của 019 ("Không tải được hình 3D" + "Về trang chủ") và **HV không ở
@@ -49,7 +68,7 @@ Machine-checked format (sdd check):
 > cho rõ (NFR-9). Không đánh số lại; AC bỏ giữ số, ghi "(bỏ 2026-12-04, V26-96)". §12 Session 2026-12-04 (V26-96, V26-97).
 >
 > **Cập nhật 2026-11-06 (V26-52 — theo chủ dự án: "background trong suốt hơn , giảm độ mờ để thấy được UI map phía sau";
-> chỉ 020, 019 không đổi):** các khung chat tối của V26-51 — bảng chat (thanh thẻ, menu "Tùy chọn"), danh sách "Người
+> chỉ 020, 019 không đổi):** *(lớp nhòe 2 – 6 px được bỏ ở V26-99 ở trên — nền pha sẵn, cùng độ đục)* các khung chat tối của V26-51 — bảng chat (thanh thẻ, menu "Tùy chọn"), danh sách "Người
 > chơi online", thẻ người chơi, hộp lời mời, dòng đang chờ — **trong hơn và nhòe nhẹ**: độ đục **65 – 75 %** (chủ dự án
 > chọn khoảng 70 %) thay 80 – 90 %, bán kính nhòe **2 – 6 px** (khoảng 4 px), để nhà, đường phố, tên lơ lửng và nhân vật
 > chibi phía sau **vẫn nhận ra được** qua khung (thay "bản đồ chỉ còn thấy mờ qua khung"); menu "Tùy chọn" dùng cùng nền
@@ -124,8 +143,8 @@ trên cùng lộ trình, và nút **"Đang online: {n}"** mở danh sách ngư�
 — tin nhắn hiện trong bảng và thành bong bóng lời nói trên đầu người gửi, chỉ hai người thấy, **không lưu lại** sau khi
 kết thúc. Bảng **"Kênh chung"** là kênh chat của cả thành phố, giữ tin nhắn **24 giờ** (vào thành phố thấy tối đa 50 tin
 gần nhất). Từ V26-49 chat chỉ mở khi HV chọn **nút tròn chat** ở góc dưới bên trái bản đồ; từ V26-51 chat là **một
-bảng tối như khói** theo hình mẫu của chủ dự án (từ V26-52 trong hơn — khoảng 70 %, nhòe nhẹ — để vẫn thấy bản đồ
-phía sau) — thanh thẻ "Kênh chung" | "Trò chuyện với {Tên}", tin của người khác
+bảng tối như khói** theo hình mẫu của chủ dự án (từ V26-52 trong hơn — khoảng 70 % — để vẫn thấy bản đồ phía sau; từ
+V26-99 nền pha sẵn, không nhòe) — thanh thẻ "Kênh chung" | "Trò chuyện với {Tên}", tin của người khác
 bên trái có ảnh đại diện chữ cái và tên, tin của mình bên phải trong bong bóng xanh lá —, còn các nút tròn chat, nút
 "Trò chuyện" nổi và bong bóng lời nói trên bản đồ là **giọt nước trong suốt**. An toàn tối thiểu cho học viên: **bộ lọc từ cấm** ("***"), **giới hạn tốc độ gửi**, tin 1 – 200 ký tự,
 **"Quy tắc trò chuyện"** ở lần vào đầu tiên, **"Chặn"** / **"Bỏ chặn"**; HV bị khóa hoặc xóa bị ngắt ngay. "Máy chủ" là
@@ -177,7 +196,7 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
     (V26-49); chọn nút → bảng "Kênh chung" mở, cao gần hết cửa sổ, thấy tối đa 50 tin của 24 giờ qua kèm tên và giờ; gõ
     "Chào mọi người!", Enter → tin hiện ở cuối kênh của mọi người đang online trong ≤ 1 giây; "Thu gọn" → về nút tròn;
     Bảo Long gửi 2 tin → huy hiệu "2" trên nút; tin gửi lúc 08:00 hôm qua không còn sau 08:00 hôm nay. (V26-51) Bảng là
-    một khung tối (V26-52: trong khoảng 70 %, nhòe nhẹ — vẫn nhận ra nhà, phố và nhân vật phía sau), đầu bảng là
+    một khung tối (V26-52: trong khoảng 70 % — vẫn nhận ra nhà, phố và nhân vật phía sau; V26-99: nền pha sẵn, không nhòe), đầu bảng là
     thanh thẻ chỉ có thẻ "Kênh chung" (đang chọn), nút "Tùy chọn" và "Thu gọn"; tin
     của Bảo Long ở bên trái với ảnh đại diện "L", dòng nhỏ "Bảo Long · 20:15" và bong bóng xám đậm chữ trắng; tin "Chào
     mọi người!" của Minh Anh ở bên phải trong bong bóng xanh lá chữ tối, chỉ có giờ phía trên, không có chữ "Bạn"; ô nhập
@@ -209,7 +228,9 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - US-6 (P2): Là HV có mạng chập chờn, tôi muốn thành phố tự kết nối lại và vẫn cho tôi đi lại, vào trò chơi khi mất mạng.
   - Why this priority: mạng di động hay chập chờn; mất kết nối không được làm hỏng bản đồ của 019.
   - Independent test: tắt mạng → "Mất kết nối. Đang kết nối lại…", nhân vật người khác ẩn, "Gửi" tắt, vẫn đi lại được;
-    bật mạng → dải thông báo biến mất, người khác hiện lại, tin "Kênh chung" bị lỡ được bổ sung không trùng.
+    bật mạng → dải thông báo biến mất, người khác hiện lại, tin "Kênh chung" bị lỡ được bổ sung không trùng. (V26-99)
+    Chuyển sang ứng dụng khác 20 giây rồi quay lại → nếu kết nối còn, HV vẫn ở trong thành phố suốt lúc đó; nếu đã mất,
+    thiết bị kết nối lại ngay khi trang hiện lại, không chờ.
 - US-7 (P2): Là HV dùng bàn phím hoặc trình đọc màn hình, tôi muốn dùng đủ "Kênh chung", danh sách người chơi và trò
   chuyện riêng.
   - Why this priority: không loại HV nào (019 REQ-11). Từ V26-96 không còn bản 2D: thiết bị không chạy được 3D thấy màn
@@ -223,7 +244,7 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-1: Presence in the city — Người chơi online trong thành phố (S26)
 
-<!-- Story: US-1 · Priority: P1 (AC-1.7, AC-1.11: P2) · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-1.1 chỉ bản 3D; thêm AC-1.10 (3D không chạy được → màn hình lỗi của 019, không ở trong thành phố) · Sửa 2026-12-04 (sau QA 2026-12-03): AC-1.4 không hiện lại sau khi rời, kể cả khi rời lúc đang kết nối; thêm AC-1.9 (phiên kết thúc → rời ngay), AC-1.11 (tên lơ lửng không che nhau) -->
+<!-- Story: US-1 · Priority: P1 (AC-1.7, AC-1.11: P2) · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-1.1 chỉ bản 3D; thêm AC-1.10 (3D không chạy được → màn hình lỗi của 019, không ở trong thành phố) · Sửa 2026-12-04 (sau QA 2026-12-03): AC-1.4 không hiện lại sau khi rời, kể cả khi rời lúc đang kết nối; thêm AC-1.9 (phiên kết thúc → rời ngay), AC-1.11 (tên lơ lửng không che nhau) · Sửa 2026-12-05 (V26-99): AC-1.10 màn hình lỗi chỉ khi phục hồi 3D thất bại; thêm AC-1.12 (đang chờ khôi phục ngữ cảnh 3D → vẫn ở trong thành phố, cảnh tiếp tục với nguyên trạng thái) -->
 
 - AC-1.1: WHILE HV đang mở S26 "Giải trí", bản đồ 3D của S26 đang hiển thị (019) và thiết bị có kết nối tới thành phố trực tuyến THE SYSTEM SHALL coi HV đó là đang ở trong thành phố của workspace của HV (sửa 2026-12-04, V26-96: chỉ bản đồ 3D; trước đó: bản 3D hoặc bản 2D).
 - AC-1.2: WHILE một HV khác của cùng workspace đang ở trong thành phố THE SYSTEM SHALL hiển thị trên bản đồ 3D của S26 nhân vật chibi của HV đó (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) tại vị trí hiện tại của họ, với Họ tên của HV đó lơ lửng ngay phía trên nhân vật và không có vòng đánh dấu dưới chân của 019 AC-12.1.
@@ -234,18 +255,20 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - AC-1.7: IF HV mở S26 ở một thẻ hay thiết bị khác trong khi đang ở trong thành phố THEN THE SYSTEM SHALL chỉ tính và hiển thị HV đó một lần, theo nơi mở sau cùng, và hiển thị ở nơi trước dòng "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." kèm nút "Dùng ở đây" (chọn nút đó đưa HV về lại nơi này theo cùng quy tắc).
 - AC-1.8: THE SYSTEM SHALL cho nhân vật của HV đi xuyên qua nhân vật của HV khác — nhân vật khác không chặn đường, không đẩy và không làm đổi lộ trình theo 019 AC-12.4.
 - AC-1.9: WHEN phiên đăng nhập mà HV đang dùng ở S26 kết thúc trong lúc HV ở trong thành phố — HV đăng xuất (ở thẻ này hay ở thẻ khác của cùng phiên), việc đặt lại hay đổi mật khẩu kết thúc phiên đó, hoặc GV khóa hay xóa tài khoản HV (001) — THE SYSTEM SHALL đưa HV ra khỏi thành phố ngay, không chờ thời gian giữ chỗ khi mất kết nối (AC-9.5): bỏ nhân vật của HV khỏi bản đồ của mọi HV khác và cập nhật "Đang online: {n}" của họ trong ≤ 2 giây, và kết thúc lời mời và cuộc trò chuyện riêng của HV như khi rời thành phố (AC-6.6, AC-7.7) (thêm 2026-12-04, sau QA TC-004).
-- AC-1.10: IF S26 không hiển thị được bản đồ 3D — thiết bị không hiển thị được hình 3D, phần 3D không tải được, hoặc cảnh 3D gặp lỗi lúc mở hay khi đang hiển thị — và S26 hiện màn hình lỗi "Không tải được hình 3D" với nút "Về trang chủ" của 019 (019 AC-11.7, V26-96) THEN THE SYSTEM SHALL không coi HV là đang ở trong thành phố (lỗi xảy ra khi HV đang ở trong thành phố: HV rời thành phố như AC-1.4): nhân vật của HV không hiện và không được tính trong "Đang online: {n}" trên thiết bị của HV khác, và màn hình lỗi đó không hiển thị "Đang online: {n}", nút tròn chat, bảng chat, nhân vật của HV khác, hộp lời mời hay bất kỳ phần nào khác của thành phố trực tuyến (thêm 2026-12-04, V26-96 — không còn bản 2D của thành phố).
+- AC-1.10: IF S26 không hiển thị được bản đồ 3D và việc phục hồi của 019 thất bại — thiết bị không hiển thị được hình 3D, phần 3D vẫn không tải được sau các lần tự thử lại (sau 0,5 giây rồi 1,5 giây; phần 3D cũ sau một lần phát hành mới thì trang được tải lại một lần), ngữ cảnh 3D bị mất không được trả lại trong 3 giây, hoặc cảnh 3D gặp lỗi khác lúc mở hay khi đang hiển thị — và S26 hiện màn hình lỗi "Không tải được hình 3D" với nút "Về trang chủ" của 019 (019 AC-11.7, V26-96; mỗi lần hiện được 019 ghi nhật ký kèm lý do, không có dữ liệu cá nhân) THEN THE SYSTEM SHALL không coi HV là đang ở trong thành phố (lỗi xảy ra khi HV đang ở trong thành phố: HV rời thành phố như AC-1.4): nhân vật của HV không hiện và không được tính trong "Đang online: {n}" trên thiết bị của HV khác, và màn hình lỗi đó không hiển thị "Đang online: {n}", nút tròn chat, bảng chat, nhân vật của HV khác, hộp lời mời hay bất kỳ phần nào khác của thành phố trực tuyến (thêm 2026-12-04, V26-96 — không còn bản 2D của thành phố; sửa 2026-12-05, V26-99: màn hình lỗi — và việc rời thành phố — chỉ khi phục hồi thất bại; trước đó: ngay khi phần 3D không tải được hay mất ngữ cảnh 3D).
 - AC-1.11: WHEN tên lơ lửng của một HV khác (cùng nút "Trò chuyện" nổi cạnh nó, nếu có) sẽ che một phần tên lơ lửng của một HV khác đứng gần cạnh dưới màn hình hơn THE SYSTEM SHALL nâng tên đó lên ngay phía trên tên kia, để khi tới 9 HV khác đứng cùng một chỗ (ví dụ cùng ở điểm xuất phát) không tên lơ lửng nào che tên nào và mỗi tên cùng nút "Trò chuyện" nổi của nó nhìn thấy được và chọn được (thêm 2026-12-04, sau QA 2026-12-03; trước đó tên lơ lửng được phép chồng nhau).
+- AC-1.12: WHILE S26 đang chờ trình duyệt trả lại ngữ cảnh 3D bị mất (tối đa 3 giây, 019 hiện "Đang tải lại hình…" sau 1 giây — V26-99) THE SYSTEM SHALL giữ HV ở trong thành phố như trước khi mất — nhân vật của HV vẫn hiện và được tính trong "Đang online: {n}" trên thiết bị của HV khác, kết nối, lời mời đang chờ, cuộc trò chuyện riêng, nội dung bảng chat và nội dung đang nhập được giữ — và khi ngữ cảnh được trả lại trong thời gian đó cho cảnh tiếp tục với nguyên trạng thái của thành phố: nhân vật của HV khác ở vị trí hiện tại của họ (kể cả những lần đi và những HV vào / rời trong lúc mất), bảng chat, nút tròn chat và "Đang online: {n}" như trước, không vào lại thành phố và không hiện lại hộp "Quy tắc trò chuyện" (thêm 2026-12-05, V26-99).
 
 ### REQ-2: Live movement — Thấy người khác di chuyển theo thời gian thực (S26)
 
-<!-- Story: US-1 · Priority: P1 (AC-2.4, AC-2.5: P2) · Screens: S26 · Sửa 2026-12-03 (V26-95, theo V26-86): AC-2.4 — chỉ giảm chuyển động làm nhân vật HV khác tới thẳng đích; thêm AC-2.5 (thiết bị chậm vẫn cho nhân vật HV khác đi từ từ) -->
+<!-- Story: US-1 · Priority: P1 (AC-2.4, AC-2.5: P2) · Screens: S26 · Sửa 2026-12-03 (V26-95, theo V26-86): AC-2.4 — chỉ giảm chuyển động làm nhân vật HV khác tới thẳng đích; thêm AC-2.5 (thiết bị chậm vẫn cho nhân vật HV khác đi từ từ) · Sửa 2026-12-05 (V26-99): AC-2.5 không còn chế độ đứng yên khi chậm — chất lượng hình thích ứng; thêm AC-2.6 (gộp lệnh đi ≤ 5 lần / giây, đích sau cùng thắng) -->
 
 - AC-2.1: WHEN một HV khác trong thành phố cho nhân vật của họ đi tới một đích (019 REQ-12) THE SYSTEM SHALL hiển thị nhân vật đó trên bản đồ của mọi HV khác đang ở trong thành phố đi theo cùng lộ trình, cùng tốc độ, với hoạt ảnh bước đi và quay mặt theo hướng đi, bắt đầu trong thời gian của NFR-1, rồi dừng đứng đúng tại đích của họ.
 - AC-2.2: WHEN HV vào thành phố trong lúc một HV khác đang đi THE SYSTEM SHALL hiển thị nhân vật đó ở vị trí hiện tại trên lộ trình của họ và cho nó đi tiếp tới đích, không bắt đầu lại từ đầu lộ trình.
 - AC-2.3: WHILE một HV khác đứng yên THE SYSTEM SHALL hiển thị nhân vật của họ ở cùng một vị trí trên bản đồ của mọi HV đang ở trong thành phố, lệch nhau không quá 0,5 mét bản đồ (§7).
 - AC-2.4: WHILE thiết bị của HV yêu cầu giảm chuyển động (019 AC-11.5) THE SYSTEM SHALL hiển thị nhân vật của HV khác tới thẳng đích của họ, không có hoạt ảnh bước đi hay chuyển động chờ — đây là trường hợp duy nhất nhân vật của HV khác tới thẳng đích (Sửa 2026-12-03, V26-95 theo V26-86; trước đó: không nói rõ trường hợp duy nhất).
-- AC-2.5: WHILE S26 đã dừng chuyển động trang trí vì thiết bị chậm (019 AC-11.6) và thiết bị không yêu cầu giảm chuyển động THE SYSTEM SHALL vẫn hiển thị nhân vật của HV khác đi từ từ theo lộ trình của họ như AC-2.1 — cùng tốc độ, có hoạt ảnh bước đi, qua các vị trí trung gian của lộ trình —, không bao giờ cho nhân vật đó nhảy thẳng tới đích (thêm 2026-12-03, V26-95 theo V26-86).
+- AC-2.5: WHILE thiết bị của HV chạy S26 chậm — S26 hạ chất lượng hình theo 019 (độ phân giải vẽ, độ nét bóng, tần số vẽ vật trang trí — V26-99; chế độ dừng chuyển động trang trí khi chậm của 019 AC-11.6 cũ không còn) — và thiết bị không yêu cầu giảm chuyển động THE SYSTEM SHALL vẫn hiển thị nhân vật của HV khác đi từ từ theo lộ trình của họ như AC-2.1 — cùng tốc độ, có hoạt ảnh bước đi, qua các vị trí trung gian của lộ trình —, không bao giờ cho nhân vật đó nhảy thẳng tới đích hay bỏ hoạt ảnh bước đi vì thiết bị chậm (thêm 2026-12-03, V26-95 theo V26-86; sửa 2026-12-05, V26-99: "thiết bị chậm" là chất lượng hình thích ứng thay việc dừng chuyển động trang trí).
+- AC-2.6: WHEN một HV trong thành phố đổi đích của nhân vật mình nhiều lần trong thời gian ngắn (chạm liên tiếp, "Đi tới", "Chỉ đường") THE SYSTEM SHALL áp dụng cho HV đó nhiều nhất 5 lần đi mỗi giây, mỗi lần cách lần trước ≥ 200 ms, trong đó yêu cầu đến trong khoảng cách đó thay mọi yêu cầu trước còn chờ và được áp dụng khi hết khoảng — đích sau cùng luôn thắng —, không báo lỗi hay dòng nào cho HV, và trên bản đồ của mọi HV khác nhân vật đó đi tới rồi dừng đúng tại đích sau cùng của HV (thêm 2026-12-05, V26-99).
 
 ### REQ-3: Player card and online list — Thẻ người chơi và danh sách "Người chơi online"
 
@@ -331,7 +354,7 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-9: Connection — Mất kết nối và kết nối lại
 
-<!-- Story: US-6 · Priority: P2 · Screens: S26 -->
+<!-- Story: US-6 · Priority: P2 · Screens: S26 · Sửa 2026-12-05 (V26-99): AC-9.1 – AC-9.6 giữ nguyên; thêm AC-9.7 (thử lại giãn dần có ngẫu nhiên), AC-9.8 (trình duyệt báo mất mạng), AC-9.9 (trang ẩn / đóng băng), AC-9.10 (một kết nối mỗi trang) -->
 
 - AC-9.1: IF thiết bị mất kết nối tới thành phố trực tuyến trong khi S26 đang mở THEN THE SYSTEM SHALL trong ≤ 3 giây hiển thị dải thông báo "Mất kết nối. Đang kết nối lại…", ẩn nhân vật của HV khác và nút "Đang online: {n}", tắt nút "Gửi" và mọi nút "Trò chuyện" (giữ nội dung đang nhập), và vẫn cho HV đi lại, kéo, phóng to thu nhỏ, chọn công trình và xem "Lịch sử xu".
 - AC-9.2: WHILE thiết bị mất kết nối tới thành phố trực tuyến THE SYSTEM SHALL tự động thử kết nối lại ít nhất một lần mỗi 5 giây mà HV không phải tải lại trang.
@@ -339,6 +362,10 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - AC-9.4: IF không kết nối lại được trong 60 giây THEN THE SYSTEM SHALL thay dải thông báo bằng "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." kèm nút "Thử lại", và ngừng tự động thử cho tới khi HV chọn "Thử lại" hoặc mở lại S26.
 - AC-9.5: IF một bên của cuộc trò chuyện riêng mất kết nối và kết nối lại trong ≤ 10 giây THEN THE SYSTEM SHALL giữ cuộc trò chuyện riêng và nội dung đang hiển thị trên thiết bị của cả hai bên.
 - AC-9.6: IF HV gửi tin nhắn riêng trong khi bên kia đang mất kết nối THEN THE SYSTEM SHALL không gửi, giữ nội dung trong ô nhập và hiển thị "{Tên} đang mất kết nối. Tin nhắn chưa được gửi."
+- AC-9.7: WHILE thiết bị đang tự động thử kết nối lại (AC-9.2) THE SYSTEM SHALL giãn dần khoảng chờ giữa các lần thử — khoảng 1 giây, rồi 2 giây, rồi 3 giây cho mỗi lần sau, mỗi khoảng lệch ngẫu nhiên tới ± 30 % để các thiết bị cùng mất kết nối không thử lại cùng một lúc — và không bao giờ chờ quá 4 giây sau một lần thử thất bại, và khi kết nối trước đó đã giữ được ≥ 60 giây thì lần mất kết nối kế tiếp lại bắt đầu từ khoảng 1 giây (thêm 2026-12-05, V26-99).
+- AC-9.8: IF trình duyệt báo thiết bị không có mạng trong khi S26 đang mở và HV đang ở trong thành phố THEN THE SYSTEM SHALL hiển thị ngay dải thông báo "Mất kết nối. Đang kết nối lại…" với mọi hiệu ứng của AC-9.1 (không chờ 3 giây), không thử kết nối lại trong lúc trình duyệt còn báo không có mạng, thử kết nối lại ngay khi trình duyệt báo có mạng trở lại, và vẫn áp dụng mốc 60 giây của AC-9.4 (thêm 2026-12-05, V26-99).
+- AC-9.9: WHEN trang đang mở S26 hiện lại sau khi bị ẩn (chuyển sang ứng dụng hay thẻ khác, khóa màn hình) hoặc sau khi trình duyệt tạm đóng băng trang THE SYSTEM SHALL kiểm tra kết nối ngay — kết nối còn thì giữ nguyên, HV vẫn ở trong thành phố; kết nối đã mất thì kết nối lại ngay, không chờ khoảng của AC-9.7, và đếm lại 60 giây của AC-9.4 từ lúc đó —, trong đó trong lúc trang bị ẩn thiết bị giữ HV ở trong thành phố chừng nào kết nối còn (trang ẩn không phải là rời S26; trình duyệt cắt kết nối → AC-1.5) và không tự thử kết nối lại (thêm 2026-12-05, V26-99; trước đó chỉ ở §8 "Thẻ S26 chạy nền").
+- AC-9.10: THE SYSTEM SHALL giữ nhiều nhất một kết nối tới thành phố trực tuyến cho mỗi trang đang mở S26 — mở lại S26 hay kết nối lại trong cùng trang thay kết nối cũ, không bao giờ để hai kết nối của cùng một trang cùng lúc nhận sự kiện hay làm HV được tính hai lần (thêm 2026-12-05, V26-99).
 
 ### REQ-10: Access, isolation and account changes — Quyền truy cập, cô lập workspace, khóa và xóa tài khoản
 
@@ -363,13 +390,13 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-12: Chat look — Khung chat tối và phần tử giọt nước (S26)
 
-<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3, AC-12.6: P2) · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-12.6 (bản 2D) bỏ · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-12.1 thêm vệt sáng, không còn nút thu gọn trong danh sách khung; AC-12.2 quy tắc tương phản trong trường hợp xấu nhất thay nền riêng ≥ 85 %; AC-12.3 cả phần tử giọt nước và chế độ tăng tương phản; thêm AC-12.5 mọi phần tử của chat là giọt nước trong suốt · Sửa 2026-11-06 (V26-51): tên REQ; AC-12.1 khung tối như khói độ đục 80 – 90 % thay giọt nước 20 – 50 %; AC-12.2 độ đục tổng ≤ 70 % chỉ còn cho phần tử giọt nước; AC-12.5 phần tử giọt nước chỉ còn là các phần tử nằm thẳng trên bản đồ (cùng kiểu với 019 REQ-16); thêm AC-12.6 bản 2D cùng bảng tối, đục · Sửa 2026-11-06 (V26-52): AC-12.1 độ đục 65 – 75 % thay 80 – 90 %, nhòe nhẹ (bán kính 2 – 6 px) để nhà, đường phố, tên lơ lửng, nhân vật phía sau vẫn nhận ra được, menu "Tùy chọn" cùng nền với bảng chat -->
+<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3, AC-12.6: P2) · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-12.6 (bản 2D) bỏ · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-12.1 thêm vệt sáng, không còn nút thu gọn trong danh sách khung; AC-12.2 quy tắc tương phản trong trường hợp xấu nhất thay nền riêng ≥ 85 %; AC-12.3 cả phần tử giọt nước và chế độ tăng tương phản; thêm AC-12.5 mọi phần tử của chat là giọt nước trong suốt · Sửa 2026-11-06 (V26-51): tên REQ; AC-12.1 khung tối như khói độ đục 80 – 90 % thay giọt nước 20 – 50 %; AC-12.2 độ đục tổng ≤ 70 % chỉ còn cho phần tử giọt nước; AC-12.5 phần tử giọt nước chỉ còn là các phần tử nằm thẳng trên bản đồ (cùng kiểu với 019 REQ-16); thêm AC-12.6 bản 2D cùng bảng tối, đục · Sửa 2026-11-06 (V26-52): AC-12.1 độ đục 65 – 75 % thay 80 – 90 %, nhòe nhẹ (bán kính 2 – 6 px) để nhà, đường phố, tên lơ lửng, nhân vật phía sau vẫn nhận ra được, menu "Tùy chọn" cùng nền với bảng chat · Sửa 2026-12-05 (V26-99): AC-12.1, AC-12.5 không làm nhòe phần bản đồ phía sau — nền pha sẵn, cùng độ đục và quy tắc tương phản -->
 
-- AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat tối và phần tử giọt nước" — bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy chọn" của nó, danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu khung tối như khói của hình mẫu: nền riêng màu tối gần đen có độ đục 65 – 75 % (menu "Tùy chọn", nằm trên bảng chat, dùng cùng nền đó), làm nhòe nhẹ phần bản đồ phía sau với bán kính nhòe 2 – 6 px trên trình duyệt làm nhòe được (cùng độ đục, không nhòe trên trình duyệt không làm nhòe được) để nhà, đường phố, tên lơ lửng và nhân vật chibi phía sau vẫn nhận ra được qua khung, góc bo tròn bán kính ≥ 16 px, còn thanh thẻ, bong bóng tin nhắn, ô nhập và các nút bên trong khung theo REQ-13 chứ không theo kiểu giọt nước.
+- AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat tối và phần tử giọt nước" — bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy chọn" của nó, danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu khung tối như khói của hình mẫu: nền riêng pha sẵn màu tối gần đen có độ đục 65 – 75 % (menu "Tùy chọn", nằm trên bảng chat, dùng cùng nền đó), không làm nhòe phần bản đồ phía sau (V26-99) để nhà, đường phố, tên lơ lửng và nhân vật chibi phía sau vẫn nhận ra được qua khung, góc bo tròn bán kính ≥ 16 px, còn thanh thẻ, bong bóng tin nhắn, ô nhập và các nút bên trong khung theo REQ-13 chứ không theo kiểu giọt nước (sửa 2026-11-06, V26-52: 65 – 75 %; sửa 2026-12-05, V26-99: bỏ lớp nhòe 2 – 6 px — nền pha sẵn trên canvas 3D đang chạy, cùng độ đục).
 - AC-12.2: THE SYSTEM SHALL giữ tương phản của mọi chữ trên các khung chat của AC-12.1 (kể cả chữ trong thanh thẻ, bong bóng tin nhắn, ô nhập, menu "Tùy chọn" và chữ cái của ảnh đại diện) và trên các phần tử giọt nước của AC-12.5 ≥ 4,5:1, và của mọi biểu tượng, viền ô nhập và viền nút ở đó ≥ 3:1, so với màu thực tế ngay sau chúng trong trường hợp xấu nhất — khi phần bản đồ phía sau là toàn màu đen hoặc toàn màu trắng —, trong đó các phần tử giọt nước của AC-12.5 không được đặt trên nền nào làm độ đục tổng vượt 70 % (§7) còn các khung chat của AC-12.1 theo độ đục của AC-12.1.
 - AC-12.3: WHILE thiết bị yêu cầu giảm độ trong suốt, yêu cầu tăng tương phản hoặc đang bật chế độ tương phản cao (màu do hệ điều hành quy định) THE SYSTEM SHALL hiển thị các khung chat của AC-12.1 và mọi phần tử giọt nước của AC-12.5 với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
 - AC-12.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một khung chat của AC-12.1 THE SYSTEM SHALL coi đó là thao tác trên khung — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào ở phía sau và không kéo bản đồ.
-- AC-12.5: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ theo kiểu giọt nước sáng trong suốt — nền bán trong suốt làm nhòe phần bản đồ phía sau để bản đồ vẫn nhìn thấy được qua nó, độ đục tổng ≤ 70 % ở mọi điểm (§7), viền sáng mảnh và một vệt sáng, cùng kiểu với bốn nút bản đồ và menu "Chỉ đường" của 019 (019 REQ-16) — đúng các phần tử chat nằm thẳng trên bản đồ, ngoài mọi khung chat của AC-12.1: nút tròn "Kênh chung" và nút tròn "Trò chuyện với {Tên}" cùng huy hiệu của chúng, nút "Trò chuyện" nổi cạnh tên lơ lửng (AC-6.1) và bong bóng lời nói trên đầu nhân vật (AC-7.3).
+- AC-12.5: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ theo kiểu giọt nước sáng trong suốt — nền sáng bán trong suốt pha sẵn, không làm nhòe phần bản đồ phía sau (V26-99), để bản đồ vẫn nhìn thấy được qua nó, độ đục tổng ≤ 70 % ở mọi điểm (§7), viền sáng mảnh và một vệt sáng, cùng kiểu với bốn nút bản đồ và menu "Chỉ đường" của 019 (019 REQ-16) — đúng các phần tử chat nằm thẳng trên bản đồ, ngoài mọi khung chat của AC-12.1: nút tròn "Kênh chung" và nút tròn "Trò chuyện với {Tên}" cùng huy hiệu của chúng, nút "Trò chuyện" nổi cạnh tên lơ lửng (AC-6.1) và bong bóng lời nói trên đầu nhân vật (AC-7.3) (sửa 2026-12-05, V26-99: không làm nhòe — trước đó nền làm nhòe bản đồ phía sau).
 - AC-12.6: THE SYSTEM SHALL chỉ hiển thị bảng chat, các khung chat của AC-12.1 và hai nút tròn chat trên bản đồ 3D của S26 — không có bản 2D đục của chúng; màn hình lỗi khi 3D không chạy được không có phần nào của chat (AC-1.10) (bỏ 2026-12-04, V26-96 — trước đó: trên bản 2D của S26 bảng chat và các khung chat cùng bố cục, cùng màu tối nhưng nền đục ≥ 95 %, không nhòe, nút tròn chat nền đục như các nút khác của bản 2D).
 
 ### REQ-13: Chat panel layout — Bố cục bảng chat theo hình mẫu: thẻ, ảnh đại diện, bong bóng xanh (S26)
@@ -389,13 +416,14 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 - NFR-1: Performance: với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) sẵn sàng p95 ≤ 2 giây sau khi S26 mở, tức khi HV mở bảng "Kênh chung" từ mốc đó trở đi các tin hiện ngay khi bảng hiện (V26-49).
 - NFR-2: Capacity: mỗi workspace có tới 100 HV cùng ở trong thành phố và toàn hệ thống tới 1.000 HV cùng ở trong các thành phố mà vẫn đạt NFR-1, kiểm chứng bằng kiểm thử tải 30 phút với 100 HV đi lại liên tục và tổng 20 tin nhắn mỗi giây trong một workspace.
-- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), với 100 HV trong thành phố, bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở góc nhìn ban đầu của 019 (mức phóng to 50 %, tới 50 nhân vật trong khung nhìn) và trung vị ≥ 30, phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở mức nhỏ nhất của 019 (cả 100 nhân vật trong khung nhìn), cả hai khi bảng "Kênh chung" (50 tin) đang mở với mọi khung và phần tử giọt nước của REQ-12; dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
+- NFR-3: Performance: (V26-99 — ngân sách của `docs/perf/2026-12-04-giai-tri-performance-plan.md` §1; thay "trung vị ≥ 30, phần trăm thứ 5 ≥ 20" cho mọi trường hợp của V26-48) trên bản đồ 3D của S26 có lớp thành phố — 20 HV khác đi lại liên tục trong thành phố, bảng "Kênh chung" (50 tin) mở với mọi khung tối và phần tử giọt nước của REQ-12 — trong lúc HV tương tác (đi, kéo, phóng to thu nhỏ, chat), đo bằng `node .sdd/scripts/sdd.mjs run perf` (hồ sơ thiết bị `mid`, `low`, `desk1`; bộ đo `steady` và `sse`): điện thoại tầm trung (`mid`) khung hình/giây trung bình ≥ 55, phần trăm thứ 5 ≥ 45, 0 khung hình dài hơn 100 ms, mọi tác vụ dài của luồng chính ≤ 200 ms; điện thoại yếu (`low`) trung bình ≥ 30, phần trăm thứ 5 ≥ 25, ≤ 1 khung hình dài hơn 100 ms mỗi phút, tác vụ dài ≤ 300 ms; máy tính (`desk1`) trung bình ≥ 58, phần trăm thứ 5 ≥ 55, 0 khung hình dài hơn 100 ms, tác vụ dài ≤ 100 ms; đủ mọi tính năng trên mọi hồ sơ (không bỏ chuyển động, nhân vật hay chat để đạt số); với 100 HV trong thành phố trên điện thoại tầm trung vẫn trung vị ≥ 30 và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở góc nhìn ban đầu của 019 (mức phóng to 50 %, tới 50 nhân vật trong khung nhìn) và ở mức nhỏ nhất của 019 (cả 100 nhân vật trong khung nhìn) (giữ từ V26-48); dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
 - NFR-4: Reliability: sau khi mạng trở lại, thiết bị kết nối lại p95 ≤ 5 giây; trong kiểm thử 1.000 tin nhắn kèm 50 lần buộc mất và có lại kết nối: 0 tin bị lặp, 0 tin "Kênh chung" đã được hệ thống nhận bị mất, và 100% HV thấy các tin "Kênh chung" theo cùng một thứ tự.
 - NFR-5: Security: 100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi gì — gửi tin dưới danh nghĩa HV khác; tin rỗng hay dài hơn 200 ký tự; vượt giới hạn tốc độ; tin chưa qua bộ lọc từ cấm; lời mời khi không ở gần, tới HV đang bận hay HV workspace khác; "Đồng ý" một lời mời không gửi cho mình hoặc đã hết hạn; vị trí hay lộ trình không nằm trên mặt đi được của 019 hoặc nhanh hơn tốc độ đi của 019 AC-12.7; kết nối của GV, người chưa đăng nhập hay phiên hết hạn — với mọi kiểm tra nội dung, khoảng cách, bận và giới hạn được thực hiện ở hệ thống, không dựa vào thiết bị.
 - NFR-6: Privacy: 0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3.
 - NFR-7: Observability: 100% lần vào và rời thành phố, gửi tin (kênh, độ dài, có bị lọc hay không), từ chối tin (lý do), lời mời (gửi, đồng ý, từ chối, hết hạn, hủy), bắt đầu và kết thúc trò chuyện riêng, chặn và bỏ chặn, ngắt do khóa hay xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác và kết quả, truy vết được trong ≥ 90 ngày; 0 nội dung tin nhắn, Họ tên hay email trong nhật ký.
 - NFR-8: Accessibility: bảng chat (thanh thẻ, menu "Tùy chọn", tin nhắn và ảnh đại diện, hàng nhập — V26-51), hai nút tròn chat, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3), với tương phản của các khung tối và phần tử giọt nước (REQ-12) đo trên màu thực tế ngay sau chữ, biểu tượng và viền khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, nhiều nhân vật) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo; 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
 - NFR-9: Usability: (V26-49; sửa V26-51; sửa 2026-12-04 sau QA TC-083) bảng chat đang mở (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") — khi cửa sổ rộng hơn 430 px: mép dưới cách cạnh dưới cửa sổ 16 px (± 1 px), chiều cao = số nhỏ hơn giữa 720 px và khoảng từ mép dưới thanh trên của S26 tới điểm cách cạnh dưới 16 px (± 1 px) — tức khi khoảng đó ≤ 720 px mép trên cách mép dưới thanh trên ≤ 16 px, còn khi khoảng đó cao hơn 720 px (ví dụ 1920×1080) bảng cao đúng 720 px và mép trên nằm thấp hơn thanh trên quá 16 px —, rộng ≤ 400 px và 0 px chồng lên cột nút bản đồ của 019 (019 AC-14.1); khi cửa sổ rộng từ 430 px trở xuống (đo ở 360×640 – 430×932): rộng bằng cửa sổ, được nằm đè lên cột nút bản đồ của 019 cho tới khi thu gọn, chiều cao = số nhỏ hơn giữa chiều cao phần nhìn thấy của cửa sổ và số lớn hơn giữa 70% (± 2%) chiều cao cửa sổ và 320 px, mép dưới sát cạnh dưới của phần nhìn thấy — khi bàn phím ảo mở thì ngay trên bàn phím —, nên ô nhập và nút "Gửi" luôn nằm trọn trong phần nhìn thấy và bảng cao ≥ 320 px khi phần nhìn thấy cao từ 320 px trở lên; ở mọi chiều rộng chỉ có một bảng chat, bảng mở p95 ≤ 100 ms sau khi chọn một nút tròn chat và nội dung đổi sang thẻ vừa chọn p95 ≤ 100 ms sau khi chọn thẻ; khi bảng chat mở 0 nút tròn chat hiển thị, khi bảng thu gọn nút tròn "Kênh chung" (đường kính 48 px) cách cạnh trái và cạnh dưới cửa sổ 16 px và nút tròn "Trò chuyện với {Tên}" (đường kính 48 px) ngay bên phải nó; ở cửa sổ rộng 360 px với Họ tên bên kia dài 40 ký tự, thanh thẻ cùng nút "Tùy chọn" và "Thu gọn" nằm trọn trên một hàng, thẻ "Kênh chung" hiện đủ tên và tên thẻ riêng được cắt kèm "…"; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Thu gọn", "Tùy chọn", "Đóng", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn", mỗi thẻ, mỗi mục của menu "Tùy chọn" và mọi nút tròn chat có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.
+- NFR-10: Performance: (V26-99, plan §1) S26 có lớp thành phố, đo bằng `node .sdd/scripts/sdd.mjs run perf` (bộ đo `load`, `back`, `leak`, `robust`): mở S26 lần đầu tới khi bản đồ 3D sẵn sàng ≤ 3 giây (`mid`), ≤ 5 giây (`low`), ≤ 1,5 giây (`desk1`); quay lại S26 từ S27, S31 hay S32 tới khi bản đồ hiện lại ≤ 0,5 giây (`mid`), ≤ 1 giây (`low`), ≤ 0,3 giây (`desk1`), với "Đang online: {n}" và nút tròn chat hiện cùng bản đồ và HV hiện lại trên máy người khác trong thời gian của NFR-1 (AC-1.3); bộ nhớ sau 3 vòng S26 ↔ S31 / S32 / S27 tăng ≤ 2 MB; ngữ cảnh 3D bị mất được khôi phục ≤ 2 giây ở 100 % lần đo, HV không rời thành phố (AC-1.12); mỗi lần màn hình lỗi "Không tải được hình 3D" hiện (AC-1.10) có đúng 1 dòng nhật ký kèm lý do (không có WebGL / phần 3D không tải được / mất ngữ cảnh / lỗi khi dựng) và 0 dữ liệu cá nhân.
 
 ## 7. Key Entities
 
@@ -429,19 +457,20 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   của map"; V26-49: "các button, input typing, rồi bóng message đều thiết kế theo trang suốt theo style chibi giọt
   nước"; **V26-51**, theo chủ dự án kèm hình mẫu: "style cho layout chat giống như hình" — khung chat tối như khói, gần
   đục; **V26-52**, theo chủ dự án: "background trong suốt hơn , giảm độ mờ để thấy được UI map phía sau" — khung tối trong
-  hơn, khoảng 70 %, nhòe nhẹ) — trên bản 3D của S26:
-  - **khung tối** (AC-12.1, V26-51; sửa V26-52): bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy
+  hơn, khoảng 70 %, nhòe nhẹ; **V26-99** — hiệu năng: không làm nhòe trên canvas 3D đang chạy, nền pha sẵn cùng độ đục)
+  — trên bản 3D của S26:
+  - **khung tối** (AC-12.1, V26-51; sửa V26-52, V26-99): bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy
     chọn", danh sách "Người chơi online", thẻ người chơi, hộp lời mời, dòng "Đang chờ {Tên} đồng ý…" — nền tối gần đen
-    (ngả ô liu như hình mẫu) độ đục **65 – 75 %** (chủ dự án chọn khoảng 70 %; V26-51: 80 – 90 %), làm nhòe nhẹ bản đồ
-    phía sau khi trình duyệt làm nhòe được — bán kính nhòe **2 – 6 px** (chủ dự án chọn khoảng 4 px) — để nhà, đường phố,
-    tên lơ lửng và nhân vật chibi phía sau vẫn **nhận ra được** qua khung (V26-51: "bản đồ chỉ còn thấy mờ"); không làm
-    nhòe được: cùng độ đục, không nhòe; menu "Tùy chọn" nằm trên bảng chat dùng cùng nền với bảng (chỗ chồng lên bảng
+    (ngả ô liu như hình mẫu) **pha sẵn**, độ đục **65 – 75 %** (chủ dự án chọn khoảng 70 %; V26-51: 80 – 90 %), **không
+    làm nhòe** bản đồ phía sau (V26-99; V26-52: nhòe nhẹ 2 – 6 px trên trình duyệt làm nhòe được) — để nhà, đường phố,
+    tên lơ lửng và nhân vật chibi phía sau vẫn **nhận ra được** qua khung (V26-51: "bản đồ chỉ còn thấy mờ"); menu "Tùy chọn" nằm trên bảng chat dùng cùng nền với bảng (chỗ chồng lên bảng
     trông đậm hơn — được); bo ≥ 16 px; thanh thẻ, bong bóng tin nhắn, ô nhập và nút bên trong khung theo bố cục và màu của
     REQ-13 (thẻ viên thuốc, bong bóng xám đậm chữ trắng / xanh lá tươi chữ tối, ô nhập viên thuốc tối), không phải giọt
     nước. Trước V26-51 các khung này là giọt nước 20 – 50 % và mọi thứ bên trong là giọt nước ≤ 70 %;
   - **phần tử giọt nước** (AC-12.5; V26-49, thu hẹp ở V26-51): **chỉ các phần tử chat nằm thẳng trên bản đồ** — hai nút
     tròn chat và huy hiệu của chúng, nút "Trò chuyện" nổi cạnh tên lơ lửng, bong bóng lời nói trên đầu nhân vật — mỗi
-    phần tử là một giọt nước sáng riêng: nền bán trong suốt làm nhòe bản đồ, viền sáng mảnh, một vệt sáng. Đây là **kiểu
+    phần tử là một giọt nước sáng riêng: nền sáng bán trong suốt pha sẵn (không làm nhòe bản đồ từ V26-99), viền sáng
+    mảnh, một vệt sáng. Đây là **kiểu
     giọt nước dùng chung với 019** (bốn nút bản đồ và menu "Chỉ đường" — 019 REQ-16, 019 §7): cùng độ đục tổng ≤ 70 %,
     cùng quy tắc tương phản, cùng chế độ đục ≥ 95 %. Khung tối của V26-51 là kiểu riêng của chat 020, không thuộc kiểu
     dùng chung đó.
@@ -459,7 +488,10 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   tương phản cao: ≥ 95 % (AC-12.3). **Bản 2D:** không còn từ V26-96 (AC-12.6 bỏ; V26-51 – V26-52: cùng bố cục và màu tối, nền
   đục ≥ 95 %) — khi 3D không chạy được S26 hiện màn hình lỗi của 019, không có phần nào của chat (AC-1.10). **Không thuộc** hai kiểu trên (giữ
   nền đục như trước): hộp "Quy tắc trò chuyện", "Danh sách chặn", các hộp xác nhận ("Kết thúc", "Chặn"), dải thông báo
-  kết nối, tên lơ lửng của HV khác. Màu, độ nhòe, viền và vệt sáng cụ thể thuộc thiết kế (`docs/design/DESIGN.md`),
+  kết nối, tên lơ lửng của HV khác. **Không làm nhòe (V26-99):** lớp làm nhòe phần canvas 3D đang chạy phía sau tốn rất
+  nhiều trên điện thoại, nên mọi khung tối và phần tử giọt nước dùng nền đã pha sẵn màu với cùng độ đục; nhờ đó bản đồ
+  phía sau hiện rõ nét (không nhòe) qua khung — quy tắc tương phản trên nền thử toàn đen / toàn trắng của AC-12.2 vẫn
+  đảm bảo chữ đọc được. Màu, viền và vệt sáng cụ thể thuộc thiết kế (`docs/design/DESIGN.md`),
   không phải tiêu chí kiểm thử ngoài các con số trên và tên màu của REQ-13.
 - **Bảng chat** (V26-49; **V26-51** theo chủ dự án: thẻ thay hai bảng) — **một** bảng duy nhất trên S26, mở từ nút tròn
   chat, kích thước ở NFR-9. Từ trên xuống: **thanh thẻ** dạng viên thuốc — thẻ **"Kênh chung"** luôn có, thẻ **"Trò
@@ -513,6 +545,7 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   | Quy tắc | tiêu đề "Quy tắc trò chuyện" · nút "Tôi đã hiểu" · nội dung ở bảng dưới | AC-8.1 |
   | Kết nối | "Mất kết nối. Đang kết nối lại…" · "Không kết nối được thành phố trực tuyến. Bạn vẫn dùng được bản đồ và trò chơi." · "Thử lại" | REQ-9 |
   | 3D không chạy được (câu chữ của 019, V26-96) | "Không tải được hình 3D" · "Về trang chủ" — không có câu chữ nào của 020 trên màn hình này | AC-1.10 |
+  | Đang khôi phục hình 3D (câu chữ của 019, V26-99) | "Đang tải lại hình…" — lớp thành phố vẫn ở nguyên, không có câu chữ mới của 020 | AC-1.12 |
 
 - **Quy tắc trò chuyện (nguyên văn — AC-8.1):**
 
@@ -546,8 +579,16 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   nút "Trò chuyện" nổi của nó chọn được (tới 9 người — AC-1.11); đông hơn nữa danh sách "Người chơi online" luôn đọc được.
 - HV mở S26 ở thẻ thứ hai: thẻ trước hiện "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." (AC-1.7); cuộc trò
   chuyện riêng và lời mời ở thẻ trước kết thúc như khi rời thành phố.
-- Thẻ S26 chạy nền (chuyển ứng dụng, khóa màn hình): HV vẫn ở trong thành phố khi kết nối còn; khi trình duyệt cắt kết nối
-  → AC-1.5; quay lại thẻ → kết nối lại theo REQ-9 và xuất hiện lại ở vị trí hiện tại.
+- Thẻ S26 chạy nền (chuyển ứng dụng, khóa màn hình): HV vẫn ở trong thành phố khi kết nối còn (AC-9.9, V26-99); khi trình
+  duyệt cắt kết nối → AC-1.5; quay lại thẻ → kết nối lại ngay, không chờ khoảng thử lại (AC-9.9), và xuất hiện lại ở vị trí
+  hiện tại; trong lúc ẩn thiết bị không tự thử kết nối lại. Trình duyệt đóng băng trang một lúc (điện thoại tiết kiệm pin)
+  rồi chạy lại → như khi trang hiện lại (AC-9.9).
+- **Mạng chập chờn (V26-99):** máy báo "không có mạng" → dải "Mất kết nối. Đang kết nối lại…" hiện ngay, không thử cho tới
+  khi có mạng (AC-9.8); mạng có nhưng máy chủ không trả lời → thử lại sau khoảng 1, 2, 3, 3… giây có ngẫu nhiên, không quá 4
+  giây giữa hai lần (AC-9.7, AC-9.2); hết 60 giây → "Không kết nối được thành phố trực tuyến. …" + "Thử lại" (AC-9.4). Mở S26
+  lần hai trong cùng trang (quay lại từ sảnh chờ) → vẫn một kết nối (AC-9.10).
+- HV chạm liên tục 10 điểm trong 1 giây (V26-99): hệ thống áp dụng nhiều nhất 5 lần, đích sau cùng thắng, không báo gì;
+  người khác thấy nhân vật đi tới và dừng ở điểm chạm sau cùng (AC-2.6).
 - Tin chỉ có khoảng trắng: "Gửi" tắt (AC-5.1); tin đúng 200 ký tự: gửi được; 201: không nhập được / bị từ chối (AC-5.2).
   Một từ cấm nằm bên trong một từ khác dài hơn không bị thay (so khớp nguyên từ, §7).
 - Gửi 2 tin trong 0,5 giây → tin thứ hai bị từ chối, chờ 1 giây; tin bị từ chối không tính vào giới hạn 20 tin / 60 giây
@@ -564,10 +605,16 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - Mất kết nối ≤ 10 giây khi đang trò chuyện riêng: cuộc trò chuyện giữ nguyên (AC-9.5); bên kia gửi trong lúc đó →
   "{Tên} đang mất kết nối. Tin nhắn chưa được gửi." (AC-9.6). Hệ thống khởi động lại: mọi thiết bị kết nối lại theo REQ-9,
   "Kênh chung" còn nguyên, mọi cuộc trò chuyện riêng đã kết thúc (không lưu).
-- **Thiết bị không chạy được 3D (V26-96):** không có WebGL, phần 3D không tải được hay cảnh 3D lỗi khi mở → S26 hiện
-  "Không tải được hình 3D" + "Về trang chủ" của 019; HV không ở trong thành phố, người khác không thấy HV, "Đang online"
+- **Mất hình 3D giữa chừng (V26-99):** iPhone chuyển ứng dụng hay thiếu bộ nhớ làm mất ngữ cảnh 3D → 019 chờ tối đa 3
+  giây ("Đang tải lại hình…" sau 1 giây); HV vẫn ở trong thành phố, người khác vẫn thấy HV, lời mời và cuộc trò chuyện
+  riêng giữ nguyên; ngữ cảnh trở lại → bản đồ tiếp tục, nhân vật người khác ở vị trí hiện tại của họ, bảng chat như cũ
+  (AC-1.12); không trở lại trong 3 giây → màn hình lỗi và HV rời thành phố (AC-1.10). Phần 3D tải lỗi lần đầu → tự thử lại
+  sau 0,5 giây rồi 1,5 giây; phần 3D cũ sau một lần phát hành mới → trang tải lại một lần (019) — chỉ khi vẫn lỗi mới
+  hiện màn hình lỗi.
+- **Thiết bị không chạy được 3D (V26-96; sửa V26-99):** không có WebGL, phần 3D không tải được sau các lần thử lại hay cảnh
+  3D lỗi khi mở → S26 hiện "Không tải được hình 3D" + "Về trang chủ" của 019; HV không ở trong thành phố, người khác không thấy HV, "Đang online"
   không tính HV, màn hình lỗi không có nút tròn chat, bảng chat hay hộp lời mời (AC-1.10). Cảnh 3D lỗi khi HV đang ở trong
-  thành phố → HV rời như AC-1.4: lời mời bị hủy (AC-6.6), cuộc trò chuyện riêng kết thúc (AC-7.7). Không còn bản 2D, nên
+  thành phố mà không phục hồi được → HV rời như AC-1.4: lời mời bị hủy (AC-6.6), cuộc trò chuyện riêng kết thúc (AC-7.7). Không còn bản 2D, nên
   mọi lời mời đều cần ở gần (AC-6.8).
 - **Rời S26 ngay khi vừa mở (sau QA TC-004):** HV mở S26 rồi vào màn hình đang tải / sảnh chờ / Cửa hàng ngay trong lúc
   thiết bị còn đang kết nối vào thành phố → nhân vật của HV không hiện (lại) trên máy người khác, "Đang online" không tính
@@ -586,16 +633,16 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - HV vào thành phố lần đầu: hộp "Quy tắc trò chuyện" hiện; tới khi chọn "Tôi đã hiểu" HV không gửi được tin hay lời mời
   (AC-8.1); "Quay lại" vẫn rời S26 được.
 - Người chưa đăng nhập / phiên hết hạn: A01 rồi về S26 (AC-10.2, 019 AC-2.2). GV mở S26: A05 (019 AC-2.3, AC-10.3).
-- **Khung chat tối và phần tử giọt nước (V26-48; sửa V26-49, V26-51, V26-52):** phía sau khung là trời sáng, bãi cỏ, mái
+- **Khung chat tối và phần tử giọt nước (V26-48; sửa V26-49, V26-51, V26-52, V26-99):** phía sau khung là trời sáng, bãi cỏ, mái
   nhà tối hay nhiều nhân vật — hay trong kiểm thử là nền toàn đen / toàn trắng — → mọi chữ trên khung tối và trên giọt
   nước vẫn đạt ≥ 4,5:1, biểu tượng / viền ≥ 3:1 (AC-12.2), kể cả chữ phụ ("{Họ tên} · giờ", "{n}/200", gợi ý) trên bảng
-  chat 65 – 75 % đặt trên nền thử toàn trắng; qua bảng chat (65 – 75 %, nhòe nhẹ — AC-12.1) vẫn nhận ra được nhà, đường
+  chat 65 – 75 % đặt trên nền thử toàn trắng; qua bảng chat (65 – 75 %, không nhòe từ V26-99 — AC-12.1) vẫn nhận ra được nhà, đường
   phố, tên lơ lửng và nhân vật chibi phía sau (V26-52), và thấy rõ bản đồ qua nút tròn chat, nút "Trò chuyện" nổi và
   bong bóng lời nói (≤ 70 %, AC-12.5); menu "Tùy chọn" mở trên bảng chat → cùng nền với bảng, chỗ chồng lên bảng đậm hơn
   (AC-12.1); chạm vào khoảng trống giữa
   các tin nhắn → không có gì xảy ra trên bản đồ (AC-12.4); bật "giảm độ trong suốt", "tăng tương phản" hay tương phản cao
-  của hệ điều hành → khung và mọi phần tử đục ≥ 95 % (AC-12.3); trình duyệt không làm nhòe được → khung tối cùng độ đục,
-  không nhòe (AC-12.1); hộp "Quy tắc trò chuyện", "Danh sách
+  của hệ điều hành → khung và mọi phần tử đục ≥ 95 % (AC-12.3); mọi trình duyệt: khung tối và giọt nước không nhòe,
+  cùng độ đục (AC-12.1, AC-12.5, V26-99); hộp "Quy tắc trò chuyện", "Danh sách
   chặn" và các hộp xác nhận vẫn đục như trước. Menu "Chỉ đường" của 019 (giọt nước sáng) nổi trên bảng chat tối và nút
   tròn chat, không bị chúng che (019 AC-14.3); hộp lời mời tới khi menu "Chỉ đường" đang mở thì menu đóng (019 AC-14.6).
 - **Nút tròn chat và bảng chat (V26-49; sửa V26-51):** S26 mở trên máy tính 1440 px → không có bảng nào mở, chỉ nút tròn
@@ -631,10 +678,11 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   có thể chồng nhau, danh sách "Người chơi online" luôn đọc được; hiệu
   năng theo NFR-3. Một HV đi bằng "Chỉ đường" (019 REQ-15) được người khác thấy như mọi lần đi (AC-2.1); "Đi tới" rồi
   "Chỉ đường" (hay ngược lại) → lần chọn sau thay đích (019 AC-12.8, AC-15.1).
-- **Thiết bị chậm (V26-86):** bản đồ nặng làm S26 rơi dưới 20 khung hình/giây trong 5 giây → 019 dừng chuyển động trang
-  trí (nước, cây, cờ, vòng quay ngựa gỗ, dáng đứng đung đưa — 019 AC-11.6), nhưng nhân vật của HV khác vẫn đi từ từ theo
-  lộ trình với hoạt ảnh bước đi như nhân vật của chính HV (AC-2.5); chỉ khi thiết bị yêu cầu giảm chuyển động thì nhân
-  vật của HV khác mới tới thẳng đích (AC-2.4). Nhân vật ở xa vẽ đơn giản (NFR-3) vẫn đổi vị trí theo lộ trình.
+- **Thiết bị chậm (V26-86; sửa V26-99):** bản đồ nặng trên điện thoại yếu → 019 hạ chất lượng hình (độ phân giải vẽ, độ nét
+  bóng, tần số vẽ vật trang trí) thay việc dừng chuyển động trang trí của 019 AC-11.6 cũ; mọi chuyển động, nhân vật và chat
+  vẫn còn, nhân vật của HV khác vẫn đi từ từ theo lộ trình với hoạt ảnh bước đi như nhân vật của chính HV (AC-2.5); chỉ khi
+  thiết bị yêu cầu giảm chuyển động thì nhân vật của HV khác mới tới thẳng đích (AC-2.4). Nhân vật ở xa vẽ đơn giản (NFR-3)
+  vẫn đổi vị trí theo lộ trình.
 
 ## 9. Out of Scope
 
@@ -681,13 +729,18 @@ thay 80 – 90 %, nhòe nhẹ 2 – 6 px để nhận ra bản đồ phía sau; 
 động làm chúng tới thẳng đích; đưa vào spec ở V26-95, 2026-12-03 — AC-2.4, AC-2.5, §12), **V26-96** (2026-12-04: bỏ bản
 2D trên các màn hình Giải trí — 3D không chạy được thì hiện màn hình lỗi "Không tải được hình 3D" + "Về trang chủ"; thành
 phố chỉ có trên bản đồ 3D — AC-1.10, §12), **V26-97** (2026-12-04, Q3: chặn người đang mời mình thì lời mời đóng im lặng
-với người đó — AC-6.6, AC-8.6, §12).
+với người đó — AC-6.6, AC-8.6, §12), **V26-99** (2026-12-04: hiệu năng khu Giải trí — chất lượng hình thích ứng thay chế độ
+đứng yên khi chậm, không bỏ tính năng nào trên điện thoại; khôi phục ngữ cảnh 3D và thử lại phần 3D, màn hình lỗi chỉ khi
+phục hồi thất bại; bản đồ S26 được giữ suốt lần ghé Giải trí (ADR-0014); không làm nhòe trên canvas 3D đang chạy; kết nối
+lại bền hơn; ngân sách hiệu năng — AC-1.10, AC-1.12, AC-2.5, AC-2.6, AC-9.7 – AC-9.10, AC-12.1, AC-12.5, NFR-3, NFR-10, §12).
 
 Phụ thuộc module:
 
 - **019** — S26 và mọi thứ trên đó: bản đồ, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi (AC-12.7), nhân vật
   của chính HV và vòng đánh dấu, góc nhìn, danh sách công trình, màn hình lỗi khi 3D không chạy được (019 AC-11.7 thêm theo
-  V26-96 — 020 AC-1.10 dựa vào nó; spec 019 được sửa cùng lúc ở phiên khác), giảm chuyển động, thanh trên (nơi đặt "Đang
+  V26-96 — 020 AC-1.10 dựa vào nó; spec 019 được sửa cùng lúc ở phiên khác; từ V26-99 019 cũng sở hữu việc chờ khôi phục
+  ngữ cảnh 3D với "Đang tải lại hình…", việc thử lại phần 3D, việc ghi nhật ký lý do của màn hình lỗi, chất lượng hình thích
+  ứng và việc giữ bản đồ S26 suốt lần ghé Giải trí — 020 AC-1.10, AC-1.12, AC-2.5 và NFR-10 dựa vào chúng), giảm chuyển động, thanh trên (nơi đặt "Đang
   online: {n}"). 020 chỉ thêm lớp người chơi và trò chuyện; không đổi AC nào của 019. **019 phải được duyệt lại (V26-45)
   và xây trước 020.** **Tác động của 019 V26-48 lên 020 (ghi vào spec này cùng V26-48):** (a) mặt đi được của 019 nay là
   mọi chỗ trên mặt đất tới mép bìa rừng — phần kiểm tra vị trí / lộ trình ở hệ thống (NFR-5) phải dùng đúng mặt đi được
@@ -716,6 +769,11 @@ Phụ thuộc module:
   019 AC-14.3), việc chọn nút tròn chat khi menu mở (019 AC-14.5) và hộp lời mời đóng menu (019 AC-14.6) không đổi; nút
   tròn chat không hiển thị khi bảng chat mở (AC-13.8) không ảnh hưởng tới 019 vì 019 chỉ nói về chúng khi chúng hiển thị;
   (o) kích thước, vị trí bảng chat (NFR-9) và việc không trừ bảng chat khi tính mức phóng to (mục (j)) giữ nguyên.
+  **V26-99 (019 và 020 được sửa cùng lúc):** (p) giọt nước dùng chung của 019 (bốn nút bản đồ, menu "Chỉ đường") và của
+  020 (AC-12.5) cùng bỏ lớp nhòe — nền pha sẵn, cùng độ đục tổng ≤ 70 %, cùng quy tắc tương phản và chế độ đục ≥ 95 %, nên
+  mục (i), (l) vẫn đúng; (q) bản đồ S26 được giữ khi HV mở sảnh chờ hay màn hình con của Giải trí (ADR-0014) nhưng lớp
+  thành phố vẫn rời thành phố khi rời S26 (AC-1.4) và vào lại khi quay lại S26 (AC-1.3, NFR-10); (r) 020 không dùng số
+  AC mới nào của 019 cho V26-99 — các AC của 020 nói hành vi của 019 bằng lời, trừ 019 AC-11.7 (màn hình lỗi).
   **V26-52 cũng không đổi spec 019:** chỉ độ đục và độ nhòe của khung tối — kiểu riêng của 020 — đổi; phần tử giọt nước
   (AC-12.5), quy tắc tương phản (AC-12.2) và chế độ đục ≥ 95 % (AC-12.3) mà 019 tham chiếu giữ nguyên, nên (l) – (o) vẫn
   đúng; menu "Chỉ đường" (giọt nước sáng) vẫn nổi trên bảng chat (019 AC-14.3).
@@ -770,6 +828,12 @@ Giả định và lưu ý cho kế hoạch:
   đúng các hành vi đó (mã là chuẩn) và quyết định Q3 của V26-97. Nhiệm vụ T034 – T035 (`tasks.md`) mô tả phần mã đó;
   `test-cases.md` được sửa cùng lúc; các script QA dùng bản 2D (TC-001, TC-018, TC-019, TC-074, TC-095, TC-103) phải
   được QA viết lại hay bỏ ở lượt `/test-module 020` kế tiếp.
+  **2026-12-05 (V26-99):** mã đi trước spec — kết nối lại (`city-client.ts`, `reconnect.ts`), gộp lệnh đi và gửi sự kiện một
+  lần cho mọi người nhận (`city-hub.ts`), cập nhật người chơi khác theo từng người (`CityLayer.tsx`, `city-store.ts`), nền
+  pha sẵn không nhòe (`city.css`), khôi phục ngữ cảnh 3D / thử lại phần 3D / giữ bản đồ (019: `city-scene.ts`,
+  `VillageMap.tsx`, `VillagePage.tsx`, `Scene3DError.tsx`); spec này ghi lại đúng các hành vi đó (mã là chuẩn). Móc QA
+  `[data-city]` / `[data-village]` từ V26-99 chỉ có khi trình duyệt được điều khiển tự động (`navigator.webdriver`) hoặc
+  với `?qa=1`. Nhiệm vụ T036 (`tasks.md`) mô tả phần mã đó; `test-cases.md` được sửa cùng lúc.
 - **Lưu ý cho người duyệt (an toàn trẻ em):** theo quyết định cuối của người dùng, không người lớn nào đọc được tin nhắn;
   an toàn chỉ dựa vào bộ lọc từ cấm, giới hạn tốc độ, quy tắc, "Chặn", việc không lưu trò chuyện riêng và việc GV khóa /
   xóa tài khoản. Các biện pháp này là giả định (§12) người duyệt có thể đổi khi duyệt; một nút "Báo cáo" hay GV xem lại tin
@@ -777,7 +841,9 @@ Giả định và lưu ý cho kế hoạch:
 
 ## 11. Open Questions
 
-Không có câu hỏi mở chặn việc duyệt lại (2026-12-04, V26-96 / V26-97 — các giả định ở §12 Session 2026-12-04: giới hạn
+Không có câu hỏi mở chặn việc duyệt lại V26-99 (2026-12-05 — các giả định ở §12 Session 2026-12-05: ngân sách áp dụng
+cho S26 có 20 HV khác, khoảng chờ thử lại 1 / 2 / 3 giây ± 30 %, trang ẩn không tự thử lại, giới hạn 5 lần đi / giây; các
+khoảng cách ngân sách đã biết ghi ở đó). Không có câu hỏi mở chặn việc duyệt lại (2026-12-04, V26-96 / V26-97 — các giả định ở §12 Session 2026-12-04: giới hạn
 9 tên lơ lửng xếp tầng, 320 px tối thiểu của bảng chat trên điện thoại, ≤ 2 giây cho phiên kết thúc / khóa / hủy lời mời
 khi rời, người bị chặn mà mình đã mời thấy "Lời mời đã bị hủy."). Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-06). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
 do ở §12: bán kính "ở gần" 3 mét bản đồ, lời mời hết hạn sau 30 giây, giới hạn tốc độ 1 tin / giây và 20 tin / 60 giây,
@@ -988,3 +1054,28 @@ trong mã; mã đi trước, spec ghi lại (mã là chuẩn). Chạy không h�
 - Q: Bảng chat trên điện thoại khi bàn phím ảo mở (QA TC-083: ô nhập bị che)? → A: Bảng bám phần nhìn thấy của cửa sổ — mép dưới ngay trên bàn phím, cao = min(phần nhìn thấy, max(70 % cửa sổ, 320 px)) — nên ô nhập và "Gửi" luôn thấy trọn và bảng cao ≥ 320 px khi phần nhìn thấy cho phép (NFR-9) (source: assumption — mã sau QA: `visualViewport` → `--city-kb`, `--city-vvh`, `city.css`)
 - Q: NFR-9 ở 1920×1080 (QA TC-083: "sát thanh trên", "cách đáy 16 px" và "cao ≤ 720 px" không cùng đạt)? → A: Chiều cao = min(720 px, khoảng từ dưới thanh trên tới 16 px trên đáy), luôn cách đáy 16 px; "mép trên ≤ 16 px dưới thanh trên" chỉ khi khoảng đó ≤ 720 px — câu chữ cũ đã có ý này trong ngoặc, nay viết lại cho rõ; TC-083 bỏ ràng buộc không đạt được (source: assumption — product-analyst: đúng ý V26-49 và mã; không đổi con số nào)
 - Q: Log thiếu userId / workspaceId (QA TC-081)? → A: NFR-7 không đổi — đã đòi đủ cả hai; mã đã sửa, TC-081 chạy lại (source: assumption — product-analyst)
+
+### Session 2026-12-05 (V26-99)
+
+Quyết định V26-99 của chủ dự án (canh, 2026-12-04, `docs/steering/decisions.md`: «… tất cả các hoạt động user tương tác
+trong map phải thật tối ưu và mượt … đặc biệt tôi muốn học viên truy cập bằng điện thoại phải thật mượt mà và không bị hạn
+chế bất kỳ tính năng nào …» → kế hoạch `docs/perf/2026-12-04-giai-tri-performance-plan.md` → «Ok bắt đầu làm đi»; các câu
+hỏi §8 của kế hoạch không được trả lời từng câu — khuyến nghị của kế hoạch là giả định). Mã đi trước, spec ghi lại (mã là
+chuẩn); ADR-0014 (vòng đời cảnh Giải trí). Chạy không hỏi (orchestrator, headless).
+
+- Q: Khung chat tối và giọt nước trên bản đồ có còn làm nhòe? → A: Không — lớp làm nhòe trên canvas 3D đang chạy bị bỏ; bảng chat, menu "Tùy chọn", danh sách "Người chơi online", thẻ người chơi, hộp lời mời, dòng đang chờ dùng nền tối pha sẵn cùng độ đục 65 – 75 %; nút tròn chat, nút "Trò chuyện" nổi và bong bóng lời nói dùng nền sáng pha sẵn, độ đục tổng ≤ 70 %; AC-12.2 (tương phản trên nền thử toàn đen / toàn trắng) và AC-12.3 (đục ≥ 95 % khi giảm độ trong suốt / tăng tương phản / tương phản cao) giữ nguyên (AC-12.1, AC-12.5 sửa) (source: stakeholder V26-99 — «Overlays on the live 3D canvas use pre-tinted translucent fills instead of backdrop blur»; mã: `city.css` `--chat-panel` rgb(28 32 22 / 0.7), `--glass-float` rgb(255 255 255 / 0.6), không còn `backdrop-filter`)
+- Q: Bỏ nhòe có làm mất ý "vẫn nhận ra được bản đồ phía sau" của V26-52? → A: Không — bản đồ phía sau còn rõ hơn (không nhòe); kết quả nhìn thấy được của AC-12.1 giữ nguyên, chỉ bỏ con số bán kính nhòe 2 – 6 px (source: assumption — product-analyst, V26-99)
+- Q: Mất ngữ cảnh 3D khi đang ở thành phố? → A: Chưa phải lỗi: 019 chờ tối đa 3 giây ("Đang tải lại hình…" sau 1 giây); trong lúc đó HV vẫn ở trong thành phố (kết nối, lời mời, trò chuyện riêng, bảng chat giữ nguyên) và khi ngữ cảnh trở lại cảnh tiếp tục với nguyên trạng thái của thành phố, không vào lại (AC-1.12 mới); không trở lại trong 3 giây → màn hình lỗi và HV rời thành phố (AC-1.10 sửa) (source: assumption — product-analyst, V26-99 — đúng mã: `VillagePage.tsx` chỉ gỡ `CityLayer` khi `failure` khác null, `city-scene.ts` giữ đồ thị cảnh và người chơi khác phía CPU trong lúc mất)
+- Q: Phần 3D tải lỗi? → A: Tự thử lại sau 0,5 giây rồi 1,5 giây; phần 3D cũ sau một lần phát hành mới thì trang tải lại một lần; chỉ khi vẫn lỗi mới hiện màn hình lỗi; mỗi lần hiện được ghi nhật ký kèm lý do (noWebGL / chunk / contextLost / init) qua `POST /api/client-events`, không có dữ liệu cá nhân — thuộc 019, 020 AC-1.10 chỉ nêu lại (source: stakeholder V26-99 — «failed 3D chunks are retried (a stale chunk after a deploy reloads the page once); "Không tải được hình 3D" shows only when recovery fails, and its reason is logged»)
+- Q: AC-2.5 khi 019 không còn dừng chuyển động trang trí vì thiết bị chậm? → A: AC-2.5 giữ số và ý (nhân vật của HV khác luôn đi từ từ trên thiết bị chậm), "thiết bị chậm" nay là S26 hạ chất lượng hình (độ phân giải vẽ, độ nét bóng, tần số vẽ vật trang trí); không tham chiếu số AC mới của 019 vì spec 019 được sửa song song (source: stakeholder V26-99 — «the low-FPS "still" modes … are replaced by adaptive quality»; mã: `city-scene.ts` `createAdaptiveQuality`, `setMoving` chỉ theo giảm chuyển động)
+- Q: Kiểm thử AC-2.5 thế nào khi không còn "chế độ đứng yên" để chờ? → A: Giả lập CPU chậm (CDP `Emulation.setCPUThrottlingRate` 6 ×, như hồ sơ `low` của bộ đo hiệu năng) trong ≥ 10 giây rồi đọc vị trí nhân vật HV khác trong `[data-city]` mỗi 200 ms; không còn điều kiện "nước, cây, cờ đứng yên" (TC-104 sửa) (source: assumption — product-analyst, V26-99)
+- Q: Khoảng chờ thử kết nối lại cụ thể? → A: Khoảng 1 giây, 2 giây, rồi 3 giây cho mỗi lần sau, lệch ngẫu nhiên ± 30 %, không quá 4 giây sau một lần thử thất bại (nên AC-9.2 "ít nhất một lần mỗi 5 giây" vẫn đạt kể cả khi một lần thử mất thời gian); kết nối đã giữ ≥ 60 giây thì lần mất sau bắt đầu lại từ 1 giây (AC-9.7 mới) (source: assumption — product-analyst, V26-99 — đúng mã `reconnect.ts` `retryDelay`, `HEALTHY_MS`; kế hoạch P3-5 đề xuất "≤ 10 giây" nhưng AC-9.2 thắng)
+- Q: Kế hoạch đề xuất chờ 4 – 5 giây im lặng mới coi là mất kết nối — AC-9.1 (≤ 3 giây) có đổi? → A: Không — AC-9.1 giữ ≤ 3 giây; mã coi là mất sau 2,75 giây không có sự kiện (source: assumption — product-analyst, V26-99 — mã `city-client.ts` `SILENCE_MS` ghi rõ lý do giữ AC-9.1)
+- Q: Trình duyệt báo mất mạng? → A: Dải thông báo hiện ngay (không chờ 3 giây), không thử lại tới khi trình duyệt báo có mạng, rồi thử ngay; mốc 60 giây của AC-9.4 vẫn áp dụng (AC-9.8 mới) (source: assumption — product-analyst, V26-99 — đúng mã `onOffline` / `onOnline`)
+- Q: Trang S26 bị ẩn hay bị đóng băng? → A: HV vẫn ở trong thành phố chừng nào kết nối còn (ý của §8 "Thẻ S26 chạy nền" nay thành AC-9.9); trong lúc ẩn không tự thử kết nối lại; hiện lại hay chạy lại sau khi đóng băng → kiểm tra ngay, kết nối lại ngay nếu đã mất và đếm lại 60 giây từ lúc đó (source: assumption — product-analyst, V26-99 — đúng mã `onVisibility`, `resume`, `FROZEN_MS`)
+- Q: Một trang có thể có hai kết nối? → A: Không — mỗi trang nhiều nhất một kết nối; mở lại S26 trong cùng trang thay kết nối cũ (AC-9.10 mới); nhiều thẻ / thiết bị vẫn theo AC-1.7 (source: assumption — product-analyst, V26-99 — đúng mã `connectCity` `current?.dispose()`)
+- Q: Gộp lệnh đi ở hệ thống có câu chữ cho HV? → A: Không — nhiều nhất 5 lần đi mỗi giây cho mỗi HV, cách nhau ≥ 200 ms, yêu cầu đến trong khoảng đó thay yêu cầu còn chờ, đích sau cùng thắng, không báo gì (AC-2.6 mới); cập nhật người chơi khác theo từng người là cách làm, không đổi gì nhìn thấy được nên không có AC (source: assumption — product-analyst, V26-99 — đúng mã `city-hub.ts` `MOVE_GAP_MS` = 200)
+- Q: Ngân sách hiệu năng nào áp dụng cho 020? → A: Ngân sách của kế hoạch §1 cho S26, đo với lớp thành phố: khung hình khi tương tác (NFR-3 viết lại: `mid` ≥ 55 / p5 ≥ 45, `low` ≥ 30 / ≥ 25, `desk1` ≥ 58 / ≥ 55; 0 / ≤ 1 mỗi phút / 0 khung > 100 ms; tác vụ dài ≤ 200 / 300 / 100 ms) với 20 HV khác (số bot lớn nhất của bộ đo `sse`) và bảng "Kênh chung" mở; mở S26, quay lại S26, bộ nhớ, khôi phục ngữ cảnh và nhật ký màn hình lỗi (NFR-10 mới); mục tiêu 100 HV (≥ 30 / ≥ 20) của V26-48 và 20 KB/giây giữ nguyên (source: assumption — product-analyst, V26-99 — giữ mọi con số cũ không thấp hơn, thêm ngân sách mới)
+- Q: Số đo hiện tại (bộ đo hiệu năng, máy i5-9400 + UHD 630, điện thoại chỉ giả lập CPU / mạng — chưa có máy thật)? → A: Đạt: khung hình S26 `mid` 58,5 / p5 59,5, `low` 52,1 / p5 29,9 (`docs/perf/runs/2026-12-05-1443-mid`, `…-1451-low`); 20 HV khác trên `mid` 59,9 / 59,9 khung hình/giây, 0,62 KB/giây (`docs/perf/runs/2026-12-05-1242-mid`); quay lại S26 0,22 – 0,26 giây (`mid`), 0,33 – 0,46 giây (`low`); khôi phục ngữ cảnh 3D đạt (`contextRecovered`). **Khoảng cách đã biết (giữ ngân sách làm mục tiêu, không hạ):** mở S26 lần đầu 4,3 giây `mid` (ngân sách 3 giây), 9,1 giây `low` (5 giây — tải lần đầu trên 4G chậm); tác vụ dài dài nhất 0,25 giây `mid` (200 ms), 0,44 giây `low` (300 ms); khung > 100 ms: 3 (`mid`, ngân sách 0), 6 (`low`, ngân sách ≤ 1 trong ~25 giây đo); bộ nhớ tăng 4,6 MB sau 3 vòng (`mid`, ngân sách 2 MB); 100 HV và bảng "Kênh chung" mở trong lúc đo khung hình chưa được đo (TC-077 thủ công) (source: assumption — product-analyst, V26-99 — số của `summary.md` các lần đo nêu trên)
+- Q: Móc QA `[data-city]` còn dùng được? → A: Có, nhưng từ V26-99 chỉ khi trình duyệt được điều khiển tự động (`navigator.webdriver`, Playwright luôn có) hoặc với `?qa=1`; trên bản thật không tính — QA không đổi cách đọc (source: stakeholder V26-99 — «QA hooks (`data-village`, `data-city` …) are computed only under automation (`navigator.webdriver`) or `?qa=1`»)
+- Q: Không đánh số lại? → A: Không AC nào bị bỏ; AC-1.10, AC-2.5, AC-12.1, AC-12.5, NFR-3 sửa tại chỗ (ghi "sửa 2026-12-05, V26-99"); AC-1.12, AC-2.6, AC-9.7 – AC-9.10, NFR-10 thêm ở cuối REQ / §6 (source: assumption — product-analyst, V26-99 — theo quy tắc của orchestrator)

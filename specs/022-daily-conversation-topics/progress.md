@@ -471,3 +471,28 @@
 - Next: chủ dự án duyệt (`sdd approve 022`), rồi `/test-module 022` cho 26 ca "Chưa chạy" (script của ca đổi phải viết lại —
   không còn bản 2D / `view`), cùng các ca Fail / Bị chặn còn lại.
 - Verify with: node scripts/check-spec-html.mjs 022 && node .sdd/scripts/sdd.mjs check 022 && node .sdd/scripts/sdd.mjs trace 022
+
+## Handoff 2026-12-05 — V26-99 spec change (product-analyst)
+
+- Status: 022 `clarified` (đưa về draft vì V26-99, chờ chủ dự án duyệt lại). Chưa commit. Branch: feat/024-temple-prayers-and-offerings
+- Done: spec.md / spec.html gộp V26-99 theo mã nguồn (`features/conversation`, `chibi/adaptive-quality.ts`,
+  `chibi/context-guard.ts`, `lib/load-with-retry.ts`, `village/Scene3DError.tsx`, `POST /api/client-events`). Bỏ (viết lại
+  thành điều kiện "không còn", giữ mã): AC-21.5 (dừng chuyển động khi khung hình thấp). Sửa: AC-21.6 (màn hình lỗi 3D chỉ khi
+  khôi phục thất bại, ghi lý do `noWebGL` / `chunk` / `contextLost` / `init`), AC-22.5 (chỉ còn giảm chuyển động), NFR-10
+  (`lowFps` = mức chất lượng thấp nhất; sự kiện màn hình lỗi), NFR-11 (S31 sẵn sàng ≤ 2 / 3,5 / 1 s, khung chờ), NFR-12
+  (≥ 55 / p5 ≥ 45 tầm trung, ≥ 30 / ≥ 25 yếu, 0 khung > 100 ms, tác vụ dài ≤ 200 ms), NFR-15 (S26 lần đầu ≤ 3 / 5 / 1,5 s),
+  NFR-16 (khung hình S26 theo V26-99). Mới: AC-14.8 (khung chờ tới khi phòng 3D vẽ xong), AC-21.7 (chất lượng hình thích ứng),
+  AC-21.8 (hình 3D mất rồi trở lại trong 3 s — tiếp tục nguyên trạng), AC-21.9 (thử lại phần 3D 0,5 / 1,5 s, tải lại trang một
+  lần), NFR-20 (quay lại S26, bộ nhớ), NFR-21 (độ tin cậy khôi phục); §1, §7, §8, §10, §11, §12 Session 2026-12-05 (V26-99).
+  test-cases.md: viết lại TC-124, TC-128, TC-141, TC-142, TC-153, TC-170, TC-235; sửa TC-083, TC-168, TC-169; mới TC-238 –
+  TC-245; tổng 245 (187 Pass, 6 Fail, 6 Bị chặn, 36 Chưa chạy, 10 Thủ công). tasks.md: T054 – T057 (code-first, đã làm).
+- Checked: `node scripts/check-spec-html.mjs 022` ✓ 174 AC, 21 NFR; `sdd check 022` 0 lỗi; `sdd trace 022` không còn
+  "has no task" (AC-14.8, AC-21.6 – AC-21.9, AC-11.8, AC-19.10 chưa có script QA — việc của `/test-module`).
+- Khoảng cách đã biết (giữ ngân sách, không hạ — số đo `docs/perf/runs/2026-12-05-1443-mid`, `…-1451-low`): S31 sẵn sàng
+  4,4 s (tầm trung) / 9,5 s (yếu); S31 tầm trung 1 khung > 100 ms, tác vụ dài 208 ms; S31 yếu 2 khung > 100 ms; S26 lần đầu
+  4,3 / 9,1 s, tầm trung 3 khung > 100 ms, tác vụ 249 ms, heap +4,6 MB / 3 vòng.
+- Open (chủ dự án xem khi duyệt lại): giữ ngân sách S31 ≤ 2 s / 3,5 s làm mục tiêu hay chấp nhận tạm; chưa đo trên điện thoại
+  thật; trong 3 s chờ hình 3D trở lại S31 không hiện "Đang tải lại hình…" như S26 (vùng cảnh có thể trống).
+- Next: chủ dự án duyệt (`sdd approve 022`), rồi `/test-module 022` cho 36 ca "Chưa chạy" (script TC-124, TC-128, TC-141,
+  TC-153 đã bỏ — viết lại; TC-238 – TC-245 mới, cần `__SAT_QA__` / `navigator.webdriver` cho hook và `sdd run perf`).
+- Verify with: node scripts/check-spec-html.mjs 022 && node .sdd/scripts/sdd.mjs check 022 && node .sdd/scripts/sdd.mjs trace 022

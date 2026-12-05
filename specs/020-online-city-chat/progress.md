@@ -205,3 +205,32 @@
 - Blockers / questions: none. AC-1.10 cites 019 AC-11.3 as the error screen — spec 019 is being changed in parallel; if its
   AC id differs, update the reference in 020.
 - Verify with: node .sdd/scripts/sdd.mjs check 020
+
+## Handoff 2026-12-05 — V26-99 spec change (product-analyst)
+
+- Status: 020 `clarified` (re-approval pending — `sdd approve` is the owner's)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session (code is the reference — perf work 2026-12-04 / 12-05, ADR-0014): spec.md / spec.html —
+  **changed** AC-1.10 (error screen, and leaving the city, only when 019's recovery fails: chunk retries 0,5 s / 1,5 s, stale
+  chunk reload, context not back in 3 s; reason logged), AC-2.5 (slow device = adaptive quality, no still mode; others always
+  walk), AC-12.1 / AC-12.5 (pre-tinted fills, no backdrop blur; same opacity and contrast rules), NFR-3 (V26-99 budgets:
+  mid ≥ 55 / p5 ≥ 45, low ≥ 30 / ≥ 25, desk1 ≥ 58 / ≥ 55, no frame > 100 ms, long tasks ≤ 200 / 300 / 100 ms, 20 other HVs;
+  100-HV ≥ 30 / ≥ 20 and 20 KB/s kept); **added** AC-1.12 (stays in the city while a lost context is awaited, resumes with
+  state), AC-2.6 (walks coalesced ≤ 5 / s, latest wins, silent), AC-9.7 (jittered backoff 1 → 2 → 3 s, ≤ 4 s), AC-9.8
+  (`offline` → banner at once, no retries until `online`), AC-9.9 (hidden page keeps the city, no retries while hidden,
+  reconnect at once when shown / unfrozen), AC-9.10 (one stream per page), NFR-10 (S26 ready / back / memory / context
+  restore / error log); no AC removed, no renumbering. §1, US-2, US-6, §7 (chat look, wording table), §8, §10, §11 updated;
+  §12 "Session 2026-12-05 (V26-99)" with measured values and known gaps. tasks.md: T036 `[x]` (code-first). test-cases.md:
+  TC-084, TC-094 (no blur — Script emptied, old scripts assert `blur(…)`), TC-104 (no still mode — script kept), TC-105
+  (error after retries / after 3 s) rewritten, "Chưa chạy"; new TC-109 (context restore), TC-110 (chunk retry), TC-111
+  (walk coalescing, API), TC-112 – TC-115 (reconnect), TC-116 / TC-117 (perf budgets, Thủ công); summary 117 / 81 Pass /
+  3 Fail / 28 Chưa chạy / 5 Thủ công. No code, QA script, steering doc or other module touched.
+- Evidence: `node .sdd/scripts/sdd.mjs check 020` → 0 error(s), 0 warning(s); `node scripts/check-spec-html.mjs 020` → ✓ 105 AC,
+  10 NFR; `node .sdd/scripts/sdd.mjs trace 020` → no "has no task" gap (AC-1.9 – 1.12, 2.6, 6.9, 9.7 – 9.10 without a saved
+  script — expected until QA runs).
+- Known budget gaps (kept as targets, spec §12): S26 cold ready 4,3 s mid / 9,1 s low (3 / 5 s); longest task 0,25 s mid /
+  0,44 s low; frames > 100 ms 3 mid / 6 low; heap +4,6 MB after 3 cycles (2 MB); 100-HV frame rate not measured (TC-077).
+- Next: owner re-approval (`sdd approve 020`), then `/test-module 020` — write scripts for TC-084, 094, 105, 109 – 115; run
+  TC-116 / TC-117 with `node .sdd/scripts/sdd.mjs run perf`.
+- Blockers / questions: none blocking. AC-2.5 / §8 mention "019 AC-11.6 cũ" (still mode) — if spec 019 renumbers or keeps
+  AC-11.6 with new wording, align the reference.
+- Verify with: node .sdd/scripts/sdd.mjs check 020
