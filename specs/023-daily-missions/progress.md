@@ -1,5 +1,23 @@
 # Progress — 023 Nhiệm vụ hằng ngày
 
+## Handoff 2026-12-02 — V26-89 three fixed mission slots, no endless repeats, chat-style panel (implementer)
+
+- Status: 023 implementing; owner change coded first, logged in decisions.md (V26-89) — **spec 023 not updated yet**
+  (§7 pool, REQ-2 / NFR-5, REQ-6 / REQ-7 look); prototype not updated. Not committed.
+- Done: `@sat/shared` missions.ts — slots Chủ đề (+50) / Hoạt động (+40) / Trò chơi (+30), new pool `topic@<topic>` (9),
+  `temple` / `temple-pray`, `lucky`, `run-1`, `quiz-1`; old pool kept readable with its old rewards; `pickMissions(e,
+  randomInt, history)` → deck of topics (`topicBag`) + no 3 days in a row for slots 2 / 3; events `prayer`, `offering`,
+  `lucky`, `quizRound`. API: `daily_missions.topicBag`, history from the 2 latest days; TempleService / LuckyService /
+  QuizService.settle record the events. Web: MissionsPanel / DailyBox rewritten (chat look, "Chỉ đường"-style rows),
+  MissionNotice on S32 and S28, `check()` after prayer / offering / purchase. missions.test.ts rewritten for the pool
+  and the pick (deck: 200 rounds of 9 all distinct, never twice in a row; slots 2 / 3 never 3 in a row).
+- Checked: typecheck + eslint clean; shared missions 24/24; full suite 1976 passed / 2 failed — `session.test.ts`
+  (unrelated, known) and `routes.test.tsx` 401 case (flaky under load: 64/64 twice alone); build OK; headless 1440 × 900 and
+  390 × 844: daily box + panel in the dark style, a new HV with 0 xu drew topic / "Cầu nguyện ở Chùa" / runner; a prayer
+  (POST /api/temple/prayers) set "Cầu nguyện ở Chùa" to 1/1 Hoàn thành; no console errors.
+- Open: spec change for V26-89 (023, with 018 / 021 / 024 wording); QA test cases of 023 to rewrite for the new pool.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/missions.test.ts
+
 ## Handoff 2026-11-30 — QA chạy lại 2026-11-30-1604 (một phần, sau 68be513)
 
 - Status: implementing (không chuyển verified — lần chạy một phần).
@@ -68,3 +86,45 @@
 - Next: `/test-module 023` trong phiên mới (agent QA, Playwright MCP).
 - Blockers / questions: none.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/missions.test.ts
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync for V26-89 (product-analyst)
+
+- Status: 023 draft (reopened V26-95; owner re-approval needed: `node .sdd/scripts/sdd.mjs approve 023 --by "canh"` after
+  `/sdd-clarify` → clarified). Not committed.
+- Done: spec.md — §1 update callout; REQ-2 rewritten for the 3 groups "Chủ đề" +50 / "Hoạt động" +40 / "Trò chơi" +30
+  (AC-2.1, AC-2.2, AC-2.3, AC-2.6 changed in place; new AC-2.7 topic deck, AC-2.8 no 3 mission days in a row); AC-3.3, AC-3.6,
+  AC-3.7 changed, new AC-3.8 (024 prayer / offering, 021 purchase, 018 round ended); AC-5.1, AC-6.1, AC-6.2, AC-7.1, AC-11.3,
+  AC-12.1 (+S28, S32), AC-13.1, AC-13.2, AC-13.5, AC-13.6, AC-15.3 changed; new AC-5.7, AC-7.5 (020 chat look, "Chỉ đường"
+  rows); NFR-5 replaced (deck / no-repeat, eligibility), NFR-6, NFR-7, NFR-9, NFR-10 amended; §7 new table "Kho nhiệm vụ
+  (V26-89)" (#12 – #16 + #4), old table kept as "trước V26-89"; §8, §9, §10, §11, §12 Session 2026-12-03 (V26-95). No AC
+  withdrawn or renumbered. spec.html mirrored (78 AC, 10 NFR). test-cases.md: 114 TC (58 rewritten → "Chưa chạy", 9 new TC-106 – TC-114; 2 Pass, 106 Chưa chạy, 6 Thủ công),
+  legacy-pool cases kept as AC-3.7 cases with dev presets.
+- Next: owner review of the §12 V26-95 assumptions ("ngày trước" = the HV's latest mission day; legacy picks shown with the
+  new group labels) → `/sdd-clarify 023` / approve; `/test-module 023` (scripts TC-095 – TC-105 must be re-recorded).
+- Blockers / questions: prototype not updated for V26-89 (see check-spec-prototype output in the V26-95 report).
+- Verify with: node .sdd/scripts/sdd.mjs check 023 && node scripts/check-spec-html.mjs 023
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 023 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: MissionsLayer `mode` prop and the 2D-only arrival text removed.
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version); QA scripts that use the 2D view must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 023` — fix the QA NG cases (plan above), then `/test-module 023`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 023 `implementing`. Not committed.
+- Done: panel reloads on open (TC-036); "Nhiệm vụ" usable over the player list (TC-040, portal layer); focus kept after "Nhận thưởng" (TC-075); "Hoàn thành" ≥ 4.5:1 (TC-086, 112); compact panel (TC-087); F1 wallet (TC-055); `return-to.ts` (TC-004).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: TC-086 script uses `noWebGL` (2D); TC-072 per V26-97; cleaner TC-040 fix would be a non-modal player list in 020.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 023`), QA scripts rewritten for the removed 2D view, then `/test-module 023`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 023 `clarified` (from `draft`, reason "V26-96 + V26-97 folded in"); owner re-approval needed (`sdd approve 023`). Not committed.
+- Done: spec.md — §1 callout 2026-12-04; 2D removed without renumbering: AC-4.2 (no opaque 2D button), AC-5.7 / AC-7.1 (no "trên bản 2D"), AC-13.5 rewritten ("Đi tới" only on the 3D map, never a card focus), AC-13.6 rewritten (bridge / gazebo counted only on arrival, never on "Đi tới"); new AC-4.6 (nothing of 023 on S26's "Không tải được hình 3D" screen, box not marked seen, shown next time); behaviour of the QA fixes recorded: AC-6.3 (reload on every panel open), AC-7.1 (420 ± 1 px from 1024 px), AC-7.3 ("Nhiệm vụ" usable over "Người chơi online"), AC-7.5 ("Hoàn thành" ≥ 4,5:1 over white / black), new AC-15.6 (focus after "Nhận thưởng"); V26-97 Q6: NFR-6 + AC-14.3 note (unknown claim field → invalid data, not A05); §7 #4 description without "(3D hoặc Chế độ đơn giản)", #1 – #3 / UI-strings 2D parts marked removed; §3, §4 US-6 / US-8, §8 (4 new edge cases), §9, §10, §11, §12 Session 2026-12-04. spec.html mirrored (80 AC, 10 NFR). test-cases.md: 18 rows rewritten → "Chưa chạy" (TC-012, 018, 020, 023, 035, 036, 038, 040, 058, 068, 069, 072, 075, 086, 087, 101, 111, 112); Tóm tắt 114 = 88 Pass / 2 Fail / 18 Chưa chạy / 6 Thủ công; header notes without 2D / `data-mode`. tasks.md: T023 (2D removal, AC-4.2, 4.6, 13.5, 13.6) and T024 (QA fixes, AC-6.3, 7.1, 7.3, 7.5, 15.6) added as todo — both already built code-first, `/module 023` confirms and marks them; T025 (todo) — the shipped description of `run-1` still says "(3D hoặc Chế độ đơn giản)" (TC-035 will fail until fixed).
+- Evidence: `node scripts/check-spec-html.mjs 023` → ✓ 80 AC, 10 NFR; `node .sdd/scripts/sdd.mjs check 023` → 0 error(s), 0 warning(s); `sdd trace 023` gaps only "AC-4.6 / AC-15.6 has no test citing …" (QA scripts not yet recorded), no "has no task".
+- Next: owner review of §12 Session 2026-12-04 (Q6 is an assumption) → `sdd approve 023`; `/module 023` (T023 – T025); `/test-module 023` re-records every script using `noWebGL` / `simpleRun` / 2D.
+- Blockers / questions: none blocking.
+- Verify with: node .sdd/scripts/sdd.mjs check 023 && node scripts/check-spec-html.mjs 023

@@ -5,10 +5,10 @@ title: Giải trí — bản đồ thành phố 3D và sảnh chờ
 status: implementing
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
-updated: 2026-11-06
+updated: 2026-12-04
 approved_by: canh
-approved_at: 2026-11-06
-reopened_reason: V26-50: Khu trò chơi destination, light menu edge, no scrollbar, sharper icons
+approved_at: 2026-12-04
+reopened_reason: V26-96 bỏ 2D + V26-97 quyết định QA
 ---
 
 # Entertainment City Map and Game Lobbies (Giải trí — bản đồ thành phố 3D và sảnh chờ)
@@ -33,6 +33,49 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
+> **Cập nhật 2026-12-04 (V26-96 — bỏ bản 2D; V26-97 — trả lời xung đột QA, theo chủ dự án; cùng các sửa lỗi QA đã đổi
+> hành vi):** (1) **Không còn bản 2D:** khi thiết bị không hiển thị được hình 3D, phần 3D không tải được hay cảnh 3D gặp
+> lỗi (kể cả mất ngữ cảnh 3D giữa chừng), S26 và S27 hiển thị **màn hình lỗi 3D** — khung xương (skeleton), "Không tải
+> được hình 3D", "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và
+> nút **"Về trang chủ"** (S01); không lưới thẻ 2D, không hình 2D của nhân vật, không nút "Thử lại" (AC-11.7 – AC-11.9 mới;
+> bỏ AC-11.3, AC-11.4). Thiết bị chậm vẫn giữ bản 3D đứng yên (AC-11.6); danh sách tương đương và giảm chuyển động giữ
+> nguyên. (2) **Trò chạy bỏ "Chế độ đơn giản":** sảnh chờ không còn "Chế độ chơi", "Vào chơi" luôn bắt đầu lượt 3D (bỏ
+> AC-9.2, AC-9.4; sửa AC-3.3, AC-9.1, AC-9.3). (3) **V26-97:** biển hiệu "Khu trò chơi" song song với cổng, bỏ yêu cầu chữ
+> "hiển thị nằm ngang" (AC-4.9); "Chùa" (#17) là mục cuối có hành động của danh sách tương đương — #18, #19 chỉ cho nhân
+> vật đi tới cửa (§7). (4) **Sửa lỗi QA đổi hành vi:** tên lơ lửng nằm trong dải thanh trên, đè nút tròn hay bị mép cửa sổ
+> cắt thì bị ẩn (AC-4.11 mới; vùng chạm 46 px — §7); màn hình đang tải "Đang tải Giải trí…" đóng ở khung hình đầu tiên
+> của bản đồ (AC-4.7); dòng "Không tải được nhân vật của bạn…" tính thời gian từ lúc màn hình đang tải đóng (AC-12.10);
+> "giữa cửa sổ" = giữa phần bản đồ (cửa sổ trừ thanh trên — §7); trình đọc màn hình đọc vị trí "k / n" của mỗi dòng menu
+> (§7). Sửa §1, §2, §4 (US-2, US-7), AC-3.3, AC-4.7, AC-4.9, AC-9.1, AC-9.3, AC-11.1, AC-12.10, AC-14.1, NFR-1, NFR-6,
+> NFR-8; bỏ AC-9.2, AC-9.4, AC-11.3, AC-11.4 (giữ số, không dùng lại); thêm AC-4.11, AC-11.7, AC-11.8, AC-11.9; §7 – §12
+> cập nhật. Không đánh số lại. §12 Session 2026-12-04 (V26-96, V26-97).
+>
+> **Cập nhật 2026-12-03 (V26-95 — đồng bộ spec với các quyết định của chủ dự án đã được code trước, V26-69 – V26-94, và
+> câu chữ còn treo của 021 – 024):** (1) **Bản đồ lớn hơn và đa dạng hơn:** các tòa nhà chủ đề giao tiếp của 022 không
+> còn đứng chung "Phố giao tiếp" mà mỗi tòa là một **công trình điểm nhấn** trên khu đất riêng 2 × 2 ô phố quanh công
+> viên (V26-69 – V26-71; "Bệnh viện & nhà thuốc" phía tây, lớn nhất); "Cửa hàng số may mắn" (021) có ô phố riêng phía đông
+> nam công viên (V26-74); thêm **"Nhà sinh hoạt cộng đồng"** (#18, phía đông công viên, mái cao nhất thị trấn) và
+> **"Trang trại bò sữa"** (#19, ở vùng **ngoại ô phía đông** mới) — hai công trình cảnh quan: chạm vào chỉ cho nhân vật đi
+> tới cửa, không mở gì (V26-69, V26-70); 11 ô nhà được thay bằng **tiện ích công cộng** (quảng trường tháp đồng hồ — tháp
+> lớn kiểu Victoria từ V26-83 —, hai vườn hoa, sân chơi, sân bóng rổ, bến xe buýt, bãi đỗ xe, thư viện, trường học, đội
+> cứu hỏa, công an, 4 nhà chờ xe buýt). Bản đồ nay có **ba vùng ngoại ô** (nam: "Sân bay", "Ga tàu" — 022 V26-57; tây:
+> "Chùa" — 024 V26-67; đông: trang trại) mỗi vùng sau một dải rừng chỉ có một con đường xuyên qua. Mọi công trình điểm
+> nhấn quay mặt về phía người xem (nam), trừ **"Nhà hàng" quay về phía công viên (đông)** (V26-76 → V26-81, V26-87).
+> **Đồ vật trên phố:** đèn giao thông chỉ ở ngã tư bốn nhánh của trung tâm, biển báo theo cặp ở các ngã ba, ít đèn trong
+> công viên, không đèn đường cạnh rặng tre của Nhà hàng, không cây ven đường, không hành lang có mái quanh công viên
+> (V26-76 – V26-80, V26-82, V26-88). **Biển hiệu "Khu trò chơi"** lớn, song song với cổng, ngả về phía người xem cho chữ
+> nét (V26-72, V26-75). (2) **Menu "Chỉ đường" có 8 dòng chính** — "Khu trò chơi", "Cửa hàng", **"Công viên"**, "Số may
+> mắn", **"Giao tiếp"**, "Chùa", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa"; hai **dòng nhóm** "Công viên" (Quảng
+> trường, Hồ và cầu gỗ, Chòi nghỉ mát) và "Giao tiếp" (7 tòa nhà chủ đề, "Ga tàu", "Sân bay") mở một **menu con bên cạnh
+> menu** (trên điện thoại menu con phủ lên menu, dòng đầu "Quay lại · {nhóm}"), phím → / ← / Escape (V26-90, V26-91);
+> dòng điểm đến: tên bên trái, biểu tượng 3D bên phải; dòng nhóm: biểu tượng bên trái, tên, mũi tên chỉ sang phải (V26-92, V26-94).
+> (3) **Nhân vật luôn đi bộ**, kể cả khi thiết bị chậm đã dừng chuyển động trang trí (AC-11.6); chỉ khi giảm chuyển động
+> nhân vật mới tới đích ngay (V26-86). (4) **Màn hình đang tải "Đang tải Giải trí…"** che S26 tới khi bản đồ 3D vẽ xong
+> (V26-93). Sửa §1, §4 (US-1, US-9), AC-4.1, AC-4.2, AC-11.1, AC-11.3, AC-11.5, AC-11.6, AC-12.4, AC-12.7, AC-14.2 –
+> AC-14.5, AC-14.7, AC-14.9, AC-15.1, AC-15.3, AC-15.5, NFR-1, NFR-6, NFR-10; thêm AC-4.7 (màn hình đang tải), AC-4.8
+> (công trình cảnh quan), AC-4.9 (biển hiệu Khu trò chơi), AC-4.10 (đồ vật trên phố), AC-14.10 – AC-14.12 (menu con);
+> §7 – §12 cập nhật. Không đánh số lại, không AC nào bị bỏ. §12 Session 2026-12-03 (V26-95).
+>
 > **Cập nhật 2026-11-06 (V26-50 — góp ý về menu "Chỉ đường" đã dựng theo V26-49, theo chủ dự án):** (1) **Các trò chơi
 > gộp thành một điểm đến "Khu trò chơi":** menu "Chỉ đường" còn **5 dòng** theo thứ tự "Khu trò chơi", "Cửa hàng",
 > "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ mát" (§7). "Khu trò chơi" thay 5 dòng tòa nhà trò chơi / "Sắp ra mắt" và
@@ -146,7 +189,8 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 | "Chỉ đường" có ích (V26-48) | Tỷ lệ lần mở S26 bản 3D có ít nhất một lần chọn điểm đến trong menu "Chỉ đường", trong 30 ngày sau phát hành | ≥ 20% |
 | Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây của bản đồ 3D trên thiết bị tham chiếu của 017 | ≥ 30 (NFR-2) |
 | Sắc nét | Tỷ lệ lần thử trên màn hình có tỷ lệ điểm ảnh ≥ 2 mà bản đồ được vẽ ở độ phân giải 2 × kích thước cửa sổ | 100% (NFR-9) |
-| Không ai bị loại | Tỷ lệ chức năng của S26 / S27 dùng được bằng bàn phím, trình đọc màn hình và bản 2D | 100% (NFR-6, AC-11.1 – AC-11.4) |
+| Không ai bị loại | Tỷ lệ chức năng của S26 / S27 dùng được bằng bàn phím và trình đọc màn hình | 100% (NFR-6, AC-11.1, AC-11.2) |
+| Không bị kẹt khi 3D không chạy (V26-96) | Tỷ lệ lần thử 3D không chạy được (tắt WebGL, phần 3D không tải được, mất ngữ cảnh 3D) mà S26 / S27 hiển thị màn hình lỗi 3D có nút "Về trang chủ" thay vì trang trắng, treo hay bản 2D | 100% (AC-11.7 – AC-11.9, NFR-8) |
 | Riêng tư | Số trường số dư, giao dịch hay lượt chơi của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-7) |
 
 ## 3. Actors & Context
@@ -169,20 +213,25 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - US-1 (P1): Là HV, tôi muốn chạm mục "Giải trí" trên thanh tab để mở một bản đồ thành phố 3D toàn màn hình có các trò
   chơi, để tìm và chọn trò chơi một cách vui hơn.
   - Why this priority: là lối vào mới của mọi trò chơi; thiếu nó các trò chơi không còn lối vào (S22 bị thay).
-  - Independent test: HV Trần Minh Anh (500 xu) chạm "Giải trí" → S26 toàn cửa sổ, không có thanh tab; nhân vật của Minh
+  - Independent test: HV Trần Minh Anh (500 xu) chạm "Giải trí" → (V26-93) màn hình đang tải "Đang tải Giải trí…" tới
+    khi bản đồ vẽ xong → S26 toàn cửa sổ, không có thanh tab; nhân vật của Minh
     Anh ở giữa màn hình, đứng ở quảng trường có đài phun nước giữa công viên trung tâm, ở mức phóng to 50 %; "Phóng to" và
     "Thu nhỏ" đều bật; góc trên bên phải "500 xu" và "Lịch sử xu"; thu nhỏ hết cỡ → thấy toàn bộ bản đồ: thị trấn đường
     phố lát đá, công viên rộng nhất bản đồ (hồ có cầu gỗ, chòi nghỉ mát, nhiều cây, bồn hoa), nhà nhiều kiểu khác nhau
     khắp các dãy phố, đèn đường, bãi cỏ quanh thị trấn và bìa rừng bao quanh ở cả bốn phía; phía bắc công viên là lô
     "Khu trò chơi" có cổng biển hiệu, trong đó các tòa nhà
     "Chạy cùng chibi", "AI là triệu phú" và 3 tòa nhà "Sắp ra mắt"; "Cửa hàng" là cửa hiệu ngay phía tây lô; tên lơ lửng
-    trên từng tòa, không tên nào đè lên tên khác; "Quay lại" → về màn hình trước.
+    trên từng tòa, không tên nào đè lên tên khác; "Quay lại" → về màn hình trước. (V26-95) Thu nhỏ hết cỡ còn thấy: các
+    tòa nhà chủ đề giao tiếp, mỗi tòa một khu đất lớn quanh công viên, "Cửa hàng số may mắn" trên ô phố riêng, "Nhà sinh
+    hoạt cộng đồng" phía đông công viên, các tiện ích công cộng (tháp đồng hồ, sân chơi, trường học…), và ba vùng ngoại ô
+    sau dải rừng — sân bay và ga tàu ở phía nam, chùa ở phía tây, trang trại bò sữa ở phía đông; chạm "Nhà sinh hoạt cộng
+    đồng" → nhân vật đi tới cửa, không mở gì.
 - US-2 (P1): Là HV, tôi muốn chọn một trò chơi trên bản đồ, thấy màn hình đang tải rồi vào sảnh chờ có nhân vật của tôi,
   chỉnh cài đặt và bấm "Vào chơi", để bắt đầu chơi đúng cách tôi muốn.
   - Why this priority: lõi của yêu cầu; nối bản đồ với trò chơi.
   - Independent test: S26 → chạm "Chạy cùng chibi" → "Đang tải Chạy cùng chibi…" → S27: bên trái nhân vật của Minh Anh
-    đứng đung đưa, bên phải "Chạy cùng chibi", mô tả, "500 xu", "Cấp HSK", "Chế độ chơi", "Âm thanh", "Vào chơi" → chọn
-    "HSK 2", "Chế độ đơn giản" → "Vào chơi" → S23 Chế độ đơn giản HSK 2. Làm lại với "AI là triệu phú" → "Vào chơi" →
+    đứng đung đưa, bên phải "Chạy cùng chibi", mô tả, "500 xu", "Cấp HSK", "Âm thanh", "Vào chơi" (không có "Chế độ
+    chơi" — V26-96) → chọn "HSK 2" → "Vào chơi" → S23 lượt 3D HSK 2. Làm lại với "AI là triệu phú" → "Vào chơi" →
     S25 bảng "Thể lệ" bước 1/8.
 - US-3 (P1): Là HV, tôi muốn mở Cửa hàng ngay từ công trình "Cửa hàng" trên bản đồ, để mua trang bị không qua sảnh chờ.
   - Why this priority: Cửa hàng là nơi tiêu xu; S22 từng có nút "Cửa hàng".
@@ -208,11 +257,15 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   - Independent test: Minh Anh có lượt 018 đang diễn ra → công trình "AI là triệu phú" có nhãn "Đang chơi dở"; "Lịch sử
     xu" → danh sách giao dịch của 017.
 - US-7 (P2): Là HV dùng điện thoại yếu, bật giảm chuyển động, dùng bàn phím hoặc trình đọc màn hình, tôi muốn dùng đủ
-  mọi chức năng của bản đồ và sảnh chờ mà không cần hình 3D.
-  - Why this priority: không loại HV nào; 3D là trang trí.
-  - Independent test: trình duyệt tắt 3D → S26 hiển thị "Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được
-    đầy đủ." và lưới thẻ các công trình; Tab tới "AI là triệu phú", Enter → sảnh chờ với nhân vật 2D → "Vào chơi". Bản 3D
-    với bàn phím: Tab tới "Cửa hàng" trong danh sách tương đương, Enter → S24 mở ngay, nhân vật không đi.
+  mọi chức năng của bản đồ và sảnh chờ, và khi thiết bị của tôi không hiển thị được hình 3D thì được báo rõ và có lối về
+  trang chủ (V26-96: không còn bản 2D).
+  - Why this priority: không loại HV nào và không để HV kẹt trước một trang trắng; bàn phím và trình đọc màn hình dùng
+    danh sách tương đương của bản đồ 3D.
+  - Independent test: bản 3D với bàn phím: Tab tới "Cửa hàng" trong danh sách tương đương, Enter → S24 mở ngay, nhân vật
+    không đi. Bật giảm chuyển động → bản đồ đứng yên, chạm đích → nhân vật ở ngay đích. Trình duyệt tắt 3D → S26: thanh
+    trên ("Quay lại", "Giải trí", số dư, "Lịch sử xu"), khung xương ở chỗ bản đồ, "Không tải được hình 3D", "Thiết bị hoặc
+    kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và "Về trang chủ" — không lưới
+    thẻ, không nút "Thử lại"; chọn "Về trang chủ" → S01. Mở thẳng sảnh chờ "Chạy cùng chibi" → cùng màn hình lỗi.
 - US-8 (P1): Là HV, tôi muốn nhấp / chạm một chỗ trên đường để nhân vật chibi của tôi đi bộ tới đó, và nhấp / chạm một tòa
   nhà để nhân vật đi tới cửa rồi vào, để thành phố có cảm giác như một trò chơi thật (V26-45).
   - Why this priority: lõi của V26-45; chọn tòa nhà nay đi qua bước đi tới cửa; nền cho thành phố trực tuyến (020).
@@ -227,22 +280,29 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     dừng, không vào rừng.
 - US-9 (P1): Là HV, tôi muốn bấm "Chỉ đường" để thấy danh sách các địa điểm trong thành phố và chọn một địa điểm để nhân
   vật của tôi tự đi tới đó, để không phải tự tìm đường trên bản đồ (V26-48; menu có biểu tượng 3D — V26-49; các trò
-  chơi gộp thành "Khu trò chơi" — V26-50).
+  chơi gộp thành "Khu trò chơi" — V26-50; dòng nhóm "Công viên" / "Giao tiếp" mở menu con bên cạnh — V26-90, V26-91).
   - Why this priority: yêu cầu trực tiếp của người dùng; từ V26-48 góc nhìn đầu không còn thấy mọi công trình, "Chỉ đường"
-    là lối nhanh nhất tới chúng (từ V26-50 tới các trò chơi qua điểm đến "Khu trò chơi").
+    là lối nhanh nhất tới chúng (từ V26-50 tới các trò chơi qua điểm đến "Khu trò chơi"; từ V26-69 tới các tòa nhà chủ đề
+    trải khắp thị trấn qua nhóm "Giao tiếp").
   - Independent test: S26 → nút tròn biểu tượng bản đồ "Chỉ đường" trong cột nút ở góc dưới bên phải → một menu dọc
-    trong suốt mở ngay cạnh nút, viền ngoài xám nhạt, không tiêu đề, không nút "Đóng", không mô tả, không thanh cuộn: 5
-    dòng, mỗi dòng một biểu tượng 3D nét của địa điểm và tên ngắn "Khu trò chơi", "Cửa hàng", "Quảng trường", "Hồ và cầu
-    gỗ", "Chòi nghỉ mát", không ổ khóa hay nhãn nào; biểu tượng "Khu trò chơi" cho thấy cổng vòm có biển hiệu và các tòa
-    nhà trò chơi phía sau, biểu tượng "Hồ và cầu gỗ" cho thấy hồ hoa súng và cầu gỗ như trên bản đồ, không có nhân vật
-    nào → chọn "Khu trò chơi" → menu đóng, dấu đích ở giữa cổng vòm, không tòa nhà nào được làm nổi bật, nhân vật đi tới,
-    góc nhìn đi theo; tới nơi không mở gì → chạm "AI là triệu phú" trong lô → nhân vật đi tới cửa rồi "Đang tải AI là
-    triệu phú…". Mở lại menu, chọn "Cửa hàng" → dấu đích trước cửa, Cửa hàng được làm nổi bật, tới nơi nhân vật quay mặt
-    về cửa, S24 không mở → chạm Cửa hàng → S24 ngay. Ở 390 px vẫn là menu cạnh nút (không trượt từ cạnh dưới), đủ 5 dòng,
-    không cuộn. Bàn phím: Tab tới "Chỉ đường", Enter → tiêu điểm ở "Khu trò chơi", mũi tên lên → "Chòi nghỉ mát" (quay
-    vòng), Home → "Khu trò chơi", mũi tên xuống tới "Hồ và cầu gỗ", Enter → nhân vật đi tới giữa cầu gỗ; mở lại, Escape →
-    menu đóng, tiêu điểm về "Chỉ đường"; mở lại, Tab → menu đóng, tiêu điểm sang phần tử kế tiếp. Ngay khi S26 mở chọn
-    "Quảng trường" → menu đóng, nhân vật không đi.
+    trong suốt mở ngay cạnh nút, viền ngoài xám nhạt, không tiêu đề, không nút "Đóng", không mô tả, không thanh cuộn: 8
+    dòng chính "Khu trò chơi", "Cửa hàng", "Công viên", "Số may mắn", "Giao tiếp", "Chùa", "Nhà sinh hoạt cộng đồng",
+    "Trang trại bò sữa", không ổ khóa hay nhãn nào; dòng điểm đến có tên bên trái và biểu tượng 3D nét của địa điểm bên
+    phải; hai dòng nhóm "Công viên" và "Giao tiếp" có biểu tượng bên trái, tên và mũi tên chỉ sang phải; biểu tượng "Khu
+    trò chơi" cho thấy cổng vòm có biển hiệu và các tòa nhà trò chơi phía sau, không có nhân vật nào → chọn "Khu trò chơi"
+    → menu đóng, dấu đích ở giữa cổng vòm, không tòa nhà nào được làm nổi bật, nhân vật đi tới, góc nhìn đi theo; tới nơi
+    không mở gì → chạm "AI là triệu phú" trong lô → nhân vật đi tới cửa rồi "Đang tải AI là triệu phú…". Mở lại menu,
+    chọn "Cửa hàng" → dấu đích trước cửa, Cửa hàng được làm nổi bật, tới nơi nhân vật quay mặt về cửa, S24 không mở →
+    chạm Cửa hàng → S24 ngay. Mở lại menu ở 1280×720, chọn "Giao tiếp" → menu con mở ngay bên trái menu, ngang dòng
+    "Giao tiếp" (dòng này vẫn được tô sáng, menu chính không cao thêm): "Nhà hàng", "Khách sạn", "Siêu thị & chợ", "Trà
+    sữa & cà phê", "Đi lại & hỏi đường", "Bệnh viện & nhà thuốc", "Ngân hàng & bưu điện", "Ga tàu", "Sân bay" → chọn
+    "Khách sạn" → cả hai đóng, Khách sạn được làm nổi bật, nhân vật đi tới cửa, tới nơi không mở gì. Ở 390 px chọn
+    "Công viên" → menu con phủ lên menu, dòng đầu "Quay lại · Công viên", rồi "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ
+    mát"; "Quay lại · Công viên" → về menu chính, tiêu điểm ở "Công viên". Bàn phím: Tab tới "Chỉ đường", Enter → tiêu
+    điểm ở "Khu trò chơi", mũi tên lên → "Trang trại bò sữa" (quay vòng), Home → "Khu trò chơi", mũi tên xuống tới "Công
+    viên", mũi tên phải → menu con mở, tiêu điểm ở "Quảng trường", mũi tên xuống → "Hồ và cầu gỗ", Enter → cả hai đóng,
+    nhân vật đi tới giữa cầu gỗ; mở lại, Escape → menu đóng, tiêu điểm về "Chỉ đường"; mở lại, Tab → menu đóng, tiêu điểm
+    sang phần tử kế tiếp. Ngay khi S26 mở chọn "Công viên" → "Quảng trường" → menu đóng, nhân vật không đi.
 
 ## 5. Functional Requirements
 
@@ -267,22 +327,27 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-3: Replacing S22 as the entrance — Bản đồ thay trang "Trò chơi" S22
 
-<!-- Story: US-1, US-6 · Priority: P1 · Screens: S13 (012), S22 (017), S26, S27 -->
+<!-- Story: US-1, US-6 · Priority: P1 · Screens: S13 (012), S22 (017), S26, S27 · Sửa 2026-12-04 (V26-96): AC-3.3 bỏ "Chế độ đơn giản" -->
 
 - AC-3.1: WHEN HV chọn thẻ "Trò chơi" trên S13 "Tự học" THE SYSTEM SHALL mở S26 "Giải trí" theo AC-1.2.
 - AC-3.2: WHEN bất kỳ lối nào khác mở S22 "Trò chơi" — "Về Trò chơi" trên bảng "Kết thúc lượt" (017), "Thoát" hoặc "Về Trò chơi" trên S25 (018), "Quay lại" của S24 khi S24 được mở trực tiếp (017), đường dẫn trực tiếp hay đã lưu tới S22 — THE SYSTEM SHALL mở S26 thay cho S22.
-- AC-3.3: THE SYSTEM SHALL không còn hiển thị trang S22 cho HV và cung cấp mọi chức năng của S22 ở chỗ mới: số dư và "Lịch sử xu" trên S26 (REQ-6), Cửa hàng là công trình trên S26 (AC-7.4), "Cấp HSK", "Hôm nay: {x}/{giới hạn} xu", "Kỷ lục", "Cách chơi", "Chơi" và "Chế độ đơn giản" trên sảnh chờ của trò chạy (REQ-9), lối vào và nhãn "Đang chơi dở" của AI là triệu phú trên S26 (AC-4.4) và sảnh chờ của nó (REQ-10).
+- AC-3.3: THE SYSTEM SHALL không còn hiển thị trang S22 cho HV và cung cấp mọi chức năng của S22 ở chỗ mới: số dư và "Lịch sử xu" trên S26 (REQ-6), Cửa hàng là công trình trên S26 (AC-7.4), "Cấp HSK", "Hôm nay: {x}/{giới hạn} xu", "Kỷ lục", "Cách chơi" và nút bắt đầu lượt ("Vào chơi" thay "Chơi") trên sảnh chờ của trò chạy (REQ-9) — trừ "Chế độ đơn giản", không còn ở đâu cả (V26-96) —, lối vào và nhãn "Đang chơi dở" của AI là triệu phú trên S26 (AC-4.4) và sảnh chờ của nó (REQ-10).
 
 ### REQ-4: City map — Bản đồ thành phố (S26)
 
-<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố · Sửa 2026-11-05 (V26-47): AC-4.1 công viên trung tâm, nhà nhiều kiểu, Khu trò chơi; AC-4.2 công trình trong Khu trò chơi, Cửa hàng ngoài lô; thêm AC-4.6 tên lơ lửng không chồng nhau · Sửa 2026-11-05 (V26-48): AC-4.1 bãi cỏ quanh thị trấn và bìa rừng bao quanh bản đồ; AC-4.3 góc nhìn ban đầu = nhân vật ở giữa, mức phóng to 50 %, không phải mức nhỏ nhất -->
+<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố · Sửa 2026-11-05 (V26-47): AC-4.1 công viên trung tâm, nhà nhiều kiểu, Khu trò chơi; AC-4.2 công trình trong Khu trò chơi, Cửa hàng ngoài lô; thêm AC-4.6 tên lơ lửng không chồng nhau · Sửa 2026-11-05 (V26-48): AC-4.1 bãi cỏ quanh thị trấn và bìa rừng bao quanh bản đồ; AC-4.3 góc nhìn ban đầu = nhân vật ở giữa, mức phóng to 50 %, không phải mức nhỏ nhất · Sửa 2026-12-03 (V26-95): AC-4.1 công trình điểm nhấn, tiện ích công cộng, ba vùng ngoại ô, đồ vật trên phố (V26-69 – V26-71, V26-70, V26-76 – V26-83, V26-88); AC-4.2 vị trí #7 – #19 và hướng mặt tiền (V26-81, V26-87); thêm AC-4.7 màn hình đang tải (V26-93), AC-4.8 công trình cảnh quan (V26-69, V26-70), AC-4.9 biển hiệu Khu trò chơi (V26-72, V26-75), AC-4.10 đồ vật trên phố (V26-76 – V26-80, V26-82, V26-88) · Sửa 2026-12-04: AC-4.7 màn hình lỗi 3D thay bản 2D (V26-96), đóng ở khung hình đầu tiên (sửa lỗi QA TC-099); AC-4.9 bỏ "hiển thị nằm ngang" (V26-97 Q2); thêm AC-4.11 tên lơ lửng bị ẩn (sửa lỗi QA TC-058) -->
 
-- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường; ở giữa thị trấn một công viên trung tâm rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, có quảng trường với đài phun nước ở chính giữa, lối đi lát đá, bãi cỏ, cây, bồn hoa, hồ có cầu gỗ và chòi nghỉ mát; lô Khu trò chơi có cổng vòm mang biển hiệu (§7); nhà trang trí thuộc ít nhất 8 kiểu khác nhau trải khắp thị trấn; đèn đường, ghế băng và hàng rào cây; bãi cỏ có cây quanh thị trấn và một dải bìa rừng bao quanh toàn bộ bản đồ ở cả bốn phía (§7) — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và không có sông, suối hay đảo cỏ nổi, rừng cây chỉ có ở dải bìa rừng.
-- AC-4.2: THE SYSTEM SHALL hiển thị mỗi công trình của bảng "Công trình trên bản đồ" (§7) đúng một lần, là một tòa nhà ở cùng một vị trí trên bản đồ cho mọi HV và mọi workspace — các công trình trò chơi và "Sắp ra mắt" (#1, #2, #4 – #6) đứng chung trong lô Khu trò chơi (§7) với cửa ra vào quay ra sân của lô hoặc ra phố, công trình "Cửa hàng" (#3) là một cửa hiệu bên ngoài lô đó với cửa ra vào quay ra phố — với tên của công trình lơ lửng ngay phía trên nó.
+- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường; ở giữa thị trấn một công viên trung tâm rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, có quảng trường với đài phun nước ở chính giữa, lối đi lát đá, bãi cỏ, cây, bồn hoa, hồ có cầu gỗ và chòi nghỉ mát; lô Khu trò chơi có cổng vòm mang biển hiệu (§7); các công trình điểm nhấn, mỗi công trình trên khu đất riêng của nó (§7); các tiện ích công cộng thay một số ô nhà (§7); nhà trang trí thuộc ít nhất 8 kiểu khác nhau trải khắp thị trấn; đèn đường, biển báo, đèn giao thông, ghế băng và hàng rào cây theo "Đồ vật trên phố" (§7); bãi cỏ có cây quanh thị trấn; ba vùng ngoại ô ở phía nam, phía tây và phía đông, mỗi vùng ở sau một dải rừng chỉ có một con đường xuyên qua (§7 "Ngoại ô"); và một dải bìa rừng bao quanh toàn bộ bản đồ ở cả bốn phía (§7) — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và không có sông, suối hay đảo cỏ nổi, rừng cây chỉ có ở dải bìa rừng và ở ba dải rừng ngăn các vùng ngoại ô.
+- AC-4.2: THE SYSTEM SHALL hiển thị mỗi công trình của bảng "Công trình trên bản đồ" (§7) đúng một lần, là một tòa nhà ở cùng một vị trí trên bản đồ cho mọi HV và mọi workspace — các công trình trò chơi và "Sắp ra mắt" (#1, #2, #4 – #6) đứng chung trong lô Khu trò chơi (§7) với cửa ra vào quay ra sân của lô hoặc ra phố, công trình "Cửa hàng" (#3) là một cửa hiệu bên ngoài lô đó với cửa ra vào quay ra phố, các công trình #7 – #19 ở đúng chỗ ghi ở cột "Vị trí" của bảng đó — với tên của công trình lơ lửng ngay phía trên nó, và mọi công trình điểm nhấn (§7) quay mặt tiền và sân trước về phía nam, về phía người xem, trừ "Nhà hàng" (#8) quay mặt tiền và sân trước về phía đông, về phía công viên trung tâm.
 - AC-4.3: WHEN S26 mở THE SYSTEM SHALL hiển thị bản đồ ở góc nhìn ban đầu (§7) mà không cần kéo hay phóng to — nhân vật của HV (REQ-12) ở giữa cửa sổ trong giới hạn của AC-5.1, ở mức phóng to 50 % (§7), tức đúng giữa mức nhỏ nhất và mức lớn nhất của AC-5.2.
 - AC-4.4: WHILE HV có một lượt AI là triệu phú đang diễn ra (018) THE SYSTEM SHALL hiển thị nhãn "Đang chơi dở" cạnh tên lơ lửng của công trình "AI là triệu phú" trên S26.
 - AC-4.5: WHILE HV đang chọn (di chuột qua trên máy tính) hoặc đặt tiêu điểm vào một công trình THE SYSTEM SHALL làm nổi bật công trình đó bằng một viền hoặc vầng sáng nhìn thấy được.
 - AC-4.6: IF ở góc nhìn hiện tại tên lơ lửng của một công trình sẽ chồng lên tên lơ lửng của một công trình khác THEN THE SYSTEM SHALL nâng tên của công trình đứng sau theo thứ tự của bảng "Công trình trên bản đồ" (§7) lên cao hơn cho tới khi không còn chồng, giữ tên đó thẳng phía trên công trình của nó và nối với công trình bằng một đường dọc mảnh, để không hai tên lơ lửng nào chồng lên nhau.
+- AC-4.7: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D và bản đồ 3D chưa vẽ xong lần đầu THE SYSTEM SHALL hiển thị một màn hình đang tải toàn cửa sổ che cả S26 — nền màu trời của thành phố, một vòng xoay chờ và dòng "Đang tải Giải trí…" được thông báo cho trình đọc màn hình — từ lần vẽ đầu tiên của S26 cho tới khi khung hình đầu tiên của bản đồ (có chuyển động hoặc đứng yên theo AC-11.5, AC-11.6) đã hiện trên màn hình, rồi đóng ngay mà không mờ dần kéo dài sau đó, không hiển thị hộp "Nhiệm vụ hôm nay" của module 023 trước khi màn hình này đóng, không hiển thị màn hình này khi thiết bị không hiển thị được hình 3D, và thay nó ngay bằng màn hình lỗi 3D (AC-11.7) khi phần 3D của bản đồ không tải được hay gặp lỗi.
+- AC-4.8: WHEN HV chọn công trình cảnh quan "Nhà sinh hoạt cộng đồng" (#18) hoặc "Trang trại bò sữa" (#19) — chạm / nhấp thân hay tên lơ lửng của nó, chọn mục của nó trong danh sách tương đương hoặc chọn dòng của nó trong menu "Chỉ đường" — THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của công trình đó theo AC-12.3, làm nổi bật công trình theo AC-4.5 trong lúc đi, dừng tại đó quay về phía cửa, và không mở màn hình, màn hình đang tải hay dòng thông báo nào.
+- AC-4.9: THE SYSTEM SHALL vẽ biển hiệu "Khu trò chơi" là một bảng lớn có khung vàng, nền xanh navy và viền bóng đèn, đứng trên đỉnh cổng vòm, song song với cổng — không bao giờ xoay lệch theo hướng nhìn, nên trên màn hình chữ nghiêng theo hướng của cổng — và ngả về phía người xem sao cho chữ "Khu trò chơi" nét, không nhòe và đọc được ở góc nhìn ban đầu (AC-4.3) khi cổng ở trong cửa sổ.
+- AC-4.10: THE SYSTEM SHALL đặt đồ vật trên phố theo "Đồ vật trên phố" (§7): đèn giao thông chỉ ở các ngã tư bốn nhánh của trung tâm thị trấn (mỗi ngã tư một đèn, ở góc không thuộc công viên trung tâm, có cột đèn đường ở góc đối diện), cột đèn đường thay đèn giao thông ở các ngã ba quanh công viên, cặp biển báo giao thông tiếng Việt ở các ngã ba còn lại của trung tâm; không có cây ven đường, không có hành lang có mái quanh công viên, không có cột đèn đường trên vỉa hè hay ở các góc của công viên trung tâm và không có cột đèn đường cạnh các chậu tre trước "Nhà hàng" — mọi đồ vật đó là vật cản (AC-12.4) và không chắn đường tới điểm trước cửa của công trình nào.
+- AC-4.11: IF ở góc nhìn hiện tại vùng chạm của tên lơ lửng của một công trình (§7 "Tên lơ lửng") sẽ nằm một phần trong dải của thanh trên, đè lên một nút tròn của bản đồ (kể cả nút "Nhiệm vụ" của module 023), một nút tròn chat hay dòng "Đang online" của module 020, hoặc không nằm trọn trong phần bản đồ của cửa sổ (bị mép cửa sổ cắt) THEN THE SYSTEM SHALL ẩn tên đó — không nhìn thấy và không chạm được, một lần chạm vào chỗ đó tác động lên thứ nằm phía sau như khi tên không có ở đó — cho tới khi ở một góc nhìn sau nó lại nằm trọn trong phần bản đồ và không đè thanh trên hay nút nào, không để tên đang bị ẩn đẩy tên khác lên theo AC-4.6, và vẫn hiện tên đó khi mục của nó trong danh sách tương đương có tiêu điểm bàn phím (AC-11.2).
 
 ### REQ-5: Map navigation — Kéo, phóng to, thu nhỏ và chọn công trình
 
@@ -327,12 +392,12 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-9: Runner lobby — Sảnh chờ trò chạy (017)
 
-<!-- Story: US-2 · Priority: P1 · Screens: S27, S23 (017) -->
+<!-- Story: US-2 · Priority: P1 · Screens: S27, S23 (017) · Sửa 2026-12-04 (V26-96): AC-9.1, AC-9.3 không còn "Chế độ chơi"; bỏ AC-9.2, AC-9.4 (thiết bị không có 3D → màn hình lỗi 3D, AC-11.8) -->
 
-- AC-9.1: WHEN sảnh chờ của "Chạy cùng chibi" mở THE SYSTEM SHALL hiển thị thêm dòng "Hôm nay: {x}/{giới hạn} xu", dòng "Kỷ lục: {d} m" (hoặc "Kỷ lục: chưa có"), nút "Cách chơi" (mở bảng "Cách chơi" của 017) và trong "Cài đặt" ô chọn "Cấp HSK" theo đúng quy tắc liệt kê, chọn sẵn và "Chưa đủ từ" của 017 cùng lựa chọn "Chế độ chơi" gồm "3D" và "Chế độ đơn giản".
-- AC-9.2: THE SYSTEM SHALL chọn sẵn trong "Chế độ chơi" lựa chọn HV dùng lần trước trên thiết bị đó, hoặc "3D" khi HV chưa chọn lần nào và thiết bị hiển thị được hình 3D.
-- AC-9.3: WHEN HV chọn "Vào chơi" trong sảnh chờ của "Chạy cùng chibi" THE SYSTEM SHALL bắt đầu một lượt ở cấp HSK và chế độ đã chọn đúng như nút "Chơi" ("3D") hoặc "Chế độ đơn giản" của 017, mở S23 theo 017 và áp dụng mọi quy tắc bắt đầu lượt của 017.
-- AC-9.4: IF thiết bị không hiển thị được hình 3D THEN THE SYSTEM SHALL tắt lựa chọn "3D", chọn sẵn "Chế độ đơn giản" và hiển thị trong sảnh chờ "Thiết bị của bạn không chạy được trò chơi 3D. Hãy dùng Chế độ đơn giản."
+- AC-9.1: WHEN sảnh chờ của "Chạy cùng chibi" mở THE SYSTEM SHALL hiển thị thêm dòng "Hôm nay: {x}/{giới hạn} xu", dòng "Kỷ lục: {d} m" (hoặc "Kỷ lục: chưa có"), nút "Cách chơi" (mở bảng "Cách chơi" của 017) và trong "Cài đặt" ô chọn "Cấp HSK" theo đúng quy tắc liệt kê, chọn sẵn và "Chưa đủ từ" của 017, không có lựa chọn "Chế độ chơi", "3D" hay "Chế độ đơn giản".
+- ~~AC-9.2~~ (bỏ 2026-12-04, V26-96): không còn "Chế độ chơi" để chọn sẵn — "Chế độ đơn giản" của trò chạy bị bỏ; lựa chọn đã lưu trên thiết bị từ trước bị bỏ qua.
+- AC-9.3: WHEN HV chọn "Vào chơi" trong sảnh chờ của "Chạy cùng chibi" THE SYSTEM SHALL bắt đầu một lượt 3D ở cấp HSK đã chọn đúng như nút "Chơi" của 017, mở S23 theo 017 và áp dụng mọi quy tắc bắt đầu lượt của 017.
+- ~~AC-9.4~~ (bỏ 2026-12-04, V26-96): thiết bị không hiển thị được hình 3D không còn được chuyển sang "Chế độ đơn giản" — S27 hiển thị màn hình lỗi 3D (AC-11.8).
 - AC-9.5: IF mọi cấp HSK đều có ít hơn số mục từ vựng "Đã xuất bản" tối thiểu của trò chạy (017) THEN THE SYSTEM SHALL tắt "Vào chơi" và hiển thị trong sảnh chờ "Kho tự học chưa có đủ từ vựng để chơi. Hãy quay lại sau."
 - AC-9.6: IF hệ thống từ chối bắt đầu lượt theo một quy tắc của 017 (ví dụ quá 120 lượt trong 60 phút) THEN THE SYSTEM SHALL giữ HV ở sảnh chờ với cài đặt đã chọn và hiển thị thông báo từ chối của 017.
 
@@ -345,32 +410,35 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - AC-10.3: WHILE HV có một lượt AI là triệu phú đang diễn ra THE SYSTEM SHALL hiển thị trong sảnh chờ "AI là triệu phú" dòng "Bạn có một lượt đang chơi dở."
 - AC-10.4: WHEN HV chọn "Vào chơi" trong sảnh chờ "AI là triệu phú" khi HV có một lượt đang diễn ra THE SYSTEM SHALL mở S25 ở đúng trạng thái hiện tại của lượt đó theo 018, không qua bảng "Thể lệ" hay "Đặt cược".
 
-### REQ-11: Accessibility and fallbacks — Danh sách tương đương, bản 2D và giảm chuyển động
+### REQ-11: Accessibility and 3D errors — Danh sách tương đương, màn hình lỗi 3D và giảm chuyển động
 
-<!-- Story: US-7 · Priority: P2 · Screens: S26, S27 · Sửa 2026-11-05 (V26-45): AC-11.1, AC-11.3, AC-11.5 · Sửa 2026-11-05 (V26-47): AC-11.5 thêm cờ, vòng quay ngựa gỗ · Sửa 2026-11-05 (V26-48): AC-11.3 bản 2D không có "Chỉ đường" -->
+<!-- Story: US-7 · Priority: P2 (AC-11.7 – AC-11.9: P1) · Screens: S26, S27, S01 · Sửa 2026-11-05 (V26-45): AC-11.1, AC-11.3, AC-11.5 · Sửa 2026-11-05 (V26-47): AC-11.5 thêm cờ, vòng quay ngựa gỗ · Sửa 2026-11-05 (V26-48): AC-11.3 bản 2D không có "Chỉ đường" · Sửa 2026-12-03 (V26-95): AC-11.1, AC-11.3 công trình cảnh quan #18, #19 (V26-69, V26-70); AC-11.5 cối xay gió, vòng xoay của màn hình đang tải; AC-11.6 nhân vật vẫn đi bộ, khung vẽ biểu tượng không tính (V26-86) · Sửa 2026-12-04 (V26-96): AC-11.1 chỉ khi bản đồ 3D hiển thị; bỏ AC-11.3 (bản 2D của S26), AC-11.4 (hình 2D của nhân vật trên S27); thêm AC-11.7 – AC-11.9 màn hình lỗi 3D -->
 
-- AC-11.1: THE SYSTEM SHALL cung cấp trên S26 một danh sách tương đương với bản đồ, cùng các công trình và thứ tự của bảng "Công trình trên bản đồ" (§7), trong đó mỗi công trình là một mục chọn được bằng bàn phím (Tab, phím mũi tên, Enter, Space) có tên đọc được gồm tên công trình, mô tả ngắn và nhãn "Sắp ra mắt" hoặc "Đang chơi dở" (nếu có), và chọn một mục thực hiện ngay hành động của công trình đó mà không cần nhân vật của HV đi tới công trình.
+- AC-11.1: WHILE bản đồ 3D của S26 đang hiển thị (có chuyển động hay đứng yên theo AC-11.5, AC-11.6) THE SYSTEM SHALL cung cấp trên S26 một danh sách tương đương với bản đồ, cùng các công trình và thứ tự của bảng "Công trình trên bản đồ" (§7), trong đó mỗi công trình là một mục chọn được bằng bàn phím (Tab, phím mũi tên, Enter, Space) có tên đọc được gồm tên công trình, nhãn tiến độ của module sở hữu nếu có (ví dụ "Hôm nay {k}/{n}" của một tòa nhà chủ đề — 022), mô tả ngắn và nhãn "Sắp ra mắt" hoặc "Đang chơi dở" (nếu có), và chọn một mục thực hiện ngay hành động của công trình đó mà không cần nhân vật của HV đi tới công trình — trừ hai công trình cảnh quan "Nhà sinh hoạt cộng đồng" (#18) và "Trang trại bò sữa" (#19), không có hành động: chọn mục của chúng cho nhân vật đi tới cửa theo AC-4.8.
 - AC-11.2: WHILE một mục của danh sách tương đương có tiêu điểm bàn phím THE SYSTEM SHALL làm nổi bật công trình tương ứng theo AC-4.5 và dịch bản đồ (nếu cần) để công trình đó nằm trọn trong cửa sổ.
-- AC-11.3: IF thiết bị không hiển thị được hình 3D, hoặc bản đồ 3D không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị bản 2D của S26 — tiêu đề, nút "Quay lại", số dư và "Lịch sử xu", dòng "Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được đầy đủ." và lưới thẻ các công trình (hình công trình, tên, mô tả ngắn, nhãn) theo thứ tự của §7 — trong đó chọn một thẻ thực hiện ngay hành động của công trình theo REQ-7, không có nhân vật đi bộ, nút "Về nhân vật" hay nút "Chỉ đường".
-- AC-11.4: IF thiết bị không hiển thị được hình 3D, hoặc nhân vật 3D của sảnh chờ không tải được THEN THE SYSTEM SHALL hiển thị trong vùng nhân vật của S27 hình 2D tĩnh của nhân vật HV và giữ mọi chức năng của sảnh chờ.
-- AC-11.5: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị bản đồ và sảnh chờ không có chuyển động liên tục (nước, cây, cờ, vòng quay ngựa gỗ, công trình đứng yên, nhân vật đứng yên không có chuyển động chờ), đặt nhân vật của HV ngay tại điểm đích không có hoạt ảnh bước đi, chuyển góc nhìn không có hiệu ứng trượt, chuyển giữa S26, màn hình đang tải và S27 không có hoạt ảnh, và vẫn cho kéo, phóng to thu nhỏ, chạm đích và chọn công trình.
-- AC-11.6: IF bản đồ 3D hoặc nhân vật 3D của sảnh chờ chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục như AC-11.5 cho tới khi HV rời màn hình đó, không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
+- ~~AC-11.3~~ (bỏ 2026-12-04, V26-96): S26 không còn bản 2D (lưới thẻ công trình) — thay bằng màn hình lỗi 3D (AC-11.7).
+- ~~AC-11.4~~ (bỏ 2026-12-04, V26-96): S27 không còn hình 2D tĩnh của nhân vật — thay bằng màn hình lỗi 3D (AC-11.8).
+- AC-11.5: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị bản đồ và sảnh chờ không có chuyển động liên tục (nước, cây, cờ, vòng quay ngựa gỗ, cánh cối xay gió và mọi bộ phận quay hay đung đưa của công trình, công trình đứng yên, nhân vật đứng yên không có chuyển động chờ, vòng xoay của màn hình đang tải đứng yên), đặt nhân vật của HV ngay tại điểm đích không có hoạt ảnh bước đi, chuyển góc nhìn không có hiệu ứng trượt, chuyển giữa S26, màn hình đang tải và S27 không có hoạt ảnh, và vẫn cho kéo, phóng to thu nhỏ, chạm đích và chọn công trình.
+- AC-11.6: IF bản đồ 3D hoặc nhân vật 3D của sảnh chờ chạy dưới 20 khung hình/giây liên tục trong 5 giây — không tính các khung hình dùng để vẽ biểu tượng 3D của menu "Chỉ đường" sau khi bản đồ hiển thị (AC-14.7) — THEN THE SYSTEM SHALL dừng mọi chuyển động trang trí (nước, cây, cờ, vòng quay ngựa gỗ, cánh cối xay gió và các bộ phận quay hay đung đưa của công trình, chuyển động chờ của nhân vật) cho tới khi HV rời màn hình đó, vẫn cho nhân vật của HV — và nhân vật của HV khác (module 020) — đi bộ có hoạt ảnh bước đi ở tốc độ của AC-12.7 tới mọi đích (chạm đất, chạm công trình, "Chỉ đường"), không hiển thị thông báo lỗi và vẫn cho dùng mọi chức năng.
+- AC-11.7: IF trên S26 thiết bị không hiển thị được hình 3D, phần 3D của bản đồ không tải được, hoặc bản đồ 3D gặp lỗi khi đang dựng hay đang hiển thị (kể cả mất ngữ cảnh 3D giữa chừng) THEN THE SYSTEM SHALL thay bản đồ — và màn hình đang tải "Đang tải Giải trí…" nếu nó đang hiện — bằng màn hình lỗi 3D (§7) cho tới khi HV rời S26: giữ thanh trên của S26 (nút "Quay lại", tiêu đề "Giải trí", số dư và "Lịch sử xu" như REQ-6), một khung xương ở chỗ của bản đồ, tiêu đề "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ" — không hiển thị bản 2D hay lưới thẻ công trình, danh sách tương đương, nhân vật, dấu đích, các nút tròn của bản đồ, menu "Chỉ đường", lớp thành phố và trò chuyện của module 020, nút "Nhiệm vụ" của module 023, nút "Thử lại" hay lần tự thử lại nào.
+- AC-11.8: IF trên S27 thiết bị không hiển thị được hình 3D, hoặc nhân vật 3D của sảnh chờ không tải được hay gặp lỗi khi đang dựng hoặc đang hiển thị THEN THE SYSTEM SHALL thay toàn bộ S27 bằng màn hình lỗi 3D (§7) cho tới khi HV rời S27 — một khung xương, tiêu đề "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ" — không hiển thị hình 2D của nhân vật, bảng của sảnh chờ, "Vào chơi", nút "Thử lại" hay lần tự thử lại nào.
+- AC-11.9: WHEN màn hình lỗi 3D của AC-11.7 hoặc AC-11.8 hiển thị THE SYSTEM SHALL đặt tiêu điểm bàn phím vào tiêu đề "Không tải được hình 3D", thông báo dòng lỗi cho trình đọc màn hình, và khi HV chọn "Về trang chủ" thì mở S01 (trang chủ của HV).
 
 ### REQ-12: Walking chibi — Nhân vật của HV đi bộ trên phố (S26)
 
-<!-- Story: US-8 · Priority: P1 (AC-12.9, AC-12.10: P2) · Screens: S26, S27, S24, S10 (011) · Thêm 2026-11-05 (V26-45) · Sửa 2026-11-05 (V26-47): AC-12.2 quảng trường của công viên trung tâm, quay lưng về cửa; AC-12.4 chòi, vòng quay, cầu gỗ · Sửa 2026-11-05 (V26-48): AC-12.4, AC-12.5 mọi chỗ trên mặt đất tới mép bìa rừng, kể cả bãi cỏ; AC-12.9 chỉ khi có hành động công trình đang chờ -->
+<!-- Story: US-8 · Priority: P1 (AC-12.9, AC-12.10: P2) · Screens: S26, S27, S24, S10 (011) · Thêm 2026-11-05 (V26-45) · Sửa 2026-11-05 (V26-47): AC-12.2 quảng trường của công viên trung tâm, quay lưng về cửa; AC-12.4 chòi, vòng quay, cầu gỗ · Sửa 2026-11-05 (V26-48): AC-12.4, AC-12.5 mọi chỗ trên mặt đất tới mép bìa rừng, kể cả bãi cỏ; AC-12.9 chỉ khi có hành động công trình đang chờ · Sửa 2026-12-03 (V26-95): AC-12.4 sân trước công trình điểm nhấn, tiện ích công cộng, con đường xuyên rừng và ngoại ô; AC-12.7 3 – 8 giây chỉ cho #1 – #7, giới hạn riêng cho #8 – #19 (§7) · Sửa 2026-12-04: AC-12.10 3 giây tính từ lúc màn hình đang tải đóng (sửa lỗi QA TC-072) -->
 
 
 - AC-12.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị trên bản đồ nhân vật chibi 3D của HV (nhân vật đã lưu theo 011 với mọi trang bị đang mặc, hoặc nhân vật mặc định của 011) đứng trên mặt đi được (§7), lặp chuyển động chờ khi không đi, kèm một vòng đánh dấu dưới chân để phân biệt với mọi nhân vật khác.
 - AC-12.2: WHEN S26 mở THE SYSTEM SHALL đặt nhân vật của HV ở điểm xuất phát giữa quảng trường của công viên trung tâm (§7), trừ khi S26 mở do HV quay lại từ sảnh chờ S27 hoặc từ S24 đã mở bằng công trình "Cửa hàng", khi đó đặt nhân vật đứng tại điểm trước cửa của công trình đó, quay lưng về phía cửa.
 - AC-12.3: WHEN HV chạm hoặc nhấp một điểm của mặt đi được (§7) mà không kéo quá 10 px THE SYSTEM SHALL hiển thị một dấu đích tại điểm đó và cho nhân vật của HV đi bộ tới đó theo AC-12.4 với hoạt ảnh bước đi, quay mặt theo hướng đi, ở tốc độ của AC-12.7, rồi dừng đứng tại điểm đích và bỏ dấu đích.
-- AC-12.4: THE SYSTEM SHALL cho nhân vật của HV đi tới được mọi điểm của mặt đi được (§7) — mọi chỗ trên mặt đất tới mép bìa rừng: lòng đường, vỉa hè, vạch qua đường, lối đi, bãi cỏ trong công viên, sân sau của các dãy nhà và bãi cỏ quanh thị trấn — và chỉ đi trên mặt đi được, theo lộ trình không xuyên qua hay đi lên tòa nhà, chòi nghỉ mát, vòng quay ngựa gỗ, đài phun nước, mặt nước (chỉ qua hồ bằng cầu gỗ), cây, bồn hoa, hàng rào cây, hàng rào hay lan can, cột đèn, ghế băng, bồn cây hay bìa rừng, và không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được giữa hai điểm.
+- AC-12.4: THE SYSTEM SHALL cho nhân vật của HV đi tới được mọi điểm của mặt đi được (§7) — mọi chỗ trên mặt đất tới mép bìa rừng: lòng đường, vỉa hè, vạch qua đường, lối đi, bãi cỏ trong công viên, sân sau của các dãy nhà, sân trước của các công trình điểm nhấn, phần đi được của các tiện ích công cộng, bãi cỏ quanh thị trấn, ba con đường xuyên rừng và phần đi được của ba vùng ngoại ô — và chỉ đi trên mặt đi được, theo lộ trình không xuyên qua hay đi lên tòa nhà, chòi nghỉ mát, vòng quay ngựa gỗ, đài phun nước, mặt nước (chỉ qua hồ bằng cầu gỗ), ruộng lúa ngập nước, cây, bồn hoa, hàng rào cây, hàng rào hay lan can, cột đèn, đèn giao thông, biển báo, ghế băng, bồn cây, xe cộ và đồ vật của các tiện ích công cộng và ngoại ô, dải rừng hay bìa rừng, và không dài quá 1,2 lần lộ trình ngắn nhất trên mặt đi được giữa hai điểm.
 - AC-12.5: IF HV chạm hoặc nhấp (không kéo quá 10 px) một điểm không thuộc mặt đi được và không thuộc công trình nào của §7 — nhà trang trí, đài phun nước, nước, cây, bồn hoa, hàng rào, đồ vật trên phố, bìa rừng hay phần đất bị vật cản bao kín — THEN THE SYSTEM SHALL đặt dấu đích tại điểm của mặt đi được gần điểm đã chạm nhất và cho nhân vật đi tới đó theo AC-12.3.
 - AC-12.6: WHEN HV chạm hoặc nhấp một công trình của §7 mà không kéo quá 10 px THE SYSTEM SHALL đặt dấu đích tại điểm trước cửa của công trình (§7), làm nổi bật công trình theo AC-4.5 trong lúc nhân vật đi tới đó theo AC-12.3, quay nhân vật về phía cửa và thực hiện hành động của công trình theo §7 (REQ-7) ngay khi nhân vật tới nơi, hoặc thực hiện ngay khi nhân vật đã đứng tại điểm trước cửa của công trình đó.
-- AC-12.7: THE SYSTEM SHALL cho nhân vật đi với tốc độ không đổi sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của công trình xa nhất trong §7 mất từ 3 đến 8 giây.
+- AC-12.7: THE SYSTEM SHALL cho nhân vật đi với tốc độ không đổi sao cho quãng đường từ điểm xuất phát giữa quảng trường tới điểm trước cửa của công trình xa nhất trong số #1 – #7 của §7 mất từ 3 đến 8 giây, và tới điểm trước cửa của mỗi công trình #8 – #19 trong giới hạn thời gian ghi cho nó ở cột "Vị trí" của bảng "Công trình trên bản đồ" (§7).
 - AC-12.8: WHEN HV chạm hoặc nhấp một điểm hay một công trình khác trong khi nhân vật đang đi THE SYSTEM SHALL bỏ đích cũ và hành động công trình đang chờ (nếu có), chuyển dấu đích sang đích mới và cho nhân vật đi tiếp từ vị trí hiện tại tới đích mới mà không quay về đích cũ.
 - AC-12.9: IF HV mở "Lịch sử xu", chọn một mục của danh sách tương đương hoặc rời S26 trong khi nhân vật đang đi tới một công trình để thực hiện hành động của nó (AC-12.6) THEN THE SYSTEM SHALL dừng nhân vật tại chỗ, bỏ dấu đích và không thực hiện hành động công trình đang chờ đó về sau.
-- AC-12.10: IF không tải được nhân vật đã lưu của HV THEN THE SYSTEM SHALL vẫn hiển thị S26 với nhân vật mặc định của 011 làm nhân vật đi bộ của HV, hiển thị dòng "Không tải được nhân vật của bạn. Đang dùng nhân vật mặc định." trong ít nhất 3 giây và vẫn cho dùng mọi chức năng của S26.
+- AC-12.10: IF không tải được nhân vật đã lưu của HV THEN THE SYSTEM SHALL vẫn hiển thị S26 với nhân vật mặc định của 011 làm nhân vật đi bộ của HV, hiển thị dòng "Không tải được nhân vật của bạn. Đang dùng nhân vật mặc định." trong ít nhất 3 giây tính từ lúc màn hình đang tải "Đang tải Giải trí…" đóng (AC-4.7) và vẫn cho dùng mọi chức năng của S26.
 
 ### REQ-13: Camera follows the chibi — Góc nhìn đi theo nhân vật (S26)
 
@@ -383,27 +451,30 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-14: Directions button and menu — Nút và menu "Chỉ đường" (S26)
 
-<!-- Story: US-9 · Priority: P1 (AC-14.8: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-14.1 nút tròn biểu tượng bản đồ; AC-14.2 – AC-14.5 menu dọc kiểu iPhone thay bảng (không tiêu đề, "Đóng", mô tả; biểu tượng 3D + tên ngắn; cùng một menu ở mọi chiều rộng; bàn phím kiểu menu); AC-14.6 chỉ đổi "bảng" thành "menu"; thêm AC-14.7 biểu tượng 3D, AC-14.8 hình giữ chỗ · Sửa 2026-11-06 (V26-50): AC-14.2 5 dòng, không ổ khóa / nhãn; AC-14.3 không thanh cuộn; AC-14.4 tên đọc được = tên ngắn; AC-14.7 khung hình bám sát địa điểm; thêm AC-14.9 cuộn không thanh cuộn khi cửa sổ quá thấp -->
+<!-- Story: US-9 · Priority: P1 (AC-14.8: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-14.1 nút tròn biểu tượng bản đồ; AC-14.2 – AC-14.5 menu dọc kiểu iPhone thay bảng (không tiêu đề, "Đóng", mô tả; biểu tượng 3D + tên ngắn; cùng một menu ở mọi chiều rộng; bàn phím kiểu menu); AC-14.6 chỉ đổi "bảng" thành "menu"; thêm AC-14.7 biểu tượng 3D, AC-14.8 hình giữ chỗ · Sửa 2026-11-06 (V26-50): AC-14.2 5 dòng, không ổ khóa / nhãn; AC-14.3 không thanh cuộn; AC-14.4 tên đọc được = tên ngắn; AC-14.7 khung hình bám sát địa điểm; thêm AC-14.9 cuộn không thanh cuộn khi cửa sổ quá thấp · Sửa 2026-12-03 (V26-95): AC-14.2 8 dòng chính, dòng nhóm, tên bên trái / biểu tượng bên phải (V26-90, V26-92, V26-94); AC-14.3 chiều cao không đổi, không che nút "Nhiệm vụ" của 023; AC-14.4, AC-14.5, AC-14.7, AC-14.9 menu con (V26-91); thêm AC-14.10 menu con bên cạnh, AC-14.11 menu con phủ lên menu trên điện thoại, AC-14.12 bàn phím của menu con (V26-91) · Sửa 2026-12-04 (V26-96): AC-14.1 màn hình lỗi 3D thay bản 2D -->
 
-- AC-14.1: THE SYSTEM SHALL hiển thị trên bản 3D của S26 nút "Chỉ đường" — một nút tròn đường kính 48 px có biểu tượng bản đồ, tên đọc được "Chỉ đường" và chú thích "Chỉ đường" khi di chuột qua hoặc khi nút có tiêu điểm bàn phím — trong cùng một cột với các nút tròn "Phóng to", "Thu nhỏ" và "Về nhân vật" ở góc dưới bên phải của bản đồ, và không hiển thị nút này trên bản 2D của S26 (AC-11.3).
-- AC-14.2: WHEN HV chọn "Chỉ đường" THE SYSTEM SHALL mở menu "Chỉ đường" — một danh sách dọc gắn liền với nút "Chỉ đường" như menu trên iPhone, bo tròn, theo kiểu giọt nước trong suốt (REQ-16), không có tiêu đề, nút "Đóng" hay mô tả — gồm đúng 5 dòng, mỗi điểm đến của bảng "Điểm đến chỉ đường" (§7) một dòng theo đúng thứ tự đó, mỗi dòng chỉ có biểu tượng 3D của địa điểm (AC-14.7) và tên ngắn của §7 — không có biểu tượng ổ khóa, nhãn "Đang chơi dở" hay nhãn nào khác, kể cả khi HV có lượt AI là triệu phú đang diễn ra.
-- AC-14.3: WHILE menu "Chỉ đường" đang mở THE SYSTEM SHALL hiển thị cùng một menu gắn liền với nút "Chỉ đường" ở mọi chiều rộng cửa sổ (không có bảng trượt lên từ cạnh dưới), nằm trọn trong cửa sổ, không bao giờ có thanh cuộn nhìn thấy được (kể cả khi phải cuộn — AC-14.9, NFR-10), và không bị bảng hay nút nào khác của S26 — kể cả các bảng chat và nút tròn chat của module 020 — che.
-- AC-14.4: WHILE menu "Chỉ đường" đang mở THE SYSTEM SHALL cho dùng menu bằng bàn phím và trình đọc màn hình như một menu — khi menu mở tiêu điểm đặt vào dòng đầu tiên; phím mũi tên xuống / lên chuyển tiêu điểm sang dòng sau / dòng trước, từ dòng cuối sang dòng đầu và ngược lại; Home / End chuyển tiêu điểm tới dòng đầu / dòng cuối; Enter hoặc Space chọn dòng đang có tiêu điểm; Escape đóng menu và đưa tiêu điểm về nút "Chỉ đường"; Tab hoặc Shift + Tab đóng menu và chuyển tiêu điểm tới phần tử kế tiếp hoặc phía trước nút "Chỉ đường" — trong đó trình đọc màn hình đọc được vai trò menu, vai trò mục menu và vị trí của dòng trong menu, và tên đọc được của mỗi dòng đúng bằng tên ngắn của §7.
-- AC-14.5: WHEN menu "Chỉ đường" đóng mà HV không chọn điểm đến — bằng phím Escape, phím Tab, chọn lại nút "Chỉ đường" hay chạm / nhấp ra ngoài menu — THE SYSTEM SHALL giữ nguyên việc đi bộ đang diễn ra (đích, dấu đích, hành động công trình đang chờ và việc góc nhìn đi theo), đặt tiêu điểm bàn phím về nút "Chỉ đường" (trừ khi đóng bằng phím Tab — AC-14.4), và khi chỗ chạm / nhấp ra ngoài menu là bản đồ thì lần chạm đó không đặt đích và không chọn công trình hay nhân vật nào, còn khi đó là một nút của S26 (kể cả nút tròn chat của module 020) thì nút đó thực hiện như bình thường.
+- AC-14.1: THE SYSTEM SHALL hiển thị trên bản 3D của S26 nút "Chỉ đường" — một nút tròn đường kính 48 px có biểu tượng bản đồ, tên đọc được "Chỉ đường" và chú thích "Chỉ đường" khi di chuột qua hoặc khi nút có tiêu điểm bàn phím — trong cùng một cột với các nút tròn "Phóng to", "Thu nhỏ" và "Về nhân vật" ở góc dưới bên phải của bản đồ, và không hiển thị nút này trên màn hình lỗi 3D của S26 (AC-11.7).
+- AC-14.2: WHEN HV chọn "Chỉ đường" THE SYSTEM SHALL mở menu "Chỉ đường" — một danh sách dọc gắn liền với nút "Chỉ đường" như menu trên iPhone, bo tròn, theo kiểu giọt nước trong suốt (REQ-16), không có tiêu đề, nút "Đóng" hay mô tả — gồm đúng 8 dòng chính theo đúng thứ tự của bảng "Điểm đến chỉ đường" (§7): "Khu trò chơi", "Cửa hàng", "Công viên", "Số may mắn", "Giao tiếp", "Chùa", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa", trong đó "Công viên" và "Giao tiếp" là dòng nhóm (AC-14.10) còn mọi dòng khác là dòng điểm đến; mỗi dòng điểm đến (ở menu và ở menu con) chỉ có tên ngắn của §7 bên trái và biểu tượng 3D của địa điểm (AC-14.7) bên phải, mỗi dòng nhóm chỉ có biểu tượng 3D bên trái, tên nhóm rồi một mũi tên chỉ sang phải — không có biểu tượng ổ khóa, nhãn "Đang chơi dở", nhãn tiến độ hay nhãn nào khác, kể cả khi HV có lượt AI là triệu phú đang diễn ra.
+- AC-14.3: WHILE menu "Chỉ đường" đang mở THE SYSTEM SHALL hiển thị cùng một menu gắn liền với nút "Chỉ đường" ở mọi chiều rộng cửa sổ (không có bảng trượt lên từ cạnh dưới), nằm trọn trong cửa sổ, có chiều cao không đổi khi một menu con mở hay đóng (AC-14.10), không bao giờ có thanh cuộn nhìn thấy được ở menu hay menu con (kể cả khi phải cuộn — AC-14.9, NFR-10), không bị bảng hay nút nào khác của S26 — kể cả các bảng chat và nút tròn chat của module 020 — che, và không che nút tròn "Nhiệm vụ" của module 023.
+- AC-14.4: WHILE menu "Chỉ đường" đang mở và không có menu con nào mở THE SYSTEM SHALL cho dùng menu bằng bàn phím và trình đọc màn hình như một menu — khi menu mở tiêu điểm đặt vào dòng đầu tiên; phím mũi tên xuống / lên chuyển tiêu điểm sang dòng sau / dòng trước, từ dòng cuối sang dòng đầu và ngược lại; Home / End chuyển tiêu điểm tới dòng đầu / dòng cuối; Enter hoặc Space chọn dòng điểm đến đang có tiêu điểm (trên dòng nhóm thì mở menu con của nó — AC-14.12); Escape đóng menu và đưa tiêu điểm về nút "Chỉ đường"; Tab hoặc Shift + Tab đóng menu và chuyển tiêu điểm tới phần tử kế tiếp hoặc phía trước nút "Chỉ đường" — trong đó trình đọc màn hình đọc được vai trò menu, vai trò mục menu và vị trí của dòng trong menu, tên đọc được của mỗi dòng đúng bằng tên ngắn của §7 (biểu tượng 3D không được đọc), và mỗi dòng nhóm được đọc là có menu con cùng trạng thái đang mở hay đang đóng của menu con đó.
+- AC-14.5: WHEN menu "Chỉ đường" đóng mà HV không chọn điểm đến — bằng phím Escape khi không có menu con nào mở, phím Tab, chọn lại nút "Chỉ đường" hay chạm / nhấp ra ngoài cả menu lẫn menu con — THE SYSTEM SHALL đóng cả menu con (nếu có), giữ nguyên việc đi bộ đang diễn ra (đích, dấu đích, hành động công trình đang chờ và việc góc nhìn đi theo), đặt tiêu điểm bàn phím về nút "Chỉ đường" (trừ khi đóng bằng phím Tab — AC-14.4), và khi chỗ chạm / nhấp ra ngoài menu là bản đồ thì lần chạm đó không đặt đích và không chọn công trình hay nhân vật nào, còn khi đó là một nút của S26 (kể cả nút tròn chat của module 020) thì nút đó thực hiện như bình thường.
 - AC-14.6: WHEN "Lịch sử xu" hoặc một hộp thoại khác mở trên S26 (ví dụ hộp lời mời của module 020) trong khi menu "Chỉ đường" đang mở THE SYSTEM SHALL đóng menu "Chỉ đường" — không bao giờ hiển thị menu "Chỉ đường" cùng lúc với "Lịch sử xu" — và giữ việc đi bộ đang diễn ra trừ trường hợp của AC-12.9.
-- AC-14.7: THE SYSTEM SHALL hiển thị biểu tượng 3D của mỗi điểm đến trong menu "Chỉ đường" là một hình vuông nhỏ vẽ từ chính bản đồ 3D của S26 — cùng hình dáng, màu sắc và hướng nhìn chéo từ trên xuống như trên bản đồ — cho thấy địa điểm ghi ở cột "Biểu tượng 3D" của bảng "Điểm đến chỉ đường" (§7) với khung hình bám sát địa điểm (phần hình của địa điểm trải ít nhất 80 % cạnh của hình vuông theo chiều ngang hoặc theo chiều dọc), không có nhân vật nào (của HV hay của HV khác — module 020), dấu đích, tên lơ lửng hay vầng sáng làm nổi bật, giống nhau cho mọi HV của mọi workspace.
+- AC-14.7: THE SYSTEM SHALL hiển thị biểu tượng 3D của mỗi dòng trong menu "Chỉ đường" và trong menu con (dòng điểm đến hay dòng nhóm) là một hình vuông nhỏ vẽ từ chính bản đồ 3D của S26 — cùng hình dáng, màu sắc và hướng nhìn chéo từ trên xuống như trên bản đồ — cho thấy địa điểm ghi ở cột "Biểu tượng 3D" của bảng "Điểm đến chỉ đường" (§7) với khung hình bám sát địa điểm (phần hình của địa điểm trải ít nhất 80 % cạnh của hình vuông theo chiều ngang hoặc theo chiều dọc), không có nhân vật nào (của HV hay của HV khác — module 020), dấu đích, tên lơ lửng hay vầng sáng làm nổi bật, giống nhau cho mọi HV của mọi workspace.
 - AC-14.8: WHILE biểu tượng 3D của một điểm đến chưa sẵn sàng THE SYSTEM SHALL hiển thị ở chỗ của biểu tượng đó trong menu một hình giữ chỗ trung tính cùng kích thước, không đổi vị trí hay chiều cao của dòng nào khi biểu tượng thay vào, và vẫn cho chọn dòng đó như mọi dòng khác.
-- AC-14.9: IF cửa sổ quá thấp để menu "Chỉ đường" chứa đủ mọi dòng mà vẫn nằm trọn trong cửa sổ (ví dụ điện thoại cầm ngang) THEN THE SYSTEM SHALL cho cuộn các dòng bên trong menu bằng cách vuốt / kéo, bánh xe chuột hay bàn di chuột và bàn phím — dòng nhận tiêu điểm theo AC-14.4 luôn được cuộn vào trong menu — mà không hiển thị thanh cuộn, và một lần kéo quá 10 px bên trong menu chỉ cuộn menu, không kéo bản đồ và không chọn dòng nào.
+- AC-14.9: IF cửa sổ quá thấp để menu "Chỉ đường" hoặc menu con đang mở chứa đủ mọi dòng của nó mà vẫn nằm trọn trong cửa sổ (ví dụ điện thoại cầm ngang) THEN THE SYSTEM SHALL cho cuộn các dòng bên trong menu đó bằng cách vuốt / kéo, bánh xe chuột hay bàn di chuột và bàn phím — dòng nhận tiêu điểm theo AC-14.4 hay AC-14.12 luôn được cuộn vào trong menu — mà không hiển thị thanh cuộn, và một lần kéo quá 10 px bên trong menu chỉ cuộn menu, không kéo bản đồ và không chọn dòng nào.
+- AC-14.10: WHEN HV chọn một dòng nhóm ("Công viên" hoặc "Giao tiếp") trong menu "Chỉ đường" THE SYSTEM SHALL không đặt đích hay cho nhân vật đi mà mở menu con của nhóm đó — cùng kiểu giọt nước (REQ-16), cùng chiều rộng với menu, không tiêu đề — ngay bên cạnh menu, phía bên trái, ngang hàng với dòng nhóm (dịch lên khi cần để nằm trọn trong phần bản đồ), gồm đúng các dòng điểm đến của nhóm theo thứ tự của bảng "Điểm đến chỉ đường" (§7) — "Công viên": "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ mát"; "Giao tiếp": "Nhà hàng", "Khách sạn", "Siêu thị & chợ", "Trà sữa & cà phê", "Đi lại & hỏi đường", "Bệnh viện & nhà thuốc", "Ngân hàng & bưu điện", "Ga tàu", "Sân bay" —, tô sáng dòng nhóm trong lúc menu con của nó mở, mỗi lần chỉ mở một menu con (mở nhóm kia thì menu con cũ đóng), đóng menu con khi HV chọn lại dòng nhóm đó, và khi HV chọn một dòng của menu con thì đóng cả menu con lẫn menu rồi đi tới điểm đến theo REQ-15.
+- AC-14.11: IF phần bản đồ không đủ chỗ để đặt menu con bên cạnh menu (ví dụ điện thoại cầm dọc 360 – 430 px) THEN THE SYSTEM SHALL hiển thị menu con phủ lên menu, bắt đầu ngang mép trên của menu và ẩn menu tới khi menu con đóng, với dòng đầu tiên "Quay lại · {tên nhóm}" (biểu tượng quay lại bên trái — ví dụ "Quay lại · Công viên", "Quay lại · Giao tiếp") đứng trước các dòng điểm đến của nhóm, và khi HV chọn dòng "Quay lại · {tên nhóm}" thì đóng menu con, hiện lại menu và đặt tiêu điểm vào dòng nhóm đó.
+- AC-14.12: WHILE menu con của một dòng nhóm đang mở THE SYSTEM SHALL cho dùng nó bằng bàn phím và trình đọc màn hình như một menu con — phím mũi tên phải, Enter hoặc Space trên dòng nhóm mở menu con và đặt tiêu điểm vào dòng điểm đến đầu tiên của nó (không phải dòng "Quay lại · {tên nhóm}"); trong menu con phím mũi tên xuống / lên chuyển tiêu điểm qua mọi dòng của nó và quay vòng, Home / End tới dòng đầu / dòng cuối, Enter hoặc Space chọn dòng đang có tiêu điểm; phím mũi tên trái hoặc Escape đóng riêng menu con và đưa tiêu điểm về dòng nhóm; Tab hoặc Shift + Tab đóng cả menu con lẫn menu như AC-14.4 — trong đó trình đọc màn hình đọc menu con là một menu mang tên của nhóm, với vai trò mục menu và vị trí của từng dòng.
 
 ### REQ-15: Walking to a chosen destination — Đi tới điểm đến đã chọn (S26)
 
-<!-- Story: US-9 · Priority: P1 (AC-15.5: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): chỉ đổi "bảng" thành "menu" · Sửa 2026-11-06 (V26-50): điểm đến là công trình chỉ còn "Cửa hàng"; "Khu trò chơi" (giữa cổng vòm) không làm nổi bật tòa nhà nào; AC-15.3 tới bất kỳ điểm đến nào cũng không mở gì -->
+<!-- Story: US-9 · Priority: P1 (AC-15.5: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): chỉ đổi "bảng" thành "menu" · Sửa 2026-11-06 (V26-50): điểm đến là công trình chỉ còn "Cửa hàng"; "Khu trò chơi" (giữa cổng vòm) không làm nổi bật tòa nhà nào; AC-15.3 tới bất kỳ điểm đến nào cũng không mở gì · Sửa 2026-12-03 (V26-95): AC-15.1, AC-15.3 mọi điểm đến loại công trình (021, 022, 024, #18, #19) và menu con; AC-15.5 chỉ giảm chuyển động mới đặt nhân vật ngay tại đích (V26-86) -->
 
-- AC-15.1: WHEN HV chọn một điểm đến trong menu "Chỉ đường" THE SYSTEM SHALL đóng menu, bỏ hành động công trình đang chờ (nếu có), đặt dấu đích tại điểm đích của điểm đến đó (§7 "Điểm đến chỉ đường") — với "Cửa hàng" là điểm trước cửa của công trình "Cửa hàng" và làm nổi bật công trình đó theo AC-4.5 trong lúc nhân vật đi tới, với "Khu trò chơi" và mọi điểm đến khác không làm nổi bật công trình nào — và cho nhân vật của HV đi bộ từ vị trí hiện tại tới đó theo AC-12.3 và AC-12.4 như mọi lần đi của REQ-12.
+- AC-15.1: WHEN HV chọn một dòng điểm đến trong menu "Chỉ đường" hay trong menu con của nó THE SYSTEM SHALL đóng menu và menu con, bỏ hành động công trình đang chờ (nếu có), đặt dấu đích tại điểm đích của điểm đến đó (§7 "Điểm đến chỉ đường") — với một điểm đến loại công trình ("Cửa hàng", "Số may mắn", 7 tòa nhà chủ đề, "Ga tàu", "Sân bay", "Chùa", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa") là điểm trước cửa của công trình đó và làm nổi bật công trình đó theo AC-4.5 trong lúc nhân vật đi tới, với "Khu trò chơi", "Quảng trường", "Hồ và cầu gỗ" và "Chòi nghỉ mát" không làm nổi bật công trình nào — và cho nhân vật của HV đi bộ từ vị trí hiện tại tới đó theo AC-12.3 và AC-12.4 như mọi lần đi của REQ-12.
 - AC-15.2: WHEN HV chọn một điểm đến trong menu "Chỉ đường" THE SYSTEM SHALL đi theo nhân vật theo AC-13.1 ngay từ lúc chọn, kể cả khi HV đã kéo bản đồ trước đó, cho tới khi HV kéo bản đồ lần nữa (AC-13.2).
-- AC-15.3: WHEN nhân vật của HV tới điểm đích của một điểm đến đã được chọn trong menu "Chỉ đường" THE SYSTEM SHALL dừng nhân vật tại đó, bỏ dấu đích và không thực hiện hành động của công trình nào — không màn hình đang tải, không mở S24 hay S27, không dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." — và khi điểm đến là "Cửa hàng" thì quay nhân vật về phía cửa, để lần chạm công trình "Cửa hàng" kế tiếp mở S24 ngay theo AC-12.6.
+- AC-15.3: WHEN nhân vật của HV tới điểm đích của một điểm đến đã được chọn trong menu "Chỉ đường" THE SYSTEM SHALL dừng nhân vật tại đó, bỏ dấu đích và không thực hiện hành động của công trình nào — không màn hình đang tải, không mở S24, S27 hay màn hình của module khác (S28 của 021, S29 – S31 của 022, S32 của 024), không dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." — và khi điểm đến là loại công trình thì quay nhân vật về phía cửa, để lần chạm công trình đó kế tiếp thực hiện hành động của nó ngay theo AC-12.6.
 - AC-15.4: IF nhân vật của HV đã đứng tại điểm đích của điểm đến được chọn trong menu "Chỉ đường" THEN THE SYSTEM SHALL đóng menu mà không đặt dấu đích, không cho nhân vật đi và không thực hiện hành động của công trình nào.
-- AC-15.5: WHEN HV chọn một điểm đến trong menu "Chỉ đường" trong khi thiết bị yêu cầu giảm chuyển động (AC-11.5) hoặc S26 đã dừng chuyển động liên tục theo AC-11.6 THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích của điểm đến đó không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi điểm đến là "Cửa hàng", dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào.
+- AC-15.5: WHEN HV chọn một điểm đến trong menu "Chỉ đường" trong khi thiết bị yêu cầu giảm chuyển động (AC-11.5) THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích của điểm đến đó không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi điểm đến là loại công trình, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào — còn khi S26 chỉ dừng chuyển động trang trí theo AC-11.6 thì nhân vật vẫn đi bộ tới điểm đến theo AC-15.1.
 
 ### REQ-16: Glass map buttons and menu — Nút bản đồ và menu "Chỉ đường" kiểu giọt nước (S26)
 
@@ -417,41 +488,62 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ## 6. Non-Functional Requirements
 
-- NFR-1: Performance: S26 hiển thị đầy đủ phần không phải 3D (tiêu đề, "Quay lại", số dư, "Lịch sử xu", danh sách tương đương) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; bản đồ 3D hiển thị p95 ≤ 3 giây và phần còn lại không chờ bản đồ; lần mở S26 đầu tiên tải thêm ≤ 2 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10; bản đồ không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp).
+- NFR-1: Performance: trên thiết bị hiển thị được hình 3D, màn hình đang tải "Đang tải Giải trí…" (AC-4.7) hiển thị ngay ở lần vẽ đầu tiên của S26 (0 khung hình trống hay nhấp nháy trước nó) và bản đồ 3D cùng thanh trên (tiêu đề, "Quay lại", số dư, "Lịch sử xu") và danh sách tương đương thay nó p95 ≤ 3 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; trên thiết bị không hiển thị được hình 3D, thanh trên và màn hình lỗi 3D (AC-11.7) hiển thị đầy đủ p95 ≤ 2 giây, không có màn hình đang tải đó (V26-96); lần mở S26 đầu tiên tải thêm ≤ 2 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10; bản đồ không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp).
 - NFR-2: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), bản đồ 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong 60 giây kéo, phóng to thu nhỏ và cho nhân vật đi bộ liên tục ở mọi mức phóng to, kể cả mức nhỏ nhất (toàn bộ bản đồ), và cả trong 60 giây đầu tiên sau khi bản đồ tải xong, lúc biểu tượng 3D của menu "Chỉ đường" đang được tạo (V26-49); bản đồ bắt đầu phản hồi thao tác kéo, chụm, cuộn p95 ≤ 100 ms; nhân vật bắt đầu đi (hoặc đổi hướng sang đích mới) p95 ≤ 150 ms sau khi chạm hoặc sau khi chọn một điểm đến trong menu "Chỉ đường", kể cả khi đích là điểm đi được xa nhất của bản đồ so với vị trí của nhân vật.
 - NFR-3: Performance: màn hình đang tải hiển thị p95 ≤ 100 ms sau khi chọn công trình; sảnh chờ S27 mở p95 ≤ 2 giây sau khi chọn công trình trên mạng 4G (≥ 10 Mbps) (kể cả 600 ms tối thiểu của AC-7.1), nhân vật 3D của sảnh chờ hiển thị p95 ≤ 3 giây; S24 bắt đầu hiển thị p95 ≤ 1 giây sau khi chọn "Cửa hàng".
 - NFR-4: Usability: S26 và S27 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi công trình (thân công trình hoặc tên lơ lửng của nó), nút và mục danh sách có vùng chạm ≥ 44×44 px ở mọi mức phóng to; chữ của tên lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các tên lơ lửng với nhau ở mọi góc nhìn và 0 lần tên lơ lửng che số dư, "Lịch sử xu", "Quay lại" hay các nút của S26, ở 360×640 – 430×932 và 1280×720 – 1920×1080.
 - NFR-5: Usability: ở 1024–1920 px vùng nhân vật và bảng của S27 mỗi phần chiếm 40–60% chiều rộng cửa sổ và cùng nhau ≥ 90% chiều rộng cửa sổ; dưới 1024 px vùng nhân vật chiếm 30–50% chiều cao cửa sổ; nút "Vào chơi" nhìn thấy được không cần cuộn ở 360×640 và 1280×720.
-- NFR-6: Accessibility: S26 (kể cả menu "Chỉ đường" và bốn nút tròn giọt nước), màn hình đang tải và S27 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2), với tương phản của chữ, biểu tượng và viền của bốn nút tròn và của chữ trong menu giọt nước (REQ-16) đo trên màu thực tế ngay sau chúng khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, đài phun nước) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo — viền ngoài của menu không phải thông tin cần để nhận ra menu (các dòng có chữ đã nhận ra nó) nên không đo theo tiêu chí 1.4.11 mà theo AC-16.5 (V26-50); 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được; hình 3D (kể cả biểu tượng 3D của menu) được trình đọc màn hình bỏ qua và 100% công trình đọc được qua danh sách tương đương (AC-11.1); khi S26 mở tiêu điểm đặt vào tiêu đề "Giải trí", khi S27 mở tiêu điểm đặt vào tên trò chơi, khi quay lại S26 từ S27 hay S24 tiêu điểm về công trình đã mở, khi menu "Chỉ đường" mở tiêu điểm vào dòng đầu tiên và khi menu đóng bằng Escape, chọn lại nút hay chạm ra ngoài tiêu điểm về nút "Chỉ đường" trong 100% lần thử; menu "Chỉ đường" được trình đọc màn hình đọc là menu với vị trí của từng dòng trong 100% lần thử (V26-49); "Đang tải {tên trò chơi}…" được thông báo cho trình đọc màn hình.
+- NFR-6: Accessibility: S26 (kể cả menu "Chỉ đường" và bốn nút tròn giọt nước), màn hình đang tải, màn hình lỗi 3D (AC-11.7 – AC-11.9, V26-96) và S27 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2), với tương phản của chữ, biểu tượng và viền của bốn nút tròn và của chữ trong menu giọt nước (REQ-16) đo trên màu thực tế ngay sau chúng khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, đài phun nước) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo — viền ngoài của menu không phải thông tin cần để nhận ra menu (các dòng có chữ đã nhận ra nó) nên không đo theo tiêu chí 1.4.11 mà theo AC-16.5 (V26-50); 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được; hình 3D (kể cả biểu tượng 3D của menu) được trình đọc màn hình bỏ qua và 100% công trình đọc được qua danh sách tương đương (AC-11.1); khi S26 mở tiêu điểm đặt vào tiêu đề "Giải trí", khi S27 mở tiêu điểm đặt vào tên trò chơi, khi quay lại S26 từ S27 hay S24 tiêu điểm về công trình đã mở, khi menu "Chỉ đường" mở tiêu điểm vào dòng đầu tiên và khi menu đóng bằng Escape, chọn lại nút hay chạm ra ngoài tiêu điểm về nút "Chỉ đường" trong 100% lần thử; menu "Chỉ đường" được trình đọc màn hình đọc là menu với vị trí của từng dòng trong 100% lần thử (V26-49); menu con của "Công viên" / "Giao tiếp" được đọc là menu mang tên nhóm, dòng nhóm được đọc là có menu con cùng trạng thái mở / đóng, khi menu con mở bằng bàn phím tiêu điểm vào dòng điểm đến đầu tiên của nó và khi menu con đóng bằng mũi tên trái, Escape hay "Quay lại · {tên nhóm}" tiêu điểm về dòng nhóm trong 100% lần thử (V26-91); "Đang tải {tên trò chơi}…" và "Đang tải Giải trí…" (AC-4.7) được thông báo cho trình đọc màn hình.
 - NFR-7: Privacy: 0 trường số dư, giao dịch hay lượt chơi của một HV được gửi tới thiết bị của HV khác hoặc của GV qua S26 / S27, và nhân vật của một HV chỉ được gửi tới thiết bị của HV khác theo module 020 (0 lần qua chức năng của 019), kiểm chứng bằng kiểm thử tự động với ít nhất 2 HV ở ít nhất 2 workspace; 100% lần GV mở S26 / S27 trong kiểm thử nhận A05 và 0 màn hình GV hiển thị mục "Giải trí".
-- NFR-8: Reliability: khi tắt 3D, mất ngữ cảnh 3D giữa chừng hoặc lỗi tải bản đồ, bản 2D (AC-11.3, AC-11.4) hiển thị trong ≤ 3 giây ở 100% lần thử, giữ nguyên số dư đã tải và cài đặt đang chọn của sảnh chờ.
+- NFR-8: Reliability: khi tắt 3D, mất ngữ cảnh 3D giữa chừng, cảnh 3D gặp lỗi khi dựng hoặc phần 3D của bản đồ hay của nhân vật sảnh chờ không tải được, màn hình lỗi 3D (AC-11.7, AC-11.8) hiển thị trong ≤ 3 giây ở 100% lần thử, với 0 lần trang trắng, treo, bản 2D hay thông báo lỗi kỹ thuật, và S26 giữ nguyên số dư đã tải trên thanh trên (V26-96).
 - NFR-9: Visual quality: trên thiết bị có tỷ lệ điểm ảnh ≥ 2, bản đồ 3D được vẽ ở độ phân giải bằng tỷ lệ điểm ảnh của thiết bị (tối đa 2) nhân kích thước cửa sổ, có khử răng cưa và bóng đổ mềm của công trình, nhà, cây, đèn đường và nhân vật lên mặt đất ở 100% lần thử; chỉ khi không đạt NFR-2 mới được hạ độ phân giải, không thấp hơn 1 × kích thước cửa sổ, trước khi áp dụng AC-11.6; chữ của tên lơ lửng và các nút luôn được vẽ ở độ phân giải đầy đủ của thiết bị (không bị nhòe khi hạ độ phân giải bản đồ).
-- NFR-10: Usability: menu "Chỉ đường" hiển thị p95 ≤ 100 ms sau khi chọn nút "Chỉ đường" (kể cả khi biểu tượng 3D còn là hình giữ chỗ — AC-14.8); biểu tượng 3D của cả 5 điểm đến hiển thị p95 ≤ 2 giây sau khi bản đồ 3D tải xong; mỗi biểu tượng hiển thị là hình vuông cạnh ≥ 44 px, và ảnh của nó có cạnh ≥ 2 lần cạnh hiển thị tính bằng điểm ảnh thiết bị (≥ 88 × 88 điểm ảnh ở tỷ lệ điểm ảnh 1, ≥ 176 × 176 ở tỷ lệ 2), đo ở tỷ lệ điểm ảnh lúc S26 mở; nút "Chỉ đường" đường kính 48 px; ở 360×640 – 1920×1080 menu nằm trọn trong cửa sổ (0 px ra ngoài) và 0 px bị bảng hay nút nào khác của S26 che; ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px menu chứa đủ cả 5 dòng mà không cần cuộn; ở 360×640 – 430×932 menu cao ≤ 70% chiều cao cửa sổ; từ 1024 px menu rộng ≤ 280 px; mỗi dòng cao ≥ 44 px; 0 thanh cuộn nhìn thấy được trong menu ở mọi cỡ cửa sổ, kể cả khi phải cuộn (AC-14.9); 100% điểm đến của bảng "Điểm đến chỉ đường" (§7) có trong menu theo đúng thứ tự (V26-48, V26-49, V26-50).
+- NFR-10: Usability: menu "Chỉ đường" hiển thị p95 ≤ 100 ms sau khi chọn nút "Chỉ đường" (kể cả khi biểu tượng 3D còn là hình giữ chỗ — AC-14.8); biểu tượng 3D của mọi dòng (8 dòng chính và 12 dòng của hai menu con) hiển thị p95 ≤ 2 giây sau khi bản đồ 3D tải xong; mỗi biểu tượng hiển thị là hình vuông cạnh ≥ 44 px, và ảnh của nó có cạnh ≥ 2 lần cạnh hiển thị tính bằng điểm ảnh thiết bị (≥ 88 × 88 điểm ảnh ở tỷ lệ điểm ảnh 1, ≥ 176 × 176 ở tỷ lệ 2), đo ở tỷ lệ điểm ảnh lúc S26 mở; nút "Chỉ đường" đường kính 48 px; ở 360×640 – 1920×1080 menu và menu con nằm trọn trong cửa sổ (0 px ra ngoài) và 0 px bị bảng hay nút nào khác của S26 che; ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px menu chứa đủ cả 8 dòng chính mà không cần cuộn; mở hay đóng một menu con đổi chiều cao của menu 0 px; ở 360×640 – 430×932 menu cao ≤ 70% chiều cao cửa sổ; từ 1024 px menu và menu con rộng ≤ 280 px; mỗi dòng cao ≥ 44 px; 0 thanh cuộn nhìn thấy được trong menu và menu con ở mọi cỡ cửa sổ, kể cả khi phải cuộn (AC-14.9); 100% dòng của bảng "Điểm đến chỉ đường" (§7) có trong menu (dòng chính) hay trong menu con của nhóm của nó theo đúng thứ tự (V26-48, V26-49, V26-50, V26-90, V26-91).
 
 ## 7. Key Entities
 
 - **Công trình trên bản đồ** — một tòa nhà ở vị trí cố định của bản đồ thành phố (giống nhau cho mọi HV và workspace,
   không ai sửa được trong ứng dụng). Từ V26-47: các công trình trò chơi và "Sắp ra mắt" (#1, #2, #4 – #6) đứng chung
   trong lô **Khu trò chơi**, cửa ra vào quay ra sân của lô hoặc ra phố; **Cửa hàng** (#3) không phải trò chơi nên là một
-  cửa hiệu bên ngoài lô, trên con phố giữa công viên trung tâm và Khu trò chơi, ngay phía tây lô, cửa quay ra phố. Thuộc
-  tính: tên lơ lửng (thẳng phía trên tòa nhà, nâng cao hơn khi sẽ chồng tên khác — AC-4.6), mô tả ngắn, loại (trò chơi /
-  Cửa hàng / sắp ra mắt), hành động khi chọn, **điểm trước cửa** (một điểm của mặt đi được ngay trước cửa — đích của nhân
-  vật theo AC-12.6 và, với "Cửa hàng", khi điểm đến "Cửa hàng" được chọn trong menu "Chỉ đường" theo AC-15.1, chỗ nhân
-  vật đứng khi quay lại theo AC-12.2). Không lưu dữ liệu riêng của HV.
-- **Bảng "Công trình trên bản đồ" (nguyên văn — AC-4.2, AC-4.6, AC-5.4, AC-8.1, AC-11.1)** — thứ tự = thứ tự của danh
-  sách tương đương, bản 2D và thứ tự nâng tên lơ lửng (AC-4.6) (từ V26-50 không còn là thứ tự của menu "Chỉ đường": menu
-  chỉ có "Cửa hàng" trong số các công trình, các công trình trò chơi và "Sắp ra mắt" gộp vào điểm đến "Khu trò chơi");
-  vị trí "trong / ngoài Khu trò chơi" là tiêu chí kiểm thử
-  (AC-4.2), phần còn lại của cột hình gợi ý chỉ để định hướng thiết kế:
+  cửa hiệu bên ngoài lô, trên con phố giữa công viên trung tâm và Khu trò chơi, ngay phía tây lô, cửa quay ra phố. Từ
+  V26-95 bảng cũng ghi các công trình do module khác thêm vào S26 (#7 của 021, #8 – #16 của 022, #17 của 024 — hành
+  động, mô tả và hình chi tiết thuộc spec của module đó) và hai **công trình cảnh quan** của 019 (#18, #19 — V26-69,
+  V26-70). Thuộc tính: tên lơ lửng (thẳng phía trên tòa nhà, nâng cao hơn khi sẽ chồng tên khác — AC-4.6), mô tả ngắn,
+  loại (trò chơi / Cửa hàng / sắp ra mắt / công trình của module khác / cảnh quan), hành động khi chọn, **điểm trước cửa**
+  (một điểm của mặt đi được ngay trước cửa — đích của nhân vật theo AC-12.6, AC-4.8 và, với điểm đến loại công trình,
+  khi điểm đến đó được chọn trong menu "Chỉ đường" theo AC-15.1; chỗ nhân vật đứng khi quay lại theo AC-12.2). Không lưu
+  dữ liệu riêng của HV.
+- **Công trình cảnh quan** (V26-69, V26-70) — công trình có tên lơ lửng nhưng không có màn hình hay hành động: "Nhà sinh
+  hoạt cộng đồng" (#18) và "Trang trại bò sữa" (#19). Chạm / nhấp thân hay tên, chọn mục của nó trong danh sách tương
+  đương hoặc dòng của nó trong "Chỉ đường" chỉ cho nhân vật đi tới cửa (AC-4.8). **Thứ tự (V26-97 Q1):** #18, #19 đứng
+  sau "Chùa" (#17) trong danh sách tương đương nhưng không có hành động, nên "Chùa" là công trình cuối cùng mở một màn
+  hình; trước V26-96 bản 2D cũng không có thẻ cho #18, #19, nên thẻ "Chùa" là thẻ cuối (024 AC-2.4 sửa theo 019).
+- **Bảng "Công trình trên bản đồ" (nguyên văn — AC-4.2, AC-4.6, AC-5.4, AC-8.1, AC-11.1, AC-12.7)** — thứ tự = thứ tự
+  của danh sách tương đương và thứ tự nâng tên lơ lửng (AC-4.6) (từ V26-50 không còn là thứ tự của menu "Chỉ
+  đường" — xem bảng "Điểm đến chỉ đường"; bản 2D cũng theo thứ tự này tới khi bị bỏ ở V26-96); cột "Vị trí" (trong / ngoài Khu trò chơi, khu đất, thời gian đi từ điểm
+  xuất phát ở tốc độ của AC-12.7) là tiêu chí kiểm thử (AC-4.2, AC-12.7), phần còn lại của cột hình gợi ý chỉ để định
+  hướng thiết kế:
 
-  | # | Tên lơ lửng | Loại | Mô tả ngắn | Khi chọn | Hình gợi ý |
-  |---|-------------|------|------------|----------|------------|
-  | 1 | Chạy cùng chibi | Trò chơi (017, S23) | Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu. | Màn hình đang tải → S27 (REQ-9) | Trong Khu trò chơi: nhà thi đấu có cổng vòm, cờ và một đoạn đường chạy bên hông |
-  | 2 | AI là triệu phú | Trò chơi (018, S25) | Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3. | Màn hình đang tải → S27 (REQ-10) | Trong Khu trò chơi: trường quay mái xanh navy, biển đèn trên mặt tiền |
-  | 3 | Cửa hàng | Cửa hàng (017, S24) | Mua trang bị cho nhân vật của bạn bằng xu. | Mở S24 ngay (AC-7.4) | Ngoài lô, ngay phía tây Khu trò chơi: cửa hiệu mái hiên sọc, tủ kính bày trang bị, biển giỏ hàng |
-  | 4 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." (AC-7.5) | Trong Khu trò chơi: gian trò chơi mái tím, cửa đóng có ổ khóa |
-  | 5 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Trong Khu trò chơi: gian trò chơi đang xây có giàn giáo, có ổ khóa |
-  | 6 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Trong Khu trò chơi: gian trò chơi đóng cửa cuốn, có ổ khóa |
+  | # | Tên lơ lửng | Loại | Mô tả ngắn | Khi chọn | Vị trí | Hình gợi ý |
+  |---|-------------|------|------------|----------|--------|------------|
+  | 1 | Chạy cùng chibi | Trò chơi (017, S23) | Chạy cùng nhân vật của bạn, trả lời tiếng Trung, nhận xu. | Màn hình đang tải → S27 (REQ-9) | Trong Khu trò chơi; ≤ 8 giây (AC-12.7) | Nhà thi đấu có cổng vòm, cờ và một đoạn đường chạy bên hông |
+  | 2 | AI là triệu phú | Trò chơi (018, S25) | Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3. | Màn hình đang tải → S27 (REQ-10) | Trong Khu trò chơi; ≤ 8 giây | Trường quay mái xanh navy, biển đèn trên mặt tiền |
+  | 3 | Cửa hàng | Cửa hàng (017, S24) | Mua trang bị cho nhân vật của bạn bằng xu. | Mở S24 ngay (AC-7.4) | Ngoài lô, ngay phía tây Khu trò chơi; ≤ 8 giây | Cửa hiệu mái hiên sọc, tủ kính bày trang bị, biển giỏ hàng |
+  | 4 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." (AC-7.5) | Trong Khu trò chơi; ≤ 8 giây | Gian trò chơi mái tím, cửa đóng có ổ khóa |
+  | 5 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Trong Khu trò chơi; ≤ 8 giây | Gian trò chơi đang xây có giàn giáo, có ổ khóa |
+  | 6 | Sắp ra mắt | Sắp ra mắt | Trò chơi mới đang được chuẩn bị. | Như #4 | Trong Khu trò chơi; ≤ 8 giây | Gian trò chơi đóng cửa cuốn, có ổ khóa |
+  | 7 | Cửa hàng số may mắn | Công trình của 021 (S28) | Theo 021 | Theo 021 (mở S28) | Ô phố riêng phía đông nam công viên, bên kia phố, ngay phía nam "Nhà sinh hoạt cộng đồng"; mặt tiền quay về phía nam ra phố; ≤ 8 giây (V26-74) | Theo 021 §7: hai tầng đỏ vàng, mái hiên sọc, biển đèn 幸运数字, lồng quay số trên mái |
+  | 8 | Nhà hàng | Tòa nhà chủ đề của 022 (topic 1) | Theo 022 | Theo 022 (S31) | Khu đất riêng 2 × 2 ô phố phía tây bắc công viên; **mặt tiền và sân trước quay về phía đông, về phía công viên** (V26-87); ≤ 12 giây | Theo 022 §7 (nhà hàng hình chữ L, sân hiên có bàn, rặng tre trong chậu) |
+  | 9 | Khách sạn | Tòa nhà chủ đề của 022 (topic 2) | Theo 022 | Theo 022 (S31) | Khu đất riêng 2 × 2 ô phố phía đông bắc công viên; mặt tiền quay về phía nam; ≤ 12 giây | Theo 022 §7 (tháp kính nhiều tầng) |
+  | 10 | Siêu thị & chợ | Tòa nhà chủ đề của 022 (topic 3) | Theo 022 | Theo 022 (S31) | Khu đất riêng 2 × 2 ô phố phía tây nam công viên; mặt tiền quay về phía nam; ≤ 12 giây | Theo 022 §7 |
+  | 11 | Trà sữa & cà phê | Tòa nhà chủ đề của 022 (topic 4) | Theo 022 | Theo 022 (S31) | Khu đất riêng 2 × 2 ô phố phía bắc, sau dãy phố phía bắc công viên; mặt tiền quay về phía nam; ≤ 12 giây | Theo 022 §7 |
+  | 12 | Đi lại & hỏi đường | Tòa nhà chủ đề của 022 (topic 5) | Theo 022 | Theo 022 (S31) | Khu đất riêng 2 × 2 ô phố phía đông nam công viên; mặt tiền quay về phía nam; ≤ 12 giây | Theo 022 §7 |
+  | 13 | Bệnh viện & nhà thuốc | Tòa nhà chủ đề của 022 (topic 6) | Theo 022 | Theo 022 (S31) | Khu đất riêng 2 × 2 ô phố phía tây công viên; mặt tiền quay về phía nam; công trình có mặt bằng lớn nhất thị trấn; ≤ 12 giây (V26-70) | Theo 022 §7 (tháp trắng sáu tầng, chữ thập đỏ, sân đỗ trực thăng) |
+  | 14 | Ngân hàng & bưu điện | Tòa nhà chủ đề của 022 (topic 7) | Theo 022 | Theo 022 (S31) | Khu đất riêng 2 × 2 ô phố phía nam công viên; mặt tiền quay về phía nam; ≤ 12 giây | Theo 022 §7 |
+  | 15 | Sân bay | Nơi chốn ngoại ô của 022 (topic 9) | Theo 022 | Theo 022 (S31) | Ngoại ô phía nam, phía đông "Đường ra ngoại ô"; 10 – 15 giây (022) | Theo 022 §7 |
+  | 16 | Ga tàu | Nơi chốn ngoại ô của 022 (topic 8) | Theo 022 | Theo 022 (S31) | Ngoại ô phía nam, phía tây "Đường ra ngoại ô"; 10 – 15 giây (022) | Theo 022 §7 |
+  | 17 | Chùa | Công trình của 024 (S32) | Theo 024 | Theo 024 (mở S32) | Ngoại ô phía tây, cuối "Đường lên chùa"; 10 – 18 giây (024) | Theo 024 §7 |
+  | 18 | Nhà sinh hoạt cộng đồng | Cảnh quan (019) | Công trình sinh hoạt chung của thành phố, trước sân có đài phun nước. | Không mở gì: nhân vật đi tới cửa (AC-4.8) | Khu đất riêng 2 × 2 ô phố phía đông công viên (không con phố nào cắt qua); mặt tiền và sân trước quay về phía nam ra phố; ≤ 12 giây (V26-69) | Hội trường mái vòm, hiên sáu cột, trán tường, biển "NHÀ SINH HOẠT CỘNG ĐỒNG", hai cánh nhà hai tầng — mái cao nhất thị trấn; sân trước có đài phun nước, hai cột cờ, hàng cây, ghế băng, bồn hoa, đèn |
+  | 19 | Trang trại bò sữa | Cảnh quan (019) | Trang trại ở ngoại ô phía đông: chuồng bò, nhà gỗ, rơm, máy cày và đồng cỏ xanh. | Không mở gì: nhân vật đi tới cửa kho (AC-4.8) | Ngoại ô phía đông, cuối "Đường vào trang trại"; ≤ 20 giây (V26-70) | Nhà kho mái đỏ hai mái gãy (cửa lớn giằng chữ X, gác rơm, tháp thông gió, chong chóng gió, biển "TRANG TRẠI BÒ SỮA"); quanh đó cổng trại, nhà gỗ hai tầng và 3 nhà gỗ nhỏ, chuồng bò mở có bò, kho rơm, kiện rơm vuông và tròn, 2 máy cày, 2 tháp silo, can sữa; phía nam con đường là ruộng lúa nước (bờ ruộng lớn đi được) và một cối xay gió lớn có cánh quay chậm |
 
   Tên "AI là triệu phú" là tên tạm của 018 (018 Q-1): khi 018 đổi tên, tên lơ lửng, mô tả và dòng đang tải đổi theo.
 - **Bản đồ thành phố** (V26-45, thay "Bản đồ làng" của V26-44; bố cục sửa bởi V26-47) — cảnh tĩnh dựng bằng hình khối
@@ -460,15 +552,20 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   - lưới đường phố lát đá dạng ô bàn cờ bao quanh công viên trung tâm, có vỉa hè và bó vỉa hai bên và ít nhất 4 vạch qua
     đường;
   - **công viên trung tâm** và **lô Khu trò chơi** với mọi thành phần nêu ở hai mục dưới;
-  - ít nhất 16 ngôi nhà / cửa hiệu trang trí ngoài 6 công trình, thuộc ít nhất 8 **kiểu nhà** khác nhau (mục dưới), mỗi
+  - (V26-69 – V26-71, V26-74) các **công trình điểm nhấn**, mỗi công trình trên khu đất riêng của nó, và các **tiện ích
+    công cộng** thay một số ô nhà (hai mục dưới);
+  - ít nhất 16 ngôi nhà / cửa hiệu trang trí ngoài các công trình của §7 và các tiện ích công cộng, thuộc ít nhất 8 **kiểu nhà** khác nhau (mục dưới), mỗi
     ngôi có mái (mái ngói hoặc mái bằng có lan can), cửa sổ và cửa ra vào, trong số đó có mái hiên, ống khói, biển hiệu
     và ban công; nhà trải khắp thị trấn — có nhà ở cả bốn phía bắc, nam, đông, tây của công viên —, mỗi ô phố có nhà
     trang trí có ít nhất 2 kiểu nhà khác nhau và hai nhà liền nhau trong cùng một dãy không bao giờ cùng kiểu;
-  - trên toàn bản đồ (kể cả công viên) ít nhất 8 cột đèn đường, 6 ghế băng và hàng rào cây quanh các mảng cỏ;
+  - trên toàn bản đồ (kể cả công viên) ít nhất 8 cột đèn đường, 6 ghế băng và hàng rào cây quanh các mảng cỏ, đặt theo
+    "Đồ vật trên phố" (mục dưới);
   - (V26-48) bãi cỏ có cây rải rác bao quanh thị trấn và **bìa rừng** bao quanh toàn bộ bản đồ (mục "Thị trấn, bãi cỏ
-    quanh thị trấn và bìa rừng" dưới).
+    quanh thị trấn và bìa rừng" dưới);
+  - (022 V26-57, 024 V26-67, V26-70) **ba vùng ngoại ô** sau ba dải rừng (mục "Ngoại ô" dưới).
 
-  Không có sông, suối hay đảo cỏ nổi; rừng cây chỉ có ở dải bìa rừng (V26-48). Ảnh tham khảo của người dùng (2026-11-05: quảng trường thị trấn
+  Không có sông, suối hay đảo cỏ nổi; rừng cây chỉ có ở dải bìa rừng và ở ba dải rừng ngăn các vùng ngoại ô (V26-48;
+  V26-95). Ảnh tham khảo của người dùng (2026-11-05: quảng trường thị trấn
   isometric — đường lát đá hình chữ thập, đài phun nước, nhà kiểu châu Âu mái ngói đỏ có ống khói, mái hiên, cửa sổ, đèn
   đường, ghế băng, cây tròn, bồn hoa, hàng rào cây, hồ nhỏ, người đi bộ trên phố) chỉ để định hướng phong cách, không sao
   chép.
@@ -486,7 +583,25 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     không chọn được, không có gì bên trong để vào;
   - **mép bìa rừng** — mép trong của dải bìa rừng: giới hạn ngoài duy nhất của việc đi (AC-12.4) và của việc kéo bản đồ
     (AC-5.1). "**Bản đồ**" trong AC-5.1, AC-5.2 là toàn bộ phần đất bên trong mép bìa rừng (thị trấn + bãi cỏ quanh thị
-    trấn).
+    trấn; từ 022 V26-57, 024 V26-67 và V26-70 cả ba dải rừng ngăn và ba vùng ngoại ô — bìa rừng nay bao quanh toàn bộ
+    bản đồ đã mở rộng, mức nhỏ nhất thấy toàn bộ bản đồ đó, góc nhìn ban đầu không đổi).
+- **Ngoại ô** (022 V26-57, 024 V26-67, V26-70; ghi vào 019 ở V26-95) — ba vùng đất ngoài bãi cỏ quanh thị trấn, mỗi vùng
+  ở sau một **dải rừng ngăn** (rừng rậm như bìa rừng, không đi được) chỉ có đúng một con đường xuyên qua; ba vùng không
+  nối với nhau:
+  - **ngoại ô phía nam** (022 V26-57) — sau dải rừng phía nam (mép bìa rừng phía nam cũ), con đường "Đường ra ngoại ô"
+    chạy thẳng từ thị trấn xuống; có "Sân bay" (#15, phía đông con đường) và "Ga tàu" (#16, phía tây) — chi tiết ở 022 §7;
+  - **ngoại ô phía tây** "Ngoại ô phía tây" (024 V26-67) — sau dải rừng phía tây chạy suốt chiều cao bản đồ, chỉ có
+    "Đường lên chùa" xuyên qua; chỉ có "Chùa" (#17) — chi tiết ở 024 §7;
+  - **ngoại ô phía đông** "Ngoại ô phía đông" (V26-70) — đối xứng với ngoại ô phía tây: dải rừng phía đông chạy suốt
+    chiều cao bản đồ, chỉ có "Đường vào trang trại" (một đường đất nối tiếp con phố đông – tây đi qua giữa thị trấn) xuyên
+    qua, rừng ở phía bắc và phía nam của vùng; chỉ có trang trại bò sữa: nhà kho đỏ là công trình "Trang trại bò sữa" (#19,
+    cảnh quan), quanh đó — đều là vật cản — cổng trại mang biển "TRANG TRẠI BÒ SỮA" trên con đường, nhà gỗ hai tầng có hiên
+    và 3 nhà gỗ nhỏ, chuồng bò mở có bò ăn ở máng, kho rơm có kiện rơm vuông, đống rơm, kiện rơm tròn trên ruộng đã gặt,
+    2 máy cày (một đỗ trong sân, một kéo xe rơm), 2 tháp silo, can sữa; phía nam con đường là ruộng lúa nước (các thửa
+    ruộng ngập nước giữa bờ đất, không đi được; hai bờ ruộng lớn cắt ngang đi được từ con đường; lúa non, lúa xanh tốt và
+    lúa chín, cò, hai người nông dân đội nón lá, một bù nhìn) và một cối xay gió lớn màu trắng trên gò đất ở góc ruộng
+    cạnh con đường, cánh quay chậm (đứng yên khi giảm chuyển động — AC-11.5); không có đồng cỏ chăn bò (bò ở trong chuồng).
+    Mọi thứ dựng bằng hình khối, không tải mô hình 3D từ ngoài (NFR-1).
 - **Mức phóng to và góc nhìn ban đầu** (V26-48, thay "góc nhìn ban đầu thấy mọi công trình" và "1× – 3×" của V26-44 /
   V26-45). **Tỷ lệ** = số điểm ảnh trên màn hình của 1 mét bản đồ đo theo phương ngang của màn hình.
   - **mức nhỏ nhất (0 %)** — tỷ lệ lớn nhất mà toàn bộ bản đồ cùng 2 mét bản đồ của bìa rừng ở mỗi phía nằm trọn trong
@@ -500,7 +615,10 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
   Mọi mức phóng to tính theo phần cửa sổ dành cho bản đồ — cửa sổ trừ thanh trên (V26-49: không còn trừ bảng của module
   020, vì bảng chat chỉ mở khi HV chọn nút tròn chat và nổi trong suốt trên bản đồ; mở hay thu gọn bảng chat không đổi
-  mức phóng to hay góc nhìn) — và được tính lại khi cửa sổ đổi cỡ (mức % hiện tại giữ nguyên). Ở góc nhìn
+  mức phóng to hay góc nhìn) — và được tính lại khi cửa sổ đổi cỡ (mức % hiện tại giữ nguyên). **"Giữa cửa sổ"** ở góc
+  nhìn ban đầu (AC-4.3), ở "Về nhân vật" (AC-13.3) và ở AC-5.1 là **giữa phần bản đồ đó**, và "cạnh ngắn hơn của cửa sổ"
+  ở mức lớn nhất (AC-5.2) là cạnh ngắn hơn của phần bản đồ đó; không trừ thêm dải nào ở cạnh dưới (cột nút tròn, nút tròn
+  chat của 020) (xác nhận 2026-12-04 khi sửa lỗi QA TC-015, TC-019). Ở góc nhìn
   ban đầu không bắt buộc thấy mọi công trình hay cả công viên: HV tìm chúng bằng "Chỉ đường" (REQ-14), danh sách tương
   đương (AC-11.1, AC-11.2), kéo, thu nhỏ hoặc cho nhân vật đi.
 - **Công viên trung tâm** (V26-47, thay "quảng trường lát đá ở giữa" và "công viên nhỏ có hồ" của V26-45) — chiếm 4 ô
@@ -514,7 +632,42 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   viên), không con phố nào cắt qua. Có sân lát gạch, hàng rào thấp nhiều màu, **cổng vòm quay về phía công viên mang biển
   hiệu ghi nguyên văn "Khu trò chơi"**, dây cờ / cờ trang trí và một vòng quay ngựa gỗ nhỏ chỉ để trang trí (không chọn
   được, không đi lên được). Trong lô là 5 công trình #1, #2, #4, #5, #6 của §7, cửa mỗi công trình quay ra sân hoặc ra
-  phố. Cửa hàng (#3) ở ngoài lô (mục "Công trình trên bản đồ").
+  phố. Cửa hàng (#3) ở ngoài lô (mục "Công trình trên bản đồ"). **Biển hiệu** (V26-72, V26-75; AC-4.9): một bảng lớn
+  khung vàng, nền xanh navy, viền bóng đèn, đứng trên đỉnh cổng vòm, song song với cổng (không xoay theo hướng nhìn —
+  V26-72 từng xoay nó theo máy quay, V26-75 bỏ), ngả về phía người xem để chữ "Khu trò chơi" to và nét trên màn hình
+  (không bóng mờ quanh chữ). Vì bảng song song với cổng và máy quay nhìn chéo, trên màn hình chữ nghiêng theo hướng của
+  cổng; yêu cầu "chữ hiển thị nằm ngang" bị bỏ (V26-97 Q2, chủ dự án: "Song song với cổng").
+- **Công trình điểm nhấn** (V26-69 – V26-71, V26-74, V26-76, V26-81, V26-87) — công trình lớn, thiết kế riêng, mỗi công
+  trình trên khu đất riêng không có con phố nào cắt qua: 7 tòa nhà chủ đề #8 – #14 của 022 và "Nhà sinh hoạt cộng đồng"
+  (#18), mỗi tòa trên 2 × 2 ô phố — tòa nhà ở phía sau, **sân trước** (đi được, có lối vào, bồn hoa, ghế, đèn, xe… là vật
+  cản) ở phía trước —; "Cửa hàng số may mắn" (#7) trên 1 ô phố riêng (V26-74). Vị trí ở cột "Vị trí" của bảng "Công trình
+  trên bản đồ"; trước V26-69 các tòa nhà chủ đề đứng chung trên "Phố giao tiếp" — cổng và biển hiệu "Phố giao tiếp" đã
+  bỏ. **Hướng (V26-81, V26-87):** mọi công trình điểm nhấn quay mặt tiền, cửa và sân trước về phía nam, về phía người
+  xem, để thấy rõ kiến trúc — trừ "Nhà hàng" (#8) quay về phía đông, về phía công viên (khu đất của nó ở phía tây bắc
+  công viên); V26-76 từng xoay mọi công trình về phía trung tâm, V26-81 bỏ. Nhân vật tới nơi quay về phía cửa và khi quay
+  lại từ màn hình của công trình thì quay lưng về cửa (AC-12.2, AC-12.6) theo đúng hướng đó. "Bệnh viện & nhà thuốc" có
+  mặt bằng lớn nhất, "Nhà sinh hoạt cộng đồng" có mái cao nhất thị trấn. Hình của #7 – #14 thuộc 021 / 022 §7.
+- **Tiện ích công cộng** (V26-69, V26-71, V26-83) — cảnh trang trí thay 11 ô nhà, không có tên lơ lửng, không chọn được,
+  không có trong danh sách tương đương, phần cứng (nhà, xe, thiết bị sân chơi…) là vật cản, phần sân / lối đi là mặt đi
+  được: **quảng trường tháp đồng hồ** phía tây công viên (từ V26-83 tháp lớn kiểu Victoria cao gấp đôi tháp cũ: bệ đá
+  bậc, tầng trệt màu kem có cửa vòm mỗi mặt, thân gạch có trụ góc bằng đá và cửa sổ vòm cao, ban công lan can với bốn
+  chóp vàng, mặt đồng hồ viền vàng trên nền navy, tầng chuông mở có chuông, mái chóp lợp đá đen, chóp vàng và chong chóng
+  gió; vòng hoa quanh tháp, ghế và đèn ở vòng ngoài); **hai vườn hoa** ở góc tây bắc và góc đông nam thị trấn (đài phun
+  nước, lối đi chéo, hàng rào cây, bồn hoa); **sân chơi** và **sân bóng rổ** phía nam công viên; **bến xe buýt** (3 xe
+  buýt, mái che "BẾN XE BUÝT") và **bãi đỗ xe** phía nam, cạnh đường ra ngoại ô; **thư viện** "THƯ VIỆN" và **trường học**
+  "TRƯỜNG HỌC" (sân trường, cột cờ) ở phía bắc; **đội cứu hỏa** "CỨU HỎA 114" (tháp tập, xe cứu hỏa) ở phía đông; **công
+  an** "CÔNG AN" (xe công an, cột cờ) ở phía tây; và **4 nhà chờ xe buýt** ở mép sau vỉa hè. Cột cờ của trường học, công
+  an và Nhà sinh hoạt cộng đồng mang quốc kỳ Việt Nam (giả định của V26-69).
+- **Đồ vật trên phố** (V26-76 – V26-80, V26-82, V26-88; AC-4.10) — ở trung tâm thị trấn: mỗi ngã tư bốn nhánh (có vạch
+  qua đường ở cả bốn nhánh) có **một đèn giao thông** ở góc không thuộc công viên, cần đèn vươn ra trên lòng đường, và một
+  cột đèn đường ở góc đối diện (tối đa 8 đèn giao thông); các ngã ba quanh công viên có cột đèn đường thay đèn giao
+  thông; các ngã ba còn lại của trung tâm có **một cặp biển báo** tiếng Việt ở hai góc đối nhau (dừng lại / người đi bộ
+  qua đường, giới hạn tốc độ 30 / cấm đỗ xe, đường một chiều / người đi bộ qua đường). Cột đèn đường và bồn cây xen
+  nhau dọc vỉa hè của trung tâm, nhưng **không có cột đèn đường** trên vỉa hè của công viên, ở các góc của công viên hay
+  cạnh các chậu tre trước "Nhà hàng" (sân trước của Nhà hàng chỉ có đèn đá — V26-88); trong công viên đèn dọc lối đi
+  vòng chỉ còn một nửa (cách một cây một) và ba đèn sau ghế băng của quảng trường (V26-80). **Đã bỏ:** cây ven đường
+  (V26-76 → V26-77) và hành lang có mái quanh công viên (V26-76 → V26-78 → V26-82); hàng rào cây có lối vào và trụ đèn ở
+  bốn lối vào của công viên giữ nguyên. Mọi đồ vật trên phố là vật cản và không chắn đường tới cửa của công trình nào.
 - **Kiểu nhà** (V26-47) — hai nhà trang trí thuộc hai kiểu khác nhau khi khác nhau ở ít nhất 2 trong các đặc điểm: hình
   và kích thước mặt bằng, số tầng, kiểu mái, màu hoặc chất liệu tường, kiểu cửa sổ, ban công / hiên — trong đó ít nhất 1
   là mặt bằng, số tầng hoặc kiểu mái (chỉ đổi màu không tạo ra kiểu mới). Gợi ý thiết kế, không phải tiêu chí kiểm thử:
@@ -525,36 +678,64 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   công viên và Khu trò chơi và không có cỏ) — gồm: lòng đường, vỉa hè, vạch qua đường của mọi con phố; trong công viên
   trung tâm: quảng trường (trừ đài phun nước), các lối đi lát đá, cầu gỗ, bốn lối vào và **bãi cỏ**; trong Khu trò chơi:
   sân lát gạch và cổng vòm; **sân sau, vườn và mảng cỏ** trong các ô phố có nhà; **bãi cỏ quanh thị trấn** tới mép bìa
-  rừng. Không gồm (vật cản): tòa nhà và nhà trang trí, chòi nghỉ mát, vòng quay ngựa gỗ, đài phun nước, nước (trừ cầu gỗ
+  rừng; (V26-95) **sân trước** của các công trình điểm nhấn, phần sân / lối đi của các tiện ích công cộng, ba con đường
+  xuyên rừng ("Đường ra ngoại ô", "Đường lên chùa", "Đường vào trang trại") và phần đi được của ba vùng ngoại ô (022,
+  024 §7; ở trang trại: con đường, sân trại và hai bờ ruộng lớn). Không gồm (vật cản): tòa nhà và nhà trang trí, chòi nghỉ mát, vòng quay ngựa gỗ, đài phun nước, nước (trừ cầu gỗ
   bắc qua), cây (thân và tán sát đất), bồn hoa, hàng rào cây, hàng rào và lan can (kể cả của công viên và Khu trò chơi —
-  vào công viên qua bốn lối vào, vào lô qua cổng vòm hoặc phía mở ra phố), cột đèn, ghế băng, bồn cây, bìa rừng. Phần
+  vào công viên qua bốn lối vào, vào lô qua cổng vòm hoặc phía mở ra phố), cột đèn, đèn giao thông, biển báo, ghế băng,
+  bồn cây, nhà chờ xe buýt, phần cứng của tiện ích công cộng và ngoại ô (nhà, xe, thiết bị, ruộng lúa ngập nước…), các
+  dải rừng ngăn, bìa rừng. Phần
   đất bị vật cản bao kín hoàn toàn (ví dụ một sân sau mà nhà bao kín bốn phía) không thuộc mặt đi được. Mọi điểm của mặt
   đi được nối liền với nhau (không có chỗ bị cô lập) và điểm trước cửa của mỗi công trình nằm trên mặt đi được. **Điểm
   xuất phát** là một điểm cố định của quảng trường giữa công viên trung tâm, cạnh đài phun nước (không đổi ở V26-48;
-  AC-12.7 cũng không đổi — 3 – 8 giây tới cửa công trình xa nhất; đi tới bìa rừng có thể lâu hơn, không giới hạn thời
-  gian).
-- **Điểm đến chỉ đường** (V26-48; V26-49; V26-50) — một dòng của menu "Chỉ đường" (REQ-14): **tên ngắn**, **biểu tượng
-  3D**, **điểm đích** (một điểm của mặt đi được — đích của nhân vật theo AC-15.1) và **loại** (công trình hay địa điểm —
-  quyết định việc làm nổi bật khi đi tới và việc quay về phía cửa khi tới nơi, AC-15.1, AC-15.3, AC-15.5). Cố định, giống
-  nhau cho mọi HV và workspace. Từ V26-50 menu **không có nhãn hay ổ khóa** nào. **Bảng "Điểm đến chỉ đường" (nguyên văn
-  — AC-14.2, AC-14.7, AC-15.1, NFR-10; thứ tự = thứ tự trong menu "Chỉ đường"):**
+  AC-12.7: 3 – 8 giây tới cửa xa nhất trong số #1 – #7; từ V26-95 các công trình #8 – #19 có giới hạn riêng ở cột "Vị
+  trí" của bảng "Công trình trên bản đồ"; đi tới bìa rừng có thể lâu hơn, không giới hạn thời gian).
+- **Điểm đến chỉ đường** (V26-48; V26-49; V26-50; V26-69, V26-70, V26-90 – V26-94; 021 AC-2.5, 022 REQ-24, 024 AC-3.1)
+  — một dòng của menu "Chỉ đường" (REQ-14) hay của một menu con (AC-14.10). Có hai loại dòng:
+  - **dòng điểm đến** — **tên ngắn** (bên trái), **biểu tượng 3D** (bên phải — V26-92), **điểm đích** (một điểm của mặt
+    đi được — đích của nhân vật theo AC-15.1) và **loại** (công trình hay địa điểm — quyết định việc làm nổi bật khi đi
+    tới và việc quay về phía cửa khi tới nơi, AC-15.1, AC-15.3, AC-15.5);
+  - **dòng nhóm** (V26-90, V26-91, V26-94) — **biểu tượng 3D** (bên trái), **tên nhóm**, một **mũi tên chỉ sang phải**;
+    không có điểm đích, chọn nó chỉ mở / đóng **menu con** của nó (AC-14.10 – AC-14.12). Có hai nhóm: "Công viên" và
+    "Giao tiếp".
 
-  | # | Tên ngắn (nguyên văn trong menu) | Biểu tượng 3D (địa điểm trong hình) | Điểm đích của nhân vật | Loại — làm nổi bật khi đi tới |
-  |---|----------------------------------|-------------------------------------|------------------------|-------------------------------|
-  | 1 | Khu trò chơi | Lô Khu trò chơi: cổng vòm mang biển hiệu "Khu trò chơi" cùng các tòa nhà trò chơi của lô phía sau cổng (ít nhất 2 tòa), như trên bản đồ | Điểm giữa cổng vòm của Khu trò chơi | Địa điểm — không làm nổi bật công trình nào |
-  | 2 | Cửa hàng | Cửa hiệu #3 "Cửa hàng" cạnh Khu trò chơi | Điểm trước cửa của công trình #3 | Công trình — làm nổi bật "Cửa hàng" (AC-4.5); tới nơi quay về phía cửa |
-  | 3 | Quảng trường | Quảng trường lát đá với đài phun nước nhiều tầng | Điểm xuất phát (mục "Mặt đi được") | Địa điểm — không |
-  | 4 | Hồ và cầu gỗ | Hồ hoa súng và cầu gỗ bắc qua | Điểm giữa mặt cầu gỗ | Địa điểm — không |
-  | 5 | Chòi nghỉ mát | Chòi nghỉ mát | Điểm của mặt đi được gần tâm chòi nghỉ mát nhất | Địa điểm — không |
+  Cố định, giống nhau cho mọi HV và workspace. Từ V26-50 menu **không có nhãn hay ổ khóa** nào. **Bảng "Điểm đến chỉ
+  đường" (nguyên văn — AC-14.2, AC-14.7, AC-14.10, AC-15.1, NFR-10; thứ tự = thứ tự trong menu; dòng "n.m" là dòng thứ m
+  của menu con của dòng nhóm n):**
 
-  V26-50 gộp 5 dòng tòa nhà trò chơi / "Sắp ra mắt" ("Chạy cùng chibi", "AI là triệu phú", 3 × "Sắp ra mắt" — #1, #2,
-  #4 – #6 của V26-49) và dòng "Cổng Khu trò chơi" (#10) thành dòng #1 **"Khu trò chơi"** (cùng chữ với biển hiệu của lô),
-  với điểm đích của dòng "Cổng Khu trò chơi" cũ; "Cửa hàng", "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ mát" giữ tên,
-  biểu tượng và điểm đích của V26-49. Để vào một trò chơi, HV chạm tòa nhà của nó trong lô (đi tới cửa rồi vào — AC-12.6)
-  hoặc dùng danh sách tương đương (AC-11.1). **Tên đọc được** của mỗi dòng = tên ngắn; biểu tượng 3D không được đọc riêng.
-  **Mô tả ngắn không hiển thị trong menu** (V26-49): danh sách tương đương (AC-11.1) và bản 2D (AC-11.3) vẫn dùng mô tả
-  ngắn của bảng "Công trình trên bản đồ" và vẫn có nhãn "Sắp ra mắt" / "Đang chơi dở"; tên lơ lửng vẫn có nhãn "Đang
-  chơi dở" (AC-4.4). Nhà trang trí, ô phố, con phố, từng tòa nhà trò chơi hay HV khác không phải điểm đến.
+  | # | Tên ngắn (nguyên văn) | Loại dòng | Biểu tượng 3D (địa điểm trong hình) | Điểm đích của nhân vật | Loại — làm nổi bật khi đi tới |
+  |---|-----------------------|-----------|-------------------------------------|------------------------|-------------------------------|
+  | 1 | Khu trò chơi | Điểm đến | Lô Khu trò chơi: cổng vòm mang biển hiệu "Khu trò chơi" cùng các tòa nhà trò chơi của lô phía sau cổng (ít nhất 2 tòa), như trên bản đồ | Điểm giữa cổng vòm của Khu trò chơi | Địa điểm — không làm nổi bật công trình nào |
+  | 2 | Cửa hàng | Điểm đến | Cửa hiệu #3 "Cửa hàng" cạnh Khu trò chơi | Điểm trước cửa của công trình #3 | Công trình — làm nổi bật "Cửa hàng" (AC-4.5); tới nơi quay về phía cửa |
+  | 3 | Công viên | Nhóm | Toàn bộ công viên trung tâm với đài phun nước | — (mở menu con 3.1 – 3.3) | — |
+  | 3.1 | Quảng trường | Điểm đến | Quảng trường lát đá với đài phun nước nhiều tầng | Điểm xuất phát (mục "Mặt đi được") | Địa điểm — không |
+  | 3.2 | Hồ và cầu gỗ | Điểm đến | Hồ hoa súng và cầu gỗ bắc qua | Điểm giữa mặt cầu gỗ | Địa điểm — không |
+  | 3.3 | Chòi nghỉ mát | Điểm đến | Chòi nghỉ mát | Điểm của mặt đi được gần tâm chòi nghỉ mát nhất | Địa điểm — không |
+  | 4 | Số may mắn | Điểm đến | Công trình #7 "Cửa hàng số may mắn" (021) | Điểm trước cửa của #7 | Công trình — làm nổi bật #7; tới nơi quay về phía cửa |
+  | 5 | Giao tiếp | Nhóm | Công trình #8 "Nhà hàng" | — (mở menu con 5.1 – 5.9) | — |
+  | 5.1 – 5.7 | Nhà hàng, Khách sạn, Siêu thị & chợ, Trà sữa & cà phê, Đi lại & hỏi đường, Bệnh viện & nhà thuốc, Ngân hàng & bưu điện (tên chủ đề 1 – 7 của 022, theo thứ tự đó) | Điểm đến | Chính tòa nhà chủ đề đó (#8 – #14) | Điểm trước cửa của tòa nhà đó | Công trình — làm nổi bật tòa nhà đó; tới nơi quay về phía cửa |
+  | 5.8 | Ga tàu | Điểm đến | Công trình #16 "Ga tàu" với sân ga và đoàn tàu | Điểm trước cửa của #16 | Công trình — như 5.1 |
+  | 5.9 | Sân bay | Điểm đến | Công trình #15 "Sân bay" với sân đỗ và máy bay | Điểm trước cửa của #15 | Công trình — như 5.1 |
+  | 6 | Chùa | Điểm đến | Công trình #17 "Chùa" (cổng và chánh điện — 024) | Điểm trước cửa của #17 | Công trình — như 5.1 |
+  | 7 | Nhà sinh hoạt cộng đồng | Điểm đến | Công trình #18 | Điểm trước cửa của #18 | Công trình — như 5.1 (AC-4.8) |
+  | 8 | Trang trại bò sữa | Điểm đến | Nhà kho đỏ của trang trại (#19) | Điểm trước cửa kho của #19 | Công trình — như 5.1 (AC-4.8) |
+
+  V26-50 gộp 5 dòng tòa nhà trò chơi / "Sắp ra mắt" và dòng "Cổng Khu trò chơi" thành dòng #1 **"Khu trò chơi"** (cùng
+  chữ với biển hiệu của lô), với điểm đích của dòng "Cổng Khu trò chơi" cũ. Để vào một trò chơi, HV chạm tòa nhà của nó
+  trong lô (đi tới cửa rồi vào — AC-12.6) hoặc dùng danh sách tương đương (AC-11.1). **V26-90** gộp "Quảng trường", "Hồ
+  và cầu gỗ", "Chòi nghỉ mát" vào nhóm "Công viên" và đưa "Ga tàu", "Sân bay" (trước là dòng chính) vào nhóm "Giao tiếp"
+  — các dòng con đi đúng như trước; **V26-69** thay dòng "Phố giao tiếp" (021 / 022: dòng #7) bằng nhóm "Giao tiếp" và
+  thêm "Nhà sinh hoạt cộng đồng"; **V26-70** thêm "Trang trại bò sữa". Các số thứ tự dòng mà 021 ("Số may mắn" #6), 022
+  ("Sân bay" #8, "Ga tàu" #9) và 024 ("Chùa" #10) ghi trước V26-90 được thay bằng thứ tự của bảng này. Nhóm "Công viên"
+  khi được yêu cầu trực tiếp (không qua menu, ví dụ một đường dẫn) cho nhân vật đi tới điểm xuất phát như "Quảng
+  trường"; nhóm "Giao tiếp" khi được yêu cầu trực tiếp (một "Đi tới" "Phố giao tiếp" đã lưu của 023) đi tới cửa "Khách
+  sạn" — hai trường hợp này không có trong menu. **Tên đọc được** của mỗi dòng = tên ngắn; biểu tượng 3D không được đọc
+  riêng. **Vị trí đọc được** (AC-14.4, AC-14.12; 2026-12-04, sửa lỗi QA 024 TC-019): mỗi dòng mang vị trí "k / n" trong
+  chính menu hay menu con của nó (n = số dòng của menu đó, ví dụ "Chùa" là 6 / 8 của menu chính; trên điện thoại dòng
+  "Quay lại · {tên nhóm}" là dòng 1 của menu con). **Mô tả ngắn không hiển thị trong menu** (V26-49): danh sách tương
+  đương (AC-11.1) vẫn dùng mô tả ngắn của bảng "Công trình trên bản đồ" và vẫn có nhãn "Sắp ra mắt" / "Đang chơi dở"; tên lơ lửng vẫn có nhãn
+  "Đang chơi dở" (AC-4.4). Nhà trang trí, tiện ích công cộng, ô phố, con phố, từng tòa nhà trò chơi hay HV khác không
+  phải điểm đến.
 - **Biểu tượng 3D địa điểm** (V26-49, theo người dùng: "từng item là icon 3D địa điểm"; V26-50: "hình các item địa điểm
   phải nét hơn") — một hình vuông nhỏ vẽ từ chính bản đồ 3D của S26: cùng hình khối, màu, ánh sáng và hướng nhìn chéo từ
   trên xuống như bản đồ, khung hình lấy đúng địa điểm ở cột "Biểu tượng 3D" của bảng trên và bám sát nó — phần hình của
@@ -562,7 +743,8 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   ≥ 32 px), ảnh có cạnh ≥ 2 lần cạnh hiển thị tính bằng điểm ảnh thiết bị (≥ 88 px ở tỷ lệ điểm ảnh 1, ≥ 176 px ở tỷ lệ 2
   — NFR-10) nên nét trên màn hình mật độ cao; không có nhân vật (của HV hay của HV khác), dấu đích, tên lơ lửng hay vầng
   sáng làm nổi bật; là hình tĩnh (không xoay, không chuyển động); giống nhau cho mọi HV và workspace; tới khi sẵn sàng là
-  một hình giữ chỗ trung tính cùng cỡ (AC-14.8). Chỉ có trên bản 3D (bản 2D không có "Chỉ đường").
+  một hình giữ chỗ trung tính cùng cỡ (AC-14.8). Không có trên màn hình lỗi 3D (AC-11.7). Từ V26-90 mọi dòng
+  của menu và menu con đều có biểu tượng, kể cả hai dòng nhóm ("Công viên": toàn bộ công viên; "Giao tiếp": "Nhà hàng").
 - **Kiểu giọt nước trong suốt** (V26-49, theo người dùng: "trong suốt theo style chibi giọt nước") — kiểu của bốn nút
   tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" và của menu "Chỉ đường" (REQ-16), cùng kiểu với các phần tử chat
   của 020 (020 §7): nền bán trong suốt làm nhòe phần bản đồ phía sau, viền sáng mảnh, một vệt sáng, bo tròn (nút hình
@@ -575,13 +757,27 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   giữa viền và nền trắng từ 1,1:1 đến 2:1, trên nền thử toàn đen viền không tối hơn nền menu ngay bên trong (AC-16.5).
   Thiết bị yêu cầu giảm độ trong suốt, tăng tương phản
   hoặc tương phản cao → nền đục ≥ 95 % (AC-16.3). **Không thuộc** kiểu này (giữ như trước): thanh trên, góc số dư và
-  "Lịch sử xu", tên lơ lửng, dấu đích, mọi phần của bản 2D, màn hình đang tải và S27. Màu, độ nhòe, vệt sáng cụ thể thuộc
+  "Lịch sử xu", tên lơ lửng, dấu đích, màn hình đang tải, màn hình lỗi 3D và S27. Màu, độ nhòe, vệt sáng cụ thể thuộc
   thiết kế (`docs/design/DESIGN.md`), không phải tiêu chí kiểm thử ngoài các con số trên.
 - **Nhân vật trên bản đồ** — nhân vật của HV (011) đứng hoặc đi trên mặt đi được; vị trí, đích, dấu đích và hành động
   công trình đang chờ (chỉ khi đích đặt bằng cách chạm công trình — AC-12.6; chọn trong "Chỉ đường" không có hành động
   chờ — AC-15.3) chỉ tồn tại trong lần mở S26 đó, không lưu ở đâu (AC-12.2); tốc độ đi cố định (AC-12.7).
-- **Sảnh chờ** — trạng thái trước khi vào một trò chơi: trò chơi, cài đặt đang chọn (cấp HSK, chế độ chơi, âm thanh tùy
-  trò chơi). Cài đặt "Chế độ chơi" và "Âm thanh" lưu trên từng thiết bị; "Cấp HSK" theo quy tắc của 017.
+- **Sảnh chờ** — trạng thái trước khi vào một trò chơi: trò chơi, cài đặt đang chọn (cấp HSK, âm thanh tùy trò chơi).
+  Cài đặt "Âm thanh" lưu trên từng thiết bị; "Cấp HSK" theo quy tắc của 017. "Chế độ chơi" ("3D" / "Chế độ đơn giản") bị
+  bỏ ở V26-96: lựa chọn cũ còn lưu trên thiết bị không được đọc, mọi lượt chạy bắt đầu từ sảnh chờ là lượt 3D.
+- **Màn hình lỗi 3D** (V26-96, AC-11.7 – AC-11.9) — thay phần 3D của S26 (bản đồ) hay toàn bộ S27 khi hình 3D không chạy
+  được: thiết bị không hiển thị được hình 3D, phần 3D không tải được (mạng yếu, mất kết nối), cảnh 3D gặp lỗi khi dựng hay
+  mất ngữ cảnh 3D giữa chừng. Gồm một khung xương (skeleton) của phần bị thay, tiêu đề "Không tải được hình 3D", dòng
+  "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang
+  chủ" (mở S01). Trên S26 thanh trên vẫn còn (tiêu đề, "Quay lại", số dư, "Lịch sử xu"); trên S27 không có bảng sảnh chờ.
+  Không có bản 2D, không "Thử lại", không tự thử lại; HV mở lại màn hình (hay tải lại trang) thì hình 3D được thử lại từ
+  đầu. Bản 3D chạy chậm (dưới 20 khung hình/giây) **không** phải lỗi: bản đồ đứng yên theo AC-11.6. Nền đục, không theo
+  kiểu giọt nước (mục "Kiểu giọt nước trong suốt").
+- **Tên lơ lửng** (V26-47; sửa 2026-12-04 khi sửa lỗi QA TC-058, TC-078) — viên chữ tối nhỏ (chữ ≥ 14 px) thẳng phía
+  trên công trình, nằm trong một **vùng chạm vô hình cao 46 px** (≥ 44 px của NFR-4); tên được nâng theo AC-4.6 bằng cả
+  vùng chạm đó. Tên có vùng chạm lọt vào dải thanh trên, đè một nút tròn (bốn nút bản đồ, "Nhiệm vụ" của 023, nút tròn chat
+  và dòng "Đang online" của 020) hay bị mép cửa sổ cắt thì bị ẩn (AC-4.11) và không đẩy tên khác lên; tiêu điểm bàn phím
+  trên mục của nó làm nó hiện lại (AC-11.2).
 - **Câu chữ mới của V26-45 (nguyên văn):** nút "Về nhân vật" (AC-13.3, AC-13.4); dòng "Không tải được nhân vật của bạn.
   Đang dùng nhân vật mặc định." (AC-12.10).
 - **Câu chữ mới của V26-48 (nguyên văn):** nút "Chỉ đường" (AC-14.1); tiêu đề bảng "Chỉ đường" và nút "Đóng" (AC-14.2);
@@ -591,10 +787,29 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   dòng menu (bảng "Điểm đến chỉ đường" ở trên — #7 "Quảng trường"); nhãn "Đang chơi dở" ở dòng #2 (AC-14.2). *Từ V26-50
   menu có 5 dòng, không nhãn.*
 - **Câu chữ của V26-50 (nguyên văn):** tên ngắn của 5 dòng menu "Khu trò chơi", "Cửa hàng", "Quảng trường", "Hồ và cầu
-  gỗ", "Chòi nghỉ mát" (bảng "Điểm đến chỉ đường" ở trên; "Khu trò chơi" cùng chữ với biển hiệu của lô).
+  gỗ", "Chòi nghỉ mát" (bảng "Điểm đến chỉ đường" ở trên; "Khu trò chơi" cùng chữ với biển hiệu của lô). *Từ V26-90
+  ba dòng sau ở menu con "Công viên"; menu có 8 dòng chính.*
+- **Câu chữ của V26-95 (nguyên văn):** dòng màn hình đang tải "Đang tải Giải trí…" (AC-4.7); tên lơ lửng và mô tả ngắn
+  của #18 "Nhà sinh hoạt cộng đồng" và #19 "Trang trại bò sữa" (bảng "Công trình trên bản đồ"); tên ngắn các dòng mới
+  của menu "Chỉ đường": "Công viên", "Giao tiếp", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa" (cùng "Số may mắn" của
+  021, "Chùa" của 024, tên các chủ đề và "Ga tàu", "Sân bay" của 022); dòng đầu của menu con trên điện thoại "Quay lại ·
+  {tên nhóm}" (AC-14.11); biển hiệu trên bản đồ "NHÀ SINH HOẠT CỘNG ĐỒNG", "TRANG TRẠI BÒ SỮA", "BẾN XE BUÝT", "THƯ
+  VIỆN", "TRƯỜNG HỌC", "CỨU HỎA 114", "CÔNG AN" (§7 — chỉ là hình, không đọc cho trình đọc màn hình).
+- **Màn hình đang tải "Giải trí"** (V26-93; AC-4.7) — chỉ khi thiết bị hiển thị được hình 3D, lúc S26 vừa mở: nền màu
+  trời của thành phố, vòng xoay chờ (đứng yên khi giảm chuyển động), dòng "Đang tải Giải trí…" (vai trò trạng thái, đọc
+  cho trình đọc màn hình), che cả S26 kể cả thanh trên tới khi khung hình đầu tiên của bản đồ hiện trên màn hình, rồi
+  đóng ngay, không mờ dần kéo dài (2026-12-04, sửa lỗi QA TC-099); không có nút nào. Khác màn hình đang tải của trò chơi
+  (AC-7.1, có "Quay lại bản đồ" khi lỗi). Nếu phần 3D của bản đồ không tải được hay gặp lỗi thì màn hình lỗi 3D thay ngay
+  (AC-11.7; V26-96 — trước đó là bản 2D).
+- **Câu chữ của V26-96 (nguyên văn):** "Không tải được hình 3D", "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được
+  phần này. Hãy kiểm tra kết nối rồi mở lại sau.", "Về trang chủ" (AC-11.7 – AC-11.9; cùng câu chữ trên mọi màn hình
+  Giải trí của 017, 018, 020 – 024). Bỏ: "Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được đầy đủ."
+  (AC-11.3 cũ), "Thiết bị của bạn không chạy được trò chơi 3D. Hãy dùng Chế độ đơn giản." (AC-9.4 cũ), "Chế độ chơi",
+  "3D", "Chế độ đơn giản" (AC-9.1 cũ).
 - Tham chiếu (không thuộc module này): ví xu, "Lịch sử xu", giới hạn ngày, trò chạy, Cửa hàng (017); lượt AI là triệu phú
   và nhãn "Đang chơi dở" (018); nhân vật chibi (011); tài khoản, khóa, xóa (001); HV khác, trò chuyện riêng, Kênh chung
-  trên S26 (020).
+  trên S26 (020); nút tròn "Nhiệm vụ" và hộp "Nhiệm vụ hôm nay" trên S26 (023); hình, tên, mô tả và màn hình của #7
+  (021), #8 – #16 (022), #17 (024).
 
 ## 8. Edge Cases & Error Handling
 
@@ -609,8 +824,18 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - Kéo bắt đầu trên công trình: chỉ dịch bản đồ (AC-5.5). Rung tay khi chạm (≤ 10 px): vẫn là chạm (AC-5.4).
 - Phóng to tối đa rồi chụm tiếp / thu nhỏ tối thiểu rồi cuộn tiếp: không đổi, nút tương ứng bị tắt (AC-5.2, AC-5.3).
   Xoay điện thoại hay đổi cỡ cửa sổ: giữ trong giới hạn của AC-5.1, AC-5.2.
-- Thiết bị không có 3D: bản đồ 2D dạng lưới thẻ; sảnh chờ trò chạy tắt "3D" và chọn sẵn "Chế độ đơn giản" (AC-11.3,
-  AC-9.4); nhân vật 2D (AC-11.4). Mất 3D giữa chừng: chuyển 2D, không mất cài đặt (NFR-8).
+- **Không có 3D (V26-96):** thiết bị không có 3D, phần 3D không tải được (mạng yếu, chặn tải) hay cảnh 3D lỗi khi dựng →
+  S26: thanh trên + màn hình lỗi 3D, không màn hình đang tải "Đang tải Giải trí…" khi thiết bị không có 3D, màn hình đang
+  tải được thay ngay khi phần 3D lỗi lúc đang tải (AC-4.7, AC-11.7); S27 (kể cả mở thẳng bằng đường dẫn hay từ "Vào chơi"
+  của S26): màn hình lỗi 3D thay cả sảnh chờ (AC-11.8). Mất ngữ cảnh 3D khi HV đang dùng bản đồ (nhân vật đang đi, menu
+  "Chỉ đường" hay "Lịch sử xu" đang mở) → bản đồ, nhân vật, menu, lớp thành phố 020 và nút "Nhiệm vụ" 023 biến mất cùng
+  lúc, màn hình lỗi 3D thay vào trong ≤ 3 giây (NFR-8); "Lịch sử xu" (nằm trên thanh trên) vẫn mở / đóng được; không có
+  hành động công trình nào được thực hiện về sau. Trên màn hình lỗi 3D: không "Thử lại"; "Về trang chủ" → S01 (AC-11.9);
+  "Quay lại" của S26 vẫn theo AC-1.3; thao tác quay lại của trình duyệt / điện thoại trên S27 lỗi vẫn theo AC-8.5. Mở lại S26 / S27 sau đó
+  (hay tải lại trang) → hình 3D được thử lại từ đầu; thành công thì mọi thứ bình thường. Số dư không tải được cùng lúc
+  với lỗi 3D → thanh trên báo "Không tải được số dư." + "Thử lại" như AC-6.4, màn hình lỗi 3D vẫn hiện. Bản 3D chậm
+  (AC-11.6) hay giảm chuyển động (AC-11.5) không bao giờ dẫn tới màn hình lỗi 3D. "Chế độ đơn giản" của trò chạy không còn:
+  lựa chọn cũ đã lưu trên thiết bị bị bỏ qua, "Vào chơi" luôn bắt đầu lượt 3D (AC-9.1, AC-9.3).
 - HV có lượt 018 đang diễn ra mở S26 từ thiết bị khác: nhãn "Đang chơi dở" (AC-4.4); "Vào chơi" mở đúng lượt (AC-10.4).
   Lượt kết thúc trong lúc HV đang ở S26: nhãn biến mất ở lần mở S26 kế tiếp; S25 hiển thị kết quả theo 018.
 - Số dư dưới 10 xu: sảnh chờ "AI là triệu phú" vẫn cho "Vào chơi"; S25 xử lý theo 018 (AC-3.6 của 018).
@@ -634,18 +859,24 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   đường dọc mảnh, không tên nào đè lên tên khác hay che số dư / nút (AC-4.6, NFR-4); phóng to tới khi các tên tách nhau →
   tên về ngay trên tòa nhà (AC-4.2); thu nhỏ, kéo hay xoay điện thoại → tính lại theo AC-4.6. Nhãn "Đang chơi dở" đi cùng
   tên của "AI là triệu phú" khi tên đó được nâng (AC-4.4). Từ V26-48 góc nhìn ban đầu không bắt buộc chứa tên của mọi
-  công trình (AC-4.3).
+  công trình (AC-4.3). (2026-12-04) Tên trượt lên dải thanh trên khi góc nhìn đi theo nhân vật, tên tới chỗ cột nút tròn
+  hay nút tròn chat, tên bị mép cửa sổ cắt → tên đó ẩn, chạm vào chỗ đó là chạm bản đồ phía sau (đặt đích), các tên khác
+  không bị nó đẩy lên; kéo bản đồ cho tên vào hẳn trong phần bản đồ → tên hiện lại; Tab tới mục của nó → tên hiện, bản đồ
+  dịch cho công trình nằm trọn (AC-4.11, AC-11.2).
 - Đang đi tới "Cửa hàng" thì chạm "AI là triệu phú": chỉ "AI là triệu phú" được thực hiện khi tới nơi (AC-12.8). Đang đi
   tới một công trình thì mở "Lịch sử xu" hoặc chọn một mục của danh sách tương đương: nhân vật dừng, hành động đang chờ bị
   bỏ (AC-12.9); mục được chọn thực hiện ngay (AC-11.1).
 - Kéo bản đồ khi nhân vật đang đi: nhân vật đi tiếp, góc nhìn thôi đi theo tới khi "Về nhân vật" hoặc đích mới
   (AC-13.2, AC-13.3). Phóng to / thu nhỏ khi đang đi: nhân vật đi tiếp, góc nhìn vẫn đi theo ở mức mới (AC-13.1). Xoay
   điện thoại hay đổi cỡ cửa sổ khi đang đi: nhân vật đi tiếp, giới hạn của AC-5.1, AC-5.2 tính lại.
-- Giảm chuyển động hoặc thiết bị chậm (AC-11.5, AC-11.6): chạm đích → nhân vật ở ngay đích; chạm công trình → nhân vật ở
-  ngay trước cửa rồi hành động thực hiện. Bản 2D và danh sách tương đương: không có đi bộ, hành động ngay (AC-11.1,
-  AC-11.3).
-- Không tải được nhân vật đã lưu: S26 dùng nhân vật mặc định cho việc đi bộ và báo một lần (AC-12.10); sảnh chờ vẫn theo
-  AC-11.4. HV đổi nhân vật (011) trên thiết bị khác khi đang ở S26: nhân vật mới xuất hiện ở lần mở S26 kế tiếp.
+- Giảm chuyển động (AC-11.5): chạm đích → nhân vật ở ngay đích; chạm công trình → nhân vật ở ngay trước cửa rồi hành
+  động thực hiện. Thiết bị chậm (AC-11.6, từ V26-86): chỉ chuyển động trang trí dừng — nhân vật vẫn đi bộ có hoạt ảnh
+  bước đi tới đích, tới công trình rồi mới hành động; các khung hình vẽ biểu tượng 3D của "Chỉ đường" ngay sau khi bản
+  đồ hiện không làm bản đồ bị coi là chậm. Danh sách tương đương: không có đi bộ, hành động ngay (AC-11.1).
+- Không tải được nhân vật đã lưu: S26 dùng nhân vật mặc định cho việc đi bộ và báo một lần, dòng báo hiện ít nhất 3 giây
+  tính từ lúc màn hình đang tải "Đang tải Giải trí…" đóng — không bị màn hình đó che mất (AC-12.10); sảnh chờ dùng nhân
+  vật mặc định của 011 (AC-8.2) — chỉ khi chính hình 3D của nhân vật không dựng được thì mới là màn hình lỗi 3D (AC-11.8).
+  HV đổi nhân vật (011) trên thiết bị khác khi đang ở S26: nhân vật mới xuất hiện ở lần mở S26 kế tiếp.
 - Mở lại S26 (từ thanh tab, S13, "Về Trò chơi" sau S23 / S25): nhân vật ở điểm xuất phát giữa quảng trường của công
   viên trung tâm; quay lại từ sảnh chờ hay Cửa hàng mở bằng công trình: trước cửa công trình đó, quay lưng về cửa — với
   trò chơi là trong Khu trò chơi hoặc trên phố cạnh lô (AC-12.2). Vị trí không được lưu giữa các lần mở.
@@ -690,13 +921,13 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   "Chỉ đường" (hay ngược lại) → lần chọn sau thay đích (AC-15.1, AC-12.8). Chọn một mục của danh sách tương đương khi
   đang đi bằng "Chỉ đường" → hành động thực hiện ngay (AC-11.1); hành động mở màn hình khác thì S26 đóng, còn với "Sắp ra
   mắt" (chỉ hiện dòng thông báo) nhân vật đi tiếp tới điểm đến.
-- **Menu "Chỉ đường" trên mọi chiều rộng và bằng bàn phím (V26-49; sửa V26-50):** ở 360×640, 390×844 và 1920×1080 menu
-  gắn cạnh nút (không trượt từ cạnh dưới), đủ 5 dòng, không cuộn, không thanh cuộn; ở 1920×1080 menu rộng ≤ 280 px
-  (NFR-10). Điện thoại cầm ngang (ví dụ 640×360) hay cửa sổ máy tính rất thấp không chứa đủ 5 dòng → menu vẫn nằm trọn
+- **Menu "Chỉ đường" trên mọi chiều rộng và bằng bàn phím (V26-49; sửa V26-50, V26-90, V26-91):** ở 360×640, 390×844 và
+  1920×1080 menu gắn cạnh nút (không trượt từ cạnh dưới), đủ 8 dòng chính, không cuộn, không thanh cuộn; ở 1920×1080
+  menu rộng ≤ 280 px (NFR-10). Điện thoại cầm ngang (ví dụ 640×360) hay cửa sổ máy tính rất thấp không chứa đủ 8 dòng → menu vẫn nằm trọn
   trong cửa sổ, cuộn bằng vuốt, bánh xe chuột / bàn di chuột hay phím mũi tên (dòng có tiêu điểm luôn hiện trong menu),
   không hiện thanh cuộn; vuốt trong menu không kéo bản đồ và không chọn dòng (AC-14.9); xoay điện thoại khi menu đang
-  mở → menu vẫn nằm trọn trong cửa sổ, cuộn hay không theo cỡ mới. Bàn phím: mũi tên lên ở "Khu trò chơi" → "Chòi nghỉ
-  mát", mũi tên xuống ở "Chòi nghỉ mát" → "Khu trò chơi", Home / End; Tab → menu đóng, tiêu điểm sang phần tử kế tiếp
+  mở → menu vẫn nằm trọn trong cửa sổ, cuộn hay không theo cỡ mới. Bàn phím: mũi tên lên ở "Khu trò chơi" → "Trang trại
+  bò sữa", mũi tên xuống ở "Trang trại bò sữa" → "Khu trò chơi", Home / End; Tab → menu đóng, tiêu điểm sang phần tử kế tiếp
   sau nút "Chỉ đường", nhân vật không đi (AC-14.4, AC-14.5). HV có lượt 018 đang diễn ra → menu không có nhãn "Đang
   chơi dở" (nhãn vẫn ở tên lơ lửng — AC-4.4 — và danh sách tương đương — AC-11.1); trình đọc màn hình đọc "Khu trò chơi"
   (AC-14.2, AC-14.4).
@@ -705,7 +936,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   mọi biểu tượng đã hiện (NFR-10). Nhân vật của HV đang đứng trước cửa "Cửa hàng" hay HV khác (020) đứng ở quảng trường
   hoặc dưới cổng vòm → biểu tượng "Cửa hàng" / "Quảng trường" / "Khu trò chơi" không có nhân vật nào (AC-14.7). Giảm
   chuyển động → biểu tượng vốn là hình tĩnh, không đổi. Hai HV của hai workspace khác nhau → cùng một bộ biểu tượng
-  (AC-14.7). Mất 3D giữa chừng → bản 2D, không có nút hay menu "Chỉ đường" (AC-11.3). Màn hình tỷ lệ điểm ảnh 2 (điện
+  (AC-14.7). Mất 3D giữa chừng → màn hình lỗi 3D, nút và menu "Chỉ đường" biến mất cùng bản đồ (AC-11.7). Màn hình tỷ lệ điểm ảnh 2 (điện
   thoại, máy Retina) → ảnh mỗi biểu tượng ≥ 176 × 176 điểm ảnh, không nhòe (NFR-10); đổi tỷ lệ điểm ảnh khi S26 đang mở
   (phóng to trình duyệt, kéo cửa sổ sang màn hình khác) → không bắt buộc tạo lại biểu tượng, NFR-10 đo theo tỷ lệ lúc S26
   mở.
@@ -714,11 +945,36 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   của menu là đường xám nhạt, không còn đường viền đen hay tối — trên nền toàn trắng viền nhạt (1,1:1 – 2:1) nhưng menu
   vẫn nhận ra được nhờ các dòng, bóng đổ mềm và vệt sáng, trên nền toàn đen viền là một đường sáng (AC-16.5); thiết bị
   yêu cầu giảm độ trong suốt hay tăng tương phản → nút và menu đục, viền menu theo chế độ đó (AC-16.3); "Phóng to" tắt ở mức lớn nhất vẫn theo kiểu giọt nước (AC-5.3, AC-16.1);
-  chạm vào phần trong suốt của một nút → nút thực hiện như chạm vào nút, nhân vật không đi (AC-16.4); bản 2D giữ nút như
-  trước. Thanh trên, góc số dư, "Lịch sử xu", tên lơ lửng không đổi kiểu (§7).
-- **"Chỉ đường" khi giảm chuyển động, thiết bị chậm, bản 2D (V26-48):** giảm chuyển động / AC-11.6 → nhân vật ở ngay
-  điểm đến, góc nhìn không trượt, không mở công trình (AC-15.5); bản 2D không có nút "Chỉ đường" (AC-11.3, AC-14.1); số
+  chạm vào phần trong suốt của một nút → nút thực hiện như chạm vào nút, nhân vật không đi (AC-16.4). Thanh trên, góc số
+  dư, "Lịch sử xu", tên lơ lửng không đổi kiểu (§7).
+- **"Chỉ đường" khi giảm chuyển động, thiết bị chậm, lỗi 3D (V26-48; sửa V26-86, V26-96):** giảm chuyển động → nhân vật ở ngay
+  điểm đến, góc nhìn không trượt, không mở công trình (AC-15.5); thiết bị chậm (AC-11.6) → nhân vật vẫn đi bộ tới điểm
+  đến, góc nhìn đi theo (AC-15.5); màn hình lỗi 3D không có nút "Chỉ đường" (AC-11.7, AC-14.1); số
   dư không tải được không ảnh hưởng "Chỉ đường" (AC-6.4).
+- **Menu con "Công viên" / "Giao tiếp" (V26-90, V26-91):** chọn "Công viên" → menu con mở bên trái menu ngang dòng đó,
+  menu chính không cao thêm, nhân vật không đi; chọn "Giao tiếp" khi menu con "Công viên" đang mở → menu con "Công viên"
+  đóng, menu con "Giao tiếp" mở (AC-14.10); chọn lại "Giao tiếp" → menu con đóng, menu vẫn mở; menu con dài hơn chỗ còn
+  lại phía dưới dòng nhóm → menu con dịch lên để nằm trọn trong bản đồ, cửa sổ quá thấp → cuộn không thanh cuộn
+  (AC-14.9). Trên điện thoại menu con phủ lên menu với "Quay lại · Giao tiếp" ở đầu; chọn dòng đó hay nhấn ← / Escape →
+  menu chính hiện lại, tiêu điểm ở "Giao tiếp" (AC-14.11, AC-14.12). Chạm bản đồ khi menu con đang mở → cả hai đóng, lần
+  chạm không đặt đích (AC-14.5); chạm vào menu con không đóng gì (AC-16.4); Tab trong menu con → cả hai đóng (AC-14.12).
+  Chọn "Ga tàu" hay "Sân bay" trong "Giao tiếp" → nhân vật đi xuyên dải rừng phía nam theo "Đường ra ngoại ô" tới cửa,
+  không mở S31; chọn "Chùa" / "Trang trại bò sữa" → đi theo con đường xuyên rừng phía tây / phía đông (AC-15.1, AC-15.3).
+- **Công trình cảnh quan (V26-69, V26-70):** chạm "Nhà sinh hoạt cộng đồng" hay "Trang trại bò sữa", hay Enter trên mục
+  của chúng trong danh sách tương đương → nhân vật đi tới cửa (kể cả từ bàn phím — khác các công trình khác vốn hành
+  động ngay), tới nơi không có gì mở (AC-4.8); nhân vật đã đứng trước cửa → không có gì xảy ra; giảm chuyển động → nhân
+  vật ở ngay trước cửa (AC-11.5). Trong danh sách tương đương hai mục này đứng sau "Chùa", nên "Chùa" là mục cuối cùng mở
+  một nơi (V26-97 Q1, §7).
+- **Màn hình đang tải "Giải trí" (V26-93):** mở S26 trên thiết bị có 3D → "Đang tải Giải trí…" che cả trang tới khi khung
+  hình đầu tiên của bản đồ hiện, rồi đóng ngay (AC-4.7), tiêu điểm theo NFR-6; trong lúc đó "Quay lại", số dư và danh sách
+  tương đương nằm dưới màn hình này; hộp "Nhiệm vụ hôm nay" (023) chỉ hiện sau đó; bản đồ không tải được hay mất 3D lúc
+  đang tải → màn hình lỗi 3D ngay, không còn màn hình đang tải (AC-11.7, V26-96); thiết bị không có 3D → không có màn
+  hình này. Giảm chuyển động → vòng xoay đứng yên, dòng
+  chữ vẫn hiện (AC-11.5). Hệ thống không đặt thời hạn cho màn hình này (bản đồ chậm vẫn được chờ — giả định V26-95).
+- **Bản đồ mở rộng (V26-95):** thu nhỏ hết cỡ → thấy toàn bộ bản đồ gồm ba vùng ngoại ô và bìa rừng quanh tất cả (§7);
+  chạm dải rừng ngăn → đi tới điểm gần nhất ở mép rừng, không xuyên rừng (AC-12.5); chạm ruộng lúa ngập nước → đi tới bờ
+  ruộng hay con đường gần nhất; chạm tiện ích công cộng (tháp đồng hồ, xe buýt, sân bóng…) → đi tới điểm đi được gần
+  nhất, không mở gì (AC-12.5); chạm đèn giao thông hay biển báo → như mọi đồ vật trên phố (AC-12.5).
 
 ## 9. Out of Scope
 
@@ -732,7 +988,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   chọn được hay có hành động riêng (chúng chỉ là cảnh trang trí, cổng và cầu chỉ là mặt đi được); cưỡi vòng quay, đi
   thuyền, vào chòi; nhà trang trí chọn được hay vào được; HV chọn kiểu nhà hay màu nhà.
 - (V26-49) Tiêu đề, nút "Đóng", mô tả hay bảng trượt từ cạnh dưới cho "Chỉ đường"; biểu tượng 3D động (xoay, chuyển
-  động), có nhân vật hay riêng theo HV; biểu tượng 3D ở danh sách tương đương hay bản 2D; kiểu giọt nước cho thanh trên,
+  động), có nhân vật hay riêng theo HV; biểu tượng 3D ở danh sách tương đương; kiểu giọt nước cho thanh trên,
   góc số dư, "Lịch sử xu", tên lơ lửng, dấu đích, màn hình đang tải hay S27; HV tự chỉnh độ trong suốt; chú thích cho các
   nút khác ngoài "Chỉ đường"; đổi chỗ hay kéo cột nút bản đồ.
 - (V26-50) Dòng riêng cho từng tòa nhà trò chơi hay "Sắp ra mắt" trong menu "Chỉ đường" (gộp vào "Khu trò chơi"); menu
@@ -741,14 +997,23 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   lại biểu tượng 3D khi tỷ lệ điểm ảnh đổi trong lúc S26 đang mở.
 - (V26-48) Đường chỉ dẫn vẽ trên mặt đất hay mũi tên chỉ hướng; ô tìm kiếm, nhóm hay lọc trong menu "Chỉ đường"; điểm
   đến do HV tự thêm, đánh dấu yêu thích; nhà trang trí, con phố hay HV khác làm điểm đến (020 có "Đi tới"); thời gian đi
-  ước tính; bản đồ thu nhỏ (minimap); "Chỉ đường" trên bản 2D; tự thực hiện hành động công trình khi tới nơi bằng "Chỉ
+  ước tính; bản đồ thu nhỏ (minimap); tự thực hiện hành động công trình khi tới nơi bằng "Chỉ
   đường"; mở rộng thị trấn hay thêm con phố mới; đi vào trong bìa rừng hay có đường xuyên rừng; vật cản tự di chuyển.
+  *(Từ 022 V26-57, 024 V26-67 và V26-70 bản đồ có ba vùng ngoại ô, mỗi vùng một con đường xuyên rừng; nhóm "Công viên" /
+  "Giao tiếp" có trong menu từ V26-90 — vẫn không có ô tìm kiếm hay lọc.)*
 - Nhạc nền hay âm thanh trên bản đồ S26 (âm thanh chỉ là cài đặt của từng trò chơi trong sảnh chờ).
 - Trò chơi mới sau công trình "Sắp ra mắt" (mỗi trò chơi mới là một module riêng); tên hay ngày ra mắt của chúng.
 - Thể lệ, chọn cấp HSK và đặt cược của "AI là triệu phú" trong sảnh chờ (vẫn ở S25 — 018).
 - Thay đổi luật, giới hạn xu hay giá của trò chơi và Cửa hàng (017, 018); nút giỏ hàng trên S26 / S27.
 - Tệp mô hình 3D, ảnh hay âm thanh lấy từ bên ngoài cho bản đồ; sao chép ảnh tham khảo.
 - Ghi nhận, thống kê hay hiển thị cho GV việc HV mở bản đồ hay sảnh chờ.
+- (V26-95) Màn hình hay hoạt động ở "Nhà sinh hoạt cộng đồng", trang trại bò sữa hay các tiện ích công cộng (vào
+  trong, cho bò ăn, lái máy cày, đi xe buýt…); tên lơ lửng hay điểm đến "Chỉ đường" cho tiện ích công cộng; HV chọn hướng
+  của công trình; nút "Quay lại" hay thời hạn trên màn hình đang tải "Giải trí"; menu con lồng nhiều cấp (chỉ một cấp).
+- (V26-96) Bản 2D của S26 / S27 dưới mọi hình thức (lưới thẻ công trình, hình 2D của nhân vật, bản đồ 2D); "Chế độ đơn
+  giản" hay bất kỳ lựa chọn chế độ chơi nào của trò chạy; nút "Thử lại", tự tải lại hay tự chuyển sang chế độ khác trên
+  màn hình lỗi 3D; tự chuyển sang màn hình lỗi khi bản 3D chỉ chạy chậm; chẩn đoán nguyên nhân lỗi cho HV (WebGL, mạng hay
+  lỗi cảnh đều cùng một câu).
 
 ## 10. Assumptions & Dependencies
 
@@ -759,14 +1024,20 @@ xu, Cửa hàng 3D, S22), V26-34 (018), V26-19 / V26-33 (nhân vật 011), **V26
 đi theo từ góc nhìn ban đầu ở mức 50 %, đi được mọi chỗ trên mặt đất tới bìa rừng, "Chỉ đường", khung chat trong suốt
 của 020 — §12), **V26-49** (2026-11-06: menu "Chỉ đường" dọc có biểu tượng 3D và tên ngắn, nút bản đồ tròn kiểu giọt
 nước; chat của 020 chỉ mở từ nút tròn — §12), **V26-50** (2026-11-06: menu "Chỉ đường" 5 dòng với điểm đến "Khu trò
-chơi" thay các tòa nhà trò chơi, viền ngoài xám nhạt, không thanh cuộn, biểu tượng 3D nét hơn — §12).
+chơi" thay các tòa nhà trò chơi, viền ngoài xám nhạt, không thanh cuộn, biểu tượng 3D nét hơn — §12), **V26-69 –
+V26-94** (2026-12-01 / 12-02: các quyết định của chủ dự án được code trước rồi ghi vào spec ở **V26-95** — §12 Session
+2026-12-03: V26-69, V26-70, V26-71, V26-72, V26-74, V26-75, V26-76, V26-77, V26-78, V26-79, V26-80, V26-81, V26-82,
+V26-83, V26-86, V26-87 (phần 019), V26-88 (phần 019), V26-90, V26-91, V26-92, V26-93, V26-94), cùng câu chữ của 021
+(V26-53), 022 (V26-54, V26-57), 023 (V26-56) và 024 (V26-66, V26-67) được hoãn tới "lần đổi spec 019 kế tiếp";
+**V26-96** (2026-12-04: bỏ bản 2D và "Chế độ đơn giản" trên mọi màn hình Giải trí, màn hình lỗi 3D — §12 Session
+2026-12-04) và **V26-97** (2026-12-04: Q1 "Chùa" là mục cuối mở một nơi, Q2 biển hiệu song song với cổng — §12).
 
 Phụ thuộc module:
 
 - **001** — tài khoản HV, định tuyến theo vai trò, A01, A05, thanh tab của HV. Thanh tab thêm mục "Giải trí" (AC-1.1);
   001 AC-20.1 ("Tự học" trên thanh tab) vẫn đúng. **Không cần đổi spec 001** (cùng cách của 017, V26-29): 019 tự sở hữu
   định tuyến của S26, S27 (AC-2.2, AC-2.3) và mục "Giải trí".
-- **011** — nhân vật chibi của HV (đã lưu hoặc mặc định), vẽ trên S27 đúng như 011 vẽ, kể cả bản 2D, và đi bộ trên S26
+- **011** — nhân vật chibi của HV (đã lưu hoặc mặc định), vẽ 3D trên S27 đúng như 011 vẽ (V26-96: không còn hình 2D), và đi bộ trên S26
   (V26-45; chỉ chính HV thấy nhân vật của mình qua 019 — người khác thấy theo 020). Không cần đổi spec 011 vì 019.
 - **016** — gián tiếp qua 017 / 018 (từ vựng "Đã xuất bản" cho cấp HSK của trò chạy). Không cần đổi spec.
 - **017** — ví xu, "Lịch sử xu", trò chạy (S23), Cửa hàng (S24), các quy tắc bắt đầu lượt. **Tác động — S22 bị thay
@@ -826,9 +1097,32 @@ Phụ thuộc module:
   AC-16.5) làm menu khớp với khung chat của 020, bốn nút tròn vẫn cùng quy tắc với nút của 020; (b) biểu tượng "Khu trò
   chơi" không có nhân vật của HV khác đứng dưới cổng (AC-14.7); (c) HV khác thấy lần đi tới "Khu trò chơi" như mọi lần đi
   (020 AC-2.1). Không có hành vi mới nào cho 020.
+- **V26-95 — các module thêm công trình vào S26 (021, 022, 024) và 023:** 019 nay ghi các công trình #7 – #17, vị trí
+  của chúng, các dòng "Chỉ đường" của chúng (thứ tự mới của V26-90: "Số may mắn" dòng chính #4, "Ga tàu" / "Sân bay" ở
+  menu con "Giao tiếp", "Chùa" dòng chính #6) và ba vùng ngoại ô (§7). Hình, mô tả, hành động, nhãn tiến độ và màn hình
+  của #7 – #17 vẫn thuộc 021 / 022 / 024; khi lệch về **vị trí, hướng, thứ tự dòng menu hay cách đi tới**, 019 là chuẩn.
+  Câu chữ các spec đó (021 AC-2.1 "ngay cạnh Cửa hàng" → ô phố riêng — V26-74; 021 AC-2.5, 022 REQ-24, 024 AC-3.1 số
+  thứ tự dòng menu; 022 "Phố giao tiếp", AC-2.8 ≤ 12 giây; 023 "Đi tới" Phố giao tiếp → Khách sạn) do chính các module
+  đó sửa (đang được sửa song song trong V26-95). 023: nút tròn "Nhiệm vụ" và hộp "Nhiệm vụ hôm nay" là của 023; 019 chỉ
+  hứa menu "Chỉ đường" không che nút đó (AC-14.3) và hộp đó chờ màn hình đang tải "Giải trí" (AC-4.7).
+- **V26-95 và 020:** V26-86 cũng áp dụng cho nhân vật của HV khác — khi S26 dừng chuyển động trang trí theo AC-11.6 họ
+  vẫn đi bộ có hoạt ảnh (020 AC-2.4 sửa câu chữ ở lần đổi spec 020 kế tiếp); 020 dùng mặt đi được mới (ngoại ô, sân
+  trước, tiện ích công cộng — §7). Không có hành vi mới nào cho 020.
+- **V26-95 không thêm tác động nào lên 017 / 018 / 012:** lối vào trò chơi, Khu trò chơi, Cửa hàng và sảnh chờ giữ
+  nguyên (chỉ biển hiệu của Khu trò chơi được vẽ lại — AC-4.9).
 - **020** "Thành phố trực tuyến" (V26-46) — dựa trên S26 của 019: hiển thị HV khác đang online, trò chuyện riêng, Kênh
-  chung; dùng mặt đi được, điểm xuất phát, tốc độ đi và bản 2D của 019. 019 không phụ thuộc 020; khi 020 chưa có, S26 chỉ
+  chung; dùng mặt đi được, điểm xuất phát và tốc độ đi của 019; khi S26 hiển thị màn hình lỗi 3D (AC-11.7) lớp thành phố
+  và trò chuyện của 020 không hiển thị (V26-96 — trước đó 020 dùng bản 2D của 019). 019 không phụ thuộc 020; khi 020 chưa có, S26 chỉ
   có nhân vật của chính HV.
+- **V26-96 / V26-97 và các module khác (2026-12-04):** V26-96 bỏ bản 2D và "Chế độ đơn giản" trên mọi màn hình Giải trí
+  (S23 – S27, S31, S32 với phần của 020 – 024 trên S26) và dùng chung màn hình lỗi 3D cùng câu chữ (§7); 019 chỉ sở hữu
+  phần của S26 / S27 (AC-11.7 – AC-11.9). Câu chữ của 017 ("Chế độ đơn giản", hộp thoại thiết bị chậm, S23 / S24 không có
+  3D), 018 (S25), 020 (lớp thành phố khi không có 3D), 021 – 024 (thẻ 2D, S28 / S31 / S32 không có 3D) do chính các module
+  đó sửa song song trong cùng lần đổi spec. Mục §10 017 ở trên ("AC-4.1 / AC-12.1 'Chơi' / 'Chế độ đơn giản' thành 'Vào
+  chơi' + 'Chế độ chơi' trong sảnh chờ"; "AC-12.5 / AC-12.6 thông báo 3D / giảm chuyển động ở sảnh chờ") nay đọc là:
+  "Chơi" thành "Vào chơi", không có "Chế độ chơi" hay thông báo thiết bị không có 3D trong sảnh chờ. V26-97 Q1 (024 AC-2.4)
+  khớp với §7 của 019 — "Chùa" là mục cuối cùng mở một nơi, #18 / #19 đứng sau và không mở gì; Q2 chỉ đổi AC-4.9. V26-97
+  Q3 – Q6 không thuộc 019.
 - **008, 009, 003 – 006** — không phụ thuộc; khu Giải trí không vào điểm, tiến độ hay dashboard.
 - **Thứ tự phát hành:** sau 017 và 018 (cả hai đang xây dựng); 019 cần 017 S23 / S24 và 018 S25 để mọi công trình có
   hành động thật. 019 không tạo thao tác mới nào ở hệ thống (mọi thao tác chơi, mua, cược được ghi nhật ký bởi 017 /
@@ -851,13 +1145,22 @@ Phụ thuộc module:
   trò chơi" — §7, AC-14.2, AC-15.1, AC-15.3, AC-15.5), không nhãn / ổ khóa trong menu (AC-14.2, AC-14.4), viền ngoài xám
   nhạt (AC-16.2, AC-16.5), không thanh cuộn (AC-14.3, AC-14.9) và cỡ / độ nét / khung hình của biểu tượng 3D (AC-14.7,
   NFR-10) đổi; nút tròn, kiểu giọt nước, bàn phím kiểu menu, việc đi và mọi phần khác được giữ. Kế hoạch, nhiệm vụ và
-  `test-cases.md` cần cập nhật sau khi duyệt lại.
+  `test-cases.md` cần cập nhật sau khi duyệt lại. Từ 2026-12-01 các thay đổi V26-69 – V26-94 được **code trước** theo
+  lệnh của chủ dự án (`progress.md`, các Handoff V26-70 – V26-94) và spec được mở lại (`draft`, V26-95) chỉ để ghi
+  chúng vào; `test-cases.md` được cập nhật cùng lúc (V26-95), cần duyệt lại spec rồi chạy QA (`/test-module 019`).
+  Spec V26-95 được duyệt lại; QA ngày 2026-12-03 (85 / 105 Pass) rồi ngày 2026-12-04 V26-96 (bỏ bản 2D) và các sửa lỗi QA
+  được **code trước** (`progress.md`, Handoff 2026-12-04); spec được mở lại (`draft`, V26-96 + V26-97) để ghi chúng vào,
+  cần duyệt lại rồi QA chạy lại.
 - Mã màn hình S26 "Giải trí" và S27 "Sảnh chờ" là hai mã S kế tiếp còn trống (S21 không dùng lại; S22 – S24 thuộc 017,
   S25 thuộc 018). S27 là một màn hình dùng cho mọi trò chơi, nội dung theo trò chơi. Prototype
   `specs/screen-flow-design.html` chưa có S26, S27 — khi lệch, spec này là chuẩn; nút và menu "Chỉ đường" (V26-48,
   V26-49, V26-50) cũng chỉ được mô tả ở spec này (§7, REQ-14, REQ-16).
+- (V26-95) Cách QA đọc được: công trình #7 – #19 và vị trí / hướng của chúng, các vùng ngoại ô, tiện ích công cộng
+  (theo loại), đèn giao thông / biển báo / cột đèn (theo loại và vị trí), màn hình đang tải "Giải trí" và lúc nó đóng,
+  menu con đang mở (nhóm, bên cạnh hay phủ lên menu) — qua trạng thái kiểm thử của S26 như các mục trước.
 - Bản đồ 3D khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được công trình, nhãn và góc nhìn
-  qua danh sách tương đương (AC-11.1) và cách ép bản 2D / giảm chuyển động / thiết bị chậm khi kiểm thử; từ V26-45 thêm
+  qua danh sách tương đương (AC-11.1) và cách ép màn hình lỗi 3D (từ V26-96; trước đó bản 2D) / giảm chuyển động / thiết
+  bị chậm khi kiểm thử; từ V26-45 thêm
   cách đọc vị trí nhân vật, dấu đích, lộ trình, mặt đi được, điểm trước cửa, độ phân giải vẽ và số thành phần tối thiểu
   của §7 (AC-4.1, REQ-12, REQ-13, NFR-9), và cách chạm một điểm bản đồ đã biết trước khi kiểm thử; từ V26-47 thêm cách
   đọc ô phố và diện tích của công viên trung tâm và Khu trò chơi, kiểu nhà và vị trí trong dãy của từng nhà trang trí,
@@ -875,9 +1178,16 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
+Không có câu hỏi mở chặn việc duyệt lại (2026-12-04, sau V26-96 / V26-97): bỏ bản 2D và "Chế độ đơn giản", câu chữ và
+nút "Về trang chủ" của màn hình lỗi 3D, Q1 và Q2 là lời chủ dự án; các điểm suy ra từ code (phạm vi của màn hình lỗi 3D
+trên S26 / S27, tiêu điểm, không tự thử lại, ẩn tên lơ lửng, đóng màn hình đang tải ở khung hình đầu tiên, 3 giây của
+AC-12.10 tính từ lúc nó đóng) là giả định có ghi lý do ở §12 Session 2026-12-04.
+
+Không có câu hỏi mở chặn việc duyệt lại (2026-12-03, sau V26-95): mọi điểm của V26-69 – V26-94 đã được chủ dự án quyết
+và đã có trong code; các điểm suy ra từ code hay giả định của người code được ghi ở §12 Session 2026-12-03 (V26-95).
 Không có câu hỏi mở chặn việc lập kế hoạch (2026-11-06, sau V26-50). Các điểm người duyệt có thể muốn đổi đều là giả định có ghi lý
 do ở §12 (tên "Chạy cùng chibi", số công trình "Sắp ra mắt", vị trí mục trên thanh tab, thời gian tối thiểu của màn hình
-đang tải, bản 2D dạng lưới thẻ; từ V26-45: góc nhìn ban đầu thấy toàn bộ, điểm xuất phát, tốc độ đi 3 – 8 giây, quy tắc
+đang tải, bản 2D dạng lưới thẻ (bỏ ở V26-96); từ V26-45: góc nhìn ban đầu thấy toàn bộ, điểm xuất phát, tốc độ đi 3 – 8 giây, quy tắc
 "điểm đi được gần nhất", góc nhìn đi theo, số thành phần tối thiểu của bản đồ, độ phân giải tối đa 2; từ V26-47: kích
 thước 2 × 2 ô phố của công viên và 2 ô phố của Khu trò chơi, vị trí lô phía bắc công viên, Cửa hàng ngoài lô, số kiểu
 nhà và số nhà tối thiểu, định nghĩa "kiểu nhà khác nhau", số cây / bồn hoa của công viên, cách nâng tên lơ lửng theo thứ
@@ -1101,3 +1411,70 @@ Giả định thêm của product-analyst (người duyệt có thể sửa khi 
 - Q: Tỷ lệ điểm ảnh đổi khi S26 đang mở (phóng to trình duyệt, kéo sang màn hình khác)? → A: Không bắt buộc tạo lại biểu tượng; NFR-10 đo theo tỷ lệ điểm ảnh lúc S26 mở (biểu tượng tạo ở 2 lần nên phóng to trình duyệt 200 % vẫn không nhòe) (NFR-10, §8, §9) (source: assumption — product-analyst, V26-50 — giữ phạm vi nhỏ; trường hợp hiếm)
 - Q: Cỡ biểu tượng ≥ 44 px có làm menu không vừa? → A: Không — 5 dòng (mỗi dòng ≥ 44 px, biểu tượng ≥ 44 px) vừa trong 70 % của 640 px; từ 1024 px menu vẫn rộng ≤ 280 px (NFR-10) (source: assumption — product-analyst, V26-50 — kiểm tra nhẩm: 5 × ~56 px + lề < 448 px)
 - Q: Có ảnh hưởng tới 020 hay 017 / 018 / 012 không? → A: Không sửa spec nào khác: 020 chỉ tham chiếu 019 bằng mã AC / REQ, không nêu tên điểm đến; viền ngoài khung chat của 020 cũng không phải đạt 3:1 (020 AC-12.2) nên menu nay khớp với 020; lối vào trò chơi, tên lơ lửng, nhãn "Đang chơi dở" trên công trình và danh sách tương đương giữ nguyên (§10) (source: assumption — product-analyst, V26-50)
+
+### Session 2026-12-03 (V26-95)
+
+Bối cảnh: từ 2026-12-01 chủ dự án (canh) ra nhiều quyết định cho S26 và yêu cầu **code trước, ghi `decisions.md`, sửa
+spec sau** (V26-69 – V26-94, trạng thái "Applied in code — spec change pending"). Spec 019 được mở lại (`draft`, lý do
+V26-95) để ghi các quyết định đó vào; **code là chuẩn** cho con số, câu chữ và thứ tự, nội dung từng dòng quyết định cho
+ý định. Cùng lúc ghi vào 019 các công trình / dòng menu mà 021, 022, 023, 024 đã hoãn "tới lần đổi spec 019 kế tiếp".
+
+Các quyết định đã ghi vào spec:
+
+- Q: V26-69 — các tòa nhà chủ đề phân bố khắp bản đồ, thay ô nhà trống bằng tiện ích? → A: Phố giao tiếp bỏ; 7 tòa nhà chủ đề #8 – #14 mỗi tòa một khu đất quanh công viên; thêm #18 "Nhà sinh hoạt cộng đồng" (cảnh quan, chạm chỉ đi tới cửa — AC-4.8); 11 ô nhà thành tiện ích công cộng (§7); "Chỉ đường" có nhóm "Giao tiếp" và dòng "Nhà sinh hoạt cộng đồng" (AC-14.2, AC-14.10, §7) (source: owner decision V26-69, 2026-12-01)
+- Q: V26-70 — bệnh viện lớn, trang trại bò sữa ở ngoại ô? → A: "Bệnh viện & nhà thuốc" trên 2 × 2 ô phố phía tây công viên, mặt bằng lớn nhất; "Ngoại ô phía đông" sau dải rừng, chỉ có "Đường vào trang trại"; #19 "Trang trại bò sữa" (cảnh quan); yêu cầu thứ hai cùng ngày: ruộng lúa nước và một cối xay gió lớn thay đồng cỏ (§7 "Ngoại ô", AC-4.1, AC-4.8, AC-12.4, AC-12.7 ≤ 20 giây) (source: owner decision V26-70, 2026-12-01)
+- Q: V26-71 / V26-74 — mọi tòa nhà chủ đề là công trình điểm nhấn; "Cửa hàng số may mắn" ô phố riêng? → A: §7 "Công trình điểm nhấn", cột "Vị trí" của bảng "Công trình trên bản đồ"; hình chi tiết thuộc 021 / 022 §7 (source: owner decisions V26-71, V26-74, 2026-12-01)
+- Q: V26-72 / V26-75 — biển hiệu "Khu trò chơi"? → A: Bảng lớn trên đỉnh cổng, song song với cổng (V26-75 bỏ việc xoay theo máy quay của V26-72), ngả về phía người xem, chữ to và nét (AC-4.9, §7 "Khu trò chơi") (source: owner decisions V26-72, V26-75, 2026-12-01)
+- Q: V26-76 – V26-82 — hướng công trình và đồ vật trên phố? → A: Kết quả cuối cùng: công trình điểm nhấn quay về phía nam (V26-76 xoay về trung tâm → V26-81 bỏ); biển báo ở các ngã ba và đèn giao thông chỉ ở ngã tư bốn nhánh (V26-76, V26-79); ít đèn trong công viên (V26-80); không cây ven đường (V26-77), không hành lang có mái quanh công viên (V26-78, V26-82) (AC-4.2, AC-4.10, §7 "Đồ vật trên phố") (source: owner decisions V26-76 – V26-82, 2026-12-01)
+- Q: V26-83 — tháp đồng hồ? → A: Tháp lớn kiểu Victoria cao gấp đôi ở quảng trường tháp đồng hồ (§7 "Tiện ích công cộng") (source: owner decision V26-83, 2026-12-01)
+- Q: V26-86 — nhân vật nhảy tới điểm nhấp? → A: AC-11.6 chỉ dừng chuyển động trang trí, nhân vật của HV và của HV khác vẫn đi bộ; khung vẽ biểu tượng "Chỉ đường" không tính vào ngưỡng 20 khung hình/giây; AC-15.5 chỉ đặt ngay tại đích khi giảm chuyển động (source: owner decision V26-86, 2026-12-02)
+- Q: V26-87 / V26-88 (phần 019) — hướng Nhà hàng, đèn đường cạnh tre? → A: "Nhà hàng" là ngoại lệ duy nhất, quay về phía đông, về công viên (AC-4.2, §7); không cột đèn đường cạnh chậu tre của Nhà hàng, sân trước Nhà hàng chỉ có đèn đá (AC-4.10, §7) (source: owner decisions V26-87, V26-88, 2026-12-02)
+- Q: V26-90 / V26-91 — menu "Chỉ đường" gọn lại, menu con bên cạnh? → A: 8 dòng chính (AC-14.2, §7); "Công viên" gồm Quảng trường / Hồ và cầu gỗ / Chòi nghỉ mát, "Giao tiếp" gồm 7 tòa nhà chủ đề rồi "Ga tàu", "Sân bay"; dòng nhóm mở menu con bên cạnh, ngang dòng nhóm, menu không cao thêm; trên điện thoại menu con phủ lên menu với "Quay lại · {tên nhóm}"; phím → / Enter mở, ← / Escape đóng về dòng nhóm, Tab đóng hết (AC-14.10 – AC-14.12) (source: owner decisions V26-90, V26-91, 2026-12-02)
+- Q: V26-92 / V26-94 — bố cục dòng menu? → A: Dòng điểm đến: tên bên trái, biểu tượng bên phải; dòng nhóm: biểu tượng bên trái, tên, mũi tên chỉ sang phải; "Quay lại · {nhóm}" có biểu tượng quay lại bên trái (AC-14.2, AC-14.11) (source: owner decisions V26-92, V26-94, 2026-12-02)
+- Q: V26-93 — loading khi vào Giải trí? → A: Màn hình đang tải toàn cửa sổ "Đang tải Giải trí…" tới khi bản đồ 3D vẽ xong; không có ở bản 2D; lỗi → bản 2D ngay; hộp "Nhiệm vụ hôm nay" chờ nó (AC-4.7, NFR-1) (source: owner decision V26-93, 2026-12-02)
+
+Điểm suy ra từ code hay giả định (người duyệt có thể sửa khi duyệt lại):
+
+- Q: Vị trí từng công trình #7 – #19, giới hạn thời gian đi (≤ 12 giây cho #8 – #14 và #18, ≤ 20 giây cho #19), hướng "phía nam / phía đông"? → A: Theo bố cục đã code và kiểm thử tự động của bản đồ (giả định của người code trong V26-69 – V26-71, V26-74); 10 – 15 giây (#15, #16) và 10 – 18 giây (#17) là của 022 / 024 (source: assumption — product-analyst, V26-95 — đo từ code, không phải lời chủ dự án)
+- Q: AC-12.7 (3 – 8 giây tới công trình xa nhất) còn đúng khi bản đồ có ngoại ô? → A: Giữ 3 – 8 giây cho #1 – #7 (019 và 021 trong thị trấn); #8 – #19 theo cột "Vị trí" (source: assumption — product-analyst, V26-95 — đúng như kiểm thử tự động hiện có)
+- Q: Tiện ích công cộng có tên lơ lửng / có trong danh sách tương đương? → A: Không — chỉ là cảnh, phần cứng là vật cản (source: assumption — product-analyst, V26-95 — theo code: không phải công trình của §7)
+- Q: Công trình cảnh quan chọn bằng bàn phím trong danh sách tương đương thì sao (AC-11.1 nói "thực hiện ngay")? → A: Không có hành động nên nhân vật đi tới cửa như khi chạm (AC-4.8, AC-11.1) (source: assumption — product-analyst, V26-95 — theo code)
+- Q: Màn hình đang tải "Giải trí" che cả thanh trên — NFR-1 cũ ("phần không phải 3D ≤ 2 giây, không chờ bản đồ") còn đúng? → A: Không với bản 3D: NFR-1 nay đo màn hình đang tải ngay ở lần vẽ đầu và cả S26 (bản đồ + thanh trên) ≤ 3 giây; bản 2D vẫn ≤ 2 giây; không có thời hạn hay nút trên màn hình đó (lỗi tải → bản 2D) (source: assumption — product-analyst, V26-95 — theo code V26-93)
+- Q: Biểu tượng 3D của 20 dòng (8 chính + 12 trong menu con) vẫn ≤ 2 giây sau khi bản đồ tải xong? → A: Giữ ≤ 2 giây (NFR-10); các khung vẽ biểu tượng không tính vào ngưỡng thiết bị chậm (AC-11.6) (source: assumption — product-analyst, V26-95 — chưa đo lại; QA đo ở TC-090)
+- Q: Menu con nằm phía nào? → A: Bên trái menu (menu nằm sát cột nút ở mép phải), ngang dòng nhóm, dịch lên khi cần; không đủ chỗ (điện thoại) → phủ lên menu (AC-14.10, AC-14.11) (source: assumption — product-analyst, V26-95 — theo code V26-91)
+- Q: "Công viên" hay "Giao tiếp" được gọi trực tiếp (không qua menu)? → A: "Công viên" đi tới điểm xuất phát; "Giao tiếp" (một "Đi tới" Phố giao tiếp đã lưu của 023) đi tới cửa "Khách sạn" (§7) (source: assumption — product-analyst, V26-95 — theo code)
+- Q: Quốc kỳ trên các cột cờ, chữ trên biển hiệu tiện ích bằng tiếng Việt? → A: Có (source: assumption — người code V26-69, ghi lại bởi product-analyst, V26-95)
+- Q: Mô tả ngắn của "Trang trại bò sữa" vẫn nói "đồng cỏ xanh" dù đồng cỏ đã thay bằng ruộng lúa (V26-70 yêu cầu thứ hai)? → A: Ghi nguyên văn câu chữ trong code; đề nghị chủ dự án duyệt lại câu này (source: assumption — product-analyst, V26-95 — báo lại cho orchestrator)
+
+### Session 2026-12-04 (V26-96, V26-97)
+
+Bối cảnh: ngày 2026-12-04 chủ dự án (canh) quyết định bỏ hẳn bản 2D trên các màn hình Giải trí (V26-96, đã **code
+trước**) và trả lời các xung đột spec mà lượt QA 2026-12-03 tìm ra (V26-97 Q1 – Q6, kế hoạch
+`docs/bugs/2026-12-04-qa-017-024-fix-plan.md` §1); cùng ngày các lỗi QA của 019 được sửa trong code, vài sửa đổi làm
+đổi hành vi so với spec. Spec 019 được mở lại (`draft`, lý do "V26-96 bỏ 2D + V26-97 quyết định QA") để ghi chúng vào;
+**code là chuẩn** cho câu chữ và con số. Làm theo chế độ không hỏi (orchestrator): điểm chủ dự án chưa nói rõ được ghi là
+giả định.
+
+Các quyết định đã ghi vào spec:
+
+- Q: V26-96 — khi mạng yếu / FPS thấp / không có 3D thì còn hiện bản 2D không? → A: Không. Bỏ hẳn bản 2D: S26 và S27 hiển thị khung xương, "Không tải được hình 3D", "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và "Về trang chủ" (S01), không thử lại (AC-11.7 – AC-11.9 mới; bỏ AC-11.3, AC-11.4; sửa AC-4.7, AC-14.1, NFR-1, NFR-8) (source: owner decision V26-96, 2026-12-04 — «bỏ hẳn luôn chức năng show 2D, và chỉ hiển thị skeleton và thông báo lỗi … có button cho user quay lại trang chính bên ngoài»)
+- Q: V26-96 — "Chế độ đơn giản" của trò chạy? → A: Bỏ hẳn; sảnh chờ không còn "Chế độ chơi", "Vào chơi" luôn bắt đầu lượt 3D (bỏ AC-9.2, AC-9.4; sửa AC-3.3, AC-9.1, AC-9.3) (source: owner decision V26-96, 2026-12-04 — «bỏ hẳn "Chế độ đơn giản"»)
+- Q: V26-96 — FPS thấp thì sao? → A: Giữ bản 3D và dừng chuyển động (AC-11.6 không đổi); FPS thấp không bao giờ dẫn tới màn hình lỗi 3D (§7, §8) (source: owner decision V26-96, 2026-12-04 — «FPS thấp giữ 3D và dừng chuyển động»)
+- Q: V26-96 — nút quay lại đi đâu? → A: "Về trang chủ" mở S01, trang chủ của HV (AC-11.9) (source: owner decision V26-96, 2026-12-04 — «nút về trang chủ HV (S01)»)
+- Q: V26-97 Q1 — "Chùa" đứng trước hay sau #18 / #19? → A: "Chùa" là mục cuối cùng mở một nơi; #18, #19 đứng sau nó trong danh sách tương đương và không mở gì (019 chưa bao giờ có thẻ 2D cho chúng; nay không còn thẻ 2D nào) — 024 AC-2.4 sửa theo 019 (§7, §8) (source: owner decision V26-97 Q1, 2026-12-04 — «Chùa là mục cuối»)
+- Q: V26-97 Q2 — chữ "Khu trò chơi" song song với cổng hay nằm ngang trên màn hình? → A: Song song với cổng; bỏ "hiển thị nằm ngang" — với máy quay nhìn chéo chữ nghiêng theo hướng cổng (AC-4.9, §7) (source: owner decision V26-97 Q2, 2026-12-04 — «Song song với cổng»)
+
+Điểm suy ra từ code hay giả định (người duyệt có thể sửa khi duyệt lại):
+
+- Q: Màn hình lỗi 3D của S26 giữ những gì? → A: Thanh trên (tiêu đề, "Quay lại", số dư, "Lịch sử xu"); không danh sách tương đương, nút bản đồ, menu "Chỉ đường", lớp 020 hay nút "Nhiệm vụ" 023 — không có bản đồ thì không chọn công trình (AC-11.1 nay chỉ áp dụng khi bản đồ 3D hiển thị; AC-11.7) (source: assumption — product-analyst, V26-96 — theo code `VillagePage.tsx` / `Scene3DError.tsx`; phương án thận trọng, đúng lời chủ dự án "chỉ hiển thị skeleton và thông báo lỗi")
+- Q: Màn hình lỗi 3D của S27? → A: Thay cả sảnh chờ (không bảng, không "Vào chơi", không "Quay lại bản đồ"); HV dùng "Về trang chủ" hay thao tác quay lại (AC-11.8, AC-8.5) (source: assumption — product-analyst, V26-96 — theo code `LobbyPage.tsx`; không cho bắt đầu một lượt 3D trên thiết bị đã biết không chạy được 3D)
+- Q: Nhân vật 3D của sảnh chờ lỗi sau khi sảnh chờ đã hiện (mất ngữ cảnh 3D)? → A: Cũng là màn hình lỗi 3D (AC-11.8) (source: assumption — product-analyst, V26-96 — theo lời quyết định «the scene throws or loses its context» cho mọi màn hình Giải trí; **code hiện chỉ chuyển sang màn hình lỗi khi nhân vật không tải / không dựng được** (`ChibiStage` `onFail`), mất ngữ cảnh lúc đang hiển thị chưa được bắt — việc của `/module 019`, test case TC-052 bước 3)
+- Q: Tiêu điểm và trình đọc màn hình trên màn hình lỗi 3D? → A: Tiêu điểm vào tiêu đề "Không tải được hình 3D", dòng lỗi được thông báo (AC-11.9, NFR-6) (source: assumption — product-analyst, V26-96 — theo code; WCAG 2.4.3 / 4.1.3)
+- Q: Thời hạn của màn hình lỗi 3D (NFR-8) và khi không có 3D (NFR-1)? → A: Giữ con số cũ của bản 2D: ≤ 3 giây sau khi lỗi xảy ra, p95 ≤ 2 giây khi thiết bị không có 3D (source: assumption — product-analyst, V26-96 — màn hình lỗi nhẹ hơn bản 2D cũ)
+- Q: Tên lơ lửng nằm trong dải thanh trên, trên nút tròn hay bị mép cửa sổ cắt? → A: Ẩn (không thấy, không chạm được), không đẩy tên khác, hiện lại khi có tiêu điểm bàn phím; vùng chạm vô hình 46 px (AC-4.11 mới, §7 "Tên lơ lửng") (source: assumption — product-analyst, 2026-12-04 — theo code sửa lỗi QA TC-058 / TC-078 và quan sát QA "chạm tên trong dải thanh trên rơi xuống bản đồ"; spec trước đó chưa nói)
+- Q: Màn hình đang tải "Giải trí" đóng lúc nào? → A: Ngay ở khung hình đầu tiên của bản đồ, không mờ dần kéo dài (AC-4.7) (source: assumption — product-analyst, 2026-12-04 — theo code sửa lỗi QA TC-099)
+- Q: 3 giây của dòng "Không tải được nhân vật của bạn…" tính từ lúc nào? → A: Từ lúc màn hình đang tải "Đang tải Giải trí…" đóng (code hiện 4 giây) (AC-12.10) (source: assumption — product-analyst, 2026-12-04 — theo code sửa lỗi QA TC-072: dòng nằm dưới màn hình đang tải thì HV không thấy)
+- Q: "Giữa cửa sổ" của góc nhìn ban đầu / "Về nhân vật" và cạnh ngắn của mức lớn nhất? → A: Theo phần bản đồ = cửa sổ trừ thanh trên, không trừ dải nút ở cạnh dưới (§7 — xác nhận câu chữ đã có; code sửa theo nó ở QA TC-015, TC-019) (source: assumption — product-analyst, 2026-12-04 — §7 đã nói "cửa sổ trừ thanh trên")
+- Q: Vị trí dòng menu đọc thế nào? → A: "k / n" trong chính menu hay menu con của dòng (ví dụ "Chùa" 6 / 8) (§7; câu chữ AC-14.4, AC-14.12 không đổi) (source: assumption — product-analyst, 2026-12-04 — theo code sửa lỗi QA 024 TC-019)
+- Q: Tốc độ đi đổi từ 4,6 lên 4,8 m bản đồ / giây có đổi spec không? → A: Không — spec không ghi tốc độ, chỉ ghi giới hạn thời gian đi (AC-12.7, cột "Vị trí" §7), mọi giới hạn giữ nguyên; 4,8 m/s là giá trị của code để "Sân bay" ≤ 15 giây (QA TC-069) (source: assumption — product-analyst, 2026-12-04)
+- Q: Test case nào đổi? → A: Viết lại TC-012, 039, 040 (nay AC-9.3), 041, 042 (nay AC-11.8), 043, 044, 051 (nay AC-11.7), 052 (nay AC-11.8), 055, 060, 062, 064, 066, 072, 073, 076, 079, 099, 101; thêm TC-106 – TC-108 (`test-cases.md`); các script QA cũ dùng bản 2D hay chế độ đơn giản phải được QA viết lại khi chạy lại (source: assumption — product-analyst, 2026-12-04)

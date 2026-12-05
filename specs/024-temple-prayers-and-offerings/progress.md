@@ -28,6 +28,18 @@ Checks (this session): `run typecheck` exit 0; `run test` → 1959 passed, 1 fai
 → 10 passed. `run lint` reports 43 errors, all in the untracked `combine-module-test/` folder (pre-existing); every file
 024 touched lints clean.
 
+## Handoff 2026-12-02 — V26-85 temple grounds beside the main hall (implementer)
+
+- Status: 024 implementing; owner change coded first, logged in decisions.md (V26-85) — **spec 024 §7 "Chánh điện" not
+  updated yet**. Not committed.   Branch: feat/024-temple-prayers-and-offerings
+- Done: `temple-art.ts` — `hallGrounds()` replaces the stone slab round the hall: flagstone walk + kerb, 3 stone
+  lanterns per side, grass garden with 3 bamboo groves per side (`HALL_SIDE_BAMBOO`, swaying in `templeMotion`) and
+  shrubs, red compound walls with tiled caps, pines beyond the walls and behind the hall.
+- Checked: typecheck clean, eslint clean; full suite 1974 passed / 1 failed (`packages/shared/src/api/session.test.ts`,
+  unrelated); build OK; headless screenshots 1440 × 900 and 390 × 844 of "Chánh điện" — no console errors.
+- Open: spec change for V26-85 (024 §7); `/test-module 024` re-run of the hall's visual cases.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/temple.test.ts
+
 ## Handoff 2026-12-01 — /test-module 024 (QA)
 
 - Status: implementing (QA FAIL)   Branch: feat/024-temple-prayers-and-offerings
@@ -78,3 +90,50 @@ Checks (this session): `run typecheck` exit 0; `run test` → 1959 passed, 1 fai
   - 019 / 022 / 017 / 021 spec wording (10th building, 10th menu row, new ledger kind) to amend at their next spec change.
   - QA: use two real logins (hv1 / hv2) for REQ-11 — `/api/dev/session` without `userId` always returns the first HV.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/temple.test.ts packages/shared/src/city.test.ts
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync (product-analyst)
+
+- Status: 024 draft (reopened for V26-95, re-approval pending — `sdd approve` is the owner's)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: folded the code-first decisions into spec.md / spec.html — **V26-73** (bamboo feet on their soil
+  mound: §7 map #3, "Sân chùa" #4), **V26-85** ("Chánh điện" table #7: temple grounds on both sides of the hall, decorative;
+  AC-5.1 wording unchanged), **V26-90** ("Chùa" = 6th of 8 top-level "Chỉ đường" rows: AC-3.1, AC-3.3, AC-3.4, NFR-9, §7),
+  list / 2D order #17 before 019's #18 / #19 (AC-2.4), **V26-89** (**new AC-8.6, AC-10.7**: a saved prayer and a debited
+  offering are reported once to 023, notice on S32; AC-10.6 clarifies mission xu belong to 023; §9, §10, §3), and the QA
+  conflict TC-024 resolved as the code does: no "Ra sân chùa" while kneeling — tap the hall door, or "Đứng dậy" then "Ra
+  sân chùa" (AC-4.4 reworded, AC-6.1 unchanged; §8); §12 "Session 2026-12-03 (V26-95)". test-cases.md: TC-011, TC-012,
+  TC-016, TC-019, TC-024 expectations changed → "Chưa chạy" (previous result kept in the cell); **TC-112** (bamboo),
+  **TC-113** (hall grounds), **TC-114 – TC-116** (023 reporting) added; summary 116: 90 Pass / 11 Fail / 1 Bị chặn / 10 Chưa
+  chạy / 4 manual; other results of run 2026-12-01-0429 untouched. No AC withdrawn or renumbered; no code touched.
+- Evidence: `sdd check 024` → 0 error(s), 0 warning(s); `check-spec-html 024` → ✓ 91 AC, 12 NFR; `check-spec-prototype
+  024` → S24 – S28, S32, T29 not in the prototype, 47 labels / 21 messages missing (new from this sync: "Nhà sinh hoạt cộng
+  đồng", "Trang trại bò sữa", "Công viên", "Khu trò chơi", "Số may mắn", "Điểm đến chỉ đường", "cầu nguyện ở Chùa", "Nhận
+  thưởng" — prototype not edited).
+- Next: owner re-approval (V26-95), then `/test-module 024` for the 10 "Chưa chạy" cases and the 11 open Fail cases.
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs check 024
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 024 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: Temple2D removed; S32 shows Scene3DError when 3D cannot run; open log no longer records a mode.
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version); QA scripts that use the 2D view must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 024` — fix the QA NG cases (plan above), then `/test-module 024`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 024 `implementing`. Not committed.
+- Done: locked HV redirected on its next action (TC-076); rejoin keeps presence (TC-078); door tap (TC-023); statue / altar targets (TC-028); no targets outside the side walls (TC-113); Esc focus (TC-102); Buddha robe, uṣṇīṣa, mouth (TC-111); S32 opening: perspective camera low and right of the gate, gate z 10 (TC-020, owner chose a lower camera); S26 hall `MAP_HALL` shows walls, round windows, round door (TC-008, 110); "Chùa" icon frames the gate (TC-016); `aria-posinset` / `aria-setsize` (TC-019); F1 wallet (TC-070); `return-to.ts` (TC-003).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: scripts: `helpers.ts` `toScreen` must read `data-camera` (TC-020, 021, 023 …); picture verdicts of TC-008, 016, 020, 110, 111 to re-judge; on phones the S26 facade is out of view (map turns −45°) and S32 shows only a sliver of the gate (AC-4.6 ≥ 40 px/m); TC-012 per V26-97; TC-072 timing on a quiet machine.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 024`), QA scripts rewritten for the removed 2D view, then `/test-module 024`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 024 `draft` → `clarified` (owner re-approval pending — `sdd approve` is the owner's). Not committed. Branch: feat/024-temple-prayers-and-offerings
+- Done: spec.md / spec.html — V26-96: AC-15.1 rewritten (no 2D → "Không tải được hình 3D" screen under the top bar), new AC-15.6 ("Về trang chủ" → S01); 2D parts marked "(bỏ 2026-12-04, V26-96)" in AC-2.4, AC-2.5, AC-6.5, NFR-1, NFR-8, NFR-10, §7, §8, §9; AC-1.6 narrowed to data / balance. V26-97 Q1: AC-2.4 "Chùa" = last list entry that opens a place (019 AC-11.1 and the code still list #18, #19 after it — assumption, §12). Owner camera decision: new AC-4.8 (low perspective opening view right of the gate), AC-4.6 (camera rises after the first walk; hall unchanged), AC-2.1 + §7 (S26 facade at ≥ 1024 px, side on portrait phones; plaque added to #5), NFR-11 exceptions at 360×640. QA fixes recorded: new AC-5.5 (taps outside the hall's side walls do nothing), AC-11.7 (locked / deleted HV refused on next action → A01), AC-11.8 (same-page reconnect keeps presence and cushion); AC-5.2, AC-11.6, AC-15.3 clarified; §7 "Chùa" icon framing. §12 "Session 2026-12-04 (V26-96, V26-97)". No AC renumbered (96 AC, 12 NFR).
+- test-cases.md: rewritten TC-012, TC-100; changed TC-008, TC-016, TC-020, TC-028, TC-072 (quiet-machine re-run, 500 ms kept), TC-076, TC-078, TC-102, TC-110, TC-111, TC-113 → "Chưa chạy" (previous result kept in the cell); new TC-117 (3D chunk fails / context lost), TC-118 (same-page reconnect); Màn hình column filled for TC-112 – TC-116. Summary 118: 94 Pass / 4 Fail / 1 Bị chặn / 15 Chưa chạy / 4 manual.
+- tasks.md: T021 (V26-96) and T022 (QA fixes, camera) added as `[ ]` — code is written (uncommitted); `/module 024` marks them done when it commits.
+- Evidence: `node scripts/check-spec-html.mjs 024` → ✓ 96 AC, 12 NFR; `sdd check 024` → 0 error(s), 0 warning(s); `sdd trace 024` gaps = only missing QA scripts for AC-4.8, AC-5.5, AC-11.7, AC-11.8, AC-15.6 (no "has no task").
+- Next: owner re-approval; `/module 024` commit + mark T021 / T022; QA rewrites scripts using the 2D view / top-down projection (`data-camera`), then `/test-module 024` for the 15 "Chưa chạy" and 4 Fail cases.
+- Open: confirm the reading of V26-97 Q1 ("last entry that opens a place" vs. dropping #18 / #19 from 019's list).

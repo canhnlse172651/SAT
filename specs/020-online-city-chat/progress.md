@@ -149,3 +149,59 @@
 - Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
 - Blockers / questions: none.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync (product-analyst)
+
+- Status: 020 draft (reopened for V26-95, re-approval pending — `sdd approve` is the owner's)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: folded **V26-86** (coded 2026-12-02) into spec.md / spec.html — AC-2.4 now says reduced motion is the
+  only case where other HVs' chibis jump to their target; **new AC-2.5**: when S26 stopped its decorative motion on a slow
+  device (019 AC-11.6) other HVs' chibis still glide along their path with the walking animation; §8 edge case "Thiết bị
+  chậm"; §10 decision list; §12 "Session 2026-12-03 (V26-95)". test-cases.md: **TC-104** (AC-2.5, CDP CPU throttling) added,
+  summary 104 / 101 "Chưa chạy" / 3 manual. No AC withdrawn or renumbered; no code touched.
+- Evidence: `sdd check 020` → 0 error(s), 0 warning(s); `check-spec-html 020` → ✓ 95 AC, 9 NFR; `check-spec-prototype 020`
+  → S26 not in the prototype, 18 labels / 6 messages missing (unchanged by this sync — prototype not edited).
+- Next: owner re-approval (V26-95), then `/test-module 020` for TC-104 (and the never-run cases).
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs check 020
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 020 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: 2D city mode removed in web, `@sat/shared` and API (`mode` query param, `CityPlayer.mode`, 2D branches of city-hub).
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version); QA scripts that use the 2D view must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 020` — fix the QA NG cases (plan above), then `/test-module 020`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 020 `implementing`. Not committed.
+- Done: no ghost on page change (CityLayer waits for navigation, hub drops a never-used stream) (TC-004 steps 1–2); signed-out / locked HV leaves at once via `SessionService.onEnded` → `CityHub.sessionEnded` (TC-004 step 3); invitation box lets clicks through (TC-039); no "Trò chuyện" for blocked HVs (TC-053); current Họ tên on (re)join (TC-070); ids on hub logs (TC-081); `visualViewport` for the phone keyboard (TC-083); stream query tolerates old `mode`. New tests `city-hub.test.ts` (9), `session.service.test.ts` (+2).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: TC-004 script must confirm "Đăng xuất khỏi SAT?"; TC-083 1920×1080 test case; TC-055 per V26-97; TC-001 expects 2D.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 020`), QA scripts rewritten for the removed 2D view, then `/test-module 020`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 020 `clarified` (re-approval pending — `sdd approve` is the owner's)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: spec.md / spec.html — **V26-96**: the city exists only on the 3D map; new **AC-1.10** (3D cannot run →
+  019's "Không tải được hình 3D" screen, the HV is not in the city, no city part on that screen); **AC-11.4** and **AC-12.6**
+  marked "(bỏ 2026-12-04, V26-96)" (kept as negative EARS, no renumbering); AC-1.1, AC-4.1, AC-4.2, AC-6.8, AC-13.8, REQ-11
+  title, US-2, US-7, §7, §8, §9, §10 edited. **V26-97 Q3**: AC-6.6 / AC-8.6 — blocking an HV who invited you closes the
+  invitation silently for them (AC-8.5 wins); blocking an HV you invited shows them "Lời mời đã bị hủy." (assumption).
+  **Code-first QA fixes recorded**: AC-1.4 (no ghost when leaving while connecting), new **AC-1.9** (session ended → out of
+  the city ≤ 2 s), new **AC-1.11** (floating names stacked, ≤ 9 on one spot), AC-6.6 ("Lời mời đã bị hủy." ≤ 2 s), new
+  **AC-6.9** (invitation box does not hold the map), AC-8.4 (no "Trò chuyện", not even disabled, for blocked HVs), AC-10.5
+  (lock ≤ 2 s), NFR-9 (phone panel on the visual viewport, ≥ 320 px when there is room; height rule on tall windows
+  rewritten — 1920×1080 = 720 px, 16 px from the bottom). §12 "Session 2026-12-04 (V26-96, V26-97)". tasks.md: T034 (no 2D
+  city) and T035 (QA NG fixes), both code-first and still `[ ]` — /module 020 checks the code against the spec and ticks
+  them. test-cases.md: 14 rows rewritten (TC-001, 004, 018, 019, 039, 041, 053, 055, 068, 069, 074, 083, 095, 103), 4 new
+  (TC-105 AC-1.10, TC-106 AC-1.9, TC-107 AC-1.11, TC-108 AC-6.9), all "Chưa chạy"; summary 108 / 84 Pass / 3 Fail /
+  18 Chưa chạy / 3 Thủ công. No code, QA script or other module touched.
+- Evidence: `sdd check 020` → 0 error(s); `check-spec-html 020` → ✓ 99 AC, 9 NFR; `sdd trace 020` → no "has no task" gap
+  (only AC-1.9, AC-1.10, AC-1.11, AC-6.9 without a saved script — expected until QA runs).
+- Next: owner re-approval (`sdd approve 020`), then `/module 020` (tick T034 / T035; check the silent close of Q3 in
+  `CityHub.endWith` → `closeInvite(…, 'cancelled', blocker)`, which still sends `inviteClosed` to the inviter), then
+  `/test-module 020` — scripts of TC-001, 018, 019, 074, 095, 103 use the removed 2D view and must be rewritten.
+- Blockers / questions: none. AC-1.10 cites 019 AC-11.3 as the error screen — spec 019 is being changed in parallel; if its
+  AC id differs, update the reference in 020.
+- Verify with: node .sdd/scripts/sdd.mjs check 020

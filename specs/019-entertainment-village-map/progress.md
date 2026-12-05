@@ -1,5 +1,63 @@
 # Progress — 019 Giải trí — bản đồ làng 3D và sảnh chờ
 
+## Handoff 2026-12-02 — V26-94 group rows: icon left, name right (implementer)
+
+- Status: 019 implementing; logged in decisions.md (V26-94) — spec not updated. Not committed.
+- Done: `DirectionsMenu.tsx` — a group row renders icon → name → chevron; other rows name → icon.
+- Checked: typecheck + eslint clean; build OK; headless 1440 × 900 menu with "Giao tiếp" open; no console errors.
+
+## Handoff 2026-12-02 — V26-93 loading screen while S26 loads (implementer)
+
+- Status: 019 implementing; logged in decisions.md (V26-93) — spec not updated. Not committed.
+- Done: `VillagePage.tsx` — `mapReady` from VillageMap `onScene`; full-window `.village-loading[data-loading=page]` while the 3D map is not ready; MissionsLayer inactive until then.
+- Checked: typecheck + eslint clean; build OK; headless: direct /giai-tri shows the screen, gone as soon as scene = 3d; tab tap S01 → screen after ≈ 0.2 s, map ready ≈ 1.5 s; no console errors.
+
+## Handoff 2026-12-02 — V26-92 "Chỉ đường" rows: name left, icon right (implementer)
+
+- Status: 019 implementing; logged in decisions.md (V26-92) — spec not updated. Not committed.
+- Done: `DirectionsMenu.tsx` row order name → chevron → icon.
+- Checked: eslint clean; build OK; headless 1440 × 900 and 390 × 844 menu + "Công viên" submenu; no console errors.
+
+## Handoff 2026-12-02 — V26-91 "Chỉ đường" submenus beside the menu (implementer)
+
+- Status: 019 implementing; owner change coded, logged in decisions.md (V26-91) — spec not updated. Not committed.
+- Done: `DirectionsMenu.tsx` — group rows open a second `.village-guide.village-guide--sub` menu (`#village-guide-submenu`)
+  placed beside the main one level with the group row, or over it with "Quay lại · {nhóm}" when there is no room;
+  keyboard → / ← / Escape between the two; focus returns to the group row after it closed. `village.css`: open group row
+  highlight, → chevron, phone overlay.
+- Checked: typecheck + eslint clean; full suite (see decisions / this run); build OK; headless 1440 × 900 and 390 × 844:
+  menu height 380 px before and after opening "Giao tiếp" (9 rows beside / 10 with "Quay lại" over it), ← back to
+  "Giao tiếp", ↑↑ "Công viên", → opens its 3 rows, ↓ Enter "Hồ và cầu gỗ" walks to the bridge and closes the menus; no
+  console errors.
+- Verify with: open S26, "Chỉ đường" → "Giao tiếp".
+
+## Handoff 2026-12-02 — V26-90 shorter "Chỉ đường" menu (implementer)
+
+- Status: 019 implementing; owner change coded, logged in decisions.md (V26-90) — spec not updated. Not committed.
+- Done: `village-items.ts` DESTINATIONS — group row "Công viên" (Quảng trường, Hồ và cầu gỗ, Chòi nghỉ mát under it);
+  "Ga tàu" / "Sân bay" moved under "Giao tiếp"; `@sat/shared` DESTINATION_IDS + `park` (walks to the plaza);
+  `city-scene.ts` icon of `park` = the park block. city.test.ts expects `park`.
+- Checked: typecheck + eslint clean; full suite 1977 passed / 1 failed (`session.test.ts`, unrelated); build OK; headless
+  1440 × 900: 8 top rows, "Công viên" opens its 3 rows, "Giao tiếp" opens 7 topics + Ga tàu + Sân bay; "Sân bay" walked
+  the chibi to its door (9.95, 61.9); no console errors.
+- Open: spec change (019 / 021 / 022 / 024 row wording); QA cases on the menu rows.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts
+
+## Handoff 2026-12-02 — V26-86 the chibi walks again after the slow-device fallback (implementer)
+
+- Status: 019 implementing; owner bug report coded, logged in decisions.md (V26-86) — **spec 019 AC-11.6 / AC-15.5 not
+  updated yet**. Not committed.   Branch: feat/024-temple-prayers-and-offerings
+- Cause: the < 20 fps / 5 s fallback (AC-11.6) set `moving = false`, and `setGoal` used `moving` to decide "jump to the
+  target"; the heavier town (V26-69 – V26-85) made the fallback fire on the owner's machine, so every click jumped.
+- Done: `city-scene.ts` — new option `walk` / `setWalk()` (false only under reduced motion) decides the jump for the HV's
+  chibi and the other HVs; the walking trot ticks while walking even when the decorative motion is stopped; the watchdog
+  ignores the frames that draw the "Chỉ đường" icons. `VillageMap.tsx` passes `walk: !reduced` and calls `setWalk`.
+- Checked: typecheck + eslint clean; full suite 1974 passed / 1 failed (`packages/shared/src/api/session.test.ts`,
+  unrelated); build OK; headless 1440 × 900 with CPU throttled ×30 until `scene: still`, then a click — the chibi walked
+  (0, 2.5) → (8.4, −1.4) over ≈ 2 s, `walking: true` in between; same without throttling; no console errors.
+- Open: spec change for V26-86 (019 AC-11.6, AC-15.5; 020 AC-2.4); QA cases of AC-11.6 / AC-15.5 to re-run.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/features/village
+
 ## Handoff 2026-11-05 — /module 019 (implementer)
 - Status: 019 implementing, 14/14 tasks   Branch: develop @ 86e2dd0 (+ T014 docs commit)
 - Done this session: lean plan, tasks, test-cases.md (62 TC, 54/54 AC with E2E/API), then
@@ -187,3 +245,145 @@
 - Blockers / questions: none. Note: the "Khu trò chơi" icon shows the whole lot at the map's angle, so at 44 px the
   signboard text is not readable — the arched gate and the game buildings are.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts apps/web/src/styles/tokens.test.ts
+
+## Handoff — 2026-12-01 (V26-70: hospital landmark, dairy farm in the east outskirts)
+
+- Done (owner decision V26-70 in `docs/steering/decisions.md`, coded without a spec change on the owner's instruction, like V26-69):
+  - `packages/shared/src/city.ts`: `HOSPITAL_BLOCK` / `HOSPITAL` (conv6 on 2 × 2 blocks, forecourt layout 'hospital', bus
+    shelter moved), `EAST_BARRIER` / `EAST_OUTSKIRTS` / `EAST_WOODS` / `FARM_PATH` / `FARM_GATE` / `BARN`, `MAP.x1` = 96.1,
+    item + destination `farm` (#19), civic layout 'farm' (every solid part a blocker), east strip / woods blockers.
+  - Web: `city-civic.ts` `buildHospital` + forecourt (ambulances, garden emblem, car park, name stone); `city-farm.ts` (new)
+    `buildBarn` + `buildFarm`; `city-town.ts` east strip, woods and lane; `city-scene.ts` landmarks chain + farm group +
+    icon; `city-places.ts` old hospital art removed, PLACE_STYLES conv6 updated; `village-items.ts` item / row "Trang trại bò sữa".
+- Evidence (this session): `run test -- packages/shared apps/web/src/features/village apps/web/src/features/missions
+  apps/web/src/features/conversation apps/api/src/modules/city` → 1612 passed, 1 failed = `packages/shared/src/api/session.test.ts`
+  (another session's uncommitted change, unrelated); `city.test.ts` 44 / 44 (3 new V26-70 tests); `run typecheck` 0; eslint on
+  the changed files 0; `run build` OK. Hermetic server + headless Playwright at 1440×900: whole map, hospital via "Giao tiếp" →
+  "Bệnh viện & nhà thuốc", farm via the new row "Trang trại bò sữa" (walks to the barn door), no console errors.
+- Next: spec change for 019 / 022 (fold V26-69 and V26-70 in), then QA — saved scripts that list the "Chỉ đường" rows or the
+  map's size need updating.
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts
+
+## Handoff — 2026-12-01 (V26-70 second request: rice paddies and a large windmill)
+
+- Done: `city.ts` `FARM_PADDIES` (23 fields, obstacles) / `FARM_BUNDS` (two walkable bunds) / `FARM_MILL` replace the pasture,
+  its cows, the fodder field's tractor, the scarecrow disc and the wind pump; the east woods' blockers no longer reach 5 units
+  into the zone. `city-farm.ts` paddies (rice in 3 stages, egrets, farmers, scarecrow) + the windmill, its sails an `Animated`
+  part ('sails', new kind in `city-art.ts` / `city-scene.ts`; at rest under reduced motion).
+- Evidence: related suites 1612 passed, 1 failed (`session.test.ts`, unrelated); `city.test.ts` 44 / 44 (farm test now checks
+  paddies not walkable, bunds walkable and reached from the barn, exactly one mill, no cows / wind pump); typecheck 0; eslint 0;
+  build OK; headless screenshot of the farm, no console errors.
+- Next: unchanged (spec change for 019 / 022, then QA).
+
+## Handoff — 2026-12-01 (V26-76: landmarks face the centre; street trees, road signs, covered walk round the park)
+
+- Done: `packages/shared/src/city.ts` `LANDMARK_TURNS`, `SOUTH_PLANS`, `turnPoint`, `ItemPlan.ry`, turned civic layouts
+  (`CivicLayout.turn` / `local`), road signs and traffic lights in `FURNITURE` (kinds 'sign' / 'signal'), `TOWN_DECOR.pits` and
+  street trees, `TOWN_DECOR.arcade` (posts are blockers); web: `city-scene.ts` item groups turned (art in its own frame),
+  `city-civic.ts` `eachLayout` draws turned layouts in a turned group, back facades for the bank / post office, the
+  transport hub, the lucky shop and the community house, `city-town.ts` pits, `roadSign`, `trafficLight`, `arcade`.
+- Evidence: related suites 1615 passed, 1 failed (`packages/shared/src/api/session.test.ts`, unrelated); `city.test.ts`
+  47 / 47 (new: landmarks face the centre in ≥ 4 ways; street trees / signs / arcade are obstacles, entrances open,
+  every door reached); typecheck 0; eslint 0; build OK; headless screenshots (town, each landmark, the plaza close up);
+  no console errors.
+- Next: spec change for 019 / 021 / 022 folding V26-69 – V26-76 in, then QA.
+
+## Handoff — 2026-12-01 (V26-77: street trees withdrawn)
+
+- Done: `city.ts` street-tree block and `TownDecor.pits` removed; `city-town.ts` pit drawing removed; `city.test.ts` V26-76 test keeps signs / lights / arcade.
+- Evidence: related suites 1615 passed, 1 failed (`packages/shared/src/api/session.test.ts`, unrelated); typecheck 0; eslint 0; build OK; headless screenshot, no console errors.
+- Next: unchanged.
+
+## Handoff — 2026-12-01 (V26-78: no green on the covered walk)
+
+- Done: `city-town.ts` `arcade()` no longer draws the leaf clusters on the pergola.
+- Evidence: typecheck 0; eslint 0; build OK; headless screenshot of the park, no console errors.
+- Next: unchanged.
+
+## Handoff — 2026-12-01 (V26-79: traffic lights only at the crossroads)
+
+- Done: `city.ts` `FURNITURE` — a light only at four-arm crossings, on the corner off the park, arm over the carriageway (ry), a lamp on the other corner; T-junctions round the park get lamps; `city.test.ts` V26-76 test: ≤ 8 lights, none on the park, each at a crossing.
+- Evidence: `city.test.ts` 47 / 47; eslint 0; build OK; headless screenshots of the centre; no console errors.
+- Next: unchanged.
+
+## Handoff — 2026-12-01 (V26-80: fewer lamps in the park)
+
+- Done: `city.ts` ring lamps every other one, no lamp on the park's corners or on its sidewalks.
+- Evidence: `city.test.ts` 47 / 47; eslint 0; build OK; headless screenshot of the park; no console errors.
+- Next: unchanged.
+
+## Handoff — 2026-12-01 (V26-81: landmarks face the viewer again)
+
+- Done: `city.ts` `LANDMARK_TURNS` all 0; `city.test.ts` hospital test and the orientation test now expect every landmark to face south.
+- Evidence: related suites 1615 passed, 1 failed (`packages/shared/src/api/session.test.ts`, unrelated); eslint 0; build OK; headless screenshots; no console errors.
+- Next: unchanged.
+
+## Handoff — 2026-12-01 (V26-82: no covered walk round the park)
+
+- Done: `city.ts` `TOWN_DECOR.arcade` (posts, runs, blockers) removed; `city-town.ts` `arcade()` removed; the hedge border and pillars kept; `city.test.ts` V26-76 test no longer expects arcade posts.
+- Evidence: `city.test.ts` 47 / 47; eslint 0; typecheck 0; build OK; headless screenshot of the park, no console errors.
+- Next: unchanged.
+
+## Handoff — 2026-12-01 (V26-83: grand clock tower)
+
+- Done: `city-civic.ts` clock tower rebuilt (podium, shaft with pilasters and windows, gallery with pinnacles, gold-framed clock stage, open belfry with a bell, slate spire, finial, weather vane; 512 px faces); `city.ts` clock layout: tower 2.4 × 2.4, ring r 1.95, benches / lamps at 2.65, corner trees at 2.5.
+- Evidence: `city.test.ts` 47 / 47; eslint 0; typecheck 0; build OK; headless screenshots of the square, no console errors.
+- Next: unchanged.
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync (product-analyst)
+
+- Status: 019 `draft` (reopened for V26-95); spec now matches the code of V26-69 – V26-94 — needs human re-approval, then
+  QA (`/test-module 019`). No code changed. Not committed.
+- Done: `spec.md` — §1 V26-95 note, US-1 / US-9, AC-4.1, AC-4.2, AC-11.1, AC-11.3, AC-11.5, AC-11.6, AC-12.4, AC-12.7,
+  AC-14.2 – AC-14.5, AC-14.7, AC-14.9, AC-15.1, AC-15.3, AC-15.5, NFR-1, NFR-6, NFR-10 changed; new AC-4.7 (loading screen
+  "Đang tải Giải trí…"), AC-4.8 (scenery #18 / #19), AC-4.9 (Khu trò chơi signboard), AC-4.10 (street furniture),
+  AC-14.10 – AC-14.12 (submenus); §7 building table #1 – #19 with "Vị trí", landmarks, civic places, street furniture,
+  outskirts, "Điểm đến chỉ đường" (8 top rows + 2 groups); §8 – §11; §12 Session 2026-12-03 (V26-95). `spec.html`
+  mirrored. `test-cases.md` — TC-013, 014, 049, 051, 053, 054, 055, 060, 066, 069, 080 – 083, 085, 087 – 092, 097 changed;
+  TC-099 – TC-105 added (105 cases, 104 "Chưa chạy", 1 "Thủ công").
+- Checked: `sdd check 019` 0 errors / 0 warnings; `check-spec-html 019` ✓ 95 AC, 10 NFR; `check-spec-prototype 019`
+  ✗ (S26 / S27 not in the prototype, as before; new labels missing listed in the report).
+- Open: farm description in code still says "đồng cỏ xanh" (pasture replaced by rice paddies, V26-70) — owner to confirm;
+  021 / 022 / 023 / 024 / 020 wording owned by those modules.
+- Verify with: node .sdd/scripts/sdd.mjs check 019 && node scripts/check-spec-html.mjs 019
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 019 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: VillageGrid (2D cards) and Figure2D removed; S26 and S27 lobby show Scene3DError (new `features/village/Scene3DError.tsx`) when 3D cannot run; ChibiStage got an optional `onFail`.
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version); QA scripts that use the 2D view must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 019` — fix the QA NG cases (plan above), then `/test-module 019`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 019 `implementing`. Not committed.
+- Done: `return-to.ts` accepts /giai-tri (TC-006); view / zoom on the map part minus the top bar (TC-015, 019); figure note timed after the loading screen (TC-072); loading screen ends on the first frame (TC-099); 46 px name touch boxes, §7 raise order, solid pills (TC-058, 078); icons drawn in batches 0.5–0.6 s (TC-090); "Ga tàu" icon framing (TC-091); walk speed 4.6 → 4.8 (TC-069, airport 14.2 s); `nearestWalkable` O(r) ring scan (NaN 6.4 s → ms); QA spots meadow / forest moved to open ground. TC-073 / 066 were not a freeze (taps on buildings; script `village()` has no timeout).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: scripts: `village()` timeout, TC-073 tap point, TC-064 facing sampled too early, TC-099 / 055 2D parts, TC-091 verdict, TC-090 count at 1920@2; TC-019 pinch inconclusive; TC-101 spec (V26-97), TC-039 / 043 test cases.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 019`), QA scripts rewritten for the removed 2D view, then `/test-module 019`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 019 `clarified` (from `draft`, reason "V26-96 + V26-97 folded in") — needs human re-approval (`sdd approve 019`),
+  then QA. No code changed. Not committed.
+- Done: `spec.md` — §1 note, §2 goal, US-2, US-7; changed AC-3.3, AC-4.7 (closes on the first frame, error screen instead
+  of 2D), AC-4.9 (no "nằm ngang", V26-97 Q2), AC-9.1, AC-9.3 (no "Chế độ chơi"), AC-11.1 (only while the 3D map shows),
+  AC-12.10 (3 s from the loading screen's close), AC-14.1, NFR-1, NFR-6, NFR-8; removed AC-9.2, AC-9.4, AC-11.3, AC-11.4
+  (kept as `~~AC-n.m~~ (bỏ 2026-12-04, V26-96)`, numbers never reused); added AC-4.11 (hidden floating names), AC-11.7 (S26
+  error screen), AC-11.8 (S27 error screen), AC-11.9 (focus, alert, "Về trang chủ" → S01); §7 (map part = window minus the
+  bar, "Tên lơ lửng" 46 px, "Màn hình lỗi 3D", menu row position "k / n", sign text, "Chùa" last item that opens a place —
+  V26-97 Q1), §8 – §11, §12 Session 2026-12-04. `spec.html` mirrored. `test-cases.md` — rewrote TC-012, 039 (K12/5 in its
+  own workspace), 040 (→ AC-9.3), 041, 042 (→ AC-11.8), 043 (empty Kho in its own workspace), 044, 051 (→ AC-11.7), 052
+  (→ AC-11.8), 055, 060, 062, 064 (facing read after arrival settles), 066 (meadow by place), 072, 073 (tap point no building
+  covers), 076, 079, 099, 101; added TC-106 (AC-11.9), TC-107 (AC-11.7 context loss), TC-108 (AC-4.11); data notes; 108
+  cases: 74 Pass, 8 Fail, 2 Bị chặn, 23 Chưa chạy, 1 Thủ công. `tasks.md` — removed-AC ids dropped from T010, T013, T020,
+  T030; added T047 (no 2D, done), T048 (QA behaviour fixes, done), T049 (todo).
+- Checked: `node scripts/check-spec-html.mjs 019` ✓ 95 AC, 10 NFR; `sdd check 019` 0 errors / 0 warnings; `sdd trace 019`
+  no "has no task" gap (gaps left: AC-4.11, AC-11.7 – AC-11.9 have no QA script yet; old QA scripts TC-040 / 042 / 051 / 052
+  still cite the removed AC-9.2, 9.4, 11.3, 11.4 — QA rewrites them).
+- Open: **T049** — V26-96 lists "loses its context" for every Giải trí screen, but the S27 figure only falls back on a load /
+  build failure, not on a context loss after it is shown (AC-11.8, TC-052 step 3) → `/module 019`. Farm description
+  "đồng cỏ xanh" still awaiting the owner (V26-95).
+- Next: human `sdd approve 019` → `/module 019` (T049) → `/test-module 019` (QA rewrites the 2D / simple-mode scripts).

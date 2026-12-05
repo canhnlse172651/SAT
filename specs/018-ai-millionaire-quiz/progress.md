@@ -70,3 +70,38 @@
   - Release conditions (spec §10): official game name (Q-1) and 016 real vocabulary before production.
   - Open from clarify: a round waiting at "Câu tiếp" never ends if the HV reopens S25 at least hourly (no answer advantage).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/quiz.test.ts packages/shared/src/game.test.ts apps/web/src/app/routes.test.tsx
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync (product-analyst)
+- Status: 018 draft (reopened for V26-95, re-approval pending — `sdd approve 018` by a human). No code changed.
+- Done: spec.md / spec.html synced with the running code — entrance S26 → loading → lobby S27 → "Vào chơi" → S25 replaces
+  S22 (US-1, AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6, AC-11.4, NFR-1, NFR-9); "Lịch sử xu" opened from S26
+  (AC-12.1, AC-12.4); concurrent wallet operations of 021 / 023 / 024 (AC-12.3); new REQ-18 (AC-18.1 – AC-18.3: settled
+  rounds and right answers reported to 023, mission notice on S25 does not touch the clock); §12 Session 2026-12-03
+  (V26-95). test-cases.md: 17 cases rewritten (cite V26-95, "Chưa chạy"), TC-123 – TC-126 added → 126 cases.
+- Checks: `sdd check 018` 0 errors / 0 warnings; `check-spec-html 018` ✓ 102 AC, 10 NFR; `check-spec-prototype 018` 63 strings,
+  31 labels / 15 messages missing (S25 – S27 not in the prototype — spec is the reference).
+- Next: human review + `sdd approve 018`; `/test-module 018` for the V26-95 cases.
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 018 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: Studio `SceneState` no longer has '2d' ('loading' | '3d' | 'still'); S25 shows Scene3DError when 3D cannot run.
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version); QA scripts that use the 2D view must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 018` — fix the QA NG cases (plan above), then `/test-module 018`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 018 `implementing`. Not committed.
+- Done: F1 wallet (TC-102, 123); S25 balance chip "Số dư: {n} xu" (TC-027, 079); "Bạn đang có một lượt chơi chưa kết thúc." on resume (TC-073); studio stall measured over real frame gaps → "still" (TC-092).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: test cases TC-071, 088, 092 (method), 121 to rewrite; AC-11.8 wording.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 018`), QA scripts rewritten for the removed 2D view, then `/test-module 018`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 018 `clarified` (draft → clarified, "V26-96 + V26-97 folded in"); re-approval pending — `sdd approve 018` by a human. No code changed, no commit.
+- Spec (code is the reference): AC-14.3 removed (kept as "bỏ 2026-12-04, V26-96" → error screen); AC-14.5 clarified (average < 20 fps over 5 s of running time from real frame gaps, 2 s warm-up / hidden tab / ≥ 5 s gaps excluded, stays 3D); new AC-14.6 (skeleton + "Không tải được hình 3D" + explanation + "Về trang chủ", no 2D, no retry), AC-14.7 (→ S01), AC-14.8 (round kept as if away; opening S25 without WebGL is not an action); AC-11.8 clarified + new AC-11.10 (requests not carried out — late answer / lifeline for a timed-out question, "Câu tiếp" before grading, device timeout — do not reset the 60 min mark); new AC-11.9 (resume notice above the question bar until "Câu tiếp"), AC-12.7 ("Số dư: {n} xu" in the counters row). US-6, NFR-7, REQ-14 title, §1, §8 – §12 updated; §12 Session 2026-12-04 (V26-96, V26-97). V26-97 Q1 – Q6 have nothing for 018. spec.html mirrored.
+- test-cases.md: rewritten TC-071, TC-121 (real actions within 30 s), TC-092 (CDP CPU throttling), TC-088 (pinyin `zh-Latn-pinyin`), TC-089, TC-090 (2D → error screen); new TC-127 – TC-131 → 131 cases (11 "Chưa chạy"). tasks.md: T025, T026 `[x]` (code-first).
+- Checks: `check-spec-html 018` ✓ 108 AC, 10 NFR; `sdd check 018` 0 errors; `sdd trace 018` — no "has no task" gap; "has no test" for AC-11.9, 11.10, 12.7, 14.6 – 14.8 until QA saves scripts.
+- Next: human `sdd approve 018`; `/test-module 018` (rewrite old scripts TC-071, 088, 089, 090, 092, 121; script TC-127 – TC-131).

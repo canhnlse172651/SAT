@@ -92,3 +92,41 @@
   unchanged (008 V26-29 approved; 008 + 006 replays green; 012 + 016 built and the "chờ 012" / "chờ 016" cases pass).
 - Verify with: `node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts` (cart icon) and the S24 walk above.
 - Next: T051 – T055, then `/test-module 017` trong phiên mới (agent QA, Playwright MCP).
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync (product-analyst)
+- Status: 017 draft (reopened for V26-95, re-approval pending — `sdd approve 017` by a human). No code changed.
+- Done: spec.md / spec.html synced with the running code — S26 "Giải trí" + runner lobby S27 replace S22 (AC-1.1 – AC-1.3,
+  AC-2.1 – AC-2.6, AC-4.1, AC-6.5, AC-10.4, AC-12.1, AC-12.5, AC-12.6, AC-17.3 – AC-17.5, NFR-1, NFR-6 – NFR-8, NFR-12);
+  shared wallet of 018 / 021 / 023 / 024 in "Lịch sử xu" and outside the 300 xu cap (AC-7.2, AC-7.8, AC-8.2, AC-8.4, §7);
+  new REQ-22 (AC-22.1 – AC-22.3: runs and Store item picks reported to 023, mission notice on S23 / S24); §12 Session
+  2026-12-03 (V26-95). test-cases.md: 50 cases rewritten (cite V26-95, "Chưa chạy"), TC-196 – TC-204 added → 204 cases.
+- Checks: `sdd check 017` 0 errors / 0 warnings; `check-spec-html 017` ✓ 123 AC, 14 NFR; `check-spec-prototype 017` 85 strings,
+  50 labels / 14 messages missing (S22 – S27 not in the prototype — spec is the reference).
+- Code vs decision (code followed): the runner lobby has no AC-7.4 cap line, no AC-12.6 reduced-motion line and no first-visit
+  "Cách chơi"; `GamePage.tsx` (old S22) is unreachable dead code.
+- Next: human review + `sdd approve 017`; `/test-module 017` for the V26-95 cases.
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 017 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: run 2D "Chế độ đơn giản" removed (SimpleRun, SlowDeviceDialog, lobby mode setting, GamePage); API: start with { level, sound } only, answers endpoint / simple questions / slowSwitch / simpleDone removed, old simple runs and "simple" coin rows stay readable; S24 2D Store (ItemTile) removed; S23 / S24 show Scene3DError when 3D cannot run.
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version, "Chế độ đơn giản" and the slow-device switch); QA scripts that use the 2D view or the simple mode must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 017` — fix the QA NG cases (plan above), then `/test-module 017`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 017 `implementing`. Not committed.
+- Done: F1 wallet: `flush()` reads duplicate-key errors right and never fails a committed request, per-wallet queue + 5 CAS rounds, `startRun` 429 at the limit (TC-150, 152, 061); `replayed: true` while settling (TC-151); `game.run.rejected` logged (TC-153); S24 selector buttons ≥ 44 px and gate labels inside their lanes (TC-157); TC-192 fixed by V26-96; 404 wording via `auth.guard.ts` (TC-136, 139). New tests `wallet.concurrency.test.ts` (8).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: TC-157 "Âm thanh": kit `Switch` already has a 44 × 44 hit area — script must measure the hit area; scripts using "Chế độ đơn giản" / `chooseMode()` (TC-157, 192, …) to rewrite; test cases TC-035, 040, 041, 042, 047, 048, 073, 075, 104, 125, 153 to rewrite.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 017`), QA scripts rewritten for the removed 2D view, then `/test-module 017`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 017 `clarified` (set by this hand-off; was `draft`, reopened for V26-96 + V26-97) — re-approval pending (`sdd approve 017`, human). No code, QA script or steering file changed.
+- Done: spec.md / spec.html — "Chế độ đơn giản", the slow-device dialog and every 2D fallback removed: AC-7.9, AC-12.1 – AC-12.5, AC-12.7 – AC-12.9, AC-21.3 marked "(bỏ 2026-12-04, V26-96)" (codes not reused); AC-2.1, AC-2.5, AC-3.1, AC-4.1, AC-7.1, AC-7.2, AC-7.10, AC-8.4 (old "Chế độ đơn giản" rows stay), AC-10.2, AC-12.6, AC-16.1, AC-16.3, AC-22.1, AC-22.2, NFR-1, NFR-4 – NFR-7 (NFR-7: touch area = the hit area), NFR-13 rewritten; new AC-7.12 (concurrent starts → 120 × start + refusals, never a system error), AC-12.10 (S23 3D error screen), AC-12.11 ("Về trang chủ" → S01), AC-12.12 (slow device keeps running), AC-12.13 (S23 without a run → S26), AC-12.14 (lobby without 3D: no settings / "Vào chơi", 019's error screen), AC-21.6 (S24 3D error screen under its "Cửa hàng" / "Quay lại" bar); US-1, US-6, US-8, §1 – §3, §7 – §11 updated; §12 Session 2026-12-04 (V26-96, V26-97). `replayed` while settling recorded in §8; `notActive` logging already required by NFR-9. V26-97 has nothing for 017.
+- test-cases.md: 13 cases of removed ACs dropped (TC-058 – 060, 064, 105 – 107, 111 – 116); 43 rewritten (incl. TC-035, 040, 041, 042, 047, 048, 073, 075, 104, 125, 153, 157 with reachable numbers / hit-area measurement); TC-205 – TC-210 added → 197 cases (133 Pass, 6 Fail, 4 Bị chặn, 49 Chưa chạy, 5 Thủ công); every AC has ≥ 1 E2E / API case. tasks.md: removed AC ids dropped from task lines; Phase 14 added — T064, T065, T067 `[x]` (code / test cases of 2026-12-04), T066 `[ ]`.
+- Checks: `sdd check 017` 0 errors / 0 warnings; `check-spec-html 017` ✓ 120 AC, 14 NFR; `sdd trace 017` — no "has no task" gap; open test gaps: AC-1.1 / AC-1.5 (chờ 012), the 7 new ACs (no saved script yet) and saved scripts citing removed ACs (TC-058 – 060, 104 – 108, 110 – 116, 185, 186).
+- Open: (1) **code gap** — S23 does not react to a WebGL context lost mid-run (no `webglcontextlost` listener in `runner-scene.ts` / `Run3d.tsx`); AC-12.10 requires the error screen → T066 (`/module 017`). (2) QA: `testing/e2e/helpers.ts` still sends `mode` in every `POST /api/game/runs` (now 400 `VALIDATION_ERROR`) and uses `chooseMode()` / simple-mode helpers — every script that starts a run must be fixed before replay; scripts of rewritten cases have an empty Script cell. (3) Assumptions (product-analyst, V26-96): S24 error screen shows only the bar; a run that loses 3D mid-run is abandoned; S23 without a run goes to S26 even without 3D; concurrent starts never get a 5xx.
+- Next: human review + `sdd approve 017`; `/module 017` for T066; QA rewrites the scripts and `/test-module 017` for the "Chưa chạy" cases.
