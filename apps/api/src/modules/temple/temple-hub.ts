@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  type MessageEvent,
-  type OnModuleDestroy,
-} from '@nestjs/common';
+import { Injectable, Logger, type MessageEvent, type OnModuleDestroy } from '@nestjs/common';
 import {
   CUSHIONS,
   TEMPLE_ERROR_CODES,
@@ -91,13 +86,19 @@ export class TempleHub implements OnModuleDestroy {
     return t;
   }
 
+  /** The SSE message of an event, serialised once for every recipient (perf plan P3-6; same JSON text on the wire). */
+  private wire(event: TempleEvent): MessageEvent {
+    return { type: event.type, data: JSON.stringify(event) };
+  }
+
   private send(p: Player, event: TempleEvent): void {
-    p.out?.next({ type: event.type, data: event });
+    p.out?.next(this.wire(event));
   }
 
   private broadcast(workspaceId: string, exceptId: string | null, event: TempleEvent): void {
+    let msg: MessageEvent | null = null;
     for (const p of this.temple(workspaceId).players.values())
-      if (p.id !== exceptId) this.send(p, event);
+      if (p.id !== exceptId && p.out) p.out.next((msg ??= this.wire(event)));
   }
 
   private dto(p: Player): TemplePlayer {
@@ -120,35 +121,44 @@ export class TempleHub implements OnModuleDestroy {
       const prev = t.players.get(info.userId);
       const cid = randomUUID();
       if (prev && !prev.bot) {
-        // AC-11.6: the newer tab / device takes the place; the older one is told
+        // AC-11.6: the newer tab / device takes the place; the older one is told. The HV never leaves the others' view:
+        // the player is taken over (new connection id first, so the old stream's teardown no longer owns it and never
+        // schedules the removal of the new connection).
         if (prev.grace) clearTimeout(prev.grace);
-        prev.grace = null;
-        if (prev.out && prev.tab !== tab) {
-          this.send(prev, { type: 'replaced' });
-          const old = prev.out;
-          prev.out = null;
-          old.complete();
-        }
-        this.free(info.workspaceId, prev);
+        const old = prev.out;
+        const sameTab = prev.tab === tab;
         Object.assign(prev, {
           name: info.name,
           figure: info.figure,
-          area: 'court' as TempleArea,
-          from: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
-          to: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
-          startedAt: mono(),
           cid,
           tab,
           out,
+          grace: null,
           lastBeat: mono(),
         });
-        this.broadcast(info.workspaceId, prev.id, {
-          type: 'move',
-          id: prev.id,
-          area: prev.area,
-          from: prev.from,
-          to: prev.to,
-        });
+        if (old && old !== out) {
+          if (!sameTab)
+            old.next({ type: 'replaced', data: { type: 'replaced' } satisfies TempleEvent });
+          old.complete();
+        }
+        if (!sameTab) {
+          // another tab or device opens S32 in the court, just inside the gate (AC-4.1); the same page reconnecting
+          // (a network blip) keeps its place and its cushion
+          this.free(info.workspaceId, prev);
+          Object.assign(prev, {
+            area: 'court' as TempleArea,
+            from: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
+            to: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
+            startedAt: mono(),
+          });
+          this.broadcast(info.workspaceId, prev.id, {
+            type: 'move',
+            id: prev.id,
+            area: prev.area,
+            from: prev.from,
+            to: prev.to,
+          });
+        }
         this.log.log({ action: 'temple.rejoin', result: 'ok' });
       } else {
         const p: Player = {
@@ -366,5 +376,4 @@ export class TempleHub implements OnModuleDestroy {
     out.complete();
     return true;
   }
-
 }

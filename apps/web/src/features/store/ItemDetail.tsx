@@ -11,7 +11,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, ConfirmDialog } from '../../components';
 import { SCREENS } from '../../app/screens';
-import { ItemArt } from '../chibi/ItemArt';
 import { STORE_TEXT, useStoreStore } from './store-store';
 import { genderOf } from './store-view';
 
@@ -21,11 +20,10 @@ const xu = (n: number) => `${formatNumber(n)} xu`;
 /**
  * The chosen item's detail on S24 (017 AC-19.2, AC-9.4, AC-10.1 – AC-10.9): name, group, gender, price, "Cao cấp"; buying
  * through "Mua {tên món}?" (one requestId per confirmation, reused on a retry); "Đã mua {tên món}." + "Mặc ngay"; "Cần
- * thêm {p − n} xu" while the balance is short. An inline panel — the booth's figure shows the try-on (never saved); in the
- * 2D Store (`picture`) the item's picture stands in for it (AC-21.3). The parent keys it by item, so a new choice starts
- * fresh.
+ * thêm {p − n} xu" while the balance is short. An inline panel — the booth's figure shows the try-on (never saved). The
+ * parent keys it by item, so a new choice starts fresh.
  */
-export function ItemDetail({ itemId, picture }: { itemId: string; picture: boolean }) {
+export function ItemDetail({ itemId }: { itemId: string }) {
   const navigate = useNavigate();
   const catalogue = useStoreStore((s) => s.catalogue);
   const purchase = useStoreStore((s) => s.purchase);
@@ -57,11 +55,6 @@ export function ItemDetail({ itemId, picture }: { itemId: string; picture: boole
 
   return (
     <section className="store-detail" aria-labelledby="store-detail-name" data-detail={item.id}>
-      {picture && (
-        <div className="store-detail__art">
-          <ItemArt itemId={item.id} size={96} />
-        </div>
-      )}
       <div className="store-detail__head">
         <h2 id="store-detail-name" className="store-detail__name">
           {name}

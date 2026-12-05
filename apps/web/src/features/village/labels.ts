@@ -13,10 +13,10 @@ export interface NameBox {
   h: number;
 }
 
-/** Room kept between two names (px). */
-export const NAME_GAP = 6;
+/** Room kept between two names (px): their touch boxes (village.css) may touch, never overlap. */
+export const NAME_GAP = 0;
 /** The size assumed for a name not measured yet (px). */
-export const NAME_SIZE = { w: 130, h: 44 } as const;
+export const NAME_SIZE = { w: 130, h: 46 } as const;
 
 /** How far (px) each name is raised; `boxes` in the order of the §7 table. */
 export function raiseNames(boxes: readonly NameBox[], gap = NAME_GAP): Record<string, number> {
@@ -34,7 +34,8 @@ export function raiseNames(boxes: readonly NameBox[], gap = NAME_GAP): Record<st
       if (!hit.length) break;
       bottom = Math.min(...hit.map((p) => p.t)) - gap;
     }
-    lift[n.id] = Math.max(0, Math.round(n.y - bottom));
+    // whole pixels, rounded up: a raised name never overlaps by a fraction of a pixel
+    lift[n.id] = Math.max(0, Math.ceil(n.y - bottom - 1e-6));
     placed.push({ l, r, t: bottom - n.h, b: bottom });
   }
   return lift;

@@ -1,9 +1,9 @@
 import { randomInt } from 'node:crypto';
-import type { GameMode, GameQuestion, SimpleQuestion } from '@sat/shared';
+import type { GameQuestion } from '@sat/shared';
 import type { GameWord } from './vocabulary.port.js';
 
-/** Questions issued at the start of a run (data-model §2): 3D up to 144 (60 min of play), simple exactly 10. */
-export const DECK_SIZE: Record<GameMode, number> = { '3d': 144, simple: 10 };
+/** Questions issued at the start of a run (data-model §2): up to 144 (60 min of play). */
+export const DECK_SIZE = 144;
 /** Words sampled per run: enough variety, fast on a large level (NFR-10). */
 export const SAMPLE_WORDS = 150;
 
@@ -40,14 +40,10 @@ function distractors(word: GameWord, pool: readonly GameWord[]): [GameWord, Game
  * types, listening only with sound on and an audio file (AC-3.2, AC-3.5); 1 correct + 2 distractors in random order
  * (AC-3.3); no word asked twice before every word was asked once (AC-3.4). The deck is a content snapshot (AC-3.6).
  */
-export function buildDeck(
-  words: readonly GameWord[],
-  mode: GameMode,
-  sound: boolean,
-): StoredQuestion[] {
+export function buildDeck(words: readonly GameWord[], sound: boolean): StoredQuestion[] {
   const deck: StoredQuestion[] = [];
   let round: GameWord[] = [];
-  for (let guard = 0; deck.length < DECK_SIZE[mode] && guard < DECK_SIZE[mode] * 4; guard += 1) {
+  for (let guard = 0; deck.length < DECK_SIZE && guard < DECK_SIZE * 4; guard += 1) {
     if (round.length === 0) round = shuffle(words);
     const word = round.pop();
     if (!word) break;
@@ -74,20 +70,5 @@ export function buildDeck(
   return deck;
 }
 
-/** What a 3D client receives: the full question (instant gate feedback offline). */
+/** What the client receives: the full question (instant gate feedback offline). */
 export const toGameQuestion = ({ wordId: _wordId, ...q }: StoredQuestion): GameQuestion => q;
-
-/** What a simple-mode client receives: nothing identifies the correct option (AC-12.8). */
-export function toSimpleQuestion(q: StoredQuestion): SimpleQuestion {
-  const pinyin = q.type === 'hanziToPinyin';
-  return {
-    i: q.i,
-    type: q.type,
-    prompt: {
-      meaning: q.type === 'hanziToPinyin' ? null : q.word.meaning,
-      hanzi: pinyin ? q.word.hanzi : null,
-      audioUrl: q.type === 'listenToHanzi' ? q.word.audioUrl : null,
-    },
-    options: q.options.map((o) => (pinyin ? o.pinyin : o.hanzi)),
-  };
-}

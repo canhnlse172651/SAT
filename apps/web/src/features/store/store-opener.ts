@@ -1,6 +1,6 @@
-import { STORE_PATH } from '@sat/shared';
 import type { NavigateFunction } from 'react-router';
 import { SCREENS } from '../../app/screens';
+import { STORE_PATH } from './store-path';
 
 // 019 AC-3.2 / AC-7.4: S22 is replaced by the S26 map — a Store opened directly goes back there
 const GAME_PATH = SCREENS.find((s) => s.id === 'S26')?.path ?? '/giai-tri';

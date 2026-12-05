@@ -164,6 +164,8 @@ export class LuckyDraws implements OnModuleInit, OnModuleDestroy {
       left = holders.length;
       if (!left) break;
       for (const h of holders) {
+        // F1: rows a failed flush left in the holder's ledger outbox are copied first (never blocks the draw)
+        await this.wallet.flushPending(workspaceId, h.userId);
         const won = h.numbers.filter((n) => draw.winners.includes(n));
         const uid = new Types.ObjectId(h.userId);
         // upserts name the workspace in the filter (scoped() has no upsert)

@@ -24,6 +24,7 @@ import { scoped } from '../../common/tenancy/scoped.js';
 import { parse } from '../../common/validation/parse.js';
 import { AppError } from '../../errors.js';
 import { WalletService } from '../game/wallet.service.js';
+import { MissionsService } from '../missions/missions.service.js';
 import { LuckyDraws } from './lucky-draws.js';
 import {
   LUCKY_DRAW_MODEL,
@@ -50,6 +51,7 @@ export class LuckyService {
     @InjectModel(LUCKY_PLAYER_MODEL) private readonly players: Model<LuckyPlayerDoc>,
     private readonly wallet: WalletService,
     private readonly job: LuckyDraws,
+    private readonly missions: MissionsService,
     @Inject(WORKSPACE_DIRECTORY) private readonly directory: WorkspaceDirectory,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
@@ -177,6 +179,8 @@ export class LuckyService {
         amount: req.numbers.length * LUCKY_RULES.price,
         result: out.replayed ? 'replayed' : 'ok',
       });
+      // 023 V26-89: "Mua số may mắn"
+      if (!out.replayed) await this.missions.record(p.workspaceId, p.userId, { kind: 'lucky' });
       return {
         day: req.day,
         numbers: [...req.numbers].sort((a, b) => a - b),

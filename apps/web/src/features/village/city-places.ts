@@ -27,15 +27,16 @@ import {
   type Palette,
   type PaletteKey,
   bench,
-  house,
   tex,
   unitBox,
   unitCyl,
   windowAt,
 } from './city-art';
+import type { SignAtlas } from './sign-atlas';
 import type { ItemId } from './village-items';
 import {
   type GateInfo,
+  MAP_HALL,
   TEMPLE_KEYS,
   bambooGrove,
   censer,
@@ -56,6 +57,8 @@ export interface PlaceContext {
   hanFont: string;
   font: string;
   anisotropy: number;
+  /** V26-99 P1-3: the scene's sign atlas — every sign is drawn into it (one canvas each without it). */
+  atlas?: SignAtlas;
 }
 
 const X = new Vector3(1, 0, 0);
@@ -63,8 +66,11 @@ const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 const q = (axis: Vector3, a: number) => new Quaternion().setFromAxisAngle(axis, a);
 
-/** A plane with text drawn on a canvas (a signboard): `bg` null = text only. */
-function signMesh(
+/**
+ * A plane with text drawn on a canvas (a signboard): `bg` null = text only. V26-99 P1-3: drawn into the scene's sign
+ * atlas when one is given (one shared texture), else on a canvas of its own.
+ */
+export function signMesh(
   text: string,
   w: number,
   h: number,
@@ -72,7 +78,9 @@ function signMesh(
   bg: string | null,
   font: string,
   anisotropy: number,
+  atlas?: SignAtlas,
 ): Mesh | null {
+  if (atlas) return atlas.sign(text, w, h, fg, bg, font);
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = 512;
@@ -101,7 +109,7 @@ function signMesh(
 }
 
 /** Helpers over one item: features, pickable / animated parts (sub-groups), signs. */
-class Place {
+export class Place {
   readonly features: string[] = [];
   readonly parts: Record<string, Object3D> = {};
   constructor(
@@ -125,6 +133,8 @@ class Place {
     const pb = new Builder();
     draw(pb);
     const g = new Group();
+    // named: the "Chỉ đường" icon frames some places by their parts (019 AC-14.7, 024 AC-3.1)
+    g.name = key;
     for (const m of pb.meshes(this.ctx.material)) g.add(m);
     g.position.set(x, y, z);
     this.ctx.group.add(g);
@@ -155,6 +165,7 @@ class Place {
       bg ? col(bg) : null,
       latin ? this.ctx.font : this.ctx.hanFont,
       this.ctx.anisotropy,
+      this.ctx.atlas,
     );
     if (!m) return;
     m.position.set(x, y, z);
@@ -170,7 +181,7 @@ class Place {
 /* ---------- small props ---------- */
 
 /** A cylinder along z (axis rotated from y). */
-function cylZ(
+export function cylZ(
   b: Builder,
   key: string,
   x: number,
@@ -188,7 +199,7 @@ function cylZ(
   );
 }
 /** A cylinder along x. */
-function cylX(
+export function cylX(
   b: Builder,
   key: string,
   x: number,
@@ -205,7 +216,7 @@ function cylX(
   );
 }
 /** A box tilted about x (a sloped awning, a ramp). */
-function tilted(
+export function tilted(
   b: Builder,
   key: string,
   x: number,
@@ -223,7 +234,7 @@ function tilted(
   );
 }
 /** Four wheels of a vehicle whose length runs along `axis`. */
-function wheels(
+export function wheels(
   b: Builder,
   cx: number,
   cz: number,
@@ -237,553 +248,6 @@ function wheels(
       if (axis === 'z') cylX(b, 'post', cx + s * halfW, r, cz + a * halfL, r, 0.14, 10);
       else cylZ(b, 'post', cx + a * halfL, r, cz + s * halfW, r, 0.14, 10);
     }
-}
-function table(
-  b: Builder,
-  x: number,
-  z: number,
-  r: number,
-  chairs: number,
-  key: PaletteKey = 'wood',
-): void {
-  b.cyl(key, x, 0.52, z, r, 0.04, 14);
-  b.cyl('post', x, 0, z, 0.03, 0.52, 6);
-  b.cyl('post', x, 0.0, z, 0.14, 0.03, 10);
-  for (let i = 0; i < chairs; i++) {
-    const a = (i / chairs) * Math.PI * 2 + Math.PI / 2;
-    const cx = x + Math.cos(a) * (r + 0.2);
-    const cz = z + Math.sin(a) * (r + 0.2);
-    b.box(key, cx, 0.3, cz, 0.22, 0.04, 0.22);
-    b.box('post', cx, 0.15, cz, 0.03, 0.3, 0.03);
-    // the back on the far side
-    b.box(
-      key,
-      cx + Math.cos(a) * 0.1,
-      0.46,
-      cz + Math.sin(a) * 0.1,
-      0.2,
-      0.3,
-      0.03,
-      -a + Math.PI / 2,
-    );
-  }
-}
-function pot(b: Builder, x: number, z: number, key: PaletteKey = 'wall4'): void {
-  b.cyl(key, x, 0, z, 0.16, 0.26, 10, 0.8);
-  b.sphere('leaf', x, 0.42, z, 0.2, 0.22, 0.2, 8);
-}
-
-/* ---------- the seven places of Phố giao tiếp (REQ-22) ---------- */
-
-function restaurant(pl: Place, w: number, d: number, rng: () => number): ItemArt {
-  const { b } = pl;
-  const fz = d / 2;
-  const bodyD = 2.4;
-  const bz = -fz + bodyD / 2; // the body stands at the back, the terrace in front of it
-  b.push(0, 0, bz);
-  const { top } = house(
-    b,
-    {
-      w,
-      d: bodyD,
-      h: 2.0,
-      wall: 'wall1',
-      roof: 'roof1',
-      ridge: 'x',
-      door: true,
-      shop: true,
-      chimney: false,
-      balcony: false,
-      shutters: null,
-    },
-    rng,
-  );
-  b.pop();
-  const front = bz + bodyD / 2;
-  pl.feature('redRoof');
-  // (1) a red awning the whole width of the front, over the window and the door
-  tilted(b, 'brand', 0, 1.56, front + 0.3, w + 0.1, 0.04, 0.62, 0.42);
-  for (const s of [-1, 1]) b.box('post', (s * (w + 0.1)) / 2, 0.78, front + 0.56, 0.05, 1.5, 0.05);
-  pl.feature('awning');
-  // (2) 餐厅 over the door — on the awning's fascia, where the eaves cannot hide it
-  b.box('brand', 0, 1.38, front + 0.6, w + 0.1, 0.34, 0.05);
-  pl.sign('餐厅', 0, 1.38, front + 0.64, 1.1, 0.3, 'white', 'brand');
-  pl.feature('sign');
-  // (3) two red lanterns, swinging from the awning's corners
-  for (const s of [-1, 1])
-    pl.part(
-      s < 0 ? 'lantern1' : 'lantern2',
-      s * (w / 2 - 0.3),
-      1.5,
-      front + 0.42,
-      (pb) => {
-        pb.cyl('post', 0, -0.16, 0, 0.012, 0.16, 6);
-        pb.cyl('gold', 0, -0.22, 0, 0.09, 0.06, 10);
-        pb.sphere('brand', 0, -0.42, 0, 0.16, 0.2, 0.16, 10);
-        pb.cyl('gold', 0, -0.66, 0, 0.09, 0.05, 10);
-        pb.cyl('gold', 0, -0.78, 0, 0.015, 0.12, 6);
-      },
-      { kind: 'swing', phase: s },
-    );
-  pl.feature('lanterns');
-  // (4) the terrace: two tables with two chairs each, a parasol over the left one
-  pl.part('terrace', 0, 0, front + 0.95, (pb) => {
-    pb.box(tex('paving', 'paving'), 0, 0.008, 0, w - 0.2, 0.016, 1.5, 0, 0.55);
-    table(pb, -0.78, 0.05, 0.27, 2);
-    table(pb, 0.78, 0.05, 0.27, 2);
-    pb.cyl('post', -0.78, 0, 0.05, 0.025, 1.45, 6);
-    pb.cone('awning', -0.78, 1.42, 0.05, 0.62, 0.22, 10);
-    pb.sphere('gold', -0.78, 1.66, 0.05, 0.03);
-  });
-  pl.feature('terrace', 'parasol');
-  // (5) the menu board beside the door
-  pl.part('menu', w / 2 - 0.28, 0, front + 0.36, (pb) => {
-    for (const s of [-1, 1]) {
-      pb.box('post', s * 0.16, 0.42, -0.04, 0.03, 0.84, 0.03);
-      pb.box('post', s * 0.16, 0.42, 0.04, 0.03, 0.84, 0.03, 0.2);
-    }
-    pb.box('post', 0, 0.5, 0, 0.42, 0.56, 0.03);
-    pb.box('frame', 0, 0.5, 0.02, 0.36, 0.48, 0.01);
-    for (let i = 0; i < 4; i++)
-      pb.box('trim', -0.02, 0.66 - i * 0.1, 0.03, 0.24 - (i % 2) * 0.08, 0.025, 0.005);
-  });
-  pl.feature('menuBoard');
-  // (6) a table with two chairs seen in the big window
-  b.box('wood', -0.62, 0.62, front + 0.07, 0.3, 0.03, 0.12);
-  b.box('post', -0.62, 0.52, front + 0.07, 0.03, 0.2, 0.03);
-  for (const s of [-1, 1]) b.box('wood', -0.62 + s * 0.22, 0.6, front + 0.07, 0.08, 0.2, 0.04);
-  pl.feature('windowTable');
-  return pl.art(top + 0.25);
-}
-
-function hotel(pl: Place, w: number, d: number, rng: () => number): ItemArt {
-  const { b } = pl;
-  const fz = d / 2;
-  const bodyD = 2.6;
-  const bz = -fz + bodyD / 2;
-  const front = bz + bodyD / 2;
-  const h = 4.45; // four storeys — the tallest of the street
-  b.box('stone', 0, 0.09, bz, w + 0.08, 0.18, bodyD + 0.08);
-  b.box('wall6', 0, 0.18 + (h - 0.18) / 2, bz, w, h - 0.18, bodyD);
-  for (const sx of [-1, 1])
-    for (const sz of [-1, 1])
-      b.box('trim', (sx * w) / 2, h / 2, bz + (sz * bodyD) / 2, 0.09, h, 0.09);
-  for (let f = 1; f < 4; f++) b.box('trim', 0, 0.1 + f * 1.08, bz, w + 0.05, 0.06, bodyD + 0.05);
-  b.box('roof5', 0, h + 0.08, bz, w + 0.24, 0.16, bodyD + 0.24);
-  b.box('trim', 0, h + 0.3, bz, w + 0.24, 0.28, 0.1);
-  pl.feature('storeys4');
-  // (2) rows of windows on every upper storey, balconies on four of them
-  let balconies = 0;
-  for (let f = 1; f < 4; f++) {
-    const fy = 0.1 + f * 1.08 + 0.62;
-    for (const u of [-0.62, 0.62]) {
-      windowAt(b, 'front', u, fy, front, rng, null, false);
-      if (f < 3) {
-        b.box('stone', u, fy - 0.42, front + 0.2, 0.96, 0.06, 0.4);
-        for (let i = -2; i <= 2; i++)
-          b.box('post', u + i * 0.22, fy - 0.26, front + 0.38, 0.025, 0.3, 0.025);
-        b.box('post', u, fy - 0.1, front + 0.38, 0.96, 0.03, 0.03);
-        balconies += 1;
-      }
-    }
-    for (const face of ['left', 'right'] as const)
-      for (const u of [bz - 0.6, bz + 0.6]) windowAt(b, face, u, fy, w / 2, rng, null, false);
-  }
-  pl.feature('windowRows', `balconies${balconies}`);
-  // (3) the canopy from the entrance to the kerb (the sidewalk edge is 0.9 beyond the front)
-  pl.part('canopy', 0, 0, front, (pb) => {
-    pb.box('brand', 0, 1.36, 0.62, 1.7, 0.08, 1.3);
-    pb.box('gold', 0, 1.3, 1.27, 1.7, 0.1, 0.04);
-    for (const s of [-1, 1]) pb.box('post', s * 0.78, 0.66, 1.2, 0.06, 1.32, 0.06);
-  });
-  pl.feature('canopy');
-  // (4) the revolving door: a glass drum with four turning panels
-  b.cyl('glass', 0, 0.02, front + 0.02, 0.46, 1.06, 20);
-  b.cyl('trim', 0, 1.08, front + 0.02, 0.5, 0.06, 20);
-  pl.part(
-    'door',
-    0,
-    0.04,
-    front + 0.02,
-    (pb) => {
-      pb.box('frame', 0, 0.52, 0, 0.86, 1.0, 0.03);
-      pb.box('frame', 0, 0.52, 0, 0.03, 1.0, 0.86);
-      pb.cyl('post', 0, 0, 0, 0.03, 1.04, 6);
-    },
-    { kind: 'revolve', phase: 0 },
-  );
-  pl.feature('revolvingDoor');
-  // (5) 酒店 high on the facade
-  pl.sign('酒店', 0, h - 0.52, front + 0.07, 1.3, 0.48, 'gold', 'navy');
-  pl.feature('sign');
-  // (6) flagpoles with flags and potted plants either side of the entrance
-  for (const s of [-1, 1]) {
-    b.cyl('post', s * 1.1, 0, front + 0.8, 0.03, 2.3, 6);
-    b.sphere('gold', s * 1.1, 2.33, front + 0.8, 0.04);
-    pl.part(
-      s < 0 ? 'flag1' : 'flag2',
-      s * 1.1,
-      2.05,
-      front + 0.8,
-      (pb) => pb.box('brand', 0.19, 0, 0, 0.36, 0.22, 0.02),
-      { kind: 'flag', phase: s * 1.3 },
-    );
-    pot(b, s * 0.74, front + 0.42);
-  }
-  pl.feature('flagpoles2', 'plants2');
-  return pl.art(h + 0.7);
-}
-
-function supermarket(pl: Place, w: number, d: number): ItemArt {
-  const { b } = pl;
-  const fz = d / 2;
-  const bodyD = 2.2;
-  const bz = -fz + bodyD / 2;
-  const front = bz + bodyD / 2;
-  const h = 1.7;
-  b.box('stone', 0, 0.09, bz, w + 0.08, 0.18, bodyD + 0.08);
-  b.box('wall5', 0, 0.18 + (h - 0.18) / 2, bz, w, h - 0.18, bodyD);
-  b.box('roof5', 0, h + 0.06, bz, w + 0.2, 0.12, bodyD + 0.2);
-  b.box('brand', 0, h + 0.2, bz + bodyD / 2 + 0.06, w + 0.2, 0.26, 0.1);
-  pl.feature('oneStoreyWide');
-  // (1) the glass front across the whole width, with mullions and a sliding door in the middle
-  b.box('frame', 0, 0.74, front + 0.015, w - 0.3, 1.2, 0.05);
-  b.box('glass', 0, 0.74, front + 0.04, w - 0.4, 1.1, 0.03);
-  for (const u of [-1.2, -0.4, 0.4, 1.2]) b.box('frame', u, 0.74, front + 0.06, 0.04, 1.1, 0.02);
-  b.box('frame', 0, 1.3, front + 0.06, w - 0.4, 0.04, 0.02);
-  b.box('post', 0, 0.06, front + 0.07, 0.8, 0.04, 0.03);
-  pl.feature('glassFront');
-  // (2) 超市
-  pl.sign('超市', 0, h + 0.2, front + 0.13, 1.3, 0.4, 'white', 'brand');
-  pl.feature('sign');
-  // (3) a row of shopping carts in front of the door
-  pl.part('carts', -0.95, 0, front + 0.5, (pb) => {
-    for (let i = 0; i < 3; i++) {
-      const x = i * 0.42;
-      pb.box('frame', x, 0.42, 0, 0.3, 0.26, 0.34);
-      pb.box('stone', x, 0.42, 0, 0.26, 0.2, 0.3);
-      pb.box('post', x, 0.62, -0.2, 0.32, 0.03, 0.03);
-      for (const s of [-1, 1]) pb.box('post', x + s * 0.15, 0.5, -0.19, 0.025, 0.24, 0.025);
-      for (const s of [-1, 1])
-        for (const a of [-1, 1])
-          pb.sphere('post', x + s * 0.13, 0.06, a * 0.14, 0.05, 0.05, 0.05, 6);
-      for (const s of [-1, 1]) pb.box('post', x + s * 0.13, 0.2, 0, 0.02, 0.26, 0.02);
-    }
-  });
-  pl.feature('carts');
-  // (4) two market stalls beside the shop, under striped canopies, (5) crates of fruit in three colours
-  const stall = (key: string, x: number) => {
-    pl.part(key, x, 0, front + 0.95, (pb) => {
-      pb.box('wood', 0, 0.56, 0, 0.92, 0.06, 0.62);
-      for (const sx of [-1, 1])
-        for (const sz of [-1, 1]) pb.box('wood', sx * 0.4, 0.27, sz * 0.25, 0.05, 0.54, 0.05);
-      const crates: [number, PaletteKey][] = [
-        [-0.28, 'brand'],
-        [0, 'flower2'],
-        [0.28, 'leaf2'],
-      ];
-      for (const [cx, c] of crates) {
-        pb.box('wood', cx, 0.65, 0.04, 0.26, 0.12, 0.3);
-        for (let i = 0; i < 3; i++)
-          pb.sphere(c, cx + (i - 1) * 0.07, 0.74, 0.04 + (i % 2) * 0.06, 0.05, 0.05, 0.05, 6);
-      }
-      for (const s of [-1, 1]) pb.box('post', s * 0.44, 0.9, -0.24, 0.035, 1.8, 0.035);
-    });
-    pl.part(
-      `${key}Canopy`,
-      x,
-      1.78,
-      front + 0.72,
-      (pb) => {
-        for (let i = 0; i < 5; i++)
-          tilted(pb, i % 2 ? 'awning2' : 'awning', -0.4 + i * 0.2, 0, 0.36, 0.2, 0.03, 0.74, 0.3);
-      },
-      { kind: 'flutter', phase: x },
-    );
-  };
-  stall('stall1', 0.58);
-  stall('stall2', 1.3);
-  pl.feature('stalls2', 'stripedCanopies', 'fruit3colours');
-  return pl.art(h + 0.55);
-}
-
-function milkTea(pl: Place, w: number, d: number, rng: () => number): ItemArt {
-  const { b } = pl;
-  const fz = d / 2;
-  const bodyD = 1.6;
-  const bz = -fz + bodyD / 2;
-  b.push(0, 0, bz);
-  const { top } = house(
-    b,
-    {
-      w,
-      d: bodyD,
-      h: 1.5,
-      wall: 'wall7',
-      roof: 'roof4',
-      ridge: 'x',
-      door: false,
-      shop: true,
-      chimney: false,
-      balcony: false,
-      shutters: null,
-    },
-    rng,
-  );
-  b.pop();
-  const front = bz + bodyD / 2;
-  pl.feature('smallest');
-  // (2) the giant milk-tea cup on the roof: cup, lid, straw, pearls — it turns slowly
-  pl.part(
-    'cup',
-    0,
-    top - 0.08,
-    bz,
-    (pb) => {
-      pb.cyl('wall2', 0, 0, 0, 0.34, 0.74, 18, 0.88);
-      pb.cyl('wall5', 0, 0.74, 0, 0.32, 0.06, 18);
-      pb.sphere('wall5', 0, 0.8, 0, 0.3, 0.1, 0.3, 12);
-      pb.add(
-        'brand',
-        unitCyl(8),
-        new Matrix4().compose(
-          new Vector3(0.12, 1.05, 0),
-          q(Z, -0.28),
-          new Vector3(0.035, 0.6, 0.035),
-        ),
-      );
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * Math.PI * 2;
-        pb.sphere(
-          'timber',
-          Math.cos(a) * 0.3,
-          0.12 + (i % 2) * 0.1,
-          Math.sin(a) * 0.3,
-          0.06,
-          0.06,
-          0.06,
-          6,
-        );
-      }
-    },
-    { kind: 'spin', phase: 0 },
-  );
-  pl.feature('cupOnRoof', 'straw', 'pearls');
-  // (3) the order window: a counter at the sidewalk side under the shop window
-  b.box('wood', -0.28, 0.42, front + 0.2, 0.9, 0.08, 0.34);
-  b.box('wall5', -0.28, 0.2, front + 0.2, 0.86, 0.36, 0.3);
-  b.cyl('wall5', -0.5, 0.46, front + 0.26, 0.05, 0.12, 8);
-  b.cyl('wall5', -0.34, 0.46, front + 0.26, 0.05, 0.14, 8);
-  pl.feature('orderWindow');
-  // (4) 奶茶 on the board, a coffee-cup sign with 咖啡 hanging at the side
-  pl.sign('奶茶', 0, Math.min(1.48, 1.5 - 0.2), front + 0.09, 1.0, 0.2, 'brand', null);
-  pl.part('coffeeSign', w / 2 + 0.08, 1.0, front - 0.3, (pb) => {
-    pb.box('post', 0, 0.3, 0, 0.03, 0.03, 0.4);
-    pb.cyl('wall5', 0, -0.02, 0.2, 0.11, 0.16, 12, 0.85);
-    pb.cyl('trunk', 0, 0.14, 0.2, 0.1, 0.02, 12);
-    pb.box('wall5', 0.14, 0.06, 0.2, 0.06, 0.1, 0.03);
-  });
-  pl.sign('咖啡', w / 2 + 0.08, 0.84, front - 0.1, 0.34, 0.15, 'white', 'trunk');
-  pl.feature('signs');
-  // (5) two small tables outside
-  pl.part('tables', 0, 0, front + 0.82, (pb) => {
-    table(pb, -0.5, 0, 0.2, 2, 'wall5');
-    table(pb, 0.5, 0, 0.2, 2, 'wall5');
-  });
-  pl.feature('tables2');
-  return pl.art(top + 1.1);
-}
-
-function transport(pl: Place, w: number, d: number): ItemArt {
-  const { b } = pl;
-  b.box(tex('paving', 'paving'), 0, 0.006, 0, w, 0.012, d, 0, 0.55);
-  // (3) the metro entrance: steps going down between two low walls with railings, 地铁 on a post — the building's door
-  for (const s of [-1, 1]) {
-    b.box('stone', s * 0.5, 0.2, 0.25, 0.12, 0.4, 1.2);
-    for (const z of [-0.3, 0.25, 0.8]) b.box('post', s * 0.5, 0.6, z, 0.03, 0.4, 0.03);
-    b.box('post', s * 0.5, 0.8, 0.25, 0.03, 0.03, 1.14);
-  }
-  b.box('post', 0, -0.03, 0.2, 0.86, 0.02, 1.1);
-  for (let i = 0; i < 5; i++) b.box('kerb', 0, 0.16 - i * 0.05, 0.8 - i * 0.22, 0.86, 0.04, 0.22);
-  b.box('stone', 0, 0.2, -0.38, 0.9, 0.42, 0.08);
-  b.cyl('post', 0.9, 0, 1.2, 0.03, 1.5, 6);
-  pl.sign('地铁', 0.9, 1.4, 1.22, 0.56, 0.26, 'white', 'navy');
-  pl.feature('metroStairs', 'railings', 'metroSign');
-  // (1) the bus shelter with a bench
-  pl.part('shelter', -1.0, 0, -0.9, (pb) => {
-    for (const z of [-0.55, 0.55]) pb.box('post', 0.5, 0.78, z, 0.05, 1.56, 0.05);
-    pb.box('roof5', 0, 1.58, 0, 1.1, 0.06, 1.3);
-    pb.box('glass', -0.5, 0.82, 0, 0.03, 1.4, 1.2);
-    pb.box('frame', -0.5, 1.52, 0, 0.05, 0.05, 1.2);
-    pb.box('wood', -0.2, 0.44, 0, 0.3, 0.05, 0.96);
-    for (const z of [-0.4, 0.4]) pb.box('post', -0.2, 0.22, z, 0.04, 0.44, 0.04);
-    pb.box('navy', -0.47, 1.0, 0, 0.02, 0.36, 0.5);
-  });
-  pl.feature('shelter', 'shelterBench');
-  // (2) a yellow taxi at the kerb with its "TAXI" roof light
-  pl.part('taxi', 0.8, 0, 1.42, (pb) => {
-    pb.box('gold', 0, 0.32, 0, 0.52, 0.28, 1.14);
-    pb.box('gold', 0, 0.58, -0.05, 0.5, 0.26, 0.62);
-    pb.box('glass', 0, 0.6, 0.28, 0.44, 0.2, 0.03);
-    pb.box('glass', 0, 0.6, -0.38, 0.44, 0.2, 0.03);
-    for (const s of [-1, 1]) pb.box('glass', s * 0.25, 0.6, -0.05, 0.02, 0.18, 0.5);
-    pb.box('post', 0, 0.2, 0.58, 0.46, 0.08, 0.04);
-    for (const s of [-1, 1]) pb.sphere('lamp', s * 0.18, 0.34, 0.57, 0.04, 0.04, 0.02, 6);
-    wheels(pb, 0, 0, 0.36, 0.26, 0.1, 'z');
-    pb.box('frame', 0, 0.78, -0.05, 0.3, 0.1, 0.1);
-  });
-  pl.sign('TAXI', 0.8, 0.78, 1.42 - 0.05 + 0.06, 0.28, 0.08, 'post', null, 0, true);
-  pl.feature('taxi', 'taxiRoofLight');
-  // (4) the signpost with three arrow boards
-  pl.part('signpost', -1.15, 0, 1.35, (pb) => {
-    pb.cyl('post', 0, 0, 0, 0.035, 1.95, 8);
-    const boards: [number, PaletteKey, number][] = [
-      [1.2, 'cyan', 1],
-      [1.45, 'gold', -1],
-      [1.7, 'awning', 1],
-    ];
-    for (const [y, c, dir] of boards) {
-      pb.box(c, dir * 0.2, y, 0, 0.42, 0.14, 0.04);
-      pb.cone(c, dir * 0.46, y - 0.07, 0, 0.07, 0.12, 4, dir > 0 ? -Math.PI / 2 : Math.PI / 2);
-    }
-  });
-  pl.feature('signpost3');
-  return pl.art(2.2);
-}
-
-function hospital(pl: Place, w: number, d: number, rng: () => number): ItemArt {
-  const { b } = pl;
-  const fz = d / 2;
-  const bodyD = 2.2;
-  const bz = -fz + bodyD / 2;
-  const front = bz + bodyD / 2;
-  const h = 3.5;
-  b.box('stone', 0, 0.09, bz, w + 0.08, 0.18, bodyD + 0.08);
-  b.box('wall5', 0, 0.18 + (h - 0.18) / 2, bz, w, h - 0.18, bodyD);
-  for (const sx of [-1, 1])
-    for (const sz of [-1, 1])
-      b.box('frame', (sx * w) / 2, h / 2, bz + (sz * bodyD) / 2, 0.08, h, 0.08);
-  b.box('roof5', 0, h + 0.07, bz, w + 0.2, 0.14, bodyD + 0.2);
-  b.box('frame', 0, h + 0.26, bz, w + 0.2, 0.24, 0.08);
-  pl.feature('whiteBuilding3');
-  for (let f = 1; f < 3; f++) {
-    const fy = 0.3 + f * 1.1 + 0.5;
-    for (const u of [-0.85, 0, 0.85]) windowAt(b, 'front', u, fy, front, rng, null, false);
-    for (const face of ['left', 'right'] as const)
-      windowAt(b, face, bz, fy, w / 2, rng, null, false);
-  }
-  // (2) the red cross and 医院 on the facade
-  b.box('brand', 0, 2.62, front + 0.05, 0.2, 0.72, 0.06);
-  b.box('brand', 0, 2.62, front + 0.05, 0.72, 0.2, 0.06);
-  // the 医院 board stands on the roof's front edge, above the parapet (never hidden by the eaves)
-  for (const s of [-1, 1]) b.box('post', s * 0.55, h + 0.42, front - 0.1, 0.04, 0.5, 0.04);
-  pl.sign('医院', 0, h + 0.62, front - 0.06, 1.2, 0.4, 'brand', 'frame');
-  pl.feature('redCross', 'sign');
-  // (3) the entrance with a canopy and a ramp
-  b.box('frame', 0.2, 0.56, front + 0.015, 0.82, 1.08, 0.05);
-  b.box('glass', 0.2, 0.56, front + 0.04, 0.72, 0.98, 0.03);
-  b.box('frame', 0.2, 0.56, front + 0.06, 0.03, 0.98, 0.02);
-  pl.part('canopy', 0.2, 0, front, (pb) => {
-    pb.box('wall5', 0, 1.3, 0.42, 1.3, 0.08, 0.86);
-    pb.box('brand', 0, 1.3, 0.86, 1.3, 0.1, 0.03);
-    for (const s of [-1, 1]) pb.box('frame', s * 0.6, 0.64, 0.8, 0.05, 1.28, 0.05);
-  });
-  tilted(b, 'stone', 0.75, 0.09, front + 0.5, 0.5, 0.05, 1.0, -0.14);
-  b.box('post', 1.02, 0.14, front + 0.5, 0.025, 0.2, 1.0);
-  pl.feature('canopy', 'ramp');
-  // (4) an ambulance parked before the entrance
-  pl.part('ambulance', -0.78, 0, front + 0.85, (pb) => {
-    pb.box('wall5', 0, 0.42, 0.08, 0.6, 0.56, 0.92);
-    pb.box('wall5', 0, 0.36, -0.55, 0.56, 0.4, 0.3);
-    pb.box('glass', 0, 0.44, -0.71, 0.46, 0.2, 0.02);
-    pb.box('brand', 0, 0.3, 0.08, 0.62, 0.08, 0.94);
-    pb.box('brand', 0.31, 0.56, 0.1, 0.02, 0.26, 0.08);
-    pb.box('brand', 0.31, 0.56, 0.1, 0.02, 0.08, 0.26);
-    pb.box('cyan', 0, 0.74, -0.2, 0.44, 0.06, 0.1);
-    wheels(pb, 0, -0.02, 0.4, 0.3, 0.1, 'z');
-  });
-  pl.feature('ambulance');
-  // (5) the pharmacy at the ground floor: a green cross and 药店
-  b.box('frame', -0.85, 0.64, front + 0.015, 0.9, 0.9, 0.05);
-  b.box('glass', -0.85, 0.64, front + 0.04, 0.8, 0.8, 0.03);
-  b.box('leaf', -0.85, 1.32, front + 0.06, 0.12, 0.4, 0.05);
-  b.box('leaf', -0.85, 1.32, front + 0.06, 0.4, 0.12, 0.05);
-  pl.sign('药店', -0.85, 1.62, front + 0.09, 0.7, 0.24, 'white', 'leaf');
-  pl.feature('pharmacy', 'greenCross');
-  return pl.art(h + 0.6);
-}
-
-function bankPost(pl: Place, w: number, d: number, rng: () => number): ItemArt {
-  const { b } = pl;
-  const fz = d / 2;
-  const bodyD = 2.6;
-  const bz = -fz + bodyD / 2;
-  const front = bz + bodyD / 2;
-  // the bank: a stone facade with four columns, steps and a pediment
-  const bw = 3.4;
-  const bx = -w / 2 + bw / 2;
-  const bh = 2.6;
-  b.box('stone', bx, 0.09, bz, bw + 0.08, 0.18, bodyD + 0.08);
-  b.box('stone', bx, 0.18 + (bh - 0.18) / 2, bz, bw, bh - 0.18, bodyD);
-  b.box('roof5', bx, bh + 0.06, bz, bw + 0.16, 0.12, bodyD + 0.16);
-  for (let i = 0; i < 3; i++)
-    b.box('kerb', bx, 0.06 + i * 0.1, front + 0.5 - i * 0.14, 2.6 - i * 0.1, 0.1, 0.9 - i * 0.28);
-  for (const u of [-1.15, -0.4, 0.4, 1.15])
-    b.cyl('frame', bx + u, 0.3, front + 0.38, 0.13, 2.1, 12);
-  b.box('frame', bx, 2.5, front + 0.38, 3.0, 0.26, 0.5);
-  b.tri(
-    'frame',
-    new Vector3(bx - 1.6, 2.63, front + 0.64),
-    new Vector3(bx + 1.6, 2.63, front + 0.64),
-    new Vector3(bx, 3.3, front + 0.64),
-  );
-  b.box('door', bx, 0.72, front + 0.03, 0.8, 1.08, 0.05);
-  windowAt(b, 'front', bx - 1.1, 1.5, front, rng, null, false);
-  windowAt(b, 'front', bx + 1.1, 1.5, front, rng, null, false);
-  pl.sign('银行', bx, 2.1, front + 0.08, 1.3, 0.4, 'gold', 'navy');
-  pl.feature('columns4', 'steps', 'pediment', 'bankSign');
-  // (3) the ATM in the outer wall beside the entrance
-  pl.part('atm', bx + 1.52, 0, front + 0.1, (pb) => {
-    pb.box('navy', 0, 0.78, 0, 0.5, 1.3, 0.2);
-    pb.box('cyan', 0, 0.98, 0.1, 0.3, 0.22, 0.02);
-    pb.box('frame', 0, 0.7, 0.1, 0.32, 0.08, 0.02);
-    pb.box('post', 0, 0.5, 0.1, 0.26, 0.03, 0.02);
-  });
-  pl.feature('atm');
-  // (4) the post office beside it, green trim and 邮局
-  const pw = w - bw - 0.1;
-  const px = w / 2 - pw / 2;
-  b.push(px, 0, bz);
-  house(
-    b,
-    {
-      w: pw,
-      d: bodyD,
-      h: 1.95,
-      wall: 'wall1',
-      roof: 'roof3',
-      ridge: 'z',
-      door: true,
-      shop: false,
-      chimney: false,
-      balcony: false,
-      shutters: null,
-    },
-    rng,
-  );
-  b.pop();
-  b.box('leaf', px, 1.74, front + 0.04, pw - 0.2, 0.12, 0.06);
-  pl.sign('邮局', px, 1.56, front + 0.08, 0.9, 0.3, 'white', 'leaf');
-  pl.feature('postOffice', 'postSign');
-  // (5) a green mailbox on the sidewalk
-  pl.part('mailbox', px + 0.62, 0, front + 0.78, (pb) => {
-    pb.cyl('leaf', 0, 0, 0, 0.17, 0.76, 14);
-    pb.sphere('leaf', 0, 0.76, 0, 0.17, 0.12, 0.17, 10);
-    pb.box('post', 0, 0.62, 0.15, 0.16, 0.03, 0.04);
-    pb.box('frame', 0, 0.4, 0.17, 0.18, 0.12, 0.01);
-  });
-  pl.feature('mailbox');
-  return pl.art(3.5);
 }
 
 /* ---------- the outskirts complexes (REQ-23) ---------- */
@@ -1086,7 +550,15 @@ function temple(pl: Place, w: number, d: number, rng: () => number): ItemArt {
       anim,
     );
   };
-  const sign = (text: string, lx: number, ly: number, lz: number, sw: number, sh: number, back = false) => {
+  const sign = (
+    text: string,
+    lx: number,
+    ly: number,
+    lz: number,
+    sw: number,
+    sh: number,
+    back = false,
+  ) => {
     const [x, z] = toItem(lx, lz);
     pl.sign(text, x, ly, z, sw, sh, 'gold', 'navy', ROT + (back ? Math.PI : 0));
   };
@@ -1125,8 +597,23 @@ function temple(pl: Place, w: number, d: number, rng: () => number): ItemArt {
   });
   const gi = gate.info as GateInfo | null;
   if (gi) {
-    sign('福', 0, base + gi.plaque.y, gz + gi.plaque.z + 0.01, gi.plaque.w * 0.9, gi.plaque.h * 0.9);
-    sign('福', 0, base + gi.plaque.y, gz - gi.plaque.z - 0.01, gi.plaque.w * 0.9, gi.plaque.h * 0.9, true);
+    sign(
+      '福',
+      0,
+      base + gi.plaque.y,
+      gz + gi.plaque.z + 0.01,
+      gi.plaque.w * 0.9,
+      gi.plaque.h * 0.9,
+    );
+    sign(
+      '福',
+      0,
+      base + gi.plaque.y,
+      gz - gi.plaque.z - 0.01,
+      gi.plaque.w * 0.9,
+      gi.plaque.h * 0.9,
+      true,
+    );
     // (7) two red lanterns hanging in the side bays, swaying
     gi.lanterns.forEach((l, i) =>
       part(`lantern${i + 1}`, l.x, base + l.y, gz + l.z, (pb) => hangingLantern(pb, 1.0), {
@@ -1135,7 +622,17 @@ function temple(pl: Place, w: number, d: number, rng: () => number): ItemArt {
       }),
     );
   }
-  pl.feature('gate', 'paifang3', 'redPillars4', 'goldBases', 'goldEaves', 'dragons', 'plaque', 'gateSteps', 'lanterns');
+  pl.feature(
+    'gate',
+    'paifang3',
+    'redPillars4',
+    'goldBases',
+    'goldEaves',
+    'dragons',
+    'plaque',
+    'gateSteps',
+    'lanterns',
+  );
   // (3) bamboo groves on both sides of the forecourt, swaying gently
   const groves: [number, number][] = [
     [-W / 2 + 4.2, gz - 2.8],
@@ -1160,7 +657,13 @@ function temple(pl: Place, w: number, d: number, rng: () => number): ItemArt {
     cz,
     (pb) => {
       for (let i = 0; i < 6; i++)
-        pb.sphere('wall5', Math.sin(i * 1.7) * 0.14, 0.2 + i * 0.36, Math.cos(i * 1.3) * 0.1, 0.12 + i * 0.05);
+        pb.sphere(
+          'wall5',
+          Math.sin(i * 1.7) * 0.14,
+          0.2 + i * 0.36,
+          Math.cos(i * 1.3) * 0.1,
+          0.12 + i * 0.05,
+        );
     },
     { kind: 'spin', phase: 0 },
   );
@@ -1168,16 +671,26 @@ function temple(pl: Place, w: number, d: number, rng: () => number): ItemArt {
   for (const s of [-1, 1]) for (const z of [cz - 2.6, cz + 2.4]) stoneLantern(b, s * 3.2, z, 1.6);
   b.pop();
   pl.feature('censer', 'smoke', 'stoneLanterns4');
-  // (5) the main hall at the end of the forecourt, facing the gate
+  // (5) the main hall at the end of the forecourt, facing the gate — the map's variant (MAP_HALL: porch folded against
+  // the walls, a short lower eave) so its brick walls, round windows and round door show from the 55° view (AC-2.1)
   const hall = { top: 0 };
   part('hall', 0, base, hz, (pb) => {
-    const info = mainHall(pb, hallW, hallD);
+    const info = mainHall(pb, hallW, hallD, MAP_HALL);
     hall.top = info.top;
     pl.feature(`hallTop:${(base + info.top).toFixed(1)}`);
     const p = info.plaque;
     sign('大雄宝殿', 0, base + p.y, hz + p.z + 0.12, p.w * 0.92, p.h * 0.8);
   });
-  pl.feature('hall', 'podium2', 'doubleStair', 'redRailing', 'redColumns', 'brickWalls', 'roundWindows', 'roundDoor');
+  pl.feature(
+    'hall',
+    'podium2',
+    'doubleStair',
+    'redRailing',
+    'redColumns',
+    'brickWalls',
+    'roundWindows',
+    'roundDoor',
+  );
   pl.feature('roof:doubleHipGable', 'greyTiles', 'redGables', 'ridgeOrnaments');
   return pl.art(base + hall.top);
 }
@@ -1193,20 +706,6 @@ export function buildPlace(
 ): ItemArt | null {
   const pl = new Place(b, ctx);
   switch (id) {
-    case 'conv1':
-      return restaurant(pl, w, d, rng);
-    case 'conv2':
-      return hotel(pl, w, d, rng);
-    case 'conv3':
-      return supermarket(pl, w, d);
-    case 'conv4':
-      return milkTea(pl, w, d, rng);
-    case 'conv5':
-      return transport(pl, w, d);
-    case 'conv6':
-      return hospital(pl, w, d, rng);
-    case 'conv7':
-      return bankPost(pl, w, d, rng);
     case 'airport':
       return airport(pl, w, d);
     case 'station':
@@ -1221,53 +720,61 @@ export function buildPlace(
 /** Style keys of a place for AC-22.3 (footprint, storeys, roof, walls, windows, balconies) — QA compares pairs. */
 export const PLACE_STYLES: Partial<Record<ItemId, string[]>> = {
   conv1: [
-    'footprint:terrace',
+    'footprint:pavilion',
     'storeys:2',
-    'roof:gableRed',
-    'wall:cream',
+    'roof:curvedDoubleEave',
+    'wall:creamRedColumns',
     'awning:red',
-    'windows:shop',
+    'windows:lattice',
   ],
   conv2: [
     'footprint:tower',
-    'storeys:4',
-    'roof:flatParapet',
-    'wall:teal',
-    'balconies:4',
-    'windows:rows',
+    'storeys:10',
+    'roof:crownSpire',
+    'wall:glassTeal',
+    'balconies:14',
+    'windows:curtain',
   ],
   conv3: [
-    'footprint:wide',
+    'footprint:hall',
     'storeys:1',
-    'roof:flatFascia',
-    'wall:white',
+    'roof:glassVault',
+    'wall:whiteRedBase',
     'windows:glassFront',
-    'stalls:2',
+    'stalls:8',
   ],
   conv4: [
-    'footprint:tiny',
+    'footprint:round',
     'storeys:1',
-    'roof:gableBlueCup',
-    'wall:pink',
+    'roof:giantCup',
+    'wall:glassPink',
     'windows:order',
     'awning:striped',
   ],
-  conv5: ['footprint:open', 'storeys:0', 'roof:shelter', 'wall:none', 'windows:none', 'taxi:yes'],
+  conv5: [
+    'footprint:terminal',
+    'storeys:1',
+    'roof:gullWing',
+    'wall:glass',
+    'windows:none',
+    'taxi:yes',
+  ],
+  // V26-70: the hospital is a landmark (city-civic buildHospital)
   conv6: [
-    'footprint:block',
-    'storeys:3',
-    'roof:flatCross',
+    'footprint:landmark',
+    'storeys:6',
+    'roof:helipadCross',
     'wall:white',
-    'windows:grid',
+    'windows:ribbons',
     'ramp:yes',
   ],
   conv7: [
     'footprint:double',
     'storeys:2',
-    'roof:flatPediment',
-    'wall:stone',
-    'columns:4',
-    'windows:tall',
+    'roof:pedimentClockTower',
+    'wall:stoneOchre',
+    'columns:6',
+    'windows:arched',
   ],
   airport: [
     'footprint:long',

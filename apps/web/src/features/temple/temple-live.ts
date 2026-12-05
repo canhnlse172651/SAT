@@ -8,6 +8,7 @@ import {
 } from '@sat/shared';
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
+import { browserOffline, HEALTHY_MS, pageHidden, retryDelay } from '../city/reconnect';
 
 /** Event names of `GET /api/temple/live/stream`. */
 const EVENTS: TempleEvent['type'][] = [
@@ -26,10 +27,13 @@ const EVENTS: TempleEvent['type'][] = [
 const BEAT_MS = 3000;
 /** The server ticks every 5 s: this long without any event = the link is down. */
 const SILENCE_MS = 12_000;
-const RETRY_MS = 2000;
+/** Retries: `retryDelay` (jittered backoff, ≤ 5 s apart — inside the server's 5 s grace for the first ones, AC-11.8). */
 
 /** One id per page load: a reload resumes; another tab or device takes over (AC-11.6). */
 const TAB = Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+/** The hall connection of this page — one stream per page (perf plan P3-5). */
+let current: { dispose(): void } | null = null;
 
 export type LiveStatus = 'idle' | 'connecting' | 'online' | 'lost' | 'replaced';
 
@@ -150,16 +154,30 @@ export interface TempleConnection {
   bow(times: 1 | 3): void;
 }
 
-/** Opens the live hall of S32 and keeps it alive (REQ-11). */
+/**
+ * Opens the live hall of S32 and keeps it alive (REQ-11). Reconnecting as the 020 city (perf plan P3-5): jittered backoff,
+ * paused while offline or hidden, at once when the network returns or the page shows again; a hidden page stays in the
+ * hall while the browser keeps its connection (AC-11.4 applies when it is cut), as 020 §8 "Thẻ S26 chạy nền".
+ */
 export function connectTemple(): TempleConnection {
+  current?.dispose();
   const store = useTempleLive.getState;
   let es: EventSource | null = null;
   let lastEvent = 0;
   let retryTimer: number | null = null;
+  let attempts = 0;
+  let healthySince: number | null = null;
   let stopped = false;
+
+  const clearRetry = () => {
+    if (retryTimer !== null) window.clearTimeout(retryTimer);
+    retryTimer = null;
+  };
 
   const open = () => {
     if (stopped || typeof EventSource === 'undefined') return;
+    clearRetry();
+    close();
     if (store().status !== 'online') store().setStatus('connecting');
     const source = new EventSource(`/api/temple/live/stream?tab=${encodeURIComponent(TAB)}`);
     es = source;
@@ -175,6 +193,7 @@ export function connectTemple(): TempleConnection {
           return;
         }
         if (data.type === 'replaced') close();
+        if (data.type === 'hello') healthySince = Date.now();
         store().handle(data);
       });
     source.onerror = () => {
@@ -187,25 +206,59 @@ export function connectTemple(): TempleConnection {
     es = null;
   };
 
+  const schedule = () => {
+    if (stopped || retryTimer !== null || pageHidden() || browserOffline()) return;
+    retryTimer = window.setTimeout(() => {
+      retryTimer = null;
+      open();
+    }, retryDelay(attempts++));
+  };
+
   const lost = () => {
     if (stopped) return;
     close();
     if (store().status === 'replaced') return;
+    if (healthySince !== null && Date.now() - healthySince >= HEALTHY_MS) attempts = 0;
+    healthySince = null;
     store().setStatus('lost');
-    if (retryTimer === null)
-      retryTimer = window.setTimeout(() => {
-        retryTimer = null;
-        open();
-      }, RETRY_MS);
+    schedule();
   };
 
+  /** The network returned or the page shows again: a dead or silent stream reconnects at once. */
+  const resume = () => {
+    const { status } = store();
+    if (stopped || status === 'replaced' || status === 'idle') return;
+    if (es && Date.now() - lastEvent <= SILENCE_MS) {
+      void post('beat', {});
+      return;
+    }
+    attempts = 0;
+    open();
+  };
+
+  let lastWatch = Date.now();
   const watch = window.setInterval(() => {
-    if (es && !stopped && Date.now() - lastEvent > SILENCE_MS) lost();
+    const now = Date.now();
+    // the page was frozen (a phone's background, a long pause): back at once rather than after a backoff step
+    const frozen = now - lastWatch > 3000;
+    lastWatch = now;
+    if (stopped || pageHidden()) return;
+    if (frozen) resume();
+    else if (es && now - lastEvent > SILENCE_MS) lost();
   }, 1000);
 
+  /**
+   * A command of the HV (`beat` only while online). A walk, a cushion, standing up or a bow is still sent while the link is
+   * down: the server re-checks the account on every request, so a locked or deleted HV (AC-11.4) gets its 401 at once and
+   * `apiRequest` sends them to A01 — the stream itself cannot tell (EventSource hides the status).
+   */
   const post = (path: string, body: Record<string, unknown>) => {
     const { cid, status } = store();
-    if (!cid || status !== 'online') return Promise.resolve();
+    if (
+      !cid ||
+      (path === 'beat' ? status !== 'online' : status === 'replaced' || status === 'idle')
+    )
+      return Promise.resolve();
     return apiRequest(`/temple/live/${path}`, {
       method: 'POST',
       body: JSON.stringify({ cid, ...body }),
@@ -231,22 +284,54 @@ export function connectTemple(): TempleConnection {
     }).catch(() => undefined);
   };
   const onPageHide = () => leaveNow();
+  const onPageShow = (e: PageTransitionEvent) => {
+    if (e.persisted) resume();
+  };
+  const onVisibility = () => {
+    if (pageHidden()) clearRetry();
+    else resume();
+  };
+  const onOffline = () => {
+    clearRetry();
+    if (es) lost();
+  };
   window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
+  window.addEventListener('online', resume);
+  window.addEventListener('offline', onOffline);
+  document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('resume', onVisibility);
+
+  /** Ends this page's stream and timers (no leave, no status change). */
+  const dispose = () => {
+    stopped = true;
+    window.clearInterval(watch);
+    window.clearInterval(beat);
+    clearRetry();
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('pageshow', onPageShow);
+    window.removeEventListener('online', resume);
+    window.removeEventListener('offline', onOffline);
+    document.removeEventListener('visibilitychange', onVisibility);
+    document.removeEventListener('resume', onVisibility);
+    close();
+  };
+  const self = { dispose };
+  current = self;
 
   open();
 
   return {
     stop(leave) {
-      stopped = true;
-      window.clearInterval(watch);
-      window.clearInterval(beat);
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
-      window.removeEventListener('pagehide', onPageHide);
+      if (stopped) return;
+      dispose();
+      if (current === self) current = null;
       if (leave) leaveNow();
-      close();
       store().setStatus('idle');
     },
     takeover() {
+      if (stopped) return;
+      attempts = 0;
       store().setStatus('connecting');
       open();
     },

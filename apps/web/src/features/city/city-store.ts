@@ -52,7 +52,6 @@ interface CityState {
   status: CityStatus;
   cid: string | null;
   me: string | null;
-  mode: '3d' | '2d';
   /** Server clock − device clock (ms), from `hello` / `tick` — for the 24 h rule (AC-4.8). */
   offset: number;
   players: Record<string, OtherPlayer>;
@@ -79,7 +78,7 @@ interface CityState {
   listOpen: boolean;
   blockedOpen: boolean;
 
-  reset(mode: '3d' | '2d'): void;
+  reset(): void;
   handle(event: CityEvent): void;
   setStatus(status: CityStatus): void;
   loadMe(): Promise<void>;
@@ -156,7 +155,6 @@ export const useCityStore = create<CityState>()((set, get) => {
     status: 'idle',
     cid: null,
     me: null,
-    mode: '3d',
     offset: 0,
     players: {},
     rules: 'unknown',
@@ -177,12 +175,11 @@ export const useCityStore = create<CityState>()((set, get) => {
     listOpen: false,
     blockedOpen: false,
 
-    reset(mode) {
+    reset() {
       set({
         status: 'connecting',
         cid: null,
         me: null,
-        mode,
         players: {},
         outgoing: null,
         incoming: null,
@@ -280,6 +277,8 @@ export const useCityStore = create<CityState>()((set, get) => {
           const s = get();
           if (s.outgoing?.inviteId === e.inviteId) {
             set({ outgoing: null });
+            // AC-8.6 (V26-97 Q3): blocked by the invitee — the waiting line just goes, no message
+            if (e.quiet) return;
             if (e.reason === 'declined') toast(CITY_TEXT.declined(s.outgoing.name), 'warn');
             else if (e.reason === 'expired') toast(CITY_TEXT.expired, 'warn');
             else toast(CITY_TEXT.cancelled, 'warn');

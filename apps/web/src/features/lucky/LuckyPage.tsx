@@ -17,6 +17,7 @@ import { RulesDialog } from './RulesDialog';
 import { roomLeft, useLuckyStore } from './lucky-store';
 import { LUCKY_TEXT } from './lucky-text';
 import './lucky.css';
+import { MissionNotice } from '../missions/MissionNotice';
 
 /** How often S28 asks again while the latest draw is being held (NFR-3: the result shows ≤ 30 s after it is done). */
 const POLL_MS = 5000;
@@ -242,6 +243,7 @@ export function LuckyPage() {
         offsetMs,
       })}
     >
+      <MissionNotice />
       <header className="lucky-bar">
         <Button variant="ghost" className="lucky-bar__back" onClick={back}>
           <Icon name="back" />

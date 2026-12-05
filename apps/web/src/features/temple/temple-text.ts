@@ -61,8 +61,7 @@ export const TEMPLE_TEXT = {
     `Bạn đã cúng dường ${formatNumber(a)} xu. Cảm ơn tấm lòng của bạn.`,
   insufficient: (a: number): string => `Bạn không đủ xu để cúng dường ${formatNumber(a)} xu.`,
   offerFailed: 'Chưa cúng dường được. Vui lòng thử lại.',
-  // 2D, screen reader, load error (AC-15.1, AC-15.2, AC-1.6)
-  no3d: 'Thiết bị của bạn không hiển thị được hình 3D. Bạn vẫn dùng được đầy đủ.',
+  // screen reader, load error (AC-15.2, AC-1.6)
   bowed: 'Bạn đã lạy Phật.',
   inArea: (area: string): string => `Bạn đang ở ${area}.`,
   seated: 'Bạn đã ngồi vào bồ đoàn.',
@@ -71,9 +70,6 @@ export const TEMPLE_TEXT = {
   // one device at a time (AC-11.6)
   elsewhere: 'Bạn đang ở chùa trên một thẻ hoặc thiết bị khác.',
   useHere: 'Dùng ở đây',
-  // 2D picture
-  picture: 'Chánh điện: tượng Phật trên tòa sen, bàn thờ và các hàng bồ đoàn',
-  outsidePicture: 'Chùa nhìn từ ngoài: cổng bài lâu ba gian và chánh điện mái hai tầng, tre hai bên sân',
   sceneLabel: (area: string): string => `Khung cảnh 3D: ${area}`,
 } as const;
 

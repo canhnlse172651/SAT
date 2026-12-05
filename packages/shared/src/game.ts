@@ -6,7 +6,7 @@ import { QUIZ_RULES } from './quiz.js';
 /*
  * Feature 017 — game rules, DTO schemas, messages and the pure money / plausibility rules.
  *
- * SERVER-ONLY: `checkRunPlausibility`, `isTooFast`, `WalletState` and the wallet transitions (`applyRunStart`,
+ * SERVER-ONLY: `checkRunPlausibility`, `WalletState` and the wallet transitions (`applyRunStart`,
  * `applyRunCredit`, `applyPurchase`, `applyConversionGifts`, `pruneOpenRuns`) are anti-fraud / money rules. They live
  * here only so that they are foundation code with unit tests. The web bundle must never import them.
  *
@@ -25,12 +25,10 @@ export const GAME_RULES = {
   dailyCap: 300,
   maxCoinsPerSecond: 2,
   maxActiveMs: 60 * 60_000,
-  minAnswerGapMs: 1500,
   firstBannerMs: 10_000,
   nextBannerMs: 20_000,
   gatesAfterBannerMs: 5000,
   minWordsPerLevel: 10,
-  simpleQuestions: 10,
   startsPerWindow: 120,
   startWindowMs: 60 * 60_000,
   offlineRetentionMs: 24 * H,
@@ -82,11 +80,9 @@ const variantSchema = z.enum(['listen', 'meaning']);
 const questionTypeSchema = z.enum(['meaningToHanzi', 'hanziToPinyin', 'listenToHanzi']);
 const nullableString = z.string().nullable();
 
-export const gameModeSchema = z.enum(['3d', 'simple']);
-export type GameMode = z.infer<typeof gameModeSchema>;
-
+/** V26-96: every new run is a 3D run — "Chế độ đơn giản" is gone. */
 export const startRunRequestSchema = z
-  .object({ mode: gameModeSchema, level: hskBandSchema, sound: z.boolean() })
+  .object({ level: hskBandSchema, sound: z.boolean() })
   .strict();
 export type StartRunRequest = z.infer<typeof startRunRequestSchema>;
 
@@ -97,7 +93,7 @@ export const runResultRequestSchema = z
     activeMs: nonNegInt,
     coins: nonNegInt,
     distance: nonNegInt.nullable(),
-    endReason: z.enum(['lives', 'ended', 'slowSwitch', 'simpleDone']),
+    endReason: z.enum(['lives', 'ended']),
     answers: z
       .array(
         z
@@ -113,29 +109,6 @@ export const runResultRequestSchema = z
   .strict();
 export type RunResultRequest = z.infer<typeof runResultRequestSchema>;
 
-export const answerRequestSchema = z
-  .object({
-    i: nonNegInt.max(1000),
-    choice: z.number().int().min(0).max(2),
-    variant: variantSchema.optional(),
-    answerId: z.uuid(),
-  })
-  .strict();
-export type AnswerRequest = z.infer<typeof answerRequestSchema>;
-
-/** Simple-mode question as sent at start: nothing identifies the correct option (AC-12.8). */
-export const simpleQuestionSchema = z
-  .object({
-    i: z.number().int().min(0).max(9),
-    type: questionTypeSchema,
-    prompt: z
-      .object({ meaning: nullableString, hanzi: nullableString, audioUrl: nullableString })
-      .strict(),
-    options: z.array(z.string()).length(3),
-  })
-  .strict();
-export type SimpleQuestion = z.infer<typeof simpleQuestionSchema>;
-
 const wordSchema = z.object({
   hanzi: z.string(),
   pinyin: z.string(),
@@ -143,7 +116,7 @@ const wordSchema = z.object({
   audioUrl: nullableString,
 });
 
-/** 3D-mode question (instant offline gate feedback). */
+/** A run's question (instant offline gate feedback). */
 export const gameQuestionSchema = z.object({
   i: nonNegInt,
   type: questionTypeSchema,
@@ -152,14 +125,6 @@ export const gameQuestionSchema = z.object({
   word: wordSchema,
 });
 export type GameQuestion = z.infer<typeof gameQuestionSchema>;
-
-export const answerGradedSchema = z.object({
-  i: nonNegInt,
-  correct: z.boolean(),
-  correctIndex: z.number().int().min(0).max(2),
-  word: wordSchema,
-});
-export type AnswerGraded = z.infer<typeof answerGradedSchema>;
 
 export const walletSummarySchema = z.object({
   balance: nonNegInt,
@@ -181,11 +146,10 @@ export type GameHome = z.infer<typeof gameHomeSchema>;
 
 export const runStartedSchema = z.object({
   runId: z.string(),
-  mode: gameModeSchema,
   level: hskBandSchema,
   seed: z.number().int().min(0).max(4_294_967_295),
   startedAt: z.iso.datetime({ offset: true }),
-  questions: z.array(z.union([gameQuestionSchema, simpleQuestionSchema])).max(144),
+  questions: z.array(gameQuestionSchema).max(144),
 });
 export type RunStarted = z.infer<typeof runStartedSchema>;
 
@@ -208,6 +172,7 @@ export const coinTransactionSchema = z.object({
   at: z.iso.datetime({ offset: true }),
   kind: z.enum([
     'run3d',
+    // a "Chế độ đơn giản" run credited before V26-96: kept so the ledger of older days still reads
     'simple',
     'purchase',
     'quizBet',
@@ -280,11 +245,6 @@ export function maxDistance(activeMs: number): number {
  * Server-only: plausibility of a result
  * ---------------------------------------------------------------------------------------------------------------- */
 
-/** An answer arrived under 1.5 s after the previous one (exactly 1,500 ms is valid — AC-7.9). */
-export function isTooFast(previousAtMs: number, receivedAtMs: number): boolean {
-  return receivedAtMs - previousAtMs < GAME_RULES.minAnswerGapMs;
-}
-
 export type PlausibilityReason =
   | 'tooLong'
   | 'tooManyCoins'
@@ -295,16 +255,13 @@ export type PlausibilityReason =
   | 'tooManyQuestions'
   | 'endedInFuture'
   | 'tooLate'
-  | 'modeMismatch'
-  | 'tooFast';
+  | 'modeMismatch';
 
 export type PlausibilityResult = { ok: true } | { ok: false; reason: PlausibilityReason };
 
 export interface PlausibilityRun {
-  mode: GameMode;
   startedAt: number;
   questionCount: number;
-  storedAnswers: readonly { tooFast: boolean }[];
 }
 
 export function checkRunPlausibility(
@@ -313,34 +270,22 @@ export function checkRunPlausibility(
   now: number,
 ): PlausibilityResult {
   const refuse = (reason: PlausibilityReason): PlausibilityResult => ({ ok: false, reason });
-  const is3d = run.mode === '3d';
-
-  if (
-    is3d
-      ? body.distance === null
-      : body.answers.length > 0 || body.coins > 0 || body.distance !== null
-  ) {
-    return refuse('modeMismatch');
-  }
+  // a 3D run always reports its distance
+  if (body.distance === null) return refuse('modeMismatch');
   if (now - run.startedAt > GAME_RULES.acceptanceWindowMs) return refuse('tooLate');
   if (body.activeMs > GAME_RULES.maxActiveMs) return refuse('tooLong');
   if (body.activeMs > now - run.startedAt) return refuse('endedInFuture');
 
-  if (is3d) {
-    if (body.coins > maxCoins(body.activeMs)) return refuse('tooManyCoins');
-    if (body.distance !== null && body.distance > maxDistance(body.activeMs))
-      return refuse('tooFarDistance');
-    const seen = new Set<number>();
-    for (const [position, answer] of body.answers.entries()) {
-      if (answer.i >= run.questionCount) return refuse('unknownQuestion');
-      if (seen.has(answer.i)) return refuse('duplicateAnswer');
-      if (answer.i !== position) return refuse('outOfOrder');
-      seen.add(answer.i);
-    }
-    if (body.answers.length > maxQuestions3d(body.activeMs)) return refuse('tooManyQuestions');
+  if (body.coins > maxCoins(body.activeMs)) return refuse('tooManyCoins');
+  if (body.distance > maxDistance(body.activeMs)) return refuse('tooFarDistance');
+  const seen = new Set<number>();
+  for (const [position, answer] of body.answers.entries()) {
+    if (answer.i >= run.questionCount) return refuse('unknownQuestion');
+    if (seen.has(answer.i)) return refuse('duplicateAnswer');
+    if (answer.i !== position) return refuse('outOfOrder');
+    seen.add(answer.i);
   }
-
-  if (run.storedAnswers.some((a) => a.tooFast)) return refuse('tooFast');
+  if (body.answers.length > maxQuestions3d(body.activeMs)) return refuse('tooManyQuestions');
   return { ok: true };
 }
 
@@ -355,6 +300,7 @@ export function checkRunPlausibility(
  */
 export type CoinTxKind =
   | 'run3d'
+  // a "Chế độ đơn giản" run credited before V26-96 (read only)
   | 'simple'
   | 'purchase'
   | 'quizBet'
@@ -443,6 +389,7 @@ export function applyRunStart(
 
 export interface RunCreditInput {
   runId: string;
+  /** 'simple' only settles a "Chế độ đơn giản" run left `settling` from before V26-96. */
   kind: 'run3d' | 'simple';
   at: number;
   raw: number;

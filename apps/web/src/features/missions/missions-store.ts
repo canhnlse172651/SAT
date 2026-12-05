@@ -203,7 +203,10 @@ export const useMissionsStore = create<MissionsState>()((set, get) => {
 
     setOpen: (open) => {
       set({ open, ...(open ? {} : { line: null }) });
-      if (open) get().seen('panel');
+      if (!open) return;
+      get().seen('panel');
+      // AC-6.3: changes made on another device show at the next opening of the panel
+      void get().load({ quiet: true });
     },
 
     seen: (what) => {

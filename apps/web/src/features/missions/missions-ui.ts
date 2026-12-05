@@ -1,6 +1,13 @@
-import { MISSION_TEXT, type MissionView, nextVnMidnight } from '@sat/shared';
+import { MISSION_TEXT, type MissionTier, type MissionView, nextVnMidnight } from '@sat/shared';
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useMissionsStore } from './missions-store';
+
+/** V26-89: the icon tile of a slot (Chủ đề, Hoạt động, Trò chơi) in the panel and the daily box. */
+export const SLOT_ICON: Record<MissionTier, 'chat' | 'map' | 'cards'> = {
+  easy: 'chat',
+  medium: 'map',
+  hard: 'cards',
+};
 
 /** A minute is enough for "Làm mới sau {h} giờ {m} phút" (AC-6.4). */
 const TICK_MS = 15_000;

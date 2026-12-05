@@ -1,5 +1,5 @@
 import { STORE_PATH } from '@sat/shared';
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NOT_FOUND_PATH } from '../lib/home-path';
 import { renderRoutes } from '../test/render';
@@ -9,6 +9,12 @@ import { useShellFocus } from './shell-focus';
 import { usePwaStore } from '../features/pwa/pwa-store';
 import { StudentShell } from './StudentShell';
 import { TeacherShell } from './TeacherShell';
+
+const prefetch = vi.hoisted(() => ({ giaiTri: vi.fn() }));
+vi.mock('../app/screen-pages', async (orig) => ({
+  ...(await orig<object>()),
+  prefetchGiaiTri: prefetch.giaiTri,
+}));
 
 const page = (
   <>
@@ -349,5 +355,35 @@ describe('025 AC-8.4 / AC-8.7: header "Quay lại" while running as the installe
     gv('/gv/lop-hoc/abc');
     expect(await screen.findByText('Trang GV')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull();
+  });
+});
+
+describe('V26-99 P1-6: the Giải trí map is fetched ahead', () => {
+  const open = (route: string) =>
+    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: page }] }], {
+      route,
+      session: { role: 'HV' },
+    });
+  afterEach(() => prefetch.giaiTri.mockReset());
+
+  it('when the HV points at, touches or focuses the "Giải trí" tab', async () => {
+    open('/hv');
+    const tab = await screen.findByRole('link', { name: 'Giải trí' });
+    expect(prefetch.giaiTri).not.toHaveBeenCalled();
+    fireEvent.pointerEnter(tab);
+    fireEvent.touchStart(tab);
+    fireEvent.focus(tab);
+    expect(prefetch.giaiTri).toHaveBeenCalledTimes(3);
+    expect(prefetch.giaiTri).toHaveBeenCalledWith({ now: true });
+  });
+
+  it('when idle on S13 (Tự học), never on S01 (025 AC-6.6: no 3D at start-up)', async () => {
+    open('/hv');
+    await screen.findByRole('banner');
+    expect(prefetch.giaiTri).not.toHaveBeenCalled();
+    cleanup();
+    open('/tu-hoc');
+    await screen.findByRole('banner');
+    expect(prefetch.giaiTri).toHaveBeenCalledWith();
   });
 });

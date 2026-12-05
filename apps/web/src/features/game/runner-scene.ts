@@ -5,10 +5,10 @@
  * pure `Engine`, which `RunPage` steps every frame before calling `frame()`.
  */
 import type { DrawableFigure } from '@sat/shared';
-import type { Color } from 'three';
 import {
   BoxGeometry,
   CircleGeometry,
+  Color,
   CylinderGeometry,
   DirectionalLight,
   Fog,
@@ -33,6 +33,8 @@ import {
   readChibiPalette,
   toonRamp,
 } from '../chibi/figure';
+import { type ContextGuardHooks, guardContext } from '../chibi/context-guard';
+import { freezeStatic, releaseSharedLut } from '../chibi/scene-perf';
 import type { Engine } from './engine/engine';
 import type { Lane, ObstacleKind } from './engine/track';
 
@@ -55,6 +57,8 @@ export function mountRunner(
   host: HTMLElement,
   figure: DrawableFigure,
   engine: Engine,
+  /** V26-99 P3-1: the context's loss, return and failure to return within 3 s (the page pauses / resumes the run). */
+  context?: ContextGuardHooks,
 ): RunnerHandle {
   const p = readChibiPalette(host);
   const ramp = toonRamp();
@@ -64,6 +68,8 @@ export function mountRunner(
   renderer.setClearColor(p.paperSide);
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
+  // the scene is drawn every frame: once three has the context back the next frame uploads and draws it again
+  const unguard = context ? guardContext(renderer, context) : () => undefined;
 
   const scene = new Scene();
   scene.fog = new Fog(p.paperSide, 30, VIEW);
@@ -74,11 +80,20 @@ export function mountRunner(
   const sun = new DirectionalLight(p.paper, 1.2);
   sun.position.set(-4, 8, 6);
   scene.add(sun);
+  // V26-99 P0-2: the root, the lights, the ground and the parts inside every pooled obstacle / gate never move on their
+  // own (the pools and gates are moved as wholes)
+  scene.matrixAutoUpdate = false;
+  for (const l of scene.children) freezeStatic(l);
 
   // ground and lane stripes (pooled, scrolled with the distance)
-  const ground = new Mesh(new PlaneGeometry(LANE_W * 3 + 2, 400), toon(p.paper));
+  const road = getComputedStyle(host).getPropertyValue('--runner-road').trim();
+  const ground = new Mesh(
+    new PlaneGeometry(LANE_W * 3 + 2, 400),
+    toon(road ? new Color(road) : p.paper),
+  );
   ground.rotation.x = -Math.PI / 2;
   ground.position.z = -150;
+  freezeStatic(ground);
   scene.add(ground);
   const stripeMat = new MeshBasicMaterial({ color: p.ink2 });
   const stripes: Mesh[] = [];
@@ -102,6 +117,11 @@ export function mountRunner(
   const q = new Quaternion();
   const up = new Vector3(1, 0, 0);
   const scale = new Vector3(1, 1, 1);
+  // scratch for the coins of every frame (V26-99 P0-7: nothing allocated per frame)
+  const Y = new Vector3(0, 1, 0);
+  const spin = new Quaternion();
+  const at = new Vector3();
+  q.setFromAxisAngle(up, Math.PI / 2);
 
   // obstacles: pools per kind
   const kindMesh: Record<ObstacleKind, () => Group> = {
@@ -136,6 +156,7 @@ export function mountRunner(
   for (const kind of ['low', 'high', 'block'] as const)
     for (let k = 0; k < POOL; k += 1) {
       const g = kindMesh[kind]();
+      for (const part of g.children) freezeStatic(part);
       g.visible = false;
       scene.add(g);
       pools[kind].push(g);
@@ -155,6 +176,7 @@ export function mountRunner(
     top.position.y = 2.6;
     g.add(top);
     g.position.x = laneX(lane);
+    for (const part of g.children) freezeStatic(part);
     g.visible = false;
     scene.add(g);
     return g;
@@ -182,6 +204,8 @@ export function mountRunner(
   scene.add(blob);
 
   let shownX = 0;
+  const used: Record<ObstacleKind, number> = { low: 0, high: 0, block: 0 };
+  const KINDS = ['low', 'high', 'block'] as const;
   const resize = () => {
     const w = host.clientWidth;
     const h = host.clientHeight;
@@ -199,21 +223,23 @@ export function mountRunner(
     const d0 = s.distance;
     const z = (d: number) => -(d - d0);
 
-    for (const [k, stripe] of stripes.entries()) {
+    for (let k = 0; k < stripes.length; k += 1) {
+      const stripe = stripes[k] as Mesh;
       const row = Math.floor(k / 2);
       stripe.position.z = -((row * STRIPE_STEP - (d0 % STRIPE_STEP)) % (VIEW + STRIPE_STEP)) + 2;
     }
 
     let c = 0;
-    const used: Record<ObstacleKind, number> = { low: 0, high: 0, block: 0 };
+    used.low = 0;
+    used.high = 0;
+    used.block = 0;
     for (const row of engine.track.rows) {
       const ahead = row.d - d0;
       if (ahead < -2 || ahead > VIEW) continue;
       if (row.type === 'coin') {
         if (c >= MAX_COINS) continue;
-        q.setFromAxisAngle(up, Math.PI / 2);
-        const spin = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), nowMs / 300 + row.id);
-        m.compose(new Vector3(laneX(row.lane), 0.7, z(row.d)), spin.multiply(q), scale);
+        spin.setFromAxisAngle(Y, nowMs / 300 + row.id).multiply(q);
+        m.compose(at.set(laneX(row.lane), 0.7, z(row.d)), spin, scale);
         coins.setMatrixAt(c, m);
         c += 1;
       } else {
@@ -228,7 +254,7 @@ export function mountRunner(
     }
     coins.count = c;
     coins.instanceMatrix.needsUpdate = true;
-    for (const kind of ['low', 'high', 'block'] as const)
+    for (const kind of KINDS)
       for (let k = used[kind]; k < POOL; k += 1) {
         const g = pools[kind][k];
         if (g) g.visible = false;
@@ -268,6 +294,8 @@ export function mountRunner(
     },
     dispose() {
       sizes.disconnect();
+      unguard();
+      releaseSharedLut(renderer, scene); // V26-99 round 2: the disposed renderer is no longer kept by three's shared LUT
       disposeTree(scene);
       ramp.dispose();
       renderer.dispose();

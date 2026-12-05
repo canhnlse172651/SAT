@@ -4,7 +4,8 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import type { MongoMemoryServer } from 'mongodb-memory-server';
+import { startMongo, stopMongo } from '../../../../../tests/support/mongo-dir.mjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DatabaseModule } from '../../database.module.js';
 import {
@@ -185,15 +186,16 @@ describe('PortsModule test mode', () => {
 
 describe('PortsModule dev mode (MongoDB + disk)', () => {
   let mongo: MongoMemoryServer;
+  let dbPath: string;
   let dir: string;
 
   beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
+    ({ mongo, dbPath } = await startMongo());
     dir = await mkdtemp(path.join(tmpdir(), 'sat-uploads-'));
   });
 
   afterAll(async () => {
-    await mongo.stop();
+    await stopMongo(mongo, dbPath);
     await rm(dir, { recursive: true, force: true });
   });
 

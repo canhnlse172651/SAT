@@ -18,144 +18,193 @@ import {
   nextVnMidnight,
   pickMissions,
   refreshText,
-  validCombos,
+  MISSION_TIER_LABEL,
+  MISSION_TOPICS,
+  NO_MISSION_HISTORY,
   type MissionDayState,
+  type MissionEligibility,
+  type MissionHistory,
 } from './missions.js';
 import { BRIDGE_MID, GAZEBO } from './city.js';
 import { vnDayKey } from './game.js';
 
-const ALL = { runner: true, quiz: true };
+const ALL = { runner: true, quiz: true, balance: 500 };
 
-describe('023 mission pool (§7)', () => {
-  it('has the 10 missions with their tiers, xu and targets; one restaurant mission (owner 2026-11-27) — 023:AC-2.1', () => {
-    expect(MISSIONS).toHaveLength(10);
+/** mulberry32 — a seeded stand-in for the server's crypto `randomInt`. */
+const seeded = (start: number) => {
+  let seed = start;
+  return (max: number) => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * max);
+  };
+};
+
+/** `days` mission days in a row for one HV, each pick fed the history the server would read. */
+const simulate = (
+  days: number,
+  e: MissionEligibility,
+  randomInt: (max: number) => number,
+): (readonly string[])[] => {
+  const out: (readonly string[])[] = [];
+  let history: MissionHistory = NO_MISSION_HISTORY;
+  for (let i = 0; i < days; i++) {
+    const { ids, topicBag } = pickMissions(e, randomInt, history);
+    out.push(ids);
+    history = { topicBag, recent: [ids, ...history.recent].slice(0, 2) };
+  }
+  return out;
+};
+
+describe('023 mission pool (§7, V26-89)', () => {
+  it('[023:AC-2.1] V26-89: 3 slots — Chủ đề +50, Hoạt động +40, Trò chơi +30, + 50 for all 3', () => {
     const byTier = (t: string) => MISSIONS.filter((m) => m.tier === t).map((m) => m.id);
-    expect(byTier('easy')).toEqual(['bridge', 'gazebo', 'try-on', 'run-1']);
-    expect(byTier('medium')).toEqual(['run-10', 'street-1']);
-    expect(byTier('hard')).toEqual(['quiz-5', 'run-20', 'restaurant', 'street-2']);
-    expect(missionDef('restaurant')).toMatchObject({
-      name: 'Hoàn thành chủ đề Nhà hàng',
-      xu: 50,
-      target: 5,
-      activity: 'restaurant',
-      goTo: { kind: 'item', item: 'conv1' },
+    expect(byTier('easy')).toEqual(['topic']);
+    expect(byTier('medium')).toEqual(['temple', 'temple-pray', 'lucky']);
+    expect(byTier('hard')).toEqual(['run-1', 'quiz-1']);
+    expect(MISSION_TIER_LABEL).toEqual({ easy: 'Chủ đề', medium: 'Hoạt động', hard: 'Trò chơi' });
+    expect(MISSIONS.map((m) => m.xu)).toEqual([50, 40, 40, 40, 30, 30]);
+    expect(missionDef('temple')).toMatchObject({
+      name: 'Cầu nguyện và cúng dường ở Chùa',
+      target: 2,
+      goTo: { kind: 'item', item: 'temple' },
     });
-    // drawn before 2026-11-27: still shown and claimed that day, never drawn again
-    expect(missionDef('restaurant-1')?.name).toBe('Vào Nhà hàng và gọi món');
-    expect(missionDef('restaurant-2')?.target).toBe(2);
-    expect(missionDef('quiz-5')).toMatchObject({
-      name: 'Trả lời đúng 5 câu trong AI là triệu phú',
-      xu: 50,
-      target: 5,
-      needs: 'quiz',
+    expect(missionDef('lucky')).toMatchObject({
+      name: 'Mua số may mắn',
+      target: 1,
+      goTo: { kind: 'item', item: 'lucky' },
     });
-    expect(missionDef('bridge')?.description).toBe(
-      'Đưa nhân vật của bạn tới cây cầu gỗ bắc qua hồ trong công viên.',
-    );
+    expect(missionDef('quiz-1')).toMatchObject({ name: 'Chơi 1 lượt AI là triệu phú', xu: 30 });
     expect(MISSION_BONUS_XU).toBe(50);
     expect(MISSION_DAILY_MAX).toBe(170);
   });
 
+  it('[023:AC-2.6] V26-89: "Hoàn thành chủ đề {X}" for any of the 9 topics — its stage count, +50 xu, its building', () => {
+    expect(MISSION_TOPICS).toHaveLength(9);
+    expect(missionDef('topic@khach-san')).toMatchObject({
+      id: 'topic@khach-san',
+      tier: 'easy',
+      xu: 50,
+      target: 5,
+      storyTopic: 'khach-san',
+      name: 'Hoàn thành chủ đề Khách sạn',
+      goTo: { kind: 'item', item: 'conv2' },
+    });
+    expect(missionDef('topic@nha-hang')).toMatchObject({ target: 5, goTo: { item: 'conv1' } });
+    expect(missionDef('topic@san-bay')).toMatchObject({ target: 4, goTo: { item: 'airport' } });
+    expect(missionDef('topic@ga-tau-san-bay')).toMatchObject({
+      name: 'Hoàn thành chủ đề Ga tàu',
+      target: 3,
+      goTo: { item: 'station' },
+    });
+    expect(missionDef('topic@nope')).toBeUndefined();
+  });
+
+  it('[023:AC-3.7] missions drawn before V26-89 keep their rules and rewards on their day', () => {
+    expect(missionDef('restaurant')).toMatchObject({ name: 'Hoàn thành chủ đề Nhà hàng', xu: 50 });
+    expect(missionDef('quiz-5')).toMatchObject({ xu: 50, target: 5, needs: 'quiz' });
+    expect(missionDef('bridge')).toMatchObject({ xu: 30, tier: 'easy' });
+    expect(missionDef('run-10')).toMatchObject({ xu: 40 });
+    expect(missionDef('restaurant-1')?.name).toBe('Vào Nhà hàng và gọi món');
+    expect(missionDef('restaurant-2')?.target).toBe(2);
+  });
+
   it('eligibility: runner needs a level with 10 words, quiz 10 xu and a level with 20 words — 023:AC-2.3', () => {
-    expect(eligibleFor({ balance: 100, counts: [12, 0] })).toEqual({ runner: true, quiz: false });
-    expect(eligibleFor({ balance: 100, counts: [25] })).toEqual({ runner: true, quiz: true });
-    expect(eligibleFor({ balance: 9, counts: [25] })).toEqual({ runner: true, quiz: false });
-    expect(eligibleFor({ balance: 500, counts: [9, 9] })).toEqual({ runner: false, quiz: false });
+    expect(eligibleFor({ balance: 100, counts: [12, 0] })).toEqual({
+      runner: true,
+      quiz: false,
+      balance: 100,
+    });
+    expect(eligibleFor({ balance: 100, counts: [25] })).toMatchObject({ runner: true, quiz: true });
+    expect(eligibleFor({ balance: 9, counts: [25] })).toMatchObject({ runner: true, quiz: false });
+    expect(eligibleFor({ balance: 500, counts: [9, 9] })).toMatchObject({
+      runner: false,
+      quiz: false,
+    });
   });
 
-  // every topic is a 3D story since 2026-11-30: the Khó Phố giao tiếp mission (#11) has no situation left (§7)
-  it('valid combinations: 17 / 10 / 3 and every one from 3 activities — 023:AC-2.1, NFR-5', () => {
-    expect(validCombos(ALL)).toHaveLength(17);
-    expect(validCombos({ runner: true, quiz: false })).toHaveLength(10);
-    expect(validCombos({ runner: false, quiz: false })).toHaveLength(3);
-    expect(validCombos(ALL).flat()).not.toContain('restaurant-1');
-    for (const combo of validCombos(ALL)) {
-      const defs = combo.map((id) => missionDef(id)!);
-      expect(defs.map((d) => d.tier)).toEqual(['easy', 'medium', 'hard']);
-      expect(new Set(defs.map((d) => d.activity)).size).toBe(3);
+  it('[023:AC-2.2] V26-89: a topic, an activity, a game — the activity and the game as the xu and words allow', () => {
+    const r = seeded(1);
+    for (let i = 0; i < 500; i++) {
+      const { ids } = pickMissions(ALL, r);
+      expect(ids.map((id) => missionDef(id)?.tier)).toEqual(['easy', 'medium', 'hard']);
+      expect(ids[0]).toMatch(/^topic@/);
     }
-    expect(validCombos({ runner: false, quiz: false }).flat()).not.toContain('run-1');
+    const drawn = (e: MissionEligibility, slot: number) =>
+      new Set(simulate(300, e, seeded(3)).map((ids) => ids[slot]));
+    expect(drawn(ALL, 1)).toEqual(new Set(['temple', 'lucky']));
+    expect(drawn(ALL, 2)).toEqual(new Set(['run-1', 'quiz-1']));
+    // under 100 xu no lucky number; under 10 xu the temple asks for a prayer only
+    expect(drawn({ ...ALL, balance: 99 }, 1)).toEqual(new Set(['temple']));
+    expect(drawn({ ...ALL, balance: 9 }, 1)).toEqual(new Set(['temple-pray']));
+    // the quiz only when it can be played; no game at all → the runner's mission
+    expect(drawn({ runner: true, quiz: false, balance: 500 }, 2)).toEqual(new Set(['run-1']));
+    expect(drawn({ runner: false, quiz: false, balance: 0 }, 2)).toEqual(new Set(['run-1']));
   });
 
-  it('picks every valid combination about equally often — 023:AC-2.2, NFR-5', () => {
-    // mulberry32: an LCG's low bits correlate across the extra situation draws
-    let seed = 12345;
-    const randomInt = (max: number) => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * max);
+  it('[023:NFR-5] V26-89: the topics are dealt like a deck — all 9 before any repeats, never the same two days running', () => {
+    const days = simulate(9 * 200, ALL, seeded(2026));
+    const topics = days.map((ids) => missionDef(ids[0]!)!.storyTopic!);
+    for (let k = 0; k < 200; k++)
+      expect(new Set(topics.slice(k * 9, k * 9 + 9)).size, `round ${k}`).toBe(9);
+    for (let i = 1; i < topics.length; i++) expect(topics[i]).not.toBe(topics[i - 1]);
+    // and the order differs from round to round
+    const rounds = new Set(Array.from({ length: 200 }, (_, k) => topics.slice(k * 9, k * 9 + 9).join()));
+    expect(rounds.size).toBeGreaterThan(150);
+  });
+
+  it('[023:NFR-5] V26-89: the activity and the game never come 3 days in a row when the other may be drawn; both about as often', () => {
+    const days = simulate(3000, ALL, seeded(77));
+    for (const slot of [1, 2]) {
+      const seq = days.map((ids) => missionDef(ids[slot]!)!.activity);
+      for (let i = 2; i < seq.length; i++)
+        expect(seq[i] === seq[i - 1] && seq[i] === seq[i - 2], `slot ${slot} day ${i}`).toBe(false);
+      const first = seq.filter((a) => a === seq[0]).length;
+      expect(first / seq.length).toBeGreaterThan(0.4);
+      expect(first / seq.length).toBeLessThan(0.6);
+    }
+  });
+
+  it('[023:AC-3.1] V26-89: a prayer and an offering count once each; a lucky purchase, a finished quiz round, the topic stages', () => {
+    let day: MissionDayState = {
+      picks: [
+        { id: 'topic@nha-hang', progress: 0, completedAt: null },
+        { id: 'temple', progress: 0, completedAt: null },
+        { id: 'quiz-1', progress: 0, completedAt: null },
+      ],
+      tried: [],
     };
-    const counts = new Map<string, number>();
-    for (let i = 0; i < 17_000; i++) {
-      const key = pickMissions(ALL, randomInt)
-        .map((id) => id.split('@')[0])
-        .join();
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    expect(counts.size).toBe(17);
-    // NFR-5: 1 000 × C draws, every combination 850 – 1 150 times
-    for (const n of counts.values()) {
-      expect(n).toBeGreaterThanOrEqual(850);
-      expect(n).toBeLessThanOrEqual(1150);
-    }
-    for (let i = 0; i < 1000; i++)
-      expect(pickMissions({ runner: true, quiz: false }, randomInt)).not.toContain('quiz-5');
-  });
-
-  it('[023:AC-2.6] the Phố giao tiếp missions are fixed at the pick: a topic drawn uniformly, a switched topic asks for its story (V26-61)', () => {
-    expect(Object.keys(MISSION_SITUATIONS)).toEqual(['street-1', 'street-2']);
-    const all = [...MISSION_SITUATIONS['street-1']!, ...MISSION_SITUATIONS['street-2']!];
-    expect(all).toHaveLength(21); // every stored situation id stays readable (AC-3.7)
-    expect(all.some((id) => id.startsWith('nha-hang'))).toBe(false);
-    let seed = 7;
-    const randomInt = (max: number) => {
-      seed = (seed * 1103515245 + 12345) % 2 ** 31;
-      return Math.floor((seed / 2 ** 31) * max);
+    const on = (e: Parameters<typeof applyMissionEvent>[1]) => {
+      day = applyMissionEvent(day, e, 9).state;
     };
-    const perTopic = new Map<string, number>();
-    for (let i = 0; i < 20_000; i++)
-      for (const id of pickMissions(ALL, randomInt)) {
-        const [base, rest] = id.split('@');
-        if (base === 'restaurant') expect(rest).toBeUndefined();
-        // every topic is switched: #7 always asks to complete a topic's story, #11 is never drawn
-        if (base === 'street-1') {
-          expect(MISSION_SITUATIONS['street-1']).not.toContain(rest);
-          perTopic.set(rest!, (perTopic.get(rest!) ?? 0) + 1);
-        }
-        expect(base).not.toBe('street-2');
-      }
-    // 8 topics (V26-64: Sân bay on its own), each about equally often
-    expect(perTopic.size).toBe(8);
-    const n = [...perTopic.values()];
-    expect(Math.min(...n)).toBeGreaterThan(0.6 * (n.reduce((a, b) => a + b, 0) / n.length));
-  });
-
-  it('[023:NFR-5] over 8 000 picks with #7 every one of the 8 topics is drawn 850 – 1 150 times', () => {
-    let seed = 2026;
-    const randomInt = (max: number) => {
-      seed = (seed + 0x6d2b79f5) | 0;
-      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * max);
+    on({ kind: 'prayer' });
+    on({ kind: 'prayer' });
+    expect(day.picks[1]?.progress).toBe(1);
+    on({ kind: 'offering' });
+    expect(day.picks[1]).toMatchObject({ progress: 2, completedAt: 9 });
+    on({ kind: 'quizCorrect' });
+    expect(day.picks[2]?.progress).toBe(0);
+    on({ kind: 'quizRound' });
+    expect(day.picks[2]?.progress).toBe(1);
+    // the restaurant's stages (no topic on the event) count for "Hoàn thành chủ đề Nhà hàng", each once
+    on({ kind: 'stage', n: 1 });
+    on({ kind: 'stage', n: 1, topic: 'nha-hang' });
+    on({ kind: 'stage', n: 2, topic: 'khach-san' });
+    expect(day.picks[0]?.progress).toBe(1);
+    let lucky: MissionDayState = {
+      picks: [
+        { id: 'temple-pray', progress: 0, completedAt: null },
+        { id: 'lucky', progress: 0, completedAt: null },
+      ],
+      tried: [],
     };
-    const perTopic = new Map<string, number>();
-    let picks = 0;
-    while (picks < 8000) {
-      const street = pickMissions(ALL, randomInt).find((id) => id.startsWith('street-1@'));
-      if (!street) continue;
-      picks++;
-      const topic = street.split('@')[1]!;
-      perTopic.set(topic, (perTopic.get(topic) ?? 0) + 1);
-    }
-    expect(perTopic.size).toBe(8);
-    for (const n of perTopic.values()) {
-      expect(n).toBeGreaterThanOrEqual(850);
-      expect(n).toBeLessThanOrEqual(1150);
-    }
+    lucky = applyMissionEvent(lucky, { kind: 'lucky' }, 1).state;
+    lucky = applyMissionEvent(lucky, { kind: 'prayer' }, 2).state;
+    expect(lucky.picks.map((p) => p.progress)).toEqual([1, 1]);
   });
 
-  it('[023:AC-2.6] "Hoàn thành chủ đề Khách sạn": Vừa +40 xu, every stage of the story (5 since V26-62), its building', () => {
+  it('[023:AC-2.6] (before V26-89) "Hoàn thành chủ đề Khách sạn": Vừa +40 xu, every stage of the story (5 since V26-62), its building', () => {
     expect(missionDef('street-1@khach-san')).toMatchObject({
       id: 'street-1@khach-san',
       tier: 'medium',
@@ -465,5 +514,13 @@ describe('023 API contracts', () => {
         panelSeen: false,
       }).success,
     ).toBe(true);
+  });
+});
+
+describe('023 AC-6.2 mission descriptions (V26-96)', () => {
+  it('"Chơi 1 lượt Chạy cùng chibi" no longer mentions the removed "Chế độ đơn giản"', () => {
+    const run = MISSIONS.find((m) => m.id === 'run-1');
+    expect(run?.description).toBe('Chơi hết 1 lượt Chạy cùng chibi và trả lời ít nhất 1 câu hỏi.');
+    for (const m of MISSIONS) expect(m.description).not.toContain('Chế độ đơn giản');
   });
 });

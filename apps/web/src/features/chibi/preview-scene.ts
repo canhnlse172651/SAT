@@ -13,12 +13,12 @@ import {
   HemisphereLight,
   Mesh,
   MeshBasicMaterial,
+  PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   SRGBColorSpace,
   Scene,
   ShadowMaterial,
-  VSMShadowMap,
   WebGLRenderer,
 } from 'three';
 import {
@@ -28,6 +28,16 @@ import {
   readChibiPalette,
   toonRamp,
 } from './figure';
+import { guardContext } from './context-guard';
+import {
+  DECOR_FRAME_MS,
+  DECOR_SHADOW_MS,
+  freezeStatic,
+  releaseSharedLut,
+  wantsAntialias,
+} from './scene-perf';
+import { createAdaptiveQuality, qualityLevels } from './adaptive-quality';
+import { qaHooksEnabled } from '../../lib/qa-hooks';
 
 export interface PreviewHandle {
   setFigure(f: DrawableFigure): void;
@@ -43,6 +53,11 @@ export interface PreviewOptions {
   animate: boolean;
   /** Drag to turn (the modal); false for the display-only S10 area. Default true. */
   interactive?: boolean;
+  /**
+   * V26-99 P3-1: the context was lost and not restored within 3 s (the S27 lobby shows its 3D error screen). A context
+   * that comes back in time only redraws the figure as it is.
+   */
+  onContextFail?: () => void;
 }
 
 const mark = (name: string) => {
@@ -58,11 +73,15 @@ export function mountPreview(
   const interactive = options.interactive ?? true;
   const p = readChibiPalette(host);
   const ramp = toonRamp();
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new WebGLRenderer({ antialias: wantsAntialias(), alpha: true });
+  const maxRatio = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(maxRatio);
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = VSMShadowMap;
+  // V26-99 P0-5: a filtered PCF shadow (5 taps) instead of VSM's 16-sample blur, redrawn only when the figure moved
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   renderer.domElement.style.touchAction = interactive ? 'pan-y' : 'auto';
   host.appendChild(renderer.domElement);
@@ -76,8 +95,7 @@ export function mountPreview(
   sun.position.set(-3, 7, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = 10;
-  sun.shadow.blurSamples = 16;
+  sun.shadow.radius = 8;
   scene.add(sun);
   const floor = new Mesh(
     new PlaneGeometry(20, 20),
@@ -110,13 +128,22 @@ export function mountPreview(
   blob.rotation.x = -Math.PI / 2;
   blob.position.y = 0.004;
   scene.add(blob);
+  // V26-99 P0-2: lights, floor and contact shadow never move (only the figure does)
+  scene.matrixAutoUpdate = false;
+  for (const o of scene.children) freezeStatic(o);
 
+  /** Something changed (figure, rotation, size): the next frame draws it and its shadow at once. */
+  let dirty = true;
+  let shadowAt = -Infinity;
   let current: ChibiFigureObject | null = null;
+  /** A replaced figure leaves the GPU only after its successor was drawn (their shaders stay compiled, V26-99 P2-3). */
+  let retired: ChibiFigureObject[] = [];
   let yaw = 0;
   const place = (f: DrawableFigure) => {
+    dirty = true;
     if (current) {
       scene.remove(current.root);
-      disposeTree(current.root, new Set([ramp]));
+      retired.push(current);
     }
     current = buildFigure(p, ramp, f, { pose: 'showcase' });
     current.root.rotation.y = yaw;
@@ -128,8 +155,24 @@ export function mountPreview(
   place(figure);
 
   let running = options.animate;
-  const render = () => renderer.render(scene, camera);
+  // V26-99 P2-5: every shader is compiled off the main thread before the first frame (no long task on opening)
+  let warm = false;
+  const render = () => {
+    if (!warm) return;
+    const now = performance.now();
+    if (dirty || now - shadowAt >= DECOR_SHADOW_MS) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowAt = now;
+    }
+    dirty = false;
+    renderer.render(scene, camera);
+    if (retired.length) {
+      for (const r of retired) disposeTree(r.root, new Set([ramp]));
+      retired = [];
+    }
+  };
   const sync = () => {
+    dirty = true;
     if (current) current.root.rotation.y = yaw;
     host.dataset['rotation'] = String(Math.round(((((yaw * 180) / Math.PI) % 360) + 360) % 360));
     host.dataset['animate'] = String(options.animate && running);
@@ -168,17 +211,21 @@ export function mountPreview(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    dirty = true;
     render();
   };
   const sizes = new ResizeObserver(resize);
   sizes.observe(host);
   resize();
 
-  // fps sampler (NFR-9): median of the last 60 frame deltas, published about once a second
+  // fps sampler (NFR-9): median of the last 60 frame deltas of the loop, published about once a second — a QA hook,
+  // only under automation / ?qa=1 (V26-99 P0-3)
+  const qa = qaHooksEnabled();
   const deltas: number[] = [];
   let last = 0;
   let published = 0;
   const sample = (now: number) => {
+    if (!qa) return;
     if (last) deltas.push(now - last);
     last = now;
     if (deltas.length > 60) deltas.shift();
@@ -189,24 +236,66 @@ export function mountPreview(
     if (median > 0) host.dataset['fps'] = String(Math.round(1000 / median));
   };
 
+  // V26-99 P2-6: the loop's real frame gaps drive the adaptive quality (resolution, shadow detail, idle-wave rate)
+  let decorMs = DECOR_FRAME_MS;
+  const quality = createAdaptiveQuality({
+    levels: qualityLevels(maxRatio),
+    onChange: (level) => {
+      decorMs = level.decorFps >= 30 ? DECOR_FRAME_MS : 1000 / level.decorFps - 3;
+      const size = 1024 * level.shadowScale;
+      if (sun.shadow.mapSize.x !== size) {
+        sun.shadow.mapSize.set(size, size);
+        sun.shadow.map?.dispose();
+        sun.shadow.map = null;
+      }
+      renderer.setPixelRatio(level.pixelRatio);
+      resize();
+    },
+  });
+  // V26-99 P0-1: the idle wave at about 30 fps; a turn / a new figure is drawn on the very next frame
   let raf = 0;
+  let decorAt = -Infinity;
+  let tickAt = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     sample(now);
+    if (tickAt) quality.frame(now - tickAt);
+    tickAt = now;
+    if (!dirty && now - decorAt < decorMs) return;
+    decorAt = now;
     current?.tick(now / 1000);
     render();
   };
   const start = () => {
     if (raf || !options.animate) return;
     last = 0;
+    tickAt = 0;
     raf = requestAnimationFrame(frame);
   };
   const stop = () => {
     cancelAnimationFrame(raf);
     raf = 0;
   };
+  let disposed = false;
+  void Promise.race([
+    renderer.compileAsync(scene, camera).catch(() => undefined),
+    new Promise((resolve) => window.setTimeout(resolve, 4000)),
+  ]).then(() => {
+    if (disposed) return;
+    warm = true;
+    dirty = true;
+    render();
+  });
   if (running) start();
   sync();
+
+  const unguard = guardContext(renderer, {
+    restored: () => {
+      dirty = true;
+      render();
+    },
+    failed: () => options.onContextFail?.(),
+  });
 
   return {
     setFigure(f) {
@@ -227,7 +316,9 @@ export function mountPreview(
       sync();
     },
     dispose() {
+      disposed = true;
       stop();
+      unguard();
       sizes.disconnect();
       if (interactive) {
         renderer.domElement.removeEventListener('pointerdown', down);
@@ -235,7 +326,10 @@ export function mountPreview(
         renderer.domElement.removeEventListener('pointerup', up);
         renderer.domElement.removeEventListener('pointercancel', up);
       }
+      releaseSharedLut(renderer, scene); // V26-99 round 2: the disposed renderer is no longer kept by three's shared LUT
       disposeTree(scene);
+      for (const r of retired) disposeTree(r.root, new Set([ramp]));
+      retired = [];
       ramp.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

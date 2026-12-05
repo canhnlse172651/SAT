@@ -35,21 +35,21 @@ function ellipsoid(
   rot = new Quaternion(),
   seg = 18,
 ): void {
-  b.add(key, unitSphere(seg, Math.max(8, Math.round(seg * 0.7))), new Matrix4().compose(p, rot, r));
+  b.add(key, unitSphere(seg, Math.max(4, Math.round(seg * 0.7))), new Matrix4().compose(p, rot, r));
 }
 
 /** A rounded limb (capsule) of radius r from a to b. */
-function limb(b: Builder, key: string, a: Vector3, c: Vector3, r: number): void {
+function limb(b: Builder, key: string, a: Vector3, c: Vector3, r: number, seg = 10): void {
   const dir = c.clone().sub(a);
   const len = dir.length();
   const rot = new Quaternion().setFromUnitVectors(Y, dir.clone().normalize());
   b.add(
     key,
-    unitCyl(14),
+    unitCyl(seg),
     new Matrix4().compose(a.clone().add(c).multiplyScalar(0.5), rot, new Vector3(r, len, r)),
   );
-  ellipsoid(b, key, a, new Vector3(r, r, r), new Quaternion(), 12);
-  ellipsoid(b, key, c, new Vector3(r, r, r), new Quaternion(), 12);
+  ellipsoid(b, key, a, new Vector3(r, r, r), new Quaternion(), seg);
+  ellipsoid(b, key, c, new Vector3(r, r, r), new Quaternion(), seg);
 }
 
 /** A ring of beads of radius `r` round `centre`, in the plane perpendicular to `axis`. */
@@ -65,7 +65,7 @@ function beads(
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     const p = new Vector3(Math.cos(a) * r, 0, Math.sin(a) * r).applyQuaternion(rot).add(centre);
-    ellipsoid(b, BEAD, p, new Vector3(bead, bead, bead), new Quaternion(), 8);
+    ellipsoid(b, BEAD, p, new Vector3(bead, bead, bead), new Quaternion(), 5);
   }
 }
 
@@ -119,7 +119,7 @@ export function buildBuddha(
         at(out.x * rr, y, out.z * rr),
         new Vector3(0.24, 0.34, 0.1),
         rot,
-        12,
+        10,
       );
       ellipsoid(
         b,
@@ -127,7 +127,7 @@ export function buildBuddha(
         at(out.x * (rr + 0.1), y + 0.24, out.z * (rr + 0.1)),
         new Vector3(0.07, 0.1, 0.05),
         rot,
-        8,
+        6,
       );
     }
   }
@@ -138,7 +138,10 @@ export function buildBuddha(
   // the body is drawn in a slimmer frame (narrower and shallower, same height) — the head and the throne are not
   b.push(x, 0, z, 0, BODY);
   {
-    const sat = (dx: number, dy: number, dz: number) => new Vector3(dx, s + dy, dz);
+    // The statue faces the viewer (+z), so ITS left is the viewer's right (+x): the body below is written with "left" at
+    // −x and mirrored here (x → −x) — the robe covers the statue's left shoulder, the sash runs from its left shoulder to
+    // its right hip, its right hand rests on the left (§7 "Chánh điện" #1, V26-68).
+    const sat = (dx: number, dy: number, dz: number) => new Vector3(-dx, s + dy, dz);
     // the crossed legs under the robe, its hem and the cream inner cloth between the knees
     ellipsoid(b, ROBE, sat(0, 0.32, 0.12), new Vector3(1.38, 0.38, 0.88), new Quaternion(), 24);
     limb(b, ROBE, sat(-1.0, 0.38, 0.32), sat(0.55, 0.42, 0.86), 0.27);
@@ -159,7 +162,7 @@ export function buildBuddha(
     // both soles turned up in front, toes towards the viewer
     for (const side of [-1, 1]) {
       const fx = side * 0.3;
-      const rot = new Quaternion().setFromAxisAngle(Y, -side * 0.35);
+      const rot = new Quaternion().setFromAxisAngle(Y, side * 0.35);
       ellipsoid(b, SKIN, sat(fx, 0.66 - side * 0.04, 0.9), new Vector3(0.17, 0.12, 0.27), rot, 14);
       for (let t = 0; t < 5; t++) {
         const tx = fx + side * (t - 2) * 0.062 - side * 0.04;
@@ -188,13 +191,13 @@ export function buildBuddha(
         const px = -0.6 + t * 1.22;
         const py = 1.86 - t * 1.08;
         const pz = 0.2 + Math.sin(t * Math.PI) * 0.36 + t * 0.18 + push;
-        const rot = new Quaternion().setFromAxisAngle(Z, -0.72);
-        ellipsoid(b, key, sat(px, py, pz), new Vector3(along, wide, thick), rot, 12);
+        const rot = new Quaternion().setFromAxisAngle(Z, 0.72);
+        ellipsoid(b, key, sat(px, py, pz), new Vector3(along, wide, thick), rot, 8);
       }
     };
     band(ROBE, 0.12, 0.2, 0.08, 0.012);
     // its red borders: two continuous cords along both edges
-    const across = new Vector3(Math.sin(0.72), Math.cos(0.72), 0);
+    const across = new Vector3(-Math.sin(0.72), Math.cos(0.72), 0);
     const edgeAt = (t: number, e: number) =>
       sat(
         -0.6 + t * 1.22,
@@ -203,7 +206,7 @@ export function buildBuddha(
       ).addScaledVector(across, e * 0.19);
     for (const e of [-1, 1])
       for (let i = 0; i < 12; i++)
-        limb(b, 'awning', edgeAt(i / 12, e), edgeAt((i + 1) / 12, e), 0.028);
+        limb(b, 'awning', edgeAt(i / 12, e), edgeAt((i + 1) / 12, e), 0.028, 6);
     for (let i = 1; i < 6; i++) {
       const t = i / 6;
       ellipsoid(
@@ -228,8 +231,8 @@ export function buildBuddha(
     ellipsoid(b, SKIN, sat(0.06, 0.84, 0.75), new Vector3(0.3, 0.1, 0.19), new Quaternion(), 14);
     stroke(b, SKIN, sat(0, 0.9, 0.86), 0.1, 0.045, false, Math.PI);
     // bracelets of beads at both wrists
-    beads(b, sat(0.3, 0.81, 0.62), new Vector3(-0.66, -0.18, 0.4), 0.17, 0.035, 11);
-    beads(b, sat(-0.34, 0.81, 0.6), new Vector3(0.64, -0.18, 0.38), 0.19, 0.035, 11);
+    beads(b, sat(0.3, 0.81, 0.62), new Vector3(0.66, -0.18, 0.4), 0.17, 0.035, 11);
+    beads(b, sat(-0.34, 0.81, 0.6), new Vector3(-0.64, -0.18, 0.38), 0.19, 0.035, 11);
 
     // the neck and the bead necklace hanging onto the chest
     b.cyl(SKIN, 0, s + 1.85, 0.02, 0.25, 0.3, 16);
@@ -242,7 +245,7 @@ export function buildBuddha(
         sat(Math.sin(a) * 0.48, 1.98 - front * 0.3, Math.cos(a) * 0.36 + 0.06 + front * 0.12),
         new Vector3(0.05, 0.05, 0.05),
         new Quaternion(),
-        8,
+        6,
       );
     }
   }
@@ -289,7 +292,8 @@ export function buildBuddha(
     face('trim', [side * 0.26, -0.03, 0.71], 0.115, 0.026, false, Math.PI * 0.7); // closed eyes
     face(HAIR, [side * 0.27, 0.13, 0.7], 0.155, 0.032, false, Math.PI * 0.6); // brows
   }
-  face('trim', [0, -0.24, 0.74], 0.1, 0.024, true, Math.PI * 0.7); // the gentle smile
+  // the gentle smile: a soft red-brown line standing out of the gilded face (seen from the camera's height)
+  face('awning', [0, -0.25, 0.77], 0.13, 0.034, true, Math.PI * 0.62);
   part('awning', [0, 0.26, 0.73], [0.045, 0.045, 0.03], 8); // the ūrṇā
 
   // the hair: snail-shell curls over the crown and the back, the hairline well above the brows and over the ears
@@ -297,7 +301,7 @@ export function buildBuddha(
   const curl = (o: Vector3, r: number) => {
     const p = o.clone().multiply(HS).applyQuaternion(qh).add(head);
     const rr = r * HS.y;
-    ellipsoid(b, HAIR, p, new Vector3(rr, rr, rr), new Quaternion(), 8);
+    ellipsoid(b, HAIR, p, new Vector3(rr, rr, rr), new Quaternion(), 6);
     const tip = p.clone().add(
       p
         .clone()
@@ -305,7 +309,7 @@ export function buildBuddha(
         .normalize()
         .multiplyScalar(rr * 0.8),
     );
-    ellipsoid(b, HAIR_TIP, tip, new Vector3(rr * 0.3, rr * 0.3, rr * 0.3), new Quaternion(), 6);
+    ellipsoid(b, HAIR_TIP, tip, new Vector3(rr * 0.3, rr * 0.3, rr * 0.3), new Quaternion(), 4);
   };
   for (let lat = 0; lat < 9; lat++) {
     const phi = (lat / 9) * Math.PI * 0.68; // from the top down
@@ -323,24 +327,26 @@ export function buildBuddha(
       curl(new Vector3(d.x * 0.73, 0.1 + d.y * 0.84, -0.05 + d.z * 0.77), 0.09);
     }
   }
-  // the uṣṇīṣa: a bun of curls and a small knob
-  const bunO = new Vector3(0, 0.96, -0.1);
-  part(HAIR_CORE, [bunO.x, bunO.y, bunO.z], [0.4, 0.36, 0.4], 16);
+  // the uṣṇīṣa: a separate, narrower bun of curls raised on the crown (a visible waist under it) and, on its top, a small
+  // gilded knob that reads against the black curls
+  const bunO = new Vector3(0, 1.1, -0.12);
+  part(HAIR_CORE, [bunO.x, bunO.y - 0.12, bunO.z], [0.3, 0.2, 0.3], 14);
+  part(HAIR_CORE, [bunO.x, bunO.y, bunO.z], [0.36, 0.3, 0.36], 16);
   for (let lat = 0; lat < 4; lat++) {
-    const phi = 0.25 + (lat / 4) * 1.35;
-    const n = Math.round(12 * Math.sin(phi)) + 1;
+    const phi = 0.3 + (lat / 4) * 1.3;
+    const n = Math.round(11 * Math.sin(phi)) + 1;
     for (let i = 0; i < n; i++) {
       const th = (i / n) * Math.PI * 2 + lat * 0.5;
       curl(
         new Vector3(
-          bunO.x + Math.sin(phi) * Math.sin(th) * 0.4,
-          bunO.y + Math.cos(phi) * 0.36,
-          bunO.z + Math.sin(phi) * Math.cos(th) * 0.4,
+          bunO.x + Math.sin(phi) * Math.sin(th) * 0.36,
+          bunO.y + Math.cos(phi) * 0.3,
+          bunO.z + Math.sin(phi) * Math.cos(th) * 0.36,
         ),
-        0.09,
+        0.085,
       );
     }
   }
-  part(HAIR, [0, 1.36, -0.1], [0.13, 0.13, 0.13], 10);
+  part(SKIN, [0, bunO.y + 0.36, bunO.z], [0.14, 0.12, 0.14], 12);
   return { head, top: s + 4.25 };
 }

@@ -1,12 +1,25 @@
 import type { DestinationId, DrawableFigure } from '@sat/shared';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../components';
+import { isChunkLoadError } from '../../lib/chunk-error';
+import { importWithRetry } from '../../lib/load-with-retry';
+import { qaHooksEnabled } from '../../lib/qa-hooks';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
-import type { Anchor, OthersView, VillageHandle, VillageViewState } from './city-scene';
+import { noteRoute, park, take as takeParked } from '../../lib/scene-keeper';
+import type * as CityScene from './city-scene';
+import type {
+  Anchor,
+  OthersView,
+  VillageHandle,
+  VillageOptions,
+  VillageViewState,
+} from './city-scene';
 import { useProgressStore } from '../conversation/progress-store';
 import { useStoryStore } from '../conversation/story-store';
 import { topicBadge } from '../conversation/topic-badge';
 import { DirectionsMenu, GUIDE_MENU_ID } from './DirectionsMenu';
+import { prefetchTown } from './town-prefetch';
+import type { Scene3DFailure } from './Scene3DError';
 import { NAME_SIZE, raiseNames } from './labels';
 import {
   DESTINATIONS,
@@ -21,14 +34,59 @@ import {
 
 /** A press that moved more than this is a drag, never a tap (AC-5.4, AC-5.5, AC-12.3). */
 const TAP_PX = 10;
-/** The touch area of a floating name (NFR-4), larger than the compact pill drawn. */
-const TOUCH_PX = 44;
-/** The whole "Chỉ đường" menu (village.css: 6 px padding, 44 px rows, 2 px bands between them, a 1 px edge) — NFR-10; 022 V26-57: nine rows ≤ 70 % of 640 px. */
-const GUIDE_HEIGHT = DESTINATIONS.length * 44 + (DESTINATIONS.length - 1) * 2 + 2 * 6 + 2;
+/**
+ * The map's own controls a floating name must never sit on (NFR-4): the round map buttons (incl. 023 "Nhiệm vụ"), 020's
+ * round chat icons and its online count. A name over one of them is hidden there, like a name under the bar.
+ */
+const CHROME = '.village-zoom__btn, .city-icons button, .city-online';
+/** The whole "Chỉ đường" menu (village.css: 2 px padding, 44 px rows edge to edge, a 1 px edge) — NFR-10, ≤ 70 % of 640 px. */
+const GUIDE_ROWS = DESTINATIONS.filter((d) => !d.parent).length; // V26-69: the topic rows are folded under "Giao tiếp"
+const GUIDE_HEIGHT = GUIDE_ROWS * 44 + 2 * 2 + 2;
 /** The band under the bar where 023's round "Nhiệm vụ" button stands (48 px + 8 px gap): the menu keeps out of it. */
 const MISSIONS_BAND = 56;
 
 export type MapScene = 'loading' | '3d' | 'still';
+
+/** V26-99 P1-1 (ADR-0014): the key the S26 map is parked under while a screen of the Giải trí visit shows. */
+const MAP_KEY = 's26-map';
+/**
+ * The screens of a Giải trí visit — the ones reached from S26 that come back to it: S26 itself, S27 – S32 (`/giai-tri/…`),
+ * S22 (redirects to S26), S23 / S25 (`/tu-hoc/tro-choi/…`) and S24 (`/tu-hoc/cua-hang`, also its wardrobe tab). Anywhere
+ * else the parked map is freed.
+ */
+const inGiaiTriVisit = (path: string): boolean =>
+  /^\/giai-tri(\/|$)/.test(path) ||
+  /^\/tu-hoc\/tro-choi(\/|$)/.test(path) ||
+  /^\/tu-hoc\/cua-hang(\/|$)/.test(path);
+/**
+ * V26-99 P2: the scene chunk (three and the town) is requested as soon as this module is loaded — in parallel with the
+ * page's first render and its API calls, not after the page has mounted. A failed request is retried on mount
+ * (P3-2: `importWithRetry`).
+ */
+type SceneModule = typeof CityScene;
+let scenePromise: Promise<SceneModule> | null = null;
+function loadScene(): Promise<SceneModule> {
+  scenePromise ??= importWithRetry(() => import('./city-scene')).catch((err: unknown) => {
+    scenePromise = null;
+    throw err;
+  });
+  return scenePromise;
+}
+if (import.meta.env.MODE !== 'test' && typeof window !== 'undefined') {
+  loadScene().catch(() => {});
+  // the town's geometry is built by a worker meanwhile (`town-prefetch.ts`)
+  prefetchTown();
+}
+
+/**
+ * Parks the map for a return. The root layout frees it when the route leaves the visit; a map finished after that
+ * (`late`) checks the current route itself.
+ */
+function keepMap(h: VillageHandle, late = false): void {
+  h.park();
+  park(MAP_KEY, h, { keep: inGiaiTriVisit });
+  if (late && typeof location !== 'undefined') noteRoute(location.pathname);
+}
 
 /**
  * The 3D city of S26 (019 REQ-4, REQ-5, REQ-11 – REQ-13): the lazily loaded scene draws the town and the HV's walking
@@ -36,7 +94,8 @@ export type MapScene = 'loading' | '3d' | 'still';
  * order, are the equivalent list (Tab, arrows, Enter, Space act at once, AC-11.1). A tap on the ground walks the chibi
  * there, a tap on a building or its name walks it to the door and then acts (AC-12.6); drag pans, wheel / pinch / the
  * buttons zoom, "Về nhân vật" centres the chibi, "Chỉ đường" lists the destinations and walks the chibi to the chosen
- * one without acting (REQ-14, REQ-15). `[data-village]` carries the view and the chibi for QA.
+ * one without acting (REQ-14, REQ-15). `[data-village]` carries the view and the chibi for QA — computed only under
+ * automation or `?qa=1` (V26-99, `qaHooksEnabled`): real users never pay for it.
  */
 export function VillageMap({
   playing,
@@ -66,9 +125,10 @@ export function VillageMap({
   halt: number;
   /** "Lịch sử xu" or another dialog (020's invitation) is open: the "Chỉ đường" panel closes (AC-14.6). */
   dialogOpen: boolean;
-  insets: { top: number; bottom: number; left?: number };
-  onSelect: (item: VillageItem, el: HTMLElement | null, via?: 'walk' | 'list' | 'card') => void;
-  onFail: () => void;
+  insets: { top: number; bottom: number; left?: number; mapTop?: number };
+  onSelect: (item: VillageItem, el: HTMLElement | null, via?: 'walk' | 'list') => void;
+  /** The 3D map cannot run (V26-99 P3-2, P3-3: the reason is shown and reported by the error screen). */
+  onFail: (reason: Scene3DFailure) => void;
   onScene: (scene: MapScene) => void;
   /** 020: the scene, once mounted (null when gone) — the online layer draws the other HVs through it. */
   onHandle?: (handle: VillageHandle | null) => void;
@@ -87,9 +147,13 @@ export function VillageMap({
   const best = useProgressStore((st) => st.best);
   const story = useStoryStore((st) => st.progress);
   const reduced = usePrefersReducedMotion();
-  const [slow, setSlow] = useState(false);
-  const [zoom, setZoom] = useState(0.5);
+  // V26-99: the zoom level changes on every frame of a pinch — the map re-renders only when a zoom button becomes enabled
+  // or disabled at an end of the range
+  const [zoomEnds, setZoomEnds] = useState({ max: false, min: false });
+  const zoomEndsRef = useRef(zoomEnds);
   const [ready, setReady] = useState(false);
+  // V26-99 P3-1: the WebGL context was lost and has not come back for 1 s
+  const [restoring, setRestoring] = useState(false);
   const [highlight, setHighlight] = useState<ItemId | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   // V26-49: the 3D icons of the "Chỉ đường" destinations, drawn by the scene after the map shows (AC-14.7, AC-14.8)
@@ -98,7 +162,8 @@ export function VillageMap({
   const [guideAt, setGuideAt] = useState({ right: 12, bottom: 240, maxHeight: 400 });
   const guideButton = useRef<HTMLButtonElement>(null);
   const guideOpenRef = useRef(false);
-  const still = reduced || slow;
+  // V26-99: still only on request (reduced motion) — a slow device keeps the motion at a lower quality instead
+  const still = reduced;
   // swallow: the press closed the "Chỉ đường" panel — it walks to nothing and selects nothing (AC-14.5)
   const gesture = useRef({
     moved: false,
@@ -110,12 +175,16 @@ export function VillageMap({
     swallow: false,
   });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
+  // the last mouse point over the map and the frame that will pick the building under it
+  const hoverAt = useRef<{ p: { x: number; y: number } | null; raf: number }>({ p: null, raf: 0 });
+  useEffect(() => () => cancelAnimationFrame(hoverAt.current.raf), []);
   const live = useRef({
     onSelect,
     busy,
     onFail,
     onScene,
     still,
+    reduced,
     insets,
     focusItem,
     onHandle,
@@ -130,6 +199,7 @@ export function VillageMap({
       onFail,
       onScene,
       still,
+      reduced,
       insets,
       focusItem,
       onHandle,
@@ -141,19 +211,181 @@ export function VillageMap({
 
   // QA state on the root: written without re-rendering
   const qa = useRef({ scene: 'loading' as MapScene, view: null as VillageViewState | null });
+  /** The 3D map has been on the screen once (AC-4.7): only then is the scene reported as drawn. */
+  const drawn = useRef(false);
   const highlightRef = useRef<ItemId | null>(null);
   // the floating names' sizes (measured once, again when the "Đang chơi dở" chip changes) and how far each is raised
-  const sizes = useRef(new Map<ItemId, { w: number; h: number }>());
+  // (h = the whole touch box, ≥ 44 px — village.css; pill = the compact pill drawn in its middle)
+  const sizes = useRef(new Map<ItemId, { w: number; h: number; pill: number }>());
   const lifts = useRef<Record<string, number>>({});
-  const nameSize = (id: ItemId): { w: number; h: number } => {
+  // what each floating name was last given, so a frame writes only what changed
+  const placed = useRef(new Map<ItemId, { transform: string; up: number; under: boolean }>());
+  const nameSize = (id: ItemId): { w: number; h: number; pill: number } => {
     const known = sizes.current.get(id);
     if (known) return known;
     const el = labels.current.get(id);
-    const size = el && el.offsetWidth ? { w: el.offsetWidth, h: el.offsetHeight } : NAME_SIZE;
+    const pill = el?.querySelector<HTMLElement>('.village-label__pill')?.offsetHeight ?? 0;
+    // the exact (fractional) width: the names are raised where they are drawn, to the pixel (AC-4.6)
+    const box = el && el.offsetWidth ? el.getBoundingClientRect() : null;
+    const size = box
+      ? { w: box.width, h: box.height, pill: pill || box.height }
+      : { ...NAME_SIZE, pill: 26 };
     if (el && el.offsetWidth) sizes.current.set(id, size);
     return size;
   };
+  /** The map controls (px, in the map's box) — refreshed by the QA timer, names re-placed when they move. */
+  const chrome = useRef<{
+    key: string;
+    rects: { l: number; t: number; r: number; b: number }[];
+    w: number;
+    h: number;
+  }>({ key: '', rects: [], w: 0, h: 0 });
+  const lastAnchors = useRef<Record<ItemId, Anchor> | null>(null);
+  /**
+   * AC-4.6, NFR-4: place the floating names. Each name is a touch box (≥ 44 px tall) with the compact pill in its middle;
+   * a box that would overlap an earlier one (§7 order) is raised just above it, so neither two names nor two touch areas
+   * ever overlap, and the pill stays right above its building on a thin stem.
+   */
+  const placeNames = (anchors: Record<ItemId, Anchor>) => {
+    lastAnchors.current = anchors;
+    // on whole device pixels (the blurred pills shimmer between pixels while the map is dragged), before raising: the
+    // boxes are raised where they are drawn
+    const dpr = window.devicePixelRatio || 1;
+    const snap = (n: number) => Math.round(n * dpr) / dpr;
+    const boxes = VILLAGE_ITEMS.map((item) => {
+      const a = anchors[item.id];
+      const size = nameSize(item.id);
+      const pad = Math.max(0, (size.h - size.pill) / 2);
+      const y = snap(a.y);
+      return {
+        id: item.id,
+        x: snap(a.x),
+        y: y + pad,
+        w: size.w,
+        h: size.h,
+        pill: size.pill,
+        top: y,
+      };
+    });
+    // the bar's pills are see-through: a name that slides up into the bar's band is hidden there, as the opaque bar
+    // used to cover it (it shows again below the bar; keyboard focus reveals the building); a name over one of the
+    // map's round buttons, or not wholly inside the map (its touch area cut by the window's edge), is hidden the same
+    // way (NFR-4) (the bar's 8 px bottom padding is clear of its pills: a pill may reach into it, its touch box not)
+    const barBottom = live.current.insets.top - 8;
+    const barEdge = live.current.insets.mapTop ?? barBottom;
+    const { rects: controls, w: mapW, h: mapH } = chrome.current;
+    const hiddenAt = (b: (typeof boxes)[number], up: number) => {
+      const bottom = b.y - up;
+      const l = b.x - b.w / 2;
+      const r = b.x + b.w / 2;
+      const t = bottom - b.h;
+      return (
+        b.top - up - b.pill < barBottom ||
+        t < barEdge ||
+        (mapW > 0 && (l < 0 || r > mapW || bottom > mapH)) ||
+        controls.some((c) => l < c.r && c.l < r && t < c.b && c.t < bottom)
+      );
+    };
+    // AC-4.6: raise in the §7 order; a name hidden where it stands does not push the others up (it is not seen)
+    const first = raiseNames(boxes);
+    const hidden = new Set(boxes.filter((b) => hiddenAt(b, first[b.id] ?? 0)).map((b) => b.id));
+    const lift = { ...first, ...raiseNames(boxes.filter((b) => !hidden.has(b.id))) };
+    for (const b of boxes) if (!hidden.has(b.id) && hiddenAt(b, lift[b.id] ?? 0)) hidden.add(b.id);
+    lifts.current = lift;
+    // only what changed: this runs on every frame of a drag
+    for (const b of boxes) {
+      const id = b.id;
+      const label = labels.current.get(id);
+      if (!label) continue;
+      const up = lift[id] ?? 0;
+      const transform = `translate(${b.x}px, ${b.y - up}px) translate(-50%, -100%)`;
+      const under = hidden.has(id);
+      const was = placed.current.get(id);
+      if (was?.transform !== transform) label.style.transform = transform;
+      if (was?.up !== up) {
+        label.style.setProperty('--lift', `${up}px`);
+        label.style.zIndex = String(1000 - up);
+        label.toggleAttribute('data-raised', up > 0);
+      }
+      if (was?.under !== under) label.toggleAttribute('data-under-bar', under);
+      placed.current.set(id, { transform, up, under });
+    }
+  };
+  /** A name changed size: measure every name again and re-place them (AC-4.6). */
+  const remeasureNames = () => {
+    sizes.current.clear();
+    if (lastAnchors.current) placeNames(lastAnchors.current);
+  };
+  const refreshChrome = () => {
+    const map = root.current;
+    const page = map?.closest('.village') ?? map?.parentElement;
+    if (!map || !page) return;
+    const box = map.getBoundingClientRect();
+    const rects = [...page.querySelectorAll<HTMLElement>(CHROME)]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0)
+      .map((r) => ({
+        l: Math.floor(r.left - box.left),
+        t: Math.floor(r.top - box.top),
+        r: Math.ceil(r.right - box.left),
+        b: Math.ceil(r.bottom - box.top),
+      }));
+    const w = map.clientWidth;
+    const h = map.clientHeight;
+    const key = JSON.stringify([w, h, rects]);
+    if (key === chrome.current.key) return;
+    chrome.current = { key, rects, w, h };
+    if (lastAnchors.current) placeNames(lastAnchors.current);
+  };
+  /**
+   * V26-99: `refreshChrome` reads the layout, so it runs only when the controls can have moved — once per frame at most,
+   * after a size change of the map or of a control, a control added / removed / shown / hidden, or a transition. Returns
+   * the cleanup.
+   */
+  const watchChrome = (): (() => void) => {
+    const map = root.current;
+    const page = map?.closest('.village') ?? map?.parentElement;
+    if (!map || !page) return () => {};
+    let frame = 0;
+    const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => soon());
+    const watchSizes = () => {
+      if (!sized) return;
+      sized.disconnect();
+      sized.observe(map);
+      for (const el of page.querySelectorAll<HTMLElement>(CHROME)) sized.observe(el);
+    };
+    function soon() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        refreshChrome();
+      });
+    }
+    const changes = new MutationObserver(() => {
+      watchSizes();
+      soon();
+    });
+    changes.observe(page, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'hidden', 'aria-expanded', 'data-open'],
+    });
+    page.addEventListener('transitionend', soon);
+    window.addEventListener('resize', soon);
+    watchSizes();
+    soon();
+    return () => {
+      cancelAnimationFrame(frame);
+      changes.disconnect();
+      sized?.disconnect();
+      page.removeEventListener('transitionend', soon);
+      window.removeEventListener('resize', soon);
+    };
+  };
+  const qaOn = qaHooksEnabled();
   const writeQa = () => {
+    if (!qaOn) return;
     const h = handle.current;
     const city = h?.qa();
     root.current?.setAttribute(
@@ -181,82 +413,114 @@ export function VillageMap({
     const el = host.current;
     if (!el) return;
     let gone = false;
-    import('./city-scene')
-      .then((m) => {
-        if (gone) return;
-        try {
-          handle.current = m.mountVillage(el, {
-            items: VILLAGE_ITEMS,
-            moving: !live.current.still,
-            insets: () => live.current.insets,
-            start: live.current.focusItem,
-            onView: (anchors: Record<ItemId, Anchor>, v: VillageViewState) => {
-              // AC-4.6: a name that would overlap an earlier one (§7 order) is raised, joined by a stem
-              // the compact names keep a 44 px touch area (village.css ::before): raise by that area so two never overlap
-              const lift = raiseNames(
-                VILLAGE_ITEMS.map((item) => {
-                  const a = anchors[item.id];
-                  const size = nameSize(item.id);
-                  const pad = Math.max(0, (TOUCH_PX - size.h) / 2);
-                  return { id: item.id, x: a.x, y: a.y + pad, w: size.w, h: size.h + 2 * pad };
-                }),
-              );
-              lifts.current = lift;
-              // the bar's pills are see-through: a name that slides up into the bar's band is hidden there, as the
-              // opaque bar used to cover it (it shows again below the bar; keyboard focus reveals the building)
-              // (the bar's 8 px bottom padding is clear of its pills: a name may reach into it)
-              const barBottom = live.current.insets.top - 8;
-              for (const [id, a] of Object.entries(anchors) as [ItemId, Anchor][]) {
-                const label = labels.current.get(id);
-                if (!label) continue;
-                const up = lift[id] ?? 0;
-                label.style.transform = `translate(${a.x}px, ${a.y - up}px) translate(-50%, -100%)`;
-                label.style.setProperty('--lift', `${up}px`);
-                label.style.zIndex = String(1000 - up);
-                label.toggleAttribute('data-raised', up > 0);
-                label.toggleAttribute('data-under-bar', a.y - up - nameSize(id).h < barBottom);
-              }
-              qa.current.view = v;
-              writeQa();
-              setZoom(v.zoom);
-            },
-            onArrive: (id) => {
-              const item = VILLAGE_ITEMS.find((i) => i.id === id);
-              if (item) select(item);
-            },
-            onStall: () => setSlow(true),
-            onError: () => live.current.onFail(),
-            onWalk: (to) => live.current.onWalk?.(to),
-            onOthers: (view) => live.current.onOthers?.(view),
-            onIcons: (drawn) => setIcons(drawn),
-          });
-          live.current.onHandle?.(handle.current);
-        } catch (err) {
-          // the 2D page takes over (AC-11.3); the cause stays in the console for diagnosis
-          console.error('S26: the 3D map could not be built', err);
-          live.current.onFail();
-          return;
+    const sceneOptions = (): VillageOptions => ({
+      items: VILLAGE_ITEMS,
+      moving: !live.current.still,
+      walk: !live.current.reduced,
+      insets: () => live.current.insets,
+      start: live.current.focusItem,
+      onView: (anchors: Record<ItemId, Anchor>, v: VillageViewState) => {
+        placeNames(anchors);
+        const ends = { max: v.zoom >= 0.995, min: v.zoom <= 0.005 };
+        if (ends.max !== zoomEndsRef.current.max || ends.min !== zoomEndsRef.current.min) {
+          zoomEndsRef.current = ends;
+          setZoomEnds(ends);
         }
-        setReady(true);
+        if (qaOn) {
+          qa.current.view = v;
+          // while a drag goes on, the QA state is written by the timer and at the end of the drag
+          if (!pointers.current.size || !gesture.current.moved) writeQa();
+        }
+      },
+      onArrive: (id) => {
+        // the QA hook shows the chibi turned to the door before the loading screen covers the map
+        writeQa();
+        const item = VILLAGE_ITEMS.find((i) => i.id === id);
+        if (item) select(item);
+      },
+      onError: (reason) => live.current.onFail(reason),
+      onRestoring: (slow) => {
+        if (!gone) setRestoring(slow);
+      },
+      onWalk: (to) => live.current.onWalk?.(to),
+      onOthers: (view) => live.current.onOthers?.(view),
+      onIcons: (drawn) => setIcons(drawn),
+      // AC-4.7: the map counts as drawn (and the loading screen closes) after its first frame is on the screen
+      onDrawn: () => {
+        drawn.current = true;
         qa.current.scene = live.current.still ? 'still' : '3d';
         writeQa();
         live.current.onScene(qa.current.scene);
-      })
-      .catch(() => {
-        if (!gone) live.current.onFail();
-      });
+      },
+    });
+    const adopt = (h: VillageHandle) => {
+      handle.current = h;
+      live.current.onHandle?.(h);
+      setReady(true);
+    };
+    // V26-99 P1-1 (ADR-0014): back from a screen of the Giải trí visit — the map kept meanwhile is shown again at once
+    const kept = takeParked<VillageHandle>(MAP_KEY);
+    if (kept && !kept.lost()) {
+      kept.attach(el, sceneOptions());
+      adopt(kept);
+    } else {
+      kept?.dispose();
+      // V26-99 P3-2: the scene chunk (with three) is retried on a weak network; a stale chunk after a release reloads once
+      loadScene()
+        .then(async (m) => {
+          if (gone) return;
+          let built: VillageHandle | null;
+          try {
+            // V26-99 P1-2: built in slices; null when the page went meanwhile (nothing left behind)
+            built = await m.buildVillage(el, sceneOptions(), () => gone);
+          } catch (err) {
+            // the page shows the 3D error screen (V26-96); the cause stays in the console for diagnosis
+            console.error('S26: the 3D map could not be built', err);
+            if (!gone) live.current.onFail('init');
+            return;
+          }
+          if (!built) return;
+          if (gone) {
+            // finished just as the HV left for a screen of the visit: kept for the return like any map
+            keepMap(built, true);
+            return;
+          }
+          adopt(built);
+        })
+        .catch((err: unknown) => {
+          // a chunk that still failed after the retries, or a bug while the module loaded
+          if (!gone) live.current.onFail(isChunkLoadError(err) ? 'chunk' : 'init');
+        });
+    }
     const sizes = new ResizeObserver(() => handle.current?.resize());
     sizes.observe(el);
-    const timer = window.setInterval(writeQa, 150);
+    // the names re-placed when their size changes (fonts, the "{k}/{n}" of 022, the "Đang chơi dở" chip — AC-4.6)
+    const nameSizes = new ResizeObserver(remeasureNames);
+    for (const label of labels.current.values()) nameSizes.observe(label);
+    // the map's controls (names keep off them, NFR-4) are measured when they can have moved: the map resized, a control
+    // appeared / went (020's chat icons, 023's button, the online count), a panel opened, a transition ended (V26-99)
+    const chromeWatch = watchChrome();
+    // QA only (V26-99): the state for the QA scripts, written 6 × a second
+    const timer = qaOn
+      ? window.setInterval(() => {
+          refreshChrome();
+          writeQa();
+        }, 150)
+      : 0;
     return () => {
       gone = true;
       sizes.disconnect();
-      window.clearInterval(timer);
+      nameSizes.disconnect();
+      chromeWatch();
+      if (timer) window.clearInterval(timer);
       live.current.onHandle?.(null);
-      handle.current?.dispose();
+      const h = handle.current;
       handle.current = null;
+      // V26-99 P1-1: parked, not disposed — the root layout frees it once the route leaves the visit
+      if (h) keepMap(h);
     };
-    // mounted once; motion, figure and highlight are switched below
+    // mounted once; motion, figure and highlight are switched below (the name placement it calls reads refs only)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // the "Đang chơi dở" chip changes the size of a name: measure again and re-place the names (AC-4.4, AC-4.6)
@@ -266,8 +530,12 @@ export function VillageMap({
   }, [playing, ready]);
 
   useEffect(() => {
+    handle.current?.setWalk(!reduced);
+  }, [reduced, ready]);
+
+  useEffect(() => {
     handle.current?.setMoving(!still);
-    if (!handle.current) return;
+    if (!handle.current || !drawn.current) return;
     qa.current.scene = still ? 'still' : '3d';
     live.current.onScene(qa.current.scene);
   }, [still, ready]);
@@ -284,7 +552,12 @@ export function VillageMap({
   // the page's bar can wrap (narrow phones), a 020 panel can dock: measure the zoom range again (the level is kept)
   useEffect(() => {
     handle.current?.resize();
-  }, [insets.top, insets.bottom, insets.left]);
+    // V26-99: the controls are read in the next frame — reading them here forced the page's first full layout into its
+    // mount task (~250 ms on mid)
+    const frame = requestAnimationFrame(refreshChrome);
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [insets.top, insets.bottom, insets.left, insets.mapTop]);
 
   // AC-12.9: "Lịch sử xu" stops a walk to a building and forgets its action (other walks go on)
   useEffect(() => {
@@ -416,11 +689,19 @@ export function VillageMap({
     const p = point(e);
     const g = gesture.current;
     if (!pointers.current.has(e.pointerId)) {
-      // a mouse moving over the map: highlight the building under it (AC-4.5)
+      // a mouse moving over the map: highlight the building under it (AC-4.5) — one pick per frame at most
       if (e.pointerType === 'mouse' && handle.current) {
         const target = e.target as HTMLElement;
-        if (!target.closest('.village-label') && !onControls(target))
-          setHighlight(handle.current.pick(p.x, p.y));
+        if (target.closest('.village-label') || onControls(target)) return;
+        hoverAt.current.p = p;
+        if (!hoverAt.current.raf)
+          hoverAt.current.raf = requestAnimationFrame(() => {
+            hoverAt.current.raf = 0;
+            const at = hoverAt.current.p;
+            // a press started meanwhile: the drag owns the pointer
+            if (at && handle.current && !pointers.current.size)
+              setHighlight(handle.current.pick(at.x, at.y));
+          });
       }
       return;
     }
@@ -497,10 +778,18 @@ export function VillageMap({
       onPointerUp={onPointerUp}
       onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
       onPointerLeave={(e) => {
-        if (e.pointerType === 'mouse' && !pointers.current.size) setHighlight(null);
+        if (e.pointerType !== 'mouse' || pointers.current.size) return;
+        cancelAnimationFrame(hoverAt.current.raf);
+        hoverAt.current.raf = 0;
+        setHighlight(null);
       }}
     >
       <div ref={host} className="village-map__canvas" aria-hidden="true" />
+      {restoring && (
+        <p className="village-soon village-soon--restore" role="status">
+          {VILLAGE_TEXT.restoring}
+        </p>
+      )}
       <ul
         className={ready ? 'village-labels' : 'village-labels village-labels--waiting'}
         aria-label={VILLAGE_TEXT.listLabel}
@@ -526,7 +815,10 @@ export function VillageMap({
                 if (live.current.busy) return;
                 // a press that ended a drag or closed "Chỉ đường" is not a click; a key press never is either
                 if (e.detail !== 0 && (gesture.current.moved || gesture.current.swallow)) return;
-                if (e.detail === 0 || !handle.current) {
+                if (item.kind === 'civic') {
+                  // V26-69: scenery — a click, a tap or a key walks to its door (nothing opens there)
+                  handle.current?.guideToItem(item.id);
+                } else if (e.detail === 0 || !handle.current) {
                   // keyboard (Enter / Space): the list acts at once, the walk stops (AC-11.1, AC-12.9)
                   handle.current?.stop();
                   select(item, 'list');
@@ -544,15 +836,19 @@ export function VillageMap({
                 if (e.pointerType === 'mouse') setHighlight(item.id);
               }}
             >
-              {item.kind === 'soon' && <Icon name="lock" size={12} />}
-              <span className="village-label__name">{item.name}</span>
-              {item.id === 'quiz' && playing && (
-                <span className="village-label__chip">{VILLAGE_TEXT.playing}</span>
-              )}
-              {item.topic && (
-                <span className="village-label__count">{topicBadge(item.topic, best, story)}</span>
-              )}
-              <span className="village-label__stem" aria-hidden="true" />
+              <span className="village-label__pill">
+                {item.kind === 'soon' && <Icon name="lock" size={12} />}
+                <span className="village-label__name">{item.name}</span>
+                {item.id === 'quiz' && playing && (
+                  <span className="village-label__chip">{VILLAGE_TEXT.playing}</span>
+                )}
+                {item.topic && (
+                  <span className="village-label__count">
+                    {topicBadge(item.topic, best, story)}
+                  </span>
+                )}
+                <span className="village-label__stem" aria-hidden="true" />
+              </span>
             </button>
           </li>
         ))}
@@ -580,7 +876,7 @@ export function VillageMap({
           className="village-zoom__btn"
           aria-label={VILLAGE_TEXT.zoomIn}
           title={VILLAGE_TEXT.zoomIn}
-          disabled={!ready || zoom >= 0.995}
+          disabled={!ready || zoomEnds.max}
           onClick={() => handle.current?.zoomBy(1.4)}
         >
           <Icon name="plus" size={20} />
@@ -590,7 +886,7 @@ export function VillageMap({
           className="village-zoom__btn"
           aria-label={VILLAGE_TEXT.zoomOut}
           title={VILLAGE_TEXT.zoomOut}
-          disabled={!ready || zoom <= 0.005}
+          disabled={!ready || zoomEnds.min}
           onClick={() => handle.current?.zoomBy(1 / 1.4)}
         >
           <span aria-hidden="true" className="village-zoom__minus" />

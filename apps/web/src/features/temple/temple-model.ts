@@ -12,8 +12,15 @@
  * Everything is procedural (NFR-1: no model files). Local frame of every builder: centred on x = 0, front (the face the
  * visitor walks up to) towards +z, ground at y = 0.
  */
-import { BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vector3 } from 'three';
-import { type Builder, tex, unitBox, unitCyl, unitSphere } from '../village/city-art';
+import {
+  BufferGeometry,
+  CylinderGeometry,
+  Float32BufferAttribute,
+  Matrix4,
+  Quaternion,
+  Vector3,
+} from 'three';
+import { type Builder, template, tex, unitBox, unitCyl, unitSphere } from '../village/city-art';
 
 const X = new Vector3(1, 0, 0);
 const Y = new Vector3(0, 1, 0);
@@ -226,7 +233,7 @@ export function curvedRoof(
 }
 
 /** The ridge along x at height `y` with an ornament at each end (鸱吻: a curled hook) and a pearl in the middle. */
-function ridge(
+export function ridge(
   b: Builder,
   x: number,
   y: number,
@@ -255,7 +262,7 @@ function ridge(
 }
 
 /** A red gable triangle with a gold relief on each end of a hip-and-gable roof. */
-function gables(
+export function gables(
   b: Builder,
   x: number,
   z: number,
@@ -276,7 +283,9 @@ function gables(
         // apex up: the 3-sided cylinder's vertex at +z turned to +x (Y), then its axis laid along x (Z); the scale's z
         // is the triangle's height (1.5 × from apex to base), its x the half base / 0.866, its y the thickness
         new Vector3(gx, baseY + h / 3, z),
-        new Quaternion().setFromAxisAngle(Z, Math.PI / 2).multiply(tmpQ.setFromAxisAngle(Y, Math.PI / 2)),
+        new Quaternion()
+          .setFromAxisAngle(Z, Math.PI / 2)
+          .multiply(tmpQ.setFromAxisAngle(Y, Math.PI / 2)),
         new Vector3((halfDepth * 0.95) / 0.866, 0.04, h / 1.5),
       ),
     );
@@ -464,11 +473,50 @@ export interface HallInfo {
   plaque: { y: number; z: number; w: number; h: number };
 }
 
+/**
+ * How the hall is drawn for a far, steep view. The defaults are S32's hall (a deep porch: walls 1.7 u behind the columns'
+ * line, a wide lower eave); the city map (S26, a fixed 55° view from a corner) passes `MAP_HALL` so its facade — the
+ * brick walls, round windows and the round door — is not hidden under the porch beam and the lower eave.
+ */
+export interface HallOptions {
+  /** How far (u) the front wall stands behind the footprint's front edge z = d / 2 (S32: 1.7, the deep porch). */
+  wallBack?: number;
+  /** x (u) of the front columns right of the middle (mirrored); S32: 8 evenly spaced from −12 u to 12 u. */
+  columns?: number[];
+  /** x (u) of the round windows right of the door (mirrored); S32: 5.6 and 9.4. */
+  windows?: number[];
+  /** Depth (u) of the porch beam over the columns (its brackets are 1.4 × as deep); S32: 0.5. */
+  beam?: number;
+  /** How far (u) the lower roof reaches beyond the footprint on every side; S32: 1.9. */
+  eave?: number;
+  /** Factor on how far the corners of both roofs sweep up; S32: 1. */
+  sweep?: number;
+}
+
+/**
+ * The city map's hall (024 AC-2.1, TC-008 / TC-110): the same parts, colours and heights as S32's, with the porch
+ * folded against the walls — the 8 front columns stand engaged in the wall between the door and the windows (the windows
+ * moved in to the bays between them), a thin beam — and a lower eave reaching 0.5 u beyond the footprint with stronger
+ * upturned corners, so the whole facade shows from the map's 55° corner view.
+ */
+export const MAP_HALL: HallOptions = {
+  wallBack: 0.6,
+  columns: [2.4, 5.5, 8.6, 12],
+  windows: [3.95, 7.05],
+  beam: 0.3,
+  eave: 0.5,
+  sweep: 1.5,
+};
+
 /** The hall's plaque (above the round door) and how far its podium and stairs reach in front of z = d / 2. */
-export function hallLayout(w: number, d: number): Pick<HallInfo, 'plaque' | 'front'> {
+export function hallLayout(
+  w: number,
+  d: number,
+  opts: HallOptions = {},
+): Pick<HallInfo, 'plaque' | 'front'> {
   const u = w / 26;
   const beamY = 1.4 * u + 4.6 * u;
-  const wz = d / 2 - 1.7 * u;
+  const wz = d / 2 - (opts.wallBack ?? 1.7) * u;
   return {
     plaque: { y: beamY - 0.62 * u, z: wz + 0.18 * u, w: 4.4 * u, h: 1.0 * u },
     front: 1.4 * u + 7 * 0.34 * u,
@@ -480,7 +528,7 @@ export function hallLayout(w: number, d: number): Pick<HallInfo, 'plaque' | 'fro
  * stair, railing, columns, brick walls with round windows and the round door, two roofs. The podium's lower tier reaches
  * `front` beyond z = d / 2 (plus the stairs).
  */
-export function mainHall(b: Builder, w: number, d: number): HallInfo {
+export function mainHall(b: Builder, w: number, d: number, opts: HallOptions = {}): HallInfo {
   const u = w / 26;
   const t1 = 0.7 * u;
   const t2 = 1.4 * u;
@@ -575,10 +623,10 @@ export function mainHall(b: Builder, w: number, d: number): HallInfo {
   rail(gap1, rx, rz, rz);
   rail(-rx, -rx, rz, -d / 2 - 0.4 * u);
   rail(rx, rx, rz, -d / 2 - 0.4 * u);
-  // the walls of grey brick, set back behind the porch columns
+  // the walls of grey brick, set back behind the porch columns (the map: right behind them); the back wall stays put
   const wallH = 4.6 * u;
-  const wz = d / 2 - 1.7 * u; // front wall
-  const wallD = d - 2.4 * u;
+  const wz = d / 2 - (opts.wallBack ?? 1.7) * u; // front wall
+  const wallD = d - (opts.wallBack === undefined ? 2.4 : opts.wallBack + 0.7) * u;
   b.box(TEMPLE_KEYS.brick, 0, t2 + wallH / 2, wz - wallD / 2, w - 1.6 * u, wallH, wallD, 0, 0.9);
   b.box('stone', 0, t2 + 0.25 * u, wz - wallD / 2, w - 1.5 * u, 0.5 * u, wallD + 0.1 * u);
   // the round red door with gold studs and a gold rim
@@ -606,7 +654,8 @@ export function mainHall(b: Builder, w: number, d: number): HallInfo {
     }
   for (const s of [-1, 1]) b.sphere('gold', s * 0.3 * u, doorY, wz + 0.14 * u, 0.13 * u);
   // round windows with a lattice, two on each side of the door
-  for (const wx of [-9.4, -5.6, 5.6, 9.4]) {
+  const windows = opts.windows ? opts.windows.flatMap((x) => [-x, x]) : [-9.4, -5.6, 5.6, 9.4];
+  for (const wx of windows) {
     const x = wx * u;
     const y = t2 + 2.5 * u;
     const r = 1.05 * u;
@@ -634,8 +683,10 @@ export function mainHall(b: Builder, w: number, d: number): HallInfo {
   // the porch: red columns on stone bases, a painted beam with brackets above them
   const colZ = d / 2 - 0.35 * u;
   const cols = 8;
-  for (let i = 0; i < cols; i++) {
-    const x = -w / 2 + 1.0 * u + (i * (w - 2.0 * u)) / (cols - 1);
+  const colXs = opts.columns
+    ? opts.columns.flatMap((x) => [-x * u, x * u])
+    : Array.from({ length: cols }, (_, i) => -w / 2 + 1.0 * u + (i * (w - 2.0 * u)) / (cols - 1));
+  for (const x of colXs) {
     b.cyl('stone', x, t2, colZ, 0.42 * u, 0.22 * u, 12);
     b.cyl('brand', x, t2 + 0.22 * u, colZ, 0.3 * u, wallH - 0.22 * u, 14);
   }
@@ -646,14 +697,16 @@ export function mainHall(b: Builder, w: number, d: number): HallInfo {
       b.cyl('brand', x, t2 + 0.22 * u, z, 0.3 * u, wallH - 0.22 * u, 14);
     }
   const beamY = t2 + wallH;
-  b.box('brand', 0, beamY + 0.25 * u, colZ, w - 1.4 * u, 0.5 * u, 0.5 * u);
-  b.box('primary', 0, beamY + 0.25 * u, colZ + 0.26 * u, w - 2.2 * u, 0.3 * u, 0.02 * u);
+  const beamD = (opts.beam ?? 0.5) * u;
+  const beamF = opts.beam === undefined ? 0 : beamD / 2 - 0.25 * u; // the beam's front face moved by (map: thinner)
+  b.box('brand', 0, beamY + 0.25 * u, colZ, w - 1.4 * u, 0.5 * u, beamD);
+  b.box('primary', 0, beamY + 0.25 * u, colZ + 0.26 * u + beamF, w - 2.2 * u, 0.3 * u, 0.02 * u);
   for (let i = 0; i < 14; i++)
     b.box(
       i % 2 ? 'pine' : 'gold',
       -w / 2 + 1.6 * u + i * ((w - 3.2 * u) / 13),
       beamY + 0.25 * u,
-      colZ + 0.28 * u,
+      colZ + 0.28 * u + beamF,
       0.5 * u,
       0.22 * u,
       0.02 * u,
@@ -667,28 +720,52 @@ export function mainHall(b: Builder, w: number, d: number): HallInfo {
       colZ,
       0.34 * u,
       0.32 * u,
-      0.7 * u,
+      opts.beam === undefined ? 0.7 * u : beamD * 1.4,
     );
-  const { plaque } = hallLayout(w, d);
+  const { plaque } = hallLayout(w, d, opts);
   b.box('gold', 0, plaque.y, wz + 0.08 * u, plaque.w + 0.3 * u, plaque.h + 0.3 * u, 0.16 * u);
   // the lower roof (a skirt round the hall) and the upper storey
+  const sweep = opts.sweep ?? 1;
   const lowY = beamY + 0.82 * u;
   const lowW = w + 3.8 * u;
   const lowD = d + 3.8 * u;
   const cap = 0.52;
-  curvedRoof(
-    b,
-    TEMPLE_KEYS.tiles,
-    0,
-    lowY,
-    0,
-    { w: lowW, d: lowD, rise: 2.7 * u, lift: 1.2 * u, cap, exp: 1.4 },
-    'post',
-  );
   const capH = lowY + 2.7 * u * cap ** 1.4;
   const inset = (cap * lowD) / 2;
   const upW = lowW - 2 * inset;
   const upD = lowD - 2 * inset;
+  if (opts.eave === undefined)
+    curvedRoof(
+      b,
+      TEMPLE_KEYS.tiles,
+      0,
+      lowY,
+      0,
+      { w: lowW, d: lowD, rise: 2.7 * u, lift: 1.2 * u * sweep, cap, exp: 1.4 },
+      'post',
+    );
+  else {
+    // a narrower skirt that still meets the upper storey at the same height (steeper, the same tiles and eave edge)
+    const nw = w + 2 * opts.eave * u;
+    const nd = d + 2 * opts.eave * u;
+    const nCap = 1 - upD / nd;
+    curvedRoof(
+      b,
+      TEMPLE_KEYS.tiles,
+      0,
+      lowY,
+      0,
+      {
+        w: nw,
+        d: nd,
+        rise: (capH - lowY) / nCap ** 1.4,
+        lift: 1.2 * u * sweep,
+        cap: nCap,
+        exp: 1.4,
+      },
+      'post',
+    );
+  }
   const upH = 1.7 * u;
   b.box('brand', 0, capH + upH / 2 - 0.1 * u, 0, upW - 0.4 * u, upH + 0.2 * u, upD - 0.4 * u);
   // the upper storey's lattice panels and posts
@@ -725,7 +802,14 @@ export function mainHall(b: Builder, w: number, d: number): HallInfo {
     0,
     upY,
     0,
-    { w: upW + 3.0 * u, d: upD + 3.0 * u, rise: 3.6 * u, lift: 1.5 * u, gable: 0.42, exp: 1.45 },
+    {
+      w: upW + 3.0 * u,
+      d: upD + 3.0 * u,
+      rise: 3.6 * u,
+      lift: 1.5 * u * sweep,
+      gable: 0.42,
+      exp: 1.45,
+    },
     'post',
   );
   gables(b, 0, 0, upper.ridgeHalf, upper.gableY, upper.top, ((upD + 3.0 * u) / 2) * (1 - 0.42));
@@ -740,9 +824,15 @@ export function mainHall(b: Builder, w: number, d: number): HallInfo {
  * leaves; `h` = the tallest culm. Drawn around (0, 0, 0) — the caller makes it a part (it sways as a whole).
  */
 export function bambooGrove(b: Builder, rng: () => number, r: number, h: number, count = 10): void {
+  // V26-99 P2-2: a few centimetres across at every camera distance — 6-sided open culms and node rings, and flat, pointed
+  // leaves (the upper half of a diamond: the cameras look down on them) look the same at a fifth of the triangles
+  const culm = bambooCulm();
+  const node = culm;
+  const leaf = bambooLeaf();
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + rng() * 0.6;
-    const d = r * (0.25 + rng() * 0.7);
+    // V26-73: every culm stands on the soil mound (radius 0.7 r), its foot at most 0.6 r from the centre
+    const d = r * (0.1 + rng() * 0.5);
     const x = Math.cos(a) * d;
     const z = Math.sin(a) * d;
     const ch = h * (0.55 + rng() * 0.45);
@@ -755,7 +845,7 @@ export function bambooGrove(b: Builder, rng: () => number, r: number, h: number,
       const c = dir.clone().multiplyScalar((ch * (k + 0.5)) / segs);
       b.add(
         k % 2 ? 'leaf2' : 'leaf',
-        unitCyl(7),
+        culm,
         new Matrix4().compose(
           new Vector3(x + c.x, c.y, z + c.z),
           rot,
@@ -765,7 +855,7 @@ export function bambooGrove(b: Builder, rng: () => number, r: number, h: number,
       const n = dir.clone().multiplyScalar((ch * (k + 1)) / segs);
       b.add(
         'hedge',
-        unitCyl(7),
+        node,
         new Matrix4().compose(
           new Vector3(x + n.x, n.y, z + n.z),
           rot,
@@ -793,7 +883,7 @@ export function bambooGrove(b: Builder, rng: () => number, r: number, h: number,
         const off = new Vector3(len * 0.5, 0, 0).applyQuaternion(q);
         b.add(
           l % 3 === 0 ? 'leaf2' : l % 3 === 1 ? 'leaf' : 'hedge',
-          unitSphere(6, 4),
+          leaf,
           new Matrix4().compose(
             new Vector3(tx + off.x, c.y + off.y, tz + off.z),
             q,
@@ -806,6 +896,29 @@ export function bambooGrove(b: Builder, rng: () => number, r: number, h: number,
   // the clump's foot: a low mound of soil
   b.cyl('trunk', 0, 0, 0, r * 0.7, h * 0.008, 14);
 }
+
+/** A bamboo culm segment: an open 6-sided tube (unit radius and height, centred). */
+const bambooCulm = () => template('bamboo-culm', () => new CylinderGeometry(1, 1, 1, 6, 1, true));
+/**
+ * A bamboo leaf: the upper half of a diamond pointed at both ends (unit half-axes, flattened by the caller's scale) — 4
+ * faces; the cameras of S26 and S32 always look down on the leaves.
+ */
+const bambooLeaf = () =>
+  template('bamboo-leaf', () => {
+    const px = [1, 0, 0];
+    const nx = [-1, 0, 0];
+    const pz = [0, 0, 1];
+    const nz = [0, 0, -1];
+    const top = [0, 1, 0];
+    const g = new BufferGeometry();
+    g.setAttribute(
+      'position',
+      new Float32BufferAttribute([px, top, pz, pz, top, nx, nx, top, nz, nz, top, px].flat(), 3),
+    );
+    g.setAttribute('uv', new Float32BufferAttribute(new Array(24).fill(0), 2));
+    g.computeVertexNormals();
+    return g;
+  });
 
 /** The bronze censer (香炉): three legs, a round belly, a gold rim, a lid, two handles, incense sticks; height ≈ 1.5s. */
 export function censer(b: Builder, x: number, z: number, s: number): void {

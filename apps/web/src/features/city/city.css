@@ -43,8 +43,6 @@
 .village-bar .city-online {
   border: 1px solid var(--chat-rim);
   background: var(--chat-panel);
-  -webkit-backdrop-filter: blur(var(--chat-blur));
-  backdrop-filter: blur(var(--chat-blur));
   color: var(--chat-ink);
   box-shadow: var(--shadow-raise);
 }
@@ -60,8 +58,6 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .village-bar .city-online {
     background: var(--chat-panel-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
@@ -80,7 +76,6 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  will-change: transform;
 }
 .city-tag__name {
   display: inline-flex;
@@ -260,7 +255,8 @@
 
 /* ---------- V26-51 (REQ-12, REQ-13): the chat panel like the owner's picture ----------
    One panel with a tab bar ("Kênh chung" | "Trò chuyện với {Tên}"), round "Tùy chọn" and "Thu gọn"; a dark smoky olive
-   surface — 70 % with a light blur over the 3D map so the map stays recognisable (V26-52), 97 % without blur in 2D and under the accessibility settings; others'
+   surface — 70 % over the 3D map so the map stays recognisable (V26-52; V26-99: a pre-tinted fill, no backdrop blur
+   over the live canvas), 97 % under the accessibility settings; others'
    messages on the left (letter avatar, "{Họ tên} · {giờ}" above a grey bubble), own messages on the right in a bright
    green bubble; a dark pill input and a round green "Gửi". Text is --chat-ink / --chat-ink-2 (≥ 4.5:1), the input and the
    round buttons have a --chat-edge (≥ 3:1) — tokens tested in tokens.test.ts. */
@@ -280,10 +276,8 @@
   box-shadow: var(--shadow-pop);
   overflow: hidden;
 }
-.city-layer[data-mode='3d'] :is(.city-panel, .city-menu) {
+.city-layer :is(.city-panel, .city-menu) {
   background: var(--chat-panel);
-  -webkit-backdrop-filter: blur(var(--chat-blur));
-  backdrop-filter: blur(var(--chat-blur));
 }
 .city-panel[hidden],
 .city-tabpanel[hidden] {
@@ -766,33 +760,32 @@ button.city-message__name {
   margin-top: var(--sp-1);
 }
 
-/* phones: the open panel is full width, 70 % high at the bottom */
+/* phones: the open panel is full width, 70 % high at the bottom; with the virtual keyboard open (NFR-9) it sits on the
+   keyboard (--city-kb, from visualViewport), never taller than the visible part of the window (--city-vvh), and never
+   shorter than its tab bar, note and input row need (320 px) while the window has room for them */
 @media (max-width: 430px) {
   .city-panel {
     top: auto;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--city-kb, 0px);
     width: auto;
-    height: 70dvh;
+    height: min(max(70dvh, min(100dvh, 320px)), var(--city-vvh, 100dvh));
     border-radius: 24px 24px 0 0;
   }
 }
 /* AC-12.3: the dark chat surfaces are solid (≥ 95 %, same layout) with reduced transparency, more contrast or forced
    colours */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .city-layer[data-mode='3d'] :is(.city-panel, .city-menu, .city-float--waiting),
-  body:has(.city-layer[data-mode='3d'])
-    .overlay__panel:is(.city-card, .city-players, .city-invite) {
+  .city-layer :is(.city-panel, .city-menu, .city-float--waiting),
+  body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite) {
     background: var(--chat-panel-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
 /* ---------- V26-51 (AC-12.1, AC-12.6): the city dialogs in the chat's dark style ----------
    "Người chơi online", the player card, the invitation box and the waiting line take the chat panel's surface — 70 %
-   with a light blur over the 3D map (the map stays in view, no dark veil), 97 % in 2D — with white text, pill buttons with a
+   over the 3D map (V26-99: no backdrop blur) (the map stays in view, no dark veil) — with white text, pill buttons with a
    light edge and the main action ("Trò chuyện", "Đồng ý") green. "Danh sách chặn", the rules box, confirmations and the
    connection banner keep their solid light look. */
 .overlay__panel:is(.city-card, .city-players, .city-invite),
@@ -803,16 +796,22 @@ button.city-message__name {
   color: var(--chat-ink);
   box-shadow: var(--shadow-pop);
 }
-body:has(.city-layer[data-mode='3d']) .overlay__panel:is(.city-card, .city-players, .city-invite),
-.city-layer[data-mode='3d'] .city-float--waiting {
+body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite),
+.city-layer .city-float--waiting {
   background: var(--chat-panel);
-  -webkit-backdrop-filter: blur(var(--chat-blur));
-  backdrop-filter: blur(var(--chat-blur));
 }
-body:has(.city-layer[data-mode='3d'])
+body:has(.city-layer)
   .overlay:has(> .overlay__panel:is(.city-card, .city-players, .city-invite))
   > .overlay__scrim {
   background: transparent;
+}
+/* the invitation box does not hold the map (AC-6.6, QA TC-039): while it waits for an answer the invited HV may still
+   walk, open a building or choose "Quay lại" — leaving the city then cancels the invitation ("Lời mời đã bị hủy.") */
+body:has(.city-layer) .overlay:has(> .overlay__panel.city-invite) {
+  pointer-events: none;
+}
+body:has(.city-layer) .overlay:has(> .overlay__panel.city-invite) > .overlay__panel {
+  pointer-events: auto;
 }
 .overlay__panel:is(.city-card, .city-players, .city-invite) :is(.overlay__head, .overlay__foot) {
   border-color: var(--chat-bar);
@@ -865,9 +864,9 @@ body:has(.city-layer[data-mode='3d'])
 
 /* ---------- V26-48, V26-49 (REQ-12, AC-12.5): light water drops straight on the 3D map ----------
    The round chat buttons, the floating "Trò chuyện" and the speech bubbles: a light float tint (≤ 70 % with its sheen)
-   over the blurred map, a dark edge, a bright inner rim — the style 019's map buttons and "Chỉ đường" menu share. Solid
+   over the map (V26-99: no backdrop blur over the live canvas), a dark edge, a bright inner rim — the style 019's map buttons and "Chỉ đường" menu share. Solid
    (≥ 95 %, same layout) with reduced transparency, more contrast or forced colours. */
-.city-layer[data-mode='3d'] {
+.city-layer {
   --city-float: var(--glass-float);
   --city-sheen: var(--glass-sheen);
 }
@@ -935,34 +934,32 @@ body:has(.city-layer[data-mode='3d'])
   }
 }
 /* floats straight on the map: the round chat buttons, the floating "Trò chuyện", speech bubbles */
-.city-layer[data-mode='3d'] :is(.city-round, .city-tag__chat, .city-bubble) {
+.city-layer :is(.city-round, .city-tag__chat, .city-bubble) {
   border: 1px solid var(--glass-edge);
   background-color: var(--city-float);
   background-image: linear-gradient(to bottom, var(--city-sheen), transparent 60%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
   box-shadow:
     inset 0 1px 0 var(--glass-rim),
     var(--shadow-raise);
   color: var(--text);
 }
-.city-layer[data-mode='3d'] .city-round--chat {
+.city-layer .city-round--chat {
   box-shadow:
     inset 0 0 0 2px var(--brand-line),
     inset 0 1px 0 var(--glass-rim),
     var(--shadow-raise);
 }
-.city-layer[data-mode='3d'] .city-bubble {
+.city-layer .city-bubble {
   border-color: var(--glass-rim);
 }
-.city-layer[data-mode='3d'] .city-bubble::after {
+.city-layer .city-bubble::after {
   border-top-color: var(--city-float);
 }
-.city-layer[data-mode='3d'] .city-tag__chat {
+.city-layer .city-tag__chat {
   color: var(--primary-text);
 }
 /* the badge is part of its round button: a ring with the count, no fill of its own */
-.city-layer[data-mode='3d'] .city-round__badge {
+.city-layer .city-round__badge {
   border: 2px solid var(--brand);
   background: transparent;
   color: var(--text);
@@ -970,12 +967,8 @@ body:has(.city-layer[data-mode='3d'])
 }
 /* AC-12.3: solid when the device asks for less transparency or more contrast — same layout and size */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .city-layer[data-mode='3d'] {
+  .city-layer {
     --city-float: var(--glass-solid);
     --city-sheen: transparent;
-  }
-  .city-layer[data-mode='3d'] :is(.city-round, .city-tag__chat, .city-bubble) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }

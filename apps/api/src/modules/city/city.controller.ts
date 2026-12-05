@@ -14,6 +14,17 @@ import { CityHub } from './city-hub.js';
 import { CityService } from './city.service.js';
 
 /**
+ * V26-96 removed the 2D city, and with it the stream's `mode` parameter. A page loaded before that release (or any
+ * older client) still sends `mode=3d|2d`: it is dropped here so those clients keep joining the city instead of a 400.
+ */
+function withoutMode(query: unknown): unknown {
+  if (typeof query !== 'object' || query === null) return query;
+  const { mode, ...rest } = query as Record<string, unknown>;
+  void mode;
+  return rest;
+}
+
+/**
  * 020 "Thành phố trực tuyến" (ADR-0013): one Server-Sent Events stream per tab + plain POSTs. HV only — a GV, another
  * workspace or a missing HV gets the uniform 404 (AC-10.3); no session = 401 (AC-10.2).
  */
@@ -28,7 +39,7 @@ export class CityController {
   /** Joins the workspace's city and streams its events (REQ-1, REQ-2, REQ-9). */
   @Sse('stream')
   stream(@CurrentUser() p: AuthPrincipal, @Query() query: unknown) {
-    return this.city.stream(p, parse(cityStreamQuerySchema, query));
+    return this.city.stream(p, parse(cityStreamQuerySchema, withoutMode(query)));
   }
 
   /** Heartbeat every 3 s (AC-1.5). */

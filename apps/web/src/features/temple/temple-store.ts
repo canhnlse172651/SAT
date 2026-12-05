@@ -10,6 +10,7 @@ import {
 } from '@sat/shared';
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
+import { useMissionsStore } from '../missions/missions-store';
 import { TEMPLE_TEXT } from './temple-text';
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
@@ -36,7 +37,7 @@ interface TempleStore {
   mine: TemplePrayer[];
   mineCursor: string | null;
   mineStatus: Status;
-  load: (meta: { source: string; mode: '3d' | '2d' }) => Promise<void>;
+  load: (meta: { source: string }) => Promise<void>;
   pray: (text: string) => Promise<PrayOutcome>;
   offer: (amount: number) => Promise<OfferOutcome>;
   loadMine: (more?: boolean) => Promise<void>;
@@ -62,7 +63,7 @@ export const useTempleStore = create<TempleStore>()((set, get) => ({
   load: async (meta) => {
     set({ status: 'loading' });
     try {
-      const q = new URLSearchParams({ source: meta.source, mode: meta.mode });
+      const q = new URLSearchParams({ source: meta.source });
       const data = templeStateSchema.parse(await apiRequest<unknown>(`/temple?${q.toString()}`));
       set({ status: 'ok', data });
     } catch {
@@ -91,6 +92,7 @@ export const useTempleStore = create<TempleStore>()((set, get) => ({
         // the list of "Lời cầu nguyện của tôi" is read again when opened
         mineStatus: 'idle',
       });
+      void useMissionsStore.getState().check(); // 023 V26-89: "Cầu nguyện (và cúng dường) ở Chùa"
       return { ok: true };
     } catch (err) {
       set({ sending: false });
@@ -121,6 +123,7 @@ export const useTempleStore = create<TempleStore>()((set, get) => ({
         offerRetry: null,
         data: data ? { ...data, balance: out.balance, offered: out.offered } : data,
       });
+      void useMissionsStore.getState().check(); // 023 V26-89
       return { ok: true, amount };
     } catch (err) {
       set({ offering: false });

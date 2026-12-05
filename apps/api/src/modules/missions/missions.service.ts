@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import {
   MISSION_BONUS_XU,
   MISSION_ERROR_CODES,
+  MISSION_NEEDS,
   MISSION_TEXT,
   MISSION_TIERS,
   type MissionClaimResponse,
@@ -119,22 +120,37 @@ export class MissionsService {
     const filter = { userId: oid(userId), day };
     const found = await this.scope(workspaceId).findOne(filter);
     if (found) return found;
-    const [counts, claims] = await Promise.all([
+    const [counts, claims, previous] = await Promise.all([
       this.vocabulary.publishedCounts(workspaceId),
       this.wallet.missionClaims(workspaceId, userId),
+      // V26-89: the HV's latest mission days — the topic round and the last activities / games (no endless repeats)
+      this.scope(workspaceId)
+        .find({ userId: oid(userId), day: { $lt: day } })
+        .sort({ day: -1 })
+        .limit(2)
+        .lean<Pick<DailyMissionDoc, 'picks' | 'topicBag'>[]>(),
     ]);
     const eligible = eligibleFor({ balance: claims.balance, counts: [...counts.values()] });
-    const ids = pickMissions(eligible, (max) => randomInt(max));
+    const { ids, topicBag } = pickMissions(eligible, (max) => randomInt(max), {
+      topicBag: previous[0]?.topicBag ?? [],
+      recent: previous.map((d) => d.picks.map((p) => p.id)),
+    });
     try {
       const created = (await this.scope(workspaceId).create({
         ...filter,
         picks: ids.map((id) => ({ id, progress: 0, completedAt: null })),
+        topicBag,
       })) as unknown as DailyMissionDoc;
       this.log.log({
         action: 'missions.pick',
         day,
         missions: ids,
-        skipped: [...(eligible.runner ? [] : ['runner']), ...(eligible.quiz ? [] : ['quiz'])],
+        round: topicBag.length,
+        skipped: [
+          ...(eligible.runner ? [] : ['runner']),
+          ...(eligible.quiz ? [] : ['quiz']),
+          ...(eligible.balance >= MISSION_NEEDS.luckyBalance ? [] : ['lucky']),
+        ],
         result: 'ok',
       });
       await this.logExpired(workspaceId, userId, day, claims.ids);

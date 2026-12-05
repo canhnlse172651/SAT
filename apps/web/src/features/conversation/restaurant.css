@@ -46,14 +46,6 @@
   }
 }
 
-.story-no3d {
-  margin: 0;
-  padding: var(--sp-1) var(--sp-4);
-  background: var(--warn-soft);
-  color: var(--text);
-  font-size: var(--fs-sm);
-}
-
 .story-main {
   /* the bottom panel keeps one height in every state, so the scene never grows or shrinks while answering
      (owner 2026-11-29); the right / wrong hint floats over the scene just above it */
@@ -68,6 +60,23 @@
   .story-main {
     --story-panel-h: min(292px, 60dvh);
   }
+}
+/* V26-99 round 2: the 3D room is still being built — the page keeps its loading look (the skeleton bar under the top
+   bar) and the scene and panel, laid out but not shown, take no input */
+.story-main[data-building] > :not(.story-main__wait) {
+  visibility: hidden;
+}
+.story-main__wait {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.story-warm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 .story-main--review {
   overflow-y: auto;
@@ -425,53 +434,6 @@
   min-height: 44px;
 }
 
-/* ---------- the 2D room (AC-21.1) ---------- */
-.story-2d {
-  position: absolute;
-  inset: 0;
-}
-.story-2d__svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.story-2d__who {
-  cursor: pointer;
-}
-.story-2d__han {
-  font-family: var(--font-han);
-  font-size: 56px;
-  fill: var(--surface);
-}
-.story-2d__han--gold {
-  fill: var(--warn-soft);
-}
-.story-2d__you {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  aspect-ratio: 120 / 180;
-  transform: translate(-50%, -100%);
-  cursor: pointer;
-}
-.story-2d__you svg {
-  width: 100%;
-  height: 100%;
-}
-.pl-floor {
-  fill: var(--surface-2);
-}
-.pl-wood-dark {
-  fill: var(--hsk9);
-  filter: brightness(0.8);
-}
-.pl-red-dark {
-  fill: var(--brand-strong);
-}
-
 /* ---------- "Tổng kết" (REQ-20) ---------- */
 .story-review__stages {
   margin: var(--sp-2) 0;
@@ -531,5 +493,30 @@
   }
   .story-panel .conv-options {
     gap: var(--sp-1);
+  }
+  /* NFR-13 (TC-143): the prompt and 3 replies with "Nghe" fit the fixed panel at 360 × 640 without scrolling — the
+     replies use the panel's own padding (no second frame), tighter lines, a narrower "Nghe" so fewer replies wrap */
+  .story-panel .conv-choices {
+    padding: 0;
+    border-top: 0;
+  }
+  .story-panel .conv-prompt {
+    margin-bottom: var(--sp-1);
+    line-height: 1.3;
+  }
+  .story-panel .conv-option {
+    gap: var(--sp-1);
+    min-height: 44px;
+    padding-inline: var(--sp-2);
+  }
+  .story-panel .conv-option__han {
+    line-height: 1.2;
+  }
+  .story-panel .conv-option__py,
+  .story-panel .conv-option__vi {
+    line-height: 1.25;
+  }
+  .story-panel .conv-option__listen {
+    min-width: 44px;
   }
 }

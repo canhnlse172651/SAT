@@ -12,6 +12,7 @@ import {
 } from '@sat/shared';
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
+import { useMissionsStore } from '../missions/missions-store';
 import { LUCKY_TEXT } from './lucky-text';
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
@@ -123,6 +124,7 @@ export const useLuckyStore = create<LuckyStore>()((set, get) => ({
     });
       set({ retry: null });
       say(LUCKY_TEXT.done(res.numbers.length, res.day), 'success'); // AC-7.3
+      void useMissionsStore.getState().check(); // 023 V26-89: "Mua số may mắn"
       return true;
     } catch (err) {
       const now = get().data;

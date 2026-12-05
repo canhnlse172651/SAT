@@ -43,6 +43,7 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const skip = useQuizStore((s) => s.skip);
   const quit = useQuizStore((s) => s.quit);
   const showResult = useQuizStore((s) => s.showResult);
+  const roundOpenNotice = useQuizStore((s) => s.betNotice === QUIZ_MESSAGES.roundOpen);
   const [quitOpen, setQuitOpen] = useState(false);
   /** The popup was opened for this question (key), and whether the question was still open then (AC-16.4, AC-16.5). */
   const [help, setHelp] = useState<{ key: string; whileOpen: boolean } | null>(null);
@@ -123,6 +124,8 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
             Sai {Math.min(round.wrong, QUIZ_RULES.maxWrong + 1)}/{QUIZ_RULES.maxWrong}
           </span>
           <span className="quiz-chip">Cược: {formatNumber(round.bet)} xu</span>
+          {/* AC-4.3, AC-12.4: the new balance right after the bet (and after a win), from the round's own view */}
+          <span className="quiz-chip quiz-chip--balance">{QUIZ_MESSAGES.balance(round.balance)}</span>
           <span className="quiz-panel__end">
             <span
               className={left !== null && left <= 5 ? 'quiz-timer quiz-timer--low' : 'quiz-timer'}
@@ -141,6 +144,12 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
             </Button>
           </span>
         </div>
+        {/* AC-11.7: the bet of this tab met the open round of another tab or device — that round is shown */}
+        {roundOpenNotice && (
+          <p className="quiz-notice" role="alert">
+            {QUIZ_MESSAGES.roundOpen}
+          </p>
+        )}
         <div ref={bar} tabIndex={-1} className="quiz-bar" aria-live="off">
           {!graded && q.type === 'meaningToHanzi' && (
             <p className="quiz-bar__prompt">Chọn chữ Hán của: {q.prompt.meaning}</p>

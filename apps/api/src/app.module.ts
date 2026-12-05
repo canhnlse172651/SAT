@@ -28,6 +28,7 @@ import { ConversationModule } from './modules/conversation/conversation.module.j
 import { GameWalletModule } from './modules/game/wallet.module.js';
 import { MissionsModule } from './modules/missions/missions.module.js';
 import { AppEventsModule } from './modules/app-events/app-events.module.js';
+import { ClientEventsModule } from './modules/client-events/client-events.module.js';
 
 export type AppConfig = Pick<
   Config,
@@ -81,6 +82,7 @@ export class AppModule {
         ProfileModule.forRoot({ scoring, devHelpers }),
         HealthModule,
         AppEventsModule,
+        ClientEventsModule,
         SessionModule,
         FilesModule,
         ...devModules(config.NODE_ENV),

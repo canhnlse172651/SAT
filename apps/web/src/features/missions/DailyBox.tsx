@@ -1,13 +1,13 @@
 import { MISSION_TEXT, MISSION_TIER_LABEL, luckyDayLabel } from '@sat/shared';
 import { useEffect, useRef } from 'react';
-import { Button } from '../../components';
+import { Icon } from '../../components';
 import { missionRows, useMissionsStore } from './missions-store';
-import { trapTab, useDayChange } from './missions-ui';
+import { SLOT_ICON, trapTab, useDayChange } from './missions-ui';
 
 /**
  * 023 REQ-5: "Nhiệm vụ hôm nay" — shown once per day and account at the first S26 opening (the page decides when),
- * opaque, focus on its title; "Xem nhiệm vụ" opens the panel, "Để sau" / Esc closes it. Closing is recorded for the
- * account and the day (AC-5.4).
+ * focus on its title; "Xem nhiệm vụ" opens the panel, "Để sau" / Esc closes it. Closing is recorded for the account and
+ * the day (AC-5.4). V26-89: the dark chat-style frame and the "Chỉ đường"-style rows of the panel.
  */
 export function DailyBox({ onView, onLater }: { onView: () => void; onLater: () => void }) {
   const today = useMissionsStore((s) => s.today);
@@ -41,30 +41,37 @@ export function DailyBox({ onView, onLater }: { onView: () => void; onLater: () 
         <p className="missions-box__date">{MISSION_TEXT.today(luckyDayLabel(today.day))}</p>
         {line && <p className="missions-panel__line missions-panel__line--ok">{line.text}</p>}
         <p className="missions-box__line">{MISSION_TEXT.boxLine}</p>
-        <ul className="missions-box__list">
+        <ul className="missions-list">
           {missionRows(today).map((m) => (
-            <li key={m.slot} className="missions-box__row" data-mission={m.id} data-state={m.state}>
-              <span className={`mission-row__tier mission-row__tier--${m.slot}`}>
-                {MISSION_TIER_LABEL[m.slot]}
+            <li key={m.slot} className="mission-row" data-mission={m.id} data-state={m.state}>
+              <span className={`mission-row__icon mission-row__icon--${m.slot}`} aria-hidden="true">
+                <Icon name={SLOT_ICON[m.slot]} size={22} />
               </span>
-              <span className="missions-box__name">{m.def.name}</span>
-              <span className="missions-box__xu">+{m.xu} xu</span>
-              <span className="missions-box__count">
-                {m.state === 'claimed'
-                  ? MISSION_TEXT.claimed
-                  : m.state === 'done'
-                    ? MISSION_TEXT.done
-                    : `${m.progress}/${m.target}`}
-              </span>
+              <div className="mission-row__body">
+                <div className="mission-row__top">
+                  <span className="mission-row__tier">{MISSION_TIER_LABEL[m.slot]}</span>
+                  <span className="mission-row__xu">+{m.xu} xu</span>
+                </div>
+                <p className="mission-row__name">{m.def.name}</p>
+                <span className="mission-row__count">
+                  {m.state === 'claimed'
+                    ? MISSION_TEXT.claimed
+                    : m.state === 'done'
+                      ? MISSION_TEXT.done
+                      : `${m.progress}/${m.target}`}
+                </span>
+              </div>
             </li>
           ))}
         </ul>
         <p className="missions-box__bonus">{MISSION_TEXT.boxBonus}</p>
         <div className="missions-box__actions">
-          <Button variant="outline" onClick={onLater}>
+          <button type="button" className="missions-btn" onClick={onLater}>
             {MISSION_TEXT.later}
-          </Button>
-          <Button onClick={onView}>{MISSION_TEXT.view}</Button>
+          </button>
+          <button type="button" className="missions-btn missions-btn--primary" onClick={onView}>
+            {MISSION_TEXT.view}
+          </button>
         </div>
       </div>
     </div>

@@ -24,19 +24,35 @@ export type MissionTier = (typeof MISSION_TIERS)[number];
 export const MISSION_SLOTS = [...MISSION_TIERS, 'bonus'] as const;
 export type MissionSlot = (typeof MISSION_SLOTS)[number];
 
+/**
+ * V26-89 (owner 2026-12-02): the 3 slots of a day are no longer Dễ / Vừa / Khó but 1 "Chủ đề" (complete one conversation
+ * topic, +50), 2 "Hoạt động" (the temple or the lucky numbers, +40), 3 "Trò chơi" (one game, +30). The slot keys stay
+ * (stored days, claim ids, the API): easy = Chủ đề, medium = Hoạt động, hard = Trò chơi.
+ */
 export const MISSION_TIER_LABEL: Record<MissionTier, string> = {
-  easy: 'Dễ',
-  medium: 'Vừa',
-  hard: 'Khó',
+  easy: 'Chủ đề',
+  medium: 'Hoạt động',
+  hard: 'Trò chơi',
 };
-export const MISSION_TIER_XU: Record<MissionTier, number> = { easy: 30, medium: 40, hard: 50 };
+export const MISSION_TIER_XU: Record<MissionTier, number> = { easy: 50, medium: 40, hard: 30 };
+/** The rewards of the slots before V26-89 — the missions of that pool keep them on the day they were drawn. */
+const OLD_TIER_XU: Record<MissionTier, number> = { easy: 30, medium: 40, hard: 50 };
 /** "Hoàn thành cả 3 nhiệm vụ" (REQ-9). */
 export const MISSION_BONUS_XU = 50;
 /** 30 + 40 + 50 + 50 (AC-9.4). */
 export const MISSION_DAILY_MAX = 170;
 
 /** The 6 activities of §7 — the 3 missions of a day belong to 3 different ones (AC-2.1). */
-export type MissionActivity = 'walk' | 'store' | 'runner' | 'quiz' | 'restaurant' | 'street';
+export type MissionActivity =
+  | 'walk'
+  | 'store'
+  | 'runner'
+  | 'quiz'
+  | 'restaurant'
+  | 'street'
+  | 'topic'
+  | 'temple'
+  | 'lucky';
 export type MissionPlace = 'bridge' | 'gazebo';
 /** Where "Đi tới" walks (§7): a place of 019 / 022, or a building's door (highlighted, never opened). */
 export type MissionGoTo =
@@ -44,7 +60,14 @@ export type MissionGoTo =
   | {
       kind: 'item';
       item:
-        'store' | 'runner' | 'quiz' | 'airport' | 'station' | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
+        | 'store'
+        | 'runner'
+        | 'quiz'
+        | 'airport'
+        | 'station'
+        | 'temple'
+        | 'lucky'
+        | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
     };
 
 export interface MissionDef {
@@ -56,7 +79,7 @@ export interface MissionDef {
   target: number;
   activity: MissionActivity;
   /** "Được chọn khi" (AC-2.3): null = always. */
-  needs: 'runner' | 'quiz' | null;
+  needs: 'runner' | 'quiz' | 'lucky' | null;
   goTo: MissionGoTo;
   /** A conversation mission = one situation (owner 2026-11-27): the one it asks for, once drawn (id `<base>@<situation>`). */
   situation?: string;
@@ -73,12 +96,13 @@ const def = (
   activity: MissionActivity,
   needs: MissionDef['needs'],
   goTo: MissionGoTo,
+  xu = MISSION_TIER_XU[tier],
 ): MissionDef => ({
   id,
   tier,
   name,
   description,
-  xu: MISSION_TIER_XU[tier],
+  xu,
   target,
   activity,
   needs,
@@ -89,9 +113,91 @@ const RUNNER: MissionGoTo = { kind: 'item', item: 'runner' };
 const RESTAURANT: MissionGoTo = { kind: 'item', item: 'conv1' };
 const STREET: MissionGoTo = { kind: 'place', place: 'talk' };
 
-/** "Kho nhiệm vụ" of §7, verbatim names and descriptions, in §7 order. */
+const TEMPLE: MissionGoTo = { kind: 'item', item: 'temple' };
+
+/**
+ * V26-89: the pool drawn since 2026-12-02 — slot 1 one conversation topic (`topic@<topic>`, any of the 9, `missionDef`),
+ * slot 2 the temple or the lucky numbers, slot 3 one game.
+ */
 export const MISSIONS: readonly MissionDef[] = [
   def(
+    'topic',
+    'easy',
+    'Hoàn thành 1 chủ đề giao tiếp',
+    'Học hết các chặng của câu chuyện một chủ đề giao tiếp trong hôm nay.',
+    1,
+    'topic',
+    null,
+    STREET,
+  ),
+  def(
+    'temple',
+    'medium',
+    'Cầu nguyện và cúng dường ở Chùa',
+    'Vào Chùa, ngồi lên một bồ đoàn, gửi 1 lời cầu nguyện và cúng dường (số xu tùy bạn, ít nhất 10 xu).',
+    2,
+    'temple',
+    null,
+    TEMPLE,
+  ),
+  def(
+    'temple-pray',
+    'medium',
+    'Cầu nguyện ở Chùa',
+    'Vào Chùa, ngồi lên một bồ đoàn và gửi 1 lời cầu nguyện.',
+    1,
+    'temple',
+    null,
+    TEMPLE,
+  ),
+  def(
+    'lucky',
+    'medium',
+    'Mua số may mắn',
+    'Vào Cửa hàng số may mắn và mua ít nhất 1 số cho lần quay tới.',
+    1,
+    'lucky',
+    'lucky',
+    { kind: 'item', item: 'lucky' },
+  ),
+  def(
+    'run-1',
+    'hard',
+    'Chơi 1 lượt Chạy cùng chibi',
+    'Chơi hết 1 lượt Chạy cùng chibi và trả lời ít nhất 1 câu hỏi.',
+    1,
+    'runner',
+    'runner',
+    RUNNER,
+  ),
+  def(
+    'quiz-1',
+    'hard',
+    'Chơi 1 lượt AI là triệu phú',
+    'Chơi hết 1 lượt AI là triệu phú (cược ít nhất 10 xu). Thắng hay thua đều được tính.',
+    1,
+    'quiz',
+    'quiz',
+    { kind: 'item', item: 'quiz' },
+  ),
+];
+export const MISSION_IDS = MISSIONS.map((m) => m.id);
+
+/** `def` of the pool before V26-89: its tier's old reward. */
+const old = (
+  id: string,
+  tier: MissionTier,
+  name: string,
+  description: string,
+  target: number,
+  activity: MissionActivity,
+  needs: MissionDef['needs'],
+  goTo: MissionGoTo,
+): MissionDef => def(id, tier, name, description, target, activity, needs, goTo, OLD_TIER_XU[tier]);
+
+/** "Kho nhiệm vụ" of §7 before V26-89 (never drawn again; shown, counted and claimed on the day they were drawn). */
+const OLD_POOL: readonly MissionDef[] = [
+  old(
     'bridge',
     'easy',
     'Dạo qua cầu gỗ',
@@ -101,7 +207,7 @@ export const MISSIONS: readonly MissionDef[] = [
     null,
     { kind: 'place', place: 'bridge' },
   ),
-  def(
+  old(
     'gazebo',
     'easy',
     'Nghỉ chân ở chòi nghỉ mát',
@@ -111,7 +217,7 @@ export const MISSIONS: readonly MissionDef[] = [
     null,
     { kind: 'place', place: 'gazebo' },
   ),
-  def(
+  old(
     'try-on',
     'easy',
     'Mặc thử 3 món ở Cửa hàng',
@@ -121,17 +227,7 @@ export const MISSIONS: readonly MissionDef[] = [
     null,
     { kind: 'item', item: 'store' },
   ),
-  def(
-    'run-1',
-    'easy',
-    'Chơi 1 lượt Chạy cùng chibi',
-    'Chơi hết 1 lượt Chạy cùng chibi (3D hoặc Chế độ đơn giản) và trả lời ít nhất 1 câu hỏi.',
-    1,
-    'runner',
-    'runner',
-    RUNNER,
-  ),
-  def(
+  old(
     'run-10',
     'medium',
     'Trả lời đúng 10 câu trong Chạy cùng chibi',
@@ -141,7 +237,7 @@ export const MISSIONS: readonly MissionDef[] = [
     'runner',
     RUNNER,
   ),
-  def(
+  old(
     'street-1',
     'medium',
     'Học 1 tình huống ở Phố giao tiếp',
@@ -151,7 +247,7 @@ export const MISSIONS: readonly MissionDef[] = [
     null,
     STREET,
   ),
-  def(
+  old(
     'quiz-5',
     'hard',
     'Trả lời đúng 5 câu trong AI là triệu phú',
@@ -161,7 +257,7 @@ export const MISSIONS: readonly MissionDef[] = [
     'quiz',
     { kind: 'item', item: 'quiz' },
   ),
-  def(
+  old(
     'run-20',
     'hard',
     'Trả lời đúng 20 câu trong Chạy cùng chibi',
@@ -171,7 +267,7 @@ export const MISSIONS: readonly MissionDef[] = [
     'runner',
     RUNNER,
   ),
-  def(
+  old(
     'restaurant',
     'hard',
     'Hoàn thành chủ đề Nhà hàng',
@@ -181,7 +277,7 @@ export const MISSIONS: readonly MissionDef[] = [
     null,
     RESTAURANT,
   ),
-  def(
+  old(
     'street-2',
     'hard',
     'Học 1 tình huống HSK 3 ở Phố giao tiếp',
@@ -192,14 +288,15 @@ export const MISSIONS: readonly MissionDef[] = [
     STREET,
   ),
 ];
-export const MISSION_IDS = MISSIONS.map((m) => m.id);
+
 
 /**
  * Restaurant missions of before 2026-11-27 ("Vào Nhà hàng và gọi món", "Hoàn thành 2 chặng ở Nhà hàng"): never drawn
  * again, still shown, counted and claimed on the day they were drawn.
  */
 const LEGACY_MISSIONS: readonly MissionDef[] = [
-  def(
+  ...OLD_POOL,
+  old(
     'restaurant-1',
     'medium',
     'Vào Nhà hàng và gọi món',
@@ -209,7 +306,7 @@ const LEGACY_MISSIONS: readonly MissionDef[] = [
     null,
     RESTAURANT,
   ),
-  def(
+  old(
     'restaurant-2',
     'hard',
     'Hoàn thành 2 chặng ở Nhà hàng',
@@ -235,13 +332,8 @@ export const MISSION_SITUATIONS: Readonly<Record<string, readonly string[]>> = {
   'street-2': street((s) => s.level === 3),
 };
 
-/** Topics 2 – 8 (the restaurant has its own mission, #10). */
-const STREET_TOPICS = CONV_TOPICS.filter((t) => t.id !== 'nha-hang');
 /** A topic 2 – 8 already played as a 3D story (022 REQ-27). */
 const switched = (topicId: string): boolean => topicId !== 'nha-hang' && !!storyDef(topicId);
-/** The situations of `base` that may be drawn today: those of topics not switched yet (V26-61). */
-const drawPool = (base: string): readonly string[] =>
-  (MISSION_SITUATIONS[base] ?? []).filter((id) => !switched(convTopicOf(id)?.id ?? ''));
 
 /** The building "Đi tới" walks to for a topic (019 / 022 item ids; topic 8 = "Sân bay"). */
 const topicGoTo = (n: number): MissionGoTo => ({
@@ -260,6 +352,23 @@ export const missionDef = (id: string): MissionDef | undefined => {
     MISSIONS.find((m) => m.id === baseId) ?? LEGACY_MISSIONS.find((m) => m.id === baseId);
   if (!base) return undefined;
   if (situationId === undefined) return base;
+  // V26-89: slot 1 — "Hoàn thành chủ đề {X}", any of the 9 topics (each a 3D story)
+  if (base.id === 'topic') {
+    const story = storyDef(situationId);
+    const t = convTopic(situationId);
+    if (!story || !t) return undefined;
+    const n = story.stages.length;
+    const where = t.n >= 8 ? `${t.name} ở ngoại ô` : t.name;
+    return {
+      ...base,
+      id,
+      storyTopic: t.id,
+      target: n,
+      name: `Hoàn thành chủ đề ${t.name}`,
+      description: `Vào ${where} và học hết ${n} chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.`,
+      goTo: topicGoTo(t.n),
+    };
+  }
   // "Hoàn thành chủ đề {X}" — every stage of a switched topic's story learnt today (V26-61, §7 #7)
   const story = base.id === 'street-1' && switched(situationId) ? storyDef(situationId) : undefined;
   const storyTopic = story ? convTopic(situationId) : undefined;
@@ -291,15 +400,26 @@ export const missionDef = (id: string): MissionDef | undefined => {
   };
 };
 
-/* ---------- the daily pick (REQ-2) ---------- */
+/* ---------- the daily pick (REQ-2; V26-89) ---------- */
 
 export interface MissionEligibility {
   runner: boolean;
   quiz: boolean;
+  /** The HV's xu when the day's missions are drawn (V26-89: the temple's offering, the lucky numbers). */
+  balance: number;
 }
 
-/** Minimums of AC-2.3: 10 published words for the runner (017 AC-2.2), 10 xu + 20 words for the quiz (018). */
-export const MISSION_NEEDS = { runnerWords: 10, quizWords: 20, quizBalance: 10 } as const;
+/**
+ * Minimums: 10 published words for the runner (017 AC-2.2), 10 xu + 20 words for the quiz (018); V26-89: 100 xu for a
+ * lucky number (021), 10 xu for an offering (024) — below it the temple mission asks for a prayer only.
+ */
+export const MISSION_NEEDS = {
+  runnerWords: 10,
+  quizWords: 20,
+  quizBalance: 10,
+  luckyBalance: 100,
+  offeringBalance: 10,
+} as const;
 
 /** `counts` = published vocabulary entries per HSK level of the workspace. */
 export function eligibleFor(input: {
@@ -310,50 +430,81 @@ export function eligibleFor(input: {
   return {
     runner: most >= MISSION_NEEDS.runnerWords,
     quiz: input.balance >= MISSION_NEEDS.quizBalance && most >= MISSION_NEEDS.quizWords,
+    balance: input.balance,
   };
 }
-
-/** A mission may be drawn: its needs are met, and a Phố giao tiếp situation mission still has a situation to ask for. */
-const allowed = (m: MissionDef, e: MissionEligibility) =>
-  (m.needs === null || e[m.needs]) && (m.id !== 'street-2' || drawPool(m.id).length > 0);
 
 export type MissionCombo = readonly [string, string, string];
 
-/** Every (Dễ, Vừa, Khó) of 3 different activities whose missions are allowed — 20 / 13 / 3 (one restaurant mission since 2026-11-27). */
-export function validCombos(e: MissionEligibility): MissionCombo[] {
-  const of = (tier: MissionTier) => MISSIONS.filter((m) => m.tier === tier && allowed(m, e));
-  const out: MissionCombo[] = [];
-  for (const a of of('easy'))
-    for (const b of of('medium'))
-      for (const c of of('hard'))
-        if (new Set([a.activity, b.activity, c.activity]).size === 3) out.push([a.id, b.id, c.id]);
-  return out;
+/** V26-89: the 9 conversation topics, every one a 3D story (022). */
+export const MISSION_TOPICS: readonly string[] = CONV_TOPICS.filter((t) => storyDef(t.id)).map(
+  (t) => t.id,
+);
+
+/** What the HV was given before (V26-89, "không bị vào một chủ đề hoài"). */
+export interface MissionHistory {
+  /** Topics already drawn in the current round of the 9, oldest first (stored with the latest mission day). */
+  topicBag: readonly string[];
+  /** The picks of the HV's latest mission days, newest first (the last 2 are read). */
+  recent: readonly (readonly string[])[];
+}
+export const NO_MISSION_HISTORY: MissionHistory = { topicBag: [], recent: [] };
+
+const activityOf = (id: string | undefined): MissionActivity | undefined =>
+  id === undefined ? undefined : missionDef(id)?.activity;
+
+/** Never the same activity / game 3 days in a row when another one may be drawn. */
+function varied(
+  options: readonly MissionDef[],
+  recent: MissionHistory['recent'],
+  slot: number,
+): readonly MissionDef[] {
+  const [a, b] = recent.slice(0, 2).map((p) => activityOf(p[slot]));
+  if (!a || a !== b) return options;
+  const others = options.filter((o) => o.activity !== a);
+  return others.length > 0 ? others : options;
 }
 
-/** One valid combination, uniformly at random (AC-2.2, NFR-5); `randomInt(max)` ∈ [0, max). */
+/**
+ * The day's 3 missions (V26-89): 1 "Hoàn thành chủ đề {X}" — the topics are dealt like a deck: each of the 9 once before
+ * any comes back, and a new round never starts with yesterday's topic; 2 the temple (a prayer + an offering, or only a
+ * prayer under 10 xu) or the lucky numbers (only from 100 xu); 3 one round of "Chạy cùng chibi" or "AI là triệu phú"
+ * (as their needs allow). Slots 2 and 3 never give the same thing 3 days in a row when the other may be drawn.
+ * `randomInt(max)` ∈ [0, max) (crypto on the server). Returns the ids and the topic round to store with the day.
+ */
 export function pickMissions(
   e: MissionEligibility,
   randomInt: (max: number) => number,
-): MissionCombo {
-  const combos = validCombos(e);
-  const combo = combos[randomInt(combos.length)];
-  if (!combo) throw new Error('no valid mission combination');
-  // a conversation mission is fixed at the pick (023 AC-2.6): #7 draws one of the 7 topics uniformly — a switched topic
-  // asks to complete its story, any other one of its HSK 1 – 2 situations (V26-61); #11 one HSK 3 situation of a topic
-  // not switched yet (owner 2026-11-27)
-  const withSituation = (id: string): string => {
-    if (id === 'street-1') {
-      const t = STREET_TOPICS[randomInt(STREET_TOPICS.length)];
-      if (t && switched(t.id)) return `${id}@${t.id}`;
-      const own = drawPool(id).filter((sid) => convTopicOf(sid)?.id === t?.id);
-      const pool = own.length > 0 ? own : drawPool(id);
-      return pool.length > 0 ? `${id}@${pool[randomInt(pool.length)]}` : id;
-    }
-    const pool = drawPool(id);
-    if (pool.length === 0) return id;
-    return `${id}@${pool[randomInt(pool.length)]}`;
+  history: MissionHistory = NO_MISSION_HISTORY,
+): { ids: MissionCombo; topicBag: string[] } {
+  const one = <T>(xs: readonly T[]): T => {
+    const x = xs[randomInt(xs.length)];
+    if (x === undefined) throw new Error('no mission to draw');
+    return x;
   };
-  return [withSituation(combo[0]), withSituation(combo[1]), withSituation(combo[2])];
+  let bag = history.topicBag.filter((t) => MISSION_TOPICS.includes(t));
+  if (bag.length >= MISSION_TOPICS.length) bag = [];
+  let free = MISSION_TOPICS.filter((t) => !bag.includes(t));
+  if (bag.length === 0) {
+    const yesterday = missionDef(history.recent[0]?.[0] ?? '')?.storyTopic;
+    const rest = free.filter((t) => t !== yesterday);
+    if (rest.length > 0) free = rest;
+  }
+  const topic = one(free);
+  const byId = (id: string): MissionDef => {
+    const d = MISSIONS.find((m) => m.id === id);
+    if (!d) throw new Error(`mission ${id} missing`);
+    return d;
+  };
+  const activities = [
+    byId(e.balance >= MISSION_NEEDS.offeringBalance ? 'temple' : 'temple-pray'),
+    ...(e.balance >= MISSION_NEEDS.luckyBalance ? [byId('lucky')] : []),
+  ];
+  const games = [...(e.runner ? [byId('run-1')] : []), ...(e.quiz ? [byId('quiz-1')] : [])];
+  const activity = one(varied(activities, history.recent, 1));
+  // no game can be played without vocabulary: the runner's mission still stands (it opens as soon as words exist)
+  const game = one(varied(games.length > 0 ? games : [byId('run-1')], history.recent, 2));
+  return { ids: [`topic@${topic}`, activity.id, game.id], topicBag: [...bag, topic] };
 }
 
 /* ---------- progress (REQ-3) ---------- */
@@ -367,7 +518,12 @@ export type MissionEvent =
   /** 022: stage `n` of a topic story (S31) was newly recorded; no topic = the restaurant. */
   | { kind: 'stage'; n: number; topic?: string }
   | { kind: 'place'; place: MissionPlace }
-  | { kind: 'tryOn'; itemId: string };
+  | { kind: 'tryOn'; itemId: string }
+  /** V26-89: 024 a prayer was saved / an offering debited; 021 lucky numbers bought; 018 a round ended. */
+  | { kind: 'prayer' }
+  | { kind: 'offering' }
+  | { kind: 'lucky' }
+  | { kind: 'quizRound' };
 
 export interface MissionPick {
   id: string;
@@ -386,13 +542,16 @@ const stageKey = (n: number, topic?: string): string =>
 const isRestaurant = (e: MissionEvent): boolean =>
   e.kind === 'stage' && (!e.topic || e.topic === 'nha-hang');
 
+const TEMPLE_PRAYED = 'temple:prayer';
+const TEMPLE_OFFERED = 'temple:offering';
+
 function gain(pickId: string, e: MissionEvent, tried: readonly string[]): number {
   const def = missionDef(pickId);
   if (!def) return 0;
   if (e.kind === 'situation' && def.situation) return e.id === def.situation ? 1 : 0;
   if (def.storyTopic)
     return e.kind === 'stage' &&
-      e.topic === def.storyTopic &&
+      (e.topic ?? 'nha-hang') === def.storyTopic &&
       !tried.includes(stageKey(e.n, e.topic))
       ? 1
       : 0;
@@ -423,6 +582,16 @@ function gain(pickId: string, e: MissionEvent, tried: readonly string[]): number
       return e.kind === 'situation' && (MISSION_SITUATIONS[id] ?? []).includes(e.id) ? 1 : 0;
     case 'quiz-5':
       return e.kind === 'quizCorrect' ? 1 : 0;
+    // V26-89: a prayer and an offering, each counted once a day
+    case 'temple':
+      if (e.kind === 'prayer') return tried.includes(TEMPLE_PRAYED) ? 0 : 1;
+      return e.kind === 'offering' && !tried.includes(TEMPLE_OFFERED) ? 1 : 0;
+    case 'temple-pray':
+      return e.kind === 'prayer' ? 1 : 0;
+    case 'lucky':
+      return e.kind === 'lucky' ? 1 : 0;
+    case 'quiz-1':
+      return e.kind === 'quizRound' ? 1 : 0;
     default:
       return 0;
   }
@@ -451,7 +620,11 @@ export function applyMissionEvent(
       ? event.itemId
       : event.kind === 'stage'
         ? stageKey(event.n, event.topic)
-        : null;
+        : event.kind === 'prayer'
+          ? TEMPLE_PRAYED
+          : event.kind === 'offering'
+            ? TEMPLE_OFFERED
+            : null;
   const tried =
     key !== null && changed && !state.tried.includes(key) ? [...state.tried, key] : state.tried;
   return changed ? { state: { picks, tried }, changed, completed } : { state, changed, completed };
@@ -658,8 +831,6 @@ export const MISSION_TEXT = {
     `Hoàn thành nhiệm vụ "${name}"! Mở Nhiệm vụ trên bản đồ để nhận +${xu} xu.`,
   noticeAll: (name: string) =>
     `Hoàn thành nhiệm vụ "${name}"! Bạn đã xong cả 3 nhiệm vụ hôm nay — mở Nhiệm vụ trên bản đồ để nhận thưởng.`,
-  arrived: (place: MissionPlace) =>
-    `Bạn đã tới ${place === 'bridge' ? 'Hồ và cầu gỗ' : 'Chòi nghỉ mát'}.`,
   historyMission: (name: string) => `Nhiệm vụ hằng ngày: ${name}`,
   historyBonus: 'Thưởng hoàn thành 3 nhiệm vụ',
   rowName: (tier: MissionTier, name: string, a: number, b: number, xu: number, state: string) =>

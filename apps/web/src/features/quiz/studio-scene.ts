@@ -5,8 +5,10 @@
  * rows of dark blue audience silhouettes against a lit back wall — with the HV's own chibi (011) and the fixed MC chibi seated side
  * by side behind a desk; the HV reacts happy after a right answer and sad after a wrong one (`setMood`). Transparent
  * canvas over the page's token background. Decorative only (the canvas
- * is `aria-hidden`; the MC's words are text in the page — AC-14.2). Still frame on request (reduced motion, AC-14.4) and
- * after 5 s under 20 fps (AC-14.5); a lost WebGL context reports an error so the page switches to 2D (AC-14.3).
+ * is `aria-hidden`; the MC's words are text in the page — AC-14.2). Still frame on request (reduced motion, AC-14.4); a
+ * slow device keeps the motion and lowers the render resolution and the motion's frame rate instead (V26-99 P2-6,
+ * replacing AC-14.5's "still" — `quality()` reports the step, 0 = best); a lost WebGL context reports an error so the
+ * page shows its 3D error screen (V26-96).
  * Loaded lazily (NFR-1).
  */
 import { type DrawableFigure, QUIZ_NAME_ZH } from '@sat/shared';
@@ -43,6 +45,14 @@ import {
   readChibiPalette,
   toonRamp,
 } from '../chibi/figure';
+import { guardContext } from '../chibi/context-guard';
+import {
+  DECOR_FRAME_MS,
+  freezeStatic,
+  releaseSharedLut,
+  wantsAntialias,
+} from '../chibi/scene-perf';
+import { createAdaptiveQuality, qualityLevels } from '../chibi/adaptive-quality';
 
 export interface StudioHandle {
   setMoving(on: boolean): void;
@@ -50,6 +60,8 @@ export interface StudioHandle {
   setMood(mood: ChibiMood): void;
   /** Frames per second over the last second (QA, NFR-3). */
   fps(): number;
+  /** The adaptive quality step (QA, V26-99 P2-6): 0 = best. */
+  quality(): number;
   dispose(): void;
 }
 
@@ -81,28 +93,28 @@ function boardTitle(color: string, font: string) {
   return { texture, dispose: () => texture.dispose() };
 }
 
-const MIN_FPS = 20;
-const STALL_MS = 5000;
+/** The first frames compile shaders and upload the scene: not counted (P2-6). */
 const WARMUP_MS = 2000;
-const THROTTLED_S = 0.5;
+/** A gap this long is a pause (a hidden tab, a debugger), not a slow frame. */
+const PAUSE_MS = 5000;
 
 export function mountStudio(
   host: HTMLElement,
   figures: { player: DrawableFigure; host: DrawableFigure },
-  options: { moving: boolean; onStall: () => void; onError: () => void },
+  /** `onError`: the frame loop threw, or the context was lost and not restored within 3 s (V26-99 P3-1). */
+  options: {
+    moving: boolean;
+    onError: (reason: 'contextLost' | 'init') => void;
+  },
 ): StudioHandle {
   const p = readChibiPalette(host);
   const ramp = toonRamp();
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new WebGLRenderer({ antialias: wantsAntialias(), alpha: true });
+  const maxRatio = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(maxRatio);
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.setAttribute('aria-hidden', 'true');
   host.appendChild(renderer.domElement);
-  const lost = (e: Event) => {
-    e.preventDefault();
-    options.onError();
-  };
-  renderer.domElement.addEventListener('webglcontextlost', lost);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(32, 1, 0.1, 60);
@@ -348,6 +360,12 @@ export function mountStudio(
   mc.root.position.set(0.78, 0.08, -0.05);
   mc.root.rotation.y = -0.35;
   scene.add(player.root, mc.root);
+  // V26-99 P0-2: the set never moves — only the beams sweep, the bulbs pulse and the two figures move
+  scene.matrixAutoUpdate = false;
+  const moved = new Set<Object3D>([...beams, ...bulbs, player.root, mc.root]);
+  for (const o of scene.children)
+    if (!moved.has(o)) freezeStatic(o);
+    else if (beams.includes(o)) for (const c of o.children) freezeStatic(c);
 
   const size = () => {
     const w = host.clientWidth;
@@ -361,7 +379,11 @@ export function mountStudio(
     camera.lookAt(0, 1.3, 0);
     camera.updateProjectionMatrix();
   };
-  const render = () => renderer.render(scene, camera);
+  // V26-99 P2-5: every shader is compiled off the main thread before the first frame (no long task on opening)
+  let warm = false;
+  const render = () => {
+    if (warm) renderer.render(scene, camera);
+  };
   const pose = (t: number) => {
     player.tick(t);
     mc.tick(t);
@@ -375,9 +397,27 @@ export function mountStudio(
   let moving = options.moving;
   let raf = 0;
   let last = 0;
-  let slowSince = 0;
   let startedAt = 0;
-  let frames: number[] = [];
+  // frames per second of the loop (QA): counted per second, no array per frame (V26-99 P0-7)
+  let loopFrames = 0;
+  let countAt = 0;
+  let perSecond = 0;
+  // V26-99 P0-1: the sweep, the pulse and the idle figures at about 30 fps; every frame for a moment after a mood
+  // change (the MC claps / shakes his head, the HV reacts)
+  let decorAt = -Infinity;
+  let burstUntil = 0;
+  const BURST_MS = 1500;
+  // V26-99 P2-6: real time between the loop's frames (drawn or skipped at the ~30 fps idle rate) drives the adaptive
+  // quality — resolution first, then the motion's frame rate; the studio never stops moving for a slow device
+  let decorMs = DECOR_FRAME_MS;
+  const quality = createAdaptiveQuality({
+    levels: qualityLevels(maxRatio),
+    onChange: (level) => {
+      decorMs = level.decorFps >= 30 ? DECOR_FRAME_MS : 1000 / level.decorFps - 3;
+      renderer.setPixelRatio(level.pixelRatio);
+      size();
+    },
+  });
   const still = () => {
     pose(0);
     render();
@@ -385,34 +425,34 @@ export function mountStudio(
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const t = now / 1000;
-    const dt = last ? t - last : 0;
-    last = t;
-    frames = [...frames.filter((f) => now - f < 1000), now];
+    const dt = last ? now - last : 0;
+    last = now;
+    loopFrames += 1;
+    if (now - countAt >= 1000) {
+      perSecond = countAt ? Math.round((loopFrames * 1000) / (now - countAt)) : loopFrames;
+      loopFrames = 0;
+      countAt = now;
+    }
     if (!startedAt) startedAt = now;
-    if (now - startedAt < WARMUP_MS || dt > THROTTLED_S) slowSince = 0;
-    else if (dt > 1 / MIN_FPS) {
-      if (!slowSince) slowSince = now;
-      else if (now - slowSince >= STALL_MS) {
-        moving = false;
-        sync();
-        options.onStall();
-        return;
-      }
-    } else slowSince = 0;
+    if (now - startedAt >= WARMUP_MS && dt > 0 && dt < PAUSE_MS) quality.frame(dt);
+    if (now >= burstUntil && now - decorAt < decorMs) return;
+    decorAt = now;
     try {
       pose(t);
       render();
     } catch {
       cancelAnimationFrame(raf);
-      options.onError();
+      options.onError('init');
     }
   };
   const sync = () => {
     if (moving) {
       if (!raf) {
         last = 0;
-        slowSince = 0;
         startedAt = 0;
+        loopFrames = 0;
+        countAt = 0;
+        perSecond = 0;
         raf = requestAnimationFrame(frame);
       }
     } else {
@@ -422,14 +462,41 @@ export function mountStudio(
     }
   };
 
+  // a hidden tab draws nothing: its gap is never a slow frame
+  const visibility = () => {
+    last = 0;
+  };
+  document.addEventListener('visibilitychange', visibility);
+  // V26-99 P3-1: the round goes on while the context is away (the panel is plain HTML); once three has it back the
+  // studio is drawn again as it is now — the gap is never counted as a slow frame
+  const unguard = guardContext(renderer, {
+    restored: () => {
+      last = 0;
+      if (!raf) still();
+    },
+    failed: () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      options.onError('contextLost');
+    },
+  });
+
   const sizes = new ResizeObserver(() => {
     size();
     if (!raf) still();
   });
   sizes.observe(host);
   size();
-  still();
-  sync();
+  let disposed = false;
+  void Promise.race([
+    renderer.compileAsync(scene, camera).catch(() => undefined),
+    new Promise((resolve) => window.setTimeout(resolve, 4000)),
+  ]).then(() => {
+    if (disposed) return;
+    warm = true;
+    still();
+    sync();
+  });
 
   return {
     setMoving(on: boolean) {
@@ -440,15 +507,20 @@ export function mountStudio(
       player.setMood(mood);
       // the MC claps for a right answer and shakes his head kindly at a wrong one
       mc.setMood(mood);
+      burstUntil = performance.now() + BURST_MS;
       if (!raf) still();
     },
-    fps: () => (raf ? frames.length : 0),
+    fps: () => (raf ? perSecond : 0),
+    quality: () => quality.index,
     dispose() {
+      disposed = true;
       moving = false;
       cancelAnimationFrame(raf);
       raf = 0;
       sizes.disconnect();
-      renderer.domElement.removeEventListener('webglcontextlost', lost);
+      document.removeEventListener('visibilitychange', visibility);
+      unguard();
+      releaseSharedLut(renderer, scene); // V26-99 round 2: the disposed renderer is no longer kept by three's shared LUT
       disposeTree(scene, new Set<Texture>([ramp]));
       title.dispose();
       ramp.dispose();

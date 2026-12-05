@@ -1,4 +1,4 @@
-/* 024 S32 "Chùa" — full window (AC-1.1): top bar, the stage (3D or the 2D picture) filling the rest, the bottom panel; tokens
+/* 024 S32 "Chùa" — full window (AC-1.1): top bar, the 3D stage filling the rest, the bottom panel; tokens
    only. Phones: the panel under the stage, buttons wrap, each ≥ 44 px tall (NFR-9); no horizontal scroll from 360 px.
    T29 "Lời cầu nguyện": the table in the GV shell, prayers wrap in full (AC-12.3). */
 
@@ -106,119 +106,6 @@
   background: var(--surface);
   text-align: center;
   z-index: 2;
-}
-
-.temple-2d {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sp-3);
-  background: var(--surface-2);
-}
-.temple-2d svg {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
-  width: 100%;
-  height: 100%;
-  max-width: 560px;
-}
-/* V26-67: the outside picture beside the hall's — stacked on tall, narrow windows */
-@media (max-aspect-ratio: 1/1) {
-  .temple-2d {
-    flex-direction: column;
-  }
-}
-.temple-2d {
-  gap: var(--sp-3);
-}
-.t2-sky {
-  fill: var(--city-sky);
-}
-.t2-grass {
-  fill: var(--city-grass);
-}
-.t2-stone {
-  fill: var(--city-stone);
-}
-.t2-wallgrey {
-  fill: var(--city-kerb);
-}
-.t2-red {
-  fill: var(--brand);
-}
-.t2-roof {
-  fill: var(--city-post);
-}
-.t2-dark {
-  fill: var(--city-door);
-}
-.t2-gold {
-  fill: var(--medal-1);
-}
-.t2-goldline {
-  fill: none;
-  stroke: var(--medal-1);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.t2-navy {
-  fill: var(--studio-blue);
-}
-.t2-bamboo {
-  fill: var(--city-leaf);
-}
-.t2-plaque {
-  fill: var(--medal-1);
-  font-family: var(--font-han);
-  font-size: 15px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-.t2-wall {
-  fill: var(--city-wall-3);
-}
-.t2-floor {
-  fill: var(--city-wood);
-}
-.t2-column,
-.t2-altar,
-.t2-merit,
-.t2-lantern {
-  fill: var(--brand);
-}
-.t2-cord {
-  stroke: var(--city-trim);
-  stroke-width: 2;
-}
-.t2-halo {
-  fill: none;
-  stroke: var(--medal-1);
-  stroke-width: 6;
-}
-.t2-halo-inner {
-  fill: none;
-  stroke: var(--medal-1);
-  stroke-width: 3;
-}
-.t2-buddha,
-.t2-flame {
-  fill: var(--medal-1);
-}
-.t2-hair {
-  fill: var(--city-trim);
-}
-.t2-lotus {
-  fill: var(--shop-awning);
-}
-.t2-candle {
-  fill: var(--surface);
-}
-.t2-cushion {
-  fill: var(--city-flower-2);
 }
 
 .temple-panel {
@@ -447,4 +334,9 @@
 .prayers-chip--unread {
   background: var(--brand);
   color: var(--on-dark);
+}
+
+/* V26-96: without 3D S32 is the error screen under its bar */
+.temple__error {
+  flex: 1 1 auto;
 }

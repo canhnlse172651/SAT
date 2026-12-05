@@ -1,6 +1,6 @@
-import { STORE_PATH } from '@sat/shared';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
+import { prefetchGiaiTri } from '../app/screen-pages';
 import { Avatar, Icon, type IconName } from '../components';
 import { useNoticeStore } from '../features/profile/notice-store';
 import { InstallButton } from '../features/pwa/InstallButton';
@@ -10,6 +10,7 @@ import { useCurrentScreen } from './current-screen';
 import { ShellFocus } from './shell-focus';
 import { ShellHeaderSlot } from './shell-header-slot';
 import { rememberStoreOpener } from '../features/store/store-opener';
+import { STORE_PATH } from '../features/store/store-path';
 import './layouts.css';
 
 const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[] = [
@@ -21,6 +22,14 @@ const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[]
   { label: 'Xếp hạng', to: '/hv/xep-hang', end: false, icon: 'trophy' },
   { label: 'Tài khoản', to: '/hv/ho-so', end: false, icon: 'acct' },
 ];
+
+/** V26-99 P1-6: about to open Giải trí — start its chunks now. */
+const fetchGiaiTriNow = () => prefetchGiaiTri({ now: true });
+const GIAI_TRI_INTENT = {
+  onPointerEnter: fetchGiaiTriNow,
+  onTouchStart: fetchGiaiTriNow,
+  onFocus: fetchGiaiTriNow,
+};
 
 /**
  * HV shell. Phones (prototype `.hv-shell`): dark app bar with the screen name, content, tab bar.
@@ -57,6 +66,11 @@ export function StudentShell() {
       stop?.();
     };
   }, [userId]);
+  // V26-99 P1-6: the Giải trí map is fetched while the HV is idle on Tự học (S13) — not on S01 (025 AC-6.6)
+  const onSelfStudyHub = screen?.id === 'S13';
+  useEffect(() => {
+    if (onSelfStudyHub) prefetchGiaiTri();
+  }, [onSelfStudyHub]);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset['area'] = 'hv';
@@ -110,6 +124,7 @@ export function StudentShell() {
               key={item.to}
               to={item.to}
               end={item.end}
+              {...(item.to === '/giai-tri' ? GIAI_TRI_INTENT : {})}
               aria-label={
                 item.to === '/hv/ho-so' && notice ? `${item.label} (có thông báo mới)` : undefined
               }

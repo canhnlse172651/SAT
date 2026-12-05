@@ -6,9 +6,9 @@ import { useCityStore, type OtherPlayer } from './city-store';
 /** What the HV may do with another HV right now (AC-3.1, AC-6.1, AC-6.7, AC-8.4, AC-11.4). */
 export interface PlayerActions {
   canChat: (p: OtherPlayer) => boolean;
+  /** AC-8.4: the HV blocked this one — no "Trò chuyện" for them at all. */
+  blocked: (id: string) => boolean;
   near: (id: string) => boolean;
-  /** 3D only (AC-11.4: no "Đi tới" in 2D). */
-  canGo: boolean;
   onChat: (p: OtherPlayer) => void;
   onGo: (p: OtherPlayer) => void;
   onBlock: (id: string, name: string) => void;
@@ -21,11 +21,13 @@ function Actions({ p, a }: { p: OtherPlayer; a: PlayerActions }) {
       {p.busy ? (
         <span className="city-chip city-chip--busy">{CITY_TEXT.busy}</span>
       ) : (
-        <Button size="sm" disabled={!a.canChat(p)} onClick={() => a.onChat(p)}>
-          {CITY_TEXT.chat}
-        </Button>
+        !a.blocked(p.id) && (
+          <Button size="sm" disabled={!a.canChat(p)} onClick={() => a.onChat(p)}>
+            {CITY_TEXT.chat}
+          </Button>
+        )
       )}
-      {a.canGo && !near && (
+      {!near && (
         <Button size="sm" variant="outline" onClick={() => a.onGo(p)}>
           {CITY_TEXT.goTo}
         </Button>

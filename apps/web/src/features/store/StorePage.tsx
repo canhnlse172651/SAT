@@ -14,23 +14,20 @@ import { useDocumentTitle } from '../../lib/use-document-title';
 import { canWebGL } from '../chibi/webgl';
 import { Booth } from './Booth';
 import { ItemDetail } from './ItemDetail';
-import { ShelfList } from './ShelfList';
 import { leaveStore } from './store-opener';
 import { STORE_TEXT, useStoreStore } from './store-store';
 import { presetGender, shelfItems, tryOn } from './store-view';
 import { MissionNotice } from '../missions/MissionNotice';
+import { Scene3DError, type Scene3DFailure } from '../village/Scene3DError';
 import { useMissionsStore } from '../missions/missions-store';
 import './store.css';
-
-/** AC-21.3: shown with the 2D Store. */
-export const NO_BOOTH_TEXT =
-  'Thiết bị của bạn không hiển thị được gian hàng 3D. Bạn vẫn có thể xem và mua trang bị.';
 
 /**
  * S24 "Cửa hàng" (017 REQ-17 – REQ-21), full window: the balance, the gender selector (preset from the saved figure,
  * AC-18.2) and the group selector ("Nón" first, AC-18.1); the shelf of the current choice (AC-18.3, AC-18.4) — the 3D
- * booth with the HV's figure trying on the chosen item, or the 2D grid without 3D (AC-21.3); the chosen item's detail
- * stays open across selector changes (AC-18.5). A load error hides prices and buying until it loads (AC-9.5).
+ * booth with the HV's figure trying on the chosen item; the chosen item's detail stays open across selector changes
+ * (AC-18.5). A load error hides prices and buying until it loads (AC-9.5). Without 3D the page is the 3D error screen
+ * under its bar (V26-96).
  */
 export function StorePage() {
   useDocumentTitle('Cửa hàng');
@@ -42,10 +39,14 @@ export function StorePage() {
   const [gender, setGender] = useState<ItemGender | null>(null);
   const [slot, setSlot] = useState<WearableSlot>(STORE_TABS[0]?.slot ?? 'hat');
   const [selected, setSelected] = useState<string | null>(null);
-  const [has3d, setHas3d] = useState(canWebGL);
+  // V26-99 P3: why the 3D booth cannot run (null while it can)
+  const [fail3d, setFail3d] = useState<Scene3DFailure | null>(() =>
+    canWebGL() ? null : 'noWebGL',
+  );
+  const has3d = fail3d === null;
   const saved = useMemo(() => drawableOf(catalogue?.figure ?? null), [catalogue?.figure]);
   const tried = useMemo(() => tryOn(saved, selected), [saved, selected]);
-  // 023 §7 #3: each item chosen counts once a day for "Mặc thử 3 món ở Cửa hàng" (shelf, list or 2D)
+  // 023 §7 #3: each item chosen counts once a day for "Mặc thử 3 món ở Cửa hàng" (shelf or list)
   const pick = (id: string | null) => {
     setSelected(id);
     if (id) void useMissionsStore.getState().report({ kind: 'tryOn', itemId: id });
@@ -54,7 +55,17 @@ export function StorePage() {
   useEffect(() => {
     void load();
   }, [load]);
+  // V26-99 P2-3: the 3D booth's chunk downloads while the catalogue loads (the booth finds it in the module cache)
+  useEffect(() => {
+    void import('./booth-scene').catch(() => undefined);
+  }, []);
 
+  if (!has3d)
+    return (
+      <StoreFrame balance={null}>
+        <Scene3DError className="store__error" screen="S24" reason={fail3d ?? 'init'} />
+      </StoreFrame>
+    );
   if (status === 'error')
     return (
       <StoreFrame balance={null}>
@@ -88,21 +99,15 @@ export function StorePage() {
         />
       </div>
       <div className={selected ? 'store-main store-main--detail' : 'store-main'}>
-        {has3d ? (
-          <Booth
-            items={items}
-            selected={selected}
-            figure={tried}
-            onPick={pick}
-            onFail={() => setHas3d(false)}
-          />
-        ) : (
-          <div className="store-flat" data-booth="2d" data-shelf={items.map((i) => i.id).join(',')}>
-            <p className="store-flat__note">{NO_BOOTH_TEXT}</p>
-            <ShelfList items={items} selected={selected} variant="2d" onPick={pick} />
-          </div>
-        )}
-        {selected && <ItemDetail key={selected} itemId={selected} picture={!has3d} />}
+        <Booth
+          items={items}
+          selected={selected}
+          figure={tried}
+          saved={saved}
+          onPick={pick}
+          onFail={(reason) => setFail3d((r) => r ?? reason)}
+        />
+        {selected && <ItemDetail key={selected} itemId={selected} />}
       </div>
     </StoreFrame>
   );

@@ -11,6 +11,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { Button, Icon, Skeleton } from '../../components';
 import { useShellFocus } from '../../layouts/shell-focus';
 import { useDocumentTitle } from '../../lib/use-document-title';
+import { createDomWriter } from '../chibi/scene-perf';
 import { canWebGL } from '../chibi/webgl';
 import { useGameStore } from '../game/game-store';
 import { focusSoon } from '../village/village-items';
@@ -18,9 +19,11 @@ import { useVillageStore } from '../village/village-store';
 import { MyPrayers } from './MyPrayers';
 import { OfferingDialog } from './OfferingDialog';
 import { PrayerDialog } from './PrayerDialog';
-import { Temple2D } from './Temple2D';
 import { type TempleConnection, connectTemple, useTempleLive } from './temple-live';
 import type { Anchors, OtherView, TempleSceneHandle, TempleTap } from './temple-scene';
+import { MissionNotice } from '../missions/MissionNotice';
+import { importWithRetry } from '../../lib/load-with-retry';
+import { Scene3DError, type Scene3DFailure } from '../village/Scene3DError';
 import { useTempleStore } from './temple-store';
 import { TEMPLE_TEXT } from './temple-text';
 import './temple.css';
@@ -80,7 +83,7 @@ function nearestFree(
 
 /**
  * S32 "Chùa" (024): full window without the HV shell (AC-1.1) — top bar ("Quay lại", "Chùa · 寺庙 sìmiào", the area,
- * "Lời cầu nguyện của tôi"), the 3D temple (or its 2D picture, AC-15.1) with the names of the other HVs present
+ * "Lời cầu nguyện của tôi"), the 3D temple (or, when 3D cannot run, the error screen — V26-96) with the names of the other HVs present
  * (REQ-11), and the bottom panel whose line and buttons follow where the HV is: the court, the hall standing, kneeling
  * on a cushion, or standing because every cushion is taken (REQ-4 – REQ-6). Boxes: "Cầu nguyện", "Cúng dường",
  * "Lời cầu nguyện của tôi".
@@ -103,8 +106,18 @@ export function TemplePage() {
   const me = useTempleLive((s) => s.me);
   const bows = useTempleLive((s) => s.bows);
 
-  const [view, setView] = useState<'3d' | '2d'>(() => (canWebGL() ? '3d' : '2d'));
-  const [still, setStill] = useState(reducedMotion);
+  // V26-99 P3: why the 3D temple cannot run (null while it can)
+  const [fail3d, setFail3d] = useState<Scene3DFailure | null>(() =>
+    canWebGL() ? null : 'noWebGL',
+  );
+  const has3d = fail3d === null;
+  const fail = useCallback((reason: Scene3DFailure) => setFail3d((r) => r ?? reason), []);
+  // reduced motion (the HV's own setting) only — a slow device lowers the scene's quality instead (V26-99 P2-6)
+  const [still] = useState(reducedMotion);
+  // V26-99 P2-2: the 3D chunk downloads while the temple's data loads (the mount below finds it in the module cache)
+  useEffect(() => {
+    if (has3d) void import('./temple-scene').catch(() => undefined);
+  }, [has3d]);
   const [area, setArea] = useState<TempleArea>('court');
   const [seat, setSeat] = useState<number | null>(null);
   const [bowing, setBowing] = useState(false);
@@ -132,10 +145,12 @@ export function TemplePage() {
 
   // a fresh state each opening (AC-1.5: nothing typed or chosen survives leaving)
   useEffect(() => {
+    // V26-96: without 3D nothing is opened — the page is the error screen
+    if (!canWebGL()) return;
     reset();
-    void load({ source, mode: view });
+    void load({ source });
     return () => reset();
-    // the source and the first view only (NFR-10)
+    // the source only (NFR-10)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load, reset]);
   useEffect(() => {
@@ -147,37 +162,48 @@ export function TemplePage() {
 
   // REQ-11: the live hall while S32 is open in 3D
   useEffect(() => {
-    if (view !== '3d' || status !== 'ok') return;
+    if (!has3d || status !== 'ok') return;
     const c = connectTemple();
     conn.current = c;
     return () => {
       c.stop(true);
       conn.current = null;
     };
-  }, [view, status]);
+  }, [has3d, status]);
 
   /* ---------- the 3D scene ---------- */
   const figure = useMemo(() => drawableOf(home?.figure ?? null), [home?.figure]);
-  const layout = useCallback((a: Anchors) => {
-    for (const [id, el] of names.current) {
-      const an = a[id];
-      if (!an || !an.on) {
-        el.style.visibility = 'hidden';
-        continue;
+  // V26-99 P0-6: the names follow the scene's anchors, writing a style only when it changes
+  const dom = useRef(createDomWriter()).current;
+  const lastAnchors = useRef<Anchors | null>(null);
+  const layout = useCallback(
+    (a: Anchors) => {
+      lastAnchors.current = a;
+      for (const [id, el] of names.current) {
+        const an = a[id];
+        if (!an || !an.on) {
+          dom.style(el, 'visibility', 'hidden');
+          continue;
+        }
+        dom.style(el, 'visibility', 'visible');
+        dom.style(el, 'transform', `translate(${an.x}px, ${an.head - 4}px) translate(-50%, -100%)`);
       }
-      el.style.visibility = 'visible';
-      el.style.transform = `translate(${an.x}px, ${an.head - 4}px) translate(-50%, -100%)`;
-    }
-  }, []);
+    },
+    [dom],
+  );
+  // a name that mounts while the scene is still is placed at once (the scene draws no frame for it)
+  useEffect(() => {
+    if (lastAnchors.current) layout(lastAnchors.current);
+  }, [players, layout]);
   const tapRef = useRef<(t: TempleTap) => void>(() => undefined);
   const ready = status === 'ok' && (!!home || homeStatus === 'error' || homeStatus === 'ok');
   useEffect(() => {
-    if (view !== '3d' || !ready) return;
+    if (!has3d || !ready) return;
     const host = stageHost.current;
     if (!host) return;
     let gone = false;
     let h: TempleSceneHandle | null = null;
-    void import('./temple-scene')
+    void importWithRetry(() => import('./temple-scene'))
       .then(({ mountTemple }) => {
         if (gone) return;
         try {
@@ -186,16 +212,19 @@ export function TemplePage() {
             still,
             onFrame: layout,
             onTap: (t) => tapRef.current(t),
-            onError: () => setView('2d'),
-            onLowFps: () => setStill(true),
+            onError: () => fail('contextLost'),
           });
-        } catch {
-          setView('2d');
+        } catch (err) {
+          console.error('S32: the 3D temple could not be built', err);
+          fail('init');
           return;
         }
         scene.current = h;
       })
-      .catch(() => setView('2d'));
+      .catch(() => {
+        // the chunk, after its retries (P3-2)
+        if (!gone) fail('chunk');
+      });
     return () => {
       gone = true;
       scene.current = null;
@@ -203,7 +232,7 @@ export function TemplePage() {
     };
     // the figure and motion of the first mount; later changes go through the handle
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, ready, layout]);
+  }, [has3d, ready, layout, fail]);
   useEffect(() => {
     scene.current?.setStill(still);
   }, [still]);
@@ -259,7 +288,7 @@ export function TemplePage() {
 
   const enterHall = () => {
     const s = scene.current;
-    if (view === '2d' || !s) return;
+    if (!s) return;
     walk(TEMPLE_POINTS.hallOut, () => {
       s.changeArea(TEMPLE_POINTS.hallIn, () => {
         setArea('hall');
@@ -308,7 +337,7 @@ export function TemplePage() {
   };
   const bow = () => {
     if (bowing) return;
-    if (view === '2d' || still || !scene.current) {
+    if (still || !scene.current) {
       say(TEMPLE_TEXT.bowed);
       conn.current?.bow(3);
       return;
@@ -367,8 +396,7 @@ export function TemplePage() {
   }, [message]);
 
   /* ---------- render ---------- */
-  const areaName =
-    view === '2d' ? TEMPLE_TEXT.hall : area === 'hall' ? TEMPLE_TEXT.hall : TEMPLE_TEXT.court;
+  const areaName = area === 'hall' ? TEMPLE_TEXT.hall : TEMPLE_TEXT.court;
   const topBar = (
     <header className="temple-bar">
       <Button variant="ghost" className="temple-bar__back" onClick={back}>
@@ -379,9 +407,9 @@ export function TemplePage() {
         <h1 ref={title} tabIndex={-1} className="temple-bar__title">
           {TEMPLE_TEXT.title}
         </h1>
-        {status === 'ok' && <p className="temple-bar__area">{areaName}</p>}
+        {has3d && status === 'ok' && <p className="temple-bar__area">{areaName}</p>}
       </div>
-      {status === 'ok' ? (
+      {has3d && status === 'ok' ? (
         <Button
           variant="outline"
           size="sm"
@@ -396,6 +424,13 @@ export function TemplePage() {
     </header>
   );
 
+  if (!has3d)
+    return (
+      <div className="temple" data-screen="S32" data-view="none">
+        {topBar}
+        <Scene3DError className="temple__error" screen="S32" reason={fail3d ?? 'init'} />
+      </div>
+    );
   if (status === 'error')
     return (
       <div className="temple" data-screen="S32">
@@ -403,7 +438,7 @@ export function TemplePage() {
         <div className="temple-load-error" role="alert">
           <p>{TEMPLE_TEXT.loadFailed}</p>
           <div className="temple-load-error__actions">
-            <Button onClick={() => void load({ source, mode: view })}>{TEMPLE_TEXT.retry}</Button>
+            <Button onClick={() => void load({ source })}>{TEMPLE_TEXT.retry}</Button>
             <Button variant="outline" onClick={back}>
               {TEMPLE_TEXT.back}
             </Button>
@@ -424,10 +459,7 @@ export function TemplePage() {
   const practice: Act[] = ['bow', 'pray', 'offer'];
   let line: string | null = null;
   let acts: Act[];
-  if (view === '2d') {
-    line = TEMPLE_TEXT.no3d;
-    acts = practice;
-  } else if (area === 'court') {
+  if (area === 'court') {
     line = TEMPLE_TEXT.courtLine;
     acts = ['enter'];
   } else if (seat !== null) {
@@ -459,37 +491,29 @@ export function TemplePage() {
     else if (a === 'exit') exitHall();
   };
   return (
-    <div
-      className="temple"
-      data-screen="S32"
-      data-view={view}
-      data-area={view === '2d' ? 'hall' : area}
-    >
+    <div className="temple" data-screen="S32" data-view="3d" data-area={area}>
       {topBar}
+      <MissionNotice />
       <div className="temple-stage">
-        {view === '3d' ? (
-          <div
-            ref={stageHost}
-            className="temple-stage__host"
-            aria-label={TEMPLE_TEXT.sceneLabel(areaName)}
-            role="img"
-          >
-            {Object.values(players).map((p) => (
-              <span
-                key={p.id}
-                className="temple-name"
-                ref={(el) => {
-                  if (el) names.current.set(p.id, el);
-                  else names.current.delete(p.id);
-                }}
-              >
-                {p.name}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <Temple2D />
-        )}
+        <div
+          ref={stageHost}
+          className="temple-stage__host"
+          aria-label={TEMPLE_TEXT.sceneLabel(areaName)}
+          role="img"
+        >
+          {Object.values(players).map((p) => (
+            <span
+              key={p.id}
+              className="temple-name"
+              ref={(el) => {
+                if (el) names.current.set(p.id, el);
+                else names.current.delete(p.id);
+              }}
+            >
+              {p.name}
+            </span>
+          ))}
+        </div>
         {liveStatus === 'replaced' && (
           <div className="temple-elsewhere" role="alert">
             <p>{TEMPLE_TEXT.elsewhere}</p>

@@ -3,7 +3,6 @@ import {
   GAME_ERROR_CODES,
   GAME_MESSAGES,
   GAME_RULES,
-  answerRequestSchema,
   applyConversionGifts,
   applyPurchase,
   applyQuizBet,
@@ -12,14 +11,12 @@ import {
   applyRunStart,
   capCredit,
   checkRunPlausibility,
-  isTooFast,
   maxCoins,
   maxDistance,
   maxQuestions3d,
   pruneOpenRuns,
   runEarnings,
   runResultRequestSchema,
-  simpleQuestionSchema,
   startRunRequestSchema,
   vnDayKey,
   type WalletState,
@@ -32,8 +29,7 @@ import {
  * mutate their input — the property loops pass deep-frozen states):
  *   vnDayKey(ms | Date) -> 'YYYY-MM-DD' (Vietnam day)           capCredit(raw, earnedToday) -> credited
  *   runEarnings(coins, correct) -> { coins, bonus, raw }          maxQuestions3d / maxCoins / maxDistance(activeMs)
- *   isTooFast(previousAtMs, receivedAtMs)
- *   checkRunPlausibility({ mode, startedAt, questionCount, storedAnswers }, body, now) -> { ok: true } | { ok: false, reason }
+ *   checkRunPlausibility({ startedAt, questionCount }, body, now) -> { ok: true } | { ok: false, reason }
  *   applyRunStart(state, { runId, startedAt, level }) -> { ok: true, state } | { ok: false, reason: 'RATE_LIMITED' }
  *   applyRunCredit(state, { runId, kind, at, raw, day, distance }) -> { state, outcome: { raw, credited, capped, newRecord } | null }
  *   pruneOpenRuns(state, { cutoff, keep }) -> state
@@ -132,7 +128,6 @@ describe('GAME_RULES', () => {
     expect(GAME_RULES.xuPerCoin).toBe(1);
     expect(GAME_RULES.xuPerCorrect).toBe(5);
     expect(GAME_RULES.maxActiveMs).toBe(60 * MIN);
-    expect(GAME_RULES.minAnswerGapMs).toBe(1500);
     expect(GAME_RULES.startsPerWindow).toBe(120);
     expect(GAME_RULES.startWindowMs).toBe(60 * MIN);
   });
@@ -169,7 +164,7 @@ describe('capCredit and runEarnings', () => {
   });
 });
 
-describe('maxQuestions3d, maxCoins, maxDistance, isTooFast', () => {
+describe('maxQuestions3d, maxCoins, maxDistance', () => {
   it('[017:AC-7.5] maxQuestions3d: first gate after 15 s, then one per 25 s, 144 in 60 min', () => {
     expect(maxQuestions3d(0)).toBe(0);
     expect(maxQuestions3d(14_000)).toBe(0);
@@ -199,27 +194,12 @@ describe('maxQuestions3d, maxCoins, maxDistance, isTooFast', () => {
     expect(d200 - d180).toBeLessThanOrEqual(326);
     expect(maxDistance(30_000)).toBeGreaterThan(maxDistance(29_999));
   });
-  it('[017:AC-7.9] isTooFast: 1,499 ms is too fast, exactly 1,500 ms is valid', () => {
-    expect(isTooFast(1000, 1000 + 1499)).toBe(true);
-    expect(isTooFast(1000, 1000 + 1500)).toBe(false);
-    expect(isTooFast(1000, 1000 + 1501)).toBe(false);
-    expect(isTooFast(1000, 1000)).toBe(true);
-  });
 });
 
 describe('checkRunPlausibility', () => {
   const run3d = (over: Record<string, unknown> = {}) => ({
-    mode: '3d' as const,
     startedAt: S,
     questionCount: 144,
-    storedAnswers: [] as { tooFast: boolean }[],
-    ...over,
-  });
-  const runSimple = (over: Record<string, unknown> = {}) => ({
-    mode: 'simple' as const,
-    startedAt: S,
-    questionCount: 10,
-    storedAnswers: [] as { tooFast: boolean }[],
     ...over,
   });
   const body3d = (over: Record<string, unknown> = {}) => ({
@@ -235,28 +215,11 @@ describe('checkRunPlausibility', () => {
     endReason: 'lives' as const,
     ...over,
   });
-  const bodySimple = (over: Record<string, unknown> = {}) => ({
-    submissionId: UUID,
-    endedAt: new Date(S + 60_000).toISOString(),
-    activeMs: 30_000,
-    coins: 0,
-    distance: null,
-    answers: [],
-    endReason: 'simpleDone' as const,
-    ...over,
-  });
   const now = S + 2 * MIN;
 
   it('[017:AC-7.1] a valid 3D run is ok', () => {
     expect(checkRunPlausibility(run3d(), body3d(), now)).toEqual({ ok: true });
   });
-  it('[017:AC-12.8] a valid simple run (no answers, 0 coins, no distance, no too-fast stored answer) is ok', () => {
-    const stored = [{ tooFast: false }, { tooFast: false }];
-    expect(checkRunPlausibility(runSimple({ storedAnswers: stored }), bodySimple(), now)).toEqual({
-      ok: true,
-    });
-  });
-
   it('[017:AC-7.6] tooLong above 3,600,000 ms active; exactly 60 minutes is fine', () => {
     const at = S + 2 * H;
     const b = { coins: 0, distance: 0, answers: [] };
@@ -347,22 +310,11 @@ describe('checkRunPlausibility', () => {
       reason: 'tooManyQuestions',
     });
   });
-  it('[017:AC-7.9] tooFast when any stored simple answer arrived under 1.5 s after the previous one', () => {
-    const stored = [{ tooFast: false }, { tooFast: true }, { tooFast: false }];
-    expect(checkRunPlausibility(runSimple({ storedAnswers: stored }), bodySimple(), now)).toEqual({
+  it('[017:AC-7.5] modeMismatch: a 3D body without a distance', () => {
+    expect(checkRunPlausibility(run3d(), body3d({ distance: null }), now)).toEqual({
       ok: false,
-      reason: 'tooFast',
+      reason: 'modeMismatch',
     });
-  });
-  it('[017:AC-12.8] modeMismatch: simple body with answers, coins or a distance; 3D body without a distance', () => {
-    const r = runSimple();
-    const reason = { ok: false, reason: 'modeMismatch' };
-    expect(checkRunPlausibility(r, bodySimple({ answers: [{ i: 0, choice: 1 }] }), now)).toEqual(
-      reason,
-    );
-    expect(checkRunPlausibility(r, bodySimple({ coins: 3 }), now)).toEqual(reason);
-    expect(checkRunPlausibility(r, bodySimple({ distance: 10 }), now)).toEqual(reason);
-    expect(checkRunPlausibility(run3d(), body3d({ distance: null }), now)).toEqual(reason);
   });
   it('[017:NFR-5] endedInFuture when the active time exceeds the time since the server start', () => {
     const base = { coins: 0, distance: 0, answers: [] };
@@ -383,12 +335,6 @@ describe('checkRunPlausibility', () => {
     });
     expect(checkRunPlausibility(run3d(), b, S + 25 * H)).toEqual({ ok: true });
     expect(checkRunPlausibility(run3d(), b, S + 25 * H - 1)).toEqual({ ok: true });
-  });
-  it('[017:AC-7.11] tooLate also applies to a simple run, whatever the device-side 24 h outbox rule says', () => {
-    const r = runSimple();
-    const b = bodySimple({ endedAt: new Date(S + 30_000).toISOString() });
-    expect(checkRunPlausibility(r, b, S + 25 * H + 1)).toEqual({ ok: false, reason: 'tooLate' });
-    expect(checkRunPlausibility(r, b, S + 25 * H)).toEqual({ ok: true });
   });
 });
 
@@ -450,46 +396,17 @@ describe('request schemas (loose bounds — F03)', () => {
     void _coins;
     expect(runResultRequestSchema.safeParse(missing).success).toBe(false);
   });
-  it('[017:AC-12.8] answer request: i up to 1000, choice 0..2, strict', () => {
-    const ok = { i: 3, choice: 2, answerId: UUID };
-    expect(answerRequestSchema.safeParse(ok).success).toBe(true);
-    expect(answerRequestSchema.safeParse({ ...ok, variant: 'listen' }).success).toBe(true);
-    expect(answerRequestSchema.safeParse({ ...ok, i: 1000 }).success).toBe(true);
-    expect(answerRequestSchema.safeParse({ ...ok, i: 1001 }).success).toBe(false);
-    expect(answerRequestSchema.safeParse({ ...ok, choice: 3 }).success).toBe(false);
-    expect(answerRequestSchema.safeParse({ ...ok, answerId: 'x' }).success).toBe(false);
-    expect(answerRequestSchema.safeParse({ ...ok, correct: true }).success).toBe(false);
-  });
-  it('[017:AC-1.1] start request: mode 3d | simple, HSK band, sound flag, strict', () => {
-    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 1, sound: true }).success).toBe(
-      true,
-    );
-    expect(
-      startRunRequestSchema.safeParse({ mode: 'simple', level: '7-9', sound: false }).success,
-    ).toBe(true);
-    expect(startRunRequestSchema.safeParse({ mode: 'fast', level: 1, sound: true }).success).toBe(
+  it('[017:AC-1.1] start request: HSK band and sound flag only, strict (V26-96: no mode — every run is 3D)', () => {
+    expect(startRunRequestSchema.safeParse({ level: 1, sound: true }).success).toBe(true);
+    expect(startRunRequestSchema.safeParse({ level: '7-9', sound: false }).success).toBe(true);
+    expect(startRunRequestSchema.safeParse({ mode: 'simple', level: 1, sound: true }).success).toBe(
       false,
     );
-    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 8, sound: true }).success).toBe(
+    expect(startRunRequestSchema.safeParse({ level: 8, sound: true }).success).toBe(false);
+    expect(startRunRequestSchema.safeParse({ level: 1 }).success).toBe(false);
+    expect(startRunRequestSchema.safeParse({ level: 1, sound: true, coins: 5 }).success).toBe(
       false,
     );
-    expect(startRunRequestSchema.safeParse({ mode: '3d', level: 1 }).success).toBe(false);
-    expect(
-      startRunRequestSchema.safeParse({ mode: '3d', level: 1, sound: true, coins: 5 }).success,
-    ).toBe(false);
-  });
-  it('[017:AC-12.8] the simple-mode question carries no correct answer and no word (strict)', () => {
-    const q = {
-      i: 0,
-      type: 'meaningToHanzi',
-      prompt: { meaning: 'xin chào', hanzi: null, audioUrl: null },
-      options: ['你好', '再见', '谢谢'],
-    };
-    expect(simpleQuestionSchema.safeParse(q).success).toBe(true);
-    expect(simpleQuestionSchema.safeParse({ ...q, correct: 0 }).success).toBe(false);
-    expect(simpleQuestionSchema.safeParse({ ...q, word: { hanzi: '你好' } }).success).toBe(false);
-    expect(simpleQuestionSchema.safeParse({ ...q, options: ['你好', '再见'] }).success).toBe(false);
-    expect(simpleQuestionSchema.safeParse({ ...q, i: 10 }).success).toBe(false);
   });
 });
 
@@ -785,7 +702,7 @@ describe('boundary interleaving "accept ‖ prune" (data-model §3, precondition
         const day = vnDayKey(a);
         const state0 = startOk(emptyWallet(), 'R', S);
         // the result is accepted: plausibility passes at a
-        const run = { mode: '3d' as const, startedAt: S, questionCount: 144, storedAnswers: [] };
+        const run = { startedAt: S, questionCount: 144 };
         const body = {
           submissionId: UUID,
           endedAt: new Date(a).toISOString(),
@@ -812,7 +729,7 @@ describe('boundary interleaving "accept ‖ prune" (data-model §3, precondition
     }
   }
   it('[017:AC-7.11] a result 1 ms past 25 h is refused as tooLate', () => {
-    const run = { mode: '3d' as const, startedAt: S, questionCount: 144, storedAnswers: [] };
+    const run = { startedAt: S, questionCount: 144 };
     const body = {
       submissionId: UUID,
       endedAt: new Date(S + 60_000).toISOString(),

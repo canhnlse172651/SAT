@@ -67,6 +67,9 @@ import {
   TEMPLE_PATH,
   WEST_BARRIER,
   WEST_WOODS,
+  EAST_BARRIER,
+  EAST_WOODS,
+  FARM_PATH,
 } from '@sat/shared';
 import {
   type Builder,
@@ -74,6 +77,7 @@ import {
   bench,
   cherry,
   unitBox,
+  unitCyl,
   unitCone,
   flowerBed,
   hedge,
@@ -103,8 +107,10 @@ function drawTree(b: Builder, t: TreePlan, rng: () => number): void {
   else tree(b, t.x, t.z, t.s, rng, y);
 }
 
-/** Draws the static town into `b`. */
-export function buildTown(b: Builder): TownInfo {
+/**
+ * Draws the static town into `b`, step by step (V26-99 P1-2): the scene gives the main thread back at each `yield`.
+ */
+export function* buildTownSteps(b: Builder): Generator<void, TownInfo> {
   const rng = seeded(4511);
   // the forest floor under everything, the meadow inside the forest edge, the cobbled carriageways of the town
   b.box('pine', 0, -0.08, 0, 1400, 0.1, 1400, 0, 0);
@@ -146,25 +152,175 @@ export function buildTown(b: Builder): TownInfo {
     if (kind === 'houses')
       b.box(tex('grass', 'grass'), cx, 0.074, cz, x1 - x0 - 1.8, 0.004, z1 - z0 - 1.8, 0, 0.4);
   }
+  yield;
   crossings(b);
+  yield;
   park(b);
+  yield;
   lot(b);
+  yield;
   // the shared plan: hedges, flower beds, trees, lamps, benches and planters (the walk keeps clear of all of them)
   for (const h of TOWN_DECOR.hedges) hedge(b, h.x, h.z, h.w, h.d);
   for (const bed of TOWN_DECOR.beds) flowerBed(b, bed.x, bed.z, bed.r, rng);
+  yield;
   for (const t of TOWN_DECOR.trees) drawTree(b, t, rng);
+  yield;
   for (const f of ALL_FURNITURE) {
     const y = f.y ?? 0.07;
     if (f.kind === 'lamp') lamp(b, f.x, f.z, y);
     else if (f.kind === 'bench') bench(b, f.x, f.z, f.ry, y);
+    else if (f.kind === 'sign') roadSign(b, f.x, f.z, f.ry, f.sign ?? 'stop', y);
+    else if (f.kind === 'signal') trafficLight(b, f.x, f.z, f.ry, y);
     else planter(b, f.x, f.z, rng, y);
   }
+  yield;
   const roof = houses(b, rng);
+  yield;
   // 022 V26-57: the outskirts beyond the barrier forest (the complexes themselves are items)
   outskirts(b);
+  yield;
   westOutskirts(b);
+  yield;
+  eastOutskirts(b);
+  yield;
   forest(b);
   return { roof };
+}
+
+/* ---------- V26-76: road signs, traffic lights, the covered walk round the park ---------- */
+
+/** A plate in the plane of the pole's face (local +z), turned by ry, at height y. */
+function plate(
+  b: Builder,
+  x: number,
+  z: number,
+  ry: number,
+  y: number,
+  draw: (pb: Builder) => void,
+): void {
+  b.push(x, y, z, ry);
+  draw(b);
+  b.pop();
+}
+
+/** A road sign on a grey pole: stop, pedestrian crossing, speed limit, one way, no parking (Vietnamese road signs). */
+function roadSign(
+  b: Builder,
+  x: number,
+  z: number,
+  ry: number,
+  kind: 'stop' | 'walk' | 'limit' | 'oneway' | 'noparking',
+  y: number,
+): void {
+  b.cyl('stone', x, y, z, 0.07, 0.06, 8);
+  b.cyl('kerb', x, y, z, 0.035, 1.75, 8);
+  plate(b, x, z, ry, y + 1.5, (p) => {
+    const f = 0.05;
+    if (kind === 'stop') {
+      p.add(
+        'brand',
+        unitCyl(8),
+        new Matrix4().compose(
+          new Vector3(0, 0, f),
+          new Quaternion()
+            .setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2)
+            .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 8)),
+          new Vector3(0.3, 0.03, 0.3),
+        ),
+      );
+      p.box('frame', 0, 0, f + 0.02, 0.36, 0.08, 0.01);
+    } else if (kind === 'walk') {
+      p.box('cyan', 0, 0, f, 0.52, 0.52, 0.03);
+      p.tri(
+        'frame',
+        new Vector3(-0.2, -0.17, f + 0.02),
+        new Vector3(0.2, -0.17, f + 0.02),
+        new Vector3(0, 0.2, f + 0.02),
+      );
+      p.sphere('post', 0, 0.02, f + 0.025, 0.035, 0.035, 0.01, 6);
+      p.box('post', 0, -0.08, f + 0.025, 0.03, 0.12, 0.01);
+    } else if (kind === 'limit' || kind === 'noparking') {
+      p.add(
+        'brand',
+        unitCyl(24),
+        new Matrix4().compose(
+          new Vector3(0, 0, f),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
+          new Vector3(0.28, 0.03, 0.28),
+        ),
+      );
+      p.add(
+        kind === 'limit' ? 'frame' : 'cyan',
+        unitCyl(24),
+        new Matrix4().compose(
+          new Vector3(0, 0, f + 0.017),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
+          new Vector3(0.21, 0.005, 0.21),
+        ),
+      );
+      if (kind === 'limit') {
+        // "30": two dark digits drawn with bars
+        for (const [dx, dy, w, h] of [
+          [-0.07, 0.08, 0.09, 0.025],
+          [-0.07, 0, 0.09, 0.025],
+          [-0.07, -0.08, 0.09, 0.025],
+          [-0.03, 0, 0.025, 0.18],
+          [0.07, 0.08, 0.09, 0.025],
+          [0.07, -0.08, 0.09, 0.025],
+          [0.03, 0, 0.025, 0.18],
+          [0.11, 0, 0.025, 0.18],
+        ] as const)
+          p.box('post', dx, dy, f + 0.024, w, h, 0.005);
+      } else {
+        p.add(
+          'brand',
+          unitBox(),
+          new Matrix4().compose(
+            new Vector3(0, 0, f + 0.024),
+            new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 4),
+            new Vector3(0.4, 0.04, 0.005),
+          ),
+        );
+      }
+    } else {
+      p.box('cyan', 0, 0, f, 0.6, 0.3, 0.03);
+      p.box('frame', -0.06, 0, f + 0.02, 0.34, 0.06, 0.01);
+      p.tri(
+        'frame',
+        new Vector3(0.11, 0.1, f + 0.02),
+        new Vector3(0.11, -0.1, f + 0.02),
+        new Vector3(0.24, 0, f + 0.02),
+      );
+    }
+  });
+}
+
+/** A traffic light: a dark pole, an arm over the carriageway's edge, the head with red, amber and green. */
+function trafficLight(b: Builder, x: number, z: number, ry: number, y: number): void {
+  b.cyl('stone', x, y, z, 0.08, 0.06, 8);
+  b.cyl('post', x, y, z, 0.045, 2.3, 8);
+  plate(b, x, z, ry, y, (p) => {
+    p.box('post', 0, 1.15, 0.12, 0.22, 0.62, 0.14);
+    p.box('post', 0, 1.15, 0.2, 0.28, 0.68, 0.02);
+    for (const [k, c] of [
+      [0, 'brand'],
+      [1, 'flower2'],
+      [2, 'leaf2'],
+    ] as const)
+      p.add(
+        `flat:${c}`,
+        unitCyl(12),
+        new Matrix4().compose(
+          new Vector3(0, 1.35 - k * 0.19, 0.2),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
+          new Vector3(0.06, 0.02, 0.06),
+        ),
+      );
+    p.box('post', 0, 2.25, 0.4, 0.06, 0.06, 0.8);
+    p.box('post', 0, 2.05, 0.75, 0.16, 0.4, 0.12);
+    for (let k = 0; k < 3; k++)
+      p.box(k === 2 ? 'flat:leaf2' : 'post', 0, 2.17 - k * 0.12, 0.82, 0.07, 0.07, 0.01);
+  });
 }
 
 /** Zebra crossings on every approach of the core's street crossings. */
@@ -265,6 +421,40 @@ function westOutskirts(b: Builder): void {
       b.box('lamp', x, 0.52, z, 0.15, 0.14, 0.15);
       b.cone('stone', x, 0.6, z, 0.17, 0.14, 4, Math.PI / 4);
     }
+}
+
+/* ---------- V26-70: the east forest strip, the woods around the east outskirts, "Đường vào trang trại" ---------- */
+
+function eastOutskirts(b: Builder): void {
+  const rng = seeded(2670);
+  const step = 1.5;
+  const r = FARM_PATH;
+  const dense = (area: Rect, keep: (x: number, z: number) => boolean) => {
+    for (let x = area.x0 + 0.5; x <= area.x1 - 0.4; x += step)
+      for (let z = area.z0 + 0.5; z <= area.z1 - 0.4; z += step) {
+        const px = x + (rng() - 0.5) * step * 0.7;
+        const pz = z + (rng() - 0.5) * step * 0.8;
+        if (!keep(px, pz)) continue;
+        belt(b, rng, px, pz, 1.0 + rng() * 0.6);
+      }
+  };
+  const floor = (f: Rect) =>
+    b.box('pine', (f.x0 + f.x1) / 2, -0.008, (f.z0 + f.z1) / 2, f.x1 - f.x0, 0.004, f.z1 - f.z0);
+  // the strip: dense over its whole length, clear of the lane's corridor
+  dense(EAST_BARRIER, (_x, z) => z < r.z0 - 0.8 || z > r.z1 + 0.8);
+  floor({ ...EAST_BARRIER, z1: r.z0 - 0.4 });
+  floor({ ...EAST_BARRIER, z0: r.z1 + 0.4 });
+  for (const w of EAST_WOODS) {
+    floor(w);
+    const edge = w.z1 <= 0 ? w.z1 : w.z0;
+    dense(w, (x, z) => Math.abs(z - edge) < 9 || x < EAST_BARRIER.x1 + 6 || rng() < 0.6);
+  }
+  // "Đường vào trang trại": a packed-earth country lane with a grass strip in the middle
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const len = r.x1 - r.x0;
+  b.box(tex('court', 'paving'), cx, 0.008, cz, len, 0.004, r.z1 - r.z0, 0, 0.5);
+  b.box(tex('grass', 'grass'), cx, 0.012, cz, len, 0.002, 0.35, 0, 0.4);
 }
 
 /* ---------- 022 V26-57: the outskirts — barrier forest, roads, railway, airside (statics; REQ-23) ---------- */
@@ -630,13 +820,7 @@ function lot(b: Builder): void {
     template('gateArch', () => new TorusGeometry(LOT_GATE.half + 0.12, 0.09, 8, 32, Math.PI)),
     new Matrix4().makeTranslation(LOT_GATE.x, 3.15, fz),
   );
-  b.box('primary', LOT_GATE.x, 2.75, fz, 3.7, 0.9, 0.16);
-  b.box('gold', LOT_GATE.x, 2.75, fz - 0.02, 3.86, 1.04, 0.12);
-  for (let i = 0; i < 12; i++) {
-    const t = i / 11;
-    b.sphere('flat:lamp', LOT_GATE.x - 1.85 + t * 3.7, 3.25, fz + 0.09, 0.045);
-    b.sphere('flat:lamp', LOT_GATE.x - 1.85 + t * 3.7, 2.25, fz + 0.09, 0.045);
-  }
+  // V26-72: the signboard itself is the scene's (it turns to face the viewer — `GATE_SIGN`)
   // bunting from the gate to the runner's front
   const bunting = (a: Vector3, c: Vector3) => {
     const n = 11;
@@ -775,6 +959,13 @@ export function waterMeshes(material: Material): Mesh[] {
 
 /* ---------- the gate's signboard ---------- */
 
+/**
+ * V26-72 (owner 2026-12-01: the words were not sharp): the gate's signboard — a large marquee board standing on the
+ * arch's top (centre `y`, `z` in front of the gate line), square with the gate (V26-75: never turned askew to it) and
+ * leaning back by `tilt` towards the camera looking down, so the words read large; drawn by the scene with its text.
+ */
+export const GATE_SIGN = { y: 5.86, z: 0.1, w: 5.8, h: 1.55, tilt: 0.5 } as const;
+
 /** The text "Khu trò chơi" for the gate's signboard (019 §7, V26-47), drawn on a canvas at the full device resolution. */
 /** 022: the same signboard texture also writes "Phố giao tiếp" for the arch of the conversation street. */
 export function signTexture(
@@ -783,23 +974,34 @@ export function signTexture(
   text = 'Khu trò chơi',
 ): Texture | null {
   if (typeof document === 'undefined') return null;
+  // V26-72: the words as large as the board allows, a crisp dark outline instead of a blurred shadow (the blur made the
+  // edges soft), mipmaps with anisotropic filtering. V26-99 P3-4: 1024 px wide (the 5.8 m board spans about 1000 device px
+  // at the largest zoom) — a quarter of the 2048 × 512 texture's memory
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 256;
   const g = c.getContext('2d');
   if (!g) return null;
   g.clearRect(0, 0, c.width, c.height);
-  g.fillStyle = '#ffffff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `800 132px ${font}`;
-  g.shadowColor = 'rgba(0,0,0,0.35)';
-  g.shadowOffsetY = 6;
-  g.shadowBlur = 8;
-  g.fillText(text, c.width / 2, c.height / 2 + 6);
+  let size = 170;
+  g.font = `900 ${size}px ${font}`;
+  while (g.measureText(text).width > c.width * 0.9 && size > 60) {
+    size -= 5;
+    g.font = `900 ${size}px ${font}`;
+  }
+  const y = c.height / 2 + size * 0.04;
+  g.lineJoin = 'round';
+  g.lineWidth = Math.round(size * 0.14);
+  g.strokeStyle = '#0b1a45';
+  g.strokeText(text, c.width / 2, y);
+  g.fillStyle = '#ffffff';
+  g.fillText(text, c.width / 2, y);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = anisotropy;
+  t.generateMipmaps = true;
   return t;
 }
 

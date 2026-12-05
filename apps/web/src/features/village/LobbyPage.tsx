@@ -8,16 +8,17 @@ import { NotFoundPage } from '../../pages/NotFoundPage';
 import { ChibiStage } from '../chibi/ChibiStage';
 import { canWebGL } from '../chibi/webgl';
 import { useGameStore } from '../game/game-store';
-import { Figure2D } from './Figure2D';
 import { QuizLobby } from './QuizLobby';
 import { RunnerLobby } from './RunnerLobby';
+import { Scene3DError, type Scene3DFailure } from './Scene3DError';
 import { VILLAGE_PATH, VILLAGE_TEXT, focusSoon, gameOf, type VillageItem } from './village-items';
 import { useVillageStore } from './village-store';
 import './village.css';
 
 /**
  * S27 "Sảnh chờ" (019 REQ-8 – REQ-10): one lobby screen for every game of the map. A slug that is not a game of §7
- * (unknown, "Sắp ra mắt", the Store) is A05 (AC-2.4).
+ * (unknown, "Sắp ra mắt", the Store) is A05 (AC-2.4). Without 3D (no WebGL, or the figure's stage did not start) it is
+ * the 3D error screen (V26-96).
  */
 export function LobbyPage() {
   const { game } = useParams();
@@ -36,7 +37,11 @@ function Lobby({ item }: { item: VillageItem }) {
   const home = useGameStore((s) => s.home);
   const load = useGameStore((s) => s.load);
   const title = useRef<HTMLHeadingElement>(null);
-  const [has3d] = useState(canWebGL);
+  // V26-99 P3: why the lobby figure cannot run (null while it can)
+  const [fail3d, setFail3d] = useState<Scene3DFailure | null>(() =>
+    canWebGL() ? null : 'noWebGL',
+  );
+  const has3d = fail3d === null;
 
   // the loading screen fetched it already; a direct link or a refresh loads it here
   useEffect(() => {
@@ -63,12 +68,24 @@ function Lobby({ item }: { item: VillageItem }) {
   const ok = status === 'ok' && home !== null;
   const figure = drawableOf(home?.figure ?? null);
 
+  if (!has3d)
+    return (
+      <div className="lobby lobby--error" data-screen="S27" data-game={item.slug}>
+        <Scene3DError screen="S27" reason={fail3d ?? 'init'} />
+      </div>
+    );
+
   return (
     <div className="lobby" data-screen="S27" data-game={item.slug}>
       <section className="lobby__stage" aria-label="Nhân vật">
-        {/* AC-11.4: the 2D figure shows whenever the 3D stage is absent (no WebGL, or it failed to load) */}
-        {home && has3d && <ChibiStage figure={figure} height={320} className="lobby__chibi" />}
-        {home && <Figure2D figure={figure} />}
+        {home && (
+          <ChibiStage
+            figure={figure}
+            height={320}
+            className="lobby__chibi"
+            onFail={(reason) => setFail3d((r) => r ?? reason)}
+          />
+        )}
       </section>
       <section className="lobby__panel">
         <h1 ref={title} tabIndex={-1} className="lobby__title">

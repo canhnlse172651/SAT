@@ -26,6 +26,8 @@ export interface DailyMissionDoc {
   day: string;
   picks: MissionPickRow[];
   tried: string[];
+  /** V26-89: the conversation topics drawn in the current round of the 9, this day's included (oldest first). */
+  topicBag: string[];
   boxSeen: boolean;
   panelSeen: boolean;
   version: number;
@@ -49,6 +51,7 @@ export const dailyMissionSchema = new Schema<DailyMissionDoc>(
     day: { type: String, required: true },
     picks: { type: [pickSchema], default: [] },
     tried: { type: [String], default: [] },
+    topicBag: { type: [String], default: [] },
     boxSeen: { type: Boolean, default: false },
     panelSeen: { type: Boolean, default: false },
     version: versionField,

@@ -29,6 +29,7 @@ import { parse } from '../../common/validation/parse.js';
 import { AppError } from '../../errors.js';
 import { StudentDirectory } from '../accounts/student-directory.js';
 import { WalletService } from '../game/wallet.service.js';
+import { MissionsService } from '../missions/missions.service.js';
 import {
   TEMPLE_PRAYER_DAY_MODEL,
   TEMPLE_PRAYER_MODEL,
@@ -40,7 +41,7 @@ const oid = (id: string): Types.ObjectId => new Types.ObjectId(id);
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isDup = (err: unknown): boolean => (err as { code?: number }).code === 11000;
 
-const OPEN_SOURCES = ['map', 'list', 'card', 'link', 'guide'] as const;
+const OPEN_SOURCES = ['map', 'list', 'link', 'guide'] as const;
 
 /**
  * 024 Chùa — the stored side: S32's state, prayers (REQ-7, REQ-8), offerings on the 017 wallet (REQ-9, REQ-10) and the
@@ -56,6 +57,7 @@ export class TempleService {
     @InjectModel(TEMPLE_PRAYER_DAY_MODEL) private readonly days: Model<TemplePrayerDayDoc>,
     private readonly wallet: WalletService,
     private readonly students: StudentDirectory,
+    private readonly missions: MissionsService,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -72,15 +74,14 @@ export class TempleService {
 
   /* ---------- HV: S32 ---------- */
 
-  /** `GET /api/temple` (AC-1.1, AC-7.1, AC-9.1); `source` / `mode` only for the log (NFR-10). */
+  /** `GET /api/temple` (AC-1.1, AC-7.1, AC-9.1); `source` only for the log (NFR-10). */
   async state(p: AuthPrincipal, query: Record<string, unknown>): Promise<TempleState> {
     const now = this.clock.now();
     const day = vnDayKey(now);
     await this.wallet.flushPending(p.workspaceId, p.userId);
     const wallet = await this.wallet.ensure(p.workspaceId, p.userId);
     const source = OPEN_SOURCES.find((s) => s === query.source) ?? 'link';
-    const mode = query.mode === '2d' ? '2d' : '3d';
-    this.log.log({ action: 'temple.open', source, mode, result: 'ok' });
+    this.log.log({ action: 'temple.open', source, result: 'ok' });
     return {
       now: now.toISOString(),
       day,
@@ -137,6 +138,8 @@ export class TempleService {
         read: false,
       })) as unknown as TemplePrayerDoc;
       this.log.log({ action: 'temple.prayer', length: prayerLength(req.text), result: 'ok' });
+      // 023 V26-89: "Cầu nguyện (và cúng dường) ở Chùa"
+      await this.missions.record(p.workspaceId, p.userId, { kind: 'prayer' });
       return { prayer: this.view(doc), today: await this.todayCount(p, day) };
     } catch (err) {
       if (!isDup(err)) throw err;
@@ -198,6 +201,7 @@ export class TempleService {
       amount: req.amount,
       result: out.replayed ? 'replayed' : 'ok',
     });
+    if (!out.replayed) await this.missions.record(p.workspaceId, p.userId, { kind: 'offering' });
     return { amount: req.amount, balance: out.balance, offered: out.offered };
   }
 

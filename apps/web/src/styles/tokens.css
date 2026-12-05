@@ -170,6 +170,8 @@
   --city-roof-5: #6b7180;
   --city-wall-6: #d3e4e2;
   --city-wall-7: #ecc9d6;
+  /* 017 S23 runner: light asphalt grey of the road */
+  --runner-road: #c8cbcf;
   /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy
      night, lit blue back wall, cyan edges */
   --studio-night: #061238;
@@ -246,8 +248,9 @@
   /* typography */
   --font-ui: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Newsreader', 'Be Vietnam Pro', Georgia, serif;
-  --font-han-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
-  --font-han: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* V26-99 P1-7: 'SAT Han *' = the self-hosted Noto faces cut to the built-in Hanzi; other Hanzi use the Google Noto face */
+  --font-han-serif: 'SAT Han Serif', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  --font-han: 'SAT Han Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   /* pinyin: Be Vietnam Pro first, then faces that carry the third-tone vowels (ǎ ǐ ǒ ǔ ǚ) */
   --font-pinyin:
     'Be Vietnam Pro', 'Noto Sans', 'Noto Sans SC', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;

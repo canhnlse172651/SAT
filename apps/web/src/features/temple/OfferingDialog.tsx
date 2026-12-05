@@ -64,6 +64,8 @@ export function OfferingDialog({
   const offer = useTempleStore((s) => s.offer);
   const [choice, setChoice] = useState<Choice>(null);
   const [confirming, setConfirming] = useState(false);
+  // AC-15.3: the panel opens again when the confirmation closes — the focus goes back to "Cúng dường {a} xu" that opened it
+  const [back, setBack] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const poor = balance < TEMPLE_RULES.offerMin;
@@ -86,6 +88,7 @@ export function OfferingDialog({
     if (amount === null) return;
     const out = await offer(amount);
     setConfirming(false);
+    setBack(true);
     if (out.ok) onDone(out.amount);
     else if (out.message) setError(out.message);
   };
@@ -103,7 +106,11 @@ export function OfferingDialog({
             <Button variant="outline" onClick={onClose}>
               {TEMPLE_TEXT.close}
             </Button>
-            <Button disabled={!canOffer} onClick={() => setConfirming(true)}>
+            <Button
+              disabled={!canOffer}
+              data-autofocus={back && canOffer ? '' : undefined}
+              onClick={() => setConfirming(true)}
+            >
               {TEMPLE_TEXT.offerButton(canOffer ? amount : null)}
             </Button>
           </>
@@ -159,7 +166,10 @@ export function OfferingDialog({
         <ConfirmOffering
           amount={amount}
           busy={busy}
-          onCancel={() => setConfirming(false)}
+          onCancel={() => {
+            setConfirming(false);
+            setBack(true);
+          }}
           onConfirm={() => void confirm()}
         />
       )}

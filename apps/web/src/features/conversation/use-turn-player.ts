@@ -12,7 +12,7 @@ export const RIGHT_MS = 700;
 export const SPEECH_GUARD_MS = 8000;
 
 /**
- * The timing of one script in `useSceneStore` (022 REQ-5, REQ-8; S30 and, per stage, S31 — AC-17.5): the other role's
+ * The timing of one script in `useSceneStore` (022 REQ-5, REQ-8; per stage of S31 — AC-17.5): the other role's
  * next line at once first, after the reading of the line before, or after a short pause; the newly shown line read
  * aloud with "Tự động đọc"; "Đúng" for a moment, then the reply joins the dialogue. `hold` keeps the next line back
  * while a scripted move runs (S31). `runKey` changes for every new run of a script.
@@ -40,7 +40,6 @@ export function useTurnPlayer({
 }) {
   const cursor = useSceneStore((s) => s.cursor);
   const rightAt = useSceneStore((s) => s.rightAt);
-  const phase = useSceneStore((s) => s.phase);
   const speaking = useSceneStore((s) => s.speaking);
   const lastEnded = useSceneStore((s) => s.lastEnded);
   const reveal = useSceneStore((s) => s.reveal);
@@ -80,17 +79,17 @@ export function useTurnPlayer({
   // the line that just appeared is read aloud with "Tự động đọc" (AC-8.3)
   const lastShown = useRef('');
   useEffect(() => {
-    if (!ready || phase !== 'play' || cursor === 0) return;
+    if (!ready || cursor === 0) return;
     const key = `${runKey}:${cursor - 1}`;
     if (key === lastShown.current) return;
     lastShown.current = key;
     if (autoRead) listen(cursor - 1, 1);
-  }, [ready, cursor, phase, autoRead, listen, runKey]);
+  }, [ready, cursor, autoRead, listen, runKey]);
 
   // the other role's next line: at once first, after the reading of the line before, or after a short pause (AC-5.3)
   const voiceKnown = voice !== undefined;
   useEffect(() => {
-    if (!ready || !script || phase !== 'play' || rightAt !== null || !voiceKnown || hold) return;
+    if (!ready || !script || rightAt !== null || !voiceKnown || hold) return;
     const next = script.lines[cursor];
     if (!next || next.speaker !== 'other') return;
     if (cursor === 0) {
@@ -107,7 +106,6 @@ export function useTurnPlayer({
   }, [
     script,
     who,
-    phase,
     cursor,
     rightAt,
     autoRead,

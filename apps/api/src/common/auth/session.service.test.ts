@@ -1,6 +1,7 @@
 import { getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import type { MongoMemoryServer } from 'mongodb-memory-server';
+import { startMongo, stopMongo } from '../../../../../tests/support/mongo-dir.mjs';
 import { type Model, Types } from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { CLOCK, FixedClock } from '../ports/clock.js';
@@ -18,6 +19,8 @@ const H = 3_600_000;
 const D = 24 * H;
 
 let mongo: MongoMemoryServer;
+
+let dbPath: string;
 let moduleRef: TestingModule;
 let service: SessionService;
 let model: Model<SessionRecord>;
@@ -35,7 +38,7 @@ const outcome = (p: Promise<unknown>) =>
   );
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
+  ({ mongo, dbPath } = await startMongo());
   clock = new FixedClock('2026-03-01T08:00:00.000Z');
   moduleRef = await Test.createTestingModule({
     imports: [
@@ -57,7 +60,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await moduleRef.close();
-  await mongo.stop();
+  await stopMongo(mongo, dbPath);
 });
 
 beforeEach(async () => {
@@ -141,6 +144,32 @@ describe('SessionService', () => {
     await expect(service.validate(a.token)).resolves.toBeDefined();
     expect(await outcome(service.validate(b.token))).toBe('401:UNAUTHENTICATED:expired');
     await expect(service.validate(other.token)).resolves.toBeDefined();
+  });
+
+  it('tells listeners which sessions ended (020 TC-004: the city drops a signed-out HV at once)', async () => {
+    const seen: unknown[] = [];
+    const off = service.onEnded((e) => seen.push(e));
+    const a = hv();
+    const { session } = await service.create(a);
+    await service.revoke(session.sessionId);
+    await service.revokeAllExcept(a.userId, session.sessionId);
+    await service.revokeAll(a.userId, 'locked');
+    off();
+    await service.revoke(session.sessionId);
+    expect(seen).toEqual([
+      { sessionId: session.sessionId, reason: 'logout' },
+      { userId: a.userId, exceptSessionId: session.sessionId, reason: 'password_changed' },
+      { userId: a.userId, reason: 'locked' },
+    ]);
+  });
+
+  it('a throwing listener never breaks the revoke', async () => {
+    const off = service.onEnded(() => {
+      throw new Error('boom');
+    });
+    const { session } = await service.create(hv());
+    await expect(service.revoke(session.sessionId)).resolves.toBeUndefined();
+    off();
   });
 
   it('revokeAll with reason locked yields reason "locked"', async () => {

@@ -97,6 +97,7 @@ const sub = { _id: false, id: false } as const;
  */
 const TX_KINDS: CoinTxKind[] = [
   'run3d',
+  // a "Chế độ đơn giản" run credited before V26-96 (read only)
   'simple',
   'purchase',
   'quizBet',

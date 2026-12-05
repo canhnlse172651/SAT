@@ -1,5 +1,6 @@
 import { MAX_PAGE_LIMIT, paginationQuerySchema } from '@sat/shared';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import type { MongoMemoryServer } from 'mongodb-memory-server';
+import { startMongo, stopMongo } from '../../../../../tests/support/mongo-dir.mjs';
 import mongoose, { type Connection, type Model, Schema, Types } from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppError } from '../../errors.js';
@@ -22,12 +23,14 @@ interface Doc {
 }
 
 let mongo: MongoMemoryServer;
+
+let dbPath: string;
 let conn: Connection;
 let Docs: Model<Doc>;
 const ws = new Types.ObjectId();
 
 beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
+  ({ mongo, dbPath } = await startMongo());
   conn = await mongoose.createConnection(mongo.getUri('persistence')).asPromise();
   const schema = new Schema(
     { workspaceId: workspaceIdField, title: String, secret: String, version: versionField },
@@ -40,7 +43,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await conn.close();
-  await mongo.stop();
+  await stopMongo(mongo, dbPath);
 });
 
 beforeEach(async () => {

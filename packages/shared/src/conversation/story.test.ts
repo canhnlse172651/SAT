@@ -124,8 +124,8 @@ describe('022 V26-55 story events (NFR-10)', () => {
     expect(convEventSchema.safeParse({ ...e, text: '你好' }).success).toBe(false);
   });
 
-  it('[022:NFR-10] V26-57: an S29 opening names its source — "Sân bay", "Ga tàu", the list, a 2D card or a link', () => {
-    for (const source of ['airport', 'station', 'list', 'card', 'link', 'map'] as const) {
+  it('[022:NFR-10] V26-57: an S29 opening names its source — "Sân bay", "Ga tàu", the list or a link', () => {
+    for (const source of ['airport', 'station', 'list', 'link', 'map'] as const) {
       const e = { type: 'topicOpen', situationId: 'ga-tau-san-bay', source };
       expect(convEventSchema.parse(e)).toEqual(e);
     }
@@ -134,6 +134,14 @@ describe('022 V26-55 story events (NFR-10)', () => {
     expect(
       convEventSchema.safeParse({ type: 'topicOpen', situationId: 'khach-san', source: 'tap' })
         .success,
+    ).toBe(false);
+    // V26-96: no 2D map cards and no 2D story any more
+    expect(
+      convEventSchema.safeParse({ type: 'topicOpen', situationId: 'khach-san', source: 'card' })
+        .success,
+    ).toBe(false);
+    expect(
+      convEventSchema.safeParse({ type: 'fallback2d', situationId: 'khach-san' }).success,
     ).toBe(false);
     expect(
       convEventSchema.safeParse({ type: 'start', situationId: 'khach-san-1', source: 'link' })
@@ -154,7 +162,6 @@ describe('022 V26-55 story events (NFR-10)', () => {
       type: 'storyOpen',
       situationId: 'san-bay',
       mode: 'new',
-      view: '3d',
       source: 'airport',
     };
     expect(convEventSchema.parse(open)).toEqual(open);

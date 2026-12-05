@@ -92,7 +92,9 @@
   flex-wrap: wrap;
   max-width: 100%;
 }
+/* NFR-7: short labels ("Nữ", "Áo") still give a 44 × 44 px target */
 .store-pick .seg__item {
+  min-width: 44px;
   min-height: 44px;
 }
 .store-main {
@@ -117,8 +119,7 @@
   .store-main--detail {
     grid-template-columns: minmax(0, 1fr) 340px;
   }
-  .store-main > .booth,
-  .store-main > .store-flat {
+  .store-main > .booth {
     min-height: 0;
   }
   .store-main > .store-detail {
@@ -221,75 +222,19 @@
   color: var(--text-2);
   text-align: center;
 }
-/* AC-21.3: the 2D Store */
-.store-flat {
-  display: grid;
-  gap: var(--sp-3);
-  align-content: start;
-}
-.store-flat__note {
-  margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--warn-soft);
-  color: var(--warn-text);
-}
 .shelf {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.shelf--2d {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--sp-2);
-}
-.store-tile {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-1);
-  width: 100%;
-  min-height: 160px;
-  padding: var(--sp-3) var(--sp-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-.store-tile:hover {
-  border-color: var(--border-strong);
-}
-.store-tile[aria-pressed='true'] {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 2px var(--brand-line);
-}
-.store-tile:focus-visible {
-  box-shadow: var(--focus);
-  outline: none;
-}
-.store-tile__name {
-  font-weight: 600;
-  text-align: center;
-}
-.store-tile__price,
 .shelf-item__price {
   color: var(--primary-text);
   font-weight: 700;
 }
-.store-tile__owned,
 .shelf-item__owned {
   color: var(--st-done);
   font-weight: 700;
 }
-.store-tile__premium {
-  position: absolute;
-  top: var(--sp-1);
-  left: var(--sp-1);
-}
-.store-tile__premium,
 .store-detail__premium,
 .shelf-item__premium {
   padding: 0 var(--sp-2);
@@ -324,10 +269,6 @@
     border-radius: var(--r-lg);
     box-shadow: var(--shadow-card);
   }
-}
-.store-detail__art {
-  display: flex;
-  justify-content: center;
 }
 .store-detail__head {
   display: flex;
@@ -563,4 +504,10 @@
 }
 .booth .shelf-empty {
   align-self: center;
+}
+
+/* V26-96: without 3D the Store is the error screen under its bar */
+.store__error {
+  min-height: min(560px, 70dvh);
+  border-radius: var(--r-lg);
 }

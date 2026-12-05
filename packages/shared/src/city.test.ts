@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   CITY_ERROR_CODES,
   CITY_ITEM_IDS,
-  TALK_SIGN,
+  CIVIC_LAYOUTS,
+  COMMUNITY_BLOCK,
   CITY_MESSAGE_MAX,
   CITY_RULES,
   CITY_TEXT,
   AIRSIDE,
   ALL_FURNITURE,
+  CORE,
   APRON,
   BARRIER,
   BLOCKERS,
@@ -29,6 +31,18 @@ import {
   TEMPLE_PATH,
   WEST_BARRIER,
   WEST_OUTSKIRTS,
+  EAST_BARRIER,
+  EAST_OUTSKIRTS,
+  FARM_GATE,
+  FARM_PATH,
+  HOSPITAL_BLOCK,
+  LUCKY_BLOCK,
+  TOPIC_BLOCKS,
+  TOPIC_BUILDING_IDS,
+  type TopicBuildingId,
+  FARM_BUNDS,
+  BUS_STOPS,
+  onFarmPath,
   CAROUSEL,
   CELL,
   DESTINATION_IDS,
@@ -57,6 +71,12 @@ import {
   WALK_SPEED,
   X_STREETS,
   Z_STREETS,
+  BRIDGE_ANGLE,
+  BRIDGE_DECK_HALF,
+  BRIDGE_HALF_LENGTH,
+  BRIDGE_MID,
+  CHIBI_RADIUS,
+  type Blocker,
   buildWalkGrid,
   cityBlockBodySchema,
   cityMoveBodySchema,
@@ -74,7 +94,20 @@ import {
   type Rect,
 } from './index.js';
 
+/** The first (cold) build of the process, as the web map and the API pay it (perf plan P1-4). */
+const coldStart = performance.now();
 const grid = buildWalkGrid();
+const coldMs = performance.now() - coldStart;
+
+/** V26-76: the unit vector a building's front faces, and a point `ahead` of its door, `side` to its right. */
+const facing = (p: { ry?: number }) => ({
+  x: Math.round(Math.sin(p.ry ?? 0)),
+  z: Math.round(Math.cos(p.ry ?? 0)),
+});
+const ahead = (p: { ry?: number; door: { x: number; z: number } }, dist: number, side = 0) => {
+  const f = facing(p);
+  return { x: p.door.x + f.x * dist - f.z * side, z: p.door.z + f.z * dist + f.x * side };
+};
 
 describe('020 / 019 city walk surface (shared by the API and the web)', () => {
   it('[019:AC-12.2] the plaza start and every door point of §7 are walkable', () => {
@@ -106,9 +139,15 @@ describe('020 / 019 city walk surface (shared by the API and the web)', () => {
     expect(Math.hypot(p.x - POND.x, p.z - POND.z)).toBeLessThan(POND.r + 0.5);
   });
 
-  it('[019:AC-12.7] [022:AC-2.8] the plaza → farthest door walk in town (Phố giao tiếp included) takes 3 – 8 s', () => {
+  it('[019:AC-12.7] the plaza → farthest door walk of the 019 / 021 buildings takes 3 – 8 s', () => {
     const town = CITY_ITEM_IDS.filter(
-      (id) => id !== 'airport' && id !== 'station' && id !== 'temple',
+      (id) =>
+        !id.startsWith('conv') &&
+        id !== 'airport' &&
+        id !== 'station' &&
+        id !== 'temple' &&
+        id !== 'community' &&
+        id !== 'farm',
     );
     const longest = Math.max(
       ...town.map((id) => findPath(grid, SPAWN, ITEM_PLANS[id].door).length),
@@ -117,20 +156,29 @@ describe('020 / 019 city walk surface (shared by the API and the web)', () => {
     expect(longest / WALK_SPEED).toBeLessThanOrEqual(8);
   });
 
+  it('[022:AC-2.8] V26-69: every topic building of the town and the community house is at most 12 s from the plaza', () => {
+    for (const id of [...CITY_ITEM_IDS.filter((i) => i.startsWith('conv')), 'community'] as const) {
+      const s = findPath(grid, SPAWN, ITEM_PLANS[id].door).length / WALK_SPEED;
+      expect(s, `${id} ${s.toFixed(2)} s`).toBeLessThanOrEqual(12);
+    }
+  });
+
   it('[020:AC-2.1] positionAt walks a path at the walking speed and stops at its end', () => {
+    // two legs of one second each
+    const v = WALK_SPEED;
     const path = [
       { x: 0, z: 0 },
-      { x: 4.6, z: 0 },
-      { x: 4.6, z: 4.6 },
+      { x: v, z: 0 },
+      { x: v, z: v },
     ];
     expect(positionAt(path, 0)).toEqual({ x: 0, z: 0, walking: true, heading: Math.PI / 2 });
     const half = positionAt(path, 1000);
-    expect(half.x).toBeCloseTo(4.6);
+    expect(half.x).toBeCloseTo(v);
     expect(half.z).toBeCloseTo(0);
     const later = positionAt(path, 1500);
-    expect(later.z).toBeCloseTo(2.3);
+    expect(later.z).toBeCloseTo(v / 2);
     expect(later.walking).toBe(true);
-    expect(positionAt(path, 5000)).toMatchObject({ x: 4.6, z: 4.6, walking: false });
+    expect(positionAt(path, 5000)).toMatchObject({ x: v, z: v, walking: false });
     expect(positionAt([{ x: 1, z: 2 }], 10)).toMatchObject({ x: 1, z: 2, walking: false });
   });
 
@@ -164,11 +212,10 @@ describe('020 messages (REQ-5)', () => {
     );
     expect(cityMoveBodySchema.safeParse({ cid: 'c1', to: { x: 1e9, z: 0 } }).success).toBe(false);
     expect(cityBlockBodySchema.safeParse({ userId: 'nope' }).success).toBe(false);
-    expect(cityStreamQuerySchema.parse({ tab: 't1', mode: '2d' })).toMatchObject({
-      tab: 't1',
-      mode: '2d',
-    });
-    expect(cityStreamQuerySchema.safeParse({ tab: '', mode: '3d' }).success).toBe(false);
+    expect(cityStreamQuerySchema.parse({ tab: 't1' })).toMatchObject({ tab: 't1' });
+    // V26-96: there is no 2D city any more — a "mode" is an unknown field
+    expect(cityStreamQuerySchema.safeParse({ tab: 't1', mode: '2d' }).success).toBe(false);
+    expect(cityStreamQuerySchema.safeParse({ tab: '' }).success).toBe(false);
   });
 });
 
@@ -195,6 +242,8 @@ describe('019 town plan (V26-47)', () => {
     return { x0: p.x - p.w / 2, x1: p.x + p.w / 2, z0: p.z - p.d / 2, z1: p.z + p.d / 2 };
   };
   const overlaps = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
+  const inside = (r: Rect, x: number, z: number) =>
+    x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
 
   it('[019:AC-4.1] the central park covers 2 × 2 blocks around the middle, larger than the lot and every other block', () => {
     expect(PARK_BLOCK).toEqual({ x0: -10, x1: 10, z0: -10, z1: 10 });
@@ -232,43 +281,171 @@ describe('019 town plan (V26-47)', () => {
     expect(LOT_GATE.z).toBeCloseTo(LOT.z1);
   });
 
-  it('[021:AC-2.1] the lucky number shop is one more shop outside the lot, right beside Cửa hàng on its street', () => {
+  it('[021:AC-2.1] V26-74: the lucky number shop stands alone on a block of its own outside the lot, fronting a street', () => {
     // right after the 6 buildings of 019 (022's topic buildings follow it)
     expect(CITY_ITEM_IDS.indexOf('lucky')).toBe(6);
     const lucky = box('lucky');
-    const store = box('store');
     expect(overlaps(lucky, LOT_BLOCK)).toBe(false);
-    // same street, same building line: both fronts face street z = −10
-    expect(lucky.z1).toBeCloseTo(store.z1);
-    expect(ITEM_PLANS.lucky.door.z).toBeCloseTo(ITEM_PLANS.store.door.z);
-    // neighbours: nothing between them, at most half a metre apart
-    const gap = Math.max(lucky.x0 - store.x1, store.x0 - lucky.x1);
-    expect(gap).toBeGreaterThan(0);
-    expect(gap).toBeLessThanOrEqual(0.5);
+    expect(inside(LUCKY_BLOCK, ITEM_PLANS.lucky.x, ITEM_PLANS.lucky.z)).toBe(true);
+    expect(
+      TOWN_BLOCKS.find((b) => b.r.x0 === LUCKY_BLOCK.x0 && b.r.z0 === LUCKY_BLOCK.z0)?.kind,
+    ).toBe('civic');
+    // nothing else on its block: no other building of §7, no house
+    for (const id of CITY_ITEM_IDS)
+      if (id !== 'lucky') expect(overlaps(box(id), LUCKY_BLOCK), id).toBe(false);
+    for (const h of TOWN_DECOR.houses)
+      expect(inside(LUCKY_BLOCK, h.x, h.z), `house ${h.x},${h.z}`).toBe(false);
+    // larger than the shop it was (2.5 × 3), its door on the sidewalk of the street it faces
+    expect(ITEM_PLANS.lucky.w * ITEM_PLANS.lucky.d).toBeGreaterThanOrEqual(20);
     expect(onStreet(ITEM_PLANS.lucky.door.x, ITEM_PLANS.lucky.door.z)).toBe(true);
   });
 
-  it('[022:AC-2.1] Phố giao tiếp: 7 topic buildings along one street outside the park and the lot, the sign at its head; topic 8 = the two outskirts places (V26-57)', () => {
+  it('[022:AC-2.1] V26-69: the 7 topic buildings are spread over the town, one block each, round the park; topic 8 / 9 in the outskirts', () => {
     const conv = CITY_ITEM_IDS.filter((id) => id.startsWith('conv'));
     expect(conv).toEqual(['conv1', 'conv2', 'conv3', 'conv4', 'conv5', 'conv6', 'conv7']);
-    // #8 – #16 of §7: the street's seven, then "Sân bay" (#15) and "Ga tàu" (#16); 024 adds "Chùa" (#17) last
-    expect(CITY_ITEM_IDS.slice(-10)).toEqual([...conv, 'airport', 'station', 'temple']);
-    const fronts = new Set(conv.map((id) => box(id).z1.toFixed(2)));
-    expect(fronts.size).toBe(1);
+    // #8 – #17 of §7, then V26-69's community house (#18) last
+    expect(CITY_ITEM_IDS.slice(-12)).toEqual([
+      ...conv,
+      'airport',
+      'station',
+      'temple',
+      'community',
+      'farm',
+    ]);
+    const blockOf = (id: CityItemId) =>
+      TOWN_BLOCKS.find((b) => inside(b.r, ITEM_PLANS[id].x, ITEM_PLANS[id].z));
+    const blocks = new Set(conv.map((id) => blockOf(id)));
+    expect(blocks.size).toBe(7);
     for (const id of conv) {
+      // V26-70 / V26-71: every topic building has its own 2 × 2 blocks
+      expect(blockOf(id)?.kind, id).toBe('topic');
+      expect(blockOf(id)?.r, id).toEqual(TOPIC_BLOCKS[id as TopicBuildingId]);
       expect(overlaps(box(id), PARK_BLOCK), id).toBe(false);
       expect(overlaps(box(id), LOT_BLOCK), id).toBe(false);
-      expect(onStreet(ITEM_PLANS[id].door.x, ITEM_PLANS[id].door.z), id).toBe(true);
+      expect(overlaps(box(id), COMMUNITY_BLOCK), id).toBe(false);
+      const door = ITEM_PLANS[id].door;
+      expect(inside(TOPIC_BLOCKS[id as TopicBuildingId], door.x, door.z), id).toBe(true);
     }
-    // west to east in §7 order
-    const xs = conv.map((id) => ITEM_PLANS[id].x);
-    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
-    // the signboard stands where the street is nearest the park, its head point walkable in front of it
-    const nearest = Math.min(...conv.map((id) => Math.abs(ITEM_PLANS[id].x)));
-    expect(Math.abs(TALK_SIGN.x)).toBeLessThan(nearest);
-    const head = destinationPoint(grid, 'talk');
-    expect(isWalkable(grid, head.x, head.z)).toBe(true);
-    expect(Math.hypot(head.x - TALK_SIGN.x, head.z - TALK_SIGN.z)).toBeLessThan(2);
+    // round the park: at least 6 of the 8 compass directions seen from the plaza
+    const octants = new Set(
+      conv.map(
+        (id) => Math.round(Math.atan2(ITEM_PLANS[id].z, ITEM_PLANS[id].x) / (Math.PI / 4)) & 7,
+      ),
+    );
+    expect(octants.size).toBeGreaterThanOrEqual(6);
+    // no two topic buildings are neighbours: doors ≥ 8 map metres apart
+    for (const a of conv)
+      for (const b of conv)
+        if (a < b) {
+          const da = ITEM_PLANS[a].door;
+          const db = ITEM_PLANS[b].door;
+          expect(Math.hypot(da.x - db.x, da.z - db.z), `${a}/${b}`).toBeGreaterThanOrEqual(
+            8 * METRE,
+          );
+        }
+    // a stored 023 "Đi tới" Phố giao tiếp walks to Khách sạn
+    expect(destinationPoint(grid, 'talk')).toEqual(ITEM_PLANS.conv2.door);
+  });
+
+  it('[019:§7] V26-69: the community house takes 2 × 2 blocks east of the park; no street crosses them, its forecourt is walkable', () => {
+    expect(COMMUNITY_BLOCK.x0).toBe(PARK_BLOCK.x1);
+    for (const seg of STREET_SEGMENTS) {
+      const mid = (seg.from + seg.to) / 2;
+      const [x, z] = seg.axis === 'x' ? [seg.at, mid] : [mid, seg.at];
+      expect(
+        x > COMMUNITY_BLOCK.x0 &&
+          x < COMMUNITY_BLOCK.x1 &&
+          z > COMMUNITY_BLOCK.z0 &&
+          z < COMMUNITY_BLOCK.z1,
+        `${seg.axis}=${seg.at}`,
+      ).toBe(false);
+    }
+    const c = ITEM_PLANS.community;
+    // with the topic landmarks (V26-70 / V26-71), the largest buildings of the town
+    const big = ['community', ...TOPIC_BUILDING_IDS] as CityItemId[];
+    for (const a of big)
+      for (const id of CITY_ITEM_IDS)
+        if (!big.includes(id) && inside(TOWN, ITEM_PLANS[id].x, ITEM_PLANS[id].z))
+          expect(ITEM_PLANS[a].w * ITEM_PLANS[a].d, `${a}>${id}`).toBeGreaterThan(
+            2 * ITEM_PLANS[id].w * ITEM_PLANS[id].d,
+          );
+    expect(isWalkable(grid, c.door.x, c.door.z)).toBe(true);
+    expect(isWalkable(grid, c.x, c.z)).toBe(false);
+    // the forecourt between the steps and street z = 10 is walkable on both sides of the fountain
+    for (const side of [-2.2, 2.2]) {
+      const q = ahead(c, 3, side);
+      expect(isWalkable(grid, q.x, q.z), `${q.x},${q.z}`).toBe(true);
+    }
+  });
+
+  it('[019:§7] V26-69: civic places replace whole blocks of houses and keep clear of every building of §7', () => {
+    const kinds = new Set<string>(CIVIC_LAYOUTS.map((c) => c.kind));
+    for (const k of [
+      'community',
+      'clock',
+      'garden',
+      'playground',
+      'court',
+      'busdepot',
+      'parking',
+      'library',
+      'school',
+      'fire',
+      'police',
+      'busstop',
+      'hospital',
+      'farm',
+      'restaurant',
+      'hotel',
+      'market',
+      'cafe',
+      'transit',
+      'bank',
+    ])
+      expect(kinds.has(k), k).toBe(true);
+    const court: Record<string, CityItemId> = {
+      restaurant: 'conv1',
+      hotel: 'conv2',
+      market: 'conv3',
+      cafe: 'conv4',
+      transit: 'conv5',
+      hospital: 'conv6',
+      bank: 'conv7',
+      community: 'community',
+      farm: 'farm',
+      lucky: 'lucky',
+    };
+    for (const c of CIVIC_LAYOUTS) {
+      // V26-70: the farm is the east outskirts
+      const area = c.kind === 'farm' ? EAST_OUTSKIRTS : TOWN;
+      expect(c.kind === 'farm' ? c.r : null).toEqual(c.kind === 'farm' ? EAST_OUTSKIRTS : null);
+      if (c.kind !== 'farm')
+        expect(inside(area, c.r.x0, c.r.z0) && inside(area, c.r.x1, c.r.z1), c.kind).toBe(true);
+      // no house stands on a civic place
+      for (const h of TOWN_DECOR.houses)
+        expect(
+          overlaps(
+            { x0: h.x - h.w / 2, x1: h.x + h.w / 2, z0: h.z - h.d / 2, z1: h.z + h.d / 2 },
+            c.r,
+          ),
+          c.kind,
+        ).toBe(false);
+      for (const id of CITY_ITEM_IDS)
+        if (court[c.kind] !== id) expect(overlaps(box(id), c.r), `${c.kind}/${id}`).toBe(false);
+      // every solid part is an obstacle
+      for (const b of c.boxes)
+        expect(isWalkable(grid, b.x, b.z), `${c.kind}:${b.part}`).toBe(false);
+      for (const d of c.discs)
+        expect(isWalkable(grid, d.x, d.z), `${c.kind}:${d.part}`).toBe(false);
+    }
+    // civic places never overlap each other
+    for (const a of CIVIC_LAYOUTS)
+      for (const b of CIVIC_LAYOUTS)
+        if (a !== b) expect(overlaps(a.r, b.r), `${a.kind}/${b.kind}`).toBe(false);
+    // the map still has plenty of houses
+    expect(TOWN_DECOR.houses.length).toBeGreaterThanOrEqual(16);
+    // V26-74: + the lucky number shop's block
+    expect(TOWN_BLOCKS.filter((b) => b.kind === 'civic').length).toBe(12);
   });
 
   it('[019:AC-4.2] no two buildings overlap and every door point is on the lot paving or a sidewalk', () => {
@@ -277,9 +454,16 @@ describe('019 town plan (V26-47)', () => {
         if (a < b) expect(overlaps(box(a), box(b)), `${a}/${b}`).toBe(false);
     for (const id of CITY_ITEM_IDS) {
       const d = ITEM_PLANS[id].door;
-      // 022 V26-57: the outskirts doors stand on the forecourt road's sidewalk
+      // 022 V26-57: the outskirts doors stand on the forecourt road's sidewalk; V26-69: the community house's on its forecourt
       expect(
-        onLotPaving(d.x, d.z) || onStreet(d.x, d.z) || onOutRoad(d.x, d.z) || onTemplePath(d.x, d.z),
+        onLotPaving(d.x, d.z) ||
+          onStreet(d.x, d.z) ||
+          onOutRoad(d.x, d.z) ||
+          onTemplePath(d.x, d.z) ||
+          (id === 'community' && inside(COMMUNITY_BLOCK, d.x, d.z)) ||
+          // V26-70: the hospital's on its forecourt, the farm's on the yard in front of the barn
+          (id.startsWith('conv') && inside(TOPIC_BLOCKS[id as TopicBuildingId], d.x, d.z)) ||
+          (id === 'farm' && inside(EAST_OUTSKIRTS, d.x, d.z)),
         id,
       ).toBe(true);
     }
@@ -454,7 +638,7 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
     expect(q.z).toBeGreaterThan(MAP.z1 - 0.8);
   });
 
-  it('[019:AC-14.2] [021:AC-2.5] [022:AC-2.6] [022:AC-24.2] [024:AC-3.1] the ten "Chỉ đường" destinations are walkable points in order', () => {
+  it('[019:AC-14.2] [021:AC-2.5] [022:AC-2.6] [022:AC-24.2] [024:AC-3.1] the "Chỉ đường" destinations are walkable points in order (V26-69: topic buildings + community house)', () => {
     expect(DESTINATION_IDS).toEqual([
       'gate',
       'store',
@@ -466,7 +650,22 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
       'airport',
       'station',
       'temple',
+      'conv1',
+      'conv2',
+      'conv3',
+      'conv4',
+      'conv5',
+      'conv6',
+      'conv7',
+      'community',
+      'farm',
+      'park',
     ]);
+    // V26-90: "Công viên" (the group of the park's places) walks to the plaza
+    expect(destinationPoint(grid, 'park')).toEqual({ x: SPAWN.x, z: SPAWN.z });
+    // V26-69: a topic row / "Nhà sinh hoạt cộng đồng" walks to that building's door point
+    for (const id of ['conv1', 'conv4', 'conv6', 'conv7', 'community', 'farm'] as const)
+      expect(destinationPoint(grid, id)).toEqual(ITEM_PLANS[id].door);
     // 024 AC-3.2: row #10 walks to the door point of "Chùa"
     expect(destinationPoint(grid, 'temple')).toEqual(ITEM_PLANS.temple.door);
     // 022 REQ-24: rows #8 / #9 walk to the door points of "Sân bay" / "Ga tàu" (building destinations)
@@ -517,7 +716,8 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
     expect(BARRIER.z1 - BARRIER.z0).toBeGreaterThanOrEqual(4 * METRE);
     // 024 V26-67 (AC-2.7): west of the meadow the map now holds the west forest strip and the west outskirts
     expect(BARRIER.x0).toBeLessThanOrEqual(WEST_BARRIER.x1);
-    expect(BARRIER.x1).toBeGreaterThanOrEqual(MAP.x1);
+    // V26-70: east of the meadow, the east forest strip and the east outskirts
+    expect(BARRIER.x1).toBeGreaterThanOrEqual(EAST_BARRIER.x0);
     expect(OUTSKIRTS.z0).toBeGreaterThanOrEqual(BARRIER.z1);
     expect(MAP.z1).toBeGreaterThanOrEqual(OUTSKIRTS.z1);
     expect(WALK_EDGE).toBeGreaterThanOrEqual(MAP.z1);
@@ -531,7 +731,8 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
     expect(isWalkable(grid, 0, MAP.z1 + 1)).toBe(false);
     expect(isWalkable(grid, OUTSKIRTS.x0 - 1, OUTSKIRTS.z0 + 5)).toBe(false);
     expect(isWalkable(grid, OUTSKIRTS.x0 + 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
-    expect(isWalkable(grid, MAP.x1 - 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
+    expect(isWalkable(grid, OUTSKIRTS.x1 - 0.8, OUTSKIRTS.z0 + 5)).toBe(true);
+    expect(isWalkable(grid, OUTSKIRTS.x1 + 1, OUTSKIRTS.z0 + 5)).toBe(false);
     // a tap in the barrier away from the road lands on walkable ground outside the barrier (AC-23.5)
     const p = nearestWalkable(grid, 10, mid);
     expect(insideRect(BARRIER, p.x, p.z) && Math.abs(p.x) > STREET_HALF).toBe(false);
@@ -608,6 +809,14 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
     expect(insideRect(TRACKS, t.x, t.z) && !insideRect(CROSSING, t.x, t.z)).toBe(false);
   });
 
+  it('[019:AC-12.7] [022:AC-23.6] the outskirts walks keep ≥ 0.5 s of their 15 s for the tap and the start of the walk (019 TC-069)', () => {
+    for (const id of ['airport', 'station'] as const) {
+      const seconds = findPath(grid, SPAWN, ITEM_PLANS[id].door).length / WALK_SPEED;
+      expect(seconds, `${id}: ${seconds.toFixed(2)} s`).toBeLessThanOrEqual(14.5);
+      expect(seconds, `${id}: ${seconds.toFixed(2)} s`).toBeGreaterThanOrEqual(10.5);
+    }
+  });
+
   it('[022:AC-23.6] the plaza → "Sân bay" and → "Ga tàu" walks each take 10 – 15 s at the walking speed, ≤ 1.2 × the shortest', () => {
     for (const id of ['airport', 'station'] as const) {
       const p = findPath(grid, SPAWN, ITEM_PLANS[id].door);
@@ -648,7 +857,8 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
 
 describe('024 the temple alone in the west outskirts (#17 "Chùa", V26-67)', () => {
   const t = ITEM_PLANS.temple;
-  const inside = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+  const inside = (r: Rect, x: number, z: number) =>
+    x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
   const apart = (a: Rect, b: Rect) => a.x1 < b.x0 || a.x0 > b.x1 || a.z1 < b.z0 || a.z0 > b.z1;
   const rectOfPlan = (p: { x: number; z: number; w: number; d: number }): Rect => ({
     x0: p.x - p.w / 2,
@@ -667,12 +877,16 @@ describe('024 the temple alone in the west outskirts (#17 "Chùa", V26-67)', () 
     expect(apart(WEST_OUTSKIRTS, OUTSKIRTS)).toBe(true);
     // the rest of the strip west of the forest (outside the zone) is forest too
     for (const z of [WEST_OUTSKIRTS.z0 - 3, WEST_OUTSKIRTS.z1 + 3, MAP.z1 - 2])
-      expect(isWalkable(grid, (WEST_OUTSKIRTS.x0 + WEST_OUTSKIRTS.x1) / 2, z), `woods z=${z}`).toBe(false);
+      expect(isWalkable(grid, (WEST_OUTSKIRTS.x0 + WEST_OUTSKIRTS.x1) / 2, z), `woods z=${z}`).toBe(
+        false,
+      );
   });
 
   it('[024:AC-2.1] one compound 22 – 26 m wide and 14 – 18 m deep, alone in the zone, door ≥ 30 m from "Sân bay" and "Ga tàu"', () => {
     const box = rectOfPlan(t);
-    expect(inside(WEST_OUTSKIRTS, box.x0, box.z0) && inside(WEST_OUTSKIRTS, box.x1, box.z1)).toBe(true);
+    expect(inside(WEST_OUTSKIRTS, box.x0, box.z0) && inside(WEST_OUTSKIRTS, box.x1, box.z1)).toBe(
+      true,
+    );
     // the gate faces the road (east, +x): width along z, depth along x
     expect(t.d).toBeGreaterThanOrEqual(22 * METRE);
     expect(t.d).toBeLessThanOrEqual(26 * METRE);
@@ -737,5 +951,601 @@ describe('020 stream / move coordinates cover the whole map (outskirts included)
     expect(cityStreamQuerySchema.safeParse({ tab: 't', z: String(WALK_EDGE + 5) }).success).toBe(
       false,
     );
+  });
+});
+
+describe('V26-70: the hospital landmark and the dairy farm of the east outskirts', () => {
+  const box = (p: { x: number; z: number; w: number; d: number }): Rect => ({
+    x0: p.x - p.w / 2,
+    x1: p.x + p.w / 2,
+    z0: p.z - p.d / 2,
+    z1: p.z + p.d / 2,
+  });
+  const within = (r: Rect, x: number, z: number) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
+
+  it('[019:§7] the hospital takes 2 × 2 blocks west of the park; no street crosses them, its forecourt is walkable', () => {
+    for (const seg of STREET_SEGMENTS) {
+      const mid = (seg.from + seg.to) / 2;
+      const [x, z] = seg.axis === 'x' ? [seg.at, mid] : [mid, seg.at];
+      expect(within(HOSPITAL_BLOCK, x, z), `${seg.axis}=${seg.at}`).toBe(false);
+    }
+    expect(HOSPITAL_BLOCK.x1 - HOSPITAL_BLOCK.x0).toBe(20);
+    expect(HOSPITAL_BLOCK.z1 - HOSPITAL_BLOCK.z0).toBe(20);
+    expect(TOWN_BLOCKS.filter((b) => b.kind === 'topic').map((b) => b.r)).toContainEqual(
+      HOSPITAL_BLOCK,
+    );
+    const h = ITEM_PLANS.conv6;
+    const r = box(h);
+    expect(within(HOSPITAL_BLOCK, r.x0, r.z0) && within(HOSPITAL_BLOCK, r.x1, r.z1)).toBe(true);
+    expect(isWalkable(grid, h.door.x, h.door.z)).toBe(true);
+    expect(isWalkable(grid, h.x, h.z)).toBe(false);
+    // the forecourt is walkable either side of the garden, from the door down to street z = 20
+    // V26-81: it faces south, towards the viewer; its forecourt runs from the door to street z = 20
+    expect(facing(h)).toEqual({ x: 0, z: 1 });
+    const p = findPath(grid, h.door, { x: h.door.x, z: HOSPITAL_BLOCK.z1 });
+    expect(p.points.length).toBeGreaterThan(0);
+    for (const side of [-3, 3]) {
+      const q = ahead(h, 3, side);
+      expect(isWalkable(grid, q.x, q.z), `${q.x},${q.z}`).toBe(true);
+    }
+    // no bus shelter is left inside its blocks
+    for (const b of BUS_STOPS)
+      expect(within(HOSPITAL_BLOCK, b.x, b.street - STREET_HALF - 0.4), `stop ${b.x}`).toBe(false);
+  });
+
+  it('[019:§7] the east outskirts lie beyond a forest strip east of the meadow; "Đường vào trang trại" is the only way in', () => {
+    expect(EAST_BARRIER.x0).toBeGreaterThanOrEqual(TOWN.x1 + 6 * METRE);
+    expect(EAST_BARRIER.x1 - EAST_BARRIER.x0).toBeGreaterThanOrEqual(4 * METRE);
+    expect(EAST_OUTSKIRTS.x0).toBeGreaterThanOrEqual(EAST_BARRIER.x1);
+    expect(MAP.x1).toBe(EAST_OUTSKIRTS.x1);
+    // the walk grid did not grow: the map is as wide east as west
+    expect(MAP.x1).toBeCloseTo(-MAP.x0, 5);
+    expect(WALK_EDGE).toBeGreaterThanOrEqual(MAP.x1);
+    // the strip runs the whole height of the map, so no two outskirts meet
+    expect(EAST_BARRIER.z0).toBeLessThanOrEqual(MAP.z0);
+    expect(EAST_BARRIER.z1).toBeGreaterThanOrEqual(MAP.z1);
+    const mid = (EAST_BARRIER.x0 + EAST_BARRIER.x1) / 2;
+    expect(isWalkable(grid, mid, 0)).toBe(true);
+    for (const z of [-40, -20, -6, -2.4, 2.4, 6, 20, 40, 70])
+      expect(isWalkable(grid, mid, z), `strip z=${z}`).toBe(false);
+    // the woods north and south of the zone are forest
+    for (const z of [EAST_OUTSKIRTS.z0 - 3, EAST_OUTSKIRTS.z1 + 3, MAP.z1 - 2])
+      expect(isWalkable(grid, (EAST_OUTSKIRTS.x0 + EAST_OUTSKIRTS.x1) / 2, z), `woods z=${z}`).toBe(
+        false,
+      );
+    // the lane continues street z = 0 from the town's east edge to the gate
+    expect(Z_STREETS).toContain((FARM_PATH.z0 + FARM_PATH.z1) / 2);
+    expect(FARM_PATH.x0).toBeLessThanOrEqual(TOWN.x1);
+    expect(onFarmPath(FARM_GATE.x - 0.5, 0)).toBe(true);
+    for (let x = FARM_PATH.x0 + 0.5; x < FARM_PATH.x1; x += 1)
+      expect(isWalkable(grid, x, 0), `lane x=${x.toFixed(1)}`).toBe(true);
+  });
+
+  it('[019:§7] the dairy farm: barn, farmhouse and cabins, cow shed, hay, silos, tractors, rice paddies, a large windmill — all obstacles; the barn door ≤ 20 s from the plaza', () => {
+    const farm = CIVIC_LAYOUTS.find((c) => c.kind === 'farm');
+    expect(farm).toBeDefined();
+    if (!farm) return;
+    const parts = new Set([...farm.boxes.map((b) => b.part), ...farm.discs.map((d) => d.part)]);
+    for (const p of [
+      'farmhouse',
+      'cabin',
+      'shed',
+      'haybarn',
+      'silo',
+      'bale',
+      'tractor',
+      'haul',
+      'paddy',
+      'mill',
+    ])
+      expect(parts.has(p), p).toBe(true);
+    expect(farm.boxes.filter((b) => b.part === 'cabin').length).toBeGreaterThanOrEqual(3);
+    expect(
+      farm.boxes.filter((b) => b.part === 'tractor' || b.part === 'haul').length,
+    ).toBeGreaterThanOrEqual(2);
+    // owner 2026-12-01: rice paddies instead of the pasture, one large windmill, no other wind pump
+    expect(farm.boxes.filter((b) => b.part === 'paddy').length).toBeGreaterThanOrEqual(8);
+    expect(farm.discs.filter((d) => d.part === 'mill')).toHaveLength(1);
+    expect(farm.discs.some((d) => d.part === 'cow' || d.part === 'windmill')).toBe(false);
+    // everything stands inside the zone, nothing overlaps the barn or another part
+    const b = ITEM_PLANS.farm;
+    const solids: Rect[] = [
+      box(b),
+      ...farm.boxes.map((x) => box(x)),
+      ...farm.discs.map((d) => box({ x: d.x, z: d.z, w: 2 * d.r, d: 2 * d.r })),
+    ];
+    for (const r of solids)
+      expect(within(EAST_OUTSKIRTS, r.x0, r.z0) && within(EAST_OUTSKIRTS, r.x1, r.z1)).toBe(true);
+    for (let i = 0; i < solids.length; i++)
+      for (let j = i + 1; j < solids.length; j++) {
+        const p = solids[i];
+        const q = solids[j];
+        if (p && q)
+          expect(p.x0 < q.x1 && q.x0 < p.x1 && p.z0 < q.z1 && q.z0 < p.z1, `${i}/${j}`).toBe(false);
+      }
+    expect(isWalkable(grid, b.x, b.z)).toBe(false);
+    expect(isWalkable(grid, b.door.x, b.door.z)).toBe(true);
+    expect(destinationPoint(grid, 'farm')).toEqual(b.door);
+    const s = findPath(grid, SPAWN, b.door).length / WALK_SPEED;
+    expect(s).toBeLessThanOrEqual(20);
+    // the paddies are water, the two wide bunds between them are walkable and reached from the barn
+    for (const p of farm.boxes.filter((x) => x.part === 'paddy'))
+      expect(isWalkable(grid, p.x, p.z), `paddy ${p.x},${p.z}`).toBe(false);
+    for (const [x, z] of [
+      [FARM_BUNDS.x, FARM_BUNDS.z],
+      [FARM_BUNDS.x, 8],
+      [FARM_BUNDS.x, 25],
+      [EAST_OUTSKIRTS.x0 + 8, FARM_BUNDS.z],
+      [EAST_OUTSKIRTS.x0 + 30, FARM_BUNDS.z],
+    ] as const) {
+      expect(isWalkable(grid, x, z), `bund ${x},${z}`).toBe(true);
+      expect(findPath(grid, b.door, { x, z }).points.at(-1)).toEqual({ x, z });
+    }
+  });
+});
+
+describe('V26-71: every topic building is a landmark on its own 2 × 2 blocks', () => {
+  const r = (p: { x: number; z: number; w: number; d: number }): Rect => ({
+    x0: p.x - p.w / 2,
+    x1: p.x + p.w / 2,
+    z0: p.z - p.d / 2,
+    z1: p.z + p.d / 2,
+  });
+  const strictly = (a: Rect, x: number, z: number) => x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1;
+  const overlaps = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
+
+  it('[022:§7] 7 landmarks of 2 × 2 blocks, apart, no street through them, the outskirts roads kept', () => {
+    expect(TOPIC_BUILDING_IDS).toEqual([
+      'conv1',
+      'conv2',
+      'conv3',
+      'conv4',
+      'conv5',
+      'conv6',
+      'conv7',
+    ]);
+    expect(TOWN_BLOCKS.filter((b) => b.kind === 'topic')).toHaveLength(7);
+    for (const id of TOPIC_BUILDING_IDS) {
+      const t = TOPIC_BLOCKS[id];
+      expect(t.x1 - t.x0, id).toBe(20);
+      expect(t.z1 - t.z0, id).toBeGreaterThanOrEqual(20);
+      for (const seg of STREET_SEGMENTS) {
+        const mid = (seg.from + seg.to) / 2;
+        const [x, z] = seg.axis === 'x' ? [seg.at, mid] : [mid, seg.at];
+        expect(strictly(t, x, z), `${id} ${seg.axis}=${seg.at}`).toBe(false);
+      }
+      for (const other of [PARK_BLOCK, LOT_BLOCK, COMMUNITY_BLOCK])
+        expect(overlaps(t, other), id).toBe(false);
+      for (const o of TOPIC_BUILDING_IDS)
+        if (o < id) expect(overlaps(t, TOPIC_BLOCKS[o]), `${id}/${o}`).toBe(false);
+      // the building at the back, the forecourt between its door and the street to the south
+      const p = ITEM_PLANS[id];
+      const box = r(p);
+      expect(strictly(t, box.x0, box.z0) && strictly(t, box.x1, box.z1), id).toBe(true);
+      // V26-76: the forecourt lies in front of the building, whichever way it faces
+      const f = facing(p);
+      const depth =
+        f.z === 1
+          ? t.z1 - box.z1
+          : f.z === -1
+            ? box.z0 - t.z0
+            : f.x === 1
+              ? t.x1 - box.x1
+              : box.x0 - t.x0;
+      expect(depth, id).toBeGreaterThanOrEqual(8);
+      expect(isWalkable(grid, p.door.x, p.door.z), id).toBe(true);
+      expect(isWalkable(grid, p.x, p.z), id).toBe(false);
+      const edge = ahead(p, depth - 1.0);
+      expect(findPath(grid, p.door, edge).points.length, id).toBeGreaterThan(0);
+    }
+    // the roads to the outskirts still start from the town's streets
+    expect(onStreet(0, 38)).toBe(true);
+    expect(onStreet(-38, 0)).toBe(true);
+    expect(onStreet(38, 0)).toBe(true);
+  });
+});
+
+describe('V26-81: the landmarks face the viewer (V26-76 withdrawn); V26-87: Nhà hàng faces the centre', () => {
+  it('[019:§7] every landmark of the town faces south, towards the viewer, except Nhà hàng facing east to the park; each door in front of it', () => {
+    const ids = [
+      'conv1',
+      'conv2',
+      'conv3',
+      'conv4',
+      'conv5',
+      'conv6',
+      'conv7',
+      'community',
+      'lucky',
+    ] as const;
+    const ways = new Set<string>();
+    for (const id of ids) {
+      const p = ITEM_PLANS[id];
+      const f = facing(p);
+      ways.add(`${f.x},${f.z}`);
+      expect(f, id).toEqual(id === 'conv1' ? { x: 1, z: 0 } : { x: 0, z: 1 });
+      // the door is in front of the building's footprint
+      const q = ahead(p, 0.0);
+      expect(
+        Math.abs(q.x - p.x) * Math.abs(f.x) + Math.abs(q.z - p.z) * Math.abs(f.z),
+        id,
+      ).toBeGreaterThan((Math.abs(f.x) * p.w + Math.abs(f.z) * p.d) / 2);
+    }
+    expect(ways.size).toBe(2);
+  });
+
+  it('[022:§7] V26-87: the restaurant opens east, towards the park; its door reaches the street east of its block', () => {
+    const p = ITEM_PLANS.conv1;
+    expect(isWalkable(grid, p.door.x, p.door.z)).toBe(true);
+    expect(p.door.x).toBeGreaterThan(p.x + p.w / 2);
+    expect(findPath(grid, p.door, SPAWN).points.length).toBeGreaterThan(0);
+  });
+});
+
+describe('V26-76: streets of the centre — road signs, the covered walk round the park (V26-77: no street trees)', () => {
+  it('[019:§7] signs and traffic lights stand at the centre crossings, a pergola runs round the park; all are obstacles and every door is still reached', () => {
+    const signs = ALL_FURNITURE.filter((f) => f.kind === 'sign');
+    const lights = ALL_FURNITURE.filter((f) => f.kind === 'signal');
+    expect(signs.length).toBeGreaterThanOrEqual(6);
+    // V26-79: one traffic light per crossroads of the centre (four arms), never on the park
+    expect(lights.length).toBeGreaterThanOrEqual(4);
+    expect(lights.length).toBeLessThanOrEqual(8);
+    for (const f of lights) {
+      expect(Math.abs(f.x) < PARK_BLOCK.x1 && Math.abs(f.z) < PARK_BLOCK.z1, `${f.x},${f.z}`).toBe(
+        false,
+      );
+      const jx = Math.round(f.x / 10) * 10;
+      const near = (v: number, list: readonly number[]) => list.some((c) => Math.abs(c - v) < 1.6);
+      expect(near(f.x, X_STREETS) && near(f.z, Z_STREETS), `${f.x},${f.z} ${jx}`).toBe(true);
+    }
+    expect(new Set(signs.map((f) => f.sign)).size).toBeGreaterThanOrEqual(4);
+    for (const f of [...signs, ...lights]) {
+      expect(
+        f.x >= CORE.x0 && f.x <= CORE.x1 && f.z >= CORE.z0 && f.z <= CORE.z1,
+        `${f.x},${f.z}`,
+      ).toBe(true);
+      expect(isWalkable(grid, f.x, f.z), `${f.x},${f.z}`).toBe(false);
+    }
+    // V26-82: the covered walk round the park is withdrawn; the park's entrances stay open
+    for (const [x, z] of [
+      [0, -8.6],
+      [0, 8.6],
+      [-8.6, 0],
+      [8.6, 0],
+    ] as const)
+      expect(isWalkable(grid, x, z), `${x},${z}`).toBe(true);
+    for (const id of CITY_ITEM_IDS) {
+      const d = ITEM_PLANS[id].door;
+      expect(findPath(grid, SPAWN, d).points.at(-1), id).toEqual(d);
+    }
+  });
+});
+
+describe('019 walking always ends (QA run 2026-12-03-1107: TC-073, TC-066 "S26 treo")', () => {
+  /** A walk along the path: ends at its last point, never stuck half-way. */
+  const walkEnds = (points: { x: number; z: number }[], length: number) => {
+    const end = positionAt(points, ((length + 1) / WALK_SPEED) * 1000);
+    expect(end.walking).toBe(false);
+    return end;
+  };
+  const timed = <T>(f: () => T): [T, number] => {
+    const t0 = performance.now();
+    const out = f();
+    return [out, performance.now() - t0];
+  };
+
+  it('[019:AC-12.4] TC-073: the plaza → (−20; 30,55) — the door of Siêu thị & chợ — is found and walked to the end', () => {
+    const to = nearestWalkable(grid, -20, 30.55);
+    const p = findPath(grid, SPAWN, to);
+    expect(p.points.at(-1)).toEqual(to);
+    const end = walkEnds(p.points, p.length);
+    expect(Math.hypot(end.x + 20, end.z - 30.55)).toBeLessThan(0.01);
+    // from where the QA run saw the page stop (−18,3; 30,5) the rest of the walk ends too
+    const rest = findPath(grid, nearestWalkable(grid, -18.3, 30.5), to);
+    expect(walkEnds(rest.points, rest.length).x).toBeCloseTo(-20, 5);
+  });
+
+  it('[019:AC-12.4] TC-066 step 5: from the back yard to the meadow point by the west forest edge and to the temple door', () => {
+    const from = nearestWalkable(grid, -17.62, -16.02);
+    for (const goal of [
+      { x: MAP.x0 + 1.5, z: 4 },
+      { x: ITEM_PLANS.temple.door.x, z: ITEM_PLANS.temple.door.z },
+    ]) {
+      const to = nearestWalkable(grid, goal.x, goal.z);
+      const p = findPath(grid, from, to);
+      expect(p.points.at(-1), JSON.stringify(goal)).toEqual(to);
+      walkEnds(p.points, p.length);
+    }
+  });
+
+  /** The quickest of 3 runs (ms): a garbage-collection pause on a busy machine is not the function's own time. */
+  const quickest = (f: () => unknown) => Math.min(...[0, 1, 2].map(() => timed(f)[1]));
+
+  it('[019:AC-12.5] the nearest walkable point of a point far from the walkable ground answers at once', () => {
+    // grid corners and the forest beyond the map edge: up to ~40 m from the walkable ground (the square-by-square ring
+    // scan took ~0,3 s here and up to 1,3 s elsewhere; a point that is not a number scanned the whole grid for 6 s)
+    const e = WALK_EDGE + 4;
+    for (const [x, z] of [
+      [-e, -e],
+      [e, -e],
+      [-e, e],
+      [e, e],
+      [0, -e],
+      [-94.6, -89.1],
+      [-102.1, 71.6],
+      [72.4, -50.6],
+      [Number.NaN, 4],
+      [4, Number.NaN],
+      [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY],
+    ] as const) {
+      const p = nearestWalkable(grid, x, z);
+      expect(isWalkable(grid, p.x, p.z), `nearestWalkable(${x}, ${z})`).toBe(true);
+      const ms = quickest(() => nearestWalkable(grid, x, z));
+      expect(ms, `nearestWalkable(${x}, ${z}) took ${ms.toFixed(1)} ms`).toBeLessThan(40);
+    }
+  });
+
+  it('[019:AC-12.5] every point on and 8 m around the map (every 1 m) has a walkable nearest point, found within a bound', () => {
+    for (let x = MAP.x0 - 8; x <= MAP.x1 + 8; x += 1)
+      for (let z = MAP.z0 - 8; z <= MAP.z1 + 8; z += 1) {
+        const [p, ms] = timed(() => nearestWalkable(grid, x, z));
+        expect(isWalkable(grid, p.x, p.z), `nearestWalkable(${x}, ${z})`).toBe(true);
+        expect(ms, `nearestWalkable(${x}, ${z}) took ${ms.toFixed(0)} ms`).toBeLessThan(1000);
+      }
+  }, 120_000);
+
+  it('[019:AC-12.4] from the plaza a path to a goal every 8 m all over the map is found within a bound and walked to its end', () => {
+    for (let x = MAP.x0 + 0.7; x <= MAP.x1; x += 8)
+      for (let z = MAP.z0 + 0.7; z <= MAP.z1; z += 8) {
+        const to = nearestWalkable(grid, x, z);
+        const [p, ms] = timed(() => findPath(grid, SPAWN, to));
+        expect(ms, `findPath → (${x}, ${z}) took ${ms.toFixed(0)} ms`).toBeLessThan(1500);
+        expect(p.points.at(-1), `findPath → (${x}, ${z})`).toEqual(to);
+        expect(p.points.every((q) => Number.isFinite(q.x) && Number.isFinite(q.z))).toBe(true);
+        walkEnds(p.points, p.length);
+      }
+  }, 300_000);
+});
+
+describe('020 server walk search stays cheap with many walkers (perf plan P3-6, R15)', () => {
+  /** Short walks that need the grid search (not a straight line): what bots and HVs mostly ask for. */
+  const shortDetours = (() => {
+    const out: { a: { x: number; z: number }; b: { x: number; z: number } }[] = [];
+    for (let x = MAP.x0 + 3; x <= MAP.x1 - 8 && out.length < 120; x += 7.3)
+      for (let z = MAP.z0 + 3; z <= MAP.z1 - 8 && out.length < 120; z += 6.1) {
+        if (!isWalkable(grid, x, z)) continue;
+        const a = nearestWalkable(grid, x, z);
+        const b = nearestWalkable(grid, x + 5, z + 4);
+        if (findPath(grid, a, b).points.length > 2) out.push({ a, b });
+      }
+    return out;
+  })();
+
+  it('[020:NFR-2] a short detour does not pay for clearing the whole grid (≈ 6 MB) on every search', () => {
+    expect(shortDetours.length).toBeGreaterThan(40);
+    const cells = grid.n * grid.n;
+    const gScore = new Float32Array(cells);
+    const came = new Int32Array(cells);
+    const closed = new Uint8Array(cells);
+    // what one search used to pay before its first step, measured on this machine at this moment
+    const clearing = () => {
+      const t0 = performance.now();
+      for (let k = 0; k < 20; k++) {
+        gScore.fill(Infinity);
+        came.fill(-1);
+        closed.fill(0);
+      }
+      return (performance.now() - t0) / 20;
+    };
+    const search = () => {
+      const t0 = performance.now();
+      for (const { a, b } of shortDetours) findPath(grid, a, b);
+      return (performance.now() - t0) / shortDetours.length;
+    };
+    // interleaved, the quickest of 5 each: a busy machine slows both alike
+    const clear: number[] = [];
+    const find: number[] = [];
+    for (let k = 0; k < 5; k++) {
+      clear.push(clearing());
+      find.push(search());
+    }
+    const ms = Math.min(...find);
+    const fill = Math.min(...clear);
+    expect(
+      ms,
+      `mean ${ms.toFixed(3)} ms per short search, clearing ${fill.toFixed(3)} ms`,
+    ).toBeLessThan(fill);
+  });
+
+  it('[020:NFR-5] a search never depends on the searches before it — the same route as on a fresh grid', () => {
+    // long searches first leave every buffer of the shared grid dirty
+    findPath(
+      grid,
+      nearestWalkable(grid, MAP.x0 + 1, MAP.z0 + 1),
+      nearestWalkable(grid, MAP.x1 - 1, MAP.z1 - 1),
+    );
+    for (const { a, b } of shortDetours.slice(0, 25)) {
+      const fresh = findPath({ n: grid.n, ok: grid.ok }, a, b);
+      expect(findPath(grid, a, b)).toEqual(fresh);
+      expect(findPath(grid, b, a)).toEqual(findPath({ n: grid.n, ok: grid.ok }, b, a));
+    }
+    // unreachable goal (an obstacle cell) still answers "stay"
+    const blocked = { x: ITEM_PLANS.store.door.x, z: ITEM_PLANS.store.door.z };
+    expect(findPath(grid, SPAWN, blocked).points.at(-1)).toEqual(
+      findPath({ n: grid.n, ok: grid.ok }, SPAWN, blocked).points.at(-1),
+    );
+  });
+});
+
+/**
+ * Perf plan P1-4 (V26-99): the walk grid as it was built before the fast raster — kept verbatim as the reference the
+ * fast build must match cell for cell.
+ */
+function referenceWalkGrid(): { n: number; ok: Uint8Array } {
+  const toCell = (v: number): number => Math.floor((v + WALK_EDGE) / CELL);
+  const cellCentre = (i: number): number => -WALK_EDGE + (i + 0.5) * CELL;
+  type Seg = { ax: number; az: number; bx: number; bz: number };
+  const segDistance = (x: number, z: number, s: Seg): number => {
+    const dx = s.bx - s.ax;
+    const dz = s.bz - s.az;
+    const len2 = dx * dx + dz * dz;
+    const t = len2 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / len2)) : 0;
+    return Math.hypot(x - (s.ax + dx * t), z - (s.az + dz * t));
+  };
+  const covers = (b: Blocker, x: number, z: number, grow = 0): boolean => {
+    if (b.kind === 'disc') return Math.hypot(x - b.x, z - b.z) <= b.r + grow;
+    if (b.kind === 'rect')
+      return x >= b.x0 - grow && x <= b.x1 + grow && z >= b.z0 - grow && z <= b.z1 + grow;
+    return segDistance(x, z, b) <= b.half + grow;
+  };
+  const POND_BLOCK = POND.r + 0.12;
+  const BRIDGE_DECK: Seg = (() => {
+    const ux = -Math.sin(BRIDGE_ANGLE);
+    const uz = Math.cos(BRIDGE_ANGLE);
+    const half = BRIDGE_HALF_LENGTH + 0.6;
+    return {
+      ax: BRIDGE_MID.x - ux * half,
+      az: BRIDGE_MID.z - uz * half,
+      bx: BRIDGE_MID.x + ux * half,
+      bz: BRIDGE_MID.z + uz * half,
+    };
+  })();
+  const n = Math.ceil((2 * WALK_EDGE) / CELL);
+  const raw = new Uint8Array(n * n);
+  const R = CHIBI_RADIUS;
+  const span = (lo: number, hi: number): [number, number] => [
+    Math.max(0, toCell(lo)),
+    Math.min(n - 1, toCell(hi)),
+  ];
+  const paint = (
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    inside: (x: number, z: number) => boolean,
+    value: 0 | 1,
+  ) => {
+    const [i0, i1] = span(x0, x1);
+    const [j0, j1] = span(z0, z1);
+    for (let j = j0; j <= j1; j++) {
+      const z = cellCentre(j);
+      for (let i = i0; i <= i1; i++) if (inside(cellCentre(i), z)) raw[j * n + i] = value;
+    }
+  };
+  paint(MAP.x0 + R, MAP.x1 - R, MAP.z0 + R, MAP.z1 - R, () => true, 1);
+  const pr = POND_BLOCK + R;
+  paint(
+    POND.x - pr,
+    POND.x + pr,
+    POND.z - pr,
+    POND.z + pr,
+    (x, z) => Math.hypot(x - POND.x, z - POND.z) <= pr,
+    0,
+  );
+  const deck = BRIDGE_DECK_HALF - R;
+  paint(
+    Math.min(BRIDGE_DECK.ax, BRIDGE_DECK.bx) - deck,
+    Math.max(BRIDGE_DECK.ax, BRIDGE_DECK.bx) + deck,
+    Math.min(BRIDGE_DECK.az, BRIDGE_DECK.bz) - deck,
+    Math.max(BRIDGE_DECK.az, BRIDGE_DECK.bz) + deck,
+    (x, z) => segDistance(x, z, BRIDGE_DECK) <= deck,
+    1,
+  );
+  for (const b of BLOCKERS) {
+    const [x0, x1, z0, z1] =
+      b.kind === 'disc'
+        ? [b.x - b.r, b.x + b.r, b.z - b.r, b.z + b.r]
+        : b.kind === 'rect'
+          ? [b.x0, b.x1, b.z0, b.z1]
+          : [
+              Math.min(b.ax, b.bx) - b.half,
+              Math.max(b.ax, b.bx) + b.half,
+              Math.min(b.az, b.bz) - b.half,
+              Math.max(b.az, b.bz) + b.half,
+            ];
+    paint(x0 - R, x1 + R, z0 - R, z1 + R, (x, z) => covers(b, x, z, R), 0);
+  }
+  const ok = new Uint8Array(n * n);
+  const start = toCell(SPAWN.z) * n + toCell(SPAWN.x);
+  if (!raw[start]) return { n, ok };
+  const queue = new Int32Array(n * n);
+  let head = 0;
+  let tail = 0;
+  queue[tail++] = start;
+  ok[start] = 1;
+  while (head < tail) {
+    const c = queue[head++] ?? 0;
+    const i = c % n;
+    if (i > 0 && raw[c - 1] && !ok[c - 1]) {
+      ok[c - 1] = 1;
+      queue[tail++] = c - 1;
+    }
+    if (i < n - 1 && raw[c + 1] && !ok[c + 1]) {
+      ok[c + 1] = 1;
+      queue[tail++] = c + 1;
+    }
+    if (c >= n && raw[c - n] && !ok[c - n]) {
+      ok[c - n] = 1;
+      queue[tail++] = c - n;
+    }
+    if (c < n * n - n && raw[c + n] && !ok[c + n]) {
+      ok[c + n] = 1;
+      queue[tail++] = c + n;
+    }
+  }
+  return { n, ok };
+}
+
+/** FNV-1a over the grid size and every cell. */
+const gridHash = (g: { n: number; ok: Uint8Array }): string => {
+  let h = 0x811c9dc5 ^ g.n;
+  for (let c = 0; c < g.ok.length; c++) h = Math.imul(h ^ (g.ok[c] ?? 0), 0x01000193);
+  return `${g.n}:${g.ok.length}:${(h >>> 0).toString(16)}`;
+};
+
+/** Best of `runs` timings of `fn` in ms (the best run is the least disturbed by the machine's load). */
+const bestMs = (fn: () => unknown, runs: number): number => {
+  let best = Infinity;
+  for (let r = 0; r < runs; r++) {
+    const t0 = performance.now();
+    fn();
+    best = Math.min(best, performance.now() - t0);
+  }
+  return best;
+};
+
+describe('perf plan P1-4: the walk grid off the critical path (V26-99)', () => {
+  const referenceStart = performance.now();
+  const reference = referenceWalkGrid();
+  const referenceColdMs = performance.now() - referenceStart;
+
+  it('[020:NFR-5] the fast raster gives the very same grid as the reference build, cell for cell', () => {
+    const fresh = buildWalkGrid({ fresh: true });
+    expect(fresh.n).toBe(reference.n);
+    expect(gridHash(fresh)).toBe(gridHash(reference));
+    let diff = 0;
+    for (let c = 0; c < reference.ok.length; c++) if (fresh.ok[c] !== reference.ok[c]) diff++;
+    expect(diff).toBe(0);
+    expect(gridHash(grid)).toBe(gridHash(reference));
+  });
+
+  it('[020:NFR-5] the grid is built once per process: later calls return the same grid', () => {
+    expect(buildWalkGrid()).toBe(grid);
+    expect(buildWalkGrid()).toBe(buildWalkGrid());
+    // (compared by identity only: `not.toBe` deep-compares the ~900 000 cells for its hint)
+    expect(buildWalkGrid({ fresh: true }) === grid).toBe(false);
+  });
+
+  it('[019:NFR-2] a full build of the walk grid takes ≤ 40 ms (mid phones ≈ 4× → under the 200 ms long-task budget)', () => {
+    // (the reference ran cold once above, in `describe`)
+    const before = bestMs(referenceWalkGrid, 3);
+    const after = bestMs(() => buildWalkGrid({ fresh: true }), 7);
+    console.info(
+      `walk grid ${reference.n}² — cold: reference ${referenceColdMs.toFixed(1)} ms, fast ${coldMs.toFixed(1)} ms; ` +
+        `warm best: reference ${before.toFixed(1)} ms, fast ${after.toFixed(1)} ms`,
+    );
+    // the build a process really pays is the first, cold one; the warm one shows the machine is not overloaded
+    expect(after).toBeLessThanOrEqual(40);
+    expect(coldMs).toBeLessThanOrEqual(40);
   });
 });

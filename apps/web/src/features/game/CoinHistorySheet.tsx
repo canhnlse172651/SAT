@@ -20,6 +20,7 @@ import { HISTORY_TEXT, useGameStore } from './game-store';
  */
 function labelOf(t: CoinTransactionDto): string {
   if (t.kind === 'run3d') return 'Lượt chơi';
+  // a run of the old "Chế độ đơn giản" (gone since V26-96): older rows keep their label
   if (t.kind === 'simple') return 'Chế độ đơn giản';
   if (t.kind === 'quizBet' || t.kind === 'quizWin') return QUIZ_MESSAGES.historyLabel(t.kind);
   // 021 AC-13.1: the count is the amount over the price (100 xu) or the payout (1.000 xu) of one number

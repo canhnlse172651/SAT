@@ -59,7 +59,6 @@ export const convEventSchema = z.strictObject({
     'stageLeave',
     'restart',
     'storyDone',
-    'fallback2d',
     'lowFps',
     // V26-57 (NFR-10): S29 opened — with how it was reached
     'topicOpen',
@@ -72,11 +71,10 @@ export const convEventSchema = z.strictObject({
   platform: z.string().max(60).optional(),
   stage: z.number().int().min(1).max(5).optional(),
   mode: z.enum(['new', 'resume']).optional(),
-  view: z.enum(['3d', '2d']).optional(),
   mistakes: z.number().int().min(0).max(60).optional(),
   durationMs: z.number().int().min(0).max(86_400_000).optional(),
-  /** `topicOpen` / `storyOpen`: a tap on "Sân bay" / "Ga tàu" / a street building (`map`), the equivalent list, a 2D card or a link. */
-  source: z.enum(['airport', 'station', 'map', 'list', 'card', 'link']).optional(),
+  /** `topicOpen` / `storyOpen`: a tap on "Sân bay" / "Ga tàu" / a street building (`map`), the equivalent list or a link. */
+  source: z.enum(['airport', 'station', 'map', 'list', 'link']).optional(),
 });
 
 /** One client event (S30 and, since V26-55, the S31 story). */

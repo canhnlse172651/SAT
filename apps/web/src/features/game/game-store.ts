@@ -3,7 +3,6 @@ import {
   GAME_MESSAGES,
   GAME_RULES,
   type GameHome,
-  type GameMode,
   type HskBand,
   type RunStarted,
   coinHistorySchema,
@@ -17,11 +16,8 @@ type Status = 'idle' | 'loading' | 'ok' | 'error';
 
 /** Copy of S22 that the spec words but `@sat/shared` does not carry (page-only). */
 export const S22_TEXT = {
-  loadError: 'Không tải được thông tin trò chơi. Vui lòng thử lại.',
   noWords: 'Kho tự học chưa có đủ từ vựng để chơi. Hãy quay lại sau.',
   notEnough: 'Chưa đủ từ',
-  no3d: 'Thiết bị của bạn không chạy được trò chơi 3D. Hãy dùng Chế độ đơn giản.',
-  motion: 'Trò chơi 3D có chuyển động liên tục. Bạn có thể dùng Chế độ đơn giản.',
   startFailed: 'Không bắt đầu được lượt chơi. Vui lòng thử lại.',
 } as const;
 
@@ -46,11 +42,8 @@ interface GameState {
   loadHistory: () => Promise<void>;
   load: () => Promise<void>;
   setLevel: (level: HskBand) => void;
-  /**
-   * Starts a run; true when S23 can open (AC-4.1, AC-12.2); a 429 keeps the HV on S22 (AC-7.10). `onStarted` runs once
-   * the server started it, before S23 switches to it (the slow-device switch ends the 3D run there — AC-12.7).
-   */
-  start: (mode: GameMode, sound: boolean, onStarted?: () => void) => Promise<boolean>;
+  /** Starts a (3D) run; true when S23 can open (AC-4.1); a 429 keeps the HV where they are (AC-7.10). */
+  start: (sound: boolean) => Promise<boolean>;
 }
 
 /** The last level played when still playable, else the first playable one, else HSK 1 (AC-2.2). */
@@ -89,16 +82,15 @@ export const useGameStore = create<GameState>()((set, get) => ({
     }
   },
   setLevel: (level) => set({ level, startError: null }),
-  start: async (mode, sound, onStarted) => {
+  start: async (sound) => {
     set({ starting: true, startError: null });
     try {
       const run = runStartedSchema.parse(
         await apiRequest<unknown>('/game/runs', {
           method: 'POST',
-          body: JSON.stringify({ mode, level: get().level, sound }),
+          body: JSON.stringify({ level: get().level, sound }),
         }),
       );
-      onStarted?.();
       set({ starting: false, run });
       return true;
     } catch (err) {

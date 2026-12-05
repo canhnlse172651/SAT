@@ -1,4 +1,29 @@
 import type { ComponentType } from 'react';
+import { useSessionStore } from '../features/session/session-store';
+import { prefetchOnce, type PrefetchOptions } from '../lib/prefetch';
+
+/**
+ * V26-99 P1-6: the 3D scene chunk (with `three`) of a Giải trí screen. Its page imports it only after mounting and
+ * rendering; the route starts it as soon as the page's own (small) chunk has arrived — before React renders the page —
+ * so it no longer waits for the mount, and it does not take bandwidth from the page chunk the first paint needs.
+ */
+const SCENES = {
+  S23: () => import('../features/game/runner-scene'),
+  S24: () => import('../features/store/booth-scene'),
+  S25: () => import('../features/quiz/studio-scene'),
+  S26: () => import('../features/village/city-scene'),
+  S31: () => import('../features/conversation/story-scene'),
+  S32: () => import('../features/temple/temple-scene'),
+} as const;
+
+function withScene<T>(scene: keyof typeof SCENES, page: () => Promise<T>): () => Promise<T> {
+  return async () => {
+    const loaded = await page();
+    // only for an HV: a GV opening an HV address gets A05 and never needs 3D
+    if (useSessionStore.getState().user?.role === 'HV') SCENES[scene]().catch(() => undefined); // the page retries its own import (importWithRetry)
+    return loaded;
+  };
+}
 
 /** Built screens, by id; each loads its feature page lazily (the rest show PlaceholderPage). */
 export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
@@ -28,16 +53,20 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
   S01: async () => (await import('../features/classes/MyClassesPage')).MyClassesPage,
   // 019 AC-3.2: S22 is replaced by the S26 map; its path (old links, "Về Trò chơi") lands on S26
   S22: async () => (await import('../features/village/GamesRedirect')).GamesRedirect,
-  S23: async () => (await import('../features/game/RunPage')).RunPage,
-  S24: async () => (await import('../features/store/StorePage')).StorePage,
-  S25: async () => (await import('../features/quiz/QuizPage')).QuizPage,
-  S26: async () => (await import('../features/village/VillagePage')).VillagePage,
+  S23: withScene('S23', async () => (await import('../features/game/RunPage')).RunPage),
+  S24: withScene('S24', async () => (await import('../features/store/StorePage')).StorePage),
+  S25: withScene('S25', async () => (await import('../features/quiz/QuizPage')).QuizPage),
+  S26: withScene('S26', async () => (await import('../features/village/VillagePage')).VillagePage),
   S27: async () => (await import('../features/village/LobbyPage')).LobbyPage,
   S28: async () => (await import('../features/lucky/LuckyPage')).LuckyPage,
-  S32: async () => (await import('../features/temple/TemplePage')).TemplePage,
-  S29: async () => (await import('../features/conversation/TopicPage')).TopicPage,
-  S30: async () => (await import('../features/conversation/ScenePage')).ScenePage,
-  S31: async () => (await import('../features/conversation/StoryPage')).RestaurantPage,
+  S32: withScene('S32', async () => (await import('../features/temple/TemplePage')).TemplePage),
+  // 022 V26-63: every topic is a 3D story — S29 shows its S31, S30 links forward there (the old pages are gone)
+  S29: async () => (await import('../features/conversation/TopicRoutes')).TopicStoryPage,
+  S30: async () => (await import('../features/conversation/TopicRoutes')).SituationRedirect,
+  S31: withScene(
+    'S31',
+    async () => (await import('../features/conversation/StoryPage')).RestaurantPage,
+  ),
   S02: async () => (await import('../features/classes/ClassHomePage')).ClassHomePage,
   S11: async () => (await import('../features/classes/LessonUnitPage')).LessonUnitPage,
   S03: async () => (await import('../features/steps/StepViewPage')).StepViewPage,
@@ -50,3 +79,12 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
   S10: async () => (await import('../features/profile/ProfilePage')).ProfilePage,
   S12: async () => (await import('../features/profile/StudentProfilePage')).StudentProfilePage,
 };
+
+/**
+ * V26-99 P1-6: fetches the S26 map (page, 3D scene, `three`) ahead — from the HV shell when the HV is idle on S13 or
+ * points at / touches / focuses the "Giải trí" tab. Never at start-up (025 AC-6.6) and never on a slow connection.
+ */
+export function prefetchGiaiTri(options: Omit<PrefetchOptions, 'navigator'> = {}): void {
+  const s26 = SCREEN_PAGES['S26'];
+  if (s26) prefetchOnce('S26', s26, options);
+}

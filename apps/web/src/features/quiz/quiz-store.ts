@@ -303,7 +303,8 @@ export const useQuizStore = create<QuizState>()((set, get) => {
       try {
         const view = await post(roundPath(round, 'next'), { sound: get().sound });
         take(view, view.i !== round.i ? MC_LINES.question(view.i + 1) : undefined);
-        set({ failedAnswer: null, fiftyFailed: false, skipFailed: false });
+        // the AC-11.7 notice belongs to the question the round was resumed at
+        set({ failedAnswer: null, fiftyFailed: false, skipFailed: false, betNotice: null });
       } catch {
         await get().load(true);
       }

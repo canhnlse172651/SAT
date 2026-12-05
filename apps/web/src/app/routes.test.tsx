@@ -377,6 +377,19 @@ describe('019 routes: S26 "Giải trí", S27 "Sảnh chờ"', () => {
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/giai-tri');
   });
+
+  it('[V26-96] without 3D (no WebGL here) S26 shows the 3D error screen; "Về trang chủ" opens S01', async () => {
+    stubFetch({});
+    const { router } = open('/giai-tri', hv);
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Không tải được hình 3D' }),
+    ).toBeInTheDocument();
+    const message = screen.getByText(/Hãy kiểm tra kết nối rồi mở lại sau\./);
+    expect(message).toHaveAttribute('role', 'alert');
+    expect(document.querySelector('[data-village]')).toBeNull();
+    screen.getByRole('button', { name: 'Về trang chủ' }).click();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
+  });
 });
 
 describe('021 route: S28 "Cửa hàng số may mắn"', () => {
