@@ -1,0 +1,442 @@
+{
+ "profile": "low",
+ "stamp": "2026-12-05-1219",
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "options": {
+  "screens": [
+   "S32",
+   "S24",
+   "S25"
+  ],
+  "suite": [
+   "load",
+   "steady"
+  ]
+ },
+ "screens": {
+  "S32": {
+   "readyMs": 6594,
+   "fcpMs": 4080,
+   "fpsMean": 57.3,
+   "fpsP5": 59.5,
+   "jank100": 0,
+   "draws": 115,
+   "tris": 105020,
+   "longTaskMax": 932,
+   "heapEndMB": 10.7
+  },
+  "S24": {
+   "readyMs": 5284,
+   "fcpMs": 2688,
+   "fpsMean": 56,
+   "fpsP5": 59.5,
+   "jank100": 2,
+   "draws": 71,
+   "tris": 8880,
+   "longTaskMax": 364,
+   "heapEndMB": 10
+  },
+  "S25": {
+   "readyMs": 3474,
+   "fcpMs": 2860,
+   "fpsMean": 58.4,
+   "fpsP5": 59.5,
+   "jank100": 0,
+   "draws": 105,
+   "tris": 35736,
+   "longTaskMax": 526,
+   "heapEndMB": 9.8
+  }
+ },
+ "results": [
+  {
+   "screen": "S32",
+   "metric": "readyMs",
+   "value": 6594,
+   "bound": {
+    "max": 3500
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S32",
+   "metric": "fpsMean",
+   "value": 57.3,
+   "bound": {
+    "min": 30
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S32",
+   "metric": "fpsP5",
+   "value": 59.5,
+   "bound": {
+    "min": 25
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S32",
+   "metric": "jank100",
+   "value": 0,
+   "bound": {
+    "max": 1
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S32",
+   "metric": "longTaskMax",
+   "value": 932,
+   "bound": {
+    "max": 300
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S24",
+   "metric": "readyMs",
+   "value": 5284,
+   "bound": {
+    "max": 3500
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S24",
+   "metric": "fpsMean",
+   "value": 56,
+   "bound": {
+    "min": 30
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S24",
+   "metric": "fpsP5",
+   "value": 59.5,
+   "bound": {
+    "min": 25
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S24",
+   "metric": "jank100",
+   "value": 2,
+   "bound": {
+    "max": 1
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S24",
+   "metric": "longTaskMax",
+   "value": 364,
+   "bound": {
+    "max": 300
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S25",
+   "metric": "readyMs",
+   "value": 3474,
+   "bound": {
+    "max": 3500
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S25",
+   "metric": "fpsMean",
+   "value": 58.4,
+   "bound": {
+    "min": 30
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S25",
+   "metric": "fpsP5",
+   "value": 59.5,
+   "bound": {
+    "min": 25
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S25",
+   "metric": "jank100",
+   "value": 0,
+   "bound": {
+    "max": 1
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S25",
+   "metric": "longTaskMax",
+   "value": 526,
+   "bound": {
+    "max": 300
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {},
+ "raw": {
+  "S32": {
+   "screen": "S32",
+   "url": "/giai-tri/chua",
+   "log": [
+    [
+     "hall",
+     8421
+    ],
+    [
+     "sit",
+     "kneel",
+     11733
+    ],
+    [
+     "bowed"
+    ]
+   ],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 6533
+   },
+   "readyMs": 6594,
+   "load": {
+    "marks": {
+     "screen": 4023,
+     "glcanvas": 5971,
+     "temple": 6533
+    },
+    "fcp": 4080,
+    "kb": {
+     "js": 422.8,
+     "css": 27.4,
+     "font": 141.9,
+     "img": 0,
+     "api": 5.7,
+     "other": 3
+    },
+    "requests": 62,
+    "longTasksLoad": 12,
+    "longTaskMaxLoad": 932
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 8.9,
+    "nodes": 137,
+    "listeners": 204,
+    "docs": 1
+   },
+   "interactMs": 16959,
+   "steady": {
+    "seconds": 17,
+    "frames": 972,
+    "fpsMean": 57.3,
+    "fpsP5": 59.5,
+    "p95ms": 16.8,
+    "jank100": 0,
+    "p50ms": 16.7,
+    "p99ms": 33.4,
+    "maxMs": 83,
+    "jank50": 2,
+    "longTasks": 3,
+    "longTaskMs": 201,
+    "longTaskMax": 85,
+    "mutPerSec": 13.3,
+    "drawCallsMedian": 115,
+    "drawFramesShare": 0.84,
+    "trianglesMedian": 105020,
+    "canvases": [
+     {
+      "w": 720,
+      "h": 774
+     }
+    ],
+    "webglContextsCreated": 3,
+    "contextsLost": 1,
+    "dpr": 2
+   },
+   "sseEventsPerSec": 0.23,
+   "heapEnd": {
+    "usedMB": 10.7,
+    "nodes": 151,
+    "listeners": 220,
+    "docs": 1
+   }
+  },
+  "S24": {
+   "screen": "S24",
+   "url": "/tu-hoc/cua-hang",
+   "log": [
+    [
+     "store",
+     {
+      "groups": 6,
+      "tried": 3
+     }
+    ]
+   ],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 5246
+   },
+   "readyMs": 5284,
+   "load": {
+    "marks": {
+     "screen": 2919,
+     "glcanvas": 5025,
+     "booth": 5246
+    },
+    "fcp": 2688,
+    "kb": {
+     "js": 379.2,
+     "css": 28.3,
+     "font": 174.7,
+     "img": 0,
+     "api": 6.3,
+     "other": 3
+    },
+    "requests": 54,
+    "longTasksLoad": 9,
+    "longTaskMaxLoad": 364
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 7.6,
+    "nodes": 207,
+    "listeners": 198,
+    "docs": 5
+   },
+   "interactMs": 10691,
+   "steady": {
+    "seconds": 10.7,
+    "frames": 599,
+    "fpsMean": 56,
+    "fpsP5": 59.5,
+    "p95ms": 16.8,
+    "jank100": 2,
+    "p50ms": 16.7,
+    "p99ms": 66.7,
+    "maxMs": 183,
+    "jank50": 7,
+    "longTasks": 6,
+    "longTaskMs": 675,
+    "longTaskMax": 178,
+    "mutPerSec": 7.9,
+    "drawCallsMedian": 71,
+    "drawFramesShare": 0.51,
+    "trianglesMedian": 8880,
+    "canvases": [
+     {
+      "w": 574,
+      "h": 686
+     }
+    ],
+    "webglContextsCreated": 3,
+    "contextsLost": 1,
+    "dpr": 2
+   },
+   "sseEventsPerSec": 0,
+   "heapEnd": {
+    "usedMB": 10,
+    "nodes": 263,
+    "listeners": 210,
+    "docs": 11
+   }
+  },
+  "S25": {
+   "screen": "S25",
+   "url": "/tu-hoc/tro-choi/ai-la-trieu-phu",
+   "log": [
+    [
+     "quiz-started"
+    ],
+    [
+     "quiz-3-answered"
+    ]
+   ],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 3255
+   },
+   "readyMs": 3474,
+   "load": {
+    "marks": {
+     "quiz": 3255
+    },
+    "fcp": 2860,
+    "kb": {
+     "js": 383.7,
+     "css": 28.2,
+     "font": 139.1,
+     "img": 0,
+     "api": 4,
+     "other": 3
+    },
+    "requests": 53,
+    "longTasksLoad": 3,
+    "longTaskMaxLoad": 526
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 7.8,
+    "nodes": 121,
+    "listeners": 190,
+    "docs": 1
+   },
+   "interactMs": 17564,
+   "steady": {
+    "seconds": 17.6,
+    "frames": 1026,
+    "fpsMean": 58.4,
+    "fpsP5": 59.5,
+    "p95ms": 16.8,
+    "jank100": 0,
+    "p50ms": 16.7,
+    "p99ms": 33.4,
+    "maxMs": 67,
+    "jank50": 1,
+    "longTasks": 1,
+    "longTaskMs": 59,
+    "longTaskMax": 59,
+    "mutPerSec": 7.6,
+    "drawCallsMedian": 105,
+    "drawFramesShare": 0.72,
+    "trianglesMedian": 35736,
+    "canvases": [
+     {
+      "w": 720,
+      "h": 768
+     }
+    ],
+    "webglContextsCreated": 3,
+    "contextsLost": 1,
+    "dpr": 2
+   },
+   "sseEventsPerSec": 0,
+   "heapEnd": {
+    "usedMB": 9.8,
+    "nodes": 194,
+    "listeners": 352,
+    "docs": 2
+   }
+  }
+ }
+}

@@ -1,0 +1,101 @@
+{
+ "profile": "mid",
+ "stamp": "2026-12-05-1436",
+ "options": {
+  "screens": [
+   "S26",
+   "S27",
+   "S23",
+   "S24",
+   "S25",
+   "S31",
+   "S32"
+  ],
+  "suite": [
+   "leak"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "heapGrowthMB": 4.5
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "heapGrowthMB",
+   "value": 4.5,
+   "bound": {
+    "max": 2
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {
+  "leak": {
+   "rows": [
+    {
+     "step": "first",
+     "usedMB": 12.6,
+     "nodes": 377,
+     "listeners": 388,
+     "docs": 1,
+     "gl": {
+      "created": 2,
+      "live": 1,
+      "lost": 1
+     }
+    },
+    {
+     "step": "cycle 1",
+     "usedMB": 15.6,
+     "nodes": 593,
+     "listeners": 566,
+     "docs": 2,
+     "gl": {
+      "created": 5,
+      "live": 1,
+      "lost": 4
+     }
+    },
+    {
+     "step": "cycle 2",
+     "usedMB": 16.5,
+     "nodes": 602,
+     "listeners": 569,
+     "docs": 2,
+     "gl": {
+      "created": 8,
+      "live": 1,
+      "lost": 7
+     }
+    },
+    {
+     "step": "cycle 3",
+     "usedMB": 17.1,
+     "nodes": 611,
+     "listeners": 572,
+     "docs": 2,
+     "gl": {
+      "created": 11,
+      "live": 1,
+      "lost": 10
+     }
+    }
+   ],
+   "errors": [
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x394c00af3800] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow)."
+   ]
+  }
+ },
+ "raw": {}
+}

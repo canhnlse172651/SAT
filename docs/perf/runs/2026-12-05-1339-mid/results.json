@@ -1,0 +1,159 @@
+{
+ "profile": "mid",
+ "stamp": "2026-12-05-1339",
+ "options": {
+  "screens": [
+   "S26",
+   "S31",
+   "S32",
+   "S24"
+  ],
+  "suite": [
+   "warm"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "coldReadyMs": 5163,
+   "warmReadyMs": 4793
+  },
+  "S31": {
+   "coldReadyMs": 4163,
+   "warmReadyMs": 3269
+  },
+  "S32": {
+   "coldReadyMs": 3100,
+   "warmReadyMs": 2512
+  },
+  "S24": {
+   "coldReadyMs": 2166,
+   "warmReadyMs": 1581
+  }
+ },
+ "results": [],
+ "suites": {
+  "warm": {
+   "S26": {
+    "cold": {
+     "readyMs": 5163,
+     "longTaskMax": 503,
+     "kb": {
+      "js": 472.9,
+      "css": 33,
+      "font": 252.4,
+      "img": 0,
+      "api": 12.7,
+      "other": 3
+     },
+     "requests": 75,
+     "cached": 0
+    },
+    "warm": {
+     "readyMs": 4793,
+     "longTaskMax": 683,
+     "kb": {
+      "js": 0,
+      "css": 0,
+      "font": 0,
+      "img": 0,
+      "api": 9.4,
+      "other": 0.8
+     },
+     "requests": 73,
+     "cached": 59
+    }
+   },
+   "S31": {
+    "cold": {
+     "readyMs": 4163,
+     "longTaskMax": 248,
+     "kb": {
+      "js": 465.7,
+      "css": 28.9,
+      "font": 295.1,
+      "img": 0,
+      "api": 6.5,
+      "other": 3
+     },
+     "requests": 73,
+     "cached": 0
+    },
+    "warm": {
+     "readyMs": 3269,
+     "longTaskMax": 288,
+     "kb": {
+      "js": 0,
+      "css": 0,
+      "font": 0,
+      "img": 0,
+      "api": 5.5,
+      "other": 0.8
+     },
+     "requests": 72,
+     "cached": 64
+    }
+   },
+   "S32": {
+    "cold": {
+     "readyMs": 3100,
+     "longTaskMax": 322,
+     "kb": {
+      "js": 424.7,
+      "css": 27.4,
+      "font": 141.9,
+      "img": 0,
+      "api": 5,
+      "other": 3
+     },
+     "requests": 62,
+     "cached": 0
+    },
+    "warm": {
+     "readyMs": 2512,
+     "longTaskMax": 383,
+     "kb": {
+      "js": 0,
+      "css": 0,
+      "font": 0,
+      "img": 0,
+      "api": 4.2,
+      "other": 0.8
+     },
+     "requests": 62,
+     "cached": 56
+    }
+   },
+   "S24": {
+    "cold": {
+     "readyMs": 2166,
+     "longTaskMax": 323,
+     "kb": {
+      "js": 379.5,
+      "css": 28.3,
+      "font": 162.6,
+      "img": 0,
+      "api": 6.3,
+      "other": 3
+     },
+     "requests": 53,
+     "cached": 4
+    },
+    "warm": {
+     "readyMs": 1581,
+     "longTaskMax": 218,
+     "kb": {
+      "js": 0,
+      "css": 0,
+      "font": 0,
+      "img": 0,
+      "api": 3.2,
+      "other": 0.8
+     },
+     "requests": 53,
+     "cached": 48
+    }
+   }
+  }
+ },
+ "raw": {}
+}

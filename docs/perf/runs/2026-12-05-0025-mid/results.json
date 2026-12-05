@@ -1,0 +1,310 @@
+{
+ "profile": "mid",
+ "stamp": "2026-12-05-0025",
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "options": {
+  "screens": [
+   "S26"
+  ],
+  "suite": [
+   "load",
+   "steady",
+   "back",
+   "leak"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "readyMs": 7043,
+   "fcpMs": 2244,
+   "fpsMean": 52.5,
+   "fpsP5": 30,
+   "jank100": 4,
+   "draws": 349,
+   "tris": 696612,
+   "longTaskMax": 3309,
+   "heapEndMB": 15.3,
+   "backMs": 3598,
+   "heapGrowthMB": 5.3
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "readyMs",
+   "value": 7043,
+   "bound": {
+    "max": 3000
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "fpsMean",
+   "value": 52.5,
+   "bound": {
+    "min": 55
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "fpsP5",
+   "value": 30,
+   "bound": {
+    "min": 45
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "jank100",
+   "value": 4,
+   "bound": {
+    "max": 0
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "longTaskMax",
+   "value": 3309,
+   "bound": {
+    "max": 200
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "backMs",
+   "value": 3598,
+   "bound": {
+    "max": 500
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "heapGrowthMB",
+   "value": 5.3,
+   "bound": {
+    "max": 2
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {
+  "back": {
+   "rows": [
+    {
+     "backToS26ReadyMs": 3598,
+     "longTasksMs": [
+      174,
+      2542,
+      701,
+      116,
+      105,
+      102,
+      91,
+      300,
+      80
+     ]
+    },
+    {
+     "backToS26ReadyMs": 2906,
+     "longTasksMs": [
+      181,
+      2015,
+      594,
+      88,
+      111,
+      106,
+      95,
+      114,
+      133,
+      191
+     ]
+    }
+   ]
+  },
+  "leak": {
+   "rows": [
+    {
+     "step": "first",
+     "usedMB": 14.6,
+     "nodes": 394,
+     "listeners": 386,
+     "docs": 1,
+     "gl": {
+      "created": 2,
+      "live": 1,
+      "lost": 1
+     }
+    },
+    {
+     "step": "cycle 1",
+     "usedMB": 18,
+     "nodes": 425,
+     "listeners": 398,
+     "docs": 2,
+     "gl": {
+      "created": 8,
+      "live": 1,
+      "lost": 7
+     }
+    },
+    {
+     "step": "cycle 2",
+     "usedMB": 19.3,
+     "nodes": 437,
+     "listeners": 404,
+     "docs": 2,
+     "gl": {
+      "created": 14,
+      "live": 1,
+      "lost": 13
+     }
+    },
+    {
+     "step": "cycle 3",
+     "usedMB": 19.9,
+     "nodes": 449,
+     "listeners": 410,
+     "docs": 2,
+     "gl": {
+      "created": 20,
+      "live": 1,
+      "lost": 19
+     }
+    }
+   ],
+   "errors": []
+  }
+ },
+ "raw": {
+  "S26": {
+   "screen": "S26",
+   "url": "/giai-tri",
+   "log": [
+    [
+     "tapWalk",
+     0.7,
+     0.35,
+     {
+      "started": true,
+      "ms": 4555
+     }
+    ],
+    [
+     "tapWalk",
+     0.3,
+     0.7,
+     {
+      "started": true,
+      "ms": 6333
+     }
+    ],
+    [
+     "pan"
+    ],
+    [
+     "zoom"
+    ],
+    [
+     "guide",
+     "Công viên",
+     "Hồ và cầu gỗ",
+     {
+      "started": true,
+      "ms": 3003
+     }
+    ],
+    [
+     "guide",
+     "Cửa hàng",
+     null,
+     {
+      "started": true,
+      "ms": 4576
+     }
+    ],
+    [
+     "missions"
+    ],
+    [
+     "chat"
+    ]
+   ],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 6845
+   },
+   "readyMs": 7043,
+   "load": {
+    "marks": {
+     "screen": 2032,
+     "glcanvas": 6843,
+     "village": 6845
+    },
+    "fcp": 2244,
+    "kb": {
+     "js": 451.7,
+     "css": 22.3,
+     "font": 1052,
+     "img": 0,
+     "api": 13.5,
+     "other": 2.8
+    },
+    "requests": 80,
+    "longTasksLoad": 14,
+    "longTaskMaxLoad": 3309
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 13.2,
+    "nodes": 407,
+    "listeners": 387,
+    "docs": 1
+   },
+   "interactMs": 31292,
+   "steady": {
+    "seconds": 31.3,
+    "frames": 1643,
+    "fpsMean": 52.5,
+    "fpsP5": 30,
+    "p95ms": 33.3,
+    "jank100": 4,
+    "p50ms": 16.7,
+    "p99ms": 50,
+    "maxMs": 250,
+    "jank50": 10,
+    "longTasks": 9,
+    "longTaskMs": 842,
+    "longTaskMax": 239,
+    "mutPerSec": 113,
+    "drawCallsMedian": 349,
+    "drawFramesShare": 0.8,
+    "trianglesMedian": 696612,
+    "canvases": [
+     {
+      "w": 780,
+      "h": 1688
+     }
+    ],
+    "webglContextsCreated": 3,
+    "contextsLost": 1,
+    "dpr": 3
+   },
+   "sseEventsPerSec": 0.99,
+   "heapEnd": {
+    "usedMB": 15.3,
+    "nodes": 431,
+    "listeners": 400,
+    "docs": 1
+   }
+  }
+ }
+}
