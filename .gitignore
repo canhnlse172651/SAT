@@ -50,3 +50,12 @@ var/
 
 # Playwright traces/videos of module replays (reports + screenshots are committed)
 specs/*/testing/runs/*/artifacts/
+
+# QA runs: keep scripts, report.md, results.json and screenshots/; Playwright batch outputs and traces stay local
+specs/*/testing/runs/*/batches/
+specs/*/testing/runs/*/artifacts/
+specs/*/testing/runs/*/[bc][0-9]*/
+specs/*/testing/runs/*/*.log
+specs/*/testing/runs/*/*.jsonl
+# perf harness: screenshots stay local, summaries and results are committed
+docs/perf/runs/**/*.png

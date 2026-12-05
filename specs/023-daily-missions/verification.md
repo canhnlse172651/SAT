@@ -2,6 +2,26 @@
 
 ## QA — Playwright MCP
 
+### Lần chạy 2026-12-03-1111 (toàn bộ, spec V26-89 / V26-95)
+
+- **Lần chạy:** 2026-12-03 11:11 → 13:10 giờ Việt Nam, commit 7b065e7 (+ thay đổi chưa commit của nhánh), bản build sẵn có 11:03; server
+  hermetic riêng `PORT=4223 node tests/e2e/server.mjs` (TC-105: server log riêng cổng 4291). Spec 023 đang `clarified` (chờ duyệt lại) —
+  chạy theo yêu cầu, không đổi trạng thái. Không dùng Playwright MCP (3 lần QA song song): mỗi ca là script đã lưu
+  `testing/e2e/TC-###.spec.ts`, chạy bằng `playwright.modules.config.ts` (`SAT_QA_PORT=4223`, 1 worker), lô `batches/b1 … b9`.
+  Báo cáo: [testing/runs/2026-12-03-1111/report.md](testing/runs/2026-12-03-1111/report.md), kết quả
+  [testing/runs/2026-12-03-1111/results.json](testing/runs/2026-12-03-1111/results.json), ảnh `testing/runs/2026-12-03-1111/screenshots/`.
+- **Kết quả:** **99 / 108 Pass** (E2E / API), 9 Fail, 0 Bị chặn; 6 Thủ công (TC-089 – TC-094) không chạy, có hướng dẫn.
+  - Lỗi code: TC-004 (AC-1.4 — `return-to.ts` không nhận `/giai-tri`, đăng nhập về /hv), TC-036 (AC-6.3 — mở lại bảng không tải lại
+    nhiệm vụ), TC-040 (AC-7.3 — hộp "Người chơi online" là modal, scrim chặn nút "Nhiệm vụ"), TC-055 (AC-11.3 — 6–7 / 8 thao tác ví đồng
+    thời trả 500, E11000 `coin_transactions` trong `wallet.flush`), TC-075 (AC-15.1 — sau "Nhận thưởng" tiêu điểm về body, Esc không
+    đóng bảng), TC-086 (NFR-7) / TC-112 (AC-7.5) — "Hoàn thành" 3,66 : 1 trên bản đồ trắng (axe 0 lỗi), TC-087 (NFR-8 — 390 × 844 và
+    1024 × 768 phải cuộn mới thấy dòng thưởng và "Làm mới sau").
+  - Nghi vấn test case: TC-072 (AC-14.3 — yêu cầu có trường lạ `userId` trả 400 `VALIDATION_ERROR`, TC mong 404; mâu thuẫn TC-085 bước 3).
+- **Traceability:** `node .sdd/scripts/sdd.mjs trace 023` → 73 / 78 AC ✅ (mọi AC có script trích dẫn); 5 gap "AC has no task"
+  (AC-2.7, AC-2.8, AC-3.8, AC-5.7, AC-7.5 — `tasks.md` chưa có task cho các AC V26-89, không thuộc QA).
+
+**Verdict:** FAIL — 9 ca E2E / API Fail (TC-004, TC-036, TC-040, TC-055, TC-072, TC-075, TC-086, TC-087, TC-112); trace còn 5 AC chưa có task.
+
 ### Lần chạy lại 2026-11-30-1604 (một phần, sau 68be513)
 
 - **Lần chạy:** 2026-11-30-1604, commit 0a92dd4; TC-105 tự chạy server kiểm thử thứ hai (cổng 4185, cùng cấu hình hermetic nhưng
@@ -13,7 +33,7 @@
   `day`, không tên / email. Script siết lại: so đúng `[stage, mission, counted, progress, target]` và `counted: false` + `reason`.
 - **Traceability:** `node .sdd/scripts/sdd.mjs trace 023` → 9 AC ✅, 64 AC chưa có script trích dẫn (TC-001 – TC-094 chưa chạy).
 
-**Verdict:** FAIL — chạy một phần (TC-001 – TC-094 chưa chạy, trace còn 64 AC thiếu); mọi ca TC-095 – TC-105 hiện Pass.
+Verdict của lần này (đã thay bằng lần 2026-12-03-1111): FAIL — chạy một phần (TC-001 – TC-094 chưa chạy, trace còn 64 AC thiếu); mọi ca TC-095 – TC-105 hiện Pass.
 
 ### Lần chạy 2026-11-30-1500
 

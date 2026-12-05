@@ -45,7 +45,7 @@ test('[022:AC-15.9] [022:AC-17.1] TC-206 the phone callers of stages 3 and 4: no
   await expect(page.locator('.story-name--roomService')).toHaveText('Phục vụ phòng (qua điện thoại) · 客房送餐 kèfáng sòngcān');
   await evidence(page, 'TC-206', 3);
   // turns and hints as with a drawn character; the history lists their lines under their role name
-  const wrong = page.locator('.conv-option:not([data-right="true"])[data-state="open"]').first();
+  const wrong = page.locator('.conv-option:not([data-right="true"])[data-state="open"]:not([aria-disabled="true"])').first();
   await expect(wrong).toBeVisible({ timeout: 15_000 });
   await wrong.click();
   await expect(page.locator('.conv-hint')).toContainText('Chưa đúng');

@@ -38,6 +38,7 @@ test('[024:AC-2.6] TC-015 reduced motion: incense smoke, gate lanterns and bambo
   await page.getByRole('button', { name: 'Thu nhỏ' }).click();
   await expect.poll(async () => (await village(page)).zoom).toBeLessThan(z);
   await page.getByRole('button', { name: 'Chỉ đường' }).click();
+  await page.getByRole('menuitem', { name: 'Công viên' }).click(); // V26-91: "Quảng trường" sits in the "Công viên" submenu
   await expect(page.getByRole('menuitem', { name: 'Quảng trường' })).toBeVisible();
   await page.getByRole('menuitem', { name: 'Quảng trường' }).click();
   await expect.poll(async () => (await village(page)).player.x, { timeout: 60_000 }).toBeGreaterThan(-5);

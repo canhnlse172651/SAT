@@ -7,12 +7,12 @@ test('[023:AC-2.6] [023:AC-13.1] [023:AC-13.5] TC-101 "Hoàn thành chủ đề 
   test.setTimeout(180_000);
   // 1. Panel row.
   const { page } = await newHv(browser, { viewport: DESKTOP });
-  await preset(page, ['bridge', 'street-1@ga-tau-san-bay', 'quiz-5']);
+  await preset(page, ['topic@ga-tau-san-bay', 'temple', 'quiz-1']);
   await openMap(page);
   await openPanel(page);
-  const r = row(page, 'street-1@ga-tau-san-bay');
+  const r = row(page, 'topic@ga-tau-san-bay');
   await expect(r.locator('.mission-row__name')).toHaveText('Hoàn thành chủ đề Ga tàu');
-  await expect(r.locator('.mission-row__xu')).toHaveText('+40 xu');
+  await expect(r.locator('.mission-row__xu')).toHaveText('+50 xu');
   await expect(r.locator('.mission-row__count')).toHaveText('0/3');
   await expect(r.locator('.mission-row__desc')).toHaveText(
     'Vào Ga tàu ở ngoại ô và học hết 3 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.',
@@ -30,10 +30,10 @@ test('[023:AC-2.6] [023:AC-13.1] [023:AC-13.5] TC-101 "Hoàn thành chủ đề 
   await evidence(page, 'TC-101', 2);
   // 3. 2D (no WebGL): panel → "Đi tới": the "Ga tàu" card scrolled into view and focused, nothing opens.
   const d2 = await newHv(browser, { viewport: DESKTOP, noWebGL: true });
-  await preset(d2.page, ['bridge', 'street-1@ga-tau-san-bay', 'quiz-5']);
+  await preset(d2.page, ['topic@ga-tau-san-bay', 'temple', 'quiz-1']);
   await openMap(d2.page);
   await openPanel(d2.page);
-  await row(d2.page, 'street-1@ga-tau-san-bay').getByRole('button', { name: 'Đi tới' }).click();
+  await row(d2.page, 'topic@ga-tau-san-bay').getByRole('button', { name: 'Đi tới' }).click();
   const card = d2.page.locator('[data-item="station"]').first();
   await expect(card).toBeFocused();
   await expect(card).toBeInViewport();

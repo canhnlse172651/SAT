@@ -6,13 +6,13 @@ test.afterEach(closeOpened);
 test('[023:AC-13.1] [023:AC-13.2] TC-099 "Đi tới" of "Hoàn thành chủ đề Sân bay" walks to the airport door and opens nothing', async ({ browser }) => {
   test.setTimeout(150_000);
   const { page } = await newHv(browser, { viewport: DESKTOP });
-  await preset(page, ['bridge', 'street-1@san-bay', 'quiz-5']);
+  await preset(page, ['topic@san-bay', 'temple', 'quiz-1']);
   await openMap(page);
   const v0 = await village(page);
   expect(Math.hypot(v0.player.x - v0.spawn.x, v0.player.z - v0.spawn.z), 'chibi at the plaza').toBeLessThan(1);
   // 1. Panel → "Đi tới".
   await openPanel(page);
-  await row(page, 'street-1@san-bay').getByRole('button', { name: 'Đi tới' }).click();
+  await row(page, 'topic@san-bay').getByRole('button', { name: 'Đi tới' }).click();
   await expect(page.getByRole('dialog', { name: 'Nhiệm vụ hằng ngày' })).toBeHidden();
   await expect.poll(async () => (await village(page)).guide, { timeout: 5000 }).toBe('airport');
   await expect.poll(async () => (await village(page)).highlight, { timeout: 5000 }).toBe('airport');

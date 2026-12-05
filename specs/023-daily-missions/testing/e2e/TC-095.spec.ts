@@ -3,23 +3,23 @@ import { DESKTOP, closeOpened, evidence, mission, newHv, openMap, openPanel, pre
 
 test.afterEach(closeOpened);
 
-test('[023:AC-2.6] TC-095 "Hoàn thành chủ đề Khách sạn": Vừa, +40 xu, 0/5, description; "Đi tới" walks to Khách sạn', async ({ browser }) => {
+test('[023:AC-2.6] TC-095 "Hoàn thành chủ đề Khách sạn": Chủ đề, +50 xu, 0/5, description; "Đi tới" walks to Khách sạn', async ({ browser }) => {
   test.setTimeout(120_000);
   const { page } = await newHv(browser, { viewport: DESKTOP });
-  await preset(page, ['bridge', 'street-1@khach-san', 'quiz-5']);
+  await preset(page, ['topic@khach-san', 'temple', 'run-1']);
   // 1. GET today.
-  const m = await mission(page, 'street-1@khach-san');
-  expect(m).toMatchObject({ slot: 'medium', progress: 0, target: 5, xu: 40, state: 'doing' });
+  const m = await mission(page, 'topic@khach-san');
+  expect(m).toMatchObject({ slot: 'easy', progress: 0, target: 5, xu: 50, state: 'doing' });
   // 2. The panel.
   await openMap(page);
   await openPanel(page);
-  const r = row(page, 'street-1@khach-san');
+  const r = row(page, 'topic@khach-san');
   await expect(r.locator('.mission-row__name')).toHaveText('Hoàn thành chủ đề Khách sạn');
-  await expect(r.locator('.mission-row__tier')).toHaveText('Vừa');
-  await expect(r.locator('.mission-row__xu')).toHaveText('+40 xu');
+  await expect(r.locator('.mission-row__tier')).toHaveText(/^chủ đề$/i);
+  await expect(r.locator('.mission-row__xu')).toHaveText('+50 xu');
   await expect(r.locator('.mission-row__count')).toHaveText('0/5');
   await expect(r.locator('.mission-row__desc')).toHaveText(
-    'Vào Khách sạn ở Phố giao tiếp và học hết 5 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.',
+    'Vào Khách sạn và học hết 5 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.',
   );
   await evidence(page, 'TC-095', 1);
   // "Đi tới" walks the chibi to the Khách sạn door.

@@ -1,26 +1,14 @@
-import { spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
+import { missionsUnitTests } from './helpers';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-
-test('[023:NFR-5] [023:AC-2.6] TC-104 8 000 picks with #7: all 8 topics 2 – 9, each 850 – 1 150 times, never a situation', () => {
+test('[023:NFR-5] [023:AC-2.7] [023:AC-2.8] TC-104 1 800 dealt days: rounds of 9 different topics, no repeat 2 days running; 3 000 days: no activity / game 3 days in a row, 40 – 60 %', () => {
   test.setTimeout(300_000);
-  const root = join(HERE, '..', '..', '..', '..');
-  const r = spawnSync(process.execPath, ['.sdd/scripts/sdd.mjs', 'run', 'test', '--', 'packages/shared/src/missions.test.ts', '--reporter=verbose'], {
-    cwd: root,
-    encoding: 'utf8',
-    env: { ...process.env, NODE_OPTIONS: `--require ${process.env.SAT_NODE20_SHIM ?? 'C:/Users/CanhLN/.sat/node20-shim.cjs'}` },
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  const out = `${r.stdout}\n${r.stderr}`;
-  const lines = out.split('\n');
-  const nfr5 = lines.filter((l) => l.includes('[023:NFR-5] over 8 000 picks with #7'));
-  const uni = lines.filter((l) => l.includes('[023:AC-2.6]') && l.includes('a topic drawn uniformly'));
-  console.log([...nfr5, ...uni].join('\n'));
-  expect(r.status, out.slice(-3000)).toBe(0);
-  expect(nfr5.length, 'test "[023:NFR-5] over 8 000 picks with #7 …" ran').toBeGreaterThan(0);
-  expect(uni.length, 'test "[023:AC-2.6] … a topic drawn uniformly" ran').toBeGreaterThan(0);
-  for (const l of [...nfr5, ...uni]) expect(l, l).toMatch(/✓|√/);
+  const { status, out, lines } = missionsUnitTests();
+  const deck = lines.filter((l) => l.includes('[023:NFR-5] V26-89: the topics are dealt like a deck'));
+  const row3 = lines.filter((l) => l.includes('[023:NFR-5] V26-89: the activity and the game never come 3 days in a row'));
+  console.log([...deck, ...row3].join('\n'));
+  expect(status, out.slice(-3000)).toBe(0);
+  expect(deck.length, 'test "the topics are dealt like a deck" ran').toBeGreaterThan(0);
+  expect(row3.length, 'test "never come 3 days in a row" ran').toBeGreaterThan(0);
+  for (const l of [...deck, ...row3]) expect(l, l).toMatch(/✓|√/);
 });

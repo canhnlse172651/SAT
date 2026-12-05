@@ -10,7 +10,7 @@ for (const [vp, h, tag] of [[WIDE, 212, 'wide'], [PHONE, 292, 'phone']] as const
     await openTopic(page, 'khach-san');
     await page.getByRole('button', { name: 'Nói chuyện với Lễ tân' }).click();
     await waitPhase(page, ['stage']);
-    const wrong = page.locator('.conv-option:not([data-right="true"])[data-state="open"]').first();
+    const wrong = page.locator('.conv-option:not([data-right="true"])[data-state="open"]:not([aria-disabled="true"])').first();
     await expect(wrong).toBeVisible({ timeout: 20_000 });
     const panel = page.locator('.story-panel').last();
     const stage = page.locator('.story-stage');

@@ -2,6 +2,35 @@
 
 ## QA — Playwright MCP
 
+### Lần chạy 2026-12-03-1221 — hoàn tất (phần 2, 2026-12-04)
+
+- **Phần 2:** lượt QA thứ hai chạy 70 ca còn lại (TC-100, TC-124 – TC-191 trừ Thủ công, TC-229 – TC-234) cùng cách (script đã lưu, server hermetic cổng 4222, bản build có sẵn, 1 worker, batch `c1` – `c8`, `api2`): 56 Pass, 7 Fail, 7 Bị chặn. API: `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts` → `Tests 48 passed (48)` (TC-160, TC-232, TC-233); `… run test -- packages/shared/src/conversation` → `Test Files 5 passed (5)` · `Tests 89 passed (89)` (TC-185). Báo cáo: [testing/runs/2026-12-03-1221/report.md](testing/runs/2026-12-03-1221/report.md).
+- **Cả lượt:** 202 / 225 Pass, 15 Fail, 8 Bị chặn, 9 Thủ công (có hướng dẫn), 0 chưa chạy.
+- **Fail mới:** TC-138 (404 của GV "Resource not found" — như TC-064), TC-141 (tải thêm 878 KB > 800 KB, phần lớn là font chữ Hán), TC-143 (360×640: bảng dưới cuộn ở 3/21 lượt), TC-144 (rời trang đúng lúc đang lưu → mất chặng), TC-167 (640×360: nhóm "Giao tiếp" cao 72 % > 70 %), TC-173 (storyOpen gửi 2 lần khi mở bằng mục danh sách / chạm "Ga tàu"), TC-231 (đèn cách chậu tre 3,05 m — cần xác minh có phải đèn ngã tư). **Bị chặn mới:** TC-147, TC-150, TC-158, TC-230 (giới hạn script: kéo bản đồ ngoại ô / chạm tên lơ lửng ở xa — phần chạy được đạt), TC-151 và TC-171 (`[data-village]` không có `houses` / kích thước từng đặc điểm), TC-168 (bước 1 cần bản build trước V26-57; bước 2 – 3 đạt).
+- **`node .sdd/scripts/sdd.mjs trace 022`** (2026-12-04): Gaps — AC-2.9 has no task; AC-2.10 has no task; AC-11.4 has no test citing "022:AC-11.4"; AC-11.8 has no test citing "022:AC-11.8"; AC-22.7 has no task. (AC-11.4 / AC-11.8 có kiểm tra tự động trong `packages/shared/src/conversation/*.test.ts`; 3 AC thiếu task thuộc tasks.md, ngoài quyền của QA.)
+
+**Verdict:** FAIL — 15 Fail (TC-003, TC-012, TC-028, TC-064, TC-074, TC-082, TC-095, TC-099, TC-138, TC-141, TC-143, TC-144, TC-167, TC-173, TC-231), 8 Bị chặn (TC-098, TC-147, TC-150, TC-151, TC-158, TC-168, TC-171, TC-230), trace còn 5 gap.
+
+### Lần chạy 2026-12-03-1221 (một phần, spec V26-95)
+
+- **Lần chạy:** 2026-12-03-1221 (12:21 → 15:00 giờ Việt Nam), commit 7b065e7 (+ thay đổi chưa commit của nhánh), server e2e hermetic
+  (`tests/e2e/server.mjs`, cổng 4222, bản build có sẵn), Chromium trên GPU của máy, 1 worker; máy dùng chung với 2 lượt QA khác. Không dùng
+  Playwright MCP: mỗi TC chạy bằng script đã lưu `testing/e2e/TC-###.spec.ts`. Báo cáo: [testing/runs/2026-12-03-1221/report.md](testing/runs/2026-12-03-1221/report.md),
+  kết quả máy đọc: [testing/runs/2026-12-03-1221/results.json](testing/runs/2026-12-03-1221/results.json).
+- **Phạm vi:** chạy lại TC-192 – TC-228 (37 / 37 Pass); script mới TC-001 – TC-123 (trừ Thủ công); TC-059 / TC-077 / TC-085 bằng
+  `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/conversation` → `Test Files 5 passed (5)` · `Tests 89 passed (89)`.
+- **Kết quả:** 146 / 155 Pass, 8 Fail, 1 Bị chặn; 70 chưa chạy (TC-100, TC-124 – TC-191 trừ Thủ công, TC-229 – TC-234); 9 Thủ công.
+- **Fail:** TC-003 (returnTo `/giai-tri/…` bị bỏ qua sau đăng nhập — `features/auth/return-to.ts`), TC-012 và TC-082 (360×640: nhóm
+  "Giao tiếp" phải cuộn 470 > 424 px, hàng 43,2 – 43,9 px < 44), TC-028 (câu đầu hiện ≈ 0,8 s sau khi chặng bắt đầu), TC-064 (404 của GV
+  `message` "Resource not found" ≠ "Không tìm thấy nội dung bạn yêu cầu."), TC-074 (đường dẫn S29 / S30 cũ tải chunk `TopicPage` / `ScenePage`),
+  TC-095 (chạm bạn đi cùng: nhân vật của HV vẫn dịch ≈ 118 px — cần xác minh), TC-099 (dấu chỉ còn sau khi chạm — cần xác minh).
+  **Bị chặn:** TC-098 (ở 390×844 đầu bếp nằm trong vùng cảnh khi mở lại ở chặng 3).
+- **`node .sdd/scripts/sdd.mjs trace 022`:** 40 AC chưa có script trích dẫn — AC-2.9, AC-2.10, AC-10.6, AC-11.4, AC-11.8, AC-11.9, AC-11.10,
+  AC-21.2 – AC-21.5, AC-22.1 – AC-22.7, AC-23.1 – AC-23.8, AC-24.1 – AC-24.4, AC-25.1 – AC-25.5, AC-26.1 – AC-26.5 (các TC tương ứng chưa chạy;
+  AC-11.4 / AC-11.8 đã có kiểm tra tự động trong `packages/shared/src/conversation/*.test.ts`, ngoài phạm vi trace).
+
+**Verdict:** FAIL — 8 Fail (TC-003, TC-012, TC-028, TC-064, TC-074, TC-082, TC-095, TC-099), 1 Bị chặn (TC-098), 70 TC chưa chạy, trace còn 40 AC.
+
 ### Lần chạy lại 2026-11-30-1604 (một phần, sau edca58d / 68be513 / 0a92dd4)
 
 - **Lần chạy:** 2026-11-30-1604 (16:04 → 16:30 giờ Việt Nam), commit 0a92dd4, server e2e hermetic (`tests/e2e/server.mjs`, cổng 4173,

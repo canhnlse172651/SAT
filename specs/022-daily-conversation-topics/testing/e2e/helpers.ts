@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Browser, type BrowserContext, type Page, chromium, expect } from '@playwright/test';
 
-export const ORIGIN = 'http://127.0.0.1:4173';
+export const ORIGIN = `http://127.0.0.1:${process.env['SAT_QA_PORT'] ?? 4173}`;
 export const DESKTOP = { width: 1280, height: 800 };
 export const PHONE = { width: 390, height: 844 };
 export const WIDE = { width: 1900, height: 1000 };
@@ -87,6 +87,10 @@ export interface HvOptions {
   /** Fake device Mandarin voice (test-cases.md "Giọng đọc giả lập"). */
   voice?: boolean;
   deviceScaleFactor?: number;
+  /** Fake voices: also a zh-HK voice listed first; reading ends after `voiceEndMs`; every reading fails. */
+  voiceHK?: boolean;
+  voiceEndMs?: number;
+  voiceError?: boolean;
 }
 
 async function newPage(browser: Browser, o: HvOptions = {}) {
@@ -105,10 +109,11 @@ async function newPage(browser: Browser, o: HvOptions = {}) {
       };
     });
   if (o.voice)
-    await ctx.addInitScript(() => {
+    await ctx.addInitScript((vo: { hk: boolean; endMs: number; error: boolean }) => {
       const w = window as any;
       w.__spoken = [];
-      const voices = [{ name: 'Test zh', lang: 'zh-CN', default: false, localService: true, voiceURI: 'zh' }];
+      const voices: any[] = [{ name: 'Test zh', lang: 'zh-CN', default: false, localService: true, voiceURI: 'zh' }];
+      if (vo.hk) voices.unshift({ name: 'Test HK', lang: 'zh-HK', default: false, localService: true, voiceURI: 'hk' });
       const listeners: any[] = [];
       const synth = {
         speaking: false,
@@ -118,11 +123,18 @@ async function newPage(browser: Browser, o: HvOptions = {}) {
         speak(u: any) {
           w.__spoken.push({ text: u.text, rate: u.rate, lang: u.voice?.lang });
           synth.speaking = true;
+          if (vo.error) {
+            setTimeout(() => {
+              synth.speaking = false;
+              u.onerror?.({ error: 'synthesis-failed' });
+            }, 50);
+            return;
+          }
           u.onstart?.({});
           setTimeout(() => {
             synth.speaking = false;
             u.onend?.({});
-          }, 400);
+          }, vo.endMs);
         },
         cancel() {
           w.__spoken.push('cancel');
@@ -143,7 +155,7 @@ async function newPage(browser: Browser, o: HvOptions = {}) {
     addEventListener() {}
     removeEventListener() {}
   };
-    });
+    }, { hk: !!o.voiceHK, endMs: o.voiceEndMs ?? 400, error: !!o.voiceError });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   page.on('console', (m) => { if (m.type() === 'error') console.log('[console.error]', m.text()); });
@@ -223,7 +235,7 @@ export async function playStage(page: Page, opts: { wrongFirst?: boolean } = {})
     if (await doneText.isVisible().catch(() => false)) break;
     if (await page.getByRole('button', { name: 'Xem tổng kết' }).isVisible().catch(() => false)) break;
     if (opts.wrongFirst) {
-      const wrong = page.locator('.conv-option:not([data-right="true"])[data-state="open"]').first();
+      const wrong = page.locator('.conv-option:not([data-right="true"])[data-state="open"]:not([aria-disabled="true"])').first();
       if (await wrong.isVisible().catch(() => false)) {
         await wrong.click();
         await page.waitForTimeout(150);
@@ -346,4 +358,295 @@ export async function openMap(page: Page) {
 export async function village(page: Page): Promise<any> {
   const raw = await page.locator('[data-village]').first().getAttribute('data-village');
   return JSON.parse(raw ?? '{}');
+}
+
+/* ---------- 2026-12-03 run (V26-95 rewrite): extra sessions ---------- */
+
+/** A blank page (no session) with the run's options. */
+export async function anonPage(browser: Browser, o: HvOptions = {}) {
+  return newPage(browser, o);
+}
+/** A brand-new GV with an empty workspace of their own (001 sign-up), signed in on a desktop page. */
+export async function newWorkspace(browser: Browser, o: HvOptions = {}) {
+  const { ctx, page } = await newPage(browser, { viewport: DESKTOP, ...o });
+  await call(page, 'DELETE', '/api/dev/throttles');
+  const email = `gvqa+${uid()}@sat.dev`;
+  const s = await api<{ workspace: { id: string } }>(page, 'POST', '/api/auth/register', {
+    displayName: 'Cô Bình',
+    email,
+    password: 'Binh2026x',
+    passwordConfirm: 'Binh2026x',
+  });
+  return { ctx, page, workspaceId: s.workspace.id, email };
+}
+/** A new activated HV in the workspace of the GV signed in on `gvPage`, signed in on a page of its own. */
+export async function hvOf(browser: Browser, gvPage: Page, o: HvOptions = {}) {
+  const s = await api<{ id: string }>(gvPage, 'POST', '/api/students', { displayName: `HV B ${uid()}`, email: `hv+${uid()}@sat.dev` });
+  await api(gvPage, 'POST', `/api/students/${s.id}/activate`);
+  const { ctx, page } = await newPage(browser, o);
+  await api(page, 'POST', '/api/dev/session', { role: 'HV', userId: s.id }, 201);
+  return { ctx, page, id: s.id };
+}
+/** A GV page of the seeded workspace (dev session). */
+export async function gvPage(browser: Browser, o: HvOptions = {}) {
+  const { ctx, page } = await newPage(browser, { viewport: DESKTOP, ...o });
+  await api(page, 'POST', '/api/dev/session', { role: 'GV' }, 201);
+  return { ctx, page };
+}
+
+/* ---------- S26 map helpers (2026-12-03 run) ---------- */
+
+/** Opens S26 and waits for the 3D map with the chibi (`player` in `[data-village]`). */
+export async function openMap3d(page: Page) {
+  await openMap(page);
+  await expect.poll(async () => (await village(page).catch(() => ({}))).player?.x, { timeout: 60_000 }).not.toBeUndefined();
+  const ok = page.getByRole('button', { name: 'Tôi đã hiểu' });
+  if (await ok.isVisible().catch(() => false)) await ok.click();
+}
+/** Waits until the chibi stops walking (and has no goal). */
+export async function waitStill(page: Page, timeout = 40_000) {
+  await expect.poll(async () => { const v = await village(page); return v.player && !v.player.walking && !v.goal; }, { timeout, intervals: [100] }).toBe(true);
+}
+/** The "Chỉ đường" menu: opens it. */
+export async function openGuide(page: Page) {
+  await page.getByRole('button', { name: 'Chỉ đường', exact: true }).click();
+  await expect(page.getByRole('menu', { name: 'Chỉ đường' })).toBeVisible();
+}
+/** Top-level row names of the open "Chỉ đường" menu. */
+export async function guideRows(page: Page, menu = 'Chỉ đường'): Promise<string[]> {
+  return (await page.getByRole('menu', { name: menu }).locator('.village-guide__name').allInnerTexts()).map((s) => s.trim());
+}
+/** Ground distance (m) between the chibi and a door. */
+export function toDoor(v: any, id: string): number {
+  const d = v.doors?.[id];
+  if (!d || !v.player) return Infinity;
+  return Math.hypot(v.player.x - d[0], v.player.z - d[1]);
+}
+
+/** Starts a fresh run of the open S31 ("Tùy chọn" → "Bắt đầu lại từ đầu", confirmed when asked). */
+export async function restartStory(page: Page) {
+  await page.getByRole('button', { name: 'Tùy chọn' }).click();
+  await page.getByRole('button', { name: 'Bắt đầu lại từ đầu' }).click();
+  const ok = page.getByRole('button', { name: 'Bắt đầu lại', exact: true });
+  if (await ok.isVisible().catch(() => false)) await ok.click();
+  await waitPhase(page, ['await']);
+}
+/** Sets a switch of "Tùy chọn" ("Pinyin", "Nghĩa", "Tự động đọc"); returns false when the switch is not there. */
+export async function setOption(page: Page, name: string, on: boolean): Promise<boolean> {
+  await page.getByRole('button', { name: 'Tùy chọn' }).click();
+  const sw = page.getByRole('switch', { name });
+  if (!(await sw.isVisible().catch(() => false))) {
+    await page.keyboard.press('Escape');
+    return false;
+  }
+  if (((await sw.getAttribute('aria-checked')) === 'true') !== on) await sw.click();
+  await page.keyboard.press('Escape');
+  return true;
+}
+/** Records in the page every new speech bubble: window.__bubbles = [{ t, who, han }]. */
+export async function watchBubbles(page: Page) {
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__bubbles = [];
+    let last = '';
+    const tick = () => {
+      const b = document.querySelector<HTMLElement>('.story-bubble');
+      const han = b?.querySelector('.story-line__han')?.textContent ?? '';
+      const k = `${b?.dataset.speaker}|${han}`;
+      if (b && han && k !== last) {
+        last = k;
+        w.__bubbles.push({ t: performance.now(), who: b.dataset.speaker, han });
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/** Learns every remaining stage of the open S31 (answers right) and opens "Tổng kết" when `review`. */
+export async function playAll(page: Page, review = true) {
+  for (let i = 0; i < 25; i++) {
+    await waitPhase(page, ['await', 'finished', 'review'], 90_000);
+    const st = await story(page);
+    if (st.phase !== 'await') break;
+    await playStage(page);
+    if (await page.getByRole('button', { name: 'Xem tổng kết' }).isVisible().catch(() => false)) break;
+  }
+  const btn = page.getByRole('button', { name: 'Xem tổng kết' });
+  await expect(btn).toBeVisible({ timeout: 30_000 });
+  if (review) {
+    await btn.click();
+    await expect(page.locator('.story-review')).toBeVisible();
+  }
+}
+
+/** Plays the stage that waits (talks to the marked character) making exactly `k` mistakes (≤ 2 per turn, first turns first). */
+export async function playStageMistakes(page: Page, k: number, onTurn?: (turn: number) => Promise<void>) {
+  await waitPhase(page, ['await', 'stage'], 90_000);
+  const s = (await story(page)).stage as number;
+  if ((await story(page)).phase === 'await') {
+    await page.getByRole('button', { name: /^Nói chuyện với / }).last().click();
+    await waitPhase(page, ['stage'], 30_000);
+  }
+  let left = k;
+  let last = -1;
+  for (let i = 0; i < 400; i++) {
+    const st = await story(page);
+    if (st.phase !== 'stage' || st.stage !== s) break;
+    if (await page.getByText(new RegExp(`^Đã xong chặng ${s}/`)).isVisible().catch(() => false)) break;
+    if (await page.getByRole('button', { name: 'Xem tổng kết' }).isVisible().catch(() => false)) break;
+    if ((await page.locator('.conv-option[data-state="open"]').count()) === 3 && st.turn !== last) {
+      last = st.turn;
+      if (onTurn) await onTurn(st.turn);
+      for (let w = 0; w < 2 && left > 0; w++, left--) {
+        await page.locator('.conv-option:not([data-right="true"])[data-state="open"]:not([aria-disabled="true"])').first().click();
+        await page.waitForTimeout(120);
+      }
+      await page.locator('.conv-option[data-right="true"][data-state="open"]').click();
+    }
+    await page.waitForTimeout(150);
+  }
+  return s;
+}
+
+/** Waits until the HV's chibi starts moving, then until it stands still; returns the walk's duration (ms) and the path. */
+export async function followWalk(page: Page, timeout = 15_000) {
+  const t0 = Date.now();
+  let prev = (await anchors(page)).you;
+  let started = 0;
+  let still = 0;
+  const path: { x: number; y: number }[] = [];
+  while (Date.now() - t0 < timeout) {
+    await page.waitForTimeout(80);
+    const a = (await anchors(page)).you;
+    const moved = Math.hypot(a.x - prev.x, a.y - prev.y) > 0.5;
+    if (moved && !started) started = Date.now();
+    if (started) path.push(a);
+    if (started && !moved) {
+      still++;
+      if (still >= 4) return { ms: Date.now() - started - 4 * 80, path, startedAfter: started - t0 };
+    } else still = 0;
+    prev = a;
+  }
+  return { ms: started ? -1 : 0, path, startedAfter: started ? started - t0 : -1 };
+}
+
+/* ---------- S26 ground points (2026-12-03 run, part 2) ---------- */
+
+/**
+ * Screen point (px, relative to `.village-map`) of a ground point (x, z): the ground plane maps to the screen by a
+ * homography, fitted (least squares) on the `doors` of `[data-village]` — every door gives its ground and screen point.
+ */
+export function groundPx(v: any, x: number, z: number): [number, number] {
+  const pts = Object.values(v.doors as Record<string, number[]>).map((d) => d as [number, number, number, number]);
+  // normalise for a well-conditioned fit
+  const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const mz = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const mu = pts.reduce((s, p) => s + p[2], 0) / pts.length;
+  const mv = pts.reduce((s, p) => s + p[3], 0) / pts.length;
+  const sg = 50;
+  const su = 500;
+  const A: number[][] = [];
+  const b: number[] = [];
+  for (const [X0, Z0, u0, v0] of pts) {
+    const X = (X0 - mx) / sg;
+    const Z = (Z0 - mz) / sg;
+    const u = (u0 - mu) / su;
+    const w = (v0 - mv) / su;
+    A.push([X, Z, 1, 0, 0, 0, -u * X, -u * Z]);
+    b.push(u);
+    A.push([0, 0, 0, X, Z, 1, -w * X, -w * Z]);
+    b.push(w);
+  }
+  // normal equations
+  const N = Array.from({ length: 8 }, (_, i) => Array.from({ length: 9 }, (_, j) => (j < 8 ? A.reduce((s, r) => s + r[i]! * r[j]!, 0) : A.reduce((s, r, k) => s + r[i]! * b[k]!, 0))));
+  for (let c = 0; c < 8; c++) {
+    let p = c;
+    for (let r = c + 1; r < 8; r++) if (Math.abs(N[r]![c]!) > Math.abs(N[p]![c]!)) p = r;
+    [N[c], N[p]] = [N[p]!, N[c]!];
+    for (let r = 0; r < 8; r++) {
+      if (r === c) continue;
+      const f = N[r]![c]! / N[c]![c]!;
+      for (let k = c; k < 9; k++) N[r]![k]! -= f * N[c]![k]!;
+    }
+  }
+  const h = N.map((r, i) => r[8]! / r[i]!);
+  const X = (x - mx) / sg;
+  const Z = (z - mz) / sg;
+  const den = h[6]! * X + h[7]! * Z + 1;
+  return [((h[0]! * X + h[1]! * Z + h[2]!) / den) * su + mu, ((h[3]! * X + h[4]! * Z + h[5]!) / den) * su + mv];
+}
+/** The `.village-map` box. */
+export async function mapBox(page: Page) {
+  return (await page.locator('.village-map').boundingBox())!;
+}
+/** Taps the ground point (x, z) of the map (it must be inside the window). */
+export async function tapGround(page: Page, x: number, z: number) {
+  const v = await village(page);
+  const [sx, sy] = groundPx(v, x, z);
+  const box = await mapBox(page);
+  expect(sx >= 0 && sy >= 0 && sx <= box.width && sy <= box.height, `ground ${x},${z} on screen (${Math.round(sx)},${Math.round(sy)})`).toBe(true);
+  await page.mouse.click(box.x + sx, box.y + sy);
+  return [sx, sy] as const;
+}
+/** Pans the map (a mouse drag) so the ground point (x, z) comes to the middle of the map. */
+export async function centreOn(page: Page, x: number, z: number) {
+  let prev = Infinity;
+  let stuck = 0;
+  for (let i = 0; i < 12; i++) {
+    const v = await village(page);
+    const box = await mapBox(page);
+    const [sx, sy] = groundPx(v, x, z);
+    const dx = box.width / 2 - sx;
+    const dy = box.height / 2 - sy;
+    if (Math.hypot(dx, dy) < 8) return;
+    // no progress (the view is at the forest edge): stop
+    if (Math.hypot(dx, dy) > prev - 4) stuck++;
+    if (stuck >= 2) return;
+    prev = Math.hypot(dx, dy);
+    const step = Math.min(1, 300 / Math.hypot(dx, dy));
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let k = 1; k <= 8; k++) await page.mouse.move(cx + (dx * step * k) / 8, cy + (dy * step * k) / 8);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+  }
+}
+/** Zooms with the zoom buttons until the zoom level is about `p` (0 … 1). */
+export async function zoomTo(page: Page, p: number) {
+  for (let i = 0; i < 60; i++) {
+    const z = (await village(page)).zoom as number;
+    // the ends (0 %, 100 %): until the button is disabled; otherwise within 4 %
+    if (p > 0 && p < 1 && Math.abs(z - p) < 0.04) return;
+    const btn = page.getByRole('button', { name: z < p ? 'Phóng to' : 'Thu nhỏ' });
+    if (!(await btn.isEnabled())) return;
+    await btn.click();
+    await page.waitForTimeout(120);
+  }
+}
+
+/** "Chỉ đường" → "Công viên" → "Quảng trường": the chibi walks to the plaza (when not there yet). */
+export async function toPlaza(page: Page) {
+  const v = await village(page);
+  if (Math.hypot(v.player.x - v.spawn.x, v.player.z - v.spawn.z) < 1.5) return;
+  await page.getByRole('button', { name: 'Chỉ đường', exact: true }).click();
+  await page.getByRole('menu', { name: 'Chỉ đường' }).getByRole('menuitem', { name: 'Công viên' }).click();
+  await page.getByRole('menu', { name: 'Công viên' }).getByRole('menuitem', { name: 'Quảng trường' }).click();
+  await page.waitForTimeout(500);
+  await waitStill(page, 60_000);
+}
+
+
+/** Is the ground point (x, z) drawn under a building on screen now? (a mouse over it highlights that building, AC-4.5) */
+export async function overBuilding(page: Page, x: number, z: number): Promise<string | null> {
+  const v = await village(page);
+  const [sx, sy] = groundPx(v, x, z);
+  const box = await mapBox(page);
+  await page.mouse.move(box.x + sx, box.y + sy);
+  await page.waitForTimeout(250);
+  const h = (await village(page)).highlight ?? null;
+  await page.mouse.move(box.x + 2, box.y + box.height - 2);
+  return h;
 }
