@@ -42,6 +42,10 @@
     {
       "wave": 9,
       "label": "Tự học (toàn hệ thống)"
+    },
+    {
+      "wave": 10,
+      "label": "Ứng dụng cài đặt"
     }
   ],
   "modules": [
@@ -453,6 +457,18 @@
         "T29"
       ],
       "note": "Tự học / Giải trí (V26-66): chỉ HV dùng chùa, không phụ thuộc lớp; NGOẠI LỆ riêng tư do chủ dự án yêu cầu — GV của workspace đọc được mọi lời cầu nguyện kèm Họ tên HV (HV được báo trên hộp cầu nguyện); HV khác không bao giờ thấy; cúng dường riêng tư, GV không thấy xu. Spec clarified 2026-11-30 (chủ dự án chọn mọi phương án đề xuất). Thêm công trình #17 và dòng menu #10 trên S26 — 019 / 022 / 017 / 021 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
+    },
+    {
+      "id": "025",
+      "name": "Ứng dụng cài đặt (PWA)",
+      "wave": 10,
+      "deps": [
+        "001"
+      ],
+      "mvp": true,
+      "summary": "SAT cài được thành ứng dụng (PWA) trên điện thoại và máy tính: tên \"SAT – Học tiếng Trung\" / \"SAT\", biểu tượng chữ 汉 trên nền đỏ thương hiệu, cửa sổ riêng không có thanh trình duyệt, mở vào trang chủ theo vai trò (T01 / S01, chưa đăng nhập → A01). Nút \"Cài ứng dụng\" cho cả GV (chân thanh bên) và HV (thanh đầu cạnh giỏ hàng): lời mời cài của Chrome / Edge / Samsung Internet, hộp thoại hướng dẫn 3 bước trên iPhone / iPad (đăng nhập lại một lần sau khi cài); ẩn khi đã cài hay trình duyệt không cho cài. Mở khi không có mạng → \"Không có kết nối mạng\" + \"Thử lại\" (không dữ liệu nào); không bao giờ lưu hay hiển thị dữ liệu của máy chủ từ thiết bị; phần 3D không tải sẵn; lần mở có mạng đầu tiên sau phát hành chạy phiên bản mới.",
+      "screens": [],
+      "note": "Nền tảng, cả hai vai trò (quyết định 2026-12-04): nút cho GV và HV; thông báo đẩy ngoài phạm vi (phase 2); ưu tiên thông tin ứng dụng viết tay + bộ xử lý ngoại tuyến nhỏ, không thêm thư viện PWA (hiến chương IV). Không có mã màn hình mới (nút trong khung GV / HV, hộp thoại hướng dẫn, trạng thái mất mạng). Mọi hành vi của 001 – 024 giữ nguyên. Chưa có trong prototype. Spec clarified 2026-12-04 (chủ dự án chọn phương án A cho cả 4 câu)."
     }
   ]
 }

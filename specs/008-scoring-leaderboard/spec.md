@@ -2,14 +2,14 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: clarified
+status: approved
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
 updated: 2026-11-02
-approved_by:
+approved_by: canh
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
-approved_at:
+approved_at: 2026-11-12
 reopened_reason: V26-23 back to the built S09 (V26-19 crowd around the podium, two segments; V26-20 S21 and V26-21 card chibis/actions withdrawn: AC-7.16-7.21, 8.7, 11.19, 11.20, US-12 dropped), own position no longer pinned (AC-7.2); awaiting re-approval
 ---
 

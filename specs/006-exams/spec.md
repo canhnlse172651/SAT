@@ -2,13 +2,13 @@
 id: 006
 slug: exams
 title: Exams
-status: clarified
+status: approved
 branch: feat/006-exams
 created: 2026-10-18
 updated: 2026-11-01
-approved_by:
+approved_by: canh
 node .sdd/scripts/sdd.mjs approve 006 --by “canh
-approved_at:
+approved_at: 2026-11-12
 reopened_reason: V26-27 cheering chibi on S08
 ---
 

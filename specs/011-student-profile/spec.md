@@ -2,12 +2,12 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: clarified
+status: implementing
 branch: feat/011-student-profile
 created: 2026-10-20
 updated: 2026-11-03
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-11-03
 reopened_reason: Change request 2026-11-03: colours only skin + hair, tile wardrobe filtered by gender
 ---
 
