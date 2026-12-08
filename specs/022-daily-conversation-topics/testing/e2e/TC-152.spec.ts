@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
 import { CIVIC_LAYOUTS } from '../../../../packages/shared/src/city';
-import { DESKTOP, MAP, centreOn, closeOpened, evidence, mapBox, openMap3d, seedHv, tapGround, toPlaza, village, waitStill, zoomTo } from './helpers';
+import { DESKTOP, MAP, centreOn, closeOpened, evidence, mapBox, openMap3d, seedHv, tapGround, toPlaza, village, villageNow, waitStill, zoomTo } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -36,7 +36,7 @@ test('[022:AC-22.4] TC-152 building parts open the topic; forecourt objects are 
     let sawHighlight = false;
     let sawWalk = false;
     for (let i = 0; i < 400 && page.url().endsWith(MAP); i++) {
-      const w = await village(page).catch(() => null);
+      const w = await villageNow(page);
       if (w?.highlight === id) sawHighlight = true;
       if (w?.player?.walking) sawWalk = true;
       await page.waitForTimeout(100);
@@ -50,6 +50,9 @@ test('[022:AC-22.4] TC-152 building parts open the topic; forecourt objects are 
   await openMap3d(page);
   for (const [kind, part] of [['restaurant', 'table'], ['transit', 'taxi'], ['hospital', 'ambulance'], ['bank', 'atm']] as const) {
     const c = prop(kind, part);
+    // far pans first at 50 % (a long drag at 100 % may stall), then the tap at 100 % as the test case says
+    await zoomTo(page, 0.5);
+    await centreOn(page, c.x, c.z);
     await zoomTo(page, 1);
     await centreOn(page, c.x, c.z);
     await page.waitForTimeout(400);

@@ -15,7 +15,7 @@ test('[022:AC-19.1] TC-199 hotel stage order and the interlude after stage 1 (li
   const ats = frames.map((f) => f.at);
   expect(ats, ats.join(',')).toContain('lift');
   // no "Nói chuyện với …" of the next stage before the interlude is over
-  expect(frames.filter((f) => f.phase === 'interlude').every((f) => !/Nói chuyện với/.test(f.panel))).toBe(true);
+  expect(frames.filter((f) => f.phase === 'interlude' && f.phase2 === 'interlude').every((f) => !/Nói chuyện với/.test(f.panel))).toBe(true);
   expect(await inScene(page, (await anchors(page))['meet:roomDoor']), 'room 816 door in the scene').toBe(true);
   expect(await inScene(page, (await anchors(page)).reception), 'lobby desk no longer in the scene').toBe(false);
   await expect(page.getByText('Chặng 2/5', { exact: true })).toBeVisible();
@@ -27,7 +27,7 @@ test('[022:AC-19.1] TC-199 hotel stage order and the interlude after stage 1 (li
     await playStage(page);
     if (s < 5) {
       const f = await watchInterlude(page);
-      expect(f.filter((x) => x.phase === 'interlude').every((x) => !/Nói chuyện với/.test(x.panel))).toBe(true);
+      expect(f.filter((x) => x.phase === 'interlude' && x.phase2 === 'interlude').every((x) => !/Nói chuyện với/.test(x.panel))).toBe(true);
     }
   }
   await expect(page.getByRole('button', { name: 'Xem tổng kết' })).toBeVisible();

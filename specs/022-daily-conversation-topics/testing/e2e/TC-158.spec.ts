@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test, type Page } from '@playwright/test';
-import { AIRSIDE, APRON, BARRIER, CAR_PARK, CROSSING, OUT_ROAD, OUT_ROAD_X, PLATFORM, RUNWAY, TAXIWAY, TRACKS, TRAIN, buildWalkGrid, isWalkable, nearestWalkable } from '../../../../packages/shared/src/city';
-import { DESKTOP, MAP, centreOn, closeOpened, evidence, openMap3d, overBuilding, seedHv, tapGround, village, waitStill, zoomTo } from './helpers';
+import { AIRSIDE, APRON, BARRIER, CAR_PARK, CROSSING, OUT_ROAD, OUT_ROAD_X, PLATFORM, RUNWAY, TAXIWAY, TRACKS, TRACK_XS, TRAIN, buildWalkGrid, isWalkable, nearestWalkable } from '../../../../packages/shared/src/city';
+import { DESKTOP, MAP, centreOn, closeOpened, evidence, openMap3d, overBuilding, seedHv, tapGround, village, villageNow, waitStill, zoomTo } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -19,7 +19,9 @@ async function tapAndWalk(page: Page, x: number, z: number) {
   const goal = (await village(page)).goal;
   const seen: { x: number; z: number }[] = [];
   for (let i = 0; i < 400; i++) {
-    const v = await village(page);
+    const v = await villageNow(page);
+    // the map is gone: the tap hit a building (part) and S31 opened — a failure, not a hang
+    if (!v) throw new Error(`tap at ${x},${z} left the map: ${page.url()}`);
     seen.push({ x: v.player.x, z: v.player.z });
     if (!v.player.walking && !v.goal && i > 2) break;
     await page.waitForTimeout(80);
@@ -84,7 +86,9 @@ test('[022:AC-23.4] TC-158 outskirts: walkable ground reached exactly; obstacles
     ['runway', 20, mid(RUNWAY).z],
     ['taxiway', mid(TAXIWAY).x, mid(TAXIWAY).z],
     ['apron', 24, mid(APRON).z],
-    ['tracks', -26.5, mid(PLATFORM).z],
+    // an empty stretch of the tracks: south of the platform and the parked train (the 2026-12-08 tap at the platform's
+    // middle hit the train, a part of "Ga tàu" — AC-23.8): the west rail, past the train's end (z 79.7) and the platform
+    ['tracks', TRACK_XS[0], 84],
     ['fence', AIRSIDE.x0, mid(AIRSIDE).z],
     ['strip forest', 10, (BARRIER.z0 + BARRIER.z1) / 2],
   ];

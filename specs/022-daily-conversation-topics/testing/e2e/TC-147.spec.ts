@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test, type Page } from '@playwright/test';
-import { DESKTOP, MAP, TOPIC, closeOpened, evidence, centreOn, mapBox, openMap3d, seedHv, toPlaza, village, waitStill, zoomTo } from './helpers';
+import { DESKTOP, MAP, TOPIC, closeOpened, evidence, centreOn, mapBox, openMap3d, seedHv, toPlaza, village, villageNow, waitStill, zoomTo } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -15,7 +15,7 @@ async function untilOpened(page: Page, id: string) {
   let sawWalk = false;
   let sawOther = '';
   for (let i = 0; i < 400 && page.url().endsWith(MAP); i++) {
-    const v = await village(page).catch(() => null);
+    const v = await villageNow(page);
     if (v) {
       if (v.highlight === id) sawHighlight = true;
       if (v.player?.walking) sawWalk = true;

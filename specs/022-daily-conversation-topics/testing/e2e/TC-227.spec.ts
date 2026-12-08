@@ -57,7 +57,7 @@ async function stage1(page: Page, topic: string, voice: boolean) {
   await page.goto(`/giai-tri/giao-tiep/${topic}`);
   await waitPhase(page, ['await']);
   const st = await story(page);
-  expect(['3d', '2d']).toContain(st.view);
+  await expect(page.locator('.story-stage canvas'), '3D room (no 2D since V26-96)').toHaveCount(1);
   if (voice) {
     expect(st.voice).toBe('zh-CN');
     await expect(page.getByText('Thiết bị của bạn chưa có giọng đọc tiếng Trung, nên chỉ hiển thị chữ.')).toHaveCount(0);

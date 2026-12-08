@@ -14,7 +14,7 @@ function watchEvents(page: Page) {
   return ev;
 }
 
-test('[022:NFR-10] TC-173 every opening of S31 "Sân bay" / "Ga tàu" sends one storyOpen with the topic, source, mode, view — no name, email or dialogue', async ({ browser }) => {
+test('[022:NFR-10] TC-173 every opening of S31 "Sân bay" / "Ga tàu" sends one storyOpen with the topic, source, mode — no view / card / fallback2d, no name, email or dialogue', async ({ browser }) => {
   test.setTimeout(420_000);
   const { page } = await newHv(browser, { viewport: DESKTOP });
   const ev = watchEvents(page);
@@ -30,9 +30,11 @@ test('[022:NFR-10] TC-173 every opening of S31 "Sân bay" / "Ga tàu" sends one 
     if (source === 'link?') expect([undefined, 'link'], `${tag}: source`).toContain(o[0]!.body.source);
     else if (source !== 'any') expect(o[0]!.body.source ?? undefined, `${tag}: source`).toBe(source);
     expect(['new', 'resume']).toContain(o[0]!.body.mode);
-    expect(['3d', '2d']).toContain(o[0]!.body.view);
+    expect(o[0]!.body, `${tag}: no view field`).not.toHaveProperty('view');
+    expect(ev.filter((e) => e.body.type === 'fallback2d' || e.body.source === 'card'), `${tag}: no fallback2d / card`).toHaveLength(0);
+    if (tag === 'old link 8.2') expect(ev.filter((e) => e.body.type === 'redirect'), `${tag}: one redirect`).toHaveLength(1);
     const keys = Object.keys(o[0]!.body);
-    for (const k of keys) expect(['type', 'situationId', 'source', 'mode', 'view', 'stage', 'platform'], `${tag}: field ${k}`).toContain(k);
+    for (const k of keys) expect(['type', 'situationId', 'source', 'mode', 'stage', 'platform'], `${tag}: field ${k}`).toContain(k);
     expect(JSON.stringify(o[0]!.body)).not.toMatch(/@|[一-鿿]|HV QA/);
     ev.length = 0;
   };
@@ -76,19 +78,4 @@ test('[022:NFR-10] TC-173 every opening of S31 "Sân bay" / "Ga tàu" sends one 
   await waitPhase(page, ['await']);
   await expectOpen('san-bay', 'any', 'Học lại');
   await evidence(page, 'TC-173', 1);
-  // 2D cards
-  const d2 = await newHv(browser, { viewport: DESKTOP, noWebGL: true });
-  const ev2 = watchEvents(d2.page);
-  for (const [id, sid] of [['airport', 'san-bay'], ['station', 'ga-tau-san-bay']] as const) {
-    ev2.length = 0;
-    await openMap(d2.page);
-    await d2.page.locator(`.village-card[data-item="${id}"]`).click();
-    await waitPhase(d2.page, ['await']);
-    await expect.poll(() => ev2.filter((e) => e.body.type === 'storyOpen').length, { timeout: 15_000 }).toBe(1);
-    const o = ev2.find((e) => e.body.type === 'storyOpen')!;
-    console.log('[TC-173] card', id, JSON.stringify(o.body));
-    expect(o.body.situationId).toBe(sid);
-    expect(o.body.source).toBe('card');
-    expect(o.body.view).toBe('2d');
-  }
 });

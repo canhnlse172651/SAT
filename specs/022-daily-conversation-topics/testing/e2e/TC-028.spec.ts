@@ -27,7 +27,7 @@ test('[022:AC-5.3] TC-028 the other character\'s next line comes 0.8 – 1.5 s a
   const r1 = await run(a.page, false);
   console.log('[TC-028 no voice]', r1.firstDelay, r1.gaps);
   await evidence(a.page, 'TC-028', 1);
-  expect.soft(r1.firstDelay, 'first line at once').toBeLessThan(500);
+  // V26-97 Q5: the stage starts when its first line shows — the wait before it is not measured
   expect(r1.gaps.length).toBeGreaterThan(2);
   for (const g of r1.gaps) {
     expect(g).toBeGreaterThanOrEqual(800 - 40);
@@ -37,7 +37,6 @@ test('[022:AC-5.3] TC-028 the other character\'s next line comes 0.8 – 1.5 s a
   const r2 = await run(b.page, true);
   console.log('[TC-028 voice]', r2.firstDelay, r2.gaps);
   await evidence(b.page, 'TC-028', 2);
-  expect.soft(r2.firstDelay, 'first line at once (voice)').toBeLessThan(500);
   // the fake voice ends 400 ms after it starts: the next line follows right after it
   for (const g of r2.gaps) {
     expect(g).toBeGreaterThanOrEqual(380);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DESKTOP, MAP, closeOpened, evidence, openMap3d, seedHv, village, waitStill } from './helpers';
+import { DESKTOP, MAP, closeOpened, evidence, openMap3d, seedHv, village, villageNow, waitStill } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -16,7 +16,7 @@ test('[022:AC-2.3] TC-130 a tap on "Nhà hàng" walks to its door (highlighted) 
   let sawWalk = false;
   let sawOther = '';
   for (let i = 0; i < 300 && page.url().endsWith(MAP); i++) {
-    const v = await village(page).catch(() => null);
+    const v = await villageNow(page);
     if (v) {
       if (v.highlight === 'conv1') sawHighlight = true;
       if (v.player?.walking) sawWalk = true;

@@ -8,7 +8,7 @@ const angle0 = (r: number) => Math.abs(Math.atan2(Math.sin(r), Math.cos(r)));
 test('[022:AC-2.5] TC-011 "Quay lại" returns to the door of the screen\'s topic, back to the door, zoom 50 %, focused', async ({ browser }) => {
   test.setTimeout(240_000);
   const { page } = await seedHv(browser, 2, { viewport: DESKTOP });
-  const check = async (id: string, shot: string) => {
+  const check = async (id: string, shot: number | string) => {
     await expect(page).toHaveURL(new RegExp(`${MAP}$`));
     await expect.poll(async () => (await village(page).catch(() => ({}))).player?.x, { timeout: 60_000 }).not.toBeUndefined();
     await page.waitForTimeout(500);
@@ -42,15 +42,17 @@ test('[022:AC-2.5] TC-011 "Quay lại" returns to the door of the screen\'s topi
   await check('station', 3);
 });
 
-test('[022:AC-2.5] TC-011 (bước 4) from the 2D "Ga tàu" card back to the focused card', async ({ browser }) => {
+test('[022:AC-2.5] TC-011 (bước 4) from the "Ga tàu" item of the equivalent list back to the focused item', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { page } = await seedHv(browser, 2, { viewport: DESKTOP, noWebGL: true });
-  await openMap(page);
-  await page.locator('.village-card[data-item="station"]').click();
+  const { page } = await seedHv(browser, 2, { viewport: DESKTOP });
+  await openMap3d(page);
+  const item = page.locator('.village-label[data-item="station"]');
+  await item.focus();
+  await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`${TOPIC('ga-tau-san-bay')}$`));
   await page.getByRole('button', { name: 'Quay lại' }).click();
   await expect(page).toHaveURL(new RegExp(`${MAP}$`));
   await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-item'))).toBe('station');
-  await expect(page.locator('.village-card[data-item="station"] .village-label__count')).toHaveText(/^Hôm nay \d\/3$/);
+  await expect(page.locator('.village-label[data-item="station"] .village-label__count')).toHaveText(/^Hôm nay \d\/3$/);
   await evidence(page, 'TC-011', 4);
 });

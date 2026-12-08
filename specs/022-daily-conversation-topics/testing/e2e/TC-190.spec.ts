@@ -20,7 +20,7 @@ async function watchScreens(page: Page) {
 }
 const seen = (page: Page) => page.evaluate(() => (window as unknown as { __screens: string[] }).__screens ?? []);
 
-test('[022:AC-3.1] TC-190 building, list item, 2D card and every old S29 / S30 link of the 9 topics: always S31, never S29 / S30', async ({ browser }) => {
+test('[022:AC-3.1] TC-190 building, list item and every old S29 / S30 link of the 9 topics: always S31, never S29 / S30', async ({ browser }) => {
   test.setTimeout(420_000);
   const { page } = await seedHv(browser, 2, { viewport: DESKTOP });
   await watchScreens(page);
@@ -50,16 +50,6 @@ test('[022:AC-3.1] TC-190 building, list item, 2D card and every old S29 / S30 l
     if (s.some((x) => x === 'S29' || x === 'S30')) bad.push(`${id} ${via}: ${s.join(',')}`);
   }
   await evidence(page, 'TC-190', 1);
-  // 2D cards
-  const d2 = await seedHv(browser, 2, { viewport: DESKTOP, noWebGL: true });
-  await watchScreens(d2.page);
-  for (const id of ['conv2', 'conv4', 'conv5', 'conv6', 'airport', 'station']) {
-    await openMap(d2.page);
-    await d2.page.locator(`.village-card[data-item="${id}"]`).click();
-    await expect(d2.page.locator('[data-screen="S31"]')).toBeVisible();
-    const s = await seen(d2.page);
-    if (s.some((x) => x === 'S29' || x === 'S30')) bad.push(`${id} card: ${s.join(',')}`);
-  }
   console.log('[TC-190]', JSON.stringify(bad));
   expect(bad).toEqual([]);
 });

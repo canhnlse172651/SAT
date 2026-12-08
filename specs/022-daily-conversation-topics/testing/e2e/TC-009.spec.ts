@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { DESKTOP, MAP, TOPIC, closeOpened, evidence, openMap3d, seedHv, village } from './helpers';
+import { DESKTOP, MAP, TOPIC, closeOpened, evidence, openMap3d, seedHv, village, villageNow } from './helpers';
 
 test.afterEach(closeOpened);
 
 test('[022:AC-2.3] TC-009 a tap on a topic name walks to the door (highlighted) and opens S31 at once', async ({ browser }) => {
   test.setTimeout(180_000);
   const { page } = await seedHv(browser, 2, { viewport: DESKTOP });
-  const go = async (id: string, path: string, title: string, shot: string) => {
+  const go = async (id: string, path: string, title: string, shot: number | string) => {
     await openMap3d(page);
     const name = page.locator(`.village-label[data-item="${id}"]`);
     // bring the name into view (focus reveals the building), then a click = a tap on the building
@@ -17,7 +17,7 @@ test('[022:AC-2.3] TC-009 a tap on a topic name walks to the door (highlighted) 
     let sawWalk = false;
     let sawOther = '';
     for (let i = 0; i < 300 && page.url().endsWith(MAP); i++) {
-      const v = await village(page).catch(() => null);
+      const v = await villageNow(page);
       if (v) {
         if (v.highlight === id) sawHighlight = true;
         if (v.player?.walking) sawWalk = true;

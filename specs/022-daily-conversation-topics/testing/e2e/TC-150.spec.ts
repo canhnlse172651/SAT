@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
-import { DESKTOP, MAP, centreOn, closeOpened, evidence, openMap3d, seedHv, tapGround, village, waitStill, zoomTo } from './helpers';
+import { DESKTOP, MAP, centreOn, closeOpened, evidence, openMap3d, seedHv, tapGround, village, villageNow, waitStill, zoomTo } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -52,7 +52,7 @@ test('[022:AC-22.2] TC-150 each topic building behind its forecourt; door on the
     let off = 0;
     let n = 0;
     for (let i = 0; i < 300 && page.url().endsWith(MAP); i++) {
-      const v = await village(page).catch(() => null);
+      const v = await villageNow(page);
       if (v?.player) {
         n++;
         if (!v.player.onWalk) off++;

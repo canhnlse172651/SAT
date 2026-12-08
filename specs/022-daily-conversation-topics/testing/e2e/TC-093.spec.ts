@@ -9,7 +9,7 @@ test('[022:AC-15.2] TC-093 the 3D dining room, the same for an HV of workspace B
   const a = await newHv(browser, { viewport: DESKTOP });
   await a.page.goto('/giai-tri/nha-hang');
   await waitPhase(a.page, ['await']);
-  expect((await story(a.page)).view).toBe('3d');
+  await expect(a.page.locator('.story-stage canvas'), '3D room (the V26-96 data-story has no view field)').toHaveCount(1); expect(await a.page.locator('[data-scene3d="error"]').count()).toBe(0);
   await a.page.waitForTimeout(1500);
   await a.page.locator('.story-stage').screenshot({ path: `${process.env.QA_SHOTS ?? '.'}/TC-093-scene.png` }).catch(() => undefined);
   await evidence(a.page, 'TC-093', 'A');

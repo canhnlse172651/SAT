@@ -35,7 +35,8 @@ test('[022:AC-21.2] TC-125 keyboard only: the whole restaurant story, history, o
   await expect(page.locator('.story-history')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.story-history')).toHaveCount(0);
-  expect((await active(page)).text, 'focus back on "Lịch sử hội thoại"').toBe('Lịch sử hội thoại');
+  // focus returns in the task after the panel unmounts (setTimeout 0): poll briefly instead of reading in the same tick
+  await expect.poll(async () => (await active(page)).text, { message: 'focus back on "Lịch sử hội thoại"', timeout: 1000 }).toBe('Lịch sử hội thoại');
   await evidence(page, 'TC-125', 1);
 
   // the story, keyboard only

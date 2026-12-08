@@ -113,13 +113,14 @@ test('[022:NFR-5] TC-145 S31 contrast ≥ 4.5:1 (bubble, panel, menu, dialog, hi
   await page.goto('/giai-tri/nha-hang');
   await waitPhase(page, ['await', 'finished', 'review']);
   await expect(page.getByText(/Đã hoàn thành/).first()).toBeVisible();
-  // 2D view
+  // the "Không tải được hình 3D" screen (V26-96)
   const d2 = await newHv(browser, { viewport: DESKTOP, noWebGL: true });
   await d2.page.goto('/giai-tri/nha-hang');
-  await waitPhase(d2.page, ['await']);
+  await expect(d2.page.locator('[data-scene3d="error"]')).toBeVisible({ timeout: 30_000 });
   const page2 = d2.page;
-  const r2 = await contrast(page2, '.story-stage, .story-panel, .story-no3d');
-  for (const x of r2) if (x.ratio < 4.5) low.push(`2D: "${x.text}" ${x.ratio.toFixed(2)}`);
+  const r2 = await contrast(page2, '[data-scene3d="error"]');
+  expect(r2.length, 'error screen texts measured').toBeGreaterThan(0);
+  for (const x of r2) if (x.ratio < 4.5) low.push(`3D error: "${x.text}" ${x.ratio.toFixed(2)}`);
   await evidence(page2, 'TC-145', 2);
   console.log('[TC-145] low contrast', JSON.stringify(low, null, 1));
   expect(low).toEqual([]);

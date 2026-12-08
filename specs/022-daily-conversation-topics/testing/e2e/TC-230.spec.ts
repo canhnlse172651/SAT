@@ -34,9 +34,14 @@ test('[022:AC-2.10] TC-230 the town buildings face south, Nhà hàng east; at it
   console.log('[TC-230] at the door', JSON.stringify(atDoor));
   // facing west = −x: rotation.y = −π/2 (facing π = north, −z — the town doors)
   expect(Math.abs(ang(atDoor.facing + Math.PI / 2)), 'faces west towards the restaurant door').toBeLessThan(0.4);
-  await page.locator('.village-label[data-item="conv1"]').click();
+  // the name sits under the top bar while the chibi stands at the door (019: hidden there) — Tab to it and Enter, as
+  // test-cases.md says; a pointer click waited forever (2026-12-03, 2026-12-08)
+  const name = page.locator('.village-label[data-item="conv1"]');
+  await name.focus();
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Enter');
 
-  await expect(page).toHaveURL(/\/giai-tri\/nha-hang$/);
+  await expect(page).toHaveURL(/\/giai-tri\/nha-hang$/, { timeout: 30_000 });
   // 3. back: in front of the door, back to the door (facing east, +x: rotation.y = +π/2)
   await page.getByRole('button', { name: 'Quay lại' }).click();
   await expect(page).toHaveURL(new RegExp(`${MAP}$`));

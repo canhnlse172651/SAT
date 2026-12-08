@@ -32,6 +32,10 @@ test('[022:AC-22.3] TC-151 every topic place differs from every other topic plac
   expect(v.houses, 'qa().houses (the decorative houses with their style keys) — as the test case reads it').toBeDefined();
   const houses: { style: string[] }[] = v.houses;
   for (const id of TOPIC_PLACES) for (const [k, h] of houses.entries()) if (!differ(v.styles[id], h.style)) bad.push(`${id} ~ house ${k}`);
-  expect(houses.length).toBeGreaterThanOrEqual(16);
+  // qa().houses = { x, z, style: string[] }[] (2026-12-08): one house style = one set of style keys
+  const kinds = new Set(houses.map((h) => [...h.style].sort().join('|'))).size;
+  console.log('[TC-151] decorative houses', houses.length, 'styles', kinds);
+  expect(houses.length, '≥ 16 decorative houses (019), topic places not counted').toBeGreaterThanOrEqual(16);
+  expect(kinds, '≥ 8 house styles (019), topic places not counted').toBeGreaterThanOrEqual(8);
   expect(bad).toEqual([]);
 });

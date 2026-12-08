@@ -257,14 +257,17 @@ export async function afterInterlude(page: Page, timeout = 60_000) {
 
 /** Frames of an interlude: every ~350 ms until the next stage can start — `at`, anchors and (optionally) a screenshot. */
 export async function watchInterlude(page: Page, tc?: string, tag = 'i', timeout = 60_000) {
-  const frames: { t: number; phase: string; at: string; a: any; panel: string }[] = [];
+  const frames: { t: number; phase: string; at: string; a: any; panel: string; phase2?: string }[] = [];
   const t0 = Date.now();
   let k = 0;
   while (Date.now() - t0 < timeout) {
     const st = await story(page).catch(() => ({}) as any);
     const a = await anchors(page).catch(() => ({}));
     const panel = (await page.locator('.story-panel').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
-    frames.push({ t: Date.now() - t0, phase: st.phase, at: st.at, a, panel });
+    // the phase again after the panel was read: a frame counts as "inside the interlude" only when both reads agree
+    // (the three reads are not atomic — 2026-12-08 TC-199 caught the panel of the next stage in a frame read as interlude)
+    const phase2 = (await story(page).catch(() => ({}) as any)).phase;
+    frames.push({ t: Date.now() - t0, phase: st.phase, at: st.at, a, panel, phase2 });
     if (tc && k < 60 && k % 2 === 0) {
       const dir = process.env.QA_SHOTS;
       if (dir) await page.screenshot({ path: join(dir, `${tc}-${tag}-${String(k).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 50 });
@@ -350,14 +353,51 @@ export async function historyText(page: Page): Promise<string> {
 /** Signs in to the S26 map dismissing 020's rules box if it shows. */
 export async function openMap(page: Page) {
   await page.goto(MAP);
-  const ok = page.getByRole('button', { name: 'Tôi đã hiểu' });
-  await ok.waitFor({ timeout: 6000 }).then(() => ok.click()).catch(() => undefined);
-  const box = page.getByRole('dialog', { name: 'Nhiệm vụ hôm nay' });
-  if (await box.isVisible().catch(() => false)) await page.keyboard.press('Escape');
+  await dismissMapBoxes(page);
+}
+/**
+ * Closes the one-time boxes of S26 as the shared test data says ("Quy tắc trò chuyện" of 020, then "Nhiệm vụ hôm nay" of
+ * 023, which opens only after the rules box — at the first S26 opening of the day of each account, possibly a moment
+ * later). Returns once the map is ready (or shows its 3D error) and no box has shown for 2 s, at most after `ms`.
+ * (2026-12-05 run: the old helper looked for the missions box once, right after the rules click, and missed it.)
+ */
+export async function dismissMapBoxes(page: Page, ms = 12_000) {
+  const end = Date.now() + ms;
+  let quietSince = Date.now();
+  while (Date.now() < end) {
+    const ok = page.getByRole('button', { name: 'Tôi đã hiểu' });
+    if (await ok.isVisible().catch(() => false)) {
+      await ok.click({ timeout: 3000 }).catch(() => undefined);
+      quietSince = Date.now();
+      continue;
+    }
+    const box = page.getByRole('dialog', { name: 'Nhiệm vụ hôm nay' });
+    if (await box.isVisible().catch(() => false)) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      quietSince = Date.now();
+      continue;
+    }
+    const ready = await page
+      .evaluate(() => {
+        const raw = document.querySelector('[data-village]')?.getAttribute('data-village');
+        const v = raw ? JSON.parse(raw) : {};
+        return !!v.player || !!document.querySelector('[data-scene3d="error"]') || !document.querySelector('[data-village]');
+      })
+      .catch(() => false);
+    if (ready && Date.now() - quietSince >= 2000) return;
+    await page.waitForTimeout(200);
+  }
 }
 export async function village(page: Page): Promise<any> {
   const raw = await page.locator('[data-village]').first().getAttribute('data-village');
   return JSON.parse(raw ?? '{}');
+}
+
+/** The map state when the map is shown, else null within 1 s (a walk loop must not wait forever once S31 has opened). */
+export async function villageNow(page: Page): Promise<any | null> {
+  const raw = await page.locator('[data-village]').first().getAttribute('data-village', { timeout: 1000 }).catch(() => null);
+  return raw ? JSON.parse(raw) : null;
 }
 
 /* ---------- 2026-12-03 run (V26-95 rewrite): extra sessions ---------- */
@@ -400,8 +440,7 @@ export async function gvPage(browser: Browser, o: HvOptions = {}) {
 export async function openMap3d(page: Page) {
   await openMap(page);
   await expect.poll(async () => (await village(page).catch(() => ({}))).player?.x, { timeout: 60_000 }).not.toBeUndefined();
-  const ok = page.getByRole('button', { name: 'Tôi đã hiểu' });
-  if (await ok.isVisible().catch(() => false)) await ok.click();
+  await dismissMapBoxes(page, 8000);
 }
 /** Waits until the chibi stops walking (and has no goal). */
 export async function waitStill(page: Page, timeout = 40_000) {
@@ -599,7 +638,8 @@ export async function centreOn(page: Page, x: number, z: number) {
     const [sx, sy] = groundPx(v, x, z);
     const dx = box.width / 2 - sx;
     const dy = box.height / 2 - sy;
-    if (Math.hypot(dx, dy) < 8) return;
+    // close enough: a drag shorter than ~30 px may count as a tap and walk the chibi into a building (2026-12-08)
+    if (Math.hypot(dx, dy) < 30) return;
     // no progress (the view is at the forest edge): stop
     if (Math.hypot(dx, dy) > prev - 4) stuck++;
     if (stuck >= 2) return;

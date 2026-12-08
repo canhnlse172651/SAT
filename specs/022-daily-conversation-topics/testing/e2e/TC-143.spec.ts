@@ -13,11 +13,13 @@ test('[022:NFR-13] TC-143 360×640, Pinyin on, Nghĩa off: at every turn of the 
   await setOption(page, 'Nghĩa', false);
   const problems: string[] = [];
   let turns = 0;
+  let skippedBubble = 0;
   for (let s = 1; s <= 5; s++) {
     await waitPhase(page, ['await'], 90_000);
     await page.getByRole('button', { name: /^Nói chuyện với / }).last().click();
     await waitPhase(page, ['stage'], 30_000);
     let last = -1;
+
     for (let i = 0; i < 400; i++) {
       const st = await story(page);
       if (st.phase !== 'stage' || st.stage !== s) break;
@@ -59,6 +61,7 @@ test('[022:NFR-13] TC-143 360×640, Pinyin on, Nghĩa off: at every turn of the 
             .map((r) => [Math.round(r.width), Math.round(r.height)]);
           const panel = document.querySelector('.story-panel');
           return {
+            other: !!bubble && (bubble as HTMLElement).dataset.speaker !== 'you' && !!bubble.querySelector('.story-line__han')?.textContent?.trim(),
             bubbleIn: inView(bubble),
             optsIn: opts.every(inView),
             panelScroll: panel ? panel.scrollHeight - panel.clientHeight : 0,
@@ -73,24 +76,26 @@ test('[022:NFR-13] TC-143 360×640, Pinyin on, Nghĩa off: at every turn of the 
           };
         });
         const tag = `stage ${s} turn ${st.turn}`;
-        if (!m.bubbleIn) problems.push(`${tag}: bubble not whole`);
+        // test case (V26-97): at a turn where the HV speaks first (no line of the other character just before) only the 3 options are checked
+        if (!m.other) skippedBubble++;
+        if (m.other && !m.bubbleIn) problems.push(`${tag}: bubble not whole`);
         if (!m.optsIn) problems.push(`${tag}: options not all visible`);
         if (m.panelScroll > 1) problems.push(`${tag}: panel scrolls ${m.panelScroll}px`);
         if (m.hscroll > 0) problems.push(`${tag}: horizontal scroll`);
-        if (m.han < 20) problems.push(`${tag}: bubble hanzi ${m.han}px`);
-        if (m.py < 13) problems.push(`${tag}: bubble pinyin ${m.py}px`);
+        if (m.other && m.han < 20) problems.push(`${tag}: bubble hanzi ${m.han}px`);
+        if (m.other && m.py < 13) problems.push(`${tag}: bubble pinyin ${m.py}px`);
         if (m.optHan < 20) problems.push(`${tag}: option hanzi ${m.optHan}px`);
         if (m.optPy < 13) problems.push(`${tag}: option pinyin ${m.optPy}px`);
         if (m.small.length) problems.push(`${tag}: targets < 44 px ${JSON.stringify(m.small)}`);
-        if (m.alpha < 0.95) problems.push(`${tag}: bubble opacity ${m.alpha}`);
-        if (m.contrast < 4.5) problems.push(`${tag}: bubble contrast ${m.contrast.toFixed(2)}`);
+        if (m.other && m.alpha < 0.95) problems.push(`${tag}: bubble opacity ${m.alpha}`);
+        if (m.other && m.contrast < 4.5) problems.push(`${tag}: bubble contrast ${m.contrast.toFixed(2)}`);
         if (turns === 1) await evidence(page, 'TC-143', 1);
         await page.locator('.conv-option[data-right="true"][data-state="open"]').click();
       }
       await page.waitForTimeout(150);
     }
   }
-  console.log('[TC-143] turns', turns, 'problems', JSON.stringify(problems, null, 1));
+  console.log('[TC-143] turns', turns, 'HV-first turns (bubble not checked)', skippedBubble, 'problems', JSON.stringify(problems, null, 1));
   await evidence(page, 'TC-143', 2);
   expect(turns).toBeGreaterThan(10);
   expect(problems).toEqual([]);

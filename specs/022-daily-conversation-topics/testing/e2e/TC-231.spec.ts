@@ -15,7 +15,11 @@ test('[022:AC-22.7] TC-231 no street lamp on the Nhà hàng forecourt nor within
   const stone = (rest.discs as any[]).filter((b) => b.part === 'bollard');
   console.log('[TC-231] restaurant rect', JSON.stringify(r), 'planters', JSON.stringify(planters), 'stone lamps', stone.length, 'street lamps total', lamps.length);
   const onCourt = lamps.filter((l: any) => l.x >= r.x0 && l.x <= r.x1 && l.z >= r.z0 && l.z <= r.z1);
-  const nearBamboo = lamps.filter((l: any) => planters.some((p) => Math.hypot(l.x - p.x, l.z - p.z) < 3.8 * METRE));
+  // test case (V26-97): the lamp of the crossing at (−20, −10) — e.g. at (−21,55; −11,55) — is allowed by AC-22.7, not counted
+  const atCrossing = (l: any) => Math.hypot(l.x + 20, l.z + 10) <= 3;
+  const crossing = lamps.filter(atCrossing);
+  const nearBamboo = lamps.filter((l: any) => !atCrossing(l) && planters.some((p) => Math.hypot(l.x - p.x, l.z - p.z) < 3.8 * METRE));
+  console.log('[TC-231] crossing lamps (allowed)', JSON.stringify(crossing));
   // other topic lots still have their forecourt lamps
   const others = CIVIC_LAYOUTS.filter((c) => ['hotel', 'market', 'cafe', 'transit', 'bank'].includes(c.kind));
   const otherLamps = others.map((c) => (c.furniture as any[]).filter((f) => f.kind === 'lamp').length);
@@ -35,4 +39,5 @@ test('[022:AC-22.7] TC-231 no street lamp on the Nhà hàng forecourt nor within
   expect(planters.length).toBe(2);
   expect(stone.length, '6 stone lamps').toBe(6);
   for (const n of otherLamps) expect(n).toBeGreaterThan(0);
+  expect(crossing.length, 'the crossing lamp nearby kept').toBeGreaterThan(0);
 });

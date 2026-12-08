@@ -19,6 +19,8 @@ test('[022:AC-2.6] TC-012 "Chỉ đường": 8 top rows, the "Giao tiếp" group
     await expect.poll(async () => page.locator('.village-guide__icon:not(.village-guide__icon--wait)').count(), { timeout: 30_000 }).toBeGreaterThan(5);
     await expect(group.locator('img'), 'the group row has its 3D icon').toHaveCount(1, { timeout: 30_000 });
     const groupSrc = await group.locator('img').getAttribute('src');
+    // the main menu box before the group opens (on phones the group covers the menu — test case: not checked while open)
+    const mb = (await menu.boundingBox())!;
     await group.click();
     const sub = page.getByRole('menu', { name: 'Giao tiếp' });
     await expect(sub).toBeVisible();
@@ -35,7 +37,6 @@ test('[022:AC-2.6] TC-012 "Chỉ đường": 8 top rows, the "Giao tiếp" group
     const sc = await sub.evaluate((e) => ({ s: e.scrollHeight, c: e.clientHeight }));
     expect(sc.s, `${vp.width}×${vp.height} no scroll`).toBeLessThanOrEqual(sc.c);
     // beside the menu on wide screens, over it on phones
-    const mb = (await menu.boundingBox())!;
     const sb = (await sub.boundingBox())!;
     if (phone) expect(Math.abs(sb.x - mb.x) < 40 || sb.x <= mb.x + mb.width / 2, 'covers the menu').toBe(true);
     else expect(sb.x + sb.width <= mb.x + 2 || sb.x >= mb.x + mb.width - 2, 'beside the menu').toBe(true);

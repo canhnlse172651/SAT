@@ -11,7 +11,7 @@ for (const [vp, tag] of [[DESKTOP, 'desktop'], [PHONE, 'phone']] as const)
     await openTopic(page, 'khach-san');
     await page.waitForTimeout(1500);
     const st = await story(page);
-    expect(st.view).toBe('3d');
+    await expect(page.locator('.story-stage canvas'), '3D room (the V26-96 data-story has no view field)').toHaveCount(1); expect(await page.locator('[data-scene3d="error"]').count()).toBe(0);
     expect(st.at).toBe('door');
     expect((await nameVisibility(page)).reception).toBe(true);
     await expect(page.locator('.story-name--reception')).toHaveText('Lễ tân · 前台 qiántái');

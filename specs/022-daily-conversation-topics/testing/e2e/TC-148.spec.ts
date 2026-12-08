@@ -5,7 +5,7 @@ test.afterEach(closeOpened);
 
 const angle0 = (r: number) => Math.abs(Math.atan2(Math.sin(r), Math.cos(r)));
 
-async function backAt(page: Page, id: string, shot: string) {
+async function backAt(page: Page, id: string, shot: number | string) {
   await expect(page).toHaveURL(new RegExp(`${MAP}$`));
   await expect.poll(async () => (await village(page).catch(() => ({}))).player?.x, { timeout: 60_000 }).not.toBeUndefined();
   await page.waitForTimeout(500);

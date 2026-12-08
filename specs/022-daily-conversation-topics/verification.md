@@ -2,6 +2,48 @@
 
 ## QA — Playwright MCP
 
+### Lần chạy 2026-12-09-0547-api (TC-059, TC-085 thành script trong testing/e2e — khoảng trống trace AC-11.4, AC-11.8)
+
+- Script Playwright **không trình duyệt** (`playwright.modules.config.ts`, máy chủ hermetic cổng 4263 chỉ để cấu hình chạy được), nhập nội dung dựng sẵn và bộ kiểm tra từ `packages/shared/src/conversation` (`checkScript`, `checkStory`, `RESTAURANT_STORY_SCRIPT`, `STORY_STAGES`).
+- **TC-059** (AC-11.4, NFR-4) Pass: 21 tình huống chủ đề 2 – 8 + 9 câu chuyện theo định nghĩa của chúng — 0 vấn đề tự động. **TC-085** (AC-11.8) Pass: 5 chặng đúng bảng §7; câu 11 / 10 / 8 / 8 / 5, lượt 5 / 6 / 4 / 4 / 2, từ mới 10 / 10 / 7 / 6 / 1; đoạn nối 1 / 1 / 0 / 1 câu, 0 lượt; tổng 21 lượt, 34 từ mới; mọi câu / phương án đủ chữ Hán, pinyin, nghĩa.
+- Kết quả máy: [testing/runs/2026-12-09-0547-api/results.json](testing/runs/2026-12-09-0547-api/results.json), [trace.md](testing/runs/2026-12-09-0547-api/trace.md).
+- **`node .sdd/scripts/sdd.mjs trace 022`** (2026-12-09, thoát 0): **Gaps None** (AC-11.4 → TC-059.spec.ts, AC-11.8 → TC-085.spec.ts).
+- Toàn module không đổi: 231 / 235 E2E / API Pass, 4 Fail hiệu năng (TC-141, TC-242, TC-244, TC-245), 10 Thủ công.
+
+**Verdict:** FAIL — còn 4 Fail hiệu năng; trace không còn khoảng trống.
+
+### Lần chạy lại toàn bộ 2026-12-08-1659-replay (hồi quy)
+
+- Script Playwright đã lưu (không MCP), server hermetic riêng cổng 4262 (`LOG_LEVEL=info`), bản build sẵn có, commit 7e85a69 + thay đổi chưa commit (mã bản đồ S26 dùng chung đổi; S31 chỉ thêm tải trước). Lô 1: 212 script / 233 test, 3,0 giờ, 232 pass, 1 fail (TC-125); thử lại một lần (fail cùng chỗ); TC-125 sửa script rồi pass.
+- **API (Vitest):** `… run test -- --project shared src/conversation` → `Test Files 5 passed (5)` · `Tests 89 passed (89)` (TC-059, TC-077, TC-085, TC-185); `… --project shared src/city.test.ts` → `Test Files 1 passed (1)` · `Tests 59 passed (59)` (TC-160, TC-232, TC-233).
+- **Kết quả:** **231/235 E2E / API Pass**, 4 Fail, 0 Bị chặn, 10 Thủ công (có hướng dẫn). Không có hồi quy. Báo cáo: [testing/runs/2026-12-08-1659-replay/report.md](testing/runs/2026-12-08-1659-replay/report.md).
+- **Fail — perf (đã biết, không chạy lại harness):** TC-141 (bước 2: S31 sẵn sàng 4,4 s mid / 9,5 s low; phần script bước 1, 3 đạt), TC-242 (heap +4,6 MB mid), TC-244 (S31 mid 1 khung > 100 ms, tác vụ dài 208 ms), TC-245 (S26 sẵn sàng 4,3 s mid / 9,1 s low); hồ sơ desktop chưa đo.
+- **Script sửa (kỳ vọng giữ nguyên):** TC-125 — tiêu điểm về nút "Lịch sử hội thoại" đến sau `setTimeout(0)` của app (đo: ngay lúc đóng = BODY, 100 ms sau = nút); script nay `expect.poll` ≤ 1 s.
+- **`node .sdd/scripts/sdd.mjs trace 022`:** 174 AC, 172 ✅; Gaps — AC-11.4, AC-11.8 không có test trích "022:AC-11.4" / "022:AC-11.8" (đã biết; được kiểm bằng Vitest `packages/shared/src/conversation` qua TC-059 / TC-085 — Pass, nhưng các test đó không trích mã AC).
+
+**Verdict:** FAIL — 4 Fail hiệu năng (TC-141, TC-242, TC-244, TC-245), trace còn 2 gap (AC-11.4, AC-11.8).
+
+### Lần chạy lại 2026-12-08-1730-rerun (6 ca có code / test case sửa)
+
+- Script Playwright đã lưu (không MCP), server hermetic riêng cổng 4230, bản build sau các bản sửa (không build lại), commit 7e85a69 + thay đổi chưa commit. **5/6 Pass:** TC-098, TC-128, TC-239, TC-236, TC-151. **Fail — code (hook QA): TC-171** — `qa().featureBoxes.conv2` (Khách sạn) chỉ có `revolvingDoor`, không đo được ≥ 2 đặc điểm; đường ray 41 px và conv1 / 5 / 6 / 7 nay đạt.
+- TC-098: điểm chân của đầu bếp không ra khỏi vùng cảnh ở mọi cửa sổ ≤ 360×560 (vùng cảnh có chiều cao tối thiểu); "ngoài vùng cảnh" đọc là không nằm trọn trong vùng cảnh (đầu −5 px ở 360×640, như quy tắc hiện mũi tên của ứng dụng) — xem báo cáo nếu muốn định nghĩa khác.
+- Vitest `packages/shared/src/city.test.ts` → `Tests 59 passed (59)` (TC-233, bước 3 của TC-151).
+- Tổng module: 230/235 E2E / API Pass, 5 Fail (TC-171; hiệu năng TC-141, TC-242, TC-244, TC-245), 10 Thủ công. Báo cáo: [testing/runs/2026-12-08-1730-rerun/report.md](testing/runs/2026-12-08-1730-rerun/report.md).
+
+### Lần chạy 2026-12-08-1228 — đủ 245 ca
+
+- **Cách chạy:** script Playwright đã lưu (không MCP, theo yêu cầu lượt này), máy chủ hermetic riêng `PORT=4222 node tests/e2e/server.mjs`, 1 worker, Chromium; mã = commit 7e85a69 + thay đổi chưa commit trong cây làm việc (gồm mã V26-100 – V26-102 chưa có thay đổi spec); không chạy `sdd run build`. Ca hiệu năng đánh giá từ `docs/perf/runs/2026-12-05-1443-mid` và `docs/perf/runs/2026-12-05-1451-low` (không chạy lại perf). `npx tsc -p specs/tsconfig.json`: 0 lỗi trong 022. Báo cáo: [testing/runs/2026-12-08-1228/report.md](testing/runs/2026-12-08-1228/report.md), kết quả `results.json`, ảnh `screenshots/`.
+- **API (Vitest):** `packages/shared/src/conversation` → `Test Files 5 passed (5)` · `Tests 89 passed (89)` (TC-059, TC-077, TC-085, TC-185); `packages/shared/src/city.test.ts` → `Test Files 1 passed (1)` · `Tests 59 passed (59)` (TC-160, TC-232, TC-233). Nhật ký: `testing/runs/2026-12-08-1228/vitest/`.
+- **Kết quả:** **225 / 235 E2E/API Pass**, 9 Fail, 1 Bị chặn, 10 Thủ công (có hướng dẫn), 0 chưa chạy. Các Fail / Bị chặn của lượt 2026-12-03-1221 nay Pass: TC-003, TC-012, TC-028, TC-064, TC-074, TC-082, TC-095, TC-099, TC-138, TC-143, TC-144, TC-147, TC-150, TC-158, TC-167, TC-173, TC-230, TC-231.
+- **Fail — mã:** TC-171 (360×640, zoom 0 %: đường ray "Ga tàu" chỉ 39 px < 40; hook `featureBoxes` không có kích thước từng chi tiết của conv1 / conv5 / conv6 / conv7 nên phần đó không đo được).
+- **Fail — test case:** TC-098 (ở 390×844 đầu bếp luôn nằm trong vùng cảnh, không tạo được tiền điều kiện "nhân vật ngoài vùng nhìn"), TC-128 và TC-239 (chặng 1 Nhà hàng bắt đầu không có đoạn đi bộ nên không đo / tăng tốc được lần đi; đã thử ở Khách sạn ×20 thì đúng), TC-236 (bước 4 chỉ dời đồng hồ máy chủ, còn trình duyệt gửi lại chặng chưa xác nhận theo ngày của thiết bị — cần dời cả đồng hồ thiết bị). Chuyển cho product-analyst / người viết test case.
+- **Fail — perf (khoảng cách đã biết, spec §12):** TC-141 (S31 sẵn sàng 4,4 s mid / 9,5 s low), TC-242 (heap tăng 4,6 MB > 2 MB mid), TC-244, TC-245; hồ sơ desktop chưa đo.
+- **Bị chặn — mã:** TC-151 (S26 không có hook QA `houses` để so kiểu nhà / mặt bằng).
+- **V26-100 – V26-102:** không ca nào hỏng vì các thay đổi chưa có spec này.
+- **`node .sdd/scripts/sdd.mjs trace 022`** (2026-12-08): 174 AC, 172 ✅; Gaps — AC-11.4 has no test citing "022:AC-11.4"; AC-11.8 has no test citing "022:AC-11.8" (cả hai có kiểm tra tự động trong `packages/shared/src/conversation/*.test.ts`, TC-059 / TC-085 — Pass; không có script E2E nào trích dẫn token).
+
+**Verdict:** FAIL — 9 Fail (TC-098, TC-128, TC-141, TC-171, TC-236, TC-239, TC-242, TC-244, TC-245), 1 Bị chặn (TC-151), trace còn 2 gap.
+
 ### Lần chạy 2026-12-03-1221 — hoàn tất (phần 2, 2026-12-04)
 
 - **Phần 2:** lượt QA thứ hai chạy 70 ca còn lại (TC-100, TC-124 – TC-191 trừ Thủ công, TC-229 – TC-234) cùng cách (script đã lưu, server hermetic cổng 4222, bản build có sẵn, 1 worker, batch `c1` – `c8`, `api2`): 56 Pass, 7 Fail, 7 Bị chặn. API: `node .sdd/scripts/sdd.mjs run test -- packages/shared/src/city.test.ts` → `Tests 48 passed (48)` (TC-160, TC-232, TC-233); `… run test -- packages/shared/src/conversation` → `Test Files 5 passed (5)` · `Tests 89 passed (89)` (TC-185). Báo cáo: [testing/runs/2026-12-03-1221/report.md](testing/runs/2026-12-03-1221/report.md).

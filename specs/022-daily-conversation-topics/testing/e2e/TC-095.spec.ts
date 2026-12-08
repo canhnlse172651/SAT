@@ -30,6 +30,8 @@ test('[022:AC-15.4] TC-095 the companion follows within 1.5 m, sits with you; ta
   await evidence(page, 'TC-095', 1);
   const role = (await page.getByRole('button', { name: /^Nói chuyện với / }).last().innerText()).replace('Nói chuyện với ', '').trim();
   for (const who of ['friend', 'guest1']) {
+    // the HV has stopped: the QA anchors refresh at most every 250 ms, so two samples 600 ms apart must agree
+    await expect.poll(async () => { const p = (await anchors(page)).you; await page.waitForTimeout(600); const q = (await anchors(page)).you; return Math.hypot(p.x - q.x, p.y - q.y); }, { timeout: 15_000 }).toBeLessThan(1);
     a = await anchors(page);
     if (!a[who]) continue;
     const before = a.you;

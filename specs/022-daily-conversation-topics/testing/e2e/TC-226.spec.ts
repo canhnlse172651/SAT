@@ -42,11 +42,6 @@ test('[022:AC-27.5] TC-226 Ga tàu and Sân bay follow the restaurant rules: res
   await waitPhase(page, ['await']);
   expect((await story(page)).done).toEqual([]);
   await evidence(page, 'TC-226', 2);
-  // 4. The same in 2D …
-  const d2 = await newHv(browser, { viewport: DESKTOP, noWebGL: true });
-  await leaveAndResume(d2.page, 'ga-tau-san-bay', 3, 'Tàu bị trễ');
-  expect((await story(d2.page)).view).toBe('2d');
-  await evidence(d2.page, 'TC-226', 3);
   // … and with Sân bay.
   const sb = await newHv(browser, { viewport: DESKTOP });
   await leaveAndResume(sb.page, 'san-bay', 4, 'Đổi tiền');
