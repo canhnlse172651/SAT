@@ -1605,6 +1605,12 @@ export async function buildVillage(
   const icons: Partial<Record<DestinationId, string>> = {};
   const iconSpan: Partial<Record<DestinationId, number>> = {};
   let iconQueue: DestinationId[] = [];
+  /**
+   * 024 AC-3.1 (QA TC-016 2026-12-09-0601): the "Chùa" icon is drawn clipped to the gate and the hall's front slab — in
+   * the map's diagonal view (019 AC-14.7) the square frame otherwise keeps the forecourt bamboo and the compound wall in
+   * its corners. Set by iconPoints('temple'), used only while that icon renders.
+   */
+  let templeClip: Plane[] = [];
   let iconAzimuth = Number.NaN;
   /**
    * Perf plan 2: the icons start a few frames after the map shows, once the late geometry is uploaded (or after
@@ -1676,22 +1682,30 @@ export async function buildVillage(
         const gate = partBox('temple', 'gate');
         const hall = partBox('temple', 'hall');
         if (gate.isEmpty() || hall.isEmpty()) return buildingCorners('temple');
-        // the axis from the hall to the gate (depth) and the one across it (width): the hall is 24 m wide — nearly the
-        // whole compound — so it is cut to the gate's width as well as to its front part, or the frame keeps the walls,
-        // bamboo and the gate small in a corner (QA 024 TC-016 2026-12-08-2359); only the front slab of the hall (15 % of its
-        // depth, the two-tier roof included) and ±0.4 × the gate width — QA TC-016 2026-12-09-0532
+        // QA 024 TC-016 (2026-12-08 / 12-09): the hall is 24 m wide — nearly the whole compound — so in the map's
+        // diagonal view (019 AC-14.7) a frame around it keeps the walls and bamboo and leaves the gate small in a corner.
+        // The icon is framed on the gate and the front half of the hall (its ridge, so the whole two-tier roof shows),
+        // across only the gate's width; and drawn clipped to the gate's width over the gate and the whole hall depth, so the
+        // forecourt bamboo and the compound wall (all outside the gate's width) never enter the picture.
         const gc = gate.getCenter(new Vector3());
         const hc = hall.getCenter(new Vector3());
         const depth: 'x' | 'z' = Math.abs(gc.x - hc.x) >= Math.abs(gc.z - hc.z) ? 'x' : 'z';
         const across: 'x' | 'z' = depth === 'x' ? 'z' : 'x';
-        const hd = hall.max[depth] - hall.min[depth];
-        if (gc[depth] >= hc[depth])
-          hall.min[depth] = Math.max(hall.min[depth], hall.max[depth] - 0.15 * hd);
-        else hall.max[depth] = Math.min(hall.max[depth], hall.min[depth] + 0.15 * hd);
-        const half = 0.4 * (gate.max[across] - gate.min[across]);
-        hall.min[across] = Math.max(hall.min[across], gc[across] - half);
-        hall.max[across] = Math.min(hall.max[across], gc[across] + half);
-        return [...boxCorners(gate), ...boxCorners(hall)];
+        const region = gate.clone().union(hall);
+        region.min[across] = gate.min[across];
+        region.max[across] = gate.max[across];
+        templeClip = [
+          new Plane(new Vector3(1, 0, 0), -region.min.x),
+          new Plane(new Vector3(-1, 0, 0), region.max.x),
+          new Plane(new Vector3(0, 0, 1), -region.min.z),
+          new Plane(new Vector3(0, 0, -1), region.max.z),
+        ];
+        const front = hall.clone();
+        if (gc[depth] >= hc[depth]) front.min[depth] = hc[depth];
+        else front.max[depth] = hc[depth];
+        front.min[across] = gate.min[across];
+        front.max[across] = gate.max[across];
+        return [...boxCorners(gate), ...boxCorners(front)];
       }
       case 'airport':
         // 022 AC-24.1: the terminal with the apron and its planes — the whole item group holds those parts
@@ -1965,7 +1979,9 @@ export async function buildVillage(
       const span = fitIcon(id);
       renderer.setScissor(x / pr, 0, side / pr, side / pr);
       renderer.setViewport(x / pr, 0, side / pr, side / pr);
+      renderer.clippingPlanes = id === 'temple' ? templeClip : [];
       renderer.render(scene, iconCam);
+      renderer.clippingPlanes = [];
       tiles.push({ id, span });
     }
     if (tiles.length) takeIcons(tiles, side);
