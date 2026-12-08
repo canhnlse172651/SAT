@@ -10,7 +10,7 @@ test('[017:NFR-4] TC-152 20 kết quả song song: số dư = 500 + Σ credited,
   try {
     await wallet(page, { balance: 500, earnedToday: 0 });
     const runs: { runId: string; startedAt: string }[] = [];
-    for (let k = 0; k < 20; k++) runs.push((await startRun(page, { mode: '3d', level: 1 })).body); // 20 lượt hợp lệ (bắt đầu lần lượt)
+    for (let k = 0; k < 20; k++) runs.push((await startRun(page, { level: 1 })).body); // 20 lượt hợp lệ (bắt đầu lần lượt)
     await serverCatchUp(page, 12_000);
     const rs = await Promise.all(
       runs.map((r) =>
@@ -27,7 +27,8 @@ test('[017:NFR-4] TC-152 20 kết quả song song: số dư = 500 + Σ credited,
     for (const x of rs) expect(x.status).toBe(200);
     expect(bal).toBe(500 + credited);
     expect(tx.length).toBe(20);
-    expect(new Set(tx.map((t) => t.runId)).size).toBe(20);
+    // `GET /api/game/transactions` has no runId (contract: at, kind, amount, balanceAfter): 20 "Lượt chơi" lines of 10 xu
+    expect(tx.filter((t) => (t as { kind?: string }).kind === 'run3d' && t.amount === 10).length).toBe(20);
     expect(tx.reduce((n, t) => n + t.amount, 0)).toBe(credited);
   } finally {
     await serverClockReset(page);

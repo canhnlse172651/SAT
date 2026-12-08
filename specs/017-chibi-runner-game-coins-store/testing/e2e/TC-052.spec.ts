@@ -5,7 +5,7 @@ import { api, call, closeOpened, newHv, serverCatchUp, serverClockReset, startRu
 test.afterAll(closeOpened);
 
 async function submit(page: Page, body: Record<string, unknown>) {
-  const r = await startRun(page, { mode: '3d', level: 1 });
+  const r = await startRun(page, { level: 1 });
   expect(r.status).toBe(201);
   const activeMs = Number(body['activeMs'] ?? 10_000);
   await serverCatchUp(page, activeMs + 2000);

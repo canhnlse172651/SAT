@@ -16,7 +16,7 @@ test('[017:AC-8.4] TC-198 "Lịch sử xu": nhãn của 017 / 018 / 021 / 023 / 
   try {
     await wallet(page, { balance: 3000 });
     // lượt chạy
-    const r = (await startRun(page, { mode: '3d', level: 1 })).body;
+    const r = (await startRun(page, { level: 1 })).body;
     await serverCatchUp(page, 12_000);
     const run = await api(page, 'POST', `/api/game/runs/${r.runId}/result`, { submissionId: rid(), endedAt: new Date(Date.parse(r.startedAt) + 10_000).toISOString(), activeMs: 10_000, coins: 10, distance: 80, endReason: 'ended', answers: [] });
     // mua Bốt, cược 10 và thắng

@@ -23,8 +23,9 @@ test('[017:AC-2.1] TC-007 từ S26 mở sảnh trò chạy: đang tải rồi S2
   await expect(page.getByRole('button', { name: 'Cách chơi' })).toBeVisible();
   const settings = page.getByRole('group', { name: 'Cài đặt' });
   await expect(settings.getByLabel('Cấp HSK')).toBeVisible();
-  await expect(settings.getByRole('radio', { name: '3D', exact: true })).toBeVisible();
-  await expect(settings.getByRole('radio', { name: 'Chế độ đơn giản' })).toBeVisible();
+  // V26-96: không có "Chế độ chơi"
+  await expect(page.getByText('Chế độ chơi')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Chế độ đơn giản' })).toHaveCount(0);
   await expect(settings.getByRole('switch', { name: 'Âm thanh' }).or(settings.getByLabel('Âm thanh'))).toBeVisible();
   await expect(page.getByRole('button', { name: 'Vào chơi' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Quay lại bản đồ' })).toBeVisible();

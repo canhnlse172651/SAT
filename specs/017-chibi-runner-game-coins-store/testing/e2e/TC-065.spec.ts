@@ -9,15 +9,15 @@ test('[017:AC-7.11] TC-065 kết quả tới trong 25 giờ được nhận; sau
   test.setTimeout(60_000);
   const { page } = await newHv(browser);
   try {
-    const a = await startRun(page, { mode: '3d', level: 1 });
-    const b = await startRun(page, { mode: '3d', level: 1 });
+    const a = await startRun(page, { level: 1 });
+    const b = await startRun(page, { level: 1 });
     const body = (start: string) => ({
       submissionId: crypto.randomUUID(),
       endedAt: new Date(Date.parse(start) + 30_000).toISOString(),
       activeMs: 30_000, coins: 20, distance: 200, endReason: 'ended', answers: [],
     });
     // giờ máy chủ = startedAt của A + 25 giờ (trừ ~1 giây đi đường của yêu cầu)
-    const now0 = Date.parse((await startRun(page, { mode: 'simple', level: 1, sound: false })).body.startedAt);
+    const now0 = Date.parse((await startRun(page, { level: 1, sound: false })).body.startedAt);
     await api(page, 'POST', '/api/dev/clock', { advanceMs: Date.parse(a.body.startedAt) + H25 - now0 - 1000 });
     const ra = await call(page, 'POST', `/api/game/runs/${a.body.runId}/result`, body(a.body.startedAt));
     expect(ra.status, JSON.stringify(ra.body)).toBe(200);

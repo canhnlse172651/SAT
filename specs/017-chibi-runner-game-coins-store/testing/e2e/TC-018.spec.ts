@@ -17,7 +17,7 @@ test('[017:AC-3.3] TC-018 3 đáp án: 1 đúng + 2 nhiễu khác Chữ Hán và
   );
   const positions = new Set<number>();
   for (let k = 0; k < 3; k++) {
-    const r = await startRun(h.page, { mode: '3d', level: 1, sound: true });
+    const r = await startRun(h.page, { level: 1, sound: true });
     expect(r.status).toBe(201);
     for (const q of r.body.questions as any[]) {
       expect(q.options.length).toBe(3);

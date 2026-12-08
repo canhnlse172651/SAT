@@ -5,7 +5,7 @@ import { api, call, closeOpened, newHv, serverCatchUp, serverClockReset, startRu
 test.afterAll(closeOpened);
 
 async function run3d(page: Page, activeMs: number, coins: number) {
-  const r = await startRun(page, { mode: '3d', level: 1 });
+  const r = await startRun(page, { level: 1 });
   expect(r.status).toBe(201);
   await serverCatchUp(page, activeMs + 2000);
   const res = await call(page, 'POST', `/api/game/runs/${r.body.runId}/result`, {

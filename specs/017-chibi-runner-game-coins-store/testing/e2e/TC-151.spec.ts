@@ -7,7 +7,7 @@ test('[017:NFR-4] TC-151 cùng submissionId × 5 song song: cộng đúng một 
   test.setTimeout(60_000);
   const { page } = await newHv(browser);
   try {
-    const r = await startRun(page, { mode: '3d', level: 1 });
+    const r = await startRun(page, { level: 1 });
     await serverCatchUp(page, 12_000);
     const body = { submissionId: rid(), endedAt: new Date(Date.parse(r.body.startedAt) + 10_000).toISOString(), activeMs: 10_000, coins: 10, distance: 80, endReason: 'ended', answers: [] };
     const rs = await Promise.all(Array.from({ length: 5 }, () => call(page, 'POST', `/api/game/runs/${r.body.runId}/result`, body)));

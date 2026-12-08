@@ -12,16 +12,16 @@ test('[017:AC-11.5] TC-103 xóa HV: không còn ví, giao dịch, lượt chơi 
   expect(uri, 'SAT_QA_MONGO').toBeTruthy();
   const { page, id } = await newHv(browser);
   await wallet(page, { balance: 300, best: 500, owned: ['shoes:leather'] });
-  const run = await api(page, 'POST', '/api/game/runs', { mode: 'simple', level: 1, sound: false });
-  await page.waitForTimeout(1700);
-  await api(page, 'POST', `/api/game/runs/${run.runId}/answers`, { i: 0, choice: 0, answerId: crypto.randomUUID() });
+  // V26-96: một lượt 3D (không còn lượt đơn giản)
+  const run = await api(page, 'POST', '/api/game/runs', { level: 1, sound: false });
+  await page.waitForTimeout(1300);
   await api(page, 'POST', `/api/game/runs/${run.runId}/result`, {
     submissionId: crypto.randomUUID(),
-    endedAt: new Date().toISOString(),
-    activeMs: 1500,
-    coins: 0,
-    distance: null,
-    endReason: 'simpleDone',
+    endedAt: new Date(Date.parse(run.startedAt) + 1000).toISOString(),
+    activeMs: 1000,
+    coins: 2,
+    distance: 8,
+    endReason: 'ended',
     answers: [],
   });
   await api(page, 'POST', '/api/store/purchases', { itemId: 'shoes:sandals', price: 100, requestId: crypto.randomUUID() });

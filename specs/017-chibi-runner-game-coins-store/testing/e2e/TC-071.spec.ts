@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, closeOpened, newHv, openLobby, play } from './helpers';
+import { api, closeOpened, gameState, newHv, shortRun } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -12,9 +12,9 @@ test('[017:AC-8.1] TC-071 mỗi HV một ví: số dư là số nguyên không �
     expect(w.balance).toBe(0);
     expect(Number.isInteger(w.balance)).toBe(true);
   }
-  await openLobby(a.page);
-  await play(a.page, 'Chế độ đơn giản');
-  await a.page.getByRole('button', { name: 'Kết thúc lượt' }).click();
+  // V26-96: lượt 3D rất ngắn (0 xu nhặt), "Tạm dừng" > "Kết thúc lượt"
+  await shortRun(a.page, { runMs: 300 });
+  expect((await gameState(a.page)).coins).toBe(0);
   await expect(a.page.getByText(/^Được cộng: 0 xu/)).toBeVisible({ timeout: 15_000 });
   const w = (await api(a.page, 'GET', '/api/game')).wallet;
   expect(Number.isInteger(w.balance) && w.balance >= 0).toBe(true);

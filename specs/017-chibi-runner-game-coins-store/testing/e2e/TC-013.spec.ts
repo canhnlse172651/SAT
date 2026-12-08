@@ -7,10 +7,10 @@ test('[017:AC-2.5] TC-013 kho rỗng: "Vào chơi" tắt; Cửa hàng và "Lịc
   test.setTimeout(150_000);
   const { page } = await isolatedHv(browser, { vocab: false });
   await openLobby(page);
-  for (const m of ['3D', 'Chế độ đơn giản']) {
-    await page.getByRole('radio', { name: m, exact: true }).check();
-    await expect(page.getByRole('button', { name: 'Vào chơi' })).toBeDisabled();
-  }
+  // V26-96: không có lựa chọn chế độ nào
+  await expect(page.getByRole('radio', { name: 'Chế độ đơn giản' })).toHaveCount(0);
+  await expect(page.getByText('Chế độ chơi')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Vào chơi' })).toBeDisabled();
   await expect(page.getByText('Kho tự học chưa có đủ từ vựng để chơi. Hãy quay lại sau.')).toBeVisible();
   await evidence(page, 'TC-013', 1);
   await quietMap(page);

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test, type Page } from '@playwright/test';
-import { api, apiSimpleRun, closeOpened, evidence, gv, hvOf, jsonKeys, makeClass, recordJson, rid, wallet } from './helpers';
+import { api, apiQuick3d, closeOpened, evidence, gv, hvOf, jsonKeys, makeClass, recordJson, rid, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -28,7 +28,7 @@ test('[017:AC-13.2] TC-118 GV và bạn cùng lớp không thấy xu, lượt ch
   const before = { gv: await visit(g.page, gvPaths), hv: await visit(h2.page, hvPaths) };
   // hv1 chơi 5 lượt và mua 2 món
   await wallet(h1.page, { balance: 1000 });
-  for (let k = 0; k < 5; k++) await apiSimpleRun(h1.page, 1);
+  for (let k = 0; k < 5; k++) await apiQuick3d(h1.page); // V26-96: lượt 3D (không còn lượt đơn giản)
   await api(h1.page, 'POST', '/api/store/purchases', { itemId: 'hat:cap', price: 150, requestId: rid() });
   await api(h1.page, 'POST', '/api/store/purchases', { itemId: 'shoes:leather', price: 200, requestId: rid() });
   // T04 tab Xếp hạng (bằng tab thật)

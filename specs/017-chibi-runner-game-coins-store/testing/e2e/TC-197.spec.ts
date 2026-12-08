@@ -11,7 +11,7 @@ test('[017:AC-7.8] TC-197 mỗi thao tác đúng một giao dịch; không cách
     await wallet(page, { balance: 1000 });
     await presetMissions(page, ['topic@nha-hang', 'temple', 'run-1'], [0, 0, 1]); // "Chơi 1 lượt Chạy cùng chibi" đã xong
     // 1. lượt chơi, mua 1 món, cược, 1 số may mắn, cúng dường 10, 1 thưởng nhiệm vụ
-    const r = (await startRun(page, { mode: '3d', level: 1 })).body;
+    const r = (await startRun(page, { level: 1 })).body;
     await serverCatchUp(page, 12_000);
     await api(page, 'POST', `/api/game/runs/${r.runId}/result`, { submissionId: rid(), endedAt: new Date(Date.parse(r.startedAt) + 10_000).toISOString(), activeMs: 10_000, coins: 10, distance: 80, endReason: 'ended', answers: [] });
     await api(page, 'POST', '/api/store/purchases', { itemId: 'hat:cap', price: 150, requestId: rid() });

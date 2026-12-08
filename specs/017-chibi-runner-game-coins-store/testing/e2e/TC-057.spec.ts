@@ -20,7 +20,7 @@ test('[017:AC-7.8] TC-057 không có đường nào cộng / trừ / tặng xu n
       for (const [m, p, d] of routes) expect((await call(page, m, p, d)).status, `${m} ${p}`).toBe(404);
     expect((await api(h.page, 'GET', '/api/game')).wallet).toEqual(w0);
     // 3. lần nộp thứ hai của cùng lượt với phần thưởng khác
-    const r = await startRun(h.page, { mode: '3d', level: 1 });
+    const r = await startRun(h.page, { level: 1 });
     await serverCatchUp(h.page, 12_000);
     const body = (coins: number) => ({
       submissionId: crypto.randomUUID(),

@@ -139,3 +139,56 @@
 - Checks: `node scripts/check-spec-html.mjs 017` ✓ 126 AC, 15 NFR; `sdd check 017` 0 errors / 0 warnings; `sdd trace 017` — no "has no task" gap; 16 "has no test" gaps remain (AC-1.1 / AC-1.5 chờ 012, and the V26-96 / V26-99 ACs whose scripts QA has not written yet).
 - Open: (1) the runner has no adaptive quality step (fixed pixel ratio ≤ 1,5) — recorded as assumption, it already measures ~ 59 fps on the low profile; (2) `features/game/frame-watchdog.ts` (AC-12.7 counter) is no longer imported — dead code for `/module 017` to remove; (3) owner to confirm the plan §8 budgets and accept the known gaps until a real-device measurement exists.
 - Next: human review + `sdd approve 017`; QA rewrites the scripts of the "Chưa chạy" cases and runs `/test-module 017`.
+
+## Handoff 2026-12-05 — QA hồi quy 2026-12-05-1636 (/test-module 017)
+
+- Status: 017 `implementing` (không đổi; T051 bị chặn). Không sửa code, spec hay tasks.md.
+- Done: chạy toàn bộ 206 ca — 60 ca "Chưa chạy" được viết / viết lại script (TC-205 – TC-218 mới), ca cũ phát lại (script cập nhật khi V26-96 đổi hành vi);
+  `helpers.ts` theo V26-96 / V26-99. Kết quả **188/201 E2E / API Pass, 8 Fail, 5 Bị chặn, 5 Thủ công**. Đã hết lỗi: TC-061, 136, 139, 150 – 153, 192.
+  Báo cáo: [testing/runs/2026-12-05-1636/report.md](testing/runs/2026-12-05-1636/report.md); verification.md — Verdict FAIL.
+- Open: (1) tải trước phần 3D (`app/screen-pages.ts` withScene, `store/StorePage.tsx`) tạo yêu cầu ngoài `importWithRetry` → 4 – 6 yêu cầu thay vì 3 (TC-186,
+  TC-214, TC-218); (2) "Quay lại" sau khi S24 tự tải lại vì phần 3D về S09 thay vì S26 (TC-218, AC-17.4); (3) `data-quality` chưa đặt "0" khi gian hàng
+  sẵn sàng (TC-188); (4) nút "Nữ" / "Áo" của S24 thiếu vùng chạm ở mép (TC-157); (5) ngân sách hiệu năng S24 / S23 (TC-190, TC-219, harness 2026-12-05);
+  (6) TC-108 cần sửa test case (S26 không WebGL không có danh sách bàn phím); (7) TC-159 cần F4 (`LOG_LEVEL` từ env trong `tests/e2e/server.mjs`).
+- Next: `/module 017` — sửa TC-186, TC-214, TC-218, TC-188, TC-157 (và hiệu năng TC-190, TC-219), viết lại test case TC-108; rồi `/test-module 017 TC-108 TC-157 TC-186 TC-188 TC-214 TC-218`.
+
+## Handoff 2026-12-08 — QA chạy lại có chọn lọc 2026-12-08-1230 (/test-module 017)
+
+- Status: 017 `implementing` (không đổi; T051 bị chặn). Không sửa code, spec hay tasks.md; không commit.
+- Done: chạy lại TC-186, TC-214, TC-218, TC-188, TC-157, TC-108, TC-159 trên bản build 2026-12-08 (server 4217, `LOG_LEVEL=info`): **6/7 Pass**.
+  Script: TC-108 viết lại theo test case mới (chỉ đường dẫn); TC-159 gom mọi thiếu sót trong một lần kiểm (kỳ vọng không đổi).
+  Tổng module: **194/201 E2E / API Pass, 3 Fail, 4 Bị chặn, 5 Thủ công**. Báo cáo: [testing/runs/2026-12-08-1230/report.md](testing/runs/2026-12-08-1230/report.md).
+- Open: (1) TC-159 — `store.price.rejected` không được ghi khi lưu giá bị từ chối do kiểm tra đầu vào (400 `VALIDATION_ERROR`, giá < 10), chỉ khi 409
+  (`prices.controller.ts` `parse` / `prices.service.ts`); dòng thành công (`game.run.start`, `game.run.end`, `store.purchase`, `store.price.save`,
+  `store.price.restore`) không có trường kết quả — thêm trường hoặc chủ module xác nhận rồi sửa test case; `game.run.start` ghi `level` (cấp HSK) đè mức log
+  pino. (2) TC-190, TC-219 — ngân sách hiệu năng S24 / S23 (harness 2026-12-05). (3) Bị chặn: TC-001, TC-006 (012), TC-124 (016), TC-148.
+- Next: `/module 017` — sửa TC-159 (nhật ký NFR-9); rồi `/test-module 017 TC-159` (server `LOG_LEVEL=info`, biến `SAT_QA_LOG` = tệp stdout của server).
+
+## Handoff 2026-12-08 — QA chạy lại 2026-12-08-1730-rerun (/test-module 017 TC-159)
+
+- Status: 017 `implementing` (không đổi). Không sửa code, spec hay tasks.md; không đổi trạng thái module; không commit. Server hermetic riêng cổng 4230 (`LOG_LEVEL=info`), bản build sau các bản sửa (không build lại), script Playwright đã lưu (không MCP).
+- Done: **TC-159 Pass** — 9/9 thao tác có dòng log có cấu trúc (`time`, `userId`, `workspaceId`, `result` / `reason`); từ chối lưu giá (400) ghi `store.price.rejected` `result:'rejected'`, `reason:'invalid'`; không họ tên / email. Script không đổi.
+  Tổng module: **195/201 E2E / API Pass, 2 Fail (TC-190, TC-219 — hiệu năng), 4 Bị chặn, 5 Thủ công**. Báo cáo: [testing/runs/2026-12-08-1730-rerun/report.md](testing/runs/2026-12-08-1730-rerun/report.md).
+- Open: TC-190, TC-219 (ngân sách hiệu năng S24 / S23); Bị chặn TC-001, TC-006, TC-124, TC-148. Trace: gap AC-1.1, AC-1.5 (như trước).
+- Next: hiệu năng theo `docs/perf/2026-12-04-giai-tri-performance-plan.md`.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 017 TC-159   (cần SAT_QA_LOG = tệp stdout của server LOG_LEVEL=info)
+
+## Handoff 2026-12-08 — tối ưu hiệu năng S23 / S24 (kế hoạch perf 6; TC-190, TC-219)
+
+- Status: không đổi trạng thái; chưa build, chưa đo (QA 019 đang dùng chung dist); không commit. Không sửa spec, test case, script QA hay ngân sách.
+- Done: S24 `booth-scene.ts` — trước khung đầu, ảnh các món lên GPU từng tác vụ một (`initTexture` + `yieldToMain`) và chương trình của kệ biên dịch ngoài khung (`compileAsync(shelves)`); khung đầu chỉ còn vẽ. S23 `runner-scene.ts` `warm(capMs)` + `Run3d.tsx`: shader biên dịch trước khung đầu (≤ 1,5 s), vòng lặp không bắt đầu nếu ngữ cảnh đã hỏng. Móc QA gọn cho bộ đo (`qaHooksLean`) xem handoff 019.
+- Checked: tsc 0, eslint/prettier sạch, Vitest web 361/361.
+- Next: build → `run perf` S23 / S24 (tác vụ dài ≤ 200 ms, S24 sẵn sàng ≤ 2 s mid); phát lại 017.
+
+## Handoff 2026-12-09 — QA phát lại toàn module 2026-12-09-0035-replay (/test-module 017)
+
+- Status: `implementing` (Verdict FAIL — không đổi). Không commit. Branch: feat/024-temple-prayers-and-offerings
+- Done: phát lại 211 script trên bản build 23:57 (server riêng :4261) — **196/201 E2E / API Pass**; TC-190 nay Pass. Kết quả:
+  [testing/runs/2026-12-09-0035-replay/results.json](testing/runs/2026-12-09-0035-replay/results.json).
+  Script sửa: TC-048 (đọc trạng thái không chờ sau "Chơi lại"), TC-017 (3 s thời gian thật cho âm thanh câu nghe) — không nới kỳ vọng.
+- Còn lại: TC-219 (NFR-15, harness hiệu năng — đo bằng `sdd run perf` trên máy riêng); Bị chặn TC-001 / TC-006 (S13), TC-124 (T23 của 016),
+  TC-148 (hồ sơ harness). 13 script lỗi thời (TC-058 – 060, 064, 105 – 107, 111 – 116) vẫn nằm trong `testing/e2e/` và làm `sdd trace`
+  báo trích AC không còn — cần người quyết định xóa (QA không xóa script đã lưu).
+- Quan sát (không phải lỗi theo AC): câu nghe đầu tiên của lượt không được tải trước (`RunPage.tsx` chỉ tải trước câu nghe *kế tiếp*),
+  nên trên thiết bị chậm có thể rơi vào AC-5.6 (đổi thành câu nghĩa) — để chủ module xem.
+- Next: `/module 017` — TC-219 (hiệu năng); dọn script lỗi thời.

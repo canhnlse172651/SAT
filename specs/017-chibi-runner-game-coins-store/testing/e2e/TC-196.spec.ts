@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { api, claimMission, closeOpened, evidence, newHv, openLobby, play, presetMissions, quizWin, simplePlay, voc30Words, wallet } from './helpers';
+import { api, api3dRun, claimMission, closeOpened, newHv, presetMissions, quizWin, serverClockReset, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
-test('[017:AC-7.2] TC-196 xu của 018 / 023 không tính vào giới hạn 300 xu; lượt đơn giản vẫn cộng vào "Hôm nay"', async ({ browser }) => {
+test('[017:AC-7.2] TC-196 xu của 018 / 023 không tính vào giới hạn 300 xu; lượt 3D vẫn cộng vào "Hôm nay"', async ({ browser }) => {
   test.setTimeout(180_000);
   const { page } = await newHv(browser);
   await wallet(page, { balance: 500, earnedToday: 120 });
@@ -25,11 +25,14 @@ test('[017:AC-7.2] TC-196 xu của 018 / 023 không tính vào giới hạn 300 
   expect(reward).toBe(40);
   expect(w.balance).toBe(500 - 10 + win + reward);
   expect(w.earnedToday).toBe(120);
-  // 4. lượt đơn giản đúng 2 câu
-  await openLobby(page);
-  await play(page, 'Chế độ đơn giản');
-  await simplePlay(page, voc30Words(), 2);
-  await expect(page.getByText('Được cộng: 10 xu')).toBeVisible({ timeout: 15_000 });
-  await evidence(page, 'TC-196');
+  // 4. một lượt 3D qua API: activeMs 40000, coins 0, 2 câu đúng
+  try {
+    const r = await api3dRun(page, { coins: 0, right: 2 });
+    console.log('3d', r.res.status, JSON.stringify(r.res.body));
+    expect(r.res.status).toBe(200);
+    expect(r.res.body.credited).toBe(10);
+  } finally {
+    await serverClockReset(page);
+  }
   expect((await api(page, 'GET', '/api/game')).wallet.earnedToday).toBe(130);
 });

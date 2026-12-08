@@ -17,15 +17,15 @@ test('[017:NFR-9] TC-159 nhật ký có cấu trúc cho mọi thao tác, không 
   try {
     await wallet(page, { balance: 1000 });
     // bắt đầu + kết thúc lượt (cộng xu)
-    const r = (await startRun(page, { mode: '3d', level: 1 })).body;
+    const r = (await startRun(page, { level: 1 })).body;
     await serverCatchUp(page, 12_000);
     await api(page, 'POST', `/api/game/runs/${r.runId}/result`, { submissionId: rid(), endedAt: new Date(Date.parse(r.startedAt) + 10_000).toISOString(), activeMs: 10_000, coins: 10, distance: 80, endReason: 'ended', answers: [] });
     // kết quả bị từ chối
-    const r2 = (await startRun(page, { mode: '3d', level: 1 })).body;
+    const r2 = (await startRun(page, { level: 1 })).body;
     await call(page, 'POST', `/api/game/runs/${r2.runId}/result`, { submissionId: rid(), endedAt: new Date().toISOString(), activeMs: 3_600_001, coins: 0, distance: 0, endReason: 'ended', answers: [] });
     // bắt đầu bị từ chối (429): 120 lượt trong giờ rồi một lượt nữa
-    for (let k = 2; k < 120; k += 10) await Promise.all(Array.from({ length: Math.min(10, 120 - k) }, () => startRun(page, { mode: 'simple', level: 1, sound: false })));
-    const over = await startRun(page, { mode: 'simple', level: 1, sound: false });
+    for (let k = 2; k < 120; k += 10) await Promise.all(Array.from({ length: Math.min(10, 120 - k) }, () => startRun(page, { level: 1, sound: false })));
+    const over = await startRun(page, { level: 1, sound: false });
     expect(over.status).toBe(429);
     // mua, mua bị từ chối
     await api(page, 'POST', '/api/store/purchases', { itemId: 'hat:cap', price: 150, requestId: rid() });
@@ -47,15 +47,25 @@ test('[017:NFR-9] TC-159 nhật ký có cấu trúc cho mọi thao tác, không 
   const actions = ['game.run.start', 'game.run.end', 'game.run.rejected', 'game.run.start.rejected', 'store.purchase', 'store.purchase.rejected', 'store.price.save', 'store.price.restore', 'store.price.rejected'];
   const found: Record<string, unknown> = {};
   for (const a of actions) found[a] = ours.find((l) => l.action === a);
-  console.log(JSON.stringify(found, null, 1));
+  const brief = (l: Record<string, unknown> | undefined) => {
+    if (!l) return l;
+    const { req, res, ...rest } = l;
+    return rest;
+  };
+  console.log(JSON.stringify(Object.fromEntries(actions.map((a) => [a, brief(found[a] as Record<string, unknown> | undefined)])), null, 1));
+  // every expectation of every action is checked, then all gaps are reported together (same expectations as before)
+  const gaps: string[] = [];
   for (const a of actions) {
     const l = found[a] as Record<string, unknown> | undefined;
-    expect(l, a).toBeTruthy();
-    expect(l!.time, a).toBeTruthy();
-    expect(l!.userId, a).toBeTruthy();
-    expect(l!.workspaceId, a).toBeTruthy();
-    expect(l!.result ?? l!.reason, a).toBeTruthy();
+    if (!l) {
+      gaps.push(`${a}: không có dòng log`);
+      continue;
+    }
+    for (const f of ['time', 'userId', 'workspaceId'] as const) if (!l[f]) gaps.push(`${a}: thiếu ${f}`);
+    if (!(l.result ?? l.reason)) gaps.push(`${a}: thiếu kết quả (result / reason)`);
   }
   const text = ours.map((l) => JSON.stringify(l)).join('\n');
-  for (const pii of [me.user.displayName, gvMe.user.displayName, '@sat.dev']) expect(text, pii).not.toContain(pii);
+  for (const pii of [me.user.displayName, gvMe.user.displayName, '@sat.dev']) if (text.includes(pii)) gaps.push(`log chứa "${pii}"`);
+  console.log('gaps', JSON.stringify(gaps, null, 1));
+  expect(gaps).toEqual([]);
 });

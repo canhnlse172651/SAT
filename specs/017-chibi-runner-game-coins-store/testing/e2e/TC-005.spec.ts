@@ -8,7 +8,7 @@ test('[017:AC-1.4] TC-005 API trò chơi / Cửa hàng trả 404 cho GV', async 
   const reqs: [string, string, unknown?][] = [
     ['GET', '/api/game'],
     ['GET', '/api/game/transactions'],
-    ['POST', '/api/game/runs', { mode: '3d', level: 1, sound: true }],
+    ['POST', '/api/game/runs', { level: 1, sound: true }],
     ['GET', '/api/store'],
     ['POST', '/api/store/purchases', { itemId: 'hat:cap', price: 150, requestId: crypto.randomUUID() }],
   ];

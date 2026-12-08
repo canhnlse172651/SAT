@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, contrastFails, evidence, newHv, openLobby, play, simplePlay, voc30Words, wallet } from './helpers';
+import { closeOpened, contrastFails, evidence, newHv, shortRun, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -43,9 +43,9 @@ test('[017:NFR-14] TC-192 tiêu điểm: vào S24 ở tiêu đề "Cửa hàng",
     else log.push(`lần ${k + 1}: vào ${JSON.stringify(inS24)}, về ${JSON.stringify(back)}`);
   }
   // nút "Cửa hàng" của bảng "Kết thúc lượt"
-  await openLobby(page);
-  await play(page, 'Chế độ đơn giản');
-  await simplePlay(page, voc30Words(), 3);
+  // V26-96: lượt 3D ngắn, "Tạm dừng" > "Kết thúc lượt"
+  await shortRun(page);
+  await page.clock.resume();
   const btn = page.getByRole('dialog', { name: 'Kết thúc lượt' }).getByRole('button', { name: 'Cửa hàng' });
   await btn.focus();
   await page.keyboard.press('Enter');

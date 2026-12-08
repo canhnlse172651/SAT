@@ -11,7 +11,7 @@ test('[017:AC-2.1] [017:AC-4.1] TC-204 S26 → "Chạy cùng chibi" → S27 → 
   await page.goto('/hv');
   await page.getByRole('navigation', { name: 'Thanh tab' }).getByRole('link', { name: 'Giải trí' }).click();
   await expect(page).toHaveURL(new RegExp(`${MAP}$`));
-  await expect.poll(async () => JSON.parse((await page.locator('[data-village]').first().getAttribute('data-village')) ?? '{}').scene, { timeout: 40_000 }).toMatch(/^(3d|2d|still)$/);
+  await expect.poll(async () => JSON.parse((await page.locator('[data-village]').first().getAttribute('data-village')) ?? '{}').scene, { timeout: 40_000 }).toMatch(/^(3d|still)$/);
   // 2. danh sách bàn phím → màn hình đang tải → S27
   await openFromList(page, 'runner');
   await expect(page.getByText('Đang tải Chạy cùng chibi…')).toBeVisible({ timeout: 10_000 });
@@ -23,11 +23,10 @@ test('[017:AC-2.1] [017:AC-4.1] TC-204 S26 → "Chạy cùng chibi" → S27 → 
   await expect(page).toHaveURL(new RegExp(`${MAP}$`));
   await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-item') ?? document.activeElement?.textContent ?? ''), { timeout: 15_000 }).toMatch(/runner|Chạy cùng chibi/);
   await evidence(page, 'TC-204', 2);
-  // 4. sảnh, "3D", "Vào chơi" → đếm 3-2-1
+  // 4. sảnh, "Vào chơi" (V26-96: không còn "Chế độ chơi") → đếm 3-2-1
   await page.goto(LOBBY);
   await expect(playButton(page)).toBeVisible({ timeout: 30_000 });
   await freezeClock(page);
-  await page.getByRole('radio', { name: '3D', exact: true }).check();
   await playButton(page).click();
   await expect(page).toHaveURL(/luot-choi/);
   for (let k = 0; k < 200 && !(await page.locator('[data-game-state]').count()); k++) {

@@ -20,7 +20,10 @@ test('[017:AC-1.2] TC-002 HV không lớp và HV lớp đã kết thúc dùng đ
     n++;
     await openLobby(p);
     await expect(p.getByLabel('Cấp HSK')).toBeVisible();
-    await expect(p.getByRole('radiogroup', { name: 'Chế độ chơi' })).toBeVisible();
+    await expect(p.getByRole('switch', { name: 'Âm thanh' }).or(p.getByLabel('Âm thanh'))).toBeVisible();
+    // V26-96: không còn "Chế độ chơi"
+    await expect(p.getByRole('radiogroup', { name: 'Chế độ chơi' })).toHaveCount(0);
+    await expect(p.getByText('Chế độ chơi')).toHaveCount(0);
     await expect(p.getByRole('button', { name: 'Vào chơi' })).toBeEnabled();
     await play(p, '3D');
     await p.getByRole('button', { name: 'Tạm dừng' }).click();

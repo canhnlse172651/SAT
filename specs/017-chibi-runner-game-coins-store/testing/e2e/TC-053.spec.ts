@@ -7,7 +7,7 @@ test('[017:AC-7.6] TC-053 lượt đã nộp / lượt không do hệ thống b�
   test.setTimeout(60_000);
   const { page } = await newHv(browser);
   try {
-    const r = await startRun(page, { mode: '3d', level: 1 });
+    const r = await startRun(page, { level: 1 });
     await serverCatchUp(page, 12_000);
     const body = (coins: number) => ({
       submissionId: crypto.randomUUID(),

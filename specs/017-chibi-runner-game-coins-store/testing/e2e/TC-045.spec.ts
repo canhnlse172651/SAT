@@ -1,57 +1,38 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, isolatedHv, makeWords, openLobby, play, words, type Word } from './helpers';
+import { Bot, closeOpened, endRun3d, evidence, isolatedHv, makeWords, serverClockReset, start3d, words } from './helpers';
 
 test.afterAll(closeOpened);
 
+// V26-96: lượt 3D — câu 1, 2 cổng sai, câu 3 cổng đúng, rồi "Kết thúc lượt".
 test('[017:AC-6.6] TC-045 "Ôn lại từ trong lượt": mỗi từ một lần, từ sai trước, nút nghe chỉ khi có âm thanh', async ({ browser }) => {
   test.setTimeout(400_000);
   const h = await isolatedHv(browser, { vocab: false });
-  const key: Word[] = [
-    { level: 1, hanzi: '谢谢', pinyin: 'xièxie', meaning: 'cảm ơn', audio: true },
-    { level: 1, hanzi: '再见', pinyin: 'zàijiàn', meaning: 'tạm biệt', audio: true },
-    { level: 1, hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'xin chào', audio: false },
-  ];
-  const all = [...key, ...makeWords(1, 17)];
+  const all = makeWords(1, 10, { audio: (i) => i < 5 });
   await words(h.gvPage, all, true);
   const page = h.page;
-  await openLobby(page);
-  // âm thanh tắt (mặc định thiết bị mới) → không có câu nghe; lượt có đủ 3 từ cần thử (bắt đầu lại tới khi có)
-  let run: any = null;
-  const wordOf = (q: any) => all.find((w) => w.hanzi === q.prompt.hanzi || w.meaning === q.prompt.meaning)!;
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const started = page.waitForResponse((r) => r.url().endsWith('/api/game/runs') && r.request().method() === 'POST');
-    if (attempt === 0) await play(page, 'Chế độ đơn giản');
-    else await page.getByRole('button', { name: 'Chơi lại' }).click();
-    run = await (await started).json();
-    const asked = new Set(run.questions.map((q: any) => wordOf(q).hanzi));
-    if (key.every((w) => asked.has(w.hanzi))) break;
-    await page.getByRole('button', { name: 'Kết thúc lượt' }).click();
-    await expect(page.getByRole('dialog', { name: 'Kết thúc lượt' })).toBeVisible();
-    run = null;
+  // "Âm thanh" tắt (mặc định thiết bị mới) → không câu nghe
+  const run = await start3d(page, { sound: false });
+  expect(run.questions.some((q: any) => q.type === 'listenToHanzi')).toBe(false);
+  const bot = new Bot(page, { dodge: true, answer: 'wrong' });
+  for (let i = 0; i < 3; i++) {
+    bot.o.answer = i < 2 ? 'wrong' : 'right';
+    await bot.until((s) => s.question?.i === i, 40_000, 100);
+    await bot.until((s) => !s.question, 15_000, 100);
   }
-  expect(run, 'một lượt có đủ 谢谢, 再见, 你好').not.toBeNull();
-  for (const q of run.questions) {
-    const w = wordOf(q);
-    const opts = page.getByRole('group', { name: 'Đáp án' }).getByRole('button');
-    await expect(opts).toHaveCount(3);
-    const texts = (await opts.allInnerTexts()).map((t) => t.trim());
-    const right = texts.findIndex((t) => t === (q.type === 'hanziToPinyin' ? w.pinyin : w.hanzi));
-    expect(right).toBeGreaterThanOrEqual(0);
-    const wrong = w.hanzi === '谢谢' || w.hanzi === '再见';
-    await page.waitForTimeout(1650);
-    await opts.nth(wrong ? (right + 1) % 3 : right).click();
-    await page.getByRole('button', { name: /^(Câu tiếp|Xem kết quả)$/ }).click();
-  }
+  await endRun3d(page, bot);
+  await serverClockReset(page);
+  const asked = [0, 1, 2].map((i) => run.questions[i].word.hanzi as string);
   const review = page.getByRole('region', { name: 'Ôn lại từ trong lượt' }).or(page.locator('.word-review'));
   await review.scrollIntoViewIfNeeded();
   const items = review.locator('li');
-  await expect(items).toHaveCount(10);
+  await expect(items).toHaveCount(3);
   const texts = await items.allInnerTexts();
-  const hanzi = texts.map((t) => t.replace(/^Sai\s*/, '').split(/\s/)[0]);
-  expect(new Set(hanzi).size).toBe(10);
-  expect(new Set(hanzi.slice(0, 2))).toEqual(new Set(['谢谢', '再见']));
-  for (let k = 0; k < 10; k++) {
+  const hanzi = texts.map((t) => t.replace(/^Sai\s*/, '').trim().split(/\s/)[0]);
+  expect(new Set(hanzi).size).toBe(3);
+  expect(new Set(hanzi.slice(0, 2))).toEqual(new Set(asked.slice(0, 2)));
+  expect(hanzi[2]).toBe(asked[2]);
+  for (let k = 0; k < 3; k++) {
     const w = all.find((x) => x.hanzi === hanzi[k])!;
     expect(texts[k]!.startsWith('Sai'), `${w.hanzi} Sai?`).toBe(k < 2);
     expect(texts[k]).toContain(w.pinyin);

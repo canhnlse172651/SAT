@@ -14,6 +14,8 @@ test('[017:AC-6.7] TC-046 đóng thẻ giữa lượt: lượt bỏ dở, không
   await page.close();
   // 2. thẻ mới: đường dẫn lượt chơi → S26
   const p2 = await ctx.newPage();
+  // page.clock belongs to the browser context: let the new tab run in real time
+  await p2.clock.resume();
   await quietMap(p2);
   await p2.goto(S23);
   await expect(p2).toHaveURL(new RegExp(MAP + '$'), { timeout: 20_000 });

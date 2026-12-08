@@ -6,12 +6,12 @@ test.afterAll(closeOpened);
 test('[017:AC-14.2] TC-125 giá theo workspace: mặc định, đặt 3.000, đặt lại bằng mặc định, workspace B không đổi', async ({ browser }) => {
   const a = await gv(browser); // workspace A = Cô Lan
   const b = await newWorkspace(browser);
-  const list = (await api(a.page, 'GET', '/api/store/prices')).items as { id: string; price: number; defaultPrice: number }[];
+  const list = (await api(a.page, 'GET', '/api/store/prices')).items as { id: string; price: number; defaultPrice: number; custom?: boolean }[];
   console.log('rows', list.length);
-  // test case: "Đúng 28 dòng" (written before V26-33 added 6 Nam items; TC-194 expects 34)
-  expect.soft(list.length, 'số dòng').toBe(28);
+  // QA 2026-12-04: đúng 34 dòng (danh mục V26-33)
+  expect(list.length, 'số dòng').toBe(34);
   expect(new Set(list.map((r) => r.id)).size).toBe(list.length);
-  for (const r of list) expect(r.price).toBe(r.defaultPrice);
+  for (const r of list) if (!r.custom) expect(r.price, r.id).toBe(r.defaultPrice);
   expect((await priceRow(a.page, 'hat:crown')).price).toBe(2000);
   await setPrice(a.page, 'hat:crown', 3000);
   expect((await priceRow(a.page, 'hat:crown')).price).toBe(3000);

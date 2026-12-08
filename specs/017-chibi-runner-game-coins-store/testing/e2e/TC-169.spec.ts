@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, expectFullWindowStore, newHv, openFromList, openLobby, openMap, play, S24, simplePlay, voc30Words, wallet } from './helpers';
+import { closeOpened, endRun3d, evidence, expectFullWindowStore, newHv, openFromList, openMap, S24, start3d, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -13,9 +13,11 @@ test('[017:AC-17.3] TC-169 S24 toàn cửa sổ từ S26, bảng "Kết thúc l�
   await expectFullWindowStore(page);
   await evidence(page, 'TC-169', 1);
   // 2. bảng "Kết thúc lượt" → "Cửa hàng"
-  await openLobby(page);
-  await play(page, 'Chế độ đơn giản');
-  await simplePlay(page, voc30Words(), 5);
+  // V26-96: một lượt 3D, "Tạm dừng" > "Kết thúc lượt"
+  await start3d(page);
+  await page.clock.runFor(3000);
+  await endRun3d(page);
+  await page.clock.resume();
   await page.getByRole('dialog', { name: 'Kết thúc lượt' }).getByRole('button', { name: 'Cửa hàng' }).click();
   await expectFullWindowStore(page);
   await evidence(page, 'TC-169', 2);

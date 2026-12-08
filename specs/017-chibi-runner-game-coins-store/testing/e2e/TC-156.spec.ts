@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { closeOpened, contrastFails, evidence, LOBBY, MAP, newHv, openLobby, quietMap, S24, start3d, wallet } from './helpers';
+import { closeOpened, contrastFails, evidence, MAP, newHv, openLobby, quietMap, S24, start3d, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -26,6 +26,7 @@ async function tabWalk(page: Page, max = 25) {
   return { issues, names };
 }
 
+// V26-96: bước 3 = màn hình lỗi 3D của S24 (không còn Chế độ đơn giản).
 test('[017:NFR-6] TC-156 trợ năng: bàn phím, tên đọc được, lang, tương phản, canvas aria-hidden, HUD dạng chữ', async ({ browser }) => {
   test.setTimeout(240_000);
   const { page } = await newHv(browser);
@@ -63,21 +64,42 @@ test('[017:NFR-6] TC-156 trợ năng: bàn phím, tên đọc được, lang, t�
   report.resultContrast = await contrastFails(page, '.run-result');
   report.resultLang = await page.locator('.run-result [lang]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('lang')))]);
   await evidence(page, 'TC-156', 2);
-  // Chế độ đơn giản chỉ bằng bàn phím (TC-106) + lang
   await page.clock.resume();
-  await page.goto(LOBBY);
-  await page.getByRole('radio', { name: 'Chế độ đơn giản', exact: true }).check();
-  await page.getByRole('button', { name: 'Vào chơi' }).click();
-  await expect(page.getByText('Câu 1/10')).toBeVisible({ timeout: 20_000 });
-  report.simpleContrast = await contrastFails(page, '.simple-run');
-  report.simpleLang = await page.locator('.simple-run [lang]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('lang')))]);
+  // 3. WebGL tắt, S24 = màn hình lỗi 3D (V26-96): tiêu điểm ở tiêu đề, Tab tới "Về trang chủ", Enter
+  const nw = await newHv(browser, { noWebGL: true });
+  const p3 = nw.page;
+  await p3.goto(S24);
+  const err = p3.locator('[data-scene3d="error"]');
+  await expect(err).toBeVisible({ timeout: 30_000 });
+  await p3.waitForTimeout(500);
+  const focused = await p3.evaluate(() => (document.activeElement as HTMLElement | null)?.innerText?.trim() ?? '');
+  report.errorFocus = focused;
+  report.errorContrast = await contrastFails(p3, '[data-scene3d="error"]');
+  let home: { name: string; ring: boolean } | null = null;
+  for (let k = 0; k < 15 && !home; k++) {
+    await p3.keyboard.press('Tab');
+    const f = await p3.evaluate(() => {
+      const e = document.activeElement as HTMLElement | null;
+      if (!e) return null;
+      const cs = getComputedStyle(e);
+      return { name: (e.getAttribute('aria-label') || e.innerText || '').trim(), ring: (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none' };
+    });
+    if (f?.name === 'Về trang chủ') home = f;
+  }
+  report.errorHome = home;
+  await evidence(p3, 'TC-156', 3);
   console.log(JSON.stringify(report, null, 1));
-  const all = ['lobbyContrast', 'storeContrast', 'historyContrast', 'resultContrast', 'simpleContrast'].flatMap((k) => (report[k] as { fails: string[] }).fails);
+  const all = ['lobbyContrast', 'storeContrast', 'historyContrast', 'resultContrast', 'errorContrast'].flatMap((k) => (report[k] as { fails: string[] }).fails);
   expect(all, 'tương phản < 4,5:1').toEqual([]);
   expect([...(report.lobbyTab as { issues: string[] }).issues, ...(report.storeTab as { issues: string[] }).issues]).toEqual([]);
   expect(canvasHidden).toBe(true);
   expect(lives).toMatch(/\d/);
   expect(hud).toMatch(/\d+ m/);
-  for (const l of report.simpleLang as string[]) expect(['zh-Hans', 'zh-Latn-pinyin']).toContain(l);
-  expect((report.simpleLang as string[]).length).toBeGreaterThan(0);
+  for (const l of report.resultLang as string[]) expect(['zh-Hans', 'zh-Latn-pinyin']).toContain(l);
+  expect((report.resultLang as string[]).length).toBeGreaterThan(0);
+  expect(focused, 'tiêu điểm ở tiêu đề khi màn hình lỗi hiện').toBe('Không tải được hình 3D');
+  expect(home, 'Tab tới "Về trang chủ"').not.toBeNull();
+  expect(home!.ring, 'viền tiêu điểm "Về trang chủ"').toBe(true);
+  await p3.keyboard.press('Enter');
+  await expect(p3).toHaveURL(/\/hv$/, { timeout: 15_000 });
 });

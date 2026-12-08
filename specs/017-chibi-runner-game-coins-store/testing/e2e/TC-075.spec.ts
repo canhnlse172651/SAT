@@ -10,7 +10,7 @@ test('[017:AC-8.4] TC-075 "Lịch sử xu" trả 100 giao dịch gần nhất, m
   const runs: any[] = [];
   // bắt đầu lần lượt: bắt đầu song song đụng lỗi 503 của TC-061 (tranh chấp ví)
   for (let k = 0; k < 105; k++) {
-    const b = await startRun(page, { mode: '3d', level: 1 });
+    const b = await startRun(page, { level: 1 });
     expect(b.status).toBe(201);
     runs.push(b.body);
   }

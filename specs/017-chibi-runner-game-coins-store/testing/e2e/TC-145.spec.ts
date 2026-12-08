@@ -20,7 +20,6 @@ async function instrument(page: Page) {
 async function playTo3(page: Page, m: { armed: boolean; bytes: number }) {
   await page.goto(LOBBY);
   await expect(playButton(page)).toBeEnabled({ timeout: 30_000 });
-  await page.getByRole('radio', { name: '3D', exact: true }).check();
   await page.waitForLoadState('networkidle');
   m.bytes = 0;
   m.armed = true;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, newHv, openLobby, play } from './helpers';
+import { closeOpened, evidence, newHv, shortRun } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -30,17 +30,16 @@ test('[017:AC-7.6] TC-069 hộp thư đi: 400 / 404 / 409 / 422 bỏ mục, "Kh�
   const ids: string[] = [];
   for (const r of replies) {
     reply = r;
-    await openLobby(page);
-    const started = page.waitForResponse((x) => x.url().endsWith('/api/game/runs') && x.request().method() === 'POST');
-    await play(page, 'Chế độ đơn giản');
-    const runId = (await (await started).json()).runId as string;
+    // V26-96: lượt 3D ngắn, "Tạm dừng" > "Kết thúc lượt"
+    const runId = (await shortRun(page)).runId as string;
     ids.push(runId);
-    await page.getByRole('button', { name: 'Kết thúc lượt' }).click();
+    await page.clock.runFor(500);
     const panel = page.getByRole('dialog', { name: 'Kết thúc lượt' });
     await expect(panel.getByText('Không ghi nhận được kết quả lượt chơi này.')).toBeVisible({ timeout: 15_000 });
     expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', key)).not.toContain(runId);
     await evidence(page, 'TC-069', `${r.status}${r.reason ?? ''}`);
   }
+  await page.clock.resume();
   await page.waitForTimeout(17_000);
   for (const r of ids) expect(hits.get(r), `không gửi lại ${r}`).toBe(1);
 });

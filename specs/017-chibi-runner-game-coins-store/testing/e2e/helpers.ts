@@ -77,6 +77,7 @@ export interface HvOptions {
   noWebGL?: boolean;
   reducedMotion?: boolean;
   hasTouch?: boolean;
+  deviceScaleFactor?: number;
 }
 
 export async function newPage(_browser: Browser | null, o: HvOptions = {}) {
@@ -85,6 +86,7 @@ export async function newPage(_browser: Browser | null, o: HvOptions = {}) {
     viewport: o.viewport ?? PHONE,
     baseURL: ORIGIN,
     hasTouch: o.hasTouch,
+    deviceScaleFactor: o.deviceScaleFactor,
     reducedMotion: o.reducedMotion ? 'reduce' : 'no-preference',
   });
   opened.push(ctx);
@@ -180,10 +182,11 @@ export async function openLobby(page: Page) {
   await page.goto(LOBBY);
   await expect(playButton(page)).toBeVisible({ timeout: 30_000 });
 }
-export async function chooseMode(page: Page, mode: '3D' | 'Chế độ đơn giản') {
-  await page.getByRole('radio', { name: mode, exact: true }).check();
+/** V26-96: the lobby has no "Chế độ chơi" any more — every run is 3D; "Chế độ đơn giản" is gone (scripts using it are obsolete). */
+export async function chooseMode(_page: Page, mode: '3D' | 'Chế độ đơn giản') {
+  if (mode !== '3D') throw new Error('"Chế độ đơn giản" was removed by V26-96');
 }
-/** "Chơi" (3D) or "Chế độ đơn giản" from the lobby. */
+/** "Vào chơi" from the lobby (3D only since V26-96). */
 export async function play(page: Page, mode: '3D' | 'Chế độ đơn giản') {
   await chooseMode(page, mode);
   await playButton(page).click();
@@ -203,7 +206,7 @@ export async function simpleAnswer(page: Page, k = 0, next = true) {
 }
 /** Starts a run through the API. */
 export async function startRun(page: Page, body: Record<string, unknown> = {}) {
-  return call(page, 'POST', '/api/game/runs', { mode: '3d', level: 1, sound: true, ...body });
+  return call(page, 'POST', '/api/game/runs', { level: 1, sound: true, ...body });
 }
 
 /* ---------- S26 (019) ---------- */
@@ -377,8 +380,10 @@ export class Bot {
 }
 /** Installs the page clock and pauses it (Playwright lets an installed clock flow until paused). */
 export async function freezeClock(page: Page) {
-  await page.clock.install();
-  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  // a page may run several 3D runs: install once, then pause again from the page's own (fake) time
+  await page.clock.install().catch(() => undefined);
+  const now = await page.evaluate(() => Date.now()).catch(() => Date.now());
+  await page.clock.pauseAt(new Date(Math.max(now, Date.now()) + 1000));
 }
 /** Running time (ms) of the engine for a distance (inverse of engine distanceAt: 8 m/s rising to 16 m/s over 180 s). */
 export function tOf(d: number): number {
@@ -697,4 +702,75 @@ export async function presetMissions(page: Page, ids: [string, string, string], 
 export async function claimMission(page: Page, slot: 'easy' | 'medium' | 'hard' | 'bonus') {
   const day = (await api(page, 'GET', '/api/missions/today')).day;
   return call(page, 'POST', '/api/missions/claims', { day, slot });
+}
+
+/* ---------- V26-96 / V26-99: 3D error screen ---------- */
+
+export const ERROR_LINE = 'Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau.';
+/** The 3D error screen (skeleton, title, line, "Về trang chủ"; no "Thử lại"). */
+export async function expectScene3dError(page: Page, timeout = 30_000) {
+  const err = page.locator('[data-scene3d="error"]');
+  await expect(err).toBeVisible({ timeout });
+  await expect(err.getByText('Không tải được hình 3D')).toBeVisible();
+  await expect(err.getByText(ERROR_LINE)).toBeVisible();
+  await expect(err.getByRole('button', { name: 'Về trang chủ' }).or(err.getByRole('link', { name: 'Về trang chủ' }))).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Thử lại' })).toHaveCount(0);
+  return err;
+}
+/** The WEBGL_lose_context extension of the first canvas under `sel`, kept on window.__qaLose for restoreContext(). */
+export async function loseContext(page: Page, sel: string) {
+  await page.locator(`${sel} canvas`).first().evaluate((c: HTMLCanvasElement) => {
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null;
+    const ext = gl?.getExtension('WEBGL_lose_context');
+    if (!ext) throw new Error('no WEBGL_lose_context');
+    (window as unknown as { __qaLose: unknown }).__qaLose = ext;
+    ext.loseContext();
+  });
+}
+export async function restoreContext(page: Page) {
+  await page.evaluate(() => (window as unknown as { __qaLose: { restoreContext(): void } }).__qaLose.restoreContext());
+}
+/** Marks the tab as already reloaded once for a failed chunk (V26-99), so the error screen shows without a reload. */
+export async function presetChunkReload(page: Page) {
+  await page.addInitScript(() => {
+    try {
+      sessionStorage.setItem('sat.chunkReload', '1');
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+/** One 3D run through the API: start, move the server clock 41 s on, result with activeMs 40 000 and `right` (≤ 2) right answers. */
+export async function api3dRun(page: Page, o: { coins?: number; right?: number; answers?: number; submissionId?: string } = {}) {
+  const r = await api(page, 'POST', '/api/game/runs', { level: 1, sound: false });
+  await api(page, 'POST', '/api/dev/clock', { advanceMs: 41_000 });
+  const n = o.answers ?? o.right ?? 2;
+  const body = {
+    submissionId: o.submissionId ?? crypto.randomUUID(),
+    endedAt: new Date(Date.parse(r.startedAt) + 40_000).toISOString(),
+    activeMs: 40_000,
+    coins: o.coins ?? 0,
+    distance: 300,
+    endReason: 'ended',
+    answers: Array.from({ length: n }, (_, i) => ({ i, choice: i < (o.right ?? n) ? r.questions[i].correct : (r.questions[i].correct + 1) % 3 })),
+  };
+  const res = await call(page, 'POST', `/api/game/runs/${r.runId}/result`, body);
+  return { run: r, body, res };
+}
+
+/** V26-96: a short 3D run (≈ 1 s of running) ended through "Tạm dừng" > "Kết thúc lượt"; returns the start response. */
+export async function shortRun(page: Page, o: { lobby?: boolean; runMs?: number } = {}) {
+  const run = await start3d(page, { lobby: o.lobby });
+  await page.clock.runFor(o.runMs ?? 1000);
+  await endRun3d(page);
+  return run;
+}
+/** A short real-time 3D run through the API (≈ 1 s, 2 coins), no server-clock change. */
+export async function apiQuick3d(page: Page) {
+  const r = await api(page, 'POST', '/api/game/runs', { level: 1, sound: false });
+  await page.waitForTimeout(1200);
+  return call(page, 'POST', `/api/game/runs/${r.runId}/result`, {
+    submissionId: crypto.randomUUID(), endedAt: new Date(Date.parse(r.startedAt) + 1000).toISOString(), activeMs: 1000, coins: 2, distance: 8, endReason: 'ended', answers: [],
+  });
 }

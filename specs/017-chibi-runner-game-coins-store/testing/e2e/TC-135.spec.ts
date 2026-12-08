@@ -25,7 +25,8 @@ test('[017:AC-15.3] TC-135 T28 và màn hình GV: không quản lý món, không
     const text = await page.locator('main').innerText();
     expect(text, p).not.toMatch(DATA);
     const b = await page.locator('main').getByRole('button').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim()));
-    expect(b.filter((x) => /xu/i.test(x)), p).toEqual([]);
+    // whole word "xu" only (a generated HV name such as "HV QA mxa8xu8…" must not match)
+    expect(b.filter((x) => /(^|[^\p{L}\d])xu($|[^\p{L}\d])/iu.test(x)), p).toEqual([]);
   }
   await evidence(page, 'TC-135', 2);
 });

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, MAP, newHv, openLobby, play, quietMap, S24, wallet } from './helpers';
+import { closeOpened, evidence, gameState, MAP, newHv, openLobby, quietMap, S24, shortRun, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -16,9 +16,9 @@ test('[017:AC-8.2] TC-072 số dư "1.250 xu" ở S26, sảnh chờ, S24 và b�
   await page.goto(S24);
   await expect(page.getByText('1.250 xu', { exact: true })).toBeVisible({ timeout: 20_000 });
   await evidence(page, 'TC-072', 2);
-  await openLobby(page);
-  await play(page, 'Chế độ đơn giản');
-  await page.getByRole('button', { name: 'Kết thúc lượt' }).click();
+  // V26-96: lượt 3D rất ngắn thu 0 xu
+  await shortRun(page, { runMs: 300 });
+  expect((await gameState(page)).coins).toBe(0);
   const panel = page.getByRole('dialog', { name: 'Kết thúc lượt' });
   await expect(panel.getByText('1.250 xu', { exact: true })).toBeVisible({ timeout: 15_000 });
   await evidence(page, 'TC-072', 3);

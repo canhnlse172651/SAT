@@ -65,7 +65,11 @@ test('[017:AC-4.3] TC-026 đổi làn, nhảy, cúi bằng phím và vuốt; kh�
   const { page } = await newHv(browser);
   await start3d(page);
   const bot = new Bot(page, { dodge: false, answer: 'none' });
-  const lane = async () => (await bot.step(100)).lane;
+  // the state is published every 100 ms of page time (≤ 10 Hz): read it after 2 publishes so a just-made move shows
+  const lane = async () => {
+    await bot.step(100);
+    return (await bot.step(100)).lane;
+  };
   expect(await lane()).toBe(0);
   // phím ← ← → → →
   await page.keyboard.press('ArrowLeft');

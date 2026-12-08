@@ -8,8 +8,8 @@ test('[017:AC-7.6] TC-054 activeMs > 60 phút → tooLong; đúng 60 phút khôn
   const { page } = await newHv(browser);
   try {
     const w0 = (await api(page, 'GET', '/api/game')).wallet;
-    const a = await startRun(page, { mode: '3d', level: 1 });
-    const b = await startRun(page, { mode: '3d', level: 1 });
+    const a = await startRun(page, { level: 1 });
+    const b = await startRun(page, { level: 1 });
     await api(page, 'POST', '/api/dev/clock', { advanceMs: 3_660_000 });
     const body = (start: string, activeMs: number) => ({
       submissionId: crypto.randomUUID(),

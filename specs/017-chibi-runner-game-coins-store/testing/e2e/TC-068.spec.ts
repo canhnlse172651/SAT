@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, newHv, openLobby, play } from './helpers';
+import { closeOpened, evidence, newHv, shortRun } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -24,11 +24,9 @@ test('[017:AC-7.7] TC-068 hộp thư đi theo mã trạng thái: 200 bỏ; 5xx /
   const pending: string[] = [];
   for (const m of ['real', 500, 503, 408, 429, 'abort'] as const) {
     mode = m;
-    await openLobby(page);
-    const started = page.waitForResponse((r) => r.url().endsWith('/api/game/runs') && r.request().method() === 'POST');
-    await play(page, 'Chế độ đơn giản');
-    const runId = (await (await started).json()).runId as string;
-    await page.getByRole('button', { name: 'Kết thúc lượt' }).click();
+    // V26-96: lượt 3D ngắn, "Tạm dừng" > "Kết thúc lượt"
+    const runId = (await shortRun(page)).runId as string;
+    await page.clock.runFor(500);
     const panel = page.getByRole('dialog', { name: 'Kết thúc lượt' });
     if (m === 'real') {
       await expect(panel.getByText(/^Được cộng/)).toBeVisible({ timeout: 15_000 });
@@ -41,7 +39,8 @@ test('[017:AC-7.7] TC-068 hộp thư đi theo mã trạng thái: 200 bỏ; 5xx /
     }
     await evidence(page, 'TC-068', String(m));
   }
-  // gửi lại sau 15 giây (hộp thư đi chạy theo chu kỳ)
+  // gửi lại sau 15 giây (hộp thư đi chạy theo chu kỳ) — đồng hồ trang chạy lại theo giờ thật
+  await page.clock.resume();
   const before = new Map(hits);
   await page.waitForTimeout(17_000);
   for (const r of pending) expect(hits.get(r)!, `gửi lại ${r}`).toBeGreaterThan(before.get(r)!);

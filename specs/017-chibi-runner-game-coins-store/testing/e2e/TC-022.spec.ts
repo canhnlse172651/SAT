@@ -1,43 +1,52 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, isolatedHv, makeWords, openLobby, play, simpleAnswer, words } from './helpers';
+import { banner, Bot, closeOpened, endRun3d, evidence, isolatedHv, makeWords, serverClockReset, start3d, words } from './helpers';
 
 test.afterAll(closeOpened);
 
+const bannerHas = (q: any) => (q.type === 'meaningToHanzi' ? q.word.meaning : q.type === 'hanziToPinyin' ? q.word.hanzi : 'Nghe và chọn chữ Hán');
+
+// V26-96: lượt 3D — từ của lượt đang chơi cố định từ phản hồi bắt đầu.
 test('[017:AC-3.6] TC-022 GV đổi từ giữa lượt: lượt đang chơi giữ từ cũ, lượt mới dùng từ mới', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const h = await isolatedHv(browser);
   const page = h.page;
   const fresh = makeWords(1, 15, { prefix: '新' });
-  const freshText = new Set(fresh.flatMap((w) => [w.hanzi, w.meaning]));
-  const isFresh = (t: string) => [...freshText].some((x) => t.includes(x));
-  await openLobby(page);
-  await play(page, 'Chế độ đơn giản');
-  await simpleAnswer(page, 0, true); // câu 1
-  const q2 = await page.locator('.simple-run__prompt').innerText();
-  // 2. GV thay toàn bộ từ HSK 1 bằng 15 từ khác
+  const freshHanzi = new Set(fresh.map((w) => w.hanzi));
+  const run = await start3d(page);
+  const q1 = run.questions[0];
+  const q2 = run.questions[1];
+  // 2. GV thay toàn bộ từ HSK 1
   await words(h.gvPage, fresh, true);
-  for (let i = 2; i <= 10; i++) {
-    const prompt = await page.locator('.simple-run__prompt').innerText();
-    if (i === 2) expect(prompt).toBe(q2);
-    expect(isFresh(prompt), `câu ${i}: ${prompt}`).toBe(false);
-    for (const o of await page.getByRole('group', { name: 'Đáp án' }).getByRole('button').allInnerTexts())
-      expect(isFresh(o)).toBe(false);
-    await simpleAnswer(page, 0, false);
-    const fb = await page.locator('.simple-run__feedback').innerText();
-    expect(isFresh(fb), `dòng từ câu ${i}: ${fb}`).toBe(false);
-    await page.getByRole('button', { name: /^(Câu tiếp|Xem kết quả)$/ }).click();
-  }
+  // 3. câu 1 cổng đúng
+  const bot = new Bot(page, { dodge: true, answer: 'right' });
+  await bot.until((s) => s.question?.i === 0, 30_000, 100);
+  await page.waitForTimeout(200);
+  expect(await banner(page).innerText()).toContain(bannerHas(q1));
+  await bot.until((s) => !s.question, 15_000, 100);
+  // câu 2 cổng sai
+  bot.o.answer = 'wrong';
+  await bot.until((s) => s.question?.i === 1, 40_000, 100);
+  await page.waitForTimeout(200);
+  expect(await banner(page).innerText()).toContain(bannerHas(q2));
+  await bot.until((s) => !s.question, 15_000, 100);
+  await page.waitForTimeout(150);
+  await expect(page.locator('.run-hud__answer')).toContainText(`${q2.word.hanzi} · ${q2.word.pinyin} · ${q2.word.meaning}`);
   await evidence(page, 'TC-022', 1);
-  // 4. "Chơi lại": lượt mới chỉ dùng 15 từ mới
-  await page.getByRole('button', { name: 'Chơi lại' }).click();
-  await expect(page.locator('.simple-run__prompt')).toBeVisible({ timeout: 20_000 });
-  for (let i = 1; i <= 3; i++) {
-    const prompt = await page.locator('.simple-run__prompt').innerText();
-    const opts = await page.getByRole('group', { name: 'Đáp án' }).getByRole('button').allInnerTexts();
-    const hanziPrompt = prompt.split(' · ')[0]!.trim();
-    expect(isFresh(prompt) || isFresh(hanziPrompt), `lượt mới câu ${i}: ${prompt}`).toBe(true);
-    if (!/pinyin/.test(prompt)) for (const o of opts) expect(isFresh(o), o).toBe(true);
-    await simpleAnswer(page, 0, true);
-  }
+  await endRun3d(page, bot);
+  const review = page.getByRole('dialog', { name: 'Kết thúc lượt' });
+  await review.getByText('Ôn lại từ trong lượt').scrollIntoViewIfNeeded();
+  await expect(review.getByText(q1.word.hanzi, { exact: true }).first()).toBeAttached();
+  await expect(review.getByText(q2.word.hanzi, { exact: true }).first()).toBeAttached();
   await evidence(page, 'TC-022', 2);
+  await serverClockReset(page);
+  // 4. "Chơi lại": lượt mới chỉ dùng 15 từ mới
+  const started = page.waitForResponse((r) => r.url().endsWith('/api/game/runs') && r.request().method() === 'POST');
+  await review.getByRole('button', { name: 'Chơi lại' }).click();
+  const r2 = await (await started).json();
+  expect(r2.questions.length).toBe(144);
+  for (const q of r2.questions) {
+    expect(freshHanzi.has(q.word.hanzi), q.word.hanzi).toBe(true);
+    for (const o of q.options) if (o.hanzi) expect(freshHanzi.has(o.hanzi), o.hanzi).toBe(true);
+  }
 });
