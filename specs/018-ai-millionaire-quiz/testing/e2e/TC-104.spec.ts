@@ -50,6 +50,44 @@ test('[018:NFR-9] [018:NFR-10] TC-104 Phản hồi API của các màn hình kh�
   console.log('responses', seenA.length, seenB.length, seenGv.length);
   await apiQuit(A.page, idA);
   await apiQuit(B.page, idB);
-  // step 2 (server log of a round): the hermetic server (tests/e2e/server.mjs) runs with LOG_LEVEL=warn — no info events
-  // to read; this part is recorded as blocked in the report.
+  // step 2 (server log of a round): needs the hermetic server started with LOG_LEVEL=info (tests/e2e/server.mjs reads it
+  // from the environment since fix F4) and its output file in SAT_QA_SERVER_LOG.
+  const logFile = process.env['SAT_QA_SERVER_LOG'];
+  expect(logFile, 'SAT_QA_SERVER_LOG (server started with LOG_LEVEL=info) — otherwise step 2 is blocked').toBeTruthy();
+  // one round of A with a bet, 50:50, graded answers, its end and the win credit
+  const rw = await apiBet(A.page, 10);
+  const idW: string = rw.body.roundId;
+  await apiFifty(A.page, idW, 0);
+  const end = await apiSeq(A.page, idW, 0, 'r'.repeat(20));
+  expect(end.status).toBe('won');
+  await A.page.waitForTimeout(1500);
+  const { readFileSync } = await import('node:fs');
+  const lines = readFileSync(logFile!, 'utf8')
+    .split('\n')
+    .filter((l) => l.includes(idW))
+    .map((l) => {
+      try {
+        return JSON.parse(l) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    })
+    .filter((x): x is Record<string, unknown> => !!x);
+  const actions = lines.map((l) => String(l['action'] ?? (l['msg'] as Record<string, unknown> | undefined)?.['action'] ?? l['msg']));
+  console.log('log actions of the round', JSON.stringify([...new Set(actions)]), 'lines', lines.length);
+  console.log('sample', JSON.stringify(lines.slice(0, 2)));
+  for (const a of ['wallet.quizBet', 'quiz.round.start', 'quiz.fifty', 'quiz.answer', 'quiz.round.end', 'wallet.quizSettle']) expect(actions, a).toContain(a);
+  for (const l of lines) {
+    expect(String(l['userId'] ?? ''), 'mã HV').toBe(A.id);
+    expect(String(l['workspaceId'] ?? ''), 'workspace').toMatch(/^[0-9a-f]{24}$/);
+  }
+  const money = lines.filter((l) => ['wallet.quizBet', 'quiz.round.start', 'wallet.quizSettle'].includes(String(l['action'])));
+  for (const l of money) expect(typeof l['amount'], `số xu trong ${String(l['action'])}`).toBe('number');
+  const txt = JSON.stringify(lines);
+  expect(txt).not.toContain(A.name);
+  expect(txt).not.toContain(A.email);
+  // no answer content: none of the words of the round's questions
+  const words = ((await A.page.request.get('/api/dev/game/quiz/current').then((r) => r.json()).catch(() => null))?.questions ?? []) as { hanzi?: string }[];
+  for (const w of words) if (w.hanzi) expect(txt).not.toContain(w.hanzi);
+  expect(txt).not.toMatch(/[㐀-鿿]/);
 });

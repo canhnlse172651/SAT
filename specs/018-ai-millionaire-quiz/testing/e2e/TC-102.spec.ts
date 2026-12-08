@@ -30,7 +30,9 @@ test('[018:NFR-5] [018:NFR-6] TC-102 50 yêu cầu song song, bộ giả mạo, 
   // 2. forged requests on the open round
   const lobby = await api(h.page, 'GET', '/api/game/quiz');
   const id = lobby.round.roundId;
-  const before = JSON.stringify(lobby.round);
+  // the live countdown (remainingMs) moves between two reads; everything else of the round must stay the same
+  const stable = (o: unknown) => JSON.stringify(o, (k, v) => (k === 'remainingMs' ? undefined : v));
+  const before = stable(lobby.round);
   const forged = [
     await apiAnswer(h.page, id, 3, 0), // not shown yet
     await apiBet(h.page, 9),
@@ -44,9 +46,9 @@ test('[018:NFR-5] [018:NFR-6] TC-102 50 yêu cầu song song, bộ giả mạo, 
   const ro = await apiBet(other.page, 10);
   forged.push(await apiAnswer(h.page, ro.body.roundId, 0, 0)); // another workspace's round
   console.log('forged', forged.map((r) => r.status).join(','));
-  for (const f of forged.slice(0, 1)) expect(JSON.stringify(f.body.question)).toBe(JSON.stringify(lobby.round.question));
+  for (const f of forged.slice(0, 1)) expect(stable(f.body.question)).toBe(stable(lobby.round.question));
   for (const f of forged.slice(1)) expect(f.status).toBeGreaterThanOrEqual(400);
-  expect(JSON.stringify((await api(h.page, 'GET', '/api/game/quiz')).round)).toBe(before);
+  expect(stable((await api(h.page, 'GET', '/api/game/quiz')).round)).toBe(before);
   expect(await balanceOf(h.page)).toBe(bal);
   // graded / late / second lifeline
   const k = await key(h.page);

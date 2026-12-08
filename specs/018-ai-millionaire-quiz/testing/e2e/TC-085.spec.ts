@@ -28,7 +28,7 @@ test('[018:AC-13.3] TC-085 Âm thanh tắt: không âm nào phát', async () => 
   await answerUi(page, false);
   await expect(btn(page, 'Xem kết quả')).toBeVisible();
   await page.waitForTimeout(500);
-  const played: string[] = await page.evaluate(() => window.__quizSound ?? []);
+  const played: string[] = await page.evaluate(() => (window as Window & { __quizSound?: string[] }).__quizSound ?? []);
   expect(played).toEqual([]);
   expect(audioReq).toEqual([]);
   await evidence(page, 'TC-085', 1);

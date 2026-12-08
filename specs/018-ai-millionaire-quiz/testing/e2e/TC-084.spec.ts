@@ -37,7 +37,7 @@ test('[018:AC-13.2] TC-084 Âm thanh bật: nhạc nền, đúng / sai / hết g
   await answerUi(page, false); // 3rd wrong → lose
   await expect(btn(page, 'Xem kết quả')).toBeVisible();
   await page.waitForTimeout(500);
-  const played: string[] = await page.evaluate(() => window.__quizSound ?? []);
+  const played: string[] = await page.evaluate(() => (window as Window & { __quizSound?: string[] }).__quizSound ?? []);
   console.log('played', JSON.stringify(played.reduce<Record<string, number>>((a, n) => ({ ...a, [n]: (a[n] ?? 0) + 1 }), {})), 'audio requests', listenAudio);
   for (const n of ['music', 'right', 'wrong', 'timeout', 'tick', 'lose']) expect(played, n).toContain(n);
   expect(played.filter((n) => n === 'tick').length).toBeGreaterThanOrEqual(5);

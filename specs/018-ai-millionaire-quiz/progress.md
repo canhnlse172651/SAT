@@ -114,3 +114,38 @@
 - test-cases.md: rewritten TC-090 (error only after 3 s, `contextLost`), TC-092 (`scene` stays "3d", `quality` rises then falls), TC-098 / TC-100 (V26-99 budgets, perf suite), TC-127 (retries + one reload before the error, `chunk`); new TC-132 (context restore), TC-133 (chunk retry succeeds), TC-134 (stale chunk → one reload, round resumed), TC-135 (error logging) → 135 cases (17 "Chưa chạy"). Script cells of TC-090, TC-092, TC-098 emptied (old scripts check the old behaviour). tasks.md: T027 `[x]` (code-first V26-99).
 - Checks: `check-spec-html 018` ✓ 111 AC, 11 NFR; `sdd check 018` 0 errors / 0 warnings; `sdd trace 018` — no "has no task" gap; "has no test" for AC-11.9, 11.10, 12.7, 14.6 – 14.11 until QA saves scripts.
 - Next: human `sdd approve 018`; `/test-module 018` (script TC-090, 092, 098, 127, 132 – 135 and the V26-96 cases); `node .sdd/scripts/sdd.mjs run perf` for TC-100.
+
+## Handoff 2026-12-05 — QA regression (/test-module 018, run 2026-12-05-1801)
+
+- Status: 018 stays `implementing` (verdict FAIL). No app code changed, no commit.
+- Done: full regression — 126/132 E2E / API Pass, 5 Fail, 1 Bị chặn, 3 Thủ công; report `testing/runs/2026-12-05-1801/report.md`. Green again: TC-027, 079, 073, 102, 123 (F1), 071, 121, 104 (log step, server with LOG_LEVEL=info). Scripts written / rewritten: TC-071, 088, 089, 090, 092, 098, 121, 127 – 135 (+ `testing/e2e/ctx.ts`); script fixes without changing expectations: TC-102, TC-113, TC-104. `sdd trace 018`: Gaps none.
+- Open (Fail): TC-127, TC-133, TC-134 — the route prefetch of the 3D chunk (`apps/web/src/app/screen-pages.ts` `withScene`) fetches `studio-scene` outside `sharedImport` / `importWithRetry` → 4 requests instead of 3 and shifted retry timing (known, also reported by 017; another session edited screen-pages.ts / Studio.tsx / load-with-retry.ts at 18:01 – 18:02 to route the prefetch through sharedImport — not built, not in this run: rebuild and replay); TC-092 — under CPU 30× the visible countdown lags 1,3 – 2,7 s behind the server (quality adaptation itself passes; host was loaded, re-check on an idle machine); TC-098 — S25 studio first frame ~5,0 – 5,4 s on the low profile (budget 3,5 s), mid ~2,0 s idle / 2,6 s loaded; note the perf summary "3D ready" of S25 measures `[data-quiz-state]`, not the studio. Bị chặn: TC-097 (no way to read a deleted HV's rounds).
+- Next: `/module 018` — sửa TC-127, TC-133, TC-134 (prefetch through `sharedImport`), TC-092, TC-098; then `/test-module 018` (replay those + TC-097 once a dev read-by-userId exists).
+
+## Handoff 2026-12-08 — QA chạy lại có chọn lọc 2026-12-08-1233 (/test-module 018)
+
+- Status: 018 stays `implementing` (verdict FAIL). No app code changed, no commit.
+- Done: replayed TC-127, TC-133, TC-134, TC-097, TC-104, TC-084, TC-085 → Pass; TC-092 → Fail (2 runs). Scripts: TC-097 rewritten for the 2026-12-08 test case
+  (`GET /api/dev/game/student-data/{old id}` with the GV session); TC-084 / TC-085 typed cast for `window.__quizSound` (`npx tsc -p specs/tsconfig.json`
+  clean for 018). Module tally: **130/132 E2E / API Pass, 2 Fail (TC-092, TC-098), 0 Bị chặn, 3 Thủ công**.
+  Report: [testing/runs/2026-12-08-1233/report.md](testing/runs/2026-12-08-1233/report.md). `sdd trace 018`: Gaps none.
+- Open: TC-092 — under CPU 30× the visible countdown lags the server by 1.01 s (run 1) / 2.33 s (run 2) and in run 2 `quality` never left 0 in 15 s of slowness
+  (host CPU 64 – 100 %, ~20 other QA servers running); TC-098 — S25 studio on the low profile ~5 s (budget 3.5 s, harness 2026-12-05).
+- Next: `/module 018` — sửa TC-092 (đồng hồ không phụ thuộc lượt render; hạ chất lượng nhanh hơn khi fps rất thấp), TC-098; rồi `/test-module 018 TC-092 TC-098` trên máy rảnh.
+
+## Handoff 2026-12-08 — tối ưu hiệu năng S25 + đồng hồ (kế hoạch perf 6 – 7; TC-098, TC-092)
+
+- Status: không đổi trạng thái; chưa build, chưa đo (QA 019 đang dùng chung dist); không commit. Không sửa spec, test case, script QA hay ngân sách.
+- Done: `studio-scene.ts` — ảnh bảng tên lên GPU trong tác vụ riêng trước khung đầu. Đồng hồ (NFR-4): `quiz-store.ts` ghi thời điểm câu trả lời của hệ thống tới **trước** khi parse (`arrived()`), `QuestionPanel.tsx` `useSecondsLeft` cập nhật đúng lúc sang giây mới (1 lần/giây thay vì 5) — bảng câu hỏi render ít hơn khi CPU chậm.
+- Checked: tsc 0, eslint/prettier sạch, Vitest web 361/361.
+- Next: build → `run perf` S25 + đo lại TC-092 (độ lệch ≤ 1 s khi CPU chậm 30×); phát lại 018.
+
+## Handoff 2026-12-09 — QA phát lại toàn module 2026-12-09-0208-replay (/test-module 018)
+
+- Status: `implementing` (Verdict FAIL — không đổi). Không commit. Branch: feat/024-temple-prayers-and-offerings
+- Done: phát lại 132 script trên bản build 23:57 (server riêng :4261, `LOG_LEVEL=info`) — **130/132 E2E / API Pass**. Kết quả:
+  [testing/runs/2026-12-09-0208-replay/results.json](testing/runs/2026-12-09-0208-replay/results.json). Script sửa: TC-128 (bù thời gian
+  thật trôi giữa các bước của đồng hồ dev — kỳ vọng không đổi). TC-123, TC-132 đạt khi chạy lại một lần (thời gian).
+- Còn lại (hiệu năng, đã biết): TC-092 (CPU 30×, đồng hồ lệch tối đa 1,229 s > 1 s — từ khi đồng hồ cập nhật mỗi giây, một khoảng cập
+  nhật chậm vượt 1 s), TC-098 (mid "Thể lệ" 2,97 s / 3D 3,63 s; low 4,77 / 6,64 s) — đo lại bằng `sdd run perf` trên máy riêng.
+- Next: `/module 018` — TC-092, TC-098 (hiệu năng).
