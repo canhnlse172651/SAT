@@ -4,7 +4,7 @@ import {
   HD,
   closeOpened,
   dismissMapBoxes,
-  enterHall,
+  inHall,
   evidence,
   newHv,
   offerBox,
@@ -30,8 +30,8 @@ test('[024:AC-11.2] [024:AC-11.3] TC-074 Hai only sees Một bow once: no prayer
   const hai = await newHv(browser, { viewport: HD });
   await openTemple(mot.page);
   await openTemple(hai.page);
-  await enterHall(hai.page);
-  await enterHall(mot.page);
+  await inHall(hai.page);
+  await inHall(mot.page);
   await sitOn(mot.page, 8);
   await sitOn(hai.page, 10);
   await hai.page.waitForTimeout(800);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSHIONS, HD, POINTS, closeOpened, enterHall, evidence, near, newHv, openTemple, panelMessage, tapWorld, temple, waitStill, waitYou, walkTo } from './helpers';
+import { CUSHIONS, HD, POINTS, closeOpened, inHall, evidence, near, newHv, openTemple, panelMessage, tapWorld, temple, waitStill, waitYou, walkTo } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -9,7 +9,7 @@ test('[024:AC-11.5] [024:NFR-12] TC-077 two HVs tap the same free cushion at onc
   const b = await newHv(browser, { viewport: HD });
   for (const p of [a.page, b.page]) {
     await openTemple(p);
-    await enterHall(p);
+    await inHall(p);
   }
   const rounds: { cushion: number; seated: string[]; loserMessage: string | null; loserGap: number; loserPose: string }[] = [];
   for (const id of [14, 3, 20]) {

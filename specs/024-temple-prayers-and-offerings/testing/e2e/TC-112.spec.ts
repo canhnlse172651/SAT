@@ -1,10 +1,17 @@
 import { test } from '@playwright/test';
-import { COURT_BAMBOO } from '../../../../packages/shared/src/temple';
-import { HD, closeOpened, dragMapTo, evidence, guideTo, judged, newHv, openMap, openTemple, toScreen, village, waitWalk } from './helpers';
+import { HALL_X, HD, closeOpened, dragMapTo, evidence, guideTo, inHall, judged, newHv, openMap, openTemple, toScreen, village, waitWalk } from './helpers';
 
 test.afterEach(closeOpened);
 
-test('[024:AC-2.1] [024:AC-4.1] TC-112 every bamboo culm stands on its grove\'s soil mound, on S26 and in "Sân chùa"', async ({ browser }) => {
+/** The 3 bamboo groves on each side of the main hall (apps/web/src/features/temple/temple-art.ts HALL_SIDE_BAMBOO) — read-only copy. */
+const HALL_SIDE_BAMBOO = [-1, 1].flatMap((s) => [
+  { x: HALL_X + s * 12.6, z: -4.6 },
+  { x: HALL_X + s * 12.4, z: 2.4 },
+  { x: HALL_X + s * 16.8, z: -1.2 },
+]);
+
+// V26-101 (2026-12-08): S32 has no courtyard — its groves are those of the grounds on both sides of the hall.
+test('[024:AC-2.1] [024:AC-5.1] TC-112 every bamboo culm stands on its grove soil mound, on S26 and in the grounds beside the hall of S32', async ({ browser }) => {
   test.setTimeout(240_000);
   const { page } = await newHv(browser, { viewport: HD, deviceScaleFactor: 2 });
   // 1. Mở S26, "Chỉ đường" → "Chùa", chờ tới nơi, phóng to hết cỡ
@@ -34,19 +41,20 @@ test('[024:AC-2.1] [024:AC-4.1] TC-112 every bamboo culm stands on its grove\'s 
     return [p[0], p[1] + 120];
   });
   await evidence(page, 'TC-112', 's26-road');
-  // 2. Mở S32, chụp gần mỗi khóm tre của "Sân chùa"
+  // 2. Mở S32, chụp gần mỗi khóm tre ở khuôn viên hai bên chánh điện (3 khóm mỗi bên)
   await openTemple(page);
+  await inHall(page);
   await page.waitForTimeout(1500);
   await evidence(page, 'TC-112', 's32');
-  for (const [i, c] of COURT_BAMBOO.entries()) {
+  for (const [i, c] of HALL_SIDE_BAMBOO.entries()) {
     const q = await toScreen(page, c);
-    const x = Math.max(0, Math.min(HD.width - 320, q.x - 160));
-    const y = Math.max(0, Math.min(HD.height - 360, q.y - 300));
-    await evidence(page, 'TC-112', `s32-${i + 1}`, { x, y, width: 320, height: 360 });
+    const x = Math.max(0, Math.min(HD.width - 260, q.x - 130));
+    const y = Math.max(0, Math.min(HD.height - 300, q.y - 230));
+    await evidence(page, 'TC-112', `s32-${i + 1}`, { x, y, width: 260, height: 300 });
   }
-  // QA run 2026-12-03-1105, screenshots TC-112-s26-* and TC-112-s32-* (DPR 2), judged by the QA agent
+  // QA run 2026-12-08-1457, screenshots TC-112-s26-* and TC-112-s32-* (DPR 2), judged by the QA agent
   judged('TC-112', {
     'S26: every grove of the forecourt grows from a soil mound, no culm foot outside it (on paving, grass or wall)': true,
-    'S32 "Sân chùa": every grove grows from a soil mound, no culm foot outside it': true,
+    'S32 grounds beside the hall: every grove grows from a soil mound, no culm foot outside it': true,
   });
 });

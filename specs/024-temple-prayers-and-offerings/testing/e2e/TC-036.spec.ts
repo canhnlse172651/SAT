@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSHIONS, HD, closeOpened, enterHall, evidence, judged, near, newHv, openTemple, panelButtons, panelMessage, sitOn, tapWorld, temple, waitStill, waitYou } from './helpers';
+import { CUSHIONS, HD, closeOpened, inHall, evidence, judged, near, newHv, openTemple, panelButtons, panelMessage, sitOn, tapWorld, temple, waitStill, waitYou } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -8,10 +8,10 @@ test('[024:AC-6.5] TC-036 the practice buttons only while kneeling; the HV holds
   // another HV of the workspace (B) watches the hall
   const b = await newHv(browser, { viewport: HD });
   await openTemple(b.page);
-  await enterHall(b.page);
+  await inHall(b.page);
   const a = await newHv(browser, { viewport: HD });
   await openTemple(a.page);
-  await enterHall(a.page);
+  await inHall(a.page);
   // 1. Xem bảng dưới (ở "Chánh điện", chưa ngồi, còn bồ đoàn trống)
   const standing = await panelButtons(a.page);
   console.log('standing panel', JSON.stringify(standing));

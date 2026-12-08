@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { api, closeOpened, dismissMapBoxes, enterHall, evidence, gv, newHv, openTemple, prayApi, sitOn, uid } from './helpers';
+import { api, closeOpened, dismissMapBoxes, inHall, evidence, gv, newHv, openTemple, prayApi, sitOn, uid } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -21,7 +21,7 @@ test('[024:AC-14.1] TC-094 Học viên Hai sees no sign of Một\'s prayers or t
   // Học viên Một đã tới chùa và cầu nguyện
   const secret = `Một cầu cho bà ngoại ${Date.now()}`;
   await openTemple(mot.page);
-  await enterHall(mot.page);
+  await inHall(mot.page);
   await sitOn(mot.page, 9);
   expect((await prayApi(mot.page, secret)).status).toBe(201);
   const forbidden = [secret, 'cầu nguyện', 'Cầu nguyện', 'chùa', 'Chùa', 'cúng dường', 'Cúng dường', 'lạy Phật', 'Lạy Phật'];

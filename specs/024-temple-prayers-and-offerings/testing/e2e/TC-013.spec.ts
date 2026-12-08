@@ -34,7 +34,9 @@ test('[024:AC-2.5] TC-013 back from S32 opened by tapping the building: chibi at
   // initial view of 019: zoom 50 %, chibi in the middle of the window
   expect(v.zoom).toBeCloseTo(0.5, 2);
   expect(Math.abs(v.player.sx - PHONE.width / 2)).toBeLessThan(24);
-  expect(Math.abs(v.player.sy - PHONE.height / 2)).toBeLessThan(40);
+  // "ở giữa" = the middle of the map part (the window minus the top bar), as 019 §7 / 019 TC-015
+  const bar = await page.evaluate(() => document.querySelector<HTMLElement>('.village-bar')!.getBoundingClientRect().bottom);
+  expect(Math.abs(v.player.sy - (PHONE.height + bar) / 2), `sy ${v.player.sy} vs map-part centre ${(PHONE.height + bar) / 2}`).toBeLessThan(24);
   // focus on the building "Chùa"
   await expect(templeItem(page)).toBeFocused();
 });

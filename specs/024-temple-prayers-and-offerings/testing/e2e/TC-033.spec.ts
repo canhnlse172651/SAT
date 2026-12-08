@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, api, closeOpened, enterHall, evidence, newHv, openTemple, setBalance, judged, sitOn, temple } from './helpers';
+import { HD, api, closeOpened, inHall, evidence, newHv, openTemple, setBalance, judged, sitOn, temple } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -8,7 +8,7 @@ test('[024:AC-6.2] TC-033 "Lạy Phật": 3 bows, the button off while bowing an
   const { page } = await newHv(browser, { viewport: HD, deviceScaleFactor: 2 });
   await setBalance(page, 200);
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 9);
   const prayers0 = JSON.stringify(await api(page, 'GET', '/api/temple/prayers'));
   const tx0 = JSON.stringify(await api(page, 'GET', '/api/game/transactions'));

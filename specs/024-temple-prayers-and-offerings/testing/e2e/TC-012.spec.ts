@@ -1,39 +1,65 @@
 import { expect, test } from '@playwright/test';
-import { PHONE, TEMPLE, closeOpened, evidence, judged, newHv, openMap } from './helpers';
+import { MAP, PHONE, TEMPLE, closeOpened, evidence, newHv, openMap, village } from './helpers';
 
 test.afterEach(closeOpened);
 
-// V26-95: the "Chùa" card is card #17 — after "Sân bay", "Ga tàu", before "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa".
-test('[024:AC-2.4] TC-012 2D map: the "Chùa" card is #17 (after Sân bay, Ga tàu; before Nhà sinh hoạt cộng đồng, Trang trại bò sữa), with its description and picture, and opens S32', async ({ browser }) => {
-  test.setTimeout(90_000);
-  const { page } = await newHv(browser, { viewport: PHONE, noWebGL: true, deviceScaleFactor: 3 });
-  // 1. Mở S26 bản 2D, đọc thứ tự các thẻ
+const TAIL = ['Sân bay', 'Ga tàu', 'Chùa', 'Nhà sinh hoạt cộng đồng', 'Trang trại bò sữa'];
+
+// V26-96: no 2D cards any more; V26-97 Q1: "Chùa" is the last list item that opens a place (#18, #19 are scenery).
+test('[024:AC-2.4] TC-012 the equivalent list ends Sân bay, Ga tàu, Chùa, Nhà sinh hoạt cộng đồng, Trang trại bò sữa — the two after "Chùa" only walk there, "Chùa" opens S32; without 3D no 2D card grid', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { page } = await newHv(browser, { viewport: PHONE });
+  // 1. Mở S26, Tab vào danh sách tương đương, đọc mọi mục từ "Sân bay" tới hết
   await openMap(page);
   const list = page.getByRole('list', { name: 'Công trình trên bản đồ' });
-  await expect(page.locator('.village-grid__list')).toBeVisible();
-  const cards = list.getByRole('button');
-  const names = (await list.locator('.village-card__name').allInnerTexts()).map((t) => t.trim());
-  console.log('cards', JSON.stringify(names.map((n, i) => `${i + 1}:${n}`)));
-  const idx = names.indexOf('Chùa');
-  const card = cards.nth(idx);
-  await expect(card).toContainText('Lạy Phật, cầu nguyện và cúng dường ở ngôi chùa ngoại ô.');
-  const pic = card.locator('svg').first();
-  await expect(pic).toBeVisible();
-  await card.scrollIntoViewIfNeeded();
+  const items = list.getByRole('button');
+  const names = await items.evaluateAll((es) => es.map((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().split('.')[0]!.replace(/\s+Hôm nay\s+\d+\/\d+$/, '').trim()));
+  const from = names.indexOf('Sân bay');
+  const tail = names.slice(from);
+  console.log('list tail', JSON.stringify(tail));
+  expect(tail).toEqual(TAIL);
   await evidence(page, 'TC-012', 1);
-  const b = (await pic.boundingBox())!;
-  await evidence(page, 'TC-012', 'picture', { x: b.x - 4, y: b.y - 4, width: b.width + 8, height: b.height + 8 });
-  // QA run 2026-12-03-1105, screenshot TC-012-picture (DPR 3)
-  judged('TC-012', {
-    'paifang gate: 4 red pillars, a high middle roof, two side roofs': true,
-    'two-tier roof of the main hall': true,
-  });
-  expect.soft(idx + 1, 'position of the "Chùa" card').toBe(17);
-  expect.soft(names.slice(idx - 2, idx), 'cards right before "Chùa"').toEqual(['Sân bay', 'Ga tàu']);
-  expect.soft(names.slice(idx + 1, idx + 3), 'cards right after "Chùa"').toEqual(['Nhà sinh hoạt cộng đồng', 'Trang trại bò sữa']);
-  // 2. Chọn thẻ "Chùa"
-  await card.click();
+  // 2. Lần lượt chọn bằng Enter "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa", chờ nhân vật tới nơi; rồi chọn "Chùa"
+  const scenery: Record<string, { url: string; dialogs: number; walked: boolean }> = {};
+  for (const name of ['Nhà sinh hoạt cộng đồng', 'Trang trại bò sữa']) {
+    const item = items.nth(names.indexOf(name));
+    const before = (await village(page)).player;
+    await item.focus();
+    await page.keyboard.press('Enter');
+    let walked = false;
+    for (let i = 0; i < 300; i++) {
+      const p = (await village(page)).player;
+      if (p.walking) walked = true;
+      if (walked && !p.walking) break;
+      if (!walked && i > 40 && (Math.abs(p.x - before.x) > 1 || Math.abs(p.z - before.z) > 1)) walked = true;
+      await page.waitForTimeout(200);
+    }
+    await page.waitForTimeout(1500);
+    scenery[name] = { url: page.url(), dialogs: await page.getByRole('dialog').count(), walked };
+    await evidence(page, 'TC-012', `2-${name === 'Trang trại bò sữa' ? 'farm' : 'house'}`);
+  }
+  const temple = items.nth(names.indexOf('Chùa'));
+  await temple.focus();
+  const t0 = Date.now();
+  await page.keyboard.press('Enter');
   await expect(page).toHaveURL(new RegExp(`${TEMPLE}$`));
+  const openMs = Date.now() - t0;
   await expect(page.locator('[data-screen="S32"]')).toBeVisible();
   await evidence(page, 'TC-012', 2);
+  // 3. Mở S26 khi không có 3D
+  const no3d = await newHv(browser, { viewport: PHONE, noWebGL: true });
+  await no3d.page.goto(MAP);
+  await expect(no3d.page.getByRole('heading', { name: 'Không tải được hình 3D' })).toBeVisible({ timeout: 20_000 });
+  const grid = await no3d.page.locator('.village-grid, .village-grid__list, .village-card').count();
+  const card = await no3d.page.getByRole('button', { name: /^Chùa/ }).count();
+  await evidence(no3d.page, 'TC-012', 3);
+  console.log(JSON.stringify({ scenery, openMs, grid, card }));
+  for (const [name, s] of Object.entries(scenery)) {
+    expect.soft(s.url.endsWith(MAP), `${name}: no screen opens`).toBe(true);
+    expect.soft(s.dialogs, `${name}: no box opens`).toBe(0);
+    expect.soft(s.walked, `${name}: the chibi walks there`).toBe(true);
+  }
+  expect.soft(openMs, '"Chùa" opens S32 at once').toBeLessThan(3000);
+  expect.soft(grid, 'step 3: no 2D card grid').toBe(0);
+  expect.soft(card, 'step 3: no "Chùa" card').toBe(0);
 });

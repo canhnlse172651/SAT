@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSHIONS, HD, closeOpened, enterHall, evidence, judged, near, newHv, openTemple, panelButtons, tapWorld, temple, waitYou } from './helpers';
+import { CUSHIONS, HD, closeOpened, inHall, evidence, judged, near, newHv, openTemple, panelButtons, tapWorld, temple, waitYou } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -7,7 +7,7 @@ test('[024:AC-6.1] TC-031 tapping a free cushion: the chibi walks there and knee
   test.setTimeout(90_000);
   const { page } = await newHv(browser, { viewport: HD, deviceScaleFactor: 2 });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   // 1. Chạm một bồ đoàn trống
   const c = CUSHIONS[8]!;
   await tapWorld(page, c);

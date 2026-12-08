@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, POINTS, closeOpened, enterHall, evidence, newHv, openTemple, pixelDiff, temple, toScreen } from './helpers';
+import { HD, POINTS, closeOpened, inHall, evidence, newHv, openTemple, pixelDiff, temple, toScreen } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -7,7 +7,7 @@ test('[024:AC-5.3] TC-029 standing in "Chánh điện" for 10 s: the chibi only 
   test.setTimeout(90_000);
   const { page } = await newHv(browser, { viewport: HD, deviceScaleFactor: 2 });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await page.waitForTimeout(500);
   // 1. Quan sát nhân vật: a picture of the chibi every 2 s for 10 s
   const feet = await toScreen(page, POINTS.hallIn);

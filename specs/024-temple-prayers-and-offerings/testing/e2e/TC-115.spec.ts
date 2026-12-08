@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { HD, api, closeOpened, enterHall, evidence, newHv, offerBox, openOffering, openPrayer, openTemple, panelMessage, prayerBox, prayerField, setBalance, sitOn, txs } from './helpers';
+import { HD, api, closeOpened, inHall, evidence, newHv, offerBox, openOffering, openPrayer, openTemple, panelMessage, prayerBox, prayerField, setBalance, sitOn, txs } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -31,7 +31,7 @@ test('[024:AC-10.7] [024:AC-8.6] TC-115 a prayer and a debited offering complete
   await setBalance(page, 500);
   await api(page, 'POST', '/api/dev/missions', { ids: ['topic', 'temple', 'run-1'], progress: [0, 0, 0] });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 9);
   const notice = page.locator('.mission-notice');
   // 1. Gửi 1 lời cầu nguyện

@@ -15,14 +15,12 @@ export const TEMPLE = '/giai-tri/chua';
 export const PRAYERS = '/gv/kho-tu-hoc/loi-cau-nguyen';
 
 /** Geometry of S32 (packages/shared/src/temple.ts, apps/web/src/features/temple/temple-art.ts) — read-only copy. */
+// V26-101 (2026-12-08): S32 is only the main hall — the courtyard "Sân chùa" and its points are gone.
 export const HALL_X = 40;
-export const COURT = { x0: -9, x1: 9, z0: -7, z1: 7 };
 export const HALL = { x0: HALL_X - 9, x1: HALL_X + 9, z0: -7, z1: 7 };
 export const POINTS = {
-  gate: { x: 0, z: 4.5 },
-  hallOut: { x: 0, z: -2.7 },
+  /** Just inside the hall's door, facing the Buddha: where S32 opens (V26-101). */
   hallIn: { x: HALL_X, z: 6.0 },
-  censer: { x: 0, z: 1.2 },
   buddha: { x: HALL_X, z: -5.6 },
   altar: { x: HALL_X, z: -4.0 },
   meritBox: { x: HALL_X, z: -3.05 },
@@ -42,7 +40,6 @@ export const CUSHIONS = Array.from({ length: 24 }, (_, id) => ({
 const ELEVATION = (54 * Math.PI) / 180;
 const HEAD = 2.32 * 0.72;
 const HALL_WALL_H = 6.4;
-const COURT_BACK_H = 6.9;
 
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 export const reqId = () => crypto.randomUUID();
@@ -257,26 +254,45 @@ export async function waitYou(page: Page, ok: (s: TempleState) => boolean, timeo
 export const near = (a: { x: number; z: number } | null, b: { x: number; z: number }, d = 0.5) =>
   !!a && Math.hypot(a.x - b.x, a.z - b.z) <= d;
 
-/** Screen point (page px) of a floor point of the shown area, by the scene's camera rule (temple-scene.ts desired()). */
+/** The scene camera (data-camera: projection × view, column-major, NDC over the host box), or null. */
+export async function cameraOf(page: Page): Promise<{ kind: string; m: number[] } | null> {
+  const raw = await page.locator('.temple-stage__host').getAttribute('data-camera');
+  return raw ? JSON.parse(raw) : null;
+}
+/**
+ * Screen point (page px) of a point of the hall (height y), through the camera matrix the scene reports (data-camera);
+ * without it, by the scene's camera rule (temple-scene.ts desired()). Also returns the scale (px per metre).
+ */
 export async function toScreen(page: Page, p: { x: number; z: number }, y = 0) {
-  const st = await temple(page);
   const host = (await page.locator('.temple-stage__host').boundingBox())!;
+  const cam = await cameraOf(page);
+  if (cam && cam.m.length === 16) {
+    const m = cam.m;
+    const proj = (x: number, yy: number, z: number) => {
+      const cx = m[0]! * x + m[4]! * yy + m[8]! * z + m[12]!;
+      const cy = m[1]! * x + m[5]! * yy + m[9]! * z + m[13]!;
+      const w = m[3]! * x + m[7]! * yy + m[11]! * z + m[15]!;
+      return { x: host.x + ((cx / w + 1) / 2) * host.width, y: host.y + ((1 - cy / w) / 2) * host.height };
+    };
+    const q = proj(p.x, y, p.z);
+    const r = proj(p.x + 1, y, p.z);
+    return { x: q.x, y: q.y, scale: Math.hypot(r.x - q.x, r.y - q.y) };
+  }
+  const st = await temple(page);
   const width = host.width;
   const height = host.height;
   const sinE = Math.sin(ELEVATION);
   const cosE = Math.cos(ELEVATION);
-  const hall = st.area === 'hall';
-  const box = hall ? HALL : COURT;
-  const wallH = hall ? HALL_WALL_H : COURT_BACK_H;
+  const box = HALL;
   const x0 = box.x0 - 0.3;
   const x1 = box.x1 + 0.3;
-  const top = box.z0 * sinE - wallH * cosE - 0.2;
+  const top = box.z0 * sinE - HALL_WALL_H * cosE - 0.2;
   const bottom = box.z1 * sinE + 0.5;
   const fit = Math.min(width / (x1 - x0), height / (bottom - top));
   const s = width < 1024 ? Math.max(fit, 40) : fit;
   const axis = (want: number, lo: number, hi: number, half: number) =>
     hi - lo <= half * 2 ? (lo + hi) / 2 : Math.min(Math.max(want, lo + half), hi - half);
-  const you = st.you ?? { x: 0, z: 0 };
+  const you = st.you ?? POINTS.hallIn;
   const yy = you.z * sinE - (HEAD * cosE) / 2;
   const lookX = axis(you.x, x0, x1, width / s / 2);
   const lookZ = axis(yy, top, bottom, height / s / 2) / sinE;
@@ -292,13 +308,17 @@ export async function tapWorld(page: Page, p: { x: number; z: number }) {
   await page.mouse.click(q.x, q.y);
   return q;
 }
-/** "Vào chánh điện" and wait until the chibi stands inside the hall's door. */
-export async function enterHall(page: Page) {
-  await page.getByRole('button', { name: 'Vào chánh điện' }).click();
+/**
+ * V26-101: S32 opens straight inside the main hall — waits until the chibi stands just inside the hall's door (no
+ * "Vào chánh điện" any more) and the top bar names "Chánh điện".
+ */
+export async function inHall(page: Page) {
   await waitYou(page, (s) => s.area === 'hall' && near(s.you, POINTS.hallIn, 0.6), 40_000);
   await expect(page.locator('.temple-bar__area')).toHaveText('Chánh điện');
   await page.waitForTimeout(600);
 }
+/** @deprecated old name, still imported by the 023 / 025 QA helpers: the same as inHall (S32 opens in the hall, V26-101). */
+export const enterHall = (page: Page) => inHall(page);
 /** Taps cushion `id` and waits until the chibi kneels on it. */
 export async function sitOn(page: Page, id: number) {
   const c = CUSHIONS[id]!;
@@ -313,40 +333,6 @@ export async function panelButtons(page: Page): Promise<string[]> {
 export async function panelLine(page: Page): Promise<string | null> {
   const l = page.locator('.temple-panel__line');
   return (await l.count()) ? (await l.innerText()).trim() : null;
-}
-
-/* ---------- S32 dimming (AC-4.3, AC-4.4) ---------- */
-
-/** Records the veil's opacity (the dimming) every animation frame from now on. */
-export async function watchVeil(page: Page) {
-  await page.evaluate(() => {
-    const w = window as unknown as { __veil: { t: number; o: number }[] };
-    w.__veil = [];
-    const v = document.querySelector<HTMLElement>('.temple-veil');
-    const step = () => {
-      if (v) w.__veil.push({ t: performance.now(), o: Number(getComputedStyle(v).opacity) });
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-}
-/** Longest stretch (ms) in which the scene was dimmed at all. */
-export async function veilSpan(page: Page) {
-  return page.evaluate(() => {
-    const s = (window as unknown as { __veil: { t: number; o: number }[] }).__veil;
-    let best = 0;
-    let from: number | null = null;
-    let max = 0;
-    for (const f of s) {
-      max = Math.max(max, f.o);
-      if (f.o > 0.01 && from === null) from = f.t;
-      if (f.o <= 0.01 && from !== null) {
-        best = Math.max(best, f.t - from);
-        from = null;
-      }
-    }
-    return { span: best, max, open: from !== null };
-  });
 }
 
 /** Is screen point q on the visible part of the stage (not under the top bar or the bottom panel)? */
@@ -426,7 +412,7 @@ export async function kneelingHv(browser: Browser, o: HvOptions & { balance?: nu
   const hv = await newHv(browser, { viewport: HD, ...o });
   if (o.balance !== undefined) await setBalance(hv.page, o.balance);
   await openTemple(hv.page);
-  await enterHall(hv.page);
+  await inHall(hv.page);
   await sitOn(hv.page, o.cushion ?? 9);
   return hv;
 }
@@ -572,7 +558,7 @@ export async function watchNames(page: Page) {
 export async function nameLog(page: Page): Promise<{ t: number; name: string; vis: boolean; tr: string }[]> {
   return page.evaluate(() => (window as unknown as { __names: { t: number; name: string; vis: boolean; tr: string }[] }).__names ?? []);
 }
-/** The other HV `name` as drawn on this S32: its floating name is shown (it is only shown for a drawn chibi of the same area). */
+/** The other HV `name` as drawn on this S32: its floating name is shown (it is only shown for a drawn chibi). */
 export async function seesName(page: Page, name: string): Promise<boolean> {
   return page.evaluate((n) => [...document.querySelectorAll<HTMLElement>('.temple-name')].some((e) => e.textContent === n && getComputedStyle(e).visibility === 'visible'), name);
 }

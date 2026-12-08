@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, POINTS, closeOpened, enterHall, evidence, judged, newHv, openTemple, pixelDiff, toScreen } from './helpers';
+import { HD, POINTS, closeOpened, inHall, evidence, judged, newHv, openTemple, pixelDiff, toScreen } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -8,7 +8,7 @@ test('[024:AC-5.1] [024:AC-5.3] TC-111 the Buddha statue close up (DPR 3): round
   // Ở "Chánh điện", cửa sổ 1280 × 720, deviceScaleFactor 3
   const { page } = await newHv(browser, { viewport: HD, deviceScaleFactor: 3 });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await page.waitForTimeout(1500);
   // 1. Chụp ảnh "Chánh điện"
   await evidence(page, 'TC-111', 1);
@@ -29,22 +29,23 @@ test('[024:AC-5.1] [024:AC-5.3] TC-111 the Buddha statue close up (DPR 3): round
   console.log('statue crop', JSON.stringify(clip), 'changed px', d.diff, 'of', d.total);
   // the statue does not move (no motion, no effect); the incense smoke on the altar below is outside the statue's body
   expect(d.diff / d.total).toBeLessThan(0.01);
-  // QA run 2026-12-01-0429, screenshots TC-111-1, -statue, -head, -statue-3s (1280 × 720, DPR 3) — §7 "Chánh điện" #1 (V26-68)
+  // QA run 2026-12-08-1457 (b1), screenshots TC-111-1, -statue, -head, -statue-3s (1280 × 720, DPR 3) — §7 "Chánh điện" #1 (V26-68)
   judged('TC-111', {
     'gentle, rounded chibi-like figure': true,
     'big round head (width only a little less than height, not oval), no puffed cheeks': true,
     'closed eyes (curved lids), curved brows, small nose, red ūrṇā dot between the brows': true,
-    // TC-111-head / -statue: no mouth / smile can be made out under the nose, even at DPR 3
-    'a slight smile (mouth)': false,
+    // TC-111-head: a small red curved mouth under the nose
+    'a slight smile (mouth)': true,
     'black hair of snail-shell curls over the crown and back of the head': true,
-    // the curls rise as one tall dome: no separate bun with a small knob on top is visible
-    'uṣṇīṣa: a bun of curls with a small knob on top': false,
+    // TC-111-head: a bun of curls on the crown with a small gold knob on top
+    'uṣṇīṣa: a bun of curls with a small knob on top': true,
     'no fringe: the forehead is bare, the curls start high on the crown': true,
     'small ears slightly out from the head, long earlobes': true,
     'slender body, narrow sloping shoulders': true,
-    // mirrored: the robe and the sash start at the statue's RIGHT shoulder (the viewer's left) and end at its LEFT hip
-    "darker gold robe over the statue's left shoulder, right shoulder bare": false,
-    "a sash across the chest from the statue's left shoulder to its right hip": false,
+    // TC-111-statue: the darker robe covers the picture's right side (= the statue's left shoulder), the picture's left shoulder is bare skin
+    "darker gold robe over the statue's left shoulder, right shoulder bare": true,
+    // the sash runs from the picture's upper right (statue's left shoulder) to the picture's lower left (statue's right hip)
+    "a sash across the chest from the statue's left shoulder to its right hip": true,
     'the sash has a red edge and a row of gold dots': true,
     'beads at the neck and bead bracelets on both wrists': true,
     'hands in the lap, right on left, thumbs touching (dhyāna mudrā)': true,

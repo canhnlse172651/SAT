@@ -56,8 +56,10 @@ test('[024:AC-2.7] TC-109 the enlarged map: zoom 0 % shows the town, both outski
   const v1 = await village(page);
   console.log('reopened', v1.zoom, JSON.stringify(v1.player));
   expect(v1.zoom).toBeCloseTo(0.5, 2);
+  // "ở giữa" = the middle of the map part (the window minus the top bar), as 019 §7 / 019 TC-015
+  const bar1 = await page.evaluate(() => document.querySelector<HTMLElement>('.village-bar')!.getBoundingClientRect().bottom);
   expect(Math.abs(v1.player.sx - DESKTOP.width / 2)).toBeLessThan(20);
-  expect(Math.abs(v1.player.sy - DESKTOP.height / 2)).toBeLessThan(30);
+  expect(Math.abs(v1.player.sy - (DESKTOP.height + bar1) / 2), `sy ${v1.player.sy} vs map-part centre ${(DESKTOP.height + bar1) / 2}`).toBeLessThan(20);
   await evidence(page, 'TC-109', 'reopened');
   // QA run 2026-12-01-0429, screenshots TC-109-zoom0, -compound, -west-edge
   judged('TC-109', {

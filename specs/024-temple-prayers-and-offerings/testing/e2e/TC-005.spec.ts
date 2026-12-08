@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { MAP, PHONE, api, closeOpened, enterHall, evidence, newHv, openMap, setBalance, sitOn, temple, templeItem } from './helpers';
+import { MAP, PHONE, api, closeOpened, inHall, evidence, newHv, openMap, setBalance, sitOn, temple, templeItem } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -14,7 +14,7 @@ test('[024:AC-1.5] TC-005 "Quay lại" from S32 opened from S26 drops the unsent
   await expect(page).toHaveURL(/\/giai-tri\/chua$/);
   await expect.poll(async () => (await temple(page)).you, { timeout: 30_000 }).not.toBeNull();
   // 1. "Cầu nguyện", gõ "Thử" (the button is on a cushion of the hall)
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 14);
   await page.getByRole('button', { name: 'Cầu nguyện', exact: true }).click();
   await page.getByRole('textbox', { name: 'Lời cầu nguyện của bạn' }).fill('Thử');

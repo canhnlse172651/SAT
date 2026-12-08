@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, api, closeOpened, enterHall, evidence, myPrayers, newHv, openPrayer, openTemple, prayApi, prayerBox, prayerField, sitOn } from './helpers';
+import { HD, api, closeOpened, inHall, evidence, myPrayers, newHv, openPrayer, openTemple, prayApi, prayerBox, prayerField, sitOn } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -9,7 +9,7 @@ test('[024:AC-8.2] TC-051 the 11th prayer of the day is refused, the box keeps "
   // hôm nay đã gửi 10 lời (qua API)
   for (let i = 1; i <= 10; i++) expect((await prayApi(page, `Lời ${i}`)).status).toBe(201);
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 9);
   // 1. "Cầu nguyện", gõ "Lời 11"
   await openPrayer(page);

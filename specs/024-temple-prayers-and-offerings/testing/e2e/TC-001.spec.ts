@@ -18,7 +18,7 @@ test('[024:AC-1.1] TC-001 S32 opens full window with its own top bar', async ({ 
   const mine = page.getByRole('button', { name: 'Lời cầu nguyện của tôi' });
   await expect(back).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Chùa · 寺庙 sìmiào' })).toBeVisible();
-  await expect(page.locator('.temple-bar__area')).toHaveText('Sân chùa');
+  await expect(page.locator('.temple-bar__area')).toHaveText('Chánh điện'); // V26-101: S32 opens in the main hall
   await expect(mine).toBeVisible();
   const b = (await back.boundingBox())!;
   const m = (await mine.boundingBox())!;

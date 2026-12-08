@@ -31,7 +31,7 @@ test('[024:AC-1.6] TC-007 S32 load failure shows the error, then "Thử lại" l
   await page.getByRole('button', { name: 'Thử lại' }).click();
   await expect(page.getByText('Không tải được Chùa. Vui lòng thử lại.')).toHaveCount(0);
   await expect(page.getByText(/^Số dư: \d/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Vào chánh điện' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ngồi vào bồ đoàn' })).toBeVisible(); // V26-101: the hall's bottom panel
   await expect.poll(async () => (await temple(page)).you, { timeout: 30_000 }).not.toBeNull();
   await evidence(page, 'TC-007', 2);
 });

@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { HD, closeOpened, enterHall, evidence, nameLog, newHv, openTemple, seesName, sitOn, waitYou, watchNames } from './helpers';
+import { HD, closeOpened, inHall, evidence, nameLog, newHv, openTemple, seesName, sitOn, waitYou, watchNames } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -26,11 +26,11 @@ test('[024:AC-11.4] TC-075 Một leaves S32: gone from Hai\'s S32 ≤ 2 s ("Quay
   const mot = await newHv(browser, { viewport: HD });
   const hai = await newHv(browser, { viewport: HD });
   await openTemple(hai.page);
-  await enterHall(hai.page);
+  await inHall(hai.page);
   await watchNames(hai.page);
   // Một đang ngồi (bồ đoàn 3), Hai xem
   await openTemple(mot.page);
-  await enterHall(mot.page);
+  await inHall(mot.page);
   await sitOn(mot.page, 3);
   await expect.poll(() => seesName(hai.page, mot.name)).toBe(true);
   await evidence(hai.page, 'TC-075', 1);
@@ -43,7 +43,7 @@ test('[024:AC-11.4] TC-075 Một leaves S32: gone from Hai\'s S32 ≤ 2 s ("Quay
   // 2. Một mở lại, ngồi, rồi đóng hẳn thẻ
   await mot.page.waitForURL('**/giai-tri');
   await openTemple(mot.page);
-  await enterHall(mot.page);
+  await inHall(mot.page);
   await sitOn(mot.page, 4);
   await expect.poll(() => seesName(hai.page, mot.name), { timeout: 10_000 }).toBe(true);
   t0 = Date.now();
@@ -54,7 +54,7 @@ test('[024:AC-11.4] TC-075 Một leaves S32: gone from Hai\'s S32 ≤ 2 s ("Quay
   // … and once more with the network off (no "leave" can reach the server)
   const p2 = await mot.ctx.newPage();
   await openTemple(p2);
-  await enterHall(p2);
+  await inHall(p2);
   await sitOn(p2, 5);
   await expect.poll(() => seesName(hai.page, mot.name), { timeout: 10_000 }).toBe(true);
   t0 = Date.now();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, api, clearBots, closeOpened, enterHall, evidence, judged, newHv, openTemple, panelButtons, panelLine, prayerBox, temple } from './helpers';
+import { HD, api, clearBots, closeOpened, inHall, evidence, judged, newHv, openTemple, panelButtons, panelLine, prayerBox, temple } from './helpers';
 
 let hv: Awaited<ReturnType<typeof newHv>> | null = null;
 test.afterEach(async () => {
@@ -13,14 +13,16 @@ test('[024:AC-6.7] TC-038 all 24 cushions taken: practise standing, "Ngồi vào
   const { page } = hv;
   await api(page, 'POST', '/api/dev/temple/bots', { count: 24, seated: 24 });
   await openTemple(page);
-  // 1. Vào "Chánh điện"
-  await enterHall(page);
+  // 1. Mở S32 (đứng trong "Chánh điện" — V26-101)
+  await inHall(page);
   await expect(page.locator('.temple-panel__line')).toHaveText(
     'Các bồ đoàn đều đã có người ngồi. Bạn vẫn có thể lạy Phật, cầu nguyện và cúng dường khi đứng.',
   );
   const buttons = await panelButtons(page);
   console.log('line', await panelLine(page), 'buttons', JSON.stringify(buttons));
-  for (const b of ['Lạy Phật', 'Cầu nguyện', 'Cúng dường', 'Ra sân chùa', 'Ngồi vào bồ đoàn']) expect(buttons).toContain(b);
+  for (const b of ['Lạy Phật', 'Cầu nguyện', 'Cúng dường', 'Ngồi vào bồ đoàn']) expect(buttons).toContain(b);
+  // V26-101: no "Ra sân chùa"
+  expect(buttons).not.toContain('Ra sân chùa');
   const bar = page.locator('.temple-panel__buttons');
   await expect(bar.getByRole('button', { name: 'Ngồi vào bồ đoàn' })).toBeDisabled();
   await evidence(page, 'TC-038', 1);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSHIONS, HALL_X, HD, closeOpened, enterHall, evidence, near, newHv, openTemple, sitOn, tapWorld, temple, waitStill, waitYou } from './helpers';
+import { CUSHIONS, HALL_X, HD, closeOpened, inHall, evidence, near, newHv, openTemple, sitOn, tapWorld, temple, waitStill, waitYou } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -7,7 +7,7 @@ test('[024:AC-6.4] TC-035 while kneeling, tapping the floor stands up and walks 
   test.setTimeout(150_000);
   const { page } = await newHv(browser, { viewport: HD });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 2);
   // 1. Chạm một điểm sàn
   const floor = { x: HALL_X - 5.5, z: 5.0 };

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { HALL_X, HD, PHONE, POINTS, closeOpened, enterHall, evidence, judged, newHv, openTemple, panelButtons, pixelDiff, temple, toScreen, walkTo } from './helpers';
+import { HALL_X, HD, PHONE, POINTS, closeOpened, inHall, evidence, judged, newHv, openTemple, panelButtons, pixelDiff, sitOn, temple, toScreen, walkTo } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -25,6 +25,16 @@ async function groveClips(page: Page) {
   }
   return out;
 }
+/** Pixels changed in 2 s around the altar (incense smoke, candle flames) and the hall's red lanterns. */
+async function decorMotion(page: Page) {
+  const vp = page.viewportSize()!;
+  const q = await toScreen(page, POINTS.altar, 1.2);
+  const c = { x: Math.max(0, q.x - 200), y: Math.max(0, q.y - 160), width: Math.min(400, vp.width - Math.max(0, q.x - 200)), height: 320 };
+  const a = await page.screenshot({ clip: c });
+  await page.waitForTimeout(2000);
+  const b = await page.screenshot({ clip: c });
+  return (await pixelDiff(page, a, b, 16)).diff;
+}
 async function sway(page: Page) {
   const clips = await groveClips(page);
   let diff = 0;
@@ -37,19 +47,22 @@ async function sway(page: Page) {
   return { clips: clips.length, diff };
 }
 
-test('[024:AC-5.1] [024:AC-15.4] TC-113 the temple grounds on both sides of the main hall: garden, walk, lanterns, wall, swaying bamboo, not walkable', async ({ browser }) => {
+// V26-102 (2026-12-08): the bamboo stands still; V26-101: S32 opens in the hall.
+test('[024:AC-5.1] [024:AC-5.5] [024:AC-15.4] [024:AC-15.7] TC-113 the temple grounds on both sides of the main hall: garden, walk, lanterns, wall, still bamboo, not walkable', async ({ browser }) => {
   test.setTimeout(240_000);
   const { page } = await newHv(browser, { viewport: HD, deviceScaleFactor: 2 });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await page.waitForTimeout(1500);
   // 1. Chụp ảnh "Chánh điện" ở 1280 × 720
   await evidence(page, 'TC-113', 1);
-  // 2. Hai ảnh cách 2 giây: the side groves sway
+  // 2. Không giảm chuyển động, hai ảnh cách 2 giây: the side groves stand still (V26-102), smoke / lanterns still move
   const s = await sway(page);
-  console.log('sway (motion on)', JSON.stringify(s));
+  const decor = await decorMotion(page);
+  console.log('bamboo (motion on)', JSON.stringify(s), 'altar decor', decor);
   expect(s.clips).toBeGreaterThan(0);
-  expect(s.diff).toBeGreaterThan(30);
+  expect.soft(s.diff, 'bamboo beside the hall stands still').toBeLessThanOrEqual(30);
+  expect.soft(decor, 'incense smoke / lanterns / candles still move').toBeGreaterThan(30);
   // 3. Chạm vào khuôn viên bên ngoài tường hai bên (cỏ, khóm tre, đèn đá)
   const before = await temple(page);
   for (const p of [
@@ -57,6 +70,8 @@ test('[024:AC-5.1] [024:AC-15.4] TC-113 the temple grounds on both sides of the 
     { x: HALL_X - 12.6, z: -4.6 }, // bamboo, west
     { x: HALL_X + 11.4, z: 4.5 }, // lantern, east
     { x: HALL_X + 12.4, z: 2.4 }, // bamboo, east
+    { x: HALL_X - 13.6, z: -1.8 }, // grass garden, west
+    { x: HALL_X + 14.2, z: 0 }, // compound wall, east
   ]) {
     const q = await toScreen(page, p);
     if (q.x < 4 || q.x > HD.width - 4) continue;
@@ -74,6 +89,19 @@ test('[024:AC-5.1] [024:AC-15.4] TC-113 the temple grounds on both sides of the 
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
   }
+  // … rồi ngồi một bồ đoàn và chạm lại một lần
+  await sitOn(page, 6);
+  const seated = await temple(page);
+  {
+    const q = await toScreen(page, { x: HALL_X - 12.4, z: 2.4 });
+    await page.mouse.click(Math.max(4, q.x), q.y);
+    await page.waitForTimeout(1500);
+    const st = await temple(page);
+    console.log('tap while seated → you', JSON.stringify(st.you));
+    expect.soft(st.you, 'seated: no new destination, still kneeling').toEqual(seated.you);
+    expect.soft(st.you?.pose).toBe('kneel');
+  }
+  await page.getByRole('button', { name: 'Đứng dậy' }).click();
   await expect(page.locator('.temple-bar__area')).toHaveText('Chánh điện');
   await evidence(page, 'TC-113', 3);
   // 4. Ở 390 × 844 đi tới hai bên điện
@@ -89,19 +117,25 @@ test('[024:AC-5.1] [024:AC-15.4] TC-113 the temple grounds on both sides of the 
   expect(await panelButtons(page)).toEqual(buttons);
   await walkTo(page, POINTS.hallIn, 0.9);
   await evidence(page, 'TC-113', '4-door');
-  // 5. prefers-reduced-motion: reduce → the bamboo stands still
+  // 5. prefers-reduced-motion: reduce → bamboo, smoke, lanterns, candles stand still
   // (a device with the setting on: S32 opened with prefers-reduced-motion: reduce, like TC-103)
   const rm = await newHv(browser, { viewport: HD, deviceScaleFactor: 2, reducedMotion: true });
   await openTemple(rm.page);
-  await rm.page.getByRole('button', { name: 'Vào chánh điện' }).click();
-  await expect.poll(async () => (await temple(rm.page)).area, { timeout: 20_000 }).toBe('hall');
+  await inHall(rm.page);
   await rm.page.waitForTimeout(1500);
   const r = await sway(rm.page);
-  console.log('sway (reduced motion)', JSON.stringify(r));
+  const rd = await decorMotion(rm.page);
+  const w1 = await rm.page.screenshot();
+  await rm.page.waitForTimeout(2000);
+  const w2 = await rm.page.screenshot();
+  const whole = await pixelDiff(rm.page, w1, w2, 8);
+  console.log('reduced motion: bamboo', JSON.stringify(r), 'altar decor', rd, 'whole', JSON.stringify(whole));
   expect(r.clips).toBeGreaterThan(0);
-  expect(r.diff).toBeLessThanOrEqual(30);
+  expect.soft(r.diff, 'reduced motion: bamboo still').toBeLessThanOrEqual(30);
+  expect.soft(rd, 'reduced motion: smoke / lanterns / candles still').toBeLessThanOrEqual(30);
+  expect.soft(whole.diff, 'reduced motion: the two pictures are the same').toBe(0);
   await evidence(rm.page, 'TC-113', 5);
-  // QA run 2026-12-03-1105, screenshots TC-113-1, -4-west, -4-east (DPR 2), judged by the QA agent
+  // QA run 2026-12-08-1457, screenshots TC-113-1, -4-west, -4-east (DPR 2), judged by the QA agent
   judged('TC-113', {
     '#1 each side: flagstone walk with a stone kerb and 3 stone lanterns': true,
     '#1 each side: grass garden with 3 bamboo groves and low shrubs': true,

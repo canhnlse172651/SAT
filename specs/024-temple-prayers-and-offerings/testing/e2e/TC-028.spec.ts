@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HALL_COLUMNS, HALL_X, HD, POINTS, closeOpened, enterHall, evidence, newHv, openTemple, temple, toScreen, waitStill, walkTo } from './helpers';
+import { HALL_COLUMNS, HALL_X, HD, POINTS, closeOpened, inHall, evidence, newHv, openTemple, temple, toScreen, waitStill, walkTo } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -11,7 +11,7 @@ test('[024:AC-5.2] TC-028 tapping the Buddha, altar, merit box or a column opens
   test.setTimeout(150_000);
   const { page } = await newHv(browser, { viewport: HD });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   const targets = [
     { name: 'Buddha', p: POINTS.buddha, y: 2.6 },
     { name: 'altar', p: POINTS.altar, y: 0.9 },

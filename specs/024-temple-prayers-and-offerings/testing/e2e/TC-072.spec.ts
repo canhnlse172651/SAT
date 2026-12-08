@@ -4,7 +4,7 @@ import {
   HALL_X,
   HD,
   closeOpened,
-  enterHall,
+  inHall,
   evidence,
   judged,
   nameLog,
@@ -37,15 +37,15 @@ test('[024:AC-11.1] TC-072 two HVs in the hall: Hai sees Một kneeling with the
   const mot = await newHv(browser, { viewport: HD });
   const hai = await newHv(browser, { viewport: HD });
   await openTemple(mot.page);
-  await openTemple(hai.page);
-  // 1. Một vào chánh điện, ngồi bồ đoàn (9)
-  await enterHall(mot.page);
+  // 1. Một ngồi bồ đoàn (9) — S32 opens in the hall (V26-101)
+  await inHall(mot.page);
   await sitOn(mot.page, 9);
-  // 2. Hai vào chánh điện
-  await enterHall(hai.page);
+  // 2. Hai mở S32 (vào thẳng chánh điện)
+  await openTemple(hai.page);
+  await inHall(hai.page);
   await hai.page.waitForTimeout(800);
   const seen = await seesName(hai.page, mot.name);
-  console.log('Hai sees Một on entering the hall:', seen);
+  console.log('Hai sees Một on opening S32:', seen);
   await evidence(hai.page, 'TC-072', 1);
   expect(seen, 'Hai thấy nhân vật của Một kèm Họ tên quỳ trên bồ đoàn 9').toBe(true);
   await watchNames(hai.page);

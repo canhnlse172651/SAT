@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSHIONS, HD, POINTS, closeOpened, enterHall, evidence, judged, newHv, openTemple, toScreen } from './helpers';
+import { CUSHIONS, HD, POINTS, closeOpened, inHall, evidence, judged, newHv, openTemple, toScreen } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -7,7 +7,7 @@ test('[024:AC-5.1] [024:NFR-11] TC-027 "Chánh điện": the Buddha on the lotus
   test.setTimeout(90_000);
   const { page } = await newHv(browser, { viewport: HD, deviceScaleFactor: 3 });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await page.waitForTimeout(1500);
   // 1. Chụp ảnh 1280 × 720
   await evidence(page, 'TC-027', 1);

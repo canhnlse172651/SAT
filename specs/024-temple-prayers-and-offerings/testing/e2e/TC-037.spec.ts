@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSHIONS, HD, api, clearBots, closeOpened, enterHall, evidence, newHv, openTemple, panelMessage, tapWorld, temple, waitStill } from './helpers';
+import { CUSHIONS, HD, api, clearBots, closeOpened, inHall, evidence, newHv, openTemple, panelMessage, tapWorld, temple, waitStill } from './helpers';
 
 let hv: Awaited<ReturnType<typeof newHv>> | null = null;
 test.afterEach(async () => {
@@ -14,7 +14,7 @@ test('[024:AC-6.6] TC-037 a cushion another HV sits on: the chibi does not sit, 
   // bot HV ngồi bồ đoàn trống đầu tiên (0)
   await api(page, 'POST', '/api/dev/temple/bots', { count: 1, seated: 1 });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await page.waitForTimeout(1000);
   const before = (await temple(page)).you!;
   await evidence(page, 'TC-037', 'bot');

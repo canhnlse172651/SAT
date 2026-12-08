@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, api, closeOpened, enterHall, evidence, newHv, offerApi, offerBox, openOffering, openTemple, setBalance, sitOn } from './helpers';
+import { HD, api, closeOpened, inHall, evidence, newHv, offerApi, offerBox, openOffering, openTemple, setBalance, sitOn } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -12,7 +12,7 @@ test('[024:AC-9.1] TC-056 the "Cúng dường" panel: balance with a thousands d
   const st = await api(page, 'GET', '/api/temple');
   expect([st.balance, st.offered]).toEqual([1250, 300]);
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 9);
   // 1. Đang quỳ, "Cúng dường"
   await openOffering(page);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, api, closeOpened, enterHall, evidence, newHv, offerBox, openOffering, openTemple, setBalance, sitOn, txs } from './helpers';
+import { HD, api, closeOpened, inHall, evidence, newHv, offerBox, openOffering, openTemple, setBalance, sitOn, txs } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -10,14 +10,14 @@ test('[024:AC-10.1] TC-065 two tabs: tab B still showing 100 xu offers 100 after
   const a = hv.page;
   // S32 mở ở hai thẻ: A (quỳ, bảng "Cúng dường" mở) …
   await openTemple(a);
-  await enterHall(a);
+  await inHall(a);
   await sitOn(a, 9);
   await openOffering(a);
   await expect(offerBox(a).getByText('Số dư: 100 xu', { exact: true })).toBeVisible();
   // … and B
   const b = await hv.ctx.newPage();
   await openTemple(b);
-  await enterHall(b);
+  await inHall(b);
   await sitOn(b, 10);
   await expect(b.locator('.temple-panel__balance')).toHaveText('Số dư: 100 xu');
   // 1. Thẻ A cúng dường 100 xu

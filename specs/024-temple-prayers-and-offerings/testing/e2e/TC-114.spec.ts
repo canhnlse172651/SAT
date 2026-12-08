@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { HD, PRAYERS, api, closeOpened, dismissMapBoxes, enterHall, evidence, gv, newHv, openPrayer, openTemple, panelMessage, prayerBox, prayerField, prayerRows, setBalance, sitOn } from './helpers';
+import { HD, PRAYERS, api, closeOpened, dismissMapBoxes, inHall, evidence, gv, newHv, openPrayer, openTemple, panelMessage, prayerBox, prayerField, prayerRows, setBalance, sitOn } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -22,7 +22,7 @@ test('[024:AC-8.6] TC-114 a saved prayer completes "Cầu nguyện ở Chùa" on
   await setBalance(page, 5);
   await api(page, 'POST', '/api/dev/missions', { ids: ['topic', 'temple-pray', 'run-1'], progress: [0, 0, 0] });
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 9);
   // 1. "Cầu nguyện", gõ lời, "Gửi lời cầu nguyện"
   const text = 'Con cầu cho cả nhà bình an.';

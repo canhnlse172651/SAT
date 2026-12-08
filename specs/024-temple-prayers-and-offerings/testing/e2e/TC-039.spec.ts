@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { HD, closeOpened, enterHall, evidence, newHv, openPrayer, openTemple, prayApi, prayerBox, prayerField, sitOn } from './helpers';
+import { HD, closeOpened, inHall, evidence, newHv, openPrayer, openTemple, prayApi, prayerBox, prayerField, sitOn } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -9,7 +9,7 @@ test('[024:AC-7.1] TC-039 the "Cầu nguyện" box: empty field, placeholder, 0/
   // hôm nay đã gửi 2 lời
   for (const t of ['Lời một', 'Lời hai']) expect((await prayApi(page, t)).status).toBe(201);
   await openTemple(page);
-  await enterHall(page);
+  await inHall(page);
   await sitOn(page, 9);
   // 1. "Cầu nguyện"
   await openPrayer(page);

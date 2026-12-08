@@ -37,11 +37,29 @@ for (const vp of [
     await evidence(page, 'TC-016', `${vp.width}`);
     const icon = (await items.nth(5).locator('img').boundingBox())!;
     await evidence(page, 'TC-016', `${vp.width}-icon`, { x: icon.x - 2, y: icon.y - 2, width: icon.width + 4, height: icon.height + 4 });
-    // QA run 2026-12-03-1105, screenshots TC-016-1280-icon / TC-016-390-icon (DPR 3)
+    // QA run 2026-12-08-1457, screenshots TC-016-1280-icon / TC-016-390-icon (DPR 3), judged against §7 (2026-12-04):
+    // the icon still frames the whole compound — the whole hall roof, bamboo groves and wall corners — with the gate small
+    // in a corner (lower right at 1280, upper right at 390); rerun 2026-12-08-2359 after the framing fix: same picture;
+    // rerun 2026-12-09-0532 after the "gate + middle of the hall front, ≈ 1.2 × gate width" fix: still the same picture
+    // (whole hall roof, bamboo groves, wall corners; the gate in the lower right corner at 1280, a strip at the top at 390).
+    // Rerun 2026-12-09-0601 after the "gate + front slab of the hall (15 % depth), ±0.4 × gate width" fix: tighter frame, no
+    // back of the compound; the gate is now large and central-right (1280) / upper-middle (390) with its 4 red pillars on gold
+    // bases and 3 roofs clear; both roof tiers of the hall show behind it (upper slab + lower eave over the bracket band). Still
+    // in the frame: 1280 — a bamboo grove filling the upper-right corner (≈ 1/6 of the width, 1/3 of the height, not a sliver),
+    // a bamboo sliver lower left, the red compound wall at the right edge and the bottom; 390 — the red compound wall along the
+    // top from the upper-left corner to the gate, bamboo slivers upper left and lower right, a wall stub right of the gate.
+    // Rerun 2026-12-09-0612 after the clipping-plane fix (gate + front half of the hall, gate width, clear-sky background):
+    // the picture is a cut-out diorama on the light sky colour — 1280: the hall upper left (upper roof, red band, lower eave
+    // over the red columns / bracket band), the paved forecourt with stone lanterns and the incense burner, the three-bay gate
+    // lower right (≈ 1/3 of the width; 4 red pillars on gold bases, high middle roof + two side roofs with gold edges);
+    // 390 (portrait view, hall turned sideways): gate upper right with the same features, hall lower left (upper roof, red
+    // gable, lower roof tier). Neither picture shows the compound wall, a bamboo grove or the back of the compound; only a
+    // thin green lawn edge along the cut ground slab and a small grey-green sprig (lantern / pine top) next to the hall at 390.
+
     judged('TC-016', {
-      // the gate is a few pixels at the compound's corner: no three-bay paifang (4 pillars, high middle roof, two side roofs) can be made out
-      'the "Chùa" icon shows the three-bay paifang gate': false,
-      "the \"Chùa\" icon shows the main hall's two-tier roof": true,
+      'the "Chùa" icon frames only the gate and the front of the hall (no wall, bamboo or back of the compound)': true,
+      'the gate is a clear part of the picture (not a few pixels in a corner), red pillars and gate roofs recognisable': true,
+      "the \"Chùa\" icon shows the main hall's two-tier roof behind the gate": true,
     });
     // 2. Mở nhóm "Công viên", rồi "Giao tiếp": "Chùa" is in no submenu
     for (const g of ['Công viên', 'Giao tiếp']) {
