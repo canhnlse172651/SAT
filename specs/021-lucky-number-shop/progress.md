@@ -90,3 +90,20 @@
 - Next: owner re-approval, then `/test-module 021` (QA scripts TC-009, TC-040, TC-079 rewritten / re-run; TC-003 re-run after the F2 fix).
 - Blockers / questions: none.
 - Verify with: node .sdd/scripts/sdd.mjs check 021
+
+## Handoff 2026-12-05 — QA regression run (test-module)
+
+- Status: 021 `implementing` (QA verdict FAIL only because TC-056 is Bị chặn). Not committed.
+- Done: full regression after F1 / F2, V26-96, V26-99 — 84/85 Pass (E2E/API), 0 Fail, 1 Bị chặn (TC-056), 2 Thủ công. TC-003 and TC-079 (+ TC-081 after it) now pass. QA scripts updated: TC-009 (no 2D card), TC-040 / TC-079 (new expectations), TC-041 (025 service worker → context-level route), TC-069 (wait until the new HV is no longer "sending"), TC-082 (contrast measured after the cell's 120 ms fade).
+- Evidence: [report](testing/runs/2026-12-05-1635/report.md); `sdd trace 021` → Gaps: None.
+- Open: TC-056 — workspace `createdAt` from the real clock (module 001 accounts, fix plan F4); no 021 code bug found.
+- Next: `/module 021` — sửa TC-056 (gỡ chặn: F4 — thời điểm tạo workspace theo `Clock` cho dev / test, module 001), rồi `/test-module 021 TC-056`.
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 021 TC-056
+
+## Handoff 2026-12-08 — QA chạy lại TC-056 (/test-module 021)
+
+- Status: 021 `verified` (set by QA after TC-056 Pass). No app code changed, no commit.
+- Done: TC-056 (AC-12.3) Pass on the 2026-12-08 build (server 4217) — workspace createdAt follows the server Clock (F4). Module tally 85/85 E2E / API Pass,
+  2 Thủ công (TC-077, TC-085). Report: [testing/runs/2026-12-08-1321/report.md](testing/runs/2026-12-08-1321/report.md); `sdd trace 021`: Gaps none.
+- Next: TC-077 / TC-085 thủ công khi có môi trường; ship cùng nhánh Giải trí.

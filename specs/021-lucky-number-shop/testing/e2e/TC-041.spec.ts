@@ -5,11 +5,15 @@ test.afterEach(closeOpened);
 
 test('[021:AC-8.6] TC-041 a purchase lost on the network: "Chưa mua được. Vui lòng thử lại.", then the recorded truth', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { page } = await newHv(browser);
+  const { ctx, page } = await newHv(browser);
+  // 025 (PWA) registers a service worker with a fetch handler: once it controls the page, page.route no longer sees the
+  // page's API requests, so the network is cut at the browser-context level (same effect for the page).
   await wallet(page, 500);
   await openLucky(page);
+  // let the 025 service worker take control first: routes set while it claims the page can be bypassed
+  await page.waitForFunction(() => !!navigator.serviceWorker?.controller, undefined, { timeout: 10_000 }).catch(() => undefined);
   // 1. the request never reaches the system
-  await page.route('**/api/lucky/tickets', (r) => r.abort());
+  await ctx.route('**/api/lucky/tickets', (r) => r.abort());
   await cell(page, 1).click();
   await buyButton(page).click();
   await confirmBox(page).getByRole('button', { name: 'Xác nhận mua' }).click();
@@ -21,9 +25,9 @@ test('[021:AC-8.6] TC-041 a purchase lost on the network: "Chưa mua được. V
   expect(s.balance).toBe(500);
   expect(s.open.tickets).toEqual([]);
   await evidence(page, 'TC-041', 1);
-  await page.unroute('**/api/lucky/tickets');
+  await ctx.unroute('**/api/lucky/tickets');
   // 2. the request is recorded but its answer is lost
-  await page.route('**/api/lucky/tickets', async (r) => {
+  await ctx.route('**/api/lucky/tickets', async (r) => {
     await r.fetch();
     await r.abort();
   });
@@ -33,7 +37,7 @@ test('[021:AC-8.6] TC-041 a purchase lost on the network: "Chưa mua được. V
   await confirmBox(page).getByRole('button', { name: 'Xác nhận mua' }).click();
   await expect(page.locator('.lucky-select__msg')).toHaveText('Chưa mua được. Vui lòng thử lại.');
   await evidence(page, 'TC-041', 2);
-  await page.unroute('**/api/lucky/tickets');
+  await ctx.unroute('**/api/lucky/tickets');
   // 3. reload: the balance and tickets as recorded
   await page.reload();
   await waitLoaded(page);

@@ -14,6 +14,8 @@ test('[021:AC-15.4] TC-069 a locked HV\'s tickets are still drawn and paid', asy
   const gv = await gvPage(browser);
   await setVnTimeOn(gv.page, day, '19:00:00');
   const gv1 = await gvPage(browser);
+  // precondition: the activation e-mail is no longer in flight (status 'sending' → 'active' / 'failed'; T11 offers 'Khóa' then)
+  await expect.poll(async () => (await api(gv1.page, 'GET', `/api/students/${hv.id}`)).status, { timeout: 30_000 }).not.toBe('sending');
   await api(gv1.page, 'POST', `/api/students/${hv.id}/lock`);
   expect((await call(hv.page, 'GET', '/api/lucky')).status).toBe(401);
   // 2. 20:00:05 → a pass

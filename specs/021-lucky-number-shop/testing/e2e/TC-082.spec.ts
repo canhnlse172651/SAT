@@ -43,6 +43,9 @@ test('[021:NFR-8] TC-082 contrast ≥ 4,5:1, 100 readable names with lang, state
   await page.reload();
   await openLucky(page);
   await cell(page, 3).click();
+  // the cell's background fades in over --dur-1 (120 ms) while its text turns white at once: measure the settled state
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(400);
   // 1. contrast: grid (free, chosen, bought), selection bar, latest result, a box
   const low: { text: string; ratio: number }[] = [];
   for (const sel of ['.lucky-grid', '.lucky-select', '.lucky-latest', '.lucky-mine', '.lucky-draw']) low.push(...(await contrasts(page, sel)).filter((x) => x.ratio < 4.5));

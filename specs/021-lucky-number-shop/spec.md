@@ -2,10 +2,10 @@
 id: 021
 slug: lucky-number-shop
 title: Cửa hàng số may mắn
-status: implementing
+status: verified
 branch: feat/021-lucky-number-shop
 created: 2026-11-09
-updated: 2026-12-04
+updated: 2026-12-08
 approved_by: canh
 approved_at: 2026-12-04
 reopened_reason: V26-96 bỏ 2D + V26-97 quyết định QA
