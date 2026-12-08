@@ -48,5 +48,6 @@ test('[020:AC-4.6] TC-023 the unread badge counts new messages of non-blocked se
   await evidence(a!.page, 'TC-023', 2);
   await channelTab(a!.page).click();
   await expect(badge(channelTab(a!.page))).toHaveCount(0);
-  expect((await state(a!.page)).channel.unread).toBe(0);
+  // [data-city] is written every 200 ms (test-cases.md "Đã xây": wait up to 600 ms before reading)
+  await expect.poll(async () => (await state(a!.page)).channel.unread, { timeout: 1000 }).toBe(0);
 });

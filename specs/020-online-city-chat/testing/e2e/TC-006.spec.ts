@@ -18,6 +18,7 @@ test('[020:AC-1.6] TC-006 "Đang online: {n}" counts the HV itself and updates w
   }
   await b!.page.getByRole('button', { name: 'Quay lại', exact: true }).click();
   expect(await shows(2), 'after B left').toBeLessThanOrEqual(2000);
-  expect((await state(a!.page)).online).toBe(2);
+  // [data-city] is written every 200 ms (test-cases.md: wait up to 600 ms before reading it)
+  await expect.poll(async () => (await state(a!.page)).online, { timeout: 600, intervals: [100] }).toBe(2);
   await evidence(a!.page, 'TC-006', 1);
 });

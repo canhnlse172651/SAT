@@ -3,18 +3,19 @@ import { city, closeOpened, evidence, onlineButton, openCity, state } from './he
 
 test.afterEach(closeOpened);
 
-test('[020:AC-1.1] TC-001 an HV with S26 open (3D or 2D) is in the city: connection online, "Đang online: 2" on both', async ({ browser }) => {
+test('[020:AC-1.1] TC-001 an HV with S26 open (3D) is in the city: connection online, "Đang online: 2" on both, each sees the other', async ({ browser }) => {
   test.setTimeout(120_000);
-  const { hvs: [a, b] } = await city(browser, ['', ''], [{}, { noWebGL: true }]);
+  const { hvs: [a, b] } = await city(browser, ['', '']);
+  // 1. A opens S26 and waits for the 3D map; 2. B opens S26
   await openCity(a!.page);
+  expect((await state(a!.page)).connection).toBe('online');
   await openCity(b!.page);
-  expect((await state(b!.page)).connection).toBe('online');
-  await expect(b!.page.locator('.city-layer')).toHaveAttribute('data-mode', '2d');
-  await expect(a!.page.locator('.city-layer')).toHaveAttribute('data-mode', '3d');
-  for (const p of [a!.page, b!.page]) {
-    await expect(onlineButton(p)).toHaveText(/Đang online: 2/, { timeout: 3000 });
-    expect((await state(p)).connection).toBe('online');
+  // 3. read [data-city] and the top-bar button on both
+  for (const [me, other] of [[a!, b!], [b!, a!]] as const) {
+    await expect(me.page.locator('[data-scene3d="error"]')).toHaveCount(0);
+    await expect(onlineButton(me.page)).toHaveText(/Đang online: 2/, { timeout: 3000 });
+    await expect.poll(async () => ((await state(me.page)).players ?? []).map((p: any) => p.id), { timeout: 3000 }).toContain(other.id);
+    expect((await state(me.page)).connection).toBe('online');
   }
   await evidence(a!.page, 'TC-001', 1);
-  await evidence(b!.page, 'TC-001', 2);
 });

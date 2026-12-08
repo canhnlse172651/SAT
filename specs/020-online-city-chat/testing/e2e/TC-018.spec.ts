@@ -3,10 +3,10 @@ import { HD, PHONE, channelIcon, channelInput, channelTab, city, closeOpened, ev
 
 test.afterEach(closeOpened);
 
-test('[020:AC-4.1] TC-018 "Kênh chung" round button bottom-left (tooltip on hover / focus) opens the panel with its tab, options, note, list, input, counter, "Gửi"; "Tùy chọn" → "Danh sách chặn" — 3D and 2D', async ({ browser }) => {
+test('[020:AC-4.1] TC-018 "Kênh chung" round button bottom-left (tooltip on hover / focus) opens the panel with its tab, options, note, list, input, counter, "Gửi"; "Tùy chọn" → "Danh sách chặn" at 1280×720 and 390×844 (3D only, V26-96)', async ({ browser }) => {
   test.setTimeout(240_000);
-  const configs = [{ viewport: HD }, { viewport: PHONE }, { viewport: HD, noWebGL: true }];
-  const { hvs } = await city(browser, ['', '', ''], configs);
+  const configs = [{ viewport: HD }, { viewport: PHONE }];
+  const { hvs } = await city(browser, ['', ''], configs);
   for (let i = 0; i < hvs.length; i++) {
     const page = hvs[i]!.page;
     const vp = configs[i]!.viewport;

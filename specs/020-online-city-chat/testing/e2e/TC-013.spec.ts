@@ -5,7 +5,7 @@ test.afterEach(closeOpened);
 
 test('[020:AC-3.1] TC-013 tapping B (body or floating name) opens B\'s card without moving A: far → "Đi tới", "Chặn", "Đóng"; near → "Trò chuyện", no "Đi tới"; busy → "Đang bận"', async ({ browser }) => {
   test.setTimeout(240_000);
-  const { hvs: [a, b, c] } = await city(browser, ['', 'Phan Thị Bích', ''], [{}, {}, { noWebGL: true }]);
+  const { hvs: [a, b, c] } = await city(browser, ['', 'Phan Thị Bích', ''], [{}, {}, {}]);
   await openCity(a!.page);
   await openCity(b!.page);
   await toGazebo(b!.page);
@@ -33,8 +33,10 @@ test('[020:AC-3.1] TC-013 tapping B (body or floating name) opens B\'s card with
   await expect(dlg.getByRole('button', { name: 'Trò chuyện', exact: true })).toBeVisible();
   await expect(dlg.getByRole('button', { name: 'Đi tới' })).toHaveCount(0);
   await evidence(a!.page, 'TC-013', 2);
-  // B busy (C, in 2D, invites B): the card shows "Đang bận"
+  // B busy (C walks next to B and invites B — V26-96: no 2D city, an invitation needs to be near): the card shows "Đang bận"
   await openCity(c!.page);
+  await toGazebo(c!.page);
+  await expect.poll(async () => (await player(c!.page, b!.id))?.near, { timeout: 10_000 }).toBe(true);
   await inviteFromList(c!.page, b!.id);
   await expect.poll(async () => (await player(a!.page, b!.id))?.busy, { timeout: 3000 }).toBe(true);
   await expect(dlg.getByText('Đang bận', { exact: true })).toBeVisible();

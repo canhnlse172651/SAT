@@ -11,6 +11,15 @@ test('[020:AC-2.1] TC-009 B walking to the "Cửa hàng" sidewalk starts on A wi
   // A samples B's position every 50 ms from the moment B taps
   const seen: { t: number; x: number; z: number; walking: boolean }[] = [];
   let t0 = 0;
+  // timing of B's walk request (diagnostics for the report)
+  let moveSentAt = 0;
+  let moveAnsweredAt = 0;
+  b!.page.on('request', (r) => {
+    if (r.url().includes('/api/city/move') && t0 && !moveSentAt) moveSentAt = Date.now() - t0;
+  });
+  b!.page.on('requestfinished', (r) => {
+    if (r.url().includes('/api/city/move') && t0 && !moveAnsweredAt) moveAnsweredAt = Date.now() - t0;
+  });
   const sampling = (async () => {
     while (!t0) await a!.page.waitForTimeout(10);
     for (let k = 0; k < 1200; k++) {
@@ -30,6 +39,7 @@ test('[020:AC-2.1] TC-009 B walking to the "Cửa hàng" sidewalk starts on A wi
   const goal = (await state(b!.page)).own;
   const start = seen.find((s) => s.walking)!;
   expect(start, 'B walks on A').toBeTruthy();
+  console.log('TC-009 timing ms: B move request sent', moveSentAt, 'answered', moveAnsweredAt, 'A sees B walking', start.t);
   expect(start.t, 'starts within 500 ms').toBeLessThanOrEqual(500);
   const end = seen[seen.length - 1]!;
   expect(dist(end, goal), 'stops at B\'s goal').toBeLessThanOrEqual(0.83);

@@ -9,10 +9,10 @@ const look = (loc: import('@playwright/test').Locator) =>
     const c = getComputedStyle(el);
     const rgba = (c.backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
     const blur = (c.backdropFilter || (c as any).webkitBackdropFilter || '').match(/blur\(([\d.]+)px\)/);
-    return { bg: c.backgroundColor, alpha: rgba.length === 4 ? rgba[3]! : 1, rgb: rgba.slice(0, 3), blur: blur ? Number(blur[1]) : null, radius: parseFloat(c.borderTopLeftRadius) };
+    return { bg: c.backgroundColor, alpha: rgba.length === 4 ? rgba[3]! : 1, rgb: rgba.slice(0, 3), backdrop: c.backdropFilter || (c as any).webkitBackdropFilter || 'none', blur: blur ? Number(blur[1]) : null, radius: parseFloat(c.borderTopLeftRadius) };
   });
 
-test('[020:AC-12.1] TC-084 every chat frame is dark, 65 – 75 % opaque with a 2 – 6 px blur and corners ≥ 16 px; tabs, bubbles, input and buttons inside follow REQ-13', async ({ browser }) => {
+test('[020:AC-12.1] TC-084 every chat frame is dark, 65 – 75 % opaque, pre-tinted with no backdrop blur (V26-99) and corners ≥ 16 px; tabs, bubbles, input and buttons inside follow REQ-13', async ({ browser }) => {
   test.setTimeout(300_000);
   for (const vp of [HD, PHONE]) {
     const { hvs: [a, b, c] } = await city(browser, ['Trần An', 'Lê Bích', 'Phạm Cường'], { viewport: vp });
@@ -49,12 +49,28 @@ test('[020:AC-12.1] TC-084 every chat frame is dark, 65 – 75 % opaque with a 2
       expect(f.alpha, `${name} opacity`).toBeGreaterThanOrEqual(0.65);
       expect(f.alpha, `${name} opacity`).toBeLessThanOrEqual(0.75);
       expect(Math.max(...f.rgb), `${name} near black`).toBeLessThan(60);
-      expect(f.blur, `${name} blur`).not.toBeNull();
-      expect(f.blur!, `${name} blur`).toBeGreaterThanOrEqual(2);
-      expect(f.blur!, `${name} blur`).toBeLessThanOrEqual(6);
+      expect(f.backdrop, `${name} backdrop-filter`).toBe('none');
       if (name !== 'menu') expect(f.radius, `${name} corners`).toBeGreaterThanOrEqual(16);
     }
-    // inside: not light water drops (REQ-13 dark look)
+    // inside (REQ-13): tabs, bubbles of others, input and buttons are not light water drops (no bright translucent white fill)
+    await a!.page.locator('button[data-chat-icon="chat"]').click();
+    await b!.page.locator('#city-tabpanel-chat').getByRole('textbox').fill('Chào An');
+    await b!.page.locator('#city-tabpanel-chat').getByRole('textbox').press('Enter');
+    await expect(a!.page.locator('#city-tabpanel-chat li.city-message')).toHaveCount(1, { timeout: 5000 });
+    const inner = await a!.page.locator('section.city-panel').evaluate((root) =>
+      Array.from(root.querySelectorAll<HTMLElement>('[role="tab"], .city-message__text, input, textarea, button')).filter((e) => e.getBoundingClientRect().width > 0).map((e) => {
+        const c = getComputedStyle(e);
+        return { cls: e.className, bg: c.backgroundColor, backdrop: c.backdropFilter || 'none' };
+      }),
+    );
+    console.log('TC-084 inner', vp.width, JSON.stringify(inner));
+    for (const e of inner) {
+      expect(e.backdrop, `${e.cls} backdrop-filter`).toBe('none');
+      const v = (e.bg.match(/[\d.]+/g) ?? []).map(Number);
+      const drop = v.length === 4 && v[0]! > 230 && v[1]! > 230 && v[2]! > 230 && v[3]! >= 0.4 && v[3]! <= 0.75;
+      expect(drop, `${e.cls} looks like a light water drop (${e.bg})`).toBe(false);
+    }
+    await evidence(a!.page, 'TC-084', `${vp.width}-inside`);
     await chatTab(a!.page).count();
     for (const ctx of [a!, b!, c!]) await ctx.ctx.close();
   }

@@ -9,6 +9,8 @@ test('[020:AC-13.5] TC-100 own messages: right, small right-aligned time above, 
   await openCity(a!.page);
   await openCity(b!.page);
   await sayChannel(a!.page, 'Tin kênh của tôi');
+  // rate limit 1 message/s per HV (channel + private): the private message must not follow the channel one within 1 s
+  await a!.page.waitForTimeout(1150);
   await startChat(a!, b!);
   await chatInput(a!.page, 'Lê Bích').fill('Tin riêng của tôi');
   await chatInput(a!.page, 'Lê Bích').press('Enter');

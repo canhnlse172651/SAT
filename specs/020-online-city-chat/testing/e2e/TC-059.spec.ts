@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { city, closeOpened, goOffline, openCity } from './helpers';
+import { call, city, closeOpened, openCity } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -13,7 +13,10 @@ test('[020:AC-9.2] TC-059 while the connection is lost the page tries /api/city/
     if (r.url().includes('/api/city/stream')) tries.push(Date.now());
   });
   a!.page.on('load', () => loads++);
-  await goOffline(a!);
+  // V26-99 (AC-9.8): a browser that reports offline makes no attempts until it is online again, so the connection is
+  // lost the other way — the stream fails at the network level (route abort) and the open one is dropped by the server
+  await a!.page.route('**/api/city/stream*', (r) => r.abort());
+  await call(a!.page, 'POST', '/api/dev/city/drop');
   const t0 = Date.now();
   await a!.page.waitForTimeout(20_000);
   const rel = tries.filter((t) => t >= t0).map((t) => t - t0);
@@ -24,5 +27,5 @@ test('[020:AC-9.2] TC-059 while the connection is lost the page tries /api/city/
   expect(rel.length).toBeGreaterThanOrEqual(4);
   expect(gap, 'largest gap between attempts').toBeLessThanOrEqual(5000);
   expect(loads).toBe(0);
-  await a!.ctx.setOffline(false);
+  await a!.page.unroute('**/api/city/stream*');
 });

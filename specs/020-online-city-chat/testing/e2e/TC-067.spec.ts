@@ -20,6 +20,8 @@ test('[020:AC-10.4] TC-067 no GV screen (sidebar items, T11, T15) nor S09 / S12 
   };
   // every sidebar item of the GV
   await g.page.goto('/gv');
+  // the shell is a lazy route: wait for the sidebar before reading its links
+  await g.page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link').first().waitFor();
   const links = await g.page.locator('nav a[href^="/gv"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('href')!))]);
   console.log('TC-067 sidebar', links.join(' '));
   expect(links.length).toBeGreaterThan(5);

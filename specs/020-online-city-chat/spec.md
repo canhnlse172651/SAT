@@ -2,13 +2,13 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: implementing
+status: clarified
 branch: feat/020-online-city-chat
 created: 2026-11-05
-updated: 2026-12-05
-approved_by: canh
-approved_at: 2026-12-05
-reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
+updated: 2026-12-08
+approved_by:
+approved_at:
+reopened_reason: V26-104: AC-12.5 viền tối mảnh như nút bản đồ 019 (QA TC-094)
 ---
 
 # Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
@@ -32,6 +32,13 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Cập nhật 2026-12-09 (V26-104 — viền của phần tử giọt nước, QA TC-094):** AC-12.5 đòi "viền sáng mảnh" nhưng cũng
+> đòi "cùng kiểu với bốn nút bản đồ của 019", mà nút bản đồ 019 (đã được QA 019 chấp nhận) có **viền tối mảnh** cùng một
+> vệt sáng mảnh phía trong mép trên — và viền tối là cách đạt viền ≥ 3:1 trên nền thử toàn trắng của AC-12.2. AC-12.5 sửa
+> tại chỗ theo mã và 019: nút tròn chat (cùng huy hiệu) và nút "Trò chuyện" nổi có viền tối mảnh cùng màu viền nút bản
+> đồ 019 và một vệt sáng mảnh phía trong mép trên; bong bóng lời nói giữ viền sáng mảnh (đúng mã hiện tại). Nền, độ đục
+> tổng ≤ 70 %, không nhòe, tương phản (AC-12.2) và chế độ đục ≥ 95 % (AC-12.3) không đổi. Sửa §1, AC-12.5, §7, §11, §12.
 
 > **Cập nhật 2026-12-05 (V26-99 — hiệu năng khu Giải trí, theo chủ dự án, cùng lần sửa 017 – 024; mã đi trước, spec ghi
 > lại):** (1) **Không nhòe trên canvas 3D đang chạy:** bảng chat, menu "Tùy chọn", danh sách "Người chơi online", thẻ
@@ -390,13 +397,13 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-12: Chat look — Khung chat tối và phần tử giọt nước (S26)
 
-<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3, AC-12.6: P2) · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-12.6 (bản 2D) bỏ · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-12.1 thêm vệt sáng, không còn nút thu gọn trong danh sách khung; AC-12.2 quy tắc tương phản trong trường hợp xấu nhất thay nền riêng ≥ 85 %; AC-12.3 cả phần tử giọt nước và chế độ tăng tương phản; thêm AC-12.5 mọi phần tử của chat là giọt nước trong suốt · Sửa 2026-11-06 (V26-51): tên REQ; AC-12.1 khung tối như khói độ đục 80 – 90 % thay giọt nước 20 – 50 %; AC-12.2 độ đục tổng ≤ 70 % chỉ còn cho phần tử giọt nước; AC-12.5 phần tử giọt nước chỉ còn là các phần tử nằm thẳng trên bản đồ (cùng kiểu với 019 REQ-16); thêm AC-12.6 bản 2D cùng bảng tối, đục · Sửa 2026-11-06 (V26-52): AC-12.1 độ đục 65 – 75 % thay 80 – 90 %, nhòe nhẹ (bán kính 2 – 6 px) để nhà, đường phố, tên lơ lửng, nhân vật phía sau vẫn nhận ra được, menu "Tùy chọn" cùng nền với bảng chat · Sửa 2026-12-05 (V26-99): AC-12.1, AC-12.5 không làm nhòe phần bản đồ phía sau — nền pha sẵn, cùng độ đục và quy tắc tương phản -->
+<!-- Story: US-2, US-3 · Priority: P1 (AC-12.3, AC-12.6: P2) · Screens: S26 · Sửa 2026-12-04 (V26-96): AC-12.6 (bản 2D) bỏ · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-12.1 thêm vệt sáng, không còn nút thu gọn trong danh sách khung; AC-12.2 quy tắc tương phản trong trường hợp xấu nhất thay nền riêng ≥ 85 %; AC-12.3 cả phần tử giọt nước và chế độ tăng tương phản; thêm AC-12.5 mọi phần tử của chat là giọt nước trong suốt · Sửa 2026-11-06 (V26-51): tên REQ; AC-12.1 khung tối như khói độ đục 80 – 90 % thay giọt nước 20 – 50 %; AC-12.2 độ đục tổng ≤ 70 % chỉ còn cho phần tử giọt nước; AC-12.5 phần tử giọt nước chỉ còn là các phần tử nằm thẳng trên bản đồ (cùng kiểu với 019 REQ-16); thêm AC-12.6 bản 2D cùng bảng tối, đục · Sửa 2026-11-06 (V26-52): AC-12.1 độ đục 65 – 75 % thay 80 – 90 %, nhòe nhẹ (bán kính 2 – 6 px) để nhà, đường phố, tên lơ lửng, nhân vật phía sau vẫn nhận ra được, menu "Tùy chọn" cùng nền với bảng chat · Sửa 2026-12-05 (V26-99): AC-12.1, AC-12.5 không làm nhòe phần bản đồ phía sau — nền pha sẵn, cùng độ đục và quy tắc tương phản · Sửa 2026-12-09 (V26-104): AC-12.5 viền tối mảnh + vệt sáng trong như nút bản đồ 019 (bong bóng lời nói giữ viền sáng mảnh) -->
 
 - AC-12.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL hiển thị các khung chat của §7 "Khung chat tối và phần tử giọt nước" — bảng chat (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") cùng menu "Tùy chọn" của nó, danh sách "Người chơi online", thẻ người chơi, hộp "{Tên} muốn trò chuyện với bạn." và dòng "Đang chờ {Tên} đồng ý…" — theo kiểu khung tối như khói của hình mẫu: nền riêng pha sẵn màu tối gần đen có độ đục 65 – 75 % (menu "Tùy chọn", nằm trên bảng chat, dùng cùng nền đó), không làm nhòe phần bản đồ phía sau (V26-99) để nhà, đường phố, tên lơ lửng và nhân vật chibi phía sau vẫn nhận ra được qua khung, góc bo tròn bán kính ≥ 16 px, còn thanh thẻ, bong bóng tin nhắn, ô nhập và các nút bên trong khung theo REQ-13 chứ không theo kiểu giọt nước (sửa 2026-11-06, V26-52: 65 – 75 %; sửa 2026-12-05, V26-99: bỏ lớp nhòe 2 – 6 px — nền pha sẵn trên canvas 3D đang chạy, cùng độ đục).
 - AC-12.2: THE SYSTEM SHALL giữ tương phản của mọi chữ trên các khung chat của AC-12.1 (kể cả chữ trong thanh thẻ, bong bóng tin nhắn, ô nhập, menu "Tùy chọn" và chữ cái của ảnh đại diện) và trên các phần tử giọt nước của AC-12.5 ≥ 4,5:1, và của mọi biểu tượng, viền ô nhập và viền nút ở đó ≥ 3:1, so với màu thực tế ngay sau chúng trong trường hợp xấu nhất — khi phần bản đồ phía sau là toàn màu đen hoặc toàn màu trắng —, trong đó các phần tử giọt nước của AC-12.5 không được đặt trên nền nào làm độ đục tổng vượt 70 % (§7) còn các khung chat của AC-12.1 theo độ đục của AC-12.1.
 - AC-12.3: WHILE thiết bị yêu cầu giảm độ trong suốt, yêu cầu tăng tương phản hoặc đang bật chế độ tương phản cao (màu do hệ điều hành quy định) THE SYSTEM SHALL hiển thị các khung chat của AC-12.1 và mọi phần tử giọt nước của AC-12.5 với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
 - AC-12.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một khung chat của AC-12.1 THE SYSTEM SHALL coi đó là thao tác trên khung — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào ở phía sau và không kéo bản đồ.
-- AC-12.5: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ theo kiểu giọt nước sáng trong suốt — nền sáng bán trong suốt pha sẵn, không làm nhòe phần bản đồ phía sau (V26-99), để bản đồ vẫn nhìn thấy được qua nó, độ đục tổng ≤ 70 % ở mọi điểm (§7), viền sáng mảnh và một vệt sáng, cùng kiểu với bốn nút bản đồ và menu "Chỉ đường" của 019 (019 REQ-16) — đúng các phần tử chat nằm thẳng trên bản đồ, ngoài mọi khung chat của AC-12.1: nút tròn "Kênh chung" và nút tròn "Trò chuyện với {Tên}" cùng huy hiệu của chúng, nút "Trò chuyện" nổi cạnh tên lơ lửng (AC-6.1) và bong bóng lời nói trên đầu nhân vật (AC-7.3) (sửa 2026-12-05, V26-99: không làm nhòe — trước đó nền làm nhòe bản đồ phía sau).
+- AC-12.5: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ theo kiểu giọt nước sáng trong suốt — nền sáng bán trong suốt pha sẵn, không làm nhòe phần bản đồ phía sau (V26-99), để bản đồ vẫn nhìn thấy được qua nó, độ đục tổng ≤ 70 % ở mọi điểm (§7), viền tối mảnh (cùng màu viền nút bản đồ của 019) và một vệt sáng mảnh phía trong mép trên, cùng kiểu với bốn nút bản đồ của 019 (019 REQ-16) — đúng các phần tử chat nằm thẳng trên bản đồ, ngoài mọi khung chat của AC-12.1: nút tròn "Kênh chung" và nút tròn "Trò chuyện với {Tên}" cùng huy hiệu của chúng (huy hiệu nằm trong nút), nút "Trò chuyện" nổi cạnh tên lơ lửng (AC-6.1) và bong bóng lời nói trên đầu nhân vật (AC-7.3), riêng bong bóng lời nói có viền sáng mảnh thay cho viền tối (sửa 2026-12-05, V26-99: không làm nhòe — trước đó nền làm nhòe bản đồ phía sau; sửa 2026-12-09, V26-104: viền tối mảnh + vệt sáng trong như nút bản đồ 019 — giải mâu thuẫn với AC-12.2 / 019 AC-16.2, QA TC-094; trước: viền sáng mảnh).
 - AC-12.6: THE SYSTEM SHALL chỉ hiển thị bảng chat, các khung chat của AC-12.1 và hai nút tròn chat trên bản đồ 3D của S26 — không có bản 2D đục của chúng; màn hình lỗi khi 3D không chạy được không có phần nào của chat (AC-1.10) (bỏ 2026-12-04, V26-96 — trước đó: trên bản 2D của S26 bảng chat và các khung chat cùng bố cục, cùng màu tối nhưng nền đục ≥ 95 %, không nhòe, nút tròn chat nền đục như các nút khác của bản 2D).
 
 ### REQ-13: Chat panel layout — Bố cục bảng chat theo hình mẫu: thẻ, ảnh đại diện, bong bóng xanh (S26)
@@ -469,8 +476,10 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
     nước. Trước V26-51 các khung này là giọt nước 20 – 50 % và mọi thứ bên trong là giọt nước ≤ 70 %;
   - **phần tử giọt nước** (AC-12.5; V26-49, thu hẹp ở V26-51): **chỉ các phần tử chat nằm thẳng trên bản đồ** — hai nút
     tròn chat và huy hiệu của chúng, nút "Trò chuyện" nổi cạnh tên lơ lửng, bong bóng lời nói trên đầu nhân vật — mỗi
-    phần tử là một giọt nước sáng riêng: nền sáng bán trong suốt pha sẵn (không làm nhòe bản đồ từ V26-99), viền sáng
-    mảnh, một vệt sáng. Đây là **kiểu
+    phần tử là một giọt nước sáng riêng: nền sáng bán trong suốt pha sẵn (không làm nhòe bản đồ từ V26-99), viền tối
+    mảnh cùng màu viền nút bản đồ của 019 (bong bóng lời nói: viền sáng mảnh), một vệt sáng mảnh phía trong mép trên
+    (V26-104; trước: viền sáng mảnh cho mọi phần tử — mâu thuẫn với "cùng kiểu với 019" và với viền ≥ 3:1 của AC-12.2
+    trên nền toàn trắng). Đây là **kiểu
     giọt nước dùng chung với 019** (bốn nút bản đồ và menu "Chỉ đường" — 019 REQ-16, 019 §7): cùng độ đục tổng ≤ 70 %,
     cùng quy tắc tương phản, cùng chế độ đục ≥ 95 %. Khung tối của V26-51 là kiểu riêng của chat 020, không thuộc kiểu
     dùng chung đó.
@@ -841,6 +850,11 @@ Giả định và lưu ý cho kế hoạch:
 
 ## 11. Open Questions
 
+Không có câu hỏi mở chặn việc duyệt lại V26-104 (2026-12-09). **Điểm người duyệt cần xác nhận:** (1) bong bóng lời nói
+giữ viền sáng mảnh như mã hiện tại (không đổi sang viền tối) — nếu muốn mọi phần tử giọt nước có viền tối thì bong bóng
+cần sửa mã; (2) 019 AC-16.1 và 019 §7 "Kiểu giọt nước trong suốt" vẫn ghi "viền sáng mảnh" cho bốn nút bản đồ trong khi
+mã vẽ viền tối — cần một thay đổi spec 019 (ngoài phạm vi lần sửa này).
+
 Không có câu hỏi mở chặn việc duyệt lại V26-99 (2026-12-05 — các giả định ở §12 Session 2026-12-05: ngân sách áp dụng
 cho S26 có 20 HV khác, khoảng chờ thử lại 1 / 2 / 3 giây ± 30 %, trang ẩn không tự thử lại, giới hạn 5 lần đi / giây; các
 khoảng cách ngân sách đã biết ghi ở đó). Không có câu hỏi mở chặn việc duyệt lại (2026-12-04, V26-96 / V26-97 — các giả định ở §12 Session 2026-12-04: giới hạn
@@ -1079,3 +1093,14 @@ chuẩn); ADR-0014 (vòng đời cảnh Giải trí). Chạy không hỏi (orche
 - Q: Số đo hiện tại (bộ đo hiệu năng, máy i5-9400 + UHD 630, điện thoại chỉ giả lập CPU / mạng — chưa có máy thật)? → A: Đạt: khung hình S26 `mid` 58,5 / p5 59,5, `low` 52,1 / p5 29,9 (`docs/perf/runs/2026-12-05-1443-mid`, `…-1451-low`); 20 HV khác trên `mid` 59,9 / 59,9 khung hình/giây, 0,62 KB/giây (`docs/perf/runs/2026-12-05-1242-mid`); quay lại S26 0,22 – 0,26 giây (`mid`), 0,33 – 0,46 giây (`low`); khôi phục ngữ cảnh 3D đạt (`contextRecovered`). **Khoảng cách đã biết (giữ ngân sách làm mục tiêu, không hạ):** mở S26 lần đầu 4,3 giây `mid` (ngân sách 3 giây), 9,1 giây `low` (5 giây — tải lần đầu trên 4G chậm); tác vụ dài dài nhất 0,25 giây `mid` (200 ms), 0,44 giây `low` (300 ms); khung > 100 ms: 3 (`mid`, ngân sách 0), 6 (`low`, ngân sách ≤ 1 trong ~25 giây đo); bộ nhớ tăng 4,6 MB sau 3 vòng (`mid`, ngân sách 2 MB); 100 HV và bảng "Kênh chung" mở trong lúc đo khung hình chưa được đo (TC-077 thủ công) (source: assumption — product-analyst, V26-99 — số của `summary.md` các lần đo nêu trên)
 - Q: Móc QA `[data-city]` còn dùng được? → A: Có, nhưng từ V26-99 chỉ khi trình duyệt được điều khiển tự động (`navigator.webdriver`, Playwright luôn có) hoặc với `?qa=1`; trên bản thật không tính — QA không đổi cách đọc (source: stakeholder V26-99 — «QA hooks (`data-village`, `data-city` …) are computed only under automation (`navigator.webdriver`) or `?qa=1`»)
 - Q: Không đánh số lại? → A: Không AC nào bị bỏ; AC-1.10, AC-2.5, AC-12.1, AC-12.5, NFR-3 sửa tại chỗ (ghi "sửa 2026-12-05, V26-99"); AC-1.12, AC-2.6, AC-9.7 – AC-9.10, NFR-10 thêm ở cuối REQ / §6 (source: assumption — product-analyst, V26-99 — theo quy tắc của orchestrator)
+
+### Session 2026-12-09 (V26-104)
+
+QA 020 (runs 2026-12-08-1227, 2026-12-08-1659-replay): TC-094 Fail ở mọi lần chạy — viền nút tròn chat và nút "Trò chuyện"
+nổi là `1px rgb(23, 32, 48)` (tối, giống hệt nút "Phóng to" của 019) kèm một đường sáng bên trong, còn AC-12.5 / TC-094
+đòi "viền sáng mảnh"; các điều kiện khác đạt. Chạy không hỏi (orchestrator, headless) — chủ dự án xác nhận khi duyệt lại.
+
+- Q: AC-12.5 đòi "viền sáng mảnh" nhưng cũng đòi "cùng kiểu với bốn nút bản đồ của 019" (019 AC-16.2, AC-12.2) — bên nào đúng? → A: Nút bản đồ 019 và mã là chuẩn (cùng một kiểu trên toàn bản đồ): nút tròn "Kênh chung", nút tròn "Trò chuyện với {Tên}" (huy hiệu nằm trong nút) và nút "Trò chuyện" nổi có **viền tối mảnh cùng màu viền nút bản đồ của 019 và một vệt sáng mảnh phía trong mép trên**; viền tối cũng là cách đạt viền ≥ 3:1 trên nền thử toàn trắng của AC-12.2 (AC-12.5, §7 sửa; TC-094 sửa) (source: assumption — product-analyst, V26-104 — theo orchestrator; mã `city.css` `.city-layer :is(.city-round, .city-tag__chat, .city-bubble)` `border: 1px solid var(--glass-edge)` (#172030) + `inset 0 1px 0 var(--glass-rim)`, như `village.css` `.village-zoom__btn`; chủ dự án phải xác nhận khi duyệt lại)
+- Q: Bong bóng lời nói trên đầu nhân vật cũng viền tối? → A: Không — giữ **viền sáng mảnh** như mã hiện tại (`.city-layer .city-bubble { border-color: var(--glass-rim) }`, QA đo `rgba(255, 255, 255, 0.75)` và đã đạt); bong bóng không phải nút nên không thuộc quy tắc viền ≥ 3:1 của AC-12.2; vẫn có vệt sáng, cùng nền, độ đục, không nhòe (source: assumption — product-analyst, V26-104 — giữ mã, tránh mở lại việc cài đặt; chủ dự án phải xác nhận khi duyệt lại)
+- Q: Có đổi spec 019? → A: Không trong lần này (chỉ 020) — nhưng 019 AC-16.1 và 019 §7 "Kiểu giọt nước trong suốt" vẫn ghi "viền sáng mảnh" cho bốn nút bản đồ, cùng mâu thuẫn với mã; cần sửa ở lần thay đổi spec 019 tới (§11) (source: assumption — product-analyst, V26-104)
+- Q: Không đánh số lại? → A: Không — AC-12.5 sửa tại chỗ (ghi "sửa 2026-12-09, V26-104"); không AC nào thêm hay bỏ (source: assumption — product-analyst, V26-104)

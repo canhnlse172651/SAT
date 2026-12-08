@@ -67,7 +67,8 @@ test('[020:AC-11.1] TC-071 everything works from the keyboard with a visible foc
   await tabTo(a!.page, chatB);
   await a!.page.keyboard.press('Enter');
   await expect(inviteBox(b!.page)).toBeVisible();
-  await b!.page.keyboard.press('Enter'); // focus is on "Đồng ý"
+  await expect(inviteBox(b!.page).getByRole('button', { name: 'Đồng ý' })).toBeFocused(); // AC-11.2: focus moves to "Đồng ý"
+  await b!.page.keyboard.press('Enter');
   await expect.poll(async () => (await state(a!.page)).chat?.with).toBe(b!.id);
   // 3. tabs with arrows
   await expect(chatTab(a!.page)).toHaveAttribute('aria-selected', 'true');

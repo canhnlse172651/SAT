@@ -3,7 +3,7 @@ import { FULL, HD, PHONE, channelIcon, city, closeOpened, evidence, openCity, pa
 
 test.afterEach(closeOpened);
 
-test('[020:AC-4.2] TC-019 S26 always opens with no chat panel, "Kênh chung" only a round button (old localStorage value, all widths, after a round trip, 2D)', async ({ browser }) => {
+test('[020:AC-4.2] TC-019 S26 always opens with no chat panel, "Kênh chung" only a round button (old localStorage value, all widths, after a round trip; 3D only, V26-96)', async ({ browser }) => {
   test.setTimeout(240_000);
   const { hvs: [a] } = await city(browser, ['']);
   const check = async (page: import('@playwright/test').Page, tag: string) => {
@@ -44,9 +44,4 @@ test('[020:AC-4.2] TC-019 S26 always opens with no chat panel, "Kênh chung" onl
     }
     await o.ctx.close();
   }
-  // 4. 2D
-  const d = await sameHv(browser, a!, { noWebGL: true });
-  await old(d.page);
-  await openCity(d.page);
-  await check(d.page, '4');
 });

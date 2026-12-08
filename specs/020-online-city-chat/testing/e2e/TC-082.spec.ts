@@ -10,7 +10,14 @@ test('[020:NFR-8] TC-082 axe: 0 AA violations on the chat elements; contrast ove
   for (const hv of [a!, b!, c!]) await openCity(hv.page);
   await sayChannel(b!.page, 'Tin của Bích');
   const found: string[] = [];
-  const run = async (what: string, sel?: string) => found.push(...(await axe(a!.page, sel)).map((v) => `${what}: ${v}`));
+  const run = async (what: string, sel?: string) => {
+    // the state a user reads: wait for the opening animations (e.g. the invitation box's "overlay-rise") to finish —
+    // axe measured mid-animation reports a contrast failure on the half-faded "Đồng ý"
+    await a!.page.evaluate(() =>
+      Promise.all(document.getAnimations().filter((x) => x.effect?.getTiming().iterations !== Infinity).map((x) => x.finished.catch(() => undefined))),
+    );
+    found.push(...(await axe(a!.page, sel)).map((v) => `${what}: ${v}`));
+  };
   await run('S26 with the round buttons', '.city-layer');
   // invitation box
   await inviteFromList(c!.page, a!.id);

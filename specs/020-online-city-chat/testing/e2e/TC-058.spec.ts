@@ -14,7 +14,8 @@ test('[020:AC-9.1] TC-058 a lost connection shows "Mất kết nối. Đang kế
   const t = await within(async () => a!.page.getByText('Mất kết nối. Đang kết nối lại…').isVisible(), 6000, 50);
   expect(t).toBeLessThanOrEqual(3000);
   await expect(onlineButton(a!.page)).toHaveCount(0);
-  expect((await state(a!.page)).players).toEqual([]);
+  // [data-city] is written every 200 ms (test-cases.md "Đã xây": wait up to 600 ms before reading)
+  await expect.poll(async () => (await state(a!.page)).players, { timeout: 1000 }).toEqual([]);
   await expect(a!.page.locator('.city-tag')).toHaveCount(0);
   await expect(channelInput(a!.page)).toHaveValue('đang gõ dở');
   await expect(sendButton(a!.page)).toBeDisabled();

@@ -247,9 +247,8 @@ export async function inviteFromList(a: Page, bId: string) {
 export const inviteBox = (page: Page) => page.getByRole('alertdialog');
 /** A invites B through the list and B accepts: a private chat between them. */
 export async function startChat(a: Hv, b: Hv) {
-  // 3D needs the two near each other; 2D invites from the list without it (AC-11.4)
-  if ((await a.page.locator('.city-layer').getAttribute('data-mode')) === '3d')
-    await expect.poll(async () => (await player(a.page, b.id))?.near, { timeout: 10_000 }).toBe(true);
+  // V26-96: 3D only — an invitation needs the two near each other
+  await expect.poll(async () => (await player(a.page, b.id))?.near, { timeout: 10_000 }).toBe(true);
   await inviteFromList(a.page, b.id);
   await expect(inviteBox(b.page)).toBeVisible({ timeout: 5000 });
   await inviteBox(b.page).getByRole('button', { name: 'Đồng ý' }).click();
@@ -268,7 +267,8 @@ export async function rawClient(page: Page, q: Record<string, string> = {}): Pro
   return page.evaluate(async (query) => {
     const w = window as any;
     w.__ev = [];
-    const p = new URLSearchParams({ tab: `qa-${Math.random().toString(36).slice(2)}`, mode: '3d', ...query });
+    // V26-96: the stream has no `mode` parameter any more (an unknown field is refused)
+    const p = new URLSearchParams({ tab: `qa-${Math.random().toString(36).slice(2)}`, ...query });
     const es = new EventSource(`/api/city/stream?${p}`);
     w.__es = es;
     const types = ['hello', 'tick', 'join', 'leave', 'move', 'busy', 'channel', 'purged', 'invite', 'inviteClosed', 'chatOpen', 'chatMessage', 'chatClosed', 'replaced'];
@@ -398,13 +398,26 @@ export async function senders(browser: Browser, gvPage: Page, n: number, prefix 
   }
   return out;
 }
-/** Posts `texts` round-robin over `from` (one message per sender per 1,1 s — the 1 msg/s limit); asserts 2xx. */
+/**
+ * Posts `texts` round-robin over `from` (one message per sender per 1,1 s — the 1 msg/s limit); asserts 2xx. The posts of
+ * a round go one after the other (not in parallel), so the server receives them in the order of `texts`.
+ */
+const lastPost = new Map<string, number>();
 export async function postAll(from: Sender[], texts: string[]) {
   for (let i = 0; i < texts.length; i += from.length) {
     const round = texts.slice(i, i + from.length);
-    await Promise.all(round.map((t, k) => api(from[k]!.hv.page, 'POST', '/api/city/channel', { cid: from[k]!.cid, text: t })));
-    await new Promise((r) => setTimeout(r, 1150));
+    for (let k = 0; k < round.length; k++) {
+      // each sender waits ≥ 1,2 s after its own previous post (a slow earlier post in a round must not shorten the gap)
+      const prev = lastPost.get(from[k]!.cid) ?? 0;
+      const wait = prev + 1200 - Date.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      await api(from[k]!.hv.page, 'POST', '/api/city/channel', { cid: from[k]!.cid, text: round[k] });
+      lastPost.set(from[k]!.cid, Date.now());
+    }
   }
+  // as before: return only once every sender may post again
+  const until = Math.max(0, ...from.map((s) => (lastPost.get(s.cid) ?? 0) + 1200 - Date.now()));
+  if (until > 0) await new Promise((r) => setTimeout(r, until));
 }
 /** The text a sighted user sees in an element (skips `.sr-only`). */
 export async function seen(loc: Locator): Promise<string> {

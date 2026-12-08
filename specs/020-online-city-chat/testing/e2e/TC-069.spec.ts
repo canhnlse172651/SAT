@@ -4,7 +4,7 @@ import { ObjectId } from 'mongodb';
 
 test.afterEach(closeOpened);
 
-test('[020:AC-10.6] TC-069 the GV deleting B disconnects B within 10 s, removes B\'s messages from every channel at once, drops B from A\'s block list and purges B\'s messages, blocks and rules acknowledgement', async ({ browser }) => {
+test('[020:AC-10.6] TC-069 the GV deleting B disconnects B within 2 s (AC-1.9), removes B\'s messages from every channel at once, drops B from A\'s block list and purges B\'s messages, blocks and rules acknowledgement', async ({ browser }) => {
   test.setTimeout(180_000);
   const { g, hvs: [a, b, c] } = await city(browser, ['Trần An', 'Lê Bích', 'Phạm Cường']);
   await openCity(b!.page);
@@ -17,8 +17,9 @@ test('[020:AC-10.6] TC-069 the GV deleting B disconnects B within 10 s, removes 
   await openCity(a!.page);
   // 1. the GV deletes B (T11 action)
   await api(g.page, 'DELETE', `/api/students/${b!.id}`);
-  const gone = await within(async () => !(await player(c!.page, b!.id)), 15_000, 100);
-  expect(gone).toBeLessThanOrEqual(10_000);
+  const gone = await within(async () => !(await player(c!.page, b!.id)), 15_000, 25);
+  console.log('TC-069 gone ms', gone);
+  expect(gone).toBeLessThanOrEqual(2000);
   await expect.poll(() => channelTexts(c!.page), { timeout: 2000 }).toEqual([]);
   await evidence(c!.page, 'TC-069', 1);
   await openChannel(a!.page);

@@ -234,3 +234,48 @@
 - Blockers / questions: none blocking. AC-2.5 / §8 mention "019 AC-11.6 cũ" (still mode) — if spec 019 renumbers or keeps
   AC-11.6 with new wording, align the reference.
 - Verify with: node .sdd/scripts/sdd.mjs check 020
+
+## Handoff 2026-12-08 — QA run 2026-12-08-1227 (/test-module 020)
+
+- Status: 020 `implementing` (QA verdict FAIL)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session (QA only — no app code, spec, tasks or expectations touched): full run of 117 test cases on the
+  2026-12-08 build, hermetic server port 4220, Playwright scripts direct (10 batches). 108/112 Pass, 3 Fail, 1 Bị chặn,
+  5 Thủ công. Scripts updated in `testing/e2e/` (TC-006, TC-009 diagnostics, TC-055, TC-082, TC-083, TC-094, TC-106,
+  TC-107, TC-109, TC-112, TC-114, helper `postAll`); the incomplete run folder `testing/runs/2026-12-05-1005/` removed.
+  Report: [testing/runs/2026-12-08-1227/report.md](testing/runs/2026-12-08-1227/report.md).
+- Evidence: `node .sdd/scripts/sdd.mjs trace 020` → 105 AC ✅, Gaps: None; `npx tsc -p specs/tsconfig.json` → 0 errors in
+  `specs/020-online-city-chat/`.
+- Next: `/module 020` — sửa TC-083 (NFR-9: bảng > 430 px cao đúng min(720, mép dưới thanh trên → 16 px trên đáy) — hiện thiếu
+  12 px, `--city-panel-top` trong `apps/web/src/features/city/city.css`), TC-106 (AC-1.9: luồng thành phố trả 401 → đưa thẻ S26
+  về A01 với returnTo). Spec / test case (product-analyst, chủ sản phẩm): TC-094 / AC-12.5 "viền sáng mảnh" vs viền tối của nút
+  019 + AC-12.2; TC-106 bước 2 phải là "GV đặt lại mật khẩu của B (T11)" (HV không dùng được luồng quên mật khẩu). TC-114 bước 5:
+  kiểm thủ công trên thiết bị thật (CDP freeze không có tác dụng ở headless).
+- Blockers / questions: TC-094 needs an owner decision (edge colour). Side note: after an invitation box closes while the
+  "Người chơi online" list is open, focus returns outside the list (TC-055 note).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-083   (then TC-106)
+
+## Handoff 2026-12-08 — QA chạy lại 2026-12-08-1730-rerun (/test-module 020 TC-083 TC-106)
+
+- Status: 020 không đổi. Không sửa code, spec hay tasks.md; không đổi trạng thái module; không commit. Server hermetic riêng cổng 4230 (`LOG_LEVEL=info`), bản build sau các bản sửa (không build lại), script Playwright đã lưu (không MCP).
+- Done: **TC-083 Pass** (chiều cao bảng > 430 px đúng NFR-9 ± 1 px; mọi kỳ vọng khác đạt), **TC-106 Pass** (bước 2 theo test case mới — GV đặt lại mật khẩu của B qua T11 / `POST /api/students/:id/reset-password`; B biến mất trên máy A sau 313 / 60 ms; thẻ S26 của B về A01 ở cả hai bước). Script TC-106: bước 2 viết lại theo test case, bỏ phần thử luồng quên mật khẩu A03.
+  Tổng module: **110/112 E2E / API Pass, 1 Fail (TC-094 — test case / spec), 1 Bị chặn (TC-114), 5 Thủ công**. Trace: Gaps None. Báo cáo: [testing/runs/2026-12-08-1730-rerun/report.md](testing/runs/2026-12-08-1730-rerun/report.md).
+- Open: TC-094 (chủ sản phẩm chọn màu viền), TC-114 bước 5 (thiết bị thật).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-106
+
+## Handoff 2026-12-08 — QA chạy lại toàn bộ 2026-12-08-1659-replay (hồi quy, /test-module 020)
+
+- Status: 020 không đổi (`implementing`). Không sửa code, spec hay tasks.md; không commit. Server hermetic riêng cổng 4262, bản build sẵn có, script Playwright đã lưu (không MCP).
+- Done: **110/112 E2E / API Pass**, 1 Fail (TC-094 — đã biết, test case / spec: viền sáng hay tối), 1 Bị chặn (TC-114 bước 5 — đã biết), 5 Thủ công. Không hồi quy do các thay đổi bản đồ S26. Script TC-067 (chờ sidebar GV) và TC-100 (chờ 1,15 s, tránh 429 giới hạn 1 tin/giây) sửa theo thời gian, kỳ vọng giữ nguyên. Trace: 105/105 AC, Gaps None. Báo cáo: [testing/runs/2026-12-08-1659-replay/report.md](testing/runs/2026-12-08-1659-replay/report.md).
+- Open: TC-094 (chủ sản phẩm chọn màu viền → thay đổi spec / test case), TC-114 bước 5 (thiết bị thật).
+- Next: thay đổi spec cho AC-12.5 rồi `/test-module 020 TC-094`.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-094
+
+## Handoff 2026-12-09 — QA chạy lại TC-094 theo V26-104 (2026-12-09-0549-rerun)
+
+- Status: `clarified` (chờ duyệt lại V26-104) — không đổi trạng thái. Không sửa code, spec; không commit.
+- Done: `testing/e2e/TC-094.spec.ts` sửa theo kỳ vọng mới (viền tối mảnh = màu viền "Phóng to" của 019 cho nút tròn chat và nút "Trò chuyện"
+  nổi, viền sáng mảnh cho bong bóng, thêm kiểm vệt sáng `inset` mép trên; kiểm độ đục / không nhòe giữ nguyên); replay **Pass** ở 1280 × 720 và
+  390 × 844 ([results.json](testing/runs/2026-12-09-0549-rerun/results.json)). Module: 111/112 E2E / API Pass, 1 Bị chặn (TC-114), 5 Thủ công.
+  `sdd trace 020`: Gaps None.
+- Next: chủ dự án duyệt lại spec 020 (V26-104); TC-114 vẫn Bị chặn.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-094
