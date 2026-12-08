@@ -25,8 +25,8 @@ describe('sessionResponseSchema', () => {
 });
 
 describe('sessionFailureReasonSchema', () => {
-  it('knows missing, expired and locked only', () => {
-    expect(SESSION_FAILURE_REASONS).toEqual(['missing', 'expired', 'locked']);
+  it('knows missing, expired, locked and too_many_attempts (001 AC-15.3) only', () => {
+    expect(SESSION_FAILURE_REASONS).toEqual(['missing', 'expired', 'locked', 'too_many_attempts']);
     expect(sessionFailureReasonSchema.safeParse('other').success).toBe(false);
   });
 });

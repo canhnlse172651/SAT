@@ -150,7 +150,9 @@ describe('023 mission pool (§7, V26-89)', () => {
       expect(new Set(topics.slice(k * 9, k * 9 + 9)).size, `round ${k}`).toBe(9);
     for (let i = 1; i < topics.length; i++) expect(topics[i]).not.toBe(topics[i - 1]);
     // and the order differs from round to round
-    const rounds = new Set(Array.from({ length: 200 }, (_, k) => topics.slice(k * 9, k * 9 + 9).join()));
+    const rounds = new Set(
+      Array.from({ length: 200 }, (_, k) => topics.slice(k * 9, k * 9 + 9).join()),
+    );
     expect(rounds.size).toBeGreaterThan(150);
   });
 

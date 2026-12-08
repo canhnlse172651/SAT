@@ -10,7 +10,9 @@ describe('city geometry / city API split', () => {
     const src = readFileSync(new URL('./city.ts', import.meta.url), 'utf8');
     expect(src).not.toMatch(/from 'zod'/);
     for (const f of ['./missions.ts', './temple.ts'])
-      expect(readFileSync(new URL(f, import.meta.url), 'utf8')).not.toMatch(/from '\.\/city-api\.js'/);
+      expect(readFileSync(new URL(f, import.meta.url), 'utf8')).not.toMatch(
+        /from '\.\/city-api\.js'/,
+      );
   });
 
   it('exports the city request schemas from city-api and the barrel', () => {

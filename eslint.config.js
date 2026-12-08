@@ -6,7 +6,17 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['**/dist', '**/coverage', '.sdd', '.claude', 'playwright-report', 'test-results']),
+  globalIgnores([
+    '**/dist',
+    '**/coverage',
+    '.sdd',
+    '.claude',
+    '.playwright-mcp',
+    // untracked local integration runs (not part of the project tree)
+    'combine-module-test',
+    'playwright-report',
+    'test-results',
+  ]),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],
     extends: [js.configs.recommended],
@@ -27,6 +37,23 @@ export default defineConfig([
   {
     files: ['apps/api/**/*.ts', 'scripts/**', 'tests/**', 'specs/*/testing/**', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // QA scripts (constitution II: written and owned by the QA agent, never edited by the implementer) read the app's
+    // QA hooks inside `page.evaluate`, where loosely typed window globals and inline `import()` types are the norm.
+    files: ['specs/*/testing/**/*.ts'],
+    // the lint gate checks they parse and import types correctly; their hygiene is the QA agent's (only it may edit them)
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/consistent-type-imports': ['error', { disallowTypeAnnotations: false }],
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
+      'no-useless-assignment': 'off',
+      'no-useless-escape': 'off',
+      'no-irregular-whitespace': 'off',
+      'prefer-const': 'off',
+    },
   },
   {
     // Static helpers loaded by the spec pages (specs/*/spec.html) run in the browser.

@@ -185,10 +185,13 @@ describe('017 game result outbox', () => {
 
 describe('019 tab "Giải trí"', () => {
   it('[019:AC-1.1] lists "Giải trí" right after "Tự học", linking to S26', async () => {
-    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: <p>Trang</p> }] }], {
-      route: '/hv',
-      session: { role: 'HV', displayName: 'Minh' },
-    });
+    renderRoutes(
+      [{ element: <StudentShell />, children: [{ path: '*', element: <p>Trang</p> }] }],
+      {
+        route: '/hv',
+        session: { role: 'HV', displayName: 'Minh' },
+      },
+    );
     const nav = await screen.findByRole('navigation', { name: 'Thanh tab' });
     const links = within(nav).getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual([
@@ -199,14 +202,20 @@ describe('019 tab "Giải trí"', () => {
       'Xếp hạng',
       'Tài khoản',
     ]);
-    expect(within(nav).getByRole('link', { name: 'Giải trí' })).toHaveAttribute('href', '/giai-tri');
+    expect(within(nav).getByRole('link', { name: 'Giải trí' })).toHaveAttribute(
+      'href',
+      '/giai-tri',
+    );
   });
 
   it('[019:AC-1.4] never shows "Giải trí" in the GV shell', async () => {
-    renderRoutes([{ element: <TeacherShell />, children: [{ path: '*', element: <p>Trang GV</p> }] }], {
-      route: '/gv',
-      session: { role: 'GV', displayName: 'Cô Lan' },
-    });
+    renderRoutes(
+      [{ element: <TeacherShell />, children: [{ path: '*', element: <p>Trang GV</p> }] }],
+      {
+        route: '/gv',
+        session: { role: 'GV', displayName: 'Cô Lan' },
+      },
+    );
     expect(await screen.findByText('Trang GV')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Giải trí' })).toBeNull();
     expect(screen.queryByText('Giải trí')).toBeNull();
@@ -242,15 +251,21 @@ describe('025 REQ-2: "Cài ứng dụng" button', () => {
   });
 
   const hv = (route = '/hv') =>
-    renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: <p>Trang HV</p> }] }], {
-      route,
-      session: { role: 'HV', displayName: 'Minh' },
-    });
+    renderRoutes(
+      [{ element: <StudentShell />, children: [{ path: '*', element: <p>Trang HV</p> }] }],
+      {
+        route,
+        session: { role: 'HV', displayName: 'Minh' },
+      },
+    );
   const gv = () =>
-    renderRoutes([{ element: <TeacherShell />, children: [{ path: '*', element: <p>Trang GV</p> }] }], {
-      route: '/gv',
-      session: { role: 'GV', displayName: 'Cô Lan' },
-    });
+    renderRoutes(
+      [{ element: <TeacherShell />, children: [{ path: '*', element: <p>Trang GV</p> }] }],
+      {
+        route: '/gv',
+        session: { role: 'GV', displayName: 'Cô Lan' },
+      },
+    );
 
   it('HV: sits in the header right before the cart when the browser offers installing (AC-2.2)', async () => {
     offerInstall();

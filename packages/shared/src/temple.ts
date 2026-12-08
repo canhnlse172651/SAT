@@ -1,8 +1,7 @@
 /**
- * Module 024 — Chùa (S32, T29): the plan of the temple's two areas ("Sân chùa", "Chánh điện") walkable through 022's room
- * grid, the prayer and offering rules, the offering transition on the 017 wallet, and the API / live contracts. Units are
+ * Module 024 — Chùa (S32, T29): the plan of the main hall ("Chánh điện") walkable through 022's room grid, the prayer and offering rules, the offering transition on the 017 wallet, and the API / live contracts. Units are
  * the city's (`city.ts`): a standing chibi is `METRE` tall; x to the right, z towards the camera; heading 0 = facing +z.
- * The two areas are separate boxes of one plan — the camera shows the one the HV is in (like 022's hotel).
+ * V26-101 (owner 2026-12-05): S32 opens straight inside the main hall — the courtyard ("Sân chùa") is gone.
  */
 import { z } from 'zod';
 import { clampVisible, visibleLength } from './city.js';
@@ -52,9 +51,7 @@ export const TEMPLE_MESSAGES = {
   notIn: 'Bạn chưa ở trong chùa.',
 } as const;
 
-/* ---------- the plan (§7 "Sân chùa", "Chánh điện") ---------- */
-
-export type TempleArea = 'court' | 'hall';
+/* ---------- the plan (§7 "Chánh điện"; V26-101: no courtyard any more) ---------- */
 
 const inset = (b: RoomBox, m: number): RoomBox => ({
   x0: b.x0 + m,
@@ -69,47 +66,24 @@ const around = (x: number, z: number, hx: number, hz = hx): RoomBox => ({
   z1: z + hz,
 });
 
-/** The courtyard: gate in the front wall (z = 7), the hall's facade along the back (z = −7). */
-export const TEMPLE_COURT: RoomBox = { x0: -9, x1: 9, z0: -7, z1: 7 };
-/** The main hall, drawn apart (x + 40): door in the front wall (z = 7), the Buddha at the back. */
+/**
+ * The main hall: door in the front wall (z = 7), the Buddha at the back. Its centre stays at x = 40 (where it stood beside
+ * the old courtyard) so the stored / relayed positions keep their meaning.
+ */
 export const HALL_X = 40;
 export const TEMPLE_HALL: RoomBox = { x0: HALL_X - 9, x1: HALL_X + 9, z0: -7, z1: 7 };
 
-const COURT_INNER = inset(TEMPLE_COURT, 0.2);
 const HALL_INNER = inset(TEMPLE_HALL, 0.2);
 
-/** Named places of both areas (the scene draws them where the plan says). */
+/** Named places of the hall (the scene draws them where the plan says). */
 export const TEMPLE_POINTS = {
-  /** Just inside the gate, facing the hall (AC-4.1). */
-  gate: { x: 0, z: 4.5, heading: Math.PI } as RoomSpot,
-  /** In front of the hall's steps, in the court (AC-4.3, AC-4.4: facing the gate when coming out). */
-  hallOut: { x: 0, z: -2.7, heading: Math.PI } as RoomSpot,
-  /** Just inside the hall's door, facing the Buddha. */
+  /** Just inside the hall's door, facing the Buddha: where S32 opens (V26-101). */
   hallIn: { x: HALL_X, z: 6.0, heading: Math.PI } as RoomSpot,
-  censer: { x: 0, z: 1.2 },
   buddha: { x: HALL_X, z: -5.6 },
   altar: { x: HALL_X, z: -4.0 },
   meritBox: { x: HALL_X, z: -3.05 },
 } as const;
 
-/** The hall's facade and steps seen from the court (blocker); the steps' front edge. */
-export const COURT_HALL: RoomBox = { x0: -6.4, x1: 6.4, z0: -7, z1: -3.3 };
-/**
- * V26-67 (§7 "Sân chùa" #4): bamboo groves on both sides of the court — two per side, each a clump of ≥ 8 culms within
- * radius `r` (the bell / drum towers and the pines are gone).
- */
-export const COURT_BAMBOO: readonly (RoomPoint & { r: number })[] = [
-  { x: -7.4, z: 4.0, r: 1.0 },
-  { x: 7.4, z: 4.0, r: 1.0 },
-  { x: -7.5, z: -1.2, r: 1.05 },
-  { x: 7.5, z: -1.2, r: 1.05 },
-];
-export const COURT_LANTERNS: readonly RoomPoint[] = [
-  { x: -2.7, z: 3.7 },
-  { x: 2.7, z: 3.7 },
-  { x: -2.7, z: -1.4 },
-  { x: 2.7, z: -1.4 },
-];
 /** The altar platform with the Buddha on the lotus (back of the hall). */
 export const HALL_ALTAR: RoomBox = { x0: HALL_X - 3.6, x1: HALL_X + 3.6, z0: -7, z1: -3.6 };
 export const HALL_MERIT_BOX: RoomBox = around(
@@ -126,22 +100,15 @@ export const HALL_COLUMNS: readonly RoomPoint[] = [
 ];
 
 export const TEMPLE_BLOCKERS: readonly RoomBox[] = [
-  COURT_HALL,
-  around(TEMPLE_POINTS.censer.x, TEMPLE_POINTS.censer.z, 0.75),
-  ...COURT_BAMBOO.map((g) => around(g.x, g.z, g.r)),
-  ...COURT_LANTERNS.map((l) => around(l.x, l.z, 0.24)),
   HALL_ALTAR,
   HALL_MERIT_BOX,
   ...HALL_COLUMNS.map((c) => around(c.x, c.z, 0.32)),
 ];
 
 export const TEMPLE_PLAN = {
-  box: { x0: TEMPLE_COURT.x0, x1: TEMPLE_HALL.x1, z0: -7, z1: 7 },
-  inner: { x0: COURT_INNER.x0, x1: HALL_INNER.x1, z0: COURT_INNER.z0, z1: COURT_INNER.z1 },
-  areas: [
-    { box: TEMPLE_COURT, inner: COURT_INNER },
-    { box: TEMPLE_HALL, inner: HALL_INNER },
-  ],
+  box: TEMPLE_HALL,
+  inner: HALL_INNER,
+  areas: [{ box: TEMPLE_HALL, inner: HALL_INNER }],
   blockers: TEMPLE_BLOCKERS,
 } as const;
 
@@ -163,16 +130,12 @@ export function cushionApproach(id: number): RoomPoint {
   return { x: c?.x ?? HALL_X, z: (c?.z ?? 0) + 0.66 };
 }
 
-/** The walkable floor of both areas; cushions are obstacles (AC-5.2 table "Chánh điện" — except while sitting). */
+/** The walkable floor of the hall; cushions are obstacles (AC-5.2 table "Chánh điện" — except while sitting). */
 export function templeGrid(extra: readonly RoomDisc[] = []): RoomGrid {
   return buildGrid(TEMPLE_PLAN, [
     ...CUSHIONS.map((c) => ({ x: c.x, z: c.z, r: CUSHION_R })),
     ...extra,
   ]);
-}
-
-export function templeAreaAt(p: RoomPoint): TempleArea {
-  return p.x > (TEMPLE_COURT.x1 + TEMPLE_HALL.x0) / 2 ? 'hall' : 'court';
 }
 
 /** The cushion under a point, or null. */
@@ -350,7 +313,6 @@ export const templeCidBodySchema = z.object({ cid: z.string().min(1).max(64) });
 const point = z.object({ x: z.number().finite(), z: z.number().finite() });
 export const templeMoveBodySchema = z.object({
   cid: z.string().min(1).max(64),
-  area: z.enum(['court', 'hall']),
   from: point,
   to: point,
 });
@@ -371,7 +333,6 @@ export interface TemplePlayer {
   id: string;
   name: string;
   figure: string | null;
-  area: TempleArea;
   /** Where the walk started and where it goes (devices walk it on their grid). */
   from: RoomPoint;
   to: RoomPoint;
@@ -383,7 +344,7 @@ export interface TemplePlayer {
 export type TempleEvent =
   | { type: 'hello'; cid: string; me: string; players: TemplePlayer[]; seats: (string | null)[] }
   | { type: 'join'; player: TemplePlayer }
-  | { type: 'move'; id: string; area: TempleArea; from: RoomPoint; to: RoomPoint }
+  | { type: 'move'; id: string; from: RoomPoint; to: RoomPoint }
   | { type: 'sit'; id: string; seat: number }
   | { type: 'stand'; id: string }
   | { type: 'bow'; id: string; times: 1 | 3 }

@@ -59,3 +59,46 @@ export async function importWithRetry<T>(
   }
   throw last;
 }
+
+/** True once this tab has reloaded because a chunk could not be fetched (the network is unreliable: skip prefetches). */
+export function reloadedForChunkThisSession(): boolean {
+  return reloadedThisSession();
+}
+
+/** True when the current page load is the reload `importWithRetry` started (marked at most 15 s before it began). */
+export function pageLoadedByChunkReload(): boolean {
+  try {
+    const mark = Number(sessionStorage.getItem(RELOAD_KEY));
+    if (!mark) return false;
+    const start = performance.timeOrigin;
+    return mark <= start + 1000 && start - mark <= 15_000;
+  } catch {
+    return false;
+  }
+}
+
+const shared = new Map<string, Promise<unknown>>();
+
+/**
+ * One `importWithRetry` per key for the whole page: the route's prefetch and the page that renders the scene share the
+ * same attempts (0 s, 0,5 s, 1,5 s — never extra requests of their own). A failed load is forgotten, so a later visit
+ * starts again.
+ */
+export function sharedImport<T>(
+  key: string,
+  load: () => Promise<T>,
+  options?: ImportRetryOptions,
+): Promise<T> {
+  const known = shared.get(key) as Promise<T> | undefined;
+  if (known) return known;
+  const p = importWithRetry(load, options);
+  shared.set(key, p);
+  p.catch(() => {
+    if (shared.get(key) === p) shared.delete(key);
+  });
+  return p;
+}
+
+export function resetSharedImportsForTest(): void {
+  shared.clear();
+}

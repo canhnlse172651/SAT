@@ -2199,17 +2199,7 @@ function rasterWalkGrid(): WalkGrid {
     if (b.kind === 'disc')
       fillDisc(b.x - b.r - R, b.x + b.r + R, b.z - b.r - R, b.z + b.r + R, b.x, b.z, b.r + R, 0);
     else if (b.kind === 'rect')
-      fillRect(
-        b.x0 - R,
-        b.x1 + R,
-        b.z0 - R,
-        b.z1 + R,
-        b.x0 - R,
-        b.x1 + R,
-        b.z0 - R,
-        b.z1 + R,
-        0,
-      );
+      fillRect(b.x0 - R, b.x1 + R, b.z0 - R, b.z1 + R, b.x0 - R, b.x1 + R, b.z0 - R, b.z1 + R, 0);
     else
       fillSeg(
         Math.min(b.ax, b.bx) - b.half - R,

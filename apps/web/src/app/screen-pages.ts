@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { useSessionStore } from '../features/session/session-store';
+import { reloadedForChunkThisSession, sharedImport } from '../lib/load-with-retry';
 import { prefetchOnce, type PrefetchOptions } from '../lib/prefetch';
 
 /**
@@ -8,19 +9,23 @@ import { prefetchOnce, type PrefetchOptions } from '../lib/prefetch';
  * so it no longer waits for the mount, and it does not take bandwidth from the page chunk the first paint needs.
  */
 const SCENES = {
-  S23: () => import('../features/game/runner-scene'),
-  S24: () => import('../features/store/booth-scene'),
-  S25: () => import('../features/quiz/studio-scene'),
-  S26: () => import('../features/village/city-scene'),
-  S31: () => import('../features/conversation/story-scene'),
-  S32: () => import('../features/temple/temple-scene'),
+  S23: ['runner-scene', () => import('../features/game/runner-scene')],
+  S24: ['booth-scene', () => import('../features/store/booth-scene')],
+  S25: ['studio-scene', () => import('../features/quiz/studio-scene')],
+  S26: ['city-scene', () => import('../features/village/city-scene')],
+  S31: ['story-scene', () => import('../features/conversation/story-scene')],
+  S32: ['temple-scene', () => import('../features/temple/temple-scene')],
 } as const;
 
 function withScene<T>(scene: keyof typeof SCENES, page: () => Promise<T>): () => Promise<T> {
   return async () => {
     const loaded = await page();
-    // only for an HV: a GV opening an HV address gets A05 and never needs 3D
-    if (useSessionStore.getState().user?.role === 'HV') SCENES[scene]().catch(() => undefined); // the page retries its own import (importWithRetry)
+    // only for an HV: a GV opening an HV address gets A05 and never needs 3D. The page awaits the same shared load (same
+    // attempts, no extra requests); after a chunk reload in this tab the network is unreliable, so only the page loads it.
+    if (useSessionStore.getState().user?.role === 'HV' && !reloadedForChunkThisSession()) {
+      const [key, load] = SCENES[scene];
+      sharedImport<unknown>(key, load).catch(() => undefined);
+    }
     return loaded;
   };
 }
@@ -87,4 +92,20 @@ export const SCREEN_PAGES: Record<string, () => Promise<ComponentType>> = {
 export function prefetchGiaiTri(options: Omit<PrefetchOptions, 'navigator'> = {}): void {
   const s26 = SCREEN_PAGES['S26'];
   if (s26) prefetchOnce('S26', s26, options);
+}
+
+/**
+ * Perf plan 5: the HV's chibi is walking to the door of a place on S26 — its screen (page chunk and, through the route
+ * loader above, its 3D scene) is fetched now, so it opens on arrival without waiting for the network. Same rules as
+ * `prefetchOnce` (once per page, never on a data-saver or 2g connection, failures ignored).
+ */
+export function prefetchScreen(
+  id: string,
+  options: {
+    pages?: Record<string, (() => Promise<unknown>) | undefined>;
+    navigator?: Navigator;
+  } = {},
+): void {
+  const load = (options.pages ?? SCREEN_PAGES)[id];
+  if (load) prefetchOnce(`screen:${id}`, load, { now: true, navigator: options.navigator });
 }

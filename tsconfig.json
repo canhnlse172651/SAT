@@ -9,8 +9,6 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "playwright.modules.config.ts",
-    "tests/**/*.ts",
-    // Replayable scripts saved by the QA agent (/test-module) inside each module folder.
-    "specs/*/testing/e2e/**/*.ts"
+    "tests/**/*.ts"
   ]
 }

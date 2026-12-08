@@ -65,6 +65,36 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Lưu' })).toHaveFocus();
   });
 
+  it('[023:AC-7.3] modal={false}: not aria-modal, Tab leaves the panel to the page; Esc still closes', async () => {
+    const onClose = vi.fn();
+    render(
+      <>
+        <button>Nhiệm vụ</button>
+        <Dialog
+          open
+          modal={false}
+          onClose={onClose}
+          title="Người chơi online"
+          footer={<button>Lưu</button>}
+        >
+          x
+        </Dialog>
+      </>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Người chơi online' });
+    expect(dialog).not.toHaveAttribute('aria-modal');
+    expect(screen.getByRole('button', { name: 'Đóng' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Lưu' })).toHaveFocus();
+    // not wrapped back into the panel: Shift+Tab from its first control reaches the page before it
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Nhiệm vụ' })).toHaveFocus();
+    dialog.focus();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('closes on Esc and returns focus to the opener', async () => {
     render(<Harness />);
     const opener = screen.getByRole('button', { name: 'Mở' });

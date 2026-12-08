@@ -15,7 +15,8 @@ const env = {
   APP_ORIGIN: `http://127.0.0.1:${port}`,
   MONGODB_URI: mongo.getUri('sat-e2e'),
   WEB_DIST_DIR: 'apps/web/dist',
-  LOG_LEVEL: 'warn',
+  // quiet by default; QA cases that read the structured logs (017 TC-159, 018 TC-104) start it with LOG_LEVEL=info
+  LOG_LEVEL: process.env.LOG_LEVEL ?? 'warn',
 };
 // Seed the dev workspace (1 GV + 3 HV) so POST /api/dev/session has users to sign in as.
 const seeded = spawnSync(process.execPath, ['apps/api/dist/seed.js'], { env, stdio: 'inherit' });

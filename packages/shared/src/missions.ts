@@ -44,15 +44,7 @@ export const MISSION_DAILY_MAX = 170;
 
 /** The 6 activities of §7 — the 3 missions of a day belong to 3 different ones (AC-2.1). */
 export type MissionActivity =
-  | 'walk'
-  | 'store'
-  | 'runner'
-  | 'quiz'
-  | 'restaurant'
-  | 'street'
-  | 'topic'
-  | 'temple'
-  | 'lucky';
+  'walk' | 'store' | 'runner' | 'quiz' | 'restaurant' | 'street' | 'topic' | 'temple' | 'lucky';
 export type MissionPlace = 'bridge' | 'gazebo';
 /** Where "Đi tới" walks (§7): a place of 019 / 022, or a building's door (highlighted, never opened). */
 export type MissionGoTo =
@@ -288,7 +280,6 @@ const OLD_POOL: readonly MissionDef[] = [
     STREET,
   ),
 ];
-
 
 /**
  * Restaurant missions of before 2026-11-27 ("Vào Nhà hàng và gọi món", "Hoàn thành 2 chặng ở Nhà hàng"): never drawn

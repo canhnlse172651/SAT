@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  COURT_BAMBOO,
-  COURT_LANTERNS,
   CUSHIONS,
   TEMPLE_BLOCKERS,
-  TEMPLE_COURT,
   TEMPLE_HALL,
   TEMPLE_PLAN,
   TEMPLE_POINTS,
@@ -18,7 +15,6 @@ import {
   roomPath,
   roomWalkable,
   templeAdminQuerySchema,
-  templeAreaAt,
   templeGrid,
   templeOfferingRequestSchema,
   templePrayerRequestSchema,
@@ -36,7 +32,7 @@ const empty = (balance: number): WalletState => ({
   pending: [],
 });
 
-describe('024 temple plan (spec §7 "Sân chùa", "Chánh điện")', () => {
+describe('024 temple plan (spec §7 "Chánh điện"; V26-101: no courtyard)', () => {
   const grid = templeGrid();
 
   it('[024:AC-5.1] exactly 24 cushions in 4 rows × 6 facing the Buddha, inside the hall', () => {
@@ -44,40 +40,22 @@ describe('024 temple plan (spec §7 "Sân chùa", "Chánh điện")', () => {
     expect(new Set(CUSHIONS.map((c) => c.z.toFixed(2))).size).toBe(4);
     expect(new Set(CUSHIONS.map((c) => c.x.toFixed(2))).size).toBe(6);
     for (const c of CUSHIONS) {
-      expect(templeAreaAt(c)).toBe('hall');
+      expect(c.x).toBeGreaterThan(TEMPLE_HALL.x0);
+      expect(c.x).toBeLessThan(TEMPLE_HALL.x1);
       expect(c.heading).toBeCloseTo(Math.PI);
       expect(c.z).toBeGreaterThan(TEMPLE_POINTS.buddha.z);
     }
     expect(CUSHIONS.map((c) => c.id)).toEqual([...Array(24).keys()]);
   });
 
-  it('[024:AC-4.1] [024:AC-4.3] the gate start, the hall door outside and inside are walkable, in their areas', () => {
-    expect(templeAreaAt(TEMPLE_POINTS.gate)).toBe('court');
-    expect(templeAreaAt(TEMPLE_POINTS.hallOut)).toBe('court');
-    expect(templeAreaAt(TEMPLE_POINTS.hallIn)).toBe('hall');
-    for (const p of [TEMPLE_POINTS.gate, TEMPLE_POINTS.hallOut, TEMPLE_POINTS.hallIn])
-      expect(roomWalkable(grid, p.x, p.z)).toBe(true);
-    // the start faces the hall (−z), the hall entrance faces the Buddha
-    expect(TEMPLE_POINTS.gate.heading).toBeCloseTo(Math.PI);
-    expect(TEMPLE_POINTS.hallIn.heading).toBeCloseTo(Math.PI);
-    // the gate start is at the gate end of the court, the hall door at the other end
-    expect(TEMPLE_POINTS.gate.z).toBeGreaterThan(TEMPLE_POINTS.hallOut.z);
-  });
-
-  it('[024:AC-4.2] the court is walkable around its obstacles: gate → hall door has a path that never crosses a blocker', () => {
-    const p = roomPath(grid, TEMPLE_POINTS.gate, TEMPLE_POINTS.hallOut);
-    expect(p.points.at(-1)).toEqual({ x: TEMPLE_POINTS.hallOut.x, z: TEMPLE_POINTS.hallOut.z });
-    for (let i = 1; i < p.points.length; i++) {
-      const a = p.points[i - 1];
-      const b = p.points[i];
-      if (!a || !b) continue;
-      for (let t = 0; t <= 1; t += 0.05)
-        expect(roomWalkable(grid, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t)).toBe(true);
-    }
-    // a tap on the censer lands on the nearest walkable point
-    const c = nearestRoomPoint(grid, TEMPLE_POINTS.censer);
-    expect(roomWalkable(grid, c.x, c.z)).toBe(true);
-    expect(Math.hypot(c.x - TEMPLE_POINTS.censer.x, c.z - TEMPLE_POINTS.censer.z)).toBeLessThan(2);
+  it('[024:AC-4.1] V26-101: S32 opens just inside the hall door, walkable, facing the Buddha', () => {
+    const p = TEMPLE_POINTS.hallIn;
+    expect(roomWalkable(grid, p.x, p.z)).toBe(true);
+    expect(p.heading).toBeCloseTo(Math.PI);
+    expect(p.z).toBeGreaterThan(TEMPLE_POINTS.altar.z);
+    expect('gate' in TEMPLE_POINTS || 'hallOut' in TEMPLE_POINTS || 'censer' in TEMPLE_POINTS).toBe(
+      false,
+    );
   });
 
   it('[024:AC-5.2] the Buddha, the altar, the merit box and the columns are not walkable; a tap lands in front of them', () => {
@@ -85,7 +63,8 @@ describe('024 temple plan (spec §7 "Sân chùa", "Chánh điện")', () => {
       expect(roomWalkable(grid, p.x, p.z)).toBe(false);
     const front = nearestRoomPoint(grid, TEMPLE_POINTS.buddha);
     expect(front.z).toBeGreaterThan(TEMPLE_POINTS.altar.z);
-    expect(TEMPLE_BLOCKERS.length).toBeGreaterThanOrEqual(8);
+    // the altar, the merit box and the 4 columns (V26-101: the courtyard's blockers are gone)
+    expect(TEMPLE_BLOCKERS).toHaveLength(6);
   });
 
   it('[024:AC-6.1] every cushion can be reached from the hall door and has a walkable approach point behind it', () => {
@@ -98,23 +77,11 @@ describe('024 temple plan (spec §7 "Sân chùa", "Chánh điện")', () => {
     }
   });
 
-  it('[024:AC-4.1] V26-67: a bamboo grove on each side of the court, ≥ 4 stone lanterns, no bell / drum towers', () => {
-    expect(COURT_BAMBOO.filter((g) => g.x < 0).length).toBeGreaterThanOrEqual(1);
-    expect(COURT_BAMBOO.filter((g) => g.x > 0).length).toBeGreaterThanOrEqual(1);
-    for (const g of COURT_BAMBOO) {
-      expect(templeAreaAt(g)).toBe('court');
-      expect(roomWalkable(grid, g.x, g.z), `grove ${g.x},${g.z}`).toBe(false);
-      expect(g.x - g.r).toBeGreaterThanOrEqual(TEMPLE_COURT.x0);
-      expect(g.x + g.r).toBeLessThanOrEqual(TEMPLE_COURT.x1);
-    }
-    expect(COURT_LANTERNS.length).toBeGreaterThanOrEqual(4);
-    for (const l of COURT_LANTERNS) expect(roomWalkable(grid, l.x, l.z)).toBe(false);
-    expect('bellTower' in TEMPLE_POINTS || 'drumTower' in TEMPLE_POINTS).toBe(false);
-  });
-
-  it('[024:AC-4.6] two areas of one plan, separate boxes', () => {
-    expect(TEMPLE_PLAN.areas).toHaveLength(2);
-    expect(TEMPLE_COURT.x1).toBeLessThan(TEMPLE_HALL.x0);
+  it('[024:AC-4.6] V26-101: one area — the hall alone is the plan', () => {
+    expect(TEMPLE_PLAN.areas).toHaveLength(1);
+    expect(TEMPLE_PLAN.box).toEqual(TEMPLE_HALL);
+    // nothing outside the hall is walkable (the old courtyard at x ≈ 0)
+    expect(roomWalkable(grid, 0, 0)).toBe(false);
   });
 });
 

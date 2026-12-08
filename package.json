@@ -19,7 +19,7 @@
     "dev:seed": "npm run build -w @sat/shared && npm run build -w @sat/api && npm run seed -w @sat/api",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json && npm run build -w @sat/shared && npm run typecheck --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json && tsc -p specs/tsconfig.json && npm run build -w @sat/shared && npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

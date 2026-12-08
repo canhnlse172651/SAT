@@ -93,7 +93,12 @@ describe('error contract', () => {
       .set('x-request-id', 'req-123');
     expect(res.status).toBe(404);
     expect(res.headers['x-request-id']).toBe('req-123');
-    expect(res.body.error).toMatchObject({ code: 'NOT_FOUND', requestId: 'req-123' });
+    // the A05 sentence, as every other 404 (023 QA TC-072) — never Express's 'Cannot GET /api/nope'
+    expect(res.body.error).toMatchObject({
+      code: 'NOT_FOUND',
+      message: 'Không tìm thấy nội dung bạn yêu cầu.',
+      requestId: 'req-123',
+    });
   });
 
   it('malformed JSON is a 400, not a 500', async () => {

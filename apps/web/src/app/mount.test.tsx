@@ -14,7 +14,10 @@ describe('mountApp', () => {
     const el = document.createElement('div');
     mountApp(el);
     expect(createRoot).toHaveBeenCalledWith(el);
-    const tree = render.mock.calls[0]?.[0] as { type: unknown; props: { children: { type: unknown } } };
+    const tree = render.mock.calls[0]?.[0] as {
+      type: unknown;
+      props: { children: { type: unknown } };
+    };
     expect(tree.type).toBe(StrictMode);
     expect(tree.props.children.type).toBe(App);
   });

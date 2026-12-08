@@ -70,6 +70,9 @@ export function stopServer() {
 /* ---------- in-page instrumentation ---------- */
 /** Installed before any page script: rAF sampler, long tasks, DOM mutations, WebGL draw counters, readiness probes. */
 const INIT = () => {
+  // lean QA hooks (apps/web/src/lib/qa-hooks.ts qaHooksLean): the screens publish only the state read here, not the
+  // per-place projections the QA scripts need — measured as users get them
+  window.__satQaLean = true;
   const W = (window.__perf = {
     frames: [],
     longtasks: [],
