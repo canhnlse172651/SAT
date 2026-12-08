@@ -43,6 +43,11 @@ export interface RunnerHandle {
   frame(nowMs: number): void;
   /** Screen position (px, relative to the host) of a point above a lane at track distance `d`, or null when off screen. */
   project(lane: Lane, d: number): { x: number; y: number } | null;
+  /**
+   * Perf plan 6: compiles the run's shaders off the frame (in parallel where the browser can), at most `capMs` — the
+   * first frame then only draws (it was a task of ~220 ms on a phone).
+   */
+  warm(capMs: number): Promise<void>;
   dispose(): void;
 }
 
@@ -285,6 +290,15 @@ export function mountRunner(
   const v = new Vector3();
   return {
     frame,
+    warm(capMs) {
+      return Promise.race([
+        renderer.compileAsync(scene, camera).then(
+          () => undefined,
+          () => undefined,
+        ),
+        new Promise<void>((resolve) => window.setTimeout(resolve, capMs)),
+      ]);
+    },
     project(lane, d) {
       const w = host.clientWidth;
       const h = host.clientHeight;

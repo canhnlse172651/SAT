@@ -11,21 +11,8 @@
  * `city-scene.ts`.
  */
 import { Group, type Mesh, Quaternion, Vector3, Matrix4 } from 'three';
-import {
-  CIVIC_LAYOUTS,
-  type CivicLayout,
-  FARM_BUNDS,
-  FARM_GATE,
-  seeded,
-} from '@sat/shared';
-import {
-  Builder,
-  type ItemArt,
-  type PaletteKey,
-  tex,
-  unitBox,
-  windowAt,
-} from './city-art';
+import { CIVIC_LAYOUTS, type CivicLayout, FARM_BUNDS, FARM_GATE, seeded } from '@sat/shared';
+import { Builder, type ItemArt, type PaletteKey, tex, unitBox, windowAt } from './city-art';
 import { type CivicContext, beamXY, boxOf, discOf, fences, pad, sign } from './city-civic';
 import { cylX, cylZ } from './city-places';
 
@@ -353,14 +340,7 @@ function tractor(b: Builder, body: PaletteKey): void {
 }
 
 /** A round hay bale lying on its side, its axis along x (`alongX`) or z. */
-function roundBale(
-  b: Builder,
-  x: number,
-  z: number,
-  r: number,
-  alongX: boolean,
-  y = G,
-): void {
+function roundBale(b: Builder, x: number, z: number, r: number, alongX: boolean, y = G): void {
   const len = r * 1.5;
   if (alongX) {
     cylX(b, 'wall3', x, y + r, z, r, len, 20);
@@ -521,7 +501,16 @@ function windmill(
     b.box('timber', Math.sin(a) * R, gy + 0.3, Math.cos(a) * R, 0.06, 0.5, 0.06);
     const mx = ((Math.sin(a) + Math.sin(a2)) / 2) * R;
     const mz = ((Math.cos(a) + Math.cos(a2)) / 2) * R;
-    b.box('timber', mx, gy + 0.55, mz, 0.06, 0.06, 2 * R * Math.sin(Math.PI / 8) + 0.06, (a + a2) / 2);
+    b.box(
+      'timber',
+      mx,
+      gy + 0.55,
+      mz,
+      0.06,
+      0.06,
+      2 * R * Math.sin(Math.PI / 8) + 0.06,
+      (a + a2) / 2,
+    );
   }
   // the door at the foot, small windows up the front
   b.box('door', 0, 0.82, 1.43, 0.6, 1.0, 0.04);
@@ -545,12 +534,16 @@ function windmill(
   // the sails: two crossed stocks, on each arm a lattice of bars and a white cloth, in the hub's frame (z = 0 plane)
   const sb = new Builder();
   sb.sphere('post', 0, 0, 0.12, 0.22, 0.22, 0.12, 10);
-  for (let k = 0; k < 2; k++) boxZ(sb, 'wood', 0, 0, 0.02, 8.6, 0.16, 0.12, Math.PI / 4 + (k * Math.PI) / 2);
+  for (let k = 0; k < 2; k++)
+    boxZ(sb, 'wood', 0, 0, 0.02, 8.6, 0.16, 0.12, Math.PI / 4 + (k * Math.PI) / 2);
   for (let k = 0; k < 4; k++) {
     const a = Math.PI / 4 + (k * Math.PI) / 2;
     const ux = Math.cos(a);
     const uy = Math.sin(a);
-    const at = (along: number, side: number): [number, number] => [ux * along - uy * side, uy * along + ux * side];
+    const at = (along: number, side: number): [number, number] => [
+      ux * along - uy * side,
+      uy * along + ux * side,
+    ];
     const [cx, cy] = at(2.6, 0.42);
     boxZ(sb, 'frame', cx, cy, -0.02, 3.3, 0.66, 0.02, a);
     const [ox, oy] = at(2.6, 0.78);
@@ -631,7 +624,8 @@ function paddies(b: Builder, l: CivicLayout, rng: () => number): void {
     b.box('roof4', p.x, G + 0.035, p.z, p.w - 0.1, 0.02, p.d - 0.1);
     // the rice: 0 just planted (short, sparse), 1 – 2 lush green, 3 ripening gold
     const stage = i % 7 === 3 ? 3 : i % 5 === 1 ? 0 : 1 + (i % 2);
-    const key: PaletteKey = stage === 3 ? 'wall3' : stage === 0 ? 'leaf2' : i % 2 ? 'leaf' : 'leaf2';
+    const key: PaletteKey =
+      stage === 3 ? 'wall3' : stage === 0 ? 'leaf2' : i % 2 ? 'leaf' : 'leaf2';
     const step = stage === 0 ? 0.42 : 0.3;
     const h = stage === 0 ? 0.22 : stage === 3 ? 0.46 : 0.4;
     for (let x = p.x - p.w / 2 + 0.3; x < p.x + p.w / 2 - 0.2; x += step)
@@ -772,4 +766,3 @@ export function buildFarm(ctx: CivicContext): { meshes: Mesh[] } {
   }
   return { meshes };
 }
-

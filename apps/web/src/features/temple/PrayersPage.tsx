@@ -172,7 +172,11 @@ export function PrayersPage() {
                       </td>
                       <td>
                         <div className="prayers-status">
-                          <span className={r.read ? 'prayers-chip' : 'prayers-chip prayers-chip--unread'}>
+                          <span
+                            className={
+                              r.read ? 'prayers-chip' : 'prayers-chip prayers-chip--unread'
+                            }
+                          >
                             {r.read ? PRAYERS_TEXT.readLabel : PRAYERS_TEXT.unreadLabel}
                           </span>
                           <Button

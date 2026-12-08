@@ -1,6 +1,6 @@
 import { describeFigure, drawableOf } from '@sat/shared';
 import { type ReactNode, useEffect, useMemo, useRef } from 'react';
-import { importWithRetry } from '../../lib/load-with-retry';
+import { sharedImport } from '../../lib/load-with-retry';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import type { ChibiMood } from '../chibi/figure';
 import { MC_FIGURE } from './mc-figure';
@@ -55,7 +55,7 @@ export function Studio({
     if (!el) return;
     let gone = false;
     onScene('loading');
-    importWithRetry(() => import('./studio-scene'))
+    sharedImport('studio-scene', () => import('./studio-scene'))
       .then((m) => {
         if (gone) return;
         try {

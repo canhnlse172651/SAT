@@ -129,7 +129,11 @@ export function connectCity(options: ConnectOptions): CityConnection {
         }
       });
     source.onerror = () => {
-      if (es === source) lost();
+      if (es !== source) return;
+      // an EventSource never shows the status of a refused stream: ask the session once per failure, so an ended session
+      // (401) goes to A01 through the app's handler like every other request (spec 020 AC-1.9 — QA TC-106 2026-12-08)
+      if (!stopped) apiRequest('/session').catch(() => undefined);
+      lost();
     };
   };
 

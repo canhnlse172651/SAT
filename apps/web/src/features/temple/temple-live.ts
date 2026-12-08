@@ -2,7 +2,6 @@ import {
   TEMPLE_ERROR_CODES,
   TEMPLE_RULES,
   type RoomPoint,
-  type TempleArea,
   type TempleEvent,
   type TemplePlayer,
 } from '@sat/shared';
@@ -82,11 +81,18 @@ export const useTempleLive = create<LiveStore>()((set, get) => ({
           seats: e.seats,
         });
         return;
-      case 'join':
+      case 'join': {
+        // a player may arrive already seated (the dev / test bots of `POST /api/dev/temple/bots` — QA 024 TC-024,
+        // TC-025): their cushion is taken at once, as `hello` reports it for those already there
+        const seat = e.player.seat;
+        const seats = s.seats.map((x) => (x === e.player.id ? null : x));
+        if (seat !== null && seat >= 0 && seat < seats.length) seats[seat] = e.player.id;
         set({
+          seats,
           players: { ...s.players, [e.player.id]: { ...e.player, at: now - e.player.elapsed } },
         });
         return;
+      }
       case 'move': {
         const p = s.players[e.id];
         if (!p) return;
@@ -95,7 +101,7 @@ export const useTempleLive = create<LiveStore>()((set, get) => ({
           seats,
           players: {
             ...s.players,
-            [e.id]: { ...p, area: e.area, from: e.from, to: e.to, seat: null, at: now },
+            [e.id]: { ...p, from: e.from, to: e.to, seat: null, at: now },
           },
         });
         return;
@@ -106,9 +112,7 @@ export const useTempleLive = create<LiveStore>()((set, get) => ({
         const p = s.players[e.id];
         set({
           seats,
-          players: p
-            ? { ...s.players, [e.id]: { ...p, area: 'hall', seat: e.seat, at: now } }
-            : s.players,
+          players: p ? { ...s.players, [e.id]: { ...p, seat: e.seat, at: now } } : s.players,
         });
         return;
       }
@@ -147,7 +151,7 @@ export interface TempleConnection {
   stop(leave: boolean): void;
   /** "Dùng ở đây" (AC-11.6). */
   takeover(): void;
-  move(area: TempleArea, from: RoomPoint, to: RoomPoint): void;
+  move(from: RoomPoint, to: RoomPoint): void;
   /** Sit on a cushion: false when it is taken (AC-6.6, AC-11.5); true when free or not connected. */
   sit(seat: number): Promise<boolean>;
   stand(): void;
@@ -335,8 +339,8 @@ export function connectTemple(): TempleConnection {
       store().setStatus('connecting');
       open();
     },
-    move(area, from, to) {
-      void post('move', { area, from, to });
+    move(from, to) {
+      void post('move', { from, to });
     },
     async sit(seat) {
       try {

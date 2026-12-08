@@ -1658,6 +1658,11 @@ export interface ItemArt {
   features?: string[];
   /** 022 V26-57: the parts a tap treats as the building (AC-22.4), by key, in the item's group. */
   parts?: Record<string, Object3D>;
+  /**
+   * 022 NFR-17 (QA only): the screen box of a §7 checklist feature, in the item's frame as [cx, cy, cz, sx, sy, sz] (centre
+   * and size, metres) — no object: it is read by the `qa()` hook under automation.
+   */
+  featureBoxes?: Record<string, readonly [number, number, number, number, number, number]>;
 }
 
 export interface Animated {

@@ -44,6 +44,7 @@ import { guardContext } from '../chibi/context-guard';
 import { DECOR_FRAME_MS, freezeStatic, releaseSharedLut } from '../chibi/scene-perf';
 import { createAdaptiveQuality, qualityLevels } from '../chibi/adaptive-quality';
 import { qaHooksEnabled } from '../../lib/qa-hooks';
+import { yieldToMain } from '../../lib/yield-to-main';
 
 /** A rectangle in CSS pixels, relative to the booth. */
 export interface Rect {
@@ -416,6 +417,8 @@ export function mountBooth(mount: HTMLElement, qa: HTMLElement, o: BoothOptions)
   // highlight or a try-on is drawn at once by its handle method)
   let decorAt = -Infinity;
   const qaOn = qaHooksEnabled();
+  // QA 017 TC-188: the level is readable from the first frame, before any change
+  if (qaOn) qa.dataset['quality'] = String(quality.index);
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (last) {
@@ -489,12 +492,40 @@ export function mountBooth(mount: HTMLElement, qa: HTMLElement, o: BoothOptions)
       if (!gone) render();
     });
   }
+  /**
+   * Perf plan 6: before the booth's first frame, its item pictures go to the GPU one per task and the shelves' programs
+   * are compiled off the frame — the first frame (one task of 300 – 470 ms on a phone) then only draws.
+   */
+  let firstPrep: Promise<void> | null = null;
+  const prepareFirst = async () => {
+    for (const t of [...textures.values()]) {
+      if (gone || failed) return;
+      try {
+        renderer.initTexture(t);
+      } catch {
+        return; // drawn by the first frame instead
+      }
+      await yieldToMain();
+    }
+    if (gone || failed) return;
+    await renderer.compileAsync(shelves, camera, scene).catch(() => undefined);
+  };
   function applyLayout() {
     layoutDue = 0;
     if (gone) return;
     resize();
     buildShelves();
     placeFigure();
+    if (!ready) {
+      firstPrep ??= prepareFirst();
+      void firstPrep.then(() => {
+        if (gone) return;
+        if (!animate) still();
+        render();
+        start();
+      });
+      return;
+    }
     if (!animate) still();
     render();
     start();

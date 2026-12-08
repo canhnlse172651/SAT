@@ -172,7 +172,8 @@
    the bottom (≤ 720 px high, ≤ 400 px wide, clear of 019's button column) — on phones full width, 70 % high */
 .city-dock {
   --city-panel-w: min(400px, calc(100vw - 96px));
-  --city-panel-top: max(calc(var(--village-bar-bottom, 72px) + 8px), calc(100dvh - 736px));
+  /* NFR-9: from the bar's bottom edge itself (--village-map-top, no extra gap) — QA 020 TC-083 2026-12-08 */
+  --city-panel-top: max(var(--village-map-top, 60px), calc(100dvh - 736px));
   position: fixed;
   inset: 0;
   z-index: 5;

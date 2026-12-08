@@ -81,6 +81,8 @@ export function PlayersSheet({
   return (
     <Dialog
       open={open}
+      // 023 AC-7.3: the map's "Nhiệm vụ" button stays reachable by Tab while the list is open (QA TC-040)
+      modal={false}
       title={CITY_TEXT.playersTitle}
       onClose={() => setOpen(false)}
       className="city-players"

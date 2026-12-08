@@ -4,7 +4,7 @@ import type { Engine, GameState } from './engine/engine';
 import type { Lane } from './engine/track';
 import { mountGateLabels } from './gate-labels';
 import { createInput } from './input';
-import { importWithRetry } from '../../lib/load-with-retry';
+import { sharedImport } from '../../lib/load-with-retry';
 import { qaHooksEnabled } from '../../lib/qa-hooks';
 import type { Scene3DFailure } from '../village/Scene3DError';
 import type { RunnerHandle } from './runner-scene';
@@ -67,6 +67,8 @@ export function Run3d({
     let blind = false;
     /** This loss paused a running run (a run the HV or a hidden window paused stays paused). */
     let pausedByLoss = false;
+    /** The context did not come back (the error screen shows): the loop never starts. */
+    let broken = false;
     const input = createInput(el, () => cb.current.onPause());
     const labels = mountGateLabels(el);
     const deltas: number[] = [];
@@ -126,7 +128,7 @@ export function Run3d({
       }
     };
 
-    importWithRetry(() => import('./runner-scene'))
+    sharedImport('runner-scene', () => import('./runner-scene'))
       .then((m) => {
         if (gone) return;
         try {
@@ -145,6 +147,7 @@ export function Run3d({
               pausedByLoss = false;
             },
             failed: () => {
+              broken = true;
               cancelAnimationFrame(raf);
               raf = 0;
               cb.current.onFailed('contextLost');
@@ -155,7 +158,11 @@ export function Run3d({
           cb.current.onFailed('init');
           return;
         }
-        raf = requestAnimationFrame(loop);
+        // perf plan 6: the shaders compiled before the first frame (≤ 1,5 s; a failure is compiled by that frame)
+        const h = handle;
+        void h.warm(1500).then(() => {
+          if (!gone && !broken && handle === h) raf = requestAnimationFrame(loop);
+        });
       })
       .catch(() => {
         // the chunk, after its retries (P3-2)

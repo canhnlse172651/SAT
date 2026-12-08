@@ -45,7 +45,7 @@ import {
 import type { ItemId } from './village-items';
 
 /** Bumped whenever the shape of `SceneBuild` changes (cached results of another format are ignored). */
-export const SCENE_BUILD_FORMAT = 1;
+export const SCENE_BUILD_FORMAT = 2;
 
 export interface TownJob {
   /** The palette's colours (linear RGB) by palette key. */
@@ -146,6 +146,8 @@ export interface SceneBuild {
     box: Box6 | null;
     features: string[] | null;
     parts: Record<string, PartDesc> | null;
+    /** 022 NFR-17 (QA): the world box of each checklist feature of the building. */
+    featureBoxes: Record<string, Box6> | null;
     /** Its static meshes as they were before the merge, for taps. */
     pick: HitGeometry[];
   }[];
@@ -290,6 +292,7 @@ export function* buildStaticSteps(
   const groups = new Map<ItemId, Group>();
   const features = new Map<ItemId, string[]>();
   const parts = new Map<ItemId, Record<string, Object3D>>();
+  const featureBoxes = new Map<ItemId, Record<string, Box6>>();
   const tops = new Map<ItemId, number>();
   for (const id of job.items) {
     yield;
@@ -337,6 +340,23 @@ export function* buildStaticSteps(
     if (art.parts) parts.set(id, art.parts);
     for (const m of b.meshes(material)) g.add(m);
     g.position.set(plan.x, 0.075, plan.z);
+    if (art.featureBoxes) {
+      g.updateMatrixWorld(true);
+      const world: Record<string, Box6> = {};
+      for (const [key, [cx, cy, cz, sx, sy, sz]] of Object.entries(art.featureBoxes)) {
+        const box = new Box3();
+        for (let i = 0; i < 8; i++)
+          box.expandByPoint(
+            new Vector3(
+              cx + (i & 1 ? sx : -sx) / 2,
+              cy + (i & 2 ? sy : -sy) / 2,
+              cz + (i & 4 ? sz : -sz) / 2,
+            ).applyMatrix4(g.matrixWorld),
+          );
+        world[key] = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z];
+      }
+      featureBoxes.set(id, world);
+    }
     g.userData['id'] = id;
     groups.set(id, g);
     tops.set(id, art.top + 0.25);
@@ -596,6 +616,7 @@ export function* buildStaticSteps(
       top: tops.get(id) ?? 3,
       box: boxOf(itemBoxes.get(id) ?? new Box3()),
       features: features.get(id) ?? null,
+      featureBoxes: featureBoxes.get(id) ?? null,
       parts: map
         ? Object.fromEntries(
             Object.entries(map).map(([k, o]) => [k, partOf(o, staticBoxes.get(o))]),
@@ -638,7 +659,10 @@ export function* buildStaticSteps(
 }
 
 /** Runs the build through (the worker). */
-export function buildStatic(job: TownJob, hooks: { atlas?: (rec: AtlasRecording) => void } = {}): SceneBuild {
+export function buildStatic(
+  job: TownJob,
+  hooks: { atlas?: (rec: AtlasRecording) => void } = {},
+): SceneBuild {
   const steps = buildStaticSteps(job, hooks);
   for (;;) {
     const st = steps.next();
@@ -658,4 +682,3 @@ export function jobKey(job: TownJob): string {
   }
   return `${h1.toString(36)}${h2.toString(36)}${s.length.toString(36)}`;
 }
-

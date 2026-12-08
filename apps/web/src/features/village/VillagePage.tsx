@@ -38,8 +38,9 @@ import './village.css';
 
 /** Room under the map's buttons at the bottom (px); the top room is the bar's measured height (AC-4.3, NFR-4). */
 const BOTTOM_INSET = 76;
-/** How long the "Sắp ra mắt" line stays at least (AC-7.5). */
-const SOON_MS = 3000;
+/** How long the "Sắp ra mắt" line stays at least (AC-7.5: ≥ 3 s) — with a margin, since the timer starts in the effect
+ *  after the line is painted (measured 2 999 ms at exactly 3000 — QA 019 TC-031 2026-12-08). */
+const SOON_MS = 3300;
 /** How long the default-figure line stays (AC-12.10). */
 const FIGURE_NOTE_MS = 4000;
 
@@ -145,7 +146,9 @@ export function VillagePage() {
 
   // NFR-6: the title gets the focus, unless the HV came back to a building
   useEffect(() => {
-    if (!focusItem) focusSoon(() => title.current);
+    // (not while the 3D error screen shows: its heading has the focus — AC-11.9, QA TC-106)
+    if (!focusItem)
+      focusSoon(() => (document.querySelector('[data-scene3d="error"]') ? null : title.current));
     useVillageStore.getState().setLastItem(null);
   }, [focusItem]);
 
@@ -240,7 +243,12 @@ export function VillagePage() {
       className="village"
       data-screen="S26"
       // 020 NFR-9: an open chat panel starts just under the bar
-      style={{ '--village-bar-bottom': `${barBottom}px` } as CSSProperties}
+      style={
+        {
+          '--village-bar-bottom': `${barBottom}px`,
+          '--village-map-top': `${mapTop}px`,
+        } as CSSProperties
+      }
     >
       {has3d ? (
         <VillageMap

@@ -118,19 +118,34 @@ function pickLevel(lobby: QuizLobby, wanted: HskBand | null): HskBand {
 const roundPath = (view: QuizRoundView, action: string) =>
   `/game/quiz/rounds/${view.roundId}/${action}`;
 
+/**
+ * When the last answer of the system arrived — taken before it is parsed, so the countdown (NFR-4) starts from the
+ * system's moment, not from after the parsing and the store update (perf plan 7: on a slow phone that lag was > 1 s).
+ */
+let arrivedAt: number | null = null;
+const arrived = <T>(value: T): T => {
+  arrivedAt = performance.now();
+  return value;
+};
+
 const post = async (path: string, body?: unknown): Promise<QuizRoundView> =>
   quizRoundViewSchema.parse(
-    await apiRequest<unknown>(path, {
-      method: 'POST',
-      body: body === undefined ? undefined : JSON.stringify(body),
-    }),
+    arrived(
+      await apiRequest<unknown>(path, {
+        method: 'POST',
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    ),
   );
 
 /** 018 S25 "AI là triệu phú": panels, bet, round as the system sees it, MC line and sound choice. */
 export const useQuizStore = create<QuizState>()((set, get) => {
   /** A fresh view of the round from the system. */
-  const take = (round: QuizRoundView, mc?: string) =>
-    set({ round, receivedAt: performance.now(), pending: null, ...(mc ? { mc } : {}) });
+  const take = (round: QuizRoundView, mc?: string) => {
+    const at = arrivedAt ?? performance.now();
+    arrivedAt = null;
+    set({ round, receivedAt: at, pending: null, ...(mc ? { mc } : {}) });
+  };
 
   const initial = {
     status: 'idle' as Status,
@@ -171,7 +186,7 @@ export const useQuizStore = create<QuizState>()((set, get) => {
       set({ status: 'loading' });
       try {
         const lobby = quizLobbySchema.parse(
-          await apiRequest<unknown>(`/game/quiz${open ? '?open=1' : ''}`),
+          arrived(await apiRequest<unknown>(`/game/quiz${open ? '?open=1' : ''}`)),
         );
         const level = pickLevel(lobby, get().lobby ? get().level : lobby.lastLevel);
         set({ status: 'ok', lobby, level });

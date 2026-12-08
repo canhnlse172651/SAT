@@ -14,6 +14,7 @@ import { useDocumentTitle } from '../../lib/use-document-title';
 import { canWebGL } from '../chibi/webgl';
 import { Booth } from './Booth';
 import { ItemDetail } from './ItemDetail';
+import { sharedImport } from '../../lib/load-with-retry';
 import { leaveStore } from './store-opener';
 import { STORE_TEXT, useStoreStore } from './store-store';
 import { presetGender, shelfItems, tryOn } from './store-view';
@@ -57,7 +58,7 @@ export function StorePage() {
   }, [load]);
   // V26-99 P2-3: the 3D booth's chunk downloads while the catalogue loads (the booth finds it in the module cache)
   useEffect(() => {
-    void import('./booth-scene').catch(() => undefined);
+    sharedImport('booth-scene', () => import('./booth-scene')).catch(() => undefined);
   }, []);
 
   if (!has3d)

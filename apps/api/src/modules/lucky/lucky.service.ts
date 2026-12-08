@@ -103,7 +103,10 @@ export class LuckyService {
     }
 
     let unseen: LuckyResult | null = null;
-    const lastDone = await draws.findOne({ status: 'done', day: { $lte: latestDay } }).sort({ day: -1 }).lean<LuckyDrawDoc>();
+    const lastDone = await draws
+      .findOne({ status: 'done', day: { $lte: latestDay } })
+      .sort({ day: -1 })
+      .lean<LuckyDrawDoc>();
     if (lastDone) {
       const mine = await results.findOne({ userId: uid, day: lastDone.day }).lean<LuckyResultDoc>();
       if (mine && mine.numbers.length && !mine.seenAt) unseen = this.view(lastDone, mine);

@@ -6,7 +6,6 @@ import {
   TEMPLE_POINTS,
   TEMPLE_RULES,
   type RoomPoint,
-  type TempleArea,
   type TempleEvent,
   type TemplePlayer,
   cushionApproach,
@@ -21,6 +20,9 @@ const BEAT_TIMEOUT_MS = 9000;
 const GRACE_MS = 5000;
 const TICK_MS = 5000;
 
+/** Where an HV stands on entering S32: just inside the hall's door (V26-101 — no courtyard any more). */
+const ENTRY: RoomPoint = { x: TEMPLE_POINTS.hallIn.x, z: TEMPLE_POINTS.hallIn.z };
+
 /** Monotonic time for liveness and walks — the dev clock (business time) can jump. */
 const mono = (): number => performance.now();
 
@@ -28,7 +30,6 @@ interface Player {
   id: string;
   name: string;
   figure: string | null;
-  area: TempleArea;
   from: RoomPoint;
   to: RoomPoint;
   startedAt: number;
@@ -106,7 +107,6 @@ export class TempleHub implements OnModuleDestroy {
       id: p.id,
       name: p.name,
       figure: p.figure,
-      area: p.area,
       from: p.from,
       to: p.to,
       elapsed: Math.round(mono() - p.startedAt),
@@ -142,19 +142,17 @@ export class TempleHub implements OnModuleDestroy {
           old.complete();
         }
         if (!sameTab) {
-          // another tab or device opens S32 in the court, just inside the gate (AC-4.1); the same page reconnecting
+          // another tab or device opens S32 just inside the hall's door (AC-4.1, V26-101); the same page reconnecting
           // (a network blip) keeps its place and its cushion
           this.free(info.workspaceId, prev);
           Object.assign(prev, {
-            area: 'court' as TempleArea,
-            from: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
-            to: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
+            from: { ...ENTRY },
+            to: { ...ENTRY },
             startedAt: mono(),
           });
           this.broadcast(info.workspaceId, prev.id, {
             type: 'move',
             id: prev.id,
-            area: prev.area,
             from: prev.from,
             to: prev.to,
           });
@@ -165,9 +163,8 @@ export class TempleHub implements OnModuleDestroy {
           id: info.userId,
           name: info.name,
           figure: info.figure,
-          area: 'court',
-          from: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
-          to: { x: TEMPLE_POINTS.gate.x, z: TEMPLE_POINTS.gate.z },
+          from: { ...ENTRY },
+          to: { ...ENTRY },
           startedAt: mono(),
           seat: null,
           cid,
@@ -266,22 +263,14 @@ export class TempleHub implements OnModuleDestroy {
     return out;
   }
 
-  /** A walk (or an area change) of this device: relayed to the others, who walk it on their own grid (AC-11.1). */
-  move(
-    workspaceId: string,
-    userId: string,
-    cid: string,
-    area: TempleArea,
-    from: RoomPoint,
-    to: RoomPoint,
-  ): void {
+  /** A walk of this device: relayed to the others, who walk it on their own grid (AC-11.1). */
+  move(workspaceId: string, userId: string, cid: string, from: RoomPoint, to: RoomPoint): void {
     const p = this.player(workspaceId, userId, cid);
     this.free(workspaceId, p);
-    p.area = area;
     p.from = from;
     p.to = to;
     p.startedAt = mono();
-    this.broadcast(workspaceId, p.id, { type: 'move', id: p.id, area, from, to });
+    this.broadcast(workspaceId, p.id, { type: 'move', id: p.id, from, to });
   }
 
   /** AC-6.1, AC-6.6, AC-11.5: sit on a free cushion — taken → 409 with the §7 message. */
@@ -298,7 +287,6 @@ export class TempleHub implements OnModuleDestroy {
     p.seat = seat;
     const c = CUSHIONS[seat];
     if (c) {
-      p.area = 'hall';
       p.from = { x: c.x, z: c.z };
       p.to = { x: c.x, z: c.z };
       p.startedAt = mono();
@@ -343,7 +331,6 @@ export class TempleHub implements OnModuleDestroy {
         id,
         name: `Học viên thử ${i + 1}`,
         figure: null,
-        area: 'hall',
         from: at,
         to: at,
         startedAt: mono(),

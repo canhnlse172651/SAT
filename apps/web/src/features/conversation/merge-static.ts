@@ -328,7 +328,8 @@ export function batchFigure(fig: ChibiFigureObject, cache: MergeCache): void {
   root.traverse((o) => {
     if (o instanceof Mesh && !(o instanceof SkinnedMesh)) left.add(o.material as Material);
   });
-  for (const m of used) if (!left.has(m) && m !== HIDDEN && ![...cache.values()].includes(m)) m.dispose();
+  for (const m of used)
+    if (!left.has(m) && m !== HIDDEN && ![...cache.values()].includes(m)) m.dispose();
 }
 
 /** The skeletons' bone textures of `root` (a figure merged by `batchFigure`). */

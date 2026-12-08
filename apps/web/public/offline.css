@@ -5,7 +5,12 @@ body {
   min-height: 100%;
   background: #f6f3ec;
   color: #1a2130;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
 }
 
 .state {

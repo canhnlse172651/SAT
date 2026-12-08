@@ -1,23 +1,17 @@
 /**
- * 024 S32 — the temple drawn procedurally (spec §7 "Sân chùa", "Chánh điện"; NFR-1: no model files). Two areas of one
- * plan (`@sat/shared` temple.ts): the courtyard (V26-67: the map's paifang gate seen from inside, flagstones, the bronze
- * censer with incense, bamboo groves on both sides, stone lanterns and the map's main hall facade — `temple-model.ts` — with
- * the plaque 大雄宝殿) and, apart, the
- * main hall (the golden Buddha seated on a lotus with a halo, the altar with candles, a censer, flowers and fruit, the
- * merit box 功德箱, red columns, lanterns and banners, warm light, a wooden floor and 24 cushions). Loaded only by the
- * lazy 3D chunk. Local frame: x right, z towards the camera, ground at y = 0.
+ * 024 S32 — the temple drawn procedurally (spec §7 "Chánh điện"; NFR-1: no model files), on the plan of `@sat/shared`
+ * temple.ts. V26-101 (owner 2026-12-05): S32 opens straight inside, so only the main hall is drawn — the courtyard (gate,
+ * censer, court bamboo and lanterns, the hall's facade) is gone. The main hall: the golden Buddha seated on a lotus with a
+ * halo, the altar with candles, a censer, flowers and fruit, the merit box 功德箱, red columns, lanterns and banners, warm
+ * light, a wooden floor and 24 cushions, the temple grounds beside it (V26-85). Loaded only by the lazy 3D chunk. Local frame: x right, z towards the camera, ground at y = 0.
  */
 import {
-  COURT_HALL,
-  COURT_LANTERNS,
-  COURT_BAMBOO,
   CUSHIONS,
   CUSHION_R,
   HALL_ALTAR,
   HALL_COLUMNS,
   HALL_MERIT_BOX,
   HALL_X,
-  TEMPLE_COURT,
   TEMPLE_HALL,
   TEMPLE_POINTS,
   type RoomPoint,
@@ -39,24 +33,12 @@ import {
   TorusGeometry,
   Vector3,
 } from 'three';
-import { Builder, tex } from '../village/city-art';
+import { type Builder, tex } from '../village/city-art';
 import { buildBuddha } from './temple-buddha';
-import {
-  TEMPLE_KEYS,
-  bambooGrove,
-  censer as censerBig,
-  compoundWall,
-  hallLayout,
-  mainHall,
-  paifang,
-  paifangLayout,
-  stoneLantern,
-} from './temple-model';
+import { bambooGrove, compoundWall, stoneLantern } from './temple-model';
 
 /** Height of the hall's back wall (the camera keeps it in view). */
 export const HALL_WALL_H = 6.4;
-/** Height of the hall's ridge seen over the court's back edge (the camera keeps it in view; V26-67 hall, ridge behind z0). */
-export const COURT_BACK_H = 6.9;
 
 /** A coniferous tree (tùng / bách): trunk and stacked cones. */
 function pine(b: Builder, x: number, z: number, s = 1) {
@@ -65,7 +47,7 @@ function pine(b: Builder, x: number, z: number, s = 1) {
     b.cone('pine', x, (0.7 + i * 0.6) * s, z, (0.85 - i * 0.22) * s, 1.0 * s, 10);
 }
 
-/** The bronze censer (香炉) of the court: three legs, a round belly, a lid, incense sticks. */
+/** The bronze censer (香炉) of the altar: three legs, a round belly, a lid, incense sticks. */
 function censer(b: Builder, x: number, z: number, s: number) {
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
@@ -103,91 +85,11 @@ function shape(): NonNullable<typeof shapes> {
 }
 
 /**
- * S32's gate: the paifang of the map (`temple-model.ts`) at this scale, a little in front of the court (joined to its front
- * wall by two short walls) so that, seen from the camera (54° down), its middle roof and ridge stay below the HV starting
- * just inside it (AC-4.1: 2 m in front left the roof's back eave over the chibi's body).
- */
-export const COURT_GATE = { z: TEMPLE_COURT.z1 + 3.0, g: 0.8 } as const;
-/** S32's main hall: the hall of the map at this size, its podium filling `COURT_HALL`, its stairs ending at its front. */
-export const COURT_HALL_SIZE = (() => {
-  const w = COURT_HALL.x1 - COURT_HALL.x0 - (2.6 * (COURT_HALL.x1 - COURT_HALL.x0)) / 28.6;
-  const d = 5.0;
-  const { front } = hallLayout(w, d);
-  return { w, d, z: COURT_HALL.z1 - front - d / 2 };
-})();
-
-/**
- * The round red door of the hall seen from the court (`mainHall` at `COURT_HALL_SIZE`): its wall plane (z), centre height
- * and radius — a tap on it enters the hall (AC-4.3).
- */
-export const COURT_HALL_DOOR = (() => {
-  const { w, d, z } = COURT_HALL_SIZE;
-  const u = w / 26;
-  const r = 1.75 * u;
-  return { z: z + d / 2 - 1.7 * u, y: 1.4 * u + 0.15 * u + r, r };
-})();
-
-/** The courtyard of S32 (§7 "Sân chùa", V26-67). */
-/** The steps of `buildCourt` (V26-99 P2-2: the scene gives the main thread back between them). */
-export function* courtSteps(b: Builder): Generator<void, void> {
-  const C = TEMPLE_COURT;
-  const H = COURT_HALL_SIZE;
-  // the hillside around and the flagstones of the court
-  b.box(tex('grass', 'grass'), 0, -0.06, -2, C.x1 - C.x0 + 14, 0.1, C.z1 - C.z0 + 18, 0, 0.3);
-  b.box(tex('paving', 'paving'), 0, 0, 0, C.x1 - C.x0, 0.02, C.z1 - C.z0, 0, 0.45);
-  // (2) the stone path from the gate to the hall's stairs
-  b.box(
-    TEMPLE_KEYS.stone,
-    0,
-    0.015,
-    (COURT_HALL.z1 + C.z1) / 2,
-    2.2,
-    0.02,
-    C.z1 - COURT_HALL.z1,
-    0,
-    0.6,
-  );
-  // red walls with grey tiled caps: both sides, the back beside the hall, low on both sides of the gate
-  const t = 0.3;
-  for (const s of [-1, 1]) {
-    compoundWall(b, s * (C.x1 - t / 2), C.z0 - 4, s * (C.x1 - t / 2), C.z1, 2.2, t);
-    compoundWall(b, s * 5.1, C.z1 - t / 2, s * (C.x1 - t / 2), C.z1 - t / 2, 0.9, t);
-    compoundWall(b, s * 5.1, C.z1 - t / 2, s * 5.1, COURT_GATE.z - 1.0, 0.9, t);
-    compoundWall(b, s * (COURT_HALL.x1 + 0.3), C.z0 - 4, s * (C.x1 - t / 2), C.z0 - 4, 2.2, t);
-  }
-  yield;
-  // (1) the paifang seen from inside (its plaque is a sign, its lanterns move — `templeSigns`, `templeMotion`)
-  b.push(0, 0, COURT_GATE.z);
-  paifang(b, COURT_GATE.g);
-  b.pop();
-  // (3) the censer in the middle of the court (its smoke rises — `templeMotion`)
-  censerBig(b, TEMPLE_POINTS.censer.x, TEMPLE_POINTS.censer.z, 1.0);
-  // (4) the bamboo groves sway (`templeMotion`); (5) the stone lanterns
-  for (const l of COURT_LANTERNS) stoneLantern(b, l.x, l.z, 1.0);
-  yield;
-  // (6) the main hall at the end of the court: the map's facade (podium, double stair, railing, round windows and door,
-  // double hip-and-gable roof)
-  b.push(0, 0, H.z);
-  mainHall(b, H.w, H.d);
-  b.pop();
-  // outside the walls: pines and bamboo peeking over (the hillside)
-  for (const [x, z] of [
-    [-11.5, -4],
-    [11.5, -3],
-    [-12, 3.5],
-    [12, 4.5],
-    [-8.5, -12.5],
-    [8.8, -12.8],
-  ] as const)
-    pine(b, x, z, 1.4);
-}
-
-/**
- * V26-85: the temple grounds seen on both sides of the main hall (beyond its side walls), like the court outside — a
- * flagstone walk along the hall with stone lanterns, a garden of grass with bamboo groves (they sway, `templeMotion`),
+ * V26-85: the temple grounds seen on both sides of the main hall (beyond its side walls) — a
+ * flagstone walk along the hall with stone lanterns, a garden of grass with bamboo groves (still since V26-102),
  * the red compound wall with its tiled cap, and pines on the hillside beyond. Decorative only: nothing there is walkable.
  */
-export const HALL_SIDE_BAMBOO: readonly (RoomPoint & { r: number })[] = [-1, 1].flatMap((s) => [
+const HALL_SIDE_BAMBOO: readonly (RoomPoint & { r: number })[] = [-1, 1].flatMap((s) => [
   { x: HALL_X + s * 12.6, z: -4.6, r: 1.05 },
   { x: HALL_X + s * 12.4, z: 2.4, r: 1.0 },
   { x: HALL_X + s * 16.8, z: -1.2, r: 1.1 },
@@ -210,7 +112,7 @@ function hallGrounds(b: Builder): void {
     const xc = xw + s * HALL_YARD;
     compoundWall(b, xc, H.z0 - 3.2, xc, H.z1 + 3.0, 2.2, 0.3);
     compoundWall(b, xw, H.z0 - 3.2, xc, H.z0 - 3.2, 2.2, 0.3);
-    // a censer-less garden: soil beds under the groves (drawn by `templeMotion`), low shrubs
+    // a censer-less garden: low shrubs between the bamboo groves
     for (const [dx, z] of [
       [3.8, 5.6],
       [3.6, -1.2],
@@ -230,6 +132,12 @@ function hallGrounds(b: Builder): void {
       [19.2, 5.0, 1.5],
     ] as const)
       pine(b, xw + s * dx, z, k);
+  }
+  // the bamboo groves, standing still (V26-102: no swaying)
+  for (const [i, c] of HALL_SIDE_BAMBOO.entries()) {
+    b.push(c.x, 0, c.z);
+    bambooGrove(b, seeded(31 + i * 17), c.r, 4.4, 11);
+    b.pop();
   }
   // pines behind the hall, over its back wall
   for (const [x, z] of [
@@ -399,23 +307,9 @@ function signMesh(
   return new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: t }));
 }
 
-/** The plaques: 福 on the gate (both faces), 大雄宝殿 over the hall's door, 功德箱 on the merit box. */
+/** The plaque 功德箱 on the merit box (V26-101: the gate's 福 and the facade's 大雄宝殿 went with the courtyard). */
 export function templeSigns(font: string): { meshes: Mesh[]; dispose: () => void } {
   const out: Mesh[] = [];
-  const add = (text: string, w: number, h: number, x: number, y: number, z: number, ry = 0) => {
-    const m = signMesh(text, w, h, '#f3c64b', '#1d2f5a', font);
-    if (!m) return;
-    m.position.set(x, y, z);
-    m.rotation.y = ry;
-    out.push(m);
-  };
-  const gp = paifangLayout(COURT_GATE.g).plaque;
-  const gz = COURT_GATE.z;
-  add('福', gp.w * 0.92, gp.h * 0.92, 0, gp.y, gz - gp.z - 0.01, Math.PI);
-  add('福', gp.w * 0.92, gp.h * 0.92, 0, gp.y, gz + gp.z + 0.01);
-  const H = COURT_HALL_SIZE;
-  const hp = hallLayout(H.w, H.d).plaque;
-  add('大雄宝殿', hp.w * 0.92, hp.h * 0.8, 0, hp.y, H.z + hp.z + 0.1);
   const M = HALL_MERIT_BOX;
   const mz = M.z1 - 0.02;
   const sign = signMesh('功德箱', 1.0, 0.34, '#f3c64b', '#9c2a22', font);
@@ -439,24 +333,16 @@ export function templeSigns(font: string): { meshes: Mesh[]; dispose: () => void
 /** Decorative motion (§7 "Chuyển động trang trí"): still under reduced motion or a slow device (AC-15.4, AC-15.5). */
 export interface TempleMotion {
   group: Group;
-  /** V26-99 P2-2: the parts of each area (only the HV's area is drawn). */
-  court: Group;
-  hall: Group;
   tick(t: number): void;
   dispose(): void;
 }
 
-/** Incense smoke over both censers, lanterns swaying, candle flames, the court's bamboo groves swaying. */
-/** The steps of `templeMotion` (V26-99 P2-2: one bamboo grove per step). */
+/** Incense smoke over the altar's censer, lanterns swaying, candle flames (V26-102: the bamboo no longer sways). */
+/** The steps of `templeMotion` (V26-99 P2-2). */
 export function* templeMotionSteps(
   material: (key: string) => Material,
 ): Generator<void, TempleMotion> {
   const group = new Group();
-  const court = new Group();
-  const hall = new Group();
-  group.add(court, hall);
-  /** The area a part at x belongs to (the hall is drawn apart, at x = HALL_X). */
-  const areaOf = (x: number) => (x < HALL_X / 2 ? court : hall);
   const smokeMat = new MeshBasicMaterial({
     color: 0xe9e4dc,
     transparent: true,
@@ -469,13 +355,12 @@ export function* templeMotionSteps(
     for (let i = 0; i < 6; i++) {
       const m = new Mesh(puffGeo, smokeMat);
       m.renderOrder = 2;
-      areaOf(x).add(m);
+      group.add(m);
       puffs.push({ m, x, y, z, s, phase: i / 6 });
     }
   };
-  smoke(TEMPLE_POINTS.censer.x, 1.85, TEMPLE_POINTS.censer.z + 0.25, 1);
   smoke(TEMPLE_POINTS.buddha.x, 1.75, TEMPLE_POINTS.altar.z, 0.5);
-  // red lanterns: two at the gate, four in the hall
+  // red lanterns: four in the hall
   const lanternGeo = new SphereGeometry(1, 14, 10);
   const lanterns: { g: Group; phase: number }[] = [];
   const lantern = (x: number, y: number, z: number, s: number) => {
@@ -496,27 +381,11 @@ export function* templeMotionSteps(
     tassel.scale.set(0.05 * s, 0.18 * s, 0.05 * s);
     tassel.position.y = -0.5 - 0.72 * s - 0.15 * s;
     g.add(cord, body, cap, tassel);
-    areaOf(x).add(g);
+    group.add(g);
     lanterns.push({ g, phase: lanterns.length * 1.7 });
   };
-  for (const l of paifangLayout(COURT_GATE.g).lanterns)
-    lantern(l.x, l.y + 0.5, COURT_GATE.z + l.z, 1.1);
-  // the bamboo groves of the court, each swaying as a whole from its foot (V26-67, §7 "Sân chùa" #4)
-  const groves: { g: Group; phase: number }[] = [];
-  for (const [i, c] of [...COURT_BAMBOO, ...HALL_SIDE_BAMBOO].entries()) {
-    const pb = new Builder();
-    bambooGrove(pb, seeded(31 + i * 17), c.r, 4.4, 11);
-    const g = new Group();
-    for (const m of pb.meshes(material)) {
-      m.castShadow = true;
-      m.receiveShadow = true;
-      g.add(m);
-    }
-    g.position.set(c.x, 0, c.z);
-    areaOf(c.x).add(g);
-    groves.push({ g, phase: i * 0.9 });
-    yield;
-  }
+  // the main thread back once the smoke is made (V26-99 P2-2)
+  yield;
   for (const c of HALL_COLUMNS)
     lantern(c.x + (c.x < HALL_X ? 1.4 : -1.4), HALL_WALL_H - 0.7, c.z, 1.3);
   // candle flames on the altar
@@ -526,13 +395,11 @@ export function* templeMotionSteps(
     const f = new Mesh(lanternGeo, flameMat);
     f.position.set(TEMPLE_POINTS.buddha.x + s * 2.2, 1.95, TEMPLE_POINTS.altar.z);
     f.scale.set(0.05, 0.11, 0.05);
-    areaOf(f.position.x).add(f);
+    group.add(f);
     flames.push(f);
   }
   return {
     group,
-    court,
-    hall,
     tick(t) {
       for (const p of puffs) {
         const k = (t * 0.25 + p.phase) % 1;
@@ -542,10 +409,6 @@ export function* templeMotionSteps(
       }
       smokeMat.opacity = 0.42;
       for (const l of lanterns) l.g.rotation.z = 0.06 * Math.sin(t * 1.3 + l.phase);
-      for (const b of groves) {
-        b.g.rotation.z = 0.025 * Math.sin(t * 1.1 + b.phase);
-        b.g.rotation.x = 0.018 * Math.sin(t * 0.8 + b.phase * 1.7);
-      }
       for (const [i, f] of flames.entries()) {
         const k = 1 + 0.12 * Math.sin(t * 9 + i * 2);
         f.scale.set(0.05, 0.11 * k, 0.05);
@@ -556,7 +419,6 @@ export function* templeMotionSteps(
       lanternGeo.dispose();
       smokeMat.dispose();
       flameMat.dispose();
-      for (const b of groves) b.g.traverse((o) => o instanceof Mesh && o.geometry.dispose());
       group.traverse((o) => {
         if (o instanceof Mesh && o.geometry instanceof PlaneGeometry) {
           o.geometry.dispose();
@@ -575,12 +437,6 @@ export function disposeTempleShapes(): void {
   shapes.halo.dispose();
   shapes.aura.dispose();
   shapes = null;
-}
-
-/** The courtyard of S32 in one go (`courtSteps`). */
-export function buildCourt(b: Builder): void {
-  const steps = courtSteps(b);
-  while (!steps.next().done);
 }
 
 /** The main hall of S32 in one go (`hallSteps`). */

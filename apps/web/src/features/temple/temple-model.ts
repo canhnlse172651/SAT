@@ -74,7 +74,10 @@ function roofHeight(o: RoofOptions, u: number, v: number, s: number): number {
   const a = Math.abs(u) / (o.w / 2);
   const c = Math.abs(v) / (o.d / 2);
   const corner = Math.min(1, a ** 6 + c ** 6);
-  return o.rise * s ** (o.exp ?? 1.45) + o.lift * corner * (1 - Math.min(1, s * 2.2)) ** 2;
+  // `corner` is 1 along every eave (a or c is 1 there), so it only lifts the whole eave line; the 飞檐 tips sweep up on
+  // top of it towards the four corners, where both a and c reach 1 (QA 024 TC-008 2026-12-08: the corners looked flat)
+  const tip = (a * c) ** 5;
+  return o.rise * s ** (o.exp ?? 1.45) + o.lift * (corner + tip) * (1 - Math.min(1, s * 2.2)) ** 2;
 }
 
 /**

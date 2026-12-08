@@ -26,14 +26,29 @@ export class PricesController {
 
   @Put(':itemId')
   save(@CurrentUser() p: AuthPrincipal, @Param('itemId') itemId: string, @Body() body: unknown) {
-    const req = parse(saveBody, body);
+    const req = this.parseOrLog(saveBody, body, itemId, 'save');
     return this.prices.save(p.workspaceId, itemId, req.price, req.expectedVersion);
   }
 
   @Post(':itemId/restore')
   @HttpCode(200)
   restore(@CurrentUser() p: AuthPrincipal, @Param('itemId') itemId: string, @Body() body: unknown) {
-    const req = parse(restoreBody, body);
+    const req = this.parseOrLog(restoreBody, body, itemId, 'restore');
     return this.prices.restore(p.workspaceId, itemId, req.expectedVersion);
+  }
+
+  /** NFR-9: a body refused by validation is a refused save / restore too — logged before the 400. */
+  private parseOrLog<T extends z.ZodType>(
+    schema: T,
+    body: unknown,
+    itemId: string,
+    op: 'save' | 'restore',
+  ) {
+    try {
+      return parse(schema, body);
+    } catch (err) {
+      this.prices.logRejected(itemId, op, 'invalid');
+      throw err;
+    }
   }
 }

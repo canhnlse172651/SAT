@@ -69,9 +69,14 @@ export class AuthService {
     if (await this.users.exists({ emailKey: input.email })) throw emailTakenError();
 
     const userId = new Types.ObjectId();
+    // The creation time follows the Clock port (dev / test clock too): features dated from the workspace's creation
+    // (021 first draw) must see the same "now" as every other business rule.
+    const now = this.clock.now();
     const workspace = await this.workspaces.create({
       name: workspaceNameFor(input.displayName),
       ownerId: userId,
+      createdAt: now,
+      updatedAt: now,
     });
     try {
       await this.users.create({

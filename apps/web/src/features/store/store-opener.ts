@@ -1,5 +1,6 @@
 import type { NavigateFunction } from 'react-router';
 import { SCREENS } from '../../app/screens';
+import { pageLoadedByChunkReload } from '../../lib/load-with-retry';
 import { STORE_PATH } from './store-path';
 
 // 019 AC-3.2 / AC-7.4: S22 is replaced by the S26 map — a Store opened directly goes back there
@@ -21,13 +22,16 @@ export function openStore(navigate: NavigateFunction, id: string): void {
 
 /**
  * 017 AC-17.4: "Quay lại" goes back to the HV screen that opened the Store (S10 with the modal open comes back through
- * its `?hop=nhan-vat` entry), or to S26 "Giải trí" (019, was S22) when S24 was opened directly (`key` "default" = first entry of this app).
+ * its `?hop=nhan-vat` entry), or to S26 "Giải trí" (019, was S22) when S24 was opened directly (`key` "default" = first entry of this app)
+ * or when this page is the reload S24 started itself because its 3D part could not be fetched (AC-21.9: the browser
+ * history still holds the screen before, but the HV did not come from it in this page).
  * Then the opener gets the focus once it is on screen again (NFR-14), checked for up to 3 s while the page loads.
  */
 export function leaveStore(navigate: NavigateFunction, locationKey: string): void {
   const id = opener;
   opener = null;
-  if (locationKey === 'default') void navigate(GAME_PATH, { replace: true });
+  if (locationKey === 'default' || (!id && pageLoadedByChunkReload()))
+    void navigate(GAME_PATH, { replace: true });
   else void navigate(-1);
   if (!id) return;
   const until = Date.now() + 3000;

@@ -6,7 +6,7 @@ import type { Material, Object3D, Texture, WebGLRenderer } from 'three';
  */
 
 /**
- * Idle "breathing" and decorative motion (incense smoke, swaying bamboo, beams, a plaque turning…) is drawn at about
+ * Idle "breathing" and decorative motion (incense smoke, swaying lanterns, beams, a plaque turning…) is drawn at about
  * 30 fps: on a 60 Hz screen every second frame. A little under 33.3 ms so the rAF jitter never skips two frames.
  */
 export const DECOR_FRAME_MS = 30;

@@ -590,6 +590,14 @@ export function buildHospital(b: Builder, w: number, d: number, ctx: CivicContex
   for (const v of [0.05, 1.15]) b.cyl('post', 1.92, 0, lFront + v, 0.02, 0.27, 6);
   return {
     top: cy + 0.9,
+    featureBoxes: {
+      tower: [0, TH / 2, tz, TW, TH, TD],
+      redCross: [0, cy, tFront - 0.25, 1.6, 1.6, 0.2],
+      helipad: [-0.4, TH + 0.15, hz, 2.5, 0.2, 2.5],
+      hospitalSign: [-0.7, plinth + LH - 0.2, lFront + 0.07, 3.0, 0.3, 0.1],
+      pharmacy: [px, plinth + 0.8, wFront + 0.05, WW - 0.3, 1.5, 0.2],
+      canopy: [0, plinth + 2.0, cz - 0.05, 4.8, 0.2, cd + 0.1],
+    },
     features: [
       'whiteBuilding3',
       'tower6',

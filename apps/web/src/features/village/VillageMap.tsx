@@ -1,9 +1,10 @@
 import type { DestinationId, DrawableFigure } from '@sat/shared';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { prefetchScreen } from '../../app/screen-pages';
 import { Icon } from '../../components';
 import { isChunkLoadError } from '../../lib/chunk-error';
-import { importWithRetry } from '../../lib/load-with-retry';
-import { qaHooksEnabled } from '../../lib/qa-hooks';
+import { sharedImport } from '../../lib/load-with-retry';
+import { qaHooksEnabled, qaHooksLean } from '../../lib/qa-hooks';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import { noteRoute, park, take as takeParked } from '../../lib/scene-keeper';
 import type * as CityScene from './city-scene';
@@ -61,21 +62,37 @@ const inGiaiTriVisit = (path: string): boolean =>
 /**
  * V26-99 P2: the scene chunk (three and the town) is requested as soon as this module is loaded — in parallel with the
  * page's first render and its API calls, not after the page has mounted. A failed request is retried on mount
- * (P3-2: `importWithRetry`).
+ * (P3-2: `sharedImport` — one retried load shared with the route's prefetch).
  */
 type SceneModule = typeof CityScene;
 let scenePromise: Promise<SceneModule> | null = null;
 function loadScene(): Promise<SceneModule> {
-  scenePromise ??= importWithRetry(() => import('./city-scene')).catch((err: unknown) => {
-    scenePromise = null;
-    throw err;
-  });
+  scenePromise ??= sharedImport('city-scene', () => import('./city-scene')).catch(
+    (err: unknown) => {
+      scenePromise = null;
+      throw err;
+    },
+  );
   return scenePromise;
 }
 if (import.meta.env.MODE !== 'test' && typeof window !== 'undefined') {
   loadScene().catch(() => {});
   // the town's geometry is built by a worker meanwhile (`town-prefetch.ts`)
   prefetchTown();
+}
+
+/** Perf plan 5: the screen a building opens, fetched while the chibi walks to its door (the map's own data are loaded). */
+const SCREEN_OF: Partial<Record<VillageItem['kind'], string>> = {
+  game: 'S27',
+  store: 'S24',
+  lucky: 'S28',
+  topic: 'S31',
+  temple: 'S32',
+};
+function prefetchBehind(id: ItemId): void {
+  const kind = VILLAGE_ITEMS.find((i) => i.id === id)?.kind;
+  const screen = kind ? SCREEN_OF[kind] : undefined;
+  if (screen) prefetchScreen(screen);
 }
 
 /**
@@ -384,10 +401,12 @@ export function VillageMap({
     };
   };
   const qaOn = qaHooksEnabled();
+  // perf harness: only the state it reads (perf plan 1) — the QA scripts keep the full hooks
+  const qaLean = qaOn && qaHooksLean();
   const writeQa = () => {
     if (!qaOn) return;
     const h = handle.current;
-    const city = h?.qa();
+    const city = h?.qa(qaLean);
     root.current?.setAttribute(
       'data-village',
       JSON.stringify({
@@ -443,6 +462,7 @@ export function VillageMap({
         if (!gone) setRestoring(slow);
       },
       onWalk: (to) => live.current.onWalk?.(to),
+      onHeading: prefetchBehind,
       onOthers: (view) => live.current.onOthers?.(view),
       onIcons: (drawn) => setIcons(drawn),
       // AC-4.7: the map counts as drawn (and the loading screen closes) after its first frame is on the screen
@@ -503,7 +523,7 @@ export function VillageMap({
     // QA only (V26-99): the state for the QA scripts, written 6 × a second
     const timer = qaOn
       ? window.setInterval(() => {
-          refreshChrome();
+          if (!qaLean) refreshChrome();
           writeQa();
         }, 150)
       : 0;
@@ -628,9 +648,14 @@ export function VillageMap({
     return () => document.removeEventListener('pointerdown', onPress, true);
   }, [guideOpen]);
 
-  // focus the building we came back to, else nothing here (the page focuses its title)
+  // focus the building we came back to, else nothing here (the page focuses its title); that focus keeps the first view
+  // centred on the chibi (AC-4.3, 024 AC-2.5) — it does not reveal the building like a keyboard focus does (QA 024 TC-013
+  // 2026-12-08: the wide temple compound pulled the view off the chibi)
+  const returnFocus = useRef<ItemId | null>(null);
   useEffect(() => {
-    if (focusItem) focusSoon(() => labels.current.get(focusItem));
+    if (!focusItem) return;
+    returnFocus.current = focusItem;
+    focusSoon(() => labels.current.get(focusItem));
   }, [focusItem]);
 
   // wheel zoom needs a non-passive listener to keep the page from scrolling
@@ -829,7 +854,9 @@ export function VillageMap({
               }}
               onFocus={() => {
                 setHighlight(item.id);
-                handle.current?.reveal(item.id);
+                const back = returnFocus.current === item.id;
+                returnFocus.current = null;
+                if (!back) handle.current?.reveal(item.id);
               }}
               onBlur={() => setHighlight(null)}
               onPointerEnter={(e) => {

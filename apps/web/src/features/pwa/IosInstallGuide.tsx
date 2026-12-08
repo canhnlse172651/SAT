@@ -44,7 +44,8 @@ export function IosInstallGuide() {
       <ol className="pwa-guide__steps">
         <li>
           <span className="pwa-guide__text">
-            Chạm nút <strong>“Chia sẻ”</strong> (hình vuông có mũi tên hướng lên) trên thanh công cụ của trình duyệt.
+            Chạm nút <strong>“Chia sẻ”</strong> (hình vuông có mũi tên hướng lên) trên thanh công cụ
+            của trình duyệt.
           </span>
           <ShareGlyph />
         </li>
@@ -59,11 +60,12 @@ export function IosInstallGuide() {
           </span>
         </li>
       </ol>
-      <p className="pwa-guide__note">Sau khi cài, hãy mở SAT từ màn hình chính và đăng nhập lại một lần.</p>
+      <p className="pwa-guide__note">
+        Sau khi cài, hãy mở SAT từ màn hình chính và đăng nhập lại một lần.
+      </p>
       <p className="pwa-guide__note">
         Nếu bạn đang mở SAT trong Zalo, Facebook hoặc Messenger, hãy mở bằng Safari trước.
       </p>
     </Dialog>
   );
 }
-

@@ -50,8 +50,12 @@ export interface AdaptiveQualityOptions {
 }
 
 export interface AdaptiveQuality {
-  /** Report the time since the previous rendered frame, in ms. */
-  frame(dtMs: number): void;
+  /**
+   * Report one rendered frame: `dtMs` = how long it took (the time since the previous rendered frame while rendering
+   * continuously). `elapsedMs` = the time this measurement stands for, when frames are measured sparsely (a scene that
+   * only draws its decorations every ~50 ms — 024 TC-104); defaults to `dtMs`, capped like a long gap.
+   */
+  frame(dtMs: number, elapsedMs?: number): void;
   readonly level: QualityLevel;
   readonly index: number;
   /** Back to the best level (e.g. after a context restore or a new screen size). */
@@ -80,14 +84,15 @@ export function createAdaptiveQuality(options: AdaptiveQualityOptions): Adaptive
   };
 
   return {
-    frame(dt) {
+    frame(dt, elapsed = dt) {
       if (!(dt > 0) || dt > ignoreGap) return;
+      const span = elapsed > 0 ? Math.min(elapsed, ignoreGap) : dt;
       ema = ema === null ? dt : ema + (dt - ema) * 0.1;
       // step down on the smoothed frame time (a single hitch never does it)
-      if (ema > slowMs) slowFor += dt;
+      if (ema > slowMs) slowFor += span;
       else slowFor = 0;
       // step up only on a run of genuinely fast frames
-      if (dt < fastMs) fastFor += dt;
+      if (dt < fastMs) fastFor += span;
       else if (dt >= slowMs) fastFor = 0;
       if (slowFor >= downAfter && index < levels.length - 1) go(index + 1);
       else if (fastFor >= upAfter && index > 0) go(index - 1);

@@ -92,10 +92,11 @@
   flex-wrap: wrap;
   max-width: 100%;
 }
-/* NFR-7: short labels ("Nữ", "Áo") still give a 44 × 44 px target */
+/* NFR-7: short labels ("Nữ", "Áo") still give a 44 × 44 px target — 48 px so the whole 44 × 44 square lies inside the
+   button, never on the edge it shares with its neighbour (QA 017 TC-157) */
 .store-pick .seg__item {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
 }
 .store-main {
   display: grid;

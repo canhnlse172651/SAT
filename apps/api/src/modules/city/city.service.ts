@@ -284,7 +284,14 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
     });
     this.hub.commitRate(p.userId);
     const message = this.messageDto(
-      { _id: doc._id, workspaceId: doc.workspaceId, userId: doc.userId, text: doc.text, sentAt: doc.sentAt, createdAt: doc.createdAt },
+      {
+        _id: doc._id,
+        workspaceId: doc.workspaceId,
+        userId: doc.userId,
+        text: doc.text,
+        sentAt: doc.sentAt,
+        createdAt: doc.createdAt,
+      },
       player.name,
     );
     const exclude = await this.blockersOf(p.workspaceId, p.userId);

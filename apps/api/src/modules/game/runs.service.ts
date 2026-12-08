@@ -86,8 +86,9 @@ export class RunsService {
     if ((counts.get(req.level) ?? 0) < GAME_RULES.minWordsPerLevel) {
       this.log.warn({
         action: 'game.run.start.rejected',
+        result: 'rejected',
         reason: 'notEnoughWords',
-        level: req.level,
+        hskLevel: req.level,
       });
       throw new AppError(
         409,
@@ -105,7 +106,11 @@ export class RunsService {
       level: req.level,
     });
     if (!started.ok) {
-      this.log.warn({ action: 'game.run.start.rejected', reason: 'rateLimited' });
+      this.log.warn({
+        action: 'game.run.start.rejected',
+        result: 'rejected',
+        reason: 'rateLimited',
+      });
       throw new AppError(429, ERROR_CODES.RATE_LIMITED, GAME_MESSAGES.tooManyStarts);
     }
     const seed = randomInt(0, 2 ** 32);
@@ -124,8 +129,10 @@ export class RunsService {
     });
     this.log.log({
       action: 'game.run.start',
+      result: 'ok',
       runId: String(runId),
-      level: req.level,
+      // not `level`: that key is the log level of pino (QA TC-159)
+      hskLevel: req.level,
       questions: questions.length,
     });
     return {
@@ -149,7 +156,7 @@ export class RunsService {
 
   /** A refused result (NFR-9): every refusal writes `game.run.rejected` with its reason, ids only. */
   private rejected(runId: string, reason: string): AppError {
-    this.log.warn({ action: 'game.run.rejected', runId, reason });
+    this.log.warn({ action: 'game.run.rejected', result: 'rejected', runId, reason });
     return new AppError(422, GAME_ERROR_CODES.RUN_REJECTED, GAME_MESSAGES.notRecorded, { reason });
   }
 
@@ -267,6 +274,7 @@ export class RunsService {
     });
     this.log.log({
       action: 'game.run.end',
+      result: 'ok',
       runId: String(run._id),
       credited: credit.credited,
       raw: credit.raw,

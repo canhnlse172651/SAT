@@ -1,6 +1,6 @@
 import { type DrawableFigure, type StoreItemDto, describeFigure } from '@sat/shared';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { importWithRetry } from '../../lib/load-with-retry';
+import { sharedImport } from '../../lib/load-with-retry';
 import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import { ItemArt } from '../chibi/ItemArt';
 import type { Scene3DFailure } from '../village/Scene3DError';
@@ -100,7 +100,7 @@ export function Booth({ items, selected, figure, saved, onPick, onFail }: BoothP
     const qa = root.current;
     if (!el || !qa) return;
     let gone = false;
-    importWithRetry(() => import('./booth-scene'))
+    sharedImport('booth-scene', () => import('./booth-scene'))
       .then((m) => {
         if (gone) return;
         try {

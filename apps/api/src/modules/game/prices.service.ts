@@ -50,7 +50,13 @@ export class PricesService {
     const item = this.item(itemId);
     const stored = price === item.defaultPrice ? null : price;
     const row = await this.write(workspaceId, item, expectedVersion, stored, 'save');
-    this.log.log({ action: 'store.price.save', itemId, price, custom: stored !== null });
+    this.log.log({
+      action: 'store.price.save',
+      result: 'ok',
+      itemId,
+      price,
+      custom: stored !== null,
+    });
     return row;
   }
 
@@ -58,8 +64,22 @@ export class PricesService {
   async restore(workspaceId: string, itemId: string, expectedVersion: number) {
     const item = this.item(itemId);
     const row = await this.write(workspaceId, item, expectedVersion, null, 'restore');
-    this.log.log({ action: 'store.price.restore', itemId });
+    this.log.log({ action: 'store.price.restore', result: 'ok', itemId });
     return row;
+  }
+
+  /**
+   * NFR-9: a save / restore refused before it reached the store (its body not valid) — the reason only, never the body;
+   * an id outside the catalogue is not echoed into the log.
+   */
+  logRejected(itemId: string, op: 'save' | 'restore', reason: 'invalid') {
+    this.log.warn({
+      action: 'store.price.rejected',
+      result: 'rejected',
+      reason,
+      itemId: storeItem(itemId) ? itemId : null,
+      op,
+    });
   }
 
   /** AC-15.6: an id outside the catalogue answers like missing content. */
@@ -100,6 +120,7 @@ export class PricesService {
       if (err instanceof AppError && err.status === 409)
         this.log.warn({
           action: 'store.price.rejected',
+          result: 'rejected',
           reason: 'conflict',
           itemId: item.id,
           op: action,

@@ -19,7 +19,15 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { ITEM_PLANS, PLANE_LENGTH, PLANE_PARKS, PLATFORM, TOWER, TRAIN } from '@sat/shared';
+import {
+  type HouseStyle,
+  ITEM_PLANS,
+  PLANE_LENGTH,
+  PLANE_PARKS,
+  PLATFORM,
+  TOWER,
+  TRAIN,
+} from '@sat/shared';
 import {
   type Animated,
   Builder,
@@ -112,6 +120,7 @@ export function signMesh(
 export class Place {
   readonly features: string[] = [];
   readonly parts: Record<string, Object3D> = {};
+  readonly boxes: NonNullable<ItemArt['featureBoxes']> = {};
   constructor(
     readonly b: Builder,
     readonly ctx: PlaceContext,
@@ -119,6 +128,11 @@ export class Place {
 
   feature(...keys: string[]): void {
     this.features.push(...keys);
+  }
+
+  /** Where a checklist feature stands (its box in the item's frame, metres) — read by the QA hook for NFR-17. */
+  mark(key: string, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number): void {
+    this.boxes[key] = [cx, cy, cz, sx, sy, sz];
   }
 
   /** A separately batched sub-group at (x, y, z) of the item's frame; `anim` makes it move (never under reduced motion). */
@@ -174,7 +188,7 @@ export class Place {
   }
 
   art(top: number): ItemArt {
-    return { top, features: this.features, parts: this.parts };
+    return { top, features: this.features, parts: this.parts, featureBoxes: this.boxes };
   }
 }
 
@@ -633,7 +647,7 @@ function temple(pl: Place, w: number, d: number, rng: () => number): ItemArt {
     'gateSteps',
     'lanterns',
   );
-  // (3) bamboo groves on both sides of the forecourt, swaying gently
+  // (3) bamboo groves on both sides of the forecourt (V26-102: standing still, no swaying)
   const groves: [number, number][] = [
     [-W / 2 + 4.2, gz - 2.8],
     [W / 2 - 4.2, gz - 2.8],
@@ -641,10 +655,7 @@ function temple(pl: Place, w: number, d: number, rng: () => number): ItemArt {
     [W / 2 - 4.0, gz - 7.6],
   ];
   groves.forEach(([x, z], i) =>
-    part(`bamboo${i + 1}`, x, base, z, (pb) => bambooGrove(pb, rng, 2.1, 8.2, 12), {
-      kind: 'swing',
-      phase: i * 0.9,
-    }),
+    part(`bamboo${i + 1}`, x, base, z, (pb) => bambooGrove(pb, rng, 2.1, 8.2, 12)),
   );
   pl.feature('bamboo', 'bambooGroves4');
   // (4) the bronze censer in the middle of the forecourt (smoke rising) and four stone lanterns along the path
@@ -716,6 +727,58 @@ export function buildPlace(
       return null;
   }
 }
+
+/**
+ * Style keys of the decorative houses (city-art `styledHouse`), same vocabulary as `PLACE_STYLES` (footprint, storeys,
+ * roof, wall, windows / balconies) — QA compares every topic place with every house (022 AC-22.3, TC-151).
+ */
+export const HOUSE_STYLE_KEYS: Record<HouseStyle, string[]> = {
+  gable: [
+    'footprint:rowHouse',
+    'storeys:2',
+    'roof:gableAlongStreet',
+    'wall:painted',
+    'windows:shutters',
+  ],
+  cottage: [
+    'footprint:cottage',
+    'storeys:1',
+    'roof:hipTiles',
+    'wall:painted',
+    'windows:flowerBoxes',
+  ],
+  narrow: [
+    'footprint:narrowTownhouse',
+    'storeys:3',
+    'roof:gableToStreet',
+    'wall:painted',
+    'balconies:iron',
+  ],
+  flat: ['footprint:block', 'storeys:2', 'roof:flatTerrace', 'wall:painted', 'windows:wideModern'],
+  tower: [
+    'footprint:cornerTower',
+    'storeys:2',
+    'roof:coneAndGable',
+    'wall:painted',
+    'windows:small',
+  ],
+  brick: ['footprint:brickHouse', 'storeys:2', 'roof:lowGable', 'wall:brickRed', 'windows:plain'],
+  timber: [
+    'footprint:timberHouse',
+    'storeys:2',
+    'roof:steepGable',
+    'wall:halfTimber',
+    'windows:lattice4',
+  ],
+  villa: ['footprint:villa', 'storeys:2', 'roof:hipPortico', 'wall:painted', 'columns:4'],
+  mansard: [
+    'footprint:townhouseMansard',
+    'storeys:2',
+    'roof:mansard',
+    'wall:painted',
+    'windows:dormers',
+  ],
+};
 
 /** Style keys of a place for AC-22.3 (footprint, storeys, roof, walls, windows, balconies) — QA compares pairs. */
 export const PLACE_STYLES: Partial<Record<ItemId, string[]>> = {

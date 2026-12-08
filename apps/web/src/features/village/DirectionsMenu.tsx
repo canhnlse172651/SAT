@@ -115,10 +115,13 @@ export function DirectionsMenu({
     const cap = map.clientHeight * MAX_SHARE;
     const h = Math.min(
       cap,
-      list ? list.scrollHeight + sub.current.offsetHeight - list.clientHeight : sub.current.offsetHeight,
+      list
+        ? list.scrollHeight + sub.current.offsetHeight - list.clientHeight
+        : sub.current.offsetHeight,
     );
     const limit = Math.max(GAP, map.clientHeight - GAP - h);
-    if (fly.top > limit) setFly({ ...fly, top: limit, maxHeight: Math.min(cap, map.clientHeight - limit - GAP) });
+    if (fly.top > limit)
+      setFly({ ...fly, top: limit, maxHeight: Math.min(cap, map.clientHeight - limit - GAP) });
     if (focusSub.current) {
       focusSub.current = false;
       subRows()[fly.over ? 1 : 0]?.focus();
@@ -249,19 +252,20 @@ export function DirectionsMenu({
           aria-haspopup={d.group ? 'menu' : undefined}
           aria-expanded={expanded}
           aria-controls={expanded ? SUBMENU_ID : undefined}
-          onClick={() => (d.group ? (expanded ? closeGroup() : openGroup(d.id, true)) : onChoose(d))}
+          onClick={() =>
+            d.group ? (expanded ? closeGroup() : openGroup(d.id, true)) : onChoose(d)
+          }
         >
-          {/* V26-92: a destination row — the name on the left, the 3D icon on the right; V26-94: a group row (a submenu)
-              — the icon on the left, the name, then its chevron */}
-          {d.group && image}
-          <span className="village-guide__name">{d.name}</span>
-          {d.group ? (
+          {/* V26-92: a destination row — the name on the left, the 3D icon on the right; V26-100 (withdraws V26-94): a
+              group row (a submenu) lines up with them — its chevron at the left edge (‹, towards the submenu beside the
+              menu), then the name, the 3D icon at the right edge */}
+          {d.group && (
             <span className="village-guide__chevron" data-open={expanded ? '' : undefined}>
-              <Icon name="fwd" size={18} />
+              <Icon name="back" size={18} />
             </span>
-          ) : (
-            image
           )}
+          <span className="village-guide__name">{d.name}</span>
+          {image}
         </button>
       </li>
     );

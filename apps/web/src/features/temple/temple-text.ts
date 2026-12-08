@@ -5,15 +5,11 @@ export const TEMPLE_TEXT = {
   name: 'Chùa',
   title: 'Chùa · 寺庙 sìmiào',
   back: 'Quay lại',
-  court: 'Sân chùa',
   hall: 'Chánh điện',
   mine: 'Lời cầu nguyện của tôi',
   // bottom panel (REQ-4 – REQ-6)
-  courtLine: 'Vào chánh điện để lạy Phật, cầu nguyện và cúng dường.',
-  enter: 'Vào chánh điện',
   hallLine: 'Chạm một bồ đoàn trống để ngồi xuống lạy Phật.',
   sit: 'Ngồi vào bồ đoàn',
-  exit: 'Ra sân chùa',
   bow: 'Lạy Phật',
   pray: 'Cầu nguyện',
   offer: 'Cúng dường',
@@ -63,7 +59,6 @@ export const TEMPLE_TEXT = {
   offerFailed: 'Chưa cúng dường được. Vui lòng thử lại.',
   // screen reader, load error (AC-15.2, AC-1.6)
   bowed: 'Bạn đã lạy Phật.',
-  inArea: (area: string): string => `Bạn đang ở ${area}.`,
   seated: 'Bạn đã ngồi vào bồ đoàn.',
   loadFailed: 'Không tải được Chùa. Vui lòng thử lại.',
   retry: 'Thử lại',

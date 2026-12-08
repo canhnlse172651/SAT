@@ -415,8 +415,12 @@
   color: var(--chat-ink-2);
   font-size: var(--fs-sm);
 }
+/* on the darker band: the green alone was 4.42:1 over an all-white map (NFR-7, 023 QA TC-086) */
 .missions-box__bonus {
   margin: var(--sp-3) 0 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--chat-band);
   color: var(--chat-mine);
   font-weight: 700;
 }

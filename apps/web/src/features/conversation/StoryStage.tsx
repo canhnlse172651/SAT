@@ -8,7 +8,7 @@ import {
 } from '@sat/shared';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { HanziText, Icon, PinyinText } from '../../components';
-import { importWithRetry } from '../../lib/load-with-retry';
+import { sharedImport } from '../../lib/load-with-retry';
 import { createDomWriter } from '../chibi/scene-perf';
 import type { Scene3DFailure } from '../village/Scene3DError';
 import type { Anchors, StorySceneHandle } from './story-scene';
@@ -251,7 +251,7 @@ export function StoryStage({
     let h: StorySceneHandle | null = null;
     // V26-99 P2-1: the place is built in slices; leaving before it is ready stops the build
     const abort = new AbortController();
-    void importWithRetry(() => import('./story-scene'))
+    void sharedImport('story-scene', () => import('./story-scene'))
       .then(async ({ mountStory, StoryBuildAborted }) => {
         if (gone) return;
         try {

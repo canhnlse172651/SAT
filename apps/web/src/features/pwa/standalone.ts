@@ -5,7 +5,8 @@ import { useMediaQuery } from '../../lib/use-media-query';
 export const STANDALONE_QUERY = '(display-mode: standalone)';
 
 const iosStandalone = () =>
-  typeof navigator !== 'undefined' && (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  typeof navigator !== 'undefined' &&
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 export function isStandalone(): boolean {
   const list = typeof window.matchMedia === 'function' ? window.matchMedia(STANDALONE_QUERY) : null;

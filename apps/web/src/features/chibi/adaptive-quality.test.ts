@@ -61,6 +61,27 @@ describe('createAdaptiveQuality', () => {
     expect(q.index).toBe(0);
   });
 
+  it('a scene drawing only its decorations (one measured frame every 50 ms) still steps back up after 10 s — 024 TC-104', () => {
+    const q = createAdaptiveQuality({ levels: qualityLevels(2) });
+    feed(q, 40, 3100);
+    expect(q.index).toBe(1);
+    for (let t = 0; t < 9900; t += 50) q.frame(16.7, 50);
+    expect(q.index).toBe(1);
+    for (let t = 0; t < 200; t += 50) q.frame(16.7, 50);
+    expect(q.index).toBe(0);
+  });
+
+  it('sparse slow frames step down after 3 s of elapsed time; an elapsed span is capped like a long gap', () => {
+    const q = createAdaptiveQuality({ levels: qualityLevels(2) });
+    for (let t = 0; t < 2900; t += 50) q.frame(40, 50);
+    expect(q.index).toBe(0);
+    for (let t = 0; t < 200; t += 50) q.frame(40, 50);
+    expect(q.index).toBe(1);
+    const r = createAdaptiveQuality({ levels: qualityLevels(2) });
+    for (let i = 0; i < 5; i++) r.frame(40, 5000);
+    expect(r.index).toBe(0);
+  });
+
   it('ignores long gaps (hidden tab, idle on-demand rendering) instead of reading them as slow', () => {
     const q = createAdaptiveQuality({ levels: qualityLevels(2) });
     for (let i = 0; i < 20; i++) q.frame(1000);

@@ -455,6 +455,13 @@ function restaurant(pl: Place, w: number, d: number, rng: () => number): ItemArt
   cylZ(b, 'timber', wx, eave + rise * 0.55 - 0.1, zw + 0.12, 0.3, 0.04, 24);
   lattice(b, wx, eave + rise * 0.55 - 0.1, zw + 0.15, 0.34, 0.34, 2, 2);
   pl.feature('lShape', 'wing', 'horseHeadWall', 'whiteWalls');
+  // NFR-17 (QA): where the visible checklist features stand
+  pl.mark('sign', ex, py, uf + 0.15, 3.1, 1.16, 0.2);
+  pl.mark('stoneLions', ex, plinth + 0.5, gf + 0.8, 3.2, 1.0, 0.7);
+  pl.mark('lanterns', 0, sy - 0.3, gf + 0.3, GW, 0.7, 0.4);
+  pl.mark('moonWindow', moonX, wy, uf + 0.05, 0.7, 0.7, 0.1);
+  pl.mark('horseHeadWall', wx, (wuy + wtop) / 2, zw, WW + 1.3, wtop - wuy + 0.4, 0.5);
+  pl.mark('bamboo', gwx, plinth + 1.5, gf - 0.6, 1.0, 3.0, 1.3);
   return pl.art(Math.max(top, wtop + 0.5) + 0.4);
 }
 
@@ -505,6 +512,7 @@ function hotel(pl: Place, w: number, d: number): ItemArt {
   pl.sign('酒店', 0, TH + 0.35, tz + (TD - 0.8) / 2 + 0.02, 2.4, 0.62, 'gold', 'navy');
   b.cyl('gold', 0, TH + 0.75, tz, 0.08, 0.9, 8, 0.2);
   pl.feature('sign');
+  pl.mark('sign', 0, TH + 0.35, tz + (TD - 0.8) / 2, 2.4, 0.62, 0.1);
   // the porte-cochère: a navy canopy with a gold edge on four columns; the revolving door under it
   const cz = (pf + d / 2) / 2;
   b.box('navy', 0, 1.75, cz, 5.0, 0.16, d / 2 - pf + 0.1);
@@ -513,6 +521,7 @@ function hotel(pl: Place, w: number, d: number): ItemArt {
     for (const z of [d / 2 - 0.25]) b.cyl('frame', x, 0, z, 0.07, 1.68, 10);
   pl.sign('酒店', 0, 1.75, d / 2 + 0.02, 1.0, 0.16, 'gold', 'navy');
   pl.feature('canopy');
+  pl.mark('canopy', 0, 1.75, cz, 5.04, 0.2, d / 2 - pf + 0.1);
   pl.part(
     'revolvingDoor',
     0,
@@ -766,6 +775,11 @@ function transit(pl: Place, w: number, d: number): ItemArt {
   b.box('gold', 0, ry + 1.72, cz, 2.7, 0.06, 0.2);
   clock(b, 0, ry + 1.05, cz + 0.08, 0.55);
   pl.sign('交通中心', 0, ry + 0.2, cz + 0.09, 2.2, 0.4, 'white', 'navy');
+  pl.mark('clock', 0, ry + 1.05, cz + 0.08, 1.1, 1.1, 0.1);
+  pl.mark('sign', 0, ry + 0.2, cz + 0.09, 2.2, 0.4, 0.1);
+  pl.mark('busSign', 0, H + 0.12, hf - 0.1, 1.2, 0.32, 0.1);
+  pl.mark('waveRoof', 0, ry + 0.4, hz + 0.9, w, 1.0, d - 0.4);
+  pl.mark('glassFront', 0, 1.2, hf - 0.18, HW, 2.1, 0.2);
   pl.feature(
     'clock',
     'metroStairs',
@@ -838,6 +852,9 @@ function bankPost(pl: Place, d: number, rng: () => number): ItemArt {
   cylZ(b, 'gold', bx, py + 0.45, colZ + 0.43, 0.32, 0.04, 24);
   cylZ(b, 'goldDeep', bx, py + 0.45, colZ + 0.46, 0.2, 0.02, 24);
   pl.feature('pediment', 'bankSign', 'atm');
+  pl.mark('bankSign', bx, ey, colZ + 0.45, 4.2, 0.4, 0.1);
+  pl.mark('columns6', bx, pod + H / 2, colZ, 5.8, H, 0.4);
+  pl.mark('pediment', bx, py + 0.6, colZ + 0.4, bw + 0.3, 1.2, 0.2);
   // the post office (west): two ochre storeys, arched windows, the green sign 邮局, a clock tower over its door
   const px = -3.6;
   const pw = 6.0;
@@ -865,6 +882,8 @@ function bankPost(pl: Place, d: number, rng: () => number): ItemArt {
   b.box('door', px, 0.75, pf + 0.03, 1.0, 1.4, 0.03);
   tilted(b, 'leaf', px, 1.62, pf + 0.35, 1.5, 0.05, 0.75, 0.3);
   pl.feature('postOffice', 'postSign', 'clockTower', 'mailbox');
+  pl.mark('postSign', px, 2.6, pf + 0.09, 2.0, 0.42, 0.1);
+  pl.mark('clockTower', px, 3.4, pz + 1.2, 1.5, 6.8, 1.5);
   // V26-76: it faces north — the back (seen by the camera) gets windows, a service door and a gold band; the post
   // office's west side its windows
   const zb = -d / 2 + 0.1;

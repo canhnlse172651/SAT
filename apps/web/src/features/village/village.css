@@ -410,8 +410,7 @@
    icons in --text. The buttons keep a dark edge so they stand out on any colour (AC-16.2); the menu's outer edge is a thin
    light grey line, no dark border (V26-50, AC-16.5) — its rows, soft shadow and rim make it out. Solid (≥ 95 %, same
    layout) with reduced transparency, more contrast or forced colours (AC-16.3). */
-.village-zoom__btn,
-.village-guide {
+.village-zoom__btn {
   border: 1px solid var(--glass-edge);
   background-color: var(--glass-float);
   background-image: linear-gradient(to bottom, var(--glass-sheen), transparent 60%);
@@ -420,36 +419,65 @@
     var(--shadow-raise);
   color: var(--text);
 }
-.village-guide {
-  border-color: var(--glass-line);
-  box-shadow:
-    inset 0 1px 0 var(--glass-rim),
-    var(--shadow-pop);
-}
 .village-zoom__btn:disabled {
   background-color: var(--glass-float);
   color: var(--text);
   opacity: 0.55;
 }
-.village-guide__dest:hover {
-  background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
-}
-.village-guide__icon--wait {
-  background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
-  box-shadow: inset 0 0 0 1px var(--glass-line);
-}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .village-zoom__btn,
-  .village-guide {
+  .village-zoom__btn {
     background-color: var(--glass-solid);
     background-image: none;
   }
 }
-/* more contrast asked for: the menu keeps a dark edge (AC-16.5 covers the normal mode only) */
+
+/* V26-100 (owner 2026-12-05: «chỉnh prototype giống với khung nhiệm vụ hằng ngày»): the "Chỉ đường" menu and its submenus
+   take the look of 023's "Nhiệm vụ hằng ngày" panel (020's chat look) — one dark smoky frame (≈ 70 %, pre-tinted, no
+   backdrop blur over the live canvas; 97 % under the accessibility settings), --chat-ink text (≥ 4.5:1), thin light
+   separators, a green focus ring; the round map buttons stay water drops (REQ-16). Rows, sizes and placement unchanged. */
+.village-guide {
+  border: 1px solid var(--chat-bar);
+  border-radius: 24px;
+  background: var(--chat-panel);
+  box-shadow: var(--shadow-pop);
+  color: var(--chat-ink);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .village-guide {
+    background: var(--chat-panel-solid);
+  }
+}
 @media (prefers-contrast: more) {
   .village-guide {
-    border-color: var(--glass-edge);
+    border-color: var(--chat-edge);
   }
+}
+.village-guide__list > li + li {
+  background: linear-gradient(var(--chat-bar), var(--chat-bar)) 12px 0 / calc(100% - 24px) 1px
+    no-repeat;
+}
+/* V26-100 (owner 2026-12-05: «Remove padding right của popup bản đồ»): no right padding — the 3D icons sit at the panel's
+   right edge */
+.village-guide__list {
+  padding-right: 0;
+}
+.village-guide__dest {
+  padding-right: 0;
+  color: var(--chat-ink);
+}
+.village-guide__dest:hover {
+  background: var(--chat-bar);
+}
+.village-guide__dest:focus-visible {
+  outline: 2px solid var(--chat-mine);
+  outline-offset: -2px;
+}
+.village-guide__icon {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.village-guide__icon--wait {
+  background: var(--chat-bar);
+  box-shadow: inset 0 0 0 1px var(--chat-bar);
 }
 
 /* "Trò chơi này sắp ra mắt. Hãy quay lại sau." near the building (AC-7.5) */
@@ -692,20 +720,19 @@
 .village-guide__chevron {
   flex: none;
   display: inline-flex;
-  color: var(--text-2);
+  color: var(--chat-ink-2);
   transition: transform var(--dur-1) var(--ease);
 }
-/* V26-91: a group row opens its submenu beside the menu (→ chevron); the open group row stays highlighted */
+/* V26-91: a group row opens its submenu beside the menu. */
+/* V26-100: the open group row stays highlighted like the chat's active tab; its ‹ chevron at the left edge points to the
+   submenu beside the menu */
 .village-guide__dest[aria-expanded='true'] {
-  background:
-    linear-gradient(var(--glass-sheen), var(--glass-sheen)),
-    linear-gradient(var(--glass-line), var(--glass-line));
-  background-blend-mode: normal;
+  background: var(--chat-tab-on);
 }
 .village-guide__dest[aria-expanded='true'] .village-guide__chevron {
-  color: var(--text);
+  color: var(--chat-mine);
 }
-/* the submenu: the same glass panel, placed by DirectionsMenu (top / right / max height inside the map) */
+/* the submenu: the same dark panel, placed by DirectionsMenu (top / right / max height inside the map) */
 .village-guide--sub {
   transform-origin: top right;
 }
@@ -717,5 +744,5 @@
   gap: var(--sp-2);
   min-height: 44px;
   padding-left: var(--sp-3);
-  color: var(--text-2);
+  color: var(--chat-ink-2);
 }

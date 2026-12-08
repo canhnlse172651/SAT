@@ -1,14 +1,13 @@
 /**
- * 024 S32 — the 3D temple (lazy `three` chunk; REQ-4 – REQ-6, REQ-11, AC-15.4, AC-15.5): the courtyard and the main hall
- * (`temple-art.ts`), the HV's own chibi (ring underneath), the chibis of the other HVs in the same area (walking, kneeling,
- * bowing), walking on the free floor (`@sat/shared` temple plan + 022's room grid), an automatic camera (the whole area
- * from 1024 px, following the HV below at ≥ 40 px per metre), taps on the floor / a cushion / the hall's door and a fade
- * between the areas. Under reduced motion (the HV's own setting) everything stands still: walks jump, no fade, no bow
+ * 024 S32 — the 3D temple (lazy `three` chunk; REQ-5, REQ-6, REQ-11, AC-15.4, AC-15.5): the main hall (`temple-art.ts`;
+ * V26-101: S32 opens straight inside it — no courtyard, no door between areas), the HV's own chibi (ring underneath), the
+ * chibis of the other HVs (walking, kneeling, bowing), walking on the free floor (`@sat/shared` temple plan + 022's room
+ * grid), an automatic camera (the whole hall from 1024 px, following the HV below at ≥ 40 px per metre), taps on the
+ * floor / a cushion. Under reduced motion (the HV's own setting) everything stands still: walks jump, no fade, no bow
  * motion. A slow device keeps every motion and lowers only its render resolution, shadow detail and decoration frame rate
  * (V26-99 P2-6, `createAdaptiveQuality`). The temple is built in slices that give the main thread back (P2-2).
  */
 import {
-  COURT_HALL,
   CUSHIONS,
   HALL_ALTAR,
   HALL_COLUMNS,
@@ -20,16 +19,13 @@ import {
   type RoomBox,
   type RoomPoint,
   type RoomSpot,
-  TEMPLE_COURT,
   TEMPLE_HALL,
   TEMPLE_POINTS,
-  type TempleArea,
   cushionApproach,
   cushionAt,
   drawableOf,
   nearestRoomPoint,
   roomPath,
-  templeAreaAt,
   templeGrid,
 } from '@sat/shared';
 import {
@@ -42,7 +38,6 @@ import {
   Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
-  PerspectiveCamera,
   PCFShadowMap,
   Plane,
   Ray,
@@ -81,11 +76,7 @@ import {
   readPalette,
 } from '../village/city-art';
 import {
-  COURT_BACK_H,
-  COURT_GATE,
-  COURT_HALL_DOOR,
   HALL_WALL_H,
-  courtSteps,
   disposeTempleShapes,
   hallSteps,
   templeMotionSteps,
@@ -101,17 +92,12 @@ export interface Anchor {
 }
 export type Anchors = Record<string, Anchor>;
 
-export type TempleTap =
-  | { kind: 'floor'; p: RoomPoint }
-  | { kind: 'cushion'; id: number }
-  | { kind: 'hallDoor' }
-  | { kind: 'exitDoor' };
+export type TempleTap = { kind: 'floor'; p: RoomPoint } | { kind: 'cushion'; id: number };
 
 /** Another HV as the live hall reports them (AC-11.1). */
 export interface OtherView {
   id: string;
   figure: string | null;
-  area: TempleArea;
   from: RoomPoint;
   to: RoomPoint;
   /** Device time the walk started. */
@@ -130,15 +116,14 @@ export interface TempleSceneOptions {
 
 export interface TempleSceneHandle {
   position(): RoomPoint;
-  area(): TempleArea;
   /** Walks the HV to the walkable point nearest `p` (AC-4.2); returns where the walk goes. */
   walkTo(p: RoomPoint, onArrive: () => void): RoomPoint;
-  /** Fades out, puts the HV at `spot` of the other area, fades in (≤ 1 s, AC-4.3, AC-4.4). */
-  changeArea(spot: RoomSpot, onDone: () => void): void;
   /** Kneels on cushion `seat` facing the Buddha (AC-6.1). */
   kneel(seat: number): void;
   /** Stands up beside the cushion (AC-6.3). */
   standUp(): void;
+  /** Back just inside the hall's door, standing, facing the Buddha — this page took the HV back ("Dùng ở đây", AC-11.6). */
+  enter(): void;
   /** Joins the palms and bows `times` times (AC-6.2: 3 bows in 4 – 8 s). */
   bow(times: 1 | 3, onDone: () => void): void;
   setOthers(list: readonly OtherView[]): void;
@@ -149,132 +134,6 @@ export interface TempleSceneHandle {
 
 /** The hall's camera: orthographic, looking down at 54°. */
 const ELEVATION = (54 * Math.PI) / 180;
-/**
- * The court's camera (owner 2026-12-04, TC-020): a perspective camera, low and further back — beyond the gate, to its
- * right — so the main hall's whole facade (the red gable, the round windows, the plaque 大雄宝殿 under the lower roof, the
- * round door), the gate with its 福 and the HV just inside it are seen together. From this eye the ray to the plaque runs
- * under the lower roof's eave, the gate stays left of the HV, and the hall's +x gable faces the camera.
- */
-const COURT_EYE = new Vector3(14, 8, 18);
-/**
- * Narrower than 1024 px (AC-4.6: ≥ 40 px per metre where the HV stands) the gate, the facade and the HV cannot all be seen
- * at once, so the eye comes in, just inside the gate's line on its right: the HV and the whole facade, the gate beside.
- */
-const COURT_EYE_NARROW = new Vector3(7.4, 6.2, 11.6);
-/**
- * Once the HV walks (or comes back from the hall) the eye rises and moves in front of the court's middle, so the HV is
- * seen over the gate and the court's walls wherever it walks (the opening's low eye stands behind the right wall).
- */
-const COURT_EYE_FOLLOW = new Vector3(3, 15, 13);
-const COURT_EYE_FOLLOW_NARROW = new Vector3(3, 14, 12.5);
-/** What the court's camera keeps in view (x, y, z): the gate, the hall's facade and roofs, the court's floor corners. */
-const COURT_GATE_PTS: readonly [number, number, number][] = [
-  [-4.9, 0.3, COURT_GATE.z],
-  [4.9, 0.3, COURT_GATE.z],
-  [-4.9, 4.4, COURT_GATE.z],
-  [4.9, 4.4, COURT_GATE.z],
-  [0, 6.7, COURT_GATE.z],
-  [0, 0, COURT_GATE.z + 1.8],
-];
-const COURT_HALL_PTS: readonly [number, number, number][] = [
-  [-6.6, 0, COURT_HALL.z1],
-  [6.6, 0, COURT_HALL.z1],
-  [-6.9, 3.6, COURT_HALL.z1 - 0.8],
-  [6.9, 3.6, COURT_HALL.z1 - 0.8],
-  [-5.1, COURT_BACK_H - 0.2, COURT_HALL.z0 - 0.5],
-  [5.1, COURT_BACK_H - 0.2, COURT_HALL.z0 - 0.5],
-];
-const COURT_FLOOR_PTS: readonly [number, number, number][] = [
-  [TEMPLE_COURT.x0, 0, TEMPLE_COURT.z0],
-  [TEMPLE_COURT.x1, 0, TEMPLE_COURT.z0],
-  [TEMPLE_COURT.x0, 0, TEMPLE_COURT.z1],
-  [TEMPLE_COURT.x1, 0, TEMPLE_COURT.z1],
-];
-interface Aim {
-  /** Turn from −z towards +x and tilt above the horizon of the view's centre, radians. */
-  yaw: number;
-  pitch: number;
-  /** tan(vertical field of view / 2). */
-  tan: number;
-  /** Where the camera stands. */
-  eye: Vector3;
-}
-function aimBasis(a: Aim) {
-  const cp = Math.cos(a.pitch);
-  const f = new Vector3(Math.sin(a.yaw) * cp, Math.sin(a.pitch), -Math.cos(a.yaw) * cp);
-  const r = new Vector3(Math.cos(a.yaw), 0, Math.sin(a.yaw));
-  const u = new Vector3().crossVectors(r, f);
-  return { f, r, u };
-}
-/** Points seen from `eye` with the view centred by `a`: tangent-plane coordinates (x right, y up). */
-function tangents(eye: Vector3, a: Aim, pts: readonly (readonly [number, number, number])[]) {
-  const { f, r, u } = aimBasis(a);
-  const d = new Vector3();
-  return pts.map(([x, y, z]) => {
-    d.set(x - eye.x, y - eye.y, z - eye.z);
-    const k = Math.max(0.01, d.dot(f));
-    return { x: d.dot(r) / k, y: d.dot(u) / k };
-  });
-}
-/** Turns the view's centre to tangent-plane point (`x`, `y`). */
-function recentre(a: Aim, x: number, y: number): Aim {
-  const { f, r, u } = aimBasis(a);
-  const dir = f.addScaledVector(r, x).addScaledVector(u, y).normalize();
-  return { yaw: Math.atan2(dir.x, -dir.z), pitch: Math.asin(dir.y), tan: a.tan, eye: a.eye };
-}
-const span = (v: readonly number[]) => ({ lo: Math.min(...v), hi: Math.max(...v) });
-/**
- * The court's view from `courtEye`. From 1024 px wide: everything (gate, hall, the whole court) in view, the camera
- * still (AC-4.6). Narrower: ≥ 40 px per metre where the HV stands, the HV wholly in view (AC-4.6) — on opening the view
- * shows as much of the hall's facade as it can with the HV at its side; once the HV walks it turns to keep the HV in the
- * middle (it follows the HV), the hall's roofs kept at the top when they fit.
- */
-function courtEye(width: number, opening: boolean): Vector3 {
-  if (width >= 1024) return opening ? COURT_EYE : COURT_EYE_FOLLOW;
-  return opening ? COURT_EYE_NARROW : COURT_EYE_FOLLOW_NARROW;
-}
-function courtAim(width: number, height: number, me: Vector3, opening: boolean): Aim {
-  const eye = courtEye(width, opening);
-  const aspect = width / height;
-  const head = me.y + HEAD + 0.15;
-  const mePts: [number, number, number][] = [
-    [me.x - 0.4, 0, me.z],
-    [me.x + 0.4, head, me.z],
-    [me.x - 0.4, head, me.z],
-    [me.x + 0.4, 0, me.z],
-  ];
-  const pts = [
-    ...COURT_HALL_PTS,
-    ...mePts,
-    ...(width >= 1024 ? COURT_FLOOR_PTS : []),
-    ...(width >= 1024 && opening ? COURT_GATE_PTS : []),
-  ];
-  let a: Aim = { yaw: 0, pitch: 0, tan: 1, eye };
-  a = recentre(a, (me.x - eye.x) / (eye.z - me.z), (1 - eye.y) / (eye.z - me.z));
-  for (let i = 0; i < 4; i++) {
-    const t = tangents(eye, a, pts);
-    const x = span(t.map((p) => p.x));
-    const y = span(t.map((p) => p.y));
-    a = recentre(a, (x.lo + x.hi) / 2, (y.lo + y.hi) / 2);
-    a.tan = Math.max((y.hi - y.lo) / 2, (x.hi - x.lo) / 2 / aspect) * 1.06;
-  }
-  if (width < 1024) {
-    // AC-4.6: ≥ 40 px per metre where the HV stands and the HV wholly in view; the hall's roofs at the top
-    a.tan = Math.min(a.tan, height / (2 * 40 * Math.max(1, me.distanceTo(eye))));
-    const t = tangents(eye, a, pts);
-    const x = span(t.map((p) => p.x));
-    const y = span(t.map((p) => p.y));
-    const m = tangents(eye, a, mePts);
-    const mx = span(m.map((p) => p.x));
-    const my = span(m.map((p) => p.y));
-    const hw = a.tan * aspect * 0.94;
-    const hh = a.tan * 0.94;
-    const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
-    const cx = opening ? clamp((x.lo + x.hi) / 2, mx.hi - hw, mx.lo + hw) : (mx.lo + mx.hi) / 2;
-    a = recentre(a, cx, clamp(y.hi - hh, my.hi - hh, my.lo + hh));
-  }
-  return a;
-}
 const HEAD = 2.32 * FIGURE_SCALE;
 const TAP_PX = 10;
 /** Walking speed in the temple, metres per second (the 022 rooms' pace). */
@@ -282,7 +141,6 @@ const SPEED = 2.6;
 /** One bow: down and up, seconds. */
 const BOW_S = 1.5;
 const BOW_GAP_S = 0.25;
-const FADE_MS = 360;
 
 interface Walk {
   path: RoomPoint[];
@@ -303,7 +161,6 @@ interface Actor {
   phase: number;
   /** Other HVs: the walk the stream reported (to redo it only when it changes). */
   key?: string;
-  area: TempleArea;
   /** The place / turn / bow its matrices were last computed for (V26-99 P0-2: updated only on a move). */
   at: { x: number; z: number; ry: number; lean: number };
 }
@@ -379,10 +236,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   renderer.domElement.setAttribute('aria-hidden', 'true');
   renderer.domElement.className = 'temple-canvas';
   host.appendChild(renderer.domElement);
-  const veil = document.createElement('div');
-  veil.className = 'temple-veil';
-  veil.setAttribute('aria-hidden', 'true');
-  host.appendChild(veil);
 
   const P = readPalette(host);
   renderer.setClearColor(P.pine);
@@ -405,7 +258,11 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   sc.bottom = -12;
   sc.near = 1;
   sc.far = 50;
+  // centred on the hall (its shadow box covers it)
+  sun.position.set(HALL_X + 6, 16, 10);
+  sun.target.position.set(HALL_X, 0, 0);
   scene.add(sun, sun.target);
+  sun.target.updateMatrixWorld();
 
   const materials = new Map<string, Material>();
   const material = (key: string): Material => {
@@ -417,12 +274,9 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
     return m;
   };
   freezeStatic(hemi);
-  // V26-99 P2-2: each area's buildings in their own group — only the HV's area is drawn (the other one stands 40 m away,
-  // off screen); built in slices by `buildArt` below
-  const courtGroup = new Group();
+  // the hall's buildings, built in slices by `buildArt` below (V26-99 P2-2)
   const hallGroup = new Group();
-  scene.add(courtGroup, hallGroup);
-  const areaGroup = (x: number) => (x < HALL_X / 2 ? courtGroup : hallGroup);
+  scene.add(hallGroup);
   let signs: ReturnType<typeof templeSigns> | null = null;
   let motion: TempleMotion | null = null;
   let gone = false;
@@ -479,7 +333,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
       seat: null,
       bow: null,
       phase,
-      area: 'court',
     };
   };
 
@@ -506,9 +359,9 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
     a.group.position.set(s.x, 0, s.z);
     a.heading = heading;
     a.group.rotation.y = heading;
-    a.area = templeAreaAt(s);
   };
-  place(you, TEMPLE_POINTS.gate, TEMPLE_POINTS.gate.heading);
+  // V26-101: S32 opens just inside the hall's door, facing the Buddha
+  place(you, TEMPLE_POINTS.hallIn, TEMPLE_POINTS.hallIn.heading);
   const pose = (a: Actor): 'stand' | 'run' | 'kneel' | 'pray' => {
     if (a.walk) return 'run';
     if (a.seat !== null) return 'kneel';
@@ -535,25 +388,14 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   };
 
   /* ---------- camera ---------- */
-  // the hall: orthographic from above; the court: perspective from `COURT_EYE` (see there)
-  const ortho = new OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
-  const persp = new PerspectiveCamera(40, 1, 0.5, 200);
-  let camera: OrthographicCamera | PerspectiveCamera = ortho;
+  // orthographic from above
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
   let width = 1;
   let height = 1;
   const look = new Vector3();
   let scale = 40;
-  /** The court camera's eye now (its own vector: the `COURT_EYE*` constants are never moved). */
-  const eyeNow = COURT_EYE.clone();
-  const aim: Aim = { yaw: 0, pitch: 0, tan: 1, eye: eyeNow };
-  const ahead = new Vector3();
-  /** The court view the HV's place asks for — computed again only when the place, the size or `opening` change. */
-  let courtWant: Aim = aim;
-  const courtKey = { x: NaN, z: NaN, w: -1, h: -1, opening: true };
   const hallWant = { x: 0, z: 0, s: 40 };
   let first = true;
-  /** The court's view as S32 opened (narrow screens: the facade first), until the HV first walks or leaves. */
-  let opening = true;
   const desired = () => {
     const sinE = Math.sin(ELEVATION);
     const cosE = Math.cos(ELEVATION);
@@ -576,25 +418,7 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   };
   const camDir = new Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION));
   const placeCamera = () => {
-    if (you.area === 'court') {
-      camera = persp;
-      // the view's forward direction (aimBasis' f), without allocating (V26-99 P0-7)
-      const cp = Math.cos(aim.pitch);
-      persp.position.copy(aim.eye);
-      persp.lookAt(
-        ahead.set(
-          aim.eye.x + Math.sin(aim.yaw) * cp,
-          aim.eye.y + Math.sin(aim.pitch),
-          aim.eye.z - Math.cos(aim.yaw) * cp,
-        ),
-      );
-      persp.fov = (2 * Math.atan(aim.tan) * 180) / Math.PI;
-      persp.aspect = width / height;
-      persp.updateProjectionMatrix();
-      persp.updateMatrixWorld();
-      return;
-    }
-    camera = ortho;
+    const ortho = camera;
     ortho.position.copy(look).addScaledVector(camDir, 50);
     ortho.lookAt(look);
     ortho.left = -width / 2 / scale;
@@ -633,7 +457,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
     renderer.domElement.style.height = '100%';
     first = true;
     dirty = true;
-    courtKey.w = -1;
   };
   resize();
   const observer = new ResizeObserver(resize);
@@ -655,7 +478,7 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   };
   const anchors = (): Anchors => {
     const out: Anchors = { you: anchorOf(you) };
-    for (const a of others.values()) if (a.area === you.area) out[a.id] = anchorOf(a);
+    for (const a of others.values()) out[a.id] = anchorOf(a);
     return out;
   };
 
@@ -678,41 +501,20 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
     const pt = new Vector3();
     if (!ray.ray.intersectPlane(floor, pt)) return;
     const p = { x: pt.x, z: pt.z };
-    if (you.area === 'court') {
-      // the hall's round door (AC-4.3): where the ray crosses the front wall's plane, not where it meets the ground
-      const o0 = ray.ray.origin;
-      const dir = ray.ray.direction;
-      const k = dir.z !== 0 ? (COURT_HALL_DOOR.z - o0.z) / dir.z : -1;
-      const dy = o0.y + dir.y * k - COURT_HALL_DOOR.y;
-      if (k > 0 && Math.hypot(o0.x + dir.x * k, dy) <= COURT_HALL_DOOR.r + 0.12) {
-        o.onTap({ kind: 'hallDoor' });
-        return;
-      }
-      // its steps
-      if (Math.abs(p.x) < 2.4 && p.z < COURT_HALL.z1 + 0.7 && p.z > COURT_HALL.z1 - 2.2) {
-        o.onTap({ kind: 'hallDoor' });
-        return;
-      }
-    } else {
-      // AC-5.2: the statue on its altar, the merit box and the columns stand up from the floor — a tap on one of them
-      // walks to the floor just in front of it, never behind it or beside the statue
-      const front = obstacleFront(ray.ray.origin, ray.ray.direction, ray.ray.origin.distanceTo(pt));
-      if (front) {
-        o.onTap({ kind: 'floor', p: front });
-        return;
-      }
-      // V26-85: the temple grounds outside the hall's side walls are scenery only — no walk there
-      if (p.x < TEMPLE_HALL.x0 || p.x > TEMPLE_HALL.x1 || p.z > TEMPLE_HALL.z1 + 1) return;
-      // a cushion (AC-6.1, AC-6.6), the door back to the court (AC-4.4)
-      const c = cushionAt(p, 0.2);
-      if (c !== null) {
-        o.onTap({ kind: 'cushion', id: c });
-        return;
-      }
-      if (p.z > TEMPLE_HALL.z1 - 0.9 && Math.abs(p.x - HALL_X) < 1.4) {
-        o.onTap({ kind: 'exitDoor' });
-        return;
-      }
+    // AC-5.2: the statue on its altar, the merit box and the columns stand up from the floor — a tap on one of them
+    // walks to the floor just in front of it, never behind it or beside the statue
+    const front = obstacleFront(ray.ray.origin, ray.ray.direction, ray.ray.origin.distanceTo(pt));
+    if (front) {
+      o.onTap({ kind: 'floor', p: front });
+      return;
+    }
+    // V26-85: the temple grounds outside the hall's side walls are scenery only — no walk there
+    if (p.x < TEMPLE_HALL.x0 || p.x > TEMPLE_HALL.x1 || p.z > TEMPLE_HALL.z1 + 1) return;
+    // a cushion (AC-6.1, AC-6.6)
+    const c = cushionAt(p, 0.2);
+    if (c !== null) {
+      o.onTap({ kind: 'cushion', id: c });
+      return;
     }
     o.onTap({ kind: 'floor', p });
   };
@@ -774,12 +576,17 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   };
 
   // V26-99 P0-1: drawn on demand — every frame while something moves (a walk, a bow, a turn, the camera gliding), the
-  // idle breathing and the temple's motion (smoke, lanterns, bamboo, flames) at about 30 fps, nothing while all is still
+  // idle breathing and the temple's motion (smoke, lanterns, flames) at about 30 fps, nothing while all is still
   let raf = 0;
   let decorAt = -Infinity;
-  /** The last drawn frame, and whether it drew motion (only back-to-back motion frames feed the quality, P2-6). */
-  let drawnAt = 0;
-  let drewMotion = false;
+  /**
+   * P2-6: the previous animation frame and whether it drew. The gap after a drawn frame is what that frame cost — motion
+   * or decorations alike (a hall where only the smoke, lanterns and flames move must also step the quality back up,
+   * QA 024 TC-104 2026-12-08); idle frames say nothing about the device. `measuredAt` = the previous measurement.
+   */
+  let rafAt = -1;
+  let drewLast = false;
+  let measuredAt = -1;
   let shadowAt = -Infinity;
   /** Under this a turn / the camera glide is finished (invisible). */
   const EPS = 1e-4;
@@ -787,23 +594,30 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   let qaAt = 0;
   let qaDue = false;
   const viewProj = new Matrix4();
-  /** The court / hall the sun (and its shadow box) is centred on. */
-  let sunBox: RoomBox | null = null;
   const actorList: Actor[] = [];
+  /** The quality step last written to `data-quality` (QA): a change is reported even in a still hall (QA 024 TC-104). */
+  let qaQuality = -1;
   const housekeeping = (nowMs: number) => {
-    // QA hooks (P0-3): only under automation / ?qa=1, at most every 250 ms, after a frame that moved something
-    if (qa && qaDue && nowMs - qaAt > 250) {
+    // QA hooks (P0-3): only under automation / ?qa=1, at most every 250 ms, after a frame that moved something or a
+    // change of the quality step
+    if (qa && (qaDue || quality.index !== qaQuality) && nowMs - qaAt > 250) {
       qaAt = nowMs;
       qaDue = false;
-      host.setAttribute('data-area', you.area);
+      qaQuality = quality.index;
+      host.setAttribute('data-area', 'hall');
       const p = you.group.position;
-      host.setAttribute('data-you', `${p.x.toFixed(2)},${p.z.toFixed(2)},${pose(you)}`);
+      // a bow reports 'pray' whether standing or on a cushion (AC-6.2 'chắp tay và lạy'; the kneeling figure itself does the
+      // seated bow) — QA TC-104 2026-12-08
+      host.setAttribute(
+        'data-you',
+        `${p.x.toFixed(2)},${p.z.toFixed(2)},${you.bow ? 'pray' : pose(you)}`,
+      );
       // for scripts that turn world points into screen points: the camera's projection × view matrix (column-major,
       // NDC −1 … 1 over the host's box) and its kind
       host.setAttribute(
         'data-camera',
         JSON.stringify({
-          kind: camera === persp ? 'perspective' : 'orthographic',
+          kind: 'orthographic',
           m: viewProj
             .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
             .elements.map((n) => Number(n.toFixed(6))),
@@ -819,6 +633,15 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
   const frame = () => {
     raf = requestAnimationFrame(frame);
     const nowMs = performance.now();
+    const forcedFps = qa ? (window as { __templeFps?: number }).__templeFps : undefined;
+    if (drewLast && rafAt >= 0 && !(forcedFps !== undefined && forcedFps > 0)) {
+      const since = nowMs - measuredAt;
+      const gap = nowMs - rafAt;
+      quality.frame(gap, measuredAt >= 0 && since <= 250 ? since : gap);
+      measuredAt = nowMs;
+    }
+    rafAt = nowMs;
+    drewLast = false;
     const t = nowMs / 1000;
     /** Something moves in this frame: draw it (and the shadows) now. */
     let moving = false;
@@ -835,97 +658,31 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
         a.group.rotation.y += still ? d : d * 0.2;
         moving = true;
       } else if (d !== 0) a.group.rotation.y += d;
-      const vis = a === you || a.area === you.area;
-      if (a.group.visible !== vis) {
-        a.group.visible = vis;
-        dirty = true;
-      }
     }
-    if (you.walk || you.area !== 'court') opening = false;
-    if (you.area === 'court') {
-      const p = you.group.position;
-      if (
-        courtKey.x !== p.x ||
-        courtKey.z !== p.z ||
-        courtKey.w !== width ||
-        courtKey.h !== height ||
-        courtKey.opening !== opening
-      ) {
-        courtKey.x = p.x;
-        courtKey.z = p.z;
-        courtKey.w = width;
-        courtKey.h = height;
-        courtKey.opening = opening;
-        courtWant = courtAim(width, height, p, opening);
-      }
-      const want = courtWant;
-      const dyaw = want.yaw - aim.yaw;
-      const dpitch = want.pitch - aim.pitch;
-      const dtan = want.tan - aim.tan;
-      const deye = eyeNow.distanceTo(want.eye);
-      const off = dyaw !== 0 || dpitch !== 0 || dtan !== 0 || deye !== 0;
-      const near = Math.max(Math.abs(dyaw), Math.abs(dpitch), Math.abs(dtan), deye) <= EPS;
-      if (first || still || (off && near)) {
-        if (off) moving = true;
-        aim.yaw = want.yaw;
-        aim.pitch = want.pitch;
-        aim.tan = want.tan;
-        eyeNow.copy(want.eye);
-        first = false;
-      } else if (off) {
-        aim.yaw += dyaw * 0.12;
-        aim.pitch += dpitch * 0.12;
-        aim.tan += dtan * 0.12;
-        eyeNow.lerp(want.eye, 0.12);
-        moving = true;
-      }
-    } else {
-      const want = desired();
-      const dx = want.x - look.x;
-      const dz = want.z - look.z;
-      const ds = want.s - scale;
-      const off = dx !== 0 || dz !== 0 || ds !== 0;
-      const near = Math.abs(dx) <= EPS && Math.abs(dz) <= EPS && Math.abs(ds) <= EPS * 10;
-      if (first || still || (off && near)) {
-        if (off) moving = true;
-        look.set(want.x, 0, want.z);
-        scale = want.s;
-        first = false;
-      } else if (off) {
-        look.x += dx * 0.12;
-        look.z += dz * 0.12;
-        scale += ds * 0.12;
-        moving = true;
-      }
-    }
-    const box = you.area === 'hall' ? TEMPLE_HALL : TEMPLE_COURT;
-    if (box !== sunBox) {
-      sunBox = box;
-      // only the HV's area is drawn (P2-2)
-      const inHall = box === TEMPLE_HALL;
-      courtGroup.visible = !inHall;
-      hallGroup.visible = inHall;
-      if (motion) {
-        motion.court.visible = !inHall;
-        motion.hall.visible = inHall;
-      }
-      const cx = (box.x0 + box.x1) / 2;
-      sun.position.set(cx + 6, 16, 10);
-      sun.target.position.set(cx, 0, 0);
-      sun.target.updateMatrixWorld();
-      dirty = true;
+    const want = desired();
+    const dx = want.x - look.x;
+    const dz = want.z - look.z;
+    const ds = want.s - scale;
+    const off = dx !== 0 || dz !== 0 || ds !== 0;
+    const near = Math.abs(dx) <= EPS && Math.abs(dz) <= EPS && Math.abs(ds) <= EPS * 10;
+    if (first || still || (off && near)) {
+      if (off) moving = true;
+      look.set(want.x, 0, want.z);
+      scale = want.s;
+      first = false;
+    } else if (off) {
+      look.x += dx * 0.12;
+      look.z += dz * 0.12;
+      scale += ds * 0.12;
+      moving = true;
     }
     const decor = !still && nowMs - decorAt >= decorMs;
     if (!moving && !dirty && !decor) {
-      drewMotion = false;
       housekeeping(nowMs);
       return;
     }
     decorAt = nowMs;
-    // P2-6: the real gap between two drawn motion frames (idle / decoration-only frames say nothing about the device)
-    if (moving && drewMotion) quality.frame(nowMs - drawnAt);
-    drewMotion = moving;
-    drawnAt = nowMs;
+    drewLast = true;
     const changed = moving || dirty;
     dirty = false;
     for (const a of actorList) {
@@ -933,7 +690,7 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
       if (f) f.tick(still ? 0 : t * (a.walk ? 1.5 : 1) + a.phase);
     }
     if (motion) motion.tick(still ? 0 : t);
-    // P0-5: the shadows follow every walk / bow / turn / change, and the swaying bamboo / idle chibis at about 15 fps
+    // P0-5: the shadows follow every walk / bow / turn / change, and the swaying lanterns / idle chibis at about 15 fps
     if (changed || nowMs - shadowAt >= DECOR_SHADOW_MS) {
       renderer.shadowMap.needsUpdate = true;
       shadowAt = nowMs;
@@ -949,7 +706,7 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
     housekeeping(nowMs);
   };
   /**
-   * P2-2: the temple is built in slices (court, hall, signs and motion, the HV's poses), giving the main thread back
+   * P2-2: the temple is built in slices (the hall, signs and motion, the HV's poses), giving the main thread back
    * between them, then every shader is compiled off the frame; the first frame (and the QA hooks) follow.
    */
   const buildArt = async () => {
@@ -976,10 +733,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
         g.add(m);
       }
     };
-    const court = new Builder();
-    if (!(await run(courtSteps(court))) || (await cut(true))) return;
-    addArt(court, courtGroup);
-    if (await cut(true)) return;
     const hall = new Builder();
     if (!(await run(hallSteps(hall))) || (await cut(true))) return;
     addArt(hall, hallGroup);
@@ -988,7 +741,7 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
     signs = templeSigns(font);
     for (const m of signs.meshes) {
       freezeStatic(m);
-      areaGroup(m.position.x).add(m);
+      hallGroup.add(m);
     }
     if (await cut(true)) return;
     const moved = await run(templeMotionSteps(material));
@@ -999,9 +752,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
       if (await cut(true)) return;
       if (!you.figs[p]) you.build(p);
     }
-    // both areas visible while the programs compile, then only the HV's (the first frame picks it)
-    courtGroup.visible = true;
-    hallGroup.visible = true;
     placeCamera();
     try {
       await Promise.race([
@@ -1012,7 +762,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
       // the first frame compiles what is left
     }
     if (gone) return;
-    sunBox = null;
     dirty = true;
     raf = requestAnimationFrame(frame);
   };
@@ -1034,7 +783,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
 
   return {
     position: () => ({ x: you.group.position.x, z: you.group.position.z }),
-    area: () => you.area,
 
     walkTo(p, onArrive) {
       you.seat = null;
@@ -1061,30 +809,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
       return end;
     },
 
-    changeArea(spot, onDone) {
-      you.seat = null;
-      you.bow = null;
-      target.visible = false;
-      dirty = true;
-      const swap = () => {
-        place(you, spot, spot.heading);
-        show(you);
-        first = true;
-      };
-      if (still) {
-        swap();
-        window.setTimeout(onDone, 0);
-        return;
-      }
-      veil.style.transition = `opacity ${FADE_MS}ms ease`;
-      veil.style.opacity = '1';
-      window.setTimeout(() => {
-        swap();
-        veil.style.opacity = '0';
-        window.setTimeout(onDone, FADE_MS);
-      }, FADE_MS);
-    },
-
     kneel(seat) {
       const s = spotOf(seat);
       place(you, s, s.heading);
@@ -1098,6 +822,14 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
       you.seat = null;
       const a = cushionApproach(seat);
       place(you, a, Math.PI);
+      show(you);
+    },
+
+    enter() {
+      you.seat = null;
+      you.bow = null;
+      target.visible = false;
+      place(you, TEMPLE_POINTS.hallIn, TEMPLE_POINTS.hallIn.heading);
       show(you);
     },
 
@@ -1120,7 +852,7 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
           a = makeActor(v2.id, drawableOf(v2.figure), true, 1 + others.size * 0.9);
           others.set(v2.id, a);
         }
-        const key = `${v2.area}|${v2.seat}|${v2.from.x},${v2.from.z}|${v2.to.x},${v2.to.z}|${v2.at}`;
+        const key = `${v2.seat}|${v2.from.x},${v2.from.z}|${v2.to.x},${v2.to.z}|${v2.at}`;
         if (a.key === key) continue;
         a.key = key;
         if (v2.seat !== null) {
@@ -1140,10 +872,8 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
             const end = path[path.length - 1] ?? v2.to;
             place(a, end, a.heading);
           } else {
-            a.area = v2.area;
             a.walk = { path, t0: performance.now() / 1000 - elapsed, done: null };
           }
-          a.area = v2.area;
         }
         show(a);
       }
@@ -1167,10 +897,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
     setStill(s) {
       still = s || still;
       dirty = true;
-      if (still) {
-        veil.style.transition = 'none';
-        veil.style.opacity = '0';
-      }
     },
 
     dispose() {
@@ -1199,7 +925,6 @@ export function mountTemple(host: HTMLElement, o: TempleSceneOptions): TempleSce
       // V26-99 P3-4: give the GPU context back at once (iOS keeps only a few alive)
       renderer.forceContextLoss();
       renderer.domElement.remove();
-      veil.remove();
     },
   };
 }

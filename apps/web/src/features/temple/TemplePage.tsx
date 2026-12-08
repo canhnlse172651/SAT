@@ -1,11 +1,4 @@
-import {
-  CUSHIONS,
-  type RoomPoint,
-  TEMPLE_POINTS,
-  type TempleArea,
-  cushionApproach,
-  drawableOf,
-} from '@sat/shared';
+import { CUSHIONS, type RoomPoint, cushionApproach, drawableOf } from '@sat/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Button, Icon, Skeleton } from '../../components';
@@ -22,7 +15,7 @@ import { PrayerDialog } from './PrayerDialog';
 import { type TempleConnection, connectTemple, useTempleLive } from './temple-live';
 import type { Anchors, OtherView, TempleSceneHandle, TempleTap } from './temple-scene';
 import { MissionNotice } from '../missions/MissionNotice';
-import { importWithRetry } from '../../lib/load-with-retry';
+import { sharedImport } from '../../lib/load-with-retry';
 import { Scene3DError, type Scene3DFailure } from '../village/Scene3DError';
 import { useTempleStore } from './temple-store';
 import { TEMPLE_TEXT } from './temple-text';
@@ -32,7 +25,7 @@ const reducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 type Box = 'pray' | 'offer' | 'mine' | null;
-type Act = 'bow' | 'pray' | 'offer' | 'standUp' | 'enter' | 'sit' | 'sitOff' | 'exit';
+type Act = 'bow' | 'pray' | 'offer' | 'standUp' | 'sit' | 'sitOff';
 
 /** The buttons of the bottom panel, in the order of REQ-4 – REQ-6 ("Ngồi vào bồ đoàn" off while every cushion is taken). */
 function PanelActions({
@@ -82,10 +75,11 @@ function nearestFree(
 }
 
 /**
- * S32 "Chùa" (024): full window without the HV shell (AC-1.1) — top bar ("Quay lại", "Chùa · 寺庙 sìmiào", the area,
- * "Lời cầu nguyện của tôi"), the 3D temple (or, when 3D cannot run, the error screen — V26-96) with the names of the other HVs present
- * (REQ-11), and the bottom panel whose line and buttons follow where the HV is: the court, the hall standing, kneeling
- * on a cushion, or standing because every cushion is taken (REQ-4 – REQ-6). Boxes: "Cầu nguyện", "Cúng dường",
+ * S32 "Chùa" (024): full window without the HV shell (AC-1.1) — top bar ("Quay lại", "Chùa · 寺庙 sìmiào", "Chánh điện",
+ * "Lời cầu nguyện của tôi"), the 3D main hall (or, when 3D cannot run, the error screen — V26-96) with the names of the
+ * other HVs present (REQ-11), and the bottom panel whose line and buttons follow where the HV is: standing, kneeling on a
+ * cushion, or standing because every cushion is taken (REQ-5, REQ-6). V26-101 (owner 2026-12-05): S32 opens straight
+ * inside the main hall — the courtyard, "Vào chánh điện" and "Ra sân chùa" are gone; "Quay lại" leaves the temple. Boxes: "Cầu nguyện", "Cúng dường",
  * "Lời cầu nguyện của tôi".
  */
 export function TemplePage() {
@@ -118,7 +112,6 @@ export function TemplePage() {
   useEffect(() => {
     if (has3d) void import('./temple-scene').catch(() => undefined);
   }, [has3d]);
-  const [area, setArea] = useState<TempleArea>('court');
   const [seat, setSeat] = useState<number | null>(null);
   const [bowing, setBowing] = useState(false);
   const [box, setBox] = useState<Box>(null);
@@ -203,7 +196,7 @@ export function TemplePage() {
     if (!host) return;
     let gone = false;
     let h: TempleSceneHandle | null = null;
-    void importWithRetry(() => import('./temple-scene'))
+    void sharedImport('temple-scene', () => import('./temple-scene'))
       .then(({ mountTemple }) => {
         if (gone) return;
         try {
@@ -243,7 +236,6 @@ export function TemplePage() {
       Object.values(players).map((p) => ({
         id: p.id,
         figure: p.figure,
-        area: p.area,
         from: p.from,
         to: p.to,
         at: p.at,
@@ -283,34 +275,9 @@ export function TemplePage() {
     standIfSeated();
     const from = s.position();
     const end = s.walkTo(to, () => then?.());
-    conn.current?.move(s.area(), from, end);
+    conn.current?.move(from, end);
   };
 
-  const enterHall = () => {
-    const s = scene.current;
-    if (!s) return;
-    walk(TEMPLE_POINTS.hallOut, () => {
-      s.changeArea(TEMPLE_POINTS.hallIn, () => {
-        setArea('hall');
-        tell(TEMPLE_TEXT.inArea(TEMPLE_TEXT.hall));
-      });
-      const p = { x: TEMPLE_POINTS.hallIn.x, z: TEMPLE_POINTS.hallIn.z };
-      conn.current?.move('hall', p, p);
-    });
-  };
-  const exitHall = () => {
-    const s = scene.current;
-    if (!s) return;
-    walk({ x: TEMPLE_POINTS.hallIn.x, z: TEMPLE_POINTS.hallIn.z }, () => {
-      const out = { ...TEMPLE_POINTS.hallOut, heading: 0 };
-      s.changeArea(out, () => {
-        setArea('court');
-        tell(TEMPLE_TEXT.inArea(TEMPLE_TEXT.court));
-      });
-      const p = { x: out.x, z: out.z };
-      conn.current?.move('court', p, p);
-    });
-  };
   const sitOn = (id: number) => {
     if (takenByOthers(id)) {
       say(TEMPLE_TEXT.seatTaken);
@@ -349,6 +316,14 @@ export function TemplePage() {
       tell(TEMPLE_TEXT.bowed);
     });
   };
+  // AC-11.6: this page becomes the last place the temple was opened, so the HV starts again just inside the hall's door —
+  // where the hall shows the chibi to the others — standing, its cushion freed (QA TC-078 2026-12-08)
+  const takeover = () => {
+    scene.current?.enter();
+    setSeat(null);
+    setBowing(false);
+    conn.current?.takeover();
+  };
   const bowOnce = () => {
     conn.current?.bow(1);
     scene.current?.bow(1, () => undefined);
@@ -356,9 +331,7 @@ export function TemplePage() {
 
   const onTap = (t: TempleTap) => {
     if (box || liveStatus === 'replaced') return;
-    if (t.kind === 'hallDoor') enterHall();
-    else if (t.kind === 'exitDoor') exitHall();
-    else if (t.kind === 'cushion') sitOn(t.id);
+    if (t.kind === 'cushion') sitOn(t.id);
     else walk(t.p);
   };
   // the scene calls the latest handler (refs are written after render, never during it)
@@ -396,7 +369,7 @@ export function TemplePage() {
   }, [message]);
 
   /* ---------- render ---------- */
-  const areaName = area === 'hall' ? TEMPLE_TEXT.hall : TEMPLE_TEXT.court;
+  const areaName = TEMPLE_TEXT.hall;
   const topBar = (
     <header className="temple-bar">
       <Button variant="ghost" className="temple-bar__back" onClick={back}>
@@ -459,39 +432,32 @@ export function TemplePage() {
   const practice: Act[] = ['bow', 'pray', 'offer'];
   let line: string | null = null;
   let acts: Act[];
-  if (area === 'court') {
-    line = TEMPLE_TEXT.courtLine;
-    acts = ['enter'];
-  } else if (seat !== null) {
+  if (seat !== null) {
     acts = [...practice, 'standUp'];
   } else if (full) {
     line = TEMPLE_TEXT.full;
-    acts = [...practice, 'sitOff', 'exit'];
+    acts = [...practice, 'sitOff'];
   } else {
     line = TEMPLE_TEXT.hallLine;
-    acts = ['sit', 'exit'];
+    acts = ['sit'];
   }
   const LABEL: Record<Act, string> = {
     bow: TEMPLE_TEXT.bow,
     pray: TEMPLE_TEXT.pray,
     offer: TEMPLE_TEXT.offer,
     standUp: TEMPLE_TEXT.standUp,
-    enter: TEMPLE_TEXT.enter,
     sit: TEMPLE_TEXT.sit,
     sitOff: TEMPLE_TEXT.sit,
-    exit: TEMPLE_TEXT.exit,
   };
   const run = (a: Act, el: HTMLElement) => {
     if (a === 'bow') bow();
     else if (a === 'pray') open('pray', el);
     else if (a === 'offer') open('offer', el);
     else if (a === 'standUp') standIfSeated();
-    else if (a === 'enter') enterHall();
     else if (a === 'sit') sitNearest();
-    else if (a === 'exit') exitHall();
   };
   return (
-    <div className="temple" data-screen="S32" data-view="3d" data-area={area}>
+    <div className="temple" data-screen="S32" data-view="3d" data-area="hall">
       {topBar}
       <MissionNotice />
       <div className="temple-stage">
@@ -517,7 +483,7 @@ export function TemplePage() {
         {liveStatus === 'replaced' && (
           <div className="temple-elsewhere" role="alert">
             <p>{TEMPLE_TEXT.elsewhere}</p>
-            <Button onClick={() => conn.current?.takeover()}>{TEMPLE_TEXT.useHere}</Button>
+            <Button onClick={takeover}>{TEMPLE_TEXT.useHere}</Button>
           </div>
         )}
       </div>

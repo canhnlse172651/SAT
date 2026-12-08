@@ -74,7 +74,7 @@ export class TempleController {
   @HttpCode(204)
   move(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
     const b = parse(templeMoveBodySchema, body);
-    this.hub.move(p.workspaceId, p.userId, b.cid, b.area, b.from, b.to);
+    this.hub.move(p.workspaceId, p.userId, b.cid, b.from, b.to);
   }
 
   @Post('live/sit')

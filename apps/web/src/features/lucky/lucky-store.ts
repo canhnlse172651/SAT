@@ -74,7 +74,8 @@ export const useLuckyStore = create<LuckyStore>()((set, get) => ({
       // numbers bought meanwhile (another device) leave the selection (AC-8.2)
       const selected = get().selected.filter((n) => !data.open.tickets.includes(n));
       const was = get().data?.latest;
-      const shown = was?.status === 'drawing' && data.latest.status === 'done' ? Date.now() : get().resultShown;
+      const shown =
+        was?.status === 'drawing' && data.latest.status === 'done' ? Date.now() : get().resultShown;
       set({ status: 'ok', data, offsetMs, selected, resultShown: shown });
     } catch (err) {
       if (!opts.quiet) set({ status: 'error' });
@@ -120,8 +121,8 @@ export const useLuckyStore = create<LuckyStore>()((set, get) => ({
           data: { ...now, balance: res.balance, open: { ...now.open, tickets: res.tickets } },
           selected: [],
           // a line about the closed draw would read as if it were about the new one
-      message: null,
-    });
+          message: null,
+        });
       set({ retry: null });
       say(LUCKY_TEXT.done(res.numbers.length, res.day), 'success'); // AC-7.3
       void useMissionsStore.getState().check(); // 023 V26-89: "Mua số may mắn"

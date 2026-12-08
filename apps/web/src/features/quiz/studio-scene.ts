@@ -46,6 +46,7 @@ import {
   toonRamp,
 } from '../chibi/figure';
 import { guardContext } from '../chibi/context-guard';
+import { yieldToMain } from '../../lib/yield-to-main';
 import {
   DECOR_FRAME_MS,
   freezeStatic,
@@ -491,12 +492,23 @@ export function mountStudio(
   void Promise.race([
     renderer.compileAsync(scene, camera).catch(() => undefined),
     new Promise((resolve) => window.setTimeout(resolve, 4000)),
-  ]).then(() => {
-    if (disposed) return;
-    warm = true;
-    still();
-    sync();
-  });
+  ])
+    .then(async () => {
+      // perf plan 6: the board's picture goes to the GPU in its own task, so the first frame only draws
+      if (disposed) return;
+      try {
+        renderer.initTexture(title.texture);
+      } catch {
+        // uploaded by the first frame instead
+      }
+      await yieldToMain();
+    })
+    .then(() => {
+      if (disposed) return;
+      warm = true;
+      still();
+      sync();
+    });
 
   return {
     setMoving(on: boolean) {

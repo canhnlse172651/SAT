@@ -8,7 +8,21 @@ import { useStandalone } from './standalone';
 import './pwa.css';
 
 /** Main items of the GV sidebar and the HV tab bar: always reachable from there, so no "Quay lại". */
-const NAV_ROOTS = new Set(['T01', 'T02', 'T05', 'T10', 'T11', 'T17', 'T23', 'S01', 'S07', 'S09', 'S10', 'S13', 'S26']);
+const NAV_ROOTS = new Set([
+  'T01',
+  'T02',
+  'T05',
+  'T10',
+  'T11',
+  'T17',
+  'T23',
+  'S01',
+  'S07',
+  'S09',
+  'S10',
+  'S13',
+  'S26',
+]);
 /** Screens that already have their own way back ("Về trang lớp", "Quay lại", A05 "Về Dashboard"…). */
 const OWN_BACK = new Set(['S03', 'S05', 'S06', 'S11', 'S12', 'A05']);
 

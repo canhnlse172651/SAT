@@ -50,7 +50,8 @@ export function MissionsPanel({
   // AC-15.1, AC-15.2: the pressed "Nhận thưởng" disappears with the claim — keep the focus in the panel on the control that
   // now stands in its place (the next "Đi tới" / "Nhận thưởng"), else on the title, so Tab and Esc keep working
   const claimFrom = async (slot: MissionSlot, pressed: HTMLButtonElement) => {
-    const buttons = () => Array.from(box.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+    const buttons = () =>
+      Array.from(box.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
     const at = buttons().indexOf(pressed);
     await claim(slot);
     requestAnimationFrame(() => {
@@ -62,7 +63,12 @@ export function MissionsPanel({
         pressed.focus();
         return;
       }
-      const next = at < 0 ? undefined : buttons().slice(at).find((b) => !b.disabled);
+      const next =
+        at < 0
+          ? undefined
+          : buttons()
+              .slice(at)
+              .find((b) => !b.disabled);
       (next ?? title.current)?.focus();
     });
   };

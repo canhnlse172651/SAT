@@ -73,7 +73,7 @@ import {
   readPalette,
 } from './city-art';
 import { GATE_SIGN, buildCarousel, groundHeight, signTexture, waterMeshes } from './city-town';
-import { PLACE_STYLES } from './city-places';
+import { HOUSE_STYLE_KEYS, PLACE_STYLES } from './city-places';
 import { disposeCivic } from './city-civic';
 import {
   BRIDGE_ANGLE,
@@ -89,17 +89,17 @@ import {
   CAROUSEL,
   DESTINATION_IDS,
   PARK_BLOCK,
+  PLATFORM,
   PLAZA,
   findPath,
   GAZEBO,
   ITEM_PLANS,
-  PLATFORM,
-  TRACK_XS,
   isWalkable,
   LOT,
   LOT_GATE,
   nearestWalkable,
   PARK_PATHS,
+  TRACK_XS,
   POND,
   SPAWN,
   MAP,
@@ -171,6 +171,8 @@ export interface CityQa {
   /** 022 V26-57 (QA): checklist features and style keys per place, tappable parts (screen px), the plane, motion. */
   features: Record<string, string[]>;
   styles: Record<string, string[]>;
+  /** 022 AC-22.3 (QA): the decorative houses with their style keys (same vocabulary as `styles`). */
+  houses: { x: number; z: number; style: string[] }[];
   parts: Record<string, Record<string, [number, number]>>;
   /** Screen size (px, the larger side) of each tappable part and of the whole building. */
   featureBoxes: Record<string, Record<string, number>>;
@@ -223,7 +225,8 @@ export interface VillageHandle {
   /** V26-86: walking glide on / off (reduced motion only). */
   setWalk(on: boolean): void;
   view(): VillageViewState;
-  qa(): CityQa;
+  /** QA hooks; `lean` (perf harness, `qaHooksLean`) = only the player / walk state, no per-place projections. */
+  qa(lean?: boolean): CityQa | Partial<CityQa>;
   fps(): number;
   /**
    * V26-99 P1-1 (ADR-0014): S26 unmounts for a screen of the Giải trí visit — the drawing stops, the page's callbacks are
@@ -296,6 +299,8 @@ export interface VillageOptions {
   onRestoring?: (slow: boolean) => void;
   /** 020: the HV's own chibi got a new target (or stopped) — the server is told (AC-2.1). */
   onWalk?: (to: { x: number; z: number } | null) => void;
+  /** Perf plan 5: the chibi set off for this building's door — the page fetches the screen behind it meanwhile. */
+  onHeading?: (id: ItemId) => void;
   /** 020: screen anchors of the other HVs, every frame they or the view move. */
   onOthers?: (view: OthersView) => void;
   /** V26-49: the 3D icons of the "Chỉ đường" destinations (PNG data URLs), as they are drawn (AC-14.7, AC-14.8). */
@@ -591,6 +596,8 @@ export async function buildVillage(
   // 022 V26-57: the places' checklist features and tappable parts are kept for QA
   const features = new Map<ItemId, string[]>();
   const parts = new Map<ItemId, Record<string, Object3D>>();
+  /** 022 NFR-17 (QA): the world boxes of the checklist features of the buildings drawn without separate parts. */
+  const featureMarks = new Map<ItemId, Record<string, Box3>>();
   const groups = new Map<ItemId, Group>();
   const tops = new Map<ItemId, number>();
   const rings = new Map<ItemId, Mesh>();
@@ -764,6 +771,11 @@ export async function buildVillage(
     const across = Math.round(Math.abs(Math.sin(world.ry ?? 0))) === 1;
     const plan = { ...world, w: across ? world.d : world.w, d: across ? world.w : world.d };
     if (it.features) features.set(it.id, it.features);
+    if (it.featureBoxes) {
+      const boxes: Record<string, Box3> = {};
+      for (const [key, b6] of Object.entries(it.featureBoxes)) boxes[key] = box3(b6);
+      featureMarks.set(it.id, boxes);
+    }
     if (it.parts) {
       const map: Record<string, Object3D> = {};
       for (const [key, p] of Object.entries(it.parts)) {
@@ -926,12 +938,16 @@ export async function buildVillage(
 
   /* ---------- camera, zoom levels, limits (V26-48) ---------- */
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
-  /** The whole map with 2 map metres of the forest belt on every side: what the smallest zoom shows (AC-5.2). */
+  /**
+   * The whole map with a strip of the forest belt (0.4 map metre) on every side: what the smallest zoom shows (AC-5.2). The
+   * strip is thin because the map grew east (V26-70): at 360x640 the "Ga tàu" tracks must still be >= 40 px (022 NFR-17).
+   */
+  const FOREST_EDGE = 0.4 * METRE;
   const shown = {
-    x0: MAP.x0 - 2 * METRE,
-    x1: MAP.x1 + 2 * METRE,
-    z0: MAP.z0 - 2 * METRE,
-    z1: MAP.z1 + 2 * METRE,
+    x0: MAP.x0 - FOREST_EDGE,
+    x1: MAP.x1 + FOREST_EDGE,
+    z0: MAP.z0 - FOREST_EDGE,
+    z1: MAP.z1 + FOREST_EDGE,
   };
   const fitCenter = new Vector3((shown.x0 + shown.x1) / 2, 0, (shown.z0 + shown.z1) / 2);
   const target = new Vector3(player.position.x, 0, player.position.z);
@@ -1134,6 +1150,7 @@ export async function buildVillage(
     goal = to;
     // 020 AC-2.1: the other HVs see this walk (the server finds the same path from its own position)
     options.onWalk?.(to);
+    if (item) options.onHeading?.(item);
     pathInfo = { length: found.length, grid: found.grid };
     targetMarker.position.set(to.x, 0.1, to.z);
     targetMarker.visible = !item;
@@ -1267,6 +1284,21 @@ export async function buildVillage(
   const qaPoint = (x: number, z: number): [number, number] => {
     const s = screenOf(x, 0.1, z);
     return [Math.round(s.x), Math.round(s.y)];
+  };
+  /**
+   * QA (019 TC-024 / TC-071): the first of these ground points that a tap walks to as a plain walk — inside the map
+   * between the bars, and no building picked there (V26-69 put the community house #18 over the old sidewalk point).
+   */
+  const qaOpenPoint = (points: readonly (readonly [number, number])[]): [number, number] => {
+    const top = options.insets().top + 24;
+    const bottom = height - options.insets().bottom - 24;
+    for (const [x, z] of points) {
+      const [px, py] = qaPoint(x, z);
+      if (px < 24 || px > width - 24 || py < top || py > bottom) continue;
+      if (pickItem(px, py) === null) return [px, py];
+    }
+    const [x, z] = points[0] ?? [0, 0];
+    return qaPoint(x, z);
   };
 
   /** The floating names' anchors: one record, written in place on every view change (no allocation per frame). */
@@ -1574,7 +1606,13 @@ export async function buildVillage(
   const iconSpan: Partial<Record<DestinationId, number>> = {};
   let iconQueue: DestinationId[] = [];
   let iconAzimuth = Number.NaN;
-  let iconDelay = 3;
+  /**
+   * Perf plan 2: the icons start a few frames after the map shows, once the late geometry is uploaded (or after
+   * ICON_WAIT_FRAMES at the latest, so NFR-10's 2 s still holds), a small batch per frame.
+   */
+  let iconDelay = 10;
+  const ICON_WAIT_FRAMES = 45;
+  let iconWaited = 0;
   const ring = (x: number, z: number, r: number, y: number, n = 16) =>
     Array.from(
       { length: n },
@@ -1597,6 +1635,12 @@ export async function buildVillage(
   /** The world box of a named part of a building (Place.part), e.g. the temple's gate or hall. */
   const partBox = (id: ItemId, key: string): Box3 => {
     const box = new Box3();
+    // a part merged into the building's static mesh is only a stand-in outside the group (with its box kept): look it up
+    // by name first — the temple's gate and hall are such parts (QA 024 TC-016 2026-12-08: the icon fell back to the
+    // whole compound)
+    const named = parts.get(id)?.[key];
+    const keptNamed = named ? staticBoxes.get(named) : undefined;
+    if (keptNamed) return box.copy(keptNamed);
     groups.get(id)?.traverse((o) => {
       if (o.name !== key) return;
       const kept = staticBoxes.get(o);
@@ -1632,7 +1676,21 @@ export async function buildVillage(
         const gate = partBox('temple', 'gate');
         const hall = partBox('temple', 'hall');
         if (gate.isEmpty() || hall.isEmpty()) return buildingCorners('temple');
-        hall.min.x = Math.max(hall.min.x, hall.max.x - 0.45 * (hall.max.x - hall.min.x));
+        // the axis from the hall to the gate (depth) and the one across it (width): the hall is 24 m wide — nearly the
+        // whole compound — so it is cut to the gate's width as well as to its front part, or the frame keeps the walls,
+        // bamboo and the gate small in a corner (QA 024 TC-016 2026-12-08-2359); only the front slab of the hall (15 % of its
+        // depth, the two-tier roof included) and ±0.4 × the gate width — QA TC-016 2026-12-09-0532
+        const gc = gate.getCenter(new Vector3());
+        const hc = hall.getCenter(new Vector3());
+        const depth: 'x' | 'z' = Math.abs(gc.x - hc.x) >= Math.abs(gc.z - hc.z) ? 'x' : 'z';
+        const across: 'x' | 'z' = depth === 'x' ? 'z' : 'x';
+        const hd = hall.max[depth] - hall.min[depth];
+        if (gc[depth] >= hc[depth])
+          hall.min[depth] = Math.max(hall.min[depth], hall.max[depth] - 0.15 * hd);
+        else hall.max[depth] = Math.min(hall.max[depth], hall.min[depth] + 0.15 * hd);
+        const half = 0.4 * (gate.max[across] - gate.min[across]);
+        hall.min[across] = Math.max(hall.min[across], gc[across] - half);
+        hall.max[across] = Math.min(hall.max[across], gc[across] + half);
         return [...boxCorners(gate), ...boxCorners(hall)];
       }
       case 'airport':
@@ -1641,15 +1699,21 @@ export async function buildVillage(
       case 'station': {
         // 022 AC-24.1: the station building with its clock tower and the canopied platform with the tracks beside it,
         // across the road (the item group also holds the tracks running far into both forests: framing those showed
-        // mostly lawn and a strip of rails)
+        // mostly lawn and a strip of rails); framed on the station building, clock tower included, and the head of the
+        // canopied platform with the front of the parked train — no margin of track beyond them (QA TC-091: a wider frame
+        // left the station small in a corner of lawn)
         const p = ITEM_PLANS.station;
         return [
           ...rectCorners(
             { x0: p.x - p.w / 2, x1: p.x + p.w / 2, z0: p.z - p.d / 2, z1: p.z + p.d / 2 },
             0,
-            5.2,
+            5.5,
           ),
-          ...rectCorners({ ...PLATFORM, x0: TRACK_XS[0] - 0.8, z1: PLATFORM.z0 + 9 }, 0, 2.6),
+          ...rectCorners(
+            { x0: TRACK_XS[1], x1: PLATFORM.x1, z0: PLATFORM.z0, z1: PLATFORM.z0 + 3 },
+            0,
+            2.6,
+          ),
         ];
       }
       case 'talk':
@@ -1823,8 +1887,9 @@ export async function buildVillage(
     }, 'image/png');
   };
   /** Up to this many icons in one frame (each in its own tile of the buffer), while the frame's CPU budget allows. */
-  const ICONS_PER_FRAME = 10;
-  const ICON_BUDGET_MS = 24;
+  // perf plan 2: a small batch per frame (each tile is a render of the whole place) keeps every frame < 100 ms on slow phones
+  const ICONS_PER_FRAME = 3;
+  const ICON_BUDGET_MS = 8;
   /** The frame's row of drawn tiles → PNG data URLs (in the worker, else `toBlob` here, tile by tile). */
   const takeIcons = (tiles: { id: DestinationId; span: number }[], side: number) => {
     const canvas = renderer.domElement;
@@ -1992,6 +2057,7 @@ export async function buildVillage(
     const drawingIcons = iconQueue.length > 0 && !!options.onIcons && !contextLost;
     if (drawingIcons) {
       if (iconDelay > 0) iconDelay--;
+      else if (lateParts.length && iconWaited < ICON_WAIT_FRAMES) iconWaited++;
       else {
         drawIcons(iconQueue);
         dirty = true;
@@ -2233,8 +2299,12 @@ export async function buildVillage(
     }
   }
 
-  /** V26-99 P2: the parts far from the first view, uploaded after the map shows (a few per task, ≤ ~100 k vertices). */
+  /**
+   * V26-99 P2: the parts far from the first view, uploaded after the map shows (a few per task, ≤ ~30 k vertices — perf plan
+   * 3: 100 k made 200 – 450 ms tasks on slow phones; a batch that still took long gives the next frames a breather).
+   */
   async function uploadLate(): Promise<void> {
+    const LATE_BATCH_VERTS = 30_000;
     const warmCam = new OrthographicCamera(-600, 600, 600, -600, 1, 1200);
     warmCam.position.set(0, 600, 0);
     warmCam.up.set(0, 0, -1);
@@ -2247,7 +2317,7 @@ export async function buildVillage(
       if (disposed || contextLost || inFrame) continue;
       const batch: Object3D[] = [];
       let verts = 0;
-      while (lateParts.length && verts < 100_000) {
+      while (lateParts.length && verts < LATE_BATCH_VERTS) {
         const o = lateParts.shift();
         if (!o) break;
         batch.push(o);
@@ -2261,12 +2331,15 @@ export async function buildVillage(
       renderer.setScissorTest(true);
       renderer.setScissor(0, 0, 1, 1);
       renderer.setViewport(0, 0, 1, 1);
+      const u0 = performance.now();
       renderer.render(scene, warmCam);
+      const took = performance.now() - u0;
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, width, height);
       renderer.shadowMap.autoUpdate = autoShadow;
       renderer.shadowMap.needsUpdate = needShadow;
       scene.children.forEach((o, i) => (o.visible = shown[i] ?? true));
+      if (took > 50) for (let i = 0; i < 2; i++) await yieldToMain();
     }
   }
 
@@ -2320,7 +2393,9 @@ export async function buildVillage(
     // a building or a static part: its box from before the merge (V26-99 P2); a moving part: its box now
     const id = o.userData['id'] as ItemId | undefined;
     const kept = (id && groups.get(id) === o ? itemBoxes.get(id) : undefined) ?? staticBoxes.get(o);
-    const box = kept ? kept.clone() : new Box3().setFromObject(o);
+    return screenSizeOfBox(kept ? kept.clone() : new Box3().setFromObject(o));
+  };
+  const screenSizeOfBox = (box: Box3): number => {
     if (box.isEmpty()) return 0;
     let x0 = Infinity;
     let x1 = -Infinity;
@@ -2343,11 +2418,14 @@ export async function buildVillage(
     const partView: CityQa['parts'] = {};
     const boxes: CityQa['featureBoxes'] = {};
     const wp = new Vector3();
-    for (const [id, map] of parts) {
+    for (const id of new Set<ItemId>([...parts.keys(), ...featureMarks.keys()])) {
+      const map = parts.get(id) ?? {};
       partView[id] = {};
       boxes[id] = {};
       const g = groups.get(id);
       if (g) boxes[id]['building'] = screenSizeOf(g);
+      for (const [key, box] of Object.entries(featureMarks.get(id) ?? {}))
+        boxes[id][key] = screenSizeOfBox(box.clone());
       for (const [key, o] of Object.entries(map)) {
         o.getWorldPosition(wp);
         const s = screenOf(wp.x, wp.y + 0.4, wp.z);
@@ -2366,6 +2444,11 @@ export async function buildVillage(
     return {
       features: Object.fromEntries(features),
       styles: Object.fromEntries(options.items.map((i) => [i.id, PLACE_STYLES[i.id] ?? []])),
+      houses: TOWN_DECOR.houses.map((h) => ({
+        x: Math.round(h.x * 100) / 100,
+        z: Math.round(h.z * 100) / 100,
+        style: HOUSE_STYLE_KEYS[h.style],
+      })),
       parts: partView,
       featureBoxes: boxes,
       plane: pl ? { x: Math.round(wp.x * 100) / 100, z: Math.round(wp.z * 100) / 100 } : null,
@@ -2549,8 +2632,27 @@ export async function buildVillage(
       invalidate();
     },
     view: viewState,
-    qa() {
+    qa(lean?: boolean) {
       const s = screenOf(player.position.x, CHIBI_MID, player.position.z);
+      const playerQa = {
+        x: Math.round(player.position.x * 100) / 100,
+        z: Math.round(player.position.z * 100) / 100,
+        sx: Math.round(s.x),
+        sy: Math.round(s.y),
+        walking,
+        onWalk: isWalkable(grid(), player.position.x, player.position.z),
+        facing: Math.round(player.rotation.y * 100) / 100,
+      };
+      // the perf harness reads only the walk state: the per-place projections below cost ~1 ms each time (perf plan 1)
+      if (lean)
+        return {
+          player: playerQa,
+          follow,
+          calls: renderer.info.render.calls,
+          pending,
+          guide: guided?.id ?? null,
+          icons: Object.keys(icons).length,
+        };
       const doors: CityQa['doors'] = {};
       for (const item of options.items) {
         const d = ITEM_PLANS[item.id].door;
@@ -2559,15 +2661,7 @@ export async function buildVillage(
       const roof = townRoof;
       const rs = screenOf(roof.x, roof.y, roof.z);
       return {
-        player: {
-          x: Math.round(player.position.x * 100) / 100,
-          z: Math.round(player.position.z * 100) / 100,
-          sx: Math.round(s.x),
-          sy: Math.round(s.y),
-          walking,
-          onWalk: isWalkable(grid(), player.position.x, player.position.z),
-          facing: Math.round(player.rotation.y * 100) / 100,
-        },
+        player: playerQa,
         follow,
         // draw calls of the last frame (NFR-2, 020 NFR-3)
         calls: renderer.info.render.calls,
@@ -2584,7 +2678,12 @@ export async function buildVillage(
         doors,
         spots: {
           plaza: qaPoint(SPAWN.x, SPAWN.z),
-          farSidewalk: qaPoint(12, -8.55),
+          farSidewalk: qaOpenPoint([
+            [12, -8.55],
+            [-12, 8.55],
+            [12, 8.55],
+            [-12, -8.55],
+          ]),
           pond: qaPoint(POND.x + 0.6, POND.z + 0.6),
           bridge: qaPoint(
             Math.cos(Math.PI / 4) * PARK_PATHS.ring,
