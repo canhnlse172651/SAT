@@ -519,3 +519,16 @@
 - Done: `village/VillagePage.tsx` `SOON_MS` 3000 → 3300 — dòng "Sắp ra mắt" giữ ≥ 3 s có biên (đồng hồ bắt đầu trong effect sau khi
   dòng đã vẽ; đo được 2 999 ms ở đúng 3000). QA 2026-12-09-0010-rerun: TC-031 Pass (3 299 ms).
 - Next: hiệu năng TC-055 / TC-116 (`sdd run perf`); kiểm tay TC-115 bước 5 – 6.
+
+## Handoff 2026-12-09 — /test-module 019 rerun (QA run 2026-12-09-0615-rerun)
+
+- Status: `implementing` — không đổi trạng thái. Không commit. Không dựng lại (dist 06:10). Máy chủ kín cổng 4267 (đã dừng).
+- Done: hồi quy sau bản sửa biểu tượng "Chùa" (mặt phẳng cắt) — 27 ca / 49 test **27/27 Pass**: TC-014 – 016, TC-060, TC-079 – TC-098
+  (TC-092 với CPU ×12), TC-103 – 105. NFR-10 (TC-090): biểu tượng sẵn sàng sau 678 – 1 355 ms (≤ 2 s), mở menu p95 ≤ 16,2 ms.
+  TC-091: chỉ biểu tượng "Chùa" đổi so với 2026-12-09-0010; 19 biểu tượng khác y như cũ; `iconSpan` 0,91. `sdd trace 019`: **Gaps None**.
+  Kết quả: [testing/runs/2026-12-09-0615-rerun/results.json](testing/runs/2026-12-09-0615-rerun/results.json).
+- Script: TC-091 chỉ thêm chú thích (phán định giữ `true`).
+- Failing (đã biết, không chạy lại): TC-055 (NFR-1), TC-116 (NFR-11) — hiệu năng.
+- Blocked: TC-010 (S13 chưa xây), TC-115 bước 5 – 6 (headless không ẩn được trang).
+- Next: sửa hiệu năng TC-055 / TC-116 theo `docs/perf/2026-12-04-giai-tri-performance-plan.md`, rồi `/test-module 019`.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019

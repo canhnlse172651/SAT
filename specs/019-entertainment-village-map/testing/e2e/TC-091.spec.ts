@@ -107,6 +107,9 @@ test('[019:AC-14.7] TC-091 the 3D icons are drawn from the map: the right place,
   console.log('[TC-091] workspace differences', diffs.join(', ') || 'none');
   expect(diffs, 'the same icons in both workspaces').toEqual([]);
   judged('TC-091', {
+    // QA 2026-12-09 06:15 re-run (clipping-plane "Chùa" icon): only "Chùa" changed against 2026-12-09-0010 — the gate + front
+    // half of the main hall as a cut-out on the map's clear sky colour, still the same oblique view and the map's own colours
+    // for the temple (iconSpan 0.91); the other 19 icons are unchanged.
     'each icon a square drawn from the 3D map, same colours and oblique view': true,
     // QA 2026-12-03 part 2 and 2026-12-08 12:42: 'Ga tàu' judged as lawn + a strip of track. QA 2026-12-08 17:30 re-run (fresh
     // build, TC-091-icons-A.png and the raw 88 × 88 icon): the brick station building with its clock tower in the middle of

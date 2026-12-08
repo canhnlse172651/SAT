@@ -2,6 +2,25 @@
 
 ## QA — Playwright MCP
 
+### Lần chạy lại 2026-12-09-0615-rerun (hồi quy biểu tượng / NFR-10 sau bản sửa biểu tượng "Chùa")
+
+- Script Playwright đã lưu (không MCP), server hermetic riêng cổng 4267, bản build dùng chung 06:10 (không build lại), HEAD `b261f5fb` +
+  thay đổi chưa commit. Lý do: biểu tượng "Chùa" của "Chỉ đường" nay vẽ bằng mặt phẳng cắt (cổng + nửa trước chánh điện, bề ngang cổng,
+  nền màu trời) chỉ trong lúc vẽ biểu tượng đó.
+- **Phạm vi (27 ca, 49 test):** TC-014 – TC-016, TC-060, TC-079 – TC-098 (TC-092 có giả lập CPU ×12 trong script), TC-103 – TC-105.
+- **Kết quả: 27/27 Pass.** NFR-10 (TC-090, 360 × 640 … 1920 × 1080, DPR 1 / 2): mở menu p95 13,0 – 16,2 ms; đủ 20 biểu tượng sau
+  678 – 1 355 ms (≤ 2 s; chậm nhất 1920 × 1080 @2 — 1 355 ms, 1280 × 720 @2 — 1 086 ms). TC-091 (AC-14.7): `iconSpan` mọi địa điểm 0,91,
+  hai workspace cho cùng biểu tượng; so ảnh với 2026-12-09-0010 chỉ "Chùa" đổi (khối cắt trên nền trời, vẫn hướng nhìn chéo và màu của
+  bản đồ), 19 biểu tượng còn lại không đổi. TC-092 (AC-14.8): 0 biểu tượng lúc mở menu, 8 ô chờ 44 × 44, không xê dịch.
+- **Kết quả máy:** [testing/runs/2026-12-09-0615-rerun/results.json](testing/runs/2026-12-09-0615-rerun/results.json), ảnh
+  `testing/runs/2026-12-09-0615-rerun/screenshots/`, [trace.md](testing/runs/2026-12-09-0615-rerun/trace.md) (report.md không tạo được
+  trong phiên QA phụ).
+- **Tổng module (116 ca):** **111/115 E2E / API Pass**, 2 Fail (TC-055 NFR-1, TC-116 NFR-11 — hiệu năng, kết quả 2026-12-08-2200), 2 Bị
+  chặn (TC-010, TC-115 bước 5 – 6), 1 Thủ công (TC-056).
+- **Trace:** `node .sdd/scripts/sdd.mjs trace 019` (2026-12-09, thoát 0) → **Gaps: None**.
+
+**Verdict:** FAIL (không đổi) — TC-055, TC-116 Fail (hiệu năng); TC-010, TC-115 Bị chặn; bản sửa biểu tượng "Chùa" không gây hồi quy.
+
 ### Lần chạy lại 2026-12-09-0010-rerun (TC-031 + các ca "Chỉ đường" / biểu tượng / NFR-10 + TC-115)
 
 - Script Playwright đã lưu (không MCP — lượt QA khác chạy song song ở 4262), server hermetic riêng cổng 4261, bản build dùng chung 23:57

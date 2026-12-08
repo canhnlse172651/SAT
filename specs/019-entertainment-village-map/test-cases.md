@@ -1,7 +1,7 @@
 ---
 feature: 019
 generated: 2026-11-04
-last_run: 2026-12-09-0010-rerun
+last_run: 2026-12-09-0615-rerun
 ---
 
 # Test cases — 019 Giải trí — bản đồ thành phố 3D và sảnh chờ
@@ -16,7 +16,7 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 116 | 111 | 2 | 2 | 0 | 1 | 2026-12-09-0010-rerun |
+| 116 | 111 | 2 | 2 | 0 | 1 | 2026-12-09-0615-rerun |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -290,6 +290,7 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên. Kh�
 
 <!-- Mới nhất ở trên. -->
 
+- **2026-12-09-0615-rerun** (QA agent, hồi quy sau bản sửa biểu tượng "Chùa" vẽ bằng mặt phẳng cắt; Playwright trực tiếp, không MCP, 1 worker, server hermetic riêng 4267; bản build 06:10 dùng chung, không build lại): **27/27 Pass** (49 test) — TC-014 – 016, TC-060, TC-079 – TC-098 (kể cả TC-092: CPU ×12, 0 biểu tượng lúc mở menu, 8 ô chờ 44 × 44), TC-103 – 105. NFR-10 (TC-090, 6 kích thước × DPR 1 / 2): mở menu p95 13,0 – 16,2 ms, đủ biểu tượng sau 678 – 1 355 ms (≤ 2 s; chậm nhất 1920 × 1080 @2). TC-091: `iconSpan` mọi địa điểm 0,91, hai workspace giống nhau; so với 2026-12-09-0010 chỉ biểu tượng "Chùa" đổi (khối cắt cổng + phần trước chánh điện trên nền màu trời, vẫn hướng nhìn chéo), 19 biểu tượng còn lại như cũ. Kết quả: [results.json](testing/runs/2026-12-09-0615-rerun/results.json), [trace](testing/runs/2026-12-09-0615-rerun/trace.md) (Gaps: None); report.md không tạo được trong phiên QA phụ. Tổng module không đổi: **111/115 E2E / API Pass**, 2 Fail (TC-055, TC-116 — hiệu năng, giữ từ 2026-12-08-2200), 2 Bị chặn (TC-010, TC-115), 1 Thủ công.
 - **2026-12-09-0010-rerun** (QA agent, chạy lại có chọn lọc; Playwright trực tiếp, không MCP, 1 worker, server hermetic riêng 4261; bản build 23:57 dùng chung, không build lại): **25/26 Pass**, 1 Bị chặn — TC-031 (`SOON_MS` 3300: dòng "Sắp ra mắt" hiện 3 299 ms ≥ 3 s), mọi ca "Chỉ đường" / biểu tượng / NFR-10 sau khi điều tiết vẽ biểu tượng (3 / khung) và chế độ móc QA gọn: TC-060, 079 – 098, 103 – 105 Pass (TC-092 nay Pass: CPU ×12, 0 biểu tượng lúc mở, 3 ô chờ cùng cỡ 44 × 44); TC-115 bước 1 – 4 đạt (S27 / S24 / S28 / S31 / S32 về 107 – 210 ms, không màn tải; bước 4 dựng lại sau S01), bước 5 – 6 **Bị chặn** (Chromium headless không ẩn được trang — `visibilityState` vẫn "visible"). Kết quả: [results.json](testing/runs/2026-12-09-0010-rerun/results.json), [trace](testing/runs/2026-12-09-0010-rerun/trace.md) (Gaps: None); report.md không tạo được trong phiên QA phụ. Tổng module: **111/115 E2E / API Pass**, 2 Fail (TC-055, TC-116 — hiệu năng, giữ từ 2026-12-08-2200), 2 Bị chặn (TC-010, TC-115), 1 Thủ công. Cũng sửa dòng đầu tệp ("Fail" → "---", frontmatter bị hỏng ở lần trước).
 - **2026-12-08-2200** (QA agent, V26-100 + hồi quy toàn bộ; Playwright trực tiếp, không MCP, 1 worker, server hermetic riêng 4252; bản build 21:55 dùng chung, không build lại): **8/8 ca V26-100 Pass** (TC-060, 080, 093, 094, 095, 096, 098, 103 — script TC-080, 096, 098 viết lại; TC-060, 093, 094, 095, 103 cập nhật theo test case mới, không nới kỳ vọng). Hồi quy 114 script (157 test): 108/114 TC Pass lần đầu, TC-089 Pass khi chạy lại riêng (lần 1 chỉ lấy được 4 mẫu dưới CPU ×25 khi máy bận — lỗi môi trường). **Fail mới: TC-031** — dòng "Trò chơi này sắp ra mắt…" hiện 2 999 ms (hai lần), thiếu 1 ms so với ≥ 3 s: `SOON_MS = 3000` (VillagePage.tsx) không chừa biên. Đã biết: TC-055 / TC-116 (hiệu năng), TC-010 / TC-092 / TC-115 (Bị chặn; TC-115 lần này kẹt ở S28 vì hộp "Cách chơi" của 021 hiện muộn sau lần kiểm một lần của script). Tổng module: **109/115 E2E / API Pass, 3 Fail (TC-031, TC-055, TC-116), 3 Bị chặn, 1 Thủ công**. [kết quả](testing/runs/2026-12-08-2200/results.json), [nhật ký hồi quy](testing/runs/2026-12-08-2200/replay.log) (report.md chưa ghi — xem verification.md)
 - **2026-12-08-1730-rerun** (QA agent, chạy lại 2 ca đã sửa sau QA 12:42; Playwright trực tiếp, 1 worker, server 4230; bản build sau các bản sửa): **2/2 Pass** — TC-091 (biểu tượng "Ga tàu" nay có nhà ga với tháp đồng hồ + đầu mái sân ga, đường ray, chỗ chắn tàu; đoàn tàu chỉ là một mẩu dưới mái — ghi để chủ sản phẩm xem; `iconSpan` 0,91, hai workspace giống nhau), TC-019 (lề rừng zoom 0 % 0,4 m: ảnh ở 1280×720, 390×844, 360×640 đều thấy toàn bản đồ + dải rừng cả bốn phía; script thêm ảnh 390×844 ở 0 %). Không chạy ca V26-100 (spec chờ duyệt lại). Tổng module: 109/115 E2E / API Pass, 3 Fail, 3 Bị chặn, 1 Thủ công. [báo cáo](testing/runs/2026-12-08-1730-rerun/report.md)
