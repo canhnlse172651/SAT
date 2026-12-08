@@ -13,7 +13,7 @@ test('[023:AC-6.2] TC-035 every row: icon + tier, name + §7 description, bar + 
   const expected = [
     { id: 'topic@nha-hang', tier: 'chủ đề', name: 'Hoàn thành chủ đề Nhà hàng', desc: 'Vào Nhà hàng và học hết 5 chặng của câu chuyện trong hôm nay. Mỗi chặng học xong hôm nay được tính một lần.', count: '0/5', xu: '+50 xu', state: 'Đang làm', button: 'Đi tới' },
     { id: 'temple', tier: 'hoạt động', name: 'Cầu nguyện và cúng dường ở Chùa', desc: 'Vào Chùa, ngồi lên một bồ đoàn, gửi 1 lời cầu nguyện và cúng dường (số xu tùy bạn, ít nhất 10 xu).', count: '2/2', xu: '+40 xu', state: 'Hoàn thành', button: 'Nhận thưởng' },
-    { id: 'run-1', tier: 'trò chơi', name: 'Chơi 1 lượt Chạy cùng chibi', desc: 'Chơi hết 1 lượt Chạy cùng chibi (3D hoặc Chế độ đơn giản) và trả lời ít nhất 1 câu hỏi.', count: '1/1', xu: '+30 xu', state: 'Đã nhận', button: null },
+    { id: 'run-1', tier: 'trò chơi', name: 'Chơi 1 lượt Chạy cùng chibi', desc: 'Chơi hết 1 lượt Chạy cùng chibi và trả lời ít nhất 1 câu hỏi.', count: '1/1', xu: '+30 xu', state: 'Đã nhận', button: null },
   ];
   for (const e of expected) {
     const r = row(page, e.id);

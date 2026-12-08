@@ -3,7 +3,8 @@ import { DESKTOP, closeOpened, evidence, newHv, openMap, openPanel, preset, row,
 
 test.afterEach(closeOpened);
 
-test('[023:AC-2.6] [023:AC-13.1] [023:AC-13.5] TC-101 "Hoàn thành chủ đề Ga tàu": row, "Đi tới" to the station (3D) and its card (2D)', async ({ browser }) => {
+// V26-96: the 2D step is gone.
+test('[023:AC-2.6] [023:AC-13.1] TC-101 "Hoàn thành chủ đề Ga tàu": row and "Đi tới" to the station door on the 3D map, nothing opens', async ({ browser }) => {
   test.setTimeout(180_000);
   // 1. Panel row.
   const { page } = await newHv(browser, { viewport: DESKTOP });
@@ -22,22 +23,10 @@ test('[023:AC-2.6] [023:AC-13.1] [023:AC-13.5] TC-101 "Hoàn thành chủ đề 
   await r.getByRole('button', { name: 'Đi tới' }).click();
   await expect.poll(async () => (await village(page)).guide, { timeout: 5000 }).toBe('station');
   await expect
-    .poll(async () => { const v = await village(page); const d = v.doors.station; return Math.hypot(v.player.x - d[0], v.player.z - d[1]); }, { timeout: 60_000 })
+    .poll(async () => { const v = await village(page); const d = v.doors.station; return Math.hypot(v.player.x - d[0], v.player.z - d[1]); }, { timeout: 90_000 })
     .toBeLessThan(2);
   await page.waitForTimeout(1500);
   await expect(page).toHaveURL(/\/giai-tri$/);
   await expect(page.locator('[data-screen="S31"]')).toHaveCount(0);
   await evidence(page, 'TC-101', 2);
-  // 3. 2D (no WebGL): panel → "Đi tới": the "Ga tàu" card scrolled into view and focused, nothing opens.
-  const d2 = await newHv(browser, { viewport: DESKTOP, noWebGL: true });
-  await preset(d2.page, ['topic@ga-tau-san-bay', 'temple', 'quiz-1']);
-  await openMap(d2.page);
-  await openPanel(d2.page);
-  await row(d2.page, 'topic@ga-tau-san-bay').getByRole('button', { name: 'Đi tới' }).click();
-  const card = d2.page.locator('[data-item="station"]').first();
-  await expect(card).toBeFocused();
-  await expect(card).toBeInViewport();
-  await d2.page.waitForTimeout(1000);
-  await expect(d2.page).toHaveURL(/\/giai-tri$/);
-  await evidence(d2.page, 'TC-101', 3);
 });

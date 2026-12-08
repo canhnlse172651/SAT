@@ -73,7 +73,7 @@ async function deviceBrowser(fallback: Browser): Promise<Browser> {
 
 export interface HvOptions {
   viewport?: { width: number; height: number };
-  /** Bản 2D: WebGL disabled by an init script. */
+  /** WebGL disabled by an init script (V26-96: S26 then shows the 3D error screen). */
   noWebGL?: boolean;
   reducedMotion?: 'reduce' | 'no-preference';
   forcedColors?: 'active' | 'none';
@@ -200,27 +200,29 @@ export async function claim(page: Page, slot: string, day?: string) {
 
 /* ---------- activities through the API ---------- */
 
-/** One "Chế độ đơn giản" run: `n` answers (≥ 1,5 s apart, as a person), then the result. Returns the result body. */
-export async function simpleRun(page: Page, n: number, opts: { right?: number; level?: number; beforeResult?: () => Promise<void> } = {}) {
-  const run = await api(page, 'POST', '/api/game/runs', { mode: 'simple', level: opts.level ?? 1, sound: false });
-  const right = opts.right ?? n;
-  const t0 = Date.now();
-  for (let i = 0; i < n; i++) {
-    await page.waitForTimeout(1600);
-    // the answer key is only revealed after grading: answer 0, the grade tells right / wrong (right count is best effort)
-    await api(page, 'POST', `/api/game/runs/${run.runId}/answers`, { i, choice: i < right ? 0 : 1, answerId: reqId() });
-  }
+/** Running time (ms) a 3D run needs before `n` questions can have been answered (gates: 15 s, then one per 25 s). */
+export const activeMsFor = (n: number) => (n <= 0 ? 5_000 : 15_000 + (n - 1) * 25_000 + 1_000);
+/**
+ * One 3D run through the API (V26-96: "Chế độ đơn giản" is gone): start, move the server clock on by the running time
+ * `n` answered questions need, then the result with `n` answers (`right` of them right). The caller resets the clock.
+ */
+export async function run3d(page: Page, n: number, opts: { right?: number; level?: number; beforeResult?: () => Promise<void>; advance?: boolean } = {}) {
+  const run = await api(page, 'POST', '/api/game/runs', { level: opts.level ?? 1, sound: false }, 201);
+  const activeMs = activeMsFor(n);
+  if (opts.advance !== false) await api(page, 'POST', '/api/dev/clock', { advanceMs: activeMs + 1_000 });
   if (opts.beforeResult) await opts.beforeResult();
-  const r = await call(page, 'POST', `/api/game/runs/${run.runId}/result`, {
+  const right = opts.right ?? n;
+  const q = run.questions as { correct: number }[];
+  const result = await call(page, 'POST', `/api/game/runs/${run.runId}/result`, {
     submissionId: reqId(),
-    endedAt: new Date().toISOString(),
-    activeMs: Math.max(0, Date.now() - t0 - 200),
+    endedAt: new Date(Date.parse(run.startedAt) + activeMs).toISOString(),
+    activeMs,
     coins: 0,
-    distance: null,
-    endReason: 'simpleDone',
-    answers: [],
+    distance: 50,
+    endReason: 'ended',
+    answers: Array.from({ length: n }, (_, i) => ({ i, choice: i < right ? q[i]!.correct : (q[i]!.correct + 1) % 3 })),
   });
-  return { run, result: r };
+  return { run, result };
 }
 
 /** 018: bets `bet` xu at HSK 1 and returns the round id. */
@@ -384,13 +386,21 @@ export function missionsUnitTests(): { status: number | null; out: string; lines
 
 
 /* ---------- S32 (024 QA helpers: page-only steps, no API calls, so their fixed port does not matter) ---------- */
-export { enterHall, offerBox, openOffering, openTemple, sitOn } from '../../../024-temple-prayers-and-offerings/testing/e2e/helpers';
+export { offerBox, openOffering, openTemple, sitOn } from '../../../024-temple-prayers-and-offerings/testing/e2e/helpers';
 import { enterHall as _enterHall, offerBox as _offerBox, openOffering as _openOffering, openTemple as _openTemple, sitOn as _sitOn } from '../../../024-temple-prayers-and-offerings/testing/e2e/helpers';
 
+/**
+ * S32 into the main hall: "Vào chánh điện" from the courtyard (024 spec) — or nothing when S32 already opens inside the hall
+ * (code change V26-101, spec pending): the 023 cases only need the HV in the hall.
+ */
+export async function enterHall(page: Page) {
+  if (await page.getByRole('button', { name: 'Vào chánh điện' }).count()) await _enterHall(page);
+  else await expect(page.locator('[data-screen="S32"][data-area="hall"]')).toBeVisible({ timeout: 30_000 });
+}
 /** S32: into the hall, kneel on cushion `cushion`, give `amount` (a quick amount) through "Cúng dường" → "Xác nhận". */
 export async function offerOnS32(page: Page, amount = 10, cushion = 9) {
   await _openTemple(page);
-  await _enterHall(page);
+  await enterHall(page);
   await _sitOn(page, cushion);
   await _openOffering(page);
   const box = _offerBox(page);
@@ -424,21 +434,6 @@ export async function arriveAt(page: Page, item: string, timeout = 90_000, max =
 
 /* ---------- activities through their screens ---------- */
 
-/** S27 runner lobby → "Chế độ đơn giản" → "Vào chơi" → S23: answers `n` questions (≥ 1,5 s apart), then "Kết thúc lượt". */
-export async function simpleRunUi(page: Page, n = 1) {
-  await page.goto('/giai-tri/chay-cung-chibi');
-  await page.getByRole('radio', { name: 'Chế độ đơn giản' }).check({ timeout: 30_000 });
-  await page.getByRole('button', { name: 'Vào chơi' }).click();
-  const options = page.getByRole('group', { name: 'Đáp án' }).getByRole('button');
-  for (let i = 0; i < n; i++) {
-    await expect(options.first()).toBeEnabled({ timeout: 30_000 });
-    await page.waitForTimeout(1800);
-    await options.first().click();
-    await expect(page.locator('.simple-run__feedback')).not.toBeEmpty({ timeout: 10_000 });
-    if (i < n - 1) await page.getByRole('button', { name: /^Câu tiếp/ }).click();
-  }
-  await page.getByRole('button', { name: 'Kết thúc lượt' }).click();
-}
 /** S28: the rules box once, number `n`, "Mua", "Xác nhận mua". */
 export async function buyLuckyUi(page: Page, n: number) {
   await page.goto('/giai-tri/so-may-man');

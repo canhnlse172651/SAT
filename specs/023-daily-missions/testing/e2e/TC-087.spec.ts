@@ -9,10 +9,11 @@ for (const vp of [
   { width: 1024, height: 768 },
   { width: 1920, height: 1080 },
 ]) {
-  test(`[023:NFR-8] TC-087 panel at ${vp.width}×${vp.height}: no sideways scroll, targets ≥ 44 px, nothing cut or overlapping; all rows + "Làm mới sau" without scrolling at 390×844 / 1024×768`, async ({ browser }) => {
+  test(`[023:NFR-8] TC-087 panel at ${vp.width}×${vp.height}: 420 px from 1024 px, no sideways scroll, targets ≥ 44 px, nothing cut or overlapping; all rows + "Làm mới sau" without scrolling at 390×844 / 1024×768`, async ({ browser }) => {
     test.setTimeout(120_000);
     const { page } = await newHv(browser, { viewport: vp });
-    await preset(page, ['topic@khach-san', 'temple', 'run-1'], [0, 0, 1]);
+    // the longest names ("Hoàn thành chủ đề Bệnh viện & nhà thuốc", "Cầu nguyện và cúng dường ở Chùa"), all 3 rows "Hoàn thành"
+    await preset(page, ['topic@benh-vien', 'temple', 'run-1'], [3, 2, 1]);
     await openMap(page);
     const panel = await openPanel(page);
     const m = await panel.evaluate((p) => {
@@ -22,6 +23,8 @@ for (const vp of [
       const cut = Array.from(p.querySelectorAll<HTMLElement>('p, span, h2')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map((e) => e.className + ':' + e.innerText.slice(0, 30));
       const inView = (sel: string) => Array.from(p.querySelectorAll(sel)).every((e) => r(e).top >= pr.top - 1 && r(e).bottom <= pr.bottom + 1);
       return {
+        width: pr.width,
+        states: Array.from(p.querySelectorAll('.mission-row:not(.mission-row--bonus) .mission-row__state')).map((e) => (e as HTMLElement).innerText.trim()),
         docScroll: document.documentElement.scrollWidth > window.innerWidth,
         panelScroll: p.scrollWidth > p.clientWidth + 1,
         buttons,
@@ -31,6 +34,8 @@ for (const vp of [
       };
     });
     console.log(vp.width, JSON.stringify({ ...m, buttons: m.buttons.map((b) => `${b.n} ${Math.round(b.w)}×${Math.round(b.h)}`) }));
+    expect(m.states).toEqual(['Hoàn thành', 'Hoàn thành', 'Hoàn thành']);
+    if (vp.width >= 1024) expect(Math.abs(m.width - 420), 'panel 420 ± 1 px wide').toBeLessThanOrEqual(1);
     expect(m.docScroll).toBe(false);
     expect(m.panelScroll).toBe(false);
     for (const b of m.buttons) {

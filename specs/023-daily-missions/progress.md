@@ -138,3 +138,34 @@
 - Next: owner review of §12 Session 2026-12-05 (budgets are the plan's proposal, emulation only) → `sdd approve 023`; `/test-module 023` records TC-023, TC-038, TC-111, TC-115 – TC-119 (and the V26-96 rewrites still pending).
 - Blockers / questions: none blocking.
 - Verify with: node .sdd/scripts/sdd.mjs check 023 && node scripts/check-spec-html.mjs 023
+
+## Handoff 2026-12-08 — QA run 2026-12-08-1226 (/test-module 023)
+
+- Status: 023 `implementing` (not verified: 4 E2E Fail). Not committed.
+- Done: full QA run with saved Playwright scripts (server 4223, no MCP): **109 / 113 Pass**, 6 Thủ công not run. Scripts rewritten for
+  V26-96 / V26-97 / V26-99, new TC-115 – TC-119; earlier NG cases TC-004, TC-036, TC-055, TC-075, TC-087, TC-112 now Pass.
+- Open (code): TC-040 — with "Người chơi online" open, Tab never reaches "Nhiệm vụ" (focus trapped in the list; pointer works);
+  TC-072 — unknown path `POST /api/missions/x` answers 404 with "Cannot POST /api/missions/x" instead of the A05 sentence;
+  TC-086 — box bonus line "Hoàn thành cả 3 nhiệm vụ: +50 xu" (`--chat-mine` green) 4.42:1 over a white map (< 4.5).
+- Open (perf): TC-119 / NFR-11 — S26 budgets missed in `docs/perf/runs/2026-12-05-1443-mid` / `…-1451-low` (ready, long frames, long task,
+  heap); panel open / close ×10 not measured.
+- Evidence: `specs/023-daily-missions/testing/runs/2026-12-08-1226/report.md`, `results.json`; `sdd trace 023` 82 / 82 AC, no gaps.
+- Next: `/module 023` — fix TC-040, TC-072, TC-086 (and the S26 perf budgets per `docs/perf/2026-12-04-giai-tri-performance-plan.md`),
+  then replay `node .sdd/scripts/sdd.mjs run test:modules -- 023 TC-040` (one TC at a time on Windows) and `/test-module 023`.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 023 TC-072
+
+## Handoff 2026-12-08 — QA chạy lại 2026-12-08-1730-rerun (/test-module 023 TC-040 TC-072 TC-086)
+
+- Status: 023 `implementing` (không đổi). Không sửa code, spec hay tasks.md; không đổi trạng thái module; không commit. Server hermetic riêng cổng 4230 (`LOG_LEVEL=info`), bản build sau các bản sửa (không build lại), script Playwright đã lưu (không MCP).
+- Done: **TC-040, TC-072, TC-086 Pass** (Tab + Enter tới "Nhiệm vụ" khi danh sách "Người chơi online" mở; 404 với câu A05; dòng thưởng 7,77 : 1 trên bản đồ trắng, axe 0 lỗi). Script không đổi.
+  Tổng module: **112/113 E2E / API Pass, 1 Fail (TC-119 — hiệu năng), 6 Thủ công**. Trace: Gaps None. Báo cáo: [testing/runs/2026-12-08-1730-rerun/report.md](testing/runs/2026-12-08-1730-rerun/report.md).
+- Open: TC-119 / NFR-11 (ngân sách S26).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 023 TC-040
+
+## Handoff 2026-12-08 — QA chạy lại toàn bộ 2026-12-08-1659-replay (hồi quy, /test-module 023)
+
+- Status: 023 không đổi. Không sửa code, spec hay tasks.md; không commit. Server hermetic riêng cổng 4262 (`LOG_LEVEL=info`), bản build sẵn có, script Playwright đã lưu (không MCP).
+- Done: **112/113 E2E / API Pass**, 1 Fail (TC-119 — ngân sách hiệu năng S26, đã biết), 6 Thủ công. Không hồi quy do các thay đổi bản đồ S26; không sửa script. Trace: 82/82 AC, Gaps None. Báo cáo: [testing/runs/2026-12-08-1659-replay/report.md](testing/runs/2026-12-08-1659-replay/report.md).
+- Open: NFR-11 (S26 sẵn sàng, khung > 100 ms, tác vụ dài, heap) — cần lượt perf mới trên máy rảnh.
+- Next: `/module 023` — hiệu năng TC-119 (hoặc đo lại bằng `sdd run perf` rồi trỏ `RUNS` của script TC-119 tới lượt mới).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 023 TC-119

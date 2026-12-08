@@ -23,9 +23,10 @@ test('[023:AC-4.5] TC-026 missions cannot be loaded: no badge, "Không tải đ�
   const z0 = (await village(page)).zoom;
   await page.getByRole('button', { name: 'Phóng to' }).click();
   await expect.poll(async () => (await village(page)).zoom).toBeGreaterThan(z0);
-  // 3. unblock, "Thử lại"
-  await page.unroute('**/api/missions/today');
+  // 3. the panel open again (still blocked: the error again — it reloads on every opening, AC-6.3), unblock, "Thử lại"
   await missionsButton(page).click();
+  await expect(panel.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+  await page.unroute('**/api/missions/today');
   await panel.getByRole('button', { name: 'Thử lại' }).click();
   await expect(panel.locator('.mission-row:not(.mission-row--bonus)')).toHaveCount(3);
   await evidence(page, 'TC-026', 2);

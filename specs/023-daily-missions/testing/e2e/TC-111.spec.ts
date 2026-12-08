@@ -1,3 +1,4 @@
+// V26-96: no 2D version; V26-99: no blur.
 import { expect, test } from '@playwright/test';
 import { over } from './a11y';
 import { DESKTOP, PHONE, type HvOptions, alphaOf, closeOpened, evidence, newHv, openMap, preset } from './helpers';
@@ -7,12 +8,12 @@ test.afterEach(closeOpened);
 const runs: { name: string; o: HvOptions; opaque: boolean }[] = [
   { name: '3d-1280', o: { viewport: DESKTOP }, opaque: false },
   { name: '3d-390', o: { viewport: PHONE }, opaque: false },
-  { name: '2d-1280', o: { viewport: DESKTOP, noWebGL: true }, opaque: true },
+  { name: 'rt-1280', o: { viewport: DESKTOP, media: { reducedTransparency: true } }, opaque: true },
   { name: 'rt-390', o: { viewport: PHONE, media: { reducedTransparency: true } }, opaque: true },
 ];
 
 for (const r of runs) {
-  test(`[023:AC-5.7] TC-111 the daily box: dark smoky frame, rows in one rounded block with 44 px icon tiles per slot and thin separators, green "Xem nhiệm vụ", dark "Để sau" (${r.name})`, async ({ browser }) => {
+  test(`[023:AC-5.7] TC-111 the daily box: pre-tinted dark frame without blur (≥ 0,95 under reduced transparency), rows in one rounded block with 44 px icon tiles per slot and thin separators, green "Xem nhiệm vụ", dark "Để sau" (${r.name})`, async ({ browser }) => {
     test.setTimeout(120_000);
     const { page } = await newHv(browser, r.o);
     await preset(page, ['topic@khach-san', 'temple', 'quiz-1'], undefined, false);
@@ -38,13 +39,12 @@ for (const r of runs) {
     });
     console.log(r.name, JSON.stringify(s));
     const a = alphaOf(s.bg);
+    // V26-99: no backdrop blur over the live canvas
+    expect(s.blur).toBe('none');
     if (r.opaque) expect(a).toBeGreaterThanOrEqual(0.95);
     else {
       expect(a).toBeGreaterThanOrEqual(0.65);
       expect(a).toBeLessThanOrEqual(0.75);
-      const px = Number(s.blur.match(/blur\(([\d.]+)px\)/)?.[1] ?? NaN);
-      expect(px).toBeGreaterThanOrEqual(2);
-      expect(px).toBeLessThanOrEqual(6);
     }
     expect(s.listRadius).toBeGreaterThan(0);
     expect(s.icons).toHaveLength(3);

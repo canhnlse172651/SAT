@@ -3,7 +3,7 @@ import { DESKTOP, closeOpened, evidence, missionsButton, newHv, openMap, preset 
 
 test.afterEach(closeOpened);
 
-test('[023:AC-15.1] TC-075 keyboard: "Nhiệm vụ" right after "Lịch sử xu"; Tab goes "Đóng" → row buttons in order; Enter claims; Esc closes', async ({ browser }) => {
+test('[023:AC-15.1] [023:AC-15.6] TC-075 keyboard: "Nhiệm vụ" right after "Lịch sử xu"; Tab goes "Đóng" → row buttons in order; Enter claims and the focus stays in the panel; Esc closes back to "Nhiệm vụ"',async ({ browser }) => {
   test.setTimeout(120_000);
   const { page } = await newHv(browser, { viewport: DESKTOP });
   await preset(page, ['topic@khach-san', 'temple', 'run-1'], [0, 0, 1]);
@@ -34,13 +34,28 @@ test('[023:AC-15.1] TC-075 keyboard: "Nhiệm vụ" right after "Lịch sử xu"
   await page.keyboard.press('Enter');
   await expect(panel.locator('.missions-panel__line')).toHaveText('+30 xu đã được cộng vào ví.');
   await evidence(page, 'TC-075', 1);
-  // Space works as well: "Đóng" by Space after Shift+Tab back to it
-  // 5. Esc
-  console.log('focus after the claim:', await page.evaluate(() => { const e = document.activeElement as HTMLElement | null; return e ? `${e.tagName}.${e.className} in panel=${!!e.closest('.missions-panel')}` : 'none'; }));
+  // AC-15.6: the focus moves to the next button in the panel (or its title when none is left), never to the page
+  const where = () =>
+    page.evaluate(() => {
+      const e = document.activeElement as HTMLElement | null;
+      return { tag: e?.tagName ?? 'none', text: (e?.getAttribute('aria-label') ?? e?.innerText ?? '').trim().slice(0, 40), inPanel: !!e?.closest('.missions-panel') };
+    });
+  const f1 = await where();
+  console.log('focus after the claim:', JSON.stringify(f1));
+  expect(f1.inPanel, 'focus stays in the panel after the claim').toBe(true);
+  // 5. Tab: still inside the panel
+  for (let k = 0; k < 6; k++) {
+    await page.keyboard.press('Tab');
+    expect((await where()).inPanel, `Tab ${k + 1} stays in the panel`).toBe(true);
+  }
+  // 6. Esc closes the panel, the focus returns to "Nhiệm vụ"
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
+  await expect(missionsButton(page)).toBeFocused();
+  // Space activates as well
   await page.keyboard.press(' ');
   await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
+  await expect(missionsButton(page)).toBeFocused();
 });

@@ -11,12 +11,15 @@ test('[023:AC-10.2] TC-050 a claim reaching the system after 00:00: "Đã sang n
     const t = await preset(page, ['topic@khach-san', 'temple', 'run-1'], [5, 0, 0]);
     await openMap(page);
     const panel = await openPanel(page);
+    const before = await balanceOf(page);
+    const claimBtn = row(page, 'topic@khach-san').getByRole('button', { name: 'Nhận thưởng' });
+    await expect(claimBtn).toBeVisible();
     await clockToVn(page, '23:59:58');
-    // 1. +3 s
+    // 1. +3 s (QA 2026-12-08: the click follows at once — on a loaded machine the open panel may already have turned to
+    // the new day by itself (AC-10.4, ≤ 5 s), which is not what this case looks at)
     await api(page, 'POST', '/api/dev/clock', { advanceMs: 3_000 });
     // 2. "Nhận thưởng" of "Hoàn thành chủ đề Khách sạn" (reaches the system after 00:00)
-    const before = await balanceOf(page);
-    await row(page, 'topic@khach-san').getByRole('button', { name: 'Nhận thưởng' }).click();
+    await claimBtn.click({ timeout: 5_000 });
     const [y, m, d] = t.day.split('-');
     await expect(panel.locator('.missions-panel__line')).toHaveText(`Đã sang ngày mới. Phần thưởng của ngày ${d}/${m}/${y} không còn nhận được.`);
     expect(await balanceOf(page)).toBe(before);

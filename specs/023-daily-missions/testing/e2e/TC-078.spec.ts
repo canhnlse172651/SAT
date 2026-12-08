@@ -14,7 +14,8 @@ const motion = (sel: string) => (els: Element[]) =>
 
 test('[023:AC-15.4] TC-078 reduced motion: badge, box, panel and notice have no animation / transition', async ({ browser }) => {
   test.setTimeout(150_000);
-  const { page } = await newHv(browser, { viewport: DESKTOP, reducedMotion: 'reduce', noWebGL: true });
+  // V26-96: the 3D map (no 2D version); under reduced motion "Đi tới" puts the chibi at the bridge at once
+  const { page } = await newHv(browser, { viewport: DESKTOP, reducedMotion: 'reduce' });
   await preset(page, ['bridge', 'temple', 'run-1'], [0, 0, 0], false);
   await openMap(page, { keepBox: true });
   const found: string[] = [];
@@ -25,7 +26,7 @@ test('[023:AC-15.4] TC-078 reduced motion: badge, box, panel and notice have no 
   await box.getByRole('button', { name: 'Để sau' }).click();
   await openPanel(page);
   found.push(...(await page.locator('.missions-panel').evaluateAll(motion('panel'))));
-  // a notice: the bridge reached through "Đi tới" (2D) with the panel closed
+  // a notice: the bridge reached through "Đi tới" with the panel closed
   await row(page, 'bridge').getByRole('button', { name: 'Đi tới' }).click();
   await expect(notice(page)).toBeVisible({ timeout: 5000 });
   found.push(...(await page.locator('.mission-notice').evaluateAll(motion('notice'))));
