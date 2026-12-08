@@ -10,7 +10,8 @@ test('[019:AC-12.3] TC-065 a tap on the street: target marker, walk, stop at the
   await openMap(page);
   const s = (await village(page)).spots.farSidewalk as [number, number];
   await page.mouse.click(s[0], s[1]);
-  await page.waitForTimeout(50);
+  // the state is written every 150 ms (test-cases.md: wait ≤ 600 ms before reading)
+  await expect.poll(async () => (await village(page)).goal, { timeout: 600, intervals: [50] }).not.toBeNull();
   const g = (await village(page)).goal;
   expect(g, 'target marker at once').not.toBeNull();
   const facings = new Set<number>();

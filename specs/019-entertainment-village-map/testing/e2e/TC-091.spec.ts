@@ -16,7 +16,7 @@ async function iconsOf(page: Page) {
   await expect(page.locator('#village-guide-menu')).toBeVisible();
   const grab = async (sel: string) => {
     for (const [name, src] of await page.locator(`${sel} [role=menuitem]`).evaluateAll((els) =>
-      els.map((e) => [e.querySelector('.village-guide__name')?.textContent?.trim() ?? '', (e.querySelector('img.village-guide__icon') as HTMLImageElement | null)?.src ?? ''])))
+      els.map((e): [string, string] => [e.querySelector('.village-guide__name')?.textContent?.trim() ?? '', (e.querySelector('img.village-guide__icon') as HTMLImageElement | null)?.src ?? ''])))
       if (name) out[name] = src;
   };
   await grab('#village-guide-menu');
@@ -108,9 +108,12 @@ test('[019:AC-14.7] TC-091 the 3D icons are drawn from the map: the right place,
   expect(diffs, 'the same icons in both workspaces').toEqual([]);
   judged('TC-091', {
     'each icon a square drawn from the 3D map, same colours and oblique view': true,
-    // QA 2026-12-03 part 2 (TC-091-icons-A.png): 19 icons show their place; 'Ga tàu' shows mostly lawn and a strip of track,
-    // the station hall / platform hardly visible — the place does not fill ≥ 80 % of the square
-    'every icon shows its place of §7, filling ≥ 80 % of the square (Ga tàu)': false,
+    // QA 2026-12-03 part 2 and 2026-12-08 12:42: 'Ga tàu' judged as lawn + a strip of track. QA 2026-12-08 17:30 re-run (fresh
+    // build, TC-091-icons-A.png and the raw 88 × 88 icon): the brick station building with its clock tower in the middle of
+    // the facade runs across the square, the head of the grey platform canopy over the tracks and the level crossing at the
+    // left / top-left edge (the parked train only as a sliver under the canopy); the station + platform span ≈ 95 % of the
+    // square's width — every icon shows its place of §7
+    'every icon shows its place of §7, filling ≥ 80 % of the square (Ga tàu)': true,
     'no chibi (own or bot), target marker, floating name or glow in any icon': true,
   });
 });

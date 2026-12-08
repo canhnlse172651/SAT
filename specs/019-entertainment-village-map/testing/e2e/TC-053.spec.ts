@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
-import { HD, bodyPoint, closeOpened, drag, evidence, newHv, village } from './helpers';
+import { HD, bodyPoint, bringIntoView, closeOpened, drag, evidence, newHv, village } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -48,6 +48,8 @@ test('[019:AC-11.5] TC-053 reduced motion: still loading spinner, still map, jum
   await page.waitForTimeout(150);
   const r = await village(page);
   expect(Math.abs(r.player.sx - HD.width / 2), 'the view jumped back at once').toBeLessThan(40);
+  // the building must be on screen to be tapped (QA 2026-12-05: after step 2 the far sidewalk point leaves it off-screen)
+  await bringIntoView(page, 'quiz');
   const [qx, qy] = await bodyPoint(page, 'quiz');
   await page.mouse.click(qx, qy);
   await expect(page.locator('.village-loading[data-loading="loading"]')).toBeVisible({ timeout: 2000 });

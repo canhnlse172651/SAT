@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { type Page, expect, test } from '@playwright/test';
-import { GAZEBO, MAP, POND, TOWN_DECOR, buildWalkGrid, isWalkable, nearestWalkable } from '../../../../packages/shared/src/city';
+import { GAZEBO, POND, TOWN_DECOR, WEST_BARRIER, buildWalkGrid, isWalkable, nearestWalkable } from '../../../../packages/shared/src/city';
 import { HD, closeExtra, closeOpened, evidence, newHv, openMap, spotInView, village } from './helpers';
 
 test.afterEach(async () => {
@@ -40,7 +40,8 @@ test('[019:AC-12.5] TC-067 a tap on water, a roof, a flower bed, the gazebo or t
   await tapSpot(page, 'bed', { x: bed.x, z: bed.z }, '3 flower bed');
   await tapSpot(page, 'gazebo', { x: GAZEBO.x, z: GAZEBO.z }, '4 gazebo');
   await evidence(page, 'TC-067', 'gazebo');
-  const f = await tapSpot(page, 'forest', { x: MAP.x0 - 3, z: 4 }, '5 forest');
-  expect(f.x, '5: on the meadow just inside the forest edge').toBeGreaterThanOrEqual(MAP.x0 - 0.01);
+  // spots.forest (V26-96) = the middle of the forest strip west of the meadow, at z = 20
+  const f = await tapSpot(page, 'forest', { x: (WEST_BARRIER.x0 + WEST_BARRIER.x1) / 2, z: 20 }, '5 forest');
+  expect(f.x <= WEST_BARRIER.x0 + 0.01 || f.x >= WEST_BARRIER.x1 - 0.01, '5: on the grass at the edge of the forest strip').toBe(true);
   await evidence(page, 'TC-067', 'forest');
 });

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// Updated 2026-12-08 (V26-100): the dark menu frame turns 0.97 opaque (the round buttons ≥ 0.95).
 import { type Page, expect, test } from '@playwright/test';
 import { HD, clickAt, closeExtra, closeOpened, evidence, guideButton, guideTo, newHv, openMap, village } from './helpers';
 
@@ -43,7 +44,7 @@ test('[019:AC-16.3] TC-095 reduced transparency, more contrast, forced colours: 
     console.log(`[TC-095] ${name}`, JSON.stringify(now.map((p) => [p.s, p.a, p.bg])));
     await evidence(page, 'TC-095', name!);
     now.forEach((p, i) => {
-      expect(p.a, `${name}: ${p.s} opaque`).toBeGreaterThanOrEqual(0.95);
+      expect(p.a, `${name}: ${p.s} opaque`).toBeGreaterThanOrEqual(p.s === '.village-guide' ? 0.97 : 0.95);
       p.box.forEach((v, k) => expect(Math.abs(v - normal[i]!.box[k]!), `${name}: ${p.s} box[${k}]`).toBeLessThanOrEqual(1));
     });
     await closeMenu();

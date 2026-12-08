@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// Updated 2026-12-08 (V26-100): the water-drop style is checked on the 4 round buttons only; the menu is the dark frame of AC-16.5.
 import { expect, test } from '@playwright/test';
 import { HD, PHONE, clickAt, closeExtra, closeOpened, evidence, guideButton, judged, newHv, openMap } from './helpers';
 
@@ -17,7 +18,7 @@ const PARTS: Record<string, string> = {
 
 for (const vp of [HD, PHONE]) {
   const tag = `${vp.width}x${vp.height}`;
-  test(`[019:AC-16.1] TC-093 glass water drops: translucent, blurred, thin light rim, a highlight (${tag})`, async ({ browser }) => {
+  test(`[019:AC-16.1] TC-093 water-drop buttons without backdrop blur; the menu a dark frame without blur (${tag})`, async ({ browser }) => {
     test.setTimeout(180000);
     const { page } = await newHv(browser, { viewport: vp });
     await openMap(page);
@@ -40,8 +41,8 @@ for (const vp of [HD, PHONE]) {
           bg: s.backgroundColor,
           size: s.backgroundSize,
           img: s.backgroundImage.slice(0, 160),
-          blur: /blur\(/.test(s.backdropFilter) || /blur\(/.test((s as any).webkitBackdropFilter ?? ''),
-          bf: s.backdropFilter,
+          bfNone: (s.backdropFilter || 'none') === 'none' && ((s as any).webkitBackdropFilter || 'none') === 'none',
+          bf: `${s.backdropFilter} / ${(s as any).webkitBackdropFilter}`,
           border: `${s.borderTopWidth} ${s.borderTopColor}`,
           bw: parseFloat(s.borderTopWidth),
           borderLight: lumOf(s.borderTopColor) > 0.6 && alpha(s.borderTopColor) > 0,
@@ -62,13 +63,21 @@ for (const vp of [HD, PHONE]) {
     console.log(`[TC-093] ${tag} rows with a background`, JSON.stringify(read.rowsOpaque));
     for (const k of Object.keys(PARTS)) {
       const p = read[k];
-      expect(p.blur, `${k}: backdrop-filter blur (${p.bf})`).toBe(true);
-      const total = k === 'menu' ? 1 - (1 - p.a) * (1 - read.rowsMax) : p.a;
-      expect(total, `${k}: total opacity ≤ 0.70 (bg ${p.bg} / ${p.img})`).toBeLessThanOrEqual(0.7);
+      expect(p.bfNone, `${k}: backdrop-filter none (${p.bf})`).toBe(true);
+      if (k === 'menu') {
+        // V26-100: not a water drop (no sheen) but the dark frame of AC-16.5 — translucent so the map stays recognisable
+        const [r = 0, g = 0, b = 0, a = 1] = (p.bg.match(/[\d.]+/g) ?? []).map(Number);
+        expect(Math.max(r, g, b), `menu: a dark frame (${p.bg})`).toBeLessThan(80);
+        expect(a, `menu: translucent (${p.bg})`).toBeLessThanOrEqual(0.75);
+        expect(p.highlight, `menu: no water-drop highlight (${p.img})`).toBe(false);
+        expect(read.rowsMax, 'menu rows: no own background at rest').toBe(0);
+        continue;
+      }
+      expect(p.a, `${k}: total opacity ≤ 0.70 (bg ${p.bg} / ${p.img})`).toBeLessThanOrEqual(0.7);
       expect(p.bw <= 2 && (p.borderLight || p.insetLight), `${k}: a thin light rim (${p.border}; ${p.shadow})`).toBe(true);
       expect(p.highlight, `${k}: a highlight (${p.img})`).toBe(true);
     }
     await evidence(page, 'TC-093', tag);
-    judged('TC-093', { 'the map shows through the buttons and the menu in the screenshot': true });
+    judged('TC-093', { 'the map shows clearly, not blurred, through the 4 buttons; recognisable, not blurred, through the dark menu': true });
   });
 }

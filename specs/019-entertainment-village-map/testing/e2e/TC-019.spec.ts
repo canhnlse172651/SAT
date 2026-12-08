@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { HD, PHONE, SMALL, closeOpened, evidence, newHv, openMap, village } from './helpers';
+import { HD, PHONE, SMALL, closeOpened, evidence, judged, newHv, openMap, village } from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -58,6 +58,8 @@ test('[019:AC-5.2] TC-019 wheel / pinch zoom between the two ends', async ({ bro
   };
   const z0 = (await village(b.page)).zoom;
   await pinch(40, 140);
+  // the state is written every 150 ms and at the end of a gesture (test-cases.md: wait ≤ 600 ms before reading)
+  await expect.poll(async () => (await village(b.page)).zoom, { timeout: 1000, intervals: [100] }).toBeGreaterThan(z0);
   const z1 = (await village(b.page)).zoom;
   expect(z1, 'spread zooms in').toBeGreaterThan(z0);
   for (let k = 0; k < 6; k++) await pinch(40, 160);
@@ -66,9 +68,22 @@ test('[019:AC-5.2] TC-019 wheel / pinch zoom between the two ends', async ({ bro
   const z2 = (await village(b.page)).zoom;
   expect(z2).toBeGreaterThanOrEqual(0);
   expect(z2, 'pinch zooms out').toBeLessThan(z1);
+  // zoom 0 % on the 390×844 phone too (QA 2026-12-08 re-run: the zoom-0 forest margin was reduced for 022 NFR-17) — the
+  // screenshot must show the whole map and a forest strip on all four sides
+  for (let k = 0; k < 8 && (await village(b.page)).zoom > 0.001; k++) await wheel(b.page, 100, 20);
+  const lo390 = await village(b.page);
+  expect(lo390.zoom, '390 min').toBeCloseTo(0, 2);
+  expect(lo390.pxPerMetre).toBeCloseTo(lo390.minPxPerMetre, 1);
+  await evidence(b.page, 'TC-019', '390-min');
   await b.ctx.close();
   // 4. 360×640
   const c = await newHv(browser, { viewport: SMALL });
   await openMap(c.page);
   await ends(c.page, '360');
+  judged('TC-019', {
+    // QA 2026-12-08 17:30 re-run (zoom-0 forest margin 0.4 m, 022 NFR-17): TC-019-1280-min / -390-min / -360-min — the whole map
+    // (town, park, outskirts with Chùa, Sân bay / Ga tàu, the dairy farm) with a band of forest beyond its lawn on the left,
+    // right, top and bottom at 1280×720, 390×844 and 360×640 (at 1280×720 the forest reaches the window's top and bottom edges)
+    'zoom 0 %: the whole map and a forest strip on all four sides (1280×720, 390×844, 360×640)': true,
+  });
 });

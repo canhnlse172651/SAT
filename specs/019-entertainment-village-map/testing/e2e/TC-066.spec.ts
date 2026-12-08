@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { type Page, expect, test } from '@playwright/test';
-import { CORE, LOT_COURT, LOT_GATE, MAP, TOWN_BLOCKS, buildWalkGrid, isWalkable } from '../../../../packages/shared/src/city';
+import { CORE, LOT_COURT, LOT_GATE, MEADOW, TOWN, TOWN_BLOCKS, buildWalkGrid, isWalkable } from '../../../../packages/shared/src/city';
 import { HD, closeExtra, closeOpened, evidence, guideTo, newHv, openMap, spotInView, track, village } from './helpers';
 
 test.afterEach(async () => {
@@ -57,7 +57,8 @@ test('[019:AC-12.4] TC-066 the chibi walks only on the walkable surface, to the 
   // 5. drag to the forest edge (spotInView drags), the meadow
   await walkTo(page, async () => { const s = await spotInView(page, 'meadow'); await page.mouse.click(s[0], s[1]); }, '5 meadow');
   v = await village(page);
-  expect(Math.hypot(v.player.x - (MAP.x0 + 1.5), v.player.z - 4), '5: at the tapped meadow point').toBeLessThanOrEqual(0.3);
+  // spots.meadow (V26-96) = the open meadow half-way between the town's west edge and the forest strip: (TOWN.x0 − MEADOW / 2, 20)
+  expect(Math.hypot(v.player.x - (TOWN.x0 - MEADOW / 2), v.player.z - 20), '5: at the tapped meadow point').toBeLessThanOrEqual(0.3);
   await evidence(page, 'TC-066', 'meadow');
   // 6. "Chỉ đường": the dairy farm, the temple, "Ga tàu" (the three forest roads)
   for (const [row, sub] of [['Trang trại bò sữa'], ['Chùa'], ['Giao tiếp', 'Ga tàu']] as [string, string?][])

@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
-import { PHONE, closeExtra, closeOpened, newHv, openMap } from './helpers';
+import { PHONE, closeExtra, closeOpened, expectError3d, newHv, openMap } from './helpers';
 
 test.afterEach(async () => {
   await closeOpened();
   await closeExtra();
 });
 
-test('[019:AC-13.4] TC-076 "Về nhân vật" next to the zoom buttons in 3D, absent in 2D', async ({ browser }) => {
+test('[019:AC-13.4] TC-076 "Về nhân vật" next to the zoom buttons in 3D, absent on the 3D error screen', async ({ browser }) => {
   test.setTimeout(120000);
   const a = await newHv(browser, { viewport: PHONE });
   await openMap(a.page);
@@ -19,6 +19,6 @@ test('[019:AC-13.4] TC-076 "Về nhân vật" next to the zoom buttons in 3D, ab
   expect(Math.abs(re.y - (zo.y + zo.height))).toBeLessThan(30);
   const b = await newHv(browser, { viewport: PHONE, noWebGL: true });
   await b.page.goto('/giai-tri');
-  await expect(b.page.locator('.village-card').first()).toBeVisible({ timeout: 15_000 });
-  await expect(b.page.getByRole('button', { name: 'Về nhân vật' })).toHaveCount(0);
+  await expectError3d(b.page);
+  for (const name of ['Về nhân vật', 'Phóng to', 'Thu nhỏ', 'Chỉ đường']) await expect(b.page.getByRole('button', { name, exact: true }), name).toHaveCount(0);
 });

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// Updated 2026-12-08 (V26-100): white text of the dark menu and of the "Giao tiếp" submenu measured on every scene / backdrop.
 import { type Page, expect, test } from '@playwright/test';
 import { HD, clickAt, closeExtra, closeOpened, drag, evidence, guideButton, newHv, openMap, plainBackdrop, shotContrast } from './helpers';
 
@@ -39,14 +40,24 @@ async function measure(page: Page, scene: string) {
   await evidence(page, 'TC-094', `${scene}-menu`);
   const names = await rect(page, '#village-guide-menu .village-guide__name');
   const textRatios = await shotContrast(page, shot, names);
-  await clickAt(page, btn);
+  // V26-100: the white text of the "Giao tiếp" submenu too
+  await clickAt(page, page.getByRole('menuitem', { name: 'Giao tiếp', exact: true }));
+  await expect(page.locator('#village-guide-submenu')).toBeVisible();
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(600);
+  shot = await page.screenshot();
+  await evidence(page, 'TC-094', `${scene}-submenu`);
+  const subNames = await rect(page, '#village-guide-submenu .village-guide__name');
+  const subRatios = await shotContrast(page, shot, subNames);
+  await page.keyboard.press('Escape');
+  if (await page.locator('#village-guide-menu').isVisible().catch(() => false)) await clickAt(page, btn);
   await expect(page.locator('#village-guide-menu')).toBeHidden();
   const f = (a: number[]) => a.map((v) => v.toFixed(2)).join(' ');
-  console.log(`[TC-094] ${scene}: tooltip(${tips.length}) ${f(tipRatios)} | text ${f(textRatios)} | icons ${f(iconRatios)} | edges ${f(ringRatios)}`);
-  return { tips: tipShown ? tips : [], tipRatios, textRatios, iconRatios, ringRatios };
+  console.log(`[TC-094] ${scene}: tooltip(${tips.length}) ${f(tipRatios)} | text ${f(textRatios)} | submenu ${f(subRatios)} | icons ${f(iconRatios)} | edges ${f(ringRatios)}`);
+  return { tips: tipShown ? tips : [], tipRatios, textRatios, subRatios, subCount: subNames.length, iconRatios, ringRatios };
 }
 
-test('[019:AC-16.2] TC-094 text ≥ 4.5:1, icons and edges of the round buttons ≥ 3:1 on any background', async ({ browser }) => {
+test('[019:AC-16.2] TC-094 text ≥ 4.5:1 (menu, submenu, tooltip), icons and edges of the round buttons ≥ 3:1 on any background', async ({ browser }) => {
   test.setTimeout(300000);
   const { page } = await newHv(browser, { viewport: HD });
   await openMap(page);
@@ -68,6 +79,8 @@ test('[019:AC-16.2] TC-094 text ≥ 4.5:1, icons and edges of the round buttons 
     expect(r.tips.length, `${scene}: the "Chỉ đường" tooltip shows on hover`).toBeGreaterThan(0);
     for (const v of r.tipRatios) expect(v, `${scene}: tooltip text`).toBeGreaterThanOrEqual(4.5);
     for (const v of r.textRatios) expect(v, `${scene}: menu text`).toBeGreaterThanOrEqual(4.5);
+    expect(r.subCount, `${scene}: the 9 rows of the "Giao tiếp" submenu measured`).toBe(9);
+    for (const v of r.subRatios) expect(v, `${scene}: submenu text`).toBeGreaterThanOrEqual(4.5);
     for (const v of r.iconRatios) expect(v, `${scene}: button icon`).toBeGreaterThanOrEqual(3);
     for (const v of r.ringRatios) expect(v, `${scene}: button edge`).toBeGreaterThanOrEqual(3);
   }

@@ -5,10 +5,10 @@ title: Giải trí — bản đồ thành phố 3D và sảnh chờ
 status: implementing
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
-updated: 2026-12-05
+updated: 2026-12-08
 approved_by: canh
-approved_at: 2026-12-05
-reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
+approved_at: 2026-12-08
+reopened_reason: Spec change V26-100 (Chỉ đường rows + dark menu look) and V26-102 (temple #17 bamboo static) applied in code 2026-12-05 — spec/test cases must follow
 ---
 
 # Entertainment City Map and Game Lobbies (Giải trí — bản đồ thành phố 3D và sảnh chờ)
@@ -33,6 +33,24 @@ Machine-checked format (sdd check):
 
 ## 1. Summary
 
+> **Cập nhật 2026-12-08 (V26-100 và phần 019 của V26-102; chủ dự án, nguyên văn: «Phần menu bảng đồ — 2 item có sub
+> menu thì revert lại vị trí cho nó giống với các item khác trong list — Hình ảnh nằm sát gốc phải — Sau đó đến text, và
+> icon arrow nằm sát ở bên trái — Và chỉnh prototype giống với khung nhiệm vụ hằng ngày luôn», «Remove padding right của
+> popup bản đồ», «Remove code hiệu ứng tre đông đưa đi»):** (1) **Bố cục dòng của menu "Chỉ đường"** (V26-94 bị thu
+> hồi): hai dòng nhóm "Công viên" và "Giao tiếp" xếp giống các dòng điểm đến — biểu tượng 3D sát mép phải, tên đứng
+> trước nó — và có thêm mũi tên **‹** sát mép trái, chỉ sang trái (về phía menu con mở bên cạnh menu); dòng nhóm đang mở
+> menu con được tô sáng và mũi tên của nó chuyển màu xanh lá (AC-14.2, AC-14.10, §7 "Điểm đến chỉ đường"). (2) **Menu và
+> menu con mang kiểu bảng "Nhiệm vụ hằng ngày" của 023** (tức kiểu bảng chat của 020) thay kiểu giọt nước: một khung tối
+> mờ ≈ 70 % (nền pha sẵn màu, không làm nhòe bản đồ phía sau; 97 % khi thiết bị yêu cầu giảm độ trong suốt, tăng tương
+> phản hay bật tương phản cao), chữ trắng, đường phân cách mảnh màu sáng giữa các dòng, vòng tiêu điểm xanh lá, bo góc
+> 24 px, **không có lề phải** — biểu tượng 3D chạm mép phải của khung, chỉ còn viền 1 px. Viền ngoài xám nhạt của V26-50
+> bị thay (AC-16.5 viết lại); bốn nút tròn của bản đồ vẫn là giọt nước (AC-16.1 chỉ còn cho bốn nút). Chiều cao dòng
+> (44 px), thứ tự dòng, kích thước, vị trí, bàn phím, trình đọc màn hình và hành vi của menu không đổi. (3) **Rặng tre của
+> "Chùa" (#17) đứng yên** (V26-102): bốn rặng tre hai bên sân trước của Chùa trên bản đồ không còn đung đưa (§7
+> "Ngoại ô"); các chuyển động trang trí khác của bản đồ không đổi. Sửa AC-14.2, AC-14.10, AC-16.1, AC-16.5, NFR-6, tên
+> REQ-16; §4 US-9, §7, §8, §10, §12 cập nhật. Không đánh số lại, không AC nào bị bỏ. §12 Session 2026-12-08 (V26-100,
+> V26-102).
+>
 > **Cập nhật 2026-12-05 (V26-99 — hiệu năng khu Giải trí; chủ dự án: «mượt, không giựt lag và lỗi giữa chừng… học viên
 > dùng điện thoại không bị hạn chế bất kỳ tính năng nào»):** (1) **Không cắt tính năng trên máy chậm:** bản đồ 3D (và
 > nhân vật 3D của sảnh chờ) chạy chậm kéo dài thì chỉ hạ **chất lượng hình** từng bậc — độ phân giải vẽ, độ chi tiết bóng
@@ -311,16 +329,17 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     là lối nhanh nhất tới chúng (từ V26-50 tới các trò chơi qua điểm đến "Khu trò chơi"; từ V26-69 tới các tòa nhà chủ đề
     trải khắp thị trấn qua nhóm "Giao tiếp").
   - Independent test: S26 → nút tròn biểu tượng bản đồ "Chỉ đường" trong cột nút ở góc dưới bên phải → một menu dọc
-    trong suốt mở ngay cạnh nút, viền ngoài xám nhạt, không tiêu đề, không nút "Đóng", không mô tả, không thanh cuộn: 8
-    dòng chính "Khu trò chơi", "Cửa hàng", "Công viên", "Số may mắn", "Giao tiếp", "Chùa", "Nhà sinh hoạt cộng đồng",
-    "Trang trại bò sữa", không ổ khóa hay nhãn nào; dòng điểm đến có tên bên trái và biểu tượng 3D nét của địa điểm bên
-    phải; hai dòng nhóm "Công viên" và "Giao tiếp" có biểu tượng bên trái, tên và mũi tên chỉ sang phải; biểu tượng "Khu
+    khung tối mờ (kiểu bảng "Nhiệm vụ hằng ngày" của 023 — V26-100) mở ngay cạnh nút, chữ trắng, không tiêu đề, không
+    nút "Đóng", không mô tả, không thanh cuộn: 8 dòng chính "Khu trò chơi", "Cửa hàng", "Công viên", "Số may mắn", "Giao
+    tiếp", "Chùa", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa", không ổ khóa hay nhãn nào; mỗi dòng có biểu tượng 3D
+    nét của địa điểm sát mép phải và tên đứng trước nó; hai dòng nhóm "Công viên" và "Giao tiếp" có thêm mũi tên ‹ sát mép
+    trái (V26-100); biểu tượng "Khu
     trò chơi" cho thấy cổng vòm có biển hiệu và các tòa nhà trò chơi phía sau, không có nhân vật nào → chọn "Khu trò chơi"
     → menu đóng, dấu đích ở giữa cổng vòm, không tòa nhà nào được làm nổi bật, nhân vật đi tới, góc nhìn đi theo; tới nơi
     không mở gì → chạm "AI là triệu phú" trong lô → nhân vật đi tới cửa rồi "Đang tải AI là triệu phú…". Mở lại menu,
     chọn "Cửa hàng" → dấu đích trước cửa, Cửa hàng được làm nổi bật, tới nơi nhân vật quay mặt về cửa, S24 không mở →
     chạm Cửa hàng → S24 ngay. Mở lại menu ở 1280×720, chọn "Giao tiếp" → menu con mở ngay bên trái menu, ngang dòng
-    "Giao tiếp" (dòng này vẫn được tô sáng, menu chính không cao thêm): "Nhà hàng", "Khách sạn", "Siêu thị & chợ", "Trà
+    "Giao tiếp" (dòng này vẫn được tô sáng, mũi tên ‹ của nó màu xanh lá, menu chính không cao thêm): "Nhà hàng", "Khách sạn", "Siêu thị & chợ", "Trà
     sữa & cà phê", "Đi lại & hỏi đường", "Bệnh viện & nhà thuốc", "Ngân hàng & bưu điện", "Ga tàu", "Sân bay" → chọn
     "Khách sạn" → cả hai đóng, Khách sạn được làm nổi bật, nhân vật đi tới cửa, tới nơi không mở gì. Ở 390 px chọn
     "Công viên" → menu con phủ lên menu, dòng đầu "Quay lại · Công viên", rồi "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ
@@ -481,10 +500,10 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-14: Directions button and menu — Nút và menu "Chỉ đường" (S26)
 
-<!-- Story: US-9 · Priority: P1 (AC-14.8: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-14.1 nút tròn biểu tượng bản đồ; AC-14.2 – AC-14.5 menu dọc kiểu iPhone thay bảng (không tiêu đề, "Đóng", mô tả; biểu tượng 3D + tên ngắn; cùng một menu ở mọi chiều rộng; bàn phím kiểu menu); AC-14.6 chỉ đổi "bảng" thành "menu"; thêm AC-14.7 biểu tượng 3D, AC-14.8 hình giữ chỗ · Sửa 2026-11-06 (V26-50): AC-14.2 5 dòng, không ổ khóa / nhãn; AC-14.3 không thanh cuộn; AC-14.4 tên đọc được = tên ngắn; AC-14.7 khung hình bám sát địa điểm; thêm AC-14.9 cuộn không thanh cuộn khi cửa sổ quá thấp · Sửa 2026-12-03 (V26-95): AC-14.2 8 dòng chính, dòng nhóm, tên bên trái / biểu tượng bên phải (V26-90, V26-92, V26-94); AC-14.3 chiều cao không đổi, không che nút "Nhiệm vụ" của 023; AC-14.4, AC-14.5, AC-14.7, AC-14.9 menu con (V26-91); thêm AC-14.10 menu con bên cạnh, AC-14.11 menu con phủ lên menu trên điện thoại, AC-14.12 bàn phím của menu con (V26-91) · Sửa 2026-12-04 (V26-96): AC-14.1 màn hình lỗi 3D thay bản 2D · Sửa 2026-12-05 (V26-99): AC-14.8 biểu tượng chỉ được vẽ sau khi bản đồ đã hiện -->
+<!-- Story: US-9 · Priority: P1 (AC-14.8: P2) · Screens: S26 · Thêm 2026-11-05 (V26-48) · Sửa 2026-11-06 (V26-49): AC-14.1 nút tròn biểu tượng bản đồ; AC-14.2 – AC-14.5 menu dọc kiểu iPhone thay bảng (không tiêu đề, "Đóng", mô tả; biểu tượng 3D + tên ngắn; cùng một menu ở mọi chiều rộng; bàn phím kiểu menu); AC-14.6 chỉ đổi "bảng" thành "menu"; thêm AC-14.7 biểu tượng 3D, AC-14.8 hình giữ chỗ · Sửa 2026-11-06 (V26-50): AC-14.2 5 dòng, không ổ khóa / nhãn; AC-14.3 không thanh cuộn; AC-14.4 tên đọc được = tên ngắn; AC-14.7 khung hình bám sát địa điểm; thêm AC-14.9 cuộn không thanh cuộn khi cửa sổ quá thấp · Sửa 2026-12-03 (V26-95): AC-14.2 8 dòng chính, dòng nhóm, tên bên trái / biểu tượng bên phải (V26-90, V26-92, V26-94); AC-14.3 chiều cao không đổi, không che nút "Nhiệm vụ" của 023; AC-14.4, AC-14.5, AC-14.7, AC-14.9 menu con (V26-91); thêm AC-14.10 menu con bên cạnh, AC-14.11 menu con phủ lên menu trên điện thoại, AC-14.12 bàn phím của menu con (V26-91) · Sửa 2026-12-04 (V26-96): AC-14.1 màn hình lỗi 3D thay bản 2D · Sửa 2026-12-05 (V26-99): AC-14.8 biểu tượng chỉ được vẽ sau khi bản đồ đã hiện · Sửa 2026-12-08 (V26-100): AC-14.2 menu kiểu khung tối của 023, dòng nhóm xếp như dòng điểm đến (biểu tượng sát mép phải, tên trước nó, mũi tên ‹ sát mép trái — thu hồi V26-94); AC-14.10 menu con cùng kiểu khung tối, dòng nhóm đang mở có mũi tên xanh lá -->
 
 - AC-14.1: THE SYSTEM SHALL hiển thị trên bản 3D của S26 nút "Chỉ đường" — một nút tròn đường kính 48 px có biểu tượng bản đồ, tên đọc được "Chỉ đường" và chú thích "Chỉ đường" khi di chuột qua hoặc khi nút có tiêu điểm bàn phím — trong cùng một cột với các nút tròn "Phóng to", "Thu nhỏ" và "Về nhân vật" ở góc dưới bên phải của bản đồ, và không hiển thị nút này trên màn hình lỗi 3D của S26 (AC-11.7).
-- AC-14.2: WHEN HV chọn "Chỉ đường" THE SYSTEM SHALL mở menu "Chỉ đường" — một danh sách dọc gắn liền với nút "Chỉ đường" như menu trên iPhone, bo tròn, theo kiểu giọt nước trong suốt (REQ-16), không có tiêu đề, nút "Đóng" hay mô tả — gồm đúng 8 dòng chính theo đúng thứ tự của bảng "Điểm đến chỉ đường" (§7): "Khu trò chơi", "Cửa hàng", "Công viên", "Số may mắn", "Giao tiếp", "Chùa", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa", trong đó "Công viên" và "Giao tiếp" là dòng nhóm (AC-14.10) còn mọi dòng khác là dòng điểm đến; mỗi dòng điểm đến (ở menu và ở menu con) chỉ có tên ngắn của §7 bên trái và biểu tượng 3D của địa điểm (AC-14.7) bên phải, mỗi dòng nhóm chỉ có biểu tượng 3D bên trái, tên nhóm rồi một mũi tên chỉ sang phải — không có biểu tượng ổ khóa, nhãn "Đang chơi dở", nhãn tiến độ hay nhãn nào khác, kể cả khi HV có lượt AI là triệu phú đang diễn ra.
+- AC-14.2: WHEN HV chọn "Chỉ đường" THE SYSTEM SHALL mở menu "Chỉ đường" — một danh sách dọc gắn liền với nút "Chỉ đường" như menu trên iPhone, bo tròn, theo kiểu khung tối của bảng "Nhiệm vụ hằng ngày" của module 023 (AC-16.5, V26-100), không có tiêu đề, nút "Đóng" hay mô tả — gồm đúng 8 dòng chính theo đúng thứ tự của bảng "Điểm đến chỉ đường" (§7): "Khu trò chơi", "Cửa hàng", "Công viên", "Số may mắn", "Giao tiếp", "Chùa", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa", trong đó "Công viên" và "Giao tiếp" là dòng nhóm (AC-14.10) còn mọi dòng khác là dòng điểm đến; mỗi dòng điểm đến (ở menu và ở menu con) chỉ có tên ngắn của §7 bên trái và biểu tượng 3D của địa điểm (AC-14.7) sát mép phải, mỗi dòng nhóm xếp giống dòng điểm đến — biểu tượng 3D sát mép phải, tên nhóm đứng trước nó — và có thêm một mũi tên chỉ sang trái (‹, về phía menu con mở bên cạnh menu) sát mép trái, trước tên (V26-100; thu hồi bố cục V26-94: biểu tượng bên trái, tên, mũi tên chỉ sang phải) — không có biểu tượng ổ khóa, nhãn "Đang chơi dở", nhãn tiến độ hay nhãn nào khác, kể cả khi HV có lượt AI là triệu phú đang diễn ra.
 - AC-14.3: WHILE menu "Chỉ đường" đang mở THE SYSTEM SHALL hiển thị cùng một menu gắn liền với nút "Chỉ đường" ở mọi chiều rộng cửa sổ (không có bảng trượt lên từ cạnh dưới), nằm trọn trong cửa sổ, có chiều cao không đổi khi một menu con mở hay đóng (AC-14.10), không bao giờ có thanh cuộn nhìn thấy được ở menu hay menu con (kể cả khi phải cuộn — AC-14.9, NFR-10), không bị bảng hay nút nào khác của S26 — kể cả các bảng chat và nút tròn chat của module 020 — che, và không che nút tròn "Nhiệm vụ" của module 023.
 - AC-14.4: WHILE menu "Chỉ đường" đang mở và không có menu con nào mở THE SYSTEM SHALL cho dùng menu bằng bàn phím và trình đọc màn hình như một menu — khi menu mở tiêu điểm đặt vào dòng đầu tiên; phím mũi tên xuống / lên chuyển tiêu điểm sang dòng sau / dòng trước, từ dòng cuối sang dòng đầu và ngược lại; Home / End chuyển tiêu điểm tới dòng đầu / dòng cuối; Enter hoặc Space chọn dòng điểm đến đang có tiêu điểm (trên dòng nhóm thì mở menu con của nó — AC-14.12); Escape đóng menu và đưa tiêu điểm về nút "Chỉ đường"; Tab hoặc Shift + Tab đóng menu và chuyển tiêu điểm tới phần tử kế tiếp hoặc phía trước nút "Chỉ đường" — trong đó trình đọc màn hình đọc được vai trò menu, vai trò mục menu và vị trí của dòng trong menu, tên đọc được của mỗi dòng đúng bằng tên ngắn của §7 (biểu tượng 3D không được đọc), và mỗi dòng nhóm được đọc là có menu con cùng trạng thái đang mở hay đang đóng của menu con đó.
 - AC-14.5: WHEN menu "Chỉ đường" đóng mà HV không chọn điểm đến — bằng phím Escape khi không có menu con nào mở, phím Tab, chọn lại nút "Chỉ đường" hay chạm / nhấp ra ngoài cả menu lẫn menu con — THE SYSTEM SHALL đóng cả menu con (nếu có), giữ nguyên việc đi bộ đang diễn ra (đích, dấu đích, hành động công trình đang chờ và việc góc nhìn đi theo), đặt tiêu điểm bàn phím về nút "Chỉ đường" (trừ khi đóng bằng phím Tab — AC-14.4), và khi chỗ chạm / nhấp ra ngoài menu là bản đồ thì lần chạm đó không đặt đích và không chọn công trình hay nhân vật nào, còn khi đó là một nút của S26 (kể cả nút tròn chat của module 020) thì nút đó thực hiện như bình thường.
@@ -492,7 +511,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - AC-14.7: THE SYSTEM SHALL hiển thị biểu tượng 3D của mỗi dòng trong menu "Chỉ đường" và trong menu con (dòng điểm đến hay dòng nhóm) là một hình vuông nhỏ vẽ từ chính bản đồ 3D của S26 — cùng hình dáng, màu sắc và hướng nhìn chéo từ trên xuống như trên bản đồ — cho thấy địa điểm ghi ở cột "Biểu tượng 3D" của bảng "Điểm đến chỉ đường" (§7) với khung hình bám sát địa điểm (phần hình của địa điểm trải ít nhất 80 % cạnh của hình vuông theo chiều ngang hoặc theo chiều dọc), không có nhân vật nào (của HV hay của HV khác — module 020), dấu đích, tên lơ lửng hay vầng sáng làm nổi bật, giống nhau cho mọi HV của mọi workspace.
 - AC-14.8: WHILE biểu tượng 3D của một điểm đến chưa sẵn sàng THE SYSTEM SHALL hiển thị ở chỗ của biểu tượng đó trong menu một hình giữ chỗ trung tính cùng kích thước, không đổi vị trí hay chiều cao của dòng nào khi biểu tượng thay vào, và vẫn cho chọn dòng đó như mọi dòng khác — các biểu tượng chỉ được vẽ sau khi bản đồ đã hiện (màn hình đang tải đã đóng), vài cái mỗi lần, để việc vẽ chúng không làm chậm lúc bản đồ hiện và không làm bản đồ bị coi là chậm theo AC-11.6.
 - AC-14.9: IF cửa sổ quá thấp để menu "Chỉ đường" hoặc menu con đang mở chứa đủ mọi dòng của nó mà vẫn nằm trọn trong cửa sổ (ví dụ điện thoại cầm ngang) THEN THE SYSTEM SHALL cho cuộn các dòng bên trong menu đó bằng cách vuốt / kéo, bánh xe chuột hay bàn di chuột và bàn phím — dòng nhận tiêu điểm theo AC-14.4 hay AC-14.12 luôn được cuộn vào trong menu — mà không hiển thị thanh cuộn, và một lần kéo quá 10 px bên trong menu chỉ cuộn menu, không kéo bản đồ và không chọn dòng nào.
-- AC-14.10: WHEN HV chọn một dòng nhóm ("Công viên" hoặc "Giao tiếp") trong menu "Chỉ đường" THE SYSTEM SHALL không đặt đích hay cho nhân vật đi mà mở menu con của nhóm đó — cùng kiểu giọt nước (REQ-16), cùng chiều rộng với menu, không tiêu đề — ngay bên cạnh menu, phía bên trái, ngang hàng với dòng nhóm (dịch lên khi cần để nằm trọn trong phần bản đồ), gồm đúng các dòng điểm đến của nhóm theo thứ tự của bảng "Điểm đến chỉ đường" (§7) — "Công viên": "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ mát"; "Giao tiếp": "Nhà hàng", "Khách sạn", "Siêu thị & chợ", "Trà sữa & cà phê", "Đi lại & hỏi đường", "Bệnh viện & nhà thuốc", "Ngân hàng & bưu điện", "Ga tàu", "Sân bay" —, tô sáng dòng nhóm trong lúc menu con của nó mở, mỗi lần chỉ mở một menu con (mở nhóm kia thì menu con cũ đóng), đóng menu con khi HV chọn lại dòng nhóm đó, và khi HV chọn một dòng của menu con thì đóng cả menu con lẫn menu rồi đi tới điểm đến theo REQ-15.
+- AC-14.10: WHEN HV chọn một dòng nhóm ("Công viên" hoặc "Giao tiếp") trong menu "Chỉ đường" THE SYSTEM SHALL không đặt đích hay cho nhân vật đi mà mở menu con của nhóm đó — cùng kiểu khung tối của menu (AC-16.5), cùng chiều rộng với menu, không tiêu đề — ngay bên cạnh menu, phía bên trái, ngang hàng với dòng nhóm (dịch lên khi cần để nằm trọn trong phần bản đồ), gồm đúng các dòng điểm đến của nhóm theo thứ tự của bảng "Điểm đến chỉ đường" (§7) — "Công viên": "Quảng trường", "Hồ và cầu gỗ", "Chòi nghỉ mát"; "Giao tiếp": "Nhà hàng", "Khách sạn", "Siêu thị & chợ", "Trà sữa & cà phê", "Đi lại & hỏi đường", "Bệnh viện & nhà thuốc", "Ngân hàng & bưu điện", "Ga tàu", "Sân bay" —, tô sáng dòng nhóm (nền tối hơn các dòng khác, mũi tên ‹ của nó màu xanh lá — V26-100) trong lúc menu con của nó mở, mỗi lần chỉ mở một menu con (mở nhóm kia thì menu con cũ đóng), đóng menu con khi HV chọn lại dòng nhóm đó, và khi HV chọn một dòng của menu con thì đóng cả menu con lẫn menu rồi đi tới điểm đến theo REQ-15.
 - AC-14.11: IF phần bản đồ không đủ chỗ để đặt menu con bên cạnh menu (ví dụ điện thoại cầm dọc 360 – 430 px) THEN THE SYSTEM SHALL hiển thị menu con phủ lên menu, bắt đầu ngang mép trên của menu và ẩn menu tới khi menu con đóng, với dòng đầu tiên "Quay lại · {tên nhóm}" (biểu tượng quay lại bên trái — ví dụ "Quay lại · Công viên", "Quay lại · Giao tiếp") đứng trước các dòng điểm đến của nhóm, và khi HV chọn dòng "Quay lại · {tên nhóm}" thì đóng menu con, hiện lại menu và đặt tiêu điểm vào dòng nhóm đó.
 - AC-14.12: WHILE menu con của một dòng nhóm đang mở THE SYSTEM SHALL cho dùng nó bằng bàn phím và trình đọc màn hình như một menu con — phím mũi tên phải, Enter hoặc Space trên dòng nhóm mở menu con và đặt tiêu điểm vào dòng điểm đến đầu tiên của nó (không phải dòng "Quay lại · {tên nhóm}"); trong menu con phím mũi tên xuống / lên chuyển tiêu điểm qua mọi dòng của nó và quay vòng, Home / End tới dòng đầu / dòng cuối, Enter hoặc Space chọn dòng đang có tiêu điểm; phím mũi tên trái hoặc Escape đóng riêng menu con và đưa tiêu điểm về dòng nhóm; Tab hoặc Shift + Tab đóng cả menu con lẫn menu như AC-14.4 — trong đó trình đọc màn hình đọc menu con là một menu mang tên của nhóm, với vai trò mục menu và vị trí của từng dòng.
 
@@ -506,15 +525,15 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - AC-15.4: IF nhân vật của HV đã đứng tại điểm đích của điểm đến được chọn trong menu "Chỉ đường" THEN THE SYSTEM SHALL đóng menu mà không đặt dấu đích, không cho nhân vật đi và không thực hiện hành động của công trình nào.
 - AC-15.5: WHEN HV chọn một điểm đến trong menu "Chỉ đường" trong khi thiết bị yêu cầu giảm chuyển động (AC-11.5) THE SYSTEM SHALL đặt nhân vật ngay tại điểm đích của điểm đến đó không có hoạt ảnh bước đi, quay nhân vật về phía cửa khi điểm đến là loại công trình, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không thực hiện hành động của công trình nào — còn khi S26 đang hạ chất lượng hình theo AC-11.6 thì nhân vật vẫn đi bộ tới điểm đến theo AC-15.1.
 
-### REQ-16: Glass map buttons and menu — Nút bản đồ và menu "Chỉ đường" kiểu giọt nước (S26)
+### REQ-16: Glass map buttons and dark menu — Nút bản đồ kiểu giọt nước và menu "Chỉ đường" khung tối (S26)
 
-<!-- Story: US-5, US-9 · Priority: P1 (AC-16.3: P2) · Screens: S26 · Thêm 2026-11-06 (V26-49) · Sửa 2026-11-06 (V26-50): AC-16.2 quy tắc ≥ 3:1 chỉ cho bốn nút tròn; thêm AC-16.5 viền ngoài xám nhạt của menu · Sửa 2026-12-05 (V26-99): AC-16.1 nền pha sẵn màu, không làm nhòe bản đồ phía sau -->
+<!-- Story: US-5, US-9 · Priority: P1 (AC-16.3: P2) · Screens: S26 · Thêm 2026-11-06 (V26-49) · Sửa 2026-11-06 (V26-50): AC-16.2 quy tắc ≥ 3:1 chỉ cho bốn nút tròn; thêm AC-16.5 viền ngoài xám nhạt của menu · Sửa 2026-12-05 (V26-99): AC-16.1 nền pha sẵn màu, không làm nhòe bản đồ phía sau · Sửa 2026-12-08 (V26-100): AC-16.1 kiểu giọt nước chỉ còn cho bốn nút tròn; AC-16.5 viết lại — menu và menu con theo kiểu khung tối của bảng "Nhiệm vụ hằng ngày" (023), thay viền ngoài xám nhạt của V26-50, không lề phải -->
 
-- AC-16.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ bốn nút tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" và menu "Chỉ đường" theo kiểu giọt nước trong suốt của §7 — nền bán trong suốt pha sẵn màu, không làm nhòe phần bản đồ phía sau (V26-99), để bản đồ vẫn nhìn thấy rõ qua nó, độ đục tổng ≤ 70 % ở mọi điểm, viền sáng mảnh và một vệt sáng — cùng kiểu với các phần tử chat của module 020 (020 REQ-12).
+- AC-16.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ bốn nút tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" theo kiểu giọt nước trong suốt của §7 — nền bán trong suốt pha sẵn màu, không làm nhòe phần bản đồ phía sau (V26-99), để bản đồ vẫn nhìn thấy rõ qua nó, độ đục tổng ≤ 70 % ở mọi điểm, viền sáng mảnh và một vệt sáng — cùng kiểu với các nút tròn chat của module 020 (020 REQ-12), còn menu "Chỉ đường" và menu con của nó theo kiểu khung tối của AC-16.5 (V26-100; trước đó menu cũng theo kiểu giọt nước).
 - AC-16.2: THE SYSTEM SHALL giữ tương phản của chữ trong menu "Chỉ đường" và chú thích "Chỉ đường" ≥ 4,5:1, và của biểu tượng trên bốn nút tròn của AC-16.1 và viền của bốn nút đó ≥ 3:1, so với màu thực tế ngay sau chúng trong trường hợp xấu nhất — khi phần bản đồ phía sau là toàn màu đen hoặc toàn màu trắng —, còn viền ngoài của menu "Chỉ đường" không bắt buộc đạt 3:1 mà theo AC-16.5.
 - AC-16.3: WHILE thiết bị yêu cầu giảm độ trong suốt, yêu cầu tăng tương phản hoặc đang bật chế độ tương phản cao (màu do hệ điều hành quy định) THE SYSTEM SHALL vẽ bốn nút tròn của AC-16.1 và menu "Chỉ đường" với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
 - AC-16.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một nút tròn của AC-16.1 hay của menu "Chỉ đường" (kể cả khoảng giữa hai dòng) THE SYSTEM SHALL coi đó là thao tác trên nút hay menu đó — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào phía sau, không kéo bản đồ và không đóng menu.
-- AC-16.5: WHILE menu "Chỉ đường" đang mở và thiết bị không ở chế độ nào của AC-16.3 THE SYSTEM SHALL vẽ viền ngoài của menu là một đường mảnh (dày 1 – 2 px) màu xám nhạt, không có đường viền đen hay tối nào bao quanh menu, sao cho — đo trên màu thực tế như AC-16.2 — khi phía sau menu là nền thử toàn trắng thì tương phản giữa viền và nền trắng đó từ 1,1:1 đến 2:1, và khi phía sau là nền thử toàn đen thì viền không tối hơn nền của menu ngay bên trong viền.
+- AC-16.5: WHILE menu "Chỉ đường" hoặc một menu con của nó đang mở THE SYSTEM SHALL vẽ menu và menu con theo kiểu khung tối của bảng "Nhiệm vụ hằng ngày" của module 023 (§7 mục Kiểu khung tối của menu, V26-100) — một khung tối mờ bo góc 24 px, nền pha sẵn màu độ đục 65 – 75 % không làm nhòe phần bản đồ phía sau (độ đục 97 % khi thiết bị ở một chế độ của AC-16.3), viền ngoài là một đường sáng mảnh dày 1 px (không có đường viền xám nhạt hay đen nào bao quanh menu), chữ màu trắng đạt tương phản của AC-16.2, một đường phân cách mảnh màu sáng giữa hai dòng liền nhau, vòng tiêu điểm bàn phím màu xanh lá trên dòng có tiêu điểm, và không có lề phải — cạnh phải của biểu tượng 3D của mỗi dòng (ở menu và ở menu con) nằm sát mép trong của viền phải (0 px khoảng trống ngoài viền 1 px).
 
 ## 6. Non-Functional Requirements
 
@@ -523,7 +542,7 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - NFR-3: Performance: màn hình đang tải hiển thị p95 ≤ 100 ms sau khi chọn công trình; sảnh chờ S27 mở với nhân vật 3D sẵn sàng ≤ 2 giây trên hồ sơ điện thoại tầm trung, ≤ 3,5 giây trên hồ sơ điện thoại yếu và ≤ 1 giây trên máy tính (kể cả 600 ms tối thiểu của AC-7.1 khi mở từ S26), và nhân vật 3D của sảnh chờ đạt các ngưỡng khung hình/giây, khung hình dài và tác vụ dài của NFR-2 cho từng hồ sơ (kế hoạch V26-99 §1, `node .sdd/scripts/sdd.mjs run perf`); S24 bắt đầu hiển thị p95 ≤ 1 giây sau khi chọn "Cửa hàng".
 - NFR-4: Usability: S26 và S27 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mọi công trình (thân công trình hoặc tên lơ lửng của nó), nút và mục danh sách có vùng chạm ≥ 44×44 px ở mọi mức phóng to; chữ của tên lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các tên lơ lửng với nhau ở mọi góc nhìn và 0 lần tên lơ lửng che số dư, "Lịch sử xu", "Quay lại" hay các nút của S26, ở 360×640 – 430×932 và 1280×720 – 1920×1080.
 - NFR-5: Usability: ở 1024–1920 px vùng nhân vật và bảng của S27 mỗi phần chiếm 40–60% chiều rộng cửa sổ và cùng nhau ≥ 90% chiều rộng cửa sổ; dưới 1024 px vùng nhân vật chiếm 30–50% chiều cao cửa sổ; nút "Vào chơi" nhìn thấy được không cần cuộn ở 360×640 và 1280×720.
-- NFR-6: Accessibility: S26 (kể cả menu "Chỉ đường" và bốn nút tròn giọt nước), màn hình đang tải, màn hình lỗi 3D (AC-11.7 – AC-11.9, V26-96) và S27 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2), với tương phản của chữ, biểu tượng và viền của bốn nút tròn và của chữ trong menu giọt nước (REQ-16) đo trên màu thực tế ngay sau chúng khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, đài phun nước) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo — viền ngoài của menu không phải thông tin cần để nhận ra menu (các dòng có chữ đã nhận ra nó) nên không đo theo tiêu chí 1.4.11 mà theo AC-16.5 (V26-50); 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được; hình 3D (kể cả biểu tượng 3D của menu) được trình đọc màn hình bỏ qua và 100% công trình đọc được qua danh sách tương đương (AC-11.1); khi S26 mở tiêu điểm đặt vào tiêu đề "Giải trí", khi S27 mở tiêu điểm đặt vào tên trò chơi, khi quay lại S26 từ S27 hay S24 tiêu điểm về công trình đã mở, khi menu "Chỉ đường" mở tiêu điểm vào dòng đầu tiên và khi menu đóng bằng Escape, chọn lại nút hay chạm ra ngoài tiêu điểm về nút "Chỉ đường" trong 100% lần thử; menu "Chỉ đường" được trình đọc màn hình đọc là menu với vị trí của từng dòng trong 100% lần thử (V26-49); menu con của "Công viên" / "Giao tiếp" được đọc là menu mang tên nhóm, dòng nhóm được đọc là có menu con cùng trạng thái mở / đóng, khi menu con mở bằng bàn phím tiêu điểm vào dòng điểm đến đầu tiên của nó và khi menu con đóng bằng mũi tên trái, Escape hay "Quay lại · {tên nhóm}" tiêu điểm về dòng nhóm trong 100% lần thử (V26-91); "Đang tải {tên trò chơi}…", "Đang tải Giải trí…" (AC-4.7) và "Đang tải lại hình…" (AC-11.10, V26-99) được thông báo cho trình đọc màn hình.
+- NFR-6: Accessibility: S26 (kể cả menu "Chỉ đường" và bốn nút tròn giọt nước), màn hình đang tải, màn hình lỗi 3D (AC-11.7 – AC-11.9, V26-96) và S27 đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2), với tương phản của chữ, biểu tượng và viền của bốn nút tròn và của chữ trong menu khung tối (AC-16.5, V26-100) đo trên màu thực tế ngay sau chúng khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, đài phun nước) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo — viền ngoài của menu không phải thông tin cần để nhận ra menu (các dòng có chữ đã nhận ra nó) nên không đo theo tiêu chí 1.4.11 mà theo AC-16.5 (V26-50; từ V26-100 là đường sáng mảnh của khung tối); 100% chức năng dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được; hình 3D (kể cả biểu tượng 3D của menu) được trình đọc màn hình bỏ qua và 100% công trình đọc được qua danh sách tương đương (AC-11.1); khi S26 mở tiêu điểm đặt vào tiêu đề "Giải trí", khi S27 mở tiêu điểm đặt vào tên trò chơi, khi quay lại S26 từ S27 hay S24 tiêu điểm về công trình đã mở, khi menu "Chỉ đường" mở tiêu điểm vào dòng đầu tiên và khi menu đóng bằng Escape, chọn lại nút hay chạm ra ngoài tiêu điểm về nút "Chỉ đường" trong 100% lần thử; menu "Chỉ đường" được trình đọc màn hình đọc là menu với vị trí của từng dòng trong 100% lần thử (V26-49); menu con của "Công viên" / "Giao tiếp" được đọc là menu mang tên nhóm, dòng nhóm được đọc là có menu con cùng trạng thái mở / đóng, khi menu con mở bằng bàn phím tiêu điểm vào dòng điểm đến đầu tiên của nó và khi menu con đóng bằng mũi tên trái, Escape hay "Quay lại · {tên nhóm}" tiêu điểm về dòng nhóm trong 100% lần thử (V26-91); "Đang tải {tên trò chơi}…", "Đang tải Giải trí…" (AC-4.7) và "Đang tải lại hình…" (AC-11.10, V26-99) được thông báo cho trình đọc màn hình.
 - NFR-7: Privacy: 0 trường số dư, giao dịch hay lượt chơi của một HV được gửi tới thiết bị của HV khác hoặc của GV qua S26 / S27, và nhân vật của một HV chỉ được gửi tới thiết bị của HV khác theo module 020 (0 lần qua chức năng của 019), kiểm chứng bằng kiểm thử tự động với ít nhất 2 HV ở ít nhất 2 workspace; 100% lần GV mở S26 / S27 trong kiểm thử nhận A05 và 0 màn hình GV hiển thị mục "Giải trí".
 - NFR-8: Reliability: khi ngữ cảnh 3D của bản đồ hay của nhân vật sảnh chờ bị mất và trở lại trong 3 giây, cảnh được vẽ lại ≤ 2 giây sau khi ngữ cảnh trở lại và tiếp tục với nguyên trạng thái (AC-11.10) ở 100% lần thử, với 0 màn hình lỗi 3D, 0 màn hình đang tải và 0 lần dựng lại bản đồ; khi phần 3D không tải được ở lần đầu nhưng tải được ở một lần thử lại (AC-11.11), màn hình hiển thị bình thường ở 100% lần thử; khi tắt 3D, cảnh 3D gặp lỗi khi dựng, ngữ cảnh 3D không trở lại sau 3 giây hay phần 3D vẫn không tải được sau các lần thử lại và một lần tải lại trang, màn hình lỗi 3D (AC-11.7, AC-11.8) hiển thị ≤ 1 giây sau khi việc khôi phục thất bại và được ghi nhận đúng một lần (AC-11.12) ở 100% lần thử, với 0 lần trang trắng, treo, bản 2D hay thông báo lỗi kỹ thuật, và S26 giữ nguyên số dư đã tải trên thanh trên (V26-96, V26-99).
 - NFR-9: Visual quality: khi chất lượng hình chưa bị hạ theo AC-11.6, bản đồ 3D được vẽ ở độ phân giải bằng tỷ lệ điểm ảnh của thiết bị (tối đa 2) nhân kích thước cửa sổ, có bóng đổ của công trình, nhà, cây, đèn đường và nhân vật lên mặt đất, và có khử răng cưa khi tỷ lệ điểm ảnh của thiết bị dưới 2 (từ 2 trở lên cạnh hình đã mịn — V26-99) ở 100% lần thử; chỉ AC-11.6 mới được hạ độ phân giải (1,5, 1,25 rồi 1 × kích thước cửa sổ, không bao giờ thấp hơn 1 ×) và độ chi tiết bóng đổ (không dưới một nửa); chữ của tên lơ lửng và các nút luôn được vẽ ở độ phân giải đầy đủ của thiết bị (không bị nhòe khi hạ độ phân giải bản đồ).
@@ -622,7 +641,9 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   - **ngoại ô phía nam** (022 V26-57) — sau dải rừng phía nam (mép bìa rừng phía nam cũ), con đường "Đường ra ngoại ô"
     chạy thẳng từ thị trấn xuống; có "Sân bay" (#15, phía đông con đường) và "Ga tàu" (#16, phía tây) — chi tiết ở 022 §7;
   - **ngoại ô phía tây** "Ngoại ô phía tây" (024 V26-67) — sau dải rừng phía tây chạy suốt chiều cao bản đồ, chỉ có
-    "Đường lên chùa" xuyên qua; chỉ có "Chùa" (#17) — chi tiết ở 024 §7;
+    "Đường lên chùa" xuyên qua; chỉ có "Chùa" (#17) — chi tiết ở 024 §7; bốn rặng tre hai bên sân trước của Chùa là
+    phần tĩnh của công trình, **không đung đưa** (V26-102 — trước đó "đung đưa nhẹ"; không thuộc chuyển động trang trí
+    của AC-11.5 / AC-11.6);
   - **ngoại ô phía đông** "Ngoại ô phía đông" (V26-70) — đối xứng với ngoại ô phía tây: dải rừng phía đông chạy suốt
     chiều cao bản đồ, chỉ có "Đường vào trang trại" (một đường đất nối tiếp con phố đông – tây đi qua giữa thị trấn) xuyên
     qua, rừng ở phía bắc và phía nam của vùng; chỉ có trang trại bò sữa: nhà kho đỏ là công trình "Trang trại bò sữa" (#19,
@@ -721,14 +742,16 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   xuất phát** là một điểm cố định của quảng trường giữa công viên trung tâm, cạnh đài phun nước (không đổi ở V26-48;
   AC-12.7: 3 – 8 giây tới cửa xa nhất trong số #1 – #7; từ V26-95 các công trình #8 – #19 có giới hạn riêng ở cột "Vị
   trí" của bảng "Công trình trên bản đồ"; đi tới bìa rừng có thể lâu hơn, không giới hạn thời gian).
-- **Điểm đến chỉ đường** (V26-48; V26-49; V26-50; V26-69, V26-70, V26-90 – V26-94; 021 AC-2.5, 022 REQ-24, 024 AC-3.1)
-  — một dòng của menu "Chỉ đường" (REQ-14) hay của một menu con (AC-14.10). Có hai loại dòng:
-  - **dòng điểm đến** — **tên ngắn** (bên trái), **biểu tượng 3D** (bên phải — V26-92), **điểm đích** (một điểm của mặt
-    đi được — đích của nhân vật theo AC-15.1) và **loại** (công trình hay địa điểm — quyết định việc làm nổi bật khi đi
-    tới và việc quay về phía cửa khi tới nơi, AC-15.1, AC-15.3, AC-15.5);
-  - **dòng nhóm** (V26-90, V26-91, V26-94) — **biểu tượng 3D** (bên trái), **tên nhóm**, một **mũi tên chỉ sang phải**;
-    không có điểm đích, chọn nó chỉ mở / đóng **menu con** của nó (AC-14.10 – AC-14.12). Có hai nhóm: "Công viên" và
-    "Giao tiếp".
+- **Điểm đến chỉ đường** (V26-48; V26-49; V26-50; V26-69, V26-70, V26-90 – V26-93, V26-100; 021 AC-2.5, 022 REQ-24, 024
+  AC-3.1) — một dòng của menu "Chỉ đường" (REQ-14) hay của một menu con (AC-14.10). Có hai loại dòng:
+  - **dòng điểm đến** — **tên ngắn** (bên trái), **biểu tượng 3D** (sát mép phải của menu — V26-92; không lề phải từ
+    V26-100), **điểm đích** (một điểm của mặt đi được — đích của nhân vật theo AC-15.1) và **loại** (công trình hay địa
+    điểm — quyết định việc làm nổi bật khi đi tới và việc quay về phía cửa khi tới nơi, AC-15.1, AC-15.3, AC-15.5);
+  - **dòng nhóm** (V26-90, V26-91; bố cục V26-100) — xếp giống dòng điểm đến: một **mũi tên chỉ sang trái ‹** sát mép
+    trái (về phía menu con mở bên cạnh menu), **tên nhóm**, rồi **biểu tượng 3D** sát mép phải; khi menu con của nó đang
+    mở, dòng được tô sáng (nền tối hơn các dòng khác) và mũi tên chuyển màu xanh lá; không có điểm đích, chọn nó chỉ mở /
+    đóng **menu con** của nó (AC-14.10 – AC-14.12). Có hai nhóm: "Công viên" và "Giao tiếp". Bố cục V26-94 (biểu tượng
+    bên trái, tên, mũi tên chỉ sang phải) bị V26-100 thu hồi.
 
   Cố định, giống nhau cho mọi HV và workspace. Từ V26-50 menu **không có nhãn hay ổ khóa** nào. **Bảng "Điểm đến chỉ
   đường" (nguyên văn — AC-14.2, AC-14.7, AC-14.10, AC-15.1, NFR-10; thứ tự = thứ tự trong menu; dòng "n.m" là dòng thứ m
@@ -776,20 +799,30 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   sáng làm nổi bật; là hình tĩnh (không xoay, không chuyển động); giống nhau cho mọi HV và workspace; tới khi sẵn sàng là
   một hình giữ chỗ trung tính cùng cỡ (AC-14.8). Không có trên màn hình lỗi 3D (AC-11.7). Từ V26-90 mọi dòng
   của menu và menu con đều có biểu tượng, kể cả hai dòng nhóm ("Công viên": toàn bộ công viên; "Giao tiếp": "Nhà hàng").
-- **Kiểu giọt nước trong suốt** (V26-49, theo người dùng: "trong suốt theo style chibi giọt nước") — kiểu của bốn nút
-  tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" và của menu "Chỉ đường" (REQ-16), cùng kiểu với các phần tử chat
-  của 020 (020 §7): nền bán trong suốt pha sẵn màu — từ V26-99 không làm nhòe phần bản đồ phía sau (hiệu ứng làm nhòe đè
-  lên hình 3D đang chạy rất tốn trên điện thoại) —, viền sáng mảnh, một vệt sáng, bo tròn (nút hình tròn, menu bo góc). **Độ đục** = mức che phủ của một nền (0 % trong suốt hoàn toàn, 100 % che hết phía sau); **độ đục
-  tổng** ở một điểm = mức che phủ của mọi lớp nằm giữa bản đồ và người xem ở điểm đó: ≤ 70 % ở mọi điểm của nút và menu.
-  Tương phản đo trên màu thực tế ngay sau chữ / biểu tượng / viền trong trường hợp xấu nhất (bản đồ toàn đen hoặc toàn
-  trắng phía sau): chữ ≥ 4,5:1; biểu tượng và viền của bốn nút tròn ≥ 3:1 (AC-16.2). **Viền ngoài của menu** (V26-50,
-  theo chủ dự án: "bỏ border màu đen bên ngoài, thay bằng màu xám nhạt") là đường mảnh 1 – 2 px màu xám nhạt, không phải
-  đạt 3:1 — menu được nhận ra nhờ các dòng có chữ, bóng đổ mềm và viền sáng; đo được: trên nền thử toàn trắng tương phản
-  giữa viền và nền trắng từ 1,1:1 đến 2:1, trên nền thử toàn đen viền không tối hơn nền menu ngay bên trong (AC-16.5).
-  Thiết bị yêu cầu giảm độ trong suốt, tăng tương phản
-  hoặc tương phản cao → nền đục ≥ 95 % (AC-16.3). **Không thuộc** kiểu này (giữ như trước): thanh trên, góc số dư và
-  "Lịch sử xu", tên lơ lửng, dấu đích, màn hình đang tải, màn hình lỗi 3D và S27. Màu, vệt sáng cụ thể thuộc
-  thiết kế (`docs/design/DESIGN.md`), không phải tiêu chí kiểm thử ngoài các con số trên.
+- **Kiểu giọt nước trong suốt** (V26-49, theo người dùng: "trong suốt theo style chibi giọt nước"; từ V26-100 chỉ còn
+  cho bốn nút) — kiểu của bốn nút tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" (REQ-16), cùng kiểu với các nút
+  tròn chat của 020 (020 §7): nền bán trong suốt pha sẵn màu — từ V26-99 không làm nhòe phần bản đồ phía sau (hiệu ứng
+  làm nhòe đè lên hình 3D đang chạy rất tốn trên điện thoại) —, viền sáng mảnh, một vệt sáng, nút hình tròn. **Độ đục** =
+  mức che phủ của một nền (0 % trong suốt hoàn toàn, 100 % che hết phía sau); **độ đục tổng** ở một điểm = mức che phủ
+  của mọi lớp nằm giữa bản đồ và người xem ở điểm đó: ≤ 70 % ở mọi điểm của nút. Tương phản đo trên màu thực tế ngay sau
+  chữ / biểu tượng / viền trong trường hợp xấu nhất (bản đồ toàn đen hoặc toàn trắng phía sau): chữ ≥ 4,5:1 (kể cả chữ
+  của menu "Chỉ đường"); biểu tượng và viền của bốn nút tròn ≥ 3:1 (AC-16.2). Thiết bị yêu cầu giảm độ trong suốt, tăng
+  tương phản hoặc tương phản cao → nền đục ≥ 95 % (AC-16.3). **Không thuộc** kiểu này (giữ như trước): thanh trên, góc
+  số dư và "Lịch sử xu", tên lơ lửng, dấu đích, màn hình đang tải, màn hình lỗi 3D và S27; menu "Chỉ đường" theo kiểu
+  khung tối (mục sau). Màu, vệt sáng cụ thể thuộc thiết kế (`docs/design/DESIGN.md`), không phải tiêu chí kiểm thử ngoài
+  các con số trên.
+- **Kiểu khung tối của menu** (V26-100, theo chủ dự án: "chỉnh prototype giống với khung nhiệm vụ hằng ngày luôn",
+  "Remove padding right của popup bản đồ") — kiểu của menu "Chỉ đường" và hai menu con của nó (AC-16.5), giống bảng
+  "Nhiệm vụ hằng ngày" của 023 (023 AC-7.1), tức kiểu bảng chat của 020: một khung tối mờ bo góc 24 px, nền pha sẵn màu
+  độ đục 65 – 75 % (chủ dự án: ≈ 70 %), không làm nhòe bản đồ phía sau, để bản đồ vẫn nhận ra được qua nó; viền ngoài là
+  đường sáng mảnh 1 px; chữ trắng (tương phản ≥ 4,5:1 cả khi phía sau là nền thử toàn trắng — AC-16.2); một đường phân
+  cách mảnh màu sáng giữa hai dòng liền nhau (chạm vào đường đó là chạm vào dòng — AC-16.4); vòng tiêu điểm bàn phím xanh
+  lá; dòng nhóm đang mở menu con có nền tối hơn và mũi tên xanh lá; **không có lề phải** — biểu tượng 3D chạm mép trong
+  của viền phải. Thiết bị yêu cầu giảm độ trong suốt, tăng tương phản hoặc tương phản cao → khung đục 97 % (AC-16.3),
+  viền sáng rõ hơn khi tăng tương phản; bố cục, kích thước và chức năng không đổi. Chiều cao dòng (44 px), chiều rộng
+  (≤ 280 px), vị trí gắn với nút, thứ tự dòng, cuộn không thanh cuộn và bàn phím như trước (REQ-14, NFR-10). **Viền
+  ngoài xám nhạt của V26-50** ("bỏ border màu đen bên ngoài, thay bằng màu xám nhạt": 1 – 2 px, 1,1:1 – 2:1 trên nền
+  trắng) **bị V26-100 thay**; viền vẫn không phải đạt 3:1 — menu được nhận ra nhờ khung tối và các dòng có chữ.
 - **Nhân vật trên bản đồ** — nhân vật của HV (011) đứng hoặc đi trên mặt đi được; vị trí, đích, dấu đích và hành động
   công trình đang chờ (chỉ khi đích đặt bằng cách chạm công trình — AC-12.6; chọn trong "Chỉ đường" không có hành động
   chờ — AC-15.3) chỉ tồn tại trong lần mở S26 đó, không lưu ở đâu (AC-12.2); tốc độ đi cố định (AC-12.7).
@@ -996,11 +1029,13 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   thoại, máy Retina) → ảnh mỗi biểu tượng ≥ 176 × 176 điểm ảnh, không nhòe (NFR-10); đổi tỷ lệ điểm ảnh khi S26 đang mở
   (phóng to trình duyệt, kéo cửa sổ sang màn hình khác) → không bắt buộc tạo lại biểu tượng, NFR-10 đo theo tỷ lệ lúc S26
   mở.
-- **Nút tròn và menu giọt nước (V26-49; sửa V26-50):** phía sau nút / menu là bãi cỏ sáng, mái nhà tối, đài phun nước
-  hay (khi kiểm thử) nền toàn đen / toàn trắng → chữ ≥ 4,5:1, biểu tượng và viền của bốn nút ≥ 3:1 (AC-16.2); viền ngoài
-  của menu là đường xám nhạt, không còn đường viền đen hay tối — trên nền toàn trắng viền nhạt (1,1:1 – 2:1) nhưng menu
-  vẫn nhận ra được nhờ các dòng, bóng đổ mềm và vệt sáng, trên nền toàn đen viền là một đường sáng (AC-16.5); thiết bị
-  yêu cầu giảm độ trong suốt hay tăng tương phản → nút và menu đục, viền menu theo chế độ đó (AC-16.3); "Phóng to" tắt ở mức lớn nhất vẫn theo kiểu giọt nước (AC-5.3, AC-16.1);
+- **Nút tròn giọt nước và menu khung tối (V26-49; sửa V26-50, V26-100):** phía sau nút / menu là bãi cỏ sáng, mái nhà
+  tối, đài phun nước hay (khi kiểm thử) nền toàn đen / toàn trắng → chữ ≥ 4,5:1 (chữ trắng của menu vẫn đạt trên nền
+  toàn trắng nhờ khung tối ≈ 70 %), biểu tượng và viền của bốn nút ≥ 3:1 (AC-16.2); menu và menu con là khung tối với
+  viền sáng mảnh 1 px, không còn viền xám nhạt của V26-50 — trên nền toàn đen khung gần như hòa vào nền nhưng vẫn nhận ra
+  được nhờ các dòng có chữ trắng và đường phân cách (AC-16.5); biểu tượng 3D chạm mép phải của khung ở mọi dòng, kể cả
+  dòng nhóm và dòng của menu con; thiết bị yêu cầu giảm độ trong suốt hay tăng tương phản → nút đục ≥ 95 %, menu đục 97 %
+  (AC-16.3, AC-16.5); "Phóng to" tắt ở mức lớn nhất vẫn theo kiểu giọt nước (AC-5.3, AC-16.1);
   chạm vào phần trong suốt của một nút → nút thực hiện như chạm vào nút, nhân vật không đi (AC-16.4). Thanh trên, góc số
   dư, "Lịch sử xu", tên lơ lửng không đổi kiểu (§7).
 - **Hiệu năng, lần dạo Giải trí, khôi phục 3D (V26-99):** quay lại S26 từ S27, S24, S23, S25, S28, S31 hay S32 → bản đồ
@@ -1197,6 +1232,11 @@ Phụ thuộc module:
   QA (`[data-village]` …) chỉ được tính khi trình duyệt chạy tự động hoặc có `?qa=1`, và không còn trạng thái "still"
   cho máy chậm (chỉ cho giảm chuyển động) — thuộc kiểm thử, không phải hành vi HV thấy. Thiết bị thật: chưa có, các ngân
   sách đo bằng hồ sơ mô phỏng của `node .sdd/scripts/sdd.mjs run perf` (ADR-0014).
+- **V26-100, V26-102 và các module khác (2026-12-08):** kiểu khung tối của menu "Chỉ đường" lấy theo bảng "Nhiệm vụ hằng
+  ngày" của 023 (023 AC-7.1) — tức kiểu bảng chat của 020 —; nếu 023 / 020 đổi kiểu đó sau này, menu của 019 chỉ đổi theo
+  ở một lần đổi spec 019. Các dòng kiểu "Chỉ đường" của bảng 023 (023 AC-7.5) không đổi bố cục theo V26-100. V26-102
+  thuộc chủ yếu về 024 (rặng tre của S32 — 024 §7 sửa ở lần đổi spec 024 riêng); 019 chỉ sở hữu bốn rặng tre của Chùa
+  #17 trên bản đồ S26. Code của V26-100 / V26-102 có trước spec (2026-12-05); spec theo code.
 - **008, 009, 003 – 006** — không phụ thuộc; khu Giải trí không vào điểm, tiến độ hay dashboard.
 - **Thứ tự phát hành:** sau 017 và 018 (cả hai đang xây dựng); 019 cần 017 S23 / S24 và 018 S25 để mọi công trình có
   hành động thật. 019 không tạo thao tác mới nào ở hệ thống (mọi thao tác chơi, mua, cược được ghi nhật ký bởi 017 /
@@ -1251,6 +1291,10 @@ Phụ thuộc module:
   AC-16.5, NFR-10).
 
 ## 11. Open Questions
+
+Không có câu hỏi mở chặn việc duyệt lại (2026-12-08, sau V26-100 / V26-102): chủ dự án đã quyết bố cục dòng, kiểu khung
+tối, bỏ lề phải và rặng tre đứng yên; các con số lấy theo code đã duyệt bằng mắt (độ đục 70 % / 97 %, bo góc 24 px, viền
+1 px) được ghi làm giả định ở §12 Session 2026-12-08 (V26-100, V26-102).
 
 Không có câu hỏi mở chặn việc duyệt lại (2026-12-05, sau V26-99): chủ dự án duyệt kế hoạch V26-99 («Ok bắt đầu làm đi»)
 mà không trả lời từng câu ở §8 của kế hoạch — các khuyến nghị của nó được áp dụng làm giả định có ghi lý do ở §12 Session
@@ -1574,3 +1618,13 @@ Các quyết định đã ghi vào spec:
 - Q: Ngân sách hiệu năng? → A: Theo kế hoạch V26-99 §1, mỗi hồ sơ (tầm trung / yếu / máy tính): mở S26 lần đầu ≤ 3 / 5 / 1,5 giây; quay lại S26 ≤ 0,5 / 1 / 0,3 giây; S27 sẵn sàng ≤ 2 / 3,5 / 1 giây; khung hình/giây ≥ 55 (p5 ≥ 45) / ≥ 30 (p5 ≥ 25) / 60 (p5 ≥ 55); khung hình > 100 ms 0 / ≤ 1 mỗi phút / 0; tác vụ dài ≤ 200 / 300 / 100 ms; bộ nhớ sau 3 vòng ≤ 2 MB; đo bằng `node .sdd/scripts/sdd.mjs run perf` (NFR-1 – NFR-3, NFR-8, NFR-11) (source: owner decision V26-99 — «budgets of plan §1»; đo bằng hồ sơ mô phỏng vì chưa có thiết bị thật — assumption — product-analyst, V26-99)
 - Q: Bản dựng hiện chưa đạt ngân sách nào? → A: Khoảng cách đã biết (đo 2026-12-05, `docs/perf/runs/2026-12-05-1443-mid` / `2026-12-05-1451-low`, máy đo i5-9400 + UHD 630, CPU chậm mô phỏng): S26 mở lần đầu 4,3 giây tầm trung (ngân sách 3), 9,1 giây yếu (5) — lần sau 3,9 / 6,4 giây; tác vụ dài dài nhất S26 249 ms tầm trung (200), 443 ms yếu (300), S27 216 / 373 ms; khung hình > 100 ms S26 3 tầm trung (0), 6 yếu (≤ 1 mỗi phút); bộ nhớ tăng 4,6 MB sau 3 vòng (2). Đạt: khung hình/giây S26 58,5 / p5 59,5 tầm trung, 52,1 / 29,9 yếu, S27 60 / 59,6; quay lại S26 0,26 giây tầm trung, 0,46 giây yếu; S27 sẵn sàng 1,5 / 3,4 giây; khôi phục ngữ cảnh 3D đạt. Ngân sách giữ nguyên làm mục tiêu, không hạ (source: assumption — product-analyst, V26-99 — theo yêu cầu của V26-99 và hai bản tóm tắt đo)
 - Q: Test case nào đổi? → A: Viết lại TC-052, TC-054, TC-055, TC-056, TC-062, TC-077, TC-089, TC-093, TC-099, TC-107; thêm TC-109 – TC-116 (khôi phục ngữ cảnh S26 / S27, thử tải lại phần 3D, tải lại trang một lần, ghi nhận lỗi 3D, bản đồ được giữ, quay lại S26 và bộ nhớ); QA viết lại script (source: assumption — product-analyst, V26-99)
+
+### Session 2026-12-08 (V26-100, V26-102)
+- Q: Hai dòng nhóm có sub menu xếp thế nào («revert lại vị trí cho nó giống với các item khác trong list — Hình ảnh nằm sát gốc phải — Sau đó đến text, và icon arrow nằm sát ở bên trái»)? → A: Giống dòng điểm đến — biểu tượng 3D sát mép phải, tên đứng trước nó; mũi tên sát mép trái, chỉ sang trái (‹, về phía menu con mở bên cạnh menu); bố cục V26-94 (biểu tượng trái, tên, mũi tên chỉ sang phải) bị thu hồi (AC-14.2, §7 "Điểm đến chỉ đường") (source: owner decision V26-100, 2026-12-05)
+- Q: Mũi tên chỉ sang trái hay sang phải? → A: Sang trái (‹) — menu con mở bên trái menu (AC-14.10); trên điện thoại menu con phủ lên menu, mũi tên vẫn ‹ (source: assumption — product-analyst, V26-100 — theo code `DirectionsMenu.tsx`, biểu tượng `back`; chủ dự án đã xem ở 1280 × 800 và 390 × 844)
+- Q: Dòng nhóm đang mở trông thế nào? → A: Được tô sáng như thẻ đang chọn của bảng chat 020 (nền tối hơn các dòng khác) và mũi tên chuyển màu xanh lá (AC-14.10) (source: assumption — product-analyst, V26-100 — theo code `village.css`, `--chat-tab-on` / `--chat-mine`)
+- Q: «Chỉnh prototype giống với khung nhiệm vụ hằng ngày» nghĩa là gì? → A: Kiểu nhìn của menu "Chỉ đường" và hai menu con (không đổi bố cục, kích thước hay vị trí), như cách đọc chữ «prototype» ở V26-89: khung tối mờ của bảng "Nhiệm vụ hằng ngày" (023 AC-7.1) — độ đục 65 – 75 % (code: 70 %), nền pha sẵn màu không làm nhòe, 97 % khi giảm độ trong suốt / tăng tương phản / tương phản cao, chữ trắng, đường phân cách mảnh màu sáng, vòng tiêu điểm xanh lá, bo góc 24 px, viền sáng mảnh 1 px; viền xám nhạt của V26-50 bị thay; bốn nút tròn vẫn là giọt nước (AC-16.1, AC-16.5, §7 "Kiểu khung tối của menu") (source: owner decision V26-100 — các con số theo code `village.css` / `tokens.css`, ghi làm giả định của product-analyst)
+- Q: «Remove padding right của popup bản đồ»? → A: Menu và menu con không có lề phải: cạnh phải của biểu tượng 3D nằm sát mép trong của viền phải (0 px ngoài viền 1 px) ở mọi dòng; lề trên, dưới, trái giữ nguyên (AC-16.5) (source: owner decision V26-100, follow-up 2026-12-05)
+- Q: AC-16.4 «khoảng giữa hai dòng» khi các dòng nay sát nhau? → A: Từ V26-95 các dòng 44 px nằm sát nhau, giữa hai dòng chỉ có đường phân cách mảnh thuộc dòng bên dưới — chạm vào đó là chạm dòng đó (§7); câu chữ AC-16.4 không đổi, TC-096 viết lại: lề trong của menu không làm gì, đường phân cách chọn dòng của nó, không gì xuống bản đồ (source: assumption — product-analyst, V26-100 — theo code `village.css` và báo cáo QA 2026-12-05-0935 TC-096)
+- Q: V26-102 «Remove code hiệu ứng tre đông đưa» thay đổi gì ở 019? → A: Bốn rặng tre hai bên sân trước của "Chùa" (#17) trên bản đồ S26 đứng yên (cùng hình, cùng chỗ); các chuyển động trang trí khác của bản đồ không đổi; phần S32 thuộc 024 (§7 "Ngoại ô", §10) (source: owner decision V26-102, 2026-12-05)
+- Q: Test case nào đổi? → A: Sửa TC-060, TC-080, TC-093, TC-094, TC-095, TC-096, TC-098, TC-103 (ghi "sửa 2026-12-08 (V26-100/V26-102)"); không thêm ca — 019 không có AC về rặng tre; QA viết lại script của TC-080, TC-093, TC-094, TC-096, TC-098 và chạy lại các ca đã sửa (source: assumption — product-analyst, V26-100)

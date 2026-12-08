@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
 import { GAZEBO, ITEM_PLANS, LOT_GATE } from '../../../../packages/shared/src/city';
-import { HD, closeExtra, closeOpened, evidence, guideTo, newHv, openMap, village } from './helpers';
+import { HD, PHONE, closeExtra, closeOpened, evidence, guideTo, newHv, openMap, renderScale, village } from './helpers';
 
 test.afterEach(async () => {
   await closeOpened();
@@ -47,21 +47,25 @@ test('[019:AC-15.5] TC-089 reduced motion: "Chỉ đường" puts the chibi ther
   await evidence(page, 'TC-089', 'reduced');
 });
 
-test('[019:AC-15.5] TC-089 a slow device (no reduced motion): "Chỉ đường" still walks the chibi', async ({ browser }) => {
+test('[019:AC-15.5] TC-089 a slow device (no reduced motion, quality lowered): "Chỉ đường" still walks the chibi', async ({ browser }) => {
   test.setTimeout(300000);
-  const { page } = await newHv(browser, { viewport: HD });
+  const { page } = await newHv(browser, { viewport: PHONE, deviceScaleFactor: 2 });
   await openMap(page);
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 30 });
-  await expect.poll(async () => (await village(page)).scene, { timeout: 120_000, intervals: [1000] }).toBe('still');
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 25 });
+  // V26-99: a slow device lowers the render scale (AC-11.6) instead of a "still" scene
+  await expect.poll(async () => renderScale(page), { timeout: 120_000, intervals: [1000] }).toBeLessThan(2);
+  console.log('[TC-089] slow: render scale', await renderScale(page));
   // 4. "Cửa hàng"
   await guideTo(page, 'Cửa hàng');
   const samples: any[] = [];
+  const scenes = new Set<string>();
   const t0 = Date.now();
   let started = false;
   while (Date.now() - t0 < 120_000) {
     const v = await village(page);
     samples.push(v.player);
+    scenes.add(v.scene);
     if (v.player.walking) started = true;
     if (started && !v.player.walking) break;
     await page.waitForTimeout(100);
@@ -69,7 +73,8 @@ test('[019:AC-15.5] TC-089 a slow device (no reduced motion): "Chỉ đường" 
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const walking = samples.filter((p) => p.walking);
   const places = new Set(walking.map((p) => `${p.x},${p.z}`));
-  console.log(`[TC-089] slow: ${samples.length} samples, ${walking.length} walking, ${places.size} places`);
+  console.log(`[TC-089] slow: ${samples.length} samples, ${walking.length} walking, ${places.size} places, scenes ${[...scenes]}`);
+  expect([...scenes], '4: scene always "3d"').toEqual(['3d']);
   expect(walking.length, '4: walking frames').toBeGreaterThanOrEqual(3);
   expect(places.size, '4: at different places (no jump)').toBeGreaterThanOrEqual(3);
   await page.waitForTimeout(1500);

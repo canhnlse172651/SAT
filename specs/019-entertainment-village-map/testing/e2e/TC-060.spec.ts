@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// Updated 2026-12-08 (V26-100): step 4 also measures the white text of the "Giao tiếp" submenu; the menu's outer edge is TC-098's.
 import { type Page, expect, test } from '@playwright/test';
 import { axe } from './a11y';
-import { HD, MAIN_ROWS, PARK_ROWS, TALK_ROWS, closeExtra, closeOpened, evidence, guideButton, label, newHv, openMap, plainBackdrop, setBalance, shotContrast, voc30 } from './helpers';
+import { HD, MAIN_ROWS, PARK_ROWS, PHONE, TALK_ROWS, closeExtra, closeOpened, error3d, evidence, expectError3d, guideButton, label, newHv, openMap, plainBackdrop, setBalance, shotContrast, voc30, waitScene } from './helpers';
 
 test.afterEach(async () => {
   await closeOpened();
@@ -35,6 +36,9 @@ test('[019:NFR-6] TC-060 accessibility of S26, its menus, the loading screens an
   // S26: focus on the title when it opens
   await openMap(page);
   await page.goto('/giai-tri');
+  // QA 2026-12-08: the loading screen is mounted only once the app has started — wait for the 3D map first, otherwise
+  // "no loading screen" holds before the page exists and the menu button is pressed while S26 is still loading
+  await waitScene(page, 60_000);
   await expect(page.locator('.village-loading[data-loading="page"]')).toHaveCount(0, { timeout: 60_000 });
   await focusIs('S26 opens', (f) => f.startsWith('H1|') && f.includes('Giải trí'));
   await run('S26');
@@ -101,6 +105,18 @@ test('[019:NFR-6] TC-060 accessibility of S26, its menus, the loading screens an
     const ratios = await shotContrast(page, shot, rects);
     console.log(`[TC-060] ${bg} menu text`, ratios.map((r) => r.toFixed(2)).join(' '));
     for (const r of ratios) if (r < 4.5) violations.push(`contrast ${bg}: menu text ${r.toFixed(2)}`);
+    // V26-100: the white text of the "Giao tiếp" submenu (the outer edge of the dark frame is TC-098's)
+    await page.getByRole('menuitem', { name: 'Giao tiếp', exact: true }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('menu', { name: 'Giao tiếp' })).toBeVisible();
+    await page.waitForTimeout(500);
+    const shot2 = await page.screenshot();
+    const subRects = await page.locator('#village-guide-submenu .village-guide__name').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }));
+    const subRatios = await shotContrast(page, shot2, subRects);
+    console.log(`[TC-060] ${bg} submenu text`, subRatios.map((r) => r.toFixed(2)).join(' '));
+    if (subRects.length !== 9) violations.push(`contrast ${bg}: submenu rows measured ${subRects.length}`);
+    for (const r of subRatios) if (r < 4.5) violations.push(`contrast ${bg}: submenu text ${r.toFixed(2)}`);
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await plainBackdrop(page, null);
   }
@@ -136,4 +152,24 @@ test('[019:NFR-6] TC-060 accessibility of S26, its menus, the loading screens an
   console.log('[TC-060] violations', JSON.stringify(violations));
   expect(focusProblems).toEqual([]);
   expect(violations).toEqual([]);
+});
+
+test('[019:NFR-6] TC-060 accessibility of the 3D error screens (WebGL off): 0 AA errors, focus on the title, the line announced', async ({ browser }) => {
+  test.setTimeout(240000);
+  const { page } = await newHv(browser, { viewport: PHONE, noWebGL: true });
+  await voc30(page);
+  const out: string[] = [];
+  for (const [where, path] of [['S26 error', '/giai-tri'], ['S27 error', '/giai-tri/chay-cung-chibi']] as const) {
+    await page.goto(path);
+    await expectError3d(page, 15_000);
+    const ok = page.getByRole('button', { name: 'Tôi đã hiểu' });
+    if (await ok.isVisible().catch(() => false)) await ok.click();
+    await expect(error3d(page).getByRole('heading', { name: 'Không tải được hình 3D' })).toBeFocused();
+    await expect(error3d(page).getByRole('alert')).toHaveCount(1);
+    const v = await axe(page);
+    console.log(`[TC-060] axe ${where}: ${v.length ? v.join('; ') : '0'}`);
+    if (v.length) out.push(`${where}: ${v.join('; ')}`);
+    await evidence(page, 'TC-060', where.replace(' ', '-'));
+  }
+  expect(out).toEqual([]);
 });

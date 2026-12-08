@@ -26,6 +26,8 @@ test('[019:AC-6.3] TC-025 S26 shows the new balance at once after S24 / S25', as
   await waitScene(page);
   await page.goto(QUIZ);
   await page.getByRole('button', { name: 'Vào chơi' }).click();
+  // S25 loads lazily: wait for its "Thể lệ" before walking the 8 steps (QA 2026-12-05: the loop raced the load)
+  await page.getByRole('button', { name: 'Tiếp' }).waitFor({ timeout: 30_000 });
   for (let k = 0; k < 8; k++) {
     const next = page.getByRole('button', { name: 'Tiếp' });
     if (!(await next.isVisible().catch(() => false))) break;

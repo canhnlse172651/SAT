@@ -40,8 +40,9 @@ for (const vp of [PHONE, HD]) {
     await evidence(page, 'TC-101', `${tag}-turned`);
     judged('TC-101', {
       'big navy board, gold frame, bulbs, on top of the gate, parallel to it, the same in every picture': true,
-      // QA 2026-12-03 part 2: sharp and readable, but on screen the text runs ~35° up-left along the gate, not horizontal
-      '"Khu trò chơi" displayed horizontal, sharp and readable at 50 %': false,
+      // V26-97 Q2: the text slanting along the gate on screen is right. QA 2026-12-05 looked at the 10 shots: board leans to the
+      // viewer, text crisp; 1280×720 at 50 % clearly readable, 390×844 at 50 % small (~8 px) but sharp and legible
+      'leaning towards the viewer; "Khu trò chơi" sharp, not blurred, readable at 50 % (slant along the gate is fine)': true,
     });
   });
 }

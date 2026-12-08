@@ -410,3 +410,112 @@
   443 ms (200 / 300), S27 216 / 373 ms, frames > 100 ms 3 / 6, heap +4.6 MB after 3 rounds (2 MB). Emulation only — no real
   device yet.
 - Next: human `sdd approve 019` → `/test-module 019` (QA writes scripts for TC-052 … TC-116 marked "Chưa chạy").
+
+## Handoff 2026-12-05 — QA run 2026-12-05-0935 (test-module)
+
+- Status: 019 stays `implementing` — QA verdict FAIL. No application code changed; not committed.
+- Done: full regression after the 12-03 NG fixes, V26-96 / V26-97 / V26-99 — 100/115 E2E/API Pass, 12 Fail, 3 Bị chặn,
+  1 Thủ công ([report](testing/runs/2026-12-05-0935/report.md)). Scripts written / rewritten for the V26-96 / V26-99 cases
+  (TC-012, 039 – 044, 051 – 054, 060, 062, 064, 077, 089, 093, 099, 106 – 115) and out-of-date scripts repaired (read timing,
+  new `spots`, building in view); `helpers.ts` reads `[data-village]` with a 5 s limit. `sdd trace 019`: no gaps.
+- Fixed since 12-03 (now Pass): TC-006, 015, 058, 064, 066 / 073 (no more S26 freeze), 069, 072, 078, 090, 101, 102.
+- Open (code): TC-024 / 071 — opening "Lịch sử xu" stops a plain walk (goal → null), AC-6.2 regression; TC-106 / 060 —
+  the S26 3D error screen leaves focus on h1 "Giải trí" instead of its title; TC-108 — a name hidden under the top bar
+  still selects its building; TC-091 — "Ga tàu" icon mostly lawn; TC-099 — the one automatic reload shows the booting
+  document (~0,2 – 0,3 s) without "Đang tải Giải trí…"; TC-019 — two-finger pinch did not zoom in the script (3/3) though a
+  stand-alone check did; TC-055 / 116 — perf budgets (S26 first open 4,3 / 9,1 s, heap +4,6 MB), known gap.
+- Open (test cases, owner `/module 019`): TC-054 step 4 (walk too short after step 3), TC-096 (no seam between menu rows
+  any more — rewrite per AC-16.4). Bị chặn: TC-010 (S13), TC-092 (no way to hold icons "not ready"), TC-115 steps 5 – 6
+  (headless cannot hide the page).
+- Next: `/module 019` — sửa TC-024, TC-071, TC-106, TC-060, TC-108, TC-091, TC-099, TC-019 (+ test case TC-054, TC-096);
+  then `/test-module 019`.
+
+## Handoff 2026-12-05 — V26-100 "Chỉ đường" group rows + dark menu look (owner request, code-first)
+
+- Status: 019 stays `implementing`; not committed.
+- Done: `DirectionsMenu.tsx` — the group rows "Công viên" / "Giao tiếp" now read ‹ chevron (left edge) → name → 3D icon
+  (right edge), like the destination rows (V26-94 withdrawn); `village.css` — the menu and its submenus take 023's dark
+  "Nhiệm vụ hằng ngày" look (`--chat-panel` ≈ 70 %, solid under the accessibility settings, `--chat-ink` text, light
+  separators, green focus ring, no right padding — the icons touch the right edge (owner follow-up); open group row `--chat-tab-on`, green chevron); the round map buttons stay water drops.
+  Decision row V26-100 in `docs/steering/decisions.md`. Checked in Chromium at 1280 × 800 and 390 × 844 (menu + "Giao tiếp"
+  submenu): row order chevron / name / icon on both group rows. Lint / typecheck: no finding in the changed files.
+- Open: spec 019 AC-14.2 / §7 (row layout) and AC-16.5 (menu edge, V26-50 "light grey edge") + test cases need the spec
+  change; saved scripts TC-080 (expects icon, name, chevron) and TC-093 / TC-094 (glass rim / contrast of the menu) will
+  fail until QA rewrites them after that change.
+- Next: spec change for V26-100 (019), then `/test-module 019`.
+
+## Handoff 2026-12-05 — V26-102 bamboo no longer sways (owner request, code-first)
+
+- Status: unchanged; not committed.
+- Done: `city-places.ts` — the 4 bamboo groves of the temple forecourt (#17) are plain parts without the `swing` animation. Decision V26-102 in `docs/steering/decisions.md`. eslint + `tsc --noEmit` (web) clean; S32 checked in Chromium
+  1280 × 800: the groves are drawn, the same strip is pixel-identical 1.5 s later, no console errors.
+- Open: spec wording about swaying bamboo + test cases (spec change for V26-102); a saved script that expects the bamboo to
+  move will fail until QA rewrites it.
+
+## Handoff 2026-12-08 — QA chạy lại có chọn lọc 2026-12-08-1242 (/test-module 019)
+
+- Status: 019 giữ `implementing` (verdict FAIL). Không sửa code, spec hay tasks.md; không commit.
+- Done: chạy lại TC-024, TC-071, TC-106, TC-060, TC-108, TC-091, TC-099, TC-054, TC-019 trên bản build 2026-12-08 (server 4217): **8/9 Pass**. Script: TC-108 viết lại
+  bước 1 theo test case mới (điểm không có công trình / điểm trên mái qua phép thử di chuột) + đo hộp chạm 46 px + không kéo ≤ 10 px; TC-060 chờ bản đồ sẵn sàng
+  trước khi mở menu; TC-099 nhận khung tĩnh `boot-splash.js`; TC-054 bước 4 "Công viên" › "Quảng trường"; TC-091 sửa lỗi kiểu. Tổng module **108/115 E2E/API Pass,
+  4 Fail, 3 Bị chặn, 1 Thủ công**; `sdd trace 019`: Gaps none. Báo cáo: [testing/runs/2026-12-08-1242/report.md](testing/runs/2026-12-08-1242/report.md).
+- Open: TC-091 — biểu tượng "Ga tàu" vẫn là bãi cỏ + đoạn đường ray (tàu, chỗ chắn), nhà ga 火车站 và mái sân ga không có trong ô; TC-055 / TC-116 — ngân sách
+  hiệu năng (harness 2026-12-05); TC-096 — test case cần sửa (V26-100, chờ thay đổi spec); Bị chặn TC-010, TC-092, TC-115 (bước 5 – 6).
+- Next: `/module 019` — sửa TC-091 (khung biểu tượng "Ga tàu" quanh nhà ga + sân ga), thay đổi spec V26-100 (TC-080, TC-093, TC-094, TC-096); rồi `/test-module 019 TC-091`.
+
+## Handoff 2026-12-08 — spec change V26-100 / V26-102 (product-analyst)
+
+- Status: 019 `draft` → `clarified` (re-approval pending, `sdd approve 019` — human). No application code or saved QA script touched; not committed.
+- Done: `spec.md` — AC-14.2 (dark menu look; group rows like destination rows: ‹ at the left edge, name, 3D icon at the right
+  edge — V26-94 withdrawn), AC-14.10 (submenu same dark frame; open group row darker, green ‹), AC-16.1 (water drops = the 4
+  round buttons only), AC-16.5 rewritten (dark frame of 023's "Nhiệm vụ hằng ngày": 65 – 75 %, 97 % in the AC-16.3 modes,
+  1 px light edge, 24 px radius, white text, light separators, green focus ring, no right padding), NFR-6 wording, REQ-16
+  title; §1 callout, §4 US-9, §7 "Điểm đến chỉ đường" / new "Kiểu khung tối của menu" / "Ngoại ô" (bamboo of #17 static,
+  V26-102), §8, §10, §11, §12 Session 2026-12-08. `spec.html` mirrored. `test-cases.md` — TC-060, TC-080, TC-093, TC-094,
+  TC-095, TC-096, TC-098, TC-103 marked "sửa 2026-12-08 (V26-100/V26-102)" + build note; status / Script columns untouched.
+  `docs/steering/decisions.md` (V26-100, 019 part of V26-102) and `product.md` (019 row, Giải trí bullet) updated.
+- Checked: `node scripts/check-spec-html.mjs 019` ✓ 99 AC, 11 NFR; `node scripts/check-spec-prototype.mjs 019` still ✗ as
+  before (S26 – S32 are not in the prototype; +1 label "Nhiệm vụ hằng ngày" quoted in AC-14.2, a 023 panel title).
+- Next: owner re-approval → `/test-module 019` — rewrite / re-run TC-080, TC-093, TC-094, TC-096, TC-098 (old scripts no
+  longer match) and re-run TC-060, TC-095, TC-103.
+
+## Handoff 2026-12-08 — QA chạy lại 2026-12-08-1730-rerun (/test-module 019 TC-091 TC-019)
+
+- Status: 019 không đổi. Không sửa code, spec hay tasks.md; không đổi trạng thái module; không commit. Server hermetic riêng cổng 4230 (`LOG_LEVEL=info`), bản build sau các bản sửa (không build lại), script Playwright đã lưu (không MCP). Không chạy ca V26-100 (TC-060, TC-080, TC-093 – TC-096, TC-098, TC-103 — spec chờ duyệt lại).
+- Done: **TC-091 Pass** (biểu tượng "Ga tàu": nhà ga với tháp đồng hồ + đầu mái sân ga, đường ray, chỗ chắn tàu; đoàn tàu chỉ một mẩu dưới mái — để chủ sản phẩm xem), **TC-019 Pass** (lề rừng zoom 0 % = 0,4 m: toàn bản đồ + dải rừng cả bốn phía ở 1280×720, 390×844, 360×640, có ảnh). Script: TC-091 cập nhật phán định bằng mắt; TC-019 thêm ảnh zoom 0 % ở 390×844 + phán định bằng mắt.
+  Tổng module: **109/115 E2E / API Pass, 3 Fail (TC-055, TC-096, TC-116), 3 Bị chặn, 1 Thủ công**. Trace: Gaps None. Báo cáo: [testing/runs/2026-12-08-1730-rerun/report.md](testing/runs/2026-12-08-1730-rerun/report.md).
+- Next: sau khi chủ sản phẩm duyệt lại V26-100: `/test-module 019` cho TC-060, TC-080, TC-093 – TC-096, TC-098, TC-103.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019 TC-019
+
+## Handoff 2026-12-08 — tối ưu hiệu năng S26 (kế hoạch perf 1 – 5, sau phân tích các ca TC-055, TC-116)
+
+- Status: không đổi trạng thái; chưa build, chưa đo (QA 019 đang dùng chung dist); không commit. Không sửa spec, test case, script QA hay ngân sách.
+- Done: (1) móc QA gọn cho bộ đo — `qaHooksLean()` (`apps/web/src/lib/qa-hooks.ts`, test trước: 4 ca mới đỏ → xanh, 9/9), `tests/perf/lib.mjs` đặt `window.__satQaLean = true`; ở chế độ gọn `VillageMap` ghi `[data-village]` chỉ với `scene`, `player` (walking …), `calls`, `guide`, `icons` (`city-scene.ts` `qa(lean)`, bỏ `qaPlaces` / `houses` / `doors` / `spots`) và bỏ `refreshChrome` trong bộ hẹn giờ QA — script QA thường vẫn đủ móc. (2) biểu tượng "Chỉ đường": 3 / khung (trước 10), ngân sách 8 ms (trước 24), bắt đầu sau 10 khung và khi `uploadLate` xong (tối đa 45 khung chờ — NFR-10 ≤ 2 s vẫn giữ). (3) `uploadLate` ≤ 30 k đỉnh / tác vụ (trước 100 k), lô > 50 ms nhường thêm 2 lượt. (4a) đã có sẵn (S13 rảnh / chạm tab "Giải trí"; S01 bị cấm bởi 025 AC-6.6) — không đổi; (4b) gộp vật liệu, (4c) LOD cây: không làm (không nhỏ). (5) `prefetchScreen` (`app/screen-pages.ts`, test trước 4/4): khi nhân vật bắt đầu đi tới cửa một công trình (`onHeading` mới của `city-scene` → `VillageMap`) trang + cảnh 3D của S27 / S24 / S28 / S31 / S32 được tải trước.
+- Checked: `tsc --noEmit -p apps/web` 0 lỗi; eslint + prettier sạch; Vitest web 361/361 (55 tệp).
+- Next: `node .sdd/scripts/sdd.mjs run build` rồi `node .sdd/scripts/sdd.mjs run perf -- --profile mid` / `low` / `desk1` (tests/perf/README.md) cho S26 (sẵn sàng, khung > 100 ms, tác vụ dài, heap); phát lại 019 (TC-014 – TC-016 biểu tượng, NFR-10 ≤ 2 s).
+
+## Handoff 2026-12-08 — QA 2026-12-08-2200 (/test-module 019: V26-100 + hồi quy toàn bộ)
+
+- Status: 019 giữ `implementing` (Verdict FAIL). Không sửa code, spec hay tasks.md; không commit. Server hermetic riêng cổng 4252, bản build dùng chung 21:55 (không build lại), script Playwright đã lưu (không MCP — lượt QA 024 song song).
+- Done: **V26-100 8/8 Pass** (TC-060, 080, 093, 094, 095, 096, 098, 103; script TC-080 / 096 / 098 viết lại, TC-060 / 093 / 094 / 095 / 103 cập nhật). Hồi quy 114 script: 109/114 Pass (TC-089 Pass khi chạy lại riêng — lần 1 lỗi môi trường).
+  **Fail mới: TC-031** (AC-7.5) — dòng "Trò chơi này sắp ra mắt. Hãy quay lại sau." hiện 2 999 ms (< 3 s): `VillagePage.tsx` `SOON_MS = 3000` không chừa biên.
+  Tổng module: **109/115 E2E / API Pass, 3 Fail (TC-031, TC-055, TC-116), 3 Bị chặn (TC-010, TC-092, TC-115), 1 Thủ công**. Trace: Gaps None. Kết quả: [testing/runs/2026-12-08-2200/results.json](testing/runs/2026-12-08-2200/results.json), tóm tắt trong verification.md.
+- Next: `/module 019` — sửa TC-031 (thời gian hiện dòng "Sắp ra mắt" ≥ 3 s có biên); ngân sách hiệu năng TC-055 / TC-116; rồi `/test-module 019 TC-031`.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019 TC-031
+
+## Handoff 2026-12-09 — QA chạy lại 2026-12-09-0010-rerun (/test-module 019: TC-031, "Chỉ đường" / biểu tượng / NFR-10, TC-115)
+
+- Status: `implementing` (Verdict FAIL — không đổi). Không commit. Branch: feat/024-temple-prayers-and-offerings
+- Done: replay 26 ca trên bản build 23:57 (server riêng :4261) — **25/26 Pass**, TC-115 Bị chặn (bước 5 – 6 headless). TC-031 nay Pass
+  (3 299 ms), TC-092 nay Pass. Kết quả: [testing/runs/2026-12-09-0010-rerun/results.json](testing/runs/2026-12-09-0010-rerun/results.json).
+  Sửa dòng đầu test-cases.md ("Fail" → "---"). Tổng module **111/115 E2E / API Pass**; trace Gaps: None.
+- Còn lại: TC-055 (NFR-1), TC-116 (NFR-11) — hiệu năng (đo bằng `sdd run perf` trên máy riêng); TC-010 (S13 chưa xây); TC-115 bước
+  5 – 6 cần trình duyệt có cửa sổ (ẩn trang thật) hoặc người kiểm.
+- Next: `/module 019` — TC-055 / TC-116 (hiệu năng); kiểm tay TC-115 bước 5 – 6.
+
+## Handoff 2026-12-09 — sửa TC-031 (implementer, sau QA 2026-12-08-2200)
+
+- Status: `implementing`. Không commit. Branch: feat/024-temple-prayers-and-offerings
+- Done: `village/VillagePage.tsx` `SOON_MS` 3000 → 3300 — dòng "Sắp ra mắt" giữ ≥ 3 s có biên (đồng hồ bắt đầu trong effect sau khi
+  dòng đã vẽ; đo được 2 999 ms ở đúng 3000). QA 2026-12-09-0010-rerun: TC-031 Pass (3 299 ms).
+- Next: hiệu năng TC-055 / TC-116 (`sdd run perf`); kiểm tay TC-115 bước 5 – 6.

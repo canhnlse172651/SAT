@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { expect, test } from '@playwright/test';
-import { HD, PHONE, closeExtra, closeOpened, guideButton, newHv, openMap } from './helpers';
+import { HD, PHONE, closeExtra, closeOpened, expectError3d, guideButton, newHv, openMap } from './helpers';
 
 test.afterEach(async () => {
   await closeOpened();
@@ -34,6 +34,6 @@ test('[019:AC-14.1] TC-079 the round "Chỉ đường" button in the column of m
   }
   const two = await newHv(browser, { viewport: PHONE, noWebGL: true });
   await two.page.goto('/giai-tri');
-  await expect(two.page.locator('.village-card').first()).toBeVisible({ timeout: 15_000 });
+  await expectError3d(two.page);
   await expect(two.page.getByRole('button', { name: 'Chỉ đường', exact: true })).toHaveCount(0);
 });

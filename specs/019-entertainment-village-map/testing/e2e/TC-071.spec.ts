@@ -27,6 +27,8 @@ test('[019:AC-12.9] TC-071 "Lịch sử xu", the list, "Quay lại" stop a walk 
   await label(page, 'soon1').focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status').filter({ hasText: 'Trò chơi này sắp ra mắt. Hãy quay lại sau.' })).toBeVisible({ timeout: 1000 });
+  // the state is written every 150 ms (test-cases.md: wait ≤ 600 ms before reading)
+  await expect.poll(async () => (await village(page)).player.walking, { timeout: 600, intervals: [100] }).toBe(false);
   v = await village(page);
   expect(v.player.walking).toBe(false);
   await page.waitForTimeout(6000);

@@ -155,7 +155,8 @@ export async function voc30(page: Page) {
 /* ---------- S26 ---------- */
 
 export async function village(page: Page): Promise<any> {
-  const raw = await page.locator('[data-village]').first().getAttribute('data-village');
+  // bounded (≤ 5 s, test-cases.md V26-96): a building tap that changed screen must fail fast, not look like a frozen page
+  const raw = await page.locator('[data-village]').first().getAttribute('data-village', { timeout: 5000 });
   return JSON.parse(raw ?? '{}');
 }
 /** Opens S26 and closes 020's rules box / 023's daily box like a user; waits for the 3D map (or 2D). */
@@ -455,4 +456,93 @@ export async function spotInView(page: Page, k: string): Promise<[number, number
     await page.waitForTimeout(400);
   }
   throw new Error(`spot ${k} not brought into view`);
+}
+
+/* ---------- V26-96 / V26-99: the 3D error screen, chunk counting, context loss ---------- */
+
+export const ERROR_TITLE = 'Không tải được hình 3D';
+export const ERROR_BODY = 'Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau.';
+export const error3d = (page: Page) => page.locator('[data-scene3d="error"]');
+/** The 3D error screen with its exact content (skeleton, title, body, "Về trang chủ", no "Thử lại"). */
+export async function expectError3d(page: Page, timeout = 10_000) {
+  const err = error3d(page);
+  await expect(err).toBeVisible({ timeout });
+  await expect(err.getByRole('heading', { name: ERROR_TITLE })).toBeVisible();
+  await expect(err.getByText(ERROR_BODY)).toBeVisible();
+  await expect(err.getByRole('button', { name: 'Về trang chủ' })).toBeVisible();
+  await expect(err.locator('[class*="skeleton"]').first()).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Thử lại' })).toHaveCount(0);
+}
+/** Records every POST /api/client-events body of the page. */
+export function clientEvents(page: Page): any[] {
+  const out: any[] = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url().includes('/api/client-events')) out.push({ t: Date.now(), body: r.postDataJSON() });
+  });
+  return out;
+}
+/**
+ * Aborts the first `n` loads of a lazily imported chunk (`city-scene`, `preview-scene`; Infinity = all), across page
+ * reloads of the same tab; returns the timeline of loads (t = ms since the call, blocked or not).
+ */
+export async function blockChunk(page: Page, name: string, n: number) {
+  const loads: { t: number; blocked: boolean; url: string }[] = [];
+  const t0 = Date.now();
+  await page.route((url) => new RegExp(`/assets/${name}-[^/]*[.]js$`).test(url.pathname), async (r) => {
+    const blocked = loads.length < n;
+    loads.push({ t: Date.now() - t0, blocked, url: r.request().url() });
+    if (blocked) await r.abort();
+    else await r.continue();
+  });
+  return loads;
+}
+/**
+ * Document loads (page loads and reloads) of the page — `domcontentloaded`, because `framenavigated` also fires for the
+ * SPA's history.pushState route changes.
+ */
+export function navigations(page: Page): number[] {
+  const out: number[] = [];
+  page.on('domcontentloaded', () => out.push(Date.now()));
+  return out;
+}
+/** Keeps the WEBGL_lose_context extension of the canvas `sel` on window.__qaLose and loses the context. */
+export async function loseContext(page: Page, sel: string) {
+  await page.evaluate((s) => {
+    const c = document.querySelector(s) as HTMLCanvasElement | null;
+    if (!c) throw new Error(`no canvas ${s}`);
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null;
+    const ext = gl?.getExtension('WEBGL_lose_context');
+    if (!ext) throw new Error('no WEBGL_lose_context');
+    (window as any).__qaLose = ext;
+    ext.loseContext();
+  }, sel);
+}
+export async function restoreContext(page: Page) {
+  await page.evaluate(() => (window as any).__qaLose.restoreContext());
+}
+export const MAP_CANVAS = '.village-map__canvas canvas';
+/** canvas.width / canvas.clientWidth of the map (the render scale of V26-99). */
+export async function renderScale(page: Page): Promise<number> {
+  return page.evaluate((s) => {
+    const c = document.querySelector(s) as HTMLCanvasElement | null;
+    return c && c.clientWidth ? Math.round((c.width / c.clientWidth) * 100) / 100 : 0;
+  }, MAP_CANVAS);
+}
+/** Distinct colours (4-bit buckets) in a 120 × 120 screenshot patch around (x, y): a drawn 3D map shows many, a lost canvas few. */
+export async function paintedColours(page: Page, x: number, y: number): Promise<number> {
+  const png = await page.screenshot({ clip: { x: x - 60, y: y - 60, width: 120, height: 120 } });
+  return page.evaluate(async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const set = new Set<number>();
+    for (let i = 0; i < d.length; i += 4) set.add(((d[i]! >> 4) << 8) | ((d[i + 1]! >> 4) << 4) | (d[i + 2]! >> 4));
+    return set.size;
+  }, `data:image/png;base64,${png.toString('base64')}`);
 }

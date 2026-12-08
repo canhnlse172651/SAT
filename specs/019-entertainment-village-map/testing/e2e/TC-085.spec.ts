@@ -28,6 +28,7 @@ test('[019:AC-15.1] TC-085 "Chỉ đường" walks to the destination (highlight
   };
   // 1 – 2: "Cửa hàng"
   await guideTo(page, 'Cửa hàng');
+  await page.mouse.move(5, 300); // test-cases.md: the pointer to the window's edge (hovering a building highlights it too)
   await expect(page.locator('#village-guide-menu')).toBeHidden();
   await expect.poll(async () => (await village(page)).pending, { timeout: 1000 }).toBeNull();
   const ds = (await village(page)).doors.store as number[];
@@ -35,16 +36,19 @@ test('[019:AC-15.1] TC-085 "Chỉ đường" walks to the destination (highlight
   check(t, { x: ds[0], z: ds[1] }, 'store');
   // 3: "Khu trò chơi"
   await guideTo(page, 'Khu trò chơi');
+  await page.mouse.move(5, 300); // test-cases.md: the pointer to the window's edge (hovering a building highlights it too)
   t = await track(page);
   check(t, { x: 10, z: -11.9 }, null);
   // 4: "Giao tiếp" → "Khách sạn"
   await guideTo(page, 'Giao tiếp', 'Khách sạn');
+  await page.mouse.move(5, 300); // test-cases.md: the pointer to the window's edge (hovering a building highlights it too)
   await expect(page.locator('#village-guide-submenu')).toHaveCount(0);
   const dk = (await village(page)).doors.conv2 as number[];
   t = await track(page);
   check(t, { x: dk[0], z: dk[1] }, 'conv2');
   // 5: "Công viên" → "Hồ và cầu gỗ"
   await guideTo(page, 'Công viên', 'Hồ và cầu gỗ');
+  await page.mouse.move(5, 300); // test-cases.md: the pointer to the window's edge (hovering a building highlights it too)
   t = await track(page);
   check(t, { x: 4.1, z: 4.1 }, null);
 });
