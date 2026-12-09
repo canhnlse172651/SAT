@@ -92,3 +92,12 @@
 - Status: `implementing` (spec re-approved 2026-12-09; T022 still open).
 - Done: every "Đến Cửa hàng" of "Nhân vật của tôi" opens S26 with the walk to the "Cửa hàng" door (`openVillageToStore`, after the AC-17.6 question); test-cases TC-062, TC-083 rewritten, TC-089 added.
 - QA: [runs/2026-12-09-0658-v105](testing/runs/2026-12-09-0658-v105/report.md) 3/3 Pass — the first saved 011 scripts; the rest of 011 still needs `/test-module 011`.
+
+## Handoff 2026-12-09 — T022 (ci --e2e + replays 008 / 006)
+
+- `node .sdd/scripts/sdd.mjs ci --e2e`: **✔ ci passed** — lint ✔, typecheck ✔, `Test Files 115 passed (115) · Tests 2162 passed (2162)`, build ✔, e2e `10 passed (52.5s)`. No failure in 011's files.
+- `run test:modules -- 008`: `36 failed · 28 passed (12.3m)` (baseline 2026-11-02: 30/64) — run `specs/008-scoring-leaderboard/testing/runs/2026-12-09-1515-replay/` (local, not committed like the earlier replays).
+- `run test:modules -- 006`: `42 failed · 71 passed (24.1m)` (baseline 2026-11-02: 79/113) — run `specs/006-exams/testing/runs/2026-12-09-1527-replay/`.
+- Failure kinds (both): element not found / text not shown on the score rows ("Đã có điểm", "Quá hạn"), `Test ended` time-outs, set-up refused by the date rules (`CLASS_NOT_STARTED` "Lớp sẽ bắt đầu vào ngày 10/12/2026", `EXAM_NOT_STARTABLE`) — the scripts build classes / exams relative to the wall clock. Nothing points at 011 (figures); 006 / 008 are still `approved` (no plan / QA cycle on this branch). **Owners of 006 / 008:** re-run `/test-module` after their own fixes; saved scripts were not edited.
+- Release gates: (1) 008 spec approved ✔ — module not implemented through QA; (2) 008 / 006 replays green ✘ (above); (3) 012 + 016 built ✘, 017 verified ✘ (perf TC-219, T051, 4 blocked). All three stay open.
+- Next: `/test-module 011` (full QA — only TC-062, TC-083, TC-089 have saved scripts so far).
