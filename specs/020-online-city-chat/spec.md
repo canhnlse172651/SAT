@@ -2,13 +2,13 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: implementing
+status: clarified
 branch: feat/020-online-city-chat
 created: 2026-11-05
 updated: 2026-12-09
-approved_by: canh
-approved_at: 2026-12-09
-reopened_reason: V26-104: AC-12.5 viền tối mảnh như nút bản đồ 019 (QA TC-094)
+approved_by:
+approved_at:
+reopened_reason: V26-106: REQ-16 mới — hộp Hồ sơ người chơi khi ở gần trong thành phố (ảnh, Họ tên, lớp đang học, Trò chuyện, Chặn)
 ---
 
 # Online City: Live Players and Chat (Thành phố trực tuyến — người chơi online và trò chuyện)
@@ -32,6 +32,22 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Cập nhật 2026-12-09 (V26-106 — hồ sơ người chơi trong thành phố, yêu cầu của chủ dự án, nguyên văn ở §12 Session
+> 2026-12-09 (V26-106); mã đi trước, spec ghi lại, chủ dự án duyệt sau):** khi nhân vật của HV **ở gần** (≤ 3 mét bản
+> đồ, §7) nhân vật của một HV khác, chạm / nhấp nhân vật hay tên lơ lửng của HV đó mở **hộp "Hồ sơ"** của HV đó thay cho
+> thẻ người chơi (AC-3.1): ảnh bìa, ảnh đại diện (hoặc ảnh mặc định của 011), Họ tên và dòng **"Đang học: {lớp} · {lớp} ·
+> {lớp}"** dựng như dòng lớp ở phần đầu trang cá nhân S10 của 011 (011 AC-15.3) — không gì khác: không email, số điện
+> thoại, ghi chú, điểm, tiến độ, xu, trang bị sở hữu hay nhiệm vụ —, nút **"Trò chuyện"** (gửi lời mời đúng như nút
+> "Trò chuyện" hiện có — vẫn mời và chờ "Đồng ý", giả định giữ quy tắc an toàn —, hoặc mở ngay thẻ "Trò chuyện với
+> {Tên}" khi đang trò chuyện riêng với chính người đó), "Chặn" / "Bỏ chặn" và "Đóng"; hộp mang **kiểu bảng "Nhiệm vụ
+> hằng ngày" của 023** (khung tối ≈ 70 % pha sẵn, chữ trắng). Chạm một HV còn ở xa vẫn mở thẻ người chơi như cũ (AC-3.1,
+> nhân vật không đi). Hệ thống chỉ trả hồ sơ của một HV cùng workspace đang ở trong thành phố của người hỏi. **Riêng
+> tư — ngoại lệ do chủ dự án yêu cầu:** mọi HV cùng workspace đang ở trong thành phố (giao diện: khi ở gần) thấy ảnh và
+> tên các lớp đang học của HV kia, kể cả khi hai người không học chung lớp nào (011 AC-8.3, AC-14.2 sửa cùng lần này).
+> **Thêm:** US-8, REQ-16 (AC-16.1 – AC-16.9; số REQ-14, REQ-15 để trống — REQ-16 là số đã giao cho phần mã chạy trước
+> spec), NFR-11. **Sửa (giữ số):** AC-3.1, AC-10.1, NFR-6, NFR-8. Không bỏ AC, không đánh số lại. §3, §4, §7 – §12 cập
+> nhật; §12 Session 2026-12-09 (V26-106).
 
 > **Cập nhật 2026-12-09 (V26-104 — viền của phần tử giọt nước, QA TC-094):** AC-12.5 đòi "viền sáng mảnh" nhưng cũng
 > đòi "cùng kiểu với bốn nút bản đồ của 019", mà nút bản đồ 019 (đã được QA 019 chấp nhận) có **viền tối mảnh** cùng một
@@ -185,7 +201,8 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - **Module 019** — sở hữu S26: bản đồ thành phố, mặt đi được, điểm xuất phát, điểm trước cửa, tốc độ đi, nhân vật của
   chính HV, góc nhìn, danh sách công trình, màn hình lỗi khi 3D không chạy được (V26-96 — không còn bản 2D), giảm chuyển
   động. 020 thêm một lớp lên bản đồ 3D của S26, không đổi hành vi nào của 019.
-- **Module 011** — nhân vật chibi của HV (đã lưu, hoặc nhân vật mặc định) và cách vẽ nó.
+- **Module 011** — nhân vật chibi của HV (đã lưu, hoặc nhân vật mặc định) và cách vẽ nó; từ V26-106 cả ảnh bìa, ảnh đại
+  diện (cùng ảnh mặc định) và dòng lớp "Đang học" (011 AC-15.3) hiện trong hộp "Hồ sơ" của REQ-16.
 - **Module 001** — tài khoản HV, Họ tên, phiên đăng nhập, khóa, xóa, A01, A05.
 
 ## 4. User Stories
@@ -246,6 +263,18 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
     Bảo Long "Đồng ý" → trò chuyện riêng; Tab tới nút tròn "Kênh chung", Enter mở bảng, Tab tới ô nhập, Enter
     gửi, Esc thu bảng về nút tròn (tiêu điểm về nút); tin mới được trình đọc màn hình đọc lên; (V26-51) mũi tên trái /
     phải chuyển giữa hai thẻ, trình đọc màn hình đọc tin của chính HV kèm "Bạn" và đọc tên đầy đủ của thẻ bị cắt.
+- US-8 (P2): (V26-106) Là HV, khi nhân vật của tôi lại gần một bạn trong thành phố, tôi muốn chạm vào bạn đó để xem hồ
+  sơ của bạn — ảnh, tên, lớp đang học — và mời bạn trò chuyện ngay từ đó, để biết mình đang nói chuyện với ai.
+  - Why this priority: yêu cầu trực tiếp của chủ dự án (V26-106); làm việc làm quen dễ hơn nhưng không thay luồng mời và
+    trò chuyện đã có (P1).
+  - Independent test: Minh Anh (lớp "HSK 2A") và Bảo Long (lớp "HSK 1B", "HSK 3 Tối" — không học chung lớp nào với Minh
+    Anh) mở S26; Minh Anh chạm Bảo Long khi còn cách khoảng 10 mét bản đồ → thẻ người chơi như cũ (Họ tên, "Đi tới",
+    "Chặn", "Đóng"), nhân vật của Minh Anh không đi; "Đi tới" → khi đã ở gần, chạm Bảo Long → hộp "Hồ sơ" khung tối: ảnh
+    bìa, ảnh đại diện, "Trần Bảo Long", "Đang học: HSK 1B · HSK 3 Tối", "Trò chuyện", "Chặn", "Đóng" — không email, số
+    điện thoại, điểm hay xu; "Trò chuyện" → hộp đóng, "Đang chờ Bảo Long đồng ý…" → Bảo Long "Đồng ý" → trò chuyện riêng;
+    Minh Anh thu gọn bảng chat, chạm Bảo Long lần nữa → "Hồ sơ" → "Trò chuyện" → bảng chat mở ở thẻ "Trò chuyện với Bảo
+    Long", không có lời mời mới; Esc đóng hộp, tiêu điểm về chỗ cũ; Bảo Long rời S26 trong lúc hộp mở → hộp đóng, "Bảo
+    Long đã rời thành phố."; HV Thu Hà của workspace khác không bao giờ lấy được hồ sơ của Bảo Long.
 
 ## 5. Functional Requirements
 
@@ -279,9 +308,9 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 ### REQ-3: Player card and online list — Thẻ người chơi và danh sách "Người chơi online"
 
-<!-- Story: US-3, US-7 · Priority: P1 (AC-3.3, AC-3.5: P2) · Screens: S26 -->
+<!-- Story: US-3, US-7 · Priority: P1 (AC-3.3, AC-3.5: P2) · Screens: S26 · Sửa 2026-12-09 (V26-106): AC-3.1 thẻ người chơi chỉ mở khi HV kia chưa ở gần — ở gần thì hộp "Hồ sơ" của REQ-16 mở thay -->
 
-- AC-3.1: WHEN HV chạm hoặc nhấp nhân vật hay tên lơ lửng của một HV khác mà không kéo quá 10 px THE SYSTEM SHALL không đổi đích của nhân vật mình và mở thẻ người chơi của HV đó gồm Họ tên, nút "Trò chuyện" khi được phép theo AC-6.1, nút "Đi tới" khi hai nhân vật chưa ở gần (§7), nhãn "Đang bận" khi HV đó đang bận (AC-6.7), nút "Chặn" và nút "Đóng".
+- AC-3.1: WHEN HV chạm hoặc nhấp nhân vật hay tên lơ lửng của một HV khác mà không kéo quá 10 px, trong lúc nhân vật đó chưa ở gần nhân vật của HV (§7), THE SYSTEM SHALL không đổi đích của nhân vật mình và mở thẻ người chơi của HV đó gồm Họ tên, nút "Trò chuyện" khi được phép theo AC-6.1, nút "Đi tới" khi hai nhân vật chưa ở gần (§7), nhãn "Đang bận" khi HV đó đang bận (AC-6.7), nút "Chặn" và nút "Đóng" — khi nhân vật đó đã ở gần thì hộp "Hồ sơ" của AC-16.1 mở thay cho thẻ này (sửa 2026-12-09, V26-106; trước đó thẻ người chơi mở ở mọi khoảng cách).
 - AC-3.2: WHEN HV chọn "Đang online: {n}" THE SYSTEM SHALL mở danh sách "Người chơi online" gồm mọi HV khác đang ở trong thành phố của workspace, mỗi dòng có Họ tên, nhãn "Ở gần" khi nhân vật của họ ở gần (§7), nhãn "Đang bận" khi họ đang bận, và các nút "Trò chuyện", "Đi tới", "Chặn" theo cùng quy tắc của AC-3.1, xếp người ở gần trước rồi theo Họ tên từ A đến Z.
 - AC-3.3: IF không có HV nào khác đang ở trong thành phố THEN THE SYSTEM SHALL hiển thị trong danh sách "Người chơi online" dòng "Chưa có ai khác trong thành phố."
 - AC-3.4: WHEN HV chọn "Đi tới" THE SYSTEM SHALL đóng thẻ người chơi hoặc danh sách và cho nhân vật của HV đi tới điểm của mặt đi được (019 §7) gần nhân vật của HV kia nhất tại lúc chọn, theo 019 AC-12.3.
@@ -378,7 +407,7 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 
 <!-- Story: US-5 · Priority: P1 · Screens: S26, A01, A05, T11 (001) · Sửa 2026-12-04 (sau QA TC-004): AC-10.5 ngắt trong ≤ 2 giây (phiên kết thúc — AC-1.9) thay ≤ 10 giây -->
 
-- AC-10.1: THE SYSTEM SHALL chỉ cho HV đã kích hoạt, không bị khóa vào thành phố của chính workspace của HV, và chỉ chuyển tới thiết bị của HV nhân vật, Họ tên, vị trí, trạng thái bận và tin nhắn của HV cùng workspace.
+- AC-10.1: THE SYSTEM SHALL chỉ cho HV đã kích hoạt, không bị khóa vào thành phố của chính workspace của HV, và chỉ chuyển tới thiết bị của HV nhân vật, Họ tên, vị trí, trạng thái bận và tin nhắn của HV cùng workspace — cùng, chỉ khi HV mở hộp "Hồ sơ" của một HV cùng workspace đang ở trong thành phố, ảnh bìa, ảnh đại diện và dòng lớp của HV đó (AC-16.3, AC-16.8) (sửa 2026-12-09, V26-106).
 - AC-10.2: IF một yêu cầu vào thành phố, gửi tin nhắn, mời, trả lời lời mời, chặn hay bỏ chặn đến từ người chưa đăng nhập hoặc có phiên đã hết hạn THEN THE SYSTEM SHALL từ chối theo quy tắc phiên của 001 (đưa về A01 kèm màn hình đã yêu cầu) và không chuyển dữ liệu nào của thành phố.
 - AC-10.3: IF một yêu cầu như vậy đến từ tài khoản GV, hoặc nhắm tới một HV không tồn tại hay thuộc workspace khác THEN THE SYSTEM SHALL từ chối với cùng một câu trả lời "không tìm thấy" như A05 cho mọi trường hợp đó và không chuyển dữ liệu nào của thành phố.
 - AC-10.4: THE SYSTEM SHALL không cung cấp cho GV bất kỳ màn hình, thao tác hay báo cáo nào để xem ai đang ở trong thành phố, vị trí, tin nhắn "Kênh chung", lời mời, trò chuyện riêng hay danh sách chặn của HV, và không hiển thị các dữ liệu đó trên S09, S12, trong Điểm xếp hạng (008) hay dashboard (009).
@@ -419,6 +448,20 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - AC-13.7: THE SYSTEM SHALL hiển thị ở cuối bảng chat một hàng nhập gồm ô nhập dạng viên thuốc tối có gợi ý "Nhập tin nhắn…" — không có nút biểu tượng cảm xúc hay nút nào khác bên trong ô — và bên phải ô một nút tròn "Gửi" chỉ có biểu tượng máy bay giấy (tên đọc được và chú thích "Gửi"), với bộ đếm "{n}/200" bằng chữ nhỏ ngay dưới ô nhập, và phím Enter trong ô nhập vẫn gửi tin như khi chọn nút đó (AC-4.5, AC-7.2).
 - AC-13.8: WHILE bảng chat đang mở THE SYSTEM SHALL không hiển thị nút tròn chat nào ("Kênh chung" hay "Trò chuyện với {Tên}") — thanh thẻ thay chỗ cho chúng —, ở mọi chiều rộng cửa sổ (sửa 2026-12-04, V26-96: bỏ "trên bản 3D và bản 2D").
 
+### REQ-16: Player profile in the city — Hồ sơ người chơi trong thành phố (S26)
+
+<!-- Story: US-8 · Priority: P2 · Screens: S26 · Thêm 2026-12-09 (V26-106) — theo chủ dự án: «lại gần một người đó click popup thông tin cá nhân … có một button chat» (§12). Số REQ-14, REQ-15 để trống (không dùng): REQ-16 là số đã giao cho phần mã chạy trước spec -->
+
+- AC-16.1: WHEN HV chạm hoặc nhấp nhân vật hay tên lơ lửng của một HV khác mà không kéo quá 10 px, trong lúc nhân vật đó ở gần nhân vật của HV (≤ 3 mét bản đồ, §7 mục Mét bản đồ và ở gần), THE SYSTEM SHALL không đổi đích của nhân vật mình, không mở thẻ người chơi của AC-3.1 và mở hộp "Hồ sơ" của HV đó (§7 mục Hộp Hồ sơ) — một hộp thoại mang nhãn "Hồ sơ" có tên đọc được là Họ tên của HV đó.
+- AC-16.2: WHEN HV chạm hoặc nhấp nhân vật hay tên lơ lửng của một HV khác mà không kéo quá 10 px, trong lúc nhân vật đó chưa ở gần (§7), THE SYSTEM SHALL giữ đúng hành vi trước V26-106 — mở thẻ người chơi của AC-3.1 (có nút "Đi tới") và không đổi đích của nhân vật mình — và không mở hộp "Hồ sơ".
+- AC-16.3: WHEN hộp "Hồ sơ" mở THE SYSTEM SHALL hiển thị trong hộp, từ trên xuống: ảnh bìa của HV đó mang nhãn "Hồ sơ" (hoặc ảnh bìa mặc định — 011 AC-7.3); ảnh đại diện tròn của HV đó đặt chồng lên mép dưới ảnh bìa (hoặc ảnh đại diện mặc định có chữ viết tắt — 011 AC-7.2); Họ tên (001); dòng lớp "Đang học: {dòng lớp}" với dòng lớp gồm tên các lớp ở trạng thái Đang học của HV đó theo đúng thứ tự và quy tắc của 011 AC-15.3 (ngăn cách bằng " · ", tối đa 3 tên rồi "+{k} lớp"), hoặc chỉ "Chưa có lớp đang học" (không có "Đang học: " phía trước) khi HV đó không có lớp Đang học nào; nhãn "Ở gần" trong lúc nhân vật HV đó ở gần (§7) và nhãn "Đang bận" khi HV đó đang bận (AC-6.7) mà không phải đang trò chuyện riêng với chính HV, cả hai cập nhật trong ≤ 1 giây như AC-3.5; các nút "Trò chuyện" (AC-16.5), "Chặn" hoặc "Bỏ chặn" (AC-16.6) và "Đóng" — trong đó Họ tên, các nhãn và các nút hiện ngay khi hộp mở, dòng lớp hiện "Đang tải hồ sơ…" cho tới khi tải xong, chỗ của ảnh hiện kiểu mặc định của 011 cho tới khi ảnh tải xong hoặc khi ảnh không tải được, và hộp không vẽ nhân vật 3D nào (sửa 2026-12-09 theo phần mã đã xong: nhãn "Ở gần", "Chưa có lớp đang học" đứng một mình, ảnh mặc định khi chờ).
+- AC-16.4: THE SYSTEM SHALL không hiển thị trong hộp "Hồ sơ" và không gửi tới thiết bị của người xem thông tin nào của HV kia ngoài các mục của AC-16.3 — không Email, Số điện thoại, Ghi chú của GV, trạng thái tài khoản, lớp đã kết thúc, tiến độ, điểm, hạng, bài nộp, số xu, trang bị sở hữu, nhiệm vụ hằng ngày, tiến độ Tự học hay lời cầu nguyện — và không có lối nào từ hộp mở S10, S12 hay màn hình nào khác.
+- AC-16.5: WHEN HV chọn "Trò chuyện" trong hộp "Hồ sơ" THE SYSTEM SHALL đóng hộp và — khi HV đang có cuộc trò chuyện riêng với chính HV kia — mở bảng chat với thẻ "Trò chuyện với {Tên}" được chọn như AC-7.10 mà không gửi lời mời nào, còn không thì gửi lời mời đúng như nút "Trò chuyện" của AC-6.2 (dòng "Đang chờ {Tên} đồng ý…" kèm "Hủy lời mời", hộp "{Tên} muốn trò chuyện với bạn." ở bên kia, "Đồng ý" trong 30 giây theo AC-6.3 – AC-6.5, các lỗi của AC-6.8), trong đó nút "Trò chuyện" của hộp hiện, tắt hay vắng mặt theo đúng quy tắc của nút "Trò chuyện" trên thẻ người chơi (AC-6.1, AC-6.7, AC-8.4) và được cập nhật trong ≤ 1 giây khi khoảng cách hay trạng thái bận đổi lúc hộp đang mở (như AC-3.5), trừ khi HV đang trò chuyện riêng với chính HV kia — khi đó nút hiện và dùng được.
+- AC-16.6: THE SYSTEM SHALL cho hộp "Hồ sơ" các thao tác sau: nút "Chặn" (khi HV chưa chặn HV kia) làm đúng AC-8.3 kể cả hộp xác nhận — xác nhận "Chặn" thì đóng hộp và hiển thị "Đã chặn {Tên}.", còn nút Hủy của hộp xác nhận giữ hộp mở —; nút "Bỏ chặn" (khi HV đã chặn HV kia) làm đúng AC-8.8, hiển thị "Đã bỏ chặn {Tên}." và giữ hộp mở với nút "Chặn" thay chỗ và nút "Trò chuyện" theo AC-16.5; hộp đóng khi HV chọn "Đóng", nhấn Esc hoặc chạm / nhấp ra ngoài hộp (thao tác chạm đó chỉ đóng hộp, không đặt đích cho nhân vật); chỉ một hộp "Hồ sơ" mở tại một thời điểm — mở hộp của một HV khác thì hộp mới thay hộp cũ — và hộp không mở cùng lúc với thẻ người chơi; khi HV kia rời thành phố (AC-1.4, AC-1.5, AC-1.9, AC-10.5, AC-10.6) hộp đóng trong ≤ 2 giây kèm thông báo ngắn "{Tên} đã rời thành phố." (sửa 2026-12-09 theo phần mã đã xong: "Chặn" đóng hộp; lối bàn phím chuyển sang AC-16.7).
+- AC-16.7: THE SYSTEM SHALL vẽ hộp "Hồ sơ" theo kiểu bảng "Nhiệm vụ hằng ngày" của 023 (023 AC-7.1) — khung tối bo góc 24 px, nền pha sẵn màu tối độ đục 65 – 75 % (khoảng 70 %) không làm nhòe phần bản đồ phía sau, chữ trắng, độ đục khoảng 97 % (≥ 95 %) khi thiết bị yêu cầu giảm độ trong suốt, tăng tương phản hay bật tương phản cao —, đặt hộp gần mép phải ngay dưới thanh trên khi cửa sổ rộng hơn 430 px và thành một tấm rộng hết cửa sổ ở mép dưới (bo hai góc trên) khi cửa sổ rộng ≤ 430 px, nằm trọn trong cửa sổ ở mọi chiều rộng 360 – 1920 px, với tương phản chữ ≥ 4,5:1 và biểu tượng / viền nút ≥ 3:1 trên nền thử toàn đen và toàn trắng (như AC-12.2), coi một lần chạm vào hộp là thao tác trên hộp (như AC-12.4), có vai trò hộp thoại với tên đọc được của AC-16.1, đặt và giữ tiêu điểm trong hộp khi hộp mở và đưa tiêu điểm về chỗ có tiêu điểm trước khi hộp mở khi hộp đóng, mọi nút của hộp cao và rộng ít nhất 44 px, và cho mở cùng hộp đó bằng bàn phím (hay bằng chạm) qua nút "Hồ sơ" trên dòng của HV kia trong danh sách "Người chơi online" (AC-3.2) và trên thẻ người chơi của HV kia (AC-3.1) — nút này chỉ hiện, thay chỗ nút "Đi tới", trong lúc nhân vật của HV kia ở gần (§7) và được cập nhật trong ≤ 1 giây như AC-3.5 (sửa 2026-12-09 theo phần mã đã xong: vị trí, góc 24 px, 97 %, lối bàn phím).
+- AC-16.8: IF hệ thống nhận một yêu cầu hồ sơ người chơi của REQ-16 từ một người đã đăng nhập (người chưa đăng nhập: AC-10.2) mà người yêu cầu không phải HV đang ở trong thành phố của workspace của mình (chưa vào hay đã rời thành phố, hoặc là tài khoản GV), hoặc người được yêu cầu không phải một HV khác đang ở trong cùng thành phố đó — chính người yêu cầu, mã không hợp lệ, không tồn tại, thuộc workspace khác, đã rời thành phố, bị khóa, bị xóa hay là tài khoản GV — THEN THE SYSTEM SHALL từ chối với cùng một câu trả lời "không tìm thấy" như A05 cho mọi trường hợp đó (AC-10.3) mà không lộ lý do, không gửi trường nào của hồ sơ, không cung cấp ảnh bìa, ảnh đại diện của HV kia ngoài quyền của 011 AC-14.2 (quyền theo thành phố hết khi một trong hai rời thành phố), và không ghi Họ tên hay email của hai người vào nhật ký (sửa 2026-12-09 theo phần mã đã xong: hỏi hồ sơ của chính mình, mã không hợp lệ).
+- AC-16.9: IF không tải được hồ sơ của hộp "Hồ sơ" THEN THE SYSTEM SHALL giữ hộp mở với Họ tên, các nhãn và các nút "Trò chuyện", "Chặn" / "Bỏ chặn", "Đóng" vẫn dùng được, hiển thị ở chỗ dòng lớp dòng "Không tải được hồ sơ." kèm nút "Thử lại" (tải lại, trong lúc tải hiện lại "Đang tải hồ sơ…"), để chỗ của ảnh ở kiểu mặc định của 011 như lúc chờ, và không hiển thị "Chưa có lớp đang học" như thể đó là hồ sơ thật của HV kia (sửa 2026-12-09 theo phần mã đã xong: nút "Thử lại").
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: với 100 HV cùng ở trong thành phố của một workspace và mạng 4G (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms), nhân vật của HV khác bắt đầu đi trên màn hình người xem p95 ≤ 500 ms sau khi người đó chạm đích; HV vừa vào thành phố hiện trên màn hình người khác p95 ≤ 2 giây; tin nhắn "Kênh chung" và tin nhắn riêng hiện ở người nhận p95 ≤ 1 giây sau khi gửi; lời mời và câu trả lời hiện ở bên kia p95 ≤ 1 giây; "Kênh chung" (50 tin) sẵn sàng p95 ≤ 2 giây sau khi S26 mở, tức khi HV mở bảng "Kênh chung" từ mốc đó trở đi các tin hiện ngay khi bảng hiện (V26-49).
@@ -426,11 +469,12 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - NFR-3: Performance: (V26-99 — ngân sách của `docs/perf/2026-12-04-giai-tri-performance-plan.md` §1; thay "trung vị ≥ 30, phần trăm thứ 5 ≥ 20" cho mọi trường hợp của V26-48) trên bản đồ 3D của S26 có lớp thành phố — 20 HV khác đi lại liên tục trong thành phố, bảng "Kênh chung" (50 tin) mở với mọi khung tối và phần tử giọt nước của REQ-12 — trong lúc HV tương tác (đi, kéo, phóng to thu nhỏ, chat), đo bằng `node .sdd/scripts/sdd.mjs run perf` (hồ sơ thiết bị `mid`, `low`, `desk1`; bộ đo `steady` và `sse`): điện thoại tầm trung (`mid`) khung hình/giây trung bình ≥ 55, phần trăm thứ 5 ≥ 45, 0 khung hình dài hơn 100 ms, mọi tác vụ dài của luồng chính ≤ 200 ms; điện thoại yếu (`low`) trung bình ≥ 30, phần trăm thứ 5 ≥ 25, ≤ 1 khung hình dài hơn 100 ms mỗi phút, tác vụ dài ≤ 300 ms; máy tính (`desk1`) trung bình ≥ 58, phần trăm thứ 5 ≥ 55, 0 khung hình dài hơn 100 ms, tác vụ dài ≤ 100 ms; đủ mọi tính năng trên mọi hồ sơ (không bỏ chuyển động, nhân vật hay chat để đạt số); với 100 HV trong thành phố trên điện thoại tầm trung vẫn trung vị ≥ 30 và phần trăm thứ 5 ≥ 20 khung hình/giây trong 60 giây ở góc nhìn ban đầu của 019 (mức phóng to 50 %, tới 50 nhân vật trong khung nhìn) và ở mức nhỏ nhất của 019 (cả 100 nhân vật trong khung nhìn) (giữ từ V26-48); dữ liệu của thành phố trực tuyến gửi tới mỗi thiết bị trung bình ≤ 20 KB/giây khi 100 HV liên tục đi lại và chat.
 - NFR-4: Reliability: sau khi mạng trở lại, thiết bị kết nối lại p95 ≤ 5 giây; trong kiểm thử 1.000 tin nhắn kèm 50 lần buộc mất và có lại kết nối: 0 tin bị lặp, 0 tin "Kênh chung" đã được hệ thống nhận bị mất, và 100% HV thấy các tin "Kênh chung" theo cùng một thứ tự.
 - NFR-5: Security: 100% yêu cầu giả mạo trong bộ kiểm thử bị từ chối mà không thay đổi gì — gửi tin dưới danh nghĩa HV khác; tin rỗng hay dài hơn 200 ký tự; vượt giới hạn tốc độ; tin chưa qua bộ lọc từ cấm; lời mời khi không ở gần, tới HV đang bận hay HV workspace khác; "Đồng ý" một lời mời không gửi cho mình hoặc đã hết hạn; vị trí hay lộ trình không nằm trên mặt đi được của 019 hoặc nhanh hơn tốc độ đi của 019 AC-12.7; kết nối của GV, người chưa đăng nhập hay phiên hết hạn — với mọi kiểm tra nội dung, khoảng cách, bận và giới hạn được thực hiện ở hệ thống, không dựa vào thiết bị.
-- NFR-6: Privacy: 0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3.
+- NFR-6: Privacy: 0 trường dữ liệu của HV thuộc workspace khác được gửi tới thiết bị của một HV, kiểm chứng bằng kiểm thử tự động với ít nhất 2 workspace, mỗi workspace ít nhất 3 HV online; 0 byte nội dung trò chuyện riêng còn trong mọi nơi lưu dữ liệu và nhật ký của hệ thống sau 100 cuộc trò chuyện kiểm thử; 0 tin "Kênh chung" cũ hơn 24 giờ đọc lại được qua bất kỳ chức năng nào và mỗi tin bị xóa khỏi nơi lưu ≤ 1 giờ sau mốc 24 giờ; 100% yêu cầu của GV tới thành phố trong kiểm thử bị từ chối như AC-10.3; (V26-106) 0 trường ngoài các mục của AC-16.3 trong mọi câu trả lời hồ sơ người chơi, và 100% yêu cầu hồ sơ hay ảnh hồ sơ của một HV không cùng ở trong thành phố với người yêu cầu (khác workspace, đã rời, chưa vào, GV) bị từ chối như AC-16.8 trong kiểm thử tự động với ít nhất 2 workspace.
 - NFR-7: Observability: 100% lần vào và rời thành phố, gửi tin (kênh, độ dài, có bị lọc hay không), từ chối tin (lý do), lời mời (gửi, đồng ý, từ chối, hết hạn, hủy), bắt đầu và kết thúc trò chuyện riêng, chặn và bỏ chặn, ngắt do khóa hay xóa được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, loại thao tác và kết quả, truy vết được trong ≥ 90 ngày; 0 nội dung tin nhắn, Họ tên hay email trong nhật ký.
-- NFR-8: Accessibility: bảng chat (thanh thẻ, menu "Tùy chọn", tin nhắn và ảnh đại diện, hàng nhập — V26-51), hai nút tròn chat, hộp lời mời, thẻ người chơi, danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3), với tương phản của các khung tối và phần tử giọt nước (REQ-12) đo trên màu thực tế ngay sau chữ, biểu tượng và viền khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, nhiều nhân vật) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo; 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
+- NFR-8: Accessibility: bảng chat (thanh thẻ, menu "Tùy chọn", tin nhắn và ảnh đại diện, hàng nhập — V26-51), hai nút tròn chat, hộp lời mời, thẻ người chơi, hộp "Hồ sơ" (V26-106), danh sách "Người chơi online", "Danh sách chặn", hộp "Quy tắc trò chuyện" và dải thông báo kết nối đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3), với tương phản của các khung tối và phần tử giọt nước (REQ-12) đo trên màu thực tế ngay sau chữ, biểu tượng và viền khi phía sau là ít nhất 3 cảnh của bản đồ (bãi cỏ / trời sáng, mái nhà tối, nhiều nhân vật) và 2 nền thử toàn đen, toàn trắng ở 100% lần đo; 100% chức năng dùng được bằng bàn phím; 100% tin nhắn mới theo AC-11.3 và 100% lời mời theo AC-11.2 được thông báo cho trình đọc màn hình trong kiểm thử.
 - NFR-9: Usability: (V26-49; sửa V26-51; sửa 2026-12-04 sau QA TC-083) bảng chat đang mở (thẻ "Kênh chung" hay "Trò chuyện với {Tên}") — khi cửa sổ rộng hơn 430 px: mép dưới cách cạnh dưới cửa sổ 16 px (± 1 px), chiều cao = số nhỏ hơn giữa 720 px và khoảng từ mép dưới thanh trên của S26 tới điểm cách cạnh dưới 16 px (± 1 px) — tức khi khoảng đó ≤ 720 px mép trên cách mép dưới thanh trên ≤ 16 px, còn khi khoảng đó cao hơn 720 px (ví dụ 1920×1080) bảng cao đúng 720 px và mép trên nằm thấp hơn thanh trên quá 16 px —, rộng ≤ 400 px và 0 px chồng lên cột nút bản đồ của 019 (019 AC-14.1); khi cửa sổ rộng từ 430 px trở xuống (đo ở 360×640 – 430×932): rộng bằng cửa sổ, được nằm đè lên cột nút bản đồ của 019 cho tới khi thu gọn, chiều cao = số nhỏ hơn giữa chiều cao phần nhìn thấy của cửa sổ và số lớn hơn giữa 70% (± 2%) chiều cao cửa sổ và 320 px, mép dưới sát cạnh dưới của phần nhìn thấy — khi bàn phím ảo mở thì ngay trên bàn phím —, nên ô nhập và nút "Gửi" luôn nằm trọn trong phần nhìn thấy và bảng cao ≥ 320 px khi phần nhìn thấy cao từ 320 px trở lên; ở mọi chiều rộng chỉ có một bảng chat, bảng mở p95 ≤ 100 ms sau khi chọn một nút tròn chat và nội dung đổi sang thẻ vừa chọn p95 ≤ 100 ms sau khi chọn thẻ; khi bảng chat mở 0 nút tròn chat hiển thị, khi bảng thu gọn nút tròn "Kênh chung" (đường kính 48 px) cách cạnh trái và cạnh dưới cửa sổ 16 px và nút tròn "Trò chuyện với {Tên}" (đường kính 48 px) ngay bên phải nó; ở cửa sổ rộng 360 px với Họ tên bên kia dài 40 ký tự, thanh thẻ cùng nút "Tùy chọn" và "Thu gọn" nằm trọn trên một hàng, thẻ "Kênh chung" hiện đủ tên và tên thẻ riêng được cắt kèm "…"; tên lơ lửng của HV khác cao ≥ 12 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ, dài quá 24 ký tự thì cắt kèm "…"; mọi nút "Gửi", "Thu gọn", "Tùy chọn", "Đóng", "Trò chuyện", "Đồng ý", "Từ chối", "Chặn", mỗi thẻ, mỗi mục của menu "Tùy chọn" và mọi nút tròn chat có vùng chạm ≥ 44×44 px; không có cuộn ngang ở 360–1920 px.
 - NFR-10: Performance: (V26-99, plan §1) S26 có lớp thành phố, đo bằng `node .sdd/scripts/sdd.mjs run perf` (bộ đo `load`, `back`, `leak`, `robust`): mở S26 lần đầu tới khi bản đồ 3D sẵn sàng ≤ 3 giây (`mid`), ≤ 5 giây (`low`), ≤ 1,5 giây (`desk1`); quay lại S26 từ S27, S31 hay S32 tới khi bản đồ hiện lại ≤ 0,5 giây (`mid`), ≤ 1 giây (`low`), ≤ 0,3 giây (`desk1`), với "Đang online: {n}" và nút tròn chat hiện cùng bản đồ và HV hiện lại trên máy người khác trong thời gian của NFR-1 (AC-1.3); bộ nhớ sau 3 vòng S26 ↔ S31 / S32 / S27 tăng ≤ 2 MB; ngữ cảnh 3D bị mất được khôi phục ≤ 2 giây ở 100 % lần đo, HV không rời thành phố (AC-1.12); mỗi lần màn hình lỗi "Không tải được hình 3D" hiện (AC-1.10) có đúng 1 dòng nhật ký kèm lý do (không có WebGL / phần 3D không tải được / mất ngữ cảnh / lỗi khi dựng) và 0 dữ liệu cá nhân.
+- NFR-11: Performance: (V26-106) hộp "Hồ sơ" hiện Họ tên và các nút p95 ≤ 200 ms sau lần chạm của AC-16.1 trên hồ sơ điện thoại tầm trung, và ảnh bìa, ảnh đại diện cùng dòng lớp hiện đủ p95 ≤ 1 giây trên mạng 4G của NFR-1 (≥ 10 Mbps, độ trễ khứ hồi ≤ 100 ms); mở và đóng hộp không làm khung hình của bản đồ vượt ngân sách của NFR-3.
 
 ## 7. Key Entities
 
@@ -441,6 +485,21 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
 - **Người chơi trong thành phố** — một HV đang ở trong thành phố (AC-1.1): HV, Họ tên (001), nhân vật (011), vị trí hoặc
   lộ trình đang đi (bắt đầu, đích, thời điểm bắt đầu), trạng thái bận, thời điểm vào. Chỉ tồn tại khi HV đang ở trong
   thành phố; không lưu sau khi HV rời.
+- **Hộp "Hồ sơ"** (V26-106, theo chủ dự án: «click popup thông tin cá nhân của họ ở trang setting cá nhân. Như tên, đang
+  học lớp nào, avt của họ … như hiện trang profile của họ trên một popup có style giống với daily Mission, và có một
+  button chat») — hộp thoại trên S26 cho **một** HV khác đang ở trong thành phố, mở khi nhân vật của HV kia **ở gần**
+  (AC-16.1, AC-16.6); không phải màn hình mới, không có mã màn hình. Nội dung là phần đầu trang cá nhân S10 của HV kia
+  theo 011, thu gọn: ảnh bìa (tỷ lệ 3 : 1 như 011) — hoặc ảnh bìa mặc định chung (011 AC-7.3); ảnh đại diện tròn chồng lên
+  mép dưới ảnh bìa — hoặc ảnh mặc định có chữ viết tắt trên nền màu cố định của HV đó (011 AC-7.2) — với tên đọc được "Ảnh
+  đại diện của {Họ tên}" (ảnh bìa: "Ảnh bìa của {Họ tên}"); Họ tên (001); dòng lớp = "Đang học: " + dòng lớp của 011
+  AC-15.3 (tên các lớp Đang học theo thứ tự của khối "Lớp đang học", ngăn cách " · ", tối đa 3 tên rồi "+{k} lớp"), hoặc
+  "Chưa có lớp đang học" đứng một mình (giả định — không ghép "Đang học: Chưa có lớp đang học"); nhãn "Ở gần" / "Đang
+  bận"; dưới cùng hàng nút "Trò chuyện", "Chặn" / "Bỏ chặn", "Đóng". Không vẽ nhân vật 3D. Rộng hơn 430 px: hộp đứng gần
+  mép phải ngay dưới thanh trên (như bảng 023); ≤ 430 px: tấm rộng hết cửa sổ ở mép dưới, bo hai góc trên (AC-16.7).
+  Không lưu gì mới; dữ liệu đọc lúc mở hộp (ảnh, dòng lớp mới nhất của 011).
+  Hệ thống chỉ trả hồ sơ khi cả người hỏi và người được hỏi đang cùng ở trong thành phố của một workspace (AC-16.8) —
+  không kiểm tra khoảng cách ở hệ thống (giả định: việc "ở gần" là quy tắc giao diện; dữ liệu giống nhau ở mọi khoảng
+  cách nên không thêm riêng tư khi kiểm tra ở hệ thống).
 - **Mét bản đồ và "ở gần"** — mét bản đồ là đơn vị khoảng cách trên mặt đất của S26, trong đó nhân vật chibi đứng cao 1
   mét bản đồ (cùng định nghĩa với 019 §7 từ V26-48). Hai nhân vật **ở gần** khi khoảng cách giữa hai điểm đứng trên mặt đất ≤ 3 mét bản đồ (đo ở lúc hiển thị
   nút và lúc hệ thống nhận lời mời); xa hơn là chưa ở gần.
@@ -539,7 +598,8 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   |-----|---------|----|
   | Thanh trên S26 | "Đang online: {n}" | AC-1.6 |
   | Thẻ / thiết bị trước | "Bạn đang ở thành phố trên một thẻ hoặc thiết bị khác." · nút "Dùng ở đây" | AC-1.7 |
-  | Thẻ người chơi, danh sách | nút "Trò chuyện", "Đi tới", "Chặn", "Đóng" · nhãn "Ở gần", "Đang bận" | AC-3.1, AC-3.2 |
+  | Thẻ người chơi, danh sách | nút "Trò chuyện", "Đi tới", "Chặn", "Đóng" · nhãn "Ở gần", "Đang bận" · (V26-106) nút "Hồ sơ" khi HV kia ở gần | AC-3.1, AC-3.2, AC-16.6 |
+  | Hộp "Hồ sơ" (V26-106) | nhãn "Hồ sơ" · Họ tên (tên đọc được của hộp) · "Ảnh bìa của {Họ tên}" · "Ảnh đại diện của {Họ tên}" · "Đang học: {lớp} · {lớp} · {lớp}" (+ " +{k} lớp") · "Chưa có lớp đang học" · nhãn "Ở gần", "Đang bận" · nút "Trò chuyện", "Chặn" / "Bỏ chặn", "Đóng" · "Đang tải hồ sơ…" · "Không tải được hồ sơ." + nút "Thử lại" · "Đã chặn {Tên}." / "Đã bỏ chặn {Tên}." · "{Tên} đã rời thành phố." · nút "Hồ sơ" (dòng "Người chơi online", thẻ người chơi — chỉ khi ở gần) | AC-16.1 – AC-16.7, AC-16.9 |
   | Danh sách | tiêu đề "Người chơi online" · trống "Chưa có ai khác trong thành phố." | AC-3.2, AC-3.3 |
   | HV kia đã rời | "{Tên} đã rời thành phố." | AC-3.5, AC-6.8 |
   | Kênh chung | nút tròn (tên đọc được và chú thích) / thẻ "Kênh chung" · nút "Thu gọn" · nút "Tùy chọn" → mục "Danh sách chặn" · "Tin nhắn Kênh chung được giữ 24 giờ." · gợi ý "Nhập tin nhắn…" · "{n}/200" · nút "Gửi" (biểu tượng máy bay giấy; tên đọc được và chú thích) · "Có tin nhắn mới" · "99+" | AC-4.1 – AC-4.7, AC-4.11, AC-4.12, AC-13.1, AC-13.3, AC-13.7 |
@@ -692,6 +752,33 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   vẫn còn, nhân vật của HV khác vẫn đi từ từ theo lộ trình với hoạt ảnh bước đi như nhân vật của chính HV (AC-2.5); chỉ khi
   thiết bị yêu cầu giảm chuyển động thì nhân vật của HV khác mới tới thẳng đích (AC-2.4). Nhân vật ở xa vẽ đơn giản (NFR-3)
   vẫn đổi vị trí theo lộ trình.
+- **Hộp "Hồ sơ" (V26-106):**
+  - Khoảng cách đúng 3 mét bản đồ khi chạm → "ở gần" (≤ 3, §7) → hộp "Hồ sơ"; HV kia đang đi ngang qua → khoảng cách
+    tính ở lúc chạm trên thiết bị người chạm. Hai nhân vật đi xa nhau khi hộp đang mở → hộp vẫn mở (không tự đóng), nhãn
+    "Ở gần" mất và nút "Trò chuyện" tắt trong ≤ 1 giây như trên thẻ người chơi, không có "Đi tới" trong hộp; lại gần →
+    nhãn hiện lại, nút dùng lại được (AC-16.3, AC-16.5).
+  - Chạm nhân vật đang đứng chồng lên nhau → mở hộp của nhân vật trên cùng ở chỗ chạm (như thẻ người chơi); chạm tên lơ
+    lửng đã được nâng lên (AC-1.11) → hộp của đúng người mang tên đó.
+  - HV kia đang trò chuyện riêng với chính HV → "Trò chuyện" mở thẻ "Trò chuyện với {Tên}" (AC-16.5), không có nhãn
+    "Đang bận"; HV kia đang bận với người khác → nhãn "Đang bận", không có "Trò chuyện"; chính HV đang bận với người khác
+    (lời mời đang chờ, trò chuyện riêng) → "Trò chuyện" tắt (AC-6.7); HV chưa chọn "Tôi đã hiểu" → hộp "Quy tắc trò
+    chuyện" vẫn chặn việc mời (AC-8.1), hộp "Hồ sơ" vẫn xem được.
+  - HV đã chặn HV kia → vẫn mở được hộp (nhân vật vẫn hiện — AC-8.5), nút "Bỏ chặn", không có "Trò chuyện" (AC-8.4).
+    HV kia đã chặn HV → HV không biết (AC-8.5): hộp hiện bình thường, "Trò chuyện" gửi lời mời và lời mời hết hạn sau 30
+    giây như AC-8.5.
+  - HV kia đổi ảnh, được thêm / gỡ khỏi lớp, lớp chuyển sang "Đã kết thúc", GV sửa Họ tên trong lúc hộp đang mở → hộp
+    giữ nội dung lúc mở; lần mở hộp kế tiếp thấy dữ liệu mới (ảnh cũ ngừng được cung cấp ≤ 60 giây — 011 AC-14.4). GV gỡ
+    ảnh không phù hợp → ảnh mặc định ở lần mở kế tiếp.
+  - HV kia bị khóa / xóa trong lúc hộp mở → HV kia bị ngắt (AC-10.5, AC-10.6) → hộp đóng kèm "{Tên} đã rời thành phố.";
+    địa chỉ ảnh đã chép từ hộp không còn mở được khi hai người không còn cùng ở trong thành phố và không học chung lớp
+    (011 AC-14.2, AC-14.3).
+  - Mất kết nối thành phố khi hộp đang mở → nhân vật người khác ẩn (AC-9.1) → hộp đóng (giả định: như thẻ người chơi);
+    hộp đang tải mà mất mạng → "Không tải được hồ sơ." (AC-16.9), đóng rồi mở lại hộp là cách thử lại.
+  - Chạm chính nhân vật của mình → không có hộp "Hồ sơ" (hành vi của 019 không đổi); hồ sơ của chính mình vẫn xem ở S10.
+  - Giảm chuyển động → hộp mở / đóng không có hoạt ảnh trượt hay phóng to (giả định); giảm độ trong suốt / tăng tương phản
+    → nền ≥ 95 % (AC-16.7).
+  - Hộp lời mời "{Tên} muốn trò chuyện với bạn." tới trong lúc hộp "Hồ sơ" đang mở → cả hai cùng hiện, hộp lời mời nhận
+    tiêu điểm (AC-11.2) và khi đóng đưa tiêu điểm về hộp "Hồ sơ"; hộp "Hồ sơ" không che nút "Đồng ý" / "Từ chối" (giả định).
 
 ## 9. Out of Scope
 
@@ -722,6 +809,10 @@ không xem được bất kỳ tin nhắn hay dữ liệu nào của nó**.
   của cùng một người; ẩn / hiện giờ gửi; chủ đề sáng cho bảng chat hay HV tự chọn màu bong bóng; thêm thẻ khác (nhiều
   nhất hai thẻ: "Kênh chung" và một trò chuyện riêng), đóng hay sắp xếp lại thẻ "Kênh chung", vuốt để chuyển thẻ; đổi
   kiểu giọt nước của nút bản đồ và menu "Chỉ đường" của 019.
+- (V26-106) Mở trò chuyện riêng **không cần lời mời** từ hộp "Hồ sơ" (giả định: giữ quy tắc mời — đồng ý); hộp "Hồ sơ"
+  cho HV ở xa bằng cách chạm (ở xa vẫn là thẻ người chơi); trong hộp: nhân vật chibi 3D, trang bị, số xu, điểm, tiến độ,
+  hạng, lớp đã kết thúc, lớp học chung, email, số điện thoại, bạn bè / theo dõi, "Báo cáo"; mở S12 hay S10 từ hộp; GV xem
+  hồ sơ trong thành phố; HV tự ẩn ảnh hay lớp khỏi người trong thành phố; hộp "Hồ sơ" ở màn hình ngoài S26.
 
 ## 10. Assumptions & Dependencies
 
@@ -790,6 +881,14 @@ Phụ thuộc module:
   này — spec 011 đang được sửa ở một phiên khác; sửa ở lần đổi spec 011 kế tiếp):** AC-18.1 (ai thấy nhân vật — thêm: mọi
   HV của workspace đang ở trong thành phố S26 theo 020), dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." của
   AC-16.1 và câu xác nhận của AC-17.2 (chỉ nêu bạn cùng lớp). Trong lúc chờ, về việc ai thấy nhân vật trên S26, 020 là chuẩn.
+  **Cập nhật V26-106 (2026-12-09) — spec 011 sửa cùng lần này:** 011 AC-18.1 nay có thành phố S26 (việc tồn đọng ở trên đã
+  xong; câu chữ giao diện của 011 AC-16.1 / AC-17.2 vẫn chỉ nêu bạn cùng lớp — không sai, chỉ chưa đủ, đổi chữ cần sửa mã nên
+  để chủ dự án quyết); hộp "Hồ sơ" (REQ-16) dùng ảnh bìa, ảnh đại diện (011 REQ-5 – REQ-7, ảnh mặc định AC-7.2, AC-7.3) và
+  dòng lớp (011 AC-15.3) của 011 — **011 AC-14.2** (ai được cung cấp ảnh hồ sơ) thêm "HV cùng workspace trong lúc cả hai
+  cùng ở trong thành phố S26", **011 AC-8.3** (S12 không gửi tên lớp không chung) ghi rõ chỉ áp dụng cho S12 và dẫn tới
+  ngoại lệ của hộp "Hồ sơ". S12 và quyền xem S12 (011 REQ-10) không đổi.
+- **023** — chỉ mượn kiểu bảng "Nhiệm vụ hằng ngày" (023 AC-7.1) cho hộp "Hồ sơ" (AC-16.7); không phụ thuộc chức năng,
+  không đổi spec 023 (V26-106).
 - **001** — tài khoản HV, Họ tên, phiên, khóa, xóa, A01, A05. Tin nhắn "Kênh chung", việc chặn và ghi nhận quy tắc là dữ
   liệu tự học của HV: bị xóa trong 24 giờ khi HV bị xóa theo 001 AC-20.6 (cơ chế xóa dữ liệu tự học hiện có) và không phải
   Bài nộp. Khóa / xóa ngắt HV khỏi thành phố (AC-10.5, AC-10.6). **Không cần đổi spec 001.**
@@ -815,7 +914,13 @@ Giả định và lưu ý cho kế hoạch:
 - **Màn hình:** không có mã màn hình mới — bảng chat với hai thẻ "Kênh chung" / "Trò chuyện với {Tên}" và menu "Tùy
   chọn" (V26-51), thẻ người chơi, danh sách, hộp lời mời, "Danh sách chặn", "Quy tắc trò chuyện" và hai nút tròn chat
   (V26-49) đều là bảng / hộp / nút trên S26. Prototype `specs/screen-flow-design.html` chưa có S26
-  — khi lệch, spec này là chuẩn.
+  — khi lệch, spec này là chuẩn. (V26-106) Hộp "Hồ sơ" cũng là một hộp trên S26, không có mã màn hình; câu chữ của nó ghi
+  nguyên văn ở §7 (không thêm vào prototype, như V26-47 / V26-105).
+- **Kiểm thử V26-106 (cho kế hoạch / QA):** cách QA đọc khoảng cách giữa hai nhân vật và nhãn "Ở gần" (danh sách
+  tương đương — AC-3.2), cách đặt hai HV ở đúng 3 mét / hơn 3 mét bản đồ, cách đặt nền thử toàn đen / toàn trắng phía sau
+  hộp "Hồ sơ" (AC-16.7), dữ liệu có HV không học chung lớp và HV có hơn 3 lớp Đang học, và cách làm lỗi việc tải hồ sơ
+  (AC-16.9). Mã chạy trước spec (chủ dự án: «Code trước luôn k cần duyệt spec»): các AC của REQ-16 ghi đúng những gì
+  orchestrator đã giao cho người làm mã; chỗ spec khác lời giao ghi ở §11.
 - **Trạng thái xây dựng:** 020 đã được xây theo V26-46 và V26-48 (18/18 nhiệm vụ — `progress.md`) rồi được mở lại ngày
   2026-11-06 cho V26-49: chỉ cách mở / thu gọn bảng chat (nút tròn chat, không bảng nào mở sẵn, một bảng một lúc, huy
   hiệu), kích thước bảng chat và kiểu giọt nước của mọi phần tử chat (thay nền riêng ≥ 85 %) đổi; người chơi online, lời
@@ -849,6 +954,19 @@ Giả định và lưu ý cho kế hoạch:
   nhắn sẽ là thay đổi phạm vi cần quyết định mới.
 
 ## 11. Open Questions
+
+Không có câu hỏi mở chặn việc duyệt lại V26-106 (2026-12-09 — giả định ở §12 Session 2026-12-09 (V26-106)). **Điểm chủ
+dự án cần xác nhận khi duyệt lại:** (1) **riêng tư** — mọi HV cùng workspace đang ở trong thành phố (giao diện: khi ở gần;
+hệ thống không kiểm tra khoảng cách) thấy ảnh bìa, ảnh đại diện và tên tới 3 lớp đang học của HV kia, kể cả khi không học
+chung lớp — trước V26-106 chỉ bạn cùng lớp thấy ảnh (011 AC-14.2) và S12 không bao giờ lộ tên lớp không chung (011
+AC-8.3); (2) "Trò chuyện" trong hộp **vẫn gửi lời mời và chờ "Đồng ý"** (giữ an toàn của REQ-6) thay vì mở ngay đoạn chat
+như lời của chủ dự án («khi click vào thì mở đoạn chat cá nhân giữa 2 người») — chỉ mở ngay khi hai người đang trò chuyện
+riêng với nhau; (3) chạm một HV **còn ở xa** vẫn mở thẻ người chơi của AC-3.1 (không đi, không hộp "Hồ sơ") — lời giao
+cho phần mã ghi "ở xa thì đi như trước", nhưng trước V26-106 chạm một HV ở bất kỳ khoảng cách nào đều mở thẻ người chơi,
+không bao giờ cho nhân vật đi (AC-3.1), nên spec giữ thẻ người chơi (AC-16.2); (4) nút "Hồ sơ" trong danh sách "Người
+chơi online" và trên thẻ người chơi **chỉ hiện khi HV kia ở gần** (AC-16.7); (5) "Chưa có lớp đang học" đứng một mình,
+không ghép sau "Đang học:"; (6) số REQ-14, REQ-15 để trống; (7) **"Chặn" trong hộp đóng hộp**, "Bỏ chặn" giữ hộp mở
+(AC-16.6) — theo phần mã đã xong.
 
 Không có câu hỏi mở chặn việc duyệt lại V26-104 (2026-12-09). **Điểm người duyệt cần xác nhận:** (1) bong bóng lời nói
 giữ viền sáng mảnh như mã hiện tại (không đổi sang viền tối) — nếu muốn mọi phần tử giọt nước có viền tối thì bong bóng
@@ -1104,3 +1222,29 @@ nổi là `1px rgb(23, 32, 48)` (tối, giống hệt nút "Phóng to" của 019
 - Q: Bong bóng lời nói trên đầu nhân vật cũng viền tối? → A: Không — giữ **viền sáng mảnh** như mã hiện tại (`.city-layer .city-bubble { border-color: var(--glass-rim) }`, QA đo `rgba(255, 255, 255, 0.75)` và đã đạt); bong bóng không phải nút nên không thuộc quy tắc viền ≥ 3:1 của AC-12.2; vẫn có vệt sáng, cùng nền, độ đục, không nhòe (source: assumption — product-analyst, V26-104 — giữ mã, tránh mở lại việc cài đặt; chủ dự án phải xác nhận khi duyệt lại)
 - Q: Có đổi spec 019? → A: Không trong lần này (chỉ 020) — nhưng 019 AC-16.1 và 019 §7 "Kiểu giọt nước trong suốt" vẫn ghi "viền sáng mảnh" cho bốn nút bản đồ, cùng mâu thuẫn với mã; cần sửa ở lần thay đổi spec 019 tới (§11) (source: assumption — product-analyst, V26-104)
 - Q: Không đánh số lại? → A: Không — AC-12.5 sửa tại chỗ (ghi "sửa 2026-12-09, V26-104"); không AC nào thêm hay bỏ (source: assumption — product-analyst, V26-104)
+
+### Session 2026-12-09 (V26-106)
+
+Yêu cầu của chủ dự án (canh, 2026-12-09, nguyên văn — decisions.md V26-106): «Hiện tại có kênh chat thế giới. Thì tôi muốn
+có thêm 1 tính năng nữa: Khi di chuyển trong thành phố lại gần một [người] đó click popup thông tin cá nhân của họ ở trang
+setting cá nhân. Như tên, đang học lớp nào, avt của họ ... nói chung là như hiện trang profile của họ trên một popup có style
+giống với daily Mission, và có một button chat, khi click vào thì mở đoạn chat cá nhân giữa 2 người.» và «Code trước luôn k
+cần duyệt spec». Phiên không hỏi lại (headless, orchestrator → product-analyst); mã được viết song song theo lời giao của
+orchestrator, spec ghi lại; chi tiết là giả định, chủ dự án xác nhận khi duyệt lại. Thêm US-8, REQ-16 (AC-16.1 – AC-16.9),
+NFR-11; sửa AC-3.1, AC-10.1, NFR-6, NFR-8; §1, §3, §7 – §11 cập nhật. Không bỏ AC, không đánh số lại.
+
+- Q: Mở hộp khi nào? → A: Khi HV chạm / nhấp nhân vật hay tên lơ lửng của một HV khác đang **ở gần** (≤ 3 mét bản đồ — cùng định nghĩa "ở gần" của lời mời, §7) → hộp "Hồ sơ" thay cho thẻ người chơi, nhân vật không đi (AC-16.1) (source: user canh 2026-12-09 «lại gần một [người] đó click popup thông tin cá nhân»; ngưỡng 3 mét: assumption — product-analyst, theo lời giao của orchestrator)
+- Q: Chạm một HV còn ở xa? → A: Như trước V26-106 — thẻ người chơi của AC-3.1 (Họ tên, "Đi tới", "Chặn", "Đóng"), nhân vật không đổi đích (AC-16.2). Lời giao cho phần mã ghi "ở xa thì chạm làm nhân vật đi như trước", nhưng hành vi đã duyệt là thẻ người chơi ở mọi khoảng cách (AC-3.1; mã hiện tại cũng mở thẻ người chơi), nên spec giữ thẻ người chơi; nếu chủ dự án muốn chạm ở xa thì đi, AC-3.1 và AC-16.2 phải sửa (§11) (source: assumption — product-analyst, V26-106)
+- Q: Hộp hiện gì? → A: Phần đầu trang cá nhân S10 của HV kia theo 011, thu gọn: ảnh bìa (hoặc mặc định), ảnh đại diện (hoặc mặc định có chữ viết tắt), Họ tên, "Đang học: {tên lớp}" theo đúng quy tắc của 011 AC-15.3 (lớp Đang học, tối đa 3 tên rồi "+{k} lớp"), hoặc "Chưa có lớp đang học" đứng một mình (AC-16.3) (source: user canh «Như tên, đang học lớp nào, avt của họ … như hiện trang profile của họ»; cách dựng dòng lớp: assumption — product-analyst, theo lời giao của orchestrator)
+- Q: Có hiện gì khác (email, điện thoại, điểm, tiến độ, xu, trang bị, nhiệm vụ)? → A: Không — và không gửi tới thiết bị; không có lối sang S10 / S12 (AC-16.4) (source: assumption — product-analyst, V26-106: 011 AC-14.1, AC-8.3, Tự học riêng tư)
+- Q: Nút chat làm gì — mở ngay đoạn chat hay mời? → A: **Vẫn mời và chờ "Đồng ý"** như nút "Trò chuyện" hiện có (AC-6.2 – AC-6.8: bận, chặn, 30 giây, một cuộc một lúc); khi hai người đang trò chuyện riêng với nhau thì nút mở ngay thẻ "Trò chuyện với {Tên}" (AC-16.5) (source: user canh «có một button chat, khi click vào thì mở đoạn chat cá nhân giữa 2 người»; giữ lời mời — đồng ý: assumption — product-analyst, theo lời giao của orchestrator: quy tắc an toàn cho học sinh của REQ-6, chủ dự án có thể bỏ khi duyệt lại)
+- Q: Chặn trong hộp? → A: "Chặn" như AC-8.3 (có xác nhận; "Hủy" giữ hộp) — chặn xong thì **hộp đóng** kèm "Đã chặn {Tên}."; "Bỏ chặn" như AC-8.8 khi đã chặn — hộp vẫn mở với "Chặn" và "Trò chuyện" (AC-16.6) (source: assumption — product-analyst; sửa cùng ngày theo phần mã đã xong, orchestrator: trước đó "hộp vẫn mở với nút kia" cho cả hai)
+- Q: Đóng hộp, nhiều hộp, người kia rời đi, bàn phím? → A: "Đóng", Esc, chạm ra ngoài (chỉ đóng hộp); một hộp một lúc, hộp mới thay hộp cũ, không cùng lúc với thẻ người chơi; người kia rời thành phố → hộp đóng + "{Tên} đã rời thành phố." (như AC-3.5); bàn phím: nút "Hồ sơ" trên dòng của người kia trong "Người chơi online" và trên thẻ người chơi — chỉ khi người kia ở gần, thay chỗ "Đi tới" (AC-16.7; trước khi sửa theo phần mã: AC-16.6) (source: assumption — product-analyst, theo lời giao của orchestrator; "chỉ khi ở gần" cho nút "Hồ sơ": assumption — product-analyst, giữ đúng lời chủ dự án «lại gần … click»)
+- Q: Hai người đi xa nhau khi hộp đang mở? → A: Hộp vẫn mở; nhãn "Ở gần" mất, nút "Trò chuyện" tắt trong ≤ 1 giây như trên thẻ người chơi, không có "Đi tới" trong hộp (AC-16.5, §8) (source: assumption — product-analyst, V26-106: không tự đóng thứ HV đang đọc)
+- Q: Kiểu hộp? → A: Kiểu bảng "Nhiệm vụ hằng ngày" của 023 (023 AC-7.1): khung tối bo tròn, nền pha sẵn ≈ 70 % (65 – 75 %), không làm nhòe bản đồ, chữ trắng, ≥ 95 % khi giảm độ trong suốt / tăng tương phản / tương phản cao (023 dùng ≈ 97 %); vai trò hộp thoại, tiêu điểm vào hộp và trả về chỗ cũ, nút ≥ 44 px, tương phản như AC-12.2; theo phần mã đã xong: góc 24 px, ≈ 97 % khi giảm độ trong suốt, rộng hơn 430 px đứng gần mép phải dưới thanh trên, ≤ 430 px là tấm ở mép dưới (AC-16.7) (source: user canh «popup có style giống với daily Mission»; con số: assumption — product-analyst, theo 023 và lời giao của orchestrator)
+- Q: Hệ thống trả hồ sơ cho ai? → A: Chỉ khi người hỏi là HV đang ở trong thành phố và người được hỏi là HV khác đang ở trong cùng thành phố của workspace đó; mọi trường hợp khác (workspace khác, đã rời, GV, không tồn tại, bị khóa / xóa) → cùng một "không tìm thấy" như A05; hệ thống **không** kiểm tra khoảng cách (AC-16.8, §7) (source: assumption — product-analyst, theo lời giao của orchestrator)
+- Q: Riêng tư — trước đây chỉ bạn cùng lớp thấy ảnh hồ sơ (011 AC-14.2) và S12 không lộ tên lớp không chung (011 AC-8.3)? → A: Ngoại lệ do chủ dự án yêu cầu, giống việc thành phố cho mọi HV cùng workspace thấy nhân vật và Họ tên (V26-46): HV cùng workspace đang cùng ở trong thành phố được cung cấp ảnh bìa, ảnh đại diện và dòng lớp Đang học của HV kia. Spec 011 sửa cùng lần này (AC-14.2 thêm nhóm này, AC-8.3 ghi rõ chỉ cho S12, AC-18.1 thêm thành phố — việc tồn đọng từ V26-46); `docs/steering/product.md` (hàng 020, đoạn Tự học riêng tư, đoạn thành phố) cập nhật (source: user canh «như hiện trang profile của họ trên một popup»; phạm vi và câu chữ: assumption — product-analyst, V26-106)
+- Q: Tải chậm / lỗi? → A: Họ tên và các nút hiện ngay, ảnh và dòng lớp chờ với "Đang tải hồ sơ…" (AC-16.3, NFR-11: ≤ 200 ms / ≤ 1 giây); lỗi → "Không tải được hồ sơ." ở chỗ dòng lớp kèm nút "Thử lại", ảnh ở kiểu mặc định như lúc chờ, các nút vẫn dùng được (AC-16.9; sửa cùng ngày theo phần mã đã xong — trước đó không có "Thử lại") (source: assumption — product-analyst, V26-106; câu chữ theo hằng số câu chữ của phần mã đang viết)
+- Q: Số REQ? → A: REQ-16 — số orchestrator đã giao cho phần mã; REQ-14, REQ-15 để trống (không dùng, không phải bị bỏ). Không đánh số lại; AC-3.1, AC-10.1, NFR-6, NFR-8 sửa tại chỗ (ghi "sửa 2026-12-09, V26-106") (source: assumption — product-analyst, V26-106)
+- Q: Phần mã đã xong khác bản spec đầu ở đâu? → A: Spec viết theo phần mã (orchestrator, 2026-12-09): ở xa → thẻ người chơi, không đi (AC-16.2); người hỏi cũng phải đang ở thành phố, hỏi hồ sơ của chính mình hay mã không hợp lệ → cùng "không tìm thấy" (AC-16.8); nhãn "Ở gần" / "Đang bận", "Chưa có lớp đang học" đứng một mình (AC-16.3); "Chặn" đóng hộp, "Bỏ chặn" giữ hộp, người kia rời đi → hộp đóng kèm thông báo (AC-16.6); nút "Hồ sơ" trên dòng / thẻ của người ở gần, vị trí hộp, góc 24 px, 97 % (AC-16.7); ảnh của 011, không nhân vật 3D, quyền xem ảnh theo thành phố (AC-16.3, 011 AC-14.2); "Thử lại" (AC-16.9). Giữ số AC-16.1 – AC-16.8 cho các ca kiểm thử TC-118 – TC-125 đã viết; AC-16.9 chưa có ca kiểm thử (source: orchestrator — phần mã đã xong, 2026-12-09)
+- Q: Điểm (2) ở §11 của V26-104 (019 AC-16.1 ghi "viền sáng mảnh")? → A: Đã xong ở V26-105 (019 AC-16.1 / §7 nay ghi viền tối mảnh + vệt sáng) — không còn việc tồn đọng (source: assumption — product-analyst, đọc spec 019 V26-105)

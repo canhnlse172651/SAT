@@ -2,13 +2,13 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ thành phố 3D và sảnh chờ
-status: implementing
+status: clarified
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
 updated: 2026-12-09
-approved_by: canh
-approved_at: 2026-12-09
-reopened_reason: V26-105: REQ-17 mới — mở S26 từ Đến Cửa hàng của 011 và tự đi tới cửa Cửa hàng; AC-16.1 viền tối (theo V26-104)
+approved_by:
+approved_at:
+reopened_reason: V26-107: REQ-19 mới — đồi núi xa, sông uốn lượn xuống trang trại và bản làng hai bờ ở ngoại ô phía đông
 ---
 
 # Entertainment City Map and Game Lobbies (Giải trí — bản đồ thành phố 3D và sảnh chờ)
@@ -32,6 +32,19 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Thay đổi 2026-12-09 (V26-107, yêu cầu của chủ dự án, nguyên văn ở §12 Session 2026-12-09 (V26-107); mã đi trước, spec
+> ghi lại, chủ dự án duyệt sau):** phần đất còn trống của **ngoại ô phía đông** có thêm phong cảnh: (1) **đồi núi ở phía
+> xa** — ít nhất 2 lớp đồi núi phía sau bìa rừng ngoài cùng, ở phía xa của vùng, chỉ là phông nền (AC-19.1); (2) **một con
+> sông uốn lượn** bắt nguồn từ chân đồi núi, chảy qua bìa rừng và rừng quanh vùng xuống ngoại ô phía đông, tới tận khu
+> trang trại bò sữa (#19) — nước không đi được (AC-19.2), chỗ sông cắt một con đường hay lối đi có **cầu đi được**, không
+> con đường nào bị cắt đứt, mọi cửa vẫn tới được (AC-19.3); (3) **một bản làng nhỏ** 8 – 14 ngôi nhà gỗ nhỏ kiểu nhà của
+> trang trại dọc hai bờ sông, có hàng rào và cây — vật cản, chỉ là cảnh: không tên lơ lửng, không mục trong danh sách
+> tương đương hay "Chỉ đường", chạm vào như chạm nhà trang trí (AC-19.4). Mọi công trình, cửa, con đường, dải rừng, bìa
+> rừng, góc nhìn ban đầu và mức phóng to không đổi (AC-19.5); dựng bằng hình khối, không mô hình ngoài, không nhấp nháy,
+> chuyển động trang trí (nước chảy…) dừng khi giảm chuyển động, ngân sách hiệu năng V26-99 giữ nguyên (AC-19.6). **Thêm:**
+> US-11, REQ-19 (AC-19.1 – AC-19.6). **Sửa (giữ số):** AC-4.1 (trước: "không có sông, suối"). Không bỏ AC, không đánh số
+> lại. §1, §4, §7 – §12 cập nhật; §12 Session 2026-12-09 (V26-107).
 
 > **Thay đổi 2026-12-09 (V26-105, yêu cầu của chủ sản phẩm, nguyên văn ở §12 Session 2026-12-09):** biểu tượng giỏ hàng
 > trên thanh đầu trang của HV bị bỏ (017 AC-17.1), và **"Đến Cửa hàng" trong hộp "Nhân vật của tôi" của 011** (011
@@ -372,6 +385,16 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     "Quay lại" → S10 với hộp "Nhân vật của tôi" đang mở. Với giảm chuyển động: nhân vật hiện ngay trước cửa. Chạm một
     điểm khác lúc nhân vật đang đi → nhân vật đi tới điểm đó, không quay lại "Cửa hàng". Mở S26 bằng mục "Giải trí" →
     nhân vật đứng giữa quảng trường, không tự đi.
+- US-11 (P3): Là HV, tôi muốn vùng ngoại ô phía đông có đồi núi xa xa, một con sông uốn lượn chảy về trang trại và một
+  bản làng nhỏ hai bên bờ, để thành phố rộng và sống động như một vùng quê thật khi tôi dạo tới đó (V26-107).
+  - Why this priority: yêu cầu trực tiếp của chủ dự án (V26-107) nhưng chỉ là cảnh quan — không có hành động, không đổi
+    cách dùng bản đồ.
+  - Independent test: chọn "Trang trại bò sữa" trong "Chỉ đường" → nhân vật đi theo "Đường vào trang trại" tới cửa kho như
+    trước (≤ 20 giây); kéo bản đồ lên mép phía xa của ngoại ô phía đông → sau rừng thấy ít nhất 2 lớp đồi núi, lớp xa nhạt
+    hơn; một con sông từ chân núi chảy qua rừng, uốn lượn xuống tới sát trang trại; hai bên bờ 8 – 14 nhà gỗ nhỏ có hàng
+    rào và cây; chạm mặt nước hay một nhà → nhân vật đi tới điểm đi được gần nhất, không tên, không mở gì; chỗ sông cắt
+    một lối đi có cầu, nhân vật đi qua cầu; danh sách tương đương và "Chỉ đường" không có mục mới; góc nhìn ban đầu và mức
+    nhỏ nhất như trước; giảm chuyển động → nước đứng yên.
 
 ## 5. Functional Requirements
 
@@ -404,9 +427,9 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-4: City map — Bản đồ thành phố (S26)
 
-<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố · Sửa 2026-11-05 (V26-47): AC-4.1 công viên trung tâm, nhà nhiều kiểu, Khu trò chơi; AC-4.2 công trình trong Khu trò chơi, Cửa hàng ngoài lô; thêm AC-4.6 tên lơ lửng không chồng nhau · Sửa 2026-11-05 (V26-48): AC-4.1 bãi cỏ quanh thị trấn và bìa rừng bao quanh bản đồ; AC-4.3 góc nhìn ban đầu = nhân vật ở giữa, mức phóng to 50 %, không phải mức nhỏ nhất · Sửa 2026-12-03 (V26-95): AC-4.1 công trình điểm nhấn, tiện ích công cộng, ba vùng ngoại ô, đồ vật trên phố (V26-69 – V26-71, V26-70, V26-76 – V26-83, V26-88); AC-4.2 vị trí #7 – #19 và hướng mặt tiền (V26-81, V26-87); thêm AC-4.7 màn hình đang tải (V26-93), AC-4.8 công trình cảnh quan (V26-69, V26-70), AC-4.9 biển hiệu Khu trò chơi (V26-72, V26-75), AC-4.10 đồ vật trên phố (V26-76 – V26-80, V26-82, V26-88) · Sửa 2026-12-04: AC-4.7 màn hình lỗi 3D thay bản 2D (V26-96), đóng ở khung hình đầu tiên (sửa lỗi QA TC-099); AC-4.9 bỏ "hiển thị nằm ngang" (V26-97 Q2); thêm AC-4.11 tên lơ lửng bị ẩn (sửa lỗi QA TC-058) · Sửa 2026-12-05 (V26-99): AC-4.7 giữ màn hình đang tải trong lúc thử tải lại phần 3D, không còn bản đồ "đứng yên" vì máy chậm; thêm AC-4.12 bản đồ được giữ suốt lần dạo Giải trí -->
+<!-- Story: US-1, US-6 · Priority: P1 · Screens: S26 · Sửa 2026-11-05 (V26-45): AC-4.1 – AC-4.3 từ làng sang phố · Sửa 2026-11-05 (V26-47): AC-4.1 công viên trung tâm, nhà nhiều kiểu, Khu trò chơi; AC-4.2 công trình trong Khu trò chơi, Cửa hàng ngoài lô; thêm AC-4.6 tên lơ lửng không chồng nhau · Sửa 2026-11-05 (V26-48): AC-4.1 bãi cỏ quanh thị trấn và bìa rừng bao quanh bản đồ; AC-4.3 góc nhìn ban đầu = nhân vật ở giữa, mức phóng to 50 %, không phải mức nhỏ nhất · Sửa 2026-12-03 (V26-95): AC-4.1 công trình điểm nhấn, tiện ích công cộng, ba vùng ngoại ô, đồ vật trên phố (V26-69 – V26-71, V26-70, V26-76 – V26-83, V26-88); AC-4.2 vị trí #7 – #19 và hướng mặt tiền (V26-81, V26-87); thêm AC-4.7 màn hình đang tải (V26-93), AC-4.8 công trình cảnh quan (V26-69, V26-70), AC-4.9 biển hiệu Khu trò chơi (V26-72, V26-75), AC-4.10 đồ vật trên phố (V26-76 – V26-80, V26-82, V26-88) · Sửa 2026-12-04: AC-4.7 màn hình lỗi 3D thay bản 2D (V26-96), đóng ở khung hình đầu tiên (sửa lỗi QA TC-099); AC-4.9 bỏ "hiển thị nằm ngang" (V26-97 Q2); thêm AC-4.11 tên lơ lửng bị ẩn (sửa lỗi QA TC-058) · Sửa 2026-12-05 (V26-99): AC-4.7 giữ màn hình đang tải trong lúc thử tải lại phần 3D, không còn bản đồ "đứng yên" vì máy chậm; thêm AC-4.12 bản đồ được giữ suốt lần dạo Giải trí · Sửa 2026-12-09 (V26-107): AC-4.1 ngoại trừ đồi núi, sông và bản làng của REQ-19 -->
 
-- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường; ở giữa thị trấn một công viên trung tâm rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, có quảng trường với đài phun nước ở chính giữa, lối đi lát đá, bãi cỏ, cây, bồn hoa, hồ có cầu gỗ và chòi nghỉ mát; lô Khu trò chơi có cổng vòm mang biển hiệu (§7); các công trình điểm nhấn, mỗi công trình trên khu đất riêng của nó (§7); các tiện ích công cộng thay một số ô nhà (§7); nhà trang trí thuộc ít nhất 8 kiểu khác nhau trải khắp thị trấn; đèn đường, biển báo, đèn giao thông, ghế băng và hàng rào cây theo "Đồ vật trên phố" (§7); bãi cỏ có cây quanh thị trấn; ba vùng ngoại ô ở phía nam, phía tây và phía đông, mỗi vùng ở sau một dải rừng chỉ có một con đường xuyên qua (§7 "Ngoại ô"); và một dải bìa rừng bao quanh toàn bộ bản đồ ở cả bốn phía (§7) — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và không có sông, suối hay đảo cỏ nổi, rừng cây chỉ có ở dải bìa rừng và ở ba dải rừng ngăn các vùng ngoại ô.
+- AC-4.1: WHILE S26 đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị toàn cửa sổ một bản đồ 3D hình thị trấn theo phong cách đường phố, nhìn chéo từ trên xuống, gồm mọi thành phần tối thiểu của "Bản đồ thành phố" (§7) — lưới đường phố lát đá có vỉa hè và vạch qua đường; ở giữa thị trấn một công viên trung tâm rộng bằng 4 ô phố (2 × 2), không có con phố nào cắt qua, có quảng trường với đài phun nước ở chính giữa, lối đi lát đá, bãi cỏ, cây, bồn hoa, hồ có cầu gỗ và chòi nghỉ mát; lô Khu trò chơi có cổng vòm mang biển hiệu (§7); các công trình điểm nhấn, mỗi công trình trên khu đất riêng của nó (§7); các tiện ích công cộng thay một số ô nhà (§7); nhà trang trí thuộc ít nhất 8 kiểu khác nhau trải khắp thị trấn; đèn đường, biển báo, đèn giao thông, ghế băng và hàng rào cây theo "Đồ vật trên phố" (§7); bãi cỏ có cây quanh thị trấn; ba vùng ngoại ô ở phía nam, phía tây và phía đông, mỗi vùng ở sau một dải rừng chỉ có một con đường xuyên qua (§7 "Ngoại ô"); và một dải bìa rừng bao quanh toàn bộ bản đồ ở cả bốn phía (§7) — cùng các công trình của bảng "Công trình trên bản đồ" (§7), và — ngoài đồi núi, con sông và bản làng của REQ-19 ở ngoại ô phía đông — không có sông, suối hay đảo cỏ nổi, rừng cây chỉ có ở dải bìa rừng và ở ba dải rừng ngăn các vùng ngoại ô (sửa 2026-12-09, V26-107: trước đó không có con sông nào).
 - AC-4.2: THE SYSTEM SHALL hiển thị mỗi công trình của bảng "Công trình trên bản đồ" (§7) đúng một lần, là một tòa nhà ở cùng một vị trí trên bản đồ cho mọi HV và mọi workspace — các công trình trò chơi và "Sắp ra mắt" (#1, #2, #4 – #6) đứng chung trong lô Khu trò chơi (§7) với cửa ra vào quay ra sân của lô hoặc ra phố, công trình "Cửa hàng" (#3) là một cửa hiệu bên ngoài lô đó với cửa ra vào quay ra phố, các công trình #7 – #19 ở đúng chỗ ghi ở cột "Vị trí" của bảng đó — với tên của công trình lơ lửng ngay phía trên nó, và mọi công trình điểm nhấn (§7) quay mặt tiền và sân trước về phía nam, về phía người xem, trừ "Nhà hàng" (#8) quay mặt tiền và sân trước về phía đông, về phía công viên trung tâm.
 - AC-4.3: WHEN S26 mở THE SYSTEM SHALL hiển thị bản đồ ở góc nhìn ban đầu (§7) mà không cần kéo hay phóng to — nhân vật của HV (REQ-12) ở giữa cửa sổ trong giới hạn của AC-5.1, ở mức phóng to 50 % (§7), tức đúng giữa mức nhỏ nhất và mức lớn nhất của AC-5.2.
 - AC-4.4: WHILE HV có một lượt AI là triệu phú đang diễn ra (018) THE SYSTEM SHALL hiển thị nhãn "Đang chơi dở" cạnh tên lơ lửng của công trình "AI là triệu phú" trên S26.
@@ -578,6 +601,17 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - AC-18.3: WHEN HV chọn "Quay lại" trên S26 đã mở theo AC-17.1 — trước, trong hay sau khi nhân vật đi tới "Cửa hàng", trên màn hình lỗi 3D, hay sau khi HV đã vào S24 bằng công trình "Cửa hàng" rồi quay lại S26 — THE SYSTEM SHALL đưa HV về S10 với hộp "Nhân vật của tôi" đang mở và nhân vật đã lưu của HV là nhân vật đang chọn (như 011 AC-16.19).
 - AC-18.4: IF S26 được mở bằng bất kỳ lối nào khác "Đến Cửa hàng" của 011 (mục "Giải trí", thẻ "Trò chơi" của S13, đường dẫn trực tiếp, quay lại từ S24, S27 hay màn hình khác của lần dạo Giải trí) hoặc trang S26 được tải lại THEN THE SYSTEM SHALL không tự cho nhân vật đi tới "Cửa hàng" và đặt nhân vật theo AC-12.2.
 
+### REQ-19: Hills, river and village in the outskirts — Đồi núi, sông và bản làng ở ngoại ô (S26)
+
+<!-- Story: US-11 · Priority: P3 · Screens: S26 · Thêm 2026-12-09 (V26-107) — theo chủ dự án: «phía xa xa là có các đồi núi, và có con sông chạy dọc uốn lượn xuống theo cánh rừng và chảy xuống tận nông trại dưới này, và có các ngôi nhà nhỏ như bản làng giống ở nông trại dọc 2 bờ sông» (§12) -->
+
+- AC-19.1: THE SYSTEM SHALL vẽ phía sau bìa rừng ngoài cùng, ở phía xa của ngoại ô phía đông (phía bắc hay phía đông của vùng đó — ít nhất phía con sông bắt nguồn), một dãy đồi núi ít nhất 2 lớp — lớp xa hơn cao hơn và nhạt màu hơn như chìm trong sương —, nhìn thấy được khi HV kéo bản đồ tới mép của ngoại ô phía đông ở phía đó, chỉ làm phông nền: không thuộc mặt đi được, không chọn được, không có tên lơ lửng, và không làm đổi mép bìa rừng, giới hạn kéo bản đồ (AC-5.1) hay các mức phóng to (AC-5.2, §7).
+- AC-19.2: THE SYSTEM SHALL vẽ đúng một con sông uốn lượn — đổi hướng ít nhất 2 lần — bắt đầu từ chân dãy đồi núi của AC-19.1, chảy qua bìa rừng ngoài cùng và rừng quanh ngoại ô phía đông xuống ngoại ô phía đông và tới sát khu trang trại bò sữa (#19 — sân trại hay ruộng lúa của nó, §7 "Ngoại ô"), nhìn thấy liền một dải trừ chỗ bị cầu hay tán cây che, trong đó mặt nước sông không thuộc mặt đi được (AC-12.4) và một lần chạm / nhấp vào nước sông làm như AC-12.5 (nhân vật đi tới điểm đi được gần nhất).
+- AC-19.3: THE SYSTEM SHALL đặt một cây cầu đi được ở mỗi chỗ con sông của AC-19.2 cắt một con đường hay lối đi đi được (kể cả "Đường vào trang trại" và lối trong trang trại nếu sông cắt qua), để không con đường hay lối đi nào bị sông cắt đứt, nhân vật chỉ qua sông bằng các cây cầu đó (AC-12.4), và điểm trước cửa của mọi công trình #1 – #19 vẫn tới được từ điểm xuất phát trong giới hạn thời gian của AC-12.7.
+- AC-19.4: THE SYSTEM SHALL vẽ dọc hai bờ đoạn sông nằm trong ngoại ô phía đông một bản làng nhỏ gồm 8 – 14 ngôi nhà nhỏ cùng kiểu nhà gỗ nhỏ của trang trại bò sữa (§7 "Ngoại ô"), mỗi bờ ít nhất 3 nhà, có hàng rào và cây quanh nhà — nhà, hàng rào và cây là vật cản (AC-12.4) và chỉ là cảnh: không có tên lơ lửng, không có mục trong danh sách tương đương (AC-11.1) hay dòng trong menu "Chỉ đường" (REQ-14), không được làm nổi bật, và một lần chạm / nhấp vào chúng làm như chạm nhà trang trí (AC-12.5), không mở gì.
+- AC-19.5: THE SYSTEM SHALL giữ nguyên khi có đồi núi, sông và bản làng: mọi công trình #1 – #19 (vị trí, cửa, điểm trước cửa, tên lơ lửng, hành động), mọi con đường và lối đi, ba dải rừng ngăn, bìa rừng ngoài cùng và mép bìa rừng, điểm xuất phát, góc nhìn ban đầu (AC-4.3), các mức phóng to (§7), giới hạn kéo bản đồ (AC-5.1), danh sách tương đương và menu "Chỉ đường" — sông và bản làng chỉ dùng phần đất còn trống của ngoại ô phía đông và rừng quanh nó, không lấn lên sân trại, nhà kho, chuồng bò, nhà gỗ, ruộng lúa, cối xay gió hay cổng trại của #19.
+- AC-19.6: THE SYSTEM SHALL dựng đồi núi, sông và bản làng bằng hình khối như phần còn lại của bản đồ (không tải mô hình 3D hay ảnh từ ngoài — NFR-1), không có ánh sáng nhấp nháy, dừng mọi chuyển động trang trí của chúng (nước chảy, khói bếp, bánh xe nước…) khi thiết bị yêu cầu giảm chuyển động như AC-11.5, chỉ hạ chất lượng hình của chúng khi máy chậm như AC-11.6, và giữ nguyên ngân sách hiệu năng của NFR-1, NFR-2, NFR-8, NFR-9 và NFR-11 (V26-99) trên bản đồ có chúng.
+
 ## 6. Non-Functional Requirements
 
 - NFR-1: Performance: trên thiết bị hiển thị được hình 3D, màn hình đang tải "Đang tải Giải trí…" (AC-4.7) hiển thị ngay ở lần vẽ đầu tiên của S26 (0 khung hình trống hay nhấp nháy trước nó) và lần mở S26 đầu tiên của một lần dạo Giải trí cho bản đồ 3D sẵn sàng (khung hình đầu tiên đã vẽ, thanh trên và danh sách tương đương đã hiện) ≤ 3 giây trên hồ sơ điện thoại tầm trung (4G nhanh), ≤ 5 giây trên hồ sơ điện thoại yếu (4G chậm) và ≤ 1,5 giây trên máy tính (kế hoạch V26-99 §1), đo bằng `node .sdd/scripts/sdd.mjs run perf`; lần mở S26 sau trên cùng trình duyệt không chậm hơn lần mở đầu tiên; trên thiết bị không hiển thị được hình 3D, thanh trên và màn hình lỗi 3D (AC-11.7) hiển thị đầy đủ p95 ≤ 2 giây, không có màn hình đang tải đó (V26-96); lần mở S26 đầu tiên tải thêm ≤ 2 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10; bản đồ không dùng tệp mô hình 3D tải từ bên ngoài (0 tệp).
@@ -655,9 +689,11 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     "Đồ vật trên phố" (mục dưới);
   - (V26-48) bãi cỏ có cây rải rác bao quanh thị trấn và **bìa rừng** bao quanh toàn bộ bản đồ (mục "Thị trấn, bãi cỏ
     quanh thị trấn và bìa rừng" dưới);
-  - (022 V26-57, 024 V26-67, V26-70) **ba vùng ngoại ô** sau ba dải rừng (mục "Ngoại ô" dưới).
+  - (022 V26-57, 024 V26-67, V26-70) **ba vùng ngoại ô** sau ba dải rừng (mục "Ngoại ô" dưới);
+  - (V26-107) **đồi núi phía xa, một con sông và một bản làng nhỏ** ở ngoại ô phía đông (REQ-19; mục "Đồi núi, sông và
+    bản làng" dưới).
 
-  Không có sông, suối hay đảo cỏ nổi; rừng cây chỉ có ở dải bìa rừng và ở ba dải rừng ngăn các vùng ngoại ô (V26-48;
+  Ngoài con sông của ngoại ô phía đông (V26-107) không có sông, suối hay đảo cỏ nổi; rừng cây chỉ có ở dải bìa rừng và ở ba dải rừng ngăn các vùng ngoại ô (V26-48;
   V26-95). Ảnh tham khảo của người dùng (2026-11-05: quảng trường thị trấn
   isometric — đường lát đá hình chữ thập, đài phun nước, nhà kiểu châu Âu mái ngói đỏ có ống khói, mái hiên, cửa sổ, đèn
   đường, ghế băng, cây tròn, bồn hoa, hàng rào cây, hồ nhỏ, người đi bộ trên phố) chỉ để định hướng phong cách, không sao
@@ -696,7 +732,33 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     ruộng ngập nước giữa bờ đất, không đi được; hai bờ ruộng lớn cắt ngang đi được từ con đường; lúa non, lúa xanh tốt và
     lúa chín, cò, hai người nông dân đội nón lá, một bù nhìn) và một cối xay gió lớn màu trắng trên gò đất ở góc ruộng
     cạnh con đường, cánh quay chậm (đứng yên khi giảm chuyển động — AC-11.5); không có đồng cỏ chăn bò (bò ở trong chuồng).
-    Mọi thứ dựng bằng hình khối, không tải mô hình 3D từ ngoài (NFR-1).
+    Mọi thứ dựng bằng hình khối, không tải mô hình 3D từ ngoài (NFR-1). **Từ V26-107** phần đất còn trống của vùng (ngoài
+    trang trại) và rừng quanh nó có thêm đồi núi phía xa, một con sông và một bản làng nhỏ — mục "Đồi núi, sông và bản
+    làng" dưới.
+- **Đồi núi, sông và bản làng** (V26-107, REQ-19; theo chủ dự án: «phía xa xa là có các đồi núi, và có con sông chạy dọc
+  uốn lượn xuống theo cánh rừng và chảy xuống tận nông trại dưới này, và có các ngôi nhà nhỏ như bản làng giống ở nông
+  trại dọc 2 bờ sông») — cảnh quan của ngoại ô phía đông, giống nhau cho mọi HV và workspace, không có hành động:
+  - **đồi núi phía xa** — ít nhất 2 lớp đồi núi tròn kiểu hoạt hình phía sau bìa rừng ngoài cùng, ở phía xa của ngoại ô
+    phía đông (phía bắc hay phía đông của vùng — ít nhất phía con sông bắt nguồn); lớp gần xanh đậm, lớp xa cao hơn, nhạt
+    và ngả xanh xám như sương; chỉ là phông nền — ngoài mép bìa rừng nên không đi tới, không kéo bản đồ tới, không tính
+    vào "toàn bộ bản đồ" của mức nhỏ nhất (§7 "Mức phóng to"); ở mức nhỏ nhất có thể chỉ thấy một phần;
+  - **con sông** — một dòng sông hẹp (rộng khoảng 2 – 4 mét bản đồ — giả định, hình gợi ý) bắt đầu ở chân đồi núi (có thể
+    từ một thác nhỏ), chảy qua bìa rừng và rừng phía bắc / phía đông vùng, vào phần đất trống của ngoại ô phía đông, uốn
+    lượn (đổi hướng ít nhất 2 lần) xuống tới sát khu trang trại — sân trại hay ruộng lúa của #19 (nơi nó kết thúc hay chảy
+    tiếp vào rừng do thiết kế quyết định, miễn không lấn lên công trình nào của trang trại); bờ đất / đá, nước xanh; mặt
+    nước là vật cản (như hồ của công viên), chỉ qua bằng cầu;
+  - **cầu** — một cây cầu đi được (gỗ hay đá, kiểu nông thôn) ở mỗi chỗ sông cắt một con đường hay lối đi đi được; không
+    phải "Hồ và cầu gỗ" của menu "Chỉ đường" (cầu của công viên), không có tên, không có trong "Chỉ đường";
+  - **bản làng** — 8 – 14 nhà gỗ nhỏ cùng kiểu với 3 nhà gỗ nhỏ của trang trại (mái dốc, tường gỗ, cửa, cửa sổ), mỗi bờ ít
+    nhất 3 nhà, hàng rào gỗ thấp, cây, có thể có vườn rau, giếng hay bến nhỏ (hình gợi ý); mọi thứ là vật cản; phần đất giữa
+    các nhà thuộc ngoại ô phía đông thì đi được như phần còn lại của vùng; không tên lơ lửng, không mục trong danh sách
+    tương đương hay "Chỉ đường", không làm nổi bật khi di chuột qua; chạm vào = chạm nhà trang trí (AC-12.5);
+  - **chuyển động** — nước chảy chậm, khói bếp, bánh xe nước… (nếu có) là chuyển động trang trí: dừng khi giảm chuyển
+    động (AC-11.5), có thể vẽ thưa hơn khi máy chậm (AC-11.6); không có đèn hay ánh sáng nhấp nháy;
+  - **không đổi** — vị trí, cửa, điểm trước cửa và tên của mọi công trình (kể cả #19), "Đường vào trang trại", ba dải rừng
+    ngăn, bìa rừng ngoài cùng, mép bìa rừng, kích thước bản đồ, các mức phóng to, góc nhìn ban đầu, thời gian đi của AC-12.7
+    và biểu tượng 3D của dòng "Trang trại bò sữa" trong "Chỉ đường" (giả định: biểu tượng vẽ từ trang trại như trước, có thể
+    thấy một phần con sông).
 - **Mức phóng to và góc nhìn ban đầu** (V26-48, thay "góc nhìn ban đầu thấy mọi công trình" và "1× – 3×" của V26-44 /
   V26-45). **Tỷ lệ** = số điểm ảnh trên màn hình của 1 mét bản đồ đo theo phương ngang của màn hình.
   - **mức nhỏ nhất (0 %)** — tỷ lệ lớn nhất mà toàn bộ bản đồ cùng 2 mét bản đồ của bìa rừng ở mỗi phía nằm trọn trong
@@ -1130,6 +1192,17 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   được đặt ngay trước cửa (AC-17.5). Máy chậm → chỉ hạ chất lượng hình, nhân vật vẫn đi bộ (AC-11.6). Không có 3D →
   màn hình lỗi 3D, "Quay lại" về S10 với hộp đang mở (AC-18.2, AC-18.3). Tải lại trang S26 hay mở S26 bằng lối khác →
   không tự đi (AC-18.4). Không tải được nhân vật đã lưu → nhân vật mặc định vẫn đi tới cửa (AC-12.10).
+- **Đồi núi, sông và bản làng (V26-107):** chạm nước sông, bờ dốc, một nhà, hàng rào hay cây của bản làng → dấu đích ở
+  điểm đi được gần nhất, nhân vật đi tới đó (AC-12.5) — điểm gần nhất ở bờ bên kia sông thì nhân vật đi vòng qua cầu gần
+  nhất; chạm đồi núi phía sau bìa rừng → như chạm bìa rừng (AC-12.5: điểm đi được gần nhất, tức mép bìa rừng); chọn
+  "Trang trại bò sữa" trong "Chỉ đường" hay chạm nhà kho → đi tới cửa kho như trước, ≤ 20 giây (AC-4.8, AC-12.7), qua
+  cầu nếu lộ trình cắt sông; HV khác của 020 cũng đi qua cầu, không qua nước (lộ trình kiểm tra ở hệ thống dùng chung mặt
+  đi được). Kéo bản đồ tới mép phía xa của ngoại ô phía đông → thấy đồi núi phía sau rừng; không kéo được ra ngoài mép
+  bìa rừng (AC-5.1). Mức nhỏ nhất → toàn bộ bản đồ như trước, đồi núi có thể chỉ thấy một phần. Giảm chuyển động → nước,
+  khói đứng yên; máy chậm → chỉ hạ chất lượng hình (AC-11.6). Danh sách tương đương, menu "Chỉ đường", tên lơ lửng: không
+  có gì mới; nhà của bản làng không làm tên lơ lửng nào bị nâng (AC-4.6). "Đi tới" một HV khác (020) đang đứng bên kia
+  sông → điểm đi được gần người đó nhất, qua cầu. Mất ngữ cảnh 3D → bản đồ (kể cả sông, bản làng) dựng lại như mọi phần
+  khác (AC-11.10).
 
 ## 9. Out of Scope
 
@@ -1173,6 +1246,10 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   lại); lối tắt từ ngoài S26 tới các địa điểm khác của bản đồ (chỉ "Cửa hàng", chỉ từ hộp "Nhân vật của tôi"); biểu
   tượng giỏ hàng hay nút "Cửa hàng" ở bất kỳ đâu ngoài công trình "Cửa hàng" của bản đồ, bảng "Kết thúc lượt" của 017 và
   lối "Đến Cửa hàng" của 011.
+- (V26-107) Đi lên đồi núi hay ra ngoài bìa rừng; bơi, đi thuyền, câu cá hay bất kỳ hoạt động nào ở sông; vào nhà của bản
+  làng, tên hay màn hình cho bản làng, dòng "Chỉ đường" hay mục danh sách tương đương mới; nhiệm vụ hằng ngày (023) ở sông
+  hay bản làng; sông, đồi núi hay bản làng ở ngoại ô phía nam, phía tây hay trong thị trấn; người dân, động vật đi lại
+  trong bản làng; thay đổi trang trại bò sữa (#19) hay "Đường vào trang trại".
 
 ## 10. Assumptions & Dependencies
 
@@ -1357,8 +1434,23 @@ Phụ thuộc module:
   menu trên nền thử toàn trắng / toàn đen, menu có thanh cuộn hay không và cuộn được bằng vuốt / bánh xe / bàn phím ở
   cửa sổ thấp, và công trình nào đang được làm nổi bật khi đi tới "Khu trò chơi" (AC-14.3, AC-14.7, AC-14.9, AC-15.1,
   AC-16.5, NFR-10).
+- **V26-107 (đồi núi, sông, bản làng — REQ-19):** chỉ là cảnh quan của 019, mã đi trước spec (chủ dự án: «Code trước luôn
+  k cần duyệt spec»). **020:** mặt đi được dùng chung với việc kiểm tra vị trí / lộ trình ở hệ thống của 020 (NFR-5 của
+  020) — nước sông, nhà, hàng rào, cây mới là vật cản, cầu đi được, cho mọi HV như nhau; 020 không cần đổi spec. **022,
+  023, 024:** không đổi (không công trình, nhiệm vụ hay điểm đến mới; "Hồ và cầu gỗ" vẫn là cầu của công viên). **Hiệu
+  năng:** ngân sách V26-99 (NFR-1, NFR-2, NFR-8, NFR-9, NFR-11) đo lại bằng `node .sdd/scripts/sdd.mjs run perf` trên bản
+  đồ có sông và bản làng. **Kiểm thử (cho QA):** cách đọc vị trí của sông, cầu và nhà bản làng (ví dụ qua móc kiểm thử
+  `?qa=1` của bản đồ như các vùng ngoại ô khác), cách kiểm tra mọi điểm trước cửa vẫn tới được và thời gian đi tới #19.
+  Prototype `specs/screen-flow-design.html` chưa có S26 — không thêm vào prototype (như V26-47 / V26-105).
 
 ## 11. Open Questions
+
+Không có câu hỏi mở chặn việc duyệt lại V26-107 (2026-12-09 — giả định ở §12 Session 2026-12-09 (V26-107)). **Điểm chủ
+dự án cần xác nhận khi duyệt lại:** (1) đồi núi ở **phía xa** của ngoại ô phía đông (phía sau bìa rừng phía bắc hay phía
+đông của vùng), chỉ là phông nền, không đi lên được; (2) con sông **chỉ ở ngoại ô phía đông**, kết thúc sát trang trại
+(không chảy qua thị trấn); (3) bản làng 8 – 14 nhà, **chỉ là cảnh** — không tên, không "Chỉ đường", không vào được; (4) bản
+đồ không rộng thêm (bìa rừng, mức phóng to, góc nhìn ban đầu giữ nguyên) — sông và bản làng dùng phần đất trống của ngoại
+ô phía đông và rừng quanh nó.
 
 Không có câu hỏi mở chặn việc duyệt lại (2026-12-09, sau V26-105). **Điểm chủ sản phẩm cần xác nhận khi duyệt lại:** (1)
 tới cửa "Cửa hàng" sau "Đến Cửa hàng", nhân vật dừng và **không tự mở S24** — HV chạm công trình lần nữa (AC-17.4, giả định
@@ -1722,3 +1814,22 @@ của V26-104); §1, §4, §7 – §11 cập nhật. Không bỏ AC, không đá
 - Q: Lối mở S26 khác hay tải lại trang có tự đi không? → A: Không — chỉ lần mở bằng "Đến Cửa hàng"; mục "Giải trí", thẻ "Trò chơi", đường dẫn trực tiếp, quay lại từ S24 / S27 / màn hình khác của lần dạo Giải trí và tải lại trang đặt nhân vật theo AC-12.2 (AC-18.4) (source: assumption — product-analyst, V26-105: tránh tự đi lặp lại)
 - Q: Các lối vào S24 khác? → A: Không đổi — công trình "Cửa hàng" (AC-7.4, kể cả mục của nó trong danh sách tương đương), "Cửa hàng" trên bảng "Kết thúc lượt" (017 AC-6.5), đường dẫn trực tiếp (017 AC-17.3). AC-1.2 và AC-8.1 ("không có … nút giỏ hàng") vẫn đúng, không đổi (source: assumption — product-analyst, V26-105)
 - Q: Có sửa luôn "viền sáng mảnh" của bốn nút tròn mà V26-104 (020 §11) ghi cho lần đổi spec 019 kế tiếp? → A: Có — AC-16.1 và §7 "Kiểu giọt nước trong suốt" nay ghi viền tối mảnh + vệt sáng mảnh phía trong mép trên, như code và QA 019 đã chấp nhận; không đổi code (source: assumption — product-analyst, V26-105: theo decisions.md V26-104 «fix at 019's next spec change»)
+
+### Session 2026-12-09 (V26-107)
+
+Yêu cầu của chủ dự án (canh, 2026-12-09, nguyên văn — decisions.md V26-107): «Vẽ thêm map trên phần còn trống của ngoại ô:
+là mô phỏng phía xa xa là có các đồi núi, và có con sông chạy dọc uốn lượn xuống theo cánh rừng và chảy xuống tận nông trại
+dưới này, và có các ngôi nhà nhỏ như bản làng giống ở nông trại dọc 2 bờ sông.» và «Code trước luôn k cần duyệt spec». Phiên
+không hỏi lại (headless, orchestrator → product-analyst); mã được viết song song theo lời giao của orchestrator, spec ghi
+lại; chi tiết là giả định, chủ dự án xác nhận khi duyệt lại. Thêm US-11, REQ-19 (AC-19.1 – AC-19.6); sửa AC-4.1; §1, §4,
+§7 – §11 cập nhật. Không bỏ AC, không đánh số lại.
+
+- Q: "Ngoại ô" nào? → A: Ngoại ô phía đông — nơi duy nhất có trang trại («chảy xuống tận nông trại»); phần đất còn trống của vùng (ngoài trang trại) và rừng quanh nó (AC-19.2, AC-19.5) (source: user canh «phần còn trống của ngoại ô … tận nông trại»; chọn vùng: assumption — product-analyst)
+- Q: Đồi núi ở đâu, có đi lên được không? → A: Phía sau bìa rừng ngoài cùng, ở phía xa của ngoại ô phía đông (phía bắc hay phía đông của vùng — ít nhất phía sông bắt nguồn), ít nhất 2 lớp, lớp xa nhạt như sương; chỉ là phông nền — không đi được, không chọn được, không tên, không đổi giới hạn kéo hay mức phóng to (AC-19.1) (source: user canh «phía xa xa là có các đồi núi»; vị trí, số lớp: assumption — product-analyst, theo lời giao của orchestrator)
+- Q: Sông chảy thế nào? → A: Đúng một con sông, từ chân đồi núi qua bìa rừng và rừng quanh vùng, uốn lượn (đổi hướng ít nhất 2 lần) xuống tới sát trang trại (#19); nước là vật cản như hồ công viên, chạm nước → đi tới điểm đi được gần nhất (AC-19.2) (source: user canh «con sông chạy dọc uốn lượn xuống theo cánh rừng và chảy xuống tận nông trại»; "đúng một", "≥ 2 lần đổi hướng": assumption — product-analyst)
+- Q: Sông cắt đường? → A: Cầu đi được ở mỗi chỗ sông cắt một con đường hay lối đi đi được; không đường nào bị cắt đứt; mọi điểm trước cửa vẫn tới được trong giới hạn của AC-12.7 (AC-19.3) (source: assumption — product-analyst, theo lời giao của orchestrator)
+- Q: Bản làng? → A: 8 – 14 nhà gỗ nhỏ cùng kiểu nhà gỗ nhỏ của trang trại, mỗi bờ ≥ 3, hàng rào, cây; vật cản; chỉ là cảnh — không tên lơ lửng, không mục danh sách tương đương, không dòng "Chỉ đường", không làm nổi bật, chạm = chạm nhà trang trí (AC-19.4) (source: user canh «các ngôi nhà nhỏ như bản làng giống ở nông trại dọc 2 bờ sông»; số nhà, "chỉ là cảnh": assumption — product-analyst, theo lời giao của orchestrator)
+- Q: Bản đồ có rộng thêm, công trình có dời? → A: Không — mọi công trình, cửa, đường, dải rừng, bìa rừng, góc nhìn ban đầu, mức phóng to, giới hạn kéo, danh sách tương đương và "Chỉ đường" giữ nguyên; trang trại không bị lấn (AC-19.5) (source: assumption — product-analyst, theo lời giao của orchestrator: «dùng phần đất trống của ngoại ô»)
+- Q: Chuyển động, hiệu năng? → A: Hình khối, không mô hình / ảnh ngoài, không nhấp nháy; nước chảy, khói… dừng khi giảm chuyển động, chỉ hạ chất lượng khi máy chậm; ngân sách V26-99 (NFR-1, NFR-2, NFR-8, NFR-9, NFR-11) không đổi (AC-19.6) (source: assumption — product-analyst, theo lời giao của orchestrator)
+- Q: Ưu tiên? → A: P3 (US-11) — chỉ là cảnh quan, không hành động (source: assumption — product-analyst)
+- Q: Đánh số? → A: REQ-19 (số kế tiếp); AC-4.1 sửa tại chỗ (ghi "sửa 2026-12-09, V26-107"); không AC nào bỏ (source: assumption — product-analyst, V26-107)
