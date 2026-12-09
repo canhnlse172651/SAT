@@ -20,7 +20,7 @@ const SKIN_VALUES: Record<string, string> = {
 };
 
 describe('011 chibi tokens', () => {
-  it('[011:AC-16.5] the six skin tones are rosy, light, golden, tan, brown, dark', () => {
+  it('[011:AC-16.22] the six skin tones are rosy, light, golden, tan, brown, dark', () => {
     expect(CHIBI_SKINS.map((s) => s.id)).toEqual([
       'rosy',
       'light',
@@ -31,17 +31,17 @@ describe('011 chibi tokens', () => {
     ]);
   });
 
-  it('[011:AC-16.5] every CHIBI_SKINS id has a --skin-<id> token with the data-model value', () => {
+  it('[011:AC-16.22] every CHIBI_SKINS id has a --skin-<id> token with the data-model value', () => {
     for (const { id } of CHIBI_SKINS) {
       expect(token(`--skin-${id}`), `--skin-${id}`).toBe(SKIN_VALUES[id]);
     }
   });
 
-  it('[011:AC-16.5] --figure-skin is an alias of --skin-light', () => {
+  it('[011:AC-16.22] --figure-skin is an alias of --skin-light', () => {
     expect(token('--figure-skin')).toBe('var(--skin-light)');
   });
 
-  it('[011:AC-16.5] every CHIBI_COLORS id has a --chibi-<id> token (hex)', () => {
+  it('[011:AC-16.22] every CHIBI_COLORS id has a --chibi-<id> token (hex)', () => {
     for (const { id } of CHIBI_COLORS) {
       expect(token(`--chibi-${id}`), `--chibi-${id}`).toMatch(/^#[0-9a-f]{6}$/);
     }

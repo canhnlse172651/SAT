@@ -109,3 +109,31 @@
   (câu chữ / logic trước V26-33); chạy máy chủ QA với nhật ký mức info cho TC-039, TC-048, TC-074, TC-078, TC-085; sửa token
   011:AC-16.5 trong `apps/web/src/styles/tokens.test.ts`. Sau đó `/test-module 011` cho các ca này.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011
+
+## Handoff 2026-12-09 — /module 011 fix mode (QA run 2026-12-09-1545)
+
+- Status: `implementing` (chờ QA chạy lại).
+- Sửa app:
+  - TC-002: tên lớp trong "Lớp đang học" cao 44 px.
+  - TC-003: dòng lớp dưới tên xuống dòng thay vì "…", nên "+{k} lớp" luôn đọc được.
+  - TC-011: nút con mắt của ô mật khẩu được căn giữa không dùng transform (`features/auth/auth.css`), nên hiệu ứng nhấn của UI kit không đẩy nút khỏi con trỏ nữa; sửa luôn cho các ô mật khẩu của 001.
+  - TC-056: hộp mở bằng liên kết của 017 ("Mặc ngay" / "Mặc trong Nhân vật của tôi") có mục lịch sử riêng, nên Back chỉ đóng hộp và ở lại S10.
+  - TC-064: các nút của hộp, nút xoay và chip lựa chọn ≥ 44 × 44 px.
+  - TC-020: kiểm "quá lớn" trước "quá nhỏ" (`@sat/shared` `checkSourceImage`, test viết trước và thấy đỏ). Spec không quy định thứ tự; ảnh 9000 × 100 không thể sửa bằng cách phóng to.
+  - AC-19.3: danh sách chữ khi không có 3D (AC-17.9) không còn hiện màu áo / quần / váy.
+- Cập nhật test-cases.md cho khớp spec hiện hành, không nới kỳ vọng:
+  - TC-042: câu chữ thay thế không có màu món (AC-16.23, AC-19.3).
+  - TC-054: dùng "Nữ" + "Vương miện" (món Nữ, AC-16.25) và không hiện màu món.
+  - TC-070: bỏ màu Hồng / Đỏ vì AC-19.3 bỏ qua màu áo / váy.
+  - TC-073: bước 3 dùng mã cũ thứ ba "0002050000" (Mũ len), vì mã của bước 1 đã được tặng.
+  - Thẻ `[011:AC-16.5]` trong `apps/web/src/styles/tokens.test.ts` đổi thành `[011:AC-16.22]`.
+- Kiểm tra:
+  - lint ✔, typecheck ✔, `Test Files 115 passed (115) · Tests 2162 passed (2162)`, build ✔.
+  - Replay: TC-002/003/011/020/056/064 `6 passed`; toàn bộ 011 `82 passed · 10 failed`. 10 ca trượt gồm: script cũ TC-042/054/070/073 (chờ QA viết lại), 5 ca cần nhật ký info, và TC-064 trượt do canh giờ.
+  - Với nhật ký info, TC-039/048/074/078/085 `5 passed`.
+- Ghi chú cho QA:
+  - (1) Máy chủ cho các ca đọc nhật ký: `LOG_LEVEL=info PORT=… node tests/e2e/server.mjs 2>&1 | grep --line-buffered '^{"level"' > <log>` rồi `SAT_QA_SERVER_LOG=<log>`. Phải lọc vì JSON seed in nhiều dòng làm `JSON.parse` của script lỗi.
+  - (2) TC-064 đo `boundingBox` khi hiệu ứng `overlay-rise` của hộp còn chạy (y ≈ 0,7 px → làm tròn thành 1). Chờ `document.getAnimations()` xong thì đạt toàn bộ, kể cả mọi vùng chạm (đã thử bằng bản sao tạm, đã xóa). Script nên chờ hiệu ứng.
+  - (3) Viết lại script TC-042, TC-054, TC-070, TC-073 theo ca đã cập nhật.
+- Next: `/test-module 011` — chạy lại TC-002, TC-003, TC-011, TC-020, TC-042, TC-054, TC-056, TC-064, TC-070, TC-073, TC-039, TC-048, TC-074, TC-078, TC-085.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011
