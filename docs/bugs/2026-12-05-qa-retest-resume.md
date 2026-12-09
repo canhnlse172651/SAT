@@ -99,8 +99,15 @@ có từ phiên khác, spec chưa đổi → QA 019 / 024 cần spec mới đư�
 | 023 | 112 / 113 (replay 2026-12-08-1659) | TC-119 hiệu năng |
 | 024 | 111 / 114 (rerun 2026-12-08-2359) | TC-016, TC-104 sửa (build 2026-12-09, chờ QA); spec change **V26-103** (AC-4.3/4.4/4.5/4.8 phủ định, TC-022 – 025 + TC-124); TC-079 Bị chặn (016) |
 
-Sửa 2026-12-09: 019 TC-031 (`SOON_MS` 3300 — Pass); 024 TC-016 (`iconPoints('temple')` cắt bề ngang chánh điện theo cổng), TC-104
-(`data-quality` ghi lại khi bậc chất lượng đổi). Cần chủ dự án duyệt lại: `sdd approve 020 --by "canh"`, `sdd approve 024 --by "canh"`.
+Sửa 2026-12-09: 019 TC-031 (`SOON_MS` 3300 — Pass); 024 TC-016 (biểu tượng "Chùa" vẽ với mặt phẳng cắt: cổng + chánh điện trong bề
+ngang cổng — Pass), TC-104 (`data-quality` ghi lại khi bậc chất lượng đổi — Pass), TC-024 / TC-025 (`join` có chỗ ngồi — Pass). Cần
+chủ dự án duyệt lại spec 020 (V26-104) và 024 (V26-103).
+
+**Cuối đêm 2026-12-09 (07:30):** 024 **118 / 119** (chỉ TC-079 Bị chặn — 016 T23), trace sạch; 020 **111 / 112** (TC-114 Bị chặn —
+headless), trace sạch; 022 trace sạch (TC-059 / TC-085). Hiệu năng đo lại ([docs/perf/2026-12-09-measurement.md](../perf/2026-12-09-measurement.md)):
+FPS đạt mọi nơi, thời gian tải / tác vụ dài vẫn vượt; bản build ngày 05 đo trên cùng máy cho số như nhau → không phải hồi quy mã.
+Mọi thay đổi đã commit (b24c957 … ae730ff). Lệch spec còn ghi lại: 019 AC-16.1 / §7 còn ghi "viền sáng mảnh" cho nút bản đồ trong khi
+mã (và 020 V26-104) dùng viền tối mảnh — sửa ở lần đổi spec 019 kế tiếp.
 
 ## 4. Các bước khi làm tiếp
 
