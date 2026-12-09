@@ -101,3 +101,11 @@
 - Failure kinds (both): element not found / text not shown on the score rows ("Đã có điểm", "Quá hạn"), `Test ended` time-outs, set-up refused by the date rules (`CLASS_NOT_STARTED` "Lớp sẽ bắt đầu vào ngày 10/12/2026", `EXAM_NOT_STARTABLE`) — the scripts build classes / exams relative to the wall clock. Nothing points at 011 (figures); 006 / 008 are still `approved` (no plan / QA cycle on this branch). **Owners of 006 / 008:** re-run `/test-module` after their own fixes; saved scripts were not edited.
 - Release gates: (1) 008 spec approved ✔ — module not implemented through QA; (2) 008 / 006 replays green ✘ (above); (3) 012 + 016 built ✘, 017 verified ✘ (perf TC-219, T051, 4 blocked). All three stay open.
 - Next: `/test-module 011` (full QA — only TC-062, TC-083, TC-089 have saved scripts so far).
+
+## Handoff 2026-12-09 — /test-module 011 (full run 2026-12-09-1545)
+
+- Status: `implementing` (Verdict FAIL). QA: **71 / 86 E2E/API Pass**, 10 Fail, 5 Bị chặn, 3 Thủ công — [report](testing/runs/2026-12-09-1545/report.md).
+- Next: `/module 011` — sửa TC-002, TC-003, TC-011, TC-056, TC-064; quyết định TC-020; cập nhật ca TC-042, TC-054, TC-070, TC-073
+  (câu chữ / logic trước V26-33); chạy máy chủ QA với nhật ký mức info cho TC-039, TC-048, TC-074, TC-078, TC-085; sửa token
+  011:AC-16.5 trong `apps/web/src/styles/tokens.test.ts`. Sau đó `/test-module 011` cho các ca này.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011
