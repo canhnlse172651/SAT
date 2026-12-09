@@ -162,7 +162,7 @@ V26-99 by the product-analyst; these lines record that work. -->
 - [x] T072 [perf] REQ-4 S23 keeps every feature on slow devices (no slow-device mode; pixel ratio ≤ 1,5), no per-frame allocations, `data-game-state` only under automation; budgets measured with `node .sdd/scripts/sdd.mjs run perf` (AC-12.12, NFR-3, NFR-15) — files: `apps/web/src/features/game/runner-scene.ts`, `apps/web/src/features/game/Run3d.tsx`, `tests/perf/run.mjs`, `tests/perf/suites.mjs`
 - [x] T073 [test] Update specs/017-chibi-runner-game-coins-store/test-cases.md for V26-99: rewrite TC-110, 147, 148, 186, 188, 190, 195, 205, 206; add TC-211 – TC-219 (AC-12.15 – AC-12.18, AC-21.7 – AC-21.9, NFR-15)
 - [x] T074 REQ-17 V26-105: no cart icon in the HV header (StudentShell test-first), S24 entrances = S26 building / list, "Kết thúc lượt", direct link; 011 "Đến Cửa hàng" no longer opens S24, "Quay lại" without the S10 case (AC-17.1, AC-17.2, AC-17.3, AC-17.4, NFR-13, NFR-14) — files: `apps/web/src/layouts/StudentShell.tsx`, `apps/web/src/layouts/StudentShell.test.tsx`, `apps/web/src/features/store/store-opener.ts`
-- [ ] T075 [test] Update specs/017-chibi-runner-game-coins-store/test-cases.md for V26-105 (AC-17.1 – AC-17.4, NFR-13, NFR-14) — files: `specs/017-chibi-runner-game-coins-store/test-cases.md`
+- [x] T075 [test] Update specs/017-chibi-runner-game-coins-store/test-cases.md for V26-105 (AC-17.1 – AC-17.4, NFR-13, NFR-14) — files: `specs/017-chibi-runner-game-coins-store/test-cases.md`
 
 ## Cross-module dependencies
 
