@@ -72,7 +72,14 @@ import {
   materialFor,
   readPalette,
 } from './city-art';
-import { GATE_SIGN, buildCarousel, groundHeight, signTexture, waterMeshes } from './city-town';
+import {
+  GATE_SIGN,
+  RAIL_CUT,
+  buildCarousel,
+  groundHeight,
+  signTexture,
+  waterMeshes,
+} from './city-town';
 import { HOUSE_STYLE_KEYS, PLACE_STYLES } from './city-places';
 import { disposeCivic } from './city-civic';
 import {
@@ -107,7 +114,8 @@ import {
   METRE,
   TOWN,
   WEST_BARRIER,
-  RIVER_BRIDGE,
+  LANE_BRIDGE,
+  MOUNTAIN_PEAKS,
   VILLAGE,
   CORE,
   TOWN_BLOCKS,
@@ -319,6 +327,8 @@ const LABEL_W = 150;
 const LABEL_H = 56;
 /** AC-13.1: the walking chibi stays this far (share of the window) from every edge. */
 const FOLLOW_MARGIN = 0.2;
+/** After a return to the map (a parked map attached again) the adaptive quality ignores the frames this long. */
+const QUALITY_QUIET_MS = 3000;
 /** V26-99 P3-1: a lost WebGL context shows "Đang tải lại hình…" after this long, and the error screen after RESTORE_LIMIT_MS. */
 const RESTORE_NOTE_MS = 1000;
 const RESTORE_LIMIT_MS = 3000;
@@ -1074,6 +1084,33 @@ export async function buildVillage(
     target.z = Math.min(MAP.z1, Math.max(MAP.z0, target.z));
   };
 
+  /**
+   * V26-107 (AC-5.1): a drag that the forest edge stops on one axis slides the view along that edge as far as the finger
+   * moved (the plain clamp kept only the part of the move along the edge, so the far corners of the map grown north took
+   * twice the dragging). Not into a corner, and not when the drag pushes nearly straight into the edge on the screen.
+   */
+  const panFrom = new Vector3();
+  const slideAlongEdge = (sx: number, sy: number) => {
+    const wantX = target.x;
+    const wantZ = target.z;
+    clamp();
+    const pinX = target.x !== wantX;
+    const pinZ = target.z !== wantZ;
+    const len = Math.hypot(sx, sy);
+    if (pinX === pinZ || !len) return;
+    // the view centre moves opposite to the finger: how far it got that way, and the free axis' step on the screen
+    const ux = -sx / len;
+    const uy = -sy / len;
+    const p0 = screenOf(panFrom.x, 0, panFrom.z);
+    const p1 = screenOf(target.x, 0, target.z);
+    const q = pinX ? screenOf(panFrom.x, 0, panFrom.z + 1) : screenOf(panFrom.x + 1, 0, panFrom.z);
+    const done = (p1.x - p0.x) * ux + (p1.y - p0.y) * uy;
+    const along = (q.x - p0.x) * ux + (q.y - p0.y) * uy;
+    if (Math.abs(along) < 0.5 * Math.hypot(q.x - p0.x, q.y - p0.y) || done >= len) return;
+    if (pinX) target.z += (len - done) / along;
+    else target.x += (len - done) / along;
+  };
+
   /* ---------- walking ---------- */
   let path: { x: number; z: number }[] = [];
   let pathInfo: { length: number; grid: number } | null = null;
@@ -1253,6 +1290,9 @@ export async function buildVillage(
    */
   const quality = createAdaptiveQuality({
     levels: qualityLevels(ratio),
+    // the loop restarts its clock when it wakes (`wake`), so a gap here is a slow frame — only a hidden tab / a pause of
+    // more than 1 s is ignored (V26-107: the larger map put a 25 × slow CPU at ≈ 3 fps, beyond the default 250 ms, QA TC-054)
+    ignoreGapMs: 1000,
     onChange: (level) => {
       decorMs = 1000 / level.decorFps;
       if (renderer.getPixelRatio() !== level.pixelRatio) {
@@ -1269,6 +1309,8 @@ export async function buildVillage(
       invalidate();
     },
   });
+  /** Until then the adaptive quality ignores the frames (set by `attach`; see `QUALITY_QUIET_MS`). */
+  let qualityQuietUntil = 0;
   let decorAt = -Infinity;
   /** Starts the loop again when it was asleep (nothing moved, nothing changed). */
   let inFrame = false;
@@ -2013,15 +2055,22 @@ export async function buildVillage(
   /** Advances what moves, draws when something changed; true while something keeps moving. */
   const tick = (now: number): boolean => {
     // real time (a slow device still walks at the stated speed, AC-12.7); a long pause is capped
-    const dt = Math.min(0.5, Math.max(0, now - last) / 1000);
+    const gap = Math.max(0, now - last);
+    const dt = Math.min(0.5, gap / 1000);
     last = now;
     const t = now / 1000;
     if (panX || panY) {
       const a = groundUnder(width / 2, height / 2, g1);
       const b = groundUnder(width / 2 + panX, height / 2 + panY, g2);
+      const sx = panX;
+      const sy = panY;
       panX = 0;
       panY = 0;
-      if (a && b && !atSmallest()) target.sub(b.sub(a));
+      if (a && b && !atSmallest()) {
+        panFrom.copy(target);
+        target.sub(b.sub(a));
+        slideAlongEdge(sx, sy);
+      }
       changed();
     }
     if (glide) {
@@ -2068,8 +2117,9 @@ export async function buildVillage(
       dirty = true;
     }
     // V26-86: the frames spent drawing the "Chỉ đường" icons after the map shows are start-up work, not a slow device;
-    // a pause of the loop (nothing moving) is not a slow frame either (gaps > 250 ms are ignored)
-    if (!iconQueue.length) quality.frame(dt * 1000);
+    // a pause of the loop (nothing moving) is not a slow frame either (the uncapped gap; > 1 s is ignored), nor are the
+    // first frames after a return to the map (`attach`)
+    if (!iconQueue.length && now >= qualityQuietUntil) quality.frame(gap);
     // V26-49: the icons of the "Chỉ đường" menu, a batch per frame once the map has shown (NFR-2, NFR-10)
     // (not while the WebGL context is lost: the tiles would be blank — they are drawn once it is back)
     const drawingIcons = iconQueue.length > 0 && !!options.onIcons && !contextLost;
@@ -2456,9 +2506,29 @@ export async function buildVillage(
     const zc = (RUNWAY.z0 + RUNWAY.z1) / 2;
     const r0 = screenOf(RUNWAY.x0, 0, zc);
     const r1 = screenOf(RUNWAY.x1, 0, zc);
+    // V26-107: the tracks' open stretch — from the buffer stop to where they run in under the belt's trees (the cutting)
     const xc = (TRACKS.x0 + TRACKS.x1) / 2;
-    const t0 = screenOf(xc, 0, BARRIER.z1);
-    const t1 = screenOf(xc, 0, MAP.z1);
+    const t0 = screenOf(xc, 0, TRACKS.z0);
+    const t1 = screenOf(xc, 0, RAIL_CUT.z1);
+    // the length of a screen segment inside the map part of the window
+    const inView = (a: Anchor, c: Anchor) => {
+      const dx = c.x - a.x;
+      const dy = c.y - a.y;
+      let lo = 0;
+      let hi = 1;
+      for (const [p, q] of [
+        [-dx, a.x],
+        [dx, width - a.x],
+        [-dy, a.y - mapTop()],
+        [dy, height - a.y],
+      ] as const) {
+        if (p === 0) {
+          if (q < 0) return 0;
+        } else if (p < 0) lo = Math.max(lo, q / p);
+        else hi = Math.min(hi, q / p);
+      }
+      return hi > lo ? Math.hypot(dx, dy) * (hi - lo) : 0;
+    };
     return {
       features: Object.fromEntries(features),
       styles: Object.fromEntries(options.items.map((i) => [i.id, PLACE_STYLES[i.id] ?? []])),
@@ -2471,8 +2541,8 @@ export async function buildVillage(
       featureBoxes: boxes,
       plane: pl ? { x: Math.round(wp.x * 100) / 100, z: Math.round(wp.z * 100) / 100 } : null,
       motion: moving ? animated.length : 0,
-      runwayPx: Math.round(Math.hypot(r1.x - r0.x, r1.y - r0.y)),
-      tracksPx: Math.round(Math.hypot(t1.x - t0.x, t1.y - t0.y)),
+      runwayPx: Math.round(inView(r0, r1)),
+      tracksPx: Math.round(inView(t0, t1)),
       barrier: [BARRIER.x0, BARRIER.x1, BARRIER.z0, BARRIER.z1] as [number, number, number, number],
       outRoad: [OUT_ROAD_X, OUT_ROAD.z1] as [number, number],
     };
@@ -2501,6 +2571,10 @@ export async function buildVillage(
       const before = groundUnder(p.x, p.y, g1);
       const was = atSmallest();
       scale = Math.min(maxScale, Math.max(minScale, scale * factor));
+      // a step ending within half a percent of an end goes to that end: the zoom buttons switch off at the readout's
+      // 0 / 1 (`zoom` in 2 decimals), and a scale just above the smallest would still let the map be dragged (V26-107)
+      if (level() < 0.005) scale = minScale;
+      else if (level() > 0.995) scale = maxScale;
       place();
       const after = groundUnder(p.x, p.y, g2);
       if (before && after) target.add(before.sub(after));
@@ -2719,10 +2793,12 @@ export async function buildVillage(
           meadow: qaPoint(TOWN.x0 - MEADOW / 2, 20),
           forest: qaPoint((WEST_BARRIER.x0 + WEST_BARRIER.x1) / 2, 20),
           bed: qaPoint(TOWN_DECOR.beds[0]?.x ?? -4.4, TOWN_DECOR.beds[0]?.z ?? 4.4),
-          // V26-107: the river's water in the east outskirts, its footbridge's deck, a house of the riverside village
-          river: qaPoint(RIVER_BRIDGE.reach[0] + 1, RIVER_BRIDGE.z),
-          riverBridge: qaPoint(RIVER_BRIDGE.x, RIVER_BRIDGE.z),
-          village: qaPoint(VILLAGE.houses[0]?.x ?? 84, VILLAGE.houses[0]?.z ?? -51.8),
+          // V26-107: the river's water by the lane's bridge in the north outskirts, the bridge's deck, a house of the
+          // riverside village, the highest peak in the map's north-west corner
+          river: qaPoint(LANE_BRIDGE.x + LANE_BRIDGE.half + 1.5, LANE_BRIDGE.z),
+          riverBridge: qaPoint(LANE_BRIDGE.x, LANE_BRIDGE.z),
+          village: qaPoint(VILLAGE.houses[0]?.x ?? -43, VILLAGE.houses[0]?.z ?? -87.6),
+          mountains: qaPoint(MOUNTAIN_PEAKS[0]?.x ?? -88, MOUNTAIN_PEAKS[0]?.z ?? -88),
         },
       };
     },
@@ -2773,6 +2849,9 @@ export async function buildVillage(
       moving = nextOptions.moving;
       walkGlide = nextOptions.walk;
       quality.reset();
+      // the frames right after the map shows again (drawing buffer re-made, shadows redrawn) are start-up work, not a
+      // slow device: the quality does not listen to them for a moment (like the icon frames after the first opening)
+      qualityQuietUntil = performance.now() + QUALITY_QUIET_MS;
       // AC-12.2, AC-4.3: S26 opens again like the first time — the chibi at the building the HV came back from (else the
       // plaza), facing away from its door, the first view at 50 % on it — only the build is skipped
       const at = startPoint(nextOptions.start);

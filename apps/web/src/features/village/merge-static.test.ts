@@ -1,6 +1,6 @@
 import { BoxGeometry, Color, Matrix4, Mesh, MeshLambertMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
-import { vcClassOf } from './city-art';
+import { groundColour, vcClassOf } from './city-art';
 import { createMaterialClasses, mergeable, mergeStaticParts } from './merge-static';
 
 describe('static merge of the S26 map (V26-99 P2)', () => {
@@ -10,6 +10,23 @@ describe('static merge of the S26 map (V26-99 P2)', () => {
     expect(vcClassOf('cobble@cobble')).toEqual({ cls: 'vc:lambert:0:cobble', colour: 'cobble' });
     expect(vcClassOf('water')).toEqual({ cls: 'vc:lambert:2:', colour: 'water' });
     expect(vcClassOf('nonsense')).toEqual({ cls: 'vc:lambert:0:', colour: 'stone' });
+    // V26-107: a plain ground colour, and a mix of two (`ground:<a>~<b>~<eighths of b>`) — the mountains' facets
+    expect(vcClassOf('ground:rock')).toEqual({ cls: 'vc:lambert:0:', colour: 'rock' });
+    expect(vcClassOf('ground:hill1~snow~6')).toEqual({
+      cls: 'vc:lambert:0:',
+      colour: 'hill1',
+      mix: { to: 'snow', t: 0.75 },
+    });
+    expect(vcClassOf('ground:hill1~nonsense~3')).toEqual({ cls: 'vc:lambert:0:', colour: 'hill1' });
+  });
+
+  it('V26-107: the colour of a mixed ground key lies between its two palette colours', () => {
+    const p = { rock: new Color(0, 0, 0), snow: new Color(1, 1, 1), grass2: new Color(0, 1, 0) };
+    const c = groundColour('ground:rock~snow~2', p);
+    expect(c.r).toBeCloseTo(0.25, 6);
+    expect(c.g).toBeCloseTo(0.25, 6);
+    expect(groundColour('ground:snow', p).r).toBeCloseTo(1, 6);
+    expect(groundColour('ground:nonsense', p).g).toBeCloseTo(1, 6);
   });
 
   it('merges plain colour meshes into one mesh per class and area, colours in the vertices', () => {

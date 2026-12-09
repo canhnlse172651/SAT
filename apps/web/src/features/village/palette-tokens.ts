@@ -51,10 +51,12 @@ export const TOKENS = {
   roof5: ['--city-roof-5', '#6b7180'],
   wall6: ['--city-wall-6', '#d3e4e2'],
   wall7: ['--city-wall-7', '#ecc9d6'],
-  // V26-107: the hill ridges beyond the forest belt (near, middle, far)
+  // V26-107: the mountains in the map's north-west corner and beyond the belt (near, middle, far), their cliffs and snow
   hill1: ['--city-hill-1', '#5d9a55'],
   hill2: ['--city-hill-2', '#7fa391'],
   hill3: ['--city-hill-3', '#9ab8bd'],
+  rock: ['--city-rock', '#6d6863'],
+  snow: ['--city-snow', '#eef3f6'],
   navy: ['--studio-blue', '#0d2a78'],
   cyan: ['--studio-cyan', '#3fb6ec'],
   board: ['--studio-ring', '#5b2a86'],

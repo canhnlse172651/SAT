@@ -552,3 +552,13 @@
   4 Fail hiệu năng (TC-141, TC-242, TC-244, TC-245), 10 Thủ công.
 - Next: `/module 022` — hiệu năng (TC-141, TC-242, TC-244, TC-245).
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 022 TC-059
+
+## Handoff 2026-12-10 — 019 V26-107 (ngoại ô phía bắc): đường ray dài hơn cho NFR-17, cây vành rừng giữ nguyên (implementer)
+
+- Status: 022 không đổi; không sửa spec, test case hay script QA; không commit.
+- Done: bản đồ lớn lên về phía bắc nên ở zoom 0 (360×640) đường ray chỉ còn ≈ 37 px (< 40, NFR-17 / TC-171). `TRACKS.z1` =
+  `OUTSKIRTS.z1 + 6` (trước + 3), `RAIL_CUT` (019 `city-town.ts`) giữ cây rừng chắn / vành rừng khỏi đường ray, thêm trụ chắn
+  cuối ray; `tracksPx` / `runwayPx` trong `[data-village]` đo đoạn nhìn thấy được cắt theo cửa sổ. Đo: **runwayPx 52, tracksPx 48**.
+  Cây bị bỏ trong `RAIL_CUT` vẫn tiêu số ngẫu nhiên của nó, nên rừng chắn ngoài vùng cắt y như trước V26-107 (TC-159 "forest strip").
+- Replay sau sửa: TC-159, TC-171, TC-146, TC-153, TC-155 – TC-158, TC-162 Pass; TC-128 Pass khi chạy riêng (lô: thời gian).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 022 TC-171

@@ -569,3 +569,68 @@
 - Test cases: TC-126 – TC-131 (REQ-19) "Chưa chạy"; note V26-107 in test-cases.md.
 - Next: `/test-module 019` for TC-126 – TC-131 once the spec is re-approved.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019
+
+## Handoff 2026-12-10 — V26-107 rework: north outskirts, mountains in the north-west corner, one river to the farm (implementer, code first)
+
+- Status: unchanged (spec REQ-19 to be amended by the product-analyst from this handoff). No gate run, no status change. Not committed.
+- Owner (via coordinator): the 4th side of the square map — the **north** — is the remaining empty outskirts; mountains at the
+  north-west corner (temple side), one river from them through the north land down to the farm, houses on both banks.
+  Supersedes the east-only layout of the handoff above (the "move everything west" attempt was cancelled, nothing kept).
+- Done (shared, test-first — new tests seen failing on the old `city.ts`): `packages/shared/src/city.ts` — `NORTH_BARRIER`
+  (x −59,1 – 59,1, z −61,1 – −54,4) and `NORTH_OUTSKIRTS` (x −96,1 – 96,1, z −90,6 – −61,1, as deep as the south outskirts);
+  **`MAP.z0` −54,4 → −90,6** (x0 / x1 / z1 and `WALK_EDGE` 96,1 unchanged); `RIVER_VALLEY` now z −61,1 – −30 (joins the north
+  land to the farm); `MOUNTAINS` foot = ellipse centre (−110; −105), 50,5 × 46,2 (in the map from (−62; −90,6) to (−96,1;
+  −60,6), blocked) + `inMountains`, `MOUNTAIN_PEAKS` (15: near 13 – 24, middle 26 – 36, far 46 – 70); `RIVER` course: lake
+  (−87,5; −83,2) → cascade (x ≈ −76,4) → out of the foot (x ≈ −70) → west–east at z −72,5 – −80 → south at x ≈ 80 into the valley
+  → map's east edge at z ≈ −35 → south in the east belt past the farm; `RIVER_WATER` / `riverClearance`; `RIVER_BRIDGES` lane
+  (0; −72,5), west (−37; −79), east (38; −79,8), valley (81,4; −38,5) (+ `onRiverBridge`); `NORTH_LANE` x −1,2 – 1,2, z −70,1 –
+  −43,6 (street x = 0 → lane bridge, the only way through the north strip); `VILLAGE` 19 houses (west 4, lane 6, east 4, valley 5),
+  4 plots, 4 haystacks, 4 bamboo, water wheel (−33; −76,4), jetty (86,4; −40,3) + boat, 12 trees, earth paths; `northBlockers()`;
+  scattered north meadow trees; `rasterWalkGrid` clears the river water then reopens the decks (like the pond). Tests
+  `city.test.ts` describe "V26-107: the north outskirts …" [019:AC-19.1] – [019:AC-19.5]; 024 AC-2.1 / §7 strip assertions now
+  "from the north strip to the south edge".
+- Done (web): `city-river.ts` rewritten (height field with peaks, ridges, creases, cliffs, snow line, haze by distance, lobed range
+  outline beyond the belt, phones' cap by the temple; source lake, stream and cascade, slope conifers; banks, bridges, wheel,
+  jetty, boat, cabins); `city-town.ts` `northOutskirts()`, `groundHeight` on the decks; `city-scene.ts` QA spots `river`,
+  `riverBridge` (lane bridge), `village` (first house), `mountains` (peak (−88; −88)); palette rock / snow tokens.
+- Deviations for the spec: zoom 0 is ≈ 9,5 % smaller, the 50 % initial view ≈ 0,6 % smaller (map grew north); **022 NFR-17
+  (TC-171) breaks**: at 360×640 zoom 0 the tracks are ≈ 36,7 px (< 40); TC-018 / TC-019 bounds follow the new `map`.
+- Checks: `sdd run lint` clean; `typecheck` clean; `test` 116 files / 2183 tests passed; `build` OK. Preview (hermetic 4302,
+  stopped): [testing/runs/2026-12-09-v107-preview](testing/runs/2026-12-09-v107-preview/) desktop / phone zoom 0, mountains,
+  cascade, lane hamlet, valley hamlet.
+- Perf (S26, same machine): mid 129 draws / 457k tris (east version 129 / 410k), fps 58,4 / 59,5 (58,5 / 59,5), ready 5,8 s
+  (5,8 s, WARN as before), long task 286 ms (261), back 271 ms (252); desk1 122 / 413k (131 / 404k), fps 59,9 / 59,9, ready 3,1 s
+  (3,2 s, WARN as before), long task 221 ms (224), back 167 ms (63). Runs `docs/perf/runs/2026-12-10-0009-mid`, `0011-desk1`.
+- Test cases: note V26-107 and TC-126 – TC-131 rewritten for the north layout ("Chưa chạy").
+- Next: spec REQ-19 amendment + decision on 022 NFR-17; then `/test-module 019` for TC-126 – TC-131.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019
+
+## Handoff 2026-12-10 — V26-107 regressions after the north rework: TC-018 pan, 022 NFR-17 tracks, TC-054 quality, 022 TC-159 (implementer)
+
+- Status: unchanged; no gate, no status change, no spec / test-case / QA-script edits; not committed. Supersedes the "022 NFR-17
+  breaks" line of the handoff above.
+- Fixed (app only):
+  - **TC-018 (AC-5.1) at 1280** — a corner was 26 units short (the taller map ate the drag): `city-scene.ts` slides a pan that
+    hits one edge along that edge (`slideAlongEdge`), and `zoomBy` snaps to the smallest / largest scale when the readout is
+    0 % / 100 % (TC-018 step 3: no pan at zoom 0). Now "1280: … after left+up 96.1,88.6 after right+down -96.1,-90.6" (390 too).
+  - **022 NFR-17 (TC-171)** — `TRACKS.z1` = `OUTSKIRTS.z1 + 6` (was + 3; test [022:AC-23.2] in `city.test.ts`, seen failing),
+    `city-town.ts` `RAIL_CUT` keeps barrier / belt trees off the tracks (buffer stops at the north end); the QA readout
+    `tracksPx` / `runwayPx` measures the open stretch clipped to the window. 360×640 zoom 0: runwayPx 52, **tracksPx 48** (was 37).
+  - **TC-054 (AC-11.6)** — under the 25 × CPU limit the larger map runs at ≈ 3 fps, every frame > 250 ms was ignored by the
+    adaptive quality, so it never stepped down. The city loop now feeds the uncapped frame gap and ignores only gaps > 1 s (it
+    restarts its clock when it wakes), and ignores the frames of the first 3 s after a return to the map (`attach`,
+    `QUALITY_QUIET_MS`). Now 2 → 1,5 (≈ 4 s) → 1,25 (≈ 8 s) → 1 (≈ 11 s), back at 2 after the return and staying there.
+  - **022 TC-159 (forest strip)** — the rail cut skipped trees without spending their random draws, so the whole barrier forest
+    east of the tracks was re-seeded and a canopy took the tap (goal (15,4; 61,8) instead of ≈ (14; 52)). A skipped tree now
+    spends its draws (barrier and belt): outside the cut the barrier is as before V26-107. Now goal (15; 52).
+- Replay (hermetic 4302, fresh build; 019 all, others = scripts reading map geometry / bounds / zoom / walk): 019 "5 failed 164
+  passed (1.8h)", 022 "2 failed 69 passed (1.1h)", 024 "1 failed 42 passed (27.7m)", 020 "32 passed (23.6m)", 023 "26 passed
+  (8.2m)", 021 "1 failed 5 passed (5.4m)". Re-run alone: 019 TC-099, 022 TC-128, 024 TC-076, 021 TC-008 pass (timing);
+  019 TC-010 / TC-115 blocked and TC-055 perf as before. After the fixes: 022 TC-159 + TC-171, TC-146, TC-155 – TC-158, TC-162,
+  TC-153; 019 TC-013, TC-018, TC-019, TC-066, TC-067, TC-089, TC-092; 024 TC-008, TC-010, TC-109; 020 TC-104; 023 TC-115 pass.
+- Open: TC-054 still not green on this machine today, not from V26-107 — step 6 clicks S26's own "Quay lại" while S24 is still
+  rendering under the CPU limit (URL already `/tu-hoc/cua-hang`) → S01; the same happens with the old 250 ms cutoff (2 / 2
+  runs); the soft step-3 speed check (test-side timing) read 2,4 – 6,7 m/s across runs, before and after the fix.
+- Checks: `sdd run lint` clean, `typecheck` clean, `build` OK; `test` 110 / 116 files passed, the 6 failed API files only hit
+  "MongoMemoryServer … failed to start within 10000ms" (disk ≈ 1 GB free) and pass on re-run (6 files / 42 tests); shared 1646 passed.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019 TC-018

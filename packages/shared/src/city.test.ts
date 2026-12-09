@@ -34,11 +34,22 @@ import {
   EAST_BARRIER,
   EAST_OUTSKIRTS,
   EAST_WOODS,
-  HILLS,
+  LANE_BRIDGE,
+  MEADOW,
+  MOUNTAIN_PEAKS,
+  NORTH_BARRIER,
+  NORTH_LANE,
+  NORTH_OUTSKIRTS,
   RIVER,
-  RIVER_BRIDGE,
+  RIVER_BRIDGES,
   RIVER_VALLEY,
+  RIVER_WATER,
+  TEMPLE_DOOR,
   VILLAGE,
+  WEST_WOODS,
+  inMountains,
+  onNorthLane,
+  riverClearance,
   FARM_GATE,
   FARM_PATH,
   HOSPITAL_BLOCK,
@@ -840,6 +851,8 @@ describe('022 outskirts: barrier forest, "Sân bay", "Ga tàu" (V26-57)', () => 
     expect(TRACKS.z1 - TRACKS.z0).toBeGreaterThanOrEqual(20 * METRE);
     expect(TRACKS.z0).toBeLessThan(BARRIER.z1); // into the barrier forest
     expect(TRACKS.z1).toBeGreaterThan(MAP.z1); // into the outer forest belt
+    // V26-107 (022 NFR-17): the map grew north, so the tracks run 6 units into the belt (a cutting keeps them in view)
+    expect(TRACKS.z1).toBeGreaterThanOrEqual(MAP.z1 + 6);
     expect(PLATFORM.z1 - PLATFORM.z0).toBeGreaterThanOrEqual(10 * METRE);
     expect(PLANE_LENGTH).toBeGreaterThanOrEqual(6 * METRE);
     for (const r of [RUNWAY, TAXIWAY, APRON])
@@ -877,8 +890,8 @@ describe('024 the temple alone in the west outskirts (#17 "Chùa", V26-67)', () 
     expect(WEST_BARRIER.x1).toBeLessThanOrEqual(TOWN.x0 - 6 * METRE);
     expect(WEST_BARRIER.x1 - WEST_BARRIER.x0).toBeGreaterThanOrEqual(4 * METRE);
     expect(WEST_OUTSKIRTS.x1).toBeLessThanOrEqual(WEST_BARRIER.x0);
-    // the strip runs the whole height of the map, so the two outskirts never meet
-    expect(WEST_BARRIER.z0).toBeLessThanOrEqual(MAP.z0);
+    // the strip runs from the north strip (V26-107) to the map's south edge, so the outskirts never meet
+    expect(WEST_BARRIER.z0).toBeLessThanOrEqual(NORTH_BARRIER.z1);
     expect(WEST_BARRIER.z1).toBeGreaterThanOrEqual(MAP.z1);
     expect(apart(WEST_OUTSKIRTS, OUTSKIRTS)).toBe(true);
     // the rest of the strip west of the forest (outside the zone) is forest too
@@ -1007,8 +1020,8 @@ describe('V26-70: the hospital landmark and the dairy farm of the east outskirts
     // the walk grid did not grow: the map is as wide east as west
     expect(MAP.x1).toBeCloseTo(-MAP.x0, 5);
     expect(WALK_EDGE).toBeGreaterThanOrEqual(MAP.x1);
-    // the strip runs the whole height of the map, so no two outskirts meet
-    expect(EAST_BARRIER.z0).toBeLessThanOrEqual(MAP.z0);
+    // the strip runs from the north strip (V26-107) to the map's south edge
+    expect(EAST_BARRIER.z0).toBeLessThanOrEqual(NORTH_BARRIER.z1);
     expect(EAST_BARRIER.z1).toBeGreaterThanOrEqual(MAP.z1);
     const mid = (EAST_BARRIER.x0 + EAST_BARRIER.x1) / 2;
     expect(isWalkable(grid, mid, 0)).toBe(true);
@@ -1020,7 +1033,7 @@ describe('V26-70: the hospital landmark and the dairy farm of the east outskirts
       expect(isWalkable(grid, (EAST_OUTSKIRTS.x0 + EAST_OUTSKIRTS.x1) / 2, z), `woods z=${z}`).toBe(
         false,
       );
-    for (const z of [EAST_OUTSKIRTS.z0 - 3, MAP.z0 + 1])
+    for (const z of [EAST_OUTSKIRTS.z0 - 3, NORTH_OUTSKIRTS.z1 + 1])
       expect(isWalkable(grid, EAST_BARRIER.x1 + 1, z), `fringe z=${z}`).toBe(false);
     // the lane continues street z = 0 from the town's east edge to the gate
     expect(Z_STREETS).toContain((FARM_PATH.z0 + FARM_PATH.z1) / 2);
@@ -1093,7 +1106,7 @@ describe('V26-70: the hospital landmark and the dairy farm of the east outskirts
   });
 });
 
-describe('V26-107: hills, the river and the riverside village of the east outskirts', () => {
+describe('V26-107: the north outskirts — mountains, the river and the riverside village', () => {
   const inside = (r: Rect, x: number, z: number) =>
     x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
   const overlaps = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
@@ -1103,6 +1116,9 @@ describe('V26-107: hills, the river and the riverside village of the east outski
     z0: p.z - p.d / 2,
     z1: p.z + p.d / 2,
   });
+  /** How far (x, z) lies outside rectangle r (0 inside). */
+  const outside = (r: Rect, x: number, z: number) =>
+    Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
   /** A house's ground footprint (a quarter turn swaps its width and depth). */
   const footprint = (h: (typeof VILLAGE.houses)[number]) =>
     rectOf(h.turn % 2 ? { x: h.x, z: h.z, w: h.d, d: h.w } : h);
@@ -1113,13 +1129,14 @@ describe('V26-107: hills, the river and the riverside village of the east outski
     return { x: h.x + Math.round(Math.sin(a)) * reach, z: h.z + Math.round(Math.cos(a)) * reach };
   };
   const inMap = RIVER.filter((p) => inside(MAP, p.x, p.z));
-  const deck: Rect = {
-    x0: RIVER_BRIDGE.x - RIVER_BRIDGE.half,
-    x1: RIVER_BRIDGE.x + RIVER_BRIDGE.half,
-    z0: RIVER_BRIDGE.z - RIVER_BRIDGE.len,
-    z1: RIVER_BRIDGE.z + RIVER_BRIDGE.len,
-  };
-  const onDeck = (x: number, z: number) => inside(deck, x, z);
+  const inPlain = inMap.filter((p) => !inMountains(p.x, p.z));
+  const decks = RIVER_BRIDGES.map((b): Rect => ({
+    x0: b.x - b.half,
+    x1: b.x + b.half,
+    z0: b.z - b.len,
+    z1: b.z + b.len,
+  }));
+  const onDeck = (x: number, z: number) => decks.some((d) => inside(d, x, z));
   /** The side of the river a point lies on: the sign of the flow × (point − nearest centre point). */
   const bank = (x: number, z: number) => {
     let best = Infinity;
@@ -1141,82 +1158,9 @@ describe('V26-107: hills, the river and the riverside village of the east outski
     }
     return side;
   };
-
-  it('[019:AC-19.1] the hills stand beyond the forest belt north of the map — backdrop only; the map, its belt and the walk grid keep their size', () => {
-    expect(HILLS.z1).toBeLessThanOrEqual(MAP.z0 - FOREST_DEPTH);
-    expect(HILLS.x0).toBeLessThan(MAP.x0);
-    expect(HILLS.x1).toBeGreaterThan(MAP.x1);
-    expect(HILLS.z1 - HILLS.z0).toBeGreaterThanOrEqual(100);
-    // nothing was added to the map: the same size as before V26-107 (zoom 0 % = the whole map, as before)
-    expect(MAP.x0).toBeCloseTo(-96.1, 6);
-    expect(MAP.x1).toBeCloseTo(96.1, 6);
-    expect(MAP.z0).toBeCloseTo(-54.4, 6);
-    expect(MAP.z1).toBeCloseTo(88.6, 6);
-    expect(WALK_EDGE).toBeCloseTo(96.1, 6);
-    // a tap on the hills walks to the nearest walkable point inside the map, never onto them
-    for (const [x, z] of [
-      [0, HILLS.z1 - 10],
-      [60, HILLS.z1 - 40],
-      [MAP.x1 + 20, HILLS.z1 - 5],
-    ] as const) {
-      expect(isWalkable(grid, x, z), `${x},${z}`).toBe(false);
-      const p = nearestWalkable(grid, x, z);
-      expect(inside(MAP, p.x, p.z), `nearest of ${x},${z}`).toBe(true);
-    }
-  });
-
-  it('[019:AC-19.2] the river comes down from the hills, runs along the outside of the forest belt, through the valley north of the farm and on past the farm in the forest east of it', () => {
-    const first = RIVER[0];
-    const last = RIVER.at(-1);
-    expect(first && inside(HILLS, first.x, first.z) && first.z < HILLS.z1 - 60).toBe(true);
-    expect(last && last.z > MAP.z1 && last.x > MAP.x1).toBe(true);
-    // along the belt: a stretch ≥ 20 units long just outside it, between the belt and the hills
-    const along = RIVER.filter(
-      (p) => p.z < MAP.z0 - FOREST_DEPTH && p.z > MAP.z0 - FOREST_DEPTH - 8,
-    );
-    expect(
-      Math.max(...along.map((p) => p.x)) - Math.min(...along.map((p) => p.x)),
-    ).toBeGreaterThanOrEqual(20);
-    // inside the map it stays in the valley north of the farm, never in the farm, the strip or the meadow
-    expect(inMap.length).toBeGreaterThanOrEqual(20);
-    for (const p of inMap) expect(inside(RIVER_VALLEY, p.x, p.z), `${p.x},${p.z}`).toBe(true);
-    expect(RIVER_VALLEY.z1).toBe(EAST_OUTSKIRTS.z0);
-    expect(RIVER_VALLEY.x0).toBeGreaterThan(EAST_BARRIER.x1);
-    expect(RIVER_VALLEY.x1).toBe(MAP.x1);
-    // past the farm: east of the map's edge, all along the farm's side
-    const past = RIVER.filter((p) => p.x > MAP.x1 && p.x < MAP.x1 + FOREST_DEPTH);
-    expect(Math.min(...past.map((p) => p.z))).toBeLessThanOrEqual(EAST_OUTSKIRTS.z0);
-    expect(Math.max(...past.map((p) => p.z))).toBeGreaterThanOrEqual(EAST_OUTSKIRTS.z1);
-    // a river, not a ditch: ≥ 2 m of water in the valley; winding (it turns back on itself at least once)
-    for (const p of inMap) expect(p.h * 2).toBeGreaterThanOrEqual(2 * METRE - 1e-9);
-    const xs = inMap.map((p) => p.x);
-    expect(xs.some((x, i) => i > 0 && x < (xs[i - 1] ?? x) - 0.1)).toBe(true);
-    expect(xs.some((x, i) => i > 0 && x > (xs[i - 1] ?? x) + 0.1)).toBe(true);
-    // its water is not walkable, across its whole width, except on the bridge
-    for (const p of inMap) {
-      if (onDeck(p.x, p.z)) continue;
-      expect(isWalkable(grid, p.x, p.z), `water ${p.x},${p.z}`).toBe(false);
-      for (const s of [-1, 1])
-        expect(isWalkable(grid, p.x, p.z + s * (p.h - 0.15)), `bank side ${p.x},${p.z}`).toBe(
-          false,
-        );
-    }
-  });
-
-  it('[019:AC-19.3] a wooden bridge carries the village path over the river; both banks and every door are reached, no road is cut', () => {
-    // the deck crosses the whole river and is walkable from bank to bank
-    const h = Math.max(...inMap.map((p) => p.h));
-    expect(RIVER_BRIDGE.len).toBeGreaterThan(h + 0.4);
-    for (let z = deck.z0 + 0.1; z <= deck.z1 - 0.1; z += 0.2)
-      expect(isWalkable(grid, RIVER_BRIDGE.x, z), `deck z=${z.toFixed(1)}`).toBe(true);
-    // the north bank is reached over the bridge only: from the barn's door the walk crosses the deck
-    const farm = ITEM_PLANS.farm.door;
-    const north = { x: RIVER_BRIDGE.x, z: deck.z0 - 2 };
-    const south = { x: RIVER_BRIDGE.x, z: deck.z1 + 2 };
-    expect(bank(north.x, north.z)).not.toBe(bank(south.x, south.z));
-    const p = findPath(grid, farm, north);
-    expect(p.points.at(-1)).toEqual(north);
-    const sampled = p.points.flatMap((q, i) => {
+  /** The points of a walk, every 0.1 units. */
+  const sampled = (p: { points: readonly { x: number; z: number }[] }) =>
+    p.points.flatMap((q, i) => {
       const prev = p.points[i - 1];
       if (!prev) return [q];
       const n = Math.ceil(Math.hypot(q.x - prev.x, q.z - prev.z) / 0.1);
@@ -1225,29 +1169,235 @@ describe('V26-107: hills, the river and the riverside village of the east outski
         z: prev.z + ((q.z - prev.z) * (k + 1)) / n,
       }));
     });
-    expect(sampled.some((q) => onDeck(q.x, q.z))).toBe(true);
-    // the barn door is still ≤ 20 s from the plaza, the lane to the farm is whole
-    expect(findPath(grid, SPAWN, farm).length / WALK_SPEED).toBeLessThanOrEqual(20);
-    for (let x = FARM_PATH.x0 + 0.5; x < FARM_PATH.x1; x += 1)
-      expect(isWalkable(grid, x, 0), `lane x=${x.toFixed(1)}`).toBe(true);
-    // no road, lane or path of the map meets the water
+
+  it("[019:AC-19.1] the north side is outskirts like the other three: a forest strip crossed only by the village lane, then open land the map's whole width", () => {
+    // the strip: north of the meadow, ≥ 4 m deep, from the west strip to the east one
+    expect(NORTH_BARRIER.z1).toBeCloseTo(TOWN.z0 - MEADOW, 6);
+    expect(TOWN.z0 - NORTH_BARRIER.z1).toBeGreaterThanOrEqual(6 * METRE);
+    expect(NORTH_BARRIER.z1 - NORTH_BARRIER.z0).toBeGreaterThanOrEqual(4 * METRE);
+    expect(NORTH_BARRIER.x0).toBe(WEST_BARRIER.x0);
+    expect(NORTH_BARRIER.x1).toBe(EAST_BARRIER.x1);
+    expect(WEST_BARRIER.z0).toBe(NORTH_BARRIER.z1);
+    expect(EAST_BARRIER.z0).toBe(NORTH_BARRIER.z1);
+    // the land: the map's whole width, as deep as the south outskirts; the map grows north by the strip and the land only
+    expect(NORTH_OUTSKIRTS).toEqual({
+      x0: MAP.x0,
+      x1: MAP.x1,
+      z0: MAP.z0,
+      z1: NORTH_BARRIER.z0,
+    });
+    expect(NORTH_OUTSKIRTS.z1 - NORTH_OUTSKIRTS.z0).toBeCloseTo(OUTSKIRTS.z1 - OUTSKIRTS.z0, 6);
+    expect(MAP.x0).toBeCloseTo(-96.1, 6);
+    expect(MAP.x1).toBeCloseTo(96.1, 6);
+    expect(MAP.z0).toBeCloseTo(-90.6, 6);
+    expect(MAP.z1).toBeCloseTo(88.6, 6);
+    // the walk grid keeps its size
+    expect(WALK_EDGE).toBeCloseTo(96.1, 6);
+    // the lane continues the town's street x = 0 from the town's edge through the strip to its bridge
+    const lane = (NORTH_LANE.x0 + NORTH_LANE.x1) / 2;
+    expect(X_STREETS).toContain(lane);
+    expect(
+      STREET_SEGMENTS.some((s) => s.axis === 'x' && s.at === lane && s.from <= Z_STREETS[0]!),
+    ).toBe(true);
+    expect(NORTH_LANE.z1).toBeGreaterThanOrEqual(TOWN.z0);
+    expect(NORTH_LANE.z0).toBeLessThan(NORTH_OUTSKIRTS.z1);
+    for (let z = NORTH_LANE.z0 + 0.3; z < NORTH_LANE.z1 - 0.3; z += 0.5)
+      expect(isWalkable(grid, lane, z), `lane z=${z.toFixed(1)}`).toBe(true);
+    // every walkable cell of the strip lies on the lane
+    for (let z = NORTH_BARRIER.z0 + 0.1; z < NORTH_BARRIER.z1; z += CELL)
+      for (let x = NORTH_BARRIER.x0 + 0.1; x < NORTH_BARRIER.x1; x += CELL)
+        if (isWalkable(grid, x, z)) expect(onNorthLane(x, z), `strip ${x},${z}`).toBe(true);
+    // the open land is walkable and reached from the plaza (along the lane), west, middle and east
+    for (const q of [
+      { x: -58, z: -64 },
+      { x: 20, z: -64 },
+      { x: 60, z: -84 },
+      { x: 92.4, z: -70 },
+    ]) {
+      expect(isWalkable(grid, q.x, q.z), `${q.x},${q.z}`).toBe(true);
+      expect(findPath(grid, SPAWN, q).points.at(-1)).toEqual(q);
+    }
+  });
+
+  it("[019:AC-19.1] the mountains stand at the north-west end of that land, on the temple's side: distinct peaks in near, middle and far ranks — never walkable", () => {
+    // their foot holds the map's north-west corner and stays at that end, clear of the west outskirts and the strip
+    expect(inMountains(MAP.x0 + 1, MAP.z0 + 1)).toBe(true);
+    for (let x = -55; x <= MAP.x1; x += 5)
+      expect(inMountains(x, MAP.z0 + 0.1), `x=${x}`).toBe(false);
+    expect(inMountains(MAP.x0 + 0.1, NORTH_OUTSKIRTS.z1)).toBe(true);
+    for (let z = NORTH_OUTSKIRTS.z1 + 1; z <= MAP.z1; z += 2)
+      expect(inMountains(MAP.x0 + 0.1, z), `z=${z}`).toBe(false);
+    for (let z = NORTH_BARRIER.z0; z <= NORTH_BARRIER.z1; z += 0.5)
+      expect(inMountains(NORTH_BARRIER.x0, z)).toBe(false);
+    // every point of the map on the mountains is not walkable; a tap there walks to the nearest point off them
+    for (let x = MAP.x0 + 0.1; x < -55; x += 0.7)
+      for (let z = MAP.z0 + 0.1; z < NORTH_OUTSKIRTS.z1; z += 0.7)
+        if (inMountains(x, z)) expect(isWalkable(grid, x, z), `${x},${z}`).toBe(false);
+    const q = nearestWalkable(grid, MAP.x0 + 1, MAP.z0 + 1);
+    expect(inside(MAP, q.x, q.z) && !inMountains(q.x, q.z)).toBe(true);
+    // the peaks: on the mountains or beyond the belt, all round the north-west corner (no ridge along the whole north)
+    expect(MOUNTAIN_PEAKS.length).toBeGreaterThanOrEqual(12);
+    for (const p of MOUNTAIN_PEAKS) {
+      expect(
+        inMountains(p.x, p.z) || p.x < MAP.x0 - FOREST_DEPTH || p.z < MAP.z0 - FOREST_DEPTH,
+        `peak ${p.x},${p.z}`,
+      ).toBe(true);
+      expect(p.x, `peak ${p.x},${p.z}`).toBeLessThan(-50);
+      expect(p.z, `peak ${p.x},${p.z}`).toBeLessThan(-50);
+    }
+    expect(MOUNTAIN_PEAKS.filter((p) => inside(MAP, p.x, p.z)).length).toBeGreaterThanOrEqual(2);
+    // distinct heights in three ranks by distance from the map: near lower than middle, far the highest
+    expect(new Set(MOUNTAIN_PEAKS.map((p) => p.h)).size).toBeGreaterThanOrEqual(10);
+    const beyond = (p: (typeof MOUNTAIN_PEAKS)[number]) => Math.max(0, MAP.x0 - p.x, MAP.z0 - p.z);
+    const rank = (d0: number, d1: number) =>
+      MOUNTAIN_PEAKS.filter((p) => beyond(p) >= d0 && beyond(p) < d1).map((p) => p.h);
+    const near = rank(0, FOREST_DEPTH + 1);
+    const middle = rank(FOREST_DEPTH + 1, 35);
+    const far = rank(35, Infinity);
+    for (const r of [near, middle, far]) expect(r.length).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...near)).toBeLessThan(Math.min(...middle));
+    expect(Math.max(...middle)).toBeLessThan(Math.min(...far));
+  });
+
+  it('[019:AC-19.2] one river rises in a lake in the mountains, winds east through the north land, turns south into the valley north of the farm and flows on past the farm', () => {
+    const first = RIVER[0];
+    const last = RIVER.at(-1);
+    // its source: in the mountains, at the map's north-west corner
+    expect(first && inMountains(first.x, first.z)).toBe(true);
+    expect(first && first.x < MAP.x0 + 15 && first.z < MAP.z0 + 15).toBe(true);
+    // in the map: only on the mountains, in the north land and in the valley — never in the strip, the meadow or a zone
+    expect(inPlain.length).toBeGreaterThanOrEqual(80);
+    for (const p of inMap)
+      expect(
+        inMountains(p.x, p.z) ||
+          inside(NORTH_OUTSKIRTS, p.x, p.z) ||
+          inside(RIVER_VALLEY, p.x, p.z),
+        `${p.x.toFixed(1)},${p.z.toFixed(1)}`,
+      ).toBe(true);
+    // west to east through the north land, from the mountains' foot to beyond x = 75
+    const north = inPlain.filter((p) => p.z < NORTH_OUTSKIRTS.z1);
+    for (let i = 1; i < north.length; i++)
+      expect(north[i]!.x, `${north[i]!.x},${north[i]!.z}`).toBeGreaterThan(north[i - 1]!.x);
+    expect(Math.min(...north.map((p) => p.x))).toBeLessThan(-65);
+    expect(Math.max(...north.map((p) => p.x))).toBeGreaterThan(75);
+    // winding: it turns north and south again at least three times there
+    const turns = north.filter((p, i) => {
+      const a = north[i - 1];
+      const b = north[i + 1];
+      return a && b && (p.z - a.z) * (b.z - p.z) < 0;
+    });
+    expect(turns.length).toBeGreaterThanOrEqual(3);
+    // then south through the valley north of the farm and on, east of the map's edge, all along the farm's side
+    expect(inPlain.some((p) => inside(RIVER_VALLEY, p.x, p.z) && p.z > -45)).toBe(true);
+    expect(last && last.z > MAP.z1 && last.x > MAP.x1).toBe(true);
+    const past = RIVER.filter((p) => p.x > MAP.x1 && p.x < MAP.x1 + FOREST_DEPTH);
+    expect(Math.min(...past.map((p) => p.z))).toBeLessThanOrEqual(EAST_OUTSKIRTS.z0);
+    expect(Math.max(...past.map((p) => p.z))).toBeGreaterThanOrEqual(EAST_OUTSKIRTS.z1);
+    // a river, not a ditch: ≥ 2 m of water off the mountains
+    for (const p of inPlain) expect(p.h * 2).toBeGreaterThanOrEqual(2 * METRE - 1e-9);
+    // its water is not walkable, across its whole width, except on a bridge's deck
+    for (const p of inPlain) {
+      if (onDeck(p.x, p.z)) continue;
+      expect(isWalkable(grid, p.x, p.z), `water ${p.x},${p.z}`).toBe(false);
+      for (const [sx, sz] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const x = p.x + sx * (p.h - 0.15);
+        const z = p.z + sz * (p.h - 0.15);
+        if (!onDeck(x, z)) expect(isWalkable(grid, x, z), `bank side ${x},${z}`).toBe(false);
+      }
+      expect(riverClearance(p.x, p.z)).toBeLessThan(0);
+    }
+  });
+
+  it('[019:AC-19.3] bridges carry the lane and the village paths over the river; every door is reached, no road is cut', () => {
+    const h = Math.max(...inPlain.map((p) => p.h));
+    expect(RIVER_BRIDGES.length).toBeGreaterThanOrEqual(4);
+    expect(RIVER_BRIDGES).toContain(LANE_BRIDGE);
+    expect(LANE_BRIDGE.x).toBe((NORTH_LANE.x0 + NORTH_LANE.x1) / 2);
+    expect(NORTH_LANE.z0).toBeCloseTo(LANE_BRIDGE.z + LANE_BRIDGE.len, 6);
+    for (const b of RIVER_BRIDGES) {
+      // on the river where it runs east–west (the deck square across it), longer than the river is wide
+      const c = RIVER.find((p) => Math.abs(p.x - b.x) < 1e-6 && Math.abs(p.z - b.z) < 1e-6);
+      expect(c, `bridge ${b.x}`).toBeDefined();
+      const i = RIVER.indexOf(c!);
+      const a = RIVER[i - 1]!;
+      const d = RIVER[i + 1]!;
+      expect(Math.abs(d.z - a.z) / Math.abs(d.x - a.x), `bridge ${b.x}`).toBeLessThan(0.2);
+      expect(b.len).toBeGreaterThan(h + 0.4);
+      for (let z = b.z - b.len + 0.1; z <= b.z + b.len - 0.1; z += 0.2)
+        expect(isWalkable(grid, b.x, z), `deck ${b.x},${z.toFixed(1)}`).toBe(true);
+      // the banks it joins: the shortest walk from one to the other crosses its deck
+      const s = { x: b.x, z: b.z + b.len + 1 };
+      const n = { x: b.x, z: b.z - b.len - 1 };
+      expect(bank(s.x, s.z)).not.toBe(bank(n.x, n.z));
+      const p = findPath(grid, s, n);
+      expect(p.points.at(-1)).toEqual(n);
+      expect(
+        sampled(p).some((q) => onDeck(q.x, q.z)),
+        `bridge ${b.x}`,
+      ).toBe(true);
+      expect(findPath(grid, SPAWN, n).points.at(-1)).toEqual(n);
+    }
+    // the doors of #1 – #19 are reached as before; the temple and the farm as fast as before
+    for (const id of CITY_ITEM_IDS) {
+      const door = ITEM_PLANS[id].door;
+      expect(findPath(grid, SPAWN, door).points.at(-1), id).toEqual(door);
+    }
+    const temple = findPath(grid, SPAWN, ITEM_PLANS.temple.door).length / WALK_SPEED;
+    expect(temple).toBeGreaterThanOrEqual(10);
+    expect(temple).toBeLessThanOrEqual(18);
+    expect(findPath(grid, SPAWN, ITEM_PLANS.farm.door).length / WALK_SPEED).toBeLessThanOrEqual(20);
+    // no road, lane or path of the map meets the water; the village's paths meet it only at a bridge's deck
     for (const q of RIVER)
-      for (const s of [-1, 0, 1]) {
-        const x = q.x;
-        const z = q.z + s * q.h;
-        expect(onStreet(x, z) || onOutRoad(x, z) || onTemplePath(x, z) || onFarmPath(x, z)).toBe(
-          false,
-        );
+      for (const [sx, sz] of [
+        [0, 0],
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const x = q.x + sx * q.h;
+        const z = q.z + sz * q.h;
+        expect(
+          onStreet(x, z) ||
+            onOutRoad(x, z) ||
+            onTemplePath(x, z) ||
+            onFarmPath(x, z) ||
+            onNorthLane(x, z),
+          `${x},${z}`,
+        ).toBe(false);
+        if (!onDeck(x, z))
+          for (const p of VILLAGE.paths)
+            expect(inside(rectOf(p), x, z), `path ${p.x},${p.z} / water ${x},${z}`).toBe(false);
       }
   });
 
-  it('[019:AC-19.4] 8 – 14 small farm-style houses stand on both banks — obstacles in the valley, clear of the water, each door reached; none is a building of §7', () => {
+  it('[019:AC-19.4] 12 – 20 small farm-style houses in hamlets on both banks — obstacles clear of the water, each door reached; scenery only', () => {
     const houses = VILLAGE.houses;
-    expect(houses.length).toBeGreaterThanOrEqual(8);
-    expect(houses.length).toBeLessThanOrEqual(14);
+    expect(houses.length).toBeGreaterThanOrEqual(12);
+    expect(houses.length).toBeLessThanOrEqual(20);
     const sides = houses.map((h) => bank(h.x, h.z));
-    expect(sides.filter((s) => s > 0).length).toBeGreaterThanOrEqual(3);
-    expect(sides.filter((s) => s < 0).length).toBeGreaterThanOrEqual(3);
+    expect(sides.filter((s) => s > 0).length).toBeGreaterThanOrEqual(5);
+    expect(sides.filter((s) => s < 0).length).toBeGreaterThanOrEqual(5);
+    // in the north land (most of them) and the valley; in small hamlets (each house has a neighbour ≤ 15 units away; ≥ 3
+    // groups apart)
+    expect(houses.filter((h) => inside(NORTH_OUTSKIRTS, h.x, h.z)).length).toBeGreaterThanOrEqual(
+      10,
+    );
+    for (const h of houses)
+      expect(houses.some((o) => o !== h && Math.hypot(o.x - h.x, o.z - h.z) <= 15)).toBe(true);
+    const groups: (typeof houses)[number][][] = [];
+    for (const h of houses) {
+      const near = groups.filter((g) => g.some((o) => Math.hypot(o.x - h.x, o.z - h.z) <= 15));
+      const merged = [h, ...near.flat()];
+      for (const g of near) groups.splice(groups.indexOf(g), 1);
+      groups.push(merged);
+    }
+    expect(groups.length).toBeGreaterThanOrEqual(3);
     const solids = [
       ...houses.map(footprint),
       ...VILLAGE.plots.map(rectOf),
@@ -1264,49 +1414,93 @@ describe('V26-107: hills, the river and the riverside village of the east outski
       }
     for (const h of houses) {
       const r = footprint(h);
-      expect(inside(RIVER_VALLEY, r.x0, r.z0) && inside(RIVER_VALLEY, r.x1, r.z1)).toBe(true);
+      expect(
+        [NORTH_OUTSKIRTS, RIVER_VALLEY].some((z) => inside(z, r.x0, r.z0) && inside(z, r.x1, r.z1)),
+        `house ${h.x},${h.z}`,
+      ).toBe(true);
+      expect(inMountains(h.x, h.z)).toBe(false);
       expect(Math.max(h.w, h.d)).toBeLessThanOrEqual(3.2);
+      for (const p of VILLAGE.paths)
+        expect(overlaps(r, rectOf(p)), `house ${h.x},${h.z} / path`).toBe(false);
       // an obstacle, clear of the water, its door reached from the plaza
       expect(isWalkable(grid, h.x, h.z), `house ${h.x},${h.z}`).toBe(false);
-      for (const q of inMap)
-        expect(
-          Math.max(r.x0 - q.x, q.x - r.x1, r.z0 - q.z, q.z - r.z1),
-          `house ${h.x},${h.z} / water ${q.x},${q.z}`,
-        ).toBeGreaterThan(q.h);
+      for (const q of RIVER)
+        expect(outside(r, q.x, q.z), `house ${h.x},${h.z} / water ${q.x},${q.z}`).toBeGreaterThan(
+          q.h + 0.5,
+        );
       const f = front(h);
       expect(isWalkable(grid, f.x, f.z), `door of ${h.x},${h.z}`).toBe(true);
       expect(findPath(grid, SPAWN, f).points.at(-1)).toEqual(f);
     }
-    // plots, stacks, bamboo, the wheel and the village trees are obstacles too
+    // plots, stacks, bamboo, the wheel and the village's trees are obstacles too, off the paths
     for (const p of [...VILLAGE.plots, ...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel])
       expect(isWalkable(grid, p.x, p.z), `${p.x},${p.z}`).toBe(false);
     for (const t of VILLAGE.trees) {
       expect(TOWN_DECOR.trees).toContainEqual(t);
       expect(isWalkable(grid, t.x, t.z)).toBe(false);
     }
+    // the wheel stands at the water's edge, its wheel in the water; the jetty reaches into the water, the boat floats
+    const w = VILLAGE.wheel;
+    expect(riverClearance(w.x, w.z)).toBeGreaterThan(w.r - 0.01);
+    expect(riverClearance(w.x, w.z)).toBeLessThan(1.2);
+    expect(riverClearance(w.x, w.z + w.side * 1.3)).toBeLessThan(-0.6);
+    const j = rectOf(VILLAGE.jetty);
+    expect(riverClearance((j.x0 + j.x1) / 2, j.z1)).toBeLessThan(0);
+    expect(riverClearance((j.x0 + j.x1) / 2, j.z0)).toBeGreaterThan(0);
+    const b = VILLAGE.boat;
+    for (const s of [-1, 0, 1]) expect(riverClearance(b.x + (s * b.len) / 2, b.z)).toBeLessThan(0);
+    // trees are scattered over the land too, clear of the water, the bridges and the lane
+    const scattered = TOWN_DECOR.trees.filter(
+      (t) => inside(NORTH_OUTSKIRTS, t.x, t.z) && !VILLAGE.trees.includes(t),
+    );
+    expect(scattered.length).toBeGreaterThanOrEqual(20);
+    for (const t of scattered) {
+      expect(riverClearance(t.x, t.z)).toBeGreaterThan(1);
+      expect(inMountains(t.x, t.z)).toBe(false);
+      expect(Math.abs(t.x - LANE_BRIDGE.x)).toBeGreaterThan(1.2 + 0.5);
+    }
     // scenery only: no new building, no new "Chỉ đường" row
     expect(CITY_ITEM_IDS).toHaveLength(19);
     expect(DESTINATION_IDS.some((id) => (id as string).includes('village'))).toBe(false);
   });
 
-  it('[019:AC-19.5] the valley opens the woods north of the farm; the forest strip, a fringe by it and the woods south of the farm stay forest; the old doors and roads are unchanged', () => {
-    expect(EAST_WOODS[0]).toEqual({
-      x0: EAST_BARRIER.x1,
-      x1: RIVER_VALLEY.x0,
-      z0: MAP.z0,
+  it("[019:AC-19.5] the temple's and the farm's outskirts keep their layout: the woods round them, the valley joining the north land to the farm", () => {
+    // the woods north and south of the temple's zone stay forest (the north one now meets the north land)
+    expect(WEST_WOODS).toEqual([
+      { x0: MAP.x0, x1: WEST_BARRIER.x0, z0: NORTH_OUTSKIRTS.z1, z1: WEST_OUTSKIRTS.z0 },
+      { x0: MAP.x0, x1: WEST_BARRIER.x0, z0: WEST_OUTSKIRTS.z1, z1: MAP.z1 },
+    ]);
+    for (const z of [
+      NORTH_OUTSKIRTS.z1 + 1,
+      -45,
+      WEST_OUTSKIRTS.z0 - 1,
+      WEST_OUTSKIRTS.z1 + 3,
+      MAP.z1 - 2,
+    ])
+      for (const x of [MAP.x0 + 1, -75, WEST_BARRIER.x0 - 1])
+        expect(isWalkable(grid, x, z), `west woods ${x},${z}`).toBe(false);
+    // the fringe by the east strip and the woods south of the farm stay forest; the valley is open
+    expect(EAST_WOODS).toEqual([
+      { x0: EAST_BARRIER.x1, x1: RIVER_VALLEY.x0, z0: NORTH_OUTSKIRTS.z1, z1: EAST_OUTSKIRTS.z0 },
+      { x0: EAST_BARRIER.x1, x1: MAP.x1, z0: EAST_OUTSKIRTS.z1, z1: MAP.z1 },
+    ]);
+    expect(RIVER_VALLEY).toEqual({
+      x0: EAST_BARRIER.x1 + 3.5,
+      x1: MAP.x1,
+      z0: NORTH_OUTSKIRTS.z1,
       z1: EAST_OUTSKIRTS.z0,
     });
-    expect(EAST_WOODS[1]).toEqual({
-      x0: EAST_BARRIER.x1,
-      x1: MAP.x1,
-      z0: EAST_OUTSKIRTS.z1,
-      z1: MAP.z1,
+    for (const z of [NORTH_OUTSKIRTS.z1 + 1, -45, EAST_OUTSKIRTS.z0 - 1])
+      expect(isWalkable(grid, EAST_BARRIER.x1 + 1, z), `fringe z=${z}`).toBe(false);
+    // the farm's hay field reaches the valley and the north land
+    const hay = { x: (RIVER_VALLEY.x0 + RIVER_VALLEY.x1) / 2, z: RIVER_VALLEY.z1 - 0.8 };
+    expect(findPath(grid, ITEM_PLANS.farm.door, hay).points.at(-1)).toEqual(hay);
+    expect(findPath(grid, ITEM_PLANS.farm.door, { x: 70, z: -64 }).points.at(-1)).toEqual({
+      x: 70,
+      z: -64,
     });
-    // the valley's open grass is walkable and joined to the farm's hay field
-    const lane = { x: (RIVER_VALLEY.x0 + RIVER_VALLEY.x1) / 2, z: RIVER_VALLEY.z1 - 0.8 };
-    expect(isWalkable(grid, lane.x, lane.z)).toBe(true);
-    expect(findPath(grid, ITEM_PLANS.farm.door, lane).points.at(-1)).toEqual(lane);
-    // the barn's door is where it was (V26-70)
+    // the doors of the temple and the barn are where they were (V26-67, V26-70)
+    expect(TEMPLE_DOOR).toEqual({ x: WEST_BARRIER.x0 - 5.1, z: 0 });
     expect(ITEM_PLANS.farm.door.x).toBeCloseTo(EAST_OUTSKIRTS.x0 + 19, 6);
     expect(ITEM_PLANS.farm.door.z).toBeCloseTo(-4.95, 6);
   });
@@ -1679,6 +1873,28 @@ function referenceWalkGrid(): { n: number; ok: Uint8Array } {
     (x, z) => segDistance(x, z, BRIDGE_DECK) <= deck,
     1,
   );
+  for (const s of RIVER_WATER) {
+    const r = s.half + R;
+    paint(
+      Math.min(s.ax, s.bx) - r,
+      Math.max(s.ax, s.bx) + r,
+      Math.min(s.az, s.bz) - r,
+      Math.max(s.az, s.bz) + r,
+      (x, z) => segDistance(x, z, s) <= r,
+      0,
+    );
+  }
+  for (const b of RIVER_BRIDGES) {
+    const hw = b.half - R;
+    paint(
+      b.x - hw,
+      b.x + hw,
+      b.z - b.len,
+      b.z + b.len,
+      (x, z) => Math.abs(x - b.x) <= hw && Math.abs(z - b.z) <= b.len,
+      1,
+    );
+  }
   for (const b of BLOCKERS) {
     const [x0, x1, z0, z1] =
       b.kind === 'disc'

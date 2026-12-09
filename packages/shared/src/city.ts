@@ -90,7 +90,7 @@ export const OUTSKIRTS: Rect = {
 };
 /**
  * 024 V26-67 (AC-2.1, AC-2.2, AC-2.7): the west outskirts "Ngoại ô phía tây" beyond a forest strip west of the meadow — the
- * strip runs the map's whole height (the two outskirts never meet) and only "Đường lên chùa" crosses it. The zone is a
+ * strip runs from the north strip to the map's south edge (the outskirts never meet) and only "Đường lên chùa" crosses it. The zone is a
  * grass band around the road's line; the rest of the land west of the strip is forest (`WEST_WOODS`).
  */
 export const WEST_BARRIER: Rect = {
@@ -107,7 +107,7 @@ export const WEST_OUTSKIRTS: Rect = {
 };
 /**
  * V26-70 (owner 2026-12-01): the east outskirts "Ngoại ô phía đông" with the dairy farm, beyond a forest strip east of the
- * meadow — like the west ones: the strip runs the map's whole height (no outskirts meet another) and only "Đường vào trang
+ * meadow — like the west ones: the strip runs from the north strip to the map's south edge and only "Đường vào trang
  * trại" crosses it; the rest of the land east of the strip is forest (`EAST_WOODS`). Same width as the west outskirts, so
  * the map stays symmetric and `WALK_EDGE` (the walk grid) does not grow.
  */
@@ -123,30 +123,51 @@ export const EAST_OUTSKIRTS: Rect = {
   z0: -30,
   z1: 30,
 };
+/**
+ * V26-107 (owner 2026-12-09: «Hướng núi và hướng sông chảy sẽ là phần đất ngoại ô trống còn lại … núi đồi sẽ ở đầu góc
+ * hướng chùa đi qua và sông sẽ chạy xuống vùng nông trại ở dưới»): the north outskirts "Ngoại ô phía bắc", the map's fourth
+ * side — like the other three beyond a forest strip (≥ 4 m deep, from the west strip to the east one) crossed only by the
+ * village lane (`NORTH_LANE`), then open land as deep as the south outskirts over the map's whole width: the mountains in
+ * its north-west corner on the temple's side (`MOUNTAINS`), the river winding through it from west to east and down south
+ * past the farm (`RIVER`), the riverside hamlets on both banks (`VILLAGE`). The map grows north by the strip and the land.
+ */
+export const NORTH_BARRIER: Rect = {
+  x0: WEST_BARRIER.x0,
+  x1: EAST_BARRIER.x1,
+  z0: MEADOW_RECT.z0 - BARRIER_DEPTH,
+  z1: MEADOW_RECT.z0,
+};
+export const NORTH_OUTSKIRTS: Rect = {
+  x0: WEST_OUTSKIRTS.x0,
+  x1: EAST_OUTSKIRTS.x1,
+  z0: NORTH_BARRIER.z0 - (OUTSKIRTS.z1 - OUTSKIRTS.z0),
+  z1: NORTH_BARRIER.z0,
+};
 export const MAP: Rect = {
   x0: WEST_OUTSKIRTS.x0,
   x1: EAST_OUTSKIRTS.x1,
-  z0: MEADOW_RECT.z0,
+  z0: NORTH_OUTSKIRTS.z0,
   z1: OUTSKIRTS.z1,
 };
 /** The forest west of the strip, north and south of the west outskirts (not walkable, drawn like the strip). */
 export const WEST_WOODS: readonly Rect[] = [
-  { x0: MAP.x0, x1: WEST_BARRIER.x0, z0: MAP.z0, z1: WEST_OUTSKIRTS.z0 },
+  { x0: MAP.x0, x1: WEST_BARRIER.x0, z0: NORTH_OUTSKIRTS.z1, z1: WEST_OUTSKIRTS.z0 },
   { x0: MAP.x0, x1: WEST_BARRIER.x0, z0: WEST_OUTSKIRTS.z1, z1: MAP.z1 },
 ];
 /**
- * V26-107 (owner 2026-12-09): the woods north of the farm open into a river valley — grass, the river and the riverside
- * village "bản làng" (`RIVER`, `VILLAGE`) — walkable from the farm's hay field; a fringe of forest stays by the strip.
+ * V26-107 (owner 2026-12-09): the woods north of the farm open into a river valley — grass, the river on its way south and
+ * a few houses of the riverside village (`RIVER`, `VILLAGE`) — joining the north outskirts to the farm's hay field; a
+ * fringe of forest stays by the strip.
  */
 export const RIVER_VALLEY: Rect = {
   x0: EAST_BARRIER.x1 + 3.5,
   x1: MAP.x1,
-  z0: MAP.z0,
+  z0: NORTH_OUTSKIRTS.z1,
   z1: EAST_OUTSKIRTS.z0,
 };
 /** V26-70: the forest east of the strip, north (V26-107: only the fringe west of the valley) and south of the farm. */
 export const EAST_WOODS: readonly Rect[] = [
-  { x0: EAST_BARRIER.x1, x1: RIVER_VALLEY.x0, z0: MAP.z0, z1: EAST_OUTSKIRTS.z0 },
+  { x0: EAST_BARRIER.x1, x1: RIVER_VALLEY.x0, z0: NORTH_OUTSKIRTS.z1, z1: EAST_OUTSKIRTS.z0 },
   { x0: EAST_BARRIER.x1, x1: MAP.x1, z0: EAST_OUTSKIRTS.z1, z1: MAP.z1 },
 ];
 export const FOREST_DEPTH = 7.5;
@@ -281,9 +302,13 @@ export const OUT_ROAD: Rect = {
 };
 /** The paved end of the road beyond the level crossing (walkable). */
 export const CAR_PARK: Rect = { x0: -35.5, x1: -30.3, z0: OUT_ROAD.z0, z1: OUT_ROAD.z1 };
-/** Two N–S tracks on sleepers, running into the barrier forest and the outer belt (§7 #16); the rails' centre lines. */
+/**
+ * Two N–S tracks on sleepers, running into the barrier forest and the outer belt (§7 #16); the rails' centre lines.
+ * V26-107: 6 units into the belt (was 3) — the map grew north and zoom 0 shrank, so the web cuts the forests along them to
+ * keep ≥ 40 px of tracks in view at 360×640 (022 NFR-17).
+ */
 export const TRACK_XS = [-27.6, -25.4] as const;
-export const TRACKS: Rect = { x0: -28.4, x1: -24.6, z0: BARRIER.z0 + 2, z1: OUTSKIRTS.z1 + 3 };
+export const TRACKS: Rect = { x0: -28.4, x1: -24.6, z0: BARRIER.z0 + 2, z1: OUTSKIRTS.z1 + 6 };
 /** The level crossing: the only place the road (and a walk) crosses the tracks. */
 export const CROSSING: Rect = {
   x0: TRACKS.x0 - 1.2,
@@ -402,14 +427,48 @@ export const FARM_PADDIES: readonly { x: number; z: number; w: number; d: number
   return out;
 })();
 
-/* ---------- V26-107: the hills, the river and the riverside village ("bản làng") of the east outskirts ---------- */
+/* ---------- V26-107: the north outskirts — the mountains, the river and the riverside village ("bản làng") ---------- */
 
 /**
- * V26-107 (owner 2026-12-09): far hills and mountains beyond the forest belt north of the map — a backdrop drawn by the web
- * (three ridges, the farther the paler), never walkable (outside `MAP`). The rect bounds what is drawn; the map does not
- * grow, so zoom 0 % still shows the whole map.
+ * V26-107: the mountains at the north-west end of the north outskirts, on the temple's side — their foot is the part of
+ * an ellipse about a point beyond the map's north-west corner that lies in the map (never walkable); the range rises from
+ * it and goes on beyond the forest belt round that corner. The web draws slopes, ridges, cliffs, snow, forest and haze
+ * round the summits (`MOUNTAIN_PEAKS`).
  */
-export const HILLS: Rect = { x0: -240, x1: 600, z0: -420, z1: MAP.z0 - FOREST_DEPTH - 0.1 };
+export const MOUNTAINS = { x: -110, z: -105, rx: 50.5, rz: 46.2 } as const;
+/** True on the mountains (inside their foot). */
+export function inMountains(x: number, z: number): boolean {
+  const u = (x - MOUNTAINS.x) / MOUNTAINS.rx;
+  const v = (z - MOUNTAINS.z) / MOUNTAINS.rz;
+  return u * u + v * v < 1;
+}
+/** A summit of the range: where it stands, its height and the radius of its foot (map units). */
+export interface Peak {
+  x: number;
+  z: number;
+  h: number;
+  r: number;
+}
+export const MOUNTAIN_PEAKS: readonly Peak[] = [
+  // in the map's corner and its belt (the near rank: wooded feet, rocky tops)
+  { x: -88, z: -88, h: 24, r: 13 },
+  { x: -76, z: -87, h: 16, r: 9 },
+  { x: -91, z: -72, h: 18, r: 10 },
+  { x: -66, z: -99, h: 13, r: 9 },
+  // just beyond the belt round the corner (the middle rank)
+  { x: -112, z: -98, h: 36, r: 20 },
+  { x: -100, z: -116, h: 32, r: 18 },
+  { x: -124, z: -80, h: 34, r: 18 },
+  { x: -114, z: -58, h: 28, r: 13 },
+  { x: -84, z: -112, h: 30, r: 16 },
+  { x: -58, z: -110, h: 26, r: 12 },
+  // the far rank, the highest (snow), the hazier
+  { x: -140, z: -118, h: 62, r: 34 },
+  { x: -112, z: -140, h: 56, r: 30 },
+  { x: -152, z: -88, h: 50, r: 30 },
+  { x: -84, z: -138, h: 46, r: 26 },
+  { x: -170, z: -140, h: 70, r: 40 },
+];
 
 /** A point of the river's centre line with the half width of its water there. */
 export interface RiverPoint {
@@ -419,25 +478,47 @@ export interface RiverPoint {
 }
 
 /**
- * The river's course (control points, source → mouth): from a lake in the far mountains down through the hills, along
- * the outside of the forest belt, through the belt into the valley north of the farm (a meander round the village, a
- * straight reach under the bridge), out through the map's east edge and on south through the forest east of the farm.
- * The straight reach (`RIVER_BRIDGE.reach`) is 5 evenly spaced points on one line, so the smoothed course stays straight
- * there and the bridge stands square across it.
+ * The river's course (control points, source → mouth): from its lake on a shoulder of the mountains, over a cascade and
+ * out of the mountains' foot, winding east through the north outskirts (a footbridge at each hamlet, the lane's bridge
+ * between them — a bridge stands where the river runs east–west), turning south at the north-east into the valley north
+ * of the farm (a meander round the village, a straight reach under its footbridge), out through the map's east edge and
+ * on south through the forest east of the farm.
  */
 const RIVER_COURSE: readonly RiverPoint[] = [
-  { x: 4, z: -196, h: 0.7 },
-  { x: 11, z: -176, h: 0.8 },
-  { x: 5, z: -156, h: 0.85 },
-  { x: 13, z: -136, h: 0.95 },
-  { x: 24, z: -117, h: 1.05 },
-  { x: 31, z: -99, h: 1.15 },
-  { x: 38, z: -84, h: 1.2 },
-  { x: 46, z: -72.5, h: 1.3 },
-  { x: 55, z: -66.6, h: 1.4 },
-  { x: 63, z: -66.0, h: 1.5 },
-  { x: 70.5, z: -67.2, h: 1.55 },
-  { x: 77, z: -64.6, h: 1.65 },
+  { x: -87.5, z: -83.2, h: 0.7 },
+  { x: -84.0, z: -81.4, h: 0.8 },
+  { x: -80.5, z: -79.6, h: 0.9 },
+  { x: -77.0, z: -78.3, h: 1.0 },
+  { x: -73.5, z: -77.2, h: 1.3 },
+  { x: -70.0, z: -76.2, h: 1.7 },
+  { x: -65.0, z: -74.8, h: 1.7 },
+  { x: -59.0, z: -74.0, h: 1.7 },
+  { x: -53.0, z: -74.8, h: 1.7 },
+  { x: -47.5, z: -76.8, h: 1.7 },
+  { x: -42.0, z: -78.6, h: 1.7 },
+  { x: -37.0, z: -79.0, h: 1.7 },
+  { x: -32.0, z: -78.6, h: 1.7 },
+  { x: -26.5, z: -77.0, h: 1.7 },
+  { x: -21.0, z: -75.0, h: 1.7 },
+  { x: -15.0, z: -73.4, h: 1.7 },
+  { x: -9.5, z: -72.6, h: 1.7 },
+  { x: -5.0, z: -72.6, h: 1.7 },
+  { x: 0.0, z: -72.5, h: 1.7 },
+  { x: 5.0, z: -72.6, h: 1.7 },
+  { x: 10.0, z: -73.4, h: 1.7 },
+  { x: 15.5, z: -75.2, h: 1.7 },
+  { x: 21.0, z: -77.4, h: 1.7 },
+  { x: 27.0, z: -79.0, h: 1.7 },
+  { x: 33.0, z: -79.6, h: 1.7 },
+  { x: 38.0, z: -79.8, h: 1.7 },
+  { x: 43.0, z: -79.6, h: 1.7 },
+  { x: 48.5, z: -78.2, h: 1.7 },
+  { x: 53.5, z: -75.8, h: 1.7 },
+  { x: 58.5, z: -73.2, h: 1.7 },
+  { x: 64.0, z: -71.2, h: 1.7 },
+  { x: 70.0, z: -70.4, h: 1.7 },
+  { x: 75.4, z: -68.6, h: 1.7 },
+  { x: 79.2, z: -64.8, h: 1.7 },
   { x: 80.6, z: -60.4, h: 1.7 },
   { x: 80.4, z: -56.0, h: 1.7 },
   { x: 79.2, z: -52.0, h: 1.7 },
@@ -506,16 +587,80 @@ export const RIVER: readonly RiverPoint[] = (() => {
 })();
 
 /**
- * The wooden bridge of the village path over the straight reach: its deck runs across the river (along z), `half` = half
- * its width along the river, `len` = half its length (bank to bank); `reach` = the straight stretch (x) around it.
+ * The river's water inside the map (a little wider than drawn, so the chibi's feet stay on the bank): segments of the
+ * centre line with their half width. Like the park's pond the walk grid clears it and then opens the bridges' decks.
  */
-export const RIVER_BRIDGE = {
-  x: 81.4,
-  z: -38.5,
-  half: 0.7,
-  len: 2.4,
-  reach: [77.8, 85.0],
-} as const;
+export const RIVER_WATER: readonly (Segment & { half: number })[] = (() => {
+  const grow = 0.05;
+  const out: (Segment & { half: number })[] = [];
+  for (let i = 1; i < RIVER.length; i++) {
+    const p = RIVER[i - 1];
+    const q = RIVER[i];
+    if (!p || !q) continue;
+    const m = Math.max(p.h, q.h) + 1;
+    if (
+      Math.max(p.x, q.x) + m <= MAP.x0 ||
+      Math.min(p.x, q.x) - m >= MAP.x1 ||
+      Math.max(p.z, q.z) + m <= MAP.z0 ||
+      Math.min(p.z, q.z) - m >= MAP.z1
+    )
+      continue;
+    out.push({ ax: p.x, az: p.z, bx: q.x, bz: q.z, half: Math.max(p.h, q.h) + grow });
+  }
+  return out;
+})();
+
+/** How far (x, z) lies from the river's water (negative in it). */
+export function riverClearance(x: number, z: number): number {
+  let best = Infinity;
+  for (const s of RIVER_WATER) {
+    const dx = s.bx - s.ax;
+    const dz = s.bz - s.az;
+    const len2 = dx * dx + dz * dz;
+    const t = len2 ? Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / len2)) : 0;
+    const d = Math.hypot(x - (s.ax + dx * t), z - (s.az + dz * t)) - s.half;
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+/**
+ * A wooden bridge over the river where it runs east–west: its deck runs across the river (along z), `half` = half its
+ * width (along the river), `len` = half its length (bank to bank). The walk crosses only on the decks.
+ */
+export interface RiverBridge {
+  x: number;
+  z: number;
+  half: number;
+  len: number;
+}
+/** The lane's bridge (as wide as the lane), the footbridges of the west and east hamlets, the valley's footbridge. */
+export const LANE_BRIDGE: RiverBridge = { x: 0, z: -72.5, half: 1.2, len: 2.4 };
+export const RIVER_BRIDGES: readonly RiverBridge[] = [
+  { x: -37, z: -79.0, half: 0.7, len: 2.4 },
+  LANE_BRIDGE,
+  { x: 38, z: -79.8, half: 0.7, len: 2.4 },
+  { x: 81.4, z: -38.5, half: 0.7, len: 2.4 },
+];
+/** True on a bridge's deck (between its rails). */
+export function onRiverBridge(x: number, z: number): boolean {
+  return RIVER_BRIDGES.some((b) => Math.abs(x - b.x) <= b.half && Math.abs(z - b.z) <= b.len);
+}
+
+/**
+ * V26-107: the village lane ("đường làng") — a packed-earth lane continuing the town's street x = 0 north from the town's
+ * edge across the meadow and the north strip to the lane's bridge (the only way through the strip).
+ */
+export const NORTH_LANE: Rect = {
+  x0: LANE_BRIDGE.x - 1.2,
+  x1: LANE_BRIDGE.x + 1.2,
+  z0: LANE_BRIDGE.z + LANE_BRIDGE.len,
+  z1: TOWN.z0 + 0.3,
+};
+/** True on the village lane (V26-107). */
+export function onNorthLane(x: number, z: number): boolean {
+  return x >= NORTH_LANE.x0 && x <= NORTH_LANE.x1 && z >= NORTH_LANE.z0 && z <= NORTH_LANE.z1;
+}
 
 /** One of the village's small houses: footprint w × d in its own frame (door side = +z), turned by `turn` quarter turns. */
 export interface VillageHouse {
@@ -529,102 +674,113 @@ export interface VillageHouse {
 }
 
 /**
- * The riverside village (V26-107): small log houses like the farm's cabins on both banks — the north bank reached over the
- * bridge —, fenced vegetable plots, haystacks, bamboo clumps, a water wheel at the bend, a jetty with a moored boat, trees,
- * packed-earth paths (drawn only; they lie on the walkable grass). Scenery: no name, no tap action, no "Chỉ đường" row.
+ * The riverside village (V26-107): small log houses like the farm's cabins in hamlets on both banks — the west hamlet and
+ * the east hamlet at their footbridges, the lane's hamlet at its bridge, a few houses in the valley north of the farm —,
+ * fenced vegetable plots, haystacks, bamboo clumps, a water wheel, a jetty with a moored boat, trees, packed-earth paths
+ * along both banks to the bridges (drawn only; they lie on the walkable grass). Scenery: no name, no tap action, no
+ * "Chỉ đường" row.
  */
 export const VILLAGE = {
   houses: [
-    // the north bank (over the bridge)
+    // the west hamlet: north bank, south bank
+    { x: -43.0, z: -87.6, w: 2.8, d: 2.5, turn: 0, roof: 0 },
+    { x: -31.4, z: -87.6, w: 2.6, d: 2.4, turn: 0, roof: 2 },
+    { x: -44.6, z: -68.8, w: 2.8, d: 2.5, turn: 0, roof: 1 },
+    { x: -30.2, z: -68.6, w: 2.6, d: 2.4, turn: 0, roof: 3 },
+    // the lane's hamlet: north bank (two facing the lane, two at the bank path's end), south bank
+    { x: -6.4, z: -79.6, w: 2.8, d: 2.5, turn: 1, roof: 3 },
+    { x: 6.6, z: -80.2, w: 2.6, d: 2.4, turn: 3, roof: 1 },
+    { x: -5.0, z: -87.8, w: 2.8, d: 2.5, turn: 0, roof: 2 },
+    { x: 5.4, z: -87.6, w: 2.6, d: 2.4, turn: 0, roof: 0 },
+    { x: -6.6, z: -66.6, w: 2.6, d: 2.4, turn: 0, roof: 1 },
+    { x: 7.0, z: -66.6, w: 2.8, d: 2.4, turn: 0, roof: 2 },
+    // the east hamlet: north bank, south bank
+    { x: 32.6, z: -87.8, w: 2.8, d: 2.5, turn: 0, roof: 1 },
+    { x: 44.0, z: -87.6, w: 2.6, d: 2.4, turn: 0, roof: 3 },
+    { x: 31.6, z: -69.4, w: 2.6, d: 2.4, turn: 0, roof: 0 },
+    { x: 45.0, z: -69.0, w: 2.8, d: 2.5, turn: 0, roof: 2 },
+    // the valley north of the farm: east bank, south bank
     { x: 84.0, z: -51.8, w: 2.8, d: 2.5, turn: 0, roof: 0 },
     { x: 89.0, z: -52.0, w: 3.0, d: 2.6, turn: 0, roof: 1 },
-    { x: 93.6, z: -51.4, w: 2.6, d: 2.4, turn: 0, roof: 2 },
-    { x: 79.8, z: -45.6, w: 2.6, d: 2.4, turn: 0, roof: 3 },
     { x: 85.4, z: -45.8, w: 3.0, d: 2.6, turn: 0, roof: 2 },
-    { x: 91.0, z: -45.2, w: 2.8, d: 2.4, turn: 0, roof: 0 },
-    // the west and south bank (towards the farm)
-    { x: 65.8, z: -51.6, w: 2.8, d: 2.5, turn: 0, roof: 1 },
-    { x: 71.0, z: -52.4, w: 2.6, d: 2.4, turn: 0, roof: 0 },
-    { x: 65.2, z: -45.6, w: 2.6, d: 2.4, turn: 1, roof: 3 },
-    { x: 66.2, z: -39.6, w: 2.8, d: 2.5, turn: 0, roof: 2 },
-    { x: 69.6, z: -33.4, w: 2.8, d: 2.4, turn: 0, roof: 1 },
     { x: 75.0, z: -33.6, w: 2.6, d: 2.4, turn: 0, roof: 3 },
     { x: 88.4, z: -34.2, w: 2.8, d: 2.4, turn: 0, roof: 0 },
   ] as readonly VillageHouse[],
   /** Fenced vegetable plots (the fence is their edge). */
   plots: [
-    { x: 72.2, z: -36.4, w: 2.8, d: 1.8 },
+    { x: -25.6, z: -69.0, w: 2.4, d: 2.8 },
+    { x: -11.8, z: -80.4, w: 2.4, d: 2.8 },
+    { x: 38.6, z: -87.6, w: 3.0, d: 2.2 },
     { x: 94.0, z: -46.0, w: 2.6, d: 2.8 },
-    { x: 64.6, z: -35.4, w: 2.0, d: 2.6 },
   ] as readonly Box[],
   stacks: [
-    { x: 77.4, z: -52.4, r: 0.5 },
+    { x: -48.8, z: -69.4, r: 0.5 },
+    { x: 11.4, z: -66.8, r: 0.5 },
+    { x: 49.6, z: -69.4, r: 0.5 },
     { x: 95.0, z: -42.0, r: 0.5 },
-    { x: 85.6, z: -35.9, r: 0.5 },
-    { x: 63.8, z: -42.4, r: 0.5 },
   ] as readonly Disc[],
   bamboo: [
-    { x: 63.6, z: -53.4, r: 0.55 },
-    { x: 76.6, z: -42.4, r: 0.55 },
+    { x: -24.8, z: -86.8, r: 0.55 },
+    { x: -10.4, z: -87.6, r: 0.55 },
+    { x: 49.4, z: -87.0, r: 0.55 },
     { x: 92.6, z: -42.0, r: 0.55 },
   ] as readonly Disc[],
-  /** The water wheel on the west bank of the bend (its frame on the bank is the obstacle; the wheel dips in the water). */
-  wheel: { x: 70.4, z: -44.2, r: 0.45 } as Disc,
-  /** The jetty from the north bank into the water; the boat is moored beside it (along the flow). */
+  /**
+   * The water wheel on the south bank by the west hamlet: its frame on the bank is the obstacle; the wheel turns in the
+   * stream's plane (along x) `side` × 1.3 from it (along z), dipping into the water.
+   */
+  wheel: { x: -33.0, z: -76.4, r: 0.45, side: -1 },
+  /** The jetty from the valley's north bank into the water (along z); the boat is moored beside it (its length along x). */
   jetty: { x: 86.4, z: -40.3, w: 0.9, d: 2.8 } as Box,
   boat: { x: 88.4, z: -38.9, len: 2.4 },
   trees: [
-    { x: 63.8, z: -49.0, kind: 'tree', s: 1.1 },
+    { x: -48.6, z: -86.2, kind: 'tree', s: 1.05 },
+    { x: -22.0, z: -68.6, kind: 'pine', s: 1.0 },
+    { x: -13.0, z: -67.0, kind: 'tree', s: 1.0 },
+    { x: 12.6, z: -87.0, kind: 'pine', s: 1.0 },
+    { x: 24.6, z: -68.0, kind: 'tree', s: 1.0 },
+    { x: 26.6, z: -87.0, kind: 'cherry', s: 0.9 },
+    { x: 52.0, z: -86.0, kind: 'tree', s: 1.0 },
+    { x: 55.0, z: -67.2, kind: 'pine', s: 1.0 },
     { x: 77.8, z: -53.7, kind: 'pine', s: 1.0 },
-    { x: 86.6, z: -53.7, kind: 'tree', s: 1.0 },
-    { x: 95.0, z: -53.4, kind: 'pine', s: 1.05 },
-    { x: 76.0, z: -44.0, kind: 'tree', s: 1.0 },
+    { x: 86.6, z: -55.4, kind: 'tree', s: 1.0 },
     { x: 95.4, z: -38.6, kind: 'tree', s: 1.0 },
-    { x: 91.8, z: -33.6, kind: 'tree', s: 1.05 },
     { x: 78.4, z: -35.0, kind: 'tree', s: 0.95 },
-    { x: 66.6, z: -36.6, kind: 'cherry', s: 0.9 },
   ] as readonly TreePlan[],
-  /** Packed-earth paths: to the bridge from the hay field and on north, the lanes of both banks (drawn only). */
+  /** Packed-earth paths: along both banks, to the bridges, the lane on north, through the valley (drawn only). */
   paths: [
-    { x: 81.4, z: -33.1, w: 1.1, d: 6.2 },
+    { x: 4.0, z: -64.0, w: 132.0, d: 1.0 },
+    { x: 18.2, z: -84.0, w: 148.4, d: 1.0 },
+    { x: 0.0, z: -80.45, w: 1.4, d: 11.1 },
+    { x: -37.0, z: -70.3, w: 1.1, d: 12.6 },
+    { x: -37.0, z: -82.7, w: 1.1, d: 2.6 },
+    { x: 38.0, z: -70.7, w: 1.1, d: 13.4 },
+    { x: 38.0, z: -83.1, w: 1.1, d: 1.8 },
+    { x: 92.4, z: -66.4, w: 1.0, d: 35.2 },
+    { x: 88.0, z: -48.8, w: 15.6, d: 1.0 },
     { x: 81.4, z: -44.6, w: 1.1, d: 7.6 },
-    { x: 86.6, z: -48.8, w: 18.4, d: 1.0 },
+    { x: 81.4, z: -33.1, w: 1.1, d: 6.2 },
     { x: 79.4, z: -30.9, w: 31.8, d: 1.0 },
-    { x: 68.6, z: -41.4, w: 1.0, d: 19.8 },
-    { x: 67.6, z: -49.4, w: 7.8, d: 1.0 },
+    { x: 68.6, z: -47.45, w: 1.0, d: 33.1 },
   ] as readonly Box[],
 } as const;
 
-/** The village's obstacles and the river's water inside the map (V26-107); the bridge's deck is left open. */
-function riverBlockers(): Blocker[] {
+/** The mountains' foot in the map (strips) and the village's obstacles (V26-107); the river is the walk grid's (like the pond). */
+function northBlockers(): Blocker[] {
   const out: Blocker[] = [];
-  const b = RIVER_BRIDGE;
-  const [r0, r1] = b.reach;
-  const onReach = (p: RiverPoint) =>
-    Math.abs(p.z - b.z) < 1e-9 && p.x >= r0 - 1e-9 && p.x <= r1 + 1e-9;
-  const touchesMap = (p: RiverPoint, q: RiverPoint) => {
-    const m = Math.max(p.h, q.h) + 1;
-    return (
-      Math.max(p.x, q.x) + m > MAP.x0 &&
-      Math.min(p.x, q.x) - m < MAP.x1 &&
-      Math.max(p.z, q.z) + m > MAP.z0 &&
-      Math.min(p.z, q.z) - m < MAP.z1
-    );
-  };
-  // the water (a little wider than drawn, so the chibi's feet stay on the bank)
-  const grow = 0.05;
-  for (let i = 1; i < RIVER.length; i++) {
-    const p = RIVER[i - 1];
-    const q = RIVER[i];
-    if (!p || !q || !touchesMap(p, q) || (onReach(p) && onReach(q))) continue;
-    out.push({ kind: 'seg', ax: p.x, az: p.z, bx: q.x, bz: q.z, half: Math.max(p.h, q.h) + grow });
+  // the mountains' foot, as strips 0.4 deep from beyond the map's west edge to the ellipse
+  const { x: cx, z: cz, rx, rz } = MOUNTAINS;
+  for (let z = MAP.z0 - 5; z < cz + rz; z += 0.4) {
+    const v = (z - cz) / rz;
+    if (v * v >= 1) continue;
+    out.push({
+      kind: 'rect',
+      x0: MAP.x0 - 5,
+      x1: cx + rx * Math.sqrt(1 - v * v),
+      z0: z,
+      z1: z + 0.4,
+    });
   }
-  // the straight reach as two rectangles either side of the deck
-  const hb = Math.max(...RIVER.filter(onReach).map((p) => p.h)) + grow;
-  out.push(
-    { kind: 'rect', x0: r0, x1: b.x - b.half, z0: b.z - hb, z1: b.z + hb },
-    { kind: 'rect', x0: b.x + b.half, x1: r1, z0: b.z - hb, z1: b.z + hb },
-  );
   // the houses with their doorsteps, the plots, the stacks, the bamboo, the wheel's frame and the jetty
   for (const h of VILLAGE.houses) {
     const [w, d] = h.turn % 2 ? [h.d, h.w] : [h.w, h.d];
@@ -2064,9 +2220,48 @@ export const TOWN_DECOR: TownDecor = (() => {
     if (x > TOWN.x0 - 2 && x < TOWN.x1 + 2 && z > TOWN.z0 - 2 && z < TOWN.z1 + 2) continue;
     if (Math.abs(z - TEMPLE_DOOR.z) < 2.6 && x < TOWN.x0) continue;
     if (Math.abs(z - (FARM_PATH.z0 + FARM_PATH.z1) / 2) < 2.6 && x > TOWN.x1) continue;
+    if (Math.abs(x - (NORTH_LANE.x0 + NORTH_LANE.x1) / 2) < 2.6 && z < TOWN.z0) continue;
     if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6)) continue;
     out.trees.push({ x, z, kind, s });
     placed += 1;
+  }
+
+  /* V26-107: the north outskirts — scattered trees on the grass, clear of the mountains, the river, the bridges, the lane,
+     the village and its paths */
+  const nrng = seeded(10107);
+  const vrects = [
+    ...VILLAGE.houses.map((h) =>
+      h.turn % 2 ? { x: h.x, z: h.z, w: h.d, d: h.w } : { x: h.x, z: h.z, w: h.w, d: h.d },
+    ),
+    ...VILLAGE.plots,
+    ...[...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel].map((d) => ({
+      x: d.x,
+      z: d.z,
+      w: 2 * d.r,
+      d: 2 * d.r,
+    })),
+  ];
+  const clear = (r: { x: number; z: number; w: number; d: number }, x: number, z: number) =>
+    Math.hypot(Math.max(0, Math.abs(x - r.x) - r.w / 2), Math.max(0, Math.abs(z - r.z) - r.d / 2));
+  let northPlaced = 0;
+  for (let k = 0; k < 4000 && northPlaced < 44; k++) {
+    const x = NORTH_OUTSKIRTS.x0 + 1 + nrng() * (NORTH_OUTSKIRTS.x1 - NORTH_OUTSKIRTS.x0 - 2);
+    const z = NORTH_OUTSKIRTS.z0 + 2.4 + nrng() * (NORTH_OUTSKIRTS.z1 - NORTH_OUTSKIRTS.z0 - 3.6);
+    const kind: TreePlan['kind'] = nrng() < 0.45 ? 'pine' : 'tree';
+    const s = 1 + nrng() * 0.6;
+    const u = (x - MOUNTAINS.x) / (MOUNTAINS.rx + 2.5);
+    const v = (z - MOUNTAINS.z) / (MOUNTAINS.rz + 2.5);
+    if (u * u + v * v < 1) continue;
+    if (Math.abs(x - LANE_BRIDGE.x) < 2.6 || riverClearance(x, z) < 2.2) continue;
+    if (
+      RIVER_BRIDGES.some((b) => Math.abs(x - b.x) < b.half + 1.6 && Math.abs(z - b.z) < b.len + 1.6)
+    )
+      continue;
+    if (vrects.some((r) => clear(r, x, z) < 1.6) || VILLAGE.paths.some((p) => clear(p, x, z) < 0.9))
+      continue;
+    if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6)) continue;
+    out.trees.push({ x, z, kind, s });
+    northPlaced += 1;
   }
 
   /* the outskirts (V26-57): scattered trees on the grass, clear of the roads, the complexes and the airside */
@@ -2178,6 +2373,21 @@ export const BLOCKERS: readonly Blocker[] = [
     z0: BARRIER.z0,
     z1: BARRIER.z1,
   },
+  // V26-107: the north forest strip except the village lane
+  {
+    kind: 'rect',
+    x0: NORTH_BARRIER.x0,
+    x1: NORTH_LANE.x0,
+    z0: NORTH_BARRIER.z0,
+    z1: NORTH_BARRIER.z1,
+  },
+  {
+    kind: 'rect',
+    x0: NORTH_LANE.x1,
+    x1: NORTH_BARRIER.x1,
+    z0: NORTH_BARRIER.z0,
+    z1: NORTH_BARRIER.z1,
+  },
   // 024 V26-67 (AC-2.2): the west forest strip except "Đường lên chùa", and the woods north / south of the west outskirts
   {
     kind: 'rect',
@@ -2193,12 +2403,13 @@ export const BLOCKERS: readonly Blocker[] = [
     z0: TEMPLE_PATH.z1,
     z1: WEST_BARRIER.z1 + 5,
   },
+  // (grown outwards only — beyond the map's edge —, never into the outskirts; V26-107: nor into the north ones)
   ...WEST_WOODS.map((r): Blocker => ({
     kind: 'rect',
     x0: r.x0 - 5,
     x1: r.x1,
-    z0: r.z0 - 5,
-    z1: r.z1 + 5,
+    z0: r.z0 <= MAP.z0 ? r.z0 - 5 : r.z0,
+    z1: r.z1 >= MAP.z1 ? r.z1 + 5 : r.z1,
   })),
   // V26-70: the east forest strip except "Đường vào trang trại", and the woods north / south of the east outskirts
   {
@@ -2215,16 +2426,16 @@ export const BLOCKERS: readonly Blocker[] = [
     z0: FARM_PATH.z1,
     z1: EAST_BARRIER.z1 + 5,
   },
-  // (grown outwards only — beyond the map's edge —, never into the zone; V26-107: nor into the river valley)
+  // (grown outwards only — beyond the map's edge —, never into the zone; V26-107: nor into the valley or the north)
   ...EAST_WOODS.map((r): Blocker => ({
     kind: 'rect',
     x0: r.x0,
     x1: r.x1 >= MAP.x1 ? r.x1 + 5 : r.x1,
-    z0: r.z1 <= EAST_OUTSKIRTS.z0 ? r.z0 - 5 : r.z0,
-    z1: r.z1 <= EAST_OUTSKIRTS.z0 ? r.z1 : r.z1 + 5,
+    z0: r.z0 <= MAP.z0 ? r.z0 - 5 : r.z0,
+    z1: r.z1 >= MAP.z1 ? r.z1 + 5 : r.z1,
   })),
-  // V26-107: the river's water in the valley, the village's houses, plots, stacks, bamboo, wheel and jetty
-  ...riverBlockers(),
+  // V26-107: the mountains' foot, the village's houses, plots, stacks, bamboo, wheel and jetty (the river: the walk grid)
+  ...northBlockers(),
   { kind: 'rect', x0: TRACKS.x0, x1: TRACKS.x1, z0: TRACKS.z0, z1: CROSSING.z0 },
   { kind: 'rect', x0: TRACKS.x0, x1: TRACKS.x1, z0: CROSSING.z1, z1: TRACKS.z1 },
   { kind: 'rect', ...PLATFORM },
@@ -2457,6 +2668,27 @@ function rasterWalkGrid(): WalkGrid {
     deck,
     1,
   );
+  // V26-107: the river's water, then the decks of its bridges between the rails
+  for (const s of RIVER_WATER) {
+    const r = s.half + R;
+    fillSeg(
+      Math.min(s.ax, s.bx) - r,
+      Math.max(s.ax, s.bx) + r,
+      Math.min(s.az, s.bz) - r,
+      Math.max(s.az, s.bz) + r,
+      s,
+      r,
+      0,
+    );
+  }
+  for (const b of RIVER_BRIDGES) {
+    const hw = b.half - R;
+    const x0 = b.x - hw;
+    const x1 = b.x + hw;
+    const z0 = b.z - b.len;
+    const z1 = b.z + b.len;
+    fillRect(x0, x1, z0, z1, x0, x1, z0, z1, 1);
+  }
   // every blocker, grown by the chibi's radius
   for (const b of BLOCKERS) {
     if (b.kind === 'disc')

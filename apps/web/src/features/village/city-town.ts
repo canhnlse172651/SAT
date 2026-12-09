@@ -70,7 +70,9 @@ import {
   EAST_BARRIER,
   EAST_WOODS,
   FARM_PATH,
-  RIVER_BRIDGE,
+  NORTH_BARRIER,
+  NORTH_LANE,
+  RIVER_BRIDGES,
 } from '@sat/shared';
 import {
   type Builder,
@@ -90,7 +92,13 @@ import {
   template,
   tree,
 } from './city-art';
-import { RIVER_DECK_Y, buildRiverSteps, hillAt, nearRiver, riverWaterMeshes } from './city-river';
+import {
+  RIVER_DECK_Y,
+  buildRiverSteps,
+  nearRiver,
+  riverWaterMeshes,
+  terrainAt,
+} from './city-river';
 
 export interface TownInfo {
   /** A roof top of a decorative house in the core (QA spot for AC-12.5). */
@@ -185,7 +193,9 @@ export function* buildTownSteps(b: Builder): Generator<void, TownInfo> {
   yield;
   eastOutskirts(b);
   yield;
-  // V26-107: the hills beyond the north belt, the river and the riverside village of the east outskirts
+  northOutskirts(b);
+  yield;
+  // V26-107: the mountains in the north-west corner, the river and the riverside village of the north outskirts
   yield* buildRiverSteps(b);
   yield;
   forest(b);
@@ -354,15 +364,37 @@ function crossings(b: Builder): void {
  * A dense belt of cheap trees just beyond the forest edge (`FOREST_DEPTH` deep), thinning out over the dark forest floor
  * beyond so that no corner of the window shows bare ground at the smallest zoom.
  */
+/**
+ * V26-107: the railway's cutting through the barrier forest and the outer belt — no tree on or beside the tracks there,
+ * so the whole line stays in view at the smallest zoom (022 NFR-17: ≥ 40 px at 360×640 on the map grown north); the
+ * last stretch of the tracks still runs in under the belt's trees.
+ */
+export const RAIL_CUT: Rect = {
+  x0: TRACKS.x0 - 2.4,
+  x1: TRACKS.x1 + 1.6,
+  z0: TRACKS.z0 - 0.8,
+  z1: TRACKS.z1 - 1.5,
+};
+const inRailCut = (x: number, z: number) =>
+  x >= RAIL_CUT.x0 && x <= RAIL_CUT.x1 && z >= RAIL_CUT.z0 && z <= RAIL_CUT.z1;
+
 function forest(b: Builder): void {
   const rng = seeded(9091);
   const outside = (x: number, z: number, m: number) =>
     x < MAP.x0 - m || x > MAP.x1 + m || z < MAP.z0 - m || z > MAP.z1 + m;
   const plant = (x: number, z: number, s: number) => {
-    // V26-107: never in the river; on the hills beyond the north belt the tree stands on the slope (bare high up)
-    if (nearRiver(x, z, 0.9)) return;
-    const y = hillAt(x, z).h;
-    if (y > 11) return;
+    // V26-107: never in the river (its banks stay open through the belt); round the north-west corner the tree stands on
+    // the mountains' slope (bare high up, never hiding the map from the phones' near side)
+    if (nearRiver(x, z, 2.2)) return;
+    // the rail cutting: no tree, but its 2 draws are spent so the rest of the belt keeps its trees (QA TC-159)
+    if (inRailCut(x, z)) {
+      rng();
+      rng();
+      return;
+    }
+    const m = terrainAt(x, z);
+    const y = m.h;
+    if (y > 11 || y + 2.7 * s > m.cap) return;
     if (rng() < 0.55) {
       b.cyl('trunk', x, y - 0.01, z, 0.09 * s, 0.4 * s, 5);
       b.cone(rng() < 0.5 ? 'pine' : 'hedge', x, y + 0.3 * s, z, 0.75 * s, 1.3 * s, 6);
@@ -384,15 +416,6 @@ function forest(b: Builder): void {
       // the belt itself is dense; beyond it one tree in four
       if (!deep && rng() > 0.22) continue;
       plant(px, pz, 1.05 + rng() * 0.6);
-    }
-  // V26-107: woods up the near ridge north of the belt (thinning out up the slope; the river's valley stays open)
-  const north = MAP.z0 - reach;
-  for (let x = MAP.x0 - reach; x <= MAP.x1 + reach; x += 2.2)
-    for (let z = north - 1.1; z >= north - 22; z -= 2.2) {
-      const px = x + (rng() - 0.5) * 1.8;
-      const pz = z + (rng() - 0.5) * 1.8;
-      if (rng() > 0.42 - (north - pz) * 0.012 || nearRiver(px, pz, 2.5)) continue;
-      plant(px, pz, 1.1 + rng() * 0.6);
     }
 }
 
@@ -475,6 +498,32 @@ function eastOutskirts(b: Builder): void {
   b.box(tex('grass', 'grass'), cx, 0.012, cz, len, 0.002, 0.35, 0, 0.4);
 }
 
+/* ---------- V26-107: the north forest strip and the village lane ---------- */
+
+function northOutskirts(b: Builder): void {
+  const rng = seeded(2707);
+  const step = 1.5;
+  const r = NORTH_LANE;
+  // the strip: dense over its whole length, clear of the lane's corridor, on the dark forest floor
+  for (let x = NORTH_BARRIER.x0 + 0.5; x <= NORTH_BARRIER.x1 - 0.4; x += step)
+    for (let z = NORTH_BARRIER.z0 + 0.5; z <= NORTH_BARRIER.z1 - 0.4; z += step) {
+      const px = x + (rng() - 0.5) * step * 0.8;
+      const pz = z + (rng() - 0.5) * step * 0.7;
+      if (px > r.x0 - 0.8 && px < r.x1 + 0.8) continue;
+      belt(b, rng, px, pz, 1.0 + rng() * 0.6);
+    }
+  const floor = (f: Rect) =>
+    b.box('pine', (f.x0 + f.x1) / 2, -0.008, (f.z0 + f.z1) / 2, f.x1 - f.x0, 0.004, f.z1 - f.z0);
+  floor({ ...NORTH_BARRIER, x1: r.x0 - 0.4 });
+  floor({ ...NORTH_BARRIER, x0: r.x1 + 0.4 });
+  // the village lane: packed earth with a grass strip in the middle, from the town's edge to its bridge
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const len = r.z1 - r.z0;
+  b.box(tex('court', 'paving'), cx, 0.008, cz, r.x1 - r.x0, 0.004, len, 0, 0.5);
+  b.box(tex('grass', 'grass'), cx, 0.012, cz, 0.35, 0.002, len, 0, 0.4);
+}
+
 /* ---------- 022 V26-57: the outskirts — barrier forest, roads, railway, airside (statics; REQ-23) ---------- */
 
 /** A cheap forest tree (the belt's style). */
@@ -526,6 +575,14 @@ function outskirts(b: Builder): void {
       const px = x + (rng() - 0.5) * step * 0.8;
       const pz = z + (rng() - 0.5) * step * 0.7;
       if (Math.abs(px - OUT_ROAD_X) < STREET_HALF + 0.9) continue;
+      if (inRailCut(px, pz)) {
+        // V26-107 rail cutting: no tree, but the tree's 3 draws (size + `belt`) are spent so every other tree of the
+        // barrier stays where it stood (a tap there lands on the same canopies, QA 022 TC-159)
+        rng();
+        rng();
+        rng();
+        continue;
+      }
       belt(b, rng, px, pz, 1.0 + rng() * 0.6);
     }
   // "Đường ra ngoại ô" from the town's edge through the barrier, then the forecourt road with its car park
@@ -563,6 +620,9 @@ function outskirts(b: Builder): void {
     }
     for (const s of [-1, 1])
       b.box('post', tx + s * 0.42, 0.075, zm, 0.07, 0.05, TRACKS.z1 - TRACKS.z0);
+    // V26-107: a timber buffer stop where the line ends in the barrier forest's cutting
+    b.box('timber', tx, 0.3, TRACKS.z0 + 0.2, 1.1, 0.24, 0.26);
+    for (const s of [-1, 1]) b.box('post', tx + s * 0.42, 0.2, TRACKS.z0 + 0.42, 0.1, 0.4, 0.1);
   }
   b.box(
     tex('cobble', 'cobble'),
@@ -939,11 +999,8 @@ export function groundHeight(x: number, z: number): number {
   const across = dx * Math.cos(BRIDGE_ANGLE) + dz * Math.sin(BRIDGE_ANGLE);
   const along = -dx * Math.sin(BRIDGE_ANGLE) + dz * Math.cos(BRIDGE_ANGLE);
   if (Math.abs(across) <= 0.5 && Math.abs(along) <= BRIDGE_HALF_LENGTH) return BRIDGE_TOP + 0.01;
-  // V26-107: the footbridge of the riverside village
-  if (
-    Math.abs(x - RIVER_BRIDGE.x) <= RIVER_BRIDGE.half &&
-    Math.abs(z - RIVER_BRIDGE.z) <= RIVER_BRIDGE.len
-  )
+  // V26-107: the river's bridges in the north outskirts and the valley (their decks run along z)
+  if (RIVER_BRIDGES.some((b) => Math.abs(x - b.x) <= b.half && Math.abs(z - b.z) <= b.len))
     return RIVER_DECK_Y + 0.01;
   return within(TOWN, x, z) ? 0.08 : 0.01;
 }
@@ -978,7 +1035,7 @@ export function waterMeshes(material: Material): Mesh[] {
   disc(PLAZA.x, 1.215, PLAZA.z, 0.56);
   disc(PLAZA.x, 1.725, PLAZA.z, 0.28);
   disc(POND.x, POND_WATER, POND.z, POND.r);
-  // V26-107: the river and its mountain lake
+  // V26-107: the river, its source lake in the mountains and the village's lake
   out.push(...riverWaterMeshes(material));
   return out;
 }

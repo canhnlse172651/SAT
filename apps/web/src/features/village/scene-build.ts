@@ -28,6 +28,7 @@ import {
   buildItem,
   materialFor,
   releaseBatchPool,
+  groundColour,
   vcClassOf,
 } from './city-art';
 import { buildTownSteps } from './city-town';
@@ -243,7 +244,7 @@ export function* buildStaticSteps(
     areaSize,
     classOf: (key) => {
       const c = vcClassOf(key);
-      return { cls: c.cls, colour: P[c.colour] };
+      return { cls: c.cls, colour: c.mix ? groundColour(key, P) : P[c.colour] };
     },
   });
   const townSteps = buildTownSteps(town);

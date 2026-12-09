@@ -184,6 +184,19 @@ describe('019 city tokens (V26-45: the S26 town in street style)', () => {
     expect(contrast(far ?? '', token('--city-pine') ?? '')).toBeGreaterThanOrEqual(2);
   });
 
+  it('[019:AC-19.1] V26-107 rework: rocky faces darker than the middle ridge, snow on the highest peaks the lightest', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const rock = token('--city-rock') ?? '';
+    const snow = token('--city-snow') ?? '';
+    expect(rock).toMatch(/^#[0-9a-f]{6}$/);
+    expect(snow).toMatch(/^#[0-9a-f]{6}$/);
+    expect(lum(rock)).toBeLessThan(lum(token('--city-hill-2') ?? ''));
+    expect(lum(snow)).toBeGreaterThan(lum(token('--city-hill-3') ?? ''));
+    // the cliffs read against the snow and the green slopes
+    expect(contrast(snow, rock)).toBeGreaterThanOrEqual(3);
+    expect(contrast(rock, token('--city-hill-1') ?? '')).toBeGreaterThanOrEqual(1.2);
+  });
+
   it('[019:AC-4.1] the village palette of V26-44 is gone', () => {
     expect(css).not.toMatch(/--village-/);
   });

@@ -1,13 +1,22 @@
 /**
- * V26-107 (owner 2026-12-09: «Vẽ thêm map trên phần còn trống của ngoại ô … đồi núi … con sông … bản làng») — the
- * empty land of the east outskirts: far hills and mountains beyond the forest belt north of the map (three ridges, the
- * farther the paler, low-poly facets), a river that comes down from a lake in the mountains, runs along the outside of
- * the belt, through the valley north of the dairy farm and on south through the forest east of it, and the riverside
- * village ("bản làng") of small log houses like the farm's on both banks — vegetable plots, haystacks, bamboo, a water
- * wheel, a jetty with a moored boat, a wooden bridge carrying the village path. Where everything stands comes from
- * `@sat/shared` (`HILLS`, `RIVER`, `RIVER_BRIDGE`, `VILLAGE` — the plan the walk keeps clear of). Static primitives into
- * the town's batch builder (built in the S26 worker, V26-99); only the water surface is a mesh of its own, shimmering
- * with the pond's water material (still under reduced motion). No textures, no model files.
+ * V26-107 (owner 2026-12-09, reworked twice the same day — last: «Hướng núi và hướng sông chảy sẽ là phần đất ngoại ô
+ * trống còn lại … núi đồi sẽ ở đầu góc hướng chùa đi qua và sông sẽ chạy xuống vùng nông trại ở dưới»): the north
+ * outskirts' mountains, river and village. The mountains rise from their foot in the map's north-west corner (the
+ * temple's side) and go on beyond the forest belt round that corner — distinct peaks of different heights in near,
+ * middle and far ranks, sharp ridgelines, rocky cliffs, conifers on the lower slopes, snow on the highest, the farther the
+ * hazier. The river rises in a lake on a shoulder of the mountains, falls over a cascade, leaves their foot and winds east
+ * through the north land under a bridge at each hamlet and the lane's bridge, then turns south through the valley north
+ * of the farm and runs on in the forest east of it. The riverside village ("bản làng"): small log houses like the farm's
+ * in hamlets on both banks, vegetable plots, haystacks, bamboo, a water wheel, a jetty with a moored boat, packed-earth
+ * paths. Where everything stands comes from `@sat/shared` (`MOUNTAINS`, `MOUNTAIN_PEAKS`, `RIVER`, `RIVER_BRIDGES`,
+ * `VILLAGE` — the plan the walk keeps clear of). Static primitives into the town's batch builder (built in the S26 worker,
+ * V26-99); the mountains and their trees are a few merged `ground:` geometries (one batch, no shadows); only the water
+ * surfaces are meshes of their own, shimmering with the pond's water material (still under reduced motion). No textures,
+ * no model files.
+ *
+ * The desktop view looks at the corner from the south-east: the mountains rise behind the map's corner, never over it.
+ * Phones look from the south-west: what stands on the mountains hides only the mountains or the land beyond the map's
+ * north edge; beyond the west belt it is kept below the height that would hide the map (`terrainAt(…).cap`).
  */
 import {
   BufferGeometry,
@@ -20,10 +29,12 @@ import {
 } from 'three';
 import {
   FOREST_DEPTH,
-  HILLS,
   MAP,
+  MOUNTAINS,
+  MOUNTAIN_PEAKS,
   RIVER,
-  RIVER_BRIDGE,
+  RIVER_BRIDGES,
+  type RiverBridge,
   VILLAGE,
   type RiverPoint,
   seeded,
@@ -37,16 +48,26 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** The outer edge of the forest belt north of the map: the hills rise beyond it. */
-const FOOT = MAP.z0 - FOREST_DEPTH;
-/** The water surface above the ground inside the map; the bridge's deck (the chibi walks on it — `groundHeight`). */
+/** The water surface above the ground in the land; the bridges' decks (the chibi walks on them — `groundHeight`). */
 export const RIVER_WATER_Y = 0.03;
 export const RIVER_DECK_Y = 0.16;
+/** Where the cascade falls (x), the height of its lip; where the river leaves the mountains (its bed is 0 beyond). */
+const FALL_X = -76.4;
+const FALL_H = 4.5;
+const EXIT_X = -70.6;
+/** The wider range beyond the belt round the corner (same centre as the foot). */
+const RANGE = { rx: 80, rz: 80 } as const;
 
 /* ---------- the river's centre line: nearest point, bed height ---------- */
 
-/** Height of the river's bed at a centre-line point: 0 by the belt and in the map, rising up into the mountains. */
-const bedAt = (p: RiverPoint) => Math.max(0, FOOT - 6 - p.z) * 0.075;
+/** Height of the river's bed at x: rising up the mountains to the lake, a step at the cascade, 0 out of the mountains. */
+const bedX = (x: number) => {
+  const above = FALL_H + Math.max(0, FALL_X - x) * 0.3;
+  const below = Math.max(0, EXIT_X - x) * 0.3;
+  const t = smooth(FALL_X - 0.5, FALL_X + 0.5, x);
+  return above * (1 - t) + below * t;
+};
+const bedAt = (p: RiverPoint) => bedX(p.x);
 
 /** Buckets of river segments (8 × 8 units, each segment in every bucket within `REACH` of it). */
 const BUCKET = 8;
@@ -84,127 +105,322 @@ export function riverNear(x: number, z: number): { d: number; h: number; bed: nu
     const len2 = dx * dx + dz * dz;
     const t = len2 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / len2)) : 0;
     const d = Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t));
-    if (!best || d < best.d)
-      best = { d, h: a.h + (b.h - a.h) * t, bed: bedAt(a) + (bedAt(b) - bedAt(a)) * t };
+    if (!best || d < best.d) best = { d, h: a.h + (b.h - a.h) * t, bed: bedX(a.x + dx * t) };
   }
   return best;
 }
 
-/* ---------- the hills (a backdrop beyond the belt) ---------- */
+/** The river's source lake on the mountains' shoulder: its centre and radius. */
+const SOURCE = RIVER[0] ?? { x: -87.5, z: -83.2, h: 1 };
+const SOURCE_Y = bedX(SOURCE.x);
+const SOURCE_R = 3.4;
 
-/** Colour layer of the terrain: 0 = the forest floor at the foot, 1 near ridge / river meadow, 2 middle ridge, 3 far. */
-type Layer = 0 | 1 | 2 | 3;
-const LAYER_KEYS = ['ground:pine', 'ground:hill1', 'ground:hill2', 'ground:hill3'] as const;
-
-/** The terrain beyond the belt north of the map (0 elsewhere): its height and colour layer, the river's valley carved in. */
-export function hillAt(x: number, z: number): { h: number; layer: Layer } {
-  const d = FOOT - z;
-  if (d <= 0) return { h: 0, layer: 0 };
-  const near =
-    4.5 +
-    2.6 * Math.sin(x * 0.11 + 0.8) +
-    2.0 * Math.sin(x * 0.23 - z * 0.17) +
-    1.4 * Math.sin(z * 0.29 + x * 0.05);
-  const mid =
-    smooth(22, 50, d) * (13 + 5 * Math.sin(x * 0.055 + 1.9) + 3 * Math.sin(x * 0.13 + z * 0.09));
-  const far =
-    smooth(50, 105, d) *
-    (26 +
-      10 * Math.sin(x * 0.031 - 0.6) +
-      6 * Math.sin(x * 0.083 + z * 0.047) +
-      4 * Math.abs(Math.sin(x * 0.19 + z * 0.11)));
-  let h = near;
-  let layer: Layer = 1;
-  if (mid > h) {
-    h = mid;
-    layer = 2;
-  }
-  if (far > h) {
-    h = far;
-    layer = 3;
-  }
-  h = Math.max(0, h * smooth(6, 20, d));
-  if (h < 0.35) layer = 0;
-  // the river's valley: flat a little below the water near the river, rising back to the hills
+/** True within `margin` of the river's water or its source lake (trees and decoration keep off it). */
+export function nearRiver(x: number, z: number, margin: number): boolean {
+  if (Math.hypot(x - SOURCE.x, z - SOURCE.z) < SOURCE_R + 0.6 + margin) return true;
   const r = riverNear(x, z);
-  if (r && r.d < REACH) {
-    const w = smooth(5.5, 16, r.d);
-    const floor = r.bed - 0.3;
-    h = Math.max(0, floor + (h - floor) * w);
-    if (w < 0.5) layer = r.bed > 0.2 || h > 0.2 ? 1 : 0;
-  }
-  return { h, layer };
+  return !!r && r.d < r.h + margin;
 }
 
-/** Whether (x, z) is inside the drawn hills: beyond the belt, within the part of the backdrop a window can show. */
-const inHills = (x: number, z: number) =>
-  z <= FOOT + 1e-6 &&
-  z >= HILLS.z0 &&
-  x >= HILLS.x0 &&
-  x <= HILLS.x1 &&
-  x + z >= -260 &&
-  x - z <= 620;
+/* ---------- the mountains ---------- */
 
-/** Rows of the terrain: finer near the belt, coarser far away. */
-function hillRows(): number[] {
-  const rows: number[] = [];
-  for (let z = FOOT; z >= HILLS.z0;) {
-    rows.push(z);
-    const d = FOOT - z;
-    z -= d < 30 ? 2.5 : d < 60 ? 4 : d < 130 ? 7 : 12;
-  }
-  return rows;
+/** How far (x, z) lies outside the map to the north or the west (0 in the map). */
+const outOfMap = (x: number, z: number) => Math.max(0, MAP.x0 - x, MAP.z0 - z);
+/** The elliptic distance from the mountains' centre: < 1 on their foot (`rx`, `rz`) or in the wider range (`RANGE`). */
+const ell = (x: number, z: number, rx: number, rz: number) =>
+  Math.hypot((x - MOUNTAINS.x) / rx, (z - MOUNTAINS.z) / rz);
+
+/** A peak's height at (x, z): a cone with a sharp summit, its foot radius varying with the bearing (ridges and spurs). */
+function peakAt(p: (typeof MOUNTAIN_PEAKS)[number], x: number, z: number): number {
+  const dx = x - p.x;
+  const dz = z - p.z;
+  const d = Math.hypot(dx, dz);
+  if (d >= p.r * 1.45) return 0;
+  const a = Math.atan2(dz, dx);
+  const spread =
+    1 +
+    0.24 * Math.sin(3 * a + p.x * 0.37) +
+    0.13 * Math.sin(5 * a + p.z * 0.21) +
+    0.06 * Math.sin(9 * a + p.h);
+  const u = d / (p.r * spread);
+  return u >= 1 ? 0 : p.h * Math.pow(1 - u, 1.3);
 }
 
-/** The hills: a low-poly height field (flat facets) in four colour layers, no shadows cast. */
-function buildHills(b: Builder): void {
-  const step = 5;
-  const rows = hillRows();
-  const cols: number[] = [];
-  for (let x = HILLS.x0; x <= HILLS.x1 + 1e-6; x += step) cols.push(x);
-  const height = rows.map((z) => cols.map((x) => hillAt(x, z).h));
-  const layers: number[][] = [[], [], [], []];
+/**
+ * The height that must not be passed at (x, z): beyond the west belt by the temple's side phones see the mountains from
+ * the near side — a point h high at x shows over the ground 0.495 × h further east, which must stay off the map.
+ */
+const capAt = (x: number, z: number) =>
+  x < MAP.x0 && z > -45 ? 2 * (MAP.x0 - 1 - x) - 3.5 : Infinity;
+
+/**
+ * The mountains' terrain at (x, z) (0 off them): on their foot in the map and its belt, and in the wider range beyond the
+ * belt round the corner; with the river's valley, the source lake's basin and the cascade cut into it.
+ */
+function mountainAt(x: number, z: number): number {
+  const q1 = ell(x, z, MOUNTAINS.rx, MOUNTAINS.rz);
+  // the range's outline beyond the belt is lobed (spurs and bays), not an ellipse
+  const ar = Math.atan2(z - MOUNTAINS.z, x - MOUNTAINS.x);
+  const q2 =
+    ell(x, z, RANGE.rx, RANGE.rz) *
+    (1 + 0.11 * Math.sin(5 * ar + 1.1) + 0.07 * Math.sin(11 * ar + 0.4));
+  const out = outOfMap(x, z);
+  const m = Math.max(
+    smooth(0, 0.16, 1 - q1),
+    smooth(0, 0.24, 1 - q2) * smooth(1, FOREST_DEPTH + 2, out),
+  );
+  if (m <= 0) return 0;
+  let hp = 0;
+  for (const p of MOUNTAIN_PEAKS) hp = Math.max(hp, peakAt(p, x, z));
+  // the massif between the peaks (valleys and saddles), sharper creases on it
+  const depth = Math.max((1 - q1) * 45, (1 - q2) * 80);
+  const base = (4 + 0.32 * Math.min(depth, 90)) * smooth(1, 24, depth);
+  const crease =
+    (2.2 * Math.pow(1 - Math.abs(Math.sin(0.13 * x + 0.07 * z)), 2) +
+      1.4 * Math.pow(1 - Math.abs(Math.sin(0.29 * z - 0.11 * x + 1.3)), 2)) *
+    smooth(2, 26, depth);
+  let h = (Math.max(hp, base) + crease * (0.4 + 0.6 * Math.min(1, hp / 20))) * m;
+  // the river's valley: a floor a little below its bed, banks rising from it (never below the water)
+  const r = riverNear(x, z);
+  if (r && r.bed > 0) {
+    const floor = r.bed - 0.35;
+    const w = smooth(r.h + 0.6, r.h + 12, r.d);
+    h = floor + (Math.max(h, floor + (r.d - r.h) * 0.55) - floor) * Math.max(w, 0.02);
+  } else if (r) {
+    const w = smooth(r.h + 0.6, r.h + 10, r.d);
+    if (h > -0.35) h = -0.35 + (h + 0.35) * w;
+  }
+  // the source lake's basin (the valley's bowl round its head): the floor under the lobed water, a low shore round it,
+  // open where the stream leaves it (the shore never walls the stream's valley off)
+  const ds = Math.hypot(x - SOURCE.x, z - SOURCE.z);
+  if (ds < SOURCE_R + 3) {
+    const edge = SOURCE_R + Math.sin(Math.atan2(z - SOURCE.z, x - SOURCE.x) * 3) * 0.5;
+    if (ds < edge) h = Math.min(h, SOURCE_Y - 0.4);
+    else if (!(r && r.d < r.h + 1.5 && x > SOURCE.x))
+      h = Math.max(h, SOURCE_Y + 0.15 + (ds - edge) * 0.35);
+  }
+  // kept low enough on the phones' near side (a soft knee below the cap)
+  const cap = capAt(x, z);
+  if (cap < Infinity && h > cap * 0.75) {
+    const k = Math.max(0.01, cap * 0.25);
+    h = cap * 0.75 + k * Math.tanh((h - cap * 0.75) / k);
+  }
+  return out < 0.5 ? Math.max(h, 0) : Math.max(h, -0.6);
+}
+
+/** Grid lines of the terrain: finest on the foot in the map, coarser far away. */
+function steps(from: number, to: number, n: number): number[] {
+  return Array.from({ length: n }, (_, k) => from + ((to - from) * k) / n);
+}
+const COLS = [
+  ...steps(-265, -175, 10),
+  ...steps(-175, -125, 10),
+  ...steps(-125, MAP.x0, 14),
+  ...steps(MAP.x0, -60, 26),
+  ...steps(-60, -24, 12),
+  -24,
+];
+const ROWS = [
+  ...steps(-240, -160, 9),
+  ...steps(-160, -112, 12),
+  ...steps(-112, MAP.z0, 12),
+  ...steps(MAP.z0, -58, 24),
+  ...steps(-58, -14, 11),
+  -14,
+];
+
+/** The terrain's heights at the grid's corners (computed once: the mesh, the trees and the belt read them). */
+let heights: Float32Array | null = null;
+function grid(): Float32Array {
+  if (heights) return heights;
+  const h = new Float32Array(COLS.length * ROWS.length);
+  ROWS.forEach((z, j) =>
+    COLS.forEach((x, i) => {
+      h[j * COLS.length + i] = mountainAt(x, z);
+    }),
+  );
+  heights = h;
+  return h;
+}
+/** The index of the grid line at or below v (`lines` ascending), or -1 outside them. */
+function cellOf(lines: readonly number[], v: number): number {
+  const last = lines.length - 1;
+  if (v < (lines[0] ?? 0) || v >= (lines[last] ?? 0)) return -1;
+  let lo = 0;
+  let hi = last;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if ((lines[mid] ?? 0) <= v) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
+/**
+ * The height of the drawn terrain at (x, z) — exactly the triangles of the mesh —, its steepness (the largest rise per
+ * unit across the cell) and the height not to pass there; 0 / 0 off the mountains.
+ */
+export function terrainAt(x: number, z: number): { h: number; slope: number; cap: number } {
+  const cap = capAt(x, z);
+  const i = cellOf(COLS, x);
+  const j = cellOf(ROWS, z);
+  if (i < 0 || j < 0) return { h: 0, slope: 0, cap };
+  const x0 = COLS[i] ?? 0;
+  const x1 = COLS[i + 1] ?? 0;
+  const z0 = ROWS[j] ?? 0;
+  const z1 = ROWS[j + 1] ?? 0;
+  const g = grid();
+  const n = COLS.length;
+  const a = g[j * n + i] ?? 0;
+  const bb = g[j * n + i + 1] ?? 0;
+  const c = g[(j + 1) * n + i + 1] ?? 0;
+  const d = g[(j + 1) * n + i] ?? 0;
+  if (Math.max(a, bb, c, d) < 0.02 && Math.min(a, bb, c, d) > -0.02) return { h: 0, slope: 0, cap };
+  const u = (x - x0) / (x1 - x0);
+  const v = (z - z0) / (z1 - z0);
+  // the same diagonal as the mesh: a–c on odd cells, bb–d on even ones
+  let h: number;
+  if ((i + j) % 2) h = u >= v ? a + (bb - a) * u + (c - bb) * v : a + (c - d) * u + (d - a) * v;
+  else h = u + v <= 1 ? a + (bb - a) * u + (d - a) * v : c + (d - c) * (1 - u) + (bb - c) * (1 - v);
+  const slope = Math.max(
+    Math.abs(bb - a) / (x1 - x0),
+    Math.abs(c - d) / (x1 - x0),
+    Math.abs(d - a) / (z1 - z0),
+    Math.abs(c - bb) / (z1 - z0),
+  );
+  return { h, slope, cap };
+}
+
+/** Eighths of haze (towards the far ridge's pale colour) a facet `out` units beyond the map gets. */
+const hazeOf = (out: number, jitter: number) =>
+  Math.max(0, Math.min(6, Math.round(smooth(18, 120, out) * 6 + jitter)));
+
+/** The material key of a terrain facet: forest floor, green / sage slopes, cliffs, snow — mixed with haze. */
+function facetKey(e: number, ny: number, out: number, cx: number, cz: number): string {
+  const n1 = Math.sin(cx * 0.31 + cz * 0.17) + Math.sin(cx * 0.07 - cz * 0.23);
+  const snowLine = 31 + 3 * n1;
+  let base: string;
+  if (e > snowLine && ny > 0.5) base = 'snow';
+  else if (ny < 0.62 || (e > 19 + 2 * n1 && ny < 0.8) || (e > snowLine && ny <= 0.5)) base = 'rock';
+  else if (e < 4 + n1) base = 'pine';
+  else if (e < 16 + 2 * n1) base = 'hill1';
+  else base = 'hill2';
+  // (the low ground melts into the forest floor: no haze there)
+  const haze = Math.round(hazeOf(out, n1 * 0.4) * smooth(0.5, 6, e));
+  return haze ? `ground:${base}~hill3~${haze}` : `ground:${base}`;
+}
+
+/** Appends the triangles of a key to its list. */
+function pushTri(by: Map<string, number[]>, key: string, ...v: [number, number, number][]): void {
+  let list = by.get(key);
+  if (!list) {
+    list = [];
+    by.set(key, list);
+  }
+  for (const p of v) list.push(p[0], p[1], p[2]);
+}
+
+/**
+ * The mountains: a low-poly height field, each facet coloured by its height, steepness and distance; flat cells are left
+ * out, and the field sits 0.02 low so that its zero edge stays under the meadow.
+ */
+function buildMountains(by: Map<string, number[]>): void {
+  const g = grid();
   const v = (i: number, j: number): [number, number, number] => [
-    cols[i] ?? 0,
-    height[j]?.[i] ?? 0,
-    rows[j] ?? 0,
+    COLS[i] ?? 0,
+    (g[j * COLS.length + i] ?? 0) - 0.02,
+    ROWS[j] ?? 0,
   ];
-  for (let j = 0; j + 1 < rows.length; j++)
-    for (let i = 0; i + 1 < cols.length; i++) {
-      const x0 = cols[i] ?? 0;
-      const z0 = rows[j] ?? 0;
-      const x1 = cols[i + 1] ?? 0;
-      const z1 = rows[j + 1] ?? 0;
-      if (!inHills(x0, z0) && !inHills(x1, z1) && !inHills(x0, z1) && !inHills(x1, z0)) continue;
-      // two triangles, the diagonal alternating for a less regular look; each coloured by its centre
+  for (let j = 0; j + 1 < ROWS.length; j++)
+    for (let i = 0; i + 1 < COLS.length; i++) {
       const a = v(i, j);
       const bb = v(i + 1, j);
       const c = v(i + 1, j + 1);
       const d = v(i, j + 1);
-      // (wound counter-clockwise seen from above: the faces point up)
-      const tris = (i + j) % 2 ? [a, bb, c, a, c, d] : [a, bb, d, bb, c, d];
-      for (let t = 0; t < 6; t += 3) {
-        const p = tris[t];
-        const q = tris[t + 1];
-        const r = tris[t + 2];
-        if (!p || !q || !r) continue;
-        const layer = hillAt((p[0] + q[0] + r[0]) / 3, (p[2] + q[2] + r[2]) / 3).layer;
-        layers[layer]?.push(...p, ...q, ...r);
+      if (Math.max(a[1], bb[1], c[1], d[1]) < 0.0) continue;
+      // two triangles (wound counter-clockwise seen from above), the diagonal alternating for a less regular look
+      const tris =
+        (i + j) % 2
+          ? [
+              [a, c, bb],
+              [a, d, c],
+            ]
+          : [
+              [a, d, bb],
+              [bb, d, c],
+            ];
+      for (const [p, q, r] of tris as [typeof a, typeof a, typeof a][]) {
+        const ux = q[0] - p[0];
+        const uy = q[1] - p[1];
+        const uz = q[2] - p[2];
+        const wx = r[0] - p[0];
+        const wy = r[1] - p[1];
+        const wz = r[2] - p[2];
+        const nx = uy * wz - uz * wy;
+        const nyRaw = uz * wx - ux * wz;
+        const nz = ux * wy - uy * wx;
+        const ny = nyRaw / (Math.hypot(nx, nyRaw, nz) || 1);
+        const cx = (p[0] + q[0] + r[0]) / 3;
+        const cz = (p[2] + q[2] + r[2]) / 3;
+        const e = (p[1] + q[1] + r[1]) / 3;
+        pushTri(by, facetKey(e, ny, outOfMap(cx, cz), cx, cz), p, q, r);
       }
     }
-  layers.forEach((pos, k) => {
-    if (!pos.length) return;
+}
+
+/** Conifers on the lower slopes (one or two cones each, merged; thinning out up the slopes, never on cliffs). */
+function buildSlopeForest(by: Map<string, number[]>, rng: () => number): void {
+  const cone = (key: string, x: number, y: number, z: number, r: number, h: number) => {
+    const n = 6;
+    const a0 = rng() * Math.PI;
+    for (let k = 0; k < n; k++) {
+      const a = a0 + (k / n) * Math.PI * 2;
+      const c = a0 + ((k + 1) / n) * Math.PI * 2;
+      pushTri(
+        by,
+        key,
+        [x, y + h, z],
+        [x + Math.cos(c) * r, y, z + Math.sin(c) * r],
+        [x + Math.cos(a) * r, y, z + Math.sin(a) * r],
+      );
+    }
+  };
+  const step = 2.1;
+  for (let x = -205; x <= -26; x += step)
+    for (let z = -205; z <= -16; z += step) {
+      const px = x + (rng() - 0.5) * step * 0.9;
+      const pz = z + (rng() - 0.5) * step * 0.9;
+      const m = terrainAt(px, pz);
+      if (m.h < 0.5 || m.h > 12) continue;
+      const out = outOfMap(px, pz);
+      // thinner up the slopes and farther away
+      if (rng() > 0.85 - m.h * 0.05 - out * 0.007) continue;
+      // never on a cliff, in the river or on the source lake's shore
+      if (m.slope > 1.1 || nearRiver(px, pz, 1.2)) continue;
+      const s = 1.0 + rng() * 0.8;
+      if (m.h + 2.6 * s > m.cap) continue;
+      const haze = hazeOf(out, 0);
+      const dark = rng() < 0.6 ? 'pine' : 'hill1';
+      const key = haze ? `ground:${dark}~hill3~${haze}` : `ground:${dark}`;
+      cone(key, px, m.h - 0.1, pz, 0.8 * s, 1.6 * s);
+      if (rng() < 0.6) cone(key, px, m.h + 0.8 * s, pz, 0.55 * s, 1.3 * s);
+    }
+}
+
+/** Adds the merged geometries of `by` (one per key) to the builder. */
+function addMerged(b: Builder, by: Map<string, number[]>): void {
+  for (const [key, pos] of by) {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
-    b.add(LAYER_KEYS[k] ?? 'ground:hill1', g, IDENTITY);
+    b.add(key, g, IDENTITY);
     g.dispose();
-  });
+  }
 }
 
-/* ---------- the river: banks, stones, reeds, the water surface ---------- */
+/* ---------- the river: banks, stones, reeds, the cascade, the water surfaces ---------- */
 
-/** The river's centre line with its unit normal (to the left of the flow) and the height of its ground there. */
+/** The river's centre line with its unit normal (to the left of the flow) and the height of its bed there. */
 const COURSE = RIVER.map((p, i) => {
   const a = RIVER[Math.max(0, i - 1)] ?? p;
   const c = RIVER[Math.min(RIVER.length - 1, i + 1)] ?? p;
@@ -215,7 +431,7 @@ const COURSE = RIVER.map((p, i) => {
   return { ...p, nx: tz / len, nz: -tx / len, y: bedAt(p), inMap };
 });
 
-/** A ribbon along the river (`from` … `to` of the centre line), `w(i)` its half width, at `y(i)` above the ground. */
+/** A ribbon along the river, `w(i)` its half width, at `y(i)` above the bed. */
 function ribbon(
   w: (i: number) => number,
   y: (i: number) => number,
@@ -240,14 +456,8 @@ function ribbon(
   if (!idx.length) return null;
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3));
-  g.setAttribute(
-    'normal',
-    new Float32BufferAttribute(
-      pos.map((_, k) => (k % 3 === 1 ? 1 : 0)),
-      3,
-    ),
-  );
   g.setIndex(idx);
+  g.computeVertexNormals();
   return g;
 }
 
@@ -257,18 +467,22 @@ function addRibbon(b: Builder, key: string, g: BufferGeometry | null, uvWorld = 
   g.dispose();
 }
 
-/** The banks (a meadow outside the map, sand at the water's edge), stones and reeds along them. */
+/** On (or right by) a bridge's deck or the jetty. */
+const offLimits = (x: number, z: number) =>
+  RIVER_BRIDGES.some((b) => Math.abs(x - b.x) < b.half + 0.6 && Math.abs(z - b.z) < b.len + 0.6) ||
+  (Math.abs(x - VILLAGE.jetty.x) < VILLAGE.jetty.w / 2 + 0.5 &&
+    Math.abs(z - VILLAGE.jetty.z) < VILLAGE.jetty.d / 2 + 0.5);
+
+/** The banks (a meadow strip through the forest east of the farm, sand at the water's edge), stones and reeds, the cascade. */
 function buildBanks(b: Builder, rng: () => number): void {
   addRibbon(
     b,
     'ground:hill1',
     ribbon(
-      (i) =>
-        (COURSE[i]?.h ?? 1) +
-        (COURSE[i]?.inMap ? 0 : COURSE[i] && (COURSE[i]?.x ?? 0) > MAP.x1 ? 1.0 : 2.6),
+      (i) => (COURSE[i]?.h ?? 1) + 2.4,
       () => 0.008,
-      // only by the forest belt (in the mountains the valley's own slopes are green)
-      (i) => !COURSE[i]?.inMap && (COURSE[i]?.y ?? 0) === 0,
+      // only beyond the map (in the map the meadow is green, on the mountains their own slopes)
+      (i) => !COURSE[i]?.inMap,
     ),
   );
   addRibbon(
@@ -277,30 +491,27 @@ function buildBanks(b: Builder, rng: () => number): void {
     ribbon(
       (i) => (COURSE[i]?.h ?? 1) + 0.38,
       () => 0.014,
+      (i) => (COURSE[i]?.y ?? 0) === 0,
     ),
     0.5,
   );
-  // stones and reeds on the banks (not in the far mountains)
+  // stones and reeds on the banks
   COURSE.forEach((p, i) => {
-    if (p.z < FOOT - 30 || i % 2) return;
+    if (i % 2) return;
     for (const s of [-1, 1]) {
       if (rng() < 0.45) continue;
-      const off = p.h + 0.25 + rng() * 0.25;
+      const off = p.h + 0.18 + rng() * 0.22;
       const x = p.x + s * p.nx * off;
       const z = p.z + s * p.nz * off;
-      // never on the bridge's deck
-      if (
-        Math.abs(x - RIVER_BRIDGE.x) < RIVER_BRIDGE.half + 0.6 &&
-        Math.abs(z - RIVER_BRIDGE.z) < RIVER_BRIDGE.len + 0.6
-      )
-        continue;
-      if (rng() < 0.55) b.sphere('stone', x, p.y + 0.04, z, 0.16 + rng() * 0.12, 0.09, 0.14, 6);
+      if (offLimits(x, z)) continue;
+      const y = p.y > 0 ? terrainAt(x, z).h : 0;
+      if (rng() < 0.55) b.sphere('stone', x, y + 0.04, z, 0.16 + rng() * 0.12, 0.09, 0.14, 6);
       else
         for (let k = 0; k < 4; k++)
           b.cone(
             k % 2 ? 'leaf' : 'hedge',
             x + (rng() - 0.5) * 0.3,
-            p.y,
+            y,
             z + (rng() - 0.5) * 0.3,
             0.05,
             0.45 + rng() * 0.35,
@@ -308,56 +519,100 @@ function buildBanks(b: Builder, rng: () => number): void {
           );
     }
   });
+  // boulders round the source lake
+  for (let a = 0; a < Math.PI * 2; a += 0.5) {
+    if (rng() < 0.35) continue;
+    const rr = SOURCE_R + 0.5 + rng() * 0.6;
+    const x = SOURCE.x + Math.cos(a) * rr;
+    const z = SOURCE.z + Math.sin(a) * rr;
+    b.sphere(
+      'ground:rock',
+      x,
+      terrainAt(x, z).h,
+      z,
+      0.4 + rng() * 0.4,
+      0.3 + rng() * 0.3,
+      0.4 + rng() * 0.3,
+      6,
+    );
+  }
+  // the cascade: boulders round its foot, white spray (no shadows)
+  const fall = COURSE.findIndex((p) => p.x > FALL_X + 0.6);
+  const foot = COURSE[fall];
+  if (foot) {
+    for (let k = 0; k < 9; k++) {
+      const a = (k / 9) * Math.PI * 2;
+      const rr = foot.h + 0.4 + rng() * 0.8;
+      b.sphere(
+        'ground:rock',
+        foot.x + Math.cos(a) * rr,
+        foot.y + 0.1,
+        foot.z + Math.sin(a) * rr,
+        0.5 + rng() * 0.5,
+        0.35 + rng() * 0.4,
+        0.5 + rng() * 0.4,
+        6,
+      );
+    }
+    for (let k = 0; k < 7; k++)
+      b.sphere(
+        'ground:snow',
+        foot.x + (rng() - 0.5) * foot.h * 1.4,
+        foot.y + 0.15 + rng() * 0.35,
+        foot.z + (rng() - 0.5) * foot.h * 1.4,
+        0.45 + rng() * 0.35,
+        0.25 + rng() * 0.2,
+        0.45 + rng() * 0.35,
+        8,
+      );
+  }
 }
 
-/** The water surface (one mesh with the scene's water material: it shimmers like the pond's), the mountain lake. */
+/** The water surfaces (the scene's water material: they shimmer like the pond's): the river and its source lake. */
 export function riverWaterMeshes(material: Material): Mesh[] {
   const out: Mesh[] = [];
+  // (on the mountains the water never sinks under the drawn terrain: the cascade's face is coarser than its step)
   const g = ribbon(
     (i) => COURSE[i]?.h ?? 1,
-    (i) => ((COURSE[i]?.y ?? 0) > 0 ? 0.05 : RIVER_WATER_Y),
+    (i) => {
+      const p = COURSE[i];
+      if (!p || p.y <= 0) return RIVER_WATER_Y;
+      return Math.max(0.05, terrainAt(p.x, p.z).h - p.y + 0.06);
+    },
   );
   if (g) {
     const m = new Mesh(g, material);
     m.receiveShadow = true;
     out.push(m);
   }
-  const src = COURSE[0];
-  if (src) {
-    const lake = new BufferGeometry();
-    const pos: number[] = [];
-    const n = 20;
-    for (let k = 0; k < n; k++) {
-      const a0 = (k / n) * Math.PI * 2;
-      const a1 = ((k + 1) / n) * Math.PI * 2;
-      const r0 = 3.2 + Math.sin(a0 * 3) * 0.6;
-      const r1 = 3.2 + Math.sin(a1 * 3) * 0.6;
-      pos.push(
-        src.x,
-        src.y + 0.05,
-        src.z,
-        src.x + Math.cos(a1) * r1,
-        src.y + 0.05,
-        src.z + Math.sin(a1) * r1,
-        src.x + Math.cos(a0) * r0,
-        src.y + 0.05,
-        src.z + Math.sin(a0) * r0,
-      );
-    }
-    lake.setAttribute('position', new Float32BufferAttribute(pos, 3));
-    lake.computeVertexNormals();
-    out.push(new Mesh(lake, material));
+  // the source lake: a rounded, lobed pool on the shoulder
+  const lake = new BufferGeometry();
+  const pos: number[] = [];
+  const n = 20;
+  for (let k = 0; k < n; k++) {
+    const a0 = (k / n) * Math.PI * 2;
+    const a1 = ((k + 1) / n) * Math.PI * 2;
+    const r0 = SOURCE_R + Math.sin(a0 * 3) * 0.5;
+    const r1 = SOURCE_R + Math.sin(a1 * 3) * 0.5;
+    pos.push(
+      SOURCE.x,
+      SOURCE_Y + 0.05,
+      SOURCE.z,
+      SOURCE.x + Math.cos(a1) * r1,
+      SOURCE_Y + 0.05,
+      SOURCE.z + Math.sin(a1) * r1,
+      SOURCE.x + Math.cos(a0) * r0,
+      SOURCE_Y + 0.05,
+      SOURCE.z + Math.sin(a0) * r0,
+    );
   }
+  lake.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  lake.computeVertexNormals();
+  out.push(new Mesh(lake, material));
   return out;
 }
 
-/** True within `margin` of the river's water (trees and decoration keep off it). */
-export function nearRiver(x: number, z: number, margin: number): boolean {
-  const r = riverNear(x, z);
-  return !!r && r.d < r.h + margin;
-}
-
-/* ---------- the bridge, the water wheel, the jetty and the boat ---------- */
+/* ---------- the bridges, the water wheel, the jetty and the boat ---------- */
 
 /** A box turned about x (in the current frame). */
 function boxX(
@@ -382,11 +637,11 @@ function boxX(
   );
 }
 
-/** The wooden footbridge of the village path: stringers, planks, posts and two hand rails. */
-function bridge(b: Builder): void {
-  const { x, z, half, len } = RIVER_BRIDGE;
+/** A wooden bridge across the river (its deck along z): stringers, planks, piles, posts and rails. */
+function bridge(b: Builder, { x, z, half, len }: RiverBridge): void {
   const top = RIVER_DECK_Y;
-  for (const s of [-1, 1]) b.box('trunk', x + s * (half - 0.15), top - 0.1, z, 0.14, 0.12, 2 * len);
+  const rails = half > 1 ? [-1, -0.33, 0.33, 1] : [-1, 1];
+  for (const s of rails) b.box('trunk', x + s * (half - 0.15), top - 0.1, z, 0.14, 0.12, 2 * len);
   for (let u = -len + 0.14; u <= len - 0.1; u += 0.28)
     b.box('wood', x, top - 0.02, z + u, 2 * half, 0.04, 0.24);
   // piles in the water and on the banks, posts and the rails
@@ -401,28 +656,24 @@ function bridge(b: Builder): void {
   }
 }
 
-/** The water wheel ("guồng nước") on the bend's west bank: a frame on the bank, the wheel turning in the stream's plane. */
+/**
+ * The water wheel ("guồng nước"): a frame on the bank carries the axle out over the water (towards `side` along z), the
+ * wheel turning in the stream's plane at its end, a bamboo trough leading back to the bank.
+ */
 function waterWheel(b: Builder): void {
   const w = VILLAGE.wheel;
-  const cx = w.x + 0.85;
+  const reach = 1.3;
   const cy = 0.75;
   const r = 1.05;
-  // two posts on the bank carry the axle (along x), a bamboo trough leads to the bank
-  for (const dz of [-0.35, 0.35]) b.box('trunk', w.x, cy / 2, w.z + dz, 0.12, cy + 0.1, 0.12);
-  b.add(
-    'trunk',
-    unitBox(),
-    new Matrix4().compose(
-      new Vector3(cx - 0.4, cy, w.z),
-      new Quaternion(),
-      new Vector3(1.0, 0.1, 0.1),
-    ),
-  );
-  b.push(cx, cy, w.z);
+  // (local +x points across the stream, to the wheel)
+  b.push(w.x, 0, w.z, (-w.side * Math.PI) / 2);
+  for (const dz of [-0.35, 0.35]) b.box('trunk', 0, cy / 2, dz, 0.12, cy + 0.1, 0.12);
+  b.box('trunk', reach / 2, cy, 0, reach + 0.2, 0.1, 0.1);
+  b.push(reach, cy, 0);
   const n = 12;
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI * 2;
-    // the rim (a chord per segment) and the spokes, in the y–z plane, two rings 0.3 apart
+    // the rim (a chord per segment) and the spokes, in the local y–z plane, two rings 0.3 apart
     const chord = 2 * r * Math.sin(Math.PI / n);
     for (const dx of [-0.15, 0.15]) {
       boxX(
@@ -443,10 +694,11 @@ function waterWheel(b: Builder): void {
   }
   b.cyl('trunk', 0, -0.06, 0, 0.12, 0.12, 8);
   b.pop();
-  // the trough from the wheel's top to the bank
-  b.box('leaf2', (w.x + cx) / 2 - 0.3, cy + r + 0.05, w.z, 1.6, 0.08, 0.14);
+  b.box('leaf2', reach / 2, cy + r + 0.05, 0, reach + 0.3, 0.08, 0.14);
+  b.pop();
 }
 
+/** The jetty from the bank into the water (along z) and the boat moored beside it (along x). */
 function jettyAndBoat(b: Builder, rng: () => number): void {
   const j = VILLAGE.jetty;
   for (let u = -j.d / 2 + 0.12; u <= j.d / 2 - 0.1; u += 0.24)
@@ -454,7 +706,7 @@ function jettyAndBoat(b: Builder, rng: () => number): void {
   for (const s of [-1, 1])
     for (const u of [-j.d / 2 + 0.15, 0, j.d / 2 - 0.15])
       b.box('trunk', j.x + s * (j.w / 2 - 0.08), -0.05, j.z + u, 0.1, 0.4, 0.1);
-  // the boat ("thuyền"), along the flow: a dark hull, a lighter inside, a woven bamboo canopy, an oar
+  // the boat ("thuyền"), along x: a dark hull, a lighter inside, a woven bamboo canopy, an oar
   const bt = VILLAGE.boat;
   b.push(bt.x, RIVER_WATER_Y, bt.z, Math.PI / 2);
   b.sphere('timber', 0, 0.04, 0, 0.42, 0.22, bt.len / 2, 12);
@@ -589,15 +841,20 @@ function buildVillage(b: Builder, rng: () => number): void {
 }
 
 /**
- * Draws the hills, the river's banks, the bridge, the water wheel, the jetty and the boat and the village into `b`, step
- * by step (V26-99 P1-2). The water surface is `riverWaterMeshes`; the trees on the hills come with the forest belt.
+ * Draws the mountains with their forests, the river's banks and cascade, the bridges, the water wheel, the jetty and the
+ * boat and the village into `b`, step by step (V26-99 P1-2). The water surfaces are `riverWaterMeshes`; the trees of the
+ * belt round the mountains come with the forest belt (`city-town.ts`, standing on `terrainAt`).
  */
 export function* buildRiverSteps(b: Builder): Generator<void, void> {
   const rng = seeded(10107);
-  buildHills(b);
+  const by = new Map<string, number[]>();
+  buildMountains(by);
+  yield;
+  buildSlopeForest(by, rng);
+  addMerged(b, by);
   yield;
   buildBanks(b, rng);
-  bridge(b);
+  for (const br of RIVER_BRIDGES) bridge(b, br);
   waterWheel(b);
   jettyAndBoat(b, rng);
   yield;

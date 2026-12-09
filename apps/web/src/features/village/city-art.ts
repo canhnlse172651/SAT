@@ -368,12 +368,20 @@ const KEY_TEXTURES = ['cobble', 'paving', 'roof', 'grass', 'brick', 'tiles'] as 
  * V26-99 P2: the shared vertex-coloured class of a material key of `materialFor` — `vc:<lambert|basic>:<side>:<texture>`
  * and the palette colour its vertices carry (the same look: a plain colour times the class's texture).
  */
-export function vcClassOf(key: string): { cls: string; colour: PaletteKey } {
+export function vcClassOf(key: string): {
+  cls: string;
+  colour: PaletteKey;
+  mix?: { to: PaletteKey; t: number };
+} {
   if (key === 'ground') return { cls: 'vc:lambert:0:', colour: 'grass2' };
-  // V26-107: `ground:<colour>` — lit, plain, casting no shadow (the hills, the river's banks)
+  // V26-107: `ground:<colour>` — lit, plain, casting no shadow (the mountains, the river's banks); `ground:<a>~<b>~<n>`
+  // = colour a mixed with n eighths of colour b (the mountains' facets: slopes, cliffs, snow, haze)
   if (key.startsWith('ground:')) {
-    const c = key.slice(7);
-    return { cls: 'vc:lambert:0:', colour: c in TOKENS ? (c as PaletteKey) : 'grass2' };
+    const [c, to, n] = key.slice(7).split('~') as [string, string | undefined, string | undefined];
+    const colour = c in TOKENS ? (c as PaletteKey) : 'grass2';
+    if (to && to in TOKENS && n !== undefined)
+      return { cls: 'vc:lambert:0:', colour, mix: { to: to as PaletteKey, t: Number(n) / 8 } };
+    return { cls: 'vc:lambert:0:', colour };
   }
   if (key.startsWith('flat:')) {
     const c = key.slice(5);
@@ -385,6 +393,15 @@ export function vcClassOf(key: string): { cls: string; colour: PaletteKey } {
     cls: `vc:lambert:${key === 'water' ? DoubleSide : 0}:${tex}`,
     colour: color in TOKENS ? (color as PaletteKey) : 'stone',
   };
+}
+
+/** The colour of a `ground:` key (`vcClassOf`): its palette colour, mixed with the second one when it names a mix. */
+export function groundColour(key: string, p: Partial<Record<PaletteKey, Color>>): Color {
+  const c = vcClassOf(key);
+  const out = (p[c.colour] ?? p.grass2 ?? new Color()).clone();
+  const to = c.mix && p[c.mix.to];
+  if (c.mix && to) out.lerp(to, c.mix.t);
+  return out;
 }
 
 /** The shared material of a `vc:` class key (`vcClassOf`, `createMaterialClasses`). */
@@ -2026,8 +2043,7 @@ function buildTopicShop(
 /** Fresh materials for one material key of the batches. */
 export function materialFor(key: string, p: Palette, t: Textures): Material {
   if (key === 'ground') return new MeshLambertMaterial({ color: p.grass2 });
-  if (key.startsWith('ground:'))
-    return new MeshLambertMaterial({ color: p[key.slice(7) as PaletteKey] ?? p.grass2 });
+  if (key.startsWith('ground:')) return new MeshLambertMaterial({ color: groundColour(key, p) });
   if (key.startsWith('flat:')) {
     const color = p[key.slice(5) as PaletteKey] ?? p.lamp;
     return new MeshBasicMaterial({ color });
