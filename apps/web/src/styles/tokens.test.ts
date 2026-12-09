@@ -171,6 +171,19 @@ describe('019 city tokens (V26-45: the S26 town in street style)', () => {
     ).toBeGreaterThanOrEqual(2);
   });
 
+  it('[019:AC-19.1] V26-107: three hill ridges, the farther the paler, the nearest still darker than the meadow', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const [near, mid, far] = ['hill-1', 'hill-2', 'hill-3'].map(
+      (id) => token(`--city-${id}`) ?? '',
+    );
+    for (const v of [near, mid, far]) expect(v).toMatch(/^#[0-9a-f]{6}$/);
+    expect(lum(near ?? '')).toBeLessThan(lum(mid ?? ''));
+    expect(lum(mid ?? '')).toBeLessThan(lum(far ?? ''));
+    expect(lum(near ?? '')).toBeLessThan(lum(token('--city-grass') ?? ''));
+    // the far mountains still stand out from the forest floor they rise from (hazy, not white: the light brightens them)
+    expect(contrast(far ?? '', token('--city-pine') ?? '')).toBeGreaterThanOrEqual(2);
+  });
+
   it('[019:AC-4.1] the village palette of V26-44 is gone', () => {
     expect(css).not.toMatch(/--village-/);
   });

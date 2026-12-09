@@ -370,6 +370,11 @@ const KEY_TEXTURES = ['cobble', 'paving', 'roof', 'grass', 'brick', 'tiles'] as 
  */
 export function vcClassOf(key: string): { cls: string; colour: PaletteKey } {
   if (key === 'ground') return { cls: 'vc:lambert:0:', colour: 'grass2' };
+  // V26-107: `ground:<colour>` — lit, plain, casting no shadow (the hills, the river's banks)
+  if (key.startsWith('ground:')) {
+    const c = key.slice(7);
+    return { cls: 'vc:lambert:0:', colour: c in TOKENS ? (c as PaletteKey) : 'grass2' };
+  }
   if (key.startsWith('flat:')) {
     const c = key.slice(5);
     return { cls: 'vc:basic:0:', colour: c in TOKENS ? (c as PaletteKey) : 'lamp' };
@@ -2021,6 +2026,8 @@ function buildTopicShop(
 /** Fresh materials for one material key of the batches. */
 export function materialFor(key: string, p: Palette, t: Textures): Material {
   if (key === 'ground') return new MeshLambertMaterial({ color: p.grass2 });
+  if (key.startsWith('ground:'))
+    return new MeshLambertMaterial({ color: p[key.slice(7) as PaletteKey] ?? p.grass2 });
   if (key.startsWith('flat:')) {
     const color = p[key.slice(5) as PaletteKey] ?? p.lamp;
     return new MeshBasicMaterial({ color });

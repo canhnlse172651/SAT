@@ -70,6 +70,7 @@ import {
   EAST_BARRIER,
   EAST_WOODS,
   FARM_PATH,
+  RIVER_BRIDGE,
 } from '@sat/shared';
 import {
   type Builder,
@@ -89,6 +90,7 @@ import {
   template,
   tree,
 } from './city-art';
+import { RIVER_DECK_Y, buildRiverSteps, hillAt, nearRiver, riverWaterMeshes } from './city-river';
 
 export interface TownInfo {
   /** A roof top of a decorative house in the core (QA spot for AC-12.5). */
@@ -182,6 +184,9 @@ export function* buildTownSteps(b: Builder): Generator<void, TownInfo> {
   westOutskirts(b);
   yield;
   eastOutskirts(b);
+  yield;
+  // V26-107: the hills beyond the north belt, the river and the riverside village of the east outskirts
+  yield* buildRiverSteps(b);
   yield;
   forest(b);
   return { roof };
@@ -354,13 +359,17 @@ function forest(b: Builder): void {
   const outside = (x: number, z: number, m: number) =>
     x < MAP.x0 - m || x > MAP.x1 + m || z < MAP.z0 - m || z > MAP.z1 + m;
   const plant = (x: number, z: number, s: number) => {
+    // V26-107: never in the river; on the hills beyond the north belt the tree stands on the slope (bare high up)
+    if (nearRiver(x, z, 0.9)) return;
+    const y = hillAt(x, z).h;
+    if (y > 11) return;
     if (rng() < 0.55) {
-      b.cyl('trunk', x, -0.01, z, 0.09 * s, 0.4 * s, 5);
-      b.cone(rng() < 0.5 ? 'pine' : 'hedge', x, 0.3 * s, z, 0.75 * s, 1.3 * s, 6);
-      b.cone('pine', x, 1.05 * s, z, 0.52 * s, 1.05 * s, 6);
+      b.cyl('trunk', x, y - 0.01, z, 0.09 * s, 0.4 * s, 5);
+      b.cone(rng() < 0.5 ? 'pine' : 'hedge', x, y + 0.3 * s, z, 0.75 * s, 1.3 * s, 6);
+      b.cone('pine', x, y + 1.05 * s, z, 0.52 * s, 1.05 * s, 6);
     } else {
-      b.cyl('trunk', x, -0.01, z, 0.1 * s, 0.75 * s, 5);
-      b.sphere(rng() < 0.4 ? 'leaf2' : 'hedge', x, 1.15 * s, z, 0.78 * s, 0.7 * s, 0.78 * s, 6);
+      b.cyl('trunk', x, y - 0.01, z, 0.1 * s, 0.75 * s, 5);
+      b.sphere(rng() < 0.4 ? 'leaf2' : 'hedge', x, y + 1.15 * s, z, 0.78 * s, 0.7 * s, 0.78 * s, 6);
     }
   };
   // dense rows in the belt, jittered
@@ -375,6 +384,15 @@ function forest(b: Builder): void {
       // the belt itself is dense; beyond it one tree in four
       if (!deep && rng() > 0.22) continue;
       plant(px, pz, 1.05 + rng() * 0.6);
+    }
+  // V26-107: woods up the near ridge north of the belt (thinning out up the slope; the river's valley stays open)
+  const north = MAP.z0 - reach;
+  for (let x = MAP.x0 - reach; x <= MAP.x1 + reach; x += 2.2)
+    for (let z = north - 1.1; z >= north - 22; z -= 2.2) {
+      const px = x + (rng() - 0.5) * 1.8;
+      const pz = z + (rng() - 0.5) * 1.8;
+      if (rng() > 0.42 - (north - pz) * 0.012 || nearRiver(px, pz, 2.5)) continue;
+      plant(px, pz, 1.1 + rng() * 0.6);
     }
 }
 
@@ -921,6 +939,12 @@ export function groundHeight(x: number, z: number): number {
   const across = dx * Math.cos(BRIDGE_ANGLE) + dz * Math.sin(BRIDGE_ANGLE);
   const along = -dx * Math.sin(BRIDGE_ANGLE) + dz * Math.cos(BRIDGE_ANGLE);
   if (Math.abs(across) <= 0.5 && Math.abs(along) <= BRIDGE_HALF_LENGTH) return BRIDGE_TOP + 0.01;
+  // V26-107: the footbridge of the riverside village
+  if (
+    Math.abs(x - RIVER_BRIDGE.x) <= RIVER_BRIDGE.half &&
+    Math.abs(z - RIVER_BRIDGE.z) <= RIVER_BRIDGE.len
+  )
+    return RIVER_DECK_Y + 0.01;
   return within(TOWN, x, z) ? 0.08 : 0.01;
 }
 
@@ -954,6 +978,8 @@ export function waterMeshes(material: Material): Mesh[] {
   disc(PLAZA.x, 1.215, PLAZA.z, 0.56);
   disc(PLAZA.x, 1.725, PLAZA.z, 0.28);
   disc(POND.x, POND_WATER, POND.z, POND.r);
+  // V26-107: the river and its mountain lake
+  out.push(...riverWaterMeshes(material));
   return out;
 }
 

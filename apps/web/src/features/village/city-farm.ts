@@ -359,8 +359,11 @@ function squareBale(b: Builder, x: number, y: number, z: number, w: number, d: n
   for (const u of [-0.25, 0.25]) b.box('trunk', x + u * w, y + 0.17, z, 0.025, 0.35, d + 0.01);
 }
 
-/** A small log cabin in the current frame (w × d, front = +z), a gable roof of `roof`, door, window, chimney. */
-function cabin(
+/**
+ * A small log cabin in the current frame (w × d, front = +z), a gable roof of `roof`, door, window, chimney (V26-107: also
+ * the houses of the riverside village, `city-river.ts`).
+ */
+export function cabin(
   b: Builder,
   w: number,
   d: number,

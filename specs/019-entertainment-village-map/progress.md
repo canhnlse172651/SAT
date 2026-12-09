@@ -541,3 +541,31 @@
 - QA: [runs/2026-12-09-0658-v105](testing/runs/2026-12-09-0658-v105/report.md) 10/10 Pass (TC-125 step 3 blocked: S13); [runs/2026-12-09-labelfix](testing/runs/2026-12-09-labelfix/report.md) 19/19. `sdd trace 019`: Gaps None.
 - Failing (known): TC-055, TC-116 (perf). Blocked: TC-010, TC-115.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019
+
+## Handoff 2026-12-09 — V26-107 hills, river and riverside village in the east outskirts (implementer, code first)
+
+- Status: `draft` (spec V26-107 written in parallel by the product-analyst; REQ-19 AC-19.1 – AC-19.6). Status not changed, no gate run. Not committed.
+- Done (shared, test-first): `packages/shared/src/city.ts` — `RIVER_VALLEY` (the old north woods of the east outskirts,
+  x 62,6 – 96,1, z −54,4 – −30, now open meadow; `EAST_WOODS` = a 3,5-wide fringe by the strip + the south woods), `HILLS`,
+  `RIVER` (Catmull-Rom course: mountain lake → hills → outside the north belt → valley with a meander and a straight reach →
+  east belt past the farm → off the map), `RIVER_BRIDGE` (81,4; −38,5), `VILLAGE` (13 houses: 6 north bank, 7 south / west
+  bank; 3 fenced plots, haystacks, bamboo, water wheel, jetty, boat, trees, earth paths); `riverBlockers()` in `BLOCKERS`
+  (water capsules + two rects either side of the deck, houses with doorsteps, plots, jetty, discs). Tests [019:AC-19.1] –
+  [019:AC-19.5] in `city.test.ts`; hill tokens `--city-hill-1..3` + `tokens.test.ts` [019:AC-19.1].
+- Done (web): new `features/village/city-river.ts` (low-poly hills heightfield in 3 colour layers + forest-floor layer, the
+  valley carved, no shadows; sand banks, stones, reeds; footbridge; static water wheel; jetty + boat; village with the farm's
+  `cabin()` (now exported from `city-farm.ts`); `riverWaterMeshes` on the scene's water material — shimmers like the pond,
+  still under reduced motion); `city-town.ts` wires `buildRiverSteps` (worker build, 2 yields), forest trees skip the river
+  and stand on the slopes (+ a band up the near ridge), `groundHeight` on the deck, `waterMeshes` + river; `city-art.ts`
+  `ground:<colour>` material keys; `city-scene.ts` (3 lines): QA `spots.river`, `spots.riverBridge`, `spots.village`.
+- Walk surface: river water, houses, plots, stacks, bamboo, wheel, jetty are obstacles; the valley is walkable; the bridge is
+  the only crossing; farm door (78,1; −4,95), "Đường vào trang trại", MAP / `WALK_EDGE` / zoom bounds / initial view unchanged.
+- Checks: `sdd run lint` clean; `typecheck` clean; `test` 116 files / 2180 tests passed; `build` OK. Visual (hermetic 4302,
+  stopped): [testing/runs/2026-12-09-v107-preview](testing/runs/2026-12-09-v107-preview/) desktop zoom 0, phone zoom 0, village
+  close-up; a tap on the river walks to the bank (goal (78,8; −36,4)).
+- Perf (S26, same machine, vs. 2026-12-09-0641-mid / 0651-desk1): mid 129 draws / 410k tris (128 / 402k), fps 58,5 / 59,5
+  (58,3 / 59,5), ready 5,8 s (5,7 s, WARN as before), long task 261 ms (312), back 252 ms (269); desk1 131 / 404k (129 / 387k),
+  fps 59,8 / 59,9, ready 3,2 s (3,1 s, WARN as before), long task 224 ms (291), back 63 ms (170). Runs `docs/perf/runs/2026-12-09-2218-mid`, `2219-desk1`.
+- Test cases: TC-126 – TC-131 (REQ-19) "Chưa chạy"; note V26-107 in test-cases.md.
+- Next: `/test-module 019` for TC-126 – TC-131 once the spec is re-approved.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019

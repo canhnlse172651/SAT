@@ -170,6 +170,11 @@
   --city-roof-5: #6b7180;
   --city-wall-6: #d3e4e2;
   --city-wall-7: #ecc9d6;
+  /* V26-107: the hills and mountains beyond the forest belt north of the map — near green ridge, sage middle ridge, pale
+     hazy far mountains (the farther the paler) */
+  --city-hill-1: #5d9a55;
+  --city-hill-2: #7fa391;
+  --city-hill-3: #9ab8bd;
   /* 017 S23 runner: light asphalt grey of the road */
   --runner-road: #c8cbcf;
   /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy

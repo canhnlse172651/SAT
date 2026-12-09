@@ -107,6 +107,8 @@ import {
   METRE,
   TOWN,
   WEST_BARRIER,
+  RIVER_BRIDGE,
+  VILLAGE,
   CORE,
   TOWN_BLOCKS,
   TOWN_DECOR,
@@ -2717,6 +2719,10 @@ export async function buildVillage(
           meadow: qaPoint(TOWN.x0 - MEADOW / 2, 20),
           forest: qaPoint((WEST_BARRIER.x0 + WEST_BARRIER.x1) / 2, 20),
           bed: qaPoint(TOWN_DECOR.beds[0]?.x ?? -4.4, TOWN_DECOR.beds[0]?.z ?? 4.4),
+          // V26-107: the river's water in the east outskirts, its footbridge's deck, a house of the riverside village
+          river: qaPoint(RIVER_BRIDGE.reach[0] + 1, RIVER_BRIDGE.z),
+          riverBridge: qaPoint(RIVER_BRIDGE.x, RIVER_BRIDGE.z),
+          village: qaPoint(VILLAGE.houses[0]?.x ?? 84, VILLAGE.houses[0]?.z ?? -51.8),
         },
       };
     },
