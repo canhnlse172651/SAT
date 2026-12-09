@@ -532,3 +532,12 @@
 - Blocked: TC-010 (S13 chưa xây), TC-115 bước 5 – 6 (headless không ẩn được trang).
 - Next: sửa hiệu năng TC-055 / TC-116 theo `docs/perf/2026-12-04-giai-tri-performance-plan.md`, rồi `/test-module 019`.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019
+
+## Handoff 2026-12-09 — V26-105 (T054, T055) + floating-name click fix
+
+- Status: `implementing` (spec V26-105 re-approved by the owner 2026-12-09).
+- Done: T054 — `features/village/store-walk.ts` (one-shot in-memory request tied to the S26 entry), `VillagePage` walks to the "Cửa hàng" door with `guideTo('store')` once the map shows and 020 / 023 boxes are closed (`MissionsLayer onBoxes`); the HV's own target cancels it; never on reload / other entrances. T055 — test-cases TC-093 (dark edge), TC-117 – TC-125.
+- Bug fixed (QA 017 TC-170): a mouse click on a floating name near the window edge focused it, the focus panned the map (reveal) and the release walked the chibi away. `VillageMap`: a name focused by a press is not revealed; keyboard focus still is (AC-11.2).
+- QA: [runs/2026-12-09-0658-v105](testing/runs/2026-12-09-0658-v105/report.md) 10/10 Pass (TC-125 step 3 blocked: S13); [runs/2026-12-09-labelfix](testing/runs/2026-12-09-labelfix/report.md) 19/19. `sdd trace 019`: Gaps None.
+- Failing (known): TC-055, TC-116 (perf). Blocked: TC-010, TC-115.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019

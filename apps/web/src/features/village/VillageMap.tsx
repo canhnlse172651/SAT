@@ -652,6 +652,9 @@ export function VillageMap({
   // centred on the chibi (AC-4.3, 024 AC-2.5) — it does not reveal the building like a keyboard focus does (QA 024 TC-013
   // 2026-12-08: the wide temple compound pulled the view off the chibi)
   const returnFocus = useRef<ItemId | null>(null);
+  // a floating name focused by a mouse / touch press is not revealed: panning the map between the press and the release
+  // would land the release on the ground — a walk away instead of the building (QA 017 TC-170, 2026-12-09)
+  const pressedLabel = useRef<ItemId | null>(null);
   useEffect(() => {
     if (!focusItem) return;
     returnFocus.current = focusItem;
@@ -852,13 +855,22 @@ export function VillageMap({
                   handle.current.walkToItem(item.id);
                 }
               }}
+              onPointerDown={() => {
+                pressedLabel.current = item.id;
+              }}
               onFocus={() => {
                 setHighlight(item.id);
                 const back = returnFocus.current === item.id;
+                const pressed = pressedLabel.current === item.id;
                 returnFocus.current = null;
-                if (!back) handle.current?.reveal(item.id);
+                pressedLabel.current = null;
+                // AC-11.2: keyboard focus reveals the building
+                if (!back && !pressed) handle.current?.reveal(item.id);
               }}
-              onBlur={() => setHighlight(null)}
+              onBlur={() => {
+                pressedLabel.current = null;
+                setHighlight(null);
+              }}
               onPointerEnter={(e) => {
                 if (e.pointerType === 'mouse') setHighlight(item.id);
               }}
