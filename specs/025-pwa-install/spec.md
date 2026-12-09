@@ -2,12 +2,13 @@
 id: 025
 slug: pwa-install
 title: Installable web app (PWA)
-status: verified
+status: clarified
 branch: feat/025-pwa-install
 created: 2026-12-04
-updated: 2026-12-04
-approved_by: canh
-approved_at: 2026-12-04
+updated: 2026-12-09
+approved_by:
+approved_at:
+reopened_reason: V26-105: AC-2.2 nút Cài ứng dụng ở đầu phải thanh đầu HV (không còn giỏ hàng)
 ---
 
 # Installable Web App (Ứng dụng cài đặt — PWA)
@@ -31,6 +32,11 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Thay đổi 2026-12-09 (V26-105, theo việc bỏ biểu tượng giỏ hàng của 017):** thanh đầu của khung HV không còn biểu
+> tượng giỏ hàng "Cửa hàng" (017 AC-17.1), nên AC-2.2 không còn đặt nút "Cài ứng dụng" "ngay bên trái biểu tượng giỏ
+> hàng" mà **ở đầu phải của thanh đầu** (nút ngoài cùng bên phải) — đúng chỗ đang hiển thị. Chỉ đổi câu chữ vị trí;
+> mọi hành vi khác của 025 giữ nguyên. **Sửa (giữ mã):** AC-2.2. §10 – §12 cập nhật; §12 Session 2026-12-09 (V26-105).
 
 Hiện nay Giáo viên (GV) và Học viên (HV) chỉ mở SAT trong một thẻ trình duyệt: HV — chủ yếu trên điện thoại — phải tìm lại
 đường dẫn hoặc dấu trang mỗi lần học, thanh địa chỉ và thanh công cụ của trình duyệt chiếm chỗ của các màn hình toàn cửa sổ
@@ -108,7 +114,7 @@ trạng thái toàn cửa sổ.
 <!-- Story: US-1, US-2, US-3 · Priority: P1 -->
 
 - AC-2.1: WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho GV nút "Cài ứng dụng" (biểu tượng tải xuống + chữ "Cài ứng dụng") ở chân thanh bên của khung GV, ngay trên tên GV, trên mọi màn hình T có thanh bên.
-- AC-2.2: WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho HV nút "Cài ứng dụng" (biểu tượng tải xuống, tên dễ tiếp cận và chú thích "Cài ứng dụng") ở thanh đầu của khung HV, ngay bên trái biểu tượng giỏ hàng "Cửa hàng", trên mọi màn hình HV có thanh đầu đó ở mọi chiều rộng.
+- AC-2.2: WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho HV nút "Cài ứng dụng" (biểu tượng tải xuống, tên dễ tiếp cận và chú thích "Cài ứng dụng") ở đầu phải của thanh đầu của khung HV — nút ngoài cùng bên phải của thanh —, trên mọi màn hình HV có thanh đầu đó ở mọi chiều rộng (sửa 2026-12-09, V26-105: không còn biểu tượng giỏ hàng — 017 AC-17.1; trước: "ngay bên trái biểu tượng giỏ hàng "Cửa hàng"").
 - AC-2.3: WHILE SAT chạy như ứng dụng đã cài THE SYSTEM SHALL không hiển thị nút "Cài ứng dụng" ở bất kỳ màn hình nào, với cả GV và HV.
 - AC-2.4: IF trình duyệt không cho phép cài SAT (không có lời mời cài, ví dụ Firefox trên máy tính, trình duyệt nhúng trong ứng dụng khác trên Android, hay SAT đã được cài trên trình duyệt đó) và thiết bị không phải iPhone / iPad THEN THE SYSTEM SHALL không hiển thị nút "Cài ứng dụng".
 - AC-2.5: THE SYSTEM SHALL hiển thị nút "Cài ứng dụng" chỉ trong khung GV và khung HV sau khi đăng nhập — không trên A01, A02, A03 và không trên các màn hình toàn cửa sổ ẩn thanh đầu / thanh bên (S22 – S32, chế độ tập trung) — A01 không có nút hay liên kết "Cài ứng dụng" nào.
@@ -247,14 +253,15 @@ trạng thái toàn cửa sổ.
 - Tên ứng dụng "SAT – Học tiếng Trung" và biểu tượng chữ "汉" của logo trên nền đỏ thương hiệu là giả định từ yêu cầu và logo hiện có của khung GV / HV; chủ dự án có thể đổi chữ / hình ở lần duyệt mà không đổi hành vi.
 - iPhone / iPad: hướng dẫn hiển thị trên mọi trình duyệt của iOS / iPadOS (từ iOS 16.4 các trình duyệt khác Safari cũng thêm được vào màn hình chính); không thể biết SAT đã được cài hay chưa khi đang ở trong trình duyệt nên nút luôn hiện ở đó.
 - iPhone / iPad dùng kho cookie riêng cho ứng dụng đã cài → người dùng đăng nhập lại một lần sau khi cài (AC-4.2); phiên HV 30 ngày, GV 8 giờ của 001 áp dụng như cũ.
-- Thanh đầu của khung HV (tên màn hình + giỏ hàng "Cửa hàng") và chân thanh bên của khung GV (tên + email) hiện có chỗ cho một nút; prototype `screen-flow-design.html` chưa có "Cài ứng dụng" (đã tìm bằng `scripts/find-in-prototype.mjs`) — khi lệch, spec là chuẩn.
+- Thanh đầu của khung HV (tên màn hình; từ V26-105 không còn giỏ hàng "Cửa hàng" — 017 AC-17.1) và chân thanh bên của khung GV (tên + email) hiện có chỗ cho một nút; prototype `screen-flow-design.html` chưa có "Cài ứng dụng" (đã tìm bằng `scripts/find-in-prototype.mjs`) — khi lệch, spec là chuẩn.
 - Phụ thuộc: 001 (phiên đăng nhập, A01 và chuyển về trang định mở, trang chủ theo vai trò), khung GV / HV (shell nền tảng), A05 (nút "Về Dashboard" / "Về trang lớp"), 006 (S08 khi mất mạng), 017 (kết quả chờ gửi lại, Cửa hàng), 020 / 024 (cập nhật thời gian thực), 019 / 021 / 022 / 024 (nút "Quay lại" của màn hình toàn cửa sổ).
 - Không có thao tác của GV cho module này ngoài việc tự cài; không có cài đặt workspace nào.
 - Bản ghi khởi động (NFR-8) là dữ liệu vận hành, không hiển thị cho GV, không thuộc tiến độ học hay xếp hạng.
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở — chủ dự án đã trả lời cả 4 câu hỏi ngày 2026-12-04 (xem §12 Session 2026-12-04 (clarify)).
+Không có câu hỏi mở mới ở V26-105 (2026-12-09) — chỉ đổi câu chữ vị trí của AC-2.2 (§12 Session 2026-12-09 (V26-105)).
+Trước đó: không còn câu hỏi mở — chủ dự án đã trả lời cả 4 câu hỏi ngày 2026-12-04 (xem §12 Session 2026-12-04 (clarify)).
 
 ## 12. Clarifications Log
 
@@ -276,3 +283,12 @@ Không còn câu hỏi mở — chủ dự án đã trả lời cả 4 câu hỏ
 - Q: Có thêm nút "Quay lại" ở thanh đầu của khung không? → A: Có, chỉ khi chạy như ứng dụng đã cài, trên màn hình không phải mục chính của thanh tab / thanh bên và không có nút quay lại riêng; giao diện trong trình duyệt không đổi (AC-8.4, AC-8.7) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)
 - Q: Khi ứng dụng đang mở mà có phiên bản mới thì sao? → A: Chỉ cập nhật ở lần mở / tải lại kế tiếp có mạng; "Đã có phiên bản mới của SAT." chỉ khi một phần cũ không tải được; không bao giờ làm gián đoạn bài thi hay lượt chơi (AC-7.1, AC-7.2, AC-7.3) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)
 - Q: Có hiển thị "Cài ứng dụng" trên A01 trước khi đăng nhập không? → A: Không — nút chỉ trong khung GV / HV; A01 không có liên kết cài (AC-2.5) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)
+
+### Session 2026-12-09 (V26-105)
+
+Theo quyết định V26-105 của chủ sản phẩm (canh, 2026-12-09 — bỏ biểu tượng giỏ hàng trên thanh đầu của HV, 017 AC-17.1;
+nguyên văn ở 017 §12 Session 2026-12-09 (V26-105)). Phiên không hỏi lại (headless, orchestrator → product-analyst). Sửa (giữ
+mã) AC-2.2; không thêm, không bỏ AC.
+
+- Q: Nút "Cài ứng dụng" của HV đặt "bên trái giỏ hàng" — giờ ở đâu? → A: Ở đầu phải của thanh đầu của khung HV, là nút ngoài cùng bên phải (sau tên màn hình và mọi nút riêng của màn hình), trên mọi màn hình HV có thanh đầu đó, ở mọi chiều rộng — đúng chỗ nút đang hiển thị khi giỏ hàng biến mất (AC-2.2) (source: assumption — product-analyst, V26-105: giữ vị trí đã duyệt ở phương án A ngày 2026-12-04, chỉ bỏ tham chiếu tới giỏ hàng)
+- Q: Có đổi gì khác của 025? → A: Không — vai trò, điều kiện hiển thị, cách cài, ngoại tuyến, cập nhật giữ nguyên (source: assumption — product-analyst, V26-105: chỉ đổi câu chữ vị trí)

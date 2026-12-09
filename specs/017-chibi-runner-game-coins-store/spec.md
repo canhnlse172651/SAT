@@ -2,13 +2,13 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: implementing
+status: clarified
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
-updated: 2026-12-05
-approved_by: canh
-approved_at: 2026-12-05
-reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
+updated: 2026-12-09
+approved_by:
+approved_at:
+reopened_reason: V26-105: bỏ biểu tượng giỏ hàng trên thanh đầu trang HV; Đến Cửa hàng của 011 mở S26 và đi tới cửa Cửa hàng
 ---
 
 # Chibi Runner Game Coins Store (Trò chơi chạy chibi, xu và Cửa hàng)
@@ -30,6 +30,16 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Thay đổi 2026-12-09 (V26-105, yêu cầu của chủ sản phẩm):** **Bỏ biểu tượng giỏ hàng** — thanh đầu trang của HV không
+> còn nút giỏ hàng "Cửa hàng" ở bất kỳ màn hình nào (AC-17.1 nay là AC phủ định); S24 vẫn là Cửa hàng toàn cửa sổ với
+> "Quay lại" (AC-17.2 không còn gắn với nút giỏ hàng). Lối vào S24 còn lại: công trình "Cửa hàng" trên bản đồ S26 (019
+> AC-7.4, kể cả mục của nó trong danh sách tương đương), "Cửa hàng" trên bảng "Kết thúc lượt" (AC-6.5) và đường dẫn trực
+> tiếp. **"Đến Cửa hàng" trong hộp "Nhân vật của tôi" (011 AC-16.18) không mở S24 nữa** mà mở bản đồ S26 và cho nhân vật
+> của HV đi tới cửa công trình "Cửa hàng" như dòng "Cửa hàng" của "Chỉ đường" (019 REQ-17) — vì vậy "Quay lại" của S24
+> không còn trường hợp về S10 (AC-17.4). **Sửa (giữ mã):** US-3, tên REQ-17, AC-17.1 – AC-17.4, NFR-13, NFR-14. AC-17.5
+> không đổi (vẫn đúng). Không thêm, không bỏ AC; không đánh số lại. §1, §3, §8 – §12 cập nhật; §12 Session 2026-12-09
+> (V26-105).
 
 > **Thay đổi 2026-12-05 (V26-99, hiệu năng khu Giải trí, theo code đã sửa 2026-12-04 / 12-05):** (1) **Không cắt tính năng
 > trên thiết bị chậm**: gian hàng 3D S24 không còn dừng mọi chuyển động khi chạy dưới 20 khung hình/giây — thay bằng chất
@@ -140,8 +150,9 @@ không hiển thị được hình 3D, trò chạy và Cửa hàng hiện màn h
 hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay dashboard (009). Kết quả mong muốn: HV luyện từ vựng HSK
 vài phút mỗi ngày vì muốn trang trí nhân vật của mình, mà không có cách nào "cày" xu ngoài việc chơi thật.
 
-Từ 2026-11-03 (V26-33) **Cửa hàng là một gian hàng 3D toàn cửa sổ**, mở từ biểu tượng giỏ hàng ở góc phải thanh đầu trang
-của mọi màn hình HV: các món bày trên kệ với giá lơ lửng phía trên, HV chọn giới tính ("Nam", "Nữ", "Chung") và nhóm để
+Từ 2026-11-03 (V26-33) **Cửa hàng là một gian hàng 3D toàn cửa sổ** (V26-33 – V26-104 mở từ biểu tượng giỏ hàng ở góc
+phải thanh đầu trang của mọi màn hình HV; từ V26-105 biểu tượng đó bị bỏ — Cửa hàng mở từ công trình "Cửa hàng" trên bản
+đồ S26, và "Đến Cửa hàng" của 011 đưa nhân vật của HV tới cửa công trình đó): các món bày trên kệ với giá lơ lửng phía trên, HV chọn giới tính ("Nam", "Nữ", "Chung") và nhóm để
 xem lại kệ, nhân vật của HV đứng trong gian hàng và mặc thử món vừa chọn. Mỗi món có giới tính; danh mục có thêm 6 món
 "Nam" để HV có nhân vật Nam cũng có món riêng. Món không còn bảng màu: mỗi món có màu nguyên bản của nó (011).
 
@@ -149,7 +160,7 @@ Từ V26-44 (module 019) **lối vào trò chơi là bản đồ thành phố 3D
 HV) thay cho trang "Trò chơi" S22: trò chạy là công trình "Chạy cùng chibi" trên bản đồ, chọn nó mở màn hình đang tải
 rồi **sảnh chờ S27** với các thông tin và lựa chọn trước đây của S22 (cấp HSK, âm thanh, số xu hôm nay, kỷ lục, "Cách
 chơi"; từ V26-96 không còn lựa chọn chế độ) và nút "Vào chơi"; số dư và "Lịch sử xu" ở góc bản đồ; Cửa hàng là một công trình của
-bản đồ (ngoài biểu tượng giỏ hàng). Mọi lối cũ tới S22 mở S26. Ví xu của 017 cũng là ví của các hoạt động khác trong
+bản đồ (từ V26-105 là lối vào chính — không còn biểu tượng giỏ hàng). Mọi lối cũ tới S22 mở S26. Ví xu của 017 cũng là ví của các hoạt động khác trong
 Giải trí: cược và tiền thắng "AI là triệu phú" (018), số may mắn (021), thưởng nhiệm vụ hằng ngày (023) và cúng dường ở
 chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào giới hạn 300 xu mỗi ngày của trò chạy (V26-95).
 
@@ -174,9 +185,9 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - **Học viên (HV)** — mọi HV đã kích hoạt, không bị khóa của workspace (001), không cần thuộc lớp nào (V14-1, V15). Dùng
   điện thoại là chính (360–430 px, cầm dọc), chơi từng lượt ngắn 1–5 phút lúc rảnh; trên máy tính chơi bằng bàn phím. Mở
   trò chạy từ bản đồ "Giải trí" S26 (019 — mục "Giải trí" trên thanh tab hoặc thẻ "Trò chơi" của S13): công trình "Chạy
-  cùng chibi" → màn hình đang tải → sảnh chờ S27 → "Vào chơi"; mua trang bị ở "Cửa hàng" (từ V26-33 mở được từ biểu
-  tượng giỏ hàng trên mọi màn hình HV có thanh đầu trang, từ V26-44 cả từ công trình "Cửa hàng" trên S26; là gian hàng 3D
-  toàn cửa sổ), rồi mặc cho nhân vật trong hộp "Nhân vật của tôi" của S10 (011). Nhân vật
+  cùng chibi" → màn hình đang tải → sảnh chờ S27 → "Vào chơi"; mua trang bị ở "Cửa hàng" (từ V26-44 mở từ công trình
+  "Cửa hàng" trên S26 — biểu tượng giỏ hàng trên thanh đầu trang của V26-33 bị bỏ ở V26-105; "Đến Cửa hàng" của 011 đưa
+  nhân vật tới cửa công trình đó; là gian hàng 3D toàn cửa sổ), rồi mặc cho nhân vật trong hộp "Nhân vật của tôi" của S10 (011). Nhân vật
   gốc Nam hay Nữ của HV quyết định giới tính Cửa hàng mở sẵn và món nào HV mặc được (011). Hiện nay HV không có trò chơi
   nào, nhân vật chibi tùy chỉnh miễn phí hoàn toàn.
 - **Giáo viên (GV)** — chủ workspace (D1), dùng máy tính (≥ 1280 px). **Không dùng trò chơi** (như mọi phần Tự học, V15).
@@ -219,12 +230,12 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - US-3 (P1): Là HV, tôi muốn vào Cửa hàng xem trang bị kèm giá, thử trên nhân vật của mình rồi mua bằng xu, để mở khóa
   trang phục cho nhân vật chibi.
   - Why this priority: là mục đích của xu ("từ các xu này học viên có thể unlock thêm trang phục, trang bị").
-  - Independent test (sửa 2026-11-03, V26-33): Minh Anh (nhân vật Nữ) có 2.322 xu, đang ở S09 → chạm biểu tượng giỏ hàng
-    "Cửa hàng" ở góc phải thanh đầu trang → S24 toàn cửa sổ, không có thanh tab, giới tính "Nữ" và nhóm "Nón" được chọn
+  - Independent test (sửa 2026-11-03, V26-33; sửa 2026-12-09, V26-105): Minh Anh (nhân vật Nữ) có 2.322 xu, đang ở S26
+    "Giải trí" → chạm công trình "Cửa hàng" → nhân vật đi tới cửa → S24 toàn cửa sổ, không có thanh tab, giới tính "Nữ" và nhóm "Nón" được chọn
     sẵn → trên kệ có Mũ lưỡi trai, Mũ len, Nơ cài tóc, Mũ phù thủy, Vương miện, Nón lá, phía trên Vương miện lơ lửng
     "2.000 xu" kèm "Cao cấp" → chạm Vương miện → nhân vật của Minh Anh trong gian hàng đội vương miện, bảng chi tiết
     "Vương miện · Nón · Nữ · 2.000 xu · Cao cấp" → "Mua · 2.000 xu" → xác nhận → "Đã mua Vương miện.", số dư "322 xu",
-    phía trên Vương miện hiển thị "Đã sở hữu" → "Quay lại" → S09; mở "Nhân vật của tôi" ở S10 → ô "Vương miện" có trong
+    phía trên Vương miện hiển thị "Đã sở hữu" → "Quay lại" → S26; mở "Nhân vật của tôi" ở S10 → ô "Vương miện" có trong
     "Trang bị của tôi".
 - US-4 (P1): Là HV, tôi muốn không mua được món khi thiếu xu hay món đã có, và không bao giờ bị trừ xu hai lần, để tin
   vào ví xu của mình.
@@ -472,14 +483,14 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - AC-16.2: WHEN GV lưu hoặc khôi phục giá của một món THE SYSTEM SHALL hiển thị giá mới cho HV của workspace đó ở lần mở hoặc tải lại S24 kế tiếp, không đổi giá ở workspace khác và không thay đổi số dư, giao dịch đã có hay trang bị sở hữu của bất kỳ HV nào.
 - AC-16.3: IF HV xác nhận mua với giá đang hiển thị khác giá hiện hành vì GV vừa đổi giá THEN THE SYSTEM SHALL không trừ xu, hiển thị thông báo của AC-10.7 và cập nhật giá của món trên kệ và bảng chi tiết thành giá hiện hành.
 
-### REQ-17: Cart icon and full-screen Store — Biểu tượng giỏ hàng và Cửa hàng toàn cửa sổ
+### REQ-17: Store entrances and full-screen Store — Lối vào Cửa hàng và Cửa hàng toàn cửa sổ
 
-<!-- Story: US-3 · Priority: P1 · Screens: S24, mọi màn hình HV có thanh đầu trang (S01 – S20), S26 (019), S23, S10 (011) · Thêm 2026-11-03 (V26-33) · Sửa 2026-12-03 (V26-95): AC-17.3 – AC-17.5 -->
+<!-- Story: US-3 · Priority: P1 · Screens: S24, mọi màn hình HV có thanh đầu trang (S01 – S20), S26 (019), S23, S10 (011) · Thêm 2026-11-03 (V26-33) · Sửa 2026-12-03 (V26-95): AC-17.3 – AC-17.5 · Sửa 2026-12-09 (V26-105): bỏ biểu tượng giỏ hàng — AC-17.1 thành AC phủ định, AC-17.2 không gắn với nút giỏ hàng, AC-17.3 "Đến Cửa hàng" của 011 mở S26, AC-17.4 bỏ trường hợp về S10; tên REQ (trước: "Cart icon and full-screen Store — Biểu tượng giỏ hàng và Cửa hàng toàn cửa sổ") -->
 
-- AC-17.1: WHILE HV đang ở một màn hình HV có thanh đầu trang của HV (mọi màn hình HV hiển thị cùng thanh tab hoặc thanh bên của HV) THE SYSTEM SHALL hiển thị ở góc phải của thanh đầu trang một nút biểu tượng giỏ hàng có tên đọc được "Cửa hàng", không che và không đẩy ra khỏi thanh đầu trang tên màn hình hay bất kỳ nút nào khác của thanh.
-- AC-17.2: WHEN HV chọn nút giỏ hàng "Cửa hàng" THE SYSTEM SHALL mở S24 ở chế độ toàn cửa sổ chỉ có giao diện Cửa hàng — không có thanh tab, thanh bên hay thanh đầu trang của HV — với nút "Quay lại" ở góc trên bên trái.
-- AC-17.3: WHEN HV mở Cửa hàng bằng bất kỳ lối vào nào khác (công trình "Cửa hàng" trên bản đồ S26 — 019 AC-7.4, "Cửa hàng" trên bảng "Kết thúc lượt", "Đến Cửa hàng" trong hộp "Nhân vật của tôi" của 011, hoặc đường dẫn trực tiếp tới S24) THE SYSTEM SHALL mở cùng S24 toàn cửa sổ như AC-17.2.
-- AC-17.4: WHEN HV chọn "Quay lại" trên S24 THE SYSTEM SHALL đưa HV về màn hình HV đã mở Cửa hàng (về S26 khi HV đến từ công trình "Cửa hàng" của bản đồ; về S10 với hộp "Nhân vật của tôi" đang mở khi HV đến từ "Đến Cửa hàng" của hộp), hoặc về S26 "Giải trí" khi S24 được mở trực tiếp mà không qua màn hình nào khác của ứng dụng.
+- AC-17.1: THE SYSTEM SHALL không hiển thị biểu tượng giỏ hàng hay nút "Cửa hàng" nào trên thanh đầu trang của HV ở mọi màn hình HV có thanh đầu trang (mọi màn hình HV hiển thị thanh tab hoặc thanh bên của HV, S01 – S20), ở mọi chiều rộng cửa sổ (sửa 2026-12-09, V26-105; trước: nút biểu tượng giỏ hàng có tên đọc được "Cửa hàng" ở góc phải thanh đầu trang).
+- AC-17.2: WHEN S24 mở THE SYSTEM SHALL hiển thị S24 ở chế độ toàn cửa sổ chỉ có giao diện Cửa hàng — không có thanh tab, thanh bên hay thanh đầu trang của HV — với nút "Quay lại" ở góc trên bên trái (sửa 2026-12-09, V26-105; trước: khi HV chọn nút giỏ hàng "Cửa hàng").
+- AC-17.3: WHEN HV mở Cửa hàng bằng công trình "Cửa hàng" trên bản đồ S26 (019 AC-7.4, kể cả mục "Cửa hàng" của danh sách tương đương), "Cửa hàng" trên bảng "Kết thúc lượt" (AC-6.5) hoặc đường dẫn trực tiếp tới S24 THE SYSTEM SHALL mở cùng S24 toàn cửa sổ như AC-17.2, còn khi HV chọn "Đến Cửa hàng" trong hộp "Nhân vật của tôi" của 011 thì không mở S24 mà mở bản đồ S26 và cho nhân vật của HV đi tới cửa công trình "Cửa hàng" (011 AC-16.18, 019 REQ-17) (sửa 2026-12-09, V26-105; trước: "Đến Cửa hàng" của 011 mở S24).
+- AC-17.4: WHEN HV chọn "Quay lại" trên S24 THE SYSTEM SHALL đưa HV về màn hình HV đã mở Cửa hàng (về S26 khi HV đến từ công trình "Cửa hàng" của bản đồ), hoặc về S26 "Giải trí" khi S24 được mở trực tiếp mà không qua màn hình nào khác của ứng dụng (sửa 2026-12-09, V26-105: bỏ trường hợp "về S10 với hộp "Nhân vật của tôi" đang mở" vì "Đến Cửa hàng" của 011 không còn mở S24).
 - AC-17.5: THE SYSTEM SHALL không hiển thị nút giỏ hàng trên màn hình HV hiển thị toàn cửa sổ không có thanh đầu trang của HV (S08 khi đang làm bài thi, S23 "Lượt chơi", chính S24, S25 của 018 và các màn hình toàn cửa sổ của Giải trí S26 – S32 của 019 – 024), trên bất kỳ màn hình GV nào hay trên A01 – A05.
 
 ### REQ-18: 3D shop booth — Gian hàng 3D (S24)
@@ -545,8 +556,8 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - NFR-10: Capacity: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), việc bắt đầu lượt p95 ≤ 1 giây, cộng xu khi kết thúc lượt p95 ≤ 2 giây và mua p95 ≤ 1 giây.
 - NFR-11: Performance: T28 hiển thị đầy đủ 34 món kèm hình p95 ≤ 2 giây ở chiều rộng 1280 px trên kết nối ≥ 10 Mbps; lưu hoặc khôi phục một giá hoàn tất p95 ≤ 1 giây; T28 dùng được bằng bàn phím với mọi ô và nút có tên đọc được, không có cuộn ngang ở 1024–1920 px.
 - NFR-12: Performance: trên thiết bị tham chiếu của NFR-2, lần mở S24 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D đã dùng cho nhân vật (S10, S27); đổi giới tính hoặc nhóm trưng bày lại kệ p95 ≤ 500 ms; món được chọn hiện trên nhân vật mặc thử p95 ≤ 300 ms sau khi chọn; gian hàng 3D, đo bằng `node .sdd/scripts/sdd.mjs run perf` khi đổi lựa chọn và mặc thử, đạt khung hình/giây trung bình ≥ 55 và phần trăm thứ 5 ≥ 45 trên điện thoại tầm trung, ≥ 30 và ≥ 25 trên điện thoại yếu, với 0 khung hình > 100 ms (tầm trung, máy tính) và ≤ 1 mỗi phút (yếu); mặc thử không dựng lại cả nhân vật — một nhân vật mặc thử đã dựng trong lần mở S24 chỉ được thay vào — và không gây tác vụ nào trên luồng chính dài hơn 100 ms (sửa 2026-12-05, V26-99).
-- NFR-13: Usability: S24 (gian hàng 3D) dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mỗi món trên kệ, nút giỏ hàng và nút "Quay lại" có vùng chạm ≥ 44×44 px; chữ của giá lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các giá / nhãn "Cao cấp" với nhau và với món hay nhân vật khác ở 360–1920 px cho mọi tổ hợp giới tính × nhóm của danh mục.
-- NFR-14: Accessibility: nút giỏ hàng "Cửa hàng" và nút "Quay lại" có tên đọc được, dùng được bằng bàn phím và có tiêu điểm nhìn thấy được; khi S24 mở, tiêu điểm đặt vào tiêu đề "Cửa hàng", và sau "Quay lại" tiêu điểm trở về nút đã mở Cửa hàng trong 100% lần thử; gian hàng 3D được trình đọc màn hình bỏ qua và 100% món của lựa chọn đang chọn đọc được qua danh sách tương đương (AC-21.1); S24 đạt WCAG 2.1 AA ở các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7 và 4.1.2.
+- NFR-13: Usability: S24 (gian hàng 3D) dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; mỗi món trên kệ và nút "Quay lại" có vùng chạm ≥ 44×44 px (sửa 2026-12-09, V26-105: bỏ nút giỏ hàng); chữ của giá lơ lửng cao ≥ 14 px với tương phản ≥ 4,5:1 so với nền ngay sau chữ; 0 px chồng lấn giữa các giá / nhãn "Cao cấp" với nhau và với món hay nhân vật khác ở 360–1920 px cho mọi tổ hợp giới tính × nhóm của danh mục.
+- NFR-14: Accessibility: nút "Quay lại" của S24 (sửa 2026-12-09, V26-105: bỏ nút giỏ hàng "Cửa hàng") có tên đọc được, dùng được bằng bàn phím và có tiêu điểm nhìn thấy được; khi S24 mở, tiêu điểm đặt vào tiêu đề "Cửa hàng", và sau "Quay lại" tiêu điểm trở về nút đã mở Cửa hàng trong 100% lần thử; gian hàng 3D được trình đọc màn hình bỏ qua và 100% món của lựa chọn đang chọn đọc được qua danh sách tương đương (AC-21.1); S24 đạt WCAG 2.1 AA ở các tiêu chí 1.4.3, 2.1.1, 2.4.3, 2.4.7 và 4.1.2.
 - NFR-15: Performance (thêm 2026-12-05, V26-99): đo bằng `node .sdd/scripts/sdd.mjs run perf` với các hồ sơ của plan §1 (điện thoại tầm trung — 4G nhanh, điện thoại yếu — 4G chậm, máy tính — Wi-Fi): (a) từ lúc mở tới khi hình 3D sẵn sàng — S23 (sau "Vào chơi") và S24 — ≤ 2 giây (tầm trung), ≤ 3,5 giây (yếu), ≤ 1 giây (máy tính); (b) quay lại bản đồ S26 từ S24 hoặc từ "Về Trò chơi" của S23 ≤ 0,5 giây (tầm trung), ≤ 1 giây (yếu), ≤ 0,3 giây (máy tính) — bản đồ được giữ sống theo 019 (ADR-0014); (c) mỗi tác vụ trên luồng chính khi mở và khi tương tác ≤ 200 ms (tầm trung), ≤ 300 ms (yếu), ≤ 100 ms (máy tính); (d) mất ngữ cảnh đồ họa được khôi phục và màn hình tiếp tục với nguyên trạng thái trong ≤ 2 giây sau khi trình duyệt trả lại ngữ cảnh, trên 100% lần thử (AC-12.16, AC-21.8); (e) sau 3 vòng mở rồi rời S23 / S24 bộ nhớ heap JS tăng không quá 2 MB. Số đo chưa đạt ngân sách được ghi ở §12 (Session 2026-12-05) là khoảng cách đã biết; ngân sách không hạ.
 
 ## 7. Key Entities
@@ -692,9 +703,11 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
 - (V26-33) Mặc thử "Áo dài khăn đóng" khi nhân vật đã lưu đội một món nón: nón được vẽ thay cho khăn đóng (§7; 011 §7).
 - (V26-33) 6 món "Nam" mới chưa có giá riêng ở workspace nào: dùng giá mặc định của §7 cho tới khi GV đặt giá (AC-14.2,
   AC-20.2); T28 có thêm 6 dòng, mỗi dòng ghi giới tính (AC-14.1).
-- (V26-33) Biểu tượng giỏ hàng khi HV đang làm dở bộ bài tập (S05) hay đang ở màn hình có thay đổi chưa lưu: chạm vào là
-  chuyển màn hình như mọi mục điều hướng — quy tắc rời màn hình của module sở hữu màn hình đó áp dụng (ví dụ 011 AC-17.6
-  hỏi "Bạn có thay đổi nhân vật chưa lưu…"). Không có biểu tượng trên S23 và trên S08 khi đang làm bài thi (AC-17.5).
+- (V26-105) Không còn biểu tượng giỏ hàng ở bất kỳ đâu (AC-17.1, AC-17.5): HV ở S01 – S20 tới Cửa hàng qua mục "Giải
+  trí" → công trình "Cửa hàng", hoặc từ hộp "Nhân vật của tôi" bằng "Đến Cửa hàng" (có thay đổi chưa lưu → 011 AC-17.6
+  hỏi trước, rồi mở S26 và nhân vật đi tới cửa — 011 AC-16.18, 019 REQ-17); đường dẫn hay dấu trang tới S24 lưu từ trước
+  vẫn mở S24 (AC-17.3). [Trước V26-105 (V26-33): chạm biểu tượng giỏ hàng khi đang làm dở S05 hay có thay đổi chưa lưu là
+  chuyển màn hình như mọi mục điều hướng; không có biểu tượng trên S23 và trên S08 khi đang làm bài thi.]
 - (V26-33; sửa V26-95) Mở S24 bằng đường dẫn trực tiếp hoặc tải lại S24 khi không còn màn hình trước trong ứng dụng:
   "Quay lại" về S26 "Giải trí" (AC-17.4). Thao tác quay lại của trình duyệt / điện thoại trên S24 về màn hình trước như thường.
 - (V26-33; sửa V26-96, V26-99) Thiết bị mất ngữ cảnh đồ họa khi đang xem gian hàng: trở lại trong 3 giây → gian hàng vẽ lại
@@ -734,8 +747,9 @@ chùa (024) — tất cả hiện trong "Lịch sử xu" và không tính vào g
   "Nam", "Nữ" hoặc "Chung" (REQ-20).] Vẫn ngoài phạm vi: chặn mua theo giới tính (mọi HV mua được mọi món — AC-20.3), giới
   tính khác "Nam", "Nữ", "Chung", GV đổi giới tính của món.
 - (V26-33) Gian hàng 3D: đi lại hay di chuyển góc nhìn tự do trong gian hàng, xoay / phóng to nhân vật hay món, mặc thử
-  nhiều món cùng lúc, lưu bộ mặc thử; giỏ hàng chứa nhiều món hay thanh toán nhiều món một lần (biểu tượng giỏ hàng chỉ là
-  lối vào Cửa hàng); số dư hay số món trên biểu tượng giỏ hàng; âm thanh, nhạc nền hay người bán hàng (NPC) trong gian
+  nhiều món cùng lúc, lưu bộ mặc thử; giỏ hàng chứa nhiều món hay thanh toán nhiều món một lần; (V26-105) biểu tượng giỏ
+  hàng hay bất kỳ lối tắt nào tới Cửa hàng trên thanh đầu trang, thanh tab hay thanh bên của HV (trước V26-105 biểu tượng
+  giỏ hàng chỉ là lối vào Cửa hàng, không có số dư hay số món); âm thanh, nhạc nền hay người bán hàng (NPC) trong gian
   hàng; bảng màu cho món (011 V26-33).
 - **Bỏ (2026-11-03, V26-33):** mã AC-9.1, AC-9.2, AC-9.3, AC-9.6 (Cửa hàng dạng tab, lưới ô và bảng chi tiết có hình 3D) —
   thay bởi REQ-17 – REQ-21; các mã này không dùng lại.
@@ -766,7 +780,9 @@ trúng số may mắn), **V26-56 / V26-89** (023: thưởng nhiệm vụ ngoài 
 **V26-96** (2026-12-04: bỏ bản 2D và "Chế độ đơn giản", màn hình lỗi 3D), **V26-97** (2026-12-04: trả lời Q1 – Q6 của QA —
 không câu nào về 017) — §12 Session 2026-12-04 (V26-96, V26-97); **V26-99** (2026-12-04 / 12-05: hiệu năng khu Giải trí —
 chất lượng thích ứng thay cho chế độ đứng yên, phục hồi hình 3D, ngân sách hiệu năng; plan
-`docs/perf/2026-12-04-giai-tri-performance-plan.md`, ADR-0014) — §12 Session 2026-12-05 (V26-99).
+`docs/perf/2026-12-04-giai-tri-performance-plan.md`, ADR-0014) — §12 Session 2026-12-05 (V26-99); **V26-105**
+(2026-12-09: bỏ biểu tượng giỏ hàng; "Đến Cửa hàng" của 011 mở S26 và đưa nhân vật tới cửa "Cửa hàng") — §12 Session
+2026-12-09 (V26-105).
 
 Giả định (ghi ở §12): trò chơi chạy vô tận ba làn theo kiểu Talking Tom Gold Run; 3 mạng; lượt
 bỏ dở không được cộng; kết quả ngoại tuyến được giữ 24 giờ; giá mặc định và khoảng giá 10 – 100.000; T28 nằm trong khu
@@ -805,9 +821,12 @@ Phụ thuộc module:
 - **008** — S09 vẽ nhân vật đã lưu (có thể mặc món đã mua, kể cả món Cao cấp và Bộ trang phục); không đọc xu, giá hay
   lượt chơi (AC-13.2). Thay đổi cần ở 008 (màu da, nhóm "Bộ trang phục", 7 món Cao cấp mới; V26-33: 6 món Nam mới, màu
   nguyên bản thay cho màu áo / quần / bộ trang phục) ghi ở §10 của 011.
-- **Khung HV (thanh đầu trang của mọi màn hình HV — V26-33)** — biểu tượng giỏ hàng của AC-17.1 nằm trên thanh đầu trang
-  chung của các màn hình HV (S01 – S20, kể cả màn hình của 003 – 006, 008, 011, 012 – 015); các module đó không phải đổi
-  spec, nhưng thanh đầu trang của chúng phải chừa chỗ cho biểu tượng (AC-17.1, NFR-13).
+- **Khung HV (thanh đầu trang của mọi màn hình HV — V26-33; sửa V26-105)** — từ V26-105 thanh đầu trang chung của các
+  màn hình HV (S01 – S20, kể cả màn hình của 003 – 006, 008, 011, 012 – 015) không còn biểu tượng giỏ hàng (AC-17.1); các
+  module đó không phải đổi spec. Nút "Cài ứng dụng" của 025 nằm ở đầu phải thanh đầu trang (025 AC-2.2, sửa V26-105).
+  [Trước V26-105: biểu tượng giỏ hàng nằm trên thanh đầu trang đó, các thanh chừa chỗ cho biểu tượng.]
+- **011 / 019 (V26-105)** — "Đến Cửa hàng" trong hộp "Nhân vật của tôi" (011 AC-16.18) mở bản đồ S26 và cho nhân vật đi
+  tới cửa công trình "Cửa hàng" (019 REQ-17), không mở S24; HV mở S24 bằng chính công trình đó (AC-17.3).
 - **009, 003, 005, 006** — không phụ thuộc; dữ liệu trò chơi không vào tiến độ, điểm hay dashboard.
 - **019** (V26-44 – V26-50) — bản đồ S26 "Giải trí" thay S22 làm lối vào (019 REQ-3): công trình "Chạy cùng chibi" →
   màn hình đang tải → sảnh chờ S27 (019 REQ-8, REQ-9: "Vào chơi" bắt đầu lượt theo REQ-4 của spec này; V26-96: màn hình lỗi 3D của sảnh chờ và S26 thuộc 019);
@@ -827,7 +846,11 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở chặn spec (2026-12-05, V26-99: theo code; giả định ở §12 Session 2026-12-05 (V26-99)). Cần chủ sản phẩm
+Không còn câu hỏi mở chặn spec (2026-12-09, V26-105: yêu cầu của chủ sản phẩm; giả định ở §12 Session 2026-12-09
+(V26-105)). Cần chủ sản phẩm xác nhận khi duyệt lại (không chặn): sau "Đến Cửa hàng" của 011, nhân vật dừng trước cửa
+"Cửa hàng" và **không tự mở S24** — HV chạm công trình một lần nữa để vào (019 REQ-17, giả định); các lối vào S24 khác
+("Cửa hàng" trên bảng "Kết thúc lượt", đường dẫn trực tiếp) giữ nguyên.
+Trước đó: không còn câu hỏi mở chặn spec (2026-12-05, V26-99: theo code; giả định ở §12 Session 2026-12-05 (V26-99)). Cần chủ sản phẩm
 xác nhận khi duyệt (không chặn): các câu hỏi §8 của plan hiệu năng — nhất là ngân sách §1 và việc chấp nhận các khoảng cách đã
 biết ghi ở §12 (S24 mở chậm hơn ngân sách, tác vụ 0,2 – 0,5 giây) cho tới khi đo được trên thiết bị thật.
 Trước đó: không còn câu hỏi mở (2026-12-04, V26-96 / V26-97: quyết định của chủ sản phẩm; giả định ở §12 Session 2026-12-04 (V26-96, V26-97)).
@@ -948,7 +971,7 @@ US-10, REQ-17 – REQ-21, NFR-12 – NFR-14; §1, §3, §7 – §11 cập nhật
 - Q: Giới tính "Nam" có món riêng không? → A: Có, thêm 6 món "Nam" (id nối thêm vào cuối, ADR-0011): Mũ phớt (Nón), Áo vest (Áo), Áo đấu bóng đá (Áo), Cà vạt (Phụ kiện), Áo dài khăn đóng (Bộ trang phục, Cao cấp), Giày đá bóng (Giày dép); danh mục thành 34 món, 8 món "Cao cấp"; GV vẫn đặt giá mọi món trên T28 (§7, AC-20.2) (source: user — danh sách 6 món và giá gợi ý)
 - Q: Tên, nhóm và giá mặc định cuối cùng của 6 món Nam? → A: Mũ phớt 300, Áo vest 400, Áo đấu bóng đá 250, Cà vạt 200, Giày đá bóng 250, Áo dài khăn đóng 5.000 (Cao cấp) (§7) (source: assumption — người dùng giao cho analyst; giá theo cùng mức của nhóm trong §7 (lý do ở §7), Cao cấp rẻ nhất vẫn 2.000 = 2,5 × Đôi cánh; "Giày thể thao" người dùng gợi ý đổi thành "Giày đá bóng" vì "Giày thể thao" đã là giày cơ bản miễn phí của 011 — hai món không được trùng tên; "Áo dài nam có khăn đóng" rút gọn thành "Áo dài khăn đóng" vì giới tính đã ghi "Nam")
 - Q: Khăn đóng của "Áo dài khăn đóng" và nhóm "Nón"? → A: Khăn đóng là một phần của bộ trang phục; khi nhân vật đội một món nón thì nón được vẽ thay cho khăn đóng; không có quy tắc mặc mới (§7, §8) (source: assumption — giữ quy tắc "một món mỗi nhóm" và không thêm ràng buộc giữa "Bộ trang phục" và "Nón")
-- Q: Biểu tượng giỏ hàng ở đâu, mở gì? → A: Góc phải thanh đầu trang của mọi màn hình HV; mở Cửa hàng toàn cửa sổ không có thanh tab / thanh bên; nút "Quay lại" ở góc trên bên trái về màn hình đã mở Cửa hàng; mọi lối vào Cửa hàng khác (nút "Cửa hàng" của S22, bảng "Kết thúc lượt", "Đến Cửa hàng" của 011) mở cùng màn hình đó (AC-17.1 – AC-17.4) (source: user)
+- [thay thế 2026-12-09 V26-105 — không còn biểu tượng giỏ hàng; "Đến Cửa hàng" của 011 mở S26] Q: Biểu tượng giỏ hàng ở đâu, mở gì? → A: Góc phải thanh đầu trang của mọi màn hình HV; mở Cửa hàng toàn cửa sổ không có thanh tab / thanh bên; nút "Quay lại" ở góc trên bên trái về màn hình đã mở Cửa hàng; mọi lối vào Cửa hàng khác (nút "Cửa hàng" của S22, bảng "Kết thúc lượt", "Đến Cửa hàng" của 011) mở cùng màn hình đó (AC-17.1 – AC-17.4) (source: user)
 - Q: Màn hình HV nào không có biểu tượng giỏ hàng? → A: Màn hình toàn cửa sổ không có thanh đầu trang của HV — S23, S08 khi đang làm bài thi, chính S24 — cùng mọi màn hình GV và A01 – A05 (AC-17.5) (source: assumption — các màn hình đó không có thanh đầu trang; không đặt lối ra Cửa hàng giữa lượt chơi hay bài thi)
 - Q: "Quay lại" khi S24 được mở trực tiếp (đường dẫn, tải lại)? → A: Về S22 "Trò chơi" (AC-17.4) (source: assumption — Cửa hàng thuộc khu Trò chơi; luôn có nơi để quay về)
 - Q: "Quay lại" khi đến từ "Đến Cửa hàng" của hộp "Nhân vật của tôi"? → A: Về S10 với hộp đang mở (AC-17.4) (source: assumption — HV thường quay lại để mặc món vừa mua; thay đổi chưa lưu đã được xử lý trước khi rời hộp theo 011 AC-17.6)
@@ -1039,3 +1062,20 @@ AC-12.15 – AC-12.18, AC-21.7 – AC-21.9, NFR-15; §1, §2, §4, §8 – §11 
 - Q: Có đo trên điện thoại thật? → A: Chưa — chỉ giả lập; số khung hình trên điện thoại thật có thể thấp hơn (source: assumption — product-analyst, V26-99: decisions.md V26-99 «Real-device measurement: none available yet — emulation only (assumption)»)
 - Q: V26-99 bỏ lớp làm mờ (blur) trên canvas 3D — 017 có lớp nào? → A: Không — S23 / S24 không dùng `backdrop-filter` trên canvas; không đổi gì (source: assumption — product-analyst, V26-99: theo `game.css`, `store.css`)
 - Q: Dấu hiệu kiểm thử của S23 / S24? → A: `data-game-state`, `data-fps`, `data-quality` (bậc chất lượng, 0 = tốt nhất) chỉ có khi trình duyệt chạy tự động hoặc với `?qa=1`; `data-still` của S24 là "reduced" (giảm chuyển động) hoặc rỗng — không còn "slow" (source: assumption — product-analyst, V26-99: theo code `Booth.tsx`, `Run3d.tsx`, plan P0-3)
+
+### Session 2026-12-09 (V26-105)
+
+Yêu cầu của chủ sản phẩm (canh, 2026-12-09, nguyên văn — decisions.md V26-105): «hiện tại khi ở bên ngoài trang chính ngoài
+tab giải trí thì trên góc phải trên cùng có icon giỏ hàng và bấm vào là sẽ đi tới giỏ hàng, và ở phần setting chibi cá nhân
+phần trang bị cũng vậy, giờ tôi muốn là bỏ icon giỏ hàng đi, và ở phần cá nhân khi click vào đến cửa hàng để mua trang bị thì
+nó sẽ redirect sang map tab giải trí và đi lại vị trí cửa hàng». Phiên không hỏi lại (headless, orchestrator → product-analyst);
+chi tiết là giả định. Sửa (giữ mã) US-3, tên REQ-17, AC-17.1 – AC-17.4, NFR-13, NFR-14; §1, §3, §8 – §11 cập nhật. Không thêm,
+không bỏ AC; không đánh số lại.
+
+- Q: Bỏ biểu tượng giỏ hàng ở đâu? → A: Ở mọi nơi — thanh đầu trang của mọi màn hình HV (S01 – S20) ở mọi chiều rộng; AC-17.1 giữ mã và thành AC phủ định "không hiển thị biểu tượng giỏ hàng hay nút "Cửa hàng" nào trên thanh đầu trang", AC-17.5 (không có trên màn hình toàn cửa sổ, GV, A01 – A05) vẫn đúng nên không đổi (source: user canh «bỏ icon giỏ hàng đi»; AC phủ định cùng mã như 024 V26-103: assumption — product-analyst, V26-105)
+- Q: "Đến Cửa hàng" trong hộp "Nhân vật của tôi" làm gì? → A: Không mở S24 nữa; mở bản đồ S26 "Giải trí" và cho nhân vật của HV đi tới cửa công trình "Cửa hàng" đúng như khi chọn dòng "Cửa hàng" của "Chỉ đường" (011 AC-16.18, 019 REQ-17); AC-17.3 ghi rõ lối này không mở S24 (source: user canh «redirect sang map tab giải trí và đi lại vị trí cửa hàng»)
+- Q: Tới cửa "Cửa hàng" có tự mở S24? → A: Không — như dòng "Cửa hàng" của "Chỉ đường" (019 AC-15.3): nhân vật dừng trước cửa, quay về phía cửa; chạm công trình "Cửa hàng" một lần nữa thì S24 mở ngay (019 AC-12.6, AC-7.4). Chủ sản phẩm sửa được khi duyệt lại (source: assumption — product-analyst, V26-105: «đi lại vị trí cửa hàng» chỉ nói tới việc đi tới nơi)
+- Q: Những lối vào S24 nào còn lại? → A: Công trình "Cửa hàng" trên S26 (019 AC-7.4, kể cả mục của nó trong danh sách tương đương bàn phím / trình đọc màn hình), "Cửa hàng" trên bảng "Kết thúc lượt" (AC-6.5), đường dẫn trực tiếp tới S24 (kể cả sau khi đăng nhập theo AC-1.3) — không đổi (source: assumption — product-analyst, V26-105: theo code `store-opener.ts`, `OwnedItemsGrid.tsx`, `WardrobeDialog.tsx`, `StudentShell.tsx`; chỉ biểu tượng giỏ hàng và "Đến Cửa hàng" được chủ sản phẩm nêu)
+- Q: "Quay lại" của S24 về "màn hình trước" còn đúng không? → A: Còn — về màn hình đã mở Cửa hàng (S26 khi đến từ công trình "Cửa hàng"; màn hình đã mở khi đến từ bảng "Kết thúc lượt") hoặc về S26 khi S24 được mở trực tiếp; chỉ trường hợp "về S10 với hộp đang mở" bị bỏ vì "Đến Cửa hàng" không còn mở S24. Từ S10 → "Đến Cửa hàng" → S26 → "Cửa hàng" → S24, "Quay lại" về S26 (nhân vật trước cửa "Cửa hàng", 019 AC-12.2), rồi "Quay lại" của S26 về S10 với hộp "Nhân vật của tôi" đang mở (019 REQ-17) (source: assumption — product-analyst, V26-105)
+- Q: NFR-13 / NFR-14 nói về nút giỏ hàng? → A: Bỏ phần nút giỏ hàng; vùng chạm, tên đọc được, tiêu điểm của nút "Quay lại" và việc trả tiêu điểm về nút đã mở Cửa hàng giữ nguyên (source: assumption — product-analyst, V26-105)
+- Q: Nút "Cài ứng dụng" của 025 nằm "bên trái giỏ hàng" — giờ ở đâu? → A: Ở đầu phải thanh đầu trang của HV (025 AC-2.2, sửa cùng V26-105) (source: assumption — product-analyst, V26-105: giữ đúng chỗ đang hiển thị, chỉ không còn giỏ hàng bên phải)

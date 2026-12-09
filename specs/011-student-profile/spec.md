@@ -2,13 +2,13 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: implementing
+status: clarified
 branch: feat/011-student-profile
 created: 2026-10-20
-updated: 2026-11-03
-approved_by: canh
-approved_at: 2026-11-03
-reopened_reason: Change request 2026-11-03: colours only skin + hair, tile wardrobe filtered by gender
+updated: 2026-12-09
+approved_by:
+approved_at:
+reopened_reason: V26-105: Đến Cửa hàng mở bản đồ S26 và đưa nhân vật tới cửa Cửa hàng thay vì mở S24
 ---
 
 # Student Profile (Hồ sơ học viên)
@@ -30,6 +30,14 @@ Machine-checked format (sdd check):
 - Every unknown → [NEEDS CLARIFICATION: <specific question>]. Never guess silently.
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
+
+> **Thay đổi 2026-12-09 (V26-105, yêu cầu của chủ sản phẩm):** **"Đến Cửa hàng" không mở S24 nữa** — mọi nút "Đến Cửa
+> hàng" của hộp "Nhân vật của tôi" (hàng nút của hộp — AC-16.11; lời mời khi chưa có trang bị — AC-16.15, AC-16.28), sau
+> khi xử lý thay đổi chưa lưu theo AC-17.6, đóng hộp, mở bản đồ S26 "Giải trí" (019) và cho nhân vật của HV đi tới cửa
+> công trình "Cửa hàng" như dòng "Cửa hàng" của "Chỉ đường" (019 REQ-17); tới cửa thì dừng, không tự mở S24 (giả định).
+> "Quay lại" của S26 đưa HV về S10 với hộp "Nhân vật của tôi" đang mở (019 REQ-17). Biểu tượng giỏ hàng trên thanh đầu
+> trang của HV bị bỏ (017 AC-17.1). **Sửa (giữ mã):** AC-16.18. Không thêm, không bỏ AC; không đánh số lại. §8, §10 – §12
+> cập nhật; §12 Session 2026-12-09 (V26-105).
 
 > **Thay đổi 2026-11-03 (V26-33, yêu cầu thay đổi của người dùng):** (1) **Chỉ màu da và màu tóc chọn được** — hộp "Nhân
 > vật của tôi" không còn bảng "Màu áo", "Màu quần / váy", "Màu bộ trang phục"; mọi món (kể cả trang phục cơ bản) được vẽ
@@ -360,7 +368,7 @@ bị của tôi" là lưới ô vuông nhỏ, chỉ gồm các món hợp với 
 
 ### REQ-16: Nhân vật chibi trên S10 và hộp "Nhân vật của tôi"
 
-<!-- Story: US-10 · Priority: P2 · Screens: S10, S24 (017) · Thêm 2026-11-01 (V26-19) · Sửa 2026-11-02 (V26-25): khu trên S10 chỉ hiển thị, tùy chỉnh trong hộp "Nhân vật của tôi", trang bị phải mua ở 017 -->
+<!-- Story: US-10 · Priority: P2 · Screens: S10, S24 (017), S26 (019) · Thêm 2026-11-01 (V26-19) · Sửa 2026-11-02 (V26-25): khu trên S10 chỉ hiển thị, tùy chỉnh trong hộp "Nhân vật của tôi", trang bị phải mua ở 017 · Sửa 2026-12-09 (V26-105): AC-16.18 "Đến Cửa hàng" mở S26 và đi tới cửa Cửa hàng (019 REQ-17) -->
 
 - AC-16.1: THE SYSTEM SHALL hiển thị trong khu "Nhân vật của tôi" của S10 hình 3D của nhân vật đã lưu của HV (hoặc nhân vật mặc định khi HV chưa lưu nhân vật nào) đang lặp một chuyển động chờ tại chỗ, dòng "Bạn cùng lớp sẽ thấy nhân vật này trên bảng xếp hạng." và nút "Nhân vật của tôi", và không hiển thị trong khu này nhóm lựa chọn, bảng màu, nút xoay hay nút lưu nào.
 - AC-16.2: WHILE nhân vật đang chọn trong hộp "Nhân vật của tôi" là nhân vật mặc định (§7) THE SYSTEM SHALL hiển thị nhân vật mặc định ở hình xem trước, không đánh dấu "Nam" hay "Nữ" ở nhóm "Nhân vật gốc", hiển thị dòng "Chọn Nam hoặc Nữ để bắt đầu tùy chỉnh." và không cho chọn màu da, tóc, màu hay ô trang bị nào.
@@ -385,7 +393,7 @@ bị của tôi" là lưới ô vuông nhỏ, chỉ gồm các món hợp với 
 - AC-16.15: IF HV chưa sở hữu trang bị nào THEN THE SYSTEM SHALL hiển thị trong phần "Trang bị của tôi" dòng "Bạn chưa có trang bị nào. Chơi trò chơi để nhận xu và mua trang bị ở Cửa hàng." kèm nút "Đến Cửa hàng".
 - AC-16.16: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị nhân vật ở khu "Nhân vật của tôi" của S10 và trong hộp "Nhân vật của tôi" đứng yên, không có hoạt ảnh tự chạy.
 - AC-16.17: THE SYSTEM SHALL hiển thị hộp "Nhân vật của tôi" toàn màn hình ở chiều rộng dưới 1024 px và là hộp thoại ở giữa màn hình từ 1024 px, với hình xem trước luôn nhìn thấy ở phần trên của hộp khi HV cuộn phần "Cơ bản" và "Trang bị của tôi".
-- AC-16.18: WHEN HV chọn "Đến Cửa hàng" trong hộp "Nhân vật của tôi" THE SYSTEM SHALL mở S24 "Cửa hàng" (module 017) sau khi xử lý thay đổi chưa lưu theo AC-17.6.
+- AC-16.18: WHEN HV chọn "Đến Cửa hàng" trong hộp "Nhân vật của tôi" (ở hàng nút của hộp — AC-16.11 — hay trong dòng của AC-16.15, AC-16.28) THE SYSTEM SHALL, sau khi xử lý thay đổi chưa lưu theo AC-17.6, đóng hộp, mở bản đồ S26 "Giải trí" (module 019) và cho nhân vật của HV đi tới cửa công trình "Cửa hàng" theo 019 REQ-17, không mở S24 "Cửa hàng" (sửa 2026-12-09, V26-105; trước: mở S24 "Cửa hàng" của module 017).
 - AC-16.19: WHEN HV đến S10 từ nút "Mặc ngay" hoặc "Mặc trong Nhân vật của tôi" của module 017 THE SYSTEM SHALL mở S10 với hộp "Nhân vật của tôi" đang mở và hiển thị nhân vật đã lưu của HV làm nhân vật đang chọn.
 - AC-16.20: WHEN HV chọn ô của một món thuộc nhóm "Bộ trang phục" chưa mặc THE SYSTEM SHALL mặc bộ đó thay cho cả áo và quần / váy đang mặc (món đã mua hoặc trang phục cơ bản) và bỏ nhãn "Đang mặc" khỏi mọi ô của nhóm "Áo" và "Quần / Váy".
 - AC-16.21: WHEN HV chọn ô của một món thuộc nhóm "Áo" hoặc "Quần / Váy" trong khi nhân vật đang chọn mặc một bộ trang phục THE SYSTEM SHALL bỏ bộ trang phục, mặc món vừa chọn cho nhóm của nó và trả nhóm còn lại ("Quần / Váy" hoặc "Áo") về trang phục cơ bản của §7.
@@ -641,6 +649,11 @@ bị của tôi" là lưới ô vuông nhỏ, chỉ gồm các món hợp với 
 - (V26-33) Ô nhỏ: tên món không in trên ô; trên điện thoại HV nhận ra món qua hình, tên đọc được bằng trình đọc màn hình
   và hiện khi ô có tiêu điểm hoặc khi rê chuột (AC-16.27). Mặc "Áo dài khăn đóng" khi đang đội Mũ phớt: Mũ phớt được vẽ
   thay khăn đóng (§7).
+- (V26-105) "Đến Cửa hàng" khi có thay đổi nhân vật chưa lưu: hỏi "Bạn có thay đổi nhân vật chưa lưu. Rời đi mà không
+  lưu?" (AC-17.6) — "Ở lại" giữ hộp và thay đổi, không mở S26; "Rời đi" bỏ thay đổi rồi mở S26 và nhân vật đi tới cửa
+  "Cửa hàng" (AC-16.18). Tới cửa không có gì tự mở; chạm công trình "Cửa hàng" thì S24 mở (019 AC-12.6, AC-7.4). "Quay lại"
+  của S26 về S10 với hộp đang mở, hiển thị nhân vật đã lưu (019 REQ-17). Thiết bị không hiển thị được hình 3D của bản đồ:
+  S26 hiển thị màn hình lỗi 3D của 019 (V26-96) — HV không tới được Cửa hàng trên thiết bị đó.
 
 ## 9. Out of Scope
 
@@ -738,8 +751,10 @@ Phụ thuộc module:
   thuật"). Giá, hạng "Cao cấp" trên Cửa hàng và việc GV đặt giá (T28) thuộc 017; 011 chỉ hiển thị dấu "Cao cấp" trên ô
   trang bị (AC-16.27).
 - **Màu nguyên bản, giới tính của món, 6 món Nam (V26-33, 2026-11-03)** — **017** sở hữu giới tính của món và 6 món "Nam"
-  mới (017 §7, REQ-20), Cửa hàng toàn cửa sổ mở từ biểu tượng giỏ hàng (017 REQ-17; "Đến Cửa hàng" của hộp mở S24 đó và
-  "Quay lại" trở về S10 với hộp đang mở — 017 AC-17.4). **Cần 008 sửa:** AC-7.8 không còn vẽ "màu áo", "màu quần / váy",
+  mới (017 §7, REQ-20), Cửa hàng toàn cửa sổ (017 REQ-17). [V26-33 – V26-104: mở từ biểu tượng giỏ hàng; "Đến Cửa hàng" của hộp mở S24
+  và "Quay lại" trở về S10 với hộp đang mở.] **Từ V26-105 (2026-12-09)** không còn biểu tượng giỏ hàng (017 AC-17.1);
+  "Đến Cửa hàng" mở bản đồ S26 và đưa nhân vật tới cửa công trình "Cửa hàng" (AC-16.18, 019 REQ-17); "Quay lại" của S26
+  trở về S10 với hộp đang mở (019 REQ-17). **Cần 008 sửa:** AC-7.8 không còn vẽ "màu áo", "màu quần / váy",
   "màu bộ trang phục" — mọi món mang màu nguyên bản (AC-16.23); vẽ thêm Mũ phớt, Áo vest, Áo đấu bóng đá, Cà vạt, Giày đá
   bóng, Áo dài khăn đóng (khăn đóng chỉ khi không đội nón); nhân vật Nam cũ mặc món "Nữ" (và ngược lại) được vẽ không có
   món đó (AC-19.4). **006** (S08) vẽ nhân vật qua cùng quy tắc, không cần đổi spec. Prototype chưa có lưới ô vuông mới hay
@@ -747,7 +762,9 @@ Phụ thuộc module:
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-11-03). V26-33 không mở câu hỏi mới: quyết định của người dùng và các giả định ghi ở §12
+Không còn câu hỏi mở chặn spec (2026-12-09, V26-105; giả định ở §12 Session 2026-12-09 (V26-105)). Cần chủ sản phẩm
+xác nhận khi duyệt lại (không chặn): sau "Đến Cửa hàng", nhân vật dừng trước cửa "Cửa hàng" và không tự mở S24 (019 REQ-17).
+Trước đó: không còn câu hỏi mở (2026-11-03). V26-33 không mở câu hỏi mới: quyết định của người dùng và các giả định ghi ở §12
 Session 2026-11-03. Trước đó (2026-11-02): V26-31 (sửa sau `/sdd-analyze`) không mở câu hỏi mới; quyết định về màu bị che
 (AC-16.7) là giả định ở §12 Session 2026-11-02 (V26-31). Ba câu hỏi mở ở V26-25 được người dùng trả lời ("chấp nhận đề
 xuất") và đóng ở §12 Session 2026-11-02:
@@ -959,3 +976,17 @@ Không đánh số lại. Quyết định V26-33 trong `docs/steering/decisions.
 - Q: Lưu nhân vật Nam mặc món "Nữ" bằng yêu cầu sửa tay? → A: Từ chối toàn bộ như mọi lựa chọn không hợp lệ (AC-17.4) (source: assumption — Hiến chương V; giữ quy tắc lọc ở cả phía hệ thống)
 - Q: Danh mục có thêm gì? → A: 6 món "Nam" của 017 — Mũ phớt, Áo vest, Áo đấu bóng đá, Cà vạt, Giày đá bóng, Áo dài khăn đóng (Cao cấp, Bộ trang phục); 34 món phải mua; khăn đóng nhường chỗ cho nón khi nhân vật đội nón (§7) (source: user — danh sách món; tên cuối cùng, nhóm và quy tắc khăn đóng: assumption, xem 017 §12 Session 2026-11-03)
 - Q: Đồ cầm tay bị đầu che? → A: Gậy phép thuật, Cờ Việt Nam, Thanh kiếm, Tấm bằng "HSK9" được vẽ nghiêng ra ngoài thân (§7, ghi chú trình bày, không có AC) (source: user — sửa vẽ đang được làm trong code)
+
+### Session 2026-12-09 (V26-105)
+
+Yêu cầu của chủ sản phẩm (canh, 2026-12-09, nguyên văn — decisions.md V26-105): «hiện tại khi ở bên ngoài trang chính ngoài
+tab giải trí thì trên góc phải trên cùng có icon giỏ hàng và bấm vào là sẽ đi tới giỏ hàng, và ở phần setting chibi cá nhân
+phần trang bị cũng vậy, giờ tôi muốn là bỏ icon giỏ hàng đi, và ở phần cá nhân khi click vào đến cửa hàng để mua trang bị thì
+nó sẽ redirect sang map tab giải trí và đi lại vị trí cửa hàng». Phiên không hỏi lại (headless, orchestrator → product-analyst);
+chi tiết là giả định. Sửa (giữ mã) AC-16.18; §8, §10, §11 cập nhật. Không thêm, không bỏ AC; không đánh số lại.
+
+- Q: "Đến Cửa hàng" của hộp "Nhân vật của tôi" giờ làm gì? → A: Sau khi xử lý thay đổi chưa lưu (AC-17.6), đóng hộp, mở bản đồ S26 "Giải trí" và cho nhân vật của HV đi tới cửa công trình "Cửa hàng" như dòng "Cửa hàng" của "Chỉ đường" (AC-16.18, 019 REQ-17); không mở S24 (source: user canh «redirect sang map tab giải trí và đi lại vị trí cửa hàng»)
+- Q: Áp dụng cho nút "Đến Cửa hàng" nào? → A: Cả ba chỗ có nút này trong hộp — hàng nút của hộp (AC-16.11) và dòng mời khi chưa có trang bị (AC-16.15) hay chưa có trang bị hợp nhân vật gốc (AC-16.28); tên nút và dòng chữ không đổi (source: assumption — product-analyst, V26-105: cùng một hành động; «phần cá nhân khi click vào đến cửa hàng»)
+- Q: Tới cửa "Cửa hàng" có tự mở S24? → A: Không — nhân vật dừng trước cửa như khi dùng "Chỉ đường"; HV chạm công trình một lần nữa để mở S24 (019 REQ-17, AC-15.3, AC-12.6). Chủ sản phẩm sửa được khi duyệt lại (source: assumption — product-analyst, V26-105)
+- Q: Quay về hộp "Nhân vật của tôi" thế nào? → A: "Quay lại" của S26 (mở từ "Đến Cửa hàng") đưa HV về S10 với hộp "Nhân vật của tôi" đang mở và nhân vật đã lưu là nhân vật đang chọn — như "Quay lại" của S24 trước V26-105 (017 AC-17.4 cũ) (source: assumption — product-analyst, V26-105: giữ lối trở về đã duyệt; HV mua món ở S24 rồi quay về để mặc)
+- Q: Câu chữ "mua trang bị ở Cửa hàng" trong AC-16.15, AC-16.28 có phải đổi? → A: Không — Cửa hàng vẫn là nơi mua; chỉ đường tới đó đổi (source: assumption — product-analyst, V26-105)

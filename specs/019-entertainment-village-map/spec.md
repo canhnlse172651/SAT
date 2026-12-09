@@ -2,13 +2,13 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ thành phố 3D và sảnh chờ
-status: implementing
+status: clarified
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
-updated: 2026-12-08
-approved_by: canh
-approved_at: 2026-12-08
-reopened_reason: Spec change V26-100 (Chỉ đường rows + dark menu look) and V26-102 (temple #17 bamboo static) applied in code 2026-12-05 — spec/test cases must follow
+updated: 2026-12-09
+approved_by:
+approved_at:
+reopened_reason: V26-105: REQ-17 mới — mở S26 từ Đến Cửa hàng của 011 và tự đi tới cửa Cửa hàng; AC-16.1 viền tối (theo V26-104)
 ---
 
 # Entertainment City Map and Game Lobbies (Giải trí — bản đồ thành phố 3D và sảnh chờ)
@@ -32,6 +32,19 @@ Machine-checked format (sdd check):
 -->
 
 ## 1. Summary
+
+> **Thay đổi 2026-12-09 (V26-105, yêu cầu của chủ sản phẩm, nguyên văn ở §12 Session 2026-12-09):** biểu tượng giỏ hàng
+> trên thanh đầu trang của HV bị bỏ (017 AC-17.1), và **"Đến Cửa hàng" trong hộp "Nhân vật của tôi" của 011** (011
+> AC-16.18) không mở S24 nữa mà **mở S26 và cho nhân vật của HV tự đi tới cửa công trình "Cửa hàng"** — đúng như khi HV
+> chọn dòng "Cửa hàng" của "Chỉ đường" (REQ-15): màn hình đang tải, góc nhìn ban đầu, nhân vật ở giữa quảng trường, rồi
+> dấu đích trước cửa, "Cửa hàng" được làm nổi bật, nhân vật đi bộ, góc nhìn đi theo; tới cửa thì dừng, quay về phía cửa,
+> **không tự mở S24** (giả định — chạm công trình lần nữa thì S24 mở ngay). Việc đi chỉ bắt đầu khi không còn hộp nào
+> che bản đồ (hộp "Quy tắc trò chuyện" của 020, hộp "Nhiệm vụ hôm nay" của 023); giảm chuyển động → nhân vật được đặt
+> ngay trước cửa; 3D không chạy → màn hình lỗi 3D như mọi lần (V26-96); "Quay lại" của S26 về S10 với hộp "Nhân vật của
+> tôi" đang mở; mọi lối mở S26 khác (và tải lại trang) không tự đi. Cùng lần đổi spec này: AC-16.1 sửa theo việc cần làm
+> V26-104 của 020 — bốn nút tròn có **viền tối mảnh** + vệt sáng mảnh phía trong mép trên (như code và QA 019 đã chấp
+> nhận), không phải "viền sáng mảnh". **Thêm:** US-10, REQ-17 (AC-17.1 – AC-17.5), REQ-18 (AC-18.1 – AC-18.4). **Sửa (giữ
+> mã):** AC-16.1. Không bỏ AC, không đánh số lại. §1, §4, §7 – §12 cập nhật; §12 Session 2026-12-09 (V26-105).
 
 > **Cập nhật 2026-12-08 (V26-100 và phần 019 của V26-102; chủ dự án, nguyên văn: «Phần menu bảng đồ — 2 item có sub
 > menu thì revert lại vị trí cho nó giống với các item khác trong list — Hình ảnh nằm sát gốc phải — Sau đó đến text, và
@@ -348,6 +361,17 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
     viên", mũi tên phải → menu con mở, tiêu điểm ở "Quảng trường", mũi tên xuống → "Hồ và cầu gỗ", Enter → cả hai đóng,
     nhân vật đi tới giữa cầu gỗ; mở lại, Escape → menu đóng, tiêu điểm về "Chỉ đường"; mở lại, Tab → menu đóng, tiêu điểm
     sang phần tử kế tiếp. Ngay khi S26 mở chọn "Công viên" → "Quảng trường" → menu đóng, nhân vật không đi.
+- US-10 (P2): Là HV đang mặc trang bị trong hộp "Nhân vật của tôi", tôi muốn bấm "Đến Cửa hàng" để được đưa vào bản đồ
+  "Giải trí" và thấy nhân vật của tôi tự đi tới cửa Cửa hàng, để mua thêm trang bị mà không phải tự tìm đường (V26-105).
+  - Why this priority: yêu cầu trực tiếp của chủ sản phẩm (V26-105) khi bỏ biểu tượng giỏ hàng; lối mua trang bị chính
+    vẫn là công trình "Cửa hàng" trên bản đồ (US-3), nên đây là lối tắt thuận tiện, không phải lối duy nhất.
+  - Independent test: Minh Anh ở S10 → "Nhân vật của tôi" → "Đến Cửa hàng" → S26 toàn cửa sổ, "Đang tải Giải trí…" rồi
+    bản đồ, nhân vật ở giữa quảng trường → (lần đầu trong ngày: hộp "Nhiệm vụ hôm nay" — nhân vật đứng yên tới khi hộp
+    đóng) → dấu đích trước cửa "Cửa hàng", công trình được làm nổi bật, nhân vật đi bộ tới, góc nhìn đi theo → tới cửa
+    nhân vật quay về phía cửa, S24 không mở → chạm "Cửa hàng" → S24 ngay → "Quay lại" → S26, nhân vật trước cửa →
+    "Quay lại" → S10 với hộp "Nhân vật của tôi" đang mở. Với giảm chuyển động: nhân vật hiện ngay trước cửa. Chạm một
+    điểm khác lúc nhân vật đang đi → nhân vật đi tới điểm đó, không quay lại "Cửa hàng". Mở S26 bằng mục "Giải trí" →
+    nhân vật đứng giữa quảng trường, không tự đi.
 
 ## 5. Functional Requirements
 
@@ -527,13 +551,32 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 
 ### REQ-16: Glass map buttons and dark menu — Nút bản đồ kiểu giọt nước và menu "Chỉ đường" khung tối (S26)
 
-<!-- Story: US-5, US-9 · Priority: P1 (AC-16.3: P2) · Screens: S26 · Thêm 2026-11-06 (V26-49) · Sửa 2026-11-06 (V26-50): AC-16.2 quy tắc ≥ 3:1 chỉ cho bốn nút tròn; thêm AC-16.5 viền ngoài xám nhạt của menu · Sửa 2026-12-05 (V26-99): AC-16.1 nền pha sẵn màu, không làm nhòe bản đồ phía sau · Sửa 2026-12-08 (V26-100): AC-16.1 kiểu giọt nước chỉ còn cho bốn nút tròn; AC-16.5 viết lại — menu và menu con theo kiểu khung tối của bảng "Nhiệm vụ hằng ngày" (023), thay viền ngoài xám nhạt của V26-50, không lề phải -->
+<!-- Story: US-5, US-9 · Priority: P1 (AC-16.3: P2) · Screens: S26 · Sửa 2026-12-09 (V26-105, theo V26-104 của 020): AC-16.1 viền tối mảnh + vệt sáng phía trong mép trên · Thêm 2026-11-06 (V26-49) · Sửa 2026-11-06 (V26-50): AC-16.2 quy tắc ≥ 3:1 chỉ cho bốn nút tròn; thêm AC-16.5 viền ngoài xám nhạt của menu · Sửa 2026-12-05 (V26-99): AC-16.1 nền pha sẵn màu, không làm nhòe bản đồ phía sau · Sửa 2026-12-08 (V26-100): AC-16.1 kiểu giọt nước chỉ còn cho bốn nút tròn; AC-16.5 viết lại — menu và menu con theo kiểu khung tối của bảng "Nhiệm vụ hằng ngày" (023), thay viền ngoài xám nhạt của V26-50, không lề phải -->
 
-- AC-16.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ bốn nút tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" theo kiểu giọt nước trong suốt của §7 — nền bán trong suốt pha sẵn màu, không làm nhòe phần bản đồ phía sau (V26-99), để bản đồ vẫn nhìn thấy rõ qua nó, độ đục tổng ≤ 70 % ở mọi điểm, viền sáng mảnh và một vệt sáng — cùng kiểu với các nút tròn chat của module 020 (020 REQ-12), còn menu "Chỉ đường" và menu con của nó theo kiểu khung tối của AC-16.5 (V26-100; trước đó menu cũng theo kiểu giọt nước).
+- AC-16.1: WHILE bản 3D của S26 đang mở THE SYSTEM SHALL vẽ bốn nút tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" theo kiểu giọt nước trong suốt của §7 — nền bán trong suốt pha sẵn màu, không làm nhòe phần bản đồ phía sau (V26-99), để bản đồ vẫn nhìn thấy rõ qua nó, độ đục tổng ≤ 70 % ở mọi điểm, viền tối mảnh và một vệt sáng mảnh phía trong mép trên — cùng kiểu với các nút tròn chat của module 020 (020 REQ-12, AC-12.5), còn menu "Chỉ đường" và menu con của nó theo kiểu khung tối của AC-16.5 (V26-100; trước đó menu cũng theo kiểu giọt nước; sửa 2026-12-09, V26-105 theo V26-104 của 020: viền tối mảnh như code — trước: viền sáng mảnh).
 - AC-16.2: THE SYSTEM SHALL giữ tương phản của chữ trong menu "Chỉ đường" và chú thích "Chỉ đường" ≥ 4,5:1, và của biểu tượng trên bốn nút tròn của AC-16.1 và viền của bốn nút đó ≥ 3:1, so với màu thực tế ngay sau chúng trong trường hợp xấu nhất — khi phần bản đồ phía sau là toàn màu đen hoặc toàn màu trắng —, còn viền ngoài của menu "Chỉ đường" không bắt buộc đạt 3:1 mà theo AC-16.5.
 - AC-16.3: WHILE thiết bị yêu cầu giảm độ trong suốt, yêu cầu tăng tương phản hoặc đang bật chế độ tương phản cao (màu do hệ điều hành quy định) THE SYSTEM SHALL vẽ bốn nút tròn của AC-16.1 và menu "Chỉ đường" với nền đục (độ đục ≥ 95 %), giữ nguyên bố cục, kích thước và mọi chức năng.
 - AC-16.4: WHEN HV chạm hoặc nhấp vào phần trong suốt của một nút tròn của AC-16.1 hay của menu "Chỉ đường" (kể cả khoảng giữa hai dòng) THE SYSTEM SHALL coi đó là thao tác trên nút hay menu đó — không đặt đích cho nhân vật, không chọn công trình hay nhân vật nào phía sau, không kéo bản đồ và không đóng menu.
 - AC-16.5: WHILE menu "Chỉ đường" hoặc một menu con của nó đang mở THE SYSTEM SHALL vẽ menu và menu con theo kiểu khung tối của bảng "Nhiệm vụ hằng ngày" của module 023 (§7 mục Kiểu khung tối của menu, V26-100) — một khung tối mờ bo góc 24 px, nền pha sẵn màu độ đục 65 – 75 % không làm nhòe phần bản đồ phía sau (độ đục 97 % khi thiết bị ở một chế độ của AC-16.3), viền ngoài là một đường sáng mảnh dày 1 px (không có đường viền xám nhạt hay đen nào bao quanh menu), chữ màu trắng đạt tương phản của AC-16.2, một đường phân cách mảnh màu sáng giữa hai dòng liền nhau, vòng tiêu điểm bàn phím màu xanh lá trên dòng có tiêu điểm, và không có lề phải — cạnh phải của biểu tượng 3D của mỗi dòng (ở menu và ở menu con) nằm sát mép trong của viền phải (0 px khoảng trống ngoài viền 1 px).
+
+### REQ-17: Walking to the Store from "Nhân vật của tôi" — Đi tới Cửa hàng từ hộp "Nhân vật của tôi" (S26)
+
+<!-- Story: US-10 · Priority: P2 · Screens: S10 (011), S26, S24 (017) · Thêm 2026-12-09 (V26-105) -->
+
+- AC-17.1: WHEN HV chọn "Đến Cửa hàng" trong hộp "Nhân vật của tôi" của module 011 (011 AC-16.18) THE SYSTEM SHALL mở S26 "Giải trí" toàn cửa sổ như AC-1.2 — với màn hình đang tải của AC-4.7 cho tới khi bản đồ hiện, góc nhìn ban đầu của AC-4.3 và nhân vật của HV ở điểm xuất phát giữa quảng trường (AC-12.2) — và không mở S24.
+- AC-17.2: WHEN bản đồ của S26 mở theo AC-17.1 đã hiện (màn hình đang tải đã đóng) và không có hộp nào đang mở trên S26 THE SYSTEM SHALL tự động làm đúng như khi HV chọn dòng "Cửa hàng" trong menu "Chỉ đường" (AC-15.1, AC-15.2) mà không mở menu đó — đặt dấu đích tại điểm trước cửa của công trình "Cửa hàng" (§7), làm nổi bật "Cửa hàng" theo AC-4.5 và cho nhân vật đi bộ từ điểm xuất phát tới đó theo AC-12.3, AC-12.4, góc nhìn đi theo nhân vật theo AC-13.1.
+- AC-17.3: WHILE hộp "Quy tắc trò chuyện" của module 020 (020 AC-8.1) hoặc hộp "Nhiệm vụ hôm nay" của module 023 đang mở trên S26 đã mở theo AC-17.1 THE SYSTEM SHALL giữ nhân vật đứng tại điểm xuất phát, không đặt dấu đích và chỉ bắt đầu việc đi tới "Cửa hàng" của AC-17.2 ngay khi hộp cuối cùng trong các hộp đó đóng.
+- AC-17.4: WHEN nhân vật của HV tới điểm trước cửa của "Cửa hàng" theo AC-17.2 THE SYSTEM SHALL dừng nhân vật, bỏ dấu đích, quay nhân vật về phía cửa và không mở S24 hay màn hình nào khác (như AC-15.3), để lần chạm công trình "Cửa hàng" kế tiếp mở S24 ngay theo AC-12.6 và AC-7.4.
+- AC-17.5: WHILE thiết bị yêu cầu giảm chuyển động (AC-11.5) THE SYSTEM SHALL thay việc đi bộ của AC-17.2 bằng việc đặt nhân vật ngay tại điểm trước cửa của "Cửa hàng" không có hoạt ảnh bước đi, quay nhân vật về phía cửa, dịch góc nhìn tới nhân vật không có hiệu ứng trượt và không mở S24 (như AC-15.5).
+
+### REQ-18: Interruptions, errors and return — Bị ngắt, lỗi 3D và quay lại khi đi tới Cửa hàng (S26)
+
+<!-- Story: US-10 · Priority: P2 · Screens: S26, S10 (011), S01 · Thêm 2026-12-09 (V26-105) -->
+
+- AC-18.1: IF HV chạm hoặc nhấp một điểm hay một công trình, hoặc chọn một điểm đến trong menu "Chỉ đường", trước khi nhân vật tới cửa "Cửa hàng" theo AC-17.2 THEN THE SYSTEM SHALL bỏ việc đi tới "Cửa hàng", cho nhân vật đi tới đích mới theo AC-12.8 hoặc REQ-15 và không tự đi tới "Cửa hàng" lại trong lần mở S26 đó.
+- AC-18.2: IF S26 mở theo AC-17.1 mà bản đồ 3D không hiển thị được hay không phục hồi được (AC-11.7) THEN THE SYSTEM SHALL hiển thị màn hình lỗi 3D của AC-11.7 như mọi lần mở S26, không cho nhân vật đi tới đâu và không mở S24.
+- AC-18.3: WHEN HV chọn "Quay lại" trên S26 đã mở theo AC-17.1 — trước, trong hay sau khi nhân vật đi tới "Cửa hàng", trên màn hình lỗi 3D, hay sau khi HV đã vào S24 bằng công trình "Cửa hàng" rồi quay lại S26 — THE SYSTEM SHALL đưa HV về S10 với hộp "Nhân vật của tôi" đang mở và nhân vật đã lưu của HV là nhân vật đang chọn (như 011 AC-16.19).
+- AC-18.4: IF S26 được mở bằng bất kỳ lối nào khác "Đến Cửa hàng" của 011 (mục "Giải trí", thẻ "Trò chơi" của S13, đường dẫn trực tiếp, quay lại từ S24, S27 hay màn hình khác của lần dạo Giải trí) hoặc trang S26 được tải lại THEN THE SYSTEM SHALL không tự cho nhân vật đi tới "Cửa hàng" và đặt nhân vật theo AC-12.2.
 
 ## 6. Non-Functional Requirements
 
@@ -802,7 +845,8 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
 - **Kiểu giọt nước trong suốt** (V26-49, theo người dùng: "trong suốt theo style chibi giọt nước"; từ V26-100 chỉ còn
   cho bốn nút) — kiểu của bốn nút tròn "Phóng to", "Thu nhỏ", "Về nhân vật", "Chỉ đường" (REQ-16), cùng kiểu với các nút
   tròn chat của 020 (020 §7): nền bán trong suốt pha sẵn màu — từ V26-99 không làm nhòe phần bản đồ phía sau (hiệu ứng
-  làm nhòe đè lên hình 3D đang chạy rất tốn trên điện thoại) —, viền sáng mảnh, một vệt sáng, nút hình tròn. **Độ đục** =
+  làm nhòe đè lên hình 3D đang chạy rất tốn trên điện thoại) —, viền tối mảnh (V26-105 theo V26-104 của 020; trước: "viền
+  sáng mảnh") và một vệt sáng mảnh phía trong mép trên, nút hình tròn. **Độ đục** =
   mức che phủ của một nền (0 % trong suốt hoàn toàn, 100 % che hết phía sau); **độ đục tổng** ở một điểm = mức che phủ
   của mọi lớp nằm giữa bản đồ và người xem ở điểm đó: ≤ 70 % ở mọi điểm của nút. Tương phản đo trên màu thực tế ngay sau
   chữ / biểu tượng / viền trong trường hợp xấu nhất (bản đồ toàn đen hoặc toàn trắng phía sau): chữ ≥ 4,5:1 (kể cả chữ
@@ -1075,6 +1119,17 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   chạm dải rừng ngăn → đi tới điểm gần nhất ở mép rừng, không xuyên rừng (AC-12.5); chạm ruộng lúa ngập nước → đi tới bờ
   ruộng hay con đường gần nhất; chạm tiện ích công cộng (tháp đồng hồ, xe buýt, sân bóng…) → đi tới điểm đi được gần
   nhất, không mở gì (AC-12.5); chạm đèn giao thông hay biển báo → như mọi đồ vật trên phố (AC-12.5).
+- **Đi tới Cửa hàng từ hộp "Nhân vật của tôi" (V26-105):** "Đến Cửa hàng" (011 AC-16.18; có thay đổi chưa lưu → 011
+  AC-17.6 hỏi trước) → S26 mở như mọi lần (màn hình đang tải, góc nhìn ban đầu, nhân vật giữa quảng trường) → khi bản đồ
+  đã hiện và không còn hộp nào mở (020 "Quy tắc trò chuyện" lần đầu vào thành phố, rồi 023 "Nhiệm vụ hôm nay" lần đầu
+  trong ngày — AC-17.3) nhân vật tự đi tới cửa "Cửa hàng" như dòng "Cửa hàng" của "Chỉ đường" (AC-17.2), tới nơi không mở
+  gì (AC-17.4); chạm công trình lần nữa → S24. Trong lúc đi: chạm điểm / công trình khác hay chọn điểm đến "Chỉ đường" →
+  đi tới đích mới, không quay lại "Cửa hàng" (AC-18.1); mở "Lịch sử xu" hay menu "Chỉ đường" rồi đóng mà không chọn →
+  vẫn đi tiếp (AC-14.5, AC-14.6); kéo bản đồ → góc nhìn thôi đi theo, nhân vật vẫn đi (AC-13.2); mất ngữ cảnh 3D rồi
+  trở lại trong 3 giây → tiếp tục với nguyên trạng thái (AC-11.10); rời S26 → không đi tiếp. Giảm chuyển động → nhân vật
+  được đặt ngay trước cửa (AC-17.5). Máy chậm → chỉ hạ chất lượng hình, nhân vật vẫn đi bộ (AC-11.6). Không có 3D →
+  màn hình lỗi 3D, "Quay lại" về S10 với hộp đang mở (AC-18.2, AC-18.3). Tải lại trang S26 hay mở S26 bằng lối khác →
+  không tự đi (AC-18.4). Không tải được nhân vật đã lưu → nhân vật mặc định vẫn đi tới cửa (AC-12.10).
 
 ## 9. Out of Scope
 
@@ -1114,6 +1169,10 @@ module 020. Như mọi phần Tự học: chỉ HV dùng, Giáo viên (GV) khôn
   giản" hay bất kỳ lựa chọn chế độ chơi nào của trò chạy; nút "Thử lại", tự tải lại hay tự chuyển sang chế độ khác trên
   màn hình lỗi 3D; tự chuyển sang màn hình lỗi khi bản 3D chỉ chạy chậm; chẩn đoán nguyên nhân lỗi cho HV (WebGL, mạng hay
   lỗi cảnh đều cùng một câu).
+- (V26-105) Tự mở S24 khi nhân vật tới cửa "Cửa hàng" sau "Đến Cửa hàng" (giả định — chủ sản phẩm có thể đổi khi duyệt
+  lại); lối tắt từ ngoài S26 tới các địa điểm khác của bản đồ (chỉ "Cửa hàng", chỉ từ hộp "Nhân vật của tôi"); biểu
+  tượng giỏ hàng hay nút "Cửa hàng" ở bất kỳ đâu ngoài công trình "Cửa hàng" của bản đồ, bảng "Kết thúc lượt" của 017 và
+  lối "Đến Cửa hàng" của 011.
 
 ## 10. Assumptions & Dependencies
 
@@ -1130,7 +1189,9 @@ V26-94** (2026-12-01 / 12-02: các quyết định của chủ dự án được
 V26-83, V26-86, V26-87 (phần 019), V26-88 (phần 019), V26-90, V26-91, V26-92, V26-93, V26-94), cùng câu chữ của 021
 (V26-53), 022 (V26-54, V26-57), 023 (V26-56) và 024 (V26-66, V26-67) được hoãn tới "lần đổi spec 019 kế tiếp";
 **V26-96** (2026-12-04: bỏ bản 2D và "Chế độ đơn giản" trên mọi màn hình Giải trí, màn hình lỗi 3D — §12 Session
-2026-12-04) và **V26-97** (2026-12-04: Q1 "Chùa" là mục cuối mở một nơi, Q2 biển hiệu song song với cổng — §12).
+2026-12-04) và **V26-97** (2026-12-04: Q1 "Chùa" là mục cuối mở một nơi, Q2 biển hiệu song song với cổng — §12);
+**V26-105** (2026-12-09: bỏ biểu tượng giỏ hàng; "Đến Cửa hàng" của 011 mở S26 và đưa nhân vật tới cửa "Cửa hàng";
+AC-16.1 viền tối theo V26-104 — §12 Session 2026-12-09 (V26-105)).
 
 Phụ thuộc module:
 
@@ -1139,6 +1200,13 @@ Phụ thuộc module:
   định tuyến của S26, S27 (AC-2.2, AC-2.3) và mục "Giải trí".
 - **011** — nhân vật chibi của HV (đã lưu hoặc mặc định), vẽ 3D trên S27 đúng như 011 vẽ (V26-96: không còn hình 2D), và đi bộ trên S26
   (V26-45; chỉ chính HV thấy nhân vật của mình qua 019 — người khác thấy theo 020). Không cần đổi spec 011 vì 019.
+  **V26-105:** "Đến Cửa hàng" của hộp "Nhân vật của tôi" (011 AC-16.18, sửa cùng lần) mở S26 và đưa nhân vật tới cửa
+  "Cửa hàng" (REQ-17, REQ-18); "Quay lại" của S26 khi đó về S10 với hộp đang mở (AC-18.3, như 011 AC-16.19).
+  **017 (V26-105):** biểu tượng giỏ hàng bị bỏ (017 AC-17.1); S24 chỉ còn mở từ công trình "Cửa hàng" (AC-7.4), bảng
+  "Kết thúc lượt" và đường dẫn trực tiếp (017 AC-17.3, sửa cùng lần). **020 / 023 (V26-105):** hộp "Quy tắc trò
+  chuyện" (020 AC-8.1) và hộp "Nhiệm vụ hôm nay" (023) không đổi; 019 chỉ chờ chúng đóng (AC-17.3) — không cần đổi spec
+  020 / 023. **V26-104 (020):** AC-16.1 / §7 nay ghi viền tối mảnh cho bốn nút tròn — việc cần làm mà 020 §11 ghi cho
+  lần đổi spec 019 này đã xong.
 - **016** — gián tiếp qua 017 / 018 (từ vựng "Đã xuất bản" cho cấp HSK của trò chạy). Không cần đổi spec.
 - **017** — ví xu, "Lịch sử xu", trò chạy (S23), Cửa hàng (S24), các quy tắc bắt đầu lượt. **Tác động — S22 bị thay
   (V26-44); KHÔNG sửa trong phiên này, sửa ở lần đổi spec 017 kế tiếp:** AC-1.1 (thẻ "Trò chơi" của S13 mở S26 — 019
@@ -1291,6 +1359,12 @@ Phụ thuộc module:
   AC-16.5, NFR-10).
 
 ## 11. Open Questions
+
+Không có câu hỏi mở chặn việc duyệt lại (2026-12-09, sau V26-105). **Điểm chủ sản phẩm cần xác nhận khi duyệt lại:** (1)
+tới cửa "Cửa hàng" sau "Đến Cửa hàng", nhân vật dừng và **không tự mở S24** — HV chạm công trình lần nữa (AC-17.4, giả định
+theo «đi lại vị trí cửa hàng»); nếu muốn S24 tự mở khi tới nơi thì chỉ AC-17.4 / AC-17.5 đổi; (2) việc đi chờ hộp "Quy tắc
+trò chuyện" / "Nhiệm vụ hôm nay" đóng (AC-17.3); (3) "Quay lại" của S26 khi đó về S10 với hộp "Nhân vật của tôi" đang mở
+(AC-18.3). Các điểm khác ghi làm giả định ở §12 Session 2026-12-09 (V26-105).
 
 Không có câu hỏi mở chặn việc duyệt lại (2026-12-08, sau V26-100 / V26-102): chủ dự án đã quyết bố cục dòng, kiểu khung
 tối, bỏ lề phải và rặng tre đứng yên; các con số lấy theo code đã duyệt bằng mắt (độ đục 70 % / 97 %, bo góc 24 px, viền
@@ -1628,3 +1702,23 @@ Các quyết định đã ghi vào spec:
 - Q: AC-16.4 «khoảng giữa hai dòng» khi các dòng nay sát nhau? → A: Từ V26-95 các dòng 44 px nằm sát nhau, giữa hai dòng chỉ có đường phân cách mảnh thuộc dòng bên dưới — chạm vào đó là chạm dòng đó (§7); câu chữ AC-16.4 không đổi, TC-096 viết lại: lề trong của menu không làm gì, đường phân cách chọn dòng của nó, không gì xuống bản đồ (source: assumption — product-analyst, V26-100 — theo code `village.css` và báo cáo QA 2026-12-05-0935 TC-096)
 - Q: V26-102 «Remove code hiệu ứng tre đông đưa» thay đổi gì ở 019? → A: Bốn rặng tre hai bên sân trước của "Chùa" (#17) trên bản đồ S26 đứng yên (cùng hình, cùng chỗ); các chuyển động trang trí khác của bản đồ không đổi; phần S32 thuộc 024 (§7 "Ngoại ô", §10) (source: owner decision V26-102, 2026-12-05)
 - Q: Test case nào đổi? → A: Sửa TC-060, TC-080, TC-093, TC-094, TC-095, TC-096, TC-098, TC-103 (ghi "sửa 2026-12-08 (V26-100/V26-102)"); không thêm ca — 019 không có AC về rặng tre; QA viết lại script của TC-080, TC-093, TC-094, TC-096, TC-098 và chạy lại các ca đã sửa (source: assumption — product-analyst, V26-100)
+
+### Session 2026-12-09 (V26-105)
+
+Yêu cầu của chủ sản phẩm (canh, 2026-12-09, nguyên văn — decisions.md V26-105): «hiện tại khi ở bên ngoài trang chính ngoài
+tab giải trí thì trên góc phải trên cùng có icon giỏ hàng và bấm vào là sẽ đi tới giỏ hàng, và ở phần setting chibi cá nhân
+phần trang bị cũng vậy, giờ tôi muốn là bỏ icon giỏ hàng đi, và ở phần cá nhân khi click vào đến cửa hàng để mua trang bị thì
+nó sẽ redirect sang map tab giải trí và đi lại vị trí cửa hàng». Phiên không hỏi lại (headless, orchestrator → product-analyst);
+chi tiết là giả định. Thêm US-10, REQ-17 (AC-17.1 – AC-17.5), REQ-18 (AC-18.1 – AC-18.4); sửa (giữ mã) AC-16.1 (việc cần làm
+của V26-104); §1, §4, §7 – §11 cập nhật. Không bỏ AC, không đánh số lại.
+
+- Q: "Đến Cửa hàng" của 011 mở gì? → A: S26 "Giải trí" như mọi lần mở (màn hình đang tải, góc nhìn ban đầu 50 %, nhân vật giữa quảng trường), rồi nhân vật tự đi tới cửa công trình "Cửa hàng" đúng như khi chọn dòng "Cửa hàng" của "Chỉ đường" — dấu đích, làm nổi bật, đi bộ, góc nhìn đi theo (AC-17.1, AC-17.2) (source: user canh «redirect sang map tab giải trí và đi lại vị trí cửa hàng»; «như dòng "Cửa hàng" của "Chỉ đường"»: assumption — product-analyst, V26-105 theo chỉ dẫn của orchestrator)
+- Q: Tới cửa có tự mở S24 không? → A: Không — dừng, quay về phía cửa, không mở gì (như AC-15.3); chạm công trình "Cửa hàng" lần nữa → S24 ngay (AC-17.4). Chủ sản phẩm có thể đổi khi duyệt lại (chỉ AC-17.4 / AC-17.5 đổi) (source: assumption — product-analyst, V26-105: «đi lại vị trí cửa hàng» chỉ nói tới việc đi tới nơi; giữ đúng hành vi đã duyệt của "Chỉ đường")
+- Q: Hộp "Quy tắc trò chuyện" (020, lần đầu vào thành phố) và "Nhiệm vụ hôm nay" (023, lần mở S26 đầu tiên trong ngày) hiện ra thì sao? → A: Hai hộp vẫn hiện như cũ (020 / 023 không đổi); nhân vật đứng ở điểm xuất phát, không có dấu đích, và chỉ bắt đầu đi ngay khi hộp cuối cùng đóng — để HV thấy nhân vật đi chứ không tới nơi sau hộp (AC-17.3) (source: assumption — product-analyst, V26-105)
+- Q: Giảm chuyển động? → A: Nhân vật được đặt ngay trước cửa, quay về phía cửa, góc nhìn chuyển không trượt, không mở S24 — như AC-15.5 (AC-17.5); máy chậm chỉ hạ chất lượng hình, nhân vật vẫn đi bộ (AC-11.6) (source: assumption — product-analyst, V26-105: như mọi lối "Chỉ đường" của 019)
+- Q: 3D không chạy được? → A: Màn hình lỗi 3D của AC-11.7 (V26-96) như mọi lần mở S26, không đi, không mở S24; "Quay lại" về S10 với hộp đang mở (AC-18.2, AC-18.3) (source: assumption — product-analyst, V26-105)
+- Q: HV chạm chỗ khác hay chọn "Chỉ đường" trong lúc nhân vật đang đi? → A: Đích mới thay "Cửa hàng" như mọi lần đi (AC-12.8, REQ-15); không tự quay lại "Cửa hàng" (AC-18.1); kéo bản đồ, mở "Lịch sử xu", mở rồi đóng menu "Chỉ đường" không ngắt việc đi (AC-13.2, AC-14.5, AC-14.6) (source: assumption — product-analyst, V26-105)
+- Q: "Quay lại" của S26 khi đó về đâu? → A: S10 với hộp "Nhân vật của tôi" đang mở, nhân vật đã lưu là nhân vật đang chọn — kể cả sau khi HV đã vào S24 rồi quay lại S26 (AC-18.3); như "Quay lại" của S24 trước V26-105 (017 AC-17.4 cũ) (source: assumption — product-analyst, V26-105: giữ lối trở về đã duyệt)
+- Q: Lối mở S26 khác hay tải lại trang có tự đi không? → A: Không — chỉ lần mở bằng "Đến Cửa hàng"; mục "Giải trí", thẻ "Trò chơi", đường dẫn trực tiếp, quay lại từ S24 / S27 / màn hình khác của lần dạo Giải trí và tải lại trang đặt nhân vật theo AC-12.2 (AC-18.4) (source: assumption — product-analyst, V26-105: tránh tự đi lặp lại)
+- Q: Các lối vào S24 khác? → A: Không đổi — công trình "Cửa hàng" (AC-7.4, kể cả mục của nó trong danh sách tương đương), "Cửa hàng" trên bảng "Kết thúc lượt" (017 AC-6.5), đường dẫn trực tiếp (017 AC-17.3). AC-1.2 và AC-8.1 ("không có … nút giỏ hàng") vẫn đúng, không đổi (source: assumption — product-analyst, V26-105)
+- Q: Có sửa luôn "viền sáng mảnh" của bốn nút tròn mà V26-104 (020 §11) ghi cho lần đổi spec 019 kế tiếp? → A: Có — AC-16.1 và §7 "Kiểu giọt nước trong suốt" nay ghi viền tối mảnh + vệt sáng mảnh phía trong mép trên, như code và QA 019 đã chấp nhận; không đổi code (source: assumption — product-analyst, V26-105: theo decisions.md V26-104 «fix at 019's next spec change»)

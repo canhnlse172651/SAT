@@ -25,6 +25,7 @@
       <span class="pill status">clarified</span>
       <span class="pill">Feature 025</span>
       <span class="pill">Tạo 2026-12-04</span>
+      <span class="pill">Cập nhật 2026-12-09 (V26-105)</span>
       <a class="pill" href="spec.md">spec.md (bản kiểm tra máy)</a>
       <a class="pill" href="../screen-flow-design.html">Screen flow design</a>
     </div>
@@ -47,6 +48,7 @@ Edge / Samsung Internet, hướng dẫn ngắn trên iPhone / iPad), trạng th�
 của trình duyệt, và bản phát hành mới tới ứng dụng đã cài ngay ở lần mở kế tiếp. Ứng dụng đã cài **không lưu và không bao giờ
 hiển thị dữ liệu cũ** từ thiết bị: mọi dữ liệu (tài khoản, lớp, bài, xu, trò chuyện, lời cầu nguyện, tệp) vẫn lấy từ máy chủ như
 trong trình duyệt. Mọi chức năng, vai trò, quyền, tách biệt workspace và quy tắc riêng tư của các module 001 – 024 giữ nguyên.</p>
+      <div class="callout warn"><b>Thay đổi 2026-12-09 (V26-105, theo việc bỏ biểu tượng giỏ hàng của <a class="chip mod" href="../017-chibi-runner-game-coins-store/spec.html">017</a>):</b> thanh đầu của khung HV không còn biểu tượng giỏ hàng "Cửa hàng" (017 AC-17.1), nên <span class="chip ac">AC-2.2</span> đặt nút "Cài ứng dụng" <b>ở đầu phải của thanh đầu</b> (nút ngoài cùng bên phải) thay cho "ngay bên trái biểu tượng giỏ hàng" — đúng chỗ đang hiển thị. Chỉ đổi câu chữ vị trí; mọi hành vi khác giữ nguyên. <b>Sửa (giữ mã):</b> AC-2.2.</div>
       <div class="callout note"><b>Quyết định của chủ dự án (2026-12-04):</b> (1) nút "Cài ứng dụng" cho cả GV (khung GV, máy tính) và HV (khung HV, điện thoại); (2) thông báo đẩy ngoài phạm vi (phase 2); (3) ưu tiên thông tin ứng dụng viết tay + bộ xử lý ngoại tuyến nhỏ, không thêm thư viện PWA (hiến chương IV) — ưu tiên cho kế hoạch, không phải AC. <b>Làm rõ cùng ngày (phương án A cho cả 4 câu):</b> nút GV ở chân thanh bên, HV ở thanh đầu cạnh giỏ hàng; "Quay lại" ở thanh đầu chỉ khi chạy như ứng dụng đã cài; cập nhật ở lần mở / tải lại kế tiếp; không có nút trên A01.</div>
       <h4>Mục tiêu &amp; chỉ số thành công</h4>
       <div class="table-wrap"><table>
@@ -137,7 +139,7 @@ flowchart TD
         <div class="table-wrap"><table>
           <thead><tr><th class="id">#</th><th>Tác nhân</th><th>Hành động</th><th>Hệ thống phản hồi</th><th>Màn hình</th><th>AC</th></tr></thead>
           <tbody>
-            <tr><td class="id">1</td><td>GV / HV</td><td>Mở một màn hình trong khung</td><td>Nút "Cài ứng dụng" ở chân thanh bên (GV) / thanh đầu cạnh giỏ hàng (HV)</td><td><a class="chip screen" href="../screen-flow-design.html#T01">T01</a> <a class="chip screen" href="../screen-flow-design.html#S01">S01</a></td><td><span class="chip ac">AC-2.1</span> <span class="chip ac">AC-2.2</span></td></tr>
+            <tr><td class="id">1</td><td>GV / HV</td><td>Mở một màn hình trong khung</td><td>Nút "Cài ứng dụng" ở chân thanh bên (GV) / đầu phải thanh đầu (HV; V26-105 — không còn giỏ hàng)</td><td><a class="chip screen" href="../screen-flow-design.html#T01">T01</a> <a class="chip screen" href="../screen-flow-design.html#S01">S01</a></td><td><span class="chip ac">AC-2.1</span> <span class="chip ac">AC-2.2</span></td></tr>
             <tr><td class="id">2</td><td>GV / HV</td><td>Chọn "Cài ứng dụng"</td><td>Hộp thoại cài của trình duyệt trong ≤ 1 giây; màn hình và nội dung chưa lưu giữ nguyên</td><td>—</td><td><span class="chip ac">AC-3.1</span> <span class="chip ac">AC-2.6</span></td></tr>
             <tr><td class="id">3</td><td>GV / HV</td><td>"Cài đặt"</td><td>Ẩn nút, thông báo "Đã cài ứng dụng SAT. …"</td><td>—</td><td><span class="chip ac">AC-3.2</span></td></tr>
             <tr><td class="id">4</td><td>GV / HV</td><td>Mở biểu tượng "SAT"</td><td>Cửa sổ riêng, trang chủ theo vai trò, không có nút "Cài ứng dụng"</td><td><a class="chip screen" href="../screen-flow-design.html#T01">T01</a> <a class="chip screen" href="../screen-flow-design.html#S01">S01</a></td><td><span class="chip ac">AC-1.3</span> <span class="chip ac">AC-1.4</span> <span class="chip ac">AC-2.3</span></td></tr>
@@ -244,7 +246,7 @@ flowchart TD
         <table>
           <tbody>
             <tr id="AC-2.1"><td class="id">AC-2.1</td><td class="ears">WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho GV nút "Cài ứng dụng" (biểu tượng tải xuống + chữ "Cài ứng dụng") ở chân thanh bên của khung GV, ngay trên tên GV, trên mọi màn hình T có thanh bên.</td></tr>
-            <tr id="AC-2.2"><td class="id">AC-2.2</td><td class="ears">WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho HV nút "Cài ứng dụng" (biểu tượng tải xuống, tên dễ tiếp cận và chú thích "Cài ứng dụng") ở thanh đầu của khung HV, ngay bên trái biểu tượng giỏ hàng "Cửa hàng", trên mọi màn hình HV có thanh đầu đó ở mọi chiều rộng.</td></tr>
+            <tr id="AC-2.2"><td class="id">AC-2.2</td><td class="ears">WHERE trình duyệt đang cho phép cài SAT, hoặc thiết bị là iPhone / iPad, THE SYSTEM SHALL hiển thị cho HV nút "Cài ứng dụng" (biểu tượng tải xuống, tên dễ tiếp cận và chú thích "Cài ứng dụng") ở đầu phải của thanh đầu của khung HV — nút ngoài cùng bên phải của thanh —, trên mọi màn hình HV có thanh đầu đó ở mọi chiều rộng (sửa 2026-12-09, V26-105: không còn biểu tượng giỏ hàng — 017 AC-17.1; trước: "ngay bên trái biểu tượng giỏ hàng "Cửa hàng"").</td></tr>
             <tr id="AC-2.3"><td class="id">AC-2.3</td><td class="ears">WHILE SAT chạy như ứng dụng đã cài THE SYSTEM SHALL không hiển thị nút "Cài ứng dụng" ở bất kỳ màn hình nào, với cả GV và HV.</td></tr>
             <tr id="AC-2.4"><td class="id">AC-2.4</td><td class="ears">IF trình duyệt không cho phép cài SAT (không có lời mời cài, ví dụ Firefox trên máy tính, trình duyệt nhúng trong ứng dụng khác trên Android, hay SAT đã được cài trên trình duyệt đó) và thiết bị không phải iPhone / iPad THEN THE SYSTEM SHALL không hiển thị nút "Cài ứng dụng".</td></tr>
             <tr id="AC-2.5"><td class="id">AC-2.5</td><td class="ears">THE SYSTEM SHALL hiển thị nút "Cài ứng dụng" chỉ trong khung GV và khung HV sau khi đăng nhập — không trên A01, A02, A03 và không trên các màn hình toàn cửa sổ ẩn thanh đầu / thanh bên (S22 – S32, chế độ tập trung) — A01 không có nút hay liên kết "Cài ứng dụng" nào.</td></tr>
@@ -392,7 +394,7 @@ stateDiagram-v2
         <thead><tr><th class="id">Màn hình</th><th>Tên</th><th>Người dùng</th><th>Thành phần chính &amp; hành vi</th><th>Luồng / REQ</th></tr></thead>
         <tbody>
           <tr><td><a class="chip screen" href="../screen-flow-design.html#T01">T01</a> … <a class="chip screen" href="../screen-flow-design.html#T29">T29</a></td><td>Mọi màn hình T có thanh bên — không có mã mới</td><td><span class="pill gv">GV</span></td><td>Nút "Cài ứng dụng" ở chân thanh bên, trên tên GV; "Quay lại" ở thanh đầu chỉ khi chạy như ứng dụng đã cài, trên màn hình chi tiết (<a class="chip screen" href="../screen-flow-design.html#T04">T04</a>, <a class="chip screen" href="../screen-flow-design.html#T06">T06</a>, <a class="chip screen" href="../screen-flow-design.html#T15">T15</a>…)</td><td>F-1 · REQ-2, REQ-3, REQ-8</td></tr>
-          <tr><td><a class="chip screen" href="../screen-flow-design.html#S01">S01</a> … <a class="chip screen" href="../screen-flow-design.html#S20">S20</a></td><td>Mọi màn hình HV có thanh đầu — không có mã mới</td><td><span class="pill hv">HV</span></td><td>Biểu tượng "Cài ứng dụng" ở thanh đầu, bên trái giỏ hàng; hộp thoại hướng dẫn iPhone / iPad; "Quay lại" ở thanh đầu chỉ khi chạy như ứng dụng đã cài (<a class="chip screen" href="../screen-flow-design.html#S02">S02</a>, <a class="chip screen" href="../screen-flow-design.html#S11">S11</a>, <a class="chip screen" href="../screen-flow-design.html#S12">S12</a>…)</td><td>F-1, F-2 · REQ-2 – REQ-4, REQ-8</td></tr>
+          <tr><td><a class="chip screen" href="../screen-flow-design.html#S01">S01</a> … <a class="chip screen" href="../screen-flow-design.html#S20">S20</a></td><td>Mọi màn hình HV có thanh đầu — không có mã mới</td><td><span class="pill hv">HV</span></td><td>Biểu tượng "Cài ứng dụng" ở đầu phải thanh đầu (V26-105; trước: bên trái giỏ hàng); hộp thoại hướng dẫn iPhone / iPad; "Quay lại" ở thanh đầu chỉ khi chạy như ứng dụng đã cài (<a class="chip screen" href="../screen-flow-design.html#S02">S02</a>, <a class="chip screen" href="../screen-flow-design.html#S11">S11</a>, <a class="chip screen" href="../screen-flow-design.html#S12">S12</a>…)</td><td>F-1, F-2 · REQ-2 – REQ-4, REQ-8</td></tr>
           <tr><td><a class="chip screen" href="../screen-flow-design.html#S22">S22</a> … <a class="chip screen" href="../screen-flow-design.html#S32">S32</a></td><td>Màn hình toàn cửa sổ</td><td><span class="pill hv">HV</span></td><td>Không có nút "Cài ứng dụng"; giữ nút thoát / "Quay lại" của module</td><td>REQ-2, REQ-8</td></tr>
           <tr><td><a class="chip screen" href="../screen-flow-design.html#A01">A01</a> <a class="chip screen" href="../screen-flow-design.html#A05">A05</a></td><td>Đăng nhập · Không tìm thấy</td><td>—</td><td>A01: trang mở đầu khi chưa đăng nhập, không có nút hay liên kết "Cài ứng dụng"; A05: giữ "Về Dashboard" / "Về trang lớp"</td><td>REQ-1, REQ-2, REQ-8</td></tr>
           <tr><td>—</td><td>Trạng thái "Không có kết nối mạng" (không có mã màn hình)</td><td>Mọi người</td><td>Logo, tiêu đề, hướng dẫn, "Thử lại", không có dữ liệu</td><td>F-3 · REQ-5</td></tr>
@@ -507,7 +509,7 @@ stateDiagram-v2
         <li>Tên ứng dụng "SAT – Học tiếng Trung" và biểu tượng chữ "汉" của logo trên nền đỏ thương hiệu là giả định từ yêu cầu và logo hiện có của khung GV / HV; chủ dự án có thể đổi chữ / hình ở lần duyệt mà không đổi hành vi.</li>
         <li>iPhone / iPad: hướng dẫn hiển thị trên mọi trình duyệt của iOS / iPadOS (từ iOS 16.4 các trình duyệt khác Safari cũng thêm được vào màn hình chính); không thể biết SAT đã được cài hay chưa khi đang ở trong trình duyệt nên nút luôn hiện ở đó.</li>
         <li>iPhone / iPad dùng kho cookie riêng cho ứng dụng đã cài → người dùng đăng nhập lại một lần sau khi cài (AC-4.2); phiên HV 30 ngày, GV 8 giờ của 001 áp dụng như cũ.</li>
-        <li>Thanh đầu của khung HV (tên màn hình + giỏ hàng "Cửa hàng") và chân thanh bên của khung GV (tên + email) hiện có chỗ cho một nút; prototype <code>screen-flow-design.html</code> chưa có "Cài ứng dụng" (đã tìm bằng <code>scripts/find-in-prototype.mjs</code>) — khi lệch, spec là chuẩn.</li>
+        <li>Thanh đầu của khung HV (tên màn hình; từ V26-105 không còn giỏ hàng "Cửa hàng" — 017 AC-17.1) và chân thanh bên của khung GV (tên + email) hiện có chỗ cho một nút; prototype <code>screen-flow-design.html</code> chưa có "Cài ứng dụng" (đã tìm bằng <code>scripts/find-in-prototype.mjs</code>) — khi lệch, spec là chuẩn.</li>
         <li>Phụ thuộc: 001 (phiên đăng nhập, A01 và chuyển về trang định mở, trang chủ theo vai trò), khung GV / HV (shell nền tảng), A05 (nút "Về Dashboard" / "Về trang lớp"), 006 (S08 khi mất mạng), 017 (kết quả chờ gửi lại, Cửa hàng), 020 / 024 (cập nhật thời gian thực), 019 / 021 / 022 / 024 (nút "Quay lại" của màn hình toàn cửa sổ).</li>
         <li>Không có thao tác của GV cho module này ngoài việc tự cài; không có cài đặt workspace nào.</li>
         <li>Bản ghi khởi động (NFR-8) là dữ liệu vận hành, không hiển thị cho GV, không thuộc tiến độ học hay xếp hạng.</li>
@@ -517,7 +519,8 @@ stateDiagram-v2
     <!-- 14 ────────────────────────────────────────────────────────── -->
     <section class="doc" id="open-questions">
       <h2>14. Open Questions <span class="vi">Câu hỏi mở</span></h2>
-      <p>Không còn câu hỏi mở — chủ dự án đã trả lời cả 4 câu hỏi ngày 2026-12-04 (xem §12 Session 2026-12-04 (clarify)).</p>
+      <p>Không có câu hỏi mở mới ở V26-105 (2026-12-09) — chỉ đổi câu chữ vị trí của AC-2.2 (Session 2026-12-09 (V26-105)).</p>
+      <p>Trước đó: không còn câu hỏi mở — chủ dự án đã trả lời cả 4 câu hỏi ngày 2026-12-04 (xem §12 Session 2026-12-04 (clarify)).</p>
     </section>
 
     <!-- 15 ────────────────────────────────────────────────────────── -->
@@ -541,6 +544,12 @@ stateDiagram-v2
         <li>Q: Có thêm nút "Quay lại" ở thanh đầu của khung không? → A: Có, chỉ khi chạy như ứng dụng đã cài, trên màn hình không phải mục chính của thanh tab / thanh bên và không có nút quay lại riêng; giao diện trong trình duyệt không đổi (<span class="chip ac">AC-8.4</span>, <span class="chip ac">AC-8.7</span>) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)</li>
         <li>Q: Khi ứng dụng đang mở mà có phiên bản mới thì sao? → A: Chỉ cập nhật ở lần mở / tải lại kế tiếp có mạng; "Đã có phiên bản mới của SAT." chỉ khi một phần cũ không tải được; không bao giờ làm gián đoạn bài thi hay lượt chơi (<span class="chip ac">AC-7.1</span>, <span class="chip ac">AC-7.2</span>, <span class="chip ac">AC-7.3</span>) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)</li>
         <li>Q: Có hiển thị "Cài ứng dụng" trên A01 trước khi đăng nhập không? → A: Không — nút chỉ trong khung GV / HV; A01 không có liên kết cài (<span class="chip ac">AC-2.5</span>) (source: stakeholder — chủ dự án canh, 2026-12-04, phương án A)</li>
+      </ul>
+      <h4>Session 2026-12-09 (V26-105)</h4>
+      <p><em>Theo quyết định V26-105 của chủ sản phẩm (canh, 2026-12-09 — bỏ biểu tượng giỏ hàng trên thanh đầu của HV, 017 AC-17.1). Phiên không hỏi lại (headless). Sửa (giữ mã) AC-2.2.</em></p>
+      <ul>
+        <li>Q: Nút "Cài ứng dụng" của HV đặt "bên trái giỏ hàng" — giờ ở đâu? → A: Ở đầu phải của thanh đầu của khung HV, là nút ngoài cùng bên phải, trên mọi màn hình HV có thanh đầu đó, ở mọi chiều rộng — đúng chỗ nút đang hiển thị khi giỏ hàng biến mất (<span class="chip ac">AC-2.2</span>) <em>(source: assumption — product-analyst, V26-105: giữ vị trí đã duyệt ở phương án A, chỉ bỏ tham chiếu tới giỏ hàng)</em></li>
+        <li>Q: Có đổi gì khác của 025? → A: Không <em>(source: assumption — product-analyst, V26-105)</em></li>
       </ul>
     </section>
 
