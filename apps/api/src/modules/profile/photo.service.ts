@@ -1,5 +1,5 @@
 import type { Readable } from 'node:stream';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
   ERROR_CODES,
@@ -20,6 +20,7 @@ import { AppError } from '../../errors.js';
 import { StudentDirectory } from '../accounts/student-directory.js';
 import { Classmates } from './classmates.js';
 import { imageSize, stripJpegMetadata } from './photo-bytes.js';
+import { PHOTO_VIEWERS, type PhotoViewers } from './photo-viewers.port.js';
 import { PROFILE_MODEL, type ProfileDoc } from './profile.model.js';
 import { photoOf } from './profile.service.js';
 
@@ -28,7 +29,8 @@ const DAY_MS = 24 * 3600 * 1000;
 /**
  * 011 REQ-5 … REQ-7, REQ-14: the HV's avatar and cover. Only the cropped image the browser produced is stored (AC-14.5);
  * a replaced or removed photo is deleted at once (AC-14.4); photos are served only to the owner, an HV with a common class
- * and the GV of the workspace (AC-14.2, AC-14.3).
+ * and the GV of the workspace (AC-14.2, AC-14.3) — and, since V26-106, an HV who currently sees the owner in the
+ * workspace's online city (020 REQ-16, `PHOTO_VIEWERS`).
  */
 @Injectable()
 export class PhotoService {
@@ -40,6 +42,7 @@ export class PhotoService {
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly classmates: Classmates,
     private readonly students: StudentDirectory,
+    @Optional() @Inject(PHOTO_VIEWERS) private readonly viewers?: PhotoViewers,
   ) {}
 
   private filter(workspaceId: string, userId: string) {
@@ -118,7 +121,7 @@ export class PhotoService {
     this.log.log({ action: 'profile.photo.remove', kind, by: 'HV', result: 'ok' });
   }
 
-  /** AC-14.2, AC-14.3: the photo file if `p` may see it; one 404 for everything else. */
+  /** AC-14.2, AC-14.3 (+ 020 V26-106): the photo file if `p` may see it; one 404 for everything else. */
   async open(
     p: AuthPrincipal,
     fileId: string,
@@ -130,7 +133,8 @@ export class PhotoService {
       .lean<Pick<ProfileDoc, 'userId'>>();
     if (!owner) throw notFound();
     const ownerId = String(owner.userId);
-    if (p.role === 'HV' && ownerId !== p.userId) {
+    const inCity = this.viewers?.sees(p.workspaceId, p.userId, ownerId) ?? false;
+    if (p.role === 'HV' && ownerId !== p.userId && !inCity) {
       const common = await this.classmates.common(p.workspaceId, p.userId, ownerId);
       if (!common.length) throw notFound();
     }

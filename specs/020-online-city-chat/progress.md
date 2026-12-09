@@ -279,3 +279,14 @@
   `sdd trace 020`: Gaps None.
 - Next: chủ dự án duyệt lại spec 020 (V26-104); TC-114 vẫn Bị chặn.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-094
+
+## Handoff 2026-12-09 — V26-106 "Hồ sơ" trong thành phố (code first)
+
+- Status: 020 không đổi trạng thái (chủ dự án: "code first, no spec approval needed"; spec V26-106 / REQ-16 do product-analyst viết song song). Không sửa spec.md / spec.html / decisions.md; không commit.
+- Done: chạm chibi hoặc tên nổi của HV khác **khi ở gần (≤ 3 m)** → popup **"Hồ sơ"** (ảnh bìa, ảnh đại diện, Họ tên, "Đang học: {lớp}" / "Chưa có lớp đang học", chip "Ở gần" / "Đang bận"; không gì riêng tư) với "Trò chuyện" (luật mời như cũ; đang trò chuyện với người đó → mở thẻ chat riêng), "Chặn" / "Bỏ chặn", "Đóng" / Esc / chạm ngoài; một popup mỗi lúc; người chơi rời thành phố → đóng + toast. Ở xa → thẻ người chơi AC-3.1 như cũ. Bàn phím: nút "Hồ sơ" trong danh sách người chơi (khi ở gần). Kiểu khung tối ≈ 70 % của 023 (bo 24 px, chữ trắng, vòng focus xanh, đục 97 % khi giảm trong suốt); điện thoại = bottom sheet, desktop = góc phải trên; nút ≥ 44 px.
+- API: `GET /api/city/players/:userId/profile` (HV) → `{ id, name, avatarUrl, coverUrl, classLine }` (`cityPlayerProfileSchema`, strict); 404 chung khi id sai, chính mình, người gọi hoặc người kia không có trong thành phố của workspace, khác workspace, GV. Log `city.profile.view` chỉ id. Ảnh 011: thêm cổng `PHOTO_VIEWERS` (CityHub) — HV xem được ảnh của HV khác khi cả hai đang ở thành phố.
+- Files: `packages/shared/src/city-api.ts` (+test), `apps/api/src/modules/city/{city-profile.ts,city-profile.test.ts,city-hub.ts,city.controller.ts,city.module.ts}`, `apps/api/src/modules/profile/{photo-viewers.port.ts,photo.service.ts,figures.module.ts}`, `apps/web/src/features/city/{CityProfile.tsx,CityDialogs.tsx,CityLayer.tsx,city-store.ts,city.css}`; test-cases.md TC-118 … TC-125 (AC-16.1 … AC-16.8, "Chưa chạy").
+- Evidence: typecheck sạch; lint "All matched files use Prettier code style!"; test "Test Files 116 passed (116) · Tests 2174 passed (2174)" (city-profile.test.ts 7 passed); build "✓ built in 2.25s"; replay script 020 đã lưu TC-013, 017, 040, 052, 053, 082, 084, 087 (cổng 4301) "8 passed (3.5m)"; tự kiểm MCP 1280 × 720 và 390 × 844 (ảnh bìa / đại diện tải được, nền rgba(…, 0.7), bo 24 px, Esc đóng + trả focus về tên nổi).
+- Open: (1) Yêu cầu gốc giả định chạm ở xa = đi tới; hiện AC-3.1 + TC-013 mở thẻ người chơi ở mọi khoảng cách — giữ nguyên, AC-16.2 nên viết "ở xa = thẻ AC-3.1 như cũ". (2) Bot `bot-n` (dev/test) có thẻ chỉ tên. (3) Popup đóng sau "Chặn", giữ mở sau "Bỏ chặn". (4) QA chưa chạy TC-118 … TC-125.
+- Next: spec V26-106 (REQ-16) duyệt → `/test-module 020 TC-118` … `TC-125`.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/api/src/modules/city/city-profile.test.ts

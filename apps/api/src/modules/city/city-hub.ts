@@ -31,6 +31,7 @@ import { AppError } from '../../errors.js';
 import { notFound } from '../../common/tenancy/not-found.js';
 import { CLOCK, type Clock } from '../../common/ports/index.js';
 import type { SessionEnded } from '../../common/auth/session.service.js';
+import type { PhotoViewers } from '../profile/photo-viewers.port.js';
 
 /** Heartbeat: devices beat every 3 s; 9 s without one removes the player (AC-1.5, AC-10.5). */
 const BEAT_TIMEOUT_MS = 9000;
@@ -118,7 +119,7 @@ export interface JoinInfo {
  * In memory of this API process.
  */
 @Injectable()
-export class CityHub implements OnModuleDestroy {
+export class CityHub implements OnModuleDestroy, PhotoViewers {
   private readonly log = new Logger('city');
   private readonly cities = new Map<string, City>();
   private readonly grid: WalkGrid = buildWalkGrid();
@@ -442,6 +443,20 @@ export class CityHub implements OnModuleDestroy {
 
   isIn(workspaceId: string, userId: string): boolean {
     return this.city(workspaceId).players.has(userId);
+  }
+
+  /**
+   * V26-106 (REQ-16, 011 `PHOTO_VIEWERS`): `viewerId` sees `ownerId` in the city right now — both are in the workspace's
+   * city — so the "Hồ sơ" card may show the owner's photos.
+   */
+  sees(workspaceId: string, viewerId: string, ownerId: string): boolean {
+    const players = this.cities.get(workspaceId)?.players;
+    return viewerId !== ownerId && !!players?.has(viewerId) && !!players.has(ownerId);
+  }
+
+  /** The Họ tên shown in the city (a dev bot's too), or null when not in the city. */
+  nameOf(workspaceId: string, userId: string): string | null {
+    return this.cities.get(workspaceId)?.players.get(userId)?.name ?? null;
   }
 
   /* ---------- movement (REQ-2) ---------- */

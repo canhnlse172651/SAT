@@ -1,4 +1,4 @@
-import { CITY_RULES, CITY_TEXT } from '@sat/shared';
+import { CITY_PROFILE_TEXT, CITY_RULES, CITY_TEXT } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import { Button, Dialog } from '../../components';
 import { useCityStore, type OtherPlayer } from './city-store';
@@ -12,6 +12,8 @@ export interface PlayerActions {
   onChat: (p: OtherPlayer) => void;
   onGo: (p: OtherPlayer) => void;
   onBlock: (id: string, name: string) => void;
+  /** V26-106 (AC-16.7): the "Hồ sơ" card — the keyboard way to what a tap on a near HV opens. */
+  onProfile: (p: OtherPlayer) => void;
 }
 
 function Actions({ p, a }: { p: OtherPlayer; a: PlayerActions }) {
@@ -27,6 +29,11 @@ function Actions({ p, a }: { p: OtherPlayer; a: PlayerActions }) {
           </Button>
         )
       )}
+      {near && (
+        <Button size="sm" variant="outline" onClick={() => a.onProfile(p)}>
+          {CITY_PROFILE_TEXT.open}
+        </Button>
+      )}
       {!near && (
         <Button size="sm" variant="outline" onClick={() => a.onGo(p)}>
           {CITY_TEXT.goTo}
@@ -39,7 +46,10 @@ function Actions({ p, a }: { p: OtherPlayer; a: PlayerActions }) {
   );
 }
 
-/** AC-3.1: the card of another HV (a tap on them or their name). */
+/**
+ * AC-3.1: the card of another HV (a tap on them or their name) — since V26-106 only while they are farther than 3 map
+ * metres; near, the tap opens their "Hồ sơ" (`PlayerProfile`, AC-16.1).
+ */
 export function PlayerCard({ actions }: { actions: PlayerActions }) {
   const id = useCityStore((s) => s.card);
   const player = useCityStore((s) => (s.card ? s.players[s.card] : undefined));

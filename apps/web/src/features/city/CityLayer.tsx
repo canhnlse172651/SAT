@@ -40,6 +40,7 @@ import {
   WaitingLine,
   type PlayerActions,
 } from './CityDialogs';
+import { PlayerProfile } from './CityProfile';
 import './city.css';
 
 /** What 019's map tells the layer (set by `CityLayer`, called by `VillageMap`). */
@@ -108,6 +109,8 @@ export function CityLayer({
   const announce = useCityStore((s) => s.announce);
   const setListOpen = useCityStore((s) => s.setListOpen);
   const setCard = useCityStore((s) => s.setCard);
+  const openProfile = useCityStore((s) => s.openProfile);
+  const closeProfile = useCityStore((s) => s.closeProfile);
   const invite = useCityStore((s) => s.invite);
   const block = useCityStore((s) => s.block);
   const conn = useRef<CityConnection | null>(null);
@@ -290,14 +293,30 @@ export function CityLayer({
     }
   }, []);
 
+  /**
+   * A tap on another HV (their chibi or floating name): within 3 map metres of one's own chibi right now (§7) it opens
+   * their "Hồ sơ" card (V26-106, AC-16.1); farther away the player card of AC-3.1 as before (AC-16.2).
+   */
+  const openPlayer = useCallback(
+    (id: string) => {
+      const p = useCityStore.getState().players[id];
+      const own = sceneRef.current?.ownPosition();
+      if (!p) return;
+      const at = where(p, clockNow());
+      if (own && Math.hypot(at.x - own.x, at.z - own.z) <= NEAR_UNITS) void openProfile(id);
+      else setCard(id);
+    },
+    [openProfile, setCard],
+  );
+
   useImperativeHandle(
     ref,
     () => ({
       walk: (to) => conn.current?.walk(to),
       others: onOthers,
-      otherTap: (id) => setCard(id),
+      otherTap: openPlayer,
     }),
-    [onOthers, setCard],
+    [onOthers, openPlayer],
   );
 
   /* ---------- "near" (§7: ≤ 3 map metres), checked 4 × a second ---------- */
@@ -338,17 +357,20 @@ export function CityLayer({
     near: (id) => near.includes(id),
     onChat: (p) => {
       setCard(null);
+      closeProfile();
       setListOpen(false);
       void invite(p.id, p.name);
     },
     onGo: (p) => {
       setCard(null);
+      closeProfile();
       setListOpen(false);
       // the latest walk of that HV (the rendered list does not follow every walk)
       const at = where(useCityStore.getState().players[p.id] ?? p, clockNow());
       sceneRef.current?.walkToWorld(at.x, at.z);
     },
     onBlock: (id, name) => setConfirmBlock({ id, name }),
+    onProfile: (p) => void openProfile(p.id),
   };
   const order = (list: OtherPlayer[]) =>
     [...list].sort((a, b) => {
@@ -400,6 +422,8 @@ export function CityLayer({
           },
           bubbles: Object.keys(s.bubbles),
           blocks: s.blocks.map((b) => b.userId),
+          // V26-106: the open "Hồ sơ" card
+          profile: s.profile ? { id: s.profile.id, status: s.profile.status } : null,
         }),
       );
     }, 200);
@@ -458,7 +482,7 @@ export function CityLayer({
                 type="button"
                 className="city-tag__name"
                 title={p.name}
-                onClick={() => setCard(p.id)}
+                onClick={() => openPlayer(p.id)}
               >
                 {short(p.name)}
                 {p.busy && <span className="city-tag__busy">{CITY_TEXT.busy}</span>}
@@ -513,6 +537,7 @@ export function CityLayer({
       <WaitingLine />
       <RulesNotice />
       <PlayerCard actions={actions} />
+      <PlayerProfile actions={actions} />
       <PlayersSheet actions={actions} order={order} />
       <BlockedSheet />
       <InviteDialog />

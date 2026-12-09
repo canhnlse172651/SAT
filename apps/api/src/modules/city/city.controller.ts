@@ -11,6 +11,7 @@ import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Roles } from '../../common/auth/decorators.js';
 import { parse } from '../../common/validation/parse.js';
 import { CityHub } from './city-hub.js';
+import { CityProfiles } from './city-profile.js';
 import { CityService } from './city.service.js';
 
 /**
@@ -34,6 +35,7 @@ export class CityController {
   constructor(
     private readonly city: CityService,
     private readonly hub: CityHub,
+    private readonly profiles: CityProfiles,
   ) {}
 
   /** Joins the workspace's city and streams its events (REQ-1, REQ-2, REQ-9). */
@@ -62,6 +64,12 @@ export class CityController {
   move(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
     const b = parse(cityMoveBodySchema, body);
     this.hub.move(p.workspaceId, p.userId, b.cid, 'to' in b ? b.to : null);
+  }
+
+  /** V26-106 (REQ-16): the "Hồ sơ" card of another HV in the caller's city; anyone else = 404 (AC-16.8). */
+  @Get('players/:userId/profile')
+  profile(@CurrentUser() p: AuthPrincipal, @Param('userId') userId: string) {
+    return this.profiles.view(p, userId);
   }
 
   /** Rules acknowledgement and blocks (REQ-8). */

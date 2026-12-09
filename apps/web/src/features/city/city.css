@@ -973,3 +973,145 @@ body:has(.city-layer) .overlay:has(> .overlay__panel.city-invite) > .overlay__pa
     --city-sheen: transparent;
   }
 }
+
+/* ---------- V26-106 (REQ-16, AC-16.7): the "Hồ sơ" card of another HV met in the city ----------
+   The player card's dark frame (`city-card` above — 023's "Nhiệm vụ hằng ngày" look: ≈ 70 % pre-tinted, 24 px corners,
+   white text, thin light separators, green focus ring, no backdrop blur; opaque with reduced transparency / more contrast)
+   laid out like 011's wall header: the cover across the top with the label "Hồ sơ", the avatar on its lower edge, the Họ
+   tên beside it, "Đang học: …", the actions. Wider than a phone it stands near the right like 023's panel; phones get a
+   full-width sheet at the bottom. The kit's transparent scrim keeps taps outside off the map (AC-12.4) and closes it. */
+.overlay:has(> .overlay__panel.city-profile) {
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 72px 68px 16px 16px;
+}
+.overlay--dialog .overlay__panel.city-profile {
+  width: clamp(340px, 34vw, 400px);
+  max-width: 100%;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.overlay--dialog .overlay__panel.city-profile::-webkit-scrollbar {
+  display: none;
+}
+/* the body's parts take their own places among the header and footer (cover first, then the name) */
+.overlay__panel.city-profile > .overlay__body {
+  display: contents;
+}
+.city-profile__cover {
+  order: -2;
+  position: relative;
+  flex: none;
+  aspect-ratio: 3 / 1;
+  background: var(--surface-2);
+}
+.city-profile__cover-img,
+.city-profile__cover-default {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 011's default cover (AC-7.3) */
+.city-profile__cover-default {
+  background:
+    radial-gradient(120% 140% at 85% 0%, var(--brand-soft) 0%, transparent 55%),
+    radial-gradient(90% 120% at 10% 100%, var(--me-wash) 0%, transparent 60%),
+    linear-gradient(135deg, var(--surface-2) 0%, var(--bg) 100%);
+}
+/* solid dark pills over any photo: the label and the round "Đóng" stay readable (≥ 4.5:1 / 3:1) */
+.city-profile__label {
+  position: absolute;
+  top: var(--sp-3);
+  left: var(--sp-3);
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--chat-panel-solid);
+  color: var(--chat-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.city-profile__avatar {
+  position: absolute;
+  left: var(--sp-4);
+  bottom: -40px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--chat-panel-solid);
+  box-shadow: var(--shadow-raise);
+  line-height: 0;
+}
+.city-profile__avatar .avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 26px;
+}
+.overlay__panel.city-profile .overlay__head {
+  order: -1;
+  min-height: 52px;
+  padding: var(--sp-2) var(--sp-4) 0 112px;
+  border-bottom: 0;
+}
+.overlay__panel.city-profile .overlay__title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.overlay__panel.city-profile .overlay__head > button {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  background: var(--chat-panel-solid);
+}
+.overlay__panel.city-profile .overlay__head > button:hover:not(:disabled) {
+  background: var(--chat-tab-on);
+}
+.city-profile__info {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-4) var(--sp-1);
+}
+.city-profile__line {
+  margin: 0;
+  color: var(--chat-ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.city-profile__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.overlay__panel.city-profile .overlay__foot {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+.overlay__panel.city-profile .overlay__foot .btn,
+.city-profile__line .btn {
+  min-height: 44px; /* "Thử lại" too (AC-16.7, AC-16.9) */
+}
+/* phones: a full-width sheet on the bottom edge */
+@media (max-width: 430px) {
+  .overlay:has(> .overlay__panel.city-profile) {
+    align-items: flex-end;
+    justify-content: stretch;
+    padding: 0;
+  }
+  .overlay--dialog .overlay__panel.city-profile {
+    width: 100%;
+    max-height: 85dvh;
+    border-bottom: 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { CITY_MESSAGE_MAX, WALK_EDGE, visibleLength } from './city.js';
+import { PROFILE_MESSAGES } from './profile.js';
 
 /** A message as received: trimmed, 1 – 200 visible characters (AC-5.1, AC-5.2). */
 export const cityTextSchema = z
@@ -47,3 +48,34 @@ export const cityInviteBodySchema = z.strictObject({ cid, to: cityPlayerId });
 export const cityBlockBodySchema = z.strictObject({
   userId: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id'),
 });
+
+/* ---------- V26-106 (REQ-16): the "Hồ sơ" card of another HV met in the city ---------- */
+
+/**
+ * GET /api/city/players/:userId/profile — what the card shows and nothing more (AC-16.3, AC-16.4): Họ tên, the access-checked
+ * addresses of the avatar and cover (null = 011's default photo) and 011's class line (`classLine`, AC-15.3) of the classes
+ * the player is learning now. Strict: an e-mail, a phone, scores, progress, xu or missions never pass.
+ */
+export const cityPlayerProfileSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  avatarUrl: z.string().nullable(),
+  coverUrl: z.string().nullable(),
+  classLine: z.string(),
+});
+export type CityPlayerProfile = z.infer<typeof cityPlayerProfileSchema>;
+
+/** The card's class line: "Đang học: {line}", or 011's "Chưa có lớp đang học" as it is. */
+export const cityProfileClasses = (line: string): string =>
+  line === PROFILE_MESSAGES.noActiveClass ? line : `Đang học: ${line}`;
+
+export const CITY_PROFILE_TEXT = {
+  /** The card's label (the dialog itself is named by the player's Họ tên). */
+  title: 'Hồ sơ',
+  /** The button of "Người chơi online" and of the player card that opens it (keyboard way, AC-16.7). */
+  open: 'Hồ sơ',
+  avatar: (name: string): string => `Ảnh đại diện của ${name}`,
+  cover: (name: string): string => `Ảnh bìa của ${name}`,
+  loading: 'Đang tải hồ sơ…',
+  failed: 'Không tải được hồ sơ.',
+} as const;
