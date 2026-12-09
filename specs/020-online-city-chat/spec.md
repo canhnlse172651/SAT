@@ -2,12 +2,12 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: clarified
+status: implementing
 branch: feat/020-online-city-chat
 created: 2026-11-05
-updated: 2026-12-08
-approved_by:
-approved_at:
+updated: 2026-12-09
+approved_by: canh
+approved_at: 2026-12-09
 reopened_reason: V26-104: AC-12.5 viền tối mảnh như nút bản đồ 019 (QA TC-094)
 ---
 

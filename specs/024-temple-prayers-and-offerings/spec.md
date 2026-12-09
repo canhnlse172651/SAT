@@ -2,12 +2,12 @@
 id: 024
 slug: temple-prayers-and-offerings
 title: Temple prayers and offerings
-status: clarified
+status: implementing
 branch: feat/024-temple-prayers-and-offerings
 created: 2026-11-30
-updated: 2026-12-08
-approved_by:
-approved_at:
+updated: 2026-12-09
+approved_by: canh
+approved_at: 2026-12-09
 reopened_reason: V26-103: AC-4.3/4.4/4.5/4.8 viết lại thành AC phủ định (trace gaps)
 ---
 
