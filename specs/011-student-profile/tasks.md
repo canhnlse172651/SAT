@@ -92,6 +92,8 @@ T022 (ci + replays + hand-over) stays open and now runs after T028.
 - [x] T026 REQ-17 REQ-19 Save V26-33: refuse a figure wearing an item of the other gender (400 `{ group, reason: 'genderMismatch' }`), store garment colours as constants, never refuse them (AC-17.1, AC-17.4, AC-19.3, AC-19.4) — files: `apps/api/src/modules/profile/figure.service.ts`
 - [x] T027 REQ-16 Wardrobe V26-33: "Cơ bản" with Nhân vật gốc, Màu da, Tóc, Màu tóc only; "Trang bị của tôi" as square tiles filtered by base with star badge, check border, name tooltip on focus / hover, accessible names, AC-16.28 line + "Đến Cửa hàng", default figure → every tile disabled; Nam ↔ Nữ through `fitToBase` with the AC-16.26 line; dirty compared with the saved figure as displayed (AC-16.4, AC-16.7, AC-16.11, AC-16.22, AC-16.24, AC-16.25, AC-16.26, AC-16.27, AC-16.28, AC-16.29, NFR-9, NFR-10) — files: `apps/web/src/features/profile/BasicChoices.tsx`, `apps/web/src/features/profile/OwnedItemsGrid.tsx`, `apps/web/src/features/profile/figure-store.ts`, `apps/web/src/features/profile/WardrobeDialog.tsx`, `apps/web/src/features/profile/profile.css`
 - [x] T028 [docs] DESIGN.md S10 (skin + hair palettes only, tile wardrobe) and the V26-33 Handoff in progress.md — files: `docs/design/DESIGN.md`, `specs/011-student-profile/progress.md`
+- [x] T029 REQ-16 V26-105: every "Đến Cửa hàng" of the box (button row, AC-16.15, AC-16.28) asks about unsaved changes (AC-17.6), then opens S26 with the walk to the "Cửa hàng" door (019 REQ-17) instead of S24 (AC-16.18) — files: `apps/web/src/features/profile/FigureSection.tsx`
+- [ ] T030 [test] Update specs/011-student-profile/test-cases.md for V26-105 (AC-16.18) — files: `specs/011-student-profile/test-cases.md`
 
 ## Dependencies (rework, T007 – T022)
 

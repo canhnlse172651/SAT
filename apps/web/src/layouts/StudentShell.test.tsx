@@ -74,20 +74,20 @@ describe('useShellFocus (V26-4, 006 AC-9.6, AC-9.12)', () => {
   });
 });
 
-describe('017 V26-33: cart icon "Cửa hàng" in the HV header', () => {
+describe('017 V26-105: no cart icon "Cửa hàng" in the HV header', () => {
   const open = (route: string, el = page) =>
     renderRoutes([{ element: <StudentShell />, children: [{ path: '*', element: el }] }], {
       route,
       session: { role: 'HV' },
     });
 
-  it('[017:AC-17.1] shows a link "Cửa hàng" to S24 at the right end of the header of S01 and S13', async () => {
+  it('[017:AC-17.1] shows no cart icon or "Cửa hàng" control in the header of S01 and S13', async () => {
     for (const route of ['/hv', '/tu-hoc']) {
       open(route);
       const header = await screen.findByRole('banner');
-      const cart = within(header).getByRole('link', { name: 'Cửa hàng' });
-      expect(cart).toHaveAttribute('href', STORE_PATH);
-      expect(header.lastElementChild).toBe(cart);
+      expect(within(header).queryByRole('link', { name: 'Cửa hàng' })).toBeNull();
+      expect(within(header).queryByRole('button', { name: 'Cửa hàng' })).toBeNull();
+      expect(header.querySelector(`a[href="${STORE_PATH}"]`)).toBeNull();
       // the page's header content and the screen name stay in the bar
       expect(within(header).getByText('Kiểm tra Bài 1')).toBeInTheDocument();
       cleanup();
@@ -267,14 +267,14 @@ describe('025 REQ-2: "Cài ứng dụng" button', () => {
       },
     );
 
-  it('HV: sits in the header right before the cart when the browser offers installing (AC-2.2)', async () => {
+  it('HV: is the rightmost button of the header when the browser offers installing (AC-2.2, V26-105)', async () => {
     offerInstall();
     hv();
     const header = await screen.findByRole('banner');
     const install = within(header).getByRole('button', { name: 'Cài ứng dụng' });
     expect(install).toHaveAttribute('title', 'Cài ứng dụng');
-    const cart = within(header).getByRole('link', { name: 'Cửa hàng' });
-    expect(install.compareDocumentPosition(cart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(header).queryByRole('link', { name: 'Cửa hàng' })).toBeNull();
+    expect(header.lastElementChild).toBe(install);
   });
 
   it('GV: sits at the foot of the sidebar, right above the GV name, with its label (AC-2.1)', async () => {

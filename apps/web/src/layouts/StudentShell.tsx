@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet } from 'react-router';
 import { prefetchGiaiTri } from '../app/screen-pages';
 import { Avatar, Icon, type IconName } from '../components';
 import { useNoticeStore } from '../features/profile/notice-store';
@@ -9,8 +9,6 @@ import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import { ShellFocus } from './shell-focus';
 import { ShellHeaderSlot } from './shell-header-slot';
-import { rememberStoreOpener } from '../features/store/store-opener';
-import { STORE_PATH } from '../features/store/store-path';
 import './layouts.css';
 
 const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[] = [
@@ -100,21 +98,8 @@ export function StudentShell() {
             {screen?.id === 'A05' ? 'Không tìm thấy' : (screen?.name ?? '')}
           </h1>
           <div className="hv-head__extra" ref={setSlot} />
-          {/* 025 AC-2.2: left of the cart */}
+          {/* 025 AC-2.2: the rightmost button — 017 AC-17.1 (V26-105): no cart icon, the Store opens from the S26 map */}
           <InstallButton variant="head" />
-          {/* 017 AC-17.1, AC-17.5: the Store from every HV screen with this header (not A05, not in focus mode) */}
-          {screen?.id !== 'A05' && (
-            <Link
-              to={STORE_PATH}
-              className="hv-head__cart"
-              aria-label="Cửa hàng"
-              title="Cửa hàng"
-              data-store-opener="cart"
-              onClick={() => rememberStoreOpener('cart')}
-            >
-              <Icon name="cart" size={24} />
-            </Link>
-          )}
         </header>
       )}
       {!focus && (

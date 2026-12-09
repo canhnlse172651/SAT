@@ -2,12 +2,12 @@
 id: 017
 slug: chibi-runner-game-coins-store
 title: Chibi Runner Game Coins Store
-status: clarified
+status: implementing
 branch: feat/017-chibi-runner-game-coins-store
 created: 2026-11-01
 updated: 2026-12-09
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-12-09
 reopened_reason: V26-105: bỏ biểu tượng giỏ hàng trên thanh đầu trang HV; Đến Cửa hàng của 011 mở S26 và đi tới cửa Cửa hàng
 ---
 

@@ -2,12 +2,12 @@
 id: 025
 slug: pwa-install
 title: Installable web app (PWA)
-status: clarified
+status: implementing
 branch: feat/025-pwa-install
 created: 2026-12-04
 updated: 2026-12-09
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-12-09
 reopened_reason: V26-105: AC-2.2 nút Cài ứng dụng ở đầu phải thanh đầu HV (không còn giỏ hàng)
 ---
 

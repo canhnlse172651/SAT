@@ -2,12 +2,12 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ thành phố 3D và sảnh chờ
-status: clarified
+status: implementing
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
 updated: 2026-12-09
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-12-09
 reopened_reason: V26-105: REQ-17 mới — mở S26 từ Đến Cửa hàng của 011 và tự đi tới cửa Cửa hàng; AC-16.1 viền tối (theo V26-104)
 ---
 

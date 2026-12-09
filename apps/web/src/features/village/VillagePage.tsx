@@ -31,6 +31,7 @@ import { openStore } from '../store/store-opener';
 import type { VillageHandle } from './city-scene';
 import { LoadingOverlay } from './LoadingOverlay';
 import { Scene3DError, type Scene3DFailure } from './Scene3DError';
+import { doneStoreWalk, wantsStoreWalk } from './store-walk';
 import { VILLAGE_TEXT, focusSoon, lobbyPath, type ItemId, type VillageItem } from './village-items';
 import { useVillageStore } from './village-store';
 import { VillageMap } from './VillageMap';
@@ -49,13 +50,14 @@ const FIGURE_NOTE_MS = 4000;
  * title on the left, the balance and "Lịch sử xu" on the right (REQ-6), the 3D village map — or, when 3D cannot run, the
  * error screen with "Về trang chủ" (V26-96).
  * Choosing a game shows the loading screen, then its lobby S27 (REQ-7); "Cửa hàng" opens S24 at once (AC-7.4); a
- * "Sắp ra mắt" building only says so (AC-7.5).
+ * "Sắp ra mắt" building only says so (AC-7.5). Opened by 011 "Đến Cửa hàng", the chibi walks to the "Cửa hàng" door
+ * like the "Chỉ đường" row once the map shows and 020 / 023's boxes are closed (REQ-17, REQ-18, V26-105).
  */
 export function VillagePage() {
   useDocumentTitle(VILLAGE_TEXT.title);
   useShellFocus(true);
   const navigate = useNavigate();
-  const { key } = useLocation();
+  const { key, state: entryState } = useLocation();
   const status = useGameStore((s) => s.status);
   const home = useGameStore((s) => s.home);
   const load = useGameStore((s) => s.load);
@@ -89,6 +91,10 @@ export function VillagePage() {
   const [soon, setSoon] = useState<{ id: ItemId; x: number; y: number; at: number } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const bar = useRef<HTMLElement>(null);
+  // 019 REQ-17 (V26-105): this entry was opened by 011 "Đến Cửa hàng" — read once; never on reload / other ways (AC-18.4)
+  const [storeWalk] = useState(() => wantsStoreWalk(entryState));
+  const storeWalkDone = useRef(false);
+  const [boxesPending, setBoxesPending] = useState(true);
   const [barBottom, setBarBottom] = useState(64);
   const [mapTop, setMapTop] = useState(60);
   useLayoutEffect(() => {
@@ -132,6 +138,23 @@ export function VillagePage() {
     const timer = window.setTimeout(() => setFigureNoteDone(true), FIGURE_NOTE_MS);
     return () => window.clearTimeout(timer);
   }, [figureNoteShown]);
+
+  // AC-17.2, AC-17.3: walk to the "Cửa hàng" door once the map shows and no rules / daily box is (or is about to be) open;
+  // reduced motion places the chibi there at once and nothing opens on arrival (AC-17.4, AC-17.5 — as "Chỉ đường")
+  useEffect(() => {
+    if (!storeWalk || storeWalkDone.current || !mapReady || !scene || boxesPending) return;
+    storeWalkDone.current = true;
+    doneStoreWalk();
+    scene.guideTo('store');
+  }, [storeWalk, mapReady, scene, boxesPending]);
+  // AC-18.1: the HV's own target before the walk starts replaces it for good
+  const onOwnWalk = (to: Parameters<NonNullable<CityBridge['walk']>>[0]) => {
+    if (storeWalk && !storeWalkDone.current) {
+      storeWalkDone.current = true;
+      doneStoreWalk();
+    }
+    cityBridge.current?.walk?.(to);
+  };
 
   // AC-6.3: a fresh balance and "Đang chơi dở" each time S26 shows
   useEffect(() => {
@@ -263,7 +286,7 @@ export function VillagePage() {
           onFail={setFailure}
           onScene={(s) => s !== 'loading' && setMapReady(true)}
           onHandle={setScene}
-          onWalk={(to) => cityBridge.current?.walk?.(to)}
+          onWalk={onOwnWalk}
           onOthers={(view) => cityBridge.current?.others?.(view)}
           onOtherTap={(id) => cityBridge.current?.otherTap?.(id)}
           onGuideOpen={() => useMissionsStore.getState().setOpen(false)}
@@ -313,6 +336,7 @@ export function VillagePage() {
           scene={scene}
           historyOpen={history}
           active={loading === null && !pageLoading}
+          onBoxes={setBoxesPending}
         />
       )}
       {figureNote && has3d && (

@@ -97,10 +97,6 @@
   border-radius: var(--r-md);
 }
 
-.pwa-install--head + .hv-head__cart {
-  margin-left: 0;
-}
-
 .pwa-install--head:hover {
   background: rgba(255, 255, 255, 0.1);
 }

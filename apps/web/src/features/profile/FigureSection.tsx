@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useBlocker, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Skeleton } from '../../components';
 import { figureMark, useFigureDirty, useFigureStore } from './figure-store';
-import { openStore } from '../store/store-opener';
+import { openVillageToStore } from '../village/store-walk';
 import { FigurePreview } from './FigurePreview';
 import { WardrobeDialog } from './WardrobeDialog';
 
@@ -14,7 +14,8 @@ const hasHop = (search: string) => new URLSearchParams(search).get(HOP_KEY) === 
  * "Nhân vật của tôi" on S10 (011 REQ-16 … REQ-18): the saved figure, animated and display-only (AC-16.1), and the button
  * that opens the modal. The modal lives in the URL (`?hop=nhan-vat`, AC-16.19): opened by the button it is closed with
  * Back; opened from a link (017 "Mặc ngay") it shows once the figure has loaded. Unsaved changes are asked about before
- * the modal closes or S10 is left (AC-17.6).
+ * the modal closes or S10 is left (AC-17.6). "Đến Cửa hàng" (AC-16.18, V26-105) opens the S26 map, where the chibi walks to the
+ * "Cửa hàng" door (019 REQ-17) — Back on S26 comes here again with the modal open (its `?hop=nhan-vat` entry, 019 AC-18.3).
  */
 export function FigureSection() {
   const status = useFigureStore((s) => s.status);
@@ -91,7 +92,7 @@ export function FigureSection() {
       </Button>
 
       {open && (
-        <WardrobeDialog open onClose={closeModal} onStore={() => openStore(navigate, 'wardrobe')} />
+        <WardrobeDialog open onClose={closeModal} onStore={() => openVillageToStore(navigate)} />
       )}
 
       <ConfirmDialog

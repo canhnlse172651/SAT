@@ -30,12 +30,15 @@ export function MissionsLayer({
   scene,
   historyOpen,
   active,
+  onBoxes,
 }: {
   /** The 3D scene once mounted (null until then). */
   scene: VillageHandle | null;
   historyOpen: boolean;
   /** False while a game's loading screen is up. */
   active: boolean;
+  /** 019 AC-17.3 (V26-105): whether 020's "Quy tắc trò chuyện" or the daily box is open or may still open. */
+  onBoxes?: (pending: boolean) => void;
 }) {
   const today = useMissionsStore((s) => s.today);
   const status = useMissionsStore((s) => s.status);
@@ -80,6 +83,16 @@ export function MissionsLayer({
     !open;
   if (wantBox && !blocked) setBox('shown');
   if (box === 'wait' && today && (today.boxSeen || today.panelSeen)) setBox('done');
+
+  // 019 AC-17.3: the walk to the Store waits for the rules box and for the daily box (shown, or due once it may show);
+  // a failed missions load never shows the box, so it never holds the walk
+  const rulesPending = rules === 'needed' || (rules === 'unknown' && !rulesWaited);
+  const boxPending =
+    box === 'shown' || (box === 'wait' && status !== 'error' && (today === null || wantBox));
+  const boxesPending = rulesPending || boxPending;
+  useEffect(() => {
+    onBoxes?.(boxesPending);
+  }, [boxesPending, onBoxes]);
 
   const closeBox = (view: boolean) => {
     setBox('done');

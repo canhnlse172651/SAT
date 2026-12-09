@@ -2,12 +2,12 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: clarified
+status: implementing
 branch: feat/011-student-profile
 created: 2026-10-20
 updated: 2026-12-09
-approved_by:
-approved_at:
+approved_by: canh
+approved_at: 2026-12-09
 reopened_reason: V26-105: Đến Cửa hàng mở bản đồ S26 và đưa nhân vật tới cửa Cửa hàng thay vì mở S24
 ---
 
