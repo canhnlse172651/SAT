@@ -86,3 +86,9 @@
   T15 photo part waits for 009; release gates unchanged (008 approved, 008 / 006 replays green, 012 + 016 built, 017 verified).
 - Verify with: `node .sdd/scripts/sdd.mjs run test -- packages/shared` (1366 / 1367, the 1 = pre-existing `api/session.test.ts`).
 - Next: T022, then `/test-module 011` in a new session (QA agent, Playwright MCP).
+
+## Handoff 2026-12-09 — V26-105 (T029, T030)
+
+- Status: `implementing` (spec re-approved 2026-12-09; T022 still open).
+- Done: every "Đến Cửa hàng" of "Nhân vật của tôi" opens S26 with the walk to the "Cửa hàng" door (`openVillageToStore`, after the AC-17.6 question); test-cases TC-062, TC-083 rewritten, TC-089 added.
+- QA: [runs/2026-12-09-0658-v105](testing/runs/2026-12-09-0658-v105/report.md) 3/3 Pass — the first saved 011 scripts; the rest of 011 still needs `/test-module 011`.

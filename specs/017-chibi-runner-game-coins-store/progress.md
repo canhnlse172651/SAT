@@ -192,3 +192,10 @@
 - Quan sát (không phải lỗi theo AC): câu nghe đầu tiên của lượt không được tải trước (`RunPage.tsx` chỉ tải trước câu nghe *kế tiếp*),
   nên trên thiết bị chậm có thể rơi vào AC-5.6 (đổi thành câu nghĩa) — để chủ module xem.
 - Next: `/module 017` — TC-219 (hiệu năng); dọn script lỗi thời.
+
+## Handoff 2026-12-09 — V26-105 (T074, T075)
+
+- Status: `implementing` (spec re-approved 2026-12-09; T051 still blocked).
+- Done: no cart icon in the HV header (`StudentShell`, test-first), S24 opener comments; test-cases TC-077, TC-166 – TC-170, TC-185, TC-191, TC-192, TC-207, TC-218 rewritten.
+- QA: [runs/2026-12-09-0656-v105](testing/runs/2026-12-09-0656-v105/report.md) 11/11 + 7 regressions Pass. Summary 196 Pass / 1 Fail (TC-219 perf) / 4 blocked.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 017

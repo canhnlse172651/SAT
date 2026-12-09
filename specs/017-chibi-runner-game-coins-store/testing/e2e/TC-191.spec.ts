@@ -4,6 +4,7 @@ import { api, closeOpened, newHv, newPage, S24, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
+// V26-105: không còn nút giỏ hàng — S24 mở bằng đường dẫn trực tiếp; vùng chạm của giỏ hàng không còn được đo.
 test('[017:NFR-13] TC-191 S24 ở 360 – 1920 px: không cuộn ngang, vùng chạm ≥ 44 px, giá ≥ 14 px và tương phản ≥ 4,5:1, không chồng lấn', async ({ browser }) => {
   test.setTimeout(400_000);
   const h = await newHv(browser);
@@ -14,10 +15,6 @@ test('[017:NFR-13] TC-191 S24 ở 360 – 1920 px: không cuộn ngang, vùng ch
   for (const width of [360, 390, 430, 1024, 1920]) {
     const { ctx, page } = await newPage(browser, { viewport: { width, height: width < 1000 ? 800 : 1000 } });
     await ctx.addCookies(cookies);
-    await page.goto('/hv/xep-hang');
-    const cart = page.getByRole('link', { name: 'Cửa hàng' });
-    const cb = (await cart.boundingBox())!;
-    if (cb.width < 44 || cb.height < 44) fails.push(`${width} giỏ hàng ${cb.width}×${cb.height}`);
     await page.goto(S24);
     await expect(page.locator('[data-booth]')).toHaveAttribute('data-booth', 'ready', { timeout: 30_000 });
     const back = (await page.getByRole('button', { name: 'Quay lại' }).or(page.getByRole('link', { name: 'Quay lại' })).first().boundingBox())!;

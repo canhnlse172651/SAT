@@ -277,6 +277,17 @@ export async function clickBuilding(page: Page, id: string) {
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
 }
 
+/** A mouse click on a building's body: halfway between the anchor under its floating name and its door on screen (019 helpers). */
+export async function tapBody(page: Page, id: string) {
+  const b = (await label(page, id).boundingBox())!;
+  const v = await village(page);
+  const raised = Number(v.labels?.[id] ?? 0);
+  const d = v.doors[id] as number[];
+  const ax = b.x + b.width / 2;
+  const ay = b.y + b.height + raised;
+  await page.mouse.click(ax + (d[2]! - ax) * 0.5, ay + (d[3]! - ay) * 0.5);
+}
+
 /* ---------- 3D run driven on the page clock (plan §11) ---------- */
 
 export interface BotOptions {
@@ -665,6 +676,86 @@ export async function headerLayout(page: Page) {
     };
   });
 }
+/**
+ * V26-105 (AC-17.1): the HV header `header.hv-head` — every visible control (accessible name, tooltip, icons, href), anything
+ * in it that names, draws or links to the Store (name / tooltip "Cửa hàng", cart icon, class "cart", `data-store-opener`,
+ * href `/tu-hoc/cua-hang`), Store links elsewhere in the HV shell, the screen name and controls outside the window.
+ * `null` when the screen shows no HV header.
+ */
+export async function headerStore(page: Page) {
+  return page.evaluate(() => {
+    const head = [...document.querySelectorAll<HTMLElement>('header.hv-head')].find((h) => h.getBoundingClientRect().height > 0);
+    if (!head) return null;
+    const vis = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
+    };
+    const nameOf = (e: HTMLElement) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim();
+    const controls = [...head.querySelectorAll<HTMLElement>('a, button, [role="button"], [role="link"]')].filter(vis).map((e) => ({
+      tag: e.tagName,
+      name: nameOf(e),
+      title: e.getAttribute('title'),
+      href: e.getAttribute('href'),
+      icons: [...e.querySelectorAll('svg[data-icon]')].map((s) => s.getAttribute('data-icon')),
+      outside: e.getBoundingClientRect().right > window.innerWidth + 0.5 || e.getBoundingClientRect().left < -0.5,
+    }));
+    const store: string[] = [];
+    for (const c of controls)
+      if (/Cửa hàng/i.test(c.name) || /Cửa hàng/i.test(c.title ?? '') || /\/tu-hoc\/cua-hang/.test(c.href ?? '') || c.icons.includes('cart'))
+        store.push(`${c.tag} "${c.name}" title=${c.title} href=${c.href} icons=[${c.icons.join(',')}]`);
+    for (const e of head.querySelectorAll('svg[data-icon="cart"], [class*="cart"], [data-store-opener], a[href*="/tu-hoc/cua-hang"]'))
+      store.push(`${e.tagName} class=${e.getAttribute('class')} icon=${e.getAttribute('data-icon')} href=${e.getAttribute('href')}`);
+    if (/Cửa hàng/i.test(head.innerText)) store.push(`chữ "Cửa hàng" trên thanh: ${head.innerText.replace(/\s+/g, ' ').trim()}`);
+    const shellLinks = [...document.querySelectorAll<HTMLElement>('a[href*="/tu-hoc/cua-hang"]')].filter(vis).map((e) => `${nameOf(e)} ${e.getAttribute('href')}`);
+    const title = head.querySelector<HTMLElement>('h1');
+    const tr = title?.getBoundingClientRect();
+    return {
+      controls,
+      store: [...new Set(store)],
+      shellLinks,
+      title: { text: title?.textContent?.trim() ?? '', visible: !!tr && tr.width > 0 && tr.height > 0 && tr.left >= -0.5 && tr.right <= window.innerWidth + 0.5 },
+      outside: controls.filter((c) => c.outside).map((c) => c.name),
+      overflow: document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth,
+    };
+  });
+}
+/** V26-105: opens S24 the way an HV does now — S26, a mouse click on the "Cửa hàng" building (the chibi walks, then it opens). */
+export async function storeFromMap(page: Page) {
+  await openMap(page);
+  await clickBuilding(page, 'store');
+  await expect(page).toHaveURL(/\/tu-hoc\/cua-hang$/, { timeout: 60_000 });
+}
+/** 011 "Nhân vật của tôi" → "Đến Cửa hàng": the address every 100 ms until the chibi stands at the Store's door (V26-105). */
+export async function walkToStoreFromWardrobe(page: Page) {
+  await quietMap(page);
+  await page.goto('/hv/ho-so');
+  await page.getByRole('button', { name: 'Nhân vật của tôi' }).click();
+  const urls: string[] = [];
+  const timer = setInterval(() => urls.push(new URL(page.url()).pathname), 100);
+  try {
+    await page.getByRole('dialog', { name: 'Nhân vật của tôi' }).getByRole('button', { name: 'Đến Cửa hàng' }).click();
+    await expect(page).toHaveURL(new RegExp(`${MAP}$`), { timeout: 20_000 });
+    let walked = false;
+    let last: any = null;
+    await expect
+      .poll(
+        async () => {
+          const v = await village(page).catch(() => ({}));
+          if (v.player?.walking) walked = true;
+          const d = v.doors?.store as number[] | undefined;
+          last = { player: v.player, door: d, goal: v.goal, guide: v.guide };
+          return !!d && !!v.player && !v.player.walking && Math.hypot(v.player.x - d[0]!, v.player.z - d[1]!) < 0.5;
+        },
+        { timeout: 90_000, intervals: [100] },
+      )
+      .toBe(true);
+    await page.waitForTimeout(1500); // at the door nothing opens (019 AC-17.4)
+    return { urls: [...new Set(urls)], walked, last, finalUrl: new URL(page.url()).pathname };
+  } finally {
+    clearInterval(timer);
+  }
+}
+
 /** S24 full-window: no tab bar / sidebar / HV header / cart; "Quay lại" at the top left. */
 export async function expectFullWindowStore(page: Page) {
   await expect(page).toHaveURL(/\/tu-hoc\/cua-hang$/);
@@ -677,7 +768,9 @@ export async function expectFullWindowStore(page: Page) {
   expect(b.y).toBeLessThan(120);
   await expect(page.getByRole('navigation', { name: 'Thanh tab' })).toHaveCount(0);
   await expect(page.locator('aside, nav.sidebar, [class*="sidebar"]').filter({ visible: true })).toHaveCount(0);
+  await expect(page.locator('header.hv-head, .hv-brand, .hv-me').filter({ visible: true })).toHaveCount(0);
   expect(await headerLayout(page)).toBeNull();
+  await expect(page.locator('svg[data-icon="cart"]').filter({ visible: true })).toHaveCount(0);
 }
 /* ---------- 018 / 021 / 023 / 024 activities through their APIs (V26-95 cases) ---------- */
 

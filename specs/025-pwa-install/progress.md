@@ -10,3 +10,8 @@
 - Notes for QA: `sdd task` resolves the feature from the branch (024) — use `SDD_FEATURE=025`. AC-8.5 relies on iOS keeping the page in the safe area (no `viewport-fit=cover`) + a standalone-only tab-bar inset — confirm on a real iPhone (TC-053).
 - Blockers / questions: none
 - Verify with: NODE_OPTIONS="--require C:/Users/CanhLN/.sat/node20-shim.cjs" node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts/StudentShell.test.tsx apps/web/src/app/ErrorBoundary.test.tsx apps/web/src/lib/chunk-error.test.ts packages/shared/src/app-events.test.ts apps/api/src/app.test.ts
+
+## Handoff 2026-12-09 — V26-105 (T090)
+
+- Done: the HV "Cài ứng dụng" button is the rightmost button of the header (no cart; StudentShell test-first); TC-009 / TC-010 rewritten.
+- QA: [runs/2026-12-09-0656-v105](testing/runs/2026-12-09-0656-v105/report.md) TC-009, TC-010, TC-037, TC-052 Pass. Summary 56 Pass / 0 not run / 4 manual. `sdd trace 025`: Gaps None → back to `verified`.

@@ -1,7 +1,7 @@
 ---
 feature: 025
 generated: 2026-12-04
-last_run: 2026-12-04-2055
+last_run: 2026-12-09-0656-v105
 ---
 
 # Test cases — 025 Ứng dụng cài đặt (PWA)
@@ -18,7 +18,7 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên.
 
 | Tổng | Pass | Fail | Bị chặn | Chưa chạy | Thủ công | Lần chạy cuối |
 |------|------|------|---------|-----------|----------|---------------|
-| 60 | 54 | 0 | 0 | 2 | 4 | [2026-12-04-2055](testing/runs/2026-12-04-2055/report.md) |
+| 60 | 56 | 0 | 0 | 0 | 4 | [2026-12-09-0656-v105](testing/runs/2026-12-09-0656-v105/report.md) |
 
 ## Dữ liệu và tài khoản dùng chung
 
@@ -52,8 +52,8 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên.
 | TC-006 | AC-1.5 | API | Khách | — | 1. Đọc manifest | `theme_color` = "#c0362c" (đỏ thương hiệu), `background_color` = "#f6f3ec" (kem nền trang) | — | [TC-006](testing/e2e/TC-006.spec.ts) | Pass |
 | TC-007 | AC-2.1 | E2E | GV | 1280 px, giả lập lời mời cài | 1. Đăng nhập GV, mở T01. 2. Phát lời mời cài. 3. Mở T02, T05 | Nút "Cài ứng dụng" (biểu tượng tải xuống + chữ) ở chân thanh bên, ngay trên tên GV, trên T01, T02, T05 | T01 | [TC-007](testing/e2e/TC-007.spec.ts) | Pass |
 | TC-008 | AC-2.1 | E2E | GV | 1280 px, UA iPad đời mới | 1. Đăng nhập GV, mở T01 (không phát lời mời) | Nút "Cài ứng dụng" hiện ở chân thanh bên | T01 | [TC-008](testing/e2e/TC-008.spec.ts) | Pass |
-| TC-009 | AC-2.2 (V26-105) | E2E | HV | 390 px, giả lập lời mời cài | 1. Đăng nhập HV, mở S01. 2. Phát lời mời cài. 3. Mở S07, S10; đổi sang 1280 px. 4. Ở mỗi màn hình, đo hộp bao của mọi nút trên thanh đầu của khung HV | Nút có tên dễ tiếp cận "Cài ứng dụng" (biểu tượng tải xuống) ở đầu phải của thanh đầu của khung HV — nút ngoài cùng bên phải của thanh (không nút nào của thanh có mép phải lớn hơn) —, trên mọi màn hình đó ở cả hai chiều rộng; thanh không có biểu tượng giỏ hàng hay nút "Cửa hàng"; rê chuột hiện chú thích "Cài ứng dụng" | S01 | [TC-009](testing/e2e/TC-009.spec.ts) | Chưa chạy |
-| TC-010 | AC-2.2 (V26-105) | E2E | HV | Device "iPhone 13" | 1. Đăng nhập HV, mở S01 (không phát lời mời). 2. Đo hộp bao của mọi nút trên thanh đầu của khung HV | Nút "Cài ứng dụng" hiện ở đầu phải của thanh đầu của khung HV — nút ngoài cùng bên phải của thanh —; không có biểu tượng giỏ hàng | S01 | [TC-010](testing/e2e/TC-010.spec.ts) | Chưa chạy |
+| TC-009 | AC-2.2 (V26-105) | E2E | HV | 390 px, giả lập lời mời cài | 1. Đăng nhập HV, mở S01. 2. Phát lời mời cài. 3. Mở S07, S10; đổi sang 1280 px. 4. Ở mỗi màn hình, đo hộp bao của mọi nút trên thanh đầu của khung HV | Nút có tên dễ tiếp cận "Cài ứng dụng" (biểu tượng tải xuống) ở đầu phải của thanh đầu của khung HV — nút ngoài cùng bên phải của thanh (không nút nào của thanh có mép phải lớn hơn) —, trên mọi màn hình đó ở cả hai chiều rộng; thanh không có biểu tượng giỏ hàng hay nút "Cửa hàng"; rê chuột hiện chú thích "Cài ứng dụng" | S01 | [TC-009](testing/e2e/TC-009.spec.ts) | Pass |
+| TC-010 | AC-2.2 (V26-105) | E2E | HV | Device "iPhone 13" | 1. Đăng nhập HV, mở S01 (không phát lời mời). 2. Đo hộp bao của mọi nút trên thanh đầu của khung HV | Nút "Cài ứng dụng" hiện ở đầu phải của thanh đầu của khung HV — nút ngoài cùng bên phải của thanh —; không có biểu tượng giỏ hàng | S01 | [TC-010](testing/e2e/TC-010.spec.ts) | Pass |
 | TC-011 | AC-2.3 | E2E | GV, HV | Giả lập ứng dụng đã cài + lời mời cài + UA iPhone (HV) | 1. Đăng nhập GV, mở T01, T04. 2. Đăng nhập HV, mở S01, S02 | Không có nút "Cài ứng dụng" ở màn hình nào | T01, S01 | [TC-011](testing/e2e/TC-011.spec.ts) | Pass |
 | TC-012 | AC-2.4 | E2E | GV, HV | Chromium desktop, không phát lời mời, UA không phải iPhone / iPad | 1. Đăng nhập GV, mở T01. 2. Đăng nhập HV, mở S01 | Không có nút "Cài ứng dụng" | T01, S01 | [TC-012](testing/e2e/TC-012.spec.ts) | Pass |
 | TC-013 | AC-2.4 | E2E | HV | Phát lời mời rồi `appinstalled` (đã cài trên trình duyệt này), tải lại trang không phát lời mời | 1. Mở S01 sau khi tải lại | Không có nút "Cài ứng dụng" | S01 | [TC-013](testing/e2e/TC-013.spec.ts) | Pass |
@@ -109,6 +109,7 @@ Văn xuôi tiếng Việt; mã TC, mã AC và đường dẫn giữ nguyên.
 
 <!-- Mới nhất ở trên. -->
 
+- **2026-12-09-0656-v105 — QA V26-105 (AC-2.2, không còn nút giỏ hàng):** TC-009, TC-010 viết lại script ("Cài ứng dụng" là nút ngoài cùng bên phải của thanh đầu HV, không có giỏ hàng) — 2/2 Pass; hồi quy TC-037 Pass, TC-052 Pass sau khi thay kiểm tra "có nút Cửa hàng" đã lỗi thời bằng "tên màn hình còn, không có Cửa hàng" (017 AC-17.1) và cho `specs/005-exercises/testing/e2e/helpers.ts` đọc `SAT_QA_PORT` (trước cố định cổng 4173 → 403 Origin ở cổng khác). **Tổng: 56/56 ca tự động Pass, 4 Thủ công.** Báo cáo: [testing/runs/2026-12-09-0656-v105/report.md](testing/runs/2026-12-09-0656-v105/report.md).
 - **2026-12-04-2055 — /test-module 025 (toàn module):** 56/56 ca tự động Pass, 4 ca Thủ công (TC-003, TC-046, TC-053, TC-056).
   Bản build HEAD `d7d4259` + thay đổi chưa commit của 017 – 024; replay không AI 56/56 Pass
   ([2026-12-04-2128-replay](testing/runs/2026-12-04-2128-replay/report.md)). TC-036 chặn `GET /api/my-classes` (yêu cầu danh sách lớp

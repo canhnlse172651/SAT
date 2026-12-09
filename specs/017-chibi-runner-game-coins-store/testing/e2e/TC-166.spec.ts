@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, headerLayout, newHv, newPage } from './helpers';
+import { closeOpened, evidence, headerStore, newHv, newPage } from './helpers';
 
 test.afterAll(closeOpened);
 
-test('[017:AC-17.1] TC-166 nút giỏ hàng "Cửa hàng" ở góc phải thanh đầu trang của S01, S09, S10, S13', async ({ browser }) => {
+// V26-105: AC-17.1 is negative — no cart icon and no "Cửa hàng" button / link on the HV header at any width.
+test('[017:AC-17.1] TC-166 không có biểu tượng giỏ hàng hay nút "Cửa hàng" trên thanh đầu trang của S01, S09, S10, S13 (390 và 1280 px)', async ({ browser }) => {
   test.setTimeout(120_000);
   const h = await newHv(browser);
   const cookies = await h.ctx.cookies();
@@ -12,20 +13,21 @@ test('[017:AC-17.1] TC-166 nút giỏ hàng "Cửa hàng" ở góc phải thanh 
   for (const width of [390, 1280]) {
     const { ctx, page } = await newPage(browser, { viewport: { width, height: 844 } });
     await ctx.addCookies(cookies);
-    for (const [id, path] of [['S01', '/hv'], ['S09', '/hv/xep-hang'], ['S10', '/hv/ho-so'], ['S13', '/tu-hoc']]) {
+    for (const [id, path, name] of [['S01', '/hv', 'Lớp của tôi'], ['S09', '/hv/xep-hang', 'Bảng xếp hạng lớp'], ['S10', '/hv/ho-so', 'Hồ sơ của tôi'], ['S13', '/tu-hoc', 'Tự học']]) {
       await page.goto(path!);
-      await expect(page.getByRole('link', { name: 'Cửa hàng' }).or(page.getByRole('button', { name: 'Cửa hàng' })).first()).toBeVisible({ timeout: 20_000 });
-      const l = await headerLayout(page);
-      seen[`${id}@${width}`] = l;
+      await expect(page.locator('header.hv-head h1')).toHaveText(name!, { timeout: 20_000 });
+      await page.waitForLoadState('networkidle').catch(() => undefined);
+      const l = await headerStore(page);
+      seen[`${id}@${width}`] = l && { controls: l.controls.map((c) => `${c.name}${c.title ? ` (${c.title})` : ''} [${c.icons.join(',')}]`), store: l.store, shellLinks: l.shellLinks, title: l.title };
       if (!l) {
-        fails.push(`${id}@${width}: không có nút giỏ hàng trên thanh đầu trang`);
+        fails.push(`${id}@${width}: không thấy thanh đầu trang của HV`);
         continue;
       }
-      if (!l.cart.rightmost) fails.push(`${id}@${width}: giỏ hàng không ở góc phải (cách mép ${Math.round(l.cart.right)} px)`);
-      if (l.cart.w < 44 || l.cart.h < 44) fails.push(`${id}@${width}: vùng chạm ${Math.round(l.cart.w)}×${Math.round(l.cart.h)}`);
-      if (l.overlaps.length) fails.push(`${id}@${width}: chồng ${l.overlaps.join(', ')}`);
-      if (l.outside.length) fails.push(`${id}@${width}: ra ngoài ${l.outside.join(', ')}`);
-      if (!l.title?.visible) fails.push(`${id}@${width}: tên màn hình không hiển thị đủ`);
+      if (l.store.length) fails.push(`${id}@${width}: thanh đầu trang có lối vào Cửa hàng: ${l.store.join(' | ')}`);
+      if (!l.title.visible || l.title.text !== name) fails.push(`${id}@${width}: tên màn hình "${l.title.text}" không hiển thị đủ`);
+      if (l.outside.length) fails.push(`${id}@${width}: nút ra ngoài cửa sổ: ${l.outside.join(', ')}`);
+      await expect(page.locator('header.hv-head').getByRole('link', { name: 'Cửa hàng' })).toHaveCount(0);
+      await expect(page.locator('header.hv-head').getByRole('button', { name: 'Cửa hàng' })).toHaveCount(0);
       await evidence(page, 'TC-166', `${id}-${width}`);
     }
     await ctx.close();

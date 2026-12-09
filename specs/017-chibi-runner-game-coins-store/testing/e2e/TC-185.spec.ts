@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, expectScene3dError, newHv, wallet } from './helpers';
+import { closeOpened, evidence, expectScene3dError, MAP, newHv, S24, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
 // V26-96: không có WebGL → S24 hiển thị màn hình lỗi 3D ở vị trí gian hàng (không bản 2D).
-test('[017:AC-21.6] TC-185 không có WebGL: S24 chỉ có màn hình lỗi 3D, "Quay lại" về S09', async ({ browser }) => {
+// V26-105: không còn nút giỏ hàng — S24 mở bằng đường dẫn trực tiếp; "Quay lại" về S26 (AC-17.4).
+test('[017:AC-21.6] TC-185 không có WebGL: S24 chỉ có màn hình lỗi 3D, "Quay lại" về S26', async ({ browser }) => {
   test.setTimeout(90_000);
   const { page } = await newHv(browser, { noWebGL: true });
   await wallet(page, { balance: 1250 });
-  await page.goto('/hv/xep-hang');
-  await page.getByRole('link', { name: 'Cửa hàng' }).or(page.getByRole('button', { name: 'Cửa hàng' })).first().click();
+  await page.goto(S24);
   await expect(page).toHaveURL(/\/tu-hoc\/cua-hang$/, { timeout: 20_000 });
   await expect(page.getByRole('heading', { name: 'Cửa hàng' })).toBeVisible({ timeout: 20_000 });
   const back = page.getByRole('button', { name: 'Quay lại' }).or(page.getByRole('link', { name: 'Quay lại' })).first();
@@ -24,5 +24,5 @@ test('[017:AC-21.6] TC-185 không có WebGL: S24 chỉ có màn hình lỗi 3D, 
   await expect(page.locator('[data-booth="2d"], .store-grid, .store-tile')).toHaveCount(0);
   await evidence(page, 'TC-185', 1);
   await back.click();
-  await expect(page).toHaveURL(/\/hv\/xep-hang$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(new RegExp(MAP + '$'), { timeout: 15_000 });
 });

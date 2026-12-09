@@ -4,6 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Browser, type BrowserContext, type Page, chromium, expect } from '@playwright/test';
+import { STARTER_FIGURES } from '../../../../packages/shared/src/chibi';
 
 export const ORIGIN = `http://127.0.0.1:${process.env.SAT_QA_PORT ?? '4173'}`;
 export const HD = { width: 1280, height: 720 };
@@ -546,3 +547,106 @@ export async function paintedColours(page: Page, x: number, y: number): Promise<
     return set.size;
   }, `data:image/png;base64,${png.toString('base64')}`);
 }
+
+/* ---------- V26-105: "Đến Cửa hàng" of 011 "Nhân vật của tôi" opens S26 and walks to the Store (REQ-17, REQ-18) ---------- */
+
+export const WARDROBE = '/hv/ho-so?hop=nhan-vat';
+export const wardrobe = (page: Page) => page.getByRole('dialog', { name: 'Nhân vật của tôi' });
+/** The "Đến Cửa hàng" button of the dialog's button row (not the one of "Trang bị của tôi"). */
+export const wardrobeStoreButton = (page: Page) =>
+  wardrobe(page).locator('.fg-modal__actions').getByRole('button', { name: 'Đến Cửa hàng', exact: true });
+
+/** test-cases.md TC-117 "Như TC-117": a new HV with a saved figure, 020's rules accepted, 023's daily box seen. */
+export async function storeWalkHv(browser: Browser, o: HvOptions = {}, quiet = true) {
+  const hv = await newHv(browser, o);
+  await api(hv.page, 'PUT', '/api/me/figure', STARTER_FIGURES.female);
+  if (quiet) await quietMap(hv.page);
+  return hv;
+}
+
+export interface WalkSample {
+  t: number;
+  url: string;
+  /** Text of S26's page loading screen ('' when none). */
+  loading: string;
+  dialogs: string[];
+  guideExpanded: string | null;
+  v: any;
+}
+/**
+ * Records, inside the page (the SPA never reloads between S10 and S26), every 50 ms: the address, the page loading screen
+ * of S26, the open dialogs, the "Chỉ đường" button's aria-expanded and the [data-village] fields REQ-17 / REQ-18 read.
+ */
+export async function startRecorder(page: Page) {
+  await page.evaluate(() => {
+    const w = window as any;
+    if (w.__qaRecTimer) clearInterval(w.__qaRecTimer);
+    w.__qaRec = [];
+    const t0 = performance.now();
+    let last = '';
+    let lastV: any = null;
+    w.__qaRecTimer = setInterval(() => {
+      const el = document.querySelector('[data-village]');
+      const raw = el?.getAttribute('data-village') ?? '';
+      if (raw !== last) {
+        last = raw;
+        try {
+          const v = raw ? JSON.parse(raw) : null;
+          lastV = v && {
+            scene: v.scene, zoom: v.zoom, target: v.target, player: v.player, goal: v.goal ?? null, highlight: v.highlight ?? null,
+            follow: v.follow, path: v.path ?? null, guide: v.guide ?? null, pending: v.pending ?? null,
+            door: v.doors?.store ?? null, spawn: v.spawn ?? null, hasDoors: !!v.doors,
+          };
+        } catch { lastV = null; }
+      }
+      if (!el) lastV = null;
+      w.__qaRec.push({
+        t: Math.round(performance.now() - t0),
+        url: location.pathname + location.search,
+        loading: (document.querySelector('.village-loading[data-loading="page"]')?.textContent ?? '').trim().slice(0, 60),
+        dialogs: [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')].map((d) =>
+          (d.getAttribute('aria-label') ?? (d.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ')).trim() || '?',
+        ),
+        guideExpanded: document.querySelector('.village-zoom__guide')?.getAttribute('aria-expanded') ?? null,
+        v: lastV,
+      });
+    }, 50);
+  });
+}
+export async function recorded(page: Page): Promise<WalkSample[]> {
+  return page.evaluate(() => (window as any).__qaRec ?? []);
+}
+export async function recorderNow(page: Page): Promise<number> {
+  return page.evaluate(() => (window as any).__qaRec?.at(-1)?.t ?? 0);
+}
+/** Every address the tab shows (pushState included). */
+export function addresses(page: Page): string[] {
+  const out: string[] = [];
+  page.on('framenavigated', (f) => {
+    if (f === page.mainFrame()) out.push(new URL(f.url()).pathname + new URL(f.url()).search);
+  });
+  return out;
+}
+/** Step 1 of REQ-17 cases: open the dialog, start recording, choose "Đến Cửa hàng" of its button row. */
+export async function chooseToStore(page: Page) {
+  await page.goto(WARDROBE);
+  await expect(wardrobe(page)).toBeVisible({ timeout: 20_000 });
+  await startRecorder(page);
+  const btn = wardrobeStoreButton(page);
+  await btn.click();
+  // the pointer away from the map (hovering a building highlights it too) — test-cases.md TC-118
+  await page.mouse.move(1, 1);
+}
+/** Waits until S26's page loading screen is gone and the 3D map reports its scene. */
+export async function waitMapShown(page: Page, timeout = 30_000) {
+  await expect(page).toHaveURL(/\/giai-tri$/, { timeout: 10_000 });
+  await expect.poll(async () => (await village(page).catch(() => ({}))).scene, { timeout }).toMatch(/^(3d|still)$/);
+  await expect(page.locator('.village-loading[data-loading="page"]')).toHaveCount(0, { timeout });
+}
+/** Waits for the chibi to arrive (goal gone, not walking) after a walk. */
+export async function waitArrived(page: Page, timeout = 60_000) {
+  await expect.poll(async () => { const v = await village(page); return v.goal !== null || v.player?.walking; }, { timeout: 10_000 }).toBe(true);
+  await expect.poll(async () => { const v = await village(page); return v.goal === null && !v.player?.walking; }, { timeout }).toBe(true);
+}
+/** Whether a ground point is within `d` map metres of (x, z). */
+export const near = (p: { x: number; z: number } | null | undefined, x: number, z: number, d = 0.3) => !!p && Math.hypot(p.x - x, p.z - z) <= d;

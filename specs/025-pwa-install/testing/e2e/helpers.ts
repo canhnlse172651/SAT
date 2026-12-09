@@ -134,7 +134,29 @@ export const appInstalled = (page: Page) => page.evaluate(() => window.dispatchE
 
 export const installButton = (page: Page) => page.getByRole('button', { name: 'Cài ứng dụng' });
 export const guide = (page: Page) => page.getByRole('dialog', { name: 'Cài SAT lên màn hình chính' });
-export const cart = (page: Page) => page.getByRole('link', { name: 'Cửa hàng' });
+/** V26-105 (017 AC-17.1): the Store's entries that must no longer be on the HV header ("Cửa hàng" link / button, cart icon). */
+export const cart = (page: Page) =>
+  page
+    .getByRole('banner')
+    .getByRole('link', { name: 'Cửa hàng' })
+    .or(page.getByRole('banner').getByRole('button', { name: 'Cửa hàng' }))
+    .or(page.locator('header.hv-head svg[data-icon="cart"], header.hv-head a[href*="/tu-hoc/cua-hang"]'));
+/** Every visible button / link of the HV header with its box (AC-2.2: "Cài ứng dụng" is the rightmost one). */
+export async function headerButtons(page: Page) {
+  return page.evaluate(() => {
+    const head = [...document.querySelectorAll<HTMLElement>('header.hv-head')].find((h) => h.getBoundingClientRect().height > 0);
+    if (!head) return [];
+    return [...head.querySelectorAll<HTMLElement>('a, button, [role="button"], [role="link"]')]
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
+      })
+      .map((e) => {
+        const r = e.getBoundingClientRect();
+        return { name: (e.getAttribute('aria-label') ?? e.textContent ?? '').trim(), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+  });
+}
 
 /* ---------- service worker, caches, offline ---------- */
 

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Updated 2026-12-08 (V26-100): the water-drop style is checked on the 4 round buttons only; the menu is the dark frame of AC-16.5.
+// Updated 2026-12-09 (V26-105): the 4 buttons have a thin DARK edge + a thin light streak inside the top edge (not a light rim).
 import { expect, test } from '@playwright/test';
 import { HD, PHONE, clickAt, closeExtra, closeOpened, evidence, guideButton, judged, newHv, openMap } from './helpers';
 
@@ -18,7 +19,7 @@ const PARTS: Record<string, string> = {
 
 for (const vp of [HD, PHONE]) {
   const tag = `${vp.width}x${vp.height}`;
-  test(`[019:AC-16.1] TC-093 water-drop buttons without backdrop blur; the menu a dark frame without blur (${tag})`, async ({ browser }) => {
+  test(`[019:AC-16.1] TC-093 water-drop buttons without backdrop blur, a thin dark edge and a light streak inside the top edge; the menu a dark frame without blur (${tag})`, async ({ browser }) => {
     test.setTimeout(180000);
     const { page } = await newHv(browser, { viewport: vp });
     await openMap(page);
@@ -46,6 +47,16 @@ for (const vp of [HD, PHONE]) {
           border: `${s.borderTopWidth} ${s.borderTopColor}`,
           bw: parseFloat(s.borderTopWidth),
           borderLight: lumOf(s.borderTopColor) > 0.6 && alpha(s.borderTopColor) > 0,
+          // every side of the edge: a dark colour (≤ 0.25 luminance), visible
+          borderDark: ['Top', 'Right', 'Bottom', 'Left'].every((k) => { const c = (s as any)[`border${k}Color`]; return lumOf(c) <= 0.25 && alpha(c) > 0.5 && parseFloat((s as any)[`border${k}Width`]) > 0; }),
+          // a thin light streak inside the top edge: an inset shadow pushed down 1 – 2 px, not blurred, no spread, light
+          topStreak: s.boxShadow.split(/,(?![^(]*\))/).some((sh) => {
+            if (!/inset/.test(sh)) return false;
+            const c = colours(sh)[0] ?? '';
+            const px = (sh.replace(/rgba?\([^)]+\)/, '').match(/-?[\d.]+px/g) ?? []).map(parseFloat);
+            const [ox = 0, oy = 0, blur = 0, spread = 0] = px;
+            return ox === 0 && oy > 0 && oy <= 2 && blur <= 1 && spread === 0 && lumOf(c) > 0.6 && alpha(c) > 0.15;
+          }),
           insetLight: /inset/.test(s.boxShadow) && colours(s.boxShadow).some((c) => lumOf(c) > 0.6 && alpha(c) > 0.15),
           shadow: s.boxShadow.slice(0, 200),
           highlight: /gradient/.test(s.backgroundImage) || pseudo.some((p) => /gradient/.test(p.backgroundImage) || (alpha(p.backgroundColor) > 0 && lumOf(p.backgroundColor) > 0.6)),
@@ -74,7 +85,10 @@ for (const vp of [HD, PHONE]) {
         continue;
       }
       expect(p.a, `${k}: total opacity ≤ 0.70 (bg ${p.bg} / ${p.img})`).toBeLessThanOrEqual(0.7);
-      expect(p.bw <= 2 && (p.borderLight || p.insetLight), `${k}: a thin light rim (${p.border}; ${p.shadow})`).toBe(true);
+      expect(p.bw > 0 && p.bw <= 2, `${k}: a thin edge (${p.border})`).toBe(true);
+      expect(p.borderDark, `${k}: the edge is dark, not light (${p.border})`).toBe(true);
+      expect(p.borderLight, `${k}: no light rim (${p.border})`).toBe(false);
+      expect(p.topStreak, `${k}: a thin light streak inside the top edge (${p.shadow})`).toBe(true);
       expect(p.highlight, `${k}: a highlight (${p.img})`).toBe(true);
     }
     await evidence(page, 'TC-093', tag);

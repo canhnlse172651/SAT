@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, expectScene3dError, newHv, openLobby, playButton, presetChunkReload, wallet } from './helpers';
+import { closeOpened, evidence, expectScene3dError, newHv, openLobby, playButton, presetChunkReload, S24, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
@@ -17,11 +17,10 @@ test('[017:AC-12.11] TC-207 "Về trang chủ" của màn hình lỗi 3D mở S0
   await expect(a.page.getByRole('heading', { name: /Lớp của tôi/ }).first()).toBeVisible({ timeout: 15_000 });
   await expect(a.page.getByRole('navigation', { name: 'Thanh tab' })).toBeVisible();
   await evidence(a.page, 'TC-207', 1);
-  // (b) WebGL tắt, S24 mở từ S09 như TC-185 — Tab tới "Về trang chủ", Enter
+  // (b) WebGL tắt, S24 mở bằng đường dẫn trực tiếp như TC-185 (V26-105: không còn nút giỏ hàng) — Tab tới "Về trang chủ", Enter
   const b = await newHv(browser, { noWebGL: true });
   await wallet(b.page, { balance: 1250 });
-  await b.page.goto('/hv/xep-hang');
-  await b.page.getByRole('link', { name: 'Cửa hàng' }).or(b.page.getByRole('button', { name: 'Cửa hàng' })).first().click();
+  await b.page.goto(S24);
   await expect(b.page).toHaveURL(/\/tu-hoc\/cua-hang$/, { timeout: 20_000 });
   await expectScene3dError(b.page);
   let found = false;

@@ -1,15 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { closeOpened, evidence, newHv, wallet } from './helpers';
+import { closeOpened, evidence, newHv, storeFromMap, wallet } from './helpers';
 
 test.afterAll(closeOpened);
 
-test('[017:AC-18.1] TC-077 nút giỏ hàng ở S09 mở Cửa hàng 3D toàn cửa sổ', async ({ browser }) => {
-  test.setTimeout(120_000);
+test('[017:AC-18.1] TC-077 công trình "Cửa hàng" trên S26 mở Cửa hàng 3D toàn cửa sổ (V26-105)', async ({ browser }) => {
+  test.setTimeout(150_000);
   const { page } = await newHv(browser);
   await wallet(page, { balance: 1250 });
-  await page.goto('/hv/xep-hang');
-  await page.getByRole('link', { name: 'Cửa hàng' }).click();
-  await expect(page).toHaveURL(/\/tu-hoc\/cua-hang$/);
+  // V26-105: không còn nút giỏ hàng — S24 mở bằng công trình "Cửa hàng" trên bản đồ S26
+  await storeFromMap(page);
   await expect(page.getByRole('heading', { name: 'Cửa hàng' })).toBeVisible();
   await expect(page.getByText('1.250 xu', { exact: true })).toBeVisible();
   const g = page.getByRole('radiogroup', { name: 'Giới tính' });
