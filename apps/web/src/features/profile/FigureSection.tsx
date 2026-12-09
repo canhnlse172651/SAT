@@ -1,5 +1,5 @@
 import { DEFAULT_FIGURE, PROFILE_MESSAGES as M, WARDROBE_QUERY } from '@sat/shared';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useBlocker, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Skeleton } from '../../components';
 import { figureMark, useFigureDirty, useFigureStore } from './figure-store';
@@ -42,6 +42,24 @@ export function FigureSection() {
     }
   }, [requested, status, location.search, navigate]);
 
+  // TC-056: a deep link (017 "Mặc ngay" / "Mặc trong Nhân vật của tôi") lands on `?hop=nhan-vat` with no entry of its own,
+  // so Back would leave S10. Its entry becomes plain S10 and the modal is pushed on top — Back then only closes the modal,
+  // exactly like a modal opened with the button (AC-16.19, AC-17.6).
+  const reopen = useRef(false);
+  const viaButton = (location.state as { wardrobe?: boolean } | null)?.wardrobe === true;
+  useEffect(() => {
+    if (!requested || viaButton) return;
+    const next = new URLSearchParams(location.search);
+    next.delete(HOP_KEY);
+    reopen.current = true;
+    void navigate({ search: next.toString() }, { replace: true });
+  }, [requested, viaButton, location.search, navigate]);
+  useEffect(() => {
+    if (requested || !reopen.current) return;
+    reopen.current = false;
+    void navigate({ search: `?${WARDROBE_QUERY}` }, { state: { wardrobe: true } });
+  }, [requested, navigate]);
+
   // AC-17.6: closing the modal (Đóng, Esc, scrim, Back) or leaving S10 with unsaved changes asks first
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -55,7 +73,6 @@ export function FigureSection() {
     void navigate({ search: `?${WARDROBE_QUERY}` }, { state: { wardrobe: true } });
   };
   const closeModal = () => {
-    const viaButton = (location.state as { wardrobe?: boolean } | null)?.wardrobe === true;
     if (viaButton) void navigate(-1);
     else {
       const next = new URLSearchParams(location.search);

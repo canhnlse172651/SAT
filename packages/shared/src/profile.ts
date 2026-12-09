@@ -110,10 +110,11 @@ export function checkSourceImage(
   if (file.size > PHOTO_LIMITS.maxSourceBytes) return M.tooBig;
   if (file.width === null || file.height === null || !file.width || !file.height)
     return M.unreadable;
+  // too large first: an image breaking both rules (9000 × 100) cannot be fixed by enlarging it (011 TC-020)
+  if (Math.max(file.width, file.height) > PHOTO_LIMITS.maxSourcePx) return M.tooLarge;
   const min = PHOTO_LIMITS.minPx[kind];
   if (file.width < min.w || file.height < min.h)
     return kind === 'avatar' ? M.avatarTooSmall : M.coverTooSmall;
-  if (Math.max(file.width, file.height) > PHOTO_LIMITS.maxSourcePx) return M.tooLarge;
   return null;
 }
 

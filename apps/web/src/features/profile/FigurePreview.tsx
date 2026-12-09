@@ -14,8 +14,6 @@ import { usePrefersReducedMotion } from '../../lib/use-media-query';
 import type { PreviewHandle } from '../chibi/preview-scene';
 import { canWebGL } from '../chibi/webgl';
 
-const COLOR_OF = { top: 'topColor', bottom: 'bottomColor', outfit: 'outfitColor' } as const;
-
 /** AC-17.9: what the figure wears, in words, when the device cannot draw 3D. */
 function ChoiceList({ figure }: { figure: DrawableFigure }) {
   const slots = WEARABLE_SLOTS.filter((s) =>
@@ -37,19 +35,13 @@ function ChoiceList({ figure }: { figure: DrawableFigure }) {
           {chibiOptionLabel('hair', figure.hair)} · {colorLabel(figure.hairColor)}
         </dd>
       </div>
-      {slots.map((slot) => {
-        const key =
-          slot === 'top' || slot === 'bottom' || slot === 'outfit' ? COLOR_OF[slot] : null;
-        return (
-          <div key={slot}>
-            <dt>{CHIBI_SLOTS[slot].label}</dt>
-            <dd>
-              {chibiOptionLabel(slot, figure[slot])}
-              {key ? ` · ${colorLabel(figure[key])}` : ''}
-            </dd>
-          </div>
-        );
-      })}
+      {/* items in their original colour: no garment colour is shown (AC-16.23, AC-19.3) */}
+      {slots.map((slot) => (
+        <div key={slot}>
+          <dt>{CHIBI_SLOTS[slot].label}</dt>
+          <dd>{chibiOptionLabel(slot, figure[slot])}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

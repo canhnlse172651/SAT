@@ -188,11 +188,14 @@
 .pw-wrap .input {
   padding-right: 48px;
 }
+/* Centred without a transform: the kit's pressed state (`translateY(1px)`) would replace it and move the button
+   from under the pointer, so the click never reached it (011 TC-011). */
 .pw-wrap .icon-btn {
   position: absolute;
   right: 2px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  margin-block: auto;
   color: var(--text-2);
 }
 

@@ -63,6 +63,9 @@ describe('011 REQ-6 file rules', () => {
     expect(checkSourceImage('cover', { ...ok, width: 800, height: 250 })).toBe(M.coverTooSmall);
     expect(checkSourceImage('cover', { ...ok, width: 900, height: 300 })).toBeNull();
     expect(checkSourceImage('avatar', { ...ok, width: 9000, height: 400 })).toBe(M.tooLarge);
+    // 011 TC-020: an image both too small and too large is reported as too large (it cannot be fixed by enlarging)
+    expect(checkSourceImage('avatar', { ...ok, width: 9000, height: 100 })).toBe(M.tooLarge);
+    expect(checkSourceImage('cover', { ...ok, width: 100, height: 9000 })).toBe(M.tooLarge);
   });
 
   it('uses the spec wording', () => {
