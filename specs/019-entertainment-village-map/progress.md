@@ -634,3 +634,10 @@
 - Checks: `sdd run lint` clean, `typecheck` clean, `build` OK; `test` 110 / 116 files passed, the 6 failed API files only hit
   "MongoMemoryServer … failed to start within 10000ms" (disk ≈ 1 GB free) and pass on re-run (6 files / 42 tests); shared 1646 passed.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019 TC-018
+
+## Handoff 2026-12-10 — V26-108 (smaller, more detailed mountains; the river ends in a lake at the farm)
+
+- **Owner:** «phần núi chi tiết hơn và diện tích nhỏ lại, chỉ 1/3 hiện tại, và cuối con sông sẽ là chảy vào một cái biển hồ vị trí ở nông trại».
+- **Code:** `city.ts` — `MOUNTAIN_SCALE` (1/√3 about the map's NW corner), `MOUNTAIN_HEIGHT` 0.65, 28 peaks, new river source / cascade, river mouth into `FARM_LAKE` on `LAKE_SHORE` (woods south of the paddies opened; `EAST_WOODS` 3 rects), lake strips in the walk blockers, 6 trees round the lake (farm plan). `city-river.ts` — terrain in the first range's frame scaled down, finer grid, gullies, outcrops, slope cap from the meadow / belt (`fromMeadow`), river bank lift bounded (it raised land far from the river into 20 m walls), lake water / sandy rim / reeds / lily pads / jetty + boat, river ribbons cut at the shore.
+- **Evidence:** lint ✓, typecheck ✓, `run test` 116 files / 2184 tests passed (shared tests first seen failing: AC-19.1 area ratio, AC-19.2 lake mouth, new lake test). Previews: `testing/runs/2026-12-10-v107-preview/`.
+- **Not done:** saved-script replay (no saved script touches the north outskirts or the farm lake; TC-126 – TC-131 not yet run by QA). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
