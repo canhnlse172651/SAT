@@ -7,9 +7,10 @@
  * hazier. The river rises in a lake on a shoulder of the mountains, falls over a cascade, leaves their foot and winds east
  * through the north land under a bridge at each hamlet and the lane's bridge, then turns south through the valley north
  * of the farm, runs on in the forest east of it and (owner 2026-12-10) flows into the large lake at the farm, south of its
- * paddies (`FARM_LAKE`: sandy shore, reeds, stones, lily pads, a jetty with a boat). The riverside village ("bản làng"): small log houses like the farm's
- * in hamlets on both banks, vegetable plots, haystacks, bamboo, a water wheel, a jetty with a moored boat, packed-earth
- * paths. Owner 2026-12-10: the range is a third of its first area (`MOUNTAIN_SCALE` about the map's corner — this file
+ * paddies (`FARM_LAKE`: sandy shore, reeds, stones, lily pads; V26-109: larger, bent out of shape, small jetties with
+ * boats round it). The riverside village ("bản làng", V26-109): houses of five styles — log cabins, stilt houses, thatched
+ * cottages, tiled houses with a verandah, granaries — in loose hamlets on both banks, turned every way; wet rice paddies
+ * along both banks; vegetable plots, haystacks, bamboo, a water wheel, a jetty with a moored boat, meandering trails. Owner 2026-12-10: the range is a third of its first area (`MOUNTAIN_SCALE` about the map's corner — this file
  * draws it in the first range's frame, `old`, scaled down), 0.65 × as high, with more summits, finer ridges and gullies,
  * rock outcrops and scree. Where everything stands comes from `@sat/shared` (`MOUNTAINS`, `MOUNTAIN_PEAKS`, `RIVER`, `RIVER_BRIDGES`,
  * `VILLAGE` — the plan the walk keeps clear of). Static primitives into the town's batch builder (built in the S26 worker,
@@ -32,6 +33,7 @@ import {
 } from 'three';
 import {
   FARM_LAKE,
+  FARM_LAKE_DOCKS,
   FOREST_DEPTH,
   MAP,
   MOUNTAINS,
@@ -39,16 +41,18 @@ import {
   MOUNTAIN_HEIGHT,
   MOUNTAIN_SCALE,
   farmLakeRadius,
+  farmLakeShore,
   inFarmLake,
   RIVER,
   RIVER_BRIDGES,
   type RiverBridge,
   VILLAGE,
+  type VillageHouse,
   type RiverPoint,
   seeded,
 } from '@sat/shared';
 import { type Builder, tex, unitBox } from './city-art';
-import { cabin } from './city-farm';
+import { cabin, egret, farmer, gable, scarecrow } from './city-farm';
 
 const IDENTITY = new Matrix4();
 const smooth = (a: number, b: number, v: number) => {
@@ -760,10 +764,10 @@ function buildFarmLake(b: Builder, rng: () => number): void {
   }
   // lily pads in a few clusters on the west and south of the water
   for (const [a, n] of [
-    [2.9, 7],
-    [2.0, 6],
-    [3.7, 5],
-    [1.3, 4],
+    [2.75, 7],
+    [1.8, 6],
+    [-1.6, 5],
+    [0.55, 4],
   ] as const) {
     const r0 = farmLakeRadius(a) * 0.72;
     for (let i = 0; i < n; i++) {
@@ -776,32 +780,35 @@ function buildFarmLake(b: Builder, rng: () => number): void {
       if (i % 4 === 1) b.sphere('blossom', x + r * 0.3, LAKE_Y + 0.06, z, 0.07, 0.06, 0.07, 6);
     }
   }
-  // the jetty: from the south-west shore 3.4 m out (its land end on the sand), posts, a boat moored beside it
-  const [jx, jz] = lakePoint(JETTY_K, -0.3);
-  b.push(jx, 0, jz, -JETTY_A);
-  for (let u = 0.12; u <= 3.4; u += 0.26) b.box('wood', u, 0.16, 0, 0.22, 0.04, 1.1);
-  for (const s of [-1, 1]) {
-    b.box('trunk', 1.7, 0.12, s * 0.45, 3.5, 0.06, 0.08);
-    for (const u of [0.2, 1.7, 3.25]) b.box('trunk', u, 0.05, s * 0.5, 0.1, 0.42, 0.1);
-  }
-  b.push(2.3, LAKE_Y, 1.25, Math.PI / 2 + 0.08);
-  rowBoat(b, rng, 2.4);
-  b.pop();
-  b.pop();
+  // (V26-109) the small landings: a plank jetty from the shore straight out (its land end on the sand), posts, a boat
+  // moored beside it, a mooring post
+  FARM_LAKE_DOCKS.forEach((d, i) => {
+    const root = farmLakeShore(d.a, 0.35);
+    const len = d.len + 0.35;
+    const w = 0.8 + (i % 2) * 0.25;
+    b.push(root.x, 0, root.z, -(d.a + Math.PI));
+    for (let u = 0.12; u <= len; u += 0.26) b.box('wood', u, 0.16, 0, 0.22, 0.04, w);
+    for (const s of [-1, 1]) {
+      b.box('trunk', len / 2, 0.12, (s * (w - 0.2)) / 2, len, 0.06, 0.08);
+      for (let u = 0.2; u <= len; u += 1.3) b.box('trunk', u, 0.05, (s * w) / 2, 0.1, 0.42, 0.1);
+    }
+    b.cyl('trunk', len - 0.1, -0.2, w / 2 + 0.1, 0.06, 0.62, 6);
+    const side = i % 2 ? -1 : 1;
+    b.push(len * 0.62, LAKE_Y, side * (w / 2 + 0.55), Math.PI / 2 + (rng() - 0.5) * 0.3);
+    rowBoat(b, rng, 2.0 + (i % 3) * 0.3);
+    b.pop();
+    b.pop();
+  });
 }
 
 /** The water's level on the lake (just over the river's, which ends in it). */
 const LAKE_Y = RIVER_WATER_Y + 0.006;
-/** Where the jetty stands on the shore (an index of `lakePoint`) and the bearing from there to the lake's centre. */
-const JETTY_K = Math.round(LAKE_N * (2.35 / (Math.PI * 2)));
-const JETTY_A = (() => {
-  const [x, z] = lakePoint(JETTY_K, 0);
-  return Math.atan2(FARM_LAKE.z - z, FARM_LAKE.x - x);
-})();
-const nearJetty = (x: number, z: number) => {
-  const [jx, jz] = lakePoint(JETTY_K, 0);
-  return Math.hypot(x - jx, z - jz) < 1.6;
-};
+/** By one of the lake's landings (no reeds or stones there). */
+const nearJetty = (x: number, z: number) =>
+  FARM_LAKE_DOCKS.some((d) => {
+    const p = farmLakeShore(d.a, 0);
+    return Math.hypot(x - p.x, z - p.z) < 1.8;
+  });
 
 /* ---------- the bridges, the water wheel, the jetty and the boat ---------- */
 
@@ -1021,16 +1028,252 @@ function bamboo(b: Builder, d: { x: number; z: number; r: number }, rng: () => n
   }
 }
 
-/** The riverside village: paths, houses, plots, haystacks, bamboo (its trees are part of the town's decor). */
-function buildVillage(b: Builder, rng: () => number): void {
-  for (const p of VILLAGE.paths)
-    b.box(tex('court', 'paving'), p.x, 0.004, p.z, p.w, 0.004, p.d, 0, 0.5);
-  VILLAGE.houses.forEach((h, i) => {
-    b.push(h.x, 0, h.z, (h.turn * Math.PI) / 2);
-    cabin(b, h.w, h.d, ROOFS[h.roof % ROOFS.length] ?? 'roof3', rng, i % 3 !== 1);
+/** Thatch (fresh straw or old, darker), by a house's roof index. */
+const THATCH = [tex('wall3', 'grass'), tex('roof3', 'grass')];
+
+/**
+ * A hip roof over a w × d box whose walls end at y (in the current frame): its ridge along the longer side (a pyramid on a
+ * square), eaves `o` beyond the walls, a ridge beam.
+ */
+function hipRoof(
+  b: Builder,
+  key: string,
+  w: number,
+  d: number,
+  y: number,
+  rise: number,
+  o: number,
+): void {
+  const x0 = -w / 2 - o;
+  const x1 = w / 2 + o;
+  const z0 = -d / 2 - o;
+  const z1 = d / 2 + o;
+  const top = y + rise;
+  const along = w >= d;
+  const r = along ? (w - d) / 2 : 0;
+  const q = along ? 0 : (d - w) / 2;
+  const uv: [number, number][] = [
+    [0, 0],
+    [w, 0],
+    [w, 1],
+    [0, 1],
+  ];
+  const v = (x: number, yy: number, z: number) => new Vector3(x, yy, z);
+  // front, back (+z / −z), then the two ends
+  b.quad(key, v(x0, y, z1), v(x1, y, z1), v(r, top, q), v(-r, top, q), uv);
+  b.quad(key, v(x1, y, z0), v(x0, y, z0), v(-r, top, -q), v(r, top, -q), uv);
+  b.quad(key, v(x1, y, z1), v(x1, y, z0), v(r, top, -q), v(r, top, q), uv);
+  b.quad(key, v(x0, y, z0), v(x0, y, z1), v(-r, top, q), v(-r, top, -q), uv);
+  if (r > 0.05 || q > 0.05) b.box('trunk', 0, top + 0.03, 0, 2 * r + 0.12, 0.08, 2 * q + 0.12);
+}
+
+/** Two posts and rungs of a ladder from the ground at z1 up to a floor of height h at z0 (in the current frame). */
+function ladder(b: Builder, x: number, z0: number, z1: number, h: number): void {
+  const len = Math.hypot(h, z1 - z0);
+  const tilt = Math.atan2(z1 - z0, h);
+  for (const s of [-1, 1])
+    boxX(b, 'trunk', x + s * 0.22, h / 2, (z0 + z1) / 2, 0.06, len, 0.06, tilt);
+  for (let t = 0.2; t < 0.95; t += 0.22)
+    b.box('wood', x, h * t, z1 + (z0 - z1) * t, 0.46, 0.04, 0.06);
+}
+
+/** A stilt house ("nhà sàn"): posts, a floor 1 m up, a front verandah with a rail and a ladder, plank walls, a steep thatch. */
+function stiltHouse(b: Builder, h: VillageHouse): void {
+  const { w, d } = h;
+  const fy = 1.0;
+  for (const u of [-0.5, 0, 0.5])
+    for (const s of [-1, 1])
+      b.box('trunk', u * (w - 0.2), fy / 2, s * (d / 2 - 0.1), 0.14, fy, 0.14);
+  b.box('timber', 0, fy + 0.04, 0, w + 0.1, 0.08, d + 0.1);
+  // the room behind a verandah 0.5 deep
+  const rd = d - 0.5;
+  const rz = -0.25;
+  b.box('wood', 0, fy + 0.08 + 0.6, rz, w - 0.12, 1.2, rd);
+  for (let u = -w / 2 + 0.3; u < w / 2 - 0.1; u += 0.32)
+    b.box('trunk', u, fy + 0.08 + 0.6, rz + rd / 2 + 0.01, 0.03, 1.2, 0.02);
+  b.box('door', -w * 0.18, fy + 0.08 + 0.5, rz + rd / 2 + 0.03, 0.5, 1.0, 0.03);
+  b.box('post', w * 0.22, fy + 0.08 + 0.75, rz + rd / 2 + 0.03, 0.5, 0.36, 0.03);
+  // the verandah's rail (open where the ladder comes up)
+  for (const [u0, u1] of [
+    [-w / 2, -w * 0.18 - 0.35],
+    [-w * 0.18 + 0.35, w / 2],
+  ] as const) {
+    b.box('trunk', (u0 + u1) / 2, fy + 0.5, d / 2 - 0.02, u1 - u0, 0.05, 0.05);
+    for (let u = u0; u <= u1 + 0.01; u += 0.3)
+      b.box('trunk', u, fy + 0.28, d / 2 - 0.02, 0.04, 0.44, 0.04);
+  }
+  ladder(b, -w * 0.18, d / 2, d / 2 + 0.42, fy + 0.06);
+  hipRoof(b, THATCH[h.roof % 2] ?? 'wall3', w, d, fy + 0.08 + 1.2, 1.35, 0.35);
+  // firewood under the floor
+  b.box('trunk', w * 0.2, 0.15, -d * 0.15, 0.9, 0.3, 0.5);
+}
+
+/** A thatched cottage with earthen walls ("nhà tranh vách đất"): a low house under a thick, deep thatch. */
+function thatchCottage(b: Builder, h: VillageHouse, rng: () => number): void {
+  const { w, d } = h;
+  const wh = 1.25;
+  b.box('roof3', 0, 0.05, 0, w + 0.12, 0.1, d + 0.12);
+  b.box(h.roof % 2 ? 'wall2' : 'wall3', 0, 0.1 + wh / 2, 0, w, wh, d);
+  // timber frame showing in the mud wall
+  for (const u of [-0.5, 0.5]) b.box('timber', u * w, 0.1 + wh / 2, d / 2 + 0.01, 0.08, wh, 0.03);
+  b.box('timber', 0, 0.1 + wh - 0.05, d / 2 + 0.01, w, 0.08, 0.03);
+  b.box('door', w * 0.12, 0.1 + 0.5, d / 2 + 0.02, 0.48, 1.0, 0.03);
+  b.box('post', -w * 0.25, 0.1 + 0.75, d / 2 + 0.02, 0.42, 0.3, 0.03);
+  for (let u = -w * 0.25 - 0.18; u <= -w * 0.25 + 0.19; u += 0.09)
+    b.box('trunk', u, 0.1 + 0.75, d / 2 + 0.04, 0.025, 0.3, 0.02);
+  hipRoof(b, THATCH[(h.roof + 1) % 2] ?? 'wall3', w, d, 0.1 + wh, 1.05 + rng() * 0.2, 0.45);
+  // a water jar by the door
+  b.sphere('roof3', w * 0.42, 0.22, d / 2 + 0.25, 0.2, 0.22, 0.2, 10);
+}
+
+/** A tiled three-bay house ("nhà ngói"): a brick plinth, cream walls behind a verandah of four columns, a red tiled gable. */
+function tileHouse(b: Builder, h: VillageHouse, rng: () => number): void {
+  const { w, d } = h;
+  const py = 0.22;
+  const wh = 1.55;
+  b.box('brick', 0, py / 2, 0, w + 0.2, py, d + 0.2);
+  const rd = d - 0.6;
+  const rz = -0.3;
+  b.box('wall5', 0, py + wh / 2, rz, w, wh, rd);
+  for (const u of [-0.42, -0.15, 0.15, 0.42])
+    b.box('timber', u * w, py + wh / 2, d / 2 - 0.1, 0.12, wh, 0.12);
+  // three doors, the middle one larger
+  for (const [u, dw] of [
+    [-1 / 3, 0.5],
+    [0, 0.7],
+    [1 / 3, 0.5],
+  ] as const) {
+    b.box('door', u * w, py + 0.6, rz + rd / 2 + 0.02, dw, 1.2, 0.03);
+    b.box('frame', u * w, py + 1.24, rz + rd / 2 + 0.03, dw + 0.08, 0.06, 0.03);
+  }
+  const roof = ROOFS[1 + (h.roof % 2)] ?? 'roof1';
+  gable(b, roof, 'wall5', w, d, py + wh, 1.0, 0.3);
+  // curled ridge ends
+  for (const s of [-1, 1]) b.box('roof2', s * (w / 2 + 0.25), py + wh + 1.08, 0, 0.18, 0.18, 0.14);
+  // the brick yard in front
+  b.box('brick', 0, 0.01, d / 2 + 0.55, w * 0.7, 0.02, 0.7);
+  if (rng() < 0.6) b.sphere('roof3', w / 2 - 0.2, py + 0.2, d / 2 - 0.2, 0.16, 0.2, 0.16, 8);
+}
+
+/** A small granary on short posts, its hatch at the front, under a pyramid of thatch. */
+function granary(b: Builder, h: VillageHouse): void {
+  const { w, d } = h;
+  const fy = 0.6;
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) {
+      b.box('trunk', (sx * (w - 0.3)) / 2, fy / 2, (sz * (d - 0.3)) / 2, 0.12, fy, 0.12);
+      b.cyl('stone', (sx * (w - 0.3)) / 2, fy - 0.08, (sz * (d - 0.3)) / 2, 0.13, 0.05, 8);
+    }
+  b.box('timber', 0, fy + 0.04, 0, w - 0.1, 0.08, d - 0.1);
+  b.box('wood', 0, fy + 0.08 + 0.45, 0, w - 0.3, 0.9, d - 0.3);
+  b.box('door', 0, fy + 0.08 + 0.42, (d - 0.3) / 2 + 0.02, 0.42, 0.5, 0.03);
+  hipRoof(b, THATCH[h.roof % 2] ?? 'wall3', w - 0.3, d - 0.3, fy + 0.98, 1.0, 0.32);
+  ladder(b, 0, (d - 0.3) / 2, (d - 0.3) / 2 + 0.3, fy + 0.06);
+}
+
+/** The village's wet rice: each field a sheet of water inside a low earth bund, the rice in rows (young, lush or ripe). */
+function villagePaddies(b: Builder, rng: () => number): void {
+  VILLAGE.paddies.forEach((p, i) => {
+    b.push(p.x, 0, p.z, p.ry);
+    for (const s of [-1, 1]) {
+      b.box('roof3', 0, 0.05, (s * p.d) / 2, p.w + 0.14, 0.1, 0.14);
+      b.box('roof3', (s * p.w) / 2, 0.05, 0, 0.14, 0.1, p.d);
+    }
+    b.box('roof4', 0, 0.035, 0, p.w - 0.1, 0.02, p.d - 0.1);
+    // 0 just planted (short, sparse, the water showing), 1 – 2 lush green, 3 ripening gold; a grown field is a carpet of
+    // leaves with tufts standing out of it (cheap: one box and a few cones per field)
+    const stage = i % 9 === 4 ? 3 : i % 6 === 1 ? 0 : 1 + (i % 2);
+    const key = stage === 3 ? 'wall3' : stage === 0 ? 'leaf2' : i % 2 ? 'leaf' : 'leaf2';
+    if (stage) b.box(key, 0, 0.2, 0, p.w - 0.42, 0.04, p.d - 0.42);
+    const step = stage === 0 ? 0.42 : 0.55;
+    const hh = stage === 0 ? 0.22 : stage === 3 ? 0.42 : 0.36;
+    for (let x = -p.w / 2 + 0.3; x < p.w / 2 - 0.2; x += step)
+      for (let z = -p.d / 2 + 0.3; z < p.d / 2 - 0.2; z += step) {
+        const k = 0.85 + rng() * 0.3;
+        b.cone(
+          key,
+          x + (rng() - 0.5) * 0.08,
+          0.03,
+          z,
+          (stage ? 0.2 : 0.12) * k,
+          hh * k,
+          5,
+          rng() * 3,
+        );
+        if (stage === 3) b.sphere('flower2', x, 0.03 + hh * k * 0.85, z, 0.06, 0.08, 0.06, 5);
+      }
     b.pop();
   });
-  for (const p of VILLAGE.plots) plot(b, p, rng);
+  // life in the fields: egrets, farmers in conical hats, a scarecrow or two
+  const spot = (i: number, u: number, v: number): [number, number, number] => {
+    const p = VILLAGE.paddies[i % VILLAGE.paddies.length];
+    if (!p) return [0, 0, 0];
+    const lx = u * p.w;
+    const lz = v * p.d;
+    return [
+      p.x + lx * Math.cos(p.ry) + lz * Math.sin(p.ry),
+      p.z - lx * Math.sin(p.ry) + lz * Math.cos(p.ry),
+      p.ry,
+    ];
+  };
+  for (let i = 2; i < VILLAGE.paddies.length; i += 7) {
+    const [x, z, ry] = spot(i, 0.2 - (i % 3) * 0.2, 0.15);
+    egret(b, x, z, ry + i);
+  }
+  for (const i of [5, 23, 41]) {
+    const [x, z, ry] = spot(i, 0.1, -0.1);
+    farmer(b, x, z, ry + 0.4);
+  }
+  for (const i of [12, 50]) {
+    const [x, z] = spot(i, 0, 0);
+    scarecrow(b, x, z);
+  }
+}
+
+/** The trails: packed earth along polylines (a disc at each bend so the turns stay round). */
+function trails(b: Builder): void {
+  const earth = tex('court', 'paving');
+  for (const t of VILLAGE.trails) {
+    const y = t.w < 1 ? 0.003 : 0.004;
+    t.pts.forEach(([x, z], i) => {
+      const n = t.pts[i + 1];
+      if (n) {
+        const len = Math.hypot(n[0] - x, n[1] - z);
+        b.box(
+          earth,
+          (x + n[0]) / 2,
+          y,
+          (z + n[1]) / 2,
+          t.w,
+          0.004,
+          len,
+          Math.atan2(n[0] - x, n[1] - z),
+          0.5,
+        );
+      }
+      if (i > 0 && n) b.disc(earth, x, y + 0.0021, z, t.w / 2, 12, 0.5);
+    });
+  }
+}
+
+/** The riverside village: trails, houses of five styles, paddies, plots, haystacks, bamboo (its trees are the town's). */
+function buildVillage(b: Builder, rng: () => number): void {
+  trails(b);
+  VILLAGE.houses.forEach((h, i) => {
+    b.push(h.x, 0, h.z, h.ry);
+    if (h.style === 'stilt') stiltHouse(b, h);
+    else if (h.style === 'thatch') thatchCottage(b, h, rng);
+    else if (h.style === 'tile') tileHouse(b, h, rng);
+    else if (h.style === 'granary') granary(b, h);
+    else cabin(b, h.w, h.d, ROOFS[h.roof % ROOFS.length] ?? 'roof3', rng, i % 3 !== 1);
+    b.pop();
+  });
+  villagePaddies(b, rng);
+  for (const p of VILLAGE.plots) {
+    b.push(p.x, 0, p.z, p.ry);
+    plot(b, { x: 0, z: 0, w: p.w, d: p.d }, rng);
+    b.pop();
+  }
   for (const d of VILLAGE.stacks) haystack(b, d);
   for (const d of VILLAGE.bamboo) bamboo(b, d, rng);
 }

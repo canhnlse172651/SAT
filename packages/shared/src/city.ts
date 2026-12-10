@@ -175,16 +175,41 @@ export const LAKE_SHORE: Rect = {
   x0: EAST_BARRIER.x1 + 3.5,
   x1: MAP.x1,
   z0: EAST_OUTSKIRTS.z1,
-  z1: EAST_OUTSKIRTS.z1 + 34,
+  z1: EAST_OUTSKIRTS.z1 + 38,
 };
-/** The lake: an ellipse about (x, z) with gentle bays and points (`farmLakeRadius`). */
-export const FARM_LAKE = { x: 80.2, z: 48, rx: 12.4, rz: 10.2 } as const;
+/**
+ * The lake: an ellipse about (x, z) bent out of shape (`farmLakeRadius`) — (V26-109, owner 2026-12-10: «kích thước cho to
+ * hơn xíu, và hình dạng của nó phải kiểu k cân đối cho giống thực tế») about a fifth larger than the first one, a wide
+ * lobe to the south-west, a flatter north-east shore where the river comes in, bays and points.
+ */
+export const FARM_LAKE = { x: 81, z: 50.5, rx: 12.8, rz: 11.8 } as const;
 /** The distance from the lake's centre to its shore along the bearing `a` (radians, from +x towards +z). */
 export function farmLakeRadius(a: number): number {
   const c = Math.cos(a) / FARM_LAKE.rx;
   const s = Math.sin(a) / FARM_LAKE.rz;
-  return (1 + 0.06 * Math.sin(3 * a + 0.7) + 0.035 * Math.sin(5 * a + 2.1)) / Math.hypot(c, s);
+  const bend =
+    1 +
+    0.11 * Math.sin(a - 0.7) +
+    0.075 * Math.sin(2 * a + 2.4) +
+    0.05 * Math.sin(3 * a + 0.7) +
+    0.03 * Math.sin(5 * a + 2.1);
+  return bend / Math.hypot(c, s);
 }
+/** The point `grow` beyond the lake's shore (negative: into the water) along the bearing `a`. */
+export function farmLakeShore(a: number, grow: number): { x: number; z: number } {
+  const r = farmLakeRadius(a) + grow;
+  return { x: FARM_LAKE.x + Math.cos(a) * r, z: FARM_LAKE.z + Math.sin(a) * r };
+}
+/**
+ * (V26-109, owner: «có các bến thuyền nhỏ nhỏ trong biển hồ») the lake's small boat landings: a plank jetty `len` long from
+ * the shore at the bearing `a` straight to the lake's centre, a boat moored beside it (drawn on the web).
+ */
+export const FARM_LAKE_DOCKS: readonly { a: number; len: number }[] = [
+  { a: -2.2, len: 2.6 },
+  { a: -2.95, len: 3.2 },
+  { a: 2.35, len: 3.4 },
+  { a: 1.3, len: 2.4 },
+];
 /** True on the farm's lake. */
 export function inFarmLake(x: number, z: number): boolean {
   const dx = x - FARM_LAKE.x;
@@ -728,68 +753,193 @@ export function onNorthLane(x: number, z: number): boolean {
   return x >= NORTH_LANE.x0 && x <= NORTH_LANE.x1 && z >= NORTH_LANE.z0 && z <= NORTH_LANE.z1;
 }
 
-/** One of the village's small houses: footprint w × d in its own frame (door side = +z), turned by `turn` quarter turns. */
-export interface VillageHouse {
+/** A box w × d about (x, z) turned by `ry` about y: its front (local +z) faces (sin ry, cos ry). */
+export interface TurnedBox {
   x: number;
   z: number;
   w: number;
   d: number;
-  turn: 0 | 1 | 2 | 3;
+  ry: number;
+}
+
+/**
+ * The village's house styles (V26-109): a log cabin like the farm's, a stilt house ("nhà sàn") with a steep thatched
+ * roof, a thatched cottage with earthen walls ("nhà tranh vách đất"), a tiled three-bay house with a front verandah
+ * ("nhà ngói"), a small granary on posts.
+ */
+export const VILLAGE_STYLES = ['log', 'stilt', 'thatch', 'tile', 'granary'] as const;
+export type VillageStyle = (typeof VILLAGE_STYLES)[number];
+
+/** One of the village's small houses: footprint w × d in its own frame (door side = +z), turned by `ry`. */
+export interface VillageHouse extends TurnedBox {
+  style: VillageStyle;
   /** Index into the web's roof colours. */
   roof: number;
 }
 
+/** A packed-earth trail of the village: a polyline `w` wide (drawn only; it lies on the walkable grass). */
+export interface VillageTrail {
+  w: number;
+  pts: readonly (readonly [number, number])[];
+}
+
 /**
- * The riverside village (V26-107): small log houses like the farm's cabins in hamlets on both banks — the west hamlet and
- * the east hamlet at their footbridges, the lane's hamlet at its bridge, a few houses in the valley north of the farm —,
- * fenced vegetable plots, haystacks, bamboo clumps, a water wheel, a jetty with a moored boat, trees, packed-earth paths
- * along both banks to the bridges (drawn only; they lie on the walkable grass). Scenery: no name, no tap action, no
- * "Chỉ đường" row.
+ * The riverside village (V26-107; V26-109, owner 2026-12-10: «các kiến trúc ngôi nhà 2 bên bờ sông đang bị giống nhau …
+ * vị trí nó phải như một bản làng, không được quy hoạch đồng đều như trong thành phố, và có trồng lúa nước 2 bên bờ
+ * sông»): hamlets at the west and east footbridges, at the lane's bridge and in the valley north of the farm, each a
+ * loose cluster of houses of different styles and sizes turned to their own footpaths at odd angles (no two in line);
+ * meandering trails along both banks at a changing distance from the water, joined to the bridges; small wet rice
+ * paddies in terraced groups on both banks (each field an obstacle); fenced vegetable plots, haystacks, bamboo clumps, a
+ * water wheel, a jetty with a moored boat, trees. Scenery: no name, no tap action, no "Chỉ đường" row. Laid out once by a
+ * seeded generator; the numbers are its output.
  */
 export const VILLAGE = {
   houses: [
-    // the west hamlet: north bank, south bank
-    { x: -43.0, z: -87.6, w: 2.8, d: 2.5, turn: 0, roof: 0 },
-    { x: -31.4, z: -87.6, w: 2.6, d: 2.4, turn: 0, roof: 2 },
-    { x: -44.6, z: -68.8, w: 2.8, d: 2.5, turn: 0, roof: 1 },
-    { x: -30.2, z: -68.6, w: 2.6, d: 2.4, turn: 0, roof: 3 },
-    // the lane's hamlet: north bank (two facing the lane, two at the bank path's end), south bank
-    { x: -6.4, z: -79.6, w: 2.8, d: 2.5, turn: 1, roof: 3 },
-    { x: 6.6, z: -80.2, w: 2.6, d: 2.4, turn: 3, roof: 1 },
-    { x: -5.0, z: -87.8, w: 2.8, d: 2.5, turn: 0, roof: 2 },
-    { x: 5.4, z: -87.6, w: 2.6, d: 2.4, turn: 0, roof: 0 },
-    { x: -6.6, z: -66.6, w: 2.6, d: 2.4, turn: 0, roof: 1 },
-    { x: 7.0, z: -66.6, w: 2.8, d: 2.4, turn: 0, roof: 2 },
-    // the east hamlet: north bank, south bank
-    { x: 32.6, z: -87.8, w: 2.8, d: 2.5, turn: 0, roof: 1 },
-    { x: 44.0, z: -87.6, w: 2.6, d: 2.4, turn: 0, roof: 3 },
-    { x: 31.6, z: -69.4, w: 2.6, d: 2.4, turn: 0, roof: 0 },
-    { x: 45.0, z: -69.0, w: 2.8, d: 2.5, turn: 0, roof: 2 },
-    // the valley north of the farm: east bank, south bank
-    { x: 84.0, z: -51.8, w: 2.8, d: 2.5, turn: 0, roof: 0 },
-    { x: 89.0, z: -52.0, w: 3.0, d: 2.6, turn: 0, roof: 1 },
-    { x: 85.4, z: -45.8, w: 3.0, d: 2.6, turn: 0, roof: 2 },
-    { x: 75.0, z: -33.6, w: 2.6, d: 2.4, turn: 0, roof: 3 },
-    { x: 88.4, z: -34.2, w: 2.8, d: 2.4, turn: 0, roof: 0 },
+    { x: -35.7, z: -87.3, w: 3.8, d: 2.7, ry: -0.59, style: 'stilt', roof: 1 },
+    { x: -49, z: -85.2, w: 3.2, d: 2.2, ry: 0.38, style: 'thatch', roof: 3 },
+    { x: -39.2, z: -68.8, w: 2.6, d: 2.6, ry: 2.77, style: 'log', roof: 3 },
+    { x: -30.5, z: -69.6, w: 1.6, d: 1.6, ry: 2.55, style: 'granary', roof: 1 },
+    { x: -46.7, z: -70.8, w: 4, d: 2.6, ry: 2.32, style: 'tile', roof: 0 },
+    { x: 11.9, z: -64.9, w: 4.4, d: 2.9, ry: -1.98, style: 'tile', roof: 2 },
+    { x: -18.6, z: -82.7, w: 2.8, d: 2.5, ry: -0.32, style: 'thatch', roof: 3 },
+    { x: -11, z: -84.9, w: 3.6, d: 2.9, ry: 0.19, style: 'stilt', roof: 2 },
+    { x: -5.9, z: -84.1, w: 3, d: 2.5, ry: 1.24, style: 'log', roof: 1 },
+    { x: 19.5, z: -70.3, w: 2, d: 2, ry: 2.4, style: 'granary', roof: 0 },
+    { x: 4.7, z: -64.3, w: 3.2, d: 2.4, ry: -2.94, style: 'thatch', roof: 0 },
+    { x: 44.6, z: -87.7, w: 2.9, d: 2.5, ry: -0.16, style: 'log', roof: 2 },
+    { x: 49.4, z: -84.4, w: 4.1, d: 2.6, ry: -0.74, style: 'stilt', roof: 2 },
+    { x: 49.5, z: -65.7, w: 4.2, d: 3, ry: 2.66, style: 'tile', roof: 3 },
+    { x: 37.5, z: -71.4, w: 1.9, d: 1.9, ry: 2.9, style: 'granary', roof: 2 },
+    { x: 26.2, z: -69.1, w: 3.7, d: 2.7, ry: -3.49, style: 'stilt', roof: 0 },
+    { x: 90.6, z: -47.1, w: 2.9, d: 2.5, ry: 0.29, style: 'thatch', roof: 3 },
+    { x: 66.7, z: -50.1, w: 4.1, d: 2.9, ry: 0.89, style: 'tile', roof: 3 },
+    { x: 66, z: -35.4, w: 3.7, d: 3, ry: 2.22, style: 'stilt', roof: 0 },
+    { x: 91.5, z: -52, w: 2.7, d: 2.4, ry: -1.88, style: 'log', roof: 0 },
   ] as readonly VillageHouse[],
+  paddies: [
+    { x: -52.8, z: -68.1, w: 2.4, d: 2.6, ry: 1.86 },
+    { x: -52.1, z: -65.9, w: 1.8, d: 2.6, ry: 1.86 },
+    { x: -49.1, z: -66.6, w: 2.4, d: 2.9, ry: 1.86 },
+    { x: -27.2, z: -66.1, w: 2.5, d: 2.8, ry: 1.21 },
+    { x: -23.4, z: -67.4, w: 2.1, d: 2.8, ry: 1.21 },
+    { x: -24.4, z: -64.9, w: 2.6, d: 2.8, ry: 1.21 },
+    { x: -20.7, z: -66.5, w: 2.2, d: 2.4, ry: 1.21 },
+    { x: -21.6, z: -64.1, w: 2.3, d: 2.4, ry: 1.21 },
+    { x: -18.6, z: -63.3, w: 2.1, d: 3.3, ry: 1.21 },
+    { x: 81.6, z: -72.3, w: 2, d: 2.4, ry: 0.79 },
+    { x: 83.7, z: -70.6, w: 2.4, d: 2.5, ry: 0.79 },
+    { x: 85.7, z: -68.7, w: 2.6, d: 2.5, ry: 0.79 },
+    { x: 87.8, z: -66.2, w: 1.9, d: 3.3, ry: 0.79 },
+    { x: -64.5, z: -84.8, w: 2.5, d: 2.3, ry: 1.55 },
+    { x: -61.9, z: -84.9, w: 2.5, d: 2.3, ry: 1.55 },
+    { x: -59.1, z: -84.5, w: 2.3, d: 2.9, ry: 1.55 },
+    { x: -56.1, z: -84.9, w: 2.7, d: 2.4, ry: 1.55 },
+    { x: -77, z: -72.6, w: 2.1, d: 3.1, ry: 1.22 },
+    { x: -77.8, z: -70.4, w: 2, d: 3.1, ry: 1.22 },
+    { x: -78.7, z: -68, w: 2.5, d: 3.1, ry: 1.22 },
+    { x: -75.6, z: -66.5, w: 2.5, d: 3.1, ry: 1.22 },
+    { x: -71.9, z: -68, w: 2.4, d: 2.4, ry: 1.22 },
+    { x: -72.7, z: -65.6, w: 2.2, d: 2.4, ry: 1.22 },
+    { x: -69.3, z: -67, w: 2, d: 2.5, ry: 1.22 },
+    { x: -70.1, z: -64.8, w: 2, d: 2.5, ry: 1.22 },
+    { x: -66.9, z: -65.8, w: 2.7, d: 2.4, ry: 1.22 },
+    { x: -67.7, z: -63.4, w: 1.9, d: 2.4, ry: 1.22 },
+    { x: -63.9, z: -64.9, w: 2.3, d: 3.2, ry: 1.22 },
+    { x: 40.3, z: -68.2, w: 2.1, d: 2.3, ry: 1.53 },
+    { x: 43.1, z: -69.8, w: 2.4, d: 2.6, ry: 1.53 },
+    { x: 43, z: -67.2, w: 2.3, d: 2.6, ry: 1.53 },
+    { x: 45.8, z: -69.4, w: 2.6, d: 2.3, ry: 1.53 },
+    { x: -29.2, z: -83.5, w: 2.6, d: 2.7, ry: 1.28 },
+    { x: -28.4, z: -85.9, w: 1.9, d: 2.7, ry: 1.28 },
+    { x: -27.7, z: -88.2, w: 2.4, d: 2.7, ry: 1.28 },
+    { x: -25.5, z: -84.4, w: 1.9, d: 3.2, ry: 1.28 },
+    { x: -24.8, z: -86.7, w: 2.3, d: 3.2, ry: 1.28 },
+    { x: -22.4, z: -83.7, w: 1.9, d: 2.7, ry: 1.28 },
+    { x: -21.7, z: -85.9, w: 2, d: 2.7, ry: 1.28 },
+    { x: 72, z: -78.9, w: 2, d: 2.4, ry: 1.34 },
+    { x: 72.5, z: -81.4, w: 2.6, d: 2.4, ry: 1.34 },
+    { x: 74.8, z: -78.1, w: 1.8, d: 2.9, ry: 1.34 },
+    { x: 75.3, z: -80.3, w: 2.1, d: 2.9, ry: 1.34 },
+    { x: 77.6, z: -77.6, w: 2.5, d: 2.3, ry: 1.34 },
+    { x: 78.2, z: -80.3, w: 2.4, d: 2.3, ry: 1.34 },
+    { x: 9.7, z: -85.8, w: 2.5, d: 2.5, ry: 1.96 },
+    { x: 12.1, z: -87, w: 2.6, d: 2.3, ry: 1.96 },
+    { x: 16, z: -85.5, w: 2.5, d: 3.2, ry: 1.96 },
+    { x: 15, z: -88, w: 2.3, d: 3.2, ry: 1.96 },
+    { x: 19.3, z: -86.5, w: 2.7, d: 3, ry: 1.96 },
+    { x: 22.1, z: -87.6, w: 1.9, d: 2.4, ry: 1.96 },
+    { x: 72.8, z: -55.7, w: 1.9, d: 2.5, ry: -0.98 },
+    { x: 71.5, z: -57.7, w: 2.4, d: 2.5, ry: -0.98 },
+    { x: 70.2, z: -54.1, w: 2.5, d: 3.2, ry: -0.98 },
+    { x: 68.6, z: -56.3, w: 2.4, d: 3.2, ry: -0.98 },
+    { x: 65.8, z: -54.7, w: 2.6, d: 2.8, ry: -0.98 },
+    { x: 63.3, z: -78.9, w: 2.2, d: 2.5, ry: 1.18 },
+    { x: 64.2, z: -81.2, w: 2.2, d: 2.5, ry: 1.18 },
+    { x: 66.9, z: -79.8, w: 2.4, d: 2.9, ry: 1.18 },
+    { x: 32.1, z: -70.2, w: 1.8, d: 3.2, ry: 1.54 },
+    { x: 32, z: -68.1, w: 1.9, d: 3.2, ry: 1.54 },
+    { x: 35.2, z: -67, w: 2.1, d: 2.8, ry: 1.54 },
+    { x: 53.3, z: -86.6, w: 2.4, d: 2.4, ry: 1.22 },
+    { x: 55.2, z: -83.1, w: 2.5, d: 2.9, ry: 1.22 },
+    { x: 56, z: -85.5, w: 2, d: 2.9, ry: 1.22 },
+    { x: 27.6, z: -86.6, w: 2.2, d: 3.3, ry: 1.74 },
+    { x: 30.9, z: -87.4, w: 2.6, d: 2.9, ry: 1.74 },
+    { x: 34.2, z: -87.6, w: 2, d: 3.2, ry: 1.74 },
+    { x: -47.4, z: -88.8, w: 1.8, d: 2.9, ry: 1.66 },
+    { x: -44.2, z: -86.9, w: 2.4, d: 2.6, ry: 1.66 },
+    { x: -41.4, z: -87.1, w: 2.6, d: 2.3, ry: 1.66 },
+    { x: -12.5, z: -62.6, w: 1.8, d: 2.9, ry: 1.59 },
+    { x: -9.5, z: -62.8, w: 1.9, d: 2.5, ry: 1.59 },
+    { x: -6.7, z: -63.1, w: 2.2, d: 2.6, ry: 1.59 },
+    { x: 5.4, z: -82.6, w: 2, d: 2.7, ry: 1.75 },
+    { x: 9.4, z: -78.3, w: 2.3, d: 3, ry: 1.75 },
+    { x: 12.6, z: -79, w: 2.7, d: 3, ry: 1.75 },
+    { x: 85.3, z: -76.9, w: 2.6, d: 3.3, ry: 0.73 },
+    { x: 86.9, z: -74, w: 2.3, d: 2.5, ry: 0.73 },
+    { x: 88.3, z: -71.6, w: 2.3, d: 2.4, ry: 0.73 },
+    { x: 54.6, z: -64.9, w: 2.1, d: 2.4, ry: 1.31 },
+    { x: 57.5, z: -64.3, w: 2.4, d: 3, ry: 1.31 },
+    { x: 60.6, z: -63.6, w: 2, d: 2.7, ry: 1.31 },
+    { x: -72.8, z: -81.8, w: 2.5, d: 2.3, ry: 1.25 },
+    { x: -71.9, z: -84.3, w: 2.3, d: 2.3, ry: 1.25 },
+    { x: -71.1, z: -86.8, w: 2.3, d: 2.3, ry: 1.25 },
+    { x: -70.4, z: -80.9, w: 2.3, d: 2.2, ry: 1.25 },
+    { x: -68.8, z: -85.5, w: 2.3, d: 2.2, ry: 1.25 },
+    { x: -67.8, z: -80, w: 2.2, d: 2.6, ry: 1.25 },
+    { x: -59.3, z: -77.8, w: 1.9, d: 3.1, ry: 1.75 },
+    { x: -56.3, z: -78.5, w: 2.1, d: 2.6, ry: 1.75 },
+    { x: -53.4, z: -79.2, w: 2.5, d: 2.8, ry: 1.75 },
+    { x: 92.7, z: -63.4, w: 1.9, d: 2.5, ry: -0.07 },
+    { x: 89.3, z: -57.3, w: 2.4, d: 2.7, ry: -0.07 },
+    { x: 92.1, z: -57.1, w: 2.7, d: 2.7, ry: -0.07 },
+    { x: -34.8, z: -68.5, w: 2.5, d: 2.2, ry: 1.4 },
+    { x: -35.2, z: -66.1, w: 1.8, d: 2.2, ry: 1.4 },
+    { x: -32.1, z: -66.1, w: 2.4, d: 3.3, ry: 1.4 },
+  ] as readonly TurnedBox[],
   /** Fenced vegetable plots (the fence is their edge). */
   plots: [
-    { x: -25.6, z: -69.0, w: 2.4, d: 2.8 },
-    { x: -11.8, z: -80.4, w: 2.4, d: 2.8 },
-    { x: 38.6, z: -87.6, w: 3.0, d: 2.2 },
-    { x: 94.0, z: -46.0, w: 2.6, d: 2.8 },
-  ] as readonly Box[],
+    { x: -16.1, z: -86.6, w: 2.9, d: 2.1, ry: -0.42 },
+    { x: 64.9, z: -45.4, w: 3, d: 2, ry: 1.07 },
+    { x: -6, z: -88.5, w: 2.6, d: 2.5, ry: 1.33 },
+    { x: -6, z: -80.1, w: 2.3, d: 2.1, ry: 1.33 },
+    { x: 26.9, z: -63.8, w: 2.6, d: 2.5, ry: -3.47 },
+  ] as readonly TurnedBox[],
   stacks: [
-    { x: -48.8, z: -69.4, r: 0.5 },
-    { x: 11.4, z: -66.8, r: 0.5 },
-    { x: 49.6, z: -69.4, r: 0.5 },
-    { x: 95.0, z: -42.0, r: 0.5 },
+    { x: 29.3, z: -66, r: 0.5 },
+    { x: -41.8, z: -67, r: 0.5 },
+    { x: 14.9, z: -69.7, r: 0.5 },
+    { x: 15.9, z: -63.3, r: 0.5 },
+    { x: 94.1, z: -50.9, r: 0.5 },
+    { x: 40.3, z: -71.6, r: 0.5 },
   ] as readonly Disc[],
   bamboo: [
-    { x: -24.8, z: -86.8, r: 0.55 },
-    { x: -10.4, z: -87.6, r: 0.55 },
-    { x: 49.4, z: -87.0, r: 0.55 },
-    { x: 92.6, z: -42.0, r: 0.55 },
+    { x: 48.8, z: -89.3, r: 0.55 },
+    { x: 86.8, z: -48.1, r: 0.55 },
+    { x: 94.2, z: -44.9, r: 0.55 },
+    { x: -35.3, z: -71.1, r: 0.55 },
+    { x: 64.6, z: -31.8, r: 0.55 },
+    { x: 28.8, z: -72.4, r: 0.55 },
+    { x: 35.3, z: -72.4, r: 0.55 },
   ] as readonly Disc[],
   /**
    * The water wheel on the south bank by the west hamlet: its frame on the bank is the obstacle; the wheel turns in the
@@ -800,36 +950,455 @@ export const VILLAGE = {
   jetty: { x: 86.4, z: -40.3, w: 0.9, d: 2.8 } as Box,
   boat: { x: 88.4, z: -38.9, len: 2.4 },
   trees: [
-    { x: -48.6, z: -86.2, kind: 'tree', s: 1.05 },
-    { x: -22.0, z: -68.6, kind: 'pine', s: 1.0 },
-    { x: -13.0, z: -67.0, kind: 'tree', s: 1.0 },
-    { x: 12.6, z: -87.0, kind: 'pine', s: 1.0 },
-    { x: 24.6, z: -68.0, kind: 'tree', s: 1.0 },
-    { x: 26.6, z: -87.0, kind: 'cherry', s: 0.9 },
-    { x: 52.0, z: -86.0, kind: 'tree', s: 1.0 },
-    { x: 55.0, z: -67.2, kind: 'pine', s: 1.0 },
-    { x: 77.8, z: -53.7, kind: 'pine', s: 1.0 },
-    { x: 86.6, z: -55.4, kind: 'tree', s: 1.0 },
-    { x: 95.4, z: -38.6, kind: 'tree', s: 1.0 },
-    { x: 78.4, z: -35.0, kind: 'tree', s: 0.95 },
+    { x: 64, z: -38.5, kind: 'tree', s: 1.06 },
+    { x: -41.9, z: -71.8, kind: 'tree', s: 1.08 },
+    { x: -39.5, z: -62.8, kind: 'pine', s: 1.08 },
+    { x: 66.5, z: -41.9, kind: 'cherry', s: 0.99 },
+    { x: -49.9, z: -79.4, kind: 'tree', s: 1.14 },
+    { x: 22.3, z: -67.4, kind: 'tree', s: 1.11 },
+    { x: -14.3, z: -81.8, kind: 'tree', s: 0.95 },
+    { x: -42.9, z: -63.6, kind: 'pine', s: 1.06 },
+    { x: -32.9, z: -89.2, kind: 'cherry', s: 0.95 },
+    { x: 47.6, z: -62.3, kind: 'tree', s: 0.93 },
+    { x: 68, z: -31.3, kind: 'tree', s: 1.12 },
+    { x: -27.1, z: -73.1, kind: 'tree', s: 0.97 },
+    { x: -51.8, z: -87.4, kind: 'pine', s: 0.93 },
+    { x: -51.6, z: -71.7, kind: 'cherry', s: 1.02 },
   ] as readonly TreePlan[],
-  /** Packed-earth paths: along both banks, to the bridges, the lane on north, through the valley (drawn only). */
-  paths: [
-    { x: 4.0, z: -64.0, w: 132.0, d: 1.0 },
-    { x: 18.2, z: -84.0, w: 148.4, d: 1.0 },
-    { x: 0.0, z: -80.45, w: 1.4, d: 11.1 },
-    { x: -37.0, z: -70.3, w: 1.1, d: 12.6 },
-    { x: -37.0, z: -82.7, w: 1.1, d: 2.6 },
-    { x: 38.0, z: -70.7, w: 1.1, d: 13.4 },
-    { x: 38.0, z: -83.1, w: 1.1, d: 1.8 },
-    { x: 92.4, z: -66.4, w: 1.0, d: 35.2 },
-    { x: 88.0, z: -48.8, w: 15.6, d: 1.0 },
-    { x: 81.4, z: -44.6, w: 1.1, d: 7.6 },
-    { x: 81.4, z: -33.1, w: 1.1, d: 6.2 },
-    { x: 79.4, z: -30.9, w: 31.8, d: 1.0 },
-    { x: 68.6, z: -47.45, w: 1.0, d: 33.1 },
-  ] as readonly Box[],
+  /** Trails along both banks to the bridges (1 wide), the lane's north path (1.4), footpaths to the doors (0.6). */
+  trails: [
+    {
+      w: 1,
+      pts: [
+        [-69.7, -83.4],
+        [-68.7, -83],
+        [-67.3, -82.4],
+        [-65.5, -81.7],
+        [-63.5, -81.1],
+        [-61.3, -80.7],
+        [-59.1, -80.6],
+        [-56.8, -80.9],
+        [-54.5, -81.4],
+        [-52, -82],
+        [-49.3, -82.6],
+        [-46.3, -83.1],
+        [-43.3, -83.3],
+        [-40.2, -83.1],
+        [-37.2, -82.8],
+        [-34.2, -82.2],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [-25.5, -80.2],
+        [-22.6, -79.5],
+        [-19.8, -78.9],
+        [-17, -78.3],
+        [-14.3, -77.8],
+        [-11.8, -77.4],
+        [-9.4, -77.1],
+        [-7.1, -77],
+        [-4.7, -77.1],
+        [-2.4, -77.4],
+        [-0.1, -77.8],
+        [2.1, -78.4],
+        [4.3, -79.1],
+        [6.4, -79.8],
+        [8.5, -80.6],
+        [10.8, -81.2],
+        [13.3, -81.9],
+        [16.2, -82.5],
+        [19.3, -83.1],
+        [22.6, -83.6],
+        [25.9, -84.1],
+        [29.2, -84.5],
+        [32.3, -84.7],
+        [35.2, -84.9],
+        [38.1, -84.7],
+        [40.9, -84.3],
+        [43.7, -83.5],
+        [46.6, -82.4],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [57.3, -77.4],
+        [59.9, -76.7],
+        [62.5, -76.3],
+        [65.3, -76],
+        [68.3, -75.7],
+        [71.4, -75.1],
+        [74.6, -74],
+        [77.8, -72.4],
+        [80.6, -70.1],
+        [83, -67.4],
+        [84.8, -64.3],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [86.6, -58],
+        [86.5, -54.8],
+        [85.8, -51.6],
+        [84.6, -48.8],
+        [83, -46.4],
+        [81.4, -44.7],
+        [79.9, -43.6],
+        [78.7, -43.2],
+        [77.9, -43.2],
+        [77.5, -43.3],
+        [77.3, -43.3],
+        [77.2, -43.1],
+        [77.1, -42.9],
+        [77.2, -42.6],
+        [77.6, -42.4],
+        [78.1, -42.4],
+        [78.7, -42.4],
+        [79.5, -42.4],
+        [80.5, -42.5],
+        [81.4, -42.5],
+        [82.3, -42.5],
+        [83.2, -42.6],
+        [84.1, -42.6],
+        [84.8, -42.7],
+        [85.7, -42.8],
+        [87, -42.9],
+        [88.6, -42.8],
+        [90.3, -42.5],
+        [92.3, -41.9],
+        [94.2, -41],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [-74.6, -71.3],
+        [-73.3, -70.9],
+        [-71.3, -70.5],
+        [-68.8, -70.1],
+        [-65.8, -69.9],
+        [-62.5, -70],
+        [-59.2, -70.5],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [-44.1, -74.4],
+        [-41.6, -74.5],
+        [-39.3, -74.4],
+        [-37.1, -74.1],
+        [-35, -73.6],
+        [-32.8, -72.9],
+        [-30.5, -72.2],
+        [-28.1, -71.4],
+        [-25.4, -70.5],
+        [-22.5, -69.6],
+        [-19.4, -68.6],
+        [-16.3, -67.7],
+        [-13.2, -67],
+        [-10.4, -66.5],
+        [-7.6, -66.3],
+        [-5, -66.2],
+        [-2.5, -66.4],
+        [0.1, -66.9],
+        [2.7, -67.5],
+        [5.4, -68.3],
+        [8.1, -69.3],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [22.1, -74],
+        [24.9, -74.4],
+        [27.7, -74.5],
+        [30.4, -74.5],
+        [33.1, -74.5],
+        [35.6, -74.4],
+        [37.9, -74.4],
+        [40.1, -74.2],
+        [42.3, -73.9],
+        [44.3, -73.3],
+        [46.4, -72.4],
+        [48.5, -71.3],
+        [50.8, -70],
+        [53.4, -68.6],
+        [56.2, -67.4],
+        [59.3, -66.5],
+        [62.5, -65.9],
+        [65.6, -65.7],
+        [68.6, -65.7],
+        [71.2, -65.6],
+        [73.3, -65.1],
+        [75, -64.3],
+        [76.1, -63.2],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [77, -60],
+        [76.9, -58.4],
+        [76.5, -57],
+        [75.9, -55.7],
+        [75.1, -54.7],
+        [74.1, -53.7],
+        [72.8, -52.5],
+        [71.3, -51],
+        [69.9, -48.8],
+        [69, -46.1],
+        [68.6, -43.2],
+        [69, -40.3],
+        [70.3, -37.7],
+        [72.2, -35.6],
+        [74.1, -34.3],
+        [75.8, -33.4],
+        [77.4, -32.9],
+        [78.7, -32.6],
+        [79.7, -32.5],
+        [80.5, -32.3],
+        [81.4, -32.2],
+        [82.3, -32],
+        [83.2, -31.9],
+        [84.1, -31.8],
+        [85.3, -31.7],
+        [86.6, -31.7],
+        [87.4, -31.8],
+        [88.1, -32],
+        [88.7, -32.1],
+        [89.2, -32.1],
+        [89.5, -32],
+        [90.1, -31.7],
+        [91, -31.3],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [-37, -81.4],
+        [-37, -82.9],
+        [-37.2, -82.8],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [-37, -76.5],
+        [-37, -75.1],
+        [-37.1, -74.1],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [0, -70],
+        [0, -68.6],
+        [0.1, -66.9],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [38, -82.2],
+        [38, -83.6],
+        [38.1, -84.7],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [38, -77.3],
+        [38, -75.9],
+        [37.9, -74.4],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [81.4, -40.9],
+        [81.4, -42.3],
+        [81.4, -42.5],
+      ],
+    },
+    {
+      w: 1,
+      pts: [
+        [81.4, -36],
+        [81.4, -34.6],
+        [81.4, -32.2],
+      ],
+    },
+    {
+      w: 1.4,
+      pts: [
+        [0, -74.9],
+        [0, -86],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [-37, -85.4],
+        [-37, -82.9],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [-38.4, -70.8],
+        [-37.9, -74.2],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [-29.6, -71],
+        [-29.3, -71.8],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [-45.1, -72.3],
+        [-44.1, -74.4],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [9.7, -65.8],
+        [8.1, -69.3],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [-19.3, -80.7],
+        [-19.7, -78.9],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [-10.6, -82.6],
+        [-11.2, -77.3],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [-3.9, -83.4],
+        [0, -83.4],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [20.8, -71.7],
+        [22.1, -74],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [4.3, -66.4],
+        [3.8, -67.8],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [44.3, -85.6],
+        [43.7, -83.5],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [47.9, -82.8],
+        [46.6, -82.4],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [50.6, -67.8],
+        [51.6, -69.6],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [37.9, -73.2],
+        [38.1, -74.4],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [27, -71.2],
+        [26.9, -74.5],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [91.2, -45],
+        [90.4, -42.5],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [68.5, -48.6],
+        [69.7, -48.2],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [67.9, -36.9],
+        [70.2, -38],
+      ],
+    },
+    {
+      w: 0.6,
+      pts: [
+        [89.5, -52.6],
+        [86.2, -53.4],
+      ],
+    },
+  ] as readonly VillageTrail[],
 } as const;
+
+/**
+ * A turned box as obstacles: segments (each ≤ 0.8 wide, so its corners are rounded by ≤ 0.12) along its longer side, side
+ * by side across it — the walk grid grows them by the chibi's radius like any segment.
+ */
+function turnedBlockers(r: TurnedBox): Blocker[] {
+  const along = r.w >= r.d;
+  const long = along ? r.w : r.d;
+  const short = along ? r.d : r.w;
+  const n = Math.max(1, Math.ceil(short / 0.8));
+  const half = short / (2 * n);
+  const out: Blocker[] = [];
+  const at = (lx: number, lz: number): [number, number] => [
+    r.x + lx * Math.cos(r.ry) + lz * Math.sin(r.ry),
+    r.z - lx * Math.sin(r.ry) + lz * Math.cos(r.ry),
+  ];
+  for (let i = 0; i < n; i++) {
+    const off = -short / 2 + half * (2 * i + 1);
+    const u = Math.max(0, long / 2 - half);
+    const [ax, az] = along ? at(-u, off) : at(off, -u);
+    const [bx, bz] = along ? at(u, off) : at(off, u);
+    out.push({ kind: 'seg', ax, az, bx, bz, half });
+  }
+  return out;
+}
 
 /**
  * The mountains' foot in the map (strips), the farm's lake (strips) and the village's obstacles (V26-107); the river is the
@@ -851,10 +1420,10 @@ function northBlockers(): Blocker[] {
     });
   }
   // (2026-12-10) the farm's lake, as strips 0.3 deep across its water (a little wider than drawn, like the river)
-  for (let z = FARM_LAKE.z - FARM_LAKE.rz * 1.2; z < FARM_LAKE.z + FARM_LAKE.rz * 1.2; z += 0.3) {
+  for (let z = FARM_LAKE.z - FARM_LAKE.rz * 1.4; z < FARM_LAKE.z + FARM_LAKE.rz * 1.4; z += 0.3) {
     let x0 = Infinity;
     let x1 = -Infinity;
-    for (let x = FARM_LAKE.x - FARM_LAKE.rx * 1.2; x <= FARM_LAKE.x + FARM_LAKE.rx * 1.2; x += 0.1)
+    for (let x = FARM_LAKE.x - FARM_LAKE.rx * 1.4; x <= FARM_LAKE.x + FARM_LAKE.rx * 1.4; x += 0.1)
       if (inFarmLake(x, z) || inFarmLake(x, z + 0.3)) {
         x0 = Math.min(x0, x);
         x1 = Math.max(x1, x);
@@ -862,25 +1431,27 @@ function northBlockers(): Blocker[] {
     if (x0 <= x1) out.push({ kind: 'rect', x0: x0 - 0.1, x1: x1 + 0.1, z0: z, z1: z + 0.3 });
   }
   // the houses with their doorsteps, the plots, the stacks, the bamboo, the wheel's frame and the jetty
-  for (const h of VILLAGE.houses) {
-    const [w, d] = h.turn % 2 ? [h.d, h.w] : [h.w, h.d];
-    const step = 0.45;
-    out.push({
-      kind: 'rect',
-      x0: h.x - w / 2 - 0.04 - (h.turn === 3 ? step : 0),
-      x1: h.x + w / 2 + 0.04 + (h.turn === 1 ? step : 0),
-      z0: h.z - d / 2 - 0.04 - (h.turn === 2 ? step : 0),
-      z1: h.z + d / 2 + 0.04 + (h.turn === 0 ? step : 0),
-    });
-  }
-  for (const p of [...VILLAGE.plots, VILLAGE.jetty])
-    out.push({
-      kind: 'rect',
-      x0: p.x - p.w / 2,
-      x1: p.x + p.w / 2,
-      z0: p.z - p.d / 2,
-      z1: p.z + p.d / 2,
-    });
+  // (V26-109) the houses turned at odd angles, each with its doorstep 0.45 deep, the paddies and the plots
+  const step = 0.45;
+  for (const h of VILLAGE.houses)
+    out.push(
+      ...turnedBlockers({
+        x: h.x + (Math.sin(h.ry) * step) / 2,
+        z: h.z + (Math.cos(h.ry) * step) / 2,
+        w: h.w + 0.08,
+        d: h.d + 0.08 + step,
+        ry: h.ry,
+      }),
+    );
+  for (const p of [...VILLAGE.paddies, ...VILLAGE.plots]) out.push(...turnedBlockers(p));
+  const j = VILLAGE.jetty;
+  out.push({
+    kind: 'rect',
+    x0: j.x - j.w / 2,
+    x1: j.x + j.w / 2,
+    z0: j.z - j.d / 2,
+    z1: j.z + j.d / 2,
+  });
   for (const d of [...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel])
     out.push({ kind: 'disc', x: d.x, z: d.z, r: d.r });
   return out;
@@ -1610,12 +2181,17 @@ function civicLayout(kind: CivicKind, r: Rect): CivicLayout {
         { x: X0 + 35.6, z: -27.0, kind: 'pine', s: 1.2 },
         { x: X0 + 35.6, z: -2.6, kind: 'tree', s: 1.1 },
         // (2026-12-10) round the lake's meadow, clear of its water and of the river's mouth
-        { x: FARM_LAKE.x - 14.2, z: FARM_LAKE.z - 11.6, kind: 'tree', s: 1.15 },
-        { x: FARM_LAKE.x - 15.6, z: FARM_LAKE.z - 1.0, kind: 'pine', s: 1.1 },
-        { x: FARM_LAKE.x - 13.4, z: FARM_LAKE.z + 10.6, kind: 'tree', s: 1.2 },
-        { x: FARM_LAKE.x - 5.0, z: FARM_LAKE.z + 13.8, kind: 'cherry', s: 1.0 },
-        { x: FARM_LAKE.x + 7.8, z: FARM_LAKE.z + 13.4, kind: 'tree', s: 1.1 },
-        { x: FARM_LAKE.x + 13.6, z: FARM_LAKE.z + 7.6, kind: 'pine', s: 1.15 },
+        // (V26-109: 3.2 beyond its bent shore, between its jetties)
+        ...(
+          [
+            [-1.55, 'tree', 1.15],
+            [-2.6, 'pine', 1.1],
+            [2.9, 'tree', 1.2],
+            [1.85, 'cherry', 1.0],
+            [0.75, 'tree', 1.1],
+            [0.2, 'pine', 1.15],
+          ] as const
+        ).map(([a, kind, s]): TreePlan => ({ ...farmLakeShore(a, 3.2), kind, s })),
       );
       out.beds.push({ x: X0 + 6.0, z: -3.7, r: 0.35 }, { x: X0 + 11.0, z: -3.7, r: 0.35 });
       out.furniture.push(
@@ -2316,20 +2892,37 @@ export const TOWN_DECOR: TownDecor = (() => {
   /* V26-107: the north outskirts — scattered trees on the grass, clear of the mountains, the river, the bridges, the lane,
      the village and its paths */
   const nrng = seeded(10107);
-  const vrects = [
-    ...VILLAGE.houses.map((h) =>
-      h.turn % 2 ? { x: h.x, z: h.z, w: h.d, d: h.w } : { x: h.x, z: h.z, w: h.w, d: h.d },
-    ),
+  const vrects: TurnedBox[] = [
+    ...VILLAGE.houses,
+    ...VILLAGE.paddies,
     ...VILLAGE.plots,
     ...[...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel].map((d) => ({
       x: d.x,
       z: d.z,
       w: 2 * d.r,
       d: 2 * d.r,
+      ry: 0,
     })),
   ];
-  const clear = (r: { x: number; z: number; w: number; d: number }, x: number, z: number) =>
-    Math.hypot(Math.max(0, Math.abs(x - r.x) - r.w / 2), Math.max(0, Math.abs(z - r.z) - r.d / 2));
+  const clear = (r: TurnedBox, x: number, z: number) => {
+    const dx = x - r.x;
+    const dz = z - r.z;
+    const lx = dx * Math.cos(r.ry) - dz * Math.sin(r.ry);
+    const lz = dx * Math.sin(r.ry) + dz * Math.cos(r.ry);
+    return Math.hypot(Math.max(0, Math.abs(lx) - r.w / 2), Math.max(0, Math.abs(lz) - r.d / 2));
+  };
+  const offTrail = (x: number, z: number) =>
+    VILLAGE.trails.every((t) =>
+      t.pts.every((a, i) => {
+        const b = t.pts[i + 1];
+        if (!b) return true;
+        const dx = b[0] - a[0];
+        const dz = b[1] - a[1];
+        const l = dx * dx + dz * dz;
+        const u = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)) : 0;
+        return Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u) - t.w / 2 >= 0.9;
+      }),
+    );
   let northPlaced = 0;
   for (let k = 0; k < 4000 && northPlaced < 44; k++) {
     const x = NORTH_OUTSKIRTS.x0 + 1 + nrng() * (NORTH_OUTSKIRTS.x1 - NORTH_OUTSKIRTS.x0 - 2);
@@ -2344,8 +2937,7 @@ export const TOWN_DECOR: TownDecor = (() => {
       RIVER_BRIDGES.some((b) => Math.abs(x - b.x) < b.half + 1.6 && Math.abs(z - b.z) < b.len + 1.6)
     )
       continue;
-    if (vrects.some((r) => clear(r, x, z) < 1.6) || VILLAGE.paths.some((p) => clear(p, x, z) < 0.9))
-      continue;
+    if (vrects.some((r) => clear(r, x, z) < 1.6) || !offTrail(x, z)) continue;
     if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6)) continue;
     out.trees.push({ x, z, kind, s });
     northPlaced += 1;

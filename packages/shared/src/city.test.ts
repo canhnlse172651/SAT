@@ -50,6 +50,9 @@ import {
   inMountains,
   inFarmLake,
   FARM_LAKE,
+  FARM_LAKE_DOCKS,
+  farmLakeRadius,
+  farmLakeShore,
   LAKE_SHORE,
   onNorthLane,
   riverClearance,
@@ -1113,24 +1116,87 @@ describe('V26-70: the hospital landmark and the dairy farm of the east outskirts
 describe('V26-107: the north outskirts — mountains, the river and the riverside village', () => {
   const inside = (r: Rect, x: number, z: number) =>
     x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
-  const overlaps = (a: Rect, b: Rect) => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
   const rectOf = (p: { x: number; z: number; w: number; d: number }): Rect => ({
     x0: p.x - p.w / 2,
     x1: p.x + p.w / 2,
     z0: p.z - p.d / 2,
     z1: p.z + p.d / 2,
   });
-  /** How far (x, z) lies outside rectangle r (0 inside). */
-  const outside = (r: Rect, x: number, z: number) =>
-    Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
-  /** A house's ground footprint (a quarter turn swaps its width and depth). */
-  const footprint = (h: (typeof VILLAGE.houses)[number]) =>
-    rectOf(h.turn % 2 ? { x: h.x, z: h.z, w: h.d, d: h.w } : h);
-  /** The point 0.9 in front of a house's door side (front = local +z, turned by `turn` quarter turns). */
+  type Turned = { x: number; z: number; w: number; d: number; ry: number };
+  /** The corners of a box turned by `ry` about y (its front, local +z, faces (sin ry, cos ry)). */
+  const cornersOf = (r: Turned) =>
+    [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([u = 0, v = 0]) => {
+      const lx = (u * r.w) / 2;
+      const lz = (v * r.d) / 2;
+      return {
+        x: r.x + lx * Math.cos(r.ry) + lz * Math.sin(r.ry),
+        z: r.z - lx * Math.sin(r.ry) + lz * Math.cos(r.ry),
+      };
+    });
+  /** How far (x, z) lies outside a turned box (0 inside). */
+  const outsideTurned = (r: Turned, x: number, z: number) => {
+    const dx = x - r.x;
+    const dz = z - r.z;
+    const lx = dx * Math.cos(r.ry) - dz * Math.sin(r.ry);
+    const lz = dx * Math.sin(r.ry) + dz * Math.cos(r.ry);
+    return Math.hypot(Math.max(Math.abs(lx) - r.w / 2, 0), Math.max(Math.abs(lz) - r.d / 2, 0));
+  };
+  /** Points every ≈ 0.2 along a turned box's edge. */
+  const edgeOf = (r: Turned) => {
+    const cs = cornersOf(r);
+    const out: { x: number; z: number }[] = [];
+    cs.forEach((a, i) => {
+      const b = cs[(i + 1) % 4] ?? a;
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.2));
+      for (let k = 0; k < n; k++)
+        out.push({ x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n });
+    });
+    return out;
+  };
+  /** The gap between two turned boxes (0 when they touch or overlap). */
+  const gapOf = (a: Turned, b: Turned) => {
+    if (outsideTurned(a, b.x, b.z) === 0 || outsideTurned(b, a.x, a.z) === 0) return 0;
+    return Math.min(
+      ...edgeOf(a).map((p) => outsideTurned(b, p.x, p.z)),
+      ...edgeOf(b).map((p) => outsideTurned(a, p.x, p.z)),
+    );
+  };
+  /** A house's ground footprint (turned by its `ry`). */
+  const footprint = (h: (typeof VILLAGE.houses)[number]): Turned => h;
+  /** The axis-aligned box round a turned box. */
+  const boundsOf = (r: Turned): Rect => {
+    const cs = cornersOf(r);
+    return {
+      x0: Math.min(...cs.map((p) => p.x)),
+      x1: Math.max(...cs.map((p) => p.x)),
+      z0: Math.min(...cs.map((p) => p.z)),
+      z1: Math.max(...cs.map((p) => p.z)),
+    };
+  };
+  /** The point 0.9 in front of a house's door side (front = local +z, turned by `ry`). */
   const front = (h: (typeof VILLAGE.houses)[number]) => {
-    const a = (h.turn * Math.PI) / 2;
-    const reach = (h.turn % 2 ? h.w : h.d) / 2 + 0.9;
-    return { x: h.x + Math.round(Math.sin(a)) * reach, z: h.z + Math.round(Math.cos(a)) * reach };
+    const reach = h.d / 2 + 0.9;
+    return { x: h.x + Math.sin(h.ry) * reach, z: h.z + Math.cos(h.ry) * reach };
+  };
+  /** How far (x, z) lies from the village's trails' edges (negative on one). */
+  const trailGap = (x: number, z: number) => {
+    let best = Infinity;
+    for (const t of VILLAGE.trails)
+      for (let i = 1; i < t.pts.length; i++) {
+        const [ax = 0, az = 0] = t.pts[i - 1] ?? [];
+        const [bx = 0, bz = 0] = t.pts[i] ?? [];
+        const dx = bx - ax;
+        const dz = bz - az;
+        const l = dx * dx + dz * dz;
+        const u = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l)) : 0;
+        best = Math.min(best, Math.hypot(x - ax - dx * u, z - az - dz * u) - t.w / 2);
+      }
+    return best;
   };
   const inMap = RIVER.filter((p) => inside(MAP, p.x, p.z));
   // (its mouth in the farm's lake is the lake's water)
@@ -1391,13 +1457,11 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
             onNorthLane(x, z),
           `${x},${z}`,
         ).toBe(false);
-        if (!onDeck(x, z))
-          for (const p of VILLAGE.paths)
-            expect(inside(rectOf(p), x, z), `path ${p.x},${p.z} / water ${x},${z}`).toBe(false);
+        if (!onDeck(x, z)) expect(trailGap(x, z), `trail / water ${x},${z}`).toBeGreaterThan(0);
       }
   });
 
-  it('[019:AC-19.4] 12 – 20 small farm-style houses in hamlets on both banks — obstacles clear of the water, each door reached; scenery only', () => {
+  it('[019:AC-19.4] 12 – 20 small houses of ≥ 4 styles in unplanned hamlets on both banks — obstacles clear of the water, each door reached; scenery only', () => {
     const houses = VILLAGE.houses;
     expect(houses.length).toBeGreaterThanOrEqual(12);
     expect(houses.length).toBeLessThanOrEqual(20);
@@ -1419,41 +1483,69 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       groups.push(merged);
     }
     expect(groups.length).toBeGreaterThanOrEqual(3);
-    const solids = [
+    // (owner 2026-12-10, V26-109) not alike and not planned like the town: ≥ 4 house styles of different sizes, turned to
+    // their own paths at odd angles; no two houses of a hamlet in line or turned alike
+    const styles = new Set(houses.map((h) => h.style));
+    expect(styles.size).toBeGreaterThanOrEqual(4);
+    for (const st of styles)
+      expect(houses.filter((h) => h.style === st).length).toBeGreaterThanOrEqual(2);
+    expect(new Set(houses.map((h) => `${h.w}x${h.d}`)).size).toBeGreaterThanOrEqual(10);
+    const quarter = (ry: number) => {
+      const m = ((ry % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2);
+      return Math.min(m, Math.PI / 2 - m);
+    };
+    expect(houses.filter((h) => quarter(h.ry) > 0.12).length).toBeGreaterThanOrEqual(
+      houses.length * 0.8,
+    );
+    for (const h of houses)
+      for (const o of houses)
+        if (o !== h && Math.hypot(o.x - h.x, o.z - h.z) < 16) {
+          expect(Math.abs(o.x - h.x), `x ${h.x},${h.z} / ${o.x},${o.z}`).toBeGreaterThan(0.4);
+          expect(Math.abs(o.z - h.z), `z ${h.x},${h.z} / ${o.x},${o.z}`).toBeGreaterThan(0.4);
+          expect(Math.abs(o.ry - h.ry), `ry ${h.x},${h.z} / ${o.x},${o.z}`).toBeGreaterThan(0.1);
+        }
+    const disc = (d: { x: number; z: number; r: number }): Turned => ({
+      x: d.x,
+      z: d.z,
+      w: 2 * d.r,
+      d: 2 * d.r,
+      ry: 0,
+    });
+    const solids: Turned[] = [
       ...houses.map(footprint),
-      ...VILLAGE.plots.map(rectOf),
-      rectOf(VILLAGE.jetty),
-      ...[...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel].map((d) =>
-        rectOf({ x: d.x, z: d.z, w: 2 * d.r, d: 2 * d.r }),
-      ),
+      ...VILLAGE.plots,
+      ...VILLAGE.paddies,
+      { ...VILLAGE.jetty, ry: 0 },
+      ...[...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel].map(disc),
     ];
     for (let i = 0; i < solids.length; i++)
       for (let j = i + 1; j < solids.length; j++) {
-        const a = solids[i];
-        const b = solids[j];
-        if (a && b) expect(overlaps(a, b), `${i}/${j}`).toBe(false);
+        const p = solids[i];
+        const q = solids[j];
+        if (p && q && Math.hypot(p.x - q.x, p.z - q.z) < 8)
+          expect(gapOf(p, q), `${i}/${j}`).toBeGreaterThan(0.1);
       }
     for (const h of houses) {
-      const r = footprint(h);
+      const r = boundsOf(footprint(h));
       expect(
         [NORTH_OUTSKIRTS, RIVER_VALLEY].some((z) => inside(z, r.x0, r.z0) && inside(z, r.x1, r.z1)),
         `house ${h.x},${h.z}`,
       ).toBe(true);
       expect(inMountains(h.x, h.z)).toBe(false);
-      expect(Math.max(h.w, h.d)).toBeLessThanOrEqual(3.2);
-      for (const p of VILLAGE.paths)
-        expect(overlaps(r, rectOf(p)), `house ${h.x},${h.z} / path`).toBe(false);
+      expect(Math.max(h.w, h.d)).toBeLessThanOrEqual(4.4);
+      expect(Math.min(h.w, h.d)).toBeGreaterThanOrEqual(1.5);
+      for (const p of edgeOf(h))
+        expect(trailGap(p.x, p.z), `house ${h.x},${h.z} / trail`).toBeGreaterThan(0);
       // an obstacle, clear of the water, its door reached from the plaza
       expect(isWalkable(grid, h.x, h.z), `house ${h.x},${h.z}`).toBe(false);
-      for (const q of RIVER)
-        expect(outside(r, q.x, q.z), `house ${h.x},${h.z} / water ${q.x},${q.z}`).toBeGreaterThan(
-          q.h + 0.5,
-        );
+      for (const p of edgeOf(h))
+        expect(riverClearance(p.x, p.z), `house ${h.x},${h.z} / water`).toBeGreaterThan(0.45);
       const f = front(h);
-      expect(isWalkable(grid, f.x, f.z), `door of ${h.x},${h.z}`).toBe(true);
-      expect(findPath(grid, SPAWN, f).points.at(-1)).toEqual(f);
+      const fq = { x: Math.round(f.x / 0.2) * 0.2, z: Math.round(f.z / 0.2) * 0.2 };
+      expect(isWalkable(grid, fq.x, fq.z), `door of ${h.x},${h.z}`).toBe(true);
+      expect(findPath(grid, SPAWN, fq).points.at(-1)).toEqual(fq);
     }
-    // plots, stacks, bamboo, the wheel and the village's trees are obstacles too, off the paths
+    // plots, stacks, bamboo, the wheel and the village's trees are obstacles too, off the trails
     for (const p of [...VILLAGE.plots, ...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel])
       expect(isWalkable(grid, p.x, p.z), `${p.x},${p.z}`).toBe(false);
     for (const t of VILLAGE.trees) {
@@ -1466,6 +1558,7 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     expect(riverClearance(w.x, w.z)).toBeLessThan(1.2);
     expect(riverClearance(w.x, w.z + w.side * 1.3)).toBeLessThan(-0.6);
     const j = rectOf(VILLAGE.jetty);
+    expect(trailGap(VILLAGE.jetty.x, VILLAGE.jetty.z)).toBeGreaterThan(0);
     expect(riverClearance((j.x0 + j.x1) / 2, j.z1)).toBeLessThan(0);
     expect(riverClearance((j.x0 + j.x1) / 2, j.z0)).toBeGreaterThan(0);
     const b = VILLAGE.boat;
@@ -1483,6 +1576,49 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     // scenery only: no new building, no new "Chỉ đường" row
     expect(CITY_ITEM_IDS).toHaveLength(19);
     expect(DESTINATION_IDS.some((id) => (id as string).includes('village'))).toBe(false);
+  });
+
+  it('[019:AC-19.4] (owner 2026-12-10, V26-109) wet rice paddies on both banks: small fields along the water, obstacles clear of it and of the trails', () => {
+    const fields = VILLAGE.paddies;
+    expect(fields.length).toBeGreaterThanOrEqual(24);
+    const sides = fields.map((p) => bank(p.x, p.z));
+    expect(sides.filter((v) => v > 0).length).toBeGreaterThanOrEqual(8);
+    expect(sides.filter((v) => v < 0).length).toBeGreaterThanOrEqual(8);
+    // along the river: most fields within 8 of its water, every hamlet with fields near it
+    expect(fields.filter((p) => riverClearance(p.x, p.z) < 8).length).toBeGreaterThanOrEqual(
+      fields.length / 2,
+    );
+    for (const b of RIVER_BRIDGES)
+      expect(
+        fields.some((p) => Math.hypot(p.x - b.x, p.z - b.z) < 20),
+        `near ${b.x}`,
+      ).toBe(true);
+    for (const p of fields) {
+      expect(Math.max(p.w, p.d)).toBeLessThanOrEqual(4);
+      expect(
+        cornersOf(p).every((c) => [NORTH_OUTSKIRTS, RIVER_VALLEY].some((z) => inside(z, c.x, c.z))),
+        `field ${p.x},${p.z}`,
+      ).toBe(true);
+      expect(inMountains(p.x, p.z)).toBe(false);
+      expect(isWalkable(grid, p.x, p.z), `field ${p.x},${p.z}`).toBe(false);
+      for (const q of edgeOf(p)) {
+        expect(riverClearance(q.x, q.z), `field ${p.x},${p.z} / water`).toBeGreaterThan(0.5);
+        expect(trailGap(q.x, q.z), `field ${p.x},${p.z} / trail`).toBeGreaterThan(0.3);
+      }
+    }
+    // the trails stay clear: every point is walkable (but where one meets a deck or the lane's path) and each trail's ends
+    // and middle are reached from the plaza
+    for (const t of VILLAGE.trails.filter((v) => v.w >= 1)) {
+      const open = t.pts.filter(([x = 0, z = 0]) => isWalkable(grid, x, z));
+      expect(open.length, `trail ${String(t.pts[0])}`).toBeGreaterThanOrEqual(t.pts.length - 2);
+      for (const [x = 0, z = 0] of [open[0], open[open.length >> 1], open.at(-1)].filter(
+        (p) => p !== undefined,
+      )) {
+        const q = { x: Math.round(x / 0.2) * 0.2, z: Math.round(z / 0.2) * 0.2 };
+        if (!isWalkable(grid, q.x, q.z)) continue;
+        expect(findPath(grid, SPAWN, q).points.at(-1), `trail ${x},${z}`).toEqual(q);
+      }
+    }
   });
 
   it("[019:AC-19.5] the temple's and the farm's outskirts keep their layout: the woods round them, the valley joining the north land to the farm", () => {
@@ -1528,35 +1664,75 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
   });
 
   it('[019:AC-19.2] (owner 2026-12-10) the river ends in a large lake at the farm, south of its paddies, on a meadow reached from the farm', () => {
-    // a lake, not a pond: ≥ 20 m across, its meadow between the farm and the forest, clear of the paddies
-    expect(2 * FARM_LAKE.rx).toBeGreaterThanOrEqual(20);
-    expect(2 * FARM_LAKE.rz).toBeGreaterThanOrEqual(16);
+    // a lake, not a pond — (V26-109) a little larger than the first one (π × 12.4 × 10.2 m²) and not symmetric:
+    // its shore far from the centre on one side, close on the other
+    const N = 720;
+    let area = 0;
+    let asym = 0;
+    const shore: { x: number; z: number }[] = [];
+    for (let k = 0; k < N; k++) {
+      const a = (k / N) * Math.PI * 2;
+      const r = farmLakeRadius(a);
+      area += (r * r * Math.PI) / N;
+      const o = farmLakeRadius(a + Math.PI);
+      asym = Math.max(asym, Math.abs(r - o) / ((r + o) / 2));
+      shore.push(farmLakeShore(a, 0));
+    }
+    expect(area).toBeGreaterThanOrEqual(1.15 * Math.PI * 12.4 * 10.2);
+    expect(asym).toBeGreaterThanOrEqual(0.25);
+    const box = {
+      x0: Math.min(...shore.map((p) => p.x)),
+      x1: Math.max(...shore.map((p) => p.x)),
+      z0: Math.min(...shore.map((p) => p.z)),
+      z1: Math.max(...shore.map((p) => p.z)),
+    };
+    expect(box.x1 - box.x0).toBeGreaterThanOrEqual(24);
+    expect(box.z1 - box.z0).toBeGreaterThanOrEqual(20);
     expect(LAKE_SHORE.z0).toBe(EAST_OUTSKIRTS.z1);
     expect(LAKE_SHORE.x1).toBe(MAP.x1);
     const paddiesEnd = Math.max(...FARM_PADDIES.map((p) => p.z + p.d / 2));
     for (let a = 0; a < Math.PI * 2; a += 0.05) {
-      // the shore all round: the lake inside its meadow with ≥ 3 m of grass on the west, south and north
-      // (its points reach at most 9.5 % beyond the ellipse)
-      const x = FARM_LAKE.x + Math.cos(a) * FARM_LAKE.rx * 1.1;
-      const z = FARM_LAKE.z + Math.sin(a) * FARM_LAKE.rz * 1.1;
-      expect(inFarmLake(x, z), `edge ${a.toFixed(2)}`).toBe(false);
-      const x2 = FARM_LAKE.x + Math.cos(a) * FARM_LAKE.rx * 0.85;
-      const z2 = FARM_LAKE.z + Math.sin(a) * FARM_LAKE.rz * 0.85;
-      expect(inFarmLake(x2, z2), `water ${a.toFixed(2)}`).toBe(true);
-      expect(isWalkable(grid, x2, z2), `water ${x2},${z2}`).toBe(false);
+      // the shore all round: just beyond it dry land, just inside it water (not walkable)
+      const e = farmLakeShore(a, 0.3);
+      expect(inFarmLake(e.x, e.z), `edge ${a.toFixed(2)}`).toBe(false);
+      const w = farmLakeShore(a, -0.6);
+      expect(inFarmLake(w.x, w.z), `water ${a.toFixed(2)}`).toBe(true);
+      expect(isWalkable(grid, w.x, w.z), `water ${w.x},${w.z}`).toBe(false);
     }
-    expect(FARM_LAKE.z - FARM_LAKE.rz * 1.15).toBeGreaterThan(paddiesEnd + 3);
-    expect(FARM_LAKE.x - FARM_LAKE.rx * 1.15).toBeGreaterThan(LAKE_SHORE.x0 + 3);
-    expect(FARM_LAKE.z + FARM_LAKE.rz * 1.15).toBeLessThan(LAKE_SHORE.z1 - 3);
+    // inside its meadow with ≥ 3 m of grass on the west, south and north, inside the map on the east
+    expect(box.z0).toBeGreaterThan(paddiesEnd + 3);
+    expect(box.x0).toBeGreaterThan(LAKE_SHORE.x0 + 3);
+    expect(box.z1).toBeLessThan(LAKE_SHORE.z1 - 3);
+    expect(box.x1).toBeLessThan(MAP.x1 - 1.5);
     // its shore is walkable and reached from the barn's door, on the north, west and south sides
+    const cx = (box.x0 + box.x1) / 2;
     for (const q of [
-      { x: FARM_LAKE.x, z: FARM_LAKE.z - FARM_LAKE.rz * 1.15 - 1.2 },
-      { x: FARM_LAKE.x - FARM_LAKE.rx * 1.15 - 1.2, z: FARM_LAKE.z },
-      { x: FARM_LAKE.x, z: FARM_LAKE.z + FARM_LAKE.rz * 1.15 + 1.2 },
+      { x: cx, z: Math.round((box.z0 - 1.2) / 0.2) * 0.2 },
+      { x: Math.round((box.x0 - 1.2) / 0.2) * 0.2, z: FARM_LAKE.z },
+      { x: cx, z: Math.round((box.z1 + 1.2) / 0.2) * 0.2 },
     ]) {
       expect(isWalkable(grid, q.x, q.z), `${q.x},${q.z}`).toBe(true);
       expect(findPath(grid, ITEM_PLANS.farm.door, q).points.at(-1)).toEqual(q);
     }
+    // (V26-109) small boat landings round the lake: ≥ 3 jetties from the shore into the water, apart from each other and
+    // from the river's mouth, their land ends reached from the barn's door
+    expect(FARM_LAKE_DOCKS.length).toBeGreaterThanOrEqual(3);
+    const mouth = RIVER.at(-1) ?? { x: 0, z: 0 };
+    const roots = FARM_LAKE_DOCKS.map((d) => farmLakeShore(d.a, 0));
+    FARM_LAKE_DOCKS.forEach((d, i) => {
+      expect(d.len).toBeGreaterThanOrEqual(2);
+      expect(d.len).toBeLessThanOrEqual(4);
+      const tip = farmLakeShore(d.a, -d.len);
+      expect(inFarmLake(tip.x, tip.z)).toBe(true);
+      const root = roots[i] ?? tip;
+      expect(Math.hypot(root.x - mouth.x, root.z - mouth.z)).toBeGreaterThan(6);
+      for (const o of roots)
+        if (o !== root) expect(Math.hypot(o.x - root.x, o.z - root.z)).toBeGreaterThan(6);
+      const land = farmLakeShore(d.a, 1.2);
+      const q = { x: Math.round(land.x / 0.2) * 0.2, z: Math.round(land.z / 0.2) * 0.2 };
+      expect(isWalkable(grid, q.x, q.z), `dock ${i}`).toBe(true);
+      expect(findPath(grid, ITEM_PLANS.farm.door, q).points.at(-1)).toEqual(q);
+    });
     // a tap on the water walks to the nearest point of the shore
     const t = nearestWalkable(grid, FARM_LAKE.x, FARM_LAKE.z);
     expect(inFarmLake(t.x, t.z)).toBe(false);

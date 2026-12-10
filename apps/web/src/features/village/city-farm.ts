@@ -57,7 +57,7 @@ function logs(b: Builder, w: number, d: number, y0: number, y1: number, key: Pal
 }
 
 /** A gable roof with its ridge along x over a w × d box whose walls end at y (in the current frame). */
-function gable(
+export function gable(
   b: Builder,
   roof: string,
   wall: string,
@@ -559,7 +559,7 @@ function windmill(
   return { hub: new Vector3(x, hubY * k, z + 1.2 * k), sails: sb, scale: k };
 }
 
-function scarecrow(b: Builder, x: number, z: number): void {
+export function scarecrow(b: Builder, x: number, z: number): void {
   b.box('wood', x, G + 0.8, z, 0.06, 1.6, 0.06);
   b.box('wood', x, G + 1.15, z, 0.9, 0.05, 0.05);
   b.box('roof4', x, G + 1.05, z, 0.42, 0.45, 0.2);
@@ -571,7 +571,7 @@ function scarecrow(b: Builder, x: number, z: number): void {
 }
 
 /** A white egret standing in the water, facing `ry`. */
-function egret(b: Builder, x: number, z: number, ry: number): void {
+export function egret(b: Builder, x: number, z: number, ry: number): void {
   b.push(x, G, z, ry);
   for (const s of [-1, 1]) b.box('post', s * 0.04, 0.18, 0, 0.02, 0.34, 0.02);
   b.sphere('frame', 0, 0.42, -0.04, 0.11, 0.1, 0.18, 8);
@@ -582,7 +582,7 @@ function egret(b: Builder, x: number, z: number, ry: number): void {
 }
 
 /** A farmer bent over the young rice in a conical hat (nón lá), facing `ry`. */
-function farmer(b: Builder, x: number, z: number, ry: number): void {
+export function farmer(b: Builder, x: number, z: number, ry: number): void {
   b.push(x, G, z, ry);
   for (const s of [-1, 1]) b.box('roof3', s * 0.07, 0.2, 0, 0.08, 0.4, 0.08);
   b.add(
