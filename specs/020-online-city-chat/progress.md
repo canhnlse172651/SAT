@@ -290,3 +290,11 @@
 - Open: (1) Yêu cầu gốc giả định chạm ở xa = đi tới; hiện AC-3.1 + TC-013 mở thẻ người chơi ở mọi khoảng cách — giữ nguyên, AC-16.2 nên viết "ở xa = thẻ AC-3.1 như cũ". (2) Bot `bot-n` (dev/test) có thẻ chỉ tên. (3) Popup đóng sau "Chặn", giữ mở sau "Bỏ chặn". (4) QA chưa chạy TC-118 … TC-125.
 - Next: spec V26-106 (REQ-16) duyệt → `/test-module 020 TC-118` … `TC-125`.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/api/src/modules/city/city-profile.test.ts
+
+## Handoff 2026-12-10 — QA V26-106 "Hồ sơ" (2026-12-10-1900, /test-module 020 TC-118 … TC-126)
+
+- Status: `clarified` (chờ duyệt lại V26-106) — không đổi trạng thái. Không sửa code, spec hay tasks.md.
+- Done: 9 script mới `testing/e2e/TC-118.spec.ts` … `TC-126.spec.ts` + `testing/e2e/profile-helpers.ts` (nhiều HV, mỗi HV một context), commit `49fd3050`, bản build dựng lại, server hermetic cổng 4311 (`LOG_LEVEL=info`). **7/9 Pass**, 2 Fail. Kết quả: [results.json](testing/runs/2026-12-10-1900/results.json), chi tiết trong `verification.md` (lượt 2026-12-10-1900). Module: 118/121 E2E / API Pass, 2 Fail, 1 Bị chặn (TC-114), 5 Thủ công. `sdd trace 020`: Gaps None.
+- Next: `/module 020` — sửa **TC-124** (AC-16.7 bước 4: với `prefers-contrast: more` / `prefers-reduced-transparency: reduce` hộp "Hồ sơ" — và "Người chơi online" — vẫn `rgba(28, 32, 22, 0.7)`; `apps/web/src/features/city/city.css`: quy tắc thường `body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite)` ~dòng 800 đứng sau khối `@media` ~dòng 780 nên thắng). **TC-123** (AC-16.6 bước 5: hộp B mở, chạm nhân vật C → hộp B đóng, không mở hộp C — lần chạm rơi vào lớp phủ của Dialog modal): sửa mã hoặc product-analyst làm rõ AC-16.6 (hai vế "chạm ngoài chỉ đóng hộp" / "hộp mới thay hộp cũ").
+- Blockers / questions: TC-123 cần quyết định nếu chủ dự án muốn giữ "chạm ngoài chỉ đóng hộp" cho cả lần chạm trúng HV khác. Quan sát: tiêu đề Họ tên của hộp dùng phông có chân (serif).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-124   (rồi TC-123)
