@@ -679,3 +679,10 @@
 - **Code:** `city.ts` `VILLAGE_RICE` — 3 plots removed (9 → 6 plots, 99 → 68 fields, 3 per bank). Test: no plot west of x = −60 or in `RIVER_VALLEY`; fields near the north-outskirts bridges only.
 - **Evidence:** `city.test.ts` + village web tests 3 / 3 files, 74 / 74; lint ✓. Preview `testing/runs/2026-12-10-v107-preview/v113-overview.png`.
 - **Not done:** saved-script replay (TC-129). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
+
+## Handoff 2026-12-10 — V26-114 (Central-Highlands wooden houses, no yards, no lake foam)
+
+- **Owner:** «remove các ô đất màu nâu trước nhà của mỗi ngôi nhà , giữ lại các cây cối sung quanh như hiện tại như cây dừa ... , nhưng kiến trúc nhà sữa lại theo hướng tây nguyên , đồng quê , nhà gỗ» + «remove các viết màu trắng này ở hồ» (screenshot).
+- **Code:** `city.ts` — `VILLAGE.clearings` / `VillageClearing` removed, scattered north trees keep 2.4 m off every door point, the VILLAGE doc comment moved back above `VILLAGE`. `city-river.ts` — `axeRoof`, `logLadder`, `stilts`, `longHouse`, `highlandStilt`, `woodenHouse`, new `granary`; log cabins under thatch; yards and the lake foam no longer drawn; `ROOFS` / `ladder` removed. `tokens.css` / `palette-tokens.ts` — `--city-foam` removed.
+- **Evidence:** `city.test.ts` (no yards, door ground clear) and `tokens.test.ts` (no foam token) changed first and seen failing; then `city.test.ts` 68 / 68, web + shared 54 / 55 files (the one failure, `routes.test.tsx` 401 notice, passes alone); lint ✓, typecheck ✓. **API tests not run:** drive C has ≈ 400 MB free and mongodb-memory-server needs ≥ 500 MB (`available disk space … less than required minimum`); no API code changed. Previews `testing/runs/2026-12-10-v107-preview/v114-*.png`.
+- **Not done:** saved-script replay (TC-127, TC-129). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
