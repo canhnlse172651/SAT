@@ -672,3 +672,10 @@
 - **Evidence:** shared tests updated (no rocks: the south-east shore walkable; plots = grids of equal fields inside, whole plot an obstacle, apart, clear of the water; yards = houses, trails = the lane path); `city.test.ts` 68 / 68; lint ✓, typecheck ✓; full `run test` 115 / 116 files, 2187 / 2188 — the failure is the NFR-2 walk-grid timing (≤ 40 ms) under load, passing alone (68 / 68). Previews: `testing/runs/2026-12-10-v107-preview/v112-*.png` (overview, village, rice-close, lake).
 - **Assumption:** the house yards, the bank rim and the village lane stay brown; the village's bank boulders (V26-110) stay.
 - **Not done:** saved-script replay (TC-127, TC-129). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
+
+## Handoff 2026-12-10 — V26-113 (three rice plots removed)
+
+- **Owner:** «remove các ô ruộng này» + two screenshots (the two plots below the waterfall at the foot of the mountains; the small plot in the valley by the farm).
+- **Code:** `city.ts` `VILLAGE_RICE` — 3 plots removed (9 → 6 plots, 99 → 68 fields, 3 per bank). Test: no plot west of x = −60 or in `RIVER_VALLEY`; fields near the north-outskirts bridges only.
+- **Evidence:** `city.test.ts` + village web tests 3 / 3 files, 74 / 74; lint ✓. Preview `testing/runs/2026-12-10-v107-preview/v113-overview.png`.
+- **Not done:** saved-script replay (TC-129). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
