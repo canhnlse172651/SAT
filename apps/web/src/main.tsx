@@ -1,8 +1,11 @@
 import { bootInTasks } from './app/boot';
+import { startScreenAtBoot } from './app/boot-screen';
 import { loadFonts } from './lib/fonts';
 import { importWithRetry } from './lib/load-with-retry';
 import './styles/index.css';
 
+// 019 NFR-1: a heavy screen opened at its address (S26) starts its own files now, not after session, router and React
+startScreenAtBoot(location.pathname);
 loadFonts();
 
 const root = document.getElementById('root');

@@ -725,3 +725,43 @@
 - Module: 127/131 E2E / API Pass, 2 Fail (TC-055, TC-116 — hiệu năng), 2 Bị chặn (TC-010, TC-115), 1 Thủ công. Trace: Gaps None.
 - Next: chủ dự án duyệt lại spec 019; TC-055 / TC-116 (ngân sách NFR-1 / NFR-11) vẫn mở.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019 TC-131
+
+## Handoff 2026-12-10 — fix mode TC-055 / TC-116 (S26 load, NFR-1 / NFR-11) — budgets still not met
+
+- **Diagnosis:** waterfall + CPU profile of opening `/giai-tri` directly.
+  - `low` is bandwidth-bound: ≈ 890 KB, of which the town worker is 119 KB gz (it carries its own `three`), `three` + chibi 141 KB and fonts 182 KB. The 22 boot modulepreloads take all 6 HTTP/1.1 connections, and the worker is requested only once the S26 page runs, at VeryLow priority.
+  - `mid` / desk are main-thread-bound. On mid: JS parse/compile ≈ 840 ms, sign-atlas replay 373 ms, shader link wait 259 ms. The worker build of the static map takes ≈ 0.8 – 1.1 s.
+- **Code:**
+  - `app/boot-screen.ts`: `startScreenAtBoot(pathname)` runs a screen's boot loader when the app opens at that screen (only S26), but not after a chunk reload. Test written first: `boot-screen.test.ts` 5/5, seen failing.
+  - `features/village/village-boot.ts` + `town-worker-start.ts`: from `main.tsx`, before fonts, they:
+    - fetch the worker script at high priority, then create the town worker;
+    - import the S26 page;
+    - start `prefetchTown()`.
+
+    `town-prefetch.ts` takes that worker through `takeEarlyTownWorker()`; if nobody takes it, it is terminated after 60 s. The 3D scene is deliberately not imported there: tried, it held the page and session back for seconds on `low`.
+  - `vite.config.ts` `BOOT_MODULES` adds `village-boot` to the boot modulepreloads.
+  - `public/boot-splash.js`:
+    - shows "Đang tải Giải trí…" on every direct S26 load, not only after the automatic reload;
+    - not shown without WebGL (AC-4.7);
+    - is now a blocking script first in `<head>`, so it is the page's first request. At the end of `<body>` it held the app until ≈ 1.6 s on `low`. As `async` it came after the app's files and left the page blank after the automatic reload: TC-099 3/4, fixed.
+- **Evidence:** harness S26, before (`docs/perf/runs/2026-12-10-1821…1824-low`, `1825-mid`, `1827-desk1`) → after (`2326-low`, `2325-mid`, `2324-desk1`).
+
+  | Profile | readyMs | longest long task | jank100 | back to map |
+  |---|---|---|---|---|
+  | low | 10 210 → 8 960 (budget 5 000) | 475 – 549 → 351 ms (300) | 6 – 9 → 6 (1) | 452 – 575 → 405 ms |
+  | mid | 4 921 → 4 096 (3 000) | 302 → 256 ms (200) | 4 → 4 (0) | 305 → 259 ms |
+  | desk1 | 2 115 → 1 692 (1 500) | 293 → 252 ms (100) | 0 → 0 | 173 → 65 ms |
+
+  - Leak suite (`2347-desk1`): + 4.3 MB over 3 cycles, budget 2 MB. It is +3 MB on the first cycle, then +0.7 MB per cycle; DOM nodes and listeners stay flat.
+  - Replays, all pass: 019 TC-001 1/1, TC-060 2/2, TC-099 4/4, TC-131 2/2; 020 TC-101 1/1; 024 TC-001 1/1.
+  - Web tests 11/11, web `tsc` ✓, eslint / prettier on the changed files ✓. Toolchain `lint` is still red only because of the untracked `var/dev-snapshot/` (not ours).
+  - Details: `docs/perf/2026-12-10-north-outskirts.md` "Lần 3".
+- **Still open:** TC-055 / TC-116 will still fail: readyMs, load long task, jank and heap growth are over budget on every profile. Remaining options, all larger refactors:
+  - sign atlas in the worker (OffscreenCanvas);
+  - a worker without its own `three`;
+  - defer the fonts the loading screen does not use;
+  - write IndexedDB after posting the result;
+  - parallel shader compile;
+  - find the +0.7 MB / cycle leak.
+
+  `low` alone needs ≈ 4.5 s just to transfer 890 KB at 1.6 Mbps, so its 5 s budget may need the owner's review.

@@ -1,5 +1,6 @@
 /**
  * V26-99 P2 (S26 open time): the town's worker (`town.worker.ts`) is started as soon as the S26 page's code loads —
+ * (2026-12-10: or with the app, when it opens at S26 — `village-boot.ts`, `town-worker-start.ts`) —
  * long before the scene chunk (three) is ready — with the palette and the sign fonts read from the CSS tokens, so the
  * static map (round 2: town, civic places, buildings, merge, walk grid — or its cached copy) is usually ready by the
  * time the scene needs it. The scene takes the result when its own job matches (`takeTown`), else starts a worker
@@ -10,6 +11,7 @@ import { TOKENS } from './palette-tokens';
 import { VILLAGE_ITEMS } from './village-items';
 import type { AtlasRecording } from './sign-atlas';
 import type { TownAtlas, TownJob, TownRequest, TownResult } from './town.worker';
+import { newTownWorker, takeEarlyTownWorker } from './town-worker-start';
 
 /**
  * A static map on its way: the signs' drawing calls usually come first (`atlas`, null when they come only with the
@@ -73,13 +75,9 @@ function startWorker(job: TownJob): TownWork {
       atlasDone(null);
       resolve(r);
     };
-    if (typeof Worker === 'undefined') return done(null);
-    let worker: Worker;
-    try {
-      worker = new Worker(new URL('./town.worker.ts', import.meta.url), { type: 'module' });
-    } catch {
-      return done(null);
-    }
+    // the worker started with the app when it opened at S26 (`town-worker-start.ts`), else a new one
+    const worker = takeEarlyTownWorker() ?? newTownWorker();
+    if (!worker) return done(null);
     // a worker that answered ends itself once it has written the cache; one that failed is ended here
     worker.onmessage = (e: MessageEvent<TownResult | TownAtlas | { error: string }>) => {
       const m = e.data;

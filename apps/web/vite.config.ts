@@ -3,8 +3,13 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-/** The start-up modules main.tsx imports dynamically, one boot task each (V26-99 round 2). */
-const BOOT_MODULES = /[\\/]src[\\/]app[\\/](start|router|mount)\.tsx?$/;
+/**
+ * The start-up modules main.tsx imports dynamically, one boot task each (V26-99 round 2), and (019 NFR-1, 2026-12-10)
+ * the tiny boot loader of S26 (`village-boot.ts`, ≈ 3 KB): when the app opens at S26 it starts the town's worker at
+ * once instead of a round trip later (on a phone network that was ≈ 0,7 s behind the start-up files).
+ */
+const BOOT_MODULES =
+  /[\\/]src[\\/](app[\\/](start|router|mount)|features[\\/]village[\\/]village-boot)\.tsx?$/;
 
 /**
  * V26-99 round 2: main.tsx evaluates the start-up code in separate tasks through dynamic imports. So that they cost no

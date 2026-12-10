@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SAT</title>
+    <!-- 019 AC-4.7 / NFR-1: "Đang tải Giải trí…" from the first paint when the app opens at S26. First in <head> so it
+         is the page's first request (never queued behind the app's scripts) and runs before the first paint. -->
+    <script src="/boot-splash.js"></script>
     <!-- 025: installable app (manifest, iPhone / iPad home-screen icon and title). -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
@@ -21,8 +24,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- 019 AC-4.7: "Đang tải Giải trí…" while S26 starts again after its one automatic reload (QA TC-099) -->
-    <script src="/boot-splash.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

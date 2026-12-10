@@ -1,15 +1,24 @@
-// 019 AC-4.7 (QA TC-099): S26 reloads itself once when its 3D files cannot be fetched (V26-99 P3-2). Until the app has
-// started again the page would be empty, so this static script — loaded before the app — shows the same
-// "Đang tải Giải trí…" screen at once, and takes it away as soon as the map's own loading or error screen is there.
-// A classic script from the web root: the API's Content-Security-Policy refuses inline scripts.
+// 019 AC-4.7 / NFR-1: S26 opened at its address (a reload, a link, the installed app, and the one automatic reload when
+// its 3D files cannot be fetched — QA TC-099) would show an empty page until the app's code is in, seconds on a phone
+// network. This static script — run before the app — shows the same "Đang tải Giải trí…" screen from the first paint,
+// and takes it away as soon as the map's own loading or error screen is there, or the app went to another address.
+// A classic script from the web root (the API's Content-Security-Policy refuses inline scripts), first in <head>: the
+// page's first request, a few hundred bytes, so it never waits behind the app's scripts (at the end of <body> it held
+// them until ≈ 1,6 s; `async` let the app's files go first and left the page empty after the automatic reload — TC-099).
+// <body> does not exist yet when it runs, so the screen hangs from <html> (fixed, over the whole window).
 (function () {
   var S26 = '/giai-tri';
+  var handedOver = function () {
+    return document.querySelector('.village-loading, [data-scene3d="error"]');
+  };
   try {
-    var mark = Number(sessionStorage.getItem('sat.chunkReload'));
-    var start = performance.timeOrigin || Date.now();
-    // the same test as pageLoadedByChunkReload() in src/lib/load-with-retry.ts
-    if (!mark || mark > start + 1000 || start - mark > 15000) return;
-    if (location.pathname.replace(/\/+$/, '') !== S26) return;
+    if (location.pathname.replace(/\/+$/, '') !== S26 || handedOver()) return;
+    // AC-4.7: no loading screen on a device that cannot draw 3D (the map shows its 3D error screen instead)
+    var probe = document.createElement('canvas');
+    var gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    if (!gl) return;
+    var lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
   } catch {
     return;
   }
@@ -42,13 +51,12 @@
   panel.appendChild(spinner);
   panel.appendChild(text);
   splash.appendChild(panel);
-  document.body.appendChild(splash);
+  (document.body || document.documentElement).appendChild(splash);
 
   var began = Date.now();
   var timer = setInterval(function () {
-    var handedOver = document.querySelector('.village-loading, [data-scene3d="error"]');
     var left = location.pathname.replace(/\/+$/, '') !== S26;
-    if (handedOver || left || Date.now() - began > 20000) {
+    if (handedOver() || left || Date.now() - began > 20000) {
       clearInterval(timer);
       splash.remove();
       style.remove();
