@@ -309,6 +309,32 @@ export function CityLayer({
     [openProfile, setCard],
   );
 
+  /**
+   * AC-16.6 (QA 2026-12-10 TC-123): while a "Hồ sơ" box is open its transparent scrim covers the map, so a tap on another
+   * HV's chibi would only close the box. A tap on the scrim that lands on another HV's chibi opens that HV instead — the
+   * new box replaces the old one (or, farther than 3 m, the player card); any other tap outside still only closes it.
+   */
+  const profileId = useCityStore((s) => s.profile?.id ?? null);
+  useEffect(() => {
+    if (!profileId) return;
+    const onClick = (e: MouseEvent) => {
+      const t = e.target;
+      if (!(t instanceof HTMLElement) || !t.classList.contains('overlay__scrim')) return;
+      if (!t.parentElement?.querySelector(':scope > .overlay__panel.city-profile')) return;
+      const map = document.querySelector('.village-map');
+      const s = sceneRef.current;
+      if (!map || !s) return;
+      const box = map.getBoundingClientRect();
+      const other = s.pickOther(e.clientX - box.left, e.clientY - box.top);
+      if (!other || other === profileId) return;
+      e.stopPropagation();
+      e.preventDefault();
+      openPlayer(other);
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [profileId, openPlayer]);
+
   useImperativeHandle(
     ref,
     () => ({

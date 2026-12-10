@@ -298,3 +298,10 @@
 - Next: `/module 020` — sửa **TC-124** (AC-16.7 bước 4: với `prefers-contrast: more` / `prefers-reduced-transparency: reduce` hộp "Hồ sơ" — và "Người chơi online" — vẫn `rgba(28, 32, 22, 0.7)`; `apps/web/src/features/city/city.css`: quy tắc thường `body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite)` ~dòng 800 đứng sau khối `@media` ~dòng 780 nên thắng). **TC-123** (AC-16.6 bước 5: hộp B mở, chạm nhân vật C → hộp B đóng, không mở hộp C — lần chạm rơi vào lớp phủ của Dialog modal): sửa mã hoặc product-analyst làm rõ AC-16.6 (hai vế "chạm ngoài chỉ đóng hộp" / "hộp mới thay hộp cũ").
 - Blockers / questions: TC-123 cần quyết định nếu chủ dự án muốn giữ "chạm ngoài chỉ đóng hộp" cho cả lần chạm trúng HV khác. Quan sát: tiêu đề Họ tên của hộp dùng phông có chân (serif).
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-124   (rồi TC-123)
+
+## Handoff 2026-12-10 — fix mode after QA 2026-12-10-1900 (TC-123, TC-124)
+
+- **TC-124 (AC-16.7, also AC-12.3):** `city.css` — the `@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)` block making the dark dialogs solid stood before the plain 70 % rule of the same specificity, so the "Hồ sơ" box and "Người chơi online" stayed at 70 %; moved after it.
+- **TC-123 (AC-16.6):** `CityLayer.tsx` — while a "Hồ sơ" box is open, a tap on its transparent scrim that lands on another HV's chibi (`pickOther`) opens that HV (near: the new box replaces the old; far: the player card) instead of only closing; any other tap outside still only closes the box and never walks.
+- **Evidence:** lint ✓, typecheck ✓, build ✓; saved-script replays `test:modules -- 020`: TC-123 pass (×2), TC-124 pass (×2; a first replay failed "phone run 1: on the bottom edge" 3.16 px — measured while the sheet was still sliding in; then passed twice), TC-118 pass, TC-086 pass (runs `testing/runs/2026-12-10-19xx-replay`).
+- **Next:** `/test-module 020 TC-123 TC-124` to record the results. Spec 020 stays `clarified` — re-approval pending.

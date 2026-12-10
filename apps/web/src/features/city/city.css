@@ -775,14 +775,6 @@ button.city-message__name {
     border-radius: 24px 24px 0 0;
   }
 }
-/* AC-12.3: the dark chat surfaces are solid (≥ 95 %, same layout) with reduced transparency, more contrast or forced
-   colours */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .city-layer :is(.city-panel, .city-menu, .city-float--waiting),
-  body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite) {
-    background: var(--chat-panel-solid);
-  }
-}
 
 /* ---------- V26-51 (AC-12.1, AC-12.6): the city dialogs in the chat's dark style ----------
    "Người chơi online", the player card, the invitation box and the waiting line take the chat panel's surface — 70 %
@@ -800,6 +792,15 @@ button.city-message__name {
 body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite),
 .city-layer .city-float--waiting {
   background: var(--chat-panel);
+}
+/* AC-12.3: the dark chat surfaces are solid (≥ 95 %, same layout) with reduced transparency, more contrast or forced
+   colours — after the 70 % rule above, which has the same specificity
+   (QA 2026-12-10 TC-124: placed before it, the dialogs stayed at 70 %; the "Hồ sơ" box is a `city-card`) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .city-layer :is(.city-panel, .city-menu, .city-float--waiting),
+  body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite) {
+    background: var(--chat-panel-solid);
+  }
 }
 body:has(.city-layer)
   .overlay:has(> .overlay__panel:is(.city-card, .city-players, .city-invite))
