@@ -117,6 +117,7 @@ import {
   LANE_BRIDGE,
   MOUNTAIN_PEAKS,
   VILLAGE,
+  FARM_LAKE,
   CORE,
   TOWN_BLOCKS,
   TOWN_DECOR,
@@ -2809,6 +2810,9 @@ export async function buildVillage(
           riverBridge: qaPoint(LANE_BRIDGE.x, LANE_BRIDGE.z),
           village: qaPoint(VILLAGE.houses[0]?.x ?? -43, VILLAGE.houses[0]?.z ?? -87.6),
           mountains: qaPoint(MOUNTAIN_PEAKS[0]?.x ?? -88, MOUNTAIN_PEAKS[0]?.z ?? -88),
+          // (019 TC-129, TC-132) a rice plot of the village and the farm lake's centre
+          rice: qaPoint(VILLAGE.ricePlots[0]?.x ?? -34, VILLAGE.ricePlots[0]?.z ?? -68.4),
+          lake: qaPoint(FARM_LAKE.x, FARM_LAKE.z),
         },
       };
     },
