@@ -36,7 +36,6 @@ import {
 import {
   FARM_LAKE,
   FARM_LAKE_DOCKS,
-  FARM_LAKE_ROCKS,
   FOREST_DEPTH,
   MAP,
   MOUNTAINS,
@@ -874,12 +873,8 @@ function lakeRing(inner: number, outer: number, y: number): BufferGeometry {
   return g;
 }
 
-/** (V26-111) The bearings of the sandy beach (south-west, by the landings) and of the rocky shore (south-east). */
+/** (V26-111) The bearings of the sandy beach (south-west, by the landings); V26-112: no rocky shore any more. */
 const BEACH = [1.65, 2.95] as const;
-const onRocks = (a: number) => {
-  const w = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  return w > 0.1 && w < 1.05;
-};
 
 /**
  * A band round the lake between `inner(a, k)` and `outer(a, k)` beyond the shore, at `y`, facing up — only where `keep`
@@ -925,67 +920,22 @@ function buildFarmLake(b: Builder, rng: () => number): void {
     ),
     0.5,
   );
-  // broken white foam along the shore, thicker on the rocky south-east
+  // broken white foam along the shore
   addRibbon(
     b,
     'foam',
     lakeBand(
-      (a, k) =>
-        -0.12 -
-        (onRocks(a) ? 0.45 : 0.22) * (0.5 + 0.5 * Math.sin(k * 1.7 + Math.sin(k * 0.45) * 3)),
+      (_a, k) => -0.12 - 0.22 * (0.5 + 0.5 * Math.sin(k * 1.7 + Math.sin(k * 0.45) * 3)),
       () => 0.04,
-      (a, k) => !nearRiver(...lakePoint(k, 0), 1.2) && (onRocks(a) || (k * 7919) % 10 < 6),
+      (_a, k) => !nearRiver(...lakePoint(k, 0), 1.2) && (k * 7919) % 10 < 6,
       LAKE_Y + 0.008,
     ),
   );
-  // the rocks: grey boulders (taller on the bank), a smaller stone or two at their foot, foam round those in the water
-  for (const r of FARM_LAKE_ROCKS) {
-    const dry = !inFarmLake(r.x, r.z);
-    b.sphere('ground:rock', r.x, 0, r.z, r.r, r.r * (dry ? 1.5 : 0.7), r.r * 0.9, 7);
-    b.sphere('stone', r.x + r.r * 0.6, 0, r.z - r.r * 0.4, r.r * 0.45, r.r * 0.5, r.r * 0.4, 6);
-    if (dry) {
-      // (the reference picture's rocky side) a second block stacked on the bank's boulders, a tuft of moss on top
-      b.sphere(
-        'stone',
-        r.x - r.r * 0.25,
-        r.r * 1.15,
-        r.z + r.r * 0.2,
-        r.r * 0.65,
-        r.r * 0.7,
-        r.r * 0.6,
-        6,
-      );
-      b.sphere(
-        'ground:hill1',
-        r.x - r.r * 0.3,
-        r.r * 1.7,
-        r.z + r.r * 0.15,
-        r.r * 0.45,
-        r.r * 0.22,
-        r.r * 0.4,
-        6,
-      );
-    } else
-      for (let k = 0; k < 6; k++) {
-        const a = (k / 6) * Math.PI * 2 + rng();
-        b.sphere(
-          'foam',
-          r.x + Math.cos(a) * (r.r + 0.12),
-          LAKE_Y + 0.01,
-          r.z + Math.sin(a) * (r.r + 0.12),
-          0.22,
-          0.03,
-          0.14,
-          6,
-        );
-      }
-  }
   // bushes hugging the green shore (not the beach, the rocks, the landings or the river's mouth)
   for (let k = 0; k < LAKE_N; k += 1) {
     const a = (k / LAKE_N) * Math.PI * 2;
     const [x, z] = lakePoint(k + rng() * 0.5, 0.2 + rng() * 0.15);
-    if ((a > BEACH[0] && a < BEACH[1]) || onRocks(a) || nearRiver(x, z, 1.2) || nearJetty(x, z))
-      continue;
+    if ((a > BEACH[0] && a < BEACH[1]) || nearRiver(x, z, 1.2) || nearJetty(x, z)) continue;
     if (rng() < 0.4) continue;
     const s = 0.28 + rng() * 0.2;
     b.sphere(k % 3 ? 'hedge' : 'leaf', x, s * 0.8, z, s, s * 0.85, s, 7);
@@ -1422,16 +1372,24 @@ function granary(b: Builder, h: VillageHouse): void {
   ladder(b, 0, (d - 0.3) / 2, (d - 0.3) / 2 + 0.3, fy + 0.06);
 }
 
-/** The village's wet rice: each field a sheet of water inside a low earth bund, the rice in rows (young, lush or ripe). */
+/**
+ * The village's wet rice (V26-112, owner: «nằm trong phần đất trồng màu nâu như ở cối xây gió»): each plot a floor of
+ * brown farmland like the farm's paddies by the windmill, its fields sheets of water inside low earth rims, the rice in
+ * rows (young, lush or ripe).
+ */
 function villagePaddies(b: Builder, rng: () => number): void {
+  for (const p of VILLAGE.ricePlots) {
+    b.push(p.x, 0, p.z, p.ry);
+    b.box(tex('roof3', 'grass'), 0, 0.006, 0, p.w, 0.012, p.d);
+    b.pop();
+  }
   VILLAGE.paddies.forEach((p, i) => {
     b.push(p.x, 0, p.z, p.ry);
     for (const s of [-1, 1]) {
-      // (V26-110) grassy bunds shared with the next field, the water light and clear
-      b.box('grass2', 0, 0.05, (s * p.d) / 2, p.w + 0.14, 0.1, 0.14);
-      b.box('grass2', (s * p.w) / 2, 0.05, 0, 0.14, 0.1, p.d);
+      b.box('roof3', 0, 0.05, (s * p.d) / 2, p.w, 0.1, 0.14);
+      b.box('roof3', (s * p.w) / 2, 0.05, 0, 0.14, 0.1, p.d);
     }
-    b.box('water', 0, 0.035, 0, p.w - 0.1, 0.02, p.d - 0.1);
+    b.box('roof4', 0, 0.035, 0, p.w - 0.1, 0.02, p.d - 0.1);
     // 0 just planted (short, sparse, the water showing), 1 – 2 lush green, 3 ripening gold; a grown field is a carpet of
     // leaves with tufts standing out of it (cheap: one box and a few cones per field)
     const stage = i % 9 === 4 ? 3 : i % 6 === 1 ? 0 : 1 + (i % 2);

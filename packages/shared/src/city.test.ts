@@ -55,12 +55,12 @@ import {
   inFarmLake,
   FARM_LAKE,
   FARM_LAKE_DOCKS,
-  FARM_LAKE_ROCKS,
   farmLakeRadius,
   farmLakeShore,
   LAKE_SHORE,
   onNorthLane,
   riverClearance,
+  riceFields,
   FARM_GATE,
   FARM_PATH,
   HOSPITAL_BLOCK,
@@ -1511,7 +1511,7 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       ...houses.map(footprint),
       ...VILLAGE.huts.map(hutWithDeck),
       ...VILLAGE.plots,
-      ...VILLAGE.paddies,
+      ...VILLAGE.ricePlots,
       { ...VILLAGE.jetty, ry: 0 },
     ];
     const rounds = [
@@ -1594,7 +1594,7 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     expect(DESTINATION_IDS.some((id) => (id as string).includes('village'))).toBe(false);
   });
 
-  it('[019:AC-19.4] (owner 2026-12-10, V26-109) wet rice paddies on both banks: small fields along the water, obstacles clear of it and of the trails', () => {
+  it('[019:AC-19.4] (owner 2026-12-10, V26-109, V26-112) wet rice paddies on both banks in neat plots of brown earth: small fields along the water, obstacles clear of it and of the trails', () => {
     const fields = VILLAGE.paddies;
     expect(fields.length).toBeGreaterThanOrEqual(24);
     const sides = fields.map((p) => bank(p.x, p.z));
@@ -1609,7 +1609,32 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
         fields.some((p) => Math.hypot(p.x - b.x, p.z - b.z) < 20),
         `near ${b.x}`,
       ).toBe(true);
-    // (V26-110, owner's reference picture) in compact terraces: every field shares a bund with another (≤ 0.35 apart)
+    // (V26-112, owner 2026-12-10: «quy hoạch lại cho đẹp hơn và nằm trong phần đất trồng màu nâu như ở cối xây gió») in neat
+    // plots of brown earth like the farm's: each a grid of ≥ 2 × 2 fields of one size, turned with the plot, inside it; the
+    // plots apart from each other, each an obstacle as a whole, clear of the water
+    const plots = VILLAGE.ricePlots;
+    expect(plots.length).toBeGreaterThanOrEqual(6);
+    expect(fields).toEqual(plots.flatMap(riceFields));
+    for (const p of plots) {
+      expect(p.cols).toBeGreaterThanOrEqual(2);
+      expect(p.rows).toBeGreaterThanOrEqual(2);
+      const own = riceFields(p);
+      expect(own).toHaveLength(p.cols * p.rows);
+      for (const q of own) {
+        expect(q.ry).toBe(p.ry);
+        for (const c of cornersOf(q))
+          expect(outsideTurned(p, c.x, c.z), `plot ${p.x},${p.z}`).toBeLessThan(1e-9);
+      }
+      // the whole plot is the obstacle: its middle, its fields and the bunds between them (the plot shrunk by 0.3)
+      for (const c of [p, ...own, ...edgeOf({ ...p, w: p.w - 0.6, d: p.d - 0.6 })]) {
+        const cq = { x: Math.round(c.x / 0.2) * 0.2, z: Math.round(c.z / 0.2) * 0.2 };
+        expect(isWalkable(grid, cq.x, cq.z), `plot ${p.x},${p.z} at ${c.x},${c.z}`).toBe(false);
+      }
+      for (const c of edgeOf(p))
+        expect(riverClearance(c.x, c.z), `plot ${p.x},${p.z} / water`).toBeGreaterThan(0.5);
+      for (const o of plots) if (o !== p) expect(gapOf(o, p)).toBeGreaterThan(1);
+    }
+    // every field shares a bund with another (≤ 0.35 apart)
     for (const p of fields)
       expect(
         fields.some((o) => o !== p && gapOf(o, p) < 0.35),
@@ -1667,7 +1692,18 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
         `yard of ${h.x},${h.z}`,
       ).toBe(true);
     }
-    expect(VILLAGE.clearings.length).toBeGreaterThanOrEqual(houses.length + 4);
+    // (V26-112, owner 2026-12-10: «xóa luôn các con đường ven sông màu nâu») the yards stay, the bank trails, footpaths and
+    // bridge-head yards are gone: the only trail is the lane's north path
+    expect(VILLAGE.clearings.length).toBe(houses.length);
+    expect(VILLAGE.trails).toEqual([
+      {
+        w: 1.4,
+        pts: [
+          [0, -74.9],
+          [0, -86],
+        ],
+      },
+    ]);
     for (const e of VILLAGE.clearings) {
       expect(riverClearance(e.x, e.z), `yard ${e.x},${e.z}`).toBeGreaterThan(0.3);
       expect(Math.max(e.rx, e.rz)).toBeLessThanOrEqual(4);
@@ -1818,46 +1854,12 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       expect(isWalkable(grid, q.x, q.z), `dock ${i}`).toBe(true);
       expect(findPath(grid, ITEM_PLANS.farm.door, q).points.at(-1)).toEqual(q);
     });
-    // (V26-111, the owner's second reference picture) a rocky stretch of shore — boulders standing together on one arc —
-    // and rocks out in the water; all obstacles, clear of the landings and of the river's mouth
-    const segGap = (
-      p: { x: number; z: number },
-      a: { x: number; z: number },
-      b: { x: number; z: number },
-    ) => {
-      const dx = b.x - a.x;
-      const dz = b.z - a.z;
-      const u = Math.max(
-        0,
-        Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)),
-      );
-      return Math.hypot(p.x - a.x - dx * u, p.z - a.z - dz * u);
-    };
-    expect(FARM_LAKE_ROCKS.length).toBeGreaterThanOrEqual(10);
-    const offShore = (r: { x: number; z: number }) => {
-      const a = Math.atan2(r.z - FARM_LAKE.z, r.x - FARM_LAKE.x);
-      return { a, g: Math.hypot(r.x - FARM_LAKE.x, r.z - FARM_LAKE.z) - farmLakeRadius(a) };
-    };
-    const inWater = FARM_LAKE_ROCKS.filter((r) => offShore(r).g < -1.5);
-    const onShore = FARM_LAKE_ROCKS.filter((r) => Math.abs(offShore(r).g) <= 1.5);
-    expect(inWater.length).toBeGreaterThanOrEqual(4);
-    expect(onShore.length).toBeGreaterThanOrEqual(6);
-    const arcs = onShore.map((r) => offShore(r).a);
-    expect(Math.max(...arcs) - Math.min(...arcs)).toBeLessThanOrEqual(1.2);
-    for (const r of FARM_LAKE_ROCKS) {
-      expect(r.r).toBeGreaterThanOrEqual(0.3);
-      expect(r.r).toBeLessThanOrEqual(1.0);
-      expect(inside(LAKE_SHORE, r.x, r.z)).toBe(true);
-      expect(isWalkable(grid, r.x, r.z), `rock ${r.x},${r.z}`).toBe(false);
-      expect(
-        Math.hypot(r.x - mouth.x, r.z - mouth.z),
-        `rock ${r.x},${r.z} / mouth`,
-      ).toBeGreaterThan(6);
-      for (const d of FARM_LAKE_DOCKS)
-        expect(
-          segGap(r, farmLakeShore(d.a, 1.2), farmLakeShore(d.a, -d.len - 0.6)),
-          `rock ${r.x},${r.z} / dock ${d.a}`,
-        ).toBeGreaterThan(r.r + 1.2);
+    // (V26-112, owner 2026-12-10: «remove các tảng đá ở hồ») no rocks on the shore or in the water: the grass just off the
+    // south-east shore (where the V26-111 rocks stood) is walkable all along
+    for (let a = 0.15; a < 1.05; a += 0.05) {
+      const p = farmLakeShore(a, 0.8);
+      const q = { x: Math.round(p.x / 0.2) * 0.2, z: Math.round(p.z / 0.2) * 0.2 };
+      expect(isWalkable(grid, q.x, q.z), `shore ${a.toFixed(2)}`).toBe(true);
     }
     // a tap on the water walks to the nearest point of the shore
     const t = nearestWalkable(grid, FARM_LAKE.x, FARM_LAKE.z);
