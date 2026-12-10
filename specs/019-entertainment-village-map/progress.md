@@ -713,3 +713,15 @@
 - **Code:** `city-river.ts` `terrainAt` reads only the cell's corners (`corner`, memoised, identical Float32 values) until the grid exists; `city-scene.ts` yields after the water and before the signboard; `@sat/shared` `city.ts` one memoised segmenter, plain ASCII counted without it (`city.test.ts` 2 tests written first, seen failing).
 - **Evidence:** profile longest stretch 526 → 293 ms; harness `low` 475 / 525 / 549 ms (`docs/perf/runs/2026-12-10-1821…1824-low`) vs the **pre-V26-107 build (`13a31aac`) measured in the same session: 559 / 585 ms** (`1844-low`, `1846-low`) — the remaining long tasks (first page layout ≈ 400 – 500 ms, chunk evaluation, shader compile) exist in the old build too; mid 302 ms, desk1 293 ms. Details `docs/perf/2026-12-10-north-outskirts.md` "Lần 2". Tests: shared + village + city 1658 / 1659 — the one failure, `city.test.ts` NFR-2 cold walk grid ≤ 40 ms (64 – 68 ms), fails the same at the previous commit under the parallel run and passes alone (31.8 ms); lint ✓, typecheck ✓.
 - **For QA:** TC-131 step 3 compares with 357 ms from 2026-12-09; on this machine today the pre-V26-107 build measures 559 / 585 ms — compare against a baseline measured in the same session (build of `13a31aac`). Spec 019 stays `clarified` — re-approval pending.
+
+## Handoff 2026-12-10 — QA chạy lại TC-131 (2026-12-10-1925-rerun)
+
+- Status: `clarified` (chờ duyệt lại) — không đổi trạng thái. Không sửa code, spec hay tasks.md.
+- Done: **TC-131 Pass** trên commit `49fd3050` (bản build dựng lại). Bước 3 so với bản trước V26-107 đo **cùng phiên, xen kẽ** (bản build web của
+  `13a31aac` dựng từ `git archive` vào thư mục tạm trong repo, đã xóa; `apps/web/dist` khôi phục): `low` tác vụ dài lớn nhất trung vị 446 ms
+  (412 / 446 / 499) vs 459 ms (459 / 429 / 575), mid 264 vs 270 ms, desk1 205 vs 195 ms; sẵn sàng, FPS, khung > 100 ms, quay lại đều trong
+  dao động. Script `testing/e2e/TC-131.spec.ts` bước 3 tự dựng mốc `13a31aac` và đo xen kẽ (mid ×1, low ×3, desk1 ×1, ~14 phút).
+  Chi tiết + bảng số: `verification.md` (lần chạy lại 2026-12-10-1925-rerun); kết quả: [results.json](testing/runs/2026-12-10-1925-rerun/results.json).
+- Module: 127/131 E2E / API Pass, 2 Fail (TC-055, TC-116 — hiệu năng), 2 Bị chặn (TC-010, TC-115), 1 Thủ công. Trace: Gaps None.
+- Next: chủ dự án duyệt lại spec 019; TC-055 / TC-116 (ngân sách NFR-1 / NFR-11) vẫn mở.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 019 TC-131

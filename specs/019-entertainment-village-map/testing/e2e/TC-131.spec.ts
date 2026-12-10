@@ -106,47 +106,100 @@ test('[019:AC-19.6] TC-131 procedural, still under reduced motion, only the wate
   judged('TC-131', { 'step 2: only river / lake water shimmers slowly; no flashing light': true });
 });
 
-/** S26 before V26-107 (docs/perf/runs 2026-12-09-0641-mid, 0645-low, 0651-desk1; same machine, same harness). */
-const BEFORE: Record<string, { readyMs: number; fpsMean: number; fpsP5: number; jank100: number; longTaskMax: number; backMs: number }> = {
+/**
+ * S26 before V26-107 as first measured (docs/perf/runs 2026-12-09-0641-mid, 0645-low, 0651-desk1) — kept for the log only.
+ * QA 2026-12-10 (rerun after the TC-131 fix): those figures were taken when the machine was idler (the pre-V26-107 build
+ * itself measured 470 – 585 ms longest task on `low` on 2026-12-10), so "before V26-107" is measured in the same session:
+ * the web build of commit 13a31aac (the last commit before V26-107), interleaved with the current build.
+ */
+const FIRST: Record<string, { readyMs: number; fpsMean: number; fpsP5: number; jank100: number; longTaskMax: number; backMs: number }> = {
   mid: { readyMs: 5708, fpsMean: 58.3, fpsP5: 59.5, jank100: 2, longTaskMax: 312, backMs: 269 },
   low: { readyMs: 10834, fpsMean: 51.6, fpsP5: 29.9, jank100: 5, longTaskMax: 357, backMs: 435 },
   desk1: { readyMs: 3142, fpsMean: 59.9, fpsP5: 59.9, jank100: 0, longTaskMax: 291, backMs: 170 },
 };
+/** The last commit before V26-107 (its web build is the baseline). */
+const BASE_COMMIT = '13a31aac';
+/** Rounds per profile (cur, base interleaved): `low` is the profile that failed on 2026-12-10, so it gets 3. */
+const ROUNDS: Record<'mid' | 'low' | 'desk1', number> = { mid: 1, low: 3, desk1: 1 };
 /**
  * The machine's spread between runs of one build (docs/perf/2026-12-09-measurement.md; QA 2026-12-10-1002: S26 mid
  * longest task 328 / 411 ms in two runs): ±100 ms on a task, ±10 % on readiness, ±2 fps, ±3 frames > 100 ms.
  */
 const SPREAD = { task: 100, ready: 0.1, fps: 2, jank: 3, back: 0.25 };
+const median = (xs: number[]) => {
+  const v = [...xs].sort((a, b) => a - b);
+  return v.length % 2 ? v[(v.length - 1) / 2]! : (v[v.length / 2 - 1]! + v[v.length / 2]!) / 2;
+};
 
 test('[019:AC-19.6] TC-131 step 3 S26 budgets (NFR-1, NFR-2, NFR-11) not worse than before V26-107', async () => {
-  test.setTimeout(900_000);
+  test.setTimeout(3_600_000);
   const { execFileSync } = await import('node:child_process');
   const { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
   const root = process.cwd();
   const runs = join(root, 'docs/perf/runs');
   const out = process.env.SAT_MODULE_RUN_DIR ?? process.env.QA_SHOTS;
-  const worse: string[] = [];
-  for (const profile of ['mid', 'low', 'desk1'] as const) {
+  // the baseline web build: `git archive` of apps/web + packages/shared at 13a31aac into a folder inside the repo (no
+  // worktree — the disk is small), built with the repo's Vite; the current build is copied aside. apps/web/dist is
+  // swapped by copies (a running Vite dev server of the repo locks renamed folders under apps/web) and always restored.
+  const tmp = join(root, `.qa-base-${BASE_COMMIT}`);
+  const baseDist = join(tmp, 'apps/web/dist');
+  const curDist = join(tmp, 'current-dist');
+  const dist = join(root, 'apps/web/dist');
+  if (!existsSync(join(baseDist, 'index.html'))) {
+    mkdirSync(tmp, { recursive: true });
+    const tar = join(tmp, 'base.tar');
+    execFileSync('git', ['archive', '--format=tar', '-o', tar, BASE_COMMIT, 'apps/web', 'packages/shared', 'tsconfig.base.json', 'tsconfig.json'], { cwd: root, stdio: 'ignore' });
+    execFileSync('tar', ['-xf', 'base.tar'], { cwd: tmp, stdio: 'ignore' }); // relative: GNU tar reads `C:` as a host
+    execFileSync(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: join(tmp, 'apps/web'), stdio: 'ignore' });
+  }
+  rmSync(curDist, { recursive: true, force: true });
+  cpSync(dist, curDist, { recursive: true });
+  const use = (from: string) => {
+    rmSync(dist, { recursive: true, force: true });
+    cpSync(from, dist, { recursive: true });
+  };
+  type S = { readyMs: number; fpsMean: number; fpsP5: number; jank100: number; longTaskMax: number; backMs: number };
+  const measure = (profile: string, tag: 'cur' | 'base'): S => {
+    use(tag === 'cur' ? curDist : baseDist);
     const before = new Set(existsSync(runs) ? readdirSync(runs) : []);
     execFileSync(process.execPath, ['tests/perf/run.mjs', '--profile', profile, '--screens', 'S26', '--suite', 'load,steady,back'], { cwd: root, stdio: 'ignore' });
     const dir = readdirSync(runs).filter((d) => !before.has(d) && d.endsWith(`-${profile}`)).sort((a, b) => statSync(join(runs, b)).mtimeMs - statSync(join(runs, a)).mtimeMs)[0];
     expect(dir, `3: a ${profile} run`).toBeTruthy();
-    const s = JSON.parse(readFileSync(join(runs, dir!, 'results.json'), 'utf8')).screens.S26;
-    const b = BEFORE[profile]!;
-    console.log(`[TC-131] 3 ${profile} (${dir}): ${JSON.stringify(s)} — before ${JSON.stringify(b)}`);
+    const s = JSON.parse(readFileSync(join(runs, dir!, 'results.json'), 'utf8')).screens.S26 as S;
+    console.log(`[TC-131] 3 ${tag} ${profile} (${dir}): ${JSON.stringify(s)}`);
     if (out) {
       mkdirSync(join(out, 'perf'), { recursive: true });
-      cpSync(join(runs, dir!, 'summary.md'), join(out, 'perf', `${dir}-summary.md`));
-      cpSync(join(runs, dir!, 'results.json'), join(out, 'perf', `${dir}-results.json`));
-      rmSync(join(runs, dir!), { recursive: true, force: true });
+      cpSync(join(runs, dir!, 'summary.md'), join(out, 'perf', `${tag}-${dir}-summary.md`));
+      cpSync(join(runs, dir!, 'results.json'), join(out, 'perf', `${tag}-${dir}-results.json`));
     }
-    if (s.readyMs > b.readyMs * (1 + SPREAD.ready)) worse.push(`${profile} readyMs ${s.readyMs} > ${b.readyMs}`);
-    if (s.fpsMean < b.fpsMean - SPREAD.fps) worse.push(`${profile} fpsMean ${s.fpsMean} < ${b.fpsMean}`);
-    if (s.fpsP5 < b.fpsP5 - SPREAD.fps) worse.push(`${profile} fpsP5 ${s.fpsP5} < ${b.fpsP5}`);
-    if (s.jank100 > b.jank100 + SPREAD.jank) worse.push(`${profile} jank100 ${s.jank100} > ${b.jank100}`);
-    if (s.longTaskMax > b.longTaskMax + SPREAD.task) worse.push(`${profile} longTaskMax ${s.longTaskMax} ms > ${b.longTaskMax} ms + ${SPREAD.task}`);
-    if (s.backMs > b.backMs * (1 + SPREAD.back)) worse.push(`${profile} backMs ${s.backMs} > ${b.backMs}`);
+    rmSync(join(runs, dir!), { recursive: true, force: true });
+    return s;
+  };
+  const worse: string[] = [];
+  try {
+    for (const profile of ['mid', 'low', 'desk1'] as const) {
+      const cur: S[] = [];
+      const base: S[] = [];
+      for (let k = 0; k < ROUNDS[profile]; k++) {
+        cur.push(measure(profile, 'cur'));
+        base.push(measure(profile, 'base'));
+      }
+      const m = (xs: S[], key: keyof S) => median(xs.map((x) => x[key]));
+      const [s, b] = [cur, base].map((xs) => ({
+        readyMs: m(xs, 'readyMs'), fpsMean: m(xs, 'fpsMean'), fpsP5: m(xs, 'fpsP5'), jank100: m(xs, 'jank100'), longTaskMax: m(xs, 'longTaskMax'), backMs: m(xs, 'backMs'),
+      })) as [S, S];
+      console.log(`[TC-131] 3 ${profile} median current ${JSON.stringify(s)} — same-session before V26-107 (${BASE_COMMIT}) ${JSON.stringify(b)} — first measured ${JSON.stringify(FIRST[profile])}`);
+      if (s.readyMs > b.readyMs * (1 + SPREAD.ready)) worse.push(`${profile} readyMs ${s.readyMs} > ${b.readyMs}`);
+      if (s.fpsMean < b.fpsMean - SPREAD.fps) worse.push(`${profile} fpsMean ${s.fpsMean} < ${b.fpsMean}`);
+      if (s.fpsP5 < b.fpsP5 - SPREAD.fps) worse.push(`${profile} fpsP5 ${s.fpsP5} < ${b.fpsP5}`);
+      if (s.jank100 > b.jank100 + SPREAD.jank) worse.push(`${profile} jank100 ${s.jank100} > ${b.jank100}`);
+      if (s.longTaskMax > b.longTaskMax + SPREAD.task) worse.push(`${profile} longTaskMax ${s.longTaskMax} ms > ${b.longTaskMax} ms + ${SPREAD.task}`);
+      if (s.backMs > b.backMs * (1 + SPREAD.back)) worse.push(`${profile} backMs ${s.backMs} > ${b.backMs}`);
+    }
+  } finally {
+    use(curDist);
+    rmSync(tmp, { recursive: true, force: true });
   }
-  expect(worse, '3: S26 budgets not worse than before V26-107 (beyond the machine spread)').toEqual([]);
+  expect(worse, '3: S26 budgets not worse than before V26-107 measured in the same session (beyond the machine spread)').toEqual([]);
 });

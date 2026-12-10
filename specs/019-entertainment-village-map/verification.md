@@ -2,6 +2,40 @@
 
 ## QA — Playwright MCP
 
+### Lần chạy lại 2026-12-10-1925-rerun (TC-131 sau bản sửa `42e0eec0`)
+
+- Commit `49fd3050`, bản build dựng lại (`node .sdd/scripts/sdd.mjs run build`), script `testing/e2e/TC-131.spec.ts` (2 test) chạy trực tiếp,
+  server hermetic cổng 4312; bước 3 dùng `tests/perf/run.mjs --screens S26 --suite load,steady,back` (server riêng 4230). Spec `clarified`
+  (chờ duyệt lại) — chạy theo yêu cầu, không đổi trạng thái.
+- **Cách QA xác lập "trước V26-107":** số 357 ms (`docs/perf/runs/2026-12-09-0645-low`) đo khi máy rảnh hơn; trên máy dùng chung hôm nay chính
+  bản trước V26-107 đo 470 – 585 ms. Nên mốc được đo **cùng phiên, xen kẽ**: bản build web của commit `13a31aac` (commit cuối trước V26-107) —
+  `git archive 13a31aac apps/web packages/shared tsconfig*.json` vào `.qa-base-13a31aac/` trong repo, `vite build` của repo, `apps/web/dist`
+  hoán đổi bằng bản sao (một Vite dev server đang chạy khóa thư mục đổi tên trong `apps/web`), luôn khôi phục và xóa thư mục tạm (đã kiểm:
+  `apps/web/dist` trùng bản hiện tại, `docs/perf/runs/` không còn lượt tạm). Thứ tự: mid (hiện tại, trước), low ×3 (hiện tại, trước), desk1
+  (hiện tại, trước); so trung vị với cùng dao động máy như trước (tác vụ ±100 ms, sẵn sàng ±10 %, FPS ±2, khung > 100 ms ±3, quay lại ±25 %).
+  Script bước 3 được sửa theo cách này (tự dựng mốc); kỳ vọng của test case không đổi.
+
+| Hồ sơ | Bản | Sẵn sàng (ms) | FPS TB / p5 | Khung > 100 ms | Tác vụ dài lớn nhất (ms) | Quay lại (ms) | Tam giác |
+|-------|-----|---------------|-------------|----------------|--------------------------|---------------|----------|
+| mid | hiện tại | 4425 | 58,5 / 59,5 | 3 | 264 | 245 | 501k |
+| mid | trước V26-107 | 4216 | 58,7 / 59,5 | 3 | 270 | 247 | 402k |
+| low (trung vị 3 lần) | hiện tại | 9711 | 52,1 / 30 | 5 | **446** (412 / 446 / 499) | 428 | 501k |
+| low (trung vị 3 lần) | trước V26-107 | 9643 | 52,9 / 30 | 6 | **459** (459 / 429 / 575) | 470 | 374k |
+| desk1 | hiện tại | 1844 | 59,9 / 59,9 | 0 | 205 | 191 | 426k |
+| desk1 | trước V26-107 | 1751 | 59,9 / 59,5 | 0 | 195 | 174 | 387k |
+
+  Thêm một lần đo bản trước V26-107 trên `low` trong phiên (lượt A/B đầu, dừng giữa chừng): 470 ms (`perf/base-2026-12-10-1920-low-*`).
+- **Kết quả: TC-131 Pass** — bước 1: 0 / 126 000 điểm ảnh đổi ở cầu, núi, biển hồ khi giảm chuyển động; bước 2: cầu 11,4 %, núi 7,8 % điểm ảnh
+  đổi trong 1 s (99 – 100 % là màu nước), biển hồ 39,3 % trong 2,8 s (99 % màu nước), hồ công viên 1,6 %; 0 yêu cầu ảnh / mô hình khi mở S26;
+  bước 3: không mục nào xấu hơn bản trước V26-107 đo cùng phiên (tác vụ dài `low` 446 vs 459 ms). Ghi chú: trung vị 446 ms cũng nằm trong
+  357 + 100 ms của mốc cũ; lần chậm nhất 499 ms thì không — mốc cùng phiên là phép so công bằng.
+- Bằng chứng: [testing/runs/2026-12-10-1925-rerun/results.json](testing/runs/2026-12-10-1925-rerun/results.json),
+  `testing/runs/2026-12-10-1925-rerun/perf/` (`cur-*` / `base-*` summary + results), `screenshots/` (8 ảnh). `npx tsc -p specs/tsconfig.json`: 0 lỗi.
+- **Tổng module (132 ca):** 127/131 E2E / API Pass, 2 Fail (TC-055 NFR-1, TC-116 NFR-11 — hiệu năng, không chạy lại), 2 Bị chặn (TC-010,
+  TC-115), 1 Thủ công (TC-056). **Trace:** `node .sdd/scripts/sdd.mjs trace 019` (thoát 0) → Gaps: None.
+
+**Verdict:** FAIL — còn TC-055, TC-116 Fail (hiệu năng) và TC-010, TC-115 Bị chặn; TC-131 đã Pass. Trạng thái không đổi: `clarified` — chờ duyệt lại.
+
 ### Lần chạy 2026-12-10-1002 (REQ-19: TC-126 – TC-132, V26-107 – V26-115)
 
 - Bản build `node .sdd/scripts/sdd.mjs run build` (10:00, thoát 0) từ `4be94646`, server hermetic `node tests/e2e/server.mjs` cổng 4173,
