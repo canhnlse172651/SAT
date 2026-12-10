@@ -2,6 +2,47 @@
 
 ## QA — Playwright MCP
 
+### Lần chạy 2026-12-10-1002 (REQ-19: TC-126 – TC-132, V26-107 – V26-115)
+
+- Bản build `node .sdd/scripts/sdd.mjs run build` (10:00, thoát 0) từ `4be94646`, server hermetic `node tests/e2e/server.mjs` cổng 4173,
+  HV 1280 × 720 và 390 × 844. Thăm dò như người dùng + xem ảnh bằng Playwright MCP (`/giai-tri?qa=1` — trình duyệt MCP không bật
+  `navigator.webdriver`; MCP vẽ ≈ 1 khung/giây nên mọi số đo thời gian lấy từ lần chạy lại script trên Chromium GPU, ANGLE D3D11).
+  Spec `clarified` — QA chạy theo yêu cầu, không đổi trạng thái.
+- **Script mới:** `testing/e2e/TC-126.spec.ts` … `TC-132.spec.ts` + bước chung `testing/e2e/north.ts` (chiếu điểm mặt đất lên màn hình từ
+  các điểm `[data-village]`, kéo bản đồ cho điểm vào giữa rồi bấm); mỗi ca chạy lại một lệnh `run test:modules -- 019 TC-1xx` và cho cùng
+  kết quả. TC-128 bước 4 = chạy lại TC-069: Pass (trang trại 17,1 s, Chùa 13,7, Ga tàu 14,0, Sân bay 14,1 s).
+- **Kết quả: 6/7 Pass, 1 Fail.**
+  - TC-126 (AC-19.1) Pass — bản đồ [−96,1; 96,1] × [−90,6; 88,6] trọn ở mức nhỏ nhất (cả 2 cỡ cửa sổ), núi ở góc tây bắc (28 đỉnh,
+    3 lớp, tuyết, sườn rừng, hồ + thác), không tên / không nổi bật, bấm núi → dừng ở chân núi; qua dải rừng ngăn chỉ trên đường làng.
+  - TC-127 (AC-19.2) Pass — một con sông liền từ hồ trên núi tới biển hồ, rộng 3,4 – 3,96 m, không ở ngoại ô phía tây, không lần đọc nào
+    trên nước. Ghi chú: `spots.river` nằm 1,5 m cạnh cầu đường làng nên điểm đi được gần nhất là mặt cầu (0,8; −72,6); bấm thêm giữa
+    dòng xa cầu → dừng trên bờ (17; −78). Đề nghị người viết test case dời điểm này.
+  - TC-128 (AC-19.3) Pass — cầu đá lan can trắng; 6 lần đi qua sông dùng đủ 4 cầu, không qua nước; "Trang trại bò sữa" 17,2 – 17,3 s.
+  - TC-129 (AC-19.4) Pass — 16 nhà gỗ Tây Nguyên (8 / 8 bờ, 5 kiểu, 16/16 xiên) trên nền đá, 6 chòi, 22 cau, 6 khu ruộng / 68 thửa;
+    danh sách 19 mục, menu không đổi; bấm nhà / ruộng không mở gì, dừng ngoài vật cản.
+  - TC-130 (AC-19.5) Pass — cửa #1 – #19 trùng trước V26-107, zoom 0,5 ở spawn, `pxPerMetre` điện thoại 22,89 (trước 23,02), kéo tới
+    đủ 4 mép, trang trại và ngoại ô phía tây nguyên vẹn.
+  - TC-132 (AC-19.2) Pass — biển hồ 30,4 × 43,8 m, lệch 44 %, xanh ngọc, không bọt / đá, 6 bến cách nhau ≥ 8,2 m; bấm giữa hồ → dừng
+    0,44 m ngoài mép nước; mọi điểm cỏ quanh hồ và đầu 6 bến tới được.
+  - **TC-131 (AC-19.6, NFR-1/2/11) Fail ở bước 3.** Bước 1 (giảm chuyển động: 0 điểm ảnh đổi ở cầu, núi, hồ) và bước 2 (chỉ nước lấp
+    lánh: cầu 11,4 % / núi 8,0 % điểm ảnh đổi, 98 – 99 % màu nước; 0 tệp ảnh / mô hình khi mở S26) đạt. Bước 3 — mong đợi ngân sách không
+    xấu hơn trước V26-107 (trong dao động đo); thực tế S26 hồ sơ `low`: **tác vụ dài lớn nhất khi tải 552 / 542 / 571 / 595 ms** (4 lần)
+    so với **357 ms** (`docs/perf/runs/2026-12-09-0645-low`; NFR-2 hồ sơ yếu 300 ms; sau bản sửa `2026-12-10-1647-low` 403 ms); số tam giác
+    374k → 501k. Mid 411 / 328 / 324 ms (trước 312, trong ±100 ms), desk1 213 / 203 ms (trước 291); readyMs nhanh hơn ở cả 3 hồ sơ
+    (mid 4,5 – 4,8 s / 5,7; low 9,7 – 10,2 s / 10,8; desk1 2,0 s / 3,1), FPS và quay lại S26 như cũ. Script đỏ ở
+    "low longTaskMax 595 ms > 357 ms + 100".
+- **Cần sửa (`/module 019`):** tác vụ dài ≈ 550 – 600 ms khi mở S26 trên hồ sơ `low` (CPU ×4) — hồ sơ CPU khi tải, phần dựng / tải lên
+  GPU của núi, sông, bản làng, biển hồ (+127k tam giác); đưa về ≤ 357 ms (trong dao động) rồi chạy lại TC-131.
+- **Kết quả máy:** [testing/runs/2026-12-10-1002/results.json](testing/runs/2026-12-10-1002/results.json) (số đo từng hồ sơ trong
+  `measurements`), ảnh `testing/runs/2026-12-10-1002/screenshots/` (64), bộ đo `testing/runs/2026-12-10-1002/perf/*-summary.md`, lần chạy
+  lại `testing/runs/2026-12-10-1002/replays/` (report.md của lần chạy không tạo được trong phiên QA phụ — nội dung ở mục này).
+- **Tổng module (132 ca):** **126/131 E2E / API Pass**, 3 Fail (TC-055 NFR-1, TC-116 NFR-11, TC-131 bước 3 — hiệu năng), 2 Bị chặn
+  (TC-010, TC-115 bước 5 – 6), 1 Thủ công (TC-056); 0 Chưa chạy.
+- **Trace:** `node .sdd/scripts/sdd.mjs trace 019` (2026-12-10, thoát 0) → AC-19.1 – AC-19.6 dẫn tới TC-126 – TC-132, **Gaps: None**.
+
+**Verdict:** FAIL — TC-131 bước 3 (tác vụ dài S26 hồ sơ `low`), TC-055, TC-116 Fail (hiệu năng); TC-010, TC-115 Bị chặn. Trạng thái
+không đổi: `clarified` — chờ duyệt lại.
+
 ### Lần chạy lại 2026-12-09-0615-rerun (hồi quy biểu tượng / NFR-10 sau bản sửa biểu tượng "Chùa")
 
 - Script Playwright đã lưu (không MCP), server hermetic riêng cổng 4267, bản build dùng chung 06:10 (không build lại), HEAD `b261f5fb` +

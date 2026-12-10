@@ -699,3 +699,10 @@
 - **Owner:** «chỉnh kích thước text của Giai Trí nhỏ lại cho đồng bộ với các button khác» (screenshot of the top bar).
 - **Code:** `village.css` `.village-bar__title` — UI font, `--fs-base`, weight 600, 44 px high like "Quay lại" / "Lịch sử xu" (was the display font at `--fs-xl`). Style only, no AC wording changes.
 - **Evidence:** computed in the browser: title and "Quay lại" both Be Vietnam Pro / 14 px / 600 / 44 px; village web tests 6 / 6; prettier ✓.
+
+## Handoff 2026-12-10 — QA run 2026-12-10-1002 (REQ-19: TC-126 – TC-132)
+
+- **QA (`/test-module 019`, TC-126 – TC-132):** **6/7 Pass**, 1 Fail. New saved scripts `testing/e2e/TC-126.spec.ts` … `TC-132.spec.ts` + helper `testing/e2e/north.ts`; results `testing/runs/2026-12-10-1002/` (results.json, screenshots/, perf/, replays/); details in `verification.md` (QA 2026-12-10-1002).
+- **Fail — TC-131 step 3 (AC-19.6, NFR-2):** S26 on the `low` perf profile, longest long task while loading 542 – 595 ms (4 runs) vs 357 ms before V26-107 (`docs/perf/runs/2026-12-09-0645-low`, spread ±100 ms); mid 324 – 411 ms and desk1 203 – 213 ms are fine, readyMs better everywhere; drawn triangles 374k → 501k.
+- **Test-case notes (no expected result changed):** TC-127 step 3 `spots.river` is 1.5 m beside the lane bridge, so the nearest walkable point is the deck; TC-126 step 6 needs "from the spawn"; TC-128 step 2 needs 3 more points to cross all 4 bridges.
+- **Next:** `/module 019` — fix TC-131 (S26 load long task on the `low` profile: profile the load, the mountains / river / village / lake build and GPU upload), then `/test-module 019 TC-131`. Spec 019 stays `clarified` — re-approval pending.
