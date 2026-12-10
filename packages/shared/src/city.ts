@@ -170,19 +170,22 @@ export const RIVER_VALLEY: Rect = {
  * lake at the farm — on a meadow opened in the woods south of its paddies (`LAKE_SHORE`, a fringe of forest kept by the
  * strip, like the valley's), the lake (`FARM_LAKE`) in its middle with grass all round; the river comes down the forest
  * east of the farm and flows into it from the north-east. The water is not walkable (a tap walks to its shore).
+ * V26-115 (owner 2026-12-10: «Hồ nước to hơn nữa x2 nó lên»): the meadow grows west to a thin fringe by the strip and
+ * south to 4.6 m from the map's edge, so the lake twice as large still has grass all round.
  */
 export const LAKE_SHORE: Rect = {
-  x0: EAST_BARRIER.x1 + 3.5,
+  x0: EAST_BARRIER.x1 + 1.2,
   x1: MAP.x1,
   z0: EAST_OUTSKIRTS.z1,
-  z1: EAST_OUTSKIRTS.z1 + 38,
+  z1: EAST_OUTSKIRTS.z1 + 54,
 };
 /**
  * The lake: an ellipse about (x, z) bent out of shape (`farmLakeRadius`) — (V26-109, owner 2026-12-10: «kích thước cho to
  * hơn xíu, và hình dạng của nó phải kiểu k cân đối cho giống thực tế») about a fifth larger than the first one, a wide
- * lobe to the south-west, a flatter north-east shore where the river comes in, bays and points.
+ * lobe to the south-west, a flatter north-east shore where the river comes in, bays and points. V26-115 (owner: «to hơn
+ * nữa x2»): twice its area (≈ 980 m², ≈ 30 × 44 m), drawn out to the south, its north shore ≥ 7 m from the paddies.
  */
-export const FARM_LAKE = { x: 81, z: 50.5, rx: 12.8, rz: 11.8 } as const;
+export const FARM_LAKE = { x: 79.8, z: 57, rx: 13.8, rz: 23 } as const;
 /** The distance from the lake's centre to its shore along the bearing `a` (radians, from +x towards +z). */
 export function farmLakeRadius(a: number): number {
   const c = Math.cos(a) / FARM_LAKE.rx;
@@ -209,6 +212,9 @@ export const FARM_LAKE_DOCKS: readonly { a: number; len: number }[] = [
   { a: -2.95, len: 3.2 },
   { a: 2.35, len: 3.4 },
   { a: 1.3, len: 2.4 },
+  // V26-115: two more on the larger lake's north-west and east shores
+  { a: -1.15, len: 3 },
+  { a: 0.55, len: 2.8 },
 ];
 /** True on the farm's lake. */
 export function inFarmLake(x: number, z: number): boolean {
@@ -645,7 +651,9 @@ const RIVER_COURSE: readonly RiverPoint[] = [
   { x: 97.2, z: 41.2, h: 1.9 },
   { x: 94.6, z: 44.6, h: 1.95 },
   { x: 91.6, z: 46.8, h: 1.95 },
-  { x: 88.6, z: 47.8, h: 2.6 },
+  { x: 88.6, z: 47.8, h: 1.98 },
+  // V26-115: on into the larger lake
+  { x: 86.0, z: 48.6, h: 2.8 },
 ];
 
 /** The river's centre line, smoothed (Catmull-Rom, 4 steps per course segment): what is drawn and what the walk avoids. */

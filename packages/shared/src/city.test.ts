@@ -1802,6 +1802,8 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       shore.push(farmLakeShore(a, 0));
     }
     expect(area).toBeGreaterThanOrEqual(1.15 * Math.PI * 12.4 * 10.2);
+    // V26-115 (owner: «to hơn nữa x2»): twice the V26-109 lake (≈ 481 m²)
+    expect(area).toBeGreaterThanOrEqual(2 * 480);
     expect(asym).toBeGreaterThanOrEqual(0.25);
     const box = {
       x0: Math.min(...shore.map((p) => p.x)),
@@ -1809,8 +1811,8 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       z0: Math.min(...shore.map((p) => p.z)),
       z1: Math.max(...shore.map((p) => p.z)),
     };
-    expect(box.x1 - box.x0).toBeGreaterThanOrEqual(24);
-    expect(box.z1 - box.z0).toBeGreaterThanOrEqual(20);
+    expect(box.x1 - box.x0).toBeGreaterThanOrEqual(28);
+    expect(box.z1 - box.z0).toBeGreaterThanOrEqual(40);
     expect(LAKE_SHORE.z0).toBe(EAST_OUTSKIRTS.z1);
     expect(LAKE_SHORE.x1).toBe(MAP.x1);
     const paddiesEnd = Math.max(...FARM_PADDIES.map((p) => p.z + p.d / 2));

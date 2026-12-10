@@ -849,7 +849,7 @@ function farmLakeWater(P: Palette): Mesh {
 }
 
 /** Points round the lake's shore, `grow` beyond it. */
-const LAKE_N = 96;
+const LAKE_N = 144;
 const lakePoint = (k: number, grow: number): [number, number] => {
   const a = (k / LAKE_N) * Math.PI * 2;
   const r = farmLakeRadius(a) + grow;
@@ -955,6 +955,10 @@ function buildFarmLake(b: Builder, rng: () => number): void {
     [1.8, 6],
     [-1.6, 5],
     [0.55, 4],
+    // V26-115: the larger lake's south and middle
+    [1.3, 7],
+    [2.2, 6],
+    [-0.3, 5],
   ] as const) {
     const r0 = farmLakeRadius(a) * 0.72;
     for (let i = 0; i < n; i++) {
