@@ -210,6 +210,29 @@ export const FARM_LAKE_DOCKS: readonly { a: number; len: number }[] = [
   { a: 2.35, len: 3.4 },
   { a: 1.3, len: 2.4 },
 ];
+/**
+ * (V26-111, owner 2026-12-10, a second reference picture: «thiết kế cái hồ như tương tự vậy») the lake's rocks: a rocky
+ * stretch of the south-east shore — boulders half in the water and a second row on the bank — and a few rocks out in the
+ * water, each `[bearing, grow beyond the shore, radius]`. Obstacles (discs); the web draws them as grey boulders with foam.
+ */
+export const FARM_LAKE_ROCKS: readonly { x: number; z: number; r: number }[] = (
+  [
+    [0.22, 0.15, 0.7],
+    [0.34, 0.5, 0.85],
+    [0.46, 0.1, 0.65],
+    [0.58, 0.55, 0.9],
+    [0.7, 0.05, 0.7],
+    [0.82, 0.45, 0.75],
+    [0.93, 0.15, 0.55],
+    [0.4, 1.45, 0.55],
+    [0.64, 1.5, 0.6],
+    [-2.6, -4.2, 0.7],
+    [2.0, -4.0, 0.6],
+    [0.62, -2.6, 0.5],
+    [-1.25, -3.4, 0.55],
+    [1.78, -2.2, 0.45],
+  ] as const
+).map(([a, g, r]) => ({ ...farmLakeShore(a, g), r }));
 /** True on the farm's lake. */
 export function inFarmLake(x: number, z: number): boolean {
   const dx = x - FARM_LAKE.x;
@@ -1840,6 +1863,8 @@ function northBlockers(): Blocker[] {
       }
     if (x0 <= x1) out.push({ kind: 'rect', x0: x0 - 0.1, x1: x1 + 0.1, z0: z, z1: z + 0.3 });
   }
+  // (V26-111) the lake's rocks
+  for (const r of FARM_LAKE_ROCKS) out.push({ kind: 'disc', x: r.x, z: r.z, r: r.r });
   // the houses on their stone pads (V26-110; turned at odd angles, V26-109), the riverside huts with their decks, the
   // paddies and the plots
   for (const h of VILLAGE.houses) out.push(...turnedBlockers(villagePad(h)));

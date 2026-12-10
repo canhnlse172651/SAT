@@ -530,7 +530,15 @@ export async function buildVillage(
     transparent: true,
     opacity: 0.92,
   });
-  for (const m of waterMeshes(water)) scene.add(m);
+  // V26-111: the farm lake's own turquoise water glints with the rest (its colour scales its vertex colours)
+  const glinting: MeshLambertMaterial[] = [];
+  for (const m of waterMeshes(water, P)) {
+    scene.add(m);
+    const mt = m.material;
+    if (mt !== water && mt instanceof MeshLambertMaterial && mt.userData.shimmer) glinting.push(mt);
+  }
+  const LAKE_GLINT = new Color(0.9, 1, 0.98);
+  const WHITE = new Color(1, 1, 1);
   // the carousel of the Khu trò chơi courtyard turns slowly (still under reduced motion, AC-11.5)
   const carousel = new Group();
   {
@@ -2096,6 +2104,7 @@ export async function buildVillage(
       for (const a of animated) animate(a, t);
       carousel.rotation.y = t * 0.45;
       water.color.copy(P.water).lerp(P.water2, (Math.sin(t * 1.3) + 1) / 5);
+      for (const g of glinting) g.color.copy(LAKE_GLINT).lerp(WHITE, (Math.sin(t * 1.1) + 1) / 2);
       for (let i = 0; i < drops.length; i++) {
         const d = drops[i];
         if (!d) continue;
@@ -2177,6 +2186,7 @@ export async function buildVillage(
   const stillPose = () => {
     for (const a of animated) rest(a);
     water.color.copy(P.water);
+    for (const g of glinting) g.color.copy(WHITE);
     dropMesh.count = 0;
     glowMat.opacity = 0.85;
     idleFig?.tick(0);

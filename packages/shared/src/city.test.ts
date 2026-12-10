@@ -55,6 +55,7 @@ import {
   inFarmLake,
   FARM_LAKE,
   FARM_LAKE_DOCKS,
+  FARM_LAKE_ROCKS,
   farmLakeRadius,
   farmLakeShore,
   LAKE_SHORE,
@@ -1817,6 +1818,47 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       expect(isWalkable(grid, q.x, q.z), `dock ${i}`).toBe(true);
       expect(findPath(grid, ITEM_PLANS.farm.door, q).points.at(-1)).toEqual(q);
     });
+    // (V26-111, the owner's second reference picture) a rocky stretch of shore — boulders standing together on one arc —
+    // and rocks out in the water; all obstacles, clear of the landings and of the river's mouth
+    const segGap = (
+      p: { x: number; z: number },
+      a: { x: number; z: number },
+      b: { x: number; z: number },
+    ) => {
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const u = Math.max(
+        0,
+        Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)),
+      );
+      return Math.hypot(p.x - a.x - dx * u, p.z - a.z - dz * u);
+    };
+    expect(FARM_LAKE_ROCKS.length).toBeGreaterThanOrEqual(10);
+    const offShore = (r: { x: number; z: number }) => {
+      const a = Math.atan2(r.z - FARM_LAKE.z, r.x - FARM_LAKE.x);
+      return { a, g: Math.hypot(r.x - FARM_LAKE.x, r.z - FARM_LAKE.z) - farmLakeRadius(a) };
+    };
+    const inWater = FARM_LAKE_ROCKS.filter((r) => offShore(r).g < -1.5);
+    const onShore = FARM_LAKE_ROCKS.filter((r) => Math.abs(offShore(r).g) <= 1.5);
+    expect(inWater.length).toBeGreaterThanOrEqual(4);
+    expect(onShore.length).toBeGreaterThanOrEqual(6);
+    const arcs = onShore.map((r) => offShore(r).a);
+    expect(Math.max(...arcs) - Math.min(...arcs)).toBeLessThanOrEqual(1.2);
+    for (const r of FARM_LAKE_ROCKS) {
+      expect(r.r).toBeGreaterThanOrEqual(0.3);
+      expect(r.r).toBeLessThanOrEqual(1.0);
+      expect(inside(LAKE_SHORE, r.x, r.z)).toBe(true);
+      expect(isWalkable(grid, r.x, r.z), `rock ${r.x},${r.z}`).toBe(false);
+      expect(
+        Math.hypot(r.x - mouth.x, r.z - mouth.z),
+        `rock ${r.x},${r.z} / mouth`,
+      ).toBeGreaterThan(6);
+      for (const d of FARM_LAKE_DOCKS)
+        expect(
+          segGap(r, farmLakeShore(d.a, 1.2), farmLakeShore(d.a, -d.len - 0.6)),
+          `rock ${r.x},${r.z} / dock ${d.a}`,
+        ).toBeGreaterThan(r.r + 1.2);
+    }
     // a tap on the water walks to the nearest point of the shore
     const t = nearestWalkable(grid, FARM_LAKE.x, FARM_LAKE.z);
     expect(inFarmLake(t.x, t.z)).toBe(false);

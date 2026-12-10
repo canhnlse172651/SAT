@@ -76,6 +76,7 @@ import {
 } from '@sat/shared';
 import {
   type Builder,
+  type Palette,
   type PaletteKey,
   bench,
   cherry,
@@ -494,7 +495,7 @@ function eastOutskirts(b: Builder): void {
   const cx = (r.x0 + r.x1) / 2;
   const cz = (r.z0 + r.z1) / 2;
   const len = r.x1 - r.x0;
-  b.box(tex('court', 'paving'), cx, 0.008, cz, len, 0.004, r.z1 - r.z0, 0, 0.5);
+  b.box(tex('earth', 'grass'), cx, 0.008, cz, len, 0.004, r.z1 - r.z0, 0, 0.5);
   b.box(tex('grass', 'grass'), cx, 0.012, cz, len, 0.002, 0.35, 0, 0.4);
 }
 
@@ -520,7 +521,7 @@ function northOutskirts(b: Builder): void {
   const cx = (r.x0 + r.x1) / 2;
   const cz = (r.z0 + r.z1) / 2;
   const len = r.z1 - r.z0;
-  b.box(tex('court', 'paving'), cx, 0.008, cz, r.x1 - r.x0, 0.004, len, 0, 0.5);
+  b.box(tex('earth', 'grass'), cx, 0.008, cz, r.x1 - r.x0, 0.004, len, 0, 0.5);
   b.box(tex('grass', 'grass'), cx, 0.012, cz, 0.35, 0.002, len, 0, 0.4);
 }
 
@@ -1023,7 +1024,7 @@ function fountain(b: Builder): void {
 }
 
 /** Fountain and pond water surfaces (one animated material). */
-export function waterMeshes(material: Material): Mesh[] {
+export function waterMeshes(material: Material, P?: Palette): Mesh[] {
   const out: Mesh[] = [];
   const disc = (x: number, y: number, z: number, r: number) => {
     const m = new Mesh(new CircleGeometry(r, 40).rotateX(-Math.PI / 2), material);
@@ -1036,7 +1037,7 @@ export function waterMeshes(material: Material): Mesh[] {
   disc(PLAZA.x, 1.725, PLAZA.z, 0.28);
   disc(POND.x, POND_WATER, POND.z, POND.r);
   // V26-107: the river, its source lake in the mountains and the village's lake
-  out.push(...riverWaterMeshes(material));
+  out.push(...riverWaterMeshes(material, P));
   return out;
 }
 

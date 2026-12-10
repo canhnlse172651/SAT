@@ -57,6 +57,13 @@ export const TOKENS = {
   hill3: ['--city-hill-3', '#9ab8bd'],
   rock: ['--city-rock', '#6d6863'],
   snow: ['--city-snow', '#eef3f6'],
+  // V26-111: the village's earth trails and yards, the farm lake's turquoise water and its foam
+  earth: ['--city-earth', '#a87a4c'],
+  earth2: ['--city-earth-2', '#8a6239'],
+  lakeDeep: ['--city-lake-deep', '#13839c'],
+  lake: ['--city-lake', '#22b3bd'],
+  lakeShallow: ['--city-lake-shallow', '#6fdcd2'],
+  foam: ['--city-foam', '#f2fbfa'],
   navy: ['--studio-blue', '#0d2a78'],
   cyan: ['--studio-cyan', '#3fb6ec'],
   board: ['--studio-ring', '#5b2a86'],

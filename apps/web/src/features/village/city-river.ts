@@ -24,16 +24,19 @@
  */
 import {
   BufferGeometry,
+  type Color,
   Float32BufferAttribute,
   type Material,
   Matrix4,
   Mesh,
+  MeshLambertMaterial,
   Quaternion,
   Vector3,
 } from 'three';
 import {
   FARM_LAKE,
   FARM_LAKE_DOCKS,
+  FARM_LAKE_ROCKS,
   FOREST_DEPTH,
   MAP,
   MOUNTAINS,
@@ -56,7 +59,7 @@ import {
   type RiverPoint,
   seeded,
 } from '@sat/shared';
-import { type Builder, tex, unitBox } from './city-art';
+import { type Builder, type Palette, tex, unitBox } from './city-art';
 import { cabin, egret, farmer, gable, scarecrow } from './city-farm';
 
 const IDENTITY = new Matrix4();
@@ -523,13 +526,32 @@ const inLake = (i: number) => {
   return !!p && !!q && inFarmLake(p.x, p.z) && inFarmLake(q.x, q.z);
 };
 
+/** (V26-111) The first point of the river inside the farm's lake, and where its last `MOUTH_LEN` units before it begin. */
+const MOUTH_LEN = 9;
+const MOUTH_AT = Math.max(
+  0,
+  COURSE.findIndex((_, i) => inLake(i)),
+);
+const MOUTH_FROM = (() => {
+  const m = COURSE[MOUTH_AT];
+  let i = MOUTH_AT;
+  while (i > 0 && m) {
+    const p = COURSE[i - 1];
+    if (!p || Math.hypot(p.x - m.x, p.z - m.z) >= MOUTH_LEN) break;
+    i--;
+  }
+  return Math.max(0, i - 1);
+})();
+
 /** A ribbon along the river, `w(i)` its half width, at `y(i)` above the bed. */
 function ribbon(
   w: (i: number) => number,
   y: (i: number) => number,
   keep: (i: number) => boolean = () => true,
+  colour?: (i: number) => Color,
 ): BufferGeometry | null {
   const pos: number[] = [];
+  const col: number[] = [];
   const idx: number[] = [];
   let open = -1;
   COURSE.forEach((p, i) => {
@@ -541,6 +563,10 @@ function ribbon(
     const yy = p.y + y(i);
     const base = pos.length / 3;
     pos.push(p.x + p.nx * hw, yy, p.z + p.nz * hw, p.x - p.nx * hw, yy, p.z - p.nz * hw);
+    if (colour) {
+      const c = colour(i);
+      col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    }
     // (the left edge is at +normal: this winding faces up)
     if (open >= 0) idx.push(open, open + 1, base, open + 1, base + 1, base);
     open = base;
@@ -548,6 +574,7 @@ function ribbon(
   if (!idx.length) return null;
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  if (colour) g.setAttribute('color', new Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
@@ -579,7 +606,8 @@ function buildBanks(b: Builder, rng: () => number): void {
   );
   addRibbon(
     b,
-    tex('court', 'paving'),
+    // (V26-111) a rim of wet brown earth at the water's edge, not paving
+    tex('earth2', 'grass'),
     ribbon(
       (i) => (COURSE[i]?.h ?? 1) + 0.38,
       () => 0.014,
@@ -693,23 +721,44 @@ function buildBanks(b: Builder, rng: () => number): void {
   }
 }
 
-/** The water surfaces (the scene's water material: they shimmer like the pond's): the river and its source lake. */
-export function riverWaterMeshes(material: Material): Mesh[] {
+/**
+ * The water surfaces (the scene's water material: they shimmer like the pond's): the river and its source lake; the farm's
+ * lake (V26-111, given the palette `P`) in its own turquoise — deep in the middle, lighter towards the shore — whose
+ * material is marked `userData.shimmer` for the scene to make it glint too.
+ */
+export function riverWaterMeshes(material: Material, P?: Palette): Mesh[] {
   const out: Mesh[] = [];
   // (on the mountains the water never sinks under the drawn terrain: the cascade's face is coarser than its step)
-  const g = ribbon(
-    (i) => COURSE[i]?.h ?? 1,
-    (i) => {
-      const p = COURSE[i];
-      if (!p || p.y <= 0) return RIVER_WATER_Y;
-      return Math.max(0.05, terrainAt(p.x, p.z).h - p.y + 0.06);
-    },
-    (i) => !inLake(i),
-  );
+  const half = (i: number) => COURSE[i]?.h ?? 1;
+  const lift = (i: number) => {
+    const p = COURSE[i];
+    if (!p || p.y <= 0) return RIVER_WATER_Y;
+    return Math.max(0.05, terrainAt(p.x, p.z).h - p.y + 0.06);
+  };
+  // (V26-111) given the palette, the last stretch before the farm's lake turns towards the lake's shallow turquoise
+  const from = P ? MOUTH_FROM : COURSE.length;
+  const g = ribbon(half, lift, (i) => !inLake(i) && i <= from);
   if (g) {
     const m = new Mesh(g, material);
     m.receiveShadow = true;
     out.push(m);
+  }
+  if (P) {
+    const mouth = COURSE[MOUTH_AT];
+    const tint = (i: number) => {
+      const p = COURSE[i];
+      const d = p && mouth ? Math.hypot(p.x - mouth.x, p.z - mouth.z) : 0;
+      const t = 1 - Math.min(1, d / MOUTH_LEN);
+      return P.water.clone().lerp(P.lakeShallow, t * t * (3 - 2 * t));
+    };
+    const mg = ribbon(half, lift, (i) => !inLake(i) && i >= from, tint);
+    if (mg) {
+      const mm = new MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.94 });
+      mm.userData.shimmer = true;
+      const m = new Mesh(mg, mm);
+      m.receiveShadow = true;
+      out.push(m);
+    }
   }
   // the source lake: a rounded, lobed pool on the shoulder
   const lake = new BufferGeometry();
@@ -736,6 +785,10 @@ export function riverWaterMeshes(material: Material): Mesh[] {
   lake.computeVertexNormals();
   out.push(new Mesh(lake, material));
   // (2026-12-10) the large lake at the farm, where the river ends
+  if (P) {
+    out.push(farmLakeWater(P));
+    return out;
+  }
   const farm: number[] = [];
   for (let k = 0; k < LAKE_N; k++) {
     const [ax, az] = lakePoint(k, 0.05);
@@ -752,6 +805,49 @@ export function riverWaterMeshes(material: Material): Mesh[] {
 }
 
 /* ---------- (owner 2026-12-10) the river's mouth: the large lake at the farm ---------- */
+
+/** The share of the way from the centre to the shore of each ring of the lake's water (V26-111). */
+const LAKE_RINGS = [0, 0.3, 0.52, 0.7, 0.82, 0.91, 0.97, 1] as const;
+
+/**
+ * V26-111 (owner: «thiết kế cái hồ như tương tự vậy», a reference picture): the lake's water in rings following its shore,
+ * coloured by depth — deep blue-teal in the middle, turquoise, a light aqua shallow towards the shore.
+ */
+function farmLakeWater(P: Palette): Mesh {
+  const tint = (f: number): Color => {
+    if (f <= 0.3) return P.lakeDeep.clone();
+    if (f <= 0.75) return P.lakeDeep.clone().lerp(P.lake, (f - 0.3) / 0.45);
+    return P.lake.clone().lerp(P.lakeShallow, (f - 0.75) / 0.25);
+  };
+  const pos: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+  LAKE_RINGS.forEach((f, i) => {
+    const c = tint(f);
+    for (let k = 0; k < LAKE_N; k++) {
+      const a = (k / LAKE_N) * Math.PI * 2;
+      const r = (farmLakeRadius(a) + 0.05) * f;
+      pos.push(FARM_LAKE.x + Math.cos(a) * r, LAKE_Y, FARM_LAKE.z + Math.sin(a) * r);
+      col.push(c.r, c.g, c.b);
+      if (i === 0) continue;
+      const o = (i - 1) * LAKE_N;
+      const n = i * LAKE_N;
+      const k1 = (k + 1) % LAKE_N;
+      // (the bearing grows from +x towards +z: this winding faces up)
+      idx.push(o + k, o + k1, n + k, n + k, o + k1, n + k1);
+    }
+  });
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.96 });
+  m.userData.shimmer = true;
+  const mesh = new Mesh(g, m);
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
 /** Points round the lake's shore, `grow` beyond it. */
 const LAKE_N = 96;
@@ -778,10 +874,124 @@ function lakeRing(inner: number, outer: number, y: number): BufferGeometry {
   return g;
 }
 
+/** (V26-111) The bearings of the sandy beach (south-west, by the landings) and of the rocky shore (south-east). */
+const BEACH = [1.65, 2.95] as const;
+const onRocks = (a: number) => {
+  const w = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  return w > 0.1 && w < 1.05;
+};
+
+/**
+ * A band round the lake between `inner(a, k)` and `outer(a, k)` beyond the shore, at `y`, facing up — only where `keep`
+ * holds (V26-111: the beach, the broken foam).
+ */
+function lakeBand(
+  inner: (a: number, k: number) => number,
+  outer: (a: number, k: number) => number,
+  keep: (a: number, k: number) => boolean,
+  y: number,
+): BufferGeometry | null {
+  const pos: number[] = [];
+  for (let k = 0; k < LAKE_N; k++) {
+    const a = (k / LAKE_N) * Math.PI * 2;
+    const a1 = ((k + 1) / LAKE_N) * Math.PI * 2;
+    if (!keep(a, k)) continue;
+    const [ax, az] = lakePoint(k, inner(a, k));
+    const [bx, bz] = lakePoint(k, outer(a, k));
+    const [cx, cz] = lakePoint(k + 1, outer(a1, k + 1));
+    const [dx, dz] = lakePoint(k + 1, inner(a1, k + 1));
+    pos.push(ax, y, az, dx, y, dz, bx, y, bz, bx, y, bz, dx, y, dz, cx, y, cz);
+  }
+  if (!pos.length) return null;
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** The lake's shore and life: a sandy rim, pebbles, reeds, lily pads, a jetty on the south-west shore with a boat. */
 function buildFarmLake(b: Builder, rng: () => number): void {
   addRibbon(b, 'ground:hill1', lakeRing(0.2, 1.6, 0.006));
-  addRibbon(b, tex('court', 'paving'), lakeRing(-0.4, 0.55, 0.012), 0.5);
+  // (V26-111, the reference picture) a rim of wet brown earth all round, a sandy beach on the south-west by the landings
+  addRibbon(b, tex('earth2', 'grass'), lakeRing(-0.4, 0.3, 0.012), 0.5);
+  addRibbon(
+    b,
+    tex('court', 'grass'),
+    lakeBand(
+      () => -0.35,
+      (a) => 0.35 + 0.6 * Math.max(0, Math.sin(((a - BEACH[0]) / (BEACH[1] - BEACH[0])) * Math.PI)),
+      (a) => a > BEACH[0] && a < BEACH[1],
+      0.014,
+    ),
+    0.5,
+  );
+  // broken white foam along the shore, thicker on the rocky south-east
+  addRibbon(
+    b,
+    'foam',
+    lakeBand(
+      (a, k) =>
+        -0.12 -
+        (onRocks(a) ? 0.45 : 0.22) * (0.5 + 0.5 * Math.sin(k * 1.7 + Math.sin(k * 0.45) * 3)),
+      () => 0.04,
+      (a, k) => !nearRiver(...lakePoint(k, 0), 1.2) && (onRocks(a) || (k * 7919) % 10 < 6),
+      LAKE_Y + 0.008,
+    ),
+  );
+  // the rocks: grey boulders (taller on the bank), a smaller stone or two at their foot, foam round those in the water
+  for (const r of FARM_LAKE_ROCKS) {
+    const dry = !inFarmLake(r.x, r.z);
+    b.sphere('ground:rock', r.x, 0, r.z, r.r, r.r * (dry ? 1.5 : 0.7), r.r * 0.9, 7);
+    b.sphere('stone', r.x + r.r * 0.6, 0, r.z - r.r * 0.4, r.r * 0.45, r.r * 0.5, r.r * 0.4, 6);
+    if (dry) {
+      // (the reference picture's rocky side) a second block stacked on the bank's boulders, a tuft of moss on top
+      b.sphere(
+        'stone',
+        r.x - r.r * 0.25,
+        r.r * 1.15,
+        r.z + r.r * 0.2,
+        r.r * 0.65,
+        r.r * 0.7,
+        r.r * 0.6,
+        6,
+      );
+      b.sphere(
+        'ground:hill1',
+        r.x - r.r * 0.3,
+        r.r * 1.7,
+        r.z + r.r * 0.15,
+        r.r * 0.45,
+        r.r * 0.22,
+        r.r * 0.4,
+        6,
+      );
+    } else
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + rng();
+        b.sphere(
+          'foam',
+          r.x + Math.cos(a) * (r.r + 0.12),
+          LAKE_Y + 0.01,
+          r.z + Math.sin(a) * (r.r + 0.12),
+          0.22,
+          0.03,
+          0.14,
+          6,
+        );
+      }
+  }
+  // bushes hugging the green shore (not the beach, the rocks, the landings or the river's mouth)
+  for (let k = 0; k < LAKE_N; k += 1) {
+    const a = (k / LAKE_N) * Math.PI * 2;
+    const [x, z] = lakePoint(k + rng() * 0.5, 0.2 + rng() * 0.15);
+    if ((a > BEACH[0] && a < BEACH[1]) || onRocks(a) || nearRiver(x, z, 1.2) || nearJetty(x, z))
+      continue;
+    if (rng() < 0.4) continue;
+    const s = 0.28 + rng() * 0.2;
+    b.sphere(k % 3 ? 'hedge' : 'leaf', x, s * 0.8, z, s, s * 0.85, s, 7);
+    if (rng() < 0.5)
+      b.sphere('leaf2', x + s * 0.6, s * 0.6, z + s * 0.3, s * 0.7, s * 0.6, s * 0.7, 6);
+  }
   // pebbles and reeds round the shore (not where the river comes in)
   for (let k = 0; k < LAKE_N; k++) {
     if (rng() < 0.35) continue;
@@ -1272,30 +1482,37 @@ function villagePaddies(b: Builder, rng: () => number): void {
   }
 }
 
-/** The trails: packed earth along polylines (a disc at each bend so the turns stay round). */
+/**
+ * The trails: packed brown earth along polylines (V26-111: «màu nâu như đất thật», not the town's paving) — a darker,
+ * wider edge under a grained top, a disc at each bend so the turns stay round.
+ */
 function trails(b: Builder): void {
-  const earth = tex('court', 'paving');
-  for (const t of VILLAGE.trails) {
-    const y = t.w < 1 ? 0.003 : 0.004;
-    t.pts.forEach(([x, z], i) => {
-      const n = t.pts[i + 1];
-      if (n) {
-        const len = Math.hypot(n[0] - x, n[1] - z);
-        b.box(
-          earth,
-          (x + n[0]) / 2,
-          y,
-          (z + n[1]) / 2,
-          t.w,
-          0.004,
-          len,
-          Math.atan2(n[0] - x, n[1] - z),
-          0.5,
-        );
-      }
-      if (i > 0 && n) b.disc(earth, x, y + 0.0021, z, t.w / 2, 12, 0.5);
-    });
-  }
+  const top = tex('earth', 'grass');
+  for (const [key, grow, y] of [
+    ['earth2', 0.3, 0.0012],
+    [top, 0, 0.0032],
+  ] as const)
+    for (const t of VILLAGE.trails) {
+      const w = t.w + grow;
+      t.pts.forEach(([x, z], i) => {
+        const n = t.pts[i + 1];
+        if (n) {
+          const len = Math.hypot(n[0] - x, n[1] - z);
+          b.box(
+            key,
+            (x + n[0]) / 2,
+            y,
+            (z + n[1]) / 2,
+            w,
+            0.002,
+            len,
+            Math.atan2(n[0] - x, n[1] - z),
+            0.5,
+          );
+        }
+        if (i > 0 && n) b.disc(key, x, y + 0.0011, z, w / 2, 12, 0.5);
+      });
+    }
 }
 
 /**
@@ -1465,10 +1682,11 @@ function palm(b: Builder, p: VillagePalm, rng: () => number): void {
  * haystacks, bamboo, bushes and areca palms (its round trees are the town's).
  */
 function buildVillage(b: Builder, rng: () => number): void {
-  const earth = tex('court', 'paving');
+  // the yards: brown earth with a darker edge, like the trails (V26-111)
   for (const e of VILLAGE.clearings) {
-    b.push(e.x, 0.0025, e.z, e.ry);
-    b.disc(earth, 0, 0, 0, e.rx, 28, 0.5, e.rz);
+    b.push(e.x, 0, e.z, e.ry);
+    b.disc('earth2', 0, 0.0011, 0, e.rx + 0.22, 28, 0.5, e.rz + 0.22);
+    b.disc(tex('earth', 'grass'), 0, 0.0034, 0, e.rx, 28, 0.5, e.rz);
     b.pop();
   }
   trails(b);

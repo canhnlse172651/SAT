@@ -613,7 +613,7 @@ function paddies(b: Builder, l: CivicLayout, rng: () => number): void {
   const z0 = Math.min(...fields.map((p) => p.z - p.d / 2)) - 0.25;
   const z1 = Math.max(...fields.map((p) => p.z + p.d / 2)) + 0.25;
   pad(b, tex('roof3', 'grass'), (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, 0.002, 0.35, G);
-  const earth = tex('court', 'paving');
+  const earth = tex('earth', 'grass'); // V26-111: brown earth, not the town's paving
   pad(b, earth, (x0 + x1) / 2, FARM_BUNDS.z, x1 - x0, 2 * FARM_BUNDS.half, 0.005, 0.5, G);
   pad(b, earth, FARM_BUNDS.x, (z0 + z1) / 2, 2 * FARM_BUNDS.half, z1 - z0, 0.005, 0.5, G);
   // the wide bunds meet the lane: a path from the lane down to the crossing
@@ -708,7 +708,7 @@ export function buildFarm(ctx: CivicContext): { meshes: Mesh[] } {
   if (l) {
     const { x0 } = l.r;
     // the lane and the yard (packed earth), the stubble field of the hay
-    const earth = tex('court', 'paving');
+    const earth = tex('earth', 'grass'); // V26-111: brown earth, not the town's paving
     pad(b, earth, (FARM_GATE.x + x0 + 34) / 2, 0, x0 + 34 - FARM_GATE.x, 2.4, 0.004, 0.5, G);
     pad(b, earth, x0 + 20.5, -3.1, 19, 3.8, 0.003, 0.5, G);
     pad(b, tex('wall3', 'grass'), x0 + 19.5, -26.6, 31, 4.8, 0.003, 0.35, G);

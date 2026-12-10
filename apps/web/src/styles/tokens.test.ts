@@ -197,6 +197,50 @@ describe('019 city tokens (V26-45: the S26 town in street style)', () => {
     expect(contrast(rock, token('--city-hill-1') ?? '')).toBeGreaterThanOrEqual(1.2);
   });
 
+  it('[019:AC-19.4] V26-111: the village trails are brown earth (not the pale paving of the town), a darker edge round them', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const earth = token('--city-earth') ?? '';
+    const edge = token('--city-earth-2') ?? '';
+    for (const v of [earth, edge]) {
+      expect(v).toMatch(/^#[0-9a-f]{6}$/);
+      // a warm brown: red over green over blue, clearly so
+      const [r = 0, g = 0, b = 0] = rgbOf(v);
+      expect(r).toBeGreaterThan(g);
+      expect(g).toBeGreaterThan(b);
+      expect(r - b).toBeGreaterThanOrEqual(50);
+    }
+    expect(lum(earth)).toBeLessThan(lum(token('--city-court') ?? ''));
+    expect(lum(earth)).toBeLessThan(lum(token('--city-paving') ?? ''));
+    expect(lum(edge)).toBeLessThan(lum(earth));
+    expect(lum(edge)).toBeGreaterThan(lum(token('--city-timber') ?? ''));
+    // the trail still reads on the grass
+    expect(contrast(earth, token('--city-grass') ?? '')).toBeGreaterThanOrEqual(1.15);
+  });
+
+  it('[019:AC-19.2] V26-111: the farm lake is turquoise — deep in the middle, lighter towards the shore — with white foam', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const [deep, mid, shallow] = ['lake-deep', 'lake', 'lake-shallow'].map(
+      (id) => token(`--city-${id}`) ?? '',
+    );
+    for (const v of [deep, mid, shallow]) {
+      expect(v).toMatch(/^#[0-9a-f]{6}$/);
+      // turquoise: green and blue both well over red
+      const [r = 0, g = 0, b = 0] = rgbOf(v ?? '');
+      expect(g - r).toBeGreaterThanOrEqual(50);
+      expect(b - r).toBeGreaterThanOrEqual(50);
+    }
+    expect(lum(deep ?? '')).toBeLessThan(lum(mid ?? ''));
+    expect(lum(mid ?? '')).toBeLessThan(lum(shallow ?? ''));
+    const foam = token('--city-foam') ?? '';
+    expect(foam).toMatch(/^#[0-9a-f]{6}$/);
+    expect(lum(foam)).toBeGreaterThan(lum(shallow ?? ''));
+    expect(contrast(foam, mid ?? '')).toBeGreaterThanOrEqual(2);
+    // the deep water reads against the meadow round it
+    expect(contrast(deep ?? '', token('--city-grass') ?? '')).toBeGreaterThanOrEqual(2);
+  });
+
   it('[019:AC-4.1] the village palette of V26-44 is gone', () => {
     expect(css).not.toMatch(/--village-/);
   });
