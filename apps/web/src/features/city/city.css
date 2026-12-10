@@ -1058,6 +1058,8 @@ body:has(.city-layer) .overlay:has(> .overlay__panel.city-invite) > .overlay__pa
   border-bottom: 0;
 }
 .overlay__panel.city-profile .overlay__title {
+  /* the 023 missions panel's title face (sans), not the shared dialog's serif display face */
+  font-family: var(--font-ui);
   font-size: var(--fs-lg);
   font-weight: 700;
   overflow-wrap: anywhere;

@@ -312,3 +312,9 @@
 - Done: **TC-123 Pass** (bước 5: hộp B mở, chạm thân C → hộp của C thay hộp B, đúng 1 hộp), **TC-124 Pass** (bước 4: giảm chuyển động + `prefers-contrast: more` → nền `rgba(28, 32, 22, 0.97)` ở 1280 × 720 và 390 × 844). Commit `f854ea7b`, build 19:58, server hermetic cổng 4321, script đã lưu. Script TC-124: chờ hoạt ảnh vào của hộp kết thúc trước khi đo (lần đo 3,16 px của lượt sửa = tấm đáy còn trượt), ngưỡng không đổi; hai replay liên tiếp Pass. Module: 120/121 E2E / API Pass, 0 Fail, 1 Bị chặn (TC-114), 5 Thủ công. `sdd trace 020`: Gaps None. Kết quả: [results.json](testing/runs/2026-12-10-2005-rerun/results.json), chi tiết trong `verification.md`.
 - Next: chủ dự án duyệt lại spec 020 (V26-106); TC-114 bước 5 vẫn cần thiết bị thật.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-124
+
+## Handoff 2026-12-10 — "Hồ sơ" title face (QA observation of 2026-12-10-1900)
+
+- **Done:** `city.css` — the Họ tên title of the "Hồ sơ" box inherited the shared dialog's serif display face (`--font-display`); AC-16.7 asks for 023's mission-panel look, whose title is the sans UI face, so the box title now uses `--font-ui` (owner left the choice to the agent, 2026-12-10). No behaviour change.
+- **Evidence:** lint ✓; replay `test:modules -- 020 TC-118` 1/1 Pass (`testing/runs/2026-12-10-2207-replay`). No saved script asserts fonts.
+- **Next:** owner re-approves spec 020 (`sdd approve 020 --by "…"`); TC-114 still needs a real device.
