@@ -46,14 +46,20 @@
   background: var(--surface);
   box-shadow: var(--shadow-raise);
 }
+/* owner 2026-12-10: the title's text like the bar's buttons ("Quay lại", "Lịch sử xu") — same font, size, weight and height */
 .village-bar__title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   margin: 0;
-  padding: var(--sp-1) var(--sp-3);
+  padding: 0 var(--sp-4);
   border-radius: var(--r-pill);
   background: var(--surface);
   box-shadow: var(--shadow-raise);
-  font-family: var(--font-display);
-  font-size: var(--fs-xl);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
 .village-bar__title:focus {

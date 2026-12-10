@@ -693,3 +693,9 @@
 - **Code:** `city.ts` — `FARM_LAKE` `{ x: 79.8, z: 57, rx: 13.8, rz: 23 }` (area ≈ 980 m², ×2.04), `LAKE_SHORE` x0 = strip + 1.2, z1 = zone + 54, `FARM_LAKE_DOCKS` + 2 (a = −1.15, 0.55), the river course + 1 point into the lake (the point before it at h 1.98). `city-river.ts` — `LAKE_N` 96 → 144, 3 more lily clusters.
 - **Evidence:** `city.test.ts` lake test raised to area ≥ 2 × 480 m² and box ≥ 28 × 40; 68 / 68 (one fix on the way: the river's last point outside the lake had grown to h 2.11, wider than the bridges allow — set to 1.98); lint ✓, typecheck ✓, village + styles web tests 35 / 35. **API tests not run** (drive C ≈ 2 GB free, Docker Desktop cannot start — the preview used the hermetic in-memory server on :3000); no API code changed. Previews `testing/runs/2026-12-10-v107-preview/v115-overview.png`, `v115-lake.png`.
 - **Not done:** saved-script replay (TC-127). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
+
+## Handoff 2026-12-10 — S26 title "Giải trí" like the bar's buttons
+
+- **Owner:** «chỉnh kích thước text của Giai Trí nhỏ lại cho đồng bộ với các button khác» (screenshot of the top bar).
+- **Code:** `village.css` `.village-bar__title` — UI font, `--fs-base`, weight 600, 44 px high like "Quay lại" / "Lịch sử xu" (was the display font at `--fs-xl`). Style only, no AC wording changes.
+- **Evidence:** computed in the browser: title and "Quay lại" both Be Vietnam Pro / 14 px / 600 / 44 px; village web tests 6 / 6; prettier ✓.
