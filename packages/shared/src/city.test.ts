@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   CITY_ERROR_CODES,
   CITY_ITEM_IDS,
@@ -229,6 +229,35 @@ describe('020 messages (REQ-5)', () => {
     expect(visibleLength('tiếng')).toBe(5);
     expect(visibleLength('😀👍🏽')).toBe(2);
     expect(clampVisible('😀'.repeat(250), CITY_MESSAGE_MAX)).toBe('😀'.repeat(200));
+  });
+
+  it('[020:AC-5.1] counting builds the grapheme segmenter at most once, and not at all for blank or plain ASCII text', () => {
+    // NFR-1 (2026-12-10 perf): a fresh Intl.Segmenter per call cost > 100 ms on a slow phone when the chat field mounted
+    const spy = vi.spyOn(Intl, 'Segmenter');
+    try {
+      expect(visibleLength('')).toBe(0);
+      expect(visibleLength('hello, 2 bạn')).toBe(12);
+      expect(visibleLength('abc')).toBe(3);
+      const before = spy.mock.calls.length;
+      expect(visibleLength('tiếng')).toBe(5);
+      expect(visibleLength('你好')).toBe(2);
+      expect(spy.mock.calls.length - before).toBeLessThanOrEqual(1);
+      expect(visibleLength('😀👍🏽')).toBe(2);
+      expect(spy.mock.calls.length - before).toBeLessThanOrEqual(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('[020:AC-5.1] plain ASCII text never asks for the segmenter', () => {
+    const spy = vi.spyOn(Intl, 'Segmenter');
+    try {
+      visibleLength('');
+      visibleLength('Xin chao 123');
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('[020:AC-5.2] a message is 1 – 200 visible characters after trimming', () => {

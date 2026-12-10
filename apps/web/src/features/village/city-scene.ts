@@ -538,6 +538,8 @@ export async function buildVillage(
     const mt = m.material;
     if (mt !== water && mt instanceof MeshLambertMaterial && mt.userData.shimmer) glinting.push(mt);
   }
+  // (2026-12-10 perf: the water, the carousel and the signboard's text each in a task of their own on slow phones)
+  if (await cut(true)) return abortBuild();
   const LAKE_GLINT = new Color(0.9, 1, 0.98);
   const WHITE = new Color(1, 1, 1);
   // the carousel of the Khu trò chơi courtyard turns slowly (still under reduced motion, AC-11.5)
@@ -549,6 +551,7 @@ export async function buildVillage(
     carousel.position.set(CAROUSEL.x, 0.075, CAROUSEL.z);
     scene.add(carousel);
   }
+  if (await cut(true)) return abortBuild();
   // the gate's signboard "Khu trò chơi" (019 §7), drawn at full resolution
   const signMap = signTexture(
     anisotropy,

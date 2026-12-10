@@ -3782,13 +3782,22 @@ export const CITY_MESSAGE_MAX = 200;
 /** Speech bubbles show this many characters, then "…" (AC-7.3). */
 export const CITY_BUBBLE_MAX = 60;
 
-const segmenter = (): Intl.Segmenter | null =>
-  typeof Intl !== 'undefined' && 'Segmenter' in Intl
-    ? new Intl.Segmenter('vi', { granularity: 'grapheme' })
-    : null;
+/** The grapheme segmenter, made once on first need (a new one cost > 100 ms on a slow phone — 2026-12-10 perf). */
+let graphemes: Intl.Segmenter | null | undefined;
+const segmenter = (): Intl.Segmenter | null => {
+  if (graphemes === undefined)
+    graphemes =
+      typeof Intl !== 'undefined' && 'Segmenter' in Intl
+        ? new Intl.Segmenter('vi', { granularity: 'grapheme' })
+        : null;
+  return graphemes;
+};
+/** Printable ASCII, tabs and line feeds: one character each (no "\r\n" pair, which is one grapheme). */
+const PLAIN = /^[\x20-\x7e\t\n]*$/;
 
 /** Visible characters (§7 "Ký tự"): a letter with its marks, a Hanzi, an emoji count 1 each. */
 export function visibleLength(text: string): number {
+  if (PLAIN.test(text)) return text.length;
   const seg = segmenter();
   if (!seg) return [...text.normalize('NFC')].length;
   let n = 0;

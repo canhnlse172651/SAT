@@ -297,6 +297,21 @@ function grid(): Float32Array {
   heights = h;
   return h;
 }
+/**
+ * The height at one grid corner: from the whole grid once it is built, otherwise only that corner (memoised) — the river's
+ * water on the main thread reads a few hundred corners and must not build the ≈ 11 000 of the whole grid (2026-12-10 perf).
+ */
+const corners = new Map<number, number>();
+function corner(i: number, j: number): number {
+  const k = j * COLS.length + i;
+  if (heights) return heights[k] ?? 0;
+  let h = corners.get(k);
+  if (h === undefined) {
+    h = Math.fround(mountainAt(COLS[i] ?? 0, ROWS[j] ?? 0));
+    corners.set(k, h);
+  }
+  return h;
+}
 /** The index of the grid line at or below v (`lines` ascending), or -1 outside them. */
 function cellOf(lines: readonly number[], v: number): number {
   const last = lines.length - 1;
@@ -324,12 +339,10 @@ export function terrainAt(x: number, z: number): { h: number; slope: number; cap
   const x1 = COLS[i + 1] ?? 0;
   const z0 = ROWS[j] ?? 0;
   const z1 = ROWS[j + 1] ?? 0;
-  const g = grid();
-  const n = COLS.length;
-  const a = g[j * n + i] ?? 0;
-  const bb = g[j * n + i + 1] ?? 0;
-  const c = g[(j + 1) * n + i + 1] ?? 0;
-  const d = g[(j + 1) * n + i] ?? 0;
+  const a = corner(i, j);
+  const bb = corner(i + 1, j);
+  const c = corner(i + 1, j + 1);
+  const d = corner(i, j + 1);
   if (Math.max(a, bb, c, d) < 0.02 && Math.min(a, bb, c, d) > -0.02) return { h: 0, slope: 0, cap };
   const u = (x - x0) / (x1 - x0);
   const v = (z - z0) / (z1 - z0);
