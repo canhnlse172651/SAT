@@ -2,6 +2,22 @@
 
 ## QA — Playwright MCP
 
+### Lần chạy lại 2026-12-10-2005-rerun (TC-123, TC-124 sau bản sửa `f854ea7b`)
+
+- **Cách chạy:** commit `f854ea7b`, bản build production 19:58 (mới hơn mọi nguồn — không build lại); server hermetic riêng `LOG_LEVEL=info PORT=4321 node tests/e2e/server.mjs`; script Playwright đã lưu, mỗi ca một lệnh `SAT_QA_PORT=4321 node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-…` (2 – 3 HV, mỗi HV một context — không chạy trong một trình duyệt MCP), Chromium có WebGL. Spec `clarified` (chờ duyệt lại V26-106) — chạy theo yêu cầu, không đổi trạng thái. Kết quả máy: [testing/runs/2026-12-10-2005-rerun/results.json](testing/runs/2026-12-10-2005-rerun/results.json); ảnh `testing/runs/2026-12-10-2005-rerun/screenshots/`.
+- **Kết quả: 2/2 Pass.**
+
+| TC | AC | Kết quả | Bằng chứng / ghi chú |
+|----|----|---------|----------------------|
+| TC-123 | AC-16.6 | Pass | `TC-123-{1,4,5,6}.png` — bước 5 (lỗi cũ) đạt: hộp "Hồ sơ" của B mở, A chạm thân C (C ở (709, 387), B ở (640, 388) trên màn hình A, ngoài khung hộp) → hộp của C thay hộp B: `[data-city].profile` = {C, ok}, đúng 1 hộp thoại, tên đọc được = Họ tên C. Bước 1 – 4, 6 vẫn đạt (Hủy giữ hộp; "Đã chặn {B}." + hộp đóng; "Bỏ chặn" → "Đã bỏ chặn {B}.", hộp giữ "Chặn" + "Trò chuyện"; Đóng / Esc / chạm ngoài trả focus, chạm ngoài không đổi `goal`; B "Quay lại" → hộp đóng sau 51 ms + "{B} đã rời thành phố.") |
+| TC-124 | AC-16.7 | Pass | `TC-124-{hd-1,hd-2-box,hd-4,phone-1,phone-4}.png` — bước 4 (lỗi cũ) đạt: giảm chuyển động + `prefers-contrast: more` → nền `rgba(28, 32, 22, 0.97)` ở 1280 × 720 và 390 × 844, cùng bố cục. Lần 1: `rgba(28, 32, 22, 0.7)`, không `backdrop-filter`, bo 24 px, chữ trắng, vòng focus xanh `rgb(196, 231, 143)`; 1280: cách mép phải 68 px ngay dưới thanh trên; 390: tấm đáy rộng hết, bo hai góc trên, sát mép dưới; nút ≥ 44 px; bàn phím: `dialog`, `aria-modal`, bẫy focus, Esc trả focus về "Hồ sơ" của dòng B, dòng ở xa có "Đi tới"; axe AA 0 vi phạm. Hai replay liên tiếp Pass |
+
+- **Script sửa (thời gian, kỳ vọng không nới):** TC-124 — trước khi đo khung hộp, script chờ các hoạt ảnh vào của bộ UI (`overlay-rise` / `overlay-sheet` của hộp, mờ dần của lớp phủ; bỏ hoạt ảnh lặp vô hạn) kết thúc. Lý do: một replay của lượt sửa đo "phone run 1: on the bottom edge" = 3,16 px khi tấm đáy còn trượt vào; AC-16.7 nói về vị trí của hộp đã mở, mọi ngưỡng giữ nguyên (mép dưới ≤ 1 px, alpha 0,65 – 0,75 / ≥ 0,95). TC-123 không đổi.
+- **Toàn module:** 120/121 E2E / API Pass, 0 Fail, 1 Bị chặn (TC-114 bước 5 — thiết bị thật), 5 Thủ công (có hướng dẫn), 0 Chưa chạy.
+- **`node .sdd/scripts/sdd.mjs trace 020`:** thoát 0, 114 AC ✅, Gaps: None — [trace.md](testing/runs/2026-12-10-2005-rerun/trace.md).
+
+**Verdict:** chưa `verified` — TC-114 Bị chặn; spec chờ duyệt lại (V26-106). Không đổi trạng thái (`clarified`).
+
 ### Lượt chạy 2026-12-10-1900 (V26-106 "Hồ sơ", TC-118 … TC-126)
 
 - **Cách chạy:** commit `49fd3050`, bản build dựng lại đầu lượt (`node .sdd/scripts/sdd.mjs run build` → "✓ built in 2.16s"); server hermetic riêng `PORT=4311 LOG_LEVEL=info node tests/e2e/server.mjs` (log đọc qua `QA_SERVER_LOG` cho TC-125); 9 script Playwright mới `testing/e2e/TC-118.spec.ts` … `TC-126.spec.ts` (+ `testing/e2e/profile-helpers.ts`), một lô, 1 worker, Chromium có GPU. Các ca cần 2 – 4 HV cùng lúc, mỗi HV một context trình duyệt riêng, nên chạy bằng script (không trong một trình duyệt MCP). Mỗi script tự tạo workspace mới — không phụ thuộc thứ tự. Chạy lại TC-123 qua `node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-123` ([2026-12-10-1919-replay](testing/runs/2026-12-10-1919-replay/report.md)): cùng lỗi, cùng bước. Spec `clarified` (chờ duyệt lại V26-106) — chạy theo yêu cầu, không đổi trạng thái. Kết quả máy (bước, lỗi, log): [testing/runs/2026-12-10-1900/results.json](testing/runs/2026-12-10-1900/results.json); ảnh `testing/runs/2026-12-10-1900/screenshots/`.

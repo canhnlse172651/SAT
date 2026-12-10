@@ -305,3 +305,10 @@
 - **TC-123 (AC-16.6):** `CityLayer.tsx` — while a "Hồ sơ" box is open, a tap on its transparent scrim that lands on another HV's chibi (`pickOther`) opens that HV (near: the new box replaces the old; far: the player card) instead of only closing; any other tap outside still only closes the box and never walks.
 - **Evidence:** lint ✓, typecheck ✓, build ✓; saved-script replays `test:modules -- 020`: TC-123 pass (×2), TC-124 pass (×2; a first replay failed "phone run 1: on the bottom edge" 3.16 px — measured while the sheet was still sliding in; then passed twice), TC-118 pass, TC-086 pass (runs `testing/runs/2026-12-10-19xx-replay`).
 - **Next:** `/test-module 020 TC-123 TC-124` to record the results. Spec 020 stays `clarified` — re-approval pending.
+
+## Handoff 2026-12-10 — QA chạy lại TC-123, TC-124 (2026-12-10-2005-rerun, /test-module 020 TC-123 TC-124)
+
+- Status: `clarified` (chờ duyệt lại V26-106) — không đổi trạng thái. Không sửa code, spec hay tasks.md.
+- Done: **TC-123 Pass** (bước 5: hộp B mở, chạm thân C → hộp của C thay hộp B, đúng 1 hộp), **TC-124 Pass** (bước 4: giảm chuyển động + `prefers-contrast: more` → nền `rgba(28, 32, 22, 0.97)` ở 1280 × 720 và 390 × 844). Commit `f854ea7b`, build 19:58, server hermetic cổng 4321, script đã lưu. Script TC-124: chờ hoạt ảnh vào của hộp kết thúc trước khi đo (lần đo 3,16 px của lượt sửa = tấm đáy còn trượt), ngưỡng không đổi; hai replay liên tiếp Pass. Module: 120/121 E2E / API Pass, 0 Fail, 1 Bị chặn (TC-114), 5 Thủ công. `sdd trace 020`: Gaps None. Kết quả: [results.json](testing/runs/2026-12-10-2005-rerun/results.json), chi tiết trong `verification.md`.
+- Next: chủ dự án duyệt lại spec 020 (V26-106); TC-114 bước 5 vẫn cần thiết bị thật.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-124

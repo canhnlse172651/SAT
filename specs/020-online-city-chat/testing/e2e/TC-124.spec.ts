@@ -10,6 +10,15 @@ const nums = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
 
 /** The frame of the open box: background (rgb + alpha), backdrop filter, corners, place, text colour, button sizes. */
 async function frame(page: Page) {
+  // measure the settled box: wait for the kit's entrance animations (rise / sheet slide-in, scrim fade) to end
+  await profileBox(page).evaluate((el) =>
+    Promise.all(
+      [el, el.parentElement]
+        .flatMap((n) => (n ? n.getAnimations() : []))
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   return profileBox(page).evaluate((el) => {
     const c = getComputedStyle(el);
     const r = el.getBoundingClientRect();
