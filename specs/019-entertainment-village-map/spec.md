@@ -2,12 +2,12 @@
 id: 019
 slug: entertainment-village-map
 title: Giải trí — bản đồ thành phố 3D và sảnh chờ
-status: clarified
+status: implementing
 branch: feat/019-entertainment-village-map
 created: 2026-11-04
-updated: 2026-12-09
-approved_by:
-approved_at:
+updated: 2026-12-10
+approved_by: canhnl
+approved_at: 2026-12-10
 reopened_reason: V26-107 bố cục cuối: ngoại ô phía bắc, núi góc tây bắc, sông xuống trang trại, bản làng hai bờ (REQ-19 viết lại)
 ---
 

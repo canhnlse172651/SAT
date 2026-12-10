@@ -2,12 +2,12 @@
 id: 011
 slug: student-profile
 title: Student Profile
-status: clarified
+status: verified
 branch: feat/011-student-profile
 created: 2026-10-20
-updated: 2026-12-09
-approved_by:
-approved_at:
+updated: 2026-12-10
+approved_by: canhnl
+approved_at: 2026-12-10
 reopened_reason: V26-106: ảnh hồ sơ và dòng lớp đang học hiện cho HV cùng ở trong thành phố S26 (020 REQ-16) — AC-8.3, AC-14.2, AC-18.1
 ---
 

@@ -2,12 +2,12 @@
 id: 020
 slug: online-city-chat
 title: Thành phố trực tuyến — người chơi online và trò chuyện
-status: clarified
+status: implementing
 branch: feat/020-online-city-chat
 created: 2026-11-05
-updated: 2026-12-09
-approved_by:
-approved_at:
+updated: 2026-12-10
+approved_by: canhnl
+approved_at: 2026-12-10
 reopened_reason: V26-106: REQ-16 mới — hộp Hồ sơ người chơi khi ở gần trong thành phố (ảnh, Họ tên, lớp đang học, Trò chuyện, Chặn)
 ---
 
