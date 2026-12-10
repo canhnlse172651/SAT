@@ -16,6 +16,18 @@ const scroller = (page: Page) =>
     return all.find((e) => e.scrollHeight > e.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)) ?? d;
   });
 
+/** Waits for the dialog's entrance animations (overlay-rise, scrim fade; not infinite loops) to end before measuring. */
+const settled = (page: Page) =>
+  wardrobe(page).evaluate((d) => {
+    const nodes = [d, ...d.querySelectorAll('*'), d.closest('.overlay')].filter(Boolean) as Element[];
+    return Promise.all(
+      nodes
+        .flatMap((n) => n.getAnimations())
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
+
 test('[011:AC-16.17] [011:NFR-10] TC-064 dialog layout per width, preview always visible, no horizontal scroll, targets ≥ 44 px', async ({ browser }) => {
   test.setTimeout(300_000);
   const { page } = await newHv(browser, { viewport: { width: 390, height: 844 } });
@@ -28,6 +40,7 @@ test('[011:AC-16.17] [011:NFR-10] TC-064 dialog layout per width, preview always
     await page.goto(S10);
     await openBtn(page).click();
     await drawn(preview(page));
+    await settled(page);
     const b = (await wardrobe(page).boundingBox())!;
     console.log(`[TC-064] ${width}: dialog box`, JSON.stringify(b));
     if (width < 1024) {
@@ -75,6 +88,7 @@ test('[011:AC-16.17] [011:NFR-10] TC-064 dialog layout per width, preview always
     if (doc[0]! > doc[1]!) wide.push(`${width} S10 ${doc}`);
     await openBtn(page).click();
     await drawn(preview(page));
+    await settled(page);
     const over = await wardrobe(page).evaluate((d) =>
       [d, ...d.querySelectorAll<HTMLElement>('*')].filter((e) => (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowX)).map((e) => (e as HTMLElement).className),
     );

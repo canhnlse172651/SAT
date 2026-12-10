@@ -35,9 +35,10 @@ test('[011:AC-19.1] [011:AC-19.2] [011:NFR-11] TC-070 converting a legacy figure
   expect(JSON.stringify(tx), 'no ledger row').not.toMatch(/"kind"/);
   const src = await ownedEntries(id);
   expect(src.filter((o) => ['hat:bow', 'bottom:skirt'].includes(o.itemId)).map((o) => o.source).sort(), 'source "Quà chuyển đổi"').toEqual(['conversion', 'conversion']);
-  // the test case lists the garment colours of the old figure: Áo phông màu Hồng, Váy ngắn màu Đỏ
-  expect.soft(f.topColor, 'Áo phông màu Hồng').toBe('pink');
-  expect.soft(f.bottomColor, 'Váy ngắn màu Đỏ').toBe('red');
+  // AC-19.3: the old code's garment colours (Áo phông hồng, Váy ngắn đỏ) are ignored — not returned as a choice
+  console.log('[TC-070] colours in the answer', f.topColor, f.bottomColor, f.outfitColor);
+  expect(f.topColor, 'the old pink top colour is ignored').not.toBe('pink');
+  expect(f.bottomColor, 'the old red skirt colour is ignored').not.toBe('red');
   // 5. the log: profile.figure.conversion_gift with the HV id, items, result converted; no name / e-mail
   const lines = serverLogLines().filter((l) => l.action === 'profile.figure.conversion_gift' && l.userId === id);
   expect(lines.length).toBeGreaterThanOrEqual(1);

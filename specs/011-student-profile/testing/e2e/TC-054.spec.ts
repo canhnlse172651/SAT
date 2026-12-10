@@ -20,7 +20,13 @@ async function listed(scope: ReturnType<Page['locator']>) {
   return Object.fromEntries(rows) as Record<string, string>;
 }
 
-test('[011:AC-17.9] TC-054 no WebGL: the choices in words on S10 and in the dialog; every action still works', async ({ browser }) => {
+/** AC-19.3: the item lines name the item only — no colour of Áo / Quần / Váy / Bộ trang phục. */
+const COLOURS = /(?<!\p{L})(màu|Xanh|Đỏ|Hồng|Đen|Trắng|Vàng|Tím|Cam|Nâu|Xám|Be)(?!\p{L})/iu;
+function noGarmentColour(d: Record<string, string>, tag: string) {
+  for (const k of ['Áo', 'Quần / Váy', 'Bộ trang phục']) if (d[k] !== undefined) expect(d[k], `${tag}: ${k} without a colour`).not.toMatch(COLOURS);
+}
+
+test('[011:AC-17.9] TC-054 no WebGL: the choices in words on S10 and in the dialog (no garment colours); every action still works', async ({ browser }) => {
   test.setTimeout(180_000);
   const { page } = await newHv(browser, { viewport: PHONE, noWebGL: true });
   // precondition: hat:crown (+ outfit:aoDai, to see the "Bộ trang phục" line)
@@ -35,33 +41,32 @@ test('[011:AC-17.9] TC-054 no WebGL: the choices in words on S10 and in the dial
   expect(a1['Màu da']).toBe('Sáng');
   expect(a1['Tóc']).toBe('Tóc bob · Đen');
   for (const k of ['Nón', 'Áo', 'Quần / Váy', 'Phụ kiện', 'Giày dép']) expect(a1[k], k).toBeTruthy();
+  noGarmentColour(a1, '1');
   await evidence(page, 'TC-054', 1);
   // 2. the dialog
   await openBtn(page).click();
   await expect(wardrobe(page)).toBeVisible();
   const d1 = await listed(dlgBox());
   expect(d1).toEqual(a1);
-  // 3. "Nam", change the hair, wear "Vương miện", "Lưu"
-  await radio(page, 'Nam').click();
+  // 3. "Nữ", change the hair, wear "Vương miện" (a Nữ item since V26-33), "Lưu"
+  await radio(page, 'Nữ').click();
   await radio(page, 'Tóc ngắn rẽ ngôi').click();
   await radio(page, 'Màu tóc: Nâu').click();
   let d = await listed(dlgBox());
-  expect(d['Nhân vật gốc']).toBe('Nam');
+  expect(d['Nhân vật gốc']).toBe('Nữ');
   expect(d['Tóc']).toBe('Tóc ngắn rẽ ngôi · Nâu');
-  // the test case wears "Vương miện" on the Nam figure
-  await expect.soft(tile(page, 'Vương miện'), '3: a "Vương miện" tile to wear on the Nam figure').toBeVisible({ timeout: 3000 });
-  await evidence(page, 'TC-054', '3-nam');
-  // the same steps with "Nữ" (Vương miện is a Nữ item since V26-33)
-  await radio(page, 'Nữ').click();
   await tile(page, 'Vương miện').click();
   d = await listed(dlgBox());
-  expect(d['Nhân vật gốc']).toBe('Nữ');
+  console.log('[TC-054] dialog after Nữ + Vương miện', JSON.stringify(d));
   expect(d['Nón']).toBe('Vương miện');
+  noGarmentColour(d, '3');
+  await evidence(page, 'TC-054', '3-nu');
   await tile(page, 'Áo dài Việt Nam').click();
   d = await listed(dlgBox());
   expect(d['Bộ trang phục'], '"Bộ trang phục" replaces Áo and Quần / Váy').toMatch(/^Áo dài Việt Nam/);
   expect(d['Áo']).toBeUndefined();
   expect(d['Quần / Váy']).toBeUndefined();
+  noGarmentColour(d, 'Bộ trang phục');
   // take it off again (bỏ trang bị)
   await tile(page, 'Áo dài Việt Nam').click();
   d = await listed(dlgBox());

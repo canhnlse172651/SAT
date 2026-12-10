@@ -137,3 +137,10 @@
   - (3) Viết lại script TC-042, TC-054, TC-070, TC-073 theo ca đã cập nhật.
 - Next: `/test-module 011` — chạy lại TC-002, TC-003, TC-011, TC-020, TC-042, TC-054, TC-056, TC-064, TC-070, TC-073, TC-039, TC-048, TC-074, TC-078, TC-085.
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011
+
+## Handoff 2026-12-10 — /test-module 011 rerun (2026-12-10-2007, 15 ca)
+
+- Status: `clarified` (chờ chủ dự án duyệt lại) — không đổi trạng thái. Không sửa code, spec hay tasks.md.
+- Done: **15/15 Pass** — TC-002, TC-003, TC-011, TC-020, TC-056, TC-064 (bản sửa `561c8565` đạt), TC-039, TC-048, TC-074, TC-078, TC-085 (máy chủ `LOG_LEVEL=info`, nhật ký lọc vào `SAT_QA_SERVER_LOG`), TC-042, TC-054, TC-070, TC-073 (script viết lại theo test case `3a5382c9`). TC-064: script chờ hoạt ảnh vào của hộp trước khi đo, ngưỡng không đổi. Máy chủ kín :4321, bản build 19:58. Toàn module: 86 / 86 E2E/API Pass, 3 Thủ công. `sdd trace 011`: 120 AC, Gaps None. **Verdict PASS** trong `verification.md`. Kết quả: [results.json](testing/runs/2026-12-10-2007/results.json).
+- Next: chủ dự án duyệt lại spec 011 → `node .sdd/scripts/sdd.mjs set-status 011 verified` (gate kiểm lại task T022, verdict, trace).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011 TC-042

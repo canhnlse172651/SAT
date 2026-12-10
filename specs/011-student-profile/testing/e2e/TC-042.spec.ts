@@ -45,9 +45,11 @@ for (const vp of [PHONE, HD]) {
       seen.push(alt!);
       await evidence(page, 'TC-042', `${tag}-${run === 'lần một' ? 1 : 2}`);
     }
-    // Literal wording of the test case for the default figure (it lists the garment colours).
+    // Literal wording of the test case for the default figure (V26-33 / AC-16.23, AC-19.3: no garment colours).
     expect(seen[0], 'TC-042 expected text of the default figure').toBe(
-      'Nhân vật: Mặc định, Màu da: Sáng, Tóc bob màu Đen, Nón: Không, Áo phông màu Xanh lá, Quần short màu Đen, Phụ kiện: Không, Giày dép: Giày thể thao',
+      'Nhân vật: Mặc định, Màu da: Sáng, Tóc bob màu Đen, Nón: Không, Áo: Áo phông, Quần / Váy: Quần short, Phụ kiện: Không, Giày dép: Giày thể thao',
     );
+    // items are drawn in their original colour: neither text names a colour of Áo / Quần / Váy
+    for (const t of seen) expect(t, 'no garment colour in the text').not.toMatch(/(Áo|Quần|Váy)[^,]* màu /);
   });
 }
