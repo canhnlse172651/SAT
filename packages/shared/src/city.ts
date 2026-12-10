@@ -827,15 +827,6 @@ export function hutWithDeck(h: VillageHut): TurnedBox {
   };
 }
 
-/** V26-110: a sandy yard (an ellipse rx × rz turned by `ry`) before a house's steps or at a bridge's head — walkable. */
-export interface VillageClearing {
-  x: number;
-  z: number;
-  rx: number;
-  rz: number;
-  ry: number;
-}
-
 /** V26-110: a clump of bushes (`f` picks its flowers, 0 = none), an obstacle. */
 export interface VillageBush extends Disc {
   f: number;
@@ -846,19 +837,6 @@ export interface VillagePalm extends Disc {
   s: number;
 }
 
-/**
- * The riverside village (V26-107; V26-109, owner 2026-12-10: «các kiến trúc ngôi nhà 2 bên bờ sông đang bị giống nhau …
- * vị trí nó phải như một bản làng, không được quy hoạch đồng đều như trong thành phố, và có trồng lúa nước 2 bên bờ
- * sông»): hamlets at the west and east footbridges, at the lane's bridge and in the valley north of the farm, each a
- * loose cluster of houses of different styles and sizes turned to their own footpaths at odd angles (no two in line);
- * meandering trails along both banks at a changing distance from the water, joined to the bridges; small wet rice
- * paddies in terraced groups on both banks (each field an obstacle); fenced vegetable plots, haystacks, bamboo clumps, a
- * water wheel, a jetty with a moored boat, trees. V26-110 (owner 2026-12-10, after a reference picture: «phần nhà và ruộng
- * lúa 2 bên bờ sông không được đẹp lắm, làm theo layout này»): every house on a raised stone pad with a sandy yard before
- * its steps, wide sandy trails, riverside huts on decks over the water, bushes hugging the pads and the banks, areca
- * palms, the rice in compact terraces whose fields share their bunds. Scenery: no name, no tap action, no "Chỉ đường"
- * row. Laid out once by a seeded generator; the numbers are its output.
- */
 /**
  * V26-112 (owner 2026-12-10: «phần ruộng lúa nước 2 bên quy hoạch lại cho đẹp hơn và nằm trong phần đất trồng màu nâu như ở
  * cối xây gió»): the village's rice in neat plots of brown earth laid along the river on both banks, each a grid of
@@ -898,6 +876,20 @@ export const VILLAGE_RICE: readonly VillageRicePlot[] = [
   { x: 59.1, z: -66.4, w: 5.6, d: 9.7, ry: 1.22, cols: 3, rows: 2 },
 ];
 
+/**
+ * The riverside village (V26-107; V26-109, owner 2026-12-10: «các kiến trúc ngôi nhà 2 bên bờ sông đang bị giống nhau …
+ * vị trí nó phải như một bản làng, không được quy hoạch đồng đều như trong thành phố, và có trồng lúa nước 2 bên bờ
+ * sông»): hamlets at the west and east footbridges, at the lane's bridge and in the valley north of the farm, each a
+ * loose cluster of houses of different styles and sizes turned to their own footpaths at odd angles (no two in line);
+ * meandering trails along both banks at a changing distance from the water, joined to the bridges; small wet rice
+ * paddies in terraced groups on both banks (each field an obstacle); fenced vegetable plots, haystacks, bamboo clumps, a
+ * water wheel, a jetty with a moored boat, trees. V26-110 (owner 2026-12-10, after a reference picture: «phần nhà và ruộng
+ * lúa 2 bên bờ sông không được đẹp lắm, làm theo layout này»): every house on a raised stone pad with a sandy yard before
+ * its steps, wide sandy trails, riverside huts on decks over the water, bushes hugging the pads and the banks, areca
+ * palms, the rice in compact terraces whose fields share their bunds. V26-112 – V26-114 (owner 2026-12-10): no trails along
+ * the banks, the rice in neat plots of brown farmland (`VILLAGE_RICE`), no yards before the houses. Scenery: no name, no tap action, no "Chỉ đường"
+ * row. Laid out once by a seeded generator; the numbers are its output.
+ */
 export const VILLAGE = {
   houses: [
     { x: -58.1, z: -87, w: 4, d: 2.8, ry: 0.56, style: 'stilt', roof: 2 },
@@ -925,24 +917,6 @@ export const VILLAGE = {
     { x: 54.8, z: -78.3, w: 2, d: 1.5, ry: 2.71, deck: 1.4 },
     { x: 91.9, z: -34.6, w: 1.8, d: 1.7, ry: -0.82, deck: 1.5 },
   ] as readonly VillageHut[],
-  clearings: [
-    { x: -56.4, z: -83.5, rx: 1.7, rz: 2.3, ry: 0.21 },
-    { x: -45.4, z: -84.5, rx: 1.8, rz: 1.5, ry: 0.03 },
-    { x: -33.6, z: -83.3, rx: 1.8, rz: 1.4, ry: -0.59 },
-    { x: -22.4, z: -80.4, rx: 1.7, rz: 1.2, ry: -0.2 },
-    { x: 20.5, z: -71.9, rx: 1.6, rz: 2.3, ry: 2.43 },
-    { x: 6.3, z: -67.4, rx: 1.4, rz: 1.4, ry: -2.79 },
-    { x: 35.5, z: -73.4, rx: 1.7, rz: 1.2, ry: 3.1 },
-    { x: 50.1, z: -68.9, rx: 1.5, rz: 1.5, ry: 2.63 },
-    { x: 26.4, z: -71.5, rx: 1.6, rz: 2.5, ry: -3.11 },
-    { x: 43.4, z: -70.1, rx: 1.8, rz: 2.7, ry: 2.72 },
-    { x: 91.1, z: -43.1, rx: 1.6, rz: 1.3, ry: -0.98 },
-    { x: 87.4, z: -53.8, rx: 1.7, rz: 1.3, ry: -1.79 },
-    { x: -44.4, z: -73.3, rx: 1.6, rz: 1.4, ry: 2.68 },
-    { x: -58.1, z: -69.3, rx: 1.7, rz: 1.8, ry: -2.34 },
-    { x: 62.8, z: -78, rx: 1.9, rz: 1.8, ry: -0.15 },
-    { x: 47.6, z: -83.4, rx: 1.5, rz: 1.6, ry: -0.87 },
-  ] as readonly VillageClearing[],
   /** V26-112: the rice plots of brown earth along the river, and their fields. */
   ricePlots: VILLAGE_RICE,
   paddies: VILLAGE_RICE.flatMap(riceFields) as readonly TurnedBox[],
@@ -2861,7 +2835,13 @@ export const TOWN_DECOR: TownDecor = (() => {
     )
       continue;
     if (vrects.some((r) => clear(r, x, z) < 1.6) || !offTrail(x, z)) continue;
-    if (VILLAGE.clearings.some((e) => Math.hypot(x - e.x, z - e.z) < Math.max(e.rx, e.rz) + 1))
+    // (V26-114) the grass before every door stays open
+    if (
+      VILLAGE.houses.some((h) => {
+        const f = frontOfBox(villagePad(h), 0.45);
+        return Math.hypot(x - f.x, z - f.z) < 2.4;
+      })
+    )
       continue;
     if (out.trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.6)) continue;
     out.trees.push({ x, z, kind, s });

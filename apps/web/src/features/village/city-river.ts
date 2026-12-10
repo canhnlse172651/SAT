@@ -878,7 +878,7 @@ const BEACH = [1.65, 2.95] as const;
 
 /**
  * A band round the lake between `inner(a, k)` and `outer(a, k)` beyond the shore, at `y`, facing up — only where `keep`
- * holds (V26-111: the beach, the broken foam).
+ * holds (V26-111: the beach).
  */
 function lakeBand(
   inner: (a: number, k: number) => number,
@@ -920,18 +920,7 @@ function buildFarmLake(b: Builder, rng: () => number): void {
     ),
     0.5,
   );
-  // broken white foam along the shore
-  addRibbon(
-    b,
-    'foam',
-    lakeBand(
-      (_a, k) => -0.12 - 0.22 * (0.5 + 0.5 * Math.sin(k * 1.7 + Math.sin(k * 0.45) * 3)),
-      () => 0.04,
-      (_a, k) => !nearRiver(...lakePoint(k, 0), 1.2) && (k * 7919) % 10 < 6,
-      LAKE_Y + 0.008,
-    ),
-  );
-  // bushes hugging the green shore (not the beach, the rocks, the landings or the river's mouth)
+  // bushes hugging the green shore (not the beach, the landings or the river's mouth)
   for (let k = 0; k < LAKE_N; k += 1) {
     const a = (k / LAKE_N) * Math.PI * 2;
     const [x, z] = lakePoint(k + rng() * 0.5, 0.2 + rng() * 0.15);
@@ -1148,13 +1137,6 @@ function rowBoat(b: Builder, rng: () => number, len: number): void {
 
 /* ---------- the village ---------- */
 
-const ROOFS = [
-  tex('roof3', 'roof'),
-  tex('roof1', 'roof'),
-  tex('roof4', 'roof'),
-  tex('roof2', 'roof'),
-];
-
 function plot(
   b: Builder,
   p: { x: number; z: number; w: number; d: number },
@@ -1268,108 +1250,182 @@ function hipRoof(
   if (r > 0.05 || q > 0.05) b.box('trunk', 0, top + 0.03, 0, 2 * r + 0.12, 0.08, 2 * q + 0.12);
 }
 
-/** Two posts and rungs of a ladder from the ground at z1 up to a floor of height h at z0 (in the current frame). */
-function ladder(b: Builder, x: number, z0: number, z1: number, h: number): void {
+/**
+ * V26-114 (owner 2026-12-10: «kiến trúc nhà sửa lại theo hướng tây nguyên, đồng quê, nhà gỗ»): a Central-Highlands roof —
+ * a steep thatched gable whose ridge is longer than its eaves, so the gable ends lean outwards like an axe blade (as on a
+ * "nhà rông"), wooden gable boards, crossed horns at the ridge's ends. The ridge runs along the longer side.
+ */
+function axeRoof(
+  b: Builder,
+  key: string,
+  w: number,
+  d: number,
+  y: number,
+  rise: number,
+  o: number,
+  flare: number,
+): void {
+  if (w < d) {
+    b.push(0, 0, 0, Math.PI / 2);
+    axeRoof(b, key, d, w, y, rise, o, flare);
+    b.pop();
+    return;
+  }
+  const ex = w / 2 + o;
+  const hd = d / 2 + o;
+  const rx = ex + flare;
+  const top = y + rise;
+  const v = (x: number, yy: number, z: number) => new Vector3(x, yy, z);
+  const uv: [number, number][] = [
+    [0, 0],
+    [w, 0],
+    [w, 1],
+    [0, 1],
+  ];
+  b.quad(key, v(-ex, y, hd), v(ex, y, hd), v(rx, top, 0), v(-rx, top, 0), uv);
+  b.quad(key, v(ex, y, -hd), v(-ex, y, -hd), v(-rx, top, 0), v(rx, top, 0), uv);
+  b.tri('wood', v(ex, y, hd), v(ex, y, -hd), v(rx, top, 0));
+  b.tri('wood', v(-ex, y, -hd), v(-ex, y, hd), v(-rx, top, 0));
+  b.box('trunk', 0, top + 0.03, 0, 2 * rx + 0.1, 0.09, 0.12);
+  for (const s of [-1, 1]) {
+    // the crossed horns over each end of the ridge
+    b.push(s * (rx + 0.02), top, 0, Math.PI / 2);
+    for (const t of [-0.55, 0.55]) boxX(b, 'trunk', 0, 0.22, 0, 0.05, 0.55, 0.05, t);
+    b.pop();
+  }
+}
+
+/** A notched log ladder ("cầu thang" of a highland stilt house) from the ground at z1 up to a floor of height h at z0. */
+function logLadder(b: Builder, x: number, z0: number, z1: number, h: number): void {
   const len = Math.hypot(h, z1 - z0);
   const tilt = Math.atan2(z1 - z0, h);
-  for (const s of [-1, 1])
-    boxX(b, 'trunk', x + s * 0.22, h / 2, (z0 + z1) / 2, 0.06, len, 0.06, tilt);
-  for (let t = 0.2; t < 0.95; t += 0.22)
-    b.box('wood', x, h * t, z1 + (z0 - z1) * t, 0.46, 0.04, 0.06);
+  boxX(b, 'trunk', x, h / 2, (z0 + z1) / 2, 0.16, len, 0.12, tilt);
+  for (let t = 0.18; t < 0.95; t += 0.2)
+    b.box('timber', x, h * t + 0.04, z1 + (z0 - z1) * t + 0.05, 0.2, 0.04, 0.08);
+  // the carved top: two horns over the floor's edge
+  for (const s of [-1, 1]) b.box('trunk', x + s * 0.07, h + 0.16, z0, 0.04, 0.3, 0.04);
 }
 
-/** A stilt house ("nhà sàn"): posts, a floor 1 m up, a front verandah with a rail and a ladder, plank walls, a steep thatch. */
-function stiltHouse(b: Builder, h: VillageHouse): void {
+/** Round posts in rows under a floor at fy, `n` along x, on both long sides (and the middle when deep). */
+function stilts(b: Builder, w: number, d: number, fy: number, n: number): void {
+  const rows = d > 2.4 ? [-1, 0, 1] : [-1, 1];
+  for (let k = 0; k <= n; k++)
+    for (const s of rows)
+      b.cyl('trunk', -w / 2 + 0.12 + (k * (w - 0.24)) / n, 0, s * (d / 2 - 0.12), 0.07, fy, 6);
+}
+
+/**
+ * A longhouse on stilts ("nhà dài", Central Highlands): a floor 1.1 m up on rows of round posts, walls of woven bamboo with
+ * slats, a verandah along the front with a rail and two notched log ladders, a long thatched roof with low eaves.
+ */
+function longHouse(b: Builder, h: VillageHouse): void {
   const { w, d } = h;
-  const fy = 1.0;
-  for (const u of [-0.5, 0, 0.5])
-    for (const s of [-1, 1])
-      b.box('trunk', u * (w - 0.2), fy / 2, s * (d / 2 - 0.1), 0.14, fy, 0.14);
+  const fy = 1.1;
+  stilts(b, w, d, fy, Math.max(3, Math.round(w / 0.7)));
   b.box('timber', 0, fy + 0.04, 0, w + 0.1, 0.08, d + 0.1);
-  // the room behind a verandah 0.5 deep
-  const rd = d - 0.5;
-  const rz = -0.25;
-  b.box('wood', 0, fy + 0.08 + 0.6, rz, w - 0.12, 1.2, rd);
-  for (let u = -w / 2 + 0.3; u < w / 2 - 0.1; u += 0.32)
-    b.box('trunk', u, fy + 0.08 + 0.6, rz + rd / 2 + 0.01, 0.03, 1.2, 0.02);
-  b.box('door', -w * 0.18, fy + 0.08 + 0.5, rz + rd / 2 + 0.03, 0.5, 1.0, 0.03);
-  b.box('post', w * 0.22, fy + 0.08 + 0.75, rz + rd / 2 + 0.03, 0.5, 0.36, 0.03);
-  // the verandah's rail (open where the ladder comes up)
-  for (const [u0, u1] of [
-    [-w / 2, -w * 0.18 - 0.35],
-    [-w * 0.18 + 0.35, w / 2],
-  ] as const) {
-    b.box('trunk', (u0 + u1) / 2, fy + 0.5, d / 2 - 0.02, u1 - u0, 0.05, 0.05);
-    for (let u = u0; u <= u1 + 0.01; u += 0.3)
-      b.box('trunk', u, fy + 0.28, d / 2 - 0.02, 0.04, 0.44, 0.04);
-  }
-  ladder(b, -w * 0.18, d / 2, d / 2 + 0.42, fy + 0.06);
-  hipRoof(b, THATCH[h.roof % 2] ?? 'wall3', w, d, fy + 0.08 + 1.2, 1.35, 0.35);
-  // firewood under the floor
-  b.box('trunk', w * 0.2, 0.15, -d * 0.15, 0.9, 0.3, 0.5);
-}
-
-/** A thatched cottage with earthen walls ("nhà tranh vách đất"): a low house under a thick, deep thatch. */
-function thatchCottage(b: Builder, h: VillageHouse, rng: () => number): void {
-  const { w, d } = h;
-  const wh = 1.25;
-  b.box('roof3', 0, 0.05, 0, w + 0.12, 0.1, d + 0.12);
-  b.box(h.roof % 2 ? 'wall2' : 'wall3', 0, 0.1 + wh / 2, 0, w, wh, d);
-  // timber frame showing in the mud wall
-  for (const u of [-0.5, 0.5]) b.box('timber', u * w, 0.1 + wh / 2, d / 2 + 0.01, 0.08, wh, 0.03);
-  b.box('timber', 0, 0.1 + wh - 0.05, d / 2 + 0.01, w, 0.08, 0.03);
-  b.box('door', w * 0.12, 0.1 + 0.5, d / 2 + 0.02, 0.48, 1.0, 0.03);
-  b.box('post', -w * 0.25, 0.1 + 0.75, d / 2 + 0.02, 0.42, 0.3, 0.03);
-  for (let u = -w * 0.25 - 0.18; u <= -w * 0.25 + 0.19; u += 0.09)
-    b.box('trunk', u, 0.1 + 0.75, d / 2 + 0.04, 0.025, 0.3, 0.02);
-  hipRoof(b, THATCH[(h.roof + 1) % 2] ?? 'wall3', w, d, 0.1 + wh, 1.05 + rng() * 0.2, 0.45);
-  // a water jar by the door
-  b.sphere('roof3', w * 0.42, 0.22, d / 2 + 0.25, 0.2, 0.22, 0.2, 10);
-}
-
-/** A tiled three-bay house ("nhà ngói"): a brick plinth, cream walls behind a verandah of four columns, a red tiled gable. */
-function tileHouse(b: Builder, h: VillageHouse, rng: () => number): void {
-  const { w, d } = h;
-  const py = 0.22;
-  const wh = 1.55;
-  b.box('brick', 0, py / 2, 0, w + 0.2, py, d + 0.2);
   const rd = d - 0.6;
   const rz = -0.3;
-  b.box('wall5', 0, py + wh / 2, rz, w, wh, rd);
-  for (const u of [-0.42, -0.15, 0.15, 0.42])
-    b.box('timber', u * w, py + wh / 2, d / 2 - 0.1, 0.12, wh, 0.12);
-  // three doors, the middle one larger
-  for (const [u, dw] of [
-    [-1 / 3, 0.5],
-    [0, 0.7],
-    [1 / 3, 0.5],
+  const wy = fy + 0.08;
+  b.box('wall3', 0, wy + 0.5, rz, w - 0.1, 1.0, rd);
+  for (const y of [0.2, 0.5, 0.8])
+    b.box('timber', 0, wy + y, rz + rd / 2 + 0.01, w - 0.1, 0.035, 0.02);
+  b.box('door', -w * 0.22, wy + 0.42, rz + rd / 2 + 0.03, 0.45, 0.84, 0.03);
+  b.box('door', w * 0.25, wy + 0.55, rz + rd / 2 + 0.03, 0.36, 0.26, 0.03);
+  // the verandah's rail, open where the ladders come up
+  for (const [u0, u1] of [
+    [-w / 2, -w * 0.38],
+    [-w * 0.02, w / 2],
   ] as const) {
-    b.box('door', u * w, py + 0.6, rz + rd / 2 + 0.02, dw, 1.2, 0.03);
-    b.box('frame', u * w, py + 1.24, rz + rd / 2 + 0.03, dw + 0.08, 0.06, 0.03);
+    b.box('trunk', (u0 + u1) / 2, wy + 0.42, d / 2 - 0.03, u1 - u0, 0.05, 0.05);
+    for (let u = u0; u <= u1 + 0.01; u += 0.28)
+      b.box('trunk', u, wy + 0.2, d / 2 - 0.03, 0.035, 0.4, 0.035);
   }
-  const roof = ROOFS[1 + (h.roof % 2)] ?? 'roof1';
-  gable(b, roof, 'wall5', w, d, py + wh, 1.0, 0.3);
-  // curled ridge ends
-  for (const s of [-1, 1]) b.box('roof2', s * (w / 2 + 0.25), py + wh + 1.08, 0, 0.18, 0.18, 0.14);
-  // the brick yard in front
-  b.box('brick', 0, 0.01, d / 2 + 0.55, w * 0.7, 0.02, 0.7);
-  if (rng() < 0.6) b.sphere('roof3', w / 2 - 0.2, py + 0.2, d / 2 - 0.2, 0.16, 0.2, 0.16, 8);
+  logLadder(b, -w * 0.3, d / 2, d / 2 + 0.5, fy + 0.06);
+  logLadder(b, -w * 0.1, d / 2, d / 2 + 0.5, fy + 0.06);
+  hipRoof(b, THATCH[h.roof % 2] ?? 'wall3', w, d, wy + 1.0, 1.55, 0.45);
+  // firewood and a loom's frame under the floor, gourds hanging by the door
+  b.box('trunk', w * 0.2, 0.15, -d * 0.15, 0.9, 0.3, 0.5);
+  b.box('timber', -w * 0.25, 0.4, -d * 0.1, 0.06, 0.8, 0.8);
+  b.sphere('wall3', -w * 0.4, wy + 0.65, rz + rd / 2 + 0.08, 0.1, 0.13, 0.1, 7);
 }
 
-/** A small granary on short posts, its hatch at the front, under a pyramid of thatch. */
+/**
+ * A highland stilt house ("nhà sàn", Ba Na / Gia Rai style): a floor 0.85 m up, plank walls, a notched log ladder to the
+ * door, a very steep axe-blade thatch (`axeRoof`).
+ */
+function highlandStilt(b: Builder, h: VillageHouse, rng: () => number): void {
+  const { w, d } = h;
+  const fy = 0.85;
+  stilts(b, w, d, fy, 2);
+  b.box('timber', 0, fy + 0.04, 0, w + 0.1, 0.08, d + 0.1);
+  const rd = d - 0.4;
+  const rz = -0.2;
+  const wy = fy + 0.08;
+  b.box('wood', 0, wy + 0.5, rz, w - 0.12, 1.0, rd);
+  for (let u = -w / 2 + 0.2; u < w / 2 - 0.1; u += 0.24)
+    b.box('trunk', u, wy + 0.5, rz + rd / 2 + 0.01, 0.025, 1.0, 0.02);
+  b.box('door', 0, wy + 0.42, rz + rd / 2 + 0.03, 0.46, 0.84, 0.03);
+  logLadder(b, 0, d / 2, d / 2 + 0.45, fy + 0.06);
+  axeRoof(
+    b,
+    THATCH[(h.roof + 1) % 2] ?? 'wall3',
+    w - 0.1,
+    d - 0.1,
+    wy + 1.0,
+    1.75 + rng() * 0.2,
+    0.3,
+    0.45,
+  );
+  // a water gourd rack and a mortar for husking rice by the ladder
+  b.cyl('trunk', w * 0.36, 0, d / 2 + 0.3, 0.14, 0.4, 8);
+  b.cyl('timber', w * 0.36, 0.4, d / 2 + 0.3, 0.035, 0.7, 5);
+}
+
+/**
+ * A country wooden house of three bays ("nhà gỗ ba gian"): a low floor on short stumps, plank walls behind a verandah of
+ * four posts, three wooden doors, a roof of wooden shingles.
+ */
+function woodenHouse(b: Builder, h: VillageHouse, rng: () => number): void {
+  const { w, d } = h;
+  const py = 0.3;
+  const wh = 1.5;
+  for (const u of [-0.5, -1 / 6, 1 / 6, 0.5])
+    for (const s of [-1, 1])
+      b.box('stone', u * (w - 0.1), py / 2, s * (d / 2 - 0.08), 0.16, py, 0.16);
+  b.box('timber', 0, py, 0, w + 0.1, 0.07, d + 0.1);
+  const rd = d - 0.6;
+  const rz = -0.3;
+  b.box('wood', 0, py + wh / 2, rz, w, wh, rd);
+  for (let y = 0.25; y < wh; y += 0.3)
+    b.box('trunk', 0, py + y, rz + rd / 2 + 0.01, w, 0.025, 0.02);
+  for (const u of [-0.45, -0.15, 0.15, 0.45]) b.cyl('trunk', u * w, py, d / 2 - 0.1, 0.06, wh, 6);
+  for (const [u, dw] of [
+    [-1 / 3, 0.48],
+    [0, 0.66],
+    [1 / 3, 0.48],
+  ] as const)
+    b.box('door', u * w, py + 0.6, rz + rd / 2 + 0.02, dw, 1.2, 0.03);
+  b.box('timber', 0, py / 2, d / 2 + 0.2, 0.9, 0.08, 0.35);
+  gable(b, tex('timber', 'roof'), 'wood', w, d, py + wh, 1.15, 0.35);
+  if (rng() < 0.6) b.sphere('roof3', w / 2 - 0.2, py + 0.22, d / 2 - 0.2, 0.16, 0.2, 0.16, 8);
+}
+
+/** A highland rice granary ("kho lúa"): a small hut on tall posts with round rat guards, a notched ladder, a steep thatch. */
 function granary(b: Builder, h: VillageHouse): void {
   const { w, d } = h;
-  const fy = 0.6;
+  const fy = 1.0;
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
-      b.box('trunk', (sx * (w - 0.3)) / 2, fy / 2, (sz * (d - 0.3)) / 2, 0.12, fy, 0.12);
-      b.cyl('stone', (sx * (w - 0.3)) / 2, fy - 0.08, (sz * (d - 0.3)) / 2, 0.13, 0.05, 8);
+      const x = (sx * (w - 0.3)) / 2;
+      const z = (sz * (d - 0.3)) / 2;
+      b.cyl('trunk', x, 0, z, 0.07, fy, 6);
+      b.cyl('wood', x, fy - 0.22, z, 0.2, 0.05, 10);
     }
   b.box('timber', 0, fy + 0.04, 0, w - 0.1, 0.08, d - 0.1);
-  b.box('wood', 0, fy + 0.08 + 0.45, 0, w - 0.3, 0.9, d - 0.3);
-  b.box('door', 0, fy + 0.08 + 0.42, (d - 0.3) / 2 + 0.02, 0.42, 0.5, 0.03);
-  hipRoof(b, THATCH[h.roof % 2] ?? 'wall3', w - 0.3, d - 0.3, fy + 0.98, 1.0, 0.32);
-  ladder(b, 0, (d - 0.3) / 2, (d - 0.3) / 2 + 0.3, fy + 0.06);
+  b.box('wood', 0, fy + 0.08 + 0.42, 0, w - 0.3, 0.84, d - 0.3);
+  b.box('door', 0, fy + 0.08 + 0.4, (d - 0.3) / 2 + 0.02, 0.38, 0.46, 0.03);
+  axeRoof(b, THATCH[h.roof % 2] ?? 'wall3', w - 0.3, d - 0.3, fy + 0.92, 1.25, 0.28, 0.25);
+  logLadder(b, 0, (d - 0.3) / 2, (d - 0.3) / 2 + 0.4, fy + 0.06);
 }
 
 /**
@@ -1636,27 +1692,23 @@ function palm(b: Builder, p: VillagePalm, rng: () => number): void {
 }
 
 /**
- * The riverside village: sandy yards and trails, houses of five styles on stone pads, riverside huts, paddies, plots,
+ * The riverside village: the lane's north path, houses of five styles on stone pads (V26-114: Central-Highlands wooden
+ * houses, no yards), riverside huts, paddies, plots,
  * haystacks, bamboo, bushes and areca palms (its round trees are the town's).
  */
 function buildVillage(b: Builder, rng: () => number): void {
-  // the yards: brown earth with a darker edge, like the trails (V26-111)
-  for (const e of VILLAGE.clearings) {
-    b.push(e.x, 0, e.z, e.ry);
-    b.disc('earth2', 0, 0.0011, 0, e.rx + 0.22, 28, 0.5, e.rz + 0.22);
-    b.disc(tex('earth', 'grass'), 0, 0.0034, 0, e.rx, 28, 0.5, e.rz);
-    b.pop();
-  }
   trails(b);
-  VILLAGE.houses.forEach((h, i) => {
+  VILLAGE.houses.forEach((h) => {
     b.push(h.x, 0, h.z, h.ry);
     housePad(b, h, rng);
     b.push(0, VILLAGE_PAD.h, 0);
-    if (h.style === 'stilt') stiltHouse(b, h);
-    else if (h.style === 'thatch') thatchCottage(b, h, rng);
-    else if (h.style === 'tile') tileHouse(b, h, rng);
+    // (V26-114) the five styles drawn as Central-Highlands / country wooden houses: a longhouse on stilts, a stilt house
+    // under an axe-blade thatch, a wooden three-bay house, a log house under thatch, a rice granary
+    if (h.style === 'stilt') longHouse(b, h);
+    else if (h.style === 'thatch') highlandStilt(b, h, rng);
+    else if (h.style === 'tile') woodenHouse(b, h, rng);
     else if (h.style === 'granary') granary(b, h);
-    else cabin(b, h.w, h.d, ROOFS[h.roof % ROOFS.length] ?? 'roof3', rng, i % 3 !== 1);
+    else cabin(b, h.w, h.d, THATCH[h.roof % 2] ?? 'wall3', rng, false);
     b.pop();
     b.pop();
   });

@@ -177,14 +177,13 @@
   --city-hill-3: #9ab8bd;
   --city-rock: #6d6863;
   --city-snow: #eef3f6;
-  /* V26-111: the village's earth trails and yards (brown, a darker edge) and the farm lake's turquoise water — deep in the
-     middle, lighter towards the shore — with white foam at its edge */
+  /* V26-111: the village's earth (brown, a darker edge) and the farm lake's turquoise water — deep in the middle, lighter
+     towards the shore (V26-114: no white foam) */
   --city-earth: #a87a4c;
   --city-earth-2: #8a6239;
   --city-lake-deep: #13839c;
   --city-lake: #22b3bd;
   --city-lake-shallow: #6fdcd2;
-  --city-foam: #f2fbfa;
   /* 017 S23 runner: light asphalt grey of the road */
   --runner-road: #c8cbcf;
   /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy

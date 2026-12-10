@@ -1674,33 +1674,33 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     }
   });
 
-  it('[019:AC-19.4] (owner 2026-12-10, V26-110, reference picture) houses on stone pads with sandy yards, riverside huts on decks, lush bushes and areca palms', () => {
+  it('[019:AC-19.4] (owner 2026-12-10, V26-110, reference picture) houses on stone pads (no yards since V26-114), riverside huts on decks, lush bushes and areca palms', () => {
     const houses = VILLAGE.houses;
     // each house on its raised pad (wider than the house on every side, a forecourt before the door); the pad is the
     // obstacle, a sandy yard lies before its steps
     expect(VILLAGE_PAD.side).toBeGreaterThanOrEqual(0.4);
     expect(VILLAGE_PAD.front).toBeGreaterThanOrEqual(0.8);
-    const inEllipse = (e: (typeof VILLAGE.clearings)[number], x: number, z: number, m: number) => {
-      const dx = x - e.x;
-      const dz = z - e.z;
-      const lx = dx * Math.cos(e.ry) - dz * Math.sin(e.ry);
-      const lz = dx * Math.sin(e.ry) + dz * Math.cos(e.ry);
-      return (lx / (e.rx + m)) ** 2 + (lz / (e.rz + m)) ** 2 <= 1;
-    };
     for (const h of houses) {
       const pad = villagePad(h);
       for (const c of cornersOf(h)) expect(outsideTurned(pad, c.x, c.z)).toBe(0);
       const step = frontOfBox(pad, -0.3);
       expect(isWalkable(grid, step.x, step.z), `pad of ${h.x},${h.z}`).toBe(false);
+      // (V26-114, owner 2026-12-10: «remove các ô đất màu nâu trước nhà») no yard any more, but the grass before the steps
+      // stays open: no tree, bush or palm within 1.2 of the door point
       const f = front(h);
-      expect(
-        VILLAGE.clearings.some((e) => inEllipse(e, f.x, f.z, 0.2)),
-        `yard of ${h.x},${h.z}`,
-      ).toBe(true);
+      for (const t of [
+        ...TOWN_DECOR.trees.map((v) => ({ ...v, r: 0.5 })),
+        ...VILLAGE.bushes,
+        ...VILLAGE.palms,
+      ])
+        expect(
+          Math.hypot(t.x - f.x, t.z - f.z) - t.r,
+          `door of ${h.x},${h.z} / ${t.x},${t.z}`,
+        ).toBeGreaterThan(0.4);
     }
-    // (V26-112, owner 2026-12-10: «xóa luôn các con đường ven sông màu nâu») the yards stay, the bank trails, footpaths and
-    // bridge-head yards are gone: the only trail is the lane's north path
-    expect(VILLAGE.clearings.length).toBe(houses.length);
+    expect('clearings' in VILLAGE).toBe(false);
+    // (V26-112, owner 2026-12-10: «xóa luôn các con đường ven sông màu nâu») the bank trails, footpaths and bridge-head
+    // yards are gone: the only trail is the lane's north path
     expect(VILLAGE.trails).toEqual([
       {
         w: 1.4,
@@ -1710,10 +1710,6 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
         ],
       },
     ]);
-    for (const e of VILLAGE.clearings) {
-      expect(riverClearance(e.x, e.z), `yard ${e.x},${e.z}`).toBeGreaterThan(0.3);
-      expect(Math.max(e.rx, e.rz)).toBeLessThanOrEqual(4);
-    }
     // riverside huts on both banks: on the land at the water's edge, the deck behind reaching out over the water (not
     // across it), the door facing the land and reached from the plaza
     const huts = VILLAGE.huts;
