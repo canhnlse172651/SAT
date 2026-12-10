@@ -46,6 +46,10 @@ import {
   RIVER_WATER,
   TEMPLE_DOOR,
   VILLAGE,
+  VILLAGE_PAD,
+  villagePad,
+  frontOfBox,
+  hutWithDeck,
   WEST_WOODS,
   inMountains,
   inFarmLake,
@@ -1166,8 +1170,8 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       ...edgeOf(b).map((p) => outsideTurned(a, p.x, p.z)),
     );
   };
-  /** A house's ground footprint (turned by its `ry`). */
-  const footprint = (h: (typeof VILLAGE.houses)[number]): Turned => h;
+  /** A house's ground footprint: since V26-110 its raised stone pad (turned by its `ry`). */
+  const footprint = (h: (typeof VILLAGE.houses)[number]): Turned => villagePad(h);
   /** The axis-aligned box round a turned box. */
   const boundsOf = (r: Turned): Rect => {
     const cs = cornersOf(r);
@@ -1178,11 +1182,8 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       z1: Math.max(...cs.map((p) => p.z)),
     };
   };
-  /** The point 0.9 in front of a house's door side (front = local +z, turned by `ry`). */
-  const front = (h: (typeof VILLAGE.houses)[number]) => {
-    const reach = h.d / 2 + 0.9;
-    return { x: h.x + Math.sin(h.ry) * reach, z: h.z + Math.cos(h.ry) * reach };
-  };
+  /** The point 0.45 before the steps of a house's pad (its door side: front = local +z, turned by `ry`; V26-110). */
+  const front = (h: (typeof VILLAGE.houses)[number]) => frontOfBox(villagePad(h), 0.45);
   /** How far (x, z) lies from the village's trails' edges (negative on one). */
   const trailGap = (x: number, z: number) => {
     let best = Infinity;
@@ -1504,27 +1505,41 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
           expect(Math.abs(o.z - h.z), `z ${h.x},${h.z} / ${o.x},${o.z}`).toBeGreaterThan(0.4);
           expect(Math.abs(o.ry - h.ry), `ry ${h.x},${h.z} / ${o.x},${o.z}`).toBeGreaterThan(0.1);
         }
-    const disc = (d: { x: number; z: number; r: number }): Turned => ({
-      x: d.x,
-      z: d.z,
-      w: 2 * d.r,
-      d: 2 * d.r,
-      ry: 0,
-    });
-    const solids: Turned[] = [
+    // the solids keep apart: boxes by their edges, round things (stacks, bamboo, bushes, palms, the wheel) as circles
+    const boxes: Turned[] = [
       ...houses.map(footprint),
+      ...VILLAGE.huts.map(hutWithDeck),
       ...VILLAGE.plots,
       ...VILLAGE.paddies,
       { ...VILLAGE.jetty, ry: 0 },
-      ...[...VILLAGE.stacks, ...VILLAGE.bamboo, VILLAGE.wheel].map(disc),
     ];
-    for (let i = 0; i < solids.length; i++)
-      for (let j = i + 1; j < solids.length; j++) {
-        const p = solids[i];
-        const q = solids[j];
+    const rounds = [
+      ...VILLAGE.stacks,
+      ...VILLAGE.bamboo,
+      ...VILLAGE.bushes,
+      ...VILLAGE.palms,
+      VILLAGE.wheel,
+    ];
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const p = boxes[i];
+        const q = boxes[j];
         if (p && q && Math.hypot(p.x - q.x, p.z - q.z) < 8)
           expect(gapOf(p, q), `${i}/${j}`).toBeGreaterThan(0.1);
       }
+    for (const d of rounds) {
+      for (const p of boxes)
+        if (Math.hypot(p.x - d.x, p.z - d.z) < 8)
+          expect(outsideTurned(p, d.x, d.z) - d.r, `${d.x},${d.z} / ${p.x},${p.z}`).toBeGreaterThan(
+            0.1,
+          );
+      for (const o of rounds)
+        if (o !== d)
+          expect(
+            Math.hypot(o.x - d.x, o.z - d.z) - o.r - d.r,
+            `${d.x},${d.z} / ${o.x},${o.z}`,
+          ).toBeGreaterThan(0.05);
+    }
     for (const h of houses) {
       const r = boundsOf(footprint(h));
       expect(
@@ -1534,11 +1549,11 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       expect(inMountains(h.x, h.z)).toBe(false);
       expect(Math.max(h.w, h.d)).toBeLessThanOrEqual(4.4);
       expect(Math.min(h.w, h.d)).toBeGreaterThanOrEqual(1.5);
-      for (const p of edgeOf(h))
+      for (const p of edgeOf(footprint(h)))
         expect(trailGap(p.x, p.z), `house ${h.x},${h.z} / trail`).toBeGreaterThan(0);
       // an obstacle, clear of the water, its door reached from the plaza
       expect(isWalkable(grid, h.x, h.z), `house ${h.x},${h.z}`).toBe(false);
-      for (const p of edgeOf(h))
+      for (const p of edgeOf(footprint(h)))
         expect(riverClearance(p.x, p.z), `house ${h.x},${h.z} / water`).toBeGreaterThan(0.45);
       const f = front(h);
       const fq = { x: Math.round(f.x / 0.2) * 0.2, z: Math.round(f.z / 0.2) * 0.2 };
@@ -1593,6 +1608,12 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
         fields.some((p) => Math.hypot(p.x - b.x, p.z - b.z) < 20),
         `near ${b.x}`,
       ).toBe(true);
+    // (V26-110, owner's reference picture) in compact terraces: every field shares a bund with another (≤ 0.35 apart)
+    for (const p of fields)
+      expect(
+        fields.some((o) => o !== p && gapOf(o, p) < 0.35),
+        `field ${p.x},${p.z} alone`,
+      ).toBe(true);
     for (const p of fields) {
       expect(Math.max(p.w, p.d)).toBeLessThanOrEqual(4);
       expect(
@@ -1618,6 +1639,69 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
         if (!isWalkable(grid, q.x, q.z)) continue;
         expect(findPath(grid, SPAWN, q).points.at(-1), `trail ${x},${z}`).toEqual(q);
       }
+    }
+  });
+
+  it('[019:AC-19.4] (owner 2026-12-10, V26-110, reference picture) houses on stone pads with sandy yards, riverside huts on decks, lush bushes and areca palms', () => {
+    const houses = VILLAGE.houses;
+    // each house on its raised pad (wider than the house on every side, a forecourt before the door); the pad is the
+    // obstacle, a sandy yard lies before its steps
+    expect(VILLAGE_PAD.side).toBeGreaterThanOrEqual(0.4);
+    expect(VILLAGE_PAD.front).toBeGreaterThanOrEqual(0.8);
+    const inEllipse = (e: (typeof VILLAGE.clearings)[number], x: number, z: number, m: number) => {
+      const dx = x - e.x;
+      const dz = z - e.z;
+      const lx = dx * Math.cos(e.ry) - dz * Math.sin(e.ry);
+      const lz = dx * Math.sin(e.ry) + dz * Math.cos(e.ry);
+      return (lx / (e.rx + m)) ** 2 + (lz / (e.rz + m)) ** 2 <= 1;
+    };
+    for (const h of houses) {
+      const pad = villagePad(h);
+      for (const c of cornersOf(h)) expect(outsideTurned(pad, c.x, c.z)).toBe(0);
+      const step = frontOfBox(pad, -0.3);
+      expect(isWalkable(grid, step.x, step.z), `pad of ${h.x},${h.z}`).toBe(false);
+      const f = front(h);
+      expect(
+        VILLAGE.clearings.some((e) => inEllipse(e, f.x, f.z, 0.2)),
+        `yard of ${h.x},${h.z}`,
+      ).toBe(true);
+    }
+    expect(VILLAGE.clearings.length).toBeGreaterThanOrEqual(houses.length + 4);
+    for (const e of VILLAGE.clearings) {
+      expect(riverClearance(e.x, e.z), `yard ${e.x},${e.z}`).toBeGreaterThan(0.3);
+      expect(Math.max(e.rx, e.rz)).toBeLessThanOrEqual(4);
+    }
+    // riverside huts on both banks: on the land at the water's edge, the deck behind reaching out over the water (not
+    // across it), the door facing the land and reached from the plaza
+    const huts = VILLAGE.huts;
+    expect(huts.length).toBeGreaterThanOrEqual(4);
+    expect(huts.filter((h) => bank(h.x, h.z) > 0).length).toBeGreaterThanOrEqual(2);
+    expect(huts.filter((h) => bank(h.x, h.z) < 0).length).toBeGreaterThanOrEqual(2);
+    for (const h of huts) {
+      for (const p of edgeOf(h))
+        expect(riverClearance(p.x, p.z), `hut ${h.x},${h.z} / water`).toBeGreaterThan(0.1);
+      expect(riverClearance(h.x, h.z)).toBeLessThan(2.5);
+      const end = frontOfBox(h, -(h.d + h.deck - 0.1));
+      expect(riverClearance(end.x, end.z), `deck of ${h.x},${h.z}`).toBeLessThan(-0.3);
+      expect(bank(end.x, end.z), `deck of ${h.x},${h.z} across`).toBe(bank(h.x, h.z));
+      expect(isWalkable(grid, h.x, h.z)).toBe(false);
+      const f = frontOfBox(h, 0.5);
+      const fq = { x: Math.round(f.x / 0.2) * 0.2, z: Math.round(f.z / 0.2) * 0.2 };
+      expect(isWalkable(grid, fq.x, fq.z), `door of hut ${h.x},${h.z}`).toBe(true);
+      expect(findPath(grid, SPAWN, fq).points.at(-1)).toEqual(fq);
+    }
+    // lush greenery: bushes (many hugging the banks) and areca palms, obstacles off the water and the trails
+    const bushes = VILLAGE.bushes;
+    expect(bushes.length).toBeGreaterThanOrEqual(60);
+    expect(bushes.filter((b) => riverClearance(b.x, b.z) < 2.2).length).toBeGreaterThanOrEqual(30);
+    expect(bushes.filter((b) => bank(b.x, b.z) > 0).length).toBeGreaterThanOrEqual(20);
+    expect(bushes.filter((b) => bank(b.x, b.z) < 0).length).toBeGreaterThanOrEqual(20);
+    expect(bushes.filter((b) => b.f > 0).length).toBeGreaterThanOrEqual(bushes.length / 3);
+    expect(VILLAGE.palms.length).toBeGreaterThanOrEqual(12);
+    for (const d of [...bushes, ...VILLAGE.palms]) {
+      expect(isWalkable(grid, d.x, d.z), `${d.x},${d.z}`).toBe(false);
+      expect(riverClearance(d.x, d.z), `${d.x},${d.z} / water`).toBeGreaterThan(d.r);
+      expect(trailGap(d.x, d.z), `${d.x},${d.z} / trail`).toBeGreaterThan(d.r);
     }
   });
 

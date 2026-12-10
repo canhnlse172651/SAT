@@ -47,7 +47,12 @@ import {
   RIVER_BRIDGES,
   type RiverBridge,
   VILLAGE,
+  VILLAGE_PAD,
+  hutWithDeck,
+  type VillageBush,
   type VillageHouse,
+  type VillageHut,
+  type VillagePalm,
   type RiverPoint,
   seeded,
 } from '@sat/shared';
@@ -606,6 +611,39 @@ function buildBanks(b: Builder, rng: () => number): void {
           );
     }
   });
+  // (V26-110, the reference picture) boulders along the village's banks, half in the water, ferns between them
+  const byHut = (x: number, z: number) =>
+    VILLAGE.huts.some((h) => {
+      const r = hutWithDeck(h);
+      const dx = x - r.x;
+      const dz = z - r.z;
+      const ux = dx * Math.cos(r.ry) - dz * Math.sin(r.ry);
+      const uz = dx * Math.sin(r.ry) + dz * Math.cos(r.ry);
+      return Math.abs(ux) < r.w / 2 + 1.4 && Math.abs(uz) < r.d / 2 + 0.6;
+    }) || Math.hypot(x - VILLAGE.wheel.x, z - VILLAGE.wheel.z) < 2.2;
+  COURSE.forEach((p) => {
+    if (!p.inMap || p.y !== 0 || p.z > -29 || p.x < -74 || inFarmLake(p.x, p.z)) return;
+    for (const s of [-1, 1]) {
+      if (rng() < 0.4) continue;
+      const off = p.h - 0.1 + rng() * 0.35;
+      const x = p.x + s * p.nx * off;
+      const z = p.z + s * p.nz * off;
+      if (offLimits(x, z) || byHut(x, z)) continue;
+      const r = 0.2 + rng() * 0.28;
+      b.sphere(rng() < 0.5 ? 'ground:rock' : 'stone', x, 0.02, z, r, r * 0.7, r * 0.85, 6);
+      if (rng() < 0.35)
+        for (let k = 0; k < 3; k++)
+          b.cone(
+            'hedge',
+            x + s * p.nx * (r + 0.1) + (rng() - 0.5) * 0.3,
+            0,
+            z + s * p.nz * (r + 0.1) + (rng() - 0.5) * 0.3,
+            0.12,
+            0.35 + rng() * 0.2,
+            4,
+          );
+    }
+  });
   // boulders round the source lake
   for (let a = 0; a < Math.PI * 2; a += 0.5) {
     if (rng() < 0.35) continue;
@@ -835,22 +873,25 @@ function boxX(
   );
 }
 
-/** A wooden bridge across the river (its deck along z): stringers, planks, piles, posts and rails. */
+/**
+ * A stone bridge across the river (its deck along z; V26-110, after the owner's reference picture): a paved deck between
+ * stone kerbs, white balusters under a white rail, stone pillars with white caps at its ends, stone piers in the water.
+ */
 function bridge(b: Builder, { x, z, half, len }: RiverBridge): void {
   const top = RIVER_DECK_Y;
-  const rails = half > 1 ? [-1, -0.33, 0.33, 1] : [-1, 1];
-  for (const s of rails) b.box('trunk', x + s * (half - 0.15), top - 0.1, z, 0.14, 0.12, 2 * len);
-  for (let u = -len + 0.14; u <= len - 0.1; u += 0.28)
-    b.box('wood', x, top - 0.02, z + u, 2 * half, 0.04, 0.24);
-  // piles in the water and on the banks, posts and the rails
-  for (const u of [-len + 0.15, -0.9, 0.9, len - 0.15])
-    for (const s of [-1, 1]) {
-      b.box('trunk', x + s * (half - 0.08), -0.2, z + u, 0.12, top + 0.2, 0.12);
-      b.box('wood', x + s * (half - 0.04), top + 0.25, z + u, 0.07, 0.5, 0.07);
-    }
+  b.box(tex('stone', 'paving'), x, top - 0.05, z, 2 * half, 0.1, 2 * len, 0, 0.5);
+  for (const u of [-0.9, 0.9]) b.box('stone', x, -0.22, z + u, 2 * half - 0.1, top + 0.2, 0.34);
   for (const s of [-1, 1]) {
-    b.box('wood', x + s * (half - 0.04), top + 0.48, z, 0.06, 0.06, 2 * len - 0.2);
-    b.box('wood', x + s * (half - 0.04), top + 0.26, z, 0.04, 0.04, 2 * len - 0.2);
+    const sx = x + s * (half - 0.07);
+    b.box('stone', sx, top - 0.2, z, 0.22, 0.36, 2 * len - 0.5);
+    b.box('kerb', sx, top + 0.03, z, 0.18, 0.12, 2 * len);
+    for (let u = -len + 0.36; u <= len - 0.35; u += 0.3)
+      b.box('frame', sx, top + 0.27, z + u, 0.07, 0.36, 0.07);
+    b.box('frame', sx, top + 0.48, z, 0.12, 0.07, 2 * len - 0.4);
+    for (const e of [-1, 1]) {
+      b.box('stone', sx, top + 0.3, z + e * (len - 0.13), 0.26, 0.6, 0.26);
+      b.box('frame', sx, top + 0.63, z + e * (len - 0.13), 0.32, 0.06, 0.32);
+    }
   }
 }
 
@@ -1176,10 +1217,11 @@ function villagePaddies(b: Builder, rng: () => number): void {
   VILLAGE.paddies.forEach((p, i) => {
     b.push(p.x, 0, p.z, p.ry);
     for (const s of [-1, 1]) {
-      b.box('roof3', 0, 0.05, (s * p.d) / 2, p.w + 0.14, 0.1, 0.14);
-      b.box('roof3', (s * p.w) / 2, 0.05, 0, 0.14, 0.1, p.d);
+      // (V26-110) grassy bunds shared with the next field, the water light and clear
+      b.box('grass2', 0, 0.05, (s * p.d) / 2, p.w + 0.14, 0.1, 0.14);
+      b.box('grass2', (s * p.w) / 2, 0.05, 0, 0.14, 0.1, p.d);
     }
-    b.box('roof4', 0, 0.035, 0, p.w - 0.1, 0.02, p.d - 0.1);
+    b.box('water', 0, 0.035, 0, p.w - 0.1, 0.02, p.d - 0.1);
     // 0 just planted (short, sparse, the water showing), 1 – 2 lush green, 3 ripening gold; a grown field is a carpet of
     // leaves with tufts standing out of it (cheap: one box and a few cones per field)
     const stage = i % 9 === 4 ? 3 : i % 6 === 1 ? 0 : 1 + (i % 2);
@@ -1256,18 +1298,193 @@ function trails(b: Builder): void {
   }
 }
 
-/** The riverside village: trails, houses of five styles, paddies, plots, haystacks, bamboo (its trees are the town's). */
+/**
+ * V26-110: the raised stone pad under a house (in the house's frame): a kerb all round, a paved top, steps before the door
+ * and flower pots on its front corners.
+ */
+function housePad(b: Builder, h: VillageHouse, rng: () => number): void {
+  const P = VILLAGE_PAD;
+  const pw = h.w + 2 * P.side;
+  const pd = h.d + P.back + P.front;
+  const oz = (P.front - P.back) / 2;
+  b.box('kerb', 0, (P.h - 0.03) / 2, oz, pw, P.h - 0.03, pd);
+  b.box(tex('stone', 'paving'), 0, P.h - 0.02, oz, pw - 0.14, 0.04, pd - 0.14, 0, 0.5);
+  const fz = oz + pd / 2;
+  b.box('kerb', 0, P.h / 4, fz + 0.14, 1.1, P.h / 2, 0.28);
+  for (const s of [-1, 1]) {
+    const px = s * (pw / 2 - 0.25);
+    b.cyl('roof3', px, P.h, fz - 0.25, 0.15, 0.22, 8, 0.8);
+    b.sphere(
+      `flower${1 + ((h.roof + (s > 0 ? 1 : 0)) % 4)}`,
+      px,
+      P.h + 0.3,
+      fz - 0.25,
+      0.2,
+      0.15,
+      0.2,
+      7,
+    );
+    if (rng() < 0.5)
+      b.sphere('leaf', s * (pw / 2 - 0.3), P.h + 0.22, oz - pd / 2 + 0.3, 0.26, 0.24, 0.26, 7);
+  }
+}
+
+/** V26-110: a riverside hut on short posts, its deck behind it out over the water and a boat moored at the deck's end. */
+function riverHut(b: Builder, h: VillageHut, rng: () => number): void {
+  const { w, d } = h;
+  const fy = 0.32;
+  b.push(h.x, 0, h.z, h.ry);
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      b.box('trunk', sx * (w / 2 - 0.1), fy / 2, sz * (d / 2 - 0.1), 0.1, fy, 0.1);
+  b.box('timber', 0, fy, 0, w, 0.06, d);
+  const rd = d - 0.45;
+  const rz = -0.12;
+  b.box('wood', 0, fy + 0.5, rz, w - 0.2, 1.0, rd);
+  for (let u = -w / 2 + 0.25; u < w / 2 - 0.15; u += 0.26)
+    b.box('trunk', u, fy + 0.5, rz + rd / 2 + 0.01, 0.025, 1.0, 0.02);
+  b.box('door', 0, fy + 0.42, rz + rd / 2 + 0.03, 0.46, 0.8, 0.03);
+  b.push(0, 0, rz);
+  hipRoof(b, THATCH[Math.round(h.x) & 1] ?? 'wall3', w - 0.2, rd, fy + 1.0, 0.8, 0.32);
+  b.pop();
+  // the deck behind, out over the water
+  const z0 = -d / 2;
+  const z1 = -d / 2 - h.deck;
+  const dw = Math.min(w * 0.8, 1.3);
+  for (let u = z0 - 0.12; u > z1 + 0.05; u -= 0.24) b.box('wood', 0, 0.2, u, dw, 0.04, 0.2);
+  for (const u of [z0 - 0.25, z1 + 0.12])
+    for (const s of [-1, 1]) b.box('trunk', s * (dw / 2 - 0.05), -0.05, u, 0.1, 0.52, 0.1);
+  b.cyl('trunk', dw / 2 + 0.05, 0, z1 + 0.15, 0.05, 0.45, 6);
+  b.push(dw / 2 + 0.55, RIVER_WATER_Y, z1 + 0.35, (rng() - 0.5) * 0.2);
+  rowBoat(b, rng, 1.9);
+  b.pop();
+  // a fish trap and a basket by the door
+  b.sphere('wall3', w / 2 - 0.25, fy + 0.16, d / 2 - 0.2, 0.16, 0.16, 0.16, 7);
+  b.pop();
+}
+
+/** V26-110: a clump of round bushes (three or four of them), flowers dotted over it when `f` > 0. */
+function bush(b: Builder, d: VillageBush, rng: () => number): void {
+  const keys = ['hedge', 'leaf', 'leaf2', 'pine'] as const;
+  const n = d.r > 0.6 ? 4 : 3;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + rng();
+    const rr = d.r * 0.4;
+    const s = d.r * (0.7 + rng() * 0.15);
+    b.sphere(
+      keys[(k + Math.round(d.x)) & 3] ?? 'leaf',
+      d.x + Math.cos(a) * rr,
+      s * 0.85,
+      d.z + Math.sin(a) * rr,
+      s,
+      s * 0.95,
+      s,
+      7,
+    );
+  }
+  if (d.f > 0)
+    for (let k = 0; k < 6; k++) {
+      const a = rng() * Math.PI * 2;
+      const rr = d.r * (0.3 + rng() * 0.5);
+      b.sphere(
+        `flower${1 + ((d.f - 1) % 4)}`,
+        d.x + Math.cos(a) * rr,
+        d.r * (1.15 + rng() * 0.3),
+        d.z + Math.sin(a) * rr,
+        0.07,
+        0.06,
+        0.07,
+        5,
+      );
+    }
+}
+
+/** V26-110: an areca palm ("cây cau"): a slender ringed trunk, leaning a little, a crown of drooping fronds. */
+function palm(b: Builder, p: VillagePalm, rng: () => number): void {
+  const H = 3.1 * p.s;
+  const lean = rng() * Math.PI * 2;
+  const lx = Math.cos(lean) * 0.18;
+  const lz = Math.sin(lean) * 0.18;
+  // the trunk in three pieces, a little more off plumb each, a ring at each joint
+  for (let k = 0; k < 3; k++) {
+    const t0 = k / 3;
+    b.cyl(
+      'kerb',
+      p.x + lx * t0 * t0,
+      H * t0,
+      p.z + lz * t0 * t0,
+      0.08 - k * 0.012,
+      H / 3 + 0.02,
+      6,
+      0.9,
+    );
+    b.cyl('stone', p.x + lx * t0 * t0, H * t0, p.z + lz * t0 * t0, 0.09 - k * 0.012, 0.04, 6);
+  }
+  const tx = p.x + lx;
+  const tz = p.z + lz;
+  b.cyl('leaf2', tx, H - 0.05, tz, 0.07, 0.4, 6, 0.8);
+  const n = 8;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + rng() * 0.4;
+    const len = (1.05 + rng() * 0.3) * p.s;
+    b.push(tx, H + 0.3, tz, a);
+    const t1 = -0.35 + rng() * 0.2;
+    const t2 = 0.45 + rng() * 0.25;
+    const l1 = len * 0.55;
+    const l2 = len * 0.5;
+    boxX(
+      b,
+      k % 2 ? 'leaf' : 'hedge',
+      0,
+      -Math.sin(t1) * l1 * 0.5,
+      Math.cos(t1) * l1 * 0.5,
+      0.34,
+      0.03,
+      l1,
+      t1,
+    );
+    const ey = -Math.sin(t1) * l1;
+    const ez = Math.cos(t1) * l1;
+    boxX(
+      b,
+      k % 2 ? 'leaf' : 'hedge',
+      0,
+      ey - Math.sin(t2) * l2 * 0.5,
+      ez + Math.cos(t2) * l2 * 0.5,
+      0.26,
+      0.03,
+      l2,
+      t2,
+    );
+    b.pop();
+  }
+}
+
+/**
+ * The riverside village: sandy yards and trails, houses of five styles on stone pads, riverside huts, paddies, plots,
+ * haystacks, bamboo, bushes and areca palms (its round trees are the town's).
+ */
 function buildVillage(b: Builder, rng: () => number): void {
+  const earth = tex('court', 'paving');
+  for (const e of VILLAGE.clearings) {
+    b.push(e.x, 0.0025, e.z, e.ry);
+    b.disc(earth, 0, 0, 0, e.rx, 28, 0.5, e.rz);
+    b.pop();
+  }
   trails(b);
   VILLAGE.houses.forEach((h, i) => {
     b.push(h.x, 0, h.z, h.ry);
+    housePad(b, h, rng);
+    b.push(0, VILLAGE_PAD.h, 0);
     if (h.style === 'stilt') stiltHouse(b, h);
     else if (h.style === 'thatch') thatchCottage(b, h, rng);
     else if (h.style === 'tile') tileHouse(b, h, rng);
     else if (h.style === 'granary') granary(b, h);
     else cabin(b, h.w, h.d, ROOFS[h.roof % ROOFS.length] ?? 'roof3', rng, i % 3 !== 1);
     b.pop();
+    b.pop();
   });
+  for (const h of VILLAGE.huts) riverHut(b, h, rng);
   villagePaddies(b, rng);
   for (const p of VILLAGE.plots) {
     b.push(p.x, 0, p.z, p.ry);
@@ -1276,6 +1493,8 @@ function buildVillage(b: Builder, rng: () => number): void {
   }
   for (const d of VILLAGE.stacks) haystack(b, d);
   for (const d of VILLAGE.bamboo) bamboo(b, d, rng);
+  for (const d of VILLAGE.bushes) bush(b, d, rng);
+  for (const p of VILLAGE.palms) palm(b, p, rng);
 }
 
 /**
