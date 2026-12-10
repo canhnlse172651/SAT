@@ -48,6 +48,9 @@ import {
   VILLAGE,
   WEST_WOODS,
   inMountains,
+  inFarmLake,
+  FARM_LAKE,
+  LAKE_SHORE,
   onNorthLane,
   riverClearance,
   FARM_GATE,
@@ -58,6 +61,7 @@ import {
   TOPIC_BUILDING_IDS,
   type TopicBuildingId,
   FARM_BUNDS,
+  FARM_PADDIES,
   BUS_STOPS,
   onFarmPath,
   CAROUSEL,
@@ -1027,9 +1031,9 @@ describe('V26-70: the hospital landmark and the dairy farm of the east outskirts
     expect(isWalkable(grid, mid, 0)).toBe(true);
     for (const z of [-40, -20, -6, -2.4, 2.4, 6, 20, 40, 70])
       expect(isWalkable(grid, mid, z), `strip z=${z}`).toBe(false);
-    // the woods south of the zone are forest; V26-107: north of it only a fringe by the strip stays forest (the river
-    // valley with its village lies beyond it)
-    for (const z of [EAST_OUTSKIRTS.z1 + 3, MAP.z1 - 2])
+    // the woods south of the zone are forest (2026-12-10: beyond the lake's meadow); V26-107: north of it only a fringe
+    // by the strip stays forest (the river valley with its village lies beyond it)
+    for (const z of [LAKE_SHORE.z1 + 3, MAP.z1 - 2])
       expect(isWalkable(grid, (EAST_OUTSKIRTS.x0 + EAST_OUTSKIRTS.x1) / 2, z), `woods z=${z}`).toBe(
         false,
       );
@@ -1129,7 +1133,8 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     return { x: h.x + Math.round(Math.sin(a)) * reach, z: h.z + Math.round(Math.cos(a)) * reach };
   };
   const inMap = RIVER.filter((p) => inside(MAP, p.x, p.z));
-  const inPlain = inMap.filter((p) => !inMountains(p.x, p.z));
+  // (its mouth in the farm's lake is the lake's water)
+  const inPlain = inMap.filter((p) => !inMountains(p.x, p.z) && !inFarmLake(p.x, p.z));
   const decks = RIVER_BRIDGES.map((b): Rect => ({
     x0: b.x - b.half,
     x1: b.x + b.half,
@@ -1224,8 +1229,9 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     expect(inMountains(MAP.x0 + 1, MAP.z0 + 1)).toBe(true);
     for (let x = -55; x <= MAP.x1; x += 5)
       expect(inMountains(x, MAP.z0 + 0.1), `x=${x}`).toBe(false);
-    expect(inMountains(MAP.x0 + 0.1, NORTH_OUTSKIRTS.z1)).toBe(true);
-    for (let z = NORTH_OUTSKIRTS.z1 + 1; z <= MAP.z1; z += 2)
+    // (owner 2026-12-10: a third of the first range's area — it no longer reaches the north strip at the west edge)
+    expect(inMountains(MAP.x0 + 0.1, MAP.z0 + 15)).toBe(true);
+    for (let z = MAP.z0 + 20; z <= MAP.z1; z += 2)
       expect(inMountains(MAP.x0 + 0.1, z), `z=${z}`).toBe(false);
     for (let z = NORTH_BARRIER.z0; z <= NORTH_BARRIER.z1; z += 0.5)
       expect(inMountains(NORTH_BARRIER.x0, z)).toBe(false);
@@ -1235,8 +1241,20 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
         if (inMountains(x, z)) expect(isWalkable(grid, x, z), `${x},${z}`).toBe(false);
     const q = nearestWalkable(grid, MAP.x0 + 1, MAP.z0 + 1);
     expect(inside(MAP, q.x, q.z) && !inMountains(q.x, q.z)).toBe(true);
+    // a third of the area the first range covered in the map (its foot: the ellipse about (-110, -105), 50.5 × 46.2)
+    const cover = (on: (x: number, z: number) => boolean) => {
+      let a = 0;
+      for (let x = MAP.x0 + 0.1; x < 0; x += 0.2)
+        for (let z = MAP.z0 + 0.1; z < 0; z += 0.2) if (on(x, z)) a += 0.04;
+      return a;
+    };
+    const first = cover((x, z) => ((x + 110) / 50.5) ** 2 + ((z + 105) / 46.2) ** 2 < 1);
+    const ratio = cover(inMountains) / first;
+    expect(ratio).toBeGreaterThan(0.3);
+    expect(ratio).toBeLessThan(0.37);
     // the peaks: on the mountains or beyond the belt, all round the north-west corner (no ridge along the whole north)
-    expect(MOUNTAIN_PEAKS.length).toBeGreaterThanOrEqual(12);
+    // more detailed: more summits than the first range's 15
+    expect(MOUNTAIN_PEAKS.length).toBeGreaterThanOrEqual(24);
     for (const p of MOUNTAIN_PEAKS) {
       expect(
         inMountains(p.x, p.z) || p.x < MAP.x0 - FOREST_DEPTH || p.z < MAP.z0 - FOREST_DEPTH,
@@ -1252,14 +1270,14 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     const rank = (d0: number, d1: number) =>
       MOUNTAIN_PEAKS.filter((p) => beyond(p) >= d0 && beyond(p) < d1).map((p) => p.h);
     const near = rank(0, FOREST_DEPTH + 1);
-    const middle = rank(FOREST_DEPTH + 1, 35);
-    const far = rank(35, Infinity);
+    const middle = rank(FOREST_DEPTH + 1, 20);
+    const far = rank(20, Infinity);
     for (const r of [near, middle, far]) expect(r.length).toBeGreaterThanOrEqual(4);
     expect(Math.max(...near)).toBeLessThan(Math.min(...middle));
     expect(Math.max(...middle)).toBeLessThan(Math.min(...far));
   });
 
-  it('[019:AC-19.2] one river rises in a lake in the mountains, winds east through the north land, turns south into the valley north of the farm and flows on past the farm', () => {
+  it('[019:AC-19.2] one river rises in a lake in the mountains, winds east through the north land, turns south into the valley north of the farm, flows on past the farm and ends in the lake at the farm', () => {
     const first = RIVER[0];
     const last = RIVER.at(-1);
     // its source: in the mountains, at the map's north-west corner
@@ -1271,7 +1289,8 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
       expect(
         inMountains(p.x, p.z) ||
           inside(NORTH_OUTSKIRTS, p.x, p.z) ||
-          inside(RIVER_VALLEY, p.x, p.z),
+          inside(RIVER_VALLEY, p.x, p.z) ||
+          inside(LAKE_SHORE, p.x, p.z),
         `${p.x.toFixed(1)},${p.z.toFixed(1)}`,
       ).toBe(true);
     // west to east through the north land, from the mountains' foot to beyond x = 75
@@ -1289,7 +1308,9 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     expect(turns.length).toBeGreaterThanOrEqual(3);
     // then south through the valley north of the farm and on, east of the map's edge, all along the farm's side
     expect(inPlain.some((p) => inside(RIVER_VALLEY, p.x, p.z) && p.z > -45)).toBe(true);
-    expect(last && last.z > MAP.z1 && last.x > MAP.x1).toBe(true);
+    // (owner 2026-12-10) its mouth: the lake at the farm, south of the paddies
+    expect(last && inFarmLake(last.x, last.z)).toBe(true);
+    expect(RIVER.filter((p) => inFarmLake(p.x, p.z)).length).toBeGreaterThanOrEqual(3);
     const past = RIVER.filter((p) => p.x > MAP.x1 && p.x < MAP.x1 + FOREST_DEPTH);
     expect(Math.min(...past.map((p) => p.z))).toBeLessThanOrEqual(EAST_OUTSKIRTS.z0);
     expect(Math.max(...past.map((p) => p.z))).toBeGreaterThanOrEqual(EAST_OUTSKIRTS.z1);
@@ -1482,7 +1503,8 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     // the fringe by the east strip and the woods south of the farm stay forest; the valley is open
     expect(EAST_WOODS).toEqual([
       { x0: EAST_BARRIER.x1, x1: RIVER_VALLEY.x0, z0: NORTH_OUTSKIRTS.z1, z1: EAST_OUTSKIRTS.z0 },
-      { x0: EAST_BARRIER.x1, x1: MAP.x1, z0: EAST_OUTSKIRTS.z1, z1: MAP.z1 },
+      { x0: EAST_BARRIER.x1, x1: LAKE_SHORE.x0, z0: EAST_OUTSKIRTS.z1, z1: LAKE_SHORE.z1 },
+      { x0: EAST_BARRIER.x1, x1: MAP.x1, z0: LAKE_SHORE.z1, z1: MAP.z1 },
     ]);
     expect(RIVER_VALLEY).toEqual({
       x0: EAST_BARRIER.x1 + 3.5,
@@ -1503,6 +1525,45 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     expect(TEMPLE_DOOR).toEqual({ x: WEST_BARRIER.x0 - 5.1, z: 0 });
     expect(ITEM_PLANS.farm.door.x).toBeCloseTo(EAST_OUTSKIRTS.x0 + 19, 6);
     expect(ITEM_PLANS.farm.door.z).toBeCloseTo(-4.95, 6);
+  });
+
+  it('[019:AC-19.2] (owner 2026-12-10) the river ends in a large lake at the farm, south of its paddies, on a meadow reached from the farm', () => {
+    // a lake, not a pond: ≥ 20 m across, its meadow between the farm and the forest, clear of the paddies
+    expect(2 * FARM_LAKE.rx).toBeGreaterThanOrEqual(20);
+    expect(2 * FARM_LAKE.rz).toBeGreaterThanOrEqual(16);
+    expect(LAKE_SHORE.z0).toBe(EAST_OUTSKIRTS.z1);
+    expect(LAKE_SHORE.x1).toBe(MAP.x1);
+    const paddiesEnd = Math.max(...FARM_PADDIES.map((p) => p.z + p.d / 2));
+    for (let a = 0; a < Math.PI * 2; a += 0.05) {
+      // the shore all round: the lake inside its meadow with ≥ 3 m of grass on the west, south and north
+      // (its points reach at most 9.5 % beyond the ellipse)
+      const x = FARM_LAKE.x + Math.cos(a) * FARM_LAKE.rx * 1.1;
+      const z = FARM_LAKE.z + Math.sin(a) * FARM_LAKE.rz * 1.1;
+      expect(inFarmLake(x, z), `edge ${a.toFixed(2)}`).toBe(false);
+      const x2 = FARM_LAKE.x + Math.cos(a) * FARM_LAKE.rx * 0.85;
+      const z2 = FARM_LAKE.z + Math.sin(a) * FARM_LAKE.rz * 0.85;
+      expect(inFarmLake(x2, z2), `water ${a.toFixed(2)}`).toBe(true);
+      expect(isWalkable(grid, x2, z2), `water ${x2},${z2}`).toBe(false);
+    }
+    expect(FARM_LAKE.z - FARM_LAKE.rz * 1.15).toBeGreaterThan(paddiesEnd + 3);
+    expect(FARM_LAKE.x - FARM_LAKE.rx * 1.15).toBeGreaterThan(LAKE_SHORE.x0 + 3);
+    expect(FARM_LAKE.z + FARM_LAKE.rz * 1.15).toBeLessThan(LAKE_SHORE.z1 - 3);
+    // its shore is walkable and reached from the barn's door, on the north, west and south sides
+    for (const q of [
+      { x: FARM_LAKE.x, z: FARM_LAKE.z - FARM_LAKE.rz * 1.15 - 1.2 },
+      { x: FARM_LAKE.x - FARM_LAKE.rx * 1.15 - 1.2, z: FARM_LAKE.z },
+      { x: FARM_LAKE.x, z: FARM_LAKE.z + FARM_LAKE.rz * 1.15 + 1.2 },
+    ]) {
+      expect(isWalkable(grid, q.x, q.z), `${q.x},${q.z}`).toBe(true);
+      expect(findPath(grid, ITEM_PLANS.farm.door, q).points.at(-1)).toEqual(q);
+    }
+    // a tap on the water walks to the nearest point of the shore
+    const t = nearestWalkable(grid, FARM_LAKE.x, FARM_LAKE.z);
+    expect(inFarmLake(t.x, t.z)).toBe(false);
+    expect(inside(LAKE_SHORE, t.x, t.z)).toBe(true);
+    // the woods round the meadow stay forest
+    expect(isWalkable(grid, EAST_BARRIER.x1 + 1, (LAKE_SHORE.z0 + LAKE_SHORE.z1) / 2)).toBe(false);
+    expect(isWalkable(grid, FARM_LAKE.x, LAKE_SHORE.z1 + 2)).toBe(false);
   });
 });
 

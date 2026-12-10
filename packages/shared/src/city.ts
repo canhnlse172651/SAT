@@ -165,10 +165,40 @@ export const RIVER_VALLEY: Rect = {
   z0: NORTH_OUTSKIRTS.z1,
   z1: EAST_OUTSKIRTS.z0,
 };
-/** V26-70: the forest east of the strip, north (V26-107: only the fringe west of the valley) and south of the farm. */
+/**
+ * V26-107 (owner 2026-12-10: «cuối con sông sẽ là chảy vào một cái biển hồ vị trí ở nông trại»): the river ends in a large
+ * lake at the farm — on a meadow opened in the woods south of its paddies (`LAKE_SHORE`, a fringe of forest kept by the
+ * strip, like the valley's), the lake (`FARM_LAKE`) in its middle with grass all round; the river comes down the forest
+ * east of the farm and flows into it from the north-east. The water is not walkable (a tap walks to its shore).
+ */
+export const LAKE_SHORE: Rect = {
+  x0: EAST_BARRIER.x1 + 3.5,
+  x1: MAP.x1,
+  z0: EAST_OUTSKIRTS.z1,
+  z1: EAST_OUTSKIRTS.z1 + 34,
+};
+/** The lake: an ellipse about (x, z) with gentle bays and points (`farmLakeRadius`). */
+export const FARM_LAKE = { x: 80.2, z: 48, rx: 12.4, rz: 10.2 } as const;
+/** The distance from the lake's centre to its shore along the bearing `a` (radians, from +x towards +z). */
+export function farmLakeRadius(a: number): number {
+  const c = Math.cos(a) / FARM_LAKE.rx;
+  const s = Math.sin(a) / FARM_LAKE.rz;
+  return (1 + 0.06 * Math.sin(3 * a + 0.7) + 0.035 * Math.sin(5 * a + 2.1)) / Math.hypot(c, s);
+}
+/** True on the farm's lake. */
+export function inFarmLake(x: number, z: number): boolean {
+  const dx = x - FARM_LAKE.x;
+  const dz = z - FARM_LAKE.z;
+  return Math.hypot(dx, dz) < farmLakeRadius(Math.atan2(dz, dx));
+}
+/**
+ * V26-70: the forest east of the strip, north (V26-107: only the fringe west of the valley) and south of the farm
+ * (2026-12-10: only the fringe west of the lake's meadow and the woods beyond it).
+ */
 export const EAST_WOODS: readonly Rect[] = [
   { x0: EAST_BARRIER.x1, x1: RIVER_VALLEY.x0, z0: NORTH_OUTSKIRTS.z1, z1: EAST_OUTSKIRTS.z0 },
-  { x0: EAST_BARRIER.x1, x1: MAP.x1, z0: EAST_OUTSKIRTS.z1, z1: MAP.z1 },
+  { x0: EAST_BARRIER.x1, x1: LAKE_SHORE.x0, z0: EAST_OUTSKIRTS.z1, z1: LAKE_SHORE.z1 },
+  { x0: EAST_BARRIER.x1, x1: MAP.x1, z0: LAKE_SHORE.z1, z1: MAP.z1 },
 ];
 export const FOREST_DEPTH = 7.5;
 /** Half size of the square the walk grid covers (it contains `MAP`). */
@@ -434,8 +464,23 @@ export const FARM_PADDIES: readonly { x: number; z: number; w: number; d: number
  * an ellipse about a point beyond the map's north-west corner that lies in the map (never walkable); the range rises from
  * it and goes on beyond the forest belt round that corner. The web draws slopes, ridges, cliffs, snow, forest and haze
  * round the summits (`MOUNTAIN_PEAKS`).
+ *
+ * Owner 2026-12-10 («phần núi chi tiết hơn và diện tích nhỏ lại, chỉ 1/3 hiện tại»): the whole range is drawn at 1 / √3 of
+ * its first size about the map's north-west corner (`MOUNTAIN_SCALE` — a third of the area, in the map and beyond it), its
+ * summits 0.65 × as high (`MOUNTAIN_HEIGHT`), with more summits, spurs and finer ridges.
  */
-export const MOUNTAINS = { x: -110, z: -105, rx: 50.5, rz: 46.2 } as const;
+export const MOUNTAIN_SCALE = 1 / Math.sqrt(3);
+export const MOUNTAIN_HEIGHT = 0.65;
+/** A point of the first range (V26-107, 2026-12-09) moved to the smaller one: towards the map's north-west corner. */
+const shrink = (x: number, z: number) => ({
+  x: MAP.x0 + (x - MAP.x0) * MOUNTAIN_SCALE,
+  z: MAP.z0 + (z - MAP.z0) * MOUNTAIN_SCALE,
+});
+export const MOUNTAINS = {
+  ...shrink(-110, -105),
+  rx: 50.5 * MOUNTAIN_SCALE,
+  rz: 46.2 * MOUNTAIN_SCALE,
+} as const;
 /** True on the mountains (inside their foot). */
 export function inMountains(x: number, z: number): boolean {
   const u = (x - MOUNTAINS.x) / MOUNTAINS.rx;
@@ -449,25 +494,45 @@ export interface Peak {
   h: number;
   r: number;
 }
+/** The first range's summits (x, z, h, r) moved and scaled (height × `MOUNTAIN_HEIGHT`, their feet × 0.85: slopes as steep as before). */
+const firstPeak = (x: number, z: number, h: number, r: number): Peak => ({
+  ...shrink(x, z),
+  h: h * MOUNTAIN_HEIGHT,
+  r: r * 0.85,
+});
 export const MOUNTAIN_PEAKS: readonly Peak[] = [
   // in the map's corner and its belt (the near rank: wooded feet, rocky tops)
-  { x: -88, z: -88, h: 24, r: 13 },
-  { x: -76, z: -87, h: 16, r: 9 },
-  { x: -91, z: -72, h: 18, r: 10 },
-  { x: -66, z: -99, h: 13, r: 9 },
+  firstPeak(-88, -88, 24, 13),
+  firstPeak(-76, -87, 16, 9),
+  firstPeak(-91, -72, 18, 10),
+  firstPeak(-66, -99, 13, 9),
+  // their spurs and lesser tops (2026-12-10)
+  { x: -81.0, z: -92.2, h: 9.4, r: 6.8 },
+  { x: -88.0, z: -94.6, h: 12.7, r: 8.4 },
+  { x: -95.0, z: -94.5, h: 14.0, r: 9.0 },
+  { x: -94.6, z: -75.4, h: 7.8, r: 6.3 },
+  { x: -76.8, z: -98.6, h: 7.3, r: 6.6 },
   // just beyond the belt round the corner (the middle rank)
-  { x: -112, z: -98, h: 36, r: 20 },
-  { x: -100, z: -116, h: 32, r: 18 },
-  { x: -124, z: -80, h: 34, r: 18 },
-  { x: -114, z: -58, h: 28, r: 13 },
-  { x: -84, z: -112, h: 30, r: 16 },
-  { x: -58, z: -110, h: 26, r: 12 },
+  firstPeak(-112, -98, 36, 20),
+  firstPeak(-100, -116, 32, 18),
+  firstPeak(-124, -80, 34, 18),
+  firstPeak(-114, -58, 28, 13),
+  firstPeak(-84, -112, 30, 16),
+  firstPeak(-58, -110, 26, 12),
+  { x: -110.5, z: -77.5, h: 18.8, r: 10.4 },
+  { x: -82.0, z: -108.0, h: 17.6, r: 11.1 },
+  { x: -97.0, z: -108.4, h: 21.5, r: 12.4 },
+  { x: -115.0, z: -97.0, h: 22.4, r: 13.3 },
   // the far rank, the highest (snow), the hazier
-  { x: -140, z: -118, h: 62, r: 34 },
-  { x: -112, z: -140, h: 56, r: 30 },
-  { x: -152, z: -88, h: 50, r: 30 },
-  { x: -84, z: -138, h: 46, r: 26 },
-  { x: -170, z: -140, h: 70, r: 40 },
+  firstPeak(-140, -118, 62, 34),
+  firstPeak(-112, -140, 56, 30),
+  firstPeak(-152, -88, 50, 30),
+  firstPeak(-84, -138, 46, 26),
+  firstPeak(-170, -140, 70, 40),
+  { x: -133.0, z: -104.0, h: 37.7, r: 23.7 },
+  { x: -117.0, z: -128.0, h: 42.3, r: 26.0 },
+  { x: -145.0, z: -98.0, h: 35.1, r: 26.0 },
+  { x: -100.0, z: -131.0, h: 32.5, r: 22.6 },
 ];
 
 /** A point of the river's centre line with the half width of its water there. */
@@ -481,15 +546,20 @@ export interface RiverPoint {
  * The river's course (control points, source → mouth): from its lake on a shoulder of the mountains, over a cascade and
  * out of the mountains' foot, winding east through the north outskirts (a footbridge at each hamlet, the lane's bridge
  * between them — a bridge stands where the river runs east–west), turning south at the north-east into the valley north
- * of the farm (a meander round the village, a straight reach under its footbridge), out through the map's east edge and
- * on south through the forest east of the farm.
+ * of the farm (a meander round the village, a straight reach under its footbridge), out through the map's east edge,
+ * on south through the forest east of the farm and (owner 2026-12-10) west into the lake at the farm (`FARM_LAKE`).
  */
 const RIVER_COURSE: readonly RiverPoint[] = [
-  { x: -87.5, z: -83.2, h: 0.7 },
-  { x: -84.0, z: -81.4, h: 0.8 },
-  { x: -80.5, z: -79.6, h: 0.9 },
-  { x: -77.0, z: -78.3, h: 1.0 },
-  { x: -73.5, z: -77.2, h: 1.3 },
+  // (2026-12-10: from the smaller range — its source lake in the corner, the cascade, out of the foot at x ≈ -82.5)
+  { x: -91.1, z: -86.3, h: 0.6 },
+  { x: -89.3, z: -85.3, h: 0.65 },
+  { x: -87.5, z: -84.3, h: 0.75 },
+  { x: -85.8, z: -83.3, h: 0.85 },
+  { x: -84.0, z: -82.4, h: 1.2 },
+  { x: -82.0, z: -81.4, h: 1.7 },
+  { x: -79.5, z: -80.2, h: 1.7 },
+  { x: -76.6, z: -78.9, h: 1.7 },
+  { x: -73.4, z: -77.6, h: 1.7 },
   { x: -70.0, z: -76.2, h: 1.7 },
   { x: -65.0, z: -74.8, h: 1.7 },
   { x: -59.0, z: -74.0, h: 1.7 },
@@ -544,17 +614,13 @@ const RIVER_COURSE: readonly RiverPoint[] = [
   { x: 100.5, z: 5, h: 1.75 },
   { x: 99.7, z: 14, h: 1.75 },
   { x: 99.3, z: 23, h: 1.75 },
-  { x: 100.1, z: 32, h: 1.75 },
-  { x: 100.7, z: 42, h: 1.75 },
-  { x: 99.9, z: 52, h: 1.75 },
-  { x: 99.4, z: 62, h: 1.75 },
-  { x: 100.2, z: 72, h: 1.75 },
-  { x: 100.9, z: 82, h: 1.75 },
-  { x: 101.8, z: 92, h: 1.75 },
-  { x: 103.4, z: 104, h: 1.75 },
-  { x: 105.8, z: 117, h: 1.75 },
-  { x: 109.0, z: 132, h: 1.75 },
-  { x: 113.0, z: 150, h: 1.75 },
+  // (2026-12-10) past the paddies it bends west out of the forest into the lake at the farm
+  { x: 99.9, z: 31, h: 1.8 },
+  { x: 99.0, z: 37.0, h: 1.9 },
+  { x: 97.2, z: 41.2, h: 1.9 },
+  { x: 94.6, z: 44.6, h: 1.95 },
+  { x: 91.6, z: 46.8, h: 1.95 },
+  { x: 88.6, z: 47.8, h: 2.6 },
 ];
 
 /** The river's centre line, smoothed (Catmull-Rom, 4 steps per course segment): what is drawn and what the walk avoids. */
@@ -765,7 +831,10 @@ export const VILLAGE = {
   ] as readonly Box[],
 } as const;
 
-/** The mountains' foot in the map (strips) and the village's obstacles (V26-107); the river is the walk grid's (like the pond). */
+/**
+ * The mountains' foot in the map (strips), the farm's lake (strips) and the village's obstacles (V26-107); the river is the
+ * walk grid's (like the pond).
+ */
 function northBlockers(): Blocker[] {
   const out: Blocker[] = [];
   // the mountains' foot, as strips 0.4 deep from beyond the map's west edge to the ellipse
@@ -780,6 +849,17 @@ function northBlockers(): Blocker[] {
       z0: z,
       z1: z + 0.4,
     });
+  }
+  // (2026-12-10) the farm's lake, as strips 0.3 deep across its water (a little wider than drawn, like the river)
+  for (let z = FARM_LAKE.z - FARM_LAKE.rz * 1.2; z < FARM_LAKE.z + FARM_LAKE.rz * 1.2; z += 0.3) {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    for (let x = FARM_LAKE.x - FARM_LAKE.rx * 1.2; x <= FARM_LAKE.x + FARM_LAKE.rx * 1.2; x += 0.1)
+      if (inFarmLake(x, z) || inFarmLake(x, z + 0.3)) {
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+      }
+    if (x0 <= x1) out.push({ kind: 'rect', x0: x0 - 0.1, x1: x1 + 0.1, z0: z, z1: z + 0.3 });
   }
   // the houses with their doorsteps, the plots, the stacks, the bamboo, the wheel's frame and the jetty
   for (const h of VILLAGE.houses) {
@@ -1529,6 +1609,13 @@ function civicLayout(kind: CivicKind, r: Rect): CivicLayout {
         { x: X0 + 3.0, z: -28.2, kind: 'pine', s: 1.15 },
         { x: X0 + 35.6, z: -27.0, kind: 'pine', s: 1.2 },
         { x: X0 + 35.6, z: -2.6, kind: 'tree', s: 1.1 },
+        // (2026-12-10) round the lake's meadow, clear of its water and of the river's mouth
+        { x: FARM_LAKE.x - 14.2, z: FARM_LAKE.z - 11.6, kind: 'tree', s: 1.15 },
+        { x: FARM_LAKE.x - 15.6, z: FARM_LAKE.z - 1.0, kind: 'pine', s: 1.1 },
+        { x: FARM_LAKE.x - 13.4, z: FARM_LAKE.z + 10.6, kind: 'tree', s: 1.2 },
+        { x: FARM_LAKE.x - 5.0, z: FARM_LAKE.z + 13.8, kind: 'cherry', s: 1.0 },
+        { x: FARM_LAKE.x + 7.8, z: FARM_LAKE.z + 13.4, kind: 'tree', s: 1.1 },
+        { x: FARM_LAKE.x + 13.6, z: FARM_LAKE.z + 7.6, kind: 'pine', s: 1.15 },
       );
       out.beds.push({ x: X0 + 6.0, z: -3.7, r: 0.35 }, { x: X0 + 11.0, z: -3.7, r: 0.35 });
       out.furniture.push(
