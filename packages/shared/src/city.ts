@@ -863,7 +863,8 @@ export interface VillagePalm extends Disc {
  * V26-112 (owner 2026-12-10: «phần ruộng lúa nước 2 bên quy hoạch lại cho đẹp hơn và nằm trong phần đất trồng màu nâu như ở
  * cối xây gió»): the village's rice in neat plots of brown earth laid along the river on both banks, each a grid of
  * `cols` × `rows` fields (`RICE_FIELD`: `l` along the plot's local z, `w` across) sharing their bunds — the farm's
- * paddies by the windmill in small. The whole plot is the obstacle; its fields are `riceFields(plot)`.
+ * paddies by the windmill in small. The whole plot is the obstacle; its fields are `riceFields(plot)`. (V26-113, owner:
+ * «remove các ô ruộng này» — the two plots at the foot of the mountains and the small one by the farm are gone: 6 plots.)
  */
 export interface VillageRicePlot extends TurnedBox {
   cols: number;
@@ -892,11 +893,8 @@ export const VILLAGE_RICE: readonly VillageRicePlot[] = [
   { x: -34, z: -68.4, w: 8.2, d: 15.9, ry: 1.38, cols: 5, rows: 3 },
   { x: -11, z: -81, w: 8.2, d: 12.8, ry: 1.43, cols: 4, rows: 3 },
   { x: 22.4, z: -84.2, w: 5.6, d: 15.9, ry: 1.83, cols: 5, rows: 2 },
-  { x: 69, z: -36.2, w: 5.6, d: 9.7, ry: 0.72, cols: 3, rows: 2 },
-  { x: -74.6, z: -70.1, w: 8.2, d: 15.9, ry: 1.18, cols: 5, rows: 3 },
   { x: 79.2, z: -74.9, w: 8.2, d: 15.9, ry: 1.03, cols: 5, rows: 3 },
   { x: -14.6, z: -67.1, w: 5.6, d: 15.9, ry: 1.4, cols: 5, rows: 2 },
-  { x: -69.2, z: -83.3, w: 5.6, d: 15.9, ry: 1.18, cols: 5, rows: 2 },
   { x: 59.1, z: -66.4, w: 5.6, d: 9.7, ry: 1.22, cols: 3, rows: 2 },
 ];
 

@@ -1604,11 +1604,17 @@ describe('V26-107: the north outskirts — mountains, the river and the riversid
     expect(fields.filter((p) => riverClearance(p.x, p.z) < 8).length).toBeGreaterThanOrEqual(
       fields.length / 2,
     );
-    for (const b of RIVER_BRIDGES)
+    // (V26-113, owner 2026-12-10: «remove các ô ruộng này») no rice at the foot of the mountains (west of x = -60) nor in the
+    // valley by the farm: fields near the north outskirts' bridges only
+    for (const b of RIVER_BRIDGES.filter((v) => inside(NORTH_OUTSKIRTS, v.x, v.z)))
       expect(
         fields.some((p) => Math.hypot(p.x - b.x, p.z - b.z) < 20),
         `near ${b.x}`,
       ).toBe(true);
+    for (const p of VILLAGE.ricePlots) {
+      expect(p.x, `plot ${p.x},${p.z} by the mountains`).toBeGreaterThan(-60);
+      expect(inside(RIVER_VALLEY, p.x, p.z), `plot ${p.x},${p.z} in the valley`).toBe(false);
+    }
     // (V26-112, owner 2026-12-10: «quy hoạch lại cho đẹp hơn và nằm trong phần đất trồng màu nâu như ở cối xây gió») in neat
     // plots of brown earth like the farm's: each a grid of ≥ 2 × 2 fields of one size, turned with the plot, inside it; the
     // plots apart from each other, each an obstacle as a whole, clear of the water
