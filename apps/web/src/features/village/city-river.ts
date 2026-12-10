@@ -927,7 +927,7 @@ function buildFarmLake(b: Builder, rng: () => number): void {
     if ((a > BEACH[0] && a < BEACH[1]) || nearRiver(x, z, 1.2) || nearJetty(x, z)) continue;
     if (rng() < 0.4) continue;
     const s = 0.28 + rng() * 0.2;
-    b.sphere(k % 3 ? 'hedge' : 'leaf', x, s * 0.8, z, s, s * 0.85, s, 7);
+    b.sphere(k % 3 ? 'hedge' : 'leaf', x, s * 0.8, z, s, s * 0.85, s, 6);
     if (rng() < 0.5)
       b.sphere('leaf2', x + s * 0.6, s * 0.6, z + s * 0.3, s * 0.7, s * 0.6, s * 0.7, 6);
   }
@@ -1470,7 +1470,8 @@ function villagePaddies(b: Builder, rng: () => number): void {
           5,
           rng() * 3,
         );
-        if (stage === 3) b.sphere('flower2', x, 0.03 + hh * k * 0.85, z, 0.06, 0.08, 0.06, 5);
+        // (perf 2026-12-10: the ripe ear a small block, not a sphere — 12 triangles instead of 60)
+        if (stage === 3) b.box('flower2', x, 0.03 + hh * k * 0.85, z, 0.1, 0.14, 0.1);
       }
     b.pop();
   });
@@ -1614,22 +1615,23 @@ function bush(b: Builder, d: VillageBush, rng: () => number): void {
       s,
       s * 0.95,
       s,
-      7,
+      // (perf 2026-12-10: 6 segments, not 7 — the village has ≈ 250 bushes)
+      6,
     );
   }
   if (d.f > 0)
     for (let k = 0; k < 6; k++) {
       const a = rng() * Math.PI * 2;
       const rr = d.r * (0.3 + rng() * 0.5);
-      b.sphere(
+      // (perf 2026-12-10: each flower a small block — 12 triangles instead of a 60-triangle sphere)
+      b.box(
         `flower${1 + ((d.f - 1) % 4)}`,
         d.x + Math.cos(a) * rr,
         d.r * (1.15 + rng() * 0.3),
         d.z + Math.sin(a) * rr,
-        0.07,
-        0.06,
-        0.07,
-        5,
+        0.13,
+        0.11,
+        0.13,
       );
     }
 }

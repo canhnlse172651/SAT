@@ -1,0 +1,492 @@
+{
+ "profile": "low",
+ "stamp": "2026-12-10-1633",
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "options": {
+  "screens": [
+   "S26"
+  ],
+  "suite": [
+   "load",
+   "steady",
+   "back"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "readyMs": 9647,
+   "fcpMs": 5260,
+   "fpsMean": 50.7,
+   "fpsP5": 29.9,
+   "jank100": 5,
+   "draws": 118,
+   "tris": 522288,
+   "longTaskMax": 866,
+   "heapEndMB": 14.8,
+   "backMs": 431
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "readyMs",
+   "value": 9647,
+   "bound": {
+    "max": 5000
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "fpsMean",
+   "value": 50.7,
+   "bound": {
+    "min": 30
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S26",
+   "metric": "fpsP5",
+   "value": 29.9,
+   "bound": {
+    "min": 25
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S26",
+   "metric": "jank100",
+   "value": 5,
+   "bound": {
+    "max": 1
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "longTaskMax",
+   "value": 866,
+   "bound": {
+    "max": 300
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "backMs",
+   "value": 431,
+   "bound": {
+    "max": 1000
+   },
+   "status": "PASS"
+  }
+ ],
+ "suites": {
+  "back": {
+   "rows": [
+    {
+     "backToS26ReadyMs": 431,
+     "longTasksMs": [
+      207,
+      56,
+      51
+     ]
+    },
+    {
+     "backToS26ReadyMs": 411,
+     "longTasksMs": [
+      212,
+      55,
+      94,
+      50
+     ]
+    }
+   ]
+  }
+ },
+ "raw": {
+  "S26": {
+   "screen": "S26",
+   "url": "/giai-tri",
+   "log": [
+    [
+     "tapWalk",
+     0.7,
+     0.35,
+     {
+      "started": true,
+      "ms": 4442
+     }
+    ],
+    [
+     "tapWalk",
+     0.3,
+     0.7,
+     {
+      "started": true,
+      "ms": 5746
+     }
+    ],
+    [
+     "pan"
+    ],
+    [
+     "zoom"
+    ],
+    [
+     "guide",
+     "Công viên",
+     "Hồ và cầu gỗ",
+     {
+      "started": true,
+      "ms": 2294
+     }
+    ],
+    [
+     "guide",
+     "Cửa hàng",
+     null,
+     {
+      "started": true,
+      "ms": 4385
+     }
+    ],
+    [
+     "missions"
+    ],
+    [
+     "chat"
+    ]
+   ],
+   "errors": [
+    "warning: Service Worker registration blocked by Playwright",
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawArrays: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: [.WebGL-0x17ec0040a600] GL_INVALID_OPERATION: glDrawElements: Mismatch between texture format and sampler type (signed/unsigned/float/shadow).",
+    "warning: WebGL: too many errors, no more errors will be reported to the console for this context."
+   ],
+   "readyMark": {
+    "t": 9579
+   },
+   "readyMs": 9647,
+   "load": {
+    "marks": {
+     "screen": 5079,
+     "glcanvas": 7001,
+     "village": 9579
+    },
+    "fcp": 5260,
+    "kb": {
+     "js": 538.2,
+     "css": 35.5,
+     "font": 182.2,
+     "img": 0,
+     "api": 11.9,
+     "other": 3.5
+    },
+    "requests": 89,
+    "cached": 0,
+    "longTasksLoad": 27,
+    "longTaskMaxLoad": 866
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 13.8,
+    "nodes": 383,
+    "listeners": 388,
+    "docs": 1
+   },
+   "interactMs": 32195,
+   "steady": {
+    "seconds": 32.2,
+    "frames": 1632,
+    "fpsMean": 50.7,
+    "fpsP5": 29.9,
+    "p95ms": 33.4,
+    "jank100": 5,
+    "p50ms": 16.7,
+    "p99ms": 66.6,
+    "maxMs": 300,
+    "jank50": 21,
+    "longTasks": 22,
+    "longTaskMs": 1814,
+    "longTaskMax": 262,
+    "mutPerSec": 88.7,
+    "drawCallsMedian": 118,
+    "drawFramesShare": 0.79,
+    "trianglesMedian": 522288,
+    "canvases": [
+     {
+      "w": 720,
+      "h": 1280
+     }
+    ],
+    "webglContextsCreated": 3,
+    "contextsLost": 1,
+    "dpr": 2
+   },
+   "sseEventsPerSec": 0.99,
+   "heapEnd": {
+    "usedMB": 14.8,
+    "nodes": 407,
+    "listeners": 401,
+    "docs": 1
+   }
+  }
+ }
+}

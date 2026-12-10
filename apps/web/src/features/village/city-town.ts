@@ -22,7 +22,7 @@ import {
 } from 'three';
 import {
   AIRSIDE,
-  ALL_FURNITURE,
+  allFurniture,
   APRON,
   BARRIER,
   BRIDGE_ANGLE,
@@ -176,7 +176,7 @@ export function* buildTownSteps(b: Builder): Generator<void, TownInfo> {
   yield;
   for (const t of TOWN_DECOR.trees) drawTree(b, t, rng);
   yield;
-  for (const f of ALL_FURNITURE) {
+  for (const f of allFurniture()) {
     const y = f.y ?? 0.07;
     if (f.kind === 'lamp') lamp(b, f.x, f.z, y);
     else if (f.kind === 'bench') bench(b, f.x, f.z, f.ry, y);

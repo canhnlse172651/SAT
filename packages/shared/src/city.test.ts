@@ -8,11 +8,11 @@ import {
   CITY_RULES,
   CITY_TEXT,
   AIRSIDE,
-  ALL_FURNITURE,
+  allFurniture,
   CORE,
   APRON,
   BARRIER,
-  BLOCKERS,
+  cityBlockers,
   CAR_PARK,
   CROSSING,
   OUT_ROAD_X,
@@ -123,7 +123,12 @@ import {
   type Rect,
 } from './index.js';
 
-/** The first (cold) build of the process, as the web map and the API pay it (perf plan P1-4). */
+/**
+ * The first (cold) build of the process, as the web map and the API pay it (perf plan P1-4). Perf 2026-12-10: the town's
+ * plans (decoration, obstacles) are built on first use now (`city-lazy.test.ts`), no longer while the module loads; they
+ * are built first here so this measures the grid alone, as before.
+ */
+cityBlockers();
 const coldStart = performance.now();
 const grid = buildWalkGrid();
 const coldMs = performance.now() - coldStart;
@@ -633,11 +638,11 @@ describe('019 map up to the forest edge, walk anywhere on the ground (V26-48)', 
         (f.az + f.bz) / 2,
         'fence',
       ]),
-      ...ALL_FURNITURE.map((f): [number, number, string] => [f.x, f.z, f.kind]),
+      ...allFurniture().map((f): [number, number, string] => [f.x, f.z, f.kind]),
     ];
     for (const [x, z, what] of blocked)
       expect(isWalkable(grid, x, z), `${what} ${x},${z}`).toBe(false);
-    expect(BLOCKERS.length).toBeGreaterThan(houses.length + TOWN_DECOR.trees.length);
+    expect(cityBlockers().length).toBeGreaterThan(houses.length + TOWN_DECOR.trees.length);
   });
 
   it('[019:AC-12.4] the park is entered through its entrances, the hedge between them is not walkable', () => {
@@ -1975,8 +1980,8 @@ describe('V26-81: the landmarks face the viewer (V26-76 withdrawn); V26-87: Nhà
 
 describe('V26-76: streets of the centre — road signs, the covered walk round the park (V26-77: no street trees)', () => {
   it('[019:§7] signs and traffic lights stand at the centre crossings, a pergola runs round the park; all are obstacles and every door is still reached', () => {
-    const signs = ALL_FURNITURE.filter((f) => f.kind === 'sign');
-    const lights = ALL_FURNITURE.filter((f) => f.kind === 'signal');
+    const signs = allFurniture().filter((f) => f.kind === 'sign');
+    const lights = allFurniture().filter((f) => f.kind === 'signal');
     expect(signs.length).toBeGreaterThanOrEqual(6);
     // V26-79: one traffic light per crossroads of the centre (four arms), never on the park
     expect(lights.length).toBeGreaterThanOrEqual(4);
@@ -2264,7 +2269,7 @@ function referenceWalkGrid(): { n: number; ok: Uint8Array } {
       1,
     );
   }
-  for (const b of BLOCKERS) {
+  for (const b of cityBlockers()) {
     const [x0, x1, z0, z1] =
       b.kind === 'disc'
         ? [b.x - b.r, b.x + b.r, b.z - b.r, b.z + b.r]

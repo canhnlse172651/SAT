@@ -1321,13 +1321,19 @@ function northBlockers(): Blocker[] {
     });
   }
   // (2026-12-10) the farm's lake, as strips 0.3 deep across its water (a little wider than drawn, like the river)
+  // (perf 2026-12-10: from points 4 cm apart along its shore — the lake is star-shaped about its centre, so the water of a
+  // strip spans the shore points in it — instead of testing every 10 cm of the strip)
+  const SHORE_N = 4096;
+  const shore = Array.from({ length: SHORE_N }, (_, k) =>
+    farmLakeShore((k / SHORE_N) * Math.PI * 2, 0),
+  );
   for (let z = FARM_LAKE.z - FARM_LAKE.rz * 1.4; z < FARM_LAKE.z + FARM_LAKE.rz * 1.4; z += 0.3) {
     let x0 = Infinity;
     let x1 = -Infinity;
-    for (let x = FARM_LAKE.x - FARM_LAKE.rx * 1.4; x <= FARM_LAKE.x + FARM_LAKE.rx * 1.4; x += 0.1)
-      if (inFarmLake(x, z) || inFarmLake(x, z + 0.3)) {
-        x0 = Math.min(x0, x);
-        x1 = Math.max(x1, x);
+    for (const p of shore)
+      if (p.z >= z && p.z <= z + 0.3) {
+        x0 = Math.min(x0, p.x);
+        x1 = Math.max(x1, p.x);
       }
     if (x0 <= x1) out.push({ kind: 'rect', x0: x0 - 0.1, x1: x1 + 0.1, z0: z, z1: z + 0.3 });
   }
@@ -2534,7 +2540,59 @@ export function onPavedPath(x: number, z: number): boolean {
   return onStreet(x, z) || onParkPath(x, z) || onLotPaving(x, z);
 }
 
-export const TOWN_DECOR: TownDecor = (() => {
+/**
+ * Perf 2026-12-10 (019 NFR-1): the plans below — the town's decoration, its furniture, the walk surface's obstacles — are
+ * built on first read (the town worker, the API's city hub, tests), never while `@sat/shared` loads on the page.
+ */
+const built = { decor: false, furniture: false, blockers: false };
+/** Which of the lazily built city plans exist yet (019 NFR-1). */
+export function cityPlansBuilt(): { decor: boolean; furniture: boolean; blockers: boolean } {
+  return { ...built };
+}
+
+let decorPlan: TownDecor | null = null;
+const decor = (): TownDecor => {
+  if (!decorPlan) {
+    decorPlan = makeTownDecor();
+    built.decor = true;
+  }
+  return decorPlan;
+};
+/** The town's decoration plan (built on first read of any field). */
+export const TOWN_DECOR: TownDecor = {
+  get houses() {
+    return decor().houses;
+  },
+  get gardens() {
+    return decor().gardens;
+  },
+  get trees() {
+    return decor().trees;
+  },
+  get beds() {
+    return decor().beds;
+  },
+  get hedges() {
+    return decor().hedges;
+  },
+  get pillars() {
+    return decor().pillars;
+  },
+  get furniture() {
+    return decor().furniture;
+  },
+  get fences() {
+    return decor().fences;
+  },
+  get gatePillars() {
+    return decor().gatePillars;
+  },
+  get posts() {
+    return decor().posts;
+  },
+};
+
+function makeTownDecor(): TownDecor {
   const out: TownDecor = {
     houses: [],
     gardens: [],
@@ -2917,10 +2975,17 @@ export const TOWN_DECOR: TownDecor = (() => {
     westPlaced += 1;
   }
   return out;
-})();
+}
 
+let furniturePlan: readonly Furniture[] | null = null;
 /** The decoration of the plaza and the streets plus the town's: everything a lamp / bench / planter. */
-export const ALL_FURNITURE: readonly Furniture[] = [...FURNITURE, ...TOWN_DECOR.furniture];
+export function allFurniture(): readonly Furniture[] {
+  if (!furniturePlan) {
+    furniturePlan = [...FURNITURE, ...TOWN_DECOR.furniture];
+    built.furniture = true;
+  }
+  return furniturePlan;
+}
 
 /* ---------- what a walk keeps clear of (019 AC-12.4, §7 "Mặt đi được") ---------- */
 
@@ -2946,7 +3011,16 @@ const rectOf = (x: number, z: number, w: number, d: number): Blocker => ({
  * a villa's portico), the fountain, the gazebo, the carousel, trees, flower beds, hedges, the lot's fence and gate
  * pillars, the park's pillars, lamps, benches and planters. The pond is handled with its bridge (`buildWalkGrid`).
  */
-export const BLOCKERS: readonly Blocker[] = [
+let blockerPlan: readonly Blocker[] | null = null;
+/** Every obstacle of the walk surface (built on first use). */
+export function cityBlockers(): readonly Blocker[] {
+  if (!blockerPlan) {
+    blockerPlan = makeBlockers();
+    built.blockers = true;
+  }
+  return blockerPlan;
+}
+const makeBlockers = (): readonly Blocker[] => [
   { kind: 'disc', x: PLAZA.x, z: PLAZA.z, r: FOUNTAIN_R + 0.15 },
   { kind: 'disc', x: CAROUSEL.x, z: CAROUSEL.z, r: CAROUSEL.r + 0.1 },
   { kind: 'disc', x: GAZEBO.x, z: GAZEBO.z, r: GAZEBO.r + 0.1 },
@@ -3073,7 +3147,7 @@ export const BLOCKERS: readonly Blocker[] = [
   ...TOWN_DECOR.fences.map((f): Blocker => ({ kind: 'seg', ...f, half: 0.06 })),
   ...TOWN_DECOR.posts.map((p): Blocker => ({ kind: 'disc', ...p })),
   // V26-76: the posts of the covered walk round the park
-  ...ALL_FURNITURE.map((f): Blocker => ({
+  ...allFurniture().map((f): Blocker => ({
     kind: 'disc',
     x: f.x,
     z: f.z,
@@ -3122,7 +3196,7 @@ export function onWalkSurface(x: number, z: number): boolean {
     segDistance(x, z, BRIDGE_DECK) > BRIDGE_DECK_HALF
   )
     return false;
-  return !BLOCKERS.some((b) => covers(b, x, z));
+  return !cityBlockers().some((b) => covers(b, x, z));
 }
 
 export interface WalkGrid {
@@ -3282,7 +3356,7 @@ function rasterWalkGrid(): WalkGrid {
     fillRect(x0, x1, z0, z1, x0, x1, z0, z1, 1);
   }
   // every blocker, grown by the chibi's radius
-  for (const b of BLOCKERS) {
+  for (const b of cityBlockers()) {
     if (b.kind === 'disc')
       fillDisc(b.x - b.r - R, b.x + b.r + R, b.z - b.r - R, b.z + b.r + R, b.x, b.z, b.r + R, 0);
     else if (b.kind === 'rect')
