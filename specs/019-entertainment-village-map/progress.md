@@ -664,3 +664,11 @@
 - **Evidence:** `tokens.test.ts` earth + lake tests and the shared lake-rocks checks written first and seen failing; lint ✓, typecheck ✓, `run test` 116 / 116 files, 2188 / 2188 tests. Previews: `testing/runs/2026-12-10-v107-preview/v111-*.png` (overview, lake, lake-close, village-trails).
 - **Assumption:** "đường ven sông" extended to the village lane and the farm paths (same paving look); the river keeps its colour except its last ≈ 9 m.
 - **Not done:** saved-script replay (TC-127, TC-129 cite AC-19.2 / AC-19.4, whose wording changed). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
+
+## Handoff 2026-12-10 — V26-112 (no lake rocks, no riverside trails, rice in brown plots)
+
+- **Owner:** «remove các tản đá ở hồ , và xóa luôn các con đường ven sông màu nâu , phần ruộng lúa nước 2 bên quy hoạch lại cho đẹp hơn và nằm trong phần đất trồng màu nâu như ở cối xây gió» + two screenshots framed in red (lake shore rocks; a riverside trail).
+- **Code:** `city.ts` — `FARM_LAKE_ROCKS` and their blockers removed; `VillageRicePlot`, `RICE_FIELD`, `riceFields`, `VILLAGE_RICE` (9 plots from the seeded script `rice3.mjs`), `VILLAGE.ricePlots` + `paddies` derived; `VILLAGE.trails` = the lane's north path only; bridge-head yards dropped (16 yards = houses); bushes under plots dropped (250); blockers + scattered north trees use the plots. `city-river.ts` — rocks and their foam / bush exclusions gone; rice plots drawn like the farm's paddies (earth floor `roof3`, earth rims, `roof4` water, rice).
+- **Evidence:** shared tests updated (no rocks: the south-east shore walkable; plots = grids of equal fields inside, whole plot an obstacle, apart, clear of the water; yards = houses, trails = the lane path); `city.test.ts` 68 / 68; lint ✓, typecheck ✓; full `run test` 115 / 116 files, 2187 / 2188 — the failure is the NFR-2 walk-grid timing (≤ 40 ms) under load, passing alone (68 / 68). Previews: `testing/runs/2026-12-10-v107-preview/v112-*.png` (overview, village, rice-close, lake).
+- **Assumption:** the house yards, the bank rim and the village lane stay brown; the village's bank boulders (V26-110) stay.
+- **Not done:** saved-script replay (TC-127, TC-129). Spec 019 stays `clarified` — re-approval pending; then `/test-module 019 TC-126 … TC-131`.
