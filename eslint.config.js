@@ -16,6 +16,8 @@ export default defineConfig([
     'combine-module-test',
     'playwright-report',
     'test-results',
+    // local runtime data (gitignored): dev database, uploads, snapshots
+    'var',
   ]),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],
