@@ -8,12 +8,17 @@ import { StudentShell } from '../layouts/StudentShell';
 import { TeacherShell } from '../layouts/TeacherShell';
 import { homePath, NOT_FOUND_PATH } from '../lib/home-path';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { ReleaseRedirect } from './ReleaseRedirect';
 import { RootLayout, RouteError } from './RootLayout';
 import { SCREEN_PAGES } from './screen-pages';
-import { SCREENS, type Screen, type ScreenArea } from './screens';
+import { isReleased, RELEASE_FALLBACK, SCREENS, type Screen, type ScreenArea } from './screens';
 
 /** Each module replaces its screen's loader with the real page; until then a placeholder shows. */
 function screenRoute(screen: Screen): RouteObject {
+  const fallback = SCREENS.find((s) => s.id === RELEASE_FALLBACK[screen.id]);
+  if (!isReleased(screen.id) && fallback) {
+    return { path: screen.path, element: <ReleaseRedirect to={fallback} /> };
+  }
   const page = SCREEN_PAGES[screen.id];
   return {
     path: screen.path,

@@ -184,7 +184,7 @@ describe('017 game result outbox', () => {
 });
 
 describe('019 tab "Giải trí"', () => {
-  it('[019:AC-1.1] lists "Giải trí" right after "Tự học", linking to S26', async () => {
+  it('[019:AC-1.1] lists "Giải trí" after "Bài thi" ("Tự học" is not in release 2026-12, D-REL-1), linking to S26', async () => {
     renderRoutes(
       [{ element: <StudentShell />, children: [{ path: '*', element: <p>Trang</p> }] }],
       {
@@ -197,7 +197,6 @@ describe('019 tab "Giải trí"', () => {
     expect(links.map((l) => l.textContent)).toEqual([
       'Lớp của tôi',
       'Bài thi',
-      'Tự học',
       'Giải trí',
       'Xếp hạng',
       'Tài khoản',

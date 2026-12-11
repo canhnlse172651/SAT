@@ -88,3 +88,55 @@ export const SCREENS: readonly Screen[] = [
   // 024: the temple in the outskirts, opened from S26; a static path, ranked before S27's /giai-tri/:game
   s('S32', 'Chùa', '/giai-tri/chua', 'selfStudy'),
 ];
+
+/**
+ * Release 2026-12 (owner decision D-REL-1, docs/steering/decisions.md): the screens of the modules not in this release —
+ * 009 (T01, T15), 010 (T20), 012 – 016 (S13 – S20, T23 – T27). Their addresses open the released screen named in
+ * RELEASE_FALLBACK (path parameters kept), and no menu or link leads to them. Delete an id when its module ships.
+ */
+export const UNRELEASED_SCREENS: ReadonlySet<string> = new Set([
+  'T01',
+  'T15',
+  'T20',
+  'T23',
+  'T24',
+  'T25',
+  'T26',
+  'T27',
+  'S13',
+  'S14',
+  'S15',
+  'S16',
+  'S17',
+  'S18',
+  'S19',
+  'S20',
+]);
+
+/** Where an unreleased screen's address leads instead (D-REL-1). */
+export const RELEASE_FALLBACK: Readonly<Record<string, string>> = {
+  T01: 'T02',
+  T15: 'T11',
+  T20: 'T18',
+  T23: 'T28',
+  T24: 'T28',
+  T25: 'T28',
+  T26: 'T28',
+  T27: 'T28',
+  S13: 'S01',
+  S14: 'S01',
+  S15: 'S01',
+  S16: 'S01',
+  S17: 'S01',
+  S18: 'S01',
+  S19: 'S01',
+  S20: 'S01',
+};
+
+export const isReleased = (id: string): boolean => !UNRELEASED_SCREENS.has(id);
+
+/** The path of a screen, or of its release fallback while it is unreleased (menus and links use this). */
+export function releasedPath(id: string): string {
+  const shown = isReleased(id) ? id : (RELEASE_FALLBACK[id] ?? id);
+  return SCREENS.find((s) => s.id === shown)?.path ?? '/';
+}

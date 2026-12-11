@@ -1,6 +1,7 @@
 import { RANKING_MESSAGES as M, foldSearch, formatScore } from '@sat/shared';
 import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { isReleased } from '../../app/screens';
 import { Avatar, Button, Dialog, ErrorState, Icon, IconButton, Skeleton } from '../../components';
 import { RankBadge } from './rank-bits';
 import { achievedText, updatedText } from './rank-format';
@@ -175,9 +176,12 @@ export function RankingTab({ classId }: { classId: string }) {
                             onRetry={() => void loadDetail(classId, r.student.id)}
                           />
                         )}
-                        <Link className="link" to={studentPath(r.student.id)}>
-                          Xem hồ sơ học tập ›
-                        </Link>
+                        {/* T15 is not in release 2026-12 (D-REL-1) */}
+                        {isReleased('T15') && (
+                          <Link className="link" to={studentPath(r.student.id)}>
+                            Xem hồ sơ học tập ›
+                          </Link>
+                        )}
                       </td>
                     </tr>
                   )}

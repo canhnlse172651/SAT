@@ -8,6 +8,7 @@ import {
 } from '@sat/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
+import { isReleased } from '../../app/screens';
 import { Button, ErrorState, Icon, Skeleton, StatusChip } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
 import { NotFoundPage } from '../../pages/NotFoundPage';
@@ -22,6 +23,9 @@ import { curriculaPath, curriculumPath, editorPath } from './paths';
 import { hasDrafts, sectionSummary } from './lesson-utils';
 import { lessonRefOf, useLessonActions } from './use-lesson-actions';
 import './curriculum.css';
+
+/** 010 (T20) is not in release 2026-12 (D-REL-1): T18 then shows only the panel Thủ công. */
+const aiReleased = isReleased('T20');
 
 /** T18 "Soạn bài": header + panel Thủ công (summary, "Soạn thủ công") + panel "Tạo bằng AI" (REQ-7, REQ-11). */
 export function LessonPage() {
@@ -142,7 +146,7 @@ export function LessonPage() {
         </Notice>
       )}
 
-      <div className="cur-editor-grid">
+      <div className={aiReleased ? 'cur-editor-grid' : 'cur-editor-grid cur-editor-grid--single'}>
         <section className="cur-panel" aria-labelledby="t18-manual">
           <div className="cur-panel__head">
             <Icon name="edit" size={18} />
@@ -188,7 +192,7 @@ export function LessonPage() {
             </Button>
           </div>
         </section>
-        <AiPanelFrame ref={aiPanel} lesson={lesson} />
+        {aiReleased && <AiPanelFrame ref={aiPanel} lesson={lesson} />}
       </div>
       {actions.dialogs}
     </section>

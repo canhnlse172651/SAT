@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, matchPath, Outlet, useLocation } from 'react-router';
+import { isReleased, releasedPath } from '../app/screens';
 import { Avatar, Icon, IconButton, type IconName } from '../components';
 import { InstallButton } from '../features/pwa/InstallButton';
 import { ShellBackButton } from '../features/pwa/ShellBackButton';
@@ -6,15 +7,33 @@ import { useSessionStore } from '../features/session/session-store';
 import { useCurrentScreen } from './current-screen';
 import './layouts.css';
 
-const TEACHER_NAV: { label: string; to: string; end: boolean; icon: IconName }[] = [
-  { label: 'Dashboard', to: '/gv', end: true, icon: 'dash' },
-  { label: 'Lớp học', to: '/gv/lop-hoc', end: false, icon: 'users' },
-  { label: 'Giáo trình', to: '/gv/giao-trinh', end: false, icon: 'book' },
-  { label: 'Bài thi', to: '/gv/bai-thi', end: false, icon: 'grade' },
-  { label: 'Học viên', to: '/gv/hoc-vien', end: false, icon: 'user' },
-  { label: 'Kho tự học', to: '/gv/kho-tu-hoc', end: false, icon: 'layers' },
-  { label: 'Tài khoản', to: '/gv/tai-khoan', end: false, icon: 'acct' },
+/**
+ * `section`: the addresses the item stands for (it is the current page anywhere below them); `screen`: the screen it
+ * opens — through releasedPath, so "Kho tự học" opens T28 while T23 is not released, and an item whose section is
+ * wholly unreleased ("Dashboard", D-REL-1) is not shown.
+ */
+interface NavItem {
+  label: string;
+  screen: string;
+  section: string;
+  end: boolean;
+  icon: IconName;
+}
+
+const ALL_NAV: NavItem[] = [
+  { label: 'Dashboard', screen: 'T01', section: '/gv', end: true, icon: 'dash' },
+  { label: 'Lớp học', screen: 'T02', section: '/gv/lop-hoc', end: false, icon: 'users' },
+  { label: 'Giáo trình', screen: 'T05', section: '/gv/giao-trinh', end: false, icon: 'book' },
+  { label: 'Bài thi', screen: 'T10', section: '/gv/bai-thi', end: false, icon: 'grade' },
+  { label: 'Học viên', screen: 'T11', section: '/gv/hoc-vien', end: false, icon: 'user' },
+  { label: 'Kho tự học', screen: 'T23', section: '/gv/kho-tu-hoc', end: false, icon: 'layers' },
+  { label: 'Tài khoản', screen: 'T17', section: '/gv/tai-khoan', end: false, icon: 'acct' },
 ];
+const TEACHER_NAV = ALL_NAV.filter(
+  (item) =>
+    isReleased(item.screen) ||
+    !!matchPath({ path: item.section, end: item.end }, releasedPath(item.screen)),
+);
 
 /** Not specified by any module yet: shown as in the prototype but disabled (no behaviour without an AC). */
 const SOON = 'Sắp có';
@@ -25,7 +44,9 @@ export function TeacherShell() {
   const user = useSessionStore((s) => s.user);
   const screen = useCurrentScreen();
   // Prototype crumbs: a top-level screen is named like its sidebar item ("Học viên", not "Danh sách học viên").
-  const crumb = TEACHER_NAV.find((item) => item.to === screen?.path)?.label ?? screen?.name ?? '';
+  const crumb =
+    TEACHER_NAV.find((item) => item.section === screen?.path)?.label ?? screen?.name ?? '';
+  const { pathname } = useLocation();
   const name = user?.displayName ?? '';
   return (
     <div className="gv-shell">
@@ -41,10 +62,16 @@ export function TeacherShell() {
         </div>
         <nav aria-label="Điều hướng chính" className="gv-nav">
           {TEACHER_NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end}>
+            <Link
+              key={item.section}
+              to={releasedPath(item.screen)}
+              aria-current={
+                matchPath({ path: item.section, end: item.end }, pathname) ? 'page' : undefined
+              }
+            >
               <Icon name={item.icon} />
               <span>{item.label}</span>
-            </NavLink>
+            </Link>
           ))}
         </nav>
         {/* 025 AC-2.1: right above the GV name */}

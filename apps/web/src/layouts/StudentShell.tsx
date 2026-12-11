@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { prefetchGiaiTri } from '../app/screen-pages';
+import { isReleased } from '../app/screens';
 import { Avatar, Icon, type IconName } from '../components';
 import { useNoticeStore } from '../features/profile/notice-store';
 import { InstallButton } from '../features/pwa/InstallButton';
@@ -14,7 +15,10 @@ import './layouts.css';
 const STUDENT_NAV: { label: string; to: string; end: boolean; icon: IconName }[] = [
   { label: 'Lớp của tôi', to: '/hv', end: true, icon: 'home' },
   { label: 'Bài thi', to: '/hv/bai-thi', end: false, icon: 'grade' },
-  { label: 'Tự học', to: '/tu-hoc', end: false, icon: 'thOpen' },
+  // not in release 2026-12 (D-REL-1: S13 unreleased) — shown again when 012 ships
+  ...(isReleased('S13')
+    ? [{ label: 'Tự học', to: '/tu-hoc', end: false, icon: 'thOpen' as const }]
+    : []),
   // 019 AC-1.1: right after "Tự học"; opens the full-window S26 map
   { label: 'Giải trí', to: '/giai-tri', end: false, icon: 'map' },
   { label: 'Xếp hạng', to: '/hv/xep-hang', end: false, icon: 'trophy' },

@@ -16,6 +16,8 @@ const NAV_ROOTS = new Set([
   'T11',
   'T17',
   'T23',
+  // D-REL-1: "Kho tự học" opens T28 while T23 is not released
+  'T28',
   'S01',
   'S07',
   'S09',
