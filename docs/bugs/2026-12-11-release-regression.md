@@ -21,7 +21,7 @@ Lệnh `node .sdd/scripts/sdd.mjs ci --e2e` (Node 24.22.1, TEMP/TMP = `D:\sat-tm
 
 ## Kết quả Giai đoạn 2 (2026-12-11 22:50 – 2026-12-12 00:35)
 
-Lượt 1 dùng `node .sdd/scripts/sdd.mjs run test:modules -- <NNN>` cho từng module, mặc định 3 worker: 138 ca Fail trên 775. Thư mục kết quả: `runs/2026-12-11-HHmm-replay/`.
+Lượt 1 dùng `node .sdd/scripts/sdd.mjs run test:modules -- <NNN>` cho từng module, mặc định 3 worker: 138 ca Fail trên 775. Thư mục kết quả của lượt này đã bị xóa ngày 2026-12-12, vì phần lớn là ảnh của các ca đỏ giả do chạy song song (REG-04); chỉ giữ lại các con số trong tài liệu này.
 Lượt 2 chạy lại đúng 138 ca đó, tuần tự (`--workers=1`), bằng lệnh Playwright trực tiếp. Lý do: runner chạy với `shell: true`, nên dấu `|` trong `-g` bị cmd hiểu thành pipe, và đây chính là lỗi "lọc nhiều TC bị hỏng trên Windows". Lượt 2 còn 96 ca Fail. Thư mục kết quả: `runs/<stamp>-replay-w1/`.
 
 | Module | Script | Pass (sau lượt 2) | Fail | Mốc trước |
