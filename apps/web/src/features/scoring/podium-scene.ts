@@ -92,7 +92,10 @@ const DEFAULT_RANK = [2, 1, 3] as const;
 /** AC-7.14: below this frame rate for this long the animation stops. */
 const MIN_FPS = 20;
 const STALL_MS = 3000;
-/** Frames further apart than this (s) come from a throttled window, not from a slow device. */
+/**
+ * A single gap longer than this (s) is the browser resuming a hidden or covered window, not a slow device. Several such gaps
+ * in a row are a device under 2 fps and count as slow frames (AC-7.14; REG-09: a ~1.4 fps device never stopped).
+ */
 const THROTTLED_S = 0.5;
 /** The first frames after (re)starting are slow anyway (shaders, baking): the watchdog starts after this. */
 const WARMUP_MS = 2000;
@@ -417,6 +420,7 @@ export function mountPodium(
   let last = 0;
   let slowSince = 0;
   let startedAt = 0;
+  let lastWasLong = false;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const t = now / 1000;
@@ -424,8 +428,11 @@ export function mountPodium(
     last = t;
     // AC-7.14: 3 s in a row under 20 fps → stop, keep a still frame, let the HV start it again.
     if (!startedAt) startedAt = now;
-    // a gap over THROTTLED_S is the browser pausing a hidden or covered window, not a slow device: never a stall
-    if (now - startedAt < WARMUP_MS || rawDt > THROTTLED_S) slowSince = 0;
+    // one gap over THROTTLED_S is the browser resuming a hidden or covered window: not a stall; the next long gap is
+    const longGap = rawDt > THROTTLED_S;
+    const resumed = longGap && !lastWasLong;
+    lastWasLong = longGap;
+    if (now - startedAt < WARMUP_MS || document.hidden || resumed) slowSince = 0;
     else if (rawDt > 1 / MIN_FPS) {
       if (!slowSince) slowSince = now;
       else if (now - slowSince >= STALL_MS) {
@@ -456,6 +463,7 @@ export function mountPodium(
         last = 0;
         slowSince = 0;
         startedAt = 0;
+        lastWasLong = false;
         raf = requestAnimationFrame(frame);
       }
     } else {
