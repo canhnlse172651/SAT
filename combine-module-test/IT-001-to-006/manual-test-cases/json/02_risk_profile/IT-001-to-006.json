@@ -1,0 +1,149 @@
+{
+  "version": "1.0",
+  "module": "IT-001-to-006",
+  "items": [
+    {
+      "test_item": "IT-A Onboarding & cô lập workspace",
+      "risk_category": "SEC",
+      "probability": 4,
+      "impact": 5,
+      "score": 20,
+      "depth": "P0",
+      "modules": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "008"
+      ]
+    },
+    {
+      "test_item": "IT-B Vòng đời học viên ↔ Lớp",
+      "risk_category": "BUS",
+      "probability": 3,
+      "impact": 5,
+      "score": 15,
+      "depth": "P0",
+      "modules": [
+        "001",
+        "003"
+      ]
+    },
+    {
+      "test_item": "IT-C Giáo trình ↔ Lớp",
+      "risk_category": "DATA",
+      "probability": 3,
+      "impact": 4,
+      "score": 12,
+      "depth": "P1",
+      "modules": [
+        "002",
+        "003"
+      ]
+    },
+    {
+      "test_item": "IT-D Hiển thị nội dung cho HV",
+      "risk_category": "BUS",
+      "probability": 4,
+      "impact": 4,
+      "score": 16,
+      "depth": "P0",
+      "modules": [
+        "002",
+        "003",
+        "004",
+        "005"
+      ]
+    },
+    {
+      "test_item": "IT-E Hạn nộp ↔ Bài tập ↔ Email nhắc",
+      "risk_category": "BUS",
+      "probability": 4,
+      "impact": 5,
+      "score": 20,
+      "depth": "P0",
+      "modules": [
+        "003",
+        "005",
+        "001"
+      ]
+    },
+    {
+      "test_item": "IT-F Bước học ↔ Bộ bài tập",
+      "risk_category": "TECH",
+      "probability": 3,
+      "impact": 3,
+      "score": 9,
+      "depth": "P2",
+      "modules": [
+        "004",
+        "005",
+        "003"
+      ]
+    },
+    {
+      "test_item": "IT-G Trạng thái tài khoản ↔ Việc học",
+      "risk_category": "SEC",
+      "probability": 4,
+      "impact": 5,
+      "score": 20,
+      "depth": "P0",
+      "modules": [
+        "001",
+        "003",
+        "004",
+        "005",
+        "006"
+      ]
+    },
+    {
+      "test_item": "IT-H Bài thi ↔ Lớp ↔ Tài khoản",
+      "risk_category": "BUS",
+      "probability": 4,
+      "impact": 5,
+      "score": 20,
+      "depth": "P0",
+      "modules": [
+        "006",
+        "003",
+        "001",
+        "005"
+      ]
+    },
+    {
+      "test_item": "IT-J Điểm & Xếp hạng end-to-end",
+      "risk_category": "DATA",
+      "probability": 4,
+      "impact": 5,
+      "score": 20,
+      "depth": "P0",
+      "modules": [
+        "008",
+        "005",
+        "006",
+        "003",
+        "001",
+        "002"
+      ]
+    },
+    {
+      "test_item": "IT-I Smoke toàn chuỗi",
+      "risk_category": "BUS",
+      "probability": 3,
+      "impact": 5,
+      "score": 15,
+      "depth": "P0",
+      "modules": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "008"
+      ]
+    }
+  ]
+}
