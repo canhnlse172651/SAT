@@ -51,12 +51,9 @@ var/
 # Playwright traces/videos of module replays (reports + screenshots are committed)
 specs/*/testing/runs/*/artifacts/
 
-# QA runs: keep scripts, report.md and results.json; screenshots and other images, Playwright batch outputs and traces stay
-# local (D-QA-1, 2026-12-12)
-specs/*/testing/runs/**/*.png
-specs/*/testing/runs/**/*.jpg
-specs/*/testing/runs/**/*.jpeg
-specs/*/testing/runs/**/*.webp
+# QA runs (report.md, results.json, screenshots, Playwright outputs) stay on the machine; only the saved scripts in
+# testing/e2e/ are kept in git and replayed (D-QA-1, 2026-12-12)
+specs/*/testing/runs/
 specs/*/testing/runs/*/batches/
 specs/*/testing/runs/*/artifacts/
 specs/*/testing/runs/*/[bc][0-9]*/
