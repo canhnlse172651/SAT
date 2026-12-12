@@ -51,7 +51,12 @@ var/
 # Playwright traces/videos of module replays (reports + screenshots are committed)
 specs/*/testing/runs/*/artifacts/
 
-# QA runs: keep scripts, report.md, results.json and screenshots/; Playwright batch outputs and traces stay local
+# QA runs: keep scripts, report.md and results.json; screenshots and other images, Playwright batch outputs and traces stay
+# local (D-QA-1, 2026-12-12)
+specs/*/testing/runs/**/*.png
+specs/*/testing/runs/**/*.jpg
+specs/*/testing/runs/**/*.jpeg
+specs/*/testing/runs/**/*.webp
 specs/*/testing/runs/*/batches/
 specs/*/testing/runs/*/artifacts/
 specs/*/testing/runs/*/[bc][0-9]*/

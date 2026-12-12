@@ -44,7 +44,7 @@ For every selected TC (in file order):
    would click, type what a user would type. No shortcuts through URLs unless the step says "mở đường dẫn".
 3. Check every expected result literally (exact Vietnamese wording, values, which screen you are on, what is NOT shown). Also
    check `browser_console_messages` for errors and failed `/api` requests in `browser_network_requests`.
-4. Evidence: `browser_take_screenshot` of the final state (and of the failure point), copied into `runs/<ts>/screenshots/TC-###-<n>.png`.
+4. Evidence: `browser_take_screenshot` of the final state (and of the failure point), copied into `runs/<ts>/screenshots/TC-###-<n>.png` (kept on the machine only — images under `testing/runs/` are git-ignored, D-QA-1; the report describes what each shows).
 5. Result: **Pass** (all expectations met), **Fail** (an expectation not met — write: step, expected, actual, screenshot),
    **Bị chặn** (could not execute: missing precondition/feature/environment — say what), **Thủ công** (needs a human; leave
    instructions). Retry a step once only when the failure looks like timing; say so.
