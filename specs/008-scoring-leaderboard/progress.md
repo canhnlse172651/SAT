@@ -231,3 +231,22 @@
 - Next: `/test-module 008` in a new session (TC-043, TC-073 … TC-080 and the earlier Chưa chạy rows); QA needs a class with ≥ 4 HV.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web
+
+## Handoff 2026-12-12 03:10 — /test-module 008 (QA, release regression, 23 cases)
+- Status: 008-scoring-leaderboard approved (spec re-opened) · 11/11 done   Branch: feat/024-temple-prayers-and-offerings   Commit: 74ee2757 (nothing committed by QA)
+- Done this session: ran TC-001, 005, 006, 012, 016, 019, 043, 055, 063, 064, 067 … 079 in Playwright MCP and replayed each saved script
+  alone. Rewrote 9 scripts for the new S09 layout ("Bài" combobox, "Bài tập" / "Bài thi" groups, summary tiles), wrote TC-067 … TC-079,
+  only appended helpers to `testing/e2e/helpers.ts`. Report: testing/runs/2026-12-12-0223/report.md — **17/23 Pass**, 5 Fail, 1 Bị chặn.
+- Findings (app): TC-069 — after class B → A the "Bài" picker keeps Bài 3 instead of choosing again by AC-11.14 (Bài 2); the pick in
+  `RankingPage` survives the class change. TC-078 — at ~1.4 fps (frames ~700 ms apart, headless 20× CPU) the stage never stops: the fps
+  watchdog ignores frames > 0.5 s apart, so AC-7.14 never fires below ~2 fps. TC-063 — S09 p95 2 044 ms (MCP, cold) / 4 018 ms (headless
+  replay) > 2 s; T04 607 / 2 052 ms; API p95 125 / 131 ms.
+- Findings (test cases, owner: /module 008): TC-043 expects `figures.crowd` = `{ figure, me }` but AC-7.12 / NFR-7 now add `name` + `score`
+  (avatarUrl in `top` is allowed — AC-9.1, 011 AC-12.1); TC-075 expects no name / score around the podium, AC-7.12 now shows the bubble;
+  TC-073 step 2 uses "Vương miện" (Nữ-only, V26-33) on a Nam figure → 400 genderMismatch — pick a Nam / Chung item.
+- Trace: 101/109 AC ✅; AC-7.22 … AC-7.29 have no task and no citing script.
+- In progress: —
+- Next: `/module 008` — fix TC-069, TC-078, TC-063 (S09 load with 300 sets / 50 exams); update TC-043, TC-075, TC-073 in test-cases.md and
+  add tasks / test cases for AC-7.22 … AC-7.29; then `/test-module 008` for the red cases.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 008 TC-069
