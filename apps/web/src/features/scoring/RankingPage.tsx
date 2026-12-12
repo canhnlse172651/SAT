@@ -109,6 +109,14 @@ export function RankingPage() {
   const chosen =
     requested ?? (classes?.some((c) => c.id === stored) ? stored : (classes?.[0]?.id ?? null));
 
+  // AC-11.16 / §11 clarification: changing class drops the Bài chosen before, so coming back to a class chooses
+  // again by AC-11.14 (B → A must not keep A's old pick). Adjusted during render, not in an effect.
+  const [pickClass, setPickClass] = useState(chosen);
+  if (pickClass !== chosen) {
+    setPickClass(chosen);
+    setPick(null);
+  }
+
   useEffect(() => {
     void loadClasses();
   }, [loadClasses]);
