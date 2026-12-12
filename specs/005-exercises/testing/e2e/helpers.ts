@@ -8,7 +8,7 @@ import { deflateSync } from 'node:zlib';
 import { type APIRequestContext, type Browser, type Locator, type Page, expect, request } from '@playwright/test';
 import { loginAs } from '../../../../tests/e2e/fixtures';
 
-export const ORIGIN = 'http://127.0.0.1:4173';
+export const ORIGIN = `http://127.0.0.1:${process.env['SAT_QA_PORT'] ?? 4173}`; // port-aware (SAT_QA_PORT), like 017 / 025
 export const GV_VIEW = { viewport: { width: 1280, height: 800 } };
 export const HV_VIEW = { viewport: { width: 390, height: 844 } };
 export const MB = 1024 ** 2;

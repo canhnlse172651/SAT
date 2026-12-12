@@ -2,7 +2,6 @@ import { randomInt } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
-  type AnswerGraded,
   ERROR_CODES,
   GAME_ERROR_CODES,
   GAME_MESSAGES,
@@ -11,9 +10,7 @@ import {
   HSK_BANDS,
   type RunOutcome,
   type RunStarted,
-  answerRequestSchema,
   checkRunPlausibility,
-  isTooFast,
   runEarnings,
   runResultRequestSchema,
   startRunRequestSchema,
@@ -27,13 +24,12 @@ import { scoped } from '../../common/tenancy/scoped.js';
 import { parse } from '../../common/validation/parse.js';
 import { AppError } from '../../errors.js';
 import { FiguresReader } from '../profile/figures.module.js';
-import { SAMPLE_WORDS, buildDeck, toGameQuestion, toSimpleQuestion } from './deck.js';
+import { SAMPLE_WORDS, buildDeck, toGameQuestion } from './deck.js';
 import {
   type AcceptedResult,
   GAME_RUN_MODEL,
   type GameRunDoc,
   type RunCredit,
-  type StoredAnswer,
 } from './runs.model.js';
 import { SELF_STUDY_VOCABULARY, type SelfStudyVocabulary } from './vocabulary.port.js';
 import { WalletService, levelOf } from './wallet.service.js';
@@ -80,7 +76,8 @@ export class RunsService {
   /**
    * Start a run (AC-3.1, AC-3.6, AC-6.7, AC-7.10, AC-12.8, NFR-5): the level must be playable (409 otherwise); the start
    * time is read once and used for the wallet's open run and the run document (data-model §3 precondition 1); more than
-   * 120 starts in 60 minutes → 429 with the AC-7.10 message; the deck is a content snapshot shaped by mode.
+   * 120 starts in 60 minutes → 429 with the AC-7.10 message; the deck is a content snapshot. Every new run is 3D
+   * (V26-96: "Chế độ đơn giản" is gone).
    */
   async start(p: AuthPrincipal, body: unknown): Promise<RunStarted> {
     const req = parse(startRunRequestSchema, body);
@@ -89,8 +86,9 @@ export class RunsService {
     if ((counts.get(req.level) ?? 0) < GAME_RULES.minWordsPerLevel) {
       this.log.warn({
         action: 'game.run.start.rejected',
+        result: 'rejected',
         reason: 'notEnoughWords',
-        level: req.level,
+        hskLevel: req.level,
       });
       throw new AppError(
         409,
@@ -99,7 +97,7 @@ export class RunsService {
       );
     }
     const words = await this.vocabulary.sample(p.workspaceId, req.level, SAMPLE_WORDS);
-    const questions = buildDeck(words, req.mode, req.sound);
+    const questions = buildDeck(words, req.sound);
     const runId = new Types.ObjectId();
     const startedAt = this.clock.now();
     const started = await this.wallet.startRun(p.workspaceId, p.userId, {
@@ -108,7 +106,11 @@ export class RunsService {
       level: req.level,
     });
     if (!started.ok) {
-      this.log.warn({ action: 'game.run.start.rejected', reason: 'rateLimited' });
+      this.log.warn({
+        action: 'game.run.start.rejected',
+        result: 'rejected',
+        reason: 'rateLimited',
+      });
       throw new AppError(429, ERROR_CODES.RATE_LIMITED, GAME_MESSAGES.tooManyStarts);
     }
     const seed = randomInt(0, 2 ** 32);
@@ -117,7 +119,7 @@ export class RunsService {
       _id: runId,
       workspaceId: new Types.ObjectId(p.workspaceId),
       userId: new Types.ObjectId(p.userId),
-      mode: req.mode,
+      mode: '3d',
       level: String(req.level),
       seed,
       sound: req.sound,
@@ -127,20 +129,18 @@ export class RunsService {
     });
     this.log.log({
       action: 'game.run.start',
+      result: 'ok',
       runId: String(runId),
-      mode: req.mode,
-      level: req.level,
+      // not `level`: that key is the log level of pino (QA TC-159)
+      hskLevel: req.level,
       questions: questions.length,
     });
     return {
       runId: String(runId),
-      mode: req.mode,
       level: req.level,
       seed,
       startedAt: startedAt.toISOString(),
-      questions: questions.map((q) =>
-        req.mode === 'simple' ? toSimpleQuestion(q) : toGameQuestion(q),
-      ),
+      questions: questions.map(toGameQuestion),
     };
   }
 
@@ -154,75 +154,10 @@ export class RunsService {
     return run;
   }
 
-  private rejected(reason: string): AppError {
+  /** A refused result (NFR-9): every refusal writes `game.run.rejected` with its reason, ids only. */
+  private rejected(runId: string, reason: string): AppError {
+    this.log.warn({ action: 'game.run.rejected', result: 'rejected', runId, reason });
     return new AppError(422, GAME_ERROR_CODES.RUN_REJECTED, GAME_MESSAGES.notRecorded, { reason });
-  }
-
-  /**
-   * One Chế độ đơn giản answer (017 AC-12.2, AC-12.8, AC-12.9, AC-7.9, plan §4.1): graded here against the stored deck,
-   * stamped with the server receive time; `tooFast` (< 1,5 s after the start or the previous answer) is stored, not
-   * revealed. An index already stored answers with its stored grading ("Thử lại" after a lost response).
-   */
-  async answer(p: AuthPrincipal, runId: string, body: unknown): Promise<AnswerGraded> {
-    const req = parse(answerRequestSchema, body);
-    for (let round = 0; round < 3; round += 1) {
-      const run = await this.ownRun(p, runId);
-      if (run.mode !== 'simple') throw this.rejected('modeMismatch');
-      if (run.status !== 'active') throw this.rejected('notActive');
-      const stored = run.answers.find((a) => a.i === req.i);
-      if (stored) return this.graded(run, stored.i, stored.correct);
-      const question = run.questions[req.i];
-      if (!question) throw this.rejected('unknownQuestion');
-      if (req.i !== run.answers.length) throw this.rejected('outOfOrder');
-
-      const receivedAt = this.clock.now();
-      const previous = req.i === 0 ? run.startedAt : run.answers[req.i - 1]?.receivedAt;
-      const answer: StoredAnswer = {
-        i: req.i,
-        choice: req.choice,
-        variant: req.variant ?? null,
-        answerId: req.answerId,
-        receivedAt,
-        correct: req.choice === question.correct,
-        tooFast: isTooFast((previous ?? run.startedAt).getTime(), receivedAt.getTime()),
-      };
-      // in order and once per index: the push only applies while exactly `i` answers are stored
-      const pushed = await scoped(this.runs, p.workspaceId)
-        .findOneAndUpdate(
-          { _id: run._id, status: 'active', [`answers.${req.i}`]: { $exists: false } },
-          { $push: { answers: answer } },
-          { returnDocument: 'after' },
-        )
-        .lean<GameRunDoc>();
-      // a concurrent resend or the run's end got there first: read the run again and answer by its new state
-      if (!pushed) continue;
-      this.log.log({
-        action: 'game.answer',
-        runId,
-        i: req.i,
-        correct: answer.correct,
-        tooFast: answer.tooFast,
-      });
-      return this.graded(pushed, answer.i, answer.correct);
-    }
-    throw new AppError(503, ERROR_CODES.INTERNAL, 'Hệ thống đang bận. Vui lòng thử lại.');
-  }
-
-  /** AC-12.2: the correct option and the word line, only once the answer is graded (AC-12.8). */
-  private graded(run: GameRunDoc, i: number, correct: boolean): AnswerGraded {
-    const q = run.questions[i];
-    if (!q) throw this.rejected('unknownQuestion');
-    return {
-      i,
-      correct,
-      correctIndex: q.correct,
-      word: {
-        hanzi: q.word.hanzi,
-        pinyin: q.word.pinyin,
-        meaning: q.word.meaning,
-        audioUrl: q.word.audioUrl ?? null,
-      },
-    };
   }
 
   /**
@@ -235,24 +170,23 @@ export class RunsService {
       const run = await this.ownRun(p, runId);
       const same = run.result?.submissionId === req.submissionId;
       if (run.status === 'ended') {
-        if (!same) throw this.rejected('notActive');
+        if (!same) throw this.rejected(runId, 'notActive');
         this.log.log({ action: 'game.run.replayed', runId });
         return this.outcome(p, run, true);
       }
       if (run.status === 'settling') {
-        if (!same) throw this.rejected('notActive');
-        return this.outcome(p, await this.settle(p, run), false);
+        if (!same) throw this.rejected(runId, 'notActive');
+        // the same submission was accepted by an earlier request (TC-151): finish its settlement, answer as a replay
+        this.log.log({ action: 'game.run.replayed', runId });
+        return this.outcome(p, await this.settle(p, run), true);
       }
-      if (run.status !== 'active') throw this.rejected('notActive');
+      if (run.status !== 'active') throw this.rejected(runId, 'notActive');
+      // a "Chế độ đơn giản" run started before V26-96 takes no result any more (it is abandoned after 25 h)
+      if (run.mode !== '3d') throw this.rejected(runId, 'modeMismatch');
 
       const now = this.clock.now();
       const check = checkRunPlausibility(
-        {
-          mode: run.mode,
-          startedAt: run.startedAt.getTime(),
-          questionCount: run.questions.length,
-          storedAnswers: run.answers,
-        },
+        { startedAt: run.startedAt.getTime(), questionCount: run.questions.length },
         req,
         now.getTime(),
       );
@@ -261,18 +195,14 @@ export class RunsService {
           { _id: run._id, status: 'active', result: null },
           { $set: { status: 'rejected', rejectReason: check.reason } },
         );
-        // NFR-9: the refusal and its reason, ids only
-        this.log.warn({ action: 'game.run.rejected', runId, reason: check.reason });
-        throw this.rejected(check.reason);
+        // NFR-9: the refusal and its reason, ids only (logged by `rejected`)
+        throw this.rejected(runId, check.reason);
       }
 
-      // grading: 3D from the body's choices against the stored deck; simple from the server-graded answers (AC-12.8)
-      const is3d = run.mode === '3d';
-      const correct = is3d
-        ? req.answers.filter((a) => run.questions[a.i]?.correct === a.choice).length
-        : run.answers.filter((a) => a.correct).length;
-      const asked = is3d ? req.answers.length : run.answers.length;
-      const coins = is3d ? req.coins : 0;
+      // grading: the body's choices against the stored deck
+      const correct = req.answers.filter((a) => run.questions[a.i]?.correct === a.choice).length;
+      const asked = req.answers.length;
+      const coins = req.coins;
       const { raw } = runEarnings(coins, correct);
       const start = run.startedAt.getTime();
       const endedMs = Math.min(
@@ -286,7 +216,7 @@ export class RunsService {
         endedAt,
         day: vnDayKey(endedAt),
         activeMs: req.activeMs,
-        distance: is3d ? req.distance : null,
+        distance: req.distance,
         coins,
         answers: req.answers.map((a) => ({ i: a.i, choice: a.choice, variant: a.variant ?? null })),
         correct,
@@ -313,7 +243,8 @@ export class RunsService {
     if (!result) return run;
     const outcome = await this.wallet.creditRun(p.workspaceId, p.userId, {
       runId: String(run._id),
-      kind: run.mode === '3d' ? 'run3d' : 'simple',
+      // 'simple' only for a "Chế độ đơn giản" run left settling from before V26-96
+      kind: run.mode === 'simple' ? 'simple' : 'run3d',
       at: new Date(result.endedAt),
       raw: result.raw,
       day: result.day,
@@ -343,6 +274,7 @@ export class RunsService {
     });
     this.log.log({
       action: 'game.run.end',
+      result: 'ok',
       runId: String(run._id),
       credited: credit.credited,
       raw: credit.raw,
@@ -354,7 +286,7 @@ export class RunsService {
   private async outcome(p: AuthPrincipal, run: GameRunDoc, replayed: boolean): Promise<RunOutcome> {
     const result = run.result;
     const credit = run.credit;
-    if (!result || !credit) throw this.rejected('notActive');
+    if (!result || !credit) throw this.rejected(String(run._id), 'notActive');
     return {
       coins: result.coins,
       bonus: result.correct * GAME_RULES.xuPerCorrect,

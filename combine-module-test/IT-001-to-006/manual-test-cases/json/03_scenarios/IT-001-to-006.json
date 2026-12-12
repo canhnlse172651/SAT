@@ -1,0 +1,691 @@
+{
+  "version": "1.0",
+  "module": "IT-001-to-006",
+  "scenarios": [
+    {
+      "id": "SC-001",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-1.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-002",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "GV workspace khác mở trực tiếp nội dung giáo trình / Bài / bước học / bộ bài tập của Cô Lan",
+      "type": "flow",
+      "technique": [
+        "SC",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-16.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-003",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "type": "flow",
+      "technique": [
+        "SC",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-14.6",
+      "field_ref": null
+    },
+    {
+      "id": "SC-004",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "Điều hướng theo vai trò: HV mở màn GV, GV mở màn HV, chưa đăng nhập mở màn xếp hạng",
+      "type": "flow",
+      "technique": [
+        "DT"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-16.3",
+      "field_ref": null
+    },
+    {
+      "id": "SC-005",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "HV mở lớp / bài thi / bảng xếp hạng thuộc workspace khác",
+      "type": "flow",
+      "technique": [
+        "SC",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-14.5",
+      "field_ref": null
+    },
+    {
+      "id": "SC-006",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "Email duy nhất toàn hệ thống khi GV workspace khác thêm HV (T12, Import Excel, T03)",
+      "type": "flow",
+      "technique": [
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-8.4",
+      "field_ref": null
+    },
+    {
+      "id": "SC-007",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "002:AC-2.3",
+      "field_ref": null
+    },
+    {
+      "id": "SC-008",
+      "module": "IT-A Onboarding & cô lập workspace",
+      "scenario": "Tên giáo trình / lớp chỉ duy nhất trong workspace",
+      "type": "flow",
+      "technique": [
+        "EG"
+      ],
+      "depth": "P1",
+      "source_ref": "002:AC-1.4",
+      "field_ref": null
+    },
+    {
+      "id": "SC-009",
+      "module": "IT-B Vòng đời học viên ↔ lớp",
+      "scenario": "HV tạo mới từ T03 → thành viên Chưa kích hoạt → kích hoạt → đăng nhập thấy lớp",
+      "type": "flow",
+      "technique": [
+        "SC",
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-3.4",
+      "field_ref": null
+    },
+    {
+      "id": "SC-010",
+      "module": "IT-B Vòng đời học viên ↔ lớp",
+      "scenario": "Import Excel → kích hoạt hàng loạt → thêm vào lớp từ T04",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-10.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-011",
+      "module": "IT-B Vòng đời học viên ↔ lớp",
+      "scenario": "HV Gửi email thất bại trong lớp: ẩn với bạn cùng lớp cho tới khi gửi lại thành công",
+      "type": "flow",
+      "technique": [
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-18.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-012",
+      "module": "IT-B Vòng đời học viên ↔ lớp",
+      "scenario": "Gỡ HV khỏi lớp khi HV đang mở trang lớp",
+      "type": "flow",
+      "technique": [
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-8.5",
+      "field_ref": null
+    },
+    {
+      "id": "SC-013",
+      "module": "IT-B Vòng đời học viên ↔ lớp",
+      "scenario": "Xóa HV chưa có bài nộp thuộc nhiều lớp",
+      "type": "flow",
+      "technique": [
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-13.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-014",
+      "module": "IT-B Vòng đời học viên ↔ lớp",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "type": "flow",
+      "technique": [
+        "DT",
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-13.3",
+      "field_ref": null
+    },
+    {
+      "id": "SC-015",
+      "module": "IT-B Vòng đời học viên ↔ lớp",
+      "scenario": "Giới hạn 100 thành viên lớp tính cả HV Chưa kích hoạt",
+      "type": "flow",
+      "technique": [
+        "BVA"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-8.4",
+      "field_ref": null
+    },
+    {
+      "id": "SC-016",
+      "module": "IT-C Giáo trình ↔ Lớp",
+      "scenario": "Số lớp dùng giáo trình (\"Dùng bởi\", \"Lớp sử dụng\", bước 3 T03)",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P1",
+      "source_ref": "002:AC-3.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-017",
+      "module": "IT-C Giáo trình ↔ Lớp",
+      "scenario": "Xóa / lưu trữ / khôi phục giáo trình đang được lớp dùng",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "DT"
+      ],
+      "depth": "P1",
+      "source_ref": "002:AC-13.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-018",
+      "module": "IT-C Giáo trình ↔ Lớp",
+      "scenario": "Tranh chấp giữa T03 / T06 ở hai thẻ trình duyệt",
+      "type": "flow",
+      "technique": [
+        "EG"
+      ],
+      "depth": "P1",
+      "source_ref": "003:AC-5.4",
+      "field_ref": null
+    },
+    {
+      "id": "SC-019",
+      "module": "IT-C Giáo trình ↔ Lớp",
+      "scenario": "Đổi giáo trình của lớp trước và sau khi có bài nộp thật",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "DT"
+      ],
+      "depth": "P1",
+      "source_ref": "003:AC-9.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-020",
+      "module": "IT-C Giáo trình ↔ Lớp",
+      "scenario": "Xóa lớp chưa có bài nộp giải phóng giáo trình và bài thi",
+      "type": "flow",
+      "technique": [
+        "ST"
+      ],
+      "depth": "P1",
+      "source_ref": "003:AC-11.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-021",
+      "module": "IT-C Giáo trình ↔ Lớp",
+      "scenario": "Nhân bản giáo trình không mang dữ liệu lớp / học viên",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P1",
+      "source_ref": "002:AC-15.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-022",
+      "module": "IT-D Hiển thị nội dung cho HV",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "type": "flow",
+      "technique": [
+        "SC",
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "002:AC-9.4",
+      "field_ref": null
+    },
+    {
+      "id": "SC-023",
+      "module": "IT-D Hiển thị nội dung cho HV",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "BVA"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-14.3",
+      "field_ref": null
+    },
+    {
+      "id": "SC-024",
+      "module": "IT-D Hiển thị nội dung cho HV",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-16.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-025",
+      "module": "IT-D Hiển thị nội dung cho HV",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "type": "flow",
+      "technique": [
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "002:AC-18.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-026",
+      "module": "IT-D Hiển thị nội dung cho HV",
+      "scenario": "Truy cập nội dung lớp khi không phải thành viên hoặc khác workspace",
+      "type": "flow",
+      "technique": [
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-14.5",
+      "field_ref": null
+    },
+    {
+      "id": "SC-027",
+      "module": "IT-D Hiển thị nội dung cho HV",
+      "scenario": "Đánh dấu flashcard thuộc về HV, dùng chung giữa các lớp, không lộ cho GV",
+      "type": "flow",
+      "technique": [
+        "SC",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "004:AC-16.5",
+      "field_ref": null
+    },
+    {
+      "id": "SC-028",
+      "module": "IT-E Hạn nộp ↔ Bài tập ↔ Email nhắc",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-19.9",
+      "field_ref": null
+    },
+    {
+      "id": "SC-029",
+      "module": "IT-E Hạn nộp ↔ Bài tập ↔ Email nhắc",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "type": "flow",
+      "technique": [
+        "BVA"
+      ],
+      "depth": "P0",
+      "source_ref": "005:AC-23.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-030",
+      "module": "IT-E Hạn nộp ↔ Bài tập ↔ Email nhắc",
+      "scenario": "Một lượt làm mỗi bộ mỗi lớp, kể cả HV thuộc 2 lớp cùng giáo trình",
+      "type": "flow",
+      "technique": [
+        "SC",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "005:AC-17.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-031",
+      "module": "IT-E Hạn nộp ↔ Bài tập ↔ Email nhắc",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "type": "flow",
+      "technique": [
+        "DT",
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-24.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-032",
+      "module": "IT-E Hạn nộp ↔ Bài tập ↔ Email nhắc",
+      "scenario": "Ẩn section Bài tập khi HV đang làm và truy cập chéo vào bộ bài tập qua link email",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-18.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-033",
+      "module": "IT-F Bước học ↔ Bộ bài tập",
+      "scenario": "Liên kết \"Bước học liên kết\" (005, T09) hiển thị ở T07 và nút \"Luyện tập\" trên S03 theo trạng thái bộ của HV trong lớp (003·005)",
+      "type": "flow",
+      "technique": [
+        "DT"
+      ],
+      "depth": "P2",
+      "source_ref": "005:AC-1.3",
+      "field_ref": null
+    },
+    {
+      "id": "SC-034",
+      "module": "IT-F Bước học ↔ Bộ bài tập",
+      "scenario": "Xóa bước học được liên kết / lưu trữ bộ được liên kết",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "EG"
+      ],
+      "depth": "P2",
+      "source_ref": "004:AC-8.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-035",
+      "module": "IT-G Trạng thái tài khoản ↔ việc học",
+      "scenario": "Khóa / mở khóa / đặt lại mật khẩu / hết phiên (001) trong lúc HV đang học hoặc làm bài (004, 005)",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-12.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-036",
+      "module": "IT-G Trạng thái tài khoản ↔ việc học",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "type": "flow",
+      "technique": [
+        "DT",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-13.3",
+      "field_ref": null
+    },
+    {
+      "id": "SC-037",
+      "module": "IT-G Trạng thái tài khoản ↔ việc học",
+      "scenario": "Gỡ HV khỏi lớp (003) khi HV đang làm bộ bài tập (005) và truy cập màn GV bằng tài khoản HV",
+      "type": "flow",
+      "technique": [
+        "EG",
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "005:AC-21.9",
+      "field_ref": null
+    },
+    {
+      "id": "SC-038",
+      "module": "IT-H Bài thi ↔ Lớp ↔ Tài khoản",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "006:AC-3.4",
+      "field_ref": null
+    },
+    {
+      "id": "SC-039",
+      "module": "IT-H Bài thi ↔ Lớp ↔ Tài khoản",
+      "scenario": "Kết thúc lượt thi theo thời lượng / giờ đóng / khóa tài khoản (006 ↔ 001 ↔ 003)",
+      "type": "flow",
+      "technique": [
+        "BVA",
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "006:AC-12.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-040",
+      "module": "IT-H Bài thi ↔ Lớp ↔ Tài khoản",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "type": "flow",
+      "technique": [
+        "DT",
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "006:AC-7.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-041",
+      "module": "IT-H Bài thi ↔ Lớp ↔ Tài khoản",
+      "scenario": "Xóa lớp có / không có bài nộp bài thi và cô lập workspace / vai trò cho bài thi",
+      "type": "flow",
+      "technique": [
+        "DT",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "003:AC-11.3",
+      "field_ref": null
+    },
+    {
+      "id": "SC-042",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-1.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-043",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Lớp không có bài thi → Điểm xếp hạng tối đa 30,0",
+      "type": "flow",
+      "technique": [
+        "BVA"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-1.7",
+      "field_ref": null
+    },
+    {
+      "id": "SC-044",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "BVA"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-1.8",
+      "field_ref": null
+    },
+    {
+      "id": "SC-045",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "type": "flow",
+      "technique": [
+        "ST",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-1.9",
+      "field_ref": null
+    },
+    {
+      "id": "SC-046",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "type": "flow",
+      "technique": [
+        "ST"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-3.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-047",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "type": "flow",
+      "technique": [
+        "DT"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-4.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-048",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "type": "flow",
+      "technique": [
+        "DT",
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-5.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-049",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Phá hòa theo thời điểm đạt điểm rồi theo tên",
+      "type": "flow",
+      "technique": [
+        "DT"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-6.2",
+      "field_ref": null
+    },
+    {
+      "id": "SC-050",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Quyền riêng tư và cô lập workspace trên S09 / T04 tab Xếp hạng",
+      "type": "flow",
+      "technique": [
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-9.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-051",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Lớp Đã kết thúc / mở lại (003) với S09 và S05",
+      "type": "flow",
+      "technique": [
+        "ST"
+      ],
+      "depth": "P1",
+      "source_ref": "008:AC-5.5",
+      "field_ref": null
+    },
+    {
+      "id": "SC-052",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Làm tròn: điểm mục 0,5 lên, TB và Điểm xếp hạng x,x5 lên, tính từ TB đã làm tròn",
+      "type": "flow",
+      "technique": [
+        "BVA"
+      ],
+      "depth": "P0",
+      "source_ref": "008:AC-1.10",
+      "field_ref": null
+    },
+    {
+      "id": "SC-053",
+      "module": "IT-J Điểm & Xếp hạng end-to-end",
+      "scenario": "Một bài thi nhiều lớp, lớp được thêm vào bài thi sau khi HV nộp",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P1",
+      "source_ref": "008:AC-1.12",
+      "field_ref": null
+    },
+    {
+      "id": "SC-054",
+      "module": "IT-I Smoke toàn chuỗi",
+      "scenario": "Smoke toàn chuỗi 001→002→003→004→005→006→008 từ đăng ký GV tới S09 / T04",
+      "type": "flow",
+      "technique": [
+        "SC"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-1.1",
+      "field_ref": null
+    },
+    {
+      "id": "SC-055",
+      "module": "IT-I Smoke toàn chuỗi",
+      "scenario": "Smoke cô lập workspace trên toàn chuỗi màn hình GV và HV",
+      "type": "flow",
+      "technique": [
+        "EG"
+      ],
+      "depth": "P0",
+      "source_ref": "001:AC-16.2",
+      "field_ref": null
+    }
+  ]
+}

@@ -15,8 +15,9 @@ const urlOf = (p: PhotoRef | null | undefined): string | null =>
   p ? photoUrl(p.fileId, p.updatedAt.toISOString()) : null;
 
 /**
- * What other modules read from 011 without importing it: saved figure codes (008 S09 stage, AC-7.8) and avatar
- * addresses (S09, S02 members, T11, T04 — AC-12.1, AC-12.2). Avoids a module cycle (011 reads 008's ranks).
+ * What other modules read from 011 without importing it: saved figure codes (008 S09 stage, AC-7.8), avatar
+ * addresses (S09, S02 members, T11, T04 — AC-12.1, AC-12.2) and photos of the 020 "Hồ sơ" card (V26-106). Avoids a module
+ * cycle (011 reads 008's ranks).
  */
 @Injectable()
 export class FiguresReader {
@@ -35,6 +36,20 @@ export class FiguresReader {
   async codes(workspaceId: string, userIds: readonly string[]): Promise<Map<string, string>> {
     const rows = await this.rows(workspaceId, userIds);
     return new Map(rows.flatMap((r) => (r.figure ? [[String(r.userId), r.figure]] : [])));
+  }
+
+  /** 020 V26-106 ("Hồ sơ" card in the city): one HV's avatar and cover addresses, null = the default photo. */
+  async photos(
+    workspaceId: string,
+    userId: string,
+  ): Promise<{ avatar: string | null; cover: string | null }> {
+    const [id] = oids([userId]);
+    if (!id) return { avatar: null, cover: null };
+    const row = await scoped(this.profiles, workspaceId)
+      .findOne({ userId: id })
+      .select({ avatar: 1, cover: 1 })
+      .lean<Pick<ProfileDoc, 'avatar' | 'cover'>>();
+    return { avatar: urlOf(row?.avatar), cover: urlOf(row?.cover) };
   }
 
   /** Avatar address per HV; an HV on the default avatar is absent. */

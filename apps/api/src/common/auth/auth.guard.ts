@@ -1,9 +1,10 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { NOT_FOUND, type Role, UNAUTHENTICATED } from '@sat/shared';
+import { type Role, UNAUTHENTICATED } from '@sat/shared';
 import type { Response } from 'express';
 import { AppError } from '../../errors.js';
 import { getContext } from '../context/request-context.js';
+import { notFound } from '../tenancy/not-found.js';
 import { AUTH_OPTIONS, type AuthedRequest, type AuthOptions } from './auth.types.js';
 import { clearedSessionCookie, readSessionToken, sessionCookie } from './cookie.js';
 import { IS_PUBLIC, ROLES_KEY } from './decorators.js';
@@ -61,7 +62,7 @@ export class AuthGuard implements CanActivate {
 
     const roles = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, targets);
     if (roles && !roles.includes(req.auth.role)) {
-      throw new AppError(404, NOT_FOUND, 'Resource not found');
+      throw notFound(); // A05: same answer as missing / other workspace (ADR-0006)
     }
     return true;
   }

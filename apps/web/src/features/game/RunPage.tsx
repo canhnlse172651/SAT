@@ -12,31 +12,34 @@ import { ResultPanel } from './ResultPanel';
 import { Run3d, type RunFrame } from './Run3d';
 import { RunHud } from './RunHud';
 import { useRunStore } from './run-store';
-import { SimpleRun } from './SimpleRun';
-import { SlowDeviceDialog } from './SlowDeviceDialog';
 import { openStore } from '../store/store-opener';
 import { MissionNotice } from '../missions/MissionNotice';
+import { canWebGL } from '../chibi/webgl';
+import { Scene3DError, type Scene3DFailure } from '../village/Scene3DError';
 import './game.css';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
 
 /**
- * S23 "Lượt chơi" (017 REQ-4, REQ-6, REQ-12): full window (AC-4.1), the 3D run or Chế độ đơn giản. Without a run in
- * memory — a deep link or a reload — it goes back to S22, where runs start (AC-1.3, AC-6.7).
+ * S23 "Lượt chơi" (017 REQ-4, REQ-6): full window (AC-4.1), the 3D run. Without a run in memory — a deep link or a
+ * reload — it goes back to S22 (= S26, which itself shows the 3D error screen without 3D), where runs start (AC-1.3,
+ * AC-6.7). A run on a device without 3D, or whose scene cannot start, shows the error screen (V26-96).
  */
 export function RunPage() {
   useDocumentTitle('Lượt chơi');
   useShellFocus(true);
   const started = useGameStore((s) => s.run);
   if (!started) return <Navigate to={GAME_PATH} replace />;
-  return started.mode === 'simple' ? (
-    <div className="run run--simple" data-screen="S23">
-      {/* 023 REQ-12 */}
-      <MissionNotice />
-      <SimpleRun key={started.runId} run={started} />
+  if (!canWebGL()) return <RunError reason="noWebGL" />;
+  return <Run3dPage started={started} />;
+}
+
+/** V26-96: the 3D run cannot show (no WebGL, its chunk did not load, it threw or its context did not come back). */
+function RunError({ reason }: { reason: Scene3DFailure }) {
+  return (
+    <div className="run run--error" data-screen="S23">
+      <Scene3DError screen="S23" reason={reason} />
     </div>
-  ) : (
-    <Run3dPage started={started} />
   );
 }
 
@@ -79,9 +82,9 @@ function Run3dPage({ started }: { started: RunStarted }) {
             if (!ok) engine?.toMeaning(i);
           });
           const next = started.questions.find(
-            (n) => n.i > i && n.type === 'listenToHanzi' && 'word' in n && n.word.audioUrl,
+            (n) => n.i > i && n.type === 'listenToHanzi' && n.word.audioUrl,
           );
-          if (next && 'word' in next && next.word.audioUrl) preloadAudio(next.word.audioUrl);
+          if (next?.word.audioUrl) preloadAudio(next.word.audioUrl);
         }
       }
       setPublished({ runId: started.runId, state: { ...f.state } });
@@ -97,22 +100,14 @@ function Run3dPage({ started }: { started: RunStarted }) {
     if (url) void playAudio(url);
   }, [engine]);
   const onPause = useCallback(() => engine?.pause(), [engine]);
-  // AC-12.7: the slow-device dialog replaces the pause panel until the HV chooses
-  const [slow, setSlow] = useState(false);
-  const onSlow = useCallback(() => setSlow(true), []);
+  const [failed, setFailed] = useState<Scene3DFailure | null>(null);
   const sound = useRunStore((s) => s.sound);
   const setSound = useRunStore((s) => s.setSound);
 
   // AC-6.5: "Chơi lại" starts a new run at the same level; a 429 keeps the panel with the AC-7.10 message
   const again = async () => {
     primeAudio();
-    await startGame('3d', sound);
-  };
-
-  // AC-12.7, F24: the simple run is started first; only a started one ends this 3D run (AC-6.3) — a refusal leaves it
-  // paused with the dialog and its message (AC-7.10)
-  const toSimple = async () => {
-    await startGame('simple', sound, () => void finish('slowSwitch'));
+    await startGame(sound);
   };
 
   // AC-6.1: the window hidden (another app or tab, a locked screen) or left pauses the run
@@ -139,6 +134,7 @@ function Run3dPage({ started }: { started: RunStarted }) {
     }
   }, [blocker, engine]);
 
+  if (failed) return <RunError reason={failed} />;
   if (!engine || run?.runId !== started.runId) return null;
 
   const ended = frame?.phase === 'ended';
@@ -151,22 +147,10 @@ function Run3dPage({ started }: { started: RunStarted }) {
         figure={figure}
         onFrame={onFrame}
         onPause={onPause}
-        onSlow={onSlow}
-        onFailed={() => void navigate(GAME_PATH, { replace: true })}
+        onFailed={(reason) => setFailed((r) => r ?? reason)}
       />
       {frame && !ended && <RunHud state={frame} onPause={onPause} onReplay={onReplay} />}
-      {frame?.phase === 'paused' && slow && (
-        <SlowDeviceDialog
-          busy={starting}
-          error={startError}
-          onResume={() => {
-            setSlow(false);
-            engine.resume();
-          }}
-          onSwitch={() => void toSimple()}
-        />
-      )}
-      {frame?.phase === 'paused' && !slow && (
+      {frame?.phase === 'paused' && (
         <PausePanel
           sound={sound}
           onSound={setSound}
@@ -182,7 +166,7 @@ function Run3dPage({ started }: { started: RunStarted }) {
           asked={frame.answers.length}
           review={frame.answers.flatMap((a) => {
             const q = started.questions[a.i];
-            return q && 'word' in q ? [{ word: q.word, correct: a.choice === q.correct }] : [];
+            return q ? [{ word: q.word, correct: a.choice === q.correct }] : [];
           })}
           submit={submit}
           outcome={outcome}

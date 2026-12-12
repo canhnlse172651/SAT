@@ -5,6 +5,7 @@ import { Toaster } from '../features/toast/Toaster';
 import { type LoginNoticeState, sessionNotice } from '../features/session/session-notice';
 import { sessionFailureReason, setUnauthorizedHandler } from '../lib/api-client';
 import { loginPathWithReturn } from '../lib/home-path';
+import { noteRoute } from '../lib/scene-keeper';
 import { ErrorBoundary, ErrorFallback } from './ErrorBoundary';
 
 /** A 401 from any API call: drop the session and go to A01 with returnTo and the reason's notice (no hard reload). */
@@ -27,8 +28,15 @@ function useUnauthorizedRedirect() {
   );
 }
 
+/** V26-99 P1-1 (ADR-0014): a resource parked for a later return (the S26 map) is freed once the route leaves its visit. */
+function useSceneKeeper() {
+  const { pathname } = useLocation();
+  useEffect(() => noteRoute(pathname), [pathname]);
+}
+
 export function RootLayout() {
   useUnauthorizedRedirect();
+  useSceneKeeper();
   return (
     <ErrorBoundary>
       <Outlet />

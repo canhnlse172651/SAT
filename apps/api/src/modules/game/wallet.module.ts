@@ -26,9 +26,15 @@ import {
   conversationStorySchema,
 } from '../conversation/conversation-story.model.js';
 import { DAILY_MISSION_MODEL, dailyMissionSchema } from '../missions/missions.model.js';
+import {
+  TEMPLE_PRAYER_DAY_MODEL,
+  TEMPLE_PRAYER_MODEL,
+  templePrayerDaySchema,
+  templePrayerSchema,
+} from '../temple/temple.model.js';
 import { WalletService } from './wallet.service.js';
 
-/** 017 wallet and ledger, shared with 011 (ownership), 003 (purge), 018, 021 and 023. Imports no feature module. */
+/** 017 wallet and ledger, shared with 011 (ownership), 003 (purge), 018, 021, 023 and 024. Imports no feature module. */
 @Global()
 @Module({
   imports: [
@@ -47,6 +53,9 @@ import { WalletService } from './wallet.service.js';
       { name: CONVERSATION_STORY_MODEL, schema: conversationStorySchema },
       // 023: the HV's daily missions too (AC-14.5)
       { name: DAILY_MISSION_MODEL, schema: dailyMissionSchema },
+      // 024: an HV's prayers go with the HV (AC-14.6)
+      { name: TEMPLE_PRAYER_MODEL, schema: templePrayerSchema },
+      { name: TEMPLE_PRAYER_DAY_MODEL, schema: templePrayerDaySchema },
     ]),
   ],
   providers: [WalletService, OwnedItems, GamePurge],

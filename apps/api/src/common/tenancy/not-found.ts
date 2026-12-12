@@ -1,6 +1,6 @@
-import { AppError } from '../../errors.js';
+import { AppError, NOT_FOUND_MESSAGE } from '../../errors.js';
 
-export const NOT_FOUND_MESSAGE = 'Không tìm thấy nội dung bạn yêu cầu.';
+export { NOT_FOUND_MESSAGE };
 
 /** The one answer for missing, other-workspace and wrong-role targets (ADR-0006). */
 export const notFound = (): AppError => new AppError(404, 'NOT_FOUND', NOT_FOUND_MESSAGE);

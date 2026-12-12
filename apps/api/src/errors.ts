@@ -9,6 +9,9 @@ import {
 import type { Request, Response } from 'express';
 import { ZodError } from 'zod';
 
+/** The A05 sentence of every 404 (ADR-0006) — also for an unknown `/api` route. */
+export const NOT_FOUND_MESSAGE = 'Không tìm thấy nội dung bạn yêu cầu.';
+
 /** An expected, client-facing failure. Anything else is reported as a generic 500. */
 export class AppError extends Error {
   constructor(
@@ -55,7 +58,8 @@ function toErrorBody(err: unknown): ErrorBody {
   return {
     status,
     code: HttpStatus[status] ?? 'BAD_REQUEST',
-    message: String((err as Error).message),
+    // an unknown route: the uniform A05 answer, not Express's "Cannot POST /api/…" (023 QA TC-072)
+    message: status === 404 ? NOT_FOUND_MESSAGE : String((err as Error).message),
   };
 }
 

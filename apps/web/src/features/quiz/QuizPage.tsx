@@ -14,6 +14,8 @@ import { ResultPanel } from './ResultPanel';
 import { RulesPanel } from './RulesPanel';
 import { type SceneState, Studio } from './Studio';
 import { MissionNotice } from '../missions/MissionNotice';
+import { canWebGL } from '../chibi/webgl';
+import { Scene3DError, type Scene3DFailure } from '../village/Scene3DError';
 import './quiz.css';
 
 const GAME_PATH = SCREENS.find((s) => s.id === 'S22')?.path ?? '/tu-hoc/tro-choi';
@@ -55,8 +57,16 @@ export function QuizPage() {
   const sound = useQuizStore((s) => s.sound);
   const receivedAt = useQuizStore((s) => s.receivedAt);
   const [scene, setScene] = useState<SceneState>('loading');
+  // V26-96: no 3D (no WebGL, or the studio failed) — the error screen, and the round is not opened
+  // (V26-99 P3: with the reason it is logged with)
+  const [fail3d, setFail3d] = useState<Scene3DFailure | null>(() =>
+    canWebGL() ? null : 'noWebGL',
+  );
+  const no3d = fail3d !== null;
   const fpsRef = useRef<() => number>(() => 0);
   const [fps, setFps] = useState(0);
+  const qualityRef = useRef<() => number>(() => 0);
+  const [quality, setQuality] = useState(0);
   const [now, setNow] = useState(0);
   // the HV reacts to the system's grading: happy when right or won, sad when wrong, timed out or lost, calm when skipped
   const graded = round?.question.graded ?? null;
@@ -76,9 +86,10 @@ export function QuizPage() {
             : 'neutral';
 
   useEffect(() => {
+    if (no3d) return;
     reset();
     void load(true);
-  }, [reset, load]);
+  }, [reset, load, no3d]);
 
   // AC-13.2 – AC-13.4: the device's choice applies at once; leaving S25 silences it
   useEffect(() => {
@@ -104,6 +115,7 @@ export function QuizPage() {
   useEffect(() => {
     const timer = setInterval(() => {
       setFps(fpsRef.current());
+      setQuality(qualityRef.current());
       setNow(performance.now());
     }, 1000);
     return () => clearInterval(timer);
@@ -129,7 +141,16 @@ export function QuizPage() {
         : Math.max(0, Math.round(remainingMs - Math.max(0, now - receivedAt))),
     scene,
     fps,
+    quality,
   });
+
+  if (no3d)
+    return (
+      <div className="quiz quiz--error">
+        <h1 className="sr-only">{QUIZ_NAME}</h1>
+        <Scene3DError screen="S25" reason={fail3d ?? 'init'} />
+      </div>
+    );
 
   return (
     <div className="quiz" data-quiz-state={qaState}>
@@ -141,7 +162,9 @@ export function QuizPage() {
         mood={mood}
         mc={mc}
         onScene={onScene}
+        onFail={(reason) => setFail3d((r) => r ?? reason)}
         fpsRef={fpsRef}
+        qualityRef={qualityRef}
       />
       <div className="quiz__panel">
         {panel === 'rules' && <RulesPanel onExit={home} tools={tools} />}

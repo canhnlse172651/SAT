@@ -1,0 +1,1455 @@
+{
+  "version": "1.0",
+  "module": "IT-001-to-006",
+  "module_display": "Integration Test — modules 001–006 + 008",
+  "sources": [
+    "specs/001-accounts-auth/spec.md + specs/001-accounts-auth/test-cases.md",
+    "specs/002-curriculum/spec.md + specs/002-curriculum/test-cases.md",
+    "specs/003-classes/spec.md + specs/003-classes/test-cases.md",
+    "specs/004-lessons-flashcards/spec.md + specs/004-lessons-flashcards/test-cases.md",
+    "specs/005-exercises/spec.md + specs/005-exercises/test-cases.md",
+    "specs/006-exams/spec.md + specs/006-exams/test-cases.md",
+    "specs/008-scoring-leaderboard/spec.md + specs/008-scoring-leaderboard/test-cases.md"
+  ],
+  "fields": [
+    {
+      "field": "IT-A",
+      "label": "Onboarding & cô lập workspace",
+      "type": "integration-flow",
+      "modules": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "008"
+      ]
+    },
+    {
+      "field": "IT-B",
+      "label": "Vòng đời học viên ↔ Lớp",
+      "type": "integration-flow",
+      "modules": [
+        "001",
+        "003"
+      ]
+    },
+    {
+      "field": "IT-C",
+      "label": "Giáo trình ↔ Lớp",
+      "type": "integration-flow",
+      "modules": [
+        "002",
+        "003"
+      ]
+    },
+    {
+      "field": "IT-D",
+      "label": "Hiển thị nội dung cho HV",
+      "type": "integration-flow",
+      "modules": [
+        "002",
+        "003",
+        "004",
+        "005"
+      ]
+    },
+    {
+      "field": "IT-E",
+      "label": "Hạn nộp ↔ Bài tập ↔ Email nhắc",
+      "type": "integration-flow",
+      "modules": [
+        "003",
+        "005",
+        "001"
+      ]
+    },
+    {
+      "field": "IT-F",
+      "label": "Bước học ↔ Bộ bài tập",
+      "type": "integration-flow",
+      "modules": [
+        "004",
+        "005",
+        "003"
+      ]
+    },
+    {
+      "field": "IT-G",
+      "label": "Trạng thái tài khoản ↔ Việc học",
+      "type": "integration-flow",
+      "modules": [
+        "001",
+        "003",
+        "004",
+        "005",
+        "006"
+      ]
+    },
+    {
+      "field": "IT-H",
+      "label": "Bài thi ↔ Lớp ↔ Tài khoản",
+      "type": "integration-flow",
+      "modules": [
+        "006",
+        "003",
+        "001",
+        "005"
+      ]
+    },
+    {
+      "field": "IT-J",
+      "label": "Điểm & Xếp hạng end-to-end",
+      "type": "integration-flow",
+      "modules": [
+        "008",
+        "005",
+        "006",
+        "003",
+        "001",
+        "002"
+      ]
+    },
+    {
+      "field": "IT-I",
+      "label": "Smoke toàn chuỗi",
+      "type": "integration-flow",
+      "modules": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "008"
+      ]
+    }
+  ],
+  "business_rules": [
+    {
+      "id": "001:AC-1.1",
+      "text": "WHEN một khách gửi biểu mẫu A02 với Họ tên, Email, Mật khẩu và Xác nhận mật khẩu đều hợp lệ THE SYSTEM SHALL tạo một tài khoản GV kèm một workspace mới chỉ thuộc về tài khoản đó (chưa có HV, Giáo trình hay Lớp; Kho nội dung tự học được nạp Bộ nội dung mẫu HSK "
+    },
+    {
+      "id": "001:AC-1.2",
+      "text": "IF Email nhập ở A02 đã được dùng cho bất kỳ tài khoản GV hoặc HV nào THEN THE SYSTEM SHALL không tạo tài khoản và hiển thị \"Email này đã được sử dụng.\" mà không cho biết tài khoản đó có vai trò gì hay thuộc workspace nào."
+    },
+    {
+      "id": "001:AC-10.1",
+      "text": "WHEN báo cáo kiểm tra có ít nhất một dòng hợp lệ và GV chọn \"Nhập N học viên hợp lệ\" THE SYSTEM SHALL thêm HV cho đúng các dòng hợp lệ và bỏ qua mọi dòng lỗi, mỗi HV thuộc workspace của GV ở trạng thái Chưa kích hoạt."
+    },
+    {
+      "id": "001:AC-10.2",
+      "text": "WHEN việc nhập hoàn tất THE SYSTEM SHALL hiển thị dòng \"Đã thêm N học viên ở trạng thái Chưa kích hoạt. Học viên chỉ đăng nhập được sau khi bạn bấm Kích hoạt ở danh sách học viên.\" và danh sách Họ tên, Email kèm nhãn \"Chưa kích hoạt\" của từng HV vừa thêm."
+    },
+    {
+      "id": "001:AC-11.1",
+      "text": "WHEN GV mở T11 THE SYSTEM SHALL chỉ hiển thị các HV thuộc workspace của GV, mỗi dòng gồm ảnh đại diện (theo module 011), Họ tên, Email, Số điện thoại, trạng thái (Chưa kích hoạt, Đang gửi email, Đã kích hoạt, Gửi email thất bại hoặc Đã khóa), số Lớp đang tham "
+    },
+    {
+      "id": "001:AC-11.5",
+      "text": "IF danh sách cần hiển thị không có HV nào THEN THE SYSTEM SHALL hiển thị \"Chưa có học viên nào.\" kèm nút \"Thêm học viên\" và \"Import Excel\" khi workspace chưa có HV, hoặc \"Không tìm thấy học viên phù hợp.\" kèm nút \"Xóa bộ lọc\" khi đang tìm kiếm hoặc lọc."
+    },
+    {
+      "id": "001:AC-12.1",
+      "text": "WHEN GV xác nhận \"Đặt lại mật khẩu\" cho một HV Đã kích hoạt THE SYSTEM SHALL tạo mật khẩu ngẫu nhiên mới (AC-2.5), làm mật khẩu cũ mất hiệu lực, kết thúc mọi phiên của HV, gửi thư mật khẩu mới (AC-17.2) tới Email của HV, chuyển HV sang Đang gửi email và hiển t"
+    },
+    {
+      "id": "001:AC-12.2",
+      "text": "WHEN GV xác nhận \"Khóa tài khoản\" cho một HV Đã kích hoạt hoặc Gửi email thất bại THE SYSTEM SHALL chuyển HV sang Đã khóa, kết thúc mọi phiên của HV, và giữ nguyên thông tin cá nhân, Bài nộp, Điểm và tư cách thành viên các Lớp của HV."
+    },
+    {
+      "id": "001:AC-12.3",
+      "text": "IF HV thực hiện một thao tác bằng phiên đã bị kết thúc do tài khoản bị khóa THEN THE SYSTEM SHALL không thực hiện thao tác, chuyển HV về A01 và hiển thị \"Tài khoản của bạn đã bị khóa. Vui lòng liên hệ giáo viên của bạn.\""
+    },
+    {
+      "id": "001:AC-12.4",
+      "text": "WHEN GV chọn \"Mở khóa\" cho một HV Đã khóa THE SYSTEM SHALL đưa HV về đúng trạng thái trước khi bị khóa (Đã kích hoạt hoặc Gửi email thất bại), cho phép HV đăng nhập bằng mật khẩu hiện có, không tạo mật khẩu mới và không gửi thư."
+    },
+    {
+      "id": "001:AC-13.1",
+      "text": "WHEN GV chọn \"Xóa\" cho một HV THE SYSTEM SHALL hiển thị hộp thoại xác nhận nêu Họ tên, Email, số Lớp HV đang tham gia và cảnh báo \"Thao tác này không thể hoàn tác.\" trước khi xóa."
+    },
+    {
+      "id": "001:AC-13.2",
+      "text": "WHEN GV xác nhận xóa một HV chưa có Bài nộp nào (ở bất kỳ trạng thái nào) THE SYSTEM SHALL xóa vĩnh viễn HV, tài khoản đăng nhập nếu có, thông tin cá nhân và mọi dữ liệu học tập của HV, gỡ HV khỏi mọi Lớp, kết thúc mọi phiên của HV, và cho phép dùng lại Email "
+    },
+    {
+      "id": "001:AC-13.3",
+      "text": "IF HV đã có ít nhất một Bài nộp tại thời điểm GV xác nhận xóa THEN THE SYSTEM SHALL không xóa và hiển thị \"Học viên đã có bài nộp nên không thể xóa để giữ kết quả học tập. Bạn có thể khóa tài khoản thay thế.\" kèm nút \"Khóa tài khoản\"."
+    },
+    {
+      "id": "001:AC-16.1",
+      "text": "THE SYSTEM SHALL chỉ cho mỗi GV xem, tìm kiếm và thao tác trên các HV thuộc workspace của chính GV đó, và mọi danh sách, kết quả tìm kiếm hay ô chọn HV (kể cả ở T03 của module 003) chỉ chứa HV của workspace đó."
+    },
+    {
+      "id": "001:AC-16.2",
+      "text": "IF một GV yêu cầu xem hoặc thao tác trên một HV hay bất kỳ dữ liệu nào thuộc workspace khác, kể cả bằng cách mở đường dẫn trực tiếp THEN THE SYSTEM SHALL không thực hiện gì và hiển thị đúng phản hồi \"Không tìm thấy nội dung bạn yêu cầu.\" như khi dữ liệu không "
+    },
+    {
+      "id": "001:AC-16.3",
+      "text": "IF một HV mở một màn hình hoặc yêu cầu một chức năng dành cho GV (T01–T21) THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và chuyển HV về S01."
+    },
+    {
+      "id": "001:AC-16.4",
+      "text": "IF một GV mở một màn hình dành cho HV (S01–S12) THEN THE SYSTEM SHALL không hiển thị màn hình đó và chuyển GV về T01."
+    },
+    {
+      "id": "001:AC-17.2",
+      "text": "WHEN hệ thống gửi thư mật khẩu mới cho một HV THE SYSTEM SHALL dùng tiêu đề \"[SAT] Mật khẩu mới cho tài khoản của bạn\" và nội dung gồm: \"Chào [Họ tên HV],\", câu \"Giáo viên [Họ tên GV] đã đặt lại mật khẩu tài khoản SAT của bạn. Mật khẩu cũ không còn dùng được.\""
+    },
+    {
+      "id": "001:AC-17.5",
+      "text": "THE SYSTEM SHALL gửi thư nhắc hạn nộp bài tập của module 003 — một thư cho mỗi HV mỗi lớp mỗi ngày hạn nộp (gộp mọi bộ bài tập của lớp đó hết hạn hôm đó mà HV chưa nộp), tiêu đề \"[SAT] Hôm nay là hạn nộp bài tập – {tên lớp}\", đúng một nút \"Làm bài ngay\", câu v"
+    },
+    {
+      "id": "001:AC-18.2",
+      "text": "IF dịch vụ gửi thư không nhận thư của một HV sau mọi lần thử trong vòng 10 phút, hoặc báo trong vòng 24 giờ sau khi nhận rằng địa chỉ không nhận được thư THEN THE SYSTEM SHALL chuyển HV sang Gửi email thất bại và hiển thị trên dòng HV ở T11 lý do tương ứng \"Ch"
+    },
+    {
+      "id": "001:AC-18.3",
+      "text": "WHILE workspace có ít nhất một HV ở trạng thái Gửi email thất bại THE SYSTEM SHALL hiển thị ở đầu T11 dòng \"Có N học viên gửi email thất bại.\" kèm nút \"Xem\" áp dụng bộ lọc Gửi email thất bại."
+    },
+    {
+      "id": "001:AC-18.4",
+      "text": "WHEN GV chọn \"Gửi lại\" cho một HV Gửi email thất bại, hoặc cho nhiều HV đã chọn (sau hộp thoại xác nhận \"Gửi lại email cho N học viên? Mỗi học viên nhận một mật khẩu ngẫu nhiên mới.\" với N chỉ tính HV Gửi email thất bại; số bị bỏ qua, giới hạn 500 và tóm tắt \""
+    },
+    {
+      "id": "001:AC-20.2",
+      "text": "THE SYSTEM SHALL hiển thị trên thanh bên của GV mục \"Kho tự học\" và không hiển thị mục \"Tự học\", và WHEN GV chọn \"Kho tự học\" THE SYSTEM SHALL mở T23 (module 016)."
+    },
+    {
+      "id": "001:AC-20.4",
+      "text": "IF một GV mở một màn hình S13–S20 hoặc yêu cầu một chức năng tự học dành cho người học, kể cả bằng đường dẫn trực tiếp THEN THE SYSTEM SHALL không hiển thị dữ liệu nào, không thực hiện thao tác và hiển thị A05 \"Không tìm thấy nội dung bạn yêu cầu.\" (GV xem trư"
+    },
+    {
+      "id": "001:AC-3.3",
+      "text": "IF Email không thuộc tài khoản nào, thuộc một HV Chưa kích hoạt, mật khẩu sai, hoặc tài khoản đã bị xóa THEN THE SYSTEM SHALL từ chối đăng nhập với cùng một thông báo \"Email hoặc mật khẩu không đúng.\" cho mọi trường hợp đó."
+    },
+    {
+      "id": "001:AC-3.4",
+      "text": "IF một HV gửi đúng Email và mật khẩu nhưng tài khoản đang Đã khóa THEN THE SYSTEM SHALL từ chối đăng nhập và hiển thị \"Tài khoản của bạn đã bị khóa. Vui lòng liên hệ giáo viên của bạn.\""
+    },
+    {
+      "id": "001:AC-5.3",
+      "text": "IF một phiên của HV không có thao tác nào trong 30 ngày liên tục THEN THE SYSTEM SHALL kết thúc phiên đó."
+    },
+    {
+      "id": "001:AC-5.4",
+      "text": "WHEN người dùng thực hiện một thao tác bằng phiên đã hết hạn hoặc đã bị kết thúc THE SYSTEM SHALL không thực hiện thao tác đó, chuyển đến A01 và hiển thị \"Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.\", trừ trường hợp tài khoản bị khóa (AC-12.3)."
+    },
+    {
+      "id": "001:AC-5.5",
+      "text": "WHEN một người chưa đăng nhập mở một màn hình cần đăng nhập THE SYSTEM SHALL chuyển đến A01 và, sau khi đăng nhập thành công, đưa người dùng trở lại đúng màn hình đó nếu vai trò của họ được phép xem, nếu không thì về trang chủ theo vai trò."
+    },
+    {
+      "id": "001:AC-7.1",
+      "text": "WHEN GV chọn \"Kích hoạt\" trên dòng của một HV đang Chưa kích hoạt THE SYSTEM SHALL tạo tài khoản đăng nhập dùng Email của HV, tạo một mật khẩu ngẫu nhiên (AC-2.5), gửi thư kích hoạt (AC-17.1) tới Email đó, hiển thị cho GV \"Đang gửi email đăng nhập tới [Email]…"
+    },
+    {
+      "id": "001:AC-7.2",
+      "text": "WHEN GV chọn nhiều HV ở T11 (từng dòng, cả trang, hoặc \"Chọn tất cả N học viên khớp bộ lọc\") rồi chọn \"Kích hoạt\" THE SYSTEM SHALL hiển thị hộp thoại xác nhận \"Kích hoạt N học viên? Hệ thống sẽ tạo tài khoản và gửi email đăng nhập tới từng học viên.\", trong đó"
+    },
+    {
+      "id": "001:AC-7.3",
+      "text": "WHEN GV xác nhận kích hoạt hàng loạt THE SYSTEM SHALL kích hoạt từng HV như AC-7.1, độc lập với nhau để thư của một HV gửi thất bại không ngăn các HV khác được kích hoạt, và khi mọi thư của lần đó đã có kết quả thì hiển thị trên T11 tóm tắt \"Kích hoạt xong: X "
+    },
+    {
+      "id": "001:AC-7.6",
+      "text": "WHILE một HV đang Chưa kích hoạt THE SYSTEM SHALL cho phép GV thêm HV đó vào Lớp (module 003) như một HV đã kích hoạt, và giữ nguyên tư cách thành viên Lớp đó khi HV được kích hoạt sau này."
+    },
+    {
+      "id": "001:AC-8.3",
+      "text": "WHEN GV đóng T12 THE SYSTEM SHALL đóng hộp thoại mà không hỏi xác nhận và hiển thị các HV vừa thêm ở đầu T11 với trạng thái Chưa kích hoạt."
+    },
+    {
+      "id": "001:AC-8.4",
+      "text": "IF Email nhập ở T12 đã được dùng cho bất kỳ tài khoản GV hoặc HV nào (kể cả HV Chưa kích hoạt) THEN THE SYSTEM SHALL không thêm HV và hiển thị \"Email này đã được sử dụng.\" mà không cho biết tài khoản đó có vai trò gì hay thuộc workspace nào."
+    },
+    {
+      "id": "001:AC-9.4",
+      "text": "WHEN GV tải lên một tệp hợp lệ về cấu trúc THE SYSTEM SHALL kiểm tra từng dòng dữ liệu theo đúng quy tắc của AC-8.4 và AC-8.5, bỏ qua các dòng hoàn toàn trống, và hiển thị báo cáo kiểm tra gồm tổng số dòng, số dòng hợp lệ, số dòng lỗi, và với mỗi dòng lỗi: số "
+    },
+    {
+      "id": "002:AC-1.2",
+      "text": "WHEN GV gửi biểu mẫu tạo với dữ liệu hợp lệ THE SYSTEM SHALL tạo giáo trình thuộc workspace của GV, chưa có Bài nào, hiển thị \"Đã tạo giáo trình\" và mở T06 của giáo trình đó."
+    },
+    {
+      "id": "002:AC-1.4",
+      "text": "IF Tên trùng với tên một giáo trình khác trong cùng workspace (không phân biệt hoa/thường, sau khi bỏ khoảng trắng thừa, kể cả giáo trình Đã lưu trữ) THEN THE SYSTEM SHALL không tạo giáo trình và hiển thị tại trường Tên \"Tên giáo trình đã tồn tại\"."
+    },
+    {
+      "id": "002:AC-10.1",
+      "text": "THE SYSTEM SHALL chỉ đưa vào nội dung HV được thấy những Bài Đã xuất bản của giáo trình mà lớp HV đang học sử dụng và, trong mỗi Bài đó, chỉ những mục Đã xuất bản (không gồm mục Nháp và mục Lưu trữ); các điều kiện theo lớp (ngày bắt đầu A9 và phần bị ẩn ở lớp "
+    },
+    {
+      "id": "002:AC-10.3",
+      "text": "THE SYSTEM SHALL không hiển thị cho HV một phần không có mục nào HV được thấy, và không hiển thị một Bài không có mục nào HV được thấy."
+    },
+    {
+      "id": "002:AC-10.5",
+      "text": "IF HV mở bằng đường dẫn trực tiếp một Bài hoặc mục mà HV không được thấy theo AC-10.1 (Nháp, Lưu trữ, thuộc Bài Nháp, đã bị xóa, hoặc không thuộc giáo trình của lớp nào HV đang học) THEN THE SYSTEM SHALL hiển thị A05 \"Không tìm thấy nội dung bạn yêu cầu.\" mà k"
+    },
+    {
+      "id": "002:AC-10.6",
+      "text": "WHEN GV lưu thay đổi về tên, thứ tự, trạng thái hoặc nội dung của Bài hay mục trong giáo trình đang được lớp sử dụng THE SYSTEM SHALL áp dụng thay đổi cho HV của mọi lớp dùng giáo trình ở lần HV mở hoặc tải lại trang kế tiếp, không cần GV thao tác thêm ở từng "
+    },
+    {
+      "id": "002:AC-13.1",
+      "text": "WHEN GV chọn \"Xóa giáo trình\" cho giáo trình không được lớp nào sử dụng và không có mục nào có dữ liệu học tập THE SYSTEM SHALL hiển thị hộp xác nhận \"Xóa giáo trình {tên}?\" kèm \"Sẽ xóa {N} bài cùng mọi mục. Thao tác không thể hoàn tác.\" và nút \"Xóa giáo trình"
+    },
+    {
+      "id": "002:AC-13.2",
+      "text": "IF giáo trình đang được ít nhất một lớp sử dụng (ở bất kỳ trạng thái nào) THEN THE SYSTEM SHALL không xóa, hiển thị \"Không thể xóa: giáo trình đang được dùng bởi N lớp.\" kèm tên các lớp và gợi ý \"Lưu trữ\" thay thế."
+    },
+    {
+      "id": "002:AC-13.4",
+      "text": "IF giáo trình được gán cho một lớp hoặc phát sinh dữ liệu học tập sau khi hộp xác nhận xóa đã mở THEN THE SYSTEM SHALL không xóa khi GV xác nhận và hiển thị thông báo tương ứng của AC-13.2 hoặc AC-13.3."
+    },
+    {
+      "id": "002:AC-13.5",
+      "text": "WHEN GV chọn \"Lưu trữ\" cho một giáo trình Hoạt động THE SYSTEM SHALL chuyển giáo trình sang Đã lưu trữ, ẩn nó khỏi danh sách mặc định của T05 và khỏi danh sách giáo trình có thể chọn cho lớp, trong khi các lớp đang dùng vẫn hiển thị nội dung cho HV như trước v"
+    },
+    {
+      "id": "002:AC-13.6",
+      "text": "WHEN GV bật bộ lọc \"Đã lưu trữ\" trên T05 và chọn \"Khôi phục\" cho một giáo trình THE SYSTEM SHALL chuyển giáo trình về Hoạt động, hiển thị lại trong danh sách mặc định và cho phép chọn lại cho lớp."
+    },
+    {
+      "id": "002:AC-15.2",
+      "text": "WHEN GV xác nhận nhân bản với Tên và Cấp độ HSK hợp lệ THE SYSTEM SHALL tạo giáo trình mới ở tình trạng Hoạt động gồm mô tả, ảnh bìa và bản sao đầy đủ mọi Bài theo cùng thứ tự, mỗi Bài với các bước học và bộ bài tập được sao chép theo cùng phạm vi và thứ tự nh"
+    },
+    {
+      "id": "002:AC-15.3",
+      "text": "THE SYSTEM SHALL tạo bản sao ở tình trạng chưa được lớp nào sử dụng và không mang theo bất kỳ dữ liệu học tập, điểm, thiết lập theo lớp hay nội dung AI chưa duyệt nào."
+    },
+    {
+      "id": "002:AC-16.1",
+      "text": "WHEN GV chọn thao tác \"Xem như học viên\" của một Bài trên T06 THE SYSTEM SHALL mở T21 \"Xem như học viên\" gồm tên Bài, trạng thái Bài, tên giáo trình, nút \"Thoát xem trước\", hai tab \"Bài học\" | \"Bài tập\" (mỗi tab kèm số mục đang hiển thị, tab \"Bài học\" được chọ"
+    },
+    {
+      "id": "002:AC-16.2",
+      "text": "WHEN GV bật công tắc \"Gồm cả mục Nháp\" trên T21 THE SYSTEM SHALL hiển thị thêm mọi bước học và bộ bài tập Nháp của Bài ở đúng vị trí trong phần, mỗi mục kèm nhãn \"Nháp\", và khi GV tắt công tắc thì chỉ còn các mục Đã xuất bản; công tắc tắt mỗi lần T21 được mở."
+    },
+    {
+      "id": "002:AC-16.3",
+      "text": "WHILE GV xem một tab của T21 THE SYSTEM SHALL hiển thị đầy đủ ngay trong tab nội dung của từng mục được hiển thị như HV sẽ thấy khi mở mục — bước học như S03 theo quy tắc hiển thị của 004 (004 AC-7.6), bộ bài tập như S05 với mọi câu hỏi, GV chọn thử đáp án đượ"
+    },
+    {
+      "id": "002:AC-16.4",
+      "text": "WHILE GV ở chế độ xem trước THE SYSTEM SHALL không ghi nhận bất kỳ lượt làm, bài nộp hay điểm xếp hạng nào và không hiển thị đáp án mà HV không được thấy."
+    },
+    {
+      "id": "002:AC-16.5",
+      "text": "WHILE GV ở chế độ xem trước THE SYSTEM SHALL cho GV chọn thử đáp án của các câu hỏi nhưng không hiển thị nút nộp bài, không chấm câu trả lời thử và bỏ chúng khi GV rời màn hình."
+    },
+    {
+      "id": "002:AC-16.9",
+      "text": "WHEN GV chuyển giữa \"Web\" và \"Mobile\" trên T21 THE SYSTEM SHALL giữ nguyên tab đang chọn, các lựa chọn đáp án đang thử và trạng thái công tắc \"Gồm cả mục Nháp\", và không ghi nhận lượt làm, bài nộp hay điểm nào."
+    },
+    {
+      "id": "002:AC-17.2",
+      "text": "IF một GV mở hoặc thao tác trên giáo trình, Bài hoặc mục thuộc workspace khác (ví dụ qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL không thực hiện thao tác và hiển thị A05 \"Không tìm thấy nội dung bạn yêu cầu.\" giống hệt trường hợp nội dung không tồn tại, khô"
+    },
+    {
+      "id": "002:AC-17.3",
+      "text": "IF HV mở T05, T06, T18, T07 hoặc T21 THEN THE SYSTEM SHALL không hiển thị nội dung quản trị và đưa HV về S01."
+    },
+    {
+      "id": "002:AC-18.1",
+      "text": "WHEN GV bấm \"Lưu trữ\" trên một bước học hoặc bộ bài tập Đã xuất bản không có thay đổi chưa lưu trong tab Bài học hoặc tab Bài tập của T07 THE SYSTEM SHALL chuyển mục sang Lưu trữ ngay mà không hỏi xác nhận, giữ mục ở vị trí cũ trong phần và hiển thị \"Đã lưu tr"
+    },
+    {
+      "id": "002:AC-18.2",
+      "text": "WHILE một mục ở trạng thái Lưu trữ THE SYSTEM SHALL không hiển thị mục cho HV ở bất kỳ lớp nào và giữ nguyên mọi dữ liệu học tập của HV với mục."
+    },
+    {
+      "id": "002:AC-18.4",
+      "text": "WHEN GV bấm \"Khôi phục\" trên một mục Lưu trữ trong T07 THE SYSTEM SHALL chuyển mục về Đã xuất bản ngay ở đúng vị trí trong phần mà không hỏi xác nhận, hiển thị \"Đã khôi phục · Đã lưu\" và hiển thị lại mục cho HV đủ điều kiện cùng dữ liệu học tập trước đó."
+    },
+    {
+      "id": "002:AC-2.3",
+      "text": "WHEN GV đổi Cấp độ HSK của giáo trình đang được ít nhất một lớp sử dụng THE SYSTEM SHALL cho phép đổi mà không có hạn chế nào khác ngoài hộp xác nhận \"Giáo trình đang được dùng bởi N lớp. Bạn có chắc muốn đổi cấp độ HSK?\", lưu cấp độ mới và hiển thị \"Đã lưu th"
+    },
+    {
+      "id": "002:AC-2.4",
+      "text": "WHEN GV lưu thay đổi tên, cấp độ HSK, mô tả hoặc ảnh bìa của giáo trình đang được lớp sử dụng THE SYSTEM SHALL hiển thị thông tin mới ở mọi lớp dùng giáo trình (cho GV và HV của các lớp đó) ở lần mở hoặc tải lại trang kế tiếp, không cần GV thao tác thêm ở từng"
+    },
+    {
+      "id": "002:AC-3.1",
+      "text": "WHEN GV mở T05 THE SYSTEM SHALL hiển thị các giáo trình Hoạt động của workspace, sắp xếp theo thời điểm cập nhật gần nhất giảm dần, mỗi giáo trình gồm ảnh bìa (hoặc ảnh mặc định mang nhãn cấp độ nếu chưa có), tên, nhãn cấp độ HSK, số Bài và số Bài Đã xuất bản "
+    },
+    {
+      "id": "002:AC-3.4",
+      "text": "WHILE workspace chưa có giáo trình nào THE SYSTEM SHALL hiển thị trên T05 trạng thái trống \"Bạn chưa có giáo trình nào\" kèm nút \"Tạo giáo trình\"."
+    },
+    {
+      "id": "002:AC-4.1",
+      "text": "WHEN GV mở một giáo trình THE SYSTEM SHALL hiển thị T06 gồm tên, cấp độ HSK, mô tả, ảnh bìa, \"Dùng bởi N lớp\" và danh sách Bài theo thứ tự hiện tại, mỗi Bài gồm số thứ tự, tên, trạng thái (Nháp / Đã xuất bản), tóm tắt 2 phần (ví dụ \"8 bước học · 5 bộ bài tập ·"
+    },
+    {
+      "id": "002:AC-4.3",
+      "text": "WHILE giáo trình đang được ít nhất một lớp sử dụng THE SYSTEM SHALL hiển thị trên T06 và T18 thông báo \"Giáo trình đang được dùng bởi N lớp. Thay đổi với nội dung đã xuất bản sẽ hiển thị ngay cho học viên các lớp này.\""
+    },
+    {
+      "id": "002:AC-4.4",
+      "text": "WHEN GV mở danh sách \"Lớp sử dụng\" trên T06 THE SYSTEM SHALL liệt kê tên, trạng thái (Sắp bắt đầu / Đang học / Đã kết thúc) và ngày bắt đầu của từng lớp dùng giáo trình, mỗi lớp dẫn tới tab Nội dung của T04 của lớp đó, hoặc \"Chưa có lớp nào.\" khi giáo trình ch"
+    },
+    {
+      "id": "002:AC-9.1",
+      "text": "WHEN GV bấm \"Xuất bản\" trên một mục Nháp trong tab Bài học hoặc tab Bài tập của T07 THE SYSTEM SHALL lưu cùng lúc các thay đổi chưa lưu của mục, chuyển mục sang Đã xuất bản ngay mà không hỏi xác nhận và hiển thị \"Đã xuất bản · Đã lưu lúc {HH:mm}\"."
+    },
+    {
+      "id": "002:AC-9.3",
+      "text": "WHEN GV chọn \"Xuất bản bài\" cho một Bài Nháp trên T06 hoặc T18, hoặc chọn thao tác xuất bản cho một Bài Đã xuất bản còn mục Nháp trên T18 hay T07 (AC-7.11), THE SYSTEM SHALL hiển thị hộp thoại \"Xuất bản “{tên Bài}”\" liệt kê theo từng phần Bài học, Bài tập các "
+    },
+    {
+      "id": "002:AC-9.4",
+      "text": "WHEN GV xác nhận hộp thoại xuất bản bài THE SYSTEM SHALL chuyển Bài và mọi mục được chọn sang Đã xuất bản trong cùng một thao tác (không thay đổi gì nếu thao tác không thành công), giữ các mục còn lại ở Nháp và hiển thị \"Đã xuất bản bài\"."
+    },
+    {
+      "id": "002:AC-9.6",
+      "text": "THE SYSTEM SHALL chỉ cho phép các chuyển trạng thái: Bài Nháp → Đã xuất bản; bước học và bộ bài tập Nháp → Đã xuất bản, Đã xuất bản → Lưu trữ, Lưu trữ → Đã xuất bản (REQ-18), trong đó mục được lưu từ nội dung AI đã duyệt bắt đầu ngay ở Đã xuất bản (AC-11.5); k"
+    },
+    {
+      "id": "002:NFR-6",
+      "text": "Security: 100% thao tác của REQ-17 và AC-10.5 được kiểm thử tự động với tài khoản GV của workspace khác và tài khoản HV, với 0 trường hợp xem hoặc thay đổi được dữ liệu ngoài phạm vi."
+    },
+    {
+      "id": "003:AC-10.1",
+      "text": "WHEN GV bấm \"Kết thúc lớp\" ở một lớp Đang học và xác nhận \"Kết thúc lớp {tên lớp}? Học viên sẽ chỉ xem lại được bài học và kết quả, không thể làm bài tập mới. Bạn có thể mở lại lớp sau.\" THE SYSTEM SHALL chuyển lớp sang \"Đã kết thúc\" với ngày kết thúc là hôm n"
+    },
+    {
+      "id": "003:AC-10.3",
+      "text": "WHILE lớp ở trạng thái Đã kết thúc THE SYSTEM SHALL chỉ cho GV sửa tên lớp, mô tả, lịch học, mở lại lớp, xóa lớp (theo REQ-11) và xem các bài nộp đã có ở chế độ chỉ đọc; các thao tác đổi ngày bắt đầu, thêm hoặc gỡ HV, đổi giáo trình, ẩn/hiện nội dung và đặt, đ"
+    },
+    {
+      "id": "003:AC-10.4",
+      "text": "WHEN GV bấm \"Mở lại lớp\" ở một lớp Đã kết thúc và xác nhận THE SYSTEM SHALL chuyển lớp về \"Đang học\", xóa ngày kết thúc, hiển thị \"Đã mở lại lớp\" và HV lại được làm bài tập theo quy tắc của module 005."
+    },
+    {
+      "id": "003:AC-11.1",
+      "text": "WHEN GV bấm \"Xóa lớp\" ở một lớp chưa có bài nộp nào và xác nhận \"Xóa lớp {tên lớp}? Lớp có {N} học viên. Thao tác này không thể hoàn tác.\" THE SYSTEM SHALL xóa lớp vĩnh viễn, đưa GV về T02 với thông báo \"Đã xóa lớp «{tên lớp}»\" và lớp biến mất khỏi T02 và S01 "
+    },
+    {
+      "id": "003:AC-11.2",
+      "text": "WHEN một lớp bị xóa THE SYSTEM SHALL giữ nguyên tài khoản các HV, tư cách thành viên của họ ở các lớp khác và giáo trình đã gán, và cho phép dùng lại tên lớp đó cho lớp mới."
+    },
+    {
+      "id": "003:AC-11.3",
+      "text": "IF lớp đã có ít nhất một bài nộp của HV (kể cả của HV đã bị gỡ khỏi lớp), dù là bài nộp bộ bài tập (005) hay bài nộp bài thi được giao cho lớp (006, kể cả bài nộp tự động) THEN THE SYSTEM SHALL vô hiệu hóa \"Xóa lớp\" và hiển thị \"Không thể xóa lớp đã có bài nộp"
+    },
+    {
+      "id": "003:AC-11.4",
+      "text": "IF lớp phát sinh bài nộp đầu tiên trong khoảng giữa lúc GV mở hộp thoại xóa và lúc xác nhận THEN THE SYSTEM SHALL từ chối xóa, giữ nguyên lớp và hiển thị thông báo của AC-11.3."
+    },
+    {
+      "id": "003:AC-11.5",
+      "text": "WHEN một lớp chưa có bài nộp nào bị xóa THE SYSTEM SHALL bỏ lớp đó khỏi danh sách lớp được giao của mọi bài thi (006) đang được giao cho lớp, mà không thay đổi bài thi hay việc giao bài thi cho các lớp khác."
+    },
+    {
+      "id": "003:AC-12.1",
+      "text": "WHEN HV mở S01 THE SYSTEM SHALL hiển thị một thẻ cho mỗi lớp mà HV đang là thành viên, gồm tên lớp, nhãn trạng thái, ngày bắt đầu, tên giáo trình kèm cấp độ HSK và tóm tắt tiến độ bài tập của chính HV do module 009 cung cấp, xếp theo thứ tự Đang học (ngày bắt "
+    },
+    {
+      "id": "003:AC-12.2",
+      "text": "WHILE lớp ở trạng thái Sắp bắt đầu THE SYSTEM SHALL hiển thị trên thẻ lớp ở S01 dòng \"Bắt đầu ngày {dd/mm/yyyy}\" thay cho tóm tắt tiến độ."
+    },
+    {
+      "id": "003:AC-13.1",
+      "text": "WHEN HV mở S02 của một lớp Đang học hoặc Đã kết thúc THE SYSTEM SHALL hiển thị tên lớp, nhãn trạng thái, ngày bắt đầu, giáo trình (tên + cấp độ HSK), lịch học (nếu có), tóm tắt tiến độ bài tập của chính HV trong lớp do module 009 cung cấp, liên kết tới S09 và "
+    },
+    {
+      "id": "003:AC-13.4",
+      "text": "THE SYSTEM SHALL hiển thị ở S02, thay cho tiến độ bài tập của một Bài, nhãn \"Chưa có bài tập\" khi Bài có bước học nhưng không có bộ bài tập nào hiển thị với HV, và nhãn \"Chưa có nội dung\" khi Bài không có nội dung nào hiển thị với HV."
+    },
+    {
+      "id": "003:AC-13.5",
+      "text": "WHEN lớp Đang học hoặc Đã kết thúc không có Bài nào hiển thị với HV THE SYSTEM SHALL hiển thị ở S02 thông điệp \"Lớp chưa có bài nào. Giáo viên sẽ cập nhật nội dung sau.\""
+    },
+    {
+      "id": "003:AC-13.6",
+      "text": "THE SYSTEM SHALL xác định danh sách Bài, nhãn phần, trạng thái và tiến độ hiển thị ở S02 và S11 riêng cho từng lớp, kể cả khi HV thuộc hai lớp dùng cùng giáo trình với thiết lập ẩn khác nhau."
+    },
+    {
+      "id": "003:AC-13.7",
+      "text": "WHILE một Bài có ít nhất một bộ bài tập hiển thị với HV nhưng không bộ nào đang mở trong lớp (chưa bộ nào có hạn nộp hiệu lực — module 005) THE SYSTEM SHALL hiển thị nhãn \"Bài tập chưa mở\" thay cho tiến độ bài tập của Bài đó ở S02 và ở phần đầu S11."
+    },
+    {
+      "id": "003:AC-13.8",
+      "text": "WHILE lớp ở trạng thái Đang học hoặc Đã kết thúc và có ít nhất một bài thi được giao cho lớp mà HV thấy được theo 006 (006 AC-7.1) THE SYSTEM SHALL hiển thị ở S02 lối vào \"Bài thi của lớp ({N})\", với N là số bài thi đó, mở S07 \"Bài thi\" (006), và không hiển th"
+    },
+    {
+      "id": "003:AC-14.1",
+      "text": "THE SYSTEM SHALL xác định trạng thái lớp là \"Đã kết thúc\" nếu GV đã kết thúc lớp và chưa mở lại; nếu không thì là \"Sắp bắt đầu\" khi ngày hiện tại theo giờ Việt Nam (UTC+7) trước ngày bắt đầu và \"Đang học\" khi ngày hiện tại bằng hoặc sau ngày bắt đầu; nhãn này "
+    },
+    {
+      "id": "003:AC-14.2",
+      "text": "WHEN đến 00:00 (UTC+7) của ngày bắt đầu THE SYSTEM SHALL chuyển lớp từ Sắp bắt đầu sang Đang học mà không cần GV thao tác và mở nội dung lớp cho HV trong vòng 1 phút."
+    },
+    {
+      "id": "003:AC-14.3",
+      "text": "WHILE lớp ở trạng thái Sắp bắt đầu THE SYSTEM SHALL hiển thị ở S02 thông tin lớp và thông điệp \"Lớp sẽ bắt đầu vào ngày {dd/mm/yyyy}. Nội dung sẽ mở từ ngày này.\" thay cho danh sách Bài và danh sách Thành viên, và từ chối mở mọi Bài (S11), bước học và bộ bài t"
+    },
+    {
+      "id": "003:AC-14.4",
+      "text": "WHILE lớp ở trạng thái Đã kết thúc THE SYSTEM SHALL hiển thị ở S02 và S11 biểu ngữ \"Lớp đã kết thúc ngày {dd/mm/yyyy}. Bạn có thể xem lại bài học và kết quả, nhưng không thể làm bài mới.\", vẫn cho HV mở các Bài, bước học, bộ thẻ từ vựng và S06 \"Xem lại bài làm"
+    },
+    {
+      "id": "003:AC-14.5",
+      "text": "IF HV mở S02 hoặc S11, mở một nội dung hoặc nộp bài của một lớp mà HV không còn là thành viên hoặc lớp đã bị xóa THEN THE SYSTEM SHALL từ chối, hiển thị \"Bạn không thuộc lớp này hoặc lớp không còn tồn tại\" và đưa HV về S01."
+    },
+    {
+      "id": "003:AC-14.6",
+      "text": "IF một GV không phải chủ workspace của lớp mở T04 hoặc thực hiện bất kỳ thao tác quản lý lớp nào (kể cả ẩn/hiện nội dung), hoặc một thao tác của GV tham chiếu HV hay giáo trình thuộc workspace khác, THEN THE SYSTEM SHALL từ chối, hiển thị A05 \"Không tìm thấy n"
+    },
+    {
+      "id": "003:AC-16.1",
+      "text": "WHEN GV chọn \"Ẩn với lớp\" ở một phần đang Hiển thị và xác nhận \"Ẩn «{tên phần}» của «{tên Bài}» với lớp {tên lớp}? Học viên của lớp này sẽ không còn thấy phần này, kể cả kết quả đã làm. Điểm xếp hạng đã có được giữ nguyên. Các lớp khác dùng giáo trình này khôn"
+    },
+    {
+      "id": "003:AC-16.2",
+      "text": "WHEN GV chọn \"Hiện với lớp\" ở một phần Đang ẩn và xác nhận \"Hiện lại «{tên phần}» của «{tên Bài}» với lớp {tên lớp}? Học viên sẽ thấy lại phần này cùng toàn bộ kết quả đã làm trước đây.\" THE SYSTEM SHALL chuyển phần đó về \"Hiển thị\" chỉ trong lớp này, cập nhật"
+    },
+    {
+      "id": "003:AC-16.3",
+      "text": "IF tại lúc mở hộp xác nhận ẩn, phần cần ẩn là phần Bài tập và có HV của lớp đang làm dở bài tập trong phần đó THEN THE SYSTEM SHALL bổ sung vào hộp xác nhận dòng \"{N} học viên đang làm dở bài tập trong phần này — câu trả lời đã lưu được giữ lại nhưng không nộp"
+    },
+    {
+      "id": "003:AC-16.4",
+      "text": "WHEN GV chọn thao tác hàng loạt \"Ẩn {tên phần} ở mọi bài\" hoặc \"Hiện {tên phần} ở mọi bài\" ở đầu một cột, hoặc \"Ẩn cả bài\" hoặc \"Hiện cả bài\" ở một dòng Bài, và xác nhận hộp thoại nêu số phần sẽ thay đổi (ví dụ \"Ẩn «Bài tập» của {K} bài với lớp {tên lớp}?\") kè"
+    },
+    {
+      "id": "003:AC-17.1",
+      "text": "THE SYSTEM SHALL cho HV thấy và mở một nội dung của lớp (bước học, bộ bài tập) chỉ khi đồng thời: HV đang là thành viên lớp; lớp ở trạng thái Đang học hoặc Đã kết thúc; Bài chứa nội dung ở trạng thái Đã xuất bản; nội dung ở trạng thái Đã xuất bản (không phải N"
+    },
+    {
+      "id": "003:AC-17.3",
+      "text": "THE SYSTEM SHALL áp dụng thiết lập ẩn/hiện của một lớp chỉ cho HV của lớp đó, để HV của lớp khác dùng cùng giáo trình thấy phần theo thiết lập của lớp họ, và coi mọi phần của Bài mới xuất hiện trong giáo trình là \"Hiển thị\" với lớp cho tới khi GV ẩn."
+    },
+    {
+      "id": "003:AC-17.4",
+      "text": "WHILE một phần đang ẩn với lớp THE SYSTEM SHALL không hiển thị cho HV của lớp bất kỳ dấu vết nào của phần đó — tab ở S11, liên kết \"Luyện tập\" từ bước học, nhãn phần ở S02, kết quả, điểm, bài làm đã nộp (S06) và phần đóng góp vào tiến độ — trong khi kết quả bà"
+    },
+    {
+      "id": "003:AC-17.5",
+      "text": "IF HV là thành viên của một lớp Đang học hoặc Đã kết thúc mở qua đường dẫn trực tiếp một Bài hoặc một nội dung của lớp không hiển thị với HV theo AC-17.1 hoặc AC-17.2 THEN THE SYSTEM SHALL hiển thị A05 \"Không tìm thấy nội dung bạn yêu cầu.\" kèm nút quay về S02"
+    },
+    {
+      "id": "003:AC-17.6",
+      "text": "WHEN GV hiện lại một phần THE SYSTEM SHALL hiển thị lại cho HV của lớp toàn bộ phần đó cùng mọi dữ liệu làm bài tập HV đã có (bài nộp và điểm của bài nộp, xem lại được ở S06; lượt làm bài tập dở dang để tiếp tục) và tính lại tiến độ theo module 009."
+    },
+    {
+      "id": "003:AC-17.8",
+      "text": "THE SYSTEM SHALL áp dụng thiết lập ẩn/hiện phần theo lớp (REQ-16) chỉ cho phần Bài học và phần Bài tập của các Bài, không cho bài thi được giao cho lớp (006): ẩn hay hiện phần của bất kỳ Bài nào không làm thay đổi việc HV của lớp thấy, vào thi hay xem kết quả "
+    },
+    {
+      "id": "003:AC-18.2",
+      "text": "WHEN HV lưu hoặc nộp một lượt làm bài tập (S05) thuộc phần vừa bị ẩn với lớp THE SYSTEM SHALL từ chối, giữ nguyên lượt làm dở với các câu trả lời đã lưu trước đó, hiển thị \"Bài tập này hiện không khả dụng. Câu trả lời đã lưu của bạn được giữ lại.\" và đưa HV về"
+    },
+    {
+      "id": "003:AC-18.3",
+      "text": "WHEN GV ẩn hoặc hiện một phần THE SYSTEM SHALL áp dụng thay đổi cho mọi màn hình HV của lớp mở hoặc tải lại từ 5 giây sau lúc GV xác nhận (S02, S11, S03–S06 và đường dẫn trực tiếp), và cập nhật màn hình HV đang mở sẵn ở lần thao tác hoặc tải lại kế tiếp."
+    },
+    {
+      "id": "003:AC-19.2",
+      "text": "THE SYSTEM SHALL liệt kê ở tab Bài học mọi bước học hiển thị với HV theo thứ tự GV đã sắp xếp trong phần Bài học của Bài (module 002), đánh số liên tục từ 1, mỗi mục gồm số thứ tự và tên bước học, không kèm trạng thái đã xem hay nhãn nội bộ nào của GV (AC-17.7"
+    },
+    {
+      "id": "003:AC-19.3",
+      "text": "THE SYSTEM SHALL liệt kê ở tab Bài tập mọi bộ bài tập hiển thị với HV theo thứ tự GV đã sắp xếp trong phần Bài tập của Bài (module 002), đánh số liên tục từ 1, mỗi mục gồm tên bộ, số câu hỏi dạng \"{n} câu\", nhãn hạn nộp theo REQ-23 (nếu có) và trạng thái của c"
+    },
+    {
+      "id": "003:AC-19.7",
+      "text": "THE SYSTEM SHALL không hiển thị ở S02 và S11 thao tác \"Làm lại\" hay bất kỳ lối nào bắt đầu một lượt làm mới cho bộ bài tập \"Đã hoàn thành\", ở mọi trạng thái lớp."
+    },
+    {
+      "id": "003:AC-19.8",
+      "text": "THE SYSTEM SHALL cho HV của lớp Đang học hoặc Đã kết thúc xem mọi Bài hiển thị với HV theo AC-17.2 và mở mọi bước học hiển thị theo AC-17.1 của mọi Bài theo bất kỳ thứ tự nào, không phụ thuộc việc HV đã mở Bài hay bước học nào khác, đã làm hay nộp bộ bài tập n"
+    },
+    {
+      "id": "003:AC-19.9",
+      "text": "WHILE một bộ bài tập hiển thị với HV ở trạng thái \"Chưa mở\" (bộ chưa có hạn nộp hiệu lực trong lớp và HV chưa có bài nộp — module 005) THE SYSTEM SHALL hiển thị dòng của bộ ở tab Bài tập của S11 ở dạng bị vô hiệu với tên bộ, số câu hỏi, nhãn \"Chưa mở\" và dòng "
+    },
+    {
+      "id": "003:AC-2.4",
+      "text": "IF \"Tên lớp\" trùng với tên một lớp khác trong workspace của GV, kể cả lớp Đã kết thúc (so sánh sau khi bỏ khoảng trắng đầu và cuối, không phân biệt chữ hoa/thường), THEN THE SYSTEM SHALL hiển thị \"Tên lớp đã tồn tại\" và không cho sang bước 2."
+    },
+    {
+      "id": "003:AC-20.3",
+      "text": "THE SYSTEM SHALL liệt kê trong danh sách Thành viên mọi HV đang là thành viên lớp, trừ HV có tài khoản chưa được kích hoạt (trạng thái \"Chưa kích hoạt\" hoặc \"Gửi email thất bại\" theo module 001), HV đã bị gỡ khỏi lớp và HV có tài khoản đã bị xóa; HV có tài kho"
+    },
+    {
+      "id": "003:AC-20.7",
+      "text": "IF HV mở danh sách Thành viên của một lớp mà HV không phải thành viên (kể cả qua đường dẫn trực tiếp, sau khi bị gỡ hoặc khi lớp đã bị xóa) THEN THE SYSTEM SHALL từ chối, không hiển thị bất kỳ thành viên nào, hiển thị \"Bạn không thuộc lớp này hoặc lớp không cò"
+    },
+    {
+      "id": "003:AC-21.1",
+      "text": "WHEN GV mở tab Nội dung của T04 THE SYSTEM SHALL liệt kê trong ô Bài tập của mỗi Bài mọi bộ bài tập Đã xuất bản của phần Bài tập theo thứ tự GV đã sắp (module 002), mỗi bộ một dòng gồm tên bộ và ô hạn nộp hiển thị ngày hạn dạng dd/MM/yyyy hoặc \"Đặt hạn\" khi bộ"
+    },
+    {
+      "id": "003:AC-21.2",
+      "text": "WHEN GV bấm ô hạn nộp của một bộ ở lớp Sắp bắt đầu hoặc Đang học THE SYSTEM SHALL mở lịch chọn dạng popup ngay dưới ô đó cùng kiểu với lịch chọn của module 009 (AC-9.8: nhãn tiếng Việt, tuần bắt đầu từ Thứ Hai, ngày hôm nay được làm nổi bật, đóng khi GV bấm ra"
+    },
+    {
+      "id": "003:AC-21.3",
+      "text": "WHEN GV chọn một ngày không trước hôm nay trong popup và bấm \"Áp dụng\" THE SYSTEM SHALL lưu hạn nộp của bộ đó chỉ cho lớp này với thời hạn là 23:59 giờ Việt Nam (UTC+7) của ngày đã chọn, thay thế hạn trước đó nếu có, đóng popup, hiển thị ngày mới trong ô và th"
+    },
+    {
+      "id": "003:AC-21.4",
+      "text": "IF ngày GV chọn trong popup đứng trước hôm nay (giờ Việt Nam) THEN THE SYSTEM SHALL hiển thị trong popup cảnh báo không chặn \"Ngày đã qua — học viên chưa làm sẽ thấy “Quá hạn” ngay và không có thư nhắc.\", vẫn cho bấm \"Áp dụng\", và sau khi lưu hiển thị thông bá"
+    },
+    {
+      "id": "003:AC-21.6",
+      "text": "WHEN GV bấm \"Xóa\" trong popup của một bộ THE SYSTEM SHALL bỏ hạn nộp của bộ đó (nếu có) chỉ trong lớp này mà không hỏi xác nhận, đóng popup, hiển thị \"Đặt hạn\" trong ô và thông báo \"Đã xóa hạn nộp. Bộ bài tập chuyển sang “Chưa mở” với học viên.\""
+    },
+    {
+      "id": "003:AC-21.7",
+      "text": "WHILE một bộ bài tập Đã xuất bản chưa có hạn nộp trong lớp THE SYSTEM SHALL hiển thị trong ô hạn nộp của bộ ở tab Nội dung chữ \"Đặt hạn\" kèm dòng phụ \"Chưa mở với học viên\"."
+    },
+    {
+      "id": "003:AC-21.8",
+      "text": "WHEN GV mở lịch popup của một bộ đang có hạn nộp trong lớp, hoặc của ô \"Đặt hạn cho mọi bộ của bài\" khi ít nhất một bộ Đã xuất bản của Bài đang có hạn nộp trong lớp, THE SYSTEM SHALL hiển thị trong popup, phía trên nút \"Xóa\", cảnh báo không chặn \"Xóa hạn sẽ đó"
+    },
+    {
+      "id": "003:AC-22.4",
+      "text": "THE SYSTEM SHALL áp dụng hạn nộp đặt ở một lớp chỉ cho lớp đó — tab Nội dung và HV của lớp khác dùng cùng giáo trình không thấy hạn đó, HV lớp khác không bị đánh dấu \"Quá hạn\" hay \"Nộp muộn\" và không nhận email nhắc theo hạn đó — và coi mọi bộ bài tập mới xuất"
+    },
+    {
+      "id": "003:AC-22.5",
+      "text": "WHILE phần Bài tập của Bài đang ẩn với lớp, bộ bài tập bị Lưu trữ (module 002), hoặc Bài chứa bộ còn Nháp THE SYSTEM SHALL giữ nguyên hạn nộp đã đặt của bộ nhưng coi hạn đó là không hiệu lực — không hiển thị với HV và không tạo email nhắc — và áp dụng lại hạn "
+    },
+    {
+      "id": "003:AC-23.1",
+      "text": "WHILE một bộ bài tập hiển thị với HV có hạn nộp hiệu lực trong lớp THE SYSTEM SHALL hiển thị trên dòng của bộ ở tab Bài tập của S11 và ở phần đầu S05 nhãn \"Hạn nộp {dd/MM}\" (dạng \"Hạn nộp {dd/MM/yyyy}\" khi năm của hạn khác năm hiện tại), trừ khi AC-23.2 áp dụn"
+    },
+    {
+      "id": "003:AC-23.2",
+      "text": "WHILE hôm nay (giờ Việt Nam) là ngày hạn nộp của bộ, lớp Đang học và HV chưa có bài nộp nào cho bộ đó trong lớp THE SYSTEM SHALL hiển thị nhãn \"Hạn hôm nay\" thay cho \"Hạn nộp {dd/MM}\" ở S11 và S05."
+    },
+    {
+      "id": "003:AC-23.3",
+      "text": "WHILE đã qua hạn nộp của bộ (sau 23:59 giờ Việt Nam của ngày hạn), lớp Đang học và HV chưa có bài nộp nào cho bộ đó trong lớp THE SYSTEM SHALL hiển thị bằng chữ trạng thái \"Quá hạn\" ở S11 và S05 thay cho \"Chưa làm\" hoặc \"Đang làm\" (thứ tự ưu tiên của module 00"
+    },
+    {
+      "id": "003:AC-23.4",
+      "text": "WHILE một bộ bài tập ở trạng thái \"Quá hạn\" với HV THE SYSTEM SHALL vẫn cho HV mở, bắt đầu hoặc làm tiếp lượt dở và nộp bộ đó như trước hạn, và bài nộp được đánh dấu \"Nộp muộn\" theo module 005."
+    },
+    {
+      "id": "003:AC-23.6",
+      "text": "WHILE lớp ở trạng thái Đã kết thúc THE SYSTEM SHALL chỉ hiển thị nhãn \"Hạn nộp {dd/MM}\" cho các bộ có hạn và không hiển thị \"Hạn hôm nay\" hay \"Quá hạn\"."
+    },
+    {
+      "id": "003:AC-23.7",
+      "text": "WHEN GV đặt hạn nộp cho một bộ đang \"Chưa mở\" hoặc xóa hạn nộp của một bộ trong lớp THE SYSTEM SHALL cập nhật dòng của bộ ở S11 cho HV của lớp trong thời hạn của NFR-4 — sau khi đặt hạn: nhãn hạn nộp và trạng thái \"Chưa làm\", \"Đang làm\" hoặc \"Quá hạn\", mở được"
+    },
+    {
+      "id": "003:AC-24.1",
+      "text": "WHEN đến 08:00 giờ Việt Nam (UTC+7) của mỗi ngày THE SYSTEM SHALL gửi cho mỗi HV, với mỗi lớp có ít nhất một bộ bài tập đủ điều kiện nhắc theo AC-24.2, đúng một email nhắc hạn nộp của lớp đó, gộp mọi bộ đủ điều kiện của lớp có hạn nộp là ngày hôm đó."
+    },
+    {
+      "id": "003:AC-24.2",
+      "text": "THE SYSTEM SHALL coi một bộ bài tập của một lớp là đủ điều kiện nhắc cho một HV chỉ khi tại lần xét gửi đồng thời: hạn nộp của bộ trong lớp là ngày hôm đó; tài khoản HV ở trạng thái \"Đã kích hoạt\" theo module 001 (không phải Chưa kích hoạt, Đang gửi email, Gửi"
+    },
+    {
+      "id": "003:AC-24.3",
+      "text": "THE SYSTEM SHALL xét điều kiện nhắc theo hạn nộp và dữ liệu tại lần xét gửi lúc 08:00, để hạn nộp được đặt, được đổi thành, hoặc trở lại hiệu lực cho ngày hôm đó sau 08:00 không tạo email nhắc nào trong ngày, và thay đổi xảy ra sau lần xét gửi (HV nộp bài, GV "
+    },
+    {
+      "id": "003:AC-24.5",
+      "text": "THE SYSTEM SHALL gửi cho mỗi HV nhiều nhất một email nhắc cho mỗi lớp mỗi ngày và nhắc mỗi bộ của mỗi lớp cho một HV nhiều nhất một lần trong cùng một ngày, kể cả khi lần xét gửi bị thực hiện lại."
+    },
+    {
+      "id": "003:AC-25.1",
+      "text": "WHEN hệ thống gửi email nhắc hạn nộp cho một HV THE SYSTEM SHALL dùng tiêu đề \"[SAT] Hôm nay là hạn nộp bài tập – {tên lớp}\" và nội dung gồm: \"Chào {Họ tên HV},\", câu \"Hôm nay ({dd/MM/yyyy}) là hạn nộp {k} bộ bài tập của lớp {tên lớp} mà bạn chưa nộp:\", rồi vớ"
+    },
+    {
+      "id": "003:AC-25.2",
+      "text": "THE SYSTEM SHALL sắp các bộ trong email nhắc theo thứ tự Bài trong giáo trình của lớp, rồi theo thứ tự bộ trong phần Bài tập của Bài."
+    },
+    {
+      "id": "003:AC-25.4",
+      "text": "WHEN HV chọn nút \"Làm bài ngay\" trong email nhắc THE SYSTEM SHALL mở S05 của bộ được nhắc khi email chỉ có một bộ, hoặc S02 của lớp khi email có từ hai bộ trở lên, nếu HV đang đăng nhập, hoặc mở A01 rồi chuyển HV thẳng tới màn hình đó sau khi đăng nhập thành c"
+    },
+    {
+      "id": "003:AC-26.1",
+      "text": "IF dịch vụ gửi thư không nhận email nhắc của một HV sau mọi lần thử trong vòng 10 phút, hoặc báo địa chỉ không nhận được thư (cùng tiêu chí với AC-18.2 của module 001), THEN THE SYSTEM SHALL không gửi lại email đó, giữ nguyên trạng thái tài khoản của HV và ghi"
+    },
+    {
+      "id": "003:AC-3.1",
+      "text": "WHEN GV ở bước 2 THE SYSTEM SHALL liệt kê toàn bộ và chỉ những HV thuộc workspace của GV, mỗi HV hiển thị họ tên, email và nhãn \"Chưa kích hoạt\", \"Gửi email thất bại\" hoặc \"Đã khóa\" khi tài khoản đang ở trạng thái đó theo module 001 (HV ở mọi trạng thái đều ch"
+    },
+    {
+      "id": "003:AC-3.2",
+      "text": "WHEN GV nhập từ khóa vào ô tìm kiếm THE SYSTEM SHALL chỉ hiển thị các HV có họ tên hoặc email chứa từ khóa, không phân biệt chữ hoa/thường và dấu tiếng Việt (ví dụ \"nguyen\" tìm thấy \"Nguyễn\"), và hiển thị \"Không tìm thấy học viên phù hợp\" khi không có kết quả."
+    },
+    {
+      "id": "003:AC-3.4",
+      "text": "WHEN GV thêm thành công một hoặc nhiều HV (email và họ tên) qua hộp thoại T12 (module 001) mở từ nút \"Tạo học viên mới\" ở bước 2 THE SYSTEM SHALL đóng hộp thoại, giữ nguyên dữ liệu wizard, đưa các HV mới vào danh sách với nhãn \"Chưa kích hoạt\" và tự động chọn "
+    },
+    {
+      "id": "003:AC-3.6",
+      "text": "WHEN workspace chưa có HV nào THE SYSTEM SHALL hiển thị \"Bạn chưa có học viên nào.\" cùng nút \"Tạo học viên mới\"."
+    },
+    {
+      "id": "003:AC-4.1",
+      "text": "WHEN GV ở bước 3 THE SYSTEM SHALL liệt kê toàn bộ và chỉ các giáo trình chưa bị lưu trữ thuộc workspace của GV, mỗi giáo trình hiển thị tên, cấp độ HSK, số Bài đã xuất bản và số lớp đang dùng, sắp theo cấp độ HSK tăng dần rồi theo tên."
+    },
+    {
+      "id": "003:AC-4.2",
+      "text": "WHEN GV chọn một cấp độ trong bộ lọc HSK (\"Tất cả\", HSK1…HSK9) hoặc nhập từ khóa tên giáo trình THE SYSTEM SHALL chỉ hiển thị các giáo trình khớp cả hai điều kiện, và hiển thị \"Không có giáo trình phù hợp\" khi không có kết quả."
+    },
+    {
+      "id": "003:AC-4.6",
+      "text": "WHEN workspace chưa có giáo trình nào THE SYSTEM SHALL hiển thị \"Bạn chưa có giáo trình nào. Hãy tạo giáo trình trước để gán cho lớp.\" cùng liên kết mở T05 trong thẻ trình duyệt mới và nút \"Tải lại danh sách\" cập nhật bước 3 mà không làm mất dữ liệu wizard."
+    },
+    {
+      "id": "003:AC-5.3",
+      "text": "WHEN GV bấm \"Tạo lớp\" và dữ liệu vẫn hợp lệ THE SYSTEM SHALL tạo đúng một lớp với dữ liệu đã tóm tắt, mọi phần của mọi Bài ở trạng thái Hiển thị với lớp, ghi ngày vào lớp là hôm nay cho mỗi HV đã chọn, mở T04 tab Tổng quan của lớp mới và hiển thị thông báo \"Đã"
+    },
+    {
+      "id": "003:AC-5.4",
+      "text": "IF tại thời điểm bấm \"Tạo lớp\" dữ liệu không còn hợp lệ (tên lớp vừa bị lớp khác dùng, giáo trình đã chọn bị xóa hoặc lưu trữ, hoặc HV đã chọn bị xóa khỏi workspace) THEN THE SYSTEM SHALL không tạo lớp, đưa GV về bước sớm nhất có lỗi với thông báo tương ứng (\""
+    },
+    {
+      "id": "003:AC-6.1",
+      "text": "WHEN GV mở T02 THE SYSTEM SHALL hiển thị nút \"Tạo lớp\" và danh sách các lớp thuộc workspace của GV với các cột Tên lớp, Trạng thái, Ngày bắt đầu, Giáo trình (tên + cấp độ HSK), Sĩ số, Ngày tạo; mặc định lọc \"Đang hoạt động\" (Sắp bắt đầu và Đang học) và sắp the"
+    },
+    {
+      "id": "003:AC-6.4",
+      "text": "WHEN GV chưa có lớp nào THE SYSTEM SHALL hiển thị \"Bạn chưa có lớp nào. Tạo lớp đầu tiên để bắt đầu giảng dạy.\" cùng nút \"Tạo lớp\"."
+    },
+    {
+      "id": "003:AC-7.1",
+      "text": "WHEN GV mở T04 THE SYSTEM SHALL hiển thị phần đầu gồm tên lớp, nhãn trạng thái, ngày bắt đầu, giáo trình (tên + cấp độ HSK, liên kết tới T06), sĩ số và các thao tác khả dụng theo trạng thái lớp, cùng các tab theo thứ tự Tổng quan · Học viên · Nội dung · Tiến đ"
+    },
+    {
+      "id": "003:AC-8.1",
+      "text": "WHEN GV mở tab Học viên THE SYSTEM SHALL liệt kê các HV hiện thuộc lớp với ảnh đại diện (hoặc ảnh đại diện mặc định theo module 011 khi HV chưa có ảnh), họ tên, email, trạng thái tài khoản theo module 001 (Chưa kích hoạt / Đã kích hoạt / Gửi email thất bại / Đ"
+    },
+    {
+      "id": "003:AC-8.2",
+      "text": "WHEN GV bấm \"Thêm học viên\" THE SYSTEM SHALL mở hộp thoại chọn HV có cùng danh sách, tìm kiếm, chọn nhiều và tạo mới qua T12 như bước 2 của T03 (AC-3.1 đến AC-3.4), trong đó HV đã thuộc lớp hiển thị nhãn \"Đã trong lớp\" và không chọn được."
+    },
+    {
+      "id": "003:AC-8.3",
+      "text": "WHEN GV bấm \"Thêm ({N})\" trong hộp thoại THE SYSTEM SHALL thêm các HV đã chọn vào lớp trong cùng một lần (hoặc không thêm ai nếu thao tác thất bại), ghi ngày vào lớp là hôm nay, bỏ qua HV đã có trong lớp tại thời điểm đó, hiển thị \"Đã thêm {N} học viên vào lớp"
+    },
+    {
+      "id": "003:AC-8.4",
+      "text": "IF việc thêm làm sĩ số vượt quá 100, kể cả khi có nhiều thao tác thêm diễn ra đồng thời, THEN THE SYSTEM SHALL không thêm HV nào trong thao tác đó và hiển thị \"Lớp chỉ còn chỗ cho {K} học viên (tối đa 100)\"."
+    },
+    {
+      "id": "003:AC-8.5",
+      "text": "WHEN GV bấm \"Gỡ khỏi lớp\" ở một HV và xác nhận \"Gỡ {họ tên} khỏi lớp {tên lớp}? Học viên sẽ không còn thấy lớp này.\" THE SYSTEM SHALL gỡ HV khỏi lớp, cập nhật sĩ số và lớp biến mất khỏi S01 của HV đó, trong khi tài khoản HV và tư cách thành viên ở các lớp khác"
+    },
+    {
+      "id": "003:AC-8.6",
+      "text": "WHEN một HV bị gỡ khỏi lớp THE SYSTEM SHALL giữ lại (không xóa) các bài nộp và điểm của HV đó trong lớp, không tính và không hiển thị chúng trong tiến độ và xếp hạng của lớp, và hiển thị lại toàn bộ nếu HV được thêm lại vào chính lớp đó."
+    },
+    {
+      "id": "003:AC-8.7",
+      "text": "WHILE một HV thuộc lớp có tài khoản ở trạng thái \"Chưa kích hoạt\" hoặc \"Gửi email thất bại\" THE SYSTEM SHALL vẫn tính HV đó vào sĩ số \"{N}/100\" ở T02, ở phần đầu T04, ở tab Học viên và ở hộp thoại \"Thêm học viên\", vào giới hạn 100 của lớp, và hiển thị trên dòn"
+    },
+    {
+      "id": "003:AC-8.8",
+      "text": "WHEN GV kích hoạt (module 001) một HV đang thuộc lớp THE SYSTEM SHALL giữ nguyên tư cách thành viên và ngày vào lớp của HV, và lớp xuất hiện ở S01 ngay từ lần đăng nhập đầu tiên của HV."
+    },
+    {
+      "id": "003:AC-8.9",
+      "text": "WHILE một HV thuộc lớp có tài khoản ở trạng thái \"Chưa kích hoạt\" hoặc \"Gửi email thất bại\" THE SYSTEM SHALL không đưa HV đó vào tab Tiến độ (009) và tab Xếp hạng (008) của T04 — kể cả số \"Học viên\" trong phần tóm tắt của tab Tiến độ — trong khi HV có tài khoả"
+    },
+    {
+      "id": "003:AC-9.1",
+      "text": "WHEN GV bấm \"Đổi giáo trình\" ở một lớp Sắp bắt đầu hoặc Đang học chưa có bài nộp nào THE SYSTEM SHALL mở hộp thoại chọn giáo trình có cùng danh sách, bộ lọc và cảnh báo như bước 3 của T03 (AC-4.1 đến AC-4.5), trong đó giáo trình hiện tại có nhãn \"Đang dùng\"."
+    },
+    {
+      "id": "003:AC-9.2",
+      "text": "WHEN GV chọn một giáo trình khác và xác nhận \"Đổi giáo trình của lớp {tên lớp} sang {tên giáo trình}? Học viên sẽ thấy các bài của giáo trình mới; tiến độ theo giáo trình cũ không còn được tính cho lớp này và thiết lập ẩn/hiện nội dung của lớp sẽ được đặt lại."
+    },
+    {
+      "id": "003:AC-9.3",
+      "text": "IF lớp đã có ít nhất một bài nộp bài tập của HV THEN THE SYSTEM SHALL vô hiệu hóa nút \"Đổi giáo trình\" trên thẻ giáo trình của tab Tổng quan kèm chú thích \"Không thể đổi giáo trình vì học viên đã có bài nộp trong lớp này.\" và không mở hộp thoại chọn giáo trình"
+    },
+    {
+      "id": "003:AC-9.4",
+      "text": "IF lớp phát sinh bài nộp đầu tiên trong khoảng giữa lúc GV mở hộp thoại và lúc xác nhận đổi giáo trình THEN THE SYSTEM SHALL từ chối đổi, giữ nguyên giáo trình cũ và hiển thị thông báo của AC-9.3."
+    },
+    {
+      "id": "004:AC-1.6",
+      "text": "WHILE Bài đang ở trạng thái Nháp (module 002) THE SYSTEM SHALL hiển thị ở phần đầu tab Bài học của T07 thông báo \"Bài chưa xuất bản — học viên chưa thấy bước học nào của Bài này, kể cả bước đã xuất bản.\""
+    },
+    {
+      "id": "004:AC-10.1",
+      "text": "WHILE tab Bài học của T07 đang mở THE SYSTEM SHALL hiển thị ở cuối mỗi bước (không ở trạng thái Lưu trữ) mục chỉ đọc \"Bài tập luyện tập\" liệt kê mọi bộ bài tập đang liên kết với bước (liên kết do module 005 quản lý ở ô \"Bước học liên kết\" trên tab Bài tập — T0"
+    },
+    {
+      "id": "004:AC-10.3",
+      "text": "WHEN HV mở S03 của một bước có bộ bài tập liên kết THE SYSTEM SHALL hiển thị ở cuối bước một nút \"Luyện tập: {tên bộ bài tập}\" cho mỗi bộ liên kết hiển thị với HV trong Lớp theo module 005 — mở S05 (module 005) khi HV chưa nộp bộ đó trong Lớp và bộ đang mở (có"
+    },
+    {
+      "id": "004:AC-13.1",
+      "text": "IF một GV mở T07 hoặc T08 của một Bài thuộc workspace khác (kể cả bằng đường dẫn trực tiếp) THEN THE SYSTEM SHALL không hiển thị bất kỳ nội dung nào của Bài và hiển thị A05 với \"Không tìm thấy nội dung bạn yêu cầu.\" giống hệt trường hợp Bài không tồn tại."
+    },
+    {
+      "id": "004:AC-13.2",
+      "text": "THE SYSTEM SHALL chỉ cho HV mở S03, S04 và các tệp của một bước học khi đồng thời: tài khoản HV đang hoạt động; HV đang là thành viên của Lớp; Lớp dùng Giáo trình chứa Bài; Lớp đã tới ngày bắt đầu (giờ Việt Nam); Bài ở trạng thái Đã xuất bản; bước ở trạng thái"
+    },
+    {
+      "id": "004:AC-13.3",
+      "text": "IF HV mở bước học của một Lớp chưa tới ngày bắt đầu THEN THE SYSTEM SHALL không hiển thị nội dung và hiển thị \"Lớp chưa bắt đầu. Nội dung sẽ mở từ ngày dd/mm/yyyy.\""
+    },
+    {
+      "id": "004:AC-13.4",
+      "text": "IF HV mở một bước học, bộ thẻ hoặc tệp của bước (kể cả bằng đường dẫn trực tiếp) mà không thỏa điều kiện ở AC-13.2 vì lý do khác ngày bắt đầu, kể cả khi phần Bài học bị ẩn trong Lớp, THEN THE SYSTEM SHALL không hiển thị nội dung, không tiết lộ bước có tồn tại "
+    },
+    {
+      "id": "004:AC-13.5",
+      "text": "IF trong lúc HV đang ở S03 hoặc S04, bước bị lưu trữ, xóa hoặc bị thay theo AC-9.1, phần Bài học của Bài bị ẩn trong Lớp, hoặc HV bị gỡ khỏi Lớp THEN THE SYSTEM SHALL, ở thao tác tiếp theo của HV cần tới hệ thống (đánh dấu thẻ, chuyển bước, mở tệp), không ghi "
+    },
+    {
+      "id": "004:AC-13.6",
+      "text": "WHEN GV lưu thay đổi một bước hoặc bộ thẻ trong lúc HV đang xem THE SYSTEM SHALL để HV tiếp tục xem bản đang mở mà không tự làm mới, và hiển thị bản mới khi HV mở lại bước hoặc bộ thẻ."
+    },
+    {
+      "id": "004:AC-13.7",
+      "text": "WHEN phần Bài học của một Bài được hiện lại trong một Lớp (module 003) THE SYSTEM SHALL cho HV của Lớp mở lại các bước học như trước khi ẩn, với nguyên vẹn các đánh dấu thẻ đã có."
+    },
+    {
+      "id": "004:AC-14.1",
+      "text": "WHEN HV mở S03 cho một bước học THE SYSTEM SHALL hiển thị tên Bài, tên bước, \"Mục tiêu: {mục tiêu bước học}\" (nếu có), vị trí \"Bước {x}/{y}\" trong các bước HV được phép mở của phần Bài học và các khối theo đúng thứ tự GV sắp xếp, trong một cột vừa màn hình rộn"
+    },
+    {
+      "id": "004:AC-14.7",
+      "text": "THE SYSTEM SHALL hiển thị ở cuối S03 nút \"Trước\" và \"Tiếp\", mỗi nút kèm tên của bước liền trước hoặc liền sau trong phần Bài học của Bài theo thứ tự GV sắp xếp, chỉ tính các bước HV được phép mở trong Lớp và mở bước đó trên S03, ẩn \"Trước\" ở bước đầu tiên và t"
+    },
+    {
+      "id": "004:AC-16.5",
+      "text": "WHEN HV bấm \"Đã thuộc\" hoặc \"Chưa thuộc\" THE SYSTEM SHALL lưu đánh dấu đó cho HV với thẻ (ghi đè đánh dấu trước), chuyển sang thẻ tiếp theo, và giữ đánh dấu cho mọi lần học sau của HV với bộ thẻ này ở mọi Lớp."
+    },
+    {
+      "id": "004:AC-16.7",
+      "text": "THE SYSTEM SHALL chỉ hiển thị đánh dấu thẻ và các số liệu suy ra từ đó (\"Đã thuộc {k}/{n}\", màn tổng kết) cho chính HV đã đánh dấu, không hiển thị chúng trên bất kỳ màn hình nào của GV, và không dùng chúng cho tiến độ, điểm xếp hạng hay báo cáo nào."
+    },
+    {
+      "id": "004:AC-17.2",
+      "text": "WHEN HV bật \"Chỉ học thẻ chưa thuộc\" THE SYSTEM SHALL bắt đầu lại lượt học chỉ với các thẻ không mang đánh dấu Đã thuộc (gồm thẻ Chưa thuộc và thẻ chưa đánh dấu)."
+    },
+    {
+      "id": "004:AC-17.4",
+      "text": "WHEN HV đánh dấu thẻ cuối hoặc bấm \"›\" ở thẻ cuối của lượt học THE SYSTEM SHALL hiển thị màn tổng kết gồm số thẻ Đã thuộc, Chưa thuộc và Chưa đánh dấu của cả bộ thẻ, cùng các nút \"Học thẻ chưa thuộc ({m})\" (ẩn khi m = 0), \"Học lại tất cả\" và \"Quay lại bước học"
+    },
+    {
+      "id": "004:AC-7.6",
+      "text": "WHERE một màn hình xem trước của module khác hiển thị phần Bài học như HV thấy (T21 \"Xem như học viên\" của module 002, chế độ \"Xem trước\" của T20 của module 010) THE SYSTEM SHALL hiển thị liền nhau, theo thứ tự của phần Bài học, các bước mà màn hình đó đưa vào"
+    },
+    {
+      "id": "004:AC-8.1",
+      "text": "WHEN GV bấm \"Xóa\" trên một bước (Nháp, Đã xuất bản hoặc Lưu trữ) và xác nhận hộp \"Xóa “{tên}”?\" — với \"Thao tác có hiệu lực ngay và không hoàn tác được.\", nút xác nhận \"Xóa\", kèm cảnh báo \"Bước đang hiển thị với học viên của {N} lớp.\" khi bước và Bài đều Đã xu"
+    },
+    {
+      "id": "004:AC-8.3",
+      "text": "WHEN GV bấm \"Lưu trữ\" trên một bước Đã xuất bản không có thay đổi chưa lưu THE SYSTEM SHALL ngay lập tức, không hỏi xác nhận, chuyển bước sang trạng thái Lưu trữ theo quy tắc lưu trữ chung của module 002 (ẩn với HV ở mọi Lớp, giữ vị trí trong phần Bài học nhưn"
+    },
+    {
+      "id": "004:AC-8.4",
+      "text": "WHEN GV bấm \"Khôi phục\" trên một bước Lưu trữ THE SYSTEM SHALL ngay lập tức, không hỏi xác nhận, chuyển bước về Đã xuất bản ở đúng vị trí trước đó trong phần Bài học, hiển thị \"Đã khôi phục · Đã lưu\", giữ nguyên thay đổi chưa lưu của bước (nếu có) và để HV đủ "
+    },
+    {
+      "id": "004:NFR-6",
+      "text": "Security: 0 lần lộ nội dung hoặc tệp của bước học/bộ thẻ trong bộ kiểm thử truy cập chéo (GV của workspace khác, HV ngoài lớp, HV của lớp đang ẩn phần Bài học, người chưa đăng nhập); đường dẫn tệp bị sao chép ra ngoài không mở được khi chưa đăng nhập và hết hi"
+    },
+    {
+      "id": "005:AC-1.3",
+      "text": "WHEN GV mở ô chọn \"Bước học liên kết\" trên T09 THE SYSTEM SHALL liệt kê \"Không liên kết\" và mọi bước học thuộc section Bài học của cùng Bài theo thứ tự trong Bài (kèm trạng thái Nháp/Đã xuất bản của bước), chỉ cho chọn một mục, và cho phép nhiều bộ bài tập liê"
+    },
+    {
+      "id": "005:AC-1.4",
+      "text": "WHEN một bước học đang được liên kết bị xóa khỏi section Bài học THE SYSTEM SHALL đặt Bước học liên kết của mọi bộ bài tập liên kết với bước đó về \"Không liên kết\"."
+    },
+    {
+      "id": "005:AC-1.5",
+      "text": "WHERE bộ bài tập có bước học liên kết và HV xem được bước học đó THE SYSTEM SHALL hiển thị trên màn hình bắt đầu của S05 dòng \"Luyện tập cho: <tên bước học>\" mở S03 của bước học đó, và không hiển thị dòng này khi HV không xem được bước học."
+    },
+    {
+      "id": "005:AC-12.8",
+      "text": "WHILE bộ bài tập ở trạng thái \"Nháp\" THE SYSTEM SHALL không hiển thị bộ bài tập cho bất kỳ HV nào."
+    },
+    {
+      "id": "005:AC-14.1",
+      "text": "WHEN HV mở một bộ bài tập mà HV xem được (AC-21.1) — từ S11 (003), từ nút \"Luyện tập: <tên bộ>\" trên S03 (004) hoặc từ nút \"Làm bài ngay\" của email nhắc hạn nộp chỉ nêu bộ đó (003) — THE SYSTEM SHALL hiển thị màn hình bắt đầu với tên Bài, tiêu đề, hướng dẫn, s"
+    },
+    {
+      "id": "005:AC-14.7",
+      "text": "WHEN HV quay lại bộ bài tập có lượt làm dở, kể cả từ thiết bị khác hoặc sau khi đăng nhập lại THE SYSTEM SHALL khôi phục mọi câu trả lời đã lưu (kể cả các cặp đã nối, các mảnh đã xếp và thứ tự xáo trộn của lượt) và mở tại câu HV xem gần nhất."
+    },
+    {
+      "id": "005:AC-14.8",
+      "text": "THE SYSTEM SHALL giữ cho mỗi HV tối đa một lượt làm của mỗi bộ bài tập trong mỗi lớp — lượt đó ở trạng thái làm dở, không có thời hạn, cho tới khi được nộp (AC-17.1) — và mở bộ bài tập ở tab hoặc thiết bị khác, kể cả khi bấm \"Bắt đầu làm\" cùng lúc ở hai nơi, s"
+    },
+    {
+      "id": "005:AC-14.9",
+      "text": "IF HV lưu hoặc nộp từ một tab hoặc thiết bị sau khi lượt làm đã được nộp ở nơi khác THEN THE SYSTEM SHALL không ghi nhận thay đổi và hiển thị \"Bài đã nộp — mỗi bộ bài tập chỉ làm một lần\" kèm liên kết \"Xem lại bài làm\"."
+    },
+    {
+      "id": "005:AC-15.1",
+      "text": "WHEN HV bấm \"Nộp bài\" THE SYSTEM SHALL hiển thị hộp xác nhận nêu số câu chưa hoàn thành kèm số thứ tự của chúng (hoặc \"Bạn đã hoàn thành tất cả câu hỏi\") với hai nút \"Nộp bài\" và \"Làm tiếp\"."
+    },
+    {
+      "id": "005:AC-15.3",
+      "text": "WHEN HV xác nhận nộp THE SYSTEM SHALL ghi nhận bài nộp kèm thời điểm nộp, khóa vĩnh viễn mọi câu trả lời của lượt đó và chuyển HV tới S06 \"Xem lại bài làm\" của bài nộp vừa ghi nhận."
+    },
+    {
+      "id": "005:AC-16.1",
+      "text": "WHEN một bài nộp được ghi nhận THE SYSTEM SHALL chấm mọi câu hỏi của bài nộp theo quy tắc của dạng câu đó với đáp án hiện hành tại thời điểm chấm, cho 0 điểm mọi câu chưa trả lời, và ghi nhận cho 008 và 009 rằng bài nộp đã có điểm cuối cùng ngay khi chấm xong."
+    },
+    {
+      "id": "005:AC-16.2",
+      "text": "WHEN HV mở S06 \"Xem lại bài làm\" của bài nộp của mình, vào bất kỳ lúc nào sau khi nộp (ngay sau khi nộp, từ nút \"Xem lại bài làm\" trên S05 hoặc từ một lối vào của 003, 008) THE SYSTEM SHALL hiển thị tiêu đề bộ bài tập kèm \"nộp lúc <dd/MM/yyyy HH:mm>\" (giờ Việt"
+    },
+    {
+      "id": "005:AC-17.1",
+      "text": "THE SYSTEM SHALL cho mỗi HV làm mỗi bộ bài tập đúng một lần trong mỗi lớp: một lượt làm được tạo khi HV bấm \"Bắt đầu làm\" trên một bộ đang mở (AC-23.7), được tự lưu và tiếp tục cho tới khi nộp (REQ-14), và sau khi lượt đó được nộp HV không thể bắt đầu lượt làm"
+    },
+    {
+      "id": "005:AC-17.2",
+      "text": "THE SYSTEM SHALL lấy điểm của bài nộp duy nhất của HV cho một bộ bài tập trong một lớp, dạng \"<đạt> / <tổng>\", làm điểm ghi nhận của HV cho bộ bài tập đó trong lớp đó, tính một lần khi bài nộp được ghi nhận (AC-16.1) và chỉ thay đổi khi bài nộp được chấm lại ("
+    },
+    {
+      "id": "005:AC-17.5",
+      "text": "THE SYSTEM SHALL xác định trạng thái bộ bài tập của mỗi HV trong một lớp bằng đúng một trong năm nhãn, xét theo thứ tự ưu tiên: \"Đã hoàn thành\" (khi có bài nộp, luôn hiển thị kèm điểm ghi nhận \"<đạt> / <tổng>\", và kèm thẻ \"Nộp muộn\" khi bài nộp đó là \"Nộp muộn"
+    },
+    {
+      "id": "005:AC-17.7",
+      "text": "IF HV bấm \"Bắt đầu làm\" hoặc \"Tiếp tục làm\" (ví dụ ở một tab, thiết bị hoặc đường dẫn còn hiển thị trạng thái cũ) khi HV đã có bài nộp cho bộ bài tập đó trong lớp THEN THE SYSTEM SHALL không tạo lượt làm mới, không thay đổi bài nộp hay điểm ghi nhận, và hiển t"
+    },
+    {
+      "id": "005:AC-18.6",
+      "text": "WHEN một bộ bài tập được hiển thị ở một màn hình xem như học viên không ghi nhận — T21 \"Xem như học viên\" mở từ T06 (002) hoặc chế độ \"Xem trước\" của tab Bài tập trên T20 (010) THE SYSTEM SHALL hiển thị bộ như HV thấy trên S05 (tiêu đề, hướng dẫn, dòng \"Luyện "
+    },
+    {
+      "id": "005:AC-19.2",
+      "text": "WHEN GV lưu thay đổi về đáp án (phương án đúng, đáp án được chấp nhận, cặp đúng, câu đúng, thứ tự được chấp nhận hoặc nội dung mảnh) làm thay đổi điểm của ít nhất một bài nộp đã có THE SYSTEM SHALL hiển thị trước khi lưu xác nhận \"Thay đổi này làm thay đổi điể"
+    },
+    {
+      "id": "005:AC-19.4",
+      "text": "WHEN GV chọn \"Chấm lại và lưu\" THE SYSTEM SHALL lưu thay đổi, chấm lại theo đáp án mới mọi bài nộp của bộ bài tập ở mọi lớp — kể cả lớp đang ẩn section Bài tập của Bài và lớp ở trạng thái \"Đã kết thúc\" (Q-2, V18-2) — cập nhật điểm ghi nhận (AC-17.2) của từng H"
+    },
+    {
+      "id": "005:AC-19.5",
+      "text": "WHEN điểm của một bài nộp thay đổi do chấm lại THE SYSTEM SHALL hiển thị trên S06 \"Xem lại bài làm\" (với kết quả, điểm từng câu và đáp án đúng theo đáp án mới) và T14 của bài nộp đó ghi chú \"Điểm đã được cập nhật ngày <dd/MM/yyyy> do giáo viên sửa đáp án: <điể"
+    },
+    {
+      "id": "005:AC-20.1",
+      "text": "WHEN GV chọn một bài nộp của HV từ T15 hoặc T04 THE SYSTEM SHALL mở T14 với họ tên HV, lớp, Bài, tên bộ bài tập, thời điểm nộp (giờ Việt Nam, dd/MM/yyyy HH:mm), điểm dạng \"<đạt> / <tổng> điểm (<phần trăm>%)\" với <phần trăm> làm tròn như AC-16.2 (008 AC-1.2), n"
+    },
+    {
+      "id": "005:AC-20.3",
+      "text": "THE SYSTEM SHALL không cho sửa câu trả lời, điểm hay đáp án trên T14 và không hiển thị điều khiển chấm bài nào."
+    },
+    {
+      "id": "005:AC-20.5",
+      "text": "IF người mở T14 (kể cả bằng đường dẫn trực tiếp) không phải GV chủ workspace của bài nộp, hoặc bài nộp không tồn tại THEN THE SYSTEM SHALL từ chối mà không tiết lộ nội dung hay sự tồn tại của bài nộp: HV được đưa về S01 \"Lớp của tôi\" (như với mọi màn hình T* c"
+    },
+    {
+      "id": "005:AC-20.7",
+      "text": "WHEN GV chọn một bài nộp bài thi của HV từ T16 (006) THE SYSTEM SHALL mở T14 ở chế độ chỉ đọc với phần đầu bài thi gồm họ tên HV, lớp, tên bài thi, giờ bắt đầu, giờ nộp (giờ Việt Nam, dd/MM/yyyy HH:mm), thời gian làm, nhãn \"Nộp tự động\" khi bài nộp được nộp tự"
+    },
+    {
+      "id": "005:AC-21.1",
+      "text": "THE SYSTEM SHALL chỉ cho HV thấy và mở một bộ bài tập khi HV là thành viên của lớp, lớp đã tới ngày bắt đầu, Bài và bộ bài tập đều \"Đã xuất bản\", và section Bài tập của Bài đó không bị ẩn trong lớp của HV."
+    },
+    {
+      "id": "005:AC-21.2",
+      "text": "IF người dùng không phải GV chủ workspace cố mở T09 của một Bài (kể cả bằng đường dẫn trực tiếp #T09), nhân bản hoặc lưu một bộ bài tập THEN THE SYSTEM SHALL từ chối, không thay đổi gì và không tiết lộ nội dung hay sự tồn tại của Bài hay bộ bài tập: HV được đư"
+    },
+    {
+      "id": "005:AC-21.3",
+      "text": "IF HV là thành viên của một lớp còn tồn tại mở trong lớp đó, kể cả bằng đường dẫn trực tiếp, một bộ bài tập không thỏa AC-21.1 vì lý do khác ngoài tư cách thành viên (Bài hoặc bộ bài tập chưa xuất bản hoặc không tồn tại, section Bài tập bị ẩn trong lớp, bộ \"Lư"
+    },
+    {
+      "id": "005:AC-21.4",
+      "text": "WHILE section Bài tập của một Bài bị ẩn trong một lớp THE SYSTEM SHALL không hiển thị cho HV của lớp đó bộ bài tập nào của section này cùng trạng thái, điểm hay bài làm đã nộp của chúng trên S05 và S06 \"Xem lại bài làm\" (đường dẫn trực tiếp tới S06 hiển thị A0"
+    },
+    {
+      "id": "005:AC-21.5",
+      "text": "WHEN section Bài tập của một Bài bị ẩn trong một lớp THE SYSTEM SHALL giữ nguyên mọi lượt làm dở, bài nộp và điểm ghi nhận (kể cả điểm đã cung cấp cho 008) của HV lớp đó, và không ảnh hưởng tới lớp khác dùng cùng Giáo trình."
+    },
+    {
+      "id": "005:AC-21.6",
+      "text": "IF HV lưu hoặc nộp một lượt làm sau khi section Bài tập chứa bộ bài tập bị ẩn trong lớp, bộ bài tập bị lưu trữ hoặc lớp kết thúc THEN THE SYSTEM SHALL từ chối thao tác, hiển thị \"Bài tập này hiện không khả dụng. Câu trả lời đã lưu của bạn được giữ lại.\" và giữ"
+    },
+    {
+      "id": "005:AC-21.7",
+      "text": "WHEN section Bài tập được hiện lại trong lớp THE SYSTEM SHALL hiển thị lại cho HV của lớp các bộ bài tập đã xuất bản cùng trạng thái, điểm, S06 \"Xem lại bài làm\" của bài nộp (kể cả ghi chú chấm lại phát sinh trong lúc ẩn) và cho tiếp tục lượt làm dở đã giữ."
+    },
+    {
+      "id": "005:AC-21.8",
+      "text": "WHILE lớp ở trạng thái \"Đã kết thúc\" THE SYSTEM SHALL cho HV mở S06 \"Xem lại bài làm\" của mọi bộ bài tập HV đã nộp trong lớp đó (trừ section đang bị ẩn và bộ \"Lưu trữ\") nhưng không cho bắt đầu, tiếp tục hoặc nộp bộ bài tập nào."
+    },
+    {
+      "id": "005:AC-21.9",
+      "text": "IF HV không (hoặc không còn) là thành viên của một lớp, hoặc lớp đó không còn tồn tại, mà HV mở S05 hoặc S06 \"Xem lại bài làm\" của một bộ bài tập trong lớp đó (kể cả bằng đường dẫn trực tiếp hoặc nút \"Làm bài ngay\" của email nhắc), bắt đầu, lưu hoặc nộp một lư"
+    },
+    {
+      "id": "005:AC-22.3",
+      "text": "WHEN GV chọn \"Lưu trữ\" cho một bộ bài tập \"Đã xuất bản\" không có thay đổi chưa lưu (AC-12.11) THE SYSTEM SHALL ngay lập tức, không hỏi xác nhận, chuyển bộ bài tập sang trạng thái \"Lưu trữ\", hiển thị \"Đã lưu trữ · Đã lưu\", không hiển thị bộ bài tập cùng trạng t"
+    },
+    {
+      "id": "005:AC-22.4",
+      "text": "WHILE bộ bài tập ở trạng thái \"Lưu trữ\" THE SYSTEM SHALL giữ nguyên mọi lượt làm dở, bài nộp và điểm ghi nhận (kể cả điểm đã cung cấp cho 008) của HV ở mọi lớp."
+    },
+    {
+      "id": "005:AC-22.6",
+      "text": "WHEN GV chọn \"Khôi phục\" cho bộ bài tập \"Lưu trữ\" THE SYSTEM SHALL ngay lập tức, không hỏi xác nhận, chuyển bộ về \"Đã xuất bản\" ở vị trí cũ, hiển thị \"Đã khôi phục · Đã lưu\", giữ nguyên thay đổi chưa lưu của bộ (nếu có) và hiển thị lại cho HV (theo AC-21.1) cù"
+    },
+    {
+      "id": "005:AC-23.1",
+      "text": "THE SYSTEM SHALL coi một bài nộp là \"Nộp muộn\" khi và chỉ khi bộ bài tập có Hạn nộp hiện hành trong lớp của bài nộp (003, V8-1) và thời điểm nộp được ghi nhận (AC-15.3) muộn hơn 23:59:59 giờ Việt Nam của ngày Hạn nộp, ví dụ với Hạn nộp 21/10 thì bài nộp lúc 21"
+    },
+    {
+      "id": "005:AC-23.10",
+      "text": "WHEN GV đặt Hạn nộp (003) cho một bộ đang không có Hạn nộp hiện hành trong một lớp THE SYSTEM SHALL chuyển bộ sang đang mở cho HV của lớp đó ngay, để HV chưa có bài nộp thấy \"Chưa làm\", \"Đang làm\" hoặc \"Quá hạn\" theo AC-17.5 và bắt đầu được lượt làm hoặc tiếp "
+    },
+    {
+      "id": "005:AC-23.11",
+      "text": "WHEN Hạn nộp của một bộ trong một lớp bị xóa (003) THE SYSTEM SHALL chuyển bộ về không đang mở cho HV của lớp đó — HV chưa có bài nộp thấy \"Chưa mở\" và được giữ nguyên lượt làm dở cùng câu trả lời đã lưu (nếu có) — trong khi HV đã có bài nộp giữ nguyên bài nộp"
+    },
+    {
+      "id": "005:AC-23.2",
+      "text": "THE SYSTEM SHALL cho HV bắt đầu, tiếp tục và nộp một bộ bài tập sau Hạn nộp đúng như trước Hạn nộp (chỉ theo AC-17.1, AC-21.1, AC-21.6, AC-21.8, AC-23.7), và tính bài nộp \"Nộp muộn\" đầy đủ như bài nộp đúng hạn vào điểm ghi nhận (AC-17.2), trạng thái \"Đã hoàn t"
+    },
+    {
+      "id": "005:AC-23.3",
+      "text": "WHILE bộ bài tập có Hạn nộp trong lớp của HV THE SYSTEM SHALL hiển thị trên màn hình bắt đầu của S05 dòng \"Hạn hôm nay\" khi ngày hiện tại theo giờ Việt Nam là ngày Hạn nộp, ngược lại \"Hạn nộp <dd/MM>\" với ngày Hạn nộp (kể cả khi hạn đã qua), và không hiển thị "
+    },
+    {
+      "id": "005:AC-23.5",
+      "text": "WHEN Hạn nộp của một bộ trong một lớp được đặt, đổi hoặc xóa (003) THE SYSTEM SHALL đánh giá lại theo Hạn nộp mới nhãn \"Nộp muộn\" của mọi bài nộp và trạng thái \"Quá hạn\" của mọi HV của lớp đó với bộ đó, hiển thị kết quả mới ở mọi lần hiển thị sau đó (S05, S06,"
+    },
+    {
+      "id": "005:AC-23.6",
+      "text": "THE SYSTEM SHALL xác định \"Quá hạn\" và \"Nộp muộn\" theo Hạn nộp hiện hành và giờ Việt Nam tại thời điểm hiển thị hoặc cung cấp dữ liệu (không theo múi giờ của thiết bị), để HV chưa có bài nộp chuyển sang \"Quá hạn\" từ 00:00:00 giờ Việt Nam ngày sau ngày Hạn nộp "
+    },
+    {
+      "id": "005:AC-23.7",
+      "text": "THE SYSTEM SHALL coi một bộ bài tập hiển thị với HV (AC-21.1) là \"đang mở\" trong một lớp khi và chỉ khi bộ có Hạn nộp hiện hành trong lớp đó (003 REQ-21, REQ-22, hạn đang có hiệu lực), chỉ cho HV bắt đầu lượt làm, lưu câu trả lời, nộp bài và có điểm ghi nhận m"
+    },
+    {
+      "id": "005:AC-23.8",
+      "text": "WHILE một bộ bài tập ở trạng thái \"Chưa mở\" với HV THE SYSTEM SHALL hiển thị trên màn hình bắt đầu của S05 (khi HV mở bằng đường dẫn trực tiếp hoặc từ một lối vào còn hiển thị trạng thái cũ) tên Bài, tiêu đề, hướng dẫn, số câu hỏi, tổng điểm, nhãn \"Chưa mở\" và"
+    },
+    {
+      "id": "005:AC-23.9",
+      "text": "IF HV bắt đầu, lưu hoặc nộp một lượt làm của bộ bài tập không đang mở (ví dụ từ tab hoặc thiết bị còn hiển thị trạng thái cũ, hoặc Hạn nộp bị xóa trong lúc HV đang làm) THEN THE SYSTEM SHALL từ chối thao tác, không tạo lượt làm, bài nộp hay điểm nào, giữ nguyê"
+    },
+    {
+      "id": "005:NFR-9",
+      "text": "Security: 100% ca kiểm thử truy cập chéo tới bộ bài tập, lượt làm, bài nộp, S06, T09 và T14 bị từ chối mà không lộ nội dung hay sự tồn tại của chúng, đúng màn hình quy định — HV khác, HV của lớp đang ẩn section Bài tập, GV workspace khác: A05 (AC-20.5, AC-21.2"
+    },
+    {
+      "id": "006:AC-1.4",
+      "text": "WHILE workspace chưa có bài thi nào không ở trạng thái \"Lưu trữ\" THE SYSTEM SHALL hiển thị trên T10 \"Chưa có bài thi nào\" kèm nút \"Tạo bài thi\"."
+    },
+    {
+      "id": "006:AC-11.1",
+      "text": "WHEN HV chọn \"Nộp bài\" THE SYSTEM SHALL hiển thị hộp xác nhận nêu số câu chưa hoàn thành kèm số thứ tự của chúng (hoặc \"Bạn đã hoàn thành tất cả câu hỏi\"), dòng \"Sau khi nộp bạn không thể làm lại.\" và hai nút \"Nộp bài\" và \"Làm tiếp\"."
+    },
+    {
+      "id": "006:AC-11.2",
+      "text": "WHEN HV xác nhận nộp THE SYSTEM SHALL ghi nhận bài nộp gồm các câu trả lời đã lưu, thời điểm nộp và thời gian làm bài (thời điểm nộp trừ thời điểm bắt đầu), khóa mọi câu trả lời của lượt và hiển thị kết quả trên S08 (AC-14.1), kể cả khi HV chưa trả lời câu nào"
+    },
+    {
+      "id": "006:AC-12.1",
+      "text": "WHEN tới thời điểm kết thúc của một lượt làm chưa nộp THE SYSTEM SHALL tự động nộp lượt đó với các câu trả lời hệ thống đã ghi nhận trong vòng 60 giây, kể cả khi HV đã đóng trình duyệt, mất kết nối, bị khóa tài khoản hoặc bị gỡ khỏi lớp, và gắn nhãn \"Nộp tự độ"
+    },
+    {
+      "id": "006:AC-12.2",
+      "text": "THE SYSTEM SHALL ghi nhận vào bài nộp mọi câu trả lời tới hệ thống chậm nhất 10 giây sau thời điểm kết thúc của lượt làm và không ghi nhận câu trả lời tới sau mốc đó."
+    },
+    {
+      "id": "006:AC-12.3",
+      "text": "WHEN lượt làm được nộp tự động trong khi HV đang mở bài, hoặc HV mở lại bài thi sau khi lượt đã được nộp tự động THE SYSTEM SHALL khóa mọi ô trả lời và hiển thị \"Hết giờ — bài thi đã được nộp tự động lúc HH:mm\" kèm nút \"Xem kết quả\"."
+    },
+    {
+      "id": "006:AC-13.1",
+      "text": "WHEN một bài nộp được ghi nhận (thủ công hoặc tự động) THE SYSTEM SHALL chấm ngay mọi câu theo quy tắc chấm của dạng câu trong 005 (kể cả điểm một phần), cho 0 điểm mọi câu, câu hỏi con, chỗ trống hoặc cặp chưa trả lời, mà không cần GV chấm."
+    },
+    {
+      "id": "006:AC-13.2",
+      "text": "THE SYSTEM SHALL tính điểm bài thi của một bài nộp bằng (điểm đạt ÷ tổng điểm tối đa của bài thi) × 100, làm tròn đến số nguyên gần nhất (phần lẻ từ 0,5 làm tròn lên), trong khoảng 0–100."
+    },
+    {
+      "id": "006:AC-13.3",
+      "text": "WHEN bài thi chuyển sang \"Đã đóng\" THE SYSTEM SHALL ghi nhận kết quả \"Không làm bài\" với điểm bài thi 0 cho mỗi HV không có bài nộp mà tại Giờ đóng là thành viên của một lớp được giao và có tài khoản đã kích hoạt (kể cả \"Đã khóa\"), riêng cho từng lớp được giao"
+    },
+    {
+      "id": "006:AC-13.4",
+      "text": "THE SYSTEM SHALL dùng bài nộp duy nhất của HV cho bài thi làm kết quả của HV ở mọi lớp được giao mà HV là thành viên, cùng điểm bài thi ở mọi lớp đó."
+    },
+    {
+      "id": "006:AC-13.5",
+      "text": "WHEN một bài nộp có điểm, kết quả \"Không làm bài\" được ghi nhận, HV được thêm vào hoặc gỡ khỏi một lớp được giao, hoặc bài thi được lưu trữ hay khôi phục THE SYSTEM SHALL cung cấp cho 008 và 009 trong vòng 60 giây kết quả bài thi của HV theo từng lớp được giao"
+    },
+    {
+      "id": "006:AC-13.6",
+      "text": "THE SYSTEM SHALL không cung cấp cho 008 kết quả nào của HV cho một bài thi khi HV chưa có bài nộp và bài thi chưa \"Đã đóng\" (đang làm dở hoặc chưa làm)."
+    },
+    {
+      "id": "006:AC-14.1",
+      "text": "WHEN bài nộp của HV được ghi nhận, hoặc HV chọn \"Xem kết quả\" của bài thi đã nộp THE SYSTEM SHALL hiển thị trên S08 tên bài thi, \"Đã nộp lúc HH:mm dd/MM/yyyy\", nhãn \"Nộp tự động\" nếu có, điểm bài thi dạng \"<điểm>/100\", dòng \"<đạt> / <tổng> điểm\", thời gian làm"
+    },
+    {
+      "id": "006:AC-14.2",
+      "text": "WHILE bài thi chưa \"Đã đóng\" hoặc còn lượt làm của bài thi chưa được nộp THE SYSTEM SHALL không hiển thị cho HV đáp án đúng, giải thích hay kết quả từng câu và hiển thị trên S08 \"Đáp án và giải thích sẽ hiển thị sau khi bài thi đóng lúc HH:mm dd/MM/yyyy.\""
+    },
+    {
+      "id": "006:AC-14.3",
+      "text": "WHILE bài thi đã \"Đã đóng\" và mọi lượt làm của bài thi đã được nộp THE SYSTEM SHALL hiển thị thêm trên S08 của HV có bài nộp mục \"Từng câu · đáp án và giải thích\" với mọi câu theo thứ tự: số thứ tự, tên dạng câu, kết quả (Đúng / Đúng một phần / Sai / Chưa trả "
+    },
+    {
+      "id": "006:AC-14.4",
+      "text": "WHEN HV có kết quả \"Không làm bài\" chọn \"Xem kết quả\" THE SYSTEM SHALL hiển thị trên S08 \"Bạn đã không làm bài thi này.\" kèm điểm \"0/100\", và không hiển thị câu hỏi, đáp án hay giải thích nào."
+    },
+    {
+      "id": "006:AC-14.5",
+      "text": "WHEN HV không có lượt làm và không có kết quả của một bài thi \"Đã đóng\" (ví dụ vào lớp sau Giờ đóng) mở bài thi đó THE SYSTEM SHALL hiển thị \"Bài thi đã đóng.\" mà không hiển thị điểm, câu hỏi, đáp án hay giải thích nào."
+    },
+    {
+      "id": "006:AC-15.1",
+      "text": "WHEN GV chọn \"Xem kết quả\" của một bài thi không ở trạng thái \"Nháp\" (trên T10 hoặc T22) THE SYSTEM SHALL mở T16 với đầu trang gồm tên, Giờ mở, Thời lượng, Giờ đóng, trạng thái của bài thi và bộ chọn lớp gồm các lớp được giao (mặc định lớp đầu tiên theo tên A→"
+    },
+    {
+      "id": "006:AC-15.2",
+      "text": "THE SYSTEM SHALL liệt kê trên T16 mọi HV hiện thuộc lớp đang chọn có tài khoản đã kích hoạt (kể cả \"Đã khóa\"), mỗi HV đúng một trạng thái: \"Đã nộp\" kèm điểm \"<điểm>/100\", thời điểm nộp, thời gian làm bài và nhãn \"Nộp tự động\" nếu có; \"Đang làm\" kèm thời điểm b"
+    },
+    {
+      "id": "006:AC-15.5",
+      "text": "WHEN GV chọn \"Xem bài nộp\" của một HV \"Đã nộp\" trên T16 THE SYSTEM SHALL mở bài nộp trên T14 ở chế độ chỉ đọc của 005 (AC-20.2, AC-20.3) với họ tên HV, lớp, tên bài thi, thời điểm bắt đầu, thời điểm nộp, thời gian làm bài, nhãn \"Nộp tự động\" nếu có, điểm \"<điể"
+    },
+    {
+      "id": "006:AC-16.1",
+      "text": "IF một GV mở bài thi, kết quả hoặc bài nộp thuộc workspace của GV khác, hoặc không tồn tại, kể cả bằng đường dẫn trực tiếp THEN THE SYSTEM SHALL hiển thị A05 \"Không tìm thấy nội dung\" như với nội dung không tồn tại."
+    },
+    {
+      "id": "006:AC-16.2",
+      "text": "IF HV mở, kể cả bằng đường dẫn trực tiếp, một bài thi không thấy được theo AC-7.1, hoặc lượt làm, bài nộp hay kết quả của HV khác THEN THE SYSTEM SHALL hiển thị A05 \"Không tìm thấy nội dung\" mà không tiết lộ nội dung hay sự tồn tại của bài thi."
+    },
+    {
+      "id": "006:AC-16.5",
+      "text": "THE SYSTEM SHALL không áp dụng thiết lập ẩn/hiện section theo lớp (003) cho bài thi: việc HV thấy bài thi chỉ phụ thuộc AC-7.1."
+    },
+    {
+      "id": "006:AC-3.1",
+      "text": "WHEN GV mở ô \"Lớp được giao\" trên T22 THE SYSTEM SHALL liệt kê các lớp của workspace đang ở trạng thái Sắp bắt đầu hoặc Đang học (tên lớp, trạng thái, sĩ số), cho chọn nhiều lớp và không liệt kê lớp Đã kết thúc."
+    },
+    {
+      "id": "006:AC-3.4",
+      "text": "WHEN GV chọn \"Lên lịch\" cho một bài thi \"Nháp\" có Tên hợp lệ, từ 1 đến 100 câu hỏi và mọi câu hoàn chỉnh theo điều kiện của 005 (AC-12.3), ít nhất một lớp được giao, Giờ mở không sớm hơn phút hiện tại, Thời lượng và Giờ đóng hợp lệ theo AC-3.3 THE SYSTEM SHALL"
+    },
+    {
+      "id": "006:AC-3.7",
+      "text": "WHEN GV lên lịch hoặc lưu lịch khi một lớp được giao ở trạng thái Sắp bắt đầu có ngày bắt đầu sau ngày của Giờ mở THE SYSTEM SHALL vẫn lưu và hiển thị cảnh báo \"Lớp <tên lớp> bắt đầu ngày dd/MM/yyyy — học viên lớp này chỉ vào thi được từ ngày đó.\", hoặc \"Lớp <"
+    },
+    {
+      "id": "006:AC-5.3",
+      "text": "WHEN GV thêm một lớp vào bài thi chưa ở trạng thái \"Đã đóng\" THE SYSTEM SHALL hiển thị bài thi cho HV dự thi của lớp đó theo AC-7.1 và cho họ vào thi trong khoảng mở như mọi HV dự thi khác."
+    },
+    {
+      "id": "006:AC-5.4",
+      "text": "IF GV bỏ một lớp khỏi bài thi khi có ít nhất một HV hiện thuộc lớp đó đã có lượt làm của bài thi THEN THE SYSTEM SHALL không bỏ lớp và hiển thị \"Không thể bỏ lớp <tên lớp> vì đã có học viên của lớp làm bài thi này.\""
+    },
+    {
+      "id": "006:AC-5.5",
+      "text": "WHEN GV bỏ một lớp không có HV nào đã có lượt làm khỏi bài thi THE SYSTEM SHALL không còn hiển thị bài thi cho HV của lớp đó, trừ HV còn thuộc một lớp được giao khác."
+    },
+    {
+      "id": "006:AC-6.3",
+      "text": "WHEN GV chọn \"Lưu trữ\" cho một bài thi \"Đã đóng\" THE SYSTEM SHALL ngay lập tức chuyển bài thi sang \"Lưu trữ\", ẩn bài thi khỏi T10 (trừ khi bật công tắc của AC-1.5), không hiển thị bài thi và kết quả của nó cho HV trên S07, S08, và giữ nguyên mọi lượt làm, bài "
+    },
+    {
+      "id": "006:AC-7.1",
+      "text": "THE SYSTEM SHALL cho một HV thấy một bài thi khi và chỉ khi bài thi ở trạng thái \"Đã lên lịch\", \"Đang mở\" hoặc \"Đã đóng\" và HV là thành viên hiện tại của ít nhất một lớp được giao của bài thi mà lớp đó không ở trạng thái Sắp bắt đầu."
+    },
+    {
+      "id": "006:AC-7.2",
+      "text": "WHEN HV chọn mục \"Bài thi\" trên thanh điều hướng của HV THE SYSTEM SHALL mở S07 liệt kê mọi bài thi HV thấy được theo AC-7.1, mỗi bài thi đúng một dòng kể cả khi HV thuộc nhiều lớp được giao, gồm tên, tên các lớp được giao mà HV thuộc, số câu hỏi, Thời lượng, "
+    },
+    {
+      "id": "006:AC-7.3",
+      "text": "THE SYSTEM SHALL hiển thị cho mỗi bài thi trên S07 đúng một trạng thái của HV, xét theo thứ tự ưu tiên: \"Đã nộp · <điểm>/100\" kèm nút \"Xem kết quả\" khi HV có bài nộp; \"Đang làm · còn <thời gian còn lại>\" kèm nút \"Tiếp tục làm bài\" khi HV có lượt đang làm; \"Đã "
+    },
+    {
+      "id": "006:AC-7.5",
+      "text": "WHILE còn dưới 24 giờ tới Giờ mở của một bài thi \"Đã lên lịch\" THE SYSTEM SHALL hiển thị trên dòng của bài thi đó trên S07 đồng hồ đếm ngược \"Mở sau hh:mm:ss\" theo đồng hồ hệ thống."
+    },
+    {
+      "id": "006:AC-7.6",
+      "text": "WHEN tới Giờ mở hoặc Giờ đóng của một bài thi trong khi HV đang mở S07 THE SYSTEM SHALL cập nhật dòng của bài thi đó sang trạng thái mới theo AC-7.3 (kèm hoặc bỏ nút \"Vào thi\") trong vòng 5 giây mà HV không cần tải lại trang."
+    },
+    {
+      "id": "006:AC-7.7",
+      "text": "WHILE HV không thấy bài thi nào theo AC-7.1 THE SYSTEM SHALL hiển thị trên S07 \"Chưa có bài thi nào.\""
+    },
+    {
+      "id": "006:AC-8.1",
+      "text": "WHEN HV chọn \"Vào thi\" THE SYSTEM SHALL hiển thị sảnh của bài thi trên S07 gồm tên, hướng dẫn, số câu hỏi, Thời lượng, Giờ đóng, các dòng \"Bạn chỉ được làm bài thi này một lần.\" và \"Đồng hồ chạy liên tục kể cả khi bạn thoát ra hoặc mất kết nối.\", nút \"Bắt đầu "
+    },
+    {
+      "id": "006:AC-8.2",
+      "text": "IF thời gian từ lúc sảnh được hiển thị tới Giờ đóng ngắn hơn Thời lượng THEN THE SYSTEM SHALL hiển thị thêm trên sảnh cảnh báo \"Bài thi đóng lúc HH:mm — bạn chỉ còn <N> phút để làm bài.\" với N là số phút còn lại làm tròn xuống."
+    },
+    {
+      "id": "006:AC-8.3",
+      "text": "WHEN HV chọn \"Bắt đầu làm bài\" khi được phép bắt đầu THE SYSTEM SHALL tạo lượt làm duy nhất của HV cho bài thi, ghi thời điểm bắt đầu theo đồng hồ hệ thống, đặt thời điểm kết thúc của lượt bằng thời điểm sớm hơn giữa (thời điểm bắt đầu + Thời lượng) và Giờ đón"
+    },
+    {
+      "id": "006:AC-8.4",
+      "text": "IF HV chọn \"Vào thi\" hoặc \"Bắt đầu làm bài\" khi không còn được bắt đầu — chưa tới Giờ mở, đã qua Giờ đóng, HV đã có lượt làm hoặc bài nộp, không lớp được giao nào mà HV thuộc đang ở trạng thái Đang học, hoặc bài thi không còn hiển thị với HV theo AC-7.1 THEN T"
+    },
+    {
+      "id": "008:AC-1.1",
+      "text": "THE SYSTEM SHALL tính Điểm xếp hạng của một HV trong một Lớp bằng 30% × TB bài tập + 70% × TB bài thi của HV trong Lớp đó, trên thang 0–100, chỉ dựa trên các Bài nộp bộ bài tập HV đã thực hiện trong chính Lớp đó và các bài nộp bài thi được tính cho Lớp đó theo"
+    },
+    {
+      "id": "008:AC-1.10",
+      "text": "THE SYSTEM SHALL làm tròn TB bài tập và TB bài thi đến một chữ số thập phân (phần lẻ từ 0,05 làm tròn lên), tính Điểm xếp hạng từ hai giá trị đã làm tròn đó rồi làm tròn kết quả đến một chữ số thập phân theo cùng quy tắc, và hiển thị cả ba giá trị với đúng một"
+    },
+    {
+      "id": "008:AC-1.11",
+      "text": "IF một bộ bài tập không có Hạn nộp trong Lớp và HV chưa có Bài nộp cho bộ đó trong Lớp THEN THE SYSTEM SHALL không tính bộ bài tập đó vào Điểm xếp hạng của HV và không liệt kê nó trong chi tiết điểm của HV."
+    },
+    {
+      "id": "008:AC-1.12",
+      "text": "WHILE HV có bài nộp duy nhất của một bài thi được giao cho nhiều Lớp THE SYSTEM SHALL tính cùng điểm bài thi đó cho HV ở mọi Lớp được giao mà HV đang là thành viên, kể cả Lớp HV được thêm vào sau khi nộp."
+    },
+    {
+      "id": "008:AC-1.2",
+      "text": "THE SYSTEM SHALL tính điểm của một bộ bài tập hoặc một bài thi cho một HV trong một Lớp bằng tỷ lệ (điểm đạt ÷ điểm tối đa) × 100 của bài nộp duy nhất của HV cho mục đó (với bộ bài tập: Bài nộp trong Lớp đó; với bài thi: bài nộp duy nhất của HV cho bài thi the"
+    },
+    {
+      "id": "008:AC-1.5",
+      "text": "THE SYSTEM SHALL bảo đảm Điểm xếp hạng hiển thị luôn tính lại được đúng từ TB bài tập và TB bài thi hiển thị cùng lúc theo AC-1.10, và mỗi TB tính lại được đúng từ các dòng chi tiết điểm mà người xem thấy (với HV, kể cả dòng \"Nội dung đã ẩn\" và dòng \"Bài thi đ"
+    },
+    {
+      "id": "008:AC-1.6",
+      "text": "THE SYSTEM SHALL tính TB bài tập của một HV trong một Lớp bằng trung bình cộng điểm của mọi bộ bài tập được tính của HV trong Lớp đó theo AC-1.8, và bằng 0 khi HV chưa có bộ bài tập nào được tính."
+    },
+    {
+      "id": "008:AC-1.7",
+      "text": "THE SYSTEM SHALL tính TB bài thi của một HV trong một Lớp bằng trung bình cộng điểm của mọi bài thi được tính của HV trong Lớp đó theo AC-1.9, và bằng 0 khi HV chưa có bài thi nào được tính."
+    },
+    {
+      "id": "008:AC-1.8",
+      "text": "THE SYSTEM SHALL coi một bộ bài tập là được tính cho một HV trong một Lớp khi và chỉ khi bộ bài tập đó có Hạn nộp trong Lớp và hoặc HV đã nộp nó trong Lớp (tính điểm của Bài nộp), hoặc Hạn nộp đã qua trong lúc HV là thành viên đã kích hoạt (§7) của Lớp mà HV c"
+    },
+    {
+      "id": "008:AC-1.9",
+      "text": "THE SYSTEM SHALL coi một bài thi là được tính cho một HV trong một Lớp khi và chỉ khi bài thi đó được giao cho Lớp theo 006, HV là thành viên của Lớp và hoặc HV đã có bài nộp cho bài thi đó theo AC-1.12 (tính điểm bài thi), hoặc giờ đóng của bài thi đã qua tro"
+    },
+    {
+      "id": "008:AC-10.1",
+      "text": "WHEN GV mở tab Xếp hạng của T04 THE SYSTEM SHALL liệt kê mọi HV đã được kích hoạt hiện có trong Lớp (kể cả tài khoản bị khóa, không gồm HV \"Chưa kích hoạt\" hoặc \"Gửi email thất bại\" theo module 001) theo thứ tự REQ-6, mỗi dòng gồm Hạng, ảnh đại diện (hoặc ảnh "
+    },
+    {
+      "id": "008:AC-10.2",
+      "text": "WHEN GV mở rộng dòng của một HV THE SYSTEM SHALL hiển thị chi tiết điểm của HV đó gồm nhóm \"Bài tập\" theo Bài và nhóm \"Bài thi\" như AC-11.1 và AC-11.8, kể cả các bộ bài tập thuộc section Bài tập đang bị ẩn trong Lớp với nhãn \"Đã ẩn trong lớp\", các bộ bài tập đ"
+    },
+    {
+      "id": "008:AC-11.1",
+      "text": "WHEN HV mở mục \"Điểm của tôi\" trên S09 THE SYSTEM SHALL liệt kê trong nhóm \"Bài tập\" mọi bộ bài tập đang hiển thị với HV trong Lớp mà có Hạn nộp trong Lớp hoặc HV đã nộp, nhóm theo Bài theo thứ tự Bài trong Giáo trình (tiêu đề nhóm là tên Bài, ví dụ \"Bài 1 – 你"
+    },
+    {
+      "id": "008:AC-11.10",
+      "text": "WHILE HV có ít nhất một bài thi được tính đã bị gỡ khỏi Lớp hoặc đã lưu trữ THE SYSTEM SHALL hiển thị ở cuối nhóm \"Bài thi\" đúng một dòng \"Bài thi đã gỡ: k bài thi · S điểm\" (k là số bài thi đó, S là tổng điểm của chúng), không kèm tên hay điểm từng bài thi, v"
+    },
+    {
+      "id": "008:AC-11.12",
+      "text": "THE SYSTEM SHALL hiển thị các dòng bài thi ở trạng thái Chưa thi hoặc Không làm bài trong \"Điểm của tôi\" ở dạng không chọn được và không mở màn hình nào từ các dòng đó."
+    },
+    {
+      "id": "008:AC-11.2",
+      "text": "THE SYSTEM SHALL hiển thị phần tóm tắt \"Điểm của tôi\" gồm Điểm xếp hạng, hạng (\"Hạng r/N\" hoặc \"Chưa có hạng\"), TB bài tập kèm số bộ bài tập được tính, TB bài thi kèm số bài thi được tính, và \"Bộ bài tập đã nộp x/y\", trong đó y là số bộ bài tập đang hiển thị v"
+    },
+    {
+      "id": "008:AC-11.3",
+      "text": "WHILE HV có ít nhất một bộ bài tập được tính thuộc section Bài tập đang bị ẩn trong Lớp hoặc đã lưu trữ THE SYSTEM SHALL hiển thị ở cuối nhóm \"Bài tập\" đúng một dòng \"Nội dung đã ẩn: k bộ bài tập · S điểm\" (k là số bộ đó, S là tổng điểm của chúng), không kèm t"
+    },
+    {
+      "id": "008:AC-11.4",
+      "text": "WHEN HV chọn một bộ bài tập ở trạng thái Đã có điểm trong \"Điểm của tôi\" THE SYSTEM SHALL mở S06 \"Xem lại bài làm\" (005) của Bài nộp duy nhất của HV cho bộ bài tập đó trong Lớp."
+    },
+    {
+      "id": "008:AC-11.6",
+      "text": "IF Lớp chưa có bộ bài tập nào đang hiển thị với HV mà có Hạn nộp trong Lớp hoặc HV đã nộp THEN THE SYSTEM SHALL hiển thị \"Lớp chưa có bài tập nào để tính điểm.\" thay cho danh sách của nhóm \"Bài tập\"."
+    },
+    {
+      "id": "008:AC-11.8",
+      "text": "WHEN HV mở mục \"Điểm của tôi\" trên S09 THE SYSTEM SHALL liệt kê trong nhóm \"Bài thi\" mọi bài thi được giao cho Lớp đang hiển thị với HV theo 006, trừ bài thi đã qua giờ đóng mà không được tính cho HV theo AC-1.9 (ví dụ giờ đóng qua trước khi HV vào Lớp và HV k"
+    },
+    {
+      "id": "008:AC-11.9",
+      "text": "IF nhóm \"Bài thi\" không có bài thi nào để liệt kê theo AC-11.8 THEN THE SYSTEM SHALL hiển thị \"Lớp chưa có bài thi nào.\" thay cho danh sách của nhóm \"Bài thi\"."
+    },
+    {
+      "id": "008:AC-13.1",
+      "text": "THE SYSTEM SHALL cung cấp mục \"Cách tính điểm\" trên S09 và tab Xếp hạng, nêu công thức Điểm xếp hạng = 30% × TB bài tập + 70% × TB bài thi, thang 0–100 của mỗi bộ bài tập và bài thi, quy tắc mục được tính (chỉ bộ bài tập có Hạn nộp; mục đã nộp, hoặc đã qua Hạn"
+    },
+    {
+      "id": "008:AC-13.2",
+      "text": "THE SYSTEM SHALL hiển thị trên S09 và tab Xếp hạng thời điểm dữ liệu được tải dạng \"Cập nhật lúc HH:mm · dd/mm/yyyy\" theo giờ Việt Nam cùng nút \"Làm mới\"."
+    },
+    {
+      "id": "008:AC-13.5",
+      "text": "THE SYSTEM SHALL hiển thị trong phần tóm tắt \"Điểm của tôi\" phép tính Điểm xếp hạng bằng số liệu của chính HV dạng \"30% × {TB bài tập} + 70% × {TB bài thi} = {Điểm xếp hạng}\" (ví dụ \"30% × 71,1 + 70% × 78,0 = 75,9\")."
+    },
+    {
+      "id": "008:AC-2.1",
+      "text": "WHEN HV nộp một bộ bài tập trong một Lớp và Bài nộp đó được chấm tự động THE SYSTEM SHALL cập nhật điểm bộ bài tập, TB bài tập, Điểm xếp hạng và hạng của HV trong Lớp đó theo REQ-1 mà không chờ Hạn nộp hay bất kỳ thao tác nào của GV."
+    },
+    {
+      "id": "008:AC-2.5",
+      "text": "WHEN Hạn nộp của một bộ bài tập trong một Lớp qua THE SYSTEM SHALL tính 0 điểm cho bộ bài tập đó với mọi HV đã kích hoạt (§7) đang là thành viên của Lớp mà chưa nộp, và cập nhật TB bài tập, Điểm xếp hạng và hạng của các HV đó."
+    },
+    {
+      "id": "008:AC-2.6",
+      "text": "WHEN HV nộp muộn (sau Hạn nộp, theo 005) một bộ bài tập đang được tính 0 điểm THE SYSTEM SHALL thay 0 điểm đó bằng điểm của Bài nộp, tính đầy đủ như Bài nộp đúng hạn, và cập nhật TB bài tập, Điểm xếp hạng và hạng của HV."
+    },
+    {
+      "id": "008:AC-2.7",
+      "text": "WHEN HV nộp một bài thi (kể cả bài được nộp tự động khi hết thời lượng theo 006) và bài nộp đó có điểm THE SYSTEM SHALL cập nhật điểm bài thi, TB bài thi, Điểm xếp hạng và hạng của HV ở mọi Lớp được giao mà HV là thành viên, mà không chờ giờ đóng hay bất kỳ th"
+    },
+    {
+      "id": "008:AC-2.8",
+      "text": "WHEN giờ đóng của một bài thi được giao cho một Lớp qua THE SYSTEM SHALL tính 0 điểm cho bài thi đó với mọi HV đã kích hoạt (§7) đang là thành viên của Lớp mà chưa có bài nộp, và cập nhật TB bài thi, Điểm xếp hạng và hạng của các HV đó."
+    },
+    {
+      "id": "008:AC-3.1",
+      "text": "WHEN điểm của một hoặc nhiều bài nộp thay đổi do hệ thống chấm lại (bộ bài tập sau khi GV sửa đáp án và xác nhận theo 005, hoặc bài thi theo quy định chấm lại của 006) THE SYSTEM SHALL tính lại điểm của mục đó cho từng HV bị ảnh hưởng từ điểm hiện hành của bài"
+    },
+    {
+      "id": "008:AC-3.2",
+      "text": "WHEN một lần chấm lại ảnh hưởng tới bài nộp ở nhiều Lớp THE SYSTEM SHALL cập nhật TB, Điểm xếp hạng và hạng của từng Lớp riêng biệt, mỗi Lớp chỉ từ các Bài nộp bộ bài tập làm trong Lớp đó và các bài nộp bài thi được tính cho Lớp đó theo AC-1.12."
+    },
+    {
+      "id": "008:AC-3.3",
+      "text": "WHEN chấm lại làm Điểm xếp hạng hiển thị của HV thay đổi THE SYSTEM SHALL lấy thời điểm chấm lại hoàn tất làm thời điểm đạt Điểm xếp hạng hiện tại của HV, hiển thị ở cột \"Cập nhật lần cuối\" của tab Xếp hạng."
+    },
+    {
+      "id": "008:AC-4.1",
+      "text": "WHEN GV ẩn section Bài tập của một Bài trong một Lớp THE SYSTEM SHALL tiếp tục tính mọi bộ bài tập của section đó mà HV đã nộp trong Lớp, với điểm của Bài nộp, vào TB bài tập của HV."
+    },
+    {
+      "id": "008:AC-4.2",
+      "text": "WHEN GV ẩn section Bài tập của một Bài trong một Lớp THE SYSTEM SHALL thôi tính các bộ bài tập của section đó mà HV chưa nộp, kể cả các bộ đang được tính 0 điểm vì Hạn nộp đã qua, cho tới khi section được hiện lại."
+    },
+    {
+      "id": "008:AC-4.4",
+      "text": "WHEN GV ẩn hoặc hiện lại một section trong một Lớp THE SYSTEM SHALL giữ nguyên điểm và cách hiển thị chi tiết điểm của HV ở mọi Lớp khác dùng cùng Giáo trình."
+    },
+    {
+      "id": "008:AC-4.5",
+      "text": "WHEN GV hiện lại section Bài tập đã ẩn trong một Lớp THE SYSTEM SHALL hiển thị lại cho HV của Lớp đó từng bộ bài tập của section với tên, trạng thái và điểm hiện hành, tính lại 0 điểm cho các bộ có Hạn nộp đã qua mà HV chưa nộp theo AC-1.8, và bỏ các bộ đó khỏ"
+    },
+    {
+      "id": "008:AC-4.6",
+      "text": "WHEN GV lưu trữ một bộ bài tập theo quy định của 002 THE SYSTEM SHALL xử lý bộ bài tập đó ở mọi Lớp như bộ thuộc section đang bị ẩn (AC-4.1, AC-4.2, AC-4.3, AC-11.3) cho tới khi GV khôi phục."
+    },
+    {
+      "id": "008:AC-4.9",
+      "text": "WHEN một bài thi bị gỡ khỏi một Lớp hoặc bị lưu trữ theo 006 THE SYSTEM SHALL tiếp tục tính bài thi đó cho các HV đã nộp và thôi tính nó cho các HV chưa nộp trong Lớp đó."
+    },
+    {
+      "id": "008:AC-5.1",
+      "text": "WHEN HV bị gỡ khỏi một Lớp THE SYSTEM SHALL loại HV khỏi Bảng xếp hạng của Lớp đó và tính lại hạng của các HV còn lại."
+    },
+    {
+      "id": "008:AC-5.2",
+      "text": "WHEN một HV đã bị gỡ được thêm lại vào cùng Lớp THE SYSTEM SHALL đưa HV trở lại Bảng xếp hạng với Điểm xếp hạng tính lại theo REQ-1 từ các bài nộp của HV được tính cho Lớp đó vẫn còn được lưu giữ và các Hạn nộp, giờ đóng đã qua trong lúc HV là thành viên đã kí"
+    },
+    {
+      "id": "008:AC-5.3",
+      "text": "WHEN tài khoản HV bị xóa THE SYSTEM SHALL loại HV khỏi Bảng xếp hạng của mọi Lớp và tính lại hạng của các HV còn lại."
+    },
+    {
+      "id": "008:AC-5.4",
+      "text": "WHILE tài khoản HV bị khóa THE SYSTEM SHALL giữ HV cùng Điểm xếp hạng và hạng trên Bảng xếp hạng của các Lớp HV thuộc về."
+    },
+    {
+      "id": "008:AC-5.5",
+      "text": "WHILE Lớp ở trạng thái Đã kết thúc THE SYSTEM SHALL tiếp tục tính và cập nhật Điểm xếp hạng khi một bài nộp của Lớp có điểm hoặc được chấm lại, hoặc khi một Hạn nộp hay giờ đóng của Lớp qua."
+    },
+    {
+      "id": "008:AC-5.6",
+      "text": "WHEN HV được thêm vào một Lớp sau khi Hạn nộp của một bộ bài tập hoặc giờ đóng của một bài thi trong Lớp đã qua THE SYSTEM SHALL không tính 0 điểm cho HV với mục đó, và chỉ tính mục đó khi HV có bài nộp cho nó (bộ bài tập: Bài nộp muộn trong Lớp; bài thi: bài "
+    },
+    {
+      "id": "008:AC-5.7",
+      "text": "WHEN tài khoản của một HV là thành viên của một Lớp trở thành đã kích hoạt (§7) THE SYSTEM SHALL không tính 0 điểm cho HV với các bộ bài tập có Hạn nộp và các bài thi có giờ đóng trong Lớp đã qua trước thời điểm đó, và chỉ tính các mục đó khi HV có bài nộp cho"
+    },
+    {
+      "id": "008:AC-6.1",
+      "text": "THE SYSTEM SHALL xếp hạng các HV có Điểm xếp hạng (giá trị đã làm tròn theo AC-1.10) lớn hơn 0 trong một Lớp theo Điểm xếp hạng giảm dần; các HV bằng điểm có cùng hạng và hạng kế tiếp bỏ qua số tương ứng (ví dụ 1, 2, 2, 4)."
+    },
+    {
+      "id": "008:AC-6.2",
+      "text": "THE SYSTEM SHALL sắp thứ tự hiển thị các HV cùng hạng theo thời điểm đạt Điểm xếp hạng hiện tại (sớm hơn đứng trước), tiếp theo theo tên (từ cuối của họ tên) rồi họ tên đầy đủ theo thứ tự chữ cái tiếng Việt, cuối cùng theo email."
+    },
+    {
+      "id": "008:AC-6.3",
+      "text": "WHILE HV có Điểm xếp hạng bằng 0,0, kể cả khi HV chưa có bộ bài tập hay bài thi nào được tính, THE SYSTEM SHALL coi HV là chưa có hạng, hiển thị \"—\" ở vị trí hạng và xếp HV sau mọi HV có hạng, theo thứ tự tên như AC-6.2."
+    },
+    {
+      "id": "008:AC-6.5",
+      "text": "WHEN Điểm xếp hạng của bất kỳ HV nào trong Lớp thay đổi THE SYSTEM SHALL tính lại hạng của mọi HV trong Lớp đó."
+    },
+    {
+      "id": "008:AC-6.6",
+      "text": "THE SYSTEM SHALL lấy làm thời điểm đạt Điểm xếp hạng hiện tại của một HV thời điểm gần nhất mà Điểm xếp hạng hiển thị của HV thay đổi (bài nộp có điểm, chấm lại hoàn tất, thời điểm Hạn nộp hoặc giờ đóng, hoặc thao tác của GV theo REQ-4), và giữ nguyên thời điể"
+    },
+    {
+      "id": "008:AC-7.2",
+      "text": "THE SYSTEM SHALL ghim dòng \"Vị trí của tôi\" trên S09 gồm hạng dạng \"Hạng r/N\" (N là số HV hiện có trong Lớp, không tính HV có tài khoản chưa được kích hoạt — trạng thái \"Chưa kích hoạt\" hoặc \"Gửi email thất bại\" theo module 001) và Điểm xếp hạng của HV, kể cả "
+    },
+    {
+      "id": "008:AC-7.4",
+      "text": "THE SYSTEM SHALL hiển thị huy hiệu Vàng, Bạc, Đồng kèm số hạng cho các HV hạng 1, 2 và 3; các HV đồng hạng nhận cùng huy hiệu."
+    },
+    {
+      "id": "008:AC-7.5",
+      "text": "IF chưa HV nào trong Lớp có Điểm xếp hạng lớn hơn 0 THEN THE SYSTEM SHALL hiển thị \"Chưa có học viên nào có điểm. Hãy làm bài tập để ghi điểm đầu tiên!\" thay cho danh sách."
+    },
+    {
+      "id": "008:AC-8.1",
+      "text": "WHILE HV là thành viên của từ 2 Lớp trở lên THE SYSTEM SHALL hiển thị bộ chọn lớp trên S09 gồm các Lớp HV thấy trong S01, theo thứ tự Đang học (ngày bắt đầu mới nhất trước), Sắp bắt đầu, Đã kết thúc."
+    },
+    {
+      "id": "008:AC-8.6",
+      "text": "WHILE Lớp được chọn ở trạng thái Đã kết thúc THE SYSTEM SHALL hiển thị nhãn \"Lớp đã kết thúc · Xếp hạng cuối cùng\" phía trên danh sách xếp hạng."
+    },
+    {
+      "id": "008:AC-9.1",
+      "text": "THE SYSTEM SHALL chỉ cho HV thấy trên S09 về bạn cùng lớp ảnh đại diện, họ tên đầy đủ như GV đã nhập (001, giống S10 và S12 của 011), hạng và Điểm xếp hạng của những người nằm trong 10 hạng đầu (hạng và Điểm xếp hạng của mọi bạn có lớp học chung, kể cả ngoài 1"
+    },
+    {
+      "id": "008:AC-9.2",
+      "text": "IF HV mở Bảng xếp hạng của một Lớp mà HV không phải thành viên THEN THE SYSTEM SHALL từ chối, hiển thị \"Không tìm thấy lớp.\" và không tiết lộ Lớp đó có tồn tại hay không."
+    },
+    {
+      "id": "008:AC-9.3",
+      "text": "IF HV yêu cầu xem chi tiết điểm của một HV khác THEN THE SYSTEM SHALL từ chối và không cung cấp bất kỳ dữ liệu nào của HV đó."
+    },
+    {
+      "id": "008:AC-9.4",
+      "text": "IF GV mở xếp hạng của một Lớp không thuộc workspace của mình THEN THE SYSTEM SHALL từ chối và hiển thị \"Không tìm thấy lớp.\""
+    },
+    {
+      "id": "008:AC-9.5",
+      "text": "IF người chưa đăng nhập mở S09 hoặc tab Xếp hạng của T04 THEN THE SYSTEM SHALL chuyển đến A01 và sau khi đăng nhập đúng vai trò thì đưa người dùng trở lại màn hình đã yêu cầu."
+    },
+    {
+      "id": "008:NFR-7",
+      "text": "Privacy: 0 trường dữ liệu của HV khác ngoài ảnh đại diện, họ tên, hạng và Điểm xếp hạng của 10 hạng đầu (không có TB bài tập, TB bài thi hay điểm từng mục) được gửi đến thiết bị của HV khi mở S09; 0 dữ liệu điểm của HV khác ngoài hạng và Điểm xếp hạng ở các lớ"
+    }
+  ]
+}

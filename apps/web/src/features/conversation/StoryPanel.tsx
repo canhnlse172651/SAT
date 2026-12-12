@@ -19,6 +19,7 @@ export function StoryPanel({
   settings,
   hasVoice,
   moving,
+  building = false,
   onTalk,
   onListenOption,
   onReview,
@@ -28,6 +29,8 @@ export function StoryPanel({
   settings: SceneSettings;
   hasVoice: boolean;
   moving: boolean;
+  /** The 3D room is still being built: the panel is not shown yet (V26-99 round 2), so nothing takes the focus. */
+  building?: boolean;
   onTalk: () => void;
   onListenOption: (k: number, hanzi: string) => void;
   onReview: () => void;
@@ -47,6 +50,7 @@ export function StoryPanel({
 
   // AC-21.2: the focus on "Nói chuyện với {vai}" once a stage is over and the next one is awaited, on "Xem tổng kết"
   useEffect(() => {
+    if (building) return;
     const sel =
       phase === 'finished'
         ? '.story-panel__review'
@@ -54,7 +58,7 @@ export function StoryPanel({
           ? '.story-panel__talk'
           : null;
     if (sel) document.querySelector<HTMLButtonElement>(sel)?.focus({ preventScroll: true });
-  }, [phase, done.length]);
+  }, [phase, done.length, building]);
 
   const head = (
     <p className="story-panel__head">

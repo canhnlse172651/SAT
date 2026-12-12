@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Param, Post } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { HSK_BANDS, STORE_ITEMS, hskBandSchema, storeItem } from '@sat/shared';
 import { type Connection, Types } from 'mongoose';
@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Roles } from '../../common/auth/decorators.js';
 import { FILE_STORAGE, type FileStorage } from '../../common/ports/index.js';
+import { notFound } from '../../common/tenancy/not-found.js';
 import { parse } from '../../common/validation/parse.js';
 import {
   DEV_VOCAB_COLLECTION,
@@ -128,5 +129,25 @@ export class GameDevController {
   @Get('quiz/current')
   quizCurrent(@CurrentUser() p: AuthPrincipal) {
     return this.quiz.devCurrent(p);
+  }
+
+  /**
+   * 018 QA (TC-097, AC-15.5): what is left of one HV's rounds, wallet and transactions in the caller's workspace — a
+   * deleted HV has no session left to ask with (counts only, no content).
+   */
+  @Roles('GV')
+  @Get('student-data/:userId')
+  async studentData(@CurrentUser() p: AuthPrincipal, @Param('userId') userId: string) {
+    if (!Types.ObjectId.isValid(userId)) throw notFound();
+    const filter = {
+      workspaceId: new Types.ObjectId(p.workspaceId),
+      userId: new Types.ObjectId(userId),
+    };
+    const count = (name: string) => this.connection.collection(name).countDocuments(filter);
+    return {
+      quizRounds: await count('quiz_rounds'),
+      wallets: await count('game_wallets'),
+      transactions: await count('coin_transactions'),
+    };
   }
 }

@@ -13,6 +13,7 @@ import {
   applyLuckyBuy,
   applyLuckySettle,
   applyMissionClaim,
+  applyOffering,
   type LuckyBuyResult,
   type LuckySettleResult,
   applyPurchase,
@@ -29,6 +30,7 @@ import { casUpdate } from '../../common/persistence/cas.js';
 import { CLOCK, type Clock } from '../../common/ports/index.js';
 import { notFound } from '../../common/tenancy/not-found.js';
 import { scoped } from '../../common/tenancy/scoped.js';
+import { AppError } from '../../errors.js';
 import {
   COIN_TRANSACTION_MODEL,
   type CoinTransactionDoc,
@@ -40,7 +42,33 @@ import {
 const TRANSACTIONS_SHOWN = 100;
 
 const CAS_ATTEMPTS = 8;
+/**
+ * F1: rounds of `casUpdate` before a write gives up. Inside this process the writes of one wallet are queued, so a lost
+ * race only comes from another API process; each further round waits a jittered, doubling pause (≈ 20, 40, 80 ms…).
+ */
+const CAS_ROUNDS = 5;
+const CAS_BACKOFF_MS = 20;
 type Level = NonNullable<WalletState['lastLevel']>;
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+const casExhausted = (err: unknown) =>
+  err instanceof AppError && err.status === 503 && err.code === 'INTERNAL';
+
+type WriteErrorLike = { code?: unknown; err?: { code?: unknown } } | null | undefined;
+
+/**
+ * F1: true when a ledger insert failed only because rows were already copied (E11000 — a concurrent flush got there
+ * first). `writeErrors` may be an array or a single object, and Mongoose re-creates its entries as plain copies whose
+ * code sits in `err.code`; without `writeErrors` the error's own `code` decides.
+ */
+export function onlyDuplicateKeys(err: unknown): boolean {
+  const e = err as { code?: unknown; writeErrors?: WriteErrorLike | WriteErrorLike[] } | null;
+  if (!e) return false;
+  const list = ([] as WriteErrorLike[]).concat(e.writeErrors ?? []);
+  if (list.length === 0) return e.code === 11000;
+  return list.every((w) => (w?.code ?? w?.err?.code) === 11000);
+}
 
 /** The stored level ('1' … '6', '7-9' — Mongoose keeps it as a string) as an HSK band, or null. */
 export const levelOf = (stored: string | number | null | undefined): Level | null =>
@@ -87,6 +115,8 @@ export function toWalletState(doc: GameWalletDoc): WalletState {
       requests: [...r.requests],
     })),
     missionClaims: (doc.missionClaims ?? []).map((c) => ({ id: c.id, day: c.day })),
+    offered: doc.offered ?? 0,
+    offerings: [...(doc.offerings ?? [])],
   };
 }
 
@@ -106,11 +136,18 @@ export function toChanges(state: WalletState): Record<string, unknown> {
     quizBets: state.quizBets ?? [],
     lucky: state.lucky ?? [],
     missionClaims: state.missionClaims ?? [],
+    offered: state.offered ?? 0,
+    offerings: state.offerings ?? [],
   };
 }
 
 /** Runs before the wallet is read for S22, S24 or "Lịch sử xu" (018: settle a round that ended while the HV was away). */
 export type WalletReadHook = (workspaceId: string, userId: string) => Promise<void>;
+
+/** 024: the result of one offering on the wallet. */
+export type OfferingOutcome =
+  | { ok: true; replayed: boolean; balance: number; offered: number }
+  | { ok: false; reason: 'INSUFFICIENT_COINS'; balance: number };
 
 export type StartRunResult = { ok: true } | { ok: false; reason: 'RATE_LIMITED' };
 
@@ -123,6 +160,8 @@ export type StartRunResult = { ok: true } | { ok: false; reason: 'RATE_LIMITED' 
 export class WalletService {
   private readonly log = new Logger('game-wallet');
   private readonly readHooks: WalletReadHook[] = [];
+  /** F1: the tail of each wallet's queue of writes in this process (removed when the queue is empty). */
+  private readonly queues = new Map<string, Promise<void>>();
 
   constructor(
     @InjectModel(GAME_WALLET_MODEL) private readonly wallets: Model<GameWalletDoc>,
@@ -155,67 +194,112 @@ export class WalletService {
     }
   }
 
-  /** Run a pure transition under CAS, then flush the ledger outbox when the write added rows. */
+  /**
+   * F1: run `work` after every earlier write of the same wallet in this process has finished, so parallel requests of
+   * one HV do not race their compare-and-set writes (cross-process races are still caught by the version guard).
+   */
+  private async serial<R>(workspaceId: string, userId: string, work: () => Promise<R>): Promise<R> {
+    const key = `${workspaceId}:${userId}`;
+    const previous = this.queues.get(key) ?? Promise.resolve();
+    const run = previous.then(work);
+    const tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.queues.set(key, tail);
+    try {
+      return await run;
+    } finally {
+      if (this.queues.get(key) === tail) this.queues.delete(key);
+    }
+  }
+
+  /** `casUpdate`, repeated after an exhausted round with a jittered, doubling pause (F1). */
+  private async cas<R>(
+    workspaceId: string,
+    userId: string,
+    transition: (state: WalletState) => { state: WalletState | null; result: R },
+  ): Promise<{ doc: GameWalletDoc; result: R; changed: boolean }> {
+    for (let round = 1; ; round += 1) {
+      try {
+        return await casUpdate<GameWalletDoc, R>(
+          this.scope(workspaceId),
+          { userId: this.oid(userId) },
+          (current) => {
+            const out = transition(toWalletState(current));
+            return { changes: out.state ? toChanges(out.state) : null, result: out.result };
+          },
+          { attempts: CAS_ATTEMPTS },
+        );
+      } catch (err) {
+        if (!casExhausted(err) || round >= CAS_ROUNDS) throw err;
+        this.log.warn({ action: 'wallet.cas', result: 'retry', round });
+        await pause(CAS_BACKOFF_MS * 2 ** (round - 1) * (0.5 + Math.random()));
+      }
+    }
+  }
+
+  /**
+   * Run a pure transition under CAS, then flush the ledger outbox when the write added rows. The flush never fails the
+   * call: the change is committed, and rows it could not copy stay in the outbox for `flushPending` (F1).
+   */
   private async transact<R>(
     workspaceId: string,
     userId: string,
     transition: (state: WalletState) => { state: WalletState | null; result: R },
   ): Promise<R> {
-    await this.ensure(workspaceId, userId);
-    const { doc, result, changed } = await casUpdate<GameWalletDoc, R>(
-      this.scope(workspaceId),
-      { userId: this.oid(userId) },
-      (current) => {
-        const out = transition(toWalletState(current));
-        return { changes: out.state ? toChanges(out.state) : null, result: out.result };
-      },
-      { attempts: CAS_ATTEMPTS },
-    );
-    if (changed) await this.flush(workspaceId, doc);
-    return result;
+    return this.serial(workspaceId, userId, async () => {
+      await this.ensure(workspaceId, userId);
+      const { doc, result, changed } = await this.cas(workspaceId, userId, transition);
+      if (changed) await this.flush(workspaceId, doc);
+      return result;
+    });
   }
 
-  /** Copy `pending` rows to `coin_transactions` (idempotent on `_id`) and remove them from the wallet. */
+  /**
+   * Copy `pending` rows to `coin_transactions` (idempotent on `_id`: a duplicate key = already copied) and remove them
+   * from the wallet. Never throws (F1): on any other failure the rows stay in the outbox and the next flush copies them.
+   */
   private async flush(workspaceId: string, wallet: GameWalletDoc): Promise<void> {
     const rows = wallet.pending;
     if (rows.length === 0) return;
     const ws = new Types.ObjectId(workspaceId);
     try {
-      await this.ledger.insertMany(
-        rows.map((r) => ({
-          _id: r.id,
-          workspaceId: ws,
-          userId: wallet.userId,
-          at: r.at,
-          kind: r.kind,
-          amount: r.amount,
-          balanceAfter: r.balanceAfter,
-          runId: r.runId,
-          itemId: r.itemId,
-        })),
-        { ordered: false },
-      );
-    } catch (err) {
-      const writeErrors = (err as { writeErrors?: { code?: number }[] }).writeErrors;
-      const onlyDuplicates =
-        Array.isArray(writeErrors) &&
-        writeErrors.length > 0 &&
-        writeErrors.every((e) => e.code === 11000);
-      if (!onlyDuplicates) {
-        // Rows stay in the outbox; the next flush copies them.
-        this.log.error({ action: 'wallet.flush', result: 'error', rows: rows.length });
-        throw err;
+      try {
+        await this.ledger.insertMany(
+          rows.map((r) => ({
+            _id: r.id,
+            workspaceId: ws,
+            userId: wallet.userId,
+            at: r.at,
+            kind: r.kind,
+            amount: r.amount,
+            balanceAfter: r.balanceAfter,
+            runId: r.runId,
+            itemId: r.itemId,
+          })),
+          { ordered: false },
+        );
+      } catch (err) {
+        if (!onlyDuplicateKeys(err)) throw err;
       }
+      await this.scope(workspaceId).updateOne(
+        { _id: wallet._id },
+        {
+          $pull: { pending: { id: { $in: rows.map((r) => r.id) } } },
+          // A concurrent CAS that read the old `pending` must retry rather than re-add copied rows.
+          $inc: { version: 1 },
+        },
+      );
+      this.log.log({ action: 'wallet.flush', result: 'ok', rows: rows.length });
+    } catch (err) {
+      this.log.error({
+        action: 'wallet.flush',
+        result: 'error',
+        rows: rows.length,
+        code: (err as { code?: unknown } | null)?.code ?? null,
+      });
     }
-    await this.scope(workspaceId).updateOne(
-      { _id: wallet._id },
-      {
-        $pull: { pending: { id: { $in: rows.map((r) => r.id) } } },
-        // A concurrent CAS that read the old `pending` must retry rather than re-add copied rows.
-        $inc: { version: 1 },
-      },
-    );
-    this.log.log({ action: 'wallet.flush', result: 'ok', rows: rows.length });
   }
 
   /** 018 AC-10.2, AC-12.4: e.g. a won round credited before S22 / S24 / the history show the balance. */
@@ -227,9 +311,14 @@ export class WalletService {
     for (const hook of this.readHooks) await hook(workspaceId, userId);
   }
 
-  /** Copy rows a crash left in the outbox (call before reading the history). */
+  /**
+   * Copy rows a crash or a failed flush left in the outbox (call before reading the ledger); queued behind the wallet's
+   * writes in this process and never throws for a flush problem (F1).
+   */
   async flushPending(workspaceId: string, userId: string): Promise<void> {
-    await this.flush(workspaceId, await this.ensure(workspaceId, userId));
+    await this.serial(workspaceId, userId, async () =>
+      this.flush(workspaceId, await this.ensure(workspaceId, userId)),
+    );
   }
 
   /**
@@ -272,16 +361,27 @@ export class WalletService {
     userId: string,
     input: { runId: string; startedAt: Date; level: Level },
   ): Promise<StartRunResult> {
-    const result = await this.transact<StartRunResult>(workspaceId, userId, (state) => {
-      const out = applyRunStart(state, {
+    const start = (state: WalletState) =>
+      applyRunStart(state, {
         runId: input.runId,
         startedAt: input.startedAt.getTime(),
         level: input.level,
       });
-      return out.ok
-        ? { state: out.state, result: { ok: true } }
-        : { state: null, result: { ok: false, reason: out.reason } };
-    });
+    let result: StartRunResult;
+    try {
+      result = await this.transact<StartRunResult>(workspaceId, userId, (state) => {
+        const out = start(state);
+        return out.ok
+          ? { state: out.state, result: { ok: true } }
+          : { state: null, result: { ok: false, reason: out.reason } };
+      });
+    } catch (err) {
+      // F1 (AC-7.10): a start that could not be written because the hour's starts are used up is a 429, not a 503
+      if (!casExhausted(err)) throw err;
+      const out = start(toWalletState(await this.ensure(workspaceId, userId)));
+      if (out.ok) throw err;
+      result = { ok: false, reason: out.reason };
+    }
     if (!result.ok) this.log.warn({ action: 'wallet.start', result: 'rateLimited' });
     return result;
   }
@@ -458,6 +558,35 @@ export class WalletService {
       return {
         state: out.replayed ? null : out.state,
         result: { replayed: out.replayed, balance: out.state.balance },
+      };
+    });
+  }
+
+  /**
+   * 024 AC-9.5, AC-10.1, AC-10.2, AC-10.5: one temple offering — debit, private total, request id and ledger row
+   * `offering:<userId>:<requestId>` in one compare-and-set write; a known request id is a replay; never below 0.
+   */
+  async offering(
+    workspaceId: string,
+    userId: string,
+    input: { requestId: string; amount: number; at: Date },
+  ): Promise<OfferingOutcome> {
+    return this.transact<OfferingOutcome>(workspaceId, userId, (state) => {
+      const out = applyOffering(state, {
+        id: `offering:${userId}:${input.requestId}`,
+        requestId: input.requestId,
+        amount: input.amount,
+        at: input.at.getTime(),
+      });
+      if (!out.ok) return { state: null, result: out };
+      return {
+        state: out.replayed ? null : out.state,
+        result: {
+          ok: true as const,
+          replayed: out.replayed,
+          balance: out.state.balance,
+          offered: out.state.offered ?? 0,
+        },
       };
     });
   }

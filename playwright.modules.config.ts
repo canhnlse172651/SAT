@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Replays the scripts the QA agent saved for one module (specs/NNN-*/testing/e2e/*.spec.ts) against the same
 // hermetic backend as tests/e2e. Driven by scripts/replay-module-tests.mjs, which sets the variables below.
-const PORT = 4173;
+// SAT_QA_PORT lets several QA runs (one hermetic server each) replay side by side; default as tests/e2e.
+const PORT = Number(process.env['SAT_QA_PORT'] ?? 4173);
 const testDir = process.env.SAT_MODULE_TEST_DIR;
 const outDir = process.env.SAT_MODULE_RUN_DIR;
 if (!testDir || !outDir)
@@ -12,6 +13,9 @@ export default defineConfig({
   testDir,
   outputDir: `${outDir}/artifacts`,
   fullyParallel: false,
+  // One worker: every saved script shares one server, the dev clock (/api/dev/clock) and the seed accounts, so
+  // parallel workers expired or revoked each other's sessions (42 false failures on 2026-12-11, REG-04).
+  workers: 1,
   retries: 0,
   reporter: [['list'], ['json', { outputFile: `${outDir}/results.json` }]],
   use: {

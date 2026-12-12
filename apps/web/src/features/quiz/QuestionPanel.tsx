@@ -1,4 +1,10 @@
-import { OPTION_LETTERS, QUIZ_MESSAGES, QUIZ_RULES, type QuizLifeline, formatNumber } from '@sat/shared';
+import {
+  OPTION_LETTERS,
+  QUIZ_MESSAGES,
+  QUIZ_RULES,
+  type QuizLifeline,
+  formatNumber,
+} from '@sat/shared';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button, ConfirmDialog } from '../../components';
 import { playAudio } from '../game/audio';
@@ -14,8 +20,19 @@ function useSecondsLeft(remainingMs: number | null, receivedAt: number): number 
   const [now, setNow] = useState(() => performance.now());
   useEffect(() => {
     if (remainingMs === null) return;
-    const timer = setInterval(() => setNow(performance.now()), 200);
-    return () => clearInterval(timer);
+    // perf plan 7: one update right after each whole second turns (not 5 a second) — the panel renders once a second, and
+    // a late timer on a slow phone never shows a stale number longer than it has to
+    let timer = 0;
+    const next = () => {
+      const t = performance.now();
+      setNow(t);
+      const leftMs = remainingMs - Math.max(0, t - receivedAt);
+      if (leftMs <= 0) return;
+      const toBoundary = leftMs - Math.floor(leftMs / 1000) * 1000;
+      timer = window.setTimeout(next, Math.max(10, toBoundary + 5));
+    };
+    next();
+    return () => window.clearTimeout(timer);
   }, [remainingMs, receivedAt]);
   if (remainingMs === null) return null;
   return Math.max(0, Math.ceil((remainingMs - Math.max(0, now - receivedAt)) / 1000));
@@ -43,6 +60,7 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const skip = useQuizStore((s) => s.skip);
   const quit = useQuizStore((s) => s.quit);
   const showResult = useQuizStore((s) => s.showResult);
+  const roundOpenNotice = useQuizStore((s) => s.betNotice === QUIZ_MESSAGES.roundOpen);
   const [quitOpen, setQuitOpen] = useState(false);
   /** The popup was opened for this question (key), and whether the question was still open then (AC-16.4, AC-16.5). */
   const [help, setHelp] = useState<{ key: string; whileOpen: boolean } | null>(null);
@@ -55,8 +73,7 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
   const open = round?.status === 'active' && !!q && !graded && !q.pendingAudio;
   // AC-16.5: opened on an open question, the popup closes when its clock reaches 0 (or it is graded); a new question closes it
   const qKey = `${round?.roundId}-${round?.i}`;
-  const helpOpen =
-    help !== null && help.key === qKey && (!help.whileOpen || (open && left !== 0));
+  const helpOpen = help !== null && help.key === qKey && (!help.whileOpen || (open && left !== 0));
   const locked = !open || pending !== null || quitOpen || helpOpen;
 
   // AC-5.5: a listening question plays its word; not playable within 2 s → asked by meaning, its 30 s start then
@@ -123,6 +140,10 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
             Sai {Math.min(round.wrong, QUIZ_RULES.maxWrong + 1)}/{QUIZ_RULES.maxWrong}
           </span>
           <span className="quiz-chip">Cược: {formatNumber(round.bet)} xu</span>
+          {/* AC-4.3, AC-12.4: the new balance right after the bet (and after a win), from the round's own view */}
+          <span className="quiz-chip quiz-chip--balance">
+            {QUIZ_MESSAGES.balance(round.balance)}
+          </span>
           <span className="quiz-panel__end">
             <span
               className={left !== null && left <= 5 ? 'quiz-timer quiz-timer--low' : 'quiz-timer'}
@@ -141,6 +162,12 @@ export function QuestionPanel({ tools }: { tools: ReactNode }) {
             </Button>
           </span>
         </div>
+        {/* AC-11.7: the bet of this tab met the open round of another tab or device — that round is shown */}
+        {roundOpenNotice && (
+          <p className="quiz-notice" role="alert">
+            {QUIZ_MESSAGES.roundOpen}
+          </p>
+        )}
         <div ref={bar} tabIndex={-1} className="quiz-bar" aria-live="off">
           {!graded && q.type === 'meaningToHanzi' && (
             <p className="quiz-bar__prompt">Chọn chữ Hán của: {q.prompt.meaning}</p>

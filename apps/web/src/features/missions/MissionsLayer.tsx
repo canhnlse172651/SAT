@@ -1,5 +1,6 @@
-import { MISSION_TEXT, type MissionDef, type MissionPlace, missionPlaceAt } from '@sat/shared';
-import { useEffect, useRef, useState } from 'react';
+import { type MissionDef, type MissionPlace, missionPlaceAt } from '@sat/shared';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useCityStore } from '../city/city-store';
 import type { VillageHandle } from '../village/city-scene';
 import { DailyBox } from './DailyBox';
@@ -11,14 +12,14 @@ import './missions.css';
 
 /** How often the chibi's position is checked for the bridge / gazebo missions (§7 #1, #2). */
 const PLACE_POLL_MS = 300;
-/** How long "Bạn đã tới …" stays (AC-13.6). */
-const ARRIVED_MS = 4000;
 /** 020's "Quy tắc trò chuyện" box comes first: wait this long for the city to say whether it is needed (AC-5.5). */
 const RULES_WAIT_MS = 4000;
 
-/** The 2D card "Đi tới" focuses (AC-13.5): Phố giao tiếp → "Khách sạn", the first topic counted. */
-const cardOf = (def: MissionDef): string | null =>
-  def.goTo.kind === 'item' ? def.goTo.item : def.goTo.place === 'talk' ? 'conv2' : null;
+/** The height of S26's top bar (019 sets it on `.village`), for a button lifted out of the map. */
+function barBottom(): string {
+  const village = document.querySelector<HTMLElement>('.village');
+  return village ? village.style.getPropertyValue('--village-bar-bottom') : '';
+}
 
 /**
  * 023 on S26 (REQ-4 – REQ-7, REQ-12, REQ-13): the "Nhiệm vụ" button with its badge, the daily box (after 020's boxes),
@@ -26,17 +27,18 @@ const cardOf = (def: MissionDef): string | null =>
  * bridge / gazebo arrivals on the 3D map and "Đi tới".
  */
 export function MissionsLayer({
-  mode,
   scene,
   historyOpen,
   active,
+  onBoxes,
 }: {
-  mode: '3d' | '2d';
-  /** The 3D scene once mounted (null on the 2D page). */
+  /** The 3D scene once mounted (null until then). */
   scene: VillageHandle | null;
   historyOpen: boolean;
   /** False while a game's loading screen is up. */
   active: boolean;
+  /** 019 AC-17.3 (V26-105): whether 020's "Quy tắc trò chuyện" or the daily box is open or may still open. */
+  onBoxes?: (pending: boolean) => void;
 }) {
   const today = useMissionsStore((s) => s.today);
   const status = useMissionsStore((s) => s.status);
@@ -45,12 +47,12 @@ export function MissionsLayer({
   const rules = useCityStore((s) => s.rules);
   const invited = useCityStore((s) => s.incoming !== null);
   const cityPanel = useCityStore((s) => s.channelOpen || s.chatOpen || s.listOpen);
+  const listOpen = useCityStore((s) => s.listOpen);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement | null>(null);
   const [box, setBox] = useState<'wait' | 'shown' | 'done'>('wait');
   const [firstDay, setFirstDay] = useState<string | null>(null);
   const [rulesWaited, setRulesWaited] = useState(false);
-  const [arrived, setArrived] = useState<string | null>(null);
   const reported = useRef(new Set<MissionPlace>());
 
   // AC-4.4: fresh missions every time S26 shows
@@ -82,6 +84,16 @@ export function MissionsLayer({
   if (wantBox && !blocked) setBox('shown');
   if (box === 'wait' && today && (today.boxSeen || today.panelSeen)) setBox('done');
 
+  // 019 AC-17.3: the walk to the Store waits for the rules box and for the daily box (shown, or due once it may show);
+  // a failed missions load never shows the box, so it never holds the walk
+  const rulesPending = rules === 'needed' || (rules === 'unknown' && !rulesWaited);
+  const boxPending =
+    box === 'shown' || (box === 'wait' && status !== 'error' && (today === null || wantBox));
+  const boxesPending = rulesPending || boxPending;
+  useEffect(() => {
+    onBoxes?.(boxesPending);
+  }, [boxesPending, onBoxes]);
+
   const closeBox = (view: boolean) => {
     setBox('done');
     useMissionsStore.getState().seen('box');
@@ -105,6 +117,11 @@ export function MissionsLayer({
     setOpen(false);
     if (refocus) requestAnimationFrame(() => button.current?.focus());
   };
+
+  // AC-7.3: 020's "Người chơi online" is a modal over the whole window (its scrim lies above everything of S26), yet
+  // "Nhiệm vụ" must stay usable to close it and open the panel — while the list is open the button is lifted above that
+  // scrim, at the same place (S26 fills the window, so the bar's height is all it needs)
+  const lifted = listOpen ? barBottom() : null;
 
   // AC-7.2: a press outside closes the panel; on the map it sets no target and selects nothing
   useEffect(() => {
@@ -152,49 +169,38 @@ export function MissionsLayer({
     return () => window.clearInterval(timer);
   }, [scene, watched]);
 
-  useEffect(() => {
-    if (!arrived) return;
-    const timer = window.setTimeout(() => setArrived(null), ARRIVED_MS);
-    return () => window.clearTimeout(timer);
-  }, [arrived]);
-
-  // REQ-13: "Đi tới" walks there like "Chỉ đường" (3D) or focuses the card / records the place (2D); nothing opens
+  // REQ-13: "Đi tới" walks there like "Chỉ đường"; nothing opens
   const goTo = (def: MissionDef) => {
     closePanel(false);
-    if (mode === '3d' && scene) {
-      if (def.goTo.kind === 'place') scene.guideTo(def.goTo.place);
-      else if (def.goTo.item === 'store') scene.guideTo('store');
-      else scene.guideToItem(def.goTo.item);
-      return;
-    }
-    if (def.goTo.kind === 'place' && def.goTo.place !== 'talk') {
-      const place = def.goTo.place;
-      setArrived(MISSION_TEXT.arrived(place));
-      void useMissionsStore.getState().report({ kind: 'place', place });
-      return;
-    }
-    const id = cardOf(def);
-    const card = id ? document.querySelector<HTMLElement>(`[data-item="${id}"]`) : null;
-    card?.scrollIntoView({ block: 'center' });
-    card?.focus();
+    if (!scene) return;
+    if (def.goTo.kind === 'place') scene.guideTo(def.goTo.place);
+    else if (def.goTo.item === 'store') scene.guideTo('store');
+    else scene.guideToItem(def.goTo.item);
   };
 
+  const missionsButton = (
+    <MissionsButton
+      open={open}
+      buttonRef={button}
+      onToggle={() => (open ? closePanel(true) : openPanel())}
+    />
+  );
   return (
     <>
-      <MissionsButton
-        mode={mode}
-        open={open}
-        buttonRef={button}
-        onToggle={() => (open ? closePanel(true) : openPanel())}
-      />
+      {lifted !== null
+        ? createPortal(
+            <div
+              className="missions-lift"
+              style={lifted ? ({ '--village-bar-bottom': lifted } as CSSProperties) : undefined}
+            >
+              {missionsButton}
+            </div>,
+            document.body,
+          )
+        : missionsButton}
       {open && <MissionsPanel panelRef={panel} onClose={closePanel} onGoTo={goTo} />}
       {box === 'shown' && status === 'ok' && (
         <DailyBox onView={() => closeBox(true)} onLater={() => closeBox(false)} />
-      )}
-      {arrived && (
-        <p className="village-soon village-soon--figure" role="status">
-          {arrived}
-        </p>
       )}
       {!open && <MissionNotice />}
     </>

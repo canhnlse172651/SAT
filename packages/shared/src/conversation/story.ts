@@ -330,7 +330,7 @@ export const convStoryStageRequestSchema = z.strictObject({
 /** `POST /api/conversation/story/restart` — drop run `runId` ("Bắt đầu lại", AC-18.5). */
 export const convStoryRestartRequestSchema = z.strictObject({ topic: storyTopic, runId });
 
-/** The label of a story topic's building on S26, its list item and 2D card: stages learnt today, 0 again at 00:00. */
+/** The label of a story topic's building on S26 and its list item: stages learnt today, 0 again at 00:00. */
 export function storyLabel(p: ConvStoryProgress | null, def: StoryDef = RESTAURANT_STORY): string {
   return `Hôm nay ${p?.today ?? 0}/${def.stages.length}`;
 }

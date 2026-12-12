@@ -2,19 +2,21 @@
 
 ## QA — Playwright MCP
 
-- **Lần chạy:** 2026-10-31-1800 (2026-10-31 18:00 → 18:15 giờ Việt Nam), commit d12a0d6 (T064 — sửa B1, `Pagination` giữ tiêu điểm chỉ với `keepFocus`
-  ở S11), server e2e hermetic (`tests/e2e/server.mjs`), Chromium; GV 1280 × 800, HV 390 × 844. Báo cáo:
-  [testing/runs/2026-10-31-1800/report.md](testing/runs/2026-10-31-1800/report.md), kết quả máy đọc: [results.json](testing/runs/2026-10-31-1800/results.json),
-  hồi quy 1 worker: [replay/results.json](testing/runs/2026-10-31-1800/replay/results.json), ảnh: `testing/runs/2026-10-31-1800/screenshots/`.
-- **Kết quả:** TC-149, TC-152, TC-120 chạy lại bằng Playwright MCP — **3/3 Pass**; hồi quy 30 script có đổi trang / bảng số câu / tiếp tục lượt làm
-  (S05, S06, T21), 1 worker — **30/30 Pass**. Các ca còn lại giữ kết quả hồi quy đầy đủ 2026-10-31-1706 (d12a0d6 chỉ chạm `Pagination` + `SetList`).
-  Toàn module: **149/149 ca E2E + API Pass**, 0 Fail, 0 Bị chặn, 4 Thủ công (TC-126 … TC-129 — hướng dẫn trong test-cases.md).
-- **Traceability:** `node .sdd/scripts/sdd.mjs trace 005` → 184 AC, mọi AC có task và script (✅); `## Gaps` — `None.`
-- **Lưu ý:** chọn câu trên bảng số câu bằng bàn phím giữ tiêu điểm trên nút của bảng (AC-14.12 đạt; NFR-7 không nói rõ cho bảng số câu) — xem báo cáo.
+- **Lần chạy:** 2026-12-12-0146 (2026-12-12 01:46 → 02:05 giờ Việt Nam), commit 74ee2757, server e2e hermetic (`tests/e2e/server.mjs`), Playwright MCP
+  (Chromium), GV 1280 × 800. Phạm vi: 7 ca "Chưa chạy" sau V25 / BUG-01 / BUG-02 — TC-001, TC-002, TC-003, TC-154, TC-155, TC-156, TC-157. Báo cáo:
+  [testing/runs/2026-12-12-0146/report.md](testing/runs/2026-12-12-0146/report.md), [results.json](testing/runs/2026-12-12-0146/results.json),
+  ảnh `testing/runs/2026-12-12-0146/screenshots/`.
+- **Kết quả:** **6/7 Pass** (TC-001, TC-002, TC-003, TC-154, TC-155, TC-156 — replay từng script xanh), 0 Fail, **1 Bị chặn**: TC-157 (NFR-12) —
+  tiền điều kiện "1 bộ 250 câu" trái AC-2.5 / AC-12.3, máy chủ trả 422 "Mỗi bộ bài tập có tối đa 100 câu hỏi"; test case cần sửa. Đo tham khảo
+  10 bộ / 300 câu (1 bộ 100 câu): mở tab 933 ms, gõ p95 49 ms, thêm câu 46 – 59 ms (trong ngưỡng NFR-12 / ca).
+- **Hồi quy toàn module:** không chạy lại ở lần này; hồi quy đầy đủ 2026-12-11 (`testing/runs/2026-12-11-2347-replay-w1`) còn 2 script đỏ: TC-013, TC-131.
+- **Traceability:** `node .sdd/scripts/sdd.mjs trace 005` → mọi AC có task và script (✅), kể cả AC-1.16, AC-12.14, AC-18.7 (TC-154, TC-155);
+  `## Gaps` — `None.`
 
-**Verdict:** PASS
+**Verdict:** FAIL — TC-157 Bị chặn (test case: tiền điều kiện trái AC-2.5), TC-013 và TC-131 đỏ ở hồi quy 2026-12-11.
 
-Lần chạy trước: 2026-10-31-1706 (commit 1a85154) — 146/149 Pass, B1 (TC-120, TC-149, TC-152), Verdict FAIL; báo cáo
+Lần chạy trước: 2026-10-31-1800 (commit d12a0d6) — 3/3 MCP + hồi quy 30/30, toàn module 149/149 Pass, Verdict PASS; báo cáo
+[testing/runs/2026-10-31-1800/report.md](testing/runs/2026-10-31-1800/report.md). 2026-10-31-1706 (commit 1a85154) — 146/149 Pass, B1 (TC-120, TC-149, TC-152), Verdict FAIL; báo cáo
 [testing/runs/2026-10-31-1706/report.md](testing/runs/2026-10-31-1706/report.md). 2026-10-31-0148 (commit 2199ad7) — 143/143 Pass, Verdict PASS; báo cáo
 [testing/runs/2026-10-31-0148/report.md](testing/runs/2026-10-31-0148/report.md). 2026-10-31-0033 (commit 9c847ba) — 138/143 Pass, B1 / T1 / T2 / S1; báo cáo
 [testing/runs/2026-10-31-0033/report.md](testing/runs/2026-10-31-0033/report.md). 2026-10-29-0004 (commit c1798b7) — 123/126 Pass, F1 (TC-130),

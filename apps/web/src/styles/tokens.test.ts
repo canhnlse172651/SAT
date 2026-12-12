@@ -20,7 +20,7 @@ const SKIN_VALUES: Record<string, string> = {
 };
 
 describe('011 chibi tokens', () => {
-  it('[011:AC-16.5] the six skin tones are rosy, light, golden, tan, brown, dark', () => {
+  it('[011:AC-16.22] the six skin tones are rosy, light, golden, tan, brown, dark', () => {
     expect(CHIBI_SKINS.map((s) => s.id)).toEqual([
       'rosy',
       'light',
@@ -31,17 +31,17 @@ describe('011 chibi tokens', () => {
     ]);
   });
 
-  it('[011:AC-16.5] every CHIBI_SKINS id has a --skin-<id> token with the data-model value', () => {
+  it('[011:AC-16.22] every CHIBI_SKINS id has a --skin-<id> token with the data-model value', () => {
     for (const { id } of CHIBI_SKINS) {
       expect(token(`--skin-${id}`), `--skin-${id}`).toBe(SKIN_VALUES[id]);
     }
   });
 
-  it('[011:AC-16.5] --figure-skin is an alias of --skin-light', () => {
+  it('[011:AC-16.22] --figure-skin is an alias of --skin-light', () => {
     expect(token('--figure-skin')).toBe('var(--skin-light)');
   });
 
-  it('[011:AC-16.5] every CHIBI_COLORS id has a --chibi-<id> token (hex)', () => {
+  it('[011:AC-16.22] every CHIBI_COLORS id has a --chibi-<id> token (hex)', () => {
     for (const { id } of CHIBI_COLORS) {
       expect(token(`--chibi-${id}`), `--chibi-${id}`).toMatch(/^#[0-9a-f]{6}$/);
     }
@@ -169,6 +169,74 @@ describe('019 city tokens (V26-45: the S26 town in street style)', () => {
     expect(
       contrast(token('--city-pine') ?? '', token('--city-grass') ?? ''),
     ).toBeGreaterThanOrEqual(2);
+  });
+
+  it('[019:AC-19.1] V26-107: three hill ridges, the farther the paler, the nearest still darker than the meadow', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const [near, mid, far] = ['hill-1', 'hill-2', 'hill-3'].map(
+      (id) => token(`--city-${id}`) ?? '',
+    );
+    for (const v of [near, mid, far]) expect(v).toMatch(/^#[0-9a-f]{6}$/);
+    expect(lum(near ?? '')).toBeLessThan(lum(mid ?? ''));
+    expect(lum(mid ?? '')).toBeLessThan(lum(far ?? ''));
+    expect(lum(near ?? '')).toBeLessThan(lum(token('--city-grass') ?? ''));
+    // the far mountains still stand out from the forest floor they rise from (hazy, not white: the light brightens them)
+    expect(contrast(far ?? '', token('--city-pine') ?? '')).toBeGreaterThanOrEqual(2);
+  });
+
+  it('[019:AC-19.1] V26-107 rework: rocky faces darker than the middle ridge, snow on the highest peaks the lightest', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const rock = token('--city-rock') ?? '';
+    const snow = token('--city-snow') ?? '';
+    expect(rock).toMatch(/^#[0-9a-f]{6}$/);
+    expect(snow).toMatch(/^#[0-9a-f]{6}$/);
+    expect(lum(rock)).toBeLessThan(lum(token('--city-hill-2') ?? ''));
+    expect(lum(snow)).toBeGreaterThan(lum(token('--city-hill-3') ?? ''));
+    // the cliffs read against the snow and the green slopes
+    expect(contrast(snow, rock)).toBeGreaterThanOrEqual(3);
+    expect(contrast(rock, token('--city-hill-1') ?? '')).toBeGreaterThanOrEqual(1.2);
+  });
+
+  it('[019:AC-19.4] V26-111: the village trails are brown earth (not the pale paving of the town), a darker edge round them', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const earth = token('--city-earth') ?? '';
+    const edge = token('--city-earth-2') ?? '';
+    for (const v of [earth, edge]) {
+      expect(v).toMatch(/^#[0-9a-f]{6}$/);
+      // a warm brown: red over green over blue, clearly so
+      const [r = 0, g = 0, b = 0] = rgbOf(v);
+      expect(r).toBeGreaterThan(g);
+      expect(g).toBeGreaterThan(b);
+      expect(r - b).toBeGreaterThanOrEqual(50);
+    }
+    expect(lum(earth)).toBeLessThan(lum(token('--city-court') ?? ''));
+    expect(lum(earth)).toBeLessThan(lum(token('--city-paving') ?? ''));
+    expect(lum(edge)).toBeLessThan(lum(earth));
+    expect(lum(edge)).toBeGreaterThan(lum(token('--city-timber') ?? ''));
+    // the trail still reads on the grass
+    expect(contrast(earth, token('--city-grass') ?? '')).toBeGreaterThanOrEqual(1.15);
+  });
+
+  it('[019:AC-19.2] V26-111: the farm lake is turquoise — deep in the middle, lighter towards the shore (no white foam since V26-114)', () => {
+    const lum = (hex: string) => contrast(hex, '#000000');
+    const rgbOf = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const [deep, mid, shallow] = ['lake-deep', 'lake', 'lake-shallow'].map(
+      (id) => token(`--city-${id}`) ?? '',
+    );
+    for (const v of [deep, mid, shallow]) {
+      expect(v).toMatch(/^#[0-9a-f]{6}$/);
+      // turquoise: green and blue both well over red
+      const [r = 0, g = 0, b = 0] = rgbOf(v ?? '');
+      expect(g - r).toBeGreaterThanOrEqual(50);
+      expect(b - r).toBeGreaterThanOrEqual(50);
+    }
+    expect(lum(deep ?? '')).toBeLessThan(lum(mid ?? ''));
+    expect(lum(mid ?? '')).toBeLessThan(lum(shallow ?? ''));
+    // (V26-114, owner 2026-12-10: «remove các vệt màu trắng này ở hồ») no foam colour any more
+    expect(token('--city-foam')).toBeUndefined();
+    // the deep water reads against the meadow round it
+    expect(contrast(deep ?? '', token('--city-grass') ?? '')).toBeGreaterThanOrEqual(2);
   });
 
   it('[019:AC-4.1] the village palette of V26-44 is gone', () => {

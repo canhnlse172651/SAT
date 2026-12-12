@@ -4,7 +4,7 @@ import { renderRoutes, type RenderOptions } from '../test/render';
 import { stubFetch, unauthenticated } from '../test/stub-fetch';
 import { createAppRoutes } from './routes';
 import { STORE_PATH, WARDROBE_PATH, WARDROBE_QUERY } from '@sat/shared';
-import { SCREENS } from './screens';
+import { RELEASE_FALLBACK, SCREENS, UNRELEASED_SCREENS } from './screens';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -31,10 +31,10 @@ describe('route guard (RequireRole)', () => {
     expect(await screen.findByRole('navigation', { name: 'Thanh tab' })).toBeInTheDocument();
   });
 
-  it('[001:AC-16.4] sends a GV opening S01–S12 to T01', async () => {
+  it('[001:AC-16.4] sends a GV opening S01–S12 to the GV home (T01, which this release opens as T02)', async () => {
+    stubFetch({});
     const { router } = open('/hv/lop/k12', gv);
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/gv'));
-    expect(await screen.findByRole('heading', { name: /T01 Dashboard/ })).toBeInTheDocument();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/gv/lop-hoc'));
   });
 
   it('[001:AC-20.4] sends a GV opening S13–S20 to A05', async () => {
@@ -44,9 +44,10 @@ describe('route guard (RequireRole)', () => {
     ).toBeInTheDocument();
   });
 
-  it('[001:AC-20.2] lets an HV open S13–S20', async () => {
-    open('/tu-hoc/thi-thu', hv);
-    expect(await screen.findByRole('heading', { name: /S19 Thi thử HSK/ })).toBeInTheDocument();
+  it('[001:AC-20.2] an HV opening S13–S20 passes the guard (this release then sends them to S01)', async () => {
+    stubFetch({});
+    const { router } = open('/tu-hoc/thi-thu', hv);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
   });
 
   it('loads the session once and lets a signed-in GV through', async () => {
@@ -58,9 +59,12 @@ describe('route guard (RequireRole)', () => {
         },
       },
     });
-    open('/gv');
-    expect(await screen.findByRole('heading', { name: /T01 Dashboard/ })).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    open('/gv/tai-khoan');
+    expect(await screen.findByRole('main')).toBeInTheDocument();
+    const sessionCalls = fetchMock.mock.calls.filter(([url]) =>
+      String(url).endsWith('/api/session'),
+    );
+    expect(sessionCalls).toHaveLength(1);
   });
 
   it('"/" goes to the role home', async () => {
@@ -75,10 +79,13 @@ describe('route table', () => {
     expect(new Set(SCREENS.map((s) => s.path)).size).toBe(SCREENS.length);
   });
 
-  it('renders an unbuilt screen as a placeholder', async () => {
-    open('/gv/giao-trinh/c1/bai/b1/review-ai', gv);
+  it('renders a released screen without a page as a placeholder', async () => {
+    const { PlaceholderPage } = await import('../pages/PlaceholderPage');
+    renderRoutes([{ path: '/x', element: <PlaceholderPage id="T99" name="Thử" /> }], {
+      route: '/x',
+    });
     expect(
-      await screen.findByRole('heading', { name: 'Đang xây dựng · T20 Review nội dung AI' }),
+      await screen.findByRole('heading', { name: 'Đang xây dựng · T99 Thử' }),
     ).toBeInTheDocument();
   });
 
@@ -92,28 +99,21 @@ describe('route table', () => {
 
 describe('shells', () => {
   it('TeacherShell lists the sidebar in order, with workspace name, screen name and disabled search', async () => {
-    open('/gv', { role: 'GV', workspaceName: 'Lớp cô Lan' });
+    stubFetch({});
+    open('/gv/lop-hoc', { role: 'GV', workspaceName: 'Lớp cô Lan' });
     const nav = await screen.findByRole('navigation', { name: 'Điều hướng chính' });
     expect(
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual([
-      'Dashboard',
-      'Lớp học',
-      'Giáo trình',
-      'Bài thi',
-      'Học viên',
-      'Kho tự học',
-      'Tài khoản',
-    ]);
-    expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+    ).toEqual(['Lớp học', 'Giáo trình', 'Bài thi', 'Học viên', 'Kho tự học', 'Tài khoản']);
+    expect(within(nav).getByRole('link', { name: 'Lớp học' })).toHaveAttribute(
       'aria-current',
       'page',
     );
     expect(screen.getByText('Lớp cô Lan')).toBeInTheDocument();
     expect(
-      within(screen.getByRole('navigation', { name: 'Vị trí' })).getByText('Dashboard'),
+      within(screen.getByRole('navigation', { name: 'Vị trí' })).getByText('Lớp học'),
     ).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Tìm kiếm' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Thông báo' })).toBeDisabled();
@@ -121,7 +121,8 @@ describe('shells', () => {
   });
 
   it('[005:NFR-7] the scrolling content area of TeacherShell is keyboard-focusable (read-only pages like T14)', async () => {
-    open('/gv', { role: 'GV' });
+    stubFetch({});
+    open('/gv/tai-khoan', { role: 'GV' });
     expect(await screen.findByRole('main')).toHaveAttribute('tabindex', '0');
   });
 
@@ -132,7 +133,7 @@ describe('shells', () => {
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Lớp của tôi', 'Bài thi', 'Tự học', 'Giải trí', 'Xếp hạng', 'Tài khoản']);
+    ).toEqual(['Lớp của tôi', 'Bài thi', 'Giải trí', 'Xếp hạng', 'Tài khoản']);
     expect(screen.getByRole('heading', { level: 1, name: 'Lớp của tôi' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
   });
@@ -162,13 +163,12 @@ describe('401 handling', () => {
     const { apiRequest } = await import('../lib/api-client');
     const { useSessionStore } = await import('../features/session/session-store');
     stubFetch({ 'GET /api/classes': unauthenticated });
-    // T23 is still a placeholder screen (016), so no page of its own calls the API.
-    const { router } = open('/gv/kho-tu-hoc', gv);
-    await screen.findByRole('heading', { name: /T23/ });
+    const { router } = open('/gv/tai-khoan', gv);
+    await screen.findByRole('main');
 
     await expect(apiRequest('/classes')).rejects.toMatchObject({ status: 401 });
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
-    expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent('/gv/kho-tu-hoc')}`);
+    expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent('/gv/tai-khoan')}`);
     expect(useSessionStore.getState().user).toBeNull();
   });
 
@@ -188,8 +188,8 @@ describe('401 handling', () => {
         },
       },
     });
-    const { router } = open('/gv/kho-tu-hoc', gv);
-    await screen.findByRole('heading', { name: /T23/ });
+    const { router } = open('/gv/tai-khoan', gv);
+    await screen.findByRole('main');
     await expect(apiRequest('/classes')).rejects.toMatchObject({ status: 401 });
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
     expect(router.state.location.state).toEqual({
@@ -377,6 +377,19 @@ describe('019 routes: S26 "Giải trí", S27 "Sảnh chờ"', () => {
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/giai-tri');
   });
+
+  it('[V26-96] without 3D (no WebGL here) S26 shows the 3D error screen; "Về trang chủ" opens S01', async () => {
+    stubFetch({});
+    const { router } = open('/giai-tri', hv);
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Không tải được hình 3D' }),
+    ).toBeInTheDocument();
+    const message = screen.getByText(/Hãy kiểm tra kết nối rồi mở lại sau\./);
+    expect(message).toHaveAttribute('role', 'alert');
+    expect(document.querySelector('[data-village]')).toBeNull();
+    screen.getByRole('button', { name: 'Về trang chủ' }).click();
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
+  });
 });
 
 describe('021 route: S28 "Cửa hàng số may mắn"', () => {
@@ -522,4 +535,119 @@ describe('022 V26-55 routes: S31 restaurant story', () => {
       await vi.waitFor(() => expect(router.state.location.pathname).toBe(story));
     });
   }
+});
+
+describe('024 routes: S32 "Chùa", T29 "Lời cầu nguyện"', () => {
+  const s32 = '/giai-tri/chua';
+  const t29 = '/gv/kho-tu-hoc/loi-cau-nguyen';
+  const byId = (id: string) => SCREENS.find((s) => s.id === id);
+
+  it('[024:AC-1.1] [024:AC-12.1] SCREENS declares S32 in area selfStudy and T29 in area gv', () => {
+    expect(byId('S32')).toMatchObject({ id: 'S32', name: 'Chùa', path: s32, area: 'selfStudy' });
+    expect(byId('T29')).toMatchObject({
+      id: 'T29',
+      name: 'Lời cầu nguyện',
+      path: t29,
+      area: 'gv',
+    });
+  });
+
+  it('[024:AC-1.4] sends a GV opening S32 to A05', async () => {
+    open(s32, gv);
+    expect(
+      await screen.findByRole('heading', { name: 'Không tìm thấy nội dung bạn yêu cầu.' }),
+    ).toBeInTheDocument();
+  });
+
+  it('[024:AC-1.3] sends a signed-out visitor on S32 to A01 with returnTo', async () => {
+    stubFetch({ 'GET /api/session': unauthenticated });
+    const { router } = open(s32);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/dang-nhap'));
+    expect(router.state.location.search).toBe(`?returnTo=${encodeURIComponent(s32)}`);
+  });
+
+  it('[024:AC-1.1] lets an HV open S32 — its own page, not the S27 lobby of a game', async () => {
+    stubFetch({});
+    const { router } = open(s32, hv);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:S32 )?Chùa/ }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(s32);
+  });
+
+  it('[024:AC-14.4] sends an HV opening T29 to S01', async () => {
+    stubFetch({});
+    const { router } = open(t29, hv);
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
+  });
+
+  it('[024:AC-12.1] lets a GV open T29 inside Kho tự học', async () => {
+    stubFetch({});
+    open(t29, gv);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^(?:T29 )?Lời cầu nguyện$/ }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('release 2026-12: modules 009, 010, 012 – 016 are not released (decision D-REL-1)', () => {
+  const byId = (id: string) => SCREENS.find((s) => s.id === id);
+  const unreleased = ['T01', 'T15', 'T20', 'T23', 'T24', 'T25', 'T26', 'T27'].concat([
+    'S13',
+    'S14',
+    'S15',
+    'S16',
+    'S17',
+    'S18',
+    'S19',
+    'S20',
+  ]);
+
+  it('lists exactly the screens of 009, 010 and 012 – 016, each sent to a released screen of its area', () => {
+    expect([...UNRELEASED_SCREENS].sort()).toEqual([...unreleased].sort());
+    for (const id of unreleased) {
+      const to = byId(RELEASE_FALLBACK[id] ?? '');
+      expect(to, id).toBeDefined();
+      expect(UNRELEASED_SCREENS.has(to!.id), id).toBe(false);
+      expect(to!.area === 'gv', id).toBe(byId(id)!.area === 'gv');
+    }
+  });
+
+  for (const [from, to] of [
+    ['/gv', '/gv/lop-hoc'],
+    ['/gv/hoc-vien/6ae48f299628dbb1ab749655', '/gv/hoc-vien'],
+    ['/gv/giao-trinh/c1/bai/b1/review-ai', '/gv/giao-trinh/c1/bai/b1'],
+    ['/gv/kho-tu-hoc', '/gv/kho-tu-hoc/gia-cua-hang'],
+    ['/gv/kho-tu-hoc/tu-vung', '/gv/kho-tu-hoc/gia-cua-hang'],
+  ] as const) {
+    it(`sends a GV opening ${from} to ${to}`, async () => {
+      stubFetch({});
+      const { router } = open(from, gv);
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe(to));
+    });
+  }
+
+  for (const from of ['/tu-hoc', '/tu-hoc/tu-vung', '/tu-hoc/thi-thu/ket-qua']) {
+    it(`sends an HV opening ${from} to S01`, async () => {
+      stubFetch({});
+      const { router } = open(from, hv);
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/hv'));
+    });
+  }
+
+  it('the GV sidebar has no "Dashboard"; "Kho tự học" opens T28 and lists only T28 and T29', async () => {
+    stubFetch({});
+    open('/gv/kho-tu-hoc/gia-cua-hang', gv);
+    const nav = await screen.findByRole('navigation', { name: 'Điều hướng chính' });
+    expect(within(nav).queryByRole('link', { name: 'Dashboard' })).toBeNull();
+    const library = within(nav).getByRole('link', { name: 'Kho tự học' });
+    expect(library).toHaveAttribute('href', '/gv/kho-tu-hoc/gia-cua-hang');
+    expect(library).toHaveAttribute('aria-current', 'page');
+    const sections = await screen.findByRole('navigation', { name: 'Kho tự học' });
+    expect(
+      within(sections)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Giá Cửa hàng', 'Lời cầu nguyện']);
+  });
 });

@@ -75,6 +75,7 @@ export class StoreService {
     if (price === null || price !== req.price) {
       this.log.warn({
         action: 'store.purchase.rejected',
+        result: 'rejected',
         reason: 'priceChanged',
         itemId: req.itemId,
       });
@@ -98,6 +99,7 @@ export class StoreService {
     if (!result.ok) {
       this.log.warn({
         action: 'store.purchase.rejected',
+        result: 'rejected',
         reason: result.reason,
         itemId: req.itemId,
       });
@@ -109,6 +111,7 @@ export class StoreService {
     }
     this.log.log({
       action: 'store.purchase',
+      result: 'ok',
       itemId: req.itemId,
       price,
       replayed: result.replayed,

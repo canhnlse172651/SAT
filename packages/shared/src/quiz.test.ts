@@ -220,7 +220,11 @@ describe('lifelines (V26-43)', () => {
   it('[018:AC-16.2] lists 50:50 then "Bỏ qua câu hỏi" with the §7 descriptions', () => {
     expect(QUIZ_LIFELINES.map((l) => [l.id, l.name, l.description])).toEqual([
       ['fifty', '50:50', 'Bỏ đi 2 đáp án sai của câu đang hỏi.'],
-      ['skip', 'Bỏ qua câu hỏi', 'Bỏ qua câu đang hỏi: không tính đúng, không tính sai và không có câu thay thế.'],
+      [
+        'skip',
+        'Bỏ qua câu hỏi',
+        'Bỏ qua câu đang hỏi: không tính đúng, không tính sai và không có câu thay thế.',
+      ],
     ]);
     expect(QUIZ_MESSAGES.helpTitle).toBe('Trợ giúp');
     expect(QUIZ_MESSAGES.lifelineLeft).toBe('Còn');
@@ -228,7 +232,9 @@ describe('lifelines (V26-43)', () => {
   });
 
   it('[018:AC-16.4] [018:AC-17.6] words the closed-question line and the skip failure', () => {
-    expect(QUIZ_MESSAGES.helpClosed).toBe('Chỉ dùng được trợ giúp khi câu đang hỏi chưa được trả lời.');
+    expect(QUIZ_MESSAGES.helpClosed).toBe(
+      'Chỉ dùng được trợ giúp khi câu đang hỏi chưa được trả lời.',
+    );
     expect(QUIZ_MESSAGES.skipFailed).toBe('Chưa bỏ qua được câu hỏi. Vui lòng thử lại.');
     expect(QUIZ_MESSAGES.skipped).toBe('Bỏ qua');
   });

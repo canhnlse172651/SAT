@@ -1,0 +1,127 @@
+{
+ "profile": "mid",
+ "stamp": "2026-12-05-0018",
+ "options": {
+  "screens": [
+   "S26"
+  ],
+  "suite": [
+   "robust"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "contextRecovered": 1
+  },
+  "S31": {
+   "contextRecovered": 1
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "contextRecovered",
+   "value": 1,
+   "bound": {
+    "min": 1
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S31",
+   "metric": "contextRecovered",
+   "value": 1,
+   "bound": {
+    "min": 1
+   },
+   "status": "PASS"
+  }
+ ],
+ "suites": {
+  "robust": {
+   "S26": {
+    "readyMs": 5411,
+    "action": "lost",
+    "after3s": {
+     "scene3d": null,
+     "canvases": 1,
+     "lost": 2,
+     "created": 2
+    },
+    "afterRestore": {
+     "scene3d": null,
+     "canvases": 1,
+     "lost": 2,
+     "created": 2
+    },
+    "recoveredWithoutRetry": true,
+    "chunkFail": {
+     "**/assets/city-scene-*.js": {
+      "scene3d": "error",
+      "canvases": 0,
+      "lost": 1,
+      "created": 1
+     },
+     "**/assets/figure-*.js": {
+      "scene3d": "error",
+      "canvases": 0,
+      "lost": 1,
+      "created": 1
+     }
+    },
+    "freeze": {
+     "state": {
+      "scene3d": null,
+      "canvases": 1,
+      "lost": 1,
+      "created": 2
+     },
+     "frames3s": 114,
+     "fps": 37.4
+    }
+   },
+   "S31": {
+    "readyMs": 2303,
+    "action": "lost",
+    "after3s": {
+     "scene3d": null,
+     "canvases": 1,
+     "lost": 2,
+     "created": 2
+    },
+    "afterRestore": {
+     "scene3d": null,
+     "canvases": 1,
+     "lost": 2,
+     "created": 2
+    },
+    "recoveredWithoutRetry": true,
+    "chunkFail": {
+     "**/assets/story-scene-*.js": {
+      "scene3d": "error",
+      "canvases": 0,
+      "lost": 1,
+      "created": 1
+     },
+     "**/assets/figure-*.js": {
+      "scene3d": "error",
+      "canvases": 0,
+      "lost": 1,
+      "created": 1
+     }
+    },
+    "freeze": {
+     "state": {
+      "scene3d": null,
+      "canvases": 1,
+      "lost": 1,
+      "created": 2
+     },
+     "frames3s": 132,
+     "fps": 44.2
+    }
+   }
+  }
+ },
+ "raw": {}
+}

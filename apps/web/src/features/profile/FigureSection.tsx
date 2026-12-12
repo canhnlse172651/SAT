@@ -1,9 +1,9 @@
 import { DEFAULT_FIGURE, PROFILE_MESSAGES as M, WARDROBE_QUERY } from '@sat/shared';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useBlocker, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Button, ConfirmDialog, ErrorState, Skeleton } from '../../components';
 import { figureMark, useFigureDirty, useFigureStore } from './figure-store';
-import { openStore } from '../store/store-opener';
+import { openVillageToStore } from '../village/store-walk';
 import { FigurePreview } from './FigurePreview';
 import { WardrobeDialog } from './WardrobeDialog';
 
@@ -14,7 +14,8 @@ const hasHop = (search: string) => new URLSearchParams(search).get(HOP_KEY) === 
  * "Nhân vật của tôi" on S10 (011 REQ-16 … REQ-18): the saved figure, animated and display-only (AC-16.1), and the button
  * that opens the modal. The modal lives in the URL (`?hop=nhan-vat`, AC-16.19): opened by the button it is closed with
  * Back; opened from a link (017 "Mặc ngay") it shows once the figure has loaded. Unsaved changes are asked about before
- * the modal closes or S10 is left (AC-17.6).
+ * the modal closes or S10 is left (AC-17.6). "Đến Cửa hàng" (AC-16.18, V26-105) opens the S26 map, where the chibi walks to the
+ * "Cửa hàng" door (019 REQ-17) — Back on S26 comes here again with the modal open (its `?hop=nhan-vat` entry, 019 AC-18.3).
  */
 export function FigureSection() {
   const status = useFigureStore((s) => s.status);
@@ -41,6 +42,24 @@ export function FigureSection() {
     }
   }, [requested, status, location.search, navigate]);
 
+  // TC-056: a deep link (017 "Mặc ngay" / "Mặc trong Nhân vật của tôi") lands on `?hop=nhan-vat` with no entry of its own,
+  // so Back would leave S10. Its entry becomes plain S10 and the modal is pushed on top — Back then only closes the modal,
+  // exactly like a modal opened with the button (AC-16.19, AC-17.6).
+  const reopen = useRef(false);
+  const viaButton = (location.state as { wardrobe?: boolean } | null)?.wardrobe === true;
+  useEffect(() => {
+    if (!requested || viaButton) return;
+    const next = new URLSearchParams(location.search);
+    next.delete(HOP_KEY);
+    reopen.current = true;
+    void navigate({ search: next.toString() }, { replace: true });
+  }, [requested, viaButton, location.search, navigate]);
+  useEffect(() => {
+    if (requested || !reopen.current) return;
+    reopen.current = false;
+    void navigate({ search: `?${WARDROBE_QUERY}` }, { state: { wardrobe: true } });
+  }, [requested, navigate]);
+
   // AC-17.6: closing the modal (Đóng, Esc, scrim, Back) or leaving S10 with unsaved changes asks first
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -54,7 +73,6 @@ export function FigureSection() {
     void navigate({ search: `?${WARDROBE_QUERY}` }, { state: { wardrobe: true } });
   };
   const closeModal = () => {
-    const viaButton = (location.state as { wardrobe?: boolean } | null)?.wardrobe === true;
     if (viaButton) void navigate(-1);
     else {
       const next = new URLSearchParams(location.search);
@@ -91,7 +109,7 @@ export function FigureSection() {
       </Button>
 
       {open && (
-        <WardrobeDialog open onClose={closeModal} onStore={() => openStore(navigate, 'wardrobe')} />
+        <WardrobeDialog open onClose={closeModal} onStore={() => openVillageToStore(navigate)} />
       )}
 
       <ConfirmDialog

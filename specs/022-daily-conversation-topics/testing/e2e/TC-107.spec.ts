@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+import { DESKTOP, closeOpened, evidence, newHv, stagesViaApi, story, waitPhase } from './helpers';
+
+test.afterEach(closeOpened);
+
+test('[022:AC-17.4] TC-107 "Lịch sử hội thoại" covers the scene, lists in order, scrolls to the newest, grows, closes with Esc / "Đóng"', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const { page } = await newHv(browser, { viewport: DESKTOP, voice: true });
+  await stagesViaApi(page, 'nha-hang', 1);
+  await page.goto('/giai-tri/nha-hang');
+  await waitPhase(page, ['await']);
+  await page.getByRole('button', { name: /^Nói chuyện với / }).last().click();
+  await waitPhase(page, ['stage']);
+  await page.locator('.conv-option[data-right="true"][data-state="open"]').click({ timeout: 30_000 });
+  await expect.poll(async () => (await story(page)).turn, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+  await page.getByRole('button', { name: 'Lịch sử hội thoại' }).click();
+  const h = page.locator('.story-history');
+  await expect(h).toBeVisible();
+  const hb = (await h.boundingBox())!;
+  const sb = (await page.locator('.story-stage').boundingBox())!;
+  const bar = (await page.locator('.story-bar').boundingBox())!;
+  const pb = (await page.locator('.story-panel').last().boundingBox())!;
+  expect(hb.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+  expect(hb.y + hb.height).toBeLessThanOrEqual(pb.y + 1);
+  expect(hb.height).toBeGreaterThanOrEqual(sb.height * 0.9);
+  const kinds = await h.locator('.story-history__list > li').evaluateAll((els) => els.map((e) => e.className.replace('story-history__', '').split(' ')[0]));
+  console.log('[TC-107]', kinds.join(','));
+  expect(kinds[0]).toBe('stage');
+  expect(kinds[1]).toBe('context');
+  expect(kinds.filter((k) => k === 'stage').length).toBe(2);
+  const you = h.locator('.story-history__line--you').first();
+  await expect(you.locator('.story-line__who')).toHaveText('Bạn');
+  await expect(you.locator('.story-line__han')).toHaveText('两位。');
+  const line = h.locator('.story-history__line').first();
+  for (const n of ['Nghe', 'Nghe chậm', 'Xem nghĩa']) await expect(line.getByRole('button', { name: n, exact: true })).toBeVisible();
+  const list = h.locator('.story-history__list');
+  const atEnd = () => list.evaluate((e) => Math.abs(e.scrollHeight - e.clientHeight - e.scrollTop) < 4 || e.scrollHeight <= e.clientHeight);
+  const atEndOuter = () => h.evaluate((e) => Math.abs(e.scrollHeight - e.clientHeight - e.scrollTop) < 4 || e.scrollHeight <= e.clientHeight);
+  expect((await atEnd()) || (await atEndOuter()), 'scrolled to the newest').toBe(true);
+  // a new line while open
+  const c0 = await h.locator('.story-history__line').count();
+  const right = page.locator('.conv-option[data-right="true"][data-state="open"]');
+  await right.click({ timeout: 30_000 });
+  await expect.poll(async () => h.locator('.story-history__line').count(), { timeout: 15_000 }).toBeGreaterThan(c0);
+  await evidence(page, 'TC-107', 1);
+  await page.keyboard.press('Escape');
+  await expect(h).toHaveCount(0);
+  await page.getByRole('button', { name: 'Lịch sử hội thoại' }).click();
+  await expect(h).toBeVisible();
+  await h.getByRole('button', { name: 'Đóng' }).click();
+  await expect(h).toHaveCount(0);
+});

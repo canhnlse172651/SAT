@@ -40,3 +40,20 @@ has no hand-written tests: test-cases.md is run by `/test-module 023` after the 
 ## V26-61 (2026-11-29)
 
 - [x] T018 REQ-2 / REQ-3 "Hoàn thành chủ đề {X}" (Vừa +40, target = stages): #7 draws a topic 2 – 8 uniformly — switched → topic mission, otherwise an HSK 1 – 2 situation; #11 only situations of topics not switched; each stage counted once a day; stored ids readable, a situation mission of a topic switched that day counts its stage (AC-2.3, AC-2.6, AC-3.3, AC-3.6, AC-3.7) — files: `packages/shared/src/missions.ts`, `packages/shared/src/missions.test.ts`, `specs/023-daily-missions/test-cases.md`
+
+## V26-62 – V26-64 (2026-11-29 – 11-30)
+
+- [x] T019 REQ-2 / REQ-3 / REQ-13 Vừa mission over 8 topics 2 – 9 (target = stage count: Khách sạn 5, Sân bay 4), #11 no longer drawn, "Đi tới" topic 8 → "Ga tàu", topic 9 → "Sân bay", stages count for their source situation (AC-2.3, AC-2.6, AC-3.6, AC-3.7, AC-13.1, AC-13.5, NFR-5) — commits eda702d, 8fbff6e, 1e67230 — files: `packages/shared/src/missions.ts`, `packages/shared/src/missions.test.ts`
+- [x] T020 [docs] test-cases.md to spec V26-62 – V26-64, Handoff — files: `specs/023-daily-missions/test-cases.md`, `specs/023-daily-missions/progress.md`
+- [x] T021 REQ-2 / REQ-3 Fixed slots: topic deck, no same mission 3 days in a row, progress from 018 / 021 / 024 (AC-2.7, AC-2.8, AC-3.8) — code-first V26-89, specified V26-95 — files: `packages/shared/src/missions.ts`, `apps/api/src/modules/missions/missions.service.ts`, `apps/api/src/modules/missions/missions.model.ts`
+- [x] T022 REQ-5 / REQ-7 Daily box and panel in 020's dark look with "Chỉ đường"-style rows (AC-5.7, AC-7.5) — code-first V26-89, specified V26-95 — files: `apps/web/src/features/missions/DailyBox.tsx`, `apps/web/src/features/missions/MissionsPanel.tsx`, `apps/web/src/features/missions/missions.css`
+
+## V26-96 / V26-97 (2026-12-04)
+
+- [x] T023 REQ-4 / REQ-13 No 2D map: no opaque 2D button, no card focus or instant bridge / gazebo arrival on "Đi tới", nothing of 023 on S26's "Không tải được hình 3D" screen (AC-4.2, AC-4.6, AC-13.5, AC-13.6) — code-first V26-96 (progress.md Handoff 2026-12-04), specified V26-96 — files: `apps/web/src/features/missions/MissionsLayer.tsx`, `apps/web/src/features/village/VillagePage.tsx`
+- [x] T024 REQ-6 / REQ-7 / REQ-15 QA fixes: reload on panel open, "Nhiệm vụ" usable over the player list, focus after "Nhận thưởng", "Hoàn thành" ≥ 4.5:1, 420 px panel without scrolling (AC-6.3, AC-7.1, AC-7.3, AC-7.5, AC-15.6) — code-first (progress.md Handoff 2026-12-04 "QA NG fixes"), specified V26-96 — files: `apps/web/src/features/missions/missions-store.ts`, `apps/web/src/features/missions/MissionsLayer.tsx`, `apps/web/src/features/missions/MissionsPanel.tsx`, `apps/web/src/features/missions/missions.css`
+- [x] T025 REQ-6 Description of "Chơi 1 lượt Chạy cùng chibi" without "(3D hoặc Chế độ đơn giản)" (AC-6.2) — test-first (foundation) — files: `packages/shared/src/missions.ts`, `packages/shared/src/missions.test.ts`
+
+## V26-99 (2026-12-04 – 12-05)
+
+- [x] T026 REQ-4 / REQ-5 / REQ-7 / REQ-13 Performance of S26 for missions: pre-tinted panel / box / button without backdrop blur, the missions layer kept while a lost 3D context is restored and held back while the 3D chunk is retried, "Đi tới" always walks except under reduced motion (AC-4.2, AC-4.6, AC-4.7, AC-4.8, AC-5.7, AC-7.1, AC-13.4, NFR-11) — code-first V26-99 (2026-12-04 / 12-05, scene restore / chunk retry in 019's `city-scene.ts`, `load-with-retry.ts`; ADR-0014), specified V26-99 — files: `apps/web/src/features/missions/missions.css`, `apps/web/src/features/missions/MissionsLayer.tsx`, `apps/web/src/features/village/VillagePage.tsx`, `apps/web/src/styles/tokens.css`

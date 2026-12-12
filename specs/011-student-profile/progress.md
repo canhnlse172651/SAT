@@ -86,3 +86,61 @@
   T15 photo part waits for 009; release gates unchanged (008 approved, 008 / 006 replays green, 012 + 016 built, 017 verified).
 - Verify with: `node .sdd/scripts/sdd.mjs run test -- packages/shared` (1366 / 1367, the 1 = pre-existing `api/session.test.ts`).
 - Next: T022, then `/test-module 011` in a new session (QA agent, Playwright MCP).
+
+## Handoff 2026-12-09 — V26-105 (T029, T030)
+
+- Status: `implementing` (spec re-approved 2026-12-09; T022 still open).
+- Done: every "Đến Cửa hàng" of "Nhân vật của tôi" opens S26 with the walk to the "Cửa hàng" door (`openVillageToStore`, after the AC-17.6 question); test-cases TC-062, TC-083 rewritten, TC-089 added.
+- QA: [runs/2026-12-09-0658-v105](testing/runs/2026-12-09-0658-v105/report.md) 3/3 Pass — the first saved 011 scripts; the rest of 011 still needs `/test-module 011`.
+
+## Handoff 2026-12-09 — T022 (ci --e2e + replays 008 / 006)
+
+- `node .sdd/scripts/sdd.mjs ci --e2e`: **✔ ci passed** — lint ✔, typecheck ✔, `Test Files 115 passed (115) · Tests 2162 passed (2162)`, build ✔, e2e `10 passed (52.5s)`. No failure in 011's files.
+- `run test:modules -- 008`: `36 failed · 28 passed (12.3m)` (baseline 2026-11-02: 30/64) — run `specs/008-scoring-leaderboard/testing/runs/2026-12-09-1515-replay/` (local, not committed like the earlier replays).
+- `run test:modules -- 006`: `42 failed · 71 passed (24.1m)` (baseline 2026-11-02: 79/113) — run `specs/006-exams/testing/runs/2026-12-09-1527-replay/`.
+- Failure kinds (both): element not found / text not shown on the score rows ("Đã có điểm", "Quá hạn"), `Test ended` time-outs, set-up refused by the date rules (`CLASS_NOT_STARTED` "Lớp sẽ bắt đầu vào ngày 10/12/2026", `EXAM_NOT_STARTABLE`) — the scripts build classes / exams relative to the wall clock. Nothing points at 011 (figures); 006 / 008 are still `approved` (no plan / QA cycle on this branch). **Owners of 006 / 008:** re-run `/test-module` after their own fixes; saved scripts were not edited.
+- Release gates: (1) 008 spec approved ✔ — module not implemented through QA; (2) 008 / 006 replays green ✘ (above); (3) 012 + 016 built ✘, 017 verified ✘ (perf TC-219, T051, 4 blocked). All three stay open.
+- Next: `/test-module 011` (full QA — only TC-062, TC-083, TC-089 have saved scripts so far).
+
+## Handoff 2026-12-09 — /test-module 011 (full run 2026-12-09-1545)
+
+- Status: `implementing` (Verdict FAIL). QA: **71 / 86 E2E/API Pass**, 10 Fail, 5 Bị chặn, 3 Thủ công — [report](testing/runs/2026-12-09-1545/report.md).
+- Next: `/module 011` — sửa TC-002, TC-003, TC-011, TC-056, TC-064; quyết định TC-020; cập nhật ca TC-042, TC-054, TC-070, TC-073
+  (câu chữ / logic trước V26-33); chạy máy chủ QA với nhật ký mức info cho TC-039, TC-048, TC-074, TC-078, TC-085; sửa token
+  011:AC-16.5 trong `apps/web/src/styles/tokens.test.ts`. Sau đó `/test-module 011` cho các ca này.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011
+
+## Handoff 2026-12-09 — /module 011 fix mode (QA run 2026-12-09-1545)
+
+- Status: `implementing` (chờ QA chạy lại).
+- Sửa app:
+  - TC-002: tên lớp trong "Lớp đang học" cao 44 px.
+  - TC-003: dòng lớp dưới tên xuống dòng thay vì "…", nên "+{k} lớp" luôn đọc được.
+  - TC-011: nút con mắt của ô mật khẩu được căn giữa không dùng transform (`features/auth/auth.css`), nên hiệu ứng nhấn của UI kit không đẩy nút khỏi con trỏ nữa; sửa luôn cho các ô mật khẩu của 001.
+  - TC-056: hộp mở bằng liên kết của 017 ("Mặc ngay" / "Mặc trong Nhân vật của tôi") có mục lịch sử riêng, nên Back chỉ đóng hộp và ở lại S10.
+  - TC-064: các nút của hộp, nút xoay và chip lựa chọn ≥ 44 × 44 px.
+  - TC-020: kiểm "quá lớn" trước "quá nhỏ" (`@sat/shared` `checkSourceImage`, test viết trước và thấy đỏ). Spec không quy định thứ tự; ảnh 9000 × 100 không thể sửa bằng cách phóng to.
+  - AC-19.3: danh sách chữ khi không có 3D (AC-17.9) không còn hiện màu áo / quần / váy.
+- Cập nhật test-cases.md cho khớp spec hiện hành, không nới kỳ vọng:
+  - TC-042: câu chữ thay thế không có màu món (AC-16.23, AC-19.3).
+  - TC-054: dùng "Nữ" + "Vương miện" (món Nữ, AC-16.25) và không hiện màu món.
+  - TC-070: bỏ màu Hồng / Đỏ vì AC-19.3 bỏ qua màu áo / váy.
+  - TC-073: bước 3 dùng mã cũ thứ ba "0002050000" (Mũ len), vì mã của bước 1 đã được tặng.
+  - Thẻ `[011:AC-16.5]` trong `apps/web/src/styles/tokens.test.ts` đổi thành `[011:AC-16.22]`.
+- Kiểm tra:
+  - lint ✔, typecheck ✔, `Test Files 115 passed (115) · Tests 2162 passed (2162)`, build ✔.
+  - Replay: TC-002/003/011/020/056/064 `6 passed`; toàn bộ 011 `82 passed · 10 failed`. 10 ca trượt gồm: script cũ TC-042/054/070/073 (chờ QA viết lại), 5 ca cần nhật ký info, và TC-064 trượt do canh giờ.
+  - Với nhật ký info, TC-039/048/074/078/085 `5 passed`.
+- Ghi chú cho QA:
+  - (1) Máy chủ cho các ca đọc nhật ký: `LOG_LEVEL=info PORT=… node tests/e2e/server.mjs 2>&1 | grep --line-buffered '^{"level"' > <log>` rồi `SAT_QA_SERVER_LOG=<log>`. Phải lọc vì JSON seed in nhiều dòng làm `JSON.parse` của script lỗi.
+  - (2) TC-064 đo `boundingBox` khi hiệu ứng `overlay-rise` của hộp còn chạy (y ≈ 0,7 px → làm tròn thành 1). Chờ `document.getAnimations()` xong thì đạt toàn bộ, kể cả mọi vùng chạm (đã thử bằng bản sao tạm, đã xóa). Script nên chờ hiệu ứng.
+  - (3) Viết lại script TC-042, TC-054, TC-070, TC-073 theo ca đã cập nhật.
+- Next: `/test-module 011` — chạy lại TC-002, TC-003, TC-011, TC-020, TC-042, TC-054, TC-056, TC-064, TC-070, TC-073, TC-039, TC-048, TC-074, TC-078, TC-085.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011
+
+## Handoff 2026-12-10 — /test-module 011 rerun (2026-12-10-2007, 15 ca)
+
+- Status: `clarified` (chờ chủ dự án duyệt lại) — không đổi trạng thái. Không sửa code, spec hay tasks.md.
+- Done: **15/15 Pass** — TC-002, TC-003, TC-011, TC-020, TC-056, TC-064 (bản sửa `561c8565` đạt), TC-039, TC-048, TC-074, TC-078, TC-085 (máy chủ `LOG_LEVEL=info`, nhật ký lọc vào `SAT_QA_SERVER_LOG`), TC-042, TC-054, TC-070, TC-073 (script viết lại theo test case `3a5382c9`). TC-064: script chờ hoạt ảnh vào của hộp trước khi đo, ngưỡng không đổi. Máy chủ kín :4321, bản build 19:58. Toàn module: 86 / 86 E2E/API Pass, 3 Thủ công. `sdd trace 011`: 120 AC, Gaps None. **Verdict PASS** trong `verification.md`. Kết quả: [results.json](testing/runs/2026-12-10-2007/results.json).
+- Next: chủ dự án duyệt lại spec 011 → `node .sdd/scripts/sdd.mjs set-status 011 verified` (gate kiểm lại task T022, verdict, trace).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 011 TC-042

@@ -1,4 +1,3 @@
-import type { GameMode } from '@sat/shared';
 import { Schema, type Types } from 'mongoose';
 import {
   baseSchemaOptions,
@@ -9,18 +8,10 @@ import type { StoredQuestion } from './deck.js';
 
 export const GAME_RUN_MODEL = 'GameRun';
 
-export type RunStatus = 'active' | 'settling' | 'ended' | 'rejected' | 'abandoned';
+/** 'simple': a "Chế độ đơn giản" run started before V26-96 — still read (history, settling), never started again. */
+export type RunMode = '3d' | 'simple';
 
-/** A simple-mode answer as received and graded by the server (AC-12.8, AC-7.9). */
-export interface StoredAnswer {
-  i: number;
-  choice: number;
-  variant: 'listen' | 'meaning' | null;
-  answerId: string;
-  receivedAt: Date;
-  correct: boolean;
-  tooFast: boolean;
-}
+export type RunStatus = 'active' | 'settling' | 'ended' | 'rejected' | 'abandoned';
 
 /** The accepted result, fixed when the run moves to `settling` (data-model §2). */
 export interface AcceptedResult {
@@ -49,7 +40,7 @@ export interface GameRunDoc {
   _id: Types.ObjectId;
   workspaceId: Types.ObjectId;
   userId: Types.ObjectId;
-  mode: GameMode;
+  mode: RunMode;
   /** `String(band)`: '1' … '6', '7-9'. */
   level: string;
   seed: number;
@@ -57,7 +48,6 @@ export interface GameRunDoc {
   startedAt: Date;
   status: RunStatus;
   questions: StoredQuestion[];
-  answers: StoredAnswer[];
   result: AcceptedResult | null;
   credit: RunCredit | null;
   rejectReason: string | null;
@@ -77,19 +67,6 @@ const question = new Schema(
   },
   { _id: false },
 );
-const answer = new Schema(
-  {
-    i: Number,
-    choice: Number,
-    variant: { type: String, default: null },
-    answerId: String,
-    receivedAt: Date,
-    correct: Boolean,
-    tooFast: Boolean,
-  },
-  { _id: false },
-);
-
 export const gameRunSchema = new Schema<GameRunDoc>(
   {
     workspaceId: workspaceIdField,
@@ -105,7 +82,6 @@ export const gameRunSchema = new Schema<GameRunDoc>(
       default: 'active',
     },
     questions: { type: [question], default: [] },
-    answers: { type: [answer], default: [] },
     result: { type: Schema.Types.Mixed, default: null },
     credit: { type: Schema.Types.Mixed, default: null },
     rejectReason: { type: String, default: null },

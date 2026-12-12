@@ -9,7 +9,9 @@ export function useTitleFocus<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const title = ref.current?.closest('[role="dialog"],[role="alertdialog"]')?.querySelector('h2');
+      const title = ref.current
+        ?.closest('[role="dialog"],[role="alertdialog"]')
+        ?.querySelector('h2');
       if (!(title instanceof HTMLElement)) return;
       title.tabIndex = -1;
       title.focus();

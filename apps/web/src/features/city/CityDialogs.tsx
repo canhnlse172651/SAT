@@ -1,4 +1,4 @@
-import { CITY_RULES, CITY_TEXT } from '@sat/shared';
+import { CITY_PROFILE_TEXT, CITY_RULES, CITY_TEXT } from '@sat/shared';
 import { useEffect, useRef } from 'react';
 import { Button, Dialog } from '../../components';
 import { useCityStore, type OtherPlayer } from './city-store';
@@ -6,12 +6,14 @@ import { useCityStore, type OtherPlayer } from './city-store';
 /** What the HV may do with another HV right now (AC-3.1, AC-6.1, AC-6.7, AC-8.4, AC-11.4). */
 export interface PlayerActions {
   canChat: (p: OtherPlayer) => boolean;
+  /** AC-8.4: the HV blocked this one — no "Trò chuyện" for them at all. */
+  blocked: (id: string) => boolean;
   near: (id: string) => boolean;
-  /** 3D only (AC-11.4: no "Đi tới" in 2D). */
-  canGo: boolean;
   onChat: (p: OtherPlayer) => void;
   onGo: (p: OtherPlayer) => void;
   onBlock: (id: string, name: string) => void;
+  /** V26-106 (AC-16.7): the "Hồ sơ" card — the keyboard way to what a tap on a near HV opens. */
+  onProfile: (p: OtherPlayer) => void;
 }
 
 function Actions({ p, a }: { p: OtherPlayer; a: PlayerActions }) {
@@ -21,11 +23,18 @@ function Actions({ p, a }: { p: OtherPlayer; a: PlayerActions }) {
       {p.busy ? (
         <span className="city-chip city-chip--busy">{CITY_TEXT.busy}</span>
       ) : (
-        <Button size="sm" disabled={!a.canChat(p)} onClick={() => a.onChat(p)}>
-          {CITY_TEXT.chat}
+        !a.blocked(p.id) && (
+          <Button size="sm" disabled={!a.canChat(p)} onClick={() => a.onChat(p)}>
+            {CITY_TEXT.chat}
+          </Button>
+        )
+      )}
+      {near && (
+        <Button size="sm" variant="outline" onClick={() => a.onProfile(p)}>
+          {CITY_PROFILE_TEXT.open}
         </Button>
       )}
-      {a.canGo && !near && (
+      {!near && (
         <Button size="sm" variant="outline" onClick={() => a.onGo(p)}>
           {CITY_TEXT.goTo}
         </Button>
@@ -37,7 +46,10 @@ function Actions({ p, a }: { p: OtherPlayer; a: PlayerActions }) {
   );
 }
 
-/** AC-3.1: the card of another HV (a tap on them or their name). */
+/**
+ * AC-3.1: the card of another HV (a tap on them or their name) — since V26-106 only while they are farther than 3 map
+ * metres; near, the tap opens their "Hồ sơ" (`PlayerProfile`, AC-16.1).
+ */
 export function PlayerCard({ actions }: { actions: PlayerActions }) {
   const id = useCityStore((s) => s.card);
   const player = useCityStore((s) => (s.card ? s.players[s.card] : undefined));
@@ -79,6 +91,8 @@ export function PlayersSheet({
   return (
     <Dialog
       open={open}
+      // 023 AC-7.3: the map's "Nhiệm vụ" button stays reachable by Tab while the list is open (QA TC-040)
+      modal={false}
       title={CITY_TEXT.playersTitle}
       onClose={() => setOpen(false)}
       className="city-players"

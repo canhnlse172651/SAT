@@ -1,0 +1,70 @@
+/* 025 offline page: system fonts only (the web fonts may be unreachable), SAT tokens copied as literals. */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #f6f3ec;
+  color: #1a2130;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+.state {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.logo {
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+p {
+  margin: 0;
+  max-width: 32rem;
+  color: #4c5260;
+}
+
+.still {
+  color: #b42318;
+  font-weight: 600;
+}
+
+button {
+  min-height: 44px;
+  min-width: 120px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: #c0362c;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid #1a2130;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.7;
+}

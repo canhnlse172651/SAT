@@ -22,7 +22,7 @@ import {
 } from 'three';
 import {
   AIRSIDE,
-  ALL_FURNITURE,
+  allFurniture,
   APRON,
   BARRIER,
   BRIDGE_ANGLE,
@@ -64,13 +64,24 @@ import {
   seeded,
   type Rect,
   type TreePlan,
+  TEMPLE_PATH,
+  WEST_BARRIER,
+  WEST_WOODS,
+  EAST_BARRIER,
+  EAST_WOODS,
+  FARM_PATH,
+  NORTH_BARRIER,
+  NORTH_LANE,
+  RIVER_BRIDGES,
 } from '@sat/shared';
 import {
   type Builder,
+  type Palette,
   type PaletteKey,
   bench,
   cherry,
   unitBox,
+  unitCyl,
   unitCone,
   flowerBed,
   hedge,
@@ -82,6 +93,13 @@ import {
   template,
   tree,
 } from './city-art';
+import {
+  RIVER_DECK_Y,
+  buildRiverSteps,
+  nearRiver,
+  riverWaterMeshes,
+  terrainAt,
+} from './city-river';
 
 export interface TownInfo {
   /** A roof top of a decorative house in the core (QA spot for AC-12.5). */
@@ -100,8 +118,10 @@ function drawTree(b: Builder, t: TreePlan, rng: () => number): void {
   else tree(b, t.x, t.z, t.s, rng, y);
 }
 
-/** Draws the static town into `b`. */
-export function buildTown(b: Builder): TownInfo {
+/**
+ * Draws the static town into `b`, step by step (V26-99 P1-2): the scene gives the main thread back at each `yield`.
+ */
+export function* buildTownSteps(b: Builder): Generator<void, TownInfo> {
   const rng = seeded(4511);
   // the forest floor under everything, the meadow inside the forest edge, the cobbled carriageways of the town
   b.box('pine', 0, -0.08, 0, 1400, 0.1, 1400, 0, 0);
@@ -143,24 +163,180 @@ export function buildTown(b: Builder): TownInfo {
     if (kind === 'houses')
       b.box(tex('grass', 'grass'), cx, 0.074, cz, x1 - x0 - 1.8, 0.004, z1 - z0 - 1.8, 0, 0.4);
   }
+  yield;
   crossings(b);
+  yield;
   park(b);
+  yield;
   lot(b);
+  yield;
   // the shared plan: hedges, flower beds, trees, lamps, benches and planters (the walk keeps clear of all of them)
   for (const h of TOWN_DECOR.hedges) hedge(b, h.x, h.z, h.w, h.d);
   for (const bed of TOWN_DECOR.beds) flowerBed(b, bed.x, bed.z, bed.r, rng);
+  yield;
   for (const t of TOWN_DECOR.trees) drawTree(b, t, rng);
-  for (const f of ALL_FURNITURE) {
+  yield;
+  for (const f of allFurniture()) {
     const y = f.y ?? 0.07;
     if (f.kind === 'lamp') lamp(b, f.x, f.z, y);
     else if (f.kind === 'bench') bench(b, f.x, f.z, f.ry, y);
+    else if (f.kind === 'sign') roadSign(b, f.x, f.z, f.ry, f.sign ?? 'stop', y);
+    else if (f.kind === 'signal') trafficLight(b, f.x, f.z, f.ry, y);
     else planter(b, f.x, f.z, rng, y);
   }
+  yield;
   const roof = houses(b, rng);
+  yield;
   // 022 V26-57: the outskirts beyond the barrier forest (the complexes themselves are items)
   outskirts(b);
+  yield;
+  westOutskirts(b);
+  yield;
+  eastOutskirts(b);
+  yield;
+  northOutskirts(b);
+  yield;
+  // V26-107: the mountains in the north-west corner, the river and the riverside village of the north outskirts
+  yield* buildRiverSteps(b);
+  yield;
   forest(b);
   return { roof };
+}
+
+/* ---------- V26-76: road signs, traffic lights, the covered walk round the park ---------- */
+
+/** A plate in the plane of the pole's face (local +z), turned by ry, at height y. */
+function plate(
+  b: Builder,
+  x: number,
+  z: number,
+  ry: number,
+  y: number,
+  draw: (pb: Builder) => void,
+): void {
+  b.push(x, y, z, ry);
+  draw(b);
+  b.pop();
+}
+
+/** A road sign on a grey pole: stop, pedestrian crossing, speed limit, one way, no parking (Vietnamese road signs). */
+function roadSign(
+  b: Builder,
+  x: number,
+  z: number,
+  ry: number,
+  kind: 'stop' | 'walk' | 'limit' | 'oneway' | 'noparking',
+  y: number,
+): void {
+  b.cyl('stone', x, y, z, 0.07, 0.06, 8);
+  b.cyl('kerb', x, y, z, 0.035, 1.75, 8);
+  plate(b, x, z, ry, y + 1.5, (p) => {
+    const f = 0.05;
+    if (kind === 'stop') {
+      p.add(
+        'brand',
+        unitCyl(8),
+        new Matrix4().compose(
+          new Vector3(0, 0, f),
+          new Quaternion()
+            .setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2)
+            .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 8)),
+          new Vector3(0.3, 0.03, 0.3),
+        ),
+      );
+      p.box('frame', 0, 0, f + 0.02, 0.36, 0.08, 0.01);
+    } else if (kind === 'walk') {
+      p.box('cyan', 0, 0, f, 0.52, 0.52, 0.03);
+      p.tri(
+        'frame',
+        new Vector3(-0.2, -0.17, f + 0.02),
+        new Vector3(0.2, -0.17, f + 0.02),
+        new Vector3(0, 0.2, f + 0.02),
+      );
+      p.sphere('post', 0, 0.02, f + 0.025, 0.035, 0.035, 0.01, 6);
+      p.box('post', 0, -0.08, f + 0.025, 0.03, 0.12, 0.01);
+    } else if (kind === 'limit' || kind === 'noparking') {
+      p.add(
+        'brand',
+        unitCyl(24),
+        new Matrix4().compose(
+          new Vector3(0, 0, f),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
+          new Vector3(0.28, 0.03, 0.28),
+        ),
+      );
+      p.add(
+        kind === 'limit' ? 'frame' : 'cyan',
+        unitCyl(24),
+        new Matrix4().compose(
+          new Vector3(0, 0, f + 0.017),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
+          new Vector3(0.21, 0.005, 0.21),
+        ),
+      );
+      if (kind === 'limit') {
+        // "30": two dark digits drawn with bars
+        for (const [dx, dy, w, h] of [
+          [-0.07, 0.08, 0.09, 0.025],
+          [-0.07, 0, 0.09, 0.025],
+          [-0.07, -0.08, 0.09, 0.025],
+          [-0.03, 0, 0.025, 0.18],
+          [0.07, 0.08, 0.09, 0.025],
+          [0.07, -0.08, 0.09, 0.025],
+          [0.03, 0, 0.025, 0.18],
+          [0.11, 0, 0.025, 0.18],
+        ] as const)
+          p.box('post', dx, dy, f + 0.024, w, h, 0.005);
+      } else {
+        p.add(
+          'brand',
+          unitBox(),
+          new Matrix4().compose(
+            new Vector3(0, 0, f + 0.024),
+            new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 4),
+            new Vector3(0.4, 0.04, 0.005),
+          ),
+        );
+      }
+    } else {
+      p.box('cyan', 0, 0, f, 0.6, 0.3, 0.03);
+      p.box('frame', -0.06, 0, f + 0.02, 0.34, 0.06, 0.01);
+      p.tri(
+        'frame',
+        new Vector3(0.11, 0.1, f + 0.02),
+        new Vector3(0.11, -0.1, f + 0.02),
+        new Vector3(0.24, 0, f + 0.02),
+      );
+    }
+  });
+}
+
+/** A traffic light: a dark pole, an arm over the carriageway's edge, the head with red, amber and green. */
+function trafficLight(b: Builder, x: number, z: number, ry: number, y: number): void {
+  b.cyl('stone', x, y, z, 0.08, 0.06, 8);
+  b.cyl('post', x, y, z, 0.045, 2.3, 8);
+  plate(b, x, z, ry, y, (p) => {
+    p.box('post', 0, 1.15, 0.12, 0.22, 0.62, 0.14);
+    p.box('post', 0, 1.15, 0.2, 0.28, 0.68, 0.02);
+    for (const [k, c] of [
+      [0, 'brand'],
+      [1, 'flower2'],
+      [2, 'leaf2'],
+    ] as const)
+      p.add(
+        `flat:${c}`,
+        unitCyl(12),
+        new Matrix4().compose(
+          new Vector3(0, 1.35 - k * 0.19, 0.2),
+          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
+          new Vector3(0.06, 0.02, 0.06),
+        ),
+      );
+    p.box('post', 0, 2.25, 0.4, 0.06, 0.06, 0.8);
+    p.box('post', 0, 2.05, 0.75, 0.16, 0.4, 0.12);
+    for (let k = 0; k < 3; k++)
+      p.box(k === 2 ? 'flat:leaf2' : 'post', 0, 2.17 - k * 0.12, 0.82, 0.07, 0.07, 0.01);
+  });
 }
 
 /** Zebra crossings on every approach of the core's street crossings. */
@@ -189,18 +365,44 @@ function crossings(b: Builder): void {
  * A dense belt of cheap trees just beyond the forest edge (`FOREST_DEPTH` deep), thinning out over the dark forest floor
  * beyond so that no corner of the window shows bare ground at the smallest zoom.
  */
+/**
+ * V26-107: the railway's cutting through the barrier forest and the outer belt — no tree on or beside the tracks there,
+ * so the whole line stays in view at the smallest zoom (022 NFR-17: ≥ 40 px at 360×640 on the map grown north); the
+ * last stretch of the tracks still runs in under the belt's trees.
+ */
+export const RAIL_CUT: Rect = {
+  x0: TRACKS.x0 - 2.4,
+  x1: TRACKS.x1 + 1.6,
+  z0: TRACKS.z0 - 0.8,
+  z1: TRACKS.z1 - 1.5,
+};
+const inRailCut = (x: number, z: number) =>
+  x >= RAIL_CUT.x0 && x <= RAIL_CUT.x1 && z >= RAIL_CUT.z0 && z <= RAIL_CUT.z1;
+
 function forest(b: Builder): void {
   const rng = seeded(9091);
   const outside = (x: number, z: number, m: number) =>
     x < MAP.x0 - m || x > MAP.x1 + m || z < MAP.z0 - m || z > MAP.z1 + m;
   const plant = (x: number, z: number, s: number) => {
+    // V26-107: never in the river (its banks stay open through the belt); round the north-west corner the tree stands on
+    // the mountains' slope (bare high up, never hiding the map from the phones' near side)
+    if (nearRiver(x, z, 2.2)) return;
+    // the rail cutting: no tree, but its 2 draws are spent so the rest of the belt keeps its trees (QA TC-159)
+    if (inRailCut(x, z)) {
+      rng();
+      rng();
+      return;
+    }
+    const m = terrainAt(x, z);
+    const y = m.h;
+    if (y > 11 || y + 2.7 * s > m.cap) return;
     if (rng() < 0.55) {
-      b.cyl('trunk', x, -0.01, z, 0.09 * s, 0.4 * s, 5);
-      b.cone(rng() < 0.5 ? 'pine' : 'hedge', x, 0.3 * s, z, 0.75 * s, 1.3 * s, 6);
-      b.cone('pine', x, 1.05 * s, z, 0.52 * s, 1.05 * s, 6);
+      b.cyl('trunk', x, y - 0.01, z, 0.09 * s, 0.4 * s, 5);
+      b.cone(rng() < 0.5 ? 'pine' : 'hedge', x, y + 0.3 * s, z, 0.75 * s, 1.3 * s, 6);
+      b.cone('pine', x, y + 1.05 * s, z, 0.52 * s, 1.05 * s, 6);
     } else {
-      b.cyl('trunk', x, -0.01, z, 0.1 * s, 0.75 * s, 5);
-      b.sphere(rng() < 0.4 ? 'leaf2' : 'hedge', x, 1.15 * s, z, 0.78 * s, 0.7 * s, 0.78 * s, 6);
+      b.cyl('trunk', x, y - 0.01, z, 0.1 * s, 0.75 * s, 5);
+      b.sphere(rng() < 0.4 ? 'leaf2' : 'hedge', x, y + 1.15 * s, z, 0.78 * s, 0.7 * s, 0.78 * s, 6);
     }
   };
   // dense rows in the belt, jittered
@@ -216,6 +418,111 @@ function forest(b: Builder): void {
       if (!deep && rng() > 0.22) continue;
       plant(px, pz, 1.05 + rng() * 0.6);
     }
+}
+
+/* ---------- 024 V26-67: the west forest strip, the woods around the west outskirts, "Đường lên chùa" ---------- */
+
+function westOutskirts(b: Builder): void {
+  const rng = seeded(2667);
+  const step = 1.5;
+  const r = TEMPLE_PATH;
+  const dense = (area: Rect, keep: (x: number, z: number) => boolean) => {
+    for (let x = area.x0 + 0.5; x <= area.x1 - 0.4; x += step)
+      for (let z = area.z0 + 0.5; z <= area.z1 - 0.4; z += step) {
+        const px = x + (rng() - 0.5) * step * 0.7;
+        const pz = z + (rng() - 0.5) * step * 0.8;
+        if (!keep(px, pz)) continue;
+        belt(b, rng, px, pz, 1.0 + rng() * 0.6);
+      }
+  };
+  // the strip: dense over its whole length, clear of the path corridor
+  dense(WEST_BARRIER, (_x, z) => z < r.z0 - 0.8 || z > r.z1 + 0.8);
+  // the woods north and south of the zone and the strip: the dark forest floor, dense trees near the walkable ground,
+  // then thinning out like the belt beyond the map
+  const floor = (r: Rect) =>
+    b.box('pine', (r.x0 + r.x1) / 2, -0.008, (r.z0 + r.z1) / 2, r.x1 - r.x0, 0.004, r.z1 - r.z0);
+  floor({ ...WEST_BARRIER, z1: r.z0 - 0.4 });
+  floor({ ...WEST_BARRIER, z0: r.z1 + 0.4 });
+  for (const w of WEST_WOODS) {
+    floor(w);
+    const edge = w.z1 <= 0 ? w.z1 : w.z0;
+    dense(w, (x, z) => Math.abs(z - edge) < 9 || x > WEST_BARRIER.x0 - 6 || rng() < 0.6);
+  }
+  // "Đường lên chùa": stone flags from the town's west edge across the meadow and the strip to the gate, kerbs both sides
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const len = r.x1 - r.x0;
+  b.box(tex('stone', 'paving'), cx, 0.02, cz, len, 0.004, r.z1 - r.z0, 0, 0.55);
+  for (const s of [-1, 1]) b.box('kerb', cx, 0.03, cz + (s * (r.z1 - r.z0)) / 2, len, 0.06, 0.08);
+  // a few stone lanterns along it in the forest strip
+  for (let x = WEST_BARRIER.x0 + 1.2; x < WEST_BARRIER.x1; x += 2.6)
+    for (const s of [-1, 1]) {
+      const z = cz + (s * (r.z1 - r.z0 + 0.5)) / 2;
+      b.box('stone', x, 0.08, z, 0.2, 0.16, 0.2);
+      b.cyl('stone', x, 0.16, z, 0.045, 0.3, 6);
+      b.box('lamp', x, 0.52, z, 0.15, 0.14, 0.15);
+      b.cone('stone', x, 0.6, z, 0.17, 0.14, 4, Math.PI / 4);
+    }
+}
+
+/* ---------- V26-70: the east forest strip, the woods around the east outskirts, "Đường vào trang trại" ---------- */
+
+function eastOutskirts(b: Builder): void {
+  const rng = seeded(2670);
+  const step = 1.5;
+  const r = FARM_PATH;
+  const dense = (area: Rect, keep: (x: number, z: number) => boolean) => {
+    for (let x = area.x0 + 0.5; x <= area.x1 - 0.4; x += step)
+      for (let z = area.z0 + 0.5; z <= area.z1 - 0.4; z += step) {
+        const px = x + (rng() - 0.5) * step * 0.7;
+        const pz = z + (rng() - 0.5) * step * 0.8;
+        if (!keep(px, pz)) continue;
+        belt(b, rng, px, pz, 1.0 + rng() * 0.6);
+      }
+  };
+  const floor = (f: Rect) =>
+    b.box('pine', (f.x0 + f.x1) / 2, -0.008, (f.z0 + f.z1) / 2, f.x1 - f.x0, 0.004, f.z1 - f.z0);
+  // the strip: dense over its whole length, clear of the lane's corridor
+  dense(EAST_BARRIER, (_x, z) => z < r.z0 - 0.8 || z > r.z1 + 0.8);
+  floor({ ...EAST_BARRIER, z1: r.z0 - 0.4 });
+  floor({ ...EAST_BARRIER, z0: r.z1 + 0.4 });
+  for (const w of EAST_WOODS) {
+    floor(w);
+    const edge = w.z1 <= 0 ? w.z1 : w.z0;
+    dense(w, (x, z) => Math.abs(z - edge) < 9 || x < EAST_BARRIER.x1 + 6 || rng() < 0.6);
+  }
+  // "Đường vào trang trại": a packed-earth country lane with a grass strip in the middle
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const len = r.x1 - r.x0;
+  b.box(tex('earth', 'grass'), cx, 0.008, cz, len, 0.004, r.z1 - r.z0, 0, 0.5);
+  b.box(tex('grass', 'grass'), cx, 0.012, cz, len, 0.002, 0.35, 0, 0.4);
+}
+
+/* ---------- V26-107: the north forest strip and the village lane ---------- */
+
+function northOutskirts(b: Builder): void {
+  const rng = seeded(2707);
+  const step = 1.5;
+  const r = NORTH_LANE;
+  // the strip: dense over its whole length, clear of the lane's corridor, on the dark forest floor
+  for (let x = NORTH_BARRIER.x0 + 0.5; x <= NORTH_BARRIER.x1 - 0.4; x += step)
+    for (let z = NORTH_BARRIER.z0 + 0.5; z <= NORTH_BARRIER.z1 - 0.4; z += step) {
+      const px = x + (rng() - 0.5) * step * 0.8;
+      const pz = z + (rng() - 0.5) * step * 0.7;
+      if (px > r.x0 - 0.8 && px < r.x1 + 0.8) continue;
+      belt(b, rng, px, pz, 1.0 + rng() * 0.6);
+    }
+  const floor = (f: Rect) =>
+    b.box('pine', (f.x0 + f.x1) / 2, -0.008, (f.z0 + f.z1) / 2, f.x1 - f.x0, 0.004, f.z1 - f.z0);
+  floor({ ...NORTH_BARRIER, x1: r.x0 - 0.4 });
+  floor({ ...NORTH_BARRIER, x0: r.x1 + 0.4 });
+  // the village lane: packed earth with a grass strip in the middle, from the town's edge to its bridge
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const len = r.z1 - r.z0;
+  b.box(tex('earth', 'grass'), cx, 0.008, cz, r.x1 - r.x0, 0.004, len, 0, 0.5);
+  b.box(tex('grass', 'grass'), cx, 0.012, cz, 0.35, 0.002, len, 0, 0.4);
 }
 
 /* ---------- 022 V26-57: the outskirts — barrier forest, roads, railway, airside (statics; REQ-23) ---------- */
@@ -269,6 +576,14 @@ function outskirts(b: Builder): void {
       const px = x + (rng() - 0.5) * step * 0.8;
       const pz = z + (rng() - 0.5) * step * 0.7;
       if (Math.abs(px - OUT_ROAD_X) < STREET_HALF + 0.9) continue;
+      if (inRailCut(px, pz)) {
+        // V26-107 rail cutting: no tree, but the tree's 3 draws (size + `belt`) are spent so every other tree of the
+        // barrier stays where it stood (a tap there lands on the same canopies, QA 022 TC-159)
+        rng();
+        rng();
+        rng();
+        continue;
+      }
       belt(b, rng, px, pz, 1.0 + rng() * 0.6);
     }
   // "Đường ra ngoại ô" from the town's edge through the barrier, then the forecourt road with its car park
@@ -306,6 +621,9 @@ function outskirts(b: Builder): void {
     }
     for (const s of [-1, 1])
       b.box('post', tx + s * 0.42, 0.075, zm, 0.07, 0.05, TRACKS.z1 - TRACKS.z0);
+    // V26-107: a timber buffer stop where the line ends in the barrier forest's cutting
+    b.box('timber', tx, 0.3, TRACKS.z0 + 0.2, 1.1, 0.24, 0.26);
+    for (const s of [-1, 1]) b.box('post', tx + s * 0.42, 0.2, TRACKS.z0 + 0.42, 0.1, 0.4, 0.1);
   }
   b.box(
     tex('cobble', 'cobble'),
@@ -581,13 +899,7 @@ function lot(b: Builder): void {
     template('gateArch', () => new TorusGeometry(LOT_GATE.half + 0.12, 0.09, 8, 32, Math.PI)),
     new Matrix4().makeTranslation(LOT_GATE.x, 3.15, fz),
   );
-  b.box('primary', LOT_GATE.x, 2.75, fz, 3.7, 0.9, 0.16);
-  b.box('gold', LOT_GATE.x, 2.75, fz - 0.02, 3.86, 1.04, 0.12);
-  for (let i = 0; i < 12; i++) {
-    const t = i / 11;
-    b.sphere('flat:lamp', LOT_GATE.x - 1.85 + t * 3.7, 3.25, fz + 0.09, 0.045);
-    b.sphere('flat:lamp', LOT_GATE.x - 1.85 + t * 3.7, 2.25, fz + 0.09, 0.045);
-  }
+  // V26-72: the signboard itself is the scene's (it turns to face the viewer — `GATE_SIGN`)
   // bunting from the gate to the runner's front
   const bunting = (a: Vector3, c: Vector3) => {
     const n = 11;
@@ -688,6 +1000,9 @@ export function groundHeight(x: number, z: number): number {
   const across = dx * Math.cos(BRIDGE_ANGLE) + dz * Math.sin(BRIDGE_ANGLE);
   const along = -dx * Math.sin(BRIDGE_ANGLE) + dz * Math.cos(BRIDGE_ANGLE);
   if (Math.abs(across) <= 0.5 && Math.abs(along) <= BRIDGE_HALF_LENGTH) return BRIDGE_TOP + 0.01;
+  // V26-107: the river's bridges in the north outskirts and the valley (their decks run along z)
+  if (RIVER_BRIDGES.some((b) => Math.abs(x - b.x) <= b.half && Math.abs(z - b.z) <= b.len))
+    return RIVER_DECK_Y + 0.01;
   return within(TOWN, x, z) ? 0.08 : 0.01;
 }
 
@@ -709,7 +1024,7 @@ function fountain(b: Builder): void {
 }
 
 /** Fountain and pond water surfaces (one animated material). */
-export function waterMeshes(material: Material): Mesh[] {
+export function waterMeshes(material: Material, P?: Palette): Mesh[] {
   const out: Mesh[] = [];
   const disc = (x: number, y: number, z: number, r: number) => {
     const m = new Mesh(new CircleGeometry(r, 40).rotateX(-Math.PI / 2), material);
@@ -721,10 +1036,19 @@ export function waterMeshes(material: Material): Mesh[] {
   disc(PLAZA.x, 1.215, PLAZA.z, 0.56);
   disc(PLAZA.x, 1.725, PLAZA.z, 0.28);
   disc(POND.x, POND_WATER, POND.z, POND.r);
+  // V26-107: the river, its source lake in the mountains and the village's lake
+  out.push(...riverWaterMeshes(material, P));
   return out;
 }
 
 /* ---------- the gate's signboard ---------- */
+
+/**
+ * V26-72 (owner 2026-12-01: the words were not sharp): the gate's signboard — a large marquee board standing on the
+ * arch's top (centre `y`, `z` in front of the gate line), square with the gate (V26-75: never turned askew to it) and
+ * leaning back by `tilt` towards the camera looking down, so the words read large; drawn by the scene with its text.
+ */
+export const GATE_SIGN = { y: 5.86, z: 0.1, w: 5.8, h: 1.55, tilt: 0.5 } as const;
 
 /** The text "Khu trò chơi" for the gate's signboard (019 §7, V26-47), drawn on a canvas at the full device resolution. */
 /** 022: the same signboard texture also writes "Phố giao tiếp" for the arch of the conversation street. */
@@ -734,23 +1058,34 @@ export function signTexture(
   text = 'Khu trò chơi',
 ): Texture | null {
   if (typeof document === 'undefined') return null;
+  // V26-72: the words as large as the board allows, a crisp dark outline instead of a blurred shadow (the blur made the
+  // edges soft), mipmaps with anisotropic filtering. V26-99 P3-4: 1024 px wide (the 5.8 m board spans about 1000 device px
+  // at the largest zoom) — a quarter of the 2048 × 512 texture's memory
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 256;
   const g = c.getContext('2d');
   if (!g) return null;
   g.clearRect(0, 0, c.width, c.height);
-  g.fillStyle = '#ffffff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `800 132px ${font}`;
-  g.shadowColor = 'rgba(0,0,0,0.35)';
-  g.shadowOffsetY = 6;
-  g.shadowBlur = 8;
-  g.fillText(text, c.width / 2, c.height / 2 + 6);
+  let size = 170;
+  g.font = `900 ${size}px ${font}`;
+  while (g.measureText(text).width > c.width * 0.9 && size > 60) {
+    size -= 5;
+    g.font = `900 ${size}px ${font}`;
+  }
+  const y = c.height / 2 + size * 0.04;
+  g.lineJoin = 'round';
+  g.lineWidth = Math.round(size * 0.14);
+  g.strokeStyle = '#0b1a45';
+  g.strokeText(text, c.width / 2, y);
+  g.fillStyle = '#ffffff';
+  g.fillText(text, c.width / 2, y);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = anisotropy;
+  t.generateMipmaps = true;
   return t;
 }
 

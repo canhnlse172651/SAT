@@ -4,9 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SAT</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- The font stylesheet is added by src/lib/fonts.ts (a link here would hold back the scripts). -->
+    <!-- 019 AC-4.7 / NFR-1: "Đang tải Giải trí…" from the first paint when the app opens at S26. First in <head> so it
+         is the page's first request (never queued behind the app's scripts) and runs before the first paint. -->
+    <script src="/boot-splash.js"></script>
+    <!-- 025: installable app (manifest, iPhone / iPad home-screen icon and title). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="SAT" />
+    <!-- V26-99 P1-7: fonts are self-hosted (src/styles/fonts.css); the main UI face is fetched at once. The Google
+         stylesheet for Hanzi outside the built-in set is added by src/lib/fonts.ts when a page needs it. -->
+    <link
+      rel="preload"
+      href="/src/assets/fonts/be-vietnam-pro-400-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
   <body>
     <div id="root"></div>

@@ -33,7 +33,11 @@ afterEach(async () => {
   app = undefined;
 });
 
-async function server(isDbReady: DbReady = () => true, webDistDir?: string) {
+async function server(
+  isDbReady: DbReady = () => true,
+  webDistDir?: string,
+  secureTransport?: boolean,
+) {
   const moduleRef = await Test.createTestingModule({
     imports: [
       LoggerModule.forRoot(loggerParams('silent')),
@@ -42,7 +46,7 @@ async function server(isDbReady: DbReady = () => true, webDistDir?: string) {
     ],
   }).compile();
   app = moduleRef.createNestApplication<NestExpressApplication>({ bufferLogs: true });
-  configureApp(app, { webDistDir });
+  configureApp(app, { webDistDir, secureTransport });
   await app.init();
   return app.getHttpServer();
 }
@@ -67,6 +71,21 @@ describe('health endpoints', () => {
   });
 });
 
+describe('transport security headers', () => {
+  it('an https deployment keeps HSTS and upgrade-insecure-requests', async () => {
+    const res = await request(await server(() => true, undefined, true)).get('/api/health');
+    expect(res.headers['strict-transport-security']).toBeDefined();
+    expect(res.headers['content-security-policy']).toContain('upgrade-insecure-requests');
+  });
+
+  it('a plain-http origin sends neither, so WebKit does not rewrite assets to https (022 NFR-8)', async () => {
+    const res = await request(await server(() => true, undefined, false)).get('/api/health');
+    expect(res.headers['strict-transport-security']).toBeUndefined();
+    expect(res.headers['content-security-policy']).not.toContain('upgrade-insecure-requests');
+    expect(res.headers['content-security-policy']).toContain('frame-src');
+  });
+});
+
 describe('error contract', () => {
   it('unknown API routes return the JSON error shape with a request id', async () => {
     const res = await request(await server())
@@ -74,7 +93,12 @@ describe('error contract', () => {
       .set('x-request-id', 'req-123');
     expect(res.status).toBe(404);
     expect(res.headers['x-request-id']).toBe('req-123');
-    expect(res.body.error).toMatchObject({ code: 'NOT_FOUND', requestId: 'req-123' });
+    // the A05 sentence, as every other 404 (023 QA TC-072) — never Express's 'Cannot GET /api/nope'
+    expect(res.body.error).toMatchObject({
+      code: 'NOT_FOUND',
+      message: 'Không tìm thấy nội dung bạn yêu cầu.',
+      requestId: 'req-123',
+    });
   });
 
   it('malformed JSON is a 400, not a 500', async () => {
@@ -120,6 +144,29 @@ describe('SPA hosting', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/text\/html/);
     expect(res.headers['cache-control']).toBe('no-cache');
+  });
+
+  it('serves the service worker, manifest and offline files uncached (025 REQ-1, REQ-7)', async () => {
+    const dist = mkdtempSync(join(tmpdir(), 'web-dist-'));
+    writeFileSync(join(dist, 'index.html'), '<!doctype html><div id="root"></div>');
+    writeFileSync(join(dist, 'sw.js'), 'self.addEventListener("fetch", () => {});');
+    writeFileSync(join(dist, 'manifest.webmanifest'), '{"name":"SAT"}');
+    writeFileSync(join(dist, 'offline.html'), '<!doctype html><title>SAT</title>');
+    const http = await server(() => true, dist);
+
+    const sw = await request(http).get('/sw.js');
+    expect(sw.status).toBe(200);
+    expect(sw.headers['content-type']).toMatch(/javascript/);
+    expect(sw.headers['cache-control']).toBe('no-cache');
+
+    const manifest = await request(http).get('/manifest.webmanifest');
+    expect(manifest.status).toBe(200);
+    expect(manifest.headers['content-type']).toMatch(/^application\/manifest\+json/);
+    expect(manifest.headers['cache-control']).toBe('no-cache');
+
+    const offline = await request(http).get('/offline.html');
+    expect(offline.status).toBe(200);
+    expect(offline.headers['cache-control']).toBe('no-cache');
   });
 
   it('keeps unknown /api routes as JSON 404s even with a web build present', async () => {

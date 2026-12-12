@@ -141,7 +141,6 @@ export const QUIZ_MESSAGES = {
   quitQuestion: (bet: number): string =>
     `Dừng chơi? Bạn sẽ thua lượt này và mất ${xu(bet)} đã cược.`,
   endedAway: 'Lượt chơi này đã kết thúc khi bạn không ở trong trò chơi.',
-  no3d: 'Thiết bị của bạn không hiển thị được trường quay 3D. Bạn vẫn chơi được đầy đủ.',
   historyLabel: (kind: 'quizBet' | 'quizWin'): string =>
     `${kind === 'quizBet' ? 'Cược' : 'Thắng'} ${QUIZ_NAME}`,
 } as const;

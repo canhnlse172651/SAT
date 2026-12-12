@@ -3,6 +3,12 @@
    so buttons, fields and dialogs follow it without rules of their own; the studio keeps the global tokens (its 3D light
    and figures read them). */
 
+/* V26-96: without 3D S25 is the error screen */
+.quiz.quiz--error {
+  display: flex;
+  background: var(--bg);
+  color: var(--text);
+}
 .quiz {
   position: fixed;
   inset: 0;
@@ -36,60 +42,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.quiz-studio__flat {
-  position: absolute;
-  inset: 8% 0 0;
-  width: 100%;
-  height: 92%;
-}
-.quiz-flat__frame {
-  fill: var(--medal-1);
-}
-.quiz-flat__board {
-  fill: var(--studio-ring);
-}
-.quiz-flat__title {
-  fill: var(--medal-1);
-  font-family: var(--font-han-serif);
-  font-size: 18px;
-  font-weight: 700;
-}
-.quiz-flat__head {
-  fill: var(--skin-light);
-}
-.quiz-flat__hair {
-  fill: var(--chibi-black);
-}
-.quiz-flat__body {
-  fill: var(--studio-chosen);
-}
-.quiz-flat__eye {
-  fill: var(--ink);
-}
-.quiz-flat__mouth {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.quiz-flat__laugh {
-  fill: var(--brand-strong);
-}
-.quiz-flat__desk {
-  fill: var(--studio-blue);
-}
-.quiz-flat__band {
-  fill: var(--studio-cyan);
-}
-.quiz-studio__note {
-  position: absolute;
-  left: var(--sp-3);
-  right: var(--sp-3);
-  bottom: var(--sp-2);
-  margin: 0;
-  color: var(--studio-ink);
-  text-align: center;
 }
 /* white speech bubble with dark text, as in the reference */
 /* phones: on the empty stage floor under the desk, the tail pointing up at the MC; wide screens: beside the MC */
@@ -209,6 +161,17 @@
   margin: 0;
   color: var(--text-2);
   font-size: var(--fs-sm);
+}
+/* AC-11.7: "Bạn đang có một lượt chơi chưa kết thúc." over the resumed round, in the chips' colours */
+.quiz-notice {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--studio-cyan);
+  border-radius: var(--r-md);
+  background: var(--studio-panel);
+  color: var(--studio-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
 }
 .quiz-sound {
   flex: none;

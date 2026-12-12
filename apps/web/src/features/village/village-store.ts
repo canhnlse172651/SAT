@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { importWithRetry } from '../../lib/load-with-retry';
 import { useGameStore } from '../game/game-store';
 import { useQuizStore } from '../quiz/quiz-store';
 import type { ItemId, VillageItem } from './village-items';
@@ -38,7 +39,8 @@ export const useVillageStore = create<VillageState>()((set) => ({
     set({ loading: { item, failed: false }, lastItem: item.id });
     const started = performance.now();
     const work = Promise.all([
-      import('./LobbyPage'),
+      // V26-99 P3-2: the lobby's chunk retried on a weak network (a stale chunk after a release reloads once)
+      importWithRetry(() => import('./LobbyPage')),
       (async () => {
         await useGameStore.getState().load();
         if (useGameStore.getState().status !== 'ok') throw new Error('lobby');

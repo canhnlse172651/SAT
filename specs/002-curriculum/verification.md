@@ -6,7 +6,26 @@ Commit: f6898c1
 
 ## QA — Playwright MCP
 
-**Verdict:** PASS
+**Verdict:** FAIL
+
+### Run 2026-12-12 01:19 — TC-027, TC-082 … TC-094 only
+
+- Run: [testing/runs/2026-12-12-0119/report.md](testing/runs/2026-12-12-0119/report.md) — 2026-12-12 01:19 (giờ Việt Nam),
+  `feat/024-temple-prayers-and-offerings` @ 74ee2757 (release 2026-12, D-REL-1 on), hermetic server (`tests/e2e/server.mjs`, in-memory
+  MongoDB, port 4173), GV 1280 × 800, Playwright MCP.
+- Scope: the 14 cases marked "Chưa chạy" — TC-027 (AC-7.6, AC-7.10), TC-082 (AC-7.6, AC-20.1, NFR-2), TC-083 (AC-20.3, AC-7.14),
+  TC-084 (AC-20.4, AC-20.5, AC-7.13), TC-085 (AC-20.1, AC-20.5), TC-086 (AC-20.6, AC-12.1), TC-087 (AC-7.9), TC-088 (AC-7.11,
+  AC-21.1, AC-21.2, AC-21.6), TC-089 (AC-20.2, AC-21.7, AC-7.12), TC-090 (AC-21.3, AC-9.1, AC-9.2), TC-091 (AC-21.4, AC-12.1),
+  TC-092 (AC-21.5, AC-9.3, AC-9.4), TC-093 (NFR-5, AC-20.5), TC-094 (AC-7.12).
+- Result: **14/14 Pass** (0 Fail, 0 Bị chặn, 0 Thủ công); every saved script replayed green one TC per command
+  ([0127-replay](testing/runs/2026-12-12-0127-replay/), [0130-replay](testing/runs/2026-12-12-0130-replay/),
+  [0131-replay](testing/runs/2026-12-12-0131-replay/)). NFR-2 item dialog: click → focus in "Tên bước học" 81 ms (≤ 1 s).
+- Traceability (`node .sdd/scripts/sdd.mjs trace 002`, [trace.md](testing/runs/2026-12-12-0119/trace.md)): **Gaps: None** — AC-20.x and
+  AC-21.x are now linked to TC-082 … TC-093.
+- Verdict stays **FAIL** for the module: this run did not re-run the other saved scripts, and the latest full replay
+  [2026-12-11-2250-replay](testing/runs/2026-12-11-2250-replay/report.md) has 59/79 green. Module status not changed by this run.
+
+### Run 2026-10-31 15:38 (history — verdict then: PASS)
 
 - Run: [testing/runs/2026-10-31-1538/report.md](testing/runs/2026-10-31-1538/report.md) — 2026-10-31 15:38 (giờ Việt Nam),
   `feat/004-005-real-lesson-authoring` @ f6898c1 (T042: set publish notice uses the AC-9.2 wording), hermetic server (`tests/e2e/server.mjs`,

@@ -1,0 +1,3061 @@
+{
+  "version": "1.0",
+  "project_code": "SAT",
+  "created_at": "2026-10-30",
+  "is_final": true,
+  "items_done": 10,
+  "items_total": 10,
+  "total_frs": 331,
+  "covered_frs": 331,
+  "gap_frs": 0,
+  "scope_note": "IT requirement set = cross-module AC/NFR cited by the IT suite; single-module ACs are covered by each module's test-cases.md (UT/module QA).",
+  "per_module": {
+    "001": {
+      "cited": 36,
+      "total_in_spec": 110
+    },
+    "002": {
+      "cited": 36,
+      "total_in_spec": 125
+    },
+    "003": {
+      "cited": 90,
+      "total_in_spec": 164
+    },
+    "004": {
+      "cited": 21,
+      "total_in_spec": 126
+    },
+    "005": {
+      "cited": 47,
+      "total_in_spec": 183
+    },
+    "006": {
+      "cited": 40,
+      "total_in_spec": 103
+    },
+    "008": {
+      "cited": 61,
+      "total_in_spec": 95
+    }
+  },
+  "matrix": [
+    {
+      "req_id": "001:AC-1.1",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001",
+        "TC116",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-1.2",
+      "scenario": "Email duy nhất toàn hệ thống khi GV workspace khác thêm HV (T12, Import Excel, T03)",
+      "tc_ids": [
+        "TC008"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-3.3",
+      "scenario": "HV tạo mới từ T03 → thành viên Chưa kích hoạt → kích hoạt → đăng nhập thấy lớp",
+      "tc_ids": [
+        "TC011",
+        "TC073",
+        "TC076"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-3.4",
+      "scenario": "Khóa / mở khóa / đặt lại mật khẩu / hết phiên (001) trong lúc HV đang học hoặc làm bài (004, 005)",
+      "tc_ids": [
+        "TC071"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-5.3",
+      "scenario": "Khóa / mở khóa / đặt lại mật khẩu / hết phiên (001) trong lúc HV đang học hoặc làm bài (004, 005)",
+      "tc_ids": [
+        "TC080"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-5.4",
+      "scenario": "Khóa / mở khóa / đặt lại mật khẩu / hết phiên (001) trong lúc HV đang học hoặc làm bài (004, 005)",
+      "tc_ids": [
+        "TC073",
+        "TC080"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-5.5",
+      "scenario": "Điều hướng theo vai trò: HV mở màn GV, GV mở màn HV, chưa đăng nhập mở màn xếp hạng",
+      "tc_ids": [
+        "TC006",
+        "TC059",
+        "TC080"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-7.1",
+      "scenario": "HV tạo mới từ T03 → thành viên Chưa kích hoạt → kích hoạt → đăng nhập thấy lớp",
+      "tc_ids": [
+        "TC011",
+        "TC112",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-7.2",
+      "scenario": "Import Excel → kích hoạt hàng loạt → thêm vào lớp từ T04",
+      "tc_ids": [
+        "TC012"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-7.3",
+      "scenario": "Import Excel → kích hoạt hàng loạt → thêm vào lớp từ T04",
+      "tc_ids": [
+        "TC012"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-7.6",
+      "scenario": "HV tạo mới từ T03 → thành viên Chưa kích hoạt → kích hoạt → đăng nhập thấy lớp",
+      "tc_ids": [
+        "TC011",
+        "TC018"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-8.3",
+      "scenario": "HV tạo mới từ T03 → thành viên Chưa kích hoạt → kích hoạt → đăng nhập thấy lớp",
+      "tc_ids": [
+        "TC011"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-8.4",
+      "scenario": "Email duy nhất toàn hệ thống khi GV workspace khác thêm HV (T12, Import Excel, T03)",
+      "tc_ids": [
+        "TC008"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-9.4",
+      "scenario": "Email duy nhất toàn hệ thống khi GV workspace khác thêm HV (T12, Import Excel, T03)",
+      "tc_ids": [
+        "TC008"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-10.1",
+      "scenario": "Import Excel → kích hoạt hàng loạt → thêm vào lớp từ T04",
+      "tc_ids": [
+        "TC012",
+        "TC018"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-10.2",
+      "scenario": "Import Excel → kích hoạt hàng loạt → thêm vào lớp từ T04",
+      "tc_ids": [
+        "TC012"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-11.1",
+      "scenario": "HV tạo mới từ T03 → thành viên Chưa kích hoạt → kích hoạt → đăng nhập thấy lớp",
+      "tc_ids": [
+        "TC011",
+        "TC012",
+        "TC014",
+        "TC018",
+        "TC025",
+        "TC047",
+        "TC061"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-11.5",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-12.1",
+      "scenario": "Khóa / mở khóa / đặt lại mật khẩu / hết phiên (001) trong lúc HV đang học hoặc làm bài (004, 005)",
+      "tc_ids": [
+        "TC073"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-12.2",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC016",
+        "TC057",
+        "TC071",
+        "TC072",
+        "TC087",
+        "TC110"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-12.3",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC016",
+        "TC071",
+        "TC072",
+        "TC087"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-12.4",
+      "scenario": "Khóa / mở khóa / đặt lại mật khẩu / hết phiên (001) trong lúc HV đang học hoặc làm bài (004, 005)",
+      "tc_ids": [
+        "TC072",
+        "TC087"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-13.1",
+      "scenario": "Xóa HV chưa có bài nộp thuộc nhiều lớp",
+      "tc_ids": [
+        "TC015",
+        "TC074"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-13.2",
+      "scenario": "Xóa HV chưa có bài nộp thuộc nhiều lớp",
+      "tc_ids": [
+        "TC015",
+        "TC076",
+        "TC111"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-13.3",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC016",
+        "TC017",
+        "TC074",
+        "TC075",
+        "TC077",
+        "TC111"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-16.1",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC004",
+        "TC008"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-16.2",
+      "scenario": "GV workspace khác mở trực tiếp nội dung giáo trình / Bài / bước học / bộ bài tập của Cô Lan",
+      "tc_ids": [
+        "TC002",
+        "TC063",
+        "TC095",
+        "TC116",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-16.3",
+      "scenario": "Điều hướng theo vai trò: HV mở màn GV, GV mở màn HV, chưa đăng nhập mở màn xếp hạng",
+      "tc_ids": [
+        "TC005",
+        "TC081",
+        "TC095",
+        "TC115"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-16.4",
+      "scenario": "Điều hướng theo vai trò: HV mở màn GV, GV mở màn HV, chưa đăng nhập mở màn xếp hạng",
+      "tc_ids": [
+        "TC006"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-17.2",
+      "scenario": "Khóa / mở khóa / đặt lại mật khẩu / hết phiên (001) trong lúc HV đang học hoặc làm bài (004, 005)",
+      "tc_ids": [
+        "TC073"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-17.5",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC057",
+        "TC058"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-18.2",
+      "scenario": "HV Gửi email thất bại trong lớp: ẩn với bạn cùng lớp cho tới khi gửi lại thành công",
+      "tc_ids": [
+        "TC013",
+        "TC061"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-18.3",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC061"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-18.4",
+      "scenario": "HV Gửi email thất bại trong lớp: ẩn với bạn cùng lớp cho tới khi gửi lại thành công",
+      "tc_ids": [
+        "TC013"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-20.2",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "001:AC-20.4",
+      "scenario": "Điều hướng theo vai trò: HV mở màn GV, GV mở màn HV, chưa đăng nhập mở màn xếp hạng",
+      "tc_ids": [
+        "TC006"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-1.2",
+      "scenario": "Tên giáo trình / lớp chỉ duy nhất trong workspace",
+      "tc_ids": [
+        "TC010"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-1.4",
+      "scenario": "Tên giáo trình / lớp chỉ duy nhất trong workspace",
+      "tc_ids": [
+        "TC010"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-2.3",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "tc_ids": [
+        "TC009"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-2.4",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "tc_ids": [
+        "TC009"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-3.1",
+      "scenario": "Số lớp dùng giáo trình (\"Dùng bởi\", \"Lớp sử dụng\", bước 3 T03)",
+      "tc_ids": [
+        "TC019",
+        "TC023"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-3.4",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-4.1",
+      "scenario": "Số lớp dùng giáo trình (\"Dùng bởi\", \"Lớp sử dụng\", bước 3 T03)",
+      "tc_ids": [
+        "TC019",
+        "TC026"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-4.3",
+      "scenario": "Số lớp dùng giáo trình (\"Dùng bởi\", \"Lớp sử dụng\", bước 3 T03)",
+      "tc_ids": [
+        "TC019"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-4.4",
+      "scenario": "Tên giáo trình / lớp chỉ duy nhất trong workspace",
+      "tc_ids": [
+        "TC010",
+        "TC019",
+        "TC025",
+        "TC027"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-9.1",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC029",
+        "TC030"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-9.3",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC028"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-9.4",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC028",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-9.6",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC107"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-10.1",
+      "scenario": "Xóa / lưu trữ / khôi phục giáo trình đang được lớp dùng",
+      "tc_ids": [
+        "TC020",
+        "TC028",
+        "TC030",
+        "TC032"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-10.3",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC035"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-10.5",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC029",
+        "TC037"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-10.6",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "tc_ids": [
+        "TC009"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-13.1",
+      "scenario": "Tranh chấp giữa T03 / T06 ở hai thẻ trình duyệt",
+      "tc_ids": [
+        "TC021",
+        "TC022",
+        "TC023",
+        "TC025",
+        "TC027"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-13.2",
+      "scenario": "Xóa / lưu trữ / khôi phục giáo trình đang được lớp dùng",
+      "tc_ids": [
+        "TC020",
+        "TC022",
+        "TC024",
+        "TC027"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-13.4",
+      "scenario": "Tranh chấp giữa T03 / T06 ở hai thẻ trình duyệt",
+      "tc_ids": [
+        "TC022"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-13.5",
+      "scenario": "Xóa / lưu trữ / khôi phục giáo trình đang được lớp dùng",
+      "tc_ids": [
+        "TC020",
+        "TC021"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-13.6",
+      "scenario": "Xóa / lưu trữ / khôi phục giáo trình đang được lớp dùng",
+      "tc_ids": [
+        "TC020"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-15.2",
+      "scenario": "Nhân bản giáo trình không mang dữ liệu lớp / học viên",
+      "tc_ids": [
+        "TC026"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-15.3",
+      "scenario": "Nhân bản giáo trình không mang dữ liệu lớp / học viên",
+      "tc_ids": [
+        "TC026"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-16.1",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC030"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-16.2",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC030"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-16.3",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC031"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-16.4",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC031"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-16.5",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC031"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-16.9",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC031"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-17.2",
+      "scenario": "GV workspace khác mở trực tiếp nội dung giáo trình / Bài / bước học / bộ bài tập của Cô Lan",
+      "tc_ids": [
+        "TC002",
+        "TC044",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-17.3",
+      "scenario": "Điều hướng theo vai trò: HV mở màn GV, GV mở màn HV, chưa đăng nhập mở màn xếp hạng",
+      "tc_ids": [
+        "TC005"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-18.1",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC040"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-18.2",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC040",
+        "TC041",
+        "TC070"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:AC-18.4",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC040"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "002:NFR-6",
+      "scenario": "Truy cập nội dung lớp khi không phải thành viên hoặc khác workspace",
+      "tc_ids": [
+        "TC044"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-2.4",
+      "scenario": "Tên giáo trình / lớp chỉ duy nhất trong workspace",
+      "tc_ids": [
+        "TC010"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-3.1",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC004"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-3.2",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC004"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-3.4",
+      "scenario": "Email duy nhất toàn hệ thống khi GV workspace khác thêm HV (T12, Import Excel, T03)",
+      "tc_ids": [
+        "TC008",
+        "TC011"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-3.6",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-4.1",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC004",
+        "TC019",
+        "TC020",
+        "TC021"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-4.2",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC004"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-4.6",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-5.3",
+      "scenario": "Tên giáo trình / lớp chỉ duy nhất trong workspace",
+      "tc_ids": [
+        "TC010",
+        "TC019",
+        "TC022",
+        "TC026",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-5.4",
+      "scenario": "Tranh chấp giữa T03 / T06 ở hai thẻ trình duyệt",
+      "tc_ids": [
+        "TC021"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-6.1",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "tc_ids": [
+        "TC009",
+        "TC015"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-6.4",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-7.1",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "tc_ids": [
+        "TC009",
+        "TC020"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.1",
+      "scenario": "Xóa HV chưa có bài nộp thuộc nhiều lớp",
+      "tc_ids": [
+        "TC015",
+        "TC016",
+        "TC047",
+        "TC061",
+        "TC071",
+        "TC076",
+        "TC122"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.2",
+      "scenario": "Import Excel → kích hoạt hàng loạt → thêm vào lớp từ T04",
+      "tc_ids": [
+        "TC012"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.3",
+      "scenario": "Import Excel → kích hoạt hàng loạt → thêm vào lớp từ T04",
+      "tc_ids": [
+        "TC012",
+        "TC046",
+        "TC079",
+        "TC090",
+        "TC113",
+        "TC120"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.4",
+      "scenario": "Giới hạn 100 thành viên lớp tính cả HV Chưa kích hoạt",
+      "tc_ids": [
+        "TC018"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.5",
+      "scenario": "Gỡ HV khỏi lớp khi HV đang mở trang lớp",
+      "tc_ids": [
+        "TC014",
+        "TC046",
+        "TC079",
+        "TC091",
+        "TC109",
+        "TC110",
+        "TC120"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.6",
+      "scenario": "Gỡ HV khỏi lớp (003) khi HV đang làm bộ bài tập (005) và truy cập màn GV bằng tài khoản HV",
+      "tc_ids": [
+        "TC079",
+        "TC091",
+        "TC109",
+        "TC120"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.7",
+      "scenario": "HV Gửi email thất bại trong lớp: ẩn với bạn cùng lớp cho tới khi gửi lại thành công",
+      "tc_ids": [
+        "TC013",
+        "TC018",
+        "TC110"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.8",
+      "scenario": "HV tạo mới từ T03 → thành viên Chưa kích hoạt → kích hoạt → đăng nhập thấy lớp",
+      "tc_ids": [
+        "TC011"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-8.9",
+      "scenario": "HV Gửi email thất bại trong lớp: ẩn với bạn cùng lớp cho tới khi gửi lại thành công",
+      "tc_ids": [
+        "TC013",
+        "TC110",
+        "TC122"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-9.1",
+      "scenario": "Đổi giáo trình của lớp trước và sau khi có bài nộp thật",
+      "tc_ids": [
+        "TC023"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-9.2",
+      "scenario": "Đổi giáo trình của lớp trước và sau khi có bài nộp thật",
+      "tc_ids": [
+        "TC023"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-9.3",
+      "scenario": "Đổi giáo trình của lớp trước và sau khi có bài nộp thật",
+      "tc_ids": [
+        "TC024"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-9.4",
+      "scenario": "Đổi giáo trình của lớp trước và sau khi có bài nộp thật",
+      "tc_ids": [
+        "TC024"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-10.1",
+      "scenario": "Xóa / lưu trữ / khôi phục giáo trình đang được lớp dùng",
+      "tc_ids": [
+        "TC027",
+        "TC042",
+        "TC089",
+        "TC105",
+        "TC117"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-10.3",
+      "scenario": "Xóa / lưu trữ / khôi phục giáo trình đang được lớp dùng",
+      "tc_ids": [
+        "TC027",
+        "TC105"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-10.4",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "tc_ids": [
+        "TC089",
+        "TC117"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-11.1",
+      "scenario": "Xóa lớp chưa có bài nộp giải phóng giáo trình và bài thi",
+      "tc_ids": [
+        "TC025",
+        "TC027",
+        "TC092"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-11.2",
+      "scenario": "Xóa lớp chưa có bài nộp giải phóng giáo trình và bài thi",
+      "tc_ids": [
+        "TC025"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-11.3",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC017",
+        "TC024",
+        "TC078",
+        "TC084",
+        "TC091"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-11.4",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "tc_ids": [
+        "TC078"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-11.5",
+      "scenario": "Xóa lớp chưa có bài nộp giải phóng giáo trình và bài thi",
+      "tc_ids": [
+        "TC025",
+        "TC078",
+        "TC092"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-12.1",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "tc_ids": [
+        "TC009",
+        "TC011",
+        "TC023"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-12.2",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC032"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-13.1",
+      "scenario": "Đổi tên / cấp độ HSK giáo trình đang được lớp dùng lan tới T02/T04/S01/S02",
+      "tc_ids": [
+        "TC009"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-13.4",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC038"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-13.5",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC028",
+        "TC029",
+        "TC093"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-13.6",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC035",
+        "TC045",
+        "TC056"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-13.7",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC028",
+        "TC048"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-13.8",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC082",
+        "TC083",
+        "TC085",
+        "TC086",
+        "TC088",
+        "TC089",
+        "TC093",
+        "TC097"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-14.1",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC032",
+        "TC033"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-14.2",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC033"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-14.3",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC032",
+        "TC033",
+        "TC034",
+        "TC088"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-14.4",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC042",
+        "TC089",
+        "TC117"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-14.5",
+      "scenario": "HV mở lớp / bài thi / bảng xếp hạng thuộc workspace khác",
+      "tc_ids": [
+        "TC007",
+        "TC014",
+        "TC043",
+        "TC044",
+        "TC046",
+        "TC063",
+        "TC079",
+        "TC115",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-14.6",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC003",
+        "TC063",
+        "TC081"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-16.1",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC035",
+        "TC038",
+        "TC068",
+        "TC106"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-16.2",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC036",
+        "TC106"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-16.3",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC039",
+        "TC062"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-16.4",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "tc_ids": [
+        "TC093"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-17.1",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC040"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-17.3",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC035",
+        "TC106"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-17.4",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC035",
+        "TC038",
+        "TC068"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-17.5",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC029",
+        "TC037",
+        "TC040",
+        "TC062"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-17.6",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC036"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-17.8",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "tc_ids": [
+        "TC093"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-18.2",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC039",
+        "TC062"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-18.3",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC036"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-19.2",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC030"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-19.3",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC031",
+        "TC049",
+        "TC069"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-19.7",
+      "scenario": "Một lượt làm mỗi bộ mỗi lớp, kể cả HV thuộc 2 lớp cùng giáo trình",
+      "tc_ids": [
+        "TC055"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-19.8",
+      "scenario": "Đánh dấu flashcard thuộc về HV, dùng chung giữa các lớp, không lộ cho GV",
+      "tc_ids": [
+        "TC045"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-19.9",
+      "scenario": "Nhân bản giáo trình không mang dữ liệu lớp / học viên",
+      "tc_ids": [
+        "TC026",
+        "TC028",
+        "TC031",
+        "TC048",
+        "TC065"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-20.3",
+      "scenario": "HV Gửi email thất bại trong lớp: ẩn với bạn cùng lớp cho tới khi gửi lại thành công",
+      "tc_ids": [
+        "TC013",
+        "TC015",
+        "TC016"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-20.7",
+      "scenario": "HV mở lớp / bài thi / bảng xếp hạng thuộc workspace khác",
+      "tc_ids": [
+        "TC007"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-21.1",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC041"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-21.2",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC034"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-21.3",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC048",
+        "TC053",
+        "TC066",
+        "TC098",
+        "TC099",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-21.4",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC054"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-21.6",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC052",
+        "TC067"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-21.7",
+      "scenario": "Đổi giáo trình của lớp trước và sau khi có bài nộp thật",
+      "tc_ids": [
+        "TC023",
+        "TC026"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-21.8",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC052"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-22.4",
+      "scenario": "Một lượt làm mỗi bộ mỗi lớp, kể cả HV thuộc 2 lớp cùng giáo trình",
+      "tc_ids": [
+        "TC056",
+        "TC058"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-22.5",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC107"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-23.1",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC041",
+        "TC066"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-23.2",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC049",
+        "TC051"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-23.3",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC050",
+        "TC051",
+        "TC053",
+        "TC099"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-23.4",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC050",
+        "TC054",
+        "TC100"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-23.6",
+      "scenario": "Lớp Đã kết thúc / mở lại (003) với S09 và S05",
+      "tc_ids": [
+        "TC117"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-23.7",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC048"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-24.1",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC057",
+        "TC058",
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-24.2",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC054",
+        "TC057"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-24.3",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC060"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-24.5",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC058"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-25.1",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC057",
+        "TC059",
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-25.2",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC059"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-25.4",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC059",
+        "TC060",
+        "TC063"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "003:AC-26.1",
+      "scenario": "Email nhắc 08:00 (003 → 001 → 005): điều kiện nhận thư, số thư, nút \"Làm bài ngay\", bounce không đổi trạng thái tài khoản",
+      "tc_ids": [
+        "TC061"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-1.6",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC028",
+        "TC029"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-7.6",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC030"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-8.1",
+      "scenario": "Xóa bước học được liên kết / lưu trữ bộ được liên kết",
+      "tc_ids": [
+        "TC069"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-8.3",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC040"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-8.4",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC040"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-10.1",
+      "scenario": "Liên kết \"Bước học liên kết\" (005, T09) hiển thị ở T07 và nút \"Luyện tập\" trên S03 theo trạng thái bộ của HV trong lớp (003·005)",
+      "tc_ids": [
+        "TC064"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-10.3",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC038",
+        "TC065",
+        "TC066",
+        "TC067",
+        "TC068",
+        "TC070"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-13.1",
+      "scenario": "GV workspace khác mở trực tiếp nội dung giáo trình / Bài / bước học / bộ bài tập của Cô Lan",
+      "tc_ids": [
+        "TC002",
+        "TC044"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-13.2",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC033",
+        "TC035",
+        "TC043",
+        "TC046",
+        "TC071"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-13.3",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC032",
+        "TC033"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-13.4",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC037"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-13.5",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC036"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-13.6",
+      "scenario": "Liên kết \"Bước học liên kết\" (005, T09) hiển thị ở T07 và nút \"Luyện tập\" trên S03 theo trạng thái bộ của HV trong lớp (003·005)",
+      "tc_ids": [
+        "TC066"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-13.7",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC036"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-14.1",
+      "scenario": "Smoke toàn chuỗi 001→002→003→004→005→006→008 từ đăng ký GV tới S09 / T04",
+      "tc_ids": [
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-14.7",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC030"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-16.5",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC042",
+        "TC045",
+        "TC046"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-16.7",
+      "scenario": "Đánh dấu flashcard thuộc về HV, dùng chung giữa các lớp, không lộ cho GV",
+      "tc_ids": [
+        "TC047"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-17.2",
+      "scenario": "Đánh dấu flashcard thuộc về HV, dùng chung giữa các lớp, không lộ cho GV",
+      "tc_ids": [
+        "TC045"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:AC-17.4",
+      "scenario": "Đánh dấu flashcard thuộc về HV, dùng chung giữa các lớp, không lộ cho GV",
+      "tc_ids": [
+        "TC045"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "004:NFR-6",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC037",
+        "TC043"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-1.3",
+      "scenario": "Liên kết \"Bước học liên kết\" (005, T09) hiển thị ở T07 và nút \"Luyện tập\" trên S03 theo trạng thái bộ của HV trong lớp (003·005)",
+      "tc_ids": [
+        "TC064"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-1.4",
+      "scenario": "Xóa bước học được liên kết / lưu trữ bộ được liên kết",
+      "tc_ids": [
+        "TC069"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-1.5",
+      "scenario": "Liên kết \"Bước học liên kết\" (005, T09) hiển thị ở T07 và nút \"Luyện tập\" trên S03 theo trạng thái bộ của HV trong lớp (003·005)",
+      "tc_ids": [
+        "TC064",
+        "TC069"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-12.8",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC028"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-14.1",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC042",
+        "TC059",
+        "TC064",
+        "TC066",
+        "TC121",
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-14.7",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC052",
+        "TC072",
+        "TC073",
+        "TC080"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-14.8",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "tc_ids": [
+        "TC076"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-14.9",
+      "scenario": "Một lượt làm mỗi bộ mỗi lớp, kể cả HV thuộc 2 lớp cùng giáo trình",
+      "tc_ids": [
+        "TC055"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-15.1",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC016"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-15.3",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "tc_ids": [
+        "TC074",
+        "TC096",
+        "TC114",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-16.1",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC016",
+        "TC024"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-16.2",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC049",
+        "TC050",
+        "TC096",
+        "TC097",
+        "TC118"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-17.1",
+      "scenario": "Một lượt làm mỗi bộ mỗi lớp, kể cả HV thuộc 2 lớp cùng giáo trình",
+      "tc_ids": [
+        "TC055",
+        "TC056"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-17.2",
+      "scenario": "Một lượt làm mỗi bộ mỗi lớp, kể cả HV thuộc 2 lớp cùng giáo trình",
+      "tc_ids": [
+        "TC056",
+        "TC074"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-17.5",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC051",
+        "TC053",
+        "TC067",
+        "TC072"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-17.7",
+      "scenario": "Một lượt làm mỗi bộ mỗi lớp, kể cả HV thuộc 2 lớp cùng giáo trình",
+      "tc_ids": [
+        "TC055"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-18.6",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC031"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-19.2",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC104"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-19.4",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC104",
+        "TC105",
+        "TC114"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-19.5",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC104"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-20.1",
+      "scenario": "Smoke toàn chuỗi 001→002→003→004→005→006→008 từ đăng ký GV tới S09 / T04",
+      "tc_ids": [
+        "TC122"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-20.3",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC094"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-20.5",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC003",
+        "TC005",
+        "TC081",
+        "TC095"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-20.7",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC094"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.1",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC034"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.2",
+      "scenario": "GV workspace khác mở trực tiếp nội dung giáo trình / Bài / bước học / bộ bài tập của Cô Lan",
+      "tc_ids": [
+        "TC002",
+        "TC005"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.3",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC034",
+        "TC038"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.4",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC038",
+        "TC068",
+        "TC106"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.5",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC038"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.6",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC039",
+        "TC062"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.7",
+      "scenario": "Ẩn / hiện phần Bài học, Bài tập theo lớp ở T04 (003) tác động S03 / S04 (004) và S05 / S06 (005), lớp khác không bị ảnh hưởng",
+      "tc_ids": [
+        "TC038",
+        "TC039",
+        "TC062"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.8",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu → Đang học → Đã kết thúc, 003) mở / khóa bước học (004) và bộ bài tập (005) cho HV",
+      "tc_ids": [
+        "TC042"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-21.9",
+      "scenario": "HV mở lớp / bài thi / bảng xếp hạng thuộc workspace khác",
+      "tc_ids": [
+        "TC007",
+        "TC014",
+        "TC043",
+        "TC044",
+        "TC063",
+        "TC079",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-22.3",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC041",
+        "TC070"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-22.4",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC041"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-22.6",
+      "scenario": "Lưu trữ / khôi phục bước học và bộ bài tập (002) ở mọi lớp, giữ đánh dấu thẻ và hạn nộp",
+      "tc_ids": [
+        "TC041",
+        "TC070"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.1",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC049",
+        "TC050",
+        "TC054",
+        "TC100",
+        "TC113"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.2",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC050",
+        "TC054",
+        "TC100"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.3",
+      "scenario": "Smoke toàn chuỗi 001→002→003→004→005→006→008 từ đăng ký GV tới S09 / T04",
+      "tc_ids": [
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.5",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC053"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.6",
+      "scenario": "Biên thời gian của hạn nộp 23:59 giờ VN: đúng hạn / Nộp muộn / Quá hạn hiển thị nhất quán ở S05, S06, S11 và T04",
+      "tc_ids": [
+        "TC051",
+        "TC099"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.7",
+      "scenario": "Vòng đời xuất bản Bài / bước học / bộ bài tập (002·004·005) quyết định nội dung HV thấy ở S02, S11, S03 và khớp với T21",
+      "tc_ids": [
+        "TC028",
+        "TC033",
+        "TC065",
+        "TC066"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.8",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC048",
+        "TC060",
+        "TC098"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.9",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC052"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.10",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC048",
+        "TC052",
+        "TC098"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:AC-23.11",
+      "scenario": "Đặt / xóa / đổi hạn nộp ở T04 (003) mở hoặc đóng bộ bài tập trên S11/S05 (005), giữ lượt làm dở",
+      "tc_ids": [
+        "TC052",
+        "TC060",
+        "TC067"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "005:NFR-9",
+      "scenario": "Truy cập nội dung lớp khi không phải thành viên hoặc khác workspace",
+      "tc_ids": [
+        "TC043"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-1.4",
+      "scenario": "GV mới đăng ký: workspace mới trống ở 001/002/003/006, Kho tự học nạp sẵn bộ mẫu",
+      "tc_ids": [
+        "TC001"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-3.1",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC003"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-3.4",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC017",
+        "TC082",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-3.7",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "tc_ids": [
+        "TC088"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-5.3",
+      "scenario": "Một bài thi nhiều lớp, lớp được thêm vào bài thi sau khi HV nộp",
+      "tc_ids": [
+        "TC119"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-5.4",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC109"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-5.5",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC109"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-6.3",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC108"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-7.1",
+      "scenario": "HV mở lớp / bài thi / bảng xếp hạng thuộc workspace khác",
+      "tc_ids": [
+        "TC007",
+        "TC088",
+        "TC092",
+        "TC119"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-7.2",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC083"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-7.3",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC082",
+        "TC089"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-7.5",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC082"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-7.6",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC082"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-7.7",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "tc_ids": [
+        "TC088",
+        "TC092"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-8.1",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC082"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-8.2",
+      "scenario": "Kết thúc lượt thi theo thời lượng / giờ đóng / khóa tài khoản (006 ↔ 001 ↔ 003)",
+      "tc_ids": [
+        "TC085"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-8.3",
+      "scenario": "Kết thúc lượt thi theo thời lượng / giờ đóng / khóa tài khoản (006 ↔ 001 ↔ 003)",
+      "tc_ids": [
+        "TC085",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-8.4",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC083",
+        "TC089"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-11.1",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC103"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-11.2",
+      "scenario": "Bài nộp thật (005 / 006) chặn xóa HV và xóa lớp; khóa tài khoản thay thế",
+      "tc_ids": [
+        "TC017",
+        "TC075",
+        "TC091",
+        "TC103"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-12.1",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "tc_ids": [
+        "TC075",
+        "TC077",
+        "TC078",
+        "TC084",
+        "TC085",
+        "TC087",
+        "TC102"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-12.2",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "tc_ids": [
+        "TC077"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-12.3",
+      "scenario": "Kết thúc lượt thi theo thời lượng / giờ đóng / khóa tài khoản (006 ↔ 001 ↔ 003)",
+      "tc_ids": [
+        "TC084",
+        "TC085"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-13.1",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC103"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-13.2",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC118"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-13.3",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "tc_ids": [
+        "TC076",
+        "TC086",
+        "TC090",
+        "TC101",
+        "TC111",
+        "TC112",
+        "TC113",
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-13.4",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC083",
+        "TC119"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-13.5",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC108"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-13.6",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC101"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-14.1",
+      "scenario": "Kết thúc lượt thi theo thời lượng / giờ đóng / khóa tài khoản (006 ↔ 001 ↔ 003)",
+      "tc_ids": [
+        "TC084",
+        "TC096",
+        "TC102"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-14.2",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC086",
+        "TC102"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-14.3",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC086"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-14.4",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC086",
+        "TC090",
+        "TC101"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-14.5",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "tc_ids": [
+        "TC090"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-15.1",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC094"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-15.2",
+      "scenario": "Xóa HV (001) và xóa lớp (003) bị chặn bởi bài nộp thật của 005 / 006, kể cả lượt thi quá hạn chưa settle",
+      "tc_ids": [
+        "TC075",
+        "TC077",
+        "TC083",
+        "TC084",
+        "TC087",
+        "TC090",
+        "TC122"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-15.5",
+      "scenario": "Bài thi giao nhiều lớp: lên lịch, lối vào S02, một lượt cho HV ở 2 lớp, kết quả sau giờ đóng, xem bài nộp T16 → T14",
+      "tc_ids": [
+        "TC094"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-16.1",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC003",
+        "TC095",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-16.2",
+      "scenario": "HV mở lớp / bài thi / bảng xếp hạng thuộc workspace khác",
+      "tc_ids": [
+        "TC007",
+        "TC088",
+        "TC095",
+        "TC108",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "006:AC-16.5",
+      "scenario": "Trạng thái lớp (Sắp bắt đầu, Đã kết thúc, vào lớp sau giờ đóng, ẩn section) quyết định HV thấy / vào thi",
+      "tc_ids": [
+        "TC093"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.1",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC097",
+        "TC121"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.2",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC103",
+        "TC118"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.5",
+      "scenario": "Làm tròn: điểm mục 0,5 lên, TB và Điểm xếp hạng x,x5 lên, tính từ TB đã làm tròn",
+      "tc_ids": [
+        "TC118"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.6",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.7",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC097"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.8",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "tc_ids": [
+        "TC098",
+        "TC099",
+        "TC112",
+        "TC113"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.9",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC101",
+        "TC103",
+        "TC112"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.10",
+      "scenario": "Làm tròn: điểm mục 0,5 lên, TB và Điểm xếp hạng x,x5 lên, tính từ TB đã làm tròn",
+      "tc_ids": [
+        "TC118"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.11",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "tc_ids": [
+        "TC098"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-1.12",
+      "scenario": "Một bài thi nhiều lớp, lớp được thêm vào bài thi sau khi HV nộp",
+      "tc_ids": [
+        "TC119"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-2.1",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC098"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-2.5",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "tc_ids": [
+        "TC099",
+        "TC112",
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-2.6",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "tc_ids": [
+        "TC100",
+        "TC113"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-2.7",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC102",
+        "TC103",
+        "TC119"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-2.8",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC101",
+        "TC112",
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-3.1",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC104"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-3.2",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC105"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-3.3",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC104",
+        "TC114"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-4.1",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC106"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-4.2",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC106",
+        "TC107"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-4.4",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC106"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-4.5",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC106"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-4.6",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC107"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-4.9",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC108",
+        "TC109"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-5.1",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "tc_ids": [
+        "TC110",
+        "TC120"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-5.2",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC109",
+        "TC120"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-5.3",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "tc_ids": [
+        "TC111"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-5.4",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "tc_ids": [
+        "TC110"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-5.5",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC105",
+        "TC117"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-5.6",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "tc_ids": [
+        "TC113",
+        "TC120"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-5.7",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "tc_ids": [
+        "TC112"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-6.1",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC114"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-6.2",
+      "scenario": "Phá hòa theo thời điểm đạt điểm rồi theo tên",
+      "tc_ids": [
+        "TC114"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-6.3",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC104",
+        "TC124"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-6.5",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "tc_ids": [
+        "TC099",
+        "TC100",
+        "TC104"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-6.6",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "tc_ids": [
+        "TC099",
+        "TC101",
+        "TC114"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-7.2",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "tc_ids": [
+        "TC110",
+        "TC111",
+        "TC121",
+        "TC122"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-7.4",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC114"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-7.5",
+      "scenario": "Quyền riêng tư và cô lập workspace trên S09 / T04 tab Xếp hạng",
+      "tc_ids": [
+        "TC116"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-8.1",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC105",
+        "TC117"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-8.6",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC105",
+        "TC117"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-9.1",
+      "scenario": "Thành viên & trạng thái tài khoản (001/003) quyết định ai có trên bảng và ai nhận 0",
+      "tc_ids": [
+        "TC110",
+        "TC115"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-9.2",
+      "scenario": "HV mở lớp / bài thi / bảng xếp hạng thuộc workspace khác",
+      "tc_ids": [
+        "TC007",
+        "TC115",
+        "TC116",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-9.3",
+      "scenario": "Quyền riêng tư và cô lập workspace trên S09 / T04 tab Xếp hạng",
+      "tc_ids": [
+        "TC115"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-9.4",
+      "scenario": "GV workspace khác mở trực tiếp lớp / xếp hạng / bài nộp / bài thi của Cô Lan và các danh sách chọn",
+      "tc_ids": [
+        "TC003",
+        "TC116",
+        "TC123"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-9.5",
+      "scenario": "Điều hướng theo vai trò: HV mở màn GV, GV mở màn HV, chưa đăng nhập mở màn xếp hạng",
+      "tc_ids": [
+        "TC006",
+        "TC116"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-10.1",
+      "scenario": "HV Gửi email thất bại trong lớp: ẩn với bạn cùng lớp cho tới khi gửi lại thành công",
+      "tc_ids": [
+        "TC013",
+        "TC016",
+        "TC096",
+        "TC110",
+        "TC111",
+        "TC122"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-10.2",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC106",
+        "TC107",
+        "TC108",
+        "TC122"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.1",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC098",
+        "TC100",
+        "TC117",
+        "TC118"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.2",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC098"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.3",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC106",
+        "TC107"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.4",
+      "scenario": "Chấm lại 005 (\"Chấm lại và lưu\") → điểm giảm/tăng, thứ hạng đổi, kể cả lớp Đã kết thúc",
+      "tc_ids": [
+        "TC104"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.6",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC102"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.8",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC101",
+        "TC102",
+        "TC113"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.9",
+      "scenario": "Lớp không có bài thi → Điểm xếp hạng tối đa 30,0",
+      "tc_ids": [
+        "TC097"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.10",
+      "scenario": "Ẩn section (003), lưu trữ bộ (002), lưu trữ / gỡ lớp khỏi bài thi (006) → điểm đã nộp được giữ, 0 bị bỏ",
+      "tc_ids": [
+        "TC108",
+        "TC109"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-11.12",
+      "scenario": "Vòng đời bài thi (006) → TB bài thi: chưa đóng, nộp tự động khi hết thời lượng, nộp 0 câu, đóng không làm (\"Không làm bài\")",
+      "tc_ids": [
+        "TC101"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-13.1",
+      "scenario": "Lớp không có bài thi → Điểm xếp hạng tối đa 30,0",
+      "tc_ids": [
+        "TC097"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-13.2",
+      "scenario": "Vòng đời Hạn nộp (003) quyết định bộ nào được tính: không hạn → đặt hạn → quá hạn (biên 23:59:59/00:00:00) → nộp muộn",
+      "tc_ids": [
+        "TC099"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:AC-13.5",
+      "scenario": "Nộp bài tập thật trên S05 và bài thi thật trên S08 → Điểm xếp hạng 30/70, xếp hạng và huy hiệu khớp giữa S09 và T04",
+      "tc_ids": [
+        "TC096",
+        "TC097",
+        "TC118"
+      ],
+      "coverage": "covered"
+    },
+    {
+      "req_id": "008:NFR-7",
+      "scenario": "Quyền riêng tư và cô lập workspace trên S09 / T04 tab Xếp hạng",
+      "tc_ids": [
+        "TC115"
+      ],
+      "coverage": "covered"
+    }
+  ]
+}

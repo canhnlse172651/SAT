@@ -1,0 +1,90 @@
+{
+ "profile": "mid",
+ "stamp": "2026-12-05-0008",
+ "options": {
+  "screens": [
+   "S26",
+   "S27",
+   "S23",
+   "S24",
+   "S25",
+   "S31",
+   "S32"
+  ],
+  "suite": [
+   "leak"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "heapGrowthMB": 5.4
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "heapGrowthMB",
+   "value": 5.4,
+   "bound": {
+    "max": 2
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {
+  "leak": {
+   "rows": [
+    {
+     "step": "first",
+     "usedMB": 14.5,
+     "nodes": 394,
+     "listeners": 386,
+     "docs": 1,
+     "gl": {
+      "created": 2,
+      "live": 1,
+      "lost": 1
+     }
+    },
+    {
+     "step": "cycle 1",
+     "usedMB": 18.3,
+     "nodes": 425,
+     "listeners": 398,
+     "docs": 2,
+     "gl": {
+      "created": 8,
+      "live": 1,
+      "lost": 7
+     }
+    },
+    {
+     "step": "cycle 2",
+     "usedMB": 19.4,
+     "nodes": 437,
+     "listeners": 404,
+     "docs": 2,
+     "gl": {
+      "created": 14,
+      "live": 1,
+      "lost": 13
+     }
+    },
+    {
+     "step": "cycle 3",
+     "usedMB": 19.9,
+     "nodes": 449,
+     "listeners": 410,
+     "docs": 2,
+     "gl": {
+      "created": 20,
+      "live": 1,
+      "lost": 19
+     }
+    }
+   ],
+   "errors": []
+  }
+ },
+ "raw": {}
+}

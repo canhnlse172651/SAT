@@ -170,6 +170,22 @@
   --city-roof-5: #6b7180;
   --city-wall-6: #d3e4e2;
   --city-wall-7: #ecc9d6;
+  /* V26-107: the mountains in the map's north-west corner and beyond the belt round it — green near slopes, sage middle
+     ridges, pale hazy far mountains (the farther the paler), rocky cliffs, snow on the highest peaks */
+  --city-hill-1: #5d9a55;
+  --city-hill-2: #7fa391;
+  --city-hill-3: #9ab8bd;
+  --city-rock: #6d6863;
+  --city-snow: #eef3f6;
+  /* V26-111: the village's earth (brown, a darker edge) and the farm lake's turquoise water — deep in the middle, lighter
+     towards the shore (V26-114: no white foam) */
+  --city-earth: #a87a4c;
+  --city-earth-2: #8a6239;
+  --city-lake-deep: #13839c;
+  --city-lake: #22b3bd;
+  --city-lake-shallow: #6fdcd2;
+  /* 017 S23 runner: light asphalt grey of the road */
+  --runner-road: #c8cbcf;
   /* 018 S25 (V26-36, V26-41): the colours of the reference quiz set for the studio and the question panel — navy
      night, lit blue back wall, cyan edges */
   --studio-night: #061238;
@@ -246,8 +262,9 @@
   /* typography */
   --font-ui: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Newsreader', 'Be Vietnam Pro', Georgia, serif;
-  --font-han-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
-  --font-han: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  /* V26-99 P1-7: 'SAT Han *' = the self-hosted Noto faces cut to the built-in Hanzi; other Hanzi use the Google Noto face */
+  --font-han-serif: 'SAT Han Serif', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  --font-han: 'SAT Han Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   /* pinyin: Be Vietnam Pro first, then faces that carry the third-tone vowels (ǎ ǐ ǒ ǔ ǚ) */
   --font-pinyin:
     'Be Vietnam Pro', 'Noto Sans', 'Noto Sans SC', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;

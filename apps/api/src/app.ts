@@ -10,20 +10,32 @@ import { ApiExceptionFilter } from './errors.js';
 export interface HttpOptions {
   /** Built SPA to serve from `/` (production single-container deploy). */
   webDistDir?: string | undefined;
+  /**
+   * The app is reached over https (APP_ORIGIN): send HSTS and CSP `upgrade-insecure-requests`. A plain-http origin
+   * (local QA server) must not, or WebKit rewrites every asset request to https and the app never loads. Default true.
+   */
+  secureTransport?: boolean | undefined;
 }
 
 const LARGE_BODY_PATHS = ['/api/lessons', '/api/dev/curriculum'];
 
 /** The HTTP pipeline, shared by `main.ts` and the tests. Call before `app.init()` / `app.listen()`. */
-export function configureApp(app: NestExpressApplication, { webDistDir }: HttpOptions = {}): void {
+export function configureApp(
+  app: NestExpressApplication,
+  { webDistDir, secureTransport = true }: HttpOptions = {},
+): void {
   app.useLogger(app.get(Logger));
   app.disable('x-powered-by');
   // 004 AC-18.1: lesson videos may be YouTube embeds (privacy-enhanced domain only).
   app.use(
     helmet({
       contentSecurityPolicy: {
-        directives: { 'frame-src': ["'self'", 'https://www.youtube-nocookie.com'] },
+        directives: {
+          'frame-src': ["'self'", 'https://www.youtube-nocookie.com'],
+          ...(secureTransport ? {} : { 'upgrade-insecure-requests': null }),
+        },
       },
+      strictTransportSecurity: secureTransport,
     }),
   );
   // 005 NFR-11: lesson content (an exercise set of 100 reading questions, AI approval) can be megabytes; the parser
@@ -47,6 +59,8 @@ const PACKED_TYPES: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
 };
 const IMMUTABLE = 'public, max-age=31536000, immutable';
+/** 025 installable app files at the dist root (not fingerprinted). */
+const UNCACHED_FILES = /[\\/](sw\.js|manifest\.webmanifest|offline\.(html|css|js))$/;
 
 /**
  * Fingerprinted scripts and styles gzip-compressed once, then kept in memory: the app's first load on a phone network
@@ -90,6 +104,12 @@ function serveSpa(app: NestExpressApplication, root: string): void {
         // Vite fingerprints everything under assets/, so it can be cached forever.
         if (path.includes(`${sep}assets${sep}`)) {
           res.setHeader('Cache-Control', IMMUTABLE);
+        } else if (UNCACHED_FILES.test(path)) {
+          // 025: the service worker, the manifest and the offline page are revalidated on every launch (REQ-7).
+          res.setHeader('Cache-Control', 'no-cache');
+          if (path.endsWith('.webmanifest')) {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+          }
         }
       },
     }),

@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import {
-  DAY, LESSONS, advanceClock, ddmmyyyy, deadlines, evidence, exam, examRow, expectSummary, gvPage, hvPage, lessonGroup, myScore,
-  newClass, openS09, people, r1, refresh, setRow, submitScore, useClockReset, vnDay, closeOpened } from './helpers';
+  DAY, LESSONS, advanceClock, closeOpened, ddmmyyyy, deadlines, evidence, exam, expectMine, gvPage, hvPage, lessonOptions, lessonPicker,
+  myExamRow, myScore, mySetRow, newClass, openS09, people, r1, refresh, submitScore, useClockReset, vnDay,
+} from './helpers';
 
 test.afterEach(closeOpened);
 
@@ -19,23 +20,26 @@ test('[008:AC-1.8] [008:AC-2.5] [008:AC-1.9] [008:AC-11.1] TC-006 an unsubmitted
 
   const { page: hv } = await hvPage(browser, An);
   await submitScore(hv, A.id, r.sets.S1a, 18, 20);
-  // 1. Before the Hạn nộp.
+  // 1. Before the Hạn nộp: "Điểm của tôi" (Bài 2 is chosen first: it has a set "Chưa làm" — AC-11.14).
   await openS09(hv);
   await myScore(hv);
-  const doc = setRow(hv, LESSONS[1], 'Đọc hiểu');
+  await expect(lessonPicker(hv)).toHaveValue(r.lessons[1]!);
+  const doc = mySetRow(hv, 'Đọc hiểu');
   await expect(doc).toContainText('Chưa làm');
   await expect(doc).toContainText(`Hạn nộp ${ddmmyyyy(today)}`);
   await expect(doc.locator('.rk-row__pts')).toHaveText('—');
-  await expectSummary(hv, { avgEx: '90,0', nEx: 1 });
+  await expectMine(hv, { avgEx: '90,0', nEx: 1 });
   await evidence(hv, 'TC-006', 1);
   // 2. +24 h, "Làm mới".
   await advanceClock(gv, DAY);
   await refresh(hv);
   await expect(doc).toContainText('Quá hạn');
   await expect(doc.locator('.rk-row__pts')).toHaveText('0/100');
-  await expectSummary(hv, { avgEx: '45,0', nEx: 2, score: '13,5', avgExam: '0,0', nExam: 0 });
-  await expect(lessonGroup(hv, LESSONS[2])).toHaveCount(0);
-  await expect(lessonGroup(hv, LESSONS[3])).toHaveCount(0);
-  await expect(examRow(hv, Y.name)).toContainText('Chưa thi');
+  await expectMine(hv, { avgEx: '45,0', nEx: 2, score: '13,5', avgExam: '0,0', nExam: 0 });
+  // S3a, S4a (no Hạn nộp) are not listed: their Bài are not in the dropdown, and no row of theirs anywhere.
+  expect(await lessonOptions(hv)).toEqual([LESSONS[0], LESSONS[1]]);
+  await expect(hv.getByText(LESSONS[2])).toHaveCount(0);
+  await expect(hv.getByText(LESSONS[3])).toHaveCount(0);
+  await expect(myExamRow(hv, Y.name)).toContainText('Chưa thi');
   await evidence(hv, 'TC-006', 2);
 });

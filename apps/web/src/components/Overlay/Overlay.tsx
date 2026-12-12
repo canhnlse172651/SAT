@@ -30,6 +30,11 @@ export interface OverlayProps {
    * covers only that element (which must be positioned) and the page keeps its scroll.
    */
   container?: HTMLElement | null;
+  /**
+   * `false`: a non-modal layer — no `aria-modal`, Tab may leave it for the page (e.g. a map button that must stay usable
+   * beside it, 023 AC-7.3); Esc, the scrim and focus on open / close behave as for a modal one (default true).
+   */
+  modal?: boolean;
 }
 
 type PanelProps = Omit<InternalProps, 'open'>;
@@ -55,6 +60,7 @@ function OverlayPanel({
   closeButton = true,
   className,
   container,
+  modal = true,
 }: PanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const contained = !!container;
@@ -82,7 +88,7 @@ function OverlayPanel({
       onClose();
       return;
     }
-    if (e.key !== 'Tab') return;
+    if (e.key !== 'Tab' || !modal) return;
     e.stopPropagation();
     const items = Array.from(panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
     const first = items[0];
@@ -107,7 +113,7 @@ function OverlayPanel({
       <div
         ref={panelRef}
         role={role}
-        aria-modal="true"
+        aria-modal={modal ? 'true' : undefined}
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}

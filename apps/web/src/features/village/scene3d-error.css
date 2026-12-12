@@ -1,0 +1,58 @@
+/* V26-96: the "3D cannot run" screen of the Giải trí screens — a skeleton of the scene behind a centred error card. */
+.scene3d-error {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 320px;
+  padding: var(--sp-4);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.scene3d-error__skeleton {
+  position: absolute;
+  inset: var(--sp-4);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--sp-4);
+}
+
+.scene3d-error__stage {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-lg);
+}
+
+.scene3d-error__card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  max-width: 420px;
+  width: 100%;
+  padding: var(--sp-6) var(--sp-5);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop);
+  text-align: center;
+}
+
+.scene3d-error__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.scene3d-error__title:focus {
+  outline: none;
+}
+
+.scene3d-error__body {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+}

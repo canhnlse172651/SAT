@@ -143,7 +143,9 @@ function useStickyList(count: number, open: boolean) {
   const [fresh, setFresh] = useState(false);
   useLayoutEffect(() => {
     const el = list.current;
-    if (!el) return;
+    // V26-99: an empty list has nothing to scroll — reading its height at S26's mount forced the page's first full
+    // layout into that task (~250 ms on mid)
+    if (!el || !count) return;
     if (atEnd.current) el.scrollTop = el.scrollHeight;
     else setFresh(true);
   }, [count]);

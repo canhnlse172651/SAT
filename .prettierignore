@@ -17,3 +17,7 @@ scripts/design/verify-prototype.cjs
 
 # Written by `claude mcp add` (harness file, not reformatted)
 .mcp.json
+
+# untracked local runs (not part of the project tree)
+combine-module-test
+last-test-results

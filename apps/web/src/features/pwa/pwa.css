@@ -1,0 +1,165 @@
+/* 025 installable app: full-window states (no network, new version), install button, iPhone / iPad guide, back button. */
+.pwa-state {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-4);
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+}
+
+.pwa-state__logo {
+  width: 64px;
+  height: 64px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  background: var(--brand);
+  color: var(--on-dark);
+  font-family: var(--font-han-serif);
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: var(--sp-2);
+}
+
+.pwa-state__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.pwa-state__text,
+.pwa-state__still {
+  margin: 0;
+  max-width: 32rem;
+  color: var(--text-2);
+}
+
+.pwa-state__still {
+  color: var(--st-over);
+  font-weight: 600;
+}
+
+.pwa-state .btn {
+  min-height: 44px;
+  margin-top: var(--sp-2);
+}
+
+/* "Cài ứng dụng" (REQ-2): GV sidebar foot, HV header icon left of the cart. */
+.pwa-install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pwa-install:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Pushed to the bottom like .side-foot, which then follows it directly (right above the GV name). */
+.pwa-install--side {
+  width: 100%;
+  margin: auto 0 var(--sp-2);
+  padding: 0 var(--sp-3);
+  justify-content: flex-start;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--r-md);
+  background: var(--brand-wash);
+  color: var(--brand-strong);
+  font-weight: 600;
+}
+
+.pwa-install--side:hover {
+  background: var(--brand-soft);
+}
+
+.pwa-install--side + .side-foot {
+  margin-top: 0;
+}
+
+/* Takes the cart's place at the right end of the header; the cart follows it. */
+.pwa-install--head {
+  flex: none;
+  margin-left: auto;
+  border-radius: var(--r-md);
+}
+
+.pwa-install--head:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 1024px) {
+  .pwa-install--head:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* iPhone / iPad guide (REQ-4). */
+.pwa-guide__steps {
+  margin: 0 0 var(--sp-3);
+  padding-left: var(--sp-5);
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.pwa-guide__steps li {
+  padding-left: var(--sp-1);
+}
+
+.pwa-guide__glyph {
+  display: block;
+  margin-top: var(--sp-2);
+  color: var(--primary);
+}
+
+.pwa-guide__note {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-2);
+}
+
+/* Header "Quay lại" while running as the installed app (AC-8.4). */
+.pwa-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pwa-back:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pwa-back:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.gv-top .pwa-back:hover {
+  background: var(--surface-2);
+}
+
+@media (min-width: 1024px) {
+  .hv-head .pwa-back:hover {
+    background: var(--surface-2);
+  }
+}

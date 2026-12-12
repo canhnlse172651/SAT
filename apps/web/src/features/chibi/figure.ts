@@ -6,7 +6,10 @@
  */
 import { type ChibiColor, type ChibiSkin, type DrawableFigure, ITEM_COLORS } from '@sat/shared';
 import {
+  Box3,
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
   CapsuleGeometry,
   CircleGeometry,
@@ -15,10 +18,11 @@ import {
   CylinderGeometry,
   DataTexture,
   DoubleSide,
-  type BufferGeometry,
   Group,
   LatheGeometry,
   type Material,
+  Matrix3,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -137,10 +141,21 @@ function mesh(geometry: BufferGeometry, material: Material, shadow = true): Mesh
 /**
  * What the figure does: `champion` holds a gold cup up and jumps (rank 1), `clap` claps with a medal (ranks 2, 3),
  * `idle` stands and sways (the crowd around the podium), `showcase` waves gently (S10 preview), `cheer` jumps with both
- * arms up, waving, happy face, no cup (next to the S08 countdown, 006 V26-27).
+ * arms up, waving, happy face, no cup (next to the S08 countdown, 006 V26-27). 024 (temple, AC-5.3): `stand` stands still
+ * with the arms down (no wave), `pray` stands with joined palms, `kneel` kneels on a cushion with joined palms.
  */
 export type ChibiPose =
-  'champion' | 'clap' | 'idle' | 'showcase' | 'cheer' | 'run' | 'sit' | 'host';
+  | 'champion'
+  | 'clap'
+  | 'idle'
+  | 'showcase'
+  | 'cheer'
+  | 'run'
+  | 'sit'
+  | 'host'
+  | 'stand'
+  | 'pray'
+  | 'kneel';
 
 /** Expression of a figure built with `moods` (018 S25: happy after a right answer, sad after a wrong one). */
 export type ChibiMood = 'neutral' | 'happy' | 'sad';
@@ -162,6 +177,13 @@ export interface BuildOptions {
   lowDetail?: boolean;
   /** Build the neutral, happy and sad faces so `setMood` can switch them (the `sit` pose also reacts). */
   moods?: boolean;
+  /**
+   * V26-99 P2-3: the parts that never move against each other are merged per material — one mesh per material class for
+   * the body, the head, each face, each leg, each arm (vertex colours on shared toon / unlit materials): ~116 meshes
+   * become ~20 draw calls, the look unchanged. The animated joints stay separate, so `tick` poses the figure as before.
+   * The shared materials are left alone by `disposeTree` (`disposeSharedMaterials(ramp)` frees them).
+   */
+  merge?: boolean;
 }
 
 /** One chibi figure of `f` in `pose`. */
@@ -1105,6 +1127,27 @@ export function buildFigure(
         a.swing.rotation.z = (0.12 + 0.25 * lift) * a.s;
         a.yaw.rotation.y = 0.2 * lift * Math.sin(tt * 5);
       }
+    } else if (pose === 'kneel' || pose === 'pray') {
+      // 024: joined palms in front of the chest; kneeling lowers the body and folds the legs back onto the cushion
+      const kneel = pose === 'kneel';
+      body.position.y = (kneel ? -0.2 : 0) + 0.006 * Math.sin(tt * 1.4);
+      for (const h of hips) {
+        h.rotation.x = kneel ? 1.5 : 0;
+        h.rotation.z = 0;
+      }
+      head.rotation.set(0.08, 0, 0);
+      for (const a of arms) {
+        a.swing.rotation.set(-1.25, 0, 0.05 * a.s);
+        a.yaw.rotation.y = -a.s * 0.62;
+      }
+    } else if (pose === 'stand') {
+      // 024: standing still, arms down — no wave or other idle gesture in the main hall
+      body.position.y = 0.008 * Math.sin(tt * 1.6);
+      head.rotation.set(0, 0, 0.025 * Math.sin(tt * 1.1));
+      for (const a of arms) {
+        a.swing.rotation.set(0, 0, 0.2 * a.s);
+        a.yaw.rotation.y = 0;
+      }
     } else if (pose === 'clap') {
       const beat = Math.pow(0.5 + 0.5 * Math.sin(tt * clapRate), 0.7);
       for (const a of arms) {
@@ -1140,21 +1183,397 @@ export function buildFigure(
     showFace();
   };
   tick(0);
+  if (o.merge) {
+    // every group `tick` moves or shows / hides keeps its own merged meshes (V26-99 P2-3)
+    const joints = new Set<Object3D>([root, body, head, ...hips, ...wings, ...faces.values()]);
+    for (const a of arms) joints.add(a.yaw).add(a.swing);
+    if (cup) joints.add(cup);
+    if (held) joints.add(held);
+    root.userData['chibiTone'] = toneOf(root);
+    mergeStatic(joints, ramp);
+  }
   return { root, tick, setMood };
 }
 
-/** Disposes every geometry, material and texture under `root` (not `keep`). */
+/**
+ * Disposes every geometry, material and texture under `root` (not `keep`). Materials shared by all figures and the parts
+ * of a figure cache's templates (V26-99 P2-3) are left to their owner.
+ */
 export function disposeTree(root: Object3D, keep: ReadonlySet<Texture> = new Set()): void {
   const textures = new Set<Texture>();
   root.traverse((o) => {
     if (!(o instanceof Mesh)) return;
-    o.geometry.dispose();
+    if (!isKept(o.geometry)) o.geometry.dispose();
     const mats: Material[] = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
+      if (isKept(m)) continue;
       if ('map' in m && m.map) textures.add(m.map as Texture);
       if ('gradientMap' in m && m.gradientMap) textures.add(m.gradientMap as Texture);
       m.dispose();
     }
   });
   for (const t of textures) if (!keep.has(t)) t.dispose();
+}
+
+/* ---------- V26-99 P2-3: merged figures, shared materials, a figure cache ---------- */
+
+/** A material shared by every figure of a ramp: `disposeTree` leaves it to `disposeSharedMaterials`. */
+const SHARED = 'chibiShared';
+/** A geometry / material owned by a figure cache's template: `disposeTree` leaves it to the cache. */
+const CACHED = 'chibiCached';
+/** A geometry made by merging parts (a figure built with `merge`). */
+const MERGED = 'chibiMerged';
+type Owned = { userData: Record<string, unknown> };
+const isShared = (o: Owned) => o.userData[SHARED] === true;
+const isKept = (o: Owned) => isShared(o) || o.userData[CACHED] === true;
+/** Shared materials per toon ramp: the vertex-coloured toon / unlit ones and identical metals, blush… (palette cache). */
+const sharedMaterials = new WeakMap<Texture, Map<string, Material>>();
+function sharedMaterial(ramp: Texture, key: string, make: () => Material): Material {
+  let byKey = sharedMaterials.get(ramp);
+  if (!byKey) {
+    byKey = new Map();
+    sharedMaterials.set(ramp, byKey);
+  }
+  let m = byKey.get(key);
+  if (!m) {
+    m = make();
+    m.userData[SHARED] = true;
+    byKey.set(key, m);
+  }
+  return m;
+}
+/** Frees the shared materials of `ramp` (the scene that owns the ramp is going). */
+export function disposeSharedMaterials(ramp: Texture): void {
+  const byKey = sharedMaterials.get(ramp);
+  if (!byKey) return;
+  for (const m of byKey.values()) m.dispose();
+  sharedMaterials.delete(ramp);
+}
+
+/**
+ * The figure's main colour (the biggest part around the waist) and its top colour (hair or hat), as hex — for a far
+ * token in the figure's colours (020 NFR-3). Read before the parts are merged (`root.userData.chibiTone`).
+ */
+function toneOf(root: Object3D): { body: number; head: number } {
+  const box = new Box3();
+  const size = new Vector3();
+  const mid = new Vector3();
+  let body = -1;
+  let head = -1;
+  let bodyVol = 0;
+  let top = -Infinity;
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    const color = (o.material as { color?: Color }).color;
+    if (!color) return;
+    box.setFromObject(o);
+    box.getSize(size);
+    box.getCenter(mid);
+    const vol = size.x * size.y * size.z;
+    if (mid.y > 0.45 && mid.y < 1.3 && vol > bodyVol) {
+      bodyVol = vol;
+      body = color.getHex();
+    }
+    if (box.max.y > top) {
+      top = box.max.y;
+      head = color.getHex();
+    }
+  });
+  return { body, head };
+}
+
+/** How a part's material is shared: vertex-coloured toon / unlit, an identical material, or its own. */
+function classOf(m: Material, ramp: Texture): { key: string; shared: Material; vc: Color | null } {
+  const plain = !m.transparent && m.opacity === 1 && !('map' in m && m.map);
+  if (m instanceof MeshToonMaterial && plain && m.gradientMap === ramp) {
+    const key = `toon:${m.side}`;
+    const side = m.side;
+    return {
+      key,
+      vc: m.color,
+      shared: sharedMaterial(
+        ramp,
+        key,
+        () => new MeshToonMaterial({ gradientMap: ramp, vertexColors: true, side }),
+      ),
+    };
+  }
+  if (m instanceof MeshBasicMaterial && plain) {
+    const key = `basic:${m.side}`;
+    const side = m.side;
+    return {
+      key,
+      vc: m.color,
+      shared: sharedMaterial(ramp, key, () => new MeshBasicMaterial({ vertexColors: true, side })),
+    };
+  }
+  if ('map' in m && m.map) return { key: m.uuid, shared: m, vc: null };
+  // the same look (a metal, the blush…): one material for every figure
+  const c = (m as { color?: Color }).color?.getHex() ?? -1;
+  const e = (m as { emissive?: Color }).emissive?.getHex() ?? -1;
+  const extra =
+    m instanceof MeshStandardMaterial
+      ? `${m.metalness}/${m.roughness}`
+      : m instanceof MeshToonMaterial
+        ? String(m.gradientMap === ramp)
+        : '';
+  const key = `${m.type}:${c}:${e}:${extra}:${m.side}:${m.transparent}:${m.opacity}`;
+  return { key, vc: null, shared: sharedMaterial(ramp, key, () => m.clone()) };
+}
+
+const tmpNormal = new Matrix3();
+const tmpV = new Vector3();
+
+/**
+ * Merges, under each joint, the meshes that hang (directly or through plain groups) from it — one mesh per material
+ * class, placed in the joint's frame. Hidden parts, meshes with children and the joints themselves are left as they are.
+ */
+function mergeStatic(joints: ReadonlySet<Object3D>, ramp: Texture): void {
+  for (const joint of joints) {
+    const found: { mesh: Mesh; m: Matrix4 }[] = [];
+    const walk = (node: Object3D, m: Matrix4) => {
+      for (const c of [...node.children]) {
+        if (joints.has(c) || !c.visible) continue;
+        c.updateMatrix();
+        const cm = new Matrix4().multiplyMatrices(m, c.matrix);
+        if (c instanceof Mesh) {
+          if (!c.children.length && !Array.isArray(c.material)) found.push({ mesh: c, m: cm });
+        } else walk(c, cm);
+      }
+    };
+    walk(joint, new Matrix4());
+    if (!found.length) continue;
+    const classes = new Map<
+      string,
+      { shared: Material; parts: { mesh: Mesh; m: Matrix4; vc: Color | null }[] }
+    >();
+    for (const f of found) {
+      const c = classOf(f.mesh.material as Material, ramp);
+      let entry = classes.get(c.key);
+      if (!entry) {
+        entry = { shared: c.shared, parts: [] };
+        classes.set(c.key, entry);
+      }
+      entry.parts.push({ ...f, vc: c.vc });
+    }
+    for (const { shared, parts } of classes.values()) {
+      const merged = new Mesh(mergeParts(parts), shared);
+      merged.geometry.userData[MERGED] = true;
+      merged.castShadow = parts.some((q) => q.mesh.castShadow);
+      merged.receiveShadow = parts.some((q) => q.mesh.receiveShadow);
+      joint.add(merged);
+    }
+    const replaced = new Set<Material>();
+    for (const { mesh } of found) {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      const m = mesh.material as Material;
+      if (!isShared(m)) replaced.add(m);
+    }
+    // the parts' own materials were never drawn; a texture (the certificate) stays with the material that shows it
+    for (const m of replaced) if (!('map' in m && m.map)) m.dispose();
+  }
+}
+
+/** One geometry of `parts` in the joint's frame: positions, normals, uvs, vertex colours when `vc` is set. */
+function mergeParts(
+  parts: readonly { mesh: Mesh; m: Matrix4; vc: Color | null }[],
+): BufferGeometry {
+  let verts = 0;
+  let indices = 0;
+  for (const { mesh } of parts) {
+    const g = mesh.geometry;
+    const n = g.getAttribute('position').count;
+    verts += n;
+    indices += g.index ? g.index.count : n;
+  }
+  const colours = parts[0]?.vc != null;
+  const pos = new Float32Array(verts * 3);
+  const nor = new Float32Array(verts * 3);
+  const uv = new Float32Array(verts * 2);
+  const col = colours ? new Float32Array(verts * 3) : null;
+  const idx = verts > 65535 ? new Uint32Array(indices) : new Uint16Array(indices);
+  let v0 = 0;
+  let i0 = 0;
+  for (const { mesh, m, vc } of parts) {
+    const g = mesh.geometry;
+    const p = g.getAttribute('position');
+    const nAttr = g.getAttribute('normal');
+    const uAttr = g.getAttribute('uv');
+    tmpNormal.getNormalMatrix(m);
+    const n = p.count;
+    for (let i = 0; i < n; i++) {
+      const o3 = (v0 + i) * 3;
+      tmpV.fromBufferAttribute(p, i).applyMatrix4(m);
+      pos[o3] = tmpV.x;
+      pos[o3 + 1] = tmpV.y;
+      pos[o3 + 2] = tmpV.z;
+      if (nAttr) {
+        tmpV.fromBufferAttribute(nAttr, i).applyMatrix3(tmpNormal).normalize();
+        nor[o3] = tmpV.x;
+        nor[o3 + 1] = tmpV.y;
+        nor[o3 + 2] = tmpV.z;
+      }
+      if (uAttr) {
+        uv[(v0 + i) * 2] = uAttr.getX(i);
+        uv[(v0 + i) * 2 + 1] = uAttr.getY(i);
+      }
+      if (col && vc) {
+        col[o3] = vc.r;
+        col[o3 + 1] = vc.g;
+        col[o3 + 2] = vc.b;
+      }
+    }
+    // a mirrored part keeps its faces turned outwards
+    const flip = m.determinant() < 0;
+    const index = g.index;
+    const count = index ? index.count : n;
+    for (let k = 0; k < count; k += 3) {
+      const a = index ? index.getX(k) : k;
+      const b = index ? index.getX(k + 1) : k + 1;
+      const c = index ? index.getX(k + 2) : k + 2;
+      idx[i0 + k] = v0 + a;
+      idx[i0 + k + 1] = v0 + (flip ? c : b);
+      idx[i0 + k + 2] = v0 + (flip ? b : c);
+    }
+    v0 += n;
+    i0 += count;
+  }
+  const out = new BufferGeometry();
+  out.setAttribute('position', new BufferAttribute(pos, 3));
+  out.setAttribute('normal', new BufferAttribute(nor, 3));
+  out.setAttribute('uv', new BufferAttribute(uv, 2));
+  if (col) out.setAttribute('color', new BufferAttribute(col, 3));
+  out.setIndex(new BufferAttribute(idx, 1));
+  out.computeBoundingBox();
+  out.computeBoundingSphere();
+  return out;
+}
+
+/** A figure cache (V26-99 P2-3): figures by figure code and options, built once (merged), then cloned. */
+export interface FigureCache {
+  /**
+   * A merged figure of `f` in `o`: the first one of a figure code and options is built, the next ones are clones that
+   * share its geometry and materials (`o.phase` applies per clone; a figure with `moods` is always built). A clone's
+   * `root` transform is the caller's (only the champion's turn is driven).
+   */
+  get(f: DrawableFigure, o: BuildOptions): ChibiFigureObject;
+  /** Whether `get` would only clone (the figure code and options were built already). */
+  has(f: DrawableFigure, o: BuildOptions): boolean;
+  /** The figure is not drawn any more: freed (its template once unused and past the limit). */
+  release(fig: ChibiFigureObject): void;
+  /** Everything the cache holds (templates, the shared materials of its ramp). */
+  dispose(): void;
+}
+
+interface Template {
+  fig: ChibiFigureObject;
+  /** Indices (traversal order) of the template nodes `tick` poses: every group but the root, the animated meshes. */
+  posed: number[];
+  champion: boolean;
+  refs: number;
+  used: number;
+}
+
+export function createFigureCache(p: ChibiPalette, ramp: Texture, limit = 24): FigureCache {
+  const templates = new Map<string, Template>();
+  const owner = new WeakMap<ChibiFigureObject, Template | null>();
+  let clock = 0;
+  const freeTemplate = (key: string, t: Template) => {
+    t.fig.root.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      o.geometry.dispose();
+      const m = o.material as Material;
+      if (m.userData[CACHED] !== true) return;
+      m.dispose();
+      if ('map' in m && m.map && m.map !== ramp) (m.map as Texture).dispose();
+    });
+    templates.delete(key);
+  };
+  const trim = () => {
+    if (templates.size <= limit) return;
+    const idle = [...templates.entries()].filter(([, t]) => t.refs === 0);
+    idle.sort((a, b) => a[1].used - b[1].used);
+    for (const [key, t] of idle) {
+      if (templates.size <= limit) break;
+      freeTemplate(key, t);
+    }
+  };
+  const keyOf = (f: DrawableFigure, o: BuildOptions) =>
+    `${JSON.stringify(f)}|${o.pose}|${o.medal ?? ''}|${o.lowDetail ? 1 : 0}`;
+  return {
+    has: (f, o) => !o.moods && templates.has(keyOf(f, o)),
+    get(f, o) {
+      if (o.moods) {
+        const built = buildFigure(p, ramp, f, { ...o, merge: true });
+        owner.set(built, null);
+        return built;
+      }
+      const key = keyOf(f, o);
+      let t = templates.get(key);
+      if (!t) {
+        const built = buildFigure(p, ramp, f, { ...o, phase: 0, merge: true });
+        const posed: number[] = [];
+        let i = 0;
+        built.root.traverse((n) => {
+          if (n instanceof Mesh) {
+            // the template owns its parts: clones share them, `disposeTree` on a clone leaves them
+            n.geometry.userData[CACHED] = true;
+            const m = n.material as Material;
+            if (!isShared(m)) m.userData[CACHED] = true;
+          }
+          if (n !== built.root && (!(n instanceof Mesh) || n.geometry.userData[MERGED] !== true))
+            posed.push(i);
+          i++;
+        });
+        t = { fig: built, posed, champion: o.pose === 'champion', refs: 0, used: 0 };
+        templates.set(key, t);
+      }
+      t.refs++;
+      t.used = ++clock;
+      const tmpl = t;
+      const root = tmpl.fig.root.clone(true);
+      const src: Object3D[] = [];
+      const dst: Object3D[] = [];
+      tmpl.fig.root.traverse((n) => src.push(n));
+      root.traverse((n) => dst.push(n));
+      const pairs = tmpl.posed.map((i) => [src[i], dst[i]] as [Object3D, Object3D]);
+      const phase = o.phase ?? 0;
+      const fig: ChibiFigureObject = {
+        root,
+        tick(time) {
+          tmpl.fig.tick(time + phase);
+          for (const [s, d] of pairs) {
+            d.position.copy(s.position);
+            d.quaternion.copy(s.quaternion);
+            d.scale.copy(s.scale);
+            d.visible = s.visible;
+          }
+          if (tmpl.champion) root.rotation.y = tmpl.fig.root.rotation.y;
+        },
+        setMood() {
+          // a cached figure has a single face (figures with moods are built, not cached)
+        },
+      };
+      fig.tick(0);
+      owner.set(fig, tmpl);
+      trim();
+      return fig;
+    },
+    release(fig) {
+      const t = owner.get(fig);
+      if (t === undefined) return;
+      owner.delete(fig);
+      fig.root.removeFromParent();
+      if (t) t.refs = Math.max(0, t.refs - 1);
+      // a built figure is freed whole; a clone only frees what the scene added to it (the template's parts are kept)
+      disposeTree(fig.root, new Set([ramp]));
+      trim();
+    },
+    dispose() {
+      for (const [key, t] of [...templates.entries()]) freeTemplate(key, t);
+      disposeSharedMaterials(ramp);
+    },
+  };
 }

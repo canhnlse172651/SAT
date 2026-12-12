@@ -1,0 +1,210 @@
+{
+ "profile": "mid",
+ "stamp": "2026-12-05-0027",
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "options": {
+  "screens": [
+   "S26",
+   "S31",
+   "S24"
+  ],
+  "suite": [
+   "load"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "readyMs": 6654,
+   "fcpMs": 1424,
+   "longTaskMax": 3223
+  },
+  "S31": {
+   "readyMs": 2978,
+   "fcpMs": 1428,
+   "longTaskMax": 535
+  },
+  "S24": {
+   "readyMs": 2480,
+   "fcpMs": 1284,
+   "longTaskMax": 500
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "readyMs",
+   "value": 6654,
+   "bound": {
+    "max": 3000
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "longTaskMax",
+   "value": 3223,
+   "bound": {
+    "max": 200
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S31",
+   "metric": "readyMs",
+   "value": 2978,
+   "bound": {
+    "max": 2000
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S31",
+   "metric": "longTaskMax",
+   "value": 535,
+   "bound": {
+    "max": 200
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S24",
+   "metric": "readyMs",
+   "value": 2480,
+   "bound": {
+    "max": 2000
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S24",
+   "metric": "longTaskMax",
+   "value": 500,
+   "bound": {
+    "max": 200
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {},
+ "raw": {
+  "S26": {
+   "screen": "S26",
+   "url": "/giai-tri",
+   "log": [],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright",
+    "warning: WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost",
+    "warning: WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost"
+   ],
+   "readyMark": {
+    "t": 6460
+   },
+   "readyMs": 6654,
+   "load": {
+    "marks": {
+     "screen": 1892,
+     "glcanvas": 6459,
+     "village": 6460
+    },
+    "fcp": 1424,
+    "kb": {
+     "js": 468.9,
+     "css": 22.3,
+     "font": 1052,
+     "img": 0,
+     "api": 13.5,
+     "other": 2.5
+    },
+    "requests": 72,
+    "longTasksLoad": 13,
+    "longTaskMaxLoad": 3223
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 14.2,
+    "nodes": 393,
+    "listeners": 387,
+    "docs": 1
+   }
+  },
+  "S31": {
+   "screen": "S31",
+   "url": "/giai-tri/nha-hang",
+   "log": [],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 1906
+   },
+   "readyMs": 2978,
+   "load": {
+    "marks": {
+     "screen": 1578,
+     "story": 1906,
+     "glcanvas": 2979
+    },
+    "fcp": 1428,
+    "kb": {
+     "js": 465.9,
+     "css": 18.2,
+     "font": 1154.6,
+     "img": 0,
+     "api": 6.5,
+     "other": 2.5
+    },
+    "requests": 70,
+    "longTasksLoad": 9,
+    "longTaskMaxLoad": 535
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 11.9,
+    "nodes": 183,
+    "listeners": 190,
+    "docs": 1
+   }
+  },
+  "S24": {
+   "screen": "S24",
+   "url": "/tu-hoc/cua-hang",
+   "log": [],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 2408
+   },
+   "readyMs": 2480,
+   "load": {
+    "marks": {
+     "screen": 1474,
+     "glcanvas": 2408,
+     "booth": 2408
+    },
+    "fcp": 1284,
+    "kb": {
+     "js": 389.8,
+     "css": 17.7,
+     "font": 332.3,
+     "img": 0,
+     "api": 6.3,
+     "other": 2.5
+    },
+    "requests": 45,
+    "longTasksLoad": 5,
+    "longTaskMaxLoad": 500
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 8,
+    "nodes": 196,
+    "listeners": 197,
+    "docs": 5
+   }
+  }
+ }
+}

@@ -24,35 +24,40 @@ import { useProgressStore } from '../conversation/progress-store';
 import { RESTAURANT_PATH } from '../conversation/story-text';
 import { useStoryStore } from '../conversation/story-store';
 import { LUCKY_PATH } from '../lucky/lucky-text';
+import { TEMPLE_PATH } from '../temple/temple-path';
 import { MissionsLayer } from '../missions/MissionsLayer';
 import { useMissionsStore } from '../missions/missions-store';
 import { openStore } from '../store/store-opener';
 import type { VillageHandle } from './city-scene';
 import { LoadingOverlay } from './LoadingOverlay';
+import { Scene3DError, type Scene3DFailure } from './Scene3DError';
+import { doneStoreWalk, wantsStoreWalk } from './store-walk';
 import { VILLAGE_TEXT, focusSoon, lobbyPath, type ItemId, type VillageItem } from './village-items';
 import { useVillageStore } from './village-store';
-import { VillageGrid } from './VillageGrid';
 import { VillageMap } from './VillageMap';
 import './village.css';
 
 /** Room under the map's buttons at the bottom (px); the top room is the bar's measured height (AC-4.3, NFR-4). */
 const BOTTOM_INSET = 76;
-/** How long the "Sắp ra mắt" line stays at least (AC-7.5). */
-const SOON_MS = 3000;
+/** How long the "Sắp ra mắt" line stays at least (AC-7.5: ≥ 3 s) — with a margin, since the timer starts in the effect
+ *  after the line is painted (measured 2 999 ms at exactly 3000 — QA 019 TC-031 2026-12-08). */
+const SOON_MS = 3300;
 /** How long the default-figure line stays (AC-12.10). */
 const FIGURE_NOTE_MS = 4000;
 
 /**
  * S26 "Giải trí" (019 REQ-1, REQ-4 – REQ-7, REQ-11): full window, no HV shell or cart icon (AC-1.2) — "Quay lại" and the
- * title on the left, the balance and "Lịch sử xu" on the right (REQ-6), the 3D village map or its 2D grid (AC-11.3).
+ * title on the left, the balance and "Lịch sử xu" on the right (REQ-6), the 3D village map — or, when 3D cannot run, the
+ * error screen with "Về trang chủ" (V26-96).
  * Choosing a game shows the loading screen, then its lobby S27 (REQ-7); "Cửa hàng" opens S24 at once (AC-7.4); a
- * "Sắp ra mắt" building only says so (AC-7.5).
+ * "Sắp ra mắt" building only says so (AC-7.5). Opened by 011 "Đến Cửa hàng", the chibi walks to the "Cửa hàng" door
+ * like the "Chỉ đường" row once the map shows and 020 / 023's boxes are closed (REQ-17, REQ-18, V26-105).
  */
 export function VillagePage() {
   useDocumentTitle(VILLAGE_TEXT.title);
   useShellFocus(true);
   const navigate = useNavigate();
-  const { key } = useLocation();
+  const { key, state: entryState } = useLocation();
   const status = useGameStore((s) => s.status);
   const home = useGameStore((s) => s.home);
   const load = useGameStore((s) => s.load);
@@ -64,7 +69,14 @@ export function VillagePage() {
   const setLastItem = useVillageStore((s) => s.setLastItem);
   // the building to focus on return (back from S27 / S24): read once
   const [focusItem] = useState<ItemId | null>(() => useVillageStore.getState().lastItem);
-  const [has3d, setHas3d] = useState(canWebGL);
+  // V26-96 / V26-99: why the 3D map cannot run (null = it runs) — shown and reported by the error screen
+  const [failure, setFailure] = useState<Scene3DFailure | null>(() =>
+    canWebGL() ? null : 'noWebGL',
+  );
+  const has3d = failure === null;
+  // V26-93: a full-window loading screen until the 3D map has drawn (the error screen needs none)
+  const [mapReady, setMapReady] = useState(false);
+  const pageLoading = has3d && !mapReady;
   const [history, setHistory] = useState(false);
   const [halt, setHalt] = useState(0);
   // 020: an invitation box is a dialog over the map — the "Chỉ đường" panel closes for it (019 AC-14.6)
@@ -79,19 +91,37 @@ export function VillagePage() {
   const [soon, setSoon] = useState<{ id: ItemId; x: number; y: number; at: number } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const bar = useRef<HTMLElement>(null);
+  // 019 REQ-17 (V26-105): this entry was opened by 011 "Đến Cửa hàng" — read once; never on reload / other ways (AC-18.4)
+  const [storeWalk] = useState(() => wantsStoreWalk(entryState));
+  const storeWalkDone = useRef(false);
+  const [boxesPending, setBoxesPending] = useState(true);
   const [barBottom, setBarBottom] = useState(64);
+  const [mapTop, setMapTop] = useState(60);
   useLayoutEffect(() => {
     const el = bar.current;
     if (!el) return;
-    const measure = () => setBarBottom(Math.ceil(el.getBoundingClientRect().bottom) + 4);
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const bottom = el.getBoundingClientRect().bottom;
+      setBarBottom(Math.ceil(bottom) + 4);
+      setMapTop(bottom);
+    };
+    // V26-99: measured by the observer's first report (after the browser's own layout) — reading the bar here forced the
+    // page's first full layout into its first React commit (~280 ms on mid), with a synchronous re-render after it
+    if (typeof ResizeObserver === 'undefined') {
+      measure();
+      return;
+    }
     const sizes = new ResizeObserver(measure);
     sizes.observe(el);
     return () => sizes.disconnect();
   }, []);
   // 020 V26-49: the chat panels float over the map (glass) — opening or folding one never re-zooms the town (§7)
-  const insets = useMemo(() => ({ top: barBottom, bottom: BOTTOM_INSET }), [barBottom]);
+  // §7: the zoom and the first view use the map part = the window minus the top bar (mapTop); the bottom room only
+  // keeps the floating names off the round buttons
+  const insets = useMemo(
+    () => ({ top: barBottom, bottom: BOTTOM_INSET, mapTop }),
+    [barBottom, mapTop],
+  );
   // AC-12.10: the walking chibi is the HV's figure, or the default one when it cannot be loaded
   const figureKnown = home !== null || status === 'error';
   const figure = useMemo(
@@ -99,13 +129,32 @@ export function VillagePage() {
     [figureKnown, home],
   );
   const figureFailed = status === 'error' && home === null;
-  // the note shows for FIGURE_NOTE_MS once the figure has failed to load
-  const figureNote = figureFailed && !figureNoteDone;
+  // the note shows for FIGURE_NOTE_MS once the figure has failed to load, counted from when the loading screen is gone
+  // (AC-12.10: the HV must be able to read it on the map)
+  const figureNoteShown = figureFailed && !pageLoading;
+  const figureNote = figureNoteShown && !figureNoteDone;
   useEffect(() => {
-    if (!figureFailed) return;
+    if (!figureNoteShown) return;
     const timer = window.setTimeout(() => setFigureNoteDone(true), FIGURE_NOTE_MS);
     return () => window.clearTimeout(timer);
-  }, [figureFailed]);
+  }, [figureNoteShown]);
+
+  // AC-17.2, AC-17.3: walk to the "Cửa hàng" door once the map shows and no rules / daily box is (or is about to be) open;
+  // reduced motion places the chibi there at once and nothing opens on arrival (AC-17.4, AC-17.5 — as "Chỉ đường")
+  useEffect(() => {
+    if (!storeWalk || storeWalkDone.current || !mapReady || !scene || boxesPending) return;
+    storeWalkDone.current = true;
+    doneStoreWalk();
+    scene.guideTo('store');
+  }, [storeWalk, mapReady, scene, boxesPending]);
+  // AC-18.1: the HV's own target before the walk starts replaces it for good
+  const onOwnWalk = (to: Parameters<NonNullable<CityBridge['walk']>>[0]) => {
+    if (storeWalk && !storeWalkDone.current) {
+      storeWalkDone.current = true;
+      doneStoreWalk();
+    }
+    cityBridge.current?.walk?.(to);
+  };
 
   // AC-6.3: a fresh balance and "Đang chơi dở" each time S26 shows
   useEffect(() => {
@@ -120,7 +169,9 @@ export function VillagePage() {
 
   // NFR-6: the title gets the focus, unless the HV came back to a building
   useEffect(() => {
-    if (!focusItem) focusSoon(() => title.current);
+    // (not while the 3D error screen shows: its heading has the focus — AC-11.9, QA TC-106)
+    if (!focusItem)
+      focusSoon(() => (document.querySelector('[data-scene3d="error"]') ? null : title.current));
     useVillageStore.getState().setLastItem(null);
   }, [focusItem]);
 
@@ -157,12 +208,9 @@ export function VillagePage() {
     [prepare, navigate],
   );
 
-  const onSelect = (
-    item: VillageItem,
-    el: HTMLElement | null,
-    via: 'walk' | 'list' | 'card' = 'walk',
-  ) => {
+  const onSelect = (item: VillageItem, el: HTMLElement | null, via: 'walk' | 'list' = 'walk') => {
     if (useVillageStore.getState().loading) return; // AC-7.3
+    if (item.kind === 'civic') return; // V26-69: scenery — the walk to its door is all
     if (item.kind === 'store') {
       setLastItem('store');
       openStore(navigate, 'village'); // AC-7.4
@@ -172,15 +220,17 @@ export function VillagePage() {
       setLastItem(item.id);
       // 022 AC-2.3, AC-2.4: S29 at once — S31 for Nhà hàng (V26-55); V26-57 NFR-10: how it was reached
       const source =
-        via === 'card'
-          ? 'card'
-          : via === 'list'
-            ? 'list'
-            : item.id === 'airport' || item.id === 'station'
-              ? item.id
-              : 'map';
+        via === 'list' ? 'list' : item.id === 'airport' || item.id === 'station' ? item.id : 'map';
       void navigate(item.topic === 'nha-hang' ? RESTAURANT_PATH : topicPath(item.topic), {
         state: { fromMap: true, source },
+      });
+      return;
+    }
+    if (item.kind === 'temple') {
+      setLastItem('temple');
+      // 024 AC-2.3, AC-2.4: S32 at once (no loading screen or lobby); NFR-10: how it was reached
+      void navigate(TEMPLE_PATH, {
+        state: { fromMap: true, source: via === 'walk' ? 'map' : via },
       });
       return;
     }
@@ -216,7 +266,12 @@ export function VillagePage() {
       className="village"
       data-screen="S26"
       // 020 NFR-9: an open chat panel starts just under the bar
-      style={{ '--village-bar-bottom': `${barBottom}px` } as CSSProperties}
+      style={
+        {
+          '--village-bar-bottom': `${barBottom}px`,
+          '--village-map-top': `${mapTop}px`,
+        } as CSSProperties
+      }
     >
       {has3d ? (
         <VillageMap
@@ -228,15 +283,17 @@ export function VillagePage() {
           dialogOpen={history || invited || missionsOpen}
           insets={insets}
           onSelect={onSelect}
-          onFail={() => setHas3d(false)}
-          onScene={() => undefined}
+          onFail={setFailure}
+          onScene={(s) => s !== 'loading' && setMapReady(true)}
           onHandle={setScene}
-          onWalk={(to) => cityBridge.current?.walk?.(to)}
+          onWalk={onOwnWalk}
           onOthers={(view) => cityBridge.current?.others?.(view)}
           onOtherTap={(id) => cityBridge.current?.otherTap?.(id)}
           onGuideOpen={() => useMissionsStore.getState().setOpen(false)}
         />
-      ) : null}
+      ) : (
+        <Scene3DError className="village__error" screen="S26" reason={failure ?? 'init'} />
+      )}
       <header ref={bar} className="village-bar">
         <Button variant="ghost" className="village-bar__back" onClick={back}>
           <Icon name="back" />
@@ -274,18 +331,12 @@ export function VillagePage() {
         </div>
       </header>
       {/* 023: right after the bar — "Nhiệm vụ" is the next Tab stop after "Lịch sử xu" (AC-15.1) */}
-      <MissionsLayer
-        mode={has3d ? '3d' : '2d'}
-        scene={has3d ? scene : null}
-        historyOpen={history}
-        active={loading === null}
-      />
-      {!has3d && (
-        <VillageGrid
-          playing={playing === true}
-          focusItem={focusItem}
-          busy={loading !== null}
-          onSelect={onSelect}
+      {has3d && (
+        <MissionsLayer
+          scene={scene}
+          historyOpen={history}
+          active={loading === null && !pageLoading}
+          onBoxes={setBoxesPending}
         />
       )}
       {figureNote && has3d && (
@@ -302,6 +353,20 @@ export function VillagePage() {
           {VILLAGE_TEXT.soonNote}
         </p>
       )}
+      {pageLoading && (
+        <div className="village-loading" data-loading="page">
+          <div className="village-loading__panel">
+            <span
+              className="village-loading__spinner"
+              role="progressbar"
+              aria-label={VILLAGE_TEXT.loading(VILLAGE_TEXT.title)}
+            />
+            <p className="village-loading__text" role="status" aria-live="polite">
+              {VILLAGE_TEXT.loading(VILLAGE_TEXT.title)}
+            </p>
+          </div>
+        </div>
+      )}
       {loading && (
         <LoadingOverlay
           name={loading.item.name}
@@ -310,14 +375,15 @@ export function VillagePage() {
           onBack={backToMap}
         />
       )}
-      <CityLayer
-        mode={has3d ? '3d' : '2d'}
-        active={loading === null}
-        start={focusItem}
-        scene={has3d ? scene : null}
-        barSlot={citySlot}
-        ref={cityBridge}
-      />
+      {has3d && (
+        <CityLayer
+          active={loading === null}
+          start={focusItem}
+          scene={scene}
+          barSlot={citySlot}
+          ref={cityBridge}
+        />
+      )}
       <CoinHistorySheet open={history} onClose={() => setHistory(false)} />
     </div>
   );

@@ -1,0 +1,191 @@
+{
+ "profile": "mid",
+ "stamp": "2026-12-05-0003",
+ "options": {
+  "screens": [
+   "S26"
+  ],
+  "suite": [
+   "robust",
+   "leak"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "heapGrowthMB": 5.4,
+   "contextRecovered": 0
+  },
+  "S31": {
+   "contextRecovered": 0
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "heapGrowthMB",
+   "value": 5.4,
+   "bound": {
+    "max": 2
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "contextRecovered",
+   "value": 0,
+   "bound": {
+    "min": 1
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S31",
+   "metric": "contextRecovered",
+   "value": 0,
+   "bound": {
+    "min": 1
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {
+  "leak": {
+   "rows": [
+    {
+     "step": "first",
+     "usedMB": 14.5,
+     "nodes": 394,
+     "listeners": 386,
+     "docs": 1,
+     "gl": {
+      "created": 2,
+      "live": 1,
+      "lost": 1
+     }
+    },
+    {
+     "step": "cycle 1",
+     "usedMB": 18.2,
+     "nodes": 425,
+     "listeners": 398,
+     "docs": 2,
+     "gl": {
+      "created": 8,
+      "live": 1,
+      "lost": 7
+     }
+    },
+    {
+     "step": "cycle 2",
+     "usedMB": 19.2,
+     "nodes": 437,
+     "listeners": 404,
+     "docs": 2,
+     "gl": {
+      "created": 14,
+      "live": 1,
+      "lost": 13
+     }
+    },
+    {
+     "step": "cycle 3",
+     "usedMB": 19.9,
+     "nodes": 449,
+     "listeners": 410,
+     "docs": 2,
+     "gl": {
+      "created": 20,
+      "live": 1,
+      "lost": 19
+     }
+    }
+   ],
+   "errors": []
+  },
+  "robust": {
+   "S26": {
+    "readyMs": 5397,
+    "action": "lost",
+    "after3s": {
+     "scene3d": null,
+     "canvases": 1,
+     "lost": 2,
+     "created": 2
+    },
+    "afterRestore": {
+     "scene3d": "error",
+     "canvases": 0,
+     "lost": 2,
+     "created": 2
+    },
+    "recoveredWithoutRetry": false,
+    "chunkFail": {
+     "**/assets/city-scene-*.js": {
+      "scene3d": null,
+      "canvases": 0,
+      "lost": 0,
+      "created": 1
+     },
+     "**/assets/figure-*.js": {
+      "scene3d": null,
+      "canvases": 0,
+      "lost": 1,
+      "created": 1
+     }
+    },
+    "freeze": {
+     "state": {
+      "scene3d": null,
+      "canvases": 1,
+      "lost": 1,
+      "created": 2
+     },
+     "frames3s": 178,
+     "fps": 59
+    }
+   },
+   "S31": {
+    "readyMs": 2607,
+    "action": "lost",
+    "after3s": {
+     "scene3d": null,
+     "canvases": 1,
+     "lost": 2,
+     "created": 2
+    },
+    "afterRestore": {
+     "scene3d": "error",
+     "canvases": 0,
+     "lost": 3,
+     "created": 2
+    },
+    "recoveredWithoutRetry": false,
+    "chunkFail": {
+     "**/assets/story-scene-*.js": {
+      "scene3d": "error",
+      "canvases": 0,
+      "lost": 1,
+      "created": 1
+     },
+     "**/assets/figure-*.js": {
+      "scene3d": null,
+      "canvases": 0,
+      "lost": 0,
+      "created": 0
+     }
+    },
+    "freeze": {
+     "state": {
+      "scene3d": null,
+      "canvases": 1,
+      "lost": 1,
+      "created": 2
+     },
+     "frames3s": 180,
+     "fps": 59.3
+    }
+   }
+  }
+ },
+ "raw": {}
+}

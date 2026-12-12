@@ -6,6 +6,8 @@ import {
   type CityEvent,
   type CityMe,
   type CityPlayer,
+  type CityPlayerProfile,
+  cityPlayerProfileSchema,
 } from '@sat/shared';
 import { create } from 'zustand';
 import { ApiError, apiRequest } from '../../lib/api-client';
@@ -40,6 +42,13 @@ export interface PrivateChat {
   ended: boolean;
 }
 
+/** V26-106 (REQ-16): the "Hồ sơ" card of another HV, opened by a tap on them when near. */
+export interface ProfileCard {
+  id: string;
+  status: 'loading' | 'ok' | 'error';
+  data: CityPlayerProfile | null;
+}
+
 /** A refused send: the line shown under the input (REQ-5). */
 export interface SendError {
   where: 'channel' | 'chat';
@@ -52,7 +61,6 @@ interface CityState {
   status: CityStatus;
   cid: string | null;
   me: string | null;
-  mode: '3d' | '2d';
   /** Server clock − device clock (ms), from `hello` / `tick` — for the 24 h rule (AC-4.8). */
   offset: number;
   players: Record<string, OtherPlayer>;
@@ -76,10 +84,12 @@ interface CityState {
   announce: string;
   sendError: SendError | null;
   card: string | null;
+  /** The "Hồ sơ" card (V26-106) — one card or "Hồ sơ" at a time. */
+  profile: ProfileCard | null;
   listOpen: boolean;
   blockedOpen: boolean;
 
-  reset(mode: '3d' | '2d'): void;
+  reset(): void;
   handle(event: CityEvent): void;
   setStatus(status: CityStatus): void;
   loadMe(): Promise<void>;
@@ -100,6 +110,11 @@ interface CityState {
   block(id: string, name: string): Promise<void>;
   unblock(id: string, name: string): Promise<void>;
   setCard(id: string | null): void;
+  /** Opens the "Hồ sơ" card of `id` (closing the player card) and loads it (AC-16.1, AC-16.3). */
+  openProfile(id: string): Promise<void>;
+  /** "Thử lại" of the card. */
+  loadProfile(): Promise<void>;
+  closeProfile(): void;
   setListOpen(open: boolean): void;
   setBlockedOpen(open: boolean): void;
   clearSendError(): void;
@@ -156,7 +171,6 @@ export const useCityStore = create<CityState>()((set, get) => {
     status: 'idle',
     cid: null,
     me: null,
-    mode: '3d',
     offset: 0,
     players: {},
     rules: 'unknown',
@@ -174,15 +188,15 @@ export const useCityStore = create<CityState>()((set, get) => {
     announce: '',
     sendError: null,
     card: null,
+    profile: null,
     listOpen: false,
     blockedOpen: false,
 
-    reset(mode) {
+    reset() {
       set({
         status: 'connecting',
         cid: null,
         me: null,
-        mode,
         players: {},
         outgoing: null,
         incoming: null,
@@ -195,6 +209,7 @@ export const useCityStore = create<CityState>()((set, get) => {
         chatUnread: 0,
         sendError: null,
         card: null,
+        profile: null,
         listOpen: false,
         blockedOpen: false,
         announce: '',
@@ -204,7 +219,7 @@ export const useCityStore = create<CityState>()((set, get) => {
     setStatus(status) {
       if (status === 'lost' || status === 'failed' || status === 'replaced') {
         // AC-9.1: others hidden while the link is down; a pending invitation cannot be answered
-        set({ status, players: {}, incoming: null, card: null });
+        set({ status, players: {}, incoming: null, card: null, profile: null });
       } else set({ status });
     },
 
@@ -231,9 +246,14 @@ export const useCityStore = create<CityState>()((set, get) => {
           const gone = s.players[e.id];
           const players = { ...s.players };
           delete players[e.id];
-          set({ players, card: s.card === e.id ? null : s.card });
-          // AC-3.5: the open card closes with "{Tên} đã rời thành phố."
-          if (gone && s.card === e.id) toast(CITY_TEXT.leftCity(gone.name));
+          const shown = s.card === e.id || s.profile?.id === e.id;
+          set({
+            players,
+            card: s.card === e.id ? null : s.card,
+            profile: s.profile?.id === e.id ? null : s.profile,
+          });
+          // AC-3.5, AC-16.6: the open card / "Hồ sơ" closes with "{Tên} đã rời thành phố."
+          if (gone && shown) toast(CITY_TEXT.leftCity(gone.name));
           return;
         }
         case 'move':
@@ -280,6 +300,8 @@ export const useCityStore = create<CityState>()((set, get) => {
           const s = get();
           if (s.outgoing?.inviteId === e.inviteId) {
             set({ outgoing: null });
+            // AC-8.6 (V26-97 Q3): blocked by the invitee — the waiting line just goes, no message
+            if (e.quiet) return;
             if (e.reason === 'declined') toast(CITY_TEXT.declined(s.outgoing.name), 'warn');
             else if (e.reason === 'expired') toast(CITY_TEXT.expired, 'warn');
             else toast(CITY_TEXT.cancelled, 'warn');
@@ -412,7 +434,12 @@ export const useCityStore = create<CityState>()((set, get) => {
       if (!cid) return;
       try {
         const res = await post<{ inviteId: string }>('/city/invites', { cid, to: id });
-        set({ outgoing: { inviteId: res.inviteId, to: id, name }, card: null, listOpen: false });
+        set({
+          outgoing: { inviteId: res.inviteId, to: id, name },
+          card: null,
+          profile: null,
+          listOpen: false,
+        });
       } catch (err) {
         toast(refusal(err, name), 'warn');
       }
@@ -490,6 +517,7 @@ export const useCityStore = create<CityState>()((set, get) => {
           // AC-8.4: their messages leave "Kênh chung" at once
           messages: s.messages.filter((m) => m.userId !== id),
           card: null,
+          profile: null,
           chat: s.chat?.with.id === id ? null : s.chat,
           chatOpen: s.chat?.with.id === id ? false : s.chatOpen,
           chatUnread: s.chat?.with.id === id ? 0 : s.chatUnread,
@@ -517,7 +545,34 @@ export const useCityStore = create<CityState>()((set, get) => {
     },
 
     setCard(id) {
-      set({ card: id });
+      set(id ? { card: id, profile: null } : { card: null });
+    },
+
+    async openProfile(id) {
+      set({ profile: { id, status: 'loading', data: null }, card: null });
+      await get().loadProfile();
+    },
+
+    async loadProfile() {
+      const open = get().profile;
+      if (!open) return;
+      const { id } = open;
+      set({ profile: { ...open, status: 'loading' } });
+      let next: ProfileCard;
+      try {
+        const data = cityPlayerProfileSchema.parse(
+          await apiRequest<unknown>(`/city/players/${encodeURIComponent(id)}/profile`),
+        );
+        next = { id, status: 'ok', data };
+      } catch {
+        next = { id, status: 'error', data: null };
+      }
+      // the card may have been closed or another one opened meanwhile
+      if (get().profile?.id === id) set({ profile: next });
+    },
+
+    closeProfile() {
+      set({ profile: null });
     },
     setListOpen(open) {
       set({ listOpen: open });

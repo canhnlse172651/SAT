@@ -7,7 +7,9 @@
  * primitives only (NFR-1). Lazy chunk with `city-scene.ts`.
  */
 import {
+  Box3,
   BoxGeometry,
+  BufferAttribute,
   type BufferGeometry,
   CanvasTexture,
   CircleGeometry,
@@ -18,6 +20,7 @@ import {
   Float32BufferAttribute,
   BufferGeometry as Geometry,
   Group,
+  InterleavedBufferAttribute,
   type Material,
   Matrix3,
   Matrix4,
@@ -27,75 +30,20 @@ import {
   type Object3D,
   Quaternion,
   RepeatWrapping,
+  type Side,
   SRGBColorSpace,
+  Sphere,
   SphereGeometry,
   type Texture,
   TorusGeometry,
+  Uint16BufferAttribute,
   Vector3,
 } from 'three';
 import { type HouseStyle, ITEM_PLANS, seeded } from '@sat/shared';
+import { TOKENS } from './palette-tokens';
 import type { ItemId } from './village-items';
 
 /* ---------- palette ---------- */
-
-const TOKENS = {
-  sky: ['--city-sky', '#cfe6f2'],
-  grass: ['--city-grass', '#8cc66a'],
-  grass2: ['--city-grass-2', '#74b358'],
-  hedge: ['--city-hedge', '#4f8f45'],
-  cobble: ['--city-cobble', '#b9ab97'],
-  cobble2: ['--city-cobble-2', '#d8ccb8'],
-  paving: ['--city-paving', '#e6dccb'],
-  kerb: ['--city-kerb', '#9c917f'],
-  crossing: ['--city-crossing', '#f7f3ea'],
-  wall1: ['--city-wall-1', '#f4e4c8'],
-  wall2: ['--city-wall-2', '#f2c9a5'],
-  wall3: ['--city-wall-3', '#e8d39a'],
-  wall4: ['--city-wall-4', '#d98f6c'],
-  wall5: ['--city-wall-5', '#f6efe4'],
-  roof1: ['--city-roof-1', '#c8553d'],
-  roof2: ['--city-roof-2', '#a8452f'],
-  roof3: ['--city-roof-3', '#8a5a44'],
-  roof4: ['--city-roof-4', '#5f7f9a'],
-  roofPurple: ['--city-roof-purple', '#8e6bc4'],
-  trim: ['--city-trim', '#8a6a50'],
-  frame: ['--city-frame', '#fbf6ee'],
-  glass: ['--city-glass', '#4f7088'],
-  door: ['--city-door', '#7a4a2e'],
-  wood: ['--city-wood', '#a8714a'],
-  post: ['--city-post', '#3b4148'],
-  lamp: ['--city-lamp', '#ffe7a3'],
-  water: ['--city-water', '#5fb3d9'],
-  water2: ['--city-water-2', '#9fd8ee'],
-  stone: ['--city-stone', '#b8b2a8'],
-  leaf: ['--city-leaf', '#5fae4f'],
-  leaf2: ['--city-leaf-2', '#8cc95d'],
-  trunk: ['--city-trunk', '#7b5134'],
-  flower1: ['--city-flower-1', '#f07aa0'],
-  flower2: ['--city-flower-2', '#ffd34d'],
-  flower3: ['--city-flower-3', '#ff8a4c'],
-  flower4: ['--city-flower-4', '#b98ce6'],
-  ring: ['--city-ring', '#1f6fd1'],
-  marker: ['--city-marker', '#a01e18'],
-  glow: ['--city-glow', '#ffd84d'],
-  blossom: ['--city-blossom', '#f6b6cc'],
-  blossom2: ['--city-blossom-2', '#ec8fb1'],
-  pine: ['--city-pine', '#2f7a52'],
-  brick: ['--city-brick', '#b65a42'],
-  timber: ['--city-timber', '#5a3a28'],
-  court: ['--city-court', '#f0d6a2'],
-  roof5: ['--city-roof-5', '#6b7180'],
-  wall6: ['--city-wall-6', '#d3e4e2'],
-  wall7: ['--city-wall-7', '#ecc9d6'],
-  navy: ['--studio-blue', '#0d2a78'],
-  cyan: ['--studio-cyan', '#3fb6ec'],
-  board: ['--studio-ring', '#5b2a86'],
-  gold: ['--medal-1', '#e9b949'],
-  awning: ['--shop-awning', '#d9473f'],
-  awning2: ['--shop-awning-2', '#fff7ec'],
-  brand: ['--brand', '#c0362c'],
-  primary: ['--primary', '#263d7a'],
-} as const;
 
 export type PaletteKey = keyof typeof TOKENS;
 export type Palette = Record<PaletteKey, Color>;
@@ -257,11 +205,70 @@ export function makeTextures(anisotropy: number): Textures {
 
 /* ---------- batch builder ---------- */
 
-interface Batch {
-  pos: number[];
-  nor: number[];
-  uv: number[];
-  idx: number[];
+/**
+ * One material's growing geometry (V26-99 P1-2): typed arrays doubled when full instead of JS `number[]` pushes — no
+ * boxed numbers, no re-copy into Float32Arrays at the end (`meshes()` hands over exact-size copies).
+ */
+class Batch {
+  // small at first: most batches (one item's part, one material) hold a few hundred vertices
+  pos = new Float32Array(3 * 128);
+  nor = new Float32Array(3 * 128);
+  uv = new Float32Array(2 * 128);
+  idx = new Uint32Array(192);
+  /** Vertices and indices written so far. */
+  verts = 0;
+  count = 0;
+  /** V26-99 P2 (a Builder with `classOf`): the vertex colours (16-bit), the material key and its shadow flag. */
+  col: Uint16Array | null = null;
+  material = '';
+  cast = true;
+
+  reserve(verts: number, indices: number): void {
+    const v = this.verts + verts;
+    if (v * 3 > this.pos.length) {
+      const size = Math.max(v, (this.pos.length / 3) * 2);
+      this.pos = grow(this.pos, size * 3);
+      this.nor = grow(this.nor, size * 3);
+      this.uv = grow(this.uv, size * 2);
+    }
+    if (this.col && v * 3 > this.col.length) {
+      const next = new Uint16Array(this.pos.length);
+      next.set(this.col);
+      this.col = next;
+    }
+    const i = this.count + indices;
+    if (i > this.idx.length) this.idx = grow(this.idx, Math.max(i, this.idx.length * 2));
+  }
+}
+
+/**
+ * V26-99 P1-2: the arrays of finished batches (their content copied into the meshes) are reused by the next batches of
+ * the build instead of allocating and growing new ones — thousands of small batches otherwise cost more in allocation
+ * than in writing. Emptied by `releaseBatchPool()` when the build is over.
+ */
+const batchPool: Batch[] = [];
+const POOL_MAX = 64;
+/** Only batches up to this many vertices are kept (the town's large ones are not held on to). */
+const POOL_VERTS = 16_384;
+function newBatch(): Batch {
+  const b = batchPool.pop();
+  if (!b) return new Batch();
+  b.verts = 0;
+  b.count = 0;
+  b.col = null;
+  b.material = '';
+  b.cast = true;
+  return b;
+}
+/** Frees the pooled arrays (the scene calls it once its build is over). */
+export function releaseBatchPool(): void {
+  batchPool.length = 0;
+}
+
+function grow<T extends Float32Array | Uint32Array>(a: T, size: number): T {
+  const next = new (a.constructor as new (n: number) => T)(size);
+  next.set(a);
+  return next;
 }
 
 const templates = new Map<string, BufferGeometry>();
@@ -287,10 +294,31 @@ export const unitCone = (seg: number) => template(`cone${seg}`, () => new ConeGe
 export const unitDisc = (seg = 40) =>
   template(`disc${seg}`, () => new CircleGeometry(1, seg).rotateX(-Math.PI / 2));
 
-const tmpV = new Vector3();
-const tmpN = new Vector3();
 const tmpM = new Matrix4();
 const tmpNM = new Matrix3();
+/** Scratch for the primitives' local placement (used at once by `add`, V26-99 P1-2: no allocation per primitive). */
+const tmpL = new Matrix4();
+const IDENTITY = new Matrix4();
+const tmpP = new Vector3();
+const tmpS = new Vector3();
+/** Scratch for a primitive's centre (V26-99 P2: its map area). */
+const tmpC = new Vector3();
+/**
+ * An attribute's values as a flat array (V26-99 P1-2: read directly, not through `getX`) — the shared shapes are plain
+ * float attributes; an interleaved or normalised one is copied out.
+ */
+function plain(a: BufferAttribute | InterleavedBufferAttribute): ArrayLike<number> {
+  if (
+    !(a instanceof InterleavedBufferAttribute) &&
+    !a.normalized &&
+    a.array.length === a.count * a.itemSize
+  )
+    return a.array;
+  const out = new Float32Array(a.count * a.itemSize);
+  for (let i = 0; i < a.count; i++)
+    for (let j = 0; j < a.itemSize; j++) out[i * a.itemSize + j] = a.getComponent(i, j);
+  return out;
+}
 const tmpQ = new Quaternion();
 const Y = new Vector3(0, 1, 0);
 
@@ -299,18 +327,128 @@ const Y = new Vector3(0, 1, 0);
  * boxes, cylinders, spheres and quads are given in that frame. `uvWorld` gives top faces world-scaled texture
  * coordinates (ground, paving, cobbles).
  */
+/** One batch of a builder as plain arrays (V26-99 P2: built in a worker, transferred). */
+export interface BatchArrays {
+  material: string;
+  cast: boolean;
+  pos: Float32Array;
+  nor: Float32Array;
+  uv: Float32Array | null;
+  idx: Uint16Array | Uint32Array;
+  col: Uint16Array | null;
+  /** min x, y, z, max x, y, z */
+  box: [number, number, number, number, number, number];
+}
+
+/** A mesh of exported batch arrays, its bounds computed in one pass (like `Builder.meshes`). */
+export function meshFromArrays(a: BatchArrays, material: Material): Mesh {
+  const g = new Geometry();
+  g.setAttribute('position', new BufferAttribute(a.pos, 3));
+  g.setAttribute('normal', new BufferAttribute(a.nor, 3));
+  if (a.uv) g.setAttribute('uv', new BufferAttribute(a.uv, 2));
+  if (a.col) g.setAttribute('color', new Uint16BufferAttribute(a.col, 3, true));
+  g.setIndex(new BufferAttribute(a.idx, 1));
+  const [x0, y0, z0, x1, y1, z1] = a.box;
+  g.boundingBox = new Box3(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
+  g.boundingSphere = new Sphere(
+    new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
+    Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2,
+  );
+  const m = new Mesh(g, material);
+  m.castShadow = a.cast;
+  m.receiveShadow = true;
+  m.userData['batch'] = a.material;
+  return m;
+}
+
+/** The plain-colour texture names of `makeTextures` a material key may use (`<colour>@<texture>`). */
+const KEY_TEXTURES = ['cobble', 'paving', 'roof', 'grass', 'brick', 'tiles'] as const;
+
+/**
+ * V26-99 P2: the shared vertex-coloured class of a material key of `materialFor` — `vc:<lambert|basic>:<side>:<texture>`
+ * and the palette colour its vertices carry (the same look: a plain colour times the class's texture).
+ */
+export function vcClassOf(key: string): {
+  cls: string;
+  colour: PaletteKey;
+  mix?: { to: PaletteKey; t: number };
+} {
+  if (key === 'ground') return { cls: 'vc:lambert:0:', colour: 'grass2' };
+  // V26-107: `ground:<colour>` — lit, plain, casting no shadow (the mountains, the river's banks); `ground:<a>~<b>~<n>`
+  // = colour a mixed with n eighths of colour b (the mountains' facets: slopes, cliffs, snow, haze)
+  if (key.startsWith('ground:')) {
+    const [c, to, n] = key.slice(7).split('~') as [string, string | undefined, string | undefined];
+    const colour = c in TOKENS ? (c as PaletteKey) : 'grass2';
+    if (to && to in TOKENS && n !== undefined)
+      return { cls: 'vc:lambert:0:', colour, mix: { to: to as PaletteKey, t: Number(n) / 8 } };
+    return { cls: 'vc:lambert:0:', colour };
+  }
+  if (key.startsWith('flat:')) {
+    const c = key.slice(5);
+    return { cls: 'vc:basic:0:', colour: c in TOKENS ? (c as PaletteKey) : 'lamp' };
+  }
+  const [color, map] = key.split('@') as [string, string | undefined];
+  const tex = map && (KEY_TEXTURES as readonly string[]).includes(map) ? map : '';
+  return {
+    cls: `vc:lambert:${key === 'water' ? DoubleSide : 0}:${tex}`,
+    colour: color in TOKENS ? (color as PaletteKey) : 'stone',
+  };
+}
+
+/** The colour of a `ground:` key (`vcClassOf`): its palette colour, mixed with the second one when it names a mix. */
+export function groundColour(key: string, p: Partial<Record<PaletteKey, Color>>): Color {
+  const c = vcClassOf(key);
+  const out = (p[c.colour] ?? p.grass2 ?? new Color()).clone();
+  const to = c.mix && p[c.mix.to];
+  if (c.mix && to) out.lerp(to, c.mix.t);
+  return out;
+}
+
+/** The shared material of a `vc:` class key (`vcClassOf`, `createMaterialClasses`). */
+export function vcMaterial(cls: string, t: Textures): Material {
+  const [, kind, side, tex] = cls.split(':') as [string, string, string, string];
+  const map = tex ? ((t as unknown as Record<string, Texture | null>)[tex] ?? null) : null;
+  const params = { vertexColors: true, side: Number(side) as Side, map };
+  return kind === 'basic' ? new MeshBasicMaterial(params) : new MeshLambertMaterial(params);
+}
+
+/**
+ * V26-99 P2 (S26): a Builder that sorts its primitives by map area and material class. `areaOf` names the area of a world
+ * point (a primitive wider than `areaSize` goes to area -1); `classOf` maps a material key to a shared material class
+ * whose colour the primitive's vertices carry (16-bit), or null to keep the key's own material.
+ */
+export interface BuilderOptions {
+  areaOf?: (x: number, z: number) => number;
+  areaSize?: number;
+  classOf?: (key: string) => { cls: string; colour: Color } | null;
+}
+
+/** Whether the batches of a material key cast shadows (the unlit glow and the ground do not). */
+const castsShadow = (key: string) => !key.startsWith('flat:') && !key.startsWith('ground');
+
 export class Builder {
   readonly batches = new Map<string, Batch>();
   private frame = new Matrix4();
   private stack: Matrix4[] = [];
+  private readonly classes = new Map<string, { cls: string; colour: Color } | null>();
 
-  push(x: number, y: number, z: number, ry = 0): void {
+  constructor(private readonly options: BuilderOptions = {}) {}
+
+  /** Enters a frame moved to (x, y, z), turned by `ry` and scaled by `s` (a number or per axis — 024: the Buddha statue). */
+  push(
+    x: number,
+    y: number,
+    z: number,
+    ry = 0,
+    s: number | readonly [number, number, number] = 1,
+  ): void {
+    const [sx, sy, sz] = typeof s === 'number' ? [s, s, s] : s;
     this.stack.push(this.frame.clone());
     this.frame.multiply(
       new Matrix4().compose(
         new Vector3(x, y, z),
         tmpQ.setFromAxisAngle(Y, ry),
-        new Vector3(1, 1, 1),
+        new Vector3(sx, sy, sz),
       ),
     );
   }
@@ -322,7 +460,7 @@ export class Builder {
   private batch(key: string): Batch {
     let b = this.batches.get(key);
     if (!b) {
-      b = { pos: [], nor: [], uv: [], idx: [] };
+      b = newBatch();
       this.batches.set(key, b);
     }
     return b;
@@ -330,25 +468,129 @@ export class Builder {
 
   /** Appends `geo` placed by `local` (then the current frame). */
   add(key: string, geo: BufferGeometry, local: Matrix4, uvWorld = 0): void {
-    const b = this.batch(key);
     const m = tmpM.multiplyMatrices(this.frame, local);
+    let b: Batch;
+    let colour: Color | null = null;
+    if (this.options.areaOf || this.options.classOf) {
+      // V26-99 P2: sorted by material class and map area
+      let batchKey = key;
+      let material = key;
+      if (this.options.classOf) {
+        let c = this.classes.get(key);
+        if (c === undefined) {
+          c = this.options.classOf(key);
+          this.classes.set(key, c);
+        }
+        if (c) {
+          colour = c.colour;
+          material = c.cls;
+          batchKey = `${c.cls}|${castsShadow(key) ? 1 : 0}`;
+        }
+      }
+      if (this.options.areaOf) {
+        if (!geo.boundingSphere) geo.computeBoundingSphere();
+        const sphere = geo.boundingSphere;
+        tmpC.copy(sphere?.center ?? tmpC.set(0, 0, 0)).applyMatrix4(m);
+        const wide =
+          (sphere?.radius ?? 0) * 2 * m.getMaxScaleOnAxis() > (this.options.areaSize ?? Infinity);
+        batchKey += `#${wide ? -1 : this.options.areaOf(tmpC.x, tmpC.z)}`;
+      }
+      b = this.batch(batchKey);
+      if (!b.material) {
+        b.material = material;
+        b.cast = castsShadow(key);
+      }
+      if (colour && !b.col) b.col = new Uint16Array(b.pos.length);
+    } else b = this.batch(key);
     const nm = tmpNM.getNormalMatrix(m);
-    const p = geo.getAttribute('position');
-    const n = geo.getAttribute('normal');
-    const uv = geo.getAttribute('uv');
-    const base = b.pos.length / 3;
-    for (let i = 0; i < p.count; i++) {
-      tmpV.fromBufferAttribute(p, i).applyMatrix4(m);
-      b.pos.push(tmpV.x, tmpV.y, tmpV.z);
-      tmpN.fromBufferAttribute(n, i).applyMatrix3(nm).normalize();
-      b.nor.push(tmpN.x, tmpN.y, tmpN.z);
-      if (uvWorld) b.uv.push(tmpV.x * uvWorld, tmpV.z * uvWorld);
-      else if (uv) b.uv.push(uv.getX(i), uv.getY(i));
-      else b.uv.push(0, 0);
-    }
+    const p = plain(geo.getAttribute('position'));
+    const n = plain(geo.getAttribute('normal'));
+    const uvAttr = geo.getAttribute('uv') as
+      BufferAttribute | InterleavedBufferAttribute | undefined;
+    const uv = uvAttr ? plain(uvAttr) : null;
     const index = geo.getIndex();
-    if (index) for (let i = 0; i < index.count; i++) b.idx.push(base + index.getX(i));
-    else for (let i = 0; i < p.count; i++) b.idx.push(base + i);
+    const count = geo.getAttribute('position').count;
+    b.reserve(count, index ? index.count : count);
+    const base = b.verts;
+    // the matrices' elements read once (column-major); an affine transform (no perspective divide)
+    const e = m.elements;
+    const m0 = e[0]!,
+      m1 = e[1]!,
+      m2 = e[2]!,
+      m4 = e[4]!,
+      m5 = e[5]!,
+      m6 = e[6]!;
+    const m8 = e[8]!,
+      m9 = e[9]!,
+      m10 = e[10]!,
+      m12 = e[12]!,
+      m13 = e[13]!,
+      m14 = e[14]!;
+    const ne = nm.elements;
+    const n0 = ne[0]!,
+      n1 = ne[1]!,
+      n2 = ne[2]!,
+      n3 = ne[3]!,
+      n4 = ne[4]!,
+      n5 = ne[5]!;
+    const n6 = ne[6]!,
+      n7 = ne[7]!,
+      n8 = ne[8]!;
+    const { pos, nor, uv: uvs } = b;
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      const x = p[i3]!;
+      const y = p[i3 + 1]!;
+      const z = p[i3 + 2]!;
+      const wx = m0 * x + m4 * y + m8 * z + m12;
+      const wy = m1 * x + m5 * y + m9 * z + m13;
+      const wz = m2 * x + m6 * y + m10 * z + m14;
+      const o3 = (base + i) * 3;
+      pos[o3] = wx;
+      pos[o3 + 1] = wy;
+      pos[o3 + 2] = wz;
+      const nx = n[i3]!;
+      const ny = n[i3 + 1]!;
+      const nz = n[i3 + 2]!;
+      const tx = n0 * nx + n3 * ny + n6 * nz;
+      const ty = n1 * nx + n4 * ny + n7 * nz;
+      const tz = n2 * nx + n5 * ny + n8 * nz;
+      const k = 1 / (Math.sqrt(tx * tx + ty * ty + tz * tz) || 1);
+      nor[o3] = tx * k;
+      nor[o3 + 1] = ty * k;
+      nor[o3 + 2] = tz * k;
+      const o2 = (base + i) * 2;
+      if (uvWorld) {
+        uvs[o2] = wx * uvWorld;
+        uvs[o2 + 1] = wz * uvWorld;
+      } else if (uv) {
+        uvs[o2] = uv[i * 2]!;
+        uvs[o2 + 1] = uv[i * 2 + 1]!;
+      } else {
+        uvs[o2] = 0;
+        uvs[o2 + 1] = 0;
+      }
+    }
+    if (colour && b.col) {
+      const r = Math.round(Math.min(1, Math.max(0, colour.r)) * 65535);
+      const g = Math.round(Math.min(1, Math.max(0, colour.g)) * 65535);
+      const bl = Math.round(Math.min(1, Math.max(0, colour.b)) * 65535);
+      const col = b.col;
+      for (let i = 0; i < count; i++) {
+        const o3 = (base + i) * 3;
+        col[o3] = r;
+        col[o3 + 1] = g;
+        col[o3 + 2] = bl;
+      }
+    }
+    const idx = b.idx;
+    let c = b.count;
+    if (index) {
+      const ia = index.array;
+      for (let i = 0; i < index.count; i++) idx[c++] = base + ia[i]!;
+    } else for (let i = 0; i < count; i++) idx[c++] = base + i;
+    b.count = c;
+    b.verts = base + count;
   }
 
   box(
@@ -365,11 +607,7 @@ export class Builder {
     this.add(
       key,
       unitBox(),
-      new Matrix4().compose(
-        new Vector3(x, y, z),
-        tmpQ.setFromAxisAngle(Y, ry),
-        new Vector3(w, h, d),
-      ),
+      tmpL.compose(tmpP.set(x, y, z), tmpQ.setFromAxisAngle(Y, ry), tmpS.set(w, h, d)),
       uvWorld,
     );
   }
@@ -379,7 +617,7 @@ export class Builder {
     this.add(
       key,
       unitCyl(seg, top),
-      new Matrix4().compose(new Vector3(x, y + h / 2, z), tmpQ.identity(), new Vector3(r, h, r)),
+      tmpL.compose(tmpP.set(x, y + h / 2, z), tmpQ.identity(), tmpS.set(r, h, r)),
     );
   }
 
@@ -396,7 +634,7 @@ export class Builder {
     this.add(
       key,
       unitSphere(seg, Math.max(6, Math.round(seg * 0.75))),
-      new Matrix4().compose(new Vector3(x, y, z), tmpQ.identity(), new Vector3(rx, ry, rz)),
+      tmpL.compose(tmpP.set(x, y, z), tmpQ.identity(), tmpS.set(rx, ry, rz)),
     );
   }
 
@@ -404,11 +642,7 @@ export class Builder {
     this.add(
       key,
       unitCone(seg),
-      new Matrix4().compose(
-        new Vector3(x, y + h / 2, z),
-        tmpQ.setFromAxisAngle(Y, ry),
-        new Vector3(r, h, r),
-      ),
+      tmpL.compose(tmpP.set(x, y + h / 2, z), tmpQ.setFromAxisAngle(Y, ry), tmpS.set(r, h, r)),
     );
   }
 
@@ -425,7 +659,7 @@ export class Builder {
     this.add(
       key,
       unitDisc(seg),
-      new Matrix4().compose(new Vector3(x, y, z), tmpQ.identity(), new Vector3(r, 1, sz)),
+      tmpL.compose(tmpP.set(x, y, z), tmpQ.identity(), tmpS.set(r, 1, sz)),
       uvWorld,
     );
   }
@@ -443,7 +677,7 @@ export class Builder {
     g.setAttribute('uv', new Float32BufferAttribute(uv.flat(), 2));
     g.setIndex([0, 1, 2, 0, 2, 3]);
     g.computeVertexNormals();
-    this.add(key, g, new Matrix4());
+    this.add(key, g, IDENTITY);
     g.dispose();
   }
 
@@ -469,28 +703,105 @@ export class Builder {
     g.setAttribute('uv', new Float32BufferAttribute(uv.flat(), 2));
     g.setIndex([0, 1, 2]);
     g.computeVertexNormals();
-    this.add(key, g, new Matrix4());
+    this.add(key, g, IDENTITY);
     g.dispose();
+  }
+
+  /**
+   * V26-99 P2: the batches as plain arrays (exact sizes) — what a worker hands back to the scene (`meshFromArrays`).
+   * The builder is emptied like by `meshes()`.
+   */
+  exportBatches(): BatchArrays[] {
+    const out: BatchArrays[] = [];
+    for (const [key, b] of this.batches) {
+      if (!b.count) continue;
+      const idx = b.idx.subarray(0, b.count);
+      const material = b.material || key;
+      const pos = b.pos.slice(0, b.verts * 3);
+      // the bounds here too (a worker computes them off the main thread)
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let z0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      let z1 = -Infinity;
+      for (let i = 0; i < pos.length; i += 3) {
+        const x = pos[i]!;
+        const y = pos[i + 1]!;
+        const z = pos[i + 2]!;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+        if (z < z0) z0 = z;
+        if (z > z1) z1 = z;
+      }
+      out.push({
+        material,
+        cast: b.material ? b.cast : castsShadow(key),
+        pos,
+        nor: b.nor.slice(0, b.verts * 3),
+        // an untextured vertex-coloured class needs no texture coordinates (less to upload)
+        uv:
+          material.startsWith('vc:') && material.endsWith(':') ? null : b.uv.slice(0, b.verts * 2),
+        idx: b.verts <= 65535 ? new Uint16Array(idx) : idx.slice(),
+        col: b.col ? b.col.slice(0, b.verts * 3) : null,
+        box: [x0, y0, z0, x1, y1, z1],
+      });
+    }
+    this.batches.clear();
+    return out;
   }
 
   /** One mesh per material key (shadows on). */
   meshes(material: (key: string) => Material): Mesh[] {
     const out: Mesh[] = [];
     for (const [key, b] of this.batches) {
-      if (!b.idx.length) continue;
+      if (!b.count) continue;
       const g = new Geometry();
-      g.setAttribute('position', new Float32BufferAttribute(b.pos, 3));
-      g.setAttribute('normal', new Float32BufferAttribute(b.nor, 3));
-      g.setAttribute('uv', new Float32BufferAttribute(b.uv, 2));
-      g.setIndex(b.idx);
-      g.computeBoundingSphere();
-      g.computeBoundingBox();
-      const m = new Mesh(g, material(key));
-      m.castShadow = !key.startsWith('flat:') && !key.startsWith('ground');
+      g.setAttribute('position', new BufferAttribute(b.pos.slice(0, b.verts * 3), 3));
+      g.setAttribute('normal', new BufferAttribute(b.nor.slice(0, b.verts * 3), 3));
+      g.setAttribute('uv', new BufferAttribute(b.uv.slice(0, b.verts * 2), 2));
+      // 16-bit indices when they fit (half the memory, the common case for one item's batch)
+      const idx = b.idx.subarray(0, b.count);
+      g.setIndex(new BufferAttribute(b.verts <= 65535 ? new Uint16Array(idx) : idx.slice(), 1));
+      // V26-99 P1-2: the bounds in one tight pass over the positions (the sphere around the box)
+      const pos = g.getAttribute('position').array as Float32Array;
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let z0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      let z1 = -Infinity;
+      for (let i = 0; i < pos.length; i += 3) {
+        const x = pos[i]!;
+        const y = pos[i + 1]!;
+        const z = pos[i + 2]!;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+        if (z < z0) z0 = z;
+        if (z > z1) z1 = z;
+      }
+      g.boundingBox = new Box3(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
+      g.boundingSphere = new Sphere(
+        new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
+        Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2,
+      );
+      if (b.col)
+        g.setAttribute('color', new Uint16BufferAttribute(b.col.slice(0, b.verts * 3), 3, true));
+      const matKey = b.material || key;
+      const m = new Mesh(g, material(matKey));
+      m.castShadow = b.material ? b.cast : castsShadow(key);
       m.receiveShadow = true;
-      m.userData['batch'] = key;
+      m.userData['batch'] = matKey;
       out.push(m);
     }
+    // the content is copied out: the arrays serve the next batches of the build
+    for (const b of this.batches.values())
+      if (batchPool.length < POOL_MAX && b.pos.length <= 3 * POOL_VERTS) batchPool.push(b);
+    this.batches.clear();
     return out;
   }
 }
@@ -1369,12 +1680,18 @@ export interface ItemArt {
   features?: string[];
   /** 022 V26-57: the parts a tap treats as the building (AC-22.4), by key, in the item's group. */
   parts?: Record<string, Object3D>;
+  /**
+   * 022 NFR-17 (QA only): the screen box of a §7 checklist feature, in the item's frame as [cx, cy, cz, sx, sy, sz] (centre
+   * and size, metres) — no object: it is read by the `qa()` hook under automation.
+   */
+  featureBoxes?: Record<string, readonly [number, number, number, number, number, number]>;
 }
 
 export interface Animated {
   obj: Object3D;
   /** flag / bulb (019); V26-57: swing (lanterns), spin (the milk-tea cup), revolve (a door), flutter (an awning). */
-  kind: 'flag' | 'bulb' | 'swing' | 'spin' | 'revolve' | 'flutter';
+  /** V26-70: sails (the farm windmill's, turning about z). */
+  kind: 'flag' | 'bulb' | 'swing' | 'spin' | 'revolve' | 'flutter' | 'sails';
   phase: number;
 }
 
@@ -1537,47 +1854,6 @@ export function buildItem(
       for (const s of [-1, 1])
         b.cyl('post', w / 2 - 0.2 + s * 0.06, 1.28, fz + 0.48, 0.025, 0.02, 8);
       return { top: 3.1 };
-    }
-    case 'lucky': {
-      // 021 AC-2.1: the lucky number stall — red walls under a gold roof (unlike every house), a red awning, a red signboard with a gold coin over
-      // the door and two red lanterns with gold caps hanging at the front corners
-      house(
-        b,
-        {
-          w,
-          d,
-          h: 1.8,
-          wall: 'awning',
-          roof: 'gold',
-          ridge: 'x',
-          door: true,
-          shop: true,
-          chimney: false,
-          balcony: false,
-          shutters: null,
-        },
-        rng,
-      );
-      b.box('brand', 0, 1.62, fz + 0.07, w * 0.72, 0.34, 0.06);
-      b.box('gold', 0, 1.62, fz + 0.05, w * 0.72 + 0.08, 0.42, 0.04);
-      b.add(
-        'gold',
-        unitCyl(28),
-        new Matrix4().compose(
-          new Vector3(0, 1.62, fz + 0.11),
-          new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
-          new Vector3(0.2, 0.03, 0.2),
-        ),
-      );
-      b.box('brand', 0, 1.62, fz + 0.13, 0.07, 0.07, 0.02);
-      for (const s of [-1, 1]) {
-        const x = s * (w / 2 - 0.18);
-        b.box('post', x, 1.5, fz + 0.18, 0.03, 0.03, 0.3);
-        b.cyl('gold', x, 1.34, fz + 0.32, 0.05, 0.04, 10);
-        b.sphere('brand', x, 1.22, fz + 0.32, 0.12);
-        b.cyl('gold', x, 1.06, fz + 0.32, 0.045, 0.04, 10);
-      }
-      return { top: 2.9 };
     }
     case 'soon1': {
       // corner house with a purple roof and a little turret; door shut with a lock
@@ -1767,6 +2043,7 @@ function buildTopicShop(
 /** Fresh materials for one material key of the batches. */
 export function materialFor(key: string, p: Palette, t: Textures): Material {
   if (key === 'ground') return new MeshLambertMaterial({ color: p.grass2 });
+  if (key.startsWith('ground:')) return new MeshLambertMaterial({ color: groundColour(key, p) });
   if (key.startsWith('flat:')) {
     const color = p[key.slice(5) as PaletteKey] ?? p.lamp;
     return new MeshBasicMaterial({ color });

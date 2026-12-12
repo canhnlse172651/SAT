@@ -46,14 +46,20 @@
   background: var(--surface);
   box-shadow: var(--shadow-raise);
 }
+/* owner 2026-12-10: the title's text like the bar's buttons ("Quay lại", "Lịch sử xu") — same font, size, weight and height */
 .village-bar__title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   margin: 0;
-  padding: var(--sp-1) var(--sp-3);
+  padding: 0 var(--sp-4);
   border-radius: var(--r-pill);
   background: var(--surface);
   box-shadow: var(--shadow-raise);
-  font-family: var(--font-display);
-  font-size: var(--fs-xl);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
 .village-bar__title:focus {
@@ -84,8 +90,8 @@
   min-height: 44px;
   background: var(--surface);
 }
-/* the bar's controls in the chat's dark style (owner follow-up, V26-52): dark pills on the chat panel's surface with its
-   light blur, white text, a bright rim so each stands out from the map behind — by its fill on a light map, by the rim on
+/* the bar's controls in the chat's dark style (owner follow-up, V26-52): dark pills on the chat panel's pre-tinted surface (V26-99:
+   no backdrop blur over the live map), white text, a bright rim so each stands out from the map behind — by its fill on a light map, by the rim on
    a dark or mid-tone one (tokens.test.ts); green focus ring; solid under the accessibility settings */
 .village-bar .village-bar__back,
 .village-bar .village-bar__title,
@@ -94,8 +100,6 @@
   border: 1px solid var(--chat-rim);
   border-radius: var(--r-pill);
   background: var(--chat-panel);
-  -webkit-backdrop-filter: blur(var(--chat-blur));
-  backdrop-filter: blur(var(--chat-blur));
   color: var(--chat-ink);
   box-shadow: var(--shadow-raise);
 }
@@ -112,14 +116,12 @@
   box-shadow: var(--shadow-raise);
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .village-label,
+  .village-label__pill,
   .village-bar .village-bar__back,
   .village-bar .village-bar__title,
   .village-bar .village-bar__balance,
   .village-bar .village-bar__coins > .btn {
     background: var(--chat-panel-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 .village-bar__error {
@@ -146,26 +148,21 @@
   opacity: 0;
 }
 /* the floating names in the chat's dark see-through style, as compact as NFR-4 allows (owner follow-up): a ~26 px pill
-   of 14 px white text on the chat panel surface with its light blur and a bright rim (text ≥ 4.5:1, edge ≥ 3:1 over any
-   map colour — tokens.test.ts); the touch area still reaches 44 × 44 px through an invisible margin (::before), which
-   VillageMap counts when it raises names so two touch areas never overlap */
+   of 14 px white text on the chat's dark solid surface with a bright rim (text ≥ 4.5:1 over any map colour, edge ≥ 3:1). The button around it is the touch area — 46 px tall (≥ 44 px, NFR-4), see-through — and VillageMap raises
+   whole touch boxes, so two touch areas never overlap; the pill sits in the middle of its box, right above the building */
 .village-label {
   position: absolute;
   left: 0;
   top: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  /* 021: room for "Cửa hàng số may mắn" in one line */
-  max-width: 200px;
-  padding: 3px 10px;
-  border: 1px solid var(--chat-rim);
-  border-radius: var(--r-pill);
-  background: var(--chat-panel);
-  -webkit-backdrop-filter: blur(var(--chat-blur));
-  backdrop-filter: blur(var(--chat-blur));
+  justify-content: center;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--chat-ink);
-  box-shadow: var(--shadow-raise);
   font: inherit;
   font-size: var(--fs-base);
   font-weight: 700;
@@ -174,18 +171,26 @@
   cursor: pointer;
   pointer-events: auto;
   transform: translate(-200px, -200px);
-  will-change: transform;
 }
-.village-label::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100%, 44px);
-  height: 44px;
-  transform: translate(-50%, -50%);
+.village-label:focus-visible {
+  outline: none;
 }
-.village-label::after {
+.village-label__pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* 021: room for "Cửa hàng số may mắn" in one line */
+  max-width: 200px;
+  padding: 3px 10px;
+  border: 1px solid var(--chat-rim);
+  border-radius: var(--r-pill);
+  /* the chat's solid surface: the names stay ≥ 4.5:1 over the brightest roofs and pavements and the pill reads as one
+     colour behind its text (NFR-4) */
+  background: var(--chat-panel-solid);
+  box-shadow: var(--shadow-raise);
+}
+.village-label__pill::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -202,7 +207,8 @@
   left: 50%;
   top: calc(100% + 6px);
   width: 2px;
-  height: max(0px, calc(var(--lift, 0px) - 2px));
+  /* at least a short line even for a name raised by a pixel or two */
+  height: max(2px, calc(var(--lift, 0px) - 2px));
   border-radius: 1px;
   background: var(--chat-rim);
   transform: translateX(-50%);
@@ -212,15 +218,16 @@
   display: block;
 }
 /* a name that slides up into the bar's band is hidden there — the bar's dark pills are see-through, so it would show cut
-   behind them; it comes back below the bar, and keyboard focus (which reveals the building) shows it at once */
+   behind them; it comes back below the bar, and keyboard focus (which reveals the building) shows it at once; a name
+   over one of the map's round buttons is hidden the same way (NFR-4) */
 .village-label[data-under-bar]:not(:focus-visible) {
   opacity: 0;
   pointer-events: none;
 }
-.village-label:hover {
-  background: var(--chat-panel) linear-gradient(var(--chat-bubble), var(--chat-bubble));
+.village-label:hover .village-label__pill {
+  background: var(--chat-panel-solid) linear-gradient(var(--chat-bubble), var(--chat-bubble));
 }
-.village-label:focus-visible {
+.village-label:focus-visible .village-label__pill {
   outline: 2px solid var(--chat-mine);
   outline-offset: 2px;
 }
@@ -332,7 +339,7 @@
   flex: 1 1 auto;
   min-height: 0;
   margin: 0;
-  padding: 6px;
+  padding: 2px;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -344,12 +351,11 @@
 .village-guide__list::-webkit-scrollbar {
   display: none;
 }
-/* a thin separator in a 2 px band between two rows (a press there is a press on the menu, AC-16.4); 022 V26-57: 44 px
-   rows so the nine rows fit under 70 % of a 640 px window (9 × 44 + 8 × 2 + 14 = 426 px — 022 AC-2.6, NFR-9) */
+/* a thin separator line on the top edge of every row after the first (a press on it is a press on the row, AC-16.4);
+   44 px rows packed edge to edge so the "Giao tiếp" submenu on a phone — "Quay lại" + 9 rows — fits under 70 % of a
+   640 px window without scrolling: 10 × 44 + 2 × 2 + 2 = 446 px ≤ 448 px (022 AC-2.6, NFR-9; 019 AC-14.3) */
 .village-guide__list > li + li {
-  padding-top: 2px;
-  background: linear-gradient(var(--border), var(--border)) 12px 0.5px / calc(100% - 24px) 1px
-    no-repeat;
+  background: linear-gradient(var(--border), var(--border)) 12px 0 / calc(100% - 24px) 1px no-repeat;
 }
 .village-guide__dest {
   display: flex;
@@ -397,62 +403,87 @@
     animation: village-guide-in var(--dur-1) var(--ease);
   }
 }
+/* a fade only: the rows keep their full 44 px from the first frame (NFR-4, NFR-10) */
 @keyframes village-guide-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
   }
 }
 
 /* V26-49 (REQ-16): the four round map buttons and the "Chỉ đường" menu as transparent water drops over the 3D map, the
-   same style as 020's chat — a float tint (≤ 70 % with its sheen) over the blurred map, a bright inner rim; text and
+   same style as 020's chat — a float tint (≤ 70 % with its sheen) over the map (V26-99: pre-tinted, no backdrop blur over the live
+   canvas — the contrast over black / white is the tint's own), a bright inner rim; text and
    icons in --text. The buttons keep a dark edge so they stand out on any colour (AC-16.2); the menu's outer edge is a thin
    light grey line, no dark border (V26-50, AC-16.5) — its rows, soft shadow and rim make it out. Solid (≥ 95 %, same
    layout) with reduced transparency, more contrast or forced colours (AC-16.3). */
-.village-zoom__btn,
-.village-guide {
+.village-zoom__btn {
   border: 1px solid var(--glass-edge);
   background-color: var(--glass-float);
   background-image: linear-gradient(to bottom, var(--glass-sheen), transparent 60%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.25);
   box-shadow:
     inset 0 1px 0 var(--glass-rim),
     var(--shadow-raise);
   color: var(--text);
-}
-.village-guide {
-  border-color: var(--glass-line);
-  box-shadow:
-    inset 0 1px 0 var(--glass-rim),
-    var(--shadow-pop);
 }
 .village-zoom__btn:disabled {
   background-color: var(--glass-float);
   color: var(--text);
   opacity: 0.55;
 }
-.village-guide__dest:hover {
-  background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
-}
-.village-guide__icon--wait {
-  background: linear-gradient(var(--glass-sheen), var(--glass-sheen));
-  box-shadow: inset 0 0 0 1px var(--glass-line);
-}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .village-zoom__btn,
-  .village-guide {
+  .village-zoom__btn {
     background-color: var(--glass-solid);
     background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
-/* more contrast asked for: the menu keeps a dark edge (AC-16.5 covers the normal mode only) */
+
+/* V26-100 (owner 2026-12-05: «chỉnh prototype giống với khung nhiệm vụ hằng ngày»): the "Chỉ đường" menu and its submenus
+   take the look of 023's "Nhiệm vụ hằng ngày" panel (020's chat look) — one dark smoky frame (≈ 70 %, pre-tinted, no
+   backdrop blur over the live canvas; 97 % under the accessibility settings), --chat-ink text (≥ 4.5:1), thin light
+   separators, a green focus ring; the round map buttons stay water drops (REQ-16). Rows, sizes and placement unchanged. */
+.village-guide {
+  border: 1px solid var(--chat-bar);
+  border-radius: 24px;
+  background: var(--chat-panel);
+  box-shadow: var(--shadow-pop);
+  color: var(--chat-ink);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .village-guide {
+    background: var(--chat-panel-solid);
+  }
+}
 @media (prefers-contrast: more) {
   .village-guide {
-    border-color: var(--glass-edge);
+    border-color: var(--chat-edge);
   }
+}
+.village-guide__list > li + li {
+  background: linear-gradient(var(--chat-bar), var(--chat-bar)) 12px 0 / calc(100% - 24px) 1px
+    no-repeat;
+}
+/* V26-100 (owner 2026-12-05: «Remove padding right của popup bản đồ»): no right padding — the 3D icons sit at the panel's
+   right edge */
+.village-guide__list {
+  padding-right: 0;
+}
+.village-guide__dest {
+  padding-right: 0;
+  color: var(--chat-ink);
+}
+.village-guide__dest:hover {
+  background: var(--chat-bar);
+}
+.village-guide__dest:focus-visible {
+  outline: 2px solid var(--chat-mine);
+  outline-offset: -2px;
+}
+.village-guide__icon {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.village-guide__icon--wait {
+  background: var(--chat-bar);
+  box-shadow: inset 0 0 0 1px var(--chat-bar);
 }
 
 /* "Trò chơi này sắp ra mắt. Hãy quay lại sau." near the building (AC-7.5) */
@@ -470,122 +501,11 @@
   font-size: var(--fs-sm);
 }
 
-/* 2D map (AC-11.3) */
-.village-grid {
+/* V26-96: without 3D, the error screen fills the window under the bar */
+.village__error {
   position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  padding: 72px var(--sp-4) var(--sp-6);
-  background: linear-gradient(180deg, var(--city-sky), var(--city-grass) 60%);
-}
-/* phones: the bar wraps balance and "Lịch sử xu" on two rows */
-@media (max-width: 719px) {
-  .village-grid {
-    padding-top: 116px;
-  }
-}
-.village-grid__note {
-  max-width: 960px;
-  margin: 0 auto var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--warn-soft);
-  color: var(--warn-text);
-}
-.village-grid__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: var(--sp-3);
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-.village-card {
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-1);
-  width: 100%;
-  min-height: 44px;
-  padding: var(--sp-3);
-  border: 2px solid var(--border);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-}
-.village-card:hover,
-.village-card:focus-visible {
-  border-color: var(--city-glow);
-  outline: 3px solid var(--focus-color);
-  outline-offset: 2px;
-}
-.village-card__name {
-  font-weight: 700;
-}
-.village-card__desc {
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-}
-.village-card__soon {
-  padding: 1px var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--bg-sunk);
-  color: var(--text-2);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-}
-.village-pic {
-  width: 96px;
-  height: 72px;
-}
-.village-pic__ground {
-  fill: var(--city-grass-2);
-}
-.village-pic__path {
-  fill: var(--city-paving);
-}
-.village-pic__arch {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 4;
-}
-.village-pic__flag {
-  fill: var(--brand);
-  stroke: var(--city-trunk);
-  stroke-width: 2;
-}
-.village-pic__navy {
-  fill: var(--studio-blue);
-}
-.village-pic__cyan {
-  fill: var(--studio-cyan);
-}
-.village-pic__board {
-  fill: var(--studio-ring);
-  stroke: var(--medal-1);
-  stroke-width: 1.5;
-}
-.village-pic__wood {
-  fill: var(--city-wood);
-}
-.village-pic__awning {
-  fill: var(--shop-awning);
-}
-.village-pic__gold {
-  fill: var(--medal-1);
-}
-.village-pic__wall {
-  fill: var(--city-wall-1);
-  stroke: var(--city-stone);
-}
-.village-pic__roof {
-  fill: var(--city-roof-1);
-}
-.village-pic__purple {
-  fill: var(--city-roof-purple);
+  inset: var(--village-bar-bottom, 64px) 0 0;
+  min-height: 0;
 }
 
 /* loading screen (AC-7.1, AC-7.2) */
@@ -641,6 +561,10 @@
   color: var(--text);
   overflow: hidden;
 }
+/* V26-96: without 3D the lobby is the error screen */
+.lobby--error {
+  display: flex;
+}
 .lobby__stage {
   position: relative;
   display: grid;
@@ -659,33 +583,6 @@
   height: 100% !important;
   border-radius: 0;
   background: none;
-}
-.lobby-figure2d {
-  display: none;
-  height: 80%;
-  max-height: 320px;
-}
-/* AC-11.4: shown only when the 3D stage is absent */
-.lobby__stage:not(:has(.chibi-stage)) .lobby-figure2d {
-  display: block;
-}
-.lobby-figure2d__shadow {
-  fill: var(--city-grass-2);
-}
-.lobby-figure2d__leg {
-  fill: var(--chibi-blue);
-}
-.lobby-figure2d__body {
-  fill: var(--brand-soft);
-}
-.lobby-figure2d__eye {
-  fill: var(--ink);
-}
-.lobby-figure2d__mouth {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
 }
 .lobby__panel {
   display: flex;
@@ -739,36 +636,6 @@
 .lobby__settings legend {
   padding: 0 var(--sp-1);
   font-weight: 700;
-}
-.lobby-mode {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-}
-.lobby-mode__label {
-  width: 100%;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-.lobby-mode__option {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  min-height: 44px;
-  padding: 0 var(--sp-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-pill);
-  cursor: pointer;
-}
-.lobby-mode__option:has(input:checked) {
-  border-color: var(--primary);
-  background: var(--primary-wash);
-}
-.lobby-mode__option:has(input:disabled) {
-  cursor: default;
-  color: var(--text-3);
-  background: var(--surface-2);
 }
 .lobby__note,
 .lobby__playing {
@@ -832,8 +699,15 @@
   left: 50%;
 }
 
+/* V26-99 P3-1: a lost 3D context takes more than 1 s to come back — a small note under the bar, the map stays usable */
+.village-soon--restore {
+  top: calc(var(--village-bar-bottom, 64px) + var(--sp-2));
+  left: 50%;
+  pointer-events: none;
+}
+
 /* 022 AC-2.2: a topic building's name with the HV's own "{x}/3" — room for the longest topic name in one line */
-.village-label--topic {
+.village-label--topic .village-label__pill {
   max-width: 280px;
 }
 .village-label__count {
@@ -844,40 +718,37 @@
   font-size: var(--fs-sm);
   font-weight: 700;
 }
-.village-card .village-label__count {
-  align-self: flex-start;
-  background: var(--brand-soft);
-  color: var(--brand-strong);
+/* V26-69: "Giao tiếp" opens the rows of the 7 topic buildings under it, indented */
+.village-guide__dest--sub {
+  padding-left: var(--sp-5);
+  font-weight: 600;
 }
-
-/* 022 V26-57 AC-22.6: colours of the 2D pictures of the redesigned places (map palette tokens) */
-.village-pic__red {
-  fill: var(--brand);
+.village-guide__chevron {
+  flex: none;
+  display: inline-flex;
+  color: var(--chat-ink-2);
+  transition: transform var(--dur-1) var(--ease);
 }
-.village-pic__white {
-  fill: var(--city-frame);
+/* V26-91: a group row opens its submenu beside the menu. */
+/* V26-100: the open group row stays highlighted like the chat's active tab; its ‹ chevron at the left edge points to the
+   submenu beside the menu */
+.village-guide__dest[aria-expanded='true'] {
+  background: var(--chat-tab-on);
 }
-.village-pic__dark {
-  fill: var(--city-post);
+.village-guide__dest[aria-expanded='true'] .village-guide__chevron {
+  color: var(--chat-mine);
 }
-.village-pic__glass {
-  fill: var(--city-glass);
+/* the submenu: the same dark panel, placed by DirectionsMenu (top / right / max height inside the map) */
+.village-guide--sub {
+  transform-origin: top right;
 }
-.village-pic__leaf {
-  fill: var(--city-leaf);
+/* phones: no room beside — the submenu covers the menu (which hides under it) and starts with "Quay lại" */
+.village-guide[data-sub-open] {
+  visibility: hidden;
 }
-.village-pic__steel {
-  fill: var(--city-roof-5);
-}
-.village-pic__stone {
-  fill: var(--city-stone);
-}
-.village-pic__pink {
-  fill: var(--city-wall-7);
-}
-.village-pic__peach {
-  fill: var(--city-wall-2);
-}
-.village-pic__paving {
-  fill: var(--city-paving);
+.village-guide__back {
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding-left: var(--sp-3);
+  color: var(--chat-ink-2);
 }

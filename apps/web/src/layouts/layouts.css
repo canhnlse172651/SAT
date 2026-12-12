@@ -274,21 +274,6 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-/* 017 AC-17.1, NFR-13: the cart icon at the right end of the bar, never pushed out by the title or the page content. */
-.hv-head__cart {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-left: auto;
-  border-radius: var(--r-md);
-  color: inherit;
-}
-.hv-head__cart:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
 /* On the dark bar the neutral countdown pill turns light-on-dark; warn / danger keep their fills. */
 .hv-head .xm-timer:not(.xm-timer--warn, .xm-timer--danger) {
   border-color: var(--on-dark-line);
@@ -388,9 +373,6 @@
   .hv-head__title {
     padding-left: 0;
     font-size: 20px;
-  }
-  .hv-head__cart:hover {
-    background: var(--surface-2);
   }
   .hv-head .xm-timer:not(.xm-timer--warn, .xm-timer--danger) {
     border-color: var(--border);
@@ -659,5 +641,15 @@
     left: auto;
     right: 12px;
     transform: translateY(-50%);
+  }
+}
+
+/* 025 AC-8.5: in the installed app on phones the tab bar keeps clear of the home indicator (0 elsewhere). */
+@media (display-mode: standalone) and (max-width: 1023.98px) {
+  .hv-shell:not(.hv-shell--focus) {
+    grid-template-rows: 52px minmax(0, 1fr) calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+  .hv-tabbar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }

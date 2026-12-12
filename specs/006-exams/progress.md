@@ -227,3 +227,20 @@
   (the board is a popup below 1024 px and the "Câu hỏi" card from 1024 px); then a full 006 regression.
 - Blockers / questions: C: has ~220–410 MB free — e2e / replays need ≥ 500 MB (mongodb-memory-server). Nothing else.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/layouts
+
+## Handoff 2026-12-12 02:19 — /test-module 006 (QA, phiên độc lập, hồi quy trước phát hành)
+- Status: 006-exams **approved** (spec mở lại; trạng thái không đổi) · 21/21 done   Branch: feat/024-temple-prayers-and-offerings (commit 74ee2757)
+- Done this session: QA run 2026-12-12-0157 of the 18 "Chưa chạy" cases (TC-065, TC-076, TC-113, TC-117 … TC-131) through Playwright MCP —
+  **18/18 Pass**; report [testing/runs/2026-12-12-0157/report.md](testing/runs/2026-12-12-0157/report.md). Scripts TC-065 / TC-076 / TC-113 rewritten
+  for exam mode V26-4 / V26-7 (popup board from "Câu <n>/<tổng>" below 1024 px, "Câu hỏi" card from 1024 px, "Thoát" instead of the "Bài thi" link);
+  TC-117 … TC-131 new; `helpers.ts` gained `posButton`, `openBoard`, `goToNarrow`, `panel`, `panelBoard`, `boardStates`, `goToAny`, `answerE3Any`
+  (existing helpers untouched). Each script replayed alone: green.
+- Checks run this session: `sdd run build` ✔; 18 × `sdd run test:modules -- 006 TC-###` ✔; `tsc -p specs/tsconfig.json`, ESLint, Prettier on the
+  changed scripts ✔; `sdd trace 006` → the 18 cases' ACs ✅, 10 gaps (AC-17.x, AC-18.x, no task / test case).
+- In progress: —
+- Next: `/test-module 006 <TC…>` (QA) — chạy lại như người dùng và cập nhật script đỏ của TC-008, TC-027, TC-037, TC-063, TC-066, TC-069, TC-070, TC-071, TC-073, TC-074, TC-075,
+  TC-077, TC-080, TC-081, TC-084, TC-086, TC-087, TC-094, TC-116 (replay 2026-12-11-2350-replay-w1; most still use the always-visible board — the
+  new helpers `goToAny` / `answerE3Any` cover both widths); a real app Fail among them goes to `/module 006`; test cases for AC-17.x / AC-18.x are `/module 006`'s.
+  Observation O1: S07 shows the stale row state for < 250 ms right after "Thoát" → "Thoát" (TC-124 still passes).
+- Blockers / questions: none. Verdict FAIL (other red scripts + trace gaps); nothing committed.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 006 TC-126

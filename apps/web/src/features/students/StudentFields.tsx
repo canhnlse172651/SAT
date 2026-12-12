@@ -22,7 +22,8 @@ export function StudentFields({ value, onChange, errors, emailReadOnly }: Props)
         label="Họ tên"
         required
         autoComplete="off"
-        maxLength={100}
+        // Above the 2–100 rule on purpose: a longer name must show "Họ tên phải có 2–100 ký tự." (AC-8.5), not be cut.
+        maxLength={256}
         placeholder="VD: Nguyễn Văn An"
         value={value.displayName}
         onChange={set('displayName')}
@@ -50,7 +51,8 @@ export function StudentFields({ value, onChange, errors, emailReadOnly }: Props)
       <Textarea
         label="Ghi chú"
         rows={1}
-        maxLength={500}
+        // Above the 500 rule on purpose: a longer note must show "Ghi chú tối đa 500 ký tự." (AC-8.5), not be cut.
+        maxLength={2000}
         placeholder="Chỉ giáo viên thấy"
         value={value.note}
         onChange={set('note')}

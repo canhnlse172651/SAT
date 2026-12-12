@@ -560,3 +560,199 @@ export function useClockReset() {
 export async function closeAll(...ctxs: BrowserContext[]) {
   for (const c of ctxs) await c.close().catch(() => undefined);
 }
+
+/* ---------- S09 "Điểm của tôi" since the "Bài" dropdown and the stat tiles (AC-11.13 – AC-11.18, V26-8) ---------- */
+// Added 2026-12-12: the summary is a row of stat tiles and the "Bài tập" group shows one Bài at a time, chosen in the
+// "Bài" dropdown; the helpers above (expectSummary, lessonGroup, setRow, examRow) still describe the older layout.
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The "Bài tập" group (left column from 1024 px). */
+export const setsGroup = (hv: Page) => hv.getByRole('region', { name: 'Bài tập', exact: true });
+/** The "Bài thi" group (right column from 1024 px). */
+export const examsGroup = (hv: Page) => hv.getByRole('region', { name: 'Bài thi', exact: true });
+/** The "Bài" dropdown at the top of the "Bài tập" group. */
+export const lessonPicker = (hv: Page) => hv.getByRole('combobox', { name: 'Bài', exact: true });
+/** The Bài names offered by the dropdown, in order. */
+export const lessonOptions = (hv: Page) => lessonPicker(hv).locator('option').allInnerTexts();
+/** Chooses a Bài in the dropdown as the user does. */
+export async function chooseLesson(hv: Page, lesson: string) {
+  await lessonPicker(hv).selectOption({ label: lesson });
+}
+/** The row of a set (title) in the list of the Bài currently chosen. */
+export const mySetRow = (hv: Page, title: string) =>
+  setsGroup(hv).locator('.rk-row', { has: hv.locator('.rk-row__title', { hasText: new RegExp(`^${esc(title)}$`) }) });
+/** Chooses `lesson` in the dropdown, then gives the row of the set `title`. */
+export async function setRowOf(hv: Page, lesson: string, title: string) {
+  await chooseLesson(hv, lesson);
+  return mySetRow(hv, title);
+}
+/** The row of an exam (name) in the "Bài thi" group. */
+export const myExamRow = (hv: Page, name: string) =>
+  examsGroup(hv).locator('.rk-row', { has: hv.locator('.rk-row__title', { hasText: name }) });
+/** The "Nội dung đã ẩn: …" line. */
+export const hiddenNote = (hv: Page) => hv.getByRole('note').filter({ hasText: 'Nội dung đã ẩn' });
+/** One stat tile of the "Điểm của tôi" summary by its label. */
+export const tile = (hv: Page, label: string) =>
+  summary(hv).locator('.stat-tile', { has: hv.locator('.stat-tile__top', { hasText: label }) });
+
+/** Checks the "Điểm của tôi" summary (stat tiles). `noFormula`: no calculation and no "30%" / "70%" weights (V26-10). */
+export async function expectMine(
+  hv: Page,
+  s: { score?: string; rank?: string; avgEx?: string; nEx?: number; avgExam?: string; nExam?: number; submitted?: string; noFormula?: boolean },
+) {
+  if (s.score !== undefined)
+    await expect(tile(hv, 'Điểm xếp hạng').locator('.stat-tile__v')).toHaveText(new RegExp(`^${esc(s.score)}\\s*/\\s*100$`));
+  if (s.rank !== undefined) await expect(summary(hv).locator('.rk-hero__rank')).toHaveText(s.rank);
+  if (s.avgEx !== undefined) await expect(tile(hv, 'TB bài tập').locator('.stat-tile__v')).toHaveText(s.avgEx);
+  if (s.nEx !== undefined) await expect(tile(hv, 'TB bài tập')).toContainText(`${s.nEx} bộ được tính`);
+  if (s.avgExam !== undefined) await expect(tile(hv, 'TB bài thi').locator('.stat-tile__v')).toHaveText(s.avgExam);
+  if (s.nExam !== undefined) await expect(tile(hv, 'TB bài thi')).toContainText(`${s.nExam} bài thi được tính`);
+  if (s.submitted !== undefined) {
+    const [x, y] = s.submitted.split('/');
+    await expect(tile(hv, 'Bộ bài tập đã nộp').locator('.stat-tile__v')).toHaveText(new RegExp(`^${x}\\s*/\\s*${y}$`));
+  }
+  if (s.noFormula) {
+    for (const t of ['30%', '70%', ' × ', ' = ']) await expect(summary(hv)).not.toContainText(t);
+  }
+}
+
+/* ---------- TC-067 data: An in A; S1a, S2b, S3a, S3b due today (S4a none); An 18/20 on S1a ---------- */
+
+export async function tc067Data(browser: Browser, gv: Page, opts: { classB?: boolean; examY?: boolean } = {}) {
+  const { An } = await people(gv, ['An']);
+  const r = await r1(gv);
+  const A = await newClass(gv, r.cur, [An]);
+  await deadlines(gv, A.id, r, ['S1a', 'S2b', 'S3a', 'S3b']);
+  // TC-069: An also learns in class B, which has exercises (S1a due today there).
+  let B: { id: string; name: string } | null = null;
+  if (opts.classB) {
+    B = await newClass(gv, r.cur, [An]);
+    await deadline(gv, B.id, r.sets.S1a);
+  }
+  // TC-070: exam Y assigned to A.
+  const Y = opts.examY ? await exam(gv, [A.id], { name: `TC-070 Y ${uid()}` }) : null;
+  const an = (await hvPage(browser, An)).page;
+  await submitScore(an, A.id, r.sets.S1a, 18, 20);
+  return { An, r, A, B, Y, an };
+}
+/** The Bài shown as chosen in the "Bài" dropdown. */
+export const chosenLesson = (hv: Page) => lessonPicker(hv).locator('option:checked').innerText();
+
+/* ---------- 011 figures (S09 stage, AC-7.8 – AC-7.15) ---------- */
+
+import { STARTER_FIGURES, decodeFigure, encodeFigure } from '../../../../packages/shared/src/chibi';
+export { STARTER_FIGURES, decodeFigure, encodeFigure };
+
+/** 011 S10 "Nhân vật của tôi" → "Lưu" for the HV signed in on `hv`: owns `owned` (017 dev wallet) and saves `figure`. */
+export async function saveFigure(hv: Page, figure: Record<string, string>, owned: string[] = []) {
+  if (owned.length) await api(hv, 'POST', '/api/dev/game/wallet', { owned });
+  return call(hv, 'PUT', '/api/me/figure', figure);
+}
+/** The stage's drawn figure codes (podium 1st, 2nd, 3rd, then the crowd in class-join order; "-" = default figure). */
+export async function stageFigures(hv: Page): Promise<string[]> {
+  const scene = hv.locator('.rk-scene');
+  await expect(scene).toHaveAttribute('data-figures', /.*/);
+  return ((await scene.getAttribute('data-figures')) ?? '').split(' ').filter(Boolean);
+}
+
+/** Dũng's figure of TC-073: "Nam, Tóc ngắn dựng màu Nâu, Nón: Mũ phù thủy, Áo hoodie màu Xanh lá, Quần dài màu Đen,
+ *  Phụ kiện: Đôi cánh, Giày dép: Bốt" (the items he owns through 017). */
+export const DUNG_FIGURE = {
+  ...STARTER_FIGURES.male,
+  hair: 'spiky',
+  hairColor: 'brown',
+  hat: 'witch',
+  top: 'hoodie',
+  bottom: 'pants',
+  accessory: 'wings',
+  shoes: 'boots',
+} as Record<string, string>;
+export const DUNG_ITEMS = ['hat:witch', 'top:hoodie', 'bottom:pants', 'accessory:wings', 'shoes:boots'];
+
+/* ---------- TC-073 data: class A — An (1st), Bình (2nd), Chi (3rd), Dũng (no rank, saved figure); An saved nothing ---------- */
+
+export async function tc073Data(browser: Browser, gv: Page, opts: { extra?: string[] } = {}) {
+  const ids = await people(gv, ['An', 'Bình', 'Chi', 'Dũng']);
+  const extra: string[] = [];
+  for (const n of opts.extra ?? []) extra.push(await student(gv, n));
+  const r = await r1(gv);
+  const A = await newClass(gv, r.cur, [ids.An, ids.Bình, ids.Chi, ids.Dũng, ...extra]);
+  await deadline(gv, A.id, r.sets.S1a);
+  const pages = {} as Record<'An' | 'Bình' | 'Chi' | 'Dũng', Page>;
+  for (const [w, s] of [['An', 9], ['Bình', 8], ['Chi', 7], ['Dũng', null]] as const) {
+    pages[w] = (await hvPage(browser, ids[w])).page;
+    if (s !== null) await submitScore(pages[w], A.id, r.sets.S1a, s, 10);
+  }
+  const saved = await saveFigure(pages.Dũng, DUNG_FIGURE, DUNG_ITEMS);
+  expect(saved.status, JSON.stringify(saved.body)).toBe(200);
+  return { ...ids, extra, r, A, pages };
+}
+
+/* ---------- TC-078 / TC-079 data: a workspace of its own with a class of 100 activated HV, every figure saved ---------- */
+
+export async function class100(browser: Browser, opts: { figures?: boolean } = {}) {
+  const { workspaceWithStudents, pool } = await import('../../../005-exercises/testing/e2e/helpers');
+  const ws = await workspaceWithStudents(browser, 100);
+  opened.push(ws.ctx);
+  const gv = ws.page;
+  const r = await r1(gv);
+  const C = await newClass(gv, r.cur, ws.students);
+  await deadline(gv, C.id, r.sets.S1a);
+  if (opts.figures) {
+    // 011 "Lưu" for every HV, stored as S10 stores it (dev stand-in: one figure code with every group chosen).
+    const code = encodeFigure(DUNG_FIGURE as Parameters<typeof encodeFigure>[0]);
+    await pool(ws.students, 10, (id: string) => api(gv, 'POST', '/api/dev/profile/figure', { userId: id, code }));
+  }
+  return { gv, students: ws.students, r, C };
+}
+
+/* ---------- TC-072 data: a course of 30 published Bài × 10 published sets, every set with a Hạn nộp (today) ---------- */
+
+export async function bigCourse(gv: Page, studentIds: string[], lessonsN = 30, setsPerLesson = 10) {
+  const { pool } = await import('../../../005-exercises/testing/e2e/helpers');
+  const cur = (await api<{ id: string }>(gv, 'POST', '/api/curricula', { name: `QA 008 GT lớn ${uid()}`, hsk: 1 })).id;
+  const lessons: string[] = [];
+  for (let k = 0; k < lessonsN; k++) lessons.push((await api<{ id: string }>(gv, 'POST', `/api/curricula/${cur}/lessons`, { name: `Bài ${k + 1}` })).id);
+  await pool(lessons, 6, async (l, k) => {
+    for (let s = 0; s < setsPerLesson; s++) {
+      const id = (await api<{ itemId: string }>(gv, 'POST', `/api/lessons/${l}/items`, { section: 'exercise' })).itemId;
+      await api(gv, 'POST', `/api/lessons/${l}/items/${id}/publish`, {
+        expectedVersion: await itemVersion(gv, l, id),
+        title: `Bài ${k + 1} · Bộ ${s + 1}`,
+        content: oneQ(),
+      });
+    }
+    const les = await api<any>(gv, 'GET', `/api/lessons/${l}`);
+    await api(gv, 'POST', `/api/lessons/${l}/publish`, { expectedVersion: les.version, itemIds: [] });
+  });
+  const cls = await newClass(gv, cur, studentIds);
+  for (const l of lessons) await api(gv, 'PUT', `/api/classes/${cls.id}/deadlines`, { target: { lessonId: l }, date: await vnDay(gv) });
+  return { cur, lessons, cls };
+}
+
+/**
+ * Chooses Bài `label` in the "Bài" dropdown the way a user's choice reaches the page (a `change` of the select) and returns
+ * the ms until the list of that Bài is complete (`rows` rows whose titles start with `prefix`) and painted (next frame).
+ */
+export function timeLessonChange(hv: Page, label: string, prefix: string, rows: number) {
+  return hv.evaluate(
+    ({ label, prefix, rows }) =>
+      new Promise<number>((resolve, reject) => {
+        const sel = document.querySelector<HTMLSelectElement>('#rk-lesson');
+        const opt = sel && [...sel.options].find((o) => o.textContent === label);
+        if (!sel || !opt) return reject(new Error(`no option ${label}`));
+        const done = () => {
+          const titles = [...document.querySelectorAll('.rk-mine__col .rk-row__title')].map((e) => e.textContent ?? '');
+          return titles.length === rows && titles.every((t) => t.startsWith(prefix));
+        };
+        const t0 = performance.now();
+        const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!;
+        setter.call(sel, opt.value);
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        const tick = () => (done() ? requestAnimationFrame(() => resolve(performance.now() - t0)) : requestAnimationFrame(tick));
+        if (performance.now() - t0 > 10_000) reject(new Error('timeout'));
+        tick();
+      }),
+    { label, prefix, rows },
+  );
+}

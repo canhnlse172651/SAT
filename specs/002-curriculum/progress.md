@@ -166,3 +166,13 @@
   rồi cập nhật test-cases của chúng.
 - Blockers / questions: inside a Nháp row the set notice's issue list adds nested `listitem`s — scope row locators by name.
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002`.
+
+## Handoff 2026-12-12 01:40 — /test-module 002 (QA, TC "Chưa chạy")
+- Status: 002-curriculum unchanged (not set by this run)   Branch: feat/024-temple-prayers-and-offerings @ 74ee2757
+- Done this session: QA run [2026-12-12-0119](testing/runs/2026-12-12-0119/report.md) with Playwright MCP — TC-027, TC-082 … TC-094
+  **14/14 Pass**; new scripts TC-082 … TC-094, TC-027 rewritten for the V25 item dialog; each replayed green (one TC per command).
+  `sdd trace 002`: Gaps none. test-cases.md: 92 Pass, 2 Thủ công, 0 Chưa chạy. Nothing committed.
+- Next: `/module 002` — sửa các script / hành vi còn đỏ ở [2026-12-11-2250-replay](testing/runs/2026-12-11-2250-replay/report.md)
+  (59/79), rồi `/test-module 002` chạy lại toàn bộ.
+- Blockers / questions: TC-085 — after "Đóng" by mouse, focus sits on `BODY` briefly before returning to "Thêm sau" (end state correct).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 002 TC-082` (one id per command).

@@ -22,7 +22,9 @@ export function PasswordField({ label, error, required, className, ...rest }: Pa
             {...rest}
             {...a11y}
             type={shown ? 'text' : 'password'}
-            maxLength={rest.maxLength ?? 64}
+            // Not 64: a longer password must reach the 8–64 rule check and show its message
+            // (001 AC-2.3) instead of being cut silently. 256 only bounds absurd pastes.
+            maxLength={rest.maxLength ?? 256}
             required={required}
             className={['input', className].filter(Boolean).join(' ')}
           />

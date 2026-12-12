@@ -1,0 +1,142 @@
+{
+  "version": "1.0",
+  "module": "IT-001-to-006",
+  "items": [
+    {
+      "id": "AMB-001",
+      "location": "Output",
+      "description": "Thư mục kết quả",
+      "assumption": "test result/IT-001-to-006/ ở gốc repo (không dùng test-results/ do Playwright xóa)",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-002",
+      "location": "Output",
+      "description": "Chỉ viết TC hay chạy luôn",
+      "assumption": "Chỉ viết TC (.md + .xlsx); thực thi bằng /it-auto-test-e2e sau",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-003",
+      "location": "005/006",
+      "description": "005/006 chưa implement (vòng 1)",
+      "assumption": "Viết TC design-level",
+      "status": "resolved",
+      "resolution": "Không còn áp dụng: 005 implementing 25/25, 006 verified (30/10/2026)"
+    },
+    {
+      "id": "AMB-004",
+      "location": "003:AC-14.5 vs 004:AC-13.4",
+      "description": "HV không thuộc lớp mở link nội dung",
+      "assumption": "Theo 003 + S01",
+      "status": "resolved",
+      "resolution": "Quyết định V19-2 + 005 AC-21.9: theo 003 AC-14.5; thành viên nhưng nội dung ẩn/lưu trữ/Nháp → A05"
+    },
+    {
+      "id": "AMB-005",
+      "location": "003:AC-18.1 vs 004:AC-13.5",
+      "description": "Thông báo khi section bị ẩn lúc HV đang học",
+      "assumption": "S03/S04 dùng chuỗi 004 'Bước học này hiện không còn khả dụng.'",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-006",
+      "location": "003:AC-14.3 vs 004:AC-13.3 vs 005:AC-21.3",
+      "description": "Thông báo lớp chưa bắt đầu",
+      "assumption": "Kiểm theo câu 003 AC-14.3; ghi nhận lệch spec 005 AC-21.3 (A05)",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-007",
+      "location": "001:AC-13.3",
+      "description": "'Bài nộp' chặn xóa HV",
+      "assumption": "Bài nộp 005 + bài thi đã nộp 006 đều chặn; lượt dở không chặn",
+      "status": "resolved",
+      "resolution": "Code: 003 STUDENT_LINKS gộp 005 CLASS_LEARNING + 006 CLASS_EXAMS"
+    },
+    {
+      "id": "AMB-008",
+      "location": "003 §8 vs 003:AC-24.1",
+      "description": "HV 2 lớp cùng hạn hôm nay",
+      "assumption": "2 email (mỗi lớp 1)",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-009",
+      "location": "006 §10 ↔ 003:AC-11.3",
+      "description": "Bài thi chặn xóa lớp; xóa lớp gỡ khỏi bài thi",
+      "assumption": "Cả hai đúng",
+      "status": "resolved",
+      "resolution": "Code + 006 QA: 409 'Không thể xóa lớp đã có bài nộp của học viên.'; xóa lớp gỡ khỏi bài thi"
+    },
+    {
+      "id": "AMB-010",
+      "location": "005:AC-19.4",
+      "description": "Chấm lại áp dụng lớp đã kết thúc",
+      "assumption": "Có",
+      "status": "resolved",
+      "resolution": "Quyết định V18-2"
+    },
+    {
+      "id": "AMB-011",
+      "location": "001/003/008",
+      "description": "HV bị khóa: email nhắc / thành viên / xếp hạng / đang thi",
+      "assumption": "Không nhận nhắc; vẫn trong lớp 'Đã khóa'; vẫn trên bảng; đang thi → tự nộp",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định; 'đang thi → tự nộp' đã xác nhận bởi 006 TC-083"
+    },
+    {
+      "id": "AMB-012",
+      "location": "Project",
+      "description": "Metadata",
+      "assumption": "SAT / mã SAT / vi; TC001… liên tục; tham chiếu NNN:AC-n.m",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-013",
+      "location": "008 vs 003/006 code",
+      "description": "HV 'Đang gửi email' có tính là đã kích hoạt",
+      "assumption": "Theo 008; TC kiểm cả hai phía, ghi 'có thể lệch code'",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-014",
+      "location": "003:AC-21.4 ↔ 008",
+      "description": "Hạn nộp ngày quá khứ",
+      "assumption": "Bộ lập tức Quá hạn, tính 0 cho thành viên đã kích hoạt tại thời điểm hạn",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-015",
+      "location": "008:AC-4.9 vs code 006",
+      "description": "Gỡ lớp khỏi bài thi giữ điểm đã nộp",
+      "assumption": "Kiểm theo spec, ghi 'có thể lệch code'",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-016",
+      "location": "008 S09 vs 003:AC-23.6",
+      "description": "Lớp đã kết thúc: S09 'Quá hạn · 0/100' vs S11 ẩn 'Quá hạn'",
+      "assumption": "Mỗi màn kiểm theo module sở hữu",
+      "status": "skipped",
+      "resolution": "Người dùng chọn 'do the best way' (30/10/2026) — áp dụng giả định mặc định"
+    },
+    {
+      "id": "AMB-017",
+      "location": "006 code",
+      "description": "Lượt thi quá giờ chưa settle có chặn xóa HV/lớp",
+      "assumption": "Phải chặn → TC Regression BUG-006-settle",
+      "status": "skipped",
+      "resolution": "Phát hiện khi phân tích code (digest 005/006 update); đưa vào TC hồi quy"
+    }
+  ]
+}

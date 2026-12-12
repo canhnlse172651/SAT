@@ -11,7 +11,19 @@ import type { AuthPrincipal } from '../../common/auth/auth.types.js';
 import { CurrentUser, Roles } from '../../common/auth/decorators.js';
 import { parse } from '../../common/validation/parse.js';
 import { CityHub } from './city-hub.js';
+import { CityProfiles } from './city-profile.js';
 import { CityService } from './city.service.js';
+
+/**
+ * V26-96 removed the 2D city, and with it the stream's `mode` parameter. A page loaded before that release (or any
+ * older client) still sends `mode=3d|2d`: it is dropped here so those clients keep joining the city instead of a 400.
+ */
+function withoutMode(query: unknown): unknown {
+  if (typeof query !== 'object' || query === null) return query;
+  const { mode, ...rest } = query as Record<string, unknown>;
+  void mode;
+  return rest;
+}
 
 /**
  * 020 "Thành phố trực tuyến" (ADR-0013): one Server-Sent Events stream per tab + plain POSTs. HV only — a GV, another
@@ -23,12 +35,13 @@ export class CityController {
   constructor(
     private readonly city: CityService,
     private readonly hub: CityHub,
+    private readonly profiles: CityProfiles,
   ) {}
 
   /** Joins the workspace's city and streams its events (REQ-1, REQ-2, REQ-9). */
   @Sse('stream')
   stream(@CurrentUser() p: AuthPrincipal, @Query() query: unknown) {
-    return this.city.stream(p, parse(cityStreamQuerySchema, query));
+    return this.city.stream(p, parse(cityStreamQuerySchema, withoutMode(query)));
   }
 
   /** Heartbeat every 3 s (AC-1.5). */
@@ -51,6 +64,12 @@ export class CityController {
   move(@CurrentUser() p: AuthPrincipal, @Body() body: unknown) {
     const b = parse(cityMoveBodySchema, body);
     this.hub.move(p.workspaceId, p.userId, b.cid, 'to' in b ? b.to : null);
+  }
+
+  /** V26-106 (REQ-16): the "Hồ sơ" card of another HV in the caller's city; anyone else = 404 (AC-16.8). */
+  @Get('players/:userId/profile')
+  profile(@CurrentUser() p: AuthPrincipal, @Param('userId') userId: string) {
+    return this.profiles.view(p, userId);
   }
 
   /** Rules acknowledgement and blocks (REQ-8). */

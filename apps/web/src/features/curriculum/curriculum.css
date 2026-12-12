@@ -439,6 +439,10 @@
   gap: var(--sp-4);
   align-items: start;
 }
+/* D-REL-1: without the AI panel (010 not released) the Thủ công panel takes the row */
+.cur-editor-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
 .cur-panel {
   background: var(--surface);
   border: 1px solid var(--border);

@@ -97,9 +97,9 @@ export class ConversationService {
       platform: e.platform,
       stage: e.stage,
       mode: e.mode,
-      view: e.view,
       mistakes: e.mistakes,
       durationMs: e.durationMs,
+      source: e.source,
       result: 'ok',
     });
   }

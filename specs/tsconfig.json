@@ -1,0 +1,18 @@
+{
+  // Replayable scripts saved by the QA agent (/test-module) inside each module folder. They are checked by running them
+  // (`sdd run test:modules`); here only for real type errors — the style rules of the foundation code are relaxed, as in
+  // eslint.config.js (2026-12-08, docs/bugs/2026-12-05-qa-retest-resume.md).
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Playwright callbacks passed to page.evaluate() run in the browser.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": ["*/testing/e2e/**/*.ts"]
+}

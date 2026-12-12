@@ -1,0 +1,157 @@
+{
+  "$comment": "Budgets of docs/perf/2026-12-04-giai-tri-performance-plan.md section 1. Per profile: `default` applies to every screen, a screen key overrides metric by metric. Bound = { min?, max? }. Desktop fpsMean is 58 (plan: 60) to tolerate rAF jitter; jank100 for low = at most 1 in the ~25 s window.",
+  "profiles": {
+    "desk1": {
+      "default": {
+        "readyMs": {
+          "max": 1000
+        },
+        "fpsMean": {
+          "min": 58
+        },
+        "fpsP5": {
+          "min": 55
+        },
+        "jank100": {
+          "max": 0
+        },
+        "longTaskMax": {
+          "max": 100
+        }
+      },
+      "S26": {
+        "readyMs": {
+          "max": 1500
+        },
+        "backMs": {
+          "max": 300
+        },
+        "heapGrowthMB": {
+          "max": 2
+        },
+        "contextRecovered": {
+          "min": 1
+        }
+      },
+      "S31": {
+        "contextRecovered": {
+          "min": 1
+        }
+      }
+    },
+    "desk2": {
+      "default": {
+        "readyMs": {
+          "max": 1000
+        },
+        "fpsMean": {
+          "min": 58
+        },
+        "fpsP5": {
+          "min": 55
+        },
+        "jank100": {
+          "max": 0
+        },
+        "longTaskMax": {
+          "max": 100
+        }
+      },
+      "S26": {
+        "readyMs": {
+          "max": 1500
+        },
+        "backMs": {
+          "max": 300
+        },
+        "heapGrowthMB": {
+          "max": 2
+        },
+        "contextRecovered": {
+          "min": 1
+        }
+      },
+      "S31": {
+        "contextRecovered": {
+          "min": 1
+        }
+      }
+    },
+    "mid": {
+      "default": {
+        "readyMs": {
+          "max": 2000
+        },
+        "fpsMean": {
+          "min": 55
+        },
+        "fpsP5": {
+          "min": 45
+        },
+        "jank100": {
+          "max": 0
+        },
+        "longTaskMax": {
+          "max": 200
+        }
+      },
+      "S26": {
+        "readyMs": {
+          "max": 3000
+        },
+        "backMs": {
+          "max": 500
+        },
+        "heapGrowthMB": {
+          "max": 2
+        },
+        "contextRecovered": {
+          "min": 1
+        }
+      },
+      "S31": {
+        "contextRecovered": {
+          "min": 1
+        }
+      }
+    },
+    "low": {
+      "default": {
+        "readyMs": {
+          "max": 3500
+        },
+        "fpsMean": {
+          "min": 30
+        },
+        "fpsP5": {
+          "min": 25
+        },
+        "jank100": {
+          "max": 1
+        },
+        "longTaskMax": {
+          "max": 300
+        }
+      },
+      "S26": {
+        "readyMs": {
+          "max": 5000
+        },
+        "backMs": {
+          "max": 1000
+        },
+        "heapGrowthMB": {
+          "max": 2
+        },
+        "contextRecovered": {
+          "min": 1
+        }
+      },
+      "S31": {
+        "contextRecovered": {
+          "min": 1
+        }
+      }
+    }
+  }
+}

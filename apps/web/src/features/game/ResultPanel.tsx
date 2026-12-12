@@ -5,8 +5,7 @@ import { type ReviewItem, WordReview } from './WordReview';
 /**
  * "Kết thúc lượt" (017 AC-6.4, AC-6.5, AC-7.1, AC-7.3, AC-7.6, AC-7.7, AC-8.2): distance, coins, the correct-answer
  * bonus, what was credited (capped line), the new balance and "Kỷ lục mới!" once the server answered; "Chưa lưu được
- * kết quả. Đang thử lại…" + "Thử lại" while it waits; the AC-7.6 message when it was refused. Chế độ đơn giản passes
- * `distance` and `coins` as null: no distance, "Xu nhặt được" or record (AC-12.4).
+ * kết quả. Đang thử lại…" + "Thử lại" while it waits; the AC-7.6 message when it was refused.
  */
 export function ResultPanel({
   distance,
@@ -23,8 +22,8 @@ export function ResultPanel({
   onHome,
   onStore,
 }: {
-  distance: number | null;
-  coins: number | null;
+  distance: number;
+  coins: number;
   correct: number;
   asked: number;
   /** The words asked in the run with how they were answered (AC-6.6). */
@@ -50,15 +49,13 @@ export function ResultPanel({
       <h2 id="run-result-title" className="run-panel__title">
         Kết thúc lượt
       </h2>
-      {distance !== null && <p className="run-result__distance">{distance} m</p>}
+      <p className="run-result__distance">{distance} m</p>
       {outcome?.newRecord && <p className="run-result__record">Kỷ lục mới!</p>}
       <dl className="run-result__rows">
-        {coins !== null && (
-          <div>
-            <dt>Xu nhặt được</dt>
-            <dd>{coins}</dd>
-          </div>
-        )}
+        <div>
+          <dt>Xu nhặt được</dt>
+          <dd>{coins}</dd>
+        </div>
         <div>
           <dt>Thưởng câu đúng</dt>
           <dd>

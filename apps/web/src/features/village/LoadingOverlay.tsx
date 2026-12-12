@@ -20,7 +20,7 @@ export function LoadingOverlay({
 }) {
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (failed) panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (failed) panel.current?.querySelector<HTMLButtonElement>('button')?.focus();
     else panel.current?.focus();
   }, [failed]);
   return (
@@ -32,9 +32,7 @@ export function LoadingOverlay({
               {VILLAGE_TEXT.loadFailed(name)}
             </p>
             <div className="village-loading__actions">
-              <Button onClick={onRetry}>
-                {VILLAGE_TEXT.retry}
-              </Button>
+              <Button onClick={onRetry}>{VILLAGE_TEXT.retry}</Button>
               <Button variant="outline" onClick={onBack}>
                 {VILLAGE_TEXT.backToMap}
               </Button>

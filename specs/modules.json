@@ -42,6 +42,10 @@
     {
       "wave": 9,
       "label": "Tự học (toàn hệ thống)"
+    },
+    {
+      "wave": 10,
+      "label": "Ứng dụng cài đặt"
     }
   ],
   "modules": [
@@ -434,6 +438,37 @@
         "S26"
       ],
       "note": "Tự học / Giải trí (V26-56): chỉ dành cho HV, không phụ thuộc lớp; nhiệm vụ, tiến độ và phần thưởng riêng tư, GV không xem, không cấu hình, không tính vào xếp hạng lớp, không hiện trong thành phố trực tuyến. Không có mã màn hình mới (nút, hộp, bảng trên S26). Đếm hoạt động của 017 / 018 / 019 / 022 mà không đổi luật của chúng — 019 / 017 / 020 / 018 / 021 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
+    },
+    {
+      "id": "024",
+      "name": "Chùa — cầu nguyện và cúng dường",
+      "wave": 9,
+      "deps": [
+        "001",
+        "011",
+        "017",
+        "019",
+        "022"
+      ],
+      "mvp": true,
+      "summary": "Công trình #17 \"Chùa\" kiểu chùa Phật giáo Trung Hoa ở ngoại ô của bản đồ S26 (tới bằng \"Đường lên chùa\" rẽ từ \"Đường ra ngoại ô\", dòng #10 \"Chùa\" trong menu \"Chỉ đường\") mở S32 toàn cửa sổ: sân chùa 3D (cổng, lư hương, gác chuông, gác trống) → chánh điện 大雄宝殿 có tượng Phật trên tòa sen, bàn thờ, hòm công đức và các hàng bồ đoàn; 24 bồ đoàn dùng chung theo thời gian thực (HV cùng workspace thấy nhân vật và Họ tên của nhau, không trò chuyện); nhân vật chibi của HV ngồi vào một bồ đoàn, \"Lạy Phật\" (3 lạy), \"Cầu nguyện\" (1 – 500 ký tự, tối đa 10 lời mỗi ngày, báo rõ giáo viên đọc được; xem lại \"Lời cầu nguyện của tôi\") và \"Cúng dường\" (10 – 100.000 xu mỗi lần qua ví 017, xác nhận, trừ đúng một lần, không âm, giao dịch \"Cúng dường ở chùa\"); GV đọc mọi lời cầu nguyện kèm Họ tên HV trên bảng T29 \"Lời cầu nguyện\" (thanh điều hướng Kho tự học: tìm, lọc theo HV / khoảng ngày, \"Đã đọc\" / \"Chưa đọc\"). Bản 2D, bàn phím, giảm chuyển động.",
+      "screens": [
+        "S32",
+        "T29"
+      ],
+      "note": "Tự học / Giải trí (V26-66): chỉ HV dùng chùa, không phụ thuộc lớp; NGOẠI LỆ riêng tư do chủ dự án yêu cầu — GV của workspace đọc được mọi lời cầu nguyện kèm Họ tên HV (HV được báo trên hộp cầu nguyện); HV khác không bao giờ thấy; cúng dường riêng tư, GV không thấy xu. Spec clarified 2026-11-30 (chủ dự án chọn mọi phương án đề xuất). Thêm công trình #17 và dòng menu #10 trên S26 — 019 / 022 / 017 / 021 sửa câu chữ ở lần đổi spec kế tiếp. Chưa có trong prototype."
+    },
+    {
+      "id": "025",
+      "name": "Ứng dụng cài đặt (PWA)",
+      "wave": 10,
+      "deps": [
+        "001"
+      ],
+      "mvp": true,
+      "summary": "SAT cài được thành ứng dụng (PWA) trên điện thoại và máy tính: tên \"SAT – Học tiếng Trung\" / \"SAT\", biểu tượng chữ 汉 trên nền đỏ thương hiệu, cửa sổ riêng không có thanh trình duyệt, mở vào trang chủ theo vai trò (T01 / S01, chưa đăng nhập → A01). Nút \"Cài ứng dụng\" cho cả GV (chân thanh bên) và HV (thanh đầu cạnh giỏ hàng): lời mời cài của Chrome / Edge / Samsung Internet, hộp thoại hướng dẫn 3 bước trên iPhone / iPad (đăng nhập lại một lần sau khi cài); ẩn khi đã cài hay trình duyệt không cho cài. Mở khi không có mạng → \"Không có kết nối mạng\" + \"Thử lại\" (không dữ liệu nào); không bao giờ lưu hay hiển thị dữ liệu của máy chủ từ thiết bị; phần 3D không tải sẵn; lần mở có mạng đầu tiên sau phát hành chạy phiên bản mới.",
+      "screens": [],
+      "note": "Nền tảng, cả hai vai trò (quyết định 2026-12-04): nút cho GV và HV; thông báo đẩy ngoài phạm vi (phase 2); ưu tiên thông tin ứng dụng viết tay + bộ xử lý ngoại tuyến nhỏ, không thêm thư viện PWA (hiến chương IV). Không có mã màn hình mới (nút trong khung GV / HV, hộp thoại hướng dẫn, trạng thái mất mạng). Mọi hành vi của 001 – 024 giữ nguyên. Chưa có trong prototype. Spec clarified 2026-12-04 (chủ dự án chọn phương án A cho cả 4 câu)."
     }
   ]
 }

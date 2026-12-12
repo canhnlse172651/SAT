@@ -2,12 +2,13 @@
 id: 021
 slug: lucky-number-shop
 title: Cửa hàng số may mắn
-status: implementing
+status: verified
 branch: feat/021-lucky-number-shop
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-08
 approved_by: canh
-approved_at: 2026-11-09
+approved_at: 2026-12-04
+reopened_reason: V26-96 bỏ 2D + V26-97 quyết định QA
 ---
 
 # Lucky Number Shop (Cửa hàng số may mắn)
@@ -39,7 +40,8 @@ trung — user sẽ chọn và mua bất kỳ 1 hoặc nhiều con số với gi
 1000».
 
 Module 021 định nghĩa **Cửa hàng số may mắn** trong khu Tự học / Giải trí (chỉ HV, không phụ thuộc lớp). Một cửa hiệu mới
-**"Cửa hàng số may mắn"** đứng cạnh "Cửa hàng" trên bản đồ thành phố S26 (019); chạm vào thì nhân vật của HV đi tới cửa
+**"Cửa hàng số may mắn"** đứng riêng trên một khối phố ở phía đông nam công viên trung tâm của bản đồ thành phố S26 (019;
+V26-74 — trước đó: cạnh "Cửa hàng"); chạm vào thì nhân vật của HV đi tới cửa
 rồi mở màn hình mới **S28** toàn cửa sổ. S28 liệt kê **100 số may mắn từ 1 đến 100 viết bằng chữ Hán giản thể** (一 … 十
 … 三十八 … 一百) **kèm pinyin có dấu thanh** bên dưới, **không hiển thị chữ số Ả Rập** (trình đọc màn hình vẫn đọc giá trị
 của số). HV chọn **1 – 10 số**, mỗi số **100 xu**, xác nhận rồi bị trừ xu một lần. **Mỗi ngày lúc 20:00 giờ Việt Nam**
@@ -48,7 +50,9 @@ trùng một số trúng thưởng nhận 1.000 xu** (gấp 10 lần giá, lãi 
 Mỗi số mua có 10 % cơ hội trúng nên kỳ vọng nhận lại bằng số xu đã mua. Mỗi HV mua **tối đa 10 số mỗi lần quay số**
 (≤ 1.000 xu). Số trúng thưởng không ai biết trước giờ quay; ví xu không bao giờ âm, mỗi lần mua bị trừ và mỗi khoản
 thưởng được cộng đúng một lần. Vé và tiền thưởng là dữ liệu riêng của HV — Giáo viên (GV) không thấy, không cấu hình gì,
-không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của ngày thì mọi HV của workspace đều thấy.
+không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của ngày thì mọi HV của workspace đều thấy. Mỗi lần mua
+thành công được báo cho Nhiệm vụ hằng ngày (023) như một lần "Mua số may mắn"; thông báo hoàn thành nhiệm vụ hiện ngay
+trên S28 (V26-89).
 
 ## 2. Goals & Success Metrics
 
@@ -75,8 +79,8 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
   chấm vé trúng / trượt và cộng thưởng trên ví xu của 017, thực hiện bù lần quay số bị lỡ.
 - **Module 017** — sở hữu ví xu, giao dịch, "Lịch sử xu"; 021 trừ / cộng xu trên cùng ví theo các AC riêng của 021
   (REQ-7, REQ-8, REQ-11, REQ-13).
-- **Module 019** — sở hữu S26 (bản đồ, công trình, tên lơ lửng, nhân vật đi bộ, danh sách tương đương, bản 2D, menu
-  "Chỉ đường"); 021 thêm một công trình và một dòng menu theo REQ-2 (tác động lên câu chữ của 019 ở §10).
+- **Module 019** — sở hữu S26 (bản đồ, công trình, tên lơ lửng, nhân vật đi bộ, danh sách tương đương, menu "Chỉ đường",
+  màn hình lỗi khi không hiển thị được hình 3D — bản 2D đã bỏ, V26-96); 021 thêm một công trình và một dòng menu theo REQ-2 (tác động lên câu chữ của 019 ở §10).
 
 ## 4. User Stories
 
@@ -108,10 +112,11 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 - US-5 (P1): Là HV, tôi muốn tìm Cửa hàng số may mắn trên bản đồ thành phố và đi bộ tới đó như các cửa hiệu khác.
   - Why this priority: S26 là lối vào duy nhất của khu Giải trí (019); thiếu công trình thì HV không tìm thấy cửa hàng.
     Dòng menu "Chỉ đường" (AC-2.5, AC-2.6) là P2.
-  - Independent test: S26 → tòa nhà "Cửa hàng số may mắn" cạnh "Cửa hàng", ngoài lô Khu trò chơi → chạm → nhân vật đi tới
-    cửa → S28 → "Quay lại" → S26, nhân vật đứng trước cửa cửa hàng, quay lưng về cửa; danh sách tương đương / bản 2D có
-    mục "Cửa hàng số may mắn" mở S28 ngay; (P2) "Chỉ đường" có 6 dòng, chọn "Số may mắn" → nhân vật đi tới cửa, không
-    mở S28.
+  - Independent test: S26 → tòa nhà "Cửa hàng số may mắn" đứng riêng trên khối phố phía đông nam công viên (ngay phía
+    nam "Nhà sinh hoạt cộng đồng"), ngoài lô Khu trò chơi → chạm → nhân vật đi tới cửa → S28 → "Quay lại" → S26, nhân
+    vật đứng trước cửa cửa hàng, quay lưng về cửa; danh sách tương đương có mục "Cửa hàng số may mắn" (thứ 7) mở S28
+    ngay (thẻ của bản 2D: bỏ 2026-12-04, V26-96); (P2) "Chỉ đường" có dòng cấp trên cùng "Số may mắn" (thứ 4, sau "Công viên"), chọn → nhân vật đi tới
+    cửa, không mở S28. (Sửa 2026-12-03, V26-95 theo V26-74, V26-90; trước đó: cạnh "Cửa hàng", dòng thứ 6 của 6 dòng.)
 - US-6 (P2): Là HV, tôi muốn xem lại kết quả của 7 lần quay số gần nhất và vé của tôi trong từng lần.
   - Why this priority: tiện, không chặn việc mua hay nhận thưởng.
   - Independent test: sau 8 ngày có quay số, "Lịch sử quay số" liệt kê đúng 7 lần mới nhất trước, mỗi lần có 10 số và vé
@@ -140,13 +145,13 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 
 ### REQ-2: Entrance on the city map — Công trình "Cửa hàng số may mắn" trên S26
 
-<!-- Story: US-5 · Priority: P1 (AC-2.5, AC-2.6: P2) · Screens: S26, S28 -->
+<!-- Story: US-5 · Priority: P1 (AC-2.5, AC-2.6: P2) · Screens: S26, S28 · Sửa 2026-12-03 (V26-95): AC-2.1 — khối phố riêng phía đông nam công viên (V26-74), mặt tiền quay về phía nam (V26-76 rút lại bởi V26-81); AC-2.1, AC-2.3 — thứ tự #7 ngay sau 6 công trình đầu của 019 (019 thêm #18, #19 sau đó — V26-69, V26-70); AC-2.5 — dòng cấp trên cùng thứ 4 của menu 8 dòng (V26-90) · Sửa 2026-12-04 (V26-96): AC-2.3, AC-2.4 — bỏ thẻ của bản 2D (S26 không còn bản 2D), giữ mục của danh sách tương đương -->
 
-- AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị đúng một công trình "Cửa hàng số may mắn" — một cửa hiệu ở cùng một vị trí cho mọi HV và mọi workspace, bên ngoài lô Khu trò chơi (019 §7), liền kề công trình "Cửa hàng" trên cùng con phố, cửa ra vào quay ra phố — với tên "Cửa hàng số may mắn" lơ lửng ngay phía trên, không chồng lên tên lơ lửng nào khác theo quy tắc của 019 AC-4.6, trong đó công trình này đứng sau mọi công trình của 019 trong thứ tự nâng tên.
+- AC-2.1: WHILE S26 (019) đang mở trên thiết bị hiển thị được hình 3D THE SYSTEM SHALL hiển thị đúng một công trình "Cửa hàng số may mắn" — một cửa hiệu hai tầng ở cùng một vị trí cho mọi HV và mọi workspace, đứng riêng trên một khối phố của nó ở phía đông nam công viên trung tâm, ngay phía nam khối của "Nhà sinh hoạt cộng đồng" (019), bên ngoài lô Khu trò chơi (019 §7), không có nhà hay công trình nào khác trên khối đó, mặt tiền và cửa ra vào quay về phía nam ra con phố ở cạnh nam của khối, điểm trước cửa nằm trên vỉa hè của con phố đó, sao cho nhân vật đi từ điểm xuất phát giữa quảng trường tới điểm trước cửa ở tốc độ của 019 AC-12.7 trong không quá 8 giây — với tên "Cửa hàng số may mắn" lơ lửng ngay phía trên, không chồng lên tên lơ lửng nào khác theo quy tắc của 019 AC-4.6, trong đó công trình này là #7, đứng ngay sau 6 công trình #1 – #6 của 019 trong thứ tự nâng tên (Sửa 2026-12-03, V26-95 theo V26-74, V26-76, V26-81; trước đó: liền kề công trình "Cửa hàng" trên cùng con phố, đứng sau mọi công trình của 019).
 - AC-2.2: WHEN HV chạm hoặc nhấp công trình "Cửa hàng số may mắn" trên S26 mà không kéo quá 10 px THE SYSTEM SHALL cho nhân vật của HV đi tới điểm trước cửa của công trình đó và làm nổi bật công trình trong lúc đi theo 019 AC-12.6, rồi — khi nhân vật tới nơi, hoặc ngay khi nhân vật đã đứng tại đó — mở S28 ngay, không qua màn hình đang tải hay sảnh chờ.
-- AC-2.3: THE SYSTEM SHALL có "Cửa hàng số may mắn" là một mục của danh sách tương đương (019 AC-11.1) và một thẻ của bản 2D (019 AC-11.3) của S26, đứng sau mọi công trình của 019, với mô tả ngắn "Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày.", trong đó chọn mục hay thẻ đó mở S28 ngay mà không cần nhân vật đi tới.
-- AC-2.4: WHEN S26 mở do HV quay lại từ S28 (AC-1.5) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của công trình "Cửa hàng số may mắn", quay lưng về phía cửa, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương hay thẻ của bản 2D khi S28 được mở từ đó.
-- AC-2.5: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị trong menu 6 dòng — 5 điểm đến của 019 theo thứ tự của 019, rồi dòng thứ 6 có biểu tượng 3D của công trình "Cửa hàng số may mắn" theo đúng quy tắc của 019 AC-14.7, AC-14.8 và tên ngắn "Số may mắn" — và chứa đủ 6 dòng không cần cuộn ở mọi cửa sổ rộng 360 – 1920 px và cao 640 – 1080 px.
+- AC-2.3: THE SYSTEM SHALL có "Cửa hàng số may mắn" là một mục của danh sách tương đương (019 AC-11.1) của S26, là mục thứ 7 — ngay sau 6 công trình #1 – #6 của 019 và trước các công trình của 022 —, với mô tả ngắn "Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày.", trong đó chọn mục đó mở S28 ngay mà không cần nhân vật đi tới (Sửa 2026-12-03, V26-95; trước đó: đứng sau mọi công trình của 019 — nay 019 có thêm #18 "Nhà sinh hoạt cộng đồng" và #19 "Trang trại bò sữa" đứng sau). Thẻ "Cửa hàng số may mắn" của bản 2D (019 AC-11.3): bỏ 2026-12-04, V26-96 — S26 không còn bản 2D; khi không hiển thị được hình 3D, S26 hiện màn hình lỗi của 019 và không có thẻ "Cửa hàng số may mắn" nào.
+- AC-2.4: WHEN S26 mở do HV quay lại từ S28 (AC-1.5) THE SYSTEM SHALL đặt nhân vật của HV đứng tại điểm trước cửa của công trình "Cửa hàng số may mắn", quay lưng về phía cửa, ở góc nhìn ban đầu của 019 (mức phóng to 50 %, nhân vật ở giữa cửa sổ), và đặt tiêu điểm vào công trình đó — hoặc vào mục của danh sách tương đương khi S28 được mở từ đó (thẻ của bản 2D: bỏ 2026-12-04, V26-96).
+- AC-2.5: WHEN HV mở menu "Chỉ đường" (019 REQ-14) THE SYSTEM SHALL hiển thị dòng có tên ngắn "Số may mắn" và biểu tượng 3D của công trình "Cửa hàng số may mắn" theo đúng quy tắc của 019 AC-14.7, AC-14.8 là một dòng cấp trên cùng của menu (không nằm trong nhóm "Công viên" hay "Giao tiếp"), đứng thứ 4 trong 8 dòng cấp trên cùng theo thứ tự của 019 §7 "Điểm đến chỉ đường" — sau "Khu trò chơi", "Cửa hàng", "Công viên" và trước "Giao tiếp", "Chùa", "Nhà sinh hoạt cộng đồng", "Trang trại bò sữa" —, còn việc menu vừa cửa sổ hay cuộn bên trong theo quy tắc của 019 REQ-14 (Sửa 2026-12-03, V26-95 theo V26-90; trước đó: menu 6 dòng — 5 điểm đến của 019 rồi dòng thứ 6 "Số may mắn" —, đủ 6 dòng không cần cuộn ở cửa sổ cao 640 – 1080 px).
 - AC-2.6: WHEN HV chọn dòng "Số may mắn" trong menu "Chỉ đường" THE SYSTEM SHALL cho nhân vật đi tới điểm trước cửa của công trình "Cửa hàng số may mắn" như điểm đến "Cửa hàng" của 019 REQ-15 — làm nổi bật công trình trong lúc đi, tới nơi thì quay về phía cửa — và không mở S28.
 
 ### REQ-3: Numbers in Chinese — Cách viết 100 số may mắn
@@ -196,6 +201,7 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 - AC-7.3: WHEN HV chọn "Xác nhận mua" và hệ thống nhận yêu cầu trước thời điểm quay của lần quay số ghi trong hộp, khi số dư lớn hơn hoặc bằng {n × 100}, HV chưa có vé nào cho lần đó với một trong các số đã chọn và có nhiều nhất 10 vé cho lần đó sau khi mua THE SYSTEM SHALL trong cùng một thao tác trừ đúng {n × 100} xu khỏi ví, ghi {n} vé của HV cho lần quay số đó và ghi giao dịch "Mua số may mắn ({n} số)" (AC-13.1), rồi hiển thị "Đã mua {n} số cho lần quay số 20:00 · {dd/MM/yyyy}.", số dư mới, các số mới trong "Vé của tôi" và là "Đã mua" trên lưới, không còn ô nào đang chọn.
 - AC-7.4: WHILE tổng {n × 100} của các ô đang chọn lớn hơn số dư {s} THE SYSTEM SHALL tắt "Mua" và hiển thị trong thanh chọn số "Bạn cần thêm {n × 100 − s} xu để mua các số đã chọn."
 - AC-7.5: WHILE số dư nhỏ hơn 100 xu và không có ô nào đang chọn THE SYSTEM SHALL hiển thị trong thanh chọn số "Bạn cần ít nhất 100 xu để mua một số. Chơi trò chơi để nhận thêm xu." và vẫn cho chọn ô, xem "Vé của tôi", "Kết quả mới nhất", "Lịch sử quay số" và "Cách chơi".
+- AC-7.6: WHEN một lần mua thành công theo AC-7.3 được hệ thống ghi — không tính yêu cầu gửi lại của một lần mua đã ghi (AC-8.5) hay lần mua bị từ chối (REQ-8) — THE SYSTEM SHALL báo lần mua đó cho Nhiệm vụ hằng ngày (023) đúng một lần như một lần "Mua số may mắn" của HV vào thời điểm hệ thống ghi nhận, và — khi lần mua đó làm một nhiệm vụ của HV trong ngày "Hoàn thành" — hiển thị trên S28 thông báo hoàn thành nhiệm vụ của 023 (023 REQ-12) ở cạnh trên màn hình, không che thanh chọn số hay hộp nào đang mở, không lấy tiêu điểm và không chặn thao tác nào trên S28 (thêm 2026-12-03, V26-95 theo V26-89).
 
 ### REQ-8: Purchase rejections and integrity — Từ chối mua và chống trừ xu sai
 
@@ -205,7 +211,7 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 - AC-8.2: IF yêu cầu mua có một số mà HV đã có vé cho cùng lần quay số (ví dụ vừa mua ở thiết bị khác) THEN THE SYSTEM SHALL không trừ xu, không ghi vé nào, hiển thị "Một số bạn chọn đã được mua trước đó cho lần quay số này. Danh sách đã được cập nhật.", cập nhật "Vé của tôi", đánh dấu các số đó "Đã mua" và bỏ chọn chúng.
 - AC-8.3: IF yêu cầu mua làm HV có hơn 10 vé cho lần quay số đó THEN THE SYSTEM SHALL không trừ xu, không ghi vé nào, hiển thị "Mỗi lần quay số bạn chỉ mua được tối đa 10 số. Bạn còn mua được {m} số." và cập nhật "Vé của tôi" cùng thanh chọn số.
 - AC-8.4: IF hệ thống nhận yêu cầu mua vào hoặc sau thời điểm quay của lần quay số ghi trong hộp "Xác nhận mua số" THEN THE SYSTEM SHALL không trừ xu, không ghi vé cho lần quay số nào, hiển thị "Lần quay số ngày {dd/MM/yyyy} đã đóng lúc 20:00. Hãy mua lại cho lần quay số ngày {dd/MM/yyyy}." (ngày của lần đã đóng, rồi ngày của lần quay số đang mở mới), giữ các ô đang chọn và chuyển S28 sang lần quay số đang mở mới theo AC-6.3.
-- AC-8.5: WHEN cùng một lần xác nhận mua được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối) hoặc HV xác nhận mua ở hai thiết bị hay hai thẻ gần như cùng lúc THE SYSTEM SHALL trừ xu và ghi vé nhiều nhất một lần cho mỗi lần xác nhận, sao cho HV không bao giờ có hai vé cùng một số hay hơn 10 vé cho một lần quay số và số dư không bao giờ âm.
+- AC-8.5: WHEN cùng một lần xác nhận mua được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối) hoặc HV xác nhận mua ở hai thiết bị hay hai thẻ gần như cùng lúc THE SYSTEM SHALL trừ xu và ghi vé nhiều nhất một lần cho mỗi lần xác nhận, sao cho HV không bao giờ có hai vé cùng một số hay hơn 10 vé cho một lần quay số và số dư không bao giờ âm, và trả cho mỗi yêu cầu đúng kết quả hệ thống đã ghi — thành công theo AC-7.3 hoặc từ chối theo REQ-8 —, không bao giờ báo lỗi hệ thống cho một lần mua đã được ghi (Sửa 2026-12-04, V26-96: ghi rõ sau lỗi QA TC-079 — mua đồng thời từng báo lỗi dù xu đã bị trừ).
 - AC-8.6: IF việc mua thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa mua được. Vui lòng thử lại.", giữ các ô đang chọn, và hiển thị số dư cùng "Vé của tôi" đúng như hệ thống đã ghi nhận — không đổi so với trước lần mua đó khi lần mua không được ghi nhận.
 
 ### REQ-9: My tickets — Vé của tôi
@@ -283,11 +289,11 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 
 ## 6. Non-Functional Requirements
 
-- NFR-1: Performance: S28 hiển thị đầy đủ (số dư, thông tin lần quay số, lưới 100 ô có chữ Hán và pinyin, "Vé của tôi", "Kết quả mới nhất") p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; lần mở S28 đầu tiên tải thêm ≤ 300 KB dữ liệu sau nén ngoài phần S26 đã tải; S28 bắt đầu hiển thị p95 ≤ 1 giây sau khi nhân vật tới cửa công trình hoặc sau khi chọn mục / thẻ "Cửa hàng số may mắn".
+- NFR-1: Performance: S28 hiển thị đầy đủ (số dư, thông tin lần quay số, lưới 100 ô có chữ Hán và pinyin, "Vé của tôi", "Kết quả mới nhất") p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; lần mở S28 đầu tiên tải thêm ≤ 300 KB dữ liệu sau nén ngoài phần S26 đã tải; S28 bắt đầu hiển thị p95 ≤ 1 giây sau khi nhân vật tới cửa công trình hoặc sau khi chọn mục "Cửa hàng số may mắn" của danh sách tương đương (thẻ của bản 2D: bỏ 2026-12-04, V26-96).
 - NFR-2: Performance: với 1.000 HV mở S28 đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), một ô hiện trạng thái đã chọn / bỏ chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím; từ lúc chọn "Xác nhận mua" tới khi hiển thị "Đã mua {n} số…" và số dư mới p95 ≤ 1 giây; mọi hộp mở p95 ≤ 100 ms sau khi chọn nút.
 - NFR-3: Performance: với 1.000 workspace quay số cùng lúc 20:00:00, trong đó một workspace có 300 HV × 10 vé, mọi lần quay số hoàn tất và mọi khoản thưởng được cộng p95 ≤ 60 giây và 100% ≤ 5 phút sau 20:00:00 (khi hệ thống đang hoạt động); S28 đang mở hiển thị kết quả ≤ 30 giây sau khi lần quay số của nó hoàn tất; lần quay số bị lỡ được thực hiện ≤ 5 phút sau khi hệ thống hoạt động trở lại (AC-10.6).
 - NFR-4: Reliability: đồng hồ đếm ngược lệch ≤ 1 giây so với thời gian còn lại theo hệ thống, kể cả khi đồng hồ của thiết bị lệch tới 10 phút; trong kiểm thử 1.000 lần mua tới hệ thống trong khoảng 19:59:58 – 20:00:02 (đồng hồ kiểm thử), 0 lần mua nhận vào hoặc sau 20:00:00 được tính vào lần quay số của ngày đó và 0 lần mua thành công nhận trước 20:00:00 bị bỏ khỏi lần đó (AC-8.4, AC-10.4).
-- NFR-5: Reliability: trong kiểm thử 50 yêu cầu mua số, mua món (017) và đặt cược (018) đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các lần mua số được ghi vé cộng các món được ghi sở hữu cộng các cược của lượt đã bắt đầu; trong 1.000 lần mua có gửi lại yêu cầu, 0 lần trừ xu hai lần; với 20 yêu cầu mua đồng thời của một HV cho một lần quay số, 0 HV có hơn 10 vé hay hai vé cùng một số; trong 100 lần quay số có việc trả thưởng bị ngắt rồi chạy lại, 0 khoản thưởng cộng hai lần, 0 khoản thưởng bị thiếu và 0 khoản thưởng cho vé "Trượt".
+- NFR-5: Reliability: trong kiểm thử 50 yêu cầu mua số, mua món (017) và đặt cược (018) đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng giá các lần mua số được ghi vé cộng các món được ghi sở hữu cộng các cược của lượt đã bắt đầu; trong 1.000 lần mua có gửi lại yêu cầu, 0 lần trừ xu hai lần; trong cả hai kiểm thử đồng thời, 0 yêu cầu mua số nhận lỗi hệ thống và mọi lần quay số sau đó vẫn hoàn tất theo NFR-3 (Sửa 2026-12-04, V26-96); với 20 yêu cầu mua đồng thời của một HV cho một lần quay số, 0 HV có hơn 10 vé hay hai vé cùng một số; trong 100 lần quay số có việc trả thưởng bị ngắt rồi chạy lại, 0 khoản thưởng cộng hai lần, 0 khoản thưởng bị thiếu và 0 khoản thưởng cho vé "Trượt".
 - NFR-6: Security: 100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay vé — số ngoài 1 – 100, không phải số nguyên, trùng nhau trong cùng yêu cầu, yêu cầu không có số nào hoặc hơn 10 số, vượt 10 vé mỗi lần quay số, số HV đã có vé, mua cho lần quay số đã đóng hoặc chưa mở, giá hay mức thưởng do thiết bị gửi, yêu cầu cộng thưởng hay quay số từ thiết bị, vé / lần mua của HV khác hoặc workspace khác, đọc lần quay số của workspace khác; 0 số trúng thưởng (hay dữ liệu suy ra được) có trong dữ liệu gửi tới thiết bị hay trong nhật ký trước khi lần quay số hoàn tất, kiểm tra tự động trên 100 lần quay số.
 - NFR-7: Fairness: số trúng thưởng được chọn bằng nguồn ngẫu nhiên an toàn về mật mã; trong kiểm thử 10.000 lần quay số ở môi trường kiểm thử, mỗi số 1 – 100 là số trúng thưởng ở 8,5% – 11,5% số lần quay và 100% lần quay có đúng 10 số khác nhau trong 1 – 100; trong 1.000 lần quay số kiểm thử mà mọi vé đều mua cùng 10 số, tỷ lệ vé trúng là 8% – 12% (không phụ thuộc vé đã mua).
 - NFR-8: Accessibility: S28 (lưới, thanh chọn số, mọi hộp) đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1; các tiêu chí 1.4.1, 1.4.3, 1.4.11, 2.1.1, 2.4.3, 2.4.7, 4.1.2, 4.1.3); 100% trong 100 số có tên đọc được theo AC-3.4 với chữ Hán và pinyin được đánh dấu là tiếng Trung; trạng thái đã chọn, "Đã mua", "Trúng", "Trượt" nhận ra được không cần màu trong 100% trường hợp; quy tắc tiêu điểm của AC-16.3 đúng trong 100% lần thử.
@@ -350,7 +356,7 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 
   | Chỗ | Câu chữ | AC |
   |-----|---------|----|
-  | S26 (019) | tên lơ lửng / mục / thẻ "Cửa hàng số may mắn" · mô tả "Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày." · dòng menu "Chỉ đường" "Số may mắn" | AC-2.1, AC-2.3, AC-2.5 |
+  | S26 (019) | tên lơ lửng / mục "Cửa hàng số may mắn" (thẻ 2D: bỏ V26-96) · mô tả "Chọn số may mắn bằng tiếng Trung, quay số lúc 20:00 mỗi ngày." · dòng menu "Chỉ đường" "Số may mắn" | AC-2.1, AC-2.3, AC-2.5 |
   | Thanh trên S28 | "Cửa hàng số may mắn" · "Quay lại" · "Số dư: {n} xu" · "Lịch sử quay số" · "Cách chơi" | AC-1.1 |
   | Lần quay số | "Quay số lúc 20:00" · "Hôm nay · {dd/MM/yyyy}" / "Ngày mai · {dd/MM/yyyy}" · "Còn {hh:mm:ss}" | AC-6.2 |
   | Lưới, thanh chọn số | "Chọn số may mắn" · "Đã chọn {n}/{m}" · "Tổng: {n × 100} xu" · "Mua" · "Mỗi lần quay số bạn chỉ mua được tối đa 10 số." · "Bạn đã mua {b}/10 số cho lần quay số này." · "Bạn đã mua đủ 10 số cho lần quay số này. Hãy chờ kết quả lúc 20:00." · "Bạn cần thêm {x} xu để mua các số đã chọn." · "Bạn cần ít nhất 100 xu để mua một số. Chơi trò chơi để nhận thêm xu." | REQ-4, REQ-5, AC-7.4, AC-7.5 |
@@ -366,16 +372,25 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
   | "Lịch sử xu" (017) | "Mua số may mắn ({n} số)" · "Trúng số may mắn ({k} số)" | AC-13.1 |
 
 - **Công trình "Cửa hàng số may mắn" trên S26 (bổ sung bảng "Công trình trên bản đồ" của 019 §7 — AC-2.1 – AC-2.4):**
-  đứng sau 6 công trình của 019 (#7); loại "Cửa hàng số may mắn (021, S28)"; mô tả ngắn như bảng câu chữ; khi chọn: mở
-  S28 ngay (không màn hình đang tải, không sảnh chờ); vị trí: cửa hiệu bên ngoài lô Khu trò chơi, liền kề "Cửa hàng"
-  (#3) trên cùng con phố, cửa quay ra phố — là tiêu chí kiểm thử; hình gợi ý (chỉ định hướng thiết kế): mái hiên đỏ –
-  vàng, đèn lồng đỏ, biển hiệu có một chữ số Hán (ví dụ 八); có **điểm trước cửa** như mọi công trình của 019.
-- **Dòng "Số may mắn" của menu "Chỉ đường" (bổ sung bảng "Điểm đến chỉ đường" của 019 §7 — AC-2.5, AC-2.6):** #6; tên
+  đứng ngay sau 6 công trình #1 – #6 của 019 (#7; sau nó là các công trình của 022, 024 rồi #18, #19 của 019); loại "Cửa
+  hàng số may mắn (021, S28)"; mô tả ngắn như bảng câu chữ; khi chọn: mở S28 ngay (không màn hình đang tải, không sảnh
+  chờ); vị trí — là tiêu chí kiểm thử: một khối phố riêng ở phía đông nam công viên trung tâm, ngay phía nam khối của
+  "Nhà sinh hoạt cộng đồng" (#18), bên ngoài lô Khu trò chơi, trên khối không có nhà hay công trình nào khác; cửa hiệu hai
+  tầng ở phía trước khối, mặt tiền và cửa quay về phía nam ra con phố ở cạnh nam của khối (như mọi công trình chính —
+  V26-81), điểm trước cửa trên vỉa hè, đi từ quảng trường tới đó ≤ 8 giây; phía sau cửa hiệu là một khu vườn nhỏ (vật
+  cản). Hình gợi ý (chỉ định hướng thiết kế, V26-74): hai tầng tường đỏ có đai và trụ ốp vàng, mặt tiền kính dưới mái hiên
+  sọc đỏ – trắng, cửa viền vàng, hai đèn lồng đỏ đung đưa, bảng hiệu sáng 幸运数字 viền bóng đèn, gờ mái vàng, hai đồng xu
+  vàng lớn ở hai góc trước của mái và một lồng quay số bằng các vòng vàng với bóng nhiều màu quay chậm trên mái (đứng yên
+  khi giảm chuyển động); vườn sau có hai cây anh đào và luống hoa; chỉ có chữ Hán trên công trình, không có chữ số Ả Rập;
+  có **điểm trước cửa** như mọi công trình của 019. (Sửa 2026-12-03, V26-95 theo V26-74, V26-76, V26-81; trước đó: liền kề
+  "Cửa hàng" (#3) trên cùng con phố, mái hiên đỏ – vàng, đèn lồng đỏ, biển hiệu có một chữ số Hán.)
+- **Dòng "Số may mắn" của menu "Chỉ đường" (bổ sung bảng "Điểm đến chỉ đường" của 019 §7 — AC-2.5, AC-2.6):** dòng cấp
+  trên cùng thứ 4 của 8 (sau "Công viên", trước "Giao tiếp"; không thuộc nhóm nào — Sửa 2026-12-03, V26-90; trước đó: #6); tên
   ngắn "Số may mắn"; biểu tượng 3D: cửa hiệu "Cửa hàng số may mắn"; điểm đích: điểm trước cửa của công trình đó; loại:
   công trình — làm nổi bật khi đi tới, tới nơi quay về phía cửa, không mở gì.
 - Tham chiếu (không thuộc module này): ví xu, giao dịch, "Lịch sử xu", giới hạn 300 xu / ngày của trò chạy (017); cược
-  và tiền thắng AI là triệu phú (018); S26, công trình, nhân vật đi bộ, danh sách tương đương, bản 2D, menu "Chỉ đường"
-  (019); nhân vật chibi (011); tài khoản HV, khóa, xóa, A01, A05 (001).
+  và tiền thắng AI là triệu phú (018); S26, công trình, nhân vật đi bộ, danh sách tương đương, menu "Chỉ đường", màn hình lỗi
+  khi không hiển thị được hình 3D (019; bản 2D đã bỏ — V26-96); nhân vật chibi (011); tài khoản HV, khóa, xóa, A01, A05 (001).
 
 ## 8. Edge Cases & Error Handling
 
@@ -425,6 +440,18 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
   lưới 5 × 20.
 - **Số dư rất lớn (ví dụ 1.250.000 xu):** hiển thị đủ chữ số với dấu chấm, không cuộn ngang (AC-1.1, NFR-9).
 - **Thao tác quay lại của trình duyệt khi đang có hộp xác nhận mở:** rời S28 về S26, không mua, bỏ số đang chọn (AC-1.5).
+- **Nhiều thao tác ví cùng lúc (V26-96, sau lỗi QA TC-079):** 20 yêu cầu mua số song song, hay mua số cùng lúc với mua
+  món (017) / đặt cược (018) → mỗi yêu cầu nhận đúng kết quả đã ghi (thành công hoặc từ chối theo REQ-8), không bao giờ
+  "lỗi hệ thống" cho một lần mua đã trừ xu (AC-8.5, AC-13.2). Nếu một thao tác ví trước đó của HV còn dở, lần quay số 20:00
+  vẫn hoàn tất đúng hạn — phần dở được hoàn tất trước khi trả thưởng, lần quay số của workspace không bao giờ dừng mãi ở
+  "Đang quay số…" (AC-10.1, AC-12.2, NFR-3).
+- **Không hiển thị được hình 3D trên S26 (V26-96):** S26 hiện màn hình lỗi của 019, không có bản 2D hay thẻ "Cửa hàng số
+  may mắn"; S28 mở bằng đường dẫn trực tiếp vẫn dùng đầy đủ (S28 không dùng hình 3D) (AC-2.3).
+- **Nhiệm vụ "Mua số may mắn" của 023 (V26-89):** mua 1 số → nhiệm vụ "Hoàn thành", thông báo "Hoàn thành nhiệm vụ "Mua
+  số may mắn"! …" hiện ở cạnh trên S28 trong khi "Đã mua …" vẫn hiện (AC-7.6); mua thêm lần nữa cùng ngày → không có thông
+  báo thứ hai (023 AC-12.5); yêu cầu gửi lại sau khi mất mạng hay lần mua bị từ chối → không báo cho 023; HV không có
+  nhiệm vụ đó hôm nay → không có thông báo, việc mua không đổi. Xu thưởng nhiệm vụ chỉ cộng khi HV chọn "Nhận thưởng" trên
+  S26 (023), không phải trên S28.
 
 ## 9. Out of Scope
 
@@ -439,7 +466,9 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 - Mua trước cho nhiều lần quay số, mua định kỳ tự động, "Chọn ngẫu nhiên" (máy chọn hộ), "Bỏ chọn tất cả", lưu bộ số yêu
   thích.
 - Hủy vé, đổi số, hoàn xu (kể cả khi mất mạng), chuyển vé hay xu cho người khác.
-- Hoạt ảnh / chương trình quay số trực tiếp, đồng hồ quay số kiểu truyền hình; gian hàng 3D cho S28 (S28 là màn hình 2D).
+- Hoạt ảnh / chương trình quay số trực tiếp, đồng hồ quay số kiểu truyền hình; gian hàng 3D cho S28 (S28 là màn hình 2D,
+  không có hình 3D, nên V26-96 không đổi S28).
+- Bản 2D của S26 và thẻ "Cửa hàng số may mắn" trên đó (bỏ 2026-12-04, V26-96).
 - Thông báo kết quả qua email, thông báo đẩy hay huy hiệu ngoài S28 (ví dụ nhãn "Có kết quả mới" trên công trình của S26).
 - Cách để HV tự kiểm chứng tính ngẫu nhiên (ví dụ công bố mã băm trước giờ quay); kiểm toán bên ngoài.
 - Giới hạn số lần quay số mỗi tuần, giới hạn xu thưởng hay biện pháp hạn chế lạm phát xu ngoài 10 vé mỗi lần quay số (theo
@@ -451,7 +480,12 @@ không vào xếp hạng (008) hay dashboard (009); số trúng thưởng của 
 Quyết định của stakeholder được dùng: D1 (workspace riêng của mỗi GV), V14-1 / V15 (Tự học chỉ cho HV, không cần lớp,
 riêng tư, không vào xếp hạng hay dashboard), V26-25 / V26-33 (ví xu, "Lịch sử xu" của 017), V26-34 (018 — tiền lệ cược /
 thưởng trên ví 017, không tính vào giới hạn 300 xu / ngày), V26-44 – V26-50 (019 — S26, công trình, nhân vật đi bộ, menu
-"Chỉ đường" 5 dòng), **V26-53** (2026-11-09: module 021 — bốn quyết định của chủ dự án và các giả định ở §12).
+"Chỉ đường" 5 dòng), **V26-53** (2026-11-09: module 021 — bốn quyết định của chủ dự án và các giả định ở §12), và —
+làm trong mã trước, đưa vào spec ở **V26-95** (2026-12-03, §12) — **V26-74** (cửa hàng sang khối phố riêng phía đông nam
+công viên, xây lớn hơn), **V26-76** / **V26-81** (các công trình chính quay về trung tâm, rồi rút lại: mặt tiền về phía
+nam), **V26-89** (lần mua báo cho Nhiệm vụ hằng ngày 023, thông báo trên S28), **V26-90** (menu "Chỉ đường" 8 dòng cấp
+trên cùng, "Số may mắn" thứ 4); và **V26-96** (2026-12-04, §12: các màn hình Giải trí không còn bản 2D — bỏ thẻ 2D của
+công trình #7; S28 không đổi).
 
 Phụ thuộc module:
 
@@ -462,7 +496,7 @@ Phụ thuộc module:
   các màn hình toàn cửa sổ không có nút giỏ hàng; §7 "Giao dịch xu": hai loại mới; NFR-4 / NFR-5 tính cả việc mua số và
   trả thưởng của 021. Trong lúc chờ, về các điểm này 021 là chuẩn.
 - **019** — S26 và mọi thứ trên đó. 021 thêm công trình #7 và dòng menu #6 theo REQ-2; mọi quy tắc khác của 019 (đi bộ,
-  góc nhìn, giọt nước, tên lơ lửng, bản 2D, giảm chuyển động) áp dụng nguyên vẹn cho chúng. **Cần sửa ở lần đổi spec 019
+  góc nhìn, giọt nước, tên lơ lửng, giảm chuyển động; bản 2D đã bỏ — V26-96) áp dụng nguyên vẹn cho chúng. **Cần sửa ở lần đổi spec 019
   kế tiếp (cùng cách 020 ghi tác động; không sửa trong phiên này — 019 đang được xây dựng):** §7 bảng "Công trình trên bản
   đồ" thêm #7 "Cửa hàng số may mắn" (021 §7) và câu "Cửa hàng (#3) … là cửa hiệu bên ngoài lô" thêm #7; AC-4.2 (công
   trình bên ngoài lô: #3 và #7); một AC như AC-7.4 cho #7 (mở S28 ngay, "Quay lại" về S26); AC-2.4 (sảnh chờ S27 của "Cửa
@@ -482,6 +516,18 @@ Phụ thuộc module:
   này vào luồng xóa HV của 001.
 - **008, 009, 003 – 006** — không phụ thuộc; dữ liệu 021 không vào điểm, tiến độ hay dashboard (AC-15.2).
 - **Thứ tự phát hành:** sau 017 (ví) và 019 (S26). Không phụ thuộc 016 (không dùng Kho tự học).
+- **023** (V26-89) — mỗi lần mua thành công được báo cho 023 như một lần "Mua số may mắn" (AC-7.6); thông báo hoàn thành
+  nhiệm vụ của 023 hiện trên S28. 021 không quyết định nhiệm vụ nào được rút, phần thưởng hay việc "Nhận thưởng" — đó là
+  của 023 (023 §7, REQ-12); 023 vẫn riêng tư như 021 (AC-15.2 không đổi).
+- **019 — vị trí và menu (V26-74, V26-76, V26-81, V26-90; đưa vào spec ở V26-95):** công trình #7 nay đứng riêng trên khối
+  phố phía đông nam công viên, phía nam khối "Nhà sinh hoạt cộng đồng" (#18, V26-69), mặt tiền quay về phía nam như mọi
+  công trình chính (V26-76 quay các công trình về phía trung tâm, V26-81 rút lại); menu "Chỉ đường" nay có 8 dòng cấp
+  trên cùng với hai dòng nhóm "Công viên" và "Giao tiếp" (V26-90), "Số may mắn" là dòng thứ 4. Các điểm "liền kề Cửa
+  hàng", "#6", "6 dòng" ở mục 019 phía trên là lịch sử; 019 cập nhật bảng công trình và bảng "Điểm đến chỉ đường" của nó
+  theo V26-95.
+- **019 — V26-96 (2026-12-04):** S26 không còn bản 2D; khi không hiển thị được hình 3D, S26 hiện màn hình lỗi "Không tải
+  được hình 3D" với "Về trang chủ" (019 quy định). 021 bỏ thẻ 2D của #7 (AC-2.3, AC-2.4, NFR-1), giữ mục của danh sách
+  tương đương; mọi chỗ "bản 2D" của 021 ở các mục trên và ở §12 trước 2026-12-04 là lịch sử.
 - **`specs/modules.json`**: đăng ký 021 với màn hình S28 (đã làm cùng spec này). **Prototype**
   `specs/screen-flow-design.html` chưa có S28 và chưa có S26 — khi lệch, spec này là chuẩn.
 - Mã màn hình S28 là mã S kế tiếp còn trống (S25 thuộc 018, S26 – S27 thuộc 019; T28 thuộc 017 là màn hình GV khác loại).
@@ -517,7 +563,8 @@ nhất:
   số ngày hôm sau — để HV không bao giờ mua cho một ngày khác ngày ghi trong hộp xác nhận (AC-8.4).
 - **Lần quay số diễn ra mọi ngày**, kể cả khi không ai mua (AC-10.1); hộp kết quả hiện một lần; hộp "Cách chơi" tự mở lần
   đầu (AC-12.4, AC-14.1).
-- Vị trí và tên của dòng menu "Chỉ đường": **dòng cuối (#6), "Số may mắn"** (AC-2.5).
+- Vị trí và tên của dòng menu "Chỉ đường": **dòng cấp trên cùng thứ 4 của 8, "Số may mắn"** (AC-2.5; Sửa 2026-12-03,
+  V26-90 — trước đó: dòng cuối (#6)).
 - Lưu ý trò chơi may rủi ở §10.
 
 ## 12. Clarifications Log
@@ -564,3 +611,42 @@ Giả định thêm của product-analyst (người duyệt có thể sửa khi 
 - Q: Bố cục trên máy tính và điện thoại? → A: Từ 1024 px: lưới bên trái, cột bên phải (lần quay số, thanh chọn số, "Vé của tôi", "Kết quả mới nhất"), trải hết chiều rộng; dưới 1024 px: một cột (lần quay số, "Kết quả mới nhất", lưới, "Vé của tôi", nút), thanh chọn số luôn ở cạnh dưới (REQ-4) (source: assumption — product-analyst, V26-53 — chủ dự án nhiều lần yêu cầu không gói nội dung máy tính trong cột hẹp ở giữa (018 AC-6.5, 019 AC-8.3); kết quả lên trước vì HV mở cửa hàng để xem kết quả)
 - Q: Công bằng kiểm thử thế nào? → A: Kiểm thử thống kê 10.000 lần quay số và kiểm thử "mọi vé cùng 10 số" (NFR-7); chỉ số theo dõi tỷ lệ thưởng / mua hằng tuần (§2) (source: assumption — product-analyst, V26-53 — "ngẫu nhiên" phải đo được; ngưỡng ±1,5 điểm phần trăm ≈ ±5 độ lệch chuẩn nên không báo động giả)
 - Q: Màn hình GV nào cần kiểm tra riêng tư? → A: Như 018: T01, T04, T11, T15, T23 – T28, cùng S09, S10, S12 phía HV (NFR-10) (source: assumption — product-analyst, V26-53 — cùng phạm vi kiểm thử riêng tư của 017 / 018)
+
+### Session 2026-12-03 (V26-95)
+
+Đồng bộ spec với mã đã xây theo quyết định V26-95 (chủ dự án canh, 2026-12-03: «update hết lại tất cả các spec và test case
+của tất cả feature và module còn thiếu trước»; chạy không hỏi — headless). Các quyết định dưới đây đã làm trong mã trước
+(ghi "Applied in code — spec change pending" ở `docs/steering/decisions.md`); mã là chuẩn khi dòng quyết định và mã khác
+nhau. Không AC nào bị bỏ hay đánh số lại.
+
+Quyết định của chủ dự án đưa vào spec:
+
+- Q: Cửa hàng số may mắn đứng ở đâu? → A: Một khối phố riêng ở phía đông nam công viên, ngay phía nam khối "Nhà sinh hoạt cộng đồng", không có nhà nào khác trên khối, xây lớn hơn (hai tầng đỏ – vàng, bảng hiệu 幸运数字, lồng quay số trên mái) để dễ thấy trên bản đồ; cùng tên lơ lửng, cùng dòng "Số may mắn", cùng việc mở S28 và cùng thẻ 2D (AC-2.1, §7) (source: stakeholder V26-74 — «tòa nhà chỗ mua bingo ở đâu tui k thấy nữa» → «tách nó ra tòa nhà riêng đi dễ nhìn thấy trên bản đồ»; mã: `packages/shared/src/city.ts` `LUCKY_BLOCK` x 10 … 20, z 10 … 20)
+- Q: Mặt tiền quay về đâu? → A: Về phía nam, ra con phố ở cạnh nam của khối (z = 20), như mọi công trình chính — V26-76 từng quay các công trình chính về phía trung tâm (cửa hàng quay về phía bắc, ra phố z = 10), V26-81 rút lại (AC-2.1, §7) (source: stakeholder V26-76, V26-81 — «revert lại hướng về cùng 1 hướng ra ngoài màn hình như cũ»; mã: `LANDMARK_TURNS.lucky = 0`)
+- Q: Dòng "Số may mắn" của menu "Chỉ đường" ở đâu? → A: Một dòng cấp trên cùng, thứ 4 trong 8 dòng cấp trên cùng — Khu trò chơi, Cửa hàng, Công viên, **Số may mắn**, Giao tiếp, Chùa, Nhà sinh hoạt cộng đồng, Trang trại bò sữa —, không thuộc nhóm "Công viên" hay "Giao tiếp"; đi tới cửa như trước (AC-2.5, AC-2.6 không đổi, §7) (source: stakeholder V26-90 — «Phần bản đồ tinh gọn lại …»; mã: `apps/web/src/features/village/village-items.ts` `DESTINATIONS`)
+- Q: Mua số có liên quan tới Nhiệm vụ hằng ngày không? → A: Có — mỗi lần mua thành công được hệ thống báo cho 023 như một lần "Mua số may mắn" (nhiệm vụ "Hoạt động" của 023); khi lần mua làm một nhiệm vụ "Hoàn thành", thông báo hoàn thành của 023 hiện trên S28 (AC-7.6 mới) (source: stakeholder V26-89; mã: `lucky.service.ts` `missions.record(… { kind: 'lucky' })` khi lần mua không phải lần gửi lại, `LuckyPage.tsx` `MissionNotice`, `lucky-store.ts` kiểm tra lại nhiệm vụ sau khi mua)
+
+Giả định của product-analyst (người duyệt có thể sửa khi duyệt lại):
+
+- Q: Thứ tự trong danh sách tương đương / thẻ 2D và thứ tự nâng tên? → A: #7, ngay sau 6 công trình #1 – #6 của 019 và trước các công trình của 022; "đứng sau mọi công trình của 019" không còn đúng vì 019 thêm #18 "Nhà sinh hoạt cộng đồng" và #19 "Trang trại bò sữa" ở cuối (V26-69, V26-70) (AC-2.1, AC-2.3) (source: assumption — product-analyst, V26-95 — đúng thứ tự `CITY_ITEM_IDS` / `VILLAGE_ITEMS` của mã)
+- Q: "Rất dễ thấy" kiểm thử thế nào? → A: Tiêu chí đo được: khối riêng, không công trình nào khác trên khối, ngoài lô Khu trò chơi, mặt tiền về phía nam, điểm trước cửa trên vỉa hè, đi từ quảng trường tới cửa ≤ 8 giây; hình dáng (hai tầng, bảng hiệu, lồng quay số…) chỉ là gợi ý thiết kế như hình gợi ý cũ (AC-2.1, §7) (source: assumption — product-analyst, V26-95 — dòng quyết định ghi "plaza → door well under 8 s"; giữ cách §7 tách tiêu chí và gợi ý)
+- Q: Menu 8 dòng có còn yêu cầu "không cần cuộn ở cửa sổ cao ≥ 640 px" của 021? → A: Không ghi trong 021 nữa — việc menu vừa cửa sổ hay cuộn bên trong thuộc 019 REQ-14 (và 024 AC-3.1, AC-3.3); 021 chỉ quy định dòng "Số may mắn" và vị trí của nó (AC-2.5) (source: assumption — product-analyst, V26-95 — menu nay có dòng nhóm và menu con, số dòng do 019 quyết định; tránh hai spec cùng quy định một ngưỡng)
+- Q: Lần mua nào được báo cho 023? → A: Chỉ lần mua thành công được ghi lần đầu; yêu cầu gửi lại của cùng lần mua (AC-8.5) và lần mua bị từ chối không báo; báo đúng một lần, theo thời điểm hệ thống ghi nhận (AC-7.6) (source: assumption — product-analyst, V26-95 — đúng mã: `if (!out.replayed)`)
+- Q: Thông báo trên S28 trông thế nào, có che gì không? → A: Là thông báo hoàn thành của 023 (câu chữ, 6 giây, nút "Đóng", hiện nhiều nhất một lần — 023 REQ-12), ở cạnh trên S28, không che thanh chọn số hay hộp đang mở, không lấy tiêu điểm, không chặn thao tác; 021 không đặt câu chữ riêng (AC-7.6, §8) (source: assumption — product-analyst, V26-95 — mã dùng chung `MissionNotice` của 023 như trên các màn hình hoạt động khác)
+- Q: Riêng tư và ví có đổi không? → A: Không — nhiệm vụ của 023 riêng tư như 021 (AC-15.2 không đổi); xu thưởng nhiệm vụ chỉ cộng khi HV chọn "Nhận thưởng" trên S26 và thuộc 023, không phải giao dịch của 021 (AC-13.1 không đổi) (source: assumption — product-analyst, V26-95)
+- Q: Khác biệt giữa dòng quyết định và mã? → A: Dòng V26-76 ghi cửa hàng "fronts street z = 10" (quay về phía bắc); V26-81 rút lại và mã đặt mặt tiền về phía nam, ra phố z = 20 như dòng V26-74 — spec theo mã (AC-2.1) (source: assumption — product-analyst, V26-95 — mã là chuẩn theo V26-95)
+
+### Session 2026-12-04 (V26-96)
+
+Quyết định V26-96 của chủ dự án (canh, 2026-12-04, nguyên văn): «trường hợp mạng yếu hay tuột FPS gì đó thì hiện tại đang show
+bản 2D đúng không, tôi muốn bỏ hẳn luôn chức năng show 2D, và chỉ hiển thị skeleton và thông báo lỗi cho người dùng biết sau đó
+có button cho user quay lại trang chính bên ngoài, xóa luôn các code liên quan đến chức năng backup cho 3D bằng 2D để k có dead
+code»; đã làm trong mã trước (`docs/steering/decisions.md` V26-96 "Applied in code — spec change pending"). Cùng phiên: các sửa
+lỗi QA 2026-12-03 của `docs/bugs/2026-12-04-qa-017-024-fix-plan.md` (F1) đổi hành vi nhìn thấy được. V26-97 không có điểm nào
+cho 021. Chạy không hỏi (headless). Không AC nào bị đánh số lại; phần bỏ ghi "(bỏ 2026-12-04, V26-96)".
+
+- Q: Thẻ 2D "Cửa hàng số may mắn" còn không? → A: Không — S26 không còn bản 2D; bỏ thẻ ở AC-2.3, AC-2.4, NFR-1, §7, §3, US-5; giữ mục của danh sách tương đương (thứ 7, mở S28 ngay); khi không hiển thị được hình 3D, S26 hiện màn hình lỗi của 019, không có thẻ nào (§8) (source: stakeholder V26-96; mã: `VillageGrid` đã xóa, `VillagePage.tsx` → `Scene3DError`)
+- Q: S28 có đổi không? → A: Không — S28 là màn hình lưới số không dùng hình 3D, không có bản 2D để bỏ; mọi AC của REQ-1, REQ-3 – REQ-16 giữ nguyên ngoài phần ghi rõ dưới đây (§9) (source: stakeholder V26-96 — chỉ các màn Giải trí có hình 3D)
+- Q: Mua số đồng thời từng trả lỗi hệ thống dù xu đã bị trừ (QA TC-079) — spec có nói gì? → A: Spec chưa nói rõ phản hồi; AC-8.5 nay ghi: mỗi yêu cầu nhận đúng kết quả hệ thống đã ghi (thành công hoặc từ chối theo REQ-8), không bao giờ báo lỗi hệ thống cho một lần mua đã được ghi; NFR-5 thêm "0 yêu cầu mua số nhận lỗi hệ thống" (source: assumption — product-analyst, V26-96 — đúng hành vi của mã sau sửa F1: lỗi sao chép sổ ví sau khi đã ghi không làm hỏng phản hồi; Hiến chương V)
+- Q: Lần quay số có thể bị kẹt bởi một thao tác ví còn dở? → A: Không — AC-10.1 và NFR-3 đã đòi lần quay số hoàn tất đúng hạn; §8 ghi rõ: phần dở của ví được hoàn tất trước khi trả thưởng, lần quay số không dừng mãi ở "Đang quay số…"; không đổi AC (source: assumption — product-analyst, V26-96 — mã: `lucky-draws.ts` gọi `flushPending` cho từng người giữ vé trước khi trả thưởng)
+- Q: TC-056 (workspace tạo lúc 21:00) bị chặn — có phải đổi spec? → A: Không — thời điểm tạo workspace lấy theo đồng hồ thật thay vì đồng hồ dev (hạ tầng kiểm thử của 001, fix plan F4); AC-12.3 giữ nguyên, TC-056 vẫn "Bị chặn" kèm ghi chú (source: assumption — product-analyst, V26-96)

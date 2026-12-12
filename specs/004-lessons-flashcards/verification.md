@@ -2,6 +2,23 @@
 
 ## QA — Playwright MCP
 
+- **Lần chạy:** 2026-12-12 01:36 (giờ Việt Nam), HEAD 74ee2757, server e2e hermetic (`tests/e2e/server.mjs`), Chromium, GV 1280 × 800.
+  Báo cáo: [testing/runs/2026-12-12-0136/report.md](testing/runs/2026-12-12-0136/report.md), kết quả máy đọc: [results.json](testing/runs/2026-12-12-0136/results.json),
+  ảnh: `testing/runs/2026-12-12-0136/screenshots/`, truy vết: [trace.md](testing/runs/2026-12-12-0136/trace.md).
+- **Phạm vi:** chỉ 5 ca "Chưa chạy" sau V25 (T067 — bước mới / bước Nháp soạn trong hộp thoại soạn mục của 002): TC-003, TC-004, TC-005 (câu chữ mới),
+  TC-131, TC-132 (mới). Không hồi quy toàn bộ 132 script trong lần này.
+- **Kết quả lần chạy:** **5/5 Pass** (MCP + phát lại từng script, 1 worker: [0141-replay](testing/runs/2026-12-12-0141-replay/report.md),
+  [0142-replay](testing/runs/2026-12-12-0142-replay/report.md)). TC-131 bước 4: hộp thoại là modal — bước 1 giữ trình soạn tại chỗ trong khung và sửa
+  được sau khi đóng hộp thoại (cách hiểu của QA, ghi trong báo cáo).
+- **Script:** TC-003, TC-004, TC-005 viết lại theo test case mới; TC-131, TC-132 mới. ESLint + Prettier sạch.
+- **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` → AC-1.10 có TC-131, AC-2.5 / AC-2.6 có TC-132; mục "Gaps": **None.**
+
+**Verdict:** FAIL — lần chạy này 5/5 Pass (TC-003, TC-004, TC-005, TC-131, TC-132), nhưng module chưa được hồi quy toàn bộ sau V25 / T067: các
+script khác (đặc biệt các script bấm "Thêm bước học" / "Thêm sau" rồi sửa trong khung) chưa được phát lại trên code hiện tại trong lần này. Cần
+`node .sdd/scripts/sdd.mjs run test:modules -- 004` xanh toàn bộ trước khi đổi verdict.
+
+### Lần chạy trước — 2026-10-31 16:29
+
 - **Lần chạy:** 2026-10-31 16:29 (giờ Việt Nam), HEAD 004bbb9 (T066: cuộn mục lục tự điều khiển, tối đa 400 ms), server e2e hermetic
   (`tests/e2e/server.mjs`), Chromium; HV 390 × 844 (TC-098), các script giữ khung nhìn của mình. Báo cáo:
   [testing/runs/2026-10-31-1629/report.md](testing/runs/2026-10-31-1629/report.md), kết quả máy đọc: [results.json](testing/runs/2026-10-31-1629/results.json),
@@ -17,4 +34,4 @@
 - **Traceability:** `node .sdd/scripts/sdd.mjs trace 004` ([trace.md](testing/runs/2026-10-31-1629/trace.md)) → mọi AC / NFR có task và script;
   mục "Gaps": **None.**
 
-**Verdict:** PASS — mọi ca E2E / API Pass, truy vết đủ, ca thủ công có hướng dẫn.
+Verdict lần đó: PASS — mọi ca E2E / API Pass, truy vết đủ, ca thủ công có hướng dẫn.

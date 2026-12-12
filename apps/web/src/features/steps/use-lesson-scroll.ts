@@ -104,9 +104,13 @@ export function useLessonScroll(
       cancelSmooth.current = null;
       if (smooth && !prefersReducedMotion()) {
         // Capped animation; the target is re-measured each frame so it lands exactly (lazy media above may resize).
-        const cancel = smoothScrollTo(root, () => targetOf(root, id), () => {
-          if (cancelSmooth.current === cancel) cancelSmooth.current = null;
-        });
+        const cancel = smoothScrollTo(
+          root,
+          () => targetOf(root, id),
+          () => {
+            if (cancelSmooth.current === cancel) cancelSmooth.current = null;
+          },
+        );
         cancelSmooth.current = cancel;
       } else root.scrollTop = top;
     },

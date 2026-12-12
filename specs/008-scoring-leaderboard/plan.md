@@ -81,6 +81,19 @@ The wand is not drawn in two-hand poses (cup, clap). A frame-time watchdog stops
 "Phát hoạt ảnh" (AC-7.14). QA reads what is drawn from `data-figures` on the stage host (podium codes, then crowd codes).
 New figures appear on the next load / class change / "Làm mới" (AC-7.15) — nothing is pushed live.
 
+**V26-24 / V26-26 name-and-score bubbles with the short name (2026-11-02, built code first in 93379f89, 7f1b4e40, aa5e4e4c;
+planned 2026-12-12).** `figures.crowd` entries are `{ figure, me, name, score }`: `name` = `shortName(displayName)` of
+`@sat/shared` `text.ts` (AC-7.28, foundation, Vitest-tested), `score` = Điểm xếp hạng (0 when unranked, AC-7.23); still no id,
+e-mail, avatar or rank (NFR-7). `Podium.tsx` draws one HTML bubble per crowd figure from the anchors `podium-scene.ts` reports —
+short name (+ " (bạn)" for the viewer, no separate "Bạn" tag, AC-7.22), "x,x điểm", single-line ellipsis that never cuts "(bạn)" or
+the score (AC-7.25), not tappable (AC-7.24), kept while the animation is stopped (AC-7.27). `podium-layout.ts` reserves each bubble's
+box when placing the crowd, so bubbles overlap 0 px with each other, figures, the podium and the top-3 labels at 360–1920 px and
+100 HV; narrow stages grow taller instead of overlapping (AC-7.26). Full names stay everywhere else on S09 (AC-7.29).
+
+**Release regression fixes (2026-12-12, fix mode, test cases TC-069, TC-078, TC-063).** "Bài" picker of "Điểm của tôi" chosen again
+on a class change (AC-11.14); the frame watchdog counts long frames too, so a device under 2 fps also stops (AC-7.14); S09 load
+time within NFR-2. Frontend only, no contract change.
+
 ## Constitution Check
 
 - I Spec: every behaviour maps to an AC of the approved spec.md; no requirement changed.

@@ -4,8 +4,8 @@ import path from 'node:path';
 import type { ModuleMetadata } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
+import { startMongo, stopMongo } from '../../../../tests/support/mongo-dir.mjs';
 import { AppModule } from '../app.module.js';
 import { configureApp } from '../app.js';
 import { CLOCK, FixedClock } from '../common/ports/clock.js';
@@ -40,12 +40,12 @@ export interface TestApp {
  */
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const clock = options.clock ?? new FixedClock();
-  const mongo = await MongoMemoryServer.create();
+  const { mongo, dbPath } = await startMongo();
   const uploads = await mkdtemp(path.join(tmpdir(), 'sat-uploads-'));
   let app: NestExpressApplication | undefined;
   const close = async () => {
     await app?.close();
-    await mongo.stop();
+    await stopMongo(mongo, dbPath);
     await rm(uploads, { recursive: true, force: true });
   };
   try {

@@ -31,7 +31,7 @@ import { useGameStore } from '../game/game-store';
 import { topicItem } from '../village/village-items';
 import { useVillageStore } from '../village/village-store';
 import { CONV_TEXT } from './conversation-text';
-import { logEvent, platformName } from './events';
+import { type ConvEvent, logEvent, platformName } from './events';
 import { HistoryPanel } from './HistoryPanel';
 import type { StorySceneHandle } from './story-scene';
 import { StoryStage } from './StoryStage';
@@ -47,6 +47,7 @@ import { STORY_TEXT, speakerName, storyText } from './story-text';
 import { GAP_MS, SPEECH_GUARD_MS, useTurnPlayer } from './use-turn-player';
 import './conversation.css';
 import { MissionNotice } from '../missions/MissionNotice';
+import { Scene3DError, type Scene3DFailure } from '../village/Scene3DError';
 import './restaurant.css';
 
 const reducedMotion = () =>
@@ -58,6 +59,85 @@ interface StoryParts {
   script: StoryScript;
 }
 const PARTS = new Map<ConvTopicId, StoryParts>();
+/** The distinct characters of a story's Chinese lines, their pinyin and every other text (V26-99 round 2). */
+function storyGlyphs(...parts: unknown[]): { han: string; py: string; vi: string } {
+  const han = new Set<string>();
+  const py = new Set<string>();
+  const vi = new Set<string>();
+  JSON.stringify(parts, (key, value: unknown) => {
+    if (typeof value === 'string') {
+      const into = key === 'pinyin' ? py : vi;
+      for (const ch of value)
+        (/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/.test(ch) ? han : into).add(ch);
+    }
+    return value;
+  });
+  const join = (set: Set<string>) => [...set].filter((ch) => ch.trim()).join('');
+  return { han: join(han), py: join(py), vi: join(vi) };
+}
+
+/**
+ * V26-99 round 2: while the room is built (the page hidden under its loading look), every character of the story is laid
+ * out once in the bubble's and the options' text styles — the first layout of a character at a size costs 20 – 60 ms on
+ * a slow phone, and all of them at once made the first "Nói chuyện với" a frame of 0,3 s. A few characters per frame, so
+ * the warm-up itself never makes a long frame.
+ */
+function GlyphWarmup({ text }: { text: { han: string; py: string; vi: string } }) {
+  const parts = useMemo(() => {
+    const cut = (str: string, n: number) => {
+      const chars = [...str];
+      const out: string[] = [];
+      for (let i = 0; i < chars.length; i += n) out.push(chars.slice(i, i + n).join(''));
+      return out;
+    };
+    const han = cut(text.han, 10);
+    const py = cut(text.py, 24);
+    const vi = cut(text.vi, 24);
+    return Array.from({ length: Math.max(han.length, py.length, vi.length) }, (_, i) => ({
+      han: han[i] ?? '',
+      py: py[i] ?? '',
+      vi: vi[i] ?? '',
+    }));
+  }, [text]);
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (shown >= parts.length) return;
+    const id = requestAnimationFrame(() => setShown((n) => n + 1));
+    return () => cancelAnimationFrame(id);
+  }, [shown, parts.length]);
+  return (
+    <div className="story-warm" aria-hidden="true">
+      {parts.slice(0, shown).map((p, i) => (
+        <div key={i}>
+          <p className="story-line__who">{p.vi}</p>
+          <HanziText serif={false} className="story-line__han">
+            {p.han}
+          </HanziText>
+          <PinyinText className="story-line__py">{p.py}</PinyinText>
+          <p className="story-line__vi">{p.vi}</p>
+          <span className="conv-option">
+            <HanziText serif={false} className="conv-option__han">
+              {p.han}
+            </HanziText>
+            <PinyinText className="conv-option__py">{p.py}</PinyinText>
+            <span className="conv-option__vi">{p.vi}</span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** V26-99 round 2: asks the browser for the pieces of the Chinese UI font that cover `text` (its CJK characters). */
+function preloadHanFont(text: string): void {
+  const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+  if (!fonts || typeof fonts.load !== 'function') return;
+  const han = [...new Set(text.match(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/g) ?? [])].join('');
+  const family = getComputedStyle(document.documentElement).getPropertyValue('--font-han').trim();
+  if (!han || !family) return;
+  fonts.load(`16px ${family}`, han).catch(() => undefined);
+}
+
 /** The definition, place and lines of `topic`'s story — the same objects on every render (stable for hooks). */
 function storyParts(topic: ConvTopicId): StoryParts {
   let p = PARTS.get(topic);
@@ -78,12 +158,13 @@ export function RestaurantPage() {
 }
 
 /**
- * S31 — a topic story (022 V26-55 restaurant, V26-61 every story topic; REQ-14 – REQ-21): the topic's 3D place (or its
- * 2D picture) where the HV walks to the staff; the lines appear in a bubble over the speaker, the replies in the bottom
+ * S31 — a topic story (022 V26-55 restaurant, V26-61 every story topic; REQ-14 – REQ-21): the topic's 3D place where the
+ * HV walks to the staff (without 3D: the error screen under the top bar, V26-96); the lines appear in a bubble over the speaker, the replies in the bottom
  * panel; stages with interludes, saved per stage and resumed at the first unfinished stage; "Tổng kết" at the end.
  */
 export function StoryPage({ topic }: { topic: ConvTopicId }) {
   const { def, place, script: SCRIPT } = useMemo(() => storyParts(topic), [topic]);
+  const glyphs = useMemo(() => storyGlyphs(SCRIPT, def), [SCRIPT, def]);
   const T = storyText(def);
   useDocumentTitle(T.title);
   useShellFocus(true);
@@ -91,13 +172,19 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
   const location = useLocation();
   const [settings, setSettings] = useSceneSettings();
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null | undefined>(undefined);
-  const [view, setView] = useState<'3d' | '2d'>(() => (canWebGL() ? '3d' : '2d'));
-  const [still, setStill] = useState(reducedMotion);
+  // V26-99 P3: why the 3D room cannot run (null while it can)
+  const [fail3d, setFail3d] = useState<Scene3DFailure | null>(() =>
+    canWebGL() ? null : 'noWebGL',
+  );
+  const has3d = fail3d === null;
+  // AC-21.4: reduced motion only — a slow device keeps every motion (V26-99 P2-6 adaptive quality replaces AC-21.5)
+  const [still] = useState(reducedMotion);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const scene = useRef<StorySceneHandle | null>(null);
-  /** A move / walk of the 3D room waiting to finish: run at once if the room falls back to 2D (AC-21.1). */
-  const pending = useRef<(() => void) | null>(null);
+  // V26-99 round 2: the 3D room of this mount is drawn — until then the page keeps its loading look (the build of a slow
+  // phone no longer runs under a panel that already takes taps)
+  const [built, setBuilt] = useState(false);
 
   const phase = useStoryStore((s) => s.phase);
   const stage = useStoryStore((s) => s.stage);
@@ -138,6 +225,11 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
   useEffect(() => {
     void load(SCRIPT, topic);
   }, [load, SCRIPT, topic]);
+  // V26-99 round 2: the Chinese font pieces of this story load while the room is built — not at the first tap that shows
+  // a new character (a font arriving mid-dialogue re-laid the page out: frames of 100 – 170 ms on a slow phone)
+  useEffect(() => {
+    preloadHanFont(JSON.stringify(SCRIPT) + JSON.stringify(def));
+  }, [SCRIPT, def]);
   useEffect(() => {
     if (homeStatus === 'idle') void loadHome();
   }, [homeStatus, loadHome]);
@@ -160,24 +252,38 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     },
     [],
   );
-  // NFR-10: the opening of S31 (new run or resumed, 3D or 2D)
-  const opened3d = useRef(-1);
+  // NFR-10: the opening of S31 (new run or resumed) and how it was reached — a building on the map, the list or a link
+  // (an old S29 / S30 link arrives here as a link)
+  const source = (location.state as { source?: ConvEvent['source'] } | null)?.source ?? 'link';
+  // the store outlives the page: its run of an earlier visit (same epoch, phase 'await') is not this opening — only the
+  // run this page's own load places counts, once (TC-173: Enter on the list item, "Ga tàu" logged twice)
+  const opened3d = useRef(useStoryStore.getState().epoch);
   useEffect(() => {
-    if (phase !== 'await' || opened3d.current === epoch) return;
+    if (!has3d || phase !== 'await' || epoch <= opened3d.current) return;
     opened3d.current = epoch;
     void logEvent({
       type: 'storyOpen',
       situationId: topic,
       mode: done.length > 0 ? 'resume' : 'new',
-      view,
+      source,
     });
-  }, [phase, epoch, done.length, view, topic]);
+  }, [has3d, phase, epoch, done.length, topic, source]);
 
-  /** A scripted move in the 3D room, or at once in 2D; the room state follows (AC-16.6, AC-21.1). */
+  /** A scripted move in the 3D room (at once while the room is not drawn yet); the room state follows (AC-16.6). */
   const runMove = useCallback(
     (move: string, then: () => void) => {
+      // a move to another area while the place is dark (hotel lift, AC-15.8): the last bubble belongs to the old area
+      const r = useStoryStore.getState().room;
+      const from = r.at.you;
+      const dest = place.applyMove(r, move).at.you;
+      if (
+        from &&
+        dest &&
+        Math.hypot(from.x - dest.x, from.z - dest.z) > 0.5 &&
+        !place.moveWalks(move).some((w) => w.who === 'you')
+      )
+        useStoryStore.getState().clearBubble();
       const finish = () => {
-        pending.current = null;
         const s = useStoryStore.getState();
         s.setRoom(place.applyMove(s.room, move));
         // the HV walked to a meet point in this move (restaurant: led to the table; hotel: to the lift — AC-21.3)
@@ -185,8 +291,8 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
         const after = place.applyMove(s.room, move).at.you;
         const jumped =
           !!before && !!after && Math.hypot(before.x - after.x, before.z - after.z) > 0.5;
-        const to =
-          place.moveWalks(move).find((w) => w.who === 'you')?.to ?? (jumped ? after : undefined);
+        const walk = place.moveWalks(move).find((w) => w.who === 'you')?.to;
+        const to = walk ?? (jumped ? after : undefined);
         if (to)
           s.setAt(
             Object.entries(place.meets).find(
@@ -195,10 +301,8 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
           );
         then();
       };
-      if (scene.current) {
-        pending.current = finish;
-        scene.current.runMove(move, finish);
-      } else window.setTimeout(finish, 0);
+      if (scene.current) scene.current.runMove(move, finish);
+      else window.setTimeout(finish, 0);
     },
     [place],
   );
@@ -328,7 +432,7 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     };
     const h = scene.current;
     if (!h) {
-      // 2D: no walking — the stage starts at once (AC-21.1)
+      // the room is not drawn yet: no walking — the stage starts at once
       start();
       return;
     }
@@ -343,7 +447,6 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     s.setPhase('walking');
     s.say(STORY_TEXT.walking(name));
     const arrive = () => {
-      pending.current = null;
       const st = useStoryStore.getState();
       if (st.phase !== 'walking') return;
       st.setRoom(place.atMeet(st.room, m.meet));
@@ -351,7 +454,6 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
       scene.current?.faceTo(m.speaker);
       start();
     };
-    pending.current = arrive;
     h.walkYou(place.meets[m.meet] ?? { x: 0, z: 0 }, m.meet, arrive);
   }, [def, place]);
 
@@ -362,14 +464,17 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
       const m = def.stages[s.stage - 1];
       if (!m) return;
       if (who === m.speaker) talk();
-      else if (who !== 'you') s.setNotice(STORY_TEXT.wrongPerson(storyRole(def, m.speaker).name)); // AC-16.5
+      else if (who !== 'you') {
+        // AC-16.5: a character without the marker never moves the HV — a floor walk still running stops here
+        if (s.phase === 'await') scene.current?.stopYou();
+        s.setNotice(STORY_TEXT.wrongPerson(storyRole(def, m.speaker).name));
+      }
     },
     [talk, def],
   );
   const tapFloor = useCallback((p: RoomPoint) => {
     const s = useStoryStore.getState();
     if (s.phase !== 'await' && s.phase !== 'walking') return; // AC-16.6
-    pending.current = null;
     if (s.phase === 'walking') s.setPhase('await');
     s.clearBubble();
     s.setNotice(null);
@@ -379,18 +484,16 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
 
   const onHandle = useCallback((h: StorySceneHandle | null) => {
     scene.current = h;
+    setBuilt(h !== null);
   }, []);
-  const fallback = useCallback(() => {
+  // V26-96: the 3D place cannot run (chunk, build or lost context) — the page shows the error screen
+  const failed = useCallback((reason: Scene3DFailure) => {
     scene.current = null;
-    setView('2d');
-    void logEvent({ type: 'fallback2d', situationId: topic, platform: platformName() });
-    // a move or a walk the 3D room was running ends at once (AC-21.1: keep stage, turn and answers)
-    const p = pending.current;
-    pending.current = null;
-    p?.();
-  }, [topic]);
+    stopSpeech();
+    setFail3d((r) => r ?? reason);
+  }, []);
+  // V26-99 P2-6: the room reached its lowest drawing quality — logged only, nothing stops moving
   const lowFps = useCallback(() => {
-    setStill(true);
     void logEvent({ type: 'lowFps', situationId: topic, platform: platformName() });
   }, [topic]);
 
@@ -435,6 +538,13 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     void useStoryStore.getState().restartRun(SCRIPT);
   };
 
+  if (!has3d)
+    return (
+      <div className="conv story" data-screen="S31">
+        <TopBar onBack={goMap} stage={stage} />
+        <Scene3DError screen="S31" reason={fail3d ?? 'init'} />
+      </div>
+    );
   // a later refresh of the 017 home (xu) never takes the 3D room down: only the first load waits for it
   if (
     phase === 'loading' ||
@@ -456,7 +566,9 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
     );
 
   const figure = drawableOf(home?.figure ?? null);
-  const marker = phase === 'await' || phase === 'walking' ? meta.speaker : null;
+  const building = !built && phase !== 'review';
+  // the marker goes as soon as the HV sets off to the character (AC-16.2); a floor tap brings it back (AC-16.3)
+  const marker = phase === 'await' ? meta.speaker : null;
   const sceneLabel = T.sceneName(
     at ? (def.meetNames[at] ?? T.inRoom) : T.inRoom,
     role,
@@ -475,7 +587,8 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
       data-screen="S31"
       data-story={JSON.stringify({
         stage,
-        phase,
+        // the QA hook reads "loading" until the room is drawn, as the page looks (V26-99 round 2)
+        phase: building ? 'loading' : phase,
         turn: Math.min(turnInfo.turn, turnInfo.turns),
         turns: turnInfo.turns,
         mistakes: ready ? mistakes : 0,
@@ -483,7 +596,6 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
         completed: progress?.completed ?? false,
         best: progress?.best ?? null,
         at: at ?? 'room',
-        view,
         still,
         voice: voice === undefined ? 'loading' : voice ? voice.lang : 'none',
         saved: save,
@@ -521,7 +633,6 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
       {/* 023 REQ-12 — after the bar, so the bar (and its focused title) is the same element as while loading */}
       <MissionNotice />
       {voice === null && <p className="conv-novoice">{CONV_TEXT.noVoice}</p>}
-      {view === '2d' && <p className="story-no3d">{T.no3d}</p>}
       {phase === 'review' ? (
         <main className="story-main story-main--review">
           <StoryReview
@@ -533,11 +644,16 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
           />
         </main>
       ) : (
-        <main className="story-main">
+        <main
+          className="story-main"
+          data-building={building || undefined}
+          aria-busy={building || undefined}
+        >
+          {building && <Skeleton className="story-main__wait" />}
+          {building && <GlyphWarmup text={glyphs} />}
           <StoryStage
             topic={topic}
             def={def}
-            view={view}
             figure={figure}
             still={still}
             room={room}
@@ -564,7 +680,7 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
             onTapCharacter={tapCharacter}
             onTapFloor={tapFloor}
             onHandle={onHandle}
-            onError={fallback}
+            onError={failed}
             onLowFps={lowFps}
           >
             {historyOpen && (
@@ -592,6 +708,7 @@ export function StoryPage({ topic }: { topic: ConvTopicId }) {
             settings={settings}
             hasVoice={!!voice}
             moving={holding}
+            building={building}
             onTalk={talk}
             onListenOption={(k, hanzi) => speakLine(hanzi, 1, `o${stageKey}-${cursor}-${k}`)}
             onReview={() => {

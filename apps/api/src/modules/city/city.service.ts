@@ -19,6 +19,7 @@ import {
 import { type Model, Types } from 'mongoose';
 import type { Observable } from 'rxjs';
 import type { AuthPrincipal } from '../../common/auth/auth.types.js';
+import { SessionService } from '../../common/auth/session.service.js';
 import { CLOCK, type Clock } from '../../common/ports/index.js';
 import { scoped } from '../../common/tenancy/scoped.js';
 import { notFound } from '../../common/tenancy/not-found.js';
@@ -61,9 +62,11 @@ async function once(insert: Promise<unknown>): Promise<void> {
 export class CityService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger('city');
   private accounts: NodeJS.Timeout | null = null;
+  private offSessions: (() => void) | null = null;
 
   constructor(
     private readonly hub: CityHub,
+    private readonly sessions: SessionService,
     private readonly students: StudentDirectory,
     private readonly figures: FiguresReader,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -73,6 +76,8 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit(): void {
+    // AC-1.4 (TC-004): a signed-out / locked HV leaves the city at once, not after the heartbeat grace
+    this.offSessions = this.sessions.onEnded((e) => this.hub.sessionEnded(e));
     // AC-10.5, AC-10.6: a locked or deleted HV leaves the city within a few seconds, whatever its device does
     this.accounts = setInterval(() => void this.checkAccounts(), ACCOUNT_CHECK_MS);
     this.accounts.unref();
@@ -80,12 +85,15 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy(): void {
     if (this.accounts) clearInterval(this.accounts);
+    this.offSessions?.();
   }
 
   private async checkAccounts(): Promise<void> {
     for (const [ws, ids] of this.hub.people()) {
       try {
         const found = await this.students.byIds(ws, ids);
+        // AC-10.7: a Họ tên changed by the GV meanwhile is what the next viewer to enter sees
+        this.hub.rename(ws, new Map(found.map((s) => [s.id, s.displayName])));
         const ok = new Set(found.filter((s) => s.status !== 'locked').map((s) => s.id));
         for (const id of ids) {
           if (ok.has(id)) continue;
@@ -93,7 +101,12 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
           this.hub.evict(ws, id, gone ? 'deleted' : 'locked');
         }
       } catch (err) {
-        this.log.warn({ action: 'city.accounts', result: 'error', reason: (err as Error).name });
+        this.log.warn({
+          action: 'city.accounts',
+          workspaceId: ws,
+          result: 'error',
+          reason: (err as Error).name,
+        });
       }
     }
   }
@@ -110,12 +123,19 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
   async stream(p: AuthPrincipal, q: CityStreamQuery): Promise<Observable<MessageEvent>> {
     const me = await this.student(p.workspaceId, p.userId);
     const codes = await this.figures.codes(p.workspaceId, [p.userId]);
+    // AC-10.7: whoever enters sees the current Họ tên of everybody already in the city
+    const there = this.hub.people().get(p.workspaceId) ?? [];
+    if (there.length) {
+      const people = await this.students.byIds(p.workspaceId, there);
+      this.hub.rename(p.workspaceId, new Map(people.map((s) => [s.id, s.displayName])));
+    }
     return this.hub.join(
       {
         workspaceId: p.workspaceId,
         userId: p.userId,
         name: me.displayName,
         figure: codes.get(p.userId) ?? null,
+        sessionId: p.sessionId,
       },
       q,
     );
@@ -231,6 +251,7 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
 
   /** Length, filter, rate (AC-5.2 – AC-5.4); the text as it will be shown to everybody. */
   private prepare(
+    workspaceId: string,
     userId: string,
     raw: string,
     channel: 'channel' | 'private',
@@ -244,7 +265,7 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
         'Tin nhắn phải có từ 1 đến 200 ký tự.',
       );
     }
-    this.hub.checkRate(userId);
+    this.hub.checkRate(workspaceId, userId);
     return filterMessage(parsed.data);
   }
 
@@ -255,7 +276,7 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
   ): Promise<{ message: CityChannelMessage; filtered: boolean }> {
     await this.requireRules(p);
     const player = this.hub.player(p.workspaceId, p.userId, cid);
-    const { text, filtered } = this.prepare(p.userId, raw, 'channel');
+    const { text, filtered } = this.prepare(p.workspaceId, p.userId, raw, 'channel');
     const doc = await scoped(this.messages, p.workspaceId).create({
       userId: oid(p.userId),
       text,
@@ -263,7 +284,14 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
     });
     this.hub.commitRate(p.userId);
     const message = this.messageDto(
-      { _id: doc._id, workspaceId: doc.workspaceId, userId: doc.userId, text: doc.text, sentAt: doc.sentAt, createdAt: doc.createdAt },
+      {
+        _id: doc._id,
+        workspaceId: doc.workspaceId,
+        userId: doc.userId,
+        text: doc.text,
+        sentAt: doc.sentAt,
+        createdAt: doc.createdAt,
+      },
       player.name,
     );
     const exclude = await this.blockersOf(p.workspaceId, p.userId);
@@ -313,7 +341,7 @@ export class CityService implements OnModuleInit, OnModuleDestroy {
   ): Promise<{ at: string; filtered: boolean; text: string }> {
     const partner = this.hub.partnerOf(p.workspaceId, p.userId, cid);
     void partner;
-    const { text, filtered } = this.prepare(p.userId, raw, 'private');
+    const { text, filtered } = this.prepare(p.workspaceId, p.userId, raw, 'private');
     const { at } = this.hub.chatSend(p.workspaceId, p.userId, cid, text);
     this.hub.commitRate(p.userId);
     this.log.log({

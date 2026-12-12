@@ -123,7 +123,6 @@ function outside(b: Builder): void {
     plane(b, x, z0 - 0.3);
     // the jet bridge from the terminal to the front door of the plane
     b.box('wall1', x + 1.1, 1.4, z0 - 0.45, 0.9, 0.9, 0.5);
-    
   }
   b.box('gold', 0, -0.035, z0 - 9, 70, 0.01, 0.12);
   // the control tower on the left of the terminal

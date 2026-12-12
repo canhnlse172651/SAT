@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Contracts shared by api and web. The published contract is dist/ (ESM + .d.ts); the web dev server and Vitest alias to src/ for speed (see apps/web/vite.config.ts).",
+  "description": "Contracts shared by api and web. The published contract is dist/ (ESM + .d.ts); the web dev server and Vitest alias to src/ for speed (see apps/web/vite.config.ts). sideEffects: false lets the web build keep each domain (city, conversation, temple …) in the chunks of the screens that use it instead of one barrel chunk on every page (V26-99 P1-6).",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

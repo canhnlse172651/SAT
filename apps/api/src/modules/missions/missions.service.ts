@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import {
   MISSION_BONUS_XU,
   MISSION_ERROR_CODES,
+  MISSION_NEEDS,
   MISSION_TEXT,
   MISSION_TIERS,
   type MissionClaimResponse,
@@ -56,6 +57,44 @@ const stateOf = (doc: DailyMissionDoc): MissionDayState => ({
 const isDone = (p: { id: string; progress: number }) =>
   p.progress >= (missionDef(p.id)?.target ?? Number.POSITIVE_INFINITY);
 
+/** NFR-10: what one story stage did for the day's "Hoàn thành chủ đề …" mission. */
+interface StageOutcome {
+  mission: string | null;
+  counted: boolean;
+  progress?: number;
+  target?: number;
+  reason?: 'noMission' | 'otherTopic' | 'alreadyCountedToday' | 'missionDone';
+  missionTopic?: string;
+}
+function stageOutcome(
+  before: MissionDayState,
+  after: MissionDayState,
+  e: { n: number; topic?: string | undefined },
+): StageOutcome {
+  const topic = e.topic ?? 'nha-hang';
+  const topicOf = (id: string): string | undefined => {
+    const d = missionDef(id);
+    return d?.storyTopic ?? (d?.id === 'restaurant' ? 'nha-hang' : undefined);
+  };
+  const pick = before.picks.find((p) => topicOf(p.id) === topic);
+  if (!pick) {
+    const other = before.picks.find((p) => topicOf(p.id) !== undefined);
+    return other
+      ? { mission: other.id, counted: false, reason: 'otherTopic', missionTopic: topicOf(other.id) }
+      : { mission: null, counted: false, reason: 'noMission' };
+  }
+  const target = missionDef(pick.id)?.target ?? 0;
+  const now = after.picks.find((p) => p.id === pick.id)?.progress ?? pick.progress;
+  if (now > pick.progress) return { mission: pick.id, counted: true, progress: now, target };
+  return {
+    mission: pick.id,
+    counted: false,
+    progress: pick.progress,
+    target,
+    reason: pick.progress >= target ? 'missionDone' : 'alreadyCountedToday',
+  };
+}
+
 /**
  * 023 Nhiệm vụ hằng ngày (REQ-2, REQ-3, REQ-8 – REQ-10): the day's 3 missions per HV, picked on first need; progress from
  * the activities 017 / 018 / 022 record (`record`, called by their services) and from device reports (places, Store
@@ -81,22 +120,37 @@ export class MissionsService {
     const filter = { userId: oid(userId), day };
     const found = await this.scope(workspaceId).findOne(filter);
     if (found) return found;
-    const [counts, claims] = await Promise.all([
+    const [counts, claims, previous] = await Promise.all([
       this.vocabulary.publishedCounts(workspaceId),
       this.wallet.missionClaims(workspaceId, userId),
+      // V26-89: the HV's latest mission days — the topic round and the last activities / games (no endless repeats)
+      this.scope(workspaceId)
+        .find({ userId: oid(userId), day: { $lt: day } })
+        .sort({ day: -1 })
+        .limit(2)
+        .lean<Pick<DailyMissionDoc, 'picks' | 'topicBag'>[]>(),
     ]);
     const eligible = eligibleFor({ balance: claims.balance, counts: [...counts.values()] });
-    const ids = pickMissions(eligible, (max) => randomInt(max));
+    const { ids, topicBag } = pickMissions(eligible, (max) => randomInt(max), {
+      topicBag: previous[0]?.topicBag ?? [],
+      recent: previous.map((d) => d.picks.map((p) => p.id)),
+    });
     try {
       const created = (await this.scope(workspaceId).create({
         ...filter,
         picks: ids.map((id) => ({ id, progress: 0, completedAt: null })),
+        topicBag,
       })) as unknown as DailyMissionDoc;
       this.log.log({
         action: 'missions.pick',
         day,
         missions: ids,
-        skipped: [...(eligible.runner ? [] : ['runner']), ...(eligible.quiz ? [] : ['quiz'])],
+        round: topicBag.length,
+        skipped: [
+          ...(eligible.runner ? [] : ['runner']),
+          ...(eligible.quiz ? [] : ['quiz']),
+          ...(eligible.balance >= MISSION_NEEDS.luckyBalance ? [] : ['lucky']),
+        ],
         result: 'ok',
       });
       await this.logExpired(workspaceId, userId, day, claims.ids);
@@ -186,11 +240,14 @@ export class MissionsService {
       const now = this.clock.now();
       const day = vnDayKey(now);
       await this.ensure(workspaceId, userId, day);
+      const seen: { stage: StageOutcome | null } = { stage: null };
       const out = await casUpdate<DailyMissionDoc, string[]>(
         this.scope(workspaceId),
         { userId: oid(userId), day },
         (doc) => {
-          const next = applyMissionEvent(stateOf(doc), event, now.getTime());
+          const before = stateOf(doc);
+          const next = applyMissionEvent(before, event, now.getTime());
+          if (event.kind === 'stage') seen.stage = stageOutcome(before, next.state, event);
           if (!next.changed) return { changes: null, result: [] };
           return {
             changes: {
@@ -205,17 +262,37 @@ export class MissionsService {
         },
         { attempts: CAS_ATTEMPTS },
       );
-      if (out.changed)
+      const stage = seen.stage;
+      if (out.changed || stage)
         this.log.log({
           action: 'missions.progress',
           day,
           event: event.kind,
-          completed: out.result,
+          ...(event.kind === 'stage' ? { topic: event.topic ?? 'nha-hang', stage: event.n } : {}),
+          ...(stage ?? {}),
+          completed: out.changed ? out.result : [],
           result: 'ok',
         });
     } catch (err) {
       this.log.error({ action: 'missions.progress', event: event.kind, result: 'error', err });
     }
+  }
+
+  /**
+   * NFR-10: a stage of a run begun on an earlier VN day was refused by 022 (AC-14.7), so it counts for no mission today.
+   */
+  stageNotCounted(topic: string, n: number): void {
+    this.log.log({
+      action: 'missions.progress',
+      day: vnDayKey(this.clock.now()),
+      event: 'stage',
+      topic,
+      stage: n,
+      counted: false,
+      reason: 'previousDayRun',
+      completed: [],
+      result: 'ok',
+    });
   }
 
   /** `POST /api/missions/events` — the device's place arrivals and Store selections (§7 #1 – #3, NFR-6). */

@@ -85,11 +85,10 @@
   font-weight: 700;
   line-height: 1.25;
 }
+/* Wraps instead of an ellipsis so "+{k} lớp" always stays readable (AC-15.3, TC-003). */
 .pf-line {
   margin: 2px 0 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--text-2);
   font-size: var(--fs-sm);
 }
@@ -173,7 +172,9 @@
   min-width: 0;
 }
 .pf-class__name {
+  display: block;
   min-width: 0;
+  line-height: var(--touch); /* 44 px touch target, ellipsis kept (NFR-6, TC-002) */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -335,6 +336,11 @@
   justify-content: center;
   gap: var(--sp-2);
 }
+/* Every button of the box is a 44 px touch target at every width (NFR-10, TC-064). */
+.fg-turn .btn,
+.fg-modal__actions .btn {
+  min-height: var(--touch);
+}
 .fg-no3d {
   display: grid;
   gap: var(--sp-2);
@@ -405,7 +411,9 @@
 .fg-chip span {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
   padding: 0 var(--sp-3);
   border: 1px solid var(--border-input);
   border-radius: var(--r-pill);

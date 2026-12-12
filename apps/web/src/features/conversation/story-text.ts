@@ -37,7 +37,6 @@ function makeText(def: StoryDef) {
     listenOption: (k: number) => `Nghe phương án ${k}`,
     leaveTitle: 'Rời câu chuyện?',
     leaveBody: 'Phần đang học của chặng này sẽ không được lưu. Các chặng đã xong vẫn được giữ.',
-    no3d: `Thiết bị của bạn không hiển thị được ${def.place} 3D. Bạn vẫn học được đầy đủ.`,
     sceneName: (at: string, role: string, meet: string) =>
       `${name}. Bạn đang ở ${at}. Tiếp theo: ${role} ở ${meet}.`,
     inRoom: `Trong ${def.area}`,

@@ -50,7 +50,10 @@ export class AccountsDirectory implements WorkspaceDirectory, SessionPrincipalRe
 
   async findWorkspace(workspaceId: string): Promise<DirectoryWorkspace | null> {
     if (!isId(workspaceId)) return null;
-    const doc = await this.workspaces.findById(workspaceId).select({ name: 1, createdAt: 1 }).lean();
+    const doc = await this.workspaces
+      .findById(workspaceId)
+      .select({ name: 1, createdAt: 1 })
+      .lean();
     return doc ? { id: doc._id.toString(), name: doc.name, createdAt: doc.createdAt } : null;
   }
 

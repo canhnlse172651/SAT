@@ -19,9 +19,16 @@ export type ItemId =
   | `conv${1 | 2 | 3 | 4 | 5 | 6 | 7}`
   // 022 V26-57: topic 8's two places in the outskirts (#15, #16)
   | 'airport'
-  | 'station';
+  | 'station'
+  // 024: building #17 "Chùa" in the outskirts
+  | 'temple'
+  // V26-69: #18 "Nhà sinh hoạt cộng đồng", the town's landmark (scenery)
+  | 'community'
+  // V26-70: #19 "Trang trại bò sữa", the dairy farm of the east outskirts (scenery)
+  | 'farm';
 export type GameSlug = 'chay-cung-chibi' | 'ai-la-trieu-phu';
-export type ItemKind = 'game' | 'store' | 'soon' | 'lucky' | 'topic';
+/** V26-69: 'civic' = scenery with a name — a tap / "Chỉ đường" walks to its door, nothing opens. */
+export type ItemKind = 'game' | 'store' | 'soon' | 'lucky' | 'topic' | 'temple' | 'civic';
 
 export interface VillageItem {
   id: ItemId;
@@ -80,7 +87,7 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
     kind: 'soon',
     description: 'Trò chơi mới đang được chuẩn bị.',
   },
-  // 021 AC-2.1, AC-2.3: building #7 — after every 019 building (list, 2D cards, raising of the floating names)
+  // 021 AC-2.1, AC-2.3: building #7 — after every 019 building (list, raising of the floating names)
   {
     id: 'lucky',
     name: 'Cửa hàng số may mắn',
@@ -123,6 +130,27 @@ export const VILLAGE_ITEMS: readonly VillageItem[] = [
             },
           ],
   ),
+  // 024 AC-2.4: building #17 "Chùa" in the outskirts — after every building (list)
+  {
+    id: 'temple',
+    name: 'Chùa',
+    kind: 'temple',
+    description: 'Lạy Phật, cầu nguyện và cúng dường ở ngôi chùa ngoại ô.',
+  },
+  // V26-69: #18, the community house east of the park — after every building; scenery, it opens nothing
+  {
+    id: 'community',
+    name: 'Nhà sinh hoạt cộng đồng',
+    kind: 'civic',
+    description: 'Công trình sinh hoạt chung của thành phố, trước sân có đài phun nước.',
+  },
+  // V26-70: #19, the dairy farm in the east outskirts — scenery, it opens nothing
+  {
+    id: 'farm',
+    name: 'Trang trại bò sữa',
+    kind: 'civic',
+    description: 'Trang trại ở ngoại ô phía đông: chuồng bò, nhà gỗ, rơm, máy cày và đồng cỏ xanh.',
+  },
 ];
 
 /** The item of a topic's building — V26-64: topic 8 is "Ga tàu", topic 9 "Sân bay" (both in the outskirts). */
@@ -146,12 +174,13 @@ export const VILLAGE_TEXT = {
   zoomOut: 'Thu nhỏ',
   recenter: 'Về nhân vật',
   figureFailed: 'Không tải được nhân vật của bạn. Đang dùng nhân vật mặc định.',
+  /** V26-99 P3-1: a lost 3D context takes more than 1 s to come back. */
+  restoring: 'Đang tải lại hình…',
   playing: 'Đang chơi dở',
   soon: 'Sắp ra mắt',
   soonNote: 'Trò chơi này sắp ra mắt. Hãy quay lại sau.',
   balanceFailed: 'Không tải được số dư.',
   retry: 'Thử lại',
-  no3d: 'Thiết bị của bạn không hiển thị được bản đồ 3D. Bạn vẫn dùng được đầy đủ.',
   loading: (name: string): string => `Đang tải ${name}…`,
   loadFailed: (name: string): string => `Không tải được ${name}. Vui lòng thử lại.`,
   backToMap: 'Quay lại bản đồ',
@@ -159,7 +188,6 @@ export const VILLAGE_TEXT = {
   play: 'Vào chơi',
   settings: 'Cài đặt',
   sound: 'Âm thanh',
-  mode: 'Chế độ chơi',
   quizOpen: 'Bạn có một lượt đang chơi dở.',
   listLabel: 'Công trình trên bản đồ',
   directions: 'Chỉ đường',
@@ -170,6 +198,10 @@ export interface Destination {
   id: DestinationId;
   /** The short name of the menu row (§7 "Tên ngắn"). */
   name: string;
+  /** V26-69: a row that only shows / hides the rows under it ("Giao tiếp"). */
+  group?: boolean;
+  /** V26-69: the group row this row sits under (shown only while that group is open). */
+  parent?: DestinationId;
 }
 
 /**
@@ -179,16 +211,31 @@ export interface Destination {
 export const DESTINATIONS: readonly Destination[] = [
   { id: 'gate', name: 'Khu trò chơi' },
   { id: 'store', name: 'Cửa hàng' },
-  { id: 'plaza', name: 'Quảng trường' },
-  { id: 'bridge', name: 'Hồ và cầu gỗ' },
-  { id: 'gazebo', name: 'Chòi nghỉ mát' },
-  // 021 AC-2.5: row #6, the lucky number shop's door
+  // V26-90 (owner 2026-12-02: «Quảng trường, cầu gỗ, chòi nghỉ mát thì gộp lại thành công viên»): one row "Công viên"
+  // opening the park's three places
+  { id: 'park', name: 'Công viên', group: true },
+  { id: 'plaza', name: 'Quảng trường', parent: 'park' },
+  { id: 'bridge', name: 'Hồ và cầu gỗ', parent: 'park' },
+  { id: 'gazebo', name: 'Chòi nghỉ mát', parent: 'park' },
+  // 021 AC-2.5: the lucky number shop's door
   { id: 'lucky', name: 'Số may mắn' },
-  // 022 AC-2.6: row #7, the head of Phố giao tiếp
-  { id: 'talk', name: 'Phố giao tiếp' },
-  // 022 V26-57 REQ-24: rows #8 and #9, the doors of the two outskirts places (building destinations)
-  { id: 'airport', name: 'Sân bay' },
-  { id: 'station', name: 'Ga tàu' },
+  // V26-69: the topic buildings are spread over the town — "Giao tiếp" opens one row per topic building (1 – 7);
+  // V26-90 (owner: «Sân bay và nhà ga thì nằm trong phần giao tiếp»): then the doors of "Ga tàu" (topic 8) and
+  // "Sân bay" (topic 9) in the outskirts
+  { id: 'talk', name: 'Giao tiếp', group: true },
+  ...CONV_TOPICS.filter((t) => t.n <= 7).map((t): Destination => ({
+    id: `conv${t.n}` as DestinationId,
+    name: t.name,
+    parent: 'talk',
+  })),
+  { id: 'station', name: 'Ga tàu', parent: 'talk' },
+  { id: 'airport', name: 'Sân bay', parent: 'talk' },
+  // 024 AC-3.1: row #10, the temple's door (a building destination)
+  { id: 'temple', name: 'Chùa' },
+  // V26-69: the community house's door
+  { id: 'community', name: 'Nhà sinh hoạt cộng đồng' },
+  // V26-70: the dairy farm's barn door
+  { id: 'farm', name: 'Trang trại bò sữa' },
 ];
 
 /** The accessible name of a building: name, description and its chip (AC-11.1; 022 AC-2.2 "{x}/3" of a topic). */
@@ -201,7 +248,8 @@ export function itemLabel(item: VillageItem, playing: boolean, badge?: string): 
 
 /**
  * Focus an element once the page settled (NFR-6): retried for up to 1 s while nothing else holds the focus, since a
- * returning page mounts lazily and its labels appear after the first paint.
+ * returning page mounts lazily and its labels appear after the first paint. V26-99: the first try is a task of its
+ * own — focusing inside the page's first React commit forced the first full layout into that task (305 ms on mid).
  */
 export function focusSoon(find: () => HTMLElement | null | undefined): void {
   const until = Date.now() + 1000;
@@ -213,5 +261,5 @@ export function focusSoon(find: () => HTMLElement | null | undefined): void {
     }
     if (Date.now() < until) window.setTimeout(tick, 60);
   };
-  tick();
+  window.setTimeout(tick, 0);
 }

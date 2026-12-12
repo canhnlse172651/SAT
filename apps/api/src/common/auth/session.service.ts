@@ -37,12 +37,19 @@ export function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+/** Which live sessions just ended: one session, or every session of a user (but one). */
+export type SessionEnded =
+  | { sessionId: string; reason: SessionEndReason }
+  | { userId: string; exceptSessionId?: string; reason: SessionEndReason };
+
 function unauthenticated(reason: AuthFailureReason): AppError {
   return new AppError(401, UNAUTHENTICATED, 'Authentication required', { reason });
 }
 
 @Injectable()
 export class SessionService {
+  private readonly endedListeners = new Set<(e: SessionEnded) => void>();
+
   constructor(
     @InjectModel(SESSION_MODEL) private readonly sessions: Model<SessionRecord>,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -51,6 +58,25 @@ export class SessionService {
     @Inject(SESSION_PRINCIPAL_RESOLVER)
     private readonly resolver?: SessionPrincipalResolver,
   ) {}
+
+  /**
+   * Called after sessions end (logout, lock, password change) so live connections of those sessions can close at once
+   * (020 TC-004: a signed-out HV leaves the city). Returns the unsubscribe function; a throwing listener is ignored.
+   */
+  onEnded(listener: (e: SessionEnded) => void): () => void {
+    this.endedListeners.add(listener);
+    return () => this.endedListeners.delete(listener);
+  }
+
+  private emitEnded(e: SessionEnded): void {
+    for (const l of this.endedListeners) {
+      try {
+        l(e);
+      } catch {
+        // a listener must never break the revoke
+      }
+    }
+  }
 
   ttlMs(role: Role): number {
     return role === 'GV'
@@ -132,6 +158,7 @@ export class SessionService {
   /** Ends one session (logout, too many attempts). Idempotent. */
   async revoke(sessionId: string, reason: SessionEndReason = 'logout'): Promise<void> {
     await this.end({ _id: new Types.ObjectId(sessionId) }, reason);
+    this.emitEnded({ sessionId, reason });
   }
 
   /** Ends every other session of the user (password change keeps the current one). */
@@ -144,11 +171,13 @@ export class SessionService {
       { userId: new Types.ObjectId(userId), _id: { $ne: new Types.ObjectId(keepSessionId) } },
       reason,
     );
+    this.emitEnded({ userId, exceptSessionId: keepSessionId, reason });
   }
 
   /** Ends every session of the user (lock, password reset). */
   async revokeAll(userId: string, reason: SessionEndReason): Promise<void> {
     await this.end({ userId: new Types.ObjectId(userId) }, reason);
+    this.emitEnded({ userId, reason });
   }
 
   /** Marks live sessions matching `filter` as ended; purgeAt = max(idleExpiresAt, now) + 30 days. */

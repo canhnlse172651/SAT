@@ -21,14 +21,9 @@ interface SceneStore {
   rightAt: number | null;
   mistakes: number;
   hint: string | null;
-  phase: 'play' | 'review';
   /** Device voice: the line being read and the last line whose reading ended (AC-5.3, AC-8.2). */
   speaking: number | null;
   lastEnded: number | null;
-  /** Lines (or `w<i>` words / `m<i>` models of the review) whose reading failed (AC-8.6). */
-  speakErrors: string[];
-  /** Lines whose meaning was opened with "Xem nghĩa" (AC-7.3). */
-  opened: number[];
   /** The latest line for screen readers (AC-13.3), keyed so a repeat is read again. */
   announce: { text: string; at: number } | null;
   start: (situationId: string, script: ConvScript) => void;
@@ -36,12 +31,10 @@ interface SceneStore {
   reveal: (who?: string) => void;
   pick: (option: number) => void;
   confirmRight: () => void;
-  showReview: () => void;
   setSpeaking: (line: number | null) => void;
   speechEnded: (line: number) => void;
+  /** A reading failed: the line counts as read (the S31 store shows the failure, AC-8.6). */
   speechFailed: (key: string) => void;
-  open: (line: number) => void;
-  say: (text: string) => void;
 }
 
 function shuffle<T>(list: readonly T[]): T[] {
@@ -62,15 +55,12 @@ const empty = {
   rightAt: null,
   mistakes: 0,
   hint: null,
-  phase: 'play' as const,
   speaking: null,
   lastEnded: null,
-  speakErrors: [],
-  opened: [],
   announce: null,
 };
 
-/** 022 S30 — one run of a situation (§7 "Lần học"): only in memory while S30 is open (AC-10.2). */
+/** 022 — the dialogue of one S31 stage (§7 "Lần học"): only in memory while S31 is open (AC-10.2). */
 export const useSceneStore = create<SceneStore>()((set, get) => ({
   ...empty,
 
@@ -132,19 +122,9 @@ export const useSceneStore = create<SceneStore>()((set, get) => ({
     set({ rightAt: null, cursor: cursor + 1 });
   },
 
-  showReview: () => set({ phase: 'review', speaking: null }),
   setSpeaking: (line) => set({ speaking: line }),
   speechEnded: (line) => set({ speaking: null, lastEnded: line }),
-  speechFailed: (key) =>
-    set({
-      speaking: null,
-      speakErrors: get().speakErrors.includes(key)
-        ? get().speakErrors
-        : [...get().speakErrors, key],
-    }),
-  open: (line) =>
-    set({ opened: get().opened.includes(line) ? get().opened : [...get().opened, line] }),
-  say: (text) => set({ announce: { text, at: Date.now() } }),
+  speechFailed: () => set({ speaking: null }),
 }));
 
 /** "Lượt {i}/{n}" (AC-4.1): n turns; i = the first turn not answered right yet, or n once all are. */

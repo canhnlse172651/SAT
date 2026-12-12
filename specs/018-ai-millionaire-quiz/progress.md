@@ -70,3 +70,82 @@
   - Release conditions (spec §10): official game name (Q-1) and 016 real vocabulary before production.
   - Open from clarify: a round waiting at "Câu tiếp" never ends if the HV reopens S25 at least hourly (no answer advantage).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/quiz.test.ts packages/shared/src/game.test.ts apps/web/src/app/routes.test.tsx
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync (product-analyst)
+- Status: 018 draft (reopened for V26-95, re-approval pending — `sdd approve 018` by a human). No code changed.
+- Done: spec.md / spec.html synced with the running code — entrance S26 → loading → lobby S27 → "Vào chơi" → S25 replaces
+  S22 (US-1, AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6, AC-11.4, NFR-1, NFR-9); "Lịch sử xu" opened from S26
+  (AC-12.1, AC-12.4); concurrent wallet operations of 021 / 023 / 024 (AC-12.3); new REQ-18 (AC-18.1 – AC-18.3: settled
+  rounds and right answers reported to 023, mission notice on S25 does not touch the clock); §12 Session 2026-12-03
+  (V26-95). test-cases.md: 17 cases rewritten (cite V26-95, "Chưa chạy"), TC-123 – TC-126 added → 126 cases.
+- Checks: `sdd check 018` 0 errors / 0 warnings; `check-spec-html 018` ✓ 102 AC, 10 NFR; `check-spec-prototype 018` 63 strings,
+  31 labels / 15 messages missing (S25 – S27 not in the prototype — spec is the reference).
+- Next: human review + `sdd approve 018`; `/test-module 018` for the V26-95 cases.
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 018 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: Studio `SceneState` no longer has '2d' ('loading' | '3d' | 'still'); S25 shows Scene3DError when 3D cannot run.
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version); QA scripts that use the 2D view must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 018` — fix the QA NG cases (plan above), then `/test-module 018`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 018 `implementing`. Not committed.
+- Done: F1 wallet (TC-102, 123); S25 balance chip "Số dư: {n} xu" (TC-027, 079); "Bạn đang có một lượt chơi chưa kết thúc." on resume (TC-073); studio stall measured over real frame gaps → "still" (TC-092).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: test cases TC-071, 088, 092 (method), 121 to rewrite; AC-11.8 wording.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 018`), QA scripts rewritten for the removed 2D view, then `/test-module 018`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 018 `clarified` (draft → clarified, "V26-96 + V26-97 folded in"); re-approval pending — `sdd approve 018` by a human. No code changed, no commit.
+- Spec (code is the reference): AC-14.3 removed (kept as "bỏ 2026-12-04, V26-96" → error screen); AC-14.5 clarified (average < 20 fps over 5 s of running time from real frame gaps, 2 s warm-up / hidden tab / ≥ 5 s gaps excluded, stays 3D); new AC-14.6 (skeleton + "Không tải được hình 3D" + explanation + "Về trang chủ", no 2D, no retry), AC-14.7 (→ S01), AC-14.8 (round kept as if away; opening S25 without WebGL is not an action); AC-11.8 clarified + new AC-11.10 (requests not carried out — late answer / lifeline for a timed-out question, "Câu tiếp" before grading, device timeout — do not reset the 60 min mark); new AC-11.9 (resume notice above the question bar until "Câu tiếp"), AC-12.7 ("Số dư: {n} xu" in the counters row). US-6, NFR-7, REQ-14 title, §1, §8 – §12 updated; §12 Session 2026-12-04 (V26-96, V26-97). V26-97 Q1 – Q6 have nothing for 018. spec.html mirrored.
+- test-cases.md: rewritten TC-071, TC-121 (real actions within 30 s), TC-092 (CDP CPU throttling), TC-088 (pinyin `zh-Latn-pinyin`), TC-089, TC-090 (2D → error screen); new TC-127 – TC-131 → 131 cases (11 "Chưa chạy"). tasks.md: T025, T026 `[x]` (code-first).
+- Checks: `check-spec-html 018` ✓ 108 AC, 10 NFR; `sdd check 018` 0 errors; `sdd trace 018` — no "has no task" gap; "has no test" for AC-11.9, 11.10, 12.7, 14.6 – 14.8 until QA saves scripts.
+- Next: human `sdd approve 018`; `/test-module 018` (rewrite old scripts TC-071, 088, 089, 090, 092, 121; script TC-127 – TC-131).
+
+## Handoff 2026-12-05 — V26-99 spec change (product-analyst)
+
+- Status: 018 `clarified` (draft → clarified, "V26-99 folded in"); re-approval pending — `sdd approve 018` by a human. No code changed, no commit.
+- Spec (code is the reference — `features/quiz`, `chibi/adaptive-quality.ts`, `chibi/context-guard.ts`, `lib/load-with-retry.ts`, `village/Scene3DError.tsx`, `lib/client-events.ts`): AC-14.5 rewritten (slow device → adaptive quality: render resolution, then the decoration frame rate ≥ 20 fps; smoothed frame time > 25 ms for 3 s steps down, 10 s of < 20 ms frames steps up; the studio keeps moving; "still" only under reduced motion — AC-14.4 unchanged); AC-14.6 rewritten (error screen only when recovery fails); new AC-14.9 (each showing reported once via client events: S25, reason noWebGL / chunk / contextLost / init, short device class, no PII), AC-14.10 (context lost and back within 3 s → studio redrawn, round / panel / clock untouched, panel usable meanwhile), AC-14.11 (chunk retried after 0,5 s / 1,5 s, then one page reload per tab session, then the error screen). NFR-1 (3D ready ≤ 2 s mid / ≤ 3,5 s low / ≤ 1 s desktop), NFR-3 (fps ≥ 55 / p5 ≥ 45 mid, ≥ 30 / ≥ 25 low, 60 / ≥ 55 desktop, 0 frames > 100 ms, long tasks ≤ 200 / 300 / 100 ms, `sdd run perf`) rewritten; NFR-11 new (context restore / chunk retry reliability, error logging). US-6, §1, §2, §8 – §12 updated; §12 Session 2026-12-05 (V26-99). No AC removed, none renumbered. S25 has no backdrop blur — no AC changed for it. spec.html mirrored.
+- Known gaps (kept as targets, §12): longest main-thread task on S25 0,36 s (mid, budget 0,2 s) and 0,42 s (low, budget 0,3 s; 0,8 s warm); desktop and S25 context recovery not in the perf suite; emulation only, no real device.
+- test-cases.md: rewritten TC-090 (error only after 3 s, `contextLost`), TC-092 (`scene` stays "3d", `quality` rises then falls), TC-098 / TC-100 (V26-99 budgets, perf suite), TC-127 (retries + one reload before the error, `chunk`); new TC-132 (context restore), TC-133 (chunk retry succeeds), TC-134 (stale chunk → one reload, round resumed), TC-135 (error logging) → 135 cases (17 "Chưa chạy"). Script cells of TC-090, TC-092, TC-098 emptied (old scripts check the old behaviour). tasks.md: T027 `[x]` (code-first V26-99).
+- Checks: `check-spec-html 018` ✓ 111 AC, 11 NFR; `sdd check 018` 0 errors / 0 warnings; `sdd trace 018` — no "has no task" gap; "has no test" for AC-11.9, 11.10, 12.7, 14.6 – 14.11 until QA saves scripts.
+- Next: human `sdd approve 018`; `/test-module 018` (script TC-090, 092, 098, 127, 132 – 135 and the V26-96 cases); `node .sdd/scripts/sdd.mjs run perf` for TC-100.
+
+## Handoff 2026-12-05 — QA regression (/test-module 018, run 2026-12-05-1801)
+
+- Status: 018 stays `implementing` (verdict FAIL). No app code changed, no commit.
+- Done: full regression — 126/132 E2E / API Pass, 5 Fail, 1 Bị chặn, 3 Thủ công; report `testing/runs/2026-12-05-1801/report.md`. Green again: TC-027, 079, 073, 102, 123 (F1), 071, 121, 104 (log step, server with LOG_LEVEL=info). Scripts written / rewritten: TC-071, 088, 089, 090, 092, 098, 121, 127 – 135 (+ `testing/e2e/ctx.ts`); script fixes without changing expectations: TC-102, TC-113, TC-104. `sdd trace 018`: Gaps none.
+- Open (Fail): TC-127, TC-133, TC-134 — the route prefetch of the 3D chunk (`apps/web/src/app/screen-pages.ts` `withScene`) fetches `studio-scene` outside `sharedImport` / `importWithRetry` → 4 requests instead of 3 and shifted retry timing (known, also reported by 017; another session edited screen-pages.ts / Studio.tsx / load-with-retry.ts at 18:01 – 18:02 to route the prefetch through sharedImport — not built, not in this run: rebuild and replay); TC-092 — under CPU 30× the visible countdown lags 1,3 – 2,7 s behind the server (quality adaptation itself passes; host was loaded, re-check on an idle machine); TC-098 — S25 studio first frame ~5,0 – 5,4 s on the low profile (budget 3,5 s), mid ~2,0 s idle / 2,6 s loaded; note the perf summary "3D ready" of S25 measures `[data-quiz-state]`, not the studio. Bị chặn: TC-097 (no way to read a deleted HV's rounds).
+- Next: `/module 018` — sửa TC-127, TC-133, TC-134 (prefetch through `sharedImport`), TC-092, TC-098; then `/test-module 018` (replay those + TC-097 once a dev read-by-userId exists).
+
+## Handoff 2026-12-08 — QA chạy lại có chọn lọc 2026-12-08-1233 (/test-module 018)
+
+- Status: 018 stays `implementing` (verdict FAIL). No app code changed, no commit.
+- Done: replayed TC-127, TC-133, TC-134, TC-097, TC-104, TC-084, TC-085 → Pass; TC-092 → Fail (2 runs). Scripts: TC-097 rewritten for the 2026-12-08 test case
+  (`GET /api/dev/game/student-data/{old id}` with the GV session); TC-084 / TC-085 typed cast for `window.__quizSound` (`npx tsc -p specs/tsconfig.json`
+  clean for 018). Module tally: **130/132 E2E / API Pass, 2 Fail (TC-092, TC-098), 0 Bị chặn, 3 Thủ công**.
+  Report: [testing/runs/2026-12-08-1233/report.md](testing/runs/2026-12-08-1233/report.md). `sdd trace 018`: Gaps none.
+- Open: TC-092 — under CPU 30× the visible countdown lags the server by 1.01 s (run 1) / 2.33 s (run 2) and in run 2 `quality` never left 0 in 15 s of slowness
+  (host CPU 64 – 100 %, ~20 other QA servers running); TC-098 — S25 studio on the low profile ~5 s (budget 3.5 s, harness 2026-12-05).
+- Next: `/module 018` — sửa TC-092 (đồng hồ không phụ thuộc lượt render; hạ chất lượng nhanh hơn khi fps rất thấp), TC-098; rồi `/test-module 018 TC-092 TC-098` trên máy rảnh.
+
+## Handoff 2026-12-08 — tối ưu hiệu năng S25 + đồng hồ (kế hoạch perf 6 – 7; TC-098, TC-092)
+
+- Status: không đổi trạng thái; chưa build, chưa đo (QA 019 đang dùng chung dist); không commit. Không sửa spec, test case, script QA hay ngân sách.
+- Done: `studio-scene.ts` — ảnh bảng tên lên GPU trong tác vụ riêng trước khung đầu. Đồng hồ (NFR-4): `quiz-store.ts` ghi thời điểm câu trả lời của hệ thống tới **trước** khi parse (`arrived()`), `QuestionPanel.tsx` `useSecondsLeft` cập nhật đúng lúc sang giây mới (1 lần/giây thay vì 5) — bảng câu hỏi render ít hơn khi CPU chậm.
+- Checked: tsc 0, eslint/prettier sạch, Vitest web 361/361.
+- Next: build → `run perf` S25 + đo lại TC-092 (độ lệch ≤ 1 s khi CPU chậm 30×); phát lại 018.
+
+## Handoff 2026-12-09 — QA phát lại toàn module 2026-12-09-0208-replay (/test-module 018)
+
+- Status: `implementing` (Verdict FAIL — không đổi). Không commit. Branch: feat/024-temple-prayers-and-offerings
+- Done: phát lại 132 script trên bản build 23:57 (server riêng :4261, `LOG_LEVEL=info`) — **130/132 E2E / API Pass**. Kết quả:
+  [testing/runs/2026-12-09-0208-replay/results.json](testing/runs/2026-12-09-0208-replay/results.json). Script sửa: TC-128 (bù thời gian
+  thật trôi giữa các bước của đồng hồ dev — kỳ vọng không đổi). TC-123, TC-132 đạt khi chạy lại một lần (thời gian).
+- Còn lại (hiệu năng, đã biết): TC-092 (CPU 30×, đồng hồ lệch tối đa 1,229 s > 1 s — từ khi đồng hồ cập nhật mỗi giây, một khoảng cập
+  nhật chậm vượt 1 s), TC-098 (mid "Thể lệ" 2,97 s / 3D 3,63 s; low 4,77 / 6,64 s) — đo lại bằng `sdd run perf` trên máy riêng.
+- Next: `/module 018` — TC-092, TC-098 (hiệu năng).

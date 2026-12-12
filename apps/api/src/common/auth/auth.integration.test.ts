@@ -105,6 +105,8 @@ describe('AuthGuard', () => {
     const denied = await http().get('/api/probe/teacher').set('Cookie', student.cookie);
     expect(denied.status).toBe(404);
     expect(denied.body.error.code).toBe('NOT_FOUND');
+    // A05: the same message as a missing / foreign item (QA 017 TC-136 / TC-139, 022 TC-064 / TC-138)
+    expect(denied.body.error.message).toBe('Không tìm thấy nội dung bạn yêu cầu.');
     const ok = await http().get('/api/probe/teacher').set('Cookie', teacher.cookie);
     expect(ok.status).toBe(200);
   });

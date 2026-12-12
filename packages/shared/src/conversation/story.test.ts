@@ -124,8 +124,8 @@ describe('022 V26-55 story events (NFR-10)', () => {
     expect(convEventSchema.safeParse({ ...e, text: '你好' }).success).toBe(false);
   });
 
-  it('[022:NFR-10] V26-57: an S29 opening names its source — "Sân bay", "Ga tàu", the list, a 2D card or a link', () => {
-    for (const source of ['airport', 'station', 'list', 'card', 'link', 'map'] as const) {
+  it('[022:NFR-10] V26-57: an S29 opening names its source — "Sân bay", "Ga tàu", the list or a link', () => {
+    for (const source of ['airport', 'station', 'list', 'link', 'map'] as const) {
       const e = { type: 'topicOpen', situationId: 'ga-tau-san-bay', source };
       expect(convEventSchema.parse(e)).toEqual(e);
     }
@@ -135,10 +135,39 @@ describe('022 V26-55 story events (NFR-10)', () => {
       convEventSchema.safeParse({ type: 'topicOpen', situationId: 'khach-san', source: 'tap' })
         .success,
     ).toBe(false);
+    // V26-96: no 2D map cards and no 2D story any more
+    expect(
+      convEventSchema.safeParse({ type: 'topicOpen', situationId: 'khach-san', source: 'card' })
+        .success,
+    ).toBe(false);
+    expect(
+      convEventSchema.safeParse({ type: 'fallback2d', situationId: 'khach-san' }).success,
+    ).toBe(false);
     expect(
       convEventSchema.safeParse({ type: 'start', situationId: 'khach-san-1', source: 'link' })
         .success,
     ).toBe(true);
+  });
+
+  it('[022:NFR-10] V26-64: S31 openings name their source; old S29 / S30 links log a redirect; airport topics are subjects', () => {
+    for (const situationId of [
+      'san-bay',
+      'ga-tau-san-bay',
+      'san-bay-c4',
+      'ga-tau-san-bay-c3',
+      'khach-san-c5',
+    ])
+      expect(isConvSubject(situationId)).toBe(true);
+    const open = {
+      type: 'storyOpen',
+      situationId: 'san-bay',
+      mode: 'new',
+      source: 'airport',
+    };
+    expect(convEventSchema.parse(open)).toEqual(open);
+    // the old S30 link of 8.2 opens S31 "Ga tàu" (AC-27.6)
+    const redirect = { type: 'redirect', situationId: 'ga-tau-san-bay-2' };
+    expect(convEventSchema.parse(redirect)).toEqual(redirect);
   });
 });
 

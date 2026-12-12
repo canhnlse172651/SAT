@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { sessionResponseSchema } from './session.js';
+import {
+  SESSION_FAILURE_REASONS,
+  sessionFailureReasonSchema,
+  sessionResponseSchema,
+} from './session.js';
 
 const ok = {
   user: { id: 'u1', role: 'GV', displayName: 'Co Lan' },
@@ -17,5 +21,12 @@ describe('sessionResponseSchema', () => {
     expect(
       sessionResponseSchema.safeParse({ ...ok, workspace: { id: 1, name: 'a' } }).success,
     ).toBe(false);
+  });
+});
+
+describe('sessionFailureReasonSchema', () => {
+  it('knows missing, expired, locked and too_many_attempts (001 AC-15.3) only', () => {
+    expect(SESSION_FAILURE_REASONS).toEqual(['missing', 'expired', 'locked', 'too_many_attempts']);
+    expect(sessionFailureReasonSchema.safeParse('other').success).toBe(false);
   });
 });

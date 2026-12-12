@@ -1,0 +1,201 @@
+{
+ "profile": "low",
+ "stamp": "2026-12-05-1149",
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "options": {
+  "screens": [
+   "S26"
+  ],
+  "suite": [
+   "load",
+   "steady"
+  ]
+ },
+ "screens": {
+  "S26": {
+   "readyMs": 13086,
+   "fcpMs": 4820,
+   "fpsMean": 31,
+   "fpsP5": 15,
+   "jank100": 10,
+   "draws": 343,
+   "tris": 695746,
+   "longTaskMax": 858,
+   "heapEndMB": 16
+  }
+ },
+ "results": [
+  {
+   "screen": "S26",
+   "metric": "readyMs",
+   "value": 13086,
+   "bound": {
+    "max": 5000
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "fpsMean",
+   "value": 31,
+   "bound": {
+    "min": 30
+   },
+   "status": "PASS"
+  },
+  {
+   "screen": "S26",
+   "metric": "fpsP5",
+   "value": 15,
+   "bound": {
+    "min": 25
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "jank100",
+   "value": 10,
+   "bound": {
+    "max": 1
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S26",
+   "metric": "longTaskMax",
+   "value": 858,
+   "bound": {
+    "max": 300
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {},
+ "raw": {
+  "S26": {
+   "screen": "S26",
+   "url": "/giai-tri",
+   "log": [
+    [
+     "tapWalk",
+     0.7,
+     0.35,
+     {
+      "started": true,
+      "ms": 4501
+     }
+    ],
+    [
+     "tapWalk",
+     0.3,
+     0.7,
+     {
+      "started": true,
+      "ms": 5527
+     }
+    ],
+    [
+     "pan"
+    ],
+    [
+     "zoom"
+    ],
+    [
+     "guide",
+     "Công viên",
+     "Hồ và cầu gỗ",
+     {
+      "started": true,
+      "ms": 2122
+     }
+    ],
+    [
+     "guide",
+     "Cửa hàng",
+     null,
+     {
+      "started": true,
+      "ms": 4390
+     }
+    ],
+    [
+     "missions"
+    ],
+    [
+     "chat"
+    ]
+   ],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 12772
+   },
+   "readyMs": 13086,
+   "load": {
+    "marks": {
+     "screen": 4609,
+     "glcanvas": 11386,
+     "village": 12772
+    },
+    "fcp": 4820,
+    "kb": {
+     "js": 461.6,
+     "css": 33,
+     "font": 252.4,
+     "img": 0,
+     "api": 14.4,
+     "other": 3
+    },
+    "requests": 74,
+    "longTasksLoad": 47,
+    "longTaskMaxLoad": 858
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 15,
+    "nodes": 358,
+    "listeners": 389,
+    "docs": 1
+   },
+   "interactMs": 36183,
+   "steady": {
+    "seconds": 36.2,
+    "frames": 1121,
+    "fpsMean": 31,
+    "fpsP5": 15,
+    "p95ms": 66.7,
+    "jank100": 10,
+    "p50ms": 33.3,
+    "p99ms": 100,
+    "maxMs": 500,
+    "jank50": 104,
+    "longTasks": 82,
+    "longTaskMs": 5758,
+    "longTaskMax": 472,
+    "mutPerSec": 69.9,
+    "drawCallsMedian": 343,
+    "drawFramesShare": 0.85,
+    "trianglesMedian": 695746,
+    "canvases": [
+     {
+      "w": 720,
+      "h": 1280
+     }
+    ],
+    "webglContextsCreated": 3,
+    "contextsLost": 1,
+    "dpr": 2
+   },
+   "sseEventsPerSec": 0.99,
+   "heapEnd": {
+    "usedMB": 16,
+    "nodes": 382,
+    "listeners": 402,
+    "docs": 1
+   }
+  }
+ }
+}

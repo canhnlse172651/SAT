@@ -5,10 +5,10 @@ title: AI millionaire quiz game
 status: implementing
 branch: feat/018-ai-millionaire-quiz
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-05
 approved_by: canh
-approved_at: 2026-11-04
-reopened_reason: V26-43: help button + popup listing lifelines, new lifeline Bỏ qua câu hỏi; §9 colours per V26-36/V26-41
+approved_at: 2026-12-05
+reopened_reason: V26-99 performance: adaptive quality instead of still, no blur over the live canvas, 3D error after failed recovery, perf NFRs
 ---
 
 # AI Millionaire Quiz Game (AI là triệu phú)
@@ -31,6 +31,38 @@ Machine-checked format (sdd check):
 - Frontmatter status changes ONLY through the CLI (sdd set-status / sdd approve).
 -->
 
+> **Đồng bộ 2026-12-03 (V26-95, theo code đang chạy):** (1) **Lối vào là bản đồ "Giải trí" S26** (V26-44, 019) thay
+> trang "Trò chơi" S22: công trình "AI là triệu phú" → màn hình đang tải → sảnh chờ S27 (chỉ "Âm thanh") → "Vào chơi" →
+> S25; nhãn "Đang chơi dở" nằm trên công trình của S26; "Thoát" và "Về Trò chơi" mở S26; "Lịch sử xu" mở từ góc S26. (2)
+> **Ví xu dùng chung** với mua / trúng số may mắn (021), thưởng nhiệm vụ (023) và cúng dường (024) — AC-12.3. (3)
+> **Nhiệm vụ hằng ngày (023, V26-89)**: mỗi lượt được kết toán và mỗi câu được chấm đúng được báo cho 023; thông báo
+> hoàn thành nhiệm vụ trên S25 không dừng đồng hồ (REQ-18). Sửa (giữ mã): US-1, AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6,
+> AC-10.6, AC-11.4, AC-12.1, AC-12.3, AC-12.4, NFR-1, NFR-9. Thêm: REQ-18 (AC-18.1 – AC-18.3). Không đánh số lại, không
+> AC nào bị bỏ. §1, §3, §7, §8, §10 – §12 cập nhật; §12 Session 2026-12-03 (V26-95).
+
+> **Thay đổi 2026-12-04 (V26-96, V26-97, theo code đang chạy):** (1) **Bỏ bản 2D của trường quay** (V26-96): khi 3D không
+> chạy được (không có WebGL, phần 3D không tải được, trường quay gặp lỗi hay mất ngữ cảnh đồ họa) S25 chỉ hiển thị khung
+> xương, "Không tải được hình 3D", lời giải thích và "Về trang chủ" (S01) — không bản 2D, không thử lại (AC-14.3 bỏ,
+> AC-14.6 – AC-14.8 mới). Trường quay "đứng yên" khi chạy chậm hay giảm chuyển động vẫn là 3D (AC-14.4, AC-14.5 — AC-14.5
+> làm rõ cách đo khung hình). (2) **Ghi lại hành vi đã sửa theo QA 2026-12-03:** bảng câu hỏi hiển thị "Số dư: {n} xu"
+> (AC-12.7); "Bạn đang có một lượt chơi chưa kết thúc." là thông báo trên lượt được mở lại (AC-11.9). (3) **Làm rõ AC-11.8**:
+> câu trả lời / trợ giúp cho câu đã hết giờ và các yêu cầu không được thực hiện không phải thao tác giữ lượt (AC-11.10).
+> V26-97 (Q1 – Q6) không có câu nào về 018. Sửa (giữ mã): US-6, AC-11.8, AC-14.5, NFR-7. Bỏ: AC-14.3 (giữ mã, đánh dấu
+> "bỏ"). Thêm: AC-11.9, AC-11.10, AC-12.7, AC-14.6 – AC-14.8. Không đánh số lại; §1, §8 – §12 cập nhật; §12 Session
+> 2026-12-04 (V26-96, V26-97).
+
+> **Thay đổi 2026-12-05 (V26-99 — hiệu năng khu Giải trí, theo code đang chạy):** (1) **Máy chậm không mất chuyển
+> động**: trường quay 3D không còn "đứng yên" khi khung hình chậm — hệ thống hạ chất lượng hình (độ phân giải vẽ, rồi tần
+> số vẽ chuyển động trang trí; trường quay không có bóng đổ nên không có bậc bóng) và nâng lại khi mượt; "đứng yên" chỉ còn
+> khi thiết bị yêu cầu giảm chuyển động (AC-14.5 viết lại, AC-14.4 giữ). (2) **3D tự phục hồi**: ngữ cảnh đồ họa bị mất được
+> chờ tới 3 giây, trường quay vẽ lại như trước và lượt không bị ảnh hưởng (AC-14.10); phần 3D tải lỗi được thử lại sau 0,5
+> giây và 1,5 giây, rồi tải lại trang một lần — trường hợp phần 3D cũ sau một bản phát hành mới (AC-14.11); màn hình lỗi
+> 3D chỉ hiện khi phục hồi thất bại (AC-14.6 viết lại) và mỗi lần hiện được ghi lại kèm lý do (AC-14.9). (3) **Ngân sách
+> hiệu năng V26-99** cho S25 (NFR-1, NFR-3 viết lại; NFR-11 mới), đo bằng `node .sdd/scripts/sdd.mjs run perf`. S25 không
+> có lớp làm mờ (blur) nào trên canvas 3D nên không AC nào đổi vì việc bỏ blur. Sửa (giữ mã): US-6, AC-14.5, AC-14.6, NFR-1,
+> NFR-3, §2. Thêm: AC-14.9 – AC-14.11, NFR-11. Không AC nào bị bỏ, không đánh số lại; §1, §8 – §12 cập nhật; §12 Session
+> 2026-12-05 (V26-99).
+
 ## 1. Summary
 
 Từ V26-25 / V26-33 Học viên (HV) kiếm **xu** bằng trò chạy 3D của module 017 (tối đa 300 xu mỗi ngày) và tiêu xu ở Cửa
@@ -42,7 +74,8 @@ hỏi … thể lệ luật chơi … từng step … confirm đặt cược xu 
 Module 018 định nghĩa trò chơi đố vui **"AI là triệu phú"** trong khu **Tự học** (chỉ HV, không phụ thuộc lớp), theo
 kiểu chương trình truyền hình cùng tên. **"AI là triệu phú" là tên tạm** dùng cho xây dựng và QA; tên chính thức phải
 được chốt trước khi lên production (điều kiện phát hành ở §10) và việc đổi tên không làm sai lịch sử xu đã có
-(AC-12.6). Mở từ trang "Trò chơi" S22 (017), HV đi qua **thể lệ từng bước**
+(AC-12.6). Mở từ bản đồ "Giải trí" S26 (019 — công trình "AI là triệu phú" → màn hình đang tải → sảnh chờ S27 →
+"Vào chơi"), HV đi qua **thể lệ từng bước**
 (bấm "Tiếp" tới hết), **đặt cược xu** từ ví xu của 017 và xác nhận, rồi trả lời **20 câu hỏi tiếng Trung** (từ vựng
 "Đã xuất bản" của một cấp HSK trong Kho tự học — 016), mỗi câu **4 đáp án A – D**, **30 giây**. Nút **"Trợ giúp"** ở góc
 trên bên phải của bảng câu hỏi mở hộp liệt kê các trợ giúp, mỗi loại dùng được **một lần mỗi lượt**: **"50:50"** và
@@ -53,7 +86,9 @@ của HV (011) và nhân vật chibi **MC** ngồi cùng nhau, MC nói qua bong 
 Giao diện theo khái niệm và bố cục của ảnh tham khảo (trường quay, thanh câu hỏi hình lục giác, lưới đáp án 2 × 2);
 **cả trường quay lẫn bảng câu hỏi dùng tông màu xanh navy / xanh dương của bộ ảnh tham khảo** (V26-36, V26-41 — thay
 V26-40), không sao chép logo, chữ tên hay âm nhạc của chương trình; trên máy tính (từ 1024 px) bảng câu hỏi trải hết
-chiều rộng cửa sổ, không gói trong cột hẹp ở giữa (AC-6.5). Đáp án đúng chỉ được hệ thống biết và chấm, ví xu
+chiều rộng cửa sổ, không gói trong cột hẹp ở giữa (AC-6.5). Thiết bị chậm vẫn thấy trường quay chuyển động — chỉ chất lượng hình được hạ (V26-99,
+AC-14.5); hình 3D bị gián đoạn thì tự phục hồi (AC-14.10, AC-14.11); chỉ khi không phục hồi được hay thiết bị không chạy
+được 3D thì S25 mới hiển thị thông báo "Không tải được hình 3D" kèm nút "Về trang chủ" — không có bản 2D (V26-96, AC-14.6). Đáp án đúng chỉ được hệ thống biết và chấm, ví xu
 không bao giờ âm, cược bị trừ và tiền thắng được cộng đúng một lần. Lượt, cược và kết quả là dữ liệu riêng của HV —
 không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) hay dashboard (009).
 
@@ -67,15 +102,16 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 | Ví xu đúng | Số lần số dư âm, cược bị trừ hai lần, tiền thắng cộng hai lần hoặc cộng cho lượt thua | 0 (AC-4.6, AC-10.2, AC-12.3, NFR-5) |
 | Không lộ đáp án | Số câu có đáp án đúng được gửi tới thiết bị trước khi HV trả lời hoặc hết giờ | 0 (AC-8.1, NFR-6) |
 | Theo dõi kinh tế xu (không giới hạn cược được chấp nhận — Q-2) | Trung vị xu ròng (tổng xu thắng − tổng xu cược) từ 018 mỗi HV có chơi trong tuần, báo cáo cho người duyệt hằng tuần trong 8 tuần đầu sau khi phát hành | được báo cáo 8/8 tuần; tuần nào trung vị > 2.100 xu / HV / tuần (= 7 × 300 xu của 017) thì người duyệt xem lại luật cược; MVP không có biện pháp hạn chế nào |
-| Chạy mượt trên điện thoại tầm trung | Trung vị khung hình/giây của trường quay 3D trên thiết bị tham chiếu | ≥ 30 (NFR-3) |
+| Chạy mượt trên điện thoại (sửa V26-99) | Khung hình/giây trung bình / phần trăm thứ 5 của trường quay 3D khi chơi, đo bằng `node .sdd/scripts/sdd.mjs run perf` | tầm trung ≥ 55 / ≥ 45; yếu ≥ 30 / ≥ 25 (NFR-3) |
 | Riêng tư | Số trường lượt, cược, kết quả của một HV gửi tới thiết bị của HV khác hoặc GV | 0 (NFR-9) |
 
 ## 3. Actors & Context
 
 - **Học viên (HV)** — mọi HV đã kích hoạt, không bị khóa của workspace (001), không cần thuộc lớp nào (V14-1, V15). Dùng
-  điện thoại là chính (360–430 px, cầm dọc), trên máy tính chơi bằng chuột hoặc bàn phím. Đã có ví xu, "Lịch sử xu" và
-  trang "Trò chơi" S22 (017), nhân vật chibi (011). Mở "AI là triệu phú" từ S22 khi có ít nhất 10 xu để cược. Hiện nay
-  xu chỉ kiếm được bằng trò chạy và chỉ tiêu được ở Cửa hàng.
+  điện thoại là chính (360–430 px, cầm dọc), trên máy tính chơi bằng chuột hoặc bàn phím. Đã có ví xu và "Lịch sử xu"
+  (017), nhân vật chibi (011) và bản đồ "Giải trí" S26 (019). Mở "AI là triệu phú" từ công trình cùng tên trên S26 qua
+  sảnh chờ S27 ("Vào chơi"); cần ít nhất 10 xu để cược. Xu kiếm được bằng trò chạy (017), số may mắn (021) và nhiệm vụ
+  hằng ngày (023); tiêu ở Cửa hàng (017), số may mắn (021) và cúng dường (024).
 - **Giáo viên (GV)** — chủ workspace (D1). **Không dùng và không thấy** trò chơi (như mọi phần Tự học, V15); không đặt
   luật, mức cược hay tỷ lệ thưởng. Gián tiếp quyết định nội dung câu hỏi qua Kho tự học (016): từ GV xuất bản, sửa hay
   lưu trữ ở T24 là từ được dùng (hay không còn được dùng) cho lượt sau.
@@ -83,8 +119,12 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   phản ứng khi đúng / sai / "50:50" / "Bỏ qua câu hỏi" / kết quả bằng lời thoại có sẵn (§7).
 - **Hệ thống** — chọn từ và tạo câu hỏi, giữ đáp án đúng, chấm và tính giờ mỗi câu theo thời gian của hệ thống, trừ cược
   và cộng tiền thắng trên ví xu của 017, kết thúc lượt bỏ dở.
-- **Module 017** — sở hữu ví xu, giao dịch, "Lịch sử xu", giới hạn 300 xu mỗi ngày của trò chạy và trang S22; 018 trừ /
-  cộng xu trên cùng ví theo các AC riêng của 018 (REQ-4, REQ-10, REQ-12).
+- **Module 017** — sở hữu ví xu, giao dịch, "Lịch sử xu" và giới hạn 300 xu mỗi ngày của trò chạy; 018 trừ / cộng xu trên
+  cùng ví theo các AC riêng của 018 (REQ-4, REQ-10, REQ-12).
+- **Module 019** — sở hữu bản đồ S26 (công trình "AI là triệu phú", nhãn "Đang chơi dở", góc số dư và "Lịch sử xu"),
+  màn hình đang tải và sảnh chờ S27 (019 REQ-7, REQ-8, REQ-10); 018 cung cấp tên, mô tả, trạng thái lượt đang diễn ra
+  và lựa chọn âm thanh của S25.
+- **Module 023** — nhiệm vụ hằng ngày: nhận báo cáo lượt đã kết toán và câu được chấm đúng của 018 (REQ-18).
 - **Module 011** — nhân vật chibi của HV (đã lưu hoặc mặc định) và danh mục nhân vật dùng để vẽ MC.
 
 ## 4. User Stories
@@ -92,8 +132,8 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - US-1 (P1): Là HV, tôi muốn đọc thể lệ từng bước, đặt cược xu rồi trả lời 20 câu tiếng Trung trong trường quay cùng MC,
   để luyện từ vựng HSK và có cơ hội nhân ba số xu.
   - Why this priority: là lõi của yêu cầu; thiếu nó không có trò chơi.
-  - Independent test: Kho tự học có 150 từ HSK 1 "Đã xuất bản"; HV Trần Minh Anh có 500 xu → S22 → "AI là triệu phú" →
-    S25 toàn cửa sổ, phía trên nhân vật của Minh Anh và MC ngồi cùng nhau, phía dưới "Bước 1/8" → chọn "Tiếp" 8 lần →
+  - Independent test: Kho tự học có 150 từ HSK 1 "Đã xuất bản"; HV Trần Minh Anh có 500 xu → S26 → công trình "AI là triệu phú"
+    → sảnh chờ S27 → "Vào chơi" (sửa V26-95, trước là S22) → S25 toàn cửa sổ, phía trên nhân vật của Minh Anh và MC ngồi cùng nhau, phía dưới "Bước 1/8" → chọn "Tiếp" 8 lần →
     "Đặt cược", "Số dư: 500 xu" → cấp "HSK 1", nhập 100 → "Đặt cược" → hộp "Xác nhận đặt cược" có "Thắng (đúng ít nhất
     18/20 câu): nhận 300 xu." → "Xác nhận cược" → số dư 400 xu, "Câu 1/20", "Sai 0/2", đồng hồ 30 → trả lời 20 câu, sai
     1 → "Bạn đã thắng!", "Nhận: 300 xu (lãi 200 xu)", "Số dư mới: 700 xu".
@@ -118,11 +158,16 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   - Why this priority: điện thoại hay bị gián đoạn; không chặn việc chơi.
   - Independent test: đang ở câu 6 còn 20 giây, đóng thẻ, mở lại S25 sau 5 giây → câu 6 còn khoảng 15 giây; đóng thẻ ở câu
     9 rồi mở lại sau 1 phút → câu 9 "Hết giờ!", "Sai" tăng 1, nút "Câu tiếp".
-- US-6 (P2): Là HV dùng điện thoại yếu, bật giảm chuyển động, dùng bàn phím hoặc trình đọc màn hình, tôi muốn chơi đầy đủ
-  mà không cần hình 3D.
-  - Why this priority: không loại HV nào khỏi tính năng; 3D là trang trí.
-  - Independent test: trình duyệt tắt 3D → S25 hiển thị "Thiết bị của bạn không hiển thị được trường quay 3D. Bạn vẫn chơi
-    được đầy đủ.", chơi hết một lượt bằng phím Tab, 1 – 4, Enter.
+- US-6 (P2): Là HV dùng điện thoại yếu, bật giảm chuyển động, dùng bàn phím hoặc trình đọc màn hình, tôi muốn chơi đầy đủ —
+  trên điện thoại yếu trường quay vẫn chuyển động như trên máy mạnh; khi hình 3D bị gián đoạn tôi muốn nó tự phục hồi mà
+  không ảnh hưởng tới lượt, và chỉ khi không phục hồi được hay thiết bị không hiển thị được hình 3D tôi mới được báo rõ và
+  có đường về trang chủ (sửa 2026-12-04, V26-96; sửa 2026-12-05, V26-99).
+  - Why this priority: không loại HV nào khỏi tính năng khi thiết bị chạy được 3D; không để HV kẹt ở màn hình trống khi không chạy được.
+  - Independent test: CPU chậm 30× → trường quay vẫn chuyển động (không đứng yên), chất lượng hình hạ dần, câu đang hỏi
+    được chấm bình thường; ở câu 2 làm mất ngữ cảnh đồ họa rồi trả lại sau 1 giây → trường quay vẽ lại, câu 2 và đồng hồ
+    không đổi, không có màn hình lỗi; bật giảm chuyển động → trường quay 3D đứng yên, chơi hết một lượt bằng phím Tab, 1 – 4,
+    Enter; trình duyệt tắt WebGL → S25 hiển thị khung xương, "Không tải được hình 3D", "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị
+    được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và "Về trang chủ" → S01; không có bản 2D, không có nút thử lại.
 - US-7 (P2): Là HV, tôi muốn bật / tắt nhạc nền và hiệu ứng âm thanh, và máy nhớ lựa chọn đó.
   - Why this priority: không khí chương trình; mặc định tắt nên không chặn gì.
   - Independent test: lần đầu mở S25 không có âm thanh; bật "Âm thanh" → nhạc nền phát; tải lại S25 → âm thanh vẫn bật.
@@ -133,17 +178,17 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 
 ## 5. Functional Requirements
 
-### REQ-1: Access and entry — Quyền truy cập và lối vào (S22, S25)
+### REQ-1: Access and entry — Quyền truy cập và lối vào (S26, S27, S25)
 
-<!-- Story: US-1, US-3 · Priority: P1 · Screens: S22 (017), S25, A01, A05 -->
+<!-- Story: US-1, US-3 · Priority: P1 · Screens: S26, S27 (019), S25, A01, A05 · Sửa 2026-12-03 (V26-95): AC-1.1, AC-1.2, AC-1.6, AC-1.7 — S22 được S26 thay -->
 
-- AC-1.1: THE SYSTEM SHALL hiển thị trên S22 "Trò chơi" (017) nút "AI là triệu phú" kèm dòng mô tả "Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3.", không kèm số xu thắng, kết quả hay xếp hạng nào.
-- AC-1.2: WHEN HV chọn "AI là triệu phú" trên S22 khi HV không có lượt AI là triệu phú nào đang diễn ra THE SYSTEM SHALL mở S25 "AI là triệu phú" ở chế độ toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng "Cửa hàng" — với bảng "Thể lệ" ở bước 1.
+- AC-1.1: THE SYSTEM SHALL cung cấp cho bản đồ S26 "Giải trí" (019) công trình "AI là triệu phú" và cho sảnh chờ S27 của nó tên "AI là triệu phú" kèm dòng mô tả "Trả lời 20 câu tiếng Trung, đặt cược xu, thắng gấp 3.", không kèm số xu thắng, kết quả hay xếp hạng nào.
+- AC-1.2: WHEN HV chọn "Vào chơi" trong sảnh chờ S27 của "AI là triệu phú" (019 AC-10.2) khi HV không có lượt AI là triệu phú nào đang diễn ra THE SYSTEM SHALL mở S25 "AI là triệu phú" ở chế độ toàn cửa sổ — không có thanh tab, thanh bên, thanh đầu trang của HV hay nút giỏ hàng "Cửa hàng" — với bảng "Thể lệ" ở bước 1.
 - AC-1.3: THE SYSTEM SHALL cho mọi tài khoản HV đã kích hoạt và không bị khóa dùng S25 với cùng chức năng, không đòi hỏi thuộc lớp nào và không phụ thuộc lớp, giáo trình hay trạng thái lớp.
 - AC-1.4: IF người chưa đăng nhập mở S25 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL chuyển đến A01 và, sau khi đăng nhập thành công bằng tài khoản HV, mở lại S25 (tiếp tục lượt đang diễn ra theo AC-11.4 nếu có).
 - AC-1.5: IF tài khoản GV mở S25 (kể cả qua đường dẫn trực tiếp) THEN THE SYSTEM SHALL hiển thị A05 "Không tìm thấy nội dung bạn yêu cầu." và không hiển thị số dư, lượt chơi hay câu hỏi nào.
-- AC-1.6: WHILE HV có một lượt AI là triệu phú đang diễn ra THE SYSTEM SHALL hiển thị trên nút "AI là triệu phú" của S22 nhãn "Đang chơi dở".
-- AC-1.7: WHEN HV chọn "Thoát" trên bảng "Thể lệ" hoặc bảng "Đặt cược" THE SYSTEM SHALL mở S22 mà không thay đổi số dư và không bắt đầu lượt nào.
+- AC-1.6: WHILE HV có một lượt AI là triệu phú đang diễn ra THE SYSTEM SHALL hiển thị nhãn "Đang chơi dở" trên công trình "AI là triệu phú" của S26 (019 AC-4.4) và dòng "Bạn có một lượt đang chơi dở." trong sảnh chờ S27 của nó (019 AC-10.3).
+- AC-1.7: WHEN HV chọn "Thoát" trên bảng "Thể lệ" hoặc bảng "Đặt cược" THE SYSTEM SHALL mở bản đồ S26 "Giải trí" (019 AC-3.2) mà không thay đổi số dư và không bắt đầu lượt nào.
 
 ### REQ-2: Rules walkthrough — Thể lệ từng bước
 
@@ -158,14 +203,14 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 
 ### REQ-3: Bet entry — Bảng đặt cược và kiểm tra số xu cược
 
-<!-- Story: US-1, US-2 · Priority: P1 · Screens: S25, S22 (017) · Content: 016 -->
+<!-- Story: US-1, US-2 · Priority: P1 · Screens: S25, S26 (019) · Content: 016 · Sửa 2026-12-03 (V26-95): AC-3.6 -->
 
 - AC-3.1: WHEN bảng "Đặt cược" mở THE SYSTEM SHALL hiển thị tiêu đề "Đặt cược", số dư ví "Số dư: {n} xu" (017), ô chọn "Cấp HSK", ô "Số xu cược" để trống, dòng "Tối thiểu 10 xu, tối đa {n} xu." và các nút "Đặt cược", "Xem lại thể lệ", "Thoát".
 - AC-3.2: THE SYSTEM SHALL liệt kê trong ô chọn "Cấp HSK" của bảng "Đặt cược" các cấp HSK 1, HSK 2, HSK 3, HSK 4, HSK 5, HSK 6 và "HSK 7–9" theo thứ tự đó, đánh dấu "Chưa đủ từ" kèm không cho chọn mọi cấp có ít hơn 20 mục từ vựng "Đã xuất bản" trong Kho tự học của workspace của HV (016), và chọn sẵn cấp của lượt AI là triệu phú gần nhất của HV (HSK 1 khi chưa có), hoặc cấp chọn được đầu tiên khi cấp đó không chọn được.
 - AC-3.3: IF HV chọn "Đặt cược" khi ô "Số xu cược" trống hoặc không phải số nguyên dương (chỉ chữ số, cho phép dấu chấm phân cách hàng nghìn như "1.000") THEN THE SYSTEM SHALL không đặt cược, không trừ xu và hiển thị dưới ô "Nhập số xu cược là số nguyên."
 - AC-3.4: IF HV chọn "Đặt cược" với số xu cược nhỏ hơn 10 THEN THE SYSTEM SHALL không đặt cược, không trừ xu và hiển thị dưới ô "Số xu cược tối thiểu là 10 xu."
 - AC-3.5: IF HV chọn "Đặt cược" với số xu cược lớn hơn số dư THEN THE SYSTEM SHALL không đặt cược, không trừ xu và hiển thị dưới ô "Số xu cược không được lớn hơn số dư {n} xu."
-- AC-3.6: WHILE số dư của HV nhỏ hơn 10 xu THE SYSTEM SHALL tắt ô "Số xu cược" và nút "Đặt cược" và hiển thị "Bạn cần ít nhất 10 xu để đặt cược. Chơi trò chơi chạy để nhận thêm xu." kèm nút "Về Trò chơi" mở S22.
+- AC-3.6: WHILE số dư của HV nhỏ hơn 10 xu THE SYSTEM SHALL tắt ô "Số xu cược" và nút "Đặt cược" và hiển thị "Bạn cần ít nhất 10 xu để đặt cược. Chơi trò chơi chạy để nhận thêm xu." kèm nút "Về Trò chơi" mở bản đồ S26 "Giải trí" (019 AC-3.2).
 - AC-3.7: IF mọi cấp HSK đều có ít hơn 20 mục từ vựng "Đã xuất bản" trong Kho tự học của workspace THEN THE SYSTEM SHALL tắt ô "Số xu cược" và nút "Đặt cược" và hiển thị "Kho tự học chưa có đủ từ vựng để chơi AI là triệu phú. Hãy quay lại sau."
 - AC-3.8: IF không tải được số dư hoặc danh sách cấp HSK THEN THE SYSTEM SHALL hiển thị "Không tải được thông tin đặt cược. Vui lòng thử lại." kèm nút "Thử lại", không hiển thị số 0 thay thế và tắt "Đặt cược" cho tới khi tải được.
 
@@ -232,39 +277,42 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 
 ### REQ-10: Win, loss and result — Thắng, thua và bảng kết quả
 
-<!-- Story: US-1, US-2, US-8 · Priority: P1 (AC-10.5: P2) · Screens: S25, S22 (017) -->
+<!-- Story: US-1, US-2, US-8 · Priority: P1 (AC-10.5: P2) · Screens: S25, S26 (019) · Sửa 2026-12-03 (V26-95): AC-10.6 -->
 
 - AC-10.1: WHEN câu sai thứ 3 của lượt (kể cả hết giờ) được chấm THE SYSTEM SHALL kết thúc lượt ngay là thua, không đưa ra thêm câu nào, không hoàn lại xu cược, MC nói lời thoại "Thua" (§7) và thay nút "Câu tiếp" bằng nút "Xem kết quả".
 - AC-10.2: WHEN câu 20 được chấm hoặc được bỏ qua (REQ-17) khi lượt chưa thua và có ít nhất 18 câu đúng THE SYSTEM SHALL kết thúc lượt là thắng, cộng vào ví của HV đúng một lần {3 × b} xu với giao dịch "Thắng AI là triệu phú" ngay khi chấm (kể cả khi HV không còn ở S25), MC nói lời thoại "Thắng" (§7) và hiển thị nút "Xem kết quả".
 - AC-10.3: WHEN HV chọn "Xem kết quả" của một lượt thắng THE SYSTEM SHALL hiển thị bảng "Kết quả" với tiêu đề "Bạn đã thắng!", các dòng "Đúng {k}/20 câu", "Cược: {b} xu", "Nhận: {3 × b} xu (lãi {2 × b} xu)", "Số dư mới: {n} xu" và các nút "Chơi lại", "Về Trò chơi".
 - AC-10.4: WHEN HV chọn "Xem kết quả" của một lượt thua THE SYSTEM SHALL hiển thị bảng "Kết quả" với tiêu đề "Bạn đã thua", các dòng "Dừng ở câu {i}/20 · Đúng {k} câu", "Mất: {b} xu", "Số dư: {n} xu" và các nút "Chơi lại", "Về Trò chơi".
 - AC-10.5: THE SYSTEM SHALL hiển thị trên bảng "Kết quả" phần "Ôn lại từ trong lượt" liệt kê mỗi từ đã được hỏi trong lượt đúng một lần, các từ sai (kể cả hết giờ) trước kèm nhãn "Sai", tiếp theo từ của câu đã bỏ qua (REQ-17) kèm nhãn "Bỏ qua", rồi các từ trả lời đúng, mỗi từ gồm Chữ Hán, Pinyin, nghĩa tiếng Việt và nút nghe phát âm khi từ có âm thanh.
-- AC-10.6: WHEN HV chọn "Chơi lại" trên bảng "Kết quả" THE SYSTEM SHALL mở bảng "Đặt cược" (không qua bảng "Thể lệ") với cấp HSK của lượt vừa chơi được chọn sẵn và ô "Số xu cược" để trống, còn "Về Trò chơi" mở S22.
+- AC-10.6: WHEN HV chọn "Chơi lại" trên bảng "Kết quả" THE SYSTEM SHALL mở bảng "Đặt cược" (không qua bảng "Thể lệ") với cấp HSK của lượt vừa chơi được chọn sẵn và ô "Số xu cược" để trống, còn "Về Trò chơi" mở bản đồ S26 "Giải trí" (019 AC-3.2).
 - AC-10.7: WHEN câu 20 được chấm hoặc được bỏ qua khi lượt chưa thua nhưng có ít hơn 18 câu đúng (đã bỏ qua một câu và sai 2 câu) THE SYSTEM SHALL kết thúc lượt là thua, không hoàn lại xu cược, không cộng xu nào, MC nói lời thoại "Thua" (§7) và hiển thị nút "Xem kết quả".
 
 ### REQ-11: Leaving, resuming and quitting — Rời đi, chơi tiếp và dừng chơi
 
-<!-- Story: US-5, US-2 · Priority: P2 (AC-11.1, AC-11.2, AC-11.5, AC-11.8: P1) · Screens: S25, S22 (017) -->
+<!-- Story: US-5, US-2 · Priority: P2 (AC-11.1, AC-11.2, AC-11.5, AC-11.8, AC-11.10: P1) · Screens: S25, S26, S27 (019) · Sửa 2026-12-03 (V26-95): AC-11.4 · Sửa 2026-12-04 (V26-96, V26-97): AC-11.8 làm rõ; thêm AC-11.9, AC-11.10 -->
 
 - AC-11.1: WHEN HV chọn "Dừng chơi" trong lượt đang diễn ra THE SYSTEM SHALL hỏi "Dừng chơi? Bạn sẽ thua lượt này và mất {b} xu đã cược." với nút "Ở lại" (mặc định, đóng hộp) và "Dừng chơi", trong khi đồng hồ của câu đang hỏi vẫn chạy.
 - AC-11.2: WHEN HV xác nhận "Dừng chơi" THE SYSTEM SHALL kết thúc lượt là thua, không hoàn lại xu cược và hiển thị bảng "Kết quả" theo AC-10.4 và AC-10.5.
 - AC-11.3: WHILE một lượt đang diễn ra mà HV không ở S25 (dùng thao tác quay lại, đóng thẻ, đóng trình duyệt, khóa màn hình hoặc mất kết nối) THE SYSTEM SHALL giữ lượt đang diễn ra cho tới khi lượt kết thúc theo AC-11.5, tiếp tục tính giờ của câu đang hỏi theo thời gian của hệ thống (AC-8.2) trong suốt lúc HV vắng mặt và chấm câu đó là hết giờ (sai) khi quá thời gian, nhưng không đưa ra câu kế tiếp cho tới khi HV chọn "Câu tiếp".
-- AC-11.4: WHEN HV mở S25 trên bất kỳ thiết bị nào (từ S22, đường dẫn trực tiếp hoặc sau khi đăng nhập) khi HV có một lượt đang diễn ra THE SYSTEM SHALL không hiển thị bảng "Thể lệ" hay "Đặt cược" mà mở đúng trạng thái hiện tại của lượt — câu đang hỏi với thời gian còn lại theo thời gian của hệ thống, hoặc câu đã chấm kèm "Câu tiếp" hay "Xem kết quả" — và MC nói lời thoại "Chơi tiếp" (§7).
+- AC-11.4: WHEN HV mở S25 trên bất kỳ thiết bị nào (từ "Vào chơi" của sảnh chờ S27, đường dẫn trực tiếp hoặc sau khi đăng nhập) khi HV có một lượt đang diễn ra THE SYSTEM SHALL không hiển thị bảng "Thể lệ" hay "Đặt cược" mà mở đúng trạng thái hiện tại của lượt — câu đang hỏi với thời gian còn lại theo thời gian của hệ thống, hoặc câu đã chấm kèm "Câu tiếp" hay "Xem kết quả" — và MC nói lời thoại "Chơi tiếp" (§7).
 - AC-11.5: IF một lượt đang diễn ra trải qua 60 phút liên tục (theo thời gian của hệ thống) không có thao tác nào của HV trong lượt (AC-11.8) THEN THE SYSTEM SHALL kết thúc lượt là thua tại mốc 60 phút sau thao tác cuối, không hoàn lại xu cược, và không cho lượt tiếp tục khi HV mở S25 sau mốc đó.
 - AC-11.6: WHEN HV mở S25 lần đầu sau khi một lượt của HV đã kết thúc trong lúc HV không ở S25 (theo AC-11.3 hoặc AC-11.5) mà HV chưa xem kết quả của lượt đó THE SYSTEM SHALL hiển thị bảng "Kết quả" của lượt đó một lần (AC-10.3 hoặc AC-10.4) kèm dòng "Lượt chơi này đã kết thúc khi bạn không ở trong trò chơi."
 - AC-11.7: IF HV xác nhận cược khi HV đã có một lượt đang diễn ra (mở ở thiết bị hoặc thẻ khác) THEN THE SYSTEM SHALL không trừ xu, không bắt đầu lượt mới, hiển thị "Bạn đang có một lượt chơi chưa kết thúc." và mở lượt đang diễn ra theo AC-11.4.
-- AC-11.8: WHEN hệ thống nhận một thao tác của HV trong lượt đang diễn ra — đặt cược thành công (bắt đầu lượt), chọn đáp án (kể cả "Thử lại" gửi lại đáp án), dùng "50:50", dùng "Bỏ qua câu hỏi", chọn "Câu tiếp", hoặc mở / mở lại S25 khi lượt đó đang diễn ra (AC-11.4) — THE SYSTEM SHALL tính lại 60 phút của AC-11.5 từ thời điểm hệ thống nhận thao tác đó, không phụ thuộc thời điểm đặt cược hay tổng thời gian của lượt.
+- AC-11.8: WHEN hệ thống nhận và thực hiện một thao tác của HV trong lượt đang diễn ra — đặt cược thành công (bắt đầu lượt), chọn đáp án cho câu đang hỏi chưa được chấm trong 32 giây của AC-8.2 (kể cả "Thử lại" gửi lại đáp án), dùng "50:50", dùng "Bỏ qua câu hỏi", chọn "Câu tiếp" khi câu đã được chấm hoặc đã được bỏ qua, hoặc mở / mở lại S25 khi lượt đó đang diễn ra (AC-11.4) — THE SYSTEM SHALL tính lại 60 phút của AC-11.5 từ thời điểm hệ thống nhận thao tác đó, không phụ thuộc thời điểm đặt cược hay tổng thời gian của lượt; yêu cầu không được thực hiện không phải thao tác (AC-11.10).
+- AC-11.9: WHEN S25 mở lượt đang diễn ra theo AC-11.7 THE SYSTEM SHALL hiển thị "Bạn đang có một lượt chơi chưa kết thúc." trên bảng câu hỏi của lượt đó, phía trên thanh câu hỏi, dưới dạng thông báo được trình đọc màn hình đọc ngay, cho tới khi HV chọn "Câu tiếp".
+- AC-11.10: IF hệ thống nhận một yêu cầu của HV trong lượt mà không thực hiện — câu trả lời, "50:50" hay "Bỏ qua câu hỏi" cho một câu đã được chấm, đã được bỏ qua hoặc đã hết giờ (kể cả câu hết giờ trong lúc HV vắng mặt theo AC-11.3 và câu được chấm là hết giờ vì yêu cầu đến quá 32 giây sau lúc đưa ra câu theo AC-8.2, AC-17.4), cho câu chưa được đưa ra hoặc cho đáp án đã bị ẩn; "Câu tiếp" khi câu đang hỏi chưa được chấm; hoặc việc thiết bị báo đồng hồ của câu đã về 0 — THEN THE SYSTEM SHALL không tính yêu cầu đó là thao tác của AC-11.8 và giữ mốc 60 phút của AC-11.5 tính từ thao tác được thực hiện trước đó.
 
 ### REQ-12: Wallet and history — Ví xu và lịch sử xu
 
-<!-- Story: US-2 · Priority: P1 · Screens: S22 (017, "Lịch sử xu"), S24 (017), S25 -->
+<!-- Story: US-2 · Priority: P1 · Screens: S26 (019, "Lịch sử xu" của 017), S27 (019), S24 (017), S25 · Sửa 2026-12-03 (V26-95): AC-12.1, AC-12.3, AC-12.4 · Thêm 2026-12-04 (V26-96, theo code): AC-12.7 -->
 
-- AC-12.1: THE SYSTEM SHALL ghi mỗi lần đặt cược thành công là một giao dịch xu loại "Cược AI là triệu phú" với "−{b} xu" và mỗi lượt thắng là một giao dịch loại "Thắng AI là triệu phú" với "+{3 × b} xu", hiển thị trong "Lịch sử xu" của S22 (017) cùng thời điểm "dd/MM/yyyy HH:mm" giờ Việt Nam và "Số dư {n} xu" sau giao dịch, còn lượt thua không thêm giao dịch nào.
+- AC-12.1: THE SYSTEM SHALL ghi mỗi lần đặt cược thành công là một giao dịch xu loại "Cược AI là triệu phú" với "−{b} xu" và mỗi lượt thắng là một giao dịch loại "Thắng AI là triệu phú" với "+{3 × b} xu", hiển thị trong "Lịch sử xu" (017 AC-8.4, mở từ góc S26) cùng thời điểm "dd/MM/yyyy HH:mm" giờ Việt Nam và "Số dư {n} xu" sau giao dịch, còn lượt thua không thêm giao dịch nào.
 - AC-12.2: THE SYSTEM SHALL không tính xu cược hay xu thắng của AI là triệu phú vào số xu "Hôm nay: {x}/300 xu" và giới hạn 300 xu mỗi ngày của trò chạy (017), và không giới hạn số xu cược (ngoài số dư), số xu thắng hay số lượt mỗi ngày.
-- AC-12.3: WHEN đặt cược, cộng tiền thắng, mua món ở Cửa hàng (017) hoặc cộng xu từ trò chạy (017) của cùng một HV xảy ra gần như cùng lúc THE SYSTEM SHALL áp dụng mỗi thao tác đúng một lần, không bao giờ để số dư âm, và số dư sau cùng bằng số dư trước cộng mọi khoản được cộng trừ mọi khoản bị trừ.
-- AC-12.4: WHEN số dư thay đổi vì AI là triệu phú THE SYSTEM SHALL hiển thị số dư mới trên S25 ngay sau khi thao tác hoàn tất và trên S22, S24 cùng mọi thiết bị khác của HV ở lần mở hoặc tải lại kế tiếp, cùng định dạng "{n} xu" với dấu chấm phân cách hàng nghìn.
+- AC-12.3: WHEN đặt cược, cộng tiền thắng, mua món ở Cửa hàng (017), cộng xu từ trò chạy (017), mua số hoặc cộng tiền trúng số may mắn (021), nhận thưởng nhiệm vụ hằng ngày (023) hoặc cúng dường (024) của cùng một HV xảy ra gần như cùng lúc THE SYSTEM SHALL áp dụng mỗi thao tác đúng một lần, không bao giờ để số dư âm, và số dư sau cùng bằng số dư trước cộng mọi khoản được cộng trừ mọi khoản bị trừ.
+- AC-12.4: WHEN số dư thay đổi vì AI là triệu phú THE SYSTEM SHALL hiển thị số dư mới trên S25 ngay sau khi thao tác hoàn tất và trên S26, sảnh chờ S27, S24 cùng mọi thiết bị khác của HV ở lần mở hoặc tải lại kế tiếp, cùng định dạng "{n} xu" với dấu chấm phân cách hàng nghìn.
 - AC-12.5: THE SYSTEM SHALL không cung cấp cho HV hay GV cách hủy cược, hoàn xu cược, đổi số xu cược sau khi xác nhận hay chuyển xu thắng cho người khác.
 - AC-12.6: WHEN tên trò chơi "AI là triệu phú" (tên tạm — §10) được đổi trong một bản phát hành mới THE SYSTEM SHALL hiển thị trong "Lịch sử xu" mọi giao dịch cược và thắng của trò chơi đã có từ trước (kể cả của các lượt trước bản phát hành đó) với tên mới — "Cược {tên mới}", "Thắng {tên mới}" — và giữ nguyên số xu, thời điểm và "Số dư {n} xu" của từng dòng.
+- AC-12.7: WHILE phần dưới của S25 hiển thị một câu hỏi của lượt THE SYSTEM SHALL hiển thị số dư ví "Số dư: {n} xu" (dấu chấm phân cách hàng nghìn) trong cùng hàng với "Câu {i}/20", "Sai {w}/2" và "Cược: {b} xu", cập nhật ngay sau khi trừ cược (AC-4.3) và ngay sau khi cộng tiền thắng (AC-10.2).
 
 ### REQ-13: Sound — Âm thanh
 
@@ -275,15 +323,22 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - AC-13.3: WHILE âm thanh của S25 đang tắt THE SYSTEM SHALL không phát âm thanh nào trên S25.
 - AC-13.4: WHEN HV bật hoặc tắt "Âm thanh" THE SYSTEM SHALL áp dụng ngay và giữ lựa chọn đó trên thiết bị đó cho các lần mở S25 sau, không đổi lựa chọn trên thiết bị khác.
 
-### REQ-14: Accessibility and fallbacks — Bàn phím, trình đọc màn hình, bản 2D và giảm chuyển động
+### REQ-14: Accessibility, 3D error and reduced motion — Bàn phím, trình đọc màn hình, màn hình lỗi 3D và giảm chuyển động
 
-<!-- Story: US-6 · Priority: P2 · Screens: S25 -->
+<!-- Story: US-6 · Priority: P2 · Screens: S25, S01 · Sửa 2026-12-04 (V26-96): AC-14.3 bỏ (bản 2D), AC-14.5 làm rõ cách đo; thêm AC-14.6 – AC-14.8; tiêu đề cũ "… bản 2D và giảm chuyển động" · Sửa 2026-12-05 (V26-99): AC-14.5 hạ chất lượng thay đứng yên, AC-14.6 chỉ khi phục hồi thất bại; thêm AC-14.9 – AC-14.11 -->
+
 
 - AC-14.1: THE SYSTEM SHALL cho chơi toàn bộ S25 bằng bàn phím: Tab tới mọi nút theo thứ tự hiển thị, Enter hoặc Space kích hoạt nút có tiêu điểm, phím 1 – 4 hoặc A – D chọn đáp án tương ứng khi câu chưa được chấm.
 - AC-14.2: THE SYSTEM SHALL để trình đọc màn hình bỏ qua trường quay 3D, đọc mỗi lời thoại mới của MC như văn bản, đọc mỗi nút đáp án với tên "Đáp án {chữ cái}: {nội dung}", đánh dấu chữ Hán và pinyin là tiếng Trung, và thông báo "Còn 10 giây" khi đồng hồ còn 10 giây.
-- AC-14.3: IF thiết bị không hiển thị được hình 3D, hoặc trường quay 3D không tải được hay gặp lỗi khi đang hiển thị THEN THE SYSTEM SHALL hiển thị phần trên của S25 dưới dạng 2D tĩnh có bong bóng lời thoại của MC, dòng "Thiết bị của bạn không hiển thị được trường quay 3D. Bạn vẫn chơi được đầy đủ." và giữ mọi chức năng, lượt đang diễn ra và đồng hồ.
+- AC-14.3: THE SYSTEM SHALL không hiển thị bản 2D hay hình tĩnh thay cho trường quay 3D của S25 khi 3D không chạy được, mà hiển thị màn hình lỗi 3D theo AC-14.6 (bỏ 2026-12-04, V26-96 — trước là bản 2D tĩnh của trường quay với mọi chức năng chơi).
 - AC-14.4: WHILE thiết bị yêu cầu giảm chuyển động THE SYSTEM SHALL hiển thị trường quay không có chuyển động liên tục (nhân vật đứng yên, đèn và góc nhìn không chuyển động) và chuyển câu, chuyển bảng không có hoạt ảnh, với mọi chức năng của S25 vẫn dùng được.
-- AC-14.5: IF trường quay 3D chạy dưới 20 khung hình/giây liên tục trong 5 giây THEN THE SYSTEM SHALL dừng mọi chuyển động liên tục của trường quay như AC-14.4 cho tới khi HV rời S25, không hiển thị thông báo lỗi và không ảnh hưởng tới đồng hồ hay việc trả lời.
+- AC-14.5: WHILE trường quay 3D đang chuyển động (thiết bị không yêu cầu giảm chuyển động) và khung hình chậm — thời gian trung bình (làm mượt) giữa các khung hình của trường quay vượt 25 ms (dưới khoảng 40 khung hình/giây) liên tục 3 giây, không tính 2 giây đầu sau khi trường quay bắt đầu chuyển động, lúc thẻ bị ẩn và mọi khoảng cách giữa hai khung hình trên 250 ms — THE SYSTEM SHALL hạ chất lượng hình của trường quay từng bậc, trước hết độ phân giải vẽ (tới tỉ lệ 1 điểm ảnh vẽ cho mỗi điểm ảnh CSS) rồi tần số vẽ chuyển động trang trí (không dưới 20 khung hình/giây), nâng lại một bậc sau 10 giây liên tục các khung hình nhanh hơn 20 ms, và vẫn giữ mọi chuyển động của trường quay (nhân vật, phản ứng của HV và MC sau mỗi câu, đèn), vẫn hiển thị trường quay 3D (không chuyển sang trạng thái đứng yên của AC-14.4 hay màn hình lỗi của AC-14.6), không hiển thị thông báo nào và không ảnh hưởng tới đồng hồ hay việc trả lời (sửa 2026-12-05, V26-99 — trước là dừng mọi chuyển động tới khi rời S25 khi trung bình dưới 20 khung hình/giây trong 5 giây).
+- AC-14.6: IF thiết bị không hiển thị được hình 3D (không có WebGL), phần 3D của S25 vẫn không tải được sau các lần thử lại và lần tải lại trang của AC-14.11, trường quay gặp lỗi khi dựng hay khi vẽ, hoặc ngữ cảnh đồ họa của trường quay bị mất mà không trở lại trong 3 giây (AC-14.10) THEN THE SYSTEM SHALL thay toàn bộ S25 bằng màn hình lỗi 3D gồm khung xương (skeleton) của màn hình, tiêu đề "Không tải được hình 3D", dòng "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." và nút "Về trang chủ", không hiển thị bản 2D, bảng "Thể lệ", "Đặt cược", câu hỏi, "Kết quả" hay nút thử lại nào (sửa 2026-12-05, V26-99 — trước là ngay khi phần 3D không tải được hay ngữ cảnh đồ họa bị mất).
+- AC-14.7: WHEN HV chọn "Về trang chủ" trên màn hình lỗi 3D của S25 THE SYSTEM SHALL mở trang chủ của HV (S01) mà không thay đổi số dư hay lượt nào.
+- AC-14.8: WHILE S25 hiển thị màn hình lỗi 3D khi HV có một lượt đang diễn ra THE SYSTEM SHALL giữ lượt như khi HV không ở S25 (AC-11.3) — đồng hồ của câu đang hỏi vẫn chạy theo thời gian của hệ thống, không có thao tác nào trên màn hình lỗi tác động tới lượt, và trên thiết bị không hiển thị được hình 3D việc mở S25 không mở lượt và không phải thao tác của AC-11.8 — để HV chơi tiếp theo AC-11.4 khi mở lại S25 trên thiết bị hiển thị được hình 3D trước mốc của AC-11.5.
+- AC-14.9: WHEN S25 hiển thị màn hình lỗi 3D của AC-14.6 THE SYSTEM SHALL ghi lại về hệ thống đúng một lần cho mỗi lần hiển thị một sự kiện gồm mã màn hình "S25", lý do — "noWebGL" (thiết bị không có WebGL), "chunk" (phần 3D không tải được), "contextLost" (ngữ cảnh đồ họa không trở lại trong 3 giây) hoặc "init" (trường quay lỗi khi dựng hay khi vẽ) — và loại thiết bị (họ trình duyệt và hệ điều hành kèm số phiên bản chính, tỉ lệ điểm ảnh, kích thước cửa sổ, màn hình cảm ứng hay không), không chứa họ tên, email, chuỗi nhận diện trình duyệt đầy đủ hay dữ liệu lượt, và việc ghi lại (kể cả khi thất bại) không thay đổi màn hình lỗi.
+- AC-14.10: IF ngữ cảnh đồ họa của trường quay bị mất khi S25 đang hiển thị (ví dụ điện thoại chuyển sang ứng dụng khác, thiếu bộ nhớ đồ họa) và trở lại trong vòng 3 giây THEN THE SYSTEM SHALL vẽ lại trường quay đúng như trước khi mất (nhân vật của HV và MC, phản ứng sau câu vừa chấm) và tiếp tục chuyển động, giữ nguyên bảng đang mở, lời thoại MC, lượt, câu đang hỏi, đáp án đã chọn, trạng thái trợ giúp và đồng hồ theo thời gian của hệ thống, không hiển thị màn hình lỗi 3D hay thông báo nào, và trong lúc chờ vẫn cho dùng bảng phía dưới với đồng hồ vẫn chạy.
+- AC-14.11: IF phần 3D của S25 không tải được THEN THE SYSTEM SHALL tự tải lại phần đó sau 0,5 giây rồi sau 1,5 giây mà không hiển thị thông báo lỗi nào, nếu vẫn không tải được thì tải lại trang đúng một lần trong phiên của thẻ trình duyệt (trường hợp phần 3D cũ đã được thay bằng một bản phát hành mới; trang mở lại S25 theo AC-1.2 hoặc lượt đang diễn ra theo AC-11.4), và chỉ hiển thị màn hình lỗi 3D của AC-14.6 khi phần 3D vẫn không tải được sau lần tải lại đó.
 
 ### REQ-15: Privacy and isolation — Riêng tư và cô lập workspace
 
@@ -317,23 +372,32 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - AC-17.5: WHEN cùng một yêu cầu "Bỏ qua câu hỏi" được gửi nhiều lần (bấm nhiều lần, gửi lại sau mất kết nối, hai thẻ hay hai thiết bị) THE SYSTEM SHALL bỏ qua câu nhiều nhất một lần và tính "Bỏ qua câu hỏi" là đã dùng nhiều nhất một lần trong lượt.
 - AC-17.6: IF việc dùng "Bỏ qua câu hỏi" thất bại vì mất kết nối hay lỗi hệ thống THEN THE SYSTEM SHALL hiển thị "Chưa bỏ qua được câu hỏi. Vui lòng thử lại.", giữ câu đang hỏi với đồng hồ vẫn chạy và giữ "Bỏ qua câu hỏi" ở trạng thái "Còn".
 
+### REQ-18: Daily missions hook — Báo cho nhiệm vụ hằng ngày (023)
+
+<!-- Story: US-1 · Priority: P2 · Screens: S25, S26 (019) · Thêm 2026-12-03 (V26-95; theo V26-56, V26-89 của 023) -->
+
+- AC-18.1: WHEN hệ thống kết toán một lượt đã kết thúc — thắng, thua vì câu sai thứ 3, thua vì ít hơn 18 câu đúng, "Dừng chơi" hoặc quá 60 phút không thao tác — THE SYSTEM SHALL báo lượt đó cho nhiệm vụ hằng ngày (023) đúng một lần, cả khi lượt thua và cả khi HV không còn ở S25; việc lượt có được tính cho nhiệm vụ hay không do 023 quyết định.
+- AC-18.2: WHEN hệ thống chấm một câu là đúng THE SYSTEM SHALL báo câu đúng đó cho nhiệm vụ hằng ngày (023) đúng một lần, và không báo câu sai, câu hết giờ, câu bỏ qua hay câu trả lời bị bỏ qua theo AC-8.4.
+- AC-18.3: WHEN một nhiệm vụ hằng ngày của HV được hoàn thành trong lúc HV đang ở S25 THE SYSTEM SHALL cho thông báo hoàn thành nhiệm vụ của 023 hiển thị trên S25 mà không dừng, đặt lại hay cộng thời gian cho đồng hồ của câu đang hỏi, không lấy tiêu điểm bàn phím và không đổi bảng đang dùng.
+
 ## 6. Non-Functional Requirements
 
-- NFR-1: Performance: S25 hiển thị đầy đủ bảng "Thể lệ" (hoặc lượt đang diễn ra) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px; trường quay 3D hiển thị p95 ≤ 3 giây và phần dưới không chờ trường quay; lần mở S25 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10, S22.
+- NFR-1: Performance: S25 hiển thị đầy đủ bảng "Thể lệ" (hoặc lượt đang diễn ra) p95 ≤ 2 giây trên mạng 4G (≥ 10 Mbps) ở chiều rộng 360 px và phần dưới không chờ trường quay; trường quay 3D sẵn sàng (khung hình đầu tiên được vẽ) ≤ 2 giây trên điện thoại tầm trung (4G nhanh), ≤ 3,5 giây trên điện thoại yếu (4G chậm) và ≤ 1 giây trên máy tính (Wi-Fi) — ngân sách V26-99 (`docs/perf/2026-12-04-giai-tri-performance-plan.md` §1), đo bằng `node .sdd/scripts/sdd.mjs run perf`; lần mở S25 đầu tiên tải thêm ≤ 1,5 MB dữ liệu sau nén ngoài phần 3D nhân vật đã dùng ở S10, S27 (sửa 2026-12-05, V26-99 — trước: trường quay 3D p95 ≤ 3 giây).
 - NFR-2: Performance: với 1.000 HV chơi đồng thời trên toàn hệ thống (tới 300 HV cùng một workspace), từ lúc chọn "Xác nhận cược" tới khi câu 1 hiển thị p95 ≤ 1 giây; từ lúc chọn đáp án tới khi kết quả chấm hiển thị p95 ≤ 500 ms; "Câu tiếp" tới câu kế tiếp p95 ≤ 500 ms; "50:50" tới khi 2 đáp án bị ẩn p95 ≤ 500 ms; "Bỏ qua câu hỏi" tới khi câu hiển thị "Bỏ qua" p95 ≤ 500 ms; hộp "Trợ giúp" mở p95 ≤ 100 ms sau khi chọn "Trợ giúp".
-- NFR-3: Performance: trên thiết bị tham chiếu của 017 (điện thoại Android tầm trung 4 GB RAM, Chrome bản hiện hành), trường quay 3D đạt trung vị ≥ 30 khung hình/giây và phần trăm thứ 5 ≥ 24 khung hình/giây trong một lượt 10 phút; đáp án được chọn hiện trạng thái đã chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím.
+- NFR-3: Performance: khi chơi trên S25 (chuyển bảng, trả lời, mở "Trợ giúp", HV và MC phản ứng), trường quay 3D đạt khung hình/giây trung bình ≥ 55 và phần trăm thứ 5 ≥ 45 trên điện thoại tầm trung, ≥ 30 và ≥ 25 trên điện thoại yếu, 60 và ≥ 55 trên máy tính; số khung hình dài hơn 100 ms là 0 (điện thoại yếu ≤ 1 mỗi phút); không tác vụ nào chặn luồng chính quá 200 ms (điện thoại yếu 300 ms, máy tính 100 ms) — thiết bị chuẩn và ngân sách theo V26-99 (`docs/perf/2026-12-04-giai-tri-performance-plan.md` §1), đo bằng `node .sdd/scripts/sdd.mjs run perf`; đáp án được chọn hiện trạng thái đã chọn p95 ≤ 100 ms sau khi chạm hoặc nhấn phím (sửa 2026-12-05, V26-99 — trước: trung vị ≥ 30, phần trăm thứ 5 ≥ 24 khung hình/giây trên thiết bị tham chiếu của 017).
 - NFR-4: Reliability: thời gian còn lại hiển thị trên đồng hồ lệch ≤ 1 giây so với thời gian còn lại theo hệ thống (AC-8.2) ở mọi thời điểm, kể cả khi đồng hồ của thiết bị lệch tới 10 phút và sau khi mở lại S25 theo AC-11.4.
 - NFR-5: Reliability: trong kiểm thử 50 yêu cầu đặt cược và mua món đồng thời của một HV, số dư không bao giờ âm và tổng xu bị trừ đúng bằng tổng cược của các lượt đã bắt đầu cộng tổng giá các món đã ghi sở hữu; trong 1.000 lượt có gửi lại yêu cầu, 0 lần trừ cược hai lần và 0 lần cộng tiền thắng hai lần; 100% lượt thắng được cộng tiền thắng trong ≤ 5 giây sau khi câu 20 được chấm, kể cả khi thiết bị đã mất kết nối.
 - NFR-6: Security: 100% yêu cầu giả mạo trong bộ kiểm thử chống gian lận bị từ chối mà không thay đổi ví hay kết quả lượt (câu trả lời cho câu chưa đưa ra hoặc đã chấm, kết quả đúng / sai do thiết bị tự khai, câu trả lời đến quá 32 giây, "50:50" lần hai, "Bỏ qua câu hỏi" lần hai, cho câu đã chấm hoặc đến quá 32 giây, số xu cược nhỏ hơn 10, không nguyên, âm hoặc lớn hơn số dư, đặt cược khi đang có lượt, yêu cầu cộng tiền thắng từ thiết bị, mã lượt của HV khác hoặc workspace khác); 0 đáp án đúng xuất hiện trong dữ liệu gửi tới thiết bị trước khi câu được chấm, kiểm tra tự động trên 100 lượt.
-- NFR-7: Accessibility: S25 (mọi bảng, hộp xác nhận và hộp "Trợ giúp") đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; khi bảng hoặc câu thay đổi, tiêu điểm đặt vào tiêu đề bảng hoặc thanh câu hỏi, khi hộp "Trợ giúp" mở tiêu điểm đặt vào tiêu đề hộp và khi hộp đóng tiêu điểm về nút "Trợ giúp" (hoặc thanh câu hỏi khi câu đã kết thúc) trong 100% lần thử; mỗi mục trợ giúp có tên đọc được gồm tên, mô tả và trạng thái "Còn" / "Đã dùng".
+- NFR-7: Accessibility: S25 (mọi bảng, hộp xác nhận và hộp "Trợ giúp") đạt WCAG 2.1 AA (tương phản chữ ≥ 4,5:1), 100% thao tác dùng được bằng bàn phím với tiêu điểm nhìn thấy được và tên đọc được bằng trình đọc màn hình; 100% chữ Hán và pinyin được đánh dấu là tiếng Trung; khi bảng hoặc câu thay đổi, tiêu điểm đặt vào tiêu đề bảng hoặc thanh câu hỏi, khi hộp "Trợ giúp" mở tiêu điểm đặt vào tiêu đề hộp và khi hộp đóng tiêu điểm về nút "Trợ giúp" (hoặc thanh câu hỏi khi câu đã kết thúc), khi màn hình lỗi 3D (AC-14.6) hiện tiêu điểm đặt vào tiêu đề "Không tải được hình 3D" trong 100% lần thử; mỗi mục trợ giúp có tên đọc được gồm tên, mô tả và trạng thái "Còn" / "Đã dùng".
 - NFR-8: Usability: S25 dùng được ở chiều rộng 360–430 px cầm dọc và từ 1024 px bằng chuột và bàn phím, không có cuộn ngang ở 360–1920 px; phần trên chiếm 60% ± 2 điểm phần trăm chiều cao cửa sổ ở 360×640 – 430×932 và 1280×720 – 1920×1080; mọi nút có vùng chạm ≥ 44×44 px; chữ Hán cao ≥ 28 px trên thanh câu hỏi và ≥ 24 px trên nút đáp án, pinyin ≥ 18 px ở chiều rộng 360 px; 0 px chồng lấn giữa các nút đáp án; nút "Tiếp", "Đặt cược", "Câu tiếp", "Xem kết quả", "Trợ giúp" nhìn thấy được không cần cuộn ở 360×640; ở 1024–1920 px nội dung phần dưới (thanh câu hỏi, lưới đáp án) rộng ≥ 90% chiều rộng cửa sổ (AC-6.5).
-- NFR-9: Privacy: 0 trường lượt chơi, số xu cược, câu trả lời hay kết quả AI là triệu phú của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S22, S25, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có lượt chơi ở ít nhất 2 workspace; 100% lần GV mở S25 trong kiểm thử nhận A05.
+- NFR-9: Privacy: 0 trường lượt chơi, số xu cược, câu trả lời hay kết quả AI là triệu phú của một HV được gửi tới thiết bị của HV khác hoặc của GV, kiểm chứng bằng kiểm thử tự động bao phủ 100% màn hình S09, S10, S12, S26, S27, S25, T01, T04, T11, T15, T23–T28 với ít nhất 2 HV có lượt chơi ở ít nhất 2 workspace; 100% lần GV mở S25 trong kiểm thử nhận A05.
 - NFR-10: Observability: 100% lần đặt cược, từ chối đặt cược (kèm lý do), bắt đầu lượt, chấm câu (đúng / sai / hết giờ), dùng "50:50", dùng "Bỏ qua câu hỏi", từ chối trợ giúp (kèm lý do), kết thúc lượt (thắng / thua / thua vì ít hơn 18 câu đúng / dừng chơi / quá 60 phút không thao tác) và cộng tiền thắng được ghi nhật ký có cấu trúc gồm thời điểm, mã HV, mã workspace, mã lượt, loại thao tác, số xu (nếu có) và kết quả, không chứa họ tên, email hay nội dung đáp án, truy vết được trong ≥ 90 ngày.
+- NFR-11: Reliability: trong 20 lần làm mất ngữ cảnh đồ họa của trường quay khi đang có lượt rồi trả lại sau ≤ 2 giây, 100% lần trường quay được vẽ lại với bảng, câu, đồng hồ (lệch ≤ 1 giây so với hệ thống) và phản ứng của nhân vật như trước và 0 lần hiện màn hình lỗi 3D (AC-14.10); trong 20 lần phần 3D lỗi tải ở lần đầu rồi tải được ở một lần thử lại, 0 lần hiện màn hình lỗi 3D (AC-14.11); 100% lần màn hình lỗi 3D hiện được ghi lại đúng một lần kèm lý do (AC-14.9) (thêm 2026-12-05, V26-99).
 
 ## 7. Key Entities
 
 - **Lượt AI là triệu phú** — một lần chơi do hệ thống bắt đầu khi HV xác nhận cược: HV, workspace, cấp HSK, số xu cược
-  (số nguyên ≥ 10), thời điểm đặt cược, thời điểm thao tác cuối của HV trong lượt (AC-11.8), 20 câu, câu hiện tại, số câu
+  (số nguyên ≥ 10), thời điểm đặt cược, thời điểm thao tác cuối được thực hiện của HV trong lượt (AC-11.8, AC-11.10), 20 câu, câu hiện tại, số câu
   đúng, số câu sai (0 – 3), câu đã dùng "50:50" (nếu có), câu đã dùng "Bỏ qua câu hỏi" (nếu có — V26-43), trạng thái
   (đang diễn ra / thắng / thua), cách kết thúc (hết 20 câu với ≥ 18 câu đúng / hết 20 câu với ít hơn 18 câu đúng / sai
   câu thứ 3 / "Dừng chơi" / quá 60 phút không thao tác),
@@ -387,7 +451,8 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   | 2 | Bỏ qua câu hỏi | Bỏ qua câu đang hỏi: không tính đúng, không tính sai và không có câu thay thế. |
 
 - **Lựa chọn âm thanh** — bật / tắt, lưu trên từng thiết bị, riêng cho S25 (AC-13.4).
-- Tham chiếu (không thuộc module này): ví xu, giao dịch, "Lịch sử xu", S22 và giới hạn ngày (017); nhân vật chibi, nhân
+- Tham chiếu (không thuộc module này): ví xu, giao dịch, "Lịch sử xu" và giới hạn ngày (017); bản đồ S26, màn hình
+  đang tải và sảnh chờ S27 (019); nhiệm vụ hằng ngày và thông báo hoàn thành (023); nhân vật chibi, nhân
   vật mặc định và danh mục nhân vật (011); Mục từ vựng và trạng thái "Đã xuất bản" (016); tài khoản HV, khóa, xóa (001).
 
 ## 8. Edge Cases & Error Handling
@@ -434,10 +499,35 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
   Hán" không tải được âm thanh trong 2 giây: đổi sang "Nghĩa → Chữ Hán" (AC-5.5).
 - Nghĩa rất dài: thanh câu hỏi hiển thị tối đa 2 dòng rồi "…"; đầy đủ trong dòng từ sau khi chấm và ở "Ôn lại từ trong
   lượt" (AC-7.2, AC-10.5).
-- Thiết bị mất 3D giữa lượt: chuyển sang bản 2D, giữ lượt và đồng hồ (AC-14.3); thiết bị chậm: trường quay đứng yên
-  (AC-14.5).
-- Thao tác quay lại của trình duyệt / điện thoại trong lượt: rời S25 về màn hình trước; lượt vẫn diễn ra (AC-11.3), S22
-  hiển thị "Đang chơi dở" (AC-1.6).
+- (V26-99) Ngữ cảnh đồ họa bị mất giữa lượt (điện thoại chuyển ứng dụng, thiếu bộ nhớ đồ họa): hệ thống chờ tới 3 giây —
+  trong lúc đó trường quay có thể trống nhưng bảng phía dưới vẫn dùng được, đồng hồ vẫn chạy; ngữ cảnh trở lại thì trường
+  quay vẽ lại như trước, lượt, câu, đáp án đã chọn, trợ giúp và đồng hồ không đổi, không thông báo (AC-14.10).
+- (V26-99) Phần 3D không tải được (mạng yếu): tự thử lại sau 0,5 giây và 1,5 giây, rồi tải lại trang một lần trong phiên
+  của thẻ; sau một bản phát hành mới phần 3D cũ không còn — lần tải lại đó lấy bản mới và mở lại lượt đang diễn ra (AC-14.11,
+  AC-11.4); chỉ khi vẫn lỗi sau lần tải lại mới hiện màn hình lỗi 3D, ghi lý do "chunk" (AC-14.6, AC-14.9).
+- (V26-96, sửa V26-99) Thiết bị mất 3D giữa lượt mà không phục hồi được (ngữ cảnh đồ họa không trở lại trong 3 giây —
+  lý do "contextLost" —, trường quay lỗi khi vẽ — lý do "init"): S25 chuyển sang màn hình lỗi 3D "Không tải được hình 3D" +
+  "Về trang chủ", không bản 2D, không nút thử lại (AC-14.6, AC-14.9); lượt vẫn diễn ra như khi HV rời S25, đồng hồ câu
+  đang hỏi vẫn chạy (AC-14.8, AC-11.3); mở lại S25 trên thiết bị chạy được 3D trong vòng 60 phút kể từ thao tác cuối thì chơi
+  tiếp (AC-11.4). Thiết bị không có WebGL mở S25 khi đang có lượt: chỉ thấy màn hình lỗi, lượt không được mở, mốc 60 phút
+  không được tính lại (AC-14.8), lý do "noWebGL" (AC-14.9).
+- (sửa V26-99) Thiết bị chậm (thời gian trung bình giữa các khung hình > 25 ms liên tục 3 giây, không tính 2 giây đầu, lúc
+  thẻ bị ẩn và các khoảng > 250 ms): trường quay vẫn chuyển động; hệ thống hạ độ phân giải vẽ rồi tần số vẽ chuyển động
+  trang trí (≥ 20 khung hình/giây) và nâng lại sau 10 giây mượt; không đứng yên, không thông báo, không màn hình lỗi
+  (AC-14.5). Giảm chuyển động: trường quay 3D đứng yên ngay — trường hợp duy nhất trường quay đứng yên (AC-14.4).
+- (V26-97, QA TC-071 / TC-121) Câu trả lời hoặc trợ giúp đến cho câu đã hết giờ không phải thao tác giữ lượt (AC-11.10). Ví
+  dụ: cược lúc t0, không trả lời câu 1 (hết giờ lúc t0 + 30 giây), gửi đáp án hay "Bỏ qua câu hỏi" cho câu 1 lúc t0 + 4
+  phút → câu 1 vẫn là hết giờ, "Bỏ qua câu hỏi" vẫn "Còn", mốc vẫn là t0 → lượt thua lúc t0 + 60 phút. Muốn giữ lượt, HV
+  phải "Câu tiếp" (câu đã chấm), trả lời câu mới trong 30 giây, dùng trợ giúp cho câu đang hỏi, hoặc mở lại S25.
+- (V26-96) Thẻ B xác nhận cược khi thẻ A đang có lượt: thẻ B mở lượt đó với thông báo "Bạn đang có một lượt chơi chưa kết
+  thúc." trên bảng câu hỏi, mất đi khi chọn "Câu tiếp" (AC-11.7, AC-11.9); bảng câu hỏi luôn có "Số dư: {n} xu" (AC-12.7).
+- Thao tác quay lại của trình duyệt / điện thoại trong lượt: rời S25 về màn hình trước; lượt vẫn diễn ra (AC-11.3), công trình
+  "AI là triệu phú" trên S26 hiển thị "Đang chơi dở" (AC-1.6).
+- (V26-95) Đường dẫn cũ tới S22 hoặc "Thoát" / "Về Trò chơi": mở S26, không còn trang S22 (AC-1.7, AC-3.6, AC-10.6).
+  Mở S25 bằng đường dẫn trực tiếp (không qua S26 / S27): vẫn được, theo AC-1.2 hoặc AC-11.4.
+- (V26-95) Nhiệm vụ "Chơi 1 lượt AI là triệu phú" (023): lượt thua cũng được báo; lượt bỏ dở được báo khi hệ thống kết
+  toán nó là thua (sau 60 phút không thao tác — có thể chỉ được ghi nhận khi HV hay hệ thống mở lại lượt đó), tính cho
+  ngày hệ thống kết toán (AC-18.1; 023 quyết định ngày tính).
 - Thắng với số xu rất lớn (ví dụ cược 1.000.000): hiển thị đủ chữ số với dấu chấm (AC-12.4), không cuộn ngang (NFR-8).
 - GV mở S25 bằng đường dẫn: A05 (AC-1.5). HV mở đường dẫn tới lượt của người khác: A05 (AC-15.3).
 - Trợ giúp (V26-43): mở hộp "Trợ giúp" rồi để đó — đồng hồ vẫn chạy; về 0 thì hộp đóng và câu hết giờ (AC-16.3, AC-16.5).
@@ -469,6 +559,10 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 - Sao chép logo, chữ tên chương trình hay âm nhạc của chương trình truyền hình trong ảnh tham khảo. **Màu sắc thì được
   dùng** (V26-36, V26-41 — thay V26-40): cả trường quay (60% trên) lẫn bảng câu hỏi (40% dưới) theo tông xanh navy /
   xanh dương của bộ ảnh tham khảo; bảng màu cụ thể thuộc `docs/design/DESIGN.md` S25, không phải hành vi của spec.
+- (V26-96) Bản 2D hay hình tĩnh thay cho trường quay khi 3D không chạy được; chơi S25 trên thiết bị không có WebGL; nút
+  "Thử lại" trên màn hình lỗi 3D (HV mở lại S25 sau; việc tự thử lại của AC-14.11 không có nút).
+- (V26-99) Tùy chọn chất lượng hình do HV tự chọn; thông báo cho HV khi chất lượng hình được hạ hay nâng; dừng chuyển động
+  vì thiết bị chậm (chỉ giảm chuyển động của thiết bị mới làm trường quay đứng yên).
 - Trợ giúp khác ngoài "50:50" và "Bỏ qua câu hỏi"; dùng một trợ giúp quá một lần mỗi lượt; thay câu đã bỏ qua bằng câu
   khác hay kéo dài lượt quá 20 câu; tạm dừng đồng hồ khi hộp "Trợ giúp" đang mở; phím tắt riêng cho trợ giúp.
 - Giới hạn xu thắng, xu cược hay số lượt mỗi ngày và mọi biện pháp hạn chế lạm phát xu (Q-2: chấp nhận "không giới hạn",
@@ -480,11 +574,19 @@ không hiển thị cho Giáo viên (GV), không vào xếp hạng lớp (008) h
 
 Quyết định của stakeholder được dùng: D1 (workspace riêng của mỗi GV), V14-1 / V15 (Tự học chỉ cho HV, không cần lớp,
 riêng tư, không vào xếp hạng hay dashboard), V26-19 / V26-33 (nhân vật chibi của 011), V26-25 / V26-28 / V26-33 (ví xu,
-"Lịch sử xu", S22 của 017), **V26-34** (2026-11-04: module 018, bốn quyết định của người dùng và năm câu trả lời làm rõ
+"Lịch sử xu" của 017), **V26-34** (2026-11-04: module 018, bốn quyết định của người dùng và năm câu trả lời làm rõ
 — §12), V26-35 – V26-39 (trường quay — chỉ trình bày, không đổi AC), **V26-36 / V26-41** (màu xanh navy / xanh dương của
 bộ ảnh tham khảo cho cả trường quay và bảng câu hỏi; V26-40 bị thay thế), **V26-43** (2026-11-04: nút "Trợ giúp" + hộp
 "Trợ giúp", trợ giúp mới "Bỏ qua câu hỏi", bảng câu hỏi trải hết chiều rộng từ 1024 px — REQ-16, REQ-17, AC-6.5, §12
-Session 2026-11-04 (V26-43)).
+Session 2026-11-04 (V26-43)), **V26-44** (019: bản đồ S26 và sảnh chờ S27 thay S22 làm lối vào), **V26-53 / V26-56 /
+V26-66** (021, 023, 024 dùng cùng ví xu), **V26-89** (023: lượt đã kết toán tính cho ô "Trò chơi"), **V26-95** (2026-12-03:
+đồng bộ spec với code — §12 Session 2026-12-03 (V26-95)), **V26-96** (2026-12-04: bỏ bản 2D của các màn Giải trí, màn
+hình lỗi 3D chung "Không tải được hình 3D" + "Về trang chủ" — AC-14.3 bỏ, AC-14.6 – AC-14.8), **V26-97** (2026-12-04:
+quyết định các mâu thuẫn QA của 019 – 024; không câu nào về 018 — AC-11.8 / AC-11.10 làm rõ theo code, §12 Session
+2026-12-04 (V26-96, V26-97)), **V26-99** (2026-12-04 / 12-05: hiệu năng khu Giải trí — hạ chất lượng thay "đứng yên",
+3D tự phục hồi, màn hình lỗi 3D chỉ khi phục hồi thất bại và được ghi lại, ngân sách hiệu năng; kế hoạch
+`docs/perf/2026-12-04-giai-tri-performance-plan.md`, ADR-0014 — AC-14.5, AC-14.6 viết lại, AC-14.9 – AC-14.11, NFR-1, NFR-3,
+NFR-11, §12 Session 2026-12-05 (V26-99)).
 
 Quyết định của người dùng khi làm rõ (§12 Session 2026-11-04 (clarify)): tên "AI là triệu phú" là tên tạm; chấp nhận cược
 không giới hạn và theo dõi kinh tế xu 8 tuần (§2); lượt bỏ dở thua sau 60 phút liên tục không thao tác (AC-11.5,
@@ -496,14 +598,21 @@ một màn hình S25.
 
 **Điều kiện phát hành (Q-1, quyết định của người dùng 2026-11-04):** "AI là triệu phú" là tên tạm cho xây dựng và QA.
 Tên chính thức của trò chơi phải được người duyệt chốt (kèm ý kiến pháp lý về nhãn hiệu "Ai là triệu phú" / "Who Wants
-to Be a Millionaire?") **trước khi 018 lên production**; khi đổi tên, mọi chuỗi giao diện chứa tên (S22 AC-1.1, AC-1.6;
-S25; thể lệ và lời thoại MC §7; các thông báo của REQ-3, REQ-4; "Lịch sử xu" AC-12.1) đổi theo qua một thay đổi spec
+to Be a Millionaire?") **trước khi 018 lên production**; khi đổi tên, mọi chuỗi giao diện chứa tên (công trình S26 và sảnh chờ
+S27 — AC-1.1, AC-1.6; S25; thể lệ và lời thoại MC §7; các thông báo của REQ-3, REQ-4; "Lịch sử xu" AC-12.1) đổi theo qua một thay đổi spec
 được duyệt lại, và các dòng "Lịch sử xu" đã có hiển thị tên mới (AC-12.6).
 
 Phụ thuộc module:
 
-- **017** — ví xu (số dư nguyên không âm, cùng cách chống trừ hai lần của việc mua), giao dịch, "Lịch sử xu", trang S22.
-  018 đặt nút "AI là triệu phú" trên S22 (AC-1.1, AC-1.6) và thêm hai loại giao dịch (AC-12.1).
+- **017** — ví xu (số dư nguyên không âm, cùng cách chống trừ hai lần của việc mua), giao dịch, "Lịch sử xu". 018 thêm
+  hai loại giao dịch (AC-12.1).
+- **019** — bản đồ S26 "Giải trí" và sảnh chờ S27 là lối vào (V26-44): công trình "AI là triệu phú", nhãn "Đang chơi
+  dở" (019 AC-4.4), màn hình đang tải, sảnh chờ chỉ có "Âm thanh" (019 REQ-10); mọi lối mở S22 mở S26 (019 AC-3.2).
+  Màn hình lỗi 3D của AC-14.6 (V26-96) dùng cùng câu chữ với các màn Giải trí khác (S23, S24, S26, S27, S31, S32 — 017,
+  019 – 024); việc sảnh chờ S27 hiển thị gì khi 3D không chạy được thuộc 019. Từ V26-99 mọi màn Giải trí dùng cùng cách
+  phục hồi (chờ ngữ cảnh đồ họa 3 giây, thử lại phần 3D 0,5 / 1,5 giây, tải lại trang một lần) và cùng việc ghi lại lý do
+  (AC-14.9 – AC-14.11); dòng "Đang tải lại hình…" khi chờ ngữ cảnh đồ họa chỉ có ở bản đồ S26 (019), không có ở S25.
+- **021, 023, 024** — dùng cùng ví xu (AC-12.3). **023** nhận báo cáo lượt đã kết toán và câu được chấm đúng (REQ-18).
 - **011** — nhân vật chibi của HV (đã lưu hoặc mặc định) vẽ trên S25 đúng như 011 vẽ; danh mục nhân vật dùng cho MC (§7).
   Không cần đổi spec 011.
 - **016** — Mục từ vựng "Đã xuất bản" theo cấp (Chữ Hán, Pinyin, Nghĩa tiếng Việt, Âm thanh phát âm) của Kho tự học;
@@ -512,10 +621,10 @@ Phụ thuộc module:
   của 017, V26-29): 018 tự sở hữu định tuyến (AC-1.4, AC-1.5) và việc dọn dữ liệu khi HV bị xóa (AC-15.5); kế hoạch phải
   nối việc dọn dữ liệu này vào luồng xóa HV của 001.
 - **008, 009, 003 – 006** — không phụ thuộc; dữ liệu AI là triệu phú không vào điểm, tiến độ hay dashboard.
-- **Thứ tự phát hành:** sau 017 (ví xu, S22) và 011. Như 017 (V26-31), có thể xây dựng và QA với bộ từ vựng thay thế
+- **Thứ tự phát hành:** sau 017 (ví xu), 019 (lối vào S26 / S27) và 011. Như 017 (V26-31), có thể xây dựng và QA với bộ từ vựng thay thế
   của môi trường dev / test khi 016 chưa xây dựng; 018 chỉ lên production khi 016 đã có từ vựng thật **và** tên chính
   thức của trò chơi đã được chốt (điều kiện phát hành Q-1 ở trên).
-- **Cần ở nơi khác (không sửa trong phiên này — chủ module / orchestrator làm):**
+- **Cần ở nơi khác (ghi 2026-11-04; phần của 017 đã sửa ở 017 V26-95 — AC-7.8, AC-8.4, AC-17.5, §7):**
   - **017** AC-2.1: danh sách nút của S22 thêm "AI là triệu phú" (018 AC-1.1, AC-1.6); AC-7.8 ("chỉ cộng xu qua lượt
     chơi … trừ xu chỉ qua việc mua") phải cho phép cược và tiền thắng của 018; AC-8.4: loại giao dịch thêm "Cược AI là
     triệu phú", "Thắng AI là triệu phú", tên hiển thị trong "Lịch sử xu" theo loại giao dịch và tên hiện hành của trò
@@ -523,7 +632,7 @@ Phụ thuộc module:
     dịch xu": hai loại mới; NFR-4 / NFR-5 (đồng thời, chống giả mạo) tính cả cược và tiền thắng.
   - **`specs/modules.json`**: đăng ký 018 với màn hình S25 (đã làm cùng spec này).
   - **Prototype** `specs/screen-flow-design.html` chưa có S25 và các chuỗi giao diện của 018 — khi lệch, spec này là chuẩn.
-- **Tác động của 019 "Giải trí" (V26-44, 2026-11-04):** bản đồ làng S26 thay S22 làm lối vào các trò chơi; mọi lối mở
+- **Tác động của 019 "Giải trí" (V26-44, 2026-11-04) — đã sửa ở V26-95 (AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6):** bản đồ làng S26 thay S22 làm lối vào các trò chơi; mọi lối mở
   S22 (kể cả "Thoát" của AC-1.7, "Về Trò chơi" của AC-3.6 và AC-10.6) mở S26 (019); vào 018 bằng: S26 → mục "AI là
   triệu phú" → sảnh chờ S27 → "Vào chơi" → S25 theo AC-1.2 (thể lệ, đặt cược và chọn cấp HSK vẫn ở S25). AC-1.1 và
   AC-1.6 (nút và nhãn "Đang chơi dở" trên S22) được thay bằng mục trên bản đồ và nhãn của 019; câu chữ của AC-1.1,
@@ -532,11 +641,18 @@ Phụ thuộc module:
 - Mã màn hình S25 là mã S kế tiếp còn trống (S21 đã dùng rồi bỏ ở V26-20 / V26-23, không dùng lại; S22 – S24 thuộc 017).
 - Trường quay 3D khó quan sát bằng công cụ kiểm thử: kế hoạch (plan) phải nêu cách QA đọc được trạng thái lượt (câu, đáp
   án, đồng hồ, lời thoại MC dưới dạng chữ — AC-14.2) và cách điều khiển thời gian của hệ thống khi kiểm thử hết giờ và
-  60 phút không thao tác (AC-11.5, AC-11.8).
+  60 phút không thao tác (AC-11.5, AC-11.8); từ V26-99 cả trạng thái trường quay (3D / đứng yên chỉ khi giảm chuyển động)
+  và bậc chất lượng hình hiện tại (0 = tốt nhất — AC-14.5).
 
 ## 11. Open Questions
 
-Không còn câu hỏi mở (2026-11-04, cả sau thay đổi V26-43). Các câu đã đóng qua `/sdd-clarify 018` (chi tiết ở §12 Session 2026-11-04 (clarify)):
+Không còn câu hỏi mở (2026-12-05, V26-99: kế hoạch hiệu năng được chủ sản phẩm duyệt bằng «Ok bắt đầu làm đi», các câu
+hỏi §8 của kế hoạch không được trả lời từng câu — khuyến nghị của kế hoạch được áp dụng như giả định ở §12 Session
+2026-12-05 (V26-99); chỗ chưa đạt ngân sách ghi ở đó là khoảng cách đã biết, không phải câu hỏi).
+Trước đó: không còn câu hỏi mở (2026-12-04, V26-96 / V26-97: quyết định của chủ sản phẩm và hành vi của code; giả định ở §12 Session
+2026-12-04 (V26-96, V26-97)).
+Trước đó: không còn câu hỏi mở (2026-12-03, V26-95: chỉ đồng bộ câu chữ theo code; giả định ở §12 Session 2026-12-03 (V26-95)).
+Trước đó: không còn câu hỏi mở (2026-11-04, cả sau thay đổi V26-43). Các câu đã đóng qua `/sdd-clarify 018` (chi tiết ở §12 Session 2026-11-04 (clarify)):
 
 - Q-1 (§1, tên / nhãn hiệu) — đã đóng: "AI là triệu phú" là tên tạm cho xây dựng và QA; tên chính thức chốt trước khi lên
   production (điều kiện phát hành ở §10); đổi tên không làm sai "Lịch sử xu" (AC-12.6).
@@ -561,7 +677,7 @@ trợ giúp (khán giả, gọi điện, 50:50), bảng tiền "Tiền / Lấy",
 Quyết định của người dùng (canh, 2026-11-04, qua orchestrator):
 
 - Q: Thắng / thua thế nào (yêu cầu gốc vừa "đúng 18/20" vừa "sai 2 câu thì thua")? → A: Được sai tối đa 2 câu; lượt kết thúc ngay là **thua** ở câu sai thứ 3 và mất toàn bộ xu cược; trả lời hết 20 câu với ≥ 18 câu đúng là **thắng** và nhận 3 × cược (hoàn cược + lãi 2 × cược) (AC-10.1, AC-10.2) (source: stakeholder — quyết định 1)
-- Q: Có giới hạn cược, số lượt, và tiền thắng có tính vào giới hạn 300 xu / ngày của 017 không? → A: Không giới hạn mức cược (từ mức tối thiểu tới toàn bộ số dư), không giới hạn số lượt mỗi ngày; tiền thắng không tính vào giới hạn 300 xu / ngày (giới hạn đó chỉ cho trò chạy và Chế độ đơn giản của 017) (AC-3.5, AC-12.2) (source: stakeholder — quyết định 2; hệ quả kinh tế được người dùng chấp nhận ở Session 2026-11-04 (clarify), Q-2)
+- Q: Có giới hạn cược, số lượt, và tiền thắng có tính vào giới hạn 300 xu / ngày của 017 không? → A: Không giới hạn mức cược (từ mức tối thiểu tới toàn bộ số dư), không giới hạn số lượt mỗi ngày; tiền thắng không tính vào giới hạn 300 xu / ngày (giới hạn đó chỉ cho trò chạy và Chế độ đơn giản của 017 [2026-12-04, V26-96: "Chế độ đơn giản" của 017 bị bỏ; giới hạn chỉ còn cho trò chạy]) (AC-3.5, AC-12.2) (source: stakeholder — quyết định 2; hệ quả kinh tế được người dùng chấp nhận ở Session 2026-11-04 (clarify), Q-2)
 - Q: Giữ gì từ ảnh tham khảo? → A: Giữ đồng hồ 30 giây mỗi câu (hết giờ = sai), trợ giúp "50:50" một lần mỗi lượt (bỏ 2 đáp án sai), nút âm thanh (nhạc nền + hiệu ứng, bật / tắt, nhớ trên thiết bị). Không giữ: hỏi ý kiến khán giả, gọi điện thoại cho người thân, bảng tiền "Lấy" (§9) (source: stakeholder — quyết định 3)
 - Q: Module mới hay sửa 017? → A: Module mới 018, phụ thuộc 017 (ví xu, giao dịch, "Lịch sử xu", S22), 011 (nhân vật của HV, vẽ chibi, MC cố định), 016 (từ vựng Kho tự học) (§10) (source: stakeholder — quyết định 4)
 - Q: Bố cục và luồng? → A: Màn hình toàn cửa sổ như S23; 60% trên là trường quay 3D với nhân vật của HV và MC ngồi cùng nhau, MC nói qua bong bóng; 40% dưới là bảng câu hỏi (thanh câu hỏi, 4 đáp án 2 × 2, "Câu {i}/20", "Sai {w}/2", đồng hồ, "50:50", âm thanh, dừng chơi). Vào từ S22 → thể lệ từng bước (mỗi bước một luật, "Tiếp", phải đi hết) → đặt cược + hộp xác nhận (số xu, thắng × 3, sai câu thứ 3 mất cược; trừ xu khi xác nhận) → 20 câu → kết quả (thắng / thua, xu thay đổi, số dư mới, "Chơi lại", về S22). Giao diện theo khái niệm và bố cục của ảnh, màu và kiểu theo hệ thiết kế hiện có (REQ-1 – REQ-7, REQ-10) (source: stakeholder)
@@ -577,7 +693,7 @@ Giả định (người duyệt có thể sửa khi duyệt):
 - Q: Hai thẻ / hai thiết bị? → A: Mỗi HV nhiều nhất một lượt đang diễn ra; cược ở nơi thứ hai bị từ chối và mở lượt đang diễn ra (AC-4.6, AC-11.7) (source: assumption — tránh cược song song và trừ xu ngoài ý muốn)
 - Q: Ví xu và lịch sử? → A: Dùng chung ví của 017, trừ cược trong cùng một thao tác với việc bắt đầu lượt, cùng cách chống trừ hai lần như việc mua của 017 (AC-4.3, AC-4.6, AC-12.3); hai loại giao dịch mới "Cược AI là triệu phú" (−) và "Thắng AI là triệu phú" (+); lượt thua không có giao dịch riêng; 017 AC-8.4 / AC-7.8 cần sửa (§10) (source: assumption — HV hiểu số dư từ "Lịch sử xu" như mọi giao dịch khác)
 - Q: Riêng tư? → A: Như 017 REQ-13: GV không thấy, không vào 008 / 009, GV mở S25 → A05, yêu cầu tới lượt người khác → A05; xóa HV → xóa lượt trong 24 giờ (REQ-15) (source: assumption — quy tắc Tự học V15)
-- Q: Bàn phím, trình đọc màn hình, không có 3D, giảm chuyển động, thiết bị chậm? → A: Như 017 REQ-21: phím 1 – 4 / A – D, Enter; trường quay là trang trí, lời thoại MC đọc được; không có 3D → bản 2D chơi đầy đủ; giảm chuyển động → không chuyển động liên tục; dưới 20 khung hình/giây trong 5 giây → trường quay đứng yên (REQ-14) (source: assumption — không loại HV nào; 3D chỉ là trang trí)
+- Q: Bàn phím, trình đọc màn hình, không có 3D, giảm chuyển động, thiết bị chậm? → A: Như 017 REQ-21: phím 1 – 4 / A – D, Enter; trường quay là trang trí, lời thoại MC đọc được; không có 3D → bản 2D chơi đầy đủ [thay thế 2026-12-04, V26-96: không có bản 2D — màn hình lỗi 3D "Không tải được hình 3D" + "Về trang chủ", AC-14.3 bỏ, AC-14.6 – AC-14.8]; giảm chuyển động → không chuyển động liên tục; dưới 20 khung hình/giây trong 5 giây → trường quay đứng yên (REQ-14) (source: assumption — không loại HV nào; 3D chỉ là trang trí)
 - Q: MC là ai? → A: Nhân vật chibi cố định ghép từ danh mục 011: Nam, màu da "Sáng", Tóc ngắn rẽ ngôi màu Đen, Áo vest, Cà vạt, Quần dài, Giày da; không phải HV, không ai sửa được (AC-6.2, §7) (source: assumption — Áo vest + Cà vạt hợp hình ảnh người dẫn chương trình; dùng lại món đã có của 011 / 017)
 - Q: Lời thoại MC? → A: 11 câu cố định theo sự kiện (§7), chỉ là chữ, không đọc thành tiếng (source: assumption — đủ để "MC nói" như ảnh tham khảo mà vẫn kiểm thử được bằng chữ; giọng đọc ngoài phạm vi)
 - Q: Âm thanh mặc định bật hay tắt? → A: Tắt cho tới khi HV bật trên thiết bị đó; nhớ trên thiết bị; riêng cho S25; khi tắt không có câu "Nghe → Chữ Hán" (AC-13.1, AC-5.4) (source: assumption — trình duyệt chặn tự phát âm thanh; HV hay chơi nơi công cộng)
@@ -617,3 +733,67 @@ Giả định (người duyệt có thể sửa khi duyệt lại):
 - Q: Thứ tự trong "Ôn lại từ trong lượt"? → A: Từ sai trước (nhãn "Sai"), rồi từ bỏ qua (nhãn "Bỏ qua"), rồi từ đúng (AC-10.5) (source: assumption — giữ nguyên ưu tiên "từ sai trước" của AC-10.5)
 - Q: Câu chữ mới? → A: Thể lệ bước 7 đổi tiêu đề thành "Trợ giúp" và nội dung mới (§7, vẫn 8 bước); lời thoại MC "Chúng ta bỏ qua câu này. Đáp án đúng là {chữ cái}."; mô tả hai trợ giúp trong bảng "Trợ giúp" (§7); thông báo lỗi "Chưa bỏ qua được câu hỏi. Vui lòng thử lại." (AC-17.6) (source: assumption — cùng giọng văn với các câu chữ đã có của 018)
 - Q: Lối vào khi 019 thay S22? → A: Ghi tác động ở §10; câu chữ AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6 sửa ở lần đổi spec 018 kế tiếp; trong lúc đó mọi lối mở S22 dẫn tới S26 theo 019 (source: assumption — không mở rộng lần đổi V26-43 ra ngoài yêu cầu khi 018 đang được xây dựng)
+
+### Session 2026-12-03 (V26-95)
+
+Yêu cầu của người dùng (canh, 2026-12-03, nguyên văn, qua orchestrator): «kiểm tra xem tất cả chức năng của tab giải trí
+này, còn phần feature nào chưa update spec và testcase đồng nhất với code hay không» → «đầu tiên là update hết lại tất cả
+các spec và test case của tất cả feature và module còn thiếu trước, làm đi». Phiên chạy không hỏi (headless như V26-65);
+**code đang chạy là chuẩn** khi quyết định và code khác nhau. Áp dụng câu chữ mà V26-44, V26-53, V26-56, V26-66, V26-89
+đã hoãn "tới lần đổi spec 018 kế tiếp". Sửa (giữ mã) US-1, AC-1.1, AC-1.2, AC-1.6, AC-1.7, AC-3.6, AC-10.6, AC-11.4,
+AC-12.1, AC-12.3, AC-12.4, NFR-1, NFR-9; thêm REQ-18 (AC-18.1 – AC-18.3); §1, §3, §7, §8, §10, §11 cập nhật. Không đánh số
+lại, không AC nào bị bỏ. Quyết định V26-95 trong `docs/steering/decisions.md`.
+
+- Q: Vào "AI là triệu phú" bằng cách nào? → A: Bản đồ S26 "Giải trí" → công trình "AI là triệu phú" → màn hình đang tải → sảnh chờ S27 (tên, mô tả, số dư, "Cài đặt" chỉ có "Âm thanh", "Vào chơi", "Quay lại bản đồ") → "Vào chơi" mở S25 ở bước 1 của "Thể lệ", hoặc ở đúng trạng thái của lượt đang diễn ra; thể lệ, cấp HSK và đặt cược vẫn ở S25 (AC-1.1, AC-1.2, AC-11.4) (source: stakeholder — V26-44, 019 REQ-10; xác nhận trong code)
+- Q: Nhãn "Đang chơi dở" ở đâu? → A: Trên công trình "AI là triệu phú" của S26 và dòng "Bạn có một lượt đang chơi dở." trong sảnh chờ; 018 cung cấp trạng thái lượt (AC-1.6) (source: stakeholder — 019 AC-4.4, AC-10.3)
+- Q: "Thoát", "Về Trò chơi" mở gì? → A: Bản đồ S26 (đường dẫn cũ của S22 chuyển sang S26); nhãn "Về Trò chơi" giữ nguyên (AC-1.7, AC-3.6, AC-10.6) (source: assumption — product-analyst, V26-95: code giữ nhãn "Về Trò chơi" và chuyển S22 sang S26; 019 AC-3.2)
+- Q: Lịch sử xu ở đâu? → A: Nút "Lịch sử xu" ở góc S26 (017 AC-8.4, 019 AC-6.2); nhãn "Cược AI là triệu phú", "Thắng AI là triệu phú" theo tên hiện hành (AC-12.1) (source: stakeholder — V26-44; nhãn theo code)
+- Q: Những thao tác ví nào có thể đồng thời với cược / tiền thắng? → A: Thêm mua / trúng số may mắn (021), nhận thưởng nhiệm vụ (023), cúng dường (024) vào AC-12.3 (source: stakeholder — V26-53, V26-56, V26-66: các module đó ghi tác động lên 018 AC-12.3)
+- Q: 018 báo gì cho nhiệm vụ hằng ngày? → A: Mỗi lượt khi hệ thống kết toán (thắng hay thua, kể cả dừng chơi và quá 60 phút) — cho "Chơi 1 lượt AI là triệu phú" của V26-89 — và mỗi câu được chấm đúng — cho nhiệm vụ cũ "Trả lời đúng 5 câu trong AI là triệu phú" của V26-56 (chỉ còn với lựa chọn đã lưu trước V26-89); thông báo hoàn thành của 023 trên S25 không dừng đồng hồ (REQ-18) (source: stakeholder — V26-56, V26-89 (023); cách báo theo code)
+- Q: Lượt bỏ dở được báo lúc nào? → A: Lúc hệ thống kết toán lượt là thua (AC-11.5); hệ thống có thể chỉ ghi nhận việc kết toán khi lượt đó được mở lại hay được hỏi tới, nên ngày tính cho nhiệm vụ là ngày kết toán (AC-18.1, §8) (source: assumption — product-analyst, V26-95: code kết toán lượt quá hạn một cách lười khi có yêu cầu tới lượt)
+
+### Session 2026-12-04 (V26-96, V26-97)
+
+Quyết định của chủ sản phẩm (canh, 2026-12-04, nguyên văn, V26-96): «trường hợp mạng yếu hay tuột FPS gì đó thì hiện tại
+đang show bản 2D đúng không, tôi muốn bỏ hẳn luôn chức năng show 2D, và chỉ hiển thị skeleton và thông báo lỗi cho người
+dùng biết sau đó có button cho user quay lại trang chính bên ngoài, xóa luôn các code liên quan đến chức năng backup cho 3D
+bằng 2D để k có dead code»; trả lời thêm: FPS thấp giữ 3D và dừng chuyển động; nút về trang chủ HV (S01); chỉ các màn Giải
+trí. V26-97 (cùng ngày) trả lời các mâu thuẫn QA Q1 – Q6 của 019 – 024 — không câu nào về 018; các ca QA của 018 cần làm rõ
+(TC-071, TC-121) được xử lý bằng giả định theo code dưới đây. Phiên không hỏi (headless); **code đang chạy là chuẩn**
+(`features/quiz`, `features/village/Scene3DError.tsx`, `modules/game/quiz.service.ts`). Spec về `draft` rồi `clarified`,
+chờ `sdd approve 018`. Sửa (giữ mã): US-6, AC-11.8, AC-14.5, NFR-7, tiêu đề REQ-14. Bỏ (giữ mã, đánh dấu "bỏ 2026-12-04,
+V26-96"): AC-14.3. Thêm: AC-11.9, AC-11.10, AC-12.7, AC-14.6, AC-14.7, AC-14.8. Không đánh số lại.
+
+- Q: Khi 3D của S25 không chạy được thì hiển thị gì? → A: Thay toàn bộ S25 bằng khung xương + "Không tải được hình 3D" + "Thiết bị hoặc kết nối mạng của bạn chưa hiển thị được phần này. Hãy kiểm tra kết nối rồi mở lại sau." + "Về trang chủ" (S01); không bản 2D, không thử lại; áp dụng khi không có WebGL, phần 3D không tải được, trường quay lỗi hay mất ngữ cảnh đồ họa (AC-14.3 bỏ, AC-14.6, AC-14.7, US-6, §8, §9) (source: stakeholder — V26-96)
+- Q: FPS thấp / giảm chuyển động có phải "3D không chạy được" không? → A: Không — trường quay vẫn là 3D, chỉ dừng chuyển động liên tục (AC-14.4; AC-14.5 thêm "vẫn hiển thị trường quay 3D") (source: stakeholder — V26-96, trả lời thêm "FPS thấp giữ 3D và dừng chuyển động")
+- Q: AC-14.5 đo "dưới 20 khung hình/giây trong 5 giây" thế nào? → A: Trung bình theo thời gian thực giữa các khung hình thật sự được vẽ trong 5 giây chạy liên tục; không tính 2 giây đầu sau khi trường quay bắt đầu chuyển động, lúc thẻ bị ẩn và khoảng dừng ≥ 5 giây; một khung nhanh lẫn trong các khung chậm không làm đếm lại (AC-14.5) (source: assumption — product-analyst, V26-96: theo code đã sửa sau QA TC-092 — trước đó QA đo 1 – 19 khung hình/giây suốt 12 giây mà trường quay không đứng yên)
+- Q: Lượt đang diễn ra thì sao khi S25 hiện màn hình lỗi 3D? → A: Như khi HV rời S25: lượt vẫn diễn ra, đồng hồ câu đang hỏi chạy theo hệ thống, màn hình lỗi không có thao tác nào tác động tới lượt; trên thiết bị không có WebGL, mở S25 không mở lượt và không tính lại mốc 60 phút (khi phần 3D hỏng sau khi S25 đã mở thì lần mở đó vẫn là thao tác theo AC-11.8); mở lại S25 trên thiết bị chạy được 3D thì chơi tiếp (AC-14.8, AC-11.3, AC-11.4) (source: assumption — product-analyst, V26-96: code không mở lượt khi không có WebGL và chỉ đổi màn hình khi trường quay lỗi; không có bản 2D nên không thể chơi trên màn hình lỗi)
+- Q: Màn hình lỗi 3D đặt tiêu điểm ở đâu? → A: Tiêu đề "Không tải được hình 3D"; lời giải thích được trình đọc màn hình đọc ngay (NFR-7) (source: assumption — product-analyst, V26-96: theo `Scene3DError.tsx`)
+- Q: Sảnh chờ S27 của 018 có hình 2D cần bỏ không? → A: Spec 018 không mô tả hình 2D nào ở S27; sảnh chờ và màn hình lỗi của nó thuộc 019 (§10) (source: assumption — product-analyst, V26-96)
+- Q: S25 có hiển thị số dư khi đang trả lời câu hỏi không? → A: Có — "Số dư: {n} xu" trong hàng "Câu {i}/20", "Sai {w}/2", "Cược: {b} xu", cập nhật ngay sau khi trừ cược và sau khi cộng tiền thắng; đây là cách AC-4.3 ("hiển thị số dư mới") và AC-12.4 ("số dư mới trên S25 ngay sau khi thao tác hoàn tất") được đáp ứng (AC-12.7) (source: assumption — product-analyst, V26-96: hành vi đã sửa sau QA TC-027 / TC-079)
+- Q: "Bạn đang có một lượt chơi chưa kết thúc." hiển thị ở đâu khi thẻ thứ hai xác nhận cược? → A: Trên bảng câu hỏi của lượt được mở lại, phía trên thanh câu hỏi, đọc ngay bằng trình đọc màn hình, mất khi chọn "Câu tiếp" (AC-11.9) (source: assumption — product-analyst, V26-96: hành vi đã sửa sau QA TC-073)
+- Q: Câu trả lời (hay "50:50", "Bỏ qua câu hỏi") đến cho một câu đã hết giờ có phải "thao tác" giữ lượt của AC-11.8 không? → A: Không — chỉ thao tác được hệ thống thực hiện mới tính lại 60 phút; câu trả lời / trợ giúp cho câu đã chấm, đã bỏ qua hay đã hết giờ (kể cả hết giờ khi vắng mặt hoặc đến quá 32 giây), cho câu chưa đưa ra hay đáp án đã ẩn, "Câu tiếp" khi câu chưa được chấm và việc thiết bị báo hết giờ đều không tính (AC-11.8 làm rõ, AC-11.10, §7, §8) (source: assumption — product-analyst, V26-96: theo `quiz.service.ts`, chỉ cập nhật thời điểm thao tác cuối khi yêu cầu được thực hiện; nếu không, một yêu cầu muộn bất kỳ giữ lượt mãi mà không chơi; QA TC-071, TC-121)
+
+### Session 2026-12-05 (V26-99)
+
+Yêu cầu của chủ sản phẩm (canh, 2026-12-04, nguyên văn, V26-99): «tôi muốn bạn plan để tối ưu code và performance của tab
+giải trí, bao gồm render map, trò chơi 3D, luyện nói 3D… tất cả các hoạt động user tương tác trong map phải thật tối ưu và
+mượt => không xảy ra giựt lag và lỗi giữa chừng, bao gồm trên web và thiết bị di động; đặc biệt tôi muốn học viên truy cập
+bằng điện thoại phải thật mượt mà và không bị hạn chế bất kỳ tính năng nào của hệ thống trong phần trò chơi» → kế hoạch
+`docs/perf/2026-12-04-giai-tri-performance-plan.md` → «Ok bắt đầu làm đi». Các câu hỏi §8 của kế hoạch không được trả lời
+từng câu — khuyến nghị của kế hoạch được áp dụng như giả định. Phiên không hỏi (headless); **code đang chạy là chuẩn**
+(`features/quiz`, `features/chibi/adaptive-quality.ts`, `features/chibi/context-guard.ts`, `lib/load-with-retry.ts`,
+`features/village/Scene3DError.tsx`, `lib/client-events.ts`). Spec về `draft` rồi `clarified`, chờ `sdd approve 018`.
+Sửa (giữ mã): US-6, AC-14.5, AC-14.6, NFR-1, NFR-3, §2. Thêm: AC-14.9, AC-14.10, AC-14.11, NFR-11. Không AC nào bị bỏ,
+không đánh số lại.
+
+- Q: Máy chậm thì trường quay làm gì thay cho "đứng yên"? → A: Vẫn chuyển động; hạ chất lượng hình từng bậc — độ phân giải vẽ (tối đa 2 → 1,5 → 1,25 → 1 điểm ảnh vẽ mỗi điểm ảnh CSS), rồi tần số vẽ chuyển động trang trí 30 → 20 khung hình/giây ở bậc cuối; trường quay không dùng bóng đổ nên bậc "độ nét bóng" của V26-99 không có tác dụng ở S25; nâng lại một bậc sau 10 giây mượt (AC-14.5) (source: assumption — product-analyst, V26-99: theo `studio-scene.ts` + `adaptive-quality.ts`; nguyên tắc "không hạn chế tính năng trên điện thoại" của kế hoạch §1)
+- Q: Khi nào là "khung hình chậm"? → A: Thời gian trung bình làm mượt giữa các khung hình > 25 ms liên tục 3 giây (hạ một bậc); nâng khi 10 giây liên tục các khung hình < 20 ms; không tính 2 giây đầu, lúc thẻ bị ẩn, các khoảng > 250 ms (AC-14.5) (source: assumption — product-analyst, V26-99: giá trị mặc định của `createAdaptiveQuality`, `WARMUP_MS` 2 s)
+- Q: Còn trường hợp nào trường quay đứng yên? → A: Chỉ khi thiết bị yêu cầu giảm chuyển động (AC-14.4, lựa chọn của người dùng — V26-99 giữ) (source: stakeholder — V26-99)
+- Q: QA đọc trạng thái trường quay thế nào? → A: Như trước qua trạng thái kiểm thử của S25: `scene` = "3d" (hoặc "still" chỉ khi giảm chuyển động), thêm `quality` = bậc chất lượng hiện tại (0 = tốt nhất); cách đọc là việc của kế hoạch / test-cases (§10) (source: assumption — product-analyst, V26-99: `QuizPage.tsx` `data-quiz-state`)
+- Q: Ngữ cảnh đồ họa bị mất thì sao? → A: Chờ tới 3 giây; trở lại thì trường quay vẽ lại như trước (lượt, câu, đồng hồ, phản ứng nhân vật giữ nguyên), không thông báo; trong lúc chờ bảng phía dưới vẫn dùng được (bảng là HTML, đồng hồ theo hệ thống); không trở lại trong 3 giây → màn hình lỗi 3D, lý do "contextLost", lượt giữ như AC-14.8. S25 không hiện dòng "Đang tải lại hình…" (chỉ S26 của 019 có) (AC-14.10, AC-14.6) (source: assumption — product-analyst, V26-99: `context-guard.ts` `CONTEXT_RESTORE_MS` = 3000, `studio-scene.ts` không xử lý `lost`)
+- Q: Phần 3D không tải được? → A: Thử lại sau 0,5 giây và 1,5 giây; vẫn lỗi thì tải lại trang một lần trong phiên của thẻ (phần 3D cũ sau một bản phát hành mới); lỗi lần nữa trong cùng phiên hay lỗi bên trong phần 3D → màn hình lỗi 3D, lý do "chunk". Lần tải lại mở lại S25 — khi có lượt đang diễn ra, đó là lần mở S25 của AC-11.4 / AC-11.8 (AC-14.11) (source: assumption — product-analyst, V26-99: `load-with-retry.ts` `importWithRetry`, `Studio.tsx`)
+- Q: Màn hình lỗi 3D được ghi lại thế nào? → A: Mỗi lần hiện một sự kiện về hệ thống: màn hình "S25", lý do noWebGL / chunk / contextLost / init, loại thiết bị rút gọn (họ trình duyệt + hệ điều hành + số phiên bản chính, tỉ lệ điểm ảnh, kích thước cửa sổ, cảm ứng); không họ tên, email, chuỗi nhận diện trình duyệt đầy đủ hay dữ liệu lượt (AC-14.9) (source: assumption — product-analyst, V26-99: `Scene3DError.tsx`, `lib/client-events.ts`)
+- Q: S25 có lớp làm mờ (blur) trên canvas 3D cần bỏ không? → A: Không — bong bóng MC và các bảng của S25 không dùng làm mờ nền; không AC nào đổi (source: assumption — product-analyst, V26-99: `quiz.css` không có `backdrop-filter`)
+- Q: Ngân sách hiệu năng nào áp dụng cho S25? → A: Kế hoạch §1: mở S25 → 3D sẵn sàng ≤ 2 s (tầm trung) / ≤ 3,5 s (yếu) / ≤ 1 s (máy tính); khung hình/giây khi tương tác ≥ 55 / p5 ≥ 45 (tầm trung), ≥ 30 / ≥ 25 (yếu), 60 / ≥ 55 (máy tính); khung > 100 ms: 0 (yếu ≤ 1 / phút); long task ≤ 200 ms (yếu 300, máy tính 100); khôi phục ngữ cảnh 3D ≤ 2 s giữ trạng thái; đo bằng `node .sdd/scripts/sdd.mjs run perf` (NFR-1, NFR-3, NFR-11). Chỉ tiêu "quay lại S26" và "bộ nhớ sau 3 vòng" thuộc S26 (019) (source: stakeholder — V26-99, kế hoạch §1 được duyệt)
+- Q: Đo được bao nhiêu và còn khoảng cách nào? → A: Lần đo 2026-12-05 (giả lập trên máy i5-9400 + Intel UHD 630, `docs/perf/runs/2026-12-05-1443-mid/summary.md`, `…/2026-12-05-1451-low/summary.md`): S25 tầm trung 3D sẵn sàng 1,6 s (lần sau 1,2 s), 59,6 / 59,9 khung hình/giây, 0 khung > 100 ms — đạt; yếu 3,2 s (lần sau 2,8 s), 57,3 / 59,5, 0 khung > 100 ms — đạt. **Khoảng cách đã biết:** tác vụ dài nhất 0,36 s (tầm trung, ngân sách 0,2 s) và 0,42 s (yếu, ngân sách 0,3 s; lần tải ấm 0,8 s) — ngân sách giữ làm mục tiêu, không hạ. Máy tính (≤ 1 s, 60 / ≥ 55) và khôi phục ngữ cảnh của S25 chưa có trong bộ đo `perf` (khôi phục do TC-132 kiểm). Chưa đo trên điện thoại thật — chỉ giả lập (GPU vẫn là GPU máy tính) (source: assumption — product-analyst, V26-99: số đo của bộ `perf`; quyết định V26-99 "Real-device measurement: none available yet — emulation only")

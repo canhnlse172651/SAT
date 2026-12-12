@@ -268,6 +268,8 @@ export class QuizService implements OnModuleInit {
     });
     await this.scope(workspaceId).updateOne({ _id: doc._id }, { $set: { settled: true } });
     d.settled = true;
+    // 023 V26-89: "Chơi 1 lượt AI là triệu phú" — won or lost
+    await this.missions.record(workspaceId, String(doc.userId), { kind: 'quizRound' });
   }
 
   /** The wallet's open round, advanced to now and settled when it ended (lazy timeouts and idle loss). */

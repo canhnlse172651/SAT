@@ -149,3 +149,172 @@
 - Next: `/test-module 020` trong phiên mới (agent QA, Playwright MCP).
 - Blockers / questions: none.
 - Verify with: node .sdd/scripts/sdd.mjs run test -- apps/web/src/styles/tokens.test.ts
+
+## Handoff 2026-12-03 — V26-95 spec + test cases sync (product-analyst)
+
+- Status: 020 draft (reopened for V26-95, re-approval pending — `sdd approve` is the owner's)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: folded **V26-86** (coded 2026-12-02) into spec.md / spec.html — AC-2.4 now says reduced motion is the
+  only case where other HVs' chibis jump to their target; **new AC-2.5**: when S26 stopped its decorative motion on a slow
+  device (019 AC-11.6) other HVs' chibis still glide along their path with the walking animation; §8 edge case "Thiết bị
+  chậm"; §10 decision list; §12 "Session 2026-12-03 (V26-95)". test-cases.md: **TC-104** (AC-2.5, CDP CPU throttling) added,
+  summary 104 / 101 "Chưa chạy" / 3 manual. No AC withdrawn or renumbered; no code touched.
+- Evidence: `sdd check 020` → 0 error(s), 0 warning(s); `check-spec-html 020` → ✓ 95 AC, 9 NFR; `check-spec-prototype 020`
+  → S26 not in the prototype, 18 labels / 6 messages missing (unchanged by this sync — prototype not edited).
+- Next: owner re-approval (V26-95), then `/test-module 020` for TC-104 (and the never-run cases).
+- Blockers / questions: none.
+- Verify with: node .sdd/scripts/sdd.mjs check 020
+
+## Handoff 2026-12-04 — V26-96 remove the 2D fallback
+
+- Status: 020 `implementing` (re-approved after V26-95; tasks added for the V26-95 ACs, code-first). Not committed.
+- Done: 2D city mode removed in web, `@sat/shared` and API (`mode` query param, `CityPlayer.mode`, 2D branches of city-hub).
+- Evidence: web + API tests 1972 / 1973 (only the known `packages/shared/src/api/session.test.ts`); build OK; `npm run typecheck --workspaces` 0. Repo-wide lint / `tsc -p tsconfig.json` fail only in QA scripts under `specs/*/testing/e2e` and untracked `.playwright-mcp/`, `combine-module-test/`.
+- Open: spec change for V26-96 (ACs / test cases about the 2D version); QA scripts that use the 2D view must be rewritten; NG fixes per `docs/bugs/2026-12-04-qa-017-024-fix-plan.md`.
+- Next: `/module 020` — fix the QA NG cases (plan above), then `/test-module 020`.
+
+## Handoff 2026-12-04 — QA NG fixes (plan docs/bugs/2026-12-04-qa-017-024-fix-plan.md)
+
+- Status: 020 `implementing`. Not committed.
+- Done: no ghost on page change (CityLayer waits for navigation, hub drops a never-used stream) (TC-004 steps 1–2); signed-out / locked HV leaves at once via `SessionService.onEnded` → `CityHub.sessionEnded` (TC-004 step 3); invitation box lets clicks through (TC-039); no "Trò chuyện" for blocked HVs (TC-053); current Họ tên on (re)join (TC-070); ids on hub logs (TC-081); `visualViewport` for the phone keyboard (TC-083); stream query tolerates old `mode`. New tests `city-hub.test.ts` (9), `session.service.test.ts` (+2).
+- Evidence: `sdd run test` 2034 / 2035 (only the known `packages/shared/src/api/session.test.ts`); `npm run typecheck --workspaces` 0 errors; eslint apps + packages clean; build OK; targeted QA script replays per case (agents' scratch runs).
+- Open: TC-004 script must confirm "Đăng xuất khỏi SAT?"; TC-083 1920×1080 test case; TC-055 per V26-97; TC-001 expects 2D.
+- Next: spec change V26-96 + V26-97 and test-case rewrites (product-analyst / `/module 020`), QA scripts rewritten for the removed 2D view, then `/test-module 020`.
+
+## Handoff 2026-12-04 — V26-96 / V26-97 spec change (product-analyst)
+
+- Status: 020 `clarified` (re-approval pending — `sdd approve` is the owner's)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: spec.md / spec.html — **V26-96**: the city exists only on the 3D map; new **AC-1.10** (3D cannot run →
+  019's "Không tải được hình 3D" screen, the HV is not in the city, no city part on that screen); **AC-11.4** and **AC-12.6**
+  marked "(bỏ 2026-12-04, V26-96)" (kept as negative EARS, no renumbering); AC-1.1, AC-4.1, AC-4.2, AC-6.8, AC-13.8, REQ-11
+  title, US-2, US-7, §7, §8, §9, §10 edited. **V26-97 Q3**: AC-6.6 / AC-8.6 — blocking an HV who invited you closes the
+  invitation silently for them (AC-8.5 wins); blocking an HV you invited shows them "Lời mời đã bị hủy." (assumption).
+  **Code-first QA fixes recorded**: AC-1.4 (no ghost when leaving while connecting), new **AC-1.9** (session ended → out of
+  the city ≤ 2 s), new **AC-1.11** (floating names stacked, ≤ 9 on one spot), AC-6.6 ("Lời mời đã bị hủy." ≤ 2 s), new
+  **AC-6.9** (invitation box does not hold the map), AC-8.4 (no "Trò chuyện", not even disabled, for blocked HVs), AC-10.5
+  (lock ≤ 2 s), NFR-9 (phone panel on the visual viewport, ≥ 320 px when there is room; height rule on tall windows
+  rewritten — 1920×1080 = 720 px, 16 px from the bottom). §12 "Session 2026-12-04 (V26-96, V26-97)". tasks.md: T034 (no 2D
+  city) and T035 (QA NG fixes), both code-first and still `[ ]` — /module 020 checks the code against the spec and ticks
+  them. test-cases.md: 14 rows rewritten (TC-001, 004, 018, 019, 039, 041, 053, 055, 068, 069, 074, 083, 095, 103), 4 new
+  (TC-105 AC-1.10, TC-106 AC-1.9, TC-107 AC-1.11, TC-108 AC-6.9), all "Chưa chạy"; summary 108 / 84 Pass / 3 Fail /
+  18 Chưa chạy / 3 Thủ công. No code, QA script or other module touched.
+- Evidence: `sdd check 020` → 0 error(s); `check-spec-html 020` → ✓ 99 AC, 9 NFR; `sdd trace 020` → no "has no task" gap
+  (only AC-1.9, AC-1.10, AC-1.11, AC-6.9 without a saved script — expected until QA runs).
+- Next: owner re-approval (`sdd approve 020`), then `/module 020` (tick T034 / T035; check the silent close of Q3 in
+  `CityHub.endWith` → `closeInvite(…, 'cancelled', blocker)`, which still sends `inviteClosed` to the inviter), then
+  `/test-module 020` — scripts of TC-001, 018, 019, 074, 095, 103 use the removed 2D view and must be rewritten.
+- Blockers / questions: none. AC-1.10 cites 019 AC-11.3 as the error screen — spec 019 is being changed in parallel; if its
+  AC id differs, update the reference in 020.
+- Verify with: node .sdd/scripts/sdd.mjs check 020
+
+## Handoff 2026-12-05 — V26-99 spec change (product-analyst)
+
+- Status: 020 `clarified` (re-approval pending — `sdd approve` is the owner's)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session (code is the reference — perf work 2026-12-04 / 12-05, ADR-0014): spec.md / spec.html —
+  **changed** AC-1.10 (error screen, and leaving the city, only when 019's recovery fails: chunk retries 0,5 s / 1,5 s, stale
+  chunk reload, context not back in 3 s; reason logged), AC-2.5 (slow device = adaptive quality, no still mode; others always
+  walk), AC-12.1 / AC-12.5 (pre-tinted fills, no backdrop blur; same opacity and contrast rules), NFR-3 (V26-99 budgets:
+  mid ≥ 55 / p5 ≥ 45, low ≥ 30 / ≥ 25, desk1 ≥ 58 / ≥ 55, no frame > 100 ms, long tasks ≤ 200 / 300 / 100 ms, 20 other HVs;
+  100-HV ≥ 30 / ≥ 20 and 20 KB/s kept); **added** AC-1.12 (stays in the city while a lost context is awaited, resumes with
+  state), AC-2.6 (walks coalesced ≤ 5 / s, latest wins, silent), AC-9.7 (jittered backoff 1 → 2 → 3 s, ≤ 4 s), AC-9.8
+  (`offline` → banner at once, no retries until `online`), AC-9.9 (hidden page keeps the city, no retries while hidden,
+  reconnect at once when shown / unfrozen), AC-9.10 (one stream per page), NFR-10 (S26 ready / back / memory / context
+  restore / error log); no AC removed, no renumbering. §1, US-2, US-6, §7 (chat look, wording table), §8, §10, §11 updated;
+  §12 "Session 2026-12-05 (V26-99)" with measured values and known gaps. tasks.md: T036 `[x]` (code-first). test-cases.md:
+  TC-084, TC-094 (no blur — Script emptied, old scripts assert `blur(…)`), TC-104 (no still mode — script kept), TC-105
+  (error after retries / after 3 s) rewritten, "Chưa chạy"; new TC-109 (context restore), TC-110 (chunk retry), TC-111
+  (walk coalescing, API), TC-112 – TC-115 (reconnect), TC-116 / TC-117 (perf budgets, Thủ công); summary 117 / 81 Pass /
+  3 Fail / 28 Chưa chạy / 5 Thủ công. No code, QA script, steering doc or other module touched.
+- Evidence: `node .sdd/scripts/sdd.mjs check 020` → 0 error(s), 0 warning(s); `node scripts/check-spec-html.mjs 020` → ✓ 105 AC,
+  10 NFR; `node .sdd/scripts/sdd.mjs trace 020` → no "has no task" gap (AC-1.9 – 1.12, 2.6, 6.9, 9.7 – 9.10 without a saved
+  script — expected until QA runs).
+- Known budget gaps (kept as targets, spec §12): S26 cold ready 4,3 s mid / 9,1 s low (3 / 5 s); longest task 0,25 s mid /
+  0,44 s low; frames > 100 ms 3 mid / 6 low; heap +4,6 MB after 3 cycles (2 MB); 100-HV frame rate not measured (TC-077).
+- Next: owner re-approval (`sdd approve 020`), then `/test-module 020` — write scripts for TC-084, 094, 105, 109 – 115; run
+  TC-116 / TC-117 with `node .sdd/scripts/sdd.mjs run perf`.
+- Blockers / questions: none blocking. AC-2.5 / §8 mention "019 AC-11.6 cũ" (still mode) — if spec 019 renumbers or keeps
+  AC-11.6 with new wording, align the reference.
+- Verify with: node .sdd/scripts/sdd.mjs check 020
+
+## Handoff 2026-12-08 — QA run 2026-12-08-1227 (/test-module 020)
+
+- Status: 020 `implementing` (QA verdict FAIL)   Branch: feat/024-temple-prayers-and-offerings
+- Done this session (QA only — no app code, spec, tasks or expectations touched): full run of 117 test cases on the
+  2026-12-08 build, hermetic server port 4220, Playwright scripts direct (10 batches). 108/112 Pass, 3 Fail, 1 Bị chặn,
+  5 Thủ công. Scripts updated in `testing/e2e/` (TC-006, TC-009 diagnostics, TC-055, TC-082, TC-083, TC-094, TC-106,
+  TC-107, TC-109, TC-112, TC-114, helper `postAll`); the incomplete run folder `testing/runs/2026-12-05-1005/` removed.
+  Report: [testing/runs/2026-12-08-1227/report.md](testing/runs/2026-12-08-1227/report.md).
+- Evidence: `node .sdd/scripts/sdd.mjs trace 020` → 105 AC ✅, Gaps: None; `npx tsc -p specs/tsconfig.json` → 0 errors in
+  `specs/020-online-city-chat/`.
+- Next: `/module 020` — sửa TC-083 (NFR-9: bảng > 430 px cao đúng min(720, mép dưới thanh trên → 16 px trên đáy) — hiện thiếu
+  12 px, `--city-panel-top` trong `apps/web/src/features/city/city.css`), TC-106 (AC-1.9: luồng thành phố trả 401 → đưa thẻ S26
+  về A01 với returnTo). Spec / test case (product-analyst, chủ sản phẩm): TC-094 / AC-12.5 "viền sáng mảnh" vs viền tối của nút
+  019 + AC-12.2; TC-106 bước 2 phải là "GV đặt lại mật khẩu của B (T11)" (HV không dùng được luồng quên mật khẩu). TC-114 bước 5:
+  kiểm thủ công trên thiết bị thật (CDP freeze không có tác dụng ở headless).
+- Blockers / questions: TC-094 needs an owner decision (edge colour). Side note: after an invitation box closes while the
+  "Người chơi online" list is open, focus returns outside the list (TC-055 note).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-083   (then TC-106)
+
+## Handoff 2026-12-08 — QA chạy lại 2026-12-08-1730-rerun (/test-module 020 TC-083 TC-106)
+
+- Status: 020 không đổi. Không sửa code, spec hay tasks.md; không đổi trạng thái module; không commit. Server hermetic riêng cổng 4230 (`LOG_LEVEL=info`), bản build sau các bản sửa (không build lại), script Playwright đã lưu (không MCP).
+- Done: **TC-083 Pass** (chiều cao bảng > 430 px đúng NFR-9 ± 1 px; mọi kỳ vọng khác đạt), **TC-106 Pass** (bước 2 theo test case mới — GV đặt lại mật khẩu của B qua T11 / `POST /api/students/:id/reset-password`; B biến mất trên máy A sau 313 / 60 ms; thẻ S26 của B về A01 ở cả hai bước). Script TC-106: bước 2 viết lại theo test case, bỏ phần thử luồng quên mật khẩu A03.
+  Tổng module: **110/112 E2E / API Pass, 1 Fail (TC-094 — test case / spec), 1 Bị chặn (TC-114), 5 Thủ công**. Trace: Gaps None. Báo cáo: [testing/runs/2026-12-08-1730-rerun/report.md](testing/runs/2026-12-08-1730-rerun/report.md).
+- Open: TC-094 (chủ sản phẩm chọn màu viền), TC-114 bước 5 (thiết bị thật).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-106
+
+## Handoff 2026-12-08 — QA chạy lại toàn bộ 2026-12-08-1659-replay (hồi quy, /test-module 020)
+
+- Status: 020 không đổi (`implementing`). Không sửa code, spec hay tasks.md; không commit. Server hermetic riêng cổng 4262, bản build sẵn có, script Playwright đã lưu (không MCP).
+- Done: **110/112 E2E / API Pass**, 1 Fail (TC-094 — đã biết, test case / spec: viền sáng hay tối), 1 Bị chặn (TC-114 bước 5 — đã biết), 5 Thủ công. Không hồi quy do các thay đổi bản đồ S26. Script TC-067 (chờ sidebar GV) và TC-100 (chờ 1,15 s, tránh 429 giới hạn 1 tin/giây) sửa theo thời gian, kỳ vọng giữ nguyên. Trace: 105/105 AC, Gaps None. Báo cáo: [testing/runs/2026-12-08-1659-replay/report.md](testing/runs/2026-12-08-1659-replay/report.md).
+- Open: TC-094 (chủ sản phẩm chọn màu viền → thay đổi spec / test case), TC-114 bước 5 (thiết bị thật).
+- Next: thay đổi spec cho AC-12.5 rồi `/test-module 020 TC-094`.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-094
+
+## Handoff 2026-12-09 — QA chạy lại TC-094 theo V26-104 (2026-12-09-0549-rerun)
+
+- Status: `clarified` (chờ duyệt lại V26-104) — không đổi trạng thái. Không sửa code, spec; không commit.
+- Done: `testing/e2e/TC-094.spec.ts` sửa theo kỳ vọng mới (viền tối mảnh = màu viền "Phóng to" của 019 cho nút tròn chat và nút "Trò chuyện"
+  nổi, viền sáng mảnh cho bong bóng, thêm kiểm vệt sáng `inset` mép trên; kiểm độ đục / không nhòe giữ nguyên); replay **Pass** ở 1280 × 720 và
+  390 × 844 ([results.json](testing/runs/2026-12-09-0549-rerun/results.json)). Module: 111/112 E2E / API Pass, 1 Bị chặn (TC-114), 5 Thủ công.
+  `sdd trace 020`: Gaps None.
+- Next: chủ dự án duyệt lại spec 020 (V26-104); TC-114 vẫn Bị chặn.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-094
+
+## Handoff 2026-12-09 — V26-106 "Hồ sơ" trong thành phố (code first)
+
+- Status: 020 không đổi trạng thái (chủ dự án: "code first, no spec approval needed"; spec V26-106 / REQ-16 do product-analyst viết song song). Không sửa spec.md / spec.html / decisions.md; không commit.
+- Done: chạm chibi hoặc tên nổi của HV khác **khi ở gần (≤ 3 m)** → popup **"Hồ sơ"** (ảnh bìa, ảnh đại diện, Họ tên, "Đang học: {lớp}" / "Chưa có lớp đang học", chip "Ở gần" / "Đang bận"; không gì riêng tư) với "Trò chuyện" (luật mời như cũ; đang trò chuyện với người đó → mở thẻ chat riêng), "Chặn" / "Bỏ chặn", "Đóng" / Esc / chạm ngoài; một popup mỗi lúc; người chơi rời thành phố → đóng + toast. Ở xa → thẻ người chơi AC-3.1 như cũ. Bàn phím: nút "Hồ sơ" trong danh sách người chơi (khi ở gần). Kiểu khung tối ≈ 70 % của 023 (bo 24 px, chữ trắng, vòng focus xanh, đục 97 % khi giảm trong suốt); điện thoại = bottom sheet, desktop = góc phải trên; nút ≥ 44 px.
+- API: `GET /api/city/players/:userId/profile` (HV) → `{ id, name, avatarUrl, coverUrl, classLine }` (`cityPlayerProfileSchema`, strict); 404 chung khi id sai, chính mình, người gọi hoặc người kia không có trong thành phố của workspace, khác workspace, GV. Log `city.profile.view` chỉ id. Ảnh 011: thêm cổng `PHOTO_VIEWERS` (CityHub) — HV xem được ảnh của HV khác khi cả hai đang ở thành phố.
+- Files: `packages/shared/src/city-api.ts` (+test), `apps/api/src/modules/city/{city-profile.ts,city-profile.test.ts,city-hub.ts,city.controller.ts,city.module.ts}`, `apps/api/src/modules/profile/{photo-viewers.port.ts,photo.service.ts,figures.module.ts}`, `apps/web/src/features/city/{CityProfile.tsx,CityDialogs.tsx,CityLayer.tsx,city-store.ts,city.css}`; test-cases.md TC-118 … TC-125 (AC-16.1 … AC-16.8, "Chưa chạy").
+- Evidence: typecheck sạch; lint "All matched files use Prettier code style!"; test "Test Files 116 passed (116) · Tests 2174 passed (2174)" (city-profile.test.ts 7 passed); build "✓ built in 2.25s"; replay script 020 đã lưu TC-013, 017, 040, 052, 053, 082, 084, 087 (cổng 4301) "8 passed (3.5m)"; tự kiểm MCP 1280 × 720 và 390 × 844 (ảnh bìa / đại diện tải được, nền rgba(…, 0.7), bo 24 px, Esc đóng + trả focus về tên nổi).
+- Open: (1) Yêu cầu gốc giả định chạm ở xa = đi tới; hiện AC-3.1 + TC-013 mở thẻ người chơi ở mọi khoảng cách — giữ nguyên, AC-16.2 nên viết "ở xa = thẻ AC-3.1 như cũ". (2) Bot `bot-n` (dev/test) có thẻ chỉ tên. (3) Popup đóng sau "Chặn", giữ mở sau "Bỏ chặn". (4) QA chưa chạy TC-118 … TC-125.
+- Next: spec V26-106 (REQ-16) duyệt → `/test-module 020 TC-118` … `TC-125`.
+- Verify with: node .sdd/scripts/sdd.mjs run test -- apps/api/src/modules/city/city-profile.test.ts
+
+## Handoff 2026-12-10 — QA V26-106 "Hồ sơ" (2026-12-10-1900, /test-module 020 TC-118 … TC-126)
+
+- Status: `clarified` (chờ duyệt lại V26-106) — không đổi trạng thái. Không sửa code, spec hay tasks.md.
+- Done: 9 script mới `testing/e2e/TC-118.spec.ts` … `TC-126.spec.ts` + `testing/e2e/profile-helpers.ts` (nhiều HV, mỗi HV một context), commit `49fd3050`, bản build dựng lại, server hermetic cổng 4311 (`LOG_LEVEL=info`). **7/9 Pass**, 2 Fail. Kết quả: [results.json](testing/runs/2026-12-10-1900/results.json), chi tiết trong `verification.md` (lượt 2026-12-10-1900). Module: 118/121 E2E / API Pass, 2 Fail, 1 Bị chặn (TC-114), 5 Thủ công. `sdd trace 020`: Gaps None.
+- Next: `/module 020` — sửa **TC-124** (AC-16.7 bước 4: với `prefers-contrast: more` / `prefers-reduced-transparency: reduce` hộp "Hồ sơ" — và "Người chơi online" — vẫn `rgba(28, 32, 22, 0.7)`; `apps/web/src/features/city/city.css`: quy tắc thường `body:has(.city-layer) .overlay__panel:is(.city-card, .city-players, .city-invite)` ~dòng 800 đứng sau khối `@media` ~dòng 780 nên thắng). **TC-123** (AC-16.6 bước 5: hộp B mở, chạm nhân vật C → hộp B đóng, không mở hộp C — lần chạm rơi vào lớp phủ của Dialog modal): sửa mã hoặc product-analyst làm rõ AC-16.6 (hai vế "chạm ngoài chỉ đóng hộp" / "hộp mới thay hộp cũ").
+- Blockers / questions: TC-123 cần quyết định nếu chủ dự án muốn giữ "chạm ngoài chỉ đóng hộp" cho cả lần chạm trúng HV khác. Quan sát: tiêu đề Họ tên của hộp dùng phông có chân (serif).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-124   (rồi TC-123)
+
+## Handoff 2026-12-10 — fix mode after QA 2026-12-10-1900 (TC-123, TC-124)
+
+- **TC-124 (AC-16.7, also AC-12.3):** `city.css` — the `@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)` block making the dark dialogs solid stood before the plain 70 % rule of the same specificity, so the "Hồ sơ" box and "Người chơi online" stayed at 70 %; moved after it.
+- **TC-123 (AC-16.6):** `CityLayer.tsx` — while a "Hồ sơ" box is open, a tap on its transparent scrim that lands on another HV's chibi (`pickOther`) opens that HV (near: the new box replaces the old; far: the player card) instead of only closing; any other tap outside still only closes the box and never walks.
+- **Evidence:** lint ✓, typecheck ✓, build ✓; saved-script replays `test:modules -- 020`: TC-123 pass (×2), TC-124 pass (×2; a first replay failed "phone run 1: on the bottom edge" 3.16 px — measured while the sheet was still sliding in; then passed twice), TC-118 pass, TC-086 pass (runs `testing/runs/2026-12-10-19xx-replay`).
+- **Next:** `/test-module 020 TC-123 TC-124` to record the results. Spec 020 stays `clarified` — re-approval pending.
+
+## Handoff 2026-12-10 — QA chạy lại TC-123, TC-124 (2026-12-10-2005-rerun, /test-module 020 TC-123 TC-124)
+
+- Status: `clarified` (chờ duyệt lại V26-106) — không đổi trạng thái. Không sửa code, spec hay tasks.md.
+- Done: **TC-123 Pass** (bước 5: hộp B mở, chạm thân C → hộp của C thay hộp B, đúng 1 hộp), **TC-124 Pass** (bước 4: giảm chuyển động + `prefers-contrast: more` → nền `rgba(28, 32, 22, 0.97)` ở 1280 × 720 và 390 × 844). Commit `f854ea7b`, build 19:58, server hermetic cổng 4321, script đã lưu. Script TC-124: chờ hoạt ảnh vào của hộp kết thúc trước khi đo (lần đo 3,16 px của lượt sửa = tấm đáy còn trượt), ngưỡng không đổi; hai replay liên tiếp Pass. Module: 120/121 E2E / API Pass, 0 Fail, 1 Bị chặn (TC-114), 5 Thủ công. `sdd trace 020`: Gaps None. Kết quả: [results.json](testing/runs/2026-12-10-2005-rerun/results.json), chi tiết trong `verification.md`.
+- Next: chủ dự án duyệt lại spec 020 (V26-106); TC-114 bước 5 vẫn cần thiết bị thật.
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 020 TC-124
+
+## Handoff 2026-12-10 — "Hồ sơ" title face (QA observation of 2026-12-10-1900)
+
+- **Done:** `city.css` — the Họ tên title of the "Hồ sơ" box inherited the shared dialog's serif display face (`--font-display`); AC-16.7 asks for 023's mission-panel look, whose title is the sans UI face, so the box title now uses `--font-ui` (owner left the choice to the agent, 2026-12-10). No behaviour change.
+- **Evidence:** lint ✓; replay `test:modules -- 020 TC-118` 1/1 Pass (`testing/runs/2026-12-10-2207-replay`). No saved script asserts fonts.
+- **Next:** owner re-approves spec 020 (`sdd approve 020 --by "…"`); TC-114 still needs a real device.

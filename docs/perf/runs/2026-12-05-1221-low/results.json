@@ -1,0 +1,144 @@
+{
+ "profile": "low",
+ "stamp": "2026-12-05-1221",
+ "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "options": {
+  "screens": [
+   "S32",
+   "S27"
+  ],
+  "suite": [
+   "load"
+  ]
+ },
+ "screens": {
+  "S32": {
+   "readyMs": 7141,
+   "fcpMs": 3804,
+   "longTaskMax": 634
+  },
+  "S27": {
+   "readyMs": 3806,
+   "fcpMs": 3128,
+   "longTaskMax": 590
+  }
+ },
+ "results": [
+  {
+   "screen": "S32",
+   "metric": "readyMs",
+   "value": 7141,
+   "bound": {
+    "max": 3500
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S32",
+   "metric": "longTaskMax",
+   "value": 634,
+   "bound": {
+    "max": 300
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S27",
+   "metric": "readyMs",
+   "value": 3806,
+   "bound": {
+    "max": 3500
+   },
+   "status": "WARN"
+  },
+  {
+   "screen": "S27",
+   "metric": "longTaskMax",
+   "value": 590,
+   "bound": {
+    "max": 300
+   },
+   "status": "WARN"
+  }
+ ],
+ "suites": {},
+ "raw": {
+  "S32": {
+   "screen": "S32",
+   "url": "/giai-tri/chua",
+   "log": [],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 7081
+   },
+   "readyMs": 7141,
+   "load": {
+    "marks": {
+     "screen": 3756,
+     "glcanvas": 6687,
+     "temple": 7081
+    },
+    "fcp": 3804,
+    "kb": {
+     "js": 422.8,
+     "css": 27.4,
+     "font": 141.9,
+     "img": 0,
+     "api": 5.7,
+     "other": 3
+    },
+    "requests": 62,
+    "longTasksLoad": 14,
+    "longTaskMaxLoad": 634
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 8.9,
+    "nodes": 137,
+    "listeners": 204,
+    "docs": 1
+   }
+  },
+  "S27": {
+   "screen": "S27",
+   "url": "/giai-tri/chay-cung-chibi",
+   "log": [],
+   "errors": [
+    "warning: No `HydrateFallback` element provided to render during initial hydration",
+    "warning: Service Worker registration blocked by Playwright"
+   ],
+   "readyMark": {
+    "t": 3762
+   },
+   "readyMs": 3806,
+   "load": {
+    "marks": {
+     "screen": 3761,
+     "lobby": 3762
+    },
+    "fcp": 3128,
+    "kb": {
+     "js": 245.3,
+     "css": 26.9,
+     "font": 174.7,
+     "img": 0,
+     "api": 4,
+     "other": 3
+    },
+    "requests": 54,
+    "longTasksLoad": 7,
+    "longTaskMaxLoad": 590
+   },
+   "gpu": "ANGLE (Intel, Intel(R) UHD Graphics 630 (0x00003E92) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "heapAfterLoad": {
+    "usedMB": 7,
+    "nodes": 184,
+    "listeners": 190,
+    "docs": 2
+   }
+  }
+ }
+}

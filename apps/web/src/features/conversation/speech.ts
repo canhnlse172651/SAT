@@ -60,16 +60,22 @@ export function speak(
     on.error?.();
     return;
   }
-  s.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = rate;
-  u.onend = () => on.end?.();
-  u.onerror = (e) => {
-    // a reading cancelled on purpose is not a failure (AC-8.5)
-    if (e.error === 'canceled' || e.error === 'interrupted') return;
+  // a browser that refuses the utterance or its voice (no real voice object, engine gone) is a reading that failed —
+  // the caller goes on as after a speech error (AC-8.5), never a stuck stage
+  try {
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = voice.lang;
+    u.rate = rate;
+    u.onend = () => on.end?.();
+    u.onerror = (e) => {
+      // a reading cancelled on purpose is not a failure (AC-8.5)
+      if (e.error === 'canceled' || e.error === 'interrupted') return;
+      on.error?.();
+    };
+    s.speak(u);
+  } catch {
     on.error?.();
-  };
-  s.speak(u);
+  }
 }
