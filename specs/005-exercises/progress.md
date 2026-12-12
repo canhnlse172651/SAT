@@ -306,3 +306,25 @@
 - Next: `/test-module 005` trong phiên mới — TC-001, TC-002, TC-003, TC-154 … TC-157 và hồi quy toàn bộ (script thêm bộ rồi sửa
   tại chỗ giờ gặp hộp thoại: sửa locator hoặc bấm "Đóng"). 006 nên chạy lại hồi quy T22 vì `SetBody` đổi cách vẽ.
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 005`.
+
+## Handoff 2026-12-12 02:05 — /test-module 005 (QA, 7 ca Chưa chạy)
+- Status: 005-exercises — trạng thái không đổi (QA không đặt trạng thái; Verdict FAIL)   Branch: feat/024-temple-prayers-and-offerings (commit 74ee2757, không commit)
+- Done this session: QA run 2026-12-12-0146 bằng Playwright MCP — TC-001, TC-002, TC-003 (script viết lại theo hộp thoại soạn mục V25), TC-154,
+  TC-155, TC-156 Pass (replay từng script xanh); TC-157 Bị chặn. Báo cáo `testing/runs/2026-12-12-0146/report.md`, results.json, ảnh;
+  test-cases.md (trạng thái, Script, Tóm tắt, last_run, Ghi chú lần chạy), verification.md (Verdict FAIL).
+- In progress: —
+- Next: `/module 005` — sửa test case TC-157 (tiền điều kiện "1 bộ 250 câu" trái AC-2.5 / AC-12.3: máy chủ trả 422 "Mỗi bộ bài tập có tối đa
+  100 câu hỏi"; ví dụ 1 bộ 100 câu + 9 bộ 22 – 24 câu, bước 3 trên bộ < 100 câu) và TC-013, TC-131 (đỏ ở hồi quy 2026-12-11); rồi `/test-module 005`
+  (TC-157, TC-013, TC-131) và hồi quy toàn module.
+- Blockers / questions: TC-157 là lỗi test case, không phải lỗi ứng dụng — đo tham khảo 10 bộ / 300 câu (1 bộ 100 câu): mở tab 933 ms, gõ p95 49 ms,
+  thêm câu 46 – 59 ms. Hộp thoại soạn mục (002 REQ-20) không có tên truy cập — ghi trong báo cáo cho 002.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 005 TC-157`
+
+## Handoff 2026-12-12 13:55 — /module 005 (test case fix, release regression)
+- Status: 005-exercises implementing   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: TC-157 (NFR-12) corrected — its precondition needed a 250-question set, beyond the 100 questions per set of AC-2.5 /
+  AC-12.3; now 10 sets / 300 questions with the largest set at 100, and step 3 adds a question to a set under 100. Back to "Chưa chạy".
+- In progress: —
+- Next: `/test-module 005` — chạy TC-157.
+- Blockers / questions: —
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 005 TC-157
