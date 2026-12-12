@@ -250,3 +250,22 @@
   add tasks / test cases for AC-7.22 … AC-7.29; then `/test-module 008` for the red cases.
 - Blockers / questions: —
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 008 TC-069
+
+## Handoff 2026-12-12 13:50 — /module 008 (fix mode, release regression)
+- Status: 008-scoring-leaderboard implementing · 12/12 done   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: lean re-plan of V26-24 / V26-26 (plan note, T012 done — built code first, TC-081 … TC-087 for AC-7.22 … AC-7.29;
+  TC-043, TC-073, TC-075 rewritten to the current spec, back to "Chưa chạy"); approved → planned → tasked → implementing.
+  Fixes: TC-069 (c5d6c5f6) — a class change drops the chosen Bài, so the picker chooses again by AC-11.14; TC-078 (85f19a4b) — the
+  frame watchdog skips only one long gap (a resumed window) and nothing while hidden, so a device under 2 fps stops too.
+  Replay `run test:modules -- 008 TC-069 TC-078` → 2/2 Pass (runs/2026-12-12-1321-replay); lint ✔, typecheck ✔.
+- In progress: TC-063 (NFR-2) not fixed after 3 attempts — stopped by the plan's rule. Measured on the hermetic server (100 HV, 300 sets,
+  50 exams, 360 px, 10 Mbps): API p95 ≈ 130 ms; the first (cold) S09 load 1,2 s, the next ones 2,5 – 4,2 s. Navigation starts at once
+  and the network is done by ≈ 1 s; "Vị trí của tôi" shows at ≈ 0,9 – 1,2 s, then the main thread is held ≈ 2,3 s more. A CPU profile:
+  JS ≈ 100 ms, ≈ 5,7 s "(program)" (native, WebGL calls such as getProgramInfoLog). Tried and reverted (no gain): baking the crowd
+  over frames (8 ms budget), starting the stage on `requestIdleCallback`; with the animation off (reduced motion) it stays ≈ 3,2 s —
+  so the cost is creating the WebGL context / compiling shaders on the headless software GPU (SwiftShader) right after the previous
+  S09's context, not drawing frames. Not shown to be a real-device problem: needs TC-080 (reference Android phone) or a decision on
+  how NFR-2 is measured.
+- Next: `/test-module 008` — TC-043, TC-069, TC-073, TC-075, TC-078, TC-081 … TC-087; TC-063 per the owner's decision above.
+- Blockers / questions: TC-063 — measure NFR-2 on the reference device (TC-080) or keep the headless number as the gate?
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 008 TC-069 TC-078
