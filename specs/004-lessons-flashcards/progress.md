@@ -249,3 +249,15 @@
 - Next: `/test-module 004` trong phiên mới — TC-003, TC-004, TC-005, TC-131, TC-132 và hồi quy (script nào bấm "Thêm bước học" /
   "Thêm sau" rồi sửa trong khung phải sửa trong hộp thoại hoặc bấm "Đóng" trước — chỉ đổi locator).
 - Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004`.
+
+## Handoff 2026-12-12 01:50 — /test-module 004 (QA, TC-003 TC-004 TC-005 TC-131 TC-132)
+- Status: 004-lessons-flashcards implementing (không đổi) · Branch: feat/024-temple-prayers-and-offerings · HEAD 74ee2757
+- Done this session: QA run [2026-12-12-0136](testing/runs/2026-12-12-0136/report.md) — 5/5 Pass qua Playwright MCP (GV 1280 × 800) và phát lại từng
+  script ([0141-replay](testing/runs/2026-12-12-0141-replay/report.md), [0142-replay](testing/runs/2026-12-12-0142-replay/report.md)). Script TC-003, TC-004,
+  TC-005 viết lại theo hộp thoại soạn mục; TC-131, TC-132 mới. Trace: Gaps None. Verdict (verification.md): FAIL chỉ vì chưa hồi quy toàn bộ sau V25.
+- In progress: —
+- Next: `/test-module 004` hồi quy toàn bộ (`node .sdd/scripts/sdd.mjs run test:modules -- 004`) — các script cũ bấm "Thêm bước học" / "Thêm sau"
+  rồi sửa trong khung có thể phải đổi locator sang hộp thoại. Không có lỗi ứng dụng cần `/module 004` sửa.
+- Blockers / questions: TC-131 bước 4 "bước 1 vẫn sửa tại chỗ được" — hộp thoại là modal nên chỉ sửa được bước 1 sau khi đóng; QA ghi Pass theo nghĩa
+  "bước 1 giữ trình soạn tại chỗ trong khung" — chủ test case xác nhận.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 004 TC-131`
