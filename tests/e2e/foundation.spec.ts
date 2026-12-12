@@ -3,17 +3,10 @@
 import { expect, test } from '@playwright/test';
 import { loginAs } from './fixtures';
 
-const GV_NAV = [
-  'Dashboard',
-  'Lớp học',
-  'Giáo trình',
-  'Bài thi',
-  'Học viên',
-  'Kho tự học',
-  'Tài khoản',
-];
-// 019 AC-1.1: "Giải trí" right after "Tự học"
-const HV_TABS = ['Lớp của tôi', 'Bài thi', 'Tự học', 'Giải trí', 'Xếp hạng', 'Tài khoản'];
+// D-REL-1 (release 2026-12): no "Dashboard" (009 not released); "Kho tự học" opens T28
+const GV_NAV = ['Lớp học', 'Giáo trình', 'Bài thi', 'Học viên', 'Kho tự học', 'Tài khoản'];
+// 019 AC-1.1: "Giải trí" right after "Tự học" — D-REL-1: no "Tự học" tab while 012 – 016 are not released
+const HV_TABS = ['Lớp của tôi', 'Bài thi', 'Giải trí', 'Xếp hạng', 'Tài khoản'];
 
 test.describe('anonymous', () => {
   test('GV area redirects to A01 with returnTo', async ({ page }) => {
@@ -45,24 +38,30 @@ test.describe('anonymous', () => {
 test.describe('GV at 1280x800', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('T01 in the GV shell, sidebar order, navigates to T23', async ({ page }) => {
+  test('/gv opens T02 in the GV shell (D-REL-1), sidebar order, navigates to T28', async ({
+    page,
+  }) => {
     const me = await loginAs(page, 'GV');
     expect(me.user.role).toBe('GV');
     await page.goto('/gv');
-    await expect(page.locator('[data-screen="T01"]')).toBeVisible();
+    await expect(page).toHaveURL(/\/gv\/lop-hoc$/);
+    await expect(page.locator('[data-screen="T02"]')).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Điều hướng chính' });
     await expect(nav.getByRole('link')).toHaveText(GV_NAV);
     await nav.getByRole('link', { name: 'Kho tự học' }).click();
-    await expect(page).toHaveURL(/\/gv\/kho-tu-hoc$/);
-    await expect(page.locator('[data-screen="T23"]')).toBeVisible();
+    await expect(page).toHaveURL(/\/gv\/kho-tu-hoc\/gia-cua-hang$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Giá Cửa hàng' })).toBeVisible(); // T28
     await expect(nav).toBeVisible();
   });
 
-  test('[001:AC-16.4] GV on an S01-S12 path lands on T01', async ({ page }) => {
+  // 001 AC-16.4 names T01 as the GV home; D-REL-1 sends T01 to T02 until 009 ships
+  test('[001:AC-16.4] GV on an S01-S12 path lands on the GV home (T02 under D-REL-1)', async ({
+    page,
+  }) => {
     await loginAs(page, 'GV');
     await page.goto('/hv/xep-hang');
-    await expect(page).toHaveURL(/\/gv$/);
-    await expect(page.locator('[data-screen="T01"]')).toBeVisible();
+    await expect(page).toHaveURL(/\/gv\/lop-hoc$/);
+    await expect(page.locator('[data-screen="T02"]')).toBeVisible();
   });
 
   test('[001:AC-20.4] GV on an S13-S20 path gets A05', async ({ page }) => {
