@@ -26,14 +26,19 @@ if (!testDir || !existsSync(testDir)) {
 // Vietnam time stamp for the run folder, e.g. 2026-10-23-1530
 const vn = new Date(Date.now() + 7 * 3600_000).toISOString();
 const stamp = `${vn.slice(0, 10)}-${vn.slice(11, 13)}${vn.slice(14, 16)}`;
-const runDir = join(ROOT, 'specs', folder, 'testing', 'runs', `${stamp}-replay`);
+// Two replays started in the same minute must not share (and overwrite) one folder.
+const runsRoot = join(ROOT, 'specs', folder, 'testing', 'runs');
+let runDir = join(runsRoot, `${stamp}-replay`);
+for (let n = 2; existsSync(runDir); n++) runDir = join(runsRoot, `${stamp}-replay-${n}`);
 mkdirSync(runDir, { recursive: true });
 
 const filters = tcs.map((tc) => `${tc}\\b`);
+// Playwright's CLI through this Node, without a shell: on Windows the shell (cmd) read the "|" of a
+// multi-TC filter as a pipe, so "-- 001 TC-001 TC-004" broke.
 const res = spawnSync(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
+  process.execPath,
   [
-    'playwright',
+    join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js'),
     'test',
     '-c',
     'playwright.modules.config.ts',
@@ -42,7 +47,6 @@ const res = spawnSync(
   {
     cwd: ROOT,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
     env: { ...process.env, SAT_MODULE_TEST_DIR: testDir, SAT_MODULE_RUN_DIR: runDir },
   },
 );

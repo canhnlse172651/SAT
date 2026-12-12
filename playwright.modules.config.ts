@@ -13,6 +13,9 @@ export default defineConfig({
   testDir,
   outputDir: `${outDir}/artifacts`,
   fullyParallel: false,
+  // One worker: every saved script shares one server, the dev clock (/api/dev/clock) and the seed accounts, so
+  // parallel workers expired or revoked each other's sessions (42 false failures on 2026-12-11, REG-04).
+  workers: 1,
   retries: 0,
   reporter: [['list'], ['json', { outputFile: `${outDir}/results.json` }]],
   use: {
