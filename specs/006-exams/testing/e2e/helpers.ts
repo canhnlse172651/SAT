@@ -2,7 +2,7 @@
 // Shared steps of the 006 QA scripts: data set-up through the API (as test-cases.md "Dữ liệu và tài khoản dùng chung" says),
 // the "E3" exam content, the HV's attempt through the S08 API, the server clock and evidence screenshots. Not a test file.
 // The question builders and raw API helpers are 005's (same content shape).
-import { type Browser, type Page, expect } from '@playwright/test';
+import { type Browser, type Locator, type Page, expect } from '@playwright/test';
 import { api, call, match, mcq, pid, uid, workspaceWithStudents, write } from '../../../005-exercises/testing/e2e/helpers';
 
 export {
@@ -347,3 +347,53 @@ export async function workspaceWithStudentsQuick(browser: Browser, n: number) {
 
 /** A part id of 005's builders, re-used for unique names. */
 export const tag = () => pid('t');
+
+/* ---------- S08 exam mode, V26-4 / V26-7 (added 2026-12-12) ---------- */
+
+/** Below 1024 px: the "Câu <n>/<tổng>" button at the foot of S08 (AC-9.8). */
+export const posButton = (hv: Page) => hv.getByRole('button', { name: /^Câu \d+\/\d+$/ });
+/** Below 1024 px: open the "Bảng số câu" popup from "Câu <n>/<tổng>" (AC-9.9) and return its board. */
+export async function openBoard(hv: Page) {
+  await posButton(hv).click();
+  const dialog = hv.getByRole('dialog', { name: 'Bảng số câu' });
+  await expect(dialog).toBeVisible();
+  return dialog.getByRole('navigation', { name: 'Bảng số câu' });
+}
+/** Below 1024 px: go to question `n` through the popup board. */
+export async function goToNarrow(hv: Page, n: number) {
+  const board = await openBoard(hv);
+  await board.getByRole('button', { name: new RegExp(`^Câu ${n} · `) }).click();
+  await expect(hv.getByRole('dialog', { name: 'Bảng số câu' })).toHaveCount(0);
+}
+/** From 1024 px: the left panel (AC-9.14) and its always-visible board. */
+export const panel = (hv: Page) => hv.getByRole('complementary', { name: 'Thông tin bài thi' });
+export const panelBoard = (hv: Page) => panel(hv).getByRole('navigation', { name: 'Bảng số câu' });
+/** Board labels with the one being viewed marked " [đang xem]" (aria-current). */
+export const boardStates = (board: Locator) =>
+  board
+    .getByRole('button')
+    .evaluateAll((bs) => bs.map((b) => `${b.getAttribute('aria-label')}${b.getAttribute('aria-current') ? ' [đang xem]' : ''}`));
+/** Go to question `n` by the board of whichever layout is on screen. */
+export async function goToAny(hv: Page, n: number) {
+  if (await panel(hv).count()) await panelBoard(hv).getByRole('button', { name: new RegExp(`^Câu ${n} · `) }).click();
+  else await goToNarrow(hv, n);
+}
+/** S08, E3 on screen, any width: q1 (choice), q2 ('full' | 'half' pairs), q3 (typed Hanzi). */
+export async function answerE3Any(hv: Page, want: { q1?: string; q2?: 'full' | 'half'; q3?: string } = {}) {
+  if (want.q1) {
+    await goToAny(hv, 1);
+    await hv.getByRole('radio', { name: new RegExp(want.q1) }).click();
+  }
+  if (want.q2) {
+    await goToAny(hv, 2);
+    const pairs = want.q2 === 'full' ? [['你好', 'xin chào'], ['谢谢', 'cảm ơn']] : [['你好', 'xin chào']];
+    for (const [a, b] of pairs) {
+      await hv.getByRole('group', { name: 'Cột A' }).getByRole('button', { name: a! }).click();
+      await hv.getByRole('group', { name: 'Cột B' }).getByRole('button', { name: b! }).click();
+    }
+  }
+  if (want.q3) {
+    await goToAny(hv, 3);
+    await hv.getByRole('textbox').fill(want.q3);
+  }
+}
