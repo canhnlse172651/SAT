@@ -1,5 +1,32 @@
 # Progress — 001 Accounts and Authentication
 
+## Handoff 2026-12-12 04:15 — /test-module 001 (QA, TC-041 – TC-080)
+- Status: 001-accounts-auth implementing (không đổi)   Branch: feat/024-temple-prayers-and-offerings @ 74ee2757 (kết quả QA chưa commit)
+- Done this session: chạy TC-041 – TC-080 qua Playwright MCP, lưu 40 script `testing/e2e/TC-041…080.spec.ts` (thêm helper `signedInPage`,
+  `bodyRows`, `rowActions`, `filter`, `setStudentEmail` vào `testing/e2e/helpers.ts`; TC-055 dùng helper QA của 005), kết quả
+  `testing/runs/2026-12-12-0344/` (report.md, results.json, screenshots, replay.log): **35/40 Pass**, 5 Fail. Gộp 80 ca: **66/80 Pass**, 14 Fail,
+  4 Thủ công; `sdd trace 001` 0 gap. test-cases.md: khôi phục cột "Màn hình" của TC-001 – TC-040 (lượt trước đã ghi đè bằng cột Script).
+- Fail (nửa sau): D-REL-1: TC-063 (`/gv/hoc-vien/<id>` → T11 thay A05), TC-065 (GV mở /hv… → T02 thay T01), TC-074 (không có tab "Tự học"),
+  TC-075 ("Kho tự học" → T28 thay T23); lỗi test case: TC-044 (ngày giờ "HH:mm dd/MM/yyyy" vs TC "dd/MM/yyyy HH:mm").
+- Next: `/module 001` — sửa TC-005 (A02 maxlength mật khẩu), cân nhắc O4 (thao tác hàng loạt gửi `ids: []` im lặng); cập nhật spec 001 / test
+  case theo D-REL-1 (TC-001, 009, 013, 020, 021, 024, 063, 065, 074, 075); sửa test case TC-036, TC-040, TC-044; rồi `/test-module 001` lại.
+- Checks: `sdd run build` ✔; phát lại từng ca `sdd run test:modules -- 001 TC-###` 35 xanh / 5 đỏ (khớp); `tsc -p specs/tsconfig.json`, ESLint,
+  Prettier sạch trên `testing/e2e`; `sdd trace 001` Gaps: None.
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 001 TC-###` (một ca mỗi lệnh; các script không chạy song song — dùng chung đồng
+  hồ dev và bộ đếm giới hạn)
+
+## Handoff 2026-12-12 03:40 — /test-module 001 (QA, TC-001 – TC-040)
+- Status: 001-accounts-auth implementing (không đổi)   Branch: feat/024-temple-prayers-and-offerings @ 74ee2757 (kết quả QA chưa commit)
+- Done this session: chạy TC-001 – TC-040 qua Playwright MCP, lưu 40 script `testing/e2e/TC-001…040.spec.ts` + `testing/e2e/helpers.ts`,
+  kết quả `testing/runs/2026-12-12-0305/` (report.md, results.json, screenshots, replay.log): **31/40 Pass**, 9 Fail.
+- Fail: TC-005 lỗi app (A02 mật khẩu `maxlength=64` cắt thầm 65 ký tự, thiếu thông báo AC-2.3); D-REL-1: TC-001, TC-009, TC-013, TC-020,
+  TC-021, TC-024 (T02 thay T01, không có "Tự học" / S13); lỗi test case: TC-036 (maxlength 100 / 500), TC-040 (10 dòng vs kỳ vọng 9 / 5).
+- Next: QA chạy TC-041 – TC-080; `/module 001` — sửa TC-005 (maxlength mật khẩu); spec 001 cập nhật theo D-REL-1 (TC-001/009/013/020/021/024);
+  sửa test case TC-036, TC-040.
+- Checks: `sdd run build` ✔; phát lại từng ca `sdd run test:modules -- 001 TC-###` 31 xanh / 9 đỏ; `tsc -p specs/tsconfig.json`, ESLint,
+  Prettier sạch trên `testing/e2e`; `sdd trace 001` còn 41 gap (AC-10.x – 20.x, ca TC-041+).
+- Verify with: `node .sdd/scripts/sdd.mjs run test:modules -- 001 TC-###` (một ca mỗi lệnh hoặc `--workers=1`)
+
 ## Handoff 2026-10-30 16:30 — sửa lỗi IT Round 1 (implementer, fix mode)
 - Status: xem `sdd status`   Branch: fix/it-round1 (từ develop @ d1979fa)
 - Done this session: BUG-04 (567f7e5) `activatedAt` ghi khi HV vào "Đang gửi email" lần đầu (`StudentMailService.issue`), để 008 §7 tính 0 cho hạn qua trong lúc thư đang gửi; BUG-07 (fac49cd) "Khóa tài khoản" trong thông báo "không thể xóa" mở hộp thoại khóa (AC-12.5) thay vì khóa ngay.
@@ -50,3 +77,17 @@
 - Next: `/test-module 001` trong phiên mới (agent QA, Playwright MCP). Labels changed — see test-cases.md "Nhãn trên giao diện".
 - Blockers / questions: none new (Node 24 install still recommended).
 - Verify with: `node .sdd/scripts/sdd.mjs run test` and `node .sdd/scripts/sdd.mjs run test:e2e`
+
+## Handoff 2026-12-12 13:55 — /module 001 (fix mode, release regression)
+- Status: 001-accounts-auth implementing · 21/21 done   Branch: feat/024-temple-prayers-and-offerings
+- Done this session: TC-005 (0b0ebecc) — password fields no longer cut at 64 characters, so a 65-character password shows the AC-2.3
+  message; TC-036 (8798615a) — T12 Họ tên / Ghi chú caps above their rules (256 / 2000), so too long values show the AC-8.5 messages
+  (the QA run had filed TC-036 as a test-case error; the app cut silently, like TC-005). Replays TC-005, TC-036 → Pass
+  (runs/2026-12-12-1311-replay, 2026-12-12-1343-replay). test-cases.md corrected to the spec: TC-040 (the precondition lists 10 data rows,
+  so the report is 10 / 4 valid / 6 errors), TC-044 (last sign-in shown "HH:mm dd/MM/yyyy" as `formatVnDateTime` and prototype T11);
+  TC-036, TC-040, TC-044 back to "Chưa chạy".
+- In progress: —
+- Next: `/test-module 001` — chạy lại TC-005, TC-036, TC-040, TC-044. The 10 D-REL-1 cases (TC-001, 009, 013, 020, 021, 024, 063, 065,
+  074, 075) wait for the 001 spec wording of D-REL-1 (AC-3.5, AC-16.4 …; decisions.md) — a spec change the owner re-approves.
+- Blockers / questions: spec 001 D-REL-1 wording (owner).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 001 TC-005 TC-036
