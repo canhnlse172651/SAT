@@ -2,10 +2,10 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: approved
+status: implementing
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
-updated: 2026-11-02
+updated: 2026-12-12
 approved_by: canh
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
