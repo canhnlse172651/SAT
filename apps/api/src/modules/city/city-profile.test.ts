@@ -69,6 +69,7 @@ async function classWith(
     workspaceId: oid(ws),
     name,
     nameKey: name.toLowerCase(),
+    createKey: `test-${name}`, // unique per workspace (index workspaceId_1_createKey_1), REG-02
     searchKey: name.toLowerCase(),
     startDate,
     endDate,
