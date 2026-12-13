@@ -311,31 +311,17 @@ function narrowPlan(cast: StageCast, w: number) {
   return { plan, scale, height };
 }
 
-/**
- * The height (px) a stage `w` px wide must have: on a narrow stage it follows the content so the figures keep the full
- * width rather than shrinking; null on a wide stage, whose height is fixed by CSS.
- */
-export function stageHeight(cast: StageCast, w: number): number | null {
-  return w > 0 && w < NARROW_PX ? narrowPlan(cast, w).height : null;
-}
+type Arranged = ReturnType<typeof arrange>;
 
 /**
- * The arrangement that shows everything largest in a `w` × `h` px stage. Narrow: the full-width plan of `stageHeight`.
- * Wide: the crowd band is widened step by step (a bounded number of tries), zooming out to fit but never below MIN_SCALE.
+ * Wide stage, `h` px tall: the crowd band is widened step by step (a bounded number of tries), zooming out to fit but never
+ * below MIN_SCALE. Bands are compared by the zoom at which they really fit (`size`, which may fall below MIN_SCALE): when
+ * every band is held at MIN_SCALE they would tie, and the first, narrowest band — a tall column of figures behind the
+ * podium that overflows the stage — must not win (fix 2026-12-13).
  */
-export function planStage(cast: StageCast, w: number, h: number): StagePlan {
-  const pack = (plan: ReturnType<typeof arrange>, scale: number): StagePlan => ({
-    scale,
-    spots: plan.spots,
-    lifts: plan.lifts,
-    mid: (plan.top + plan.bottom) / 2,
-  });
-  if (w < NARROW_PX) {
-    const { plan, scale } = narrowPlan(cast, w);
-    return pack(plan, scale);
-  }
+function wideSearch(cast: StageCast, w: number, h: number) {
   const step = CROWD_BOX_W * CROWD_SCALE + CROWD_GAP_U;
-  let best: { plan: ReturnType<typeof arrange>; scale: number } | null = null;
+  let best: { plan: Arranged; scale: number; size: number } | null = null;
   let worse = 0;
   for (let half = MIN_HALF, i = 0; i < 24 && worse < 4; half += step, i += 1) {
     let scale = Math.max(MIN_SCALE, h / MIN_FRAME_H);
@@ -352,14 +338,70 @@ export function planStage(cast: StageCast, w: number, h: number): StagePlan {
       scale = Math.max(MIN_SCALE, next * 0.97);
       plan = arrange(cast, half, scale, w);
     }
-    if (!best || scale > best.scale + 0.01) {
-      best = { plan, scale };
+    const fit = Math.min(
+      (w - 2 * EDGE_PX) / (2 * plan.side),
+      (h - 2 * EDGE_PX) / (plan.top - plan.bottom),
+    );
+    const size = Math.min(scale, fit);
+    if (!best || size > best.size + 0.01) {
+      best = { plan, scale, size };
       worse = 0;
     } else worse += 1;
   }
-  return best
-    ? pack(best.plan, best.scale)
-    : pack(arrange(cast, MIN_HALF, MIN_SCALE, w), MIN_SCALE);
+  return best ?? { plan: arrange(cast, MIN_HALF, MIN_SCALE, w), scale: MIN_SCALE, size: 0 };
+}
+
+/**
+ * A class too big for the wide stage's CSS height even at MIN_SCALE: the crowd takes the whole width at MIN_SCALE and the
+ * stage grows to its content, like a phone stage (MIN_SCALE: "a big class makes the stage taller instead of tiny").
+ */
+function tallWidePlan(cast: StageCast, w: number) {
+  const plan = arrange(cast, (w - 2 * EDGE_PX) / (2 * MIN_SCALE), MIN_SCALE, w);
+  const height = Math.round(
+    Math.min(MIN_SCALE * (plan.top - plan.bottom) + 2 * EDGE_PX, NARROW_MAX_PX),
+  );
+  return { plan, height };
+}
+
+/**
+ * The height (px) a stage `w` px wide must have: on a narrow stage it follows the content so the figures keep the full
+ * width rather than shrinking; on a wide stage null (its CSS height `cssH`) unless the class does not fit in `cssH` even
+ * at MIN_SCALE — then the stage grows to its content.
+ */
+export function stageHeight(cast: StageCast, w: number, cssH = 0): number | null {
+  if (w <= 0) return null;
+  if (w < NARROW_PX) return narrowPlan(cast, w).height;
+  if (cssH <= 0 || wideSearch(cast, w, cssH).size >= MIN_SCALE - 0.01) return null;
+  return Math.max(cssH, tallWidePlan(cast, w).height);
+}
+
+/**
+ * The arrangement that shows everything largest in a `w` × `h` px stage. Narrow: the full-width plan of `stageHeight`.
+ * Wide: the band that fits largest (`wideSearch`) in the CSS height `cssH`, or — when none fits there at MIN_SCALE — the
+ * whole width at MIN_SCALE in the grown stage of `stageHeight`.
+ */
+export function planStage(cast: StageCast, w: number, h: number, cssH = h): StagePlan {
+  const pack = (plan: ReturnType<typeof arrange>, scale: number): StagePlan => ({
+    scale,
+    spots: plan.spots,
+    lifts: plan.lifts,
+    mid: (plan.top + plan.bottom) / 2,
+  });
+  if (w < NARROW_PX) {
+    const { plan, scale } = narrowPlan(cast, w);
+    return pack(plan, scale);
+  }
+  // the CSS height `cssH` is too small for this class even at MIN_SCALE (so the stage grows): the whole width at MIN_SCALE
+  const atCss = wideSearch(cast, w, cssH);
+  if (atCss.size < MIN_SCALE - 0.01) return pack(tallWidePlan(cast, w).plan, MIN_SCALE);
+  const best = h === cssH ? atCss : wideSearch(cast, w, h);
+  return pack(best.plan, best.scale);
+}
+
+/** The wide stage's CSS height (`--rk-stage-h`, px) as seen from the stage element; 0 when unknown. */
+export function cssStageHeight(el: Element): number {
+  const px = parseFloat(getComputedStyle(el).getPropertyValue('--rk-stage-h'));
+  return Number.isFinite(px) && px > 0 ? px : 0;
 }
 
 const HEIGHT_KEY = 'sat.podium.height';

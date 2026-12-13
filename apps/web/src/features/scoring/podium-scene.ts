@@ -54,6 +54,7 @@ import {
   bubbleWidth,
   hash,
   headY,
+  cssStageHeight,
   planStage,
   stageHeight,
 } from './podium-layout';
@@ -360,8 +361,9 @@ export function mountPodium(
 
   const point = new Vector3();
   const layout = (w: number, h: number) => {
-    // A phone stage follows its content (Podium already sized it the same way before this code loaded).
-    const want = stageHeight(cast, w);
+    // A phone stage, or a class too big for the wide stage, follows its content (Podium sized it the same way already).
+    const cssH = cssStageHeight(host);
+    const want = stageHeight(cast, w, cssH);
     if (want !== null && Math.abs(want - h) > 4) {
       host.style.height = `${want}px`;
       return; // the resize observer lays out again at the new height
@@ -372,7 +374,7 @@ export function mountPodium(
       return;
     }
     renderer.setSize(w, h, false);
-    const plan = planStage(cast, w, h);
+    const plan = planStage(cast, w, h, want === null ? h : cssH);
     const { scale, mid } = plan;
     // look down at PITCH towards the middle of everything
     camera.left = -w / (2 * scale);

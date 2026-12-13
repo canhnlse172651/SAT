@@ -282,3 +282,16 @@
   assert a 10-row list or the crowd at 390 px fail until QA re-records them).
 - Blockers / questions: re-approval of 008 (V26-116).
 - Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/scoring.test.ts
+
+## Handoff 2026-12-13 — fix: tall crowd column on the wide S09 stage
+- Status: 008-scoring-leaderboard clarified · re-approval pending (V26-116)   Branch: develop
+- Done this session: `podium-layout.ts` — the wide stage tried crowd bands from narrow to wide and kept the largest zoom; with
+  ~20+ classmates every band was held at MIN_SCALE, so they tied and the first (narrowest) band won: a tall column behind the
+  podium that overflowed the 600 px stage. Bands are now compared by the zoom at which they really fit (`wideSearch`); a class
+  that fits nowhere in the CSS height (`--rk-stage-h`) at MIN_SCALE takes the whole width and the stage grows to its content
+  (`stageHeight(cast, w, cssH)`, `tallWidePlan`). Numbers (600 px stage): 22 HV zoom 26 → 37 at 936 px; 40 HV fits at 1180 px;
+  60 / 97 HV grow the stage to 756 / 1004 px at 1180 px. Hermetic shots (25 HV) at 1024 / 1280 / 1600 px: crowd spread around
+  the podium, nothing clipped. lint ✔, typecheck ✔, build ✔. No AC changed (AC-7.26 is what this restores).
+- Next: as the previous handoff (`sdd approve 008`, then `/test-module 008`; TC-086 covers the bubbles at 1024 – 1920 px).
+- Blockers / questions: —
+- Verify with: open S09 for a class of 25 at 1280 px
