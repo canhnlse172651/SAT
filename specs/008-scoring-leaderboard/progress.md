@@ -269,3 +269,16 @@
 - Next: `/test-module 008` — TC-043, TC-069, TC-073, TC-075, TC-078, TC-081 … TC-087; TC-063 per the owner's decision above.
 - Blockers / questions: TC-063 — measure NFR-2 on the reference device (TC-080) or keep the headless number as the gate?
 - Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 008 TC-069 TC-078
+
+## Handoff 2026-12-13 — owner change V26-116 (code first)
+- Status: 008-scoring-leaderboard clarified (was implementing) · re-approval pending   Branch: develop
+- Done this session: S09 list = every HV of N except the podium three, REQ-6 order, unranked last ("—", "0,0"), 10 rows per page
+  with a centred pager (page 1 on open / class change, "Làm mới" keeps the page); below 1024 px the stage draws only the three
+  podium figures (no crowd, no bubbles). API `learnRanking` adds `rows`; shared `rankingListRowSchema`, `RANKING_PAGE_SIZE`.
+  Spec AC-7.1, 7.2, 7.9, 7.10, 7.12, 7.13, 7.22, 7.26, 9.1, NFR-2, 7, 9 rewritten, AC-7.30 / 7.31 added, spec.html mirrored;
+  test-cases TC-034, 043, 074, 075, 077, 081, 082, 086 updated, TC-088 / TC-089 added. Shared tests 19/19 ✔, lint ✔, typecheck ✔,
+  build ✔; hermetic visual check (25 HV: desktop 25 figures, phone 3; pages 10 / 10 / 2).
+- Next: owner `sdd approve 008`; then `/test-module 008` — TC-034, 043, 074, 075, 077, 081, 082, 086, 088, 089 (saved scripts that
+  assert a 10-row list or the crowd at 390 px fail until QA re-records them).
+- Blockers / questions: re-approval of 008 (V26-116).
+- Verify with: node .sdd/scripts/sdd.mjs run test -- packages/shared/src/scoring.test.ts

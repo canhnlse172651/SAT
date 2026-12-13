@@ -362,6 +362,21 @@
   font-weight: 700;
   font-size: var(--fs-md);
 }
+/* V26-116 (AC-7.30): the list of every other HV of N, 10 per page, with its pager centred under it. */
+.rk-list {
+  scroll-margin-top: var(--sp-4);
+}
+.pager.rk-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: var(--sp-1) 0 var(--sp-2);
+}
+/* NFR-5: ≥ 44 × 44 px touch targets on S09. */
+.rk-pager .pager__btn {
+  min-width: 44px;
+  height: 44px;
+}
 .rk-help {
   margin: 0;
   padding: var(--sp-2) 0 var(--sp-3);

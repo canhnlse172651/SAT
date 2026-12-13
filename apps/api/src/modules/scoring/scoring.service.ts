@@ -115,7 +115,7 @@ export class ScoringService {
     return { items };
   }
 
-  /** S09 of one class: top 10, my position and my own breakdown only (REQ-7, REQ-9, REQ-11, NFR-7). */
+  /** S09 of one class: top 10, every member's row (V26-116), my position and my own breakdown only (REQ-7, REQ-9, REQ-11, NFR-7). */
   async learnRanking(p: AuthPrincipal, classId: string): Promise<LearnRanking> {
     if (!Types.ObjectId.isValid(classId)) throw classNotFound();
     const [cls, member] = await Promise.all([
@@ -133,6 +133,7 @@ export class ScoringService {
         class: ref,
         total: 0,
         top: [],
+        rows: [],
         me: { rank: null, score: 0 },
         mine: emptyBreakdown(),
         figures: { podium: [], crowd: [] },
@@ -144,10 +145,8 @@ export class ScoringService {
     const ids = board.rows.map((r) => r.student.id);
     const [codes, avatars] = await Promise.all([
       this.profiles.codes(p.workspaceId, ids),
-      this.profiles.avatars(
-        p.workspaceId,
-        top.map((r) => r.student.id),
-      ),
+      // V26-116 (AC-7.1, NFR-7): the list shows every HV of N, so every row carries its avatar.
+      this.profiles.avatars(p.workspaceId, ids),
     ]);
     // V26-19 (AC-7.9 … AC-7.11, NFR-7): the first three rows on the podium; every other HV of N in class-join order, with
     // the figure, whether it is the viewer and — for the bubble over the head (V26-24, AC-7.12) — the short name (V26-26) and
@@ -175,6 +174,15 @@ export class ScoringService {
         name: r.student.displayName,
         avatarUrl: avatars.get(r.student.id) ?? null,
         rank: r.rank ?? 0,
+        score: r.result.breakdown.score,
+        me: r.student.id === p.userId,
+      })),
+      // V26-116 (AC-7.1, AC-7.30): every HV counted in N, in REQ-6 order (ranked first, then those without a rank).
+      rows: board.rows.map((r) => ({
+        id: r.student.id,
+        name: r.student.displayName,
+        avatarUrl: avatars.get(r.student.id) ?? null,
+        rank: r.rank,
         score: r.result.breakdown.score,
         me: r.student.id === p.userId,
       })),

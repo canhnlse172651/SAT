@@ -1,10 +1,11 @@
 import {
   type LearnRanking,
   RANKING_MESSAGES as M,
+  RANKING_PAGE_SIZE,
   type RankingTopRow,
   formatScore,
 } from '@sat/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import {
   Avatar,
@@ -13,10 +14,12 @@ import {
   ErrorState,
   Icon,
   IconButton,
+  Pagination,
   SegmentedControl,
   Skeleton,
 } from '../../components';
 import { useDocumentTitle } from '../../lib/use-document-title';
+import { WIDE_QUERY, useMediaQuery, usePrefersReducedMotion } from '../../lib/use-media-query';
 import { myProfilePath, studentProfilePath } from '../classes/paths';
 import { useSessionStore } from '../session/session-store';
 import { MyScore } from './MyScore';
@@ -29,33 +32,70 @@ import { lastViewedClass, useRankingStore } from './ranking-store';
 import './scoring.css';
 
 type Segment = 'rank' | 'mine';
-const profileOf = (r: RankingTopRow) => (r.me ? myProfilePath : studentProfilePath(r.id));
+const profileOf = (r: Pick<RankingTopRow, 'id' | 'me'>) =>
+  r.me ? myProfilePath : studentProfilePath(r.id);
 
-/** "Xếp hạng": podium, ranks 4–10 and the pinned own position (REQ-7). */
+/**
+ * "Xếp hạng": podium, the list of every other HV of N in pages of 10, then the own position (REQ-7, V26-116). From 1024 px
+ * the stage shows every HV of N (AC-7.9); narrower, only the three podium figures (AC-7.31).
+ */
 function Board({ board }: { board: LearnRanking }) {
   const me = useSessionStore((s) => s.user);
+  const wide = useMediaQuery(WIDE_QUERY);
+  const reduce = usePrefersReducedMotion();
+  const listTop = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(1);
   const top = board.top;
+  const onPodium = new Set(top.slice(0, 3).map((r) => r.id));
+  // AC-7.1: the first three rows stand on the podium (labels, or cards without 3D); everyone else is listed below it.
+  const listed = board.rows.filter((r) => !onPodium.has(r.id));
+  const pageCount = Math.max(1, Math.ceil(listed.length / RANKING_PAGE_SIZE));
+  // AC-7.30: "Làm mới" keeps the page, or the last one when the list got shorter.
+  const shown = Math.min(page, pageCount);
+  const rows = listed.slice((shown - 1) * RANKING_PAGE_SIZE, shown * RANKING_PAGE_SIZE);
+  const figures = wide ? board.figures : { ...board.figures, crowd: [] };
+  const goTo = (next: number) => {
+    setPage(next);
+    listTop.current?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  };
   return (
     <>
       {board.class.status === 'ended' && <p className="rk-banner">{M.ended}</p>}
-      {/* AC-7.9: the stage shows every HV of N, also before anyone has a score. */}
-      {board.total > 0 && <Podium top={top} figures={board.figures} profileOf={profileOf} />}
+      {/* AC-7.9: the stage shows every HV of N, also before anyone has a score (AC-7.31: only the podium when narrow). */}
+      {board.total > 0 && <Podium top={top} figures={figures} profileOf={profileOf} />}
       {top.length ? (
         <>
-          {top.slice(3).map((r) => (
-            <Link key={r.id} className={`rk-lrow${r.me ? ' rk-lrow--me' : ''}`} to={profileOf(r)}>
-              <RankBadge rank={r.rank} />
-              <Avatar name={r.name} src={r.avatarUrl ?? undefined} size="sm" />
-              <span className="rk-lrow__name">
-                {r.name}
-                {r.me && <span className="rk-me">Bạn</span>}
-              </span>
-              <span className="rk-lrow__pts num">{formatScore(r.score)}</span>
-              <span className="small muted">điểm</span>
-            </Link>
-          ))}
+          <div ref={listTop} className="rk-list" aria-label="Danh sách xếp hạng" role="list">
+            {rows.map((r) => (
+              <Link
+                key={r.id}
+                role="listitem"
+                className={`rk-lrow${r.me ? ' rk-lrow--me' : ''}`}
+                to={profileOf(r)}
+              >
+                <RankBadge rank={r.rank} />
+                <Avatar name={r.name} src={r.avatarUrl ?? undefined} size="sm" />
+                <span className="rk-lrow__name">
+                  {r.name}
+                  {r.me && <span className="rk-me">Bạn</span>}
+                </span>
+                {r.rank === null && <span className="sr-only">{M.noRank}</span>}
+                <span className="rk-lrow__pts num">{formatScore(r.score)}</span>
+                <span className="small muted">điểm</span>
+              </Link>
+            ))}
+          </div>
+          {pageCount > 1 && (
+            <Pagination
+              className="rk-pager"
+              page={shown}
+              pageCount={pageCount}
+              onChange={goTo}
+              keepFocus
+            />
+          )}
           <p className="rk-help">
-            Tối đa 10 hạng đầu; chỉ tên và Điểm xếp hạng (0–100) của bạn cùng lớp.
+            Mỗi trang {RANKING_PAGE_SIZE} bạn; chỉ tên và Điểm xếp hạng (0–100) của bạn cùng lớp.
           </p>
         </>
       ) : (
@@ -216,7 +256,7 @@ export function RankingPage() {
   else
     body =
       segment === 'rank' ? (
-        <Board board={board} />
+        <Board key={board.class.id} board={board} />
       ) : (
         <MyScore
           classId={board.class.id}

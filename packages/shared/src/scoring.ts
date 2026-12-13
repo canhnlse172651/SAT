@@ -172,12 +172,27 @@ export const rankingTopRowSchema = z.object({
 });
 export type RankingTopRow = z.infer<typeof rankingTopRowSchema>;
 
+/**
+ * V26-116 (AC-7.1, AC-7.30): one row of the S09 list — every HV counted in N, in REQ-6 order (ranked first, then those
+ * without a rank: `rank` null, score 0), with the same fields as a top row.
+ */
+export const rankingListRowSchema = rankingTopRowSchema.extend({
+  rank: z.number().int().nullable(),
+});
+export type RankingListRow = z.infer<typeof rankingListRowSchema>;
+
+/** V26-116 (AC-7.30): rows of the S09 list per page. */
+export const RANKING_PAGE_SIZE = 10;
+
 /** GET /api/learn/ranking/:classId — S09 (REQ-7, REQ-11, REQ-13). */
 export const learnRankingSchema = z.object({
   class: rankingClassSchema,
   /** N of "Hạng r/N": activated current members (AC-7.2). */
   total: count,
+  /** The first 10 ranked rows; the first three stand on the podium (AC-7.10). */
   top: z.array(rankingTopRowSchema),
+  /** V26-116: every HV counted in N, in REQ-6 order — the list below the podium, 10 per page (AC-7.1, AC-7.30). */
+  rows: z.array(rankingListRowSchema),
   me: z.object({ rank: z.number().int().nullable(), score: z.number() }),
   mine: scoreBreakdownSchema,
   /**

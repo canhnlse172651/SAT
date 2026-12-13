@@ -10,7 +10,9 @@ import {
   roundOne,
   classRankingRowSchema,
   learnRankingSchema,
+  rankingListRowSchema,
   rankingTopRowSchema,
+  RANKING_PAGE_SIZE,
 } from './scoring.js';
 
 describe('008 rounding (AC-1.2, AC-1.10)', () => {
@@ -121,6 +123,7 @@ describe('008 V26-19 stage data on S09 (AC-7.8 … AC-7.12, NFR-7)', () => {
     class: { id: 'c1', name: 'Lớp A', status: 'active', startDate: '2026-10-01' },
     total: 4,
     top: [{ id: 'a', name: 'An', avatarUrl: null, rank: 1, score: 90, me: false }],
+    rows: [{ id: 'a', name: 'An', avatarUrl: null, rank: 1, score: 90, me: false }],
     me: { rank: null, score: 0 },
     mine: {
       score: 0,
@@ -187,6 +190,58 @@ describe('008 V26-19 stage data on S09 (AC-7.8 … AC-7.12, NFR-7)', () => {
 
   it('gives each top row an avatar address or null (011 AC-12.1)', () => {
     expect(rankingTopRowSchema.parse(base.top[0]).avatarUrl).toBeNull();
+  });
+});
+
+describe('008 V26-116 the S09 list of every HV in N (AC-7.1, AC-7.30, NFR-7)', () => {
+  const ranked = { id: 'a', name: 'Nguyễn Văn An', avatarUrl: null, rank: 1, score: 90, me: false };
+  const unranked = {
+    id: 'b',
+    name: 'Trần Thị Bình',
+    avatarUrl: '/api/files/x',
+    rank: null,
+    score: 0,
+    me: true,
+  };
+
+  it('accepts a row without a rank (score 0) next to ranked rows', () => {
+    expect(rankingListRowSchema.parse(unranked)).toEqual(unranked);
+    expect(rankingListRowSchema.parse(ranked)).toEqual(ranked);
+  });
+
+  it('carries nothing but id, name, avatar, rank, score and the viewer mark (no email, averages or items)', () => {
+    const r = rankingListRowSchema.parse({ ...ranked, email: 'a@x.vn', avgEx: 80, sets: [] });
+    expect(Object.keys(r).sort()).toEqual(['avatarUrl', 'id', 'me', 'name', 'rank', 'score']);
+  });
+
+  it('is a required part of the S09 answer', () => {
+    const answer = {
+      class: { id: 'c1', name: 'Lớp A', status: 'active', startDate: '2026-10-01' },
+      total: 2,
+      top: [ranked],
+      me: { rank: null, score: 0 },
+      mine: {
+        score: 0,
+        avgEx: 0,
+        nEx: 0,
+        avgExam: 0,
+        nExam: 0,
+        submitted: 0,
+        withDeadline: 0,
+        sets: [],
+        exams: [],
+        hidden: null,
+        gone: null,
+      },
+      figures: { podium: [], crowd: [] },
+      loadedAt: '2026-11-01T00:00:00.000Z',
+    };
+    expect(() => learnRankingSchema.parse(answer)).toThrow();
+    expect(learnRankingSchema.parse({ ...answer, rows: [ranked, unranked] }).rows).toHaveLength(2);
+  });
+
+  it('pages the list 10 rows at a time', () => {
+    expect(RANKING_PAGE_SIZE).toBe(10);
   });
 });
 
