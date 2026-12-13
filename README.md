@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/images/readme/city-map-overview.jpg" alt="Thành phố chibi 3D của SAT" width="100%">
+<img src="docs/images/readme/city-map-overview.jpg" alt="SAT's 3D chibi city" width="100%">
 
-# 汉 SAT — Nền tảng dạy & học tiếng Trung
+# 汉 SAT — A Platform for Teaching & Learning Chinese
 
-**Lớp học trực tuyến cho giáo viên tiếng Trung độc lập (HSK 1 – 9) — kết hợp với một thành phố chibi 3D,
-nơi học viên dùng tiếng Trung trong các tình huống đời thường mỗi ngày.**
+**An online classroom for independent Chinese teachers (HSK 1 – 9) — paired with a 3D chibi city
+where students use Chinese in everyday situations, every day.**
 
 ![Node.js 24](https://img.shields.io/badge/Node.js-24_LTS-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6.0_strict-3178C6?logo=typescript&logoColor=white)
@@ -17,16 +17,16 @@ nơi học viên dùng tiếng Trung trong các tình huống đời thường m
 ![Docker](https://img.shields.io/badge/Docker-1_image-2496ED?logo=docker&logoColor=white)
 ![Spec-Driven](https://img.shields.io/badge/workflow-Spec--Driven_·_AI_agents-7C3AED)
 
-[Tổng quan](#1-project-overview) ·
-[Học tập](#phần-1--học-tập) ·
-[Giải trí](#phần-2--giải-trí-thành-phố-chibi-giao-tiếp) ·
-[Công nghệ](#3-technology-stack) ·
-[Kiến trúc](#4-system-architecture) ·
-[Cấu trúc](#5-project-structure) ·
-[Cài đặt](#6-installation--setup) ·
-[Sử dụng](#7-usage) ·
-[Triển khai](#8-deployment) ·
-[Quy trình AI](#ai-driven-development-workflow)
+[Overview](#1-project-overview) ·
+[Learning](#part-1--learning) ·
+[Entertainment](#part-2--entertainment-the-chibi-conversation-city) ·
+[Tech stack](#3-technology-stack) ·
+[Architecture](#4-system-architecture) ·
+[Structure](#5-project-structure) ·
+[Setup](#6-installation--setup) ·
+[Usage](#7-usage) ·
+[Deployment](#8-deployment) ·
+[AI workflow](#ai-driven-development-workflow)
 
 </div>
 
@@ -34,180 +34,180 @@ nơi học viên dùng tiếng Trung trong các tình huống đời thường m
 
 ## 1. Project Overview
 
-**SAT** là nền tảng web dành cho **giáo viên dạy tiếng Trung làm việc độc lập** và học viên của họ. Mỗi giáo viên sở
-hữu một *workspace* riêng, tách biệt hoàn toàn với giáo viên khác. Sản phẩm gồm hai mảng bổ trợ cho nhau:
+**SAT** is a web platform for **Chinese teachers who work independently** and for their students. Every teacher owns a
+private *workspace*, fully isolated from every other teacher. The product has two complementary parts:
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-**Học tập**
+**Learning**
 
-Toàn bộ vòng đời một lớp tiếng Trung: giáo viên **soạn giáo trình (thủ công hoặc bằng AI)**, mở lớp, giao bài tập
-có hạn nộp, ra bài thi, theo dõi ai đã làm, ai chưa làm. Học viên học bài, làm bài được **chấm tự động**, xem lại
-đáp án và theo dõi **xếp hạng của lớp**.
+The full life cycle of a Chinese class: the teacher **builds the curriculum (by hand or with AI)**, opens classes,
+assigns exercises with deadlines, sets exams and sees who has done what. Students study the lessons, do
+**auto-graded** exercises and exams, review the answers and follow their **class leaderboard**.
 
 </td>
 <td width="50%" valign="top">
 
-**Giải trí**
+**Entertainment**
 
-Một **thành phố chibi 3D** nơi mỗi học viên hóa thân vào nhân vật của chính mình, đi dạo và bước vào nhà hàng,
-khách sạn, siêu thị, nhà ga, sân bay… để **giao tiếp bằng tiếng Trung** với người trong đó. Ngôn ngữ trở thành
-một phần của sinh hoạt hằng ngày, không chỉ là bài trên lớp.
+A **3D chibi city** where every student plays as their own character, walks around and steps into a restaurant,
+a hotel, a supermarket, a train station, an airport… to **talk in Chinese** with the people there. The language
+becomes part of daily life, not just homework.
 
 </td>
 </tr>
 </table>
 
-| | Giáo viên (GV) | Học viên (HV) |
+| | Teacher | Student |
 |---|---|---|
-| **Thiết bị** | Web desktop (≥ 1280 px) | Web mobile-first (360 – 430 px), cài được như ứng dụng (PWA) |
-| **Tài khoản** | Tự đăng ký, là chủ workspace | Do giáo viên tạo và kích hoạt qua email |
-| **Nguyên tắc** | Giáo viên luôn kiểm soát nội dung đến tay học viên — kể cả nội dung do AI tạo | Tiến độ ở khu Giải trí là riêng tư, không tính vào điểm lớp |
+| **Device** | Desktop web (≥ 1280 px) | Mobile-first web (360 – 430 px), installable as an app (PWA) |
+| **Account** | Signs up and owns the workspace | Created by the teacher and activated by email |
+| **Principle** | The teacher always controls what reaches students — including AI-generated content | Progress in the Entertainment area is private and never counts toward class scores |
 
-> **Điểm đặc biệt:** toàn bộ dự án — từ đặc tả, thiết kế, mã nguồn đến kiểm thử — được vận hành bằng một
-> **quy trình Spec-Driven Development do các AI agent thực hiện**, con người chỉ giữ hai quyết định:
-> *duyệt đặc tả* và *duyệt triển khai production*. Xem [AI-Driven Development Workflow](#ai-driven-development-workflow).
+> **What makes it different:** the whole project — specification, design, code and testing — runs on a
+> **Spec-Driven Development pipeline carried out by AI agents**. Humans keep only two decisions:
+> *approving a spec* and *approving a production deploy*. See [AI-Driven Development Workflow](#ai-driven-development-workflow).
 
 ---
 
 ## 2. Key Features
 
-### Phần 1 — Học tập
+### Part 1 — Learning
 
-#### Dành cho giáo viên
+#### For teachers
 
-| Tính năng | Mô tả |
+| Feature | Description |
 |---|---|
-| **Giáo trình & Bài** | Mỗi giáo trình là một cấp HSK, gồm các Bài; mỗi Bài có hai phần **Bài học** và **Bài tập**. Xuất bản từng mục, xem trước đúng như học viên thấy |
-| **Soạn bài thủ công** | Bài học chia thành các bước, mỗi bước ghép từ các khối: từ vựng, ngữ pháp, hội thoại, văn bản, flashcard, video, ảnh, âm thanh |
-| **Soạn bài bằng AI** *(đang phát triển)* | Tải lên tài liệu PDF / Word của chính giáo viên kèm mô tả ngắn → AI tạo bản nháp Bài học và Bài tập đúng cấp HSK → giáo viên xem trước, chỉnh sửa, và chỉ khi bấm **"Duyệt"** nội dung mới đến học viên |
-| **Bài tập chấm tự động** | 6 dạng câu hỏi: trắc nghiệm, điền chỗ trống, nối cặp, sắp xếp từ thành câu, viết chữ Hán theo pinyin, đọc hiểu; kèm đáp án và giải thích |
-| **Lớp học & học viên** | Tạo lớp gắn giáo trình, thêm học viên đơn lẻ hoặc từ Excel, kích hoạt tài khoản qua email, ẩn / hiện từng phần của Bài theo từng lớp |
-| **Hạn nộp & theo dõi** | Đặt hạn nộp cho từng bộ bài tập theo lớp, xem ngay ai **Đã làm / Chưa làm**, nhận diện nộp muộn; email nhắc tự động lúc 08:00 ngày đến hạn |
-| **Bài thi** | Soạn đề, giao cho nhiều lớp, một lịch thi (giờ mở · thời lượng · giờ đóng), theo dõi trực tiếp ai đã nộp, đang làm, chưa làm |
-| **Xếp hạng lớp** | Điểm xếp hạng = **30 %** trung bình bài tập + **70 %** trung bình bài thi, cập nhật theo thời gian thực |
+| **Curricula & lessons** | Each curriculum covers one HSK level and is made of lessons; every lesson has two sections, **Study** and **Exercises**. Publish item by item and preview exactly what students will see |
+| **Manual lesson editor** | A lesson is split into steps, each built from blocks: vocabulary, grammar, dialogue, text, flashcards, video, image, audio |
+| **AI lesson generation** *(in development)* | Upload your own PDF / Word material with a short description → AI drafts the Study and Exercises sections at the right HSK level → the teacher previews and edits, and nothing reaches students until they press **"Duyệt" (Approve)** |
+| **Auto-graded exercises** | 6 question types: multiple choice, fill in the blank, matching, sentence ordering, writing Hanzi from pinyin, reading comprehension; each with answers and explanations |
+| **Classes & students** | Create a class on a curriculum, add students one by one or from Excel, activate their accounts by email, hide / show parts of a lesson per class |
+| **Deadlines & tracking** | Set a deadline per exercise set per class, see at a glance who has **done / not done** it, spot late submissions; an automatic reminder email goes out at 08:00 on the deadline day |
+| **Exams** | Write an exam, assign it to several classes with one schedule (opens · duration · closes), and watch live who has submitted, who is taking it and who has not started |
+| **Class ranking** | Ranking score = **30 %** average exercise score + **70 %** average exam score, updated in real time |
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/readme/gv-lesson-manual-or-ai.jpg" alt="Soạn bài thủ công hoặc bằng AI"><br><sub><b>Soạn bài</b> — chọn soạn thủ công hoặc tải tài liệu lên để AI tạo bản nháp.</sub></td>
-<td width="50%"><img src="docs/images/readme/gv-ai-review.jpg" alt="Review nội dung AI"><br><sub><b>Review nội dung AI</b> — xem trước trên web / mobile, chỉnh sửa, rồi mới "Duyệt".</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-lesson-manual-or-ai.jpg" alt="Build a lesson by hand or with AI"><br><sub><b>Lesson builder</b> — write the lesson by hand, or upload material for the AI to draft.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-ai-review.jpg" alt="Reviewing AI content"><br><sub><b>AI content review</b> — preview on web / mobile, edit, and only then approve.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/readme/gv-exercise-editor.jpg" alt="Soạn bộ bài tập"><br><sub><b>Soạn bài tập</b> — bộ bài tập liên kết với bước học, khóa cấu trúc khi đã có bài nộp.</sub></td>
-<td width="50%"><img src="docs/images/readme/gv-exam-results.jpg" alt="Kết quả bài thi"><br><sub><b>Kết quả bài thi</b> — theo dõi từng lớp: đã nộp, đang làm, chưa làm, điểm trung bình.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-exercise-editor.jpg" alt="Exercise set editor"><br><sub><b>Exercise editor</b> — sets linked to lesson steps; the structure locks once students have submitted.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-exam-results.jpg" alt="Exam results"><br><sub><b>Exam results</b> — per class: submitted, in progress, not started, average score.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/readme/gv-class-progress.jpg" alt="Tiến độ lớp"><br><sub><b>Tiến độ lớp</b> — mỗi bộ bài tập: ai đã làm, ai chưa làm, hạn nộp hôm nay.</sub></td>
-<td width="50%"><img src="docs/images/readme/gv-class-ranking.jpg" alt="Xếp hạng lớp"><br><sub><b>Xếp hạng</b> — trung bình bài tập, bài thi và điểm xếp hạng của từng học viên.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-class-progress.jpg" alt="Class progress"><br><sub><b>Class progress</b> — for each exercise set: who has done it, who has not, what is due today.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-class-ranking.jpg" alt="Class ranking"><br><sub><b>Ranking</b> — average exercise score, average exam score and ranking score of every student.</sub></td>
 </tr>
 </table>
 
-#### Dành cho học viên
+#### For students
 
-| Tính năng | Mô tả |
+| Feature | Description |
 |---|---|
-| **Lớp của tôi** | Các lớp đang học, sắp bắt đầu, đã kết thúc; tiến độ bài tập và thứ hạng hiện tại của mình |
-| **Học bài** | Học mọi Bài theo thứ tự tùy ý; hội thoại có Hán tự giản thể, pinyin đúng dấu thanh và bản dịch bật / tắt được |
-| **Flashcard** | Lật thẻ, nghe phát âm, trộn thẻ, đánh dấu "Đã thuộc" |
-| **Làm bài tập** | Mỗi bộ làm **một lần** khi giáo viên đã đặt hạn; nộp xong thấy ngay điểm, đáp án của mình, đáp án đúng và giải thích |
-| **Làm bài thi** | Đồng hồ đếm ngược, tự lưu, tự nộp khi hết giờ; điểm 0 – 100 hiện ngay, đáp án mở sau giờ đóng |
-| **Xếp hạng** | Bảng xếp hạng của từng lớp với **bục vinh danh 3D** — nhân vật chibi của chính học viên đứng trên bục |
-| **Hồ sơ** | Ảnh đại diện, ảnh bìa, nhân vật chibi tùy biến, xem hồ sơ bạn cùng lớp |
+| **My classes** | Current, upcoming and finished classes; my exercise progress and current rank |
+| **Study** | Study any lesson in any order; dialogues in simplified Hanzi with tone-marked pinyin and a translation that can be toggled on / off |
+| **Flashcards** | Flip cards, listen to the pronunciation, shuffle, mark as "learnt" |
+| **Exercises** | Each set is done **once**, as soon as the teacher has set a deadline; right after submitting, the student sees the score, their own answers, the correct answers and explanations |
+| **Exams** | Countdown timer, autosave, auto-submit when time is up; the 0 – 100 score shows immediately, the answers open after the exam closes |
+| **Leaderboard** | A ranking per class with a **3D podium** — the students' own chibi characters stand on it |
+| **Profile** | Avatar, cover photo, customisable chibi character, classmates' profiles |
 
 <p align="center">
-<img src="docs/images/readme/hv-learning.jpg" alt="Học viên: trang lớp, bài học, flashcard, kết quả bài tập" width="100%"><br>
-<sub><b>Trên điện thoại</b> — trang lớp · bài hội thoại có pinyin và bản dịch · flashcard · xem lại bài làm với đáp án và giải thích.</sub>
+<img src="docs/images/readme/hv-learning.jpg" alt="Student: class page, lesson, flashcards, exercise review" width="100%"><br>
+<sub><b>On the phone</b> — class page · dialogue lesson with pinyin and translation · flashcards · reviewing an exercise with answers and explanations.</sub>
 </p>
 
 <table>
 <tr>
-<td width="58%"><img src="docs/images/readme/hv-exams-ranking.jpg" alt="Học viên: lớp của tôi, kết quả bài thi, xếp hạng"><br><sub><b>Lớp của tôi · kết quả bài thi · bảng xếp hạng</b> trên điện thoại.</sub></td>
-<td width="42%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="Bục vinh danh 3D"><br><sub><b>Bục vinh danh 3D</b> trên desktop — top 3 của lớp bằng chính nhân vật chibi của họ.</sub></td>
+<td width="58%"><img src="docs/images/readme/hv-exams-ranking.jpg" alt="Student: my classes, exam result, leaderboard"><br><sub><b>My classes · exam result · leaderboard</b> on the phone.</sub></td>
+<td width="42%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="3D podium"><br><sub><b>3D podium</b> on desktop — the class top 3 as their own chibi characters.</sub></td>
 </tr>
 </table>
 
-<sub>Ảnh phần Học tập lấy từ prototype giao diện (<code>specs/screen-flow-design.html</code>) với dữ liệu mẫu, riêng bục vinh danh 3D
-là ảnh chụp ứng dụng đang chạy. Ảnh phần Giải trí đều chụp từ ứng dụng đang chạy.</sub>
+<sub>The Learning screenshots come from the UI prototype (<code>specs/screen-flow-design.html</code>) with sample data; the 3D podium
+is a screenshot of the running app. All Entertainment screenshots are taken from the running app. The UI itself is in Vietnamese.</sub>
 
-### Phần 2 — Giải trí: Thành phố chibi giao tiếp
+### Part 2 — Entertainment: the chibi conversation city
 
-> **Ý tưởng:** học ngoại ngữ hiệu quả nhất khi được *dùng* nó mỗi ngày. Thay vì thêm bài tập, SAT xây một **thành phố
-> chibi** cho học viên hòa mình vào nhân vật của chính họ — đi gọi món ở nhà hàng, nhận phòng khách sạn, mua vé tàu,
-> làm thủ tục ở sân bay… **tất cả bằng tiếng Trung**. Giải trí và học được lồng vào nhau, để việc tiếp xúc với tiếng
-> Trung trở thành một thói quen hằng ngày.
+> **The idea:** a language sticks when you *use* it every day. Instead of adding more homework, SAT builds a **chibi
+> city** where students slip into their own character — ordering food in a restaurant, checking into a hotel, buying a
+> train ticket, checking in at the airport… **all in Chinese**. Play and study are woven together, so that being in
+> touch with Chinese becomes a daily habit.
 
 <table>
 <tr>
-<td width="30%"><img src="docs/images/readme/city-mobile.jpg" alt="Thành phố chibi trên điện thoại"></td>
-<td width="70%"><img src="docs/images/readme/city-topics-menu.jpg" alt="Chỉ đường đến các địa điểm giao tiếp"><br><sub><b>Chỉ đường → Giao tiếp</b> — chọn một địa điểm, nhân vật tự đi bộ tới cửa. Trên điện thoại (trái) học viên chạm vào bản đồ để đi dạo.</sub></td>
+<td width="30%"><img src="docs/images/readme/city-mobile.jpg" alt="The chibi city on a phone"></td>
+<td width="70%"><img src="docs/images/readme/city-topics-menu.jpg" alt="Directions to the conversation places"><br><sub><b>Directions → Conversation</b> — pick a place and the character walks to its door by itself. On a phone (left) the student taps the map to stroll around.</sub></td>
 </tr>
 </table>
 
-**Một lượt giao tiếp diễn ra thế nào**
+**How a conversation works**
 
-1. **Hóa thân** — học viên mở *Giải trí*, nhân vật chibi của chính họ (trang phục, kiểu tóc tự chọn) đứng giữa quảng trường.
-2. **Đi tới nơi cần đến** — chạm vào một công trình, hoặc dùng *Chỉ đường → Giao tiếp*; nhân vật tự tìm đường và đi bộ tới cửa.
-3. **Bước vào bên trong** — một không gian 3D riêng của địa điểm với nhân viên, khách khác và đồ vật đúng như nơi thật.
-4. **Nói chuyện** — lời của nhân vật hiện thành **bong bóng thoại** bằng Hán tự, pinyin, nghĩa tiếng Việt (bật / tắt được),
-   có **"Nghe"** và **"Nghe chậm"** bằng giọng đọc tiếng Trung của thiết bị.
-5. **Chọn câu đáp** — đến lượt mình, học viên chọn câu đúng trong **3 lựa chọn**. Chọn sai sẽ có gợi ý riêng cho câu đó
-   và được chọn lại — không bao giờ bị đánh "trượt", không có đồng hồ.
-6. **Đi hết câu chuyện** — mỗi chủ đề là một câu chuyện liền mạch nhiều chặng, kết thúc bằng **Tổng kết**: câu mẫu và từ
-   mới, luôn có pinyin và nghĩa.
-7. **Quay lại mỗi ngày** — nhãn **"Hôm nay {k}/{n}"** trên mỗi công trình làm mới lúc 00:00, khuyến khích học viên ghé
-   thành phố đều đặn.
+1. **Become your character** — the student opens *Entertainment*; their own chibi (outfit and hairstyle of their choice) stands in the town square.
+2. **Go where you need to go** — tap a building, or use *Directions → Conversation*; the character finds the way and walks to the door.
+3. **Step inside** — each place has its own 3D interior with staff, other customers and props, just like the real thing.
+4. **Talk** — what the other character says appears as a **speech bubble** in Hanzi, pinyin and a Vietnamese meaning (each can be
+   toggled), with **"Listen"** and **"Listen slowly"** using the device's Mandarin voice.
+5. **Pick your reply** — on their turn, the student picks the right answer out of **3 options**. A wrong pick shows a hint written
+   for that option and the student tries again — never "failed", no timer.
+6. **Finish the story** — every topic is one continuous story in several stages, ending with a **summary** of model sentences and new
+   words, always with pinyin and meaning.
+7. **Come back every day** — the **"Today {k}/{n}"** label on each building resets at midnight, encouraging students to visit the
+   city regularly.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/readme/topic-restaurant.jpg" alt="Chủ đề Nhà hàng"><br><sub><b>Nhà hàng · 餐厅</b> — phục vụ hỏi "请问几位？"; chọn sai sẽ có gợi ý: hỏi số người, không phải số món.</sub></td>
-<td width="50%"><img src="docs/images/readme/topic-hotel.jpg" alt="Chủ đề Khách sạn"><br><sub><b>Khách sạn · 酒店</b> — chặng cuối "Trả phòng" tại quầy lễ tân.</sub></td>
+<td width="50%"><img src="docs/images/readme/topic-restaurant.jpg" alt="Restaurant topic"><br><sub><b>Restaurant · 餐厅</b> — the waiter asks "请问几位？"; a wrong pick gets a hint: they are asking how many people, not how many dishes.</sub></td>
+<td width="50%"><img src="docs/images/readme/topic-hotel.jpg" alt="Hotel topic"><br><sub><b>Hotel · 酒店</b> — the last stage, "Checking out", at the front desk.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/readme/topic-supermarket.jpg" alt="Chủ đề Siêu thị và chợ"><br><sub><b>Siêu thị & chợ · 超市和市场</b> — tìm hàng, mặc cả với người bán, thanh toán ở quầy.</sub></td>
-<td width="50%"><img src="docs/images/readme/topic-train-station.jpg" alt="Chủ đề Ga tàu"><br><sub><b>Ga tàu · 火车站</b> — mua vé đi Thượng Hải; gợi ý chỉ ra lỗi 昨天 / 明天.</sub></td>
+<td width="50%"><img src="docs/images/readme/topic-supermarket.jpg" alt="Supermarket and market topic"><br><sub><b>Supermarket & market · 超市和市场</b> — find products, bargain with the stallholder, pay at the till.</sub></td>
+<td width="50%"><img src="docs/images/readme/topic-train-station.jpg" alt="Train station topic"><br><sub><b>Train station · 火车站</b> — buying a ticket to Shanghai; the hint points out the 昨天 / 明天 mix-up.</sub></td>
 </tr>
 </table>
 
-**9 chủ đề giao tiếp hằng ngày** (HSK 1 – 3)
+**9 everyday conversation topics** (HSK 1 – 3)
 
-| Chủ đề | Các chặng của câu chuyện |
+| Topic | Stages of the story |
 |---|---|
-| **Nhà hàng** · 餐厅 cāntīng | Vào quán và gọi món → Gọi thêm, đổi món → Trò chuyện với đầu bếp → Thanh toán ở quầy → Ra về |
-| **Khách sạn** · 酒店 jiǔdiàn | Nhận phòng → Gặp nhân viên buồng phòng → Báo phòng có vấn đề → Gọi đồ ăn lên phòng → Trả phòng |
-| **Siêu thị & chợ** · 超市和市场 | Tìm hàng trong siêu thị → Hỏi giá và mặc cả → Thanh toán ở quầy |
-| **Trà sữa & cà phê** · 奶茶店和咖啡馆 | Gọi trà sữa → Gọi cà phê → Đồ uống bị làm nhầm |
-| **Đi lại & hỏi đường** · 出行和问路 | Hỏi đường → Đi taxi → Đi tàu điện ngầm |
-| **Bệnh viện & nhà thuốc** · 医院和药店 | Đặt lịch khám → Khám bệnh → Mua thuốc |
-| **Ngân hàng & bưu điện** · 银行和邮局 | Đổi tiền → Làm thẻ ngân hàng → Gửi bưu kiện |
-| **Ga tàu** · 火车站 huǒchēzhàn | Mua vé tàu → Tàu bị trễ → Lên tàu tìm chỗ |
-| **Sân bay** · 机场 jīchǎng | Làm thủ tục bay → Đổi tiền → Mua thẻ SIM → Qua cửa xuất cảnh |
+| **Restaurant** · 餐厅 cāntīng | Come in and order → Add and swap dishes → Chat with the chef → Pay at the till → Leave |
+| **Hotel** · 酒店 jiǔdiàn | Check in → Meet the housekeeper → Report a problem with the room → Order room service → Check out |
+| **Supermarket & market** · 超市和市场 | Find products in the supermarket → Ask the price and bargain → Pay at the till |
+| **Milk tea & coffee** · 奶茶店和咖啡馆 | Order a milk tea → Order a coffee → The drink was made wrong |
+| **Getting around** · 出行和问路 | Ask the way → Take a taxi → Take the metro |
+| **Hospital & pharmacy** · 医院和药店 | Book an appointment → See the doctor → Buy medicine |
+| **Bank & post office** · 银行和邮局 | Exchange money → Open a bank card → Send a parcel |
+| **Train station** · 火车站 huǒchēzhàn | Buy a train ticket → The train is delayed → Board and find your seat |
+| **Airport** · 机场 jīchǎng | Check in for the flight → Exchange money → Buy a SIM card → Pass border control |
 
-**Nguyên tắc nội dung:** kịch bản cố định, giống nhau cho mọi workspace, được giáo viên tiếng Trung rà soát; chỉ dùng từ
-trong phạm vi HSK 1 – 3 (từ vượt cấp luôn được liệt kê là từ mới); tiến độ là riêng tư, không tính vào điểm lớp.
+**Content principles:** fixed scripts, the same for every workspace, reviewed by a Chinese teacher; vocabulary stays within
+HSK 1 – 3 (any word above that level is always listed as a new word); progress is private and never counts toward class scores.
 
 ---
 
 ## 3. Technology Stack
 
-| Lớp | Công nghệ | Ghi chú |
+| Layer | Technology | Notes |
 |---|---|---|
-| **Runtime** | Node.js 24 LTS, npm 11 workspaces | Monorepo, ESM toàn bộ |
-| **Ngôn ngữ** | TypeScript 6.0 | `strict` + `noUncheckedIndexedAccess` |
-| **Frontend** | React 19, Vite 8, Zustand 5, React Router 8 | SPA, mỗi domain một store, CSS thuần + design tokens |
-| **3D** | three.js (lazy-loaded) | Chibi, bản đồ, cảnh 3D đều procedural; không game / physics engine |
-| **Backend** | NestJS 12 trên Express 5, Zod 4, nestjs-pino, helmet | Một Nest module cho mỗi domain |
-| **Database** | MongoDB 8 qua Mongoose 9 | Không xóa cứng dữ liệu học tập; các cập nhật có thể tranh chấp dùng `expectedVersion` |
-| **Xác thực** | Session phía server trong MongoDB + cookie `httpOnly` | Mật khẩu scrypt (`node:crypto`), kiểm tra Origin cho mọi thao tác ghi |
-| **Thời gian thực** | Server-Sent Events + POST | Hub hiện diện / trò chuyện trong bộ nhớ của tiến trình API |
-| **Hợp đồng dùng chung** | `@sat/shared` | Zod schema, mã lỗi, giờ VN, pinyin, đường đi trên bản đồ — dùng cho cả API và web |
-| **Kiểm thử** | Vitest 5, Testing Library, Supertest, mongodb-memory-server, Playwright | Kiểm thử module do QA agent chạy qua Playwright MCP |
-| **Chất lượng mã** | ESLint 10, Prettier | |
-| **Đóng gói** | Docker một image (`node:24-alpine`, multi-stage) | API phục vụ `/api` và SPA |
-| **CI/CD** | GitHub Actions | CI, build image lên GHCR, staging → production có duyệt |
+| **Runtime** | Node.js 24 LTS, npm 11 workspaces | Monorepo, ESM everywhere |
+| **Language** | TypeScript 6.0 | `strict` + `noUncheckedIndexedAccess` |
+| **Frontend** | React 19, Vite 8, Zustand 5, React Router 8 | SPA, one store per domain, plain CSS + design tokens |
+| **3D** | three.js (lazy-loaded) | Chibi characters, map and 3D scenes are all procedural; no game / physics engine |
+| **Backend** | NestJS 12 on Express 5, Zod 4, nestjs-pino, helmet | One Nest module per domain |
+| **Database** | MongoDB 8 via Mongoose 9 | Learning data is never hard-deleted; contended updates carry `expectedVersion` |
+| **Authentication** | Server-side sessions in MongoDB + `httpOnly` cookie | scrypt passwords (`node:crypto`), Origin check on every write |
+| **Real time** | Server-Sent Events + POST | In-memory presence / chat hub in the API process |
+| **Shared contracts** | `@sat/shared` | Zod schemas, error codes, Vietnam time, pinyin, map path finding — used by both API and web |
+| **Testing** | Vitest 5, Testing Library, Supertest, mongodb-memory-server, Playwright | Feature modules are tested by a QA agent through Playwright MCP |
+| **Code quality** | ESLint 10, Prettier | |
+| **Packaging** | One Docker image (`node:24-alpine`, multi-stage) | The API serves `/api` and the SPA |
+| **CI/CD** | GitHub Actions | CI, image build to GHCR, staging → production with approval |
 
-Các quyết định kiến trúc được ghi lại thành ADR trong [`docs/adr/`](docs/adr/) (0001 – 0014).
+Architecture decisions are recorded as ADRs in [`docs/adr/`](docs/adr/) (0001 – 0014).
 
 ---
 
@@ -215,51 +215,51 @@ Các quyết định kiến trúc được ghi lại thành ADR trong [`docs/adr
 
 ```mermaid
 flowchart LR
-  subgraph Client["Trình duyệt / PWA"]
-    GV["GV · desktop"]
-    HV["HV · mobile-first"]
+  subgraph Client["Browser / PWA"]
+    GV["Teacher · desktop"]
+    HV["Student · mobile-first"]
     SPA["React 19 SPA<br/>Zustand stores · React Router"]
-    THREE["three.js<br/>(lazy chunks: bản đồ, chibi, cảnh 3D)"]
+    THREE["three.js<br/>(lazy chunks: map, chibi, 3D scenes)"]
     GV --> SPA
     HV --> SPA
     SPA --> THREE
   end
 
-  subgraph Server["Một container Docker · Node 24"]
+  subgraph Server["One Docker container · Node 24"]
     API["NestJS 12 API<br/>/api/*"]
-    STATIC["SPA tĩnh"]
+    STATIC["Static SPA"]
     GUARD["AuthGuard · Roles · Origin check<br/>scoped(workspaceId)"]
-    HUB["CityHub<br/>(hiện diện, lời mời, chat riêng)"]
+    HUB["CityHub<br/>(presence, invitations, private chat)"]
     PORTS["Ports: Clock · Email · Files · Jobs"]
     API --> GUARD
     API --> HUB
     API --> PORTS
   end
 
-  SHARED[["@sat/shared<br/>Zod contracts · giờ VN · pinyin · đường đi"]]
+  SHARED[["@sat/shared<br/>Zod contracts · VN time · pinyin · path finding"]]
   DB[("MongoDB 8")]
 
   SPA -- "REST + JSON (cookie sat_sid)" --> API
   SPA -- "SSE /api/city/stream" --> HUB
-  SPA -. "tải trang" .-> STATIC
+  SPA -. "page load" .-> STATIC
   GUARD --> DB
   SHARED -.-> SPA
   SHARED -.-> API
 ```
 
-**Các nguyên tắc chính**
+**Key principles**
 
-- **Phân lớp:** `controller → service → model`. Controller chỉ xử lý HTTP và kiểm tra đầu vào bằng Zod; service chứa
-  nghiệp vụ, không biết đến Express; mọi lỗi dự kiến là `AppError` với hợp đồng lỗi thống nhất
+- **Layering:** `controller → service → model`. Controllers only handle HTTP and validate input with Zod; services hold the
+  business rules and know nothing about Express; every expected failure is an `AppError` with one error contract
   `{ error: { code, message, details?, requestId } }`.
-- **Cô lập workspace:** mọi document nghiệp vụ mang `workspaceId`, mọi truy vấn đi qua `scoped()`. Dữ liệu của
-  workspace khác, id sai hoặc sai vai trò đều trả về cùng một `404` — không lộ thông tin.
-- **Không xóa dữ liệu học tập:** dùng `archivedAt`; các thao tác có thể tranh chấp mang `expectedVersion` → `409` khi cũ.
-- **Hạ tầng qua port:** `Clock`, `EmailSender`, `FileStorage`, `JobScheduler` có adapter dev/test; nghiệp vụ không bao
-  giờ gọi `new Date()` trực tiếp, nên kiểm thử điều khiển được thời gian.
-- **Thời gian thực đơn giản:** thành phố trực tuyến dùng SSE + POST thuần, đường đi tính phía server bằng cùng mã nguồn
-  với client (`@sat/shared`).
-- **3D tách khỏi bundle chính:** three.js chỉ được tải khi vào màn hình 3D; bản đồ dựng trong Web Worker và được cache.
+- **Workspace isolation:** every business document carries a `workspaceId` and every query goes through `scoped()`. Another
+  workspace's data, a malformed id or the wrong role all return the same `404` — nothing leaks.
+- **Learning data is never deleted:** `archivedAt` instead; contended writes carry `expectedVersion` → `409` when stale.
+- **Infrastructure behind ports:** `Clock`, `EmailSender`, `FileStorage`, `JobScheduler` have dev/test adapters; business code
+  never calls `new Date()` directly, so tests control time.
+- **Simple real time:** the online city uses plain SSE + POST; paths are computed on the server with the same code as the
+  client (`@sat/shared`).
+- **3D kept out of the main bundle:** three.js loads only on 3D screens; the town is built in a Web Worker and cached.
 
 ---
 
@@ -270,32 +270,32 @@ flowchart LR
 ├── apps/
 │   ├── api/                    # @sat/api — NestJS 12 + Mongoose
 │   │   └── src/
-│   │       ├── common/         # Nền tảng dùng chung: auth, tenancy, persistence, validation, ports, dev
-│   │       ├── modules/        # Một module mỗi domain: accounts, curriculum, classes, exercises, exams,
+│   │       ├── common/         # Shared foundation: auth, tenancy, persistence, validation, ports, dev
+│   │       ├── modules/        # One module per domain: accounts, curriculum, classes, exercises, exams,
 │   │       │                   #   scoring, profile, game, city, lucky, conversation, missions, temple…
 │   │       └── test/           # createTestApp, loginAs, makeWorkspace / makeGv / makeHv
 │   └── web/                    # @sat/web — React 19 + Vite + Zustand + React Router
 │       └── src/
-│           ├── app/            # Bảng màn hình (screen id → route), router, ErrorBoundary
+│           ├── app/            # Screen table (screen id → route), router, ErrorBoundary
 │           ├── layouts/        # AuthLayout, TeacherShell (sidebar), StudentShell (tab bar)
-│           ├── features/       # Mỗi domain một thư mục: trang, component, store, cảnh 3D
-│           ├── components/     # UI kit dùng chung (Button, Dialog, DataTable, HanziText…)
-│           └── styles/         # Design tokens + CSS nền
-├── packages/shared/            # @sat/shared — Zod contracts, enums, mã lỗi, giờ VN, pinyin, đường đi
+│           ├── features/       # One folder per domain: pages, components, store, 3D scenes
+│           ├── components/     # Shared UI kit (Button, Dialog, DataTable, HanziText…)
+│           └── styles/         # Design tokens + base CSS
+├── packages/shared/            # @sat/shared — Zod contracts, enums, error codes, VN time, pinyin, path finding
 ├── specs/
-│   ├── NNN-slug/               # Mỗi module: spec.md → plan.md → tasks.md → test-cases.md → progress.md
-│   │   └── testing/e2e/        #   Script Playwright do QA agent lưu (TC-###.spec.ts), chạy lại được
-│   ├── modules.json            # Danh sách module, phụ thuộc, màn hình
-│   └── screen-flow-design.html # Prototype click-through theo mã màn hình (#T18, #S26…)
+│   ├── NNN-slug/               # Each module: spec.md → plan.md → tasks.md → test-cases.md → progress.md
+│   │   └── testing/e2e/        #   Replayable Playwright scripts saved by the QA agent (TC-###.spec.ts)
+│   ├── modules.json            # Module registry, dependencies, screens
+│   └── screen-flow-design.html # Click-through prototype by screen id (#T18, #S26…)
 ├── docs/
-│   ├── constitution.md         # Nguyên tắc kỹ thuật bất biến
+│   ├── constitution.md         # Non-negotiable engineering principles
 │   ├── steering/               # product.md, tech.md, structure.md, decisions.md, roadmap.md
 │   ├── adr/                    # Architecture Decision Records
 │   └── runbooks/               # deploy, rollback
-├── .claude/                    # Agent vai trò, skill (lệnh pipeline), hook bảo vệ
-├── .sdd/                       # CLI `sdd`, template, cấu hình toolchain và cổng kiểm soát
-├── tests/e2e/                  # Playwright cho phần nền tảng + server kiểm thử kín
-├── combine-module-test/        # Bộ kiểm thử tích hợp liên module
+├── .claude/                    # Role agents, skills (pipeline commands), guard hooks
+├── .sdd/                       # The `sdd` CLI, templates, toolchain contract and gates
+├── tests/e2e/                  # Playwright for the foundation + hermetic test server
+├── combine-module-test/        # Cross-module integration test suite
 ├── .github/workflows/          # ci, deploy, claude-review, sdd-spec, sdd-build
 ├── Dockerfile · docker-compose.yml
 └── package.json                # npm workspaces root
@@ -305,223 +305,223 @@ flowchart LR
 
 ## 6. Installation & Setup
 
-### Yêu cầu
+### Requirements
 
-| Công cụ | Phiên bản |
+| Tool | Version |
 |---|---|
-| Node.js | **24 LTS** (xem `.nvmrc`) |
+| Node.js | **24 LTS** (see `.nvmrc`) |
 | npm | 11 |
-| Docker | Để chạy MongoDB khi phát triển |
+| Docker | To run MongoDB during development |
 | Git | — |
-| [Claude Code](https://code.claude.com) | Tùy chọn — để chạy quy trình AI |
+| [Claude Code](https://code.claude.com) | Optional — to run the AI workflow |
 
-### Các bước
+### Steps
 
 ```bash
-# 1. Lấy mã nguồn
+# 1. Get the code
 git clone <repo-url> sat && cd sat
 
-# 2. Cài dependency cho toàn bộ workspace
+# 2. Install dependencies for every workspace
 npm ci
-npx playwright install chromium          # một lần, cho kiểm thử E2E
+npx playwright install chromium          # once, for E2E tests
 
-# 3. Cấu hình môi trường
-cp .env.example .env                     # chỉnh nếu cần, không commit .env
+# 3. Configure the environment
+cp .env.example .env                     # adjust if needed; never commit .env
 
-# 4. Khởi động MongoDB 8
+# 4. Start MongoDB 8
 docker compose up -d mongo
 
-# 5. Kiểm tra mọi thứ xanh
-node .sdd/scripts/sdd.mjs ci             # lint → typecheck → test → build → kiểm tra đặc tả
+# 5. Check that everything is green
+node .sdd/scripts/sdd.mjs ci             # lint → typecheck → test → build → spec checks
 ```
 
-### Biến môi trường
+### Environment variables
 
-| Biến | Ý nghĩa |
+| Variable | Meaning |
 |---|---|
 | `NODE_ENV` | `development` · `test` · `production` |
-| `PORT` | Cổng của API |
-| `MONGODB_URI` | Chuỗi kết nối MongoDB |
-| `LOG_LEVEL` | Mức log của pino |
-| `APP_ORIGIN` | Origin hợp lệ cho các request ghi |
-| `SESSION_TTL_GV_HOURS` | Thời gian sống của phiên GV (mặc định 8 giờ) |
-| `SESSION_TTL_HV_DAYS` | Thời gian sống của phiên HV khi không hoạt động (mặc định 30 ngày) |
+| `PORT` | API port |
+| `MONGODB_URI` | MongoDB connection string |
+| `LOG_LEVEL` | pino log level |
+| `APP_ORIGIN` | Allowed origin for write requests |
+| `SESSION_TTL_GV_HOURS` | Teacher session lifetime (default 8 hours) |
+| `SESSION_TTL_HV_DAYS` | Student session idle lifetime (default 30 days) |
 
-Mọi biến được kiểm tra bằng Zod tại `apps/api/src/config.ts`; secret chỉ đến từ môi trường, không bao giờ nằm trong mã.
+Every variable is validated with Zod in `apps/api/src/config.ts`; secrets come only from the environment, never from code.
 
 ---
 
 ## 7. Usage
 
-### Chạy khi phát triển
+### Development
 
 ```bash
-npm run dev            # API http://localhost:3000 + web http://localhost:5173 (Vite proxy /api)
-npm run build          # build toàn bộ
-npm run seed -w @sat/api   # dữ liệu mẫu (sau khi build)
+npm run dev                # API http://localhost:3000 + web http://localhost:5173 (Vite proxies /api)
+npm run build              # build everything
+npm run seed -w @sat/api   # sample data (after a build)
 ```
 
-**Tài khoản mẫu sau khi seed** — workspace *"Workspace của Cô Lan"*:
+**Sample accounts after seeding** — workspace *"Workspace của Cô Lan"*:
 
-| Vai trò | Email | Mật khẩu |
+| Role | Email | Password |
 |---|---|---|
-| Giáo viên | `lan@sat.dev` | `LanHSK2026` |
-| Học viên | `hv1@sat.dev` … `hv3@sat.dev` | `HocVien2026` |
+| Teacher | `lan@sat.dev` | `LanHSK2026` |
+| Student | `hv1@sat.dev` … `hv3@sat.dev` | `HocVien2026` |
 
-Mở http://localhost:5173, đăng nhập bằng tài khoản GV (màn hình desktop) hoặc HV (thu nhỏ cửa sổ về 390 px để có
-giao diện mobile). Catalogue UI kit ở `/dev/ui` (chỉ ở môi trường dev).
+Open http://localhost:5173 and sign in as the teacher (desktop layout) or a student (narrow the window to 390 px for the
+mobile layout). The UI kit catalogue lives at `/dev/ui` (development only).
 
-### Lệnh chất lượng — một toolchain duy nhất
+### Quality commands — one toolchain
 
-Người, agent, hook và CI đều chạy cùng một bộ lệnh qua CLI `sdd`:
+Humans, agents, hooks and CI all run the same commands through the `sdd` CLI:
 
 ```bash
 node .sdd/scripts/sdd.mjs run lint
 node .sdd/scripts/sdd.mjs run typecheck
-node .sdd/scripts/sdd.mjs run test -- city-profile      # lọc theo tên file
-node .sdd/scripts/sdd.mjs ci --e2e                      # toàn bộ những gì CI chạy
-node .sdd/scripts/sdd.mjs run test:modules -- 008       # chạy lại script QA đã lưu của module 008
-node .sdd/scripts/sdd.mjs run perf                      # đo ngân sách hiệu năng khu Giải trí
-node .sdd/scripts/sdd.mjs status                        # trạng thái mọi module trong pipeline
-node .sdd/scripts/sdd.mjs trace 008                     # ma trận AC → task → test case → script
+node .sdd/scripts/sdd.mjs run test -- city-profile      # filter by file name
+node .sdd/scripts/sdd.mjs ci --e2e                      # everything CI runs
+node .sdd/scripts/sdd.mjs run test:modules -- 008       # replay module 008's saved QA scripts
+node .sdd/scripts/sdd.mjs run perf                      # measure the Entertainment area's performance budgets
+node .sdd/scripts/sdd.mjs status                        # status of every module in the pipeline
+node .sdd/scripts/sdd.mjs trace 008                     # AC → task → test case → script matrix
 ```
 
 ---
 
 ## 8. Deployment
 
-Ứng dụng được đóng gói thành **một Docker image**: NestJS phục vụ cả `/api` lẫn SPA trên cổng `8080`, có
-`HEALTHCHECK` trên `/api/health` (ngoài ra còn `/api/ready` kiểm tra kết nối database).
+The app ships as **one Docker image**: NestJS serves both `/api` and the SPA on port `8080`, with a `HEALTHCHECK` on
+`/api/health` (plus `/api/ready`, which checks the database connection).
 
 ```bash
 docker build -t sat .
-docker compose --profile full up -d      # MongoDB + app trên http://localhost:8080
+docker compose --profile full up -d      # MongoDB + app on http://localhost:8080
 ```
 
-### Pipeline CI/CD
+### CI/CD pipeline
 
 ```mermaid
 flowchart LR
   PR["Pull request"] --> CI["CI<br/>harness self-test · lint · typecheck<br/>test · build · spec gates · e2e"]
-  CI --> MAIN["Merge vào main"]
+  CI --> MAIN["Merge into main"]
   MAIN --> IMG["Build & push image<br/>ghcr.io/…:sha"]
   IMG --> STG["Deploy staging"] --> SMK1["Smoke test"]
-  REL["GitHub Release vX.Y.Z"] --> IMG2["Build & push image"] --> APPROVE{{"Người duyệt<br/>môi trường production"}}
+  REL["GitHub Release vX.Y.Z"] --> IMG2["Build & push image"] --> APPROVE{{"Required reviewers<br/>production environment"}}
   APPROVE --> PRD["Deploy production"] --> SMK2["Smoke test"]
 ```
 
-- **CI** (`.github/workflows/ci.yml`): tự kiểm tra harness, rồi `sdd ci` (lint → typecheck → test → build → kiểm tra
-  đặc tả), E2E Playwright và build container.
-- **Deploy** (`.github/workflows/deploy.yml`): push vào `main` → staging; GitHub Release → production sau khi người
-  được chỉ định phê duyệt; `workflow_dispatch` để redeploy hoặc **rollback** một phiên bản cũ.
-- **Runbook:** [`docs/runbooks/deploy.md`](docs/runbooks/deploy.md) (thiết lập một lần: secrets, environments, branch
-  protection) và [`docs/runbooks/rollback.md`](docs/runbooks/rollback.md).
+- **CI** (`.github/workflows/ci.yml`): harness self-test, then `sdd ci` (lint → typecheck → test → build → spec checks),
+  Playwright E2E and a container build.
+- **Deploy** (`.github/workflows/deploy.yml`): push to `main` → staging; GitHub Release → production after a required
+  reviewer approves; `workflow_dispatch` to redeploy or **roll back** an older version.
+- **Runbooks:** [`docs/runbooks/deploy.md`](docs/runbooks/deploy.md) (one-time setup: secrets, environments, branch
+  protection) and [`docs/runbooks/rollback.md`](docs/runbooks/rollback.md).
 
-> **Trạng thái hiện tại:** nơi lưu trữ production chưa được chọn (ADR-0003 đang chờ), nên các lệnh `deploy:*` trong
-> `.sdd/config.json` vẫn trống. API được thiết kế **từ chối khởi động với `NODE_ENV=production`** khi còn dùng adapter
-> email / lịch chạy dành cho dev — bảo vệ không cho bản thiếu hạ tầng thật lên production.
+> **Current status:** the production host has not been chosen yet (ADR-0003 pending), so the `deploy:*` commands in
+> `.sdd/config.json` are still empty. The API deliberately **refuses to start with `NODE_ENV=production`** while it still
+> uses the development email / scheduler adapters — a release without real infrastructure cannot reach production.
 
 ---
 
 ## AI-Driven Development Workflow
 
-SAT được xây dựng bởi **các AI agent (Claude) theo quy trình Spec-Driven Development**. Agent làm toàn bộ công việc;
-con người giữ **hai quyết định**: duyệt đặc tả và duyệt triển khai production. Mọi "đã xong" đều được **máy kiểm chứng**
-(CLI `sdd`, hook, CI) — không dựa vào lời agent.
+SAT is built by **AI agents (Claude) following a Spec-Driven Development process**. Agents do all of the work; humans keep
+**two decisions**: approving a spec and approving a production deploy. Every "done" is **verified by machines** (the `sdd`
+CLI, hooks, CI) — never taken on an agent's word.
 
 ```mermaid
 flowchart LR
-  IDEA(["Ý tưởng / yêu cầu"]) --> SPEC["/sdd-spec<br/>spec.md · EARS"]
-  SPEC --> CLAR["/sdd-clarify<br/>tối đa 5 câu hỏi / vòng"]
-  CLAR --> H1{{"Duyệt spec"}}
+  IDEA(["Idea / request"]) --> SPEC["/sdd-spec<br/>spec.md · EARS"]
+  SPEC --> CLAR["/sdd-clarify<br/>max 5 questions per round"]
+  CLAR --> H1{{"Approve spec"}}
   H1 --> PLAN["/sdd-plan<br/>plan · data model · contracts · ADR"]
   PLAN --> TASKS["/sdd-tasks<br/>tasks.md"]
-  TASKS --> ANA["/sdd-analyze<br/>reviewer độc lập"]
+  TASKS --> ANA["/sdd-analyze<br/>independent reviewer"]
   ANA --> MOD["/module NNN<br/>test-cases.md → code"]
   MOD --> QA["/test-module NNN<br/>QA agent · Playwright MCP"]
   QA --> SHIP["/sdd-ship<br/>Pull request"]
-  SHIP --> CI["CI"] --> STG["Staging"] --> H2{{"Duyệt production"}} --> PROD(["Production"])
+  SHIP --> CI["CI"] --> STG["Staging"] --> H2{{"Approve production"}} --> PROD(["Production"])
 ```
 
-### Agent theo vai trò — mỗi agent ở đúng làn của mình
+### Role agents — each agent stays in its lane
 
-| Agent | Sở hữu | Không bao giờ đụng vào |
+| Agent | Owns | Never touches |
 |---|---|---|
-| **product-analyst** | `spec.md` (user story + tiêu chí chấp nhận EARS) | Code, plan |
-| **architect** | `plan.md`, data model, contracts, ADR, `tech.md` | Yêu cầu trong spec |
-| **task-planner** | `tasks.md` — task có thứ tự, phụ thuộc, phủ mọi AC | Spec, plan, code |
-| **test-engineer** | Kiểm thử phần nền tảng, viết trước khi code (TDD) | Mã production |
-| **implementer** | Mã production, `progress.md` | Spec, assertion của test |
-| **QA (`/test-module`)** | Chạy test case như người dùng thật, lưu script + kết quả | Mã ứng dụng, spec, kết quả mong đợi |
-| **reviewer** | `analysis.md`, phần review của `verification.md` | Mọi thứ khác (chỉ đọc) |
-| **security-auditor** | Phần bảo mật của `verification.md` (OWASP Top 10) | Mọi thứ khác (chỉ đọc) |
-| **release-engineer** | `.github/`, `Dockerfile`, runbook, `CHANGELOG.md` | Logic nghiệp vụ, spec |
+| **product-analyst** | `spec.md` (user stories + EARS acceptance criteria) | Code, plan |
+| **architect** | `plan.md`, data model, contracts, ADRs, `tech.md` | Spec requirements |
+| **task-planner** | `tasks.md` — ordered, dependency-aware tasks covering every AC | Spec, plan, code |
+| **test-engineer** | Foundation tests, written before the code (TDD) | Production code |
+| **implementer** | Production code, `progress.md` | Spec, test assertions |
+| **QA (`/test-module`)** | Runs test cases like a real user, saves scripts + results | Application code, specs, expected results |
+| **reviewer** | `analysis.md`, review sections of `verification.md` | Everything else (read-only) |
+| **security-auditor** | Security section of `verification.md` (OWASP Top 10) | Everything else (read-only) |
+| **release-engineer** | `.github/`, `Dockerfile`, runbooks, `CHANGELOG.md` | Business logic, specs |
 
-### Cổng kiểm soát tất định
+### Deterministic gates
 
-- **Không có code khi spec chưa được duyệt:** `sdd gate implement <id>` phải mở trước khi viết vào `src/`.
-- **Trạng thái chỉ đổi qua CLI:** `draft → clarified → approved → planned → tasked → implementing → verified → shipped`;
-  một hook chặn mọi sửa tay vào frontmatter, và chỉ con người mới chạy được `sdd approve`.
-- **Hook bảo vệ** (`.claude/hooks/`): chặn lệnh shell nguy hiểm, chặn ghi ra ngoài làn của agent, không cho làm yếu
-  test, tự format khi sửa file, không kết thúc phiên khi cây làm việc còn bẩn.
-- **Hiến pháp dự án** ([`docs/constitution.md`](docs/constitution.md)): spec là nguồn sự thật, truy vết đầy đủ, đơn giản
-  nhất có thể, bảo mật mặc định, quan sát được, thay đổi nhỏ và đảo ngược được, một toolchain duy nhất.
-- **Giới hạn sửa lỗi:** cùng một test thất bại sau 3 lần sửa trung thực → task bị đánh dấu `blocked` kèm chẩn đoán,
-  agent dừng lại thay vì lặp vô hạn.
+- **No code without an approved spec:** `sdd gate implement <id>` must be open before anything is written under `src/`.
+- **Status changes only through the CLI:** `draft → clarified → approved → planned → tasked → implementing → verified → shipped`;
+  a hook blocks hand edits to the frontmatter, and only a human can run `sdd approve`.
+- **Guard hooks** (`.claude/hooks/`): block dangerous shell commands, block writes outside an agent's lane, prevent weakening
+  tests, auto-format on edit, refuse to end a session with a dirty working tree.
+- **Project constitution** ([`docs/constitution.md`](docs/constitution.md)): the spec is the source of truth, full traceability,
+  the simplest design that works, security by default, observability, small reversible changes, a single toolchain.
+- **Bounded fixing:** the same test still failing after 3 honest attempts → the task is marked `blocked` with a diagnosis
+  and the agent stops instead of looping.
 
-### Truy vết từ yêu cầu đến bằng chứng
+### Traceability from requirement to evidence
 
 ```text
-REQ-n  →  AC-n.m (EARS)  →  T### (task)  →  TC-### (test case người dùng)  →  testing/e2e/TC-###.spec.ts  (tiêu đề chứa "NNN:AC-n.m")
+REQ-n  →  AC-n.m (EARS)  →  T### (task)  →  TC-### (user-level test case)  →  testing/e2e/TC-###.spec.ts  (title contains "NNN:AC-n.m")
 ```
 
-`sdd trace` dựng ma trận này và phải **không còn khoảng trống** trước khi một module được coi là *verified*. Hiện kho mã
-có **hơn 2 000 script E2E** do QA agent lưu lại, chạy lại được không cần AI bằng `sdd run test:modules -- NNN`.
+`sdd trace` builds this matrix, and it must show **zero gaps** before a module counts as *verified*. The repository holds
+**more than 2,000 E2E scripts** saved by the QA agent, replayable without any AI via `sdd run test:modules -- NNN`.
 
-### Hai mô hình kiểm thử
+### Two testing models
 
-| Mã nguồn | Cách kiểm chứng |
+| Code | How it is verified |
 |---|---|
-| **Nền tảng** — `packages/*`, `apps/api/src/common`, `apps/web/src/{app,layouts,lib,components}`, `tests/e2e` | Test-first: test tự động được viết và thấy thất bại trước khi cài đặt; CI chạy trên mọi thay đổi |
-| **Module tính năng** — `specs/NNN-*` | Không viết test bằng tay: mỗi AC có test case cấp người dùng trong `test-cases.md`; một **QA agent riêng** thực thi như người dùng thật bằng Playwright MCP, lưu một script cho mỗi test case. Agent cài đặt không bao giờ sửa script hay kết quả mong đợi |
+| **Foundation** — `packages/*`, `apps/api/src/common`, `apps/web/src/{app,layouts,lib,components}`, `tests/e2e` | Test-first: an automated test is written and seen to fail before the implementation; CI runs it on every change |
+| **Feature modules** — `specs/NNN-*` | No hand-written test code: every AC has user-level test cases in `test-cases.md`; a **separate QA agent** runs them like a real user through Playwright MCP and saves one script per test case. The implementing agent never edits those scripts or the expected results |
 
-### Bắt đầu một tính năng mới với Claude Code
+### Starting a new feature with Claude Code
 
 ```text
-/sdd-spec <mô tả tính năng>     # tạo specs/NNN-slug/spec.md trên nhánh feat/NNN-slug
-/sdd-clarify NNN                # làm rõ điểm mơ hồ
-# con người, ở terminal: node .sdd/scripts/sdd.mjs approve NNN --by "Tên bạn"
-/sdd-plan NNN  →  /sdd-tasks NNN  →  /sdd-analyze NNN    # hoặc /sdd-auto --feature NNN
-/module NNN                     # test-cases.md rồi cài đặt
-/test-module NNN                # QA chạy và lưu script
-/sdd-ship NNN                   # mở pull request
-/sdd-status                     # xem toàn cảnh pipeline
+/sdd-spec <feature description>  # creates specs/NNN-slug/spec.md on branch feat/NNN-slug
+/sdd-clarify NNN                 # resolve ambiguities
+# human, in the terminal: node .sdd/scripts/sdd.mjs approve NNN --by "Your name"
+/sdd-plan NNN  →  /sdd-tasks NNN  →  /sdd-analyze NNN    # or /sdd-auto --feature NNN
+/module NNN                      # test-cases.md, then the implementation
+/test-module NNN                 # QA runs the cases and saves the scripts
+/sdd-ship NNN                    # opens a pull request
+/sdd-status                      # the whole pipeline at a glance
 ```
 
-Chạy không giám sát: `node .sdd/scripts/sdd.mjs pipeline --feature NNN`. Chạy trên GitHub: gắn label `sdd:spec` vào
-một issue — workflow `sdd-spec.yml` sinh spec thành pull request, `sdd-build.yml` build spec đã được duyệt, và
-`claude-review.yml` review mọi pull request.
+Unattended run: `node .sdd/scripts/sdd.mjs pipeline --feature NNN`. On GitHub: label an issue `sdd:spec` — the
+`sdd-spec.yml` workflow turns it into a spec pull request, `sdd-build.yml` builds approved specs, and `claude-review.yml`
+reviews every pull request.
 
-### Một phiên `/module NNN` diễn ra thế nào
+### What a `/module NNN` session looks like
 
-| Bước | Agent làm gì | Đọc / ghi |
+| Step | What the agent does | Reads / writes |
 |---|---|---|
-| 0 | Đồng bộ trạng thái, đọc khối **Handoff** cuối để làm tiếp đúng chỗ nếu phiên trước bị ngắt | `specs/NNN-*/state.json`, `progress.md` |
-| 1 | Đọc spec và đúng các file sẽ sửa; nạp skill theo tầng (NestJS, React, TypeScript) | `spec.md`, `docs/steering/*` |
-| 2 | Viết **test case cấp người dùng** cho mọi AC trước khi code | `test-cases.md` |
-| 3 | Cài đặt từng task, giữ build xanh, **mỗi task một commit** (`feat(NNN): T012 …`) | `apps/`, `tasks.md`, `progress.md` |
-| 4 | Chạy lint, typecheck, test một lần và ghi kết quả thật | `progress.md` |
-| Kết thúc | Trước khi dừng: ghi Handoff, cập nhật dashboard | `progress.md`, `specs/dashboard.html` |
+| 0 | Syncs the state and reads the last **Handoff** block, to resume exactly where an interrupted session stopped | `specs/NNN-*/state.json`, `progress.md` |
+| 1 | Reads the spec and only the files it will change; loads skills per layer (NestJS, React, TypeScript) | `spec.md`, `docs/steering/*` |
+| 2 | Writes **user-level test cases** for every AC before any code | `test-cases.md` |
+| 3 | Implements task by task, keeps the build green, **one commit per task** (`feat(NNN): T012 …`) | `apps/`, `tasks.md`, `progress.md` |
+| 4 | Runs lint, typecheck and tests once and records the real results | `progress.md` |
+| End | Before stopping: writes a Handoff and updates the dashboard | `progress.md`, `specs/dashboard.html` |
 
-Sau đó một phiên **khác** chạy `/test-module NNN`: QA agent mở trình duyệt qua Playwright MCP, làm theo từng test case như
-người dùng thật, lưu script `testing/e2e/TC-###.spec.ts` và chỉ nó mới được đánh dấu module là *verified*.
+Then a **different** session runs `/test-module NNN`: the QA agent opens a browser through Playwright MCP, follows every test
+case like a real user, saves `testing/e2e/TC-###.spec.ts` — and only it may mark the module *verified*.
 
-Tài liệu chi tiết: [`docs/WORKFLOW.md`](docs/WORKFLOW.md) · [`docs/AGENT-PLAYBOOK.md`](docs/AGENT-PLAYBOOK.md) ·
+Further reading: [`docs/WORKFLOW.md`](docs/WORKFLOW.md) · [`docs/AGENT-PLAYBOOK.md`](docs/AGENT-PLAYBOOK.md) ·
 [`CLAUDE.md`](CLAUDE.md) · [`specs/index.html`](specs/index.html).
 
-### Tham khảo
+### References
 
-Quy trình kết hợp những ý tưởng mạnh nhất từ (xem [ADR-0001](docs/adr/0001-adopt-spec-driven-development.md)):
+The process combines the strongest ideas from (see [ADR-0001](docs/adr/0001-adopt-spec-driven-development.md)):
 [github/spec-kit](https://github.com/github/spec-kit) ·
 [AWS Kiro specs](https://kiro.dev/docs/specs/) / [gotalab/cc-sdd](https://github.com/gotalab/cc-sdd) ·
 [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) ·
@@ -534,5 +534,5 @@ Quy trình kết hợp những ý tưởng mạnh nhất từ (xem [ADR-0001](do
 ---
 
 <div align="center">
-<sub>汉 SAT — Học tiếng Trung theo cách của giáo viên, luyện tập theo cách của học viên.</sub>
+<sub>汉 SAT — Teach Chinese the teacher's way, practise it the student's way.</sub>
 </div>
