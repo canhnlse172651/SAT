@@ -18,15 +18,15 @@ nơi học viên dùng tiếng Trung trong các tình huống đời thường m
 ![Spec-Driven](https://img.shields.io/badge/workflow-Spec--Driven_·_AI_agents-7C3AED)
 
 [Tổng quan](#1-project-overview) ·
-[Học tập](#-phần-1--học-tập) ·
-[Giải trí](#-phần-2--giải-trí-thành-phố-chibi-giao-tiếp) ·
+[Học tập](#phần-1--học-tập) ·
+[Giải trí](#phần-2--giải-trí-thành-phố-chibi-giao-tiếp) ·
 [Công nghệ](#3-technology-stack) ·
 [Kiến trúc](#4-system-architecture) ·
 [Cấu trúc](#5-project-structure) ·
 [Cài đặt](#6-installation--setup) ·
 [Sử dụng](#7-usage) ·
 [Triển khai](#8-deployment) ·
-[Quy trình AI](#-ai-driven-development-workflow)
+[Quy trình AI](#ai-driven-development-workflow)
 
 </div>
 
@@ -41,7 +41,7 @@ hữu một *workspace* riêng, tách biệt hoàn toàn với giáo viên khác
 <tr>
 <td width="50%" valign="top">
 
-**📚 Học tập**
+**Học tập**
 
 Toàn bộ vòng đời một lớp tiếng Trung: giáo viên **soạn giáo trình (thủ công hoặc bằng AI)**, mở lớp, giao bài tập
 có hạn nộp, ra bài thi, theo dõi ai đã làm, ai chưa làm. Học viên học bài, làm bài được **chấm tự động**, xem lại
@@ -50,7 +50,7 @@ có hạn nộp, ra bài thi, theo dõi ai đã làm, ai chưa làm. Học viên
 </td>
 <td width="50%" valign="top">
 
-**🌆 Giải trí**
+**Giải trí**
 
 Một **thành phố chibi 3D** nơi mỗi học viên hóa thân vào nhân vật của chính mình, đi dạo và bước vào nhà hàng,
 khách sạn, siêu thị, nhà ga, sân bay… để **giao tiếp bằng tiếng Trung** với người trong đó. Ngôn ngữ trở thành
@@ -68,15 +68,15 @@ một phần của sinh hoạt hằng ngày, không chỉ là bài trên lớp.
 
 > **Điểm đặc biệt:** toàn bộ dự án — từ đặc tả, thiết kế, mã nguồn đến kiểm thử — được vận hành bằng một
 > **quy trình Spec-Driven Development do các AI agent thực hiện**, con người chỉ giữ hai quyết định:
-> *duyệt đặc tả* và *duyệt triển khai production*. Xem [AI-Driven Development Workflow](#-ai-driven-development-workflow).
+> *duyệt đặc tả* và *duyệt triển khai production*. Xem [AI-Driven Development Workflow](#ai-driven-development-workflow).
 
 ---
 
 ## 2. Key Features
 
-### 📚 Phần 1 — Học tập
+### Phần 1 — Học tập
 
-#### 👩‍🏫 Dành cho giáo viên
+#### Dành cho giáo viên
 
 | Tính năng | Mô tả |
 |---|---|
@@ -104,7 +104,7 @@ một phần của sinh hoạt hằng ngày, không chỉ là bài trên lớp.
 </tr>
 </table>
 
-#### 🧑‍🎓 Dành cho học viên
+#### Dành cho học viên
 
 | Tính năng | Mô tả |
 |---|---|
@@ -131,7 +131,7 @@ một phần của sinh hoạt hằng ngày, không chỉ là bài trên lớp.
 <sub>Ảnh phần Học tập lấy từ prototype giao diện (<code>specs/screen-flow-design.html</code>) với dữ liệu mẫu, riêng bục vinh danh 3D
 là ảnh chụp ứng dụng đang chạy. Ảnh phần Giải trí đều chụp từ ứng dụng đang chạy.</sub>
 
-### 🌆 Phần 2 — Giải trí: Thành phố chibi giao tiếp
+### Phần 2 — Giải trí: Thành phố chibi giao tiếp
 
 > **Ý tưởng:** học ngoại ngữ hiệu quả nhất khi được *dùng* nó mỗi ngày. Thay vì thêm bài tập, SAT xây một **thành phố
 > chibi** cho học viên hòa mình vào nhân vật của chính họ — đi gọi món ở nhà hàng, nhận phòng khách sạn, mua vé tàu,
@@ -174,15 +174,15 @@ là ảnh chụp ứng dụng đang chạy. Ảnh phần Giải trí đều ch�
 
 | Chủ đề | Các chặng của câu chuyện |
 |---|---|
-| 🍜 **Nhà hàng** · 餐厅 cāntīng | Vào quán và gọi món → Gọi thêm, đổi món → Trò chuyện với đầu bếp → Thanh toán ở quầy → Ra về |
-| 🏨 **Khách sạn** · 酒店 jiǔdiàn | Nhận phòng → Gặp nhân viên buồng phòng → Báo phòng có vấn đề → Gọi đồ ăn lên phòng → Trả phòng |
-| 🛒 **Siêu thị & chợ** · 超市和市场 | Tìm hàng trong siêu thị → Hỏi giá và mặc cả → Thanh toán ở quầy |
-| 🧋 **Trà sữa & cà phê** · 奶茶店和咖啡馆 | Gọi trà sữa → Gọi cà phê → Đồ uống bị làm nhầm |
-| 🚕 **Đi lại & hỏi đường** · 出行和问路 | Hỏi đường → Đi taxi → Đi tàu điện ngầm |
-| 🏥 **Bệnh viện & nhà thuốc** · 医院和药店 | Đặt lịch khám → Khám bệnh → Mua thuốc |
-| 🏦 **Ngân hàng & bưu điện** · 银行和邮局 | Đổi tiền → Làm thẻ ngân hàng → Gửi bưu kiện |
-| 🚄 **Ga tàu** · 火车站 huǒchēzhàn | Mua vé tàu → Tàu bị trễ → Lên tàu tìm chỗ |
-| ✈️ **Sân bay** · 机场 jīchǎng | Làm thủ tục bay → Đổi tiền → Mua thẻ SIM → Qua cửa xuất cảnh |
+| **Nhà hàng** · 餐厅 cāntīng | Vào quán và gọi món → Gọi thêm, đổi món → Trò chuyện với đầu bếp → Thanh toán ở quầy → Ra về |
+| **Khách sạn** · 酒店 jiǔdiàn | Nhận phòng → Gặp nhân viên buồng phòng → Báo phòng có vấn đề → Gọi đồ ăn lên phòng → Trả phòng |
+| **Siêu thị & chợ** · 超市和市场 | Tìm hàng trong siêu thị → Hỏi giá và mặc cả → Thanh toán ở quầy |
+| **Trà sữa & cà phê** · 奶茶店和咖啡馆 | Gọi trà sữa → Gọi cà phê → Đồ uống bị làm nhầm |
+| **Đi lại & hỏi đường** · 出行和问路 | Hỏi đường → Đi taxi → Đi tàu điện ngầm |
+| **Bệnh viện & nhà thuốc** · 医院和药店 | Đặt lịch khám → Khám bệnh → Mua thuốc |
+| **Ngân hàng & bưu điện** · 银行和邮局 | Đổi tiền → Làm thẻ ngân hàng → Gửi bưu kiện |
+| **Ga tàu** · 火车站 huǒchēzhàn | Mua vé tàu → Tàu bị trễ → Lên tàu tìm chỗ |
+| **Sân bay** · 机场 jīchǎng | Làm thủ tục bay → Đổi tiền → Mua thẻ SIM → Qua cửa xuất cảnh |
 
 **Nguyên tắc nội dung:** kịch bản cố định, giống nhau cho mọi workspace, được giáo viên tiếng Trung rà soát; chỉ dùng từ
 trong phạm vi HSK 1 – 3 (từ vượt cấp luôn được liệt kê là từ mới); tiến độ là riêng tư, không tính vào điểm lớp.
@@ -423,7 +423,7 @@ flowchart LR
 
 ---
 
-## 🤖 AI-Driven Development Workflow
+## AI-Driven Development Workflow
 
 SAT được xây dựng bởi **các AI agent (Claude) theo quy trình Spec-Driven Development**. Agent làm toàn bộ công việc;
 con người giữ **hai quyết định**: duyệt đặc tả và duyệt triển khai production. Mọi "đã xong" đều được **máy kiểm chứng**
@@ -431,16 +431,16 @@ con người giữ **hai quyết định**: duyệt đặc tả và duyệt tri�
 
 ```mermaid
 flowchart LR
-  IDEA(["💡 Ý tưởng / yêu cầu"]) --> SPEC["/sdd-spec<br/>spec.md · EARS"]
+  IDEA(["Ý tưởng / yêu cầu"]) --> SPEC["/sdd-spec<br/>spec.md · EARS"]
   SPEC --> CLAR["/sdd-clarify<br/>tối đa 5 câu hỏi / vòng"]
-  CLAR --> H1{{"👤 Duyệt spec"}}
+  CLAR --> H1{{"Duyệt spec"}}
   H1 --> PLAN["/sdd-plan<br/>plan · data model · contracts · ADR"]
   PLAN --> TASKS["/sdd-tasks<br/>tasks.md"]
   TASKS --> ANA["/sdd-analyze<br/>reviewer độc lập"]
   ANA --> MOD["/module NNN<br/>test-cases.md → code"]
   MOD --> QA["/test-module NNN<br/>QA agent · Playwright MCP"]
   QA --> SHIP["/sdd-ship<br/>Pull request"]
-  SHIP --> CI["CI"] --> STG["Staging"] --> H2{{"👤 Duyệt production"}} --> PROD(["🚀 Production"])
+  SHIP --> CI["CI"] --> STG["Staging"] --> H2{{"Duyệt production"}} --> PROD(["Production"])
 ```
 
 ### Agent theo vai trò — mỗi agent ở đúng làn của mình
@@ -490,7 +490,7 @@ có **hơn 2 000 script E2E** do QA agent lưu lại, chạy lại được khô
 ```text
 /sdd-spec <mô tả tính năng>     # tạo specs/NNN-slug/spec.md trên nhánh feat/NNN-slug
 /sdd-clarify NNN                # làm rõ điểm mơ hồ
-# 👤 con người, ở terminal: node .sdd/scripts/sdd.mjs approve NNN --by "Tên bạn"
+# con người, ở terminal: node .sdd/scripts/sdd.mjs approve NNN --by "Tên bạn"
 /sdd-plan NNN  →  /sdd-tasks NNN  →  /sdd-analyze NNN    # hoặc /sdd-auto --feature NNN
 /module NNN                     # test-cases.md rồi cài đặt
 /test-module NNN                # QA chạy và lưu script
@@ -511,7 +511,7 @@ một issue — workflow `sdd-spec.yml` sinh spec thành pull request, `sdd-buil
 | 2 | Viết **test case cấp người dùng** cho mọi AC trước khi code | `test-cases.md` |
 | 3 | Cài đặt từng task, giữ build xanh, **mỗi task một commit** (`feat(NNN): T012 …`) | `apps/`, `tasks.md`, `progress.md` |
 | 4 | Chạy lint, typecheck, test một lần và ghi kết quả thật | `progress.md` |
-| ⏹ | Trước khi dừng: ghi Handoff, cập nhật dashboard | `progress.md`, `specs/dashboard.html` |
+| Kết thúc | Trước khi dừng: ghi Handoff, cập nhật dashboard | `progress.md`, `specs/dashboard.html` |
 
 Sau đó một phiên **khác** chạy `/test-module NNN`: QA agent mở trình duyệt qua Playwright MCP, làm theo từng test case như
 người dùng thật, lưu script `testing/e2e/TC-###.spec.ts` và chỉ nó mới được đánh dấu module là *verified*.
