@@ -118,18 +118,35 @@ becomes part of daily life, not just homework.
 
 <p align="center">
 <img src="docs/images/readme/hv-learning.jpg" alt="Student: class page, lesson, flashcards, exercise review" width="100%"><br>
-<sub><b>On the phone</b> — class page · dialogue lesson with pinyin and translation · flashcards · reviewing an exercise with answers and explanations.</sub>
+<sub><b>Studying on the phone</b> — class page · dialogue lesson with pinyin and translation · flashcards · reviewing an exercise.</sub>
 </p>
+
+**Exercises, exams and ranking — on desktop**
 
 <table>
 <tr>
-<td width="58%"><img src="docs/images/readme/hv-exams-ranking.jpg" alt="Student: my classes, exam result, leaderboard"><br><sub><b>My classes · exam result · leaderboard</b> on the phone.</sub></td>
-<td width="42%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="3D podium"><br><sub><b>3D podium</b> on desktop — the class top 3 with gold, silver and bronze medals, the rest of the class beside them, each as their own chibi character.</sub></td>
+<td width="50%"><img src="docs/images/readme/hv-exercise-desktop.jpg" alt="Doing an exercise set on desktop"><br><sub><b>Doing an exercise set</b> — question navigator, multiple choice, fill in the blank; answers are saved as the student goes.</sub></td>
+<td width="50%"><img src="docs/images/readme/hv-exercise-review-desktop.jpg" alt="Exercise result with answers and explanations"><br><sub><b>Exercise result</b> — score, then every question with the student's answer, the correct answer and the explanation.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/hv-exam-desktop.jpg" alt="Taking an exam on desktop"><br><sub><b>Taking an exam</b> — countdown timer, question grid, one question at a time, autosave.</sub></td>
+<td width="50%"><img src="docs/images/readme/hv-exam-list-desktop.jpg" alt="Exam list"><br><sub><b>My exams</b> — open, upcoming and submitted exams with their schedule and score.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/images/readme/leaderboard-podium.jpg" alt="3D podium"><br><sub><b>3D podium</b> — the class top 3 with gold, silver and bronze medals, the rest of the class beside them, each as their own chibi character.</sub></td>
 </tr>
 </table>
 
-<sub>The Learning screenshots come from the UI prototype (<code>specs/screen-flow-design.html</code>) with sample data; the 3D podium
-is a screenshot of the running app. All Entertainment screenshots are taken from the running app. The UI itself is in Vietnamese.</sub>
+**The same on the phone**
+
+<p align="center">
+<img src="docs/images/readme/hv-exercise-exam-phone.jpg" alt="Student on the phone: exercise, exercise result, exam, exam score, leaderboard" width="100%"><br>
+<sub>Doing an exercise · exercise result with answers and explanations · writing Hanzi in an exam · exam score right after submitting · the class leaderboard.</sub>
+</p>
+
+<sub>Screenshots of exercises, exams and the leaderboard are taken from the running app with sample data; the first phone
+row (class page, lesson, flashcards) and the teacher screenshots come from the UI prototype (<code>specs/screen-flow-design.html</code>).
+All Entertainment screenshots are taken from the running app. The UI itself is in Vietnamese.</sub>
 
 ### Part 2 — Entertainment: the chibi conversation city
 
@@ -159,16 +176,32 @@ is a screenshot of the running app. All Entertainment screenshots are taken from
 7. **Come back every day** — the **"Today {k}/{n}"** label on each building resets at midnight, encouraging students to visit the
    city regularly.
 
+**Every topic, on desktop** — the first turn of each story
+
 <table>
 <tr>
-<td width="50%"><img src="docs/images/readme/topic-restaurant.jpg" alt="Restaurant topic"><br><sub><b>Restaurant · 餐厅</b> — the waiter asks "请问几位？"; a wrong pick gets a hint: they are asking how many people, not how many dishes.</sub></td>
-<td width="50%"><img src="docs/images/readme/topic-hotel.jpg" alt="Hotel topic"><br><sub><b>Hotel · 酒店</b> — the last stage, "Checking out", at the front desk.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-restaurant.jpg" alt="Restaurant · 餐厅"><br><sub><b>Restaurant · 餐厅</b> — the waiter asks "请问几位？" (how many people?); a wrong pick gets its own hint.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-hotel.jpg" alt="Hotel · 酒店"><br><sub><b>Hotel · 酒店</b> — checking in at the front desk, the first of 5 stages.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-supermarket.jpg" alt="Supermarket & market · 超市和市场"><br><sub><b>Supermarket & market · 超市和市场</b> — asking a shop assistant where the milk is.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/images/readme/topic-supermarket.jpg" alt="Supermarket and market topic"><br><sub><b>Supermarket & market · 超市和市场</b> — find products, bargain with the stallholder, pay at the till.</sub></td>
-<td width="50%"><img src="docs/images/readme/topic-train-station.jpg" alt="Train station topic"><br><sub><b>Train station · 火车站</b> — buying a ticket to Shanghai; the hint points out the 昨天 / 明天 mix-up.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-milk-tea.jpg" alt="Milk tea & coffee · 奶茶店和咖啡馆"><br><sub><b>Milk tea & coffee · 奶茶店和咖啡馆</b> — ordering a milk tea at the counter.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-getting-around.jpg" alt="Getting around · 出行和问路"><br><sub><b>Getting around · 出行和问路</b> — asking a passer-by the way to the metro.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-hospital.jpg" alt="Hospital & pharmacy · 医院和药店"><br><sub><b>Hospital & pharmacy · 医院和药店</b> — booking an appointment; the hint reminds the student they are the patient.</sub></td>
+</tr>
+<tr>
+<td width="33%"><img src="docs/images/readme/topic-bank-post.jpg" alt="Bank & post office · 银行和邮局"><br><sub><b>Bank & post office · 银行和邮局</b> — exchanging dollars for yuan at the bank counter.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-train-station.jpg" alt="Train station · 火车站"><br><sub><b>Train station · 火车站</b> — buying a ticket to Shanghai; the hint points out the measure word 张.</sub></td>
+<td width="33%"><img src="docs/images/readme/topic-airport.jpg" alt="Airport · 机场"><br><sub><b>Airport · 机场</b> — checking in for the flight with passport and ticket.</sub></td>
 </tr>
 </table>
+
+**Every topic, on the phone**
+
+<p align="center">
+<img src="docs/images/readme/topics-phone.jpg" alt="All 9 conversation topics on a phone" width="100%"><br>
+<sub>Restaurant · Hotel · Supermarket & market · Milk tea & coffee · Getting around (top row) — Hospital & pharmacy · Bank & post office · Train station · Airport (bottom row).</sub>
+</p>
 
 **9 everyday conversation topics** (HSK 1 – 3)
 
