@@ -349,7 +349,16 @@
   text-overflow: ellipsis;
   font-weight: 600;
 }
+/* The name is cut with "…" and the "Bạn" chip after it never shrinks (V26-116: every HV is listed, on phones too). */
+.rk-lrow .rk-lrow__name {
+  display: block;
+  flex: 0 1 auto;
+}
+.rk-lrow .rk-lrow__pts {
+  margin-left: auto;
+}
 .rk-me {
+  flex-shrink: 0;
   padding: 0 var(--sp-2);
   border-radius: var(--r-pill);
   background: var(--brand-soft);

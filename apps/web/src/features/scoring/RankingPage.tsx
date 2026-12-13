@@ -75,10 +75,8 @@ function Board({ board }: { board: LearnRanking }) {
               >
                 <RankBadge rank={r.rank} />
                 <Avatar name={r.name} src={r.avatarUrl ?? undefined} size="sm" />
-                <span className="rk-lrow__name">
-                  {r.name}
-                  {r.me && <span className="rk-me">Bạn</span>}
-                </span>
+                <span className="rk-lrow__name">{r.name}</span>
+                {r.me && <span className="rk-me">Bạn</span>}
                 {r.rank === null && <span className="sr-only">{M.noRank}</span>}
                 <span className="rk-lrow__pts num">{formatScore(r.score)}</span>
                 <span className="small muted">điểm</span>
