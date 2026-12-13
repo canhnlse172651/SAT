@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/images/readme/city-map-overview.jpg" alt="Bản đồ thành phố 3D Giải trí của SAT" width="100%">
+<img src="docs/images/readme/city-map-overview.jpg" alt="Thành phố chibi 3D của SAT" width="100%">
 
 # 汉 SAT — Nền tảng dạy & học tiếng Trung
 
-**Dành cho giáo viên tiếng Trung độc lập (HSK 1 – 9): soạn giáo trình, mở lớp, giao bài, chấm tự động, xếp hạng —
-và một thành phố 3D trực tuyến nơi học viên luyện giao tiếp, chơi trò chơi và kiếm xu.**
+**Lớp học trực tuyến cho giáo viên tiếng Trung độc lập (HSK 1 – 9) — kết hợp với một thành phố chibi 3D,
+nơi học viên dùng tiếng Trung trong các tình huống đời thường mỗi ngày.**
 
 ![Node.js 24](https://img.shields.io/badge/Node.js-24_LTS-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6.0_strict-3178C6?logo=typescript&logoColor=white)
@@ -18,7 +18,8 @@ và một thành phố 3D trực tuyến nơi học viên luyện giao tiếp, c
 ![Spec-Driven](https://img.shields.io/badge/workflow-Spec--Driven_·_AI_agents-7C3AED)
 
 [Tổng quan](#1-project-overview) ·
-[Tính năng](#2-key-features) ·
+[Học tập](#-phần-1--học-tập) ·
+[Giải trí](#-phần-2--giải-trí-thành-phố-chibi-giao-tiếp) ·
 [Công nghệ](#3-technology-stack) ·
 [Kiến trúc](#4-system-architecture) ·
 [Cấu trúc](#5-project-structure) ·
@@ -33,21 +34,37 @@ và một thành phố 3D trực tuyến nơi học viên luyện giao tiếp, c
 
 ## 1. Project Overview
 
-**SAT** là nền tảng web cho **giáo viên dạy tiếng Trung làm việc độc lập**. Mỗi giáo viên (GV) sở hữu một
-*workspace* tách biệt hoàn toàn: tự xây giáo trình theo cấp HSK, mở lớp, tạo tài khoản học viên (HV), đặt hạn nộp,
-ra đề thi và theo dõi ai đã làm bài nào. Học viên học bài, làm bài tập và bài thi được **chấm tự động**, xem lại
-đáp án và leo **bảng xếp hạng của lớp**.
+**SAT** là nền tảng web dành cho **giáo viên dạy tiếng Trung làm việc độc lập** và học viên của họ. Mỗi giáo viên sở
+hữu một *workspace* riêng, tách biệt hoàn toàn với giáo viên khác. Sản phẩm gồm hai mảng bổ trợ cho nhau:
 
-Bên cạnh việc học trên lớp, mỗi học viên có khu **Giải trí** — một **thành phố 3D trực tuyến** của workspace, nơi
-nhân vật chibi của chính họ đi dạo, gặp bạn cùng workspace theo thời gian thực, **luyện hội thoại tiếng Trung qua
-các câu chuyện 3D** (nhà hàng, khách sạn, sân bay…), chơi trò chơi từ vựng, nhận nhiệm vụ hằng ngày và tiêu xu
-trong cửa hàng.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**📚 Học tập**
+
+Toàn bộ vòng đời một lớp tiếng Trung: giáo viên **soạn giáo trình (thủ công hoặc bằng AI)**, mở lớp, giao bài tập
+có hạn nộp, ra bài thi, theo dõi ai đã làm, ai chưa làm. Học viên học bài, làm bài được **chấm tự động**, xem lại
+đáp án và theo dõi **xếp hạng của lớp**.
+
+</td>
+<td width="50%" valign="top">
+
+**🌆 Giải trí**
+
+Một **thành phố chibi 3D** nơi mỗi học viên hóa thân vào nhân vật của chính mình, đi dạo và bước vào nhà hàng,
+khách sạn, siêu thị, nhà ga, sân bay… để **giao tiếp bằng tiếng Trung** với người trong đó. Ngôn ngữ trở thành
+một phần của sinh hoạt hằng ngày, không chỉ là bài trên lớp.
+
+</td>
+</tr>
+</table>
 
 | | Giáo viên (GV) | Học viên (HV) |
 |---|---|---|
 | **Thiết bị** | Web desktop (≥ 1280 px) | Web mobile-first (360 – 430 px), cài được như ứng dụng (PWA) |
-| **Việc chính** | Soạn giáo trình & bài, quản lý lớp và học viên, hạn nộp, bài thi, theo dõi tiến độ | Học bài, làm bài tập (1 lần / bộ), thi, xem đáp án, xếp hạng, hồ sơ, Giải trí |
-| **Nguyên tắc** | Giáo viên luôn kiểm soát nội dung đến tay học viên | Tiến độ tự học là riêng tư, không tính vào điểm lớp |
+| **Tài khoản** | Tự đăng ký, là chủ workspace | Do giáo viên tạo và kích hoạt qua email |
+| **Nguyên tắc** | Giáo viên luôn kiểm soát nội dung đến tay học viên — kể cả nội dung do AI tạo | Tiến độ ở khu Giải trí là riêng tư, không tính vào điểm lớp |
 
 > **Điểm đặc biệt:** toàn bộ dự án — từ đặc tả, thiết kế, mã nguồn đến kiểm thử — được vận hành bằng một
 > **quy trình Spec-Driven Development do các AI agent thực hiện**, con người chỉ giữ hai quyết định:
@@ -57,67 +74,118 @@ trong cửa hàng.
 
 ## 2. Key Features
 
-### 🏫 Dạy & học trên lớp
+### 📚 Phần 1 — Học tập
 
-| Module | Chức năng |
+#### 👩‍🏫 Dành cho giáo viên
+
+| Tính năng | Mô tả |
 |---|---|
-| **001 · Tài khoản & Xác thực** | GV tự đăng ký; GV nhập email HV (đơn lẻ hoặc Excel) → hệ thống gửi mật khẩu ngẫu nhiên; khóa / mở khóa tài khoản |
-| **002 · Giáo trình & Bài** | Giáo trình theo cấp HSK → các Bài, mỗi Bài gồm *Bài học* và *Bài tập*; soạn thủ công, xuất bản, xem trước như học viên |
-| **003 · Lớp học** | Lớp, thành viên, ẩn / hiện từng phần theo lớp, hạn nộp theo từng bộ bài tập, email nhắc lúc 08:00 |
-| **004 · Bài học & Flashcard** | Các bước học gồm khối từ vựng, ngữ pháp, hội thoại, văn bản, flashcard, video, ảnh, âm thanh |
-| **005 · Bài tập** | 6 dạng câu hỏi chấm tự động (trắc nghiệm, điền chỗ trống, nối cặp, sắp xếp câu, viết chữ Hán theo pinyin, đọc hiểu), làm 1 lần, xem lại đáp án + giải thích |
-| **006 · Bài thi** | Đề thi độc lập giao cho nhiều lớp, một lịch (mở · thời lượng · đóng), tự nộp khi hết giờ, điểm 0 – 100 ngay, đáp án sau khi đóng |
-| **008 · Điểm & Xếp hạng** | Điểm xếp hạng = 30 % trung bình bài tập + 70 % trung bình bài thi; bục vinh danh 3D theo lớp |
-| **011 · Hồ sơ học viên** | Hồ sơ cá nhân, ảnh bìa, nhân vật chibi tùy biến, hồ sơ bạn cùng lớp |
-| **025 · Ứng dụng cài đặt (PWA)** | Cài lên điện thoại / máy tính, mở đúng màn hình chính theo vai trò, màn hình riêng khi mất mạng |
+| **Giáo trình & Bài** | Mỗi giáo trình là một cấp HSK, gồm các Bài; mỗi Bài có hai phần **Bài học** và **Bài tập**. Xuất bản từng mục, xem trước đúng như học viên thấy |
+| **Soạn bài thủ công** | Bài học chia thành các bước, mỗi bước ghép từ các khối: từ vựng, ngữ pháp, hội thoại, văn bản, flashcard, video, ảnh, âm thanh |
+| **Soạn bài bằng AI** *(đang phát triển)* | Tải lên tài liệu PDF / Word của chính giáo viên kèm mô tả ngắn → AI tạo bản nháp Bài học và Bài tập đúng cấp HSK → giáo viên xem trước, chỉnh sửa, và chỉ khi bấm **"Duyệt"** nội dung mới đến học viên |
+| **Bài tập chấm tự động** | 6 dạng câu hỏi: trắc nghiệm, điền chỗ trống, nối cặp, sắp xếp từ thành câu, viết chữ Hán theo pinyin, đọc hiểu; kèm đáp án và giải thích |
+| **Lớp học & học viên** | Tạo lớp gắn giáo trình, thêm học viên đơn lẻ hoặc từ Excel, kích hoạt tài khoản qua email, ẩn / hiện từng phần của Bài theo từng lớp |
+| **Hạn nộp & theo dõi** | Đặt hạn nộp cho từng bộ bài tập theo lớp, xem ngay ai **Đã làm / Chưa làm**, nhận diện nộp muộn; email nhắc tự động lúc 08:00 ngày đến hạn |
+| **Bài thi** | Soạn đề, giao cho nhiều lớp, một lịch thi (giờ mở · thời lượng · giờ đóng), theo dõi trực tiếp ai đã nộp, đang làm, chưa làm |
+| **Xếp hạng lớp** | Điểm xếp hạng = **30 %** trung bình bài tập + **70 %** trung bình bài thi, cập nhật theo thời gian thực |
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/readme/teacher-lesson-editor.jpg" alt="Màn hình soạn bài của giáo viên"><br><sub><b>GV · Soạn bài</b> — bước học gồm nhiều khối nội dung, lưu nháp và xuất bản từng mục.</sub></td>
-<td width="50%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="Bảng xếp hạng lớp với bục vinh danh 3D"><br><sub><b>HV · Bảng xếp hạng</b> — bục vinh danh 3D với chibi của chính học viên, đồng hạng được xử lý đúng.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-lesson-manual-or-ai.jpg" alt="Soạn bài thủ công hoặc bằng AI"><br><sub><b>Soạn bài</b> — chọn soạn thủ công hoặc tải tài liệu lên để AI tạo bản nháp.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-ai-review.jpg" alt="Review nội dung AI"><br><sub><b>Review nội dung AI</b> — xem trước trên web / mobile, chỉnh sửa, rồi mới "Duyệt".</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/gv-exercise-editor.jpg" alt="Soạn bộ bài tập"><br><sub><b>Soạn bài tập</b> — bộ bài tập liên kết với bước học, khóa cấu trúc khi đã có bài nộp.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-exam-results.jpg" alt="Kết quả bài thi"><br><sub><b>Kết quả bài thi</b> — theo dõi từng lớp: đã nộp, đang làm, chưa làm, điểm trung bình.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/gv-class-progress.jpg" alt="Tiến độ lớp"><br><sub><b>Tiến độ lớp</b> — mỗi bộ bài tập: ai đã làm, ai chưa làm, hạn nộp hôm nay.</sub></td>
+<td width="50%"><img src="docs/images/readme/gv-class-ranking.jpg" alt="Xếp hạng lớp"><br><sub><b>Xếp hạng</b> — trung bình bài tập, bài thi và điểm xếp hạng của từng học viên.</sub></td>
 </tr>
 </table>
 
-### 🌆 Giải trí — thành phố 3D trực tuyến
+#### 🧑‍🎓 Dành cho học viên
 
-Một bản đồ thành phố 3D **vẽ hoàn toàn bằng thủ tục (procedural)** — không có file model bên ngoài — với công viên
-trung tâm, phố xá, ngoại ô sân bay & nhà ga, chùa, trang trại bò sữa, núi, sông và làng quê. Nhân vật chibi của học
-viên đi đến điểm được chạm, tự tìm đường quanh vật cản; camera đi theo.
+| Tính năng | Mô tả |
+|---|---|
+| **Lớp của tôi** | Các lớp đang học, sắp bắt đầu, đã kết thúc; tiến độ bài tập và thứ hạng hiện tại của mình |
+| **Học bài** | Học mọi Bài theo thứ tự tùy ý; hội thoại có Hán tự giản thể, pinyin đúng dấu thanh và bản dịch bật / tắt được |
+| **Flashcard** | Lật thẻ, nghe phát âm, trộn thẻ, đánh dấu "Đã thuộc" |
+| **Làm bài tập** | Mỗi bộ làm **một lần** khi giáo viên đã đặt hạn; nộp xong thấy ngay điểm, đáp án của mình, đáp án đúng và giải thích |
+| **Làm bài thi** | Đồng hồ đếm ngược, tự lưu, tự nộp khi hết giờ; điểm 0 – 100 hiện ngay, đáp án mở sau giờ đóng |
+| **Xếp hạng** | Bảng xếp hạng của từng lớp với **bục vinh danh 3D** — nhân vật chibi của chính học viên đứng trên bục |
+| **Hồ sơ** | Ảnh đại diện, ảnh bìa, nhân vật chibi tùy biến, xem hồ sơ bạn cùng lớp |
+
+<p align="center">
+<img src="docs/images/readme/hv-learning.jpg" alt="Học viên: trang lớp, bài học, flashcard, kết quả bài tập" width="100%"><br>
+<sub><b>Trên điện thoại</b> — trang lớp · bài hội thoại có pinyin và bản dịch · flashcard · xem lại bài làm với đáp án và giải thích.</sub>
+</p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/readme/online-city-chat.jpg" alt="Thành phố trực tuyến và kênh trò chuyện"><br><sub><b>020 · Thành phố trực tuyến</b> — thấy các bạn cùng workspace di chuyển theo thời gian thực, "Kênh chung" và trò chuyện riêng khi đứng gần nhau.</sub></td>
-<td width="50%"><img src="docs/images/readme/city-village.jpg" alt="Phố xá, sông và làng quê trên bản đồ"><br><sub><b>019 · Bản đồ Giải trí</b> — hơn 16 kiểu nhà, công trình chủ đề, sông, cầu đá, ruộng lúa và nhà sàn Tây Nguyên.</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/images/readme/conversation-story-3d.jpg" alt="Câu chuyện hội thoại 3D ở khách sạn"><br><sub><b>022 · Giao tiếp theo chủ đề</b> — 9 chủ đề (Nhà hàng, Khách sạn, Sân bay…) thành câu chuyện 3D nhiều chặng: lời thoại Hán tự + pinyin, chọn câu trả lời đúng trong 3, có gợi ý khi sai.</sub></td>
-<td width="50%"><img src="docs/images/readme/quiz-millionaire.jpg" alt="Trò chơi AI là triệu phú"><br><sub><b>018 · AI là triệu phú</b> — 20 câu từ vựng theo cấp HSK, đặt cược xu, trợ giúp 50:50 và bỏ qua câu hỏi.</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/images/readme/temple-3d.jpg" alt="Chánh điện chùa 3D"><br><sub><b>024 · Chùa</b> — chánh điện 3D dùng chung theo thời gian thực: ngồi bồ đoàn, lạy Phật, cầu nguyện, cúng dường bằng xu.</sub></td>
-<td width="50%"><img src="docs/images/readme/lucky-numbers.jpg" alt="Cửa hàng số may mắn"><br><sub><b>021 · Số may mắn</b> — 100 số chỉ viết bằng Hán tự + pinyin; mỗi ngày quay 10 số lúc 20:00 bằng nguồn ngẫu nhiên an toàn.</sub></td>
+<td width="58%"><img src="docs/images/readme/hv-exams-ranking.jpg" alt="Học viên: lớp của tôi, kết quả bài thi, xếp hạng"><br><sub><b>Lớp của tôi · kết quả bài thi · bảng xếp hạng</b> trên điện thoại.</sub></td>
+<td width="42%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="Bục vinh danh 3D"><br><sub><b>Bục vinh danh 3D</b> trên desktop — top 3 của lớp bằng chính nhân vật chibi của họ.</sub></td>
 </tr>
 </table>
 
-<div align="center">
-<img src="docs/images/readme/mobile-city-and-store.jpg" alt="Bản đồ và cửa hàng 3D trên điện thoại" width="70%"><br>
-<sub><b>Mobile-first</b> — bản đồ thành phố và <b>017 · Cửa hàng 3D</b> trên điện thoại: thử đồ lên chibi của chính mình, mua bằng xu.</sub>
-</div>
+<sub>Ảnh phần Học tập lấy từ prototype giao diện (<code>specs/screen-flow-design.html</code>) với dữ liệu mẫu, riêng bục vinh danh 3D
+là ảnh chụp ứng dụng đang chạy. Ảnh phần Giải trí đều chụp từ ứng dụng đang chạy.</sub>
 
-| Module | Chức năng |
+### 🌆 Phần 2 — Giải trí: Thành phố chibi giao tiếp
+
+> **Ý tưởng:** học ngoại ngữ hiệu quả nhất khi được *dùng* nó mỗi ngày. Thay vì thêm bài tập, SAT xây một **thành phố
+> chibi** cho học viên hòa mình vào nhân vật của chính họ — đi gọi món ở nhà hàng, nhận phòng khách sạn, mua vé tàu,
+> làm thủ tục ở sân bay… **tất cả bằng tiếng Trung**. Giải trí và học được lồng vào nhau, để việc tiếp xúc với tiếng
+> Trung trở thành một thói quen hằng ngày.
+
+<table>
+<tr>
+<td width="30%"><img src="docs/images/readme/city-mobile.jpg" alt="Thành phố chibi trên điện thoại"></td>
+<td width="70%"><img src="docs/images/readme/city-topics-menu.jpg" alt="Chỉ đường đến các địa điểm giao tiếp"><br><sub><b>Chỉ đường → Giao tiếp</b> — chọn một địa điểm, nhân vật tự đi bộ tới cửa. Trên điện thoại (trái) học viên chạm vào bản đồ để đi dạo.</sub></td>
+</tr>
+</table>
+
+**Một lượt giao tiếp diễn ra thế nào**
+
+1. **Hóa thân** — học viên mở *Giải trí*, nhân vật chibi của chính họ (trang phục, kiểu tóc tự chọn) đứng giữa quảng trường.
+2. **Đi tới nơi cần đến** — chạm vào một công trình, hoặc dùng *Chỉ đường → Giao tiếp*; nhân vật tự tìm đường và đi bộ tới cửa.
+3. **Bước vào bên trong** — một không gian 3D riêng của địa điểm với nhân viên, khách khác và đồ vật đúng như nơi thật.
+4. **Nói chuyện** — lời của nhân vật hiện thành **bong bóng thoại** bằng Hán tự, pinyin, nghĩa tiếng Việt (bật / tắt được),
+   có **"Nghe"** và **"Nghe chậm"** bằng giọng đọc tiếng Trung của thiết bị.
+5. **Chọn câu đáp** — đến lượt mình, học viên chọn câu đúng trong **3 lựa chọn**. Chọn sai sẽ có gợi ý riêng cho câu đó
+   và được chọn lại — không bao giờ bị đánh "trượt", không có đồng hồ.
+6. **Đi hết câu chuyện** — mỗi chủ đề là một câu chuyện liền mạch nhiều chặng, kết thúc bằng **Tổng kết**: câu mẫu và từ
+   mới, luôn có pinyin và nghĩa.
+7. **Quay lại mỗi ngày** — nhãn **"Hôm nay {k}/{n}"** trên mỗi công trình làm mới lúc 00:00, khuyến khích học viên ghé
+   thành phố đều đặn.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/readme/topic-restaurant.jpg" alt="Chủ đề Nhà hàng"><br><sub><b>Nhà hàng · 餐厅</b> — phục vụ hỏi "请问几位？"; chọn sai sẽ có gợi ý: hỏi số người, không phải số món.</sub></td>
+<td width="50%"><img src="docs/images/readme/topic-hotel.jpg" alt="Chủ đề Khách sạn"><br><sub><b>Khách sạn · 酒店</b> — chặng cuối "Trả phòng" tại quầy lễ tân.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/topic-supermarket.jpg" alt="Chủ đề Siêu thị và chợ"><br><sub><b>Siêu thị & chợ · 超市和市场</b> — tìm hàng, mặc cả với người bán, thanh toán ở quầy.</sub></td>
+<td width="50%"><img src="docs/images/readme/topic-train-station.jpg" alt="Chủ đề Ga tàu"><br><sub><b>Ga tàu · 火车站</b> — mua vé đi Thượng Hải; gợi ý chỉ ra lỗi 昨天 / 明天.</sub></td>
+</tr>
+</table>
+
+**9 chủ đề giao tiếp hằng ngày** (HSK 1 – 3)
+
+| Chủ đề | Các chặng của câu chuyện |
 |---|---|
-| **017 · Trò chơi, xu & Cửa hàng** | Endless runner 3D trả lời câu hỏi tiếng Trung, ví xu (tối đa 300 xu / ngày), cửa hàng 3D 34 món trang phục; GV đặt giá |
-| **018 · AI là triệu phú** | Trường quay 3D với chibi MC, cược xu, 3 lần sai là thua, ≥ 18/20 câu đúng được gấp 3 |
-| **019 · Giải trí** | Bản đồ thành phố 3D, đi bộ, "Chỉ đường" đến mọi địa điểm, sảnh chờ trò chơi, danh sách tương đương cho bàn phím / trình đọc màn hình |
-| **020 · Thành phố trực tuyến** | Hiện diện thời gian thực (SSE), "Kênh chung" lưu 24 h, trò chuyện riêng không lưu, lọc từ ngữ, chặn người dùng; GV không vào được thành phố |
-| **021 · Cửa hàng số may mắn** | Mua 1 – 10 số / lần quay, mỗi số trúng được 1 000 xu, cộng tự động |
-| **022 · Giao tiếp hằng ngày** | 9 chủ đề, câu chuyện 3D nhiều chặng, giọng đọc tiếng Trung của thiết bị, tiến độ theo ngày |
-| **023 · Nhiệm vụ hằng ngày** | 3 nhiệm vụ mỗi ngày (Chủ đề · Hoạt động · Trò chơi) + thưởng hoàn thành, tối đa 170 xu / ngày |
-| **024 · Chùa** | Chánh điện 3D, cầu nguyện (GV đọc được theo yêu cầu của chủ sản phẩm), cúng dường bằng xu |
+| 🍜 **Nhà hàng** · 餐厅 cāntīng | Vào quán và gọi món → Gọi thêm, đổi món → Trò chuyện với đầu bếp → Thanh toán ở quầy → Ra về |
+| 🏨 **Khách sạn** · 酒店 jiǔdiàn | Nhận phòng → Gặp nhân viên buồng phòng → Báo phòng có vấn đề → Gọi đồ ăn lên phòng → Trả phòng |
+| 🛒 **Siêu thị & chợ** · 超市和市场 | Tìm hàng trong siêu thị → Hỏi giá và mặc cả → Thanh toán ở quầy |
+| 🧋 **Trà sữa & cà phê** · 奶茶店和咖啡馆 | Gọi trà sữa → Gọi cà phê → Đồ uống bị làm nhầm |
+| 🚕 **Đi lại & hỏi đường** · 出行和问路 | Hỏi đường → Đi taxi → Đi tàu điện ngầm |
+| 🏥 **Bệnh viện & nhà thuốc** · 医院和药店 | Đặt lịch khám → Khám bệnh → Mua thuốc |
+| 🏦 **Ngân hàng & bưu điện** · 银行和邮局 | Đổi tiền → Làm thẻ ngân hàng → Gửi bưu kiện |
+| 🚄 **Ga tàu** · 火车站 huǒchēzhàn | Mua vé tàu → Tàu bị trễ → Lên tàu tìm chỗ |
+| ✈️ **Sân bay** · 机场 jīchǎng | Làm thủ tục bay → Đổi tiền → Mua thẻ SIM → Qua cửa xuất cảnh |
 
-**Chất lượng xuyên suốt:** giao diện tiếng Việt, nội dung tiếng Trung giản thể có pinyin đúng dấu thanh, giờ Việt Nam
-(UTC+7), cô lập dữ liệu tuyệt đối giữa các workspace, thiết kế tiếp cận (vai trò ARIA, bàn phím, giảm chuyển động),
-chất lượng 3D tự điều chỉnh theo thiết bị.
+**Nguyên tắc nội dung:** kịch bản cố định, giống nhau cho mọi workspace, được giáo viên tiếng Trung rà soát; chỉ dùng từ
+trong phạm vi HSK 1 – 3 (từ vượt cấp luôn được liệt kê là từ mới); tiến độ là riêng tư, không tính vào điểm lớp.
 
 ---
 
@@ -130,7 +198,7 @@ chất lượng 3D tự điều chỉnh theo thiết bị.
 | **Frontend** | React 19, Vite 8, Zustand 5, React Router 8 | SPA, mỗi domain một store, CSS thuần + design tokens |
 | **3D** | three.js (lazy-loaded) | Chibi, bản đồ, cảnh 3D đều procedural; không game / physics engine |
 | **Backend** | NestJS 12 trên Express 5, Zod 4, nestjs-pino, helmet | Một Nest module cho mỗi domain |
-| **Database** | MongoDB 8 qua Mongoose 9 | Ví xu thay đổi bằng compare-and-set trên một document |
+| **Database** | MongoDB 8 qua Mongoose 9 | Không xóa cứng dữ liệu học tập; các cập nhật có thể tranh chấp dùng `expectedVersion` |
 | **Xác thực** | Session phía server trong MongoDB + cookie `httpOnly` | Mật khẩu scrypt (`node:crypto`), kiểm tra Origin cho mọi thao tác ghi |
 | **Thời gian thực** | Server-Sent Events + POST | Hub hiện diện / trò chuyện trong bộ nhớ của tiến trình API |
 | **Hợp đồng dùng chung** | `@sat/shared` | Zod schema, mã lỗi, giờ VN, pinyin, đường đi trên bản đồ — dùng cho cả API và web |
