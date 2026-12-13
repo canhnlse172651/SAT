@@ -22,3 +22,16 @@ Mode: lean — automated coverage check only
 - test-cases.md: 87 TC (76 E2E, 8 API, 3 Thủ công); 109/109 ACs appear in at least one E2E or API test case (script over the TC table).
   New TC-081 … TC-087 (AC-7.22 … AC-7.29); TC-043, TC-073, TC-075 rewritten to the current spec (short name + score in `crowd`, a Nam /
   Chung hat for a Nam figure, bubbles around the podium) and back to "Chưa chạy".
+
+## Re-plan 2026-12-13 — V26-116 list of every HV in pages of 10, podium-only stage when narrow (spec re-approved 2026-12-13)
+
+**Verdict:** PASS
+Mode: lean — automated coverage check only
+
+- plan.md: note "V26-116 list of every HV in pages of 10, podium-only stage when narrow" (built code first in 44ab1b76, stage
+  layout fix 70123ac3); Constitution Check V updated (NFR-7 widened); tasks.md: T013 covers AC-7.1, AC-7.2, AC-7.9, AC-7.10,
+  AC-7.12, AC-7.13, AC-7.22, AC-7.26, AC-7.30, AC-7.31, AC-9.1, NFR-2, NFR-7, NFR-9.
+- `node .sdd/scripts/sdd.mjs check 008` → `✔ 008-scoring-leaderboard [approved] — 0 error(s), 0 warning(s)`.
+- test-cases.md: 89 TC (78 E2E, 8 API, 3 Thủ công); 111/111 ACs appear in at least one E2E or API test case (script over the TC table).
+  New TC-088 (AC-7.1, AC-7.2, AC-7.30), TC-089 (AC-7.31, AC-7.9); TC-034, TC-043, TC-074, TC-075, TC-077, TC-081, TC-082, TC-086
+  rewritten to the current spec (TC-034, TC-074, TC-075, TC-077 back to "Chưa chạy").

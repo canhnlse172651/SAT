@@ -2,14 +2,14 @@
 id: 008
 slug: scoring-leaderboard
 title: Scoring and Leaderboard
-status: clarified
+status: tasked
 branch: feat/008-scoring-leaderboard
 created: 2026-10-18
-updated: 2026-12-12
-approved_by:
+updated: 2026-12-13
+approved_by: canhnl
 
 node .sdd/scripts/sdd.mjs approve 008 --by “canh
-approved_at:
+approved_at: 2026-12-13
 reopened_reason: V26-116: S09 list of every HV in N in pages of 10; stage shows only the podium three below 1024 px (owner decision, code first) — re-approval pending
 ---
 

@@ -90,6 +90,17 @@ the score (AC-7.25), not tappable (AC-7.24), kept while the animation is stopped
 box when placing the crowd, so bubbles overlap 0 px with each other, figures, the podium and the top-3 labels at 360–1920 px and
 100 HV; narrow stages grow taller instead of overlapping (AC-7.26). Full names stay everywhere else on S09 (AC-7.29).
 
+**V26-116 list of every HV in pages of 10, podium-only stage when narrow (2026-12-13, built code first in 44ab1b76; stage
+layout fix 70123ac3; planned 2026-12-13).** Shared `scoring.ts`: `rankingListRowSchema` (a top row with `rank` nullable) and
+`RANKING_PAGE_SIZE` = 10 (Vitest first); `learnRankingSchema` gains `rows`. API `learnRanking` adds `rows` = every HV of N in REQ-6
+order (id, full name, avatar, rank or null, score, me) — avatars now loaded for all of N; `top` (≤ 10, the podium) and `figures`
+unchanged (AC-7.1, AC-9.1, NFR-7). `RankingPage.tsx` lists `rows` minus the podium three, 10 per page with the UI-kit `Pagination`
+(page 1 per class via `key`, "Làm mới" keeps the page clamped, a page change scrolls to the list — AC-7.30); below `WIDE_QUERY`
+(1024 px) the stage gets `crowd: []`, so only the podium three are drawn and no bubbles (AC-7.31). `podium-layout.ts`: wide crowd
+bands are compared by the zoom at which they really fit (a big class no longer collapses into the narrowest band, a tall column
+that overflowed the stage — AC-7.26); a class that fits nowhere in `--rk-stage-h` at MIN_SCALE takes the whole width and the
+stage grows to its content (NFR-9).
+
 **Release regression fixes (2026-12-12, fix mode, test cases TC-069, TC-078, TC-063).** "Bài" picker of "Điểm của tôi" chosen again
 on a class change (AC-11.14); the frame watchdog counts long frames too, so a device under 2 fps also stops (AC-7.14); S09 load
 time within NFR-2. Frontend only, no contract change.
@@ -100,7 +111,7 @@ time within NFR-2. Frontend only, no contract change.
 - II Verified: module → test-cases.md + QA (/test-module 008); foundation `scoring.ts` gets Vitest tests first.
 - III Traceability: tasks cite every AC; TCs cite AC ids.
 - IV Simplicity: read-side derivation, one small collection; one presentation dependency (`three`, V26-12) justified above and lazy-loaded.
-- V Security: `@Roles`, `scoped()`, path ids → 404, HV payload limited to top-10 names/scores + own data (NFR-7).
+- V Security: `@Roles`, `scoped()`, path ids → 404, HV payload limited to names, avatars, ranks and Điểm xếp hạng of N + figures and short names + own data (NFR-7, V26-116).
 - VI Observability: `score.change` structured log without names/e-mails (NFR-8).
 - VII Small changes: one task per REQ group; 003/005/006/001 changes are additive.
 - VIII Toolchain: only `node .sdd/scripts/sdd.mjs run …`.
