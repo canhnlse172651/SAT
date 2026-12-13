@@ -295,3 +295,20 @@
 - Next: as the previous handoff (`sdd approve 008`, then `/test-module 008`; TC-086 covers the bubbles at 1024 – 1920 px).
 - Blockers / questions: —
 - Verify with: open S09 for a class of 25 at 1280 px
+
+## Handoff 2026-12-13 — /module 008 (lean re-plan of V26-116, hand-over to QA)
+- Status: 008-scoring-leaderboard implementing · 13/13 done   Branch: develop
+- Done this session: spec re-approved (canhnl); plan note + T013 (V26-116, built code first in 44ab1b76, stage layout fix
+  70123ac3), analysis re-plan section (PASS: `sdd check 008` 0 errors, 89 TC, 111/111 ACs in an E2E / API case);
+  approved → planned → tasked → implementing; T013 done.
+- Checks: lint ✔, typecheck ✔, build ✔, test:e2e 10 passed. `run test` (root) → 2060 passed, 151 failed — every failure is in
+  |web| with "Invalid Chai property: toBeInTheDocument / toBeVisible …" (jest-dom matchers not registered when Vitest runs from
+  the root with `projects`); the same suite run in `apps/web` (`npx vitest run`) → 56 files, 381/381 passed. Not caused by 008
+  (no test setup or dependency change in git since the last green root run; node_modules reinstalled 2026-12-11) — a
+  foundation / environment follow-up, outside this module.
+- In progress: —
+- Next: `/test-module 008` trong phiên mới (agent QA, Playwright MCP) — first TC-034, 043, 074, 075, 077, 081, 082, 086, 088, 089
+  (changed by V26-116), then TC-069, TC-078 (fixed 2026-12-12, still "Fail" until QA re-runs); TC-063 still needs the owner's
+  decision on how NFR-2 is measured.
+- Blockers / questions: TC-063 (NFR-2 measurement); root `run test` jest-dom registration (foundation).
+- Verify with: node .sdd/scripts/sdd.mjs run test:modules -- 008 TC-069 TC-078
