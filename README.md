@@ -124,7 +124,7 @@ becomes part of daily life, not just homework.
 <table>
 <tr>
 <td width="58%"><img src="docs/images/readme/hv-exams-ranking.jpg" alt="Student: my classes, exam result, leaderboard"><br><sub><b>My classes · exam result · leaderboard</b> on the phone.</sub></td>
-<td width="42%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="3D podium"><br><sub><b>3D podium</b> on desktop — the class top 3 as their own chibi characters.</sub></td>
+<td width="42%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="3D podium"><br><sub><b>3D podium</b> on desktop — the class top 3 with gold, silver and bronze medals, the rest of the class beside them, each as their own chibi character.</sub></td>
 </tr>
 </table>
 
