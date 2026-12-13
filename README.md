@@ -113,7 +113,7 @@ becomes part of daily life, not just homework.
 | **Flashcards** | Flip cards, listen to the pronunciation, shuffle, mark as "learnt" |
 | **Exercises** | Each set is done **once**, as soon as the teacher has set a deadline; right after submitting, the student sees the score, their own answers, the correct answers and explanations |
 | **Exams** | Countdown timer, autosave, auto-submit when time is up; the 0 – 100 score shows immediately, the answers open after the exam closes |
-| **Leaderboard** | A ranking per class with a **3D podium** — the students' own chibi characters stand on it |
+| **Leaderboard** | A ranking per class with a **3D podium** — the students' own chibi characters stand on it — and the whole class listed below it, 10 per page |
 | **Profile** | Avatar, cover photo, customisable chibi character, classmates' profiles |
 
 <p align="center">
@@ -133,7 +133,8 @@ becomes part of daily life, not just homework.
 <td width="50%"><img src="docs/images/readme/hv-exam-list-desktop.jpg" alt="Exam list"><br><sub><b>My exams</b> — open, upcoming and submitted exams with their schedule and score.</sub></td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/images/readme/leaderboard-podium.jpg" alt="3D podium"><br><sub><b>3D podium</b> — the class top 3 with gold, silver and bronze medals, the rest of the class beside them, each as their own chibi character.</sub></td>
+<td width="50%"><img src="docs/images/readme/leaderboard-podium.jpg" alt="3D podium"><br><sub><b>3D podium</b> — the class top 3 with gold, silver and bronze medals, the rest of the class around them, each as their own chibi character with a name-and-score bubble.</sub></td>
+<td width="50%"><img src="docs/images/readme/leaderboard-list-desktop.jpg" alt="Class leaderboard list with pages"><br><sub><b>The whole class below the podium</b> — every classmate from rank 4 down, 10 per page with a pager, the student's own row highlighted and "Vị trí của tôi" (my position) underneath.</sub></td>
 </tr>
 </table>
 
@@ -142,6 +143,11 @@ becomes part of daily life, not just homework.
 <p align="center">
 <img src="docs/images/readme/hv-exercise-exam-phone.jpg" alt="Student on the phone: exercise, exercise result, exam, exam score, leaderboard" width="100%"><br>
 <sub>Doing an exercise · exercise result with answers and explanations · writing Hanzi in an exam · exam score right after submitting · the class leaderboard.</sub>
+</p>
+
+<p align="center">
+<img src="docs/images/readme/leaderboard-phone.jpg" alt="Class leaderboard on the phone: podium with the top 3, list page, my position" width="66%"><br>
+<sub><b>Leaderboard on the phone</b> — only the top 3 stand on the podium · the rest of the class, 10 per page · the pager and "Vị trí của tôi".</sub>
 </p>
 
 <sub>Screenshots of exercises, exams and the leaderboard are taken from the running app with sample data; the first phone
